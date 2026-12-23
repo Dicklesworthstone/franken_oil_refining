@@ -7,6 +7,7 @@
 mod audit;
 mod boundary;
 mod envelope;
+pub mod hydrogen_plant;
 pub mod hydroprocessing;
 mod rate;
 mod rate_envelopes;

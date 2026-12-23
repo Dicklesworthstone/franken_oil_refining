@@ -60,6 +60,8 @@ GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 TWIN = {
     "REFORMER": "Catalytic reformer",
     "SMR": "Steam reformer, tubes",
+    "SHIFT": "Shift beds",
+    "FURNACE": "Stack of a hydrogen plant",
     "HYDROTREATER": "Hydrotreater, bed",
     "ABSORBER": "Amine absorber and its regenerator, MDEA",
     "REGENERATOR": "Amine absorber and its regenerator, MDEA",
@@ -69,6 +71,7 @@ TWIN = {
 ENDS = {
     "REFORMER/bed.4@1": "REFORMER.0",
     "SMR/tube@1": "SMR.0",
+    "SHIFT/bed.3@1": "SHIFT.0",
     "HYDROTREATER/bed@1": "HYDROTREATER.0",
     "ABSORBER/stage.1": "ABSORBER.0",
     "ABSORBER/stage.7": "ABSORBER.1",
@@ -430,7 +433,7 @@ def places_off(state, time, formulas):
     # Every place whose gas is given in full holds a whole.
     whole = collections.Counter()
     for (name, quantity), share in state.items():
-        if quantity.startswith("mole_fraction.") and name.startswith(("SMR/", "REFORMER/")):
+        if quantity.startswith("mole_fraction.") and name.startswith(("SMR/", "SHIFT/", "REFORMER/")):
             whole[name] += share
     for name, share in whole.items():
         same(f"the gas at {name}", share, 1, 1e-12)
@@ -449,18 +452,23 @@ def places_off(state, time, formulas):
         ("REFORMER/bed.4@1", "REFORMER.0"),
         ("SMR/tube@0", "feed.natural-gas-and-steam"),
         ("SMR/tube@1", "SMR.0"),
+        ("SHIFT/bed.1@0", "SMR.0"),
+        ("SHIFT/bed.3@1", "SHIFT.0"),
     ]:
         carried = sum(n for (name, quantity), n in state.items() if name == stream and quantity.startswith("amount."))
         same(f"the gas through {place}", state[place, "gas_amount"], carried, 1e-6)
     for bed in (1, 2, 3):
         out, into = (state[f"REFORMER/bed.{n}", "gas_amount"] for n in (f"{bed}@1", f"{bed + 1}@0"))
         same(f"the gas between beds {bed} and {bed + 1}", out, into, 0.0)
+    for bed in (1, 2):
+        out, into = (state[f"SHIFT/bed.{n}", "gas_amount"] for n in (f"{bed}@1", f"{bed + 1}@0"))
+        same(f"the gas between shift beds {bed} and {bed + 1}", out, into, 0.0)
     # A stream that carries oil and gas is as much gas as is not oil.
     for (name, quantity), share in state.items():
         if quantity == "gas_share" and share not in (None, 0, 1):
             oil = sum(fractions.Fraction(str(GRAMS[e])) * state[name, f"oil.{e}"] for e in GRAMS) / 1000
             same(f"the gas in {name}", share, 1 - oil / (state[name, "mass_flow"] * 3600), 1e-9)
-    for place in ("SMR/tube@1", "ABSORBER/stage.1"):
+    for place in ("SMR/tube@1", "SHIFT/bed.3@1", "ABSORBER/stage.1"):
         amounts = {q.split(".")[1]: n for (name, q), n in state.items() if name == ENDS[place] and q.startswith("amount.")}
         for (name, quantity), share in state.items():
             if name == place and quantity.startswith("mole_fraction."):
@@ -469,6 +477,13 @@ def places_off(state, time, formulas):
 
     heaters = sum(n for (name, quantity), n in state.items() if name.startswith("REFORMER/heater.") and quantity == "heat")
     same("the reformer's heaters", heaters, state["REFORMER", "heat"], 1e-9)
+    coolers = sum(n for (name, quantity), n in state.items() if name.startswith("SHIFT/cooler.") and quantity == "heat")
+    same("the coolers before the shift beds", coolers, state["SHIFT", "heat"], 1e-9)
+    tubes, rest = (state[f"FURNACE/{part}", "heat"] for part in ("tubes", "steam-and-walls"))
+    same("the furnace's heats", tubes + rest, state["FURNACE", "heat"], 0.0)
+    same("the heat from the furnace to the tubes", -tubes, state["SMR", "heat"], 0.0)
+    fired = sum(n for (_, quantity), n in state.items() if quantity == "net_heat")
+    same("the tubes' share of the fire", -tubes, fired * state["FURNACE", "tubes_share"], 1e-6)
     column = state["REGENERATOR/reboiler", "heat"] + state["REGENERATOR/coolers", "heat"]
     same("the regenerator's heats", column, state["REGENERATOR", "heat"], 0.0)
     tube = sorted((float(state[name, "depth"]), float(n)) for (name, quantity), n in state.items() if quantity == "heat_per_length")
@@ -478,6 +493,7 @@ def places_off(state, time, formulas):
     for unit, before, after, sign, quantity in [
         ("REFORMER", "NAPHTHA.0", "REFORMER.0", 1, "hydrogen_made"),
         ("SMR", "feed.natural-gas-and-steam", "SMR.0", 1, "hydrogen_made"),
+        ("SHIFT", "SMR.0", "SHIFT.0", 1, "hydrogen_made"),
         ("HYDROTREATER", "HTGAS.0", "HYDROTREATER.0", -1, "hydrogen_used"),
     ]:
         if sign * (state[after, "amount.H2"] - state[before, "amount.H2"]) != state[unit, quantity]:

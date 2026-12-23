@@ -30,7 +30,7 @@ pub mod thermal;
 pub mod utilities;
 mod utility;
 pub mod wastewater;
-pub use forl_thermo_bridge::caloric;
+pub use forl_thermo_bridge::{caloric, gas};
 pub use utility::{KernelEvaluation, UnitUtilityDemand, UtilityBalanceError};
 
 pub use forl_balance::energy::EnergyCard;
@@ -345,7 +345,7 @@ impl std::fmt::Display for NetworkKernelError {
 
 impl std::error::Error for NetworkKernelError {}
 
-pub(crate) fn check_inputs(
+pub fn check_inputs(
     spec: &KernelSpec,
     layout: &ComponentLayout,
     inputs: &[ProcessStream],
@@ -384,7 +384,7 @@ pub(crate) fn check_inputs(
 // Even a standalone header or splitter must not transfer phantom enthalpy.
 // The flowsheet also checks this at graph boundaries, but these kernels are
 // independently callable and must enforce the same physical invariant.
-pub(crate) fn check_flow_inlets(
+pub fn check_flow_inlets(
     layout: &ComponentLayout,
     inputs: &[ProcessStream],
     reference: EnthalpyReferenceId,
@@ -409,7 +409,7 @@ pub(crate) fn check_flow_inlets(
 
 // A supplied card is a source reference. Bind the actual adapter parameters as
 // a derived card identity so replacing split weights cannot keep the same spec.
-pub(crate) fn bind_card(
+pub fn bind_card(
     card: &EnergyCard,
     domain: &'static str,
     parameters: &[u8],

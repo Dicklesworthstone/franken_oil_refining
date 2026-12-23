@@ -9,8 +9,8 @@
 //! Enthalpies are per mole and include the heat of formation from the elements at 298.15 K, so a reaction's heat is the
 //! difference between what leaves and what enters.
 //!
-//! - Gases: FrankenSim's 53 species ([`GasData::record`]), the naphtha lumps ([`crate::naphtha`]) and hydrogen sulfide, which
-//!   FrankenSim's gas data lack.
+//! - Gases: FrankenSim's 53 species ([`GasData::record`]), the naphtha lumps ([`crate::naphtha`]), hydrogen sulfide and sulfur
+//!   dioxide. FrankenSim's gas data lack the last two.
 //! - Liquids: water, benzene, toluene, heptane and octane. A lump between or above them continues the step from heptane to
 //!   octane, one CH2 group. A naphthene boils off with the heat of its aromatic.
 //! - What burns: [`bound_in_fuel`] gives an oil cut its heat of formation from its carbon, hydrogen and sulfur alone.
@@ -206,6 +206,23 @@ pub fn hydrogen_sulfide() -> HeatRecord {
             ],
         }),
     }
+}
+
+/// Sulfur dioxide gas, 300 to 1000 K (Gurvich 1989), as a stack holds it.
+pub fn sulfur_dioxide() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -5.310842140e4,
+            9.090311670e2,
+            -2.356891244,
+            2.204449885e-2,
+            -2.510781471e-5,
+            1.446300484e-8,
+            -3.369070940e-12,
+            -4.113752080e4,
+        ],
+    )
 }
 
 /// Liquid water, 273.15 to 600 K, along its boiling curve above 373.15 K.

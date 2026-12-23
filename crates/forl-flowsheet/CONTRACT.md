@@ -337,7 +337,8 @@ product RON, impose industrial H2/HC circulation, or use the kinetics of
 ## A refinery on published models (RC-33.12)
 
 `examples/published_refinery.rs` connects a catalytic reformer, a steam reformer, a diesel hydrotreater, an amine absorber
-and its regenerator through `forl_unitops::network::published`. Each has the size and settings of a working plant,
+and its regenerator through `forl_unitops::network::published`, and since RC-33.32 the shift beds, furnace and stack of the
+steam reformer's hydrogen plant (next section). Each of the first five has the size and settings of a working plant,
 read from `tests/fixtures/plant/figures.tsv`, and none takes a rate, a conversion or an equilibrium line from the caller. The
 amine columns get a gas ten times richer in hydrogen sulfide than their plant's; `docs/twin.md` says what is compared with a
 plant and what is not. The
@@ -352,6 +353,38 @@ their constants from the caller, test the network's bookkeeping and describe no 
 
     cargo test --locked -p forl-flowsheet --test published_units -- --nocapture
     scripts/e2e/rc_33_published_refinery.sh OUT
+
+## The hydrogen plant of that refinery (RC-33.32)
+
+`src/hydrogen_plant.rs` has what stands behind a steam reformer's tubes.
+
+- **`ShiftBeds`** is a `ReactorModel` for the kernel of `forl_unitops::network::published::reactors`: adiabatic beds in a row, each fed at a stated
+  temperature. In each, CO + H2O and CO2 + H2 come to rest by FrankenSim's gas data. Methane and nitrogen pass. The heat of the unit is that
+  of the coolers before the beds. It refuses a gas with less steam than carbon monoxide (106).
+- **`FurnaceKernel`** burns its inlets completely with `forl_unitops::combustion`, whose reactions balance every atom in integers. A fuel that burns
+  several molecules at a time can leave a micromole or a few unburned. Its inlets are the gases
+  that must burn, then natural gas, then air; its outlet is the flue gas at the stack's temperature. The report splits the released joules into the tubes'
+  and the rest, "steam and walls". Nothing says which part of that rest makes steam.
+- **`FurnaceKernel::fill`** gives the natural gas and the air for a stated heat of the tubes, share of the net heat, oxygen in the dry flue gas and damp of the air.
+  Net heat is counted at 300 K, where the gas data begin.
+
+| Refusal | Code | When |
+|---|---|---|
+| `TooMuchGas` | 106 | The gases that must burn bring more net heat than the tubes ask for. Something else must take them |
+| `TooLittleAir` | 106 | Oxygen runs out |
+| `TooLittleHeat` | 111 | The fire leaves the tubes less than they took up |
+| `MissingSpecies` | 106 | The layout lacks a gas of the fire, or the natural gas does not burn |
+| `InvalidOperation` | 110 | A setting makes no sense, such as a share above 1 |
+
+The tubes' heat depends on their feed and their wall and not on the fuel. So the example settles its recycles first and runs the furnace after them, as a
+graph of one unit on the same ledger, and no recycle is added. Not covered: heat transfer inside the furnace, nitrogen oxides, unburned gas, a pressure
+drop in the beds, and a catalyst that stops short of rest.
+
+`tests/hydrogen_plant.rs` holds the beds against NETL's design study and FrankenSim's Gibbs solver, and the stack against 18 tests at a plant in Detroit.
+`docs/twin.md` has the results. `scripts/plant/hydrogen_plant_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test hydrogen_plant -- --nocapture
+    scripts/e2e/rc_33_hydrogen_plant.sh OUT
 
 ## Ninety days of that refinery (RC-33.6)
 
@@ -1198,6 +1231,7 @@ domain. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
+  { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

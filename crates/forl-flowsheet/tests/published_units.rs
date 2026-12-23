@@ -68,6 +68,7 @@ fn every_element_and_every_joule_is_accounted_for() {
     let receipt = &outcome.result.receipt;
     println!("{} passes, {} back", receipt.passes, receipt.retreats);
     assert_eq!(receipt.energy.residual_j, 0);
+    assert_eq!(outcome.fire.receipt.energy.residual_j, 0);
 
     // What goes round comes back as it left, to the micromole.
     for (from, index, to, inlet, _) in LINKS.into_iter().filter(|link| link.4) {
@@ -435,16 +436,23 @@ fn a_feed_that_a_model_was_not_made_for_is_refused_by_its_unit() {
 }
 
 #[test]
-fn the_report_names_the_five_published_units() {
+fn the_report_names_the_seven_published_units() {
     let (basis, outcome) = settled();
     let lines = report(basis, &Units::new(basis), outcome);
-    let units: Vec<_> = lines.iter().map(|line| line.unit).collect();
+    let units: Vec<_> = lines.iter().map(|line| (line.unit, line.level)).collect();
     assert_eq!(
         units,
-        ["REFORMER", "SMR", "HYDROTREATER", "ABSORBER", "REGENERATOR"]
+        [
+            ("REFORMER", 3),
+            ("SMR", 3),
+            ("SHIFT", 2),
+            ("FURNACE", 3),
+            ("HYDROTREATER", 3),
+            ("ABSORBER", 3),
+            ("REGENERATOR", 3)
+        ]
     );
     for line in &lines {
-        assert_eq!(line.level, 3);
         assert!(
             line.values.iter().all(|(_, value)| value.is_finite()),
             "{}",

@@ -4,6 +4,7 @@
 //! FrankenSim. Everything here is an ideal gas: no solid carbon, no liquid water, no sulfur species, no real-gas
 //! departure. A caller near any of those needs another model.
 
+use forl_qty::det;
 use forl_qty::fs_boundary::{Amount, Pressure, Temperature};
 use fs_thermochem::equilibrium::IdealGasReactionEquilibriumV1;
 use fs_thermochem::equilibrium::composition::{
@@ -177,6 +178,11 @@ impl GasData {
             .0
             .feed_enthalpy(temperature(temperature_k)?, &moles(gas)?, || false)?
             .value())
+    }
+
+    /// Kp itself.
+    pub fn constant(&self, temperature_k: f64, reaction: &[(&str, i128)]) -> Result<f64, GasError> {
+        Ok(det::exp(self.log_k(temperature_k, reaction)?))
     }
 
     /// ln Kp of a reaction, activities in atmospheres. Coefficients are negative for what is consumed. FrankenSim proves

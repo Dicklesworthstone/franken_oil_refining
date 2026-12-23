@@ -2259,6 +2259,11 @@ hydrogen-plant/netl	stack_carbon_dioxide	0.1858	mol/mol	simulated by the authors
 hydrogen-plant/netl	stack_water	0.1913	mol/mol	simulated by the authors	netl-2022	79
 hydrogen-plant/netl	stack_nitrogen	0.6012	mol/mol	simulated by the authors	netl-2022	79
 hydrogen-plant/netl	stack_oxygen	0.0146	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	stack_temperature	121	degC	entered by the authors in a simulator	netl-2022	79
+hydrogen-plant/netl	shift_inlet_temperature	204	degC	entered by the authors in a simulator	netl-2022	79
+hydrogen-plant/netl	shift_inlet_pressure	2.80	MPa	entered by the authors in a simulator	netl-2022	79
+hydrogen-plant/netl	shift_conversion	97.2	%	simulated by the authors	netl-2022	72
+hydrogen-plant/netl	shift_exit_steam_to_dry_gas	0.25	1	entered by the authors in a simulator	netl-2022	72
 hydrogen-purifier/ieaghg	recovery	89%	%	correlation	ieaghg-2017-tr3	55
 stack/hydrogen-2014-03-18	hydrogen	52.5	1e6 scf/d	measured	detroit-hydrogen-2014-03-18	12
 stack/hydrogen-2014-03-18	oxygen	3.6	%	measured	detroit-hydrogen-2014-03-18	12

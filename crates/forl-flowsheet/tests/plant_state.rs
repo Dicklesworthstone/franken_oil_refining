@@ -16,9 +16,11 @@ use std::sync::OnceLock;
 const TWIN: &str = include_str!("../../../docs/twin.md");
 
 /// The row of `docs/twin.md` that speaks for a unit. The joining units have none there: they are invented.
-const ROWS: [(&str, &str); 5] = [
+const ROWS: [(&str, &str); 7] = [
     ("REFORMER", "Catalytic reformer"),
     ("SMR", "Steam reformer, tubes"),
+    ("SHIFT", "Shift beds"),
+    ("FURNACE", "Stack of a hydrogen plant"),
     ("HYDROTREATER", "Hydrotreater, bed"),
     ("ABSORBER", "Amine absorber and its regenerator, MDEA"),
     ("REGENERATOR", "Amine absorber and its regenerator, MDEA"),
@@ -132,11 +134,11 @@ fn what_nobody_computed_is_empty() {
         };
         assert!(fits, "{object} {quantity}: {level} {source}");
     }
-    // Two phases that nobody has worked out, and a stream in which nothing flows.
-    let expected =
-        ["HEADER.2", "NAPHTHA.0"].map(|stream| ["gas_share", "temperature"].map(|of| (stream, of)));
+    // Two phases that nobody has worked out, and two streams in which nothing flows.
+    let expected = ["HEADER.2", "HEADER.3", "NAPHTHA.0"]
+        .map(|stream| ["gas_share", "temperature"].map(|of| (stream, of)));
     assert_eq!(empty, BTreeSet::from_iter(expected.into_iter().flatten()));
-    // Known: one feed, and all that leaves the five units with a published model. The joints have no pressures.
+    // Known: one feed, and all that leaves the seven units with a published model. The joints have no pressures.
     let joints = |stream: &&str| {
         stream
             .split_once('.')
@@ -145,6 +147,6 @@ fn what_nobody_computed_is_empty() {
     assert!(pressures.iter().all(joints), "{pressures:?}");
     assert_eq!(
         pressures.len(),
-        LINKS.len() + PRODUCTS.len() + FEEDS.len() - 8
+        LINKS.len() + PRODUCTS.len() + FEEDS.len() - 10
     );
 }

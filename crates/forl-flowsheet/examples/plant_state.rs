@@ -41,6 +41,11 @@
 //! - **The reformer's `catalyst_void`**, the share of a bed between the pellets, is a default of the same simulator.
 //! - **The first heater of the reformer** also warms and boils the cold naphtha. A plant takes most of that heat from the hot
 //!   product, in an exchanger that this refinery lacks.
+//! - **The shift beds** come in the order of the gas: `SHIFT/cooler.1`, `SHIFT/bed.1` and so on. The model knows their ends only, `@0`
+//!   and `@1`, and no size of a bed, because its gas comes to rest in each.
+//! - **The furnace** burns three gases. Each has a row `net_heat`, its heat of combustion with the water as vapor. `FURNACE/tubes` gives the
+//!   steam reformer's tubes their heat, and `FURNACE/steam-and-walls` is what neither they nor the flue gas took. No source prints the size of
+//!   the stack, so its gas has a flow and no speed.
 //! - **Each hour is a steady state of its own.** Nothing between two hours is computed.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv, through `published_refinery.rs`; the hourly flow of diesel is invented)
@@ -49,8 +54,12 @@
 #[path = "published_refinery.rs"]
 pub mod refinery;
 
+use forl_flowsheet::Port;
+use forl_flowsheet::hydrogen_plant::STACK_PA;
 use forl_flowsheet::network::caloric::CaloricPhase;
-use forl_flowsheet::network::{ComponentIx, FlowEnthalpyPort, MaterialAmount, ProcessStream};
+use forl_flowsheet::network::{
+    ComponentIx, ComponentKind, FlowEnthalpyPort, MaterialAmount, ProcessStream,
+};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_unitops::amine::stripper::RichSolvent;
 use forl_unitops::hydrotreater::HydrotreaterConditions;
@@ -58,8 +67,8 @@ use forl_unitops::hydrotreater::bed::AdiabaticBed;
 use forl_unitops::reformer::train::Flows;
 use refinery::{
     Basis, Case, DIESEL, ExampleError, FEEDS, H2, LINKS, Outcome, PRODUCTS, REFORMING, Units,
-    absorber_operation, bed_operation, hds_kinetics, id, kmol, plant::plant, reformer_train,
-    reforming_tubes, regenerator_operation, run,
+    absorber_operation, bed_operation, furnace_operation, hds_kinetics, id, kmol, plant::plant,
+    reformer_train, reforming_tubes, regenerator_operation, run, shift_beds,
 };
 use std::fmt::{Display, Write};
 
@@ -75,14 +84,16 @@ pub fn diesel_share(hour: usize) -> f64 {
 }
 
 /// The units, their level in `docs/twin.md` and what computes them.
-pub const UNITS: [(&str, u8, &str); 15] = [
+pub const UNITS: [(&str, u8, &str); 17] = [
     ("NAPHTHA", 0, "invented:joints"),
     ("REFORMER", 3, "model:forl_unitops::reformer::train"),
     ("REFSEP", 0, "invented:joints"),
     ("REFSPLIT", 0, "invented:joints"),
     ("SMR", 3, "model:forl_unitops::smr::tube"),
+    ("SHIFT", 2, "model:forl_flowsheet::hydrogen_plant"),
     ("KNOCKOUT", 0, "invented:joints"),
-    ("RAWGAS", 0, "invented:joints"),
+    ("PURIFIER", 0, "invented:joints"),
+    ("FURNACE", 3, "model:forl_flowsheet::hydrogen_plant"),
     ("PSA", 0, "invented:joints"),
     ("HEADER", 0, "invented:joints"),
     ("HTGAS", 0, "invented:joints"),
@@ -100,13 +111,18 @@ const JOINTS: Origin<'static> = (Some(0), "invented:joints");
 /// The bed's pressure. Neither the plant's paper nor the model has a pressure drop, and the absorber runs at the same pressure.
 const HYDROTREATING: Origin<'static> = (None, "figure:hydrotreater/bandar-abbas/pressure");
 const REBOILER: Origin<'static> = (None, "figure:amine-circuit/signalta-a/reboiler_pressure");
+/// The model has no pressure drop, so the gas leaves the beds at the pressure of their inlet.
+const SHIFTING: Origin<'static> = (None, "figure:hydrogen-plant/netl/shift_inlet_pressure");
+const AS_THE_FIRST: Origin<'static> = (Some(0), "invented:as before the first bed");
+const OUTDOORS: Origin<'static> = (Some(0), "invented:one atmosphere");
+const STACK: Origin<'static> = (None, "figure:hydrogen-plant/netl/stack_temperature");
 const TOP: Origin<'static> = (Some(0), "invented:25 kPa from the reboiler to the top");
 /// The pipe in the middle of each reformer bed, in meters. The source prints neither a radius nor a height.
 const INNER_RADIUS: f64 = 0.55;
 const RING: Origin<'static> = (Some(0), "invented:one inner radius for all four beds");
 
 /// Where the feeds' flows and temperatures come from, in the order of `FEEDS`.
-const FEED_ORIGINS: [[Origin<'static>; 2]; 3] = [
+const FEED_ORIGINS: [[Origin<'static>; 2]; 5] = [
     [(None, "figure:reformer/pashikanti/feed_rate"), JOINTS],
     [
         (Some(0), "invented:a tenth of smr/petrokemija/feed_flow"),
@@ -119,6 +135,9 @@ const FEED_ORIGINS: [[Origin<'static>; 2]; 3] = [
         ),
         JOINTS,
     ],
+    // As much as the furnace asks for.
+    [(Some(3), "model:forl_flowsheet::hydrogen_plant"), JOINTS],
+    [(Some(3), "model:forl_flowsheet::hydrogen_plant"), JOINTS],
 ];
 
 fn unit(name: &str) -> Origin<'static> {
@@ -431,6 +450,62 @@ impl Rows<'_> {
         self.row("SMR", "hydrogen_made", moles(made), "mol", from);
     }
 
+    /// What stands behind the tubes: the shift beds with a cooler before each, and the furnace.
+    fn hydrogen_plant(&mut self, outcome: &Outcome) {
+        let from = unit("SHIFT");
+        let feed = &outcome.inlets("SHIFT")[0];
+        let mut gas = REFORMING.map(|ix| kmol(feed, ix));
+        let mut arriving = self.joules(feed);
+        let basis = self.basis;
+        let shift = shift_beds();
+        for (i, (left, kelvin)) in (1..).zip(shift.beds(gas).unwrap()) {
+            let ends = [(0, gas, shift.inlets_k[i - 1]), (1, left, kelvin)];
+            for (end, flows, kelvin) in ends {
+                let parts = REFORMING.into_iter().zip(flows);
+                let here = basis.stream(basis.molecules(parts), kelvin, 1e6, CaloricPhase::Vapor);
+                let joules = self.joules(&here);
+                if end == 0 {
+                    let object = format!("SHIFT/cooler.{i}");
+                    self.row(&object, "heat", joules - arriving, "J", from);
+                }
+                arriving = joules;
+                let place = format!("SHIFT/bed.{i}@{end}");
+                let printed = "hydrogen-plant/netl/shift_inlet_temperature";
+                match (i, end) {
+                    (1, 0) => self.figure(&place, "temperature", kelvin, "K", printed),
+                    (_, 0) => self.row(&place, "temperature", kelvin, "K", AS_THE_FIRST),
+                    _ => self.row(&place, "temperature", kelvin, "K", from),
+                }
+                self.gas_amount(&place, &flows, from);
+                let all: f64 = flows.iter().sum();
+                for (ix, flow) in REFORMING.into_iter().zip(flows) {
+                    let quantity = format!("mole_fraction.{}", self.names[ix.0 as usize]);
+                    self.row(&place, &quantity, flow / all, "1", from);
+                }
+            }
+            gas = left;
+        }
+        let made = amount(outcome.outlet("SHIFT", 0), H2) - amount(feed, H2);
+        self.row("SHIFT", "hydrogen_made", moles(made), "mol", from);
+
+        let from = unit("FURNACE");
+        let (kernel, report) = outcome.furnace(basis);
+        let gases = ["PURIFIER.1", "PURGE.1", "feed.furnace-gas"];
+        for (stream, gas) in gases.into_iter().zip(outcome.inlets("FURNACE")) {
+            let heat = kernel.net_heat(&basis.layout, &gas.inventory).unwrap();
+            self.row(stream, "net_heat", heat, "J", from);
+        }
+        let share = furnace_operation(report.tubes_j).tubes_share;
+        self.row("FURNACE", "tubes_share", share, "1", from);
+        for (part, joules) in [
+            ("tubes", report.tubes_j),
+            ("steam-and-walls", report.steam_and_walls_j),
+        ] {
+            let object = format!("FURNACE/{part}");
+            self.row(&object, "heat", -i128::from(joules), "J", from);
+        }
+    }
+
     fn hydrotreater(&mut self, units: &Units<'_>, outcome: &Outcome) {
         const PARTS: usize = 10;
         let from = unit("HYDROTREATER");
@@ -568,12 +643,12 @@ fn components(basis: &Basis) -> Vec<(String, String)> {
             let counts = [(6, "C"), (1, "H"), (7, "N"), (8, "O"), (16, "S")]
                 .map(|(z, symbol): (usize, _)| (symbol, atoms[z] / 1_000_000_000));
             let present = counts.into_iter().filter(|&(_, n)| n > 0);
-            let name = present.clone().map(|(symbol, n)| match n {
-                1 => symbol.to_string(),
-                n => format!("{symbol}{n}"),
-            });
             let atoms: Vec<_> = present.map(|(s, n)| format!("{s}:{n}")).collect();
-            (name.collect(), atoms.join(" "))
+            let ComponentKind::DefinedSpecies { species, .. } = &basis.layout.slots()[i as usize].1
+            else {
+                panic!("component {i} is no molecule")
+            };
+            (species.as_str().to_string(), atoms.join(" "))
         })
         .collect()
 }
@@ -594,10 +669,19 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
         time_s: hour * STEP_S,
         text: String::new(),
     };
-    let phases = [Phases::Liquid, Phases::Gas, Phases::Liquid];
-    for (((name, to), phases), [flow, warmth]) in FEEDS.into_iter().zip(phases).zip(FEED_ORIGINS) {
+    let phases = [
+        Phases::Liquid,
+        Phases::Gas,
+        Phases::Liquid,
+        Phases::Gas,
+        Phases::Gas,
+    ];
+    for (((name, to, inlet), phases), [flow, warmth]) in
+        FEEDS.into_iter().zip(phases).zip(FEED_ORIGINS)
+    {
         let mut feeds = outcome.feeds.iter();
-        let (_, stream) = feeds.find(|(port, _)| port.unit == id(to)).unwrap();
+        let here = |port: &Port| port.unit == id(to) && port.index == inlet;
+        let (_, stream) = feeds.find(|(port, _)| here(port)).unwrap();
         let printed = (None, "figure:smr/petrokemija/inlet_pressure");
         let pressure = (to == "SMR").then(|| (reforming_tubes().inlet_pa, printed));
         rows.stream(&feed_name(name), stream, phases, warmth, pressure, flow);
@@ -627,6 +711,8 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
         let (phases, warmth, pressure) = match (from, index) {
             ("REFORMER", _) => (phases, of, Some((reformed_pa, last_bed))),
             ("SMR", _) => (phases, of, Some((steamed_pa, of))),
+            ("SHIFT", _) => (phases, of, Some((shift_beds().pascal, SHIFTING))),
+            ("FURNACE", _) => (phases, STACK, Some((STACK_PA, OUTDOORS))),
             ("HYDROTREATER", _) => (phases, of, Some((bed_pa, HYDROTREATING))),
             ("ABSORBER", 0) => (phases, of, Some((absorber_pa, HYDROTREATING))),
             ("ABSORBER", _) => (
@@ -646,12 +732,13 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
         rows.stream(&name, stream, phases, warmth, pressure, of);
     }
     for (name, _, _) in UNITS {
-        let found = &outcome.result.units[&id(name)];
+        let found = outcome.unit(name);
         rows.row(name, "heat", found.heat_into_unit_j, "J", unit(name));
         rows.row(name, "work", found.shaft_work_by_unit_j, "J", unit(name));
     }
     rows.reformer(&outcome);
     rows.steam_reformer(&outcome);
+    rows.hydrogen_plant(&outcome);
     rows.hydrotreater(units, &outcome);
     rows.columns(units, &outcome);
     Ok(rows.text)
@@ -676,7 +763,7 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
     for (name, atoms) in &components {
         writeln!(text, "# component\t{name}\t{atoms}").unwrap();
     }
-    for (name, to) in FEEDS {
+    for (name, to, _) in FEEDS {
         writeln!(text, "# connect\t{}\t-\t{to}", feed_name(name)).unwrap();
     }
     for (from, index, to, _) in outlets() {

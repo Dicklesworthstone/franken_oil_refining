@@ -500,6 +500,9 @@ are estimates, not measurements.
   runs by 2.5%, where EPA's factors miss by 3.4%. The flue gas of a heater stands at level 3. A second stack there contradicts itself and was not judged.
   RC-33.31 asked how far FORL's physics carries when only a plant's product is known. From the hydrogen that a plant in Detroit made it foretold flow, water and carbon dioxide of its stack in ten tests from 2014 to
   2023, with everything else taken from other plants. It misses by 7.0%, a scaled design study by 19.5%, EPA's factors by 32.6%. Two tests of the laboratory a few days apart differ by 6.1%.
+  RC-33.32 built that plant into the refinery of RC-33.12: three shift beds, a purifier of its own, and a furnace that burns the off-gas, the purge gas and natural gas under the tubes, with one stack.
+  The beds convert 98.5% in NETL's gas, where NETL prints 97.2. The stack misses the 54 numbers of 18 tests in Detroit by 9.5% where 10 was allowed, a scaled design study by 19.9%. All answers were known, so it is no
+  forecast, and the flow alone is missed by 12%.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

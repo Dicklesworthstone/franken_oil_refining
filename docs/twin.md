@@ -41,6 +41,7 @@ Three rules go with the levels:
 | Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors. For one of them the report prints a drum pressure of 35 to 50 psig, and 40 was picked because it returns the authors' result. A fourth refinery ran at a higher pressure than the correlation covers and is left out | A coker that the authors did not use |
 | Steam methane reformer | 2 | Equilibrium from FrankenSim's gas data. The reformer card and the Gibbs solver agree within 0.02 mol%. A working ammonia plant is 20 K short of equilibrium | A second plant, to see whether 20 K holds |
 | Steam reformer, tubes | 3 | Published kinetics, film and pressure drop, FrankenSim's gas properties, and diffusion inside the catalyst solved. SciPy gives the same outlet. Nothing is fitted. At the same ammonia plant the tubes take up 94 MW where a balance over the plant's own analyses gives 82, and the gas leaves 24 K too hot. When the plant cooled its walls by 20 K its outlet fell by 19.5 K, the model's by 19.6. That is a weak test: "it falls as much as the wall" is only 0.5 K off. The rate law is used above the temperatures and pressures it was measured at | A plant that prints the wall temperature along the tube |
+| Shift beds | 2 | Three beds in a row with a cooler before each. In a bed carbon monoxide and steam come to rest with carbon dioxide and hydrogen, by FrankenSim's gas data, and no heat leaves it. Nothing is fitted. In the gas of a design study by NETL they convert 98.5% of the carbon monoxide, where NETL prints 97.2%, and leave 0.247 steam for each dry gas, where it prints 0.25 (RC-33.32). NETL's figures come from a simulation and not from a plant. A real catalyst stops short of rest, and the model has no size of a bed | A plant that prints its gas before and after the beds |
 | Catalytic cracker, riser | 2 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they miss the other three by 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off. **A plain copy of the fitted point comes nearer** (RC-33.11): over the four ways to choose it, gasoline is 2.7 wt% off instead of 3.4 and the outlet 7 K instead of 13, and coke is 0.3 off either way. So the riser does not predict. **At a second plant the factors fail** (RC-33.17): with the activity set to that plant's conversion, gasoline comes out 9 wt% too high and gas 7 too low, where a plain copy of the first plant is 1 and 3 off. That plant's weights leave 3.6 wt% of the converted oil unexplained, which model and copy both hand out. **A third factor, on gas, does not mend it** (RC-33.18). It describes any one of three plants. But set on one it foretells another's gasoline, gas and coke worse than that plant's shares do (sum of the misses 6.7 against 6.2 wt%, and 6.4 against 5.9), and also the same plant's gasoline on another day (2.7 against 2.6). So the card does not have it. **It does not follow one plant from week to week either** (RC-33.21, below). Set on any one of 35 dated runs, it misses the others' conversion by 5.5 wt% and their gasoline by 9.7, where a copy of that run misses by 2.7 and 1.9. Only its coke is better, 0.16 against 0.29. With heat and gas set on the run too, conversion (4.9), gasoline (2.7) and the bed still lose, and coke still wins (RC-33.22) | A riser whose catalyst circulation answers to its outlet as a plant's does, and a plant that shows where its riser's heat goes |
 | Catalytic cracker, regenerator | 2 | The heats come from FrankenSim's gas data and the first law closes. With the coke, hydrogen, air and catalyst to oil of 35 dated runs of a plant in Burgas it finds the bed of every run within 5 K, 2.7 typically (RC-33.21, below). The assumed heat loss decides nothing there. That plant works out its catalyst to oil from its own heat balance, so two balances agree, and nothing is foretold. **Together with the riser it foretells no plant's bed.** In Burgas it runs 271 K too hot on average, because the riser of the plant takes up twice the heat of the model's. With that heat set on a run, the beds of the others are missed by 23 K and by a copy by 13 (RC-33.22). With full burn and no cooler it runs 0 to 114 K hotter than the first plant, whose paper does not say how it burned. At a second plant, whose flue gas can be worked out, it is 455 K too hot with full burn and 231 K with that gas; a copy of the first plant is 48 K off (RC-33.17). Most of this seems to come from the riser. That was seen after the rule had failed: at the plant's own temperature the heat asks for 5.1 to 6.2 wt% coke, and the plant made 4.8 to 6.3 on six other days. With three riser factors set on that plant itself the bed is 5 K off with the carried flue gas and no free oxygen, 36 K too cold with free oxygen, and 195 K too hot with full burn (RC-33.18) | A riser that makes the right coke and gas at a plant it was not set on |
 | Catalytic reformer | 3 | Published kinetics (Krane 1959), and SciPy gives the same outlet. Three factors set on one day of an Iranian unit at 27 bar halve the misses at another plant's four beds at 11 bar: 9 K per bed on average instead of 15, and 17 wt% paraffins instead of 24 where the plant has 14. A copy of the Iranian unit's three temperature falls would be 34 K off. The other way round works too. The pressure and the hydrogen of the four beds were not measured: they come from the authors' simulation. The thesis prints those paraffins as 14.5 wt% in one table and as 2.0 in another, where paraffins and naphthenes seem to have changed places. Benzene stays a third too low. Within one unit "the same make as last time" is the better forecast | A unit that prints its feed by carbon number, and equilibrium in Krane's steps |
@@ -54,13 +55,13 @@ Three rules go with the levels:
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
-| Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves | Set the curves on the plants below, and say what stays unknown |
+| Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
 | Flue gas of a fired heater | 3 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At a refinery in Detroit an outside laboratory measured the stack of two heaters in three runs. A forecast from the fuel meters and a fuel analysis, posted before the answers were read, misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). The win comes from carbon dioxide alone, and it is one stack on one day. A second stack there was not judged and would have failed | A second stack with a dated fuel analysis, and one that burns oil |
-| Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain | A plant whose reports print the feed, the fuel and the steam |
+| Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain. **The refinery of this section has such a stack** (RC-33.32): with its own tubes, beds and purifier it misses the 54 numbers of 18 tests there by 9.5%, NETL's stack by 19.9%. That was no forecast, and the flow alone is missed by 12% | A plant whose reports print the feed, the fuel and the steam |
 | Fired heaters, cooling water | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer and approach temperatures come from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -505,10 +506,10 @@ The chimneys have contradictions of their own. The [report on a new unit](https:
 
 `cargo test --locked -p forl-flowsheet --test whole_site -- --nocapture` prints every number. `scripts/e2e/rc_33_whole_site.sh OUT` writes the file twice, checks it without FORL and runs the second solver.
 
-### One refinery out of five of them
+### One refinery out of seven of them
 
-`crates/forl-flowsheet/examples/published_refinery.rs` runs five of these units in one network: the catalytic reformer, the steam
-reformer's tubes, the hydrotreater's bed, and the MDEA absorber with its regenerator. The two reformers and the
+`crates/forl-flowsheet/examples/published_refinery.rs` runs seven of these units in one network: the catalytic reformer, the steam
+reformer's tubes with the shift beds and the furnace behind them, the hydrotreater's bed, and the MDEA absorber with its regenerator. The two reformers and the
 hydrotreater have the size, feed and settings of the plant they were tested against (the steam reformer with a tenth of the tubes).
 The amine circuit has its plant's solvent and steam, three times over, but its gas comes from the hydrotreater: 4.6% hydrogen
 sulfide at 52 bar, where the plant's three tests had 0.3 to 0.4% at 27 to 30 bar. No plant has checked it there. The reformer's
@@ -528,9 +529,78 @@ circuit has no plant with this gas. The evidence for the levels is in the table 
 - **It is the same model.** `crates/forl-flowsheet/tests/published_units.rs` solves each unit alone and gets what the network got.
 - **It refuses.** A tenth more diesel or sulfur, twice the natural gas, a third of the solvent or a tenth of the naphtha stop the run with
   that unit's reason. No simpler model takes over.
-- **What is invented.** The plants never stood on one site. The separators part liquid from gas perfectly. The recovery of the
-  pressure-swing unit (87%), the purge (10%) and the temperatures of the coolers are assumed. No heat is recovered between units, no
-  compressor is counted and carbon monoxide is not shifted. The example lists these in its module `joints`.
+- **What is invented.** The plants never stood on one site. The separators part liquid from gas perfectly. The purge (10%) and the
+  temperatures of the coolers are assumed. No heat is recovered between units and no compressor is counted. The example lists these in its
+  module `joints`. The furnaces of the other units are not there either.
+
+#### The hydrogen plant behind the tubes
+
+A steam reformer is not a hydrogen plant yet. Two fifths of the carbon in its gas are still carbon monoxide, and its tubes need a fire. Until
+RC-33.32 the network left both out: nobody shifted the monoxide, and the purifier's off-gas went away as a product. Now the gas passes three shift
+beds and a purifier of its own, and what the purifier leaves burns under the tubes, with the purge gas of the hydrotreater's loop and natural gas
+for the rest. All of its carbon goes up one stack.
+
+| The fire, net heat | MW | Where it goes | MW |
+|---|---|---|---|
+| Off-gas of the hydrogen plant's purifier | 11.4 | The tubes | 9.4 |
+| Purge gas of the hydrotreater's loop | 7.4 | Steam and walls | 9.4 |
+| Natural gas | 0.9 | Up the stack at 121 °C | 0.9 |
+| Together | 19.7 | Together | 19.7 |
+
+The stack carries 32.6 t/h: 913 kmol/h of dry gas with 16.8% carbon dioxide and 0.12 ppm of sulfur dioxide, and 21.4% of the wet gas is water. The shift
+turns 98.7% of the monoxide and makes 57.5 kmol/h of hydrogen beside the 391 that the tubes' gas brings.
+
+| Step | Where its numbers come from |
+|---|---|
+| Shift | Gas at 204 °C and 28 bar before the first bed, as NETL prints. The same temperature stands for the other two beds, which NETL does not print |
+| Purifier | 89% of the hydrogen, IEAGHG |
+| Fire | The tubes get 47.7% of the net heat, from the meters of the ammonia plant that lent the tubes |
+| Air | 3.5% oxygen left in the dry gas, as the ten tests in Detroit found on average (3.57%), and NETL's humidity |
+| Stack | 121 °C, NETL |
+
+**Is the stack right?** It was held against the 18 stack tests of the hydrogen plant in Detroit, each with its own hydrogen, oxygen and weather. The
+rule had been written before the first calculation in the network: at most 10%, and nearer than NETL's stack for the same hydrogen. The purge gas was
+left out, because no report says that Detroit's plant burns any.
+
+| Miss, root mean square over 18 tests | The refinery's furnace | NETL's stack for the same hydrogen |
+|---|---|---|
+| Dry flue gas | 12.1% | 27.3% |
+| Water in it | 10.9% | 15.2% |
+| Carbon dioxide in the dry gas | 2.4% | 14.6% |
+| **All 54 numbers** | **9.5%** | **19.9%** |
+
+- **The margin is thin.** The flow alone is missed by 12%, and it is too low in 17 of 18 tests. The chain of RC-33.31 missed ten of these tests by 7%. For the same
+  hydrogen the network's furnace sends up 7% less dry gas than that chain. Nearly all of this comes from one number: its tubes get their gas at 500 °C, as in the ammonia
+  plant, and NETL's get theirs at 370 to 399 °C. So they take up 8% less heat, and the fire is smaller. Detroit's reports do not print that temperature.
+- **It is no forecast.** All answers were known since RC-33.31.
+- **The refinery's own stack looks different**, because it burns the purge gas. That gas is nearly pure hydrogen, so the flue gas has 21% water where Detroit's had
+  15, and it differs from Detroit's numbers by 25%. This is another fuel and no test.
+- **What nobody has checked:** the purge gas in the fire, the sulfur dioxide that comes from it, and the heat that goes into steam and walls. That one is
+  only what the tubes and the flue gas leave over.
+- **The furnace refuses** when the gases that must burn bring more heat than the tubes ask for, when air is missing, and when the fire leaves the tubes less than they took.
+
+**What changed in the rest of the network.** Every number of the report and every stream that left the site before, in t/h where nothing else stands:
+
+| | Before | After | Why |
+|---|---|---|---|
+| Hydrogen for sale | 5.091, 2,515 kmol/h | 5.324, 2,631 kmol/h | 51 kmol/h from the shift, and 64 because both purifiers recover 89%, where 87% had been assumed |
+| Tail gas | 22.451, with 416 kmol/h of hydrogen | 17.566, with 309 kmol/h | It is the catalytic reformer's alone. The hydrogen plant burns its own |
+| Condensate | 6.610 | 5.573 | Steam becomes hydrogen in the shift beds |
+| Purge gas | 0.224, 110 kmol/h of hydrogen | none | It burns in the furnace |
+| Furnace gas and air | none | 0.069 and 26.666 | New |
+| Flue gas | none | 32.647 | New |
+| Cooler before the knockout drum | 11.4 MW | 5.1 MW | The coolers before the shift beds take 6.3 MW |
+| Clean diesel | 146.3177 | 146.3177 | It moves by one part in 10⁸, for the next reason |
+| Acid gas | 1.79201 | 1.79223 | The hydrogen from the header brings other traces, now carbon dioxide instead of monoxide. They pass the hydrotreater and the amine columns |
+| Hydrotreater | | | The same: gas to oil 165.125 → 165.117 Nm³/m³; outlet 363.6585 → 363.6586 °C; sulfur left 2,013.570 → 2,013.563 ppm; hydrogen taken 157.7465 → 157.7466 kmol/h; heat 35.8351 → 35.8348 MW |
+| Absorber | | | The same: sulfide in the sour gas 4.5584 → 4.5586%; in the treated gas 1.0308 → 1.0311 ppm; loading of the rich solvent 0.3443174 → 0.3443176; its temperature 53.8121 → 53.8137 °C; its gap to the gas -0.10926 → -0.10928 K |
+| Regenerator | | | The same: loading of the lean solvent 0.001783073 → 0.001783075; reflux 0.107932 → 0.107930; sulfide in the acid gas 52.58205 → 52.58209 kmol/h |
+
+The two reformers did not change. In the state file's first hour 222 rows have another value (all in `evidence/RC-33.32/changed_rows.tsv`), 39 rows of the mixer that fell
+away are gone, and no row changed its name, unit, level or source.
+
+`cargo test --locked -p forl-flowsheet --test hydrogen_plant -- --nocapture` prints every number, and `scripts/e2e/rc_33_hydrogen_plant.sh OUT` compares them
+with a second calculation that uses NASA's gas data and no code of FORL.
 
 Every model that carries an author's name was read against a publication that prints it. The table with pages and verdicts is in
 [`crates/forl-unitops/CONTRACT.md`](../crates/forl-unitops/CONTRACT.md), under "Where the named models come from".
@@ -595,20 +665,21 @@ empties every 34 hours; what touches their wall from the inside is invented. `sc
 steps, about 260,000 and 520,000 balances, and fails if the two differ by more than the script states.
 
 A scene needs a state to draw. `crates/forl-flowsheet/examples/plant_state.rs` writes one for the refinery of section 3: a day in
-24 steps of an hour, with 1,587 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
+24 steps of an hour, with 1,939 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
 unit, where it comes from and the level of the model behind it. The scene may draw only what is in that file, and it shows the
 level. The website's exhibit of the reformer draws the four beds from it. No scene reads the rest yet.
 
 | In the file | Not in it, and why |
 |---|---|
 | Every stream: flow, composition, temperature, enthalpy, and how much of it is gas | How much of the cold naphtha boils on its way to the first heater |
-| The pressure of what leaves the five published units | The pressure between the others. Nobody has computed one |
-| What happens along the way: 24 places in the reformer's beds and 21 along the furnace tube, each with the gas that crosses it, 11 in the hydrotreater's bed, and every stage of both amine columns | A plant's record of these places. The plants print what enters and leaves |
+| The pressure of what leaves the seven published units | The pressure between the others. Nobody has computed one |
+| What happens along the way: 24 places in the reformer's beds and 21 along the furnace tube, each with the gas that crosses it, 11 in the hydrotreater's bed, both ends of each shift bed, and every stage of both amine columns | A plant's record of these places. The plants print what enters and leaves |
 | Sizes that a source prints: the furnace tubes, the mass and density of each catalyst, how far the gas travels through each reformer bed | The amine columns' diameters and heights, and the reactors' shells. No source prints them. The pipe in the middle of a reformer bed is in the file, as invented |
+| What each gas brings to the furnace, what the tubes take, and the flow, temperature and make-up of the gas in the stack | The furnace's and the stack's size, and so the speed of the gas in it. No source prints them |
 | 24 steady states | What happens between two of them |
 
-`scripts/plant/check_state.py` reads the file without FORL. It works out every balance again in exact fractions (1,800 of elements
-and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares the levels with section 3.
+`scripts/plant/check_state.py` reads the file without FORL. It works out every balance again in exact fractions (2,040 of elements
+and 408 of energy), looks up 960 printed figures in `figures.tsv`, and compares the levels with section 3.
 `scripts/e2e/rc_33_state.sh OUT` writes the file twice, checks it, and plants 12 faults that the checks must find.
 
 ### The crude tower, tray by tray

@@ -11,6 +11,7 @@ use forl_thermo_bridge::gas::{GasData, GasError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump, NaphthaGas, vapor};
 use forl_thermo_bridge::records::{
     HEATING_VALUE, HeatRecord, Span, bound_in_fuel, hydrogen_sulfide, liquid, liquid_water,
+    sulfur_dioxide,
 };
 use forl_thermo_bridge::reforming::ReformingGas;
 use forl_thermo_bridge::water::Saturation;
@@ -48,6 +49,7 @@ fn nasa(name: &str) -> Vec<(f64, [(f64, f64); 3])> {
 fn the_records_are_nasas() {
     let copied = [
         ("H2S", hydrogen_sulfide()),
+        ("SO2", sulfur_dioxide()),
         ("H2O(L)", liquid_water()),
         ("C6H6(L)", liquid(Lump::Aromatic(6)).unwrap()),
         ("C7H8(L)", liquid(Lump::Aromatic(7)).unwrap()),
