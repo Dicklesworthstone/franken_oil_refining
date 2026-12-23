@@ -427,6 +427,28 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
     cargo test --locked -p forl-flowsheet --test condenser -- --nocapture
     scripts/e2e/rc_33_condenser.sh OUT
 
+## An air cooler (RC-33.37)
+
+`src/air_cooler.rs` gives the outlet temperature of the water, the air that leaves and the heat, from the warm water, the weather, both flows and two fitted numbers. Water runs through rows of finned tubes against the air. Each pass is cut into ten pieces. Gnielinski's law
+with FrankenSim's water stands inside the tubes, and one conductance for copper, fins and air outside them (`forl_thermo_bridge::tube::Fins`). What the water loses the air gains.
+
+- **`ALMERIA` belongs to one pilot cooler** and to flows between 1.23 and 7.54 kg/s of water and 1.97 and 24.0 kg/s of air. Another cooler needs its own two numbers. Other flows are refused.
+- **Not covered:** wind, hot air that is drawn in again, dirt, streams other than water, and the fan's electricity. The air counts as dry.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A size, a flow or a fitted number is not positive, or there are no tubes or rows |
+| `NothingToCool` | 106 | The water comes no warmer than the air |
+| `Freezes` | 106 | The water would leave below 0.01 °C |
+| `TurnsLaminar` | 106 | The water would cool so far that its Reynolds number falls below 3,000 |
+| `Gas(OutsideDomain)` | 106 | A flow outside the range of the fit, water that would boil at its pressure, or water that comes with a Reynolds number below 3,000 |
+| `Gas(NoConvergence)` | 107 | A temperature does not settle |
+
+`tests/air_cooler.rs` holds it against 36 measured points of two later campaigns that were foretold before they were read. The forecast holds. `docs/twin.md` has the results. `scripts/plant/air_cooler_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test air_cooler -- --nocapture
+    scripts/e2e/rc_33_air_cooler.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1272,6 +1294,7 @@ domain. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
+  { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },

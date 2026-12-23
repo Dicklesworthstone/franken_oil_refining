@@ -1,4 +1,4 @@
-//! How heat passes from condensing steam through a tube into water (RC-33.36).
+//! How heat passes from condensing steam through a tube into water (RC-33.36), and from water through finned tubes into air (RC-33.37).
 //!
 //! Water is FrankenSim's: IAPWS-IF97 for density and heats, R12-08 for viscosity, R15-11 for conductivity. The law inside the tube is the one that
 //! FrankenSim's `fs-convection` prints and the law outside is that of `fs-multiphase`. Those two crates are not linked, because they bring the
@@ -14,6 +14,7 @@ use forl_qty::fs_boundary::{Pressure, Temperature};
 use fs_thermochem::water::if97::regions::If97FluidState;
 use fs_thermochem::water::if97::{If97Region, If97State, MAXIMUM_PRESSURE_PA, saturation_pressure};
 use fs_thermochem::water::transport::If97TransportState;
+use std::f64::consts::PI;
 
 /// Where the equations for liquid water hold, K.
 pub const LIQUID_K: [f64; 2] = [273.16, 623.15];
@@ -115,15 +116,81 @@ pub fn nusselt(reynolds: f64, prandtl: f64) -> Result<f64, GasError> {
     Ok(eighth * (reynolds - 1_000.0) * prandtl / (1.0 + 12.7 * det::sqrt(eighth) * bend))
 }
 
+/// Of water that flows through a tube.
+pub fn reynolds(water: &LiquidWater, inner_m: f64, kg_s: f64) -> f64 {
+    4.0 * kg_s / (PI * inner_m * water.pa_s)
+}
+
+/// From a tube's inner face to the water that flows through, W/(m²·K) of inner surface.
+pub fn inside(water: &LiquidWater, inner_m: f64, kg_s: f64) -> Result<f64, GasError> {
+    let nusselt = nusselt(reynolds(water, inner_m, kg_s), water.prandtl())?;
+    Ok(nusselt * water.w_m_k / inner_m)
+}
+
+/// What lies between the water's film and the air that blows across finned tubes, per metre of tube: `w_m_k · (air / full_kg_s)^exponent`. Metal,
+/// fins and the air's own film are all in it. The two numbers are fitted and belong to one cooler.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Fins {
+    pub w_m_k: f64,
+    pub exponent: f64,
+    /// The air at which the conductance is `w_m_k`.
+    pub full_kg_s: f64,
+    /// The flows for which the numbers were held against measurements. Others are refused.
+    pub water_kg_s: [f64; 2],
+    pub air_kg_s: [f64; 2],
+}
+
+impl Fins {
+    pub fn conductance(&self, water_kg_s: f64, air_kg_s: f64) -> Result<f64, GasError> {
+        within("water_kg_s", water_kg_s, self.water_kg_s)?;
+        let air = within("air_kg_s", air_kg_s, self.air_kg_s)?;
+        Ok(self.w_m_k * det::pow(air / self.full_kg_s, self.exponent))
+    }
+}
+
+/// A piece of finned tube with water inside and air across it. All flows are those of one tube in this piece.
+#[derive(Clone, Copy, Debug)]
+pub struct Crossing {
+    pub inner_m: f64,
+    pub length_m: f64,
+    pub fins_w_m_k: f64,
+    pub water_kg_s: f64,
+    pub water_pa: f64,
+    /// The air's flow times its specific heat, W/K.
+    pub air_w_k: f64,
+}
+
+impl Crossing {
+    /// From the end where the water leaves back to where it came in: its temperature there, K, and the heat that passed, W. Along the piece the water
+    /// counts with its mean temperature, and the air crosses it without mixing.
+    pub fn back(&self, leaves_k: f64, air_k: f64) -> Result<[f64; 2], GasError> {
+        let mut enters_k = leaves_k;
+        for _ in 0..ROUNDS {
+            let middle_k = f64::midpoint(enters_k, leaves_k);
+            let water = LiquidWater::at(middle_k, self.water_pa)?;
+            let film = PI * self.inner_m * inside(&water, self.inner_m, self.water_kg_s)?;
+            let passes = self.length_m / (1.0 / film + 1.0 / self.fins_w_m_k);
+            let share = -det::expm1(-passes / self.air_w_k);
+            let heat = self.air_w_k * share * (middle_k - air_k);
+            let next = leaves_k + heat / (self.water_kg_s * water.j_kg_k);
+            let moved = (next - enters_k).abs();
+            enters_k = next;
+            if moved < SETTLED_K {
+                return Ok([enters_k, heat]);
+            }
+        }
+        Err(GasError::NoConvergence { iterations: ROUNDS })
+    }
+}
+
 impl Tube {
     pub fn reynolds(&self, water: &LiquidWater, kg_s: f64) -> f64 {
-        4.0 * kg_s / (std::f64::consts::PI * self.inner_m * water.pa_s)
+        reynolds(water, self.inner_m, kg_s)
     }
 
     /// From the inner face to the water that flows through, W/(m²·K) of inner surface.
     pub fn inside(&self, water: &LiquidWater, kg_s: f64) -> Result<f64, GasError> {
-        let nusselt = nusselt(self.reynolds(water, kg_s), water.prandtl())?;
-        Ok(nusselt * water.w_m_k / self.inner_m)
+        inside(water, self.inner_m, kg_s)
     }
 
     /// From the steam to the outer face, W/(m²·K): Nusselt's film on one horizontal tube, with the film's water at the mean temperature of both.
@@ -181,7 +248,7 @@ impl Tube {
         kg_s: f64,
         length_m: f64,
     ) -> Result<(f64, Passage), GasError> {
-        let surface = std::f64::consts::PI * self.outer_m * length_m;
+        let surface = PI * self.outer_m * length_m;
         let mut leaves_k = enters_k;
         for _ in 0..ROUNDS {
             let middle_k = f64::midpoint(enters_k, leaves_k);

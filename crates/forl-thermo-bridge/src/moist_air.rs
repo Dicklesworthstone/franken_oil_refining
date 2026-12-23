@@ -122,7 +122,8 @@ impl MoistAir {
         self.pascal
     }
 
-    fn dry(&self, kelvin: f64) -> Result<f64, GasError> {
+    /// Joules in a kilogram of dry air, also below freezing.
+    pub fn dry(&self, kelvin: f64) -> Result<f64, GasError> {
         self.dry.iter().try_fold(0.0, |sum, (record, mol)| {
             Ok(sum + mol * molar(record, kelvin)?)
         })

@@ -2544,3 +2544,12 @@ condenser/bundle	side_drainage	0.6	1	correlation	demirel-1980	image 35
 condenser/bundle	inundation	0.42	1	correlation	demirel-1980	image 35
 condenser/handbook	least	1500	W/(m2 K)	correlation	process-associates-coefficients	-
 condenser/handbook	most	4000	W/(m2 K)	correlation	process-associates-coefficients	-
+air_cooler/almeria	tubes	60	1	design	serrano-thesis-2026	77
+air_cooler/almeria	passes	3	1	design	serrano-thesis-2026	77
+air_cooler/almeria	length	3.6	m	design	serrano-thesis-2026	77
+air_cooler/almeria	outer_diameter	12.7	mm	design	serrano-thesis-2026	77
+air_cooler/almeria	inner_diameter	9.4	mm	design	serrano-thesis-2026	77
+air_cooler/almeria	air_a_percent	0.30195	kg/s for each % of the fan's speed	fitted by the authors	serrano-thesis-2026	101
+air_cooler/almeria	air_less	1.02179	kg/s	fitted by the authors	serrano-thesis-2026	101
+air_cooler/handbook	least	600	W/(m2 K)	correlation	process-associates-coefficients	-
+air_cooler/handbook	most	750	W/(m2 K)	correlation	process-associates-coefficients	-

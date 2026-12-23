@@ -165,6 +165,24 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     assert_eq!(condenser[31 + 6][2..], condenser[31 + 14][2..]);
     used.insert("almeria-condenser-calibration");
     used.insert("almeria-condenser-validation");
+    // The points of its air cooler, which `air_cooler` in forl-flowsheet reads. At six of the last campaign the fan stands still.
+    let cooler = include_str!("../../../tests/fixtures/plant/air_cooler_runs.tsv");
+    let cooler: Vec<Vec<_>> = cooler
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let campaigns = ["DC-cal", "DC-val", "CC-val"].map(|name| {
+        let own: Vec<_> = cooler.iter().filter(|row| row[0] == name).collect();
+        let numbered =
+            |(i, row): (usize, &&Vec<&str>)| row.len() == 7 && row[1] == (i + 1).to_string();
+        assert!(own.iter().enumerate().all(numbered), "{name}");
+        let runs = own.iter().filter(|row| row[4] != "0" && row[4] != "0.0");
+        (own.len(), runs.count())
+    });
+    assert_eq!(campaigns, [(27, 27), (27, 27), (24, 18)]);
+    used.insert("almeria-cooler-calibration");
+    used.insert("almeria-cooler-validation");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

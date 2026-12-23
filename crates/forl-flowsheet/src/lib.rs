@@ -4,6 +4,7 @@
 //! This is a bounded fixed-point solver, not qualification of the supplied cards.
 #![forbid(unsafe_code)]
 
+pub mod air_cooler;
 mod audit;
 mod boundary;
 pub mod condenser;
