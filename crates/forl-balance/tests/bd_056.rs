@@ -146,6 +146,35 @@ fn admitted_reaction_preserves_unrelated_species_and_submicromole_inventory() {
     );
 }
 
+/// The same component numbers can mean something else in another edition of the layout.
+#[test]
+fn a_stream_of_another_layout_edition_does_not_react() {
+    use forl_balance::{ReactionError::LayoutMismatch, closure::StreamReactionError::Reaction};
+    let own = layout();
+    let edition = DependencyRef {
+        kind: ReferenceKind::parse("basis").unwrap(),
+        digest: Digest32::of("test", b"other-edition"),
+    };
+    let other = ComponentLayout::new(edition, own.slots().to_vec()).unwrap();
+    let matrix = StoichMatrix::admit_in_layout(
+        card(),
+        &own,
+        &[ComponentIx(1), ComponentIx(5)],
+        vec![ReactionColumn {
+            index: 0,
+            coefficients: vec![-1, 1].into(),
+        }],
+    )
+    .unwrap();
+    let extents = [(0, ReactionExtent(7))];
+    let react =
+        |layout, feed: &ComponentLayout| matrix.apply_to_stream(layout, &water(feed, 8), &extents);
+    assert!(react(&own, &own).is_ok());
+    for (layout, feed) in [(&own, &other), (&other, &own), (&other, &other)] {
+        assert_eq!(react(layout, feed), Err(Reaction(LayoutMismatch)));
+    }
+}
+
 #[test]
 fn hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes() {
     use TraceAccount::*;
@@ -206,6 +235,33 @@ fn hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes()
         ),
         Err(TraceReactionError::WrongBulkSpecies(water))
     );
+}
+
+/// CaCl2 + 2 H2O = Ca(OH)2 + 2 HCl, down to the last of the water.
+#[test]
+fn calcium_chloride_hydrolysis_may_take_the_last_water() {
+    use TraceAccount::*;
+    use forl_balance::trace::{TraceReaction::*, TraceReactionError, apply_trace_extents};
+    let layout = layout();
+    let water = ComponentIx(1);
+    let wet = |umol, carry_nmol| (water, MaterialAmount::Species { umol, carry_nmol });
+    let feed = StreamInventory::new(&layout, [wet(1, 200)], [(CalciumChloride, 700)]).unwrap();
+    let react = |extent| {
+        let extents = [(CalciumChlorideHydrolysis { water }, extent)];
+        apply_trace_extents(&layout, &feed, &extents)
+    };
+    let dry = react(600).unwrap();
+    let salts = [
+        (CalciumChloride, 100),
+        (CalciumHydroxide, 600),
+        (HydrogenChloride, 1200),
+    ];
+    assert_eq!(
+        dry,
+        StreamInventory::new(&layout, [wet(0, 0)], salts).unwrap()
+    );
+    assert_eq!(dry.elements(&layout), feed.elements(&layout));
+    assert_eq!(react(601), Err(TraceReactionError::InsufficientBulk(water)));
 }
 
 /// NH3 + HCl = NH4Cl, one of each.

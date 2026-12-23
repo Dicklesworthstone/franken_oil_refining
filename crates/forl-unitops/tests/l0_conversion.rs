@@ -1045,23 +1045,55 @@ fn a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out() {
     let (layout, _) = context();
     let card = hydrocracker(&layout, 0.5);
     let oil = |carbon, hydrogen| {
-        let amount = MaterialAmount::Attributed { bulk_umol: [carbon, hydrogen, 0, 0, 0, 0, 0], ash_ug: 0 };
-        let hydrogen = MaterialAmount::Species { umol: 1_000, carry_nmol: 0 };
+        let amount = MaterialAmount::Attributed {
+            bulk_umol: [carbon, hydrogen, 0, 0, 0, 0, 0],
+            ash_ug: 0,
+        };
+        let hydrogen = MaterialAmount::Species {
+            umol: 1_000,
+            carry_nmol: 0,
+        };
         StreamInventory::new(&layout, [(H2, hydrogen), (HEAVY, amount)], []).unwrap()
     };
-    let run = |inlet: &StreamInventory| card.run(&layout, inlet, "distillate", &BTreeMap::new()).err();
+    let run = |inlet: &StreamInventory| {
+        card.run(&layout, inlet, "distillate", &BTreeMap::new())
+            .err()
+    };
     // Oil that is too rich in hydrogen reacts away and leaves hydrogen without carbon. That is no empty tank.
     let all = hydrocracker(&layout, 1.0);
-    let gas = MaterialAmount::Species { umol: 100_000, carry_nmol: 0 };
-    let rich = MaterialAmount::Attributed { bulk_umol: [2_400, 5_500, 0, 0, 0, 0, 0], ash_ug: 0 };
+    let gas = MaterialAmount::Species {
+        umol: 100_000,
+        carry_nmol: 0,
+    };
+    let rich = MaterialAmount::Attributed {
+        bulk_umol: [2_400, 5_500, 0, 0, 0, 0, 0],
+        ash_ug: 0,
+    };
     let rich = StreamInventory::new(&layout, [(H2, gas), (HEAVY, rich)], []).unwrap();
-    assert_eq!(all.run(&layout, &rich, "distillate", &BTreeMap::new()).err(), Some(L0ConversionError::ProductHydrogenCarbon(HEAVY)));
+    assert_eq!(
+        all.run(&layout, &rich, "distillate", &BTreeMap::new())
+            .err(),
+        Some(L0ConversionError::ProductHydrogenCarbon(HEAVY))
+    );
     // One reaction of this card takes ten carbon atoms.
     let empty = run(&oil(9, 19)).unwrap();
-    assert_eq!(empty, L0ConversionError::LessThanOneReaction { component: HEAVY, carbon_umol: 9, needs_umol: 10 });
+    assert_eq!(
+        empty,
+        L0ConversionError::LessThanOneReaction {
+            component: HEAVY,
+            carbon_umol: 9,
+            needs_umol: 10
+        }
+    );
     assert_eq!(empty.refusal_code(), Some(105));
     // One reaction's worth is not too little, and oil that is wrong is still called wrong.
-    assert_eq!(run(&oil(10, 23)), Some(L0ConversionError::ProductHydrogenCarbon(HEAVY)));
-    assert_eq!(run(&oil(2_400, 5_500)), Some(L0ConversionError::ProductHydrogenCarbon(HEAVY)));
+    assert_eq!(
+        run(&oil(10, 23)),
+        Some(L0ConversionError::ProductHydrogenCarbon(HEAVY))
+    );
+    assert_eq!(
+        run(&oil(2_400, 5_500)),
+        Some(L0ConversionError::ProductHydrogenCarbon(HEAVY))
+    );
     assert_eq!(run(&oil(2_400, 5_280)), None);
 }

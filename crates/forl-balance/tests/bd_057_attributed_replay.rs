@@ -33,6 +33,31 @@ fn shift(f: &Fixture, input: &StreamInventory, column: Option<usize>) -> StreamI
     .unwrap()
 }
 
+/// What a step leaves in the unit is a gain of its stock, in ash as in atoms.
+#[test]
+fn ash_that_stays_in_the_unit_is_a_gain_of_its_stock() {
+    let f = Fixture::new();
+    let feed = f.feed();
+    let stock = feed.elements(&f.layout).unwrap();
+    assert_eq!(stock.ash_ug, 29);
+    let audit = |materials: &StepMaterials| {
+        let at = SimTimeNs(9);
+        audit_material_step(&f.unit, at, &f.card, &f.layout, &f.weights, materials).unwrap()
+    };
+    let filled = audit(&StepMaterials {
+        inflows: std::slice::from_ref(&feed),
+        holdup_after: std::slice::from_ref(&feed),
+        ..Default::default()
+    });
+    assert_eq!(filled.holdup_delta, stock);
+    let emptied = audit(&StepMaterials {
+        holdup_before: std::slice::from_ref(&feed),
+        outflows: std::slice::from_ref(&feed),
+        ..Default::default()
+    });
+    assert_eq!(emptied.holdup_delta.ash_ug, -29);
+}
+
 #[test]
 fn replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_are_zero() {
     let f = Fixture::new();
@@ -46,9 +71,11 @@ fn replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_a
         .get_mut(&TraceAccount::OrganicChlorine(OTHER))
         .unwrap() += 1;
     let chlorine_moved = StreamInventory::new(&f.layout, feed.rows().clone(), traces).unwrap();
-    for (output, expected) in [
+    // 101 is the refusal for ash, 102 the one for atoms and traces.
+    for (output, code, expected) in [
         (
             carbon_moved,
+            102,
             AttributedReactionError::CoordinateResidual {
                 coordinate: atom(OIL, 6),
                 amount: -1,
@@ -56,6 +83,7 @@ fn replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_a
         ),
         (
             ash_moved,
+            101,
             AttributedReactionError::AshResidual {
                 component: OIL,
                 micrograms: -1,
@@ -63,6 +91,7 @@ fn replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_a
         ),
         (
             chlorine_moved,
+            102,
             AttributedReactionError::TraceResidual {
                 account: TraceAccount::OrganicChlorine(OIL),
                 nmol: -1,
@@ -91,6 +120,7 @@ fn replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_a
                 .unwrap_err(),
             expected
         );
+        assert_eq!(expected.refusal_code(), Some(code));
         assert!(matches!(
             audit_molecular_step(
                 &f.unit,

@@ -1,8 +1,11 @@
-use forl_balance::realizability::{RealizabilityCheck, WitnessError};
+use forl_balance::realizability::{
+    MolecularCertificate, MolecularSolution, RealizabilityCheck, WitnessError,
+};
 use forl_basis::{
     ComponentIx, ComponentKind, ComponentLayout,
     realizability::{
-        MolecularTarget, Realizability, RealizabilityOracle, RealizabilityWitness, SubaccountBound,
+        FailedConstraint, MolecularTarget, Realizability, RealizabilityOracle,
+        RealizabilityWitness, SubaccountBound,
     },
 };
 use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
@@ -304,6 +307,229 @@ fn a_third_element_excludes_a_mixture_that_two_elements_allow() {
     }
 }
 
+/// The only possible amount may lie right on its bound. One less is too tight.
+#[test]
+fn a_single_species_may_meet_its_bound_exactly() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let layout = layout_hydrogen(&[2]);
+    let solve = |maximum| {
+        let bounds = [SubaccountBound {
+            coefficients: &[1],
+            maximum,
+        }];
+        let target = MolecularTarget {
+            candidates: &[ComponentIx(0)],
+            atoms: &[(1, 4)],
+            bounds: &bounds,
+        };
+        RealizabilityCheck.solve(&layout, &target, 0).unwrap()
+    };
+    assert_eq!(solve(2), Composition(vec![2]));
+    assert!(matches!(solve(1), Impossible(_)));
+}
+
+/// Two species that share their only element: the bounds move the answer along the line, up from the smallest x.
+#[test]
+fn bounds_pick_a_later_point_on_the_line_without_a_search() {
+    use forl_balance::realizability::MolecularSolution::*;
+    let layout = layout_hydrogen(&[2, 3]);
+    let candidates = [ComponentIx(0), ComponentIx(1)];
+    let solve = |hydrogen, coefficients: &[i64], maximum| {
+        let target = MolecularTarget {
+            candidates: &candidates,
+            atoms: &[(1, hydrogen)],
+            bounds: &[SubaccountBound {
+                coefficients,
+                maximum,
+            }],
+        };
+        RealizabilityCheck.solve(&layout, &target, 0).unwrap()
+    };
+    // 2x + 3y = 12 with y <= 2, not (0, 4).
+    assert_eq!(solve(12, &[0, 1], 2), Composition(vec![3, 2]));
+    // 2x + 3y = 10 with 2x >= 10, not (2, 2).
+    assert_eq!(solve(10, &[-2, 0], -10), Composition(vec![5, 0]));
+}
+
+#[test]
+fn a_target_with_negative_atoms_or_a_species_twice_is_refused() {
+    let layout = layout_hydrogen(&[2, 3]);
+    let solve = |candidates: &[ComponentIx], hydrogen| {
+        let target = MolecularTarget {
+            candidates,
+            atoms: &[(1, hydrogen)],
+            bounds: &[],
+        };
+        RealizabilityCheck.solve(&layout, &target, 100)
+    };
+    let [a, b] = [ComponentIx(0), ComponentIx(1)];
+    assert!(solve(&[a, b], 5).is_ok());
+    for (candidates, hydrogen) in [([a, b], -5), ([a, a], 4), ([b, a], 5)] {
+        assert!(matches!(
+            solve(&candidates, hydrogen),
+            Err(WitnessError::InvalidTarget)
+        ));
+    }
+}
+
+/// Two H2 make H4, and H2 with H3 makes H5. Neither a bound that is only met nor a common divisor of one side disproves that.
+#[test]
+fn a_proof_against_a_mixture_that_exists_is_refused() {
+    use RealizabilityWitness::*;
+    let verify = |counts: &[u16], hydrogen, maximum, witness| {
+        let candidates: Vec<_> = (0..counts.len() as u32).map(ComponentIx).collect();
+        let target = MolecularTarget {
+            candidates: &candidates,
+            atoms: &[(1, hydrogen)],
+            bounds: &[SubaccountBound {
+                coefficients: &vec![1; counts.len()],
+                maximum,
+            }],
+        };
+        RealizabilityCheck.verify(&layout_hydrogen(counts), &target, witness)
+    };
+    let even = || Lattice {
+        elements: &[(1, 1)],
+        modulus: 2,
+    };
+    assert!(verify(&[2, 4], 5, 9, even()).is_ok());
+    assert!(verify(&[2, 3], 5, 9, even()).is_err());
+    assert!(verify(&[2], 4, 9, even()).is_err());
+    let hydrogen = FailedConstraint::Element(1);
+    let rows = [hydrogen, hydrogen, FailedConstraint::Bound(0)];
+    assert!(verify(&[2], 4, 1, Enumeration(&rows)).is_ok());
+    assert!(verify(&[2], 4, 2, Enumeration(&rows)).is_err());
+}
+
+/// Each of these needs no search, and the proof names what is wrong and nothing else.
+#[test]
+fn the_solver_gives_the_shortest_proof_without_a_search() {
+    let refuted = |layout: &ComponentLayout, candidates: &[u32], atoms, bounds: &[_]| {
+        let candidates: Vec<_> = candidates.iter().copied().map(ComponentIx).collect();
+        let target = MolecularTarget {
+            candidates: &candidates,
+            atoms,
+            bounds,
+        };
+        match RealizabilityCheck.solve(layout, &target, 0).unwrap() {
+            MolecularSolution::Impossible(proof) => proof,
+            other => panic!("{other:?}"),
+        }
+    };
+    let separation = |elements: &[(u8, i64)], bounds: &[i64]| MolecularCertificate::Separation {
+        elements: elements.to_vec(),
+        bounds: bounds.to_vec(),
+    };
+    // Methane with too little carbon and with too much.
+    assert_eq!(
+        refuted(&layout(), &[1], &[(1, 8), (6, 1)], &[]),
+        separation(&[(1, -1), (6, 4)], &[])
+    );
+    assert_eq!(
+        refuted(&layout(), &[1], &[(1, 4), (6, 2)], &[]),
+        separation(&[(1, 1), (6, -4)], &[])
+    );
+    // Two H2, where one bound allows one and the other a hundred.
+    let bounds = [1, 100].map(|maximum| SubaccountBound {
+        coefficients: &[1],
+        maximum,
+    });
+    assert_eq!(
+        refuted(&layout_hydrogen(&[2]), &[0], &[(1, 4)], &bounds),
+        separation(&[(1, -1)], &[2, 0])
+    );
+    // Carbon that no species has, and an odd count from even ones.
+    let even = layout_hydrogen(&[2, 4]);
+    assert_eq!(
+        refuted(&even, &[0, 1], &[(1, 4), (6, 1)], &[]),
+        separation(&[(6, -1)], &[])
+    );
+    assert_eq!(
+        refuted(&even, &[0, 1], &[(1, 5)], &[]),
+        MolecularCertificate::Lattice {
+            elements: vec![(1, 1)],
+            modulus: 2
+        }
+    );
+}
+
+/// Element 118 is the last one.
+#[test]
+fn atoms_of_an_unknown_element_are_refused() {
+    let layout = layout_hydrogen(&[2]);
+    for z in [0, 119] {
+        let target = |atoms| MolecularTarget {
+            candidates: &[ComponentIx(0)],
+            atoms,
+            bounds: &[],
+        };
+        let (unknown, weights) = ([(z, 1)], [(z, -1)]);
+        assert!(matches!(
+            RealizabilityCheck.solve(&layout, &target(&unknown), 0),
+            Err(WitnessError::InvalidTarget)
+        ));
+        let forged = RealizabilityWitness::Separation {
+            elements: &weights,
+            bounds: &[],
+        };
+        assert!(matches!(
+            RealizabilityCheck.verify(&layout, &target(&[(1, 3)]), forged),
+            Err(WitnessError::InvalidWitness)
+        ));
+    }
+}
+
+/// Two molecules of H2 are four atoms and stay below the bound of five. A weight of -1 on that bound would prove
+/// them impossible: 1*2 - 1 >= 0 for the molecule, 1*4 - 5 < 0 for the mixture.
+#[test]
+fn a_negative_weight_on_a_bound_proves_nothing() {
+    let layout = layout_hydrogen(&[2]);
+    let bounds = [SubaccountBound {
+        coefficients: &[1],
+        maximum: 5,
+    }];
+    let target = MolecularTarget {
+        candidates: &[ComponentIx(0)],
+        atoms: &[(1, 4)],
+        bounds: &bounds,
+    };
+    let verify =
+        |witness: RealizabilityWitness| RealizabilityCheck.verify(&layout, &target, witness);
+    assert_eq!(
+        verify(RealizabilityWitness::Composition(&[2])).unwrap(),
+        Realizability::Realizable
+    );
+    let forged = RealizabilityWitness::Separation {
+        elements: &[(1, 1)],
+        bounds: &[-1],
+    };
+    assert!(matches!(verify(forged), Err(WitnessError::InvalidWitness)));
+}
+
+/// 2x + 3y + 5z = 4 has six points to look at. Six are enough to prove that none fits, five are not.
+#[test]
+fn a_search_that_just_covers_every_point_is_a_proof() {
+    use forl_balance::realizability::{MolecularCertificate, MolecularSolution::*};
+    let layout = layout_hydrogen(&[2, 3, 5]);
+    let candidates = [ComponentIx(0), ComponentIx(1), ComponentIx(2)];
+    // Only x = 2 has four atoms, and the bound forbids it.
+    let bounds = [SubaccountBound {
+        coefficients: &[1, 1, -1],
+        maximum: 1,
+    }];
+    let target = MolecularTarget {
+        candidates: &candidates,
+        atoms: &[(1, 4)],
+        bounds: &bounds,
+    };
+    let solve = |points| RealizabilityCheck.solve(&layout, &target, points).unwrap();
+    assert_eq!(solve(5), SearchLimit { points_tested: 5 });
+    let Impossible(MolecularCertificate::Enumeration(rows)) = solve(6) else {
+        panic!("six points are all there are");
+    };
+    assert_eq!(rows.len(), 6);
+}
+
 #[test]
 fn bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_records() {
     use forl_balance::realizability::{MolecularCertificate, MolecularSolution::*};
@@ -347,8 +573,11 @@ fn bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_r
                     assert_eq!(verify(&rows).unwrap(), Realizability::NotRealizable);
                     assert!(verify(&rows[..rows.len() - 1]).is_err());
                     let mut forged = rows;
-                    forged[0] = FailedConstraint::Element(118); // unchanging zero == zero
-                    assert!(verify(&forged).is_err());
+                    // Zero atoms of element 118 are asked for and there. The others are no elements.
+                    for z in [118, 119, 0] {
+                        forged[0] = FailedConstraint::Element(z);
+                        assert!(verify(&forged).is_err());
+                    }
                 }
                 other => panic!("unexpected bounded outcome {other:?}"),
             }

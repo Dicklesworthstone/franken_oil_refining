@@ -106,7 +106,11 @@ pub enum L0ConversionError {
     },
     ProductHydrogenCarbon(ComponentIx),
     /// The reactant has run out. What is left of it is less than one reaction takes, and so few whole atoms miss its band by rounding.
-    LessThanOneReaction { component: ComponentIx, carbon_umol: u64, needs_umol: u64 },
+    LessThanOneReaction {
+        component: ComponentIx,
+        carbon_umol: u64,
+        needs_umol: u64,
+    },
     Overflow,
     Reaction(AttributedReactionError),
     Apportionment(ApportionmentError),
@@ -331,15 +335,34 @@ impl L0ConversionCard {
                         && (ratio::compare(hydrogen, carbon, band[0]).is_lt()
                             || ratio::compare(hydrogen, carbon, band[1]).is_gt()))
                 {
-                    let driver = ReactionCoordinate::AttributedElement { component, atomic_number: 6 };
+                    let driver = ReactionCoordinate::AttributedElement {
+                        component,
+                        atomic_number: 6,
+                    };
                     let place = self.reactions.coordinates().binary_search(&driver);
-                    let channels = self.channels.iter().zip(self.reactions.reactions()).filter(|(channel, _)| channel.driver == driver);
-                    let takes = channels.filter_map(|(_, row)| Some(u64::from(row.coefficients[place.ok()?].unsigned_abs())));
+                    let channels = self
+                        .channels
+                        .iter()
+                        .zip(self.reactions.reactions())
+                        .filter(|(channel, _)| channel.driver == driver);
+                    let takes = channels.filter_map(|(_, row)| {
+                        Some(u64::from(row.coefficients[place.ok()?].unsigned_abs()))
+                    });
                     // The charge decides. What a reaction left over can be as little, and then the oil was wrong.
-                    let Some(needs_umol) = takes.min() else { return Err(ProductHydrogenCarbon(component)) };
+                    let Some(needs_umol) = takes.min() else {
+                        return Err(ProductHydrogenCarbon(component));
+                    };
                     let carbon_umol = driver_amount(feed, driver)? as u64;
                     let short = carbon_umol < needs_umol && carbon_umol == carbon;
-                    return Err(if short { LessThanOneReaction { component, carbon_umol, needs_umol } } else { ProductHydrogenCarbon(component) });
+                    return Err(if short {
+                        LessThanOneReaction {
+                            component,
+                            carbon_umol,
+                            needs_umol,
+                        }
+                    } else {
+                        ProductHydrogenCarbon(component)
+                    });
                 }
             }
         }

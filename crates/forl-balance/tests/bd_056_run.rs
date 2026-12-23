@@ -53,9 +53,20 @@ impl Boundary {
         heat: i64,
         work: i64,
     ) -> Result<UnitStepReceipt, UnitStepError> {
+        self.audit_on(Rung::L1, key, material, heat, work)
+    }
+
+    fn audit_on(
+        &self,
+        rung: Rung,
+        key: &ScheduledStep,
+        material: StepMaterials<'_>,
+        heat: i64,
+        work: i64,
+    ) -> Result<UnitStepReceipt, UnitStepError> {
         audit_unit_step(UnitStep {
             key,
-            rung: Rung::L1,
+            rung,
             card: &self.card,
             layout: &self.layout,
             weights: &self.weights,
@@ -81,6 +92,20 @@ fn schedule(n: i64) -> Vec<ScheduledStep> {
             step: SimTimeNs(i),
         })
         .collect()
+}
+
+/// A receipt says at which level the unit was computed.
+#[test]
+fn the_same_step_on_another_rung_has_another_receipt() {
+    let b = Boundary::new();
+    let key = schedule(1).remove(0);
+    let receipts = [Rung::L0, Rung::L1, Rung::L2, Rung::L3].map(|rung| {
+        b.audit_on(rung, &key, StepMaterials::default(), 18, 18)
+            .unwrap()
+    });
+    for (i, receipt) in receipts.iter().enumerate() {
+        assert!(!receipts[..i].contains(receipt), "{i}");
+    }
 }
 
 #[test]

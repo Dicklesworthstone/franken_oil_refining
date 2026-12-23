@@ -112,6 +112,29 @@ fn bad_formula_or_unbalanced_card_is_refused_on_load() {
     );
 }
 
+/// Species and reactions come in rising order and once each, and there is at least one of both.
+#[test]
+fn a_card_out_of_order_or_empty_is_refused_on_load() {
+    let good = || vec![reaction(1, &[-1, -1, 1, 0, 3])];
+    assert!(StoichMatrix::admit(card(), smr(), good()).is_ok());
+    let mut twice = smr();
+    twice[1].component = twice[0].component;
+    let mut swapped = smr();
+    swapped.swap(0, 1);
+    for (species, reactions) in [
+        (twice, good()),
+        (swapped, good()),
+        (vec![], good()),
+        (smr(), vec![]),
+        (smr(), [good(), good()].concat()),
+    ] {
+        assert_eq!(
+            StoichMatrix::admit(card(), species, reactions),
+            Err(ReactionError::InvalidLayout)
+        );
+    }
+}
+
 #[test]
 fn rejects_a_negative_or_unrepresentable_output_without_touching_feed() {
     let matrix = StoichMatrix::admit(card(), smr(), vec![reaction(1, &[-1, -1, 1, 0, 3])]).unwrap();
