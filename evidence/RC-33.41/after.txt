@@ -1,0 +1,33 @@
+# command: python3 scripts/plant/exhaust_boiler_reference.py --after
+# revision: 775561f190a84a125defeac41f169f622cf6b983; looked at after the answers were known
+winter fuel                            +140.664 MW
+winter air, against 25 C                 -3.079 MW
+winter shaft                            -46.653 MW
+winter lost, by NETL's shares            -1.612 MW
+winter gas in the chimney               -27.662 MW
+winter burner's steam and blowdown       -8.183 MW
+winter net steam, printed               -45.382 MW
+winter without a place                   +8.092 MW, 5.75 % of the fuel
+winter chimney that the printed steam needs 250.17 C, pinch 71.68 K
+winter first law with ethylene for methane  72.211 t/h
+winter burner's steam from the network      86.142 t/h
+winter printed capacity for net electricity 70.283 t/h
+winter feed water less all it becomes       +0.01 t/h
+winter fuel's heat 140.66 MW, printed 141
+frost  fuel                            +153.453 MW
+frost  air, against 25 C                 -6.132 MW
+frost  shaft                            -50.710 MW
+frost  lost, by NETL's shares            -1.759 MW
+frost  gas in the chimney               -28.286 MW
+frost  burner's steam and blowdown       -8.252 MW
+frost  net steam, printed               -46.501 MW
+frost  without a place                  +11.814 MW, 7.70 % of the fuel
+frost  chimney that the printed steam needs 271.45 C, pinch 92.59 K
+frost  first law with ethylene for methane  78.748 t/h
+frost  burner's steam from the network      92.727 t/h
+frost  printed capacity for net electricity 76.768 t/h
+frost  feed water less all it becomes       -0.03 t/h
+frost  fuel's heat 153.45 MW, printed 153
+the same chimney in the study of the air: 526.22 t/h at 204.85 C
+frost  the refused boiler law with the winter's pinch 68.285 t/h, chimney 244.55 C
+# exit: 0

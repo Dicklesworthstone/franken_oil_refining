@@ -1,0 +1,24 @@
+{"ts": "2026-12-23T22:55:17+00:00", "step": 1, "check": "second", "ok": true, "seconds": 0.9}
+{"ts": "2026-12-23T22:55:18+00:00", "step": 2, "check": "score", "ok": true, "seconds": 0.9}
+{"ts": "2026-12-23T22:55:19+00:00", "step": 3, "check": "test", "ok": true, "seconds": 1.4}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-1/winter/first_law", "quantity": "steam_net", "printed": 60.8, "forecast": 71.6417, "second": 71.6417, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-1/winter/beside", "quantity": "gas_to_chimney", "printed": 528.1, "forecast": 528.2, "second": 528.2, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-1/winter/beside", "quantity": "exhaust", "printed": null, "forecast": 584.7658, "second": 584.7658, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-2/winter/fitted", "quantity": "pinch", "printed": null, "forecast": 71.6828, "second": 71.6828, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-2/winter/beside", "quantity": "chimney_temperature", "printed": 200.0, "forecast": 250.1671, "second": 250.1671, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-2/frost/copy", "quantity": "steam_net", "printed": 62.3, "forecast": 66.3278, "second": 66.3278, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-2/frost/beside", "quantity": "gas_to_chimney", "printed": 538.9, "forecast": 538.91, "second": 538.91, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-2/frost/beside", "quantity": "exhaust", "printed": null, "forecast": 604.0017, "second": 604.0017, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "case": "cogeneration/trecate-3/frost/first_law", "quantity": "steam_net", "printed": 62.3, "forecast": 78.1271, "second": 78.1271, "ok": true}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "other_study_gas_t_h", "value": 526.22}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "most_apart_percent", "value": 0.0001}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "winter_without_place_mw", "value": 8.09}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "winter_without_place_percent", "value": 5.75}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "frost_without_place_mw", "value": 11.81}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "frost_without_place_percent", "value": 7.7}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "step1_steam_miss_percent", "value": 17.83}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "step2_pinch_k", "value": 71.68}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "step2_copy_steam_miss_percent", "value": 6.47}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "step2_copy_chimney_miss_k", "value": 0.0}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "step3_steam_miss_percent", "value": 25.4}
+{"ts": "2026-12-23T22:55:19+00:00", "verdict": "steps_held", "value": 0.0}

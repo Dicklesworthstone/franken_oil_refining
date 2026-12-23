@@ -1,0 +1,159 @@
+# command: cargo test -p forl-flowsheet --test gas_turbine
+# revision: 775561f190a84a125defeac41f169f622cf6b983; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.61s
+     Running tests/gas_turbine.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/1e72186d72dd5836/out/gas_turbine-1e72186d72dd5836)
+
+running 7 tests
+test a_turbine_answers_as_physics_asks ... ok
+test forl_gives_the_posted_forecast ... number 2014:1 exhaust_c 549.94 545.1290 545.019
+number 2014:1 yield_mwh 126.16 126.9910 126.964
+number 2014:251 exhaust_c 550.09 543.4873 543.382
+number 2014:251 yield_mwh 131.02 128.1590 128.121
+number 2014:501 exhaust_c 549.84 543.2753 543.174
+number 2014:501 yield_mwh 135.42 135.4375 135.405
+number 2014:751 exhaust_c 550.04 542.8082 542.705
+number 2014:751 yield_mwh 134.33 133.4505 133.418
+number 2014:1001 exhaust_c 549.86 542.2814 542.177
+number 2014:1001 yield_mwh 131.96 129.8747 129.84
+number 2014:1251 exhaust_c 549.85 542.8429 542.741
+number 2014:1251 yield_mwh 133.91 133.7746 133.739
+number 2014:1501 exhaust_c 550.15 541.4158 541.314
+number 2014:1501 yield_mwh 133.36 133.1853 133.151
+number 2014:1751 exhaust_c 549.98 550.2122 550.111
+number 2014:1751 yield_mwh 135.12 134.9233 134.889
+number 2014:2001 exhaust_c 550.05 542.0026 541.902
+number 2014:2001 yield_mwh 134.47 132.3200 132.278
+number 2014:2251 exhaust_c 550.52 543.1162 543.014
+number 2014:2251 yield_mwh 133.87 132.3411 132.301
+number 2014:2501 exhaust_c 550.1 545.3175 545.214
+number 2014:2501 yield_mwh 133.39 131.4123 131.375
+number 2014:2751 exhaust_c 541.13 538.9775 538.888
+number 2014:2751 yield_mwh 152.02 149.2540 149.2
+number 2014:3001 exhaust_c 550.11 545.7694 545.662
+number 2014:3001 yield_mwh 127.66 125.4552 125.416
+number 2014:3251 exhaust_c 541.97 540.0409 539.951
+number 2014:3251 yield_mwh 149.43 146.7536 146.698
+number 2014:3501 exhaust_c 550.11 545.1737 545.07
+number 2014:3501 yield_mwh 128.03 127.7079 127.66
+number 2014:3751 exhaust_c 549.95 545.4809 545.377
+number 2014:3751 yield_mwh 128.05 126.7129 126.663
+number 2014:4001 exhaust_c 550.36 543.9436 543.839
+number 2014:4001 yield_mwh 128.84 128.6384 128.596
+number 2014:4251 exhaust_c 549.8 544.6626 544.557
+number 2014:4251 yield_mwh 127.85 127.3866 127.34
+number 2014:4501 exhaust_c 549.89 543.9281 543.824
+number 2014:4501 yield_mwh 127.73 127.2063 127.154
+number 2014:4751 exhaust_c 549.93 544.1974 544.09
+number 2014:4751 yield_mwh 122.64 122.1157 122.061
+number 2014:5001 exhaust_c 545.2 541.8314 541.74
+number 2014:5001 yield_mwh 148.96 148.0455 147.999
+number 2014:5251 exhaust_c 546.8 542.7619 542.67
+number 2014:5251 yield_mwh 145.9 142.9238 142.867
+number 2014:5501 exhaust_c 549.74 544.6059 544.498
+number 2014:5501 yield_mwh 124.26 124.8968 124.855
+number 2014:5751 exhaust_c 549.99 543.5412 543.431
+number 2014:5751 yield_mwh 121.11 122.1408 122.104
+number 2014:6001 exhaust_c 550.13 546.9353 546.823
+number 2014:6001 yield_mwh 120.42 120.5668 120.527
+number 2014:6251 exhaust_c 536.51 535.7473 535.662
+number 2014:6251 yield_mwh 157.55 155.6954 155.649
+number 2014:6501 exhaust_c 545.55 540.4886 540.364
+number 2014:6501 yield_mwh 103.52 107.1839 107.154
+number 2014:6751 exhaust_c 538.16 536.8086 536.722
+number 2014:6751 yield_mwh 156.55 156.8029 156.762
+number 2014:7001 exhaust_c 549.89 546.6159 546.503
+number 2014:7001 yield_mwh 122.92 123.4503 123.428
+number 2015:91 exhaust_c 550.11 545.3717 545.268
+number 2015:91 yield_mwh 134.04 132.7694 132.744
+number 2015:341 exhaust_c 528.76 529.5047 529.425
+number 2015:341 yield_mwh 167.94 169.9655 169.935
+number 2015:591 exhaust_c 549.88 543.2281 543.125
+number 2015:591 yield_mwh 132.42 129.5747 129.54
+number 2015:841 exhaust_c 536.53 533.8466 533.759
+number 2015:841 yield_mwh 155.29 156.9928 156.964
+number 2015:1091 exhaust_c 549.26 544.9454 544.824
+number 2015:1091 yield_mwh 109.34 112.5947 112.57
+number 2015:1341 exhaust_c 550.13 545.9978 545.891
+number 2015:1341 yield_mwh 129.46 128.7692 128.74
+number 2015:1591 exhaust_c 549.39 544.2221 544.13
+number 2015:1591 yield_mwh 147.18 145.9356 145.896
+number 2015:1841 exhaust_c 550.1 546.4389 546.337
+number 2015:1841 yield_mwh 135.04 133.1384 133.102
+number 2015:2091 exhaust_c 549.98 545.9474 545.832
+number 2015:2091 yield_mwh 118.05 119.2456 119.218
+number 2015:2341 exhaust_c 549.79 545.4179 545.322
+number 2015:2341 yield_mwh 141.17 139.2064 139.161
+number 2015:2591 exhaust_c 550.01 544.5487 544.441
+number 2015:2591 yield_mwh 127.06 126.0725 126.037
+number 2015:2841 exhaust_c 550.09 545.3840 545.267
+number 2015:2841 yield_mwh 114.71 115.2361 115.201
+number 2015:3091 exhaust_c 543.58 539.3485 539.26
+number 2015:3091 yield_mwh 150.61 142.5281 142.465
+number 2015:3341 exhaust_c 549.92 545.3093 545.213
+number 2015:3341 yield_mwh 142.04 139.6557 139.617
+number 2015:3591 exhaust_c 543.45 540.5215 540.431
+number 2015:3591 yield_mwh 149.19 144.7649 144.707
+number 2015:3841 exhaust_c 542.76 540.0656 539.976
+number 2015:3841 yield_mwh 151.04 147.4159 147.363
+number 2015:4091 exhaust_c 544.11 539.7869 539.697
+number 2015:4091 yield_mwh 149.36 146.1739 146.12
+number 2015:4341 exhaust_c 545.69 542.1366 542.045
+number 2015:4341 yield_mwh 146.74 141.5439 141.482
+number 2015:4591 exhaust_c 547.01 542.2288 542.138
+number 2015:4591 yield_mwh 147.32 144.0506 143.997
+number 2015:4841 exhaust_c 550.37 546.6877 546.57
+number 2015:4841 yield_mwh 112.46 111.8314 111.789
+number 2015:5091 exhaust_c 549.96 545.0116 544.909
+number 2015:5091 yield_mwh 131.12 130.0558 130.013
+number 2015:5341 exhaust_c 550.02 544.0068 543.905
+number 2015:5341 yield_mwh 129.66 128.4680 128.417
+number 2015:5591 exhaust_c 550.13 544.4837 544.368
+number 2015:5591 yield_mwh 114.94 116.4884 116.455
+number 2015:5841 exhaust_c 550.36 545.3405 545.233
+number 2015:5841 yield_mwh 126.67 126.7276 126.689
+number 2015:6091 exhaust_c 549.69 544.8696 544.762
+number 2015:6091 yield_mwh 127.47 127.8566 127.824
+number 2015:6341 exhaust_c 541.58 538.9473 538.821
+number 2015:6341 yield_mwh 101.98 105.0696 105.039
+number 2015:6591 exhaust_c 549.73 545.1256 545.02
+number 2015:6591 yield_mwh 130.04 130.8689 130.839
+number 2015:6841 exhaust_c 550 545.4468 545.341
+number 2015:6841 yield_mwh 130.68 131.6554 131.631
+number 2015:7091 exhaust_c 550.11 545.4871 545.381
+number 2015:7091 yield_mwh 129.28 130.6522 130.623
+number 2015:7341 exhaust_c 550.18 548.0906 547.992
+number 2015:7341 yield_mwh 143.85 143.7936 143.771
+verdict apart 0.1274 0.0684
+ok
+test nothing_is_lost_or_made ... verdict middle 406.6 7.40 0.3597
+ok
+test the_two_numbers_are_those_of_the_fit ... verdict fit 1.917 1.713
+ok
+test the_verdict_is_what_the_documents_say ... verdict mean_yield 133.379 133.762
+verdict law 5.001 1.891 4.661 2.480
+verdict mean 5.096 13.536 5.617 16.095
+verdict line 4.679 2.408 5.651 2.060
+verdict copy 3.864 2.606 4.184 3.598
+verdict plane 5.386 1.152 6.180 2.049
+verdict three_numbers 5.005 1.515 4.666 1.793
+verdict other_reading 5.449 2.699 5.364 3.493
+verdict polytropic 4.924 1.839 4.563 2.415
+verdict forl 4.905 1.869 4.565 2.458
+verdict law_met 0
+verdict law_not_beaten 3
+verdict forl_met 1
+verdict forl_not_beaten 3
+verdict exhaust_off_2014 -4.579
+verdict exhaust_off_2015 -4.268
+ok
+test what_the_cold_shows ... verdict cold_law 4.250 3.500
+verdict cold_mean 11.482 24.139
+verdict cold_line 7.658 3.844
+verdict cold_copy 3.938 6.921
+verdict cold_plane 5.340 1.713
+ok
+test what_the_machine_cannot_do_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+

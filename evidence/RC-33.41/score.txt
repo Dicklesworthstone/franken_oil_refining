@@ -1,0 +1,11 @@
+step	state	who	quantity	forecast	unit	printed	miss
+1	winter	first_law	steam_net	71.6417	t/h	60.8	+17.83 %
+1	winter	beside	gas_to_chimney	528.2000	t/h	528.1	+0.02 %
+1	winter	beside	exhaust	584.7658	C		
+2	winter	fitted	pinch	71.6828	K		
+2	winter	beside	chimney_temperature	250.1671	C	200.0	+50.17 K
+2	frost	copy	steam_net	66.3278	t/h	62.3	+6.47 %
+2	frost	copy	chimney_temperature	200.0000	C	200.0	+0.00 K
+2	frost	beside	gas_to_chimney	538.9100	t/h	538.9	+0.00 %
+2	frost	beside	exhaust	604.0017	C		
+3	frost	first_law	steam_net	78.1271	t/h	62.3	+25.40 %

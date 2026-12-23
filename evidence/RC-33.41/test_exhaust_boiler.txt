@@ -1,0 +1,41 @@
+# command: cargo test -p forl-flowsheet --test exhaust_boiler
+# revision: 775561f190a84a125defeac41f169f622cf6b983; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.20s
+     Running tests/exhaust_boiler.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/443b7a5db048ed7b/out/exhaust_boiler-443b7a5db048ed7b)
+
+running 7 tests
+test another_study_prints_the_same_chimney ... verdict other_study_gas_t_h 526.22
+ok
+test forl_gives_the_posted_forecasts ... number 1/winter/first_law steam_net 71.6417 71.6417
+number 1/winter/beside gas_to_chimney 528.2000 528.2000
+number 1/winter/beside exhaust 584.7658 584.7658
+number 2/winter/fitted pinch 71.6828 71.6828
+number 2/winter/beside chimney_temperature 250.1671 250.1671
+number 2/frost/copy steam_net 66.3278 66.3278
+number 2/frost/beside gas_to_chimney 538.9100 538.9100
+number 2/frost/beside exhaust 604.0017 604.0017
+number 3/frost/first_law steam_net 78.1271 78.1271
+verdict most_apart_percent 0.0001
+ok
+test heat_and_mass_come_out_again ... ok
+test heat_without_a_place ... verdict winter_without_place_mw 8.09
+verdict winter_without_place_percent 5.75
+verdict frost_without_place_mw 11.81
+verdict frost_without_place_percent 7.70
+ok
+test it_moves_the_right_way ... ok
+test it_refuses ... ok
+test the_forecasts_fail ... verdict step1_steam_miss_percent 17.83
+verdict step2_pinch_k 71.68
+verdict step2_copy_steam_miss_percent 6.47
+verdict step2_copy_chimney_miss_k 0.00
+verdict step3_steam_miss_percent 25.40
+verdict steps_held 0
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
