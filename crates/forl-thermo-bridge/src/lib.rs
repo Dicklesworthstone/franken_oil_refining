@@ -206,6 +206,8 @@ pub mod flash;
 
 pub mod gas;
 
+pub mod hydrocarbons;
+
 pub mod moist_air;
 pub mod naphtha;
 

@@ -14,6 +14,7 @@ pub mod exhaust_boiler;
 pub mod gas_turbine;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;
+pub mod light_column;
 mod rate;
 mod rate_envelopes;
 mod run;

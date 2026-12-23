@@ -492,6 +492,30 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
     cargo test --locked -p forl-flowsheet --test exhaust_boiler -- --nocapture
     scripts/e2e/rc_33_exhaust_boiler.sh OUT
 
+## A column for light hydrocarbons (RC-33.42, RC-33.43)
+
+`src/light_column.rs` parts a mixture of light hydrocarbons, tray by tray. Every tray closes the balance of each substance and of heat. The vapor comes part of the way to equilibrium with the liquid of its tray, by O'Connell's number or by one that the caller gives. The overhead condenses completely, and the reboiler is one stage in equilibrium. Equilibrium, heats and the feed's phases are FrankenSim's, through
+`forl_unitops::network::hydrocarbons`. Nothing is fitted.
+
+- **Give the pressure where the feed's temperature was measured** (`Load::feed_pa`). Mostly it stands before a valve. With `None` the feed has that temperature on its tray and may carry far more heat.
+- **Both posted forecasts failed their rules.** The dehexanizer of Porvoo was missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer was missed by 2.29 K where 2.0 were allowed, because the rule put a thermometer one tray too low. With both readings put right after the answers were known, the misses are 0.96 and 0.93 K. That is no forecast.
+- **Not covered:** side draws, a second feed, trays that flood or weep, liquid that the vapor takes along, heat lost through the shell, water, and anything lighter than propane.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A tray that does not exist, fewer than two trays, a pressure that falls towards the bottom, lists of different length, or a flow or share that is not positive |
+| `NothingLeft` | 106 | As much distillate as feed, or a column that parts nothing |
+| `DryStage` | 106 | A stage without liquid or vapor, or on which the equation of state knows one phase only |
+| `NotSettled` | 107 | The column still changes after 3,000 turns |
+| `Gas(OutsideDomain)` | 106 | An efficiency outside 0.1 to 1, or a state outside 230 to 620 K and 1 to 20 bar |
+| `Gas(NoConvergence)` | 107 | A boiling point or a split of the feed is not found |
+
+`tests/light_column.rs` and `tests/light_column_second.rs` calculate the posted forecasts again and hold their failure fast. `docs/twin.md` has the results. `scripts/plant/light_column_reference.py` does the sums without FORL. `examples/light_column.rs` shows an invented debutanizer with more and more reflux.
+
+    cargo test --locked -p forl-flowsheet --test light_column --test light_column_second -- --nocapture
+    scripts/e2e/rc_33_light_column.sh OUT
+    scripts/e2e/rc_33_light_column_second.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1340,6 +1364,7 @@ families = [
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "light-column", paths = ["src/light_column.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },

@@ -18,6 +18,7 @@ import re
 import struct
 import subprocess
 import sys
+import tarfile
 import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -33,6 +34,14 @@ COOLER = {"DC-cal": "almeria-cooler-calibration", "DC-val": "almeria-cooler-vali
 COMBINED = {"Tin": "Tdc_in", "w_fan": "wdc", "q": "qdc", "Tout": "Tdc_out"}  # what LATER calls the columns of the air cooler
 TURBINE = "uci-gas-turbine-2019"  # the source of gas_turbine_hours.tsv: every tenth row of its five files
 OLDER = "georgiev-2023"  # the source of its rows A
+PACKAGE = "chemicals-1.5.2"  # the source of the constants in hydrocarbons.tsv: tables in an archive of a Python package
+TABLES = {  # which columns of hydrocarbons.tsv stand in which table, and what they are called there
+    "Critical Properties/Yaws Collection": {"critical_k": "Tc", "critical_pa": "Pc", "acentric": "omega"},
+    "Critical Properties/Appendix to PSRK Revision 4": {"psrk_k": "Tc", "psrk_pa": "Pc", "psrk_acentric": "omega"},
+    "Heat Capacity/TRC Thermodynamics of Organic Compounds in the Gas State": {f"a{i}": f"a{i}" for i in range(8)},
+    "Viscosity/VDI PPDS Dynamic viscosity of saturated liquids polynomials": {k: k for k in "ABCDE"},
+    "Phase Change/CRC Handbook Heat of Vaporization": {"measured_latent_j_mol": "HvapTb"},
+}
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
@@ -53,6 +62,9 @@ def pages(path):
     if data.startswith(b"PK"):  # a supplement: one document in an archive, a dataset and its description, or tables alone
         with zipfile.ZipFile(path) as archive:
             data = archive.read(next(n for end in (".pdf", "README.md", ".csv") for n in archive.namelist() if n.endswith(end)))
+    if data.startswith(b"\x1f\x8b"):
+        with tarfile.open(path) as archive:
+            return [archive.extractfile(f"{PACKAGE}/chemicals/{name}.tsv").read().decode("utf-8") for name in TABLES]
     if data.startswith(b"%PDF"):
         return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
     text = data.decode("utf-8")
@@ -238,10 +250,21 @@ def main():
                 turbine += 9 * len(wanted)
                 if wanted != [row for row in hours if row["year"] == year]:
                     wrong.append(f"gas turbine, {year}: not every tenth row of the archive's file")
+    # Each constant of a hydrocarbon stands in the row of its CAS number. A viscosity may be another substance's.
+    oils, constants = table("hydrocarbons.tsv"), 0
+    cas = {row["substance"]: row["cas"] for row in oils}
+    for (name, columns), page in zip(TABLES.items(), text.get(PACKAGE, [])):
+        there = {row["CAS"]: row for row in csv.DictReader(page.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)}
+        for row in oils:
+            own = there.get(cas[row["viscosity_of"]] if name.startswith("Viscosity") else row["cas"], {})
+            for column, called in columns.items():
+                constants += row[column] != "-"
+                if row[column] != (own.get(called) or "-"):
+                    wrong.append(f"{row['substance']} {column}: {row[column]} is not in {name}")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

@@ -26,9 +26,11 @@ Provisional K1 bridge: declared-reference extensive enthalpy terms, and property
 
 `expansion` gives gas that is compressed, burns methane and expands (RC-33.39): its enthalpy and entropy with the data of `records`, the temperature after a change of pressure without losses, the methane that brings it to a temperature, what a given heat of methane adds and takes (`burned`, RC-33.41), and the flow through a choked nozzle. The laws are those of Morris's cycle (NASA TM 78653, 1978, equations 1 to 4, 15 and 16). The gas is ideal and burns completely. It works from 200 to 2,000 K. A record that begins at 200 or 300 K keeps its first heat capacity below that. Outside, or where there is too little oxygen, it refuses 106. `forl-flowsheet`'s test `gas_turbine` holds it against a second calculation from NASA's records.
 
-BD-109 stays open: the Peng-Robinson flash, the PH flash, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
+`hydrocarbons` gives light hydrocarbons as real fluids (RC-33.42): 28 substances from propane to n-undecane, their boiling and dew points, the ratios between vapor and liquid, the split of a mixture into two phases, what a valve makes of it, enthalpies above the ideal gases at 25 °C, the viscosity of the liquid, and O'Connell's efficiency of a tray. The equation of state of Peng and Robinson, the search for the stable phases and their split are FrankenSim's. The constants are those of the Python package `chemicals` 1.5.2, which names Yaws, the TRC and the VDI Heat Atlas as their origin. Every interaction coefficient is zero. It works from 230 to 620 K and from 1 to 20 bar. Outside it refuses 106, and a boiling point that is not found refuses 107. Against measured curves the vapor pressures miss by at most 1.4%, except for two alkylcyclopentanes, and heats of vaporization by at most 2.0% of the CRC Handbook's. `tests/hydrocarbons.rs` holds this and a second calculation. Water, hydrogen and anything lighter than propane are not in it.
 
-    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records
+BD-109 stays open: the PH flash for every substance, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
+
+    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records --test hydrocarbons
 
 ## Invariants
 
@@ -45,6 +47,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/expansion.rs", "src/flash.rs", "src/gas.rs", "src/moist_air.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/expansion.rs", "src/flash.rs", "src/gas.rs", "src/hydrocarbons.rs", "src/moist_air.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

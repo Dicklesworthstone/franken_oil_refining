@@ -2801,3 +2801,188 @@ cogeneration/netl-losses	both_fuel_higher	2,513	GJ/h	simulated by the authors	ne
 cogeneration/netl-losses	both_lost	26	GJ/h	simulated by the authors	netl-2023-gas	185
 cogeneration/netl-losses	lower_heat	47,201	kJ/kg	entered by the authors in a simulator	netl-2023-gas	41
 cogeneration/netl-losses	higher_heat	52,295	kJ/kg	entered by the authors in a simulator	netl-2023-gas	41
+dehexanizer/porvoo	trays	40	1	design	jakobsson-2002	4
+dehexanizer/porvoo	feed_tray	20	1	design	jakobsson-2002	4
+dehexanizer/porvoo	overhead_temperature	74.9	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	top_pressure	188.4	kPa	measured	jakobsson-2002	4
+dehexanizer/porvoo	reflux	95409	kg/h	measured	jakobsson-2002	4
+dehexanizer/porvoo	distillate	69768	kg/h	measured	jakobsson-2002	4
+dehexanizer/porvoo	reflux_temperature	35	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	tray_34_temperature	85.6	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	tray_31_temperature	87.4	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	tray_4_temperature	125.3	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	feed	283839	kg/h	measured	jakobsson-2002	4
+dehexanizer/porvoo	feed_temperature	120.4	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	bottom_pressure	216.2	kPa	measured	jakobsson-2002	4
+dehexanizer/porvoo	bottoms	214071	kg/h	measured	jakobsson-2002	4
+dehexanizer/porvoo	bottoms_temperature	139.8	degC	measured	jakobsson-2002	4
+dehexanizer/porvoo	column_diameter	3.672	m	design	jakobsson-2002	5
+dehexanizer/porvoo	feed_isobutane	0.003	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-butane	0.384	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_isopentane	4.613	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-pentane	5.998	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_2,2-dimethylbutane	0.109	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_2,3-dimethylbutane	1.144	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_2-methylpentane	3.142	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_3-methylpentane	1.870	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-hexane	5.118	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_methylcyclopentane	3.663	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_benzene	1.221	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_cyclohexane	3.527	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_2-methylhexane	2.575	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_trans-1,2-dimethylcyclopentane	3.102	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_3-methylhexane	1.885	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-heptane	4.418	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_methylcyclohexane	6.791	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_toluene	6.123	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_2-methylheptane	5.749	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-octane	6.379	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-propylcyclopentane	4.811	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_m-xylene	8.328	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-nonane	6.541	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-decane	12.142	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	feed_n-undecane	0.368	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_isobutane	0.013	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-butane	1.560	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_isopentane	18.738	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-pentane	24.345	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_2,2-dimethylbutane	0.425	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_2,3-dimethylbutane	4.634	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_2-methylpentane	12.161	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_3-methylpentane	6.825	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-hexane	15.602	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_methylcyclopentane	8.302	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_benzene	2.961	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_cyclohexane	3.821	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_2-methylhexane	0.255	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_trans-1,2-dimethylcyclopentane	0.154	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_3-methylhexane	0.088	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-heptane	0.029	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_methylcyclohexane	0.029	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_toluene	0.011	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_2-methylheptane	0.011	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-octane	0.008	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-propylcyclopentane	0.013	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_m-xylene	0.010	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-nonane	0.007	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-decane	0.000	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	distillate_n-undecane	0.000	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_isobutane	0.000	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-butane	0.000	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_isopentane	0.009	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-pentane	0.019	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_2,2-dimethylbutane	0.006	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_2,3-dimethylbutane	0.006	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_2-methylpentane	0.202	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_3-methylpentane	0.255	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-hexane	1.701	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_methylcyclopentane	2.151	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_benzene	0.653	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_cyclohexane	3.432	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_2-methylhexane	3.331	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_trans-1,2-dimethylcyclopentane	4.063	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_3-methylhexane	2.471	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-heptane	5.848	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_methylcyclohexane	8.995	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_toluene	8.114	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_2-methylheptane	7.619	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-octane	8.455	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-propylcyclopentane	6.375	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_m-xylene	11.039	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-nonane	8.671	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-decane	16.099	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	bottoms_n-undecane	0.488	w%	derived by the authors	jakobsson-2002	5
+dehexanizer/porvoo	constant_plate_efficiency	0.75	1	entered by the authors in a simulator	jakobsson-2002	8
+debutanizer/test-run-2001	highest_tray	30	1	design	devilliers-2005	9
+debutanizer/test-run-2001	tray_above_feed	16	1	design	devilliers-2005	9
+debutanizer/test-run-2001	tray_below_feed	15	1	design	devilliers-2005	9
+debutanizer/test-run-2001	lowest_contacting_tray	2	1	design	devilliers-2005	9
+debutanizer/test-run-2001	draw_off_tray	1	1	design	devilliers-2005	9
+debutanizer/test-run-2001	lower_thermometer_tray	3	1	design	devilliers-2005	10
+debutanizer/test-run-2001	feed_measured	1822	t/d	measured	devilliers-2005	10
+debutanizer/test-run-2001	reflux	1384	t/d	measured	devilliers-2005	10
+debutanizer/test-run-2001	top_product	993	t/d	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms	703	t/d	measured	devilliers-2005	10
+debutanizer/test-run-2001	feed_temperature	116.1	degC	measured	devilliers-2005	10
+debutanizer/test-run-2001	feed_after_valve_temperature	69.3	degC	measured	devilliers-2005	10
+debutanizer/test-run-2001	overhead_temperature	49.9	degC	measured	devilliers-2005	10
+debutanizer/test-run-2001	reflux_temperature	44.3	degC	measured	devilliers-2005	10
+debutanizer/test-run-2001	reboiler_return_temperature	109	degC	measured	devilliers-2005	10
+debutanizer/test-run-2001	tray_3_temperature	96	degC	measured	devilliers-2005	10
+debutanizer/test-run-2001	feed_pressure	15.36	barg	measured	devilliers-2005	10
+debutanizer/test-run-2001	overhead_pressure	4.29	barg	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_pressure	4.53	barg	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_vapor_pressure	11.346	psia	measured	devilliers-2005	10
+debutanizer/test-run-2001	feed_pressure_after_valve	4.53	barg	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_sum_of_products	1696	t/d	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_propane	1.69	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_isobutane	17.05	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_n-butane	46.76	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_isopentane	9.81	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_n-pentane	11.77	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_n-hexane	6.83	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_n-heptane	3.65	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_n-octane	1.07	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_n-nonane	0.18	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_benzene	0.78	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_toluene	0.37	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	feed_m-xylene	0.04	mol%	derived by the authors	devilliers-2005	10
+debutanizer/test-run-2001	top_product_propane	2.56	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	top_product_isobutane	25.80	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	top_product_n-butane	70.43	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	top_product_isopentane	1.07	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	top_product_n-pentane	0.15	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_propane	0.00	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_isobutane	0.01	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_n-butane	0.64	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_isopentane	26.83	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_n-pentane	34.43	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_n-hexane	20.14	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_n-heptane	10.78	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_n-octane	3.16	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_n-nonane	0.54	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_benzene	2.29	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_toluene	1.09	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	bottoms_m-xylene	0.11	mol%	measured	devilliers-2005	10
+debutanizer/test-run-2001	tray_efficiency	74	%	derived by the authors	devilliers-2005	3
+debutanizer/test-run-2001	tray_efficiency_oconnell	68	%	predicted by the authors	devilliers-2005	3
+debutanizer/authors-simulation	feed	1696	t/d	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	overhead_vapor	2325	t/d	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	reflux	1332	t/d	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product	993	t/d	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms	703	t/d	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	feed_temperature	115.1	degC	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	feed_after_valve_temperature	69.5	degC	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	overhead_temperature	49.2	degC	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	reboiler_return_temperature	108	degC	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	tray_3_temperature	95	degC	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_vapor_pressure	12.16	psia	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	equilibrium_stages	24	1	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_propane	2.56	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_isobutane	25.79	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_n-butane	70.44	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_isopentane	0.87	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_n-pentane	0.34	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_n-hexane	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_n-heptane	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_n-octane	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_n-nonane	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_benzene	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_toluene	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	top_product_m-xylene	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_propane	0.00	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_isobutane	0.02	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_n-butane	0.63	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_isopentane	27.21	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_n-pentane	34.04	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_n-hexane	20.14	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_n-heptane	10.78	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_n-octane	3.16	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_n-nonane	0.54	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_benzene	2.29	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_toluene	1.09	mol%	simulated by the authors	devilliers-2005	10
+debutanizer/authors-simulation	bottoms_m-xylene	0.11	mol%	simulated by the authors	devilliers-2005	10
+tray-efficiency/oconnell	coefficient	50.3	%	correlation	sloley-2021	-
+tray-efficiency/oconnell	exponent	-0.226	1	correlation	sloley-2021	-
+tray-efficiency/oconnell	scatter	10	%	correlation	sloley-2021	-
+tray-efficiency/oconnell	share_of_data_within	90	%	correlation	sloley-2021	-

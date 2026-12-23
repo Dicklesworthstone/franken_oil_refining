@@ -53,7 +53,8 @@ Three rules go with the levels:
 | A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below). At Trecate carbon dioxide of three years holds, 1.25% where 5% was allowed, and heat and chimneys fail (RC-33.38, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
 | A refinery's year as one network | 1 | The flows that Taranto printed for 2005: 116 lines between 53 boxes, and chimneys at their printed coordinates. The drawing does not close: 722 kt come from nowhere and 749 kt vanish, beside 6,419 kt that come in. A certificate proves that no reading of the lines without a number makes the sum of the two smaller. 7 of those follow from the others, 20 have only a range (RC-33.29, below) | A refinery whose drawing closes |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
-| Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
+| Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 28 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Two forecasts were posted before their answers were read, and both fail. A dehexanizer in Porvoo is missed by 5.7 K where 2.0 were allowed, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K where 2.0 were allowed, because the rule put a thermometer one tray too low. Its products and its feed after the valve hold, and both rivals are beaten. With both readings put right afterwards, the misses are 0.96 and 0.93 K (RC-33.42, RC-33.43, below) | A third measured column, with the place of each thermometer settled in the rule. Then a gas plant from such columns |
+| Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
@@ -481,6 +482,60 @@ heat lost to the surroundings (1% of the fuel for the turbine, 0.1% more with th
 
 `cargo test --locked -p forl-flowsheet --test exhaust_boiler -- --nocapture` prints every number, and `scripts/e2e/rc_33_exhaust_boiler.sh OUT` compares them with the posted forecast and the second calculation. `scripts/plant/exhaust_boiler_reference.py --after` prints where the heat of both sheets goes.
 
+### Two columns for light hydrocarbons
+
+FORL had only a shortcut for the columns that part light hydrocarbons in a gas plant or behind a reformer. RC-33.42 and RC-33.43 calculate such a column tray by tray and foretold two measured ones, with nothing fitted.
+**Both forecasts fail their rules, and both for something that I read wrongly.** In the first I took the feed's temperature for the one on its tray. In the second I put a thermometer one tray too low, and there it misses by 0.29 K more than allowed.
+With both readings put right the same column misses by 0.96 and 0.93 K. That was found after the answers were known and is no forecast, so the unit stands at level 2.
+
+**The model.** On each tray the balances of every substance and of heat close, and the vapor comes part of the way to equilibrium with the liquid. That part is O'Connell's number, [as Sloley prints it](https://www.chemicalprocessing.com/processing-equipment/separations-technology/article/11295414/distillation-properly-predict-tray-efficiency-chemical-processing):
+0.503 times the liquid's viscosity in cP times the volatility of the two substances at the cut, to the power −0.226. The overhead condenses completely, and the reboiler is one stage in equilibrium. Equilibrium, heats and the state of the feed are FrankenSim's, with the equation of state of Peng and Robinson. The constants of 28 substances come from the Python package
+[`chemicals`](https://pypi.org/project/chemicals/), and no pair of substances has a constant of its own.
+
+**The rivals** have no trays. The sharp cut sends the substances overhead in the order of their boiling points. Fenske's formula parts them on as many perfect stages as the trays are worth, with endless reflux. In both the temperature rises evenly from top to bottom.
+
+**A dehexanizer in Porvoo** ([Jakobsson and others 2002](https://skoge.folk.ntnu.no/prost/proceedings/distillation02/dokument/32-4.pdf), pages 4 and 5): 40 trays, 284 t/h of feed with 25 substances. The authors changed the analyses until the balances closed. The rule stood on the bead at 22:37:59 UTC on 2026-12-23, the forecast at 22:42:46, and the answers were read at 22:43:22.
+
+| | Plant | Forecast | Sharp cut | Fenske | Afterwards: feed measured before a valve |
+|---|---|---|---|---|---|
+| Overhead, °C | 74.9 | 74.9 | 73.6 | 73.7 | 72.9 |
+| Tray 34 | 85.6 | 93.6 | 83.6 | 83.7 | 85.8 |
+| Tray 31 | 87.4 | 96.9 | 88.7 | 88.7 | 88.0 |
+| Tray 4 | 125.3 | 127.5 | 133.9 | 133.8 | 125.1 |
+| Bottoms | 139.8 | 137.9 | 140.6 | 140.5 | 139.7 |
+| Root mean square miss, K (2.0 allowed) | | **5.70. Fails** | 4.04 | 4.01 | 0.96 |
+| Wrong substances in 100 kg of distillate, kg (3.0 allowed) | | **7.89. Fails** | 7.40 | 6.35 | 1.44 |
+
+- **Why it fails.** At 120.4 °C and the pressure of its tray, 40% of the feed is vapor. If the thermometer stands before a valve at 4 bar, 12% is, and the reboiler gives 17.8 MW instead of 9.1. The paper does not say where the thermometer stands. At 10 bar before the valve the numbers are nearly the same.
+- **No other efficiency mends it.** From 0.5 to 1.0 the forecast's temperatures miss by 5.2 to 6.3 K. With the feed read as before the valve, the authors' own 0.75 gives 0.78 K, and perfect trays 0.52.
+
+**A debutanizer in its test run of 27 August 2001** ([de Villiers, Wilkinson and Summers 2005](https://skoge.folk.ntnu.no/prost/proceedings/distillation10/DA2010%20Sponsor%20Information/Shell/2005_AIChE_spring_Application_of_ultra_high_capacity_ConSep_trays.pdf), pages 9 and 10): 29 trays, 1,696 t/d of feed with 12 substances, at a plant that the paper does not name. This rule, posted at 22:48:30 UTC, said that the feed keeps its heat from before the valve.
+The forecast stood at 22:51:17, and the answers were read at 22:51:38.
+
+| | Plant | Forecast | Sharp cut | Fenske | The authors' own simulation |
+|---|---|---|---|---|---|
+| Feed after its valve, °C (2.0 K allowed) | 69.3 | 70.3 | | | 69.5 |
+| Overhead | 49.9 | 49.3 | 49.4 | 49.4 | 49.2 |
+| Lower thermometer, by the rule on the lowest tray | 96 | 99.8 | 106.7 | 106.7 | 95 |
+| Return from the reboiler | 109 | 108.0 | 108.8 | 108.8 | 108 |
+| Root mean square miss of these three, K (2.0 allowed) | | **2.29. Fails** | 6.21 | 6.21 | 0.91 |
+| Wrong substances in 100 mol of top product (1.0 allowed) | | 0.16. Holds | 0.29 | 0.29 | 0.20 |
+| The same in the bottoms (1.0 allowed) | | 0.40. Holds | 0.65 | 0.65 | 0.40 |
+| Afterwards: the miss with that thermometer on tray 3, K | | 0.93 | 5.03 | 5.03 | 0.91 |
+
+- **The wrong tray.** The trays count from 30 down to 2, and the rule took the lower thermometer for that of tray 2. A footnote under the paper's table puts it on tray 3. Its digits were covered when the rule was written, and I overlooked it when I scored. On the bead I first posted another explanation and took it back at 23:17:00 UTC.
+- **The balance says the same without the footnote.** What falls from the lowest tray becomes the bottoms and the reboiler's vapor. With the printed bottoms it boils at 97.7 °C at the least, so it cannot have 96.
+- **How far the trays come.** O'Connell gives 0.70. The authors find 0.74 from this run and calculate 0.68 with the same correlation. With 0.64 all four counts of the rule would hold.
+- **What the equation of state is worth.** An ideal solution misses the feed after the valve by 4.0 K instead of 1.0. In the column itself it changes little: 2.39 K instead of 2.29.
+- **What was not measured.** The feed is the sum of the products, as in the authors' balance. The meter showed 7% more. The heat of reboiler and condenser is not printed for either column.
+
+**How good the constants are.** Against measured curves the vapor pressures miss by at most 1.0% at 1 bar and at 5 bar and by 1.3% at 20 bar. Two substances are worse: trans-1,3-dimethylcyclopentane by 3.8% at 1 bar, because its critical data are a copy of its 1,2 isomer's, and n-propylcyclopentane by 3.3% at 5 bar and 10% at 20.
+Heats of vaporization of 25 substances agree with the CRC Handbook's within 2.0%. In the package, the Antoine row of 2,2-dimethylbutane holds the constants of 2,3-dimethylbutane, so another table's row is used for it.
+
+`light_column` in `forl-flowsheet` is the kernel. It refuses pressures outside 1 to 20 bar, temperatures outside 230 to 620 K, and trays that come less than 0.1 or more than the whole way to equilibrium. `cargo run --locked -p forl-flowsheet --example light_column` shows what more reflux buys in an invented debutanizer.
+
+`cargo test --locked -p forl-flowsheet --test light_column --test light_column_second -- --nocapture` prints every number, and `scripts/e2e/rc_33_light_column.sh OUT` and `scripts/e2e/rc_33_light_column_second.sh OUT` compare them with the posted forecasts and the second calculation. `scripts/plant/light_column_reference.py --after` prints what was looked at afterwards.
+
 ### How dense is each cut of a crude?
 
 Both towers start from narrow cuts of a crude and need the density of each. The usual shortcut knows only the crude's own density and gives all cuts one Watson
@@ -903,6 +958,7 @@ crate and pinned to one revision.
 |---|---|---|
 | `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for steam reforming, shift, the cracker's regenerator and the light gases of the catalytic reformer | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
 | `fs-thermochem::water` | Steam and boiling water in the amine regenerator, and the water that air holds in a cooling tower (IAPWS SR1-86). Density, heats, viscosity and conductivity of the water in a condenser and in an air cooler (IF97, R12-08, R15-11) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
+| `fs-thermochem::eos::peng_robinson` | Light hydrocarbons as real fluids: which boils when, whether a feed is one phase or two, and with how much heat, for the column of a debutanizer or dehexanizer | Linked through `forl-thermo-bridge::hydrocarbons`. Checked against measured vapor pressures and heats of vaporization, and against a second calculation |
 | `fs-thermochem::transport` | Viscosity, conductivity and diffusion of hot gas in the reforming tubes | Linked through `forl-thermo-bridge` and checked against published fits of measured values, NASA's and those of Marrero and Mason (1972). Steam is its weak point |
 | `fs-thermochem::kinetics::gri30` | The heat of the gases in a network of published units | Linked through `forl-thermo-bridge::records`, which puts them in one form with NASA's own records of hydrogen sulfide, liquid water and liquid oils |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
@@ -1031,6 +1087,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 | The crude column as one fractionation index per draw (`cdu`, `network::cdu`), as FORL's only model of that unit | Superseded on 2026-12-22 by `crude::cuts` and `crude::tower` for what a tower does. The older kernel stays, because it books salts, chlorine and traces in whole numbers and the networks run on it. Its splits come from the caller |
 | A vacuum tower as a supplied carryover for each wash rate (`vacuum`, the crate's `WashZoneCard`), as FORL's only model of that unit | Superseded on 2026-12-23 by `crude::tower` for temperatures and compositions. The older kernel stays, because it books salts and traces in whole numbers. Its carryover comes from the caller |
 | Cooling water's supply as wet bulb plus an approach (`cooling_water`), as FORL's only word on how cold the water gets | Superseded on 2026-12-23 by `cooling_tower` in `forl-flowsheet`. At 114 points of a real tower the older rule, fitted, misses by 8.9 K and the new one by 0.65 K, and at 22 points of a later campaign by 9.7 and 1.33 K. The older kernel stays, because it books the heat of the coolers and the networks run on it. Its approach comes from the caller |
+| A gas plant's columns as a shortcut (`fug`, `kremser`), as FORL's only model of them | Superseded on 2026-12-23 by `light_column` in `forl-flowsheet` for what a column does. The older kernels stay, because the networks run on them |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
 
