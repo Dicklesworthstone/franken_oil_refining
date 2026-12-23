@@ -14,9 +14,12 @@ const BTU_LB: f64 = 2_326.0;
 /// Water at 60 °F, kg/m³, to which specific gravity refers.
 /// numbers: published (National Bureau of Standards Miscellaneous Publication 97, 1929: 8.33722 pounds in a US gallon)
 pub const WATER_KG_M3: f64 = 999.019;
-/// Cuts end here, °C, and what boils above is one cut that boils here. The law for the molar mass ends at 627 °C.
+/// The cuts of [`Cuts::new`] end here, °C, and what boils above is one cut that boils here. The API's law for the molar mass ends at 627 °C.
 /// numbers: published (Processes 11 (2023) 426, eq. 9: 300 to 900 K)
 const LAST_CUT_C: f64 = 600.0;
+/// The end of Goossens' law for heavier cuts, °C.
+/// numbers: published (the same paper, eq. 7: 306 to 1,012 K)
+const LAST_HEAVY_C: f64 = 738.85;
 /// kg/kmol, the same law's other limit.
 /// numbers: published (Processes 11 (2023) 426, eq. 9)
 const HEAVIEST: f64 = 700.0;
@@ -111,25 +114,44 @@ pub fn molar_mass(boiling_k: f64, gravity: f64) -> f64 {
     a * det::exp(power)
 }
 
+/// kg/kmol of cuts too heavy for that law: Goossens' of 1996, for 75 to 1,700 kg/kmol. At 600 °C it gives 4 to 5% less.
+pub fn heavy_molar_mass(boiling_k: f64, gravity: f64) -> f64 {
+    // numbers: published (Processes 11 (2023) 426, eq. 7)
+    let power = 1.528_69 + 0.064_86 * det::ln(boiling_k / (1_078.0 - boiling_k));
+    0.010_770 * det::exp(power * det::ln(boiling_k)) / gravity // numbers: published (the same equation)
+}
+
 impl Cuts {
     /// `curve`: °C at one atmosphere and the mass share that boils below. `width_k`: of a cut.
     pub fn new(curve: &[[f64; 2]], kg_h: f64, m3_h: f64, width_k: f64) -> Result<Self, CrudeError> {
+        Self::up_to(curve, kg_h, m3_h, width_k, LAST_CUT_C)
+    }
+
+    /// The same with cuts up to `last_c`. A vacuum tower needs them: in one cut at 600 °C the heaviest oil would boil with the gas oil.
+    pub fn up_to(
+        curve: &[[f64; 2]],
+        kg_h: f64,
+        m3_h: f64,
+        width_k: f64,
+        last_c: f64,
+    ) -> Result<Self, CrudeError> {
         let positive = |v: f64| v.is_finite() && v > 0.0;
         let rising = curve
             .windows(2)
             .all(|w| w[1][0] > w[0][0] && w[1][1] > w[0][1]);
         let whole = curve.len() > 1
             && curve[0] == [0.0, 0.0]
-            && curve[curve.len() - 1][0] > LAST_CUT_C
+            && (LAST_CUT_C..=LAST_HEAVY_C).contains(&last_c)
+            && curve[curve.len() - 1][0] > last_c
             && curve[curve.len() - 1][1] <= 1.0;
         // numbers: solver
         if !(rising && whole && positive(kg_h) && positive(m3_h) && (2.0..=60.0).contains(&width_k))
         {
             return Err(CrudeError::InvalidSpecification);
         }
-        let count = (LAST_CUT_C / width_k).round() as usize;
+        let count = (last_c / width_k).round() as usize;
         let mut edges_c: Vec<f64> = (0..=count)
-            .map(|i| LAST_CUT_C * i as f64 / count as f64)
+            .map(|i| last_c * i as f64 / count as f64)
             .collect();
         let below = |c: f64| {
             let i = curve
@@ -142,12 +164,12 @@ impl Cuts {
             .windows(2)
             .map(|e| (below(e[1]) - below(e[0])) * kg_h)
             .collect();
-        masses.push((1.0 - below(LAST_CUT_C)) * kg_h);
+        masses.push((1.0 - below(last_c)) * kg_h);
         let mut boiling_k: Vec<f64> = edges_c
             .windows(2)
             .map(|e| (e[0] + e[1]) / 2.0 + ZERO_K)
             .collect();
-        boiling_k.push(LAST_CUT_C + ZERO_K);
+        boiling_k.push(last_c + ZERO_K);
         edges_c.push(curve[curve.len() - 1][0]);
         // Watson's factor is the cube root of the boiling temperature in °R over the gravity.
         let roots: Vec<f64> = boiling_k
@@ -160,11 +182,11 @@ impl Cuts {
         let mut kg_kmol = Vec::with_capacity(gravity.len());
         for (&b, &g) in boiling_k.iter().zip(&gravity) {
             within("gravity of a cut", g, GRAVITY_RANGE)?;
-            kg_kmol.push(within(
-                "molar mass of a cut",
-                molar_mass(b, g),
-                [0.0, HEAVIEST],
-            )?);
+            kg_kmol.push(if b > LAST_CUT_C + ZERO_K {
+                heavy_molar_mass(b, g)
+            } else {
+                within("molar mass of a cut", molar_mass(b, g), [0.0, HEAVIEST])?
+            });
         }
         Ok(Self {
             edges_c,

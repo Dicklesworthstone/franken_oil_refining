@@ -1,4 +1,5 @@
-//! A crude tower, tray by tray: one feed, side products with their strippers, pumparounds and stripping steam.
+//! A crude tower, tray by tray: one feed, side products with their strippers, pumparounds and stripping steam. A vacuum tower is one too: its
+//! feed enters on the lowest tray with the furnace's steam, and all liquid of stage 0 falls back.
 //!
 //! Stage 0 is the condenser, 1 the top tray, and the trays of each stripper follow the tower's. Every cut and all heat balance on
 //! every stage. On each the vapor that the tray makes is in equilibrium with its liquid, steam fills its share of the pressure, and a
@@ -18,6 +19,8 @@ const WATER_KG_KMOL: f64 = 18.015; // numbers: exact
 const ROUNDS: usize = 200;
 /// Largest part of any balance that may be left.
 const TOLERANCE: f64 = 1e-11; // numbers: solver
+/// Stands for a split that takes all: 1 / (1 + exp(-40)) is 1.
+const ALL: f64 = 40.0; // numbers: solver
 
 /// A liquid product: taken from a tray, stripped with steam, its vapors returned to a tray above.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -49,11 +52,14 @@ pub struct Tower {
     pub top_pa: f64,
     pub bottom_pa: f64,
     pub condenser_k: f64,
+    /// 0: all of the condenser's liquid goes back.
     pub distillate_kg_h: f64,
-    /// Steam under the lowest tray.
+    /// Steam under the lowest tray. A tower whose feed enters there can do without.
     pub steam_kg_h: f64,
-    /// Of all steam.
+    /// Of all steam but the feed's.
     pub steam_k: f64,
+    /// Steam in the feed, as hot as the feed.
+    pub feed_steam_kg_h: f64,
     pub sides: Vec<Side>,
     pub pumparounds: Vec<Pumparound>,
     /// Share of the way to equilibrium that the vapor gets on each tray.
@@ -91,7 +97,7 @@ pub struct Fractionated {
     pub pumped_kg_h: Vec<f64>,
     /// Vapor in the feed as it enters, kg/h.
     pub flashed_kg_h: f64,
-    /// What the feed brings, J/h above liquid oil at 0 °C.
+    /// What the feed's oil brings, J/h above liquid oil at 0 °C.
     pub feed_j_h: f64,
     /// Heat taken out in the condenser, J/h.
     pub condenser_j_h: f64,
@@ -186,14 +192,56 @@ fn solve(a: &mut [f64], b: &mut [f64], n: usize, width: usize) -> bool {
     true
 }
 
+/// kg/h of each cut in the vapor of an oil at equilibrium. Steam only thins the vapor.
+pub fn flash(
+    cuts: &Cuts,
+    kelvin: f64,
+    pascal: f64,
+    steam_kg_h: f64,
+) -> Result<Vec<f64>, CrudeError> {
+    super::within("kelvin", kelvin, HEAT_RANGE_K)?;
+    let positive = |v: f64| v.is_finite() && v > 0.0;
+    if !(positive(pascal) && steam_kg_h.is_finite() && steam_kg_h >= 0.0) {
+        return Err(CrudeError::InvalidSpecification);
+    }
+    let over: Vec<f64> = cuts
+        .boiling_k
+        .iter()
+        .map(|&b| vapor_pressure(kelvin, b).0 / pascal)
+        .collect();
+    let steam = steam_kg_h / WATER_KG_KMOL;
+    let (mut low, mut high) = (0.0, 1.0);
+    for _ in 0..60 {
+        let share = 0.5 * (low + high); // numbers: solver
+        let sum: f64 = cuts
+            .kg_h
+            .iter()
+            .zip(&cuts.kg_kmol)
+            .zip(&over)
+            .map(|((m, w), k)| m / w * (k - 1.0) / (1.0 + share * (k - 1.0)))
+            .sum();
+        if sum + steam / share > 0.0 {
+            low = share;
+        } else {
+            high = share;
+        }
+    }
+    Ok(cuts
+        .kg_h
+        .iter()
+        .zip(&over)
+        .map(|(m, k)| m * low * k / (1.0 + low * (k - 1.0)))
+        .collect())
+}
+
 impl Tower {
     fn check(&self, cuts: &Cuts) -> Result<(), CrudeError> {
         let positive = |v: f64| v.is_finite() && v > 0.0;
+        let not_negative = |v: f64| v.is_finite() && v >= 0.0;
         let above = |to: usize, from: usize| to >= 1 && to < from && from < self.trays;
         let sides = self.sides.iter().all(|s| {
             above(s.vapor_to, s.tray)
-                && s.steam_kg_h.is_finite()
-                && s.steam_kg_h >= 0.0
+                && not_negative(s.steam_kg_h)
                 && (s.steam_kg_h == 0.0 || (1..=12).contains(&s.stripper_trays))
                 && positive(s.product_kg_h)
         });
@@ -204,14 +252,18 @@ impl Tower {
         let asked: f64 =
             self.distillate_kg_h + self.sides.iter().map(|s| s.product_kg_h).sum::<f64>();
         let sound = (3..=80).contains(&self.trays)
-            && (2..self.trays).contains(&self.feed_tray)
+            && (2..=self.trays).contains(&self.feed_tray)
             && sides
             && pumps
             && positive(self.top_pa)
             && self.bottom_pa.is_finite()
             && self.bottom_pa >= self.top_pa
-            && positive(self.steam_kg_h)
-            && positive(self.distillate_kg_h)
+            && not_negative(self.steam_kg_h)
+            && (self.steam_kg_h > 0.0 || self.feed_tray == self.trays)
+            && not_negative(self.feed_steam_kg_h)
+            && not_negative(self.distillate_kg_h)
+            // Something has to leave at the top.
+            && self.steam_kg_h + self.feed_steam_kg_h + self.distillate_kg_h > 0.0
             && asked < cuts.kg_h.iter().sum()
             && positive(self.efficiency)
             && self.efficiency <= 1.0;
@@ -295,9 +347,9 @@ impl<'a> Stages<'a> {
     fn new(tower: &'a Tower, cuts: &'a Cuts) -> Result<Self, CrudeError> {
         let trays = tower.trays;
         let water = GasData::gri30()?;
-        let entering = |kg_h: f64| -> Result<f64, CrudeError> {
+        let entering = |kg_h: f64, kelvin: f64| -> Result<f64, CrudeError> {
             let kmol = kg_h / WATER_KG_KMOL;
-            Ok(kmol * 1_000.0 * water.enthalpy_j(tower.steam_k, &[("H2O", 1.0)])?)
+            Ok(kmol * 1_000.0 * water.enthalpy_j(kelvin, &[("H2O", 1.0)])?)
         };
         let mut pascal = vec![tower.top_pa];
         pascal.extend((0..trays).map(|i| {
@@ -305,7 +357,11 @@ impl<'a> Stages<'a> {
         }));
         let mut steam = vec![tower.steam_kg_h / WATER_KG_KMOL; trays + 1];
         let mut steam_j = vec![0.0; trays + 1];
-        steam_j[trays] = entering(tower.steam_kg_h)?;
+        steam_j[trays] = entering(tower.steam_kg_h, tower.steam_k)?;
+        for s in &mut steam[1..=tower.feed_tray] {
+            *s += tower.feed_steam_kg_h / WATER_KG_KMOL;
+        }
+        steam_j[tower.feed_tray] += entering(tower.feed_steam_kg_h, tower.feed_k)?;
         let mut rises_to: Vec<Option<usize>> = (0..=trays).map(|i| i.checked_sub(1)).collect();
         let way = |from, to, split, sign| Way {
             from,
@@ -338,7 +394,7 @@ impl<'a> Stages<'a> {
             );
             steam.extend((first..=last).map(|_| kmol));
             steam_j.extend((first..=last).map(|_| 0.0));
-            steam_j[last] = entering(side.steam_kg_h)?;
+            steam_j[last] = entering(side.steam_kg_h, tower.steam_k)?;
             foot.push(Some(last));
         }
         for (i, pump) in tower.pumparounds.iter().enumerate() {
@@ -368,37 +424,20 @@ impl<'a> Stages<'a> {
             flashed_kg_h: 0.0,
             water,
         };
-        stages.flash();
+        stages.feed()?;
         Ok(stages)
     }
 
     /// Heat and vapor of the crude as it leaves the furnace line, at equilibrium.
-    fn flash(&mut self) {
-        let kelvin = self.tower.feed_k;
-        let over: Vec<f64> = self
-            .cuts
-            .boiling_k
-            .iter()
-            .map(|&b| vapor_pressure(kelvin, b).0 / self.pascal[self.tower.feed_tray])
-            .collect();
-        let (mut low, mut high) = (0.0, 1.0);
-        for _ in 0..60 {
-            let share = 0.5 * (low + high); // numbers: solver
-            let sum: f64 = self
-                .fed_kmol
-                .iter()
-                .zip(&over)
-                .map(|(n, k)| n * (k - 1.0) / (1.0 + share * (k - 1.0)))
-                .sum();
-            if sum > 0.0 { low = share } else { high = share }
+    fn feed(&mut self) -> Result<(), CrudeError> {
+        let (kelvin, pascal) = (self.tower.feed_k, self.pascal[self.tower.feed_tray]);
+        let vapor = flash(self.cuts, kelvin, pascal, self.tower.feed_steam_kg_h)?;
+        (self.fed_j, self.flashed_kg_h) = (0.0, vapor.iter().sum());
+        for ((kg, vapor), &gravity) in self.cuts.kg_h.iter().zip(&vapor).zip(&self.cuts.gravity) {
+            let at = heat(kelvin, gravity);
+            self.fed_j += (kg - vapor) * at.liquid + vapor * at.vapor;
         }
-        (self.fed_j, self.flashed_kg_h) = (0.0, 0.0);
-        for (i, k) in over.iter().enumerate() {
-            let vapor = self.cuts.kg_h[i] * low * k / (1.0 + low * (k - 1.0));
-            let at = heat(kelvin, self.cuts.gravity[i]);
-            self.fed_j += (self.cuts.kg_h[i] - vapor) * at.liquid + vapor * at.vapor;
-            self.flashed_kg_h += vapor;
-        }
+        Ok(())
     }
 
     /// Where the steps begin: a straight line of temperatures, and round shares.
@@ -423,7 +462,11 @@ impl<'a> Stages<'a> {
             }
         }
         let logit = |s: f64| det::ln(s / (1.0 - s));
-        let mut splits = vec![logit(0.6)];
+        let mut splits = vec![if tower.distillate_kg_h > 0.0 {
+            logit(0.6)
+        } else {
+            ALL
+        }];
         splits.extend(tower.sides.iter().map(|_| logit(0.25)));
         splits.extend(tower.pumparounds.iter().map(|_| logit(0.4)));
         State {
@@ -688,6 +731,12 @@ impl<'a> Stages<'a> {
             }
         }
         // The products' flows and the pumparounds' heat.
+        if tower.distillate_kg_h == 0.0 {
+            if slopes {
+                jacobian[left.len() * unknowns + split_at] = 1.0;
+            }
+            left.push(state.splits[0] - ALL);
+        }
         let mut specify = |sum: f64, wanted: f64, by: &[f64], split: Option<(usize, f64)>| {
             let row = left.len() * unknowns;
             let part = split.map_or(
@@ -707,12 +756,14 @@ impl<'a> Stages<'a> {
                 }
             }
         };
-        specify(
-            distillate,
-            tower.distillate_kg_h,
-            &by_product[..unknowns],
-            Some((0, -1.0)),
-        );
+        if tower.distillate_kg_h > 0.0 {
+            specify(
+                distillate,
+                tower.distillate_kg_h,
+                &by_product[..unknowns],
+                Some((0, -1.0)),
+            );
+        }
         for (i, side) in tower.sides.iter().enumerate() {
             let split = self.foot[i].is_none().then_some((1 + i, 1.0));
             let by = &by_product[(1 + i) * unknowns..][..unknowns];

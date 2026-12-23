@@ -6,7 +6,8 @@
 #![allow(dead_code)]
 
 use super::plant::{figures, plant};
-use forl_unitops::crude::cuts::{Cuts, vapor_pressure};
+use forl_thermo_bridge::gas::GasData;
+use forl_unitops::crude::cuts::{Cuts, heat, vapor_pressure};
 use forl_unitops::crude::tower::{Fractionated, Pumparound, Side, Tower};
 
 const CASE: &str = "crude-column/radu";
@@ -75,6 +76,7 @@ pub fn tower(stripping: [f64; 4]) -> Tower {
         distillate_kg_h: of("naphtha_flow") * 1_000.0,
         steam_kg_h: of("steam") * 1_000.0,
         steam_k: plant(SIMULATED, "steam_temperature") + ZERO_K,
+        feed_steam_kg_h: 0.0,
         sides: SIDES
             .iter()
             .zip(stripping)
@@ -252,4 +254,129 @@ pub fn misses(found: &[f64], measured: &[(String, f64)]) -> [f64; 2] {
         (sum / n).sqrt()
     };
     [rms(0..12), rms(12..17)]
+}
+
+fn total(kg: &[f64]) -> f64 {
+    kg.iter().sum()
+}
+
+/// Every cut and all heat, stage by stage, added up here from what leaves each stage.
+pub fn balances(cuts: &Cuts, tower: &Tower, found: &Fractionated) -> [f64; 2] {
+    let (n, kinds) = (found.stages.len(), cuts.kg_h.len());
+    let gas = GasData::gri30().expect("gas data");
+    let steam_j = |k: f64| gas.enthalpy_j(k, &[("H2O", 1_000.0)]).expect("steam") / 18.015;
+    // What comes to each stage less what leaves it: kg/h of each cut, then J/h.
+    let mut sum = vec![vec![0.0; kinds + 1]; n];
+    let mut carry = |to: usize, kg: &[f64], share: f64, kelvin: f64, vapor: bool, steam: f64| {
+        let mut joule = steam * steam_j(kelvin);
+        for (c, m) in kg.iter().enumerate() {
+            let at = heat(kelvin, cuts.gravity[c]);
+            sum[to][c] += share * m;
+            joule += share * m * if vapor { at.vapor } else { at.liquid };
+        }
+        sum[to][kinds] += joule;
+    };
+    let stage = |i: usize| &found.stages[i];
+    for i in 1..n {
+        let s = stage(i);
+        carry(i, &s.liquid, -1.0, s.kelvin, false, 0.0);
+        carry(i, &s.vapor, -1.0, s.kelvin, true, -s.steam_kg_h);
+    }
+    for i in 1..tower.trays {
+        let (above, below) = (stage(i), stage(i + 1));
+        carry(i + 1, &above.liquid, 1.0, above.kelvin, false, 0.0);
+        carry(i, &below.vapor, 1.0, below.kelvin, true, below.steam_kg_h);
+    }
+    let reflux = found.reflux_kg_h / total(&stage(0).liquid);
+    carry(1, &stage(0).liquid, reflux, stage(0).kelvin, false, 0.0);
+    carry(tower.trays, &[], 0.0, tower.steam_k, true, tower.steam_kg_h);
+    let (line, steam) = (tower.feed_tray, tower.feed_steam_kg_h);
+    carry(line, &[], 0.0, tower.feed_k, true, steam);
+    let mut first = tower.trays + 1;
+    for (side, product) in tower.sides.iter().zip(&found.sides) {
+        let from = stage(side.tray);
+        let mut drawn = total(&product.cuts);
+        if side.steam_kg_h > 0.0 {
+            let last = first + side.stripper_trays - 1;
+            let top = stage(first);
+            drawn += total(&top.vapor);
+            carry(
+                side.vapor_to,
+                &top.vapor,
+                1.0,
+                top.kelvin,
+                true,
+                top.steam_kg_h,
+            );
+            let share = drawn / total(&from.liquid);
+            carry(first, &from.liquid, share, from.kelvin, false, 0.0);
+            for k in first..last {
+                carry(k + 1, &stage(k).liquid, 1.0, stage(k).kelvin, false, 0.0);
+                let below = stage(k + 1);
+                carry(k, &below.vapor, 1.0, below.kelvin, true, below.steam_kg_h);
+            }
+            carry(last, &[], 0.0, tower.steam_k, true, side.steam_kg_h);
+            first = last + 1;
+        }
+        let share = drawn / total(&from.liquid);
+        carry(side.tray + 1, &from.liquid, -share, from.kelvin, false, 0.0);
+    }
+    for (pump, moved) in tower.pumparounds.iter().zip(&found.pumped_kg_h) {
+        let from = stage(pump.tray);
+        let share = moved / total(&from.liquid);
+        carry(pump.tray + 1, &from.liquid, -share, from.kelvin, false, 0.0);
+        let cooler = from.kelvin - pump.cooling_k;
+        carry(pump.back_to, &from.liquid, share, cooler, false, 0.0);
+    }
+    // The feed, flashed here once more from what the tower says evaporates: its heat is checked by the whole tower's balance below.
+    for (c, m) in cuts.kg_h.iter().enumerate() {
+        sum[tower.feed_tray][c] += m;
+    }
+    let fed_j = -sum[tower.feed_tray][kinds];
+    let whole = total(&cuts.kg_h);
+    let mut worst = [0.0_f64; 2];
+    for (i, row) in sum.iter().enumerate().skip(1) {
+        for &m in &row[..kinds] {
+            worst[0] = worst[0].max(m.abs() / whole);
+        }
+        if i != tower.feed_tray {
+            worst[1] = worst[1].max(row[kinds].abs() / fed_j);
+        }
+    }
+    // The feed's heat, from its own flash.
+    let over = |c: usize| {
+        let pa = tower.top_pa
+            + (tower.bottom_pa - tower.top_pa) * (tower.feed_tray - 1) as f64
+                / (tower.trays - 1) as f64;
+        vapor_pressure(tower.feed_k, cuts.boiling_k[c]).0 / pa
+    };
+    let kmol: Vec<f64> = cuts
+        .kg_h
+        .iter()
+        .zip(&cuts.kg_kmol)
+        .map(|(m, w)| m / w)
+        .collect();
+    let gone = |f: f64| -> Vec<f64> {
+        (0..kinds)
+            .map(|c| cuts.kg_h[c] * f * over(c) / (1.0 + f * (over(c) - 1.0)))
+            .collect()
+    };
+    let (mut low, mut high) = (0.0, 1.0);
+    for _ in 0..60 {
+        let f = 0.5 * (low + high);
+        let left = tower.feed_steam_kg_h / 18.015 / f
+            + (0..kinds)
+                .map(|c| kmol[c] * (over(c) - 1.0) / (1.0 + f * (over(c) - 1.0)))
+                .sum::<f64>();
+        if left > 0.0 { low = f } else { high = f }
+    }
+    let flashed = gone(low);
+    let own: f64 = (0..kinds)
+        .map(|c| {
+            let at = heat(tower.feed_k, cuts.gravity[c]);
+            (cuts.kg_h[c] - flashed[c]) * at.liquid + flashed[c] * at.vapor
+        })
+        .sum();
+    worst[1] = worst[1].max((fed_j / own - 1.0).abs());
+    worst
 }

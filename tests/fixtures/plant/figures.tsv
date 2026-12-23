@@ -1015,6 +1015,27 @@ vacuum-column/glitsch-1	light_gas_oil_after_advice	20,000	bbl/day	measured	ogj-1
 vacuum-column/glitsch-1	internal_reflux_design	850	US gal/min	design	ogj-1992-vacuum	-
 vacuum-column/glitsch-1	internal_reflux	1,358	US gal/min	derived by the authors	ogj-1992-vacuum	-
 vacuum-column/glitsch-1	light_pumparound_advised	85.0	MMBtu/h	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/lujan-before	light_gas_oil	12	vol% crude	measured	ogj-2002-lujan	image 1
+vacuum-column/lujan-before	heavy_gas_oil	13	vol% crude	measured	ogj-2002-lujan	image 1
+vacuum-column/lujan-before	residue	31	vol% crude	measured	ogj-2002-lujan	image 1
+vacuum-column/lujan-before	light_gas_oil_cut_point	788	degF	measured	ogj-2002-lujan	image 2
+vacuum-column/lujan-before	heavy_gas_oil_cut_point	954	degF	measured	ogj-2002-lujan	image 2
+vacuum-column/lujan-before	top_pressure	13	mmHg	measured	ogj-2002-lujan	-
+vacuum-column/lujan-before	flash_zone_pressure	28	mmHg	measured	ogj-2002-lujan	-
+vacuum-column/lujan-before	heater_outlet_temperature_most	750	degF	operating range	ogj-2002-lujan	-
+vacuum-column/lujan-before	feed	55,000	bbl/day	measured	ogj-2002-lujan	-
+vacuum-column/lujan-before	light_gas_oil_tail_95_to_100_percent	85	degF	measured	ogj-2002-lujan	-
+vacuum-column/lujan-after	light_gas_oil	14	vol% crude	measured	ogj-2002-lujan	image 1
+vacuum-column/lujan-after	heavy_gas_oil	17	vol% crude	measured	ogj-2002-lujan	image 1
+vacuum-column/lujan-after	residue	25	vol% crude	measured	ogj-2002-lujan	image 1
+vacuum-column/lujan-after	light_gas_oil_cut_point	824	degF	measured	ogj-2002-lujan	image 2
+vacuum-column/lujan-after	heavy_gas_oil_cut_point	1,022	degF	measured	ogj-2002-lujan	image 2
+vacuum-column/lujan-after	top_pressure	5	mmHg	measured	ogj-2002-lujan	-
+vacuum-column/lujan-after	flash_zone_pressure	15	mmHg	measured	ogj-2002-lujan	-
+vacuum-column/lujan-after	flash_zone_temperature	720	degF	measured	ogj-2002-lujan	image 8
+vacuum-column/lujan-after	heater_outlet_temperature_most	780	degF	operating range	ogj-2002-lujan	-
+vacuum-column/lujan-after	coil_steam	0.5	wt% feed	design	ogj-2002-lujan	-
+vacuum-column/lujan-after	feed	70,000	bbl/day	measured	ogj-2002-lujan	-
 desalter/southeast-asia	temperature	138-145	degC	operating range	mani-2025	-
 desalter/southeast-asia	wash_water	8	vol%	operating range	mani-2025	-
 desalter/southeast-asia	wash_water_at_battery_limit	2.5-3.0	vol%	operating range	mani-2025	-
@@ -1142,6 +1163,10 @@ oil/molar-mass	gravity	7.78712	1	correlation	stratiev-2023	3
 oil/molar-mass	both	2.08476	1e-3/K	correlation	stratiev-2023	3
 oil/molar-mass	boiling_power	1.26007	1	correlation	stratiev-2023	3
 oil/molar-mass	gravity_power	4.98308	1	correlation	stratiev-2023	3
+oil/molar-mass-heavy	factor	0.010770	kg/kmol	correlation	stratiev-2023	3
+oil/molar-mass-heavy	power	1.52869	1	correlation	stratiev-2023	3
+oil/molar-mass-heavy	power_of_the_ratio	0.06486	1	correlation	stratiev-2023	3
+oil/molar-mass-heavy	limit	1078	K	correlation	stratiev-2023	3
 oil/nbs-1929	latent_at_zero_f	110.9	Btu/lb	correlation	nbs-mp97	image 42
 oil/nbs-1929	latent_slope	0.09	Btu/(lb F)	correlation	nbs-mp97	image 42
 oil/nbs-1929	water	8.33722	lb/gal	correlation	nbs-mp97	image 13

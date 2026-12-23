@@ -993,7 +993,7 @@ recoveries that the caller supplies, books salts and traces in whole numbers, an
   part in 10^15 of the crude and 1 in 10^13 of its heat is left.
 - **Independent solution.** `scripts/plant/crude_tower_reference.py` solves two towers in another way, with every flow as an unknown, in SciPy. Temperatures agree
   within 0.000001 K and flows within 2 parts in 100 million.
-- **Range.** 0 to 399 °C, and cuts with a gravity of 0.64 to 1.00 and at most 700 kg/kmol. Outside it refuses 106. A tower that cannot be built
+- **Range.** 0 to 399 °C, and cuts with a gravity of 0.64 to 1.00 and at most 700 kg/kmol. `Cuts::up_to` makes heavier ones. Outside it refuses 106. A tower that cannot be built
   refuses 902, one that does not settle 107.
 - **Water.** Steam stays steam on every tray, and leaves as water at the condenser. A tower with a tray on which it would condense is refused (106).
 - **Left out.** Heat lost through the wall, entrained liquid, and cracking in the furnace. The condenser always leaves some gas: one so cold that
@@ -1002,6 +1002,24 @@ recoveries that the caller supplies, books salts and traces in whole numbers, an
 What it does at a real tower stands under "Checks against operating plants".
 
     cargo test --locked -p forl-unitops --test plant_crude_tower -- --nocapture
+
+### A vacuum tower (RC-33.19)
+
+`crude::tower` solves a vacuum tower too. Its feed enters on the lowest tray, the furnace's steam comes in with the feed (`feed_steam_kg_h`), and all liquid
+of stage 0 falls back (`distillate_kg_h` of 0), so stage 0 is the bed above the light gas oil's draw. `crude::tower::flash` is the flash zone alone. The
+crate's `vacuum` module is the older kernel: it moves declared shares of residue into the gas oil, in whole numbers, and knows no temperature.
+
+- **The heaviest oil needs cuts of its own.** `Cuts::up_to` goes on to 738 °C, where Goossens' law for the molar mass ends. `Cuts::new` still has one cut for all oil above
+  600 °C. That does no harm in a crude tower and spoils a vacuum flash.
+- **Something has to leave at the top.** Without steam and without a distillate no steady state exists, and the tower is refused (902). Too much gas oil, or more heat in the
+  pumparounds than leaves vapor for the stages above, refuses 106 or 107.
+- **Balances.** At most 1 part in 10^15 of the feed and 1 in 10^14 of its heat is left on a stage, also with the residue of RC-33.14's crude tower as feed.
+- **Independent solution.** `scripts/plant/vacuum_tower_reference.py` solves the flash and two towers with the logarithm of every cut's flow as an unknown, in SciPy.
+  Temperatures agree within 0.000001 K, flows within 3 parts in a million.
+- **Left out.** Droplets that the vapor carries up, cracking, the furnace and the ejectors.
+
+    cargo test --locked -p forl-unitops --test plant_vacuum_tower -- --nocapture
+    scripts/e2e/rc_33_vacuum_tower.sh OUT
 
 ### The tower's state, for a 3D scene (RC-33.15)
 
@@ -1519,7 +1537,8 @@ Petroleum Refining* (2010).
 | Watson and Nelson, heat content of oil | `tests/plant_hydrotreater.rs` only | Rodgers et al. 1986, equations 1 and 2, p. 8 | Within 0.3 and 1.3% of measured gas oil and No. 2 fuel oil, p. 24 there | Matches |
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
 | NBS Miscellaneous Publication 97 (1929), heat of oil and of its vaporization | `crude::cuts` | The print, equations 5 and 6, pp. 26 and 32 | Liquid: 32 to 750 °F, good to 5%. Vaporization: measured from 100 to 600 °F and tabulated to 800, good to 10%. Refused below 32 and above 750 °F | Matches |
-| Riazi and Daubert, molar mass of oil | `crude::cuts` | Stratiev et al. 2023, equation 9 | 300 to 900 K, up to 700 kg/kmol. Heavier is refused. **Used below 300 K** for the two lightest cuts, which boil at 281 and 296 K | Matches |
+| Riazi and Daubert, molar mass of oil | `crude::cuts` | Stratiev et al. 2023, equation 9 | 300 to 900 K, up to 700 kg/kmol. `Cuts::new` refuses heavier ones, `Cuts::up_to` takes Goossens' law above 600 °C. **Used below 300 K** for the two lightest cuts, which boil at 281 and 296 K | Matches |
+| Goossens (1996), molar mass of heavy oil | `crude::cuts::heavy_molar_mass` | Stratiev et al. 2023, equation 7 | 306 to 1,012 K, 75 to 1,700 kg/kmol. Used above 600 °C, where it begins 4 to 5% below the other law | Matches |
 | Standing and Katz, density of hot oil | `crude::cuts::hot_density` | Gheni et al. 2020, equations 39 to 41. The print lacks one bracket, and without it the numbers make no sense | None printed. **Used up to 353 °C** in the tower's state file. 0.2 to 3.4% above the Bureau of Standards' table of 1937 for oils of 15 to 34.9 °API, from 38 to 259 °C, where that table ends | Matches |
 | API 1987, test D86 from true boiling points | `crude::cuts` | Jechura, the same slides, p. 97, the row for 95% | None printed | Matches |
 | Wilson 1980, sour water (the report's SWEQ) | `sws::equilibrium` | EPA-600/2-80-067, Tables 1 to 4, pp. 6 to 17 | 20 to 140 °C, 50 psia, 30 wt%. Refused beyond | Matches, with the report's own results (above) |
@@ -1559,6 +1578,7 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Coke drum, wall | Six fills of one drum in eight days (Orino and Bedoya 2016, read off a chart) | `coker::wall`, three constants set on one fill | The other fills' outer face from hour 2 to 16: typical miss 42 °F, and 50 if the fill it was set on is copied. Better in 21 of 30 pairs. On its own fill 4 to 15 °F |
 | Hydrotreater, ageing | A diesel unit over a run (Refinery Operations, 18 May 2011) | `hydrotreater::catalyst`, the ageing set on the first 216 days | **Misses.** When the unit went from about 10 ppm to far cleaner diesel, its ageing rose from 1.1 to 5.6 °F a month. The model stays at 1.0. Going back lowered the bed by about 14 °F, in the model by 10.6 |
 | Crude tower | 15,300 t/day on 42 valve trays (Radu, Bumbac and Lavric 2022) | `crude::tower`, nothing fitted | Eight trays and four side products: 9.2 K (root mean square), and 35.2 for a guess without a tower. The 95% points of five products: 14.3 K, and 37.3. Residue 326 t/h, the plant's 332 |
+| Vacuum tower | Luján de Cuyo before and after its rebuild (Hanson and Martin 2002) | `crude::tower::flash`, nothing fitted | **Fails.** After the rebuild 42.4 vol% of the crude goes up as gas oil, where the plant got 31, "as before" is 25 and a boiling point without a mixture 29.8. With cuts up to 680 °C, chosen afterwards, 35.5. Before the rebuild the plant's yield needs 691 °F, inside the 690 to 750 that its furnace allows |
 | Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
 The limits:
@@ -1568,6 +1588,11 @@ The limits:
   tests state what they assume. In St1's runs 5 to 15% of the steam's heat is missing from the plant's own readings; the model
   takes that share from the run it is set on.
 - The carbon dioxide that slips past an MDEA absorber is predicted only a little better than by repeating the last test.
+- The vacuum tower:
+  - The rule stood on the bead before the first calculation. It asked for one cut above 600 °C, and that made more than half of the miss. The finer cuts came after the result was seen, and miss as well.
+  - Its paper prints four points of the crude's curve, whole per cents, and nothing below 788 °F. With a steeper curve there the yield before the rebuild needs 688 °F, just outside the range.
+  - It is not clear whether the 70,000 barrels a day are crude or the tower's feed. The tests take crude. No yield depends on it.
+  - The stages, the top's temperature and the heavy pumparound are assumed. The draw temperatures and the liquid that falls into the flash zone, 11% of the feed, follow from them and were not judged.
 - The crude tower:
   - The rules of the comparison were written on the bead before the tower was scored, but after a first trial with other settings. That trial's score stands there too.
   - The guess reads each draw's temperature and each product's 95% point off the crude's boiling curve, as if the products did not overlap. It is poorest at the

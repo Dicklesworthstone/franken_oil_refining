@@ -4,7 +4,7 @@ This is the only document that describes FORL's refinery as a twin of real plant
 scene and the sulfur complex on the website belong to the website and are described in [`web/TWIN.md`](../web/TWIN.md). Where this file and an older
 text disagree, this file is right; section 7 lists what it replaces.
 
-Last changed: 2026-12-22.
+Last changed: 2026-12-23.
 
 ## 1. The goal
 
@@ -45,7 +45,7 @@ Three rules go with the levels:
 | Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
 | Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). A guess from the crude's boiling curve alone misses them by 35 and 37 K. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out was not measured: it comes from the authors' simulation | A second plant, and one that measures its pumparounds |
-| Vacuum column | 0 | The shortcut laws are published. The oils and splits in the examples are invented | The crude column's trays, on the plant below |
+| Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves | Set the curves on the plants below, and say what stays unknown |
@@ -61,7 +61,6 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 
 | Unit | Plant | What it prints | What is weak |
 |---|---|---|---|
-| Vacuum column | 48,000 bbl/day, fuels (Golden and Sloley 1992) | Gas oils, residue, wash oil, slop recycle and both pumparounds. The authors found leaking trays from the heat balance | No temperatures or pressures: the figures are not online |
 | Desalter | Two stages in Southeast Asia (Mani 2025), and phenol at a US refinery on five days (EPA 1977) | Temperature, wash water, pressure drops, voltage, salt and water before and after | Ranges, not runs. The maker of its chemicals wrote it |
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
@@ -69,6 +68,33 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 
 `sources_rejected.tsv` lists what was read or tried and not used, with the reason. Most of what could be read is a simulation,
 some of it presented as plant data.
+
+### The vacuum tower, before and after its rebuild
+
+The vacuum tower of the Luján de Cuyo refinery in Argentina was rebuilt in 2000, and Hanson and Martin printed it in both states in 2002: the yields, the
+boiling points at which its cuts part, the pressures, and the flash zone's temperature after the rebuild. The rule for judging the model was written on
+the bead before anything was calculated: a flash at equilibrium, nothing fitted, all oil above 600 °C as one cut as in the crude tower.
+
+| | Plant | The rule's flash | Finer cuts up to 680 °C, chosen after the rule had failed |
+|---|---|---|---|
+| Gas oil after the rebuild, vol% of the crude, at 720 °F and 15 mmHg | 31 | 42.4. **Fails**: it may miss by 3 points at most and must beat both rivals below | 35.5. Fails too |
+| The temperature that the plant's 25 vol% needs before the rebuild, at 28 mmHg | Not printed. Between 690 and 750 °F, by the furnace's limit and the fall behind it | 691 °F. **Holds, by one degree** | 693 °F |
+
+- **Two simple rivals do better.** "As before the rebuild" gives 25, and all oil that would boil at 720 °F and 15 mmHg if it were alone gives 29.8. The finer cuts
+  beat the first of them and not the second.
+- **What the curve leaves open.** The lightest oil of the feed is not printed. With a steeper curve there, the first number is 42.8 and the second 688 °F, just outside the
+  range. Other Watson factors, 11.8 and 12.2, change them by 0.1 vol% and 0.1 °F.
+- **Why one cut was wrong here.** A sixth of the crude boils above 600 °C. As one cut it boils at 600 °C, and at the flash zone's temperature much of it goes up.
+  In the crude tower almost none of it does, so there the same shortcut does no harm.
+- **Where the rest may go.** With the plant's yields, 11% of the feed falls back into the flash zone as liquid. The flash counts most of it as gas oil. A
+  tower of 1992 (Golden and Sloley) returned 12% of its feed that way. This was seen afterwards and proves nothing: the paper does not print the liquid.
+- **Inside the tower five things are assumed**, since nobody printed them: ten stages, the two on which gas oil is drawn, a top at 60 °C, the cooling of the heavy oil that is
+  pumped around by 120 K, and its heat, 0.7 of what the tower of 1992 took out for each kilogram of gas oil. With all of that heat the upper section runs dry. So the light gas oil's 394 °F and the heavy one's 570 °F are
+  results without a check.
+- **Behind the crude tower** of section 3 it runs as well: the residue of that tower, 326 t/h, is separated with every cut and all heat balanced on every stage.
+
+`cargo test --locked -p forl-unitops --test plant_vacuum_tower -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_vacuum_tower.sh OUT` compares them with SciPy's.
+Droplets carried upwards, cracking, the furnace and the ejectors are not in it.
 
 ### One refinery out of five of them
 
@@ -222,6 +248,7 @@ file twice, checks it, and plants 14 faults.
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, a fifth too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
 | The sour water stripper's supplied removal curve, `SwsCard`, as FORL's only model of that unit | Superseded on 2026-12-22 by `sws::equilibrium` and `sws::column`. The card stays for callers with their own data |
 | The crude column as one fractionation index per draw (`cdu`, `network::cdu`), as FORL's only model of that unit | Superseded on 2026-12-22 by `crude::cuts` and `crude::tower` for what a tower does. The older kernel stays, because it books salts, chlorine and traces in whole numbers and the networks run on it. Its splits come from the caller |
+| A vacuum tower as a supplied carryover for each wash rate (`vacuum`, the crate's `WashZoneCard`), as FORL's only model of that unit | Superseded on 2026-12-23 by `crude::tower` for temperatures and compositions. The older kernel stays, because it books salts and traces in whole numbers. Its carryover comes from the caller |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
 

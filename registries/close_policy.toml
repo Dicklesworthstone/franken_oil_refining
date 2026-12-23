@@ -225,6 +225,11 @@ tests = ["forl-unitops/plant_cracker_second"]
 bead = "RC-33.18"
 tests = ["forl-unitops/plant_cracker_gas"]
 
+# RC-33.19 names the test that judges a vacuum tower on its plant before and after a rebuild.
+[[target_override]]
+bead = "RC-33.19"
+tests = ["forl-unitops/plant_vacuum_tower"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

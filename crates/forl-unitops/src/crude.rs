@@ -1,8 +1,9 @@
-//! A crude tower from the crude's boiling curve, tray by tray (§16.1, RC-33.14).
+//! A crude or vacuum tower from the crude's boiling curve, tray by tray (§16.1, RC-33.14, RC-33.19).
 //!
 //! [`cuts`] turns a measured boiling curve into cuts with a gravity, a molar mass, a vapor pressure and a heat content.
 //! [`tower`] separates them on trays, with side strippers, pumparounds and stripping steam.
-//! Nothing in either is set on a tower. Beside them `crate::cdu` splits crude by declared fractions and knows no trays.
+//! Nothing in either is set on a tower. Beside them `crate::cdu` and `crate::vacuum` split oil by
+//! declared fractions and know no trays.
 
 pub mod cuts;
 pub mod tower;
@@ -12,7 +13,7 @@ use std::fmt;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum CrudeError {
-    /// A curve, size, flow or place that no crude tower can have.
+    /// A curve, size, flow or place that no tower can have.
     InvalidSpecification,
     /// Outside the range for which a law is printed.
     OutsideDomain {
