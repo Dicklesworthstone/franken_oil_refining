@@ -188,7 +188,7 @@ steps, about 260,000 and 520,000 balances, and fails if the two differ by more t
 A scene needs a state to draw. `crates/forl-flowsheet/examples/plant_state.rs` writes one for the refinery of section 3: a day in
 24 steps of an hour, with 1,587 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
 unit, where it comes from and the level of the model behind it. The scene may draw only what is in that file, and it shows the
-level. No scene reads it yet.
+level. The website's exhibit of the reformer draws the four beds from it. No scene reads the rest yet.
 
 | In the file | Not in it, and why |
 |---|---|

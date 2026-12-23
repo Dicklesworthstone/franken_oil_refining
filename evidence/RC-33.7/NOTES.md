@@ -9,9 +9,10 @@ the release profile. Nothing was run on x86-64: every `rch` worker was full.
 |---|---|---|
 | The streams in the file balance for every element, checked by a script that does not use FORL | Met | `log.jsonl`, written by `scripts/plant/check_state.py`, which is Python and reads only the file, `docs/twin.md` and `figures.tsv`. 1,800 element balances and 360 energy balances are exact. The mass that its own atomic masses give differs by at most 4 parts in 10^16 |
 | Two runs give the same bytes | Met | `e2e_rc_33_state.txt`: `scripts/e2e/rc_33_state.sh` runs the example twice and compares. 2,954,884 bytes, BLAKE3 `9bca56080c55f42042b057fe7da81d59acdf6e8ba5c6f494895313e017582586` |
-| The website session has read the file and confirms that it needs nothing more | **Open** | It read a sample and asked for the inner radius of the reformer beds, their void fraction and the gas that passes each place. All three are now in the file. It has not yet said that it needs nothing more |
+| The website session has read the file and confirms that it needs nothing more | Met | It first read a sample and asked for the inner radius of the reformer beds, their void fraction and the gas that passes each place. All three are in the file. On 2026-12-23 it read the whole file, with the digest above, and wrote that its exhibit of the reformer needs nothing more from it. Its reader finds the four beds, their heaters and the shares along each bed |
 
-The bead stays open for the third criterion.
+The exhibit is on franken-refining.com since commit `77b93a8`: a tab of the machines section draws the reformer's four beds from this file. Whether it looks right on a screen belongs to the website's own beads.
+RC-33.20 changes the cuts of the crude tower. A trial of it on 2026-12-23 wrote this file with the same digest.
 
 The file itself is not stored here. The command in `e2e_rc_33_state.txt` writes it again, and the digest above says whether it is the
 same.
@@ -41,6 +42,6 @@ checker now passes over ranges.
 - A day in a plant. The 24 hours are 24 steady states with one changing input. What happens between them is RC-33.6.
 - The inner radius of the reformer beds. No source prints it. The file says `invented` beside its 0.55 m, and a bed's height
   follows from it.
-- That a scene can be drawn from the file. That is the open criterion.
+- A scene of the whole refinery. The website draws the four reformer beds and nothing else from this file.
 
 In the records, the build folder is written as `$CARGO_TARGET_DIR` and the output folder as `OUT`. Nothing else was changed.
