@@ -1,0 +1,95 @@
+{"score":"as printed","by":"tower","temperatures_k":9.232097420060331,"points_k":14.250553837559314}
+{"score":"as printed","by":"guess","temperatures_k":35.18958079779377,"points_k":37.32180968814624}
+{"quantity":"tray_1_temperature","unit":"degC","measured":130,"computed":133.68685467873325,"guess":83.62187317064523}
+{"quantity":"tray_2_temperature","unit":"degC","measured":140,"computed":144.92698046768368,"guess":83.24374634129046}
+{"quantity":"tray_4_temperature","unit":"degC","measured":155,"computed":155.8558890356037,"guess":82.48749268258092}
+{"quantity":"tray_12_temperature","unit":"degC","measured":199,"computed":194.15540787059336,"guess":179.18767059062867}
+{"quantity":"tray_14_temperature","unit":"degC","measured":225,"computed":214.8628129945472,"guess":196.02015158743166}
+{"quantity":"tray_20_temperature","unit":"degC","measured":249,"computed":246.57710506467686,"guess":246.51759457784067}
+{"quantity":"tray_25_temperature","unit":"degC","measured":280,"computed":279.16764128861564,"guess":278.576009828114}
+{"quantity":"tray_42_temperature","unit":"degC","measured":329,"computed":348.6751179860478,"guess":359}
+{"quantity":"kerosene_temperature","unit":"degC","measured":170,"computed":157.80490298905045,"guess":179.18767059062867}
+{"quantity":"light_diesel_temperature","unit":"degC","measured":232,"computed":246.57710506467686,"guess":246.51759457784067}
+{"quantity":"diesel_temperature","unit":"degC","measured":260,"computed":268.4264783938903,"guess":278.576009828114}
+{"quantity":"gas_oil_temperature","unit":"degC","measured":307,"computed":312.66169851307484,"guess":345.06074599886483}
+{"quantity":"naphtha_d86_95_percent","unit":"degC","measured":153,"computed":153.47887518500988,"guess":143.69907639748487}
+{"quantity":"kerosene_d86_95_percent","unit":"degC","measured":224,"computed":217.75107694825482,"guess":204.54089826137795}
+{"quantity":"light_diesel_d86_95_percent","unit":"degC","measured":268,"computed":259.4172973806857,"guess":234.86830275413354}
+{"quantity":"diesel_d86_95_percent","unit":"degC","measured":323,"computed":309.37095345092496,"guess":292.18302337293596}
+{"quantity":"gas_oil_d86_95_percent","unit":"degC","measured":378,"computed":351.2287585542248,"guess":311.27647970293833}
+{"flow":"residue","kg_h":326300.94731520314}
+{"flow":"gas","kg_h":42199.05268479732}
+{"flow":"reflux","kg_h":203997.30302433678}
+{"flow":"flashed","kg_h":362193.23148810136}
+{"condenser_j_h":120761489089.90039}
+{"stage":0,"kelvin":357.15,"liquid_kg_h":283997.30302433675,"vapor_kg_h":42199.05268479732,"steam_kg_h":4194.645332547755}
+{"stage":1,"kelvin":406.83685467873323,"liquid_kg_h":678282.6536568118,"vapor_kg_h":326196.3557091341,"steam_kg_h":6729.999999999999}
+{"stage":2,"kelvin":418.07698046768365,"liquid_kg_h":728097.9453749385,"vapor_kg_h":490270.75523241976,"steam_kg_h":6729.999999999999}
+{"stage":3,"kelvin":424.08043720262015,"liquid_kg_h":750766.2775439363,"vapor_kg_h":540086.0469505464,"steam_kg_h":6729.999999999999}
+{"stage":4,"kelvin":429.0058890356037,"liquid_kg_h":765004.1462227292,"vapor_kg_h":562754.379119544,"steam_kg_h":6729.999999999999}
+{"stage":5,"kelvin":434.2758890169046,"liquid_kg_h":461515.3593436226,"vapor_kg_h":576992.2477983373,"steam_kg_h":6729.999999999999}
+{"stage":6,"kelvin":438.2254344749653,"liquid_kg_h":464738.75505741534,"vapor_kg_h":583714.4120284198,"steam_kg_h":6729.999999999999}
+{"stage":7,"kelvin":441.61402996212905,"liquid_kg_h":465217.7656004766,"vapor_kg_h":586937.8077422125,"steam_kg_h":6729.999999999999}
+{"stage":8,"kelvin":445.00895649203875,"liquid_kg_h":462660.7598868915,"vapor_kg_h":587416.8182852741,"steam_kg_h":6729.999999999999}
+{"stage":9,"kelvin":449.0302767288681,"liquid_kg_h":455868.0875604755,"vapor_kg_h":584859.8125716889,"steam_kg_h":6729.999999999999}
+{"stage":10,"kelvin":454.54718813051625,"liquid_kg_h":772610.5142403096,"vapor_kg_h":578067.1402452728,"steam_kg_h":6729.999999999999}
+{"stage":11,"kelvin":460.71056256986964,"liquid_kg_h":787489.9482702737,"vapor_kg_h":651705.232366532,"steam_kg_h":3729.9999999999995}
+{"stage":12,"kelvin":467.30540787059334,"liquid_kg_h":782720.0209992382,"vapor_kg_h":666584.6663964965,"steam_kg_h":3729.9999999999995}
+{"stage":13,"kelvin":478.08244916330676,"liquid_kg_h":474881.4551048936,"vapor_kg_h":661814.7391254609,"steam_kg_h":3729.9999999999995}
+{"stage":14,"kelvin":488.0128129945472,"liquid_kg_h":481008.03628025716,"vapor_kg_h":661080.5077896907,"steam_kg_h":3729.9999999999995}
+{"stage":15,"kelvin":495.99279050488855,"liquid_kg_h":488032.41065069905,"vapor_kg_h":667207.0889650541,"steam_kg_h":3729.9999999999995}
+{"stage":16,"kelvin":502.1194279476062,"liquid_kg_h":492332.3868996753,"vapor_kg_h":674231.463335496,"steam_kg_h":3729.9999999999995}
+{"stage":17,"kelvin":507.01877842559935,"liquid_kg_h":493284.6926966679,"vapor_kg_h":678531.4395844724,"steam_kg_h":3729.9999999999995}
+{"stage":18,"kelvin":511.2942916621523,"liquid_kg_h":491266.84374496,"vapor_kg_h":679483.745381465,"steam_kg_h":3729.9999999999995}
+{"stage":19,"kelvin":515.4042192101373,"liquid_kg_h":486395.0982420981,"vapor_kg_h":677465.8964297571,"steam_kg_h":3729.9999999999995}
+{"stage":20,"kelvin":519.7271050646768,"liquid_kg_h":478021.8036145808,"vapor_kg_h":672594.1509268953,"steam_kg_h":3729.9999999999995}
+{"stage":21,"kelvin":524.6758541942004,"liquid_kg_h":434289.42900412146,"vapor_kg_h":664220.8562993781,"steam_kg_h":3729.9999999999995}
+{"stage":22,"kelvin":530.4318910798636,"liquid_kg_h":415511.1625990489,"vapor_kg_h":651488.4816889187,"steam_kg_h":3729.9999999999995}
+{"stage":23,"kelvin":537.6025151258115,"liquid_kg_h":659280.5637115532,"vapor_kg_h":632710.215283846,"steam_kg_h":3729.9999999999995}
+{"stage":24,"kelvin":544.6736108910251,"liquid_kg_h":663719.1435245522,"vapor_kg_h":682706.6227183962,"steam_kg_h":3129.9999999999995}
+{"stage":25,"kelvin":552.3176412886156,"liquid_kg_h":651213.6466203459,"vapor_kg_h":687145.202531395,"steam_kg_h":3129.9999999999995}
+{"stage":26,"kelvin":562.6563918384177,"liquid_kg_h":375803.5231310258,"vapor_kg_h":674639.7056271888,"steam_kg_h":3129.9999999999995}
+{"stage":27,"kelvin":570.6614521003096,"liquid_kg_h":372323.4316869806,"vapor_kg_h":666002.5758158227,"steam_kg_h":3129.9999999999995}
+{"stage":28,"kelvin":576.4004314252225,"liquid_kg_h":370042.61499846325,"vapor_kg_h":662522.4843717775,"steam_kg_h":3129.9999999999995}
+{"stage":29,"kelvin":580.4549336258567,"liquid_kg_h":366968.8113482336,"vapor_kg_h":660241.6676832603,"steam_kg_h":3129.9999999999995}
+{"stage":30,"kelvin":583.448637358704,"liquid_kg_h":362651.38247469184,"vapor_kg_h":657167.8640330307,"steam_kg_h":3129.9999999999995}
+{"stage":31,"kelvin":585.8463110799556,"liquid_kg_h":357061.83727220417,"vapor_kg_h":652850.435159489,"steam_kg_h":3129.9999999999995}
+{"stage":32,"kelvin":587.9609926537139,"liquid_kg_h":350108.1131406006,"vapor_kg_h":647260.8899570012,"steam_kg_h":3129.9999999999995}
+{"stage":33,"kelvin":590.0101397838279,"liquid_kg_h":341473.495143821,"vapor_kg_h":640307.1658253976,"steam_kg_h":3129.9999999999995}
+{"stage":34,"kelvin":592.1683809903864,"liquid_kg_h":330468.03783778165,"vapor_kg_h":631672.5478286181,"steam_kg_h":3129.9999999999995}
+{"stage":35,"kelvin":594.6275369903043,"liquid_kg_h":315822.36498890613,"vapor_kg_h":616923.1023438483,"steam_kg_h":2900}
+{"stage":36,"kelvin":597.6350610334155,"liquid_kg_h":270836.97699679923,"vapor_kg_h":602277.4294949733,"steam_kg_h":2900}
+{"stage":37,"kelvin":601.3964205032167,"liquid_kg_h":235796.97706598922,"vapor_kg_h":582036.0296815961,"steam_kg_h":2900}
+{"stage":38,"kelvin":607.1588688224049,"liquid_kg_h":118953.36211706138,"vapor_kg_h":546996.029750786,"steam_kg_h":2900}
+{"stage":39,"kelvin":625.1870406078806,"liquid_kg_h":349662.0458623023,"vapor_kg_h":430152.4148018583,"steam_kg_h":2900}
+{"stage":40,"kelvin":624.211959345472,"liquid_kg_h":342851.8634176971,"vapor_kg_h":23361.09854709911,"steam_kg_h":2900}
+{"stage":41,"kelvin":623.5340759856338,"liquid_kg_h":338404.28219417576,"vapor_kg_h":16550.916102493928,"steam_kg_h":2900}
+{"stage":42,"kelvin":621.8251179860478,"liquid_kg_h":326300.94731520314,"vapor_kg_h":12103.334878972593,"steam_kg_h":2900}
+{"stage":43,"kelvin":455.1422409248178,"liquid_kg_h":86234.2382864982,"vapor_kg_h":34189.40109073228,"steam_kg_h":3000}
+{"stage":44,"kelvin":449.1520850413668,"liquid_kg_h":81375.00619315186,"vapor_kg_h":22234.238286498345,"steam_kg_h":3000}
+{"stage":45,"kelvin":444.86558905512237,"liquid_kg_h":78210.4676258096,"vapor_kg_h":17375.00619315198,"steam_kg_h":3000}
+{"stage":46,"kelvin":440.9756073835782,"liquid_kg_h":75521.575394951,"vapor_kg_h":14210.4676258097,"steam_kg_h":3000}
+{"stage":47,"kelvin":436.6591618971924,"liquid_kg_h":72676.69044829557,"vapor_kg_h":11521.575394951133,"steam_kg_h":3000}
+{"stage":48,"kelvin":430.9549029890504,"liquid_kg_h":63999.99999999987,"vapor_kg_h":8676.690448295694,"steam_kg_h":3000}
+{"stage":49,"kelvin":550.0628300088887,"liquid_kg_h":83514.58422506572,"vapor_kg_h":13462.007014190074,"steam_kg_h":600}
+{"stage":50,"kelvin":549.1036189971344,"liquid_kg_h":82344.80305013718,"vapor_kg_h":10514.58422506579,"steam_kg_h":600}
+{"stage":51,"kelvin":548.3453946822926,"liquid_kg_h":81463.77500732697,"vapor_kg_h":9344.803050137238,"steam_kg_h":600}
+{"stage":52,"kelvin":547.425625074625,"liquid_kg_h":80444.0343322593,"vapor_kg_h":8463.77500732703,"steam_kg_h":600}
+{"stage":53,"kelvin":545.8123637092561,"liquid_kg_h":78735.63112798944,"vapor_kg_h":7444.034332259362,"steam_kg_h":600}
+{"stage":54,"kelvin":541.5764783938903,"liquid_kg_h":72999.99999999993,"vapor_kg_h":5735.63112798952,"steam_kg_h":600}
+{"stage":55,"kelvin":592.9643807250293,"liquid_kg_h":24002.248160733903,"vapor_kg_h":3743.9881787301065,"steam_kg_h":230}
+{"stage":56,"kelvin":592.3190265398313,"liquid_kg_h":23732.982616060624,"vapor_kg_h":3002.2481607339305,"steam_kg_h":230}
+{"stage":57,"kelvin":591.8180786853311,"liquid_kg_h":23535.53103584536,"vapor_kg_h":2732.9826160606426,"steam_kg_h":230}
+{"stage":58,"kelvin":591.1712806858083,"liquid_kg_h":23297.279776351406,"vapor_kg_h":2535.5310358453803,"steam_kg_h":230}
+{"stage":59,"kelvin":589.8700648269537,"liquid_kg_h":22851.0419240567,"vapor_kg_h":2297.279776351428,"steam_kg_h":230}
+{"stage":60,"kelvin":585.8116985130748,"liquid_kg_h":20999.99999999998,"vapor_kg_h":1851.041924056712,"steam_kg_h":230}
+{"score":"efficiency 0.7","by":"tower","temperatures_k":9.391513544728832,"points_k":11.121351542572478}
+{"score":"efficiency 0.5","by":"tower","temperatures_k":10.386141691908236,"points_k":9.584496827430328}
+{"score":"diesel steam 0.8 t/h","by":"tower","temperatures_k":9.05347177426233,"points_k":14.385873604613671}
+{"score":"light diesel steam 0.1 t/h","by":"tower","temperatures_k":8.5558576445365,"points_k":14.251982857526968}
+{"score":"pressures absolute","by":"tower","temperatures_k":7.927758870195277,"points_k":19.289139018290214}
+{"score":"pumparounds +10%","by":"tower","temperatures_k":9.163032951514529,"points_k":14.195957356370599}
+{"score":"pumparounds -10%","by":"tower","temperatures_k":9.322514475976817,"points_k":14.310118285074317}
+{"score":"cuts of 30 K","by":"tower","temperatures_k":9.188050602507102,"points_k":14.086640176467375}
+{"score":"cuts of 7.5 K","by":"tower","temperatures_k":9.208932561148947,"points_k":15.059969443982704}
+{"score":"the chart's merged dots","by":"tower","temperatures_k":9.38440917194714,"points_k":16.755101918131057}

@@ -1,0 +1,17 @@
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_1_temperature", "unit": "degC", "measured": 130, "computed": 133.68685467873325, "guess": 83.62187317064523, "second": 133.686855, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_2_temperature", "unit": "degC", "measured": 140, "computed": 144.92698046768368, "guess": 83.24374634129046, "second": 144.92698, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_4_temperature", "unit": "degC", "measured": 155, "computed": 155.8558890356037, "guess": 82.48749268258092, "second": 155.855889, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_12_temperature", "unit": "degC", "measured": 199, "computed": 194.15540787059336, "guess": 179.18767059062867, "second": 194.155408, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_14_temperature", "unit": "degC", "measured": 225, "computed": 214.8628129945472, "guess": 196.02015158743166, "second": 214.862813, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_20_temperature", "unit": "degC", "measured": 249, "computed": 246.57710506467686, "guess": 246.51759457784067, "second": 246.577105, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_25_temperature", "unit": "degC", "measured": 280, "computed": 279.16764128861564, "guess": 278.576009828114, "second": 279.167641, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "tray_42_temperature", "unit": "degC", "measured": 329, "computed": 348.6751179860478, "guess": 359, "second": 348.675118, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "kerosene_temperature", "unit": "degC", "measured": 170, "computed": 157.80490298905045, "guess": 179.18767059062867, "second": 157.804903, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "light_diesel_temperature", "unit": "degC", "measured": 232, "computed": 246.57710506467686, "guess": 246.51759457784067, "second": 246.577105, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "diesel_temperature", "unit": "degC", "measured": 260, "computed": 268.4264783938903, "guess": 278.576009828114, "second": 268.426478, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "gas_oil_temperature", "unit": "degC", "measured": 307, "computed": 312.66169851307484, "guess": 345.06074599886483, "second": 312.661699, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "naphtha_d86_95_percent", "unit": "degC", "measured": 153, "computed": 153.47887518500988, "guess": 143.69907639748487, "second": 153.478875, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "kerosene_d86_95_percent", "unit": "degC", "measured": 224, "computed": 217.75107694825482, "guess": 204.54089826137795, "second": 217.751077, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "light_diesel_d86_95_percent", "unit": "degC", "measured": 268, "computed": 259.4172973806857, "guess": 234.86830275413354, "second": 259.417297, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "diesel_d86_95_percent", "unit": "degC", "measured": 323, "computed": 309.37095345092496, "guess": 292.18302337293596, "second": 309.370953, "ok": true}
+{"ts": "2026-12-23T04:30:21+00:00", "quantity": "gas_oil_d86_95_percent", "unit": "degC", "measured": 378, "computed": 351.2287585542248, "guess": 311.27647970293833, "second": 351.228759, "ok": true}
