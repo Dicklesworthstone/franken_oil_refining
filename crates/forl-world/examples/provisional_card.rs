@@ -1,6 +1,6 @@
 //! A season card that a stranger can read (RC-11.2).
 //!
-//! `provisional_card` plays 200 months of 30 days once with each of the four casts of `provisional_casts` and prints the card.
+//! `provisional_card` plays 20 months of 30 days once with each of the four casts of `provisional_casts` and prints the card.
 //! `provisional_card card SEEDS DAYS WORKERS` does the same for other numbers, and `all` in place of `card` prints three files: the card, one
 //! row for each season, and both as JSON. The number of seeds is fixed before the run. Looking at the result and then adding seeds would
 //! make luck look like skill.
@@ -241,10 +241,10 @@ impl Study {
         let factor = |r: Reading| format!("{:.1} [{:.1}, {:.1}]", r.value, r.low, r.high);
         line(format!("SEASON CARD, synthetic rehearsal, lane {LANE}"));
         line("The plant, prices, cargoes and outages are made up. Nothing here was measured in a refinery.".into());
-        line(format!("{} months of {} days, each played once by four casts that met the same cargoes, outages and prices.", self.seeds.len(), self.days));
+        line(format!("{} months of {} days. Four managers (casts) play each month once and meet the same cargoes, outages and prices.", self.seeds.len(), self.days));
         line("The number of months was fixed before the run. Money is in cents: the plant is tiny, 34 g of oil an hour.".into());
         for (name, does) in [
-            ("idle", "never moves; cargoes keep coming and are paid for, and the unit stops when its product tank is full"),
+            ("idle", "gives no orders: the unit runs until its product tank is full; cargoes still come and are paid for"),
             ("scripted", "follows a calendar written before the month"),
             ("planner", "plans again every morning from the gauges and the prices of that morning"),
             ("holder", "stops the unit, sells nothing and hopes that prices rise"),
@@ -282,16 +282,18 @@ impl Study {
             means.push((earned, cast));
         }
         line("Averages, in cents. Earned = sales - cargoes + stock at the end - stock at the start, at each day's prices.".into());
+        line("What does not fit in a tank stays on the ship and is not paid for, so a cast that runs less oil pays for less.".into());
         line(String::new());
+        line("Price luck: stock gains or loses worth when prices move, whatever a cast does. The holder shows how much.".into());
         for other in [Cast::Idle, Cast::Scripted, Cast::Holder] {
             let c = self.against(other);
             line(format!("planner less {}, per month: {} (95% interval)", other.name(), reading(c.difference)));
-            line(format!("  with the luck of holding stock taken out: {}", reading(c.adjusted)));
-            line(format!("  With other months for each cast, to be as sure takes {} times as many.", factor(c.pairing)));
-            line(format!("  Without taking out that luck, {} times as many.", factor(c.exposure)));
+            line(format!("  with the price luck taken out: {}", reading(c.adjusted)));
+            line(format!("  Playing the same months was worth {} times as many months played apart.", factor(c.pairing)));
+            line(format!("  Taking the price luck out was worth {} times as many months.", factor(c.exposure)));
         }
         let foil = self.against(Cast::Holder).adjusted;
-        line("The holder is the foil: it only hopes. Does it beat the planner once that luck is taken out?".into());
+        line("The holder is the foil: it only hopes, so it should not win. Does it beat the planner without price luck?".into());
         line(match (foil.low > 0.0, foil.high < 0.0) {
             (true, _) => format!("  No. The planner is ahead by {}.", reading(foil)),
             (_, true) => format!("  YES. The planner is ahead by {}. Open a bead before anyone sees this card.", reading(foil)),
@@ -308,14 +310,14 @@ impl Study {
                 room.months,
                 self.seeds.len()
             ));
-            line(format!("  The best of the four casts stayed {:.2} a month below that.", room.gap));
+            line(format!("  In each month the best of the four stayed below that month's ceiling, by {:.2} on average.", room.gap));
             for (cast, share) in Cast::ALL.iter().zip(room.shares).skip(1) {
                 let [value, low, high] = [share.value, share.low, share.high].map(|part| format!("{:.0}%", 100.0 * part));
-                line(format!("  {:<10}{value:>5} [{low}, {high}] of what idle left to earn", cast.name()));
+                line(format!("  {:<10}{value:>5} [{low}, {high}] of the way from what idle earned up to the ceiling", cast.name()));
             }
             line("  It takes knowing every price, cargo and outage beforehand, so a low share is not bad management.".into());
             if room.loose() {
-                line("  LOOSE: nobody got a third of it, so this ceiling says little about skill.".into());
+                line("  LOOSE: nobody got a third of the way, so this ceiling says little about skill.".into());
             }
         }
         let unbounded = self.unbounded();
@@ -427,7 +429,7 @@ fn main() -> Result<(), String> {
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["replay", seed, cast, days] => println!("{}", replay(&m, number(seed)?, cast, number(days)? as usize)?.season),
         [] | ["card" | "all", ..] if args.len() <= 4 => {
-            let usual = [200, 30, std::thread::available_parallelism().map_or(1, usize::from) as u64];
+            let usual = [20, 30, std::thread::available_parallelism().map_or(1, usize::from) as u64];
             let mut given = usual;
             for (place, text) in given.iter_mut().zip(args.iter().skip(1)) {
                 *place = number(text)?;

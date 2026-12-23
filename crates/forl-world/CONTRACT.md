@@ -1591,7 +1591,7 @@ RC-10.1, and a holder that stops the unit, sells nothing and hopes that prices r
 
 ## The season card (RC-11.2)
 
-`examples/provisional_card.rs` plays 200 of those months once with each cast and says on one page who did best and how much of it was luck.
+`examples/provisional_card.rs` plays 20 of those months once with each cast and says on one page who did best and how much of it was luck.
 Everything on it is made up, and every line ends with `gate_eligible=false`.
 
     cargo run --release --locked -p forl-world --example provisional_card

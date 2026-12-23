@@ -124,7 +124,7 @@ fn card_has_lane_and_limits() {
     assert!(card.lines().all(|line| line.len() == card.lines().next().unwrap().len() && line.ends_with("| gate_eligible=false")), "{card}");
     let first = card.lines().next().unwrap();
     assert!(first.contains("synthetic rehearsal") && first.contains(forl_world::provisional::LANE), "{first}");
-    for wanted in ["6 months of 6 days", "fixed before the run", "(unscored, synthetic)", "proved for 6 of 6 months", "stock at start", "The holder is the foil", "The planner is ahead by", "replay SEED CAST 6"] {
+    for wanted in ["6 months of 6 days", "fixed before the run", "Price luck:", "on average", "(unscored, synthetic)", "proved for 6 of 6 months", "stock at start", "The holder is the foil", "The planner is ahead by", "replay SEED CAST 6"] {
         assert!(card.contains(wanted), "{wanted}\n{card}");
     }
     for cast in Cast::ALL {
@@ -236,7 +236,7 @@ fn the_ceiling_is_on_the_card() {
         assert!((share.value - got / left).abs() < 1e-6 && share.low <= share.value && share.value <= share.high, "{share:?}");
     }
     let card = study().card();
-    for wanted in [format!("{most:+.2} a month, proved for 6 of 6 months"), format!("{gap:.2} a month below that"), format!("{:.0}% [", 100.0 * room.shares[2].value)] {
+    for wanted in [format!("{most:+.2} a month, proved for 6 of 6 months"), format!("ceiling, by {gap:.2} on average"), format!("{:.0}% [", 100.0 * room.shares[2].value)] {
         assert!(card.contains(&wanted), "{wanted}\n{card}");
     }
     assert_eq!(card.contains("LOOSE"), room.loose());
