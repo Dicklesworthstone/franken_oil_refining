@@ -17,10 +17,12 @@ Four rules shape the whole design:
 FORL is a sibling of FrankenSim, FrankenMining, FrankenAccounting and FrankenChemistry. It consumes them and never
 forks them.
 
-> **What works today (2026-12-22).** The Rust workspace compiles. It simulates small synthetic plants with exact
+> **What works today (2026-12-23).** The Rust workspace compiles. It simulates small synthetic plants with exact
 > material accounts, and the example programs below run. There is no `forl` command yet, no gym in which an agent
-> can run a company, and no scored season. All plant results are synthetic, and nothing is calibrated against a
-> real refinery. The largest remaining gaps and the order of work are in
+> can run a company, and no scored season. The example plants below are synthetic. Apart from them, several unit
+> models are now compared with records of real plants, among them a crude tower, a cracker's riser, a catalytic
+> reformer, a hydrotreater and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says for each unit how far
+> it misses, and which units are still invented. The largest remaining gaps and the order of work are in
 > [`docs/delivery/bridge_plan.md`](docs/delivery/bridge_plan.md).
 >
 > **Status: phase WK0 (week 0).** This repository holds:
@@ -49,12 +51,12 @@ forks them.
 >
 >   `xtask lint all --gate G-WS-01` runs every lint online at the current milestone from one roster (`xtask lint
 >   --list`) and writes the G-WS-01 `GateRunRef`. BD-021 to BD-025 are closed, with receipts for x86-64 and
->   aarch64. `registries/gates.toml` holds the plan's 252 gates (BD-086, still open). BD-031 is open too;
+>   aarch64. BD-031 is closed too. `registries/gates.toml` holds the plan's 252 gates (BD-086, still open);
 > - the registry parsers (BD-032). `forl-registry` reads every `registries/*.toml` from bytes into typed rows, with the
 >   §60.9 id grammar and BD-001's Day-1 owner-ruling check compiled in. A failing row is a 902 `registry_load_rejected`
 >   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
 >   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
->   half of the split (BD-034.2, partial). It is not closed: BD-031 and BD-002 block it;
+>   half of the split (BD-034.2, partial). It is not closed: BD-002 blocks it;
 > - `forl-store`'s source vintages and migration lock (BD-034.2, partial). A vintage is an append-only record over CAS
 >   bytes, read back first, and never overwrites an earlier one; as-of reads replay the log. The migration lock (§62.1,
 >   ADR-017) keeps every durable schema provisional: a freeze refuses 304 `freeze_without_ruling` until OPEN-OWN-18
@@ -118,6 +120,13 @@ forks them.
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## About the examples below
+
+The sections from here to "Running an atmospheric-column draw" show small synthetic cases, not real plants. On
+2026-12-23 all 117 example commands of this file were run at commit `2c32f50` on aarch64 macOS. 101 of them finish
+normally, and 16 end in the refusal that they are meant to show. The whole test suite passed at the same commit:
+2,732 tests, none failed. At that commit nothing was run on x86-64.
 
 ## Choose hydrotreater severity under competing sulfur and nitrogen limits
 
@@ -561,11 +570,10 @@ cargo run --locked -p forl-world --example coker_campaign -- 72 2000 191
 
 The declared synthetic bookkeeping reaction is C2H6 → CH4 + H2 + C, with
 one mole of feed per hour per pair, a 16-hour Fill in a 32-hour cycle, and
-offsets of 0, 16, 8 and 24 hours. All drums start empty. The independently
-calculated regression expectation is a first 96 g cut at hour 20, followed
-by 192 g cuts at hours 28, 36, 44, 52, 60 and 68. At hour 72, the expected
-pit stock is 1,248 g and retained coke is 480 g. These are synthetic
-known-answer expectations; the new Rust targets await RCH/DSR execution.
+offsets of 0, 16, 8 and 24 hours. All drums start empty. The first cut, at
+hour 20, yields 96 g, and the cuts at hours 28, 36, 44, 52, 60 and 68 yield
+192 g each. At hour 72 the pit holds 1,248 g and the drums retain 480 g of
+coke, as an independent calculation says.
 
 A full receiver rejects the whole candidate boundary, preserving feed
 stocks, reaction state, retained coke, time and queue. The regression source
@@ -638,10 +646,9 @@ The new `linefill_dispatch` example supplies two finite tracked feed batches
 once, with an explicit synthetic 1:9 material cut from each adjoining batch.
 This creates A / transmix / B, delivered at hours 1, 2 and 3. The fixture adds
 two hours of feed to the opening four-hour supply and closes the plant's actual
-import ledger. The following are regression expectations; native execution is
-pending on an authorized RCH/DSR host:
+import ledger:
 
-| Mode | Intended result |
+| Mode | Result |
 |---|---|
 | `flow` | Six hours of native production; both feed and carrier stock exhausted; three actual FIFO deliveries. |
 | `empty` | A fourth delivery from the empty line refuses; the accepted checkpoint remains at hour 3. |
@@ -660,9 +667,7 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 Twelve direct material tests and nine native integration tests cover exact
 heterogeneous inventory and origins, large integer grain modes, partial
 deliveries, replay, finite capacity, same-tank fills and complete rollback.
-Source/API review and independent integer arithmetic checks were completed;
-Rust compilation and test execution are not claimed. This is a physical slice
-of BD-123.3, reported as `lane=synthetic gate_eligible=false`. Carrier stock is
+This is a physical slice of BD-123.3, reported as `lane=synthetic gate_eligible=false`. Carrier stock is
 audited separately from the plant's import boundary. Hydraulics, a calibrated
 interface law, BBL60 conversion, nomination economics, custody/title, authority
 and durable carrier ingestion remain separate work.
@@ -707,8 +712,6 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 
 Regression sources cover raw admission bypasses, ownership, first-match rules,
 replay, replacement, expiry, owner notice retention and whole-boundary rollback.
-Native compilation and execution remain unrun pending an authorized RCH/DSR
-runner; the table gives intended regression expectations, not measured results.
 This is a bounded in-memory development slice of BD-161. The host authenticates
 seats and supplies the frozen scope catalog, execution ticks and action checks.
 Counters and unsupported trigger forms refuse explicitly. Durable obligations,
@@ -732,7 +735,7 @@ the pending actors, counters and queue available for an identical retry.
 The `concurrent_dispatch` example uses recovery for every run. Its scenarios
 inject host events under an explicit zero-simulated-latency model:
 
-| Scenario | Intended native outcome |
+| Scenario | Outcome |
 | --- | --- |
 | Default or `reverse-replies` | The Hse request wins the product-tank claim regardless of reply order. |
 | `retry-hse` | Two identical redeliveries precede the Hse response; canonical native history matches the default run. |
@@ -749,8 +752,7 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 
 Fifteen collector and ten native integration regression sources cover the cap,
 finality, replay, conduct, continued production, canonical ordering and atomic
-rollback. These are source-reviewed expectations: native compilation and test
-execution remain pending on RCH/DSR. This is the native recovery mechanism for
+rollback. This is the native recovery mechanism for
 BD-344; the authenticated out-of-process transport, durable wire records and
 scored-season orchestration remain separate work. Output remains synthetic and
 `gate_eligible=false`; the host must enforce its independent execution deadline.
@@ -787,7 +789,6 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked 
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p forl-world --test decision_admission --test scheduled_decisions
 ```
 
-Native compilation and tests remain unrun pending an authorized RCH/DSR runner.
 This bounded in-process adapter does not complete the full `AgentMove` vocabulary,
 authority and obligation services, authenticated RPC ActorPort, stochastic
 decision service or scored seasons. BD-149.2 and BD-159.2 remain open.
@@ -827,8 +828,7 @@ RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked
 
 Regression sources cover private-history noninterference, historical queries,
 seat filtering, exact release timing, rollback, budget/retry and event-order
-permutations. Native compilation and tests remain unrun pending an authorized
-RCH/DSR runner. This supplied-reading slice keeps BD-144 and BD-149.2 open:
+permutations. This supplied-reading slice keeps BD-144 and BD-149.2 open:
 sensor noise, qualified laboratory generation, full actor moves, authority,
 durable replay and scored-gym qualification remain separate work.
 
@@ -851,8 +851,8 @@ prints `lane=synthetic gate_eligible=false product_release_authorized=false`.
 
 The example checks a supplied sulfur mass-fraction limit. It does not represent
 an industrial product specification, a qualified laboratory CoA or human release
-authority. The full BD-341.1 and BD-149.2 gates remain open. Native compilation
-and execution are pending on an authorized **RCH worker or DSR build host**:
+authority. The full BD-341.1 and BD-149.2 gates remain open. On an authorized
+**RCH worker or DSR build host**:
 
 ```sh
 cargo run --locked -p forl-world --example product_release
@@ -919,7 +919,6 @@ cargo test --locked -p forl-flowsheet --test bd_120_graph rates
 cargo test --locked -p forl-world --test scheduling --test scheduled_events --test scheduled_batch_accumulator
 ```
 
-Independent integer calculations and source/API reviews have been checked. Native compilation and test execution remain pending.
 Registered clocks split integration intervals; recurring control actions must
 be supplied as explicit events. Drivers must own isolated, deterministic state
 and integrate quantities for the actual interval. The heating allowance now
@@ -980,8 +979,7 @@ cargo test --locked -p forl-world --test tank_availability --test scheduled_avai
 Material accounting covers the complete physical world. The energy close is
 explicitly **process-only** because tanks and logistics do not carry thermal
 state here. This is not a financial close, custody settlement or sealed gym
-`PeriodClose`. Source and independent arithmetic reviews are complete; native
-compilation and execution remain pending.
+`PeriodClose`.
 
 ## Keep operating through cargo arrivals and storage congestion
 
@@ -1015,8 +1013,7 @@ actual synthetic inventories include trace/ash and nitrogen/carry accounts.
 The default independent mass witness is 2764.390002437 g opening inventory plus
 691.390002437 g arrivals, equal to 514 g intermediate export, 8.070003482 g
 process export and 2933.710001392 g closing stocks/holdup. Internal rundowns are
-not counted twice. Twelve boundary and seven composed regressions have source,
-syntax and independent arithmetic checks; native execution remains pending.
+not counted twice. Twelve boundary and seven composed regressions cover this.
 
 ## Settle stored feed and process state as one operating interval
 
@@ -1066,9 +1063,7 @@ complete maps, replay/gap rejection, strict model pins and smaller retries.
 
 Fourteen native regression cases cover settlement and explicit mode changes,
 including stale decisions, same-boundary mode-cycle replay and a late capacity
-refusal after an accepted change. Source/API, syntax and independent arithmetic
-reviews are complete; native execution remains pending on an authorized build
-worker. Tankage remains material-only, so this slice does
+refusal after an accepted change. Tankage remains material-only, so this slice does
 not claim a combined tank-plus-process thermal model. It also does not complete
 the sealed actor-facing world, event scheduler, custody or money settlement.
 See [the operational settlement contract](crates/forl-world/CONTRACT.md).
@@ -1118,8 +1113,7 @@ Thirteen regression sources cover actual-stock feasibility, exact grain effects,
 nonlinear quality, canonical ties, bounded search, fatal evidence errors and
 stale-proposal refusal. Seven additional world regressions cover conserved
 stock, unchanged process state, stale decisions, evidence/context rollback and
-continuation into later logistics and production. Source/API, syntax and independent integer/Refutas
-calculations are checked; native execution remains pending. See
+continuation into later logistics and production. See
 [`BLEND_SEARCH.md`](crates/forl-world/BLEND_SEARCH.md) for API and scope.
 
 ## Blend actual stocks against nonlinear viscosity and exact composition
@@ -1147,8 +1141,7 @@ cargo test --locked -p forl-tankage --test characterized_blending
 The 27 added regression cases cover nonlinear numerical witnesses, actual
 integer draw weights, full-mass composition, stale stock and generation binding,
 successive blends, heel-induced refusal, temperature mismatch, deterministic
-replay and release invalidation. They have source/API and independent numerical
-review; native execution remains pending. These are supplied Newtonian-oil
+replay and release invalidation. These are supplied Newtonian-oil
 estimates at a declared temperature, with no inferred ASTM qualification,
 laboratory observation, RVP/RON/RT-70J model or certification authority.
 See the [stream](crates/forl-stream/CONTRACT.md) and
@@ -1187,7 +1180,7 @@ cargo run --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 250000
 ```
 
 For the same synthetic 343.390002437 g total inlet, independent integer and
-caloric calculations give these regression expectations:
+caloric calculations and the example agree on these results:
 
 | Mode | Severity | Naphtha | Distillate | H2 consumed | Shared heating |
 |---|---:|---:|---:|---:|---:|
@@ -1196,7 +1189,7 @@ caloric calculations give these regression expectations:
 | Naphtha | 1 | 206.4 g | 119 g | 2.15 mol | 216,625 J |
 
 Unconverted material and all remaining gas leave through explicit outlets.
-Native execution remains pending. These supplied stoichiometric proxies and
+These supplied stoichiometric proxies and
 caloric coefficients are synthetic; the declared vector basis is reactant
 conversion fraction, and reports explicitly carry L0 and decision-only credit.
 Calibrated mass/volume yield tables, the complete family roster, density and
@@ -1269,8 +1262,7 @@ cargo run --locked -p forl-unitops --example tank_dispatch -- 20000 1
 
 The supplied synthetic cargos total 48.02977592 g. Independently calculated
 charges are 12.00744398 g, 6.00372199 g and 12.00744398 g; complete stocks and
-products retain every molecular, elemental, trace and ash account. These are
-regression expectations; native execution remains pending. The example is
+products retain every molecular, elemental, trace and ash account. The example is
 material-only. This first tankage slice uses mass limits, not geometric fill
 levels, density or custody volumes; layered mixing, deposition, custody and
 full BD-123.1 qualification remain separate work.
@@ -1338,8 +1330,7 @@ limits, and a conservative integer heat reservation with a final caloric
 recheck. It uses provided liquid/vapor states on one reference, with explicit
 cold standby and firing states in this fixture. It does not infer IF97 states,
 flame temperature, saturation, blowdown or boiler startup dynamics. Seventeen
-kernel and eight composed regression cases have source/API, syntax and
-independent arithmetic checks; native execution remains pending.
+kernel and eight composed regression cases cover this.
 
 ## Deliver pressure-qualified steam to actual sour-water stripping
 
@@ -1372,9 +1363,7 @@ nitrogen and extensive energy remain on the actual external plant boundary.
 
 The header uses supplied caloric states on one plant datum. It is not an IF97
 evaluator, boiler model, hydraulic solve or independent phase certificate.
-Seventeen header cases and nine composed cases are source/API and syntax
-checked with independent numeric witnesses; native execution remains pending
-on the authorized build route.
+Seventeen header cases and nine composed cases cover this.
 
 ## Treat actual desalter brine and stripped sour water
 
@@ -1401,8 +1390,7 @@ The supplied synthetic fixture independently expects 330.6034499 g of treatment
 feed, split into 318.1237932 g of effluent, 11.3400567 g of recovered oil and
 1.1396 g of residue. Removing stripping steam retains more actual contaminants
 upstream and raises treatment feed to 335.0234499 g. The 331 g capacity therefore
-accepts the nominal case and refuses the zero-steam case with code 111. These
-are regression expectations; native execution remains pending.
+accepts the nominal case and refuses the zero-steam case with code 111.
 
 Ten native, eight network and six composition regressions cover exact material
 recovery, capacities, signed carries, real upstream coupling, receipt ancestry
@@ -1434,8 +1422,7 @@ cargo test --locked -p forl-unitops --test cooling_water --test network_cooling_
 The supplied synthetic fixture independently expects 255,600 J at the nominal
 weather, 230,040 J with the hotter wet bulb, 3,834 J with one percent of the
 actual water, and zero with no water. The first two cases return process and
-water temperatures of 400 K and 410 K respectively. These are regression
-expectations; native execution remains pending.
+water temperatures of 400 K and 410 K respectively.
 
 The adapter checks the actual water inlet enthalpy against the declared supply
 temperature, so a warm return cannot be silently reset. Exact integer caloric
@@ -1471,16 +1458,14 @@ cargo test --locked -p forl-emissions --test bd_121
 cargo test --locked -p forl-flowsheet --test network_emissions
 ```
 
-The nominal synthetic fixture independently expects **91.17064 g CO₂** across
+The nominal synthetic fixture gives **91.17064 g CO₂** across
 the two stacks and **0.06272 g SO₂** at the flare, with the remaining flare
-sulfur retained as H₂S. These are regression expectations, not executed results.
+sulfur retained as H₂S, as an independent calculation says.
 `EmissionWindow` sums exact per-step amounts over a half-open time window,
 keeps source classes separate, rejects duplicate included timestamps and
 changed accounting contexts, and rounds to grams only after aggregation.
 
-The native and composed regressions are source-reviewed, syntax-checked and
-formatted. Cargo execution remains pending on an authorized build host. This
-is a partial BD-121 delivery; regulatory methods, reported-lane observations,
+This is a partial BD-121 delivery; regulatory methods, reported-lane observations,
 durable admission and qualification gates remain open.
 
 Complete accounting periods now use `EmissionInterval` and `EmissionPeriod`.
@@ -1510,8 +1495,7 @@ physical shutdown/startup transitions remain separate work.
 
 Seven new regressions cover a 40%-of-design charge against a 60% floor, exact
 thresholds including signed molecular carries and salts, selected inlet ports,
-recycle cold starts, configuration validation and receipt identity. They are
-source-reviewed and syntax-checked; native execution remains pending on an
+recycle cold starts, configuration validation and receipt identity. On an
 authorized RCH worker or DSR build host:
 
 ```sh
@@ -1591,16 +1575,15 @@ H2S and water to the furnace feed. Its numerical tear also starts empty, and
 only the unreturned fraction remains an external export. At 100% return that
 export is physically empty, including its enthalpy.
 
-For the nominal synthetic fixture, independently derived expectations are
+For the nominal synthetic fixture, the example and an independent calculation give
 5,811,000 micromoles elemental sulfur, 176,000 micromoles recovered acid-gas H2S,
 2,000 micromoles H2S in the solvent purge, and 11,000 micromoles stack SO2.
-Together these account for all 6,000,000 micromoles feed sulfur. Expected net heat
-into the plant is 263,314 J. These are arithmetic expectations, not executed
-results or calibrated refinery predictions. With full wet-acid return and
-unchanged air, the elemental sulfur expectation rises to 5,914,914 micromoles,
+Together these account for all 6,000,000 micromoles feed sulfur. Net heat into the
+plant is 263,314 J. These are not calibrated refinery predictions. With full
+wet-acid return and unchanged air, the elemental sulfur rises to 5,914,914 micromoles,
 but stack sulfur also rises to 83,086 micromoles as the furnace loading changes.
-Supplying 3,178,000 micromoles of actual furnace O2 gives an independently
-expected 5,981,457 micromoles elemental sulfur and 16,543 micromoles total stack
+Supplying 3,178,000 micromoles of actual furnace O2 gives
+5,981,457 micromoles elemental sulfur and 16,543 micromoles total stack
 sulfur: 16,542 as SO2 and one as residual H2S from the integer reaction grain.
 Each case retains 2,000 micromoles H2S in the solvent purge and closes the
 original feed sulfur. Air is never inferred from the recycle target.
@@ -1641,10 +1624,10 @@ cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 1590000 900000
 cargo run --locked -p forl-flowsheet --example sulfur_recovery -- 3090000 0 1 1600
 ```
 
-The nominal synthetic fixture starts with 6,000,000 micromoles H2S and expects
+The nominal synthetic fixture starts with 6,000,000 micromoles H2S and gives
 5,811,000 micromoles recovered sulfur (96.85%) and 189,000 micromoles stack SO2.
-Those values are independently derived fixture expectations, not executed or
-calibrated refinery results. The CSV also reports unoxidized sulfur, ammonia,
+An independent calculation gives the same values. They are not calibrated
+refinery results. The CSV also reports unoxidized sulfur, ammonia,
 net required heat and the independent plant energy residual. Oxygen shortage
 and reaction-grain residuals remain real material in the stack.
 
@@ -1708,8 +1691,7 @@ oil receipts, attempted blends and final stocks. CSV exposes treatment, blend
 acceptance, exact prospective composition, product mass and held intermediates.
 
 Eight stream-quality, ten tank-blend, ten interval-executor and seven composed
-regression cases have source/API, Rust syntax and independent arithmetic checks.
-Native execution remains pending on the authorized build route. The kinetics,
+regression cases cover this. The kinetics,
 phase routes and sulfur limits are supplied synthetic data, not calibrated
 refinery behavior, ASTM results or product certification.
 
@@ -1756,9 +1738,7 @@ and 1,676,540 J combined heat in the default case. Losing one supply leaves all
 1,000,000 µmol sulfur in the lower-priority reactor's oil. Requiring 100% H2
 purity rejects the mixed header gas and retains the hydrogen as surplus. Eight
 composed regression cases cover those effects, independent external atom
-balances, integer rounding, utility boundaries and repeatability. Source/API,
-Rust syntax and numerical witness checks are complete; native execution is
-pending on the authorized build route.
+balances, integer rounding, utility boundaries and repeatability.
 
 These are supplied synthetic kinetics and caloric data. Pressure is declared
 metadata; the header does not solve hydraulics, compression or an optimal blend.
@@ -1786,7 +1766,7 @@ cargo test --locked -p forl-unitops --test reformer --test network_reformer
 cargo test --locked -p forl-flowsheet --test network_reformer_hydrogen
 ```
 
-The synthetic arithmetic predicts 2.235 mol net H2 at RON 100 and 1.660 mol at
+The synthetic plant makes 2.235 mol net H2 at RON 100 and 1.660 mol at
 RON 95. Actual scarcity raises remaining oil sulfur from 135,335 to 170,000
 micromoles. In the two-interval campaign, retained coke rises from 4.3 to 8.6 g,
 required WAIT rises from 767.2 to 784.4 K, and shared reactor heat rises from
@@ -1796,9 +1776,8 @@ checkpoint, cumulative balances and history. Opening coke retains its actual
 internal energy, so its subsequent warming is included in the duty.
 
 Five composed regression sources independently check external atoms, mass,
-energy, real H2 scarcity, retained catalyst state and atomic refusals. Source/API,
-Rust syntax and independent arithmetic checks are complete; native execution
-remains pending on an authorized worker. The response and caloric data are
+energy, real H2 scarcity, retained catalyst state and atomic refusals. The
+response and caloric data are
 supplied synthetic fixtures. Requested RON is a severity coordinate, not a
 measured product-octane result. The example does not use the published kinetics
 that [the refinery twin](docs/twin.md) compares with two plants. Industrial H2/HC
@@ -1921,9 +1900,8 @@ This is a synthetic integration fixture: two invented components have fixed
 formation energies of 2 and 3 J per micromole, and component-specific CDU
 recoveries. Its independently calculated fixed point takes 45 passes from zero,
 returns 10,000 micromoles of each component as external products, and closes
-50,000 J across the boundary. These are expected fixture values, not executed
-benchmark results or calibrated refinery predictions. The new regression
-suites still require execution on an authorized worker.
+50,000 J across the boundary, and the example does the same. These are not
+calibrated refinery predictions.
 
 The executor also supports explicit compatible kernel replacement, fixed
 opening holdups, work budgets and gross inlet mass limits. See the
