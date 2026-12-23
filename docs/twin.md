@@ -64,6 +64,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Desalter | Two stages in Southeast Asia (Mani 2025), and phenol at a US refinery on five days (EPA 1977) | Temperature, wash water, pressure drops, voltage, salt and water before and after | Ranges, not runs. The maker of its chemicals wrote it |
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
+| Residue hydrocracker | Two ebullated beds in Burgas, 69 dated runs from April 2022 to August 2023 (Georgiev 2023, Stratiev 2023) | Both temperatures and their rises, space velocity, conversion, metals removal, and for 40 runs yields and feed | Conversion is calculated from balances, and two tables of one paper differ by up to 9 wt%. The two papers disagree about the metals removal of two runs, 39.4 or 50.0% and 97.9 or 90.0%. No hydrogen flow is printed. A first law did not pass its rule (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
 `sources_rejected.tsv` lists what was read or tried and not used, with the reason. Most of what could be read is a simulation,
@@ -183,6 +184,29 @@ is in the feed: the plain copy, and a copy whose products are scaled by the same
 `cargo test --locked -p forl-unitops --test plant_cracker_runs -- --nocapture` runs FORL's card on every pair, and `scripts/e2e/rc_33_cracker_runs.sh OUT` compares it with a
 second calculation in Python, which prints all variants. `plant_cracker_follows` and `rc_33_cracker_follows.sh` do the same for the four factors.
 
+### A residue hydrocracker, foretold from the year before
+
+FORL has no unit that cracks vacuum residue in hydrogen. Before building one, RC-33.23 asked whether a rate law foretells a real one. The refinery in Burgas prints 39 dated runs of 2022 and 28 of 2023 of
+its hydrocracker, two ebullated beds in series (Georgiev et al., Applied Sciences 2023, 13, 3755, and Stratiev et al., Processes 2023, 11, 3174, supplements, both CC BY 4.0). The law takes each bed as a
+stirred tank at its own temperature. Its three constants, and the three of a straight line in space velocity and temperature, were fitted to 2022 alone. The rule was
+written before the calculation, but after the tables had been read.
+
+| Conversion of the residue in 2023, wt% | Law | Straight line | Copy of the last run of 2022 |
+|---|---|---|---|
+| Typical miss over 28 runs | 4.7 | **3.8** | 13.0 |
+| Mean at 405 °C, where the plant had 53.7 | **52.0** | 56.2 | 82.7 |
+
+- **The law loses to the line over the year,** and is nearer when the beds go down by 25 K. The rule asked for both, so no unit is built from it.
+- **The constants are hardly known.** The runs of 2022 fit nearly as well with an activation energy of 207 or of 1,005 kJ/mol (best 353), and with an order between 1.2 and 6.8 (best 2.3).
+- **Both miss the spring of 2023.** From March to June the plant ran at 430 °C, as in the autumn before, and converted 3 to 8 wt% more than the law says and 1 to 7 more than the line. In 12 of the 23
+  warm runs the oil stayed longer than in any run of 2022. The miss also goes with the recycle in the feed (correlation 0.60), which neither knows. These runs can't tell the two reasons apart.
+- **A variant beats the line and still settles nothing:** at first order, with two constants, the law misses by 3.2, but it gives 57.5 at 405 °C. The rule names it as reported and not judged. Taking it
+  now would be choosing by the answer.
+- **Metals removal** is not foretold by this law at all: 19% typical miss, the line 10%.
+
+`cargo test --locked -p forl-unitops --test plant_hydrocracker_runs -- --nocapture` fits both and prints each run. `scripts/e2e/rc_33_hydrocracker_runs.sh OUT` compares it with a second fit in Python, which
+prints the variants, the products and the metals.
+
 ### One refinery out of five of them
 
 `crates/forl-flowsheet/examples/published_refinery.rs` runs five of these units in one network: the catalytic reformer, the steam
@@ -249,7 +273,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes and `cracker_runs.tsv` the 35 runs of a cracker. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes `cracker_runs.tsv` the 35 runs of a cracker, and `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.

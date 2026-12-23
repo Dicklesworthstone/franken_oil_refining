@@ -24,7 +24,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
-RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv
+RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv, and of the rows B of hydrocracker_runs.tsv
+OLDER = "georgiev-2023"  # the source of its rows A
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
 
@@ -138,10 +139,40 @@ def main():
             wanted = " ".join([number, date, *part])
             if not any(wanted == " ".join(line.split()) for page in text[RUNS] for line in page.splitlines()):
                 wrong.append(f"run {number} of the cracker: {wanted} is not a line of {RUNS}")
+    # Those of the hydrocracker. The first paper prints decimal commas, no numbers in its second table, and with 2023 the month first.
+    cracked, order = 0, 0
+    lines = {source: [line.split() for page in text.get(source, []) for line in page.splitlines()] for source in (RUNS, OLDER)}
+    for row in table("hydrocracker_runs.tsv"):
+        paper, number = row["row"][0], row["row"][1:]
+        if (RUNS if paper == "B" else OLDER) not in text:
+            continue
+        year, month, day = row["date"].split("-") if row["date"] != "-" else (None,) * 3
+        if paper == "B":
+            start = [number, f"{day}.{month}.{year}"]
+            wanted = [start + [row[c] for c in part] for part in (
+                ("c5_asphaltenes_removal", "c7_asphaltenes_removal", "conversion", "metals_removal", "lhsv", "wabt_c", "bed_1_c", "bed_2_c", "rise_1", "rise_2"),
+                ("gas", "naphtha", "diesel", "vacuum_gas_oil", "vacuum_bottoms", "hydrogen_sulfide", "total"))]
+            hits = [any(line[: len(w)] == w for line in lines[RUNS]) for w in wanted]
+            cracked += 17
+            if row["feed_density"] != "-":
+                feed = [row[c] for c in ("feed_density", "feed_t50_c", "feed_c5_asphaltenes", "feed_c7_asphaltenes", "feed_watson", "feed_sulfur", "recycle", "slurry_oil")]
+                hits.append(any(line[:2] == start and len(line) == 16 and [line[i] for i in (2, 3, 5, 6, 10, 11, 12, 13)] == feed for line in lines[RUNS]))
+                cracked += 8
+        else:
+            date = [] if year is None else [f"{int(day)}.{int(month)}.{year}" if year == "2022" else f"{int(month)}.{int(day)}.{year}"]
+            comma = {k: v.replace(".", ",") for k, v in row.items()}
+            hits = [[number, *date, comma["lhsv"], comma["wabt_c"], comma["conversion"]] in lines[OLDER]]
+            cracked += 3
+            if row["bed_1_c"] != "-":  # the second table has the same order
+                beside = [line for line in lines[OLDER] if len(line) == 11 and all(re.fullmatch(r"\d+(,\d+)?", cell) for cell in line)]
+                hits.append([beside[order][i] for i in (1, 3, 4, 6, 7)] == [comma[c] for c in ("metals_removal", "bed_1_c", "bed_2_c", "rise_1", "rise_2")])
+                order, cracked = order + 1, cracked + 5
+        if not all(hits):
+            wrong.append(f"run {row['row']} of the hydrocracker is not printed like that: {hits}")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

@@ -93,6 +93,11 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let widths: BTreeSet<_> = runs.lines().map(|l| l.split('\t').count()).collect();
     assert_eq!((runs.lines().count(), widths.len()), (36, 1));
     used.insert("stratiev-2023-runs");
+    // The runs of a hydrocracker, which `plant_hydrocracker_runs` reads: 45 rows of one paper and 40 of the other.
+    let runs = include_str!("../../../tests/fixtures/plant/hydrocracker_runs.tsv");
+    let papers = ["A", "B"].map(|p| runs.lines().skip(1).filter(|l| l.starts_with(p)).count());
+    assert_eq!(papers, [45, 40]);
+    used.insert("georgiev-2023");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

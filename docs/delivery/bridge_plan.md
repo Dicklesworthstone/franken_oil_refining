@@ -459,7 +459,7 @@ are estimates, not measurements.
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points of its own plant it was not fitted on (RC-33.2),
   an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
   catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,423 plant figures, 338 laboratory
-  points, the cuts of 37 crudes and 35 runs of a cracker from 71 sources. A script finds them on their pages, except 158 figures that stand in pictures. Every model with a published name has been read against
+  points, the cuts of 37 crudes, 35 runs of a cracker and 69 of a residue hydrocracker from 72 sources. A script finds them on their pages, except 158 figures that stand in pictures. Every model with a published name has been read against
   a print of it (RC-33.1): one more was wrong, the coker's decoking methane, and one, Polley's fouling law, is not confirmed.
   Five of these units run in one refinery and give there what they give alone (RC-33.12). A sour water stripper from published equilibrium was
   judged on 20 towers (RC-33.13), and a fouling exchanger, a coke drum's wall and an ageing catalyst on plant records (RC-33.6). All four are
@@ -480,6 +480,8 @@ are estimates, not measurements.
   RC-33.21 followed one real cracker through 35 dated runs. The regenerator's heat closes within 3 K, which takes it to level 2. The riser loses against a copy of any one
   run in conversion and gasoline, and the plant's riser takes up twice the heat that the published law gives.
   RC-33.22 set heat and gas on a run as well. The model still loses to a copy that knows the feed, except in coke, because its riser answers far too strongly to its outlet.
+  RC-33.23 asked whether the runs of 2022 of a residue hydrocracker foretell those of 2023. A rate law gets a drop of 25 K right within 2 wt% but loses to a straight line over
+  the year, so no unit is built from it yet.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
   cracker by 10 to 16 wt% gasoline too much and by about 20 too little. With two factors fitted on one operating point, the other
   three come within 3.0 to 4.3 on average. So each unit needs a plant to fit and other points to be judged on.
