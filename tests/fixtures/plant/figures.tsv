@@ -2205,3 +2205,162 @@ fuel/method-19	gas_carbon_dioxide	1,040	scf/1e6 Btu	correlation	cfr-60-a7	-
 air/vapor-pressure	factor	6.11	hPa	correlation	nws-vapor-pressure	1
 air/vapor-pressure	slope	7.5	1	correlation	nws-vapor-pressure	1
 air/vapor-pressure	offset	237.3	°C	correlation	nws-vapor-pressure	1
+hydrogen-plant/netl	feed_methane	0.9310	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_ethane	0.0320	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_propane	0.0070	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_butane	0.0040	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_carbon_dioxide	0.0100	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_nitrogen	0.0160	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_flow	3,687	kmol/h	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	feed_temperature	370	degC	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	steam_flow	9,830	kmol/h	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	steam_temperature	399	degC	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	reformed_temperature	871	degC	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	reformed_pressure	2.83	MPa	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	prereformed_flow	13,930	kmol/h	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	prereformed_carbon_dioxide	0.0174	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_flow	19,519	kmol/h	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_methane	0.0411	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_carbon_monoxide	0.1432	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_carbon_dioxide	0.0124	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_hydrogen	0.4609	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_water	0.3393	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	reformed_nitrogen	0.0030	mol/mol	simulated by the authors	netl-2022	78
+hydrogen-plant/netl	shifted_flow	15,654	kmol/h	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	shifted_methane	0.0513	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	shifted_carbon_monoxide	0.0050	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	shifted_carbon_dioxide	0.1891	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	shifted_hydrogen	0.7483	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	shifted_water	0.0025	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	shifted_nitrogen	0.0038	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	product_flow	9,959	kmol/h	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	product_hydrogen	0.9998	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_flow	5,695	kmol/h	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_methane	0.1410	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_carbon_monoxide	0.0137	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_carbon_dioxide	0.5198	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_hydrogen	0.3085	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_water	0.0069	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	off_gas_nitrogen	0.0100	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_flow	6,104	kmol/h	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_methane	0.1940	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_ethane	0.0022	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_propane	0.0005	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_butane	0.0003	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_carbon_monoxide	0.0128	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_carbon_dioxide	0.4855	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_hydrogen	0.2878	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_water	0.0065	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	burned_nitrogen	0.0104	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	air_water	0.0099	mol/mol	entered by the authors in a simulator	netl-2022	78
+hydrogen-plant/netl	stack_flow	23,005	kmol/h	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	stack_argon	0.0072	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	stack_carbon_dioxide	0.1858	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	stack_water	0.1913	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	stack_nitrogen	0.6012	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-plant/netl	stack_oxygen	0.0146	mol/mol	simulated by the authors	netl-2022	79
+hydrogen-purifier/ieaghg	recovery	89%	%	correlation	ieaghg-2017-tr3	55
+stack/hydrogen-2014-03-18	hydrogen	52.5	1e6 scf/d	measured	detroit-hydrogen-2014-03-18	12
+stack/hydrogen-2014-03-18	oxygen	3.6	%	measured	detroit-hydrogen-2014-03-18	12
+stack/hydrogen-2014-03-18	dry_flow	104,000	scf/min	measured	detroit-hydrogen-2014-03-18	12
+stack/hydrogen-2014-03-18	water	15.4	%	measured	detroit-hydrogen-2014-03-18	12
+stack/hydrogen-2014-03-18	carbon_dioxide	17.9	%	measured	detroit-hydrogen-2014-03-18	12
+stack/hydrogen-2014-03-18	heat_input	528.7	1e6 Btu/h	measured	detroit-hydrogen-2014-03-18	12
+stack/hydrogen-2015-03-17	hydrogen	46.0	1e6 scf/d	measured	detroit-hydrogen-2015-03-17	9
+stack/hydrogen-2015-03-17	oxygen	2.9	%	measured	detroit-hydrogen-2015-03-17	9
+stack/hydrogen-2015-03-17	dry_flow	85,200	scf/min	measured	detroit-hydrogen-2015-03-17	image 9
+stack/hydrogen-2015-03-17	water	15.3	%	measured	detroit-hydrogen-2015-03-17	9
+stack/hydrogen-2015-03-17	carbon_dioxide	18.9	%	measured	detroit-hydrogen-2015-03-17	image 9
+stack/hydrogen-2015-03-17	heat_input	380.9	1e6 Btu/h	measured	detroit-hydrogen-2015-03-17	image 9
+stack/hydrogen-2016-03-15	hydrogen	59.1	1e6 scf/d	measured	detroit-hydrogen-2016-03-15	10
+stack/hydrogen-2016-03-15	oxygen	3.5	%	measured	detroit-hydrogen-2016-03-15	10
+stack/hydrogen-2016-03-15	dry_flow	127,000	scf/min	measured	detroit-hydrogen-2016-03-15	10
+stack/hydrogen-2016-03-15	water	14.8	%	measured	detroit-hydrogen-2016-03-15	image 10
+stack/hydrogen-2016-03-15	carbon_dioxide	18.2	%	measured	detroit-hydrogen-2016-03-15	10
+stack/hydrogen-2016-03-15	heat_input	596.5	1e6 Btu/h	measured	detroit-hydrogen-2016-03-15	10
+stack/hydrogen-2017-03-15	hydrogen	57.5	1e6 scf/d	measured	detroit-hydrogen-2017-03-15	15
+stack/hydrogen-2017-03-15	oxygen	3.6	%	measured	detroit-hydrogen-2017-03-15	15
+stack/hydrogen-2017-03-15	dry_flow	127,000	scf/min	measured	detroit-hydrogen-2017-03-15	15
+stack/hydrogen-2017-03-15	water	14.7	%	measured	detroit-hydrogen-2017-03-15	15
+stack/hydrogen-2017-03-15	carbon_dioxide	18.0	%	measured	detroit-hydrogen-2017-03-15	15
+stack/hydrogen-2017-03-15	flue_gas_factor	8,989	scf/1e6 Btu	measured	detroit-hydrogen-2017-03-15	15
+stack/hydrogen-2018-03-07	hydrogen	56.0	1e6 scf/d	measured	detroit-hydrogen-2018-03-07	10
+stack/hydrogen-2018-03-07	oxygen	3.4	%	measured	detroit-hydrogen-2018-03-07	10
+stack/hydrogen-2018-03-07	dry_flow	106,000	scf/min	measured	detroit-hydrogen-2018-03-07	10
+stack/hydrogen-2018-03-07	water	15.7	%	measured	detroit-hydrogen-2018-03-07	10
+stack/hydrogen-2018-03-07	carbon_dioxide	18.2	%	measured	detroit-hydrogen-2018-03-07	10
+stack/hydrogen-2018-03-07	flue_gas_factor	9,084	scf/1e6 Btu	measured	detroit-hydrogen-2018-03-07	10
+stack/hydrogen-2019-03-06	hydrogen	56.6	1e6 scf/d	measured	detroit-hydrogen-2019-03-06	8
+stack/hydrogen-2019-03-06	oxygen	3.2	%	measured	detroit-hydrogen-2019-03-06	8
+stack/hydrogen-2019-03-06	dry_flow	111,000	scf/min	measured	detroit-hydrogen-2019-03-06	8
+stack/hydrogen-2019-03-06	water	14.7	%	measured	detroit-hydrogen-2019-03-06	8
+stack/hydrogen-2019-03-06	carbon_dioxide	19.0	%	measured	detroit-hydrogen-2019-03-06	8
+stack/hydrogen-2019-03-06	flue_gas_factor	9,005	scf/1e6 Btu	measured	detroit-hydrogen-2019-03-06	8
+stack/hydrogen-2019-11-06	hydrogen	58.9	1e6 scf/d	measured	detroit-hydrogen-2019-11-06	14
+stack/hydrogen-2019-11-06	oxygen	3.7	%	measured	detroit-hydrogen-2019-11-06	14
+stack/hydrogen-2019-11-06	dry_flow	113,000	scf/min	measured	detroit-hydrogen-2019-11-06	14
+stack/hydrogen-2019-11-06	water	15.4	%	measured	detroit-hydrogen-2019-11-06	14
+stack/hydrogen-2019-11-06	carbon_dioxide	17.7	%	measured	detroit-hydrogen-2019-11-06	14
+stack/hydrogen-2019-11-06	flue_gas_factor	9,039	scf/1e6 Btu	measured	detroit-hydrogen-2019-11-06	14
+stack/hydrogen-2020-10-07	hydrogen	56.8	1e6 scf/d	measured	detroit-hydrogen-2020-10-07	8
+stack/hydrogen-2020-10-07	oxygen	3.7	%	measured	detroit-hydrogen-2020-10-07	8
+stack/hydrogen-2020-10-07	dry_flow	107,000	scf/min	measured	detroit-hydrogen-2020-10-07	8
+stack/hydrogen-2020-10-07	water	15.9	%	measured	detroit-hydrogen-2020-10-07	8
+stack/hydrogen-2020-10-07	carbon_dioxide	18.5	%	measured	detroit-hydrogen-2020-10-07	8
+stack/hydrogen-2020-10-07	flue_gas_factor	9,075	scf/1e6 Btu	measured	detroit-hydrogen-2020-10-07	8
+stack/hydrogen-2021-09-08	hydrogen	55.9	1e6 scf/d	measured	detroit-hydrogen-2021-09-08	8
+stack/hydrogen-2021-09-08	oxygen	4.3	%	measured	detroit-hydrogen-2021-09-08	8
+stack/hydrogen-2021-09-08	dry_flow	116,000	scf/min	measured	detroit-hydrogen-2021-09-08	8
+stack/hydrogen-2021-09-08	water	15.0	%	measured	detroit-hydrogen-2021-09-08	8
+stack/hydrogen-2021-09-08	carbon_dioxide	17.7	%	measured	detroit-hydrogen-2021-09-08	8
+stack/hydrogen-2021-09-08	flue_gas_factor	9,006	scf/1e6 Btu	measured	detroit-hydrogen-2021-09-08	8
+stack/hydrogen-2023-07-19	hydrogen	57.0	1e6 scf/d	measured	detroit-hydrogen-2023-07-19	image 14
+stack/hydrogen-2023-07-19	oxygen	3.8	%	measured	detroit-hydrogen-2023-07-19	14
+stack/hydrogen-2023-07-19	dry_flow	101,000	scf/min	measured	detroit-hydrogen-2023-07-19	image 14
+stack/hydrogen-2023-07-19	water	21.1	%	measured	detroit-hydrogen-2023-07-19	14
+stack/hydrogen-2023-07-19	carbon_dioxide	18.3	%	measured	detroit-hydrogen-2023-07-19	14
+stack/hydrogen-2023-07-19	flue_gas_factor	9,103	scf/1e6 Btu	measured	detroit-hydrogen-2023-07-19	image 14
+stack/acid-2014-03-18	hydrogen	39.7	1e6 scf/d	measured	detroit-hydrogen-2014-03-18	14
+stack/acid-2014-03-18	oxygen	3.7	%	measured	detroit-hydrogen-2014-03-18	14
+stack/acid-2014-03-18	dry_flow	84,084	scf/min	measured	detroit-hydrogen-2014-03-18	14
+stack/acid-2014-03-18	water	15.6	%	measured	detroit-hydrogen-2014-03-18	14
+stack/acid-2014-03-18	carbon_dioxide	17.8	%	measured	detroit-hydrogen-2014-03-18	14
+stack/acid-2014-03-18	heat_input	406.2	1e6 Btu/h	measured	detroit-hydrogen-2014-03-18	image 14
+stack/acid-2015-03-17	hydrogen	45.0	1e6 scf/d	measured	detroit-hydrogen-2015-03-17	11
+stack/acid-2015-03-17	oxygen	3.0	%	measured	detroit-hydrogen-2015-03-17	11
+stack/acid-2015-03-17	dry_flow	77,754	scf/min	measured	detroit-hydrogen-2015-03-17	11
+stack/acid-2015-03-17	water	16.6	%	measured	detroit-hydrogen-2015-03-17	11
+stack/acid-2015-03-17	carbon_dioxide	18.8	%	measured	detroit-hydrogen-2015-03-17	11
+stack/acid-2015-03-17	heat_input	421.9	1e6 Btu/h	measured	detroit-hydrogen-2015-03-17	image 11
+stack/acid-2016-03-15	hydrogen	58.3	1e6 scf/d	measured	detroit-hydrogen-2016-03-15	12
+stack/acid-2016-03-15	oxygen	3.6	%	measured	detroit-hydrogen-2016-03-15	12
+stack/acid-2016-03-15	dry_flow	119,000	scf/min	measured	detroit-hydrogen-2016-03-15	12
+stack/acid-2016-03-15	water	15.88	%	measured	detroit-hydrogen-2016-03-15	12
+stack/acid-2016-03-15	carbon_dioxide	18.2	%	measured	detroit-hydrogen-2016-03-15	12
+stack/acid-2016-03-15	heat_input	594.8	1e6 Btu/h	measured	detroit-hydrogen-2016-03-15	12
+stack/acid-2017-03-15	hydrogen	57.2	1e6 scf/d	measured	detroit-hydrogen-2017-03-15	13
+stack/acid-2017-03-15	oxygen	3.3	%	measured	detroit-hydrogen-2017-03-15	13
+stack/acid-2017-03-15	dry_flow	117,000	scf/min	measured	detroit-hydrogen-2017-03-15	13
+stack/acid-2017-03-15	water	15.02	%	measured	detroit-hydrogen-2017-03-15	13
+stack/acid-2017-03-15	carbon_dioxide	18.4	%	measured	detroit-hydrogen-2017-03-15	13
+stack/acid-2018-03-07	hydrogen	56.0	1e6 scf/d	measured	detroit-hydrogen-2018-03-07	8
+stack/acid-2018-03-07	oxygen	3.8	%	measured	detroit-hydrogen-2018-03-07	8
+stack/acid-2018-03-07	dry_flow	102,000	scf/min	measured	detroit-hydrogen-2018-03-07	8
+stack/acid-2018-03-07	water	15.9	%	measured	detroit-hydrogen-2018-03-07	8
+stack/acid-2018-03-07	carbon_dioxide	17.7	%	measured	detroit-hydrogen-2018-03-07	8
+stack/acid-2019-03-06	hydrogen	58.6	1e6 scf/d	measured	detroit-hydrogen-2019-03-06	7
+stack/acid-2019-03-06	oxygen	3.1	%	measured	detroit-hydrogen-2019-03-06	7
+stack/acid-2019-03-06	dry_flow	115,000	scf/min	measured	detroit-hydrogen-2019-03-06	7
+stack/acid-2019-03-06	water	14.1	%	measured	detroit-hydrogen-2019-03-06	7
+stack/acid-2019-03-06	carbon_dioxide	18.6	%	measured	detroit-hydrogen-2019-03-06	7
+stack/acid-2019-11-06	hydrogen	58.8	1e6 scf/d	measured	detroit-hydrogen-2019-11-06	13
+stack/acid-2019-11-06	oxygen	2.9	%	measured	detroit-hydrogen-2019-11-06	13
+stack/acid-2019-11-06	dry_flow	131,000	scf/min	measured	detroit-hydrogen-2019-11-06	13
+stack/acid-2019-11-06	water	15.9	%	measured	detroit-hydrogen-2019-11-06	13
+stack/acid-2019-11-06	carbon_dioxide	18.8	%	measured	detroit-hydrogen-2019-11-06	13
+stack/acid-2021-09-08	hydrogen	55.9	1e6 scf/d	measured	detroit-hydrogen-2021-09-08	7
+stack/acid-2021-09-08	oxygen	4.0	%	measured	detroit-hydrogen-2021-09-08	7
+stack/acid-2021-09-08	dry_flow	118,000	scf/min	measured	detroit-hydrogen-2021-09-08	7
+stack/acid-2021-09-08	water	14.68	%	measured	detroit-hydrogen-2021-09-08	7
+stack/acid-2021-09-08	carbon_dioxide	18.6	%	measured	detroit-hydrogen-2021-09-08	7
+stack/acid-2021-09-08	heat_input	531	1e6 Btu/h	measured	detroit-hydrogen-2021-09-08	7

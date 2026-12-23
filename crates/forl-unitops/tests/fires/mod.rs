@@ -3,7 +3,7 @@
 use super::plant::{self, plant};
 use forl_thermo_bridge::gas::GasData;
 use forl_thermo_bridge::records::liquid_water;
-use forl_unitops::heater::flue::{FlueGas, Fuel};
+use forl_unitops::heater::flue::{AIR_OXYGEN, FlueGas, Fuel};
 
 pub const YEAR: &str = "refinery/taranto-2005";
 pub const FUELS: [&str; 3] = ["fuel_oil", "fuel_gas", "off_gas"];
@@ -224,4 +224,79 @@ pub fn burned_in(units: &[&str], fuel: &str) -> f64 {
         f.case == YEAR && unit.is_some_and(|u| units.contains(&u))
     };
     rows.iter().filter(mine).map(|f| f.value() * 1e6).sum()
+}
+
+/// The laboratory's sheet of the fuel gas of a refinery in Detroit.
+pub const SHEET: &str = "stack/detroit-fuel";
+/// Percent of oxygen in dry air, as method 19 has it.
+const AIR_IN_METHOD: f64 = 20.9;
+
+/// Atoms of carbon, hydrogen, oxygen and nitrogen in what the crude heater's laboratory did not list, or named otherwise.
+const MORE: [(&str, [f64; 4]); 6] = [
+    ("carbon_dioxide", [1.0, 0.0, 2.0, 0.0]),
+    ("oxygen", [0.0, 0.0, 2.0, 0.0]),
+    ("butene_1", [4.0, 8.0, 0.0, 0.0]),
+    ("trans_butene", [4.0, 8.0, 0.0, 0.0]),
+    ("cis_butene", [4.0, 8.0, 0.0, 0.0]),
+    ("isobutylene", [4.0, 8.0, 0.0, 0.0]),
+];
+/// Moles in a cubic foot at one atmosphere.
+pub fn per_foot3(fahrenheit: f64) -> f64 {
+    ATMOSPHERE * FOOT3 / R / ((fahrenheit - 32.0) / 1.8 + ZERO)
+}
+
+/// Atoms in a mole of the sheet's gas, whose heaviest part has these atoms.
+pub fn sample(heaviest: [f64; 4]) -> [f64; 4] {
+    let mut atoms = [0.0; 4];
+    let mut whole = 0.0;
+    for (name, own) in COLUMNS.iter().chain(&MORE) {
+        // The sheet lists these two with nothing in them, or by their parts.
+        if ["butenes", "carbon_monoxide"].contains(name) {
+            continue;
+        }
+        let percent = plant(SHEET, &format!("gas_{name}"));
+        let own = if *name == "hexanes_and_heavier" {
+            &heaviest
+        } else {
+            own
+        };
+        whole += percent;
+        for (sum, count) in atoms.iter_mut().zip(own) {
+            *sum += percent * count;
+        }
+    }
+    assert!((whole - 100.0).abs() < 0.02, "{whole}");
+    atoms.map(|n| n / whole)
+}
+
+/// FORL's law, for each mole of the fuel.
+pub fn flue([carbon, hydrogen, oxygen, nitrogen]: [f64; 4], left: f64) -> FlueGas {
+    let fuel = Fuel {
+        carbon,
+        hydrogen,
+        sulfur: 0.0,
+        oxygen,
+        nitrogen,
+    };
+    FlueGas::new(&fuel, left).expect("a fuel that burns")
+}
+
+/// Moles of water with a mole of dry air, from its dew point in °C and its pressure in hPa.
+pub fn damp(dew: f64, pressure: f64) -> f64 {
+    let law = |what: &str| plant("air/vapor-pressure", what);
+    let vapor = law("factor") * 10_f64.powf(law("slope") * dew / (law("offset") + dew));
+    vapor / (pressure - vapor)
+}
+
+/// EPA's method 19 for natural gas that brings so many million Btu of gross heat: cubic feet of dry gas at 68 °F, percent of water in the wet
+/// gas and of carbon dioxide in the dry gas, at this share of oxygen. The air's water comes with them.
+pub fn method_19(heat: f64, left: f64, damp: f64) -> [f64; 3] {
+    let factor = |what: &str| plant("fuel/method-19", what);
+    let at_zero = factor("gas_dry_flue_gas") * heat;
+    let dry = at_zero * AIR_IN_METHOD / (AIR_IN_METHOD - 100.0 * left);
+    let dioxide = factor("gas_carbon_dioxide") * heat / dry;
+    // All nitrogen in the gas came with the air.
+    let air = dry * (1.0 - left - dioxide) / (1.0 - AIR_OXYGEN);
+    let water = factor("gas_wet_flue_gas") * heat - at_zero + air * damp;
+    [dry, 100.0 * water / (dry + water), 100.0 * dioxide]
 }

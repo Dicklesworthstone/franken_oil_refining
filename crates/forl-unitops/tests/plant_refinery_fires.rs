@@ -8,6 +8,7 @@
 //! a test here holds that fast too. `scripts/plant/refinery_fires_reference.py` does the sums a second time. There the fuel gas has its heat
 //! from NASA's heats of formation, here from the laboratory's calorimeter. Lines that begin with `number` or `verdict` go into the log of
 //! `scripts/e2e/rc_33_refinery_fires.sh`.
+#[allow(dead_code)]
 mod fires;
 mod plant;
 

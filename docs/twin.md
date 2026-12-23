@@ -60,6 +60,7 @@ Three rules go with the levels:
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
 | Flue gas of a fired heater | 3 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At a refinery in Detroit an outside laboratory measured the stack of two heaters in three runs. A forecast from the fuel meters and a fuel analysis, posted before the answers were read, misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). The win comes from carbon dioxide alone, and it is one stack on one day. A second stack there was not judged and would have failed | A second stack with a dated fuel analysis, and one that burns oil |
+| Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain | A plant whose reports print the feed, the fuel and the steam |
 | Fired heaters, cooling water | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer and approach temperatures come from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -198,6 +199,59 @@ the weather at [Detroit's airport](https://noaa-global-hourly-pds.s3.amazonaws.c
 
 How much fuel a heater needs is another question, and there the law failed (the section before this one).
 `cargo test --locked -p forl-unitops --test plant_detroit_heaters -- --nocapture` prints every number, and `scripts/e2e/rc_33_detroit_heaters.sh OUT` compares them with a second calculation.
+
+### The stack of a hydrogen plant in Detroit
+
+Can FORL foretell what goes up the stack of a hydrogen plant when it knows only how much hydrogen was made? The refinery in Detroit has such a plant. An outside laboratory tested its stack ten times between
+2014 and 2023, and Michigan publishes the reports ([the first one](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20140318.pdf); all ten stand in `sources.tsv`). They print the hydrogen of each test, but
+neither the feed nor the fuel.
+
+Everything else therefore comes from other plants, and nothing was fitted (RC-33.31):
+
+| Step | Taken from |
+|---|---|
+| Natural gas, steam, temperatures, pressure, 97% of the carbon monoxide shifted | A design study by [NETL, 2022](https://www.netl.doe.gov/projects/files/ComparisonofCommercialStateofArtFossilBasedHydrogenProductionTechnologies_041222.pdf), case 1 |
+| The gas leaves the tubes 20 K short of equilibrium | Measured at the ammonia plant in Kutina |
+| 47.7% of the fired heat reaches the tubes | A balance over the same plant's meters and analyses |
+| The purifier sells 89% of the hydrogen | A correlation of [IEAGHG, 2017](https://publications.ieaghg.org/technicalreports/2017-TR3%20Reference%20data%20and%20Supporting%20Literature%20Reviews%20for%20SMR%20Based%20Hydrogen%20Production%20with%20CCS.pdf) |
+| The purifier's off-gas burns, and refinery gas brings the rest of the heat (42%) | The fuel sheet of the section before this one |
+
+The rule was written before a number was read, and the forecast was posted before the measured flow, water and carbon dioxide were. As a first check the chain ran with all of NETL's own assumptions. It gave NETL's
+streams within 1.5% (0.35% in the second calculation, with NASA's gas data).
+
+| Test | Hydrogen, million cubic feet a day | Dry flow, 1,000 cubic feet a minute | Water, % | Carbon dioxide, % |
+|---|---|---|---|---|
+| | | measured, foretold | measured, foretold | measured, foretold |
+| March 2014 | 52.5 | 104.0, 100.9 | 15.4, 16.4 | 17.9, 18.2 |
+| March 2015 | 46.0 | 85.2, 85.0 | 15.3, 16.7 | 18.9, 19.0 |
+| March 2016 | 59.1 | 127.0, 112.9 | 14.8, 16.5 | 18.2, 18.3 |
+| March 2017 | 57.5 | 127.0, 110.5 | 14.7, 16.1 | 18.0, 18.2 |
+| March 2018 | 56.0 | 106.0, 106.4 | 15.7, 16.5 | 18.2, 18.4 |
+| March 2019 | 56.6 | 111.0, 106.3 | 14.7, 16.4 | 19.0, 18.7 |
+| November 2019 | 58.9 | 113.0, 113.9 | 15.4, 16.2 | 17.7, 18.1 |
+| October 2020 | 56.8 | 107.0, 109.8 | 15.9, 16.5 | 18.5, 18.1 |
+| September 2021 | 55.9 | 116.0, 112.0 | 15.0, 16.4 | 17.7, 17.5 |
+| July 2023 | 57.0 | 101.0, 110.8 | 21.1, 16.9 | 18.3, 18.0 |
+
+| Root mean square miss | All thirty | Dry flow | Water | Carbon dioxide |
+|---|---|---|---|---|
+| **FORL's chain** | **7.0%** | 6.6% | 10.0% | 1.6% |
+| NETL's stack, scaled by the hydrogen and set to the measured oxygen | 19.5% | 26.4% | 15.4% | 14.5% |
+| EPA's factors for natural gas, with the heat of NETL's furnace | 32.6% | 32.0% | 8.3% | 45.7% |
+
+- **It holds.** 10% was allowed, and both rivals miss by far more.
+- **The largest miss is the water of July 2023**, 16.9 against 21.1%. Another table of the same report, at a lower load, prints 15.1 to 15.6%.
+- **In the nine tests before that, the water comes out too high every time**, by 4 to 11% of its value. The cause is not known. EPA's factors are nearer in water.
+- **The flows of 2016 and 2017 come out 11 and 13% too low.** A second test at most three days later found 119,000 and 117,000 cubic feet a minute there instead of 127,000.
+- **The furnace's share decides it.** With the 68% of NETL's plant the chain would have missed by 20.3%. With pentane as the feed it would have missed by 10.5%. The other seven variants stay between 6.7 and 8.6%.
+- **The laboratory repeats itself no better.** Looked at afterwards: eight reports hold a second test, one to three days later. The two tests of a report differ by 6.1% once hydrogen and oxygen are made equal. The chain
+  misses the second tests by 7.1%.
+- **A measured stack does as well.** Also looked at afterwards: the first test, scaled by hydrogen and oxygen, misses the nine later ones by 7.2%, and so does the chain. The chain needed no test of this plant for it.
+- **The heat input fits where it was printed.** It comes out within 1.3% in 2014 and 2016 and 7 to 9% too high in the second tests of 2015 and 2021. The first test of 2015 prints 19% less than the chain asks for. That number
+  does not fit the flow and oxygen in the same report, nor the 421.9 million Btu an hour printed for a test two days later.
+- **What it does not show.** Which feed and which fuel the plant used. Anything about its steam. And whether another hydrogen plant would fit as well.
+
+`cargo test --locked -p forl-unitops --test plant_hydrogen_stack -- --nocapture` prints every number, and `scripts/e2e/rc_33_hydrogen_stack.sh OUT` compares them with a second calculation.
 
 ### How dense is each cut of a crude?
 
@@ -517,7 +571,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.

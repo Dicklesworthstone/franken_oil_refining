@@ -498,6 +498,8 @@ are estimates, not measurements.
   and 749 kt vanish, beside 6,419 kt that come in, and a certificate proves that no reading makes the sum smaller. The file shows these gaps as open lines.
   RC-33.30 asked whether the law for the flue gas or Taranto's numbers were at fault. At a stack in Detroit with metered and analyzed fuel, a forecast posted first misses flow, water and carbon dioxide in three
   runs by 2.5%, where EPA's factors miss by 3.4%. The flue gas of a heater stands at level 3. A second stack there contradicts itself and was not judged.
+  RC-33.31 asked how far FORL's physics carries when only a plant's product is known. From the hydrogen that a plant in Detroit made it foretold flow, water and carbon dioxide of its stack in ten tests from 2014 to
+  2023, with everything else taken from other plants. It misses by 7.0%, a scaled design study by 19.5%, EPA's factors by 32.6%. Two tests of the laboratory a few days apart differ by 6.1%.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
