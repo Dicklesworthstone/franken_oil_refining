@@ -67,6 +67,7 @@ pub fn season(seed: u64, days: usize, lead: usize) -> Horizon {
         activities.push(Activity {
             name: format!("buy-{name}"),
             feed: None,
+            besides: vec![],
             lead,
             loads: vec![],
             yields: vec![Yield::exact(crude, Q::ONE)],
@@ -104,6 +105,7 @@ pub fn season(seed: u64, days: usize, lead: usize) -> Horizon {
         activities.push(Activity {
             name: name.into(),
             feed: Some(feed),
+            besides: vec![],
             lead: 0,
             loads: unit.map(|unit| (unit, Q::ONE)).into_iter().collect(),
             yields,
@@ -113,6 +115,7 @@ pub fn season(seed: u64, days: usize, lead: usize) -> Horizon {
         activities.push(Activity {
             name: format!("sell-{}", STOCKS[product].0),
             feed: Some(product),
+            besides: vec![],
             lead: 0,
             loads: vec![],
             yields: vec![],
@@ -162,6 +165,7 @@ pub fn season(seed: u64, days: usize, lead: usize) -> Horizon {
             .map(|(_, maximum)| dice.from(200_000, maximum / 2))
             .into(),
         closing: price.to_vec(),
+        overnight: false,
         days: table,
     }
 }

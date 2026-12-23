@@ -69,6 +69,7 @@ fn two_days() -> Horizon {
     let activity = |name: &str, feed, loads, yields| Activity {
         name: name.into(),
         feed,
+        besides: vec![],
         lead: 0,
         loads,
         yields,
@@ -98,6 +99,7 @@ fn two_days() -> Horizon {
         days: vec![day(10, 15), day(12, 20)],
         opening: vec![0, 0],
         closing: vec![0, 0],
+        overnight: false,
     }
 }
 
@@ -132,6 +134,59 @@ fn hand_case() {
     );
     // 267.2 and 467.2, each rounded up.
     assert_eq!(blocks.bound, 268 + 468);
+}
+
+/// The same plant with 100 of crude, and with hydrogen: 0.1 for each unit of crude. It opens with 4 and gets 5 during the first day.
+/// Every unit of crude becomes one of product, and the rest is lost. Product earns 20 on the second day and is worth 15 after it.
+///
+/// By hand: if a day may use what lands in it, the first runs 60, which takes 6 of 9. The second runs 30 and sells all 90: 1,800, and
+/// 10 for the crude that is left. If it has to wait, the first day runs 40 and the second 50. Only 40 can be sold on the second day:
+/// 800 + 50 x 15 + 10 = 1,560.
+#[test]
+fn hydrogen_overnight() {
+    let mut horizon = two_days();
+    horizon.stocks.push(Stock { name: "hydrogen".into(), minimum: 0, maximum: 10 });
+    horizon.opening = vec![100, 0, 4];
+    horizon.closing = vec![1, 15, 0];
+    horizon.activities.remove(0);
+    horizon.activities[0].besides = vec![(2, Q::new(1, 10).unwrap())];
+    let lost = Yield { stock: None, ..Yield::exact(0, Q::new(1, 10).unwrap()) };
+    horizon.activities[0].yields = vec![Yield::exact(1, Q::ONE), lost];
+    for day in &mut horizon.days {
+        day.offers.remove(0);
+        day.offers[1].maximum = None;
+        day.marks.push(0);
+    }
+    horizon.days[0].arrivals = vec![(2, 5)];
+    for (overnight, best, moves) in [(false, 1_810, [[60, 0], [30, 90]]), (true, 1_560, [[40, 0], [50, 40]])] {
+        horizon.overnight = overnight;
+        let (window, certificate) = plan(&horizon, 2, PIVOTS).unwrap().plan.unwrap();
+        assert_eq!(certificate.upper(), Some(Q::integer(best)));
+        for day in [0, 1] {
+            assert_eq!(window.moves(certificate.primal(), day).unwrap(), moves[day].map(Q::integer), "{overnight} {day}");
+        }
+    }
+    // A run may draw nothing from a stock that is not there, nor its own feed twice.
+    for besides in [vec![(3, Q::ONE)], vec![(0, Q::ONE)]] {
+        let mut wrong = horizon.clone();
+        wrong.activities[0].besides = besides;
+        assert!(matches!(plan(&wrong, 2, PIVOTS), Err(Refusal::Horizon(HorizonError::Activity(0)))));
+    }
+}
+
+/// A cargo of 50 cannot land on 90 in a tank for 100 while the unit is down.
+#[test]
+fn infeasible_says_why() {
+    let mut horizon = two_days();
+    horizon.opening = vec![90, 0];
+    horizon.days[0].limits = vec![0];
+    horizon.days[0].arrivals = vec![(0, 50)];
+    let planned = plan(&horizon, 2, PIVOTS).unwrap();
+    assert!(planned.plan.is_none());
+    for attempt in planned.attempts {
+        let Some(Failure::Infeasible(rows)) = attempt.failed else { panic!("{:?}", attempt.failed) };
+        assert!(rows.contains(&"0.balance.crude".into()) && rows.contains(&"0.limit.distillation".into()), "{rows:?}");
+    }
 }
 
 /// Every five-day problem of 200 seasons solves in both variants, and the checker closes the gap.

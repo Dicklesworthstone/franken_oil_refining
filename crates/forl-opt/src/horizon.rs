@@ -7,7 +7,7 @@
 
 use crate::check::Certificate;
 use crate::{Budget, MAX_CELLS, Outcome, Reference, SolveError, table};
-use forl_plan::Solve;
+use forl_plan::{Q, Solve};
 use forl_plan::horizon::{Horizon, HorizonError, Window, Yields};
 use std::collections::BTreeMap;
 use std::ops::Range;
@@ -18,7 +18,8 @@ const AROUND_A_CUT: usize = 5;
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Failure {
     Solver(SolveError),
-    Infeasible,
+    /// The rows that cannot all hold, by the solver's proof.
+    Infeasible(Vec<String>),
     Unbounded,
 }
 
@@ -59,7 +60,12 @@ pub fn solve(window: &Window, pivots: u64) -> (Attempt, Option<Certificate>) {
     let outcome = Reference.solve(window.problem(), &mut budget);
     let (failed, certificate) = match outcome {
         Ok(Outcome::Optimal(certificate)) => (None, Some(certificate)),
-        Ok(Outcome::Infeasible { .. }) => (Some(Failure::Infeasible), None),
+        Ok(Outcome::Infeasible { dual, .. }) => {
+            let rows = window.problem().rows().iter().zip(dual);
+            let against = rows.filter(|(_, price)| *price != Q::ZERO);
+            let names = against.map(|(row, _)| row.name.clone()).collect();
+            (Some(Failure::Infeasible(names)), None)
+        }
         Ok(Outcome::Unbounded { .. }) => (Some(Failure::Unbounded), None),
         Err(e) => (Some(Failure::Solver(e)), None),
     };
