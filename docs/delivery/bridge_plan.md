@@ -458,8 +458,8 @@ are estimates, not measurements.
 - **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points of its own plant it was not fitted on (RC-33.2),
   an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
-  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,655 plant figures, 338 laboratory
-  points, the cuts of 37 crudes, 35 runs of a cracker, 69 of a residue hydrocracker and 76 days of a refinery's crude blend from 83 sources. A script finds them on their pages, except 235 figures that stand in pictures. Every model with a published name has been read against
+  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,727 plant figures, 338 laboratory
+  points, the cuts of 37 crudes, 35 runs of a cracker, 69 of a residue hydrocracker and 76 days of a refinery's crude blend from 89 sources. A script finds them on their pages, except 235 figures that stand in pictures. Every model with a published name has been read against
   a print of it (RC-33.1): one more was wrong, the coker's decoking methane, and one, Polley's fouling law, is not confirmed.
   Five of these units run in one refinery and give there what they give alone (RC-33.12). A sour water stripper from published equilibrium was
   judged on 20 towers (RC-33.13), and a fouling exchanger, a coke drum's wall and an ageing catalyst on plant records (RC-33.6). All four are
@@ -490,6 +490,8 @@ are estimates, not measurements.
   little on the first day, where 10% was allowed. Fired heaters stay at level 0.
   RC-33.27 asked what a whole refinery's crude became in a year, with a forecast posted before the refinery's flows were read. It misses six shares of the crude by 13.6 points where 5
   were allowed, and both rivals do better. So a refinery's streams are not computed from its crude alone.
+  RC-33.28 asked what the same refinery burned and sent up its two main chimneys, again with a forecast posted first. It misses eight numbers by 17.6% where 10% was allowed. Heat and
+  carbon dioxide come within 11%, the flue gas is 13 and 23% too high. Official factors do worse. Some of the refinery's own numbers do not fit together.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

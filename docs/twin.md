@@ -49,6 +49,7 @@ Three rules go with the levels:
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four. On average H2S left in the solvent is off by a factor of 1.6, CO2 by 1.2 and the reflux by 1.2, and at worst by 2.7, 1.5 and 1.4. Repeating the run it was set on gives 2.0, 1.4 and 1.7 on average | A second plant |
 | Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. The plant has a fourth, for the light diesel, but the paper's flowsheet shows no steam in it, so it is left out here. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). The densities of its cuts follow what 37 other crudes have in common (RC-33.20, below). A guess from the crude's boiling curve alone misses them by 35 and 37 K. It is poorest at the three top trays; without them it is 22 K off and the tower 10. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out and the strippers' steam were not measured: they come from the authors' simulation. At a second refinery, whose control room shows the pumparounds, it misses four trays by 12 K; the guess by 31, a copy of the first tower by 22 (RC-33.25, below) | A tower whose crude, products and pumparounds were measured on the same day |
 | From a year's crude to its cuts | 1 | The published cuts of 37 crudes. A forecast for the refinery of Taranto in 2005, posted before its flows were read, misses six shares of the crude by 13.6 points, and "all crudes alike" by 11.7. Against a designer's printed cuts two crudes miss by 1.2 and 1.3 and a third by 2.7 (RC-33.27, below) | A refinery that prints its crude and its cut temperatures |
+| A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
@@ -69,7 +70,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
 | Residue hydrocracker | Two ebullated beds in Burgas, 69 dated runs from April 2022 to August 2023 (Georgiev 2023, Stratiev 2023) | Both temperatures and their rises, space velocity, conversion, metals removal, and for 40 runs yields and feed | Conversion is calculated from balances, and two tables of one paper differ by up to 9 wt%. The two papers disagree about the metals removal of two runs, 39.4 or 50.0% and 97.9 or 90.0%. No hydrogen flow is printed. A first law did not pass its rule (below) |
-| A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: the crude, and each product of its crude and vacuum towers. The others: crude and the charges of their towers | Yearly sums without temperatures. The files don't say which flows were metered |
+| A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: the crude, each product of its crude and vacuum towers, the fuel of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
 `sources_rejected.tsv` lists what was read or tried and not used, with the reason. Most of what could be read is a simulation,
@@ -326,6 +327,44 @@ The forecast knows the year's crude and nothing else of the refinery. 70% was It
 
 So a refinery's streams may not be computed from its crude alone. Give the towers the plant's own cut temperatures, or its measured streams.
 `cargo test --locked -p forl-unitops --test plant_refinery_year -- --nocapture` prints every number. `scripts/e2e/rc_33_refinery_year.sh OUT` compares them with a second calculation.
+
+### What a whole refinery burns, and what goes up its chimneys
+
+Taranto's diagram also prints how much fuel oil, fuel gas and off-gas each unit burned in 2005. RC-33.28 asked whether FORL can turn those tonnes into heat, carbon dioxide and flue gas. The rule was written
+first. The forecast was posted on the bead before the heating values ([form C](https://va.mite.gov.it/File/Documento/251733)), the year's heat ([annex B4](https://va.mite.gov.it/File/Documento/251741)) and the
+chimneys ([annex B7](https://va.mite.gov.it/File/Documento/251742)) were read.
+
+The forecast knows the tonnes and nothing else of the refinery's fuels. Its fuel oil and fuel gas are those that a laboratory analyzed at Tosco's refinery in 1981 (RC-33.26). The off-gas of the hydrogen units
+follows from atoms: what went in as feed and steam and did not leave as hydrogen. The accountant takes official factors for the same tonnes, those of
+[the European Union](https://www.legislation.gov.uk/eur/2012/601/annex/VI) and of
+[method 19](https://www.ecfr.gov/current/title-40/part-60/appendix-Appendix%20A-7%20to%20Part%2060) of the US, and counts the off-gas as refinery gas, or leaves it out.
+
+| | The refinery prints | Forecast | Miss | Accountant | Without the off-gas |
+|---|---|---|---|---|---|
+| Net heat of the fuel oil, kJ/kg | 41,303 | 41,244 | -0.1% | -2.2% | -2.2% |
+| Net heat of the fuel gas, kJ/kg | 48,025 | 46,645 | -2.9% | +3.1% | +3.1% |
+| Net heat of the off-gas, kJ/kg | 5,443 | 7,660 | +40.7% | +809% | |
+| Heat from fuel, GWh | 3,851 | 3,898 | +1.2% | +60.9% | -5.2% |
+| Carbon dioxide of chimney E1, kt | 369 | 353 | -4.4% | -6.7% | -6.7% |
+| Carbon dioxide of chimney E2, kt | 658 | 586 | -10.8% | +33.6% | -47.1% |
+| Dry flue gas of E1, 1,000 Nm3/h | 132 | 162 | +22.6% | +24.7% | +24.7% |
+| Dry flue gas of E2, 1,000 Nm3/h | 200 | 226 | +13.1% | +139% | -6.4% |
+| **Root mean square miss of the eight** | | | **17.6%** | 292% | |
+| Of the seven without the off-gas's heat | | | 10.9% | 59.7% | 20.5% |
+
+- **It fails.** 10% was allowed. It is nearer than both rivals, and that does not save it. No variant that the rule names would have passed either: they give 15.1 to 17.7%.
+- **Only the two flue flows are certainly measured.** [Annex E.4](https://va.mite.gov.it/File/Documento/251747) says that the monitoring system measures them. It also says that carbon dioxide is calculated by a
+  procedure of the refinery. The form names no origin for the heating values, and it is the form for full capacity. Both flows are among the three worst misses.
+- **The off-gas cannot be as poor as printed, if the diagram is right.** With the diagram's feed, steam and hydrogen, atoms allow no less than 6,405 kJ/kg, whatever happened in the reactors. The form prints
+  5,443. This takes the feeds as pentane and methane, and counts methane, both oxides of carbon, hydrogen and water vapor as the off-gas.
+- **The carbon dioxide and the flow of E1 do not fit together either.** E1 burned fuel oil and fuel gas only. Its printed numbers make 16.3% of carbon dioxide in the dry gas at 3% oxygen. Tosco's fuel oil
+  alone gives 13.9%, its fuel gas 11.5%. Which of the refinery's numbers is wrong is not known, and nothing was adjusted.
+- **The year's heat is no test of its own.** The printed heating values times the printed tonnes give it within 0.4%.
+- **Sulfur, reported and not judged.** With Tosco's sulfur E1 would have sent out 1,129 t of sulfur dioxide, where 1,044 t were measured. The fuel's share on E2 comes to 185 t, where the refinery calculates 214.
+- **The plan at full capacity** burns 1.1 times the tonnes of 2005, for all three fuels. It is no second test.
+
+A year's heat and carbon dioxide may be shown with these misses beside them. The flue gas may not be computed from the tonnes alone.
+`cargo test --locked -p forl-unitops --test plant_refinery_fires -- --nocapture` prints every number. `scripts/e2e/rc_33_refinery_fires.sh OUT` compares them with a second calculation.
 
 ### One refinery out of five of them
 

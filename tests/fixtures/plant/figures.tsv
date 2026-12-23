@@ -1654,3 +1654,75 @@ refinery/sarroch-2003	residue_to_v2	2563.216	kt/yr	measured	sarroch-2008-units	2
 refinery/sarroch-2003	residue_to_v1	1987.785	kt/yr	measured	sarroch-2008-units	37
 refinery/sarroch-2003	residue_to_cracker	2303,5	kt/yr	measured	sarroch-2008-units	106
 refinery/sarroch-2003	crude_gravity_of_2005	33.7	°API	measured	sarroch-2008-report	17
+refinery/taranto-2005	crude_units_fuel_oil	22	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	crude_units_fuel_gas	25	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_fuel_oil	6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	naphtha_hydrotreater_fuel_gas	4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_fuel_oil	29	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	reformer_fuel_gas	24	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_fuel_oil	4	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_1_fuel_gas	1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_fuel_oil	10	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	cracker_fuel_gas	63	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hds_2_fuel_gas	11	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	claus_fuel_gas	1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_fuel_gas	3,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	est_off_gas	10	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_fuel_gas	14	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_off_gas	75	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_fuel_gas	19	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_off_gas	101	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	rhu_fuel_gas	25	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_fuel_oil	0,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	isomerization_fuel_gas	0,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hot_oil_fuel_gas	14,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	all_fuel_oil	71,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	all_fuel_gas	207,6	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	all_off_gas	185,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_feed	31,0	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_steam	53,1	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_hydrogen	9,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_naphtha_off_gas_made	74,8	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_feed	44,3	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_steam	72,2	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_hydrogen	15,9	kt/yr	measured	taranto-2008-flows	8
+refinery/taranto-2005	hydrogen_from_gas_off_gas_made	100,6	kt/yr	measured	taranto-2008-flows	8
+fuel/eu-defaults	residual_fuel_oil_heat	40,4	TJ/kt	correlation	eu-601-2012	-
+fuel/eu-defaults	residual_fuel_oil_carbon_dioxide	77,4	t/TJ	correlation	eu-601-2012	-
+fuel/eu-defaults	refinery_gas_heat	49,5	TJ/kt	correlation	eu-601-2012	-
+fuel/eu-defaults	refinery_gas_carbon_dioxide	57,6	t/TJ	correlation	eu-601-2012	-
+fuel/method-19	oil_dry_flue_gas	9,190	scf/1e6 Btu	correlation	cfr-60-a7	-
+fuel/method-19	gas_dry_flue_gas	8,710	scf/1e6 Btu	correlation	cfr-60-a7	-
+fuel/nasa	propylene_formation	20000.000	J/mol	correlation	nasa-cea	-
+fuel/nasa	isobutane_formation	-134990.000	J/mol	correlation	nasa-cea	-
+fuel/nasa	butene_formation	-540.000	J/mol	correlation	nasa-cea	-
+refinery/taranto-plan	net_heat_of_fuel_oil	41.303	MJ/kg	design	taranto-2008-plan	34
+refinery/taranto-plan	net_heat_of_fuel_gas	48.025	MJ/kg	design	taranto-2008-plan	34
+refinery/taranto-plan	net_heat_of_off_gas	5443	kJ/kg	design	taranto-2008-plan	34
+refinery/taranto-plan	sulfur_of_fuel_oil	1,0	wt%	design	taranto-2008-plan	34
+refinery/taranto-plan	sulfur_of_fuel_gas	0,01	wt%	design	taranto-2008-plan	34
+refinery/taranto-plan	all_fuel_oil	78.232	kt/yr	design	taranto-2008-plan	34
+refinery/taranto-plan	all_fuel_gas	228.342	kt/yr	design	taranto-2008-plan	34
+refinery/taranto-plan	all_off_gas	203.646	kt/yr	design	taranto-2008-plan	34
+refinery/taranto-plan	heat_from_fuel	4.206.089	MWh/yr	design	taranto-2008-heat	5
+refinery/taranto-2005	heat_from_fuel	3.851.290	MWh/yr	derived by the authors	taranto-2008-heat	4
+refinery/taranto-2005	heat_from_steam	963.432	GWh/yr	derived by the authors	taranto-2008-heat	4
+refinery/taranto-2005	carbon_dioxide_e1	369.429.456	kg/yr	derived by the authors	taranto-2008-air	14
+refinery/taranto-2005	carbon_dioxide_e2	657.537.658	kg/yr	derived by the authors	taranto-2008-air	15
+refinery/taranto-2005	flue_gas_e1	131.795	1000 Nm3/h	measured	taranto-2008-air	14
+refinery/taranto-2005	flue_gas_e2	199.710	1000 Nm3/h	measured	taranto-2008-air	15
+refinery/taranto-2005	sulfur_dioxide_e1	1.044.297	kg/yr	measured	taranto-2008-air	14
+refinery/taranto-2005	sulfur_dioxide_e2	1.885.617	kg/yr	measured	taranto-2008-air	15
+refinery/taranto-plan	carbon_dioxide_e1	379.954.642	kg/yr	design	taranto-2008-plan	51
+refinery/taranto-plan	carbon_dioxide_e2	659.827.327	kg/yr	design	taranto-2008-plan	52
+refinery/taranto-plan	flue_gas_e1	135.550	1000 Nm3/h	design	taranto-2008-plan	51
+refinery/taranto-plan	flue_gas_e2	200.405	1000 Nm3/h	design	taranto-2008-plan	52
+refinery/taranto-2005	sulfur_dioxide_of_the_fuel_e2	213,94	t/yr	derived by the authors	taranto-2008-flows	5
+refinery/taranto-2005	flue_meter_range_e1	800000	m3/h	design	taranto-2008-monitoring	100
+refinery/taranto-2005	flue_meter_range_e2	1000000	m3/h	design	taranto-2008-monitoring	100
