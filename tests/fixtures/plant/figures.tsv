@@ -878,6 +878,12 @@ reformer/pashikanti	pressure_1	1240	kPa	entered by the authors in a simulator	pa
 reformer/pashikanti	pressure_2	1124	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
 reformer/pashikanti	pressure_3	1066	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
 reformer/pashikanti	pressure_4	1037	kPa	entered by the authors in a simulator	pashikanti-2011	image 316
+reformer/pashikanti	bed_length_1	0.5400	m	entered by the authors in a simulator	pashikanti-2011	image 292
+reformer/pashikanti	bed_length_2	0.6910	m	entered by the authors in a simulator	pashikanti-2011	image 292
+reformer/pashikanti	bed_length_3	0.9560	m	entered by the authors in a simulator	pashikanti-2011	image 292
+reformer/pashikanti	bed_length_4	1.407	m	entered by the authors in a simulator	pashikanti-2011	image 292
+reformer/pashikanti	catalyst_density	560.0	kg/m3	default of the authors' simulator	pashikanti-2011	image 292
+reformer/pashikanti	void_fraction	0.6000	1	default of the authors' simulator	pashikanti-2011	image 292
 furnace/leva-grummer	coefficient	0.813	1	correlation	ucrl-15521	image 77
 furnace/leva-grummer	diameter_ratio_exponent	6	1	correlation	ucrl-15521	image 77
 furnace/leva-grummer	reynolds_exponent	0.9	1	correlation	ucrl-15521	image 77

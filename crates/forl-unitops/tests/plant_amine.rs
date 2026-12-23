@@ -802,6 +802,147 @@ fn a_circuit_set_on_one_test_predicts_the_other_two() {
 
 /// The South Pars paper prints no absorber pressure, and its own figures disagree: the solvent takes up half a mole of carbon
 /// dioxide for each mole of hydrogen sulfide, while the gas loses nearly a whole one.
+/// Nothing gets lost between two stages of either column. This adds up what the stages say of themselves, not the solvers' sums.
+/// No plant measured these places.
+#[test]
+fn every_stage_of_both_columns_closes_its_own_balance() {
+    let test = signalta("a");
+    let AmineCircuit {
+        contactor,
+        stripper,
+        solvent,
+        ..
+    } = test.circuit;
+    // The regenerator's stages give no carbon dioxide in the vapor, so it gets a solvent without any. The plant's gas and lean
+    // solvent are a little colder than the law's points reach, and here the law is asked for the heat of both. Both get 300 K.
+    for co2 in [test.gas.co2, 0.0] {
+        let gas = SourGas {
+            co2,
+            temperature_k: 300.0,
+            ..test.gas
+        };
+        let lean = LeanSolvent {
+            solvent,
+            loading: Loading {
+                h2s: 2e-3,
+                co2: 0.1 * co2,
+            },
+            temperature_k: 300.0,
+            kg_s: test.circuit.solvent_kg_s,
+        };
+        let stages = contactor.absorb_by_stage(&gas, &lean).unwrap();
+        let whole = contactor.absorb(&gas, &lean).unwrap();
+        assert_eq!((stages[0].h2s, stages[6].loading), (whole.h2s, whole.rich));
+
+        let amine = solvent.amine_mol_kg();
+        let carrier = gas.mol_s * (1.0 - gas.h2s - gas.co2);
+        let per_kelvin = gas.mol_s * gas.heat_capacity_j_mol_k;
+        // Joules in a flow of solvent, with the heat that its acid gave off when it dissolved.
+        let warmth = |kg_s: f64, kelvin: f64, loading: Loading| {
+            let given_off = solvent.equilibrium(kelvin, loading).unwrap().heat_j_mol;
+            kg_s * (solvent.enthalpy_j_kg(kelvin).unwrap() - amine * given_off)
+        };
+        // From the top down: what falls onto a stage, as [H2S, CO2, joules] and kilograms.
+        let (mut falling, mut kg_s) = ([0.0; 3], 0.0);
+        for (i, stage) in stages.iter().enumerate() {
+            let fresh = lean.kg_s * contactor.stages[i].lean_share;
+            falling[0] += fresh * amine * lean.loading.h2s;
+            falling[1] += fresh * amine * lean.loading.co2;
+            falling[2] += warmth(fresh, lean.temperature_k, lean.loading);
+            kg_s += fresh;
+            let ratio = |h2s: f64, co2: f64| [h2s, co2].map(|y| carrier * y / (1.0 - h2s - co2));
+            let below = stages.get(i + 1);
+            let [h2s, co2] = below.map_or(ratio(gas.h2s, gas.co2), |s| ratio(s.h2s, s.co2));
+            let kelvin = below.map_or(gas.temperature_k, |s| s.kelvin);
+            let leaving = ratio(stage.h2s, stage.co2);
+            let left = [
+                kg_s * amine * stage.loading.h2s,
+                kg_s * amine * stage.loading.co2,
+                warmth(kg_s, stage.kelvin, stage.loading),
+            ];
+            let rising = per_kelvin * (kelvin - stage.kelvin);
+            for (what, gap, scale) in [
+                ("H2S", falling[0] + h2s - left[0] - leaving[0], left[0]),
+                (
+                    "CO2",
+                    falling[1] + co2 - left[1] - leaving[1],
+                    left[1].max(1e-3),
+                ),
+                ("heat", falling[2] + rising - left[2], left[2].abs()),
+            ] {
+                assert!(
+                    gap.abs() < 1e-7 * scale,
+                    "{what}, stage {i}: {gap:e} of {scale}"
+                );
+            }
+            falling = left;
+        }
+
+        if co2 > 0.0 {
+            continue;
+        }
+        let rich = RichSolvent {
+            solvent,
+            loading: whole.rich,
+            temperature_k: test.circuit.stripper_feed_k,
+        };
+        let stages = stripper.regenerate_by_stage(&rich, test.heat_j_kg).unwrap();
+        let whole = stripper.regenerate(&rich, test.heat_j_kg).unwrap();
+        assert_eq!(
+            (stages[0].loading, stages[10].kelvin),
+            (whole.lean, whole.top_k)
+        );
+        // All per kilogram of unloaded solvent, from the reboiler up. The stage below sends as much water up as falls onto it.
+        let water = solvent.water_mol_kg();
+        let kilograms = (1.0 - solvent.mass_fraction) / water;
+        let held = |stage: &Stage, reflux: f64| {
+            let wet = Solvent {
+                mass_fraction: solvent.mass_fraction / (1.0 + reflux * kilograms),
+                ..solvent
+            };
+            let given_off = wet
+                .equilibrium(stage.kelvin, stage.loading)
+                .unwrap()
+                .heat_j_mol;
+            solvent.enthalpy_j_kg(stage.kelvin).unwrap() - amine * given_off
+        };
+        let lean_out = held(&stages[0], 0.0);
+        let mut below = 0.0;
+        for (i, stage) in stages.iter().enumerate() {
+            let rises = stage.steam * stage.h2s / (1.0 - stage.h2s);
+            let above = stages.get(i + 1);
+            let onto = above.map_or(rich.loading.h2s, |s| s.loading.h2s);
+            let gap = amine * (onto - stage.loading.h2s) + below - rises;
+            assert!(
+                gap.abs() < 1e-7 * rises,
+                "H2S, stage {i}: {gap:e} of {rises}"
+            );
+            below = rises;
+
+            // Around this stage and all below it: the reboiler's heat and the solvent and water from above, against the lean
+            // solvent and the steam.
+            let steam = Saturation::at_temperature(stage.kelvin).unwrap().vapor_j_kg;
+            let cold = above.map_or(stripper.condenser_k, |s| s.kelvin);
+            let liquid = Saturation::at_temperature(cold).unwrap().liquid_j_kg;
+            let brought = above.map_or_else(
+                || {
+                    let fed = solvent
+                        .equilibrium(rich.temperature_k, rich.loading)
+                        .unwrap();
+                    solvent.enthalpy_j_kg(rich.temperature_k).unwrap() - amine * fed.heat_j_mol
+                },
+                |s| held(s, stage.steam),
+            );
+            let gap =
+                test.heat_j_kg + brought - lean_out - stage.steam * kilograms * (steam - liquid);
+            assert!(
+                gap.abs() < 1e-7 * test.heat_j_kg,
+                "heat, stage {i}: {gap:e}"
+            );
+        }
+    }
+}
+
 #[test]
 fn the_south_pars_figures_contradict_each_other() {
     let at = |quantity: &str| plant("amine-absorber/south-pars", quantity);

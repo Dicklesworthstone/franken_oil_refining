@@ -108,6 +108,8 @@ pub enum CaloricError {
     Inventory(InventoryError),
     Enthalpy(EnthalpyError),
     ArithmeticOverflow,
+    /// The search for a temperature ran out of tries.
+    NoConvergence,
 }
 
 impl CaloricError {
@@ -116,6 +118,7 @@ impl CaloricError {
             Self::OutsideDomain | Self::MissingPhase(_) => Some(106),
             Self::Reference(_) => Some(EnergyReferenceMismatch::CODE),
             Self::ArithmeticOverflow | Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
+            Self::NoConvergence => Some(107),
             Self::Enthalpy(EnthalpyError::Reference(_)) => Some(EnergyReferenceMismatch::CODE),
             _ => None,
         }
@@ -647,7 +650,9 @@ impl CaloricPackage {
             return Err(CaloricError::OutsideDomain);
         }
         let mut kelvin = 0.5 * (low + high);
-        // Newton's step where it stays between the two bounds, else their middle.
+        // Newton's step where it stays between the two bounds, else their middle. A bound may already be the answer, so a
+        // step onto it counts as between. Only a short Newton step ends the search: its error is the square of a small
+        // number, while the middle of two close bounds is off by up to half their distance.
         for _ in 0..64 {
             let (over, capacity) = excess(kelvin)?;
             if over > 0.0 {
@@ -656,16 +661,15 @@ impl CaloricPackage {
                 low = kelvin;
             }
             let newton = kelvin - over / capacity;
-            let next = if newton > low && newton < high {
+            if (newton - kelvin).abs() <= 1e-10 * kelvin {
+                return Ok(newton.clamp(low, high));
+            }
+            kelvin = if (low..=high).contains(&newton) {
                 newton
             } else {
                 0.5 * (low + high)
             };
-            if (next - kelvin).abs() <= 1e-10 * kelvin {
-                return Ok(next);
-            }
-            kelvin = next;
         }
-        Ok(kelvin)
+        Err(CaloricError::NoConvergence)
     }
 }

@@ -43,12 +43,16 @@ pub struct Regeneration {
     pub reboiler_k: f64,
 }
 
-struct Stage {
-    kelvin: f64,
-    pascal: f64,
-    loading: Loading,
+/// One stage of a regenerator: the solvent that leaves it and the vapor that rises from it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Stage {
+    pub kelvin: f64,
+    pub pascal: f64,
+    pub loading: Loading,
     /// Steam that leaves upward, mol per kg of unloaded solution.
-    steam: f64,
+    pub steam: f64,
+    /// Mole fraction of hydrogen sulfide in the vapor, at equilibrium with the solvent.
+    pub h2s: f64,
 }
 
 impl Stripper {
@@ -77,6 +81,22 @@ impl Stripper {
         rich: &RichSolvent,
         heat_j_kg: f64,
     ) -> Result<Regeneration, AmineModelError> {
+        let stages = self.regenerate_by_stage(rich, heat_j_kg)?;
+        let (bottom, top) = (stages[0], stages[stages.len() - 1]);
+        Ok(Regeneration {
+            lean: bottom.loading,
+            reflux_kg_kg: top.steam * WATER_KG_MOL,
+            top_k: top.kelvin,
+            reboiler_k: bottom.kelvin,
+        })
+    }
+
+    /// The same answer on every stage: the reboiler first, then upward.
+    pub fn regenerate_by_stage(
+        &self,
+        rich: &RichSolvent,
+        heat_j_kg: f64,
+    ) -> Result<Vec<Stage>, AmineModelError> {
         self.check(rich, heat_j_kg)?;
         let (solvent, feed) = (rich.solvent, rich.loading);
         let (amine, water) = (solvent.amine_mol_kg(), solvent.water_mol_kg());
@@ -97,6 +117,7 @@ impl Stripper {
                         co2: (feed.co2 * (0.1 + 0.9 * up)).max(1e-12), // numbers: solver
                     },
                     steam: 0.1 * water,
+                    h2s: 0.0,
                 })
             })
             .collect::<Result<_, AmineModelError>>()?;
@@ -127,6 +148,7 @@ impl Stripper {
                 here.kelvin += 0.7 * warmer; // numbers: solver
                 // Far from the solution the gases may claim more than the whole pressure.
                 let left = (here.pascal - at.h2s_pa - at.co2_pa).max(0.1 * here.pascal);
+                here.h2s = at.h2s_pa / here.pascal;
                 let carried = here.steam / (left * amine);
                 volatility[0][i] = carried * at.h2s_pa / here.loading.h2s;
                 volatility[1][i] = carried * at.co2_pa / here.loading.co2;
@@ -174,7 +196,14 @@ impl Stripper {
                 stages[i].steam *= 1.0 + step * change;
             }
             if moved < TOLERANCE {
-                return self.finish(&stages, solvent);
+                for stage in &stages {
+                    solvent.check_state(stage.kelvin, stage.loading)?;
+                    // numbers: solver
+                    if stage.steam <= 1.001e-3 * water {
+                        return Err(AmineModelError::NoSteam);
+                    }
+                }
+                return Ok(stages);
             }
             if moved > before {
                 step = (0.8 * step).max(0.05); // numbers: solver
@@ -182,23 +211,5 @@ impl Stripper {
             before = moved;
         }
         Err(AmineModelError::NoConvergence { residual: before })
-    }
-
-    fn finish(&self, stages: &[Stage], solvent: Solvent) -> Result<Regeneration, AmineModelError> {
-        let water = solvent.water_mol_kg();
-        for stage in stages {
-            solvent.check_state(stage.kelvin, stage.loading)?;
-            // numbers: solver
-            if stage.steam <= 1.001e-3 * water {
-                return Err(AmineModelError::NoSteam);
-            }
-        }
-        let (bottom, top) = (&stages[0], &stages[stages.len() - 1]);
-        Ok(Regeneration {
-            lean: bottom.loading,
-            reflux_kg_kg: top.steam * WATER_KG_MOL,
-            top_k: top.kelvin,
-            reboiler_k: bottom.kelvin,
-        })
     }
 }

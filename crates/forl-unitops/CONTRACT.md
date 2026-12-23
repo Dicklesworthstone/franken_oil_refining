@@ -784,10 +784,16 @@ stage and carbon dioxide reacts at a finite rate, and closes the circuit with th
   dioxide over DEA, 1.15 and 1.4 over MDEA (the exponential of the mean |ln|). Below a hydrogen sulfide loading of 0.02 it
   gives about six tenths of the measured pressure over DEA.
 - **Range.** 298 to 409 K, 5 to 52 wt% DEA or 10 to 51 wt% MDEA, and up to 0.8 moles of gas per mole of amine. Outside it
-  refuses 106; a solution that does not close refuses 107; an impossible size refuses 902.
+  refuses 106; a solution that does not close refuses 107; an impossible size refuses 902. The absorber checks this on every
+  stage and not for the lean solvent that enters. The Signalta plant's came in at 296.5 K, and only the heat of the little acid
+  left in it is read there.
 - **Fitted to a unit.** An absorber has one carbon dioxide rate. A regenerator has one carbon dioxide efficiency and, if its
   reflux was measured, the share of the steam's heat that never reaches the solvent. Both have one amount of acid that the
   regenerator cannot drive off.
+
+`Contactor::absorb_by_stage` and `Stripper::regenerate_by_stage` give the same answers with the temperature, the loading and the
+hydrogen sulfide in the gas on every stage. Each stage closes its own balance of gas and heat within 1e-7. No plant has measured
+these places.
 
 The absorber's stages are solved by an elimination that adds and never subtracts, so a gas with 4.5% of hydrogen sulfide
 washed down to one part in a million keeps its last digits. In a tall column that gas ends in equilibrium with the lean solvent, and

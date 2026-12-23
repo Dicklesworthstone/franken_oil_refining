@@ -4,7 +4,7 @@ mod plant;
 
 use std::collections::BTreeSet;
 
-const KINDS: [&str; 8] = [
+const KINDS: [&str; 9] = [
     "measured",
     "design",
     "correlation",
@@ -13,6 +13,7 @@ const KINDS: [&str; 8] = [
     "simulated by the authors",
     "fitted by the authors",
     "entered by the authors in a simulator",
+    "default of the authors' simulator",
 ];
 
 #[test]

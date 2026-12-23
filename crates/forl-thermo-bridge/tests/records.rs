@@ -416,6 +416,16 @@ fn a_temperature_is_found_from_the_enthalpy() {
         let found = find(at(kelvin), [300.0, 700.0]).unwrap();
         assert!((found - kelvin).abs() < 1e-6, "{found}");
     }
+    // Loops around this search compare its answers with each other, so it must be as sharp as the enthalpy allows, wherever
+    // the search begins. Until RC-33.7 it could be off by 7e-8 K.
+    let mut worst: f64 = 0.0;
+    for i in 0..=800 {
+        let kelvin = 300.0 + 0.5 * f64::from(i);
+        for range in [[300.0, 700.0], [kelvin, 700.0], [300.0, kelvin]] {
+            worst = worst.max((find(at(kelvin), range).unwrap() - kelvin).abs());
+        }
+    }
+    assert!(worst < 1e-10, "{worst:.1e} K");
     let outside = find(at(650.0), [300.0, 600.0]);
     assert_eq!(outside, Err(CaloricError::OutsideDomain));
 }

@@ -182,6 +182,11 @@ tests = ["forl-unitops/plant_furnace"]
 bead = "RC-33.12"
 tests = ["forl-flowsheet/published_units"]
 
+# RC-33.7 writes the refinery's state for the 3D scene. The test holds the format's promises to its reader.
+[[target_override]]
+bead = "RC-33.7"
+tests = ["forl-flowsheet/plant_state"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

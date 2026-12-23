@@ -61,6 +61,16 @@ pub struct Absorption {
     pub rich_k: f64,
 }
 
+/// What leaves one stage: the gas upward and the solvent downward, at one temperature.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct StageOutlet {
+    pub kelvin: f64,
+    /// Mole fractions of the gas.
+    pub h2s: f64,
+    pub co2: f64,
+    pub loading: Loading,
+}
+
 impl Contactor {
     fn check(&self, gas: &SourGas, lean: &LeanSolvent) -> Result<(), AmineModelError> {
         let positive = |v: f64| v.is_finite() && v > 0.0;
@@ -94,6 +104,23 @@ impl Contactor {
     }
 
     pub fn absorb(&self, gas: &SourGas, lean: &LeanSolvent) -> Result<Absorption, AmineModelError> {
+        let stages = self.absorb_by_stage(gas, lean)?;
+        let (top, bottom) = (stages[0], stages[stages.len() - 1]);
+        Ok(Absorption {
+            h2s: top.h2s,
+            co2: top.co2,
+            rich: bottom.loading,
+            gas_out_k: top.kelvin,
+            rich_k: bottom.kelvin,
+        })
+    }
+
+    /// The same answer on every stage, from the top downward.
+    pub fn absorb_by_stage(
+        &self,
+        gas: &SourGas,
+        lean: &LeanSolvent,
+    ) -> Result<Vec<StageOutlet>, AmineModelError> {
         self.check(gas, lean)?;
         let n = self.stages.len();
         let solvent = lean.solvent;
@@ -216,24 +243,22 @@ impl Contactor {
                 kelvin[i] += step * change;
             }
             if moved < TOLERANCE {
-                let whole = 1.0 + rising[0][0] + rising[1][0];
-                for i in 0..n {
-                    let loading = Loading {
-                        h2s: held[0][i],
-                        co2: held[1][i],
-                    };
-                    solvent.check_state(kelvin[i], loading)?;
-                }
-                return Ok(Absorption {
-                    h2s: rising[0][0] / whole,
-                    co2: rising[1][0] / whole,
-                    rich: Loading {
-                        h2s: held[0][n - 1],
-                        co2: held[1][n - 1],
-                    },
-                    gas_out_k: kelvin[0],
-                    rich_k: kelvin[n - 1],
-                });
+                return (0..n)
+                    .map(|i| {
+                        let whole = 1.0 + rising[0][i] + rising[1][i];
+                        let loading = Loading {
+                            h2s: held[0][i],
+                            co2: held[1][i],
+                        };
+                        solvent.check_state(kelvin[i], loading)?;
+                        Ok(StageOutlet {
+                            kelvin: kelvin[i],
+                            h2s: rising[0][i] / whole,
+                            co2: rising[1][i] / whole,
+                            loading,
+                        })
+                    })
+                    .collect();
             }
             // Shorter steps after a pass that went the wrong way, and longer ones again while all goes well. A rough start
             // must not leave the rest of the way to be crawled.

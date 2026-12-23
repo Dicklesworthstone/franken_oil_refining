@@ -341,7 +341,7 @@ and its regenerator through `forl_unitops::network::published`. Each has the siz
 read from `tests/fixtures/plant/figures.tsv`, and none takes a rate, a conversion or an equilibrium line from the caller. The
 amine columns get a gas ten times richer in hydrogen sulfide than their plant's; `docs/twin.md` says what is compared with a
 plant and what is not. The
-units that join them are invented and listed in the example's module `joints`. Three recycles settle in 216 passes.
+units that join them are invented and listed in the example's module `joints`. Three recycles settle in 209 passes.
 
 `tests/published_units.rs` solves each unit once more by calling its model directly, and compares: the reactors' species
 agree to the micromole, except methane and hydrogen, which take up the rounding of the others, the hydrotreater to a
@@ -352,6 +352,24 @@ their constants from the caller, test the network's bookkeeping and describe no 
 
     cargo test --locked -p forl-flowsheet --test published_units -- --nocapture
     scripts/e2e/rc_33_published_refinery.sh OUT
+
+## The state of that refinery, for a 3D scene (RC-33.7)
+
+`examples/plant_state.rs` runs the same refinery for 24 hours, with a fifth of a percent less diesel in each, and prints every
+stream, unit and place inside a unit as one row of text. The head of the example describes the format, version 1. A change that
+breaks a reader needs a new version.
+
+- **Amounts and joules are the ledger's own**, printed without rounding, so a reader can add them up exactly.
+- **Every row names its source**: a model, a row of `figures.tsv`, or `invented`. A model's row has its level from
+  `docs/twin.md`.
+- **An empty value was not computed.** Nothing is filled in.
+- **Every hour is a steady state of its own**, solved from nothing. The hours can run in any order.
+
+A place inside the reformer comes from the whole train up to that place. A bed cannot be run by itself, since its rates go by
+the oil that entered the first one.
+
+    cargo test --locked -p forl-flowsheet --test plant_state
+    scripts/e2e/rc_33_state.sh OUT
 
 ## Physical hydrogen-to-product campaigns
 
