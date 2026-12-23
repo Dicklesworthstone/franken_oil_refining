@@ -1,0 +1,137 @@
+# command: cargo test -p forl-flowsheet --test condenser
+# revision: 4cd4ab421de549279538293b2c7fb698d49936d5; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 7.90s
+     Running tests/condenser.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/8b8762203bd981fa/out/condenser-8b8762203bd981fa)
+
+running 5 tests
+test a_condenser_answers_as_physics_asks ... ok
+test forl_gives_the_posted_forecast_and_its_heat_balances ... number SC-cal:1 warm 32.27 35.0568 35.056
+number SC-cal:1 steam 268.2 311.0057 311
+number SC-cal:2 warm 32.6 35.0288 35.028
+number SC-cal:2 steam 250.33 343.0715 343.1
+number SC-cal:3 warm 53.05 54.3896 54.389
+number SC-cal:3 steam 270.6 285.3619 285.5
+number SC-cal:4 warm 53.4 54.9854 54.985
+number SC-cal:4 steam 253.5 314.9034 315
+number SC-cal:5 warm 32.48 35.1860 35.185
+number SC-cal:5 steam 186.5 250.7044 250.7
+number SC-cal:6 warm 31.18 34.9163 34.915
+number SC-cal:6 steam 317.6 409.3875 409.4
+number SC-cal:7 warm 51.91 54.6484 54.648
+number SC-cal:7 steam 196 280.0222 280.1
+number SC-cal:8 warm 53.64 55.2089 55.208
+number SC-cal:8 steam 327.72 329.0565 329.2
+number SC-cal:9 warm 42.11 43.2003 43.2
+number SC-cal:9 steam 194.82 209.4091 209.4
+number SC-cal:10 warm 42 43.6843 43.683
+number SC-cal:10 steam 304.18 323.8132 323.8
+number SC-cal:11 warm 41.74 42.9774 42.977
+number SC-cal:11 steam 200.15 240.4491 240.5
+number SC-cal:12 warm 42.26 44.1011 44.1
+number SC-cal:12 steam 306.15 373.9973 374.1
+number SC-cal:13 warm 41.85 43.3201 43.319
+number SC-cal:13 steam 249.95 283.3304 283.4
+number SC-cal:14 warm 42.1 43.6378 43.637
+number SC-cal:14 steam 256.44 292.5245 292.6
+number SC-cal:15 warm 42.13 43.6472 43.646
+number SC-cal:15 steam 254.33 292.7875 292.8
+number SC-cal:16 warm 39.35 40.7767 40.776
+number SC-cal:16 steam 118.14 137.6081 137.6
+number SC-val:1 warm 32.39 35.1691 35.168
+number SC-val:1 steam 205.61 277.1053 277.1
+number SC-val:2 warm 32.3 35.0376 35.037
+number SC-val:2 steam 266.93 310.6670 310.7
+number SC-val:3 warm 38.24 42.2795 42.279
+number SC-val:3 steam 212.22 356.0601 356.1
+number SC-val:4 warm 37.9 42.2433 42.243
+number SC-val:4 steam 209.4 376.9911 377
+number SC-val:5 warm 38.53 42.4066 42.406
+number SC-val:5 steam 235.36 380.5171 380.6
+number SC-val:6 warm 36.8 42.1217 42.121
+number SC-val:6 steam 219.49 435.4188 435.5
+number SC-val:7 warm 38.25 42.1799 42.179
+number SC-val:7 steam 231.26 374.7430 374.8
+number SC-val:8 warm 38.11 42.1786 42.178
+number SC-val:8 steam 216.7 375.1062 375.1
+number SC-val:9 warm 40.2 42.5137 42.513
+number SC-val:9 steam 269.14 358.2738 358.3
+number SC-val:10 warm 38.83 42.3789 42.378
+number SC-val:10 steam 221.89 361.8012 361.8
+number SC-val:11 warm 40.44 42.5746 42.574
+number SC-val:11 steam 220.82 301.9675 302
+number SC-val:12 warm 40.69 42.7139 42.713
+number SC-val:12 steam 333.48 396.7765 396.8
+number SC-val:13 warm 47.13 48.5839 48.583
+number SC-val:13 steam 191.75 239.1873 239.2
+number SC-val:14 warm 51.22 55.6241 55.623
+number SC-val:14 steam 232.7 305.2639 305.4
+number SC-val:15 warm 52.7 55.4165 55.416
+number SC-val:15 steam 239.12 342.3250 342.4
+number CC-val:1 warm 33.4001939864208 35.3036 35.303
+number CC-val:1 steam 224.076934441763 297.1371 297.1
+number CC-val:2 warm 34.0130934532735 36.5740 36.573
+number CC-val:2 steam 276.536959126376 367.7435 367.7
+number CC-val:3 warm 33.2512325116592 35.2896 35.289
+number CC-val:3 steam 217.364415451024 295.5776 295.6
+number CC-val:4 warm 34.206161806209 36.4042 36.404
+number CC-val:4 steam 263.510628603335 359.0111 359
+number CC-val:5 warm 34.4428809325562 36.2943 36.294
+number CC-val:5 steam 258.600484001078 338.7831 338.8
+number CC-val:6 warm 35.3015325670498 37.3693 37.369
+number CC-val:6 steam 270.261572979005 374.3728 374.4
+number CC-val:7 warm 40.276425631981 41.6516 41.651
+number CC-val:7 steam 200.822004346166 268.0557 268.1
+number CC-val:8 warm 35.7863609641385 38.2049 38.204
+number CC-val:8 steam 280.806774458608 390.5585 390.6
+number CC-val:9 warm 41.9747500806193 43.6438 43.643
+number CC-val:9 steam 214.037280746988 266.7395 266.8
+number CC-val:10 warm 39.9896034655118 42.2980 42.297
+number CC-val:10 steam 303.464303911118 368.4072 368.4
+number CC-val:11 warm 40.1031987205121 42.2550 42.254
+number CC-val:11 steam 219.734941770145 295.6713 295.7
+number CC-val:12 warm 39.5083277814792 41.8195 41.819
+number CC-val:12 steam 310.063340308731 372.1018 372.1
+number CC-val:13 warm 40.2650586701436 41.7084 41.708
+number CC-val:13 steam 211.182200105908 281.7655 281.8
+number CC-val:14 warm 36.7424377791959 38.7800 38.779
+number CC-val:14 steam 265.176333869338 348.5943 348.6
+number CC-val:15 warm 40.276425631981 41.6516 41.651
+number CC-val:15 steam 200.822004346166 268.0557 268.1
+number CC-val:16 warm 42.6523850328477 44.5112 44.51
+number CC-val:16 steam 245.83517905021 334.4500 334.5
+number CC-val:17 warm 33.7561434450326 35.7170 35.717
+number CC-val:17 steam 240.173450346453 315.1460 315.1
+number CC-val:18 warm 53.4965017491256 55.4063 55.405
+number CC-val:18 steam 262.62215853065 351.0082 351.1
+number CC-val:19 warm 34.1633091727071 36.3404 36.34
+number CC-val:19 steam 268.731484928019 353.8815 353.9
+number CC-val:20 warm 34.3243997404281 36.4685 36.468
+number CC-val:20 steam 262.587107229644 345.5547 345.6
+number CC-val:21 warm 50.1670781893004 53.6976 53.697
+number CC-val:21 steam 239.540016502322 392.6529 392.8
+number CC-val:22 warm 54.3365817091452 55.8733 55.872
+number CC-val:22 steam 274.686934396633 325.7080 325.8
+number CC-val:23 warm 51.374678724417 53.8548 53.854
+number CC-val:23 steam 229.925264742294 347.2670 347.4
+number CC-val:24 warm 51.3639623750734 53.4161 53.415
+number CC-val:24 steam 298.85148608979 389.7250 389.8
+second calculation apart by at most 0.0013 K and 0.03% of the coefficient
+ok
+test frankensims_own_laws_for_film_and_tube_agree ... FrankenSim's laws apart by at most 1.1e-5 for the film and 1.6e-7 for the tube
+ok
+test the_forecast_fails_as_the_documents_say ... verdict law 2.556 2.047 3.476 2.131 2.742
+verdict perfect 3.463 2.842 4.442 3.110 3.694
+verdict handbook 2.429 2.219 3.297 1.826 2.511
+verdict fitted 0.910 0.813 1.247 0.687 0.948
+verdict no_bundle 2.624
+verdict nusselt_bundle 2.333
+verdict no_fouling 2.689
+verdict 96_a_pass 3.229
+verdict entrance 2.598
+verdict plant_over_law 0.26 0.65
+ok
+test what_the_laws_do_not_cover_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+

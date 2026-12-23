@@ -1,0 +1,374 @@
+# command: cargo test -p forl-flowsheet --test cooling_tower
+# revision: 4cd4ab421de549279538293b2c7fb698d49936d5; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.25s
+     Running tests/cooling_tower.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/719f2a8d75d566dc/out/cooling_tower-719f2a8d75d566dc)
+
+running 10 tests
+test the_cold_water_of_a_later_campaign_is_missed ... verdict later:tower 1.3343
+verdict later:tower:mean -0.5408
+verdict later:constant-approach 9.6761
+verdict later:constant-effectiveness 6.4168
+verdict later:power-of-the-flow-ratio 1.9635
+verdict later:straight-line 4.8028
+verdict later:Merkel 1.3249
+verdict later:Lewis-factor-one 1.3477
+verdict later:curve-in-percent 3.3755
+verdict later:sea-level 1.3673
+verdict later:two-exponents 1.1874
+ok
+test the_cold_water_of_unseen_points_is_foretold ... verdict tower 0.6519
+verdict tower:mean 0.0981
+verdict constant-approach 8.9062
+verdict constant-effectiveness 6.5805
+verdict power-of-the-flow-ratio 1.9461
+verdict straight-line 5.5369
+verdict Merkel 0.6573
+verdict Lewis-factor-one 0.6532
+verdict curve-in-percent 2.2970
+verdict sea-level 0.6552
+verdict two-exponents 0.6224
+mean miss below 8 m3/h (14, -1.1037236251304547), from 8 to 16 (27, 0.702089920540398), above 20 (41, -0.04826860798099626)
+verdict known 0.6323
+ok
+test the_consumed_water_is_foretold_by_a_small_margin ... verdict consumed:sum -5.7819
+verdict consumed 12.4940
+verdict consumed:all-heat-evaporates 16.1332
+verdict later:consumed:sum -1.1440
+verdict later:consumed 10.9489
+verdict later:consumed:all-heat-evaporates 16.7699
+verdict known:consumed:sum -9.7280
+verdict known:consumed 11.4781
+verdict known:consumed:all-heat-evaporates 6.1239
+ok
+test the_files_repeat_nineteen_points ... ok
+test the_fill_is_fitted_to_sixteen_points ... verdict fit 0.2481
+ok
+test the_fill_refuses_less_water_than_it_was_fitted_on ... verdict first:in-range 0.5091
+verdict first:below-range 1.2685
+verdict later:in-range 0.5215
+verdict later:below-range 3.3666
+ok
+test the_kernel_gives_the_posted_forecast ... number Exp2 1 cold 31.09 31.8592 31.8584
+number Exp2 1 consumed 122.1 104.2810 104.2793
+number Exp2 2 cold 33.002323 33.3751 33.3746
+number Exp2 2 consumed 126.1 113.0419 113.0407
+number Exp2 3 cold 31.92839 32.6983 32.6976
+number Exp2 3 consumed 134.8 115.1835 115.1818
+number Exp2 4 cold 33.680843 33.8516 33.8512
+number Exp2 4 consumed 165.2 142.3212 142.3198
+number Exp2 5 cold 29.25 27.8244 27.8229
+number Exp2 5 consumed 74.3 84.9163 84.9135
+number Exp2 6 cold 32.856262 32.9853 32.9848
+number Exp2 6 consumed 109.8 102.1193 102.1205
+number Exp2 7 cold 29.962204 29.0636 29.0625
+number Exp2 7 consumed 88.1 91.8571 91.8542
+number Exp2 8 cold 32.833466 32.9810 32.9806
+number Exp2 8 consumed 102.6 96.9325 96.9316
+number Exp2 9 cold 33.011696 33.3093 33.3087
+number Exp2 9 consumed 164.4 152.4279 152.4256
+number Exp2 10 cold 32.99 33.3422 33.3415
+number Exp2 10 consumed 135 125.4241 125.422
+number Exp2 11 cold 33.136223 33.4246 33.4237
+number Exp2 11 consumed 201.4 189.6822 189.6777
+number Exp2 12 cold 33.159546 33.5294 33.5287
+number Exp2 12 consumed 147.9 134.8483 134.8473
+number Exp2 13 cold 33.011772 33.2181 33.2174
+number Exp2 13 consumed 125.4 117.4263 117.4274
+number Exp2 14 cold 32.8402 33.4337 33.4328
+number Exp2 14 consumed 131.3 122.1629 122.1592
+number Exp2 15 cold 32.068317 32.9092 32.908
+number Exp2 15 consumed 143.9 123.3933 123.3948
+number Exp2 16 cold 30.764244 32.1751 32.1739
+number Exp2 16 consumed 141.7 116.8704 116.8657
+number Exp2 17 cold 32.96054 33.2436 33.2428
+number Exp2 17 consumed 118.4 111.0008 111.0063
+number Exp2 18 cold 32.901443 33.0822 33.0816
+number Exp2 18 consumed 129.2 120.7800 120.7784
+number Exp2 19 cold 32.741314 33.1958 33.1952
+number Exp2 19 consumed 122.8 109.9090 109.912
+number Exp2 20 cold 33.00524 33.4783 33.4775
+number Exp2 20 consumed 163 148.6407 148.6398
+number Exp2 21 cold 32.834026 32.8163 32.8159
+number Exp2 21 consumed 116.8 114.5568 114.5557
+number Exp2 22 cold 29.051792 27.4274 27.4263
+number Exp2 22 consumed 52.6 92.7300 92.7271
+number Exp2 23 cold 33.042923 33.7754 33.7741
+number Exp2 23 consumed 154.58 139.9156 139.9225
+number Exp2 24 cold 32.02076 32.6862 32.6853
+number Exp2 24 consumed 112.7 100.9276 100.9178
+number Exp2 25 cold 32.95937 33.2108 33.2098
+number Exp2 25 consumed 151.97 145.3071 145.3151
+number Exp2 26 cold 30.43 29.0520 29.051
+number Exp2 26 consumed 99.19 104.0200 104.0169
+number Exp2 27 cold 32.737453 33.3152 33.3142
+number Exp2 27 consumed 173.03 151.7393 151.7299
+number Exp2 28 cold 32.47818 33.0348 33.0338
+number Exp2 28 consumed 203.8 183.1181 183.1084
+number Exp2 29 cold 32.674976 33.1878 33.1868
+number Exp2 29 consumed 198.89 181.3300 181.3264
+number Exp2 30 cold 26.666267 26.2042 26.2017
+number Exp2 30 consumed 84.7 87.8701 87.8681
+number Exp2 31 cold 29.02115 29.5300 29.5291
+number Exp2 31 consumed 100.07 87.5057 87.5053
+number Exp2 32 cold 28.554108 27.9049 27.903
+number Exp2 32 consumed 106.2 104.0699 104.0658
+number Exp2 33 cold 30.531507 32.0656 32.0643
+number Exp2 33 consumed 146.73 118.1301 118.1334
+number Exp2 34 cold 28.576775 28.1627 28.1606
+number Exp2 34 consumed 101.19 100.2954 100.2917
+number Exp2 35 cold 29.73 28.4305 28.4298
+number Exp2 35 consumed 77.26 82.1153 82.1134
+number Exp2 36 cold 31.25 31.7478 31.7474
+number Exp2 36 consumed 108.88 96.9916 96.9904
+number Exp2 37 cold 32.98 32.8963 32.8961
+number Exp2 37 consumed 117.9 116.7567 116.7559
+number Exp2 38 cold 32.98 32.7508 32.7506
+number Exp2 38 consumed 115.29 118.7096 118.709
+number Exp2 39 cold 30.18 28.6585 28.6583
+number Exp2 39 consumed 71.62 82.6124 82.6112
+number Exp2 40 cold 30.950075 31.3907 31.3906
+number Exp2 40 consumed 110.45 95.0268 95.0263
+number Exp2 41 cold 33.183247 33.1672 33.1671
+number Exp2 41 consumed 117.12 116.9095 116.9089
+number Exp2 42 cold 31.86995 32.3424 32.3425
+number Exp2 42 consumed 87.11 71.5974 71.5974
+number Exp2 43 cold 32.864513 33.6081 33.6075
+number Exp2 43 consumed 116.9 100.8876 100.8861
+number Exp2 44 cold 32.73 32.4067 32.4066
+number Exp2 44 consumed 126.38 130.6983 130.6974
+number Exp2 45 cold 33.15 33.3097 33.3091
+number Exp2 45 consumed 217.14 206.1954 206.1914
+number Exp2 46 cold 33.32 33.1902 33.19
+number Exp2 46 consumed 101.87 114.7592 114.7584
+number Exp2 47 cold 32.89 32.7926 32.7923
+number Exp2 47 consumed 243.44 241.0153 241.0131
+number Exp2 48 cold 32.53 30.6966 30.6958
+number Exp2 48 consumed 61.93 80.5139 80.5114
+number Exp2 49 cold 33.07 32.9965 32.9961
+number Exp2 49 consumed 120.67 116.5492 116.5482
+number Exp2 50 cold 33.03 32.9842 32.984
+number Exp2 50 consumed 100.17 98.8651 98.8646
+number Exp2 51 cold 31.51 29.9326 29.9321
+number Exp2 51 consumed 81.83 91.4502 91.4484
+number Exp2 52 cold 31.55 29.4719 29.4712
+number Exp2 52 consumed 80.87 89.3561 89.3539
+number Exp2 53 cold 33.206524 33.0661 33.066
+number Exp2 53 consumed 120.57 113.9688 113.9683
+number Exp2 54 cold 33.04521 32.7868 32.7867
+number Exp2 54 consumed 207.88 209.6101 209.6092
+number Exp2 55 cold 33.102585 32.8700 32.87
+number Exp2 55 consumed 127.05 130.5980 130.5976
+number Exp2 56 cold 32.92176 32.6839 32.6838
+number Exp2 56 consumed 164.07 165.3002 165.2992
+number Exp2 57 cold 33.13428 32.9958 32.9955
+number Exp2 57 consumed 112.11 113.4836 113.4828
+number Exp2 58 cold 31.836632 31.6493 31.6494
+number Exp2 58 consumed 194.46 191.8770 191.8765
+number Exp2 59 cold 28.633156 28.7094 28.7099
+number Exp2 59 consumed 210.13 196.7758 196.7758
+number Exp2 60 cold 32.83928 32.4701 32.4702
+number Exp2 60 consumed 195.68 204.1462 204.1459
+number Exp2 61 cold 32.800865 32.4926 32.4926
+number Exp2 61 consumed 176.48 185.8793 185.8789
+number Exp2 62 cold 32.180763 32.0295 32.0295
+number Exp2 62 consumed 179.28 176.0451 176.0445
+number Exp2 63 cold 32.999557 32.6437 32.6437
+number Exp2 63 consumed 183.39 190.4019 190.4014
+number Exp2 64 cold 33.02204 32.6570 32.657
+number Exp2 64 consumed 166.13 172.4854 172.485
+number Exp2 65 cold 31.855556 31.6165 31.6166
+number Exp2 65 consumed 153.66 154.3879 154.3875
+number Exp2 66 cold 29.550362 29.5409 29.5411
+number Exp2 66 consumed 153.48 148.9045 148.9041
+number Exp2 67 cold 21.490007 21.5991 21.6019
+number Exp2 67 consumed 331.47 190.8161 190.8256
+number Exp2 68 cold 33.21627 32.8643 32.8644
+number Exp2 68 consumed 162.73 166.9811 166.9806
+number Exp2 69 cold 32.974182 32.8604 32.8599
+number Exp2 69 consumed 242.3 237.9005 237.8971
+number Exp2 70 cold 32.59619 32.4495 32.4495
+number Exp2 70 consumed 163.57 158.7355 158.7348
+number Exp2 71 cold 32.850525 32.5594 32.5594
+number Exp2 71 consumed 174.54 176.9992 176.9988
+number Exp2 72 cold 33.22643 33.2052 33.2045
+number Exp2 72 consumed 180.92 169.7247 169.7221
+number Exp2 73 cold 32.95835 33.0678 33.0669
+number Exp2 73 consumed 157.71 150.7863 150.7787
+number Exp2 74 cold 28.367462 27.9680 27.9661
+number Exp2 74 consumed 97.75 97.5926 97.5928
+number Exp2 75 cold 30.39 31.5836 31.5826
+number Exp2 75 consumed 121.76 96.4612 96.4608
+number Exp2 76 cold 31.89 32.9457 32.9449
+number Exp2 76 consumed 133.26 112.4759 112.4744
+number Exp2 77 cold 33.2 33.0201 33.0198
+number Exp2 77 consumed 173.85 172.3169 172.3154
+number Exp2 78 cold 27.93 27.8741 27.8736
+number Exp2 78 consumed 140.39 133.6976 133.6939
+number Exp2 79 cold 29.71 29.6354 29.6348
+number Exp2 79 consumed 114.53 111.0850 111.0827
+number Exp2 80 cold 31.72 31.7540 31.7537
+number Exp2 80 consumed 100.6 91.9532 91.9524
+number Exp2 81 cold 31 31.3418 31.3414
+number Exp2 81 consumed 102.2 96.5409 96.5399
+number Exp2 82 cold 31.17 31.1667 31.1663
+number Exp2 82 consumed 86.47 86.9919 86.9911
+number Exp2 83 cold 33.22 33.1996 33.199
+number Exp2 83 consumed 123.73 131.3243 131.322
+number Exp2 84 cold 31.91 32.4803 32.4796
+number Exp2 84 consumed 112.99 102.1984 102.197
+number Exp2 85 cold 33.75 34.0075 34.0069
+number Exp2 85 consumed 109.12 102.0536 102.0523
+number Exp2 86 cold 30.39 31.1503 31.1491
+number Exp2 86 consumed 94.38 80.8019 80.8033
+number Exp2 87 cold 31.82 31.8554 31.855
+number Exp2 87 consumed 90.46 85.9805 85.9798
+number Exp2 88 cold 31.84 32.2298 32.2287
+number Exp2 88 consumed 236.88 217.5686 217.5663
+number Exp2 89 cold 32.68 32.8304 32.8294
+number Exp2 89 consumed 210.53 201.5679 201.5714
+number Exp2 90 cold 26.63 27.7372 27.7356
+number Exp2 90 consumed 182.46 161.0805 161.0698
+number Exp2 91 cold 32.88 32.7159 32.7156
+number Exp2 91 consumed 174.54 175.5907 175.5891
+number Exp2 92 cold 31.4 32.5467 32.5457
+number Exp2 92 consumed 136.23 107.1821 107.1783
+number Exp2 93 cold 32.16 32.3182 32.3175
+number Exp2 93 consumed 109.28 101.1794 101.1789
+number Exp2 94 cold 31.29 31.4780 31.4774
+number Exp2 94 consumed 250.89 239.7849 239.7806
+number Exp2 95 cold 32.96 32.9187 32.9182
+number Exp2 95 consumed 251.5 242.9969 242.9939
+number Exp2 96 cold 28.495731 29.0597 29.0587
+number Exp2 96 consumed 232.84076 206.3352 206.3278
+number Exp2 97 cold 27.88 28.6140 28.6129
+number Exp2 97 consumed 130.01 114.4144 114.4098
+number Exp2 98 cold 32.80437 33.3770 33.3767
+number Exp2 98 consumed 156.58 133.7911 133.7899
+number Exp2 99 cold 32.98 33.5476 33.5472
+number Exp2 99 consumed 145.09 125.1679 125.1667
+number Exp2 100 cold 32.23 32.1338 32.1336
+number Exp2 100 consumed 88.48 90.2378 90.2373
+number Exp2 101 cold 32.34 32.4155 32.4151
+number Exp2 101 consumed 86.06 82.5785 82.5778
+number Exp2 102 cold 32.58 32.5536 32.5532
+number Exp2 102 consumed 84.52 84.3194 84.3187
+number Exp2 103 cold 31.54 32.4247 32.4237
+number Exp2 103 consumed 113.01 94.7661 94.7659
+number Exp2 104 cold 28.01 29.0374 29.0359
+number Exp2 104 consumed 113 96.0561 96.0575
+number Exp2 105 cold 32.55 33.6608 33.6597
+number Exp2 105 consumed 132.9 111.8259 111.8324
+number Exp2 106 cold 28.51 29.0019 29.0006
+number Exp2 106 consumed 193 175.7057 175.6987
+number Exp2 107 cold 29.17 30.1871 30.1855
+number Exp2 107 consumed 98.73 85.7188 85.7232
+number Exp2 108 cold 32.27 32.6767 32.6758
+number Exp2 108 consumed 128.1 111.9992 112.0023
+number Exp2 109 cold 32.85 33.6087 33.6077
+number Exp2 109 consumed 135.83 121.9499 121.9539
+number Exp2 110 cold 32.93 32.7608 32.7607
+number Exp2 110 consumed 265.62 258.3535 258.3522
+number Exp2 111 cold 29.31 29.4469 29.4471
+number Exp2 111 consumed 266.65 249.6622 249.6618
+number Exp2 112 cold 29.38 29.8292 29.829
+number Exp2 112 consumed 94.93 82.6046 82.604
+number Exp2 113 cold 30.51 30.6132 30.6129
+number Exp2 113 consumed 140 130.5636 130.5623
+number Exp2 114 cold 33.01 33.0509 33.0502
+number Exp2 114 consumed 288.29 272.5125 272.5074
+number Exp2 115 cold 31.99 32.1523 32.1516
+number Exp2 115 consumed 285.73 270.1563 270.1512
+number Exp3 1 cold 30.24 31.1463 31.1453
+number Exp3 1 consumed 127.68 106.2458 106.2461
+number Exp3 2 cold 31.93 32.5754 32.5747
+number Exp3 2 consumed 102.45 86.9732 86.9721
+number Exp3 3 cold 28 28.8037 28.8024
+number Exp3 3 consumed 141.43 123.0974 123.095
+number Exp3 4 cold 27.992208 28.3743 28.3739
+number Exp3 4 consumed 143.71 127.1533 127.1512
+number Exp3 5 cold 31.81 32.7826 32.7818
+number Exp3 5 consumed 142.11 119.4097 119.4077
+number Exp3 6 cold 33.03 33.5399 33.539
+number Exp3 6 consumed 134.58 119.6403 119.6406
+number Exp3 7 cold 30.89 32.2891 32.2879
+number Exp3 7 consumed 150.68 124.7959 124.7969
+number Exp3 8 cold 26.03 26.3544 26.3541
+number Exp3 8 consumed 221.52 205.1595 205.153
+number Exp3 9 cold 30.81 31.2700 31.2692
+number Exp3 9 consumed 123.87 104.8808 104.8794
+number Exp3 10 cold 26.98 27.3052 27.3052
+number Exp3 10 consumed 186.25 170.1187 170.1177
+number Exp3 11 cold 28.5 29.1849 29.1836
+number Exp3 11 consumed 196.83 177.8608 177.856
+number Exp3 12 cold 28.56 28.8807 28.8803
+number Exp3 12 consumed 248.94 229.7986 229.7947
+number Exp3 13 cold 33 33.3805 33.3795
+number Exp3 13 consumed 220.96 204.0588 204.0615
+number Exp3 14 cold 32.97436 32.9892 32.9884
+number Exp3 14 consumed 243.47 233.8559 233.8485
+number Exp3 15 cold 30.93 31.5290 31.5281
+number Exp3 15 consumed 216.2 196.1577 196.1531
+number Exp3 16 cold 31.53 31.8510 31.85
+number Exp3 16 consumed 227.01 211.1397 211.1383
+number Exp3 17 cold 33.01 33.0509 33.0502
+number Exp3 17 consumed 288.29 272.5125 272.5074
+number CC-val 1 cold 27.7784675072745 28.3743 28.3733
+number CC-val 1 consumed 95.3556128031037 83.0400 83.0381
+number CC-val 2 cold 27.5715142428787 28.3333 28.332
+number CC-val 2 consumed 108.219547226387 92.9606 92.96
+number CC-val 3 cold 27.9615589606927 28.0834 28.0826
+number CC-val 3 consumed 214.507033710859 185.6439 185.6401
+number CC-val 4 cold 27.5845719661337 27.8731 27.8721
+number CC-val 4 consumed 239.035324741298 221.7586 221.7523
+number CC-val 5 cold 24.9249791840133 24.6275 24.6274
+number CC-val 5 consumed 156.759557035804 153.3578 153.3518
+number CC-val 6 cold 24.0045977011494 23.9041 23.9042
+number CC-val 6 consumed 221.497919846743 183.1244 183.1186
+number CC-val 7 cold 35.0065255731923 34.3680 34.3674
+number CC-val 7 consumed 198.15304303351 211.1556 211.1519
+number CC-val 8 cold 27.9960023515578 27.8738 27.8738
+number CC-val 8 consumed 263.309141446208 238.3587 238.355
+number CC-val 10 cold 29.9736421192936 27.6559 27.6544
+number CC-val 10 consumed 95.0307064978341 109.1903 109.18
+number CC-val 11 cold 34.8831667333067 34.9571 34.9565
+number CC-val 11 consumed 148.312381127549 142.1896 142.1853
+number CC-val 12 cold 30.0970019986676 30.1746 30.1733
+number CC-val 12 consumed 162.426334576949 152.5023 152.4984
+number CC-val 13 cold 32.1489787049111 30.7426 30.7426
+number CC-val 13 consumed 151.106503520209 163.9001 163.8989
+number CC-val 14 cold 29.4344394809618 28.9450 28.9449
+number CC-val 14 consumed 160.707342722272 188.0142 188.0128
+number CC-val 15 cold 35.0065255731923 34.3680 34.3674
+number CC-val 15 consumed 198.15304303351 211.1556 211.1519
+number CC-val 16 cold 36.0523279063121 35.4039 35.4035
+number CC-val 16 consumed 194.34940445587 208.8728 208.871
+number CC-val 17 cold 27.9190476190474 28.0841 28.0828
+number CC-val 17 consumed 205.118796472663 191.4349 191.4303
+number CC-val 18 cold 39.5054972513743 37.7172 37.7163
+number CC-val 18 consumed 178.786580509745 186.0594 186.0547
+number CC-val 19 cold 27.4633841539613 27.7249 27.7241
+number CC-val 19 consumed 180.475254586354 164.4384 164.4353
+number CC-val 20 cold 27.957560025957 28.0252 28.0245
+number CC-val 20 consumed 166.437130045425 159.6081 159.6052
+number CC-val 21 cold 42.5937095825985 42.0165 42.0163
+number CC-val 21 consumed 211.329191181658 217.6266 217.6257
+number CC-val 22 cold 40.6434782608697 35.6004 35.5999
+number CC-val 22 consumed 138.377448275862 174.2512 174.2488
+number CC-val 23 cold 45.3974773917181 44.6922 44.6919
+number CC-val 23 consumed 233.661855592575 253.0449 253.0452
+number CC-val 24 cold 43.0526161081718 42.8749 42.8744
+number CC-val 24 consumed 237.834542857143 234.9486 234.9455
+largest differences [0.0028331512601766917, 0.010720547571992256, 0.007975683935239175]: K, l/h, K of the wet bulb
+ok
+test the_limits_are_those_of_the_physics ... Me 1: 9.020747671969161 K from the wet bulb
+Me 2: 4.790157667039864 K from the wet bulb
+Me 4: 1.6277686801203117 K from the wet bulb
+much fill: -0.26754702862359636 K from the wet bulb
+ok
+test water_and_heat_balance ... 75 of 188 points leave mist, the driest air leaves 0.63 full
+ok
+test what_the_tower_cannot_do_is_refused ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.17s
+

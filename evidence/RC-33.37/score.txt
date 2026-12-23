@@ -1,0 +1,13 @@
+Miss of the water's outlet temperature, K, root mean square of {'DC-val': 22, 'CC-val': 14, 'DC-val refused': 5, 'CC-val refused': 4} points
+law                  0.335   0.287   0.453   0.667
+with_the_air         0.409   0.375   0.318   0.809
+20_a_pass            0.336   0.285   0.438   0.668
+air_by_volume        0.362   0.265   0.412   0.668
+third_number         0.340   0.351   0.583   0.637
+constant_approach    4.724   6.019   6.920  10.275
+constant_share       2.075   2.815   2.521   2.623
+share_of_flows       0.344   0.370   0.883   0.675
+straight_line        0.985   1.557   2.987   4.328
+handbook             1.798   1.854   0.247   0.594
+the law in DC-val: mean +0.11 K, at most 0.64 K, 7.4% of the heat; the water cools by 1.6 to 8.9 K
+the law in CC-val: mean -0.07 K, at most 0.55 K, 8.5% of the heat; the water cools by 0.8 to 10.4 K

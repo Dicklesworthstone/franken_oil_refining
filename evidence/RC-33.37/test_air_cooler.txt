@@ -1,0 +1,84 @@
+# command: cargo test -p forl-flowsheet --test air_cooler
+# revision: 4cd4ab421de549279538293b2c7fb698d49936d5; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `test` profile [optimized + debuginfo] target(s) in 41.25s
+     Running tests/air_cooler.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/f389b339e1c2c2dd/out/air_cooler-f389b339e1c2c2dd)
+
+running 4 tests
+test a_cooler_answers_as_physics_asks ... ok
+test forl_gives_the_posted_forecast_and_its_heat_balances ... number DC-val:1 cold 32.9451720310766 33.1974 33.196
+number DC-val:2 cold 34.4447529150471 35.0849 35.083
+number DC-val:3 cold 31.8018596280749 31.9364 31.936
+number DC-val:4 cold 38.34 38.1346 38.134
+number DC-val:5 cold 34 34.0634 34.062
+number DC-val:6 cold 35.67 35.7366 35.736
+number DC-val:7 cold 30.8973362930078 30.2778 30.275
+number DC-val:8 cold 33.0614763552479 33.0953 33.094
+number DC-val:9 cold 31.23 31.4711 31.469
+number DC-val:10 cold 34.37 34.9900 34.989
+number DC-val:11 cold 32.85 32.5222 32.521
+number DC-val:12 cold 34.59 34.4668 34.466
+number DC-val:13 cold 34.24 34.6633 34.662
+number DC-val:14 cold 24.4 24.1900 24.187
+number DC-val:15 cold 40.2 40.2988 40.298
+number DC-val:16 cold 33.9 34.2510 34.249
+number DC-val:17 cold 33.94 33.9610 33.96
+number DC-val:18 cold 29.6 30.1750 30.172
+number DC-val:19 cold 36.1175456135967 36.1228 36.122
+number DC-val:20 cold 33.3 32.6075 32.606
+number DC-val:21 cold 25.2 24.9012 24.899
+number DC-val:22 cold 33.6 33.4110 33.411
+number DC-val:23 cold 33.8 33.5197 33.519
+number DC-val:24 cold 35.8384017758047 35.1963 35.196
+number DC-val:25 cold 33.7191645372743 34.0592 34.058
+number DC-val:26 cold 33.7 33.6785 33.677
+number DC-val:27 cold 27.5345913521619 27.8683 27.866
+number CC-val:1 cold 28.0478176527643 28.3245 28.323
+number CC-val:2 cold 27.4308845577211 27.4291 27.427
+number CC-val:5 cold 30.1364696086594 29.9894 29.989
+number CC-val:6 cold 31.1532567049808 31.0410 31.04
+number CC-val:8 cold 30.7817166372722 32.0661 32.066
+number CC-val:9 cold 36.9737826507579 36.7403 36.739
+number CC-val:10 cold 30.4785071642785 30.1211 30.118
+number CC-val:11 cold 38.8611755297882 38.9520 38.951
+number CC-val:12 cold 29.18254497002 29.1997 29.196
+number CC-val:13 cold 37.5135158626684 37.2011 37.201
+number CC-val:14 cold 34.1212507977027 34.4906 34.49
+number CC-val:16 cold 40.9415881176805 41.0677 41.067
+number CC-val:18 cold 50.5021489255373 49.9563 49.956
+number CC-val:19 cold 32.3125468632844 32.4396 32.439
+number CC-val:20 cold 31.2837118754055 31.4320 31.431
+number CC-val:21 cold 49.3058788947678 49.2434 49.243
+number CC-val:22 cold 50.4459270364817 50.0545 50.055
+number CC-val:24 cold 46.4482657260432 45.9576 45.957
+second calculation apart by at most 0.0037 K
+ok
+test the_forecast_holds_as_the_documents_say ... verdict fit 0.297
+verdict law 0.336 0.287 0.452 0.667
+verdict share_of_flows 0.344 0.370 0.883 0.675
+verdict straight_line 0.985 1.557 2.987 4.328
+verdict constant_share 2.075 2.815 2.521 2.623
+verdict constant_approach 4.724 6.019 6.920 10.275
+verdict handbook 1.798 1.854 0.247 0.594
+verdict with_the_air 0.409 0.375 0.318 0.809
+verdict 20_a_pass 0.336 0.285 0.438 0.668
+verdict air_by_volume 0.362 0.265 0.412 0.668
+verdict third_number 0.340 0.351 0.583 0.637
+ok
+test what_the_fit_does_not_cover_is_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+

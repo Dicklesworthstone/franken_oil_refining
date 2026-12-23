@@ -1,0 +1,53 @@
+# command: scripts/e2e/rc_33_air_cooler.sh OUT
+# revision: 4cd4ab421de549279538293b2c7fb698d49936d5; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 digest ok
+    6b25f2b580e2eb38d23af3a65ec60995c70571831961dbd8613b5a0761aec8c7  air_cooler_forecast.tsv
+2 second ok
+    law                misses DC-cal by 0.297 K with 37.6097 0.7866
+    with_the_air       misses DC-cal by 0.376 K with 47.6790 0.7887
+    20_a_pass          misses DC-cal by 0.299 K with 115.4905 0.7943
+    air_by_volume      misses DC-cal by 0.330 K with 37.7317 0.7943
+    third_number       misses DC-cal by 0.268 K with 38.5696 0.8788 -0.1784
+    constant_approach  misses DC-cal by 5.108 K with 12.1296
+    constant_share     misses DC-cal by 1.804 K with 0.2586
+    share_of_flows     misses DC-cal by 0.274 K with 0.5040 1.0469 -1.0673
+    straight_line      misses DC-cal by 0.671 K with 0.4159 0.1763 0.7608 -0.0812 0.2119
+    handbook           misses DC-cal by 1.655 K with nothing fitted
+    450 numbers of the posted forecast calculated again, 0 differ
+3 score  ok
+    Miss of the water's outlet temperature, K, root mean square of {'DC-val': 22, 'CC-val': 14, 'DC-val refused': 5, 'CC-val refused': 4} points
+    law                  0.335   0.287   0.453   0.667
+    with_the_air         0.409   0.375   0.318   0.809
+    20_a_pass            0.336   0.285   0.438   0.668
+    air_by_volume        0.362   0.265   0.412   0.668
+    third_number         0.340   0.351   0.583   0.637
+    constant_approach    4.724   6.019   6.920  10.275
+    constant_share       2.075   2.815   2.521   2.623
+    share_of_flows       0.344   0.370   0.883   0.675
+    straight_line        0.985   1.557   2.987   4.328
+    handbook             1.798   1.854   0.247   0.594
+    the law in DC-val: mean +0.11 K, at most 0.64 K, 7.4% of the heat; the water cools by 1.6 to 8.9 K
+    the law in CC-val: mean -0.07 K, at most 0.55 K, 8.5% of the heat; the water cools by 0.8 to 10.4 K
+4 after  ok
+    DC-val: when its points are drawn again, the law is nearer than the share that follows both flows in 59% of the draws
+    CC-val: when its points are drawn again, the law is nearer than the share that follows both flows in 90% of the draws
+5 test   ok
+    running 4 tests
+    test a_cooler_answers_as_physics_asks ... ok
+    second calculation apart by at most 0.0037 K
+    ok
+    test the_forecast_holds_as_the_documents_say ... verdict fit 0.297
+    verdict law 0.336 0.287 0.452 0.667
+    verdict share_of_flows 0.344 0.370 0.883 0.675
+    verdict straight_line 0.985 1.557 2.987 4.328
+    verdict constant_share 2.075 2.815 2.521 2.623
+    verdict constant_approach 4.724 6.019 6.920 10.275
+    verdict handbook 1.798 1.854 0.247 0.594
+    verdict with_the_air 0.409 0.375 0.318 0.809
+    verdict 20_a_pass 0.336 0.285 0.438 0.668
+    verdict air_by_volume 0.362 0.265 0.412 0.668
+    verdict third_number 0.340 0.351 0.583 0.637
+    ok
+    test what_the_fit_does_not_cover_is_refused ... ok
+    test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+# exit: 0
