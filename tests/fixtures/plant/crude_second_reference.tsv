@@ -1,0 +1,160 @@
+case	quantity	stage	value
+as_printed	kelvin	0	313.300000
+as_printed	liquid_kg_h	0	70447.4151
+as_printed	vapor_kg_h	0	1013.2020
+as_printed	kelvin	1	380.471230
+as_printed	liquid_kg_h	1	434444.6074
+as_printed	vapor_kg_h	1	71460.6171
+as_printed	kelvin	2	400.703995
+as_printed	liquid_kg_h	2	484433.5907
+as_printed	vapor_kg_h	2	149608.4023
+as_printed	kelvin	3	421.164188
+as_printed	liquid_kg_h	3	514332.3089
+as_printed	vapor_kg_h	3	199597.3857
+as_printed	kelvin	4	459.302096
+as_printed	liquid_kg_h	4	159889.0598
+as_printed	vapor_kg_h	4	229496.1038
+as_printed	kelvin	5	477.918026
+as_printed	liquid_kg_h	5	174098.7642
+as_printed	vapor_kg_h	5	248555.8200
+as_printed	kelvin	6	486.539828
+as_printed	liquid_kg_h	6	180652.0622
+as_printed	vapor_kg_h	6	262765.5244
+as_printed	kelvin	7	491.111993
+as_printed	liquid_kg_h	7	183431.1318
+as_printed	vapor_kg_h	7	269318.8223
+as_printed	kelvin	8	493.924854
+as_printed	liquid_kg_h	8	184672.3438
+as_printed	vapor_kg_h	8	272097.8920
+as_printed	kelvin	9	495.855936
+as_printed	liquid_kg_h	9	185258.2440
+as_printed	vapor_kg_h	9	273339.1039
+as_printed	kelvin	10	497.284737
+as_printed	liquid_kg_h	10	185507.5359
+as_printed	vapor_kg_h	10	273925.0042
+as_printed	kelvin	11	498.408453
+as_printed	liquid_kg_h	11	421129.4683
+as_printed	vapor_kg_h	11	274174.2961
+as_printed	kelvin	12	502.385488
+as_printed	liquid_kg_h	12	437064.1616
+as_printed	vapor_kg_h	12	335057.3559
+as_printed	kelvin	13	504.139963
+as_printed	liquid_kg_h	13	442803.3523
+as_printed	vapor_kg_h	13	350992.0493
+as_printed	kelvin	14	505.354025
+as_printed	liquid_kg_h	14	445303.7477
+as_printed	vapor_kg_h	14	356731.2399
+as_printed	kelvin	15	506.595141
+as_printed	liquid_kg_h	15	271021.9550
+as_printed	vapor_kg_h	15	359231.6354
+as_printed	kelvin	16	507.649693
+as_printed	liquid_kg_h	16	270587.9068
+as_printed	vapor_kg_h	16	359688.7151
+as_printed	kelvin	17	508.753056
+as_printed	liquid_kg_h	17	269390.1683
+as_printed	vapor_kg_h	17	359254.6670
+as_printed	kelvin	18	510.090790
+as_printed	liquid_kg_h	18	267186.8203
+as_printed	vapor_kg_h	18	358056.9284
+as_printed	kelvin	19	511.894142
+as_printed	liquid_kg_h	19	263400.5695
+as_printed	vapor_kg_h	19	355853.5805
+as_printed	kelvin	20	514.518107
+as_printed	liquid_kg_h	20	257048.0823
+as_printed	vapor_kg_h	20	352067.3297
+as_printed	kelvin	21	518.531991
+as_printed	liquid_kg_h	21	246827.5989
+as_printed	vapor_kg_h	21	345714.8425
+as_printed	kelvin	22	524.962933
+as_printed	liquid_kg_h	22	233440.2720
+as_printed	vapor_kg_h	22	324564.5136
+as_printed	kelvin	23	534.518912
+as_printed	liquid_kg_h	23	179817.5561
+as_printed	vapor_kg_h	23	311177.1868
+as_printed	kelvin	24	545.672909
+as_printed	liquid_kg_h	24	160992.9815
+as_printed	vapor_kg_h	24	296669.6081
+as_printed	kelvin	25	559.014768
+as_printed	liquid_kg_h	25	92690.6260
+as_printed	vapor_kg_h	25	277845.0335
+as_printed	kelvin	26	591.878338
+as_printed	liquid_kg_h	26	195332.2166
+as_printed	vapor_kg_h	26	209542.6779
+as_printed	kelvin	27	590.563568
+as_printed	liquid_kg_h	27	190844.0350
+as_printed	vapor_kg_h	27	19848.3504
+as_printed	kelvin	28	589.935770
+as_printed	liquid_kg_h	28	188790.2746
+as_printed	vapor_kg_h	28	15360.1689
+as_printed	kelvin	29	589.326458
+as_printed	liquid_kg_h	29	186863.2887
+as_printed	vapor_kg_h	29	13306.4085
+as_printed	kelvin	30	588.393885
+as_printed	liquid_kg_h	30	183956.2311
+as_printed	vapor_kg_h	30	11379.4225
+as_printed	kelvin	31	586.463325
+as_printed	liquid_kg_h	31	175483.8662
+as_printed	vapor_kg_h	31	8472.3649
+as_printed	kelvin	32	519.710283
+as_printed	liquid_kg_h	32	36457.8633
+as_printed	vapor_kg_h	32	10929.8454
+as_printed	kelvin	33	516.908706
+as_printed	liquid_kg_h	33	35210.0180
+as_printed	vapor_kg_h	33	8272.5715
+as_printed	kelvin	34	514.554688
+as_printed	liquid_kg_h	34	34232.6012
+as_printed	vapor_kg_h	34	7024.7262
+as_printed	kelvin	35	511.988025
+as_printed	liquid_kg_h	35	33223.0904
+as_printed	vapor_kg_h	35	6047.3094
+as_printed	kelvin	36	508.492094
+as_printed	liquid_kg_h	36	31909.5218
+as_printed	vapor_kg_h	36	5037.7986
+as_printed	kelvin	37	502.335427
+as_printed	liquid_kg_h	37	28185.2918
+as_printed	vapor_kg_h	37	3724.2300
+as_printed	light_kg_h	-	36014.2746
+as_printed	kerosene_kg_h	-	51639.2835
+as_printed	gas_oil_kg_h	-	28185.2918
+as_printed	top_pumparound_gj_h	-	53.402873
+as_printed	middle_pumparound_gj_h	-	17.928996
+guess	celsius	1	70.0913
+guess	celsius	3	129.9739
+guess	celsius	22	248.9293
+guess	celsius	31	338.0000
+one factor per crude	celsius	1	107.233203
+one factor per crude	celsius	3	148.060191
+one factor per crude	celsius	22	251.849472
+one factor per crude	celsius	31	313.229465
+basrah 0.4	celsius	1	105.417133
+basrah 0.4	celsius	3	146.447655
+basrah 0.4	celsius	22	246.558634
+basrah 0.4	celsius	31	307.061206
+basrah 0.6	celsius	1	109.008410
+basrah 0.6	celsius	3	150.144393
+basrah 0.6	celsius	22	257.524485
+basrah 0.6	celsius	31	318.995693
+pumparounds measured hot	celsius	1	107.081973
+pumparounds measured hot	celsius	3	149.474294
+pumparounds measured hot	celsius	22	251.822295
+pumparounds measured hot	celsius	31	313.316810
+10 m3/h of gas oil to tray 21	celsius	1	107.294040
+10 m3/h of gas oil to tray 21	celsius	3	147.760478
+10 m3/h of gas oil to tray 21	celsius	22	251.700082
+10 m3/h of gas oil to tray 21	celsius	31	313.311897
+steam to the kerosene	celsius	1	102.577432
+steam to the kerosene	celsius	3	141.615532
+steam to the kerosene	celsius	22	252.015205
+steam to the kerosene	celsius	31	313.498791
+efficiency 0.7	celsius	1	96.582300
+efficiency 0.7	celsius	3	139.853895
+efficiency 0.7	celsius	22	252.724224
+efficiency 0.7	celsius	31	312.553157
+feed 10 K cooler	celsius	1	107.115898
+feed 10 K cooler	celsius	3	146.641088
+feed 10 K cooler	celsius	22	249.610741
+feed 10 K cooler	celsius	31	309.099670
+feed 10 K hotter	celsius	1	107.386090
+feed 10 K hotter	celsius	3	149.335216
+feed 10 K hotter	celsius	22	253.805896
+feed 10 K hotter	celsius	31	316.727560

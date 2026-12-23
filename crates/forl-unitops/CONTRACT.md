@@ -1003,9 +1003,10 @@ recoveries that the caller supplies, books salts and traces in whole numbers, an
 - **Left out.** Heat lost through the wall, entrained liquid, and cracking in the furnace. The condenser always leaves some gas: one so cold that
   everything turns liquid is not covered, and refuses 107.
 
-What it does at a real tower stands under "Checks against operating plants".
+What it does at two real towers stands under "Checks against operating plants".
 
     cargo test --locked -p forl-unitops --test plant_crude_tower -- --nocapture
+    cargo test --locked -p forl-unitops --test plant_crude_second -- --nocapture
 
 ### The densities of the cuts (RC-33.20)
 
@@ -1637,6 +1638,16 @@ The limits:
   - The authors' own simulation comes within 2 K of the products' temperatures. It was given the 95% points, so it does not predict them.
   - `crude::tower` has 24 to 28% more vapor between the trays than that simulation (`plant_crude_state.rs`). Nobody measured these flows. More heat of
     vaporization closes part of the gap and leaves the misses as they are, so the plant's record cannot decide between the two.
+- The crude tower at the second refinery (RC-33.25), Salahaldin 1 at Baiji, with nothing changed for it:
+  - It misses four measured trays by 12.0 K, root mean square. A guess without a tower misses by 30.7, a copy of the first refinery's tower by 22.1, the authors' own
+    simulation by 12.2. The rule on the bead allowed 15 and asked for less than both rivals.
+  - The top tray is 14 K too cold, tray 22 18 K too cold, tray 3 8 K too hot, and the bottom 0.1 K off.
+  - The blend is the authors' trial and not a measurement. With 40% Basrah crude instead of 50% the miss is 14.7 K, with 60% 10.4. Ajeel's laboratory stopped at 300 °C;
+    its rest boils like Kirkuk's here.
+  - A tray efficiency of 0.7 gives 15.03 K, a hair beyond the rule.
+  - The condenser stands at the top tray's 120 kPa. The plant prints 110 for it, and with that the miss is 10.9 K (computed by the second solver only).
+  - Products and pumparounds are printed by volume. `tests/crude_second/mod.rs` repeats the tower until each has its printed volume at 60 °F and each pumparound its
+    printed temperature of return.
 - The sour water strippers:
   - Hydrogen sulfide is missed by typical factors of 970 at the open towers and 2,396 at those with a condenser, where the same share for all gives 16. Towers 47 and 22B make
     most of that: the column leaves practically none and the plant left 5 and 0.1 ppm. At towers 13B, 14, 22A and 22C it leaves 27 to 130 times too much.

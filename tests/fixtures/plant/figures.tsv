@@ -1232,6 +1232,68 @@ crude-column/radu-simulated	tray_20_liquid_share	0.208	1	simulated by the author
 crude-column/radu-simulated	tray_25_liquid_share	0.164	1	simulated by the authors	radu-2022	image 7
 crude-column/radu-simulated	tray_34_liquid_share	0.115	1	simulated by the authors	radu-2022	image 7
 crude-column/radu-simulated	tray_35_liquid_share	0.093	1	simulated by the authors	radu-2022	image 7
+crude-column/baiji-kirkuk	density	849.08	kg/m3	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_1_percent	-37.69	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_5_percent	10.63	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_10_percent	76.78	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_30_percent	183.56	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_50_percent	298.46	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_70_percent	427.59	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_90_percent	591.89	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_95_percent	674.26	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-kirkuk	boils_99_percent	828.56	degC	entered by the authors in a simulator	mohammed-2024	7
+crude-column/baiji-basrah	density	905.81	kg/m3	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_1_percent	-45.53	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_5_percent	65.15	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_10_percent	110.06	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_30_percent	252.57	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_50_percent	399.91	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_70_percent	547.81	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_90_percent	839.09	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-basrah	boils_95_percent	973.42	degC	entered by the authors in a simulator	mohammed-2024	8
+crude-column/baiji-ajeel	density	853.4	kg/m3	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_50_degC	1.8	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_75_degC	6.00	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_100_degC	11.0	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_125_degC	17.3	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_150_degC	24.5	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_175_degC	31.0	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_200_degC	37.2	vol%	measured	mohammed-2024	8
+crude-column/baiji-ajeel	at_225_degC	43.0	vol%	measured	mohammed-2024	9
+crude-column/baiji-ajeel	at_250_degC	48.3	vol%	measured	mohammed-2024	9
+crude-column/baiji-ajeel	at_275_degC	53.3	vol%	measured	mohammed-2024	9
+crude-column/baiji-ajeel	at_300_degC	58.1	vol%	measured	mohammed-2024	9
+crude-column/baiji-ajeel	first_boils	38	degC	measured	mohammed-2024	8
+crude-column/baiji	ajeel_share	0.102	m3/m3	fitted by the authors	mohammed-2024	11
+crude-column/baiji	basrah_share	0.5	m3/m3	fitted by the authors	mohammed-2024	11
+crude-column/baiji	kirkuk_share	0.398	m3/m3	fitted by the authors	mohammed-2024	11
+crude-column/baiji	crude_volume	333	m3/h	measured	mohammed-2024	9
+crude-column/baiji	furnace_inlet_temperature	240	degC	measured	mohammed-2024	9
+crude-column/baiji	feed_temperature	338	degC	measured	mohammed-2024	9
+crude-column/baiji	top_pumparound_volume	405.14	m3/h	measured	mohammed-2024	9
+crude-column/baiji	top_pumparound_return	76.36	degC	measured	mohammed-2024	9
+crude-column/baiji	middle_pumparound_volume	209.4	m3/h	measured	mohammed-2024	9
+crude-column/baiji	middle_pumparound_return	193.23	degC	measured	mohammed-2024	9
+crude-column/baiji	trays	31	-	design	mohammed-2024	10
+crude-column/baiji	feed_tray	26	-	design	mohammed-2024	10
+crude-column/baiji	light_volume	50.53	m3/h	measured	mohammed-2024	10
+crude-column/baiji	kerosene_volume	65	m3/h	measured	mohammed-2024	10
+crude-column/baiji	gas_oil_volume	33	m3/h	measured	mohammed-2024	10
+crude-column/baiji	gas_oil_back	10	m3/h	measured	mohammed-2024	10
+crude-column/baiji	condenser_temperature	40.15	degC	measured	mohammed-2024	10
+crude-column/baiji	bottom_pressure	126	kPa	measured	mohammed-2024	10
+crude-column/baiji	steam	2650	kg/h	measured	mohammed-2024	10
+crude-column/baiji	gas_oil_steam	730	kg/h	measured	mohammed-2024	10
+crude-column/baiji	steam_temperature	365	degC	measured	mohammed-2024	10
+crude-column/baiji	tray_1_temperature	121.55	degC	measured	mohammed-2024	15
+crude-column/baiji	tray_3_temperature	139.92	degC	measured	mohammed-2024	15
+crude-column/baiji	tray_22_temperature	269.44	degC	measured	mohammed-2024	15
+crude-column/baiji	tray_31_temperature	313.45	degC	measured	mohammed-2024	15
+crude-column/baiji-simulated	top_pressure	120.00	kPa	simulated by the authors	mohammed-2024	15
+crude-column/baiji-simulated	tray_1_temperature	122.33	degC	simulated by the authors	mohammed-2024	15
+crude-column/baiji-simulated	tray_3_temperature	163.81	degC	simulated by the authors	mohammed-2024	15
+crude-column/baiji-simulated	tray_22_temperature	266.40	degC	simulated by the authors	mohammed-2024	15
+crude-column/baiji-simulated	tray_31_temperature	316.80	degC	simulated by the authors	mohammed-2024	15
 trays/fair	constant	0.0105	m/s	correlation	ujile-2014	3
 trays/fair	factor	8.127	1e-4 m/s	correlation	ujile-2014	3
 trays/fair	spacing_power	0.755	1	correlation	ujile-2014	3

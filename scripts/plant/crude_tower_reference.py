@@ -100,22 +100,29 @@ class Tower:
         self.molar = 42.965 * np.exp(2.097e-4 * b - 7.78712 * s + 2.08476e-3 * b * s) * b**1.26007 * s**4.98308
         self.fed = mass / self.molar  # kmol/h
         self.c = len(b)
-        self.stripped = [k for k in SIDES if o["steam"][k] > 0]
-        self.n = n = 1 + TRAYS + SIX * len(self.stripped)
-        self.first = {k: 1 + TRAYS + SIX * i for i, k in enumerate(self.stripped)}
-        absolute = 101325.0 if gauge else 0.0
-        p = np.append(o["top"], np.linspace(o["top"], o["bottom"], TRAYS)) * 1e5 + absolute
-        self.p = np.concatenate([p] + [np.full(SIX, p[SIDES[k][0]]) for k in self.stripped])
+        flows = {k: g[f"{k}_flow"] * 1000 for k in ["naphtha", *SIDES]}
+        self.arrange(TRAYS, FEED, SIDES, PUMPS, flows, 101325.0 if gauge else 0.0)
+
+    def arrange(self, trays, feed, sides, pumps, flows, atmosphere):
+        """The stages and what runs between them. `flows`: kg/h of the products, the light one first. Its name is also that of the first split."""
+        o = self.o
+        self.trays, self.feed, self.sides, self.pumps, self.flows = trays, feed, sides, pumps, flows
+        self.m = 1 + len(sides) + len(pumps)  # splits: the reflux, the draws, the pumparounds
+        self.stripped = [k for k in sides if o["steam"][k] > 0]
+        self.n = n = 1 + trays + SIX * len(self.stripped)
+        self.first = {k: 1 + trays + SIX * i for i, k in enumerate(self.stripped)}
+        p = np.append(o["top"], np.linspace(o["top"], o["bottom"], trays)) * 1e5 + atmosphere
+        self.p = np.concatenate([p] + [np.full(SIX, p[sides[k][0]]) for k in self.stripped])
         self.steam = np.zeros(n)  # kmol/h that rises from each stage
-        self.steam[1 : TRAYS + 1] = o["main_steam"] * 1000 / WATER
+        self.steam[1 : trays + 1] = o["main_steam"] * 1000 / WATER
         up = np.zeros((n, n))  # up[i, j]: the vapor of stage j comes to stage i
         fall = np.zeros((n, n))
-        for j in range(1, TRAYS + 1):
+        for j in range(1, trays + 1):
             up[j - 1, j] = 1
-            if j < TRAYS:
+            if j < trays:
                 fall[j + 1, j] = 1
         for k, s0 in self.first.items():
-            draw, back = SIDES[k]
+            draw, back = sides[k]
             blown = o["steam"][k] * 1000 / WATER
             self.steam[s0 : s0 + SIX] = blown
             self.steam[1 : back + 1] += blown
@@ -128,19 +135,19 @@ class Tower:
         first = np.zeros((n, n))
         first[1, 0] = 1  # reflux
         self.change.append(first)
-        for k, (draw, back) in list(SIDES.items()) + list(PUMPS.items()):
+        for k, (draw, back) in list(sides.items()) + list(pumps.items()):
             m = np.zeros((n, n))
             m[draw + 1, draw] = -1
             self.change.append(m)
-        for k in SIDES:
+        for i, k in enumerate(sides, 1):
             if k in self.first:
-                self.change[1 + list(SIDES).index(k)][self.first[k], SIDES[k][0]] = 1
-        for i, (draw, back) in enumerate(PUMPS.values()):
-            self.change[5 + i][back, draw] = 1
+                self.change[i][self.first[k], sides[k][0]] = 1
+        for i, (draw, back) in enumerate(pumps.values(), 1 + len(sides)):
+            self.change[i][back, draw] = 1
         self.up, self.fall = up, fall
-        self.reach = np.full(n, efficiency)
+        self.reach = np.full(n, self.efficiency)
         self.reach[0] = 1.0
-        self.fed_heat, self.flashed = self.flash(o["feed_c"] + ZERO, self.p[FEED])
+        self.fed_heat, self.flashed = self.flash(o["feed_c"] + ZERO, self.p[feed])
 
     def heats(self, t):
         l, dl, v, dv = heats(t, self.gravity)
@@ -161,17 +168,17 @@ class Tower:
 
     def product(self, name, l, split):
         """kg/h of each cut."""
-        if name == "naphtha":
+        if name == next(iter(self.flows)):
             return l[0] * (1 - split[0]) * self.molar
-        i = 1 + list(SIDES).index(name)
-        return (l[self.first[name] + SIX - 1] if name in self.first else split[i] * l[SIDES[name][0]]) * self.molar
+        i = 1 + list(self.sides).index(name)
+        return (l[self.first[name] + SIX - 1] if name in self.first else split[i] * l[self.sides[name][0]]) * self.molar
 
     def system(self, l, v, t, split):
         n, c, o = self.n, self.c, self.o
         one, many = sp.identity(n), sp.identity(c)
         down = self.fall + sum(s * m for s, m in zip(split, self.change))
         fed = np.zeros((n, c))
-        fed[FEED] = self.fed
+        fed[self.feed] = self.fed
         total = self.fed.sum()
         rows, jac = [], []
         # 1. What comes to a stage leaves it, cut by cut.
@@ -205,12 +212,12 @@ class Tower:
         rising = (vm * hv).sum(1) + self.steam * WATER * hs
         warm = (vm * cv).sum(1) + self.steam * WATER * cs
         heat = (down - np.eye(n)) @ (lm * hl).sum(1) + (self.up - np.eye(n)) @ rising
-        heat[FEED] += self.fed_heat
+        heat[self.feed] += self.fed_heat
         blown = steam(o["steam_c"] + ZERO)[0] * 1000
-        heat[TRAYS] += o["main_steam"] * blown
+        heat[self.trays] += o["main_steam"] * blown
         for name, s0 in self.first.items():
             heat[s0 + SIX - 1] += o["steam"][name] * blown
-        for name, (_, back) in PUMPS.items():
+        for name, (_, back) in self.pumps.items():
             heat[back] -= o["duty"][name] * 1e9
         big = 1e11
         rows.append(heat[1:] / big)
@@ -225,18 +232,19 @@ class Tower:
         )
         # 4. The products' flows and the heat that each pumparound gives off.
         kg = CRUDE = self.fed @ self.molar
-        by_l, by_v, by_temp, by_split = np.zeros((8, n, c)), np.zeros((8, n * c)), np.zeros((8, n)), np.zeros((8, 8))
-        spec = np.empty(8)
-        spec[0] = (1 - split[0]) * lm[0].sum() / kg - self.g["naphtha_flow"] * 1000 / kg
+        m, light = self.m, next(iter(self.flows))
+        by_l, by_v, by_temp, by_split = np.zeros((m, n, c)), np.zeros((m, n * c)), np.zeros((m, n)), np.zeros((m, m))
+        spec = np.empty(m)
+        spec[0] = (1 - split[0]) * lm[0].sum() / kg - self.flows[light] / kg
         by_l[0, 0], by_split[0, 0] = (1 - split[0]) * self.molar / kg, -lm[0].sum() / kg
-        for i, name in enumerate(SIDES, 1):
-            j = self.first[name] + SIX - 1 if name in self.first else SIDES[name][0]
+        for i, name in enumerate(self.sides, 1):
+            j = self.first[name] + SIX - 1 if name in self.first else self.sides[name][0]
             s = 1.0 if name in self.first else split[i]
-            spec[i] = (s * lm[j].sum() - self.g[f"{name}_flow"] * 1000) / kg
+            spec[i] = (s * lm[j].sum() - self.flows[name]) / kg
             by_l[i, j] = s * self.molar / kg
             if name not in self.first:
                 by_split[i, i] = lm[j].sum() / kg
-        for i, (name, (j, _)) in enumerate(PUMPS.items(), 5):
+        for i, (name, (j, _)) in enumerate(self.pumps.items(), 1 + len(self.sides)):
             cold, cool, _, _ = self.heats(t[j] - o["cooling"][name])
             given = np.sum(lm[j] * (hl[j] - cold))
             spec[i] = (split[i] * given - o["duty"][name] * 1e9) / big
@@ -244,25 +252,25 @@ class Tower:
             by_temp[i, j] = split[i] * np.sum(lm[j] * (cl[j] - cool)) / big
             by_split[i, i] = given / big
         rows.append(spec)
-        jac.append([sp.csr_matrix(by_l.reshape(8, n * c)), sp.csr_matrix(by_v), sp.csr_matrix(by_temp[:, 1:]), sp.csr_matrix(by_split)])
+        jac.append([sp.csr_matrix(by_l.reshape(m, n * c)), sp.csr_matrix(by_v), sp.csr_matrix(by_temp[:, 1:]), sp.csr_matrix(by_split)])
         return np.concatenate([np.ravel(r) for r in rows]), sp.bmat(jac, format="csc")
 
     def start(self):
         """A straight line of temperatures between the condenser and the feed, constant vapor ratios, and the flows that follow from them."""
         n, c = self.n, self.c
         t = np.empty(n)
-        t[: TRAYS + 1] = np.interp(np.arange(TRAYS + 1), [0, 1, FEED, TRAYS], [self.o["condenser_c"], 130, 340, 335]) + ZERO
+        t[: self.trays + 1] = np.interp(np.arange(self.trays + 1), [0, 1, self.feed, self.trays], [self.o["condenser_c"], 130, 340, 335]) + ZERO
         for name, s0 in self.first.items():
-            t[s0 : s0 + SIX] = t[SIDES[name][0]] - 5
+            t[s0 : s0 + SIX] = t[self.sides[name][0]] - 5
         ratio = np.full(n, 0.3)  # vapor made over liquid, kmol/kmol
-        ratio[0], ratio[1:FEED] = 0.4, 3.0
+        ratio[0], ratio[1 : self.feed] = 0.4, 3.0
         split = np.array([0.7, 0.25, 0.1, 0.3, 0.2, 0.4, 0.3, 0.3])
         l = np.empty((n, c))
         strip = vapor_pressure(t[:, None], self.boil[None])[0] / self.p[:, None] * ratio[:, None]
         down = self.fall + sum(s * m for s, m in zip(split, self.change))
         for i in range(c):
             fed = np.zeros(n)
-            fed[FEED] = self.fed[i]
+            fed[self.feed] = self.fed[i]
             l[:, i] = np.linalg.solve(np.eye(n) - down + (np.eye(n) - self.up) * strip[:, i], fed)
         return l, strip * l, t, split
 
