@@ -3,6 +3,7 @@ use crate::{
     SegClassId, SimTimeNs, StreamInventory, TankAvailability, TankError, TankId, TauRet,
 };
 use forl_types::Encoder;
+use std::collections::BTreeMap;
 
 /// Only Crude and Slop admit origin attribution. A product certificate is a
 /// release against tank state; it is not an in-tank product cohort.
@@ -96,26 +97,45 @@ impl std::ops::Deref for AdmittedSpec {
     }
 }
 
+/// Tests and other builds with debug assertions make every kept digest again at each use and stop at a difference.
+fn check(kept: Digest32, tag: &'static str, bytes: impl FnOnce() -> Vec<u8>) -> Digest32 {
+    if cfg!(debug_assertions)
+        && let Err(stale) = kept.verify(tag, &bytes())
+    {
+        panic!("a kept digest no longer matches its value: {stale:?}");
+    }
+    kept
+}
+
+const CONTENTS: &str = "forl.tankage.contents.provisional.v1";
+const TANK: &str = "forl.tankage.tank-state.provisional.v3";
+const FARM: &str = "forl.tankage.farm-state.provisional.v2";
+
 /// The prospective stock is validated against the immutable tank service at
 /// admission. Its fields are private: an admitted product cannot gain origins.
+/// Contents never change, so they carry their digest.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TankContents {
-    pub(crate) inventory: StreamInventory,
-    pub(crate) origins: Option<OriginVec>,
+    inventory: StreamInventory,
+    origins: Option<OriginVec>,
+    digest: Digest32,
 }
 
 impl TankContents {
     pub fn plain(inventory: StreamInventory) -> Self {
-        Self {
-            inventory,
-            origins: None,
-        }
+        Self::new(inventory, None)
     }
 
     pub fn tracked(inventory: StreamInventory, origins: OriginVec) -> Self {
+        Self::new(inventory, Some(origins))
+    }
+
+    fn new(inventory: StreamInventory, origins: Option<OriginVec>) -> Self {
+        let digest = Digest32::of(CONTENTS, &Self::canonical_bytes(&inventory, &origins));
         Self {
             inventory,
-            origins: Some(origins),
+            origins,
+            digest,
         }
     }
 
@@ -134,16 +154,22 @@ impl TankContents {
     }
 
     pub fn digest(&self) -> Digest32 {
+        check(self.digest, CONTENTS, || {
+            Self::canonical_bytes(&self.inventory, &self.origins)
+        })
+    }
+
+    fn canonical_bytes(inventory: &StreamInventory, origins: &Option<OriginVec>) -> Vec<u8> {
         let mut bytes = Encoder::new();
-        bytes.field(self.inventory.digest().as_bytes());
-        match &self.origins {
+        bytes.field(inventory.digest().as_bytes());
+        match origins {
             None => bytes.field(&[0]),
             Some(origins) => {
                 bytes.field(&[1]);
                 bytes.field(origins.digest().as_bytes());
             }
         }
-        Digest32::of("forl.tankage.contents.provisional.v1", &bytes.into_bytes())
+        bytes.into_bytes()
     }
 }
 
@@ -255,8 +281,9 @@ impl DrawFraction {
     }
 }
 
+/// The parts of a tank, open to changes. `seal` makes a tank of them, and nothing else does (RC-18.3).
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Tank {
+pub(crate) struct TankParts {
     pub(crate) spec: AdmittedSpec,
     pub(crate) contents: TankContents,
     pub(crate) mass_fg: u128,
@@ -269,57 +296,82 @@ pub struct Tank {
     pub(crate) last_changed_at: Option<SimTimeNs>,
 }
 
+/// A tank never changes. A move takes its parts, changes them and seals them again, so the digest it carries is always its own.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Tank {
+    parts: TankParts,
+    digest: Digest32,
+}
+
 impl Tank {
+    pub(crate) fn parts(&self) -> &TankParts {
+        &self.parts
+    }
+
     pub fn spec(&self) -> &TankSpec {
-        &self.spec
+        &self.parts.spec
     }
 
     pub fn contents(&self) -> &TankContents {
-        &self.contents
+        &self.parts.contents
     }
 
     pub fn inventory(&self) -> &StreamInventory {
-        self.contents.inventory()
+        self.parts.contents.inventory()
     }
 
     pub fn origins(&self) -> Option<&OriginVec> {
-        self.contents.origins()
+        self.parts.contents.origins()
     }
 
     pub fn mass_fg(&self) -> u128 {
-        self.mass_fg
+        self.parts.mass_fg
     }
 
     pub fn generation(&self) -> u64 {
-        self.generation
+        self.parts.generation
     }
 
     /// Identifies the material history that established this quality generation.
     /// Homogeneous draws retain it; receipts and reblends replace it. Equal
     /// generation counters in unrelated initial stocks are not interchangeable.
     pub fn quality_history_digest(&self) -> Digest32 {
-        self.quality_history
+        self.parts.quality_history
     }
 
     pub fn coverage(&self) -> Option<&ReleaseCoverage> {
-        self.coverage.as_ref()
+        self.parts.coverage.as_ref()
     }
 
     pub fn availability(&self) -> TankAvailability {
-        self.availability
+        self.parts.availability
     }
 
     /// Binds explicit outage and recovery decisions, including same-time cycles.
     /// Availability does not change the material's quality generation.
     pub fn availability_history_digest(&self) -> Digest32 {
-        self.availability_history
+        self.parts.availability_history
     }
 
     pub fn last_changed_at(&self) -> Option<SimTimeNs> {
-        self.last_changed_at
+        self.parts.last_changed_at
     }
 
     pub fn digest(&self) -> Digest32 {
+        check(self.digest, TANK, || self.parts.canonical_bytes())
+    }
+}
+
+impl TankParts {
+    pub(crate) fn seal(self) -> Tank {
+        let digest = Digest32::of(TANK, &self.canonical_bytes());
+        Tank {
+            parts: self,
+            digest,
+        }
+    }
+
+    fn canonical_bytes(&self) -> Vec<u8> {
         let mut bytes = Encoder::new();
         bytes.field(self.spec.digest().as_bytes());
         bytes.field(self.contents.digest().as_bytes());
@@ -349,10 +401,75 @@ impl Tank {
                 bytes.field(&at.0.to_le_bytes());
             }
         }
-        Digest32::of(
-            "forl.tankage.tank-state.provisional.v3",
-            &bytes.into_bytes(),
-        )
+        bytes.into_bytes()
+    }
+}
+
+/// The tanks of a farm and the samples that were used for a release. Every change ends with a new digest (RC-18.3).
+#[derive(Clone)]
+pub(crate) struct FarmStock {
+    configuration: Digest32,
+    tanks: BTreeMap<TankId, Tank>,
+    // Applied sample identities are retained even after a later release or
+    // quality-generation change. Replaying evidence must not refill coverage.
+    quality_releases: BTreeMap<ReferenceKind, Digest32>,
+    digest: Digest32,
+}
+
+impl FarmStock {
+    /// No tanks and no digest of its own yet. `put` brings both.
+    pub(crate) fn empty(configuration: Digest32) -> Self {
+        Self {
+            configuration,
+            tanks: BTreeMap::new(),
+            quality_releases: BTreeMap::new(),
+            digest: configuration,
+        }
+    }
+
+    pub(crate) fn configuration(&self) -> Digest32 {
+        self.configuration
+    }
+
+    pub(crate) fn tanks(&self) -> &BTreeMap<TankId, Tank> {
+        &self.tanks
+    }
+
+    pub(crate) fn was_released(&self, sample: &ReferenceKind) -> bool {
+        self.quality_releases.contains_key(sample)
+    }
+
+    /// Put changed tanks in the place of the old ones.
+    pub(crate) fn put(&mut self, tanks: impl IntoIterator<Item = Tank>) {
+        for tank in tanks {
+            self.tanks.insert(tank.spec().id.clone(), tank);
+        }
+        self.digest = Digest32::of(FARM, &self.canonical_bytes());
+    }
+
+    /// Put a tank back with the release that a sample gave it. The sample is used up.
+    pub(crate) fn put_released(&mut self, tank: Tank, sample: ReferenceKind, applied: Digest32) {
+        self.quality_releases.insert(sample, applied);
+        self.put([tank]);
+    }
+
+    pub(crate) fn digest(&self) -> Digest32 {
+        check(self.digest, FARM, || self.canonical_bytes())
+    }
+
+    fn canonical_bytes(&self) -> Vec<u8> {
+        let mut bytes = Encoder::new();
+        bytes.field(self.configuration.as_bytes());
+        bytes.field(&(self.tanks.len() as u64).to_le_bytes());
+        for tank in self.tanks.values() {
+            bytes.field(tank.digest().as_bytes());
+        }
+        bytes.field(&(self.quality_releases.len() as u64).to_le_bytes());
+        for (sample, digest) in &self.quality_releases {
+            bytes.field(sample.as_str().as_bytes());
+            bytes.field(digest.as_bytes());
+        }
+        bytes.into_bytes()
     }
 }
 
@@ -470,3 +587,67 @@ pub struct Withdrawal<R> {
 /// A farm transfer returns the same actual moved-stock and allocator evidence
 /// as a withdrawal, with a Transfer receipt and both stocks already committed.
 pub type Transfer<R> = Withdrawal<R>;
+
+#[cfg(all(test, debug_assertions))]
+mod tests {
+    use super::*;
+    use forl_basis::{ComponentKind, ComponentLayout};
+    use forl_stream::ComponentIx;
+    use forl_types::{DependencyRef, SpeciesToken};
+
+    fn tank() -> Tank {
+        let of = |name: &str| Digest32::of("test.rc-18.3", name.as_bytes());
+        let kind = |name: &str| ReferenceKind::parse(name).unwrap();
+        let hydrogen = ComponentKind::DefinedSpecies {
+            species: SpeciesToken::parse("H2").unwrap(),
+            standard_state: kind("gas"),
+            atoms: vec![(1, 2)].into(),
+        };
+        let revision = DependencyRef {
+            kind: kind("basis"),
+            digest: of("layout"),
+        };
+        let layout = ComponentLayout::new(revision, vec![(ComponentIx(0), hydrogen)]).unwrap();
+        let spec = TankSpec {
+            id: TankId::parse("fixture/TK-1").unwrap(),
+            service: TankService::Product,
+            segregation: SegClassId::parse("product").unwrap(),
+            envelope: MassEnvelope {
+                heel_fg: 0,
+                minimum_stock_fg: 0,
+                maximum_fg: 1,
+            },
+        };
+        TankParts {
+            spec: AdmittedSpec::new(spec),
+            contents: TankContents::plain(StreamInventory::new(&layout, [], []).unwrap()),
+            mass_fg: 0,
+            generation: 0,
+            quality_history: of("quality"),
+            coverage: None,
+            modeled_specification: None,
+            availability: TankAvailability::InService,
+            availability_history: of("availability"),
+            last_changed_at: None,
+        }
+        .seal()
+    }
+
+    #[test]
+    #[should_panic(expected = "a kept digest no longer matches its value")]
+    fn a_tank_changed_behind_its_seal_is_found() {
+        let mut tank = tank();
+        tank.parts.generation += 1;
+        tank.digest();
+    }
+
+    #[test]
+    #[should_panic(expected = "a kept digest no longer matches its value")]
+    fn a_farm_changed_without_a_new_digest_is_found() {
+        let tank = tank();
+        let mut stock = FarmStock::empty(tank.digest());
+        stock.put([]);
+        stock.tanks.insert(tank.spec().id.clone(), tank);
+        stock.digest();
+    }
+}

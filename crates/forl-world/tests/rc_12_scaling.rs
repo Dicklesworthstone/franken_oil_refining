@@ -5,11 +5,12 @@ mod scaling;
 
 use forl_flowsheet::network::{ElementInventory, StreamInventory};
 use forl_world::OperationalState;
-use scaling::{Materials, PlantSize, fixed_run, tallied};
+use scaling::{Controls, Materials, PlantSize, StandingPlant, fixed_run, hour, tallied};
 
 /// Every distinct digest of the fixed run, as a count and one digest per schema tag. A change that only makes the world
-/// faster leaves it alone, unless it remembers a digest from before the run, as the atomic weights do. The balances still
-/// hold that digest. When a schema or the physics changes on purpose, write it again with
+/// faster leaves it alone, with two exceptions. A digest that is remembered from before the run is gone from the list, as
+/// that of the atomic weights is; the balances still hold it. One that is made with every new value comes in addition, as
+/// with the tanks and the farm. When a schema or the physics changes on purpose, write the list again with
 /// `cargo run --release -p forl-world --example plant_scaling list`, and say in the commit which tags moved and why.
 const ON_RECORD: &str = include_str!("rc_12_scaling/digest_list.txt");
 
@@ -104,6 +105,25 @@ fn middle_plant_closes_and_makes_the_digests_on_record() {
 #[test]
 fn large_plant_closes_and_makes_the_digests_on_record() {
     closes_repeats_and_matches(PlantSize::Large);
+}
+
+/// Four tanks change in an hour, and only they are digested. Fifty-six more that stand idle add nothing (RC-18.3).
+#[test]
+fn an_idle_tank_is_not_digested_again() {
+    for size in [PlantSize::Small, PlantSize::Middle, PlantSize::Large] {
+        let m = size.materials();
+        let mut state = size.open(&m);
+        let plant = StandingPlant::new(&m, Controls::default());
+        hour(&mut state, &plant).unwrap();
+        let before: Vec<_> = state.farm().tanks().values().cloned().collect();
+        let (settled, tally) = tallied(|| hour(&mut state, &plant));
+        settled.unwrap();
+        let changed = before.iter().zip(state.farm().tanks().values()).filter(|(old, new)| old != new).count();
+        let made = |tag| tally.by_tag.get(tag).map_or(0, |of| of.made);
+        assert_eq!(changed, 4, "{size:?}");
+        assert_eq!(made("forl.tankage.tank-state.provisional.v3"), 4, "{size:?}");
+        assert_eq!(made("forl.tankage.farm-state.provisional.v2"), 4, "{size:?}: one after each move");
+    }
 }
 
 #[test]

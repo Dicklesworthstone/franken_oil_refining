@@ -1,11 +1,10 @@
-use crate::model::AdmittedSpec;
+use crate::model::{AdmittedSpec, FarmStock, TankParts};
 use crate::{
     AtomicWeights, ComponentIx, ComponentLayout, CoverageVerdict, Digest32, DrawFraction,
     ExactApportioner, InventoryError, MovementError, MovementKind, MovementReceipt, OriginBudget,
-    OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReferenceKind,
-    ReleaseCoverage, SegClassId, SegregationRegistry, SimTimeNs, StreamInventory, Tank,
-    TankAvailability, TankContents, TankError, TankId, TankSeed, TankSpec, TauRet, Transfer,
-    Withdrawal,
+    OriginInflow, OriginPolicy, OriginVec, ReceiptInput, RecipientWeight, ReleaseCoverage,
+    SegClassId, SegregationRegistry, SimTimeNs, StreamInventory, Tank, TankAvailability,
+    TankContents, TankError, TankId, TankSeed, TankSpec, TauRet, Transfer, Withdrawal,
 };
 use forl_stream::SplitError;
 use forl_stream::origin::OriginSplitError;
@@ -23,18 +22,14 @@ pub struct TankFarm<'a> {
     origin_policy: OriginPolicy,
     tau: TauRet,
     origin_budget: OriginBudget,
-    pub(crate) tanks: BTreeMap<TankId, Tank>,
-    // Applied sample identities are retained even after a later release or
-    // quality-generation change. Replaying evidence must not refill coverage.
-    pub(crate) quality_releases: BTreeMap<ReferenceKind, Digest32>,
-    configuration: Digest32,
+    pub(crate) stock: FarmStock,
 }
 
 impl std::fmt::Debug for TankFarm<'_> {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("TankFarm")
-            .field("configuration", &self.configuration)
-            .field("tanks", &self.tanks)
+            .field("configuration", &self.stock.configuration())
+            .field("tanks", self.stock.tanks())
             .finish()
     }
 }
@@ -63,13 +58,12 @@ impl<'a> TankFarm<'a> {
             origin_policy,
             tau,
             origin_budget,
-            tanks: BTreeMap::new(),
-            quality_releases: BTreeMap::new(),
             // Replaced below before the admitted farm is returned.
-            configuration: Digest32::of("forl.tankage.unadmitted", b""),
+            stock: FarmStock::empty(Digest32::of("forl.tankage.unadmitted", b"")),
         };
+        let mut tanks = BTreeMap::new();
         for TankSeed { spec, mut contents } in seeds {
-            if farm.tanks.contains_key(&spec.id) {
+            if tanks.contains_key(&spec.id) {
                 return Err(TankError::DuplicateTank(spec.id));
             }
             if spec.envelope.withdrawal_floor_fg() > spec.envelope.maximum_fg {
@@ -80,16 +74,16 @@ impl<'a> TankFarm<'a> {
             }
             let mass_fg = farm.validate_contents(&spec, &contents)?;
             farm.check_maximum(&spec, mass_fg)?;
-            if let Some(origins) = &contents.origins {
+            if let Some(origins) = contents.origins() {
                 // An initial state obeys the declared retention budget too.
                 // Opaque residuals requiring history fail closed in the stream
                 // layer; no missing original grade is guessed here.
                 let retained = OriginVec::merge_n_ary(&[origins], tau, origin_budget)
                     .map_err(TankError::Origin)?;
                 retained
-                    .check_mass(&contents.inventory, layout, weights)
+                    .check_mass(contents.inventory(), layout, weights)
                     .map_err(TankError::Origin)?;
-                contents.origins = Some(retained);
+                contents = TankContents::tracked(contents.into_inventory(), retained);
             }
             let spec = AdmittedSpec::new(spec);
             let mut quality = Encoder::new();
@@ -103,9 +97,9 @@ impl<'a> TankFarm<'a> {
                 "forl.tankage.availability-genesis.provisional.v1",
                 quality_history.as_bytes(),
             );
-            farm.tanks.insert(
+            tanks.insert(
                 spec.id.clone(),
-                Tank {
+                TankParts {
                     spec,
                     contents,
                     mass_fg,
@@ -116,7 +110,8 @@ impl<'a> TankFarm<'a> {
                     availability: TankAvailability::InService,
                     availability_history,
                     last_changed_at: None,
-                },
+                }
+                .seal(),
             );
         }
         let mut bytes = Encoder::new();
@@ -124,45 +119,33 @@ impl<'a> TankFarm<'a> {
         bytes.field(weights.digest().as_bytes());
         bytes.field(farm.segregation.digest().as_bytes());
         origin_policy.encode(&mut bytes);
-        bytes.field(&(farm.tanks.len() as u64).to_le_bytes());
-        for tank in farm.tanks.values() {
-            bytes.field(tank.spec.digest().as_bytes());
+        bytes.field(&(tanks.len() as u64).to_le_bytes());
+        for tank in tanks.values() {
+            bytes.field(tank.parts().spec.digest().as_bytes());
         }
-        farm.configuration = Digest32::of(
+        let configuration = Digest32::of(
             "forl.tankage.farm-configuration.provisional.v1",
             &bytes.into_bytes(),
         );
+        farm.stock = FarmStock::empty(configuration);
+        farm.stock.put(tanks.into_values());
         Ok(farm)
     }
 
     pub fn configuration_digest(&self) -> Digest32 {
-        self.configuration
+        self.stock.configuration()
     }
 
     pub fn digest(&self) -> Digest32 {
-        let mut bytes = Encoder::new();
-        bytes.field(self.configuration.as_bytes());
-        bytes.field(&(self.tanks.len() as u64).to_le_bytes());
-        for tank in self.tanks.values() {
-            bytes.field(tank.digest().as_bytes());
-        }
-        bytes.field(&(self.quality_releases.len() as u64).to_le_bytes());
-        for (sample, digest) in &self.quality_releases {
-            bytes.field(sample.as_str().as_bytes());
-            bytes.field(digest.as_bytes());
-        }
-        Digest32::of(
-            "forl.tankage.farm-state.provisional.v2",
-            &bytes.into_bytes(),
-        )
+        self.stock.digest()
     }
 
     pub fn tank(&self, id: &TankId) -> Option<&Tank> {
-        self.tanks.get(id)
+        self.stock.tanks().get(id)
     }
 
     pub fn tanks(&self) -> &BTreeMap<TankId, Tank> {
-        &self.tanks
+        self.stock.tanks()
     }
 
     pub fn origin_policy(&self) -> OriginPolicy {
@@ -178,8 +161,7 @@ impl<'a> TankFarm<'a> {
     }
 
     fn get(&self, id: &TankId) -> Result<&Tank, TankError> {
-        self.tanks
-            .get(id)
+        self.tank(id)
             .ok_or_else(|| TankError::UnknownTank(id.clone()))
     }
 
@@ -199,7 +181,7 @@ impl<'a> TankFarm<'a> {
         spec: &TankSpec,
         contents: &TankContents,
     ) -> Result<u128, TankError> {
-        if contents.inventory.layout_digest() != self.layout.digest() {
+        if contents.inventory().layout_digest() != self.layout.digest() {
             return Err(TankError::Inventory(InventoryError::LayoutMismatch));
         }
         match (spec.service.tracks_origins(), contents.origins()) {
@@ -226,11 +208,11 @@ impl<'a> TankFarm<'a> {
     }
 
     pub(crate) fn check_time(tank: &Tank, at: SimTimeNs) -> Result<(), TankError> {
-        if let Some(previous) = tank.last_changed_at
+        if let Some(previous) = tank.last_changed_at()
             && at < previous
         {
             return Err(TankError::TimeWentBackwards {
-                tank: tank.spec.id.clone(),
+                tank: tank.spec().id.clone(),
                 previous,
                 at,
             });
@@ -248,27 +230,27 @@ impl<'a> TankFarm<'a> {
         Self::check_time(tank, at)?;
         let mut added_fg = 0u128;
         for (class, contents) in inputs {
-            self.segregation.check(class, &tank.spec.segregation)?;
+            self.segregation.check(class, &tank.spec().segregation)?;
             added_fg = added_fg
-                .checked_add(self.validate_contents(&tank.spec, contents)?)
+                .checked_add(self.validate_contents(tank.spec(), contents)?)
                 .ok_or(TankError::Overflow)?;
         }
         if added_fg == 0 {
             return Ok(tank.clone());
         }
-        if tank.availability != TankAvailability::InService {
-            return Err(TankError::OutOfService(tank.spec.id.clone()));
+        if tank.availability() != TankAvailability::InService {
+            return Err(TankError::OutOfService(tank.spec().id.clone()));
         }
         let expected_mass = tank
-            .mass_fg
+            .mass_fg()
             .checked_add(added_fg)
             .ok_or(TankError::Overflow)?;
-        self.check_maximum(&tank.spec, expected_mass)?;
-        let contents: Vec<_> = std::iter::once(&tank.contents)
+        self.check_maximum(tank.spec(), expected_mass)?;
+        let contents: Vec<_> = std::iter::once(tank.contents())
             .chain(inputs.iter().map(|(_, contents)| *contents))
             .collect();
-        let inventories: Vec<_> = contents.iter().map(|c| c.inventory.clone()).collect();
-        let merged = if tank.spec.service.tracks_origins() {
+        let inventories: Vec<_> = contents.iter().map(|c| c.inventory().clone()).collect();
+        let merged = if tank.spec().service.tracks_origins() {
             let origins = contents
                 .iter()
                 .map(|contents| {
@@ -278,7 +260,7 @@ impl<'a> TankFarm<'a> {
                             origins,
                             residual_history: None,
                         })
-                        .ok_or_else(|| TankError::OriginsRequired(tank.spec.id.clone()))
+                        .ok_or_else(|| TankError::OriginsRequired(tank.spec().id.clone()))
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let (inventory, origins) = OriginVec::mix_streams(
@@ -296,20 +278,20 @@ impl<'a> TankFarm<'a> {
                 StreamInventory::mix(self.layout, &inventories).map_err(TankError::Inventory)?,
             )
         };
-        let actual_mass = self.validate_contents(&tank.spec, &merged)?;
+        let actual_mass = self.validate_contents(tank.spec(), &merged)?;
         if actual_mass != expected_mass {
             return Err(TankError::Overflow);
         }
-        let mut result = tank.clone();
+        let mut result = tank.parts().clone();
         result.contents = merged;
         result.mass_fg = actual_mass;
         result.generation = result
             .generation
             .checked_add(1)
-            .ok_or_else(|| TankError::GenerationOverflow(tank.spec.id.clone()))?;
+            .ok_or_else(|| TankError::GenerationOverflow(tank.spec().id.clone()))?;
         result.last_changed_at = Some(at);
         let mut quality = Encoder::new();
-        quality.field(tank.quality_history.as_bytes());
+        quality.field(tank.quality_history_digest().as_bytes());
         quality.field(&result.generation.to_le_bytes());
         quality.field(&at.0.to_le_bytes());
         quality.field(result.contents.digest().as_bytes());
@@ -319,7 +301,7 @@ impl<'a> TankFarm<'a> {
         );
         // Keep the old release so callers receive StaleGeneration, not a
         // misleading missing-release diagnosis. A fill never refreshes it.
-        Ok(result)
+        Ok(result.seal())
     }
 
     /// Admit one simultaneous external receipt batch. Duplicate IDs in this
@@ -345,7 +327,7 @@ impl<'a> TankFarm<'a> {
         let updated = self.receive_into(tank, at, &input_refs)?;
         let inventories: Vec<_> = inputs
             .iter()
-            .map(|input| input.contents.inventory.clone())
+            .map(|input| input.contents.inventory().clone())
             .collect();
         let received =
             StreamInventory::mix(self.layout, &inventories).map_err(TankError::Inventory)?;
@@ -362,7 +344,7 @@ impl<'a> TankFarm<'a> {
             &bytes.into_bytes(),
         );
         let before_farm_digest = self.digest();
-        self.tanks.insert(id.clone(), updated);
+        self.stock.put([updated]);
         Ok(MovementReceipt {
             kind: MovementKind::Receive,
             at,
@@ -389,20 +371,18 @@ impl<'a> TankFarm<'a> {
         let tank = self.get(id)?;
         let coverage = ReleaseCoverage::new(
             id.clone(),
-            tank.generation,
+            tank.generation(),
             spec_digest,
             covered_fg,
-            tank.mass_fg,
+            tank.mass_fg(),
         )
         .map_err(TankError::Coverage)?;
-        let stock = self
-            .tanks
-            .get_mut(id)
-            .ok_or_else(|| TankError::UnknownTank(id.clone()))?;
-        stock.coverage = Some(coverage);
+        let mut released = tank.parts().clone();
+        released.coverage = Some(coverage);
         // This legacy trusted allowance does not attest modeled quality. A
         // checked modeled release installs its full immutable specification.
-        stock.modeled_specification = None;
+        released.modeled_specification = None;
+        self.stock.put([released.seal()]);
         Ok(())
     }
 
@@ -414,10 +394,9 @@ impl<'a> TankFarm<'a> {
     ) -> Result<CoverageVerdict, TankError> {
         let tank = self.get(id)?;
         let coverage = tank
-            .coverage
-            .as_ref()
+            .coverage()
             .ok_or_else(|| TankError::NoRelease(id.clone()))?;
-        Ok(coverage.check(id, tank.generation, effective_spec, requested_fg))
+        Ok(coverage.check(id, tank.generation(), effective_spec, requested_fg))
     }
 
     fn prepare_draw<A: ExactApportioner>(
@@ -487,32 +466,36 @@ impl<'a> TankFarm<'a> {
                     Vec::new(),
                 )
             };
-        let remaining_fg = self.validate_contents(&tank.spec, &retained)?;
-        let withdrawn_fg = self.validate_contents(&tank.spec, &moved)?;
-        if remaining_fg.checked_add(withdrawn_fg) != Some(tank.mass_fg) {
+        let remaining_fg = self.validate_contents(tank.spec(), &retained)?;
+        let withdrawn_fg = self.validate_contents(tank.spec(), &moved)?;
+        if remaining_fg.checked_add(withdrawn_fg) != Some(tank.mass_fg()) {
             return Err(MovementError::Split(SplitError::InvalidAllocation));
         }
         // The actual allocation decides whether this is physical flow. A
         // positive requested ratio can round to an empty child exactly.
-        if withdrawn_fg > 0 && tank.availability != TankAvailability::InService {
-            return Err(TankError::OutOfService(tank.spec.id.clone()).into());
+        if withdrawn_fg > 0 && tank.availability() != TankAvailability::InService {
+            return Err(TankError::OutOfService(tank.spec().id.clone()).into());
         }
-        if withdrawn_fg > 0 && remaining_fg < tank.spec.envelope.withdrawal_floor_fg() {
+        if withdrawn_fg > 0 && remaining_fg < tank.spec().envelope.withdrawal_floor_fg() {
             return Err(TankError::BelowWithdrawalFloor {
-                tank: tank.spec.id.clone(),
+                tank: tank.spec().id.clone(),
                 remaining_fg,
-                minimum_fg: tank.spec.envelope.withdrawal_floor_fg(),
+                minimum_fg: tank.spec().envelope.withdrawal_floor_fg(),
             }
             .into());
         }
-        let mut remaining = tank.clone();
+        let mut remaining = tank.parts().clone();
         if let Some(spec_digest) = effective_spec {
             let coverage = remaining
                 .coverage
                 .as_mut()
-                .ok_or_else(|| TankError::NoRelease(tank.spec.id.clone()))?;
-            let verdict =
-                coverage.consume(&tank.spec.id, tank.generation, spec_digest, withdrawn_fg);
+                .ok_or_else(|| TankError::NoRelease(tank.spec().id.clone()))?;
+            let verdict = coverage.consume(
+                &tank.spec().id,
+                tank.generation(),
+                spec_digest,
+                withdrawn_fg,
+            );
             if !matches!(verdict, CoverageVerdict::Covered { .. }) {
                 return Err(TankError::ReleaseRejected(verdict).into());
             }
@@ -540,7 +523,7 @@ impl<'a> TankFarm<'a> {
             coverage.limit_to_stock(remaining.mass_fg);
         }
         Ok(PreparedDraw {
-            remaining,
+            remaining: remaining.seal(),
             moved,
             mass_fg: withdrawn_fg,
             material_receipts,
@@ -599,7 +582,7 @@ impl<'a> TankFarm<'a> {
             &bytes.into_bytes(),
         );
         let before_farm_digest = self.digest();
-        self.tanks.insert(id.clone(), drawn.remaining);
+        self.stock.put([drawn.remaining]);
         Ok(Withdrawal {
             receipt: MovementReceipt {
                 kind: MovementKind::Withdraw,
@@ -637,14 +620,14 @@ impl<'a> TankFarm<'a> {
         let source_tank = self.get(source)?;
         let destination_tank = self.get(destination)?;
         self.segregation.check(
-            &source_tank.spec.segregation,
-            &destination_tank.spec.segregation,
+            &source_tank.spec().segregation,
+            &destination_tank.spec().segregation,
         )?;
         let drawn = self.prepare_draw(source_tank, at, fraction, None, allocator)?;
         let received = self.receive_into(
             destination_tank,
             at,
-            &[(&source_tank.spec.segregation, &drawn.moved)],
+            &[(&source_tank.spec().segregation, &drawn.moved)],
         )?;
         let input_digests = vec![source_tank.inventory().digest()];
         let mut bytes = Encoder::new();
@@ -657,8 +640,7 @@ impl<'a> TankFarm<'a> {
             &bytes.into_bytes(),
         );
         let before_farm_digest = self.digest();
-        self.tanks.insert(source.clone(), drawn.remaining);
-        self.tanks.insert(destination.clone(), received);
+        self.stock.put([drawn.remaining, received]);
         Ok(Withdrawal {
             receipt: MovementReceipt {
                 kind: MovementKind::Transfer,

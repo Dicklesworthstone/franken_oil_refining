@@ -205,7 +205,7 @@ fn twin_worlds_same_bytes() {
             let redrawn: BTreeSet<String> =
                 report.redrawn.iter().filter(|(_, twins)| **twins > 0).map(|(field, _)| field.to_string()).collect();
             match arrangement {
-                Arrangement::Ungauged => assert!(redrawn.contains("Tank.mass_fg") && redrawn.len() > 5, "{redrawn:?}"),
+                Arrangement::Ungauged => assert!(redrawn.contains("TankParts.mass_fg") && redrawn.len() > 5, "{redrawn:?}"),
                 _ => {
                     let mut expected = hidden_fields();
                     // An idle pair ships nothing in any world, gives no orders, and its abstentions change nothing.
@@ -233,7 +233,9 @@ fn every_state_field_is_listed() {
         ("NativeOrderRuntime", include_str!("../src/orders.rs")),
         ("NativeWakeRuntime", include_str!("../src/wakes.rs")),
         ("TankFarm", include_str!("../../forl-tankage/src/farm.rs")),
+        ("FarmStock", include_str!("../../forl-tankage/src/model.rs")),
         ("Tank", include_str!("../../forl-tankage/src/model.rs")),
+        ("TankParts", include_str!("../../forl-tankage/src/model.rs")),
         ("TankContents", include_str!("../../forl-tankage/src/model.rs")),
         ("FlowsheetSequence", include_str!("../../forl-flowsheet/src/sequence.rs")),
         ("ObservationTimeline", include_str!("../../forl-observe/src/timeline.rs")),
@@ -263,7 +265,8 @@ fn every_state_field_is_listed() {
 
 fn fields_of<'s>(owner: &str, source: &'s str) -> Vec<&'s str> {
     let named = |line: &&str| {
-        let rest = line.strip_prefix("pub struct ").and_then(|rest| rest.strip_prefix(owner));
+        let open = line.strip_prefix("pub struct ").or(line.strip_prefix("pub(crate) struct "));
+        let rest = open.and_then(|rest| rest.strip_prefix(owner));
         rest.is_some_and(|rest| rest.starts_with([' ', '<']) && rest.ends_with('{'))
     };
     let mut lines = source.lines().skip_while(|line| !named(line));

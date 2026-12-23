@@ -1,16 +1,16 @@
-//! A thousand random runs over four tanks, with every remembered digest hashed again (RC-18.5).
+//! A thousand random runs over four tanks, with every remembered digest hashed again (RC-18.5, RC-18.3).
 //!
 //! After each move every tank is compared with an inventory built afresh from its rows. Test builds also carry debug
-//! assertions, so each `digest()` below re-checks the stream inventories it reads and panics on a difference.
+//! assertions, so each `digest()` below hashes the inventories, contents, tanks and farm it reads again and panics on a difference.
 mod support;
 
 use forl_balance::IntegerApportioner;
 use forl_stream::{ComponentIx, MaterialAmount, StreamInventory, TraceAccount};
 use forl_tankage::{
-    DrawFraction, MassEnvelope, OriginPolicy, ReceiptInput, SegregationRegistry, TankContents,
-    TankFarm, TankSeed, TankService, TankSpec,
+    DrawFraction, MassEnvelope, OriginPolicy, ReceiptInput, SegregationRegistry, TankAvailability,
+    TankAvailabilityTransition, TankContents, TankFarm, TankSeed, TankService, TankSpec,
 };
-use forl_types::{ReferenceKind, SimTimeNs};
+use forl_types::{Digest32, ReferenceKind, SimTimeNs};
 use support::{Fixture, RESIDUE, WATER, class, tank};
 
 /// SplitMix64: a fixed seed gives the same runs on every machine.
@@ -71,11 +71,36 @@ fn farm<'a>(f: &'a Fixture, random: &mut Random) -> TankFarm<'a> {
     TankFarm::new(&f.layout, &f.weights, registry, policy, seeds).unwrap()
 }
 
-/// One random receipt, withdrawal or transfer. Returns whether the farm took it.
+/// One random receipt, withdrawal, transfer, release or change of service. Returns whether the farm took it.
 fn random_move(farm: &mut TankFarm<'_>, f: &Fixture, random: &mut Random, at: SimTimeNs) -> bool {
     let source = tank(1 + random.below(4) as u8);
     let fraction = DrawFraction::new(1 + random.below(4), random.below(5)).unwrap();
-    match random.below(3) {
+    match random.below(5) {
+        3 => {
+            let specification = Digest32::of("test.rc-18.3", b"specification");
+            farm.release(
+                &source,
+                specification,
+                1 + u128::from(random.below(1 << 42)),
+            )
+            .is_ok()
+        }
+        4 => {
+            let down = random.below(3) == 0;
+            let change = TankAvailabilityTransition {
+                tank: source,
+                expected_farm: farm.digest(),
+                at,
+                availability: if down {
+                    TankAvailability::OutOfService
+                } else {
+                    TankAvailability::InService
+                },
+                decision: Digest32::of("test.rc-18.3", b"decision"),
+            };
+            let receipt = farm.transition_availability(change);
+            receipt.is_ok_and(|receipt| receipt.after_farm_digest() == farm.digest())
+        }
         0 => {
             let input = ReceiptInput {
                 id: ReferenceKind::parse("delivery").unwrap(),

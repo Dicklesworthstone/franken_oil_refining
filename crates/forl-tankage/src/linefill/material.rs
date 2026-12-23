@@ -46,7 +46,7 @@ impl LinefillPosition<'_> {
             retained
                 .check_mass(contents.inventory(), self.layout, self.weights)
                 .map_err(LinefillError::Origin)?;
-            contents.origins = Some(retained);
+            contents = TankContents::tracked(contents.into_inventory(), retained);
         }
         Ok(contents)
     }

@@ -131,20 +131,20 @@ impl TankFarm<'_> {
             .tank(&operation.tank)
             .ok_or_else(|| Tank(TankError::UnknownTank(operation.tank.clone())))?;
         Self::check_time(stock, operation.at).map_err(Tank)?;
-        if stock.availability == operation.availability {
+        if stock.availability() == operation.availability {
             return Err(AlreadyInState {
                 tank: operation.tank,
                 availability: operation.availability,
             });
         }
-        let before = stock.availability;
+        let before = stock.availability();
         let before_tank = stock.digest();
-        let mut candidate = stock.clone();
+        let mut candidate = stock.parts().clone();
         candidate.availability = operation.availability;
         candidate.last_changed_at = Some(operation.at);
         let mut history = Encoder::new();
         history.field(before_farm.as_bytes());
-        history.field(stock.availability_history.as_bytes());
+        history.field(stock.availability_history_digest().as_bytes());
         history.field(operation.tank.as_str().as_bytes());
         history.field(&operation.at.0.to_le_bytes());
         history.field(&[before.tag(), operation.availability.tag()]);
@@ -153,9 +153,10 @@ impl TankFarm<'_> {
             "forl.tankage.availability-history.provisional.v1",
             &history.into_bytes(),
         );
+        let candidate = candidate.seal();
         let after_tank = candidate.digest();
         let mut staged = self.clone();
-        staged.tanks.insert(operation.tank.clone(), candidate);
+        staged.stock.put([candidate]);
         let after_farm = staged.digest();
         let mut bytes = Encoder::new();
         bytes.field(operation.tank.as_str().as_bytes());

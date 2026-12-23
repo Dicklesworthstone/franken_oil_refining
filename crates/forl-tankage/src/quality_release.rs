@@ -278,7 +278,7 @@ impl TankFarm<'_> {
                 available_at,
             });
         }
-        if self.quality_releases.contains_key(&sample_id) {
+        if self.stock.was_released(&sample_id) {
             return Err(QualityReleaseError::SampleAlreadyReleased(sample_id));
         }
         let report = specification
@@ -339,7 +339,7 @@ impl TankFarm<'_> {
                 current: self.configuration_digest(),
             });
         }
-        if self.quality_releases.contains_key(&sample.id) {
+        if self.stock.was_released(&sample.id) {
             return Err(QualityReleaseError::SampleAlreadyReleased(
                 sample.id.clone(),
             ));
@@ -403,7 +403,7 @@ impl TankFarm<'_> {
             stock.mass_fg(),
         )
         .map_err(QualityReleaseError::Coverage)?;
-        let mut candidate = stock.clone();
+        let mut candidate = stock.parts().clone();
         candidate.coverage = Some(coverage);
         candidate.modeled_specification = Some(effective_specification.clone());
         // Coverage cannot be consumed by a later call backdated before release.
@@ -421,8 +421,8 @@ impl TankFarm<'_> {
         );
         // All fallible work precedes publication. Metadata, coverage and the
         // consumed identity enter the same deterministic physical state.
-        self.tanks.insert(sample.tank.clone(), candidate);
-        self.quality_releases.insert(sample.id.clone(), applied);
+        self.stock
+            .put_released(candidate.seal(), sample.id.clone(), applied);
         let after_farm_digest = self.digest();
         let mut bytes = Encoder::new();
         bytes.field(before_farm_digest.as_bytes());
