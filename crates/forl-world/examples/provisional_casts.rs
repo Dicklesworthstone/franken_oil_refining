@@ -154,6 +154,12 @@ pub struct Played {
     pub earned: Q,
     /// What the stocks were worth at the start and at the end, each at the prices of its day.
     pub worth: [Q; 2],
+    /// What its sales brought and what its cargoes cost, each at the prices of its day.
+    pub sales: Q,
+    pub cargoes: Q,
+    /// The oil that it ran and what it sold of all stocks, in milligrams.
+    pub ran: i128,
+    pub sold: i128,
     pub days_closed: usize,
 }
 
@@ -209,6 +215,14 @@ pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize
     let first: Vec<_> = season.opening.iter().map(|&mass| Q::integer(mass)).collect();
     let last = season.closing().map_err(|error| format!("{error:?}"))?;
     let worth = [worth(&first, &prices.opening, &season.good[0])?, worth(&last, &prices.closing, &season.good[1])?];
+    let traded = |sign: i128| {
+        season.trades.iter().filter(|trade| trade.mass.signum() == sign).try_fold(0_i128, |sum, trade| {
+            let line = prices.trade[trade.day][trade.stock].ok_or("a stock without a price")?;
+            let price = if trade.good { line.good } else { line.off };
+            (sign * trade.mass).checked_mul(price).and_then(|money| sum.checked_add(money)).ok_or("a sum is too large")
+        })
+    };
+    let [sales, cargoes] = [Q::integer(traded(-1)?), Q::integer(traded(1)?)];
     Ok(Played {
         seed,
         cast: cast.name(),
@@ -216,6 +230,10 @@ pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize
         season: world.digest(),
         earned,
         worth,
+        sales,
+        cargoes,
+        ran: season.runs.iter().map(|run| run.feed).sum(),
+        sold: season.trades.iter().filter(|trade| trade.mass < 0).map(|trade| -trade.mass).sum(),
         days_closed: world.driver().closes().len(),
     })
 }

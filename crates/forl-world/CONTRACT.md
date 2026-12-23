@@ -1589,6 +1589,26 @@ RC-10.1, and a holder that stops the unit, sells nothing and hopes that prices r
 - The holder's trades do not depend on prices. At prices that never move it earns exactly nothing, and on a path and its mirror image it
   earns opposite amounts. RC-11.2 needs that to measure luck.
 
+## The season card (RC-11.2)
+
+`examples/provisional_card.rs` plays 200 of those months once with each cast and says on one page who did best and how much of it was luck.
+Everything on it is made up, and every line ends with `gate_eligible=false`.
+
+    cargo run --release --locked -p forl-world --example provisional_card
+
+- `card SEEDS DAYS WORKERS` takes other numbers. `all` in place of `card` also prints a row for each season and the JSON envelope of §41.6,
+  without the authority flags, which only the `forl` command may print. `replay SEED CAST DAYS` plays one season again.
+- The number of months is fixed before the run and stands on the card. Adding months until the answer is clear would make luck look like skill.
+- A month in which one cast stopped early counts for none of them, and the card names it.
+- Luck goes out in two steps. All casts play the same months. Then the holder's earnings, which are zero on average, serve as a control:
+  each half of the months takes the slope from the other half, so the mean is not bent.
+- The intervals draw the months again 1,000 times, all casts of a month together, and are studentized. In 2,000 made-up studies with a known
+  answer they hold it in 93 to 97 of 100.
+- Two lines say how many times as many months it would take without playing the same months, and without taking out the luck. Each is a ratio
+  of variances. A number below 1 means that the same months made the difference more uneven, which happens against the holder: what the
+  planner sells, the holder still has.
+- The card has no ceiling yet (RC-31). Nobody outside the project sees it before RC-10, RC-11 and RC-27 are closed.
+
 ## Module Charter (L-9)
 
 ```charter

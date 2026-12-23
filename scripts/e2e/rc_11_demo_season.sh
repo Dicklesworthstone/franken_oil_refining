@@ -1,7 +1,13 @@
 #!/usr/bin/env bash
 # RC-11 end to end: one month, four casts, the same luck.
 #
+#   rc_11_demo_season.sh OUT [SEEDS] [DAYS]                  (RC-11.2)
 #   rc_11_demo_season.sh --part casts OUT [SEEDS] [DAYS]     (RC-11.1)
+#
+# Without --part it makes the season card from SEEDS (200) months of DAYS (30) days, all four casts, and writes to OUT/<triple>/: card.txt,
+# seasons.csv (a row for each season) and card.json. Then the planner plays eight of the months again as if it were a fifth cast, and every
+# other cast one. It passes if no season stopped early, each repeated season ends in the digest that its row gives, which makes the
+# difference between two identical casts exactly zero, the rows add up to the card, and the holder does not beat the planner.
 #
 # casts plays SEEDS (10) months of DAYS (30) days once with each cast, first on one worker and then on eight. Writes to OUT/<triple>/:
 # casts.csv (one row for each season: seed, cast, days closed, a digest of the cargoes, outages and prices, a digest of the whole season,
@@ -12,9 +18,65 @@
 # Exit 0 if it passes, 8 if not.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-usage() { echo "usage: rc_11_demo_season.sh --part casts OUT [SEEDS] [DAYS]" >&2; exit 9; }
-[ $# -ge 3 ] && [ "$1" = --part ] && [ "$2" = casts ] || usage
+usage() { echo "usage: rc_11_demo_season.sh [--part casts] OUT [SEEDS] [DAYS]" >&2; exit 9; }
 triple=$(rustc -vV | sed -n 's/^host: //p')
+if [ $# -ge 1 ] && [ "$1" != --part ]; then
+  cargo build --release --locked -q -p forl-world --example provisional_card
+  exec python3 -I - "$1/$triple" "${2:-200}" "${3:-30}" <<'EOF'
+import csv, json, pathlib, subprocess, sys, time
+from concurrent.futures import ThreadPoolExecutor
+
+out, seeds, days = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+out.mkdir(parents=True, exist_ok=True)
+
+
+def program(*args):
+    command = ["cargo", "run", "--release", "--locked", "-q", "-p", "forl-world", "--example", "provisional_card", "--", *args]
+    return subprocess.run(command, capture_output=True, text=True, check=True).stdout
+
+
+begin = time.monotonic()
+found = {}
+for line in program("all", str(seeds), days).splitlines():
+    if line.startswith("# file "):
+        lines = found.setdefault(line.removeprefix("# file "), [])
+    else:
+        lines.append(line)
+took = time.monotonic() - begin
+for name, lines in found.items():
+    (out / name).write_text("\n".join(lines) + "\n")
+print("\n".join(found["card.txt"]))
+print(f"{seeds} months of {days} days, four casts: {took:.0f} s")
+
+rows = list(csv.DictReader(found["seasons.csv"]))
+casts = ["idle", "scripted", "planner", "holder"]
+given = {(row["seed"], row["cast"]): row["season_digest"] for row in rows}
+again = [(str(seed), "planner") for seed in range(1, min(seeds, 8) + 1)] + [("1", cast) for cast in casts if cast != "planner"]
+with ThreadPoolExecutor(4) as pool:
+    digests = list(pool.map(lambda season: program("replay", *season, days).strip(), again))
+data = json.loads("\n".join(found["card.json"]))["data"]
+
+
+def adds_up(comparison):
+    ours = [row for row in rows if row["cast"] == comparison["against"]]
+    ahead, luck = (sum(float(row[name]) for row in ours) / len(ours) for name in ("planner_less_this_cents", "luck_in_that_cents"))
+    return abs(ahead - comparison["difference_cents"]["value"]) < 1e-3 and abs(ahead - luck - comparison["adjusted_cents"]["value"]) < 1e-3
+
+
+checks = {
+    "a row for every seed and cast": [(row["seed"], row["cast"]) for row in rows] == [(str(seed), cast) for seed in range(1, seeds + 1) for cast in casts],
+    "no season stopped early": not any(row["incomplete"] for row in rows),
+    "a repeated season ends in the digest of its row": all(digest and digest == given[season] for season, digest in zip(again, digests)),
+    "the rows add up to the card": len(data["comparisons"]) == 3 and all(map(adds_up, data["comparisons"])),
+    "the holder does not beat the planner": all(c["adjusted_cents"]["low"] > 0 for c in data["comparisons"] if c["against"] == "holder"),
+    "every line of the card says that it is no result": all(line.endswith("| gate_eligible=false") for line in found["card.txt"]),
+}
+problems = [check for check, holds in checks.items() if not holds]
+print("problems: " + ("none" if not problems else "; ".join(problems)))
+sys.exit(8 if problems else 0)
+EOF
+fi
+[ $# -ge 3 ] && [ "$2" = casts ] || usage
 out=$3/$triple
 seeds=${4:-10}
 days=${5:-30}
