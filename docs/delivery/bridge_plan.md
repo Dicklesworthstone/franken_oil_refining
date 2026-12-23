@@ -430,11 +430,13 @@ are estimates, not measurements.
   not for these crates.
 
 ### G13 No long run
-- **Now:** the longest run stopped at step 4,337, about half a year, with a refused ratio as a tank emptied. By default the
-  runtimes also cap a lifetime at 128 order ids and 8,192 wake receipts, and a year has 8,760 hours.
+- **Now:** 320 years of the made-up plant with a random operator, 320 of the bare plant and 40 with the four casts ran without a
+  stop, and every balance closed in every hour (`evidence/RC-19/`). Two defects were found on the way and fixed. The old stop at
+  step 4,337 was a rightful refusal with the wrong words: less oil was left than one reaction takes. An hour in month 12 still takes
+  ten times as long as one in month 1, because every book is copied and digested whole. RC-18.4 is to end that.
 - **Target:** 300 plant-years without an unexplained stop, which bounds the rate below 1 in 100 years at 95%.
 - **Success:** every stop is explained and stored as a minimal case. **Plan:** RC-19, with random legal and illegal moves near
-  the limits. RC-30 waits until those years are clean. It then goes after rarer stops, by restarting many copies from snapshots
+  the limits. Those years are clean now. Once RC-09 is closed, RC-30 goes after rarer stops, by restarting many copies from snapshots
   that came close.
 - **Depends on:** G4. **Size:** M. **Serves:** GOAL-02, 04, 13. **Earlier beads?** Partly.
 
@@ -556,7 +558,7 @@ name its fallback. Score = impact × confidence × reuse / (effort × friction),
 | Cut the month, price the stocks at the cuts (Lagrangian duality) | The exact solver overflows on a month | Simulated: valid with any prices; 3.2% above the best gain | 32 | RC-32, RC-31 |
 | Count of causes seen once (Good-Turing) | A random search does not say what it may have missed | Nothing. It is a reported number; the 300 years decide when to stop | 24 | RC-19 |
 | A proved ceiling from a relaxed plan and any multipliers (linear duality; Brown, Smith and Sun 2010) | A card without a yardstick; cheats nobody thought of | Read in code: `forl_opt::check` already computes such bounds exactly, given one feasible plan as well | 8 | RC-31 |
-| Splitting from snapshots (rare-event simulation) | Faults rarer than 1 in 100 years | Simulated on a case with a known answer: right within 4%, and 729 times cheaper than plain runs. Expect less on a real plant. Parked until RC-19 is clean | 6 | RC-30 |
+| Splitting from snapshots (rare-event simulation) | Faults rarer than 1 in 100 years | Simulated on a case with a known answer: right within 4%, and 729 times cheaper than plain runs. Expect less on a real plant. RC-19 is clean; it still waits for RC-09 | 6 | RC-30 |
 
 The three that matter most, in full:
 
@@ -608,7 +610,7 @@ main true          RC-03.1 gate       |            RC-22 apply edges* ---> RC-26
                       |
 integrate          RC-09.1 map (now) -> RC-09 runner -> RC-10 money loop -> RC-11 season, RC-31 ceiling -> RC-27 cheats
                    RC-32 small exact model ------------------^------------------------^
-                                          \-> RC-19 a year without stopping -> RC-30 rare stops (parked until RC-19 is clean)
+                                          \-> RC-19 a year without stopping -> RC-30 rare stops
 speed              RC-12.1 three sizes -> RC-18.5 streams remember -> RC-18 other steps -> RC-28 second host; RC-12.2 model
 reality            BD-002 stores* -> RC-20.1 seal* -> RC-20.2 compare
 twin (now)         RC-33.2 cracker, RC-33.3 .4 other units -> RC-33.12 one network -> RC-33.6 slow change -> RC-33.11 outside check

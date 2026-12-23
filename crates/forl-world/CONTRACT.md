@@ -1660,8 +1660,8 @@ hundreds of them at once and goes on where it was interrupted.
   charge was called oil of the wrong ratio.
 - Setting the mode that the unit already runs in, and a ship of which nothing fits into the tanks, are legal and change nothing. Until RC-19
   each of them stopped the season.
-- An hour in the twelfth month takes about nine times as long as one in the first. The plant hardly grows, but every settled instant works on
-  copies of all books and digests them whole. `cost WHO SEED DAYS` shows it part by part. RC-18.4 is to end it.
+- An hour in the twelfth month of a random year takes ten times as long as one in the first, or more. The plant hardly grows, but every
+  settled instant works on copies of all books and digests them whole. `cost WHO SEED DAYS` shows it part by part. RC-18.4 is to end it.
 - The first 30 days of the random runs also give the share of runs that met a reason nobody else met (Good-Turing). It cannot see what only
   comes later in a year.
 

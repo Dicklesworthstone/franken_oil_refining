@@ -1,0 +1,27 @@
+# Each fault was planted alone in a clean clone at 193c825, whose sources are those of 844f46d49a59d1850a35656ace0cb5c97fff713e. The tests named here failed.
+too little oil is called wrong oil: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out, the_stored_cases_do_not_stop, a_thousand_random_plants_break_nothing
+one reaction's worth is too little: CAUGHT by a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out
+the cap of orders is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the cap of order receipts is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the cap of order notices is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the cap of wakes ahead is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the cap of wake notices is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the cap of wake receipts is ignored: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+two books are mixed up: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the larger of two books is not counted: CAUGHT by a_low_cap_is_a_stop_at_that_cap_by_name
+the same mode stops the season: CAUGHT by the_stored_cases_do_not_stop, a_thousand_random_seasons_break_nothing
+a ship for full tanks stops the season: CAUGHT by the_stored_cases_do_not_stop
+a refused move keeps what it did: CAUGHT by a_thousand_random_seasons_break_nothing
+no grain is stolen: CAUGHT by the_theft_of_one_grain_is_found
+a wake is missed: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, a_thousand_random_seasons_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name
+a boundary keeps the old digest: CAUGHT by the_theft_of_one_grain_is_found, the_stored_cases_do_not_stop, a_thousand_random_seasons_break_nothing, a_thousand_random_plants_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name
+an hour keeps the old tanks in its digest: CAUGHT by the_stored_cases_do_not_stop, the_theft_of_one_grain_is_found, a_thousand_random_seasons_break_nothing, a_thousand_random_plants_break_nothing, a_low_cap_is_a_stop_at_that_cap_by_name
+the season's balance is not looked at: CAUGHT by the_theft_of_one_grain_is_found
+the bare plant's balance is not looked at: CAUGHT by the_theft_of_one_grain_is_found
+moves are never left out: CAUGHT by the_theft_of_one_grain_is_found
+late reasons count as early: CAUGHT by the_summary_fails_when_it_should
+twice counts as once: CAUGHT by the_summary_fails_when_it_should
+a stop passes: CAUGHT by the_summary_fails_when_it_should
+an unjudged refusal passes: CAUGHT by the_summary_fails_when_it_should
+a digest that does not come back passes: CAUGHT by the_summary_fails_when_it_should
+done

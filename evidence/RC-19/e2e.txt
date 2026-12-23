@@ -1,0 +1,193 @@
+# command: bash scripts/e2e/rc_19_endurance.sh OUT 320 365 24
+# revision: 844f46d49a59d1850a35656ace0cb5c97fff713e; host: x86_64-unknown-linux-gnu
+# The seasons were played at 193c825, which differs by one text file at the root (2003 s on 40 workers).
+# Here the program came out byte for byte the same, sha256 61fccdc789a2aa7756a0bf5d2fbb71bc98573d30a838993d99c92546850921eb, so the script took them over.
+680 seasons of 365 days, 0 of them played now on 24 workers: 0 s
+random: 320 seasons, 320.00 years, 2803200 hours checked, every digest made again 467520 times, 316591 moves ran and 293023 were refused
+  played again from their records: 20, with the same last digest: 20
+  stops: 0
+  refusals, by runs that met them in their first 30 days, runs that met them at all, and times:
+    65 | 298 | 862 | 510: tank-#-mass:#:# was not delivered with this wake | a move may cite only what its seat was told
+    166 | 176 | 10382 | 702: a lift takes from tank # or #, on a day with a barge | there is no such tank, or no barge on that day
+    162 | 176 | 8048 | 702: a ship takes one to four quarters of tank # or #, if it holds anything | there is no such tank or share, or nothing in the tank
+    320 | 320 | 100551 | 702: native decision admission refused: BatchOverCap { moves: #, cap: # } | the seat has used up the moves of this wake
+    101 | 144 | 2204 | 702: planner-# move #: PrecheckFailed | one of the three above, in the words that a harness gets
+    144 | 144 | 10186 | 702: planner-# move #: SameTickConflict { winner: MoveIdentity { wake: #, seat: SeatId("planner-#"), index: # }, at: SimTimeNs(#) } | another move of the same instant took the tank or the unit
+    144 | 144 | 18292 | 702: planner-# move #: StandingOrder(OrderRefusal { code: #, subcase: None, exit: # }) | the order is not in the book, has a number that was used before, lies outside its scope, or is another seat's
+    144 | 144 | 15550 | 702: scheduler-# move #: PrecheckFailed | one of the three above, in the words that a harness gets
+    144 | 144 | 26749 | 702: scheduler-# move #: SameTickConflict { winner: MoveIdentity { wake: #, seat: SeatId("scheduler-#"), index: # }, at: SimTimeNs(#) } | another move of the same instant took the tank or the unit
+    99 | 144 | 2327 | 702: scheduler-# move #: StandingOrder(OrderRefusal { code: #, subcase: None, exit: # }) | the order is not in the book, has a number that was used before, lies outside its scope, or is another seat's
+    0 | 17 | 17 | 702: that clock does not tick again before the season ends | the season ends before that
+    61 | 296 | 843 | 702: the card is dated # ns and the wake # ns | a card is good for its own wake only
+    110 | 176 | 2004 | 702: the unit runs at # umol of oil an hour at most | the unit cannot run that fast
+    176 | 176 | 25527 | 702: the world's own rules refuse this move | one of the reasons above, for a move that is not the plant's to explain
+    65 | 120 | 543 | 702: this wake brings a notice and takes only an abstention | the seat was woken for a notice only
+    164 | 176 | 5739 | 703: another role decides this | another role decides this
+    96 | 144 | 1551 | 703: planner-# move #: AccessDenied | another role decides this
+    17 | 188 | 302 | 703: planner-# sent a card of another seat | a seat speaks for itself only
+    121 | 144 | 3327 | 703: scheduler-# move #: AccessDenied | another role decides this
+    45 | 282 | 633 | 703: scheduler-# sent a card of another seat | a seat speaks for itself only
+    34 | 89 | 211 | 711: planner-# move #: StandingOrder(OrderRefusal { code: #, subcase: None, exit: # }) | the order ends before it begins, or nothing in it calls its seat back
+    36 | 91 | 206 | 711: the world's own rules refuse this move | the order ends before it begins, or nothing in it calls its seat back
+    47 | 141 | 551 | 902: Command(Adapter(Direct(UnsupportedStock))) | the planted jam: it is admitted, and then it cannot run
+    26 | 176 | 261 | 902: planner-# has no such clock | a seat can ask for its own clocks only
+    55 | 263 | 538 | 902: scheduler-# has no such clock | a seat can ask for its own clocks only
+    42 | 169 | 655 | 902: the world could not run this move | the planted jam, in the words that a seat gets
+    58 | 305 | 823 | 902: this plant has no verb set-fire with these arguments | the plant has no such move, or not with these arguments
+    248 | 320 | 5760 | 902: this plant has no verb set-mode with these arguments | the plant has no such move, or not with these arguments
+    67 | 298 | 839 | 902: this plant has no verb set-rate with these arguments | the plant has no such move, or not with these arguments
+    62 | 301 | 851 | 902: this world cannot wake a seat on OrderExpiring { order: StandingOrderId("order-#") } | this world has clocks only
+    82 | 297 | 914 | 902: this world has nothing for the move Handoff | the contract has this move, and this world does not
+    59 | 298 | 874 | 902: this world has nothing for the move ModelUpdate | the contract has this move, and this world does not
+    60 | 297 | 935 | 902: this world has nothing for the move Purchase | the contract has this move, and this world does not
+    176 | 176 | 43968 | lost: another move of the same instant came first | another move of the same instant took the tank or the unit
+  the first 30 days of 320 runs met 0 causes of a stop, 0 of them in one run only: 0/320 = 0.0000
+  the first 30 days of 320 runs met 33 reasons for a refusal, 0 of them in one run only: 0/320 = 0.0000
+  order notices: 26 of 52704 at most, 0.0%
+  order receipts: 8761 of 52704 at most, 16.6%
+  orders: 31 of 17568 at most, 0.2%
+  wake notices: 2 of 52704 at most, 0.0%
+  wake receipts: 18505 of 140544 at most, 13.2%
+  wakes ahead: 3 of 16 at most, 18.8%
+  month 1: 1.75 s for the hours, 0.53 s for the moves, 0.16 s for the checks
+  month 2: 2.60 s for the hours, 0.91 s for the moves, 0.26 s for the checks
+  month 3: 3.94 s for the hours, 1.49 s for the moves, 0.40 s for the checks
+  month 4: 5.60 s for the hours, 2.16 s for the moves, 0.57 s for the checks
+  month 5: 7.44 s for the hours, 2.95 s for the moves, 0.75 s for the checks
+  month 6: 9.37 s for the hours, 3.71 s for the moves, 0.92 s for the checks
+  month 7: 11.48 s for the hours, 4.57 s for the moves, 1.11 s for the checks
+  month 8: 13.53 s for the hours, 5.46 s for the moves, 1.32 s for the checks
+  month 9: 15.75 s for the hours, 6.32 s for the moves, 1.52 s for the checks
+  month 10: 17.71 s for the hours, 7.12 s for the moves, 1.71 s for the checks
+  month 11: 19.67 s for the hours, 7.92 s for the moves, 1.91 s for the checks
+  month 12: 21.76 s for the hours, 8.71 s for the moves, 2.12 s for the checks
+scripted: 10 seasons, 10.00 years, 87600 hours checked, every digest made again 14610 times, 12124 moves ran and 514 were refused
+  played again from their records: 2, with the same last digest: 2
+  stops: 0
+  refusals, by runs that met them in their first 30 days, runs that met them at all, and times:
+    0 | 6 | 291 | 702: a ship takes one to four quarters of tank # or #, if it holds anything | there is no such tank or share, or nothing in the tank
+    2 | 4 | 223 | 702: scheduler-# move #: PrecheckFailed | one of the three above, in the words that a harness gets
+  the first 30 days of 10 runs met 0 causes of a stop, 0 of them in one run only: 0/10 = 0.0000
+  the first 30 days of 10 runs met 1 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+  order notices: 0 of 52704 at most, 0.0%
+  order receipts: 0 of 52704 at most, 0.0%
+  orders: 0 of 17568 at most, 0.0%
+  wake notices: 0 of 52704 at most, 0.0%
+  wake receipts: 1097 of 140544 at most, 0.8%
+  wakes ahead: 2 of 16 at most, 12.5%
+  month 1: 1.11 s for the hours, 0.24 s for the moves, 0.09 s for the checks
+  month 2: 1.16 s for the hours, 0.23 s for the moves, 0.09 s for the checks
+  month 3: 1.27 s for the hours, 0.25 s for the moves, 0.10 s for the checks
+  month 4: 1.37 s for the hours, 0.26 s for the moves, 0.11 s for the checks
+  month 5: 1.51 s for the hours, 0.28 s for the moves, 0.12 s for the checks
+  month 6: 1.73 s for the hours, 0.31 s for the moves, 0.13 s for the checks
+  month 7: 1.81 s for the hours, 0.32 s for the moves, 0.14 s for the checks
+  month 8: 1.84 s for the hours, 0.32 s for the moves, 0.14 s for the checks
+  month 9: 1.92 s for the hours, 0.32 s for the moves, 0.14 s for the checks
+  month 10: 2.00 s for the hours, 0.33 s for the moves, 0.14 s for the checks
+  month 11: 2.08 s for the hours, 0.34 s for the moves, 0.14 s for the checks
+  month 12: 2.25 s for the hours, 0.36 s for the moves, 0.15 s for the checks
+idle: 10 seasons, 10.00 years, 87600 hours checked, every digest made again 14610 times, 0 moves ran and 0 were refused
+  stops: 0
+  refusals, by runs that met them in their first 30 days, runs that met them at all, and times:
+  the first 30 days of 10 runs met 0 causes of a stop, 0 of them in one run only: 0/10 = 0.0000
+  the first 30 days of 10 runs met 0 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+  order notices: 0 of 52704 at most, 0.0%
+  order receipts: 0 of 52704 at most, 0.0%
+  orders: 0 of 17568 at most, 0.0%
+  wake notices: 0 of 52704 at most, 0.0%
+  wake receipts: 1097 of 140544 at most, 0.8%
+  wakes ahead: 2 of 16 at most, 12.5%
+  month 1: 1.08 s for the hours, 0.12 s for the moves, 0.09 s for the checks
+  month 2: 1.11 s for the hours, 0.11 s for the moves, 0.09 s for the checks
+  month 3: 1.21 s for the hours, 0.11 s for the moves, 0.09 s for the checks
+  month 4: 1.31 s for the hours, 0.12 s for the moves, 0.10 s for the checks
+  month 5: 1.41 s for the hours, 0.12 s for the moves, 0.10 s for the checks
+  month 6: 1.57 s for the hours, 0.13 s for the moves, 0.11 s for the checks
+  month 7: 1.73 s for the hours, 0.13 s for the moves, 0.12 s for the checks
+  month 8: 1.77 s for the hours, 0.13 s for the moves, 0.11 s for the checks
+  month 9: 1.80 s for the hours, 0.13 s for the moves, 0.11 s for the checks
+  month 10: 1.84 s for the hours, 0.13 s for the moves, 0.11 s for the checks
+  month 11: 1.94 s for the hours, 0.13 s for the moves, 0.12 s for the checks
+  month 12: 2.02 s for the hours, 0.13 s for the moves, 0.12 s for the checks
+planner: 10 seasons, 10.00 years, 87600 hours checked, every digest made again 14610 times, 14161 moves ran and 0 were refused
+  stops: 0
+  refusals, by runs that met them in their first 30 days, runs that met them at all, and times:
+  the first 30 days of 10 runs met 0 causes of a stop, 0 of them in one run only: 0/10 = 0.0000
+  the first 30 days of 10 runs met 0 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+  order notices: 2 of 52704 at most, 0.0%
+  order receipts: 9853 of 52704 at most, 18.7%
+  orders: 365 of 17568 at most, 2.1%
+  wake notices: 1 of 52704 at most, 0.0%
+  wake receipts: 1279 of 140544 at most, 0.9%
+  wakes ahead: 2 of 16 at most, 12.5%
+  month 1: 1.66 s for the hours, 0.48 s for the moves, 0.15 s for the checks
+  month 2: 2.09 s for the hours, 0.66 s for the moves, 0.18 s for the checks
+  month 3: 2.89 s for the hours, 0.99 s for the moves, 0.25 s for the checks
+  month 4: 4.05 s for the hours, 1.43 s for the moves, 0.35 s for the checks
+  month 5: 4.51 s for the hours, 1.59 s for the moves, 0.39 s for the checks
+  month 6: 5.20 s for the hours, 1.84 s for the moves, 0.44 s for the checks
+  month 7: 5.61 s for the hours, 1.99 s for the moves, 0.47 s for the checks
+  month 8: 6.19 s for the hours, 2.19 s for the moves, 0.51 s for the checks
+  month 9: 6.67 s for the hours, 2.35 s for the moves, 0.54 s for the checks
+  month 10: 7.69 s for the hours, 2.72 s for the moves, 0.62 s for the checks
+  month 11: 7.78 s for the hours, 2.77 s for the moves, 0.62 s for the checks
+  month 12: 8.49 s for the hours, 3.02 s for the moves, 0.67 s for the checks
+holder: 10 seasons, 10.00 years, 87600 hours checked, every digest made again 14610 times, 10 moves ran and 0 were refused
+  stops: 0
+  refusals, by runs that met them in their first 30 days, runs that met them at all, and times:
+  the first 30 days of 10 runs met 0 causes of a stop, 0 of them in one run only: 0/10 = 0.0000
+  the first 30 days of 10 runs met 0 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+  order notices: 0 of 52704 at most, 0.0%
+  order receipts: 0 of 52704 at most, 0.0%
+  orders: 0 of 17568 at most, 0.0%
+  wake notices: 0 of 52704 at most, 0.0%
+  wake receipts: 1097 of 140544 at most, 0.8%
+  wakes ahead: 2 of 16 at most, 12.5%
+  month 1: 1.28 s for the hours, 0.30 s for the moves, 0.13 s for the checks
+  month 2: 1.36 s for the hours, 0.30 s for the moves, 0.13 s for the checks
+  month 3: 1.42 s for the hours, 0.29 s for the moves, 0.13 s for the checks
+  month 4: 1.45 s for the hours, 0.27 s for the moves, 0.13 s for the checks
+  month 5: 1.57 s for the hours, 0.28 s for the moves, 0.13 s for the checks
+  month 6: 1.69 s for the hours, 0.29 s for the moves, 0.14 s for the checks
+  month 7: 1.75 s for the hours, 0.28 s for the moves, 0.14 s for the checks
+  month 8: 1.82 s for the hours, 0.28 s for the moves, 0.14 s for the checks
+  month 9: 1.96 s for the hours, 0.29 s for the moves, 0.14 s for the checks
+  month 10: 2.02 s for the hours, 0.28 s for the moves, 0.14 s for the checks
+  month 11: 2.09 s for the hours, 0.28 s for the moves, 0.14 s for the checks
+  month 12: 2.23 s for the hours, 0.28 s for the moves, 0.14 s for the checks
+bare: 320 seasons, 320.00 years, 2803200 hours checked, every digest made again 633135 times, 950988 moves ran and 2853355 were refused
+  stops: 0
+  refusals, by runs that met them in their first 30 days, runs that met them at all, and times:
+    184 | 268 | 177246 | bare: Flowsheet/Kernel/Reactor/Conversion/LessThanOneReaction | the oil has run out
+    0 | 1 | 1 | bare: Flowsheet/Kernel/Reactor/Conversion/ProductHydrogenCarbon/LessThanTenReactions | so little oil is left that whole reactions miss its band
+    250 | 277 | 351156 | bare: Flowsheet/Kernel/Reactor/Conversion/Reaction/NegativeInventory/Species | the hydrogen does not last for this share of the oil
+    231 | 252 | 26327 | bare: InvalidFraction | no part of no parts is no share
+    234 | 267 | 49230 | bare: Movement/Split/Apportionment/DenominatorOverflow | the share has more parts than the arithmetic can divide exactly
+    184 | 243 | 27238 | bare: Movement/Tank/NoRelease | nobody has released this product
+    231 | 266 | 707193 | bare: Movement/Tank/OutOfService | the tank is out of service
+    80 | 108 | 4181 | bare: Movement/Tank/ReleaseRejected/StaleGeneration | the product has changed since it was released
+    117 | 137 | 32525 | bare: Quality/EmptyProduct | there is nothing to sample
+    249 | 312 | 67089 | bare: StaleHead | the lift was planned for another state of the plant
+    276 | 320 | 188852 | bare: Tank/AlreadyInState/InService | the tank is open or closed already
+    224 | 248 | 11935 | bare: Tank/AlreadyInState/OutOfService | the tank is out of service
+    267 | 315 | 675727 | bare: Tank/MaximumMassExceeded | the tank would run over
+    238 | 279 | 375365 | bare: Tank/OutOfService | the tank is out of service
+    243 | 294 | 37180 | bare: Tank/Tank/UnknownTank | there is no such tank
+    233 | 287 | 33432 | bare: Transition/Process/NoKernelChanges | the unit runs that way already
+    233 | 279 | 20969 | bare: UnknownTank | there is no such tank
+    131 | 166 | 67709 | bare: UnsupportedService/Intermediate | only a product tank is sampled
+  the first 30 days of 320 runs met 0 causes of a stop, 0 of them in one run only: 0/320 = 0.0000
+  the first 30 days of 320 runs met 17 reasons for a refusal, 0 of them in one run only: 0/320 = 0.0000
+the_theft_of_one_grain_is_found: ok
+a_low_cap_is_a_stop_at_that_cap_by_name: ok
+the_stored_cases_do_not_stop: ok
+part,microseconds_after_the_first_month,microseconds_at_the_end
+copy the tanks and units,4.4,25.2
+copy the events,77.4,266.4
+copy the host with all its books,28.3,1569.5
+of that the season's plant,0.4,2.8
+of that the season's controls,0.1,1.0
+make the host's digest,113.6,4882.6
+digests an hour and bytes digested an hour, first month and last: all,395.0,453.7,172535,2081756
+problems: none
