@@ -3,7 +3,8 @@
 //! The fuel burns completely, with as much air as the oxygen in the flue gas asks for. Its heating value is the higher one, all water leaves as
 //! vapor, and sulfur dioxide counts as carbon dioxide in the heat. What the firebox loses through its walls is not in here.
 //!
-//! The balance closes, but no plant confirms it yet: the one heater that it was tried on burned more fuel than it foretold (docs/twin.md).
+//! At a stack in Detroit with metered fuel it foretells flow, water and carbon dioxide within 4%, if the water in the air is added (RC-33.30). No
+//! plant confirms the lost heat yet: the one heater that it was tried on burned more fuel than it foretold (docs/twin.md).
 
 use forl_thermo_bridge::gas::{GasData, GasError};
 use forl_thermo_bridge::records::liquid_water;

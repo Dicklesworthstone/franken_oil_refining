@@ -59,6 +59,7 @@ Three rules go with the levels:
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
+| Flue gas of a fired heater | 3 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At a refinery in Detroit an outside laboratory measured the stack of two heaters in three runs. A forecast from the fuel meters and a fuel analysis, posted before the answers were read, misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). The win comes from carbon dioxide alone, and it is one stack on one day. A second stack there was not judged and would have failed | A second stack with a dated fuel analysis, and one that burns oil |
 | Fired heaters, cooling water | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer and approach temperatures come from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -160,6 +161,43 @@ what the crude takes up divided by the efficiency, must come within 10% on both 
 
 `cargo test --locked -p forl-unitops --test plant_crude_heater -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_crude_heater.sh OUT` compares them with a second calculation. That one
 takes the gases' heats from NASA's records and FORL from FrankenSim's. They differ by about 1 in 8,000. The stack's temperature is an input: nothing here foretells it.
+
+### The flue gas of a heater in Detroit
+
+At Taranto the law for the flue gas gave 23 and 13% more than the refinery printed (RC-33.28, below), but with fuels from another refinery. RC-33.30 asked for a stack whose fuel is on record. Michigan's
+environment agency publishes the stack tests of Marathon's refinery in Detroit. On 1 June 2022 an outside laboratory measured the common stack of two reformer heaters in three runs, and
+[its report](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20220601.pdf) also holds the analysis of the fuel gas and the plant's log of both fuel meters.
+
+The rule was written before a number was read, and the forecast was posted on the bead before the measured flow, water and carbon dioxide were. It knows the fuel, the meters, the oxygen in the dry flue gas and
+the weather at [Detroit's airport](https://noaa-global-hourly-pds.s3.amazonaws.com/2022/72537094847.csv). The rivals are the factors for natural gas in EPA's
+[method 19](https://www.ecfr.gov/current/title-40/part-60/appendix-Appendix%20A-7%20to%20Part%2060), with the same heat, oxygen and air, and methane that brings the same heat.
+
+| | Measured in runs 1, 2, 3 | Forecast | Miss | EPA's factors | Methane |
+|---|---|---|---|---|---|
+| Dry flue gas, million cubic feet an hour | 1.77, 1.82, 1.87 | 1.751, 1.777, 1.803 | -1.1, -2.3, -3.6% | +0.6, -0.7, -2.0% | -0.8, -2.1, -3.4% |
+| Water in the wet gas, % | 14.57, 14.76, 13.93 | 14.93, 14.90, 14.31 | +2.4, +1.0, +2.8% | +2.3, +0.8, +2.5% | +7.7, +6.1, +8.2% |
+| Carbon dioxide in the dry gas, % | 8.56, 8.59, 8.46 | 8.38, 8.30, 8.23 | -2.1, -3.3, -2.7% | -4.8, -6.0, -5.3% | -6.6, -7.8, -7.1% |
+| **Root mean square miss of the nine** | | | **2.5%** | 3.4% | 6.1% |
+
+- **It holds.** 10% was allowed, and both rivals miss by more. With the refinery's own heat input, which is net heat, EPA's factors would miss by 6.4%.
+- **The margin is thin.** Only carbon dioxide makes it. In flow and water EPA's factors are nearer. The fuel is close to natural gas, so they have an easy task here.
+- **The interheater was not judged and would have failed.** It was [tested on 7 June](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20220607.pdf), too far from the fuel sample by the rule, and its report prints heat but no fuel flow. The law misses its nine
+  numbers by 21%: the flow is 12 to 14% too low, the water of two runs 35 and 48% too high.
+- **That stack contradicts itself.** Whatever burned, the laboratory's oxygen and carbon dioxide ask for 14.6, 14.4 and 14.2% water there. It measured 11.0, 9.9 and 14.3. At the charge heater the same sum fits
+  all three runs within 0.4 points.
+- **Its flow may have a simpler reason.** For the printed heat it sends up 12% more dry gas than the charge heater, after a correction for its lower oxygen (6.3 against 6.8%). Four heaters share that stack. The public
+  file of the report ends before the refinery's log, so it cannot be checked whether the printed heat covers all four.
+- **The fuel sheet is dated 1 June 2021**, a year to the day before the test. That may be a typing error. In all six runs the gas took 2 to 3% less oxygen for each carbon dioxide than this fuel asks for. Either the
+  fuel had become richer in carbon, or the analyzers were off on both days.
+- **The water in the air counts.** Without it the law would have missed by 6.5% and lost to EPA's factors. `heater::flue` itself takes dry air. The test adds the water.
+- **The other choices matter little.** The law misses by 2.3% with the fuel from the printed heat input instead of the meters, by 2.5% with heptane for the heaviest part of the gas, and by 2.9% with the refinery's own
+  oxygen analyzer.
+- **A measured stack beats the law.** Looked at afterwards: the first run, scaled for fuel and oxygen, foretells the other two within 1.9%. The law misses those by 2.8%, a plain copy by 3.2%.
+- **What it says about Taranto.** A fault of 13 to 23% in the law itself is unlikely now. Taranto's fuels or its printed numbers are the likelier place. It is no proof, because those chimneys also burned fuel oil
+  and the off-gas of hydrogen units, and this stack neither.
+
+How much fuel a heater needs is another question, and there the law failed (the section before this one).
+`cargo test --locked -p forl-unitops --test plant_detroit_heaters -- --nocapture` prints every number, and `scripts/e2e/rc_33_detroit_heaters.sh OUT` compares them with a second calculation.
 
 ### How dense is each cut of a crude?
 
@@ -360,6 +398,7 @@ follows from atoms: what went in as feed and steam and did not leave as hydrogen
   5,443. This takes the feeds as pentane and methane, and counts methane, both oxides of carbon, hydrogen and water vapor as the off-gas.
 - **The carbon dioxide and the flow of E1 do not fit together either.** E1 burned fuel oil and fuel gas only. Its printed numbers make 16.3% of carbon dioxide in the dry gas at 3% oxygen. Tosco's fuel oil
   alone gives 13.9%, its fuel gas 11.5%. Which of the refinery's numbers is wrong is not known, and nothing was adjusted.
+- **The law is not the likely cause.** At a stack in Detroit whose fuel was metered and analyzed, it misses the dry flow by 1 to 4% (RC-33.30, above).
 - **The year's heat is no test of its own.** The printed heating values times the printed tonnes give it within 0.4%.
 - **Sulfur, reported and not judged.** With Tosco's sulfur E1 would have sent out 1,129 t of sulfur dioxide, where 1,044 t were measured. The fuel's share on E2 comes to 185 t, where the refinery calculates 214.
 - **The plan at full capacity** burns 1.1 times the tonnes of 2005, for all three fuels. It is no second test.

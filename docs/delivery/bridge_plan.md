@@ -496,6 +496,8 @@ are estimates, not measurements.
   carbon dioxide come within 11%, the flue gas is 13 and 23% too high. Official factors do worse. Some of the refinery's own numbers do not fit together.
   RC-33.29 joined everything that this refinery drew for 2005 into one network of 53 boxes and wrote it as a state file, with the chimneys at their coordinates. The drawing does not close: 722 kt come from nowhere
   and 749 kt vanish, beside 6,419 kt that come in, and a certificate proves that no reading makes the sum smaller. The file shows these gaps as open lines.
+  RC-33.30 asked whether the law for the flue gas or Taranto's numbers were at fault. At a stack in Detroit with metered and analyzed fuel, a forecast posted first misses flow, water and carbon dioxide in three
+  runs by 2.5%, where EPA's factors miss by 3.4%. The flue gas of a heater stands at level 3. A second stack there contradicts itself and was not judged.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

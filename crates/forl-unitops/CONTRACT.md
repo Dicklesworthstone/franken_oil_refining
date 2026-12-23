@@ -463,9 +463,10 @@ enthalpy once and accounts for fuel and rejected heat using an exact rational ef
 the fuel, the oxygen in the dry flue gas and the temperatures of stack and air. The fuel burns completely
 and its water leaves as vapor. The gases' heats are FrankenSim's. It refuses oxygen at or above the air's
 share, a stack colder than the air and air below -50 °C (106), and a fuel without carbon and hydrogen
-(902). Walls and tubes are not in it, and the stack's temperature is an input.
+(902). Walls and tubes are not in it, and the stack's temperature is an input. The air is dry: whoever needs the water in
+the stack adds the air's own, as `tests/plant_detroit_heaters.rs` does.
 
-    cargo test --locked -p forl-unitops --test plant_crude_heater
+    cargo test --locked -p forl-unitops --test plant_crude_heater --test plant_detroit_heaters
 
 The fouling module binds the declared Ebert–Panchal, Panchal or Polley form and its exponents to
 a card digest. `ebert_panchal_1995` and `panchal_1999` hold the published constants with their temperature
@@ -1613,6 +1614,7 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Crude tower | 15,300 t/day on 42 valve trays (Radu, Bumbac and Lavric 2022) | `crude::tower`, nothing fitted | Eight trays and four side products: 9.3 K (root mean square), and 35.2 for a guess without a tower. The 95% points of five products: 14.1 K, and 37.3. Residue 326 t/h, the plant's 332 |
 | Vacuum tower | Luján de Cuyo before and after its rebuild (Hanson and Martin 2002) | `crude::tower::flash`, nothing fitted | **Fails.** After the rebuild 42.4 vol% of the crude goes up as gas oil, where the plant got 31, "as before" is 25 and a boiling point without a mixture 29.8. With cuts up to 680 °C, chosen afterwards, 35.5. Before the rebuild the plant's yield needs 691 °F, inside the 690 to 750 that its furnace allows |
 | Crude heater | 11H13 at Bakersfield on 18 and 19 June 1981, 71 t/h of crude (DeRosier and DaRos 1984) | `heater::flue` and `crude::tower::flash`, nothing fitted, 2% lost through the walls | **Fails.** Heat fired 12.41 and 11.36 MW, foretold 10.77 and 10.85. An efficiency of 80% gives 10.17 and 10.33, the nameplate 11.55 on both days |
+| Flue gas of a heater | The stack of two reformer heaters in Detroit, three runs on 1 June 2022 (Erthwrks for Marathon, public record of Michigan) | `heater::flue` with the air's water added, nothing fitted | Dry flow, water and carbon dioxide, nine numbers: 2.5% (root mean square). EPA's factors for natural gas 3.4%, methane of the same heat 6.1%. Only carbon dioxide makes the difference |
 | Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
 The limits:
@@ -1664,6 +1666,10 @@ The limits:
   - The crude's boiling curve was not measured. Crudes of nearly the same density stand in, and from one to another the first day's miss runs from 8.4 to 19.1%.
   - `Cuts` refuses one of them, Helm, whose heaviest cuts have gravities of 1.045 and 1.051. The test weighs them itself. Without Helm the first day misses by 12.5%.
   - The oil had no meter. Its flow follows from the carbon in the stack.
+- The flue gas in Detroit (RC-33.30) is one stack on one day, and the sheet with its fuel is dated a year earlier:
+  - The interheater's stack, six days later, was not judged and would have failed by 21%. Its first two waters contradict its own oxygen and carbon dioxide by 3.5 and 4.5 points.
+  - Without the water in the air the miss is 6.5%, more than that of EPA's factors.
+  - The first run, scaled for fuel and oxygen, foretells the other two within 1.9%, where the law misses them by 2.8%.
 - The sour water strippers:
   - Hydrogen sulfide is missed by typical factors of 970 at the open towers and 2,396 at those with a condenser, where the same share for all gives 16. Towers 47 and 22B make
     most of that: the column leaves practically none and the plant left 5 and 0.1 ppm. At towers 13B, 14, 22A and 22C it leaves 27 to 130 times too much.

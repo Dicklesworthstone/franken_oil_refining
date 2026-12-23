@@ -2096,3 +2096,112 @@ refinery/taranto-plan	hydrogen_from_gas_fuel_gas	21	kt/yr	design	taranto-2008-fl
 refinery/taranto-plan	hydrogen_from_naphtha_off_gas	82	kt/yr	design	taranto-2008-flows	10
 refinery/taranto-plan	hydrogen_from_gas_off_gas	111	kt/yr	design	taranto-2008-flows	10
 refinery/taranto-plan	est_off_gas	11	kt/yr	design	taranto-2008-flows	10
+stack/detroit-fuel	gas_hydrogen	11.97	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_carbon_dioxide	0.1	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_methane	60.08	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_ethane	16.26	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_ethylene	4.46	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_oxygen	0.04	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_nitrogen	2.62	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_propane	2.19	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_propylene	1.32	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_isobutane	0.33	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_normal_butane	0.23	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_butene_1	0.06	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_trans_butene	0.07	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_cis_butene	0.05	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_isobutylene	0.07	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_isopentane	0.05	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_normal_pentane	0.01	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gas_hexanes_and_heavier	0.1	mol%	measured	detroit-2022-06-01	76
+stack/detroit-fuel	gross_heat	1123.1	Btu/scf	derived by the authors	detroit-2022-06-01	76
+stack/detroit-fuel	net_heat	1019.1	Btu/scf	derived by the authors	detroit-2022-06-01	76
+stack/detroit-fuel	gross_heat_by_weight	22519	Btu/lb	derived by the authors	detroit-2022-06-01	76
+stack/detroit-fuel	molar_mass	18.93	g/mol	derived by the authors	detroit-2022-06-01	76
+stack/detroit-fuel	dry_flue_gas	8604	scf/1e6 Btu	derived by the authors	detroit-2022-06-01	76
+stack/detroit-charge-1	oxygen	6.63	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-1	carbon_dioxide	8.56	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-1	water	14.57	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-1	temperature	840.5	°R	measured	detroit-2022-06-01	17
+stack/detroit-charge-1	speed	1269.89	ft/min	measured	detroit-2022-06-01	17
+stack/detroit-charge-1	dry_flow	1.77E+06	scf/h	measured	detroit-2022-06-01	17
+stack/detroit-charge-1	firing_rate	125.98	1e6 Btu/h	measured	detroit-2022-06-01	image 17
+stack/detroit-charge-1	dew_point	0200	0.1 °C	measured	noaa-dtw-2022	-
+stack/detroit-charge-1	air_pressure	09885	0.1 hPa	measured	noaa-dtw-2022	-
+stack/detroit-charge-1	fuel_1	2976.56	1e3 scf/d	measured	detroit-2022-06-01	77
+stack/detroit-charge-1	plant_oxygen_1	7.05	%	measured	detroit-2022-06-01	77
+stack/detroit-charge-1	heat_input_1	125.95	1e6 Btu/h	derived by the authors	detroit-2022-06-01	77
+stack/detroit-charge-1	fuel_2	2986.22	1e3 scf/d	measured	detroit-2022-06-01	77
+stack/detroit-charge-1	plant_oxygen_2	7.06	%	measured	detroit-2022-06-01	77
+stack/detroit-charge-1	heat_input_2	125.99	1e6 Btu/h	derived by the authors	detroit-2022-06-01	77
+stack/detroit-charge-1	fuel_3	2986.01	1e3 scf/d	measured	detroit-2022-06-01	78
+stack/detroit-charge-1	plant_oxygen_3	6.91	%	measured	detroit-2022-06-01	78
+stack/detroit-charge-1	heat_input_3	125.99	1e6 Btu/h	derived by the authors	detroit-2022-06-01	78
+stack/detroit-charge-2	oxygen	6.76	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-2	carbon_dioxide	8.59	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-2	water	14.76	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-2	temperature	841.2	°R	measured	detroit-2022-06-01	17
+stack/detroit-charge-2	speed	1312.37	ft/min	measured	detroit-2022-06-01	17
+stack/detroit-charge-2	dry_flow	1.82E+06	scf/h	measured	detroit-2022-06-01	17
+stack/detroit-charge-2	firing_rate	128.59	1e6 Btu/h	measured	detroit-2022-06-01	image 17
+stack/detroit-charge-2	dew_point	0206	0.1 °C	measured	noaa-dtw-2022	-
+stack/detroit-charge-2	air_pressure	09878	0.1 hPa	measured	noaa-dtw-2022	-
+stack/detroit-charge-2	fuel_1	3005.08	1e3 scf/d	measured	detroit-2022-06-01	78
+stack/detroit-charge-2	plant_oxygen_1	7.00	%	measured	detroit-2022-06-01	78
+stack/detroit-charge-2	heat_input_1	128.38	1e6 Btu/h	derived by the authors	detroit-2022-06-01	78
+stack/detroit-charge-2	fuel_2	3003.60	1e3 scf/d	measured	detroit-2022-06-01	79
+stack/detroit-charge-2	plant_oxygen_2	6.96	%	measured	detroit-2022-06-01	79
+stack/detroit-charge-2	heat_input_2	128.59	1e6 Btu/h	derived by the authors	detroit-2022-06-01	79
+stack/detroit-charge-2	fuel_3	2990.32	1e3 scf/d	measured	detroit-2022-06-01	79
+stack/detroit-charge-2	plant_oxygen_3	7.04	%	measured	detroit-2022-06-01	79
+stack/detroit-charge-2	heat_input_3	128.81	1e6 Btu/h	derived by the authors	detroit-2022-06-01	79
+stack/detroit-charge-3	oxygen	6.88	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-3	carbon_dioxide	8.46	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-3	water	13.93	%	measured	detroit-2022-06-01	17
+stack/detroit-charge-3	temperature	840.5	°R	measured	detroit-2022-06-01	17
+stack/detroit-charge-3	speed	1330.55	ft/min	measured	detroit-2022-06-01	17
+stack/detroit-charge-3	dry_flow	1.87E+06	scf/h	measured	detroit-2022-06-01	17
+stack/detroit-charge-3	firing_rate	129.48	1e6 Btu/h	measured	detroit-2022-06-01	image 17
+stack/detroit-charge-3	dew_point	0161	0.1 °C	measured	noaa-dtw-2022	-
+stack/detroit-charge-3	air_pressure	09878	0.1 hPa	measured	noaa-dtw-2022	-
+stack/detroit-charge-3	fuel_1	2985.51	1e3 scf/d	measured	detroit-2022-06-01	80
+stack/detroit-charge-3	plant_oxygen_1	7.03	%	measured	detroit-2022-06-01	80
+stack/detroit-charge-3	heat_input_1	129.69	1e6 Btu/h	derived by the authors	detroit-2022-06-01	80
+stack/detroit-charge-3	fuel_2	2990.02	1e3 scf/d	measured	detroit-2022-06-01	81
+stack/detroit-charge-3	plant_oxygen_2	7.06	%	measured	detroit-2022-06-01	81
+stack/detroit-charge-3	heat_input_2	129.69	1e6 Btu/h	derived by the authors	detroit-2022-06-01	81
+stack/detroit-charge-3	fuel_3	3074.56	1e3 scf/d	measured	detroit-2022-06-01	81
+stack/detroit-charge-3	plant_oxygen_3	7.16	%	measured	detroit-2022-06-01	81
+stack/detroit-charge-3	heat_input_3	129.85	1e6 Btu/h	derived by the authors	detroit-2022-06-01	81
+stack/detroit-inter-1	oxygen	6.23	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-1	carbon_dioxide	8.82	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-1	water	11.01	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-1	temperature	1100.4	°R	measured	detroit-2022-06-07	17
+stack/detroit-inter-1	speed	2461.57	ft/min	measured	detroit-2022-06-07	17
+stack/detroit-inter-1	dry_flow	1.45E+06	scf/h	measured	detroit-2022-06-07	17
+stack/detroit-inter-1	firing_rate	94.55	1e6 Btu/h	measured	detroit-2022-06-07	image 17
+stack/detroit-inter-1	dew_point	0167	0.1 °C	measured	noaa-dtw-2022	-
+stack/detroit-inter-1	air_pressure	09838	0.1 hPa	measured	noaa-dtw-2022	-
+stack/detroit-inter-2	oxygen	6.26	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-2	carbon_dioxide	8.75	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-2	water	9.92	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-2	temperature	1104.3	°R	measured	detroit-2022-06-07	17
+stack/detroit-inter-2	speed	2498.96	ft/min	measured	detroit-2022-06-07	17
+stack/detroit-inter-2	dry_flow	1.49E+06	scf/h	measured	detroit-2022-06-07	17
+stack/detroit-inter-2	firing_rate	95.59	1e6 Btu/h	measured	detroit-2022-06-07	image 17
+stack/detroit-inter-2	dew_point	0144	0.1 °C	measured	noaa-dtw-2022	-
+stack/detroit-inter-2	air_pressure	09858	0.1 hPa	measured	noaa-dtw-2022	-
+stack/detroit-inter-3	oxygen	6.27	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-3	carbon_dioxide	8.79	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-3	water	14.29	%	measured	detroit-2022-06-07	17
+stack/detroit-inter-3	temperature	1098.6	°R	measured	detroit-2022-06-07	17
+stack/detroit-inter-3	speed	2519.89	ft/min	measured	detroit-2022-06-07	17
+stack/detroit-inter-3	dry_flow	1.44E+06	scf/h	measured	detroit-2022-06-07	17
+stack/detroit-inter-3	firing_rate	94.29	1e6 Btu/h	measured	detroit-2022-06-07	image 17
+stack/detroit-inter-3	dew_point	0133	0.1 °C	measured	noaa-dtw-2022	-
+stack/detroit-inter-3	air_pressure	09865	0.1 hPa	measured	noaa-dtw-2022	-
+fuel/method-19	gas_wet_flue_gas	10,610	scf/1e6 Btu	correlation	cfr-60-a7	-
+fuel/method-19	gas_carbon_dioxide	1,040	scf/1e6 Btu	correlation	cfr-60-a7	-
+air/vapor-pressure	factor	6.11	hPa	correlation	nws-vapor-pressure	1
+air/vapor-pressure	slope	7.5	1	correlation	nws-vapor-pressure	1
+air/vapor-pressure	offset	237.3	°C	correlation	nws-vapor-pressure	1
