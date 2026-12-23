@@ -21,7 +21,10 @@ checks what it reads, and 300 twin worlds with other hidden numbers bring the sa
 (`evidence/RC-10.2/planted.txt`).
 
 **Second reader.** Another session read the change at `eaee0cf` and found three things to mend. One was in the planner: a move that its port had
-refused was later booked as applied, because the next move of that seat got its number. `f1b94e7` mends it.
+refused was later booked as applied, because the next move of that seat got its number. `f1b94e7` mends it. The same session then read
+the repairs and the new tests up to `1eea377`, and worked three cases out by hand. It ran nothing itself, and found nothing against closing. It
+pointed out that an order which its own port refuses has no test: that is tested for lifts, and for orders that the world refuses. All three
+go through the same line of the planner.
 
 **How it reached `main`.** An automatic commit put these files on `main` on 2026-12-22 at 20:47, before the whole suite had run on them.
 `a_day_in_two_modes_is_not_played_on` was red there until `f1b94e7` at 22:29. The test's scenario was wrong, not the planner: HiGHS gives

@@ -41,7 +41,8 @@ through all 120 orders.
 a delivery booked a day late. `1eea377` adds the tests for them.
 
 **Second reader.** Another session read the change at `eaee0cf`. Two of its three findings were in this part: a run without feed lost its
-changes, which is now refused, and a refused delivery did not stand with the planned one. `f1b94e7` mends both.
+changes, which is now refused, and a refused delivery did not stand with the planned one. `f1b94e7` mends both. The same session then
+read the repairs and the two tests of `1eea377`, and worked them out by hand. It ran nothing itself, and found nothing against closing.
 
 What this does not show:
 
