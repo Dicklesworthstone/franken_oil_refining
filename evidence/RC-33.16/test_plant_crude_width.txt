@@ -1,0 +1,27 @@
+# command: cargo test -p forl-unitops --test plant_crude_width
+# revision: 619fbadd751999ab3d62ccba1501cbad2244a73b; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 13.46s
+     Running tests/plant_crude_width.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/041966d2a0b2f00a/out/plant_crude_width-041966d2a0b2f00a)
+
+running 3 tests
+test the_flooding_law_gives_the_example_of_its_print_and_nothing_outside_the_chart ... flow parameter 0.05147, capacity 0.1330 m/s, 51.19% of flood
+ok
+test the_parachor_law_stays_within_8_percent_of_its_own_table ... law over table, less one: [0.011, -0.033, -0.063, -0.075]
+ok
+test the_ten_flooding_figures_do_not_give_the_towers_width ... surface tension, mN/m: [13.5, 12.5, 12.0, 11.8, 11.6, 11.6, 12.0, 12.0, 12.7, 12.8]
+miss over the rival's, at best: our flows 0.86, the authors' 0.50
+widths that would follow: 5.1 to 11.4 m
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.06s
+
