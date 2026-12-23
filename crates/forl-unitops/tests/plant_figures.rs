@@ -183,6 +183,22 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     assert_eq!(campaigns, [(27, 27), (27, 27), (24, 18)]);
     used.insert("almeria-cooler-calibration");
     used.insert("almeria-cooler-validation");
+    // Every tenth hour of a gas turbine, which `gas_turbine` in forl-flowsheet reads.
+    let turbine = include_str!("../../../tests/fixtures/plant/gas_turbine_hours.tsv");
+    let turbine: Vec<Vec<_>> = turbine
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let years = ["2011", "2012", "2013", "2014", "2015"].map(|year| {
+        let own: Vec<_> = turbine.iter().filter(|row| row[0] == year).collect();
+        let tenth =
+            |(i, row): (usize, &&Vec<&str>)| row.len() == 11 && row[1] == (10 * i + 1).to_string();
+        assert!(own.iter().enumerate().all(tenth), "{year}");
+        own.len()
+    });
+    assert_eq!(years, [742, 763, 716, 716, 739]);
+    used.insert("uci-gas-turbine-2019");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

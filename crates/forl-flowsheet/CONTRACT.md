@@ -449,6 +449,27 @@ with FrankenSim's water stands inside the tubes, and one conductance for copper,
     cargo test --locked -p forl-flowsheet --test air_cooler -- --nocapture
     scripts/e2e/rc_33_air_cooler.sh OUT
 
+## A gas turbine (RC-33.39)
+
+`src/gas_turbine.rs` gives the electricity, the exhaust with its temperature and composition, the air and the fuel, from the weather, the pressures and the temperature before the turbine. `forl_thermo_bridge::expansion` has the laws: no change of entropy in an ideal machine, a burner without heat loss, and a choked first nozzle, with
+FrankenSim's gas data. The two efficiencies turn the ideal work into the real one.
+
+- **`TURKEY` belongs to one machine.** Its turbine and nozzle are fitted to three years, its compressor's efficiency is a published assumption. Another machine needs its own numbers. Settings outside the record are refused.
+- **It failed its forecast.** The exhaust of the first later year is missed by 5.001 K, where 5 K was allowed. The machine or its instruments changed after the years of the fit. The forecast was calculated with NASA's gas records. This kernel has FrankenSim's and says up to 0.13 K and 0.07 MWh more, so that its own miss is 4.905 K.
+- **Not covered:** guide vanes, starts and stops, cooling air by itself, carbon monoxide and nitrogen oxides, fuels other than methane, and the burner's loss of pressure, which hides in the fitted numbers.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A pressure, a temperature or a number of the machine is not positive, an efficiency is above 1, the air's water is negative, or the discharge pressure is not above both others |
+| `NoPower` | 106 | The compressor would take all that the turbine gives |
+| `Gas(OutsideDomain)` | 106 | A temperature before the turbine or a pressure ratio outside the machine's record, a temperature outside 200 to 2,000 K, or air that leaves the compressor hotter than the gas before the turbine should be |
+| `Gas(NoConvergence)` | 107 | A temperature does not settle |
+
+`tests/gas_turbine.rs` holds it against 1,455 measured hours that were foretold before they were read. `docs/twin.md` has the results. `scripts/plant/gas_turbine_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test gas_turbine -- --nocapture
+    scripts/e2e/rc_33_gas_turbine.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1296,6 +1317,7 @@ families = [
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },

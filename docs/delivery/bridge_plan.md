@@ -518,6 +518,8 @@ are estimates, not measurements.
   numbers does almost as well, 0.34 and 0.37 K. Flows beyond the fit are refused. The air cooler is at level 3 for this cooler and this range.
   RC-33.38 asked a second refinery, Trecate, what RC-33.28 had asked Taranto: its carbon dioxide, heat and chimneys from its fuels alone, in two forecasts. Carbon dioxide of three years holds with 1.25% where 5% was allowed.
   The heat misses by 15.0% and the gas in the chimneys by 60.5%, partly because the study contradicts itself. The level stays at 1.
+  RC-33.39 took up gas turbines with the hourly record of one machine in Turkey. Two numbers were fitted to 2011 to 2013, and the forecast for 2014 and 2015 fails by a thousandth of a kelvin: the exhaust of 2014 is missed by 5.001 K, where 5 K was allowed.
+  The electricity holds with 1.4 and 1.9%, where 3% was allowed. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings. The gas turbine is at level 1.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

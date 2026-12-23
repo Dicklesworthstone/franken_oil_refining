@@ -2722,3 +2722,5 @@ refinery/trecate-chimney-21	speed	5.6	m/s	design	trecate-2012-dispersion	19
 refinery/trecate-chimney-22	speed	4.5	m/s	design	trecate-2012-dispersion	19
 refinery/trecate-chimney-24	speed	1.9	m/s	design	trecate-2012-dispersion	19
 fuel/nasa	normal_butane_formation	-125790.000	J/mol	correlation	nasa-cea	-
+gas_turbine/kotowicz	compressor_adiabatic_efficiency	0.89	1	correlation	kotowicz-2016	image 10
+gas_turbine/kotowicz	compressor_polytropic_efficiency	0.92	1	correlation	kotowicz-2016	image 7

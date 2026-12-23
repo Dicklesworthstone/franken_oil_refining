@@ -12,9 +12,9 @@ use crate::water::Saturation;
 use forl_qty::det;
 
 /// Kilograms in a mole of dry air and of water, and the moles in one of dry air (NASA CEA, thermo.inp, the records "Air" and "H2O").
-const DRY_AIR: f64 = 0.028_965_115_9;
-const WATER: f64 = 0.018_015_28;
-const AIR: [(&str, f64); 4] = [
+pub(crate) const DRY_AIR: f64 = 0.028_965_115_9;
+pub(crate) const WATER: f64 = 0.018_015_28;
+pub(crate) const AIR: [(&str, f64); 4] = [
     ("N2", 0.780_84),
     ("O2", 0.209_476),
     ("AR", 0.009_365),
@@ -41,7 +41,7 @@ pub struct MoistAir {
 }
 
 /// A record below its range keeps the heat capacity that it has at the beginning.
-fn molar(record: &HeatRecord, kelvin: f64) -> Result<f64, GasError> {
+pub(crate) fn molar(record: &HeatRecord, kelvin: f64) -> Result<f64, GasError> {
     let begins = record.range_k()[0];
     let inside = kelvin.max(begins);
     let refused = |error| GasError::Refused(format!("{error:?}"));

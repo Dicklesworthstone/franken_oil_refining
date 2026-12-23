@@ -47,6 +47,14 @@ fn heat_capacity_over_r(terms: &Terms, kelvin: f64) -> f64 {
     (a1 / t + a2) / t + a3 + t * (a4 + t * (a5 + t * (a6 + t * a7)))
 }
 
+/// `∫ cp / (R T) dT`, without its constant.
+fn entropy_over_r(terms: &Terms, kelvin: f64) -> f64 {
+    let [a1, a2, a3, a4, a5, a6, a7, _] = *terms;
+    let t = kelvin;
+    let series = a4 + t * (a5 / 2.0 + t * (a6 / 3.0 + t * a7 / 4.0));
+    a3 * det::ln(t) - (a1 / (2.0 * t) + a2) / t + t * series
+}
+
 /// The same sum of several records. A record is linear in its terms.
 pub(crate) fn blend<const N: usize>(parts: [(f64, &Terms); N]) -> Terms {
     std::array::from_fn(|i| parts.iter().map(|(share, terms)| share * terms[i]).sum())
@@ -120,6 +128,18 @@ impl HeatRecord {
     /// Joules per mole and kelvin.
     pub fn heat_capacity(&self, kelvin: f64) -> Result<f64, CaloricError> {
         Ok(GAS_CONSTANT * heat_capacity_over_r(self.terms_at(kelvin)?, kelvin))
+    }
+
+    /// `∫ cp / T dT` from the start of the record, joules per mole and kelvin: what the entropy of a gas gains at constant pressure.
+    pub fn entropy(&self, kelvin: f64) -> Result<f64, CaloricError> {
+        let mut sum = entropy_over_r(self.terms_at(kelvin)?, kelvin);
+        if let Some(second) = &self.second
+            && kelvin > second.range_k[0]
+        {
+            let join = second.range_k[0];
+            sum += entropy_over_r(&self.first.terms, join) - entropy_over_r(&second.terms, join);
+        }
+        Ok(GAS_CONSTANT * (sum - entropy_over_r(&self.first.terms, self.first.range_k[0])))
     }
 
     /// The heat of formation. A record that starts at 300 K is read 1.85 K below its range.
