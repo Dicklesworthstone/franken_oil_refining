@@ -81,6 +81,10 @@ pub fn season() -> SeasonId {
 pub fn channel(number: u8) -> ChannelId {
     ChannelId::parse(&format!("tank-{number}-mass")).unwrap()
 }
+/// Where the planner reads today's price of a stock, counted from 1 like the tanks.
+pub fn price_channel(number: u8) -> ChannelId {
+    ChannelId::parse(&format!("price-{number}")).unwrap()
+}
 
 /// Atoms (nmol) of every element, and ash (µg) in the last place.
 #[derive(Clone, PartialEq, Eq)]
@@ -186,13 +190,15 @@ pub struct Secret {
     pub leak: Option<Leak>,
     /// Days on which no barge comes, so that no lift leaves.
     pub closed: Vec<i64>,
+    /// Outages and prices, which the usual month has none of. An outage begins on a full hour.
+    pub outside: Vec<(SimTimeNs, Event)>,
 }
 impl Secret {
     /// The usual month.
     pub fn usual() -> Self {
-        Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None, closed: Vec::new() }
+        Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None, closed: Vec::new(), outside: Vec::new() }
     }
-    fn get(&self, name: &str) -> i64 {
+    pub fn get(&self, name: &str) -> i64 {
         self.hidden[Self::place(name)]
     }
     fn place(name: &str) -> usize {
@@ -444,12 +450,41 @@ impl<'a> OrderAdapter<'a> for Control<'a> {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
     /// A ship with oil and hydrogen. What does not fit stays on board.
     Cargo { oil_umol: i64, hydrogen_umol: i64 },
     /// Read the four tanks, and again six hours later.
     Gauge(u64),
+    /// The unit breaks down and stands still for so many hours.
+    #[allow(dead_code, reason = "the four casts use it")]
+    Outage { hours: i64 },
+    /// The prices of a day, in the order oil, hydrogen, product, residue.
+    #[allow(dead_code, reason = "the four casts use it")]
+    Quote { day: u64, prices: [i128; 4] },
+}
+impl Event {
+    fn digest_into(&self, out: &mut Encoder) {
+        match self {
+            Self::Cargo { oil_umol, hydrogen_umol } => {
+                out.field(&[0]);
+                [oil_umol, hydrogen_umol].iter().for_each(|lot| out.field(&lot.to_le_bytes()));
+            }
+            Self::Gauge(sample) => {
+                out.field(&[1]);
+                out.field(&sample.to_le_bytes());
+            }
+            Self::Outage { hours } => {
+                out.field(&[2]);
+                out.field(&hours.to_le_bytes());
+            }
+            Self::Quote { day, prices } => {
+                out.field(&[3]);
+                out.field(&day.to_le_bytes());
+                prices.iter().for_each(|price| out.field(&price.to_le_bytes()));
+            }
+        }
+    }
 }
 
 /// The rate of one hour. The plant sets it when the hour or the plan changes, never in between, so a cut inside an hour
@@ -473,6 +508,10 @@ pub struct Plant<'a> {
     pub ran: [[i128; 5]; 2],
     /// When each cargo landed, and the oil and the hydrogen (fg) that fitted.
     pub landed: Vec<(SimTimeNs, [u128; 2])>,
+    /// Everything that came from outside, as it was offered, whatever the plant made of it.
+    pub outside: Vec<(SimTimeNs, Event)>,
+    /// The unit stands still until then.
+    pub down_until: Option<SimTimeNs>,
     pub gauges: Gauges,
     leak: Option<Leak>,
     /// What tank 1 holds, kept for the planted fault only.
@@ -480,12 +519,25 @@ pub struct Plant<'a> {
 }
 
 impl Plant<'_> {
+    /// One digest for everything that came from outside. No move can change it.
+    #[allow(dead_code, reason = "the four casts use it")]
+    pub fn exogenous(&self) -> Digest32 {
+        let mut out = Encoder::new();
+        for (at, event) in &self.outside {
+            out.field(&at.0.to_le_bytes());
+            event.digest_into(&mut out);
+        }
+        Digest32::of("forl.provisional-season.exogenous.v1", &out.into_bytes())
+    }
     /// The planned rate, or what the feed, the hydrogen and the room in the tanks allow for the whole hour.
     fn running(&self, control: &Control<'_>, state: &OperationalState<'_>) -> Result<Running, DriverError> {
         let hour = state.now().0.div_euclid(HOUR_NS);
         match self.running {
             Some(running) if running.hour == hour && running.plan == control.rate => return Ok(running),
             _ => {}
+        }
+        if self.down_until.is_some_and(|end| state.now() < end) {
+            return Ok(Running { hour, plan: control.rate, rate: 0 });
         }
         let stock = |number: u8| state.farm().tank(&tank(number)).ok_or(DriverError::UnsupportedStock);
         let amount = |number: u8, component: ComponentIx| -> Result<u64, DriverError> {
@@ -543,6 +595,10 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         for (at, lot) in &self.landed {
             out.field(&at.0.to_le_bytes());
             lot.iter().for_each(|mass| out.field(&mass.to_le_bytes()));
+        }
+        out.field(self.exogenous().as_bytes());
+        if let Some(end) = self.down_until {
+            out.field(&end.0.to_le_bytes());
         }
         Digest32::of("forl.provisional-season.plant.v1", &out.into_bytes())
     }
@@ -623,7 +679,25 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         meter: &mut dyn WorkMeter,
     ) -> Result<EventOutcome<Event>, DriverError> {
         let now = state.now();
+        if !matches!(event.payload(), Event::Gauge(_)) {
+            self.outside.push((now, event.payload().clone()));
+        }
         match event.payload() {
+            Event::Outage { hours } => {
+                let end = SimTimeNs(now.0 + hours * HOUR_NS);
+                self.down_until = self.down_until.max(Some(end));
+                Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() })
+            }
+            Event::Quote { day, prices } => {
+                let axis = TimeAxis::Sim(timeline.world().clone());
+                let stamp = QuadTemporalStamp::new(axis, (now, now), Some(now), now, now, None).unwrap();
+                for (number, price) in (1..).zip(prices) {
+                    let key = ObservationKey { sample: *day, revision: 0 };
+                    let record = ObservationRecord::new(price_channel(number), key, stamp.clone(), Rational::from_int(*price), false);
+                    timeline.queue_observation(record).expect("one price for each day");
+                }
+                Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() })
+            }
             Event::Cargo { oil_umol, hydrogen_umol } => {
                 let fits = |capacity: u128, held: u128, lot: i64, fg_per_umol: u128| {
                     let room = capacity.saturating_sub(held + SPARE_ROOM_FG) / fg_per_umol;
@@ -792,6 +866,8 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         exported: Elements::none(),
         ran: [[0; 5]; 2],
         landed: Vec::new(),
+        outside: Vec::new(),
+        down_until: None,
         gauges: secret.gauges.clone(),
         leak: secret.leak,
         seen_fg: state.farm().tank(&tank(1)).unwrap().mass_fg(),
@@ -805,6 +881,13 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
     if secret.leak == Some(Leak::LabResult) {
         let freshness = FreshnessPolicy::Unlimited;
         channels.push(ChannelDefinition { channel: lab(), access: readers(&[planner()]), freshness });
+    }
+    if secret.outside.iter().any(|(_, event)| matches!(event, Event::Quote { .. })) {
+        channels.extend(TANKS.map(|number| ChannelDefinition {
+            channel: price_channel(number),
+            access: readers(&[planner()]),
+            freshness: FreshnessPolicy::Unlimited,
+        }));
     }
     let seat = |seat, role: &str, max_moves_per_wake, routine, on_request| SeatPlan {
         seat,
@@ -829,6 +912,10 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         let at = SimTimeNs(3 * k * DAY_NS + of("delay-minutes") * 60_000_000_000);
         let lot = Event::Cargo { oil_umol: of("oil-umol"), hydrogen_umol: of("hydrogen-umol") };
         plain("cargo", at, PriorityClass::Exogenous, lot)
+    }));
+    events.extend(secret.outside.iter().map(|(at, event)| {
+        let name = if matches!(event, Event::Quote { .. }) { "quote" } else { "outage" };
+        plain(name, *at, PriorityClass::Exogenous, event.clone())
     }));
     let day = |day: i64| (SimTimeNs(day * DAY_NS), ReferenceKind::parse(&format!("day-{day:02}")).unwrap());
     Some(Opening {
@@ -1044,7 +1131,7 @@ pub fn card(seat: SeatId, at: SimTimeNs, verb: &str, bytes: Vec<u8>, cites: &[&s
 const ORDER_ENDS: SimTimeNs = SimTimeNs(24 * DAY_NS);
 
 /// The scripted moves of a seat at one of its wakes.
-fn moves(seat: &SeatId, at: SimTimeNs) -> Vec<AgentMove> {
+pub fn moves(seat: &SeatId, at: SimTimeNs) -> Vec<AgentMove> {
     let decide =
         |verb: &str, bytes: Vec<u8>, cites: &[&str]| AgentMove::Decide(card(seat.clone(), at, verb, bytes, cites));
     let (day, shift) = (at.0 / DAY_NS, at.0 / (12 * HOUR_NS));

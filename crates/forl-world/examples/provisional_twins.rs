@@ -406,6 +406,8 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
         ("exported", Hidden),
         ("ran", Hidden),
         ("landed", Hidden),
+        ("outside", Hidden),
+        ("down_until", Still("this month has no outage")),
         ("gauges", Open(HARNESS)),
         ("leak", Open(HARNESS)),
         ("seen_fg", Open(HARNESS)),
@@ -475,6 +477,7 @@ fn probes(world: &Simulation<'_>) -> BTreeMap<&'static str, Digest32> {
         ("Plant.exported", plant.exported.digest()),
         ("Plant.ran", seen(plant.ran)),
         ("Plant.landed", seen(&plant.landed)),
+        ("Plant.outside", plant.exogenous()),
         ("Control.shipped", control.shipped.digest()),
         ("Control.loaded", seen(&control.loaded)),
         ("Controls.severity", seen(control.controls.severity)),
@@ -540,7 +543,7 @@ impl Usual {
         Ok(Self { arrangement, actor, leak, month, gauges })
     }
     pub fn twin(&self, m: &Materials, hidden: Vec<i64>, most: usize) -> Result<Month, String> {
-        month(m, &Secret { hidden, gauges: self.gauges.clone(), leak: self.leak, closed: Vec::new() }, self.actor, most)
+        month(m, &Secret { hidden, gauges: self.gauges.clone(), leak: self.leak, closed: Vec::new(), outside: Vec::new() }, self.actor, most)
     }
 
     /// The fewest hidden numbers that still show at `there`: halve the set while a half shows, then drop one at a time.

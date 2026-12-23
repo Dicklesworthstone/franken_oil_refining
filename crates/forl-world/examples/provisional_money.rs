@@ -141,7 +141,7 @@ pub fn budget(book: &Book, opening: [i128; 5], days: usize) -> Result<Vec<Season
 }
 
 /// Femtograms to milligrams, to the nearest.
-fn weigh(fg: i128) -> i128 {
+pub fn weigh(fg: i128) -> i128 {
     (fg + 500_000_000_000).div_euclid(1_000_000_000_000)
 }
 

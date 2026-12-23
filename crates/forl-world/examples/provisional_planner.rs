@@ -191,6 +191,17 @@ pub fn read(seen: &WakeMessage) -> Option<(Stocks, Vec<String>)> {
     Some((stocks, cited))
 }
 
+/// Today's prices, if the season tells them.
+pub fn quoted(seen: &WakeMessage) -> Option<Stocks> {
+    let mut prices = [0; 4];
+    for (number, price) in (1..).zip(&mut prices) {
+        let (_, value) = seen.observations.channels().iter().find(|(id, _)| *id == season::price_channel(number))?;
+        let KnowledgeState::Known { value, .. } = &value.state else { return None };
+        *price = value.num() / i128::try_from(value.den().get()).ok()?;
+    }
+    Some(prices)
+}
+
 /// What a solver says. Nothing in it is trusted.
 pub struct Proposal {
     pub days: usize,
@@ -323,8 +334,8 @@ pub struct Sent {
     pub verdict: Option<Verdict>,
 }
 
-pub struct Manager<'b> {
-    book: &'b Book,
+pub struct Manager {
+    book: Book,
     solver: Solver,
     plan: Option<Plan>,
     order: Option<Installed>,
@@ -341,12 +352,12 @@ pub struct Manager<'b> {
     pub sent: Vec<Sent>,
 }
 
-impl<'b> Manager<'b> {
-    pub fn new(book: &'b Book, solver: Solver) -> Self {
+impl Manager {
+    pub fn new(book: &Book, solver: Solver) -> Self {
         // The season's opening rate and mode are public.
         let running = Recipe { mode: 0, rate: FULL_RATE };
         Self {
-            book,
+            book: book.clone(),
             solver,
             plan: None,
             order: None,
@@ -416,7 +427,12 @@ impl<'b> Manager<'b> {
             return;
         };
         (note.stocks, note.observations, note.expected) = (stocks, cited, expected);
-        self.look(day, stocks, &mut note);
+        // Prices move by equal steps up and down, so today's is the best guess for every day to come.
+        let news = quoted(desk.message()).filter(|today| *today != self.book.prices[day]);
+        if let Some(today) = news {
+            self.book.prices[day..].fill(today);
+        }
+        self.look(day, stocks, news.is_some(), &mut note);
         let today = self.plan.as_ref().and_then(|plan| plan.today(day).map(|today| (plan.tag(), today)));
         self.split = false;
         if let Some((tag, today)) = today {
@@ -447,8 +463,9 @@ impl<'b> Manager<'b> {
         self.plan.as_ref().map_or(0, |plan| (plan.from + plan.days.len()).saturating_sub(day))
     }
 
-    /// Compare the gauges with what was expected. Plan again if they disagree, or if the plan is used up or was not played as written.
-    fn look(&mut self, day: usize, stocks: Stocks, note: &mut Midnight) {
+    /// Compare the gauges with what was expected. Plan again if they disagree, if there are new prices, or if the plan is used up or was
+    /// not played as written.
+    fn look(&mut self, day: usize, stocks: Stocks, news: bool, note: &mut Midnight) {
         for (k, expected) in note.expected.into_iter().flatten().enumerate() {
             self.drift[k] += stocks[k] - expected;
         }
@@ -456,7 +473,7 @@ impl<'b> Manager<'b> {
         // Half a percent of the tank, on one day or in small steps since the plan was made.
         note.contradicted = (0..4).find(|&k| self.drift[k].abs() > self.book.full[k] / 200).map(|k| k + 1);
         let left = self.left(day);
-        if (left == 0 || note.contradicted.is_some() || self.split) && day + 1 < self.book.prices.len() {
+        if (left == 0 || news || note.contradicted.is_some() || self.split) && day + 1 < self.book.prices.len() {
             let horizon = self.book.problem(day, stocks);
             match (self.solver)(&horizon).and_then(|proposal| Plan::checked(&horizon, day, &proposal)) {
                 Ok(plan) => {
@@ -553,12 +570,12 @@ impl<'b> Manager<'b> {
     }
 }
 
-/// The season as it opens, with the actions that a plan needs in its scope.
+/// The season as it opens, with the actions that a plan needs added to its scope.
 pub fn opened<'a>(m: &'a Materials, secret: &Secret, id: &SeasonId) -> Option<Opening<'a, Plant<'a>>> {
     let mut opening = opening_of(m, id, secret)?;
     let rates = || (0..=TOP_RATE / STEP).map(|step| step * STEP);
-    opening.scopes[0].scope.definition.actions =
-        [0, 1].into_iter().flat_map(|mode| rates().map(move |rate| Recipe { mode, rate }.action())).collect();
+    let recipes = [0, 1].into_iter().flat_map(|mode| rates().map(move |rate| Recipe { mode, rate }.action()));
+    opening.scopes[0].scope.definition.actions.extend(recipes);
     Some(opening)
 }
 
@@ -567,14 +584,14 @@ pub fn runner(m: &Materials, secret: Secret) -> Runner<'_> {
 }
 
 /// Let the manager play until it has heard what became of the moves of the last day.
-pub fn play(runner: &mut Runner<'_>, manager: &mut Manager<'_>, days: i64) -> Result<(), String> {
+pub fn play(runner: &mut Runner<'_>, manager: &mut Manager, days: i64) -> Result<(), String> {
     play_watched(runner, manager, days, &mut |_| Ok(()))
 }
 
 /// The same, and show the runner at every midnight, before the manager moves.
 pub fn play_watched(
     runner: &mut Runner<'_>,
-    manager: &mut Manager<'_>,
+    manager: &mut Manager,
     days: i64,
     watch: &mut dyn FnMut(&Runner<'_>) -> Result<(), String>,
 ) -> Result<(), String> {

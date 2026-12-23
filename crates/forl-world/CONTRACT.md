@@ -1574,6 +1574,23 @@ Not done here: fitting the table to readings (BD-147). A table that is wrong sta
 
 The prices, the grade rule and the yields are made up, so the sizes of these gaps say nothing about a real refinery.
 
+## Four casts on the same luck (RC-11.1)
+
+`examples/provisional_casts.rs` plays the made-up month with four casts: one that never moves, one that follows a calendar, the planner of
+RC-10.1, and a holder that stops the unit, sells nothing and hopes that prices rise.
+
+- What comes from outside is drawn before a season opens: the lot and the delay of each cargo, the hours in which the unit is out of
+  order, and the prices. Each draw follows from the seed, what it is for, whose it is and its day or cargo, and from nothing else. So a
+  cast that takes more decisions still meets the same month.
+- `Plant::outside` records these events as they were offered, before the plant makes anything of them. `Plant::exogenous` is their digest.
+  The test compares it between casts and shows that one stream of numbers for all would not pass.
+- Every price moves once a day, by a fiftieth of its first value up or down, with equal chances. So its expected change is exactly zero, and
+  in 30 days it cannot reach zero.
+- The planner reads the prices at midnight, like its gauges, and expects them to stay. It is not told of outages and does not know the
+  coming lots. It sees both in the tanks.
+- The holder's trades do not depend on prices. At prices that never move it earns exactly nothing, and on a path and its mirror image it
+  earns opposite amounts. RC-11.2 needs that to measure luck.
+
 ## Module Charter (L-9)
 
 ```charter

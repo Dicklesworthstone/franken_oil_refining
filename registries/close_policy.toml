@@ -244,6 +244,10 @@ tests = ["forl-world/rc_10_plan"]
 bead = "RC-10.2"
 tests = ["forl-world/rc_10_gap"]
 
+[[target_override]]
+bead = "RC-11.1"
+tests = ["forl-world/rc_11_casts"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

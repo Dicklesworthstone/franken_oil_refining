@@ -6,7 +6,7 @@
 mod desk;
 
 use desk::season::{
-    BUDGET, DAY_NS, FULL_RATE, Gauges, HOUR_NS, Materials, Secret, card, channel, mass, opening_of, planner, scheduler, season,
+    BUDGET, DAY_NS, FULL_RATE, Gauges, HOUR_NS, Materials, Secret, abstain, card, channel, mass, opening_of, planner, scheduler, season,
 };
 use desk::{Book, Manager, Mode, Plan, Proposal, Solver, Today, exact, opened, play, runner};
 use forl_gym_contract::observation_types::{AccessClass, SimTimeNs};
@@ -279,6 +279,42 @@ fn a_refused_order_is_not_replaced() {
     }
     let told: Vec<_> = manager.sent.iter().filter(|sent| sent.seat == planner() && sent.day < 3).collect();
     assert!(told.len() == 3 && told.iter().all(|sent| matches!(sent.verdict, Some(Verdict::Refused { .. }))), "{told:?}");
+}
+
+/// On day 1 the planner's port is full before the order comes, so the port refuses it and the world never hears of it. The order of day 0
+/// stays the one that is installed, and the order of day 2 is taken.
+#[test]
+fn an_order_that_its_port_refuses_was_never_given() {
+    let m = Materials::new();
+    let book = Book::month(1);
+    let mut world = runner(&m, severe(0));
+    let mut manager = Manager::new(&book, exact());
+    world.open(&season(), BranchId(0)).unwrap();
+    loop {
+        let now = world.advance_to_next_wake(&BUDGET).unwrap().t;
+        if now.0 > 3 * DAY_NS {
+            break;
+        }
+        let mut ports = world.ports().unwrap();
+        if now.0 == DAY_NS {
+            let port = ports.iter_mut().find(|port| *port.message().wake.seat() == planner()).unwrap();
+            while port.apply_checked(&planner(), abstain(None)).is_ok() {}
+        }
+        manager.turn(&mut ports).unwrap();
+        world.answer(ports).unwrap();
+    }
+    let orders: Vec<_> = manager.sent.iter().filter(|sent| sent.seat == planner() && sent.day < 3).collect();
+    let [first, second, third] = orders[..] else { panic!("{orders:?}") };
+    assert!(matches!(first.verdict, Some(Verdict::Applied(_))), "{first:?}");
+    assert!(matches!(second.verdict, Some(Verdict::Refused { .. })), "{second:?}");
+    assert!(matches!(third.verdict, Some(Verdict::Applied(_))), "{third:?}");
+    // What the world was sent on day 2 does not name the order that it never got.
+    let sent = world.world().unwrap().driver().moves().iter().filter(|sent| sent.at.0 == 2 * DAY_NS);
+    let ops: Vec<_> = sent.filter_map(|sent| if let AgentMove::Order(op) = &sent.mv { Some(op) } else { None }).collect();
+    assert_eq!(ops.len(), 1);
+    if let StandingOrderOp::Replace { supersedes, .. } = ops[0] {
+        assert!(supersedes.as_str().ends_with("d00"), "{supersedes:?}");
+    }
 }
 
 /// The gauges are not read at midnight of day 1. The message still has the reading of the evening before, and nobody takes it for a new
