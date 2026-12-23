@@ -1,0 +1,61 @@
+# command: python3 scripts/plant/crude_heater_reference.py --score
+# revision: cf915b43a10883c7d67ba473ce05219276b1a2ec; host: x86_64-unknown-linux-gnu
+the sheet's formula gives 7457 dry cubic feet a minute on day 1, printed 7458; day 2: 6967
+day 1: 70.8 t/h of crude, 195.8 to 337.3 °C at 327 kPa
+  Basrah H      436.7 kJ/kg, vapor 0.0 to 32.2 wt%
+  Oryx          427.3 kJ/kg, vapor 0.0 to 27.5 wt%
+  RasGharib     417.3 kJ/kg, vapor 0.0 to 22.2 wt%
+  Caspian H     385.9 kJ/kg, vapor 0.0 to 3.1 wt%
+  Bozachi       410.3 kJ/kg, vapor 0.0 to 16.1 wt%
+  Helm          409.2 kJ/kg, vapor 0.0 to 18.4 wt%, too heavy for FORL
+  measured 12.41 MW (8.47 gas, 3.94 oil: 32% oil, by the authors 37%)
+  taken up 8.14 MW, efficiency 75.55% of the higher heating value
+  foretold                  10.77 MW  -13.2%
+  habit                     10.17 MW  -18.0%
+  nameplate                 11.55 MW   -7.0%
+  foretold_lowest_crude     10.04 MW  -19.1%
+  foretold_highest_crude    11.37 MW   -8.4%
+  foretold_crudes_in_range  10.86 MW  -12.5%
+  foretold_walls_1          10.63 MW  -14.3%
+  foretold_walls_4          11.06 MW  -10.9%
+  foretold_thermocouple     10.81 MW  -12.9%
+  foretold_air_75           10.81 MW  -12.9%
+  foretold_air_102          10.73 MW  -13.5%
+  foretold_own_shares       10.79 MW  -13.0%
+  foretold_other_digits     10.78 MW  -13.1%
+  measured_by_sulfur        12.45 MW, foretold -13.5%
+  measured_meter_as_read    12.78 MW, foretold -15.7%
+  CO2 11.75% (measured 12.1), water 11.58% (measured 15.90)
+  the gas's heating value by its analysis +0.04% against the laboratory's
+  afterwards: 1.7 kg of steam for each kg of oil would explain the water; the dry gas alone means 11.90 MW
+day 2: 70.6 t/h of crude, 195.7 to 338.8 °C at 333 kPa
+  Basrah H      441.3 kJ/kg, vapor 0.0 to 32.3 wt%
+  Oryx          431.8 kJ/kg, vapor 0.0 to 27.6 wt%
+  RasGharib     421.8 kJ/kg, vapor 0.0 to 22.3 wt%
+  Caspian H     390.5 kJ/kg, vapor 0.0 to 3.2 wt%
+  Bozachi       414.9 kJ/kg, vapor 0.0 to 16.1 wt%
+  measured 11.36 MW (8.07 gas, 3.28 oil: 29% oil, by the authors 31%)
+  taken up 8.27 MW, efficiency 76.22% of the higher heating value
+  foretold                  10.85 MW   -4.5%
+  habit                     10.33 MW   -9.0%
+  nameplate                 11.55 MW   +1.7%
+  foretold_lowest_crude     10.04 MW  -11.6%
+  foretold_highest_crude    11.35 MW   -0.1%
+  foretold_crudes_in_range  10.85 MW   -4.5%
+  foretold_walls_1          10.71 MW   -5.7%
+  foretold_walls_4          11.14 MW   -1.9%
+  foretold_thermocouple     10.92 MW   -3.9%
+  foretold_air_75           10.89 MW   -4.2%
+  foretold_air_102          10.81 MW   -4.8%
+  foretold_own_shares       10.85 MW   -4.4%
+  foretold_other_digits     10.84 MW   -4.5%
+  measured_by_sulfur        11.72 MW, foretold -7.4%
+  measured_meter_as_read    11.70 MW, foretold -7.3%
+  CO2 12.02% (measured 11.7), water 12.43% (measured 16.46)
+  the gas's heating value by its analysis +0.05% against the laboratory's
+  afterwards: 1.8 kg of steam for each kg of oil would explain the water; the dry gas alone means 11.61 MW
+foretold: root mean square 9.9%
+habit: root mean square 14.3%
+nameplate: root mean square 5.1%
+day 2 against day 1: measured -8.5%, foretold +0.7%
+# exit: 0

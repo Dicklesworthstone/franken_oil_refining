@@ -1,0 +1,43 @@
+# command: cargo test -p forl-unitops --test plant_crude_second
+# revision: cf915b43a10883c7d67ba473ce05219276b1a2ec; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 17.87s
+     Running tests/plant_crude_second.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/cffe7d4dae33a0f8/out/plant_crude_second-cffe7d4dae33a0f8)
+
+running 5 tests
+test a_second_solver_finds_the_same_tower ... temperatures within 5.0e-7 K, flows within 5.8e-9
+ok
+test every_cut_and_all_heat_balance_on_every_stage ... left on a stage: 3.0e-16 of the crude, 1.4e-11 of its heat
+ok
+test the_blend_has_the_printed_volume_and_the_crudes_masses ... the lowest cut holds 0.0372 of the volume
+gravities of 0.6528 to 1.0347
+ok
+test the_tower_holds_at_a_second_refinery ... plant   [ 121.5,  139.9,  269.4,  313.4]  miss  0.00 K
+tower   [ 107.3,  148.0,  251.8,  313.3]  miss 12.03 K
+guess   [  70.1,  130.0,  248.9,  338.0]  miss 30.70 K
+copy    [ 130.0,  155.0,  307.0,  329.0]  miss 22.09 K
+authors [ 122.3,  163.8,  266.4,  316.8]  miss 12.16 K
+crude 292.3 t/h, 0.500 of it vapor at the inlet; residue 175.5 t/h; condenser 40.3 GJ/h; products 36.0 51.6 28.2 t/h; pumparounds 53.4 17.9 GJ/h
+ok
+test what_the_print_leaves_open_moves_the_miss ... one factor per crude          [ 107.2,  148.1,  251.8,  313.2]  miss 12.05 K
+basrah 0.4                    [ 105.4,  146.4,  246.6,  307.1]  miss 14.72 K
+basrah 0.6                    [ 109.0,  150.1,  257.5,  319.0]  miss 10.42 K
+pumparounds measured hot      [ 107.1,  149.5,  251.8,  313.3]  miss 12.36 K
+10 m3/h of gas oil to tray 21 [ 107.3,  147.8,  251.7,  313.3]  miss 12.04 K
+steam to the kerosene         [ 102.6,  141.6,  252.0,  313.5]  miss 12.91 K
+efficiency 0.7                [  96.6,  139.9,  252.7,  312.6]  miss 15.03 K
+feed 10 K cooler              [ 107.1,  146.6,  249.6,  309.1]  miss 12.90 K
+feed 10 K hotter              [ 107.4,  149.3,  253.8,  316.7]  miss 11.67 K
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.18s
+

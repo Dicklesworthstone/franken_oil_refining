@@ -1,0 +1,11 @@
+# command: scripts/e2e/rc_33_crude_heater.sh OUT
+# revision: cf915b43a10883c7d67ba473ce05219276b1a2ec; host: x86_64-unknown-linux-gnu; the second calculation uses NumPy and SciPy, without FORL
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `release` profile [optimized] target(s) in 1.53s
+65 rows, largest difference 0.0e+00
+day 1  measured 12.41 MW  foretold 10.77 (-13.2%)  habit 10.17 (-18.0%)  nameplate 11.55 (-7.0%)
+       co2 11.75% (plant 12.10)  water 11.58% (plant 15.90)
+day 2  measured 11.36 MW  foretold 10.85 (-4.5%)  habit 10.33 (-9.0%)  nameplate 11.55 (+1.7%)
+       co2 12.02% (plant 11.70)  water 12.43% (plant 16.46)
+67 lines calculated twice: within 3.1e-09, and within 1.2e-04 where the heats of the gases enter
+# exit: 0
