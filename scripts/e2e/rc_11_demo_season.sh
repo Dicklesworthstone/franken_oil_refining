@@ -4,7 +4,7 @@
 #   rc_11_demo_season.sh --part casts OUT [SEEDS] [DAYS]     (RC-11.1)
 #
 # casts plays SEEDS (10) months of DAYS (30) days once with each cast, first on one worker and then on eight. Writes to OUT/<triple>/:
-# casts.csv (one row for each season: seed, cast, days closed, a digest of everything that came from outside, a digest of the whole season,
+# casts.csv (one row for each season: seed, cast, days closed, a digest of the cargoes, outages and prices, a digest of the whole season,
 # and what the cast earned) and outside.csv (the prices, outages and cargoes of each seed).
 #   It passes if the four casts of a seed met byte-identical events from outside, every season ended after DAYS, no two casts of a seed
 # ended alike, no two seeds are the same month, and one worker and eight print the same bytes.

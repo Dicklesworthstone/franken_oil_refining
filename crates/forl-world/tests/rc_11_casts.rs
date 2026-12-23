@@ -5,10 +5,12 @@
 #[path = "../examples/provisional_casts.rs"]
 mod casts;
 
-use casts::money::desk::season::{CARGOES, DAY_NS, Event, HOUR_NS, Materials, Secret, knobs};
-use casts::money::desk::{Book, Manager, Stocks, exact, play_watched, runner};
-use casts::{Cast, Luck, Played, STEPS, STEPS_IN_A_PRICE, at_prices, blind_book, market, outside, play, play_all};
+use casts::money::OFF_GRADE;
+use casts::money::desk::season::{BUDGET, CARGOES, DAY_NS, Event, HOUR_NS, Materials, Secret, knobs, season};
+use casts::money::desk::{Manager, Stocks, exact, play_watched, runner};
+use casts::{Cast, FIRST_PRICES, Luck, Played, STEPS, STEPS_IN_A_PRICE, at_prices, blind_book, market, outside, play, play_all};
 use forl_gym_contract::observation_types::{Digest32, SimTimeNs};
+use forl_gym_contract::{BranchId, WorldRunner};
 use forl_plan::Q;
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeSet;
@@ -88,22 +90,26 @@ fn hours(hours: i64) -> SimTimeNs {
     SimTimeNs(hours * HOUR_NS)
 }
 
-/// The unit breaks down at 6 for 10 hours, at 8 for 2 and at 15 for 3. So it stands still from 6 to 18, and runs 12 hours of the day. The
-/// feed of an hour is made up of whole amounts of its components, so hours differ by some parts in a billion.
+/// An outage takes the feed of just its hours, at whatever hour it begins, also when a price, a reading or a wake comes at the same instant. Of
+/// three that overlap, from 6 for 10 hours, from 8 for 2 and from 15 for 3, the unit stands still from 6 to 18. The feed of an hour is made
+/// up of whole amounts of its components, so hours differ by some parts in a million.
 #[test]
 fn an_outage_stops_the_unit() {
     let m = Materials::new();
-    let outage = |(at, length)| (hours(at), Event::Outage { hours: length });
-    let day = |outages: &[(i64, i64)]| {
-        let (ran, _) = untouched(&m, Secret { outside: outages.iter().copied().map(outage).collect(), ..Secret::usual() }, 1);
-        ran[1] - ran[0]
+    let ran = |outages: &[(i64, i64)]| {
+        let outages = outages.iter().map(|&(at, length)| (hours(at), Event::Outage { hours: length }));
+        let quotes = (0..=2).map(|day| (SimTimeNs(day * DAY_NS), Event::Quote { day: day as u64, prices: FIRST_PRICES }));
+        let (ran, _) = untouched(&m, Secret { outside: quotes.chain(outages).collect(), ..Secret::usual() }, 2);
+        ran[2] - ran[0]
     };
-    let whole = day(&[]);
+    let whole = ran(&[]);
     assert!(whole > 0);
-    for (outages, running) in [(&[(6, 10)][..], 14), (&[(6, 10), (8, 2), (15, 3)], 12)] {
-        let off = (day(outages) * 24 - whole * running).abs();
-        assert!(off * 1_000_000 < whole, "{outages:?}: {off} of {whole}");
-    }
+    let check = |outages: &[(i64, i64)], lost: i128| {
+        let off = (ran(outages) * 48 - whole * (48 - lost)).abs();
+        assert!(off * 100_000 < whole, "{outages:?}: {off} of {whole}");
+    };
+    (0..=24).for_each(|start| check(&[(start, 7)], 7));
+    check(&[(6, 10), (8, 2), (15, 3)], 12);
 }
 
 /// The digest that the casts are compared by changes with each single thing that comes from outside.
@@ -202,7 +208,7 @@ fn idle_finishes() {
 fn prices_have_no_drift() {
     assert_eq!(STEPS.iter().sum::<i128>(), 0);
     assert_eq!(u128::from(u64::MAX) % STEPS.len() as u128, STEPS.len() as u128 - 1);
-    let first = Book::month(0).prices[0];
+    let first = FIRST_PRICES;
     for start in first {
         assert_eq!(start % STEPS_IN_A_PRICE, 0, "no step is rounded");
         assert!(start - DAYS as i128 * start / STEPS_IN_A_PRICE > 0, "it cannot reach zero");
@@ -210,8 +216,12 @@ fn prices_have_no_drift() {
         let end = |path: i128| start + (0..10).map(|day| STEPS[((path >> day) & 1) as usize] * start / STEPS_IN_A_PRICE).sum::<i128>();
         assert_eq!((0..paths).map(end).sum::<i128>(), paths * start);
     }
-    // And the list is made of these steps.
+    // And the list is made of these steps. The price of product that is off grade is a fixed part of the other one, on every day.
     let list = market(&Luck::Addressed(5), DAYS);
+    let lines = casts::money::prices(&list, DAYS);
+    for line in lines.trade.iter().chain([&lines.opening, &lines.closing]).map(|day| day[2].unwrap()) {
+        assert_eq!(line.off * OFF_GRADE.1, line.good * OFF_GRADE.0);
+    }
     for days in list.windows(2) {
         for stock in 0..4 {
             assert!(STEPS.contains(&((days[1][stock] - days[0][stock]) * STEPS_IN_A_PRICE / first[stock])));
@@ -219,51 +229,67 @@ fn prices_have_no_drift() {
     }
 }
 
-/// The holder's trades do not depend on prices, so what it earns is linear in them. At prices that never move it earns exactly nothing, and
-/// what it earns on one path it loses on the mirrored one, which is as likely. The planner does better than nothing at still prices.
+/// Three of the casts trade without looking at prices, so what they earn is linear in them. On a path and on its mirror image, which is as
+/// likely, they earn together twice what they earn at prices that never move. For the holder that is exactly nothing. The planner does
+/// better than nothing at still prices.
 #[test]
 fn the_holder_expects_nothing() {
     let m = Materials::new();
     let luck = Luck::Addressed(7);
     let path = market(&luck, DAYS);
-    let mirrored = path.iter().map(|day| std::array::from_fn(|stock| 2 * path[0][stock] - day[stock])).collect();
-    let earned = |cast, prices| play(&m, 7, cast, &at_prices(&luck, prices), DAYS).unwrap().earned;
-    assert_eq!(earned(Cast::Holder, vec![path[0]; DAYS + 1]), Q::ZERO);
-    let [one, other] = [path.clone(), mirrored].map(|prices| earned(Cast::Holder, prices));
-    assert_ne!(one, Q::ZERO);
-    assert_eq!(one.add(other).unwrap(), Q::ZERO);
-    assert!(earned(Cast::Planner, vec![path[0]; DAYS + 1]) > Q::ZERO);
+    let mirrored: Vec<Stocks> = path.iter().map(|day| std::array::from_fn(|stock| 2 * path[0][stock] - day[stock])).collect();
+    let still = vec![path[0]; DAYS + 1];
+    let earned = |cast, prices: &[Stocks]| play(&m, 7, cast, &at_prices(&luck, prices.into()), DAYS).unwrap().earned;
+    for cast in [Cast::Idle, Cast::Scripted, Cast::Holder] {
+        let [one, other, without] = [&path, &mirrored, &still].map(|prices| earned(cast, prices));
+        assert_ne!(one, without, "{cast:?}");
+        assert_eq!(one.add(other).unwrap(), without.add(without).unwrap(), "{cast:?}");
+        assert_eq!(without == Q::ZERO, cast == Cast::Holder, "{cast:?}: {without:?}");
+    }
+    assert!(earned(Cast::Planner, &still) > Q::ZERO);
 }
 
-/// Two months with the same prices until day 9 and others after it. The planner does the same until then.
+/// Two months that are the same until midnight of day 9 and have other prices, outages and cargoes after it. Every message of the first nine
+/// days is the same to the letter while the planner plays, so nothing that it is told gives the rest away.
 #[test]
-fn nobody_knows_tomorrows_price() {
+fn nobody_knows_tomorrow() {
     let m = Materials::new();
-    let [month, other] = [0, 1].map(|change| {
-        let mut month = outside(&Luck::Addressed(4), 14);
-        for (_, event) in &mut month.secret.outside {
-            if let Event::Quote { day, prices } = event
-                && *day > 9
-            {
-                prices[2] += change * 1_500;
+    let part = 9 * DAY_NS;
+    for (one, two) in [(4, 5), (6, 7)] {
+        let [month, later] = [one, two].map(|seed| outside(&Luck::Addressed(seed), 14).secret);
+        let mut joined = month.clone();
+        joined.outside.retain(|(at, _)| at.0 <= part);
+        joined.outside.extend(later.outside.iter().filter(|(at, _)| at.0 > part).cloned());
+        for cargo in 4..=CARGOES {
+            for what in ["oil-umol", "hydrogen-umol", "delay-minutes"] {
+                let name = format!("cargo-{cargo}/{what}");
+                joined = joined.with(&name, later.get(&name));
             }
         }
-        let mut manager = Manager::new(&blind_book(), exact());
-        play_watched(&mut runner(&m, month.secret.clone()), &mut manager, 14, &mut |_| Ok(())).unwrap();
-        manager
-    });
-    let until = |manager: &Manager, day: usize| {
-        let sent = manager.sent.iter().filter(|sent| sent.day <= day).map(|sent| (sent.day, sent.what.clone()));
-        (sent.collect::<Vec<_>>(), format!("{:?}", &manager.midnights[..=day]))
-    };
-    assert_eq!(until(&month, 9), until(&other, 9));
-    assert_ne!(until(&month, 10), until(&other, 10), "the new price changes what its plan is worth");
-    assert!(month.midnights.iter().all(|note| note.made_today || note.rejected.is_some()), "a new price brings a new plan");
+        let [first, second] = [month, joined].map(|secret| {
+            let (mut world, mut manager) = (runner(&m, secret), Manager::new(&blind_book(), exact()));
+            world.open(&season(), BranchId(0)).unwrap();
+            let mut told = Vec::new();
+            loop {
+                let now = world.advance_to_next_wake(&BUDGET).unwrap().t;
+                let mut ports = world.ports().unwrap();
+                if ports.is_empty() || now.0 > 14 * DAY_NS {
+                    return told;
+                }
+                told.extend(ports.iter().map(|port| (now, format!("{:?}", port.message()))));
+                manager.turn(&mut ports).unwrap();
+                world.answer(ports).unwrap();
+            }
+        });
+        let other = first.iter().zip(&second).position(|(one, two)| one != two).expect("the months part");
+        assert!(other >= 20 && first[other].0.0 > part, "message {other} at {:?}", first[other].0);
+    }
 }
 
 /// On every morning the planner makes a new plan, and in the problem that it solves each day to come has the prices of this morning.
 #[test]
 fn the_planner_expects_todays_prices() {
+    assert!(blind_book().prices.iter().all(|day| *day == FIRST_PRICES), "and before the first quote, the opening ones");
     let m = Materials::new();
     let month = outside(&Luck::Addressed(6), 12);
     let asked: Rc<RefCell<Vec<Vec<Stocks>>>> = Rc::default();

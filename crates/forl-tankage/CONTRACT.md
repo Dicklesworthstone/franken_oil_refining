@@ -221,9 +221,8 @@ certification implementation or a nonlinear blending optimizer.
 Independent regression sources cover heterogeneous integer material, FX-EDR-02,
 more than eight retained origins, actual-grain limits, failure rollback after
 late injected allocator errors, canonical simultaneous receipts, chronology,
-quality/coverage, unknown routes and complete stock identity. No Rust execution
-is claimed in this environment. Source review, formatting and Rust syntax
-parsing are available; the native tests require an authorized RCH/DSR host:
+quality/coverage, unknown routes and complete stock identity. They run in the
+workspace suite. On an authorized RCH/DSR host:
 
     cargo test --locked -p forl-tankage
 

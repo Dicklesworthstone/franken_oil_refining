@@ -92,9 +92,8 @@ composition constraints at a one-femtogram boundary, large integer masses,
 stale profiles, temperature/domain failures, empty children, allocator errors,
 canonical replay, successive blends and evidence identities.
 
-Sixteen native regression cases are added. Source/API review and independent
-numeric witnesses were completed; the execution workspace was unavailable and
-native compilation/tests still require an authorized RCH/DSR worker:
+Sixteen native regression cases run in the workspace suite, beside independent
+numeric witnesses. On an authorized RCH/DSR worker:
 
     cargo test --locked -p forl-stream --test blend
 

@@ -24,6 +24,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 /// guess for any later price is today's. Thirty steps down leave two fifths of the first price.
 pub const STEPS: [i128; 2] = [1, -1];
 pub const STEPS_IN_A_PRICE: i128 = 50;
+/// Oil, hydrogen, product and residue. Every step is a whole number, and so are four fifths of the product's, which is what its off-grade
+/// price moves by. Rounding would give that price a drift.
+pub const FIRST_PRICES: Stocks = [4_600, 20_000, 6_500, 3_600];
 /// On one day in ten the unit breaks down, for 6 to 24 hours.
 const OUTAGE_ONE_IN: u64 = 10;
 const OUTAGE_HOURS: (u64, u64) = (6, 24);
@@ -63,7 +66,7 @@ pub struct Outside {
 
 /// The price list of a month. Each day's prices follow from those of the day before by one step of the table.
 pub fn market(luck: &Luck, days: usize) -> Vec<Stocks> {
-    let first = Book::month(0).prices[0];
+    let first = FIRST_PRICES;
     let mut market = vec![first];
     for day in 1..=days {
         let mut today = market[day - 1];
@@ -143,7 +146,7 @@ impl Cast {
 pub struct Played {
     pub seed: u64,
     pub cast: &'static str,
-    /// Of everything that came from outside, as the world itself wrote it down.
+    /// Of every cargo, outage and price, as the world itself wrote them down.
     pub exogenous: Digest32,
     /// Of the whole world at the end.
     pub season: Digest32,
@@ -157,8 +160,7 @@ pub struct Played {
 /// What the manager is told before a month: everything in the book but the prices to come. For them it holds today's.
 pub fn blind_book() -> Book {
     let mut book = Book::month(0);
-    let first = book.prices[0];
-    book.prices.fill(first);
+    book.prices.fill(FIRST_PRICES);
     book
 }
 

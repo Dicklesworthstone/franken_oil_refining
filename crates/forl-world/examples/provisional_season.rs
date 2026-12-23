@@ -519,7 +519,8 @@ pub struct Plant<'a> {
 }
 
 impl Plant<'_> {
-    /// One digest for everything that came from outside. No move can change it.
+    /// One digest for the events that came from outside: cargoes, outages and prices. No move can change it. It leaves out what a month fixes
+    /// at its start: the opening stocks, the gauges, a leak and the days without a barge.
     #[allow(dead_code, reason = "the four casts use it")]
     pub fn exogenous(&self) -> Digest32 {
         let mut out = Encoder::new();

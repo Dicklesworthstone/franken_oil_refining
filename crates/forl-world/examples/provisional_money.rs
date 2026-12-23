@@ -23,7 +23,7 @@ const OIL: usize = 0;
 const HYDROGEN: usize = 1;
 const PRODUCT: usize = 2;
 /// Product that no buyer takes as naphtha or as distillate brings four fifths.
-const OFF_GRADE: (i128, i128) = (4, 5);
+pub const OFF_GRADE: (i128, i128) = (4, 5);
 /// No denominator may grow past this. A month needs far less: it is the product of what the unit ran in each mode.
 pub const LARGEST: i128 = 1 << 80;
 

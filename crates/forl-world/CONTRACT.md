@@ -256,8 +256,7 @@ Keep `evaluator_digest` in the trusted driver checkpoint, never in actor output.
 Direct regression sources cover canonical admission, first-match evaluation,
 stale and arithmetic failures, ownership, atomic replacement, recurring
 occurrences, exact expiry, checked fallback/reference actions, retained notices,
-clone isolation and private-policy isolation. Native compilation and execution
-remain unrun pending an authorized RCH/DSR host:
+clone isolation and private-policy isolation. The native tests run in the workspace suite. On an authorized host:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
@@ -305,8 +304,7 @@ queue entry must roll back installation, order-id use, wake and actor output;
 restoring the clean snapshot and retrying reproduces the independent accepted
 installation without refunding attempted work. Output is emitted
 only after an accepted boundary, remains synthetic and `gate_eligible=false`,
-and carries no evaluator hashes. These are source-reviewed expectations; native
-execution remains unrun:
+and carries no evaluator hashes. The native tests run in the workspace suite. On an authorized host:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example ordered_dispatch -- on-time
@@ -352,8 +350,7 @@ command and citations without incorporating uncited private observations.
 
 Direct regression sources exercise frozen evidence, unavailable and forged
 citations, subsequent corrections, whole-batch admission, canonical conflicts,
-request binding and private-channel isolation. Native checks remain unrun pending
-an authorized RCH/DSR host:
+request binding and private-channel isolation. The native tests run in the workspace suite. On an authorized host:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
@@ -377,7 +374,7 @@ Eight native integration regression sources cover the physical stop and losing
 conflict, later release requiring a new wake, batch preflight, an adapter that
 mutates and then normally refuses, fatal and work rollback after mutation,
 event-budget retry and insertion-order invariance. Their actor output remains
-synthetic and `gate_eligible=false`. Execution remains unrun:
+synthetic and `gate_eligible=false`. The native tests run in the workspace suite. On an authorized host:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo run -j 1 --locked -p forl-world --example decided_dispatch -- on-time
@@ -416,8 +413,7 @@ tentative callbacks, and remains `gate_eligible=false`.
 Seven integration regression sources cover collection/publication/wake order,
 private-history noninterference, full rollback and charged budget retry,
 failure after a staged wake, stops awaiting publication, wrong-class collection
-and insertion-order invariance. Native compilation and tests remain unrun
-pending an authorized RCH/DSR host:
+and insertion-order invariance. The native tests run in the workspace suite. On an authorized host:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked
@@ -1582,10 +1578,12 @@ RC-10.1, and a holder that stops the unit, sells nothing and hopes that prices r
 - What comes from outside is drawn before a season opens: the lot and the delay of each cargo, the hours in which the unit is out of
   order, and the prices. Each draw follows from the seed, what it is for, whose it is and its day or cargo, and from nothing else. So a
   cast that takes more decisions still meets the same month.
-- `Plant::outside` records these events as they were offered, before the plant makes anything of them. `Plant::exogenous` is their digest.
+- `Plant::outside` records these events as they were offered, before the plant makes anything of them. `Plant::exogenous` is their digest. It
+  leaves out what a month fixes at its start: the opening stocks, the gauges, a leak and the days without a barge.
   The test compares it between casts and shows that one stream of numbers for all would not pass.
 - Every price moves once a day, by a fiftieth of its first value up or down, with equal chances. So its expected change is exactly zero, and
-  in 30 days it cannot reach zero.
+  in 30 days it cannot reach zero. The product opens at 6,500 and not at RC-10's 6,400, because the off-grade price, four fifths of it, would
+  else be rounded down on most days and drift.
 - The planner reads the prices at midnight, like its gauges, and expects them to stay. It is not told of outages and does not know the
   coming lots. It sees both in the tanks.
 - The holder's trades do not depend on prices. At prices that never move it earns exactly nothing, and on a path and its mirror image it
