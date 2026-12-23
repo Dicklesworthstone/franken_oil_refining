@@ -68,6 +68,9 @@ const LIMITS: StorageLimits = StorageLimits {
 };
 const FEED_CAPACITY_FG: u128 = 4000 * FG_PER_GRAM;
 const HYDROGEN_CAPACITY_FG: u128 = 1000 * FG_PER_GRAM;
+/// What tanks 1 to 4 hold at most.
+#[allow(dead_code, reason = "the ceiling uses it")]
+pub const FULL_FG: [u128; 4] = [FEED_CAPACITY_FG, HYDROGEN_CAPACITY_FG, LIMITS.product_capacity_fg, LIMITS.residue_capacity_fg];
 
 pub fn planner() -> SeatId {
     SeatId::parse("planner-1").unwrap()
@@ -88,7 +91,7 @@ pub fn price_channel(number: u8) -> ChannelId {
 
 /// Atoms (nmol) of every element, and ash (µg) in the last place.
 #[derive(Clone, PartialEq, Eq)]
-pub struct Elements(Vec<i128>);
+pub struct Elements(pub Vec<i128>);
 impl Elements {
     fn none() -> Self {
         Self(vec![0; 120])
@@ -105,7 +108,7 @@ impl Elements {
         }
     }
     /// Everything that the tanks and the units hold.
-    fn held(m: &Materials, state: &OperationalState<'_>) -> Self {
+    pub fn held(m: &Materials, state: &OperationalState<'_>) -> Self {
         let mut held = Self::none();
         state.farm().tanks().values().for_each(|tank| held.add(m, tank.inventory()));
         state.process().holdups.values().flatten().for_each(|holdup| held.add(m, &holdup.inventory));
@@ -116,6 +119,13 @@ impl Elements {
         let mut out = Encoder::new();
         self.digest_into(&mut out);
         Digest32::of("forl.provisional-season.elements.v1", &out.into_bytes())
+    }
+    /// What so many atoms and so much ash weigh, in femtograms.
+    pub fn mass_fg(&self, m: &Materials) -> i128 {
+        let mut elements = StreamInventory::new(&m.layout, [], []).unwrap().elements(&m.layout).unwrap();
+        elements.atoms_nmol.copy_from_slice(&self.0[..119]);
+        elements.ash_ug = self.0[119];
+        m.weights.mass_fg(&elements).unwrap()
     }
 }
 
@@ -1053,13 +1063,10 @@ pub fn residual(world: &Simulation<'_>) -> Residual {
     let missing: Vec<i128> = (0..now.0.len())
         .map(|k| plant.opened.0[k] + plant.received.0[k] - plant.exported.0[k] - control.shipped.0[k] - now.0[k])
         .collect();
-    let mut elements = StreamInventory::new(&m.layout, [], []).unwrap().elements(&m.layout).unwrap();
-    elements.atoms_nmol.copy_from_slice(&missing[..119]);
-    elements.ash_ug = missing[119];
     let energy = &state.process_sequence().totals().energy;
     Residual {
         element: missing.iter().copied().max_by_key(|amount| amount.abs()).unwrap(),
-        mass_fg: m.weights.mass_fg(&elements).unwrap(),
+        mass_fg: Elements(missing).mass_fg(m),
         energy_j: energy.opening_holdup_j + energy.boundary_inlet_j + energy.heat_into_plant_j
             - energy.shaft_work_by_plant_j
             - energy.boundary_outlet_j

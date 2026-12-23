@@ -5,7 +5,7 @@
 #[path = "../examples/provisional_card.rs"]
 mod card;
 
-use card::casts::Cast;
+use card::casts::{Cast, Played};
 use card::casts::money::desk::season::Materials;
 use card::paired::{Dice, Row, adjusted, compare, mean, slope};
 use card::{Study, replay};
@@ -16,6 +16,11 @@ use std::sync::OnceLock;
 fn study() -> &'static Study {
     static STUDY: OnceLock<Study> = OnceLock::new();
     STUDY.get_or_init(|| Study::run(&Materials::new(), 6, 6, 8))
+}
+
+/// The same months with other seasons.
+fn with(seasons: Vec<Result<Played, String>>) -> Study {
+    Study { seeds: study().seeds.clone(), days: 6, seasons, ceilings: study().ceilings.clone() }
 }
 
 /// Exposure from a lopsided distribution with mean zero, a difference that follows it but not in a straight line, and noise. The true mean
@@ -119,14 +124,14 @@ fn card_has_lane_and_limits() {
     assert!(card.lines().all(|line| line.len() == card.lines().next().unwrap().len() && line.ends_with("| gate_eligible=false")), "{card}");
     let first = card.lines().next().unwrap();
     assert!(first.contains("synthetic rehearsal") && first.contains(forl_world::provisional::LANE), "{first}");
-    for wanted in ["6 months of 6 days", "fixed before the run", "no ceiling yet", "stock at start", "The holder is the foil", "The planner is ahead by", "replay SEED CAST 6"] {
+    for wanted in ["6 months of 6 days", "fixed before the run", "(unscored, synthetic)", "proved for 6 of 6 months", "stock at start", "The holder is the foil", "The planner is ahead by", "replay SEED CAST 6"] {
         assert!(card.contains(wanted), "{wanted}\n{card}");
     }
     for cast in Cast::ALL {
         assert!(card.contains(cast.name()));
     }
     let json = study().json();
-    assert!(json.contains("\"gate_eligible\":false") && json.contains("\"ceiling\":null") && json.contains("\"synthetic\":true"));
+    assert!(json.contains("\"gate_eligible\":false") && json.contains("\"ceiling\":{\"months\":6,") && json.contains("\"synthetic\":true"));
     assert!(!json.contains("NaN") && !json.contains("inf"), "{json}");
 }
 
@@ -151,7 +156,7 @@ fn the_foil_may_win() {
             let held = month[3].as_ref().unwrap().earned;
             month[2].as_mut().unwrap().earned = held.add(Q::integer(ahead * 100_000_000)).unwrap();
         }
-        let card = Study { seeds: study().seeds.clone(), days: 6, seasons }.card();
+        let card = with(seasons).card();
         card.lines().skip_while(|line| !line.starts_with("The holder is the foil")).nth(1).unwrap().to_owned()
     };
     for (ahead, says) in [([50, 51, 52, 53, 51, 50], "  No. "), ([-50, -51, -52, -53, -51, -50], "  YES. "), ([-3, 2, 1, -1, 3, -2], "  UNDECIDED. ")] {
@@ -196,15 +201,81 @@ fn the_rows_give_the_card() {
 fn an_incomplete_season_is_left_out() {
     let mut seasons = study().seasons.clone();
     seasons[4 * 2 + 1] = Err("the feed ran out".into());
-    let broken = Study { seeds: study().seeds.clone(), days: 6, seasons };
+    let broken = with(seasons);
     assert_eq!((study().whole().len(), broken.whole().len()), (6, 5));
     assert!(broken.whole().iter().all(|month| month[0].seed != 3));
     let card = broken.card();
-    assert!(card.contains("INCOMPLETE and left out for all casts: month 3, scripted: the feed ran out"), "{card}");
+    assert!(card.contains("LEFT OUT for all casts: month 3, scripted: the feed ran out"), "{card}");
     let table = broken.table();
     let left_out: Vec<_> = table.lines().filter(|row| row.starts_with("3,")).collect();
     assert!(left_out[1].ends_with(",the feed ran out") && left_out.iter().all(|row| row.contains(",,,")), "{left_out:?}");
-    assert!(table.lines().all(|row| row.split(',').count() == 15), "{table}");
+    assert!(table.lines().all(|row| row.split(',').count() == 17), "{table}");
     assert!(broken.json().contains("\"seed\":3,\"cast\":\"scripted\",\"days\":6,\"complete\":false"));
     assert_ne!(broken.against(Cast::Holder).difference.value, study().against(Cast::Holder).difference.value);
+}
+
+/// The ceiling on the card is the one in the rows, no season is above it, and the shares are those of the rows.
+#[test]
+fn the_ceiling_is_on_the_card() {
+    let (table, room) = (study().table(), study().headroom().unwrap());
+    let rows: Vec<Vec<_>> = table.lines().skip(1).map(|row| row.split(',').collect()).collect();
+    let number = |row: &[&str], k: usize| row[k].parse::<f64>().unwrap() / 1e8;
+    let (mut left, mut got, mut most, mut gap) = (0.0, [0.0; 4], 0.0, 0.0);
+    for month in rows.chunks(4) {
+        let ceiling = number(&month[0], 14);
+        let earned = [0, 1, 2, 3].map(|k| number(&month[k], 5));
+        assert!(month.iter().all(|row| row[14..16] == month[0][14..16] && row[15].len() == 64), "{month:?}");
+        assert!(earned.iter().all(|earned| *earned < ceiling), "{month:?}");
+        left += ceiling - earned[0];
+        got = [0, 1, 2, 3].map(|k| got[k] + earned[k] - earned[0]);
+        most += ceiling / 6.0;
+        gap += (ceiling - earned.into_iter().fold(f64::MIN, f64::max)) / 6.0;
+    }
+    assert!((room.most - most).abs() < 1e-6 && (room.gap - gap).abs() < 1e-6 && room.months == 6);
+    for (share, got) in room.shares.iter().zip(got) {
+        assert!((share.value - got / left).abs() < 1e-6 && share.low <= share.value && share.value <= share.high, "{share:?}");
+    }
+    let card = study().card();
+    for wanted in [format!("{most:+.2} a month, proved for 6 of 6 months"), format!("{gap:.2} a month below that"), format!("{:.0}% [", 100.0 * room.shares[2].value)] {
+        assert!(card.contains(&wanted), "{wanted}\n{card}");
+    }
+    assert_eq!(card.contains("LOOSE"), room.loose());
+}
+
+/// A month without a ceiling is named and left out of the shares, but it still counts for who did best. If nobody gets a third of what was
+/// possible, the card says that the ceiling is loose.
+#[test]
+fn no_ceiling_and_a_loose_one() {
+    let mut some = with(study().seasons.clone());
+    some.ceilings[1] = Err("NoBound".into());
+    let card = some.card();
+    assert!(card.contains("proved for 5 of 6 months") && card.contains("no ceiling for 1 of the months, which are left out of the shares: 2 "), "{card}");
+    assert_eq!(some.against(Cast::Holder).difference, study().against(Cast::Holder).difference);
+    assert!(some.table().lines().filter(|row| row.starts_with("2,")).all(|row| row.contains(",no ceiling,,")));
+    let mut none = with(study().seasons.clone());
+    none.ceilings.fill(Err("NoBound".into()));
+    let card = none.card();
+    assert!(!card.contains("could have earned") && card.contains("no ceiling for 6 of the months, which are left out of the shares: 1, 2, 3, 4, 5, ... "), "{card}");
+    assert!(none.json().contains("\"ceiling\":null"));
+    let mut high = with(study().seasons.clone());
+    for (most, _) in high.ceilings.iter_mut().flatten() {
+        *most = most.add(Q::integer(100_000_000_000)).unwrap();
+    }
+    assert!(high.card().contains("LOOSE") && high.json().contains("\"loose\":true"));
+}
+
+/// A season that breaks a rule of the ceiling is a leak or a wrong ceiling. The card names it and counts its month for nobody.
+#[test]
+fn books_that_do_not_add_up_are_named() {
+    let mut months = card::ceiling::study(&Materials::new(), 5, 2, 5);
+    let whole = Study::of(card::ceiling::study(&Materials::new(), 5, 2, 5), 2);
+    assert_eq!((whole.whole().len(), whole.card().contains("LEFT OUT")), (5, false));
+    let (_, wrong) = months[3].seasons[2].as_mut().unwrap();
+    *wrong = Some(card::ceiling::Wrong::Row("1.balance.product".into(), Q::ONE));
+    let broken = Study::of(months, 2);
+    assert_eq!(broken.whole().len(), 4);
+    let card = broken.card();
+    assert!(card.contains("LEFT OUT for all casts: month 4, planner: its books do not add up: row 1.balance.product does not hold"), "{card}");
+    assert!(card.contains("proved for 4 of 5 months"), "{card}");
+    assert!(broken.table().lines().any(|row| row.starts_with("4,planner,") && row.ends_with("row 1.balance.product does not hold")));
 }

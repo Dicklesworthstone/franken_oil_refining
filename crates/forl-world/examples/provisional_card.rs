@@ -9,11 +9,14 @@
 //!
 //! Everything on the card is made up: the plant, the prices, the cargoes and the outages.
 #[allow(dead_code)]
-#[path = "provisional_casts.rs"]
-pub mod casts;
+#[path = "provisional_ceiling.rs"]
+pub mod ceiling;
 
 use casts::money::desk::season::Materials;
-use casts::{Cast, Luck, Played, outside, play, play_each};
+use casts::{Cast, Luck, Played, outside, play};
+use forl_gym_contract::observation_types::Digest32;
+pub use ceiling::casts;
+use ceiling::{cents, shares};
 use forl_plan::Q;
 use forl_world::provisional::{GATE_ELIGIBLE, LANE};
 use std::fmt::Write;
@@ -106,6 +109,20 @@ pub mod paired {
         if low == high { low } else { low + (high - low) * place.fract() }
     }
 
+    /// Numbers that need all months at once, and where they lie when the months are drawn again.
+    pub fn drawn_again<T: Copy, const N: usize>(rows: &[T], again: usize, of: impl Fn(&[T]) -> Option<[f64; N]>) -> Option<[Reading; N]> {
+        let found = of(rows)?;
+        let mut dice = Dice(rows.len() as u64);
+        let mut pick = rows.to_vec();
+        let mut drawn: [Vec<f64>; N] = std::array::from_fn(|_| Vec::new());
+        for _ in 0..again {
+            pick.iter_mut().for_each(|row| *row = rows[dice.below(rows.len())]);
+            drawn.iter_mut().zip(of(&pick)?).for_each(|(list, value)| list.push(value));
+        }
+        drawn.iter_mut().for_each(|list| list.sort_by(f64::total_cmp));
+        Some(std::array::from_fn(|k| Reading { value: found[k], low: quantile(&drawn[k], 0.025), high: quantile(&drawn[k], 0.975) }))
+    }
+
     /// Compare on these seeds. Draw as many seeds again and again, all casts of a seed together, and see how far the numbers move. The two
     /// halves are drawn apart, so the slope of one never sees the other. The intervals of the two means are studentized, because the plain
     /// ones came out too short on lopsided data.
@@ -133,28 +150,68 @@ pub mod paired {
         Comparison { difference: around(0, ends(0)), adjusted: around(2, ends(1)), pairing: plain(found[4], ends(2)), exposure: plain(found[5], ends(3)) }
     }
 }
-use paired::{Comparison, Reading, compare};
+use paired::{Comparison, Reading, compare, drawn_again};
 
 const AGAIN: usize = 1000;
-/// Units of money in a cent: a unit is a hundredth of a cent for a kilogram, times a milligram.
-const CENT: f64 = 1e8;
-
-fn cents(amount: Q) -> f64 {
-    amount.round_even() as f64 / CENT
-}
-
 pub struct Study {
     pub seeds: Vec<u64>,
     pub days: usize,
     /// Every season in the order of the seeds and of `Cast::ALL`. One that stopped early says why.
     pub seasons: Vec<Result<Played, String>>,
+    /// For each seed, what no manager earns more than, and the digest of the multipliers that prove it. Or why there is none.
+    pub ceilings: Vec<Result<(Q, Digest32), String>>,
+}
+
+/// How much was possible, over the whole months that have a ceiling.
+pub struct Headroom {
+    pub months: usize,
+    /// Means in cents: the ceiling, and how far the best of the four casts stayed below it.
+    pub most: f64,
+    pub gap: f64,
+    /// How much of what idle left to earn each cast got, in the order of `Cast::ALL`.
+    pub shares: [Reading; 4],
+}
+impl Headroom {
+    /// A ceiling that nobody comes near says little about skill.
+    pub fn loose(&self) -> bool {
+        self.shares.iter().all(|share| share.value < 1.0 / 3.0)
+    }
 }
 
 impl Study {
     pub fn run(m: &Materials, seeds: u64, days: usize, workers: usize) -> Self {
-        let seeds: Vec<_> = (1..=seeds).collect();
-        let seasons = play_each(m, &seeds, &Cast::ALL, days, workers);
-        Self { seeds, days, seasons }
+        Self::of(ceiling::study(m, seeds, days, workers), days)
+    }
+    /// A season whose books do not add up counts no more than one that stopped early.
+    pub fn of(months: Vec<ceiling::Month>, days: usize) -> Self {
+        let mut study = Self { seeds: Vec::new(), days, seasons: Vec::new(), ceilings: Vec::new() };
+        for month in months {
+            study.seeds.push(month.seed);
+            study.ceilings.push(month.ceiling);
+            study.seasons.extend(month.seasons.into_iter().map(|season| match season? {
+                (played, None) => Ok(played),
+                (_, Some(wrong)) => Err(format!("its books do not add up: {wrong}")),
+            }));
+        }
+        study
+    }
+    /// The seeds without a ceiling.
+    fn unbounded(&self) -> Vec<u64> {
+        self.seeds.iter().zip(&self.ceilings).filter(|(_, ceiling)| ceiling.is_err()).map(|(&seed, _)| seed).collect()
+    }
+    pub fn headroom(&self) -> Option<Headroom> {
+        let rows: Vec<ceiling::Row> = self
+            .whole()
+            .into_iter()
+            .filter_map(|month| {
+                let place = self.seeds.iter().position(|&seed| seed == month[0].seed)?;
+                let [idle, scripted, planner, holder] = month.map(|played| cents(played.earned));
+                Some([cents(self.ceilings[place].as_ref().ok()?.0), idle, scripted, planner, holder])
+            })
+            .collect();
+        let shares = drawn_again(&rows, AGAIN, shares)?;
+        let gap = |row: &ceiling::Row| row[0] - row[1..].iter().copied().fold(f64::MIN, f64::max);
+        Some(Headroom { months: rows.len(), most: paired::mean(rows.iter().map(|row| row[0])), gap: paired::mean(rows.iter().map(gap)), shares })
     }
     /// The months that all four casts finished. No other month counts for any of them.
     pub fn whole(&self) -> Vec<[&Played; 4]> {
@@ -196,7 +253,7 @@ impl Study {
         }
         for (k, played) in self.seasons.iter().enumerate() {
             if let Err(why) = played {
-                line(format!("INCOMPLETE and left out for all casts: month {}, {}: {why}", self.seeds[k / 4], Cast::ALL[k % 4].name()));
+                line(format!("LEFT OUT for all casts: month {}, {}: {why}", self.seeds[k / 4], Cast::ALL[k % 4].name()));
             }
         }
         if whole.len() < 4 {
@@ -243,7 +300,30 @@ impl Study {
         means.sort_by(|one, other| other.0.total_cmp(&one.0));
         let order: Vec<_> = means.iter().map(|(earned, cast)| format!("{} {earned:+.2}", cast.name())).collect();
         line(format!("In order: {}.", order.join(", ")));
-        line("The most that any manager could have earned: no ceiling yet. Work on it is planned (RC-31).".into());
+        line(String::new());
+        if let Some(room) = self.headroom() {
+            line(format!(
+                "The most that anyone could have earned (unscored, synthetic): {:+.2} a month, proved for {} of {} months.",
+                room.most,
+                room.months,
+                self.seeds.len()
+            ));
+            line(format!("  The best of the four casts stayed {:.2} a month below that.", room.gap));
+            for (cast, share) in Cast::ALL.iter().zip(room.shares).skip(1) {
+                let [value, low, high] = [share.value, share.low, share.high].map(|part| format!("{:.0}%", 100.0 * part));
+                line(format!("  {:<10}{value:>5} [{low}, {high}] of what idle left to earn", cast.name()));
+            }
+            line("  It takes knowing every price, cargo and outage beforehand, so a low share is not bad management.".into());
+            if room.loose() {
+                line("  LOOSE: nobody got a third of it, so this ceiling says little about skill.".into());
+            }
+        }
+        let unbounded = self.unbounded();
+        if !unbounded.is_empty() {
+            let named: Vec<_> = unbounded.iter().take(5).map(u64::to_string).collect();
+            let more = if unbounded.len() > 5 { ", ..." } else { "" };
+            line(format!("  no ceiling for {} of the months, which are left out of the shares: {}{more}", unbounded.len(), named.join(", ")));
+        }
         line(String::new());
         line("gate_eligible=false on every line: this page may not be used to pass any of the project's gates.".into());
         line(format!("Replay a month: `replay SEED CAST {}` prints its digest, which is the one in seasons.csv (`all` writes it).", self.days));
@@ -254,7 +334,7 @@ impl Study {
     /// the luck of holding stock.
     pub fn table(&self) -> String {
         let mut table = String::from(
-            "seed,cast,days,season_digest,exogenous_digest,earned,opening_worth,closing_worth,sales,cargoes,ran_mg,sold_mg,planner_less_this_cents,luck_in_that_cents,incomplete\n",
+            "seed,cast,days,season_digest,exogenous_digest,earned,opening_worth,closing_worth,sales,cargoes,ran_mg,sold_mg,planner_less_this_cents,luck_in_that_cents,ceiling,multipliers_digest,left_out\n",
         );
         let ahead = Cast::ALL.map(|cast| {
             let rows = self.rows(cast);
@@ -264,6 +344,10 @@ impl Study {
         let seeds: Vec<_> = self.whole().iter().map(|month| month[0].seed).collect();
         for (k, played) in self.seasons.iter().enumerate() {
             let (seed, cast) = (self.seeds[k / 4], Cast::ALL[k % 4].name());
+            let most = match &self.ceilings[k / 4] {
+                Ok((most, digest)) => format!("{},{digest}", most.ceil()),
+                Err(_) => "no ceiling,".into(),
+            };
             let row = match played {
                 Ok(p) => {
                     let [opening, closing] = p.worth.map(Q::round_even);
@@ -271,9 +355,9 @@ impl Study {
                         Some(row) => ahead[k % 4][row].map(|cents| format!("{cents:.4}")).join(","),
                         None => ",".into(),
                     };
-                    format!("{seed},{cast},{},{},{},{},{opening},{closing},{},{},{},{},{ahead},", self.days, p.season, p.exogenous, p.earned.round_even(), p.sales.round_even(), p.cargoes.round_even(), p.ran, p.sold)
+                    format!("{seed},{cast},{},{},{},{},{opening},{closing},{},{},{},{},{ahead},{most},", self.days, p.season, p.exogenous, p.earned.round_even(), p.sales.round_even(), p.cargoes.round_even(), p.ran, p.sold)
                 }
-                Err(why) => format!("{seed},{cast},{},,,,,,,,,,,,{}", self.days, why.replace([',', '"', '\n'], " ")),
+                Err(why) => format!("{seed},{cast},{},,,,,,,,,,,,{most},{}", self.days, why.replace([',', '"', '\n'], " ")),
             };
             table.push_str(&row);
             table.push('\n');
@@ -308,8 +392,19 @@ impl Study {
                 Err(_) => format!("{head},\"complete\":false}}"),
             }
         });
+        let headroom = self.headroom().map_or("null".into(), |room| {
+            let shares = Cast::ALL.iter().zip(room.shares).map(|(cast, share)| format!("{{\"cast\":\"{}\",\"share\":{}}}", cast.name(), reading(share)));
+            format!(
+                "{{\"months\":{},\"mean_cents\":{:.4},\"below_it_the_best_cast_cents\":{:.4},\"loose\":{},\"shares\":[{}]}}",
+                room.months,
+                room.most,
+                room.gap,
+                room.loose(),
+                shares.collect::<Vec<_>>().join(",")
+            )
+        });
         format!(
-            "{{\"v\":1,\"schema\":\"forl.provisional_season_card.v0\",\"universe\":\"Gym\",\"data\":{{\"lane\":\"{LANE}\",\"gate_eligible\":{GATE_ELIGIBLE},\"synthetic\":true,\"months\":{},\"days\":{},\"ceiling\":null,\"comparisons\":[{}],\"seasons\":[{}]}},\"warnings\":[\"synthetic rehearsal\"],\"truncated\":null}}",
+            "{{\"v\":1,\"schema\":\"forl.provisional_season_card.v0\",\"universe\":\"Gym\",\"data\":{{\"lane\":\"{LANE}\",\"gate_eligible\":{GATE_ELIGIBLE},\"synthetic\":true,\"months\":{},\"days\":{},\"ceiling\":{headroom},\"comparisons\":[{}],\"seasons\":[{}]}},\"warnings\":[\"synthetic rehearsal\"],\"truncated\":null}}",
             self.seeds.len(),
             self.days,
             comparisons.join(","),

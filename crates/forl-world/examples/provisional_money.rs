@@ -157,6 +157,17 @@ pub fn unvalued(world: &Simulation<'_>, m: &Materials) -> Vec<String> {
 /// The season so far, by its delivery notes and by what the unit did to the tanks. It is settled at a midnight, before the moves of that
 /// midnight.
 pub fn actual(world: &Simulation<'_>, m: &Materials, opening: [i128; 5], good_opening: bool) -> Result<Season, GapError> {
+    actual_by(weigh, world, m, opening, good_opening)
+}
+
+/// The same with a scale of the caller's own. It takes femtograms, and `opening` is in what it gives.
+pub fn actual_by(
+    weigh: impl Fn(i128) -> i128 + Copy,
+    world: &Simulation<'_>,
+    m: &Materials,
+    opening: [i128; 5],
+    good_opening: bool,
+) -> Result<Season, GapError> {
     if !unvalued(world, m).is_empty() {
         return Err(GapError::NoValue(STOCKS.len()));
     }

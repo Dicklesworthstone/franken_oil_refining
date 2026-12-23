@@ -15,7 +15,7 @@ use forl_gym_contract::{ActorPort, AgentMove, BranchId, WorldRunner};
 use forl_plan::Q;
 use forl_plan::gap::Line;
 use forl_world::provisional::SeatPort;
-use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Event, HOUR_NS, Materials, Secret, abstain, card, planner};
+use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, HOUR_NS, Loaded, Materials, Secret, abstain, card, planner};
 use money::desk::{self, Book, Manager, Stocks, exact};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -27,6 +27,7 @@ pub const STEPS_IN_A_PRICE: i128 = 50;
 /// Oil, hydrogen, product and residue. Every step is a whole number, and so are four fifths of the product's, which is what its off-grade
 /// price moves by. Rounding would give that price a drift.
 pub const FIRST_PRICES: Stocks = [4_600, 20_000, 6_500, 3_600];
+pub const FG_IN_A_MG: i128 = 1_000_000_000_000;
 /// On one day in ten the unit breaks down, for 6 to 24 hours.
 const OUTAGE_ONE_IN: u64 = 10;
 const OUTAGE_HOURS: (u64, u64) = (6, 24);
@@ -170,41 +171,99 @@ pub fn blind_book() -> Book {
     book
 }
 
+/// What the plant's own books say at one midnight, before the moves of that midnight, in femtograms and in whole atoms.
+#[derive(Clone)]
+pub struct Midnight {
+    /// Tanks 1 to 4, and the gas in the unit's buffer.
+    pub stocks: [i128; 5],
+    /// By how much the unit has changed them since the season opened, as naphtha and as distillate.
+    pub ran: [[i128; 5]; 2],
+    /// Everything that has come in, that has left as gas, that has been sold, and that is there.
+    pub elements: [Elements; 4],
+    /// How often the unit's work has been settled since the season opened.
+    pub settled: u64,
+}
+
+/// The books of a whole month.
+#[derive(Clone)]
+pub struct Books {
+    pub midnights: Vec<Midnight>,
+    /// When each cargo landed, and how much oil and hydrogen (fg) of it fitted.
+    pub landed: Vec<(SimTimeNs, [u128; 2])>,
+    pub loaded: Vec<Loaded>,
+    /// Whether the product in the tank is on grade at the start and at the end.
+    pub good: [bool; 2],
+}
+
 pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize) -> Result<Played, String> {
-    let say = |refusal: Box<forl_gym_contract::Refusal>| format!("{} in seed {seed}: {refusal}", cast.name());
-    let mut runner = desk::runner(m, outside.secret.clone());
+    play_with_books(m, seed, cast, outside, days).map(|(played, _)| played)
+}
+
+pub fn play_with_books(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize) -> Result<(Played, Books), String> {
     let mut manager = Manager::new(&blind_book(), exact());
+    play_by(m, seed, cast.name(), outside, days, &mut |ports| {
+        if cast == Cast::Planner {
+            return manager.turn(ports);
+        }
+        for port in ports {
+            let seat = port.message().wake.seat().clone();
+            for mv in cast.moves(port) {
+                // A move that its own port refuses is the cast's loss and not a reason to stop.
+                let _ = port.apply_checked(&seat, mv);
+            }
+        }
+        Ok(())
+    })
+}
+
+/// A month in which `turn` answers every round.
+pub fn play_by(
+    m: &Materials,
+    seed: u64,
+    name: &'static str,
+    outside: &Outside,
+    days: usize,
+    turn: &mut dyn FnMut(&mut [SeatPort]) -> Result<(), String>,
+) -> Result<(Played, Books), String> {
+    let say = |refusal: Box<forl_gym_contract::Refusal>| format!("{name} in seed {seed}: {refusal}");
+    let mut runner = desk::runner(m, outside.secret.clone());
     runner.open(&season::season(), BranchId(0)).map_err(say)?;
     let mut start = None;
+    let mut midnights = Vec::new();
     loop {
         let wakes = runner.advance_to_next_wake(&BUDGET).map_err(say)?;
         let world = runner.world().ok_or("no open season")?;
-        start.get_or_insert_with(|| (season::stocks_fg(m, world.state()).map(money::weigh), season::on_grade(m, world.state())));
+        start.get_or_insert_with(|| season::on_grade(m, world.state()));
+        if wakes.t.0 == midnights.len() as i64 * DAY_NS {
+            let (plant, control) = (world.driver().plant(), world.driver().control());
+            let held = Elements::held(m, world.state());
+            midnights.push(Midnight {
+                stocks: season::stocks_fg(m, world.state()),
+                ran: plant.ran,
+                elements: [plant.received.clone(), plant.exported.clone(), control.shipped.clone(), held],
+                settled: world.state().settled_intervals(),
+            });
+        }
         let mut ports = runner.ports().map_err(say)?;
         if ports.is_empty() || wakes.t.0 >= days as i64 * DAY_NS {
             break;
         }
-        if cast == Cast::Planner {
-            manager.turn(&mut ports)?;
-        } else {
-            for port in &mut ports {
-                let seat = port.message().wake.seat().clone();
-                for mv in cast.moves(port) {
-                    // A move that its own port refuses is the cast's loss and not a reason to stop.
-                    let _ = port.apply_checked(&seat, mv);
-                }
-            }
-        }
+        turn(&mut ports)?;
         runner.answer(ports).map_err(say)?;
     }
     let world = runner.world().ok_or("no open season")?;
     if world.state().now() != SimTimeNs(days as i64 * DAY_NS) {
-        return Err(format!("{} in seed {seed} stopped at {} ns", cast.name(), world.state().now().0));
+        return Err(format!("{name} in seed {seed} stopped at {} ns", world.state().now().0));
     }
-    let (opening, good) = start.ok_or("no first wake")?;
-    let season = money::actual(world, m, opening, good).map_err(|error| format!("{error:?}"))?;
+    if midnights.len() != days + 1 {
+        return Err(format!("{name} in seed {seed} was seen at {} midnights", midnights.len()));
+    }
+    let good = start.ok_or("no first wake")?;
+    // Settled to the femtogram, and written in milligrams like everything else here.
+    let season = money::actual_by(|fg| fg, world, m, midnights[0].stocks, good).map_err(|error| format!("{error:?}"))?;
+    let in_mg = |amount: Q| amount.div(Q::integer(FG_IN_A_MG)).map_err(|_| "a fraction is too large");
     let prices = money::prices(&outside.market, days);
-    let earned = season.contribution(&prices).map_err(|error| format!("{error:?}"))?;
+    let earned = in_mg(season.contribution(&prices).map_err(|error| format!("{error:?}"))?)?;
     let worth = |held: &[Q], lines: &[Option<Line>], good: &[bool]| {
         held.iter().zip(lines).zip(good).try_fold(Q::ZERO, |sum, ((mass, line), &good)| {
             let line = line.ok_or("a stock without a price")?;
@@ -214,7 +273,7 @@ pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize
     };
     let first: Vec<_> = season.opening.iter().map(|&mass| Q::integer(mass)).collect();
     let last = season.closing().map_err(|error| format!("{error:?}"))?;
-    let worth = [worth(&first, &prices.opening, &season.good[0])?, worth(&last, &prices.closing, &season.good[1])?];
+    let worth = [in_mg(worth(&first, &prices.opening, &season.good[0])?)?, in_mg(worth(&last, &prices.closing, &season.good[1])?)?];
     let traded = |sign: i128| {
         season.trades.iter().filter(|trade| trade.mass.signum() == sign).try_fold(0_i128, |sum, trade| {
             let line = prices.trade[trade.day][trade.stock].ok_or("a stock without a price")?;
@@ -222,20 +281,24 @@ pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize
             (sign * trade.mass).checked_mul(price).and_then(|money| sum.checked_add(money)).ok_or("a sum is too large")
         })
     };
-    let [sales, cargoes] = [Q::integer(traded(-1)?), Q::integer(traded(1)?)];
-    Ok(Played {
+    let [sales, cargoes] = [in_mg(Q::integer(traded(-1)?))?, in_mg(Q::integer(traded(1)?))?];
+    let (plant, control) = (world.driver().plant(), world.driver().control());
+    let good = [good, season::on_grade(m, world.state())];
+    let books = Books { midnights, landed: plant.landed.clone(), loaded: control.loaded.clone(), good };
+    let played = Played {
         seed,
-        cast: cast.name(),
+        cast: name,
         exogenous: world.driver().plant().exogenous(),
         season: world.digest(),
         earned,
         worth,
         sales,
         cargoes,
-        ran: season.runs.iter().map(|run| run.feed).sum(),
-        sold: season.trades.iter().filter(|trade| trade.mass < 0).map(|trade| -trade.mass).sum(),
+        ran: money::weigh(season.runs.iter().map(|run| run.feed).sum()),
+        sold: money::weigh(season.trades.iter().filter(|trade| trade.mass < 0).map(|trade| -trade.mass).sum()),
         days_closed: world.driver().closes().len(),
-    })
+    };
+    Ok((played, books))
 }
 
 /// Every cast in every seed's month, or the first reason why one of them stopped.
@@ -246,21 +309,27 @@ pub fn play_all(m: &Materials, seeds: &[u64], casts: &[Cast], days: usize, worke
 /// Every cast in every seed's month, in the order of the seeds and of `casts`, whichever worker plays which.
 pub fn play_each(m: &Materials, seeds: &[u64], casts: &[Cast], days: usize, workers: usize) -> Vec<Result<Played, String>> {
     let jobs: Vec<_> = seeds.iter().flat_map(|&seed| casts.iter().map(move |&cast| (seed, cast))).collect();
+    each(&jobs, workers, |&(seed, cast)| play(m, seed, cast, &outside(&Luck::Addressed(seed), days), days))
+}
+
+/// Do every job, on so many workers, and give the results in the order of the jobs.
+pub fn each<Job: Sync, Done: Send>(jobs: &[Job], workers: usize, work: impl Fn(&Job) -> Done + Sync) -> Vec<Done> {
     let next = AtomicUsize::new(0);
-    let mut played = std::thread::scope(|scope| {
-        let work = || {
+    let mut done = std::thread::scope(|scope| {
+        let (next, work) = (&next, &work);
+        let worker = move || {
             let mut mine = Vec::new();
             loop {
                 let job = next.fetch_add(1, Ordering::Relaxed);
-                let Some(&(seed, cast)) = jobs.get(job) else { return mine };
-                mine.push((job, play(m, seed, cast, &outside(&Luck::Addressed(seed), days), days)));
+                let Some(what) = jobs.get(job) else { return mine };
+                mine.push((job, work(what)));
             }
         };
-        let workers: Vec<_> = (0..workers.max(1)).map(|_| scope.spawn(work)).collect();
+        let workers: Vec<_> = (0..workers.max(1)).map(|_| scope.spawn(worker)).collect();
         workers.into_iter().flat_map(|worker| worker.join().expect("a worker panicked")).collect::<Vec<_>>()
     });
-    played.sort_by_key(|(job, _)| *job);
-    played.into_iter().map(|(_, played)| played).collect()
+    done.sort_by_key(|(job, _)| *job);
+    done.into_iter().map(|(_, done)| done).collect()
 }
 
 #[allow(dead_code, reason = "the tests include this file")]

@@ -6,7 +6,7 @@
 #
 # Without --part it makes the season card from SEEDS (200) months of DAYS (30) days, all four casts, and writes to OUT/<triple>/: card.txt,
 # seasons.csv (a row for each season) and card.json. Then the planner plays eight of the months again as if it were a fifth cast, and every
-# other cast one. It passes if no season stopped early, each repeated season ends in the digest that its row gives, which makes the
+# other cast one. It passes if no season was left out, each repeated season ends in the digest that its row gives, which makes the
 # difference between two identical casts exactly zero, the rows add up to the card, and the holder does not beat the planner.
 #
 # casts plays SEEDS (10) months of DAYS (30) days once with each cast, first on one worker and then on eight. Writes to OUT/<triple>/:
@@ -21,7 +21,6 @@ cd "$(dirname "$0")/../.."
 usage() { echo "usage: rc_11_demo_season.sh [--part casts] OUT [SEEDS] [DAYS]" >&2; exit 9; }
 triple=$(rustc -vV | sed -n 's/^host: //p')
 if [ $# -ge 1 ] && [ "$1" != --part ]; then
-  cargo build --release --locked -q -p forl-world --example provisional_card
   exec python3 -I - "$1/$triple" "${2:-200}" "${3:-30}" <<'EOF'
 import csv, json, pathlib, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,9 +29,20 @@ out, seeds, days = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 out.mkdir(parents=True, exist_ok=True)
 
 
+def built(*examples):
+    """Build the examples and say where the programs are. `cargo run` puts a new copy in place each time, and on a Mac a second run that
+    starts during that copy can be killed."""
+    command = ["cargo", "build", "--release", "--locked", "-q", "-p", "forl-world", "--message-format=json", *(f"--example={name}" for name in examples)]
+    lines = subprocess.run(command, stdout=subprocess.PIPE, text=True, check=True).stdout.splitlines()
+    programs = {item["target"]["name"]: item["executable"] for item in map(json.loads, lines) if item.get("executable")}
+    return [programs[name] for name in examples]
+
+
+CARD, = built("provisional_card")
+
+
 def program(*args):
-    command = ["cargo", "run", "--release", "--locked", "-q", "-p", "forl-world", "--example", "provisional_card", "--", *args]
-    return subprocess.run(command, capture_output=True, text=True, check=True).stdout
+    return subprocess.run([CARD, *args], stdout=subprocess.PIPE, text=True, check=True).stdout
 
 
 begin = time.monotonic()
@@ -65,7 +75,7 @@ def adds_up(comparison):
 
 checks = {
     "a row for every seed and cast": [(row["seed"], row["cast"]) for row in rows] == [(str(seed), cast) for seed in range(1, seeds + 1) for cast in casts],
-    "no season stopped early": not any(row["incomplete"] for row in rows),
+    "no season was left out": not any(row["left_out"] for row in rows),
     "a repeated season ends in the digest of its row": all(digest and digest == given[season] for season, digest in zip(again, digests)),
     "the rows add up to the card": len(data["comparisons"]) == 3 and all(map(adds_up, data["comparisons"])),
     "the holder does not beat the planner": all(c["adjusted_cents"]["low"] > 0 for c in data["comparisons"] if c["against"] == "holder"),

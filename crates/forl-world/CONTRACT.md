@@ -1607,7 +1607,35 @@ Everything on it is made up, and every line ends with `gate_eligible=false`.
 - Two lines say how many times as many months it would take without playing the same months, and without taking out the luck. Each is a ratio
   of variances. A number below 1 means that the same months made the difference more uneven, which happens against the holder: what the
   planner sells, the holder still has.
-- The card has no ceiling yet (RC-31). Nobody outside the project sees it before RC-10, RC-11 and RC-27 are closed.
+- A season whose books do not add up is left out like one that stopped early, and the card says which rule it broke.
+- Nobody outside the project sees the card before RC-10, RC-11 and RC-27 are closed.
+
+## The most that anyone could have earned (RC-31)
+
+`examples/provisional_ceiling.rs` gives each made-up month a number that no manager can beat, with a proof in exact fractions. The card
+prints it, and how much of it each cast got.
+
+    cargo run --release --locked -p forl-world --example provisional_ceiling
+
+- The ceiling is the best that a linear problem allows. The problem knows every price, cargo and outage beforehand. It keeps every balance of
+  mass and money, and it drops or loosens the rest: when in a day something happens, how the rate moves, and which product is on grade. So
+  every season that the plant can play is a point of the problem, and none can be worth more.
+- `forl_opt::horizon` solves it in blocks of 15 days with a price on what one block hands to the next. Any multipliers prove some ceiling,
+  and good ones a low one. A solver that stops early gives a looser ceiling and never a wrong one.
+- The yields are limits and not values: what the atoms allow in each mode, with room for the sulfur, nitrogen, oxygen and metals of up to ten
+  cargoes. They hold for the plant that the casts run. Another severity or more sulfur gets no ceiling.
+- The unit works in whole micromoles each time that something is settled, and can round up by less than a milligram then. The problem holds a
+  stock of two milligrams, one of them for hydrogen, for each time that a month can be settled: every hour, whenever a cargo lands between two
+  hours, and twice for every standing order, when it asks to be renewed and when it ends. An order can do so at any nanosecond, so all of them
+  may cut the same day. A planner has 100 paid wakes, and each brings one order at most, because the world lets one move at an instant have
+  the unit.
+- `Bounded::holds` puts what a season moved, to the femtogram, into every row and range, also where one block meets the next. The money must be
+  exactly what was booked. Beside it, each element must balance between any two midnights, and every mass must be the weight of its atoms.
+  A failure means a wrong ceiling or a plant that makes or loses something. Managers that move at random up to every hour pass too,
+  and so does one that has a single day settled as often as standing orders allow.
+- For that the casts are now settled to the femtogram. RC-10.2's account of gaps still weighs in milligrams.
+- A cast's share is what it earned beyond the idle cast, summed over all months, divided by what the ceiling leaves beyond idle. Nobody knows
+  the future, so a low share is not bad management. If nobody gets a third, the card calls the ceiling loose.
 
 ## Module Charter (L-9)
 
