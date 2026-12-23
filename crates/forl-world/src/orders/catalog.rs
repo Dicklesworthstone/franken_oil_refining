@@ -67,10 +67,10 @@ impl NativeOrderRuntime {
             seats: registered,
             scopes: catalog,
             book: OrderBook::default(),
-            used_ids: BTreeSet::new(),
-            applied: BTreeMap::new(),
+            used_ids: History::new("forl.native-order.used-ids.provisional.v1"),
+            applied: History::new("forl.native-order.applied.provisional.v1"),
             notices: BTreeMap::new(),
-            emitted_notices: BTreeSet::new(),
+            emitted_notices: History::new("forl.native-order.emitted-notices.provisional.v1"),
             limits,
             history: Digest32::of("forl.native-order.genesis.v1", &initial.into_bytes()),
         })
@@ -91,7 +91,7 @@ impl NativeOrderRuntime {
         if !definition.seats.contains(seat) {
             return Err(OrderAdmissionError::ScopeDenied);
         }
-        if self.used_ids.contains(&order.id) {
+        if self.used_ids.contains_key(&order.id) {
             return Err(OrderAdmissionError::OrderIdUsed);
         }
         if self.used_ids.len() >= self.limits.max_orders {

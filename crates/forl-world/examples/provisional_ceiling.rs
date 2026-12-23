@@ -329,7 +329,7 @@ fn flows(horizon: &Horizon, books: &Books) -> Result<BTreeMap<String, Q>, forl_p
         }
         put(format!("{day}.stock.{}", STOCKS[ROUNDING]), rounding);
         for stock in [OIL, GAS] {
-            let landed = books.landed.iter().filter(|(at, _)| on(day, *at)).map(|(_, lot)| lot[stock] as i128);
+            let landed = books.landed.iter().filter(|lot| on(day, lot.0)).map(|lot| lot.1[stock] as i128);
             put(name(Act::Land(stock)), mg(landed.sum()));
         }
         for (act, tank, on_grade) in [(Act::Sell(PRODUCT), 3, true), (Act::SellOff, 3, false), (Act::Sell(RESIDUE), 4, true)] {
@@ -338,7 +338,7 @@ fn flows(horizon: &Horizon, books: &Books) -> Result<BTreeMap<String, Q>, forl_p
         }
         // A cargo that lands at midnight belongs to the day that begins, and the books were read after it.
         let mut left = [0, 1, 2, 3].map(|stock| books.midnights[day + 1].stocks[stock]);
-        for (_, lot) in books.landed.iter().filter(|(at, _)| at.0 == (day as i64 + 1) * DAY_NS) {
+        for season::Landed(_, lot) in books.landed.iter().filter(|lot| lot.0.0 == (day as i64 + 1) * DAY_NS) {
             left[OIL] -= lot[OIL] as i128;
             left[GAS] -= lot[GAS] as i128;
         }
@@ -368,7 +368,7 @@ pub fn atoms_add_up(m: &Materials, books: &Books) -> Result<(), Wrong> {
             }
         }
         let (from, to) = ((midnight as i64 - 1) * DAY_NS, midnight as i64 * DAY_NS);
-        let landed: u128 = books.landed.iter().filter(|(at, _)| from < at.0 && at.0 <= to).flat_map(|(_, lot)| lot).sum();
+        let landed: u128 = books.landed.iter().filter(|lot| from < lot.0.0 && lot.0.0 <= to).flat_map(|lot| lot.1).sum();
         let loaded: u128 = books.loaded.iter().filter(|note| from <= note.at.0 && note.at.0 < to).map(|note| note.mass_fg).sum();
         for (what, elements, mass) in [("cargoes", &came, landed as i128), ("sales", &sold, loaded as i128)] {
             let missing_fg = mass - elements.mass_fg(m);

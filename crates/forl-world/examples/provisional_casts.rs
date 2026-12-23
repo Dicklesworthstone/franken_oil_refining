@@ -15,7 +15,7 @@ use forl_gym_contract::{ActorPort, AgentMove, BranchId, WorldRunner};
 use forl_plan::Q;
 use forl_plan::gap::Line;
 use forl_world::provisional::SeatPort;
-use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, HOUR_NS, Loaded, Materials, Secret, abstain, card, planner};
+use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, HOUR_NS, Landed, Loaded, Materials, Secret, abstain, card, planner};
 use money::desk::{self, Book, Manager, Stocks, exact};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -189,7 +189,7 @@ pub struct Midnight {
 pub struct Books {
     pub midnights: Vec<Midnight>,
     /// When each cargo landed, and how much oil and hydrogen (fg) of it fitted.
-    pub landed: Vec<(SimTimeNs, [u128; 2])>,
+    pub landed: Vec<Landed>,
     pub loaded: Vec<Loaded>,
     /// Whether the product in the tank is on grade at the start and at the end.
     pub good: [bool; 2],
@@ -284,7 +284,7 @@ pub fn play_by(
     let [sales, cargoes] = [in_mg(Q::integer(traded(-1)?))?, in_mg(Q::integer(traded(1)?))?];
     let (plant, control) = (world.driver().plant(), world.driver().control());
     let good = [good, season::on_grade(m, world.state())];
-    let books = Books { midnights, landed: plant.landed.clone(), loaded: control.loaded.clone(), good };
+    let books = Books { midnights, landed: plant.landed.values().copied().collect(), loaded: control.loaded.values().copied().collect(), good };
     let played = Played {
         seed,
         cast: name,

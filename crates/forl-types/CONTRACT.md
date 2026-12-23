@@ -40,6 +40,27 @@ all 35 official BLAKE3 vectors, streaming chunk boundaries and ambiguous-tag
 regressions. The vector fixture pins its source commit and blob. Passing these
 tests on one host does not establish two-ISA substrate qualification.
 
+## Histories that only grow
+
+`SharedMap` is a sorted map without a way to change or remove an entry. Its copies
+share their entries: a copy costs one pointer, and a new entry copies the path to its
+place, which grows with the logarithm of the map.
+
+`History` is such a map with a digest over all its entries. The digest starts as that
+of the history's tag over nothing. Each new entry gives `H(tag, head before, key,
+value)`, so an entry is digested once and `head` costs nothing later. The head binds
+every entry and the order in which they came: the same entries in another order have
+another head. A state writes a history as two fields, the number of entries and the
+head. The tag of a history belongs to its entries. The state that holds it has a tag of
+its own.
+
+`insert` of a known key returns false and changes nothing. A copy that is dropped
+leaves no trace in the history it was taken from, so a step on a copy can be refused.
+
+A build with debug assertions makes the head again from all entries at each use, up to
+256 entries, and after that at every multiple of 256. It stops if the two differ.
+`head_from_the_entries` does the same on request.
+
 ## Domain identities and rights
 
 Validated ID types keep the original string. External-system parsers take
@@ -176,6 +197,7 @@ registry/schema ratification are outstanding.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "codec_digest", paths = ["src/codec.rs", "src/digest.rs", "src/digest_probe.rs", "src/envelope.rs"], forbid_imports = ["refusals", "time"] },
+  { name = "history", paths = ["src/history.rs"], forbid_imports = ["refusals", "time"] },
   { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
   { name = "time", paths = ["src/time.rs"], forbid_imports = ["refusals"] },
   { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },

@@ -150,6 +150,12 @@ macro_rules! text_id {
             }
         }
 
+        impl crate::HistoryEntry for $name {
+            fn write(&self, out: &mut impl crate::Fields) {
+                out.field(self.as_str().as_bytes());
+            }
+        }
+
         impl CanonicalRecord for $name {
             type Error = IdDecodeError;
             const SCHEMA: &'static str = ID_SCHEMA;

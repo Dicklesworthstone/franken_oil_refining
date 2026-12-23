@@ -31,11 +31,12 @@ use forl_clock::{
 use forl_flowsheet::network::{ReferenceKind, Stop, WorkMeter, WorkUnits};
 use forl_gym_contract::observation_types::{Digest32, Encoder, ObservationPageLimits, SeatId, SimTimeNs, WorldId};
 use forl_gym_contract::policy::IrCost;
-use forl_gym_contract::{AgentMove, OrderScope, TypedArgs, VerbId, WakeSet};
+use forl_gym_contract::{
+    AgentMove, Fields, History, HistoryEntry, OrderScope, SharedMap, TypedArgs, VerbId, WakeSet,
+};
 use forl_observe::{AdmissionError, ChannelDefinition, ObservationTimeline};
 use std::collections::{BTreeMap, BTreeSet};
 use std::marker::PhantomData;
-use std::sync::Arc;
 
 /// An order may cost what its own `cost_bound` says, which admission checks. A second limit here would accept an order and
 /// then run its fallback in place of its rules.
@@ -317,6 +318,14 @@ fn publication<E, A>(at: SimTimeNs) -> ScheduledEvent<HostEvent<E, A>> {
     plain(at, PriorityClass::Release, "publish", Payload::Publish)
 }
 
+struct Closed(PhysicalPeriodReceipt);
+
+impl HistoryEntry for Closed {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(self.0.digest().as_bytes());
+    }
+}
+
 /// The driver of a provisional season.
 #[derive(Clone)]
 pub struct Host<'world, P: SyntheticPlant<'world>> {
@@ -339,10 +348,10 @@ pub struct Host<'world, P: SyntheticPlant<'world>> {
     /// What became of each seat's last moves, until it answers its next wake.
     answers: BTreeMap<SeatId, Vec<MoveAnswer>>,
     submitted: Digest32,
-    moves: Vec<Arc<Submitted>>,
+    moves: SharedMap<usize, Submitted>,
     last: Option<DecisionOutcome>,
     missed: Vec<(SeatId, SimTimeNs)>,
-    closes: Arc<Vec<PhysicalPeriodReceipt>>,
+    closes: History<u64, Closed>,
     world: PhantomData<&'world ()>,
 }
 
@@ -403,12 +412,12 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
         let [wake_notices, wake_receipts] = self.wakes.kept();
         Caps { orders, order_receipts, order_notices, wakes_ahead: self.wakes.pending_slots(), wake_notices, wake_receipts }
     }
-    pub fn closes(&self) -> &[PhysicalPeriodReceipt] {
-        &self.closes
+    pub fn closes(&self) -> Vec<&PhysicalPeriodReceipt> {
+        self.closes.values().map(|close| &close.0).collect()
     }
     /// Every move that was admitted, in order, also those that were then refused.
-    pub fn moves(&self) -> &[Arc<Submitted>] {
-        &self.moves
+    pub fn moves(&self) -> Vec<&Submitted> {
+        self.moves.iter().map(|(_, sent)| sent).collect()
     }
     /// What became of the seat's last moves. The seat hears of it with its next wake, this reader at once.
     pub fn answers(&self, seat: &SeatId) -> &[MoveAnswer] {
@@ -603,12 +612,8 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
             given.iter().for_each(|answer| answer.encode(&mut answers));
         }
         out.field(&answers.into_bytes());
-        let mut closes = Encoder::new();
-        for close in self.closes.iter() {
-            closes.field(close.digest().as_bytes());
-        }
-        out.field(&closes.into_bytes());
-        Digest32::of("forl.provisional-host.driver.v1", &out.into_bytes())
+        self.closes.write(&mut out);
+        Digest32::of("forl.provisional-host.driver.v2", &out.into_bytes())
     }
 
     fn next_interval_boundary(
@@ -661,7 +666,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
                 };
                 let receipt =
                     state.close_physical_period(self.plant.period_context(), operation).map_err(HostError::Close)?;
-                Arc::make_mut(&mut self.closes).push(receipt.clone());
+                self.closes.push(Closed(receipt.clone()));
                 Ok(EventOutcome { effect: OperationalEffect::PeriodClose(receipt), generated: Vec::new() })
             }
             Payload::Wake(event) => self.wake(event, meter),
@@ -734,7 +739,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalInput<'world> for Host<'world
         let mut out = Encoder::new();
         out.field(self.submitted.as_bytes());
         out.field(digest.as_bytes());
-        self.moves.push(Arc::new(whole));
+        self.moves.insert(self.moves.len(), whole);
         self.submitted = Digest32::of("forl.provisional-host.submitted.v1", &out.into_bytes());
         Ok(events)
     }
@@ -842,10 +847,10 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             awake: Vec::new(),
             answers: BTreeMap::new(),
             submitted: Digest32::of("forl.provisional-host.submitted.v1", &[]),
-            moves: Vec::new(),
+            moves: SharedMap::new(),
             last: None,
             missed: Vec::new(),
-            closes: Arc::default(),
+            closes: History::new("forl.provisional-host.closes.v1"),
             world: PhantomData,
         };
         let mut events: Vec<_> = self.events.into_iter().map(|event| wrap(event, 0, Payload::Plant)).collect();

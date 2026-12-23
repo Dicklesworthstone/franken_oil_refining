@@ -4,26 +4,45 @@ use crate::{
     ObservationKey, ObservationRecord, ObserveError, QuadTemporalStamp, ScheduleNotice, SeatId,
     SimTimeNs, TimeAxis, WorldId,
 };
+use forl_gym_contract::{History, SharedMap};
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
 #[derive(Clone)]
 struct ChannelState {
     definition: ChannelDefinition,
-    observations: BTreeMap<ObservationKey, ObservationRecord>,
-    notices: BTreeMap<u64, ScheduleNotice>,
+    observations: History<ObservationKey, ObservationRecord>,
+    /// The same observations, the freshest last.
+    by_freshness: SharedMap<Freshness, ObservationKey>,
+    notices: History<u64, ScheduleNotice>,
     /// Of everything above. It is renewed when a record or a notice arrives and
     /// not at every boundary, of which a season has many more.
     digest: Digest32,
+}
+
+/// When it was measured, when it began to hold, and then its sample, its revision and its release: a total order in which
+/// the last one that a seat may see is the one it is shown.
+type Freshness = (SimTimeNs, SimTimeNs, u64, u32, SimTimeNs, SimTimeNs);
+
+fn freshness(record: &ObservationRecord) -> Freshness {
+    (
+        record.measured_at(),
+        record.stamp.valid().0,
+        record.key.sample,
+        record.key.revision,
+        record.stamp.available(),
+        record.stamp.recorded(),
+    )
 }
 
 impl ChannelState {
     fn new(definition: ChannelDefinition) -> Self {
         let mut state = Self {
             definition,
-            observations: BTreeMap::new(),
-            notices: BTreeMap::new(),
-            digest: Digest32::of("forl.observe.channel-state.provisional.v1", &[]),
+            observations: History::new("forl.observe.channel-observations.provisional.v1"),
+            by_freshness: SharedMap::new(),
+            notices: History::new("forl.observe.channel-notices.provisional.v1"),
+            digest: Digest32::of("forl.observe.channel-state.provisional.v2", &[]),
         };
         state.renew_digest();
         state
@@ -40,16 +59,10 @@ impl ChannelState {
                 out.field(&age.to_le_bytes());
             }
         }
-        out.field(&(self.observations.len() as u64).to_le_bytes());
-        for record in self.observations.values() {
-            out.field(&record.encode());
-        }
-        out.field(&(self.notices.len() as u64).to_le_bytes());
-        for notice in self.notices.values() {
-            out.field(&notice.encode());
-        }
+        self.observations.write(&mut out);
+        self.notices.write(&mut out);
         self.digest = Digest32::of(
-            "forl.observe.channel-state.provisional.v1",
+            "forl.observe.channel-state.provisional.v2",
             &out.into_bytes(),
         );
     }
@@ -122,10 +135,14 @@ impl ObservationTimeline {
         if channel.observations.contains_key(&record.key) {
             return Err(AdmissionError::DuplicateObservation);
         }
-        for previous in channel
+        let first = ObservationKey {
+            revision: 0,
+            ..record.key
+        };
+        for (_, previous) in channel
             .observations
-            .values()
-            .filter(|previous| previous.key.sample == record.key.sample)
+            .starting_at(&first)
+            .take_while(|(key, _)| key.sample == record.key.sample)
         {
             if previous.stamp.valid() != record.stamp.valid()
                 || previous.stamp.collected() != record.stamp.collected()
@@ -148,6 +165,7 @@ impl ObservationTimeline {
             .get_mut(&record.channel)
             .ok_or(AdmissionError::UnknownChannel)?;
         let channel = Arc::make_mut(channel);
+        channel.by_freshness.insert(freshness(&record), record.key);
         channel.observations.insert(record.key, record);
         channel.renew_digest();
         Ok(())
@@ -337,19 +355,10 @@ impl ObservationTimeline {
         // not overwrite a fresher measurement, and a future correction does not
         // hide the currently visible earlier revision.
         let latest = channel
-            .observations
-            .values()
-            .filter(|record| visible(record, query))
-            .max_by_key(|record| {
-                (
-                    record.measured_at(),
-                    record.stamp.valid().0,
-                    record.key.sample,
-                    record.key.revision,
-                    record.stamp.available(),
-                    record.stamp.recorded(),
-                )
-            });
+            .by_freshness
+            .backwards()
+            .filter_map(|(_, key)| channel.observations.get(key))
+            .find(|record| visible(record, query));
         if let Some(record) = latest {
             return (
                 project_record(record, channel.definition.freshness, query),

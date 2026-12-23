@@ -11,7 +11,7 @@ use forl_flowsheet::network::{
 };
 use forl_flowsheet::SequenceEnergy;
 use forl_tankage::ReferenceKind;
-use std::collections::BTreeSet;
+use forl_gym_contract::History;
 
 #[derive(Clone, Copy)]
 pub struct PeriodContext<'a> {
@@ -163,7 +163,7 @@ pub(super) struct PhysicalPeriodAccounting {
     energy_baseline: SequenceEnergy,
     settled_intervals: u64,
     logistics_transactions: u64,
-    closed: BTreeSet<ReferenceKind>,
+    closed: History<ReferenceKind>,
     close_eligible: bool,
 }
 
@@ -260,9 +260,8 @@ impl PhysicalPeriodAccounting {
         bytes.field(&self.settled_intervals.to_le_bytes());
         bytes.field(&self.logistics_transactions.to_le_bytes());
         bytes.field(&[u8::from(self.close_eligible)]);
-        bytes.field(&(self.closed.len() as u64).to_le_bytes());
-        for id in &self.closed { bytes.field(id.as_str().as_bytes()); }
-        Digest32::of("forl.world.physical-accounting-state.provisional.v1", &bytes.into_bytes())
+        self.closed.write(&mut bytes);
+        Digest32::of("forl.world.physical-accounting-state.provisional.v2", &bytes.into_bytes())
     }
 }
 
@@ -297,7 +296,7 @@ impl OperationalState<'_> {
             start: self.now(), opening_head: self.head, opening_state: self.digest,
             layout: context.layout.digest(), weights: context.weights.digest(), material,
             energy_baseline: self.process.totals().energy.clone(), settled_intervals: 0,
-            logistics_transactions: 0, closed: BTreeSet::new(), close_eligible: true,
+            logistics_transactions: 0, closed: History::new("forl.world.closed-periods.provisional.v1"), close_eligible: true,
         };
         let mut bytes = Encoder::new();
         bytes.field(accounting.digest().as_bytes());
@@ -325,7 +324,7 @@ impl OperationalState<'_> {
         if operation.expected_head != self.head { return Err(HeadMismatch { expected: self.head, actual: operation.expected_head }); }
         self.period_context(context)?;
         let accounting = self.period_accounting.as_ref().ok_or(NotActive)?;
-        if accounting.closed.contains(&operation.period_id) { return Err(DuplicatePeriod(operation.period_id)); }
+        if accounting.closed.contains_key(&operation.period_id) { return Err(DuplicatePeriod(operation.period_id)); }
         if operation.at <= accounting.start { return Err(InvalidPeriod { start: accounting.start, end: operation.at }); }
         if !accounting.close_eligible { return Err(LateClose { at: operation.at }); }
         if self.period_stock(context.layout)? != accounting.material.closing { return Err(StockMismatch); }
@@ -359,7 +358,7 @@ impl OperationalState<'_> {
         next.energy_baseline = self.process.totals().energy.clone();
         next.settled_intervals = 0;
         next.logistics_transactions = 0;
-        next.closed.insert(operation.period_id);
+        next.closed.insert(operation.period_id, ());
         self.period_accounting = Some(next);
         self.head = receipt.digest;
         Ok(receipt)

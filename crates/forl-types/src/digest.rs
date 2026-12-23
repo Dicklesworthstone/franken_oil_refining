@@ -19,7 +19,7 @@ impl Digest32 {
         Self::tagged(tag, canonical, false)
     }
 
-    fn tagged(tag: &'static str, canonical: &[u8], _verification: bool) -> Self {
+    pub(crate) fn tagged(tag: &'static str, canonical: &[u8], _verification: bool) -> Self {
         let mut hash = under(tag);
         hash.update(canonical);
         let digest = Self(hash.finalize().0);

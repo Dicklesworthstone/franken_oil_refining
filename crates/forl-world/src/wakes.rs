@@ -17,6 +17,7 @@ use forl_clock::{
     ClockName, EventKey, PriorityClass, PriorityOrder, ScheduledEvent, StableId, WithinClass,
 };
 use forl_flowsheet::network::{Stop, WorkMeter, WorkUnits};
+use forl_gym_contract::History;
 use forl_gym_contract::observation_types::{Digest32, Encoder, SeatId, SimTimeNs, WorldId};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -252,7 +253,7 @@ pub struct NativeWakeRuntime {
     seats: BTreeMap<SeatId, SeatState>,
     pending: BTreeMap<SlotKey, Slot>,
     notices: BTreeMap<Digest32, OrderNotice>,
-    receipts: BTreeMap<Digest32, Digest32>,
+    receipts: History<Digest32, Digest32>,
     watermark: Option<SlotKey>,
     limits: WakeRuntimeLimits,
     history: Digest32,
@@ -290,7 +291,7 @@ impl NativeWakeRuntime {
         }
         Ok(Self {
             world, start, cursor: start, priority, seats: admitted,
-            pending: BTreeMap::new(), notices: BTreeMap::new(), receipts: BTreeMap::new(),
+            pending: BTreeMap::new(), notices: BTreeMap::new(), receipts: History::new("forl.native-wake.receipts.provisional.v1"),
             watermark: None, limits,
             history: Digest32::of("forl.native-wake.genesis.provisional.v1", &[]),
         })
@@ -587,9 +588,7 @@ impl NativeWakeRuntime {
             notices.field(id.as_bytes()); notices.field(notice.digest().as_bytes());
         }
         out.field(&notices.into_bytes());
-        let mut receipts = Encoder::new();
-        for (id, digest) in &self.receipts { receipts.field(id.as_bytes()); receipts.field(digest.as_bytes()); }
-        out.field(&receipts.into_bytes());
+        self.receipts.write(&mut out);
         match &self.watermark {
             None => out.field(&[0]),
             Some((at, rank, seat)) => {
@@ -597,7 +596,7 @@ impl NativeWakeRuntime {
                 out.field(&rank.to_le_bytes()); out.field(seat.as_str().as_bytes());
             }
         }
-        Digest32::of("forl.native-wake.runtime.provisional.v1", &out.into_bytes())
+        Digest32::of("forl.native-wake.runtime.provisional.v2", &out.into_bytes())
     }
 }
 

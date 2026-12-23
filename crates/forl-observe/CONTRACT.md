@@ -63,14 +63,17 @@ access. Cross-world queries retain canonical refusal 109 `as_of_cross_world`.
 
 ## Determinism and isolation
 
-Exact integers/rationals and ordered maps give C0 behavior independent of input
-insertion order. Snapshot encodings are provisional content bindings, not frozen
+Exact integers/rationals and ordered maps give C0 behavior: what a seat reads does
+not depend on the order in which records arrived. The evaluator-only digest does
+since v2 of the channel state, because each channel digests a record once, on top of
+all before it. Snapshot encodings are provisional content bindings, not frozen
 durable schemas, signatures or qualified evidence. The evaluator-only digest
 binds all hidden state for trusted rollback/checkpoint identity and must never
 be exposed as an actor transcript. Timeline, record and notice deliberately
-implement neither Debug nor serialization. Cloning isolates their state: a clone
-shares a channel's records until one of the two receives another. Each channel
-keeps its own part of the evaluator digest and renews it on every arrival.
+implement neither Debug nor serialization. Cloning isolates their state: what one
+clone receives never shows in another, though they share the records they have in
+common. Each channel keeps its own part of the evaluator digest and renews it on
+every arrival, at a cost that does not grow with the number of its records.
 
 ## Scope and verification
 

@@ -26,11 +26,13 @@ pub mod policy;
 
 pub use battery::*;
 pub use contract::*;
+/// The error of every method of `WorldRunner` and `ActorPort`, so that an implementer needs no second crate for it.
+pub use forl_types::Refusal;
+/// For the records that the layers above keep for as long as an episode runs.
+pub use forl_types::{Fields, History, HistoryEntry, SharedMap};
 pub use gym::*;
 pub use observations::{
     ActorSnapshot, FrozenObservationPages, ObservationCitation, ObservationKey, ObservationPage,
     ObservationPageError, ObservationPageLimits,
 };
 pub use policy::*;
-/// The error of every method of `WorldRunner` and `ActorPort`, so that an implementer needs no second crate for it.
-pub use forl_types::Refusal;

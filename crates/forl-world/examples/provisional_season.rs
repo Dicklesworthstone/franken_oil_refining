@@ -28,7 +28,7 @@ use forl_gym_contract::policy::{
 };
 use forl_gym_contract::{
     AbstainReason, ActuatorRef, AgentMove, AgentPrincipal, AuthorityClass, AutonomyRank, BranchId, CardId, ChannelRef,
-    DecisionCardLite, DecisionClassId, EffectId, ObsRef, Refusal, ScopeRef, SeasonId, SimPrincipalId, StandingOrderId,
+    DecisionCardLite, DecisionClassId, EffectId, Fields, History, HistoryEntry, ObsRef, Refusal, ScopeRef, SeasonId, SimPrincipalId, StandingOrderId,
     StandingOrderOp, TypedArgs, VerbId, WakeTrigger, WorkBudget, WorldRunner,
 };
 use forl_observe::{ChannelDefinition, FreshnessPolicy, ObservationRecord, ObservationTimeline};
@@ -278,6 +278,38 @@ pub struct Loaded {
     pub on_grade: bool,
 }
 
+impl HistoryEntry for Loaded {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(&self.at.0.to_le_bytes());
+        out.field(&[self.tank, self.on_grade.into()]);
+        out.field(&self.mass_fg.to_le_bytes());
+    }
+}
+
+/// When a cargo landed, and the oil and the hydrogen (fg) that fitted.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Landed(pub SimTimeNs, pub [u128; 2]);
+
+impl HistoryEntry for Landed {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(&self.0.0.to_le_bytes());
+        self.1.iter().for_each(|mass| out.field(&mass.to_le_bytes()));
+    }
+}
+
+/// An event that came from outside, as it was offered, whatever the plant made of it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Offered(pub SimTimeNs, pub Event);
+
+impl HistoryEntry for Offered {
+    fn write(&self, out: &mut impl Fields) {
+        let mut event = Encoder::new();
+        self.1.digest_into(&mut event);
+        out.field(&self.0.0.to_le_bytes());
+        out.field(&event.into_bytes());
+    }
+}
+
 /// What the seats may change.
 #[derive(Clone)]
 pub struct Control<'a> {
@@ -286,8 +318,10 @@ pub struct Control<'a> {
     pub unit: StandingPlant<'a>,
     pub rate: u64,
     pub shipped: Elements,
-    pub loaded: Vec<Loaded>,
+    pub loaded: History<u64, Loaded>,
+    /// The days without a barge. They are fixed at the start, and with them their digest.
     closed: Arc<[i64]>,
+    closed_digest: Digest32,
     /// What the planted theft takes of every load.
     stolen: i128,
 }
@@ -304,13 +338,9 @@ impl<'a> Control<'a> {
         out.field(self.unit.controls().mode.as_bytes());
         out.field(&self.rate.to_le_bytes());
         self.shipped.digest_into(&mut out);
-        for note in &self.loaded {
-            out.field(&note.at.0.to_le_bytes());
-            out.field(&[note.tank, note.on_grade.into()]);
-            out.field(&note.mass_fg.to_le_bytes());
-        }
-        self.closed.iter().for_each(|day| out.field(&day.to_le_bytes()));
-        Digest32::of("forl.provisional-season.control.v1", &out.into_bytes())
+        self.loaded.write(&mut out);
+        out.field(self.closed_digest.as_bytes());
+        Digest32::of("forl.provisional-season.control.v2", &out.into_bytes())
     }
     fn set_rate(&mut self, rate: u64) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         if rate > 2 * FULL_RATE {
@@ -542,10 +572,9 @@ pub struct Plant<'a> {
     pub exported: Elements,
     /// By how much the unit has changed tanks 1 to 4 and the gas in its own buffer (fg), as naphtha and as distillate.
     pub ran: [[i128; 5]; 2],
-    /// When each cargo landed, and the oil and the hydrogen (fg) that fitted.
-    pub landed: Vec<(SimTimeNs, [u128; 2])>,
-    /// Everything that came from outside, as it was offered, whatever the plant made of it.
-    pub outside: Vec<(SimTimeNs, Event)>,
+    pub landed: History<u64, Landed>,
+    /// Everything that came from outside.
+    pub outside: History<u64, Offered>,
     /// The unit stands still until then.
     pub down_until: Option<SimTimeNs>,
     pub gauges: Gauges,
@@ -561,12 +590,7 @@ impl Plant<'_> {
     /// at its start: the opening stocks, the gauges, a leak and the days without a barge.
     #[allow(dead_code, reason = "the four casts use it")]
     pub fn exogenous(&self) -> Digest32 {
-        let mut out = Encoder::new();
-        for (at, event) in &self.outside {
-            out.field(&at.0.to_le_bytes());
-            event.digest_into(&mut out);
-        }
-        Digest32::of("forl.provisional-season.exogenous.v1", &out.into_bytes())
+        self.outside.head()
     }
     /// The planned rate, or what the feed, the hydrogen and the room in the tanks allow for the whole hour.
     fn running(&self, control: &Control<'_>, state: &OperationalState<'_>) -> Result<Running, DriverError> {
@@ -631,15 +655,12 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         self.received.digest_into(&mut out);
         self.exported.digest_into(&mut out);
         self.ran.iter().flatten().for_each(|change| out.field(&change.to_le_bytes()));
-        for (at, lot) in &self.landed {
-            out.field(&at.0.to_le_bytes());
-            lot.iter().for_each(|mass| out.field(&mass.to_le_bytes()));
-        }
-        out.field(self.exogenous().as_bytes());
+        self.landed.write(&mut out);
+        self.outside.write(&mut out);
         if let Some(end) = self.down_until {
             out.field(&end.0.to_le_bytes());
         }
-        Digest32::of("forl.provisional-season.plant.v1", &out.into_bytes())
+        Digest32::of("forl.provisional-season.plant.v2", &out.into_bytes())
     }
     fn period_context(&self) -> PeriodContext<'_> {
         PeriodContext { layout: &self.m.layout, weights: &self.m.weights }
@@ -719,7 +740,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
     ) -> Result<EventOutcome<Event>, DriverError> {
         let now = state.now();
         if !matches!(event.payload(), Event::Gauge(_)) {
-            self.outside.push((now, event.payload().clone()));
+            self.outside.push(Offered(now, event.payload().clone()));
         }
         match event.payload() {
             Event::Outage { hours } => {
@@ -747,14 +768,14 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                 let hydrogen_umol = fits(HYDROGEN_CAPACITY_FG, mass(state, 2), *hydrogen_umol, 4_000_000_000);
                 if oil_umol <= 0 && hydrogen_umol <= 0 {
                     // Both tanks are full, or the ship is empty. It leaves as it came.
-                    self.landed.push((now, [0, 0]));
+                    self.landed.push(Landed(now, [0, 0]));
                     return Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() });
                 }
                 let cargo = scheduled::Action::CargoAndLift { lift: false, oil_umol, hydrogen_umol };
                 let landing = plain("landing", now, PriorityClass::Commit, cargo);
                 let before = [1, 2].map(|number| mass(state, number));
                 let done = control.driver(0).handle_event(state, &landing, meter)?;
-                self.landed.push((now, [0, 1].map(|k| mass(state, k as u8 + 1) - before[k])));
+                self.landed.push(Landed(now, [0, 1].map(|k| mass(state, k as u8 + 1) - before[k])));
                 if oil_umol > 0 {
                     self.received.add(self.m, &self.m.oil(oil_umol));
                 }
@@ -909,8 +930,8 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         received: Elements::none(),
         exported: Elements::none(),
         ran: [[0; 5]; 2],
-        landed: Vec::new(),
-        outside: Vec::new(),
+        landed: History::new("forl.provisional-season.landed.v1"),
+        outside: History::new("forl.provisional-season.exogenous.v2"),
         down_until: None,
         gauges: secret.gauges.clone(),
         end: SimTimeNs(secret.span.days * DAY_NS),
@@ -967,6 +988,8 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         plain(name, *at, PriorityClass::Exogenous, event.clone())
     }));
     let day = |day: i64| (SimTimeNs(day * DAY_NS), ReferenceKind::parse(&format!("day-{day:02}")).unwrap());
+    let mut closed = Encoder::new();
+    secret.closed.iter().for_each(|day| closed.field(&day.to_le_bytes()));
     Some(Opening {
         world: WorldId::parse("provisional-season").unwrap(),
         state,
@@ -976,8 +999,9 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
             unit: StandingPlant::with_charge_model(m, controls, scheduled::CHARGE_MODEL),
             rate: FULL_RATE,
             shipped: Elements::none(),
-            loaded: Vec::new(),
+            loaded: History::new("forl.provisional-season.loaded.v1"),
             closed: secret.closed.clone().into(),
+            closed_digest: Digest32::of("forl.provisional-season.closed.v1", &closed.into_bytes()),
             stolen: i128::from(secret.leak == Some(Leak::Grain)),
         },
         channels,

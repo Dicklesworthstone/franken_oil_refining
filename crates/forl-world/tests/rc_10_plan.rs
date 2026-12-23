@@ -309,7 +309,7 @@ fn an_order_that_its_port_refuses_was_never_given() {
     assert!(matches!(second.verdict, Some(Verdict::Refused { .. })), "{second:?}");
     assert!(matches!(third.verdict, Some(Verdict::Applied(_))), "{third:?}");
     // What the world was sent on day 2 does not name the order that it never got.
-    let sent = world.world().unwrap().driver().moves().iter().filter(|sent| sent.at.0 == 2 * DAY_NS);
+    let sent = world.world().unwrap().driver().moves().into_iter().filter(|sent| sent.at.0 == 2 * DAY_NS);
     let ops: Vec<_> = sent.filter_map(|sent| if let AgentMove::Order(op) = &sent.mv { Some(op) } else { None }).collect();
     assert_eq!(ops.len(), 1);
     if let StandingOrderOp::Replace { supersedes, .. } = ops[0] {

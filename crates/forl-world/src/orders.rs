@@ -43,6 +43,7 @@ use forl_gym_contract::policy::{
     CriticalTriggerRef, EnvelopeRef, Guard, IrCost, OrderBook, OrderScope,
     SafeFallbackRef, StandingOrder, StandingOrderOp,
 };
+use forl_gym_contract::{Fields, History, HistoryEntry};
 use forl_observe::{ObservationTimeline, ObserveError};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -402,10 +403,16 @@ struct ScopeState {
     last_tick: Option<SimTimeNs>,
 }
 
-#[derive(Clone)]
 struct AppliedEvent {
     payload: Digest32,
     outcome: OrderOutcome,
+}
+
+impl HistoryEntry for AppliedEvent {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(self.payload.as_bytes());
+        out.field(self.outcome.digest().as_bytes());
+    }
 }
 
 /// Owned server state. Keep it in the native driver's isolated clone and bind
@@ -418,10 +425,10 @@ pub struct NativeOrderRuntime {
     seats: BTreeMap<SeatId, String>,
     scopes: BTreeMap<OrderScope, ScopeState>,
     book: OrderBook,
-    used_ids: BTreeSet<StandingOrderId>,
-    applied: BTreeMap<StableId, AppliedEvent>,
+    used_ids: History<StandingOrderId>,
+    applied: History<StableId, AppliedEvent>,
     notices: BTreeMap<Digest32, OrderNotice>,
-    emitted_notices: BTreeSet<Digest32>,
+    emitted_notices: History<Digest32>,
     limits: OrderRuntimeLimits,
     history: Digest32,
 }

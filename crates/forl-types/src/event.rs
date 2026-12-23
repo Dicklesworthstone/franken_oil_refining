@@ -72,6 +72,12 @@ impl PriorityClass {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct StableId(pub Digest32);
 
+impl crate::HistoryEntry for StableId {
+    fn write(&self, out: &mut impl crate::Fields) {
+        out.field(self.0.as_bytes());
+    }
+}
+
 impl StableId {
     /// Canonical fields name the logical occurrence (for example equipment,
     /// event kind and renewal number). Include the occurrence index for

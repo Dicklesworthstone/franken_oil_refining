@@ -5,6 +5,7 @@
 //! `provisional_endurance sum FILE...` reads such rows. It fails if a season stopped, if one did not come back the same, or if the bare plant
 //! refused something for a reason that nobody has judged.
 //! `provisional_endurance cost WHO SEED DAYS` says what an hour copies and digests in the first month and in the last one, part by part.
+//! `provisional_endurance months WHO SEED DAYS` says it of each month as a whole, with the bytes that an hour allocates.
 //! `provisional_endurance shrink WHO SEED DAYS WORKERS` plays one season. If it stops, it prints the shortest list of events and moves that
 //! still stops it in the same way. `shrink bare SEED DAYS WORKERS WORDS` does it for a refusal whose reason has these words in it.
 //! `provisional_endurance replay FILE` plays such a list.
@@ -676,11 +677,39 @@ fn check(m: &Materials, world: &Simulation<'_>, remake: bool) -> Result<(), (&'s
 
 /// Play a season. Every hour is checked, and every sixth hour the digests are made again from what they stand for.
 pub fn play(m: &Materials, case: &Case, who: Who, rules: Rules) -> Ran {
-    play_to(m, case, who, rules, &mut |_| {})
+    play_to(m, case, who, rules, &mut |_, _, _| {})
 }
 
-/// The same, and show the world as it is after the last hour.
-fn play_to(m: &Materials, case: &Case, who: Who, rules: Rules, last: &mut dyn FnMut(&Simulation)) -> Ran {
+/// What the world itself has used, without the checks and the notes of this program.
+#[derive(Clone, Copy, Default)]
+pub struct Spent {
+    time: Duration,
+    allocated: u64,
+}
+
+struct Since(Instant, u64);
+impl Since {
+    fn now() -> Self {
+        let allocated = allocated();
+        Self(Instant::now(), allocated)
+    }
+    fn add_to(&self, spent: &mut Spent) {
+        spent.time += self.0.elapsed();
+        spent.allocated += allocated() - self.1;
+    }
+}
+
+/// The bytes that this process has asked for so far. Only a library that is loaded before it can count them, because this workspace has no
+/// unsafe code: `scripts/e2e/rc_18_allocated.c` answers under this name. Without it the count stays at zero.
+fn allocated() -> u64 {
+    std::env::var("FORL_ALLOCATED_BYTES").map_or(0, |bytes| bytes.parse().expect("a number of bytes"))
+}
+
+/// What is shown after each hour: its number, what the passing of time and the answers to the seats have used, and the world.
+type Each<'a> = &'a mut dyn FnMut(i64, [Spent; 2], &Simulation);
+
+/// The same, and show the world as it is after each hour.
+fn play_to(m: &Materials, case: &Case, who: Who, rules: Rules, each: Each<'_>) -> Ran {
     let mut ran = Ran {
         stop: None,
         tally: Tally::default(),
@@ -690,12 +719,12 @@ fn play_to(m: &Materials, case: &Case, who: Who, rules: Rules, last: &mut dyn Fn
         digest: Digest32::of_content(b""),
         plant: None,
     };
-    let run = catch_unwind(AssertUnwindSafe(|| hours(m, case, who, rules, &mut ran, last)));
+    let run = catch_unwind(AssertUnwindSafe(|| hours(m, case, who, rules, &mut ran, each)));
     ran.stop = run.unwrap_or_else(|panic| Err(Stop::panicked(SimTimeNs(ran.tally.hours * HOUR_NS), &*panic))).err();
     ran
 }
 
-fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, last: &mut dyn FnMut(&Simulation)) -> Result<(), Stop> {
+fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, each: Each<'_>) -> Result<(), Stop> {
     let mut secret = case.secret(rules.caps);
     secret.leak = rules.leak;
     // The planner's standing orders have a scope of their own.
@@ -708,10 +737,10 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
         if hour % (24 * FIRST_DAYS) == 0 {
             ran.tally.months.push([0.0; 3]);
         }
-        let mut took = [Duration::ZERO; 3];
-        let begin = Instant::now();
+        let mut took = [Spent::default(); 3];
+        let begin = Since::now();
         let advanced = runner.advance_until(at, &BUDGET);
-        took[0] = begin.elapsed();
+        begin.add_to(&mut took[0]);
         ran.tally.hours = hour;
         let world = runner.world().expect("an open season");
         let now = world.now();
@@ -719,12 +748,12 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
         ran.digest = world.digest();
         advanced.map_err(|refusal| Stop::refused(now, &refusal))?;
         let broken = |(rule, words): (&str, String)| Stop::new(at, rule, words);
-        let begin = Instant::now();
+        let begin = Since::now();
         if rules.checked {
             check(m, world, hour % 6 == 0).map_err(broken)?;
             ran.tally.remade += u64::from(hour % 6 == 0);
         }
-        took[2] = begin.elapsed();
+        begin.add_to(&mut took[2]);
         let minute = hour * 60;
         referee.begin(at, [3, 4].map(|tank| mass(world.state(), tank) > 0));
         let mut ports = runner.ports().map_err(|refusal| Stop::refused(at, &refusal))?;
@@ -756,13 +785,13 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
                     waiting.push(line);
                 }
             }
-            let begin = Instant::now();
+            let begin = Since::now();
             let before = rules.checked.then(|| physical(runner.world().expect("an open season")));
-            took[2] += begin.elapsed();
-            let begin = Instant::now();
+            begin.add_to(&mut took[2]);
+            let begin = Since::now();
             runner.answer(ports).map_err(|refusal| Stop::refused(at, &refusal))?;
-            took[1] += begin.elapsed();
-            let begin = Instant::now();
+            begin.add_to(&mut took[1]);
+            let begin = Since::now();
             let world = runner.world().expect("an open season");
             let already = ran.tally.moves[0];
             for (k, (seat, notice)) in awake.iter().enumerate() {
@@ -790,19 +819,19 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
             if ran.tally.moves[0] == already && before.is_some_and(|before| physical(world) != before) {
                 return Err(Stop::new(at, "refused", "a round in which no move ran changed the plant".into()));
             }
-            took[2] += begin.elapsed();
+            begin.add_to(&mut took[2]);
         }
         for (seat, notice) in awake.iter().filter(|_| !case.rounds) {
             for what in wanted(&mut who, &mut record, seat, runner.world().expect("an open season"), minute) {
                 ran.case.moves.push((minute, seat.clone(), what.clone()));
                 ran.moved.push(false);
-                let begin = Instant::now();
+                let begin = Since::now();
                 let before = rules.checked.then(|| physical(runner.world().expect("an open season")));
-                let checked = begin.elapsed();
-                let begin = Instant::now();
+                begin.add_to(&mut took[2]);
+                let begin = Since::now();
                 let done = runner.apply_checked(seat, what.to_move(seat, at));
-                took[1] += begin.elapsed();
-                let begin = Instant::now();
+                begin.add_to(&mut took[1]);
+                let begin = Since::now();
                 let words = done.as_ref().err().map_or("", |refusal| refusal.what());
                 let fate = match &done {
                     Ok(_) => Fate::Runs,
@@ -814,24 +843,24 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
                 if fate != Fate::Runs && before.is_some_and(|before| physical(runner.world().expect("an open season")) != before) {
                     return Err(Stop::new(at, "refused", format!("a refused move changed the plant: {what}: {words}")));
                 }
-                took[2] += checked + begin.elapsed();
+                begin.add_to(&mut took[2]);
             }
             if runner.world().expect("an open season").driver().unanswered() == Some(seat) {
                 runner.apply_checked(seat, abstain(None)).map_err(|refusal| Stop::refused(at, &refusal))?;
             }
         }
-        if rules.checked && took[1] > Duration::ZERO {
-            let begin = Instant::now();
+        if rules.checked && took[1].time > Duration::ZERO {
+            let begin = Since::now();
             check(m, runner.world().expect("an open season"), false).map_err(broken)?;
-            took[2] += begin.elapsed();
+            begin.add_to(&mut took[2]);
         }
         ran.filled = fuller(ran.filled, runner.world().expect("an open season").driver().filled());
         for (sum, part) in ran.tally.months.last_mut().expect("a month").iter_mut().zip(took) {
-            *sum += part.as_secs_f64();
+            *sum += part.time.as_secs_f64();
         }
+        each(hour, [took[0], took[1]], runner.world().expect("an open season"));
     }
     let world = runner.world().expect("an open season");
-    last(world);
     ran.plant = Some(physical(world));
     if world.driver().closes().len() as i64 != case.days.min(rules.days) {
         return Err(Stop::new(world.now(), "closes", format!("{} days were closed", world.driver().closes().len())));
@@ -978,22 +1007,62 @@ impl<'a, C: Clone + Sync> Shrinker<'a, C> {
 /// Digests made and bytes digested, by schema tag. They are the same on every computer.
 type Digested = BTreeMap<&'static str, [u64; 2]>;
 
-/// What the first `days` of a season of `all` days digest. A shorter season would not do: it has fewer events ahead of it.
-fn digested(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<Digested, String> {
-    let by_tag = Rc::new(RefCell::new(Digested::new()));
-    let sink = Rc::clone(&by_tag);
-    let (case, who) = season_of(who, seed, all)?;
+/// What a season digests in each stretch of so many days.
+pub fn digested(m: &Materials, seed: u64, who: &str, days: i64, stretch: i64) -> Result<Vec<Digested>, String> {
+    let stretches = Rc::new(RefCell::new(vec![Digested::new()]));
+    let sink = Rc::clone(&stretches);
+    let (case, who) = season_of(who, seed, days)?;
     let note = move |record: HashedRecord<'_>| {
-        let mut by_tag = sink.borrow_mut();
+        // A build with debug assertions makes whole histories again, to check their digests. That is no part of an hour's work.
+        if cfg!(debug_assertions) && record.verification {
+            return;
+        }
+        let mut stretches = sink.borrow_mut();
+        let by_tag = stretches.last_mut().expect("the first one is there");
         let [made, bytes] = by_tag.entry(record.tag.unwrap_or("(content)")).or_default();
         *made += 1;
         *bytes += record.canonical.len() as u64;
     };
-    let ran = probe_digests(note, || play(m, &case, who, Rules { checked: false, days, ..Rules::year(all) }));
+    let mut each = |hour: i64, _: [Spent; 2], _: &Simulation| {
+        if hour > 0 && hour < days * 24 && hour % (stretch * 24) == 0 {
+            stretches.borrow_mut().push(Digested::new());
+        }
+    };
+    let ran = probe_digests(note, || play_to(m, &case, who, Rules { checked: false, ..Rules::year(days) }, &mut each));
     match ran.stop {
         Some(stop) => Err(stop.words),
-        None => Ok(by_tag.take()),
+        None => Ok(stretches.take()),
     }
+}
+
+/// What an hour costs in each month. Digests and bytes are the same on every computer, and the time is not.
+fn months(m: &Materials, seed: u64, who: &str, days: i64) -> Result<(), String> {
+    let (case, seats) = season_of(who, seed, days)?;
+    let (mut hours, mut states) = (Vec::new(), Vec::new());
+    let mut each = |hour: i64, [passing, answers]: [Spent; 2], world: &Simulation| {
+        hours.push(Spent { time: passing.time + answers.time, allocated: passing.allocated + answers.allocated });
+        if hour > 0 && (hour % (24 * FIRST_DAYS) == 0 || hour == 24 * days) {
+            states.push(world.digest());
+        }
+    };
+    let ran = play_to(m, &case, seats, Rules { checked: false, ..Rules::year(days) }, &mut each);
+    if let Some(stop) = ran.stop {
+        return Err(stop.words);
+    }
+    let digests = digested(m, seed, who, days, FIRST_DAYS)?;
+    // A digest that does not agree with its history stops the program.
+    let checked = if cfg!(debug_assertions) { "agrees" } else { "not made" };
+    println!("month,digests_an_hour,hashed_bytes_an_hour,allocated_bytes_an_hour,allocated_bytes_in_the_largest_hour,microseconds_an_hour,full_check,state");
+    // The first hour opens the season.
+    for (month, (hours, digests)) in hours[1..].chunks(24 * FIRST_DAYS as usize).zip(digests).enumerate() {
+        let mean = |sum: f64| sum / hours.len() as f64;
+        let [made, bytes] = [0, 1].map(|k| mean(digests.values().map(|row| row[k]).sum::<u64>() as f64));
+        let allocated = mean(hours.iter().map(|hour| hour.allocated).sum::<u64>() as f64);
+        let largest = hours.iter().map(|hour| hour.allocated).max().unwrap_or(0);
+        let time = mean(hours.iter().map(|hour| hour.time).sum::<Duration>().as_secs_f64() * 1e6);
+        println!("{},{made:.1},{bytes:.0},{allocated:.0},{largest},{time:.0},{checked},{}", month + 1, states[month]);
+    }
+    Ok(())
 }
 
 /// Every settled instant works on copies of these parts, so that a refusal changes nothing. How long it takes to make a copy and to drop it after
@@ -1011,7 +1080,10 @@ fn copies(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<Co
         tries[50].as_secs_f64() * 1e6
     }
     let mut took = Vec::new();
-    let mut last = |world: &Simulation| {
+    let mut each = |hour: i64, _: [Spent; 2], world: &Simulation| {
+        if hour < days * 24 {
+            return;
+        }
         let host = world.driver();
         took = vec![
             ("copy the tanks and units", middle(|| world.state().clone())),
@@ -1023,7 +1095,7 @@ fn copies(m: &Materials, seed: u64, who: &str, days: i64, all: i64) -> Result<Co
         ];
     };
     let (case, who) = season_of(who, seed, all)?;
-    let ran = play_to(m, &case, who, Rules { checked: false, days, ..Rules::year(all) }, &mut last);
+    let ran = play_to(m, &case, who, Rules { checked: false, days, ..Rules::year(all) }, &mut each);
     ran.stop.map_or(Ok((took, ran.tally.months)), |stop| Err(stop.words))
 }
 
@@ -1038,17 +1110,14 @@ fn cost(m: &Materials, seed: u64, who: &str, days: i64) -> Result<(), String> {
     println!("\nwhole_hour,milliseconds_first_month,milliseconds_month_{}", days / FIRST_DAYS);
     let [first, last] = [0, (days / FIRST_DAYS) as usize - 1].map(|month| months[month].map(|seconds| seconds * 1e3 / (24 * FIRST_DAYS) as f64));
     println!("time passes,{:.2},{:.2}\nthe seats move,{:.2},{:.2}", first[0], last[0], first[1], last[1]);
-    let [first, before, all] = std::thread::scope(|scope| {
-        let runs = [FIRST_DAYS, days - FIRST_DAYS, days].map(|upto| scope.spawn(move || digested(m, seed, who, upto, days)));
-        runs.map(|run| run.join().expect("a season catches its own panics"))
-    });
-    let (first, before, all) = (first?, before?, all?);
+    let digests = digested(m, seed, who, days, FIRST_DAYS)?;
+    let (first, last) = (&digests[0], &digests[digests.len() - 1]);
     let hours = (24 * FIRST_DAYS) as f64;
     println!("\ntag,digests_an_hour_first_month,digests_an_hour_last_month,bytes_an_hour_first_month,bytes_an_hour_last_month");
     let mut sums = [0.0; 4];
-    for (tag, all) in &all {
-        let of = |table: &Digested, k: usize| table.get(tag).map_or(0, |row| row[k]) as f64;
-        let row = [of(&first, 0), all[0] as f64 - of(&before, 0), of(&first, 1), all[1] as f64 - of(&before, 1)].map(|sum| sum / hours);
+    for tag in digests.iter().flat_map(|month| month.keys()).collect::<BTreeSet<_>>() {
+        let of = |table: &Digested, k: usize| table.get(tag).map_or(0, |row| row[k]) as f64 / hours;
+        let row = [of(first, 0), of(last, 0), of(first, 1), of(last, 1)];
         println!("{tag},{:.1},{:.1},{:.0},{:.0}", row[0], row[1], row[2], row[3]);
         sums.iter_mut().zip(row).for_each(|(sum, part)| *sum += part);
     }
@@ -1284,6 +1353,7 @@ fn main() -> Result<(), String> {
             Ok(())
         }
         ["cost", who, seed, days] => cost(&m, number(seed)? as u64, who, number(days)?),
+        ["months", who, seed, days] => months(&m, number(seed)? as u64, who, number(days)?),
         ["replay", file] => {
             let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
             let (stop, refusals) = if text.lines().any(|line| line.starts_with("plant ")) {
@@ -1304,7 +1374,7 @@ fn main() -> Result<(), String> {
             }
             Ok(())
         }
-        _ => Err("usage: provisional_endurance runs WHO FIRST LAST DAYS WORKERS | sum FILE... | cost WHO SEED DAYS | shrink WHO SEED DAYS WORKERS | \
+        _ => Err("usage: provisional_endurance runs WHO FIRST LAST DAYS WORKERS | sum FILE... | cost WHO SEED DAYS | months WHO SEED DAYS | shrink WHO SEED DAYS WORKERS | \
                   shrink bare SEED DAYS WORKERS WORDS | replay FILE"
             .into()),
     }

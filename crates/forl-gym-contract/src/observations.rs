@@ -8,7 +8,9 @@
 use crate::canon::Canon;
 use crate::{ChannelId, ChannelValue};
 use forl_claim::KnowledgeState;
-use forl_types::{AsOf, Digest32, Encoder, SeatId, SimTimeNs, TimeAxis, WorldId};
+use forl_types::{
+    AsOf, Digest32, Encoder, Fields, HistoryEntry, SeatId, SimTimeNs, TimeAxis, WorldId,
+};
 
 mod pages;
 
@@ -22,6 +24,13 @@ pub use pages::{
 pub struct ObservationKey {
     pub sample: u64,
     pub revision: u32,
+}
+
+impl HistoryEntry for ObservationKey {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(&self.sample.to_le_bytes());
+        out.field(&self.revision.to_le_bytes());
+    }
 }
 
 /// Reference to the exact immutable observation returned in a projection.

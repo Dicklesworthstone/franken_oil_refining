@@ -261,8 +261,8 @@ fn linefill_receipts_keep_their_digests() {
     assert_eq!(
         [received.receipt, drawn.receipt].map(|receipt| receipt.digest().to_string()),
         [
-            "a9a26d47938d4586c4f356be40a70888eade9d353364192dad86d4b5ad6d3ea8",
-            "a702efe07b2b5f02f5608af7b38b1eb52becb965a0aacc5ee83c01a8b1dc0285",
+            "e25b3c2fe61c2264ccc2ce72ab959666c5ec73cbe60d32868a77b71bf56ef229",
+            "bc735ca3eb06dac53cf28802fb2284ab26c26fc2e3c86395450908d1d7915e4c",
         ]
     );
 }

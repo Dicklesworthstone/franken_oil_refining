@@ -60,7 +60,8 @@ fn the_record_is_whole() {
     let mut seen = Vec::new();
     let mut idle = Manager::new(&blind_book(), Box::new(|_| Err("no plan".into())));
     play_watched(&mut world, &mut idle, DAYS as i64, &mut |runner| {
-        seen = runner.world().unwrap().driver().plant().outside.clone();
+        let outside = runner.world().unwrap().driver().plant().outside.clone();
+        seen = outside.values().map(|offered| (offered.0, offered.1.clone())).collect();
         Ok(())
     })
     .unwrap();

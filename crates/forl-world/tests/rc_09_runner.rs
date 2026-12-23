@@ -72,7 +72,7 @@ fn thirty_day_closure() {
     // The daily closes are counted by the world itself and must agree.
     let closes = world.driver().closes();
     assert_eq!(closes.len(), 30);
-    for close in closes {
+    for close in &closes {
         let mass = close.mass();
         assert_eq!(mass.opening_fg + mass.imports_fg, mass.exports_fg + mass.sinks_fg + mass.closing_fg);
         assert!(mass.exports_fg > 0, "something is shipped every day");

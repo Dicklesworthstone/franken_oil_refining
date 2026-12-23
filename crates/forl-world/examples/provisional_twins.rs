@@ -429,6 +429,7 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
         ("shipped", Hidden),
         ("loaded", Hidden),
         ("closed", Still("a barge comes on every day of this month")),
+        ("closed_digest", Still("a barge comes on every day of this month")),
         ("stolen", Open(HARNESS)),
     ]),
     ("StandingPlant", &[

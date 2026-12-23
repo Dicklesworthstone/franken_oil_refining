@@ -20,7 +20,8 @@ Canonical values only: manifests, seat specs, orders and the seat's declared cha
 - `DesignId` (forl-types' token, written `b3:<hex>` of the design digest) and `BatteryId`, both C0.
 - `admit`: an `AdmittedOrder` with the registry's critical triggers attached, or an `AdmissionError`.
 - `MoveBatch::new`: a batch of 1..=`max_moves_per_wake` moves, or a `BatchError`.
-- `OrderBook`: idempotent receipt application and the book's digest.
+- `OrderBook`: idempotent receipt application and the book's digest. Since `forl.gym.order_book.v2` the digest also binds the
+  order in which the receipts were applied, and neither it nor a copy of the book costs more with every receipt.
 - Canonical bytes (`canon::Canon`) for every type; each record writes its type name and field names, so a reordered
   field changes every digest over it.
 

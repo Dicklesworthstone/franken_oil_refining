@@ -13,7 +13,9 @@ use crate::feasible::{self, Row, Undecidable};
 use crate::gym::{ActuatorRef, ChannelRef, StandingOrderId, WakeTrigger};
 use forl_claim::KnowledgeState;
 use forl_qty::Rational;
-use forl_types::{Digest32, Encoder, SeatId, SimDurationNs, SimTimeNs};
+use forl_types::{
+    Digest32, Encoder, Fields, History, HistoryEntry, SeatId, SimDurationNs, SimTimeNs,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// §35.4 bounds (DESIGN; the numbers are TARGETS and change only by ADR).
@@ -675,17 +677,32 @@ impl OrderReceipt {
 
 /// The standing orders in force, by id, with the receipts already applied. Replaying receipts reproduces the book
 /// bitwise; applying a receipt twice is a no-op.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OrderBook {
     orders: BTreeMap<StandingOrderId, StandingOrder>,
-    applied: BTreeSet<Digest32>,
+    applied: History<Digest32>,
+}
+
+impl HistoryEntry for StandingOrderId {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(self.as_str().as_bytes());
+    }
+}
+
+impl Default for OrderBook {
+    fn default() -> Self {
+        Self {
+            orders: BTreeMap::new(),
+            applied: History::new("forl.gym.order_book.applied.v1"),
+        }
+    }
 }
 
 impl OrderBook {
     /// Applies a receipt: `Ok(false)` when it was already applied (a no-op), `Ok(true)` when it changed the book.
     pub fn apply(&mut self, receipt: &OrderReceipt) -> Result<bool, OpError> {
         let id = receipt.id();
-        if self.applied.contains(&id) {
+        if self.applied.contains_key(&id) {
             return Ok(false);
         }
         let owned = |book: &Self, order: &StandingOrderId| -> Result<(), OpError> {
@@ -741,7 +758,7 @@ impl OrderBook {
                 self.orders.remove(id);
             }
         }
-        self.applied.insert(id);
+        self.applied.insert(id, ());
         Ok(true)
     }
 
@@ -749,13 +766,13 @@ impl OrderBook {
         self.orders.get(id)
     }
 
-    /// The book's digest over its canonical bytes (orders and applied receipt ids).
+    /// The book's digest over its orders and the head of its applied receipts, which binds their ids and their order.
     pub fn digest(&self) -> Digest32 {
         let mut e = Encoder::new();
         nested(&mut e, |i| {
             self.orders.canon(i);
-            self.applied.canon(i);
+            self.applied.write(i);
         });
-        Digest32::of("forl.gym.order_book.v1", &e.into_bytes())
+        Digest32::of("forl.gym.order_book.v2", &e.into_bytes())
     }
 }

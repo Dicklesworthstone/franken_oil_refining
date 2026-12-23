@@ -488,8 +488,8 @@ fn characterized_blends_keep_their_digests() {
     assert_eq!(
         digests,
         [
-            "9c67558fcab70e5e8f0fb8e323e2fdeeebec1526522c86fe302794dc340a2ebd",
-            "f39c7724456370f22f8d97c3ce7cbe45dfc183a2857fa5e72c47348a02d78e6e",
+            "cf6958fc8d4a4fdaa3ad2d070bee1d826faecd7c523f88a587e039982648dac0",
+            "0db7bbf86c524e31144fa7ce3b3a3f22a2fb635ec9552e48635e558877e8bcea",
         ]
     );
 }

@@ -412,7 +412,7 @@ impl NativeOrderRuntime {
                 let replaced = matches!(&event.kind, EventKind::Operation {
                     op: StandingOrderOp::Replace { .. }, ..
                 });
-                self.used_ids.insert(order.id.clone());
+                self.used_ids.insert(order.id.clone(), ());
                 let scope = self.scopes.get_mut(&order.scope).ok_or(OrderError::CatalogInvariant)?;
                 scope.active = Some(order.id.clone());
                 // A fresh, fully admitted owner policy is an explicit response
@@ -526,7 +526,7 @@ impl NativeOrderRuntime {
         at.canon(&mut logical);
         encode_notice_kind(kind, &mut logical);
         let id = Digest32::of("forl.native-order.notice.v1", &logical.into_bytes());
-        if self.emitted_notices.contains(&id) {
+        if self.emitted_notices.contains_key(&id) {
             return Ok(());
         }
         if self.emitted_notices.len() >= self.limits.max_receipts {
@@ -559,7 +559,7 @@ impl NativeOrderRuntime {
         // A same-tick owner response can retry a fallback after acknowledging
         // its Class-7 notice. Preserve the occurrence identity so Class 9
         // cannot resurrect the exact notice in only one of the two inboxes.
-        self.emitted_notices.insert(id);
+        self.emitted_notices.insert(id, ());
         Ok(())
     }
 
@@ -620,7 +620,7 @@ impl NativeOrderRuntime {
         out.field(&(self.limits.max_receipts as u64).to_le_bytes());
         out.field(&(self.limits.max_notices as u64).to_le_bytes());
         out.field(self.book.digest().as_bytes());
-        self.used_ids.canon(&mut out);
+        self.used_ids.write(&mut out);
         let mut scopes = Encoder::new();
         for state in self.scopes.values() {
             let mut row = Encoder::new();
@@ -632,16 +632,14 @@ impl NativeOrderRuntime {
             scopes.field(&row.into_bytes());
         }
         out.field(&scopes.into_bytes());
-        // The history binds each applied event, which fixes its id, and the outcome. Listing them all again made a season's cost grow with
-        // the square of its length.
-        out.field(&(self.applied.len() as u64).to_le_bytes());
+        self.applied.write(&mut out);
         let mut notices = Encoder::new();
         for notice in self.notices.values() {
             notices.field(notice.digest().as_bytes());
         }
         out.field(&notices.into_bytes());
-        self.emitted_notices.canon(&mut out);
-        Digest32::of("forl.native-order.runtime.provisional.v2", &out.into_bytes())
+        self.emitted_notices.write(&mut out);
+        Digest32::of("forl.native-order.runtime.provisional.v3", &out.into_bytes())
     }
 }
 

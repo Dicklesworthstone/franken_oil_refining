@@ -171,8 +171,9 @@ impl<'a> LinefillPosition<'a> {
             now: start,
             lots: VecDeque::new(),
             mass_fg: 0,
-            used_lots: BTreeSet::new(),
-            applied: BTreeMap::new(),
+            used_lots: History::new("forl.linefill.used-lots.provisional.v1"),
+            applied: History::new("forl.linefill.applied.provisional.v1"),
+            receipts: SharedMap::new(),
             head,
         })
     }
@@ -226,17 +227,9 @@ impl<'a> LinefillPosition<'a> {
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
         out.field(self.position_digest().as_bytes());
-        out.field(&(self.used_lots.len() as u64).to_le_bytes());
-        for id in &self.used_lots {
-            out.field(id.as_str().as_bytes());
-        }
-        out.field(&(self.applied.len() as u64).to_le_bytes());
-        for (id, applied) in &self.applied {
-            out.field(id.as_str().as_bytes());
-            out.field(applied.request.as_bytes());
-            out.field(applied.result.as_bytes());
-        }
-        Digest32::of("forl.linefill.state.provisional.v1", &out.into_bytes())
+        self.used_lots.write(&mut out);
+        self.applied.write(&mut out);
+        Digest32::of("forl.linefill.state.provisional.v2", &out.into_bytes())
     }
 
     pub(super) fn preflight(
@@ -247,7 +240,7 @@ impl<'a> LinefillPosition<'a> {
     ) -> Result<Option<LinefillReceipt>, LinefillError> {
         if let Some(applied) = self.applied.get(operation) {
             return if applied.request == request {
-                Ok(Some(applied.receipt.clone()))
+                Ok(self.receipts.get(operation).cloned())
             } else {
                 Err(LinefillError::OperationConflict(operation.clone()))
             };
@@ -271,7 +264,7 @@ impl<'a> LinefillPosition<'a> {
             return Err(LinefillError::IdentityCapacity);
         }
         for id in ids {
-            if !self.used_lots.insert((*id).clone()) {
+            if !self.used_lots.insert((*id).clone(), ()) {
                 return Err(LinefillError::LotIdUsed((*id).clone()));
             }
         }
@@ -308,14 +301,15 @@ impl<'a> LinefillPosition<'a> {
         );
         encode_proofs(&material_proofs, &origin_proofs, &mut result);
         let result = Digest32::of("forl.linefill.result.provisional.v1", &result.into_bytes());
-        let placeholder = Digest32::of("forl.linefill.unpublished", b"");
+        self.applied
+            .insert(operation.clone(), Applied { request, result });
         let mut receipt = LinefillReceipt {
             operation: operation.clone(),
             kind,
             at: self.now,
             request,
             before_state: before.digest(),
-            after_state: placeholder,
+            after_state: self.digest(),
             before_position: before.position_digest(),
             after_position: self.position_digest(),
             previous: before.head,
@@ -324,17 +318,8 @@ impl<'a> LinefillPosition<'a> {
             interface,
             material_proofs,
             origin_proofs,
-            digest: placeholder,
+            digest: result,
         };
-        self.applied.insert(
-            operation.clone(),
-            Applied {
-                request,
-                result,
-                receipt: receipt.clone(),
-            },
-        );
-        receipt.after_state = self.digest();
         let mut out = Encoder::new();
         out.field(operation.as_str().as_bytes());
         out.field(&[match kind {
@@ -363,14 +348,7 @@ impl<'a> LinefillPosition<'a> {
         encode_proofs(&receipt.material_proofs, &receipt.origin_proofs, &mut out);
         receipt.digest = Digest32::of("forl.linefill.receipt.provisional.v1", &out.into_bytes());
         self.head = receipt.digest;
-        self.applied.insert(
-            operation.clone(),
-            Applied {
-                request,
-                result,
-                receipt: receipt.clone(),
-            },
-        );
+        self.receipts.insert(operation.clone(), receipt.clone());
         receipt
     }
 }

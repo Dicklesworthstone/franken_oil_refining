@@ -2,7 +2,7 @@ use crate::{
     Digest32, ElementQualitySpec, OriginBudget, OriginVec, ReferenceKind, ReleaseCoverage,
     SegClassId, SimTimeNs, StreamInventory, TankAvailability, TankError, TankId, TauRet,
 };
-use forl_types::{DigestEncoder, Encoder, Fields};
+use forl_types::{DigestEncoder, Encoder, Fields, History};
 use std::collections::BTreeMap;
 
 /// Only Crude and Slop admit origin attribution. A product certificate is a
@@ -115,7 +115,7 @@ fn check(kept: Digest32, tag: &'static str, write: impl FnOnce(&mut Encoder)) ->
 
 const CONTENTS: &str = "forl.tankage.contents.provisional.v1";
 const TANK: &str = "forl.tankage.tank-state.provisional.v3";
-const FARM: &str = "forl.tankage.farm-state.provisional.v2";
+const FARM: &str = "forl.tankage.farm-state.provisional.v3";
 
 /// The prospective stock is validated against the immutable tank service at
 /// admission. Its fields are private: an admitted product cannot gain origins.
@@ -414,7 +414,7 @@ pub(crate) struct FarmStock {
     tanks: BTreeMap<TankId, Tank>,
     // Applied sample identities are retained even after a later release or
     // quality-generation change. Replaying evidence must not refill coverage.
-    quality_releases: BTreeMap<ReferenceKind, Digest32>,
+    quality_releases: History<ReferenceKind, Digest32>,
     digest: Digest32,
 }
 
@@ -424,7 +424,7 @@ impl FarmStock {
         Self {
             configuration,
             tanks: BTreeMap::new(),
-            quality_releases: BTreeMap::new(),
+            quality_releases: History::new("forl.tankage.quality-releases.provisional.v1"),
             digest: configuration,
         }
     }
@@ -465,11 +465,7 @@ impl FarmStock {
         for tank in self.tanks.values() {
             bytes.field(tank.digest().as_bytes());
         }
-        bytes.field(&(self.quality_releases.len() as u64).to_le_bytes());
-        for (sample, digest) in &self.quality_releases {
-            bytes.field(sample.as_str().as_bytes());
-            bytes.field(digest.as_bytes());
-        }
+        self.quality_releases.write(bytes);
     }
 }
 

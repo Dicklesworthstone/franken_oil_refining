@@ -122,7 +122,7 @@ fn an_idle_tank_is_not_digested_again() {
         let made = |tag| tally.by_tag.get(tag).map_or(0, |of| of.made);
         assert_eq!(changed, 4, "{size:?}");
         assert_eq!(made("forl.tankage.tank-state.provisional.v3"), 4, "{size:?}");
-        assert_eq!(made("forl.tankage.farm-state.provisional.v2"), 4, "{size:?}: one after each move");
+        assert_eq!(made("forl.tankage.farm-state.provisional.v3"), 4, "{size:?}: one after each move");
     }
 }
 

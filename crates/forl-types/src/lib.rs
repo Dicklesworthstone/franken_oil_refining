@@ -41,6 +41,11 @@ mod event;
 pub use event::*;
 
 #[cfg(feature = "domain-types")]
+mod history;
+#[cfg(feature = "domain-types")]
+pub use history::*;
+
+#[cfg(feature = "domain-types")]
 mod refusal;
 #[cfg(feature = "domain-types")]
 pub use refusal::*;

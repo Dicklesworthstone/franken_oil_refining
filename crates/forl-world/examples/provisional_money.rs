@@ -173,10 +173,10 @@ pub fn actual_by(
     }
     let (plant, control) = (world.driver().plant(), world.driver().control());
     let day = |at: forl_gym_contract::observation_types::SimTimeNs| (at.0 / desk::season::DAY_NS) as usize;
-    let bought = plant.landed.iter().flat_map(|(at, lot)| {
+    let bought = plant.landed.values().flat_map(|desk::season::Landed(at, lot)| {
         [OIL, HYDROGEN].map(|stock| Trade { day: day(*at), stock, mass: weigh(lot[stock] as i128), good: true })
     });
-    let sold = control.loaded.iter().map(|note| Trade {
+    let sold = control.loaded.values().map(|note| Trade {
         day: day(note.at),
         stock: usize::from(note.tank) - 1,
         mass: -weigh(note.mass_fg as i128),

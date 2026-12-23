@@ -154,8 +154,14 @@ Farm configuration identity binds layout, actual atomic-weight contents, the
 full supplied segregation registry, origin policy and every tank specification.
 State identity additionally binds complete stocks, origin maps, generation,
 quality history, release coverage, optional modeled specification, consumed
-sample identities and last state-change time. The provisional tank/farm state
-digest domains are v2; no durable schema is frozen. Input/farm order is canonical.
+sample identities and last state-change time. The provisional digest domains are v3
+for a tank and for the farm; no durable schema is frozen. The order in which tanks
+and incoming batches are listed does not matter.
+
+The consumed sample identities are a `forl_types::History`
+(`forl.tankage.quality-releases.provisional.v1`): the farm's digest binds each sample,
+its release and, since v3, the order in which the samples were released. A copy of the
+farm and its digest cost the same after any number of releases.
 
 `MovementReceipt` binds the request, timestamp, endpoints, before/after farm
 identities, actual moved inventory and actual input inventory identities. The
@@ -280,8 +286,10 @@ prior head, exact moved contents, actual mass and any interface lot. The trusted
 allocator adapter supplies `proof_digest`; it must hash the complete concrete
 receipt. Separate count- and domain-bound material and origin proof vectors
 are included in result and receipt identities. The physical position digest
-excludes replay state, while the full state digest includes it. The receipt
-head remains a separate chained identity to avoid hashing an after-state into
+excludes replay state, while the full state digest includes it. Since v2 of the
+state digest the retained operations and lot identities are histories too, so it also
+binds the order in which they came and costs the same after any number of them. The
+receipt head remains a separate chained identity to avoid hashing an after-state into
 itself.
 
 The source regressions cover true FIFO order, both-neighbor cuts, heterogeneous

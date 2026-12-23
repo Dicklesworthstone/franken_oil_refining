@@ -1,6 +1,6 @@
 use crate::order::OrderedKey;
 use crate::{PriorityError, PriorityOrder, WithinClass};
-use forl_types::{Digest32, Encoder, EventKey, SimTimeNs, StableId};
+use forl_types::{Digest32, Encoder, EventKey, SharedMap, SimTimeNs, StableId};
 use std::collections::BTreeMap;
 
 /// Immutable scheduling metadata and caller-owned payload. The caller supplies
@@ -112,7 +112,7 @@ pub struct EventQueue<T: Clone> {
     pending: BTreeMap<OrderedKey, ScheduledEvent<T>>,
     /// Includes pending and acknowledged events. Values bind the original
     /// occurrence/payload even after the pending event has been removed.
-    admitted: BTreeMap<StableId, Digest32>,
+    admitted: SharedMap<StableId, Digest32>,
     /// Of every acknowledged event, in the order of their acknowledgement.
     retired: Digest32,
     watermark: Option<OrderedKey>,
@@ -124,7 +124,7 @@ impl<T: Clone> EventQueue<T> {
             now,
             order,
             pending: BTreeMap::new(),
-            admitted: BTreeMap::new(),
+            admitted: SharedMap::new(),
             retired: Digest32::of("forl.event_queue.retired.v1", &[]),
             watermark: None,
         }
@@ -236,7 +236,10 @@ impl<T: Clone> EventQueue<T> {
 
     /// The digest that an admitted event had when it came in.
     fn identity(&self, event: &ScheduledEvent<T>) -> Digest32 {
-        self.admitted[&event.key.id]
+        *self
+            .admitted
+            .get(&event.key.id)
+            .expect("a pending event has been admitted")
     }
 
     /// Canonical accepted scheduling state. Insertion permutations give the

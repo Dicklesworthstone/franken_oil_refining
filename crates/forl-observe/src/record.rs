@@ -2,6 +2,7 @@ use crate::{
     AccessClass, AdmissionError, ChannelId, Digest32, Encoder, ObservationKey, QuadTemporalStamp,
     Rational, SimTimeNs, WorldId,
 };
+use forl_gym_contract::{Fields, HistoryEntry};
 
 /// Freshness is an explicit channel rule, never inferred from a future sample.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -67,6 +68,18 @@ impl ObservationRecord {
 
     pub(crate) fn digest(&self) -> Digest32 {
         Digest32::of("forl.observe.observation.provisional.v1", &self.encode())
+    }
+}
+
+impl HistoryEntry for ObservationRecord {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(&self.encode());
+    }
+}
+
+impl HistoryEntry for ScheduleNotice {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(&self.encode());
     }
 }
 

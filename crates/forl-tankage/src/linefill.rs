@@ -22,8 +22,8 @@ use crate::{
     OriginVec, RecipientWeight, ReferenceKind, SegClassId, SegregationRegistry, SimTimeNs,
     SplitError, StreamInventory, TankContents, TankError, TauRet,
 };
-use forl_types::Encoder;
 pub use forl_types::GradeToken;
+use forl_types::{Encoder, Fields, History, HistoryEntry, SharedMap};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 /// Versioned grade identity and its supplied physical admission class. Grade
@@ -326,11 +326,16 @@ impl<E: std::fmt::Debug> std::fmt::Display for LinefillMovementError<E> {
 }
 impl<E: std::fmt::Debug> std::error::Error for LinefillMovementError<E> {}
 
-#[derive(Clone)]
 struct Applied {
     request: Digest32,
     result: Digest32,
-    receipt: LinefillReceipt,
+}
+
+impl HistoryEntry for Applied {
+    fn write(&self, out: &mut impl Fields) {
+        out.field(self.request.as_bytes());
+        out.field(self.result.as_bytes());
+    }
 }
 
 /// Trusted exact-material carrier position. Clones share immutable component
@@ -349,7 +354,9 @@ pub struct LinefillPosition<'a> {
     now: SimTimeNs,
     lots: VecDeque<LinefillLot>,
     mass_fg: u128,
-    used_lots: BTreeSet<ReferenceKind>,
-    applied: BTreeMap<ReferenceKind, Applied>,
+    used_lots: History<ReferenceKind>,
+    applied: History<ReferenceKind, Applied>,
+    /// Of every applied operation. The digest of the state is part of a receipt, so a receipt cannot be part of the state.
+    receipts: SharedMap<ReferenceKind, LinefillReceipt>,
     head: Digest32,
 }

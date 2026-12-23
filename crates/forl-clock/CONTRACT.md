@@ -51,8 +51,9 @@ Every admitted StableId remains reserved for the queue's lifetime, including
 after acknowledgement. Reuse at a later instant refuses too. These retained
 records bind the original event and payload identity; they grow with the number
 of admitted occurrences, not just the current pending count. The calling runner
-owns event/work admission budgets. A cloned queue is a separate branch and
-does not provide global or durable deduplication across independently held
+owns event/work admission budgets. Clones share the records that they have in
+common, so a clone costs as much as the pending events. A cloned queue is a separate
+branch and does not provide global or durable deduplication across independently held
 copies.
 
 The state digest binds the cursor, admitted priority order, execution watermark,

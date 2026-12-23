@@ -59,6 +59,14 @@ or envelope changes can be rolled back to an older snapshot in that lineage.
 The original history head is restored, so replaying the same continuation can
 reproduce the same receipts without inserting a fictitious reversal event.
 
+What only grows with a season is held as a `forl_types::History`: closed periods,
+consumed order identities, applied order operations, emitted notices, wake receipts,
+and the runner's closes. A checkpoint shares these records with the running
+simulation, and the digest of the state holds the number of entries and one head for
+each history. The head binds every entry and the order in which they came.
+Checkpoints live in memory only, so there are none with the earlier digests to
+refuse.
+
 Both the simulator and the saved snapshot can `fork` an independently
 executable continuation. Forking from a saved snapshot does not require keeping
 the original simulator alive; immutable model references still retain their
