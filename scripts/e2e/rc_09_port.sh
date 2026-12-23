@@ -37,6 +37,8 @@ for name, lines in tables.items():
     (out / name).write_text("\n".join(lines) + "\n")
 rows = {name: list(csv.DictReader(lines)) for name, lines in tables.items()}
 problems = []
+# An idle pair ships nothing, gives no orders and changes nothing by abstaining.
+IDLE = {"Control.shipped", "DecisionCoordinator.history", "NativeOrderRuntime.history"}
 for row in rows["totals.csv"]:
     who = f"({row['arrangement']}) {row['actor']}"
     print(f"{who}: {row['twins']} twins, {row['different']} differ, {row['unbalanced']} do not balance; {row['messages']} messages, {row['bytes']} bytes")
@@ -45,8 +47,8 @@ for row in rows["totals.csv"]:
     fields = [f for f in rows["fields.csv"] if (f["arrangement"], f["actor"]) == (row["arrangement"], row["actor"])]
     still = [f["hidden_field"] for f in fields if f["twins_with_another_value"] == "0"]
     print(f"  {len(fields) - len(still)} of {len(fields)} hidden fields had other values" + (f"; the same in all: {' '.join(still)}" if row["arrangement"] != "b" and still else ""))
-    # An idle pair ships nothing in any world, and in (b) most numbers have to stay.
-    if not fields or len(still) == len(fields) or (row["arrangement"] != "b" and set(still) - ({"Control.shipped"} if row["actor"] == "Idle" else set())):
+    # In (b) most numbers have to stay.
+    if not fields or len(still) == len(fields) or (row["arrangement"] != "b" and set(still) != (IDLE if row["actor"] == "Idle" else set())):
         problems.append(f"{who}: hidden fields not drawn again")
 found = {(r["fault"], r["arrangement"], r["actor"]): r for r in rows["planted.csv"] if r["first_twin"] != "none"}
 expected = {("RefusalText", "a", "Moving"), ("RefusalText", "c", "Moving"), ("LabResult", "c", "Idle"), ("LabResult", "c", "Moving")}
