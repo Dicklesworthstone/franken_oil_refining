@@ -22,6 +22,8 @@
 //! - **Amounts are totals of one step**: `amount.*` and `oil.*` in mol, `enthalpy`, `heat` and `work` in J. Divide by `step_s`
 //!   for a rate. Moles and joules are the ledger's own and are printed without rounding, so they balance exactly. `amount.*`
 //!   counts molecules; the diesel is no molecule, and `oil.*` gives its elements.
+//! - **`gas_amount`** is all the gas in mol that crosses a place in the reformer's beds or the furnace tubes in one step, through
+//!   the whole ring or all tubes together. Its speed follows with the pressure, the temperature and the open cross-section.
 //! - **An object with `@`** is a place inside a unit: `SMR/tube@0.3` lies three tenths of the way from the inlet. The reformer's
 //!   gas crosses its beds from the side, and there the length is `depth`.
 //! - **`gas_share`** is the gas in a stream by mass: 1 for a gas, 0 for a liquid. It is empty where nobody has worked out how
@@ -36,6 +38,7 @@
 //!   `catalyst / (catalyst_density * pi * depth * (2 * inner_radius + depth))`, which is 8 to 10 m.
 //! - **The reformer's catalyst density** is a default of the simulator that its source used. The source does not say whether it
 //!   is that of the pellets or of the bed. If it is the pellets', the beds are 2.5 times as high.
+//! - **The reformer's `catalyst_void`**, the share of a bed between the pellets, is a default of the same simulator.
 //! - **The first heater of the reformer** also warms and boils the cold naphtha. A plant takes most of that heat from the hot
 //!   product, in an exchanger that this refinery lacks.
 //! - **Each hour is a steady state of its own.** Nothing between two hours is computed.
@@ -206,6 +209,12 @@ impl Rows<'_> {
         }
     }
 
+    /// All the gas that crosses a place in one step, from its flows in kmol/h.
+    fn gas_amount(&mut self, place: &str, kmol_h: &[f64], from: Origin<'_>) {
+        let amount = kmol_h.iter().sum::<f64>() * 1e3 * STEP_S as f64 / 3_600.0;
+        self.row(place, "gas_amount", amount, "mol", from);
+    }
+
     fn joules(&self, stream: &ProcessStream) -> i64 {
         let reference = self.basis.caloric.reference();
         stream.enthalpy.flow_enthalpy_on(reference).unwrap()
@@ -338,6 +347,7 @@ impl Rows<'_> {
             self.figure(&object, "pressure", pascal, "Pa", &printed("pressure"));
             let top = format!("{object}@0");
             self.figure(&top, "temperature", bed.inlet_k, "K", &printed("inlet"));
+            self.gas_amount(&top, &flows, from);
             for (kind, share) in kinds(&flows) {
                 self.row(&top, &format!("mole_fraction.{kind}"), share, "1", from);
             }
@@ -346,6 +356,7 @@ impl Rows<'_> {
                 let outlet = after(i, share);
                 let place = format!("{object}@{share}");
                 self.row(&place, "temperature", outlet.kelvin, "K", from);
+                self.gas_amount(&place, &outlet.flows, from);
                 for (kind, share) in kinds(&outlet.flows) {
                     self.row(&place, &format!("mole_fraction.{kind}"), share, "1", from);
                 }
@@ -358,6 +369,9 @@ impl Rows<'_> {
         let density = plant("reformer/pashikanti", "catalyst_density");
         let figure = "reformer/pashikanti/catalyst_density";
         self.figure("REFORMER", "catalyst_density", density, "kg/m3", figure);
+        let void = plant("reformer/pashikanti", "void_fraction");
+        let figure = "reformer/pashikanti/void_fraction";
+        self.figure("REFORMER", "catalyst_void", void, "1", figure);
         let made = amount(outcome.outlet("REFORMER", 0), H2) - amount(feed, H2);
         self.row("REFORMER", "hydrogen_made", moles(made), "mol", from);
     }
@@ -406,6 +420,7 @@ impl Rows<'_> {
             // Of one tube.
             let per_metre = station.flux * std::f64::consts::PI * tubes.inner_m;
             self.row(&place, "heat_per_length", per_metre, "W/m", from);
+            self.gas_amount(&place, &gas.kmol_h, from);
             let all: f64 = gas.kmol_h.iter().sum();
             for (ix, flow) in REFORMING.into_iter().zip(gas.kmol_h) {
                 let quantity = format!("mole_fraction.{}", self.names[ix.0 as usize]);

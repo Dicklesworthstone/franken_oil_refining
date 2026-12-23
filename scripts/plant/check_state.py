@@ -56,6 +56,7 @@ ENDS = {
     "ABSORBER/stage.7": "ABSORBER.1",
 }
 SI = {
+    "1": lambda x: x,
     "degC": lambda x: x + 273.15,
     "degF": lambda x: (x + 459.67) / 1.8,
     "K": lambda x: x,
@@ -144,7 +145,8 @@ def check(lines, levels=None, figures=None):
         printed = {}
         for line in figures.splitlines()[1:]:
             case, quantity, value, unit, *_ = line.split("\t")
-            number = re.match(r"[-+.\deE]+", value)
+            # A range such as 138-145 or a decimal comma is nothing to compare with.
+            number = re.match(r"[-+]?\d[\d.]*(?:[eE][-+]?\d+)?(?![-,\d.eE])", value)
             if number and unit in SI:
                 printed[f"{case}/{quantity}"] = SI[unit](float(number[0]))
         compared, off = 0, []
@@ -237,6 +239,18 @@ def places_off(state, time, formulas):
     for kind in ("H2", "paraffins", "naphthenes", "aromatics"):
         share = kinds[kind] / sum(kinds.values())
         same(f"the reformer's {kind}", state["REFORMER/bed.4@1", f"mole_fraction.{kind}"], share, 1e-6)
+    # All the gas at a place is what the streams around the unit carry, and between two beds only heat comes in.
+    for place, stream in [
+        ("REFORMER/bed.1@0", "NAPHTHA.0"),
+        ("REFORMER/bed.4@1", "REFORMER.0"),
+        ("SMR/tube@0", "feed.natural-gas-and-steam"),
+        ("SMR/tube@1", "SMR.0"),
+    ]:
+        carried = sum(n for (name, quantity), n in state.items() if name == stream and quantity.startswith("amount."))
+        same(f"the gas through {place}", state[place, "gas_amount"], carried, 1e-6)
+    for bed in (1, 2, 3):
+        out, into = (state[f"REFORMER/bed.{n}", "gas_amount"] for n in (f"{bed}@1", f"{bed + 1}@0"))
+        same(f"the gas between beds {bed} and {bed + 1}", out, into, 0.0)
     # A stream that carries oil and gas is as much gas as is not oil.
     for (name, quantity), share in state.items():
         if quantity == "gas_share" and share not in (None, 0, 1):

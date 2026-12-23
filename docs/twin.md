@@ -150,7 +150,7 @@ exceptions, and neither has been compared with a plant. RC-33.6 adds the slow pa
 ageing, tube fouling, drum heating and quenching, and tank levels.
 
 A scene needs a state to draw. `crates/forl-flowsheet/examples/plant_state.rs` writes one for the refinery of section 3: a day in
-24 steps of an hour, with 1,541 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
+24 steps of an hour, with 1,587 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
 unit, where it comes from and the level of the model behind it. The scene may draw only what is in that file, and it shows the
 level. No scene reads it yet.
 
@@ -158,12 +158,12 @@ level. No scene reads it yet.
 |---|---|
 | Every stream: flow, composition, temperature, enthalpy, and how much of it is gas | How much of the cold naphtha boils on its way to the first heater |
 | The pressure of what leaves the five published units | The pressure between the others. Nobody has computed one |
-| What happens along the way: 24 places in the reformer's beds, 21 along the furnace tube, 11 in the hydrotreater's bed, and every stage of both amine columns | A plant's record of these places. The plants print what enters and leaves |
+| What happens along the way: 24 places in the reformer's beds and 21 along the furnace tube, each with the gas that crosses it, 11 in the hydrotreater's bed, and every stage of both amine columns | A plant's record of these places. The plants print what enters and leaves |
 | Sizes that a source prints: the furnace tubes, the mass and density of each catalyst, how far the gas travels through each reformer bed | The amine columns' diameters and heights, and the reactors' shells. No source prints them. The pipe in the middle of a reformer bed is in the file, as invented |
 | 24 steady states | What happens between two of them |
 
 `scripts/plant/check_state.py` reads the file without FORL. It works out every balance again in exact fractions (1,800 of elements
-and 360 of energy), looks up 864 printed figures in `figures.tsv`, and compares the levels with section 3.
+and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares the levels with section 3.
 `scripts/e2e/rc_33_state.sh OUT` writes the file twice, checks it, and plants 12 faults that the checks must find.
 
 ## 7. What this replaces
