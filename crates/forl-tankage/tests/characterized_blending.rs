@@ -461,6 +461,39 @@ fn declaration_order_does_not_change_physical_or_property_evidence() {
     );
 }
 
+/// The bytes under a blend's digest, into an empty tank and onto a heel.
+#[test]
+fn characterized_blends_keep_their_digests() {
+    let f = Fixture::new();
+    let digests = [f.empty(), oil(&f, 8, 0)].map(|opening| {
+        let mut farm = seeded(&f, opening);
+        let profiles = profiles(&f, &farm);
+        let stocked = farm.tank(&tank(3)).unwrap().mass_fg() > 0;
+        let heel = stocked.then(|| profile(&f, &farm, 3, 100.0));
+        farm.blend_characterized(
+            &tank(3),
+            SimTimeNs(1),
+            draws(1, 1),
+            &profiles,
+            heel.as_ref(),
+            &sulfur(0, 1),
+            &card(),
+            &grade(0.3, 2_000.0),
+            &IntegerApportioner,
+        )
+        .unwrap()
+        .digest()
+        .to_string()
+    });
+    assert_eq!(
+        digests,
+        [
+            "9c67558fcab70e5e8f0fb8e323e2fdeeebec1526522c86fe302794dc340a2ebd",
+            "f39c7724456370f22f8d97c3ce7cbe45dfc183a2857fa5e72c47348a02d78e6e",
+        ]
+    );
+}
+
 #[test]
 fn successful_receipt_preserves_the_existing_release_invalidation_rules() {
     let f = Fixture::new();

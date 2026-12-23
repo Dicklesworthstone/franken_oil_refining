@@ -135,28 +135,29 @@ fn untracked_or_truncated_contents_cannot_enter_the_screen() {
         deny,
         Err(CrudeScreenError::MissingOriginAttribution)
     ));
-    let origins = OriginVec::merge_n_ary(
-        &[
-            &OriginVec::single(origin(1), 18_000_000_000 * 1000).unwrap(),
-            &OriginVec::single(origin(2), 18_000_000_000).unwrap(),
-        ],
-        TauRet::new(1, 100).unwrap(),
-        OriginBudget { max_entries: 16 },
-    )
-    .unwrap();
-    assert_eq!(origins.residual_fg(), 18_000_000_000);
-    let opaque = TankContents::tracked(f.water(1001, 0), origins);
-    let result = farm.receive_screened_crude(
-        &tank(1),
-        SimTimeNs(1),
-        vec![input("opaque", opaque)],
-        |_, _| Ok::<_, ()>(((), before)),
-    );
-    assert!(matches!(
-        result,
-        Err(CrudeScreenError::UnresolvedOriginMass {
-            residual_fg: 18_000_000_000
-        })
-    ));
+    for hidden in [18_000_000_000, 1] {
+        let known = 18_000_000_000 * 1001 - hidden;
+        let origins = OriginVec::merge_n_ary(
+            &[
+                &OriginVec::single(origin(1), known).unwrap(),
+                &OriginVec::single(origin(2), hidden).unwrap(),
+            ],
+            TauRet::new(1, 100).unwrap(),
+            OriginBudget { max_entries: 16 },
+        )
+        .unwrap();
+        assert_eq!(origins.residual_fg(), hidden);
+        let opaque = TankContents::tracked(f.water(1001, 0), origins);
+        let result = farm.receive_screened_crude(
+            &tank(1),
+            SimTimeNs(1),
+            vec![input("opaque", opaque)],
+            |_, _| Ok::<_, ()>(((), before)),
+        );
+        assert!(matches!(
+            result,
+            Err(CrudeScreenError::UnresolvedOriginMass { residual_fg }) if residual_fg == hidden
+        ));
+    }
     assert_eq!(farm.digest(), before);
 }

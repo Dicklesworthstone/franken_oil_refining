@@ -5,7 +5,9 @@ use std::cell::Cell;
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_basis::ColumnSplit;
 use forl_stream::origin::{OriginError, OriginSplitError, OriginVec};
-use forl_stream::{ExactApportioner, RecipientWeight, SplitError, StreamInventory, TraceAccount};
+use forl_stream::{
+    ExactApportioner, InventoryError, RecipientWeight, SplitError, StreamInventory, TraceAccount,
+};
 use forl_tankage::linefill::{
     GradeToken, LinefillBatch, LinefillError, LinefillGrade, LinefillMovementError,
     LinefillOperationKind, LinefillPosition, LinefillSpec, MaterialInterfaceCard,
@@ -140,6 +142,128 @@ fn assert_material_closure(
     assert_eq!(
         fixture.weights.mass_fg(&actual),
         fixture.weights.mass_fg(&expected)
+    );
+}
+
+/// Each limit alone is enough to refuse the line.
+#[test]
+fn a_line_without_room_or_beyond_the_catalog_limits_is_refused() {
+    let fixture = Fixture::new();
+    let refused = |change: fn(&mut LinefillSpec)| {
+        let mut config = spec(false);
+        change(&mut config);
+        let start = SimTimeNs(0);
+        let line =
+            LinefillPosition::new(&fixture.layout, &fixture.weights, registry(), config, start);
+        line.err() == Some(LinefillError::InvalidConfiguration)
+    };
+    assert!(!refused(|_| {}));
+    assert!(!refused(|line| line.capacity_fg = i128::MAX as u128));
+    assert!(!refused(|line| line.max_lots = line.max_lot_ids));
+    // The largest catalog: 64 grades, and an interface for each pair.
+    assert!(!refused(|line| {
+        let first = (line.grades[0].clone(), line.interfaces[0].clone());
+        let names: Vec<_> = (0..64).map(|k| grade(&format!("grade-{k}"))).collect();
+        line.grades.clear();
+        line.interfaces.clear();
+        for from in &names {
+            let mut row = first.0.clone();
+            row.grade = from.clone();
+            line.grades.push(row);
+            for to in &names {
+                let mut card = first.1.clone();
+                card.id = id(&format!("interface-{}", line.interfaces.len()));
+                (card.from, card.to) = (from.clone(), to.clone());
+                card.transmix_grade = from.clone();
+                line.interfaces.push(card);
+            }
+        }
+        assert_eq!(line.interfaces.len(), 4096);
+    }));
+    for (k, change) in [
+        (|line| line.capacity_fg = 0) as fn(&mut LinefillSpec),
+        |line| line.capacity_fg = i128::MAX as u128 + 1,
+        |line| line.max_lots = 0,
+        |line| line.max_operations = 0,
+        |line| line.max_lots = line.max_lot_ids + 1,
+        |line| line.grades.clear(),
+        |line| line.grades = vec![line.grades[0].clone(); 65],
+        |line| line.interfaces = vec![line.interfaces[0].clone(); 4097],
+        |line| line.line_class = class("unknown"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        assert!(refused(change), "case {k}");
+    }
+}
+
+/// The line's own conditions have no registered number. What lies below them keeps the number it has.
+#[test]
+fn every_linefill_refusal_carries_its_registered_code() {
+    type Moved = LinefillMovementError<ApportionmentError>;
+    let budget = || OriginError::RetentionBudget;
+    for (error, code) in [
+        (LinefillError::Overflow, Some(102)),
+        (
+            LinefillError::Inventory(InventoryError::Overflow),
+            Some(102),
+        ),
+        (LinefillError::Origin(budget()), Some(105)),
+        (LinefillError::Tank(TankError::InvalidFraction), Some(902)),
+        (LinefillError::WrongFront, None),
+    ] {
+        assert_eq!(error.refusal_code(), code, "{error:?}");
+        assert_eq!(Moved::Linefill(error).refusal_code(), code);
+    }
+    for (error, code) in [
+        (Moved::Split(SplitError::Overflow), Some(102)),
+        (Moved::Split(SplitError::InvalidAllocation), None),
+        (
+            Moved::OriginSplit(OriginSplitError::WeightDomain),
+            Some(102),
+        ),
+        (
+            Moved::OriginSplit(OriginSplitError::Origin(budget())),
+            Some(105),
+        ),
+    ] {
+        assert_eq!(error.refusal_code(), code, "{error:?}");
+    }
+}
+
+/// The bytes under a receipt's digest: a change of the format shows here, and it needs a new schema tag.
+#[test]
+fn linefill_receipts_keep_their_digests() {
+    let fixture = Fixture::new();
+    let mut line = position(&fixture, spec(true));
+    let contents = TankContents::tracked(fixture.heterogeneous(), fixture.ten_origins());
+    let received = line
+        .receive(
+            SimTimeNs(0),
+            &id("receive-one"),
+            batch("lot-a", "a", contents, 2),
+            None,
+            &IntegerApportioner,
+            |receipt| receipt.digest(),
+        )
+        .unwrap();
+    let drawn = line
+        .drain_front(
+            SimTimeNs(2),
+            &id("draw-one"),
+            &id("lot-a"),
+            half(),
+            &IntegerApportioner,
+            |receipt| receipt.digest(),
+        )
+        .unwrap();
+    assert_eq!(
+        [received.receipt, drawn.receipt].map(|receipt| receipt.digest().to_string()),
+        [
+            "a9a26d47938d4586c4f356be40a70888eade9d353364192dad86d4b5ad6d3ea8",
+            "a702efe07b2b5f02f5608af7b38b1eb52becb965a0aacc5ee83c01a8b1dc0285",
+        ]
     );
 }
 
@@ -466,6 +590,49 @@ fn declared_interface_cuts_both_neighbors_without_losing_trace_or_origin_materia
             last.contents.inventory().clone(),
         ],
     );
+}
+
+#[test]
+fn an_interface_takes_every_cut_and_leaves_no_empty_lot() {
+    let fixture = Fixture::new();
+    let a_hundredth = || DrawFraction::new(1, 99).unwrap();
+    for (tail, head, expected) in [
+        (whole(), whole(), vec!["interface-ab"]),
+        (half(), whole(), vec!["lot-a", "interface-ab"]),
+        (whole(), half(), vec!["interface-ab", "lot-b"]),
+        (zero(), whole(), vec!["lot-a", "interface-ab"]),
+        (half(), zero(), vec!["lot-a", "interface-ab", "lot-b"]),
+        (zero(), half(), vec!["lot-a", "interface-ab", "lot-b"]),
+        // Less than one grain of either lot, so nothing mixes.
+        (a_hundredth(), a_hundredth(), vec!["lot-a", "lot-b"]),
+    ] {
+        let mut config = with_cut(spec(false));
+        for card in &mut config.interfaces {
+            if card.from == grade("a") && card.to == grade("b") {
+                (card.tail_fraction, card.head_fraction) = (tail, head);
+            }
+        }
+        let mut line = position(&fixture, config);
+        for (lot, token, interface) in [
+            ("lot-a", "a", None),
+            ("lot-b", "b", Some(id("interface-ab"))),
+        ] {
+            line.receive(
+                SimTimeNs(0),
+                &id(&format!("receive-{lot}")),
+                batch(lot, token, TankContents::plain(fixture.water(2, 0)), 0),
+                interface,
+                &IntegerApportioner,
+                |receipt| receipt.digest(),
+            )
+            .unwrap();
+        }
+        let lots = line.lots().iter();
+        assert_eq!(
+            lots.map(|lot| lot.id().clone()).collect::<Vec<_>>(),
+            expected.into_iter().map(id).collect::<Vec<_>>()
+        );
+    }
 }
 
 #[test]

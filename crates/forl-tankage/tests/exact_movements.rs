@@ -1,6 +1,7 @@
 mod support;
 
 use std::cell::Cell;
+use std::collections::BTreeSet;
 
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_basis::ColumnSplit;
@@ -940,6 +941,134 @@ fn origin_truncation_happens_once_after_the_complete_simultaneous_batch() {
         ]
     );
     assert_eq!(tank.origins().unwrap().residual_fg(), 0);
+}
+
+/// Two farms that differ only in what a tank is for never share a digest.
+#[test]
+fn every_service_gives_a_tank_its_own_identity() {
+    let fixture = Fixture::new();
+    let identities: BTreeSet<_> = [
+        TankService::Crude,
+        TankService::Slop,
+        TankService::Intermediate,
+        TankService::Blend,
+        TankService::Product,
+    ]
+    .into_iter()
+    .map(|service| {
+        let empty = fixture.empty();
+        let contents = if service.tracks_origins() {
+            TankContents::tracked(empty, OriginVec::default())
+        } else {
+            TankContents::plain(empty)
+        };
+        let mut one = seed(1, contents, envelope(FULL_MASS));
+        one.spec.service = service;
+        farm(&fixture, vec![one]).tank(&tank(1)).unwrap().digest()
+    })
+    .collect();
+    assert_eq!(identities.len(), 5);
+}
+
+/// 2/200 is the rule 1/100, and it is not the rule 1/400.
+#[test]
+fn a_retention_rule_has_one_identity_however_it_is_written() {
+    let fixture = Fixture::new();
+    let identity = |numerator, denominator| {
+        let clean = || class("clean");
+        let registry = SegregationRegistry::new([clean()], [(clean(), clean())]).unwrap();
+        let rule = OriginPolicy {
+            retention_numerator: numerator,
+            retention_denominator: denominator,
+            max_entries: 16,
+        };
+        let stock = TankContents::plain(fixture.empty());
+        let seeds = vec![seed(1, stock, envelope(FULL_MASS))];
+        TankFarm::new(&fixture.layout, &fixture.weights, registry, rule, seeds)
+            .unwrap()
+            .digest()
+    };
+    assert_eq!(identity(2, 200), identity(1, 100));
+    assert_ne!(identity(2, 200), identity(1, 400));
+}
+
+/// An agent looks a remedy up by the code, so a wrong code is a wrong instruction.
+#[test]
+fn every_tank_refusal_carries_its_registered_code() {
+    let (one, clean, dirty) = (|| tank(1), || class("clean"), || class("dirty"));
+    let sample = || ReferenceKind::parse("sample-1").unwrap();
+    let time = SimTimeNs(0);
+    let forbidden = TankError::ForbiddenSegregation {
+        source: dirty(),
+        destination: clean(),
+    };
+    let too_full = TankError::MaximumMassExceeded {
+        tank: one(),
+        actual_fg: 2,
+        maximum_fg: 1,
+    };
+    let too_empty = TankError::BelowWithdrawalFloor {
+        tank: one(),
+        remaining_fg: 0,
+        minimum_fg: 1,
+    };
+    let route = TankError::DuplicateSegregationRoute {
+        source: clean(),
+        destination: clean(),
+    };
+    let backwards = TankError::TimeWentBackwards {
+        tank: one(),
+        previous: SimTimeNs(1),
+        at: time,
+    };
+    for (code, errors) in [
+        (
+            Some(102),
+            vec![
+                TankError::GenerationOverflow(one()),
+                TankError::Overflow,
+                TankError::Inventory(InventoryError::Overflow),
+            ],
+        ),
+        (
+            Some(105),
+            vec![
+                TankError::Origin(OriginError::RetentionBudget),
+                TankError::Origin(OriginError::ResidualHistoryRequired),
+            ],
+        ),
+        (Some(111), vec![too_full, too_empty]),
+        (Some(116), vec![forbidden]),
+        (
+            Some(902),
+            vec![
+                TankError::InvalidEnvelope(one()),
+                TankError::InvalidFraction,
+                TankError::UnknownTank(one()),
+                TankError::DuplicateTank(one()),
+                TankError::SameTankTransfer(one()),
+                TankError::DuplicateReceiptInput(sample()),
+                TankError::DuplicateSegregationClass(clean()),
+                route,
+                TankError::UnknownSegregationClass(clean()),
+                TankError::OriginsRequired(one()),
+                TankError::OriginsForbidden(one()),
+            ],
+        ),
+        (
+            None,
+            vec![
+                TankError::OutOfService(one()),
+                TankError::NoRelease(one()),
+                TankError::Origin(OriginError::InvalidMass),
+                backwards,
+            ],
+        ),
+    ] {
+        for error in errors {
+            assert_eq!(error.refusal_code(), code, "{error:?}");
+        }
+    }
 }
 
 #[test]
