@@ -1,0 +1,3 @@
+# command: python3 -I scripts/plant/check_figures.py --papers PAPERS
+# revision: 21b8fd96fd15cf4daa9e601b3945e2221f29567e
+68 of 68 sources read, 1386 figures (157 in pictures, not checked), 338 solubility points, 42 tank tests, 60 strippers and 121 sour waters (in pictures, not checked), 0 failures

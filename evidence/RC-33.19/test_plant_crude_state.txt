@@ -1,0 +1,18 @@
+# command: cargo test -p forl-unitops --test plant_crude_state
+# revision: 6239a821d4d3614ebdb3b54a3f95dd0682a43d64; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.58s
+     Running tests/plant_crude_state.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/93369ead8a214e63/out/plant_crude_state-93369ead8a214e63)
+
+running 5 tests
+test every_hour_has_the_same_rows_and_does_not_depend_on_the_others ... ok
+test more_moves_between_the_trays_than_in_the_simulation_of_the_authors ... largest vapor 600 t/h, largest liquid 1437 t/h, balances within 3.5 t/h
+our vapor over theirs: [1.24, 1.24, 1.24, 1.25, 1.25, 1.25, 1.27, 1.28, 1.28, 1.28]
+ok
+test the_density_of_hot_oil_against_a_table_of_1937 ... law over table, less one: [0.0018, 0.0070, 0.0141, 0.0232, 0.0344]
+ok
+test the_file_has_no_size_and_says_what_nobody_computed ... ok
+test the_first_hour_is_the_tower_that_was_judged ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+
