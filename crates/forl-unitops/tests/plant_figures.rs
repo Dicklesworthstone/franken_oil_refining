@@ -29,9 +29,14 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
             !title.is_empty() && !identifier.is_empty() && !licence.is_empty(),
             "{id}"
         );
-        assert!(address.starts_with("https://"), "{id}: {address}");
         // An archive that prints the time of the download into the document never serves the same bytes twice.
-        if [bytes, sha256] != [&"varies", &"varies"] {
+        let fixed = [bytes, sha256] != [&"varies", &"varies"];
+        // One site serves its papers without encryption only. Their digest shows whether they arrived unchanged.
+        assert!(
+            address.starts_with("https://") || fixed && address.starts_with("http://"),
+            "{id}: {address}"
+        );
+        if fixed {
             assert!(bytes.parse::<u64>().is_ok_and(|n| n > 0), "{id}: {bytes}");
             assert!(
                 sha256.len() == 64 && sha256.bytes().all(|b| b.is_ascii_hexdigit()),
@@ -66,6 +71,16 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let sour_water = plant::sour_water();
     assert!(sour_water.iter().all(|row| row.number("page").is_some()));
     used.insert("wilson-1980");
+    // The six fills of a coke drum, read off one slide.
+    let walls = include_str!("../../../tests/fixtures/plant/coke_drum_wall.tsv");
+    let mut fills = BTreeSet::new();
+    for line in walls.lines().skip(1) {
+        let cells: Vec<f64> = line.split('\t').map(|c| c.parse().unwrap()).collect();
+        assert_eq!(cells.len(), 3, "{line}");
+        fills.insert(cells[0] as u32);
+    }
+    assert_eq!(fills, BTreeSet::from([1, 2, 3, 4, 5, 6]));
+    used.insert("orino-bedoya-2016");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

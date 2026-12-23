@@ -650,6 +650,11 @@ fn port(name: &str, index: usize) -> Port {
 
 impl<'a> Units<'a> {
     pub fn new(basis: &'a Basis) -> Self {
+        Self::with_bed(basis, bed_operation())
+    }
+
+    /// The refinery with its hydrotreater at another temperature or with an older catalyst.
+    pub fn with_bed(basis: &'a Basis, bed: BedOperation) -> Self {
         let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
         let train = reformer_train();
@@ -696,7 +701,7 @@ impl<'a> Units<'a> {
         )
         .unwrap();
         let hydrotreater =
-            HydrotreaterBedKernel::new(layout, energy, reactor, weights, caloric, bed_operation());
+            HydrotreaterBedKernel::new(layout, energy, reactor, weights, caloric, bed);
         let absorber = AbsorberKernel::new(
             layout,
             basis.card("absorber:l1"),

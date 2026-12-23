@@ -1084,3 +1084,25 @@ hydrogen-purifier/southeast-asia	pressure	24.5	bar gauge	design	uop-2023	10
 hydrogen-purifier/southeast-asia	carbon_monoxide	50	ppm vol	design	uop-2023	10
 hydrogen-purifier/southeast-asia	recovery_design	89.0	%	design	uop-2023	10
 tank-losses/external-floating	mean_relative_error	0.68	1	derived by the authors	ap42-7.1-1997	186
+preheat/e02ab-e05ab	shells	2	1	design	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	tube_passes	4	1	design	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	tubes	880	1	design	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	tube_inner	19.86	mm	design	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	tube_outer	25.4	mm	design	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	clean_velocity	2	m/s	derived by the authors	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	clean_coefficient	436	W/(m2 K)	derived by the authors	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	crude_gravity	35	deg API	measured	diaz-bejarano-2017	42
+preheat/e02ab-e05ab	residue_gravity	18.4	deg API	measured	diaz-bejarano-2017	42
+hydrotreater/diesel-2011	ageing	1.1	F/month	measured	refinery-operations-2011	2
+hydrotreater/diesel-2011	severe_from	216	day	measured	refinery-operations-2011	3
+hydrotreater/diesel-2011	below_8_ppm	13	%	measured	refinery-operations-2011	2
+hydrotreater/diesel-2011	ageing_severe	5.6	F/month	measured	refinery-operations-2011	3
+hydrotreater/diesel-2011	below_5_ppm_severe	20	%	measured	refinery-operations-2011	3
+hydrotreater/diesel-2011	warming_back_to_10_ppm	14	F	measured	refinery-operations-2011	3
+hydrotreater/diesel-2011	bed_lowest	680	F	operating range	refinery-operations-2011	2
+hydrotreater/diesel-2011	bed_highest	710	F	operating range	refinery-operations-2011	2
+coke-drum/737-a	shell_thickest	1.250	in	design	boswell-2012	10
+oil/nbs-1929	heat_at_zero_f	0.388	Btu/(lb F)	correlation	nbs-mp97	image 36
+oil/nbs-1929	heat_slope	0.00045	Btu/(lb F2)	correlation	nbs-mp97	image 36
+oil/nbs-1929	conductivity	0.813	Btu in/(h ft2 F)	correlation	nbs-mp97	image 34
+oil/nbs-1929	conductivity_slope	0.0003	1/F	correlation	nbs-mp97	image 34

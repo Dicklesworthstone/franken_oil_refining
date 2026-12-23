@@ -1,0 +1,11 @@
+[package]
+name = "wall-referee"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fs-thermal = { path = "../../crates/fs-thermal" }
+
+# Outside FrankenSim's workspace, and outside FORL's.
+[workspace]

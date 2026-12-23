@@ -353,6 +353,15 @@ their constants from the caller, test the network's bookkeeping and describe no 
     cargo test --locked -p forl-flowsheet --test published_units -- --nocapture
     scripts/e2e/rc_33_published_refinery.sh OUT
 
+## Ninety days of that refinery (RC-33.6)
+
+`examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
+the inlet temperature that keeps the diesel's sulfur, with the bed alone, and every seventh day it solves the whole refinery with that bed. Two
+exchangers of a real crude unit foul beside it, at the inlets that their plant recorded, and a pair of coke drums fills and cools. It prints one line
+for each day, unit and state, and stops at the first balance that does not close. The argument `2` halves every step.
+
+    scripts/e2e/rc_33_slow_state.sh OUT
+
 ## The state of that refinery, for a 3D scene (RC-33.7)
 
 `examples/plant_state.rs` runs the same refinery for 24 hours, with a fifth of a percent less diesel in each, and prints every

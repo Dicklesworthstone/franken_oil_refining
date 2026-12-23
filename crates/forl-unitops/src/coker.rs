@@ -6,6 +6,7 @@
 pub mod cycle;
 pub mod decoking;
 pub mod parcel;
+pub mod wall;
 
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};

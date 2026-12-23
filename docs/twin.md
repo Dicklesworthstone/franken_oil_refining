@@ -50,7 +50,9 @@ Three rules go with the levels:
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves | Set the curves on the plants below, and say what stays unknown |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
-| Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.6) |
+| Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
+| Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that one constant set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62, so the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
+| Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F, and copying that fill misses by 50 | A drum whose fills print their feed and steam rates |
 | Fired heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim, and a plant that prints a heater's tubes and temperatures |
 
 ### Plants for the units that have no model of their own yet
@@ -104,8 +106,8 @@ level.
 
 ## 4. Physics from FrankenSim
 
-FORL takes solvers from FrankenSim instead of writing its own. Each link is one crate, imported by one FORL crate and pinned
-to one revision.
+FORL takes solvers from FrankenSim instead of writing its own, where Cargo can link them. Each link is one crate, imported by one FORL
+crate and pinned to one revision.
 
 | FrankenSim crate | Used for | State |
 |---|---|---|
@@ -115,7 +117,9 @@ to one revision.
 | `fs-thermochem::kinetics::gri30` | The heat of the gases in a network of published units | Linked through `forl-thermo-bridge::records`, which puts them in one form with NASA's own records of hydrogen sulfide, liquid water and liquid oils |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
 | `fs-porous` | Nothing | Read on 2026-12-22. It solves one porous body that dries, reacts and changes shape, as food does. It has no catalyst beds, so FORL carries that part itself, in `smr::pellet` and `smr::tube` |
-| `fs-convection`, `fs-conduction`, `fs-thermal` | Heater tubes without catalyst, exchangers, and the heating and quenching of coke drums | Next |
+| `fs-thermal` | Referee for the wall of a coke drum: its implicit conduction chain gives FORL's temperatures within 0.0000001 K | Not linked. `fs-exec` below it looks for `asupersync` in a folder beside FrankenSim's own, so Cargo cannot take it from the repository. `coker::wall` is a small kernel of FORL's own. The referee's program is in `evidence/RC-33.6/wall_referee` |
+| `fs-convection` | The film of the crude in a preheat tube, Gnielinski's law | Read there and written again in `fouling::preheat`. Not linked |
+| `fs-conduction` | Heater tubes without catalyst, and exchangers | Next |
 | `fs-multiphase` | Condensers and reboilers | Next |
 | `fs-airflow`, `fs-gas` | Blowers, air coolers, compressors and relief lines | Next |
 | `fs-assimilate`, `fs-uq` | Fitting a unit to plant records, with uncertainty | Next |
@@ -133,7 +137,8 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
+and computed, and `tank_losses.tsv` the 42 tanks. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
 
@@ -145,9 +150,15 @@ sealed away (plan §49.8, RC-20.1). Published papers are not covered by that rul
 
 ## 6. Movement and the 3D scene
 
-Today's units are steady-state. The delayed coker's drum cycle and the setpoint response of the crude column are the two
-exceptions, and neither has been compared with a plant. RC-33.6 adds the slow parts that matter to an operator: catalyst
-ageing, tube fouling, drum heating and quenching, and tank levels.
+The units themselves are steady-state. The delayed coker's drum cycle and the setpoint response of the crude column are the two
+exceptions, and neither has been compared with a plant. Three slow states have (RC-33.6): a catalyst that ages, tubes that foul, and the wall of a
+coke drum that heats and is quenched. None of them is at level 4 yet: over time none follows its plant better than a plain guess.
+
+`crates/forl-flowsheet/examples/plant_ninety_days.rs` plays ninety days of them. Each day the heater of the hydrotreater inside the refinery of
+section 3 is set so that the diesel keeps its sulfur, and once a week the whole refinery is solved again. After ninety days it runs 1.8 K hotter. The two real preheat
+exchangers stand beside it, since that refinery has no crude unit yet, and give 2.0 and 1.8 MW less heat than clean ones would. A pair of coke drums fills and
+empties every 34 hours; what touches their wall from the inside is invented. `scripts/e2e/rc_33_slow_state.sh OUT` runs it in whole and in half
+steps, about 260,000 and 520,000 balances, and fails if the two differ by more than the script states.
 
 A scene needs a state to draw. `crates/forl-flowsheet/examples/plant_state.rs` writes one for the refinery of section 3: a day in
 24 steps of an hour, with 1,587 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
@@ -184,15 +195,15 @@ and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares 
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 229 published numbers, 22 fitted and
-86 invented:
+tolerances). `--list invented` prints the places. On 2026-12-22 the unit models held 309 published numbers, 22 fitted and
+87 invented:
 
 | Where | Invented | What they are |
 |---|---|---|
 | `reformer/severity.rs` | 48 | Nearly the whole severity card: how octane, hydrogen, coke and light gas follow the target. `reformer::train` is the published model beside it |
 | `coker.rs` | 19 | The carbon and hydrogen in each product, how the gas splits, the drums' availability, and the cards' limits. The yields themselves are published |
 | `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
-| `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs` | 7 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
+| `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs` | 8 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
 
 The label says where a number came from. It does not say that the number was copied without error: for figures from papers
 `check_figures.py` looks at the page, and the tests compare the code with those figures.

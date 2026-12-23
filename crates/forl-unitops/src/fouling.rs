@@ -1,4 +1,6 @@
 //! Projected crude-preheat fouling models (§16.4, §21.5, BD-112.1).
+pub mod preheat;
+
 use forl_qty::det;
 use forl_types::{C1Float, DecodeError, Decoder, Digest32, Encoder, SimDurationNs};
 

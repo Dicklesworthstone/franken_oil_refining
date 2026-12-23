@@ -1404,6 +1404,39 @@ quantities use the existing exact stream mixing law.
 
     cargo test --locked -p forl-flowsheet --test bd_120_graph batch_accumulator
 
+## Slow states: fouling, the wall of a coke drum, an ageing catalyst (RC-33.6)
+
+Three states carry over from one step to the next, and a caller may cut the time into steps as it likes.
+
+- **Fouling.** `fouling::preheat` warms crude in the tubes with residue in the shell and returns the conditions that make a deposit grow.
+  `FoulingCard::advance` grows it over an interval at these conditions, and the next exchange feels it. The oil's heat and conductivity are equations
+  5 and 4 of NBS Miscellaneous Publication 97 (1929), the crude's film is Gnielinski's law, the deposit Panchal's of 1999. What the residue
+  loses the crude gains, within a billionth.
+- **The wall.** `coker::wall` holds a drum's steel, and the coke that settles behind it, as a row of cells. Steps are implicit, so none is too long to be
+  stable, and each returns its account: heat in from both faces, heat stored, and what rounding leaves over. Coke brings its heat when it
+  settles and takes it along when it is cut.
+- **The catalyst.** `hydrotreater::catalyst` lowers the activity with time and finds the temperature that keeps the sulfur where it was.
+
+**Refusals.** Temperatures, gravities or flows outside what the laws cover: 106. Impossible sizes: 902. No solution: 107. The published card
+of Panchal refuses the cooler of the two exchangers below, because its film is under 492 K; the tests bind a range of their own to the
+constant that they set.
+
+**Checked by other means.** `scripts/plant/slow_reference.py` solves the three with SciPy: an adaptive integrator for the deposit, eigenvectors
+for the wall, a closed form for the catalyst. Daily steps give the deposit within 0.1%, and half steps halve the difference. The wall in steps of ten
+minutes is within 1.3 K of the exact one over sixteen hours, and half steps halve that too. `tests/fixtures/plant/wall_reference.tsv` was
+written by FrankenSim: its conduction chain (`fs-thermal`), on the same cells and steps, gives the same temperatures within
+0.0000001 K. FORL cannot link that crate, because `fs-exec` below it looks for `asupersync` in a folder beside FrankenSim's own.
+The program is in `evidence/RC-33.6/wall_referee`.
+
+**Ninety days.** `crates/forl-flowsheet/examples/plant_ninety_days.rs` lets the catalyst age inside the refinery of RC-33.12, two exchangers foul and
+a pair of drums fill, quench and empty every 34 hours. `scripts/e2e/rc_33_slow_state.sh` runs it twice, the second time in half steps, and
+fails if a state moves by more than its bound: 0.003 m² K/kW of deposit, 0.02 K at the crude's outlet, 1 K at the wall's coldest.
+
+What the three do at real plants stands under "Checks against operating plants". None of them foretells a plant better than
+"it does again what it did", so none is more than a correct solution of a law.
+
+    cargo test --locked -p forl-unitops --test slow_state -- --nocapture
+
 ## Where the named models come from
 
 A model that carries an author's or an agency's name was compared with a publication that prints it (RC-33.1, 2026-12-22).
@@ -1426,6 +1459,9 @@ Petroleum Refining* (2010).
 | Kremser | `kremser` | An identity of equal stages | None | Agrees with a column solved tray by tray |
 | Ebert-Panchal 1995 | `fouling` | Chambon et al. 2015, p. 75; Wilson, Ishiyama and Polley 2017, Fig. 2 and Table A1 | Film at 360 to 420 °C. `ebert_panchal_1995` refuses outside | Matches, with the film at 0.55 of the way to the wall |
 | Panchal 1999 | `fouling` | The same two, p. 75 and Table 1 | Rigs at 477 to 636 K in the bulk and 505 to 740 K at the wall (Processes 2023, 11, 1036). `panchal_1999` refuses outside | Matches |
+| Panchal 1999 with a rate of our own | `tests/slow_state.rs`, `plant_ninety_days.rs` | As above. The activation energy and the removal are the published ones | 465 to 530 K in the film, those of the two exchangers | The published rate, 0.014, predicts no fouling there. Set on one period it is 0.189, 13.5 times as much |
+| Heat and conductivity of oils, NBS 1929 | `fouling::preheat` | NBS Miscellaneous Publication 97, equations 5 and 4, PDF pages 36 and 34 | 32 to 750 °F, gravities 0.75 to 0.96. Refused beyond | Matches |
+| Gnielinski 1976, turbulent flow in a tube | `fouling::preheat` | FrankenSim's `fs-convection`, card `convection.gnielinski`. The paper itself was not read | Reynolds 3,000 to 5,000,000. Refused beyond | Matches that print |
 | Polley 2002 | `fouling` | Processes 2023, 11, 1036, Table 2; Energies 2023, 16, 2812, Table 2 | The constants come from the caller | **Not confirmed.** These two print Re^-0.8, the wall temperature and Re^0.8 for removal, as in the code. Wilson, Ishiyama and Polley print Re^-0.66, the film and the velocity. The paper of 2002 could not be opened |
 | Gary and Handwerk's coking rule | `coker` | Fahim p. 141, with an example | None | Matches. It misses three real refineries by 10.0, 7.8 and 2.2 wt% (below) |
 | Ramsbottom from Conradson carbon | `coker` | Mines p. 142 | None | Matches |
@@ -1474,6 +1510,9 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
 | Amine circuit, MDEA | Three tests of the Signalta plant (MacKenzie et al. 1987) | `amine::AmineCircuit` with two factors set on one test | The other two tests' treated gas: H2S of 1 to 4 ppm wrong by a factor of 1.6, CO2 of 2 mol% by 0.09. "As in the test it was set on" gives 2.2 and 0.12. Acid gas taken up per mole of amine: H2S within 2%, CO2 8% on average. Treated gas within 3 °F, rich solvent within 7 °F |
 | Hydrotreater | 18 pilot runs (Shokri et al. 2010); a diesel unit at Bandar Abbas (Daneshvar and Fatemi 2011); eight days of Petromidia's diesel unit (2025) | `HdsKinetics`, and `AdiabaticBed` for Bandar Abbas | A pilot run left out is missed by a factor of 1.4, against 1.7 for the mean of the others. At Bandar Abbas the catalyst has a sixth of the pilot's activity. With the rate set on one run, 6 K less heat leaves 1.35 times as much sulfur (plant 1.28 to 1.41) and a tenth less flow 0.81 times (plant 0.67 to 0.82). The Petromidia days cannot test a rate law |
+| Preheat exchangers | Two at the hot end of a refinery's crude preheat, three periods that began clean (Diaz-Bejarano et al. 2017, read off charts) | `fouling::preheat`, one constant set on the first period | Deposits of up to 8 m² K/kW, typical miss in the other two periods 0.90 and 0.58. "It grows as in the first period" gives 1.10 and 0.62. The crude's outlet: 3.1 and 1.1 K, and with the deposits of that copy 1.8 and 1.2 |
+| Coke drum, wall | Six fills of one drum in eight days (Orino and Bedoya 2016, read off a chart) | `coker::wall`, three constants set on one fill | The other fills' outer face from hour 2 to 16: typical miss 42 °F, and 50 if the fill it was set on is copied. Better in 21 of 30 pairs. On its own fill 4 to 15 °F |
+| Hydrotreater, ageing | A diesel unit over a run (Refinery Operations, 18 May 2011) | `hydrotreater::catalyst`, the ageing set on the first 216 days | **Misses.** When the unit went from about 10 ppm to far cleaner diesel, its ageing rose from 1.1 to 5.6 °F a month. The model stays at 1.0. Going back lowered the bed by about 14 °F, in the model by 10.6 |
 | Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
 The limits:
@@ -1496,6 +1535,16 @@ The limits:
   - The print of the 1987 stripper gives no temperature, no pressure and no heat source. Twelve of the sixteen corners of the usual ranges can be solved and leave 1.3 to 14 ppm
     of ammonia and 0 to 0.5 ppm of hydrogen sulfide, where the plant left 22 and 7. The other four hold more
     gas in the condenser's water than the law covers.
+- The slow states:
+  - The exchangers' authors worked the deposit out from four temperatures and two flows. Nobody weighed it. They print no tube length: the area,
+    610 m², is the one that returns the outlets of the first period.
+  - The hot crude's viscosity is not printed either. From 0.4 to 1.2 mm²/s, instead of the 0.7 assumed, the two judged periods miss by 0.79 to 1.00 and 0.57 to
+    0.61, still a little less than the copy. A first trial with other values for the crude's heat and conductivity missed the first of them
+    by 1.56 and lost. So the model and the copy are about equal, and which one wins hangs on details.
+  - The slide with the drum's six fills contradicts itself: its heading and its legend name different inlets. The steel's 1.25 in is that of the thickest
+    course and its properties are assumed. Fills 1 and 4 say nothing about the coke's conduction: the fit ends at its lower limit.
+  - Two fills of the same drum differ by up to 170 °F at the same hour, for reasons that the slide does not give. No law of one wall can know them.
+  - A law of temperature alone cannot explain the diesel unit: 14 °F more would have to make the catalyst age five times as fast.
 - Petromidia's operators held the product near 10 ppm. Such days make the rate look proportional to the flow, whatever the
   catalyst does: over a fivefold range of flow the logarithm of sulfur in over sulfur out changes by an eighth. Set on days 1
   to 4, no law predicts days 47 to 50 as well as "the same as before", and the first four days show no ageing.
@@ -1577,6 +1626,6 @@ for refusing 107 keeps the difference below 4e-4 of the feed.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```
