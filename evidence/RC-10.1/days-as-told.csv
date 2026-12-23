@@ -1,0 +1,11 @@
+day,observations,oil_mg,hydrogen_mg,product_mg,residue_mg,expected_oil_mg,expected_hydrogen_mg,expected_product_mg,expected_residue_mg,drift_oil_mg,drift_hydrogen_mg,drift_product_mg,drift_residue_mg,contradicted_tank,plan,days_planned,planned_naphtha_run_mg,planned_distillate_run_mg,planned_product_lift_mg,planned_residue_lift_mg,certificate,made_today,withdrawn_days,order_notices
+0,tank-1-mass:0:0 tank-2-mass:0:0 tank-3-mass:0:0 tank-4-mass:0:0,2704109,60280,0,0,,,,,0,0,0,0,,b1e99991bc,5,0,0,0,0,accepted: gap 0 at 30321264583,true,0,0
+1,tank-1-mass:4:0 tank-2-mass:4:0 tank-3-mass:4:0 tank-4-mass:4:0,2670308,59526,25700,8451,2670308,59527,25698,8450,0,-1,2,1,,b1e99991bc,5,890695,0,0,0,none asked,false,0,0
+2,tank-1-mass:8:0 tank-2-mass:8:0 tank-3-mass:8:0 tank-4-mass:8:0,1815134,40462,675910,222270,1815136,40456,675887,222244,-2,5,25,27,,b1e99991bc,5,1622462,0,0,128289,none asked,false,0,0
+3,tank-1-mass:12:0 tank-2-mass:12:0 tank-3-mass:12:0 tank-4-mass:12:0,2656799,59253,1886380,492041,2656787,59212,1886337,491990,10,46,68,78,,b1e99991bc,5,1622462,0,1500000,500000,none asked,false,0,0
+4,tank-1-mass:16:0 tank-2-mass:16:0 tank-3-mass:16:0 tank-4-mass:16:0,1034326,23068,1619979,405673,1034338,23073,1619936,405614,-2,41,111,137,,b1e99991bc,5,1000344,0,1500000,405615,none asked,false,0,0
+5,tank-1-mass:20:0 tank-2-mass:20:0 tank-3-mass:20:0 tank-4-mass:20:0,0,0,906399,258674,0,4,906376,258639,-2,37,134,172,,5b8daa1bb8,5,0,0,906399,258674,accepted: gap 0 at 32775104701,true,0,0
+6,tank-1-mass:24:0 tank-2-mass:24:0 tank-3-mass:24:0 tank-4-mass:24:0,2433710,54280,0,0,2433693,54252,0,0,17,28,0,0,,5b8daa1bb8,5,1622462,0,0,0,none asked,false,0,0
+7,tank-1-mass:28:0 tank-2-mass:28:0 tank-3-mass:28:0 tank-4-mass:28:0,878840,19601,1182200,388771,878851,19607,1182159,388714,6,22,41,57,,5b8daa1bb8,5,810363,0,1233071,405615,none asked,false,0,0
+8,tank-1-mass:32:0 tank-2-mass:32:0 tank-3-mass:32:0 tank-4-mass:32:0,0,0,668200,219739,0,4,668181,219709,6,18,60,87,,5b8daa1bb8,5,0,0,615875,0,none asked,false,0,0
+9,tank-1-mass:36:0 tank-2-mass:36:0 tank-3-mass:36:0 tank-4-mass:36:0,2433710,54280,52325,219739,2433693,54252,52325,219739,23,46,60,87,,5b8daa1bb8,5,1622462,0,0,202590,none asked,false,0,0

@@ -113,8 +113,8 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-01 Every domain has typed decisions, data and a gate; `coverage.toml` resolves | Core | PARTIAL | Code touches 7 of 15 domains. No `coverage.toml` | BD-196.1 (17), §3.4 | Yes, late |
 | GOAL-02 Every physical quantity closes in exact integers | Core | PARTIAL | Holds on every synthetic case run, including the 10⁵-step test. Fails conditions 3 to 8 | BD-058 (20), BD-061 (21) | Yes |
 | GOAL-03 Sealed truth; the planner is fitted from observations | Core | NOT_STARTED | No `forl-truth`, no `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
-| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09). No score, no sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
-| GOAL-05 Agents run a whole company | Core | NOT_STARTED | No seat touches money; no company | BD-269.5 (94) | Yes, very late |
+| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). No score between managers, no sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
+| GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | NOT_STARTED | Refusals teach and JSON types exist. No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
 | GOAL-08 Evidence lane on every number; forecasts frozen | Core | PARTIAL | 39 registrations, two timestamps each. 11 fell due 2026-12-16, none scored | BD-050 (16), BD-132 (38) | **Not in time.** RC-05 to RC-07 |
@@ -158,7 +158,7 @@ No bet has been decided. Two have early readings.
 | BET-02 at least 300 refinery-years per core-hour | **Early reading: a third of the target.** With RC-18.5 landed at most 87 to 110 at full size, 217 to 318 when only the idle tanks are wide, about 1,400 on the toy. Before it: 19 and 22 | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
 | BET-03 pairing cuts variance 20 times | Untested | BD-175 (41), first unscored reading RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
-| BET-05 gaps look industrial (1 to 3 wt%) | Untested | BD-157 (32), first unscored gap RC-10.2 |
+| BET-05 gaps look industrial (1 to 3 wt%) | Untested. RC-10.2 splits a gap into five causes, on a made-up plant and with a yield error that we chose, so its size says nothing here | BD-157 (32) |
 | BET-06 the cold LP is fast enough | Untested. The exact reference solver is not a candidate: about half of all small months overflow | BD-096 (8), BD-097 (9) |
 | BET-07 crack-ratio coverage | Untested | BD-136 (41) |
 | BET-08 public anchoring matters | Untested | BD-194 (50), BD-338 (51) |
@@ -245,7 +245,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G2 Frozen forecasts go unscored | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
 | G4 The gym contract runs a made-up month only | Integration | Critical | 29 deep | RC-09 |
-| G5 Planner, plant and money are not joined | Integration | Critical | 41 deep | RC-10, 32 |
+| G5 Planner, plant and money are joined on a made-up month only | Integration | Critical | 41 deep | RC-10, 32 |
 | G6 Nothing to run or show | Vision | Critical | 32 deep | RC-11, 27, 31 |
 | G7 Speed at full size is a third of the target; digests are half of it | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
@@ -336,13 +336,18 @@ are estimates, not measurements.
 - **Depends on:** G1. **Size:** L. **Serves:** GOAL-03, 04, 07; NS-04. **Earlier beads?** BD-149.2 would, 29 beads later, when
   changes to a frozen crate cost most.
 
-### G5 Planner, plant and money are not joined
-- **Now:** plans know prices but no plant; the plant knows physics but no money.
+### G5 Planner, plant and money are joined on a made-up month only
+- **Now:** joined, on the made-up month (RC-10). From gauge readings alone the planner makes checked plans for 5 days at a time, plays them as
+  moves and plans again when a reading contradicts it. The month is settled in exact fractions. With the right yield table it earns
+  235.28 cents where 235.70 were planned. With 2 points too much product in the table it misses its plan by 7.22 cents, and 6.55 of
+  them are booked as yield.
+- **Before:** plans knew prices but no plant; the plant knew physics but no money.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
-  nothing; hidden changes never move the plan in 300 twins.
+  nothing; hidden changes never move the plan in 300 twins. All four hold (`evidence/RC-10.1/`, `evidence/RC-10.2/`).
+- **Still missing:** the planner knows all prices beforehand, and its yield table is given and never learned from the plant (BD-147).
 - **Plan:** RC-32 has built one small model of the plant that the exact solver can handle: 5 days ahead in 5 ms, renewed daily. On a
-  synthetic plant that lost only 0.4 points of the possible gain against 10 days. RC-10.1 fills it from observations only and
+  synthetic plant that lost only 0.4 points of the possible gain against 10 days. RC-10.1 filled it from observations only and
   applies only checked plans. RC-10.2 settles deliveries and opening and closing stock at frozen synthetic prices, and prints
   each cause's share with its range over all 120 orders, because an ordered split alone hides interactions.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.

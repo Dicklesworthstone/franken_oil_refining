@@ -1,0 +1,27 @@
+the fallback's rate is forgotten: CAUGHT by a_plan_after_the_fallback
+an old reading counts as a new one: CAUGHT by a_silent_gauge_is_not_an_empty_tank
+a plan survives a silent gauge: CAUGHT by a_silent_gauge_is_not_an_empty_tank
+a day in two modes is played on: CAUGHT by a_day_in_two_modes_is_not_played_on
+small errors are forgotten every day: CAUGHT by small_errors_add_up
+old errors count against a new plan: CAUGHT by small_errors_add_up
+the weights of the orders are mixed up: CAUGHT by a_delivery_that_never_left_keeps_its_row, a_mode_that_never_ran_has_no_yield_error, order_range, two_causes_by_hand, single_cause_recovered, parts_sum
+volume decides the day of a sale: CAUGHT by a_delivery_that_never_left_keeps_its_row, single_cause_recovered, order_range, a_refused_delivery_has_its_code, each_world_shows_its_cause
+volume decides the grade of a sale: CAUGHT by order_range, single_cause_recovered
+stock at the close counts at the opening price: CAUGHT by order_range, draining_tanks_gains_nothing, a_stock_without_a_value_refuses, single_cause_recovered, each_world_shows_its_cause
+off grade costs nothing: CAUGHT by order_range, draining_tanks_gains_nothing, single_cause_recovered, each_world_shows_its_cause
+a sale that never left counts as sold: CAUGHT by a_delivery_that_never_left_keeps_its_row, order_range, two_causes_by_hand, single_cause_recovered, parts_sum
+a mode that never ran has a yield of zero: CAUGHT by a_mode_that_never_ran_has_no_yield_error
+a large fraction goes through: CAUGHT by a_stock_without_a_value_refuses
+a missing price counts as zero: CAUGHT by a_stock_without_a_value_refuses
+a cargo has no note: CAUGHT by each_world_shows_its_cause
+everything is on grade: CAUGHT by each_world_shows_its_cause
+a tank outside the list is not noticed: CAUGHT by a_stock_without_a_value_refuses
+the plan is made with the season's prices: CAUGHT by each_world_shows_its_cause
+an answer goes to a refused move: CAUGHT by a_refused_move_keeps_its_refusal
+a run without feed drops its changes: CAUGHT by a_run_without_feed_changes_nothing
+a refused delivery has no code: CAUGHT by a_refused_delivery_has_its_code
+a barge comes every day: CAUGHT by each_world_shows_its_cause, a_refused_delivery_has_its_code
+a lift is booked a day late: CAUGHT by a_refused_delivery_has_its_code
+a lift is booked a day early: CAUGHT by a_refused_delivery_has_its_code
+a cargo is booked a day late: CAUGHT by a_refused_delivery_has_its_code, a_stock_without_a_value_refuses, each_world_shows_its_cause, price_shift, corrected_table_zero, parts_sum
+done
