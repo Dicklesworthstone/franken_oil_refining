@@ -1145,3 +1145,46 @@ oil/molar-mass	gravity_power	4.98308	1	correlation	stratiev-2023	3
 oil/nbs-1929	latent_at_zero_f	110.9	Btu/lb	correlation	nbs-mp97	image 42
 oil/nbs-1929	latent_slope	0.09	Btu/(lb F)	correlation	nbs-mp97	image 42
 oil/nbs-1929	water	8.33722	lb/gal	correlation	nbs-mp97	image 13
+crude-column/radu-simulated	tray_6_vapor_share	0.792	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_7_vapor_share	0.796	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_8_vapor_share	0.796	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_9_vapor_share	0.788	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_14_vapor_share	0.888	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_15_vapor_share	0.892	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_16_vapor_share	0.892	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_17_vapor_share	0.892	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_18_vapor_share	0.892	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_19_vapor_share	0.885	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_24_vapor_share	0.877	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_5_liquid_share	0.249	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_6_liquid_share	0.253	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_7_liquid_share	0.249	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_8_liquid_share	0.249	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_13_liquid_share	0.245	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_14_liquid_share	0.245	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_15_liquid_share	0.249	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_16_liquid_share	0.249	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_17_liquid_share	0.245	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_18_liquid_share	0.245	1	simulated by the authors	radu-2022	image 7
+crude-column/radu-simulated	tray_23_liquid_share	0.353	1	simulated by the authors	radu-2022	image 7
+oil/nbs-1937	volume_at_60_over_100_degF	0.9841	1	correlation	nbs-c410s	image 4
+oil/nbs-1937	volume_at_60_over_200_degF	0.9457	1	correlation	nbs-c410s	image 4
+oil/nbs-1937	volume_at_60_over_300_degF	0.9088	1	correlation	nbs-c410s	image 5
+oil/nbs-1937	volume_at_60_over_400_degF	0.8734	1	correlation	nbs-c410s	image 5
+oil/nbs-1937	volume_at_60_over_499_degF	0.8399	1	correlation	nbs-c410s	image 5
+oil/standing-katz	first	0.0133	lb/(ft3 R)	correlation	gheni-2020	-
+oil/standing-katz	second	152.4	lb/(ft3 R)	correlation	gheni-2020	-
+oil/standing-katz	power	2.45	1	correlation	gheni-2020	-
+oil/standing-katz	third	8.1	1e-6 lb/(ft3 R2)	correlation	gheni-2020	-
+oil/standing-katz	fourth	0.0622	lb/(ft3 R2)	correlation	gheni-2020	-
+oil/standing-katz	exponent	0.764	ft3/lb	correlation	gheni-2020	-
+crude-column/radu-simulated	tray_1_capacity_left	24.0	%	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	tray_4_capacity_left	14.6	%	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	tray_10_capacity_left	5.3	%	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	tray_12_capacity_left	9.0	%	simulated by the authors	radu-2022	7
+crude-column/radu-simulated	tray_19_capacity_left	20.1	%	simulated by the authors	radu-2022	8
+crude-column/radu-simulated	tray_20_capacity_left	22.1	%	simulated by the authors	radu-2022	8
+crude-column/radu-simulated	tray_23_capacity_left	16.3	%	simulated by the authors	radu-2022	8
+crude-column/radu-simulated	tray_25_capacity_left	21.4	%	simulated by the authors	radu-2022	8
+crude-column/radu-simulated	tray_34_capacity_left	33.8	%	simulated by the authors	radu-2022	8
+crude-column/radu-simulated	tray_35_capacity_left	35.2	%	simulated by the authors	radu-2022	8

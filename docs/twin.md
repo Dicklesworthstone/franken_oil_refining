@@ -176,6 +176,33 @@ level. No scene reads it yet.
 and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares the levels with section 3.
 `scripts/e2e/rc_33_state.sh OUT` writes the file twice, checks it, and plants 12 faults that the checks must find.
 
+### The crude tower, tray by tray
+
+That refinery has no crude tower yet, so the tower of section 3 has a file of its own, in the same format:
+`crates/forl-unitops/examples/crude_tower_state.rs`, 24 hours with 1,890 rows for each. The first hour is the tower as printed. After that a fifth
+of a percent more diesel is drawn every hour, which is invented. The residue loses as much, and the trays below that draw grow up to 2 K
+warmer. No scene reads this file yet either.
+
+| In the file | Not in it, and why |
+|---|---|
+| The condenser, 42 trays and 18 strippers' trays: temperature, the oil and steam that rise, the oil that falls, their heat | A diameter, a height, the distance between two trays. The paper prints none |
+| 27 streams with 41 cuts each, and where each enters and leaves inside the tower. The paper prints the trays of all draws and returns, but not the feed's: 39 is read from a jump in the authors' computed temperatures | A chemical formula. A cut is a slice of the boiling curve, so this file balances kilograms, not atoms |
+| The density of the vapor, as an ideal gas, and of the hot liquid, from a law for light oils (level 1) | The liquid that the vapor carries along, and the liquid that stands on a tray |
+| 17 temperatures and 95% points and the residue's flow as the plant measured them, to draw beside the first hour | A measured flow between two trays. No plant has published one for this tower |
+
+- **How much moves between the trays is the least certain part of it.** This tower has 24 to 28% more vapor than the authors' own simulation on
+  the ten trays where their chart can be turned into tonnes. Nobody has measured it. With 30% more heat of vaporization, three times
+  the law's stated error, about half of the gap closes and the measured temperatures still miss by 9 K (`crude_tower_reference.py --score`). So the
+  plant's record cannot tell which of the two is right. A diameter goes with the root of the flow, so one worked out from this file may be
+  an eighth too wide for this reason alone. The paper also prints how much capacity ten trays have left before they flood, by the same simulation
+  (`tray_10_capacity_left` and others in `figures.tsv`). No model here uses that yet.
+- **The density of the hot liquid** stands 0.2 to 3.4% above a table of 1937, from 38 to 259 °C. Above that there was nothing to compare it with, and
+  the hottest tray reaches 353 °C.
+
+`check_state.py` reads this file too. In place of atoms it adds up each cut over the tower, and kilograms and heat over every tray, condenser and
+cooler, from the flows of its neighbours: 5,160 balances, each closed to 1 part in 10^14. `scripts/e2e/rc_33_crude_state.sh OUT` writes the
+file twice, checks it, and plants 14 faults.
+
 ## 7. What this replaces
 
 | Older version | What happened |

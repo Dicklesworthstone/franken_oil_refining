@@ -1001,6 +1001,20 @@ What it does at a real tower stands under "Checks against operating plants".
 
     cargo test --locked -p forl-unitops --test plant_crude_tower -- --nocapture
 
+### The tower's state, for a 3D scene (RC-33.15)
+
+`examples/crude_tower_state.rs` prints that tower hour by hour over a day, in the format of `forl-flowsheet`'s `plant_state`, version 1. Its head
+describes the four header keys that are new: the cuts, the trays' order, where a stream enters and leaves inside the unit, and what the plant measured.
+
+- **The first hour is the tower that the tests judge**, to the last digit. Later hours draw more diesel. That is invented, and each hour is a
+  steady state of its own.
+- **`Fractionated::feed_j_h`** is the heat that the feed brings, so that a reader can close the tower's balance without this crate.
+- **`cuts::hot_density`** is the density of a hot liquid oil. The tower does not use it. Its range is not printed, so it refuses nothing: the caller
+  has to say how far it is used.
+
+    cargo test --locked -p forl-unitops --test plant_crude_state
+    scripts/e2e/rc_33_crude_state.sh OUT
+
 ## A sour water stripper from published equilibrium (RC-33.13)
 
 `sws::equilibrium` gives the pressures of ammonia, carbon dioxide, hydrogen sulfide and water over sour water, its pH and the heat that
@@ -1502,6 +1516,7 @@ Petroleum Refining* (2010).
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
 | NBS Miscellaneous Publication 97 (1929), heat of oil and of its vaporization | `crude::cuts` | The print, equations 5 and 6, pp. 26 and 32 | Liquid: 32 to 750 °F, good to 5%. Vaporization: measured from 100 to 600 °F and tabulated to 800, good to 10%. Refused below 32 and above 750 °F | Matches |
 | Riazi and Daubert, molar mass of oil | `crude::cuts` | Stratiev et al. 2023, equation 9 | 300 to 900 K, up to 700 kg/kmol. Heavier is refused. **Used below 300 K** for the two lightest cuts, which boil at 281 and 296 K | Matches |
+| Standing and Katz, density of hot oil | `crude::cuts::hot_density` | Gheni et al. 2020, equations 39 to 41. The print lacks one bracket, and without it the numbers make no sense | None printed. **Used up to 353 °C** in the tower's state file. 0.2 to 3.4% above the Bureau of Standards' table of 1937 for oils of 15 to 34.9 °API, from 38 to 259 °C, where that table ends | Matches |
 | API 1987, test D86 from true boiling points | `crude::cuts` | Jechura, the same slides, p. 97, the row for 95% | None printed | Matches |
 | Wilson 1980, sour water (the report's SWEQ) | `sws::equilibrium` | EPA-600/2-80-067, Tables 1 to 4, pp. 6 to 17 | 20 to 140 °C, 50 psia, 30 wt%. Refused beyond | Matches, with the report's own results (above) |
 
@@ -1560,6 +1575,8 @@ The limits:
     they can be read, the misses are 9.4 and 16.8 K. The pressures are taken as above the atmosphere's. As absolute ones they give 7.9 and 19.3 K.
   - Every tray is taken to reach equilibrium. The plant cannot tell the efficiency: from 1 down to 0.5 one miss grows from 9.2 to 10.4 K and the other falls from 14.3 to 9.6.
   - The authors' own simulation comes within 2 K of the products' temperatures. It was given the 95% points, so it does not predict them.
+  - `crude::tower` has 24 to 28% more vapor between the trays than that simulation (`plant_crude_state.rs`). Nobody measured these flows. More heat of
+    vaporization closes part of the gap and leaves the misses as they are, so the plant's record cannot decide between the two.
 - The sour water strippers:
   - Each open tower was judged with the median efficiency of the others, and each tower with a condenser with that of all open ones. The rule was
     fixed before the results were known. What is left falls exponentially with the efficiency, so small errors in it become large ones here.

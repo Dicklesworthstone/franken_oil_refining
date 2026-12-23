@@ -205,6 +205,11 @@ tests = ["forl-unitops/slow_state"]
 bead = "RC-33.14"
 tests = ["forl-unitops/plant_crude_tower"]
 
+# RC-33.15 names the test of the tower's state file.
+[[target_override]]
+bead = "RC-33.15"
+tests = ["forl-unitops/plant_crude_state"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

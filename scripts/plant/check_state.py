@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7) without FORL: what the header promises, and every balance, in exact arithmetic.
+"""Check a plant state file (RC-33.7, RC-33.15) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --self-test
 
-The format is described in crates/forl-flowsheet/examples/plant_state.rs. One JSON line per check goes to standard output, with
+The format is described in crates/forl-flowsheet/examples/plant_state.rs, and for a file that names cuts of a crude in
+crates/forl-unitops/examples/crude_tower_state.rs. One JSON line per check goes to standard output, with
 ts, check, ok and what was counted. Exit 0 only if every check passes, 1 if one fails, 2 if the file cannot be read.
 
 - rows:      seven columns, a known unit, one unit and at most one row per time, object and quantity
@@ -20,6 +21,15 @@ ts, check, ok and what was counted. Exit 0 only if every check passes, 1 if one 
 - mass:      the mass flows printed for the streams agree with their elements, and the feeds' with the products'
 - places:    what a model says inside a unit ends in what leaves the unit, and the parts of its heat add up
 - changes:   the stream named in the header brings its share of the first hour's mass, and another one in every hour
+
+A file of cuts has kilograms, printed with 16 digits, where the other has whole numbers of molecules. Its gaps may be 1 part in 10^9
+of the crude, or of the heat that the crude brings. In place of elements and places it has these:
+
+- cuts:      for every hour, as much of each cut and of the water leaves the unit as comes
+- trays:     for every hour, tray, condenser and cooler, mass and heat in = out, from the flows of its neighbours and the streams
+             that the header leads there. Nothing falls past the last tray and nothing rises past the first
+- density:   the vapor's density is that of an ideal gas with the pressure, temperature and amount printed beside it
+- measured:  with --figures, what the header calls measured is what the plant printed
 
 The checks after the first three need those three, and are left out when one of them fails.
 
@@ -46,6 +56,7 @@ TWIN = {
     "HYDROTREATER": "Hydrotreater, bed",
     "ABSORBER": "Amine absorber and its regenerator, MDEA",
     "REGENERATOR": "Amine absorber and its regenerator, MDEA",
+    "CDU": "Crude column",
 }
 # The last place in a unit and the stream that leaves there.
 ENDS = {
@@ -55,6 +66,9 @@ ENDS = {
     "ABSORBER/stage.1": "ABSORBER.0",
     "ABSORBER/stage.7": "ABSORBER.1",
 }
+GAS_J_MOL_K = 8.314462618
+# The largest gap in a file of cuts.
+CLOSE = 1e-9
 SI = {
     "1": lambda x: x,
     "degC": lambda x: x + 273.15,
@@ -64,6 +78,8 @@ SI = {
     "kg": lambda x: x,
     "t": lambda x: 1e3 * x,
     "t/h": lambda x: x / 3.6,
+    "t/day": lambda x: x / 86.4,
+    "GJ/h": lambda x: 1e9 * x / 3600,
     "bar": lambda x: 1e5 * x,
     "kPa": lambda x: 1e3 * x,
     "MPa": lambda x: 1e6 * x,
@@ -145,26 +161,62 @@ def check(lines, levels=None, figures=None):
         printed = {}
         for line in figures.splitlines()[1:]:
             case, quantity, value, unit, *_ = line.split("\t")
+            value = value.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", value) else value
             # A range such as 138-145 or a decimal comma is nothing to compare with.
             number = re.match(r"[-+]?\d[\d.]*(?:[eE][-+]?\d+)?(?![-,\d.eE])", value)
             if number and unit in SI:
                 printed[f"{case}/{quantity}"] = SI[unit](float(number[0]))
         compared, off = 0, []
         for time, thing, quantity, value, unit, _, source in rows:
-            # A feed's joules and molecules come from its printed flow, but only its mass can be compared with it.
-            if source.startswith("figure:") and unit not in ("J", "mol"):
+            # A feed's joules and molecules come from its printed flow, but only its mass can be compared with it. The heat of a cooler is
+            # printed itself, as what it takes out in an hour.
+            if source.startswith("figure:") and (quantity == "heat" or unit not in ("J", "mol")):
                 compared += 1
                 known = printed.get(source.removeprefix("figure:"))
-                if known is None or not math.isclose(float(value), known, rel_tol=1e-6):
+                number = -float(value) / step if quantity == "heat" else float(value)
+                if known is None or not math.isclose(number, known, rel_tol=1e-6):
                     off.append([time, thing, quantity, value, known])
         yield "figures", compared > 0 and not off, {"compared": compared, "off": off[:3]}
+        if header["measured"]:
+            off = []
+            for thing, quantity, value, unit, source in header["measured"]:
+                known = printed.get(source.removeprefix("figure:"))
+                if known is None or not math.isclose(float(value), known, rel_tol=1e-6) or quantity not in units:
+                    off.append([thing, quantity, value, known])
+            yield "measured", not off, {"compared": len(header["measured"]), "off": off[:3]}
 
     present = {thing for thing, quantity, *_ in opening if quantity == "enthalpy"}
-    good = len(streams) == len(header["connect"]) and present == set(streams) and ("-", "-") not in streams.values()
-    yield "streams", good, {"streams": len(streams)}
+    good = len(streams) == len(header["connect"]) and ("-", "-") not in streams.values()
+    inside = {name: (start, end) for name, start, end in header["inside"]}
+    if header["cut"]:
+        # Every stream has its place inside the unit, and one that crosses the unit's border does so at the same end there.
+        good = good and len(inside) == len(header["inside"]) and present == set(inside) and set(streams) <= present
+        good = good and all(
+            [place == "-" for place in ends] == [place == "-" for place in streams.get(name, ("in", "in"))]
+            for name, ends in inside.items()
+        )
+    else:
+        good = good and present == set(streams)
+    yield "streams", good, {"streams": len(present)}
     if not good:
         return
 
+    if header["cut"]:
+        yield from tower(header, table, streams, inside, step)
+    else:
+        yield from molecules(header, table, streams, places, step)
+    shares = {hour[2] for hour in header["hour"]}
+    first = {hour[1]: (table[times[0]][hour[1], "mass_flow"], float(hour[2])) for hour in header["hour"][:1]}
+    late = []
+    for (time, stream, share), state in zip(header["hour"], table.values()):
+        flow, usual = first.get(stream, (0, 1.0))
+        if not math.isclose(state[stream, "mass_flow"] * usual, flow * float(share), rel_tol=1e-9):
+            late.append([time, stream, share])
+    yield "changes", len(shares) == len(times) and not late, {"different": len(shares), "off": late[:3]}
+
+
+def molecules(header, table, streams, places, step):
+    """The balances of a file that counts molecules, in exact arithmetic."""
     formulas = {name: {a.split(":")[0]: int(a.split(":")[1]) for a in atoms.split()} for name, atoms in header["component"]}
 
     def atoms(state, stream):
@@ -200,17 +252,87 @@ def check(lines, levels=None, figures=None):
         heaviest = max(heaviest, abs(came / left - 1.0))
         inside += places_off(state, time, formulas)
     yield "elements", not off, {"balances": checked, "off": off[:3]}
-    yield "energy", not joules, {"balances": len(places) * len(times), "off": joules[:3]}
+    yield "energy", not joules, {"balances": len(places) * len(table), "off": joules[:3]}
     yield "mass", heaviest < 1e-9, {"largest_relative_gap": heaviest}
-    yield "places", not inside, {"ends": len(ENDS) * len(times), "off": inside[:3]}
-    shares = {hour[2] for hour in header["hour"]}
-    first = {hour[1]: (table[times[0]][hour[1], "mass_flow"], float(hour[2])) for hour in header["hour"][:1]}
-    late = []
-    for (time, stream, share), state in zip(header["hour"], table.values()):
-        flow, usual = first.get(stream, (0, 1.0))
-        if not math.isclose(state[stream, "mass_flow"] * usual, flow * float(share), rel_tol=1e-9):
-            late.append([time, stream, share])
-    yield "changes", len(shares) == len(times) and not late, {"different": len(shares), "off": late[:3]}
+    yield "places", not inside, {"ends": len(ENDS) * len(table), "off": inside[:3]}
+
+
+def tower(header, table, streams, inside, step):
+    """The balances of a file that weighs cuts: over the unit, and over every tray from its neighbours' flows."""
+    kinds = [cut[0] for cut in header["cut"]] + ["water"]
+    # The place that a tray's liquid falls to and the one that its vapor rises to. None at the ends of a column.
+    below, above = {}, {}
+    for name, count in header["column"]:
+        for k in range(1, int(count) + 1):
+            below[f"{name}.{k}"] = f"{name}.{k + 1}" if k < int(count) else None
+            above[f"{name}.{k}"] = f"{name}.{k - 1}" if k > 1 else None
+    ends = sorted({place for both in inside.values() for place in both} | set(below) - {"-"})
+    ends = [place for place in ends if place != "-"]
+    widest = dict.fromkeys(("cuts", "energy", "mass", "trays", "density"), 0.0)
+    worst = dict.fromkeys(widest)
+    counted = collections.Counter()
+
+    def gap(check, size, *where):
+        counted[check] += 1
+        if not abs(size) <= widest[check]:
+            widest[check], worst[check] = abs(size), where
+
+    for time, exact in table.items():
+        state = {key: float(value) for key, value in exact.items() if value is not None}
+        into = [name for name, both in streams.items() if both[0] == "-"]
+        away = [name for name, both in streams.items() if both[1] == "-"]
+        crude = sum(state[name, "mass_flow"] for name in into) * step
+        warmth = max(abs(state[name, "enthalpy"]) for name in into)
+        for kind in kinds:
+            came, left = (math.fsum(state[name, kind] for name in names) for names in (into, away))
+            gap("cuts", (came - left) / crude, time, kind)
+        came, left = (math.fsum(state[name, "enthalpy"] for name in names) for names in (into, away))
+        units = {place for both in streams.values() for place in both} - {"-"}
+        heat, work = (math.fsum(state[unit, quantity] for unit in units) for quantity in ("heat", "work"))
+        gap("energy", (came + heat - left - work) / warmth, time)
+        parts = math.fsum(n for (name, quantity), n in state.items() if quantity == "heat" and "/" in name)
+        gap("energy", (heat - parts) / warmth, time, "the parts of the heat")
+        for name in inside:
+            kilograms = math.fsum(state[name, kind] for kind in kinds)
+            gap("mass", (state[name, "mass_flow"] * step - kilograms) / crude, time, name)
+
+        # What comes to each place less what leaves it, in kg and J.
+        balance = {place: [[], [state.get((place, "heat"), 0.0)]] for place in ends}
+        fallen = {place: [state[place, "liquid_flow"] * step, state[place, "liquid_enthalpy"]] for place in below}
+        risen = {
+            place: [(state[place, "vapor_flow"] + state[place, "steam_flow"]) * step, state[place, "vapor_enthalpy"]]
+            for place in below
+        }
+        for place in below:
+            for i in (0, 1):
+                balance[place][i] += [-fallen[place][i], -risen[place][i]]
+        for name, (start, end) in inside.items():
+            carried = state[name, "mass_flow"] * step, state[name, "enthalpy"]
+            for i in (0, 1):
+                if end != "-":
+                    balance[end][i].append(carried[i])
+                if start in below:
+                    (risen if state[name, "gas_share"] == 1 else fallen)[start][i] -= carried[i]
+                elif start != "-":
+                    balance[start][i].append(-carried[i])
+        for flows, to in ((fallen, below), (risen, above)):
+            for place, carried in flows.items():
+                for i, whole in ((0, crude), (1, warmth)):
+                    if to[place] is None:
+                        gap("trays", carried[i] / whole, time, place, "what passes the end")
+                    else:
+                        balance[to[place]][i].append(carried[i])
+        for place, (kilograms, joules) in balance.items():
+            gap("trays", math.fsum(kilograms) / crude, time, place, "mass")
+            gap("trays", math.fsum(joules) / warmth, time, place, "heat")
+        for place, quantity in state:
+            if quantity == "vapor_density":
+                kilograms = (state[place, "vapor_flow"] + state[place, "steam_flow"]) * step
+                volume = state[place, "gas_amount"] * GAS_J_MOL_K * state[place, "temperature"] / state[place, "pressure"]
+                gap("density", state[place, quantity] * volume / kilograms - 1.0, time, place)
+    for check, size in widest.items():
+        good = size <= CLOSE
+        yield check, good, {"balances": counted[check], "largest_gap": size, "off": [] if good else [worst[check]]}
 
 
 def places_off(state, time, formulas):
@@ -296,11 +418,26 @@ FAULTS = {
     "mass": ("PSA.1", "mass_flow", 3, lambda x: str(float(x) * 1.0001)),
     "places": ("REFORMER/bed.4@1", "temperature", 3, lambda x: str(float(x) + 1.0)),
 }
+FAULTS_OF_CUTS = {
+    "rows": ("CDU.diesel", "temperature", 4, lambda _: "Pa"),
+    "time": ("CDU.diesel", "temperature", 0, lambda x: str(int(x) + 1)),
+    "order": ("feed.steam", "pressure", 3, lambda _: "300000"),
+    "origins": ("CDU.diesel", "water", 5, lambda _: "printed"),
+    "levels": ("CDU", "work", 5, lambda _: "2"),
+    "figures": ("feed.crude", "temperature", 3, lambda x: str(float(x) + 0.1)),
+    "streams": ("CDU.reflux", "enthalpy", 1, lambda _: "CDU.flux"),
+    "cuts": ("CDU.residue", "cut.30", 3, lambda x: str(float(x) + 0.01)),
+    "energy": ("CDU/condenser", "heat", 3, lambda x: str(float(x) * 1.000001)),
+    "mass": ("CDU.reflux", "mass_flow", 3, lambda x: str(float(x) * 1.000001)),
+    "trays": ("CDU/tray.17", "liquid_flow", 3, lambda x: str(float(x) * 1.000001)),
+    "density": ("CDU/tray.17", "vapor_density", 3, lambda x: str(float(x) * 1.000001)),
+}
 
 
 def self_test(lines, levels, figures):
     passed = True
-    for name, (thing, quantity, column, change) in FAULTS.items():
+    cuts = any(line.startswith("# cut\t") for line in lines)
+    for name, (thing, quantity, column, change) in (FAULTS_OF_CUTS if cuts else FAULTS).items():
         places = [i for i, line in enumerate(lines) if line.split("\t")[1:3] == [thing, quantity]]
         spoiled = list(lines)
         for i in places[-1:] if name in ("rows", "time", "order") else places:
@@ -310,6 +447,11 @@ def self_test(lines, levels, figures):
         found = [known for known, ok, _ in check(spoiled, levels, figures) if not ok]
         say("self-test", name in found, fault=name, found=found)
         passed = passed and name in found
+    if cuts:
+        spoiled = [re.sub(r"^(# measured\tCDU/tray\.42\ttemperature\t).*?\t", r"\g<1>600.15\t", line) for line in lines]
+        found = [known for known, ok, _ in check(spoiled, levels, figures) if not ok]
+        say("self-test", found == ["measured"], fault="measured", found=found)
+        passed = passed and found == ["measured"]
     still = [re.sub(r"^(# hour\t\d+\t[\w.]+\t).*", r"\g<1>1.000", line) for line in lines]
     found = [known for known, ok, _ in check(still, levels, figures) if not ok]
     say("self-test", found == ["changes"], fault="changes", found=found)

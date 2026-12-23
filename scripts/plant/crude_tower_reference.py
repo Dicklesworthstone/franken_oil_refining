@@ -365,11 +365,16 @@ def score():
         print(f"{k:30} plant {plant[k]:6.0f}  tower {found[k]:7.1f} ({d[k]:+6.1f})  guess {guess[k]:7.1f} ({g[k]:+6.1f})")
     print(f"rms, K: temperatures {warm:.1f} against {warm_g:.1f}, 95% points {cut:.1f} against {cut_g:.1f}")
     print(f"residue {base.l[TRAYS] @ base.molar / 1000:.1f} t/h (plant {plant['residue_flow']:.0f}), gas {base.v[0] @ base.molar / 1000:.1f}, Watson factor {base.watson:.3f}")
+    # Steam and oil that rise from a tray between the pumparounds, t/h.
+    rising = lambda w: (w.v[16] @ w.molar + w.steam[16] * WATER) / 1000
+    print(f"vapor on tray 16: {rising(base):.0f} t/h")
     others = {
         "cuts of 30 K": dict(width=30.0), "cuts of 7.5 K": dict(width=7.5), "a smooth boiling curve": dict(smooth=True),
         "efficiency 0.7": dict(efficiency=0.7), "efficiency 0.5": dict(efficiency=0.5),
         "diesel steam 0.8": dict(steam=base.o["steam"] | {"diesel": 0.8}),
         "liquid heat +5%": dict(liquid=1.05), "liquid heat -5%": dict(liquid=0.95), "latent heat +10%": dict(latent=1.1), "latent heat -10%": dict(latent=0.9),
+        # Far beyond the law's stated 10%: what it would take to come near the vapor in the authors' simulation.
+        "latent heat +30%": dict(latent=1.3),
         "pressures absolute": dict(gauge=False),
         "pumparounds +10%": dict(duty={k: 1.1 * v for k, v in base.o["duty"].items()}), "pumparounds -10%": dict(duty={k: 0.9 * v for k, v in base.o["duty"].items()}),
     }
@@ -377,7 +382,7 @@ def score():
         w = Tower(**change)
         w.solve(start if w.c == base.c else None)
         _, a, b = misses(w.numbers(), plant)
-        print(f"{name:24} temperatures {a:5.1f}  95% points {b:5.1f}  residue {w.l[TRAYS] @ w.molar / 1000:.1f}", flush=True)
+        print(f"{name:24} temperatures {a:5.1f}  95% points {b:5.1f}  residue {w.l[TRAYS] @ w.molar / 1000:.1f}  vapor on tray 16 {rising(w):.0f}", flush=True)
 
 
 def main():

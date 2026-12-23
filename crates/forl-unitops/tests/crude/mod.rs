@@ -5,7 +5,7 @@
 //! pressures are above the atmosphere's; the feed enters tray 39, where their computed temperatures jump.
 #![allow(dead_code)]
 
-use crate::plant::{figures, plant};
+use super::plant::{figures, plant};
 use forl_unitops::crude::cuts::{Cuts, vapor_pressure};
 use forl_unitops::crude::tower::{Fractionated, Pumparound, Side, Tower};
 

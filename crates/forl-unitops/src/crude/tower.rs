@@ -91,6 +91,8 @@ pub struct Fractionated {
     pub pumped_kg_h: Vec<f64>,
     /// Vapor in the feed as it enters, kg/h.
     pub flashed_kg_h: f64,
+    /// What the feed brings, J/h above liquid oil at 0 °C.
+    pub feed_j_h: f64,
     /// Heat taken out in the condenser, J/h.
     pub condenser_j_h: f64,
 }
@@ -822,6 +824,7 @@ impl<'a> Stages<'a> {
             reflux_kg_h: share(0) * kg(&flows.liquid[0]),
             pumped_kg_h,
             flashed_kg_h: self.flashed_kg_h,
+            feed_j_h: self.fed_j,
             condenser_j_h,
             stages: (0..n)
                 .map(|i| Stage {

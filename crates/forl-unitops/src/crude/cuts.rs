@@ -13,7 +13,7 @@ const ZERO_K: f64 = 273.15; // numbers: exact
 const BTU_LB: f64 = 2_326.0;
 /// Water at 60 °F, kg/m³, to which specific gravity refers.
 /// numbers: published (National Bureau of Standards Miscellaneous Publication 97, 1929: 8.33722 pounds in a US gallon)
-const WATER_KG_M3: f64 = 999.019;
+pub const WATER_KG_M3: f64 = 999.019;
 /// Cuts end here, °C, and what boils above is one cut that boils here. The law for the molar mass ends at 627 °C.
 /// numbers: published (Processes 11 (2023) 426, eq. 9: 300 to 900 K)
 const LAST_CUT_C: f64 = 600.0;
@@ -85,6 +85,19 @@ pub fn heat(kelvin: f64, gravity: f64) -> Heat {
         vapor: liquid + latent,
         vapor_slope: liquid_slope - 1.8 * BTU_LB * 0.09 / gravity, // numbers: published (the same equation)
     }
+}
+
+/// kg/m³ of a liquid oil at its own temperature, from its density at 60 °F. The law of Standing and Katz at one atmosphere, for light oils.
+/// No range is printed. For an oil of 22 °API it stands 0.2% above the National Bureau of Standards' table of 1937 at 100 °F and 3.4% above
+/// it at 499 °F, where the table ends. The tower does not use it.
+pub fn hot_density(kelvin: f64, kg_m3: f64) -> f64 {
+    const LB_FT3: f64 = 0.453_592_37 / 0.028_316_846_592; // numbers: exact
+    let cold = kg_m3 / LB_FT3;
+    let warmer = 1.8 * kelvin - 520.0; // numbers: published (RSC Advances 10 (2020) 33911, eq. 41, in °R)
+    // numbers: published (the same equation; the print lacks the bracket before 8.1)
+    let first = 0.0133 + 152.4 * det::exp(-2.45 * det::ln(cold));
+    let second = 8.1e-6 - 0.0622 * det::exp(-0.764 * LN_10 * cold); // numbers: published (the same equation)
+    LB_FT3 * (cold - first * warmer + second * warmer * warmer)
 }
 
 /// kg/kmol, from the boiling temperature and the gravity.
