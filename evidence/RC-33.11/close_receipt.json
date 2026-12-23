@@ -1,0 +1,45 @@
+{
+ "all_blockers_closed": true,
+ "bead": "RC-33.11",
+ "blockers": [
+  {
+   "bead": "RC-33.1",
+   "issue": "forl-program-11g.1.22.1",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-33.12",
+   "issue": "forl-program-11g.1.22.12",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-33.2",
+   "issue": "forl-program-11g.1.22.2",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-33.3",
+   "issue": "forl-program-11g.1.22.3",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-33.4",
+   "issue": "forl-program-11g.1.22.4",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-33.7",
+   "issue": "forl-program-11g.1.22.7",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-33.8",
+   "issue": "forl-program-11g.1.22.8",
+   "status": "closed"
+  }
+ ],
+ "head": "3eed382240bdae06f1d1c253e84c543cdce93508",
+ "issue": "forl-program-11g.1.22.11",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-23T11:43:04.800463Z"
+}
