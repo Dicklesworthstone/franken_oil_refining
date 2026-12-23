@@ -1,25 +1,25 @@
-{"ts": "2026-12-23T00:27:44+00:00", "check": "rows", "ok": true, "rows": 36984, "quantities": 66, "two_units": [], "twice": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "time", "ok": true, "hours": 24, "step_s": 3600}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "order", "ok": true, "rows_per_hour": 1541, "empty_values": 24}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "origins", "ok": true, "figure": 69, "invented": 754, "none": 24, "model": 694, "odd": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "levels", "ok": true, "compared": true, "at": {"ABSORBER": "3", "HEADER": "0", "HTGAS": "0", "HTSEP": "0", "HYDROTREATER": "3", "KNOCKOUT": "0", "NAPHTHA": "0", "PSA": "0", "PURGE": "0", "RAWGAS": "0", "REFORMER": "3", "REFSEP": "0", "REFSPLIT": "0", "REGENERATOR": "3", "SMR": "3"}}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "figures", "ok": true, "compared": 864, "off": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "streams", "ok": true, "streams": 28}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "elements", "ok": true, "balances": 1800, "off": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "energy", "ok": true, "balances": 360, "off": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "mass", "ok": true, "largest_relative_gap": 3.807909775493463e-16}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "places", "ok": true, "ends": 120, "off": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "changes", "ok": true, "different": 24, "off": []}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "self-test", "ok": true, "fault": "rows", "found": ["rows"]}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "self-test", "ok": true, "fault": "time", "found": ["time", "order"]}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "self-test", "ok": true, "fault": "order", "found": ["order"]}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "self-test", "ok": true, "fault": "origins", "found": ["origins"]}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "self-test", "ok": true, "fault": "levels", "found": ["levels"]}
-{"ts": "2026-12-23T00:27:44+00:00", "check": "self-test", "ok": true, "fault": "figures", "found": ["figures"]}
-{"ts": "2026-12-23T00:27:45+00:00", "check": "self-test", "ok": true, "fault": "streams", "found": ["streams"]}
-{"ts": "2026-12-23T00:27:45+00:00", "check": "self-test", "ok": true, "fault": "elements", "found": ["elements"]}
-{"ts": "2026-12-23T00:27:45+00:00", "check": "self-test", "ok": true, "fault": "energy", "found": ["energy"]}
-{"ts": "2026-12-23T00:27:45+00:00", "check": "self-test", "ok": true, "fault": "mass", "found": ["mass"]}
-{"ts": "2026-12-23T00:27:45+00:00", "check": "self-test", "ok": true, "fault": "places", "found": ["places"]}
-{"ts": "2026-12-23T00:27:46+00:00", "check": "self-test", "ok": true, "fault": "changes", "found": ["changes"]}
-{"ts": "2026-12-23T00:27:46+00:00", "check": "digest", "ok": true, "blake3": "a25e4aa498790024ba66752c983b5de1e39d95207731ac4afa09a52dfdfcd549", "bytes": 2855704}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "rows", "ok": true, "rows": 38088, "quantities": 68, "two_units": [], "twice": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "time", "ok": true, "hours": 24, "step_s": 3600}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "order", "ok": true, "rows_per_hour": 1587, "empty_values": 24}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "origins", "ok": true, "figure": 70, "invented": 754, "none": 24, "model": 739, "odd": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "levels", "ok": true, "compared": true, "at": {"ABSORBER": "3", "HEADER": "0", "HTGAS": "0", "HTSEP": "0", "HYDROTREATER": "3", "KNOCKOUT": "0", "NAPHTHA": "0", "PSA": "0", "PURGE": "0", "RAWGAS": "0", "REFORMER": "3", "REFSEP": "0", "REFSPLIT": "0", "REGENERATOR": "3", "SMR": "3"}}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "figures", "ok": true, "compared": 888, "off": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "streams", "ok": true, "streams": 28}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "elements", "ok": true, "balances": 1800, "off": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "energy", "ok": true, "balances": 360, "off": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "mass", "ok": true, "largest_relative_gap": 3.807909775493463e-16}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "places", "ok": true, "ends": 120, "off": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "changes", "ok": true, "different": 24, "off": []}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "self-test", "ok": true, "fault": "rows", "found": ["rows"]}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "self-test", "ok": true, "fault": "time", "found": ["time", "order"]}
+{"ts": "2026-12-23T03:43:00+00:00", "check": "self-test", "ok": true, "fault": "order", "found": ["order"]}
+{"ts": "2026-12-23T03:43:01+00:00", "check": "self-test", "ok": true, "fault": "origins", "found": ["origins"]}
+{"ts": "2026-12-23T03:43:01+00:00", "check": "self-test", "ok": true, "fault": "levels", "found": ["levels"]}
+{"ts": "2026-12-23T03:43:01+00:00", "check": "self-test", "ok": true, "fault": "figures", "found": ["figures"]}
+{"ts": "2026-12-23T03:43:01+00:00", "check": "self-test", "ok": true, "fault": "streams", "found": ["streams"]}
+{"ts": "2026-12-23T03:43:01+00:00", "check": "self-test", "ok": true, "fault": "elements", "found": ["elements"]}
+{"ts": "2026-12-23T03:43:01+00:00", "check": "self-test", "ok": true, "fault": "energy", "found": ["energy"]}
+{"ts": "2026-12-23T03:43:02+00:00", "check": "self-test", "ok": true, "fault": "mass", "found": ["mass"]}
+{"ts": "2026-12-23T03:43:02+00:00", "check": "self-test", "ok": true, "fault": "places", "found": ["places"]}
+{"ts": "2026-12-23T03:43:02+00:00", "check": "self-test", "ok": true, "fault": "changes", "found": ["changes"]}
+{"ts": "2026-12-23T03:43:02+00:00", "check": "digest", "ok": true, "blake3": "9bca56080c55f42042b057fe7da81d59acdf6e8ba5c6f494895313e017582586", "bytes": 2954884}

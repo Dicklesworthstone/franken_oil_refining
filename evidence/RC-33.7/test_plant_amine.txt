@@ -1,7 +1,7 @@
 # command: cargo test -p forl-unitops --test plant_amine
-# revision: df12ff284c8204ac26c30ac7c3a74d9f1c6932dc; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+# revision: ad10b4ed323112f9270c4e87365dd9ec4f3ee568; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
    Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
-    Finished `test` profile [optimized + debuginfo] target(s) in 1.00s
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.01s
      Running tests/plant_amine.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/64cf35075bca583e/out/plant_amine-64cf35075bca583e)
 
 running 13 tests
@@ -109,5 +109,5 @@ ok
 test units_that_cannot_work_are_refused ... forty times the gas: temperature_k 289.4020926889667 outside [298, 409]
 ok
 
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
 

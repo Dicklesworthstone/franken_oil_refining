@@ -1,0 +1,29 @@
+# command: scripts/e2e/rc_33_slow_state.sh OUT
+# revision: ad10b4ed323112f9270c4e87365dd9ec4f3ee568; host: aarch64-apple-darwin; release profile
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `release` profile [optimized] target(s) in 1.66s
+PREHEAT-E05   deposit              first     0.0000  last     1.7315  lowest     0.0000  highest     1.7315 m2 K/kW  halved 0.001294
+PREHEAT-E05   duty                 first     9.5343  last     8.9503  lowest     8.9503  highest    12.4221 MW       halved 0.001266
+PREHEAT-E05   lost_duty            first     0.0000  last     1.9770  lowest     0.0000  highest     1.9770 MW       halved 0.001266
+PREHEAT-E05   crude_out            first   233.2328  last   243.1565  lowest   232.3353  highest   246.9974 degC     halved 0.005700
+PREHEAT-E02   deposit              first     0.0000  last     2.4601  lowest     0.0000  highest     2.4601 m2 K/kW  halved 0.001788
+PREHEAT-E02   duty                 first     9.1527  last     5.8824  lowest     5.8824  highest     9.1527 MW       halved 0.001389
+PREHEAT-E02   lost_duty            first     0.0000  last     1.7900  lowest     0.0000  highest     1.8281 MW       halved 0.001388
+PREHEAT-E02   crude_out            first   240.7652  last   218.3467  lowest   217.6708  highest   240.7652 degC     halved 0.006674
+COKE-DRUM-A   wall_lowest          first    54.1544  last   143.0124  lowest    42.6037  highest   143.0124 degC     halved 0.719656
+COKE-DRUM-A   wall_highest         first   395.8462  last   395.8462  lowest   229.8214  highest   395.8462 degC     halved 0.302519
+COKE-DRUM-A   fastest_cooling      first     6.7681  last     0.7535  lowest     0.7535  highest     6.7681 K/min    halved 0.566113
+COKE-DRUM-A   heat_to_air          first    95.5392  last   104.6442  lowest    52.5115  highest   104.6442 MJ/m2    halved 0.010300
+COKE-DRUM-A   coke_heat_to_quench  first   468.6902  last     0.0000  lowest     0.0000  highest   468.6902 MJ/m2    halved 0.002184
+COKE-DRUM-B   wall_lowest          first    42.6037  last    42.6037  lowest    42.6037  highest    98.7288 degC     halved 0.503727
+COKE-DRUM-B   wall_highest         first   395.8462  last   395.3576  lowest   245.4870  highest   395.8462 degC     halved 0.223041
+COKE-DRUM-B   fastest_cooling      first    12.0758  last     6.7681  lowest     0.7535  highest    12.0758 K/min    halved 1.027662
+COKE-DRUM-B   heat_to_air          first    78.2767  last    55.3831  lowest    54.1309  highest   103.9473 MJ/m2    halved 0.010046
+COKE-DRUM-B   coke_heat_to_quench  first   487.4313  last   468.6902  lowest     0.0000  highest   487.4313 MJ/m2    halved 0.008447
+HYDROTREATER  activity             first     1.0000  last     0.9507  lowest     0.9507  highest     1.0000 new      halved 0.000000
+HYDROTREATER  inlet                first   345.0000  last   346.8167  lowest   345.0000  highest   346.8167 degC     halved 0.000000
+HYDROTREATER  bed_average          first   357.4390  last   359.2464  lowest   357.4390  highest   359.2464 degC     halved 0.000000
+HYDROTREATER  sulfur_left          first  2013.5699  last  2013.5699  lowest  2013.5699  highest  2013.5699 ppmw     halved 0.000000
+1992 lines; balances closed: 259927 in whole steps, 519578 in half steps
+169 rows, largest difference 5.8e-07 of the value
+# exit: 0
