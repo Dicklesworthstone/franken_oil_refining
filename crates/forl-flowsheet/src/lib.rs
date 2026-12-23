@@ -6,6 +6,7 @@
 
 mod audit;
 mod boundary;
+pub mod cooling_tower;
 mod envelope;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;

@@ -20,6 +20,8 @@ Provisional K1 bridge: declared-reference extensive enthalpy terms, and property
 
 `records` is the one heat law of a network (RC-33.12). A `HeatRecord` is a nine-term NASA polynomial with its heat of formation, or a heat capacity that rises along a line. `GasData::record` gives FrankenSim's gases; `hydrogen_sulfide`, `sulfur_dioxide`, `liquid_water` and `liquid` give NASA's CEA records of hydrogen sulfide (from 300 K), sulfur dioxide (300 to 1000 K), water and the hydrocarbon lumps as liquids (300 to 380 K); `naphtha::vapor` gives the lumps as gases. `bound_in_fuel` prices the elements of an oil that has no molecular formula, from the heating-value law of Channiwala and Parikh. `caloric::CaloricCard::from_records` puts them on one reference for the ledger, and `CaloricPackage::temperature` finds the temperature that an enthalpy belongs to, within 1e-10 K. A search that does not end refuses 107. (Until RC-33.7 it could be off by 7e-8 K and gave an unfinished answer without a word. A bed that heats itself went back and forth between two such answers, and the refinery refused some amounts of diesel.) Outside a record's range everything refuses 106. `tests/records.rs` compares the records with a copy of NASA's rows, and `scripts/plant/heat_records.py --check` that copy with NASA's file.
 
+`moist_air` gives air with its water at one pressure from 50 to 110 kPa and from 0.01 to 100 °C: the water it can hold, its enthalpy with vapor or mist, its wet bulb, and what drives heat and vapor out of water into it (RC-33.34). Saturation is `water`'s, the heats are those of `records`, and enthalpies count from liquid water at 0 °C. The four gases of dry air keep their heat capacity below the 300 or 200 K where their records begin. The gas is ideal. `Fill` is the transfer law of a cooling tower with its two numbers from the caller. Outside its range everything refuses 106, and a search that does not end 107. `forl-flowsheet`'s test `cooling_tower` holds it against a second calculation from NASA's records, which agrees on 132 wet bulbs within 0.008 K.
+
 BD-109 stays open: the Peng-Robinson flash, the PH flash, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
 
     cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records
@@ -39,6 +41,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/moist_air.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

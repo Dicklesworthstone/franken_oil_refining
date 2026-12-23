@@ -2513,3 +2513,22 @@ stack/coker-2022	dry_flow_3	3.04E+06	scf/h	measured	detroit-2022-11-28	11
 stack/coker-2022	water_3	12.22	%	measured	detroit-2022-11-28	11
 stack/coker-2022	carbon_dioxide_3	9.53	%	measured	detroit-2022-11-28	11
 stack/coker-2022	firing_rate_3	258.32	1e6 Btu/h	measured	detroit-2022-11-28	image 11
+tower/almeria	air_square	-0.0014	kg/s per %², as printed	correlation	almeria-tower-2024	-
+tower/almeria	air_linear	0.1743	kg/s per %, as printed	correlation	almeria-tower-2024	-
+tower/almeria	air_constant	-0.7251	kg/s	correlation	almeria-tower-2024	-
+tower/almeria	elevation	503.0	m	measured	pangaea-980085	-
+tower/almeria	poppe_cold_mape	0.87	%	derived by the authors	serrano-2024	-
+tower/almeria	poppe_consumed_mape	3.74	%	derived by the authors	serrano-2024	-
+tower/almeria	network_cold_mape	1.82	%	derived by the authors	serrano-2024	-
+tower/almeria	network_consumed_mape	5.21	%	derived by the authors	serrano-2024	-
+air/nws	sea_level_pressure	1013.25	mbar	correlation	nws-pressure-altitude	1
+air/nws	pressure_exponent	0.190284	1	correlation	nws-pressure-altitude	1
+air/nws	pressure_altitude	145366.45	ft	correlation	nws-pressure-altitude	1
+air/bosnjakovic	lewis_base	0,865	1	correlation	erens-dreyer-1989	image 8
+air/bosnjakovic	lewis_humidity	0,622	kg/kg	correlation	erens-dreyer-1989	image 8
+air/nasa	molar_mass	28.9651159	g/mol	correlation	nasa-cea	-
+air/nasa	water_molar_mass	18.0152800	g/mol	correlation	nasa-cea	-
+air/nasa	nitrogen	78.084	mol%	correlation	nasa-cea	-
+air/nasa	oxygen	20.9476	mol%	correlation	nasa-cea	-
+air/nasa	argon	.9365	mol%	correlation	nasa-cea	-
+air/nasa	carbon_dioxide	.0319	mol%	correlation	nasa-cea	-

@@ -386,6 +386,26 @@ drop in the beds, and a catalyst that stops short of rest.
     cargo test --locked -p forl-flowsheet --test hydrogen_plant -- --nocapture
     scripts/e2e/rc_33_hydrogen_plant.sh OUT
 
+## A cooling tower (RC-33.34)
+
+`src/cooling_tower.rs` gives the cold water, the evaporated water and the air that leaves, from the warm water, the weather, both flows and two numbers of the fill. The equations are
+Poppe's, over the water's temperature, with `forl_thermo_bridge::moist_air` for the properties. At every height the air has what the water lost, so water and heat balance to rounding.
+
+- **`ALMERIA`** is the fill of one pilot tower, fitted to sixteen of its points. It holds for no other tower.
+- **Not covered:** drift, blowdown, ice, rain below the fill, wind, and the fan's own work. The caller gives the air's flow.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A flow or the fill's number is not positive, or its exponent is not finite |
+| `NothingToCool` | 106 | The water comes no warmer than the air's wet bulb |
+| `Gas(OutsideDomain)` | 106 | Below 0.01 °C, above 100 °C or near the boiling point at that pressure, a relative humidity outside 0 to 1, or air so cold and dry that its wet bulb is ice |
+| `Gas(NoConvergence)` | 107 | The search does not end |
+
+`tests/cooling_tower.rs` holds it against 114 measured points that were foretold before they were read. `docs/twin.md` has the results. `scripts/plant/cooling_tower_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture
+    scripts/e2e/rc_33_cooling_tower.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1231,6 +1251,7 @@ domain. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
+  { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },

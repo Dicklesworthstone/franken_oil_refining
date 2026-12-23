@@ -204,6 +204,7 @@ pub mod flash;
 
 pub mod gas;
 
+pub mod moist_air;
 pub mod naphtha;
 
 pub mod records;

@@ -120,6 +120,22 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         used.insert(source);
     }
     assert_eq!(tests.len(), 23);
+    // The points of a cooling tower, which `cooling_tower` in forl-flowsheet reads. Its first file repeats those of the third, and the second one of them.
+    let points = include_str!("../../../tests/fixtures/plant/cooling_tower_runs.tsv");
+    let points: Vec<Vec<_>> = points
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let numbers = |row: &[&'static str]| row[3..].to_vec();
+    let by_name: std::collections::BTreeMap<_, _> = points
+        .iter()
+        .map(|row| (format!("{}:{}", row[0], row[1]), numbers(row)))
+        .collect();
+    assert_eq!((points.len(), by_name.len()), (165, 165));
+    let doubled: Vec<_> = points.iter().filter(|row| row[2] != "-").collect();
+    assert_eq!(doubled.len(), 18);
+    assert!(doubled.iter().all(|row| by_name[row[2]] == numbers(row)));
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

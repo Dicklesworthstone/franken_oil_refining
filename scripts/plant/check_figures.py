@@ -15,6 +15,7 @@ import argparse
 import csv
 import hashlib
 import re
+import struct
 import subprocess
 import sys
 import zipfile
@@ -25,6 +26,7 @@ HERE = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
 RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv, and of the rows B of hydrocracker_runs.tsv
+TOWER = "almeria-tower-2024"  # the source of cooling_tower_runs.tsv
 OLDER = "georgiev-2023"  # the source of its rows A
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
@@ -43,9 +45,9 @@ def fetch(source, folder):
 
 def pages(path):
     data = path.read_bytes()
-    if data.startswith(b"PK"):  # a supplement: one document in an archive
+    if data.startswith(b"PK"):  # a supplement: one document in an archive, or a dataset and its description
         with zipfile.ZipFile(path) as archive:
-            data = archive.read(next(n for n in archive.namelist() if n.endswith(".pdf")))
+            data = archive.read(next(n for end in (".pdf", "README.md") for n in archive.namelist() if n.endswith(end)))
     if data.startswith(b"%PDF"):
         return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
     text = data.decode("utf-8")
@@ -187,10 +189,21 @@ def main():
         blended += len(cells)
         if not any(" ".join(re.sub(r"(\d)-(\d)", r"\1 - \2", line).replace("°С", " ").split()).endswith(" ".join(tail)) for line in lines):
             wrong.append(f"crude blend, {row['quantity']} {row['cut']}: {' '.join(tail)} is not the end of a line")
+    # The points of a cooling tower stand in their archive as columns of 32-bit numbers, one file for each campaign.
+    tower, towers = table("cooling_tower_runs.tsv"), 0
+    if TOWER in text:
+        with zipfile.ZipFile(asked.papers / TOWER) as archive:
+            for campaign in dict.fromkeys(row["campaign"] for row in tower):
+                own = [row for row in tower if row["campaign"] == campaign]
+                data = archive.read(next(n for n in archive.namelist() if n.endswith(f"/{campaign}.nc")))
+                for column in list(own[0])[3:]:
+                    towers += len(own)
+                    if struct.pack(f"<{len(own)}f", *(float(row[column]) for row in own)) not in data:
+                        wrong.append(f"cooling tower {campaign} {column}: not the archive's numbers")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of a cooling tower's points, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 
