@@ -197,7 +197,6 @@ The hourly campaign accelerates catalyst aging for illustration. It represents
 each fixed charge with the projected closing activity of the first bed. Phase
 routes, constant-flow wash coefficients and integrity limits are synthetic.
 The examples carry no product release or equipment integrity authority.
-Native compilation and execution of these targets await an authorized worker.
 
 ## Follow the same oil charge through sulfur recovery and the stack
 

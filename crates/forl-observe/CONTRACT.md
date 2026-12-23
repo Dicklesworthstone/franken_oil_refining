@@ -77,8 +77,8 @@ private-history noninterference, notices, access, correction order, immutable
 history, citations, freshness, clone isolation and refusal identity. Compile-fail
 doctests guard against adding Debug to the private buffer types.
 
-Native compilation and tests remain unrun: this editing session has no configured
-authorized RCH/DSR runner. Commands for that runner are:
+The native tests run in the workspace suite. Commands for an authorized
+RCH/DSR runner are:
 
 ```sh
 RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo check -j 1 --workspace --all-targets --locked

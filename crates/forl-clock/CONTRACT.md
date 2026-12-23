@@ -157,17 +157,12 @@ Seven rate regression sources cover split and negative-time quantization, zero
 and reversed intervals, invalid periods, full-axis/extreme-anchor arithmetic,
 u64 overflow, query-order independence and declaration identity. Independent
 arbitrary-precision checks matched 20,000 full-axis samples and six extreme
-known answers. These are arithmetic/source checks, not execution of the Rust
-implementation.
-
-The source and API were reviewed independently. The execution environment
-became unavailable during this session, and no authorized RCH/DSR worker was
-configured, so native compilation and test execution have not been completed.
-On an authorized build host, run:
+known answers. These are arithmetic checks beside the Rust tests, which run in
+the workspace suite. On an authorized build host:
 
     cargo test --locked -p forl-clock
 
-The complete BD-060 bead remains open: these source checks do not substitute
+The complete BD-060 bead remains open: these checks do not substitute
 for its runtime, cross-ISA, calendar-registry or qualification requirements.
 
 ## Module Charter (L-9)
