@@ -10,82 +10,17 @@ mod plant;
 
 #[path = "support/fcc.rs"]
 mod fcc_support;
+#[allow(dead_code)]
+#[path = "support/pashikanti.rs"]
+mod pashikanti;
 
 use forl_unitops::fcc::*;
-
-const CONTACT_S: f64 = 3.0;
-
-fn at(quantity: &str) -> f64 {
-    plant::plant("cracker/pashikanti", quantity)
-}
-
-fn kelvin(quantity: &str) -> f64 {
-    at(quantity) + 273.15
-}
+use pashikanti::*;
 
 /// The average of the first plant's four points.
 fn first(quantity: &str) -> f64 {
     let of = |p: usize| plant::plant(&format!("cracker/ali-rohani-{p}"), quantity);
     (1..=4).map(of).sum::<f64>() / 4.0
-}
-
-/// The average of the second plant's six other days, and how far the furthest of them is from it.
-fn days(quantity: &str) -> [f64; 2] {
-    let all =
-        [1, 2, 3, 4, 5, 6].map(|d| plant::plant(&format!("cracker/pashikanti-day-{d}"), quantity));
-    let mean = all.iter().sum::<f64>() / 6.0;
-    [
-        mean,
-        all.iter().map(|v| (v - mean).abs()).fold(0.0, f64::max),
-    ]
-}
-
-/// Nitrogen, carbon monoxide and carbon dioxide in the dry and the sour gas, kmol/h: what the catalyst carried over.
-fn carried() -> [f64; 3] {
-    const MOLAR: [(&str, f64); 15] = [
-        ("n2", 28.014),
-        ("co", 28.010),
-        ("co2", 44.009),
-        ("h2s", 34.08),
-        ("h2", 2.016),
-        ("c1", 16.043),
-        ("c2", 30.07),
-        ("c2=", 28.054),
-        ("c3", 44.097),
-        ("c3=", 42.081),
-        ("nc4", 58.123),
-        ("ic4", 58.123),
-        ("ic4=", 56.108),
-        ("c2-c5=", 70.134),
-        ("t2-c5=", 70.134),
-    ];
-    let printed = |stream: &str, gas: &str| {
-        plant::figures()
-            .into_iter()
-            .find(|f| f.case == "cracker/pashikanti" && f.quantity == format!("{stream}_{gas}"))
-            .map_or(0.0, |f| f.value())
-    };
-    ["n2", "co", "co2"].map(|gas| {
-        ["dry_gas", "sour_gas"]
-            .map(|stream| {
-                let mean: f64 = MOLAR.iter().map(|(g, m)| printed(stream, g) * m).sum();
-                at(&format!("{stream}_flow")) / mean * printed(stream, gas)
-            })
-            .iter()
-            .sum()
-    })
-}
-
-/// Percent of the feed that is neither light cycle oil nor bottoms.
-fn conversion() -> f64 {
-    100.0 - 100.0 * (at("light_cycle_oil_flow") + at("bottoms_flow")) / at("feed_flow")
-}
-
-/// All gas that the plant weighed, less the flue gas that came over with the catalyst, in percent of the feed.
-fn gas() -> f64 {
-    let [n2, co, co2] = carried();
-    let flue = n2 * 28.014 + co * 28.010 + co2 * 44.009;
-    100.0 * (at("dry_gas_flow") + at("sour_gas_flow") + at("lpg_flow") - flue) / at("feed_flow")
 }
 
 /// One row of the second calculation.
@@ -125,51 +60,11 @@ fn rows() -> Vec<Row> {
 }
 
 fn card(row: &Row) -> FccL1Card {
-    let (co_to_co2_ratio, excess_o2_frac) = (row.co_to_co2, row.dry_o2);
-    FccL1Card {
-        kinetics: FourLumpKinetics {
-            activity: row.activity_seconds / CONTACT_S,
-            ..FourLumpKinetics::default()
-        },
-        mode: if row.dry_o2 > 0.0 {
-            RegeneratorMode::FullBurn {
-                co_to_co2_ratio,
-                excess_o2_frac,
-            }
-        } else {
-            RegeneratorMode::PartialBurn { co_to_co2_ratio }
-        },
-        t_rg_min_k: 850.0,
-        t_rg_max_k: 1_250.0,
-        ..FccL1Card::default()
-    }
-}
-
-fn input(cooler_kw: f64) -> FccStepInput {
-    let oil = at("feed_flow") / 3600.0;
-    let umol =
-        |mass_fraction: f64, kg_per_kmol: f64| (oil * mass_fraction / kg_per_kmol * 1e9) as i128;
-    // The stripper's steam cools the catalyst on its way to the regenerator.
-    let stripping = at("stripping_steam") / 3600.0
-        * FccL1Card::default().cp_steam_kj_kg_k
-        * (at("outlet_temperature") - at("steam_temperature"));
-    FccStepInput {
-        steam_kg_s: at("riser_steam") / 3600.0,
-        steam_inlet_k: kelvin("steam_temperature"),
-        rot_k: kelvin("outlet_temperature"),
-        oil_inlet_k: kelvin("feed_temperature"),
-        contact: RiserContact::Seconds(CONTACT_S),
-        air_inlet_k: kelvin("air_temperature"),
-        cat_cooler_kw: stripping + cooler_kw,
-        step_seconds: 1.0,
-        // Carbon and hydrogen are not printed. They set only the feed's weight here.
-        feed_c_umol: umol(0.88, 12.011),
-        feed_h_umol: umol(0.12, 1.008),
-        feed_s_umol: 0,
-        feed_n_umol: 0,
-        s_to_coke_frac: 0.0,
-        n_to_coke_frac: 0.0,
-    }
+    let kinetics = FourLumpKinetics {
+        activity: row.activity_seconds / CONTACT_S,
+        ..FourLumpKinetics::default()
+    };
+    pashikanti::card(kinetics, row.co_to_co2, row.dry_o2)
 }
 
 /// What the plant's own numbers say before any model is asked.
@@ -191,32 +86,18 @@ fn the_plants_weights_leave_more_than_its_coke() {
     assert!((100.0 - weighed - 9.45).abs() < 0.01);
     assert!(100.0 - weighed > coke + 3.0 * spread);
     for d in 1..=6 {
-        let of = |q: &str| plant::plant(&format!("cracker/pashikanti-day-{d}"), q);
         let sum: f64 = ["gasoline", "diesel", "lpg", "dry_gas", "slurry", "coke"]
             .iter()
-            .map(|q| of(q))
+            .map(|q| on_day(d, q))
             .sum();
         assert!((sum - 100.0).abs() < 0.15, "day {d}: {sum}");
     }
 }
 
-/// Gasoline, gas and coke, percent of the feed. The coke is the average of six other days, since the plant's weights give none.
-fn truth() -> [f64; 3] {
-    [
-        100.0 * at("naphtha_flow") / at("feed_flow"),
-        gas(),
-        days("coke")[0],
-    ]
-}
-
-/// The same three, copied from the first plant. It prints no gas, so gas is the rest of the second plant's conversion.
+/// Gasoline, gas and coke, copied from the first plant. It prints no gas, so gas is the rest of the second plant's conversion.
 fn copy() -> [f64; 3] {
     let (gasoline, coke) = (first("gasoline"), first("coke"));
     [gasoline, conversion() - gasoline - coke, coke]
-}
-
-fn percent(y: FourLumpYields) -> [f64; 3] {
-    [y.gasoline, y.gas, y.coke].map(|v| 100.0 * v)
 }
 
 /// The riser is the same at all six beds. The coupled card gives the same bed and circulation where its search reaches, up to 1250 K,
@@ -224,13 +105,7 @@ fn percent(y: FourLumpYields) -> [f64; 3] {
 #[test]
 fn an_independent_solver_gives_the_same_cracker() {
     let weights = fcc_support::atomic_weights();
-    let feed = RiserFeed {
-        oil_kg_s: at("feed_flow") / 3600.0,
-        oil_k: kelvin("feed_temperature"),
-        steam_kg_s: at("riser_steam") / 3600.0,
-        steam_k: kelvin("steam_temperature"),
-        contact: RiserContact::Seconds(CONTACT_S),
-    };
+    let feed = feed();
     let (mut solved, mut refused) = (0, 0);
     for row in rows() {
         let card = card(&row);
@@ -313,8 +188,8 @@ fn the_first_plants_factors_do_not_carry_over() {
 }
 
 /// Looked at after the rule had failed. With the bed at the plant's temperature, the regenerator's heat asks for as much coke
-/// as the plant made on its other days. So the riser's coke is wrong and not the regenerator's heat. Less coke would not mend
-/// the gasoline: the riser turns too little oil into gas.
+/// as the plant made on its other days. So the fault seems to lie in the riser, as far as the assumed hydrogen in the coke and
+/// the assumed heat loss can be trusted. Less coke would not mend the gasoline: the riser turns too little oil into gas.
 #[test]
 fn the_fault_is_in_the_riser() {
     let [coke, spread] = days("coke");

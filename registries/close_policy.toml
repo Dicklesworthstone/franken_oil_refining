@@ -220,6 +220,11 @@ tests = ["forl-unitops/plant_crude_width"]
 bead = "RC-33.17"
 tests = ["forl-unitops/plant_cracker_second"]
 
+# RC-33.18 names the test that judges a gas factor for the cracker on three plants.
+[[target_override]]
+bead = "RC-33.18"
+tests = ["forl-unitops/plant_cracker_gas"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

@@ -1321,3 +1321,42 @@ cracker/pashikanti-day-6	lpg	20.2	wt% feed	measured	pashikanti-2011	76
 cracker/pashikanti-day-6	dry_gas	4.4	wt% feed	measured	pashikanti-2011	76
 cracker/pashikanti-day-6	slurry	4.0	wt% feed	measured	pashikanti-2011	76
 cracker/pashikanti-day-6	coke	5.6	wt% feed	measured	pashikanti-2011	76
+cracker/khartoum	riser_height	47.1	m	measured	john-2019	7
+cracker/khartoum	riser_diameter	1.36	m	measured	john-2019	7
+cracker/khartoum	feed_temperature	478.15	K	measured	john-2019	33
+cracker/khartoum	catalyst_temperature	905	K	measured	john-2019	33
+cracker/khartoum	feed_flow	62.5	kg/s	measured	john-2019	33
+cracker/khartoum	catalyst_flow	400.32	kg/s	measured	john-2019	33
+cracker/khartoum	outlet_temperature	773.2	K	measured	john-2019	33
+cracker/khartoum	gas_oil	0.0478	kg/kg feed	measured	john-2019	33
+cracker/khartoum	diesel	0.1857	kg/kg feed	measured	john-2019	33
+cracker/khartoum	gasoline	0.4731	kg/kg feed	measured	john-2019	33
+cracker/khartoum	lpg	0.1518	kg/kg feed	measured	john-2019	33
+cracker/khartoum	dry_gas	0.0483	kg/kg feed	measured	john-2019	33
+cracker/khartoum	coke	0.0891	kg/kg feed	measured	john-2019	33
+cracker/khartoum	authors_outlet_temperature	735.3	K	fitted by the authors	john-2019	33
+cracker/khartoum	authors_gas_oil	0.0346	kg/kg feed	fitted by the authors	john-2019	33
+cracker/khartoum	authors_diesel	0.1842	kg/kg feed	fitted by the authors	john-2019	33
+cracker/khartoum	authors_gasoline	0.4863	kg/kg feed	fitted by the authors	john-2019	33
+cracker/khartoum	authors_lpg	0.1577	kg/kg feed	fitted by the authors	john-2019	33
+cracker/khartoum	authors_dry_gas	0.0497	kg/kg feed	fitted by the authors	john-2019	33
+cracker/khartoum	authors_coke	0.0876	kg/kg feed	fitted by the authors	john-2019	33
+cracker/port-harcourt	feed_flow	244090	kg/h	design	dagde-2025	3
+cracker/port-harcourt	fuel_gas_flow	13180	kg/h	design	dagde-2025	3
+cracker/port-harcourt	c3_flow	15388	kg/h	design	dagde-2025	3
+cracker/port-harcourt	c4_flow	26118	kg/h	design	dagde-2025	3
+cracker/port-harcourt	gasoline_flow	112037	kg/h	design	dagde-2025	3
+cracker/port-harcourt	light_cycle_oil_flow	43448	kg/h	design	dagde-2025	3
+cracker/port-harcourt	bottoms_flow	21480	kg/h	design	dagde-2025	3
+cracker/port-harcourt	coke_flow	12448	kg/h	design	dagde-2025	3
+cracker/port-harcourt	catalyst_flow	1,729,750	kg/h	design	dagde-2025	4
+cracker/port-harcourt	riser_height	22.900	m	design	dagde-2025	4
+cracker/port-harcourt	riser_diameter	2.900	m	design	dagde-2025	4
+cracker/port-harcourt	feed_temperature	505	K	design	dagde-2025	5
+cracker/port-harcourt	riser_steam	1,225	kg/h	design	dagde-2025	5
+cracker/port-harcourt	stripping_steam	2,915	kg/h	design	dagde-2025	5
+cracker/port-harcourt	inlet_pressure	1.76	kg/cm2	design	dagde-2025	5
+cracker/port-harcourt	outlet_temperature	797	K	design	dagde-2025	6
+cracker/port-harcourt	bed_temperature	1017	K	design	dagde-2025	6
+cracker/port-harcourt	flue_gas_o2	3	mol%	design	dagde-2025	6
+cracker/port-harcourt	flue_gas_co2	16	mol%	design	dagde-2025	6

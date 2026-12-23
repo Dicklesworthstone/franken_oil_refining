@@ -340,6 +340,61 @@ fn factors_fitted_on_some_points_predict_the_others() {
     );
 }
 
+/// RC-33.18, part 4. This plant prints no gas. With the gas factor of the unit in the Asia-Pacific region, activity and coke are fitted
+/// again on one point at a time and judged on the other three. Gasoline is missed by less than without it, so the factor does no harm
+/// here. It is not adopted all the same: it fails between other plants (`plant_cracker_gas`).
+#[test]
+fn another_plants_gas_factor_does_no_harm() {
+    let table = include_str!("../../../tests/fixtures/plant/cracker_gas_reference.tsv");
+    let second = |case: &str, quantity: &str| -> f64 {
+        let row = format!("{case}\t{quantity}\t");
+        let mut found = table.lines().filter_map(|line| line.strip_prefix(&row));
+        found.next().unwrap().parse().unwrap()
+    };
+    let points = points();
+    // The mean misses at the other three points, for each point that was fitted: gasoline wt%, coke wt%, outlet K.
+    let [without, with] = ["printed", "B"].map(|name| {
+        let mut base = printed();
+        if name == "B" {
+            base.frequency_per_s[1] *= second("own-B", "gas_factor");
+        }
+        POINTS.map(|p| {
+            let k = fit(base, &[&points[p - 1]]);
+            let case = format!("first-{name}-{p}");
+            assert!((k.activity / second(&case, "activity") - 1.0).abs() < 0.005);
+            assert!((k.coke / second(&case, "coke_factor") - 1.0).abs() < 0.005);
+            let others = POINTS.iter().filter(|q| **q != p);
+            mean_size(&others.map(|q| miss(k, &points[q - 1])).collect::<Vec<_>>())
+        })
+    });
+    let misses = [
+        ("gasoline_miss", 0.05),
+        ("coke_miss", 0.02),
+        ("outlet_miss", 0.3),
+    ];
+    for (p, (without, with)) in POINTS.iter().zip(without.iter().zip(&with)) {
+        for (i, (quantity, near)) in misses.into_iter().enumerate() {
+            let [before, after] =
+                ["printed", "B"].map(|name| second(&format!("first-{name}-{p}"), quantity));
+            println!(
+                "number 4 fitted-on-{p} A {quantity} - {:.2} {:.2} {after:.2}",
+                with[i], without[i]
+            );
+            assert!(
+                (without[i] - before).abs() < near && (with[i] - after).abs() < near,
+                "{p} {quantity}"
+            );
+        }
+    }
+    let gasoline = |means: [[f64; 3]; 4]| means.iter().map(|m| m[0]).sum::<f64>() / 4.0;
+    println!(
+        "gasoline, mean of all twelve: {:.2} with the factor, {:.2} without",
+        gasoline(with),
+        gasoline(without)
+    );
+    assert!(gasoline(with) <= gasoline(without));
+}
+
 /// The coupled solve at the plant's feed, steam and riser outlet. The paper prints neither how the coke burned, nor the air
 /// temperature, nor any other heat leaving the regenerator, so the regenerator's temperature cannot be a check. It is given:
 /// the test finds the cooling that brings the card to it. The circulation that follows is a check, since nothing was fitted

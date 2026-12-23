@@ -1669,7 +1669,18 @@ The limits:
   fail the rule that was written before the calculation. With the activity set to its conversion the card makes 52.5 wt% gasoline where the plant
   made 43.1, 13.9 gas where it made 21.2, and 7.3 to 7.4 coke where it made 4.8 to 6.3 on other days. The bed is 231 K too hot with the plant's own
   flue gas and 455 K with full burn. A copy of the first plant is 0.8, 3.1 and 0.2 wt% and 48 K off. That plant's weights leave 9.4 wt% unexplained, more
-  than its coke, so its coke comes from six other days.
+  than its coke, so its coke comes from six other days. With that coke 3.6 wt% of the converted oil are still missing. The card and the copy fill
+  the whole conversion, so the sum of their misses is that much too high in any case.
+- A third factor, on gas oil to gas, was tried on three plants and is not in the card (`plant_cracker_gas`, RC-33.18). The rule was written first.
+  - Set on the plant itself, activity, gas and coke give the products of each of them: gas x 2.29 and coke x 2.03 at the unit in the Asia-Pacific region, 1.78 and 2.20
+    at Khartoum, which cracks residue.
+  - Set on one of these two they foretell the other's gasoline, gas and coke with misses that add up to 6.70 and 6.35 wt%. The first one's shares of the converted oil miss by 6.16 and 5.93.
+  - On six other days of the first of them they miss gasoline by 2.74 wt% on average, its shares by 2.59.
+  - The outlet at Khartoum comes out 32.9 K too cold, and the rule allowed 32.7. The paper's tables have the catalyst at 905 K. Its text also has 933 K, where
+    the miss would be 13.5 K and the rule met. Neither its steam nor its pressure is printed.
+  - At the first plant the factor does no harm: gasoline at points that were not fitted is missed by 2.54 instead of 3.43 wt%.
+  - Port Harcourt's figures are shown beside them and do not count. The paper calls them measured, but they come from a training manual that is two years older than the refinery, and
+    products and feed agree within 9 kg/h in 244,090. That is a design balance. Its shares are nearly those of the unit in the Asia-Pacific region.
 - The card solves that plant when a cooler holds the bed near 953 K, within 0.03 K of SciPy. Without the cooler SciPy finds beds of 1262 and 1409 K. The card's
   search ends at 1250 K, and it refuses with 107 and not with 110, because its riser fails at the cool end of the search first.
 - The outlet of the cracker's point 1 is about 32 K too hot in the model, whichever points are fitted. The paper's temperatures
@@ -1681,7 +1692,7 @@ The limits:
 `scripts/plant/riser_reference.py` solves the riser with SciPy and writes `tests/fixtures/plant/riser_reference.tsv`; `--check`
 compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0002 K at the card's own factors. The limit
 for refusing 107 keeps the difference below 4e-4 of the feed. `scripts/plant/cracker_second_reference.py` does riser and regenerator together for the second
-plant, and `--score` prints them beside the plant and the copy.
+plant, and `--score` prints them beside the plant and the copy. `scripts/plant/cracker_gas_reference.py` does the same for the gas factor at all plants.
 
     cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker --test plant_cracker_second \
       --test plant_amine --test plant_hydrotreater --test plant_reformer --test plant_furnace -- --nocapture
