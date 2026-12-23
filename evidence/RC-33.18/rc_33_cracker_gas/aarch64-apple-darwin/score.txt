@@ -1,0 +1,32 @@
+B: 73.70 wt% converted, products weigh 70.06; gasoline, gas, coke scaled +45.29 +22.31 +6.10; gas x 2.290, coke x 2.027
+C: 76.65 wt% converted, products weigh 76.23; gasoline, gas, coke scaled +47.57 +20.12 +8.96; gas x 1.778, coke x 2.202
+D: 73.40 wt% converted, products weigh 73.40; gasoline, gas, coke scaled +45.90 +22.40 +5.10; gas x 2.314, coke x 2.067
+1. yields from another plant: gasoline, gas and coke, wt%, model minus plant; sum of the sizes (against the unscaled products)
+   B to C model: -2.24 +3.35 -1.11; 6.70 (6.50)
+   B to C rival: -0.47 +3.08 -2.61; 6.16 (5.96)
+   C to B model: +2.28 -3.17 +0.90; 6.35 (7.79)
+   C to B rival: +0.45 -2.96 +2.51; 5.93 (7.36)
+   B to D model: +0.17 -0.09 -0.08; 0.35 (0.35)
+   B to D rival: -0.79 -0.18 +0.98; 1.95 (1.96)
+   D to B model: -0.19 +0.09 +0.09; 0.37 (3.65)
+   D to B rival: +0.80 +0.19 -0.98; 1.96 (5.00)
+   C to D model: +2.52 -3.16 +0.64; 6.32 (6.32)
+   C to D rival: -0.34 -3.14 +3.48; 6.96 (6.96)
+   D to C model: -2.45 +3.43 -0.99; 6.87 (6.67)
+   D to C rival: +0.36 +3.27 -3.63; 7.27 (7.59)
+2. six other days of B: mean sizes of the misses in gasoline, gas and coke, wt%
+   as printed: model +2.74 +2.96 +0.35; rival +2.59 +2.80 +0.35
+   seen afterwards, with B's flue gas taken out of each day's dry gas: model +1.59 +1.65 +0.33; rival +1.44 +1.49 +0.32
+3. the riser's outlet against C's; the rival takes A's mean fall of 197.25 K
+   C-905-dry: -32.87 K, rival -65.45 K
+   C-905-steam: -35.23 K, rival -65.45 K
+   C-933-dry: -13.54 K, rival -37.45 K
+   C-933-steam: -16.07 K, rival -37.45 K
+   own-D: +41.75 K, rival +22.75 K
+4. the first plant, fitted on one point and judged on the other three: mean misses in gasoline and coke, wt%, and at the outlet, K
+   gas x 1.00: 3.01 0.21 6.88; 4.30 0.19 15.51; 3.08 0.26 14.31; 3.33 0.53 15.15; mean 3.43 0.30 12.96
+   gas x 2.29: 2.30 0.21 4.51; 2.32 0.19 8.57; 2.93 0.18 12.41; 2.60 0.41 12.89; mean 2.54 0.25 9.59
+5. the regenerator's bed at B with B's own factors, model minus plant
+   bed-full: +194.5 K
+   bed-carried: -35.7 K
+   bed-carried-no-oxygen: +5.3 K

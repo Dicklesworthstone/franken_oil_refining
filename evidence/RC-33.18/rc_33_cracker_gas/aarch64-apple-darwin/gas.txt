@@ -1,0 +1,72 @@
+
+running 6 tests
+test the_bed_with_the_plants_own_factors ... number 5 bed-full B bed_k 953.15 1147.66 1000.75 1147.70
+number 5 bed-carried-no-oxygen B bed_k 953.15 958.50 1000.75 958.48
+with both: -35.7 K
+ok
+test the_factors_do_not_carry_over ... number 1 B-to-C C gasoline 47.57 45.33 47.10 45.33
+number 1 B-to-C C gas 20.12 23.47 23.20 23.47
+number 1 B-to-C C coke 8.96 7.85 6.35 7.85
+B-to-C: sum of the misses 6.70, rival 6.16
+number 1 C-to-B B gasoline 45.29 47.57 45.74 47.57
+number 1 C-to-B B gas 22.31 19.13 19.35 19.13
+number 1 C-to-B B coke 6.10 7.00 8.61 7.00
+C-to-B: sum of the misses 6.35, rival 5.93
+number 1 B-to-D D gasoline 45.90 46.07 45.10 46.07
+number 1 B-to-D D gas 22.40 22.31 22.22 22.31
+number 1 B-to-D D coke 5.10 5.02 6.08 5.02
+B-to-D: sum of the misses 0.35, rival 1.95
+number 1 D-to-B B gasoline 45.29 45.10 46.09 45.10
+number 1 D-to-B B gas 22.31 22.40 22.49 22.40
+number 1 D-to-B B coke 6.10 6.20 5.12 6.20
+D-to-B: sum of the misses 0.37, rival 1.96
+number 1 C-to-D D gasoline 45.90 48.42 45.55 48.42
+number 1 C-to-D D gas 22.40 19.24 19.27 19.24
+number 1 C-to-D D coke 5.10 5.74 8.58 5.74
+C-to-D: sum of the misses 6.32, rival 6.96
+number 1 D-to-C C gasoline 47.57 45.12 47.93 45.12
+number 1 D-to-C C gas 20.12 23.55 23.39 23.55
+number 1 D-to-C C coke 8.96 7.97 5.33 7.97
+D-to-C: sum of the misses 6.87, rival 7.27
+ok
+test the_factors_do_not_foretell_another_day ... number 2 day-1 B gasoline 41.90 44.65 44.43 44.65
+number 2 day-1 B gas 24.50 21.66 21.89 21.66
+number 2 day-1 B coke 5.90 5.99 5.99 5.99
+number 2 day-2 B gasoline 44.14 45.51 45.60 45.51
+number 2 day-2 B gas 24.07 22.55 22.46 22.55
+number 2 day-2 B coke 5.99 6.14 6.14 6.14
+number 2 day-3 B gasoline 39.44 43.97 43.57 43.97
+number 2 day-3 B gas 25.16 21.05 21.46 21.05
+number 2 day-3 B coke 6.29 5.88 5.87 5.88
+number 2 day-4 B gasoline 41.26 44.26 43.94 44.26
+number 2 day-4 B gas 25.44 21.31 21.64 21.31
+number 2 day-4 B coke 4.81 5.93 5.92 5.93
+number 2 day-5 B gasoline 44.14 45.94 46.21 45.94
+number 2 day-5 B gas 24.87 23.04 22.76 23.04
+number 2 day-5 B coke 6.19 6.22 6.23 6.22
+number 2 day-6 B gasoline 41.26 44.26 43.94 44.26
+number 2 day-6 B gas 24.63 21.31 21.64 21.31
+number 2 day-6 B coke 5.61 5.93 5.92 5.93
+mean miss in gasoline 2.74 wt%, rival 2.59
+ok
+test the_heat_misses_the_rule_by_a_hair ... number 3 C-905-dry C outlet_k 773.20 740.33 707.75 740.33
+C-905-dry: -32.87 K, allowed 32.73
+number 3 C-905-steam C outlet_k 773.20 737.97 707.75 737.97
+C-905-steam: -35.23 K, allowed 32.73
+number 3 C-933-dry C outlet_k 773.20 759.66 735.75 759.66
+C-933-dry: -13.54 K, allowed 18.73
+number 3 C-933-steam C outlet_k 773.20 757.13 735.75 757.13
+C-933-steam: -16.07 K, allowed 18.73
+number 3 own-D D outlet_k 797.00 838.75 819.75 838.75
+ok
+test three_factors_describe_any_one_plant ... B: gas x 2.290, coke x 2.027
+C: gas x 1.778, coke x 2.202
+D: gas x 2.314, coke x 2.067
+ok
+test two_plants_and_a_design ... B: 73.70 wt% converted, gasoline, gas and coke weigh 70.06: [43.05, 21.21, 5.80]
+C: 76.65 wt% converted, gasoline, gas and coke weigh 76.23: [47.31, 20.01, 8.91]
+D: 73.40 wt% converted, gasoline, gas and coke weigh 73.40: [45.90, 22.40, 5.10]
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+

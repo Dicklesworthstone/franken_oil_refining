@@ -1,0 +1,45 @@
+
+running 6 tests
+test an_independent_solver_gives_the_same_riser ... largest difference from SciPy, share of the feed and K: [[6.9072496053923516e-6, 0.00015741912761768617], [0.00010773608600017637, 0.0023785394288324824]]
+ok
+test another_plants_gas_factor_does_no_harm ... number 4 fitted-on-1 A gasoline_miss - 2.30 3.01 2.30
+number 4 fitted-on-1 A coke_miss - 0.21 0.21 0.21
+number 4 fitted-on-1 A outlet_miss - 4.51 6.88 4.51
+number 4 fitted-on-2 A gasoline_miss - 2.33 4.30 2.32
+number 4 fitted-on-2 A coke_miss - 0.19 0.19 0.19
+number 4 fitted-on-2 A outlet_miss - 8.58 15.51 8.57
+number 4 fitted-on-3 A gasoline_miss - 2.95 3.08 2.93
+number 4 fitted-on-3 A coke_miss - 0.18 0.26 0.18
+number 4 fitted-on-3 A outlet_miss - 12.41 14.31 12.41
+number 4 fitted-on-4 A gasoline_miss - 2.60 3.33 2.60
+number 4 fitted-on-4 A coke_miss - 0.41 0.53 0.41
+number 4 fitted-on-4 A outlet_miss - 12.89 15.15 12.89
+gasoline, mean of all twelve: 2.55 with the factor, 3.43 without
+ok
+test at_the_plants_regenerator_temperature_the_circulation_follows ... point 1: full burn alone reaches 1033 K against 1033; with 2 kJ/kg oil taken away, catalyst to oil is 4.90 against 6.33, gasoline -8.0, coke -0.29
+point 2: full burn alone reaches 1033 K against 1004; with 97 kJ/kg oil taken away, catalyst to oil is 5.52 against 5.43, gasoline -2.9, coke -0.17
+point 3: full burn alone reaches 1049 K against 1006; with 139 kJ/kg oil taken away, catalyst to oil is 5.55 against 6.07, gasoline -0.1, coke -0.21
+point 4: full burn alone reaches 1074 K against 960; with 400 kJ/kg oil taken away, catalyst to oil is 6.62 against 7.20, gasoline +0.5, coke +0.36
+mean size of the miss: gasoline 2.9, coke 0.26, catalyst to oil 0.65
+ok
+test factors_fitted_on_some_points_predict_the_others ... model minus plant at the points that were not fitted: gasoline wt%, coke wt%, outlet K
+fitted on 1  : activity 0.141, coke 2.15; mean 3.0 0.21 7;  2:  -2.4 -0.09   -2  3:  +3.3 -0.04  +10  4:  +3.4 +0.50   +8
+fitted on 1,2: activity 0.157, coke 2.09; mean 4.6 0.27 9;  3:  +4.6 -0.00   +9  4:  +4.6 +0.53   +8
+fitted on 1,3: activity 0.121, coke 2.26; mean 3.0 0.33 5;  2:  -4.4 -0.11   -2  4:  +1.6 +0.54   +9
+fitted on 1,4: activity 0.121, coke 2.15; mean 2.9 0.34 6;  2:  -4.4 -0.37   -1  3:  +1.4 -0.30  +11
+fitted on 2  : activity 0.169, coke 2.05; mean 4.3 0.19 16;  1:  +2.1 +0.03  +30  3:  +5.5 +0.01   +9  4:  +5.4 +0.53   +7
+fitted on 2,3: activity 0.137, coke 2.20; mean 1.7 0.33 20;  1:  -0.4 +0.07  +31  4:  +3.0 +0.59   +8
+fitted on 2,4: activity 0.140, coke 2.07; mean 1.7 0.21 21;  1:  +0.0 -0.19  +31  3:  +3.3 -0.24  +10
+fitted on 3  : activity 0.109, coke 2.36; mean 3.1 0.26 14;  1:  -3.2 +0.06  +33  2:  -5.8 -0.11   -1  4:  +0.2 +0.59   +9
+fitted on 3,4: activity 0.108, coke 2.24; mean 4.6 0.30 17;  1:  -3.2 -0.21  +33  2:  -5.9 -0.39   -1
+fitted on 4  : activity 0.105, coke 2.16; mean 3.3 0.53 15;  1:  -3.5 -0.44  +33  2:  -6.2 -0.62   -0  3:  -0.3 -0.53  +12
+the card, fitted on all four:  1:  -0.9 -0.07  +32  2:  -3.4 -0.19   -2  3:  +2.3 -0.13  +11  4:  +2.5 +0.42   +9
+the paper's own model misses these points by a mean of 4.0 0.32 27
+ok
+test the_card_carries_the_printed_constants ... ok
+test the_first_law_closes_over_the_regenerator ... FullBurn { co_to_co2_ratio: 0.005, excess_o2_frac: 0.02 }: 992 K, 4.200 MW enter and 4.191 leave; the coke releases 68.625
+PartialBurn { co_to_co2_ratio: 0.5 }: 935 K, 4.235 MW enter and 4.224 leave; the coke releases 67.493
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+

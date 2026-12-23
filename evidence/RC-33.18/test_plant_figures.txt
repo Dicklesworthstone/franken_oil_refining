@@ -1,0 +1,15 @@
+# command: cargo test -p forl-unitops --test plant_figures
+# revision: 091c19f27047607f73351bdcda14157f6f8c2508; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.54s
+     Running tests/plant_figures.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/18c7103df43273a8/out/plant_figures-18c7103df43273a8)
+
+running 4 tests
+test every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source ... ok
+test the_measured_tank_losses_give_the_error_that_the_epa_prints ... ok
+test the_new_plants_agree_with_themselves ... ok
+test the_survey_of_strippers_follows_from_itself_except_where_the_print_slips ... 42 towers print both parts of their steam
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
