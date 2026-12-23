@@ -202,6 +202,28 @@ fn order_range() {
     assert!(timing.order_dependent() && !part(&account, "price").order_dependent());
 }
 
+/// Two ways to run, planned with 100 of oil each, and the season ran 200 in the first. The second never ran, so nobody measured its
+/// yields, and the plan's stay in force. By hand, with oil at 10 and product at 30: the first way earns 30 / 2 - 10 = 5 for each unit and
+/// the second 30 * 4 / 5 - 10 = 14. The plan has 500 + 1,400 and the season 1,000, and all of the difference is volume.
+#[test]
+fn a_mode_that_never_ran_has_no_yield_error() {
+    let half = vec![q(-1), Q::new(1, 2).unwrap()];
+    let most = vec![q(-1), Q::new(4, 5).unwrap()];
+    let season = |runs: Vec<Run>| Season { opening: vec![1_000, 0], trades: vec![], runs, good: [vec![true; 2], vec![true; 2]] };
+    let both = season(vec![Run { feed: 100, change: half.clone() }, Run { feed: 100, change: most }]);
+    let first = season(vec![Run { feed: 200, change: half }, Run::measured(0, &[0, 0]).unwrap()]);
+    let values = vec![Some(Line::flat(10)), Some(Line::flat(30))];
+    let table = Prices { trade: vec![], opening: values.clone(), closing: values };
+    // Either side may be the one that never ran it.
+    for (planned, actual, gap) in [(&both, &first, -900), (&first, &both, 900)] {
+        let account = account((planned, &table), (actual, &table), LARGEST).unwrap();
+        for part in &account.parts {
+            let expected = if part.cause == "volume" { q(gap) } else { Q::ZERO };
+            assert_eq!((part.in_order, part.shapley, part.range), (expected, expected, (expected, expected)), "{}", part.cause);
+        }
+    }
+}
+
 /// The season is the plan but for one thing. That cause then has the whole gap, in every order, and the others have none.
 #[test]
 fn single_cause_recovered() {
@@ -345,6 +367,9 @@ fn a_refused_delivery_has_its_code() {
     let shown: Vec<_> = rows.iter().filter_map(|(_, refused)| *refused).collect();
     assert_eq!(shown.len(), world.refused.len());
     assert!(world.refused.iter().all(|refused| shown.contains(refused)), "{shown:?}");
+    // A note carries the day on which its delivery left: none on the day without a barge, and what had waited on the next one.
+    let left = |day: usize| world.season.trades.iter().any(|trade| trade.mass < 0 && trade.day == day);
+    assert!(!left(day) && left(day + 1), "{:?}", world.season.trades);
     // The planner had a full tank in the morning and got rid of it.
     assert!(world.season.trades.iter().any(|trade| trade.stock == 2 && trade.mass < 0 && trade.day > day));
     let last = &world.days[DAYS].account;
