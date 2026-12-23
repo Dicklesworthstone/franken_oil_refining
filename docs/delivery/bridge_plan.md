@@ -432,8 +432,8 @@ are estimates, not measurements.
 
 ### G13 No long run
 - **Now:** 320 years of the made-up plant with a random operator, 320 of the bare plant and 40 with the four casts ran without a
-  stop, and every balance closed in every hour (`evidence/RC-19/`). A second statement of the rules foretold the answer to each of
-  the random operator's 610,079 moves. Two defects were found on the way and fixed. The old stop at step 4,337 was a rightful refusal
+  stop, and every balance closed in every hour (`evidence/RC-19/`). A second statement of the rules gave the same answer to each
+  of the random operator's 610,079 moves. Two defects were found on the way and fixed. The old stop at step 4,337 was a rightful refusal
   with the wrong words: less oil was left than one reaction takes. An hour in month 12 still takes ten times as long as one in
   month 1, because every book is copied and digested whole. RC-18.4 is to end that.
 - **Target:** 300 plant-years without an unexplained stop, which bounds the rate below 1 in 100 years at 95%.

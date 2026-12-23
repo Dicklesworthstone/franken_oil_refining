@@ -1,4 +1,4 @@
-# 80 of the 680 seasons, played again at 90c2260cc235bf664833f3d5a3251572c2f81659: the same moves ran, the same were refused, and the last digest is the same.
+# 80 of the 680 seasons, played again at 90c2260cc235bf664833f3d5a3251572c2f81659. All their numbers but the times were compared with the first run and are the same. Here are the last digests.
 random 1 5b27e8a39e92634042ec9fe9b3ba1d9343787b8f35506f9796f2f47ba2aafab4
 random 2 4497777c48a57892a32e9a03fa0061ece34b05aad8c5265ecb8260943279c108
 random 3 3ad9912a228c7594759ef214053dc5ff75e56c1c9f445c1063924b1038b3a767

@@ -14,7 +14,7 @@ The plant, its prices, cargoes and outages are made up.
 - `card.txt`, `seasons.csv` and `card.json` are 200 months, 800 seasons, played in 15 s by `scripts/e2e/rc_11_demo_season.sh`. `e2e.txt` is its printout.
 - `test_rc_11_card.txt` is the test record: 12 of 12 passed. Among them are 2,000 made-up studies with a known answer, and the interval holds it in 93 to 97
   of 100.
-- The whole workspace passed at `3d4f7f3`, 2,877 tests. It differs from this commit by two lines of comment in one test. The 7 lints passed at this commit.
+- The whole workspace passed at `3d4f7f3`, 2,877 tests. It differs from this commit by two lines of comment in one test. The 7 lints passed at this commit. Both logs are in `evidence/RC-19/suite.txt`.
 - `planted.txt`: 23 faults planted one at a time, all caught.
 
 **What this does not show**

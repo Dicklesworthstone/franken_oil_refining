@@ -11,19 +11,21 @@ The plant, its prices, cargoes and outages are made up.
 | The stop at step 4,337 is explained | A rightful refusal with the wrong words. The charge held 9 umol of carbon, and one reaction takes 24. It said that the oil had the wrong ratio. It now says `LessThanOneReaction`, still with code 105 |
 | Step cost in month 12 against month 1, for each part of the step | `shares.csv` and `cost.csv`, and the last sections below |
 | Every failure found is a stored, minimal, replayable case | `tests/fixtures/endurance/`, replayed by `the_stored_cases_do_not_stop` |
-| Runs, causes met, causes met once and their ratio, for the first 30 days | 320 runs met 0 causes of a stop, 0 of them in one run only: 0/320. They met 25 reasons for a refusal, 0 in one run only: 0/320 |
+| Runs, causes met, causes met once and their ratio, for the first 30 days | 320 runs met 0 causes of a stop, 0 of them in one run only: 0/320. The referee gave 25 reasons for their refusals, 0 in one run only: 0/320 |
 | A planted low cap is a stop at that cap, by name | `a_low_cap_is_a_stop_at_that_cap_by_name`, for all six books. Five of them stop the season. A full book of orders refuses the next order |
 
 `test_rc_19_fuzz.txt` is the test record: 7 of 7 passed, among them 1,000 short random seasons and 1,000 short random runs of the bare
-plant. The whole workspace passed at `3d4f7f3`, 2,877 tests. That is the same code, but for 2 lines of comment in `crates/forl-stream/tests/rc_18_stream.rs`. The 7 lints passed at this commit. `e2e.txt` is the printout of the years.
+plant. The whole workspace passed at `3d4f7f3`, 2,877 tests. That is the same code, but for 2 lines of comment in `crates/forl-stream/tests/rc_18_stream.rs`. The 7 lints passed at this commit. `suite.txt` has both logs. `e2e.txt` is the printout of the years.
 
 **What was checked**
 
-- After each of the 5,956,800 hours: every element balances to the last unit, counted by the tool itself, no stock is below zero, and no wake was
-  missed. The energy balance is the process's own total.
-- Every move of the random and the scripted seasons, 622,729 of them. `referee.rs` holds the rules a second time and said beforehand
-  whether the move runs, loses to another or is refused, with which code and why. The world never answered anything else.
-- That a refused move changes nothing. In 144 random seasons each one was compared with the state before it. In the other 176 the seats answer
+- After each of the 5,956,800 hours: every element balances to the last unit, no stock is below zero, and no wake was missed. In the bare
+  plant the tool counts what comes in and goes out. In a season the season's own plant and controls count it. The energy balance is the process's own total.
+- Every move of the random and the scripted seasons, 622,729 of them. `referee.rs` holds the rules a second time and says, without
+  a look at the world's answer, whether the move runs, loses to another or is refused, and with which code. The world's answer was always the same.
+  Why a move was refused is told in the referee's words. Many reasons share code 702, and the world's own words are not compared with them.
+- That a refused move leaves the tanks, the unit, the controls and the season's plant as they were, by their digests. The books of orders and
+  wakes and the gauges' readings are not compared. In 144 random seasons each one was compared with the state before it. In the other 176 the seats answer
   whole rounds. There a round in which nothing ran was compared, and the season was played again without the moves that did not run. All 176
   ended with the same plant.
 - Every sixth hour the digests of the stocks, the state and the world were made again, 1,159,095 times in all. The unit's hours, the releases,
@@ -52,7 +54,7 @@ The time includes answering the moves, on a machine that did other work at the s
 | `less_than_one_reaction.case` | The stop at step 4,337. A rightful refusal with wrong words, reworded | `3873e0feea45b4b4` |
 | `less_than_ten_reactions.case` | A refusal of the bare plant that nobody had judged. It failed the first run of the years. Rightful | `e0e7bd17d86b6d09` |
 
-The random seasons met 26 reasons for a refusal, each one foretold by the referee. The bare plant has no referee. It met 18 reasons, and each has a
+The random seasons met 26 reasons for a refusal, in the referee's words. The bare plant has no referee. It met 18 reasons, and each has a
 sentence in the table `JUDGED` of the tool that says why it is right. A reason without one fails the run. The last case above did so: the
 charge held oil for 4.2 reactions, 3 of them ran, and what was left missed the band of hydrogen to carbon. Whole reactions miss the band when
 there are so few of them. Only charges of less than ten reactions get that verdict, so that a larger one would still fail the run.
@@ -63,7 +65,7 @@ The runtimes' own default sizes are 4,096 order receipts and 8,192 wake receipts
 
 **Why an hour in month 12 takes so much longer.** Every settled instant works on copies, so that a refusal changes nothing, and digests the host with
 all its books. The books grow with every order, wake and reading. A debugger stopped random season 1 250 times in month 1 and 218 times
-in month 12, without the checks, and each stop counts for the outermost part it was in. So the shares add up to the hour, which took 1.73 ms
+in month 12, 0.07 s after it had let it go, without the checks. The script that does so is not in the repository. Each stop counts for the outermost part it was in. So the shares add up to the hour. `shares.csv` has the same for season 2. The hour took 1.73 ms
 in month 1 and 22.47 ms in month 12. A share is good to about 6 points.
 
 | Part | Month 1 | ms | Month 12 | ms |
@@ -97,9 +99,9 @@ An hour digests 172,548 bytes in month 1 and 2,081,758 in month 12, in 395 and 4
 | `forl.native-wake.runtime.provisional.v1` | 6,164 | 1,377,396 | receipts of the wakes |
 | `forl.native-order.runtime.provisional.v2` | 667 | 374,969 | used order numbers, notices given so far |
 | `forl.observe.channel-state.provisional.v1` | 5,667 | 128,052 | readings of every gauge |
-| `forl.provisional-season.control.v1` | 7,775 | 70,272 | loads and day closes that the controls remember |
+| `forl.provisional-season.control.v1` | 7,775 | 70,272 | loads that the controls remember |
 | `forl.provisional-host.driver.v1` | 1,549 | 18,593 | the host's list of daily closes |
-| `forl.provisional-season.plant.v1` | 9,158 | 15,858 | runs, landed cargoes and prices so far |
+| `forl.provisional-season.plant.v1` | 9,158 | 15,858 | landed cargoes so far |
 | `forl.provisional-season.exogenous.v1` | 260 | 5,904 | cargoes, outages and prices so far |
 
 RC-18.4 is to end this growth. The last four of its histories are not on that bead's list.
@@ -117,4 +119,5 @@ tighter, and a refused move in a round that keeps what it did.
 - An ARM machine. The years ran on x86-64 only.
 
 An earlier version of these notes claimed more than the tool had checked. An independent reader found that by comparing them with the code.
-The gaps are closed, and the years were played again.
+What had not been checked was then built into the tool, and the years were played again. The same reader compared these notes with the code once
+more and found sentences that still said too much. They are narrower now.
