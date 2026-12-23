@@ -1,0 +1,99 @@
+# command: scripts/e2e/rc_33_hydrogen_plant.sh OUT
+# revision: 57824de8f89e520115cd2b42b6d37ef618c1129f; host: x86_64-unknown-linux-gnu; the checks in Python use no FORL
+1 second ok
+    104 numbers, largest difference 4.6e-10
+2 score  ok
+    NETL's gas: 98.47% converted, 97.2 printed; 0.247 steam for each dry gas, 0.25 printed
+    2014-03-18       dry_flow           104000   93611.2   -9.99%  -26.61%
+    2014-03-18       water                15.4   16.7424   +8.72%  +13.84%
+    2014-03-18       carbon_dioxide       17.9   18.4955   +3.33%  +16.32%
+    2015-03-17       dry_flow            85200   78839.9   -7.46%  -24.55%
+    2015-03-17       water                15.3   16.9997  +11.11%  +16.50%
+    2015-03-17       carbon_dioxide       18.9   19.2419   +1.81%  +14.61%
+    2016-03-15       dry_flow           127000    104775  -17.50%  -32.73%
+    2016-03-15       water                14.8   16.7884  +13.44%  +18.80%
+    2016-03-15       carbon_dioxide       18.2   18.6022   +2.21%  +15.06%
+    2017-03-15       dry_flow           127000    102527  -19.27%  -34.18%
+    2017-03-15       water                14.7   16.3909  +11.50%  +16.99%
+    2017-03-15       carbon_dioxide         18   18.4955   +2.75%  +15.67%
+    2018-03-07       dry_flow           106000   98713.8   -6.87%  -24.07%
+    2018-03-07       water                15.7   16.7935   +6.96%  +12.06%
+    2018-03-07       carbon_dioxide       18.2   18.7088   +2.80%  +15.72%
+    2019-03-06       dry_flow           111000   98647.1  -11.13%  -27.54%
+    2019-03-06       water                14.7   16.6925  +13.55%  +19.13%
+    2019-03-06       carbon_dioxide         19    18.922   -0.41%  +12.11%
+    2019-11-06       dry_flow           113000    105632   -6.52%  -23.78%
+    2019-11-06       water                15.4   16.5049   +7.17%  +12.33%
+    2019-11-06       carbon_dioxide       17.7   18.3889   +3.89%  +16.96%
+    2020-10-07       dry_flow           107000    101866   -4.80%  -22.38%
+    2020-10-07       water                15.9   16.8727   +6.12%  +11.00%
+    2020-10-07       carbon_dioxide       18.5   18.3889   -0.60%  +11.90%
+    2021-09-08       dry_flow           116000    103865  -10.46%  -27.00%
+    2021-09-08       water                  15   16.7605  +11.74%  +16.67%
+    2021-09-08       carbon_dioxide       17.7   17.7492   +0.28%  +12.89%
+    2023-07-19       dry_flow           101000    102820   +1.80%  -17.00%
+    2023-07-19       water                21.1   17.2638  -18.18%  -14.63%
+    2023-07-19       carbon_dioxide       18.3   18.2823   -0.10%  +12.47%
+    acid-2014-03-18  dry_flow            84084   71198.3  -15.32%  -30.96%
+    acid-2014-03-18  water                15.6   16.4712   +5.58%  +10.68%
+    acid-2014-03-18  carbon_dioxide       17.8   18.3889   +3.31%  +16.30%
+    acid-2015-03-17  dry_flow            77754   77555.7   -0.26%  -18.67%
+    acid-2015-03-17  water                16.6   16.9298   +1.99%   +6.93%
+    acid-2015-03-17  carbon_dioxide       18.8   19.1353   +1.78%  +14.58%
+    acid-2016-03-15  dry_flow           119000    103953  -12.64%  -28.78%
+    acid-2016-03-15  water               15.88   16.6182   +4.65%   +9.66%
+    acid-2016-03-15  carbon_dioxide       18.2   18.4955   +1.62%  +14.40%
+    acid-2017-03-15  dry_flow           117000    100258  -14.31%  -30.13%
+    acid-2017-03-15  water               15.02   16.6866  +11.10%  +16.51%
+    acid-2017-03-15  carbon_dioxide       18.4   18.8154   +2.26%  +15.12%
+    acid-2018-03-07  dry_flow           102000    101017   -0.96%  -19.25%
+    acid-2018-03-07  water                15.9   16.4768   +3.63%   +8.59%
+    acid-2018-03-07  carbon_dioxide       17.7   18.2823   +3.29%  +16.28%
+    acid-2019-03-06  dry_flow           115000    101561  -11.69%  -27.99%
+    acid-2019-03-06  water                14.1   16.7691  +18.93%  +24.76%
+    acid-2019-03-06  carbon_dioxide       18.6   19.0286   +2.30%  +15.17%
+    acid-2019-11-06  dry_flow           131000    100778  -23.07%  -37.28%
+    acid-2019-11-06  water                15.9   17.0499   +7.23%  +12.40%
+    acid-2019-11-06  carbon_dioxide       18.8   19.2419   +2.35%  +15.22%
+    acid-2021-09-08  dry_flow           118000    102026  -13.54%  -29.50%
+    acid-2021-09-08  water               14.68    16.898  +15.11%  +20.25%
+    acid-2021-09-08  carbon_dioxide       18.6   18.0691   -2.85%   +9.36%
+    dry_flow        network  12.10%, NETL  27.32%
+    water           network  10.89%, NETL  15.20%
+    carbon_dioxide  network   2.38%, NETL  14.58%
+    verdict: shift holds; stack 9.50% of at most 10, NETL's scaled stack 19.91%: holds
+    the chain of RC-33.31                           tubes  92.2 kJ (+0.0%), dry flue gas 2.721 mol (+0.0%)
+    the same with its feed as hot as the network's  tubes  85.4 kJ (-7.4%), dry flue gas 2.540 mol (-6.7%)
+    the network                                     tubes  84.7 kJ (-8.1%), dry flue gas 2.524 mol (-7.2%)
+3 test   ok
+    running 5 tests
+    test a_hot_bed_ends_where_frankensims_solver_does ... CO: 0.5796091227120604 at 1336.9589269287717 K, +8.7e-6
+    CO2: 0.5203908772879395 at 1336.9589269287717 K, -7.7e-6
+    H2: 0.9203908772879396 at 1336.9589269287717 K, +1.9e-5
+    H2O: 1.5796091227120606 at 1336.9589269287717 K, +2.1e-6
+    N2: 0.2 at 1336.9589269287717 K, +2.8e-5
+    ok
+    test the_beds_convert_what_netl_prints ... netl converted_percent: 98.4692 here, 98.4668 there
+    netl steam_to_dry_gas: 0.2474 here, 0.2474 there
+    verdict shift_converted 98.47
+    verdict shift 1.27
+    network converted_percent: 98.7078 here, 98.7076 there
+    network steam_to_dry_gas: 0.5158 here, 0.5165 there
+    ok
+    test the_furnace_keeps_every_atom_and_joule ... ok
+    test the_furnace_refuses_what_it_cannot_do ... ok
+    verdict network 9.50
+    verdict network:dry_flow 12.11
+    verdict network:water 10.89
+    verdict network:carbon_dioxide 2.39
+    verdict netl 19.91
+    verdict netl:dry_flow 27.32
+    verdict netl:water 15.20
+    verdict netl:carbon_dioxide 14.58
+    verdict with_purge_gas 24.88
+    verdict with_purge_gas:dry_flow 19.32
+    verdict with_purge_gas:water 37.61
+    verdict with_purge_gas:carbon_dioxide 8.28
+    ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.95s
+# exit: 0

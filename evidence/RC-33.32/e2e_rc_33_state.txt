@@ -1,0 +1,30 @@
+# command: scripts/e2e/rc_33_state.sh OUT
+# revision: 57824de8f89e520115cd2b42b6d37ef618c1129f; host: x86_64-unknown-linux-gnu; the checks in Python use no FORL
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `release` profile [optimized] target(s) in 5.63s
+rows      ok      {'rows': 46536, 'quantities': 72}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 1939, 'empty_values': 30}
+origins   ok      {'figure': 75, 'invented': 873, 'none': 30, 'model': 961}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 960}
+streams   ok      {'streams': 34}
+elements  ok      {'balances': 2040}
+energy    ok      {'balances': 408}
+mass      ok      {'largest_relative_gap': 3.640529775223366e-16}
+places    ok      {'ends': 144}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'elements', 'found': ['elements']}
+self-test ok      {'fault': 'energy', 'found': ['energy']}
+self-test ok      {'fault': 'mass', 'found': ['mass']}
+self-test ok      {'fault': 'places', 'found': ['places']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+digest    ok      {'blake3': 'd68fea71d77b6e143f500090b86b0f58ba21216dd1e4cb740a42c412dcc3dced', 'bytes': 3606651}
+# exit: 0

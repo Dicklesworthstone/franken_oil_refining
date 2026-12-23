@@ -1,0 +1,57 @@
+# command: scripts/e2e/rc_33_published_refinery.sh OUT
+# revision: 57824de8f89e520115cd2b42b6d37ef618c1129f; host: x86_64-unknown-linux-gnu; the checks in Python use no FORL
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `release` profile [optimized] target(s) in 23.78s
+REFORMER     hydrogen_to_oil                3.43728
+REFORMER     outlet_c                       497.396
+REFORMER     hydrogen_made_kmol_h           2807.64
+REFORMER     heat_mw                        162.547
+SMR          outlet_c                       824.025
+SMR          methane_dry_percent            6.63852
+SMR          hydrogen_made_kmol_h            389.27
+SMR          heat_mw                        9.40517
+SHIFT        outlet_c                       204.052
+SHIFT        converted_percent              98.7078
+SHIFT        steam_to_dry_gas              0.515787
+SHIFT        hydrogen_made_kmol_h           57.5407
+SHIFT        heat_mw                       -6.27847
+FURNACE      off_gas_mw                     11.3942
+FURNACE      purge_gas_mw                   7.41378
+FURNACE      natural_gas_mw                0.921787
+FURNACE      tubes_mw                       9.40517
+FURNACE      steam_and_walls_mw             9.40944
+FURNACE      dry_flue_gas_kmol_h            913.116
+FURNACE      water_percent                  21.4242
+FURNACE      carbon_dioxide_dry_percent       16.8074
+FURNACE      oxygen_dry_percent                 3.5
+FURNACE      sulfur_dioxide_dry_ppm        0.124311
+HYDROTREATER lhsv_per_h                         2.3
+HYDROTREATER gas_to_oil_nm3_m3              165.117
+HYDROTREATER outlet_c                       363.659
+HYDROTREATER sulfur_left_ppmw               2013.56
+HYDROTREATER hydrogen_taken_kmol_h          157.747
+HYDROTREATER heat_mw                        35.8348
+ABSORBER     sour_h2s_percent               4.55864
+ABSORBER     treated_h2s_ppm                1.03108
+ABSORBER     rich_h2s_mol_mol              0.344318
+ABSORBER     rich_c                         53.8137
+ABSORBER     rich_gap_k                   -0.109279
+REGENERATOR  lean_h2s_mol_mol            0.00178308
+REGENERATOR  reflux_kg_kg                   0.10793
+REGENERATOR  acid_gas_h2s_kmol_h            52.5821
+REGENERATOR  reboiler_mw                    5.45061
+362.499764 t/h in and out, 0 J left over, 209 passes in 19.93 s, receipt e812089de7d6f7ce
+# exit: 0

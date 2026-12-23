@@ -1,0 +1,61 @@
+# command: cargo test -p forl-flowsheet --test published_units
+# revision: 57824de8f89e520115cd2b42b6d37ef618c1129f; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 8.99s
+     Running tests/published_units.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/e89292120058de30/out/published_units-e89292120058de30)
+
+running 7 tests
+test a_feed_that_a_model_was_not_made_for_is_refused_by_its_unit ... a tenth more diesel: refinery/HYDROTREATER-1 refuses Some(106): Model(OutsideRange { variable: "gas over oil (Nm3/m3)", value: 148.188220547117, supported: [156.0, 184.0] })
+a tenth more sulfur: refinery/HYDROTREATER-1 refuses Some(106): Model(Hydrotreater(Kinetics(OutsideDomain)))
+twice the natural gas: refinery/SMR-1 refuses Some(106): Model(Gas(OutsideDomain { variable: "Reynolds number", value: 13839.275215923888, supported: [100.0, 10000.0] }))
+a third of the solvent: refinery/ABSORBER-1 refuses Some(106): Model(Amine(OutsideDomain { variable: "h2s_loading", value: 0.813783146093187, supported: [0.0, 0.8] }))
+a tenth of the naphtha: refinery/REFORMER-1 refuses Some(110): Model(Reformer(OutsideEnvelopeOrIow { detail: "bed temperature (K) 815.0379600920409 outside [300, 815]" }))
+ok
+test a_reactor_does_in_the_network_what_its_model_does_alone ... reformer, Hydrogen: 8342.403091007 in the network, 8342.403091019136 alone
+reformer, Paraffin(1): 218.001342351 in the network, 218.00134234079766 alone
+reformer, Paraffin(2): 259.343511666 in the network, 259.3435116657986 alone
+reformer, Paraffin(3): 433.177429729 in the network, 433.1774297293264 alone
+reformer, Paraffin(4): 344.028303801 in the network, 344.02830380083486 alone
+reformer, Paraffin(5): 99.042490086 in the network, 99.0424900855299 alone
+reformer, Paraffin(6): 123.622739608 in the network, 123.6227396080753 alone
+reformer, Paraffin(7): 88.951748641 in the network, 88.95174864063311 alone
+reformer, Paraffin(8): 27.296564063 in the network, 27.296564063481036 alone
+reformer, Paraffin(9): 9.670827963 in the network, 9.670827962924605 alone
+reformer, Paraffin(10): 0.123957887 in the network, 0.12395788685430251 alone
+reformer, Naphthene(6): 9.772284185 in the network, 9.772284185399442 alone
+reformer, Naphthene(7): 3.786263424 in the network, 3.7862634242680597 alone
+reformer, Naphthene(8): 1.101361649 in the network, 1.1013616492312515 alone
+reformer, Naphthene(9): 0.444710065 in the network, 0.4447100652001791 alone
+reformer, Naphthene(10): 0.008751086 in the network, 0.008751086031444455 alone
+reformer, Aromatic(6): 97.249976851 in the network, 97.24997685100372 alone
+reformer, Aromatic(7): 336.539103349 in the network, 336.53910334872245 alone
+reformer, Aromatic(8): 365.049221154 in the network, 365.04922115428235 alone
+reformer, Aromatic(9): 236.069584154 in the network, 236.0695841540836 alone
+reformer, Aromatic(10): 112.341962263 in the network, 112.3419622633712 alone
+steam reformer, 0: 35.998730774 in the network, 35.99873077370704 alone
+steam reformer, 1: 58.293966238 in the network, 58.29396623838187 alone
+steam reformer, 2: 55.050602988 in the network, 55.0506029879111 alone
+steam reformer, 3: 391.458210666 in the network, 391.45821066679 alone
+steam reformer, 4: 366.915107786 in the network, 366.9151077857959 alone
+steam reformer, 5: 1.4688 in the network, 1.4688 alone
+steam reformer: 9405173 W on the ledger, 9405173 W through the walls
+ok
+test every_element_and_every_joule_is_accounted_for ... 209 passes, 0 back
+ok
+test no_carbon_dioxide_is_the_limit_of_little ... 1 kmol/h of carbon dioxide: [0.001179171, 0.273769237, 52.581992726], 3.93e-2 from none
+0.1 kmol/h of carbon dioxide: [0.001138951, 0.273722397, 52.582079786], 3.89e-3 from none
+0.01 kmol/h of carbon dioxide: [0.001134974, 0.273717707, 52.582088453], 3.89e-4 from none
+ok
+test the_amine_columns_do_in_the_network_what_they_do_alone ... treated gas, sulfide: 0.001135115 in the network, 0.0011351145930668057 alone
+rich solvent, mol/mol: 0.344317636044402 in the network, 0.3443176360470443 alone
+absorber: 326.96 K, the ledger -0.109 K off
+lean solvent, mol/mol: 0.0017830754664981067 in the network, 0.00178307546615823 alone
+ok
+test the_hydrotreater_does_in_the_network_what_its_bed_does_alone ... hydrotreater, mol of sulfur left: 9189.636859999999 in the network, 9189.636845318604 alone
+hydrotreater, hydrogen: 157.74660497100012 in the network, 157.746604971 alone
+bed: 18.66 K and 2014 ppm, in the plant 21.10 K and 1868 ppm
+ok
+test the_report_names_the_seven_published_units ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.24s
+

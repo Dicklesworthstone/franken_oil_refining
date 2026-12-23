@@ -1,0 +1,71 @@
+{"ts": "2026-12-23T18:58:20+00:00", "step": 1, "check": "second", "ok": true, "seconds": 0.6}
+{"ts": "2026-12-23T18:58:21+00:00", "step": 2, "check": "score", "ok": true, "seconds": 0.6}
+{"ts": "2026-12-23T18:58:49+00:00", "step": 3, "check": "test", "ok": true, "seconds": 28.5}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2014-03-18", "quantity": "dry_flow", "plant": 84084.0, "network": 71184.527, "rival": 58050.708, "second": 71198.289, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2014-03-18", "quantity": "water", "plant": 15.6, "network": 16.471, "rival": 17.267, "second": 16.471, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2014-03-18", "quantity": "carbon_dioxide", "plant": 17.8, "network": 18.391, "rival": 20.701, "second": 18.389, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2015-03-17", "quantity": "dry_flow", "plant": 77754.0, "network": 77540.732, "rival": 63234.17, "second": 77555.724, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2015-03-17", "quantity": "water", "plant": 16.6, "network": 16.93, "rival": 17.751, "second": 16.93, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2015-03-17", "quantity": "carbon_dioxide", "plant": 18.8, "network": 19.137, "rival": 21.541, "second": 19.135, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2016-03-15", "quantity": "dry_flow", "plant": 119000.0, "network": 103932.87, "rival": 84756.857, "second": 103952.965, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2016-03-15", "quantity": "water", "plant": 15.88, "network": 16.618, "rival": 17.413, "second": 16.618, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2016-03-15", "quantity": "carbon_dioxide", "plant": 18.2, "network": 18.497, "rival": 20.821, "second": 18.496, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2017-03-15", "quantity": "dry_flow", "plant": 117000.0, "network": 100238.404, "rival": 81744.034, "second": 100257.784, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2017-03-15", "quantity": "water", "plant": 15.02, "network": 16.687, "rival": 17.499, "second": 16.687, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2017-03-15", "quantity": "carbon_dioxide", "plant": 18.4, "network": 18.817, "rival": 21.181, "second": 18.815, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2018-03-07", "quantity": "dry_flow", "plant": 102000.0, "network": 100996.994, "rival": 82362.661, "second": 101016.521, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2018-03-07", "quantity": "water", "plant": 15.9, "network": 16.477, "rival": 17.265, "second": 16.477, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2018-03-07", "quantity": "carbon_dioxide", "plant": 17.7, "network": 18.284, "rival": 20.581, "second": 18.282, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2019-03-06", "quantity": "dry_flow", "plant": 115000.0, "network": 101541.028, "rival": 82806.319, "second": 101560.66, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2019-03-06", "quantity": "water", "plant": 14.1, "network": 16.769, "rival": 17.592, "second": 16.769, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2019-03-06", "quantity": "carbon_dioxide", "plant": 18.6, "network": 19.03, "rival": 21.421, "second": 19.029, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2019-11-06", "quantity": "dry_flow", "plant": 131000.0, "network": 100758.486, "rival": 82168.159, "second": 100777.967, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2019-11-06", "quantity": "water", "plant": 15.9, "network": 17.05, "rival": 17.872, "second": 17.05, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2019-11-06", "quantity": "carbon_dioxide", "plant": 18.8, "network": 19.244, "rival": 21.661, "second": 19.242, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2021-09-08", "quantity": "dry_flow", "plant": 118000.0, "network": 102006.388, "rival": 83185.818, "second": 102026.11, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2021-09-08", "quantity": "water", "plant": 14.68, "network": 16.898, "rival": 17.652, "second": 16.898, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "acid-2021-09-08", "quantity": "carbon_dioxide", "plant": 18.6, "network": 18.071, "rival": 20.341, "second": 18.069, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2014-03-18", "quantity": "dry_flow", "plant": 104000.0, "network": 93593.065, "rival": 76324.785, "second": 93611.16, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2014-03-18", "quantity": "water", "plant": 15.4, "network": 16.742, "rival": 17.531, "second": 16.742, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2014-03-18", "quantity": "carbon_dioxide", "plant": 17.9, "network": 18.497, "rival": 20.821, "second": 18.496, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2015-03-17", "quantity": "dry_flow", "plant": 85200.0, "network": 78824.666, "rival": 64281.213, "second": 78839.906, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2015-03-17", "quantity": "water", "plant": 15.3, "network": 17.0, "rival": 17.824, "second": 17.0, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2015-03-17", "quantity": "carbon_dioxide", "plant": 18.9, "network": 19.244, "rival": 21.661, "second": 19.242, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2016-03-15", "quantity": "dry_flow", "plant": 127000.0, "network": 104755.19, "rival": 85427.456, "second": 104775.444, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2016-03-15", "quantity": "water", "plant": 14.8, "network": 16.788, "rival": 17.582, "second": 16.788, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2016-03-15", "quantity": "carbon_dioxide", "plant": 18.2, "network": 18.604, "rival": 20.941, "second": 18.602, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2017-03-15", "quantity": "dry_flow", "plant": 127000.0, "network": 102506.69, "rival": 83593.812, "second": 102526.509, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2017-03-15", "quantity": "water", "plant": 14.7, "network": 16.391, "rival": 17.197, "second": 16.391, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2017-03-15", "quantity": "carbon_dioxide", "plant": 18.0, "network": 18.497, "rival": 20.821, "second": 18.496, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2018-03-07", "quantity": "dry_flow", "plant": 106000.0, "network": 98694.753, "rival": 80485.193, "second": 98713.835, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2018-03-07", "quantity": "water", "plant": 15.7, "network": 16.793, "rival": 17.594, "second": 16.793, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2018-03-07", "quantity": "carbon_dioxide", "plant": 18.2, "network": 18.711, "rival": 21.061, "second": 18.709, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2019-03-06", "quantity": "dry_flow", "plant": 111000.0, "network": 98628.077, "rival": 80430.818, "second": 98647.146, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2019-03-06", "quantity": "water", "plant": 14.7, "network": 16.692, "rival": 17.512, "second": 16.692, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2019-03-06", "quantity": "carbon_dioxide", "plant": 19.0, "network": 18.924, "rival": 21.301, "second": 18.922, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2019-11-06", "quantity": "dry_flow", "plant": 113000.0, "network": 105611.3, "rival": 86125.61, "second": 105631.719, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2019-11-06", "quantity": "water", "plant": 15.4, "network": 16.505, "rival": 17.299, "second": 16.505, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2019-11-06", "quantity": "carbon_dioxide", "plant": 17.7, "network": 18.391, "rival": 20.701, "second": 18.389, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2020-10-07", "quantity": "dry_flow", "plant": 107000.0, "network": 101845.872, "rival": 83054.918, "second": 101865.563, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2020-10-07", "quantity": "water", "plant": 15.9, "network": 16.873, "rival": 17.648, "second": 16.873, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2020-10-07", "quantity": "carbon_dioxide", "plant": 18.5, "network": 18.391, "rival": 20.701, "second": 18.389, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2021-09-08", "quantity": "dry_flow", "plant": 116000.0, "network": 103844.606, "rival": 84684.877, "second": 103864.683, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2021-09-08", "quantity": "water", "plant": 15.0, "network": 16.761, "rival": 17.501, "second": 16.761, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2021-09-08", "quantity": "carbon_dioxide", "plant": 17.7, "network": 17.751, "rival": 19.981, "second": 17.749, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2023-07-19", "quantity": "dry_flow", "plant": 101000.0, "network": 102800.512, "rival": 83833.423, "second": 102820.387, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2023-07-19", "quantity": "water", "plant": 21.1, "network": 17.264, "rival": 18.014, "second": 17.264, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "case": "2023-07-19", "quantity": "carbon_dioxide", "plant": 18.3, "network": 18.284, "rival": 20.581, "second": 18.282, "ok": true}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "shift_converted", "value": 98.47}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "shift", "value": 1.27}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "network", "value": 9.5}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "network:dry_flow", "value": 12.11}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "network:water", "value": 10.89}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "network:carbon_dioxide", "value": 2.39}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "netl", "value": 19.91}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "netl:dry_flow", "value": 27.32}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "netl:water", "value": 15.2}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "netl:carbon_dioxide", "value": 14.58}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "with_purge_gas", "value": 24.88}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "with_purge_gas:dry_flow", "value": 19.32}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "with_purge_gas:water", "value": 37.61}
+{"ts": "2026-12-23T18:58:49+00:00", "verdict": "with_purge_gas:carbon_dioxide", "value": 8.28}
