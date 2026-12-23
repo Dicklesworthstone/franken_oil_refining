@@ -1,0 +1,148 @@
+{"ts": "2026-12-23T22:17:45+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-23T22:18:22+00:00", "step": 2, "check": "second", "ok": true, "seconds": 36.8}
+{"ts": "2026-12-23T22:18:22+00:00", "step": 3, "check": "score", "ok": true, "seconds": 36.8}
+{"ts": "2026-12-23T22:18:22+00:00", "step": 4, "check": "after", "ok": true, "seconds": 36.8}
+{"ts": "2026-12-23T22:18:22+00:00", "step": 5, "check": "same", "ok": true, "seconds": 36.8}
+{"ts": "2026-12-23T22:18:22+00:00", "step": 6, "check": "test", "ok": true, "seconds": 36.8}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1, "quantity": "exhaust_c", "plant": 549.94, "forl": 545.129, "posted": 545.019, "second": 545.1289, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1, "quantity": "yield_mwh", "plant": 126.16, "forl": 126.991, "posted": 126.964, "second": 126.991, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 251, "quantity": "exhaust_c", "plant": 550.09, "forl": 543.4873, "posted": 543.382, "second": 543.4873, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 251, "quantity": "yield_mwh", "plant": 131.02, "forl": 128.159, "posted": 128.121, "second": 128.1589, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 501, "quantity": "exhaust_c", "plant": 549.84, "forl": 543.2753, "posted": 543.174, "second": 543.2753, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 501, "quantity": "yield_mwh", "plant": 135.42, "forl": 135.4375, "posted": 135.405, "second": 135.4374, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 751, "quantity": "exhaust_c", "plant": 550.04, "forl": 542.8082, "posted": 542.705, "second": 542.8082, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 751, "quantity": "yield_mwh", "plant": 134.33, "forl": 133.4505, "posted": 133.418, "second": 133.4505, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1001, "quantity": "exhaust_c", "plant": 549.86, "forl": 542.2814, "posted": 542.177, "second": 542.2814, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1001, "quantity": "yield_mwh", "plant": 131.96, "forl": 129.8747, "posted": 129.84, "second": 129.8747, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1251, "quantity": "exhaust_c", "plant": 549.85, "forl": 542.8429, "posted": 542.741, "second": 542.8429, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1251, "quantity": "yield_mwh", "plant": 133.91, "forl": 133.7746, "posted": 133.739, "second": 133.7746, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1501, "quantity": "exhaust_c", "plant": 550.15, "forl": 541.4158, "posted": 541.314, "second": 541.4158, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1501, "quantity": "yield_mwh", "plant": 133.36, "forl": 133.1853, "posted": 133.151, "second": 133.1853, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1751, "quantity": "exhaust_c", "plant": 549.98, "forl": 550.2122, "posted": 550.111, "second": 550.2122, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 1751, "quantity": "yield_mwh", "plant": 135.12, "forl": 134.9233, "posted": 134.889, "second": 134.9233, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2001, "quantity": "exhaust_c", "plant": 550.05, "forl": 542.0026, "posted": 541.902, "second": 542.0026, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2001, "quantity": "yield_mwh", "plant": 134.47, "forl": 132.32, "posted": 132.278, "second": 132.32, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2251, "quantity": "exhaust_c", "plant": 550.52, "forl": 543.1162, "posted": 543.014, "second": 543.1162, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2251, "quantity": "yield_mwh", "plant": 133.87, "forl": 132.3411, "posted": 132.301, "second": 132.341, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2501, "quantity": "exhaust_c", "plant": 550.1, "forl": 545.3175, "posted": 545.214, "second": 545.3175, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2501, "quantity": "yield_mwh", "plant": 133.39, "forl": 131.4123, "posted": 131.375, "second": 131.4122, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2751, "quantity": "exhaust_c", "plant": 541.13, "forl": 538.9775, "posted": 538.888, "second": 538.9775, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 2751, "quantity": "yield_mwh", "plant": 152.02, "forl": 149.254, "posted": 149.2, "second": 149.254, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3001, "quantity": "exhaust_c", "plant": 550.11, "forl": 545.7694, "posted": 545.662, "second": 545.7694, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3001, "quantity": "yield_mwh", "plant": 127.66, "forl": 125.4552, "posted": 125.416, "second": 125.4552, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3251, "quantity": "exhaust_c", "plant": 541.97, "forl": 540.0409, "posted": 539.951, "second": 540.0409, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3251, "quantity": "yield_mwh", "plant": 149.43, "forl": 146.7536, "posted": 146.698, "second": 146.7535, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3501, "quantity": "exhaust_c", "plant": 550.11, "forl": 545.1737, "posted": 545.07, "second": 545.1737, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3501, "quantity": "yield_mwh", "plant": 128.03, "forl": 127.7079, "posted": 127.66, "second": 127.7078, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3751, "quantity": "exhaust_c", "plant": 549.95, "forl": 545.4809, "posted": 545.377, "second": 545.4809, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 3751, "quantity": "yield_mwh", "plant": 128.05, "forl": 126.7129, "posted": 126.663, "second": 126.7128, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4001, "quantity": "exhaust_c", "plant": 550.36, "forl": 543.9436, "posted": 543.839, "second": 543.9436, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4001, "quantity": "yield_mwh", "plant": 128.84, "forl": 128.6384, "posted": 128.596, "second": 128.6384, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4251, "quantity": "exhaust_c", "plant": 549.8, "forl": 544.6626, "posted": 544.557, "second": 544.6626, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4251, "quantity": "yield_mwh", "plant": 127.85, "forl": 127.3866, "posted": 127.34, "second": 127.3865, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4501, "quantity": "exhaust_c", "plant": 549.89, "forl": 543.9281, "posted": 543.824, "second": 543.9281, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4501, "quantity": "yield_mwh", "plant": 127.73, "forl": 127.2063, "posted": 127.154, "second": 127.2063, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4751, "quantity": "exhaust_c", "plant": 549.93, "forl": 544.1974, "posted": 544.09, "second": 544.1973, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 4751, "quantity": "yield_mwh", "plant": 122.64, "forl": 122.1157, "posted": 122.061, "second": 122.1156, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5001, "quantity": "exhaust_c", "plant": 545.2, "forl": 541.8314, "posted": 541.74, "second": 541.8313, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5001, "quantity": "yield_mwh", "plant": 148.96, "forl": 148.0455, "posted": 147.999, "second": 148.0454, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5251, "quantity": "exhaust_c", "plant": 546.8, "forl": 542.7619, "posted": 542.67, "second": 542.7619, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5251, "quantity": "yield_mwh", "plant": 145.9, "forl": 142.9238, "posted": 142.867, "second": 142.9237, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5501, "quantity": "exhaust_c", "plant": 549.74, "forl": 544.6059, "posted": 544.498, "second": 544.6059, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5501, "quantity": "yield_mwh", "plant": 124.26, "forl": 124.8968, "posted": 124.855, "second": 124.8968, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5751, "quantity": "exhaust_c", "plant": 549.99, "forl": 543.5412, "posted": 543.431, "second": 543.5412, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 5751, "quantity": "yield_mwh", "plant": 121.11, "forl": 122.1408, "posted": 122.104, "second": 122.1408, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6001, "quantity": "exhaust_c", "plant": 550.13, "forl": 546.9353, "posted": 546.823, "second": 546.9352, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6001, "quantity": "yield_mwh", "plant": 120.42, "forl": 120.5668, "posted": 120.527, "second": 120.5668, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6251, "quantity": "exhaust_c", "plant": 536.51, "forl": 535.7473, "posted": 535.662, "second": 535.7472, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6251, "quantity": "yield_mwh", "plant": 157.55, "forl": 155.6954, "posted": 155.649, "second": 155.6953, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6501, "quantity": "exhaust_c", "plant": 545.55, "forl": 540.4886, "posted": 540.364, "second": 540.4886, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6501, "quantity": "yield_mwh", "plant": 103.52, "forl": 107.1839, "posted": 107.154, "second": 107.1838, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6751, "quantity": "exhaust_c", "plant": 538.16, "forl": 536.8086, "posted": 536.722, "second": 536.8086, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 6751, "quantity": "yield_mwh", "plant": 156.55, "forl": 156.8029, "posted": 156.762, "second": 156.8028, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 7001, "quantity": "exhaust_c", "plant": 549.89, "forl": 546.6159, "posted": 546.503, "second": 546.6159, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2014, "row": 7001, "quantity": "yield_mwh", "plant": 122.92, "forl": 123.4503, "posted": 123.428, "second": 123.4503, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 91, "quantity": "exhaust_c", "plant": 550.11, "forl": 545.3717, "posted": 545.268, "second": 545.3717, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 91, "quantity": "yield_mwh", "plant": 134.04, "forl": 132.7694, "posted": 132.744, "second": 132.7693, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 341, "quantity": "exhaust_c", "plant": 528.76, "forl": 529.5047, "posted": 529.425, "second": 529.5047, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 341, "quantity": "yield_mwh", "plant": 167.94, "forl": 169.9655, "posted": 169.935, "second": 169.9655, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 591, "quantity": "exhaust_c", "plant": 549.88, "forl": 543.2281, "posted": 543.125, "second": 543.228, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 591, "quantity": "yield_mwh", "plant": 132.42, "forl": 129.5747, "posted": 129.54, "second": 129.5746, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 841, "quantity": "exhaust_c", "plant": 536.53, "forl": 533.8466, "posted": 533.759, "second": 533.8466, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 841, "quantity": "yield_mwh", "plant": 155.29, "forl": 156.9928, "posted": 156.964, "second": 156.9927, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1091, "quantity": "exhaust_c", "plant": 549.26, "forl": 544.9454, "posted": 544.824, "second": 544.9454, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1091, "quantity": "yield_mwh", "plant": 109.34, "forl": 112.5947, "posted": 112.57, "second": 112.5946, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1341, "quantity": "exhaust_c", "plant": 550.13, "forl": 545.9978, "posted": 545.891, "second": 545.9978, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1341, "quantity": "yield_mwh", "plant": 129.46, "forl": 128.7692, "posted": 128.74, "second": 128.7691, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1591, "quantity": "exhaust_c", "plant": 549.39, "forl": 544.2221, "posted": 544.13, "second": 544.2221, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1591, "quantity": "yield_mwh", "plant": 147.18, "forl": 145.9356, "posted": 145.896, "second": 145.9356, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1841, "quantity": "exhaust_c", "plant": 550.1, "forl": 546.4389, "posted": 546.337, "second": 546.4389, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 1841, "quantity": "yield_mwh", "plant": 135.04, "forl": 133.1384, "posted": 133.102, "second": 133.1384, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2091, "quantity": "exhaust_c", "plant": 549.98, "forl": 545.9474, "posted": 545.832, "second": 545.9474, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2091, "quantity": "yield_mwh", "plant": 118.05, "forl": 119.2456, "posted": 119.218, "second": 119.2456, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2341, "quantity": "exhaust_c", "plant": 549.79, "forl": 545.4179, "posted": 545.322, "second": 545.4179, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2341, "quantity": "yield_mwh", "plant": 141.17, "forl": 139.2064, "posted": 139.161, "second": 139.2063, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2591, "quantity": "exhaust_c", "plant": 550.01, "forl": 544.5487, "posted": 544.441, "second": 544.5487, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2591, "quantity": "yield_mwh", "plant": 127.06, "forl": 126.0725, "posted": 126.037, "second": 126.0724, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2841, "quantity": "exhaust_c", "plant": 550.09, "forl": 545.384, "posted": 545.267, "second": 545.384, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 2841, "quantity": "yield_mwh", "plant": 114.71, "forl": 115.2361, "posted": 115.201, "second": 115.236, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3091, "quantity": "exhaust_c", "plant": 543.58, "forl": 539.3485, "posted": 539.26, "second": 539.3485, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3091, "quantity": "yield_mwh", "plant": 150.61, "forl": 142.5281, "posted": 142.465, "second": 142.5281, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3341, "quantity": "exhaust_c", "plant": 549.92, "forl": 545.3093, "posted": 545.213, "second": 545.3093, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3341, "quantity": "yield_mwh", "plant": 142.04, "forl": 139.6557, "posted": 139.617, "second": 139.6557, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3591, "quantity": "exhaust_c", "plant": 543.45, "forl": 540.5215, "posted": 540.431, "second": 540.5215, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3591, "quantity": "yield_mwh", "plant": 149.19, "forl": 144.7649, "posted": 144.707, "second": 144.7649, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3841, "quantity": "exhaust_c", "plant": 542.76, "forl": 540.0656, "posted": 539.976, "second": 540.0656, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 3841, "quantity": "yield_mwh", "plant": 151.04, "forl": 147.4159, "posted": 147.363, "second": 147.4158, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4091, "quantity": "exhaust_c", "plant": 544.11, "forl": 539.7869, "posted": 539.697, "second": 539.7869, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4091, "quantity": "yield_mwh", "plant": 149.36, "forl": 146.1739, "posted": 146.12, "second": 146.1739, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4341, "quantity": "exhaust_c", "plant": 545.69, "forl": 542.1366, "posted": 542.045, "second": 542.1366, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4341, "quantity": "yield_mwh", "plant": 146.74, "forl": 141.5439, "posted": 141.482, "second": 141.5439, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4591, "quantity": "exhaust_c", "plant": 547.01, "forl": 542.2288, "posted": 542.138, "second": 542.2288, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4591, "quantity": "yield_mwh", "plant": 147.32, "forl": 144.0506, "posted": 143.997, "second": 144.0505, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4841, "quantity": "exhaust_c", "plant": 550.37, "forl": 546.6877, "posted": 546.57, "second": 546.6877, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 4841, "quantity": "yield_mwh", "plant": 112.46, "forl": 111.8314, "posted": 111.789, "second": 111.8314, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5091, "quantity": "exhaust_c", "plant": 549.96, "forl": 545.0116, "posted": 544.909, "second": 545.0115, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5091, "quantity": "yield_mwh", "plant": 131.12, "forl": 130.0558, "posted": 130.013, "second": 130.0558, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5341, "quantity": "exhaust_c", "plant": 550.02, "forl": 544.0068, "posted": 543.905, "second": 544.0068, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5341, "quantity": "yield_mwh", "plant": 129.66, "forl": 128.468, "posted": 128.417, "second": 128.4679, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5591, "quantity": "exhaust_c", "plant": 550.13, "forl": 544.4837, "posted": 544.368, "second": 544.4837, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5591, "quantity": "yield_mwh", "plant": 114.94, "forl": 116.4884, "posted": 116.455, "second": 116.4883, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5841, "quantity": "exhaust_c", "plant": 550.36, "forl": 545.3405, "posted": 545.233, "second": 545.3405, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 5841, "quantity": "yield_mwh", "plant": 126.67, "forl": 126.7276, "posted": 126.689, "second": 126.7276, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6091, "quantity": "exhaust_c", "plant": 549.69, "forl": 544.8696, "posted": 544.762, "second": 544.8696, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6091, "quantity": "yield_mwh", "plant": 127.47, "forl": 127.8566, "posted": 127.824, "second": 127.8565, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6341, "quantity": "exhaust_c", "plant": 541.58, "forl": 538.9473, "posted": 538.821, "second": 538.9472, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6341, "quantity": "yield_mwh", "plant": 101.98, "forl": 105.0696, "posted": 105.039, "second": 105.0696, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6591, "quantity": "exhaust_c", "plant": 549.73, "forl": 545.1256, "posted": 545.02, "second": 545.1256, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6591, "quantity": "yield_mwh", "plant": 130.04, "forl": 130.8689, "posted": 130.839, "second": 130.8689, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6841, "quantity": "exhaust_c", "plant": 550.0, "forl": 545.4468, "posted": 545.341, "second": 545.4467, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 6841, "quantity": "yield_mwh", "plant": 130.68, "forl": 131.6554, "posted": 131.631, "second": 131.6554, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 7091, "quantity": "exhaust_c", "plant": 550.11, "forl": 545.4871, "posted": 545.381, "second": 545.4871, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 7091, "quantity": "yield_mwh", "plant": 129.28, "forl": 130.6522, "posted": 130.623, "second": 130.6521, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 7341, "quantity": "exhaust_c", "plant": 550.18, "forl": 548.0906, "posted": 547.992, "second": 548.0906, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "year": 2015, "row": 7341, "quantity": "yield_mwh", "plant": 143.85, "forl": 143.7936, "posted": 143.771, "second": 143.7936, "ok": true}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "apart", "value": [0.1274, 0.0684]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "middle", "value": [406.6, 7.4, 0.3597]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "fit", "value": [1.917, 1.713]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "mean_yield", "value": [133.379, 133.762]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "law", "value": [5.001, 1.891, 4.661, 2.48]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "mean", "value": [5.096, 13.536, 5.617, 16.095]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "line", "value": [4.679, 2.408, 5.651, 2.06]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "copy", "value": [3.864, 2.606, 4.184, 3.598]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "plane", "value": [5.386, 1.152, 6.18, 2.049]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "three_numbers", "value": [5.005, 1.515, 4.666, 1.793]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "other_reading", "value": [5.449, 2.699, 5.364, 3.493]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "polytropic", "value": [4.924, 1.839, 4.563, 2.415]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "forl", "value": [4.905, 1.869, 4.565, 2.458]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "law_met", "value": [0.0]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "law_not_beaten", "value": [3.0]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "forl_met", "value": [1.0]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "forl_not_beaten", "value": [3.0]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "exhaust_off_2014", "value": [-4.579]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "exhaust_off_2015", "value": [-4.268]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "cold_law", "value": [4.25, 3.5]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "cold_mean", "value": [11.482, 24.139]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "cold_line", "value": [7.658, 3.844]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "cold_copy", "value": [3.938, 6.921]}
+{"ts": "2026-12-23T22:18:22+00:00", "verdict": "cold_plane", "value": [5.34, 1.713]}

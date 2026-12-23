@@ -1,0 +1,15 @@
+# command: cargo test -p forl-thermo-bridge --test expansion
+# revision: a4a7d69772bcebeaab98c514837e19713039940a; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.40s
+     Running tests/expansion.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/fd51b3b266945776/out/expansion-fd51b3b266945776)
+
+running 5 tests
+test a_change_without_losses_can_be_taken_back ... ok
+test a_choked_nozzle_passes_more_when_pressed_and_less_when_hot ... ok
+test a_flame_keeps_its_atoms_and_its_heat ... ok
+test entropy_is_heat_over_temperature ... ok
+test what_cannot_burn_or_is_out_of_range_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+

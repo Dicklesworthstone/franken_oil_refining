@@ -1,0 +1,25 @@
+2014: 716 hours, mean yield 133.38 MWh, mean exhaust 547.53 °C
+  law            yield   1.891 MWh =  1.42% (mean  -0.751)   exhaust  5.001 K (mean  -4.579)
+  mean           yield  13.536 MWh = 10.15% (mean  -0.036)   exhaust  5.096 K (mean  -1.974)
+  line           yield   2.408 MWh =  1.81% (mean  +0.095)   exhaust  4.679 K (mean  -2.792)
+  copy           yield   2.606 MWh =  1.95% (mean  -0.235)   exhaust  3.864 K (mean  -1.890)
+  plane          yield   1.152 MWh =  0.86% (mean  -0.239)   exhaust  5.386 K (mean  -5.186)
+  three_numbers  yield   1.515 MWh =  1.14% (mean  -0.617)   exhaust  5.005 K (mean  -4.579)
+  other_reading  yield   2.699 MWh =  2.02% (mean  -0.728)   exhaust  5.449 K (mean  -4.577)
+  polytropic     yield   1.839 MWh =  1.38% (mean  -0.763)   exhaust  4.924 K (mean  -4.566)
+2015: 739 hours, mean yield 133.76 MWh, mean exhaust 546.69 °C
+  law            yield   2.480 MWh =  1.85% (mean  -0.778)   exhaust  4.661 K (mean  -4.268)
+  mean           yield  16.095 MWh = 12.03% (mean  -0.419)   exhaust  5.617 K (mean  -1.124)
+  line           yield   2.060 MWh =  1.54% (mean  +0.014)   exhaust  5.651 K (mean  -2.264)
+  copy           yield   3.598 MWh =  2.69% (mean  -0.297)   exhaust  4.184 K (mean  -2.272)
+  plane          yield   2.049 MWh =  1.53% (mean  +0.033)   exhaust  6.180 K (mean  -5.558)
+  three_numbers  yield   1.793 MWh =  1.34% (mean  -0.711)   exhaust  4.666 K (mean  -4.270)
+  other_reading  yield   3.493 MWh =  2.61% (mean  -0.718)   exhaust  5.364 K (mean  -4.314)
+  polytropic     yield   2.415 MWh =  1.81% (mean  -0.784)   exhaust  4.563 K (mean  -4.268)
+level 1 by the rule
+learned at 15 °C and warmer, asked below 5 °C: 70 hours, mean yield 137.64 MWh
+  cold_law       yield   3.500 MWh   exhaust  4.250 K
+  cold_mean      yield  24.139 MWh   exhaust 11.482 K
+  cold_line      yield   3.844 MWh   exhaust  7.658 K
+  cold_copy      yield   6.921 MWh   exhaust  3.938 K
+  cold_plane     yield   1.713 MWh   exhaust  5.340 K

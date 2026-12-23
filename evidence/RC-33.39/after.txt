@@ -1,0 +1,7 @@
+2011, mean miss by quarters of its hours: exhaust +0.74 +0.07 -0.56 +0.90 K; yield +0.92 -0.80 -0.75 +0.57 MWh
+2012, mean miss by quarters of its hours: exhaust +0.37 -0.58 -0.20 -0.30 K; yield +0.64 -0.90 -0.61 +0.63 MWh
+2013, mean miss by quarters of its hours: exhaust -0.39 -0.83 -0.35 +0.71 K; yield +0.71 +0.46 -0.29 +0.36 MWh
+2014, mean miss by quarters of its hours: exhaust -5.30 -4.63 -4.46 -3.93 K; yield -0.35 -1.76 -1.21 +0.31 MWh
+2015, mean miss by quarters of its hours: exhaust -4.26 -4.56 -4.30 -3.96 K; yield +0.70 -1.66 -2.61 +0.47 MWh
+a turbine inlet hotter than recorded by 6.5 K brings the exhaust of 2014 and 2015 back: root mean square misses 1.92 K and 2.04 MWh, mean yield +0.35 MWh
+a turbine whose efficiency is lower by 0.0069 brings the exhaust of 2014 and 2015 back: root mean square misses 2.03 K and 3.62 MWh, mean yield -2.87 MWh

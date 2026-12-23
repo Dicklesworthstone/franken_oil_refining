@@ -1,0 +1,78 @@
+# command: scripts/e2e/rc_33_gas_turbine.sh OUT
+# revision: a4a7d69772bcebeaab98c514837e19713039940a; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 digest ok
+    f2e04a71635c655cbe85818dad5ce93c1198daaaa485cdc58f12a209c888de06  gas_turbine_forecast.tsv
+2 second ok
+    1455 posted hours calculated again, 0 differ
+3 score  ok
+    2014: 716 hours, mean yield 133.38 MWh, mean exhaust 547.53 °C
+      law            yield   1.891 MWh =  1.42% (mean  -0.751)   exhaust  5.001 K (mean  -4.579)
+      mean           yield  13.536 MWh = 10.15% (mean  -0.036)   exhaust  5.096 K (mean  -1.974)
+      line           yield   2.408 MWh =  1.81% (mean  +0.095)   exhaust  4.679 K (mean  -2.792)
+      copy           yield   2.606 MWh =  1.95% (mean  -0.235)   exhaust  3.864 K (mean  -1.890)
+      plane          yield   1.152 MWh =  0.86% (mean  -0.239)   exhaust  5.386 K (mean  -5.186)
+      three_numbers  yield   1.515 MWh =  1.14% (mean  -0.617)   exhaust  5.005 K (mean  -4.579)
+      other_reading  yield   2.699 MWh =  2.02% (mean  -0.728)   exhaust  5.449 K (mean  -4.577)
+      polytropic     yield   1.839 MWh =  1.38% (mean  -0.763)   exhaust  4.924 K (mean  -4.566)
+    2015: 739 hours, mean yield 133.76 MWh, mean exhaust 546.69 °C
+      law            yield   2.480 MWh =  1.85% (mean  -0.778)   exhaust  4.661 K (mean  -4.268)
+      mean           yield  16.095 MWh = 12.03% (mean  -0.419)   exhaust  5.617 K (mean  -1.124)
+      line           yield   2.060 MWh =  1.54% (mean  +0.014)   exhaust  5.651 K (mean  -2.264)
+      copy           yield   3.598 MWh =  2.69% (mean  -0.297)   exhaust  4.184 K (mean  -2.272)
+      plane          yield   2.049 MWh =  1.53% (mean  +0.033)   exhaust  6.180 K (mean  -5.558)
+      three_numbers  yield   1.793 MWh =  1.34% (mean  -0.711)   exhaust  4.666 K (mean  -4.270)
+      other_reading  yield   3.493 MWh =  2.61% (mean  -0.718)   exhaust  5.364 K (mean  -4.314)
+      polytropic     yield   2.415 MWh =  1.81% (mean  -0.784)   exhaust  4.563 K (mean  -4.268)
+    level 1 by the rule
+    learned at 15 °C and warmer, asked below 5 °C: 70 hours, mean yield 137.64 MWh
+      cold_law       yield   3.500 MWh   exhaust  4.250 K
+      cold_mean      yield  24.139 MWh   exhaust 11.482 K
+      cold_line      yield   3.844 MWh   exhaust  7.658 K
+      cold_copy      yield   6.921 MWh   exhaust  3.938 K
+      cold_plane     yield   1.713 MWh   exhaust  5.340 K
+4 after  ok
+    2011, mean miss by quarters of its hours: exhaust +0.74 +0.07 -0.56 +0.90 K; yield +0.92 -0.80 -0.75 +0.57 MWh
+    2012, mean miss by quarters of its hours: exhaust +0.37 -0.58 -0.20 -0.30 K; yield +0.64 -0.90 -0.61 +0.63 MWh
+    2013, mean miss by quarters of its hours: exhaust -0.39 -0.83 -0.35 +0.71 K; yield +0.71 +0.46 -0.29 +0.36 MWh
+    2014, mean miss by quarters of its hours: exhaust -5.30 -4.63 -4.46 -3.93 K; yield -0.35 -1.76 -1.21 +0.31 MWh
+    2015, mean miss by quarters of its hours: exhaust -4.26 -4.56 -4.30 -3.96 K; yield +0.70 -1.66 -2.61 +0.47 MWh
+    a turbine inlet hotter than recorded by 6.5 K brings the exhaust of 2014 and 2015 back: root mean square misses 1.92 K and 2.04 MWh, mean yield +0.35 MWh
+    a turbine whose efficiency is lower by 0.0069 brings the exhaust of 2014 and 2015 back: root mean square misses 2.03 K and 3.62 MWh, mean yield -2.87 MWh
+5 same   ok
+    posted numbers, turbine 0.89172 nozzle 1.252453e-02: 4.905 1.869 4.565 2.458 (K and MWh, 2014 and 2015)
+    fitted numbers, turbine 0.89188 nozzle 1.251633e-02: 4.997 1.885 4.657 2.470 (K and MWh, 2014 and 2015)
+6 test   ok
+    running 7 tests
+    test a_turbine_answers_as_physics_asks ... ok
+    verdict apart 0.1274 0.0684
+    ok
+    test nothing_is_lost_or_made ... verdict middle 406.6 7.40 0.3597
+    ok
+    test the_two_numbers_are_those_of_the_fit ... verdict fit 1.917 1.713
+    ok
+    test the_verdict_is_what_the_documents_say ... verdict mean_yield 133.379 133.762
+    verdict law 5.001 1.891 4.661 2.480
+    verdict mean 5.096 13.536 5.617 16.095
+    verdict line 4.679 2.408 5.651 2.060
+    verdict copy 3.864 2.606 4.184 3.598
+    verdict plane 5.386 1.152 6.180 2.049
+    verdict three_numbers 5.005 1.515 4.666 1.793
+    verdict other_reading 5.449 2.699 5.364 3.493
+    verdict polytropic 4.924 1.839 4.563 2.415
+    verdict forl 4.905 1.869 4.565 2.458
+    verdict law_met 0
+    verdict law_not_beaten 3
+    verdict forl_met 1
+    verdict forl_not_beaten 3
+    verdict exhaust_off_2014 -4.579
+    verdict exhaust_off_2015 -4.268
+    ok
+    test what_the_cold_shows ... verdict cold_law 4.250 3.500
+    verdict cold_mean 11.482 24.139
+    verdict cold_line 7.658 3.844
+    verdict cold_copy 3.938 6.921
+    verdict cold_plane 5.340 1.713
+    ok
+    test what_the_machine_cannot_do_is_refused ... ok
+    test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+# exit: 0
