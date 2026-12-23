@@ -1,6 +1,6 @@
 //! FrankenSim's water at the bridge, against the table its source prints.
 use forl_thermo_bridge::gas::GasError;
-use forl_thermo_bridge::water::Saturation;
+use forl_thermo_bridge::water::{STEAM_K, Saturation, steam_j_kg};
 
 /// IAPWS SR1-86(1992), Table 1 (https://iapws.org/public/documents/6dGkr/Supp-sat.pdf, read 2026-12-22): kelvin, pascal,
 /// kg/m³ and J/kg of the liquid, J/kg of the steam; then half of each one's last printed digit.
@@ -44,6 +44,52 @@ fn the_boiling_point_inverts_the_vapor_pressure() {
             (back.temperature_k - kelvin).abs() < 1e-7,
             "{kelvin}: {back:?}"
         );
+    }
+}
+
+/// IAPWS R7-97(2012), Table 15 (https://iapws.org/public/documents/UWTF-/IF97-Rev.pdf, read 2026-12-23): kelvin, pascal, J/kg.
+#[test]
+fn steam_has_the_enthalpies_its_source_prints() {
+    for (kelvin, pascal, printed) in [
+        (300.0, 3_500.0, 2_549_911.45),
+        (700.0, 3_500.0, 3_335_683.75),
+        (700.0, 30.0e6, 2_631_494.74),
+    ] {
+        let found = steam_j_kg(kelvin, pascal).unwrap();
+        assert!(
+            (found - printed).abs() <= 5e-3,
+            "{found}, printed {printed}"
+        );
+    }
+}
+
+/// Two formulations of IAPWS meet where water boils. They put the boiling pressure a little apart, hence the small step below it.
+#[test]
+fn steam_begins_where_water_boils() {
+    for kelvin in [300.0, 373.15, 450.0, 523.0, 600.0] {
+        let boiling = Saturation::at_temperature(kelvin).unwrap();
+        let steam = steam_j_kg(kelvin, 0.999 * boiling.pressure_pa).unwrap();
+        let apart = steam - boiling.vapor_j_kg;
+        println!("{kelvin} K: IF97 less SR1-86 {apart:.0} J/kg");
+        assert!(apart.abs() < 2_000.0, "{kelvin}: {apart}");
+    }
+}
+
+#[test]
+fn water_and_the_dense_fluid_are_no_steam() {
+    let boils = Saturation::at_temperature(500.0).unwrap().pressure_pa;
+    for outside in [
+        steam_j_kg(270.0, 100.0),
+        steam_j_kg(1_100.0, 1.0e5),
+        steam_j_kg(f64::NAN, 1.0e5),
+        steam_j_kg(500.0, 1.01 * boils),
+        steam_j_kg(640.0, 25.0e6),
+        steam_j_kg(STEAM_K[1], 101.0e6),
+        steam_j_kg(500.0, 0.0),
+    ] {
+        let error = outside.unwrap_err();
+        assert!(matches!(error, GasError::OutsideDomain { .. }), "{error}");
+        assert_eq!(error.refusal_code(), Some(106));
     }
 }
 

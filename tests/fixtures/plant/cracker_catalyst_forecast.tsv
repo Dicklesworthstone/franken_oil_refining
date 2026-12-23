@@ -1,0 +1,23 @@
+role	quantity	forecast	unit
+law	catalyst_circulation	28.6089	t/min
+law	steam	50.0060	t/h
+law	flue_gas_wet	145.9932	1000 Nm3/h
+law	flue_gas_dry	137.5157	1000 Nm3/h
+rival_burgas	catalyst_circulation	35.3107	t/min
+rival_scaled	catalyst_circulation	29.6218	t/min
+least_hydrogen	catalyst_circulation	27.5365	t/min
+least_hydrogen	steam	48.3752	t/h
+least_hydrogen	flue_gas_wet	141.0056	1000 Nm3/h
+least_hydrogen	flue_gas_dry	134.7516	1000 Nm3/h
+most_hydrogen	catalyst_circulation	29.9494	t/min
+most_hydrogen	steam	52.0444	t/h
+most_hydrogen	flue_gas_wet	152.2278	1000 Nm3/h
+most_hydrogen	flue_gas_dry	140.9708	1000 Nm3/h
+half_monoxide	catalyst_circulation	20.1606	t/min
+half_monoxide	steam	99.3618	t/h
+half_monoxide	flue_gas_wet	146.2282	1000 Nm3/h
+half_monoxide	flue_gas_dry	137.7507	1000 Nm3/h
+no_loss	catalyst_circulation	29.0437	t/min
+no_loss	steam	50.0060	t/h
+no_loss	flue_gas_wet	145.9932	1000 Nm3/h
+no_loss	flue_gas_dry	137.5157	1000 Nm3/h

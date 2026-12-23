@@ -2724,3 +2724,21 @@ refinery/trecate-chimney-24	speed	1.9	m/s	design	trecate-2012-dispersion	19
 fuel/nasa	normal_butane_formation	-125790.000	J/mol	correlation	nasa-cea	-
 gas_turbine/kotowicz	compressor_adiabatic_efficiency	0.89	1	correlation	kotowicz-2016	image 10
 gas_turbine/kotowicz	compressor_polytropic_efficiency	0.92	1	correlation	kotowicz-2016	image 7
+cracker/trecate	coke_burned	12.5	t/h	design	trecate-2012-technical	34
+cracker/trecate	spent_catalyst_temperature	540	degC	design	trecate-2012-technical	34
+cracker/trecate	regenerated_catalyst_temperature	720	degC	design	trecate-2012-technical	34
+cracker/trecate	reactor_temperature	540	degC	design	trecate-2012-technical	34
+cracker/trecate	flue_gas_temperature	720	degC	design	trecate-2012-technical	34
+cracker/trecate	flue_gas_pressure	2.3	bar(g)	design	trecate-2012-technical	34
+cracker/trecate	boiler_outlet_temperature	240	degC	design	trecate-2012-technical	34
+cracker/trecate	steam_temperature	370	degC	design	trecate-2012-technical	34
+cracker/trecate	steam_pressure	38.5	bar(g)	design	trecate-2012-technical	34
+cracker/trecate	feed_water_temperature	230	degC	design	trecate-2012-technical	34
+cracker/trecate	catalyst_circulation	22	t/min	design	trecate-2012-technical	34
+cracker/trecate	catalyst_with_coke	22	t/min	design	trecate-2012-technical	34
+cracker/trecate	steam	70	t/h	design	trecate-2012-technical	34
+cracker/trecate	flue_gas_to_chimney	144	1000 Nm3/h	design	trecate-2012-technical	34
+cracker/trecate	waste_gas	16	1000 Nm3/h	design	trecate-2012-technical	34
+steam/if97	enthalpy_300_k_3500_pa	2549.91145	kJ/kg	correlation	iapws-if97-2012	image 17
+steam/if97	enthalpy_700_k_3500_pa	3335.68375	kJ/kg	correlation	iapws-if97-2012	image 17
+steam/if97	enthalpy_700_k_30_mpa	2631.49474	kJ/kg	correlation	iapws-if97-2012	image 17
