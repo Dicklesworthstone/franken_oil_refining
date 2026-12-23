@@ -1,0 +1,40 @@
+# RC-33.7: the refinery's state in one file
+
+Measured on 2026-12-22 on native aarch64 macOS, on a clean clone. The clone's commit differs from the pushed commit `5721f98` in
+one sentence of `crates/forl-flowsheet/CONTRACT.md` (a count of 209 passes that read 216). On the same clone the whole workspace
+passed (2,667 tests, 0 failed) and eight `xtask` lints exited 0. The tests ran with `CARGO_PROFILE_DEV_OPT_LEVEL=1`, the script in
+the release profile. Nothing was run on x86-64: every `rch` worker was full.
+
+| Criterion | State | Where it is shown |
+|---|---|---|
+| The streams in the file balance for every element, checked by a script that does not use FORL | Met | `log.jsonl`, written by `scripts/plant/check_state.py`, which is Python and reads only the file, `docs/twin.md` and `figures.tsv`. 1,800 element balances and 360 energy balances are exact. The mass that its own atomic masses give differs by at most 4 parts in 10^16 |
+| Two runs give the same bytes | Met | `e2e_rc_33_state.txt`: `scripts/e2e/rc_33_state.sh` runs the example twice and compares. 2,855,704 bytes, BLAKE3 `a25e4aa498790024ba66752c983b5de1e39d95207731ac4afa09a52dfdfcd549` |
+| The website session has read the file and confirms that it needs nothing more | **Open** | It read a sample and asked for one thing, the inner radius of the reformer beds, which is now in the file. Its reader and the drawing do not exist yet |
+
+The bead stays open for the third criterion.
+
+The file itself is not stored here. The command in `e2e_rc_33_state.txt` writes it again, and the digest above says whether it is the
+same.
+
+## What else the checks show
+
+- The script finds each fault that is planted for it, one for every kind of check (`self-test` in `log.jsonl`).
+- 36 values of every hour, 864 in all, stand in `figures.tsv` as well, and are equal to the figures there.
+- Every unit carries the level that `docs/twin.md` gives it.
+- Of the 1,541 rows of an hour, 694 come from a model, 69 are printed figures, 754 are invented and 24 are empty because nobody has
+  computed them. Of the invented rows, 668 belong to what joins the units: separators, splitters, coolers and the streams between them.
+
+## What writing the file found
+
+Both amine columns looked for a stage's temperature to 7 parts in 100 million of a kelvin at best, and said nothing when they ran
+out of tries. The loop around them then could not settle, and the refinery refused some feeds with code 107. The search is now
+sharper than the loop and refuses when it fails. `test_plant_amine.txt` holds the tests for it.
+
+## What this does not show
+
+- A day in a plant. The 24 hours are 24 steady states with one changing input. What happens between them is RC-33.6.
+- The inner radius of the reformer beds. No source prints it. The file says `invented` beside its 0.55 m, and a bed's height
+  follows from it.
+- That a scene can be drawn from the file. That is the open criterion.
+
+In the records, the build folder is written as `$CARGO_TARGET_DIR` and the output folder as `OUT`. Nothing else was changed.

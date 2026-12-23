@@ -1,0 +1,35 @@
+# command: cargo test -p forl-thermo-bridge --test records
+# revision: df12ff284c8204ac26c30ac7c3a74d9f1c6932dc; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.73s
+     Running tests/records.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/847c25d1145cadcd/out/records-847c25d1145cadcd)
+
+running 10 tests
+test a_card_of_records_gives_joules_per_mole_and_refuses_what_it_lacks ... ok
+test a_fuels_heat_of_formation_follows_from_its_heating_value ... Aromatic(6): 1.20% of its heating value
+Aromatic(7): 0.63% of its heating value
+Paraffin(7): -0.39% of its heating value
+Paraffin(8): -0.40% of its heating value
+uptake -48283 J/mol H2, desulfurization -190842 J/mol S
+ok
+test a_gas_record_is_frankensims_own_enthalpy ... ok
+test a_reaction_in_the_oil_has_the_heat_of_its_elements ... ok
+test a_step_of_one_carbon_carries_the_liquids_down_to_pentane ... hexane at 300 K is off by 221 J/mol, pentane's formation by 961
+C6: boiling at 320 K takes 32.6 kJ/mol for the aromatic, 30.4 for the paraffin
+C7: boiling at 320 K takes 36.8 kJ/mol for the aromatic, 35.3 for the paraffin
+C8: boiling at 320 K takes 42.4 kJ/mol for the aromatic, 40.1 for the paraffin
+C9: boiling at 320 K takes 48.0 kJ/mol for the aromatic, 44.9 for the paraffin
+C10: boiling at 320 K takes 53.5 kJ/mol for the aromatic, 49.7 for the paraffin
+ok
+test a_temperature_is_found_from_the_enthalpy ... ok
+test records_and_bound_heats_are_part_of_the_identity ... ok
+test the_naphtha_records_are_the_reformers ... ok
+test the_records_are_nasas ... ok
+test water_boils_with_the_heat_of_the_steam_tables ... 300 K: 43927 J/mol against 43912
+313.15 K: 43378 J/mol against 43346
+350 K: 41845 J/mol against 41724
+390 K: 40171 J/mol against 39834
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
