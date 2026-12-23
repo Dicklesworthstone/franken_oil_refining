@@ -895,3 +895,61 @@ fn a_candidate_clone_cannot_modify_the_committed_timeline() {
         known(r(200))
     );
 }
+
+/// The evaluator's digest sees a record or a notice in any channel at once, also one that no seat may read yet, and does not depend on the
+/// order in which they came. A clone that goes on alone leaves the original's as it was.
+#[test]
+fn the_evaluator_digest_sees_every_arrival() {
+    let open = || {
+        timeline(vec![
+            definition("lab-ron", AccessClass::Actor),
+            definition("lab-mon", restricted("seat-lab")),
+        ])
+    };
+    let arrivals: [fn(&mut ObservationTimeline); 4] = [
+        |t| {
+            t.queue_observation(record("lab-ron", key(1, 0), (1, 2, 2), r(100)))
+                .unwrap()
+        },
+        |t| {
+            t.queue_observation(record("lab-mon", key(1, 0), (1, 2, 2), r(100)))
+                .unwrap()
+        },
+        |t| {
+            t.queue_observation(record("lab-mon", key(1, 1), (1, 3, 3), r(90)))
+                .unwrap()
+        },
+        |t| {
+            t.queue_notice(notice(1, 2, AccessClass::Actor, (1, 1, Some(4))))
+                .unwrap()
+        },
+    ];
+    let mut kept = open();
+    let mut seen = BTreeSet::from([kept.evaluator_digest()]);
+    for arrive in arrivals {
+        let before = kept.evaluator_digest();
+        let mut candidate = kept.clone();
+        arrive(&mut candidate);
+        assert_eq!(kept.evaluator_digest(), before);
+        assert!(seen.insert(candidate.evaluator_digest()));
+        kept = candidate;
+    }
+    let mut otherwise = open();
+    for arrive in [arrivals[3], arrivals[1], arrivals[2], arrivals[0]] {
+        arrive(&mut otherwise);
+    }
+    assert_eq!(otherwise.evaluator_digest(), kept.evaluator_digest());
+    let mut other_value = open();
+    other_value
+        .queue_observation(record("lab-ron", key(1, 0), (1, 2, 2), r(101)))
+        .unwrap();
+    assert!(seen.insert(other_value.evaluator_digest()));
+    // What a channel is declared to be counts before anything arrives in it.
+    for access in [AccessClass::Actor, restricted("seat-planner")] {
+        let changed = timeline(vec![
+            definition("lab-ron", AccessClass::Actor),
+            definition("lab-mon", access),
+        ]);
+        assert!(seen.insert(changed.evaluator_digest()));
+    }
+}

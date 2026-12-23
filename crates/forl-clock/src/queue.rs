@@ -113,6 +113,8 @@ pub struct EventQueue<T: Clone> {
     /// Includes pending and acknowledged events. Values bind the original
     /// occurrence/payload even after the pending event has been removed.
     admitted: BTreeMap<StableId, Digest32>,
+    /// Of every acknowledged event, in the order of their acknowledgement.
+    retired: Digest32,
     watermark: Option<OrderedKey>,
 }
 
@@ -123,6 +125,7 @@ impl<T: Clone> EventQueue<T> {
             order,
             pending: BTreeMap::new(),
             admitted: BTreeMap::new(),
+            retired: Digest32::of("forl.event_queue.retired.v1", &[]),
             watermark: None,
         }
     }
@@ -222,14 +225,25 @@ impl<T: Clone> EventQueue<T> {
             .pending
             .pop_first()
             .expect("the checked head is present");
+        let mut retired = Encoder::new();
+        retired.field(self.retired.as_bytes());
+        retired.field(self.identity(&event).as_bytes());
+        self.retired = Digest32::of("forl.event_queue.retired.v1", &retired.into_bytes());
         self.now = event.key.t;
         self.watermark = Some(ordered);
         Ok(event)
     }
 
+    /// The digest that an admitted event had when it came in.
+    fn identity(&self, event: &ScheduledEvent<T>) -> Digest32 {
+        self.admitted[&event.key.id]
+    }
+
     /// Canonical accepted scheduling state. Insertion permutations give the
     /// same digest. Pending payload identities, declared priorities, the
-    /// execution watermark and all admitted/retired identities remain bound.
+    /// execution watermark and all admitted/retired identities remain bound:
+    /// what was admitted is what is pending and what the chain has retired. The
+    /// cost follows the pending events and not the queue's whole life.
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
         out.field(&self.now.0.to_le_bytes());
@@ -244,13 +258,10 @@ impl<T: Clone> EventQueue<T> {
         out.field(&(self.pending.len() as u64).to_le_bytes());
         for (ordered, event) in &self.pending {
             out.field(&ordered.encode());
-            out.field(event.digest().as_bytes());
+            out.field(self.identity(event).as_bytes());
         }
         out.field(&(self.admitted.len() as u64).to_le_bytes());
-        for (id, identity) in &self.admitted {
-            out.field(id.0.as_bytes());
-            out.field(identity.as_bytes());
-        }
-        Digest32::of("forl.event_queue.v1", &out.into_bytes())
+        out.field(self.retired.as_bytes());
+        Digest32::of("forl.event_queue.v2", &out.into_bytes())
     }
 }

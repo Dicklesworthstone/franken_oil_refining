@@ -43,8 +43,11 @@ impl NativeOrderRuntime {
                 }
             }
             let scope = definition.scope;
+            let mut fixed = Encoder::new();
+            encode_definition(&definition, &mut fixed);
             if catalog.insert(scope, ScopeState {
-                definition,
+                definition: Arc::new(definition),
+                definition_digest: Digest32::of("forl.native-order.scope-definition.provisional.v1", &fixed.into_bytes()),
                 active: None,
                 pending_fallback: None,
                 blocked: false,

@@ -68,7 +68,9 @@ insertion order. Snapshot encodings are provisional content bindings, not frozen
 durable schemas, signatures or qualified evidence. The evaluator-only digest
 binds all hidden state for trusted rollback/checkpoint identity and must never
 be exposed as an actor transcript. Timeline, record and notice deliberately
-implement neither Debug nor serialization. Cloning owns and isolates their state.
+implement neither Debug nor serialization. Cloning isolates their state: a clone
+shares a channel's records until one of the two receives another. Each channel
+keeps its own part of the evaluator digest and renews it on every arrival.
 
 ## Scope and verification
 

@@ -8,7 +8,8 @@ use forl_world::OperationalState;
 use scaling::{Materials, PlantSize, fixed_run, tallied};
 
 /// Every distinct digest of the fixed run, as a count and one digest per schema tag. A change that only makes the world
-/// faster leaves it alone. When a schema or the physics changes on purpose, write it again with
+/// faster leaves it alone, unless it remembers a digest from before the run, as the atomic weights do. The balances still
+/// hold that digest. When a schema or the physics changes on purpose, write it again with
 /// `cargo run --release -p forl-world --example plant_scaling list`, and say in the commit which tags moved and why.
 const ON_RECORD: &str = include_str!("rc_12_scaling/digest_list.txt");
 

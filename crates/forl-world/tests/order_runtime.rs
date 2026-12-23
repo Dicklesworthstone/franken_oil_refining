@@ -1004,3 +1004,46 @@ fn lifetime_notice_receipt_capacity_rolls_back_the_entire_multi_notice_event() {
     assert!(adapter.applied.is_empty());
     assert!(!runtime.is_blocked(scope()));
 }
+
+/// The digest lists no past event. Three pairs of runtimes that stand alike now, with the same orders and no notices, still differ in it: by an
+/// order that was refused, by the rule that led to the same action, and by what the catalogue would do instead of an order.
+#[test]
+fn the_digest_remembers_the_past_and_the_catalogue() {
+    let materials = native::Materials::new();
+    let after_refusing = |catalogue: ScopeDefinition, change: fn(&mut StandingOrder)| {
+        let mut runtime = runtime_with(vec![catalogue], OrderRuntimeLimits::default());
+        let mut state = physical_at(&materials, 0);
+        let mut bad = order("order-refused");
+        change(&mut bad);
+        let event = operation(&runtime, 0, &owner(), 0, StandingOrderOp::Install(bad));
+        let observations = timeline(Some(75), FreshnessPolicy::Unlimited);
+        let refused = handle(&mut runtime, &mut state, &observations, &event, &mut RecordingAdapter::default()).unwrap();
+        assert_eq!(refused.outcome.status(), OrderStatus::Refused);
+        runtime.evaluator_digest()
+    };
+    let free: fn(&mut StandingOrder) = |order| order.cost_bound = IrCost(0);
+    let first = after_refusing(catalog(), free);
+    assert_eq!(after_refusing(catalog(), free), first);
+    assert_ne!(after_refusing(catalog(), |order| order.fallback = SafeFallbackRef(digest("invented"))), first);
+    let mut otherwise = catalog();
+    otherwise.fallback_action = action(SECONDARY);
+    assert_ne!(after_refusing(otherwise, free), first);
+
+    let after_a_tick = |reading| {
+        let mut runtime = runtime();
+        let mut observations = timeline(Some(reading), FreshnessPolicy::Unlimited);
+        let mut adapter = RecordingAdapter::default();
+        let mut state = physical_at(&materials, 0);
+        let mut alike = order("order-alike");
+        alike.rule.rules[1].action = action(PRIMARY);
+        install(&mut runtime, &mut state, &observations, &mut adapter, alike);
+        observations.advance_to(SimTimeNs(HOUR)).unwrap();
+        state = physical_at(&materials, HOUR);
+        let tick = runtime.execution_event(scope(), SimTimeNs(HOUR)).unwrap();
+        handle(&mut runtime, &mut state, &observations, &tick, &mut adapter).unwrap();
+        (adapter.digest(), runtime.evaluator_digest())
+    };
+    let [over, under] = [75, 25].map(after_a_tick);
+    assert_eq!(over.0, under.0, "the plant was told the same");
+    assert_ne!(over.1, under.1);
+}

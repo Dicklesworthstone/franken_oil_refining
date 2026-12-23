@@ -618,7 +618,7 @@ impl NativeOrderRuntime {
         let mut scopes = Encoder::new();
         for state in self.scopes.values() {
             let mut row = Encoder::new();
-            super::catalog::encode_definition(&state.definition, &mut row);
+            row.field(state.definition_digest.as_bytes());
             state.active.canon(&mut row);
             state.pending_fallback.canon(&mut row);
             state.blocked.canon(&mut row);
@@ -626,22 +626,16 @@ impl NativeOrderRuntime {
             scopes.field(&row.into_bytes());
         }
         out.field(&scopes.into_bytes());
-        let mut applied = Encoder::new();
-        for (id, receipt) in &self.applied {
-            let mut row = Encoder::new();
-            row.field(id.0.as_bytes());
-            row.field(receipt.payload.as_bytes());
-            row.field(receipt.outcome.digest().as_bytes());
-            applied.field(&row.into_bytes());
-        }
-        out.field(&applied.into_bytes());
+        // The history binds each applied event, which fixes its id, and the outcome. Listing them all again made a season's cost grow with
+        // the square of its length.
+        out.field(&(self.applied.len() as u64).to_le_bytes());
         let mut notices = Encoder::new();
         for notice in self.notices.values() {
             notices.field(notice.digest().as_bytes());
         }
         out.field(&notices.into_bytes());
         self.emitted_notices.canon(&mut out);
-        Digest32::of("forl.native-order.runtime.provisional.v1", &out.into_bytes())
+        Digest32::of("forl.native-order.runtime.provisional.v2", &out.into_bytes())
     }
 }
 

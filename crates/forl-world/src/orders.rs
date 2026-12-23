@@ -45,6 +45,7 @@ use forl_gym_contract::policy::{
 };
 use forl_observe::{ObservationTimeline, ObserveError};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OrderSeat {
@@ -392,7 +393,9 @@ pub struct OrderDispatch {
 
 #[derive(Clone)]
 struct ScopeState {
-    definition: ScopeDefinition,
+    /// Fixed at the start, and with it its digest.
+    definition: Arc<ScopeDefinition>,
+    definition_digest: Digest32,
     active: Option<StandingOrderId>,
     pending_fallback: Option<StandingOrder>,
     blocked: bool,

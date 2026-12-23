@@ -313,7 +313,7 @@ pub struct Host<'world, P: SyntheticPlant<'world>> {
     moves: Vec<Arc<Submitted>>,
     last: Option<DecisionOutcome>,
     missed: Vec<(SeatId, SimTimeNs)>,
-    closes: Vec<PhysicalPeriodReceipt>,
+    closes: Arc<Vec<PhysicalPeriodReceipt>>,
     world: PhantomData<&'world ()>,
 }
 
@@ -565,7 +565,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
         }
         out.field(&answers.into_bytes());
         let mut closes = Encoder::new();
-        for close in &self.closes {
+        for close in self.closes.iter() {
             closes.field(close.digest().as_bytes());
         }
         out.field(&closes.into_bytes());
@@ -622,7 +622,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
                 };
                 let receipt =
                     state.close_physical_period(self.plant.period_context(), operation).map_err(HostError::Close)?;
-                self.closes.push(receipt.clone());
+                Arc::make_mut(&mut self.closes).push(receipt.clone());
                 Ok(EventOutcome { effect: OperationalEffect::PeriodClose(receipt), generated: Vec::new() })
             }
             Payload::Wake(event) => self.wake(event, meter),
@@ -806,7 +806,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             moves: Vec::new(),
             last: None,
             missed: Vec::new(),
-            closes: Vec::new(),
+            closes: Arc::default(),
             world: PhantomData,
         };
         let mut events: Vec<_> = self.events.into_iter().map(|event| wrap(event, 0, Payload::Plant)).collect();

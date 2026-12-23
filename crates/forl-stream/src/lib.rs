@@ -20,6 +20,7 @@ pub use forl_basis::{
 };
 use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
 /// Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium, in that order.
 pub const BULK_ELEMENTS: [u8; 7] = [6, 1, 16, 7, 8, 28, 23];
@@ -148,6 +149,9 @@ impl ElementInventory {
 pub struct AtomicWeights {
     pub revision: Digest32,
     weights: [i64; 119],
+    /// The revision that a digest was made for, because a caller can change `revision`,
+    /// and that digest. Filled the first time somebody asks.
+    digest: OnceLock<(Digest32, Digest32)>,
 }
 
 impl AtomicWeights {
@@ -159,11 +163,24 @@ impl AtomicWeights {
             }
             weights[usize::from(z)] = weight;
         }
-        Ok(Self { revision, weights })
+        Ok(Self {
+            revision,
+            weights,
+            digest: OnceLock::new(),
+        })
     }
 
     /// Bind the edition and its actual weights, including omitted entries.
     pub fn digest(&self) -> Digest32 {
+        let (revision, digest) = self.digest.get_or_init(|| (self.revision, self.hash()));
+        if *revision == self.revision {
+            *digest
+        } else {
+            self.hash()
+        }
+    }
+
+    fn hash(&self) -> Digest32 {
         let mut record = Encoder::new();
         record.field(self.revision.as_bytes());
         for weight in self.weights {

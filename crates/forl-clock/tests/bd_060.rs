@@ -548,3 +548,45 @@ fn malformed_civil_tables_phase_and_duplicate_clocks_refuse() {
         Err(ClockError::DuplicateClock(_)),
     ));
 }
+
+/// Two queues that stand at the same instant with nothing left in them, and differ only in an event that is long gone.
+#[test]
+fn what_has_left_the_queue_stays_in_its_digest() {
+    let emptied = |events: &[ScheduledEvent<u64>]| {
+        let mut q = queue();
+        for event in events {
+            q.push(event.clone()).unwrap();
+        }
+        while !q.is_empty() {
+            acknowledge(&mut q);
+        }
+        q.digest()
+    };
+    let last = event(5, PriorityClass::Commit, 9, 90);
+    let first = event(1, PriorityClass::Commit, 1, 10);
+    let digest = emptied(&[first.clone(), last.clone()]);
+    assert_eq!(emptied(&[last.clone(), first]), digest);
+    for other in [
+        event(1, PriorityClass::Commit, 1, 11),
+        event(1, PriorityClass::Commit, 2, 10),
+        event(2, PriorityClass::Commit, 1, 10),
+        event(1, PriorityClass::Close, 1, 10),
+    ] {
+        assert_ne!(emptied(&[other, last.clone()]), digest);
+    }
+    assert_ne!(emptied(&[last]), digest);
+}
+
+/// Of two queues with the same past, the one with another event waiting has another digest.
+#[test]
+fn what_waits_in_the_queue_is_in_its_digest() {
+    let waiting = |payload: u64| {
+        let mut q = queue();
+        q.push(event(1, PriorityClass::Commit, 1, 10)).unwrap();
+        q.push(event(2, PriorityClass::Commit, 2, payload)).unwrap();
+        acknowledge(&mut q);
+        q.digest()
+    };
+    assert_eq!(waiting(20), waiting(20));
+    assert_ne!(waiting(20), waiting(21));
+}

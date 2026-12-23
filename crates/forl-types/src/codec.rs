@@ -16,9 +16,17 @@ pub(crate) fn length_prefix(mut length: u64, bytes: &mut [u8; 10]) -> &[u8] {
     }
 }
 
-#[derive(Default)]
 pub struct Encoder {
     bytes: Vec<u8>,
+}
+
+impl Default for Encoder {
+    /// Most records are shorter than this. A buffer that grew from nothing took a fifth of a simulated season.
+    fn default() -> Self {
+        Self {
+            bytes: Vec::with_capacity(256),
+        }
+    }
 }
 
 impl Encoder {

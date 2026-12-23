@@ -5,24 +5,67 @@ use crate::{
     SimTimeNs, TimeAxis, WorldId,
 };
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 #[derive(Clone)]
 struct ChannelState {
     definition: ChannelDefinition,
     observations: BTreeMap<ObservationKey, ObservationRecord>,
     notices: BTreeMap<u64, ScheduleNotice>,
+    /// Of everything above. It is renewed when a record or a notice arrives and
+    /// not at every boundary, of which a season has many more.
+    digest: Digest32,
+}
+
+impl ChannelState {
+    fn new(definition: ChannelDefinition) -> Self {
+        let mut state = Self {
+            definition,
+            observations: BTreeMap::new(),
+            notices: BTreeMap::new(),
+            digest: Digest32::of("forl.observe.channel-state.provisional.v1", &[]),
+        };
+        state.renew_digest();
+        state
+    }
+
+    fn renew_digest(&mut self) {
+        let mut out = Encoder::new();
+        out.field(self.definition.channel.as_str().as_bytes());
+        out.field(&self.definition.access.encode());
+        match self.definition.freshness {
+            FreshnessPolicy::Unlimited => out.field(&[0]),
+            FreshnessPolicy::MaxAgeNs(age) => {
+                out.field(&[1]);
+                out.field(&age.to_le_bytes());
+            }
+        }
+        out.field(&(self.observations.len() as u64).to_le_bytes());
+        for record in self.observations.values() {
+            out.field(&record.encode());
+        }
+        out.field(&(self.notices.len() as u64).to_le_bytes());
+        for notice in self.notices.values() {
+            out.field(&notice.encode());
+        }
+        self.digest = Digest32::of(
+            "forl.observe.channel-state.provisional.v1",
+            &out.into_bytes(),
+        );
+    }
 }
 
 /// A trusted, world-bound buffer and projection service. Cloning isolates all
 /// mutable state, so a native scheduled transaction can roll the entire timeline
-/// back with its physical world. No buffer or private-state Debug is provided.
+/// back with its physical world. A clone shares each channel until a record or
+/// a notice arrives there. No buffer or private-state Debug is provided.
 #[derive(Clone)]
 pub struct ObservationTimeline {
     world: WorldId,
     start: SimTimeNs,
     cursor: SimTimeNs,
     sealed: bool,
-    channels: BTreeMap<ChannelId, ChannelState>,
+    channels: BTreeMap<ChannelId, Arc<ChannelState>>,
 }
 
 impl ObservationTimeline {
@@ -37,14 +80,7 @@ impl ObservationTimeline {
             if channels.contains_key(&channel) {
                 return Err(AdmissionError::DuplicateChannel);
             }
-            channels.insert(
-                channel,
-                ChannelState {
-                    definition,
-                    observations: BTreeMap::new(),
-                    notices: BTreeMap::new(),
-                },
-            );
+            channels.insert(channel, Arc::new(ChannelState::new(definition)));
         }
         Ok(Self {
             world,
@@ -107,11 +143,13 @@ impl ObservationTimeline {
                 return Err(AdmissionError::RevisionOrderMismatch);
             }
         }
-        self.channels
+        let channel = self
+            .channels
             .get_mut(&record.channel)
-            .ok_or(AdmissionError::UnknownChannel)?
-            .observations
-            .insert(record.key, record);
+            .ok_or(AdmissionError::UnknownChannel)?;
+        let channel = Arc::make_mut(channel);
+        channel.observations.insert(record.key, record);
+        channel.renew_digest();
         Ok(())
     }
 
@@ -129,7 +167,9 @@ impl ObservationTimeline {
         if channel.notices.contains_key(&notice.notice_id) {
             return Err(AdmissionError::DuplicateNotice);
         }
+        let channel = Arc::make_mut(channel);
         channel.notices.insert(notice.notice_id, notice);
+        channel.renew_digest();
         Ok(())
     }
 
@@ -241,27 +281,11 @@ impl ObservationTimeline {
         out.field(&self.cursor.0.to_le_bytes());
         out.field(&[u8::from(self.sealed)]);
         out.field(&(self.channels.len() as u64).to_le_bytes());
-        for (id, state) in &self.channels {
-            out.field(id.as_str().as_bytes());
-            out.field(&state.definition.access.encode());
-            match state.definition.freshness {
-                FreshnessPolicy::Unlimited => out.field(&[0]),
-                FreshnessPolicy::MaxAgeNs(age) => {
-                    out.field(&[1]);
-                    out.field(&age.to_le_bytes());
-                }
-            }
-            out.field(&(state.observations.len() as u64).to_le_bytes());
-            for record in state.observations.values() {
-                out.field(&record.encode());
-            }
-            out.field(&(state.notices.len() as u64).to_le_bytes());
-            for notice in state.notices.values() {
-                out.field(&notice.encode());
-            }
+        for state in self.channels.values() {
+            out.field(state.digest.as_bytes());
         }
         Digest32::of(
-            "forl.observe.evaluator-state.provisional.v1",
+            "forl.observe.evaluator-state.provisional.v2",
             &out.into_bytes(),
         )
     }
@@ -296,6 +320,7 @@ impl ObservationTimeline {
     ) -> Result<&ChannelState, ObserveError> {
         self.channels
             .get(channel)
+            .map(Arc::as_ref)
             .filter(|state| allows(&state.definition.access, seat))
             .ok_or(ObserveError::AccessDenied)
     }

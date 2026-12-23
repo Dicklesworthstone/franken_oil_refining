@@ -56,9 +56,11 @@ does not provide global or durable deduplication across independently held
 copies.
 
 The state digest binds the cursor, admitted priority order, execution watermark,
-every pending event in canonical order, and all admitted event identities
-(including acknowledged payload digests). Insertion permutations produce the
-same state. Changing a payload remains visible after the queue becomes empty.
+every pending event in canonical order, and all admitted event identities.
+Acknowledged events, payload digests included, enter through a chain that each
+acknowledgement extends, so the digest costs as much as the pending events and
+not as the queue's whole past. Insertion permutations produce the same state.
+Changing a payload remains visible after the queue becomes empty.
 
 Payload identity is supplied by the composition root. A generic queue cannot
 authenticate the meaning of an arbitrary T, and an internally mutable payload
