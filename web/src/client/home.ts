@@ -239,14 +239,38 @@ if (shopfloor) {
       }, { rootMargin: `${margin}px 0px` });
       coming.observe(shopfloor);
     });
+  const tabs = [...shopfloor.querySelectorAll<HTMLElement>("[role=tab]")];
+  /** Opens a machine's tab and its text. This works before the machines are there; they start with the one whose tab is open. */
+  const open = (id: string) => {
+    for (const t of tabs) {
+      const on = t.dataset.machine === id;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(`bench-${t.dataset.machine}`)!.hidden = !on;
+    }
+  };
+  shopfloor.addEventListener("click", (e) => {
+    const tab = (e.target as Element).closest<HTMLElement>("[role=tab]");
+    if (tab) open(tab.dataset.machine!);
+  });
+  tabs[0]!.parentElement!.addEventListener("keydown", (e) => {
+    const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!by) return;
+    e.preventDefault();
+    const next = tabs[(tabs.findIndex((t) => t.ariaSelected === "true") + by + tabs.length) % tabs.length]!;
+    next.focus();
+    next.click();
+  });
   const wide = matchMedia("(min-width: 900px)").matches;
   const up = new Promise<void>((done) => addEventListener("plant-up", () => setTimeout(done, 1200), { once: true }));
   const wanted = Promise.race([near(250), up.then(() => (wide ? undefined : near(1200)))]);
   (wide ? Promise.resolve() : wanted)
     .then(() => import("./bench"))
-    .then(({ bench }) => bench(shopfloor, calm, wanted))
+    .then(({ bench }) => bench(shopfloor, calm, wanted, open))
     .catch((error) => {
       shopfloor.classList.add("still");
+      // The photograph shows the first machine, so the text beside it does too.
+      open(tabs[0]!.dataset.machine!);
       console.info("The cutaway machines are off:", error);
     });
 }

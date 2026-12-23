@@ -33,7 +33,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
  * Wires the section up, in parts, so that the page can move in between. It sets up its canvas at once, which stops the page
  * for a moment, and draws its first machine when it is `wanted`. It rests whenever it is off the screen.
  */
-export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<unknown>) {
+export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<unknown>, open: (id: string) => void) {
   const stage = root.querySelector<HTMLElement>(".bench-stage")!;
   const canvas = stage.querySelector("canvas")!;
   const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role=tab]")];
@@ -182,12 +182,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     const is = (asked = exhibits.find((e) => e.id === id)!);
     const ready = make(id);
     stage.classList.add("waiting");
-    for (const t of tabs) {
-      const on = t.dataset.machine === id;
-      t.setAttribute("aria-selected", String(on));
-      t.tabIndex = on ? 0 : -1;
-      panelOf(t.dataset.machine as Name).hidden = !on;
-    }
+    open(id);
     view = 0;
     aim(0, false);
     const slider = panelOf(id).querySelector<HTMLInputElement>("[data-load]")!;
@@ -449,15 +444,6 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
       wake();
     }
   });
-  root.querySelector("[role=tablist]")!.addEventListener("keydown", (e) => {
-    const by = { ArrowRight: 1, ArrowLeft: -1 }[(e as KeyboardEvent).key];
-    if (!by) return;
-    e.preventDefault();
-    const i = tabs.findIndex((t) => t.getAttribute("aria-selected") === "true");
-    const to = tabs[(i + by + tabs.length) % tabs.length]!;
-    to.focus();
-    void show(to.dataset.machine as Name).catch(off);
-  });
   root.addEventListener("input", (e) => {
     const slider = e.target as HTMLInputElement;
     if ("load" in slider.dataset) load(slider);
@@ -465,6 +451,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   function off(error: unknown) {
     stage.classList.remove("waiting", "live");
     root.classList.add("still");
+    open(exhibits[0]!.id);
     console.info("The cutaway machines are off:", error);
   }
 
