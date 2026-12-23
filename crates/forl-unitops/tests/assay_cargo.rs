@@ -221,7 +221,7 @@ fn fractional_projection_sets_a_mass_tolerance_and_preserves_native_grains() {
             .digest()
     );
     let other_weights = AtomicWeights::new(
-        weights.revision,
+        weights.revision(),
         &[
             (1, 1_000_000),
             (6, 12_000_000),

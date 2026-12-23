@@ -45,7 +45,7 @@ use forl_world::{
 pub use scheduled::{DriverError, HOUR_NS, Materials};
 pub use scheduled::Controls;
 #[allow(unused_imports, reason = "the endurance runs use them")]
-pub use scheduled::{FarmOpening, StorageLimits, load_opening, settle_edited, tank, transition, with_plant};
+pub use scheduled::{FarmOpening, StandingPlant, StorageLimits, load_opening, settle_edited, tank, transition, with_plant};
 use scheduled::{DISTILLATE, ExampleError, FG_PER_GRAM, H2, HEAVY, NAPHTHA};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -282,7 +282,8 @@ pub struct Loaded {
 #[derive(Clone)]
 pub struct Control<'a> {
     m: &'a Materials,
-    pub controls: Controls,
+    /// The unit as it is set now. It is built again only when its mode changes.
+    pub unit: StandingPlant<'a>,
     pub rate: u64,
     pub shipped: Elements,
     pub loaded: Vec<Loaded>,
@@ -293,14 +294,14 @@ pub struct Control<'a> {
 
 impl<'a> Control<'a> {
     fn driver(&self, rate: u64) -> scheduled::Driver<'a> {
-        let mut driver = scheduled::Driver::with_controls(self.m, self.controls);
+        let mut driver = scheduled::Driver::on(self.unit.clone());
         driver.oil_umol_per_hour = rate;
         driver.hydrogen_nmol_per_hour = rate * HYDROGEN_NMOL_PER_UMOL;
         driver
     }
     fn identity(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(self.controls.mode.as_bytes());
+        out.field(self.unit.controls().mode.as_bytes());
         out.field(&self.rate.to_le_bytes());
         self.shipped.digest_into(&mut out);
         for note in &self.loaded {
@@ -369,7 +370,7 @@ impl<'a> Control<'a> {
         };
         let m = self.m;
         let (before, on_grade) = (mass(state, number), number != 3 || on_grade(m, state));
-        let result = scheduled::with_plant(m, self.controls, |graph, _| {
+        let result = self.unit.with(|graph, _| {
             let context = BoundaryContext { graph, layout: &m.layout, weights: &m.weights };
             Ok(state.settle_boundary(context, operation))
         })
@@ -390,8 +391,9 @@ impl<'a> Control<'a> {
         meter: &mut dyn WorkMeter,
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         let change = plain("mode", state.now(), PriorityClass::Commit, scheduled::Action::Mode { distillate });
-        let done = self.driver(self.rate).handle_event(state, &change, meter).map_err(MoveFailure::Fatal)?;
-        self.controls.mode = if distillate { "distillate" } else { "naphtha" };
+        let mut driver = self.driver(self.rate);
+        let done = driver.handle_event(state, &change, meter).map_err(MoveFailure::Fatal)?;
+        self.unit = driver.into_plant();
         Ok(done.effect)
     }
 }
@@ -445,7 +447,7 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
             Action::Ship { tank, quarters } => self.ship(state, tank, quarters),
             Action::Lift { tank, milligrams } => self.lift(state, tank, milligrams),
             // The unit already runs that way.
-            Action::Mode { distillate } if distillate == (self.controls.mode == "distillate") => {
+            Action::Mode { distillate } if distillate == (self.unit.controls().mode == "distillate") => {
                 Ok(OperationalEffect::Observation(self.identity()))
             }
             Action::Mode { distillate } => self.set_mode(state, distillate, meter),
@@ -478,7 +480,7 @@ impl<'a> OrderAdapter<'a> for Control<'a> {
         };
         let set = self.set_rate(rate)?;
         match mode {
-            Some(distillate) if distillate != (self.controls.mode == "distillate") => self.set_mode(state, distillate, meter),
+            Some(distillate) if distillate != (self.unit.controls().mode == "distillate") => self.set_mode(state, distillate, meter),
             _ => Ok(set),
         }
     }
@@ -696,7 +698,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         let running = self.running(control, state)?;
         let before = stocks_fg(self.m, state);
         let result = control.driver(running.rate).settle_interval(state, end, meter)?;
-        let changed = &mut self.ran[usize::from(control.controls.mode == "distillate")];
+        let changed = &mut self.ran[usize::from(control.unit.controls().mode == "distillate")];
         for ((after, before), change) in stocks_fg(self.m, state).into_iter().zip(before).zip(changed) {
             *change += after - before;
         }
@@ -971,7 +973,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         plant,
         control: Control {
             m,
-            controls,
+            unit: StandingPlant::with_charge_model(m, controls, scheduled::CHARGE_MODEL),
             rate: FULL_RATE,
             shipped: Elements::none(),
             loaded: Vec::new(),

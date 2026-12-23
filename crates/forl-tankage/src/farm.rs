@@ -1,3 +1,4 @@
+use crate::model::AdmittedSpec;
 use crate::{
     AtomicWeights, ComponentIx, ComponentLayout, CoverageVerdict, Digest32, DrawFraction,
     ExactApportioner, InventoryError, MovementError, MovementKind, MovementReceipt, OriginBudget,
@@ -90,6 +91,7 @@ impl<'a> TankFarm<'a> {
                     .map_err(TankError::Origin)?;
                 contents.origins = Some(retained);
             }
+            let spec = AdmittedSpec::new(spec);
             let mut quality = Encoder::new();
             quality.field(spec.digest().as_bytes());
             quality.field(contents.digest().as_bytes());

@@ -199,7 +199,7 @@ fn unsupported_accounts_missing_weights_and_invalid_time_cannot_vanish() {
             Err(CokerParcelError::UnsupportedBottoms { .. })
         ));
     }
-    let missing = AtomicWeights::new(w.revision, &[(1, 1_000_000), (6, 12_000_000)]).unwrap();
+    let missing = AtomicWeights::new(w.revision(), &[(1, 1_000_000), (6, 12_000_000)]).unwrap();
     assert!(matches!(
         card.process_bottoms(&crude, &missing, operation()),
         Err(CokerParcelError::Inventory(InventoryError::MissingWeight(

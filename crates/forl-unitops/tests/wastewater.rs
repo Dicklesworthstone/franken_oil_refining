@@ -343,7 +343,7 @@ fn configuration_and_actual_weight_contents_are_bound_but_equivalent_ratios_are_
         );
     }
     let foreign =
-        AtomicWeights::new(f.weights.revision, &[(1, 2_000_000), (8, 16_000_000)]).unwrap();
+        AtomicWeights::new(f.weights.revision(), &[(1, 2_000_000), (8, 16_000_000)]).unwrap();
     assert_eq!(
         card.run(&f.layout, &foreign, &[]).unwrap_err(),
         WastewaterError::WeightEditionMismatch

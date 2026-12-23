@@ -239,6 +239,7 @@ fn every_state_field_is_listed() {
         ("ObservationTimeline", include_str!("../../forl-observe/src/timeline.rs")),
         ("Plant", include_str!("../examples/provisional_season.rs")),
         ("Control", include_str!("../examples/provisional_season.rs")),
+        ("StandingPlant", include_str!("../examples/plant_dispatch.rs")),
         ("Controls", include_str!("../examples/plant_dispatch.rs")),
     ];
     let listed: BTreeMap<&str, Vec<&str>> =

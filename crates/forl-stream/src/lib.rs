@@ -20,7 +20,6 @@ pub use forl_basis::{
 };
 use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
-use std::sync::OnceLock;
 
 /// Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium, in that order.
 pub const BULK_ELEMENTS: [u8; 7] = [6, 1, 16, 7, 8, 28, 23];
@@ -146,12 +145,18 @@ impl ElementInventory {
 }
 
 /// The caller provides the weights for its pinned edition, in femtograms per nmol.
+/// They carry their digest, so nobody can change them later:
+///
+/// ```compile_fail,E0616
+/// fn relabel(weights: &mut forl_stream::AtomicWeights, other: forl_types::Digest32) {
+///     weights.revision = other;
+/// }
+/// ```
 pub struct AtomicWeights {
-    pub revision: Digest32,
+    revision: Digest32,
     weights: [i64; 119],
-    /// The revision that a digest was made for, because a caller can change `revision`,
-    /// and that digest. Filled the first time somebody asks.
-    digest: OnceLock<(Digest32, Digest32)>,
+    /// Made with the value. Nothing can change what it covers.
+    digest: Digest32,
 }
 
 impl AtomicWeights {
@@ -163,30 +168,26 @@ impl AtomicWeights {
             }
             weights[usize::from(z)] = weight;
         }
+        let mut record = Encoder::new();
+        record.field(revision.as_bytes());
+        for weight in weights {
+            record.field(&weight.to_le_bytes());
+        }
         Ok(Self {
             revision,
             weights,
-            digest: OnceLock::new(),
+            digest: Digest32::of("forl.atomic-weights.provisional.v1", &record.into_bytes()),
         })
     }
 
-    /// Bind the edition and its actual weights, including omitted entries.
-    pub fn digest(&self) -> Digest32 {
-        let (revision, digest) = self.digest.get_or_init(|| (self.revision, self.hash()));
-        if *revision == self.revision {
-            *digest
-        } else {
-            self.hash()
-        }
+    /// The edition that the weights were taken from.
+    pub fn revision(&self) -> Digest32 {
+        self.revision
     }
 
-    fn hash(&self) -> Digest32 {
-        let mut record = Encoder::new();
-        record.field(self.revision.as_bytes());
-        for weight in self.weights {
-            record.field(&weight.to_le_bytes());
-        }
-        Digest32::of("forl.atomic-weights.provisional.v1", &record.into_bytes())
+    /// Binds the edition and its actual weights, including omitted entries.
+    pub fn digest(&self) -> Digest32 {
+        self.digest
     }
 
     pub fn mass_fg(&self, elements: &ElementInventory) -> Result<i128, InventoryError> {

@@ -45,7 +45,7 @@ use plant::{ExampleTransitionError, PRESSURE_PA, id, port};
 )]
 pub use plant::{
     Controls, DISTILLATE, ExampleError, FG_PER_GRAM, H2, HEAVY, HOUR_NS, Materials, NAPHTHA, Opening as FarmOpening,
-    StorageLimits, load_opening, settle_edited, tank, transition, with_plant,
+    StandingPlant, StorageLimits, load_opening, settle_edited, tank, transition, with_plant,
 };
 use std::collections::BTreeMap;
 
@@ -188,10 +188,13 @@ pub struct Observation {
     pub intervals: u64,
 }
 
+/// The name of the model that gives this driver's charges their heat.
+pub const CHARGE_MODEL: &str = "forl.scheduled-dispatch.charge-at300K.v1";
+
 #[derive(Clone)]
 pub struct Driver<'a> {
     materials: &'a Materials,
-    controls: Controls,
+    plant: StandingPlant<'a>,
     pub oil_umol_per_hour: u64,
     pub hydrogen_nmol_per_hour: u64,
     pub handled: Vec<StableId>,
@@ -222,9 +225,14 @@ impl<'a> Driver<'a> {
     }
 
     pub fn with_controls(materials: &'a Materials, controls: Controls) -> Self {
+        Self::on(StandingPlant::with_charge_model(materials, controls, CHARGE_MODEL))
+    }
+
+    /// Drive a plant that stands already.
+    pub fn on(plant: StandingPlant<'a>) -> Self {
         Self {
-            materials,
-            controls,
+            materials: plant.materials(),
+            plant,
             oil_umol_per_hour: 2_000_000,
             hydrogen_nmol_per_hour: 7_500_000_000,
             handled: Vec::new(),
@@ -233,7 +241,11 @@ impl<'a> Driver<'a> {
     }
 
     pub fn mode(&self) -> &'static str {
-        self.controls.mode
+        self.plant.controls().mode
+    }
+
+    pub fn into_plant(self) -> StandingPlant<'a> {
+        self.plant
     }
 
     fn draw_fraction(&self, available: u64, requested: u64) -> Result<DrawFraction, DriverError> {
@@ -258,17 +270,18 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
         out.field(self.materials.layout.digest().as_bytes());
         out.field(self.materials.weights.digest().as_bytes());
         out.field(&self.materials.caloric.identity_bytes());
-        out.field(self.controls.mode.as_bytes());
-        out.field(&self.controls.severity.to_bits().to_le_bytes());
-        out.field(&self.controls.heating_capacity_j.to_le_bytes());
-        match self.controls.heating_capacity_rate {
+        let controls = self.plant.controls();
+        out.field(controls.mode.as_bytes());
+        out.field(&controls.severity.to_bits().to_le_bytes());
+        out.field(&controls.heating_capacity_j.to_le_bytes());
+        match controls.heating_capacity_rate {
             Some(rate) => {
                 out.field(&[1]);
                 out.field(rate.digest().as_bytes());
             }
             None => out.field(&[0]),
         }
-        match self.controls.gas_batch_cycle {
+        match controls.gas_batch_cycle {
             Some(cycle) => {
                 out.field(&[1]);
                 out.field(&cycle.anchor().0.to_le_bytes());
@@ -276,8 +289,8 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             }
             None => out.field(&[0]),
         }
-        out.field(&self.controls.budget.to_le_bytes());
-        out.field(&[u8::from(self.controls.reverse_records)]);
+        out.field(&controls.budget.to_le_bytes());
+        out.field(&[u8::from(controls.reverse_records)]);
         out.field(&self.oil_umol_per_hour.to_le_bytes());
         out.field(&self.hydrogen_nmol_per_hour.to_le_bytes());
         out.field(&(self.handled.len() as u64).to_le_bytes());
@@ -299,7 +312,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
         state: &OperationalState<'a>,
         meter: &mut dyn WorkMeter,
     ) -> Result<Option<SimTimeNs>, DriverError> {
-        plant::with_plant(self.materials, self.controls, |graph, kernels| {
+        self.plant.with(|graph, kernels| {
             graph.next_interval_boundary(state.now(), kernels, meter)
                 .map_err(SettlementError::Flowsheet)
         }).map_err(DriverError::Process)
@@ -345,7 +358,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             integrated(self.hydrogen_nmol_per_hour, start, end)?,
         )?;
         let m = self.materials;
-        plant::with_plant(m, self.controls, |graph, kernels| {
+        self.plant.with(|graph, kernels| {
             let routes = graph
                 .product_ports()
                 .iter()
@@ -376,10 +389,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             let operation = IntervalOperation {
                 start,
                 end,
-                enthalpy_model: Digest32::of(
-                    "forl.scheduled-dispatch.charge-at300K.v1",
-                    &m.caloric.identity_bytes(),
-                ),
+                enthalpy_model: self.plant.charge_model(),
                 charges: vec![
                     TankCharge {
                         feed: port("HCU", 0),
@@ -480,7 +490,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
                         contents: TankContents::plain(m.gas(*hydrogen_umol)),
                     });
                 }
-                let result = plant::with_plant(m, self.controls, |graph, _| {
+                let result = self.plant.with(|graph, _| {
                     Ok(state.settle_boundary(
                         BoundaryContext {
                             graph,
@@ -497,12 +507,12 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             Action::Mode { distillate } => {
                 let replacement = Controls {
                     mode: if *distillate { "distillate" } else { "naphtha" },
-                    ..self.controls
+                    ..self.plant.controls()
                 };
                 let receipt =
-                    plant::transition(state, m, self.controls, replacement, event.payload_digest())
+                    plant::transition(state, m, self.plant.controls(), replacement, event.payload_digest())
                         .map_err(DriverError::Transition)?;
-                self.controls = replacement;
+                self.plant = self.plant.under(replacement);
                 OperationalEffect::Transition(receipt)
             }
             Action::Observe { label } => {
@@ -529,22 +539,23 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
             Action::HeatingCapacity { rate } => {
                 let replacement = Controls {
                     heating_capacity_rate: Some(*rate),
-                    ..self.controls
+                    ..self.plant.controls()
                 };
+                let next = self.plant.under(replacement);
                 let operation = OperatingEnvelopeTransition {
                     at: state.now(),
                     expected_head: state.head(),
                     expected_graph: state.process_sequence().graph_digest(),
                     decision: event.payload_digest(),
                 };
-                let receipt = plant::with_plant(m, self.controls, |current, _| {
-                    plant::with_plant(m, replacement, |next, _| {
+                let receipt = self.plant.with(|current, _| {
+                    next.with(|next, _| {
                         Ok(state.transition_envelopes(current, next, operation))
                     })
                 })
                 .map_err(DriverError::Process)?
                 .map_err(DriverError::Envelopes)?;
-                self.controls = replacement;
+                self.plant = next;
                 OperationalEffect::EnvelopeTransition(receipt)
             }
             Action::TankAvailability { tank, availability } => {
@@ -558,7 +569,7 @@ impl<'a> OperationalDriver<'a> for Driver<'a> {
                 OperationalEffect::TankAvailability(receipt)
             }
             Action::Reject => {
-                self.controls.mode = "distillate";
+                self.plant = self.plant.under(Controls { mode: "distillate", ..self.plant.controls() });
                 return Err(DriverError::ScriptedRefusal);
             }
         };

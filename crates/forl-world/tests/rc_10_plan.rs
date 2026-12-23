@@ -114,8 +114,8 @@ fn a_plan_chooses_the_mode() {
     assert!(ordered.len() >= 3 && ordered.iter().all(|sent| matches!(sent.verdict, Some(Verdict::Applied(_)))), "{:?}", manager.sent);
     let last = manager.sent.iter().rfind(|sent| sent.what.starts_with("run ")).unwrap();
     let control = runner.world().unwrap().driver().control();
-    assert_eq!(last.what, format!("run {} at {}", control.controls.mode, control.rate));
-    assert_eq!(control.controls.mode, "distillate");
+    assert_eq!(last.what, format!("run {} at {}", control.unit.controls().mode, control.rate));
+    assert_eq!(control.unit.controls().mode, "distillate");
 }
 
 /// The unit makes more product and less residue than the table says. The first gauges that show it bring a new plan, and nothing

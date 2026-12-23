@@ -245,7 +245,7 @@ fn a_fixed_charge_cannot_shrink_to_a_nanosecond_or_change_its_mass_basis() {
         Settings::default(),
         |_, layout, weights, feeds, kernels, template| {
             let other = AtomicWeights::new(
-                weights.revision,
+                weights.revision(),
                 &[
                     (1, 1_000_000),
                     (6, 12_000_000),

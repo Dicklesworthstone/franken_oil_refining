@@ -456,7 +456,7 @@ fn layout_and_actual_atomic_weights_are_both_part_of_the_binding() {
         Err(BlendError::LayoutMismatch)
     ));
     let (_, changed_weights) = make_context("layout", 1_000_001);
-    assert_eq!(weights.revision, changed_weights.revision);
+    assert_eq!(weights.revision(), changed_weights.revision());
     assert!(matches!(
         stock.check_binding(&layout, &changed_weights, stock.inventory()),
         Err(BlendError::WeightMismatch)

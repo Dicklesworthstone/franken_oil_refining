@@ -56,7 +56,7 @@ pub struct TankSpec {
 }
 
 impl TankSpec {
-    pub(crate) fn digest(&self) -> Digest32 {
+    fn digest(&self) -> Digest32 {
         let mut bytes = Encoder::new();
         bytes.field(self.id.as_str().as_bytes());
         bytes.field(&[self.service.tag()]);
@@ -68,6 +68,31 @@ impl TankSpec {
             "forl.tankage.specification.provisional.v1",
             &bytes.into_bytes(),
         )
+    }
+}
+
+/// A specification that a farm has taken in, with its digest. Nothing can change either.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct AdmittedSpec {
+    spec: TankSpec,
+    digest: Digest32,
+}
+
+impl AdmittedSpec {
+    pub(crate) fn new(spec: TankSpec) -> Self {
+        let digest = spec.digest();
+        Self { spec, digest }
+    }
+
+    pub(crate) fn digest(&self) -> Digest32 {
+        self.digest
+    }
+}
+
+impl std::ops::Deref for AdmittedSpec {
+    type Target = TankSpec;
+    fn deref(&self) -> &TankSpec {
+        &self.spec
     }
 }
 
@@ -232,7 +257,7 @@ impl DrawFraction {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Tank {
-    pub(crate) spec: TankSpec,
+    pub(crate) spec: AdmittedSpec,
     pub(crate) contents: TankContents,
     pub(crate) mass_fg: u128,
     pub(crate) generation: u64,

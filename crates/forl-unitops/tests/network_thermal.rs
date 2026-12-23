@@ -396,7 +396,7 @@ fn configuration_pins_actual_property_tables_routes_and_operating_point() {
     assert_ne!(base, fingerprint(model, pt()));
 
     let changed_weights =
-        AtomicWeights::new(f.weights.revision, &[(1, 1_000_001), (6, 12_000_000)]).unwrap();
+        AtomicWeights::new(f.weights.revision(), &[(1, 1_000_001), (6, 12_000_000)]).unwrap();
     let mut model = f.model();
     model.weights = &changed_weights;
     assert_ne!(base, fingerprint(model, pt()));

@@ -23,10 +23,9 @@ use forl_world::{
     ModeledReleaseOperation, OperatingTankAvailabilityTransition, OperationalState,
     SettlementResult, TankArrival,
 };
-pub use native::Materials;
+pub use native::{Controls, Materials, StandingPlant};
 use native::{
-    Controls, FG_PER_GRAM, HOUR_NS, Opening, StorageLimits, idle_tank, load_opening, settle, tank,
-    transition, with_plant,
+    FG_PER_GRAM, HOUR_NS, Opening, StorageLimits, idle_tank, load_opening, settle_on, tank, transition, with_plant,
 };
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -94,22 +93,11 @@ fn decision(label: &str) -> Digest32 {
 }
 
 /// Settle the next hour, drawing 1/401 of the feed and hydrogen tanks.
-pub fn hour(
-    state: &mut OperationalState<'_>,
-    m: &Materials,
-    control: Controls,
-) -> Result<SettlementResult, String> {
+pub fn hour(state: &mut OperationalState<'_>, plant: &StandingPlant<'_>) -> Result<SettlementResult, String> {
     let start = state.now();
     let end = SimTimeNs(start.0 + HOUR_NS);
-    settle(
-        state,
-        m,
-        start,
-        end,
-        DrawFraction::new(1, 400).unwrap(),
-        control,
-    )
-    .map_err(|error| format!("{error:?}"))
+    let fraction = DrawFraction::new(1, 400).unwrap();
+    settle_on(state, plant, start, end, fraction, |_| {}).map_err(|error| format!("{error:?}"))
 }
 
 fn sulfur_limit() -> ElementQualitySpec {
@@ -207,16 +195,17 @@ pub struct Crossed {
 /// mode. The digest list sees only what this run does.
 pub fn fixed_run(state: &mut OperationalState<'_>, m: &Materials) -> Crossed {
     let mut crossed = Crossed::default();
-    let mut control = Controls::default();
-    let step = |state: &mut OperationalState<'_>, control, crossed: &mut Crossed| {
-        let settled = hour(state, m, control).unwrap();
+    let control = Controls::default();
+    let mut plant = StandingPlant::new(m, control);
+    let step = |state: &mut OperationalState<'_>, plant: &StandingPlant<'_>, crossed: &mut Crossed| {
+        let settled = hour(state, plant).unwrap();
         assert_eq!(settled.flowsheet.receipt.energy.residual_j, 0);
         crossed
             .outflows
             .extend(settled.exports.into_values().map(|stream| stream.inventory));
     };
-    step(state, control, &mut crossed);
-    step(state, control, &mut crossed);
+    step(state, &plant, &mut crossed);
+    step(state, &plant, &mut crossed);
     release_products(state, 1);
     let boundary = deliver_and_lift(state, m, control);
     crossed.inflows.push(m.gas(1_000_000));
@@ -228,19 +217,19 @@ pub fn fixed_run(state: &mut OperationalState<'_>, m: &Materials) -> Crossed {
     );
     set_availability(state, TankAvailability::OutOfService);
     let before = state.digest();
-    let refused = hour(state, m, control).expect_err("residue has nowhere to go");
+    let refused = hour(state, &plant).expect_err("residue has nowhere to go");
     assert!(refused.contains("OutOfService"), "{refused}");
     assert_eq!(state.digest(), before);
     set_availability(state, TankAvailability::InService);
-    step(state, control, &mut crossed);
+    step(state, &plant, &mut crossed);
     let distillate = Controls {
         mode: "distillate",
         ..control
     };
     transition(state, m, control, distillate, decision("distillate")).unwrap();
-    control = distillate;
+    plant = StandingPlant::new(m, distillate);
     for _ in 0..3 {
-        step(state, control, &mut crossed);
+        step(state, &plant, &mut crossed);
     }
     assert_eq!(state.now(), hours(6));
     if state.farm().tank(&idle_tank(1)).is_some() {
@@ -339,7 +328,7 @@ pub fn digest_list(size: PlantSize) -> String {
 /// A plant that has run one hour and has this many product releases on record.
 fn settled_plant(size: PlantSize, m: &Materials, releases: usize) -> OperationalState<'_> {
     let mut state = size.open(m);
-    hour(&mut state, m, Controls::default()).unwrap();
+    hour(&mut state, &StandingPlant::new(m, Controls::default())).unwrap();
     release_products(&mut state, releases);
     state
 }
@@ -349,11 +338,12 @@ const RELEASES: [usize; 2] = [0, 365];
 
 fn count(size: PlantSize, hours: u64, by_tag: bool) {
     let m = size.materials();
+    let plant = StandingPlant::new(&m, Controls::default());
     for releases in RELEASES {
         let mut state = settled_plant(size, &m, releases);
         let ((), tally) = tallied(|| {
             for _ in 0..hours {
-                hour(&mut state, &m, Controls::default()).unwrap();
+                hour(&mut state, &plant).unwrap();
             }
         });
         let sum = |of: fn(&TagTally) -> u64| tally.by_tag.values().map(of).sum::<u64>();
@@ -390,7 +380,7 @@ fn count(size: PlantSize, hours: u64, by_tag: bool) {
 }
 
 /// The time to hash one hour's records again, without encoding them: the least that its digests can cost.
-fn hashing_us(state: &OperationalState<'_>, m: &Materials) -> f64 {
+fn hashing_us(state: &OperationalState<'_>, plant: &StandingPlant<'_>) -> f64 {
     let records = Rc::new(RefCell::new(Vec::new()));
     let sink = Rc::clone(&records);
     let mut state = state.clone();
@@ -399,7 +389,7 @@ fn hashing_us(state: &OperationalState<'_>, m: &Materials) -> f64 {
             sink.borrow_mut()
                 .push((r.tag.unwrap_or("(content)"), r.canonical.to_vec()))
         },
-        || hour(&mut state, m, Controls::default()).unwrap(),
+        || hour(&mut state, plant).unwrap(),
     );
     let records = records.take();
     let mut runs: Vec<f64> = (0..5)
@@ -417,16 +407,17 @@ fn hashing_us(state: &OperationalState<'_>, m: &Materials) -> f64 {
 
 fn time(size: PlantSize, repeats: usize) {
     let m = size.materials();
+    let plant = StandingPlant::new(&m, Controls::default());
     for releases in RELEASES {
         let mut state = settled_plant(size, &m, releases);
         for _ in 0..3 {
-            hour(&mut state, &m, Controls::default()).unwrap();
+            hour(&mut state, &plant).unwrap();
         }
-        let hashing = hashing_us(&state, &m);
+        let hashing = hashing_us(&state, &plant);
         let mut us: Vec<f64> = (0..repeats)
             .map(|_| {
                 let start = Instant::now();
-                std::hint::black_box(hour(&mut state, &m, Controls::default()).unwrap());
+                std::hint::black_box(hour(&mut state, &plant).unwrap());
                 start.elapsed().as_secs_f64() * 1e6
             })
             .collect();

@@ -415,12 +415,18 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
     ]),
     ("Control", &[
         ("m", Open(RULES)),
-        ("controls", Inner("Controls")),
+        ("unit", Inner("StandingPlant")),
         ("rate", Still(MOVES)),
         ("shipped", Hidden),
         ("loaded", Hidden),
         ("closed", Still("a barge comes on every day of this month")),
         ("stolen", Open(HARNESS)),
+    ]),
+    ("StandingPlant", &[
+        ("m", Open(RULES)),
+        ("controls", Inner("Controls")),
+        ("charge_model", Open(RULES)),
+        ("built", Hidden),
     ]),
     ("Controls", &[
         ("mode", Still(MOVES)),
@@ -482,8 +488,9 @@ fn probes(world: &Simulation<'_>) -> BTreeMap<&'static str, Digest32> {
         ("Plant.outside", plant.exogenous()),
         ("Control.shipped", control.shipped.digest()),
         ("Control.loaded", seen(&control.loaded)),
-        ("Controls.severity", seen(control.controls.severity)),
-        ("Controls.heating_capacity_rate", seen(control.controls.heating_capacity_rate)),
+        ("StandingPlant.built", control.unit.with(|graph, _| Ok(graph.kernel_digest())).unwrap()),
+        ("Controls.severity", seen(control.unit.controls().severity)),
+        ("Controls.heating_capacity_rate", seen(control.unit.controls().heating_capacity_rate)),
     ])
 }
 

@@ -1298,8 +1298,11 @@ fn farm_identity_is_order_independent_and_binds_actual_weight_values() {
         backward.configuration_digest()
     );
     // Reusing an edition label must not conceal different supplied weights.
-    let changed_weights =
-        AtomicWeights::new(fixture.weights.revision, &[(1, 2_000_000), (8, 16_000_000)]).unwrap();
+    let changed_weights = AtomicWeights::new(
+        fixture.weights.revision(),
+        &[(1, 2_000_000), (8, 16_000_000)],
+    )
+    .unwrap();
     let changed = TankFarm::new(
         &fixture.layout,
         &changed_weights,

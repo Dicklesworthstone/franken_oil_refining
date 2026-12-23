@@ -473,7 +473,7 @@ fn composition_roles_layout_and_actual_weights_are_checked_before_evaluation() {
         Err(ReformerError::LayoutMismatch)
     ));
     let changed_weights =
-        AtomicWeights::new(weights.revision, &[(1, 1_000_001), (6, 12_000_000)]).unwrap();
+        AtomicWeights::new(weights.revision(), &[(1, 1_000_001), (6, 12_000_000)]).unwrap();
     assert!(matches!(
         card.run(&layout, &changed_weights, &feed, &empty, &empty, 100.0),
         Err(ReformerError::WeightsMismatch)

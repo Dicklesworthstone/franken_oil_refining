@@ -261,7 +261,7 @@ fn complete_periods_still_reject_changed_graph_routes_layout_and_weights() {
     )
     .unwrap();
     let weights =
-        AtomicWeights::new(f.weights.revision, &[(6, 12_011_000), (8, 16_000_000)]).unwrap();
+        AtomicWeights::new(f.weights.revision(), &[(6, 12_011_000), (8, 16_000_000)]).unwrap();
     for (plan, layout, weights) in [
         (&graph, &f.layout, &f.weights),
         (&routes, &f.layout, &f.weights),

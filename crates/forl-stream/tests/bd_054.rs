@@ -130,21 +130,16 @@ fn admission_rejects_wrong_material_kind_and_invalid_trace_carry() {
     );
 }
 
-/// The digest follows the edition that the weights name now, also if a caller changes it later.
+/// The digest binds the edition and every weight.
 #[test]
 fn every_edition_of_the_weights_has_its_own_digest() {
     let values = [(1, 1_008_000), (8, 15_999_000)];
     let [one, other] = ["one", "other"].map(|name| Digest32::of("test.weights", name.as_bytes()));
-    let mut weights = AtomicWeights::new(one, &values).unwrap();
+    let weights = AtomicWeights::new(one, &values).unwrap();
     let first = weights.digest();
-    weights.revision = other;
-    assert_ne!(weights.digest(), first);
-    assert_eq!(
-        weights.digest(),
-        AtomicWeights::new(other, &values).unwrap().digest()
-    );
-    weights.revision = one;
-    assert_eq!(weights.digest(), first);
+    assert_eq!(weights.revision(), one);
+    assert_eq!(AtomicWeights::new(one, &values).unwrap().digest(), first);
+    assert_ne!(AtomicWeights::new(other, &values).unwrap().digest(), first);
     assert_ne!(
         AtomicWeights::new(one, &values[..1]).unwrap().digest(),
         first

@@ -29,6 +29,7 @@ use forl_world::{
 };
 pub use material::{DISTILLATE, H2, HEAVY, Materials, N2, NAPHTHA, PRESSURE_PA, TEMPERATURE_K};
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 pub const HOUR_NS: i64 = 3_600_000_000_000;
 pub const FG_PER_GRAM: u128 = 1_000_000_000_000_000;
@@ -330,6 +331,82 @@ pub fn settle(
     settle_edited(state, m, start, end, fraction, control, |_| {})
 }
 
+/// The kernels and the graph for one set of controls.
+struct Built<'a> {
+    graph: FlowsheetGraph,
+    kernels: BTreeMap<UnitId, Box<dyn UnitKernel<Error = ExampleError> + 'a>>,
+}
+
+impl Built<'_> {
+    fn apply<T>(
+        &self,
+        apply: impl FnOnce(
+            &FlowsheetGraph,
+            &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        ) -> Result<T, SettlementError<ExampleError>>,
+    ) -> Result<T, SettlementError<ExampleError>> {
+        let kernels = self
+            .kernels
+            .iter()
+            .map(|(id, kernel)| (id.clone(), &**kernel as &dyn UnitKernel<Error = ExampleError>))
+            .collect();
+        apply(&self.graph, &kernels)
+    }
+}
+
+/// Controls and the plant built for them (RC-18.1). It is built once, however many hours it runs. Both are private and change together,
+/// so the plant always is the one that the controls describe. Controls that no plant can follow are refused when the plant is used.
+#[derive(Clone)]
+pub struct StandingPlant<'a> {
+    m: &'a Materials,
+    controls: Controls,
+    charge_model: Digest32,
+    built: Option<Arc<Built<'a>>>,
+}
+
+impl<'a> StandingPlant<'a> {
+    pub fn new(m: &'a Materials, controls: Controls) -> Self {
+        Self::with_charge_model(m, controls, "forl.plant-dispatch.charge-enthalpy-at300K")
+    }
+
+    /// `name` is the caller's name for the model that gives a charge its heat. The records of an interval carry its digest.
+    pub fn with_charge_model(m: &'a Materials, controls: Controls, name: &'static str) -> Self {
+        let charge_model = Digest32::of(name, &m.caloric.identity_bytes());
+        Self { m, controls, charge_model, built: build(m, controls).ok().map(Arc::new) }
+    }
+
+    /// The same plant under other controls.
+    pub fn under(&self, controls: Controls) -> Self {
+        let m = self.m;
+        Self { m, controls, charge_model: self.charge_model, built: build(m, controls).ok().map(Arc::new) }
+    }
+
+    pub fn charge_model(&self) -> Digest32 {
+        self.charge_model
+    }
+
+    pub fn materials(&self) -> &'a Materials {
+        self.m
+    }
+
+    pub fn controls(&self) -> Controls {
+        self.controls
+    }
+
+    pub fn with<T>(
+        &self,
+        apply: impl FnOnce(
+            &FlowsheetGraph,
+            &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
+        ) -> Result<T, SettlementError<ExampleError>>,
+    ) -> Result<T, SettlementError<ExampleError>> {
+        match &self.built {
+            Some(built) => built.apply(apply),
+            None => with_plant(self.m, self.controls, apply),
+        }
+    }
+}
+
 pub fn with_plant<T>(
     m: &Materials,
     control: Controls,
@@ -338,6 +415,10 @@ pub fn with_plant<T>(
         &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
     ) -> Result<T, SettlementError<ExampleError>>,
 ) -> Result<T, SettlementError<ExampleError>> {
+    build(m, control)?.apply(apply)
+}
+
+fn build(m: &Materials, control: Controls) -> Result<Built<'_>, SettlementError<ExampleError>> {
     if control.heating_capacity_rate.is_none() && control.heating_capacity_j < 0 {
         return Err(failure("HCU", ExampleError::InvalidOperation));
     }
@@ -418,7 +499,7 @@ pub fn with_plant<T>(
         0,
     )
     .unwrap();
-    let phase_h = |inventory: &StreamInventory, phase| {
+    let phase_h = move |inventory: &StreamInventory, phase: CaloricPhase| {
         m.caloric
             .evaluate(
                 &m.layout,
@@ -440,7 +521,7 @@ pub fn with_plant<T>(
             holdup_count: 0,
             sink_count: 0,
         },
-        |layout: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
+        move |layout: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
             if inputs.len() != 1 || !opening.is_empty() {
                 return Err(ExampleError::InvalidOperation);
             }
@@ -505,7 +586,7 @@ pub fn with_plant<T>(
             holdup_count: 1,
             sink_count: 0,
         },
-        |_: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
+        move |_: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
             if inputs.len() != 1 || opening.len() != 1 {
                 return Err(ExampleError::InvalidOperation);
             }
@@ -555,7 +636,7 @@ pub fn with_plant<T>(
         },
     )
     .map_err(|e| failure("BUFFER", ExampleError::Network(e)))?;
-    let gas_thermal = |stock: &StreamInventory| -> Result<_, ExampleError> {
+    let gas_thermal = move |stock: &StreamInventory| -> Result<_, ExampleError> {
         Ok((phase_h(stock, CaloricPhase::Vapor)?, pv_j(stock)?))
     };
     let batch_buffer = control.gas_batch_cycle.map(|cycle| {
@@ -563,16 +644,13 @@ pub fn with_plant<T>(
             .map(|kernel| MapError::new(kernel, batch_error))
             .map_err(|error| failure("BUFFER", ExampleError::Network(error)))
     }).transpose()?;
-    let buffer_kernel: &dyn UnitKernel<Error = ExampleError> = match &batch_buffer {
-        Some(clocked) => clocked,
-        None => &buffer,
+    let buffer_kernel: Box<dyn UnitKernel<Error = ExampleError> + '_> = match batch_buffer {
+        Some(clocked) => Box::new(clocked),
+        None => Box::new(buffer),
     };
-    let kernels: BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>> = BTreeMap::from([
-        (id("HCU"), &reactor as &dyn UnitKernel<Error = ExampleError>),
-        (
-            id("CUT"),
-            &separator as &dyn UnitKernel<Error = ExampleError>,
-        ),
+    let kernels: BTreeMap<UnitId, Box<dyn UnitKernel<Error = ExampleError> + '_>> = BTreeMap::from([
+        (id("HCU"), Box::new(reactor) as Box<dyn UnitKernel<Error = ExampleError> + '_>),
+        (id("CUT"), Box::new(separator) as Box<dyn UnitKernel<Error = ExampleError> + '_>),
         (id("BUFFER"), buffer_kernel),
     ]);
     let products: Vec<_> = (0..7)
@@ -630,7 +708,7 @@ pub fn with_plant<T>(
             maximum_j: control.heating_capacity_j,
         }]).unwrap(),
     };
-    apply(&graph, &kernels)
+    Ok(Built { graph, kernels })
 }
 
 pub fn settle_edited(
@@ -642,7 +720,19 @@ pub fn settle_edited(
     control: Controls,
     edit: impl FnOnce(&mut IntervalOperation),
 ) -> Result<SettlementResult, SettlementError<ExampleError>> {
-    with_plant(m, control, |graph, kernels| {
+    settle_on(state, &StandingPlant::new(m, control), start, end, fraction, edit)
+}
+
+pub fn settle_on(
+    state: &mut OperationalState<'_>,
+    plant: &StandingPlant<'_>,
+    start: SimTimeNs,
+    end: SimTimeNs,
+    fraction: DrawFraction,
+    edit: impl FnOnce(&mut IntervalOperation),
+) -> Result<SettlementResult, SettlementError<ExampleError>> {
+    let (m, control) = (plant.materials(), plant.controls());
+    plant.with(|graph, kernels| {
         let products: Vec<_> = (0..7)
             .filter(|&i| i != Draw::OffGas as usize)
             .map(|i| port("CUT", i))
@@ -651,10 +741,7 @@ pub fn settle_edited(
         let mut operation = IntervalOperation {
             start,
             end,
-            enthalpy_model: Digest32::of(
-                "forl.plant-dispatch.charge-enthalpy-at300K",
-                &m.caloric.identity_bytes(),
-            ),
+            enthalpy_model: plant.charge_model(),
             charges: vec![
                 TankCharge {
                     feed: port("HCU", 0),
