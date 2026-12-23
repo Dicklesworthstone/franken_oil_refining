@@ -936,3 +936,151 @@ fuel/nasa	sulfur_dioxide_formation	-296810.000	J/mol	correlation	nasa-cea	-
 fuel/nasa	hydrogen_sulfide_formation	-20600.000	J/mol	correlation	nasa-cea	-
 fuel/nasa	liquid_water_formation	-285830.000	J/mol	correlation	nasa-cea	-
 fuel/nasa	liquid_pentane_formation	-173490.000	J/mol	correlation	nasa-cea	-
+crude-column/radu	crude	15,300	t/day	measured	radu-2022	4
+crude-column/radu	crude_volume	745	m3/h	measured	radu-2022	4
+crude-column/radu	trays	42	1	design	radu-2022	3
+crude-column/radu	steam	2.9	t/h	measured	radu-2022	5
+crude-column/radu	feed_temperature	359	degC	measured	radu-2022	5
+crude-column/radu	condenser_temperature	84	degC	measured	radu-2022	5
+crude-column/radu	top_pressure	0.84	bar	measured	radu-2022	5
+crude-column/radu	bottom_pressure	1.12	bar	measured	radu-2022	5
+crude-column/radu	naphtha_temperature	84	degC	measured	radu-2022	7
+crude-column/radu	naphtha_d86_95_percent	153	degC	measured	radu-2022	7
+crude-column/radu	kerosene_temperature	170	degC	measured	radu-2022	7
+crude-column/radu	kerosene_d86_95_percent	224	degC	measured	radu-2022	7
+crude-column/radu	light_diesel_temperature	232	degC	measured	radu-2022	7
+crude-column/radu	light_diesel_d86_95_percent	268	degC	measured	radu-2022	7
+crude-column/radu	diesel_temperature	260	degC	measured	radu-2022	7
+crude-column/radu	diesel_d86_95_percent	323	degC	measured	radu-2022	7
+crude-column/radu	gas_oil_temperature	307	degC	measured	radu-2022	7
+crude-column/radu	gas_oil_d86_95_percent	378	degC	measured	radu-2022	7
+crude-column/radu	desalter_temperature	145	degC	measured	radu-2022	8
+crude-column/radu	furnace_inlet_temperature	221	degC	measured	radu-2022	8
+crude-column/radu	naphtha_pumparound_cooling	63	K	measured	radu-2022	8
+crude-column/radu	kerosene_pumparound_cooling	65	K	measured	radu-2022	8
+crude-column/radu	diesel_pumparound_cooling	45	K	measured	radu-2022	8
+crude-column/radu	tray_1_temperature	130	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_2_temperature	140	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_4_temperature	155	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_12_temperature	199	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_14_temperature	225	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_20_temperature	249	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_25_temperature	280	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	tray_42_temperature	329	degC	measured, read off a chart	radu-2022	image 7
+crude-column/radu	naphtha_flow	80	t/h	measured, read off a chart	radu-2022	image 9
+crude-column/radu	kerosene_flow	64	t/h	measured, read off a chart	radu-2022	image 9
+crude-column/radu	light_diesel_flow	31	t/h	measured, read off a chart	radu-2022	image 9
+crude-column/radu	diesel_flow	73	t/h	measured, read off a chart	radu-2022	image 9
+crude-column/radu	gas_oil_flow	21	t/h	measured, read off a chart	radu-2022	image 9
+crude-column/radu	residue_flow	332	t/h	measured, read off a chart	radu-2022	image 9
+crude-column/radu-boiling	at_99_degC	9.2	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_165_degC	20.3	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_240_degC	32.0	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_377_degC	57.1	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_452_degC	67.3	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_565_degC	81.3	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_801_degC	95.7	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_901_degC	98.5	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-boiling	at_961_degC	98.9	wt%	measured, read off a chart	radu-2022	image 5
+crude-column/radu-simulated	light_ends_flow	27.3	t/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	naphtha_flow	81.8	t/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	kerosene_flow	67.0	t/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	both_diesels_flow	99.6	t/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	gas_oil_flow	15.7	t/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	residue_flow	349.1	t/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	naphtha_pumparound	47.0	GJ/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	kerosene_pumparound	34.1	GJ/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	diesel_pumparound	22.6	GJ/h	simulated by the authors	radu-2022	11
+crude-column/radu-simulated	furnace_duty	278.0	GJ/h	simulated by the authors	radu-2022	11
+vacuum-column/glitsch-3	feed	48,000	bbl/day	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	light_gas_oil	197,782	lb/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	heavy_gas_oil	209,549	lb/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	wash_oil	139,194	lb/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	slop_oil_recycle	81,010	lb/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	residue	265,960	lb/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	light_pumparound	44.0	MMBtu/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	heavy_pumparound	82.0	MMBtu/h	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	light_gas_oil_condensing_heat	230	Btu/lb	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	light_pumparound_from_condensing	45.58	MMBtu/h	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	wash_oil_from_heat_balance	281,598	lb/h	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	wash_oil_missing	142,404	lb/h	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/glitsch-3	heavy_gas_oil_lost_by_leaks	63,000	lb/h	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	feed_design	85,000	bbl/day	design	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	feed_gravity	12.5	degAPI	design	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	light_gas_oil_design	20,000	bbl/day	design	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	light_gas_oil_before_revamp	15,000	bbl/day	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	light_gas_oil_after_revamp_least	12,000	bbl/day	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	light_gas_oil_after_revamp_most	15,000	bbl/day	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	light_gas_oil_after_advice	20,000	bbl/day	measured	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	internal_reflux_design	850	US gal/min	design	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	internal_reflux	1,358	US gal/min	derived by the authors	ogj-1992-vacuum	-
+vacuum-column/glitsch-1	light_pumparound_advised	85.0	MMBtu/h	derived by the authors	ogj-1992-vacuum	-
+desalter/southeast-asia	temperature	138-145	degC	operating range	mani-2025	-
+desalter/southeast-asia	wash_water	8	vol%	operating range	mani-2025	-
+desalter/southeast-asia	wash_water_at_battery_limit	2.5-3.0	vol%	operating range	mani-2025	-
+desalter/southeast-asia	wash_water_at_mix_valve	4.5-5.0	vol%	operating range	mani-2025	-
+desalter/southeast-asia	first_mix_valve_pressure_drop	1.2-1.4	bar	operating range	mani-2025	-
+desalter/southeast-asia	second_mix_valve_pressure_drop	0.8-1.0	bar	operating range	mani-2025	-
+desalter/southeast-asia	oil_residence	12	min	design	mani-2025	-
+desalter/southeast-asia	water_residence	160	min	design	mani-2025	-
+desalter/southeast-asia	salt_in_design	20	lb per 1000 bbl	design	mani-2025	-
+desalter/southeast-asia	water_and_sediment_in_design	0.5 vol%	vol%	design	mani-2025	-
+desalter/southeast-asia	salt_in_at_most	10	lb per 1000 bbl	operating range	mani-2025	-
+desalter/southeast-asia	salt_out_at_most	0.5 per thousand barrels	lb per 1000 bbl	operating range	mani-2025	-
+desalter/southeast-asia	water_and_sediment_out	0.2	vol%	operating range	mani-2025	-
+desalter/refinery-18-may-13	phenol_in	55	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-13	phenol_out	8	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-14	phenol_in	55	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-14	phenol_out	10	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-17	phenol_in	104	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-17	phenol_out	14	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-18	phenol_in	93	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-18	phenol_out	25	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-21	phenol_in	63	mg/L	measured	epa-1977	image 67
+desalter/refinery-18-may-21	phenol_out	8	mg/L	measured	epa-1977	image 67
+sour-water-stripper/al-dhafiri	trays_below_feed	29	1	design	addington-2011	9
+sour-water-stripper/al-dhafiri	trays_above_feed	5	1	design	addington-2011	9
+sour-water-stripper/al-dhafiri	feed	22.7	m3/h	measured	addington-2011	11
+sour-water-stripper/al-dhafiri	steam	4320	kg/h	measured	addington-2011	11
+sour-water-stripper/al-dhafiri	nh3_in	2320	ppm wt	measured	addington-2011	11
+sour-water-stripper/al-dhafiri	h2s_in	2700	ppm wt	measured	addington-2011	11
+sour-water-stripper/al-dhafiri	phenol_in	300	ppm wt	measured	addington-2011	11
+sour-water-stripper/al-dhafiri	nh3_out	22	ppm wt	measured	addington-2011	11
+sour-water-stripper/al-dhafiri	h2s_out	7	ppm wt	measured	addington-2011	11
+sulfur-plant/industrial	acid_gas	11,975	kg/h	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	acid_gas_temperature	55	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	acid_gas_h2	0.003	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	acid_gas_h2o	0.083	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	acid_gas_h2s	0.912	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	acid_gas_ch4	0.001	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	stripper_gas	3674	kg/h	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	stripper_gas_temperature	92	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	stripper_gas_h2o	0.339	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	stripper_gas_h2s	0.334	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	stripper_gas_nh3	0.327	1	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	sulfur	12,430	kg/h	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	furnace_outlet	1353	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	first_reactor_outlet	298	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	second_reactor_outlet	215	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	air_temperature	227	degC	measured	sulfur-2023	-
+sulfur-plant/industrial	first_reactor_inlet	235	degC	measured	sulfur-2023	-
+tail-gas-unit/industrial	stack_gas	41,283	kg/h	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_temperature	652	degC	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_h2	0.012	1	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_h2o	0.116	1	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_n2	0.828	1	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_o2	0.020	1	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_co2	0.025	1	called industrial by the authors	sulfur-2023	-
+tail-gas-unit/industrial	stack_so2	0.000	1	called industrial by the authors	sulfur-2023	-
+hydrogen-purifier/eastern-europe	beds	10-bed	1	design	uop-2023	10
+hydrogen-purifier/eastern-europe	feed	65 000	Nm3/h	design	uop-2023	10
+hydrogen-purifier/eastern-europe	pressure	32	bar gauge	design	uop-2023	10
+hydrogen-purifier/eastern-europe	carbon_monoxide	20	ppm vol	design	uop-2023	10
+hydrogen-purifier/eastern-europe	recovery_design	87.0	%	design	uop-2023	10
+hydrogen-purifier/eastern-europe	recovery_new_adsorbent	91.5	%	measured	uop-2023	10
+hydrogen-purifier/southeast-asia	beds	10-bed	1	design	uop-2023	10
+hydrogen-purifier/southeast-asia	feed	73 300	Nm3/h	design	uop-2023	10
+hydrogen-purifier/southeast-asia	pressure	24.5	bar gauge	design	uop-2023	10
+hydrogen-purifier/southeast-asia	carbon_monoxide	50	ppm vol	design	uop-2023	10
+hydrogen-purifier/southeast-asia	recovery_design	89.0	%	design	uop-2023	10
+tank-losses/external-floating	mean_relative_error	0.68	1	derived by the authors	ap42-7.1-1997	186

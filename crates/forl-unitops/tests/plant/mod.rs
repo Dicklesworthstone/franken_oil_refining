@@ -5,6 +5,8 @@
 const SOURCES: &str = include_str!("../../../../tests/fixtures/plant/sources.tsv");
 const FIGURES: &str = include_str!("../../../../tests/fixtures/plant/figures.tsv");
 const SOLUBILITY: &str = include_str!("../../../../tests/fixtures/plant/amine_solubility.tsv");
+const STRIPPERS: &str = include_str!("../../../../tests/fixtures/plant/sour_water_strippers.tsv");
+const TANKS: &str = include_str!("../../../../tests/fixtures/plant/tank_losses.tsv");
 
 #[derive(Clone, Copy, Debug)]
 pub struct Figure {
@@ -77,6 +79,42 @@ pub fn sources() -> Vec<[&'static str; 7]> {
 /// `role amine temperature_k strength strength_unit h2s co2 loading_unit h2s_pressure co2_pressure pressure_unit source page`
 pub fn solubility() -> Vec<[&'static str; 13]> {
     rows(SOLUBILITY).collect()
+}
+
+/// A row of a table whose first line names its columns.
+#[derive(Clone, Copy, Debug)]
+pub struct Row {
+    head: &'static str,
+    cells: &'static str,
+}
+
+impl Row {
+    pub fn text(&self, column: &str) -> &'static str {
+        let at = self.head.split('\t').position(|name| name == column);
+        at.and_then(|at| self.cells.split('\t').nth(at))
+            .unwrap_or_else(|| panic!("no column {column}: {}", self.cells))
+    }
+
+    /// Nothing where the print has no number: "-" is an empty cell, "?" one that the scan does not show clearly, and some cells
+    /// hold a word such as "trace".
+    pub fn number(&self, column: &str) -> Option<f64> {
+        self.text(column).parse().ok()
+    }
+}
+
+fn named_rows(text: &'static str) -> Vec<Row> {
+    let (head, body) = text.split_once('\n').expect("a head");
+    body.lines().map(|cells| Row { head, cells }).collect()
+}
+
+/// The American Petroleum Institute's survey of 1972, as EPA printed it in 1977.
+pub fn strippers() -> Vec<Row> {
+    named_rows(STRIPPERS)
+}
+
+/// Losses measured at tanks, with the prediction that EPA printed beside each.
+pub fn tanks() -> Vec<Row> {
+    named_rows(TANKS)
 }
 
 pub fn plant(case: &str, quantity: &str) -> f64 {

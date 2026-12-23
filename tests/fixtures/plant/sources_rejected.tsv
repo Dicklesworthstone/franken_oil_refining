@@ -1,0 +1,24 @@
+unit	source	address	outcome	why
+crude column	Kaduna crude unit II, FUDMA Journal of Sciences 2020, 4(1), 383	-	read, rejected	The crude's boiling curve is the plant's, but the product table is a simulation
+crude column	Turkish crude unit paper	-	read, rejected	Temperatures only; the flows are simulated
+crude column	Fu, master's thesis, McMaster University 2015	https://macsphere.mcmaster.ca/bitstream/11375/18072/2/	not obtained	The archive asks for a check against robots
+crude column	Modelling of Libyan crude oil using artificial neural networks, Loughborough University	https://repository.lboro.ac.uk/articles/Modelling_of_Libyan_crude_oil_using_artificial_neural_networks/9238592	not obtained	An empty file was served
+crude column	core.ac.uk 219378333	https://core.ac.uk/download/219378333.pdf	not obtained	403, a check against robots
+crude column	Haydary and others, Petroleum & Coal 2009	https://www.vurup.sk	not obtained	404. Only a copy on a sharing site was found
+vacuum column	Atta and others, Energies 2024, 17, 3806	https://www.mdpi.com/1996-1073/17/15/3806/pdf	read, rejected	A simulation. Its pressures contradict each other, 10 to 11 and 6.6 to 8.3 kPa
+vacuum column	Jin and others, Processes 2022, 10, 359	https://www.mdpi.com/2227-9717/10/2/359/pdf	read, rejected	Design ranges beside a simulation
+vacuum column	Modelling of a Vacuum Distillation Column, summary of a thesis on the Sines refinery	https://fenix.tecnico.ulisboa.pt/downloadFile/844820067123966/Resumo%20alargado.pdf	read, rejected	It prints the deviations from the plant and not the plant
+vacuum column	Improving crude vacuum unit performance, DigitalRefining	https://www.digitalrefining.com/article/1001223/improving-crude-vacuum-unit-performance	read, rejected	A guide without one unit's figures
+crude column	Ochoa-Estopier and others, Chemical Engineering Transactions 2018, 69, 289	https://www.aidic.it/cet/18/69/049.pdf	read, rejected	A Spanish refinery, but its flows are printed as shares of a hidden base
+vacuum column	Master's thesis 2313201801, Institut Teknologi Sepuluh Nopember	https://repository.its.ac.id/81792/1/2313201801-Master_Thesis.pdf	not obtained	401
+desalter	Baiji refinery paper, 2025	https://iasj.rdd.edu.iq/journals/uploads/2025/02/26/397cb78f615d4ea4043cb746076a29bb.pdf	not obtained	The archive did not answer
+sour water stripper	Weiland and Hatcher, Sour Water Strippers Exposed	https://www.che.utah.edu/~ring/Design%20II/Articles/Stripping_Sour_Water_Manuscript-0.pdf	read, rejected	The columns are simulated
+sour water stripper	EPA, Development Document for the Petroleum Refining Industry, 1982	https://19january2021snapshot.epa.gov/sites/static/files/2015-09/documents/petro-refining_dd_1982.pdf	not read	A scan of 385 pages. The unit has two plants already
+tail gas unit	A comparison of the UCB sulfur recovery process with conventional technology, Lawrence Berkeley Laboratory	https://escholarship.org/content/qt8zz3j130/qt8zz3j130.pdf	read, rejected	It compares two designs
+pressure-swing unit	Bashir and others, Energies 2025, 18, 2440	https://discovery.ucl.ac.uk/10219449/1/energies-18-02440-v2.pdf	read, rejected	A simulation, and of steelworks gas
+pressure-swing unit	Khoshnoudi and Akay, JOTCSB 2023, 6(2), 123	https://dergipark.org.tr/en/download/article-file/721742	read, rejected	The purifier is simulated
+pressure-swing unit	Pacalowska, Whysall and Narasimhan, Hydrocarbon Processing, November 1996	https://www.osti.gov/biblio/403585	not obtained	A Polish refinery's purifier. Only the abstract is open
+pressure-swing unit	Adsorption 2021, s10450-021-00308-w	https://link.springer.com/article/10.1007/s10450-021-00308-w	not obtained	A web page came back, not the paper
+pressure-swing unit	Air Products, Port Arthur carbon capture, final report, OSTI 1437618	https://www.osti.gov/servlets/purl/1437618	read, rejected	It lists the purifiers' streams as measured and prints only the carbon dioxide's
+tanks	Isfahan refinery tank paper, gpj.ui.ac.ir 29295	https://gpj.ui.ac.ir/article_29295.html	not obtained	The page has the abstract only
+tanks	PJCT tank loss paper	https://doaj.org/article/19ed6b344f77455f8967f0303871ae47	not obtained	403, a check against robots

@@ -44,10 +44,31 @@ Three rules go with the levels:
 | Hydrotreater, bed | 3 | A published pilot study's order and activation energy, in a bed that its own reactions heat. The rate belongs to the catalyst: the pilot's would leave 45 ppm of sulfur where Bandar Abbas's diesel unit left about 1,870. Set on one run of that unit, the law foretells another: 6 K cooler leaves 1.35 times as much sulfur (plant 1.28 to 1.41), a tenth less flow 0.81 times (plant 0.67 to 0.82). It does not know the gas rate or the pressure, which moved the plant by 27 to 44% and 7 to 13%. The pilot's own runs are missed by a factor of 1.4 | A published term for hydrogen sulfide, through which the gas rate acts, and one for pressure |
 | Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
-| Crude and vacuum columns, gas plant | 0 | The shortcut laws are published. The oils and splits in the examples are invented | A plant source with stream flows and temperatures (RC-33.5) |
-| Desalter, sour water stripper, tail gas unit, pressure-swing unit | 0 | Supplied removal curves | A plant source for each (RC-33.5) |
-| Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.5) |
-| Fired heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim, and a plant that prints a heater's tubes and temperatures (RC-33.5) |
+| Crude column | 0 | The shortcut laws are published. The oils and splits in the examples are invented | Run it on the plant below |
+| Vacuum column | 0 | The same | Run it on the plant below |
+| Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
+| Sour water stripper | 0 | A supplied removal curve | A column of stages with a published equilibrium, against the strippers below (RC-33.13) |
+| Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves | Set the curves on the plants below, and say what stays unknown |
+| Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
+| Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.6) |
+| Fired heaters, cooling water | 0 | The heat balances close. Fuel use, heat transfer and approach temperatures come from the caller | Heat transfer from FrankenSim, and a plant that prints a heater's tubes and temperatures |
+
+### Plants for the units that have no model of their own yet
+
+A plant to compare with does not raise a unit's level. These wait in `tests/fixtures/plant/` until a model meets them (RC-33.5).
+
+| Unit | Plant | What it prints | What is weak |
+|---|---|---|---|
+| Crude column | 15,300 t/day, 42 valve trays (Radu 2022) | Temperatures of the feed, eight trays and five products, the products' cut points, pressures, stripping steam and the crude's boiling curve | The flows and the tray temperatures stand only in charts. Read off the pixels, the bars beside them give the flows that the paper prints elsewhere within 1 t/h |
+| Vacuum column | 48,000 bbl/day, fuels (Golden and Sloley 1992) | Gas oils, residue, wash oil, slop recycle and both pumparounds. The authors found leaking trays from the heat balance | No temperatures or pressures: the figures are not online |
+| Desalter | Two stages in Southeast Asia (Mani 2025), and phenol at a US refinery on five days (EPA 1977) | Temperature, wash water, pressure drops, voltage, salt and water before and after | Ranges, not runs. The maker of its chemicals wrote it |
+| Sour water stripper | 60 strippers in the American Petroleum Institute's survey of 1972 (EPA 1977), and one on a cracker's water (Al-Dhafiri, printed in Addington 2011) | Flow, ammonia and hydrogen sulfide in and out, steam, trays, diameter | The survey's stripping steam was worked out by its authors, not measured. Six of its 110 removals do not follow from its own figures |
+| Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
+| Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
+| Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
+
+`sources_rejected.tsv` lists what was read or tried and not used, with the reason. Most of what could be read is a simulation,
+some of it presented as plant data.
 
 ### One refinery out of five of them
 
@@ -111,7 +132,8 @@ papers and finds every number on its page. A few numbers stand only in pictures;
 hydrotreater are marks in line drawings, and `scripts/plant/read_drawing.py` finds them again. The others were read by eye and no script
 checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.tsv` hold NASA's records for the gases of the two reformers and for
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
-each marked as fitted or as a check. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
+each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
+checked against itself by a test, and `tank_losses.tsv` holds the 42 tanks. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
 

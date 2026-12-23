@@ -8,7 +8,8 @@ not the recorded one, byte for byte, fails, unless the source is marked `varies`
 download into the document. A figure passes when it is printed on the page recorded beside it; for a
 source without pages, when it is printed anywhere. That catches a wrong digit. It cannot tell a right number copied from
 the wrong row. A page recorded as `image 316` means that the number stands in a picture, where only an eye can check it; the
-last line counts those. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
+last line counts those. The survey of sour water strippers is such a picture as a whole, and a test in
+`plant_figures.rs` checks it against itself. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
 """
 import argparse
 import csv
@@ -20,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
+TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
 
@@ -88,9 +90,22 @@ def main():
         for column in ("temperature_k", "strength", "h2s", "co2", "h2s_pressure", "co2_pressure"):
             if p[column] != "-" and float(p[column]) not in numbers[key]:
                 wrong.append(f"solubility {p['source']} page {p['page']}: {column} {p[column]} is not there")
+    # A tank test's numbers stand in the line that names the tank, on its page or among the parameters two pages before.
+    tanks = table("tank_losses.tsv")
+    for t in tanks:
+        if TANKS not in text:
+            break
+        last = int(t["page"])
+        lines = "\n".join(text[TANKS][last - 3 : last]).splitlines()
+        own = [line for line in lines if re.match(rf"\s*{re.escape(t['test'])}\s", line)] or lines
+        there = {float(n) for line in own for n in re.findall(r"\d+(?:\.\d+)?", line)}
+        for column in ("vapor_pressure_psi", "diameter_ft", "predicted_lb_d", "measured_lb_d"):
+            if t[column] != "-" and float(t[column]) not in there:
+                wrong.append(f"tank {t['test']} page {t['page']}: {column} {t[column]} is not there")
+    surveyed = len(table("sour_water_strippers.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {surveyed} strippers (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

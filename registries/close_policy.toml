@@ -177,6 +177,11 @@ tests = ["forl-unitops/citations"]
 bead = "RC-33.10"
 tests = ["forl-unitops/plant_furnace"]
 
+# RC-33.5 brings the plants of units that had none. The test checks their figures, and that each plant agrees with itself.
+[[target_override]]
+bead = "RC-33.5"
+tests = ["forl-unitops/plant_figures"]
+
 # RC-33.12's acceptance is one network in which each unit gives what its model gives alone.
 [[target_override]]
 bead = "RC-33.12"

@@ -1,0 +1,43 @@
+page	test	roof	product	vapor_pressure_psi	vapor_pressure_kind	diameter_ft	deck	shell	seal	predicted_lb_d	measured_lb_d
+125	API-1	fixed	Fuel Oil No. 2	0.0049	true	-	-	-	-	0.011	0.0152
+125	API-2	fixed	Fuel Oil No. 2	0.0049	true	-	-	-	-	0.0145	0.017
+125	API-3	fixed	Fuel Oil No. 2	0.0050	true	-	-	-	-	0.0172	0.0216
+125	API-4	fixed	Fuel Oil No. 2	0.0051	true	-	-	-	-	0.0171	0.0219
+125	API-5	fixed	Fuel Oil No. 2	0.0051	true	-	-	-	-	0.0155	0.0179
+125	API-6	fixed	Fuel Oil No. 2	0.0051	true	-	-	-	-	0.0053	0.0079
+125	API-7	fixed	Fuel Oil No. 2	0.0075	true	-	-	-	-	0.0374	0.0334
+125	API-8	fixed	Fuel Oil No. 2	0.0101	true	-	-	-	-	0.053	0.0502
+125	API-9	fixed	Fuel Oil No. 2	0.0101	true	-	-	-	-	0.0397	0.0478
+125	API-10	fixed	Fuel Oil No. 2	0.0101	true	-	-	-	-	0.0382	0.0441
+125	WOGA-7B	fixed	Crude oil	1.5	true	-	-	-	-	254.6	196
+125	WOGA-8A	fixed	Crude oil	0.6	true	-	-	-	-	145.2	80
+125	WOGA-13A	fixed	Crude oil	0.8	true	-	-	-	-	22.0	129
+125	WOGA-13B	fixed	Crude oil	0.8	true	-	-	-	-	19.5	146
+125	WOGA-16A	fixed	Crude oil	2.7	true	-	-	-	-	282.7	177
+125	WOGA-16B	fixed	Crude oil	2.7	true	-	-	-	-	278.7	256
+125	WOGA-17A	fixed	Crude oil	3.4	true	-	-	-	-	448	574
+125	WOGA-17B	fixed	Crude oil	3.4	true	-	-	-	-	446	576
+126	EPA-1A	fixed	Isopropanol	0.65	true	-	-	-	-	13.35	15
+126	EPA-1B	fixed	Isopropanol	0.715	true	-	-	-	-	12.15	17
+126	EPA-2A	fixed	Ethanol	0.895	true	-	-	-	-	12.99	6
+126	EPA-2B	fixed	Ethanol	0.895	true	-	-	-	-	16.73	3.4
+126	EPA-2C	fixed	Ethanol	0.895	true	-	-	-	-	10.42	5.7
+126	EPA-3A	fixed	Acetic acid	0.23	true	-	-	-	-	45.64	24
+126	EPA-3B	fixed	Acetic acid	0.23	true	-	-	-	-	70.5	45
+126	EPA-5A	fixed	Ethyl benzene	0.2	true	-	-	-	-	13.56	11
+126	EPA-5B	fixed	Ethyl benzene	0.2	true	-	-	-	-	15.59	15
+126	EPA-6A	fixed	Cyclohexane	1.97	true	-	-	-	-	48.64	20
+126	EPA-6B	fixed	Cyclohexane	1.97	true	-	-	-	-	48.64	17
+126	EPA-6C	fixed	Cyclohexane	1.97	true	-	-	-	-	48.41	14
+186	WOGA 134	external floating	Gasoline	9	Reid	153	Double deck	Riveted	Shoe-mounted	86	33
+186	WOGA 1757	external floating	Gasoline	9	Reid	67	Pontoon	Welded	Tube	54	49
+186	WOGA 428	external floating	J.P. 4	6	Reid	78	Pontoon	Riveted	Shoe-mounted	63	108
+186	WOGA 400 x 20	external floating	Gasoline	9	Reid	85	Double deck	Welded	Shoe-mounted	72	35
+186	WOGA 47	external floating	Gasoline	10	Reid	90	Pontoon	Riveted	Shoe-mounted	73	32
+186	WOGA 48	external floating	Gasoline	10	Reid	90	Pontoon	Riveted	Shoe-mounted	73	33
+186	WOGA 192	external floating	Gasoline	11	Reid	115	Double deck	Riveted	Shoe-mounted	115	265
+186	WOGA 20010	external floating	Gasoline	9	Reid	55	Double deck	Welded	Shoe-mounted	63	20
+186	WOGA 80210	external floating	Light Naphtha	12	Reid	120	Pontoon	Welded	Tube	66	25
+186	WOGA 330	external floating	Gasoline	9	Reid	120	Double deck	Welded	Tube	52	52
+186	WOGA 100514	external floating	Gasoline	9	Reid	135	Pontoon	Riveted	Shoe-mounted	73	167
+187	Radian, May 1979	internal floating	Regular, unleaded gasoline	7.4	true	100	contact	-	Vapor-mounted	-	77.6
