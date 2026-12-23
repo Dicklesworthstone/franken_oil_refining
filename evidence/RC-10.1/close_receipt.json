@@ -1,0 +1,20 @@
+{
+ "all_blockers_closed": true,
+ "bead": "RC-10.1",
+ "blockers": [
+  {
+   "bead": "RC-32",
+   "issue": "forl-program-11g.1.20.16",
+   "status": "closed"
+  },
+  {
+   "bead": "RC-09.3",
+   "issue": "forl-program-11g.1.20.3",
+   "status": "closed"
+  }
+ ],
+ "head": "66bfb3a3b86da6fd4cef523c3f7d28c5065a3690",
+ "issue": "forl-program-11g.1.20.4",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-23T05:53:11.098959Z"
+}
