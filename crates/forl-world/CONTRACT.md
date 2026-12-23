@@ -1512,11 +1512,12 @@ examples in `src/provisional/port.rs`).
   reading that was not delivered (510, `observation`) and a move over the cap (702). The receipt covers the seat and the move, so it says
   nothing about the world or about other seats.
 - `answer` takes all ports of the round back, each once, or refuses 702 and does nothing. Then it runs the moves in canonical order,
-  whatever the order of the ports. A seat without an admitted move abstains.
+  whatever the order of the ports. A seat without an admitted move abstains. If `answer` itself fails halfway, the seats up to that point
+  have moved and the others have not, so the harness has to go back to a snapshot.
 - What became of a move comes with the seat's next wake, as a `Verdict`: applied; lost to another move of the same instant, with that
   move's identity and nothing else; or refused, with the code and a reason. `SyntheticPlant::reason` words the plant's own refusals for the
-  seat and must not name a stock, a rate or a parameter that the seat has not been told. If the world breaks down on a move, the seat
-  reads only that it could not run.
+  seat and must not name a stock, a rate or a parameter that the seat has not been told. The runner words the refusals of moves that never
+  reach the plant. If the world breaks down on a move, the seat reads 902 and that it could not run, whatever the code of the breakdown.
 
 The port reports a conflict as a type of its own, without a code. The runner's trusted side refuses it with 702.
 

@@ -372,6 +372,7 @@ impl<C> NativeCommandRuntime<C> {
         self.orders.acknowledge(seat, id)
     }
 
+    pub fn decisions(&self) -> &DecisionCoordinator { &self.decisions }
     pub fn orders(&self) -> &NativeOrderRuntime { &self.orders }
     pub fn control(&self) -> &C { &self.control }
 

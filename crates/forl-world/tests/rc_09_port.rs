@@ -6,14 +6,15 @@
 mod twins;
 
 use forl_gym_contract::observation_types::{SeatId, SimTimeNs};
-use forl_gym_contract::{ActorPort, AgentMove, BranchId, WorldRunner};
+use forl_gym_contract::{ActorPort, AgentMove, BranchId, StandingOrderOp, WakeTrigger, WorldRunner};
 use forl_world::provisional::{SeatPort, Verdict, WakeMessage, observation_token};
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 use twins::season::{
-    BUDGET, DAY_NS, FULL_RATE, HOUR_NS, Leak, Materials, Runner, abstain, card, channel, mass, planner, runner, scheduler,
-    season,
+    BUDGET, DAY_NS, FULL_RATE, Gauges, HOUR_NS, Leak, Materials, Runner, Secret, abstain, card, channel, half_rate_order, mass,
+    planner, runner, scheduler, season,
 };
-use twins::{ACTORS, ARRANGEMENTS, Actor, Arrangement, FIELDS, Kind, Usual, compare, draw, hidden_fields};
+use twins::{ACTORS, ARRANGEMENTS, Actor, Arrangement, FIELDS, Kind, Line, Usual, compare, draw, hidden_fields, month};
 
 fn opened(m: &Materials) -> Runner<'_> {
     let mut runner = runner(m);
@@ -207,9 +208,10 @@ fn twin_worlds_same_bytes() {
                 Arrangement::Ungauged => assert!(redrawn.contains("Tank.mass_fg") && redrawn.len() > 5, "{redrawn:?}"),
                 _ => {
                     let mut expected = hidden_fields();
-                    // An idle pair ships nothing in any world.
+                    // An idle pair ships nothing in any world, gives no orders, and its abstentions change nothing.
                     if actor == Actor::Idle {
-                        expected.remove("Control.shipped");
+                        let same = ["Control.shipped", "DecisionCoordinator.history", "NativeOrderRuntime.history"];
+                        assert!(same.iter().all(|same| expected.remove(*same)));
                     }
                     assert_eq!(redrawn, expected, "every hidden field is drawn again: {arrangement:?} {actor:?}");
                 }
@@ -226,6 +228,10 @@ fn every_state_field_is_listed() {
         ("OperationalSimulation", include_str!("../src/scheduling.rs")),
         ("OperationalState", include_str!("../src/settlement.rs")),
         ("Host", include_str!("../src/provisional/host.rs")),
+        ("NativeCommandRuntime", include_str!("../src/commands.rs")),
+        ("DecisionCoordinator", include_str!("../src/decisions.rs")),
+        ("NativeOrderRuntime", include_str!("../src/orders.rs")),
+        ("NativeWakeRuntime", include_str!("../src/wakes.rs")),
         ("TankFarm", include_str!("../../forl-tankage/src/farm.rs")),
         ("Tank", include_str!("../../forl-tankage/src/model.rs")),
         ("TankContents", include_str!("../../forl-tankage/src/model.rs")),
@@ -321,6 +327,97 @@ fn found(m: &Materials, usual: &Usual) -> Option<u64> {
         }
     }
     None
+}
+
+/// The lines of one seat that differ between two months.
+fn changed<'l>(seat: &SeatId, one: &'l [Line], other: &'l [Line]) -> Vec<(&'l Line, &'l Line)> {
+    let of = |lines: &'l [Line]| lines.iter().filter(|line| line.seat == *seat).collect::<Vec<_>>();
+    let (one, other) = (of(one), of(other));
+    assert!(one.len() == other.len() && !one.is_empty());
+    one.into_iter().zip(other).filter(|(one, other)| one != other).collect()
+}
+
+/// The gauges of tanks 1 and 2 are the planner's alone. When they read a tenth less, the planner sees it and the scheduler does not.
+#[test]
+fn a_seat_does_not_learn_what_the_other_reads() {
+    let m = Materials::new();
+    for actor in ACTORS {
+        let usual = month(&m, &Secret::usual(), actor, usize::MAX).unwrap();
+        let mut tape = usual.truth.clone();
+        tape.iter_mut().for_each(|row| row[..2].iter_mut().for_each(|mass| *mass -= *mass / 10));
+        let secret = Secret { gauges: Gauges::Taped(Arc::new(tape)), ..Secret::usual() };
+        let twin = month(&m, &secret, actor, usize::MAX).unwrap();
+        assert!(changed(&planner(), &usual.lines, &twin.lines).len() > 20, "{actor:?}");
+        assert_eq!(changed(&scheduler(), &usual.lines, &twin.lines), [], "{actor:?}");
+    }
+}
+
+/// When the planner makes no moves, the scheduler hears of it three times: where it lost tank 4 to the planner, it now gets it. When
+/// the scheduler makes none, the planner hears nothing, because it never lost to the scheduler.
+#[test]
+fn a_seat_learns_only_that_it_lost_to_the_other() {
+    let m = Materials::new();
+    let usual = month(&m, &Secret::usual(), Actor::Moving, usize::MAX).unwrap();
+    let alone = |actor| {
+        let secret = Secret { gauges: Gauges::Taped(Arc::new(usual.truth.clone())), ..Secret::usual() };
+        let twin = month(&m, &secret, actor, usize::MAX).unwrap();
+        assert_ne!(usual.truth, twin.truth, "the other seat's moves mattered");
+        twin
+    };
+    let twin = alone(Actor::SchedulerMoves);
+    let mut days = Vec::new();
+    for (lost, won) in changed(&scheduler(), &usual.lines, &twin.lines) {
+        // The two texts part at the verdict of the last answer and are the same again after it.
+        let at = lost.text.bytes().zip(won.text.bytes()).position(|(a, b)| a != b).unwrap();
+        let after = |line: &Line, verdict: &str| {
+            let rest = line.text[at..].strip_prefix(verdict).unwrap_or_else(|| panic!("{verdict}: {line:?}"));
+            rest[rest.find("max_moves").expect("the answers come before the cap")..].to_owned()
+        };
+        assert!(lost.text[..at].ends_with("verdict: "));
+        assert_eq!(after(lost, "LostTo("), after(won, "Applied("));
+        days.push(lost.at.0 / DAY_NS);
+    }
+    assert_eq!(days, [1, 15, 22]);
+    let twin = alone(Actor::PlannerMoves);
+    assert_eq!(changed(&planner(), &usual.lines, &twin.lines), []);
+}
+
+/// A wake that brings only a notice takes no other move. The answer says so, and does not blame the plant's rules for it.
+#[test]
+fn a_refusal_that_is_not_the_plants_says_so() {
+    let m = Materials::new();
+    // `spent`: the planner first uses up all of its wakes on its hourly clock.
+    for (spent, expected) in [(false, 702), (true, 710)] {
+        let mut runner = opened(&m);
+        let mut order = half_rate_order(SimTimeNs(24 * DAY_NS));
+        // Its owner does not ask to be woken when it runs out. The notice comes all the same.
+        order.escalate_when = vec![WakeTrigger::OrderFallbackFired { order: order.id.clone(), infeasible: true }];
+        let mut install = Some(AgentMove::Order(StandingOrderOp::Install(order)));
+        loop {
+            let mut ports = ports_when(&mut runner, |port| *port.message().wake.seat() == planner());
+            let port = ports.iter_mut().find(|port| *port.message().wake.seat() == planner()).unwrap();
+            let (at, access) = (port.message().wake.at(), port.message().access.clone());
+            let answers = &port.message().answers;
+            assert!(answers.iter().all(|answer| matches!(answer.verdict, Verdict::Applied(_))), "{at:?} {answers:?}");
+            if !access.economic_allowed() {
+                assert_eq!((at.0, access.budget_exhausted()), (24 * DAY_NS - 12 * HOUR_NS, spent));
+                let rate = card(planner(), at, "set-rate", FULL_RATE.to_le_bytes().into(), &[]);
+                port.apply_checked(&planner(), AgentMove::Decide(rate)).unwrap();
+                runner.answer(ports).unwrap();
+                break;
+            }
+            let hour = || WakeTrigger::Clock(forl_clock::ClockName::parse("hour").unwrap());
+            let next = (spent && port.message().wakes_left > 0).then(hour);
+            for mv in install.take().into_iter().chain([abstain(next)]) {
+                port.apply_checked(&planner(), mv).unwrap();
+            }
+            runner.answer(ports).unwrap();
+        }
+        let told = next_message(&mut runner, &planner());
+        let [answer] = &told.answers[..] else { panic!("{:?}", told.answers) };
+        let Verdict::Refused { code, reason, .. } = &answer.verdict else { panic!("{answer:?}") };
+        assert_eq!((*code, reason.as_str()), (expected, "this wake brings a notice and takes only an abstention"));
+    }
 }
 
 #[test]

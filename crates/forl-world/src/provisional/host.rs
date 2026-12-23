@@ -72,7 +72,8 @@ pub trait SyntheticPlant<'world>: Clone {
     /// The registered code and raiser of a failure, if a crate below has one.
     fn refusal(error: &Self::Error) -> Option<(u16, &'static str)>;
     /// Why the plant refused this action, in words for the seat that asked. The text leaves the trusted side, so it may name
-    /// a rule or a published limit, and never a stock, a rate or a parameter that the seat has not been told.
+    /// a rule or a published limit, and never a stock, a rate or a parameter that the seat has not been told. A move that never
+    /// reached the plant is not asked about here.
     fn reason(&self, action: &Self::Action, refusal: &DecisionRefusal) -> String;
     fn next_interval_boundary(
         &self,
@@ -322,6 +323,10 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
     }
     pub fn control(&self) -> &P::Control {
         self.commands.control()
+    }
+    /// The books of moves and standing orders, for a trusted reader.
+    pub fn commands(&self) -> &NativeCommandRuntime<P::Control> {
+        &self.commands
     }
     pub fn end(&self) -> SimTimeNs {
         self.end

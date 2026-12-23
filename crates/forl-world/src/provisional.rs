@@ -15,7 +15,7 @@ pub use host::{
 };
 pub use port::{MoveAnswer, SeatPort, Verdict, WakeMessage};
 
-use crate::commands::NativeCommand;
+use crate::commands::{CommandAccess, NativeCommand};
 use crate::decisions::{DecisionAdmissionError, DecisionOutcome, DecisionRefusal, DecisionRequest};
 use crate::scheduling::{AdvanceBudget, AdvanceError, InputAdmissionError, OperationalSimulation, OperationalSnapshot};
 use forl_flowsheet::RunError;
@@ -286,9 +286,10 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
         }
         for port in round {
             let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
+            let access = port.message().access.clone();
             let mut answers = Vec::new();
             for (index, mv) in (0..).zip(port.into_moves()) {
-                answers.push(MoveAnswer { index, at, verdict: self.verdict(&seat, mv) });
+                answers.push(MoveAnswer { index, at, verdict: self.verdict(&seat, &access, mv) });
             }
             let silent = self.ready()?.driver().unanswered() == Some(&seat);
             if silent {
@@ -303,7 +304,7 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
     }
 
     /// Run one move and say what its seat may know of the result.
-    fn verdict(&mut self, seat: &SeatId, mv: AgentMove) -> Verdict {
+    fn verdict(&mut self, seat: &SeatId, access: &CommandAccess, mv: AgentMove) -> Verdict {
         let plant = |runner: &mut Self| runner.ready().ok().map(|simulation| simulation.driver().plant().clone());
         let action = match &mv {
             AgentMove::Decide(card) => plant(self).and_then(|plant| plant.action(&card.verb, &card.args)),
@@ -316,13 +317,20 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
         };
         match self.play(seat, mv) {
             Err(Unplayed::Unfit(refusal)) => told(&refusal, refusal.what().to_owned()),
-            Err(Unplayed::World(refusal)) => told(&refusal, "the world could not run this move".into()),
+            // Not even its code: that would tell one kind of breakdown from another.
+            Err(Unplayed::World(_)) => {
+                let refusal = unsupported("the world could not run this move".into());
+                told(&refusal, refusal.what().to_owned())
+            }
             Ok((digest, outcome)) => match outcome.refusal() {
                 None => Verdict::Applied(applied(digest, &outcome).receipt),
                 Some(DecisionRefusal::SameTickConflict { winner, .. }) => Verdict::LostTo(winner.clone()),
                 Some(refusal) => {
-                    let reason = match (action, plant(self)) {
-                        (Some(action), Some(plant)) => plant.reason(&action, refusal),
+                    let reason = match (refusal, action, plant(self)) {
+                        // The first two never reach the plant, so it has nothing to say about them.
+                        (DecisionRefusal::InvalidCitation, ..) => "it cites a reading that this wake did not bring".into(),
+                        _ if !access.economic_allowed() => "this wake brings a notice and takes only an abstention".into(),
+                        (_, Some(action), Some(plant)) => plant.reason(&action, refusal),
                         _ => "the world's own rules refuse this move".into(),
                     };
                     Verdict::Refused { code: refusal.code(), subcase: refusal.subcase().map(str::to_owned), reason }

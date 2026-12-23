@@ -48,7 +48,11 @@ pub enum Actor {
     Idle,
     /// Plays a fixed list of moves. Many of them are refused, each for a reason that every seat may know.
     Moving,
+    /// One seat plays its part of that list and the other abstains.
+    PlannerMoves,
+    SchedulerMoves,
 }
+/// The pairs that the twins are played with. The other two show what one seat learns of the other.
 pub const ACTORS: [Actor; 2] = [Actor::Idle, Actor::Moving];
 
 /// One thing that a seat was sent, down to the last byte.
@@ -156,9 +160,15 @@ fn turn(port: &mut SeatPort, actor: Actor, lines: &mut Vec<Line>, refusals: &mut
             refusals.push(Refusal { seat: seat.clone(), at: answer.at, mv, code: *code, reason: reason.clone() });
         }
     }
-    let moves = match actor {
-        Actor::Idle => vec![(seat.clone(), abstain(None))],
-        Actor::Moving => {
+    let plays = match actor {
+        Actor::Idle => false,
+        Actor::Moving => true,
+        Actor::PlannerMoves => seat == planner(),
+        Actor::SchedulerMoves => seat == scheduler(),
+    };
+    let moves = match plays {
+        false => vec![(seat.clone(), abstain(None))],
+        true => {
             let other = if seat == planner() { scheduler() } else { planner() };
             for (whose, when) in [(&seat, at), (&seat, SimTimeNs(at.0 + 1)), (&other, at)] {
                 say("observe".into(), format!("{:?}", port.observe(whose, when)));
@@ -235,6 +245,7 @@ use Kind::{Hidden, Inner, Open, Still};
 const RULES: &str = "a rule of the season, the same in every month";
 const CALENDAR: &str = "follows from the season's calendar";
 const MOVES: &str = "follows from the calendar and the seats' own moves";
+const ORDERS: &str = "follows from the calendar, the seats' own moves and the gauges, which read alike in all twins";
 const HARNESS: &str = "belongs to this harness";
 
 /// Every field of every type that makes up a season's state. A field that is missing here fails the test.
@@ -299,16 +310,16 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
     ("Host", &[
         ("plant", Inner("Plant")),
         ("timeline", Inner("ObservationTimeline")),
-        ("commands", Inner("Control")),
-        ("wakes", Open(MOVES)),
+        ("commands", Inner("NativeCommandRuntime")),
+        ("wakes", Inner("NativeWakeRuntime")),
         ("caps", Open(RULES)),
         ("routine", Open(CALENDAR)),
         ("on_request", Open(CALENDAR)),
         ("rounds", Open(CALENDAR)),
-        ("ticks", Open(CALENDAR)),
+        ("ticks", Still(MOVES)),
         ("configuration", Open(RULES)),
         ("end", Open(CALENDAR)),
-        ("publications", Open(CALENDAR)),
+        ("publications", Still(MOVES)),
         ("awake", Still(MOVES)),
         ("answers", Still(MOVES)),
         ("submitted", Still(MOVES)),
@@ -317,6 +328,53 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
         ("missed", Still(MOVES)),
         ("closes", Hidden),
         ("world", Open("holds nothing")),
+    ]),
+    ("NativeCommandRuntime", &[
+        ("decisions", Inner("DecisionCoordinator")),
+        ("orders", Inner("NativeOrderRuntime")),
+        ("control", Inner("Control")),
+        ("claims", Open(RULES)),
+        ("allowance", Open(RULES)),
+        ("configuration", Open(RULES)),
+        ("access", Still(MOVES)),
+    ]),
+    ("DecisionCoordinator", &[
+        ("world", Open(RULES)),
+        ("start", Open(CALENDAR)),
+        ("cursor", Still(MOVES)),
+        ("priority", Open(RULES)),
+        ("seats", Still(MOVES)),
+        ("pending", Still(MOVES)),
+        ("claims", Still(MOVES)),
+        ("watermark", Still(MOVES)),
+        ("history", Hidden),
+    ]),
+    ("NativeOrderRuntime", &[
+        ("world", Open(RULES)),
+        ("cursor", Still(MOVES)),
+        ("priority", Open(RULES)),
+        ("seats", Open(RULES)),
+        ("scopes", Still(ORDERS)),
+        ("book", Still(ORDERS)),
+        ("used_ids", Still(MOVES)),
+        ("applied", Still(ORDERS)),
+        ("notices", Still(ORDERS)),
+        ("emitted_notices", Still(ORDERS)),
+        ("limits", Open(RULES)),
+        ("history", Hidden),
+    ]),
+    ("NativeWakeRuntime", &[
+        ("world", Open(RULES)),
+        ("start", Open(CALENDAR)),
+        ("cursor", Still(MOVES)),
+        ("priority", Open(RULES)),
+        ("seats", Still(MOVES)),
+        ("pending", Still(MOVES)),
+        ("notices", Still(ORDERS)),
+        ("receipts", Still(ORDERS)),
+        ("watermark", Still(MOVES)),
+        ("limits", Open(RULES)),
+        ("history", Still(ORDERS)),
     ]),
     ("Plant", &[
         ("m", Open(RULES)),
@@ -377,6 +435,9 @@ fn probes(world: &Simulation<'_>) -> BTreeMap<&'static str, Digest32> {
         ("FlowsheetSequence.totals", seen(sequence.totals())),
         ("FlowsheetSequence.digest", sequence.digest()),
         ("Host.closes", seen(host.closes().iter().map(|close| close.digest()).collect::<Vec<_>>())),
+        // These two digests cover all of their owner. Where the seats were told the same, only the histories can differ.
+        ("DecisionCoordinator.history", host.commands().decisions().evaluator_digest()),
+        ("NativeOrderRuntime.history", host.commands().orders().evaluator_digest()),
         ("Plant.running", seen(plant.running)),
         ("Plant.opened", plant.opened.digest()),
         ("Plant.received", plant.received.digest()),
