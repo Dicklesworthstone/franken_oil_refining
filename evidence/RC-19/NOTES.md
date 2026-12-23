@@ -1,5 +1,14 @@
 # RC-19: hundreds of plant-years against an operator who tries anything
 
+**Not final: the bead is open.** A reader with no part in the work compared these notes with the code and found that they claimed more than
+the tool checks. The text below is corrected. The gaps will be closed and the years played again:
+
+- In the 176 random years whose seats answer in rounds, refused moves were not compared with the state before. In the other 144 they were.
+- The refusal that failed the first run of these years is not stored as a case.
+- The verdict on refused standing orders covers about twenty reasons with one sentence, because the tool sees only the code 702.
+- `LessThanOneReaction` looks at the carbon that is left after the reaction, not at the charge. On this plant that is the same. For another
+  card it can be wrong.
+
 Commit `844f46d49a59d1850a35656ace0cb5c97fff713e`, x86-64 Linux (128 threads, shared with other work), on a clean clone.
 The plant, its prices, cargoes and outages are made up.
 
@@ -10,14 +19,14 @@ The plant, its prices, cargoes and outages are made up.
 | Step cost in month 12 against month 1, for each part of the step | `cost.csv`, and the last two sections below |
 | Every failure found is a stored, minimal, replayable case | `tests/fixtures/endurance/`, replayed by `the_stored_cases_do_not_stop` |
 | Runs, causes met, causes met once and their ratio, for the first 30 days | 320 runs met 0 causes of a stop, 0 of them in one run only: 0/320. They met 33 reasons for a refusal, 0 in one run only: 0/320 |
-| A planted low cap is a stop at that cap, by name | `a_low_cap_is_a_stop_at_that_cap_by_name`, for all six books |
+| A planted low cap is a stop at that cap, by name | `a_low_cap_is_a_stop_at_that_cap_by_name`, for all six books. Five of them stop the season. A full book of orders refuses the next order |
 
 `test_rc_19_fuzz.txt` is the test record: 6 of 6 passed, among them 1,000 short random seasons and 1,000 short random runs of the bare
 plant. On the same commit the whole workspace passed, 2,857 tests, and so did the 7 lints. `e2e.txt` is the printout of the years.
 
 **What was checked.** After each of the 5,956,800 hours: the balance of every element and of the energy to the last unit, no stock below
-zero, and that a refused move changed nothing. In half of the random seasons that last check was made after each move, in the other half after each
-round of moves. Every sixth hour all digests were made again from what they stand for, 1,159,095 times in all. 22 seasons were
+zero, and no wake missed. In 144 of the random seasons each refused move was compared with the state before it. Every sixth hour the digests of
+the stocks, the state and the world were made again, but not those of the unit's hours, the releases and the books, which are chains: 1,159,095 times in all. 22 seasons were
 played a second time from the list of their moves and ended in the same digest.
 
 | Who | Years | Moves that ran | Refused | Stops | ms an hour in month 1 | in month 12 |
@@ -29,7 +38,8 @@ played a second time from the list of their moves and ended in the same digest.
 | planner | 10 | 14,161 | 0 | 0 | 2.97 | 15.99 |
 | holder | 10 | 10 | 0 | 0 | 2.20 | 3.49 |
 
-"Bare" is the plant without prices, seats and clocks, stepped by an operator who does not know how to run one. The time includes answering the
+"Bare" is the plant without prices, seats and clocks, stepped by an operator who does not know how to run one. Most of
+its hours were refused, and the plant then idled for that hour. The time includes answering the
 moves, on a machine that did other work at the same time, so only the ratio counts.
 
 **What it found.**
@@ -67,7 +77,7 @@ An hour digests 172,535 bytes in month 1 and 2,081,756 in month 12, in 395 and 4
 | Digest | Bytes an hour, month 1 | Month 12 | What piles up in it |
 |---|---|---|---|
 | `forl.native-wake.runtime.provisional.v1` | 6,164 | 1,377,396 | receipts of the wakes |
-| `forl.native-order.runtime.provisional.v2` | 667 | 374,969 | applied orders, used order numbers, notices |
+| `forl.native-order.runtime.provisional.v2` | 667 | 374,969 | used order numbers, notices given so far |
 | `forl.observe.channel-state.provisional.v1` | 5,667 | 128,052 | readings of every gauge |
 | `forl.provisional-season.control.v1` | 7,769 | 70,271 | loads and day closes that the controls remember |
 | `forl.provisional-host.driver.v1` | 1,549 | 18,593 | the host's list of daily closes |
