@@ -470,6 +470,28 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
     cargo test --locked -p forl-flowsheet --test gas_turbine -- --nocapture
     scripts/e2e/rc_33_gas_turbine.sh OUT
 
+## A boiler behind a gas turbine (RC-33.41)
+
+`src/exhaust_boiler.rs` gives the steam and the temperature in the chimney from the exhaust gas, the feed water, the steam's state and one number, the pinch: how much hotter the gas is than the boiling water where the boiling begins. `from_chimney` gives the steam from the chimney's temperature instead, by the first law alone.
+`exhaust` gives the exhaust of a turbine from its fuel, air, steam for the burner and power. Gases and steam are FrankenSim's.
+
+- **No pinch comes with it.** Each boiler needs its own, between 3 and 60 K. These limits are chosen.
+- **It failed its forecasts.** Against two flow sheets of the refinery of Trecate the first law gives 17.8 and 25.4% too much steam, and the pinch that would fit is refused. The sheets leave 5.8 and 7.7% of the fuel's heat without a place.
+- **Not covered:** steam at a second pressure, a burner in the duct, water that condenses in the chimney, and the loss of pressure of gas and water.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A flow, heat or temperature is negative or no number, the feed water is hotter than the boiling water, the steam's pressure is above the drum's, the fuel is lighter than methane with the same heat, or the air is too little to burn it |
+| `NoSteam` | 106 | The gas is no hotter than the steam should be, or the losses take all its heat |
+| `ChimneyTooCold` | 106 | The feed water would have to cool the gas below its own temperature |
+| `Gas(OutsideDomain)` | 106 | A pinch outside 3 to 60 K, a gas outside 200 to 2,000 K, or water and steam outside FrankenSim's range |
+| `Gas(NoConvergence)` | 107 | A temperature does not settle |
+
+`tests/exhaust_boiler.rs` calculates the posted forecasts again and holds their failure fast. `docs/twin.md` has the results. `scripts/plant/exhaust_boiler_reference.py` does the sums without FORL. `examples/turbine_with_boiler.rs` puts an invented boiler behind the turbine `TURKEY`.
+
+    cargo test --locked -p forl-flowsheet --test exhaust_boiler -- --nocapture
+    scripts/e2e/rc_33_exhaust_boiler.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1317,6 +1339,7 @@ families = [
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },

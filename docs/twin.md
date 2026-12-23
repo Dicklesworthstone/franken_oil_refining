@@ -65,7 +65,8 @@ Three rules go with the levels:
 | Cooling tower | 2 | Poppe's equations, water and air from FrankenSim. Two numbers of the fill are fitted to sixteen points of a pilot tower in Almería. Two forecasts were posted before their answers were read. The first, for 114 other points of that record, misses the cold water by 0.65 K, where 1.0 K was allowed. The second, for 22 points of a later campaign, misses it by 1.33 K and fails. The best of four simpler rules misses by 1.95 and 1.96 K, and a constant approach, FORL's rule until now, by 8.9 and 9.7 K. The large misses sit where little water comes, and there the fill now refuses. Consumed water is 5.8 and 1.1% too little in sum (RC-33.34, RC-33.35, below) | A law of the fill that holds with little water, judged on points that were not read before. Then a refinery's tower |
 | Steam condenser | 0 | Film, bundle and tube by published laws, water from FrankenSim, nothing fitted. At a pilot condenser in Almería a forecast for 54 points, posted before the answers were read, misses the water's outlet by 2.56 K, where 0.5 K was allowed. A handbook's coefficient misses it by 2.43 K and one fitted coefficient by 0.95. The real one passes half the heat for each kelvin that a clean one without air would (RC-33.36, below) | Another measured condenser, to judge the law with a resistance for dirt |
 | Air cooler | 3 | Gnielinski's law inside the tubes, three rows against the air, water and air from FrankenSim. The conductance of the fins has two numbers, fitted to 27 points of a pilot cooler in Almería. A forecast for two later campaigns, posted before their answers were read, misses the water's outlet by 0.34 K at 22 points and by 0.29 K at 14, where 1.0 K was allowed. The best of five rivals, a rule of thumb with three fitted numbers, misses by 0.34 and 0.37 K, so the lead is thin. A constant approach misses by 4.7 and 6.0 K. Nine points with a faster fan than the fit had were refused (RC-33.37, below) | A refinery's air cooler, with its own points. Wind, and hot air that is drawn in again |
-| Gas turbine | 1 | Morris's cycle, FrankenSim's gas data, a published efficiency of the compressor, and two numbers fitted to three years of one machine in Turkey. A forecast for the next two years, posted before they were read, misses the electricity by 1.4 and 1.9%, where 3% was allowed, but the exhaust of 2014 by 5.001 K, where 5 K was allowed. It was calculated with NASA's gas data. FORL's own miss is 4.905 K. A copy of the most alike hour comes nearer to the exhaust. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings (RC-33.39, below) | A machine whose fuel is measured. Trecate's turbine, whose design sheet prints fuel, power, steam and exhaust for two cases |
+| Gas turbine | 1 | Morris's cycle, FrankenSim's gas data, a published efficiency of the compressor, and two numbers fitted to three years of one machine in Turkey. A forecast for the next two years, posted before they were read, misses the electricity by 1.4 and 1.9%, where 3% was allowed, but the exhaust of 2014 by 5.001 K, where 5 K was allowed. It was calculated with NASA's gas data. FORL's own miss is 4.905 K. A copy of the most alike hour comes nearer to the exhaust. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings (RC-33.39, below) | A machine whose fuel is measured |
+| Steam boiler behind a gas turbine | 1 | The first law and one number for each boiler, the pinch, with FrankenSim's gases and steam. Three forecasts for the flow sheets of Trecate's turbine boiler, posted before they were read, all fail: the first law gives 17.8 and 25.4% more steam than the sheets, where 5% was allowed, and the pinch that would fit lies outside its range. The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place (RC-33.41, below) | A boiler with measured gas and steam |
 | Fired heaters, coolers | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -451,6 +452,34 @@ or 2015 was read. The change made the law worse on the years of the fit (1.72 in
 `gas_turbine` in `forl-flowsheet` is the kernel. Its numbers belong to this one machine, and it refuses settings outside those of the record. Guide vanes, starts and stops, and the carbon monoxide and nitrogen oxides of the same record are not in the model. No number of the dataset was changed.
 
 `cargo test --locked -p forl-flowsheet --test gas_turbine -- --nocapture` prints every number, and `scripts/e2e/rc_33_gas_turbine.sh OUT` compares them with the posted forecast and the second calculation.
+
+### The steam boiler behind a refinery's gas turbine
+
+Trecate's gas turbine burns gas from its cracker, and a boiler behind it turns the hot exhaust into steam for the refinery. The [technical report of 2012](https://va.mite.gov.it/File/Documento/58677) (page 85) prints this pair in two states: the greatest power, reached at −18 °C, and the power of winter operation at 3 °C. RC-33.41 opened fuel, air, electricity and
+the state of the water first, and foretold the steam. **All three steps fail, and the reason is on the sheets: 8 of 141 MW and 12 of 153 MW of the fuel's heat have no place there.** The report does not say whether anything on these sheets was measured, so the unit would stand at level 1 in any case.
+
+**The model.** The first law over the turbine gives its exhaust from fuel, air, steam for the burner and electricity. In the boiler the gas first superheats and boils the water, then it warms the feed water. Where the boiling begins, the gas is some kelvin hotter than the boiling water. That number, the pinch, is the only one to fit. The generator's efficiency (98.6%) and the
+heat lost to the surroundings (1% of the fuel for the turbine, 0.1% more with the boiler) come from [NETL's baseline study](https://netl.doe.gov/projects/files/CostandPerformanceBaselineforFossilEnergyPlantsVol5NatGasElectricityGenUnitsFlexOperation_050523.pdf). Gases and steam are FrankenSim's.
+
+**The test.** The rule stood on the bead at 22:15:57 UTC on 2026-12-23. Each step was posted before its answer was read: at 22:17:59, 22:19:12 and 22:22:19, read at 22:18:04, 22:19:20 and 22:22:31.
+
+| Step | Foretold | Printed | Miss | Allowed |
+|---|---|---|---|---|
+| 1. Winter's steam by the first law, with the chimney's 200 °C known | 71.6 t/h | 60.8 t/h | **+17.8%. Fails** | 5% |
+| 2. Frost's steam and chimney by the boiler law | none: the pinch that fits the winter is 71.7 K, and the rule refuses more than 60 | 62.3 t/h, 200 °C | **Fails** | 3%, 5 K |
+| 2. Rival: the winter's steam in proportion to the fuel, the same chimney | 66.3 t/h, 200 °C | 62.3 t/h, 200 °C | +6.5%, 0 K | |
+| 3. Frost's steam by the first law | 78.1 t/h | 62.3 t/h | **+25.4%. Fails** | 5% |
+
+- **What adds up.** The feed water is the sum of net steam, burner's steam and blowdown within 0.03 t/h. The gas in the chimney is the sum of air, fuel and burner's steam within 0.02%. The fuel's heat is the printed total.
+- **The chimney is not the reason.** The refinery's study of the air ([page 19](https://va.mite.gov.it/File/Documento/58679)) prints the same chimney with its diameter, speed and temperature. That gives 526 t/h of gas at 205 °C, and the sheet has 528 t/h at 200 °C. To carry the missing heat, the gas would have to leave at 250 °C in the winter and 271 °C in the frost. The two documents
+  may come from one drawing. I looked at this row only after the score, though I had opened it for RC-33.38.
+- **The two states contradict each other.** The frost has 9% more fuel, 9% more electricity and 2% more gas, which must then be hotter. The chimney stays at exactly 200.0 °C, and the steam rises by 2.5%.
+- **What else would change little.** With ethylene instead of methane as the fuel, the winter's forecast is 72.2 t/h. With the printed capacity of 47 MW instead of the net 46 MW it is 70.3, with NASA's gas records 71.7. If the burner's steam came from the refinery's network it would be 86.1, but the feed water shows that it does not.
+- **What may be missing.** A second, colder user of the exhaust that the sheet leaves out would explain it, such as steam at a low pressure. The report mentions none.
+
+`exhaust_boiler` in `forl-flowsheet` is the kernel. It takes a pinch between 3 and 60 K, and one has to be chosen for each boiler. None is fitted. `cargo run --locked -p forl-flowsheet --example turbine_with_boiler` puts an invented boiler with 15 K behind the Turkish turbine.
+
+`cargo test --locked -p forl-flowsheet --test exhaust_boiler -- --nocapture` prints every number, and `scripts/e2e/rc_33_exhaust_boiler.sh OUT` compares them with the posted forecast and the second calculation. `scripts/plant/exhaust_boiler_reference.py --after` prints where the heat of both sheets goes.
 
 ### How dense is each cut of a crude?
 
@@ -1009,8 +1038,8 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 362 published numbers, 80 fitted (46 of
-them the shape of the cuts' densities from 37 crudes) and 88 invented:
+tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 371 published numbers, 84 fitted (46 of
+them the shape of the cuts' densities from 37 crudes) and 90 invented:
 
 | Where | Invented | What they are |
 |---|---|---|
@@ -1018,6 +1047,7 @@ them the shape of the cuts' densities from 37 crudes) and 88 invented:
 | `coker.rs` | 19 | The carbon and hydrogen in each product, how the gas splits, the drums' availability, and the cards' limits. The yields themselves are published |
 | `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
 | `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs`, `heater/flue.rs` | 9 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
+| `exhaust_boiler.rs` in forl-flowsheet | 2 | The smallest and the largest pinch that the law accepts |
 
 The label says where a number came from. It does not say that the number was copied without error: for figures from papers
 `check_figures.py` looks at the page, and the tests compare the code with those figures.

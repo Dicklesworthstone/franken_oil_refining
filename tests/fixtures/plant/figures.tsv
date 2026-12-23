@@ -2742,3 +2742,62 @@ cracker/trecate	waste_gas	16	1000 Nm3/h	design	trecate-2012-technical	34
 steam/if97	enthalpy_300_k_3500_pa	2549.91145	kJ/kg	correlation	iapws-if97-2012	image 17
 steam/if97	enthalpy_700_k_3500_pa	3335.68375	kJ/kg	correlation	iapws-if97-2012	image 17
 steam/if97	enthalpy_700_k_30_mpa	2631.49474	kJ/kg	correlation	iapws-if97-2012	image 17
+cogeneration/trecate-frost	fuel_gas	12.31	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	fuel_gas_lhv	10718.6	kcal/kg	design	trecate-2012-technical	85
+cogeneration/trecate-frost	kerosene	0.00	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	kerosene_lhv	10320.0	kcal/kg	design	trecate-2012-technical	85
+cogeneration/trecate-frost	air	512.0	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	air_temperature	-18.0	degC	design	trecate-2012-technical	85
+cogeneration/trecate-frost	nox_steam	14.6	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	nox_steam_pressure	39.4	barg	design	trecate-2012-technical	85
+cogeneration/trecate-frost	nox_steam_temperature	399.9	degC	design	trecate-2012-technical	85
+cogeneration/trecate-frost	blowdown	0.37	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	blowdown_pressure	39.4	barg	design	trecate-2012-technical	85
+cogeneration/trecate-frost	feed_water_temperature	125.3	degC	design	trecate-2012-technical	85
+cogeneration/trecate-frost	steam_pressure	39.4	barg	design	trecate-2012-technical	85
+cogeneration/trecate-frost	steam_temperature	399.9	degC	design	trecate-2012-technical	85
+cogeneration/trecate-frost	electricity_net	50.0	MW	design	trecate-2012-technical	85
+cogeneration/trecate-winter	fuel_gas	11.30	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	fuel_gas_lhv	10703.5	kcal/kg	design	trecate-2012-technical	85
+cogeneration/trecate-winter	kerosene	0.00	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	kerosene_lhv	10320.0	kcal/kg	design	trecate-2012-technical	85
+cogeneration/trecate-winter	air	502.4	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	air_temperature	3.0	degC	design	trecate-2012-technical	85
+cogeneration/trecate-winter	nox_steam	14.5	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	nox_steam_pressure	39.4	barg	design	trecate-2012-technical	85
+cogeneration/trecate-winter	nox_steam_temperature	399.9	degC	design	trecate-2012-technical	85
+cogeneration/trecate-winter	blowdown	0.29	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	blowdown_pressure	39.4	barg	design	trecate-2012-technical	85
+cogeneration/trecate-winter	feed_water_temperature	125.3	degC	design	trecate-2012-technical	85
+cogeneration/trecate-winter	steam_pressure	39.4	barg	design	trecate-2012-technical	85
+cogeneration/trecate-winter	steam_temperature	399.9	degC	design	trecate-2012-technical	85
+cogeneration/trecate-winter	electricity_net	46.0	MW	design	trecate-2012-technical	85
+cogeneration/trecate-winter	chimney_temperature	200.0	degC	design	trecate-2012-technical	85
+cogeneration/trecate-winter	steam_net	60.8	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	feed_water	75.60	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	gas_to_chimney	528.1	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-winter	heat_total	141	MW	design	trecate-2012-technical	85
+cogeneration/trecate-winter	heat_net	44.8	MW	design	trecate-2012-technical	85
+cogeneration/trecate-winter	electricity_share	32.8	%	design	trecate-2012-technical	85
+cogeneration/trecate-winter	heat_share	31.9	%	design	trecate-2012-technical	85
+cogeneration/trecate-frost	chimney_temperature	200.0	degC	design	trecate-2012-technical	85
+cogeneration/trecate-frost	steam_net	62.3	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	feed_water	77.24	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	gas_to_chimney	538.9	t/h	design	trecate-2012-technical	85
+cogeneration/trecate-frost	heat_total	153	MW	design	trecate-2012-technical	85
+cogeneration/trecate-frost	heat_net	45.8	MW	design	trecate-2012-technical	85
+cogeneration/trecate-frost	electricity_share	32.6	%	design	trecate-2012-technical	85
+cogeneration/trecate-frost	heat_share	29.9	%	design	trecate-2012-technical	85
+cogeneration/trecate-frost	capacity	51	MW	design	trecate-2012-technical	85
+cogeneration/trecate-winter	capacity	47	MW	design	trecate-2012-technical	85
+cogeneration/trecate-chimney	height	27.5	m	design	trecate-2012-dispersion	19
+cogeneration/trecate-chimney	diameter	3.71	m	design	trecate-2012-dispersion	19
+cogeneration/trecate-chimney	speed	18.9	m/s	design	trecate-2012-dispersion	19
+cogeneration/trecate-chimney	temperature	478	K	design	trecate-2012-dispersion	19
+cogeneration/netl-losses	generator	98.6	%	simulated by the authors	netl-2023-gas	139
+cogeneration/netl-losses	turbine_fuel_higher	1,056	GJ/h	simulated by the authors	netl-2023-gas	143
+cogeneration/netl-losses	turbine_lost	10	GJ/h	simulated by the authors	netl-2023-gas	143
+cogeneration/netl-losses	both_fuel_higher	2,513	GJ/h	simulated by the authors	netl-2023-gas	185
+cogeneration/netl-losses	both_lost	26	GJ/h	simulated by the authors	netl-2023-gas	185
+cogeneration/netl-losses	lower_heat	47,201	kJ/kg	entered by the authors in a simulator	netl-2023-gas	41
+cogeneration/netl-losses	higher_heat	52,295	kJ/kg	entered by the authors in a simulator	netl-2023-gas	41

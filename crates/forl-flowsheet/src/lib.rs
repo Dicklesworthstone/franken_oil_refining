@@ -10,6 +10,7 @@ mod boundary;
 pub mod condenser;
 pub mod cooling_tower;
 mod envelope;
+pub mod exhaust_boiler;
 pub mod gas_turbine;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;

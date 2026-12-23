@@ -521,6 +521,8 @@ are estimates, not measurements.
   RC-33.39 took up gas turbines with the hourly record of one machine in Turkey. Two numbers were fitted to 2011 to 2013, and the forecast for 2014 and 2015 fails by a thousandth of a kelvin: the exhaust of 2014 is missed by 5.001 K, where 5 K was allowed.
   The electricity holds with 1.4 and 1.9%, where 3% was allowed. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings. The gas turbine is at level 1.
   RC-33.40 asked FORL's regenerator for the catalyst and the steam of Trecate's cracker, from the coke and the temperatures on its flow sheet. Both fail: 28.6 t/min where 22 is printed, and 50 t/h where 70 is, with 10% allowed. Carbon monoxide that burns only in the boiler would explain the direction. No level changes. FORL now has superheated steam from FrankenSim.
+  RC-33.41 put a steam boiler behind the gas turbine and foretold the one at Trecate in three steps. All fail: the first law gives 71.6 and 78.1 t/h of steam where 60.8 and 62.3 are printed, and the boiler law finds no pinch within its range.
+  The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place, and a second study confirms their chimney. The unit is at level 1.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

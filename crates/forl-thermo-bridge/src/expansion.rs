@@ -18,6 +18,8 @@ const SPECIES: [&str; 5] = ["N2", "O2", "AR", "CO2", "H2O"];
 const BURNED: Moles = [0.0, -2.0, 0.0, 1.0, 2.0];
 /// Kilograms in a mole of methane (NASA CEA, thermo.inp, the record "CH4").
 pub const METHANE_KG: f64 = 0.016_042_46;
+/// Kilograms in a mole of nitrogen (NASA CEA, thermo.inp, the record "N2").
+pub const NITROGEN_KG: f64 = 0.028_013_4;
 /// Where a temperature is looked for, by our choice, K. A record that begins at 300 K keeps its first heat capacity below that.
 const RANGE_K: [f64; 2] = [200.0, 2_000.0];
 
@@ -87,6 +89,14 @@ impl HotGas {
         let gained = GAS_CONSTANT * mol.iter().sum::<f64>() * det::ln(ratio);
         let wanted = self.entropy(mol, kelvin)? + gained;
         root(RANGE_K, |kelvin| Ok(self.entropy(mol, kelvin)? - wanted))
+    }
+
+    /// What the gas gains and loses, in moles, when so many joules of fuel burn in it. The fuel is methane, and its heat counts at 25 °C with water as
+    /// vapor (RC-33.41).
+    pub fn burned(&self, joules: f64) -> Result<Moles, GasError> {
+        within("fuel_heat_j", joules, [0.0, f64::MAX])?;
+        let methane = joules / (self.methane - self.enthalpy(&BURNED, STANDARD_K)?);
+        Ok(BURNED.map(|mol| methane * mol))
     }
 
     /// The moles of methane at 25 °C that bring gas with so many joules to a temperature, and the gas afterwards.
