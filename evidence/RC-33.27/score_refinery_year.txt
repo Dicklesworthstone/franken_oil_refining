@@ -1,0 +1,20 @@
+# command: python3 scripts/plant/refinery_year_reference.py --score
+# revision: ac4dc691773a827c64b67582a0b36ea800982d0e; host: x86_64-unknown-linux-gnu
+Taranto 2005, wt% of the crude        gas_and_naphtha             kerosene              gas_oil  atmospheric_residue       vacuum_gas_oil       vacuum_residue  RMS miss
+plant                                           23.47                 8.10                20.07                48.36                 8.71                39.64
+law, miss                                       +2.11                +7.58                +0.31               -10.00               +16.23               -26.23     13.62
+alike, miss                                     -5.17                +5.14                -0.18                +0.20               +19.76               -19.56     11.73
+habit, miss                                     +9.86                +3.01                +2.15               -15.02                +7.95               -22.98     12.44
+lower, miss                                     +0.05                +7.69                +2.09                -9.83               +15.38               -25.21     13.12
+higher, miss                                    +4.18                +7.46                -0.31               -11.33               +15.93               -27.25     14.13
+soviet, miss                                    +2.35                +7.62                +0.39               -10.36               +16.17               -26.53     13.76
+the plan at full capacity, miss                 -0.41                -0.00                +0.41                +0.00                +0.00                +0.00      0.24
+sulfur, wt% of the crude                        0.019                0.044                0.305                1.363                0.683                0.680
+verdict: 13.62 points, the better rival 11.73; level 1
+Falconara 2004, residue: 44.28, all crudes alike 48.56
+Rome 2004, residue: from 40.85 to 52.57
+Sarroch 2003, residue: 47.91, by its density 44.38
+taranto-new-cpc, CPC1 minus the designer: +1.05 +1.92 -0.12 -1.17 +0.62 -2.03 -0.29  RMS 1.24
+taranto-new-cpc, CPC2 minus the designer: +0.99 +2.06 -0.26 -1.14 +0.60 -2.03 -0.21  RMS 1.26
+taranto-new-urals, Urals minus the designer: +0.86 -2.26 -0.15 -3.19 -2.72 +4.55 +2.90  RMS 2.74
+# exit: 0

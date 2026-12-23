@@ -1,0 +1,69 @@
+# command: cargo test -p forl-unitops --test plant_refinery_year
+# revision: ac4dc691773a827c64b67582a0b36ea800982d0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 17.36s
+     Running tests/plant_refinery_year.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/cf15042a5364591e/out/plant_refinery_year-cf15042a5364591e)
+
+running 5 tests
+test a_blend_closes_and_a_higher_border_never_gives_less ... ok
+test the_printed_accounts_close ... verdict plan_against_year 0.239
+ok
+test the_rule_knows_three_outcomes ... ok
+test the_year_of_taranto_is_not_foretold ... number taranto-2005 gas_and_naphtha 23.4701 25.5843 18.3036 33.3333 25.5843
+number taranto-2005 kerosene 8.0988 15.6741 13.2436 11.1111 15.6741
+number taranto-2005 gas_oil 20.0745 20.3881 19.8930 22.2222 20.3881
+number taranto-2005 atmospheric_residue 48.3566 38.3536 48.5597 33.3333 38.3536
+number taranto-2005 vacuum_gas_oil 8.7118 24.9407 28.4725 16.6667 24.9407
+number taranto-2005 vacuum_residue 39.6447 13.4128 20.0873 16.6667 13.4128
+verdict taranto-2005:law 13.623
+verdict taranto-2005:alike 11.735
+verdict taranto-2005:habit 12.436
+verdict taranto-2005:lower 13.116
+verdict taranto-2005:higher 14.130
+verdict taranto-2005:soviet 13.761
+verdict sulfur_recovered_over_crude 0.966
+ok
+test three_other_refineries_and_a_designer_are_reported ... number falconara-2004 atmospheric_residue 44.2763 48.5597 48.5597 nan 48.5597
+verdict rome_least 40.85
+verdict rome_most 52.57
+number sarroch-2003 atmospheric_residue 47.9060 44.3770 48.5597 nan 44.3770
+number taranto-new-cpc:CPC1 light_naphtha 13.8720 14.9212 7.8554 nan 14.9213
+number taranto-new-cpc:CPC1 heavy_naphtha 20.0941 22.0187 12.0591 nan 22.0188
+number taranto-new-cpc:CPC1 kerosene 13.1199 13.0025 9.0175 nan 13.0025
+number taranto-new-cpc:CPC1 gas_oil 26.4905 25.3250 22.4538 nan 25.3250
+number taranto-new-cpc:CPC1 light_vacuum_gas_oil 4.0589 4.6813 4.5334 nan 4.6813
+number taranto-new-cpc:CPC1 heavy_vacuum_gas_oil 14.3256 12.3004 19.5853 nan 12.3004
+number taranto-new-cpc:CPC1 residue 8.0391 7.7508 24.4955 nan 7.7508
+verdict taranto-new-cpc:CPC1 1.239
+verdict taranto-new-cpc:CPC1:alike 7.861
+number taranto-new-cpc:CPC2 light_naphtha 13.8720 14.8575 7.8554 nan 14.8575
+number taranto-new-cpc:CPC2 heavy_naphtha 20.0941 22.1558 12.0591 nan 22.1558
+number taranto-new-cpc:CPC2 kerosene 13.1199 12.8567 9.0175 nan 12.8567
+number taranto-new-cpc:CPC2 gas_oil 26.4905 25.3475 22.4538 nan 25.3475
+number taranto-new-cpc:CPC2 light_vacuum_gas_oil 4.0589 4.6588 4.5334 nan 4.6588
+number taranto-new-cpc:CPC2 heavy_vacuum_gas_oil 14.3256 12.2913 19.5853 nan 12.2912
+number taranto-new-cpc:CPC2 residue 8.0391 7.8325 24.4955 nan 7.8325
+verdict taranto-new-cpc:CPC2 1.261
+verdict taranto-new-cpc:CPC2:alike 7.861
+number taranto-new-urals:Urals light_naphtha 5.6184 6.4800 8.5067 nan 6.4800
+number taranto-new-urals:Urals heavy_naphtha 11.7912 9.5300 12.2133 nan 9.5300
+number taranto-new-urals:Urals kerosene 7.2279 7.0800 7.3819 nan 7.0800
+number taranto-new-urals:Urals gas_oil 25.9179 22.7325 23.1750 nan 22.7325
+number taranto-new-urals:Urals light_vacuum_gas_oil 5.9834 3.2675 3.6755 nan 3.2675
+number taranto-new-urals:Urals heavy_vacuum_gas_oil 20.9418 25.4900 22.4413 nan 25.4900
+number taranto-new-urals:Urals residue 22.5194 25.4200 22.6063 nan 25.4200
+verdict taranto-new-urals:Urals 2.739
+verdict taranto-new-urals:Urals:alike 1.838
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
