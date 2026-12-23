@@ -458,8 +458,8 @@ are estimates, not measurements.
 - **Done so far:** the coker's published correlation (mean error 1.1 wt% liquid on the same three refineries), reformer equilibrium from
   FrankenSim's gas data (a working plant is 20 K from it), a cracker that predicts operating points of its own plant it was not fitted on (RC-33.2),
   an amine absorber and an amine regenerator that do the same (RC-33.3), a hydrotreater rate law from a published pilot study, a
-  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,386 plant figures and 338 laboratory
-  points from 68 sources. A script finds them on their pages, except 157 figures that stand in pictures. Every model with a published name has been read against
+  catalytic reformer whose factors carry over from one plant to another (RC-33.4), and 1,387 plant figures, 338 laboratory
+  points and the cuts of 37 crudes from 69 sources. A script finds them on their pages, except 158 figures that stand in pictures. Every model with a published name has been read against
   a print of it (RC-33.1): one more was wrong, the coker's decoking methane, and one, Polley's fouling law, is not confirmed.
   Five of these units run in one refinery and give there what they give alone (RC-33.12). A sour water stripper from published equilibrium was
   judged on 20 towers (RC-33.13), and a fouling exchanger, a coke drum's wall and an ageing catalyst on plant records (RC-33.6). All four are
@@ -475,6 +475,8 @@ are estimates, not measurements.
   RC-33.18 tried a third factor, on gas, at three plants. It foretells another plant no better than a copy does, so the card does not have it.
   RC-33.19 gave the vacuum tower the crude tower's stages and judged its flash zone on a real tower before and after a rebuild. It foretells 42 vol% gas oil
   where the plant got 31, so the unit stays at level 2.
+  RC-33.20 tested the densities of the cuts that both towers start from, on 37 crudes. One Watson factor for all cuts misses by 0.014 g/cm³ and fails the rule.
+  A typical shape misses by 0.011 and took its place.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
   cracker by 10 to 16 wt% gasoline too much and by about 20 too little. With two factors fitted on one operating point, the other
   three come within 3.0 to 4.3 on average. So each unit needs a plant to fit and other points to be judged on.
@@ -492,6 +494,8 @@ are estimates, not measurements.
   carries over about as well as a copy. And a laboratory law with no plant behind it can predict nothing at all, as the published fouling rate did.
 - **What the sixth taught:** a shortcut belongs to the place where it was tested. One cut for all oil above 600 °C does no harm in a crude tower, where almost none of it boils. In
   a vacuum tower's flash zone it made more than half of the miss.
+- **What the seventh taught:** an assumption that everybody makes still needs a test of its own. The crude tower met its plant with one Watson factor, and it meets it as
+  well without. So that agreement had said nothing about the factor.
 - **Depends on:** nothing, except RC-33.9 (the seal). **Size:** XL. **Serves:** GOAL-02, 09, 12; design rule 3. **Earlier
   beads?** They ask for the unit models, not for a plant to compare them with.
 

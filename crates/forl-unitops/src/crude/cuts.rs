@@ -1,8 +1,8 @@
 //! Narrow cuts of a crude and the laws that describe them.
 //!
-//! The boiling curve is a straight line between its measured points, as in `forl_basis::tbp_curve`. All cuts share one Watson
-//! factor, the one with which their volumes add up to the crude's. So a paraffinic light end beside an aromatic residue is out of
-//! reach, and so is the split into gases below butane.
+//! The boiling curve is a straight line between its measured points, as in `forl_basis::tbp_curve`. A cut's Watson factor is the
+//! crude's own times the mean ratio that this cut has in 37 real crudes, and their volumes add up to the crude's. A crude whose cuts were
+//! measured keeps the measured densities. The split into gases below butane is out of reach.
 
 use super::{CrudeError, within};
 use forl_qty::det;
@@ -26,9 +26,42 @@ const HEAVIEST: f64 = 700.0;
 /// Temperatures of the laws for heat, K: 32 to 750 °F for the liquid.
 /// numbers: published (National Bureau of Standards Miscellaneous Publication 97, 1929, p. 26)
 pub const HEAT_RANGE_K: [f64; 2] = [273.15, 672.04];
-/// Specific gravities of the oils with which the Bureau compared its law for the liquid's heat.
+/// Specific gravities of the oils with which the Bureau compared its law for the liquid's heat. A cut outside gets the heat of the nearer end.
 /// numbers: published (the same publication, Table 11)
-pub const GRAVITY_RANGE: [f64; 2] = [0.64, 1.0];
+const HEAT_GRAVITIES: [f64; 2] = [0.64, 1.0];
+/// Specific gravities that a cut may have. The Bureau found an asphalt of 1.044 to have the heat of an oil of 1.00 within 2%. At 0.62, that
+/// of an oil of 0.64 is 2% too low for the liquid and 3% for its vaporization, less than either law's own error.
+/// numbers: published (the same publication, p. 30: 1.044), invented (0.62)
+pub const GRAVITY_RANGE: [f64; 2] = [0.62, 1.044];
+/// How the Watson factor of a cut stands to that of its crude: the cut's upper end in °C, and the mean ratio. What boils above the last
+/// end has one ratio, because the residue was measured as one. No density was printed for 360 to 380 °C: the mean of its neighbors stands there.
+/// numbers: fitted (to 37 crudes in Energies 15 (2022) 7765, supplement, Tables S2 and S3; related crudes count as one)
+pub const WATSON_SHAPE: [[f64; 2]; 24] = [
+    [70.0, 1.0432],
+    [100.0, 1.0176],
+    [110.0, 1.0099],
+    [130.0, 1.0070],
+    [150.0, 1.0043],
+    [170.0, 1.0031],
+    [180.0, 1.0024],
+    [200.0, 0.9993],
+    [220.0, 1.0020],
+    [240.0, 1.0032],
+    [260.0, 0.9991],
+    [280.0, 0.9934],
+    [300.0, 1.0020],
+    [320.0, 1.0070],
+    [340.0, 1.0009],
+    [360.0, 0.9995],
+    [380.0, 1.0038],
+    [390.0, 1.0081],
+    [430.0, 1.0119],
+    [470.0, 1.0145],
+    [490.0, 1.0170],
+    [540.0, 1.0207],
+    [550.0, 1.0231],
+    [f64::INFINITY, 0.9670],
+];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Cuts {
@@ -41,6 +74,7 @@ pub struct Cuts {
     pub kg_kmol: Vec<f64>,
     /// In the crude.
     pub kg_h: Vec<f64>,
+    /// The one factor that would give the whole crude its density.
     pub watson: f64,
 }
 
@@ -77,6 +111,7 @@ pub fn vapor_pressure(kelvin: f64, boiling_k: f64) -> (f64, f64) {
 /// and the second to 10%.
 pub fn heat(kelvin: f64, gravity: f64) -> Heat {
     let f = 1.8 * (kelvin - ZERO_K) + 32.0; // numbers: exact
+    let gravity = gravity.clamp(HEAT_GRAVITIES[0], HEAT_GRAVITIES[1]);
     let root = det::sqrt(gravity);
     // numbers: published (NBS Miscellaneous Publication 97, 1929, eq. 5, from 32 °F)
     let liquid = BTU_LB * (0.388 * (f - 32.0) + 0.000_45 / 2.0 * (f * f - 1_024.0)) / root;
@@ -121,6 +156,16 @@ pub fn heavy_molar_mass(boiling_k: f64, gravity: f64) -> f64 {
     0.010_770 * det::exp(power * det::ln(boiling_k)) / gravity // numbers: published (the same equation)
 }
 
+/// Cube root of a boiling temperature in °R. Over the specific gravity it is Watson's factor.
+fn root(boiling_k: f64) -> f64 {
+    det::exp(det::ln(1.8 * boiling_k) / 3.0) // numbers: exact
+}
+
+/// The entry for what boils at `boiling_k` in a list that names each cut's upper end in °C.
+fn entry(list: &[[f64; 2]], boiling_k: f64) -> usize {
+    list.partition_point(|e| e[0] <= boiling_k - ZERO_K)
+}
+
 impl Cuts {
     /// `curve`: °C at one atmosphere and the mass share that boils below. `width_k`: of a cut.
     pub fn new(curve: &[[f64; 2]], kg_h: f64, m3_h: f64, width_k: f64) -> Result<Self, CrudeError> {
@@ -135,7 +180,58 @@ impl Cuts {
         width_k: f64,
         last_c: f64,
     ) -> Result<Self, CrudeError> {
-        let positive = |v: f64| v.is_finite() && v > 0.0;
+        if !(m3_h.is_finite() && m3_h > 0.0) {
+            return Err(CrudeError::InvalidSpecification);
+        }
+        let mut cuts = Self::sliced(curve, kg_h, width_k, last_c)?;
+        for (g, &b) in cuts.gravity.iter_mut().zip(&cuts.boiling_k) {
+            *g /= WATSON_SHAPE[entry(&WATSON_SHAPE, b)][1];
+        }
+        // The volumes were those of a crude with a factor of 1.
+        let factor = m3_h / cuts.m3_h();
+        cuts.gravity.iter_mut().for_each(|g| *g /= factor);
+        cuts.weighed()
+    }
+
+    /// A crude whose cuts were measured. `gravity`: the upper end of each measured cut in °C, the last beyond 600, and its specific gravity at
+    /// 60/60 °F. Inside a measured cut one Watson factor holds.
+    pub fn measured(
+        curve: &[[f64; 2]],
+        kg_h: f64,
+        gravity: &[[f64; 2]],
+        width_k: f64,
+    ) -> Result<Self, CrudeError> {
+        let rising = gravity.windows(2).all(|w| w[1][0] > w[0][0]);
+        let whole = gravity.last().is_some_and(|g| g[0] > LAST_CUT_C);
+        if !(rising && whole && gravity.iter().all(|g| g[1].is_finite() && g[1] > 0.0)) {
+            return Err(CrudeError::InvalidSpecification);
+        }
+        let mut cuts = Self::sliced(curve, kg_h, width_k, LAST_CUT_C)?;
+        let mut sums = vec![[0.0; 2]; gravity.len()];
+        for ((kg, g), &b) in cuts.kg_h.iter().zip(&cuts.gravity).zip(&cuts.boiling_k) {
+            let sum = &mut sums[entry(gravity, b)];
+            *sum = [sum[0] + kg, sum[1] + kg / g];
+        }
+        for (g, &b) in cuts.gravity.iter_mut().zip(&cuts.boiling_k) {
+            let i = entry(gravity, b);
+            *g *= gravity[i][1] * sums[i][1] / sums[i][0];
+        }
+        cuts.weighed()
+    }
+
+    /// Volume of the crude at 60 °F.
+    pub fn m3_h(&self) -> f64 {
+        let part = |(kg, g): (&f64, &f64)| kg / g;
+        self.kg_h.iter().zip(&self.gravity).map(part).sum::<f64>() / WATER_KG_M3
+    }
+
+    /// The boiling curve in slices, with the gravity that each would have with a Watson factor of 1.
+    fn sliced(
+        curve: &[[f64; 2]],
+        kg_h: f64,
+        width_k: f64,
+        last_c: f64,
+    ) -> Result<Self, CrudeError> {
         let rising = curve
             .windows(2)
             .all(|w| w[1][0] > w[0][0] && w[1][1] > w[0][1]);
@@ -145,8 +241,7 @@ impl Cuts {
             && curve[curve.len() - 1][0] > last_c
             && curve[curve.len() - 1][1] <= 1.0;
         // numbers: solver
-        if !(rising && whole && positive(kg_h) && positive(m3_h) && (2.0..=60.0).contains(&width_k))
-        {
+        if !(rising && whole && kg_h.is_finite() && kg_h > 0.0 && (2.0..=60.0).contains(&width_k)) {
             return Err(CrudeError::InvalidSpecification);
         }
         let count = (last_c / width_k).round() as usize;
@@ -171,31 +266,31 @@ impl Cuts {
             .collect();
         boiling_k.push(last_c + ZERO_K);
         edges_c.push(curve[curve.len() - 1][0]);
-        // Watson's factor is the cube root of the boiling temperature in °R over the gravity.
-        let roots: Vec<f64> = boiling_k
-            .iter()
-            .map(|k| det::exp(det::ln(1.8 * k) / 3.0)) // numbers: exact
-            .collect();
-        let volume: f64 = masses.iter().zip(&roots).map(|(m, r)| m / r).sum();
-        let watson = m3_h * WATER_KG_M3 / volume;
-        let gravity: Vec<f64> = roots.iter().map(|r| r / watson).collect();
-        let mut kg_kmol = Vec::with_capacity(gravity.len());
-        for (&b, &g) in boiling_k.iter().zip(&gravity) {
+        let gravity = boiling_k.iter().map(|&k| root(k)).collect();
+        Ok(Self {
+            edges_c,
+            kg_kmol: Vec::with_capacity(boiling_k.len()),
+            boiling_k,
+            gravity,
+            kg_h: masses,
+            watson: 1.0,
+        })
+    }
+
+    /// Adds the crude's Watson factor and the molar masses.
+    fn weighed(mut self) -> Result<Self, CrudeError> {
+        let part = |(kg, &b): (&f64, &f64)| kg / root(b);
+        let alike: f64 = self.kg_h.iter().zip(&self.boiling_k).map(part).sum();
+        self.watson = self.m3_h() * WATER_KG_M3 / alike;
+        for (&b, &g) in self.boiling_k.iter().zip(&self.gravity) {
             within("gravity of a cut", g, GRAVITY_RANGE)?;
-            kg_kmol.push(if b > LAST_CUT_C + ZERO_K {
+            self.kg_kmol.push(if b > LAST_CUT_C + ZERO_K {
                 heavy_molar_mass(b, g)
             } else {
                 within("molar mass of a cut", molar_mass(b, g), [0.0, HEAVIEST])?
             });
         }
-        Ok(Self {
-            edges_c,
-            boiling_k,
-            gravity,
-            kg_kmol,
-            kg_h: masses,
-            watson,
-        })
+        Ok(self)
     }
 
     /// °C at which 95% by volume of a product are over in test D86. `kg_h`: of each cut in it.

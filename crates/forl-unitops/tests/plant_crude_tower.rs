@@ -150,7 +150,17 @@ fn the_cuts_have_the_crudes_mass_and_volume() {
         assert!((total(&cuts.kg_h) / 637_500.0 - 1.0).abs() < 1e-12);
         assert!((volume / 745.0 - 1.0).abs() < 1e-12);
         assert!(cuts.kg_h.iter().all(|&m| m > 0.0));
-        assert!(cuts.kg_kmol.windows(2).all(|w| w[0] < w[1]));
+        // Narrow cuts show the steps of the measured shape: at 280 °C one of 7.5 K is 0.4% lighter than the one below it.
+        let least = if width < CUT_K { 0.9959 } else { 1.0 };
+        assert!(cuts.gravity.windows(2).all(|w| w[1] > least * w[0]));
+        // The residue was measured as one cut, so its density jumps at 550 °C. Of two oils that boil alike the denser has the smaller molecules.
+        for (kg, edges) in cuts.kg_kmol.windows(2).zip(cuts.edges_c.windows(3)) {
+            let jump = (edges[0] + edges[1]) / 2.0 < 550.0 && (edges[1] + edges[2]) / 2.0 >= 550.0;
+            assert!(
+                kg[1] > if jump { 0.97 * kg[0] } else { kg[0] },
+                "{edges:?} {kg:?}"
+            );
+        }
         assert!(cuts.kg_kmol[cuts.kg_kmol.len() - 1] < 700.0);
     }
 }
@@ -425,13 +435,12 @@ fn a_crude_that_cannot_be_is_refused() {
     falling.swap(2, 3);
     invalid(&falling, 6e5, 745.0, 15.0);
     // The same boiling curve in a crude that is too heavy and in one that is too light for the laws.
-    for (m3, limit) in [
-        (720.0, "gravity of a cut"),
-        (779.0, "molar mass of a cut"),
-        (800.0, "gravity of a cut"),
-    ] {
+    for m3 in [720.0, 800.0] {
         let refused = Cuts::new(&curve, 6.375e5, m3, 15.0).expect_err("a refusal");
         assert_eq!(refused.refusal_code(), Some(106), "{refused}");
-        assert!(refused.to_string().starts_with(limit), "{refused}");
+        assert!(
+            refused.to_string().starts_with("gravity of a cut"),
+            "{refused}"
+        );
     }
 }

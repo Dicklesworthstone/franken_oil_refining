@@ -17,11 +17,13 @@ import hashlib
 import re
 import subprocess
 import sys
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
+CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
 
@@ -38,12 +40,25 @@ def fetch(source, folder):
 
 def pages(path):
     data = path.read_bytes()
+    if data.startswith(b"PK"):  # a supplement: one document in an archive
+        with zipfile.ZipFile(path) as archive:
+            data = archive.read(next(n for n in archive.namelist() if n.endswith(".pdf")))
     if data.startswith(b"%PDF"):
-        return subprocess.run(["pdftotext", "-layout", str(path), "-"], capture_output=True, text=True, check=True).stdout.split("\f")
+        return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
     text = data.decode("utf-8")
     if text.lstrip("\ufeff \n").startswith("<"):  # markup; elsewhere a "<" is only a character
         text = re.sub(r"<[^>]+>", " ", text)
     return [re.sub(r"\s+", " ", text)]
+
+
+def read(source, folder):
+    """The pages of a source, or what is wrong with its file."""
+    path = folder / source["id"]
+    if not path.exists():
+        return "no file"
+    if source["sha256"] not in ("varies", hashlib.sha256(path.read_bytes()).hexdigest()):
+        return "not the recorded file"
+    return pages(path)
 
 
 def main():
@@ -57,14 +72,12 @@ def main():
         with ThreadPoolExecutor(2) as pool:
             list(pool.map(lambda s: fetch(s, asked.papers), sources.values()))
     text, wrong = {}, []
-    for name, source in sources.items():
-        path = asked.papers / name
-        if not path.exists():
-            wrong.append(f"{name}: no file")
-        elif source["sha256"] not in ("varies", hashlib.sha256(path.read_bytes()).hexdigest()):
-            wrong.append(f"{name}: not the recorded file")
-        else:
-            text[name] = pages(path)
+    with ThreadPoolExecutor(4) as pool:
+        for name, found in zip(sources, pool.map(lambda s: read(s, asked.papers), sources.values())):
+            if isinstance(found, str):
+                wrong.append(f"{name}: {found}")
+            else:
+                text[name] = found
     figures = table("figures.tsv")
     pictured = sum(f["page"].startswith("image ") for f in figures)
     for f in figures:
@@ -102,10 +115,21 @@ def main():
         for column in ("vapor_pressure_psi", "diameter_ft", "predicted_lb_d", "measured_lb_d"):
             if t[column] != "-" and float(t[column]) not in there:
                 wrong.append(f"tank {t['test']} page {t['page']}: {column} {t[column]} is not there")
+    # A crude's numbers stand in one line of its page, in the order of the table. That each stands in its column is checked by the sums in
+    # crates/forl-unitops/tests/plant_crude_cuts.rs.
+    cuts = 0
+    for row in table("crude_cuts.tsv"):
+        if CRUDES not in text or row["nr"] == "0":
+            continue
+        wanted = " ".join(n for n in row["printed"].split() if n != "-")
+        lines = [" ".join(re.findall(r"\d+(?:[.,]\d+)?", line)) for line in text[CRUDES][int(row["page"]) - 1].splitlines()]
+        cuts += wanted.count(" ") + 1
+        if not any(f" {wanted} " in f" {line} " for line in lines):
+            wrong.append(f"{row['crude']} {row['quantity']}: not in a line of page {row['page']}")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

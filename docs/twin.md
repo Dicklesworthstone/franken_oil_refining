@@ -44,7 +44,7 @@ Three rules go with the levels:
 | Hydrotreater, bed | 3 | A published pilot study's order and activation energy, in a bed that its own reactions heat. The rate belongs to the catalyst: the pilot's would leave 45 ppm of sulfur where Bandar Abbas's diesel unit left about 1,870. Set on one run of that unit, the law foretells another: 6 K cooler leaves 1.35 times as much sulfur (plant 1.28 to 1.41), a tenth less flow 0.81 times (plant 0.67 to 0.82). It does not know the gas rate or the pressure, which moved the plant by 27 to 44% and 7 to 13%. The pilot's own runs are missed by a factor of 1.4 | A published term for hydrogen sulfide, through which the gas rate acts, and one for pressure |
 | Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
 | Amine regenerator, DEA | 3 | The same law, FrankenSim's steam. Three factors set on one of a refinery's five runs predict the other four: H2S left in the solvent within a factor of 1.6, CO2 1.2, reflux 1.2 | A second plant |
-| Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). A guess from the crude's boiling curve alone misses them by 35 and 37 K. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out was not measured: it comes from the authors' simulation | A second plant, and one that measures its pumparounds |
+| Crude column | 3 | Published vapor pressures, heats and molar masses on 42 trays and three side strippers. Every cut and all heat balance on every tray, and SciPy gives the same tower. Nothing is fitted. At a refinery's tower of 15,300 t/day it misses twelve measured temperatures by 9 K and the 95% points of five products by 14 K (root mean square). The densities of its cuts follow what 37 other crudes have in common (RC-33.20, below). A guess from the crude's boiling curve alone misses them by 35 and 37 K. The worst: the lowest tray is 20 K too hot, and the gas oil's 95% point 27 K too low. The heat that the pumparounds take out was not measured: it comes from the authors' simulation | A second plant, and one that measures its pumparounds |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. So it does not predict yet | Towers whose steam and acids were measured, not worked out |
@@ -83,7 +83,8 @@ the bead before anything was calculated: a flash at equilibrium, nothing fitted,
 - **Two simple rivals do better.** "As before the rebuild" gives 25, and all oil that would boil at 720 °F and 15 mmHg if it were alone gives 29.8. The finer cuts
   beat the first of them and not the second.
 - **What the curve leaves open.** The lightest oil of the feed is not printed. With a steeper curve there, the first number is 42.8 and the second 688 °F, just outside the
-  range. Other Watson factors, 11.8 and 12.2, change them by 0.1 vol% and 0.1 °F.
+  range. Other Watson factors, 11.8 and 12.2, change them by 0.1 vol% and 0.1 °F. With the densities of RC-33.20, found later, the first number is 41.4 and the second
+  694 °F, and with the finer cuts 35.0 and 696 °F. The verdict stays.
 - **Why one cut was wrong here.** A sixth of the crude boils above 600 °C. As one cut it boils at 600 °C, and at the flash zone's temperature much of it goes up.
   In the crude tower almost none of it does, so there the same shortcut does no harm.
 - **Where the rest may go.** With the plant's yields, 11% of the feed falls back into the flash zone as liquid. The flash counts most of it as gas oil. A
@@ -95,6 +96,39 @@ the bead before anything was calculated: a flash at equilibrium, nothing fitted,
 
 `cargo test --locked -p forl-unitops --test plant_vacuum_tower -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_vacuum_tower.sh OUT` compares them with SciPy's.
 Droplets carried upwards, cracking, the furnace and the ejectors are not in it.
+
+### How dense is each cut of a crude?
+
+Both towers start from narrow cuts of a crude and need the density of each. The usual shortcut knows only the crude's own density and gives all cuts one Watson
+factor, which ties density to boiling point. In 2022 Stratiev and others published the measured densities of up to 23 cuts of each of 37 crudes, from extra light to
+heavy, under an open licence. So the shortcut could be tested. The rule was written on the bead before anything was calculated (RC-33.20). Each crude is foretold
+from the others, and never from a relative such as another Basrah or Kazakh crude.
+
+| Root mean square miss of a cut's density between 70 and 550 °C, g/cm³ | 28 crudes that the older limits took, 584 cuts | All 37 crudes, 765 cuts |
+|---|---|---|
+| One Watson factor for the whole crude | 0.0140. **Fails**: 0.010 was allowed. It beats a typical crude in 7 of 28 and should in two thirds | 0.0163, better in 11 |
+| A typical crude: the mean density of the same cut in the others | 0.0131 | 0.0149 |
+| **A typical shape of the factor along the curve, now in the twin** | 0.0108, a fifth less than one factor and better than it in 25 of 28 | 0.0127, better in 33 |
+
+- **Where one factor goes wrong.** It is right in the middle. At 70 to 100 °C it makes a cut 0.013 too dense on average, and at 390 to 550 °C 0.010 to 0.021. The
+  residue comes out 0.035 too light, at worst 0.11.
+- **What the shape is.** 24 numbers in `crude::cuts::WATSON_SHAPE`: how the factor of each cut stands to that of its crude, on average over the 37. They are fitted,
+  and marked so. The crude's own density still sets the level, so its volumes add up.
+- **What it does to the towers.** Little. The crude tower's temperatures miss by 9.3 K instead of 9.2, and its 95% points by 14.1 instead of 14.3. Nothing in the
+  shape came from that tower. The vacuum tower was judged with the feed of its own rule and keeps it. The shape would not have saved it (above).
+- **A crude with measured cuts needs neither.** `Cuts::measured` takes the measured densities.
+- **Heavier and lighter cuts are allowed than before**, gravities of 0.62 to 1.044 instead of 0.64 to 1.00. Nine of the 37 crudes were refused, now three are: Tempa
+  Rossa, Bonga and Helm. The law for heat was compared with oils up to 1.00. For an asphalt of 1.044 the Bureau of Standards found the heat of an oil of 1.00
+  within 2%, so a cut beyond the old limits gets the heat of the nearest oil inside them.
+- **The residue is one cut in the source.** So the shape has a step at 550 °C: the crude tower's cut below it has a gravity of 0.942 and the one above 1.003. No real
+  oil has such a step.
+- **Sulfur.** The crude's sulfur, spread as in the other crudes, foretells a cut's within a typical factor of 1.4 for gas oil, 1.6 for middle distillate and 3.0 for
+  naphtha. By the rule it is usable up to 1.5, so for gas oil only. No unit uses it yet.
+- **What this cannot show.** One laboratory measured all 37, and one refinery chose them. The volumes of the cuts add up to the crude's own density within 2%, and
+  their sulfur to the crude's within 16%, except for Kazakh1, Kazakh2 and El Sharara (0.47, 1.36 and 1.62 times).
+
+`cargo test --locked -p forl-unitops --test plant_crude_cuts -- --nocapture` prints a line for each crude, and `scripts/e2e/rc_33_crude_cuts.sh OUT` compares them
+with a second calculation in Python.
 
 ### One refinery out of five of them
 
@@ -162,7 +196,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
@@ -224,7 +258,7 @@ warmer. No scene reads this file yet either.
   they flood, by the authors' simulation (`tray_10_capacity_left` and others in `figures.tsv`). A flooding law turns the flows of a tray into the
   area it needs, and one area should then fit all ten. The test was written down before the law was chosen: foretell each tray from the other
   nine, and miss by less than half of what the average of those nine misses by, with the flows of both towers. The average misses by 10.1 points of
-  flooding. Fair's chart misses by 8.7 to 11.0 with this tower's flows and by 5.0 to 8.3 with the authors', for trays 150 to 900 mm apart, one or two
+  flooding. Fair's chart misses by 8.7 to 10.8 with this tower's flows and by 4.9 to 8.1 with the authors', for trays 150 to 900 mm apart, one or two
   passes of the liquid, and with or without the surface tension. So the figures do not give a width. The widths that would follow run from 5 to 11 m:
   use none of them. `crude_width_reference.py --score` prints this. An equation for valve trays with a term of its own for the liquid might do better;
   no free print of one was found.

@@ -197,8 +197,7 @@ fn a_second_solver_finds_the_same_flash_and_the_same_towers() {
     }
 }
 
-/// The residue of RC-33.14's crude tower, whose crude is another one. Its heaviest oil is spread over cuts as well, up to 645 °C, where a cut of it
-/// is as heavy as water and the laws for heat end.
+/// The residue of RC-33.14's crude tower, whose crude is another one. Its heaviest oil is spread over cuts as well, up to 645 °C.
 fn from_the_crude_tower() -> (Cuts, Tower) {
     let t_day = plant("crude-column/radu", "crude");
     let m3 = plant("crude-column/radu", "crude_volume");

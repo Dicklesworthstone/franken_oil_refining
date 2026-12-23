@@ -987,13 +987,14 @@ them: a condenser, trays, side products with their strippers, pumparounds and st
 the products' flows and the heat of each pumparound. Temperatures and compositions follow. `cdu` above is the older kernel. It splits a crude by
 recoveries that the caller supplies, books salts and traces in whole numbers, and knows no trays.
 
-- **Laws.** All published, each read in a print (the table under "Where the named models come from"). Nothing was fitted. Steam's enthalpy and the water's
+- **Laws.** All published, each read in a print (the table under "Where the named models come from"). Nothing was fitted to a tower. The densities of the
+  cuts follow 37 other crudes (next section). Steam's enthalpy and the water's
   vapor pressure come from `forl-thermo-bridge`.
 - **Balances.** Every cut, and all heat, on every tray of the tower and of each stripper. The test adds them up from what leaves each stage: at most 1
   part in 10^15 of the crude and 1 in 10^13 of its heat is left.
 - **Independent solution.** `scripts/plant/crude_tower_reference.py` solves two towers in another way, with every flow as an unknown, in SciPy. Temperatures agree
   within 0.000001 K and flows within 2 parts in 100 million.
-- **Range.** 0 to 399 °C, and cuts with a gravity of 0.64 to 1.00 and at most 700 kg/kmol. `Cuts::up_to` makes heavier ones. Outside it refuses 106. A tower that cannot be built
+- **Range.** 0 to 399 °C, and cuts with a gravity of 0.62 to 1.044 and at most 700 kg/kmol. `Cuts::up_to` makes heavier ones. Outside it refuses 106. A tower that cannot be built
   refuses 902, one that does not settle 107.
 - **Water.** Steam stays steam on every tray, and leaves as water at the condenser. A tower with a tray on which it would condense is refused (106).
 - **Left out.** Heat lost through the wall, entrained liquid, and cracking in the furnace. The condenser always leaves some gas: one so cold that
@@ -1002,6 +1003,23 @@ recoveries that the caller supplies, books salts and traces in whole numbers, an
 What it does at a real tower stands under "Checks against operating plants".
 
     cargo test --locked -p forl-unitops --test plant_crude_tower -- --nocapture
+
+### The densities of the cuts (RC-33.20)
+
+`Cuts::new` and `Cuts::up_to` know a crude's boiling curve and its density. Each cut's Watson factor is the crude's own times `WATSON_SHAPE`, the mean ratio of that
+cut in 37 crudes measured in one laboratory (Stratiev et al. 2022), and the volumes add up to the crude's. `Cuts::measured` takes measured densities instead: the
+upper end of each measured cut and its gravity, the last end beyond 600 °C. Inside a measured cut one factor holds.
+
+- **How good.** Foretold from the other crudes, the cuts of a crude miss by 0.011 g/cm³ (root mean square, 28 crudes). One factor for all, as before, misses by
+  0.014. The rule for taking the shape over was written on the bead first.
+- **Its step.** The residue was measured as one cut, so the ratio falls from 1.023 to 0.967 at 550 °C. At the crude tower the molar mass stands still there, at 581
+  kg/kmol on both sides.
+- **Heat beyond the oils that were measured.** The law for heat was compared with gravities of 0.64 to 1.00. A cut outside gets the heat of the nearer end. The Bureau
+  supports that up to 1.044. Down to 0.62 nobody does; it changes the liquid's heat by 2% and that of its vaporization by 3%.
+- **Refused.** A gravity outside 0.62 to 1.044 or a molar mass above 700 (106), and a list of measured cuts that does not rise, ends too early or holds no number (902).
+
+    cargo test --locked -p forl-unitops --test plant_crude_cuts -- --nocapture
+    scripts/e2e/rc_33_crude_cuts.sh OUT
 
 ### A vacuum tower (RC-33.19)
 
@@ -1536,7 +1554,8 @@ Petroleum Refining* (2010).
 | Ergun | `smr::tube` | Aguirre 2017, equation 3.8, p. 74 | None printed | Matches |
 | Watson and Nelson, heat content of oil | `tests/plant_hydrotreater.rs` only | Rodgers et al. 1986, equations 1 and 2, p. 8 | Within 0.3 and 1.3% of measured gas oil and No. 2 fuel oil, p. 24 there | Matches |
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
-| NBS Miscellaneous Publication 97 (1929), heat of oil and of its vaporization | `crude::cuts` | The print, equations 5 and 6, pp. 26 and 32 | Liquid: 32 to 750 °F, good to 5%. Vaporization: measured from 100 to 600 °F and tabulated to 800, good to 10%. Refused below 32 and above 750 °F | Matches |
+| NBS Miscellaneous Publication 97 (1929), heat of oil and of its vaporization | `crude::cuts` | The print, equations 5 and 6, pp. 26 and 32 | Liquid: 32 to 750 °F, good to 5%. Vaporization: measured from 100 to 600 °F and tabulated to 800, good to 10%. Refused below 32 and above 750 °F. Compared with gravities of 0.64 to 1.00; beyond them the nearer end's heat | Matches |
+| Watson's factor along a crude | `crude::cuts::WATSON_SHAPE` | Stratiev et al. 2022, supplement, Tables S2 and S3 | Cuts from the first boiling point to 550 °C, and the residue as one | Fitted to 37 crudes, not published as a law |
 | Riazi and Daubert, molar mass of oil | `crude::cuts` | Stratiev et al. 2023, equation 9 | 300 to 900 K, up to 700 kg/kmol. `Cuts::new` refuses heavier ones, `Cuts::up_to` takes Goossens' law above 600 °C. **Used below 300 K** for the two lightest cuts, which boil at 281 and 296 K | Matches |
 | Goossens (1996), molar mass of heavy oil | `crude::cuts::heavy_molar_mass` | Stratiev et al. 2023, equation 7 | 306 to 1,012 K, 75 to 1,700 kg/kmol. Used above 600 °C, where it begins 4 to 5% below the other law | Matches |
 | Standing and Katz, density of hot oil | `crude::cuts::hot_density` | Gheni et al. 2020, equations 39 to 41. The print lacks one bracket, and without it the numbers make no sense | None printed. **Used up to 353 °C** in the tower's state file. 0.2 to 3.4% above the Bureau of Standards' table of 1937 for oils of 15 to 34.9 °API, from 38 to 259 °C, where that table ends | Matches |

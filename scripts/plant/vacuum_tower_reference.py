@@ -60,7 +60,7 @@ def molar_mass(b, s):
 class Oil:
     """The feed in narrow cuts: vol% of the crude, kg and kmol per m3 of crude."""
 
-    def __init__(self, last_c=680.0, watson=12.0, start="wide", width=5.0):
+    def __init__(self, last_c=680.0, watson=12.0, start="wide", width=5.0, shaped=False):
         cut = lambda state, product: (state[f"{product}_gas_oil_cut_point"], 100 - state["residue"] - (state["heavy_gas_oil"] if product == "light" else 0))
         lines = [cut(BEFORE, "light"), cut(AFTER, "light"), cut(BEFORE, "heavy"), cut(AFTER, "heavy")]
         self.first = first = 100 - sum(BEFORE[k] for k in ("light_gas_oil", "heavy_gas_oil", "residue"))
@@ -75,6 +75,8 @@ class Oil:
         self.volume = np.append(np.diff(over), 100 - over[-1])
         self.edges = np.append(edges, self.curve_k[-1])
         self.gravity = np.cbrt(1.8 * self.boil) / watson
+        if shaped:
+            self.gravity /= crude.SHAPE[np.searchsorted(crude.SHAPE_ENDS, self.boil - ZERO, side="right")]
         self.kg = self.volume / 100 * self.gravity * 999.019
         self.molar = molar_mass(self.boil, self.gravity)
 
@@ -274,6 +276,7 @@ def score():
         "by the rule: one cut above 600 C": dict(last_c=600.0), "- Watson factor 11.8": dict(last_c=600.0, watson=11.8), "- Watson factor 12.2": dict(last_c=600.0, watson=12.2),
         "- narrower light end": dict(last_c=600.0, start="narrow"), "seen afterwards: cuts up to 680 C": {}, "+ Watson factor 11.98": dict(watson=11.98),
         "+ Watson factor 12.2": dict(watson=12.2), "+ narrower light end": dict(start="narrow"), "+ cuts of 15 K": dict(width=15.0), "+ cuts up to 660 C": dict(last_c=660.0),
+        "by the rule, shape of RC-33.20": dict(last_c=600.0, shaped=True), "+ shape of RC-33.20": dict(shaped=True),
     }
     for name, kind in kinds.items():
         oil = Oil(**kind)

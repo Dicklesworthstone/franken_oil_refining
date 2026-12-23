@@ -81,6 +81,13 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     }
     assert_eq!(fills, BTreeSet::from([1, 2, 3, 4, 5, 6]));
     used.insert("orino-bedoya-2016");
+    // The cuts of 37 crudes, which `plant_crude_cuts` reads.
+    let crudes = include_str!("../../../tests/fixtures/plant/crude_cuts.tsv");
+    for line in crudes.lines().skip(1).filter(|l| !l.starts_with("0\t")) {
+        let page: u32 = line.split('\t').nth(3).unwrap().parse().unwrap();
+        assert!((8..=13).contains(&page), "{line}");
+    }
+    used.insert("stratiev-2022");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

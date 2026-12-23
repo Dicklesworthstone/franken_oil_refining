@@ -29,6 +29,11 @@ SIDES = {"kerosene": (12, 10), "light_diesel": (20, 19), "diesel": (25, 23), "ga
 PUMPS = {"naphtha": (4, 1), "kerosene": (12, 10), "diesel": (25, 23)}
 
 
+# How a cut's Watson factor stands to its crude's: upper end of the cut in °C, mean ratio in 37 crudes (crude_cuts_reference.py --score).
+SHAPE_ENDS = [70, 100, 110, 130, 150, 170, 180, 200, 220, 240, 260, 280, 300, 320, 340, 360, 380, 390, 430, 470, 490, 540, 550]
+SHAPE = np.array([1.0432, 1.0176, 1.0099, 1.0070, 1.0043, 1.0031, 1.0024, 0.9993, 1.0020, 1.0032, 0.9991, 0.9934, 1.0020, 1.0070, 1.0009, 0.9995, 1.0038, 1.0081, 1.0119, 1.0145, 1.0170, 1.0207, 1.0231, 0.9670])
+
+
 def figures(case):
     with open(FIXTURES / "figures.tsv", newline="") as f:
         rows = [r for r in csv.DictReader(f, delimiter="\t") if r["case"] == case]
@@ -50,6 +55,7 @@ def vapor_pressure(t, boil):
 
 def heats(t, gravity):
     """Of the liquid and of its vapor, J/kg above the liquid at 0 °C, with their slopes: NBS Miscellaneous Publication 97, eqs. 5 and 6."""
+    gravity = np.clip(gravity, 0.64, 1.0)
     f, root = 1.8 * (t - ZERO) + 32, np.sqrt(gravity)
     liquid = BTU * (0.388 * (f - 32) + 0.000225 * (f**2 - 32**2)) / root
     slope = 1.8 * BTU * (0.388 + 0.00045 * f) / root
@@ -63,7 +69,7 @@ def steam(t):
 
 
 class Tower:
-    def __init__(self, width=15.0, efficiency=1.0, liquid=1.0, latent=1.0, gauge=True, smooth=False, **change):
+    def __init__(self, width=15.0, efficiency=1.0, liquid=1.0, latent=1.0, gauge=True, smooth=False, shaped=True, **change):
         g = figures("crude-column/radu")
         curve = figures("crude-column/radu-boiling")
         at = np.array([0.0] + [float(k.split("_")[1]) for k in curve])
@@ -84,10 +90,12 @@ class Tower:
         self.edges = np.append(edges, at[-1])
         self.boil = np.append((edges[1:] + edges[:-1]) / 2, last) + ZERO
         mass = np.append(np.diff(self.below(edges)), 1 - self.below(last)) * kg_h
-        # One Watson factor, so that the cuts have the crude's mass and volume. Water at 60 °F: 8.33722 pounds in a US gallon.
+        # The cuts have the crude's mass and volume. Water at 60 °F: 8.33722 pounds in a US gallon.
         cube = np.cbrt(1.8 * self.boil)
         self.watson = g["crude_volume"] * 999.019 / np.sum(mass / cube)
-        self.gravity = cube / self.watson
+        if shaped:
+            cube /= SHAPE[np.searchsorted(SHAPE_ENDS, self.boil - ZERO, side="right")]
+        self.gravity = cube / (g["crude_volume"] * 999.019 / np.sum(mass / cube))
         b, s = self.boil, self.gravity
         self.molar = 42.965 * np.exp(2.097e-4 * b - 7.78712 * s + 2.08476e-3 * b * s) * b**1.26007 * s**4.98308
         self.fed = mass / self.molar  # kmol/h
@@ -369,7 +377,7 @@ def score():
     rising = lambda w: (w.v[16] @ w.molar + w.steam[16] * WATER) / 1000
     print(f"vapor on tray 16: {rising(base):.0f} t/h")
     others = {
-        "cuts of 30 K": dict(width=30.0), "cuts of 7.5 K": dict(width=7.5), "a smooth boiling curve": dict(smooth=True),
+        "one Watson factor": dict(shaped=False), "cuts of 30 K": dict(width=30.0), "cuts of 7.5 K": dict(width=7.5), "a smooth boiling curve": dict(smooth=True),
         "efficiency 0.7": dict(efficiency=0.7), "efficiency 0.5": dict(efficiency=0.5),
         "diesel steam 0.8": dict(steam=base.o["steam"] | {"diesel": 0.8}),
         "liquid heat +5%": dict(liquid=1.05), "liquid heat -5%": dict(liquid=0.95), "latent heat +10%": dict(latent=1.1), "latent heat -10%": dict(latent=0.9),

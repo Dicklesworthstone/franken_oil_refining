@@ -1167,6 +1167,7 @@ oil/molar-mass-heavy	factor	0.010770	kg/kmol	correlation	stratiev-2023	3
 oil/molar-mass-heavy	power	1.52869	1	correlation	stratiev-2023	3
 oil/molar-mass-heavy	power_of_the_ratio	0.06486	1	correlation	stratiev-2023	3
 oil/molar-mass-heavy	limit	1078	K	correlation	stratiev-2023	3
+oil/nbs-1929	asphalt_gravity	1.044	1	measured	nbs-mp97	image 40
 oil/nbs-1929	latent_at_zero_f	110.9	Btu/lb	correlation	nbs-mp97	image 42
 oil/nbs-1929	latent_slope	0.09	Btu/(lb F)	correlation	nbs-mp97	image 42
 oil/nbs-1929	water	8.33722	lb/gal	correlation	nbs-mp97	image 13
