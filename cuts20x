@@ -1,0 +1,2 @@
+2193031b6e3fc69eaec6c1403f77b685564a6ab1
+[RCH] remote required; refusing local fallback (all workers at capacity; this build asked to wait, but the daemon's wait queue is full (`[queue] max_depth` is 100)) — retryable only if the owner confirms every attempt was released without starting, policy allows it and retry budget remains
