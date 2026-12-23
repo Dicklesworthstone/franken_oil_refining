@@ -49,7 +49,11 @@ fn molar(record: &HeatRecord, kelvin: f64) -> Result<f64, GasError> {
     Ok(record.enthalpy(inside).map_err(refused)? + below)
 }
 
-fn within(variable: &'static str, value: f64, supported: [f64; 2]) -> Result<f64, GasError> {
+pub(crate) fn within(
+    variable: &'static str,
+    value: f64,
+    supported: [f64; 2],
+) -> Result<f64, GasError> {
     if (supported[0]..=supported[1]).contains(&value) {
         Ok(value)
     } else {

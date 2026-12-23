@@ -22,6 +22,8 @@ Provisional K1 bridge: declared-reference extensive enthalpy terms, and property
 
 `moist_air` gives air with its water at one pressure from 50 to 110 kPa and from 0.01 to 100 °C: the water it can hold, its enthalpy with vapor or mist, its wet bulb, and what drives heat and vapor out of water into it (RC-33.34). Saturation is `water`'s, the heats are those of `records`, and enthalpies count from liquid water at 0 °C. The four gases of dry air keep their heat capacity below the 300 or 200 K where their records begin. The gas is ideal. `Fill` is the transfer law of a cooling tower with its two numbers and its range of flows from the caller (RC-33.35). Outside its range everything refuses 106, and a search that does not end 107. `forl-flowsheet`'s test `cooling_tower` holds it against a second calculation from NASA's records, which agrees on 155 wet bulbs within 0.008 K.
 
+`tube` gives the heat that passes from condensing steam through a tube into water (RC-33.36): liquid water from FrankenSim's IF97, R12-08 and R15-11 between 0.01 and 350 °C, Nusselt's film on a horizontal tube, Eissenberg's factor for a bundle, and Gnielinski's law inside, which `forl_unitops::fouling::preheat` uses for crude too. The laws are written again from FrankenSim's `fs-multiphase` and `fs-convection`, which are not linked. `forl-flowsheet`'s test `condenser` compares them at 55 points. Outside a law's range everything refuses 106, and a wall temperature that does not settle 107.
+
 BD-109 stays open: the Peng-Robinson flash, the PH flash, one enthalpy reference across a network, `ThermoScope` and recorded replay are not here.
 
     cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records
@@ -41,6 +43,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/moist_air.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/caloric.rs", "src/flash.rs", "src/gas.rs", "src/moist_air.rs", "src/naphtha.rs", "src/records.rs", "src/reforming.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

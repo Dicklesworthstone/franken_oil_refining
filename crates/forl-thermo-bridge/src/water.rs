@@ -19,6 +19,7 @@ pub struct Saturation {
     pub temperature_k: f64,
     pub pressure_pa: f64,
     pub liquid_kg_m3: f64,
+    pub vapor_kg_m3: f64,
     pub liquid_j_kg: f64,
     pub vapor_j_kg: f64,
 }
@@ -29,6 +30,7 @@ impl From<SaturatedWaterState> for Saturation {
             temperature_k: state.temperature().value(),
             pressure_pa: state.pressure().value(),
             liquid_kg_m3: state.liquid_density().value(),
+            vapor_kg_m3: state.vapor_density().value(),
             liquid_j_kg: state.liquid_specific_enthalpy().value(),
             vapor_j_kg: state.vapor_specific_enthalpy().value(),
         }

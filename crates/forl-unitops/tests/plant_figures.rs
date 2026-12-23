@@ -147,6 +147,24 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     assert!(later.len() == 24 && later.iter().enumerate().all(numbered));
     assert_eq!(later[6][2..], later[14][2..]);
     used.insert("almeria-coolers-2025");
+    // The points of the condenser of the same plant, which `condenser` in forl-flowsheet reads: three campaigns, and the same row twice in the last.
+    let condenser = include_str!("../../../tests/fixtures/plant/condenser_runs.tsv");
+    let condenser: Vec<Vec<_>> = condenser
+        .lines()
+        .skip(1)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    let campaigns = ["SC-cal", "SC-val", "CC-val"].map(|name| {
+        let own: Vec<_> = condenser.iter().filter(|row| row[0] == name).collect();
+        let numbered =
+            |(i, row): (usize, &&Vec<&str>)| row.len() == 8 && row[1] == (i + 1).to_string();
+        assert!(own.iter().enumerate().all(numbered), "{name}");
+        own.len()
+    });
+    assert_eq!(campaigns, [16, 15, 24]);
+    assert_eq!(condenser[31 + 6][2..], condenser[31 + 14][2..]);
+    used.insert("almeria-condenser-calibration");
+    used.insert("almeria-condenser-validation");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

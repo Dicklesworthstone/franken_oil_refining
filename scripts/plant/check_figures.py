@@ -27,7 +27,8 @@ TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
 RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv, and of the rows B of hydrocracker_runs.tsv
 TOWER = "almeria-tower-2024"  # the source of cooling_tower_runs.tsv
-LATER = "almeria-coolers-2025"  # the source of cooling_tower_later.tsv
+LATER = "almeria-coolers-2025"  # the source of cooling_tower_later.tsv, and of the last campaign in condenser_runs.tsv
+CONDENSER = {"SC-cal": "almeria-condenser-calibration", "SC-val": "almeria-condenser-validation", "CC-val": LATER}  # the sources of condenser_runs.tsv
 OLDER = "georgiev-2023"  # the source of its rows A
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
@@ -201,7 +202,7 @@ def main():
                     towers += len(own)
                     if struct.pack(f"<{len(own)}f", *(float(row[column]) for row in own)) not in data:
                         wrong.append(f"cooling tower {campaign} {column}: not the archive's numbers")
-    # The later campaign is a table of text. Its columns for the air cooler and the condenser are not in the fixture.
+    # The later campaign is a table of text. Its columns for the air cooler are in no fixture, and those for the condenser are in condenser_runs.tsv.
     if LATER in text:
         with open(asked.papers / LATER, encoding="utf-8", newline="") as f:
             printed = list(csv.DictReader(f))
@@ -209,10 +210,18 @@ def main():
         towers += sum(len(row) - 2 for row in later)
         if later != [{column: row[column] for column in later[0]} for row in printed]:
             wrong.append("cooling tower, later campaign: not the source's numbers")
+    condensed = table("condenser_runs.tsv")
+    for campaign, source in CONDENSER.items():
+        if source in text:
+            with open(asked.papers / source, encoding="utf-8", newline="") as f:
+                printed = [{column: row[column] for column in list(condensed[0])[1:]} for row in csv.DictReader(f)]
+            towers += sum(len(row) - 1 for row in printed)
+            if printed != [{k: v for k, v in row.items() if k != "campaign"} for row in condensed if row["campaign"] == campaign]:
+                wrong.append(f"condenser, {campaign}: not the source's numbers")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of a cooling tower's points, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower and a condenser, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

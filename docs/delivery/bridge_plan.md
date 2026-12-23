@@ -511,6 +511,9 @@ are estimates, not measurements.
   first, misses the cold water by 0.65 K where 1.0 K was allowed. The best simpler rule misses by 1.95 K, and FORL's constant approach by 8.9 K. Consumed water passes with a small margin. No refinery tower with measured points was found.
   RC-33.35 tried the same numbers on 22 points of a later campaign, foretold too. That forecast failed: 1.33 K where 1.0 K was allowed, with 1.96 K for the best simpler rule. Three points with less water than the
   fit had are the cause. The fill refuses such flows now, and the cooling tower is at level 2.
+  RC-33.36 asked whether a steam condenser can be foretold with nothing fitted, from FrankenSim's water and published laws of film and tube. The forecast for 54 points of the pilot plant in Almería failed: 2.56 K where
+  0.5 K was allowed, with 2.43 K for a handbook's coefficient and 0.95 K for one fitted coefficient. The laws agree with FrankenSim's own. The real condenser is dirtier than its maker's table and has air or standing
+  condensate in it, and passes half the heat. Condensers stay at level 0.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

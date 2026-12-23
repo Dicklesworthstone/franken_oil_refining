@@ -63,6 +63,7 @@ Three rules go with the levels:
 | Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
 | Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain. **The refinery of this section has such a stack** (RC-33.32): with its own tubes, beds and purifier it misses the 54 numbers of 18 tests there by 9.5%, NETL's stack by 19.9%. That was no forecast, and the flow alone is missed by 12% | A plant whose reports print the feed, the fuel and the steam |
 | Cooling tower | 2 | Poppe's equations, water and air from FrankenSim. Two numbers of the fill are fitted to sixteen points of a pilot tower in Almería. Two forecasts were posted before their answers were read. The first, for 114 other points of that record, misses the cold water by 0.65 K, where 1.0 K was allowed. The second, for 22 points of a later campaign, misses it by 1.33 K and fails. The best of four simpler rules misses by 1.95 and 1.96 K, and a constant approach, FORL's rule until now, by 8.9 and 9.7 K. The large misses sit where little water comes, and there the fill now refuses. Consumed water is 5.8 and 1.1% too little in sum (RC-33.34, RC-33.35, below) | A law of the fill that holds with little water, judged on points that were not read before. Then a refinery's tower |
+| Steam condenser | 0 | Film, bundle and tube by published laws, water from FrankenSim, nothing fitted. At a pilot condenser in Almería a forecast for 54 points, posted before the answers were read, misses the water's outlet by 2.56 K, where 0.5 K was allowed. A handbook's coefficient misses it by 2.43 K and one fitted coefficient by 0.95. The real one passes half the heat for each kelvin that a clean one without air would (RC-33.36, below) | Another measured condenser, to judge the law with a resistance for dirt |
 | Fired heaters, coolers | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and coolers comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -342,6 +343,40 @@ What this does not show: another tower. The two numbers of the fill belong to th
 The licence of the dataset contradicts itself. Its record page and its README say CC BY 4.0, and a file `LICENSE.md` in the archive holds the text of CC BY-SA 4.0. FORL uses it under CC BY 4.0, names the authors, and has not changed a number.
 
 `cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture` prints every number, and `scripts/e2e/rc_33_cooling_tower.sh OUT` compares them with both posted forecasts and a second calculation, which integrates along the height instead of the temperature.
+
+### A steam condenser from the laws of water alone
+
+The same plant in Almería has a surface condenser: 96 horizontal tubes of 3 m, steam outside, cooling water inside in four passes. Its operators published [31 steady points](https://zenodo.org/records/17312530) and 24 more with the
+[combined plant](https://zenodo.org/records/17312546) (Palenzuela, Roca and Serrano Rodríguez, CIEMAT, 2026), and the tubes are printed in [Serrano Rodríguez's thesis](https://doi.org/10.5281/zenodo.18756029). RC-33.36 asked whether physics alone, with nothing
+fitted, foretells how warm the cooling water leaves. **It does not. The forecast fails by a factor of five.**
+
+**The model.** Steam condenses as a film on each tube (Nusselt), the lower tubes get the condensate of the upper ones (Eissenberg's measured factor, printed by
+[Demirel 1980](https://calhoun.nps.edu/entities/publication/3e569ada-e5b1-4bed-bdab-4c7b41b8b053)), heat passes the metal and the maker's fouling, and the water takes it up by Gnielinski's law. Density, heats, viscosity and conductivity of the water come from
+FrankenSim's IAPWS equations at every step along the tubes. The steam is pure and has one temperature.
+
+**The test.** The rule was on the bead before any value was read. Steam temperature, water flow and inlet temperature were read first, the forecast was posted at 19:35:25 UTC on 2026-12-23, and the outlet temperatures were read at 19:35:44. Level 3 asked for a root
+mean square miss of at most 0.5 K, and for less than each rival.
+
+| Water's outlet temperature at 54 points | Root mean square miss | On the 38 points that no rival has seen | Mean miss |
+|---|---|---|---|
+| **The law, nothing fitted** | **2.56 K** | 2.74 K | +2.38 K |
+| The water leaves as warm as the steam | 3.46 K | 3.69 K | +3.29 K |
+| A handbook's coefficient, 2,750 W/(m²·K) | 2.43 K | 2.51 K | +2.22 K |
+| One coefficient fitted to sixteen of the points, 1,297 W/(m²·K) | 0.91 K | 0.95 K | -0.08 K |
+
+- **It is too warm at every point,** by 1.1 to 5.3 K. The real condenser passes 770 to 1,880 W/(m²·K) and the law 1,740 to 3,490, twice as much on average. A middling number from a handbook does better than the physics.
+- **Too much steam condenses too,** 1.34 times what the plant measured, on average. The steam follows from the same heat, so this is the same failure and no second one.
+- **No choice in the law would have saved it.** Without the bundle's factor it misses by 2.62 K, with Nusselt's own by 2.33, without fouling by 2.69, with the entrance of the tubes by 2.60, and with 96 tubes in each pass by 3.23.
+- **The instruments are not the reason.** The heat of the condensed steam is 0.94 to 1.15 times the heat that the water took up, 1.02 on average.
+- **The laws are not mistyped.** FORL's film and tube agree with FrankenSim's own `fs-multiphase` and `fs-convection` at all 55 points, and a second calculation in Python with another set of water equations gives the same outlets within 0.005 K.
+- **What is missing, looked at when the answers were known.** At the 22 points where the condensate leaves less than 0.6 K colder than the steam, the plant has 3.0·10⁻⁴ m²·K/W more resistance than the law, nearly the same everywhere. That is what dirt does, and it would be
+  fourteen times the maker's fouling. Where the condensate leaves 1.5 K colder or more it is 6.1·10⁻⁴. Air in the shell or condensate standing between the tubes would do that. The records cannot tell which.
+- **Fitting the dirt is no better than fitting one number.** Set on the first campaign, a fouling of 2.9·10⁻⁴ inside the tubes misses the other two by 0.93 K, where one coefficient for everything misses them by 0.95 K.
+
+So condensers stay at level 0. `condenser` in `forl-flowsheet` says what a clean condenser without air could do, which is a limit and no forecast. Whether the law with a resistance for dirt foretells a condenser can only be judged on another one. The dataset is under CC BY 4.0,
+and no number was changed.
+
+`cargo test --locked -p forl-flowsheet --test condenser -- --nocapture` prints every number, and `scripts/e2e/rc_33_condenser.sh OUT` compares them with the posted forecast, the second calculation and FrankenSim's laws.
 
 ### How dense is each cut of a crude?
 
@@ -705,15 +740,15 @@ crate and pinned to one revision.
 | FrankenSim crate | Used for | State |
 |---|---|---|
 | `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for steam reforming, shift, the cracker's regenerator and the light gases of the catalytic reformer | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
-| `fs-thermochem::water` | Steam and boiling water in the amine regenerator, and the water that air holds in a cooling tower (IAPWS SR1-86) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
+| `fs-thermochem::water` | Steam and boiling water in the amine regenerator, and the water that air holds in a cooling tower (IAPWS SR1-86). Density, heats, viscosity and conductivity of the cooling water in a condenser (IF97, R12-08, R15-11) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
 | `fs-thermochem::transport` | Viscosity, conductivity and diffusion of hot gas in the reforming tubes | Linked through `forl-thermo-bridge` and checked against published fits of measured values, NASA's and those of Marrero and Mason (1972). Steam is its weak point |
 | `fs-thermochem::kinetics::gri30` | The heat of the gases in a network of published units | Linked through `forl-thermo-bridge::records`, which puts them in one form with NASA's own records of hydrogen sulfide, liquid water and liquid oils |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
 | `fs-porous` | Nothing | Read on 2026-12-22. It solves one porous body that dries, reacts and changes shape, as food does. It has no catalyst beds, so FORL carries that part itself, in `smr::pellet` and `smr::tube` |
 | `fs-thermal` | Referee for the wall of a coke drum: its implicit conduction chain gives FORL's temperatures within 0.0000001 K | Not linked. `fs-exec` below it looks for `asupersync` in a folder beside FrankenSim's own, so Cargo cannot take it from the repository. `coker::wall` is a small kernel of FORL's own. The referee's program is in `evidence/RC-33.6/wall_referee` |
-| `fs-convection` | The film of the crude in a preheat tube, Gnielinski's law | Read there and written again in `fouling::preheat`. Not linked |
+| `fs-convection` | Referee for the flow inside a tube, Gnielinski's law, which the crude in a preheat exchanger and the water in a condenser use | Written again once, in `forl_thermo_bridge::tube`, and equal at 55 points within 0.0001%. Not linked, because it brings FrankenSim's finite elements along. The referee's program is in `evidence/RC-33.36/referee` |
 | `fs-conduction` | Heater tubes without catalyst, and exchangers | Next |
-| `fs-multiphase` | Condensers and reboilers | Next |
+| `fs-multiphase` | Referee for the film of condensing steam on a tube, Nusselt's law | The same: `forl_thermo_bridge::tube`, equal at 55 points within 0.01%. Its laws of boiling for reboilers are not used yet |
 | `fs-airflow`, `fs-gas` | Blowers, air coolers, compressors and relief lines | Next |
 | `fs-assimilate`, `fs-uq` | Fitting a unit to plant records, with uncertainty | Next |
 
@@ -730,8 +765,8 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. The record's columns for the air cooler and the condenser are not in it. Those of the air cooler have not been read, so that they can still judge a model. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
-point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast. The record's columns for the air cooler are in no table here yet. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+point from their pixels. `wall_reference.tsv` and `condenser_reference.tsv` were written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
 
@@ -841,7 +876,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 368 published numbers, 74 fitted (46 of
+tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 361 published numbers, 74 fitted (46 of
 them the shape of the cuts' densities from 37 crudes) and 88 invented:
 
 | Where | Invented | What they are |

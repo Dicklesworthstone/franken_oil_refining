@@ -2532,3 +2532,15 @@ air/nasa	nitrogen	78.084	mol%	correlation	nasa-cea	-
 air/nasa	oxygen	20.9476	mol%	correlation	nasa-cea	-
 air/nasa	argon	.9365	mol%	correlation	nasa-cea	-
 air/nasa	carbon_dioxide	.0319	mol%	correlation	nasa-cea	-
+condenser/almeria	tubes	96	1	design	serrano-thesis-2026	77
+condenser/almeria	passes	4	1	design	serrano-thesis-2026	77
+condenser/almeria	length	3	m	design	serrano-thesis-2026	77
+condenser/almeria	outer_diameter	21.34	mm	design	serrano-thesis-2026	77
+condenser/almeria	wall	2.108	mm	design	serrano-thesis-2026	77
+condenser/almeria	conductivity	50	W/(m K)	design	serrano-thesis-2026	77
+condenser/almeria	water_pressure	5	bar	design	serrano-thesis-2026	77
+condenser/almeria	fouling	1.72	1e-5 m2 K/W, on the water side	design	serrano-thesis-2026	77
+condenser/bundle	side_drainage	0.6	1	correlation	demirel-1980	image 35
+condenser/bundle	inundation	0.42	1	correlation	demirel-1980	image 35
+condenser/handbook	least	1500	W/(m2 K)	correlation	process-associates-coefficients	-
+condenser/handbook	most	4000	W/(m2 K)	correlation	process-associates-coefficients	-

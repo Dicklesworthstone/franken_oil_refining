@@ -407,6 +407,26 @@ Poppe's, over the water's temperature, with `forl_thermo_bridge::moist_air` for 
     cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture
     scripts/e2e/rc_33_cooling_tower.sh OUT
 
+## A steam condenser (RC-33.36)
+
+`src/condenser.rs` gives the outlet temperature of the cooling water, the heat and the condensed steam, from the steam's temperature, the water that comes and the tubes. Nothing is fitted. `forl_thermo_bridge::tube` has the laws for film, bundle and tube, with
+FrankenSim's water. The water is followed in ten steps along each pass, each with its own wall temperature. The heat is the water's gain in enthalpy, and the condensed steam is that heat over the steam's latent heat.
+
+- **It is a limit and no forecast.** A clean condenser with pure steam would do this. A measured one passes about half as much heat for each kelvin.
+- **Not covered:** air in the steam, condensate that cools below the steam's temperature or stands between the tubes, dirt beyond what the caller gives, the shell's pressure drop, and vapors other than steam.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A size, a flow or a conductivity is not positive, the fouling is negative, there are no tubes, or fewer than one tube stands above another |
+| `NothingCondenses` | 106 | The water comes as warm as the steam or warmer |
+| `Gas(OutsideDomain)` | 106 | Water below 0.01 °C or above 350 °C, water that would boil at its pressure, steam above the critical point, or a Reynolds number below 3,000 or above 5,000,000 |
+| `Gas(NoConvergence)` | 107 | A temperature does not settle |
+
+`tests/condenser.rs` holds it against 54 measured points that were foretold before they were read, where it fails, and against FrankenSim's own laws, with which it agrees. `docs/twin.md` has the results. `scripts/plant/condenser_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test condenser -- --nocapture
+    scripts/e2e/rc_33_condenser.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1252,6 +1272,7 @@ domain. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
+  { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },

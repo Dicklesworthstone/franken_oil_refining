@@ -8,6 +8,7 @@
 //! pressure drop, and nothing boils.
 use super::FoulingConditions;
 use forl_qty::det;
+use forl_thermo_bridge::tube::{eighth_of_friction, nusselt};
 use std::f64::consts::PI;
 
 /// Temperatures (K) for which the specific heat below is within about 5 percent of measurements: 32 to 750 °F.
@@ -143,9 +144,7 @@ impl PreheatExchanger {
         Err(PreheatError::NoConvergence)
     }
 
-    /// Gnielinski's law for turbulent flow in a smooth tube, with the friction law, the range and the citation of FrankenSim's
-    /// `fs-convection` card "convection.gnielinski".
-    /// numbers: published (Gnielinski, International Chemical Engineering 16 (1976) 359)
+    /// The conditions at the crude's film, by Gnielinski's law ([`forl_thermo_bridge::tube::nusselt`]).
     fn film(
         &self,
         residue: OilFlow,
@@ -154,20 +153,13 @@ impl PreheatExchanger {
         (residue_out_k, crude_out_k): (f64, f64),
     ) -> Result<Exchange, PreheatError> {
         let bulk = 0.5 * (crude.kelvin + crude_out_k); // numbers: exact
-        let bore = self.tubes_per_pass * PI / 4.0 * self.inner_m * self.inner_m;
+        let bore = self.tubes_per_pass * PI / 4.0 * self.inner_m * self.inner_m; // numbers: exact
         let velocity = crude.kg_s / (self.density_kg_m3 * bore);
         let reynolds = velocity * self.inner_m / self.viscosity_m2_s;
-        if !(3_000.0..=5.0e6).contains(&reynolds) {
-            return Err(PreheatError::OutsideRange);
-        }
         let conductivity = oil_conductivity(crude.gravity, bulk);
         let density_heat = self.density_kg_m3 * oil_heat(crude.gravity, bulk);
         let prandtl = density_heat * self.viscosity_m2_s / conductivity;
-        let root = 0.79 * det::ln(reynolds) - 1.64;
-        let eighth = 1.0 / (8.0 * root * root);
-        let bend = det::exp(det::ln(prandtl) * 2.0 / 3.0) - 1.0;
-        let nusselt =
-            eighth * (reynolds - 1_000.0) * prandtl / (1.0 + 12.7 * det::sqrt(eighth) * bend);
+        let nusselt = nusselt(reynolds, prandtl).map_err(|_| PreheatError::OutsideRange)?;
         let film = nusselt * conductivity / self.inner_m;
         let flux = duty_w / self.area_m2 * self.outer_m / self.inner_m;
         let lost = residue.kg_s
@@ -185,7 +177,10 @@ impl PreheatExchanger {
                 prandtl,
                 bulk_temperature_k: bulk,
                 wall_temperature_k: bulk + flux / film,
-                wall_shear_pa: eighth * self.density_kg_m3 * velocity * velocity,
+                wall_shear_pa: eighth_of_friction(reynolds)
+                    * self.density_kg_m3
+                    * velocity
+                    * velocity,
                 compatibility_multiplier: 1.0,
             },
         })
