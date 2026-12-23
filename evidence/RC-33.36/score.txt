@@ -1,0 +1,13 @@
+Miss of the water's outlet temperature, K, root mean square of {'all': 54, 'SC-cal': 16, 'SC-val': 15, 'CC-val': 23, 'the last two': 38} points, and the mean of all
+the law, nothing fitted              2.555   2.046   3.475   2.130   2.741   +2.377
+perfect                              3.463   2.842   4.442   3.110   3.694   +3.294
+handbook, 2750 W/(m2 K)              2.428   2.219   3.296   1.825   2.511   +2.223
+one number of SC-cal, 1297           0.910   0.813   1.247   0.687   0.948   -0.078
+no_bundle                            2.624   2.102   3.551   2.207   2.815   +2.447
+nusselt_bundle                       2.333   1.862   3.233   1.883   2.504   +2.149
+no_fouling                           2.689   2.159   3.620   2.279   2.884   +2.515
+96_a_pass                            3.229   2.574   4.202   2.891   3.468   +3.057
+entrance                             2.598   2.092   3.520   2.172   2.784   +2.421
+coefficient, W/(m2 K): plant 770 to 1884, law 1738 to 3494, plant over law 0.48
+steam's heat over water's heat in the plant: 0.936 to 1.149, mean 1.023
+steam flow, law over plant: mean 1.34

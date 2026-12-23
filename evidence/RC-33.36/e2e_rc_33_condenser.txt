@@ -1,0 +1,49 @@
+# command: scripts/e2e/rc_33_condenser.sh OUT
+# revision: adb7031380c633b1e0c0e9e484d07b577780967f; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 digest ok
+    07470a3426de92acb9698f7ada0b77f0782eac7c38275dcc6611f2cf3a8159e1  condenser_forecast.tsv
+2 second ok
+    825 numbers of the posted forecast calculated again, 0 differ
+3 score  ok
+    Miss of the water's outlet temperature, K, root mean square of {'all': 54, 'SC-cal': 16, 'SC-val': 15, 'CC-val': 23, 'the last two': 38} points, and the mean of all
+    the law, nothing fitted              2.555   2.046   3.475   2.130   2.741   +2.377
+    perfect                              3.463   2.842   4.442   3.110   3.694   +3.294
+    handbook, 2750 W/(m2 K)              2.428   2.219   3.296   1.825   2.511   +2.223
+    no_bundle                            2.624   2.102   3.551   2.207   2.815   +2.447
+    nusselt_bundle                       2.333   1.862   3.233   1.883   2.504   +2.149
+    no_fouling                           2.689   2.159   3.620   2.279   2.884   +2.515
+    96_a_pass                            3.229   2.574   4.202   2.891   3.468   +3.057
+    entrance                             2.598   2.092   3.520   2.172   2.784   +2.421
+    coefficient, W/(m2 K): plant 770 to 1884, law 1738 to 3494, plant over law 0.48
+    steam's heat over water's heat in the plant: 0.936 to 1.149, mean 1.023
+    steam flow, law over plant: mean 1.34
+4 after  ok
+    resistance that the law lacks, 1e-4 m2 K/W of outer surface: 2.44 to 8.97
+      condensate 0 to 0.6 K colder than the steam: 22 points, 2.99, spread 0.31
+      condensate 0.6 to 1.0 K colder than the steam: 10 points, 3.24, spread 0.61
+      condensate 1.0 to 1.5 K colder than the steam: 11 points, 4.93, spread 0.84
+      condensate 1.5 to 3.0 K colder than the steam: 11 points, 6.08, spread 2.21
+    fouling ten times the table's        1.397   1.014   2.201   0.842   1.530   +1.119
+    fouling fitted 2.92                  0.837   0.573   1.414   0.333   0.925   +0.260
+    fouling and colder condensate fitted 2.15 0.72   0.696   0.519   1.151   0.293   0.758   +0.321
+5 test   ok
+    running 5 tests
+    test a_condenser_answers_as_physics_asks ... ok
+    second calculation apart by at most 0.0013 K and 0.03% of the coefficient
+    ok
+    test frankensims_own_laws_for_film_and_tube_agree ... FrankenSim's laws apart by at most 1.1e-5 for the film and 1.6e-7 for the tube
+    ok
+    test the_forecast_fails_as_the_documents_say ... verdict law 2.556 2.047 3.476 2.131 2.742
+    verdict perfect 3.463 2.842 4.442 3.110 3.694
+    verdict handbook 2.429 2.219 3.297 1.826 2.511
+    verdict fitted 0.910 0.813 1.247 0.687 0.948
+    verdict no_bundle 2.624
+    verdict nusselt_bundle 2.333
+    verdict no_fouling 2.689
+    verdict 96_a_pass 3.229
+    verdict entrance 2.598
+    verdict plant_over_law 0.26 0.65
+    ok
+    test what_the_laws_do_not_cover_is_refused ... ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+# exit: 0

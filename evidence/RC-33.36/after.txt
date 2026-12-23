@@ -1,0 +1,8 @@
+resistance that the law lacks, 1e-4 m2 K/W of outer surface: 2.44 to 8.97
+  condensate 0 to 0.6 K colder than the steam: 22 points, 2.99, spread 0.31
+  condensate 0.6 to 1.0 K colder than the steam: 10 points, 3.24, spread 0.61
+  condensate 1.0 to 1.5 K colder than the steam: 11 points, 4.93, spread 0.84
+  condensate 1.5 to 3.0 K colder than the steam: 11 points, 6.08, spread 2.21
+fouling ten times the table's        1.397   1.014   2.201   0.842   1.530   +1.119
+fouling fitted 2.92                  0.837   0.573   1.414   0.333   0.925   +0.260
+fouling and colder condensate fitted 2.15 0.72   0.696   0.519   1.151   0.293   0.758   +0.321

@@ -1,0 +1,14 @@
+[package]
+name = "condenser-referee"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+fs-convection = { path = "../../crates/fs-convection" }
+fs-multiphase = { path = "../../crates/fs-multiphase" }
+fs-qty = { path = "../../crates/fs-qty" }
+fs-thermochem = { path = "../../crates/fs-thermochem" }
+
+# Outside FrankenSim's workspace, and outside FORL's.
+[workspace]

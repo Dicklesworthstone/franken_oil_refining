@@ -1,0 +1,125 @@
+{"ts": "2026-12-23T20:40:54+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-23T20:41:01+00:00", "step": 2, "check": "second", "ok": true, "seconds": 6.6}
+{"ts": "2026-12-23T20:41:01+00:00", "step": 3, "check": "score", "ok": true, "seconds": 0.7}
+{"ts": "2026-12-23T20:41:21+00:00", "step": 4, "check": "after", "ok": true, "seconds": 19.2}
+{"ts": "2026-12-23T20:41:22+00:00", "step": 5, "check": "test", "ok": true, "seconds": 1.0}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 1, "quantity": "warm", "plant": 32.27, "forecast": 35.0568, "second": 35.056, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 1, "quantity": "steam", "plant": 268.2, "forecast": 311.0057, "second": 311.0, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 2, "quantity": "warm", "plant": 32.6, "forecast": 35.0288, "second": 35.028, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 2, "quantity": "steam", "plant": 250.33, "forecast": 343.0715, "second": 343.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 3, "quantity": "warm", "plant": 53.05, "forecast": 54.3896, "second": 54.389, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 3, "quantity": "steam", "plant": 270.6, "forecast": 285.3619, "second": 285.5, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 4, "quantity": "warm", "plant": 53.4, "forecast": 54.9854, "second": 54.985, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 4, "quantity": "steam", "plant": 253.5, "forecast": 314.9034, "second": 315.0, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 5, "quantity": "warm", "plant": 32.48, "forecast": 35.186, "second": 35.185, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 5, "quantity": "steam", "plant": 186.5, "forecast": 250.7044, "second": 250.7, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 6, "quantity": "warm", "plant": 31.18, "forecast": 34.9163, "second": 34.915, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 6, "quantity": "steam", "plant": 317.6, "forecast": 409.3875, "second": 409.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 7, "quantity": "warm", "plant": 51.91, "forecast": 54.6484, "second": 54.648, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 7, "quantity": "steam", "plant": 196.0, "forecast": 280.0222, "second": 280.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 8, "quantity": "warm", "plant": 53.64, "forecast": 55.2089, "second": 55.208, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 8, "quantity": "steam", "plant": 327.72, "forecast": 329.0565, "second": 329.2, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 9, "quantity": "warm", "plant": 42.11, "forecast": 43.2003, "second": 43.2, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 9, "quantity": "steam", "plant": 194.82, "forecast": 209.4091, "second": 209.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 10, "quantity": "warm", "plant": 42.0, "forecast": 43.6843, "second": 43.683, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 10, "quantity": "steam", "plant": 304.18, "forecast": 323.8132, "second": 323.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 11, "quantity": "warm", "plant": 41.74, "forecast": 42.9774, "second": 42.977, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 11, "quantity": "steam", "plant": 200.15, "forecast": 240.4491, "second": 240.5, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 12, "quantity": "warm", "plant": 42.26, "forecast": 44.1011, "second": 44.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 12, "quantity": "steam", "plant": 306.15, "forecast": 373.9973, "second": 374.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 13, "quantity": "warm", "plant": 41.85, "forecast": 43.3201, "second": 43.319, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 13, "quantity": "steam", "plant": 249.95, "forecast": 283.3304, "second": 283.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 14, "quantity": "warm", "plant": 42.1, "forecast": 43.6378, "second": 43.637, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 14, "quantity": "steam", "plant": 256.44, "forecast": 292.5245, "second": 292.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 15, "quantity": "warm", "plant": 42.13, "forecast": 43.6472, "second": 43.646, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 15, "quantity": "steam", "plant": 254.33, "forecast": 292.7875, "second": 292.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 16, "quantity": "warm", "plant": 39.35, "forecast": 40.7767, "second": 40.776, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-cal", "point": 16, "quantity": "steam", "plant": 118.14, "forecast": 137.6081, "second": 137.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 1, "quantity": "warm", "plant": 32.39, "forecast": 35.1691, "second": 35.168, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 1, "quantity": "steam", "plant": 205.61, "forecast": 277.1053, "second": 277.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 2, "quantity": "warm", "plant": 32.3, "forecast": 35.0376, "second": 35.037, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 2, "quantity": "steam", "plant": 266.93, "forecast": 310.667, "second": 310.7, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 3, "quantity": "warm", "plant": 38.24, "forecast": 42.2795, "second": 42.279, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 3, "quantity": "steam", "plant": 212.22, "forecast": 356.0601, "second": 356.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 4, "quantity": "warm", "plant": 37.9, "forecast": 42.2433, "second": 42.243, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 4, "quantity": "steam", "plant": 209.4, "forecast": 376.9911, "second": 377.0, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 5, "quantity": "warm", "plant": 38.53, "forecast": 42.4066, "second": 42.406, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 5, "quantity": "steam", "plant": 235.36, "forecast": 380.5171, "second": 380.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 6, "quantity": "warm", "plant": 36.8, "forecast": 42.1217, "second": 42.121, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 6, "quantity": "steam", "plant": 219.49, "forecast": 435.4188, "second": 435.5, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 7, "quantity": "warm", "plant": 38.25, "forecast": 42.1799, "second": 42.179, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 7, "quantity": "steam", "plant": 231.26, "forecast": 374.743, "second": 374.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 8, "quantity": "warm", "plant": 38.11, "forecast": 42.1786, "second": 42.178, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 8, "quantity": "steam", "plant": 216.7, "forecast": 375.1062, "second": 375.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 9, "quantity": "warm", "plant": 40.2, "forecast": 42.5137, "second": 42.513, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 9, "quantity": "steam", "plant": 269.14, "forecast": 358.2738, "second": 358.3, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 10, "quantity": "warm", "plant": 38.83, "forecast": 42.3789, "second": 42.378, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 10, "quantity": "steam", "plant": 221.89, "forecast": 361.8012, "second": 361.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 11, "quantity": "warm", "plant": 40.44, "forecast": 42.5746, "second": 42.574, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 11, "quantity": "steam", "plant": 220.82, "forecast": 301.9675, "second": 302.0, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 12, "quantity": "warm", "plant": 40.69, "forecast": 42.7139, "second": 42.713, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 12, "quantity": "steam", "plant": 333.48, "forecast": 396.7765, "second": 396.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 13, "quantity": "warm", "plant": 47.13, "forecast": 48.5839, "second": 48.583, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 13, "quantity": "steam", "plant": 191.75, "forecast": 239.1873, "second": 239.2, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 14, "quantity": "warm", "plant": 51.22, "forecast": 55.6241, "second": 55.623, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 14, "quantity": "steam", "plant": 232.7, "forecast": 305.2639, "second": 305.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 15, "quantity": "warm", "plant": 52.7, "forecast": 55.4165, "second": 55.416, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "SC-val", "point": 15, "quantity": "steam", "plant": 239.12, "forecast": 342.325, "second": 342.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 1, "quantity": "warm", "plant": 33.4001939864208, "forecast": 35.3036, "second": 35.303, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 1, "quantity": "steam", "plant": 224.076934441763, "forecast": 297.1371, "second": 297.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 2, "quantity": "warm", "plant": 34.0130934532735, "forecast": 36.574, "second": 36.573, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 2, "quantity": "steam", "plant": 276.536959126376, "forecast": 367.7435, "second": 367.7, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 3, "quantity": "warm", "plant": 33.2512325116592, "forecast": 35.2896, "second": 35.289, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 3, "quantity": "steam", "plant": 217.364415451024, "forecast": 295.5776, "second": 295.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 4, "quantity": "warm", "plant": 34.206161806209, "forecast": 36.4042, "second": 36.404, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 4, "quantity": "steam", "plant": 263.510628603335, "forecast": 359.0111, "second": 359.0, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 5, "quantity": "warm", "plant": 34.4428809325562, "forecast": 36.2943, "second": 36.294, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 5, "quantity": "steam", "plant": 258.600484001078, "forecast": 338.7831, "second": 338.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 6, "quantity": "warm", "plant": 35.3015325670498, "forecast": 37.3693, "second": 37.369, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 6, "quantity": "steam", "plant": 270.261572979005, "forecast": 374.3728, "second": 374.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 7, "quantity": "warm", "plant": 40.276425631981, "forecast": 41.6516, "second": 41.651, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 7, "quantity": "steam", "plant": 200.822004346166, "forecast": 268.0557, "second": 268.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 8, "quantity": "warm", "plant": 35.7863609641385, "forecast": 38.2049, "second": 38.204, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 8, "quantity": "steam", "plant": 280.806774458608, "forecast": 390.5585, "second": 390.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 9, "quantity": "warm", "plant": 41.9747500806193, "forecast": 43.6438, "second": 43.643, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 9, "quantity": "steam", "plant": 214.037280746988, "forecast": 266.7395, "second": 266.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 10, "quantity": "warm", "plant": 39.9896034655118, "forecast": 42.298, "second": 42.297, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 10, "quantity": "steam", "plant": 303.464303911118, "forecast": 368.4072, "second": 368.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 11, "quantity": "warm", "plant": 40.1031987205121, "forecast": 42.255, "second": 42.254, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 11, "quantity": "steam", "plant": 219.734941770145, "forecast": 295.6713, "second": 295.7, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 12, "quantity": "warm", "plant": 39.5083277814792, "forecast": 41.8195, "second": 41.819, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 12, "quantity": "steam", "plant": 310.063340308731, "forecast": 372.1018, "second": 372.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 13, "quantity": "warm", "plant": 40.2650586701436, "forecast": 41.7084, "second": 41.708, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 13, "quantity": "steam", "plant": 211.182200105908, "forecast": 281.7655, "second": 281.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 14, "quantity": "warm", "plant": 36.7424377791959, "forecast": 38.78, "second": 38.779, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 14, "quantity": "steam", "plant": 265.176333869338, "forecast": 348.5943, "second": 348.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 15, "quantity": "warm", "plant": 40.276425631981, "forecast": 41.6516, "second": 41.651, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 15, "quantity": "steam", "plant": 200.822004346166, "forecast": 268.0557, "second": 268.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 16, "quantity": "warm", "plant": 42.6523850328477, "forecast": 44.5112, "second": 44.51, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 16, "quantity": "steam", "plant": 245.83517905021, "forecast": 334.45, "second": 334.5, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 17, "quantity": "warm", "plant": 33.7561434450326, "forecast": 35.717, "second": 35.717, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 17, "quantity": "steam", "plant": 240.173450346453, "forecast": 315.146, "second": 315.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 18, "quantity": "warm", "plant": 53.4965017491256, "forecast": 55.4063, "second": 55.405, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 18, "quantity": "steam", "plant": 262.62215853065, "forecast": 351.0082, "second": 351.1, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 19, "quantity": "warm", "plant": 34.1633091727071, "forecast": 36.3404, "second": 36.34, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 19, "quantity": "steam", "plant": 268.731484928019, "forecast": 353.8815, "second": 353.9, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 20, "quantity": "warm", "plant": 34.3243997404281, "forecast": 36.4685, "second": 36.468, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 20, "quantity": "steam", "plant": 262.587107229644, "forecast": 345.5547, "second": 345.6, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 21, "quantity": "warm", "plant": 50.1670781893004, "forecast": 53.6976, "second": 53.697, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 21, "quantity": "steam", "plant": 239.540016502322, "forecast": 392.6529, "second": 392.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 22, "quantity": "warm", "plant": 54.3365817091452, "forecast": 55.8733, "second": 55.872, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 22, "quantity": "steam", "plant": 274.686934396633, "forecast": 325.708, "second": 325.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 23, "quantity": "warm", "plant": 51.374678724417, "forecast": 53.8548, "second": 53.854, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 23, "quantity": "steam", "plant": 229.925264742294, "forecast": 347.267, "second": 347.4, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 24, "quantity": "warm", "plant": 51.3639623750734, "forecast": 53.4161, "second": 53.415, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "case": "CC-val", "point": 24, "quantity": "steam", "plant": 298.85148608979, "forecast": 389.725, "second": 389.8, "ok": true}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "law", "value": [2.556, 2.047, 3.476, 2.131, 2.742]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "perfect", "value": [3.463, 2.842, 4.442, 3.11, 3.694]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "handbook", "value": [2.429, 2.219, 3.297, 1.826, 2.511]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "fitted", "value": [0.91, 0.813, 1.247, 0.687, 0.948]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "no_bundle", "value": [2.624]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "nusselt_bundle", "value": [2.333]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "no_fouling", "value": [2.689]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "96_a_pass", "value": [3.229]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "entrance", "value": [2.598]}
+{"ts": "2026-12-23T20:41:22+00:00", "verdict": "plant_over_law", "value": [0.26, 0.65]}

@@ -1,0 +1,14 @@
+# command: cargo test -p forl-unitops --test bd_112_preheat
+# revision: adb7031380c633b1e0c0e9e484d07b577780967f; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.34s
+     Running tests/bd_112_preheat.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/aa4ff631191f46dd/out/bd_112_preheat-aa4ff631191f46dd)
+
+running 4 tests
+test empty_channels_reverse_heat_and_invalid_resistance_are_explicit ... ok
+test equal_capacities_have_exact_ntu_limit_and_fouling_increases_fuel ... ok
+test network_order_updates_cit_and_conserves_the_returning_hot_streams ... ok
+test unequal_capacities_match_countercurrent_ntu_and_keep_fractional_joules_outside_ledger ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
