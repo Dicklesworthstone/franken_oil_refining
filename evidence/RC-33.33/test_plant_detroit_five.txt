@@ -1,0 +1,135 @@
+# command: cargo test -p forl-unitops --test plant_detroit_five
+# revision: 2fdaeec357c88e94d2e6e3a970e0d12b6a106785; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 21.13s
+     Running tests/plant_detroit_five.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/331c144836455049/out/plant_detroit_five-331c144836455049)
+
+running 3 tests
+test a_second_calculation_gives_the_same_numbers ... largest difference 3.7e-12, 1.4e-3 where the fuel's heat enters, 0.07 points of hydrogen
+ok
+test the_forecast_fails_and_the_flow_is_why ... number coker-2020 1 dry_flow 50300.00000 43714.79492 43598.66667 43741.8253586
+number coker-2020 1 water 14.40000 14.20285 14.42314 14.2005750981
+number coker-2020 1 carbon_dioxide 8.20000 8.52968 8.16968 8.53088552981
+number coker-2020 2 dry_flow 49400.00000 44223.56234 44116.78462 44250.8941344
+number coker-2020 2 water 14.60000 14.13466 14.34592 14.1323965943
+number coker-2020 2 carbon_dioxide 8.00000 8.46619 8.11255 8.46738897431
+number coker-2020 3 dry_flow 49400.00000 43799.90939 43694.61444 43826.9787218
+number coker-2020 3 water 14.00000 14.13503 14.34592 14.1327628669
+number coker-2020 3 carbon_dioxide 8.10000 8.46600 8.11255 8.46719512677
+number coker-2020 4 dry_flow 51600.00000 43963.16789 43823.54872 43990.4040202
+number coker-2020 4 water 14.00000 14.17243 14.42314 14.1701624098
+number coker-2020 4 carbon_dioxide 8.30000 8.54580 8.16968 8.54700106929
+number gas-oil-2020 1 dry_flow 10700.00000 9321.15252 9335.43663 9325.57855479
+number gas-oil-2020 1 water 16.60000 17.72340 14.36872 17.7201461725
+number gas-oil-2020 1 carbon_dioxide 6.90000 6.66966 8.28394 6.67153487318
+number gas-oil-2020 2 dry_flow 10800.00000 9300.46688 9282.53595 9304.93091654
+number gas-oil-2020 2 water 17.80000 17.78510 14.52272 17.781830429
+number gas-oil-2020 2 carbon_dioxide 6.90000 6.83324 8.39820 6.83512687079
+number gas-oil-2020 3 dry_flow 10900.00000 9792.98632 9745.73635 9797.72946111
+number gas-oil-2020 3 water 17.80000 17.67950 14.52272 17.6762464112
+number gas-oil-2020 3 carbon_dioxide 6.90000 6.89420 8.39820 6.89608014917
+number gas-oil-2020 4 dry_flow 10800.00000 9663.03981 9634.56825 9667.69268795
+number gas-oil-2020 4 water 17.60000 17.74801 14.52272 17.7447407043
+number gas-oil-2020 4 carbon_dioxide 7.00000 6.85467 8.39820 6.85655646678
+number charge-2020 1 dry_flow 29000.00000 21514.20984 22152.90000 21526.6464653
+number charge-2020 1 water 14.80000 15.50458 14.66119 15.5017836085
+number charge-2020 1 carbon_dioxide 8.50000 8.48266 8.68385 8.48419486922
+number charge-2020 2 dry_flow 29300.00000 21810.68394 22448.27200 21823.3067309
+number charge-2020 2 water 14.20000 15.32611 14.50793 15.32333715
+number charge-2020 2 carbon_dioxide 8.40000 8.38106 8.56959 8.38257269566
+number charge-2020 3 dry_flow 28500.00000 21102.47625 21724.13419 21114.679643
+number charge-2020 3 water 14.90000 15.73856 14.89005 15.7357206983
+number charge-2020 3 carbon_dioxide 8.70000 8.65289 8.85525 8.65445259546
+number charge-2020 4 dry_flow 28700.00000 21116.05878 21724.13419 21128.2890935
+number charge-2020 4 water 14.80000 15.71440 14.89005 15.7115718855
+number charge-2020 4 carbon_dioxide 8.80000 8.66620 8.85525 8.66775891856
+number inter-2020 1 dry_flow 23800.00000 17894.95070 18867.49510 17904.6912246
+number inter-2020 1 water 15.70000 16.75715 15.00353 16.7540453149
+number inter-2020 1 carbon_dioxide 8.90000 8.20458 8.91238 8.20633897704
+number inter-2020 2 dry_flow 23100.00000 17952.94598 18931.03123 17962.715318
+number inter-2020 2 water 15.60000 16.67752 14.92756 16.6744265909
+number inter-2020 2 carbon_dioxide 8.80000 8.14989 8.85525 8.15163595953
+number inter-2020 3 dry_flow 24100.00000 17784.84938 18751.86183 17794.5293543
+number inter-2020 3 water 15.00000 16.75806 15.00353 16.7549552942
+number inter-2020 3 carbon_dioxide 8.90000 8.20407 8.91238 8.20582519521
+number inter-2020 4 dry_flow 23200.00000 17862.67985 18834.04848 17872.4025262
+number inter-2020 4 water 15.30000 16.67393 14.92756 16.6708351232
+number inter-2020 4 carbon_dioxide 8.80000 8.15192 8.85525 8.15365974918
+number coker-2022 1 dry_flow 48500.00000 47781.46933 48566.64653 47807.2963059
+number coker-2022 1 water 12.44000 14.65246 14.61805 14.6524585759
+number coker-2022 1 carbon_dioxide 9.56000 9.28029 9.03235 9.28028510336
+number coker-2022 2 dry_flow 51333.33333 47571.47518 48352.56181 47597.1886474
+number coker-2022 2 water 11.24000 14.70579 14.67143 14.7057949112
+number coker-2022 2 carbon_dioxide 9.62000 9.32125 9.07234 9.32125094669
+number coker-2022 3 dry_flow 50666.66667 47571.47518 48352.56181 47597.1886474
+number coker-2022 3 water 12.22000 14.70579 14.67143 14.7057949112
+number coker-2022 3 carbon_dioxide 9.53000 9.32125 9.07234 9.32125094669
+verdict law 12.36
+verdict law:dry_flow 17.75
+verdict law:water 11.23
+verdict law:carbon_dioxide 4.17
+verdict rival 13.04
+verdict rival:dry_flow 16.01
+verdict rival:water 12.67
+verdict rival:carbon_dioxide 9.66
+verdict copy 14.96
+verdict copy:dry_flow 14.03
+verdict copy:water 17.25
+verdict copy:carbon_dioxide 13.32
+verdict net 8.80
+verdict net:dry_flow 10.41
+verdict net:water 10.53
+verdict net:carbon_dioxide 3.58
+verdict as_analyzed 13.32
+verdict as_analyzed:dry_flow 15.64
+verdict as_analyzed:water 12.72
+verdict as_analyzed:carbon_dioxide 11.23
+verdict methane 13.46
+verdict methane:dry_flow 15.43
+verdict methane:water 15.01
+verdict methane:carbon_dioxide 8.96
+verdict dry_air 12.02
+verdict dry_air:dry_flow 17.75
+verdict dry_air:water 10.04
+verdict dry_air:carbon_dioxide 4.17
+verdict by_factor 11.34
+verdict by_factor:dry_flow 16.16
+verdict by_factor:water 10.40
+verdict by_factor:carbon_dioxide 4.06
+verdict short_flow:law:coker-2020 -12.5
+verdict short_flow:rival:coker-2020 -12.7
+verdict short_of_water:coker-2020 0.63
+verdict short_flow:law:gas-oil-2020 -11.9
+verdict short_flow:rival:gas-oil-2020 -12.0
+verdict short_of_water:gas-oil-2020 0.14
+verdict short_flow:law:charge-2020 -25.9
+verdict short_flow:rival:charge-2020 -23.8
+verdict short_of_water:charge-2020 0.86
+verdict short_flow:law:inter-2020 -24.1
+verdict short_flow:rival:inter-2020 -20.0
+verdict short_of_water:inter-2020 0.17
+verdict short_flow:law:coker-2022 -5.0
+verdict short_flow:rival:coker-2022 -3.5
+verdict short_of_water:coker-2022 2.30
+ok
+test the_share_of_hydrogen_gives_the_fuel_its_heat ... verdict hydrogen:coker-2020 4.4
+verdict hydrogen:gas-oil-2020 62.0
+verdict hydrogen:charge-2020 29.9
+verdict hydrogen:inter-2020 44.4
+verdict factor:coker-2020 0.37
+verdict factor:gas-oil-2020 0.30
+verdict factor:charge-2020 -2.77
+verdict factor:inter-2020 -5.08
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+

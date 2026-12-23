@@ -1,0 +1,127 @@
+# command: scripts/e2e/rc_33_cooling_tower.sh OUT
+# revision: 2fdaeec357c88e94d2e6e3a970e0d12b6a106785; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 digest ok
+    571065123b71d6413e3af3550699be81c1561e5edd53a314549754f00c240440  cooling_tower_forecast.tsv
+    9dd12c0b86f04e56ee311225039797c9952d1f92d526869d95a6520fb142de15  cooling_tower_later_forecast.tsv
+2 second ok
+    check: 132 points, 17 columns, largest difference 0.00006 K and 0.00007 l/h, 0 wrong
+    check: 23 points, 17 columns, largest difference 0.00005 K and 0.00005 l/h, 0 wrong
+3 fit    ok
+    fit tower: 1.2898 0.7607, miss 0.2483 K
+    fit curve in percent: 0.8028 0.9615, miss 2.7125 K
+    fit constant approach: miss 4.7677 K
+    fit constant effectiveness: miss 3.9409 K
+    fit power of the flow ratio: miss 0.7481 K
+    fit straight line: miss 0.7733 K
+    fit to the later campaign, after its answers were known, tower: 0.9675 0.7037, miss 0.9951 K
+    fit to the later campaign, after its answers were known, two exponents: 0.6748 0.4523 0.9276, miss 0.6664 K
+4 score  ok
+    score judged tower: mean 0.0975 rms 0.6517 mape 1.5218
+    score judged tower/litres_h: sum -5.7828 rms 12.4937 mape 8.5892
+    score judged all heat evaporates/litres_h: sum 4.9579 rms 16.1332 mape 10.2957
+    score judged constant approach: mean -7.8399 rms 8.9062 mape 25.2822
+    score judged constant effectiveness: mean -6.0458 rms 6.5805 mape 19.3655
+    score judged power of the flow ratio: mean -1.7490 rms 1.9461 mape 5.5677
+    score judged straight line: mean -4.1322 rms 5.5369 mape 14.5555
+    score judged Merkel: mean 0.1218 rms 0.6573 mape 1.5409
+    score judged Merkel/litres_h: sum -11.0890 rms 14.9788 mape 12.1599
+    score judged Lewis factor one: mean 0.0865 rms 0.6532 mape 1.5218
+    score judged Lewis factor one/litres_h: sum -6.1511 rms 12.6897 mape 8.8438
+    score judged curve in percent: mean -1.8630 rms 2.2970 mape 6.1840
+    score judged curve in percent/litres_h: sum 23.7363 rms 35.0605 mape 30.0075
+    score judged sea level: mean 0.0858 rms 0.6552 mape 1.5202
+    score judged sea level/litres_h: sum -6.3931 rms 12.7367 mape 8.9220
+    score judged two exponents: mean 0.1473 rms 0.6224 mape 1.4676
+    score judged two exponents/litres_h: sum -5.9193 rms 12.3039 mape 8.5873
+    score known tower: mean 0.5339 rms 0.6315 mape 1.7699
+    score known tower/litres_h: sum -9.7292 rms 11.4790 mape 10.7462
+    score known all heat evaporates/litres_h: sum 3.2859 rms 6.1239 mape 4.8794
+    score known constant approach: mean -8.0371 rms 9.6397 mape 26.5276
+    score known constant effectiveness: mean -5.2884 rms 6.2237 mape 18.3133
+    score known power of the flow ratio: mean -1.4258 rms 1.7048 mape 4.7580
+    score known straight line: mean -5.2153 rms 6.2079 mape 17.1036
+    score known Merkel: mean 0.5644 rms 0.6614 mape 1.8705
+    score known Merkel/litres_h: sum -14.5812 rms 16.0719 mape 15.5708
+    score known Lewis factor one: mean 0.5122 rms 0.6138 mape 1.6998
+    score known Lewis factor one/litres_h: sum -9.9959 rms 11.7735 mape 11.0302
+    score known curve in percent: mean -1.3269 rms 1.4308 mape 4.3647
+    score known curve in percent/litres_h: sum 11.7315 rms 15.2239 mape 13.4443
+    score known sea level: mean 0.5016 rms 0.6047 mape 1.6699
+    score known sea level/litres_h: sum -10.0818 rms 11.8670 mape 11.1238
+    score known two exponents: mean 0.5473 rms 0.6784 mape 1.8859
+    score known two exponents/litres_h: sum -9.5938 rms 11.9388 mape 10.8664
+    score later tower: mean -0.5415 rms 1.3345 mape 2.1966
+    score later tower/litres_h: sum -1.1459 rms 10.9487 mape 9.2477
+    score later all heat evaporates/litres_h: sum 11.0818 rms 16.7699 mape 14.2454
+    score later Merkel: mean -0.5233 rms 1.3249 mape 2.2458
+    score later Merkel/litres_h: sum -6.5210 rms 11.8189 mape 10.0777
+    score later Lewis factor one: mean -0.5613 rms 1.3477 mape 2.1985
+    score later Lewis factor one/litres_h: sum -1.4308 rms 10.9891 mape 9.3040
+    score later curve in percent: mean -2.1560 rms 3.3755 mape 7.1172
+    score later curve in percent/litres_h: sum 18.3604 rms 31.7614 mape 27.1128
+    score later sea level: mean -0.5693 rms 1.3673 mape 2.2031
+    score later sea level/litres_h: sum -1.6595 rms 10.9893 mape 9.3005
+    score later two exponents: mean -0.5050 rms 1.1874 mape 2.0297
+    score later two exponents/litres_h: sum -0.8818 rms 10.3694 mape 8.6609
+    score later constant approach: mean -7.5497 rms 9.6761 mape 25.8916
+    score later constant effectiveness: mean -5.2790 rms 6.4168 mape 17.5415
+    score later power of the flow ratio: mean -1.7091 rms 1.9635 mape 5.7312
+    score later straight line: mean -4.3043 rms 4.8028 mape 13.8100
+5 test   ok
+    running 10 tests
+    test the_cold_water_of_a_later_campaign_is_missed ... verdict later:tower 1.3343
+    verdict later:tower:mean -0.5408
+    verdict later:constant-approach 9.6761
+    verdict later:constant-effectiveness 6.4168
+    verdict later:power-of-the-flow-ratio 1.9635
+    verdict later:straight-line 4.8028
+    verdict later:Merkel 1.3249
+    verdict later:Lewis-factor-one 1.3477
+    verdict later:curve-in-percent 3.3755
+    verdict later:sea-level 1.3673
+    verdict later:two-exponents 1.1874
+    ok
+    test the_cold_water_of_unseen_points_is_foretold ... verdict tower 0.6519
+    verdict tower:mean 0.0981
+    verdict constant-approach 8.9062
+    verdict constant-effectiveness 6.5805
+    verdict power-of-the-flow-ratio 1.9461
+    verdict straight-line 5.5369
+    verdict Merkel 0.6573
+    verdict Lewis-factor-one 0.6532
+    verdict curve-in-percent 2.2970
+    verdict sea-level 0.6552
+    verdict two-exponents 0.6224
+    mean miss below 8 m3/h (14, -1.1037236251304547), from 8 to 16 (27, 0.702089920540398), above 20 (41, -0.04826860798099626)
+    verdict known 0.6323
+    ok
+    test the_consumed_water_is_foretold_by_a_small_margin ... verdict consumed:sum -5.7819
+    verdict consumed 12.4940
+    verdict consumed:all-heat-evaporates 16.1332
+    verdict later:consumed:sum -1.1440
+    verdict later:consumed 10.9489
+    verdict later:consumed:all-heat-evaporates 16.7699
+    verdict known:consumed:sum -9.7280
+    verdict known:consumed 11.4781
+    verdict known:consumed:all-heat-evaporates 6.1239
+    ok
+    test the_files_repeat_nineteen_points ... ok
+    test the_fill_is_fitted_to_sixteen_points ... verdict fit 0.2481
+    ok
+    test the_fill_refuses_less_water_than_it_was_fitted_on ... verdict first:in-range 0.5091
+    verdict first:below-range 1.2685
+    verdict later:in-range 0.5215
+    verdict later:below-range 3.3666
+    ok
+    largest differences [0.0028331512601766917, 0.010720547571992256, 0.007975683935239175]: K, l/h, K of the wet bulb
+    ok
+    test the_limits_are_those_of_the_physics ... Me 1: 9.020747671969161 K from the wet bulb
+    Me 2: 4.790157667039864 K from the wet bulb
+    Me 4: 1.6277686801203117 K from the wet bulb
+    much fill: -0.26754702862359636 K from the wet bulb
+    ok
+    test water_and_heat_balance ... 75 of 188 points leave mist, the driest air leaves 0.63 full
+    ok
+    test what_the_tower_cannot_do_is_refused ... ok
+    test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 13.03s
+# exit: 0

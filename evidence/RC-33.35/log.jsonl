@@ -1,0 +1,352 @@
+{"ts": "2026-12-23T20:00:40+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-23T20:01:03+00:00", "step": 2, "check": "second", "ok": true, "seconds": 22.8}
+{"ts": "2026-12-23T20:01:40+00:00", "step": 3, "check": "fit", "ok": true, "seconds": 36.9}
+{"ts": "2026-12-23T20:01:40+00:00", "step": 4, "check": "score", "ok": true, "seconds": 0.6}
+{"ts": "2026-12-23T20:01:56+00:00", "step": 5, "check": "test", "ok": true, "seconds": 15.8}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 1, "quantity": "cold", "plant": 31.09, "forecast": 31.8592, "second": 31.8584, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 1, "quantity": "consumed", "plant": 122.1, "forecast": 104.281, "second": 104.2793, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 2, "quantity": "cold", "plant": 33.002323, "forecast": 33.3751, "second": 33.3746, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 2, "quantity": "consumed", "plant": 126.1, "forecast": 113.0419, "second": 113.0407, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 3, "quantity": "cold", "plant": 31.92839, "forecast": 32.6983, "second": 32.6976, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 3, "quantity": "consumed", "plant": 134.8, "forecast": 115.1835, "second": 115.1818, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 4, "quantity": "cold", "plant": 33.680843, "forecast": 33.8516, "second": 33.8512, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 4, "quantity": "consumed", "plant": 165.2, "forecast": 142.3212, "second": 142.3198, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 5, "quantity": "cold", "plant": 29.25, "forecast": 27.8244, "second": 27.8229, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 5, "quantity": "consumed", "plant": 74.3, "forecast": 84.9163, "second": 84.9135, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 6, "quantity": "cold", "plant": 32.856262, "forecast": 32.9853, "second": 32.9848, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 6, "quantity": "consumed", "plant": 109.8, "forecast": 102.1193, "second": 102.1205, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 7, "quantity": "cold", "plant": 29.962204, "forecast": 29.0636, "second": 29.0625, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 7, "quantity": "consumed", "plant": 88.1, "forecast": 91.8571, "second": 91.8542, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 8, "quantity": "cold", "plant": 32.833466, "forecast": 32.981, "second": 32.9806, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 8, "quantity": "consumed", "plant": 102.6, "forecast": 96.9325, "second": 96.9316, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 9, "quantity": "cold", "plant": 33.011696, "forecast": 33.3093, "second": 33.3087, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 9, "quantity": "consumed", "plant": 164.4, "forecast": 152.4279, "second": 152.4256, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 10, "quantity": "cold", "plant": 32.99, "forecast": 33.3422, "second": 33.3415, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 10, "quantity": "consumed", "plant": 135.0, "forecast": 125.4241, "second": 125.422, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 11, "quantity": "cold", "plant": 33.136223, "forecast": 33.4246, "second": 33.4237, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 11, "quantity": "consumed", "plant": 201.4, "forecast": 189.6822, "second": 189.6777, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 12, "quantity": "cold", "plant": 33.159546, "forecast": 33.5294, "second": 33.5287, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 12, "quantity": "consumed", "plant": 147.9, "forecast": 134.8483, "second": 134.8473, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 13, "quantity": "cold", "plant": 33.011772, "forecast": 33.2181, "second": 33.2174, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 13, "quantity": "consumed", "plant": 125.4, "forecast": 117.4263, "second": 117.4274, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 14, "quantity": "cold", "plant": 32.8402, "forecast": 33.4337, "second": 33.4328, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 14, "quantity": "consumed", "plant": 131.3, "forecast": 122.1629, "second": 122.1592, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 15, "quantity": "cold", "plant": 32.068317, "forecast": 32.9092, "second": 32.908, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 15, "quantity": "consumed", "plant": 143.9, "forecast": 123.3933, "second": 123.3948, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 16, "quantity": "cold", "plant": 30.764244, "forecast": 32.1751, "second": 32.1739, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 16, "quantity": "consumed", "plant": 141.7, "forecast": 116.8704, "second": 116.8657, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 17, "quantity": "cold", "plant": 32.96054, "forecast": 33.2436, "second": 33.2428, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 17, "quantity": "consumed", "plant": 118.4, "forecast": 111.0008, "second": 111.0063, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 18, "quantity": "cold", "plant": 32.901443, "forecast": 33.0822, "second": 33.0816, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 18, "quantity": "consumed", "plant": 129.2, "forecast": 120.78, "second": 120.7784, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 19, "quantity": "cold", "plant": 32.741314, "forecast": 33.1958, "second": 33.1952, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 19, "quantity": "consumed", "plant": 122.8, "forecast": 109.909, "second": 109.912, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 20, "quantity": "cold", "plant": 33.00524, "forecast": 33.4783, "second": 33.4775, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 20, "quantity": "consumed", "plant": 163.0, "forecast": 148.6407, "second": 148.6398, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 21, "quantity": "cold", "plant": 32.834026, "forecast": 32.8163, "second": 32.8159, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 21, "quantity": "consumed", "plant": 116.8, "forecast": 114.5568, "second": 114.5557, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 22, "quantity": "cold", "plant": 29.051792, "forecast": 27.4274, "second": 27.4263, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 22, "quantity": "consumed", "plant": 52.6, "forecast": 92.73, "second": 92.7271, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 23, "quantity": "cold", "plant": 33.042923, "forecast": 33.7754, "second": 33.7741, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 23, "quantity": "consumed", "plant": 154.58, "forecast": 139.9156, "second": 139.9225, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 24, "quantity": "cold", "plant": 32.02076, "forecast": 32.6862, "second": 32.6853, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 24, "quantity": "consumed", "plant": 112.7, "forecast": 100.9276, "second": 100.9178, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 25, "quantity": "cold", "plant": 32.95937, "forecast": 33.2108, "second": 33.2098, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 25, "quantity": "consumed", "plant": 151.97, "forecast": 145.3071, "second": 145.3151, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 26, "quantity": "cold", "plant": 30.43, "forecast": 29.052, "second": 29.051, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 26, "quantity": "consumed", "plant": 99.19, "forecast": 104.02, "second": 104.0169, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 27, "quantity": "cold", "plant": 32.737453, "forecast": 33.3152, "second": 33.3142, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 27, "quantity": "consumed", "plant": 173.03, "forecast": 151.7393, "second": 151.7299, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 28, "quantity": "cold", "plant": 32.47818, "forecast": 33.0348, "second": 33.0338, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 28, "quantity": "consumed", "plant": 203.8, "forecast": 183.1181, "second": 183.1084, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 29, "quantity": "cold", "plant": 32.674976, "forecast": 33.1878, "second": 33.1868, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 29, "quantity": "consumed", "plant": 198.89, "forecast": 181.33, "second": 181.3264, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 30, "quantity": "cold", "plant": 26.666267, "forecast": 26.2042, "second": 26.2017, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 30, "quantity": "consumed", "plant": 84.7, "forecast": 87.8701, "second": 87.8681, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 31, "quantity": "cold", "plant": 29.02115, "forecast": 29.53, "second": 29.5291, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 31, "quantity": "consumed", "plant": 100.07, "forecast": 87.5057, "second": 87.5053, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 32, "quantity": "cold", "plant": 28.554108, "forecast": 27.9049, "second": 27.903, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 32, "quantity": "consumed", "plant": 106.2, "forecast": 104.0699, "second": 104.0658, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 33, "quantity": "cold", "plant": 30.531507, "forecast": 32.0656, "second": 32.0643, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 33, "quantity": "consumed", "plant": 146.73, "forecast": 118.1301, "second": 118.1334, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 34, "quantity": "cold", "plant": 28.576775, "forecast": 28.1627, "second": 28.1606, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 34, "quantity": "consumed", "plant": 101.19, "forecast": 100.2954, "second": 100.2917, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 35, "quantity": "cold", "plant": 29.73, "forecast": 28.4305, "second": 28.4298, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 35, "quantity": "consumed", "plant": 77.26, "forecast": 82.1153, "second": 82.1134, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 36, "quantity": "cold", "plant": 31.25, "forecast": 31.7478, "second": 31.7474, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 36, "quantity": "consumed", "plant": 108.88, "forecast": 96.9916, "second": 96.9904, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 37, "quantity": "cold", "plant": 32.98, "forecast": 32.8963, "second": 32.8961, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 37, "quantity": "consumed", "plant": 117.9, "forecast": 116.7567, "second": 116.7559, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 38, "quantity": "cold", "plant": 32.98, "forecast": 32.7508, "second": 32.7506, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 38, "quantity": "consumed", "plant": 115.29, "forecast": 118.7096, "second": 118.709, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 39, "quantity": "cold", "plant": 30.18, "forecast": 28.6585, "second": 28.6583, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 39, "quantity": "consumed", "plant": 71.62, "forecast": 82.6124, "second": 82.6112, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 40, "quantity": "cold", "plant": 30.950075, "forecast": 31.3907, "second": 31.3906, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 40, "quantity": "consumed", "plant": 110.45, "forecast": 95.0268, "second": 95.0263, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 41, "quantity": "cold", "plant": 33.183247, "forecast": 33.1672, "second": 33.1671, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 41, "quantity": "consumed", "plant": 117.12, "forecast": 116.9095, "second": 116.9089, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 42, "quantity": "cold", "plant": 31.86995, "forecast": 32.3424, "second": 32.3425, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 42, "quantity": "consumed", "plant": 87.11, "forecast": 71.5974, "second": 71.5974, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 43, "quantity": "cold", "plant": 32.864513, "forecast": 33.6081, "second": 33.6075, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 43, "quantity": "consumed", "plant": 116.9, "forecast": 100.8876, "second": 100.8861, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 44, "quantity": "cold", "plant": 32.73, "forecast": 32.4067, "second": 32.4066, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 44, "quantity": "consumed", "plant": 126.38, "forecast": 130.6983, "second": 130.6974, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 45, "quantity": "cold", "plant": 33.15, "forecast": 33.3097, "second": 33.3091, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 45, "quantity": "consumed", "plant": 217.14, "forecast": 206.1954, "second": 206.1914, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 46, "quantity": "cold", "plant": 33.32, "forecast": 33.1902, "second": 33.19, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 46, "quantity": "consumed", "plant": 101.87, "forecast": 114.7592, "second": 114.7584, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 47, "quantity": "cold", "plant": 32.89, "forecast": 32.7926, "second": 32.7923, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 47, "quantity": "consumed", "plant": 243.44, "forecast": 241.0153, "second": 241.0131, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 48, "quantity": "cold", "plant": 32.53, "forecast": 30.6966, "second": 30.6958, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 48, "quantity": "consumed", "plant": 61.93, "forecast": 80.5139, "second": 80.5114, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 49, "quantity": "cold", "plant": 33.07, "forecast": 32.9965, "second": 32.9961, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 49, "quantity": "consumed", "plant": 120.67, "forecast": 116.5492, "second": 116.5482, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 50, "quantity": "cold", "plant": 33.03, "forecast": 32.9842, "second": 32.984, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 50, "quantity": "consumed", "plant": 100.17, "forecast": 98.8651, "second": 98.8646, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 51, "quantity": "cold", "plant": 31.51, "forecast": 29.9326, "second": 29.9321, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 51, "quantity": "consumed", "plant": 81.83, "forecast": 91.4502, "second": 91.4484, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 52, "quantity": "cold", "plant": 31.55, "forecast": 29.4719, "second": 29.4712, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 52, "quantity": "consumed", "plant": 80.87, "forecast": 89.3561, "second": 89.3539, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 53, "quantity": "cold", "plant": 33.206524, "forecast": 33.0661, "second": 33.066, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 53, "quantity": "consumed", "plant": 120.57, "forecast": 113.9688, "second": 113.9683, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 54, "quantity": "cold", "plant": 33.04521, "forecast": 32.7868, "second": 32.7867, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 54, "quantity": "consumed", "plant": 207.88, "forecast": 209.6101, "second": 209.6092, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 55, "quantity": "cold", "plant": 33.102585, "forecast": 32.87, "second": 32.87, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 55, "quantity": "consumed", "plant": 127.05, "forecast": 130.598, "second": 130.5976, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 56, "quantity": "cold", "plant": 32.92176, "forecast": 32.6839, "second": 32.6838, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 56, "quantity": "consumed", "plant": 164.07, "forecast": 165.3002, "second": 165.2992, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 57, "quantity": "cold", "plant": 33.13428, "forecast": 32.9958, "second": 32.9955, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 57, "quantity": "consumed", "plant": 112.11, "forecast": 113.4836, "second": 113.4828, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 58, "quantity": "cold", "plant": 31.836632, "forecast": 31.6493, "second": 31.6494, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 58, "quantity": "consumed", "plant": 194.46, "forecast": 191.877, "second": 191.8765, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 59, "quantity": "cold", "plant": 28.633156, "forecast": 28.7094, "second": 28.7099, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 59, "quantity": "consumed", "plant": 210.13, "forecast": 196.7758, "second": 196.7758, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 60, "quantity": "cold", "plant": 32.83928, "forecast": 32.4701, "second": 32.4702, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 60, "quantity": "consumed", "plant": 195.68, "forecast": 204.1462, "second": 204.1459, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 61, "quantity": "cold", "plant": 32.800865, "forecast": 32.4926, "second": 32.4926, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 61, "quantity": "consumed", "plant": 176.48, "forecast": 185.8793, "second": 185.8789, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 62, "quantity": "cold", "plant": 32.180763, "forecast": 32.0295, "second": 32.0295, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 62, "quantity": "consumed", "plant": 179.28, "forecast": 176.0451, "second": 176.0445, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 63, "quantity": "cold", "plant": 32.999557, "forecast": 32.6437, "second": 32.6437, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 63, "quantity": "consumed", "plant": 183.39, "forecast": 190.4019, "second": 190.4014, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 64, "quantity": "cold", "plant": 33.02204, "forecast": 32.657, "second": 32.657, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 64, "quantity": "consumed", "plant": 166.13, "forecast": 172.4854, "second": 172.485, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 65, "quantity": "cold", "plant": 31.855556, "forecast": 31.6165, "second": 31.6166, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 65, "quantity": "consumed", "plant": 153.66, "forecast": 154.3879, "second": 154.3875, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 66, "quantity": "cold", "plant": 29.550362, "forecast": 29.5409, "second": 29.5411, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 66, "quantity": "consumed", "plant": 153.48, "forecast": 148.9045, "second": 148.9041, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 67, "quantity": "cold", "plant": 21.490007, "forecast": 21.5991, "second": 21.6019, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 67, "quantity": "consumed", "plant": 331.47, "forecast": 190.8161, "second": 190.8256, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 68, "quantity": "cold", "plant": 33.21627, "forecast": 32.8643, "second": 32.8644, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 68, "quantity": "consumed", "plant": 162.73, "forecast": 166.9811, "second": 166.9806, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 69, "quantity": "cold", "plant": 32.974182, "forecast": 32.8604, "second": 32.8599, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 69, "quantity": "consumed", "plant": 242.3, "forecast": 237.9005, "second": 237.8971, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 70, "quantity": "cold", "plant": 32.59619, "forecast": 32.4495, "second": 32.4495, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 70, "quantity": "consumed", "plant": 163.57, "forecast": 158.7355, "second": 158.7348, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 71, "quantity": "cold", "plant": 32.850525, "forecast": 32.5594, "second": 32.5594, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 71, "quantity": "consumed", "plant": 174.54, "forecast": 176.9992, "second": 176.9988, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 72, "quantity": "cold", "plant": 33.22643, "forecast": 33.2052, "second": 33.2045, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 72, "quantity": "consumed", "plant": 180.92, "forecast": 169.7247, "second": 169.7221, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 73, "quantity": "cold", "plant": 32.95835, "forecast": 33.0678, "second": 33.0669, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 73, "quantity": "consumed", "plant": 157.71, "forecast": 150.7863, "second": 150.7787, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 74, "quantity": "cold", "plant": 28.367462, "forecast": 27.968, "second": 27.9661, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 74, "quantity": "consumed", "plant": 97.75, "forecast": 97.5926, "second": 97.5928, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 75, "quantity": "cold", "plant": 30.39, "forecast": 31.5836, "second": 31.5826, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 75, "quantity": "consumed", "plant": 121.76, "forecast": 96.4612, "second": 96.4608, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 76, "quantity": "cold", "plant": 31.89, "forecast": 32.9457, "second": 32.9449, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 76, "quantity": "consumed", "plant": 133.26, "forecast": 112.4759, "second": 112.4744, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 77, "quantity": "cold", "plant": 33.2, "forecast": 33.0201, "second": 33.0198, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 77, "quantity": "consumed", "plant": 173.85, "forecast": 172.3169, "second": 172.3154, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 78, "quantity": "cold", "plant": 27.93, "forecast": 27.8741, "second": 27.8736, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 78, "quantity": "consumed", "plant": 140.39, "forecast": 133.6976, "second": 133.6939, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 79, "quantity": "cold", "plant": 29.71, "forecast": 29.6354, "second": 29.6348, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 79, "quantity": "consumed", "plant": 114.53, "forecast": 111.085, "second": 111.0827, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 80, "quantity": "cold", "plant": 31.72, "forecast": 31.754, "second": 31.7537, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 80, "quantity": "consumed", "plant": 100.6, "forecast": 91.9532, "second": 91.9524, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 81, "quantity": "cold", "plant": 31.0, "forecast": 31.3418, "second": 31.3414, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 81, "quantity": "consumed", "plant": 102.2, "forecast": 96.5409, "second": 96.5399, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 82, "quantity": "cold", "plant": 31.17, "forecast": 31.1667, "second": 31.1663, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 82, "quantity": "consumed", "plant": 86.47, "forecast": 86.9919, "second": 86.9911, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 83, "quantity": "cold", "plant": 33.22, "forecast": 33.1996, "second": 33.199, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 83, "quantity": "consumed", "plant": 123.73, "forecast": 131.3243, "second": 131.322, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 84, "quantity": "cold", "plant": 31.91, "forecast": 32.4803, "second": 32.4796, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 84, "quantity": "consumed", "plant": 112.99, "forecast": 102.1984, "second": 102.197, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 85, "quantity": "cold", "plant": 33.75, "forecast": 34.0075, "second": 34.0069, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 85, "quantity": "consumed", "plant": 109.12, "forecast": 102.0536, "second": 102.0523, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 86, "quantity": "cold", "plant": 30.39, "forecast": 31.1503, "second": 31.1491, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 86, "quantity": "consumed", "plant": 94.38, "forecast": 80.8019, "second": 80.8033, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 87, "quantity": "cold", "plant": 31.82, "forecast": 31.8554, "second": 31.855, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 87, "quantity": "consumed", "plant": 90.46, "forecast": 85.9805, "second": 85.9798, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 88, "quantity": "cold", "plant": 31.84, "forecast": 32.2298, "second": 32.2287, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 88, "quantity": "consumed", "plant": 236.88, "forecast": 217.5686, "second": 217.5663, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 89, "quantity": "cold", "plant": 32.68, "forecast": 32.8304, "second": 32.8294, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 89, "quantity": "consumed", "plant": 210.53, "forecast": 201.5679, "second": 201.5714, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 90, "quantity": "cold", "plant": 26.63, "forecast": 27.7372, "second": 27.7356, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 90, "quantity": "consumed", "plant": 182.46, "forecast": 161.0805, "second": 161.0698, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 91, "quantity": "cold", "plant": 32.88, "forecast": 32.7159, "second": 32.7156, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 91, "quantity": "consumed", "plant": 174.54, "forecast": 175.5907, "second": 175.5891, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 92, "quantity": "cold", "plant": 31.4, "forecast": 32.5467, "second": 32.5457, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 92, "quantity": "consumed", "plant": 136.23, "forecast": 107.1821, "second": 107.1783, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 93, "quantity": "cold", "plant": 32.16, "forecast": 32.3182, "second": 32.3175, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 93, "quantity": "consumed", "plant": 109.28, "forecast": 101.1794, "second": 101.1789, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 94, "quantity": "cold", "plant": 31.29, "forecast": 31.478, "second": 31.4774, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 94, "quantity": "consumed", "plant": 250.89, "forecast": 239.7849, "second": 239.7806, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 95, "quantity": "cold", "plant": 32.96, "forecast": 32.9187, "second": 32.9182, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 95, "quantity": "consumed", "plant": 251.5, "forecast": 242.9969, "second": 242.9939, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 96, "quantity": "cold", "plant": 28.495731, "forecast": 29.0597, "second": 29.0587, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 96, "quantity": "consumed", "plant": 232.84076, "forecast": 206.3352, "second": 206.3278, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 97, "quantity": "cold", "plant": 27.88, "forecast": 28.614, "second": 28.6129, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 97, "quantity": "consumed", "plant": 130.01, "forecast": 114.4144, "second": 114.4098, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 98, "quantity": "cold", "plant": 32.80437, "forecast": 33.377, "second": 33.3767, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 98, "quantity": "consumed", "plant": 156.58, "forecast": 133.7911, "second": 133.7899, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 99, "quantity": "cold", "plant": 32.98, "forecast": 33.5476, "second": 33.5472, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 99, "quantity": "consumed", "plant": 145.09, "forecast": 125.1679, "second": 125.1667, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 100, "quantity": "cold", "plant": 32.23, "forecast": 32.1338, "second": 32.1336, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 100, "quantity": "consumed", "plant": 88.48, "forecast": 90.2378, "second": 90.2373, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 101, "quantity": "cold", "plant": 32.34, "forecast": 32.4155, "second": 32.4151, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 101, "quantity": "consumed", "plant": 86.06, "forecast": 82.5785, "second": 82.5778, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 102, "quantity": "cold", "plant": 32.58, "forecast": 32.5536, "second": 32.5532, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 102, "quantity": "consumed", "plant": 84.52, "forecast": 84.3194, "second": 84.3187, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 103, "quantity": "cold", "plant": 31.54, "forecast": 32.4247, "second": 32.4237, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 103, "quantity": "consumed", "plant": 113.01, "forecast": 94.7661, "second": 94.7659, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 104, "quantity": "cold", "plant": 28.01, "forecast": 29.0374, "second": 29.0359, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 104, "quantity": "consumed", "plant": 113.0, "forecast": 96.0561, "second": 96.0575, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 105, "quantity": "cold", "plant": 32.55, "forecast": 33.6608, "second": 33.6597, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 105, "quantity": "consumed", "plant": 132.9, "forecast": 111.8259, "second": 111.8324, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 106, "quantity": "cold", "plant": 28.51, "forecast": 29.0019, "second": 29.0006, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 106, "quantity": "consumed", "plant": 193.0, "forecast": 175.7057, "second": 175.6987, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 107, "quantity": "cold", "plant": 29.17, "forecast": 30.1871, "second": 30.1855, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 107, "quantity": "consumed", "plant": 98.73, "forecast": 85.7188, "second": 85.7232, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 108, "quantity": "cold", "plant": 32.27, "forecast": 32.6767, "second": 32.6758, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 108, "quantity": "consumed", "plant": 128.1, "forecast": 111.9992, "second": 112.0023, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 109, "quantity": "cold", "plant": 32.85, "forecast": 33.6087, "second": 33.6077, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 109, "quantity": "consumed", "plant": 135.83, "forecast": 121.9499, "second": 121.9539, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 110, "quantity": "cold", "plant": 32.93, "forecast": 32.7608, "second": 32.7607, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 110, "quantity": "consumed", "plant": 265.62, "forecast": 258.3535, "second": 258.3522, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 111, "quantity": "cold", "plant": 29.31, "forecast": 29.4469, "second": 29.4471, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 111, "quantity": "consumed", "plant": 266.65, "forecast": 249.6622, "second": 249.6618, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 112, "quantity": "cold", "plant": 29.38, "forecast": 29.8292, "second": 29.829, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 112, "quantity": "consumed", "plant": 94.93, "forecast": 82.6046, "second": 82.604, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 113, "quantity": "cold", "plant": 30.51, "forecast": 30.6132, "second": 30.6129, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 113, "quantity": "consumed", "plant": 140.0, "forecast": 130.5636, "second": 130.5623, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 114, "quantity": "cold", "plant": 33.01, "forecast": 33.0509, "second": 33.0502, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 114, "quantity": "consumed", "plant": 288.29, "forecast": 272.5125, "second": 272.5074, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 115, "quantity": "cold", "plant": 31.99, "forecast": 32.1523, "second": 32.1516, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp2", "point": 115, "quantity": "consumed", "plant": 285.73, "forecast": 270.1563, "second": 270.1512, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 1, "quantity": "cold", "plant": 30.24, "forecast": 31.1463, "second": 31.1453, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 1, "quantity": "consumed", "plant": 127.68, "forecast": 106.2458, "second": 106.2461, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 2, "quantity": "cold", "plant": 31.93, "forecast": 32.5754, "second": 32.5747, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 2, "quantity": "consumed", "plant": 102.45, "forecast": 86.9732, "second": 86.9721, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 3, "quantity": "cold", "plant": 28.0, "forecast": 28.8037, "second": 28.8024, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 3, "quantity": "consumed", "plant": 141.43, "forecast": 123.0974, "second": 123.095, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 4, "quantity": "cold", "plant": 27.992208, "forecast": 28.3743, "second": 28.3739, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 4, "quantity": "consumed", "plant": 143.71, "forecast": 127.1533, "second": 127.1512, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 5, "quantity": "cold", "plant": 31.81, "forecast": 32.7826, "second": 32.7818, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 5, "quantity": "consumed", "plant": 142.11, "forecast": 119.4097, "second": 119.4077, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 6, "quantity": "cold", "plant": 33.03, "forecast": 33.5399, "second": 33.539, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 6, "quantity": "consumed", "plant": 134.58, "forecast": 119.6403, "second": 119.6406, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 7, "quantity": "cold", "plant": 30.89, "forecast": 32.2891, "second": 32.2879, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 7, "quantity": "consumed", "plant": 150.68, "forecast": 124.7959, "second": 124.7969, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 8, "quantity": "cold", "plant": 26.03, "forecast": 26.3544, "second": 26.3541, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 8, "quantity": "consumed", "plant": 221.52, "forecast": 205.1595, "second": 205.153, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 9, "quantity": "cold", "plant": 30.81, "forecast": 31.27, "second": 31.2692, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 9, "quantity": "consumed", "plant": 123.87, "forecast": 104.8808, "second": 104.8794, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 10, "quantity": "cold", "plant": 26.98, "forecast": 27.3052, "second": 27.3052, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 10, "quantity": "consumed", "plant": 186.25, "forecast": 170.1187, "second": 170.1177, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 11, "quantity": "cold", "plant": 28.5, "forecast": 29.1849, "second": 29.1836, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 11, "quantity": "consumed", "plant": 196.83, "forecast": 177.8608, "second": 177.856, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 12, "quantity": "cold", "plant": 28.56, "forecast": 28.8807, "second": 28.8803, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 12, "quantity": "consumed", "plant": 248.94, "forecast": 229.7986, "second": 229.7947, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 13, "quantity": "cold", "plant": 33.0, "forecast": 33.3805, "second": 33.3795, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 13, "quantity": "consumed", "plant": 220.96, "forecast": 204.0588, "second": 204.0615, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 14, "quantity": "cold", "plant": 32.97436, "forecast": 32.9892, "second": 32.9884, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 14, "quantity": "consumed", "plant": 243.47, "forecast": 233.8559, "second": 233.8485, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 15, "quantity": "cold", "plant": 30.93, "forecast": 31.529, "second": 31.5281, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 15, "quantity": "consumed", "plant": 216.2, "forecast": 196.1577, "second": 196.1531, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 16, "quantity": "cold", "plant": 31.53, "forecast": 31.851, "second": 31.85, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 16, "quantity": "consumed", "plant": 227.01, "forecast": 211.1397, "second": 211.1383, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 17, "quantity": "cold", "plant": 33.01, "forecast": 33.0509, "second": 33.0502, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "Exp3", "point": 17, "quantity": "consumed", "plant": 288.29, "forecast": 272.5125, "second": 272.5074, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 1, "quantity": "cold", "plant": 27.7784675072745, "forecast": 28.3743, "second": 28.3733, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 1, "quantity": "consumed", "plant": 95.3556128031037, "forecast": 83.04, "second": 83.0381, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 2, "quantity": "cold", "plant": 27.5715142428787, "forecast": 28.3333, "second": 28.332, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 2, "quantity": "consumed", "plant": 108.219547226387, "forecast": 92.9606, "second": 92.96, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 3, "quantity": "cold", "plant": 27.9615589606927, "forecast": 28.0834, "second": 28.0826, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 3, "quantity": "consumed", "plant": 214.507033710859, "forecast": 185.6439, "second": 185.6401, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 4, "quantity": "cold", "plant": 27.5845719661337, "forecast": 27.8731, "second": 27.8721, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 4, "quantity": "consumed", "plant": 239.035324741298, "forecast": 221.7586, "second": 221.7523, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 5, "quantity": "cold", "plant": 24.9249791840133, "forecast": 24.6275, "second": 24.6274, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 5, "quantity": "consumed", "plant": 156.759557035804, "forecast": 153.3578, "second": 153.3518, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 6, "quantity": "cold", "plant": 24.0045977011494, "forecast": 23.9041, "second": 23.9042, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 6, "quantity": "consumed", "plant": 221.497919846743, "forecast": 183.1244, "second": 183.1186, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 7, "quantity": "cold", "plant": 35.0065255731923, "forecast": 34.368, "second": 34.3674, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 7, "quantity": "consumed", "plant": 198.15304303351, "forecast": 211.1556, "second": 211.1519, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 8, "quantity": "cold", "plant": 27.9960023515578, "forecast": 27.8738, "second": 27.8738, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 8, "quantity": "consumed", "plant": 263.309141446208, "forecast": 238.3587, "second": 238.355, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 10, "quantity": "cold", "plant": 29.9736421192936, "forecast": 27.6559, "second": 27.6544, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 10, "quantity": "consumed", "plant": 95.0307064978341, "forecast": 109.1903, "second": 109.18, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 11, "quantity": "cold", "plant": 34.8831667333067, "forecast": 34.9571, "second": 34.9565, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 11, "quantity": "consumed", "plant": 148.312381127549, "forecast": 142.1896, "second": 142.1853, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 12, "quantity": "cold", "plant": 30.0970019986676, "forecast": 30.1746, "second": 30.1733, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 12, "quantity": "consumed", "plant": 162.426334576949, "forecast": 152.5023, "second": 152.4984, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 13, "quantity": "cold", "plant": 32.1489787049111, "forecast": 30.7426, "second": 30.7426, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 13, "quantity": "consumed", "plant": 151.106503520209, "forecast": 163.9001, "second": 163.8989, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 14, "quantity": "cold", "plant": 29.4344394809618, "forecast": 28.945, "second": 28.9449, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 14, "quantity": "consumed", "plant": 160.707342722272, "forecast": 188.0142, "second": 188.0128, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 15, "quantity": "cold", "plant": 35.0065255731923, "forecast": 34.368, "second": 34.3674, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 15, "quantity": "consumed", "plant": 198.15304303351, "forecast": 211.1556, "second": 211.1519, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 16, "quantity": "cold", "plant": 36.0523279063121, "forecast": 35.4039, "second": 35.4035, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 16, "quantity": "consumed", "plant": 194.34940445587, "forecast": 208.8728, "second": 208.871, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 17, "quantity": "cold", "plant": 27.9190476190474, "forecast": 28.0841, "second": 28.0828, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 17, "quantity": "consumed", "plant": 205.118796472663, "forecast": 191.4349, "second": 191.4303, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 18, "quantity": "cold", "plant": 39.5054972513743, "forecast": 37.7172, "second": 37.7163, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 18, "quantity": "consumed", "plant": 178.786580509745, "forecast": 186.0594, "second": 186.0547, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 19, "quantity": "cold", "plant": 27.4633841539613, "forecast": 27.7249, "second": 27.7241, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 19, "quantity": "consumed", "plant": 180.475254586354, "forecast": 164.4384, "second": 164.4353, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 20, "quantity": "cold", "plant": 27.957560025957, "forecast": 28.0252, "second": 28.0245, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 20, "quantity": "consumed", "plant": 166.437130045425, "forecast": 159.6081, "second": 159.6052, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 21, "quantity": "cold", "plant": 42.5937095825985, "forecast": 42.0165, "second": 42.0163, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 21, "quantity": "consumed", "plant": 211.329191181658, "forecast": 217.6266, "second": 217.6257, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 22, "quantity": "cold", "plant": 40.6434782608697, "forecast": 35.6004, "second": 35.5999, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 22, "quantity": "consumed", "plant": 138.377448275862, "forecast": 174.2512, "second": 174.2488, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 23, "quantity": "cold", "plant": 45.3974773917181, "forecast": 44.6922, "second": 44.6919, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 23, "quantity": "consumed", "plant": 233.661855592575, "forecast": 253.0449, "second": 253.0452, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 24, "quantity": "cold", "plant": 43.0526161081718, "forecast": 42.8749, "second": 42.8744, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "case": "CC-val", "point": 24, "quantity": "consumed", "plant": 237.834542857143, "forecast": 234.9486, "second": 234.9455, "ok": true}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:tower", "value": 1.3343}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:tower:mean", "value": -0.5408}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:constant-approach", "value": 9.6761}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:constant-effectiveness", "value": 6.4168}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:power-of-the-flow-ratio", "value": 1.9635}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:straight-line", "value": 4.8028}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:Merkel", "value": 1.3249}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:Lewis-factor-one", "value": 1.3477}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:curve-in-percent", "value": 3.3755}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:sea-level", "value": 1.3673}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:two-exponents", "value": 1.1874}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "tower", "value": 0.6519}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "tower:mean", "value": 0.0981}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "constant-approach", "value": 8.9062}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "constant-effectiveness", "value": 6.5805}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "power-of-the-flow-ratio", "value": 1.9461}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "straight-line", "value": 5.5369}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "Merkel", "value": 0.6573}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "Lewis-factor-one", "value": 0.6532}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "curve-in-percent", "value": 2.297}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "sea-level", "value": 0.6552}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "two-exponents", "value": 0.6224}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "known", "value": 0.6323}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "consumed:sum", "value": -5.7819}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "consumed", "value": 12.494}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "consumed:all-heat-evaporates", "value": 16.1332}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:consumed:sum", "value": -1.144}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:consumed", "value": 10.9489}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:consumed:all-heat-evaporates", "value": 16.7699}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "known:consumed:sum", "value": -9.728}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "known:consumed", "value": 11.4781}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "known:consumed:all-heat-evaporates", "value": 6.1239}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "fit", "value": 0.2481}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "first:in-range", "value": 0.5091}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "first:below-range", "value": 1.2685}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:in-range", "value": 0.5215}
+{"ts": "2026-12-23T20:01:56+00:00", "verdict": "later:below-range", "value": 3.3666}

@@ -1,0 +1,13 @@
+# command: cargo test -p forl-flowsheet --test plant_state
+# revision: 2fdaeec357c88e94d2e6e3a970e0d12b6a106785; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.79s
+     Running tests/plant_state.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/d728d9b855b49053/out/plant_state-d728d9b855b49053)
+
+running 3 tests
+test every_hour_has_the_same_rows_and_does_not_depend_on_the_others ... ok
+test every_unit_has_the_level_that_the_twin_document_gives_it ... ok
+test what_nobody_computed_is_empty ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 61.99s
+
