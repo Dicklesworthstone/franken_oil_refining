@@ -1,0 +1,4 @@
+# The stop of the reality check at step 4,337, cut down to one hour. A plant that takes 1/401 of its oil every hour has after half a year
+# less than one reaction's worth in the charge. The unit called that oil of the wrong ratio.
+plant 5 1000 4000 4000 0
+hour 1 400

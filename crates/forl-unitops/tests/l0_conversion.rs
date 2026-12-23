@@ -1038,3 +1038,24 @@ fn hydrogen_carbon_bounds_handle_subnormal_extreme_and_adjacent_binary64_values(
         }
     }
 }
+
+/// RC-19: the bare plant stopped at hour 4,338, when the charge held 9 umol of carbon and one reaction takes 24.
+#[test]
+fn a_charge_of_less_than_one_reaction_says_that_the_reactant_has_run_out() {
+    let (layout, _) = context();
+    let card = hydrocracker(&layout, 0.5);
+    let oil = |carbon, hydrogen| {
+        let amount = MaterialAmount::Attributed { bulk_umol: [carbon, hydrogen, 0, 0, 0, 0, 0], ash_ug: 0 };
+        let hydrogen = MaterialAmount::Species { umol: 1_000, carry_nmol: 0 };
+        StreamInventory::new(&layout, [(H2, hydrogen), (HEAVY, amount)], []).unwrap()
+    };
+    let run = |inlet: &StreamInventory| card.run(&layout, inlet, "distillate", &BTreeMap::new()).err();
+    // One reaction of this card takes ten carbon atoms.
+    let empty = run(&oil(9, 19)).unwrap();
+    assert_eq!(empty, L0ConversionError::LessThanOneReaction { component: HEAVY, carbon_umol: 9, needs_umol: 10 });
+    assert_eq!(empty.refusal_code(), Some(105));
+    // One reaction's worth is not too little, and oil that is wrong is still called wrong.
+    assert_eq!(run(&oil(10, 23)), Some(L0ConversionError::ProductHydrogenCarbon(HEAVY)));
+    assert_eq!(run(&oil(2_400, 5_500)), Some(L0ConversionError::ProductHydrogenCarbon(HEAVY)));
+    assert_eq!(run(&oil(2_400, 5_280)), None);
+}

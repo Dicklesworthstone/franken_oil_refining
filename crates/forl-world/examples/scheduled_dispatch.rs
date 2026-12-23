@@ -45,7 +45,7 @@ use plant::{ExampleTransitionError, PRESSURE_PA, id, port};
 )]
 pub use plant::{
     Controls, DISTILLATE, ExampleError, FG_PER_GRAM, H2, HEAVY, HOUR_NS, Materials, NAPHTHA, Opening as FarmOpening,
-    StorageLimits, load_opening, tank, with_plant,
+    StorageLimits, load_opening, settle_edited, tank, transition, with_plant,
 };
 use std::collections::BTreeMap;
 

@@ -490,6 +490,9 @@ impl NativeWakeRuntime {
 
     pub fn pending_slots(&self) -> usize { self.pending.len() }
 
+    /// How much of `max_notices` and of `max_receipts` is used.
+    pub(crate) fn kept(&self) -> [usize; 2] { [self.notices.len(), self.receipts.len()] }
+
     fn check_current_time(&self, at: SimTimeNs) -> Result<(), WakeError> {
         if at < self.cursor { return Err(WakeError::TimeBeforeCursor); }
         if self.pending.first_key_value().is_some_and(|(key, _)| key.0 < at) {

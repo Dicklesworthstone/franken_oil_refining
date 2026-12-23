@@ -105,6 +105,8 @@ pub enum L0ConversionError {
         fraction: f64,
     },
     ProductHydrogenCarbon(ComponentIx),
+    /// The reactant has run out. What is left of it is less than one reaction takes, and so few whole atoms miss its band by rounding.
+    LessThanOneReaction { component: ComponentIx, carbon_umol: u64, needs_umol: u64 },
     Overflow,
     Reaction(AttributedReactionError),
     Apportionment(ApportionmentError),
@@ -127,7 +129,7 @@ impl L0ConversionError {
             | Self::UnexpectedInput(_)
             | Self::OutsideDomain { .. }
             | Self::InvalidFraction { .. } => Some(106),
-            Self::ProductHydrogenCarbon(_) => Some(105),
+            Self::ProductHydrogenCarbon(_) | Self::LessThanOneReaction { .. } => Some(105),
             Self::Overflow | Self::Inventory(InventoryError::Overflow) => Some(102),
             Self::Reaction(error) => error.refusal_code(),
             Self::Apportionment(_) => Some(ApportionmentError::CODE),
@@ -329,7 +331,14 @@ impl L0ConversionCard {
                         && (ratio::compare(hydrogen, carbon, band[0]).is_lt()
                             || ratio::compare(hydrogen, carbon, band[1]).is_gt()))
                 {
-                    return Err(ProductHydrogenCarbon(component));
+                    let driver = ReactionCoordinate::AttributedElement { component, atomic_number: 6 };
+                    let place = self.reactions.coordinates().binary_search(&driver);
+                    let channels = self.channels.iter().zip(self.reactions.reactions()).filter(|(channel, _)| channel.driver == driver);
+                    let takes = channels.filter_map(|(_, row)| Some(u64::from(row.coefficients[place.ok()?].unsigned_abs())));
+                    return Err(match takes.min() {
+                        Some(needs_umol) if carbon < needs_umol => LessThanOneReaction { component, carbon_umol: carbon, needs_umol },
+                        _ => ProductHydrogenCarbon(component),
+                    });
                 }
             }
         }

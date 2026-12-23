@@ -569,6 +569,12 @@ impl NativeOrderRuntime {
     }
 
     /// Whether an order, or the fallback of one that has ended, still has something to run in this scope.
+    /// How much of `max_orders`, of `max_receipts` and of `max_notices` is used. The receipts of events and the notices ever emitted have the
+    /// same cap, and the larger of the two counts.
+    pub(crate) fn kept(&self) -> [usize; 3] {
+        [self.used_ids.len(), self.applied.len().max(self.emitted_notices.len()), self.notices.len()]
+    }
+
     pub fn holds(&self, scope: OrderScope) -> bool {
         self.scopes.get(&scope).is_some_and(|state| state.active.is_some() || state.pending_fallback.is_some())
     }

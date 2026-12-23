@@ -1,0 +1,5 @@
+# RC-19, random seed 1097, hour 4904, cut down to one cargo in a month without moves. The tanks are full, so nothing of the ship fits.
+# It stopped the season with Plant(Boundary(EmptyOperation)).
+days 12
+hidden cargo-4/hydrogen-umol 0
+cargo 16320 6548820 22971573

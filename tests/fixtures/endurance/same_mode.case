@@ -1,0 +1,4 @@
+# RC-19, random seed 1 of the first search. The planner sets the mode that the unit already has.
+# It stopped the season with Transition(Transition(Process(NoKernelChanges))).
+days 1
+move 0 planner-1 mode 0

@@ -36,7 +36,7 @@ use forl_tankage::{DrawFraction, SegClassId, TankContents, TankService};
 use forl_world::commands::CommandScope;
 use forl_world::decisions::{DecisionAction, DecisionAdapter, DecisionRefusal, MoveFailure, ResourceClaim, WakeContext};
 use forl_world::orders::{OrderActionKind, OrderAdapter, ScopeDefinition};
-use forl_world::provisional::{Host, Opening, ProvisionalRunner, ScopePlan, SeatPlan, SyntheticPlant};
+use forl_world::provisional::{Caps, Host, Opening, ProvisionalRunner, ScopePlan, SeatPlan, SyntheticPlant};
 use forl_world::scheduling::{EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation};
 use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryOperation, OperationalState, PeriodContext,
@@ -44,7 +44,9 @@ use forl_world::{
 };
 pub use scheduled::{DriverError, HOUR_NS, Materials};
 pub use scheduled::Controls;
-use scheduled::{DISTILLATE, ExampleError, FG_PER_GRAM, FarmOpening, H2, HEAVY, NAPHTHA, StorageLimits, tank};
+#[allow(unused_imports, reason = "the endurance runs use them")]
+pub use scheduled::{FarmOpening, StorageLimits, load_opening, settle_edited, tank, transition, with_plant};
+use scheduled::{DISTILLATE, ExampleError, FG_PER_GRAM, H2, HEAVY, NAPHTHA};
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -93,10 +95,10 @@ pub fn price_channel(number: u8) -> ChannelId {
 #[derive(Clone, PartialEq, Eq)]
 pub struct Elements(pub Vec<i128>);
 impl Elements {
-    fn none() -> Self {
+    pub fn none() -> Self {
         Self(vec![0; 120])
     }
-    fn add(&mut self, m: &Materials, stock: &StreamInventory) {
+    pub fn add(&mut self, m: &Materials, stock: &StreamInventory) {
         let counted = stock.elements(&m.layout).expect("a stock of this plant");
         for (sum, atoms) in self.0.iter_mut().zip(counted.atoms_nmol.iter().chain([&counted.ash_ug])) {
             *sum += atoms;
@@ -189,24 +191,39 @@ pub enum Leak {
     RefusalText,
     /// A laboratory result about tank 1 also carries the true mass.
     LabResult,
+    /// Of every load, one grain (a nanomole of hydrogen atoms) leaves without being written down.
+    Grain,
+}
+
+/// How long a season is, how many wakes a seat has, and what the books have room for.
+#[derive(Clone, Copy)]
+pub struct Span {
+    pub days: i64,
+    pub wakes: u32,
+    pub caps: Caps,
+}
+impl Span {
+    pub const MONTH: Self = Self { days: END.0 / DAY_NS, wakes: 100, caps: Caps::NONE };
 }
 
 /// What a season keeps from its seats.
 #[derive(Clone)]
 pub struct Secret {
+    pub span: Span,
     /// In the order of `knobs`.
     pub hidden: Vec<i64>,
     pub gauges: Gauges,
     pub leak: Option<Leak>,
     /// Days on which no barge comes, so that no lift leaves.
     pub closed: Vec<i64>,
-    /// Outages and prices, which the usual month has none of. An outage begins on a full hour.
+    /// Outages and prices, which the usual month has none of, and cargoes beside the nine. An outage begins on a full hour.
     pub outside: Vec<(SimTimeNs, Event)>,
 }
 impl Secret {
     /// The usual month.
     pub fn usual() -> Self {
-        Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None, closed: Vec::new(), outside: Vec::new() }
+        let hidden = knobs().iter().map(|knob| knob.usual).collect();
+        Self { span: Span::MONTH, hidden, gauges: Gauges::True, leak: None, closed: Vec::new(), outside: Vec::new() }
     }
     pub fn get(&self, name: &str) -> i64 {
         self.hidden[Self::place(name)]
@@ -270,6 +287,8 @@ pub struct Control<'a> {
     pub shipped: Elements,
     pub loaded: Vec<Loaded>,
     closed: Arc<[i64]>,
+    /// What the planted theft takes of every load.
+    stolen: i128,
 }
 
 impl<'a> Control<'a> {
@@ -358,6 +377,7 @@ impl<'a> Control<'a> {
         .map_err(|error| MoveFailure::Fatal(DriverError::Boundary(error)))?;
         for contents in result.exports.values() {
             self.shipped.add(m, contents.inventory());
+            self.shipped.0[1] -= self.stolen;
         }
         let mass_fg = before - mass(state, number);
         self.loaded.push(Loaded { at: state.now(), tank: number, mass_fg, on_grade });
@@ -424,6 +444,10 @@ impl<'a> DecisionAdapter<'a, Action> for Control<'a> {
             }
             Action::Ship { tank, quarters } => self.ship(state, tank, quarters),
             Action::Lift { tank, milligrams } => self.lift(state, tank, milligrams),
+            // The unit already runs that way.
+            Action::Mode { distillate } if distillate == (self.controls.mode == "distillate") => {
+                Ok(OperationalEffect::Observation(self.identity()))
+            }
             Action::Mode { distillate } => self.set_mode(state, distillate, meter),
         }
     }
@@ -523,6 +547,8 @@ pub struct Plant<'a> {
     /// The unit stands still until then.
     pub down_until: Option<SimTimeNs>,
     pub gauges: Gauges,
+    /// The last instant at which the gauges are read.
+    end: SimTimeNs,
     leak: Option<Leak>,
     /// What tank 1 holds, kept for the planted fault only.
     seen_fg: u128,
@@ -717,6 +743,11 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                 let oil_umol = fits(FEED_CAPACITY_FG, mass(state, 1), *oil_umol, FEED_FG_PER_UMOL);
                 // The gas carries a little nitrogen, so hydrogen counts as twice its weight.
                 let hydrogen_umol = fits(HYDROGEN_CAPACITY_FG, mass(state, 2), *hydrogen_umol, 4_000_000_000);
+                if oil_umol <= 0 && hydrogen_umol <= 0 {
+                    // Both tanks are full, or the ship is empty. It leaves as it came.
+                    self.landed.push((now, [0, 0]));
+                    return Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() });
+                }
                 let cargo = scheduled::Action::CargoAndLift { lift: false, oil_umol, hydrogen_umol };
                 let landing = plain("landing", now, PriorityClass::Commit, cargo);
                 let before = [1, 2].map(|number| mass(state, number));
@@ -753,7 +784,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                 }
                 let next = SimTimeNs(now.0 + 6 * HOUR_NS);
                 let again = plain("gauge", next, PriorityClass::Collect, Event::Gauge(sample + 1));
-                let generated = if next <= END { vec![again] } else { Vec::new() };
+                let generated = if next <= self.end { vec![again] } else { Vec::new() };
                 Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated })
             }
         }
@@ -774,7 +805,7 @@ pub fn limits() -> EnvelopeRef {
 pub fn fallback() -> SafeFallbackRef {
     SafeFallbackRef(Digest32::of("forl.provisional-season.fallback.v1", b"quarter-rate"))
 }
-fn set_point(rate: u64) -> BoundedAction {
+pub fn set_point(rate: u64) -> BoundedAction {
     BoundedAction {
         kind: ActionKind::Setpoint,
         actuator: ActuatorRef::parse("HCU-rate").unwrap(),
@@ -880,6 +911,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         outside: Vec::new(),
         down_until: None,
         gauges: secret.gauges.clone(),
+        end: SimTimeNs(secret.span.days * DAY_NS),
         leak: secret.leak,
         seen_fg: state.farm().tank(&tank(1)).unwrap().mass_fg(),
     };
@@ -904,7 +936,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         seat,
         role: role.into(),
         max_moves_per_wake,
-        wakes_per_season: 100,
+        wakes_per_season: secret.span.wakes,
         routine,
         on_request,
     };
@@ -925,7 +957,11 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         plain("cargo", at, PriorityClass::Exogenous, lot)
     }));
     events.extend(secret.outside.iter().map(|(at, event)| {
-        let name = if matches!(event, Event::Quote { .. }) { "quote" } else { "outage" };
+        let name = match event {
+            Event::Quote { .. } => "quote",
+            Event::Cargo { .. } => "cargo",
+            _ => "outage",
+        };
         plain(name, *at, PriorityClass::Exogenous, event.clone())
     }));
     let day = |day: i64| (SimTimeNs(day * DAY_NS), ReferenceKind::parse(&format!("day-{day:02}")).unwrap());
@@ -933,7 +969,15 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         world: WorldId::parse("provisional-season").unwrap(),
         state,
         plant,
-        control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none(), loaded: Vec::new(), closed: secret.closed.clone().into() },
+        control: Control {
+            m,
+            controls,
+            rate: FULL_RATE,
+            shipped: Elements::none(),
+            loaded: Vec::new(),
+            closed: secret.closed.clone().into(),
+            stolen: i128::from(secret.leak == Some(Leak::Grain)),
+        },
         channels,
         roles: vec!["Planner".into(), "Scheduler".into()],
         seats: vec![
@@ -956,8 +1000,9 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         } }],
         clocks: ClockSet::new(vec![clock("ops", 1)]).unwrap(),
         events,
-        closes: (1..=30).map(day).collect(),
-        end: END,
+        closes: (1..=secret.span.days).map(day).collect(),
+        end: SimTimeNs(secret.span.days * DAY_NS),
+        caps: secret.span.caps,
     })
 }
 

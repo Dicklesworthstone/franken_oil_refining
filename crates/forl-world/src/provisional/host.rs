@@ -40,18 +40,46 @@ use std::sync::Arc;
 /// An order may cost what its own `cost_bound` says, which admission checks. A second limit here would accept an order and
 /// then run its fallback in place of its rules.
 const ORDER_COST: IrCost = IrCost(u64::MAX);
-/// The season's own calendar bounds its ticks, wakes and notices, and the harness's budget pays for each. A limit here would
-/// stop a long season halfway.
-const ORDER_LIMITS: OrderRuntimeLimits =
-    OrderRuntimeLimits { max_orders: usize::MAX, max_receipts: usize::MAX, max_notices: usize::MAX };
 
-fn wake_limits() -> WakeRuntimeLimits {
-    WakeRuntimeLimits {
-        max_pending_slots: usize::MAX,
-        max_causes_per_slot: usize::MAX,
-        max_notices: usize::MAX,
-        max_receipts: usize::MAX,
-        ..WakeRuntimeLimits::default()
+/// How much the books of a season have room for, counted from its start. Nothing is ever taken out of the first two and of the last. When the
+/// first is full, the next order is refused. When another one is, the season stops at the next entry and names the book.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Caps {
+    /// Standing orders that were ever installed.
+    pub orders: usize,
+    /// Runs and operations of standing orders, and the notices that they ever sent.
+    pub order_receipts: usize,
+    /// Notices of standing orders that no seat has acknowledged yet.
+    pub order_notices: usize,
+    /// Wakes that lie ahead.
+    pub wakes_ahead: usize,
+    /// Notices that wait for a wake.
+    pub wake_notices: usize,
+    /// Wakes that were delivered, and what caused them.
+    pub wake_receipts: usize,
+}
+impl Caps {
+    /// The season's own calendar bounds its ticks, wakes and notices, and the harness's budget pays for each. So a season needs no caps.
+    pub const NONE: Self = Self {
+        orders: usize::MAX,
+        order_receipts: usize::MAX,
+        order_notices: usize::MAX,
+        wakes_ahead: usize::MAX,
+        wake_notices: usize::MAX,
+        wake_receipts: usize::MAX,
+    };
+
+    fn of_orders(self) -> OrderRuntimeLimits {
+        OrderRuntimeLimits { max_orders: self.orders, max_receipts: self.order_receipts, max_notices: self.order_notices }
+    }
+    fn of_wakes(self) -> WakeRuntimeLimits {
+        WakeRuntimeLimits {
+            max_pending_slots: self.wakes_ahead,
+            max_causes_per_slot: usize::MAX,
+            max_notices: self.wake_notices,
+            max_receipts: self.wake_receipts,
+            ..WakeRuntimeLimits::default()
+        }
     }
 }
 
@@ -137,6 +165,7 @@ pub struct Opening<'world, P: SyntheticPlant<'world>> {
     /// Physical closes. They are part of the calendar, because a close comes before every other event of its instant.
     pub closes: Vec<(SimTimeNs, ReferenceKind)>,
     pub end: SimTimeNs,
+    pub caps: Caps,
 }
 
 /// A season that does not fit together.
@@ -367,6 +396,12 @@ impl<'world, P: SyntheticPlant<'world>> Host<'world, P> {
     /// The outcome of the last move that reached Class 9.
     pub(super) fn last(&self) -> Option<&DecisionOutcome> {
         self.last.as_ref()
+    }
+    /// How full the books are.
+    pub fn filled(&self) -> Caps {
+        let [orders, order_receipts, order_notices] = self.commands.orders().kept();
+        let [wake_notices, wake_receipts] = self.wakes.kept();
+        Caps { orders, order_receipts, order_notices, wakes_ahead: self.wakes.pending_slots(), wake_notices, wake_receipts }
     }
     pub fn closes(&self) -> &[PhysicalPeriodReceipt] {
         &self.closes
@@ -740,7 +775,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             priority.clone(),
             decision_seats.collect(),
             self.scopes.into_iter().map(|plan| plan.scope).collect(),
-            ORDER_LIMITS,
+            self.caps.of_orders(),
             ORDER_COST,
             self.control,
         )
@@ -759,7 +794,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             start,
             priority.clone(),
             wake_seats.collect(),
-            wake_limits(),
+            self.caps.of_wakes(),
         )
         .map_err(OpeningError::Wakes)?;
         // By seat and by clock name, so that the order of the lists means nothing.

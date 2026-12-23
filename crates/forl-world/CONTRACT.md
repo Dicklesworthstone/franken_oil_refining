@@ -1637,6 +1637,34 @@ prints it, and how much of it each cast got.
 - A cast's share is what it earned beyond the idle cast, summed over all months, divided by what the ceiling leaves beyond idle. Nobody knows
   the future, so a low share is not bad management. If nobody gets a third, the card calls the ceiling loose.
 
+## Years without stopping (RC-19)
+
+`examples/provisional_endurance.rs` plays years of the made-up plant and checks it every hour. `scripts/e2e/rc_19_endurance.sh OUT` plays
+hundreds of them at once and goes on where it was interrupted.
+
+- The random operator makes any move that the contract has, legal or not. It likes the limits: nothing at all, one grain, exactly what a tank
+  holds, one grain more. Its luck is as bad: ships without a load, months without a ship, breakdowns on top of breakdowns. It is not a refiner,
+  so how often it is refused says nothing about real operation. A second operator does the same to the bare plant, without seats or orders.
+- After every hour the elements that came in are what is there and what went out, to the last nanomole of atoms, no stock is negative, and no
+  wake was missed. Every sixth hour each stock is built again from its rows and all digests are made again. The process keeps a running chain,
+  which its present state cannot give back, so one random season in sixteen is played a second time from its record.
+- Half of the random seasons send their moves one by one, and there a refused move must leave the plant's digests as they were. The other half
+  answer whole rounds through the seats' ports, where only the world after the round can be checked.
+- A season that stops is cut down to the shortest list of moves that stops it for the same reason. `replay FILE` plays such a list, and
+  `tests/fixtures/endurance/` keeps one for each failure that was ever found.
+- Every reason for a refusal has a sentence in `JUDGED` that says why it is right. A reason without one fails the run.
+- `Opening::caps` sets the size of every book that only grows: orders, their receipts and notices, and the wakes' notices and receipts. A year
+  needs more than the usual sizes. `Host::filled` says how full they are. A full book ends the season with an error that names it, except the
+  book of orders, which refuses the next order.
+- A plant without oil idles. Less oil than one reaction takes is refused with 105 as `LessThanOneReaction`, and time passes. Until RC-19 that
+  charge was called oil of the wrong ratio.
+- Setting the mode that the unit already runs in, and a ship of which nothing fits into the tanks, are legal and change nothing. Until RC-19
+  each of them stopped the season.
+- An hour in the twelfth month takes about nine times as long as one in the first. The plant hardly grows, but every settled instant works on
+  copies of all books and digests them whole. `cost WHO SEED DAYS` shows it part by part. RC-18.4 is to end it.
+- The first 30 days of the random runs also give the share of runs that met a reason nobody else met (Good-Turing). It cannot see what only
+  comes later in a year.
+
 ## Module Charter (L-9)
 
 ```charter

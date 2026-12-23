@@ -10,7 +10,7 @@ mod host;
 mod port;
 
 pub use host::{
-    Host, HostError, HostEvent, HostInput, MoveError, Opening, OpeningError, ScopePlan, SeatPlan, Submitted,
+    Caps, Host, HostError, HostEvent, HostInput, MoveError, Opening, OpeningError, ScopePlan, SeatPlan, Submitted,
     SyntheticPlant,
 };
 pub use port::{MoveAnswer, SeatPort, Verdict, WakeMessage};
