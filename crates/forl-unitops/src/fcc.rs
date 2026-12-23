@@ -622,23 +622,31 @@ impl FccL1Card {
             (low, high) => {
                 // An endpoint's coke may exceed available H or carry less
                 // mass than its S/N while an interior heat root is feasible.
-                // Material failures reset adjacency; all other errors retain
-                // their refusal rather than being hidden by a grid search.
+                // Likewise a cool bed may ask for more catalyst than the riser's
+                // steps can follow, while a warmer one asks for less. Both reset
+                // adjacency; all other errors retain their refusal rather than
+                // being hidden by a grid search.
                 let mut material_error = FccError::HeatBalanceUnconverged;
                 for endpoint in [low, high] {
                     if let Err(error) = endpoint {
                         match error {
                             FccError::MaterialInfeasible { .. } => material_error = error,
+                            FccError::HeatBalanceUnconverged => {}
                             _ => return Err(error),
                         }
                     }
                 }
+                let resolved_at = |temperature: f64| -> Result<f64, FccError> {
+                    let point = eval_at_trg(temperature)?;
+                    self.riser(&riser_feed, point.cat_to_oil, temperature)?;
+                    Ok(point.residual)
+                };
                 let mut previous: Option<(f64, f64)> = None;
                 let mut bracket = None;
                 let mut saw_feasible = false;
                 for sample in 0..=64 {
                     let temperature = lo + (hi - lo) * f64::from(sample) / 64.0; // numbers: solver
-                    match residual_at(temperature) {
+                    match resolved_at(temperature) {
                         Ok(residual) => {
                             saw_feasible = true;
                             if residual == 0.0 {
@@ -654,7 +662,11 @@ impl FccL1Card {
                             }
                             previous = Some((temperature, residual));
                         }
-                        Err(FccError::MaterialInfeasible { .. }) => previous = None,
+                        Err(
+                            FccError::MaterialInfeasible { .. }
+                            | FccError::HeatBalanceUnconverged
+                            | FccError::RiserUnresolved,
+                        ) => previous = None,
                         Err(error) => return Err(error),
                     }
                 }

@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 TANKS = "ap42-7.1-1997"  # the source of tank_losses.tsv
 CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
+RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
 
@@ -126,10 +127,21 @@ def main():
         cuts += wanted.count(" ") + 1
         if not any(f" {wanted} " in f" {line} " for line in lines):
             wrong.append(f"{row['crude']} {row['quantity']}: not in a line of page {row['page']}")
+    # A run of the cracker stands in two lines, one for each table of its source, and both begin with its number and its date.
+    runs = 0
+    for row in table("cracker_runs.tsv"):
+        if RUNS not in text:
+            break
+        number, date, *values = row.values()
+        for part in (values[:16], values[16:]):
+            runs += len(part)
+            wanted = " ".join([number, date, *part])
+            if not any(wanted == " ".join(line.split()) for page in text[RUNS] for line in page.splitlines()):
+                wrong.append(f"run {number} of the cracker: {wanted} is not a line of {RUNS}")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

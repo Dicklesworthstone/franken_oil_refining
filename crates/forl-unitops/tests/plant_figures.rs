@@ -88,6 +88,11 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         assert!((8..=13).contains(&page), "{line}");
     }
     used.insert("stratiev-2022");
+    // The 35 dated runs of a cracker, which `plant_cracker_runs` reads.
+    let runs = include_str!("../../../tests/fixtures/plant/cracker_runs.tsv");
+    let widths: BTreeSet<_> = runs.lines().map(|l| l.split('\t').count()).collect();
+    assert_eq!((runs.lines().count(), widths.len()), (36, 1));
+    used.insert("stratiev-2023-runs");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

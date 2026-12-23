@@ -38,8 +38,8 @@ Three rules go with the levels:
 | Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors | A coker that the authors did not use |
 | Steam methane reformer | 2 | Equilibrium from FrankenSim's gas data. The reformer card and the Gibbs solver agree within 0.02 mol%. A working ammonia plant is 20 K short of equilibrium | A second plant, to see whether 20 K holds |
 | Steam reformer, tubes | 3 | Published kinetics, film and pressure drop, FrankenSim's gas properties, and diffusion inside the catalyst solved. SciPy gives the same outlet. Nothing is fitted. At the same ammonia plant the tubes take up 94 MW where the plant's took 82, and the gas leaves 24 K too hot. When the plant cooled its walls by 20 K its outlet fell by 19.5 K, the model's by 19.6. The rate law is used above the temperatures and pressures it was measured at | A plant that prints the wall temperature along the tube |
-| Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off. **At a second plant the factors fail** (RC-33.17): with the activity set to that plant's conversion, gasoline comes out 9 wt% too high and gas 7 too low, where a plain copy of the first plant is 1 and 3 off. That plant's weights leave 3.6 wt% of the converted oil unexplained, which model and copy both hand out. **A third factor, on gas, does not mend it** (RC-33.18). It describes any one of three plants. But set on one it foretells another's gasoline, gas and coke worse than that plant's shares do (sum of the misses 6.7 against 6.2 wt%, and 6.4 against 5.9), and also the same plant's gasoline on another day (2.7 against 2.6). So the card does not have it | Steps that depend on the feed, judged on plants that print one |
-| Catalytic cracker, regenerator | 0 | The heats come from FrankenSim's gas data and the first law closes. The coke's hydrogen and the heat loss are assumed. With full burn and no cooler it runs 0 to 114 K hotter than the first plant, whose paper does not say how it burned. At a second plant, whose flue gas can be worked out, it is 455 K too hot with full burn and 231 K with that gas; a copy of the first plant is 48 K off (RC-33.17). Most of this seems to come from the riser. That was seen after the rule had failed: at the plant's own temperature the heat asks for 5.1 to 6.2 wt% coke, and the plant made 4.8 to 6.3 on six other days. With three riser factors set on that plant itself the bed is 5 K off with the carried flue gas and no free oxygen, 36 K too cold with free oxygen, and 195 K too hot with full burn (RC-33.18) | A riser that makes the right coke and gas at a plant it was not set on |
+| Catalytic cracker, riser | 3 | Published constants, and SciPy gives the same outlet. Two factors belong to the unit. Fitted on any one of a plant's four operating points, they predict the other three within 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke on average. The outlet of one point is 32 K off. **At a second plant the factors fail** (RC-33.17): with the activity set to that plant's conversion, gasoline comes out 9 wt% too high and gas 7 too low, where a plain copy of the first plant is 1 and 3 off. That plant's weights leave 3.6 wt% of the converted oil unexplained, which model and copy both hand out. **A third factor, on gas, does not mend it** (RC-33.18). It describes any one of three plants. But set on one it foretells another's gasoline, gas and coke worse than that plant's shares do (sum of the misses 6.7 against 6.2 wt%, and 6.4 against 5.9), and also the same plant's gasoline on another day (2.7 against 2.6). So the card does not have it. **It does not follow one plant from week to week either** (RC-33.21, below). Set on any one of 35 dated runs, it misses the others' conversion by 5.5 wt% and their gasoline by 9.7, where a copy of that run misses by 2.7 and 1.9. Only its coke is better, 0.16 against 0.29. With heat and gas set on the run too, conversion (4.9), gasoline (2.7) and the bed still lose, and coke still wins (RC-33.22) | A riser whose catalyst circulation answers to its outlet as a plant's does, and a plant that shows where its riser's heat goes |
+| Catalytic cracker, regenerator | 2 | The heats come from FrankenSim's gas data and the first law closes. With the coke, hydrogen, air and catalyst to oil of 35 dated runs of a plant in Burgas it finds the bed of every run within 5 K, 2.7 typically (RC-33.21, below). The assumed heat loss decides nothing there. That plant works out its catalyst to oil from its own heat balance, so two balances agree, and nothing is foretold. **Together with the riser it foretells no plant's bed.** In Burgas it runs 271 K too hot on average, because the riser of the plant takes up twice the heat of the model's. With that heat set on a run, the beds of the others are missed by 23 K and by a copy by 13 (RC-33.22). With full burn and no cooler it runs 0 to 114 K hotter than the first plant, whose paper does not say how it burned. At a second plant, whose flue gas can be worked out, it is 455 K too hot with full burn and 231 K with that gas; a copy of the first plant is 48 K off (RC-33.17). Most of this seems to come from the riser. That was seen after the rule had failed: at the plant's own temperature the heat asks for 5.1 to 6.2 wt% coke, and the plant made 4.8 to 6.3 on six other days. With three riser factors set on that plant itself the bed is 5 K off with the carried flue gas and no free oxygen, 36 K too cold with free oxygen, and 195 K too hot with full burn (RC-33.18) | A riser that makes the right coke and gas at a plant it was not set on |
 | Catalytic reformer | 3 | Published kinetics (Krane 1959), and SciPy gives the same outlet. Three factors set on one day of an Iranian unit at 27 bar halve the misses at another plant's four beds at 11 bar: 9 K per bed on average instead of 15, and 17 wt% paraffins instead of 24 where the plant has 14. The other way round works too. Benzene stays a third too low. Within one unit "the same make as last time" is the better forecast | A unit that prints its feed by carbon number, and equilibrium in Krane's steps |
 | Hydrotreater, bed | 3 | A published pilot study's order and activation energy, in a bed that its own reactions heat. The rate belongs to the catalyst: the pilot's would leave 45 ppm of sulfur where Bandar Abbas's diesel unit left about 1,870. Set on one run of that unit, the law foretells another: 6 K cooler leaves 1.35 times as much sulfur (plant 1.28 to 1.41), a tenth less flow 0.81 times (plant 0.67 to 0.82). It does not know the gas rate or the pressure, which moved the plant by 27 to 44% and 7 to 13%. The pilot's own runs are missed by a factor of 1.4 | A published term for hydrogen sulfide, through which the gas rate acts, and one for pressure |
 | Amine absorber and its regenerator, MDEA | 3 | Equilibrium fitted to published laboratory points, and SciPy gives the same outlet. Two factors set on one of a gas plant's three tests predict the other two: H2S of 1 to 4 ppm within a factor of 1.6, CO2 within 0.09 mol%. For CO2 that is little better than repeating the last test. The two columns were judged together, by the treated gas and by the acid that the solvent took up. The plant prints neither the regenerator's lean loading nor its reflux, so those are not checked | A refinery absorber |
@@ -130,6 +130,59 @@ from the others, and never from a relative such as another Basrah or Kazakh crud
 `cargo test --locked -p forl-unitops --test plant_crude_cuts -- --nocapture` prints a line for each crude, and `scripts/e2e/rc_33_crude_cuts.sh OUT` compares them
 with a second calculation in Python.
 
+### The cracker over 35 dated runs of one plant
+
+The refinery in Burgas has printed 35 runs of its cracker, from April 2022 to August 2023 (RC-33.21). Each has the air, both temperatures of the regenerator, the
+coke with its hydrogen, and all products. The rule was written before anything was calculated: each run in turn sets the activity and the extra coke, and the
+model foretells the other 34 from the feed's rate and temperature, the riser's outlet and the steam. A plain copy of the run that set them is the rival.
+
+| Root mean square miss over all 1,190 pairs | Model | Copy |
+|---|---|---|
+| Conversion, wt% | 5.5 | 2.7 |
+| Gasoline, wt% | 9.7 | 1.9 |
+| Gas, wt% | 9.6 | 1.6 |
+| Coke, wt% | 0.16 | 0.29 |
+| Temperature of the regenerator's bed, K | 271 | 13 |
+
+- **The riser does not follow the plant.** By the rule it would have to beat the copy in conversion, gasoline and coke. It does so in coke only. Pairs with the same
+  catalyst, the run just before as the one that sets it, and the coke's hydrogen of the day change nothing in this.
+- **The feed's quality does not mend it.** The feed holds 14 to 46% of gas oil from the hydrocracker, which cracks less. With the activity scaled by the authors'
+  own laboratory law for that, conversion is missed by 4.9.
+- **The regenerator's heat does close.** Given the plant's coke, hydrogen, air and catalyst to oil, it finds the bed of every run within 5 K, 2.7 K typically, where
+  the rule allowed 12. With no heat loss at all the miss is 1.1 K, with 5 MW 8.2 K, so the assumed 1.5 MW decides nothing. In all 35 runs the air leaves 1.6 to 4.9% oxygen
+  in the dry flue gas after burning all coke. This is the first plant here that is known to burn its coke fully.
+- **The plant's riser takes up twice the heat that the published law gives.** This was seen after the verdict. The heats of the four-lump law take 246 kJ for each kilogram of
+  oil in the model, and 289 to 302 with the plant's own yields. The plant's balance says 531, and FORL's needs 514 to agree with the catalyst that the plant circulates. So the
+  model asks for 2 to 3 kg of catalyst per kilogram of oil where the plant uses 7 to 10, and the bed runs away.
+- **Whether that heat is chemistry is open.** In September 2018, before the rebuild, the plant printed 309 and the published heats fit. Since then the figure has moved between
+  451 and 607 from month to month. The papers name no cooler, quench or recycle, but a sink of heat that they leave out would look just like this.
+- **What this cannot show.** No cracker weighs its coke. This plant works out coke, catalyst to oil and the heat of cracking from its air and flue gas, so part 2 says that two
+  heat balances agree. The paper prints no temperature for air and steam; they are the second plant's.
+  One search found no measured heat loss of a regenerator.
+- **The same cracker in September 2018, before its rebuild, and in September 2022** (another paper) is missed in the same way: conversion by 7.3 and 3.8 (copy 2.2 and 2.2), gasoline by
+  3.9 and 9.0 (copy 2.8 and 1.3).
+
+**Setting the heat and the gas on a run as well does not make it follow the plant** (RC-33.22). Four factors describe any run: activity, gas, coke, and one on all heats of
+cracking. The other 34 were then foretold, with the authors' laboratory law for the feed. There are two rivals this time, because the model knows how much hydrocracked oil
+is in the feed: the plain copy, and a copy whose products are scaled by the same law.
+
+| Root mean square miss over the same 1,190 pairs | Model | Copy | Copy that knows the feed |
+|---|---|---|---|
+| Conversion, wt% | 4.9 | 2.7 | **2.2** |
+| Gasoline, wt% | 2.7 | 1.9 | **1.8** |
+| Gas, wt% | 2.6 | 1.6 | **1.3** |
+| Coke, wt% | **0.18** | 0.29 | 0.39 |
+| Temperature of the bed, K | 23 | **13** | **13** |
+
+- **The rule asked for conversion, gasoline, coke and the bed, all four. It gets coke.** Not one of the 35 setting runs beats both rivals in any of the other three.
+- **What is right in it**, seen afterwards: its coke goes up and down with the plant's (correlation 0.79). The laboratory law does so for conversion (0.73).
+- **What is wrong in it**: the riser's outlet. Ten kelvin more give 6 wt% more conversion in the model, because the heat balance then asks for 2.8 kg more catalyst per
+  kilogram of oil. The plant's authors find 1.2 wt% in their own runs at a fixed ratio, and the ratio that the plant prints does not follow the outlet.
+- **So a refinery that needs this cracker should take** the last day's yields, scaled by the laboratory law, and only the coke from FORL's riser.
+
+`cargo test --locked -p forl-unitops --test plant_cracker_runs -- --nocapture` runs FORL's card on every pair, and `scripts/e2e/rc_33_cracker_runs.sh OUT` compares it with a
+second calculation in Python, which prints all variants. `plant_cracker_follows` and `rc_33_cracker_follows.sh` do the same for the four factors.
+
 ### One refinery out of five of them
 
 `crates/forl-flowsheet/examples/published_refinery.rs` runs five of these units in one network: the catalytic reformer, the steam
@@ -196,7 +249,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `crude_cuts.tsv` holds the cuts of 37 crudes and `cracker_runs.tsv` the 35 runs of a cracker. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` was written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.

@@ -1386,3 +1386,39 @@ cracker/port-harcourt	outlet_temperature	797	K	design	dagde-2025	6
 cracker/port-harcourt	bed_temperature	1017	K	design	dagde-2025	6
 cracker/port-harcourt	flue_gas_o2	3	mol%	design	dagde-2025	6
 cracker/port-harcourt	flue_gas_co2	16	mol%	design	dagde-2025	6
+cracker/burgas-2018-09	feed_flow	255	t/h	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	hydrocracked_share	27.5	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	outlet_temperature	535	degC	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	feed_temperature	308	degC	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	bed_temperature	694	degC	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	air_flow	124480	Nm3/h (printed kNm3/h)	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	catalyst_to_oil	6.60	1	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	coke_hydrogen	8.5	wt%	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	contact_time	2.2	s	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	heat_of_reaction	309	kJ/kg	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	dry_gas	3.62	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	c3	6.61	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	c4	10.8	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	gasoline	47.2	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	coke	4.18	wt%	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2018-09	conversion	73.2	wt%	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	feed_flow	250	t/h	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	hydrocracked_share	31.2	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	outlet_temperature	550	degC	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	feed_temperature	307	degC	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	bed_temperature	704	degC	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	air_flow	136745	Nm3/h (printed kNm3/h)	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	catalyst_to_oil	8.5	1	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	coke_hydrogen	6.3	wt%	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	contact_time	2.1	s	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	heat_of_reaction	412.2	kJ/kg	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	dry_gas	6.4	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	c3	6.39	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	c4	10.89	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	gasoline	45.1	wt%	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	coke	4.96	wt%	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	conversion	73.1	wt%	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	hydrotreated_watson	12.06	1	derived by the authors	stratiev-2023-rebuild	8
+cracker/burgas-2022-09	hydrocracked_watson	11.17	1	derived by the authors	stratiev-2023-rebuild	9
+cracker/burgas-2022-10	hydrotreated_watson	12.15	1	derived by the authors	stratiev-2023-rebuild	8
+cracker/burgas-2022-10	hydrocracked_watson	11.31	1	derived by the authors	stratiev-2023-rebuild	9

@@ -25,7 +25,7 @@ gas data (`fs-thermochem`, through `forl-thermo-bridge`), for the actual mixture
 warmed as CO2. The coke brings its own warmth from the riser.
 
 The solve refuses 108 if the coke cannot heat the oil even with the regenerator 50 K above the riser, 110 if the regenerator
-would pass 1250 K, 107 if the oil cracks too fast for the riser's 20 steps, and 106 if the air is below 300 K, where the data
+would pass 1250 K, 107 if the oil cracks too fast for the riser's 20 steps and no warmer bed gives an answer, and 106 if the air is below 300 K, where the data
 begin.
 
 Each temperature trial projects the kinetic total coke mass onto actual CHSN
@@ -48,8 +48,11 @@ Material infeasibility refuses 108, nonconvergence refuses 107, and upstream
 integer-arithmetic refusals retain their code and origin.
 
 An infeasible endpoint triggers a bounded scan of 64 temperature intervals for
-adjacent feasible trials bracketing a heat root. Infeasible samples break the
-adjacency chain, and non-material errors propagate. This preserves interior
+adjacent feasible trials bracketing a heat root. So does an endpoint at which
+the riser cannot be solved, because a cool bed asks for more catalyst than its
+20 steps can follow (RC-33.21: before, 401 of 2,415 foretold runs in Burgas were
+refused although their bed lies below 1250 K). Such samples break the
+adjacency chain, and all other errors propagate. This preserves interior
 roots without clamping an inadmissible trial into a fake bracket. The scan is
 not a global existence or branch-continuation proof.
 
@@ -1589,6 +1592,7 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Steam methane reformer | Petrokemija ammonia plant (2020) | FrankenSim's Gibbs solver on GRI-Mech 3.0 gas data | The plant's methane slip is that of a gas 20 K short of equilibrium. `SmrCard` with constants from the same data agrees with the Gibbs solver within 0.02 mol% |
 | Steam reformer tubes | The same plant: 520 tubes of 10 m, walls at 840 °C | `smr::tube`, nothing fitted | The tubes take up 94 MW and the plant's 82. The gas leaves at 824 °C instead of 800, with 6.6% methane instead of 10.3. When the plant ran its walls 20 K cooler its outlet fell by 19.5 K, the model's by 19.6. Pressure falls by 1.33 bar, the plant's by 1.58 |
 | Catalytic cracker | Four operating points of one unit (Ali and Rohani 1997, printed by Heydari et al. 2010) | `FccL1Card::riser` with two factors fitted on some points | Fitted on any one point, the mean miss at the other three is 3.0 to 4.3 wt% gasoline and 0.2 to 0.5 wt% coke. The worst single miss is 6.2 gasoline, 0.6 coke and 33 K at the outlet. The paper's own model misses all four by 4.0 gasoline, 0.3 coke and 27 K on average |
+| Catalytic cracker over time | 35 dated runs of the unit in Burgas (Stratiev et al., Processes 2023, 11, 3174, supplement) | `FccL1Card` with two factors set on one run | The other 34 runs: conversion missed by 5.5 wt%, gasoline 9.7, gas 9.6, coke 0.16, bed 271 K. A copy of the run that set it: 2.7, 1.9, 1.6, 0.29, 13 K. The regenerator alone, given the plant's coke, hydrogen, air and catalyst to oil: 2.7 K |
 | Catalytic reformer | Three beds of an Iranian refinery at 27 bar on three days (Arani et al. 2009); four beds of a petrochemical complex in the Asia Pacific at 11 bar (Pashikanti 2011) | `reformer::train` with Krane's law | The temperature falls in the four beds, 110, 64, 36 and 23 K, come out as 82, 69, 52 and 36 with the law as published, and as 100, 74, 45 and 16 with three factors set on one day of the Iranian unit. Paraffins in the reformate, 14 wt%: 24 and 17. The root mean square of all misses halves, from 2.6 to 1.3, where one miss is 5 K or 2 wt%. Factors set on the four beds help the three Iranian days as well |
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
 | Amine circuit, MDEA | Three tests of the Signalta plant (MacKenzie et al. 1987) | `amine::AmineCircuit` with two factors set on one test | The other two tests' treated gas: H2S of 1 to 4 ppm wrong by a factor of 1.6, CO2 of 2 mol% by 0.09. "As in the test it was set on" gives 2.2 and 0.12. Acid gas taken up per mole of amine: H2S within 2%, CO2 8% on average. Treated gas within 3 °F, rich solvent within 7 °F |
@@ -1725,6 +1729,16 @@ The limits:
   - At the first plant the factor does no harm: gasoline at points that were not fitted is missed by 2.54 instead of 3.43 wt%.
   - Port Harcourt's figures are shown beside them and do not count. The paper calls them measured, but they come from a training manual that is two years older than the refinery, and
     products and feed agree within 9 kg/h in 244,090. That is a design balance. Its shares are nearly those of the unit in the Asia-Pacific region.
+- The cracker does not follow one plant over 35 dated runs either (`plant_cracker_runs`, RC-33.21). The rule was written first.
+  - It beats a copy of the run that set it only in coke. Scaling the activity by the authors' laboratory law for the feed gives 4.9 wt% instead of 5.5 in conversion, against the copy's 2.7.
+  - Seen afterwards: Han and Chung's heats take 246 kJ per kg of oil at these runs, the plant's own balance 531. A riser that agrees with the plant's catalyst to oil takes up 1.8 to
+    2.4 times as much. That does not touch the gasoline, which stays 9.6 wt% too high, with gas 9.5 too low. In 2018, before its rebuild, the plant printed 309, so
+    this may be a sink of heat that the papers do not name.
+  - The coupled card finds the bed of 21 of the 35 runs that set it. The other 14 lie above 1250 K, and it refuses them with 107.
+  - The regenerator by itself is right within 5 K at every run. Coke and catalyst to oil are the plant's calculations, not readings.
+  - Setting the gas and one factor on all heats as well (`plant_cracker_follows`, RC-33.22) brings the bed's miss from 271 K to 23 and gasoline's from 9.7 wt% to 2.7. A copy
+    whose products are scaled by the authors' laboratory law for the feed misses conversion by 2.2 wt% where the card misses by 4.9, gasoline by 1.8 against 2.7, and the bed
+    by 13 K against 23. Coke is the card's: 0.18 against 0.29 for the best copy. A kelvin more at the riser's outlet gives the card about 0.6 wt% more conversion. The plant's authors find 0.12.
 - The card solves that plant when a cooler holds the bed near 953 K, within 0.03 K of SciPy. Without the cooler SciPy finds beds of 1262 and 1409 K. The card's
   search ends at 1250 K, and it refuses with 107 and not with 110, because its riser fails at the cool end of the search first.
 - The outlet of the cracker's point 1 is about 32 K too hot in the model, whichever points are fitted. The paper's temperatures
@@ -1736,9 +1750,11 @@ The limits:
 `scripts/plant/riser_reference.py` solves the riser with SciPy and writes `tests/fixtures/plant/riser_reference.tsv`; `--check`
 compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0002 K at the card's own factors. The limit
 for refusing 107 keeps the difference below 4e-4 of the feed. `scripts/plant/cracker_second_reference.py` does riser and regenerator together for the second
-plant, and `--score` prints them beside the plant and the copy. `scripts/plant/cracker_gas_reference.py` does the same for the gas factor at all plants.
+plant, and `--score` prints them beside the plant and the copy. `scripts/plant/cracker_gas_reference.py` does the same for the gas factor at all plants,
+and `scripts/plant/cracker_runs_reference.py` and `cracker_follows_reference.py` for the 35 runs and all their pairs.
 
     cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker --test plant_cracker_second \
+      --test plant_cracker_runs --test plant_cracker_follows \
       --test plant_amine --test plant_hydrotreater --test plant_reformer --test plant_furnace -- --nocapture
 
 ## Module Charter (L-9)
