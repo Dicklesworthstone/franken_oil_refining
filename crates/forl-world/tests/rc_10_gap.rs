@@ -11,7 +11,7 @@ mod twins;
 use forl_plan::Q;
 use forl_plan::gap::{Account, CAUSES, GapError, Line, Match, Part, Prices, Run, Season, Trade, account, matched};
 use money::desk::season::{Materials, Secret};
-use money::{BOOKED_TOO_HIGH, LARGEST, STOCKS, Settled, budget, prices, settle, worlds};
+use money::{BOOKED_TOO_HIGH, LARGEST, NO_BARGE, Refused, STOCKS, Settled, budget, deliveries, prices, settle, worlds};
 use std::sync::OnceLock;
 use twins::{Actor, Arrangement, Usual, compare, hidden_fields};
 
@@ -25,7 +25,7 @@ fn sum(parts: impl Iterator<Item = Q>) -> Q {
     parts.fold(Q::ZERO, |sum, part| sum.add(part).unwrap())
 }
 
-/// The six worlds after ten days, played once for all tests.
+/// The seven worlds after ten days, played once for all tests.
 fn played() -> &'static [Settled] {
     static PLAYED: OnceLock<Vec<Settled>> = OnceLock::new();
     PLAYED.get_or_init(|| {
@@ -87,7 +87,7 @@ impl Dice {
 }
 
 /// Both ways of splitting the gap add up to it, to the last fraction, and its two ends are what each season earns alone. This holds in
-/// the six worlds at every midnight, and in 300 made-up pairs of seasons that have little in common.
+/// the seven worlds at every midnight, and in 300 made-up pairs of seasons that have little in common.
 #[test]
 fn parts_sum() {
     let check = |account: &Account| {
@@ -323,6 +323,49 @@ fn a_delivery_that_never_left_keeps_its_row() {
     assert_eq!(part(&account, "volume").shapley, q(-70 * 8 - 100 * 10));
 }
 
+/// On day 7 no barge comes. The planned rows of that day carry the refusal, the product leaves later, and the difference is timing and
+/// volume, not price or quality.
+#[test]
+fn a_refused_delivery_has_its_code() {
+    let world = world("no-barge");
+    let day = NO_BARGE as usize;
+    assert!(!world.refused.is_empty() && world.refused.iter().all(|refused| (refused.day, refused.code) == (day, 702)), "{:?}", world.refused);
+    let rows = deliveries(world);
+    for stock in [2, 3] {
+        let met: Vec<_> = rows.iter().filter(|(found, refused)| found.stock == stock && refused.is_some()).collect();
+        assert!(!met.is_empty(), "{}", STOCKS[stock]);
+        for (found, _) in met {
+            assert!(found.mass[0] < 0 && found.day[0] == day, "{found:?}");
+            assert!(found.mass[1] == 0 || found.day[1] > day, "nothing left on that day: {found:?}");
+        }
+    }
+    let due = |found: &Match| found.day[0] == day && found.mass[0] < 0 && (found.mass[1] == 0 || found.day[1] >= day);
+    assert!(rows.iter().all(|(found, refused)| refused.is_none() || due(found)), "{rows:?}");
+    // Every refusal stands in one row, also where a delivery left in parts.
+    let shown: Vec<_> = rows.iter().filter_map(|(_, refused)| *refused).collect();
+    assert_eq!(shown.len(), world.refused.len());
+    assert!(world.refused.iter().all(|refused| shown.contains(refused)), "{shown:?}");
+    // The planner had a full tank in the morning and got rid of it.
+    assert!(world.season.trades.iter().any(|trade| trade.stock == 2 && trade.mass < 0 && trade.day > day));
+    let last = &world.days[DAYS].account;
+    assert_eq!((part(last, "price").shapley, part(last, "quality").shapley), (Q::ZERO, Q::ZERO));
+    assert_ne!(part(last, "timing").shapley, Q::ZERO);
+    // A refused lift that the month's plan did not foresee keeps a row, too.
+    let surprise = Refused { day: 1, stock: 3, mass: -5, code: 702 };
+    let other = Settled { name: "made up", days: vec![], matches: vec![], planned: plan().0, season: plan().0, refused: vec![surprise] };
+    assert_eq!(deliveries(&other), [(Match { stock: 3, mass: [0; 2], day: [1; 2], good: [true; 2] }, Some(surprise))]);
+    let part = |mass, day| Match { stock: 3, mass: [-2, mass], day: [1, day], good: [true; 2] };
+    let split = Settled { matches: vec![part(-2, 2), part(-2, 3)], ..other };
+    assert_eq!(deliveries(&split), [(part(-2, 2), Some(surprise)), (part(-2, 3), None)]);
+}
+
+/// A run without feed that changed a stock is an error of measurement, and it may not vanish.
+#[test]
+fn a_run_without_feed_changes_nothing() {
+    assert_eq!(Run::measured(0, &[0, 0]).unwrap().change, [Q::ZERO; 2]);
+    assert!(matches!(Run::measured(0, &[0, 7]), Err(GapError::NoFeed(1))));
+}
+
 /// A stock without a price refuses, even if it is empty. So does a season that holds something outside the list.
 #[test]
 fn a_stock_without_a_value_refuses() {
@@ -374,7 +417,7 @@ fn each_world_shows_its_cause() {
         for day in &world.days {
             assert!(day.unweighed.iter().all(|rest| rest.abs() <= 5), "{} day {}: {:?}", world.name, day.day, day.unweighed);
         }
-        assert!(world.refused.is_empty(), "{:?}", world.refused);
+        assert_eq!(world.refused.is_empty(), world.name != "no-barge", "{:?}", world.refused);
     }
     let last = |name: &str| &world(name).days[DAYS].account;
     let shares = |name: &str| CAUSES.map(|cause| part(last(name), cause).shapley);

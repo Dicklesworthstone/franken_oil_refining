@@ -416,6 +416,7 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
         ("rate", Still(MOVES)),
         ("shipped", Hidden),
         ("loaded", Hidden),
+        ("closed", Still("a barge comes on every day of this month")),
     ]),
     ("Controls", &[
         ("mode", Still(MOVES)),
@@ -539,7 +540,7 @@ impl Usual {
         Ok(Self { arrangement, actor, leak, month, gauges })
     }
     pub fn twin(&self, m: &Materials, hidden: Vec<i64>, most: usize) -> Result<Month, String> {
-        month(m, &Secret { hidden, gauges: self.gauges.clone(), leak: self.leak }, self.actor, most)
+        month(m, &Secret { hidden, gauges: self.gauges.clone(), leak: self.leak, closed: Vec::new() }, self.actor, most)
     }
 
     /// The fewest hidden numbers that still show at `there`: halve the set while a half shows, then drop one at a time.

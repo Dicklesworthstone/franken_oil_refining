@@ -6,14 +6,14 @@
 mod desk;
 
 use desk::season::{
-    BUDGET, DAY_NS, FULL_RATE, Gauges, HOUR_NS, Materials, Secret, card, mass, planner, scheduler, season,
+    BUDGET, DAY_NS, FULL_RATE, Gauges, HOUR_NS, Materials, Secret, card, channel, mass, opening_of, planner, scheduler, season,
 };
-use desk::{Book, Manager, Mode, Plan, Proposal, Solver, Today, exact, play, runner};
-use forl_gym_contract::observation_types::SimTimeNs;
+use desk::{Book, Manager, Mode, Plan, Proposal, Solver, Today, exact, opened, play, runner};
+use forl_gym_contract::observation_types::{AccessClass, SimTimeNs};
 use forl_gym_contract::{ActorPort, AgentMove, BranchId, StandingOrderOp, WorldRunner};
 use forl_plan::Q;
 use forl_plan::horizon::Horizon;
-use forl_world::provisional::Verdict;
+use forl_world::provisional::{ProvisionalRunner, Verdict};
 use std::sync::Arc;
 
 fn severe(per_mille: i64) -> Secret {
@@ -236,6 +236,51 @@ fn a_plan_after_the_fallback() {
     assert!(manager.midnights[8].expected.is_some());
 }
 
+/// The scheduler may not read tank 3, so its port refuses every lift that cites the gauge there. The lift from tank 4 goes out under the
+/// same number, and its answer is its own.
+#[test]
+fn a_refused_move_keeps_its_refusal() {
+    let m = Materials::new();
+    let book = Book::month(1);
+    let mut world = ProvisionalRunner::new(|id| {
+        let mut opening = opened(&m, &severe(0), id)?;
+        opening.channels.iter_mut().find(|known| known.channel == channel(3))?.access = AccessClass::SeatRestricted([planner()].into());
+        Some(opening)
+    });
+    let mut manager = Manager::new(&book, exact());
+    play(&mut world, &mut manager, 6).unwrap();
+    let lifts = |stock| manager.sent.iter().filter(move |sent| sent.lift.is_some_and(|(from, _)| from == stock)).collect::<Vec<_>>();
+    let (product, residue) = (lifts(2), lifts(3));
+    assert!(product.iter().all(|sent| matches!(sent.verdict, Some(Verdict::Refused { code: 510, .. }))), "{product:?}");
+    assert!(residue.iter().all(|sent| matches!(sent.verdict, Some(Verdict::Applied(_)))), "{residue:?}");
+    assert!(product.iter().any(|one| residue.iter().any(|other| (one.day, one.index) == (other.day, other.index))), "one day has both");
+}
+
+/// The scope takes no order that a plan needs, so the world refuses them all. None was ever installed, so none is ever replaced.
+#[test]
+fn a_refused_order_is_not_replaced() {
+    let m = Materials::new();
+    let book = Book::month(1);
+    let mut world = ProvisionalRunner::new(|id| opening_of(&m, id, &severe(0)));
+    let mut manager = Manager::new(&book, exact());
+    world.open(&season(), BranchId(0)).unwrap();
+    let mut orders = 0;
+    while orders < 4 {
+        world.advance_to_next_wake(&BUDGET).unwrap();
+        let mut ports = world.ports().unwrap();
+        manager.turn(&mut ports).unwrap();
+        for mv in ports.iter().flat_map(|port| port.moves()) {
+            if let AgentMove::Order(order) = mv {
+                assert!(matches!(order, StandingOrderOp::Install(_)), "{order:?}");
+                orders += 1;
+            }
+        }
+        world.answer(ports).unwrap();
+    }
+    let told: Vec<_> = manager.sent.iter().filter(|sent| sent.seat == planner() && sent.day < 3).collect();
+    assert!(told.len() == 3 && told.iter().all(|sent| matches!(sent.verdict, Some(Verdict::Refused { .. }))), "{told:?}");
+}
+
 /// The gauges are not read at midnight of day 1. The message still has the reading of the evening before, and nobody takes it for a new
 /// one: nothing is sent, nothing is expected, and the next reading brings a new plan. Without any gauge there is never a plan.
 #[test]
@@ -261,9 +306,9 @@ fn a_silent_gauge_is_not_an_empty_tank() {
 }
 
 /// Product that is on hand on day 1 brings a hundred times its price, and there is room for 758,500 mg of it. A plan counts yields in
-/// thousandths, so a thousand grams of oil make 760,000 as naphtha and 757,000 as distillate. Oil costs nothing and residue brings
-/// money, so the plan runs all thousand, half of it in each mode. An order runs one mode, so that plan is not played on: day 1 has a new
-/// one, and no gauge had to object.
+/// thousandths, so a thousand grams of oil make 760,000 as naphtha and 757,000 as distillate. Nothing sells after day 1, so oil that is
+/// saved for later is worth nothing, and residue brings money until then: the plan runs all thousand, half of it in each mode. An order
+/// runs one mode, so that plan is not played on: day 1 has a new one, and no gauge had to object.
 #[test]
 fn a_day_in_two_modes_is_not_played_on() {
     let m = Materials::new();
@@ -271,6 +316,7 @@ fn a_day_in_two_modes_is_not_played_on() {
     (book.most_run, book.full[2]) = (1_000_000, 758_500 + book.spare[2]);
     book.prices.iter_mut().for_each(|day| (day[0], day[1]) = (0, 0));
     book.prices[1][2] *= 100;
+    book.prices[2..].fill([0; 4]);
     let mut manager = Manager::new(&book, exact());
     play(&mut runner(&m, severe(0)), &mut manager, 3).unwrap();
     let [first, second, ..] = &manager.midnights[..] else { panic!() };
@@ -383,5 +429,5 @@ fn a_lift_takes_what_is_there() {
     let [enough, too_much, nothing, wrong] = verdicts;
     assert!([enough, too_much, nothing].iter().all(|verdict| matches!(verdict, Verdict::Applied(_))));
     let Verdict::Refused { code, reason, .. } = wrong else { panic!("tank 1 is not for sale: {wrong:?}") };
-    assert_eq!((code, reason.as_str()), (702, "a lift takes from tank 3 or 4"));
+    assert_eq!((code, reason.as_str()), (702, "a lift takes from tank 3 or 4, on a day with a barge"));
 }

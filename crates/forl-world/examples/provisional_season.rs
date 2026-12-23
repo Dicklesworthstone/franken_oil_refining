@@ -184,11 +184,13 @@ pub struct Secret {
     pub hidden: Vec<i64>,
     pub gauges: Gauges,
     pub leak: Option<Leak>,
+    /// Days on which no barge comes, so that no lift leaves.
+    pub closed: Vec<i64>,
 }
 impl Secret {
     /// The usual month.
     pub fn usual() -> Self {
-        Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None }
+        Self { hidden: knobs().iter().map(|knob| knob.usual).collect(), gauges: Gauges::True, leak: None, closed: Vec::new() }
     }
     fn get(&self, name: &str) -> i64 {
         self.hidden[Self::place(name)]
@@ -251,6 +253,7 @@ pub struct Control<'a> {
     pub rate: u64,
     pub shipped: Elements,
     pub loaded: Vec<Loaded>,
+    closed: Arc<[i64]>,
 }
 
 impl<'a> Control<'a> {
@@ -270,6 +273,7 @@ impl<'a> Control<'a> {
             out.field(&[note.tank, note.on_grade.into()]);
             out.field(&note.mass_fg.to_le_bytes());
         }
+        self.closed.iter().for_each(|day| out.field(&day.to_le_bytes()));
         Digest32::of("forl.provisional-season.control.v1", &out.into_bytes())
     }
     fn set_rate(&mut self, rate: u64) -> Result<OperationalEffect, MoveFailure<DriverError>> {
@@ -299,7 +303,7 @@ impl<'a> Control<'a> {
         number: u8,
         milligrams: u64,
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
-        if !(3..=4).contains(&number) {
+        if !(3..=4).contains(&number) || self.closed.contains(&(state.now().0 / DAY_NS)) {
             return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
         }
         let stock = mass(state, number);
@@ -572,7 +576,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         let rule = match (action, refusal) {
             (_, DecisionRefusal::AccessDenied) => "another role decides this".to_owned(),
             (Action::Rate(_), _) => format!("the unit runs at {} umol of oil an hour at most", 2 * FULL_RATE),
-            (Action::Lift { .. }, _) => "a lift takes from tank 3 or 4".to_owned(),
+            (Action::Lift { .. }, _) => "a lift takes from tank 3 or 4, on a day with a barge".to_owned(),
             (Action::Ship { .. }, _) => "a ship takes one to four quarters of tank 3 or 4, if it holds anything".to_owned(),
             _ => "the plant refuses this".to_owned(),
         };
@@ -831,7 +835,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
         world: WorldId::parse("provisional-season").unwrap(),
         state,
         plant,
-        control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none(), loaded: Vec::new() },
+        control: Control { m, controls, rate: FULL_RATE, shipped: Elements::none(), loaded: Vec::new(), closed: secret.closed.clone().into() },
         channels,
         roles: vec!["Planner".into(), "Scheduler".into()],
         seats: vec![

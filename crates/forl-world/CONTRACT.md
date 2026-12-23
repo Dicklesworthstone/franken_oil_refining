@@ -1566,8 +1566,10 @@ Not done here: fitting the table to readings (BD-147). A table that is wrong sta
 - Trades count at the price of their day, stock at the price of its own midnight. The unit's off-gas has a price of zero. A stock that
   has no price, in a tank or in a unit, refuses the season and is named.
 - Product is on grade if naphtha or distillate is 65% of its weight. Otherwise it brings four fifths. The planner is not told.
-- `forl_plan::gap` splits the difference into price, yield, volume, timing and quality. Six worlds show that a planted cause comes out where
-  it was planted: the book is right, its table is wrong, the unit is another one, the market is, a cargo is two days late, and all at once.
+- `forl_plan::gap` splits the difference into price, yield, volume, timing and quality. Seven worlds show that a planted cause comes out
+  where it was planted: the book is right, its table is wrong, the unit is another one, the market is, a cargo is two days late, no barge
+  comes on a day, and all but that at once.
+- A planned delivery that the world refused keeps its row, with the day, the mass and the code of the refusal.
 - `provisional_twins managed` lets the planner play the twins of RC-09.3.
 
 The prices, the grade rule and the yields are made up, so the sizes of these gaps say nothing about a real refinery.

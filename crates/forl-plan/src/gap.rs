@@ -71,7 +71,13 @@ pub struct Run {
 
 impl Run {
     /// A run that was measured: by how much it changed each stock in all.
-    pub fn measured(feed: i128, changed: &[i128]) -> Result<Self, Arithmetic> {
+    /// Without feed there is no part of it to state, so nothing may change.
+    pub fn measured(feed: i128, changed: &[i128]) -> Result<Self, GapError> {
+        if feed == 0
+            && let Some(stock) = changed.iter().position(|&mass| mass != 0)
+        {
+            return Err(GapError::NoFeed(stock));
+        }
         let part = |&mass: &i128| match feed {
             0 => Ok(Q::ZERO),
             _ => Q::new(mass, feed),
@@ -100,6 +106,8 @@ pub enum GapError {
     Shape,
     /// No value line for this stock.
     NoValue(usize),
+    /// This stock changed in a run without any feed.
+    NoFeed(usize),
     /// A day without a price table.
     NoPrice { day: usize },
     /// A denominator past the declared size.

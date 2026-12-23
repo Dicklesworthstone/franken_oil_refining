@@ -12,7 +12,7 @@
 #   It passes if every day has a plan that the checker accepted, every move was applied or refused with a code, no reading contradicts a
 #   plan in the first plant, and one does in the second, where it brings a new plan and withdraws the rest of the old one.
 #
-# gap plays DAYS (30) in six worlds and splits the difference between the plan and the month into five causes. Writes gap.csv (one row for
+# gap plays DAYS (30) in seven worlds and splits the difference between the plan and the month into five causes. Writes gap.csv (one row for
 # each world, midnight and cause), stocks.csv (what each stock is worth) and deliveries.csv (each delivery as planned and as it came).
 #   It passes if the parts add up exactly in every order, every stock has a price, the notes agree with the tanks, and each world shows the
 #   cause that was planted in it.
@@ -122,6 +122,9 @@ def gap():
             "wrong-table": share["price"] == share["quality"] == 0 and share["yield"] < -abs(share["volume"]) - abs(share["timing"]),
             "another-unit": share["price"] == 0 and share["yield"] > 0 > share["quality"],
             "another-market": share["quality"] == 0 and abs(share["price"]) > 10 * max(abs(share[c]) for c in causes[1:]),
+            # Up to day 7 the world without a barge is the usual one.
+            "no-barge": share["price"] == share["quality"] == 0
+            and (number <= 7 or {row["stock"] for row in deliveries if row["code"] == "702" and int(row["planned_mg"]) < 0} == {"product", "residue"}),
             "late-cargo": share["price"] == share["quality"] == 0
             and any(row["stock"] == "oil" and row["planned_day"] and row["actual_day"] and int(row["actual_day"]) - int(row["planned_day"]) == 2 for row in deliveries),
             "all-at-once": all(share.values()),
@@ -137,9 +140,11 @@ def gap():
             "the notes agree with the tanks": all(int(row["largest_unweighed_mg"]) <= 30 for row in rows),
             "a price for every stock": len(stocks) == 10 and all(row["closing_price"] for row in stocks),
             "deliveries": bool(deliveries),
+            "a code only where a lift was refused": all(bool(row["code"]) == (row["refused_day"] == "7") for row in deliveries)
+            and (world == "no-barge" or not any(row["code"] for row in deliveries)),
             "the planted cause shows": shows[world],
         })
-    check("worlds", {"six of them": len(worlds) == 6})
+    check("worlds", {"seven of them": len(worlds) == 7})
 
 
 def twins():

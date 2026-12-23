@@ -62,6 +62,8 @@ optimization gate, and no production schema is frozen.
   opening stock. A stock without a price refuses, even if it is empty.
 - The parts of a gap add up to it exactly, in the declared order and as the mean over
   all orders. A part whose sign depends on the order says so.
+- A measured run without feed changes no stock, or it refuses. Its changes would
+  otherwise vanish from the season.
 - Sales are matched first in, first out. What one side lacks has no mass there and
   takes the other's day and grade, so a delivery that never left keeps its row.
 - Only stocks cross from one horizon window to the next. An order belongs to the

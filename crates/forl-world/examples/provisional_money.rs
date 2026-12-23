@@ -1,8 +1,9 @@
 //! The month in money (RC-10.2): what it earned, what the plan said, and which of five causes made the difference.
 //!
-//! `provisional_money gap [DAYS]` plays DAYS (30) once in each of six worlds. In the first everything is as the manager's book says. In the
-//! next four one thing is not: its yield table, the unit, the market, or a cargo's day. In the last all four are wrong at once. Prints a row for
-//! each cause at each midnight, one for each stock at the start and the close, and one for each delivery.
+//! `provisional_money gap [DAYS]` plays DAYS (30) once in each of seven worlds. In the first everything is as the manager's book says. In
+//! the next five one thing is not: its yield table, the unit, the market, a cargo's day, or the barge of one day. In the last the first four of
+//! these are wrong at once. Prints a row for each cause at each midnight, one for each stock at the start and the close, and one for each
+//! delivery, with the code if the world refused it.
 //!
 //! The plan is made before the season opens: the manager's own planner plays the book against itself, five days at a time. The season is
 //! settled from delivery notes and from what the unit did to the tanks, each weighed to the milligram, at a price table that was frozen before.
@@ -38,6 +39,9 @@ pub struct World {
 /// The table's error in the worlds where it is wrong: this many parts of the oil are booked as product and come out as residue.
 pub const BOOKED_TOO_HIGH: i128 = 200;
 
+/// The day on which one world has no barge. The plan ships from both tanks on it.
+pub const NO_BARGE: i64 = 7;
+
 pub fn worlds() -> Vec<World> {
     let told = || World {
         name: "as-told",
@@ -57,6 +61,7 @@ pub fn worlds() -> Vec<World> {
         World { name: "another-unit", secret: severe(Secret::usual()), ..told() },
         World { name: "another-market", market: Book::month(2).prices, ..told() },
         World { name: "late-cargo", secret: late(Secret::usual()), ..told() },
+        World { name: "no-barge", secret: Secret { closed: vec![NO_BARGE], ..Secret::usual() }, ..told() },
         World {
             name: "all-at-once",
             secret: late(severe(Secret::usual())),
@@ -189,8 +194,36 @@ pub struct Settled {
     pub matches: Vec<Match>,
     pub planned: Season,
     pub season: Season,
-    /// Planned lifts that the world refused: the day, the stock, the mass and the code.
-    pub refused: Vec<(usize, String, u16)>,
+    pub refused: Vec<Refused>,
+}
+
+/// A lift that the world refused. The mass counts down, like that of a sale.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Refused {
+    pub day: usize,
+    pub stock: usize,
+    pub mass: i128,
+    pub code: u16,
+}
+
+/// Each delivery as planned and as it came, with the refusal that it met on its planned day, unless it had left before. A refused lift that
+/// the month's plan did not foresee has a row of its own, without a mass on either side. A lift is refused whole and stands in one row, also
+/// where the planned delivery left in parts later, so the refused masses can be added up.
+pub fn deliveries(world: &Settled) -> Vec<(Match, Option<Refused>)> {
+    let mut left = world.refused.clone();
+    let mut rows = Vec::new();
+    for &found in &world.matches {
+        let met = left.iter().position(|refused| {
+            let due = found.mass[0] != 0 && (found.day[0], found.stock) == (refused.day, refused.stock);
+            due && (found.mass[1] == 0 || found.day[1] > refused.day)
+        });
+        rows.push((found, met.map(|at| left.remove(at))));
+    }
+    let alone = |refused: Refused| {
+        (Match { stock: refused.stock, mass: [0; 2], day: [refused.day; 2], good: [true; 2] }, Some(refused))
+    };
+    rows.extend(left.into_iter().map(alone));
+    rows
 }
 
 /// Play a world and settle it at every midnight.
@@ -216,8 +249,8 @@ pub fn settle(m: &Materials, world: &World, days: usize) -> Result<Settled, Stri
         let noted = season.closing().map_err(|error| format!("{error:?}"))?;
         settled.push(Day { day, account, unweighed: [0, 1, 2, 3, 4].map(|k| held[k] - noted[k].round_even()) });
     }
-    let refused = manager.sent.iter().filter_map(|sent| match &sent.verdict {
-        Some(Verdict::Refused { code, .. }) => Some((sent.day, sent.what.clone(), *code)),
+    let refused = manager.sent.iter().filter_map(|sent| match (sent.lift, &sent.verdict) {
+        (Some((stock, mass)), Some(Verdict::Refused { code, .. })) => Some(Refused { day: sent.day, stock, mass: -mass, code: *code }),
         _ => None,
     });
     let (planned, season) = (plans[days].clone(), seasons.pop().ok_or("no midnight")?.0);
@@ -294,17 +327,21 @@ fn main() -> Result<(), String> {
         }
     }
     println!("# file deliveries.csv");
-    println!("world,stock,planned_mg,actual_mg,planned_day,actual_day,on_grade,code");
+    println!("world,stock,planned_mg,actual_mg,planned_day,actual_day,on_grade,refused_day,refused_mg,code");
     for world in &settled {
-        for found in &world.matches {
+        for (found, refused) in deliveries(world) {
             let day = |side: usize| if found.mass[side] == 0 { String::new() } else { found.day[side].to_string() };
             println!(
-                "{},{},{},{},{},{},{},",
-                world.name, STOCKS[found.stock], found.mass[0], found.mass[1], day(0), day(1), found.good[1]
+                "{},{},{},{},{},{},{},{}",
+                world.name,
+                STOCKS[found.stock],
+                found.mass[0],
+                found.mass[1],
+                day(0),
+                day(1),
+                found.good[1],
+                refused.map_or(",,".into(), |refused| format!("{},{},{}", refused.day, refused.mass, refused.code))
             );
-        }
-        for (day, what, code) in &world.refused {
-            println!("{},\"{what}\",,0,{day},,,{code}", world.name);
         }
     }
     Ok(())

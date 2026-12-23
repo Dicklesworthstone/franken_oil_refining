@@ -17,16 +17,16 @@ use forl_gym_contract::policy::{
     ActionKind, BoundedAction, CmpOp, Comparison, Guard, GuardAction, IrCost, PolicyIr, StandingOrder,
 };
 use forl_gym_contract::{
-    ActorPort, ActuatorRef, AgentMove, BranchId, StandingOrderId, StandingOrderOp, WakeTrigger, WorldRunner,
+    ActorPort, ActuatorRef, AgentMove, BranchId, SeasonId, StandingOrderId, StandingOrderOp, WakeTrigger, WorldRunner,
 };
 use forl_opt::check::{Certificate, check};
 use forl_opt::horizon::plan;
 use forl_plan::Q;
 use forl_plan::horizon::{Activity, Day, Horizon, Offer, Stock, Yield, Yields};
-use forl_world::provisional::{ProvisionalRunner, SeatPort, Verdict, WakeMessage, observation_token};
+use forl_world::provisional::{Opening, ProvisionalRunner, SeatPort, Verdict, WakeMessage, observation_token};
 use season::{
-    BUDGET, CARGOES, DAY_NS, FULL_RATE, HOUR_NS, Materials, Runner, Secret, USUAL_OIL, abstain, card, channel, channel_ref,
-    fallback, limits, opening_of, planner, scheduler, throughput,
+    BUDGET, CARGOES, DAY_NS, FULL_RATE, HOUR_NS, Materials, Plant, Runner, Secret, USUAL_OIL, abstain, card, channel,
+    channel_ref, fallback, limits, opening_of, planner, scheduler, throughput,
 };
 
 /// Days that a plan looks ahead. RC-32 chose this window.
@@ -318,6 +318,8 @@ pub struct Sent {
     pub at: SimTimeNs,
     pub index: u32,
     pub what: String,
+    /// The stock that a lift takes from, and the mass.
+    pub lift: Option<(usize, i128)>,
     pub verdict: Option<Verdict>,
 }
 
@@ -363,7 +365,10 @@ impl<'b> Manager<'b> {
     pub fn hear(&mut self, ports: &[SeatPort]) {
         for message in ports.iter().map(SeatPort::message) {
             for answer in &message.answers {
-                let own = |sent: &&mut Sent| sent.seat == *message.wake.seat() && (sent.at, sent.index) == (answer.at, answer.index);
+                // A move that its port refused was never sent on. The next one has its number, and this answer is about that one.
+                let own = |sent: &&mut Sent| {
+                    sent.verdict.is_none() && sent.seat == *message.wake.seat() && (sent.at, sent.index) == (answer.at, answer.index)
+                };
                 let Some(sent) = self.sent.iter_mut().find(own) else { continue };
                 sent.verdict = Some(answer.verdict.clone());
                 if sent.seat == planner()
@@ -421,17 +426,17 @@ impl<'b> Manager<'b> {
             let lift = [0, 1].map(|k| today.lift[k].min(note.stocks[PRODUCT + k]));
             self.expected = Some((day + 1, self.after(day, note.stocks, recipe, lift)));
             let what = format!("run {} at {}", ["naphtha", "distillate"][recipe.mode], recipe.rate);
-            let mut moves = vec![(planner(), what, self.order(&tag, at, recipe))];
+            let mut moves = vec![(planner(), what, None, self.order(&tag, at, recipe))];
             for (k, mass) in lift.into_iter().enumerate().filter(|(_, mass)| *mass > 0) {
                 let tank = [3, 4][k];
                 let bytes = [&[tank][..], &(mass as u64).to_le_bytes()].concat();
                 let cite = &note.observations[PRODUCT + k];
                 let mut lift = card(scheduler(), at, "lift", bytes, &[cite]);
                 lift.id = forl_gym_contract::CardId::parse(&format!("plan-{tag}-d{day:02}-tank-{tank}")).unwrap();
-                moves.push((scheduler(), format!("lift {mass} mg from tank {tank}"), AgentMove::Decide(lift)));
+                moves.push((scheduler(), format!("lift {mass} mg from tank {tank}"), Some((PRODUCT + k, mass)), AgentMove::Decide(lift)));
             }
-            for (seat, what, mv) in moves {
-                self.send(ports, day, &seat, what, mv);
+            for (seat, what, lift, mv) in moves {
+                self.send(ports, day, &seat, what, lift, mv);
             }
         }
         self.midnights.push(note);
@@ -535,7 +540,7 @@ impl<'b> Manager<'b> {
         })
     }
 
-    fn send(&mut self, ports: &mut [SeatPort], day: usize, seat: &SeatId, what: String, mv: AgentMove) {
+    fn send(&mut self, ports: &mut [SeatPort], day: usize, seat: &SeatId, what: String, lift: Option<(usize, i128)>, mv: AgentMove) {
         let Some(port) = ports.iter_mut().find(|port| port.message().wake.seat() == seat) else { return };
         let at = port.message().wake.at();
         let index = port.moves().len() as u32;
@@ -544,19 +549,21 @@ impl<'b> Manager<'b> {
             subcase: refusal.subcase().map(Into::into),
             reason: refusal.what().into(),
         });
-        self.sent.push(Sent { day, seat: seat.clone(), at, index, what, verdict: refused });
+        self.sent.push(Sent { day, seat: seat.clone(), at, index, what, lift, verdict: refused });
     }
 }
 
-/// The season with the actions that a plan needs in its scope.
+/// The season as it opens, with the actions that a plan needs in its scope.
+pub fn opened<'a>(m: &'a Materials, secret: &Secret, id: &SeasonId) -> Option<Opening<'a, Plant<'a>>> {
+    let mut opening = opening_of(m, id, secret)?;
+    let rates = || (0..=TOP_RATE / STEP).map(|step| step * STEP);
+    opening.scopes[0].scope.definition.actions =
+        [0, 1].into_iter().flat_map(|mode| rates().map(move |rate| Recipe { mode, rate }.action())).collect();
+    Some(opening)
+}
+
 pub fn runner(m: &Materials, secret: Secret) -> Runner<'_> {
-    ProvisionalRunner::new(move |id| {
-        let mut opening = opening_of(m, id, &secret)?;
-        let rates = || (0..=TOP_RATE / STEP).map(|step| step * STEP);
-        opening.scopes[0].scope.definition.actions =
-            [0, 1].into_iter().flat_map(|mode| rates().map(move |rate| Recipe { mode, rate }.action())).collect();
-        Some(opening)
-    })
+    ProvisionalRunner::new(move |id| opened(m, &secret, id))
 }
 
 /// Let the manager play until it has heard what became of the moves of the last day.
