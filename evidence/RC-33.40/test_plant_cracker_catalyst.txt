@@ -1,0 +1,52 @@
+# command: cargo test -p forl-unitops --test plant_cracker_catalyst
+# revision: 775561f190a84a125defeac41f169f622cf6b983; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 28.23s
+     Running tests/plant_cracker_catalyst.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/8f73bc3ccac9999c/out/plant_cracker_catalyst-8f73bc3ccac9999c)
+
+running 3 tests
+test forls_card_gives_the_posted_forecast ... number law catalyst_circulation 28.6089 28.6097
+number law steam 50.0060 49.9977
+number law flue_gas_wet 145.9932 145.9932
+number law flue_gas_dry 137.5157 137.5157
+number least_hydrogen catalyst_circulation 27.5365 27.5373
+number least_hydrogen steam 48.3752 48.3673
+number least_hydrogen flue_gas_wet 141.0056 141.0056
+number least_hydrogen flue_gas_dry 134.7516 134.7516
+number most_hydrogen catalyst_circulation 29.9494 29.9503
+number most_hydrogen steam 52.0444 52.0357
+number most_hydrogen flue_gas_wet 152.2278 152.2278
+number most_hydrogen flue_gas_dry 140.9708 140.9708
+number half_monoxide catalyst_circulation 20.1606 20.1611
+number half_monoxide steam 99.3618 99.3585
+number half_monoxide flue_gas_wet 146.2282 146.2282
+number half_monoxide flue_gas_dry 137.7507 137.7507
+number no_loss catalyst_circulation 29.0437 29.0445
+number no_loss steam 50.0060 49.9977
+number no_loss flue_gas_wet 145.9932 145.9932
+number no_loss flue_gas_dry 137.5157 137.5157
+verdict most_apart_percent 0.0168
+ok
+test monoxide_explains_the_direction_and_not_the_amount ... verdict monoxide_per_dioxide 0.6773
+verdict steam_with_it 88.752
+verdict steam_with_it_miss_percent 26.79
+verdict heat_without_a_place_percent 8.49
+ok
+test the_forecast_fails_for_catalyst_and_steam ... verdict catalyst_miss_percent 30.04
+verdict steam_miss_percent -28.56
+verdict rival_burgas_miss_percent 60.50
+verdict rival_scaled_miss_percent 34.64
+verdict flue_gas_miss_percent 1.38
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.23s
+

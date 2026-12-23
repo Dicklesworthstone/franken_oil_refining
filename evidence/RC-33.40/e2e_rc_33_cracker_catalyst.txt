@@ -1,0 +1,45 @@
+# command: scripts/e2e/rc_33_cracker_catalyst.sh OUT
+# revision: 775561f190a84a125defeac41f169f622cf6b983; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 digest ok 66bb9d7a305d3a69385512b1dbda7be52b32d96d4e2366bee711d96864346e1f
+2 second ok
+    22 numbers calculated again, all the same
+3 score  ok
+    law              catalyst_circulation     28.609 printed   22.000 miss  +30.04 %
+    law              steam                    50.006 printed   70.000 miss  -28.56 %
+    rival_burgas     catalyst_circulation     35.311 printed   22.000 miss  +60.50 %
+    rival_scaled     catalyst_circulation     29.622 printed   22.000 miss  +34.64 %
+    least_hydrogen   catalyst_circulation     27.536 printed   22.000 miss  +25.17 %
+    least_hydrogen   steam                    48.375 printed   70.000 miss  -30.89 %
+    most_hydrogen    catalyst_circulation     29.949 printed   22.000 miss  +36.13 %
+    most_hydrogen    steam                    52.044 printed   70.000 miss  -25.65 %
+    half_monoxide    catalyst_circulation     20.161 printed   22.000 miss   -8.36 %
+    half_monoxide    steam                    99.362 printed   70.000 miss  +41.95 %
+    no_loss          catalyst_circulation     29.044 printed   22.000 miss  +32.02 %
+    no_loss          steam                    50.006 printed   70.000 miss  -28.56 %
+    monoxide per dioxide that gives 22 t/min  0.6772
+    steam with it, t/h  88.753  miss +26.79 %
+    coke, burned to the end     +132.207 MW
+    hot coke and air             +10.427 MW
+    catalyst, printed            -75.900 MW
+    steam, printed               -41.873 MW
+    gas behind the boiler        -12.142 MW
+    loss of the bed, assumed      -1.500 MW
+    left over                    +11.218 MW, 8.49 % of the coke's heat
+    coke on the catalyst, printed  0.947 wt%
+4 test   ok
+    running 3 tests
+    verdict most_apart_percent 0.0168
+    ok
+    test monoxide_explains_the_direction_and_not_the_amount ... verdict monoxide_per_dioxide 0.6773
+    verdict steam_with_it 88.752
+    verdict steam_with_it_miss_percent 26.79
+    verdict heat_without_a_place_percent 8.49
+    ok
+    test the_forecast_fails_for_catalyst_and_steam ... verdict catalyst_miss_percent 30.04
+    verdict steam_miss_percent -28.56
+    verdict rival_burgas_miss_percent 60.50
+    verdict rival_scaled_miss_percent 34.64
+    verdict flue_gas_miss_percent 1.38
+    ok
+    test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.64s
+# exit: 0

@@ -1,0 +1,22 @@
+law              catalyst_circulation     28.609 printed   22.000 miss  +30.04 %
+law              steam                    50.006 printed   70.000 miss  -28.56 %
+rival_burgas     catalyst_circulation     35.311 printed   22.000 miss  +60.50 %
+rival_scaled     catalyst_circulation     29.622 printed   22.000 miss  +34.64 %
+least_hydrogen   catalyst_circulation     27.536 printed   22.000 miss  +25.17 %
+least_hydrogen   steam                    48.375 printed   70.000 miss  -30.89 %
+most_hydrogen    catalyst_circulation     29.949 printed   22.000 miss  +36.13 %
+most_hydrogen    steam                    52.044 printed   70.000 miss  -25.65 %
+half_monoxide    catalyst_circulation     20.161 printed   22.000 miss   -8.36 %
+half_monoxide    steam                    99.362 printed   70.000 miss  +41.95 %
+no_loss          catalyst_circulation     29.044 printed   22.000 miss  +32.02 %
+no_loss          steam                    50.006 printed   70.000 miss  -28.56 %
+monoxide per dioxide that gives 22 t/min  0.6772
+steam with it, t/h  88.753  miss +26.79 %
+coke, burned to the end     +132.207 MW
+hot coke and air             +10.427 MW
+catalyst, printed            -75.900 MW
+steam, printed               -41.873 MW
+gas behind the boiler        -12.142 MW
+loss of the bed, assumed      -1.500 MW
+left over                    +11.218 MW, 8.49 % of the coke's heat
+coke on the catalyst, printed  0.947 wt%

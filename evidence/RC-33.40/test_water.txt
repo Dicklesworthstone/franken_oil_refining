@@ -1,0 +1,21 @@
+# command: cargo test -p forl-thermo-bridge --test water
+# revision: 775561f190a84a125defeac41f169f622cf6b983; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.16s
+     Running tests/water.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/087f76d7039700da/out/water-087f76d7039700da)
+
+running 6 tests
+test ice_and_the_critical_point_are_refused ... ok
+test saturated_water_has_the_values_its_source_prints ... ok
+test steam_begins_where_water_boils ... 300 K: IF97 less SR1-86 -164 J/kg
+373.15 K: IF97 less SR1-86 -174 J/kg
+450 K: IF97 less SR1-86 56 J/kg
+523 K: IF97 less SR1-86 396 J/kg
+600 K: IF97 less SR1-86 1329 J/kg
+ok
+test steam_has_the_enthalpies_its_source_prints ... ok
+test the_boiling_point_inverts_the_vapor_pressure ... ok
+test water_and_the_dense_fluid_are_no_steam ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,34 @@
+{"ts": "2026-12-23T22:54:08+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-23T22:54:10+00:00", "step": 2, "check": "second", "ok": true, "seconds": 2.3}
+{"ts": "2026-12-23T22:54:11+00:00", "step": 3, "check": "score", "ok": true, "seconds": 0.7}
+{"ts": "2026-12-23T22:55:15+00:00", "step": 4, "check": "test", "ok": true, "seconds": 64.3}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/law", "quantity": "catalyst_circulation", "printed": 22.0, "forecast": 28.6097, "second": 28.6089, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/law", "quantity": "steam", "printed": 70.0, "forecast": 49.9977, "second": 50.006, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/law", "quantity": "flue_gas_wet", "printed": 144.0, "forecast": 145.9932, "second": 145.9932, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/law", "quantity": "flue_gas_dry", "printed": null, "forecast": 137.5157, "second": 137.5157, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/least_hydrogen", "quantity": "catalyst_circulation", "printed": 22.0, "forecast": 27.5373, "second": 27.5365, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/least_hydrogen", "quantity": "steam", "printed": 70.0, "forecast": 48.3673, "second": 48.3752, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/least_hydrogen", "quantity": "flue_gas_wet", "printed": 144.0, "forecast": 141.0056, "second": 141.0056, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/least_hydrogen", "quantity": "flue_gas_dry", "printed": null, "forecast": 134.7516, "second": 134.7516, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/most_hydrogen", "quantity": "catalyst_circulation", "printed": 22.0, "forecast": 29.9503, "second": 29.9494, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/most_hydrogen", "quantity": "steam", "printed": 70.0, "forecast": 52.0357, "second": 52.0444, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/most_hydrogen", "quantity": "flue_gas_wet", "printed": 144.0, "forecast": 152.2278, "second": 152.2278, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/most_hydrogen", "quantity": "flue_gas_dry", "printed": null, "forecast": 140.9708, "second": 140.9708, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/half_monoxide", "quantity": "catalyst_circulation", "printed": 22.0, "forecast": 20.1611, "second": 20.1606, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/half_monoxide", "quantity": "steam", "printed": 70.0, "forecast": 99.3585, "second": 99.3618, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/half_monoxide", "quantity": "flue_gas_wet", "printed": 144.0, "forecast": 146.2282, "second": 146.2282, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/half_monoxide", "quantity": "flue_gas_dry", "printed": null, "forecast": 137.7507, "second": 137.7507, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/no_loss", "quantity": "catalyst_circulation", "printed": 22.0, "forecast": 29.0445, "second": 29.0437, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/no_loss", "quantity": "steam", "printed": 70.0, "forecast": 49.9977, "second": 50.006, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/no_loss", "quantity": "flue_gas_wet", "printed": 144.0, "forecast": 145.9932, "second": 145.9932, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "case": "cracker/trecate/no_loss", "quantity": "flue_gas_dry", "printed": null, "forecast": 137.5157, "second": 137.5157, "ok": true}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "most_apart_percent", "value": 0.0168}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "monoxide_per_dioxide", "value": 0.6773}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "steam_with_it", "value": 88.752}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "steam_with_it_miss_percent", "value": 26.79}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "heat_without_a_place_percent", "value": 8.49}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "catalyst_miss_percent", "value": 30.04}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "steam_miss_percent", "value": -28.56}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "rival_burgas_miss_percent", "value": 60.5}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "rival_scaled_miss_percent", "value": 34.64}
+{"ts": "2026-12-23T22:55:15+00:00", "verdict": "flue_gas_miss_percent", "value": 1.38}
