@@ -148,6 +148,8 @@ export interface Sitter {
   stand(turn: number): Mesh[];
   height: number;
   wide: number;
+  /** The tree as it stands for each of its two pictures. Every new hour photographs the same two. */
+  poses?: Scene[];
 }
 /** Room for a picture of each tree from two sides. */
 const [w, h] = [256, 512];
@@ -156,36 +158,35 @@ export function empty(): WebGLRenderTarget {
   album.texture.anisotropy = 4;
   return album;
 }
-/** Takes the pictures, against nothing, in the daylight of the hour. A new hour needs new ones. */
-export function photographed(renderer: WebGLRenderer, sitters: Sitter[], album: WebGLRenderTarget): number[] {
-  const sizes: number[] = [];
+/** Width and height of each picture in the album [m]. */
+export const framed = (sitters: Sitter[]) => sitters.flatMap((s) => [s.wide, s.height, s.wide, s.height]);
+/** Takes the pictures of one tree, against nothing, in the daylight of the hour. A new hour needs new ones. The first wipes the album. */
+export function photographed(renderer: WebGLRenderer, sitters: Sitter[], album: WebGLRenderTarget, i: number) {
+  const s = sitters[i]!;
   const [was, cover] = [renderer.autoClear, renderer.getClearAlpha()];
   renderer.autoClear = false;
-  // The last picture of an earlier set left its own window open: the whole sheet has to be wiped.
-  album.scissorTest = false;
-  album.viewport.set(0, 0, album.width, album.height);
-  renderer.setRenderTarget(album);
   renderer.setClearAlpha(0);
-  renderer.clear();
-  sitters.forEach((s, i) => {
-    for (const side of [0, 1]) {
-      const scene = new Scene();
-      scene.add(...s.stand(side * 1.9 + 0.3));
-      const camera = new OrthographicCamera(-s.wide / 2, s.wide / 2, s.height, 0, 1, 90);
-      camera.position.set(0, 0, 45);
-      camera.updateMatrixWorld();
-      album.viewport.set((i * 2 + side) * w, 0, w, h);
-      album.scissor.set((i * 2 + side) * w, 0, w, h);
-      album.scissorTest = true;
-      renderer.setRenderTarget(album);
-      renderer.render(scene, camera);
-      sizes.push(s.wide, s.height);
-    }
+  if (!i) {
+    // The last picture of an earlier set left its own window open: the whole sheet has to be wiped.
+    album.scissorTest = false;
+    album.viewport.set(0, 0, album.width, album.height);
+    renderer.setRenderTarget(album);
+    renderer.clear();
+  }
+  s.poses ??= [0, 1].map((side) => new Scene().add(...s.stand(side * 1.9 + 0.3)));
+  s.poses.forEach((scene, side) => {
+    const camera = new OrthographicCamera(-s.wide / 2, s.wide / 2, s.height, 0, 1, 90);
+    camera.position.set(0, 0, 45);
+    camera.updateMatrixWorld();
+    album.viewport.set((i * 2 + side) * w, 0, w, h);
+    album.scissor.set((i * 2 + side) * w, 0, w, h);
+    album.scissorTest = true;
+    renderer.setRenderTarget(album);
+    renderer.render(scene, camera);
   });
   renderer.setRenderTarget(null);
   renderer.autoClear = was;
   renderer.setClearAlpha(cover);
-  return sizes;
 }
 export function planted(w: Woods, album: Texture, sizes: number[], day: Uniforms): Mesh {
   const geometry = card([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]);

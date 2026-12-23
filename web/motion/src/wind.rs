@@ -102,6 +102,10 @@ impl Plume {
             mouth: [295.0, 0.017, 4.0],
         }
     }
+    /// Lets all the steam go that is in the air.
+    pub fn clear(&mut self) {
+        self.puffs.clear();
+    }
     pub fn step(&mut self, air: &Air, dt: f64) {
         let [kelvin, water, exit] = self.mouth;
         let outside = air.weather.kelvin;

@@ -148,6 +148,8 @@ Know these before you use a number.
 - One layer of cloud is drawn, at the cover and height that the airport reported. The shapes of the clouds are made up. The
   airport's instrument sees no cloud above 12,000 feet.
 - There is no moon, no stars, no lightning, no frost and no dew.
+- A new hour starts without the steam of the last one, and its own has then blown for up to 36 seconds. The page works through
+  those seconds in steps of a tenth of a second. A test holds the cloud to within 12% of one that is followed frame by frame.
 - Only the largest raindrops near the camera are drawn. The rest are in the haze, whose depth the airport measured. No drop
   splashes.
 - The pressure used is the one reduced to sea level. The airport stands a few metres above it.

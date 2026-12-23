@@ -232,12 +232,30 @@ impl Plant {
             Weather::new(celsius, dew_c, hpa, wind).blowing(from),
         );
         self.air.time = time;
+        // Steam that left the tower in other air is not this hour's: in a frost it would all turn to cloud at once.
+        self.plume.clear();
         if let (Some(flame), Ok(fire)) =
             (&mut self.flame, Fire::new(&self.gases, &self.air.weather))
         {
             flame.feed(fire);
         }
         self.settle();
+    }
+
+    /// Lets this hour's air blow for some seconds more, all at once: the steam drifts and the trees lean. The windsock and
+    /// the fans cost far more to follow than these do, so `step` moves those.
+    pub fn blow(&mut self, seconds: f64) {
+        const STEP: f64 = 0.1;
+        if !seconds.is_finite() {
+            return;
+        }
+        for _ in 0..(seconds.clamp(0.0, 60.0) / STEP).round() as u32 {
+            self.air.time += STEP;
+            self.plume.step(&self.air, STEP);
+            for tree in &mut self.trees {
+                tree.step(&self.air, STEP);
+            }
+        }
     }
 
     /// The plant's balance now, in the order that `client/motion.ts` names.
@@ -682,6 +700,48 @@ mod tests {
             p.compressor.omega
         );
         assert!(p.cooler.fans.iter().all(|f| f.omega < 0.2 * cooler::FULL));
+    }
+
+    /// The highest puff of cloud, the furthest one from the tower's mouth and the depth of all of them.
+    fn cloud(p: &Plant) -> [f32; 3] {
+        let puffs = p.plume();
+        let seen = puffs.chunks(wind::PUFF).filter(|c| c[4] > 0.001);
+        seen.fold([0.0; 3], |[high, far, all], c| {
+            [high.max(c[1]), far.max(c[0].hypot(c[2])), all + c[4]]
+        })
+    }
+
+    #[test]
+    fn air_that_blows_all_at_once_leaves_the_same_cloud_as_air_that_is_followed() {
+        for (celsius, dew, wind) in [(-6.1, -7.8, 0.0), (8.9, 6.7, 6.2), (1.7, 1.1, 1.5)] {
+            let mut plants = [0, 1].map(|_| {
+                let mut p = Plant::new(1, &[0.0, 12.0, 0.0, 10.0, 12.0, 0.0]);
+                p.weather(celsius, dew, 1024.0, wind, 180.0);
+                p
+            });
+            for _ in 0..1080 {
+                plants[0].step(1.0 / 30.0, SITE, 0.0, 0.0, 0.0, 0);
+            }
+            plants[1].blow(36.0);
+            let [slow, quick] = plants.map(|p| cloud(&p));
+            println!("{celsius} C, {wind} m/s: followed {slow:?}, all at once {quick:?}");
+            assert!(slow[2] > 0.1, "there is a cloud to compare");
+            for (s, q) in slow.iter().zip(quick) {
+                assert!((q / s - 1.0).abs() < 0.12, "{s} against {q}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_new_hour_begins_without_the_steam_of_the_last_one() {
+        let mut p = Plant::new(1, &[0.0, 12.0, 0.0, 10.0, 12.0, 0.0]);
+        p.weather(20.0, 12.0, 1005.0, 17.0, 180.0);
+        p.blow(36.0);
+        p.weather(-6.1, -7.8, 1030.0, 0.0, 0.0);
+        assert!(cloud(&p)[2] == 0.0);
+        p.blow(36.0);
+        let [high, far, _] = cloud(&p);
+        assert!(high > 30.0 && far < 60.0, "{high} m high, {far} m off");
     }
 
     #[test]

@@ -1,6 +1,6 @@
 /** The hour that the plant stands in: what it is like, what the plant does in it, and the year of hours to pick from. `client/year.ts` runs it. */
 import { normal } from "./figures/plant";
-import { cell, COLUMNS, hourAt, HOURS, says, wall, when } from "./hours";
+import { cell, COLUMNS, hourAt, HOURS, wall, warmth, weather, when } from "./hours";
 import { icon } from "./parts";
 import { reads } from "./readings";
 import { balanceAt, landmarks, opened, year } from "./twin";
@@ -29,7 +29,7 @@ export function hourbar(): string {
   const slide = (what: "day" | "clock", label: string, reading: string, max: number, value: number) =>
     `<label class="ctl range"><span class="ctl-top"><span>${label}</span><output data-${what}-reads>${reading}</output></span><input type="range" data-${what} min="0" max="${max}" step="1" value="${value}" aria-valuetext="${when(h)}" style="--at:${(value / max) * 100}%"></label>`;
   return `<div class="hour" data-at="${opened}" data-low="${low}" data-high="${high}">
-<div class="hour-now" aria-live="polite"><p class="hour-when">${icon("clock")}<b data-when>${when(h)}</b><span data-sky>${says(h)}</span></p><p class="hour-air" data-air>${reads(balanceAt(normal))}</p></div>
+<div class="hour-now" aria-live="polite"><p class="hour-when">${icon("clock")}<b data-when>${when(h)}</b><span data-warmth>${warmth(h)}</span><span data-sky>${weather(h)}</span></p><p class="hour-air" data-air>${reads(balanceAt(normal))}</p></div>
 <div class="presets" role="group" aria-label="Put the plant in another hour of the year">${landmarks
     .map(([name, i]) => `<button type="button" class="chip" data-hour="${i}" aria-pressed="${i === opened}">${name}</button>`)
     .join("")}<button type="button" class="chip all" data-year aria-expanded="false" aria-controls="year-of-hours">${icon("chart")}Pick any hour</button></div>

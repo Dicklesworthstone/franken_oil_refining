@@ -17,7 +17,10 @@ export function stage(calm: boolean): Stage {
   let scene: Plant | undefined;
   let last: Flows["fates"] = { oil: 0.5, gas: 0, water: 0, sulfur: 0.5, stack: 0 };
   try {
-    scene = plant(canvas, holder.querySelector<HTMLElement>(".labels"), calm, () => holder.classList.add("live"));
+    scene = plant(canvas, holder.querySelector<HTMLElement>(".labels"), calm, () => {
+      holder.classList.add("live");
+      dispatchEvent(new Event("plant-up"));
+    });
   } catch (error) {
     // No WebGL: the still picture is the hero, and the console works the same.
     console.info("The 3D plant is off:", error);

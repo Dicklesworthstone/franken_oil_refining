@@ -223,21 +223,32 @@ const near = new IntersectionObserver(
   },
   { rootMargin: "700px 0px" },
 );
-/** The cutaway machines start as they come near, and never before the page itself is ready. */
+/**
+ * The cutaway machines. A computer sets up their canvas while the plant's photograph still stands, when nothing moves that
+ * could stop, and builds them as soon as the plant is up, so that they are there when the visitor comes. A phone has less
+ * room, and waits with all of it until they are near.
+ */
 const shopfloor = document.querySelector<HTMLElement>("#machines");
 if (shopfloor) {
-  const coming = new IntersectionObserver(
-    ([e]) => {
-      if (!e!.isIntersecting) return;
-      coming.disconnect();
-      import("./bench").then(({ bench }) => bench(shopfloor, calm)).catch((error) => {
-        shopfloor.classList.add("still");
-        console.info("The cutaway machines are off:", error);
-      });
-    },
-    { rootMargin: "900px 0px" },
-  );
-  coming.observe(shopfloor);
+  const near = (margin: number) =>
+    new Promise<void>((done) => {
+      const coming = new IntersectionObserver(([e]) => {
+        if (!e!.isIntersecting) return;
+        coming.disconnect();
+        done();
+      }, { rootMargin: `${margin}px 0px` });
+      coming.observe(shopfloor);
+    });
+  const wide = matchMedia("(min-width: 900px)").matches;
+  const up = new Promise<void>((done) => addEventListener("plant-up", () => setTimeout(done, 1200), { once: true }));
+  const wanted = Promise.race([near(250), up.then(() => (wide ? undefined : near(1200)))]);
+  (wide ? Promise.resolve() : wanted)
+    .then(() => import("./bench"))
+    .then(({ bench }) => bench(shopfloor, calm, wanted))
+    .catch((error) => {
+      shopfloor.classList.add("still");
+      console.info("The cutaway machines are off:", error);
+    });
 }
 /** Moving dashes only run while someone could see them. */
 const inView = new IntersectionObserver((entries) => {

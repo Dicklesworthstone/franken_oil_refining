@@ -2,7 +2,7 @@
  * The year under the headline: 8,760 hours of real weather, each one a square, and the plant standing in whichever is
  * picked. The map and its two sliders do the same thing, so nothing here needs a pointer.
  */
-import { before, cell, COLUMNS, hourAt, HOURS, indexAt, says, wall, when, type Year } from "../hours";
+import { before, cell, COLUMNS, hourAt, HOURS, indexAt, says, wall, warmth, weather, when, type Year } from "../hours";
 import { reads } from "../readings";
 import { balance, type Moment } from "./motion";
 
@@ -19,7 +19,7 @@ function shade(t: number): [number, number, number] {
 /** `show` puts the plant into an hour, and is done when its sky is up. */
 export function year(bar: HTMLElement, show: (of: Moment) => Promise<void>): { read(): void } {
   const find = <T extends HTMLElement>(q: string) => bar.querySelector<T>(q)!;
-  const [name, sky, line] = [find("[data-when]"), find("[data-sky]"), find("[data-air]")];
+  const [name, degrees, sky, line] = [find("[data-when]"), find("[data-warmth]"), find("[data-sky]"), find("[data-air]")];
   const [open, box, map, canvas] = [find<HTMLButtonElement>("[data-year]"), find(".year"), find(".year-map"), find<HTMLCanvasElement>("canvas")];
   const [mark, hover] = [find(".year-here"), find(".year-tip")];
   const [day, hour] = [find<HTMLInputElement>("[data-day]"), find<HTMLInputElement>("[data-clock]")];
@@ -54,7 +54,7 @@ export function year(bar: HTMLElement, show: (of: Moment) => Promise<void>): { r
         at = next;
         next = undefined;
         const h = hourAt(y, at);
-        [name.textContent, sky.textContent] = [when(h), says(h)];
+        [name.textContent, degrees.textContent, sky.textContent] = [when(h), warmth(h), weather(h)];
         settle(y);
         await show({ hour: h, before: before(y, at) });
         await read();

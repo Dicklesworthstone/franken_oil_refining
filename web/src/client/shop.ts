@@ -31,7 +31,10 @@ async function start(wasm: string) {
   plant = p;
   if (wanted) tell(wanted.to, wanted.running);
   if (hour) weathered(p, hour);
-  settle(p, SHOWS.site | SHOWS.sulfur | SHOWS.cooler, 600);
+  // The steam and the trees go through their time at once. The windsock, the fans and the belt need three seconds to settle, and the sulfur on it twenty.
+  p.blow(33);
+  settle(p, SHOWS.site | SHOWS.sulfur | SHOWS.cooler, 90);
+  settle(p, SHOWS.sulfur, 510);
   for (let i = 0; i < 60; i++) p.step(1 / 60, SHOWS.compressor, 1, 0.02, 1, 0);
   const size = furnace_size();
   known = { wheel: gear_outline(0, 9), pinion: gear_outline(1, 9), gears: gear_facts(), guides: guide_facts(), blade: fan_blade(), furnace: size, glow: black_body(size[5]!, size[6]!, 256) };
@@ -54,8 +57,12 @@ async function answer(order: Order): Promise<unknown> {
     const reply: Weathered = { sky: sky_of(h.unix, h.celsius, h.hpa, h.cover, h.base, h.sight), wet: wet_slab(new Float64Array(before)) };
     if (hour || h.unix !== first_hour()) {
       hour = h;
-      // The sky goes out at once. The wind and the steam take a moment longer to settle into it.
-      if (plant) later = () => (weathered(plant!, h), settle(plant!, SHOWS.site, 240));
+      // The sky goes out at once. The steam and the trees then go through their first 36 seconds in the new air. A slow phone shows the last of them.
+      if (plant) later = () => {
+        weathered(plant!, h);
+        const until = performance.now() + 400;
+        for (let i = 0; i < 12 && performance.now() < until; i++) plant!.blow(3);
+      };
     }
     return reply;
   }
@@ -63,6 +70,8 @@ async function answer(order: Order): Promise<unknown> {
     await starting;
     return plant!.balance();
   }
+  if (order.kind === "machine") return drawn(order.name, order.detail, order.known);
+  if (order.kind === "aired") return undefined;
   if (order.kind === "set") {
     wanted = order;
     if (plant) tell(order.to, order.running);
@@ -70,13 +79,14 @@ async function answer(order: Order): Promise<unknown> {
   }
   // Whatever needs the physics waits for it: the page may ask while the module is still on its way.
   await starting;
-  if (order.kind === "machine") {
-    if (order.name === "cooler") for (const until = performance.now() + 900; performance.now() < until && plant!.fill_cooler(); );
-    else if (!filling) {
+  if (order.kind === "fill") {
+    let more = true;
+    for (const until = performance.now() + order.ms; more && performance.now() < until; ) more = plant!.fill_cooler();
+    if (!order.ms && !filling) {
       filling = true;
       setTimeout(spare, 1500);
     }
-    return drawn(order.name, order.detail);
+    return more;
   }
   if (!plant) throw Error("the physics has not started");
   const { dt, shows, slow, flame } = order.ask;
@@ -92,8 +102,7 @@ async function answer(order: Order): Promise<unknown> {
   return moved;
 }
 /** Cuts the parts of one machine, to the dimensions that the physics works with. */
-function drawn(name: string, detail: number): Drawn {
-  if (!known) throw Error("the physics has not started");
+function drawn(name: string, detail: number, known: Facts): Drawn {
   const m: Machine = { compressor, blower: blower(known), flame: furnace, cooler: cooler(known), sulfur: stockpile }[name]!;
   const shape = (work: (k: Kit) => void) => {
     const k = new Kit(detail);

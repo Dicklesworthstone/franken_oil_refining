@@ -17,11 +17,12 @@ import { fanRotor } from "../plant3d/moving";
 import { BELT, FANS, ROUTES, SUPPLIES, type Fate } from "../plant3d/yard";
 import type { Yard } from "./draft";
 import { chip } from "./chip";
-import { empty, photographed, planted, sown, type Sitter, type Sward } from "./country";
+import { empty, framed, photographed, planted, sown, type Sitter, type Sward } from "./country";
+import { Fade, frame, linked, loaded, pause, sliced } from "./fade";
 import { rain } from "./rain";
 import { daylight } from "./daylight";
 import { DOME, GROUND, LEAF, NOISE, OUT, SKY, STEEL, WOOD } from "./glsl";
-import { facts, moment, POSE, set as tell, SHOWS, turn, under, watch, yard, type Moment, type Moved, type Weathered } from "./motion";
+import { aired, facts, moment, POSE, set as tell, SHOWS, turn, under, watch, yard, type Moment, type Moved, type Weathered } from "./motion";
 import { draw as cut, geometry, works } from "./works";
 
 export type { Fate };
@@ -60,6 +61,8 @@ function track(line: V3[], n = 320) {
   return { at: out, n, length: total };
 }
 
+/** Where the clock of the plant's walk and of its dots begins [s]. Narrow screens show the plant's middle then, as the photograph does. */
+const SETS_OUT = 3;
 const DOTS = {
   vertex: `attribute vec3 hue; attribute float size; varying vec3 c; uniform float scale; uniform float near; uniform float blink; uniform float strength;
 void main() {
@@ -273,6 +276,9 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
   const renderer = chip({ canvas });
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
+  const fade = new Fade(renderer);
+  /** The plant is between two lights: nothing can be drawn but the picture that was kept. */
+  let dark = false;
   const light = daylight(small);
   const sky = light.uniforms;
   /** How far the clouds have drifted [m], and where the noise is cut so that they hide the share of the sky that was reported. */
@@ -289,7 +295,8 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
 
   const dome = new Mesh(new IcosahedronGeometry(1, 5), new ShaderMaterial({ vertexShader: DOME.vertex, fragmentShader: DOME.fragment, uniforms: { ...sky, drift, bell }, defines: { LAYERS: small ? 3 : 8 }, side: DoubleSide, depthWrite: false }));
   dome.frustumCulled = false;
-  dome.renderOrder = -1;
+  // Last of all that is solid: the clouds are worked out only where nothing stands before them.
+  dome.renderOrder = 1;
   scene.add(dome);
 
   /* ---------- Dots: lamps, and the engine's flows ---------- */
@@ -324,7 +331,7 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
   const supply = dots(supplies.reduce((sum, s) => sum + s.n, 0), DOTS.atom, 1.1, follow);
 
   let flows: Flows | undefined;
-  let clock = 3;
+  let clock = SETS_OUT;
   const place = (into: typeof atoms, i: number, route: ReturnType<typeof track>, t: number, a: number, b: number) => {
     const f = t * (route.n - 1);
     const j = Math.min(route.n - 2, Math.floor(f));
@@ -363,6 +370,8 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
   const sitters: Sitter[] = [];
   const photo = { value: 0 };
   const mirrorTarget = small ? null : new WebGLRenderTarget(4, 4, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
+  /** Whether the ground mirrors the plant. A dry slab gives back less than a hundredth of the light, so there the sky alone will do. */
+  const glass = { value: 0 };
   const mirrorCamera = new PerspectiveCamera();
   const mirror = new Matrix4();
   let ground: Mesh | undefined;
@@ -390,7 +399,7 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
       new PlaneGeometry(1600, 1600, 1, 1),
       new ShaderMaterial({
         vertexShader: GROUND.vertex, fragmentShader: GROUND.fragment,
-        uniforms: { ...sky, lit: { value: lit }, view: { value: mirrorTarget?.texture ?? null }, glass: { value: mirrorTarget ? 1 : 0 }, mirror: { value: mirror }, area: { value: new Vector4(LAID.x, LAID.z, LAID.w, LAID.d) }, time },
+        uniforms: { ...sky, lit: { value: lit }, view: { value: mirrorTarget?.texture ?? null }, glass, mirror: { value: mirror }, area: { value: new Vector4(LAID.x, LAID.z, LAID.w, LAID.d) }, time },
       }),
     );
     ground.rotation.x = -Math.PI / 2;
@@ -475,43 +484,62 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
   function take(w: Weathered) {
     shower?.falls(moment().hour.rain);
     light.take(w.sky, w.wet);
+    glass.value = mirrorTarget && w.wet > 0.02 ? 1 : 0;
     bell.value = cut1(w.sky[14]!);
     renderer.toneMappingExposure = light.exposure;
   }
-  /** Everything that has to be drawn anew when the light changes: the sun's shadows, the woods' pictures, and what steel mirrors. */
-  function relight() {
+  /**
+   * Everything that has to be drawn anew when the light changes: the sun's shadows, the woods' pictures, and what steel
+   * mirrors. That is as much work as a dozen frames, so it is done in parts, while nothing else is drawn.
+   */
+  function* relit() {
     light.cast(renderer, scene, [dome, ground, belt, sward?.mesh, shower?.mesh, steam, bulbs?.points, atoms.points, supply.points]);
+    yield;
     // The pictures are taken from close by, and far from the lamps. The haze on the way to where the trees stand comes later.
     const [thick, lit] = [sky.air!.value as Vector3, sky.lampOn!.value as Vector3];
     const [was, on] = [thick.z, lit.clone()];
     [thick.z, photo.value] = [0, 1];
     lit.set(0, 0, 0);
-    const sizes = photographed(renderer, sitters, album);
+    for (let i = 0; i < sitters.length; i++) {
+      photographed(renderer, sitters, album, i);
+      yield;
+    }
     [thick.z, photo.value] = [was, 0];
     lit.copy(on);
     env.value = null;
     shine.value = 0;
-    middle.update(renderer, scene);
+    // The six sides of the picture that steel mirrors. The last one makes the smaller copies for all.
+    middle.updateMatrixWorld();
+    if (middle.coordinateSystem !== renderer.coordinateSystem) {
+      middle.coordinateSystem = renderer.coordinateSystem;
+      middle.updateCoordinateSystem();
+    }
+    for (const [i, side] of middle.children.entries()) {
+      cube.texture.generateMipmaps = i === 5;
+      renderer.setRenderTarget(cube, i);
+      renderer.render(scene, side as PerspectiveCamera);
+      renderer.setRenderTarget(null);
+      if (i % 2) yield;
+    }
     env.value = cube.texture;
     shine.value = 1;
-    return sizes;
   }
   /** Lets the driver compile every shader off the page's thread, for each kind of target it will draw to. */
   async function compiled() {
-    for (const target of [cube, null]) {
+    for (const target of [cube, null]) for (const o of [...scene.children, fade.quad]) {
       renderer.setRenderTarget(target);
-      const done = renderer.compileAsync(scene, camera);
+      renderer.compile(o, camera, scene);
       renderer.setRenderTarget(null);
-      await done;
+      await pause(0);
       if (gone) return;
     }
+    await linked(renderer);
   }
 
   /* ---------- What the physics moves ---------- */
   let apply: ((m: Moved) => void) | undefined;
-  /** What moves, held back until its shaders are ready. */
+  /** What moves. */
   const moving = new Group();
-  moving.visible = false;
   function machines(blade: Float32Array) {
     scene.add(moving);
     const rotor = cut((k) => fanRotor(k, blade), 0.6);
@@ -646,7 +674,7 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
     } else {
       // Narrow ones travel along it.
       const reach = 25 / 2 / half / aspect;
-      const x = calm ? 18 : 12 + Math.sin(clock * 0.075 + 0.9) * 17;
+      const x = 12 + Math.sin((clock - SETS_OUT) * 0.075 + 0.361) * 17;
       look.set(x, 8.6, -3);
       camera.position.set(x + 7, 11.5, look.z + reach * 0.98);
       camera.lookAt(look);
@@ -661,7 +689,7 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
    */
   let strain = 0;
   let before = 0;
-  let governed = true;
+  let governed = false;
   let pace = 16;
   let watched = -45;
   let stuck = 0;
@@ -673,29 +701,81 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
       unwatch();
       canvas.parentElement!.classList.remove("live");
     }
-    if (stuck || !governed || !moving.visible) return;
+    if (stuck || !governed || dark || fade.on) return;
     pace += (interval - pace) * 0.06;
     if (++watched < 45) return;
     const vain = before > 0 && pace > before * 0.93;
-    before = 0;
-    if (!vain && (pace < 25 || strain === 3)) return;
+    if (!vain && (pace < 25 || strain === 3)) return void (before = 0);
+    // A busy processor makes frames late as well, and a coarser picture would not help it.
+    if (!vain && chipTime < 14) return void ((watched = -240), (pace = 16));
+    before = vain ? 0 : pace;
     if (vain) governed = false;
-    else before = pace;
     strain += vain ? -1 : 1;
     watched = -10;
     pace = 16;
+    // Nobody should see the step: the picture as it was thins out over the new one.
+    draw();
+    fade.keep();
+    fade.release(0.8);
     resize();
+  }
+  /** What the graphics chip needs for a frame [ms], from a fence behind one frame in twenty. */
+  let chipTime = 0;
+  let fenced = 0;
+  function fence() {
+    if (++fenced % 20) return;
+    const gl = renderer.getContext() as WebGL2RenderingContext;
+    const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    if (!mark) return;
+    gl.flush();
+    const from = performance.now();
+    const look = () => {
+      if (gone) return;
+      const passed = gl.clientWaitSync(mark, 0, 0) !== gl.TIMEOUT_EXPIRED;
+      if (!passed && performance.now() - from < 200) return void setTimeout(look, 1);
+      gl.deleteSync(mark);
+      const took = performance.now() - from;
+      // The shortest of late counts: what is longer has waited for something else.
+      chipTime = chipTime ? Math.min(took, chipTime + (took - chipTime) * 0.25) : took;
+    };
+    setTimeout(look, 1);
+  }
+  /**
+   * Finds out behind the photograph how fine a picture this machine can keep moving, so that nobody sees it change its
+   * mind. Each of a few frames is waited for to the end, and the quickest one counts.
+   */
+  async function weigh() {
+    const gl = renderer.getContext();
+    const one = new Uint8Array(4);
+    // The first dissolve should find everything ready too.
+    draw();
+    fade.keep();
+    draw();
+    fade.drop();
+    let best = Infinity;
+    for (let i = 0; i < 6; i++) {
+      await frame();
+      if (gone) return;
+      const from = performance.now();
+      draw();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, one);
+      best = Math.min(best, performance.now() - from);
+    }
+    const share = [1, 0.75, 0.5, 0.3];
+    while (strain < 3 && best * share[strain]! > 28) strain++;
+    if (strain) resize();
   }
   function resize() {
     const box = canvas.parentElement!.getBoundingClientRect();
     if (!box.width || !box.height) return;
     width = box.width;
     height = box.height;
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75) * [1, 0.85, 0.7, 0.55][strain]!);
+    const ratio = Math.min(devicePixelRatio || 1, small ? 1.6 : 1.75) * [1, 0.85, 0.7, 0.55][strain]!;
     const full = (small ? 0.6 : 1) * [1, 1, 0.6, 0.35][strain]!;
     for (const { leaf, all } of crowns) leaf.setDrawRange(0, Math.round(all * full) * 6);
     if (sward) sward.geometry.instanceCount = Math.round(sward.all * full);
-    renderer.setSize(width, height, false);
+    // Every new size wipes the canvas, so it is set once, and only if it is one.
+    if (canvas.width !== Math.floor(width * ratio) || canvas.height !== Math.floor(height * ratio)) renderer.setDrawingBufferSize(width, height, ratio);
     mirrorTarget?.setSize(Math.round(width * 0.6), Math.round(height * 0.6));
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -705,9 +785,15 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
   let drawn = 0;
   function draw() {
     if (!width || !built) return;
+    if (dark) {
+      if (!fade.on) return;
+      renderer.clear();
+      return fade.draw();
+    }
     frameCamera();
     scale.value = (renderer.getPixelRatio() * height) / (2 * Math.tan((camera.fov * Math.PI) / 360));
-    if (mirrorTarget && ground && !(drawn++ % [1, 3, 5, 8][strain]!)) {
+    // Each frame looks up its mirror image by where the eye stood when that was drawn, so every second one can use the last.
+    if (glass.value && mirrorTarget && ground && !(drawn++ % [2, 3, 5, 8][strain]!)) {
       mirrorCamera.position.copy(camera.position).setY(-camera.position.y);
       mirrorCamera.up.set(0, -1, 0);
       mirrorCamera.lookAt(look.x, -look.y, look.z);
@@ -731,6 +817,7 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
     }
     shower?.before(camera.position, camera.getWorldDirection(spot), 1 / scale.value);
     renderer.render(scene, camera);
+    fade.draw();
     for (const { el, at } of tags) {
       spot.copy(at).project(camera);
       el.style.transform = `translate(${((spot.x + 1) / 2) * width}px, ${((1 - spot.y) / 2) * height}px) translate(-50%, -100%)`;
@@ -746,26 +833,36 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
     govern(now - last);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
     last = now;
-    clock += dt * (flows?.refused ? 0 : 1);
+    fade.step(dt);
+    if (calm) {
+      draw();
+      return wake();
+    }
+    // The photograph shows where the walk along the plant begins, so it does not set out before the photograph has gone.
+    if (up) clock += dt * (flows?.refused ? 0 : 1);
     time.value += dt;
     if (sward) {
       sward.gone.value.addScaledVector(sward.wind.value, dt);
       // The clouds go with the wind. At their height it blows about twice as hard as ten metres up.
       drift.value.addScaledVector(sward.wind.value, -2 * dt);
     }
-    leanX += (aimX - leanX) * Math.min(1, dt * 2.5);
+    if (up) leanX += (aimX - leanX) * Math.min(1, dt * 2.5);
     hot = Math.max(0, hot - dt);
     follow.value += ((hot > 0 ? 1 : 0) - follow.value) * Math.min(1, dt * (hot > 0 ? 6 : 1.4));
     // Obstruction lights: red, 30 flashes a minute.
     const beat = (time.value / 2) % 1;
     blink.value = 0.12 + 0.88 * Math.max(0, Math.sin(Math.min(1, beat * 1.8) * Math.PI));
     turn(now);
-    move();
-    draw();
+    // Behind the photograph the physics runs already, and nothing is drawn yet.
+    if (!dark && up) {
+      move();
+      draw();
+      fence();
+    }
     wake();
   }
   const wake = () => {
-    if (!calm && built && !gone && !frameId && onScreen && !document.hidden) {
+    if ((!calm || (fade.on && !dark)) && built && !gone && !frameId && onScreen && !document.hidden) {
       frameId = requestAnimationFrame(tick);
     }
   };
@@ -773,51 +870,95 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
     move();
     draw();
   };
-  /** For those who asked for less motion: asks the physics once where everything stands, and draws that. */
-  function posed() {
-    const off = watch({ ask: () => ({ shows: SHOWS.site | SHOWS.cooler | SHOWS.sulfur, slow: [0, 0, 1], flame: 0 }), moved: (m) => { apply?.(m); off(); still(); placed.resolve(); } });
-    turn(performance.now());
-    turn(performance.now() + 16);
+  /** Whoever waits for the next pose. */
+  let heard: (() => void)[] = [];
+  const took = (m: Moved, _: number, shows: number) => {
+    apply?.(m);
+    if (shows & SHOWS.site) for (const done of heard.splice(0)) done();
+  };
+  /** Settles once the physics has put everything that moves in its place, in the air of the hour that was asked for last. */
+  async function placed() {
+    await aired();
+    const next = new Promise<void>((done) => heard.push(done));
+    if (calm) {
+      // For those who asked for less motion, the physics is asked just once where everything stands.
+      const off = watch({ ask: () => ({ shows: SHOWS.site | SHOWS.cooler | SHOWS.sulfur, slow: [0, 0, 1], flame: 0 }), moved: (...m) => (off(), took(...m)) });
+      turn(performance.now());
+      turn(performance.now() + 16);
+      return next;
+    }
+    // Out of sight nothing asks for a pose, and nobody misses it.
+    if (onScreen && !document.hidden) await Promise.race([next, pause(1500)]);
   }
   const unwatch = watch({
     ask: () => (built && onScreen && !calm ? { shows: SHOWS.site | SHOWS.cooler | SHOWS.sulfur, slow: [0, 0, 1], flame: 0 } : undefined),
-    moved: (m) => {
-      apply?.(m);
-      if (moving.visible) placed.resolve();
-    },
+    moved: took,
   });
-  /** Settles once the physics has put everything that moves in its place. */
-  const placed = Promise.withResolvers<void>();
 
+  /** Lights the plant for the hour and moves everything to where it stands then. The page goes on answering meanwhile. */
+  async function lit() {
+    dark = true;
+    try {
+      await sliced(relit(), up ? 5 : 12);
+      await placed();
+    } finally {
+      dark = false;
+      drawn = 0;
+    }
+  }
+  /** The photograph has given way to the plant. */
+  let up = false;
+  /** The hour that the plant stands in. A visitor may ask for others while it is being built, or while the graphics card is away. */
+  let stands = moment();
+  let coming = under(stands);
+  /** Dissolves into the hour that was asked for last. One change waits for the other: two lights at once would mix. */
+  let changes = Promise.resolve();
+  const change = () =>
+    (changes = changes.catch(() => {}).then(async () => {
+      const of = moment();
+      if (gone || !built || of === stands) return;
+      const weathered = await coming;
+      // Only the last hour asked for is shown, and whoever asked for it is next in line.
+      if (gone || !built || moment() !== of) return;
+      stands = of;
+      // The picture stands still for as long as the new light takes, a sixth of a second or so, and then dissolves into it.
+      draw();
+      fade.keep();
+      dark = true;
+      take(weathered);
+      await lit();
+      if (gone || !built) return;
+      fade.release(0.8);
+      still();
+      wake();
+    }));
   // The sky comes first: nothing here has a colour without it.
-  Promise.all([under(moment()), yard()])
-    .then(async ([weathered, y]) => {
+  Promise.all([coming, yard(), facts()])
+    .then(async ([weathered, y, known]) => {
       if (gone) return;
       take(weathered);
       move();
       build(y);
-      await compiled();
-      if (gone) return;
-      belt = planted(y.woods, album.texture, relight(), sky);
+      belt = planted(y.woods, album.texture, framed(sitters), sky);
       scene.add(belt);
-      await compiled();
-      if (gone) return;
-      relight();
-      built = true;
-      draw();
-      wake();
-      const known = await facts();
-      if (gone) return;
+      await frame();
       machines(known.blade);
       await compiled();
-      moving.visible = true;
-      relight();
-      if (calm) posed();
-      // The still picture shows the steam and the sulfur, so it stays up until they are here too.
-      await placed.promise;
       if (gone) return;
-      draw();
+      await sliced(loaded(renderer, scene), 12);
+      if (gone) return;
+      built = true;
+      resize();
+      wake();
+      await lit();
+      if (gone) return;
+      if (!calm) await weigh();
+      if (gone) return;
+      still();
+      [up, governed] = [true, true];
       ready();
+      wake();
+      change().catch(() => {});
     })
     .catch((e) => {
       built = false;
@@ -827,9 +968,28 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
   const seen = new IntersectionObserver(([e]) => {
     onScreen = e!.isIntersecting;
     last = performance.now();
+    [pace, watched] = [16, -45];
     wake();
   });
   seen.observe(canvas);
+  // A phone that runs short of memory takes the graphics card away, and may give it back. The photograph stands in meanwhile.
+  const lost = () => {
+    built = false;
+    canvas.parentElement!.classList.remove("live");
+  };
+  const back = async () => {
+    if (gone || !up) return;
+    built = true;
+    resize();
+    wake();
+    await (changes = changes.catch(() => {}).then(lit));
+    if (gone || !built) return;
+    still();
+    ready();
+    change().catch(() => {});
+  };
+  canvas.addEventListener("webglcontextlost", lost);
+  canvas.addEventListener("webglcontextrestored", back);
   const sized = new ResizeObserver(resize);
   sized.observe(canvas.parentElement!);
   const point = (e: PointerEvent) => {
@@ -869,14 +1029,8 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
       else wake();
     },
     async hour(of) {
-      const weathered = await under(of);
-      // Only the last hour asked for is shown.
-      if (gone || !built || moment() !== of) return;
-      take(weathered);
-      relight();
-      if (calm) posed();
-      still();
-      wake();
+      coming = under(of);
+      await (up ? change() : coming);
     },
     dispose() {
       gone = true;
@@ -886,6 +1040,9 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
       sized.disconnect();
       removeEventListener("pointermove", point);
       document.removeEventListener("visibilitychange", wake);
+      canvas.removeEventListener("webglcontextlost", lost);
+      canvas.removeEventListener("webglcontextrestored", back);
+      fade.dispose();
       renderer.dispose();
     },
   };

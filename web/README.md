@@ -17,7 +17,7 @@ bun run same     # run that physics in WebKit, Firefox and Chromium, and compare
 bun run build    # write out/, then check links, ids and text
 bun run serve    # http://localhost:8788
 bun run test     # type-check, hold the engine to the repository README's published answers, and the scenes to their physics
-bun run share    # re-photograph the 3D scenes, the 16 share cards and the touch icon (needs Chrome and ImageMagick), then build again
+bun run share    # re-photograph the 3D scenes, the 16 share cards and the touch icon (needs Chrome and ImageMagick), then build again; `bun run share stills` takes only the scenes
 bun run deploy   # build and publish
 ```
 
@@ -34,15 +34,18 @@ bun run deploy   # build and publish
 | `src/repo.ts` | Reads the repository as last pushed to `origin/main`, through git, so work that is unfinished or still being tested never reaches the page. |
 | `src/domains.ts` | The capability map: which crates, unit models and test files belong to each subject. The counts come from the source at build time. |
 | `src/figures/` | One module per figure. The build draws each from a real engine reply, and the browser redraws it with the same function. |
-| `src/client/` | The page runtime, the WASI shim and its worker, and the two 3D scenes: `plant.ts` behind the headline and `bench.ts` for the machines. `daylight.ts` lights the first one with the sky of an hour, `rain.ts` lets its rain fall, and `year.ts` runs the map of the year. `shop.ts` is the worker that draws the scenes and steps their physics. |
+| `src/client/` | The page runtime, the WASI shim and its worker, and the two 3D scenes: `plant.ts` behind the headline and `bench.ts` for the machines. `daylight.ts` lights the first one with the sky of an hour, `rain.ts` lets its rain fall, and `year.ts` runs the map of the year. `shop.ts` runs in two workers: one steps the scenes' physics, the other draws up their shapes. `fade.ts` dissolves one picture into the next, and spreads long work over frames so that nothing stands still. |
+| `src/stills.ts` | The photographs that stand in for the scenes until those are ready, one for each common shape of window. |
 | `src/cards.ts`, `src/cards.css` | The share cards, drawn from the same data. `share.ts` photographs them, and the build says when a photograph is out of date. |
 | `src/build.ts`, `src/check.ts` | Bundles, hashes and writes everything, then checks it. |
 
-When a scene's physics changes, run `motion`, then `twin` and `same`. Two scenes start from a saved state, so a change to `flame.rs`
-also needs `bun motion/warm.ts furnace`, which lights the furnace again, and a change to `sulfur.rs` needs
-`bun motion/warm.ts pile`, which pours the heap again. Run `motion` once more after either. When the yard's geometry changes,
-run `light`: a test fails until the traced light belongs to the plant as drawn. For a minute or two after `deploy`, Cloudflare
-serves the old and the new version side by side, so wait before checking the live site.
+When a scene's physics changes, run `motion`, then `twin` and `same`. Two scenes start from a saved state, so a change to
+`flame.rs` also needs `bun motion/warm.ts furnace`, which lights the furnace again, and a change to `sulfur.rs` needs
+`bun motion/warm.ts pile`, which pours the heap again. Run `motion` once more after either. When the yard's geometry changes, run
+`light`: a test fails until the traced light belongs to the plant as drawn. When a scene looks different at its start, or
+its camera moves, run `share stills`: the scene fades in over its photograph, and the two have to show the same view. For a
+minute or two after `deploy`, Cloudflare serves the old and the new version side by side, so wait before checking the live
+site.
 
 When the model changes, run `wasm`, `test` and `build`. A test fails if the copy's claims stop being true. To bring the
 prices up to date, run `data/prices.py` on the new workbook, then `wasm`, because the engine carries both tables inside it.

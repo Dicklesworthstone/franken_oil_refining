@@ -36,6 +36,13 @@ const clear = <T extends Object3D>(o: T, order: number) => {
   return o;
 };
 
+/**
+ * The light that the furnace's flame throws outside its shell. It hangs in the scene all the time and is dark for the other
+ * machines: a scene with one light more or less needs every shader compiled again.
+ */
+export const spill = new PointLight(0xff8a3c, 0, 9, 1.6);
+spill.position.set(-0.9, -0.2, 1.2);
+
 /* ---------- K-101 ---------- */
 export const compressor: Build = (drawn) => {
   const group = new Group();
@@ -326,10 +333,7 @@ export const furnace: Build = (drawn, known, small) => {
   streaks.onBeforeRender = (r, _s, camera) => void (pixel.value = (2 * Math.tan(((camera as PerspectiveCamera).fov * Math.PI) / 360)) / r.domElement.height);
   group.add(streaks);
 
-  // The flame throws light on the floor and the saddles outside the shell as well.
-  const spill = new PointLight(0xff8a3c, 0, 9, 1.6);
-  spill.position.set(-0.9, -0.2, 1.2);
-  group.add(spill);
+  let glare = 0;
   /** A byte of heat as a temperature, to the nearest ten degrees. */
   const celsius = (heat: number) => Math.round((cold + (heat / 255) * (hot - cold) - 273) / 10) * 10;
   let [peak, outlet, first, count] = [0, 0, true, 0];
@@ -383,7 +387,7 @@ export const furnace: Build = (drawn, known, small) => {
       }
       fire.needsUpdate = true;
       if (outs) outlet += (out / outs - outlet) * (first ? 1 : 0.05);
-      spill.intensity += (whole * OPEN * 9 - spill.intensity) * (first ? 1 : 0.08);
+      spill.intensity = glare += (whole * OPEN * 9 - glare) * (first ? 1 : 0.08);
       first = false;
       if (soot) {
         const many = Math.min(most, soot.length / 7);

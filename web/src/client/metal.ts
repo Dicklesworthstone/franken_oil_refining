@@ -5,7 +5,7 @@
  */
 import {
   BackSide, BoxGeometry, Color, DepthTexture, DoubleSide, HalfFloatType, LinearFilter, Mesh, MeshBasicMaterial, MeshStandardMaterial, NearestFilter,
-  OrthographicCamera, PlaneGeometry, RedFormat, Scene, ShaderChunk, ShaderMaterial, Texture, UnsignedByteType, UnsignedIntType, Vector2, WebGLRenderTarget,
+  Group, InstancedMesh, MeshDepthMaterial, OrthographicCamera, PlaneGeometry, RedFormat, RGBADepthPacking, Scene, ShaderChunk, ShaderMaterial, Texture, UnsignedByteType, UnsignedIntType, Vector2, WebGLRenderTarget,
   type PerspectiveCamera, type WebGLRenderer,
 } from "three";
 import { FINISHES, type Finish } from "../plant3d/kit";
@@ -187,12 +187,20 @@ export function studio(): Scene {
   return s;
 }
 
+const solid = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide });
+/**
+ * Never seen: one shape alone and one in numbers, in what draws the shadows and what draws the corners' depth. Compiled with
+ * the scene, they spare the first frame of every machine that work.
+ */
+export const shades = new Group();
+for (const m of [solid, new MeshDepthMaterial({ depthPacking: RGBADepthPacking, side: DoubleSide })]) shades.add(new Mesh(new PlaneGeometry(), m), new InstancedMesh(new PlaneGeometry(), m, 1));
+shades.visible = false;
+
 /** How open each point of the picture is to its surroundings, from the depth of what is round it. */
 export class Crevices {
-  private depth: WebGLRenderTarget;
+  readonly depth: WebGLRenderTarget;
   private raw: WebGLRenderTarget;
   private soft: WebGLRenderTarget;
-  private solid = new MeshBasicMaterial({ colorWrite: false, side: DoubleSide });
   private quad = new Mesh(new PlaneGeometry(2, 2));
   private flat = new Scene().add(this.quad);
   private lens = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -253,6 +261,15 @@ void main() {
       depthWrite: false,
     });
   }
+  /** Has the driver compile both steps ahead of the first picture. */
+  compile() {
+    for (const [m, to] of [[this.find, this.raw], [this.smooth, this.soft]] as const) {
+      this.quad.material = m;
+      this.renderer.setRenderTarget(to);
+      this.renderer.compile(this.flat, this.lens);
+      this.renderer.setRenderTarget(null);
+    }
+  }
   /** `reach` is how far off a wall still shades a point [m]. The picture is worked out at half its size. */
   look(scene: Scene, camera: PerspectiveCamera, size: Vector2, reach: number) {
     const [w, h] = [Math.max(1, Math.round(size.x / 2)), Math.max(1, Math.round(size.y / 2))];
@@ -261,7 +278,7 @@ void main() {
     const [auto, layers, was] = [r.shadowMap.autoUpdate, camera.layers.mask, scene.environment];
     r.shadowMap.autoUpdate = false;
     camera.layers.set(0);
-    scene.overrideMaterial = this.solid;
+    scene.overrideMaterial = solid;
     r.setRenderTarget(this.depth);
     r.clear();
     r.render(scene, camera);

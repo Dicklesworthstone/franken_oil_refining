@@ -3,6 +3,7 @@ import { exhibits } from "./exhibits";
 import { html } from "./format";
 import { icon, title } from "./parts";
 import { proof } from "./proof";
+import { benchStills, still } from "./stills";
 
 const suite = "https://github.com/Dicklesworthstone/frankensim";
 
@@ -19,7 +20,7 @@ export function bench(): string {
   return `<section class="bench" id="machines"><div class="wrap">
   <header class="why-head"><h2>${title("Machines that / *run on physics.*")}</h2><p class="lede">Five machines from the plant above, cut open. A crank drives pistons, teeth push teeth, and each blade bites the air it meets. <a href="${suite}">FrankenSim</a> solves it all in this page while you watch, so load a machine up and see it work harder.</p></header>
   <div class="bench-box"><div class="bench-tabs" role="tablist" aria-label="Machines">${exhibits.map(tab).join("")}</div>
-  <div class="bench-stage waiting"><img class="bench-still" src="/media/bench.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><canvas tabindex="0" role="application" aria-label="A machine cut open, in 3D. The arrow keys turn it; plus and minus move closer and further."></canvas><div class="bench-tags" aria-hidden="true">${tags}</div>
+  <div class="bench-stage waiting">${still(benchStills, "bench-still", 'loading="lazy" decoding="async"')}<canvas tabindex="0" role="application" aria-label="A machine cut open, in 3D. The arrow keys turn it; plus and minus move closer and further."></canvas><div class="bench-tags" aria-hidden="true">${tags}</div>
   <svg class="loop" viewBox="0 0 190 132" aria-hidden="true"><text x="30" y="8">Gas in one cylinder end</text><path class="grid" d="M30 95H176M30 23H176M30 104V16"/><text class="n" x="25" y="98">20</text><text class="n" x="25" y="26">60</text><text class="n" x="25" y="62">bar</text><text class="v" x="176" y="118">volume</text><path class="line" d=""/><circle r="3.6" cx="-9" cy="-9"/></svg>
   <div class="bench-zoom"><button type="button" class="chip round" data-zoom="in" aria-label="Closer">+</button><button type="button" class="chip round" data-zoom="out" aria-label="Further">−</button></div><p class="bench-hint" aria-hidden="true">${icon("hand")}Drag to turn it</p></div>
   ${exhibits.map(panel).join("")}</div>

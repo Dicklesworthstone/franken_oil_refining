@@ -31,6 +31,7 @@ import { cents, group, percent, share, usd } from "./format";
 import { chapters, repo } from "./layout";
 import { hourbar } from "./hourbar";
 import { icon, panel, title, type Panel } from "./parts";
+import { plantStills, still } from "./stills";
 import { everything, keep } from "./store";
 
 /** Where the hero's labels hang, in the 3D scene's own coordinates. */
@@ -176,7 +177,7 @@ export async function home() {
   const [was, is] = [sourShare(best), sourShare(tripped)];
   const opening = `
 <section class="hero" data-fig="plant">
-  <div class="stage" aria-hidden="true"><img class="poster" src="/media/plant.webp" alt="" width="1920" height="1200" fetchpriority="high"><canvas></canvas><div class="labels">${signs
+  <div class="stage" aria-hidden="true">${still(plantStills, "poster", 'fetchpriority="high"')}<canvas></canvas><div class="labels">${signs
     .map(([label, kind, at]) => `<span class="${kind}" data-at="${JSON.stringify(at)}">${label}</span>`)
     .join("")}</div></div>
   <div class="wrap hero-copy">

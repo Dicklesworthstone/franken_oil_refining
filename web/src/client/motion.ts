@@ -95,36 +95,45 @@ export type Order =
   | { id: number; kind: "facts"; wasm: string }
   | { id: number; kind: "hour"; wasm: string; of: Moment }
   | { id: number; kind: "balance" }
-  | { id: number; kind: "machine"; name: string; detail: number }
+  /** Answered once the wind and the steam have taken on the last hour's air. */
+  | { id: number; kind: "aired" }
+  | { id: number; kind: "machine"; name: string; detail: number; known: Facts }
+  /** Blows air through the cooler for so many milliseconds, or, with none, in the time that is left over. Answers whether more is to do. */
+  | { id: number; kind: "fill"; ms: number }
   | { id: number; kind: "set"; to: number[]; running: boolean }
   | { id: number; kind: "step"; ask: Ask };
 
-let worker: Worker | undefined;
-let last = 0;
-const waiting = new Map<number, { done(v: any): void; fail(e: Error): void }>();
 type Part<T> = T extends unknown ? Omit<T, "id"> : never;
-function send<T>(order: Part<Order>): Promise<T> {
-  if (!worker) {
-    worker = new Worker(SHOP_URL, { type: "module" });
-    worker.onmessage = ({ data }: MessageEvent<{ id: number; value?: unknown; failed?: string }>) => {
-      const w = waiting.get(data.id);
-      waiting.delete(data.id);
-      if (data.failed !== undefined) w?.fail(Error(data.failed));
-      else w?.done(data.value);
-    };
-    worker.onerror = (e) => {
-      for (const w of waiting.values()) w.fail(Error(e.message || "the plant's worker stopped"));
-      waiting.clear();
-    };
-  }
-  const id = ++last;
-  return new Promise((done, fail) => {
-    waiting.set(id, { done, fail });
-    worker!.postMessage({ ...order, id });
-  });
+/** A worker that starts with its first order. */
+function shop() {
+  let worker: Worker | undefined;
+  let last = 0;
+  const waiting = new Map<number, { done(v: any): void; fail(e: Error): void }>();
+  return <T>(order: Part<Order>): Promise<T> => {
+    if (!worker) {
+      worker = new Worker(SHOP_URL, { type: "module" });
+      worker.onmessage = ({ data }: MessageEvent<{ id: number; value?: unknown; failed?: string }>) => {
+        const w = waiting.get(data.id);
+        waiting.delete(data.id);
+        if (data.failed !== undefined) w?.fail(Error(data.failed));
+        else w?.done(data.value);
+      };
+      worker.onerror = (e) => {
+        for (const w of waiting.values()) w.fail(Error(e.message || "the plant's worker stopped"));
+        waiting.clear();
+      };
+    }
+    const id = ++last;
+    return new Promise((done, fail) => {
+      waiting.set(id, { done, fail });
+      worker!.postMessage({ ...order, id });
+    });
+  };
 }
+/** One worker keeps the physics going, and the other draws up the plant and its machines, so that neither waits for the other. */
+const [send, drawing] = [shop(), shop()];
 
-export const yard = () => send<Yard>({ kind: "yard", light: PLANT_LIGHT });
+export const yard = () => drawing<Yard>({ kind: "yard", light: PLANT_LIGHT });
 let known: Promise<Facts> | undefined;
 /** Starts the physics. Asking twice starts it once. */
 export const facts = () => (known ??= send<Facts>({ kind: "facts", wasm: MOTION_WASM }));
@@ -138,16 +147,27 @@ export function under(of: Moment): Promise<Weathered> {
   return send<Weathered>({ kind: "hour", wasm: MOTION_WASM, of });
 }
 export const opening = () => OPENING;
+/** Settles once the wind and the steam have taken on the last hour's air. */
+export const aired = () => send<void>({ kind: "aired" });
 /** The plant's heat and mass balance at its present load and weather. The order is that of `Plant::balance` in `motion/src/lib.rs`. */
 export const balance = () => facts().then(() => send<Float64Array>({ kind: "balance" }));
 
 /** Draws up a cutaway machine. Its gears and blades are cut from the physics' own facts, so those come first. */
-export const machine = (name: string, detail: number) => send<Drawn>({ kind: "machine", name, detail });
+export async function machine(name: string, detail: number): Promise<Drawn> {
+  return drawing<Drawn>({ kind: "machine", name, detail, known: await facts() });
+}
+/** Has the cooler's air blown through in the time that is left over. */
+export const fill = () => send<boolean>({ kind: "fill", ms: 0 });
+/** The same now, for a visitor who waits for it, but in short pieces: what is on the screen moves on in between. */
+export async function filled() {
+  for (const until = performance.now() + 1200; performance.now() < until && (await send<boolean>({ kind: "fill", ms: 20 })); );
+}
 
 /** What each view on the page needs moved, and who hears of it. One step serves them all. */
 interface Viewer {
   ask(): Omit<Ask, "dt"> | undefined;
-  moved(m: Moved, dt: number): void;
+  /** `shows` is what was asked for. An answer on its way when a view changes its mind is not the one it waits for. */
+  moved(m: Moved, dt: number, shows: number): void;
 }
 const viewers = new Set<Viewer>();
 let busy = false;
@@ -178,7 +198,7 @@ export function turn(now: number) {
     (m) => {
       busy = false;
       if (m.pile) settle(m.pile);
-      for (const v of viewers) v.moved(m, dt);
+      for (const v of viewers) v.moved(m, dt, ask.shows);
     },
     (e) => console.info("The plant's physics stopped:", e),
   );

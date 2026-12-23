@@ -106,13 +106,14 @@ p { text-wrap: pretty; }
 /* ---------- Hero ---------- */
 .hero { position: relative; isolation: isolate; padding: calc(var(--top) + clamp(22px, 4.6vh, 50px)) 0 clamp(48px, 6vw, 84px); }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(rgb(214 194 255 / .035) 1px, transparent 1px) 0 0 / 100% 48px, linear-gradient(90deg, rgb(214 194 255 / .035) 1px, transparent 1px) 0 0 / 48px 100%; mask-image: radial-gradient(70% 60% at 30% 28%, #000, transparent 85%); }
-.stage { position: absolute; z-index: -1; inset: 0 0 auto; height: clamp(720px, 100svh, 940px); overflow: hidden; background: radial-gradient(52% 62% at 70% 56%, #24173a 0, #120c1e 52%, transparent 82%); mask-image: linear-gradient(#000 86%, transparent); }
+.stage { position: absolute; z-index: -1; inset: 0 0 auto; height: clamp(720px, 100svh, 940px); overflow: hidden; background: radial-gradient(52% 62% at 70% 56%, #24173a 0, #120c1e 52%, transparent 82%) var(--ink); --foot: linear-gradient(transparent 86%, var(--ink)); }
 .stage canvas, .stage .poster { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage .poster { object-fit: cover; object-position: 50% 100%; transition: opacity .9s; }
-.stage canvas { opacity: 0; transition: opacity .9s; }
+/* The plant fades in over its photograph, which stays whole until it is covered: two half-seen pictures would let the dark behind them through. */
+.stage .poster { object-fit: cover; object-position: 62.5% 43%; }
+.stage canvas { background: inherit; opacity: 0; transition: opacity .9s; }
 .stage.live canvas { opacity: 1; }
-.stage.live .poster { opacity: 0; }
-.stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(7 6 11 / .94) 8%, rgb(7 6 11 / .66) 32%, transparent 54%), linear-gradient(transparent 60%, rgb(7 6 11 / .5) 78%); pointer-events: none; }
+.stage.live .poster { visibility: hidden; transition: visibility 0s .9s; }
+.stage::after { content: ""; position: absolute; inset: 0; background: var(--foot), linear-gradient(90deg, rgb(7 6 11 / .94) 8%, rgb(7 6 11 / .66) 32%, transparent 54%), linear-gradient(transparent 60%, rgb(7 6 11 / .5) 78%); pointer-events: none; }
 .labels { display: none; }
 .hero-copy { display: grid; align-content: center; justify-items: start; min-height: calc(clamp(720px, 100svh, 940px) - var(--top) - 330px); }
 .pill { display: inline-flex; align-items: center; gap: 10px; min-height: 32px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 99px; background: rgb(16 13 24 / .75); color: var(--soft); font: 500 .76rem/1 var(--mono); }
@@ -125,8 +126,8 @@ p { text-wrap: pretty; }
 .console .fig-out { padding: 0; }
 /* The hour that the plant stands in, and the year to pick it from. */
 .hour { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 28px; align-items: center; margin: -4px 0 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-.hour-now { display: contents; } .hour-now p { min-width: 0; transition: opacity .2s; } .hour[aria-busy] .hour-now p { opacity: .55; }
-.hour-when { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: .92rem; line-height: 1.35; color: var(--soft); } .hour-when b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; } .hour-when .i { width: 17px; height: 17px; margin-right: -4px; color: var(--c, var(--sulfur)); }
+.hour-now { display: contents; } .hour-now p { min-width: 0; transition: opacity .25s; } .hour[aria-busy] .hour-now p { opacity: .55; transition-delay: .35s; }
+.hour-when { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; font-size: .92rem; line-height: 1.35; color: var(--soft); } .hour-when [data-sky] { flex-basis: 100%; font-size: .88rem; white-space: nowrap; } .hour-when b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; } .hour-when .i { width: 17px; height: 17px; margin-right: -4px; color: var(--c, var(--sulfur)); }
 .hour-air { grid-column: 1 / -1; grid-row: 2; display: flex; flex-wrap: wrap; gap: 1px 20px; font-size: .8rem; line-height: 1.4; color: var(--muted); } .hour-air b { font: 540 .78rem/1 var(--mono); color: #ddd4e6; }
 .hour .presets { justify-content: flex-end; } .hour .chip { --c: var(--sulfur); } .hour .chip.all { display: inline-flex; align-items: center; gap: 7px; } .hour .chip .i { width: 15px; height: 15px; } .hour .chip[aria-expanded="true"] { color: var(--text); border-color: var(--line-3); background: var(--panel-3); }
 .hour:not(.on) .presets { visibility: hidden; } .hour.off .presets { display: none; }
@@ -208,13 +209,13 @@ p { text-wrap: pretty; }
 .bench-stage { position: relative; aspect-ratio: 16 / 9; max-height: min(74svh, 720px); width: 100%; overflow: hidden; background: radial-gradient(70% 80% at 52% 46%, #2a2338 0, #15111f 56%, #0b0911 100%); cursor: grab; }
 .bench-stage.held { cursor: grabbing; }
 .bench-stage canvas, .bench-still { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bench-stage canvas { touch-action: pan-y; opacity: 0; transition: opacity .6s; }
+.bench-stage canvas { touch-action: pan-y; background: inherit; opacity: 0; transition: opacity .6s; }
 .bench-stage canvas:focus-visible { outline-offset: -4px; }
-.bench-stage.live canvas { opacity: 1; } .bench-stage.live.waiting canvas { opacity: .25; }
-.bench-still { object-fit: cover; transition: opacity .6s; } .bench-stage.live .bench-still { opacity: 0; }
+.bench-stage.live canvas { opacity: 1; }
+.bench-still { object-fit: cover; } .bench-stage.live .bench-still { visibility: hidden; transition: visibility 0s .6s; }
 .bench-tags { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
-.bench-stage.live .bench-tags { opacity: 1; } .bench-stage.near .bench-tags, .bench-stage.waiting .bench-tags { opacity: 0; }
-.bench-tags span { position: absolute; top: 0; left: 0; }
+.bench-stage.live .bench-tags { opacity: 1; } .bench-stage.near .bench-tags { opacity: 0; } .bench-stage.waiting :is(.bench-tags, .loop) { opacity: 0; transition-duration: .15s; }
+.bench-tags span { position: absolute; top: 0; left: 0; will-change: transform; }
 .bench-tags i { position: absolute; left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgb(7 6 11 / .5); }
 .bench-tags b { position: absolute; left: 0; bottom: calc(14px + var(--up, 0px)); translate: calc(-50% + var(--dx, 0px)) 0; padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line-2); background: rgb(12 10 18 / .92); font: 540 .78rem/1.2 var(--sans); color: #ece5f3; white-space: nowrap; }
 .bench-tags b::after { content: ""; position: absolute; left: calc(50% - var(--dx, 0px)); top: 100%; height: calc(11px + var(--up, 0px)); border-left: 1px solid rgb(255 255 255 / .45); }
@@ -320,7 +321,7 @@ p { text-wrap: pretty; }
 .how summary::after { content: "+"; display: inline-block; width: 1.3em; text-align: center; color: var(--c); }
 .how[open] summary::after { content: "\2212"; }
 .how p { max-width: 52rem; padding: 6px 0; }
-.working .fig-out { opacity: .72; }
+.fig-out { transition: opacity .25s; } .working .fig-out { opacity: .72; transition-delay: .2s; }
 /* Pointing at a tile rewrites the headline, so it keeps room for its longest form and the tiles stay put. */
 [data-fig=authority] .fig-say { min-height: 2.64em; }
 .broken .fig-say::after { content: " This figure couldn\2019t reach its engine, so it shows the values it was built with."; display: block; margin-top: 4px; font-size: .88rem; font-weight: 450; color: var(--no); }
@@ -874,9 +875,12 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   .session, .jobs { grid-template-columns: minmax(0, 1fr); } .session .turns, .jobs .turns { grid-template-columns: 1fr 1fr; }
   .lineage { grid-template-columns: 1fr 1fr; }
   .end-top { grid-template-columns: minmax(0, 1fr); }
-  .stage { height: 920px; } .stage::after { background: linear-gradient(rgb(7 6 11 / .88), rgb(7 6 11 / .7) 34%, rgb(7 6 11 / .5) 46%, transparent 62%, transparent 74%, rgb(7 6 11 / .5) 84%); }
+  .stage { height: 920px; } .stage .poster { object-position: 50% 63%; } .stage::after { background: var(--foot), linear-gradient(rgb(7 6 11 / .88), rgb(7 6 11 / .7) 34%, rgb(7 6 11 / .5) 46%, transparent 62%, transparent 74%, rgb(7 6 11 / .5) 84%); }
   .hero-copy { min-height: 690px; align-content: start; }
-  .hour { grid-template-columns: minmax(0, 1fr); } .hour .presets { justify-content: flex-start; }
+}
+/* Beside the row of buttons the longest weather would need a third line, and the console would jump from hour to hour. */
+@media (max-width: 1299px) {
+  .hour { grid-template-columns: minmax(0, 1fr); } .hour .presets { justify-content: flex-start; } .hour-when [data-sky] { flex-basis: auto; font-size: inherit; }
 }
 @media (max-width: 900px) {
   .bench-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; } .bench-tabs button { padding: 12px 15px; font-size: .88rem; }
@@ -888,11 +892,11 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   br.wide { display: none; }
   h1 { font-size: clamp(2.6rem, 12.4vw, 3.4rem); } h1 br.wide { display: inline; }
   .tools > .btn { display: none; }
-  .stage { height: 860px; } .stage::after { background: linear-gradient(rgb(7 6 11 / .9), rgb(7 6 11 / .8) 50%, rgb(7 6 11 / .66) 58%, transparent 72%, transparent 88%, rgb(7 6 11 / .6)); }
+  .stage { height: 860px; } .stage .poster { object-position: 50% 75%; } .stage::after { background: var(--foot), linear-gradient(rgb(7 6 11 / .9), rgb(7 6 11 / .8) 50%, rgb(7 6 11 / .66) 58%, transparent 72%, transparent 88%, rgb(7 6 11 / .6)); }
   .hero-copy { min-height: 560px; align-content: start; } .hero .lede { margin-top: 16px; }
   .hero .cta { width: 100%; } .hero .cta .btn { flex: 1; padding: 0 12px; }
   .console { grid-template-columns: minmax(0, 1fr); padding: 16px; margin-top: 150px; gap: 18px; }
-  .hour-when { gap: 2px 10px; } .hour-when [data-sky] { flex-basis: 100%; } .hour-air { gap: 3px 14px; } .year-key { display: grid; } .year-ramp { flex-wrap: wrap; row-gap: 8px; } .year-ramp > i { width: 90px; } .sunline { margin-left: 0; }
+  .hour-when { gap: 2px 10px; } .hour-when [data-sky] { flex-basis: 100%; font-size: .88rem; } .hour-air { gap: 3px 14px; } .year-key { display: grid; } .year-ramp { flex-wrap: wrap; row-gap: 8px; } .year-ramp > i { width: 90px; } .sunline { margin-left: 0; }
   .year-plot { padding-left: 0; } .year-hours { display: none; } .year-months { left: 0; } .year-months li:nth-child(even) { display: none; } .year-map { height: 168px; } .year-dials { grid-template-columns: minmax(0, 1fr); gap: 4px; padding-left: 0; }
   .presets { flex-wrap: nowrap; overflow-x: auto; margin-inline: -16px; padding-inline: 16px; scrollbar-width: none; } .presets::-webkit-scrollbar { display: none; } .chip { flex: none; min-height: 44px; }
   .dials { grid-template-columns: minmax(0, 1fr); gap: 4px; }
@@ -969,6 +973,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   .clone { padding: 14px 16px; } .clone code { font-size: .76rem; }
   .end-cols { grid-template-columns: 1fr 1fr; } .end-cols a { min-height: 42px; }
 }
+@media (max-width: 374px) { .hour-when, .hour-when [data-sky] { font-size: .84rem; } .hour-when { column-gap: 7px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }

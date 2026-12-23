@@ -12,5 +12,7 @@ export function chip(options: WebGLRendererParameters): WebGLRenderer {
     renderer.dispose();
     throw Error(`no graphics chip: ${name}`);
   }
+  // Asking the driver for its messages means waiting for it, once for every shader. `?shaders` asks.
+  renderer.debug.checkShaderErrors = new URLSearchParams(location.search).has("shaders");
   return renderer;
 }

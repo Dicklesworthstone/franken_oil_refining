@@ -78,14 +78,16 @@ export function wall(h: Hour): { date: string; time: string } {
 export const when = (h: Hour) => `${wall(h).date}, ${wall(h).time}`;
 const WINDS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 const signed = (n: number) => String(Math.round(n) || 0).replace("-", "−");
-/** The weather in a line. Rates of rain are the National Weather Service's, and mist and fog are the METAR's own bounds. */
-export function says(h: Hour): string {
+export const warmth = (h: Hour) => `${signed(h.celsius * 1.8 + 32)} °F (${signed(h.celsius)} °C)`;
+/** Wind and sky in a line. Rates of rain are the National Weather Service's, and mist and fog are the METAR's own bounds. */
+export function weather(h: Hour): string {
   const wind = h.wind < 0.3 ? "calm" : `${Math.round(h.wind * 2.23694)} mph ${WINDS[Math.round(h.from / 45) % 8]} wind`;
   const sky = h.rain > 7.6 ? "heavy rain" : h.rain > 2.5 ? "rain" : h.rain > 0 ? "light rain" : h.cover === 0 ? "clear" : h.cover < 0.3 ? "a few clouds" : h.cover < 0.5 ? "scattered clouds" : h.cover < 0.99 ? "broken clouds" : "overcast";
   const damp = h.celsius - h.dew < 3;
   const sight = h.sight < 1000 ? "fog" : h.sight < 9_700 && !h.rain ? (damp ? "mist" : "haze") : "";
-  return [`${signed(h.celsius * 1.8 + 32)} °F (${signed(h.celsius)} °C)`, wind, sky, sight].filter(Boolean).join(", ");
+  return [wind, sky, sight].filter(Boolean).join(", ");
 }
+export const says = (h: Hour) => `${warmth(h)}, ${weather(h)}`;
 
 /* ---------- The year as a map: a column for each day, a row for each hour of standard time ---------- */
 /** The record starts at midnight in Greenwich, which is six in the evening in Louisiana. */
