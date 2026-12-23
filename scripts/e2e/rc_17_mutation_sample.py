@@ -1,12 +1,10 @@
 """Would the tests notice an error in the exact accounting? Change one token, run the tests, count. See rc_17_mutation_sample.sh."""
-import argparse, bisect, collections, concurrent.futures, csv, hashlib, json, math, os, pathlib, queue, random, re, shutil, subprocess, sys, time
+import argparse, bisect, collections, concurrent.futures, csv, hashlib, json, math, os, pathlib, queue, random, re, shutil, signal, subprocess, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 CRATES = ["forl-balance", "forl-stream", "forl-tankage"]
 # These come last: they take the longest.
 LATE = ["forl-flowsheet", "forl-world", "forl-unitops"]
-# For one stage of tests, without compiling. The slowest test needs four minutes on a busy machine.
-LIMIT_S = 1200
 
 # One token for another. The blanks keep generics, references and pattern ranges out.
 SWAPS = [(" + ", " - "), (" - ", " + "), (" * ", " / "), (" / ", " * "), (" % ", " / "), (" << ", " >> "), (" >> ", " << "),
@@ -81,14 +79,14 @@ def dependents(metadata, crate):
 class Clone:
     """A clone with a build folder of its own. Only here files are changed."""
 
-    def __init__(self, k, out, commit):
+    def __init__(self, k, out, commit, limit):
         self.path = out / f"clone-{k}"
         if not self.path.exists():
             subprocess.run(["git", "clone", "-q", "--no-checkout", str(ROOT), str(self.path)], check=True)
         # This clone is the tool's own. A run that was killed may have left its fault in it.
         subprocess.run(["git", "-C", str(self.path), "checkout", "-q", "--force", "--detach", commit], check=True)
         self.targets = pathlib.Path(os.environ.get("CARGO_TARGET_DIR") or out / "targets") / f"mutants-{k}"
-        self.commit = commit
+        self.commit, self.limit = commit, limit
 
     def clean(self):
         dirty = subprocess.run(["git", "-C", str(self.path), "status", "--porcelain"], capture_output=True, text=True, check=True).stdout
@@ -98,7 +96,14 @@ class Clone:
     def run(self, crates, *more, limit):
         command = ["cargo", "test", "--locked", *more, *(part for crate in crates for part in ("-p", crate))]
         env = dict(os.environ, CARGO_TARGET_DIR=str(self.targets), CARGO_INCREMENTAL="0")
-        return subprocess.run(command, cwd=self.path, env=env, capture_output=True, text=True, errors="replace", timeout=limit)
+        # A session of its own: if a fault makes a test hang, the test ends with the cargo that started it.
+        with subprocess.Popen(command, cwd=self.path, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True) as job:
+            try:
+                said, erred = job.communicate(timeout=limit)
+            except BaseException:
+                os.killpg(job.pid, signal.SIGKILL)
+                raise
+        return subprocess.CompletedProcess(command, job.returncode, said, erred)
 
     def test(self, crates, changed=None, to_the_end=False):
         """Compile the crates' tests and run them. Says what happened, which tests failed, and the first words of an error."""
@@ -110,9 +115,9 @@ class Clone:
             trouble = re.search(r"linking with|can't find crate|No such file|No space|signal", built.stderr)
             return ("no program" if at_fault and at_fault[1] == changed and not trouble else "unclear"), [], error[:120]
         try:
-            done = self.run(crates, *(["--no-fail-fast"] if to_the_end else []), limit=LIMIT_S)
+            done = self.run(crates, *(["--no-fail-fast"] if to_the_end else []), limit=self.limit)
         except subprocess.TimeoutExpired:
-            return "timeout", [], f"no answer in {LIMIT_S} s"
+            return "timeout", [], f"no answer in {self.limit} s"
         failed = sorted(set(re.findall(r"^test (\S+)(?: - should panic)? \.\.\. FAILED", done.stdout, re.M)))
         crash = re.search(r"\(signal: (\d+)", done.stderr)
         if done.returncode == 0:
@@ -161,7 +166,7 @@ def upper_bound(k, n):
     return high
 
 
-def main(out, each, seed, workers, reading, only, at):
+def main(out, each, seed, workers, reading, only, at, tests_of, limit):
     out = pathlib.Path(out).resolve()
     (out / "verdicts").mkdir(parents=True, exist_ok=True)
     git = lambda *args: subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout.strip()
@@ -177,7 +182,7 @@ def main(out, each, seed, workers, reading, only, at):
         chosen += [{"id": name, **place} for place in all_places if (name := f"{place['file']}:{place['line']}:{place['column']}") in at]
         order = rng.sample(all_places, len(all_places))
         drawn[crate] = [{"id": f"{crate.removeprefix('forl-')}-{k + 1}", **mutant} for k, mutant in enumerate(order)]
-    head = {"commit": commit, "tool_sha256": tool, "seed": seed, "each": each, "rustc": subprocess.run(["rustc", "-V"], capture_output=True, text=True).stdout.strip(),
+    head = {"commit": commit, "tool_sha256": tool, "seed": seed, "each": each, "rustc": subprocess.run(["rustc", "-V"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
             "places": {crate: len(rows) for crate, rows in drawn.items()},
             "draw_sha256": hashlib.sha256(json.dumps(drawn, sort_keys=True).encode()).hexdigest()}
     if (out / "draw.json").exists():
@@ -193,9 +198,11 @@ def main(out, each, seed, workers, reading, only, at):
     needs = {crate: dependents(metadata, crate) for crate in CRATES}
     stages = {crate: [[crate], [name for name in needs[crate] if name not in LATE], *([name] for name in needs[crate] if name in LATE)] for crate in CRATES}
     stages = {crate: [stage for stage in rows if stage] for crate, rows in stages.items()}
+    if tests_of:
+        stages = {crate: [[tests_of]] for crate in CRATES}
     print("tests of:", json.dumps(stages))
 
-    all_clones = [Clone(k, out, commit) for k in range(workers)]
+    all_clones = [Clone(k, out, commit, limit) for k in range(workers)]
     clones = queue.Queue()
     for clone in all_clones:
         clones.put(clone)
@@ -287,6 +294,9 @@ if __name__ == "__main__":
     asked.add_argument("--read", help="a table with the columns id, class, reason: what a reader made of the survivors")
     asked.add_argument("--only", help="run only these faults of the draw, with commas between them")
     asked.add_argument("--at", help="no sample but these places, as file:line:column with commas between them")
+    asked.add_argument("--tests-of", help="run the tests of this crate only, not those of the changed crate and of the crates that use it")
+    # The slowest test needs four minutes on a busy machine.
+    asked.add_argument("--limit", type=int, default=1200, help="so many seconds for one stage of tests, without compiling")
     given = asked.parse_args()
     several = lambda words: set(words.split(",")) if words else set()
-    sys.exit(main(given.out, given.each, given.seed, given.workers, given.read, several(given.only), several(given.at)))
+    sys.exit(main(given.out, given.each, given.seed, given.workers, given.read, several(given.only), several(given.at), given.tests_of, given.limit))
