@@ -106,7 +106,7 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     assert_eq!(lines, [52, 77, 25]);
     used.insert("stratiev-2024-crudes");
     used.insert("stratiev-2024-crudes-supplement");
-    // The hours of eighteen stack tests at an airport, which `plant_hydrogen_stack` reads.
+    // The hours of twenty-three stack tests at an airport, which `plant_hydrogen_stack` and `plant_detroit_five` read.
     let weather = include_str!("../../../tests/fixtures/plant/detroit_weather.tsv");
     let mut tests = BTreeSet::new();
     for line in weather.lines().skip(1) {
@@ -119,7 +119,7 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         tests.insert(case);
         used.insert(source);
     }
-    assert_eq!(tests.len(), 18);
+    assert_eq!(tests.len(), 23);
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

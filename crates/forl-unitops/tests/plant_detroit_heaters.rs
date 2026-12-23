@@ -14,6 +14,7 @@ mod plant;
 
 use fires::{
     ATOM, BTU, POUND, SHEET, condensing, damp, flue, formation, method_19, per_foot3, sample,
+    water_by_dry_gas,
 };
 use forl_unitops::heater::flue::AIR_OXYGEN;
 use plant::plant;
@@ -112,14 +113,8 @@ impl Run {
         self.law(METHANE, burned, self.oxygen[0], self.damp)
     }
 
-    /// Percent of water that the laboratory's own oxygen and carbon dioxide ask for, if carbon and hydrogen burned. No analysis of the fuel
-    /// enters.
     fn water_by_dry_gas(&self) -> f64 {
-        let dioxide = self.printed[2] / 100.0;
-        let air = (1.0 - self.oxygen[0] - dioxide) / (1.0 - AIR_OXYGEN);
-        let burned = 2.0 * (air * AIR_OXYGEN - self.oxygen[0] - dioxide);
-        let water = burned + air * self.damp;
-        100.0 * water / (1.0 + water)
+        water_by_dry_gas(self.oxygen[0], self.printed[2] / 100.0, self.damp)
     }
 
     /// What another run's answers say about this one: as they are, and for this run's fuel and oxygen. Looked at after the answers were known.

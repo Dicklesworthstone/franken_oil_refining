@@ -12,7 +12,9 @@
 mod fires;
 mod plant;
 
-use fires::{BTU, R, SHEET, condensing, damp, data, flue, formation, method_19, per_foot3, sample};
+use fires::{
+    BTU, R, SHEET, condensing, damp_on, data, flue, formation, method_19, per_foot3, sample,
+};
 use forl_thermo_bridge::gas::GasData;
 use forl_unitops::heater::flue::AIR_OXYGEN;
 use forl_unitops::smr::REACTIONS;
@@ -519,22 +521,11 @@ static TESTS: LazyLock<[Vec<Test>; 2]> = LazyLock::new(|| {
 
 impl Test {
     fn new(case: &str) -> Self {
-        let weather = include_str!("../../../tests/fixtures/plant/detroit_weather.tsv");
-        let air: Vec<f64> = weather
-            .lines()
-            .map(|line| line.split('\t').collect::<Vec<_>>())
-            .filter(|cells| cells[0] == case)
-            .map(|cells| {
-                let [dew, pressure] = [2, 3].map(|i| cells[i].parse::<f64>().expect("tenths"));
-                damp(dew / 10.0, pressure / 10.0)
-            })
-            .collect();
-        assert!(air.len() >= 9, "{case}");
         Self {
             case: case.to_owned(),
             oxygen: plant(case, "oxygen") / 100.0,
             scf: plant(case, "hydrogen") * 1e6 / 1440.0,
-            damp: air.iter().sum::<f64>() / air.len() as f64,
+            damp: damp_on(case),
             printed: JUDGED.map(|what| plant(case, what)),
         }
     }

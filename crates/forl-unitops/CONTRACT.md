@@ -466,7 +466,7 @@ share, a stack colder than the air and air below -50 °C (106), and a fuel witho
 (902). Walls and tubes are not in it, and the stack's temperature is an input. The air is dry: whoever needs the water in
 the stack adds the air's own, as `tests/plant_detroit_heaters.rs` does.
 
-    cargo test --locked -p forl-unitops --test plant_crude_heater --test plant_detroit_heaters --test plant_hydrogen_stack
+    cargo test --locked -p forl-unitops --test plant_crude_heater --test plant_detroit_heaters --test plant_detroit_five --test plant_hydrogen_stack
 
 The fouling module binds the declared Ebert–Panchal, Panchal or Polley form and its exponents to
 a card digest. `ebert_panchal_1995` and `panchal_1999` hold the published constants with their temperature
@@ -1615,6 +1615,7 @@ against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pr
 | Vacuum tower | Luján de Cuyo before and after its rebuild (Hanson and Martin 2002) | `crude::tower::flash`, nothing fitted | **Fails.** After the rebuild 42.4 vol% of the crude goes up as gas oil, where the plant got 31, "as before" is 25 and a boiling point without a mixture 29.8. With cuts up to 680 °C, chosen afterwards, 35.5. Before the rebuild the plant's yield needs 691 °F, inside the 690 to 750 that its furnace allows |
 | Crude heater | 11H13 at Bakersfield on 18 and 19 June 1981, 71 t/h of crude (DeRosier and DaRos 1984) | `heater::flue` and `crude::tower::flash`, nothing fitted, 2% lost through the walls | **Fails.** Heat fired 12.41 and 11.36 MW, foretold 10.77 and 10.85. An efficiency of 80% gives 10.17 and 10.33, the nameplate 11.55 on both days |
 | Flue gas of a heater | The stack of two reformer heaters in Detroit, three runs on 1 June 2022 (Erthwrks for Marathon, public record of Michigan) | `heater::flue` with the air's water added, nothing fitted | Dry flow, water and carbon dioxide, nine numbers: 2.5% (root mean square). EPA's factors for natural gas 3.4%, methane of the same heat 6.1%. Only carbon dioxide makes the difference |
+| Flue gas of a heater whose fuel nobody analyzed | Five tests of four heaters in Detroit, 2020 and 2022 (CleanAir and Erthwrks for Marathon, public record of Michigan) | The same law. The hydrogen in the fuel follows from the printed heat input and the fuel's volume, nothing fitted | Dry flow, water and carbon dioxide, fifteen means: 12.4% where 10% was allowed, so it **fails**. EPA's method 19 13.0%. Flow 17.8%, carbon dioxide 4.2% |
 | Stack of a hydrogen plant | Ten tests in Detroit from 2014 to 2023 (public record of Michigan) | FrankenSim's gas data, both reactions of `smr` at rest 20 K below the outlet, and `heater::flue`; feed, furnace and purifier of other plants, nothing fitted | Dry flow, water and carbon dioxide, thirty numbers: 7.0% (root mean square). NETL's design study scaled 19.5%, EPA's factors 32.6%. The laboratory's own two tests of a report differ by 6.1% |
 | Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
@@ -1671,6 +1672,9 @@ The limits:
   - The interheater's stack, six days later, was not judged and would have failed by 21%. Its first two waters contradict its own oxygen and carbon dioxide by 3.5 and 4.5 points.
   - Without the water in the air the miss is 6.5%, more than that of EPA's factors.
   - The first run, scaled for fuel and oxygen, foretells the other two within 1.9%, where the law misses them by 2.8%.
+- The five heater tests in Detroit without a fuel analysis (RC-33.33) **fail their rule**, and the flue gas of a heater went back to level 2:
+  - Every measured flow is higher than the printed heat input allows, by 5 to 35%. Whether the pitot tubes or the heat inputs are wrong is not known.
+  - Whoever needs a stack's flow from a heat input alone should expect this error. Carbon dioxide and water are better.
 - The hydrogen plant's stack in Detroit (RC-33.31) is one plant, and its reports name neither feed nor fuel:
   - The whole chain stands in `tests/plant_hydrogen_stack.rs`. No unit of this crate runs it yet.
   - The furnace's share decides. With 68% of the heat in the tubes, as in NETL's study, instead of 48%, as at Kutina, it would have missed by 20.3%.

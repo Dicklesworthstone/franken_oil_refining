@@ -60,7 +60,7 @@ Three rules go with the levels:
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
-| Flue gas of a fired heater | 3 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At a refinery in Detroit an outside laboratory measured the stack of two heaters in three runs. A forecast from the fuel meters and a fuel analysis, posted before the answers were read, misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). The win comes from carbon dioxide alone, and it is one stack on one day. A second stack there was not judged and would have failed | A second stack with a dated fuel analysis, and one that burns oil |
+| Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
 | Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain. **The refinery of this section has such a stack** (RC-33.32): with its own tubes, beds and purifier it misses the 54 numbers of 18 tests there by 9.5%, NETL's stack by 19.9%. That was no forecast, and the flow alone is missed by 12% | A plant whose reports print the feed, the fuel and the steam |
 | Fired heaters, cooling water | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer and approach temperatures come from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
@@ -181,7 +181,7 @@ the weather at [Detroit's airport](https://noaa-global-hourly-pds.s3.amazonaws.c
 | Carbon dioxide in the dry gas, % | 8.56, 8.59, 8.46 | 8.38, 8.30, 8.23 | -2.1, -3.3, -2.7% | -4.8, -6.0, -5.3% | -6.6, -7.8, -7.1% |
 | **Root mean square miss of the nine** | | | **2.5%** | 3.4% | 6.1% |
 
-- **It holds.** 10% was allowed, and both rivals miss by more. With the refinery's own heat input, which is net heat, EPA's factors would miss by 6.4%.
+- **It holds here.** 10% was allowed, and both rivals miss by more. Five more tests at this refinery came out otherwise (next section). With the refinery's own heat input, which is net heat, EPA's factors would miss by 6.4%.
 - **The margin is thin.** Only carbon dioxide makes it. In flow and water EPA's factors are nearer. The fuel is close to natural gas, so they have an easy task here.
 - **The interheater was not judged and would have failed.** It was [tested on 7 June](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20220607.pdf), too far from the fuel sample by the rule, and its report prints heat but no fuel flow. The law misses its nine
   numbers by 21%: the flow is 12 to 14% too low, the water of two runs 35 and 48% too high.
@@ -200,6 +200,37 @@ the weather at [Detroit's airport](https://noaa-global-hourly-pds.s3.amazonaws.c
 
 How much fuel a heater needs is another question, and there the law failed (the section before this one).
 `cargo test --locked -p forl-unitops --test plant_detroit_heaters -- --nocapture` prints every number, and `scripts/e2e/rc_33_detroit_heaters.sh OUT` compares them with a second calculation.
+
+### Five more heater stacks in Detroit, and the forecast fails
+
+One stack on one day is little. The same refinery tested four more heaters in August 2020, and its coker heater again in November 2022, and measured the flow with a pitot tube. Nobody analyzed the fuel. RC-33.33 asked
+whether the law still holds there. The rule was written before a number was read, and it said that the level falls if the law misses by more than 10%. The forecast was posted before flow, water and carbon dioxide were read.
+
+The reports of 2020 print the heat input and the volume of the fuel. Heat over volume says how much hydrogen stands in the fuel: 4% at the coker heater, 62% at the gas oil heater, 30 and 44% at the two reformer heaters. The rest
+of the gas keeps the proportions of June 2022. In November 2022 only the heat input is printed, so that gas counts as it was analyzed. The rival, EPA's method 19, gets the report's own fuel factor.
+
+| Mean of all runs | Dry flow, cubic feet a minute | Water, % | Carbon dioxide, % | Miss of the law | Miss of EPA's method |
+|---|---|---|---|---|---|
+| [Coker heater, August 2020](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20200811.pdf) | 50,175 | 14.25 | 8.15 | -12.5, -0.6, +4.3% | -12.7, +0.9, -0.1% |
+| [Gas oil heater, August 2020](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20200813.pdf) | 10,800 | 17.45 | 6.93 | -11.9, +1.6, -1.6% | -12.0, -17.0, +20.9% |
+| [Reformer charge heater, August 2020](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20200818.pdf) | 28,875 | 14.68 | 8.60 | -25.9, +6.1, -0.6% | -23.8, +0.4, +1.6% |
+| [Reformer interheater, August 2020](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20200819.pdf) | 23,550 | 15.40 | 8.85 | -24.1, +8.5, -7.6% | -20.0, -2.8, +0.4% |
+| [Coker heater, November 2022](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20221128.pdf) | 50,167 | 11.97 | 9.57 | -5.0, +22.7, -2.7% | -3.5, +22.5, -5.3% |
+| **Root mean square miss of the fifteen** | | | | **12.4%** | **13.0%** |
+
+The misses stand in the order flow, water, carbon dioxide.
+
+- **The flow is why it fails.** (The posted forecast came from the second calculation and misses by 12.3%. The two take the heat of the fuel from different sources.) Every measured flow is higher than the heat input allows, by the law and by EPA's method alike. Either the pitot tubes read high or the printed heat inputs are low. These reports cannot decide it.
+- **At the two reformer heaters the heat input is the likelier fault.** Their reports print the same fuel factor for both, which contradicts their own heat and volume. That was noted before the answers were read. In June 2022 the
+  charge heater sent up 29,500 to 31,200 cubic feet a minute with 140 million Btu an hour of metered and analyzed fuel. In August 2020 it sent up 28,900, and the report prints 112.
+- **The make-up of the gas fits better.** Carbon dioxide is missed by 4.2%, where natural gas's factors miss it by 9.7%. The gas oil heater makes that difference. For its 62% of hydrogen the law gives the fuel factor that the report prints, within 0.3%.
+- **One water contradicts its own report.** In November 2022 the laboratory's oxygen and carbon dioxide ask for 14.3% water, and it measured 11.97. In the other four tests the two agree within one point.
+- **The variants change little.** The law misses by 11.3% with the hydrogen from the printed fuel factor, by 13.3% with June 2022's gas as analyzed, by 13.5% with methane, and by 12.0% with dry air. With the heat input read as net heat
+  it would be 8.8%. That is no finding, because the gas oil heater's factor fits a gross heat. The charge heater of June 2022, scaled to each test, misses by 15.0%.
+- **Two slips of ours.** The report of November 2022 also prints a firing rate for each run, in a table without a text layer. The forecast used the first run's for all three. With each run's own the flow would be missed by -4.1% instead
+  of -5.0%. And the check that the printed flows come from the gas speed, not from the heat, was made after the score and not before it. They do.
+
+`cargo test --locked -p forl-unitops --test plant_detroit_five -- --nocapture` prints every number, and `scripts/e2e/rc_33_detroit_five.sh OUT` compares them with a second calculation.
 
 ### The stack of a hydrogen plant in Detroit
 

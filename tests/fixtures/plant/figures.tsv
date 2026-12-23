@@ -2369,3 +2369,147 @@ stack/acid-2021-09-08	dry_flow	118,000	scf/min	measured	detroit-hydrogen-2021-09
 stack/acid-2021-09-08	water	14.68	%	measured	detroit-hydrogen-2021-09-08	7
 stack/acid-2021-09-08	carbon_dioxide	18.6	%	measured	detroit-hydrogen-2021-09-08	7
 stack/acid-2021-09-08	heat_input	531	1e6 Btu/h	measured	detroit-hydrogen-2021-09-08	7
+stack/coker-2020	fuel_1	4,191	1e3 scf/d	measured	detroit-2020-08-11	3
+stack/coker-2020	flue_gas_factor_1	8,605	scf/1e6 Btu	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	heat_input_1	208	1e6 Btu/h	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	oxygen_1	6.6	%	measured	detroit-2020-08-11	3
+stack/coker-2020	fuel_2	4,219	1e3 scf/d	measured	detroit-2020-08-11	3
+stack/coker-2020	flue_gas_factor_2	8,605	scf/1e6 Btu	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	heat_input_2	209	1e6 Btu/h	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	oxygen_2	6.7	%	measured	detroit-2020-08-11	3
+stack/coker-2020	fuel_3	4,179	1e3 scf/d	measured	detroit-2020-08-11	3
+stack/coker-2020	flue_gas_factor_3	8,605	scf/1e6 Btu	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	heat_input_3	207	1e6 Btu/h	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	oxygen_3	6.7	%	measured	detroit-2020-08-11	3
+stack/coker-2020	fuel_4	4,180	1e3 scf/d	measured	detroit-2020-08-11	3
+stack/coker-2020	flue_gas_factor_4	8,608	scf/1e6 Btu	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	heat_input_4	209	1e6 Btu/h	derived by the authors	detroit-2020-08-11	3
+stack/coker-2020	oxygen_4	6.6	%	measured	detroit-2020-08-11	3
+stack/gas-oil-2020	fuel_1	1,812	1e3 scf/d	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	flue_gas_factor_1	7,819	scf/1e6 Btu	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	heat_input_1	49.7	1e6 Btu/h	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	oxygen_1	6.4	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	fuel_2	1,800	1e3 scf/d	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	flue_gas_factor_2	7,819	scf/1e6 Btu	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	heat_input_2	50.1	1e6 Btu/h	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	oxygen_2	6.2	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	fuel_3	1,866	1e3 scf/d	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	flue_gas_factor_3	7,819	scf/1e6 Btu	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	heat_input_3	52.6	1e6 Btu/h	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	oxygen_3	6.2	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	fuel_4	1,860	1e3 scf/d	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	flue_gas_factor_4	7,819	scf/1e6 Btu	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	heat_input_4	52.0	1e6 Btu/h	derived by the authors	detroit-2020-08-13	3
+stack/gas-oil-2020	oxygen_4	6.2	%	measured	detroit-2020-08-13	3
+stack/charge-2020	fuel_1	2,807	1e3 scf/d	measured	detroit-2020-08-18	5
+stack/charge-2020	flue_gas_factor_1	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	heat_input_1	112	1e6 Btu/h	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	oxygen_1	5.7	%	measured	detroit-2020-08-18	5
+stack/charge-2020	fuel_2	2,798	1e3 scf/d	measured	detroit-2020-08-18	5
+stack/charge-2020	flue_gas_factor_2	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	heat_input_2	112	1e6 Btu/h	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	oxygen_2	5.9	%	measured	detroit-2020-08-18	5
+stack/charge-2020	fuel_3	2,804	1e3 scf/d	measured	detroit-2020-08-18	5
+stack/charge-2020	flue_gas_factor_3	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	heat_input_3	112	1e6 Btu/h	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	oxygen_3	5.4	%	measured	detroit-2020-08-18	5
+stack/charge-2020	fuel_4	2,792	1e3 scf/d	measured	detroit-2020-08-18	5
+stack/charge-2020	flue_gas_factor_4	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	heat_input_4	112	1e6 Btu/h	derived by the authors	detroit-2020-08-18	5
+stack/charge-2020	oxygen_4	5.4	%	measured	detroit-2020-08-18	5
+stack/inter-2020	fuel_1	2,836	1e3 scf/d	measured	detroit-2020-08-19	5
+stack/inter-2020	flue_gas_factor_1	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	heat_input_1	97.9	1e6 Btu/h	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	oxygen_1	5.3	%	measured	detroit-2020-08-19	5
+stack/inter-2020	fuel_2	2,829	1e3 scf/d	measured	detroit-2020-08-19	5
+stack/inter-2020	flue_gas_factor_2	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	heat_input_2	97.6	1e6 Btu/h	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	oxygen_2	5.4	%	measured	detroit-2020-08-19	5
+stack/inter-2020	fuel_3	2,819	1e3 scf/d	measured	detroit-2020-08-19	5
+stack/inter-2020	flue_gas_factor_3	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	heat_input_3	97.3	1e6 Btu/h	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	oxygen_3	5.3	%	measured	detroit-2020-08-19	5
+stack/inter-2020	fuel_4	2,813	1e3 scf/d	measured	detroit-2020-08-19	5
+stack/inter-2020	flue_gas_factor_4	8,631	scf/1e6 Btu	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	heat_input_4	97.1	1e6 Btu/h	derived by the authors	detroit-2020-08-19	5
+stack/inter-2020	oxygen_4	5.4	%	measured	detroit-2020-08-19	5
+stack/coker-2022	oxygen_1	5.09	%	measured	detroit-2022-11-28	11
+stack/coker-2022	oxygen_2	5.02	%	measured	detroit-2022-11-28	11
+stack/coker-2022	oxygen_3	5.02	%	measured	detroit-2022-11-28	11
+stack/coker-2022	heat_input	253.0794	1e6 Btu/h	measured	detroit-2022-11-28	20
+stack/coker-2020	dry_flow_1	50,300	scf/min	measured	detroit-2020-08-11	3
+stack/coker-2020	water_1	14.4	%	measured	detroit-2020-08-11	3
+stack/coker-2020	carbon_dioxide_1	8.2	%	measured	detroit-2020-08-11	3
+stack/coker-2020	stack_temperature_1	401	degF	measured	detroit-2020-08-11	3
+stack/coker-2020	dry_flow_2	49,400	scf/min	measured	detroit-2020-08-11	3
+stack/coker-2020	water_2	14.6	%	measured	detroit-2020-08-11	3
+stack/coker-2020	carbon_dioxide_2	8.0	%	measured	detroit-2020-08-11	3
+stack/coker-2020	stack_temperature_2	402	degF	measured	detroit-2020-08-11	3
+stack/coker-2020	dry_flow_3	49,400	scf/min	measured	detroit-2020-08-11	3
+stack/coker-2020	water_3	14.0	%	measured	detroit-2020-08-11	3
+stack/coker-2020	carbon_dioxide_3	8.1	%	measured	detroit-2020-08-11	3
+stack/coker-2020	stack_temperature_3	404	degF	measured	detroit-2020-08-11	3
+stack/coker-2020	dry_flow_4	51,600	scf/min	measured	detroit-2020-08-11	3
+stack/coker-2020	water_4	14.0	%	measured	detroit-2020-08-11	3
+stack/coker-2020	carbon_dioxide_4	8.3	%	measured	detroit-2020-08-11	3
+stack/coker-2020	stack_temperature_4	392	degF	measured	detroit-2020-08-11	3
+stack/gas-oil-2020	dry_flow_1	10,700	scf/min	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	water_1	16.6	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	carbon_dioxide_1	6.9	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	stack_temperature_1	289	degF	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	dry_flow_2	10,800	scf/min	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	water_2	17.8	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	carbon_dioxide_2	6.9	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	stack_temperature_2	289	degF	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	dry_flow_3	10,900	scf/min	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	water_3	17.8	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	carbon_dioxide_3	6.9	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	stack_temperature_3	287	degF	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	dry_flow_4	10,800	scf/min	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	water_4	17.6	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	carbon_dioxide_4	7.0	%	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	stack_temperature_4	289	degF	measured	detroit-2020-08-13	3
+stack/charge-2020	dry_flow_1	29,000	scf/min	measured	detroit-2020-08-18	5
+stack/charge-2020	water_1	14.8	%	measured	detroit-2020-08-18	5
+stack/charge-2020	carbon_dioxide_1	8.5	%	measured	detroit-2020-08-18	5
+stack/charge-2020	stack_temperature_1	365	degF	measured	detroit-2020-08-18	5
+stack/charge-2020	dry_flow_2	29,300	scf/min	measured	detroit-2020-08-18	5
+stack/charge-2020	water_2	14.2	%	measured	detroit-2020-08-18	5
+stack/charge-2020	carbon_dioxide_2	8.4	%	measured	detroit-2020-08-18	5
+stack/charge-2020	stack_temperature_2	365	degF	measured	detroit-2020-08-18	5
+stack/charge-2020	dry_flow_3	28,500	scf/min	measured	detroit-2020-08-18	5
+stack/charge-2020	water_3	14.9	%	measured	detroit-2020-08-18	5
+stack/charge-2020	carbon_dioxide_3	8.7	%	measured	detroit-2020-08-18	5
+stack/charge-2020	stack_temperature_3	365	degF	measured	detroit-2020-08-18	5
+stack/charge-2020	dry_flow_4	28,700	scf/min	measured	detroit-2020-08-18	5
+stack/charge-2020	water_4	14.8	%	measured	detroit-2020-08-18	5
+stack/charge-2020	carbon_dioxide_4	8.8	%	measured	detroit-2020-08-18	5
+stack/charge-2020	stack_temperature_4	365	degF	measured	detroit-2020-08-18	5
+stack/inter-2020	dry_flow_1	23,800	scf/min	measured	detroit-2020-08-19	5
+stack/inter-2020	water_1	15.7	%	measured	detroit-2020-08-19	5
+stack/inter-2020	carbon_dioxide_1	8.9	%	measured	detroit-2020-08-19	5
+stack/inter-2020	stack_temperature_1	626	degF	measured	detroit-2020-08-19	5
+stack/inter-2020	dry_flow_2	23,100	scf/min	measured	detroit-2020-08-19	5
+stack/inter-2020	water_2	15.6	%	measured	detroit-2020-08-19	5
+stack/inter-2020	carbon_dioxide_2	8.8	%	measured	detroit-2020-08-19	5
+stack/inter-2020	stack_temperature_2	632	degF	measured	detroit-2020-08-19	5
+stack/inter-2020	dry_flow_3	24,100	scf/min	measured	detroit-2020-08-19	5
+stack/inter-2020	water_3	15.0	%	measured	detroit-2020-08-19	5
+stack/inter-2020	carbon_dioxide_3	8.9	%	measured	detroit-2020-08-19	5
+stack/inter-2020	stack_temperature_3	630	degF	measured	detroit-2020-08-19	5
+stack/inter-2020	dry_flow_4	23,200	scf/min	measured	detroit-2020-08-19	5
+stack/inter-2020	water_4	15.3	%	measured	detroit-2020-08-19	5
+stack/inter-2020	carbon_dioxide_4	8.8	%	measured	detroit-2020-08-19	5
+stack/inter-2020	stack_temperature_4	629	degF	measured	detroit-2020-08-19	5
+stack/coker-2022	dry_flow_1	2.91E+06	scf/h	measured	detroit-2022-11-28	11
+stack/coker-2022	water_1	12.44	%	measured	detroit-2022-11-28	11
+stack/coker-2022	carbon_dioxide_1	9.56	%	measured	detroit-2022-11-28	11
+stack/coker-2022	firing_rate_1	253.08	1e6 Btu/h	measured	detroit-2022-11-28	image 11
+stack/coker-2022	dry_flow_2	3.08E+06	scf/h	measured	detroit-2022-11-28	11
+stack/coker-2022	water_2	11.24	%	measured	detroit-2022-11-28	11
+stack/coker-2022	carbon_dioxide_2	9.62	%	measured	detroit-2022-11-28	11
+stack/coker-2022	firing_rate_2	255.70	1e6 Btu/h	measured	detroit-2022-11-28	image 11
+stack/coker-2022	dry_flow_3	3.04E+06	scf/h	measured	detroit-2022-11-28	11
+stack/coker-2022	water_3	12.22	%	measured	detroit-2022-11-28	11
+stack/coker-2022	carbon_dioxide_3	9.53	%	measured	detroit-2022-11-28	11
+stack/coker-2022	firing_rate_3	258.32	1e6 Btu/h	measured	detroit-2022-11-28	image 11

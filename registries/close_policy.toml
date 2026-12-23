@@ -282,6 +282,10 @@ tests = ["forl-unitops/plant_hydrogen_stack"]
 bead = "RC-33.32"
 tests = ["forl-flowsheet/hydrogen_plant"]
 
+[[target_override]]
+bead = "RC-33.33"
+tests = ["forl-unitops/plant_detroit_five"]
+
 # RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
 [[target_override]]
 bead = "RC-33.11"

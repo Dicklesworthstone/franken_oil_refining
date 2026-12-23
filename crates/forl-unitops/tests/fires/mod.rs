@@ -288,6 +288,31 @@ pub fn damp(dew: f64, pressure: f64) -> f64 {
     vapor / (pressure - vapor)
 }
 
+/// The same for a stack test in Detroit, by the mean of the airport's hours in `detroit_weather.tsv`.
+pub fn damp_on(case: &str) -> f64 {
+    let weather = include_str!("../../../../tests/fixtures/plant/detroit_weather.tsv");
+    let air: Vec<f64> = weather
+        .lines()
+        .map(|line| line.split('\t').collect::<Vec<_>>())
+        .filter(|cells| cells[0] == case)
+        .map(|cells| {
+            let [dew, pressure] = [2, 3].map(|i| cells[i].parse::<f64>().expect("tenths"));
+            damp(dew / 10.0, pressure / 10.0)
+        })
+        .collect();
+    assert!(air.len() >= 9, "{case}");
+    air.iter().sum::<f64>() / air.len() as f64
+}
+
+/// Percent of water that a laboratory's own shares of oxygen and carbon dioxide ask for, if carbon and hydrogen burned. No analysis of the
+/// fuel enters.
+pub fn water_by_dry_gas(oxygen: f64, dioxide: f64, damp: f64) -> f64 {
+    let air = (1.0 - oxygen - dioxide) / (1.0 - AIR_OXYGEN);
+    let burned = 2.0 * (air * AIR_OXYGEN - oxygen - dioxide);
+    let water = burned + air * damp;
+    100.0 * water / (1.0 + water)
+}
+
 /// EPA's method 19 for natural gas that brings so many million Btu of gross heat: cubic feet of dry gas at 68 °F, percent of water in the wet
 /// gas and of carbon dioxide in the dry gas, at this share of oxygen. The air's water comes with them.
 pub fn method_19(heat: f64, left: f64, damp: f64) -> [f64; 3] {
