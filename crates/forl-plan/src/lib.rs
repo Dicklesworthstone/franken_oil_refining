@@ -7,6 +7,7 @@
 
 pub mod blend;
 pub mod certificate;
+pub mod gap;
 pub mod horizon;
 pub mod landing;
 pub mod pool;

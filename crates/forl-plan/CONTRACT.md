@@ -30,6 +30,8 @@ optimization gate, and no production schema is frozen.
   replay methods are `summarize`, `account`, `throughput` and `replay`.
 - `horizon::{Horizon, Window, Yields}`: some consecutive days of a small plant,
   as one problem. `Window::{moves, closing, values}` read an answer back.
+- `gap::{Season, Prices, account}`: what a season earned at a frozen price table, and
+  the difference to a plan by cause: price, yield, volume, timing and quality.
 - `terminal::{Policy, TerminalBridge, RawTerminalBridge, LandingTerminalBridge}`:
   the comparison between a plan's terminal credits and `CloseMarkRef` marks.
 - `certificate::{Basis, BoundFrame, CertifiedBound, StatisticalBound, GapState,
@@ -54,6 +56,14 @@ optimization gate, and no production schema is frozen.
   law, unit, scale, objective sense or feasible set blocks its reuse.
 - Tolerances for closing marks must be declared. An error on one stock cannot
   cancel an error on another, or an error of opposite sign.
+- With `overnight` set, a day of a horizon draws only on what the day before left.
+  A run may draw other stocks besides its feed, and its mass still has to close.
+- A season's contribution is sales less purchases, plus its closing stock and less its
+  opening stock. A stock without a price refuses, even if it is empty.
+- The parts of a gap add up to it exactly, in the declared order and as the mean over
+  all orders. A part whose sign depends on the order says so.
+- Sales are matched first in, first out. What one side lacks has no mass there and
+  takes the other's day and grade, so a delivery that never left keeps its row.
 - Only stocks cross from one horizon window to the next. An order belongs to the
   window in which it arrives, and is paid for there. Limits of a yield are
   rounded outward, so a ceiling never falls below the plant's own optimum.
@@ -70,7 +80,9 @@ optimization gate, and no production schema is frozen.
 | 933 `execution_projection_missing` | a caller demands an executable plan and there is none | `CertificateError::MissingProjection` |
 
 The other errors are typed Rust errors without a refusal code: malformed input,
-a witness that does not replay, and arithmetic overflow. The raisers of 211 and
+a witness that does not replay, a stock or a day without a price, and arithmetic
+overflow. `GapError::TooLarge` stands where RC-10.2 asks for 903: this crate is not
+registered as a raiser of it, and that question is with the owner. The raisers of 211 and
 716 were added under erratum E-WK0-03 and await the owner's ratification.
 
 ## Budget
@@ -88,6 +100,8 @@ unmetered search. Compilation is one pass over the declared inputs.
   compatibility and release authority are outside the formulation.
 - `pool` models one homogeneous pool in one period, without a mixed heel or
   carry between periods.
+- The causes of a gap are the five that a plan can get wrong. Why one of them was
+  wrong, or who knew, is not in the account (BD-181).
 - Rulebook, contract, tankage and netback terms (§29.3), which the plan assigns
   to this crate, are not implemented, and those dependencies are not declared.
 - Scenario probabilities are inputs. Calibration status is recorded as stated by
@@ -99,7 +113,8 @@ This crate has no `tests/` directory. Its behaviour is exercised from
 `crates/forl-opt/tests/`, because a formulation is tested by solving it and
 replaying the answer: `blend.rs`, `production.rs`, `pooling.rs`, `landing.rs`,
 `scenario.rs`, `rc_32_horizon.rs`, `terminal.rs`, `landing_terminal.rs`, `landing_close.rs` and
-`report.rs`. A `compile_fail` doctest covers the statistical-bound rule.
+`report.rs`. `gap` is tested from `crates/forl-world/tests/rc_10_gap.rs`, on seasons
+that were played. A `compile_fail` doctest covers the statistical-bound rule.
 
 ```sh
 cargo test --locked -p forl-opt
@@ -115,6 +130,6 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "exact", paths = ["src/rational.rs"], forbid_imports = ["formulation", "result"] },
   { name = "formulation", paths = ["src/blend.rs", "src/production.rs", "src/pool.rs", "src/landing.rs", "src/scenario.rs", "src/horizon.rs"] },
-  { name = "result", paths = ["src/terminal.rs", "src/certificate.rs"] },
+  { name = "result", paths = ["src/terminal.rs", "src/certificate.rs", "src/gap.rs"] },
 ]
 ```

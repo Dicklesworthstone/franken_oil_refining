@@ -48,6 +48,8 @@ impl Yield {
 pub struct Activity {
     pub name: String,
     pub feed: Option<usize>,
+    /// Drawn from other stocks for each unit of feed, as hydrogen is.
+    pub besides: Vec<(usize, Q)>,
     /// Days from a purchase to its delivery.
     pub lead: usize,
     /// Capacity taken for each unit, by unit of the plant.
@@ -85,6 +87,9 @@ pub struct Horizon {
     pub opening: Vec<i128>,
     /// What each stock is worth after the last day.
     pub closing: Vec<i128>,
+    /// A day draws only on what the day before left above the minimum. What
+    /// is made or lands in between has to wait.
+    pub overnight: bool,
 }
 
 /// Which yields a problem uses, on a grid of one part in so many.
@@ -185,6 +190,13 @@ impl Window {
     }
 }
 
+impl Activity {
+    /// What one unit of feed draws in all.
+    fn drawn(&self) -> Result<Q, Arithmetic> {
+        self.besides.iter().try_fold(Q::ONE, |sum, &(_, n)| sum.add(n))
+    }
+}
+
 impl Horizon {
     /// Prices for the stock left when a window ends before day `end`.
     pub fn marks(&self, end: usize) -> &[i128] {
@@ -213,13 +225,24 @@ impl Horizon {
                 fixed &= y.low == y.high && y.stock.is_some();
             }
             let bad_load = |&(unit, load): &(usize, Q)| unit >= self.units.len() || load < Q::ZERO;
+            let bad_draw = |&(i, n): &(usize, Q)| i >= stocks || n < Q::ZERO;
+            let drawn = activity.drawn()?;
             let fits = match activity.feed {
                 // A run neither makes nor loses mass.
                 Some(feed) => {
-                    let whole = activity.yields.is_empty() || (low <= Q::ONE && Q::ONE <= high);
-                    feed < stocks && whole && activity.lead == 0
+                    let whole = activity.yields.is_empty() || (low <= drawn && drawn <= high);
+                    let other = |&(i, _): &(usize, Q)| i != feed;
+                    feed < stocks
+                        && whole
+                        && activity.lead == 0
+                        && activity.besides.iter().all(other)
+                        && !activity.besides.iter().any(bad_draw)
                 }
-                None => fixed && (activity.lead == 0 || activity.loads.is_empty()),
+                None => {
+                    fixed
+                        && activity.besides.is_empty()
+                        && (activity.lead == 0 || activity.loads.is_empty())
+                }
             };
             if !fits || activity.loads.iter().any(bad_load) {
                 return Err(Activity(a));
@@ -318,6 +341,9 @@ impl Horizon {
                 if let Some(feed) = activity.feed {
                     drawn[feed].push((run, Q::ONE));
                 }
+                for &(stock, amount) in &activity.besides {
+                    drawn[stock].push((run, amount));
+                }
                 for &(unit, load) in &activity.loads {
                     rows[limits + unit].terms.push((run, load));
                 }
@@ -364,7 +390,7 @@ impl Horizon {
                 }
                 // Mass: what is kept and what is lost add up to the feed.
                 for (side, loss, sign) in [("most", lost.0, Q::ONE), ("least", lost.1, minus)] {
-                    let share = fixed.add(loss)?.sub(Q::ONE)?;
+                    let share = fixed.add(loss)?.sub(activity.drawn()?)?;
                     let mut terms = vec![(run, share.mul(sign)?)];
                     terms.extend(kept.iter().map(|&output| (output, sign)));
                     rows.push(Row {
@@ -374,6 +400,23 @@ impl Horizon {
                         rhs: Q::ZERO,
                     });
                 }
+            }
+            let overnight = if self.overnight { width } else { 0 };
+            for (i, stock) in self.stocks.iter().enumerate().take(overnight) {
+                // Only a draw has a positive term.
+                let draws = drawn[i].iter().filter(|(_, n)| *n > Q::ZERO);
+                let mut terms: Vec<_> = draws.copied().collect();
+                let mut left = Q::integer(stock.minimum).neg()?;
+                match held[i] {
+                    Some(before) => terms.push((before, minus)),
+                    None => left = left.add(Q::integer(self.opening[i]))?,
+                }
+                rows.push(Row {
+                    name: format!("{day}.overnight.{}", stock.name),
+                    sense: Sense::AtMost,
+                    terms,
+                    rhs: left,
+                });
             }
             stocks.push((columns.len(), rows.len()));
             for (i, stock) in self.stocks.iter().enumerate() {
