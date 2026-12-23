@@ -215,6 +215,11 @@ tests = ["forl-unitops/plant_crude_state"]
 bead = "RC-33.16"
 tests = ["forl-unitops/plant_crude_width"]
 
+# RC-33.17 names the test that holds the cracker against a second plant.
+[[target_override]]
+bead = "RC-33.17"
+tests = ["forl-unitops/plant_cracker_second"]
+
 # The acceptance of RC-12.1, RC-18.5 and RC-32 names these targets.
 [[target_override]]
 bead = "RC-12.1"

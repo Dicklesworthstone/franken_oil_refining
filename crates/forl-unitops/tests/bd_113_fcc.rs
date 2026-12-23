@@ -1,4 +1,4 @@
-//! BD-113 acceptance tests for `card:fcc:l1:four-lump@2.0.0`:
+//! BD-113 acceptance tests for `card:fcc:l1:four-lump@3.0.0`:
 //! - Coupled reactor–regenerator heat & coke balance convergence;
 //! - Exact integer C, H, S, N, O element closure across riser products + flue gas (FE-35, INV-PS-05);
 //! - IOW refusal (110) and air-blower capacity refusal (111);
@@ -696,9 +696,9 @@ fn infeasible_trial_endpoint_does_not_hide_a_materially_feasible_heat_root() {
     let out = card
         .solve(&input, &weights)
         .expect("search the feasible trial domain");
-    // A separate Python solve of the same equations by bisection gives 975.98 K and a catalyst-to-oil ratio of 6.104.
-    assert!((out.regen_temp_k - 975.98).abs() < 0.05, "{out:?}");
-    assert!((out.cat_to_oil - 6.104).abs() < 0.005, "{out:?}");
+    // A separate Python solve of the same equations by bisection gives 970.22 K and a catalyst-to-oil ratio of 6.323.
+    assert!((out.regen_temp_k - 970.22).abs() < 0.05, "{out:?}");
+    assert!((out.cat_to_oil - 6.323).abs() < 0.005, "{out:?}");
     // At the cool end of the search it gives a ratio of 23.8. That much catalyst makes coke with more hydrogen than the
     // feed holds, so the search must pass over trials that are impossible.
     let cool = card
@@ -792,7 +792,7 @@ fn impossible_limits_rates_and_inlets_refuse() {
     assert!(matches!(error, FccError::GasData { .. }), "{error}");
     assert_eq!(error.refusal_code(), Some(106));
     let too_long = FccStepInput {
-        contact: RiserContact::Seconds(12.0),
+        contact: RiserContact::Seconds(14.0),
         ..input.clone()
     };
     let error = card.solve(&too_long, &weights).unwrap_err();

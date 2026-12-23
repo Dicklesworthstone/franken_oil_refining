@@ -1237,3 +1237,87 @@ oil/parachor	pentane	231.5	1	measured	adewumi-png520	-
 oil/parachor	hexane	271.0	1	measured	adewumi-png520	-
 oil/parachor	heptane	312.5	1	measured	adewumi-png520	-
 oil/parachor	octane	351.5	1	measured	adewumi-png520	-
+cracker/pashikanti	feed_flow	108208	kg/h	measured	pashikanti-2011	206
+cracker/pashikanti	naphtha_flow	46583	kg/h	measured	pashikanti-2011	206
+cracker/pashikanti	light_cycle_oil_flow	24333	kg/h	measured	pashikanti-2011	206
+cracker/pashikanti	bottoms_flow	4125	kg/h	measured	pashikanti-2011	206
+cracker/pashikanti	feed_gravity	0.9	1	measured	pashikanti-2011	206
+cracker/pashikanti	feed_d1160_10	376.4	degC	measured	pashikanti-2011	206
+cracker/pashikanti	feed_d1160_50	452.3	degC	measured	pashikanti-2011	206
+cracker/pashikanti	feed_d1160_70	488.0	degC	measured	pashikanti-2011	206
+cracker/pashikanti	feed_nitrogen	2409.0	ppm by weight	measured	pashikanti-2011	206
+cracker/pashikanti	feed_sulfur	0.56	wt%	measured	pashikanti-2011	206
+cracker/pashikanti	feed_carbon_residue	1.86	wt%	measured	pashikanti-2011	206
+cracker/pashikanti	dry_gas_flow	4833	kg/h	measured	pashikanti-2011	207
+cracker/pashikanti	sour_gas_flow	667	kg/h	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_flow	19542	kg/h	measured	pashikanti-2011	207
+cracker/pashikanti	flue_gas_o2	2.8	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_n2	22.5	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_co	1.7	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_co2	1.8	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_h2	25.5	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_c1	23.3	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_c2	11.2	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_c2=	11.3	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_c3	0.3	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_c3=	1.0	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_nc4	0.2	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	sour_gas_n2	0.6	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	sour_gas_co2	30.5	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	sour_gas_h2s	68.5	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	sour_gas_c1	0.2	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	sour_gas_c2	0.2	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	dry_gas_ic4	0.4	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	dry_gas_ic4=	0.4	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	dry_gas_c2-c5=	0.2	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	dry_gas_t2-c5=	0.2	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	feed_temperature	175	degC	measured	pashikanti-2011	208
+cracker/pashikanti	riser_steam	5000	kg/h	measured	pashikanti-2011	208
+cracker/pashikanti	stripping_steam	5000	kg/h	measured	pashikanti-2011	208
+cracker/pashikanti	steam_temperature	200	degC	measured	pashikanti-2011	208
+cracker/pashikanti	outlet_temperature	518	degC	measured	pashikanti-2011	208
+cracker/pashikanti	bed_temperature	680	degC	measured	pashikanti-2011	208
+cracker/pashikanti	catalyst_activity	66	%	measured	pashikanti-2011	208
+cracker/pashikanti	air_temperature	191.0	degC	entered by the authors in a simulator	pashikanti-2011	image 234
+cracker/pashikanti	authors_coke	6.22	wt% feed	simulated by the authors	pashikanti-2011	image 252
+cracker/pashikanti	authors_coke_hydrogen	6.68	wt%	simulated by the authors	pashikanti-2011	image 252
+cracker/pashikanti	authors_catalyst_to_oil	9.897	kg/kg	simulated by the authors	pashikanti-2011	image 252
+cracker/pashikanti	authors_outlet_temperature	510.0	degC	simulated by the authors	pashikanti-2011	image 252
+cracker/pashikanti	authors_flue_gas_co	0.01	mol%	simulated by the authors	pashikanti-2011	image 252
+cracker/pashikanti	authors_heat_of_cracking	445.8	kJ/kg	simulated by the authors	pashikanti-2011	image 252
+cracker/pashikanti-day-1	gasoline	41.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-1	diesel	23.7	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-1	lpg	20.1	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-1	dry_gas	4.4	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-1	slurry	4.0	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-1	coke	5.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-2	gasoline	44.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-2	diesel	22.0	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-2	lpg	19.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-2	dry_gas	4.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-2	slurry	3.8	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-2	coke	6.0	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-3	gasoline	39.5	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-3	diesel	25.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-3	lpg	21.1	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-3	dry_gas	4.1	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-3	slurry	3.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-3	coke	6.3	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-4	gasoline	41.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-4	diesel	24.6	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-4	lpg	21.6	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-4	dry_gas	3.8	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-4	slurry	3.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-4	coke	4.8	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-5	gasoline	44.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-5	diesel	20.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-5	lpg	20.6	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-5	dry_gas	4.3	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-5	slurry	3.9	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-5	coke	6.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-6	gasoline	41.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-6	diesel	24.5	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-6	lpg	20.2	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-6	dry_gas	4.4	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-6	slurry	4.0	wt% feed	measured	pashikanti-2011	76
+cracker/pashikanti-day-6	coke	5.6	wt% feed	measured	pashikanti-2011	76

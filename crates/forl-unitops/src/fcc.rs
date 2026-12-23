@@ -1,4 +1,4 @@
-//! L1 fluid catalytic cracker `card:fcc:l1:four-lump@2.0.0`: riser and regenerator solved together, exact integer element
+//! L1 fluid catalytic cracker `card:fcc:l1:four-lump@3.0.0`: riser and regenerator solved together, exact integer element
 //! conservation, and the O-10 and O-27 oracles (§17.3, §19.6; BD-113, RC-33.2).
 //!
 //! - The riser is `fcc::riser`: published four-lump kinetics in an adiabatic plug flow, with two factors fitted to a plant.
@@ -28,7 +28,7 @@ use std::fmt;
 use std::sync::LazyLock;
 
 /// Canonical card identifier (§17.3; BD-113).
-pub const FCC_L1_CARD_ID: &str = "card:fcc:l1:four-lump@2.0.0";
+pub const FCC_L1_CARD_ID: &str = "card:fcc:l1:four-lump@3.0.0";
 
 /// Universal gas constant (J / (mol · K)).
 const R_GAS_J_MOL_K: f64 = 8.314_462_618; // numbers: exact
@@ -42,7 +42,8 @@ pub const DH_H_TO_H2O_MJ_KG: f64 = 119.9; // numbers: published (GRI-Mech 3.0)
 /// Regenerator combustion regime (R1-agy_1-02: never substitute Arthur's surface ratio for full burn).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum RegeneratorMode {
-    /// Complete combustion with CO promoter and 1–3% excess O2 (`rho = CO/CO2` in `[0.0001, 0.02]`).
+    /// Complete combustion with CO promoter (`rho = CO/CO2` in `[0.0001, 0.02]`). `excess_o2_frac` is what a plant's analyzer
+    /// reads: oxygen's share of the dry flue gas by volume, 1–3% as a rule.
     FullBurn {
         co_to_co2_ratio: f64,
         excess_o2_frac: f64,
@@ -112,7 +113,7 @@ impl RegeneratorMode {
     }
 }
 
-/// Complete L1 FCC unit card (`card:fcc:l1:four-lump@2.0.0`).
+/// Complete L1 FCC unit card (`card:fcc:l1:four-lump@3.0.0`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct FccL1Card {
     pub kinetics: FourLumpKinetics,
@@ -298,6 +299,7 @@ static GAS: LazyLock<Result<GasData, GasError>> = LazyLock::new(GasData::gri30);
 /// Where the gas data begin and where this model takes the heats of combustion.
 const BASE_K: f64 = 300.0; // numbers: exact (the gas data begin here)
 const N2_KG_MOL: f64 = 0.028_014; // numbers: exact
+const O2_KG_MOL: f64 = 0.031_998; // numbers: exact
 
 /// Heat that `gas` (species, mol/s) takes up between [`BASE_K`] and `kelvin`, in kW.
 fn warming_kw(kelvin: f64, gas: &[(&str, f64)]) -> Result<f64, FccError> {

@@ -56,9 +56,11 @@ not a global existence or branch-continuation proof.
 Combustion heat uses the actual carbon sent to CO2 and CO and hydrogen sent to
 water with the card's existing C/H heating values. The actual required oxygen
 mass, including excess O2, determines thermal air demand using the supplied
-`air_oxygen_mass_frac` (default 0.232). These same quantities drive the heat
-balance and the blower check. Invalid kinetics and invalid
-kinetic fractions refuse; no normalization manufactures a feasible yield.
+`air_oxygen_mass_frac` (default 0.232). Excess O2 is given as an analyzer reads
+it, as a share of the dry flue gas. In card 2.0.0 it was a share of the oxygen
+needed, and the same number then meant about a fifth of the spare air. These
+quantities drive the heat balance and the blower check. Invalid kinetics and
+invalid kinetic fractions refuse; no normalization manufactures a feasible yield.
 
 Scaling material and duration together preserves throughput, with intensive
 results agreeing within the solve tolerance despite material-grain rounding.
@@ -1663,18 +1665,25 @@ The limits:
   - Smith's law leaves 0.4 wt% paraffins at the four beds, where the plant has 14.
   - The four beds' pressures and hydrogen ratio stand only in pictures of a simulator's screens. They were read by eye and are
     marked `image` in `figures.tsv`.
-- The cracker's four points come from one unit, so they do not show that the two factors carry over to another.
+- The cracker's two factors belong to one unit. At a second one, a UOP unit in the Asia-Pacific region (`plant_cracker_second`, RC-33.17), they
+  fail the rule that was written before the calculation. With the activity set to its conversion the card makes 52.5 wt% gasoline where the plant
+  made 43.1, 13.9 gas where it made 21.2, and 7.3 to 7.4 coke where it made 4.8 to 6.3 on other days. The bed is 231 K too hot with the plant's own
+  flue gas and 455 K with full burn. A copy of the first plant is 0.8, 3.1 and 0.2 wt% and 48 K off. That plant's weights leave 9.4 wt% unexplained, more
+  than its coke, so its coke comes from six other days.
+- The card solves that plant when a cooler holds the bed near 953 K, within 0.03 K of SciPy. Without the cooler SciPy finds beds of 1262 and 1409 K. The card's
+  search ends at 1250 K, and it refuses with 107 and not with 110, because its riser fails at the cool end of the search first.
 - The outlet of the cracker's point 1 is about 32 K too hot in the model, whichever points are fitted. The paper's temperatures
   leave 537 kJ per kg of oil for cracking at that point and 152 to 308 at the others, although the yields differ little.
 - The paper does not say how the coke burned or what cooled the regenerator. With full burn and no cooler the card's
-  regenerator is 12, 40, 55 and 128 K hotter than the plant's. Given the plant's temperature, the card's catalyst-to-oil
+  regenerator is 0, 29, 43 and 114 K hotter than the plant's. Given the plant's temperature, the card's catalyst-to-oil
   ratio misses by 0.65 on average.
 
 `scripts/plant/riser_reference.py` solves the riser with SciPy and writes `tests/fixtures/plant/riser_reference.tsv`; `--check`
 compares. The card's 20 steps differ from it by at most 7e-6 of the feed and 0.0002 K at the card's own factors. The limit
-for refusing 107 keeps the difference below 4e-4 of the feed.
+for refusing 107 keeps the difference below 4e-4 of the feed. `scripts/plant/cracker_second_reference.py` does riser and regenerator together for the second
+plant, and `--score` prints them beside the plant and the copy.
 
-    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker \
+    cargo test --locked -p forl-unitops --test plant_figures --test plant_coker --test plant_smr --test plant_cracker --test plant_cracker_second \
       --test plant_amine --test plant_hydrotreater --test plant_reformer --test plant_furnace -- --nocapture
 
 ## Module Charter (L-9)

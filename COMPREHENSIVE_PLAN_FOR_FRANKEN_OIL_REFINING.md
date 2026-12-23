@@ -4597,7 +4597,7 @@ Coker Visb Sda Smr Psa Sru Tgtu Amine Sws Lube AsphaltBlow Tank Header Flare`. A
 `<site_uid>/<KIND>-<n>` (for example `SITE-000227/FCC-1`); `UnitId`, `UnitCardId`, `Rung` and `PassportId` are S0
 types in forl-types (§60.3), and forl-unitops keeps their grammar check (902 on failure) and registry rows. A model
 card is `UnitCardId` = `card:<kind>:<rung>:<name>@<semver>` plus a `Digest32` (for example
-`card:fcc:l1:four-lump@2.0.0`). Services and header types ride as typed tags, not new kinds: `Ht(HtService::{Naphtha,
+`card:fcc:l1:four-lump@3.0.0`). Services and header types ride as typed tags, not new kinds: `Ht(HtService::{Naphtha,
 FccGasoline, Kero, Diesel, Vgo, Resid})`, `Lube(LubeService::{Extraction, SolventDewax, HydroDewax, Hydrofinish})`,
 `Header(HeaderKind::{H2, FuelGas, SteamHp, SteamMp, SteamLp, Bfw, Condensate, CoolingWater, Power, Wastewater})`. In
 flowsheets, `Desalter` and `GasPlant` instances (§16.3, §16.7) still compose structurally with their parent CDU/FCC
@@ -5110,7 +5110,7 @@ slurry cut points, recycle. **Constraints** (deep-research unit table): air blow
 catalyst circulation (slide-valve pressure drop), flue-gas emissions, downstream treating.
 
 **Magnitudes (RR6 §4.1).** ROT 500–540 °C; catalyst-to-oil ratio (C/O) 5–8; regenerator 680–760 °C; delta coke
-0.5–1.0 wt% on catalyst; full burn at 1–3% excess O₂; catalyst make-up 0.1–0.3 lb/bbl; FCC naphtha RON rises
+0.5–1.0 wt% on catalyst; full burn at 1–3% O₂ in the dry flue gas; catalyst make-up 0.1–0.3 lb/bbl; FCC naphtha RON rises
 +0.15–0.3 per °C of ROT; tuned models ±1–2 wt%, untuned 5–10 wt%.
 
 **Rungs.** L0: multi-base delta-base on API, K_W, CCR, conversion. L1 (M1 truth) below. L2: 5–6-lump riser plug-flow
@@ -5137,7 +5137,7 @@ The heat and coke balances are solved jointly for regenerator temperature T_rg a
              = [H_flue(T_rg) − H_air(T_air) − m_coke·c_p,coke·(T_ROT − T_0)] + F_cat·c_p,cat·(T_rg − T_ROT) + Q_cooler + Q_loss
                H above T_0 = 300 K from FrankenSim's gas data
     coke:    m_coke = F_cat·Δcoke;   f_CO = ρ/(1 + ρ), ρ = flue-gas CO/CO₂ from the regenerator-mode card:
-               FullBurn (1–3% excess O₂, CO promoter):  ρ ≈ 0.001–0.02   [U]
+               FullBurn (1–3% O₂ in dry flue gas, CO promoter):  ρ ≈ 0.001–0.02   [U]
                PartialBurn (O₂-limited; CO boiler):     ρ ≈ 0.1–1.5, set by the air-to-coke ratio   [U]
                intrinsic surface ratio, L2 only:        ρ_s ≈ 2512·exp(−6240 / T_rg[K])   [R] (Arthur 1951; RR6 §4.1)
     ΔH_C→CO₂ ≈ 32.8 MJ/kg C,  ΔH_C→CO ≈ 9.2 MJ/kg C,  ΔH_H→H₂O ≈ 120 MJ/kg H (lower heating value)   [R]
@@ -5180,7 +5180,7 @@ fractionator and unsaturates gas plant (§16.7); flue gas (CO₂, CO, H₂O, N�
 N) to `forl-emissions`; spent-catalyst withdrawal; sour water. **Slow state:** A, metals on catalyst, catalyst
 inventory W; cyclone and slide-valve erosion slots (IW-01, M4). **Passports:** air blower maximum, regenerator
 temperature maximum, WGC maximum, slide-valve ΔP minimum (Physical; UnitEngineer); flue-gas SO₂, NOx, CO, PM and
-opacity limits (Permit; Hse); feed metals maximum (ModelAssumption). **Card:** `card:fcc:l1:four-lump@2.0.0`; params
+opacity limits (Permit; Hse); feed metals maximum (ModelAssumption). **Card:** `card:fcc:l1:four-lump@3.0.0`; params
 k_ij⁰, E_ij, ΔH_ij, the two unit factors, riser size or contact time, c_p,cat, k_d law, lump-to-bin distributions; validity box on feed K_W, CCR, Ni-eq, ROT,
 C/O. **Oracles:** O-10, O-27 (Eq Y-8); O-30 and O-35 at L2/L3. **Sealed:** k_ij⁰ (θ*), A_fresh of each catalyst lot,
 k_d, model form (planner delta-base vs truth kinetics). **Credit:** yes.

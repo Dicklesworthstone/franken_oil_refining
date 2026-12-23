@@ -6,7 +6,7 @@
 
 use super::{
     DH_C_TO_CO_MJ_KG, DH_C_TO_CO2_MJ_KG, DH_H_TO_H2O_MJ_KG, ElementInventoryUmol, FCC_L1_CARD_ID,
-    FccError, FccL1Card, FccStepInput, FlueGasUmol,
+    FccError, FccL1Card, FccStepInput, FlueGasUmol, N2_KG_MOL, O2_KG_MOL,
 };
 use forl_balance::IntegerApportioner;
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
@@ -149,7 +149,13 @@ impl<'a> CokeMaterialBasis<'a> {
         let h2o = coke_h / 2;
         let so2 = self.coke_s_umol;
         let o2_stoich = checked_add(checked_add(co2, co / 2)?, checked_add(h2o / 2, so2)?)?;
-        let o2_excess = split_fraction(o2_stoich, card.mode.excess_o2_frac(), "excess-o2")?;
+        // The mode gives oxygen as a share of the dry flue gas. All air comes with its inert part, counted as nitrogen.
+        let share = card.mode.excess_o2_frac();
+        let inert = (1.0 / card.air_oxygen_mass_frac - 1.0) * O2_KG_MOL / N2_KG_MOL;
+        let burned = checked_add(coke_c, checked_add(so2, self.coke_n_umol / 2)?)?;
+        let dry = burned as f64 / o2_stoich.max(1) as f64 + inert;
+        let over_the_need = share * dry / (1.0 - share * (1.0 + inert));
+        let o2_excess = split_fraction(o2_stoich, over_the_need, "excess-o2")?;
         let air_o2_in = checked_add(o2_stoich, o2_excess)?;
         let flue_gas = FlueGasUmol {
             co2,
