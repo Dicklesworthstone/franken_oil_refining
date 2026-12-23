@@ -183,6 +183,11 @@ fn all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles()
     let good = card
         .audit_materials(&f.layout, &materials, &extents)
         .unwrap();
+    // Another marker for one of the five roles would leave everything else here as it is.
+    assert_eq!(
+        good.digest().to_string(),
+        "ecfa5c40266c8a086b5b453ad4433e3ed89cb143dffb16f928d4087b96bc9ef1"
+    );
     let model = || MolecularModel::AttributedReactions {
         card: &card,
         extents: &extents,

@@ -181,6 +181,30 @@ fn refutas_known_answer_uses_equal_actual_masses_and_is_not_an_arithmetic_mean()
     );
 }
 
+/// Two hundred equal stocks are as good as one. Each of them rounds the sum the same way. Without its correction the sum would be off by 3e-13
+/// here, and with the correction turned round by 6e-13.
+#[test]
+fn a_blend_of_many_stocks_does_not_collect_rounding_errors() {
+    let (layout, weights) = context();
+    let stock = |amount, viscosity| {
+        let inventory = material(&layout, OIL_A, amount, 0);
+        profile(&layout, &weights, inventory, viscosity, "part")
+    };
+    let (large, small, together) = (stock(1000, 900.0), stock(1, 40.0), stock(200, 40.0));
+    let inputs: Vec<_> = (0..=200)
+        .map(|k| BlendInput {
+            id: ReferenceKind::parse(&format!("part-{k:03}")).unwrap(),
+            stock: if k == 0 { &large } else { &small },
+        })
+        .collect();
+    let viscosity = |inputs: &[BlendInput<'_>]| {
+        let blend = card().blend(&layout, &weights, inputs).unwrap();
+        blend.quality.viscosity_cst()
+    };
+    let off = (viscosity(&inputs) / viscosity(&pair(&large, &together)) - 1.0).abs();
+    assert!(off < 1e-14, "{off:e}");
+}
+
 #[test]
 fn homogeneous_draws_carry_profiles_but_blend_weights_use_the_actual_integer_children() {
     let (layout, weights) = context();
