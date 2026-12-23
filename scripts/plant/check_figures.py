@@ -8,8 +8,8 @@ not the recorded one, byte for byte, fails, unless the source is marked `varies`
 download into the document. A figure passes when it is printed on the page recorded beside it; for a
 source without pages, when it is printed anywhere. That catches a wrong digit. It cannot tell a right number copied from
 the wrong row. A page recorded as `image 316` means that the number stands in a picture, where only an eye can check it; the
-last line counts those. The survey of sour water strippers is such a picture as a whole, and a test in
-`plant_figures.rs` checks it against itself. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
+last line counts those. The survey of sour water strippers and the tables of pressures over sour water are such pictures as a
+whole. `plant_figures.rs` checks the survey against itself, and `plant_sour_water.rs` computes the printed pressures again. Exits 1 and lists every failure. Needs pdftotext for the PDFs.
 """
 import argparse
 import csv
@@ -102,10 +102,10 @@ def main():
         for column in ("vapor_pressure_psi", "diameter_ft", "predicted_lb_d", "measured_lb_d"):
             if t[column] != "-" and float(t[column]) not in there:
                 wrong.append(f"tank {t['test']} page {t['page']}: {column} {t[column]} is not there")
-    surveyed = len(table("sour_water_strippers.tsv"))
+    surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {surveyed} strippers (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

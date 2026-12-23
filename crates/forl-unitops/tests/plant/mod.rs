@@ -6,6 +6,10 @@ const SOURCES: &str = include_str!("../../../../tests/fixtures/plant/sources.tsv
 const FIGURES: &str = include_str!("../../../../tests/fixtures/plant/figures.tsv");
 const SOLUBILITY: &str = include_str!("../../../../tests/fixtures/plant/amine_solubility.tsv");
 const STRIPPERS: &str = include_str!("../../../../tests/fixtures/plant/sour_water_strippers.tsv");
+const SOUR_WATER: &str =
+    include_str!("../../../../tests/fixtures/plant/sour_water_equilibrium.tsv");
+const SOUR_WATER_COLUMNS: &str =
+    include_str!("../../../../tests/fixtures/plant/sour_water_reference.tsv");
 const TANKS: &str = include_str!("../../../../tests/fixtures/plant/tank_losses.tsv");
 
 #[derive(Clone, Copy, Debug)]
@@ -110,6 +114,16 @@ fn named_rows(text: &'static str) -> Vec<Row> {
 /// The American Petroleum Institute's survey of 1972, as EPA printed it in 1977.
 pub fn strippers() -> Vec<Row> {
     named_rows(STRIPPERS)
+}
+
+/// Four strippers by `scripts/plant/sour_water_reference.py`, stage by stage from the bottom.
+pub fn sour_water_columns() -> Vec<Row> {
+    named_rows(SOUR_WATER_COLUMNS)
+}
+
+/// Pressures over sour water, in mm Hg: what the 1980 report's program printed and what was measured.
+pub fn sour_water() -> Vec<Row> {
+    named_rows(SOUR_WATER)
 }
 
 /// Losses measured at tanks, with the prediction that EPA printed beside each.

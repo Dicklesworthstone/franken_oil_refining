@@ -63,6 +63,9 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         assert!(page == "-" || page.parse::<u32>().is_ok(), "{point:?}");
         used.insert(source);
     }
+    let sour_water = plant::sour_water();
+    assert!(sour_water.iter().all(|row| row.number("page").is_some()));
+    used.insert("wilson-1980");
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }
@@ -115,6 +118,17 @@ fn the_survey_of_strippers_follows_from_itself_except_where_the_print_slips() {
         }
     }
     assert_eq!(steams, 52);
+
+    // Steam that only heats the feed and steam that strips make up the whole.
+    let mut parts = 0;
+    for s in &strippers {
+        let cells = ["heating_mlb_h", "stripping_mlb_h", "steam_mlb_h"].map(|c| s.number(c));
+        if let [Some(heating), Some(stripping), Some(steam)] = cells {
+            assert!((heating + stripping - steam).abs() < 0.051, "{s:?}");
+            parts += 1;
+        }
+    }
+    println!("{parts} towers print both parts of their steam");
 }
 
 /// EPA prints the error of each prediction beside the measured losses of eleven floating roofs. The mean of the table here is

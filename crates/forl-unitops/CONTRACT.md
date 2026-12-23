@@ -978,6 +978,32 @@ This supplies the hydrogenation/hydrolysis material step, not a calibrated
 SCOT process, a quench model, a qualified selective solvent or sulfur-chain
 qualification. BD-117.3 remains open.
 
+## A sour water stripper from published equilibrium (RC-33.13)
+
+`sws::equilibrium` gives the pressures of ammonia, carbon dioxide, hydrogen sulfide and water over sour water, its pH and the heat that
+each gas takes to leave. `sws::column` solves a stripper stage by stage, with live steam or a reboiler, with or without a condenser that
+returns its water. `SwsCard` below is the older one, for callers who bring their own removal curve.
+
+- **Source.** G. M. Wilson's report for the EPA (EPA-600/2-80-067, 1980), a work of the US government: Tables 1 to 4 for the constants, and
+  its own program's results and the measured pressures for the tests. Nothing was fitted here.
+- **Reproduced.** The report's printed results come back within 1%, or within the rounding of the print, on 247 of 255 pressures. The eight others are
+  carbon dioxide: seven miss by 1.1 to 2.8%, one is 0.85 mm Hg where 0.9 is printed. The test names each of them.
+- **Against measured pressures.** Typical factors of the misses: ammonia 1.60 (76 points), carbon dioxide 2.33 (49), hydrogen sulfide 1.34 (74) (the
+  exponential of the root mean square of ln(model / measured)). The report's authors used some of these points to set the law, so this is a
+  description and not a test.
+- **Heats** follow from the slopes of the pressures with temperature, so the heat and the equilibrium cannot contradict each other. Steam and
+  boiling water come from `forl-thermo-bridge::water`.
+- **Independent solution.** `scripts/plant/sour_water_reference.py` solves four columns with SciPy; `--check` compares them. The Rust
+  agrees within 1 part in a million. The e2e script has it solve every tower as well: they agree within 1 part in a billion.
+- **Range.** 20 to 140 °C, up to 30 wt% dissolved and 50 psia, as the report states it. The equilibrium looks at the first two, the column also at the
+  pressure under its lowest tray. Outside it refuses 106. Too little steam to boil refuses 106, a column that does not settle 107, an impossible
+  size 902.
+
+What it does at real towers stands under "Checks against operating plants". In short: it is a correct solution of a published law, and it is **not**
+a prediction of what a given tower leaves.
+
+    cargo test --locked -p forl-unitops --test plant_sour_water -- --nocapture
+
 ## Sour-water stripping with an actual steam feed
 
 sws::SwsCard supplies a provisional BD-117.2 separation of H2S and NH3 from
@@ -1415,11 +1441,12 @@ Petroleum Refining* (2010).
 | Ergun | `smr::tube` | Aguirre 2017, equation 3.8, p. 74 | None printed | Matches |
 | Watson and Nelson, heat content of oil | `tests/plant_hydrotreater.rs` only | Rodgers et al. 1986, equations 1 and 2, p. 8 | Within 0.3 and 1.3% of measured gas oil and No. 2 fuel oil, p. 24 there | Matches |
 | Amine equilibrium, hydrotreating rate | `amine`, `hydrotreater` | The files in `tests/fixtures/plant/` | Refused outside the points they were fitted to | Fitted to published points (RC-33.3) |
+| Wilson 1980, sour water (the report's SWEQ) | `sws::equilibrium` | EPA-600/2-80-067, Tables 1 to 4, pp. 6 to 17 | 20 to 140 °C, 50 psia, 30 wt%. Refused beyond | Matches, with the report's own results (above) |
 
 Places tried for Polley's paper: the conference archive (refuses automated readers), the Cambridge, Leeds and Brunel
 repositories, and five articles that cite it.
 
-Units without a named model (desalter, sour water stripper, Claus reactors, tail gas unit, pressure-swing unit, fired heaters,
+Units without a named model (desalter, Claus reactors, tail gas unit, pressure-swing unit, fired heaters,
 cooling tower) take their curves from the caller. No publication stands behind the numbers in their examples.
 
     cargo test --locked -p forl-unitops --test citations -- --nocapture
@@ -1435,7 +1462,7 @@ from the authors' own model. Only measured figures can score a model here.
 `python3 scripts/plant/check_figures.py --papers DIR --fetch` downloads the papers, compares their bytes and finds each
 number on its page. `amine_solubility.tsv` holds laboratory points in the same way, one per line, and `tank_losses.tsv` the losses
 measured at 42 tanks. `sour_water_strippers.tsv` is a survey of 60 strippers, read by eye from a scan: `tests/plant_figures.rs` checks it
-against itself. The papers are not stored in this repository. `sources_rejected.tsv` says which ones were read or tried and not used.
+against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pressures and its own results, read by eye too. The papers are not stored in this repository. `sources_rejected.tsv` says which ones were read or tried and not used.
 
 | Unit | Plant | Model | Result |
 |---|---|---|---|
@@ -1447,6 +1474,7 @@ against itself. The papers are not stored in this repository. `sources_rejected.
 | Amine regenerator, DEA | Five runs of the St1 refinery (Wikström, Chalmers 2025) | `amine::Stripper` with three factors set on one run | The other four runs' lean loadings, 20 predictions: H2S wrong by a factor of 1.6, CO2 by 1.2, reflux by 1.2. "As in the run it was set on" gives 2.0, 1.4 and 1.7 |
 | Amine circuit, MDEA | Three tests of the Signalta plant (MacKenzie et al. 1987) | `amine::AmineCircuit` with two factors set on one test | The other two tests' treated gas: H2S of 1 to 4 ppm wrong by a factor of 1.6, CO2 of 2 mol% by 0.09. "As in the test it was set on" gives 2.2 and 0.12. Acid gas taken up per mole of amine: H2S within 2%, CO2 8% on average. Treated gas within 3 °F, rich solvent within 7 °F |
 | Hydrotreater | 18 pilot runs (Shokri et al. 2010); a diesel unit at Bandar Abbas (Daneshvar and Fatemi 2011); eight days of Petromidia's diesel unit (2025) | `HdsKinetics`, and `AdiabaticBed` for Bandar Abbas | A pilot run left out is missed by a factor of 1.4, against 1.7 for the mean of the others. At Bandar Abbas the catalyst has a sixth of the pilot's activity. With the rate set on one run, 6 K less heat leaves 1.35 times as much sulfur (plant 1.28 to 1.41) and a tenth less flow 0.81 times (plant 0.67 to 0.82). The Petromidia days cannot test a rate law |
+| Sour water stripper | 11 towers without and 9 with a condenser from the American Petroleum Institute's survey of 1972; the stripper of Al-Dhafiri and Reddy (1987) | `sws::column` with one tray efficiency, the median of the open towers (0.37) | Seven of the open towers come out within a factor of 2.5 in ammonia. At tower 47 it leaves almost nothing, where the plant left 115 ppm. Typical factors without it: ammonia 2.1, hydrogen sulfide 4.9, where "every tower lets the same share through" gives 5.4 and 16. With it: 6.5, where the same share gives 5.0. With a condenser: 9.2, worse than the same share (4.9). At the 1987 plant the column leaves 1.3 to 14 ppm of ammonia, where the plant left 22 |
 
 The limits:
 
@@ -1455,6 +1483,19 @@ The limits:
   tests state what they assume. In St1's runs 5 to 15% of the steam's heat is missing from the plant's own readings; the model
   takes that share from the run it is set on.
 - The carbon dioxide that slips past an MDEA absorber is predicted only a little better than by repeating the last test.
+- The sour water strippers:
+  - Each open tower was judged with the median efficiency of the others, and each tower with a condenser with that of all open ones. The rule was
+    fixed before the results were known. What is left falls exponentially with the efficiency, so small errors in it become large ones here.
+  - Tower 47 leaves 115 ppm of ammonia. The column leaves half a ppm at the median efficiency and would need 0.06 to agree. Nothing in the print
+    explains it.
+  - The survey prints no temperature for its pH, no carbon dioxide and no other acid. If its samples were cold, an acid that it does not print
+    holds back part of the ammonia in all 35 waters with a pH; if they were at 60 °C, in 22 of them. The model uses no pH.
+  - The survey's authors worked out the stripping steam. The tests assume 700 Pa for each tray, a feed on the top tray, and the steam's heat.
+  - Tower 21A/1 is left out because its column does not settle, 53/1 because its printed steam does not boil the feed at its printed pressure, and 37B
+    because its condenser is printed as hot as the top of the tower. The test prints the reason for every tower that is left out.
+  - The print of the 1987 stripper gives no temperature, no pressure and no heat source. Twelve of the sixteen corners of the usual ranges can be solved and leave 1.3 to 14 ppm
+    of ammonia and 0 to 0.5 ppm of hydrogen sulfide, where the plant left 22 and 7. The other four hold more
+    gas in the condenser's water than the law covers.
 - Petromidia's operators held the product near 10 ppm. Such days make the rate look proportional to the flow, whatever the
   catalyst does: over a fivefold range of flow the logarithm of sulfur in over sulfur out changes by an eighth. Set on days 1
   to 4, no law predicts days 47 to 50 as well as "the same as before", and the first four days show no ageing.
@@ -1536,6 +1577,6 @@ for refusing 107 keeps the difference below 4e-4 of the feed.
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
-  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
+  { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]
 ```

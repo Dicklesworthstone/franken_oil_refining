@@ -14,6 +14,9 @@
 //! carries. Actual removal can differ from the characterized fraction by that
 //! grain; reported residual acid is always the actual returned material.
 
+pub mod column;
+pub mod equilibrium;
+
 use crate::cdu::{CutCard, CutError, Draw, FeedAccount};
 use crate::recovery::quantize_fraction;
 use forl_balance::{ApportionmentError, ApportionmentReceipt};

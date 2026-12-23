@@ -47,7 +47,7 @@ Three rules go with the levels:
 | Crude column | 0 | The shortcut laws are published. The oils and splits in the examples are invented | Run it on the plant below |
 | Vacuum column | 0 | The same | Run it on the plant below |
 | Gas plant | 0 | The same | A plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
-| Sour water stripper | 0 | A supplied removal curve | A column of stages with a published equilibrium, against the strippers below (RC-33.13) |
+| Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves | Set the curves on the plants below, and say what stays unknown |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Preheat fouling | 1 | Two published sets of constants, Ebert-Panchal and Panchal, each read in two sources, refused outside their temperatures. Polley's form is not confirmed. No plant has been compared | A preheat train with fouling over months (RC-33.6) |
@@ -62,7 +62,6 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Crude column | 15,300 t/day, 42 valve trays (Radu 2022) | Temperatures of the feed, eight trays and five products, the products' cut points, pressures, stripping steam and the crude's boiling curve | The flows and the tray temperatures stand only in charts. Read off the pixels, the bars beside them give the flows that the paper prints elsewhere within 1 t/h |
 | Vacuum column | 48,000 bbl/day, fuels (Golden and Sloley 1992) | Gas oils, residue, wash oil, slop recycle and both pumparounds. The authors found leaking trays from the heat balance | No temperatures or pressures: the figures are not online |
 | Desalter | Two stages in Southeast Asia (Mani 2025), and phenol at a US refinery on five days (EPA 1977) | Temperature, wash water, pressure drops, voltage, salt and water before and after | Ranges, not runs. The maker of its chemicals wrote it |
-| Sour water stripper | 60 strippers in the American Petroleum Institute's survey of 1972 (EPA 1977), and one on a cracker's water (Al-Dhafiri, printed in Addington 2011) | Flow, ammonia and hydrogen sulfide in and out, steam, trays, diameter | The survey's stripping steam was worked out by its authors, not measured. Six of its 110 removals do not follow from its own figures |
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
@@ -133,7 +132,8 @@ hydrotreater are marks in line drawings, and `scripts/plant/read_drawing.py` fin
 checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.tsv` hold NASA's records for the gases of the two reformers and for
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
-checked against itself by a test, and `tank_losses.tsv` holds the 42 tanks. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
+checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
+and computed, and `tank_losses.tsv` the 42 tanks. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
 
@@ -176,6 +176,7 @@ and 360 of energy), looks up 888 printed figures in `figures.tsv`, and compares 
 | The coker's decoking methane, `subpart_y_decoking_ch4_tonnes` | Removed on 2026-12-22. It was the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. `coker::decoking` holds the equations in force, about 18 times more methane for a 26 by 90 ft drum |
 | `ReformerCard`, `SmrCard`, the hydrotreater's one-temperature kernel, `AmineCard` and `AmineRegeneratorCard` in a network | Superseded on 2026-12-22 by `network::published`. The older kernels stay, because some 20 tests and examples check the network's bookkeeping with them. Their constants come from the caller and describe no plant (level 0) |
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, a fifth too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
+| The sour water stripper's supplied removal curve, `SwsCard`, as FORL's only model of that unit | Superseded on 2026-12-22 by `sws::equilibrium` and `sws::column`. The card stays for callers with their own data |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
 
