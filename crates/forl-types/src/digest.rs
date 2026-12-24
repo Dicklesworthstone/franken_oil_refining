@@ -1,5 +1,5 @@
 use crate::codec::{Fields, write_field};
-use fs_blake3::{Blake3, ContentHash};
+use fs_blake3::{Blake3, ContentHash, hash_bytes};
 use std::{fmt, str::FromStr};
 
 /// BLAKE3-256 over a length-delimited schema tag followed by canonical bytes.
@@ -71,26 +71,38 @@ fn under(tag: &'static str) -> Blake3 {
     hash
 }
 
+/// How many bytes a [`DigestEncoder`] holds back at most.
+const HELD: usize = 512;
+
 /// Digests a record field by field and keeps none of its bytes. The digest is that of [`Digest32::of`] over the bytes that
 /// an [`Encoder`](crate::Encoder) would hold.
+///
+/// A hasher keeps 1.7 KB for records of any length, but most records are shorter than 200 bytes. So a record waits in
+/// `held`, and only one that outgrows it gets a hasher on its way.
 pub struct DigestEncoder {
-    hash: Blake3,
+    long: Option<Box<Blake3>>,
+    held: [u8; HELD],
+    len: usize,
     #[cfg(feature = "digest-probe")]
     seen: Option<(&'static str, Vec<u8>)>,
 }
 
 impl DigestEncoder {
     pub fn new(tag: &'static str) -> Self {
-        Self {
-            hash: under(tag),
+        let mut new = Self {
+            long: None,
+            held: [0; HELD],
+            len: 0,
             #[cfg(feature = "digest-probe")]
             seen: crate::digest_probe::watched().then(|| (tag, Vec::new())),
-        }
+        };
+        write_field(tag.as_bytes(), |bytes| new.put(bytes));
+        new
     }
 
     pub fn field(&mut self, value: &[u8]) {
         write_field(value, |bytes| {
-            self.hash.update(bytes);
+            self.put(bytes);
             #[cfg(feature = "digest-probe")]
             if let Some((_, seen)) = &mut self.seen {
                 seen.extend_from_slice(bytes);
@@ -98,8 +110,40 @@ impl DigestEncoder {
         });
     }
 
+    #[inline]
+    fn put(&mut self, bytes: &[u8]) {
+        let end = self.len + bytes.len();
+        if let Some(free) = self.held.get_mut(self.len..end) {
+            free.copy_from_slice(bytes);
+            self.len = end;
+        } else {
+            self.pass_on(bytes);
+        }
+    }
+
+    /// `bytes` have no room behind those that are held.
+    #[cold]
+    fn pass_on(&mut self, bytes: &[u8]) {
+        let hash = self.long.get_or_insert_with(Box::default);
+        hash.update(&self.held[..self.len]);
+        self.len = 0;
+        if bytes.len() > HELD {
+            hash.update(bytes);
+        } else {
+            self.put(bytes);
+        }
+    }
+
     pub fn digest(self) -> Digest32 {
-        let digest = Digest32(self.hash.finalize().0);
+        let held = &self.held[..self.len];
+        let hash = match self.long {
+            None => hash_bytes(held),
+            Some(mut hash) => {
+                hash.update(held);
+                hash.finalize()
+            }
+        };
+        let digest = Digest32(hash.0);
         #[cfg(feature = "digest-probe")]
         if let Some((tag, canonical)) = &self.seen {
             crate::digest_probe::note(crate::HashedRecord {

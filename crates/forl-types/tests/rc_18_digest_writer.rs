@@ -104,6 +104,23 @@ fn chunk_boundaries_do_not_matter() {
     }
 }
 
+/// The encoder holds up to 512 bytes back. Whatever waits when a long piece comes stays in front of it.
+#[test]
+fn no_piece_is_lost_or_overtaken_where_the_held_bytes_end() {
+    let mut random = Random(512);
+    for waiting in [0, 1, 100, 383, 384, 385, 509, 510, 511, 512, 513] {
+        for next in [0, 1, 2, 127, 128, 510, 511, 512, 513, 514, 1_025] {
+            let fields = [waiting, next, 3].map(|size| Field::Plain(random.bytes(size)));
+            let bytes = in_memory(&fields);
+            assert_eq!(
+                streamed(&fields),
+                Digest32::of(TAG, &bytes),
+                "{waiting}, {next}"
+            );
+        }
+    }
+}
+
 #[test]
 fn every_way_to_cut_a_record_into_updates_gives_one_digest() {
     let mut random = Random(1_024);
