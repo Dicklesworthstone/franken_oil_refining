@@ -1,0 +1,17 @@
+# command: cargo test -p forl-world --test rc_12_model
+# revision: dc70492f34a70ac0f967e51ed4db5ba5471ba51a; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.26s
+     Running tests/rc_12_model.rs ($CARGO_TARGET_DIR/debug/build/forl-world/0647c131ac92a881/out/rc_12_model-0647c131ac92a881)
+
+running 8 tests
+test a_millisecond_lost_in_one_unit_is_found_there ... ok
+test a_model_does_not_look_at_the_plants_that_check_it ... ok
+test a_model_that_has_not_seen_enough_plants_promises_nothing ... ok
+test every_splitter_and_drum_has_material_at_both_outlets ... ok
+test no_change_of_a_coefficient_makes_the_fit_better ... ok
+test plants_are_drawn_from_the_whole_region_and_only_from_there ... ok
+test sixteen_unseen_plants_give_an_interval_that_holds_sixteen_times_in_seventeen ... ok
+test the_fit_finds_the_exponents_of_a_made_up_cost ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.94s
+

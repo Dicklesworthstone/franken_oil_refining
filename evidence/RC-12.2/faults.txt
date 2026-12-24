@@ -1,0 +1,21 @@
+# 19 faults, planted one at a time at dc70492f34a70ac0f967e51ed4db5ba5471ba51a, aarch64-apple-darwin, and what rc_12_model said
+noticed: the fit also sees the random plants: a_model_does_not_look_at_the_plants_that_check_it
+noticed: the fit also sees the larger plants: a_model_does_not_look_at_the_plants_that_check_it
+noticed: the margin comes from the designed plants: a_model_does_not_look_at_the_plants_that_check_it
+noticed: the margin also sees the larger plants: a_model_does_not_look_at_the_plants_that_check_it
+noticed: the margin is the second largest miss: a_model_that_has_not_seen_enough_plants_promises_nothing, sixteen_unseen_plants_give_an_interval_that_holds_sixteen_times_in_seventeen
+noticed: too few plants give an interval all the same: a_model_that_has_not_seen_enough_plants_promises_nothing
+noticed: a cost below zero counts as a small miss: a_model_that_has_not_seen_enough_plants_promises_nothing
+noticed: the products by pairs are left out of the powers: a_model_does_not_look_at_the_plants_that_check_it, the_fit_finds_the_exponents_of_a_made_up_cost, a_model_that_has_not_seen_enough_plants_promises_nothing, no_change_of_a_coefficient_makes_the_fit_better, sixteen_unseen_plants_give_an_interval_that_holds_sixteen_times_in_seventeen
+noticed: the sums weigh costs and not relative errors: no_change_of_a_coefficient_makes_the_fit_better
+noticed: no plant is as large as its region: plants_are_drawn_from_the_whole_region_and_only_from_there
+noticed: a larger plant that lies inside the region: plants_are_drawn_from_the_whole_region_and_only_from_there
+noticed: the drums are 40 K too hot: every_splitter_and_drum_has_material_at_both_outlets
+noticed: the drums are 40 K too cold: every_splitter_and_drum_has_material_at_both_outlets
+noticed: the plants handle grams: every_splitter_and_drum_has_material_at_both_outlets
+noticed: the plant with one row has three: every_splitter_and_drum_has_material_at_both_outlets
+noticed: the plants with three rows have one: every_splitter_and_drum_has_material_at_both_outlets
+noticed: a unit's time is not taken: a_millisecond_lost_in_one_unit_is_found_there
+noticed: the audits of the units leave out what they hold: a_millisecond_lost_in_one_unit_is_found_there
+noticed: the audits of the units leave out what they send out: a_millisecond_lost_in_one_unit_is_found_there
+19 faults, 0 to look at, clone clean: True
