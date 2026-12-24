@@ -53,8 +53,8 @@ Three rules go with the levels:
 | A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below). At Trecate carbon dioxide of three years holds, 1.25% where 5% was allowed, and heat and chimneys fail (RC-33.38, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
 | A refinery's year as one network | 1 | The flows that Taranto printed for 2005: 116 lines between 53 boxes, and chimneys at their printed coordinates. The drawing does not close: 722 kt come from nowhere and 749 kt vanish, beside 6,419 kt that come in. A certificate proves that no reading of the lines without a number makes the sum of the two smaller. 7 of those follow from the others, 20 have only a range (RC-33.29, below) | A refinery whose drawing closes |
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
-| Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 37 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K (RC-33.42 to RC-33.44, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
-| Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure. Then this drum in the network |
+| Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 40 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K (RC-33.42 to RC-33.44, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
+| Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -490,7 +490,7 @@ FORL had only a shortcut for the columns that part light hydrocarbons in a gas p
 With both readings put right the same column misses by 0.96 and 0.93 K. That was found after the answers were known and is no forecast. The other two, behind a reformer, were to decide. One misses by 2.9 K and one by 16, so the unit stands at level 2.
 
 **The model.** On each tray the balances of every substance and of heat close, and the vapor comes part of the way to equilibrium with the liquid. That part is O'Connell's number, [as Sloley prints it](https://www.chemicalprocessing.com/processing-equipment/separations-technology/article/11295414/distillation-properly-predict-tray-efficiency-chemical-processing):
-0.503 times the liquid's viscosity in cP times the volatility of the two substances at the cut, to the power −0.226. The overhead condenses completely, or the condenser leaves as much vapor as it is told and is one more stage in equilibrium. So is the reboiler. Equilibrium, heats and the state of the feed are FrankenSim's, with the equation of state of Peng and Robinson. The constants of 37 substances, from hydrogen to n-undecane, come from the Python package
+0.503 times the liquid's viscosity in cP times the volatility of the two substances at the cut, to the power −0.226. The overhead condenses completely, or the condenser leaves as much vapor as it is told and is one more stage in equilibrium. So is the reboiler. Equilibrium, heats and the state of the feed are FrankenSim's, with the equation of state of Peng and Robinson. The constants of 40 substances, from hydrogen to n-undecane, come from the Python package
 [`chemicals`](https://pypi.org/project/chemicals/), and no pair of substances has a constant of its own.
 
 **The rivals** have no trays. The sharp cut sends the substances overhead in the order of their boiling points. Fenske's formula parts them on as many perfect stages as the trays are worth, with endless reflux. In both the temperature rises evenly from top to bottom.
@@ -555,8 +555,9 @@ Page 172 shows them as marks beside the author's curve. They were read by their 
 - **An ideal solution does better on the second column,** 1.82 K instead of 2.90. So the equation of state earns nothing there. In the first column it cannot be tried, because hydrogen has no vapor pressure.
 - **The printed products** are one set, and the marks may belong to another month. The plant's paraffins stand one row too low in the thesis's table. Taken as printed the columns miss by 17.9 and 4.23 K.
 
-**How good the constants are.** Against measured curves the vapor pressures miss by at most 1.0% at 1 bar and at 5 bar, by 1.3% at 20 bar and by 1.1% at 26 bar. Three substances are worse: trans-1,3-dimethylcyclopentane by 3.8% at 1 bar, because its critical data are a copy of its 1,2 isomer's, n-propylcyclopentane by 3.3% at 5 bar and 10% at 20 and 26, and 1,2,4-trimethylbenzene by 1.3 and 2.5%.
-Heats of vaporization of 29 substances agree with the CRC Handbook's within 2.0%. In the package, the Antoine row of 2,2-dimethylbutane holds the constants of 2,3-dimethylbutane, so another table's row is used for it.
+**How good the constants are.** Against measured curves the vapor pressures miss by at most 1.6% at 1 bar, by 1.0% at 5 bar, by 1.3% at 20 bar and by 1.1% at 26 bar. Four substances are worse: n-propylcyclohexane by 2.3% at 5 bar, trans-1,3-dimethylcyclopentane by 3.8% at 1 bar, because its critical data are a copy of its 1,2 isomer's, n-propylcyclopentane by 3.3% at 5 bar and 10% at 20 and 26, and 1,2,4-trimethylbenzene by 1.3 and 2.5%.
+Heats of vaporization of 29 substances agree with the CRC Handbook's within 2.0%, and that of ethylcyclohexane within 2.7%.
+Two tables of the package have wrong rows. The Antoine row of 2,2-dimethylbutane holds the constants of 2,3-dimethylbutane, so another table's row is used for it. McGarry's table has ethylbenzene's and butylbenzene's constants under the numbers of ethylcyclohexane and butylcyclohexane, so those two rows are left out.
 
 `light_column` in `forl-flowsheet` is the kernel. It refuses trays outside 1 to 26 bar, a feed that comes from above 60 bar, temperatures outside 230 to 620 K, and trays that come less than 0.1 or more than the whole way to equilibrium. `cargo run --locked -p forl-flowsheet --example light_column` shows what more reflux buys in an invented debutanizer.
 
@@ -564,7 +565,7 @@ Heats of vaporization of 29 substances agree with the CRC Handbook's within 2.0%
 
 ### The drum and the recontactor behind a reformer
 
-What leaves a reformer is cooled, and a drum parts it into gas and liquid. Most of the gas goes back to the reactors. The rest is compressed and meets the drum's liquid again at a higher pressure, so that the liquid takes up LPG and the hydrogen leaves cleaner. In the refinery of published units below, one perfect separator still stands for all of this. RC-33.45 calculates it with FrankenSim's equation of state, with nothing fitted.
+What leaves a reformer is cooled, and a drum parts it into gas and liquid. Most of the gas goes back to the reactors. The rest is compressed and meets the drum's liquid again at a higher pressure, so that the liquid takes up LPG and the hydrogen leaves cleaner. RC-33.45 calculates this with FrankenSim's equation of state, with nothing fitted. In the refinery of published units below it has taken the place of a perfect separator (RC-33.46).
 **It fails its rule on the pentanes,** and this was no blind test: the plant's gas analyses were known before the rule was written. The unit stands at level 1.
 
 **The plant** is again the one that [Pashikanti 2011](https://vtechworks.lib.vt.edu/handle/10919/28720) followed (PDF pages 280, 298 and 330 to 333). What leaves it as hydrogen-rich gas, vapor, LPG and reformate goes round with its own recycle gas until the drum gives back what it was assumed to receive. The printed recycle gas goes into nothing. The hydrogen-rich gas does: its amounts are part of what is parted, so its test only asks whether the steps part them as the plant does.
@@ -905,11 +906,11 @@ The chimneys have contradictions of their own. The [report on a new unit](https:
 
 `cargo test --locked -p forl-flowsheet --test whole_site -- --nocapture` prints every number. `scripts/e2e/rc_33_whole_site.sh OUT` writes the file twice, checks it without FORL and runs the second solver.
 
-### One refinery out of seven of them
+### One refinery out of ten of them
 
-`crates/forl-flowsheet/examples/published_refinery.rs` runs seven of these units in one network: the catalytic reformer, the steam
-reformer's tubes with the shift beds and the furnace behind them, the hydrotreater's bed, and the MDEA absorber with its regenerator. The two reformers and the
-hydrotreater have the size, feed and settings of the plant they were tested against (the steam reformer with a tenth of the tubes).
+`crates/forl-flowsheet/examples/published_refinery.rs` runs ten of these units in one network: the catalytic reformer with the drum and the two
+recontacting steps behind it, the steam reformer's tubes with the shift beds and the furnace behind them, the hydrotreater's bed, and the MDEA absorber
+with its regenerator. The two reformers and the hydrotreater have the size, feed and settings of the plant they were tested against (the steam reformer with a tenth of the tubes).
 The amine circuit has its plant's solvent and steam, three times over, but its gas comes from the hydrotreater: 4.6% hydrogen
 sulfide at 52 bar, where the plant's three tests had 0.3 to 0.4% at 27 to 30 bar. No plant has checked it there. The reformer's
 and the steam reformer's hydrogen feeds the hydrotreater, whose sulfide goes to the amine unit. Three recycles settle, and
@@ -922,15 +923,57 @@ every element and every joule is accounted for.
 | Hydrotreater, sulfur left | 2,014 ppm | 1,868 ppm, worked out | No. The catalyst's activity was set on this run |
 | Hydrotreater, warming of the bed | 18.7 K | 21.1 K | Hardly. The hydrogen taken up for each sulfur was picked by this warming: three moles is the whole number that comes closest, and four would give 25 K |
 
-The other two are missing because nothing here tests them: the reformer's factors were set on this same unit, and the amine
-circuit has no plant with this gas. The evidence for the levels is in the table above, and the network adds none.
+The gases behind the reformer have a table of their own below. The reformer and the amine units are missing here because nothing tests them: the reformer's factors
+were set on this same unit, and the amine circuit has no plant with this gas. The evidence for the levels is in the table above, and the network adds none.
 
 - **It is the same model.** `crates/forl-flowsheet/tests/published_units.rs` solves each unit alone and gets what the network got.
 - **It refuses.** A tenth more diesel or sulfur, twice the natural gas, a third of the solvent or a tenth of the naphtha stop the run with
   that unit's reason. No simpler model takes over.
-- **What is invented.** The plants never stood on one site. The separators part liquid from gas perfectly, although RC-33.45 now has a drum that does not. The purge (10%) and the
-  temperatures of the coolers are assumed. No heat is recovered between units and no compressor is counted. The example lists these in its
+- **What is invented.** The plants never stood on one site. The separators behind the hydrotreater and the steam reformer part liquid from gas perfectly. The purge (10%) and the
+  temperatures of their coolers are assumed. No heat is recovered between units. What the compressors between the reformer's drums put in stands in one number with the heat taken out, and no other compressor is counted. The example lists these in its
   module `joints`. The furnaces of the other units are not there either.
+
+#### The gases behind the reformer
+
+Until RC-33.46 one perfect separator stood behind the reformer: everything up to butane left as gas, and the reformate held neither LPG nor hydrogen. Now the outlet of
+FORL's reformer goes through the drum and the two recontacting steps of RC-33.45. Most of the drum's gas goes back to the reactors, the rest meets the liquid again at 26 and 57 bar, and the
+gas of the last step goes to the pressure-swing unit. The plant's products do not go in, so this asks more than RC-33.45 did: do reactions and drums together make the plant's gases from its naphtha?
+
+From the plant come the naphtha, the hydrogen that goes round, the temperatures and pressures of the drums (the author's simulator inputs), the reformer's three factors, and how many of the molecules with four and five carbon atoms are branched. Its printed recycle gas is used once, before anything is solved, to set the share of the drum's gas that goes back.
+The rule stood on the bead before any drum was calculated with this reformer's outlet: each gas in six groups within 2.0 mol in 100, the liquid within 5%, and the perfect separator beaten in both gases. **All of it holds. It was no blind test,**
+because the plant's analyses and the result of RC-33.45 were known, and for that reason no level rises.
+
+| Share, mol% | Hydrogen | Methane | Ethane | Propane | Butanes | Pentane and heavier | Mol in the wrong place among 100 |
+|---|---|---|---|---|---|---|---|
+| Recycle gas, plant | 86.72 | 2.61 | 2.86 | 3.34 | 2.80 | 1.67 | |
+| FORL | 87.98 | 2.39 | 2.64 | 3.59 | 1.89 | 1.51 | **1.50. Holds** |
+| Perfect separator | 86.93 | 2.27 | 2.70 | 4.51 | 3.58 | 0 | 2.17 |
+| Hydrogen-rich gas, plant | 94.06 | 2.40 | 1.78 | 1.10 | 0.50 | 0.16 | |
+| FORL | 94.52 | 2.32 | 1.58 | 1.10 | 0.34 | 0.15 | **0.46. Holds** |
+| Perfect separator | 86.93 | 2.27 | 2.70 | 4.51 | 3.58 | 0 | 7.42 |
+
+The liquid is 165.6 t/h, where the plant's vapor, LPG and reformate add up to 163.5 (+1.3%).
+
+- **The count of the last group decides the recycle gas.** The rule counts pentane and everything heavier together, because the plant's analyses end at pentane and add up to 100. The thesis does not say so. With FORL's
+  pentanes alone against the plant's, the recycle gas would miss by 2.27 and fail, and the hydrogen-rich gas by 0.52.
+- **The butanes are too few in both gases,** by nearly a third. With the plant's own products the same drums gave 2.79 and 0.52% (RC-33.45), so it is FORL's reformer that makes too few of them.
+- **The lumps had to become substances.** The reformer knows paraffins, naphthenes and aromatics by carbon number. From six carbon atoms on, a lump stands for one or two substances in equal parts, which is assumed.
+- **The columns behind the drums are not here yet.** So the reformate still holds its LPG and 63 kmol/h of hydrogen. RC-33.44 has the two columns.
+
+**What changed in the network.** The recycle gas now carries pentanes and heavier.
+
+| | Perfect separator | Drums | Why |
+|---|---|---|---|
+| Reformate | 153.3 t/h | 165.6 t/h | Most of the LPG stays in the liquid. The plant's three products add up to 163.5 |
+| Tail gas of the reformer's pressure-swing unit | 17.6 t/h | 5.4 t/h | The same LPG |
+| Hydrogen for sale | 5.324 t/h, 2,631 kmol/h | 5.181 t/h, 2,566 kmol/h | 63 kmol/h stay dissolved in the reformate, and the reactors make 10 less |
+| Hydrogen to oil in the reformer | 3.437 | 3.425 mol/mol | Pentanes and heavier now go round with the hydrogen |
+| Hydrogen made there | 2,808 kmol/h | 2,798 kmol/h | The same. The last bed ends 0.6 K cooler, and the heaters give 0.6 MW less |
+| Heat and work of the drums | | −107.1, −0.2 and −2.9 MW | The first one cools the outlet of the reactors. Nothing uses that heat yet |
+| Natural gas to the furnace | 0.92 MW | 0.94 MW | The purge gas brings a little less |
+
+The purge gas to the furnace brings 0.2% less heat. Every other number of the report moves by less than 0.03%, and in the first hour of the state file no row changed its unit. `evidence/RC-33.46/changed_rows.tsv` has all rows with another value.
+`scripts/plant/reformer_drum_reference.py --network FILE` calculates the three drums again from the outlet of the reactors in a state file, hour by hour and without code of FORL, and `scripts/e2e/rc_33_reformer_drum.sh OUT` runs it.
 
 #### The hydrogen plant behind the tubes
 
@@ -978,25 +1021,7 @@ left out, because no report says that Detroit's plant burns any.
   only what the tubes and the flue gas leave over.
 - **The furnace refuses** when the gases that must burn bring more heat than the tubes ask for, when air is missing, and when the fire leaves the tubes less than they took.
 
-**What changed in the rest of the network.** Every number of the report and every stream that left the site before, in t/h where nothing else stands:
-
-| | Before | After | Why |
-|---|---|---|---|
-| Hydrogen for sale | 5.091, 2,515 kmol/h | 5.324, 2,631 kmol/h | 51 kmol/h from the shift, and 64 because both purifiers recover 89%, where 87% had been assumed |
-| Tail gas | 22.451, with 416 kmol/h of hydrogen | 17.566, with 309 kmol/h | It is the catalytic reformer's alone. The hydrogen plant burns its own |
-| Condensate | 6.610 | 5.573 | Steam becomes hydrogen in the shift beds |
-| Purge gas | 0.224, 110 kmol/h of hydrogen | none | It burns in the furnace |
-| Furnace gas and air | none | 0.069 and 26.666 | New |
-| Flue gas | none | 32.647 | New |
-| Cooler before the knockout drum | 11.4 MW | 5.1 MW | The coolers before the shift beds take 6.3 MW |
-| Clean diesel | 146.3177 | 146.3177 | It moves by one part in 10⁸, for the next reason |
-| Acid gas | 1.79201 | 1.79223 | The hydrogen from the header brings other traces, now carbon dioxide instead of monoxide. They pass the hydrotreater and the amine columns |
-| Hydrotreater | | | The same: gas to oil 165.125 → 165.117 Nm³/m³; outlet 363.6585 → 363.6586 °C; sulfur left 2,013.570 → 2,013.563 ppm; hydrogen taken 157.7465 → 157.7466 kmol/h; heat 35.8351 → 35.8348 MW |
-| Absorber | | | The same: sulfide in the sour gas 4.5584 → 4.5586%; in the treated gas 1.0308 → 1.0311 ppm; loading of the rich solvent 0.3443174 → 0.3443176; its temperature 53.8121 → 53.8137 °C; its gap to the gas -0.10926 → -0.10928 K |
-| Regenerator | | | The same: loading of the lean solvent 0.001783073 → 0.001783075; reflux 0.107932 → 0.107930; sulfide in the acid gas 52.58205 → 52.58209 kmol/h |
-
-The two reformers did not change. In the state file's first hour 222 rows have another value (all in `evidence/RC-33.32/changed_rows.tsv`), 39 rows of the mixer that fell
-away are gone, and no row changed its name, unit, level or source.
+What RC-33.32 changed in the rest of the network stands in `evidence/RC-33.32/changed_rows.tsv`: 0.23 t/h more hydrogen for sale, no purge gas that leaves the site, and 5.1 instead of 11.4 MW in the cooler before the knockout drum.
 
 `cargo test --locked -p forl-flowsheet --test hydrogen_plant -- --nocapture` prints every number, and `scripts/e2e/rc_33_hydrogen_plant.sh OUT` compares them
 with a second calculation that uses NASA's gas data and no code of FORL.
@@ -1065,21 +1090,21 @@ empties every 34 hours; what touches their wall from the inside is invented. `sc
 steps, about 260,000 and 520,000 balances, and fails if the two differ by more than the script states.
 
 A scene needs a state to draw. `crates/forl-flowsheet/examples/plant_state.rs` writes one for the refinery of section 3: a day in
-24 steps of an hour, with 1,939 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
+24 steps of an hour, with 2,140 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
 unit, where it comes from and the level of the model behind it. The scene may draw only what is in that file, and it shows the
 level. The website's exhibit of the reformer draws the four beds from it. No scene reads the rest yet.
 
 | In the file | Not in it, and why |
 |---|---|
 | Every stream: flow, composition, temperature, enthalpy, and how much of it is gas | How much of the cold naphtha boils on its way to the first heater |
-| The pressure of what leaves the seven published units | The pressure between the others. Nobody has computed one |
+| The pressure of what leaves the ten published units | The pressure between the others. Nobody has computed one |
 | What happens along the way: 24 places in the reformer's beds and 21 along the furnace tube, each with the gas that crosses it, 11 in the hydrotreater's bed, both ends of each shift bed, and every stage of both amine columns | A plant's record of these places. The plants print what enters and leaves |
 | Sizes that a source prints: the furnace tubes, the mass and density of each catalyst, how far the gas travels through each reformer bed | The amine columns' diameters and heights, and the reactors' shells. No source prints them. The pipe in the middle of a reformer bed is in the file, as invented |
 | What each gas brings to the furnace, what the tubes take, and the flow, temperature and make-up of the gas in the stack | The furnace's and the stack's size, and so the speed of the gas in it. No source prints them |
 | 24 steady states | What happens between two of them |
 
-`scripts/plant/check_state.py` reads the file without FORL. It works out every balance again in exact fractions (2,040 of elements
-and 408 of energy), looks up 960 printed figures in `figures.tsv`, and compares the levels with section 3.
+`scripts/plant/check_state.py` reads the file without FORL. It works out every balance again in exact fractions (2,400 of elements
+and 480 of energy), looks up 1,296 printed figures in `figures.tsv`, and compares the levels with section 3.
 `scripts/e2e/rc_33_state.sh OUT` writes the file twice, checks it, and plants 12 faults that the checks must find.
 
 ### The crude tower, tray by tray

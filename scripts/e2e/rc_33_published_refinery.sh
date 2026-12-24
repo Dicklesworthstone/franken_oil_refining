@@ -5,7 +5,7 @@
 #
 #   1  builds the example `published_refinery` of forl-flowsheet in release mode
 #   2  runs it twice; what the two print must be the same bytes
-#   3  all seven published units must be there, at the level that docs/twin.md gives them
+#   3  all ten published units must be there, at the level that docs/twin.md gives them
 #   4  the printed feeds and products must weigh the same, added up here, and the energy residual must be zero
 #   5  writes OUT/<host triple>/{refinery.jsonl,log.jsonl}. The log has a line for each unit and quantity with
 #      ts, unit, model, level, quantity, value, seconds (of solving that unit once) and ok
@@ -48,6 +48,9 @@ found, seconds = rows(runs[0].stdout), {row["unit"]: row["seconds"] for row in r
 # The rows of docs/twin.md that speak for these units.
 units = {
     "REFORMER": "Catalytic reformer",
+    "REFSEP": "Drum and recontactor behind the reformer",
+    "RECONTACT1": "Drum and recontactor behind the reformer",
+    "RECONTACT2": "Drum and recontactor behind the reformer",
     "SMR": "Steam reformer, tubes",
     "SHIFT": "Shift beds",
     "FURNACE": "Stack of a hydrogen plant",

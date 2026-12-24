@@ -527,7 +527,9 @@ are estimates, not measurements.
   RC-33.44 gave the column a condenser that leaves vapor, and hydrogen, and foretold the two product columns behind the reformer that Pashikanti followed. Both beat a straight line and both fail: 16.0 and 2.9 K where 2.0 were allowed. Stages, pressures and reflux came from the author's simulator, not from the plant.
   The first column's marks do not fit its printed products, and the author's own simulation misses them by about 17 K. The level stays at 2.
   RC-33.45 calculated the drum and the two recontacting steps in front of those columns, with the gas that goes round. It was no blind test, and it fails on the pentanes: only a third to six tenths of them come out in the gases. The hydrogen-rich gas is right within 0.16 mol in 100 and 1.4% of its weight.
-  The plant's analyses may count everything heavier as pentane, which would close the gap, but the thesis does not say so. The drum is at level 1. Next it takes the place of the perfect separator behind the reformer in the refinery of published units.
+  The plant's analyses may count everything heavier as pentane, which would close the gap, but the thesis does not say so. The drum is at level 1.
+  RC-33.46 put this drum and the two recontacting steps behind the reformer of the refinery of published units, in place of a perfect separator. From the naphtha alone both gases come within 1.5 and 0.5 mol in 100 of the plant's and the liquid within 1.3%, where 2.0 and 5% were allowed.
+  It was no blind test, so no level rises. The reformate now holds its LPG, 165.6 t/h instead of 153.3. Next come the two columns of RC-33.44 behind the drums.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

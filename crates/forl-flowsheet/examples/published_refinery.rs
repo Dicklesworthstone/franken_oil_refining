@@ -32,8 +32,11 @@
 //! natural gas for the rest (`forl_flowsheet::hydrogen_plant`, RC-33.32). The furnace gives nothing back to the other units, so
 //! it is solved after them.
 //!
+//! Behind the reformer stand its own drum and two recontacting steps, with the settings that the paper's author gave a simulator
+//! (`forl_flowsheet::drum`, RC-33.46). The columns that take gas and LPG off the reformate are not here yet, so the reformate holds both.
+//!
 //! These plants never stood on one site. What joins them is invented, and is listed in [`joints`]: separators that part
-//! liquid from gas perfectly, the purge, the temperatures of coolers, and the pressure of the absorber's gas. Streams carry no
+//! liquid from gas perfectly behind the hydrotreater and the steam reformer, the purge, the temperatures of coolers, and the pressure of the absorber's gas. Streams carry no
 //! pressure, so no compressor is counted. No heat is recovered between units. The furnaces of the other units are not here.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; those in `joints` are invented)
@@ -42,6 +45,8 @@
 pub mod plant;
 
 use forl_balance::plant_energy::PlantEnergyBudget;
+use forl_flowsheet::drum::Drum;
+use forl_flowsheet::drum::kernel::{DrumKernel, Oils};
 use forl_flowsheet::hydrogen_plant::{
     FurnaceError, FurnaceKernel, FurnaceOperation, FurnaceReport, ShiftBeds,
 };
@@ -95,7 +100,8 @@ use std::time::Instant;
 pub mod joints {
     /// The share of the steam reformer's tubes and feed that stands here.
     pub const TUBE_SHARE: f64 = 0.1;
-    /// Separators and the knockout.
+    /// The separator behind the hydrotreater, the knockout, and what the pressure-swing units give. In the reformer's drums, the heat records
+    /// hand over to the equation of state here.
     pub const COOLED_K: f64 = 311.0;
     /// The lean solvent enters a little warmer than the gas, so that no oil condenses in it.
     pub const LEAN_K: f64 = 316.0;
@@ -339,7 +345,7 @@ impl Basis {
         }
     }
 
-    fn card(&self, name: &str) -> EnergyCard {
+    pub fn card(&self, name: &str) -> EnergyCard {
         EnergyCard::new(
             UnitCardRef {
                 id: UnitCardId::parse(&format!("card:{name}:published-refinery@0.1.0")).unwrap(),
@@ -439,12 +445,63 @@ pub fn reformer_train() -> ReformerTrain {
     }
 }
 
-/// Millionths of the separator's gas that go back to the reformer, so that it runs at the plant's ratio of hydrogen to oil.
-fn reformer_recycle(train: &ReformerTrain) -> u64 {
+/// Millionths of the drum's gas that go back to the reformer, so that it runs at the plant's ratio of hydrogen to oil.
+fn reformer_recycle(basis: &Basis, train: &ReformerTrain, drum: &DrumKernel<'_>) -> u64 {
     let (fresh, recycle) = (naphtha(), recycle_gas());
     let feed = std::array::from_fn(|i| fresh[i] + recycle[i]);
     let outlets = train.beds(&feed).unwrap();
-    (1e6 * recycle[0] / outlets[outlets.len() - 1].flows[0]).round() as u64
+    let last = outlets[outlets.len() - 1].flows;
+    let arrives = basis.molecules((0..).map(ComponentIx).zip(last));
+    let arrives = basis.stream(arrives, joints::COOLED_K, 1e6, CaloricPhase::Vapor);
+    let parted = drum.evaluate(&basis.layout, &[arrives], &[]).unwrap();
+    (1e6 * recycle[0] / kmol(&parted.outlets[1], H2)).round() as u64
+}
+
+/// The drum behind the reformer, the step that parts the rest of its gas at a higher pressure, and the one in which that gas meets the
+/// drum's liquid. The paper's author entered these states in a simulator.
+pub fn reformer_drums() -> [Drum; 3] {
+    ["separator", "first_recontactor", "second_recontactor"].map(|step| Drum {
+        kelvin: pashikanti(&format!("{step}_temperature")) + 273.15,
+        pascal: pashikanti(&format!("{step}_pressure")) * 1e3,
+    })
+}
+
+/// How many of the molecules with four and with five carbon atoms are branched in the plant's four products together
+/// (`tests/published_units.rs` adds them up).
+pub const BRANCHED: [f64; 2] = [0.5457, 0.6730];
+
+/// The substances that stand for a lump in the equation of state, with their shares.
+pub fn substances(lump: Lump) -> Vec<(&'static str, f64)> {
+    let two = |straight, branched, share: f64| vec![(straight, 1.0 - share), (branched, share)];
+    let one = |name| vec![(name, 1.0)];
+    match lump {
+        Lump::Hydrogen => one("hydrogen"),
+        Lump::Paraffin(1) => one("methane"),
+        Lump::Paraffin(2) => one("ethane"),
+        Lump::Paraffin(3) => one("propane"),
+        Lump::Paraffin(4) => two("n-butane", "isobutane", BRANCHED[0]),
+        Lump::Paraffin(5) => two("n-pentane", "isopentane", BRANCHED[1]),
+        // The plant prints no isomers from here on.
+        Lump::Paraffin(6) => two("n-hexane", "2-methylpentane", 0.5),
+        Lump::Paraffin(7) => two("n-heptane", "2-methylhexane", 0.5),
+        Lump::Paraffin(8) => two("n-octane", "2-methylheptane", 0.5),
+        Lump::Paraffin(9) => one("n-nonane"),
+        Lump::Paraffin(_) => one("n-decane"),
+        Lump::Naphthene(6) => one("methylcyclopentane"),
+        Lump::Naphthene(7) => one("methylcyclohexane"),
+        Lump::Naphthene(8) => one("ethylcyclohexane"),
+        Lump::Naphthene(9) => one("n-propylcyclohexane"),
+        Lump::Naphthene(_) => one("n-butylcyclohexane"),
+        Lump::Aromatic(6) => one("benzene"),
+        Lump::Aromatic(7) => one("toluene"),
+        Lump::Aromatic(8) => {
+            let four = ["ethylbenzene", "p-xylene", "m-xylene", "o-xylene"];
+            let shares = (1..).map(|i: usize| pashikanti(&format!("reformate_a8_{i}")));
+            four.into_iter().zip(shares).collect()
+        }
+        Lump::Aromatic(9) => one("1,2,4-trimethylbenzene"),
+        Lump::Aromatic(_) => one("1,2,4,5-tetramethylbenzene"),
+    }
 }
 
 fn petrokemija(quantity: &str) -> f64 {
@@ -709,6 +766,8 @@ pub struct Units<'a> {
     pub hydrotreater: Published<HydrotreaterBedKernel<'a>>,
     pub absorber: Published<AbsorberKernel<'a>>,
     pub regenerator: Published<RegeneratorKernel<'a>>,
+    /// In the order of [`reformer_drums`].
+    pub drums: [Published<DrumKernel<'a>>; 3],
     pub joining: BTreeMap<&'static str, Kernel<'a>>,
 }
 
@@ -730,7 +789,29 @@ impl<'a> Units<'a> {
         let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
         let train = reformer_train();
-        let recycled = reformer_recycle(&train);
+        let parts = LUMPS.map(substances);
+        let parts: Vec<_> = (0..).map(ComponentIx).zip(parts).collect();
+        let oils = Oils::new(layout, &parts).unwrap();
+        let states = reformer_drums();
+        let drum = |i: usize, name: &str, inlets: usize| {
+            let (card, oils) = (basis.card(name), oils.clone());
+            DrumKernel::new(
+                card,
+                inlets,
+                states[i],
+                oils,
+                joints::COOLED_K,
+                weights,
+                caloric,
+            )
+            .unwrap()
+        };
+        let drums = [
+            drum(0, "refsep:l1", 1),
+            drum(1, "recontact1:l1", 1),
+            drum(2, "recontact2:l1", 2),
+        ];
+        let recycled = reformer_recycle(basis, &train, &drums[0]);
         let lumps = (0..LUMPS.len() as u32).map(ComponentIx).collect();
         let reformer = ReactorKernel::new(
             layout,
@@ -811,8 +892,8 @@ impl<'a> Units<'a> {
         };
         let joining = BTreeMap::from([
             ("NAPHTHA", mix("naphtha:l0")),
-            ("REFSEP", separator(basis, "refsep:l1", 1e6)),
             ("REFSPLIT", split("refsplit:l0", recycled)),
+            ("REFOIL", mix("refoil:l0")),
             ("KNOCKOUT", separator(basis, "knockout:l1", 2.9e6)),
             ("PURIFIER", pressure_swing(basis, "purifier:l1")),
             ("PSA", pressure_swing(basis, "psa:l1")),
@@ -831,18 +912,23 @@ impl<'a> Units<'a> {
             hydrotreater: MapError::new(hydrotreater.unwrap(), model),
             absorber: MapError::new(absorber.unwrap(), model),
             regenerator: MapError::new(regenerator.unwrap(), model),
+            drums: drums.map(|drum| MapError::new(drum, model)),
             joining,
         }
     }
 
     fn kernels(&self) -> Kernels<'_> {
-        let published: [(&str, &dyn UnitKernel<Error = ExampleError>); 6] = [
+        let [drum, first, second] = &self.drums;
+        let published: [(&str, &dyn UnitKernel<Error = ExampleError>); 9] = [
             ("REFORMER", &self.reformer),
             ("SMR", &self.steam_reformer),
             ("SHIFT", &self.shift),
             ("HYDROTREATER", &self.hydrotreater),
             ("ABSORBER", &self.absorber),
             ("REGENERATOR", &self.regenerator),
+            ("REFSEP", drum),
+            ("RECONTACT1", first),
+            ("RECONTACT2", second),
         ];
         let joining = self.joining.iter().map(|(name, kernel)| (*name, &**kernel));
         published
@@ -899,7 +985,8 @@ fn liquid_lump(ix: ComponentIx) -> bool {
 /// Ten terajoules in an hour, more than any unit here takes up.
 const NO_LIMIT_J: i64 = 10_000_000_000_000;
 
-/// Its recovery is IEAGHG's for the shifted gas of a steam reformer. No source was found for a catalytic reformer's gas.
+/// Its recovery is IEAGHG's for the shifted gas of a steam reformer. No source was found for a catalytic reformer's gas. What the drums leave
+/// of pentanes and heavier in that gas is taken to stay in the beds, and so it leaves with the tail gas.
 fn pressure_swing<'a>(basis: &'a Basis, name: &str) -> Kernel<'a> {
     let [numerator, denominator] = joints::HYDROGEN_PURITY;
     let purity = PsaPurity::new(numerator, denominator).unwrap();
@@ -913,8 +1000,8 @@ fn pressure_swing<'a>(basis: &'a Basis, name: &str) -> Kernel<'a> {
     .unwrap();
     let slips = (1..DIESEL.0)
         .map(ComponentIx)
-        .filter(|&ix| ix != MDEA && !liquid_lump(ix))
-        .map(|ix| (ix, vec![1_000; 4]));
+        .filter(|&ix| ix != MDEA)
+        .map(|ix| (ix, vec![if liquid_lump(ix) { 0 } else { 1_000 }; 4]));
     let kernel = PsaKernel::new(
         &basis.layout,
         basis.card(name),
@@ -980,12 +1067,17 @@ fn header(basis: &Basis) -> Kernel<'_> {
 }
 
 /// Outlet, inlet, and whether the solver guesses it.
-pub const LINKS: [(&str, usize, &str, usize, bool); 20] = [
+pub const LINKS: [(&str, usize, &str, usize, bool); 25] = [
     ("NAPHTHA", 0, "REFORMER", 0, false),
     ("REFORMER", 0, "REFSEP", 0, false),
     ("REFSEP", 1, "REFSPLIT", 0, false),
     ("REFSPLIT", 0, "NAPHTHA", 1, true),
-    ("REFSPLIT", 1, "PSA", 0, false),
+    ("REFSPLIT", 1, "RECONTACT1", 0, false),
+    ("RECONTACT1", 1, "RECONTACT2", 0, false),
+    ("REFSEP", 0, "RECONTACT2", 1, false),
+    ("RECONTACT1", 0, "REFOIL", 0, false),
+    ("RECONTACT2", 0, "REFOIL", 1, false),
+    ("RECONTACT2", 1, "PSA", 0, false),
     ("PSA", 0, "HEADER", 0, false),
     ("SMR", 0, "SHIFT", 0, false),
     ("SHIFT", 0, "KNOCKOUT", 0, false),
@@ -1014,7 +1106,7 @@ pub const FEEDS: [(&str, &str, usize); 5] = [
 
 /// What leaves the site, by the outlet it leaves from.
 pub const PRODUCTS: [(&str, &str, usize); 9] = [
-    ("reformate", "REFSEP", 0),
+    ("reformate", "REFOIL", 0),
     ("condensate", "KNOCKOUT", 0),
     ("tail gas", "PSA", 1),
     ("hydrogen", "HEADER", 1),
@@ -1299,6 +1391,49 @@ pub fn report(basis: &Basis, units: &Units<'_>, outcome: &Outcome) -> Vec<Line> 
             ("heat_mw", megawatts(run.output.heat_into_unit_j as f64)),
         ]
     });
+    for (unit, drum) in ["REFSEP", "RECONTACT1", "RECONTACT2"]
+        .into_iter()
+        .zip(&units.drums)
+    {
+        add(
+            unit,
+            "FrankenSim's equation of state, nothing fitted",
+            1,
+            &|| {
+                let drum = drum.inner();
+                let inlets = outcome.inlets(unit);
+                let run = drum.evaluate_with_report(layout, &inlets, &[]).unwrap();
+                let [liquid, gas] = &run.output.outlets[..] else {
+                    panic!("a drum has two outlets")
+                };
+                let lumps = (0..21).map(ComponentIx);
+                let heavy: f64 = lumps
+                    .filter(|ix| liquid_lump(*ix))
+                    .map(|ix| kmol(gas, ix))
+                    .sum();
+                let elements = liquid.inventory.elements(layout).unwrap();
+                let tonnes = basis.weights.mass_fg(&elements).unwrap() as f64 / 1e21;
+                vec![
+                    ("outlet_c", drum.drum().kelvin - 273.15),
+                    ("pressure_bar", drum.drum().pascal / 1e5),
+                    ("gas_kmol_h", gas_kmol(gas)),
+                    (
+                        "gas_hydrogen_percent",
+                        100.0 * kmol(gas, H2) / gas_kmol(gas),
+                    ),
+                    (
+                        "gas_pentane_and_heavier_percent",
+                        100.0 * heavy / gas_kmol(gas),
+                    ),
+                    ("liquid_t_h", tonnes),
+                    (
+                        "heat_and_work_mw",
+                        megawatts(run.output.heat_into_unit_j as f64),
+                    ),
+                ]
+            },
+        );
+    }
     add(
         "SMR",
         "Xu and Froment 1989 in tubes, nothing fitted",

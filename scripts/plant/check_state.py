@@ -59,6 +59,9 @@ GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # The rows of docs/twin.md that speak for the units with a published model.
 TWIN = {
     "REFORMER": "Catalytic reformer",
+    "REFSEP": "Drum and recontactor behind the reformer",
+    "RECONTACT1": "Drum and recontactor behind the reformer",
+    "RECONTACT2": "Drum and recontactor behind the reformer",
     "SMR": "Steam reformer, tubes",
     "SHIFT": "Shift beds",
     "FURNACE": "Stack of a hydrogen plant",

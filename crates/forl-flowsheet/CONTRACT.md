@@ -339,7 +339,7 @@ product RON, impose industrial H2/HC circulation, or use the kinetics of
 `examples/published_refinery.rs` connects a catalytic reformer, a steam reformer, a diesel hydrotreater, an amine absorber
 and its regenerator through `forl_unitops::network::published`, and since RC-33.32 the shift beds, furnace and stack of the
 steam reformer's hydrogen plant (next section). Each of the first five has the size and settings of a working plant,
-read from `tests/fixtures/plant/figures.tsv`, and none takes a rate, a conversion or an equilibrium line from the caller. The
+read from `tests/fixtures/plant/figures.tsv`. Since RC-33.46 the reformer's own drum and two recontacting steps stand behind it (`drum::kernel`). None takes a rate, a conversion or an equilibrium line from the caller. The
 amine columns get a gas ten times richer in hydrogen sulfide than their plant's; `docs/twin.md` says what is compared with a
 plant and what is not. The
 units that join them are invented and listed in the example's module `joints`. Three recycles settle in 209 passes.
@@ -534,7 +534,11 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
 | `Gas(OutsideDomain)` | 106 | A state outside 230 to 620 K and 1 to 60 bar |
 | `Gas(NoConvergence)` | 107 | The split is not found |
 
-`tests/reformer_drum.rs` holds the score fast. `scripts/plant/reformer_drum_reference.py` does the sums without FORL.
+`src/drum/kernel.rs` makes a drum a unit of a network (RC-33.46). `Oils` says which substances stand for which component, and in what shares. `DrumKernel` mixes its inlets, parts them, and gives liquid and gas back as whole micromoles, so nothing
+gets lost. At a stated temperature the heat records of the network hand over to the equation of state: a stream's heat is the one its ideal gas has there, and what the equation adds. A component that `Oils` does not name is refused (106).
+`examples/published_refinery.rs` has three of them behind its reformer.
+
+`tests/reformer_drum.rs` holds the score fast, and `tests/published_units.rs` the drums in the network. `scripts/plant/reformer_drum_reference.py` does the sums without FORL, for the network with `--network`.
 
     cargo test --locked -p forl-flowsheet --test reformer_drum -- --nocapture
     scripts/e2e/rc_33_reformer_drum.sh OUT
@@ -1388,7 +1392,7 @@ families = [
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "light-column", paths = ["src/light_column.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
-  { name = "drum", paths = ["src/drum.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "drum", paths = ["src/drum.rs", "src/drum/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },

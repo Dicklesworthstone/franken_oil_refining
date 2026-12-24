@@ -6,6 +6,9 @@ printed recycle gas enters nothing. Equilibrium is Peng and Robinson's equation,
 
 Without an option it prints every number. `--check` compares them with reformer_drum.tsv, `--score` holds them against the plant's analyses by the rule of
 the bead, and `--after` moves the settings.
+
+`--network STATE` takes the state file of the example refinery (examples/plant_state.rs, RC-33.46). From the outlet of its reactors it calculates the same
+three drums again, hour by hour, and compares what leaves them and the heat and work of both recontacting steps.
 """
 import csv
 import math
@@ -131,7 +134,80 @@ def beside():
     print(f"recycle {plant.recycle.sum():.1f} mol/s, net products {plant.net.sum():.1f}, turns {plant.turns}")
 
 
+class Network:
+    """The drums of the example refinery, whose reactors know 21 lumps. Which substances stand for a lump is that refinery's choice."""
+
+    DATUM = 311.0  # K, where the refinery's heat records hand over to the equation of state
+    PAIRS = {"C6H14": ("n-hexane", "2-methylpentane"), "C7H16": ("n-heptane", "2-methylhexane"), "C8H18": ("n-octane", "2-methylheptane")}
+    ALONE = {
+        "H2": "hydrogen", "CH4": "methane", "C2H6": "ethane", "C3H8": "propane", "C9H20": "n-nonane", "C10H22": "n-decane", "C6H12": "methylcyclopentane",
+        "C7H14": "methylcyclohexane", "C8H16": "ethylcyclohexane", "C9H18": "n-propylcyclohexane", "C10H20": "n-butylcyclohexane", "C6H6": "benzene",
+        "C7H8": "toluene", "C9H12": "1,2,4-trimethylbenzene", "C10H14": "1,2,4,5-tetramethylbenzene",
+    }
+
+    def __init__(self):
+        plant = Drums()
+        made = dict(zip(plant.names, plant.net))
+        printed_a8 = [plant.plant[f"reformate_a8_{i}"] for i in range(1, 5)]
+        self.of = {lump: {name: 1.0} for lump, name in self.ALONE.items()} | {lump: dict.fromkeys(pair, 0.5) for lump, pair in self.PAIRS.items()}
+        for lump, straight, branched in (("C4H10", "n-butane", "isobutane"), ("C5H12", "n-pentane", "isopentane")):
+            share = round(made[branched] / (made[branched] + made[straight]), 4)
+            self.of[lump] = {straight: 1 - share, branched: share}
+        self.of["C8H10"] = {n: w / sum(printed_a8) for n, w in zip(("ethylbenzene", "p-xylene", "m-xylene", "o-xylene"), printed_a8)}
+        self.lumps = list(self.of)
+        names = [(i, name, share) for i, lump in enumerate(self.lumps) for name, share in self.of[lump].items()]
+        self.mix = Mixture([name for _, name, _ in names])
+        self.spread = np.zeros((len(names), len(self.lumps)))
+        for row, (i, _, share) in enumerate(names):
+            self.spread[row, i] = share
+        self.at = [(plant.plant[f"{step}_temperature"] + ZERO, plant.plant[f"{step}_pressure"] * 1e3) for step in STEPS]
+
+    def drum(self, step, lumps):
+        """Liquid and gas in lumps, and the heat of a mole of each above the ideal gases at the datum."""
+        at, feed = self.at[step], self.spread @ lumps
+        vapor, *phases = self.mix.flash(*at, feed / feed.sum())
+        datum = self.mix.gas_enthalpy(np.array([self.DATUM]))[0] - self.mix.zero
+        out = []
+        for part, shares, wet in ((1 - vapor, phases[0], True), (vapor, phases[1], False)):
+            joules = self.mix.phase([at[0]], [at[1]], shares[None], wet)[1][0] - shares @ datum
+            out.append(((self.spread > 0).T @ (part * feed.sum() * shares), joules))
+        return out
+
+    def compare(self, path):
+        amounts, heats = {}, {}
+        with open(path, encoding="utf-8") as file:
+            for line in file:
+                cells = line.rstrip("\n").split("\t")
+                if line.startswith("#") or len(cells) != 7:
+                    continue
+                time, thing, quantity, value = cells[:4]
+                if quantity.startswith("amount.") and quantity[7:] in self.of:
+                    amounts.setdefault((time, thing), {})[quantity[7:]] = float(value)
+                elif quantity == "heat" and thing.startswith("RECONTACT"):
+                    heats[time, thing] = float(value)
+        moles = lambda time, thing: np.array([amounts[time, thing][lump] for lump in self.lumps])
+        count, apart, off, hours = 0, 0.0, 0.0, sorted({time for time, _ in heats}, key=int)
+        for time in hours:
+            (liquid, wet), (gas, dry) = self.drum(0, moles(time, "REFORMER.0"))
+            on = moles(time, "REFSPLIT.1")
+            (first, first_j), (rest, rest_j) = self.drum(1, on)
+            (second, second_j), (rich, rich_j) = self.drum(2, rest + liquid)
+            for thing, found in (("REFSEP.0", liquid), ("REFSEP.1", gas), ("RECONTACT1.0", first), ("RECONTACT1.1", rest), ("RECONTACT2.0", second), ("RECONTACT2.1", rich)):
+                there = moles(time, thing)
+                apart, count = max(apart, np.abs(there - found).max() / there.sum()), count + len(there)
+            sums = {"RECONTACT1": first.sum() * first_j + rest.sum() * rest_j - on.sum() * dry}
+            sums["RECONTACT2"] = second.sum() * second_j + rich.sum() * rich_j - rest.sum() * rest_j - liquid.sum() * wet
+            for thing, joules in sums.items():
+                off, count = max(off, abs(heats[time, thing] / joules - 1)), count + 1
+                if time == hours[0]:
+                    print(f"{thing} takes {joules / 3.6e9:.4f} MW of heat and work")
+        print(f"{len(hours)} hours, {count} numbers: at most {apart:.1e} of a stream's moles and {off:.1e} of a step's heat apart")
+        return int(not hours or apart > 1e-9 or off > 1e-6)
+
+
 def main():
+    if "--network" in sys.argv:
+        return Network().compare(sys.argv[sys.argv.index("--network") + 1])
     if "--after" in sys.argv:
         return beside()
     plant = Drums()

@@ -68,7 +68,7 @@ use forl_unitops::reformer::train::Flows;
 use refinery::{
     Basis, Case, DIESEL, ExampleError, FEEDS, H2, LINKS, Outcome, PRODUCTS, REFORMING, Units,
     absorber_operation, bed_operation, furnace_operation, hds_kinetics, id, kmol, plant::plant,
-    reformer_train, reforming_tubes, regenerator_operation, run, shift_beds,
+    reformer_drums, reformer_train, reforming_tubes, regenerator_operation, run, shift_beds,
 };
 use std::fmt::{Display, Write};
 
@@ -84,11 +84,14 @@ pub fn diesel_share(hour: usize) -> f64 {
 }
 
 /// The units, their level in `docs/twin.md` and what computes them.
-pub const UNITS: [(&str, u8, &str); 17] = [
+pub const UNITS: [(&str, u8, &str); 20] = [
     ("NAPHTHA", 0, "invented:joints"),
     ("REFORMER", 3, "model:forl_unitops::reformer::train"),
-    ("REFSEP", 0, "invented:joints"),
+    ("REFSEP", 1, "model:forl_flowsheet::drum"),
     ("REFSPLIT", 0, "invented:joints"),
+    ("RECONTACT1", 1, "model:forl_flowsheet::drum"),
+    ("RECONTACT2", 1, "model:forl_flowsheet::drum"),
+    ("REFOIL", 0, "invented:joints"),
     ("SMR", 3, "model:forl_unitops::smr::tube"),
     ("SHIFT", 2, "model:forl_flowsheet::hydrogen_plant"),
     ("KNOCKOUT", 0, "invented:joints"),
@@ -116,6 +119,42 @@ const SHIFTING: Origin<'static> = (None, "figure:hydrogen-plant/netl/shift_inlet
 const AS_THE_FIRST: Origin<'static> = (Some(0), "invented:as before the first bed");
 const OUTDOORS: Origin<'static> = (Some(0), "invented:one atmosphere");
 const STACK: Origin<'static> = (None, "figure:hydrogen-plant/netl/stack_temperature");
+/// The drums behind the reformer, in the order of `reformer_drums`, and where their temperatures and pressures come from.
+const DRUMS: [(&str, [Origin<'static>; 2]); 3] = [
+    (
+        "REFSEP",
+        [
+            (None, "figure:reformer/pashikanti/separator_temperature"),
+            (None, "figure:reformer/pashikanti/separator_pressure"),
+        ],
+    ),
+    (
+        "RECONTACT1",
+        [
+            (
+                None,
+                "figure:reformer/pashikanti/first_recontactor_temperature",
+            ),
+            (
+                None,
+                "figure:reformer/pashikanti/first_recontactor_pressure",
+            ),
+        ],
+    ),
+    (
+        "RECONTACT2",
+        [
+            (
+                None,
+                "figure:reformer/pashikanti/second_recontactor_temperature",
+            ),
+            (
+                None,
+                "figure:reformer/pashikanti/second_recontactor_pressure",
+            ),
+        ],
+    ),
+];
 const TOP: Origin<'static> = (Some(0), "invented:25 kPa from the reboiler to the top");
 /// The pipe in the middle of each reformer bed, in meters. The source prints neither a radius nor a height.
 const INNER_RADIUS: f64 = 0.55;
@@ -152,9 +191,11 @@ enum Phases {
     Liquid,
     /// Liquid oil in gas.
     Trickle,
-    /// A liquid at the column's own answer. The amine has no heat record.
+    /// A liquid at its unit's own temperature. The amine has no heat record, and the heat of a drum comes from an equation of state.
     Known(f64),
-    /// Cold naphtha and gas in one pipe. How much of it boils was not computed.
+    /// A gas at its drum's own temperature.
+    KnownGas(f64),
+    /// Cold naphtha and gas in one pipe, or two liquids that left drums of different pressure. How much of it boils was not computed.
     Unknown,
 }
 
@@ -275,7 +316,7 @@ impl Rows<'_> {
                 Some(DIESEL) => CaloricPhase::Liquid,
                 _ => CaloricPhase::Vapor,
             }),
-            Phases::Known(kelvin) => Some(kelvin),
+            Phases::Known(kelvin) | Phases::KnownGas(kelvin) => Some(kelvin),
             Phases::Unknown => None,
         };
         let oil_fg = stream
@@ -284,7 +325,7 @@ impl Rows<'_> {
         let oil_fg = oil_fg.unwrap().get(&DIESEL).copied().unwrap_or(0);
         let gas_share = match phases {
             _ if femtograms == 0 => None,
-            Phases::Gas => Some(1.0),
+            Phases::Gas | Phases::KnownGas(_) => Some(1.0),
             Phases::Liquid | Phases::Known(_) => Some(0.0),
             Phases::Trickle => Some(1.0 - oil_fg as f64 / femtograms as f64),
             Phases::Unknown => None,
@@ -617,9 +658,9 @@ fn outlets() -> Vec<(&'static str, usize, &'static str, Phases)> {
         .chain(products)
         .map(|(from, index, to)| {
             let phases = match (from, index) {
-                ("NAPHTHA", 0) => Phases::Unknown,
+                ("NAPHTHA" | "REFOIL", 0) => Phases::Unknown,
                 ("HYDROTREATER", 0) => Phases::Trickle,
-                ("REFSEP" | "KNOCKOUT" | "HTSEP", 0) => Phases::Liquid,
+                ("KNOCKOUT" | "HTSEP", 0) => Phases::Liquid,
                 _ => Phases::Gas,
             };
             (from, index, to, phases)
@@ -701,6 +742,7 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
         absorber_operation().pressure_pa,
     );
     let column = regenerator_operation().stripper;
+    let drums = reformer_drums();
     for (from, index, _, phases) in outlets() {
         let of = unit(from);
         let last_bed = (None, "figure:reformer/pashikanti/pressure_4");
@@ -725,7 +767,19 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
                 (lean, JOINTS, Some((column.reboiler_pa, REBOILER)))
             }
             ("REGENERATOR", _) => (phases, condenser, Some((column.top_pa, TOP))),
-            _ => (phases, of, None),
+            // The splitter's gas is as warm as the drum that it comes from. What pressure the compressor finds, nobody has computed.
+            ("REFSPLIT", _) => (Phases::KnownGas(drums[0].kelvin), DRUMS[0].1[0], None),
+            _ => match DRUMS.iter().position(|drum| drum.0 == from) {
+                Some(i) => {
+                    let ([warmth, pressure], drum) = (DRUMS[i].1, drums[i]);
+                    let phases = match index {
+                        0 => Phases::Known(drum.kelvin),
+                        _ => Phases::KnownGas(drum.kelvin),
+                    };
+                    (phases, warmth, Some((drum.pascal, pressure)))
+                }
+                None => (phases, of, None),
+            },
         };
         let stream = outcome.outlet(from, index);
         let name = format!("{from}.{index}");

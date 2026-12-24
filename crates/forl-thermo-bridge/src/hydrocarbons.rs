@@ -5,9 +5,9 @@
 //! VDI Heat Atlas (2010). All stand in the Python package `chemicals` 1.5.2. No substance is fitted to another, so every interaction coefficient is zero.
 //!
 //! From 1 to 26 bar the equation gives the vapor pressures that McGarry's Wagner equations and Landolt-Börnstein's Antoine equations fit to
-//! measurements within 1.4%, with three exceptions: trans-1,3-dimethylcyclopentane, whose critical data are a copy of its 1,2 isomer's, by 3.8% at 1 bar,
-//! n-propylcyclopentane, by 3.3% at 5 bar and 10% at 20 and 26 bar, and 1,2,4-trimethylbenzene, by 2.5% at 20 bar. The heats of vaporization of 29 substances
-//! agree with the CRC Handbook's within 2%.
+//! measurements within 1.6%, with four exceptions: trans-1,3-dimethylcyclopentane, whose critical data are a copy of its 1,2 isomer's, by 3.8% at 1 bar,
+//! n-propylcyclopentane, by 3.3% at 5 bar and 10% at 20 and 26 bar, n-propylcyclohexane, by 2.3% at 5 bar, and 1,2,4-trimethylbenzene, by 2.5% at 20 bar.
+//! The heats of vaporization of 29 substances agree with the CRC Handbook's within 2%, and that of ethylcyclohexane within 2.7%.
 //! `scripts/plant/light_column_reference.py --pure` repeats this. Above 26 bar two phases can still be calculated, up to 60 bar, but no vapor pressure
 //! holds them: all critical pressures lie below 50 bar. There only the gas of one plant tests the equation, at 57 bar (RC-33.45).
 //!
@@ -65,7 +65,7 @@ const METHYLCYCLOHEXANE: [f64; 5] = [-0.746_19, 6.010_59, 429.985, -152.623, 0.0
 const OCTANE: [f64; 5] = [2.870_88, 0.354_83, 577.534, 48.983, 0.000_017_22];
 /// Hydrogen is no liquid at any temperature that this module covers.
 const NO_LIQUID: [f64; 5] = [0.0; 5];
-const RECORDS: [Record; 37] = [
+const RECORDS: [Record; 40] = [
     Record {
         name: "hydrogen",
         atoms: [0.0, 2.0],
@@ -658,6 +658,54 @@ const RECORDS: [Record; 37] = [
         ],
         viscosity: [1.427_89, 1.369_23, 615.194, -0.597, 0.000_058_25],
     },
+    Record {
+        name: "ethylcyclohexane",
+        atoms: [8.0, 16.0],
+        critical: [609.15, 3_040_000.0, 0.246],
+        heat: [
+            4.0,
+            502_000.0,
+            271.0,
+            85.139,
+            -17.367,
+            -17_940_000.0,
+            262.0,
+            77.0,
+        ],
+        viscosity: [1.529_1, 0.512_11, 842.298, 28.257, 0.000_030_76],
+    },
+    Record {
+        name: "n-propylcyclohexane",
+        atoms: [9.0, 18.0],
+        critical: [639.15, 2_807_000.0, 0.26],
+        heat: [
+            4.0,
+            672_000.0,
+            276.0,
+            93.643,
+            -18.563,
+            -27_130_000.0,
+            259.0,
+            74.0,
+        ],
+        viscosity: [-0.557_11, 1.642_2, 646.674, -10.66, 0.000_241_5],
+    },
+    Record {
+        name: "n-butylcyclohexane",
+        atoms: [10.0, 20.0],
+        critical: [667.0, 2_570_000.0, 0.274],
+        heat: [
+            4.0,
+            866_000.0,
+            280.0,
+            103.981,
+            -22.715,
+            -31_110_000.0,
+            256.0,
+            74.0,
+        ],
+        viscosity: [-0.870_38, 1.867_12, 617.939, 2.177, 0.000_368_52],
+    },
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -798,6 +846,11 @@ impl Hydrocarbons {
         self.records.iter().map(|record| record.name)
     }
 
+    /// Atoms of carbon and of hydrogen in a molecule of each.
+    pub fn atoms(&self) -> impl Iterator<Item = [u16; 2]> + '_ {
+        self.records.iter().map(|r| r.atoms.map(|n| n as u16))
+    }
+
     /// Kilograms in a mole of each.
     pub fn kg_mol(&self) -> &[f64] {
         &self.kg_mol
@@ -816,6 +869,12 @@ impl Hydrocarbons {
             shares,
             vec![],
         )?)
+    }
+
+    /// J in a mole of the ideal gas above 25 °C, which is where the heats of [`Phase`] begin. The shares may stand on any scale.
+    pub fn ideal_j_mol(&self, kelvin: f64, shares: &[f64]) -> Result<f64, GasError> {
+        within("temperature_k", kelvin, RANGE_K)?;
+        Ok(self.ideal(kelvin, shares))
     }
 
     fn ideal(&self, kelvin: f64, shares: &[f64]) -> f64 {

@@ -42,8 +42,11 @@ SUBSTANCES = {
     "2-methylheptane": ("592-27-8", 8, 18, "n-octane"), "3-methylheptane": ("589-81-1", 8, 18, "n-octane"), "n-octane": ("111-65-9", 8, 18),
     "n-propylcyclopentane": ("2040-96-2", 8, 16), "ethylbenzene": ("100-41-4", 8, 10), "p-xylene": ("106-42-3", 8, 10), "m-xylene": ("108-38-3", 8, 10),
     "o-xylene": ("95-47-6", 8, 10), "1,2,4-trimethylbenzene": ("95-63-6", 9, 12), "1,2,4,5-tetramethylbenzene": ("95-93-2", 10, 14), "n-nonane": ("111-84-2", 9, 20), "n-decane": ("124-18-5", 10, 22),
-    "n-undecane": ("1120-21-4", 11, 24),
+    "n-undecane": ("1120-21-4", 11, 24), "ethylcyclohexane": ("1678-91-7", 8, 16), "n-propylcyclohexane": ("1678-92-8", 9, 18),
+    "n-butylcyclohexane": ("1678-93-9", 10, 20),
 }
+# Under these numbers the package's table of McGarry's equations holds ethylbenzene and butylbenzene, by name and by critical point.
+MISLABELLED = {"1678-91-7", "1678-93-9"}
 
 
 def table(name):
@@ -785,7 +788,7 @@ def records(package):
         row |= {f"a{i}": trc[cas][f"a{i}"] for i in range(8)} | {"viscosity_of": donor} | {k: vdi.get(SUBSTANCES[donor][0], {}).get(k, "-") for k in "ABCDE"}
         row |= {column: group.get(k, "-") or "-" for column, k in (("psrk_k", "Tc"), ("psrk_pa", "Pc"), ("psrk_acentric", "omega"))}
         row["measured_latent_j_mol"] = heats.get(cas, {}).get("HvapTb", "-") or "-"
-        curve = wagner.get(cas)
+        curve = None if cas in MISLABELLED else wagner.get(cas)
         row["curve"] = "wagner" if curve else "antoine"
         for bar in BAR:
             kelvin = measured_boiling({k: float(v) for k, v in (curve or antoine[cas]).items() if k in ("A", "B", "C", "D", "Pc", "Tc", "Tmin", "Tmax")}, bar * 1e5)

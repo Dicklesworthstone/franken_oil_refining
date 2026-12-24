@@ -5,6 +5,8 @@
 //!
 //! `tests/reformer_drum.rs` holds a drum and two recontacting steps behind a reformer against the plant's own analyses of the gas.
 
+pub mod kernel;
+
 use crate::light_column::ColumnError;
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side};
 
