@@ -3,6 +3,7 @@ use super::{
     BoundaryOperation, BoundaryReceipt,
 };
 use forl_flowsheet::network::{Digest32, Encoder};
+use forl_flowsheet::settlement::ApportionmentReceipt;
 use forl_tankage::{ReferenceKind, TankContents};
 use std::collections::BTreeMap;
 
@@ -69,8 +70,7 @@ pub(super) fn receipt(
         bytes.field(draw.withdrawal.receipt.digest().as_bytes());
         bytes.field(draw.withdrawal.contents.digest().as_bytes());
         for proofs in [&draw.withdrawal.material_receipts, &draw.withdrawal.origin_receipts] {
-            bytes.field(&(proofs.len() as u64).to_le_bytes());
-            for proof in proofs { bytes.field(proof.digest().as_bytes()); }
+            bytes.field(ApportionmentReceipt::digest_all(proofs).as_bytes());
         }
     }
     bytes.field(&(fills.len() as u64).to_le_bytes());
@@ -91,8 +91,8 @@ pub(super) fn receipt(
             bytes.field(tank.as_str().as_bytes());
             bytes.field(evidence.as_bytes());
         }
-        Digest32::of("forl.world.screened-boundary-settlement.provisional.v1", &bytes.into_bytes())
+        Digest32::of("forl.world.screened-boundary-settlement.provisional.v2", &bytes.into_bytes())
     } else {
-        Digest32::of("forl.world.boundary-settlement.provisional.v1", &bytes.into_bytes())
+        Digest32::of("forl.world.boundary-settlement.provisional.v2", &bytes.into_bytes())
     }
 }

@@ -2,6 +2,7 @@
 #[allow(dead_code)]
 #[path = "../examples/plant_dispatch.rs"]
 mod fixture;
+mod records;
 
 use fixture::{
     Controls, DISTILLATE, ExampleError, ExampleTransitionError, FG_PER_GRAM, H2, HEAVY, HOUR_NS,
@@ -144,6 +145,9 @@ fn three_intervals_settle_real_stock_reactions_rundowns_exports_and_process_ener
     for (index,retained) in [3,2,1].into_iter().enumerate() {
         let before = checkpoint(&state);
         let result = one_hour(&mut state,&m,index as i64,retained).unwrap();
+        assert!(result.flowsheet.units.values().any(|unit|!unit.apportionment_receipts.is_empty()));
+        assert_eq!(result.flowsheet.receipt.digest(),records::step(&result.flowsheet,&before.process.state().tears,1,m.reference));
+        assert_eq!(result.receipt.digest(),records::interval(&result,m.reference));
         assert_eq!(result.receipt.previous(),previous);
         assert_eq!(result.receipt.before_state(),before.state_digest);
         assert_eq!(result.receipt.after_state(),state.digest());

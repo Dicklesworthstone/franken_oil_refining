@@ -113,8 +113,8 @@ pub fn audit_molecular_step(
         audit_material_step(unit, step, card, layout, weights, materials).map_err(Material)?;
     let mut net = BTreeMap::new();
     let mut traces = BTreeMap::new();
-    let mut attributed_atoms = BTreeMap::new();
-    let mut attributed_ash = BTreeMap::new();
+    // Of each cut the seven bulk elements in their fixed order, then the ash.
+    let mut attributed = BTreeMap::<ComponentIx, [i128; 8]>::new();
     // Its independent replay below already checks every actual account against
     // the admitted coordinates. Other models declare no attributed changes.
     let preserve_attributed = !matches!(&model, MolecularModel::AttributedReactions { .. });
@@ -136,14 +136,14 @@ pub fn audit_molecular_step(
                         add(&mut net, component, sign * nmol)?;
                     }
                     MaterialAmount::Attributed { bulk_umol, ash_ug } if preserve_attributed => {
-                        for (atomic_number, umol) in BULK_ELEMENTS.into_iter().zip(*bulk_umol) {
-                            add(
-                                &mut attributed_atoms,
-                                (component, atomic_number),
-                                sign * i128::from(umol),
-                            )?;
+                        let accounts = attributed.entry(component).or_default();
+                        for (account, &amount) in
+                            accounts.iter_mut().zip(bulk_umol.iter().chain([ash_ug]))
+                        {
+                            *account = account
+                                .checked_add(sign * i128::from(amount))
+                                .ok_or(Overflow)?;
                         }
-                        add(&mut attributed_ash, component, sign * i128::from(*ash_ug))?;
                     }
                     MaterialAmount::Attributed { .. } => {}
                 }
@@ -231,19 +231,21 @@ pub fn audit_molecular_step(
     if let Some((account, nmol)) = traces.into_iter().find(|(_, n)| *n != 0) {
         return Err(TraceResidual { account, nmol });
     }
-    if let Some(((component, atomic_number), umol)) =
-        attributed_atoms.into_iter().find(|(_, n)| *n != 0)
-    {
-        return Err(AttributedElementResidual {
-            component,
-            atomic_number,
-            umol,
-        });
+    for (&component, accounts) in &attributed {
+        let moved = BULK_ELEMENTS.into_iter().zip(accounts);
+        // Of several elements the refusal names the lightest.
+        if let Some((atomic_number, &umol)) = moved.filter(|(_, n)| **n != 0).min() {
+            return Err(AttributedElementResidual {
+                component,
+                atomic_number,
+                umol,
+            });
+        }
     }
-    if let Some((component, micrograms)) = attributed_ash.into_iter().find(|(_, n)| *n != 0) {
+    if let Some((component, accounts)) = attributed.into_iter().find(|(_, n)| n[7] != 0) {
         return Err(AttributedAshResidual {
             component,
-            micrograms,
+            micrograms: accounts[7],
         });
     }
     Ok(MolecularClosure {

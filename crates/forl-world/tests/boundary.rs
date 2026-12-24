@@ -19,6 +19,7 @@ use std::collections::BTreeMap;
 mod modeled_release;
 #[path = "boundary/screened_crude.rs"]
 mod screened_crude;
+mod records;
 
 const WATER: ComponentIx = ComponentIx(0);
 const MAX_MASS: u128 = 1_000_000_000_000_000;
@@ -105,9 +106,11 @@ impl Fixture {
     fn settle(&self, state: &mut OperationalState<'_>, operation: BoundaryOperation)
         -> Result<BoundaryResult, BoundaryError>
     {
-        state.settle_boundary(BoundaryContext {
+        let result = state.settle_boundary(BoundaryContext {
             graph: &self.graph(), layout: &self.layout, weights: &self.weights,
-        }, operation)
+        }, operation)?;
+        assert_eq!(result.receipt.digest(), records::boundary(&result));
+        Ok(result)
     }
     fn zero_h(&self) -> TotalEnthalpy {
         TotalEnthalpy::compose(FormationEnthalpy::on_reference(self.reference,0),
@@ -320,6 +323,29 @@ fn tracked_transfer_keeps_actual_child_origin_mass() {
     assert!(!result.draws[0].withdrawal.origin_receipts.is_empty());
 }
 
+/// The record of an interval holds what a charge drew by origin as well as by material.
+#[test]
+fn an_interval_that_draws_tracked_stock_records_its_origins() {
+    let f=Fixture::new(); let graph=f.graph(); let kernel=f.kernel();
+    let mut state=screened_crude::tracked_state(&f);
+    let kernels:BTreeMap<UnitId,&dyn UnitKernel<Error=NetworkKernelError>>=
+        BTreeMap::from([(unit(),&kernel as &dyn UnitKernel<Error=NetworkKernelError>)]);
+    let result=state.settle(SettlementContext {
+        graph:&graph,layout:&f.layout,weights:&f.weights,max_passes:1,meter:&mut Meter(1),
+        energy_budget:PlantEnergyBudget{max_abs_residual_j:0,max_cumulative_abs_residual_j:0},
+    },IntervalOperation {
+        start:SimTimeNs(0),end:SimTimeNs(10),enthalpy_model:digest("zero-H"),
+        charges:vec![TankCharge{feed:port(),tank:tank(1),fraction:fraction(1,1),required_spec:None}],
+        external_feeds:BTreeMap::new(),
+        product_routes:vec![ProductRoute{product:port(),destination:ProductDestination::Export}],
+    },&kernels,|_,_|Ok(f.zero_h())).unwrap();
+    let drawn=&result.charges[0].withdrawal;
+    assert!(!drawn.origin_receipts.is_empty()&&!drawn.material_receipts.is_empty());
+    assert_ne!(drawn.origin_receipts,drawn.material_receipts);
+    assert_eq!(result.receipt.digest(),records::interval(&result,f.reference));
+    assert_eq!(result.flowsheet.receipt.digest(),records::step(&result.flowsheet,&BTreeMap::new(),1,f.reference));
+}
+
 #[test]
 fn transfer_cannot_replace_source_segregation_with_an_arrivals_class() {
     let f=Fixture::new(); let original=f.state();
@@ -367,6 +393,7 @@ fn next_process_interval_consumes_received_stock_and_continues_the_boundary_chai
         external_feeds:BTreeMap::new(),
         product_routes:vec![ProductRoute{product:port(),destination:ProductDestination::Export}],
     },&kernels,|_,_|Ok(f.zero_h())).unwrap();
+    assert_eq!(result.receipt.digest(),records::interval(&result,f.reference));
     assert_eq!(result.receipt.previous(),arrived.receipt.digest());
     assert_eq!(result.receipt.before_state(),before);
     assert_eq!(result.exports[&port()].inventory,f.water(7,-1,2));

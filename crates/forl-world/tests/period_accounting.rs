@@ -25,6 +25,8 @@ use forl_world::{
 };
 use std::collections::BTreeMap;
 
+mod records;
+
 const WATER: ComponentIx = ComponentIx(0);
 const CARBON: ComponentIx = ComponentIx(1);
 const MAX_MASS: u128 = 1_000_000_000_000_000;
@@ -282,13 +284,17 @@ impl Fixture {
             Feed::External(stream) => (vec![], BTreeMap::from([(port(0), stream)])),
         };
         let start = state.now();
-        state.settle(SettlementContext {
+        let opening = state.process().tears.clone();
+        let result = state.settle(SettlementContext {
             graph: &graph, layout: &self.layout, weights: &self.weights, max_passes: 20, meter,
             energy_budget: PlantEnergyBudget { max_abs_residual_j: 0, max_cumulative_abs_residual_j: 0 },
         }, IntervalOperation {
             start, end: SimTimeNs(end), enthalpy_model: digest("zero-charge-enthalpy"), charges,
             external_feeds, product_routes: vec![ProductRoute { product: port(0), destination }],
-        }, &kernels, |_, _| Ok(energy(self.reference, 0)))
+        }, &kernels, |_, _| Ok(energy(self.reference, 0)))?;
+        assert_eq!(result.flowsheet.receipt.digest(), records::step(&result.flowsheet, &opening, 20, self.reference));
+        assert_eq!(result.receipt.digest(), records::interval(&result, self.reference));
+        Ok(result)
     }
 
     fn idle(&self, state: &mut OperationalState<'_>, end: i64) {
@@ -459,6 +465,19 @@ fn numerical_recycle_guesses_never_become_opening_or_closing_physical_stock() {
     let receipt = f.close(&mut state, "recycle");
     assert_material(&receipt, [opening, circulating, circulating, Batch::default(), opening]);
     assert!(!state.process().tears.is_empty());
+}
+
+/// A recycle that starts away from its solution. `run` holds the record of the step, which has both the guess and what was accepted.
+#[test]
+fn a_step_records_the_guess_of_a_recycle_and_what_it_accepted() {
+    let f = Fixture::new();
+    let guess = f.stream(batch(5_000, 0, 0, 0), 0);
+    let physical = FlowsheetState { holdups: BTreeMap::new(), tears: BTreeMap::from([(port(1), guess.clone())]) };
+    let mut state = f.state(Mode::Recycle, Batch::default(), physical);
+    let result = f.run(&mut state, Mode::Recycle, 10, Feed::External(f.stream(batch(4_000, 0, 0, 0), 0)),
+        ProductDestination::Export, &mut Meter(100)).unwrap();
+    assert!((2..20).contains(&result.flowsheet.receipt.passes));
+    assert_ne!(state.process().tears[&port(1)].inventory, guess.inventory);
 }
 
 #[test]

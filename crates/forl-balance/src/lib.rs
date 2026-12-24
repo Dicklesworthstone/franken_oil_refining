@@ -71,6 +71,34 @@ impl ApportionmentReceipt {
         }
         body.digest()
     }
+
+    /// One identity for a list of receipts, in their order. Neighbours with the
+    /// same recipients name them once, so a split costs little more than its
+    /// columns.
+    pub fn digest_all(receipts: &[Self]) -> Digest32 {
+        let mut body = DigestEncoder::new("forl.balance.exact-card-apportionments.provisional.v1");
+        body.field(&(receipts.len() as u64).to_le_bytes());
+        let mut packed = Vec::new();
+        for split in
+            receipts.chunk_by(|a, b| a.recipients == b.recipients && a.denominator == b.denominator)
+        {
+            body.field(&split[0].denominator.to_le_bytes());
+            packed.clear();
+            for recipient in &split[0].recipients {
+                packed.extend_from_slice(&recipient.component.0.to_le_bytes());
+                packed.extend_from_slice(&recipient.weight.to_le_bytes());
+            }
+            body.field(&packed);
+            packed.clear();
+            for receipt in split {
+                packed.extend_from_slice(receipt.column.as_bytes());
+                packed.extend_from_slice(&receipt.total.to_le_bytes());
+                packed.extend_from_slice(&receipt.remainder_units.to_le_bytes());
+            }
+            body.field(&packed);
+        }
+        body.digest()
+    }
 }
 
 impl ExactApportioner for IntegerApportioner {

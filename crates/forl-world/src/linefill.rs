@@ -238,11 +238,10 @@ impl OperationalState<'_> {
                 bytes.field(parcel.contents.digest().as_bytes());
             }
             for proofs in [&delivery.discharge.material_receipts, &delivery.discharge.origin_receipts] {
-                bytes.field(&(proofs.len() as u64).to_le_bytes());
-                for proof in proofs { bytes.field(proof.digest().as_bytes()); }
+                bytes.field(ApportionmentReceipt::digest_all(proofs).as_bytes());
             }
         }
-        receipt.digest = Digest32::of("forl.world.linefill-arrival-receipt.provisional.v1", &bytes.into_bytes());
+        receipt.digest = Digest32::of("forl.world.linefill-arrival-receipt.provisional.v2", &bytes.into_bytes());
 
         // No fallible work or external effects follow the joint publication.
         *line = candidate_line;

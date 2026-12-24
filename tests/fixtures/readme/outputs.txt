@@ -1,6 +1,7 @@
 # What README's example commands print. `xtask readme-examples run --accept REASON` writes this file.
 arch x86_64
 accepted 117 of 117 on x86_64: the first recording
+accepted 57 of 117 on x86_64: RC-18.6: one digest for the receipts of a split
 $ hydroprocessing 1600000 600
 exit 0
 > lane=synthetic gate_eligible=false
@@ -10,7 +11,7 @@ exit 0
 > flash-gas,0,0,0,0
 > stripped-water,0,248000,750000,30000000000
 > wet-acid-gas,0,496319000,149181000,4500000000
-! sws_heat_j=230939 plant_energy_residual_j=0 receipt=0193278896768d06af355ba6f7d129649988323597dad05252f349777fea91f5
+! sws_heat_j=230939 plant_energy_residual_j=0 receipt=951798a994fa8453d2d67aca7d6f44e58843aa87d056df09c5aaa7531a6cd04f
 $ hydroprocessing 1600000 640
 exit 0
 > lane=synthetic gate_eligible=false
@@ -20,7 +21,7 @@ exit 0
 > flash-gas,0,0,0,0
 > stripped-water,0,396000,0,30000000000
 > wet-acid-gas,0,791463000,0,4500000000
-! sws_heat_j=232183 plant_energy_residual_j=0 receipt=2ac015f6c15c9d3c99720be15fc6acc720069ba3d0542dd391c9ac360fe9a024
+! sws_heat_j=232183 plant_energy_residual_j=0 receipt=142919a40ecb0098245e0bc89837263ba688eec226f6e5329fed37da018a9192
 $ hydroprocessing_campaign aging
 exit 0
 > lane=synthetic gate_eligible=false
@@ -33,7 +34,7 @@ exit 0
 > 6,615.0,0.605297,11387.35,547.03,5,0
 > 7,615.0,0.565055,11910.85,531.21,5,0
 ! last_accepted_hour=7 rejected=[Trial { wabt_k: 590.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 600.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 605.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 610.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 615.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 620.0, outcome: Catalyst(ActivityLimit) }]
-! accepted_history=7c1aa311618f5b9b86ec01c819556c4dbdcf10671be50f446c51e95f0fb2053f
+! accepted_history=bb1887f044bd22b2268b040dd306fb455ebd8e275d784f55266515b8beb039bd
 $ hydroprocessing_campaign wash
 exit 0
 > lane=synthetic gate_eligible=false
@@ -54,7 +55,7 @@ exit 0
 ! wash_nmoles=30000000000 gas_kp_before=Some(476.85741691941115) gas_kp_after=Some(0.11134368712685827) paired_per_water=Some(0.0064714333333333336)
 ! wash_nmoles=30000000000 gas_kp_before=Some(446.0938054390141) gas_kp_after=Some(0.10099703727109346) paired_per_water=Some(0.006523533333333333)
 ! last_accepted_hour=7 rejected=[Trial { wabt_k: 590.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 600.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 605.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 610.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 615.0, outcome: Catalyst(ActivityLimit) }, Trial { wabt_k: 620.0, outcome: Catalyst(ActivityLimit) }]
-! accepted_history=9a92d0cbed73602e967410f13a91e30678ec02c07574a275c28fe643de6c934a
+! accepted_history=32766ebedf2dff84aafbd362d8a8b38826caffea0b13782a2d35e7e191658dab
 $ hydroprocessing_supplies
 exit 0
 > lane=synthetic gate_eligible=false
@@ -82,7 +83,7 @@ exit 0
 > 2,0,605.0,0.829418,545.24,H2,2500000000,0,0
 > 2,0,605.0,0.829418,545.24,wash,30000000000,0,0
 > 2,0,605.0,0.829418,545.24,steam,4500000000,0,0
-! plant_residual_j=0 history=3f07cc3b84e96473fdeb3cc62eb443ae918dc857274b5352bb5c138902971af3
+! plant_residual_j=0 history=78700c0ca474a2ee06355f3b8331e147aaac5e7fba48af06c396f02b4985b37f
 $ hydroprocessing_sulfur
 exit 0
 > lane=synthetic gate_eligible=false
@@ -100,7 +101,7 @@ exit 0
 > stack,0,3000,1097505000,15283000,0
 > stack_SO2_fg=978112000000000
 > stack_H2S_fg=0
-! plant_energy_residual_j=0 receipt=083c27fb36fdfaec43ce67aa91b669aa9e9670a392d26c3d798ca2fb6bbee578 emissions=1d6b98e9df54d1959714aa8299dec6efecc1a2e0eb9d349141650ed25608f419
+! plant_energy_residual_j=0 receipt=2d533b5bf340368a8e25ceb584107c9672a9dbe65b7a2c26d557b88110481a57 emissions=1d6b98e9df54d1959714aa8299dec6efecc1a2e0eb9d349141650ed25608f419
 $ hydroprocessing_sulfur 2500000 4500000 0
 exit 0
 > lane=synthetic gate_eligible=false
@@ -118,7 +119,7 @@ exit 0
 > stack,485176000,192835000,0,0,0
 > stack_SO2_fg=0
 > stack_H2S_fg=16495984000000000
-! plant_energy_residual_j=0 receipt=a05416fb349f86000f1f7462a8d20609213e053213d1f23cee2f059adb9af82c emissions=36000e1dec89737eb4e546b5017b0ce8a0971ce27b62e6b2a1dbdbe627f185d4
+! plant_energy_residual_j=0 receipt=3abc76cea31c4fe591df9700f1a3f95a56df6500a241a5b20273d32e98691ecf emissions=36000e1dec89737eb4e546b5017b0ce8a0971ce27b62e6b2a1dbdbe627f185d4
 $ hydroprocessing_dispatch
 exit 0
 > lane=synthetic gate_eligible=false
@@ -272,7 +273,7 @@ exit 0
 > utility=Cooling used_j=27709632
 > utility=Heating used_j=0
 ! lane=synthetic gate_eligible=false
-! aggregate_hydrocarbons=true plant_receipt=9e4f664407e3cf4a098a07ff7b559d67a598c821197e3134b76413d2112a8796 emissions_receipt=56271d32ee3c31e3afc5e1a68377f0ddef0c3d96d0ac256857187da0bc0e7898
+! aggregate_hydrocarbons=true plant_receipt=738b0612301730c3e7212a72d5ace14617958139aaebd12e0dfcf0e839f806a6 emissions_receipt=348d1f4235fd83d36ededb5576340dd3b5a48c51349333638d44801db6bfa6e0
 $ fcc_regenerator partial
 exit 0
 > pollutant=CO2 amount_nmol=116722746000 mass_fg=5136851328714000000
@@ -283,7 +284,7 @@ exit 0
 > utility=Cooling used_j=28262588
 > utility=Heating used_j=0
 ! lane=synthetic gate_eligible=false
-! aggregate_hydrocarbons=true plant_receipt=736f82137e0ff5e6eb1ec903c41adc0b29638e230cba485b1e8a725a2e9a9801 emissions_receipt=b31b081ced35b970cd15f1d357e2b3b8fc593531a540799e390dd2169b5a58a4
+! aggregate_hydrocarbons=true plant_receipt=b2c438df75b50ecb0278f4950b962650ff5790f66b650b11be30ffb657fee3bd emissions_receipt=5e83c11ee5e3fff1576ef379f7f8000819fe538a84b0339e382184bb832bc5a1
 $ fcc_regenerator air-shortage
 exit 1
 ! lane=synthetic gate_eligible=false
@@ -420,7 +421,7 @@ exit 3
 $ cdu_gas_plant
 exit 0
 > lane=synthetic gate_eligible=false truth_qualified=false
-> reflux=1.65 net_heat_j=-706000 residual_j=0 receipt=8a4dac1a90af4c348538229181b68799b789e94781351758a5ea1485c7635b0b
+> reflux=1.65 net_heat_j=-706000 residual_j=0 receipt=30f02ddf5dff9444ee575a0f639c7d5c21a65c804733ef1ba509e57a761284e9
 > service=Cooling used_j=3817100 maximum_j=4000000
 > service=Heating used_j=3111100 maximum_j=3200000
 > product=distillate butane_nmol=47500000000 pentane_nmol=2500000000
@@ -428,7 +429,7 @@ exit 0
 $ cdu_gas_plant 1.3 3000000
 exit 0
 > lane=synthetic gate_eligible=false truth_qualified=false
-> reflux=1.3 net_heat_j=-706000 residual_j=0 receipt=4c71b70de7ec5dd1a500085bdc5c543666e32e2387780c60ab0cc2a3c7236b2a
+> reflux=1.3 net_heat_j=-706000 residual_j=0 receipt=f60c70105dec9f949e2c4d91c49793de3dc6a19f9e3522427a0594027c0ec5d8
 > service=Cooling used_j=3406200 maximum_j=4000000
 > service=Heating used_j=2700200 maximum_j=3000000
 > product=distillate butane_nmol=47500000000 pentane_nmol=2500000000
@@ -436,16 +437,16 @@ exit 0
 $ linefill_dispatch flow
 exit 0
 > at_ns,lot,grade,transmix,delivered_fg,source_receipt,arrival_receipt
-> 3600000000000,feed-batch-a,grade:synthetic-feed-a,false,608498967046000000,a2774b935ec9ac7c0f8262e01921126caf8392b00f5ebb651509757f2975ed9b,a9456a4ca1e4ab359af195e71301c6a2e06926083b227923124c01345b0ee1a8
-> 7200000000000,feed-interface-a-b,grade:synthetic-feed-transmix,true,135222043360000000,59cae6821f1d9eeabaec85567ec9fba5803dbe223673d1a86af7745994a13f94,b076790ca72121519bc87bd2000a8222e8f70e4179f11d5b4e9f517d78e6382e
-> 10800000000000,feed-batch-b,grade:synthetic-feed-b,false,608498970464000000,8cecaeab921b90bbf5ebfd73fe3697550893a0911c92df7274c548e8355993b3,a1b6c33f3e203efebf9b82ceb5ce89018b999edb5267bb9988e68bb8bcc09170
+> 3600000000000,feed-batch-a,grade:synthetic-feed-a,false,608498967046000000,a2774b935ec9ac7c0f8262e01921126caf8392b00f5ebb651509757f2975ed9b,67957f4703b16764647562ee47862a58bb8f9cb0e6901c36f2d46cb09456f592
+> 7200000000000,feed-interface-a-b,grade:synthetic-feed-transmix,true,135222043360000000,59cae6821f1d9eeabaec85567ec9fba5803dbe223673d1a86af7745994a13f94,787c21092a73a9bde81182dc3120bcb2ea295eb03749ed972cd9760ba8614c9f
+> 10800000000000,feed-batch-b,grade:synthetic-feed-b,false,608498970464000000,8cecaeab921b90bbf5ebfd73fe3697550893a0911c92df7274c548e8355993b3,84a4aeaafe8ed5b9bf21c2555f51639fa44d1aa58b040f962d063c877be7444d
 ! lane=synthetic gate_eligible=false reached_ns=21600000000000 carrier_remaining_fg=0 accepted_deliveries=3 feed_remaining_fg=0 product_fg=3084000000000000000 process_energy_residual_j=0 complete=true
 $ linefill_dispatch empty
 exit 0
 > at_ns,lot,grade,transmix,delivered_fg,source_receipt,arrival_receipt
-> 3600000000000,feed-batch-a,grade:synthetic-feed-a,false,608498967046000000,a2774b935ec9ac7c0f8262e01921126caf8392b00f5ebb651509757f2975ed9b,a9456a4ca1e4ab359af195e71301c6a2e06926083b227923124c01345b0ee1a8
-> 7200000000000,feed-interface-a-b,grade:synthetic-feed-transmix,true,135222043360000000,59cae6821f1d9eeabaec85567ec9fba5803dbe223673d1a86af7745994a13f94,b076790ca72121519bc87bd2000a8222e8f70e4179f11d5b4e9f517d78e6382e
-> 10800000000000,feed-batch-b,grade:synthetic-feed-b,false,608498970464000000,8cecaeab921b90bbf5ebfd73fe3697550893a0911c92df7274c548e8355993b3,a1b6c33f3e203efebf9b82ceb5ce89018b999edb5267bb9988e68bb8bcc09170
+> 3600000000000,feed-batch-a,grade:synthetic-feed-a,false,608498967046000000,a2774b935ec9ac7c0f8262e01921126caf8392b00f5ebb651509757f2975ed9b,67957f4703b16764647562ee47862a58bb8f9cb0e6901c36f2d46cb09456f592
+> 7200000000000,feed-interface-a-b,grade:synthetic-feed-transmix,true,135222043360000000,59cae6821f1d9eeabaec85567ec9fba5803dbe223673d1a86af7745994a13f94,787c21092a73a9bde81182dc3120bcb2ea295eb03749ed972cd9760ba8614c9f
+> 10800000000000,feed-batch-b,grade:synthetic-feed-b,false,608498970464000000,8cecaeab921b90bbf5ebfd73fe3697550893a0911c92df7274c548e8355993b3,84a4aeaafe8ed5b9bf21c2555f51639fa44d1aa58b040f962d063c877be7444d
 ! lane=synthetic gate_eligible=false reached_ns=10800000000000 carrier_remaining_fg=0 accepted_deliveries=3 feed_remaining_fg=2028205313226000000 product_fg=1542000000000000000 process_energy_residual_j=0 complete=false
 ! native boundary refused: Driver { at: SimTimeNs(14400000000000), event: Some(EventKey { t: SimTimeNs(14400000000000), class: Commit, id: StableId(98551a1f3c6f87234b50fea28202d707e3298c8de64d74454e18f0aa65334561) }), source: Arrival(CarrierMovement { id: ReferenceKind("attempt-fourth-cargo"), source: Linefill(EmptyPosition) }) }
 $ linefill_dispatch blocked
@@ -456,7 +457,7 @@ exit 0
 $ linefill_dispatch rollback
 exit 0
 > at_ns,lot,grade,transmix,delivered_fg,source_receipt,arrival_receipt
-> 3600000000000,feed-batch-a,grade:synthetic-feed-a,false,608498967046000000,a2774b935ec9ac7c0f8262e01921126caf8392b00f5ebb651509757f2975ed9b,a9456a4ca1e4ab359af195e71301c6a2e06926083b227923124c01345b0ee1a8
+> 3600000000000,feed-batch-a,grade:synthetic-feed-a,false,608498967046000000,a2774b935ec9ac7c0f8262e01921126caf8392b00f5ebb651509757f2975ed9b,67957f4703b16764647562ee47862a58bb8f9cb0e6901c36f2d46cb09456f592
 ! lane=synthetic gate_eligible=false reached_ns=3600000000000 carrier_remaining_fg=743721013824000000 accepted_deliveries=1 feed_remaining_fg=2636581460506000000 product_fg=514000000000000000 process_energy_residual_j=0 complete=false
 ! native boundary refused: Driver { at: SimTimeNs(7200000000000), event: Some(EventKey { t: SimTimeNs(7200000000000), class: Release, id: StableId(3ab9ed14c807b2f1935686942c0e481d0513699dd395d2c2f8c5dfc0b0cef6ca) }), source: ScriptedFailure }
 $ ordered_dispatch on-time
@@ -573,37 +574,37 @@ $ scheduled_dispatch lift
 exit 0
 > lane=synthetic gate_eligible=false scope=scheduled-physical-operations
 > reached_ns,accepted_boundaries,process_intervals,product_stock_fg,mode,checkpoint
-> 10800000000000,4,4,769000000000000000,distillate,8313f5d6f7e9d2cdcfcdc22d002392f555f3080b8e47efa69ea20fcf4e070f25
+> 10800000000000,4,4,769000000000000000,distillate,d7a8780af414d23a3920fb8b01cfd3af52dde73cf4abe872baef7b5a68fbfeb2
 $ scheduled_dispatch hold
 exit 1
 > lane=synthetic gate_eligible=false scope=scheduled-physical-operations
 > reached_ns,accepted_boundaries,process_intervals,product_stock_fg,mode,checkpoint
-> 5400000000000,2,2,771000000000000000,naphtha,60ecd673006c0772cf3cc6419ecf1eaa8a93cf6578988eab9b1b067bbd58ff5b
+> 5400000000000,2,2,771000000000000000,naphtha,f804185da4798fa2cddbf319c39745feb361cc0595c1a008c51a253c74b16ee4
 ! Error: "scheduled boundary refused with accepted progress retained: refusal Some(111): Driver { at: SimTimeNs(7200000000000), event: None, source: Process(Tank { tank: TankId(\"plant-dispatch/TK-3\"), source: MaximumMassExceeded { tank: TankId(\"plant-dispatch/TK-3\"), actual_fg: 1028000000000000000, maximum_fg: 800000000000000000 } }) }"
 $ period_dispatch
 exit 0
 > lane=synthetic gate_eligible=false scope=whole-world-material energy_scope=process-only
 > period,start_ns,end_ns,opening_fg,imports_fg,exports_fg,sinks_fg,closing_fg,process_energy_residual_j,receipt
-> period-1,0,5400000000000,2764390002437000000,0,0,0,2764390002437000000,0,411dbfd914e2fbe730a5447643203bb50b71268049e5c5dc6c9d32d403383f30
-> period-2,5400000000000,10800000000000,2764390002437000000,691390002437000000,787170008468000000,0,2668609996406000000,0,359df8b0af0e6490a2e308a61ba24ad2a116e4628f7b44f95635915814bcbbe8
-! heating_capacity_change_at_ns=7200000000000 before_graph=6d77e40d4592387acdf27f87e51d27e852a713178fe703352ab73db30091132b after_graph=a0e49ca3413125549c2dab204c18ab8f5ef3b70302f360c29cf787d0c5d0f11f receipt=d56009b0c08ec907392a55e213eb38d91b20100c3b2d254ee9f1ede462aa9e20
-! accepted_intervals=4 product_stock_fg=769000000000000000 mode=distillate checkpoint=526a006e8c6da8f401c57a98da85035598bdf021cdffe6a3bd4ed8a5db6b0574
+> period-1,0,5400000000000,2764390002437000000,0,0,0,2764390002437000000,0,beefc78de3251e85eb008d00bb56be3f5dc3ffd1774a9d9510f703b2534761d4
+> period-2,5400000000000,10800000000000,2764390002437000000,691390002437000000,787170008468000000,0,2668609996406000000,0,753e8548cb38ee3278ef2a336aee4dd4a48bb01e2a35b3fee39c4349a5bd0456
+! heating_capacity_change_at_ns=7200000000000 before_graph=6d77e40d4592387acdf27f87e51d27e852a713178fe703352ab73db30091132b after_graph=a0e49ca3413125549c2dab204c18ab8f5ef3b70302f360c29cf787d0c5d0f11f receipt=71feab6596ba187edbab1fd951cf4a7c9e3d924b123278146a5901812fd6d22a
+! accepted_intervals=4 product_stock_fg=769000000000000000 mode=distillate checkpoint=044a2e830b25ed8a7a0ecd69974799dda2403cb4e13a58c1c11f483a30f10e15
 $ replenished_dispatch lift
 exit 0
 > stage,process_intervals,now_ns,intermediate_stock_fg,feed_stock_fg,checkpoint
 > opening,0,0,0,2704109988539000000,7effc9b978a7c775810dc6609f9173dcf5ba87e9ecd6803faa78daec668cd987
-> first-production,1,3600000000000,514000000000000000,2028082493460000000,d35fef44c7830e6b572f55c4e546a8e503362a7ec7f5dd7f31d7077a2924fe69
-> cargo-and-lift,1,3600000000000,0,2704192481999000000,2f6226e217dc12dfa0250a146e12a6d6bba95583ceba73038ae26e2c71ee3766
-> closing,2,10800000000000,514000000000000000,2028144427076000000,49d53ddfed06d869be8d36018c99cd2ead7042989980a22881a1365abe000ac2
-! lane=synthetic gate_eligible=false exported_stock=uncertified-intermediate first_capacity_refusal=Some(111) replay_refused=true next_interval_accepted=true process_energy_residual_j=0 receipt=5dc9047dc260cd457dda0b43094cbf565e69baaa021a3fbab2d245c3a8fdbe92
+> first-production,1,3600000000000,514000000000000000,2028082493460000000,215a65ba5f5c26349b66ae6edb57479612a3f38962f4dbf8a3b767b21298ac65
+> cargo-and-lift,1,3600000000000,0,2704192481999000000,9951f35e30991bd7224ebe246f087ed212ce8bb275afc0e03b164898d26c6ffd
+> closing,2,10800000000000,514000000000000000,2028144427076000000,9c023417c8c6b6401d23476717c10d1a2696c3e6cba22b386ff6b3fefdc74972
+! lane=synthetic gate_eligible=false exported_stock=uncertified-intermediate first_capacity_refusal=Some(111) replay_refused=true next_interval_accepted=true process_energy_residual_j=0 receipt=1c95aab16090fefa1be4ad971d6746e5ebeb1c181bfe3e02daab7c64fa4a0869
 $ replenished_dispatch hold
 exit 0
 > stage,process_intervals,now_ns,intermediate_stock_fg,feed_stock_fg,checkpoint
 > opening,0,0,0,2704109988539000000,7effc9b978a7c775810dc6609f9173dcf5ba87e9ecd6803faa78daec668cd987
-> first-production,1,3600000000000,514000000000000000,2028082493460000000,d35fef44c7830e6b572f55c4e546a8e503362a7ec7f5dd7f31d7077a2924fe69
-> cargo-and-lift,1,3600000000000,514000000000000000,2704192481999000000,46409d195d13b36fc93d6707c5bad8d90174e94277d6e48a687ae73a1db61ab4
-> closing,1,3600000000000,514000000000000000,2704192481999000000,46409d195d13b36fc93d6707c5bad8d90174e94277d6e48a687ae73a1db61ab4
-! lane=synthetic gate_eligible=false exported_stock=uncertified-intermediate first_capacity_refusal=Some(111) replay_refused=true next_interval_accepted=false process_energy_residual_j=0 receipt=7b9fc3996855364e4cec3cbb016a43cea6d78954a4be92e8eda58db2ff9056f4
+> first-production,1,3600000000000,514000000000000000,2028082493460000000,215a65ba5f5c26349b66ae6edb57479612a3f38962f4dbf8a3b767b21298ac65
+> cargo-and-lift,1,3600000000000,514000000000000000,2704192481999000000,1b702e1e74835e92480986d2790996aa544f8ff47d2c5bc7669c2dd4803ed902
+> closing,1,3600000000000,514000000000000000,2704192481999000000,1b702e1e74835e92480986d2790996aa544f8ff47d2c5bc7669c2dd4803ed902
+! lane=synthetic gate_eligible=false exported_stock=uncertified-intermediate first_capacity_refusal=Some(111) replay_refused=true next_interval_accepted=false process_energy_residual_j=0 receipt=27e11a12558ca867777bd17bd3e5591636b1e9ab8b2567b28da2d93e720b7ba9
 ! next interval refusal: Tank { tank: TankId("plant-dispatch/TK-3"), source: MaximumMassExceeded { tank: TankId("plant-dispatch/TK-3"), actual_fg: 1028000000000000000, maximum_fg: 700000000000000000 } }
 $ plant_dispatch
 exit 0
@@ -612,15 +613,15 @@ exit 0
 > 1,naphtha,0,3600000000000,514000000000000000,169027495079000000,0,0
 > 2,naphtha,3600000000000,7200000000000,1028000000000000000,338054990158000000,8070003482000000,0
 > 3,distillate,7200000000000,10800000000000,1540000000000000000,507082434202000000,8070003482000000,0
-! operating_change_at_ns=7200000000000 mode=distillate decision=02a8c9aa9df6c483df1795b39060f6f5e2a11b4866cc4cfd972554cedcae378b receipt=7d53555d85ea048d774528ee8ea0a2b7a5c2b73a9afda2c691497a2582bf1dfd
-! settled_intervals=3 state=16ed68c115fd6e820513fe43dec33f75b0b32ad9f53734ccc1fb938188df8d97 chain=e4d3d624802c16c75bf4c1e76add655c89af628f390032951d2af375096890b1
+! operating_change_at_ns=7200000000000 mode=distillate decision=02a8c9aa9df6c483df1795b39060f6f5e2a11b4866cc4cfd972554cedcae378b receipt=34761c635c299d58cf49c5705af9b7e149dfeb2dc548706547ef9930bdc365cc
+! settled_intervals=3 state=63a7679f351024a32f2037528a9f65d249ae881a457f6523bbe2660c9d498950 chain=91ebf2f752fbc53db7c21bae3258f123ff32a385aae6d043c0d8f2a5056c8b7d
 $ plant_dispatch 1100 600 30000000
 exit 1
 > lane=synthetic gate_eligible=false scope=material-settlement process_energy=audited tank_thermal_state=unmodelled
 > interval,mode,start_ns,end_ns,product_stock_fg,residue_stock_fg,export_mass_fg,process_energy_residual_j
 > 1,naphtha,0,3600000000000,514000000000000000,169027495079000000,0,0
 > 2,naphtha,3600000000000,7200000000000,1028000000000000000,338054990158000000,8070003482000000,0
-! operating_change_at_ns=7200000000000 mode=distillate decision=02a8c9aa9df6c483df1795b39060f6f5e2a11b4866cc4cfd972554cedcae378b receipt=1e2f2e3aaaea1b6313ee448d5f339fb5d1663db2bcf45645748dd5fab5dfecb8
+! operating_change_at_ns=7200000000000 mode=distillate decision=02a8c9aa9df6c483df1795b39060f6f5e2a11b4866cc4cfd972554cedcae378b receipt=337dd6a914cbd406f6e28f96b4844c079385887216dc212837fc0409ee34e209
 ! Error: "refusal Some(111): Tank { tank: TankId(\"plant-dispatch/TK-3\"), source: MaximumMassExceeded { tank: TankId(\"plant-dispatch/TK-3\"), actual_fg: 1540000000000000000, maximum_fg: 1100000000000000000 } }"
 $ plant_dispatch 2000 1 30000000
 exit 1
@@ -658,7 +659,7 @@ exit 0
 > naphtha,172000000000000000
 > distillate,85000000000000000
 > unconverted,84609988539000000
-! hydrogen_consumed_nmol=1750000000 shared_heat_j=225125 plant_energy_residual_j=0 receipt=1f84dd1d90aa480255eaa1405bf9b0473edc21b997fb4e3646e7f17fd3c0779d
+! hydrogen_consumed_nmol=1750000000 shared_heat_j=225125 plant_energy_residual_j=0 receipt=dc3b0fff058be664a3e391c8611029712cff265760239f13e9c116790948fab1
 $ l0_conversion distillate 0 2500000 300000
 exit 0
 > lane=synthetic gate_eligible=false
@@ -669,7 +670,7 @@ exit 0
 > naphtha,86000000000000000
 > distillate,170000000000000000
 > unconverted,84609988539000000
-! hydrogen_consumed_nmol=1250000000 shared_heat_j=233675 plant_energy_residual_j=0 receipt=2e142467b4807498904ab3ef0ad7b3d5fb4c6d4f6d800acb28024c35273d93de
+! hydrogen_consumed_nmol=1250000000 shared_heat_j=233675 plant_energy_residual_j=0 receipt=3ebf466b66abcdb7ab5c950caf864c30635b57659a3f8cac2cdc9ba1fa78f27d
 $ l0_conversion naphtha 1 2500000 300000
 exit 0
 > lane=synthetic gate_eligible=false
@@ -680,7 +681,7 @@ exit 0
 > naphtha,206400000000000000
 > distillate,119000000000000000
 > unconverted,17009988539000000
-! hydrogen_consumed_nmol=2150000000 shared_heat_j=216625 plant_energy_residual_j=0 receipt=159daf6c5e03568cc3746322b185ca48afb5cc2a0ccd4e6d98b99e3ab7212ea7
+! hydrogen_consumed_nmol=2150000000 shared_heat_j=216625 plant_energy_residual_j=0 receipt=2a6e6d700ea258ef1c2cbfaa2f41f911237cfb0c060c7720fc48187465bf2d89
 $ l0_conversion naphtha 0 1750000 300000
 exit 1
 > lane=synthetic gate_eligible=false
@@ -815,33 +816,33 @@ $ boiler_stripping
 exit 0
 > generated_steam_nmol,hp_delivery_nmol,sws_delivery_nmol,liquid_h2s_nmol,liquid_nh3_nmol,stack_co2_nmol,unused_bfw_nmol
 > 8000000000,2000000000,6000000000,100000000,100000000,2000000000,0
-! lane=synthetic gate_eligible=false release_j=610400 steam_duty_j=475200 rejected_heat_j=135200 residual_j=0 receipt=919759f08a5ab0816483d305eeb4d4bdd885a2f5de48cecf98c60d9a66184520
+! lane=synthetic gate_eligible=false release_j=610400 steam_duty_j=475200 rejected_heat_j=135200 residual_j=0 receipt=8017ddf808834b0dfad376aa358fb508ce61919fa5963f6cf15e18dfd30e7fe4
 $ boiler_stripping 1000000 2000000 8000000 2000000
 exit 0
 > generated_steam_nmol,hp_delivery_nmol,sws_delivery_nmol,liquid_h2s_nmol,liquid_nh3_nmol,stack_co2_nmol,unused_bfw_nmol
 > 4110384000,2000002000,2110382000,648270000,329654000,1000000000,3889616000
-! lane=synthetic gate_eligible=false release_j=305200 steam_duty_j=244157 rejected_heat_j=61043 residual_j=0 receipt=b3468af86f02422a5f4b1c402d8bd15c2c2a3de0a11fd1ab0e863db9e202d869
+! lane=synthetic gate_eligible=false release_j=305200 steam_duty_j=244157 rejected_heat_j=61043 residual_j=0 receipt=a5505a38a26d1933b2977aa793536bb35c7c1848de9fd0df984fceba760c227e
 $ steam_stripping
 exit 0
 > lane=synthetic gate_eligible=false
 > header,requested_water_nmol,delivered_water_nmol,unserved_water_nmol,status
 > HP,2000000000,2000000000,0,Met
 > LP,6000000000,6000000000,0,Met
-! stripped_water_h2s_nmol=100000000 stripped_water_nh3_nmol=100000000 stripping_heat_j=234450 plant_energy_residual_j=0 receipt=b7f0b28d513cb19fafeb1b6597305d3cd2fca07cd1c37484bb0ecfb219f15f64
+! stripped_water_h2s_nmol=100000000 stripped_water_nh3_nmol=100000000 stripping_heat_j=234450 plant_energy_residual_j=0 receipt=4ff1fb66e54d00cc5f5f992f6bfef3553b91d5dfed3e5b92b24c93660aa28e2f
 $ steam_stripping 5000000 3000000 hot 2000000
 exit 0
 > lane=synthetic gate_eligible=false
 > header,requested_water_nmol,delivered_water_nmol,unserved_water_nmol,status
 > HP,2000000000,2000000000,0,Met
 > LP,6000000000,3000000000,3000000000,SupplyLimited
-! stripped_water_h2s_nmol=500000000 stripped_water_nh3_nmol=300000000 stripping_heat_j=232750 plant_energy_residual_j=0 receipt=7f2f0ac5701b0fa1e9b78c36e4159ed114097451e0e859630a442bd68bae33dc
+! stripped_water_h2s_nmol=500000000 stripped_water_nh3_nmol=300000000 stripping_heat_j=232750 plant_energy_residual_j=0 receipt=e2d4f4959bb47b5d0704b589d00dc966630d4fb8d40271f60897bc5fb78995eb
 $ steam_stripping 8000000 3000000 cold 2000000
 exit 0
 > lane=synthetic gate_eligible=false
 > header,requested_water_nmol,delivered_water_nmol,unserved_water_nmol,status
 > HP,2000000000,0,2000000000,QualityLimited
 > LP,6000000000,0,6000000000,QualityLimited
-! stripped_water_h2s_nmol=1000000000 stripped_water_nh3_nmol=400000000 stripping_heat_j=230880 plant_energy_residual_j=0 receipt=09540b30855cffc0bda3cd004eee457dd7e2fd7c6d6ebd5c8976e0eb96149495
+! stripped_water_h2s_nmol=1000000000 stripped_water_nh3_nmol=400000000 stripping_heat_j=230880 plant_energy_residual_j=0 receipt=9e16618e16b1a4a2fa1f06c572ce0247aea3d6e6d49e741e9a30a88cbb3c2280
 $ water_treatment 90 5000000 500000
 exit 0
 > desalter_brine_salt_nmol=4050
@@ -923,8 +924,8 @@ exit 0
 > fuel-utilities/HEATER-1,stationary-combustion,SO2,0,0,0
 > fuel-utilities/HEATER-1,stationary-combustion,H2S,0,0,0
 ! unreported_carbon_nmol=400000 unreported_sulfur_nmol=0
-! lane=synthetic gate_eligible=false physical_only=true graph=52b2e966ee4d53b004d74e06af186de5fe97d486477956fb125135b968b45284 plant_receipt=815c261b85ffe82108d002e1b3e8f6d023c4bea4397ffc698b74518b36c50fd3 emissions_receipt=19392922ac582127acb4ef39049b5c8c4ae6b6969a64d888a7ccf5ac327ab77a
-! period_start_ns=0 period_end_ns=3600000000000 accounting_intervals=1 interval_receipt=3e75b72e057e2bcfa26cd6eebb80cf14ed1d5c8f900ef0150ed4665f1eda90df period_receipt=139e712657704a400c5373f937dfd8036c870c36f0fdde8dd8ec77bd7cbeb08b
+! lane=synthetic gate_eligible=false physical_only=true graph=52b2e966ee4d53b004d74e06af186de5fe97d486477956fb125135b968b45284 plant_receipt=9e46e8129cb8fc8bf09d9207f84b63328c35bd674cfaf45ea43d7aed612b1d1c emissions_receipt=19392922ac582127acb4ef39049b5c8c4ae6b6969a64d888a7ccf5ac327ab77a
+! period_start_ns=0 period_end_ns=3600000000000 accounting_intervals=1 interval_receipt=e2678ab0dbfc5e12ac2aff9a68cdc100961992b6366ba88f7827f9de5290f9e6 period_receipt=a6beae673aff2fb24606ed423921ecb2b5a15dee4d5ea36be31794a919e313bb
 $ emissions 500000 0
 exit 0
 > source,source_class,pollutant,amount_nmol,mass_fg,rounded_grams
@@ -939,66 +940,66 @@ exit 0
 > fuel-utilities/HEATER-1,stationary-combustion,SO2,0,0,0
 > fuel-utilities/HEATER-1,stationary-combustion,H2S,0,0,0
 ! unreported_carbon_nmol=20000000 unreported_sulfur_nmol=0
-! lane=synthetic gate_eligible=false physical_only=true graph=52b2e966ee4d53b004d74e06af186de5fe97d486477956fb125135b968b45284 plant_receipt=b0325220aa586a9670b663b9d4b0e1362766dc8c69ea26f86e0f72ee2acf0538 emissions_receipt=711d834bd14254005274fb75849e8b6e6b64a51e021a72febdb7bbd7c8be484c
-! period_start_ns=0 period_end_ns=3600000000000 accounting_intervals=1 interval_receipt=437c953717ec123d3c1b11de5e6883a5ff06ba9e029d7c2123793c6caf8edb96 period_receipt=b13c013b6bd41b962f6211f59fd71a28b0abaaa0c3ceddd71f4991ecc465c557
+! lane=synthetic gate_eligible=false physical_only=true graph=52b2e966ee4d53b004d74e06af186de5fe97d486477956fb125135b968b45284 plant_receipt=76a98efee8338178b4cb57b611509042e342a4a6118504f2c13e3088a3d37367 emissions_receipt=711d834bd14254005274fb75849e8b6e6b64a51e021a72febdb7bbd7c8be484c
+! period_start_ns=0 period_end_ns=3600000000000 accounting_intervals=1 interval_receipt=2f30552e8d106411ace21afb2ab1038d483feb3af9c1ec50fee4976da5a49d95 period_receipt=8d72ab6651860937bacfc1d6fd1f78b8334146ebc16cad3de1ca6d7ece212eb6
 $ fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100
 exit 0
 > psa_purity_percent,feed_percent,makeup_used_ch4_nmol,hydrogen_product_nmol,delivered_fuel_nj,unserved_fuel_nj,absorbed_heat_j,unserved_heat_j,process_temperature_k,burner_co2_nmol,burner_unburned_ch4_nmol,flare_co2_nmol,flare_unburned_ch4_nmol,flare_so2_nmol,flare_h2s_nmol,external_carbon_nmol,external_hydrogen_nmol,external_oxygen_nmol,external_nitrogen_nmol,external_sulfur_nmol,net_heat_into_plant_j,plant_energy_residual_j
 > 99,100,0,3000000000,951840000000000,0,284000,0,500.000000,1584000000,0,488060000,5560000,980000,20000,53100000000,126402000000,9500000000,30295236000,1000000,-979931,0
-! lane=synthetic gate_eligible=false cooled_exhaust_k=300 complete_receipt=815c261b85ffe82108d002e1b3e8f6d023c4bea4397ffc698b74518b36c50fd3
+! lane=synthetic gate_eligible=false cooled_exhaust_k=300 complete_receipt=9e46e8129cb8fc8bf09d9207f84b63328c35bd674cfaf45ea43d7aed612b1d1c
 $ fuel_utilities 99 0 100000 3000000 284000 951840 1000000 100
 exit 0
 > psa_purity_percent,feed_percent,makeup_used_ch4_nmol,hydrogen_product_nmol,delivered_fuel_nj,unserved_fuel_nj,absorbed_heat_j,unserved_heat_j,process_temperature_k,burner_co2_nmol,burner_unburned_ch4_nmol,flare_co2_nmol,flare_unburned_ch4_nmol,flare_so2_nmol,flare_h2s_nmol,external_carbon_nmol,external_hydrogen_nmol,external_oxygen_nmol,external_nitrogen_nmol,external_sulfur_nmol,net_heat_into_plant_j,plant_energy_residual_j
 > 99,0,100000000,0,80000000000000,871840000000000,60000,224000,342.253521,100000000,0,98000000,1600000,980000,20000,50200000000,110802000000,8000000000,30095236000,1000000,-98890,0
-! lane=synthetic gate_eligible=false cooled_exhaust_k=300 complete_receipt=40c5b517a3edb8bf25bf878c6c9297d7beaad9105704d9dc96c9c3630974af3e
+! lane=synthetic gate_eligible=false cooled_exhaust_k=300 complete_receipt=6e56a00d0e7b7fecb70b03bd963757b0afe33ae668d239c1d386af7c886d6263
 $ fuel_utilities 99 100 1000000 500000 284000 951840 1000000 100
 exit 0
 > psa_purity_percent,feed_percent,makeup_used_ch4_nmol,hydrogen_product_nmol,delivered_fuel_nj,unserved_fuel_nj,absorbed_heat_j,unserved_heat_j,process_temperature_k,burner_co2_nmol,burner_unburned_ch4_nmol,flare_co2_nmol,flare_unburned_ch4_nmol,flare_so2_nmol,flare_h2s_nmol,external_carbon_nmol,external_hydrogen_nmol,external_oxygen_nmol,external_nitrogen_nmol,external_sulfur_nmol,net_heat_into_plant_j,plant_energy_residual_j
 > 99,100,0,3000000000,951840000000000,0,174000,110000,422.535211,596000000,792000000,488060000,5560000,980000,20000,53100000000,126402000000,4500000000,11485712000,1000000,-370091,0
-! lane=synthetic gate_eligible=false cooled_exhaust_k=300 complete_receipt=6174e05c58c4dfa424a0a3254805c0f6ab5b33722dd0a1996d1c58c02004b04c
+! lane=synthetic gate_eligible=false cooled_exhaust_k=300 complete_receipt=b25b2c4625f6d20a7fd716c4467002a8fb79ab6eee7a46378b3da18b60362605
 $ sulfur_treatment 300000 1000000 200000 6000000 256
 exit 0
 > hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j,acid_recycle_percent,furnace_oxygen_umol,returned_acid_sulfur_nmol,returned_acid_water_nmol
 > 300000,1000000,200000,6000000,22,400000000,189000000,5811000000,176000000,11000000,0,0,0,2000000,0,0,263314,0,0,3090000,0,0
-! lane=synthetic gate_eligible=false complete_receipt=7e5c19f364e267b08bc824c9e1ba5ffe725e6cb0bd296d4b675f615ab5d7c6f1
+! lane=synthetic gate_eligible=false complete_receipt=2a2d7cb95f2636532f7a6331205a188b1b020bddac518174eccf84d868a04817
 $ sulfur_treatment 50000 1000000 200000 6000000 256
 exit 0
 > hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j,acid_recycle_percent,furnace_oxygen_umol,returned_acid_sulfur_nmol,returned_acid_water_nmol
 > 50000,1000000,200000,6000000,22,400000000,49998000,5811000000,140603000,46396000,1000,0,0,2000000,0,0,305181,0,0,3090000,0,0
-! lane=synthetic gate_eligible=false complete_receipt=71b2f4a53ad4859907bd5a7b931988c5f4175a843221d118cf25a62558abfc6d
+! lane=synthetic gate_eligible=false complete_receipt=eeb0c36a7ba9225b6409d40c5d45635ead95cf6c4f8191480fe681476744c6f2
 $ sulfur_treatment 300000 0 200000 6000000 256
 exit 0
 > hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j,acid_recycle_percent,furnace_oxygen_umol,returned_acid_sulfur_nmol,returned_acid_water_nmol
 > 300000,0,200000,6000000,22,400000000,189000000,5811000000,0,99000000,0,0,0,90000000,0,0,230974,0,0,3090000,0,0
-! lane=synthetic gate_eligible=false complete_receipt=088dc3d83503adce198419c9bf096c94ec52bf126d7c39c12313cbb30bcd0b59
+! lane=synthetic gate_eligible=false complete_receipt=452e6cb4bb85f94365d697b30815a83b6e3eb9b157d1edb04c0fd433c439572a
 $ sulfur_treatment 300000 1000000 200000 6000000 256 100 3090000
 exit 0
 > hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j,acid_recycle_percent,furnace_oxygen_umol,returned_acid_sulfur_nmol,returned_acid_water_nmol
 > 300000,1000000,200000,6000000,22,400000000,85086000,5914914000,0,83086000,0,0,0,2000000,0,0,175802,0,100,3090000,176000000,1000000000
-! lane=synthetic gate_eligible=false complete_receipt=72337e0c15ff8f559219056f30fe62766d69a31c0354c4690c898bdc52b53bdf
+! lane=synthetic gate_eligible=false complete_receipt=53bc16dadbfe13dd85329c098b76ec0fddfcd2ad58e533ba72f756d1101d9857
 $ sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000
 exit 0
 > hydrogen_umol,regenerator_steam_umol,fresh_amine_umol,sws_steam_umol,recycle_passes,actual_amine_circulation_nmol,tgtu_hydrogen_consumed_nmol,recovered_sulfur_nmol,recovered_acid_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,wastewater_h2s_nmol,wastewater_nh3_nmol,solvent_purge_sulfur_nmol,sulfur_residual_nmol,nitrogen_residual_nmol,net_heat_j,plant_energy_residual_j,acid_recycle_percent,furnace_oxygen_umol,returned_acid_sulfur_nmol,returned_acid_water_nmol
 > 300000,1000000,200000,6000000,22,400000000,194541000,5981457000,0,16542000,1000,0,0,2000000,0,0,183090,0,100,3178000,176000000,1000000000
-! lane=synthetic gate_eligible=false complete_receipt=914ae3d298340827580430d1cb500e8f9b8fa0cd1adfc3e6fec00d22dc620f9f
+! lane=synthetic gate_eligible=false complete_receipt=500dca9a428255ed0d1304b7329c3ef7cada97649d7902fc7d1544ea21ea4f7d
 $ sulfur_recovery 3090000 9000000 1 1600
 exit 0
 > furnace_oxygen_umol,incinerator_oxygen_umol,stage_activity,furnace_temperature_k,sulfur_recovery,recovered_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,stack_ammonia_nmol,net_heat_j,plant_energy_residual_j
 > 3090000,9000000,1,1600,0.9685,5811000000,189000000,0,0,1292888,0
 ! lane=synthetic gate_eligible=false
-! material_receipt=258b849e7f6ce586d051cae8677e4e00c81882b47de988b7782056a10d456001 complete_receipt=80d4a7d488eec7b5ce02f13235b5db93a9fc95db210c1b0dba2d50a6ed2edde8
+! material_receipt=258b849e7f6ce586d051cae8677e4e00c81882b47de988b7782056a10d456001 complete_receipt=1c6e1795f118bbac81b4244ccb22102e905a331518f94cefa7fcf98f6c0f9672
 $ sulfur_recovery 1590000 9000000 1 1600
 exit 0
 > furnace_oxygen_umol,incinerator_oxygen_umol,stage_activity,furnace_temperature_k,sulfur_recovery,recovered_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,stack_ammonia_nmol,net_heat_j,plant_energy_residual_j
 > 1590000,9000000,1,1600,0,0,6000000000,0,0,-309638,0
 ! lane=synthetic gate_eligible=false
-! material_receipt=548b4fb75b4c622495335e3c79778dea2774bd84fe8922ff76bb7d57cf2f2a3f complete_receipt=2a462a5a0feafc1f5efa2e7fd121edf078e218ecfb97bf4dc60a27a3585bb0ea
+! material_receipt=548b4fb75b4c622495335e3c79778dea2774bd84fe8922ff76bb7d57cf2f2a3f complete_receipt=410b137ad0b9c5312aad2c27c22f353a109e7c6094dcb5ae25c36905e8e87979
 $ sulfur_recovery 3090000 0 1 1600
 exit 0
 > furnace_oxygen_umol,incinerator_oxygen_umol,stage_activity,furnace_temperature_k,sulfur_recovery,recovered_sulfur_nmol,stack_so2_nmol,stack_unoxidized_sulfur_nmol,stack_ammonia_nmol,net_heat_j,plant_energy_residual_j
 > 3090000,0,1,1600,0.9685,5811000000,63000000,126000000,0,-227742,0
 ! lane=synthetic gate_eligible=false
-! material_receipt=9bd4b8a4877c7297cb17013ab99b7241e27b743eb8704dd90e1e1137f83fead5 complete_receipt=d2cd75c7968030a3962dbb4620e90af1ed5e1bd91dfa13d1a702304d6f5f8d97
+! material_receipt=9bd4b8a4877c7297cb17013ab99b7241e27b743eb8704dd90e1e1137f83fead5 complete_receipt=af43c713d3519a3ce89320864e8b9430a6157b001292ca96efe4804157f94ee2
 $ hydrogen_product_campaign 15000
 exit 0
 > lane=synthetic gate_eligible=false
@@ -1007,28 +1008,28 @@ exit 0
 > 3600000000000,7200000000000,500000,true,80000000000000000,5683000000000000000,5683000000000000000,0
 > 7200000000000,14400000000000,0,false,144000000000000000,8547000000000000000,5683000000000000000,2864000000000000000
 > 14400000000000,18000000000000,1000000,true,176000000000000000,12781000000000000000,12781000000000000000,0
-! intervals=4 cumulative_energy_residual_j=0 sequence_receipt=75df8fa30d2a92c58bdf48d0367aa2c0842481d2dcdba574295c505fb79a24e8 campaign_receipt=5591adc182786348841830c746b950b0fc2a1493e6b159fb65d469411c7b96a5
+! intervals=4 cumulative_energy_residual_j=0 sequence_receipt=fe086e375e7e72836898743f5a499173671a56dfc3127099402e2777ef771024 campaign_receipt=6347de03796a27794746e6fa8297d8e282d60cd6e966ab20f45a7937c07e759d
 $ hydrogen_dispatch
 exit 0
 > lane=synthetic gate_eligible=false
 > consumer,requested_H2_nmol,delivered_H2_nmol,unserved_H2_nmol,status,sulfur_remaining_umol
 > HTA,1000000000,1000000000,0,Met,500000
 > HTB,1000000000,1000000000,0,Met,500000
-! shared_heat_j=1676540 plant_energy_residual_j=0 receipt=3f7f3761a757e51340c6d66b53e87ead3b2753e8e5622ed845f3ff7c01a647ed
+! shared_heat_j=1676540 plant_energy_residual_j=0 receipt=8cd48c06dd5f592c1e27b533e144e4093ae2b793260402c9e54eaf6e0ff1835b
 $ hydrogen_dispatch 1000000 0 3000000 B 80 2000000
 exit 0
 > lane=synthetic gate_eligible=false
 > consumer,requested_H2_nmol,delivered_H2_nmol,unserved_H2_nmol,status,sulfur_remaining_umol
 > HTB,1000000000,1000000000,0,Met,500000
 > HTA,1000000000,0,1000000000,SupplyLimited,1000000
-! shared_heat_j=1697820 plant_energy_residual_j=0 receipt=a6b52602906c811316e6281991faee93826bcd4a2ab467df0b124e7bbfd6a31e
+! shared_heat_j=1697820 plant_energy_residual_j=0 receipt=1f518468782b2ff18bea1c44c2bf0637e09a3438437f3eaaa938830cb9c311d8
 $ hydrogen_dispatch 1000000 1000000 2000000 A 80 2000000
 exit 0
 > lane=synthetic gate_eligible=false
 > consumer,requested_H2_nmol,delivered_H2_nmol,unserved_H2_nmol,status,sulfur_remaining_umol
 > HTA,1000000000,1000000000,0,Met,500000
 > HTB,1000000000,0,1000000000,SupplyLimited,1000000
-! shared_heat_j=1697820 plant_energy_residual_j=0 receipt=752bac979c54cdb554801e56bd1acc796910b882de2fff9663f78cb3620c0405
+! shared_heat_j=1697820 plant_energy_residual_j=0 receipt=af9606486372c9b691e25ef451ce8132d1e7db40485967c7ae0f23bba4fff143
 $ hydrogen_dispatch 1000000 1000000 3000000 A 80 1600000
 exit 1
 > lane=synthetic gate_eligible=false
@@ -1040,14 +1041,14 @@ exit 0
 > interval,ron,net_H2_umol,H2_delivered_nmol,sulfur_remaining_umol,coke_fg,activity,WAIT_K,reformer_heat_J,shared_heat_J
 > 1,100,2235000,2000001000,135335,4300000000000000,0.841979173,767.200000,376218,1177150
 > 2,100,2235000,2000001000,135335,8600000000000000,0.708928928,784.400000,385621,1185589
-! accepted_intervals=2 plant_energy_residual_J=0 history=a668406c30f93a13aef65ed4c046881d322f8cbf24fa7c145bd3efbaeadaf30a
+! accepted_intervals=2 plant_energy_residual_J=0 history=f347ccfa35893f56fdfa976f663a67ad5a9f9ef43d4633961fbc3a715742ece7
 $ reformer_hydrogen 95 2000000 1
 exit 0
 > lane=synthetic gate_eligible=false
 > circulation_constraint=not_modeled
 > interval,ron,net_H2_umol,H2_delivered_nmol,sulfur_remaining_umol,coke_fg,activity,WAIT_K,reformer_heat_J,shared_heat_J
 > 1,95,1660000,1660000000,170000,4300000000000000,0.841979173,767.200000,335721,1140205
-! accepted_intervals=1 plant_energy_residual_J=0 history=c91eb7a24442af69eb3890bea6370c88a08e621520f95e8e0e1f5666a06c2b56
+! accepted_intervals=1 plant_energy_residual_J=0 history=43744c971d2f898c04309d8eeb3b631e022cfd670740267b049d179aab9e90c8
 $ reformer_hydrogen 100 2000000 3
 exit 1
 > lane=synthetic gate_eligible=false
@@ -1061,49 +1062,49 @@ exit 0
 > methane_umol,smr_temperature_k,target_purity_percent,product_purity,hydrogen_delivered_nmol,sulfur_removed_umol,oil_sulfur_remaining_umol,smr_heat_j,plant_energy_residual_j
 > 1000000,1100,90,0.9557522123893806,2160000000,852142,147858,221680,0
 ! lane=synthetic gate_eligible=false
-! material_receipt=7b4b4c8fa2ccd6c75c0cf195093a077b464ba598f6b5d1f6051078591393255d complete_receipt=342ecfc9abf08b69d1f871cfb09c70124c862e11ad991a8a7bdf71dc18dbbe00
+! material_receipt=7b4b4c8fa2ccd6c75c0cf195093a077b464ba598f6b5d1f6051078591393255d complete_receipt=d1c71f70ec7ffa3c2c6ea968f16b4eb582a1d56b51e48db2ef386fb053e9cb22
 $ hydrogen_production 250000 90 1100
 exit 0
 > methane_umol,smr_temperature_k,target_purity_percent,product_purity,hydrogen_delivered_nmol,sulfur_removed_umol,oil_sulfur_remaining_umol,smr_heat_j,plant_energy_residual_j
 > 250000,1100,90,0.9557522123893806,540000000,270000,730000,55420,0
 ! lane=synthetic gate_eligible=false
-! material_receipt=f1e188da238d1170de7ee489b4be2f6faab4e4d11a9318cd84169d74887ab15d complete_receipt=8fe7f6b15b2d3e479d576d4b9f008f1bc42128488792ebbd4db53041c3bb013b
+! material_receipt=f1e188da238d1170de7ee489b4be2f6faab4e4d11a9318cd84169d74887ab15d complete_receipt=d3222f313f5f4144de82eec443f48684a485883584548a806f07431e81f96dfe
 $ hydrogen_production 250000 99 1100
 exit 0
 > methane_umol,smr_temperature_k,target_purity_percent,product_purity,hydrogen_delivered_nmol,sulfur_removed_umol,oil_sulfur_remaining_umol,smr_heat_j,plant_energy_residual_j
 > 250000,1100,99,0.994475138121547,450000000,225000,775000,55420,0
 ! lane=synthetic gate_eligible=false
-! material_receipt=6eb6aea95ea23be205bf0edf422928afe911972351051e432d23dbf0dc960f21 complete_receipt=3606088c460557868097deabd923277314f7f0ec096efeeae9f3873c13e1e7a9
+! material_receipt=6eb6aea95ea23be205bf0edf422928afe911972351051e432d23dbf0dc960f21 complete_receipt=654f8bdb69cbd7a5a5edae252402a738e572b769e5e063b63ccd5de41b807a30
 $ hydrogen_recycle 50 512
 exit 0
 > purge_percent,makeup_h2_umol,amine_umol,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol,h2s_purged_nmol,net_h2s_to_solvent_nmol
 > 50,4000000,none,23,3461992.601590828,822892,177108,822892000,0
 ! lane=synthetic gate_eligible=false
-! plant_energy_residual_j=0 material_receipt=b4cf593b8752609817033613e36be47bcec7e9562fb8bc871afbf93221ee0710 complete_receipt=e54468bbe2d541ebdac4b13cb353d7176c20a5610705747a7c4e589aa0fcb1d2
+! plant_energy_residual_j=0 material_receipt=b4cf593b8752609817033613e36be47bcec7e9562fb8bc871afbf93221ee0710 complete_receipt=2f0bb7d276eb6dd4604a3e99b586317acede8374cf4a231721f0e5cb78c62a01
 $ hydrogen_recycle 50 512 4000000 8000000
 exit 0
 > purge_percent,makeup_h2_umol,amine_umol,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol,h2s_purged_nmol,net_h2s_to_solvent_nmol
 > 50,4000000,8000000,24,3795145.891569498,850068,149932,33000,850035000
 ! lane=synthetic gate_eligible=false
-! plant_energy_residual_j=0 material_receipt=c6299c0e0a56394e8794dbbce369525499b6309c6485b88464aa247fbdd2a08a complete_receipt=72af9e03042333eed7ab4fb5b4ba4f6a7f2b3b0ee56d0c03503e8537f3bd17f3
+! plant_energy_residual_j=0 material_receipt=c6299c0e0a56394e8794dbbce369525499b6309c6485b88464aa247fbdd2a08a complete_receipt=3d8bf76b7b724a0c9706fc9a726f874f1ec7c84249fb7c37b2970e221cefd790
 $ hydrogen_recycle 50 512 4000000 1000000
 exit 0
 > purge_percent,makeup_h2_umol,amine_umol,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol,h2s_purged_nmol,net_h2s_to_solvent_nmol
 > 50,4000000,1000000,24,3626156.41985333,836849,163151,396849000,440000000
 ! lane=synthetic gate_eligible=false
-! plant_energy_residual_j=0 material_receipt=926758d8a3ade91c24037ee88896272c22217d30ac0a3d18429f0a5fc55ea787 complete_receipt=bcc6f498378638c1998ccc36cac4ff8b7213958d8e74864eae1f6e4a730773c9
+! plant_energy_residual_j=0 material_receipt=926758d8a3ade91c24037ee88896272c22217d30ac0a3d18429f0a5fc55ea787 complete_receipt=22b0a69ed46b50370628b70388f029e7a8eb60882b972525dd64962ba62a3a10
 $ hydrogen_recycle 100 32 100000 1000000
 exit 0
 > purge_percent,makeup_h2_umol,amine_umol,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol,h2s_purged_nmol,net_h2s_to_solvent_nmol
 > 100,100000,1000000,2,454545.45454545453,50000,950000,11000,49989000
 ! lane=synthetic gate_eligible=false
-! plant_energy_residual_j=0 material_receipt=d6f52ceef1255cb1178a6f30cbb5f4725113161cec9daf17b9d77f4a41641fd4 complete_receipt=f4514a1c737b23b156eaa546c3d8183e03c29a020cd0247e8b8b2957abc42693
+! plant_energy_residual_j=0 material_receipt=d6f52ceef1255cb1178a6f30cbb5f4725113161cec9daf17b9d77f4a41641fd4 complete_receipt=406b58fd2ad116b67105dc81d6f8a56a75cfbb0edc32e81acbeb13361bb60da4
 $ hydrogen_recycle 50 512 0 8000000
 exit 0
 > purge_percent,makeup_h2_umol,amine_umol,passes,hydrogen_partial_pressure_pa,sulfur_removed_umol,oil_sulfur_remaining_umol,h2s_purged_nmol,net_h2s_to_solvent_nmol
 > 50,0,8000000,22,0,0,1000000,9000,-9000
 ! lane=synthetic gate_eligible=false
-! plant_energy_residual_j=0 material_receipt=15e2aaead49ccd8478c5a5a2651377f9661e691fa1d0b0c91e835db27ee1877f complete_receipt=9677b28c654035bcda8ce60eb31afe8290588ead06b358781276f0667f0949c4
+! plant_energy_residual_j=0 material_receipt=15e2aaead49ccd8478c5a5a2651377f9661e691fa1d0b0c91e835db27ee1877f complete_receipt=60bfe2b5060fc66d300e25463377e4982bec32c07a1ab8f84015dd3ccedc0b8f
 $ recycle_cdu 128
 exit 0
 > product,light_umol,heavy_umol,enthalpy_j
@@ -1114,7 +1115,7 @@ exit 0
 > AtmosphericGasOil,0,0,0
 > SourWater,0,0,0
 ! lane=synthetic gate_eligible=false
-! passes=45 material_digest=72370795ba0550638eab17a39562919eec0047b80956c36f1aa30e9b6562fbec energy_residual_j=0 receipt=9c1a368a2371c4fbbac9763089c9317f2c81dd2d2790e4534a975a5ffe1ef2e4
+! passes=45 material_digest=72370795ba0550638eab17a39562919eec0047b80956c36f1aa30e9b6562fbec energy_residual_j=0 receipt=04bb94ceba1c6d951e20421a3dc33118be1d44cddfe0bbebf144956ed823f00d
 $ distillation 380 0 19000 12.5
 exit 0
 > product,mass_kg,light_component_kg

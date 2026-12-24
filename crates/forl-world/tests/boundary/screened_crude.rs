@@ -13,7 +13,7 @@ fn tracked(f: &Fixture, grade: &str, umol: i64) -> TankContents {
     TankContents::tracked(f.water(umol, 0, 0), OriginVec::single(origin, mass).unwrap())
 }
 
-fn tracked_state(f: &Fixture) -> OperationalState<'_> {
+pub fn tracked_state(f: &Fixture) -> OperationalState<'_> {
     let seeds = [
         (1, TankService::Crude, "transfer grade", 5),
         (2, TankService::Slop, "heel grade", 4),
@@ -60,6 +60,7 @@ fn simultaneous_receipt_screens_post_draw_heel_and_combined_actual_arrivals() {
                 Ok::<_, ()>((arriving[0].1, digest(rule)))
             }).unwrap();
         assert_eq!(result.assessments, BTreeMap::from([(tank(2), 5 * FG_PER_UMOL)]));
+        assert_eq!(result.boundary.receipt.digest(), records::boundary(&result.boundary));
         assert_eq!(result.boundary.receipts.len(), 1);
         assert_eq!(result.boundary.receipts[0].inputs, [name("cargo"), name("internal")]);
         let screens = result.boundary.receipt.crude_screens().unwrap();
@@ -138,5 +139,6 @@ fn compressed_origin_mass_refuses_and_zero_flow_preserves_native_no_op() {
         |_, _, _| -> Result<((), Digest32), ()> { panic!("zero stock reached model") }).unwrap();
     assert!(result.assessments.is_empty());
     assert!(result.boundary.receipt.crude_screens().unwrap().is_empty());
+    assert_eq!(result.boundary.receipt.digest(), records::boundary(&result.boundary));
     assert_eq!(before.0, state.digest());
 }

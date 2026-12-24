@@ -10,7 +10,7 @@ use crate::{
     UtilityKind, UtilityUsage, audit,
 };
 use forl_balance::{
-    IntegerApportioner,
+    ApportionmentReceipt, IntegerApportioner,
     closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step},
     plant_energy::{
         EnergyBoundary, EnergyLink, EnergyPort, PlantEnergyBudget, PlantEnergyError,
@@ -804,7 +804,7 @@ impl FlowsheetGraph {
         })
         .map_err(RunError::PlantEnergy)?;
         let kernels = self.kernel_digest();
-        let mut bytes = DigestEncoder::new("forl.flowsheet.step.provisional.v1");
+        let mut bytes = DigestEncoder::new("forl.flowsheet.step.provisional.v2");
         bytes.field(self.digest().as_bytes());
         bytes.field(kernels.as_bytes());
         bytes.field(&HostScope::OneHost.encode());
@@ -817,10 +817,8 @@ impl FlowsheetGraph {
         for (id, receipt) in &receipts {
             bytes.field(id.as_str().as_bytes());
             bytes.field(receipt.digest().as_bytes());
-            bytes.field(&(outputs[id].apportionment_receipts.len() as u64).to_le_bytes());
-            for receipt in &outputs[id].apportionment_receipts {
-                bytes.field(receipt.digest().as_bytes());
-            }
+            let splits = ApportionmentReceipt::digest_all(&outputs[id].apportionment_receipts);
+            bytes.field(splits.as_bytes());
         }
         // Bind both warm-start guesses and the accepted tears. Initial guesses
         // may differ from physical steady-state flows, but never enter closure.

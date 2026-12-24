@@ -2,6 +2,7 @@
 //! more on the same stocks, through the functions that the world calls, and it must give the same result.
 use super::scaling::native::{ExampleError, HOUR_NS, Kernel, Materials, Meter, StandingPlant, charge_heat, feed_spec, tank};
 use super::scaling::{hour, hourly_draw};
+use forl_balance::ApportionmentReceipt;
 use forl_balance::closure::StepMaterials;
 use forl_balance::energy::EnergyStep;
 use forl_balance::guard::ScheduledStep;
@@ -162,8 +163,8 @@ impl<'a> WatchedPlant<'a> {
         // The flowsheet's own work, one part after the other. What is left of its time has no name and is not counted.
         let units = &step.result.units;
         let (us, ()) = timed(|| {
-            for receipt in units.values().flat_map(|unit| &unit.apportionment_receipts) {
-                black_box(receipt.digest());
+            for unit in units.values() {
+                black_box(ApportionmentReceipt::digest_all(&unit.apportionment_receipts));
             }
         });
         parts.insert("receipts of the units' splits".into(), us);
@@ -236,10 +237,8 @@ impl<'a> WatchedPlant<'a> {
         parts.insert("balance of the whole site".into(), us);
 
         let (us, again) = timed(|| {
-            for proof in charges.iter().flat_map(|drawn| drawn.material_receipts.iter().chain(&drawn.origin_receipts)) {
-                black_box(proof.digest());
-            }
             for drawn in &charges {
+                black_box([&drawn.material_receipts, &drawn.origin_receipts].map(|proofs| ApportionmentReceipt::digest_all(proofs)));
                 black_box((drawn.receipt.digest(), drawn.contents.digest()));
             }
             for movement in &movements {

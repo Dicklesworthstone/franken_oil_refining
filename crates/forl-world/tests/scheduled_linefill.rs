@@ -8,7 +8,8 @@ use fixture::{Driver, DriverError, Event, HOUR_NS, Materials, Meter, Scenario,
     interface_lot, lot_a, lot_b, origin, settle_arrival, simulation,
     simulation_with_events, tank};
 use forl_clock::{Digest32, PriorityClass, SimTimeNs};
-use forl_flowsheet::network::{Stop, StreamInventory};
+use forl_flowsheet::network::{Encoder, Stop, StreamInventory};
+use forl_flowsheet::settlement::ApportionmentReceipt;
 use forl_tankage::{CoverageVerdict, DrawFraction, TankAvailability, TankError};
 use forl_tankage::linefill::{LinefillError, LinefillMovementError};
 use forl_world::linefill::{LinefillArrivalError, LinefillArrivalOperation};
@@ -284,6 +285,46 @@ fn direct_adapter_retries_and_late_multi_parcel_failure_leave_both_inputs_unchan
     let replay = settle_arrival(&mut state, &mut line, &materials, operation);
     assert!(matches!(replay, Err(DriverError::Arrival(LinefillArrivalError::ReplayedDelivery(_)))));
     assert_eq!((state.digest(), state.head(), state.physical_accounting_digest(), line.digest(), line.head()), accepted);
+}
+
+/// The arrival's digest over its record, written here a second time from what the caller gets. Nothing in it may be left out or stand twice.
+#[test]
+fn the_arrival_digest_is_that_of_the_written_record() {
+    let materials = Materials::new();
+    let mut background = simulation_with_events(&materials, Vec::new());
+    assert!(background.advance_until(SimTimeNs(2 * HOUR_NS), generous_budget(), &mut Meter(1000)).is_complete());
+    let mut state = background.state().clone();
+    let mut line = carrier(&materials);
+    let operation = LinefillArrivalOperation {
+        at: state.now(), expected_world_head: state.head(), expected_line_head: line.head(),
+        deliveries: vec![delivery("a", lot_a(), all()), delivery("interface", interface_lot(), all())],
+    };
+    let result = settle_arrival(&mut state, &mut line, &materials, operation).unwrap();
+    assert_eq!(result.deliveries.len(), 2);
+    let receipt = &result.receipt;
+    let mut record = Encoder::new();
+    record.field(&receipt.at().0.to_le_bytes());
+    for digest in [receipt.before_line(), receipt.after_line(), receipt.previous_line(), receipt.line_head(), receipt.native_boundary(),
+        receipt.carrier_boundary(), receipt.operation()] {
+        record.field(digest.as_bytes());
+    }
+    record.field(&2u64.to_le_bytes());
+    for delivered in &result.deliveries {
+        let (discharge, parcel) = (&delivered.discharge, delivered.discharge.parcel.as_ref().unwrap());
+        let (material, origins) = (&discharge.material_receipts, &discharge.origin_receipts);
+        assert!(!material.is_empty() && !origins.is_empty() && material != origins);
+        record.field(delivered.id.as_str().as_bytes());
+        record.field(delivered.tank.as_str().as_bytes());
+        record.field(discharge.receipt.digest().as_bytes());
+        record.field(parcel.lot.as_str().as_bytes());
+        record.field(parcel.grade.as_str().as_bytes());
+        record.field(parcel.segregation.as_str().as_bytes());
+        record.field(&[u8::from(parcel.transmix)]);
+        record.field(parcel.contents.digest().as_bytes());
+        record.field(ApportionmentReceipt::digest_all(material).as_bytes());
+        record.field(ApportionmentReceipt::digest_all(origins).as_bytes());
+    }
+    assert_eq!(receipt.digest(), Digest32::of("forl.world.linefill-arrival-receipt.provisional.v2", &record.into_bytes()));
 }
 
 #[test]

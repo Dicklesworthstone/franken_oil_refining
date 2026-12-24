@@ -3,8 +3,8 @@
 
 use forl_basis::ColumnSplit;
 use forl_stream::{
-    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, MaterialAmount,
-    RecipientWeight, StreamInventory, TraceAccount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, InventoryError,
+    MaterialAmount, RecipientWeight, StreamInventory, TraceAccount,
 };
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SpeciesToken, probe_digests};
 use std::{
@@ -393,5 +393,35 @@ fn a_split_makes_no_name_that_the_layout_has() {
         let parts: Vec<_> = split(&stock).collect();
         parts.iter().for_each(|part| drop(split(part)));
         drop(split(&StreamInventory::mix(&layout, &parts).unwrap()));
+    }
+}
+
+/// A mix of one stream is that stream and keeps its digest. The long way, with an empty stream beside it, gives the same rows.
+#[test]
+fn a_mix_of_one_stream_is_that_stream() {
+    let layout = layout();
+    let other = DependencyRef {
+        kind: ReferenceKind::parse("basis").unwrap(),
+        digest: Digest32::of("test.rc-18", b"another layout"),
+    };
+    let other = ComponentLayout::new(other, layout.slots().to_vec()).unwrap();
+    let empty = StreamInventory::new(&layout, [], []).unwrap();
+    let mut random = Random(187);
+    for _ in 0..200 {
+        let stock = random.inventory(&layout);
+        let digest = stock.digest();
+        let one = std::slice::from_ref(&stock);
+        let (mixed, made) = computed(|| {
+            let mixed = StreamInventory::mix(&layout, one).unwrap();
+            assert_eq!(mixed.digest(), digest);
+            mixed
+        });
+        assert_eq!(made, 0, "the digest was known");
+        assert_eq!(mixed, stock);
+        let long = StreamInventory::mix(&layout, &[stock.clone(), empty.clone()]).unwrap();
+        assert_eq!(long, stock);
+        assert_eq!(long.digest(), digest);
+        let refused = StreamInventory::mix(&other, one);
+        assert_eq!(refused, Err(InventoryError::LayoutMismatch));
     }
 }

@@ -2,6 +2,7 @@
 #[allow(dead_code)]
 #[path = "../examples/plant_dispatch.rs"]
 mod fixture;
+mod records;
 
 use fixture::{Controls, HOUR_NS, Materials, StorageLimits, load_controlled, settle, stock_inventory, tank, with_plant};
 use forl_flowsheet::network::{Digest32, SimTimeNs, StreamInventory};
@@ -59,8 +60,11 @@ fn unchanged(state: &OperationalState<'_>, before: &Checkpoint) {
     assert_eq!(state.physical_accounting_digest(), before.accounting);
 }
 fn one_hour(state: &mut OperationalState<'_>, materials: &Materials, index: i64, retained: u64, controls: Controls) {
-    settle(state, materials, SimTimeNs(index * HOUR_NS), SimTimeNs((index + 1) * HOUR_NS),
+    let opening = state.process().tears.clone();
+    let result = settle(state, materials, SimTimeNs(index * HOUR_NS), SimTimeNs((index + 1) * HOUR_NS),
         DrawFraction::new(1, retained).unwrap(), controls).unwrap();
+    assert!(result.flowsheet.receipt.rate_envelopes.is_some());
+    assert_eq!(result.flowsheet.receipt.digest(), records::step(&result.flowsheet, &opening, 1, materials.reference));
 }
 
 #[test]

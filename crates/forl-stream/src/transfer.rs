@@ -80,8 +80,14 @@ fn settle_split_grains(parent_whole: i64, amounts: &[i128]) -> Option<Vec<(i64, 
 
 impl StreamInventory {
     /// Add all material on a single versioned layout. Settle signed remainders
-    /// once after gathering every leg of a blend.
+    /// once after gathering every leg of a blend. An admitted inventory is
+    /// settled already, so a blend of one leg is that leg and keeps its digest.
     pub fn mix(layout: &ComponentLayout, feeds: &[Self]) -> Result<Self, InventoryError> {
+        if let [feed] = feeds
+            && feed.layout_digest() == layout.digest()
+        {
+            return Ok(feed.clone());
+        }
         let mut whole_and_carry = BTreeMap::<ComponentIx, (i128, i128)>::new();
         let mut attributed = BTreeMap::<ComponentIx, [i64; 8]>::new();
         let mut traces = BTreeMap::<TraceAccount, i64>::new();

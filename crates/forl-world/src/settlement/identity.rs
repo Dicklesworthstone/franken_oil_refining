@@ -6,6 +6,7 @@ use forl_flowsheet::network::{
     Digest32, DigestEncoder, EnergyReferenceMismatch, EnthalpyReferenceId, Fields, FlowEnthalpyPort,
     ProcessStream,
 };
+use forl_flowsheet::settlement::ApportionmentReceipt;
 use forl_flowsheet::{FlowsheetSequence, Port};
 use forl_tankage::{ReferenceKind, TankFarm};
 use std::collections::BTreeMap;
@@ -98,7 +99,7 @@ pub(super) fn receipt(
     rundowns: &[RundownReceipt],
     exports: &BTreeMap<Port, ProcessStream>,
 ) -> Result<Digest32, EnergyReferenceMismatch> {
-    let mut bytes = DigestEncoder::new("forl.world.interval-settlement.provisional.v1");
+    let mut bytes = DigestEncoder::new("forl.world.interval-settlement.provisional.v2");
     bytes.field(&receipt.start.0.to_le_bytes());
     bytes.field(&receipt.end.0.to_le_bytes());
     bytes.field(&receipt.sequence.to_le_bytes());
@@ -125,10 +126,7 @@ pub(super) fn receipt(
             &charge.withdrawal.material_receipts,
             &charge.withdrawal.origin_receipts,
         ] {
-            bytes.field(&(proofs.len() as u64).to_le_bytes());
-            for proof in proofs {
-                bytes.field(proof.digest().as_bytes());
-            }
+            bytes.field(ApportionmentReceipt::digest_all(proofs).as_bytes());
         }
     }
     bytes.field(&(rundowns.len() as u64).to_le_bytes());

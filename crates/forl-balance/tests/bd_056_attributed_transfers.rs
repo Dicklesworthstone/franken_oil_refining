@@ -296,6 +296,42 @@ fn legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks() {
     );
 }
 
+/// Of several residuals the refusal names one: the first cut or lump with an element that moved, there the lightest element, and ash only when no
+/// element moved anywhere.
+#[test]
+fn of_several_residuals_the_refusal_names_the_same_one() {
+    let f = Fixture::new();
+    let feed = f.feed();
+    let refused = |moves: &[(ComponentIx, ComponentIx, Option<usize>)]| {
+        let moved = moves
+            .iter()
+            .fold(feed.clone(), |stream, &(from, to, column)| {
+                f.shift(&stream, from, to, column)
+            });
+        let materials = StepMaterials {
+            inflows: std::slice::from_ref(&feed),
+            outflows: std::slice::from_ref(&moved),
+            ..Default::default()
+        };
+        f.global_closes(&materials);
+        f.audit(&materials, MolecularModel::Transfer).unwrap_err()
+    };
+    let element = |component, atomic_number| MolecularAuditError::AttributedElementResidual {
+        component,
+        atomic_number,
+        umol: -1,
+    };
+    let all: Vec<_> = (0..7).map(|k| (CUT_A, CUT_B, Some(k))).collect();
+    for first in 0..7 {
+        let lightest = BULK_ELEMENTS[first..].iter().min().unwrap();
+        assert_eq!(refused(&all[first..]), element(CUT_A, *lightest));
+    }
+    let (ash, carbon) = ((CUT_A, CUT_B, None), (LUMP_A, LUMP_B, Some(0)));
+    assert_eq!(refused(&[ash, carbon]), element(LUMP_A, 6));
+    let sulfur = (CUT_A, CUT_B, Some(2));
+    assert_eq!(refused(&[carbon, sulfur]), element(CUT_A, 16));
+}
+
 #[test]
 fn species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change() {
     let f = Fixture::new();
