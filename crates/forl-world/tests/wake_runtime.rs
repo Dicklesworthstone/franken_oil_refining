@@ -261,6 +261,27 @@ fn informational_fallback_does_not_wake_or_fill_mandatory_inbox() {
     assert!(wakes.notices(notice.seat()).unwrap().is_empty());
 }
 
+/// A notice that wakes nobody and waits for nobody leaves only its receipts behind. The digest still tells which event brought it (RC-18.4).
+#[test]
+fn receipts_that_leave_nothing_else_are_in_the_digest() {
+    let notice = native_notices(fixture::Scenario::OnTime).into_iter()
+        .find(|notice| matches!(notice.kind(), OrderNoticeKind::FallbackFired { infeasible: false })).unwrap();
+    let after = |labels: &[&str]| {
+        let mut wakes = runtime(0, WakeRuntimeLimits::default());
+        for label in labels {
+            let source = source(&notice, PriorityClass::Execute, label);
+            assert!(wakes.ingest_notices(source, std::slice::from_ref(&notice), None, &mut Meter(1000)).unwrap().events.is_empty());
+        }
+        assert!(wakes.notices(notice.seat()).unwrap().is_empty());
+        wakes.evaluator_digest()
+    };
+    assert_eq!(after(&["first", "second"]), after(&["first", "second"]));
+    let digests = [after(&[]), after(&["first"]), after(&["second"]), after(&["first", "second"]), after(&["first", "third"])];
+    for (at, digest) in digests.iter().enumerate() {
+        assert!(!digests[..at].contains(digest), "{at}");
+    }
+}
+
 #[test]
 fn source_world_phase_time_and_payload_replays_are_checked_atomically() {
     let notice = renewal();
