@@ -1,0 +1,110 @@
+{"ts": "2026-12-24T00:10:04+00:00", "step": 1, "check": "second", "ok": true, "seconds": 8.0}
+{"ts": "2026-12-24T00:10:12+00:00", "step": 2, "check": "score", "ok": true, "seconds": 7.9}
+{"ts": "2026-12-24T00:10:17+00:00", "step": 3, "check": "test", "ok": true, "seconds": 5.2}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "overhead_temperature", "printed": 49.9, "forecast": 49.295993, "second": 49.295993, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "lowest_tray_temperature", "printed": 96.0, "forecast": 99.798076, "second": 99.798076, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "reboiler_return_temperature", "printed": 109.0, "forecast": 108.036042, "second": 108.036042, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms", "printed": 703.0, "forecast": 703.0, "second": 703.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_propane", "printed": 2.56, "forecast": 2.558238, "second": 2.558238, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_isobutane", "printed": 25.8, "forecast": 25.798754, "second": 25.798754, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_n-butane", "printed": 70.43, "forecast": 70.268568, "second": 70.268568, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_isopentane", "printed": 1.07, "forecast": 1.196565, "second": 1.196565, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_n-pentane", "printed": 0.15, "forecast": 0.177835, "second": 0.177835, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_n-hexane", "printed": null, "forecast": 3.7e-05, "second": 3.7e-05, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_n-heptane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_n-octane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_n-nonane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_benzene", "printed": null, "forecast": 4e-06, "second": 4e-06, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_toluene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "top_product_m-xylene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_propane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_isobutane", "printed": 0.01, "forecast": 0.020811, "second": 0.020811, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_n-butane", "printed": 0.64, "forecast": 1.001273, "second": 1.001273, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_isopentane", "printed": 26.83, "forecast": 26.575795, "second": 26.575795, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_n-pentane", "printed": 34.43, "forecast": 34.333804, "second": 34.333804, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_n-hexane", "printed": 20.14, "forecast": 20.12432, "second": 20.12432, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_n-heptane", "printed": 10.78, "forecast": 10.754616, "second": 10.754616, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_n-octane", "printed": 3.16, "forecast": 3.152723, "second": 3.152723, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_n-nonane", "printed": 0.54, "forecast": 0.530365, "second": 0.530365, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_benzene", "printed": 2.29, "forecast": 2.29824, "second": 2.29824, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_toluene", "printed": 1.09, "forecast": 1.090194, "second": 1.090194, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "bottoms_m-xylene", "printed": 0.11, "forecast": 0.117859, "second": 0.117859, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "column", "quantity": "feed_after_valve_temperature", "printed": 69.3, "forecast": 70.257855, "second": 70.257855, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "overhead_temperature", "printed": 49.9, "forecast": 49.430783, "second": 49.430783, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "lowest_tray_temperature", "printed": 96.0, "forecast": 106.743007, "second": 106.743007, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "reboiler_return_temperature", "printed": 109.0, "forecast": 108.789872, "second": 108.789872, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms", "printed": 703.0, "forecast": 703.0, "second": 703.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_propane", "printed": 2.56, "forecast": 2.555629, "second": 2.555629, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_isobutane", "printed": 25.8, "forecast": 25.783123, "second": 25.783123, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_n-butane", "printed": 70.43, "forecast": 70.710782, "second": 70.710782, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_isopentane", "printed": 1.07, "forecast": 0.950466, "second": 0.950466, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_n-pentane", "printed": 0.15, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_n-hexane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_n-heptane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_n-octane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_n-nonane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_benzene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_toluene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "top_product_m-xylene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_propane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_isobutane", "printed": 0.01, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_n-butane", "printed": 0.64, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_isopentane", "printed": 26.83, "forecast": 27.106797, "second": 27.106797, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_n-pentane", "printed": 34.43, "forecast": 34.749008, "second": 34.749008, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_n-hexane", "printed": 20.14, "forecast": 20.164462, "second": 20.164462, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_n-heptane", "printed": 10.78, "forecast": 10.77603, "second": 10.77603, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_n-octane", "printed": 3.16, "forecast": 3.159001, "second": 3.159001, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_n-nonane", "printed": 0.54, "forecast": 0.531421, "second": 0.531421, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_benzene", "printed": 2.29, "forecast": 2.302823, "second": 2.302823, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_toluene", "printed": 1.09, "forecast": 1.092365, "second": 1.092365, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "sharp_cut", "quantity": "bottoms_m-xylene", "printed": 0.11, "forecast": 0.118093, "second": 0.118093, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "overhead_temperature", "printed": 49.9, "forecast": 49.437223, "second": 49.437223, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "lowest_tray_temperature", "printed": 96.0, "forecast": 106.737165, "second": 106.737165, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "reboiler_return_temperature", "printed": 109.0, "forecast": 108.783592, "second": 108.783592, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms", "printed": 703.0, "forecast": 703.0, "second": 703.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_propane", "printed": 2.56, "forecast": 2.555633, "second": 2.555633, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_isobutane", "printed": 25.8, "forecast": 25.783157, "second": 25.783157, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_n-butane", "printed": 70.43, "forecast": 70.710166, "second": 70.710166, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_isopentane", "printed": 1.07, "forecast": 0.927779, "second": 0.927779, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_n-pentane", "printed": 0.15, "forecast": 0.023265, "second": 0.023265, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_n-hexane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_n-heptane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_n-octane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_n-nonane", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_benzene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_toluene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "top_product_m-xylene", "printed": null, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_propane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_isobutane", "printed": 0.01, "forecast": 3e-06, "second": 3e-06, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_n-butane", "printed": 0.64, "forecast": 0.001394, "second": 0.001394, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_isopentane", "printed": 26.83, "forecast": 27.151017, "second": 27.151017, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_n-pentane", "printed": 34.43, "forecast": 34.703493, "second": 34.703493, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_n-hexane", "printed": 20.14, "forecast": 20.164408, "second": 20.164408, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_n-heptane", "printed": 10.78, "forecast": 10.776001, "second": 10.776001, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_n-octane", "printed": 3.16, "forecast": 3.158992, "second": 3.158992, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_n-nonane", "printed": 0.54, "forecast": 0.531419, "second": 0.531419, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_benzene", "printed": 2.29, "forecast": 2.302817, "second": 2.302817, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_toluene", "printed": 1.09, "forecast": 1.092362, "second": 1.092362, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "case": "debutanizer/test-run-2001", "way": "fenske", "quantity": "bottoms_m-xylene", "printed": 0.11, "forecast": 0.118093, "second": 0.118093, "ok": true}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "most_apart", "value": 4.9e-07}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "column_temperatures_k", "value": 2.2891}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "column_top_product_mol_in_100", "value": 0.1594}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "column_bottoms_mol_in_100", "value": 0.3984}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "sharp_cut_temperatures_k", "value": 6.2096}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "sharp_cut_top_product_mol_in_100", "value": 0.2858}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "sharp_cut_bottoms_mol_in_100", "value": 0.6535}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "fenske_temperatures_k", "value": 6.2061}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "fenske_top_product_mol_in_100", "value": 0.2852}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "fenske_bottoms_mol_in_100", "value": 0.6522}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "feed_after_valve_miss_k", "value": 0.9579}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "counts_held", "value": 3.0}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "efficiency_0.64_temperatures_k", "value": 1.9931}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "efficiency_0.64_bottoms_mol_in_100", "value": 0.8678}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "lowest_tray_with_2.8_vapor_c", "value": 100.3304}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "lowest_tray_with_5.6_vapor_c", "value": 99.2175}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "lowest_tray_with_1000000.0_vapor_c", "value": 97.7435}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "tray_3_temperature_c", "value": 97.135}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "tray_3_column_temperatures_k", "value": 0.9278}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "tray_3_sharp_cut_temperatures_k", "value": 5.0295}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "tray_3_fenske_temperatures_k", "value": 5.0263}
+{"ts": "2026-12-24T00:10:17+00:00", "verdict": "tray_3_authors_temperatures_k", "value": 0.911}

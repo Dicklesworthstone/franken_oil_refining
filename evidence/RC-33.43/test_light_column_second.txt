@@ -1,0 +1,121 @@
+# command: cargo test -p forl-flowsheet --test light_column_second
+# revision: f4f2a729dd7f4c402c15cc44eb69c9a309ab7485; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/light_column_second.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/e1c3efa83d085a17/out/light_column_second-e1c3efa83d085a17)
+
+running 5 tests
+test forl_gives_the_posted_forecast ... number column overhead_temperature 49.295993 49.295993
+number column lowest_tray_temperature 99.798076 99.798076
+number column reboiler_return_temperature 108.036042 108.036042
+number column bottoms 703.000000 703.000000
+number column top_product_propane 2.558238 2.558238
+number column top_product_isobutane 25.798754 25.798754
+number column top_product_n-butane 70.268568 70.268568
+number column top_product_isopentane 1.196565 1.196565
+number column top_product_n-pentane 0.177835 0.177835
+number column top_product_n-hexane 0.000037 0.000037
+number column top_product_n-heptane 0.000000 0.000000
+number column top_product_n-octane 0.000000 0.000000
+number column top_product_n-nonane 0.000000 0.000000
+number column top_product_benzene 0.000004 0.000004
+number column top_product_toluene 0.000000 0.000000
+number column top_product_m-xylene 0.000000 0.000000
+number column bottoms_propane 0.000000 0.000000
+number column bottoms_isobutane 0.020811 0.020811
+number column bottoms_n-butane 1.001273 1.001273
+number column bottoms_isopentane 26.575795 26.575795
+number column bottoms_n-pentane 34.333804 34.333804
+number column bottoms_n-hexane 20.124320 20.124320
+number column bottoms_n-heptane 10.754616 10.754616
+number column bottoms_n-octane 3.152723 3.152723
+number column bottoms_n-nonane 0.530365 0.530365
+number column bottoms_benzene 2.298240 2.298240
+number column bottoms_toluene 1.090194 1.090194
+number column bottoms_m-xylene 0.117859 0.117859
+number column feed_after_valve_temperature 70.257855 70.257855
+number sharp_cut overhead_temperature 49.430783 49.430783
+number sharp_cut lowest_tray_temperature 106.743007 106.743007
+number sharp_cut reboiler_return_temperature 108.789872 108.789872
+number sharp_cut bottoms 703.000000 703.000000
+number sharp_cut top_product_propane 2.555629 2.555629
+number sharp_cut top_product_isobutane 25.783123 25.783123
+number sharp_cut top_product_n-butane 70.710782 70.710782
+number sharp_cut top_product_isopentane 0.950466 0.950466
+number sharp_cut top_product_n-pentane 0.000000 0.000000
+number sharp_cut top_product_n-hexane 0.000000 0.000000
+number sharp_cut top_product_n-heptane 0.000000 0.000000
+number sharp_cut top_product_n-octane 0.000000 0.000000
+number sharp_cut top_product_n-nonane 0.000000 0.000000
+number sharp_cut top_product_benzene 0.000000 0.000000
+number sharp_cut top_product_toluene 0.000000 0.000000
+number sharp_cut top_product_m-xylene 0.000000 0.000000
+number sharp_cut bottoms_propane 0.000000 0.000000
+number sharp_cut bottoms_isobutane 0.000000 0.000000
+number sharp_cut bottoms_n-butane 0.000000 0.000000
+number sharp_cut bottoms_isopentane 27.106797 27.106797
+number sharp_cut bottoms_n-pentane 34.749008 34.749008
+number sharp_cut bottoms_n-hexane 20.164462 20.164462
+number sharp_cut bottoms_n-heptane 10.776030 10.776030
+number sharp_cut bottoms_n-octane 3.159001 3.159001
+number sharp_cut bottoms_n-nonane 0.531421 0.531421
+number sharp_cut bottoms_benzene 2.302823 2.302823
+number sharp_cut bottoms_toluene 1.092365 1.092365
+number sharp_cut bottoms_m-xylene 0.118093 0.118093
+number fenske overhead_temperature 49.437223 49.437223
+number fenske lowest_tray_temperature 106.737165 106.737165
+number fenske reboiler_return_temperature 108.783592 108.783592
+number fenske bottoms 703.000000 703.000000
+number fenske top_product_propane 2.555633 2.555633
+number fenske top_product_isobutane 25.783157 25.783157
+number fenske top_product_n-butane 70.710166 70.710166
+number fenske top_product_isopentane 0.927779 0.927779
+number fenske top_product_n-pentane 0.023265 0.023265
+number fenske top_product_n-hexane 0.000000 0.000000
+number fenske top_product_n-heptane 0.000000 0.000000
+number fenske top_product_n-octane 0.000000 0.000000
+number fenske top_product_n-nonane 0.000000 0.000000
+number fenske top_product_benzene 0.000000 0.000000
+number fenske top_product_toluene 0.000000 0.000000
+number fenske top_product_m-xylene 0.000000 0.000000
+number fenske bottoms_propane 0.000000 0.000000
+number fenske bottoms_isobutane 0.000003 0.000003
+number fenske bottoms_n-butane 0.001394 0.001394
+number fenske bottoms_isopentane 27.151017 27.151017
+number fenske bottoms_n-pentane 34.703493 34.703493
+number fenske bottoms_n-hexane 20.164408 20.164408
+number fenske bottoms_n-heptane 10.776001 10.776001
+number fenske bottoms_n-octane 3.158992 3.158992
+number fenske bottoms_n-nonane 0.531419 0.531419
+number fenske bottoms_benzene 2.302817 2.302817
+number fenske bottoms_toluene 1.092362 1.092362
+number fenske bottoms_m-xylene 0.118093 0.118093
+verdict most_apart 4.9e-7
+ok
+test nothing_is_lost ... ok
+test the_forecast_fails_by_a_third_of_a_kelvin ... verdict column_temperatures_k 2.2891
+verdict column_top_product_mol_in_100 0.1594
+verdict column_bottoms_mol_in_100 0.3984
+verdict sharp_cut_temperatures_k 6.2096
+verdict sharp_cut_top_product_mol_in_100 0.2858
+verdict sharp_cut_bottoms_mol_in_100 0.6535
+verdict fenske_temperatures_k 6.2061
+verdict fenske_top_product_mol_in_100 0.2852
+verdict fenske_bottoms_mol_in_100 0.6522
+verdict feed_after_valve_miss_k 0.9579
+verdict counts_held 3
+verdict efficiency_0.64_temperatures_k 1.9931
+verdict efficiency_0.64_bottoms_mol_in_100 0.8678
+ok
+test the_lowest_tray_cannot_be_that_cold ... verdict lowest_tray_with_2.8_vapor_c 100.3304
+verdict lowest_tray_with_5.6_vapor_c 99.2175
+verdict lowest_tray_with_1000000.0_vapor_c 97.7435
+ok
+test the_thermometer_of_tray_3 ... verdict tray_3_temperature_c 97.1350
+verdict tray_3_column_temperatures_k 0.9278
+verdict tray_3_sharp_cut_temperatures_k 5.0295
+verdict tray_3_fenske_temperatures_k 5.0263
+verdict tray_3_authors_temperatures_k 0.9110
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.50s
+

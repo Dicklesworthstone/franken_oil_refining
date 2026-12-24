@@ -1,0 +1,6 @@
+dehexanizer/porvoo column    temperatures 5.7032 of 2.0  distillate 7.8874 of 3.0  bottoms 2.5705  misses +0.01 +8.00 +9.49 +2.21 -1.92
+dehexanizer/porvoo sharp_cut temperatures 4.0438 of 2.0  distillate 7.3968 of 3.0  bottoms 2.4089  misses -1.33 -1.98 +1.25 +8.60 +0.80
+dehexanizer/porvoo fenske    temperatures 4.0100 of 2.0  distillate 6.3500 of 3.0  bottoms 2.0678  misses -1.24 -1.91 +1.31 +8.54 +0.73
+debutanizer/test-run-2001 column    temperatures 2.2891 of 2.0  feed_after_valve_temperature 0.9579 of 2.0  top_product 0.1594 of 1.0  bottoms 0.3984 of 1.0  misses -0.60 +3.80 -0.96
+debutanizer/test-run-2001 sharp_cut temperatures 6.2096 of 2.0  top_product 0.2858 of 1.0  bottoms 0.6535 of 1.0  misses -0.47 +10.74 -0.21
+debutanizer/test-run-2001 fenske    temperatures 6.2061 of 2.0  top_product 0.2852 of 1.0  bottoms 0.6522 of 1.0  misses -0.46 +10.74 -0.22
