@@ -56,6 +56,7 @@ Three rules go with the levels:
 | Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 40 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K. Behind FORL's own reformer both columns miss the plant's products, because the reformer makes too few butanes (RC-33.42 to RC-33.44 and RC-33.47, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
+| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, seven measured cuts above. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | The refinery behind it, and a plant that prints both |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -699,7 +700,50 @@ solvents' carbon numbers were opened.
   measured, and the spread matters much less.**
 
 `cargo test --locked -p forl-flowsheet --test carbon_numbers -- --nocapture` prints the shares and the score, and `scripts/e2e/rc_33_carbon_numbers.sh OUT` runs both
-calculations. Nothing in the refinery uses the law yet. It is meant for a refinery that starts from crude.
+calculations. The crude tower of the next section uses it.
+
+### A real crude in the network's components
+
+A network counts molecules and elements, and the crude tower separates slices of a boiling curve. `crude_tower` in forl-flowsheet stands between the two (RC-33.50), so
+that a refinery can start from crude.
+
+The crude is Leona from Venezuela. [Its assay of 1997](https://www.ogj.com/home/article/17241730/guide-to-world-crudes-assays-of-two-venezuelan-crudes-differ-significantly)
+prints what the units behind a tower need.
+
+- **Below 200 °C** it is made of 17 of the reformer's lumps. The assay prints paraffins, naphthenes and aromatics of three naphtha cuts, and the law above says which carbon
+  numbers boil in which slice.
+- **Above** seven measured cuts are one component each, with the carbon, hydrogen, sulfur and nitrogen that the assay prints. For the heaviest, a third of the crude, it prints no
+  hydrogen. That follows from its density by a law of the National Bureau of Standards of 1929.
+- **The tower** is that of section 3 with its trays, pressures, steam and pumparounds. It is given the plant's cut points, 153 to 327 °C, and not its tonnes: Leona holds less naphtha,
+  and the plant's flows would leave the upper trays dry.
+
+| Product | t/h | What is in it |
+|---|---|---|
+| Gas, at 84 °C | 18.5 | All butane, 63% of the pentane, and 7% aromatics. A second, colder drum must get those back |
+| Naphtha | 45.6 | 51.5 paraffins, 30.0 naphthenes and 18.5 aromatics in 100 |
+| Kerosene | 47.1 | 71 in 100 are lumps of the naphtha range |
+| Light diesel, diesel, gas oil | 26.9, 63.0, 20.1 | |
+| Residue | 416.1 | 65 in 100 of the crude |
+
+| Check, with its limit set before the kernel existed | Found | Allowed |
+|---|---|---|
+| Carbon, hydrogen, sulfur, nitrogen and oxygen, in and out | Equal to the count | Equal |
+| The kernel against the library's tower, on the plant's own crude | 3 in 10^14 of the crude | 1 in 10^6 |
+| A second calculation in Python: trays | 5 in 10^9 K | 0.1 K |
+| The same: each component in each product | 0.0003% of what came | 0.1% |
+| Warming the crude from 30 to 100 °C by the network's heat records and by the tower's law | 1.8% apart | 5% |
+| Hydrogen of the lumps against the assay's, three naphthas | 0.22, 0.03 and 0.18 points off | 0.5 |
+
+- **Level 1, and nothing here was foretold.** The assay and a first run of the tower on it had been seen before the rule was written. The checks show that the books and the sums are
+  right, not that a plant would make these products.
+- **The tower is not set for this crude.** The pumparounds take out what they take out at the plant. On Leona that leaves a reflux of 1.63 times the liquid product, and of 2.53 on
+  the plant's crude, so the products overlap more than they would in a tower whose operators had set it anew.
+- **What is assumed.** What boils below 20 °C, half a percent of the crude, counts as butane. Inside a measured cut the boiling curve is straight. The sulfur of the naphthas, 0.06% at
+  most, is left out. The network knows butane only as a gas, so the 0.8 t/h that the tower leaves in its liquids go with the gas.
+- **What the network cannot see.** A component keeps its formula while the tower changes how it boils. The light half of a cut goes into one product and the heavy half into the next,
+  and both count as the same component there.
+
+`cargo test --locked -p forl-flowsheet --test crude_network -- --nocapture` prints every number, and `scripts/e2e/rc_33_crude_network.sh OUT` runs both calculations.
 
 ### The cracker over 35 dated runs of one plant
 

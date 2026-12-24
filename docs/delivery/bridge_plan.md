@@ -541,6 +541,8 @@ are estimates, not measurements.
   The nearest Venezuelan cuts miss by 18.0. An error of 0.01 in density moves the paraffins by about ten points, so FORL gets no such law. A refinery that starts from crude must take one whose naphtha was analysed.
   RC-33.49 spreads three measured totals over carbon numbers with a boiling curve and the boiling points of pure substances. Its forecast for 24 solvents, posted before they were read, fails: 23.4 in 100 of the weight at the wrong carbon number where 10 was allowed. A patent's naphtha misses by 17.3.
   The simplest guess is beaten in both (28.7 and 20.7), so the law stands at level 2. The Asia-Pacific reformer reacts to such an error with 4 K over four beds. The law will feed the reformer of a refinery that starts from crude.
+  RC-33.50 made the crude tower a unit of the network and put a real crude, Leona, into the network's components: the reformer's 17 lumps below 200 °C and seven measured cuts with their own carbon, hydrogen, sulfur and nitrogen above.
+  Every element closes to the count, the kernel is the library's tower, and a second calculation agrees. No plant was found to judge the composition of its products, so the unit stands at level 1. The next step joins it with the refinery behind it.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

@@ -57,7 +57,8 @@ pub struct Spread {
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum SpreadError {
-    /// Fewer than two points, shares that do not rise from 0 to 1, a temperature that falls, a total below zero, or nothing at all.
+    /// Fewer than two points, shares that do not rise from 0 to 1, a temperature that falls, a total below zero, nothing at all, or a part that ends before
+    /// it begins.
     InvalidOperation,
     /// The cut ends above 240 °C.
     TooHeavy,
@@ -97,6 +98,15 @@ fn boiled(curve: &[[f64; 2]], kelvin: f64) -> f64 {
 
 /// `curve` holds the shares of the weight that have boiled, from 0 to 1, each with its true boiling point in K.
 pub fn spread(curve: &[[f64; 2]], totals: Totals) -> Result<Spread, SpreadError> {
+    spread_between(curve, totals, [0.0, f64::INFINITY])
+}
+
+/// The part of a [`spread`] that boils between two temperatures, K. Parts that meet add up to the whole.
+pub fn spread_between(
+    curve: &[[f64; 2]],
+    totals: Totals,
+    kelvin: [f64; 2],
+) -> Result<Spread, SpreadError> {
     let given = [totals.paraffins, totals.naphthenes, totals.aromatics];
     let all: f64 = given.iter().sum();
     let positive = given.iter().all(|total| *total >= 0.0) && all.is_finite() && all > 0.0;
@@ -107,7 +117,7 @@ pub fn spread(curve: &[[f64; 2]], totals: Totals) -> Result<Spread, SpreadError>
         return Err(SpreadError::InvalidOperation);
     };
     let whole = first[0] == 0.0 && last[0] == 1.0 && first[1] > 0.0 && last[1].is_finite();
-    if !(positive && rises && whole) {
+    if !(positive && rises && whole && kelvin[0] <= kelvin[1]) {
         return Err(SpreadError::InvalidOperation);
     }
     if last[1] > LAST_C + ZERO_C {
@@ -130,6 +140,7 @@ pub fn spread(curve: &[[f64; 2]], totals: Totals) -> Result<Spread, SpreadError>
         [0.0, ring, ring * (1.0 - aromatic)],
         [0.0, 0.0, aromatic],
     ];
+    let [from, to] = kelvin.map(|k| boiled(curve, k));
     let mut families = [[0.0; 9]; 3];
     for ((family, part), ends) in families.iter_mut().zip(parts).zip(ENDS_C) {
         let below = |share: f64| {
@@ -137,10 +148,10 @@ pub fn spread(curve: &[[f64; 2]], totals: Totals) -> Result<Spread, SpreadError>
                 + part[1] * (share.min(starts[1]) - starts[0]).max(0.0)
                 + part[2] * (share - starts[1]).max(0.0)
         };
-        let mut before = 0.0;
+        let mut before = below(from);
         let tiles = ends.map(|c| boiled(curve, c + ZERO_C));
         for (weight, share) in family.iter_mut().zip(tiles.into_iter().chain([1.0])) {
-            let up_to = below(share);
+            let up_to = below(share.clamp(from, to));
             *weight = (up_to - before) * all;
             before = up_to;
         }

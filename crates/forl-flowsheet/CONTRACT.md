@@ -589,6 +589,30 @@ It has no loop, no fitted number and no platform mathematics. `scripts/plant/car
     cargo test --locked -p forl-flowsheet --test carbon_numbers -- --nocapture
     scripts/e2e/rc_33_carbon_numbers.sh OUT
 
+`carbon_numbers::spread_between` gives the part of such a spread that boils between two temperatures. Parts that cover the curve add up to the whole. It refuses an interval that ends
+before it begins (110).
+
+## A crude tower as a unit of the network (RC-33.50)
+
+`crude_tower::CrudeTowerKernel` runs `forl_unitops::crude::tower` on a stream of the network. `Crude` says in which slices of the boiling curve each component lies, as fixed shares.
+The tower gets the weight of every slice from what flows in, and each component leaves with the products in the proportion in which its slices do.
+
+- **Ports.** Inlets: the crude, and all steam in one stream. Outlets: gas, naphtha, the side products from the top, the residue, and water.
+- **What it promises.** Every element leaves to the last count: the product that takes most of a component also takes what rounding leaves over. The products are those of the library's
+  tower. The unit's heat is what its outlets carry less what its inlets brought, on the caller's reference.
+- **What it does not promise.** It adds no knowledge about crude. The tower has been held against one plant (level 3) with that plant's crude; with another crude nothing was found to
+  hold it against, so the unit stands at level 1. Parts of one component in different slices have one formula, so a change in how it boils is lost behind the tower.
+- **Phases.** A component that the caller's records know only as a gas leaves with the gas, and one known only as a liquid never does: its part goes with the naphtha.
+  `CrudeRun::moved_kg` says how much that is. All steam leaves as liquid water, and the gas is dry.
+- **What it refuses.** 106: a component that `Crude` does not name, a trace, anything but water in the steam, steam that differs from what the tower is set for, and a crude with
+  nothing in one of the slices. 902, by `ModelError`: shares that are negative or do not add up to one, a component named twice, water among the crude's components, and a tower that
+  cannot exist. 107: a tower that does not converge.
+
+It has no fitted number and no platform mathematics. `scripts/plant/leona_reference.py` solves the same case again.
+
+    cargo test --locked -p forl-flowsheet --test crude_network -- --nocapture
+    scripts/e2e/rc_33_crude_network.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1436,6 +1460,7 @@ families = [
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "crude-tower", paths = ["src/crude_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "light-column", paths = ["src/light_column.rs", "src/light_column/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
