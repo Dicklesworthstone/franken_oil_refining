@@ -1,0 +1,23 @@
+# command: published_refinery and plant_state, built from this commit's parent and from this commit, both run here
+# revision: b66a9b9737e8d6f2f542b7c2ed0b4b7c449c8767; host: aarch64-apple-darwin
+before: 353bcf3439da28dc299f4fd6dca2a53845126cb8
+after: b66a9b9737e8d6f2f542b7c2ed0b4b7c449c8767
+   62862 after/plant_state.tsv
+     107 after/published_refinery.txt
+   62862 before/plant_state.tsv
+     107 before/published_refinery.txt
+  125938 total
+58bb15df4489a37a5912a09587d4051176309fed07119530066438bb9e2b2711  after/plant_state.tsv
+5d1268706f3a4c93896945f8d786e385dff60359b228a93b3ad101b5ef83afbc  after/published_refinery.txt
+58bb15df4489a37a5912a09587d4051176309fed07119530066438bb9e2b2711  before/plant_state.tsv
+2db938a0523cac4591b1b16f8cac4a739f2412c33e9b335e3fb9a99820a1527d  before/published_refinery.txt
+OUT/work_old_programs/before/published_refinery.txt OUT/work_old_programs/after/published_refinery.txt differ: char 522, line 5
+# exit: 1
+
+# second comparison: the program prints the seconds each unit took, and they differ between any two runs. Without those lines:
+before/published_refinery.txt: 13 lines with seconds left out, 94 compared, sha256 cda94809f56b636357defea8800c3bbea9a1b76da9efeffacd9d568a10fd1b9c
+before/published_refinery_again.txt: 13 lines with seconds left out, 94 compared, sha256 cda94809f56b636357defea8800c3bbea9a1b76da9efeffacd9d568a10fd1b9c
+after/published_refinery.txt: 13 lines with seconds left out, 94 compared, sha256 cda94809f56b636357defea8800c3bbea9a1b76da9efeffacd9d568a10fd1b9c
+# exit of comparing two runs of the parent's program, with the seconds: 1
+# exit of comparing the parent's program with this commit's, without the seconds: 0
+# exit of comparing the two state files, every byte: 0

@@ -1,0 +1,76 @@
+# command: scripts/e2e/rc_33_crude_refinery.sh OUT
+# revision: b66a9b9737e8d6f2f542b7c2ed0b4b7c449c8767; host: aarch64-apple-darwin
+1 example ok
+    {"feed":"crude","t_h":637.4999999996949,"hydrogen_kmol_h":0}
+    {"feed":"tower steam","t_h":6.73000000000566,"hydrogen_kmol_h":0}
+    {"feed":"natural gas and steam","t_h":12.0733660017,"hydrogen_kmol_h":2.1879}
+    {"feed":"furnace gas","t_h":0.181706845126434,"hydrogen_kmol_h":0.158645433}
+    {"feed":"air","t_h":27.0677466197525,"hydrogen_kmol_h":0}
+    {"product":"crude unit gas","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"light naphtha","t_h":10.09842166488004,"hydrogen_kmol_h":0}
+    {"product":"kerosene","t_h":47.14011122687937,"hydrogen_kmol_h":0}
+    {"product":"residue","t_h":416.1244984215449,"hydrogen_kmol_h":0}
+    {"product":"tower water","t_h":6.73000000000566,"hydrogen_kmol_h":0}
+    {"product":"fuel gas","t_h":1.32253451809169,"hydrogen_kmol_h":20.730535365}
+    {"product":"LPG","t_h":8.696666376627945,"hydrogen_kmol_h":1.003590693}
+    {"product":"light reformate","t_h":18.324744996652022,"hydrogen_kmol_h":0}
+    {"product":"heavy reformate","t_h":22.62440583350975,"hydrogen_kmol_h":0}
+    {"product":"condensate","t_h":5.573380382679839,"hydrogen_kmol_h":0}
+    {"product":"tail gas","t_h":2.042918669060801,"hydrogen_kmol_h":63.727974919}
+    {"product":"hydrogen","t_h":1.561680159932574,"hydrogen_kmol_h":771.538483736}
+    {"product":"unused source","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"second unused source","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"diesel","t_h":109.56357340957457,"hydrogen_kmol_h":0}
+    {"product":"acid gas","t_h":0.633940718159,"hydrogen_kmol_h":0}
+    {"product":"flue gas","t_h":33.11594308868123,"hydrogen_kmol_h":0.000000001}
+    lane=synthetic gate_eligible=false
+2 second  ok
+    567 rows, largest difference 0.0e+00 of the value
+3 test    ok
+    running 6 tests
+    also apart reactors: at most 2.65e-4 degC at HYDROTREATER outlet, 5.3e-4 of what is allowed, 5 numbers
+    also apart sizes: at most 1.85e-3 kg/m3 at HYDROTREATER density, 2.2e-3 of what is allowed, 5 numbers
+    also apart stages: at most 5.30e-5 degC at STABILIZER/stage.14 temperature, 5.3e-4 of what is allowed, 109 numbers
+    also apart streams: at most 1.27e-1 kg/h at TOWER.5 cut_7, 6.3e-3 of what is allowed, 446 numbers
+    also apart sulfur left: at most 1.07e-1 ppmw at HYDROTREATER sulfur_out, 5.7e-3 of what is allowed, 2 numbers
+    verdict second_calculation holds 567 numbers
+    ok
+    test every_element_and_every_joule_of_the_whole_site_closes ... also atoms C 45827526405147000 nmol in, as many out
+    also atoms H 78988465509074000 nmol in, as many out
+    also atoms S 305043948846000 nmol in, as many out
+    also atoms N 1625933789116000 nmol in, as many out
+    also atoms O 1309073254376000 nmol in, as many out
+    verdict books hold every element to the count, heat to 0 J
+    also in crude: 637.50 t/h
+    also in tower steam: 6.73 t/h
+    also in natural gas and steam: 12.07 t/h
+    also in furnace gas: 0.18 t/h
+    also in air: 27.07 t/h
+    also out crude unit gas: 0.00 t/h
+    also out light naphtha: 10.10 t/h
+    also out kerosene: 47.14 t/h
+    also out residue: 416.12 t/h
+    also out tower water: 6.73 t/h
+    also out fuel gas: 1.32 t/h
+    also out LPG: 8.70 t/h
+    also out light reformate: 18.32 t/h
+    also out heavy reformate: 22.62 t/h
+    also out condensate: 5.57 t/h
+    also out tail gas: 2.04 t/h
+    also out hydrogen: 1.56 t/h
+    also out unused source: 0.00 t/h
+    also out second unused source: 0.00 t/h
+    also out diesel: 109.56 t/h
+    also out acid gas: 0.63 t/h
+    also out flue gas: 33.12 t/h
+    ok
+    test naphtha_in_the_oil_passes_the_bed ... ok
+    test sizes_follow_the_plants_space_velocities ... also gas_to_oil 163.0 Nm3/m3, 163 at the plant
+    also bed inlet 345.0 C, outlet 353.9 C, 1857.2 ppm of sulfur left
+    ok
+    test the_plants_own_sulfur_range_refuses_leona ... verdict refusal holds code Some(106) at 7386 ppm where the plant's runs began with 12600 to 14400
+    ok
+    test traces_of_the_heavy_cuts_go_with_the_kerosene ... also heavy_cuts_in_the_naphtha 46.2 g/h go with the kerosene
+    ok
+    test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.61s
+# exit: 0
