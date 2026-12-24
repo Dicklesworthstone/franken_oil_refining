@@ -40,6 +40,7 @@ Three rules go with the levels:
 |---|---|---|---|
 | Delayed coker | 2 | The University of Tulsa correlation of 2002. It returns its authors' predictions within 0.1 wt% and misses their three refineries by 1.1 to 1.4 wt% on average. Those refineries set its industrial factors. For one of them the report prints a drum pressure of 35 to 50 psig, and 40 was picked because it returns the authors' result. A fourth refinery ran at a higher pressure than the correlation covers and is left out. Two residues in another pilot plant, foretold, come out within 2.5 wt% of the feed where 3 were allowed. A textbook's rule misses by 3.8, but a copy of the authors' nearest refinery by 1.8, so this is no level 3 | A term for recycle, and more cokers |
 | Delayed coker, its sulfur | 1 | The average of eight residues in the pilot coker of the same university: 31 / 39 / 31 in 100 of the sulfur in coke, liquid and gas. They scatter about it by 10 / 6 / 6, so a unit shows a range. No law foretells one residue. A line in the carbon residue missed four new ones by 13.7 where 5 were allowed, and the lines of 2002, which FORL had before, miss six by 12.2 (RC-33.56) | Something measured on the feed that orders the residues, such as the kinds of its sulfur |
+| Delayed coker in the network | 1 | The yields and the average sulfur above, with the coke and the gas that the same eight residues made, and the liquids get what is left of every element. The books close to the count. The hydrogen in the liquids, foretold for a new residue, came out 0.85 wt% too low where 0.5 was allowed, and it is too low in four runs of another pilot plant as well. Multiplying the feed's hydrogen by 1.22 is a better guess (RC-33.57, below) | A coker whose gas, coke and liquids were all analyzed for hydrogen |
 | Steam methane reformer | 2 | Equilibrium from FrankenSim's gas data. The reformer card and the Gibbs solver agree within 0.02 mol%. A working ammonia plant is 20 K short of equilibrium | A second plant, to see whether 20 K holds |
 | Steam reformer, tubes | 3 | Published kinetics, film and pressure drop, FrankenSim's gas properties, and diffusion inside the catalyst solved. SciPy gives the same outlet. Nothing is fitted. At the same ammonia plant the tubes take up 94 MW where a balance over the plant's own analyses gives 82, and the gas leaves 24 K too hot. When the plant cooled its walls by 20 K its outlet fell by 19.5 K, the model's by 19.6. That is a weak test: "it falls as much as the wall" is only 0.5 K off. The rate law is used above the temperatures and pressures it was measured at | A plant that prints the wall temperature along the tube |
 | Shift beds | 2 | Three beds in a row with a cooler before each. In a bed carbon monoxide and steam come to rest with carbon dioxide and hydrogen, by FrankenSim's gas data, and no heat leaves it. Nothing is fitted. In the gas of a design study by NETL they convert 98.5% of the carbon monoxide, where NETL prints 97.2%, and leave 0.247 steam for each dry gas, where it prints 0.25 (RC-33.32). NETL's figures come from a simulation and not from a plant. A real catalyst stops short of rest, and the model has no size of a bed | A plant that prints its gas before and after the beds |
@@ -60,7 +61,7 @@ Three rules go with the levels:
 | Crude above the end of its assay | 2 | Riazi's distribution, fitted to the part of a crude's boiling curve that was measured, foretells the rest. Over 37 crudes whose last cuts were hidden it misses the weight that boils below 550 °C by 5.7 in 100 when it knows the curve up to 360 °C, and by 3.0 when it knows it up to 490 °C. Allowed were 3 and 1. The average of the other crudes misses by 5.7 and 2.1. One crude, foretold before its residue was read, holds within 0.8 vol%, on a single point (RC-33.52, below) | Crudes distilled beyond 550 °C |
 | Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
 | Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
-| Refinery from crude | 1 | One crude through both towers, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both, and units that crack the vacuum tower's products |
+| Refinery from crude | 1 | One crude through both towers, coker, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both, and a cracker for the vacuum gas oils |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -909,7 +910,7 @@ the forecast was posted before the yields were. Only the sulfur of the coke had 
 - **The coke's sulfur came out well by luck.** It is 8 in 100 off, but its share is too small and so is the coke, and the two cancel.
 - **The report mislabels a letter.** Under its table for the sulfur (p. 111) it calls the third variable the feed's sulfur in wt%. With that the liquid would hold more sulfur than the feed. As the space velocity, which stands
   in the same place in its table for the yields, all shares are possible and lie where its charts draw them. A test shows both.
-- **What a coker behind Leona's residue may take from here.** The yields, with an error of about 3 wt% of the feed. The sulfur comes from the next section. The range that stood here, from the report's two feeds and these two runs, did not
+- **What the coker behind Leona's residue takes from here.** The yields, with an error of about 3 wt% of the feed. The sulfur comes from the next section. The range that stood here, from the report's two feeds and these two runs, did not
   hold, and the library no longer has the lines of 2002. `tests/coker_law` keeps them for the tests that say by how much they fail.
 - **What the runs are not.** They stand in the patent as the worse way of working, two runs of one pilot plant. Whether its pressure is counted from vacuum is not said. Read that way, the yields would miss by 4.9.
 
@@ -948,6 +949,51 @@ were read: a straight line in the feed's carbon residue, through the two residue
   them. It is one pilot plant.
 
 `cargo test --locked -p forl-flowsheet --test coker_residues -- --nocapture` prints every number, and `scripts/e2e/rc_33_coker_residues.sh OUT` runs both calculations.
+
+### A coker behind Leona's vacuum residue, and the hydrogen in its liquids
+
+The refinery's heaviest product was a residue that no unit took. Since RC-33.57 a delayed coker takes it. Its furnace and its drums run like those of refinery 1 in the [Tulsa report of 2002](https://www.osti.gov/servlets/purl/807578), at
+925 °F and 20 psig. `forl_flowsheet::coker` divides the feed element by element:
+
+- **Coke** gets the weight that the law of 2002 gives, the parts of sulfur and nitrogen and the proportion of hydrogen to carbon of the last section, and all nickel and vanadium.
+- **Gas** gets its weight by the same law, the average composition of those eight residues, and its part of the sulfur as hydrogen sulfide.
+- **Naphtha and gas oil** get what is left. So nothing is lost, and how much hydrogen they hold follows from everything else.
+
+That last point can be tested. Two charts of the [final report](https://www.osti.gov/servlets/purl/889503) show how heavy and how dense five cuts of Chevron's liquids were. A law of the
+[National Bureau of Standards](https://nvlpubs.nist.gov/nistpubs/Legacy/MP/nbsmiscellaneouspub97.pdf) of 1929 gives an oil's hydrogen from its density. The forecast was posted before the two charts were read.
+
+| Feed | Hydrogen in all liquids by the unit, wt% | By their densities | Difference |
+|---|---|---|---|
+| Chevron, foretold | 11.59 | 12.45 | −0.85 |
+| Chinese patent, residue A | 12.79 | 12.96 | −0.17 |
+| Chinese patent, residue B | 12.41 | 12.79 | −0.38 |
+| Chinese patent, oil A | 11.54 | 12.93 | −1.39 |
+| Chinese patent, oil B | 12.64 | 12.72 | −0.08 |
+
+- **The forecast fails.** The unit leaves Chevron's liquids 0.85 wt% too little hydrogen where 0.5 was allowed. The four runs of the patent, whose numbers were known before, miss by 0.73 as a root mean square. All five are too low.
+- **A simple copy does better.** In the patent's runs the liquids hold 1.22 times the hydrogen of the feed. For Chevron that misses by 0.21. It closes no books: what it adds to the liquids is missing in coke or gas.
+  The feed's own content as a guess misses by 2.42.
+- **Why it is too low is not known.** The analysis of Chevron's residue adds up to 97.9 and may miss hydrogen. The average gas holds 17 to 18 wt% of hydrogen, which is much. And the law of 1929 was set on oils that had not been cracked.
+  Nothing here tells the three apart.
+
+What the coker makes of Leona's vacuum residue:
+
+| Product | t/h | Hydrogen, wt% | Sulfur, wt% | Nitrogen, wt% |
+|---|---|---|---|---|
+| Coke | 54.1 | 3.4 | 3.09 | 1.07 |
+| Gas | 17.4 | 18.1 | 9.58 | 0.00 |
+| Naphtha | 29.0 | 14.4 | 0.24 | 0.13 |
+| Gas oil | 94.9 | 11.9 | 2.15 | 1.14 |
+
+- **Level 1.** The books close: every atom of the seven elements, to the count, and the heat to 0 J. A second calculation in Python agrees within 0.001 on 92 numbers. Nobody coked this residue.
+- **The coke is a fuel, not an anode.** It holds 3.1 wt% of sulfur, 1,478 ppm of vanadium and 411 of nickel. All metals go into it. The assay gives them, and the coke's weight comes from the law.
+- **The sulfur has the scatter of the last section.** The coke may hold 10 in 100 of the feed's sulfur more or less, the liquids and the gas 6.
+- **Two liquids.** The report's law splits them into naphtha and gas oil. Their densities are the averages of the patent's four runs, and each gets the hydrogen that an oil of that density holds. Then both are moved alike, by 0.51 wt% down, until all of it is
+  given out. The naphtha holds 0.111 times the sulfur content of the oil behind it, as in those runs. Nitrogen is divided like sulfur, because its split was measured nowhere.
+- **The heat is one small number.** The unit takes up 3.6 MW between the cold residue and the cooled products. Furnace, drums and coolers are not apart. It is a small difference between large heats of combustion, and nothing has held it against a plant.
+- **What is not there:** the drums' clock (`CokerDrumBank` in `forl-unitops` has one), steam in the coil, quench and cutting water, recycle, the fractionator, and any unit for the coker's gas, naphtha and gas oil. They leave the site as they are.
+
+`cargo test --locked -p forl-flowsheet --test coker_unit -- --nocapture` prints every number, and `scripts/e2e/rc_33_coker_unit.sh OUT` runs both calculations.
 
 ### The cracker over 35 dated runs of one plant
 
@@ -1397,10 +1443,11 @@ level.
 ### A refinery that starts from crude
 
 The refinery above buys its naphtha and its diesel, as two plants printed them. `crates/forl-flowsheet/examples/crude_refinery.rs` buys crude (RC-33.51). Leona goes through the tower of
-"A real crude in the network's components", and what the tower makes of it goes through the same units. Five units are new in front:
+"A real crude in the network's components", and what the tower makes of it goes through the same units. Six units are new in front:
 
 - **The tower** at the plant's cut points.
 - **The vacuum tower** behind it, since RC-33.54, as in "The vacuum tower behind it".
+- **A delayed coker** for the vacuum residue, since RC-33.57, as in "A coker behind Leona's vacuum residue, and the hydrogen in its liquids".
 - **A drum** at the pressure of the tower's top and 38 °C. It joins the tower's gas and naphtha again. All of it condenses. The assay names nothing lighter than butane, so there is no
   gas to keep.
 - **A dehexanizer** with the trays, pressures and reflux ratio of the one in Porvoo. It leaves as much pentane in the reformer's feed as that unit's own plant had, 0.96%.
@@ -1414,7 +1461,9 @@ The refinery above buys its naphtha and its diesel, as two plants printed them. 
 | Kerosene | 47.1 | Straight from the tower |
 | Diesel | 109.6 | Sulfur down from 7,330 to 1,861 ppm |
 | Light and heavy vacuum gas oil | 122.3 and 98.4 | Feed for a cracker, which is not there yet |
-| Vacuum residue | 195.4 | 31 in 100 of the crude. No unit takes it yet |
+| Coke | 54.1 | From 195.4 t/h of vacuum residue, 31 in 100 of the crude |
+| Coker naphtha and gas oil | 29.0 and 94.9 | Need hydrogen before they are fuels. No unit gives it to them yet |
+| Coker gas | 17.4 | With 9.6 wt% of sulfur. No amine unit takes it yet |
 | Hydrogen for sale | 1.56 | After what the hydrotreater takes |
 | Fuel gas, tail gas, acid gas | 1.3, 2.0, 0.6 | |
 
@@ -1442,7 +1491,7 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 - **Sizes.** Every unit has the space velocity of its plant. The reformer so gets 31% of that plant's catalyst, and the hydrotreater a bed of 55.9 m³.
 - **The hydrotreater is used below its data.** Its law was set on an oil with 1.34% sulfur, and refuses Leona's 0.73% with that plant's range. The example widens the range down to what was left at the
   end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
-- **What is not there:** the crude's furnace, its preheat train and desalter, the vacuum tower's furnace and ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and every unit that would crack the vacuum tower's products.
+- **What is not there:** the crude's furnace, its preheat train and desalter, the vacuum tower's furnace and ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), a cracker for the vacuum gas oils, and units for the coker's gas, naphtha and gas oil.
 
 **Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. The state file and the website's scene show that one.
 `crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind.
@@ -1484,7 +1533,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `naphtha_hydrocarbons.tsv` the densities of 54 pure hydrocarbons, `naphtha_forecast.tsv` a forecast as it was posted, `solvents.tsv` the carbon numbers of 43 solvents, `carbon_tiles.tsv` the substances that end the tiles, `carbon_numbers_forecast.tsv` another posted forecast, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast, `coker_runs_forecast.tsv` that for two residues in a pilot coker and `coker_residues_forecast.tsv` that for six in another. `coker_charts.tsv` holds the 1,341 marks of that plant's charts, and 13 values that only a run's sum of 100 gives, labeled `rest`. `air_cooler_runs.tsv` holds the 78 rows of its air cooler, six of them with the fan at rest, and `air_cooler_forecast.tsv` its forecast. `gas_turbine_hours.tsv` holds every tenth hour of a gas turbine's five years and `gas_turbine_forecast.tsv` the forecast for the last two. `cracker_catalyst_forecast.tsv` holds the forecast for Trecate's cracker, and `steam_if97.tsv` the coefficients for steam that IAPWS prints, which only the second calculation uses. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `naphtha_hydrocarbons.tsv` the densities of 54 pure hydrocarbons, `naphtha_forecast.tsv` a forecast as it was posted, `solvents.tsv` the carbon numbers of 43 solvents, `carbon_tiles.tsv` the substances that end the tiles, `carbon_numbers_forecast.tsv` another posted forecast, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast, `coker_runs_forecast.tsv` that for two residues in a pilot coker and `coker_residues_forecast.tsv` that for six in another. `coker_charts.tsv` holds the 1,341 marks of that plant's charts, and 13 values that only a run's sum of 100 gives, labeled `rest`. `coker_cuts.tsv` holds the weights and densities of five cuts of one residue's liquids from two more charts. `air_cooler_runs.tsv` holds the 78 rows of its air cooler, six of them with the fan at rest, and `air_cooler_forecast.tsv` its forecast. `gas_turbine_hours.tsv` holds every tenth hour of a gas turbine's five years and `gas_turbine_forecast.tsv` the forecast for the last two. `cracker_catalyst_forecast.tsv` holds the forecast for Trecate's cracker, and `steam_if97.tsv` the coefficients for steam that IAPWS prints, which only the second calculation uses. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` and `condenser_reference.tsv` were written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
@@ -1582,6 +1631,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 | The cracker card `card:fcc:l1:four-lump@1.0.0` | Removed on 2026-12-22. Its constants were tuned by hand, its riser had one temperature, and its oil always took 1,350 kJ/kg. At the four plant points it made about 10 wt% too much gasoline. That was worked out before it was removed, and no output was kept |
 | The cracker card `card:fcc:l1:four-lump@2.0.0` | Replaced on 2026-12-23 by `@3.0.0`. Its 1 to 5% of excess oxygen counted oxygen beyond what the coke needs. Plants print oxygen as a share of the dry flue gas, and 2.8% on that scale is about 15% beyond the need. The field `excess_o2_frac` now means the plants' figure |
 | The split of a coker's sulfur by the lines of 2002, `coker::sulfur_2002` | Removed from the library on 2026-12-24, the day it came (RC-33.56). It misses two residues of one pilot plant and eight of another, its own two among them. `coker::SULFUR` holds what was measured |
+| The older coker, `DelayedCokerL1Card::solve`, as FORL's only model of what becomes of each element | Superseded on 2026-12-24 by `forl_flowsheet::coker` (RC-33.57). Numbers that no source prints decide there how much carbon and hydrogen each product gets (0.92, 0.78, 0.84 and 0.86, and 3.0 and 1.65 atoms of hydrogen per carbon). Its naphtha from Leona's residue holds 1.96 wt% of sulfur where the new unit gives 0.24. The yields are the same law in both. The card stays, because the parcel ledger, the slate examples and the plan's C0 chain run on it |
 | Hydrogen, sulfur and nitrogen in the coke, 0.55, 0.45 and 0.60, in `CokeCompositionCard` | Replaced on 2026-12-24 by published averages, 0.435, 0.307 and 0.342 (RC-33.56). The older three had no source |
 | The coker's decoking methane, `subpart_y_decoking_ch4_tonnes` | Removed on 2026-12-22. It was the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. `coker::decoking` holds the equations in force, about 18 times more methane for a 26 by 90 ft drum (`evidence/RC-33.1/NOTES.md`) |
 | `ReformerCard`, `SmrCard`, the hydrotreater's one-temperature kernel, `AmineCard` and `AmineRegeneratorCard` in a network | Superseded on 2026-12-22 by `network::published`. The older kernels stay, because some 20 tests and examples check the network's bookkeeping with them. Their constants come from the caller and describe no plant (level 0) |
@@ -1599,7 +1649,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-24 the unit models held 404 published numbers, 84 fitted (46 of
+tolerances). `--list invented` prints the places. On 2026-12-24 the unit models held 417 published numbers, 84 fitted (46 of
 them the shape of the cuts' densities from 37 crudes) and 88 invented:
 
 | Where | Invented | What they are |

@@ -9,8 +9,9 @@
 //! Enthalpies are per mole and include the heat of formation from the elements at 298.15 K, so a reaction's heat is the
 //! difference between what leaves and what enters.
 //!
-//! - Gases: FrankenSim's 53 species ([`GasData::record`]), the naphtha lumps ([`crate::naphtha`]), hydrogen sulfide and sulfur
-//!   dioxide. FrankenSim's gas data lack the last two.
+//! - Gases: FrankenSim's 53 species ([`GasData::record`]), the naphtha lumps ([`crate::naphtha`]), hydrogen sulfide, sulfur
+//!   dioxide and propylene. FrankenSim's gas data lack the last three.
+//! - Graphite, for coke.
 //! - Liquids: water, benzene, toluene, heptane and octane. A lump between or above them continues the step from heptane to
 //!   octane, one CH2 group. A naphthene boils off with the heat of its aromatic.
 //! - What burns: [`bound_in_fuel`] gives an oil cut its heat of formation from its carbon, hydrogen and sulfur alone.
@@ -223,6 +224,70 @@ pub fn hydrogen_sulfide() -> HeatRecord {
                 -2.169695700e-11,
                 9.318163070e-16,
                 2.908696214e4,
+            ],
+        }),
+    }
+}
+
+/// Propylene gas, 300 to 6000 K (Chao 1975).
+pub fn propylene() -> HeatRecord {
+    HeatRecord {
+        first: Span {
+            range_k: [300.0, 1000.0],
+            terms: [
+                -1.912462174e5,
+                3.542074240e3,
+                -2.114878626e1,
+                8.901484790e-2,
+                -1.001429154e-4,
+                6.267959390e-8,
+                -1.637870781e-11,
+                -1.529961824e4,
+            ],
+        },
+        second: Some(Span {
+            range_k: [1000.0, 6000.0],
+            terms: [
+                5.017620340e6,
+                -2.086084035e4,
+                3.644156340e1,
+                -3.881191170e-3,
+                7.278677190e-7,
+                -7.321204500e-11,
+                3.052176369e-15,
+                1.261245355e5,
+            ],
+        }),
+    }
+}
+
+/// Graphite, 300 to 2000 K. The nearest published record to a coke's.
+pub fn graphite() -> HeatRecord {
+    HeatRecord {
+        first: Span {
+            range_k: [300.0, 600.0],
+            terms: [
+                1.132856760e5,
+                -1.980421677e3,
+                1.365384188e1,
+                -4.636096440e-2,
+                1.021333011e-4,
+                -1.082893179e-7,
+                4.472258860e-11,
+                8.943859760e3,
+            ],
+        },
+        second: Some(Span {
+            range_k: [600.0, 2000.0],
+            terms: [
+                3.356004410e5,
+                -2.596528368e3,
+                6.948841910,
+                -3.484836090e-3,
+                1.844192445e-6,
+                -5.055205960e-10,
+                5.750639010e-14,
+                1.398412456e4,
             ],
         }),
     }

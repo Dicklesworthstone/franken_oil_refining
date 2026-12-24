@@ -1,5 +1,5 @@
-//! A refinery that starts from crude: Leona through the crude tower and the vacuum tower, and what they make of it through the units of
-//! `published_refinery.rs` (RC-33.51, RC-33.54).
+//! A refinery that starts from crude: Leona through the crude tower, the vacuum tower and a coker, and what the towers make of it through the units of
+//! `published_refinery.rs` (RC-33.51, RC-33.54, RC-33.57).
 //!
 //! ```text
 //!                 ┌─► gas ──────┐
@@ -8,7 +8,8 @@
 //!                 │                             └─► reformer and all behind it ─► LPG, reformates, hydrogen
 //!                 ├─► kerosene
 //!                 ├─► light diesel, diesel, gas oil ─► hydrotreater and all behind it ─► clean diesel
-//!                 └─► residue, steam ─► vacuum tower ─► light and heavy vacuum gas oil, vacuum residue
+//!                 └─► residue, steam ─► vacuum tower ─► light and heavy vacuum gas oil
+//!                                             └─► vacuum residue ─► coker ─► coke, gas, naphtha, gas oil
 //! ```
 //!
 //! `published_refinery.rs` buys the naphtha and the diesel that two plants printed, and its units are held against those plants. Here the same units get what
@@ -26,7 +27,10 @@
 //! - **The vacuum tower** is Luján de Cuyo's (Hanson and Martin 2002) with its flash zone, its steam and its cut points: `forl_flowsheet::crude_tower` once
 //!   more, with what the crude tower leaves in each slice of its residue. Leona's assay ends below its last cut point. How the residue is divided stands in
 //!   `leona`. Oil that would leave with the gas goes to the light gas oil, and no oil cracks.
-//! - The furnaces of both towers, the desalter, a preheat train and the ejectors are not here, nor any unit for the vacuum tower's products.
+//! - **The coker** runs like the first of the refineries that the University of Tulsa prints: 925 °F at the furnace's outlet and 20 psig in the drums. Its
+//!   yields, its coke and its gas are what the university measured, and its liquids get what is left: `forl_flowsheet::coker`.
+//! - The furnaces of both towers, the desalter, a preheat train and the ejectors are not here, nor any unit for the vacuum gas oils and for what the coker
+//!   makes.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
@@ -40,6 +44,8 @@ pub mod refinery;
 #[path = "../../forl-unitops/tests/vacuum/mod.rs"]
 pub mod vacuum;
 
+use forl_flowsheet::coker::GRAVITY;
+use forl_flowsheet::coker::kernel::{CokerKernel, CokerOperation, CokerRun, Makes};
 use forl_flowsheet::crude_tower::{CrudeOperation, CrudeRun, CrudeTowerKernel, Known};
 use forl_flowsheet::drum::Drum;
 use forl_flowsheet::drum::kernel::DrumKernel;
@@ -55,11 +61,12 @@ use forl_flowsheet::network::{
 use forl_flowsheet::oils::{Books, Oils};
 use forl_flowsheet::{FlowsheetResult, Port, RunError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
+use forl_thermo_bridge::records::{HeatRecord, graphite, propylene};
 use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3};
 use forl_unitops::crude::tower::Tower;
 use refinery::{
-    Basis, Case, DIESEL, ExampleError, H2, HOUR, Kernels, Outcome, SULFUR_PPMW, Site, Units, WATER,
-    Wiring, bed_operation, id, joints, kmol, plant, port, run_on, settle,
+    Basis, Case, DIESEL, ExampleError, H2, H2S, HOUR, Kernels, More, Outcome, SULFUR_PPMW, Site,
+    Units, WATER, Wiring, bed_operation, id, joints, kmol, plant, port, run_on, settle,
 };
 use std::collections::BTreeMap;
 use std::time::Instant;
@@ -70,7 +77,7 @@ const AMINE_TRAINS: f64 = 2.0;
 const CRUDE_K: f64 = 303.15;
 
 /// As in `published_refinery.rs`: outlet, inlet, and whether the solver guesses it. The last two lead into the loops.
-pub const LINKS: [(&str, usize, &str, usize, bool); 9] = [
+pub const LINKS: [(&str, usize, &str, usize, bool); 10] = [
     ("TOWER", 0, "OVERHEAD", 0, false),
     ("TOWER", 1, "OVERHEAD", 1, false),
     ("OVERHEAD", 0, "DEHEXANIZER", 0, false),
@@ -78,6 +85,7 @@ pub const LINKS: [(&str, usize, &str, usize, bool); 9] = [
     ("TOWER", 4, "DIESELS", 1, false),
     ("TOWER", 5, "DIESELS", 2, false),
     ("TOWER", 6, "VACUUM", 0, false),
+    ("VACUUM", 4, "COKER", 0, false),
     ("DEHEXANIZER", 0, "NAPHTHA", 0, false),
     ("DIESELS", 0, "HYDROTREATER", 0, false),
 ];
@@ -89,7 +97,7 @@ pub const FEEDS: [(&str, &str, usize); 3] = [
 ];
 
 /// The network knows no gas as heavy as the vacuum tower's oils, so its first two stay empty.
-pub const PRODUCTS: [(&str, &str, usize); 10] = [
+pub const PRODUCTS: [(&str, &str, usize); 13] = [
     ("crude unit gas", "OVERHEAD", 1),
     ("light naphtha", "DEHEXANIZER", 1),
     ("kerosene", "TOWER", 2),
@@ -98,8 +106,11 @@ pub const PRODUCTS: [(&str, &str, usize); 10] = [
     ("vacuum naphtha", "VACUUM", 1),
     ("light vacuum gas oil", "VACUUM", 2),
     ("heavy vacuum gas oil", "VACUUM", 3),
-    ("vacuum residue", "VACUUM", 4),
     ("vacuum water", "VACUUM", 5),
+    ("coke", "COKER", 0),
+    ("coker gas", "COKER", 1),
+    ("coker naphtha", "COKER", 2),
+    ("coker gas oil", "COKER", 3),
 ];
 
 const WIRING: Wiring = Wiring {
@@ -116,6 +127,35 @@ pub fn heavy(number: usize) -> ComponentIx {
     ComponentIx(DIESEL.0 + (number - leona::HEAVY.start()) as u32)
 }
 
+/// What the coker makes stands behind Leona's cuts: three that only their elements describe, and propylene for all olefins.
+pub fn makes() -> Makes {
+    let behind = heavy(leona::HEAVY.end() + 1).0;
+    let [coke, naphtha, gas_oil, propylene] = [0, 1, 2, 3].map(|n| ComponentIx(behind + n));
+    let paraffin = |n| lump(Lump::Paraffin(n));
+    let [methane, ethane, propane] = [1, 2, 3].map(paraffin);
+    let [butane, pentane, hexane] = [4, 5, 6].map(paraffin);
+    Makes {
+        coke,
+        naphtha,
+        gas_oil,
+        gases: [
+            H2, methane, ethane, propane, butane, pentane, hexane, propylene,
+        ],
+        hydrogen_sulfide: H2S,
+    }
+}
+
+/// Graphite's heat capacity as a line between 300 and 700 K, per 8.314 kg like the oils'.
+fn coke_heat() -> HeatRecord {
+    let [low, high] = [300.0, 700.0];
+    let per_kg = |kelvin| graphite().heat_capacity(kelvin).unwrap() / 0.012_011;
+    let slope = (per_kg(high) - per_kg(low)) / (high - low);
+    HeatRecord::line(per_kg(low) - slope * low, slope, [low, high]).unwrap()
+}
+
+/// Where the middle of the coker's naphtha boils, between the 113 and 400 °F of the University of Tulsa's cut, and that of the oil behind it, at 700 °F.
+const COKER_LIQUIDS_C: [f64; 2] = [125.0, 371.0];
+
 pub fn basis() -> Basis {
     let cuts = leona::cuts();
     let oils = leona::HEAVY.map(|number| {
@@ -126,7 +166,16 @@ pub fn basis() -> Basis {
             leona::heat_record(cut.gravity, boils_c),
         )
     });
-    Basis::with_oils("crude-refinery", b"leona-v1", oils.collect())
+    let [naphtha, gas_oil] = [0, 1].map(|i| leona::heat_record(GRAVITY[i], COKER_LIQUIDS_C[i]));
+    let more = More {
+        oils: vec![
+            ("coke".into(), coke_heat()),
+            ("coker-naphtha".into(), naphtha),
+            ("coker-gas-oil".into(), gas_oil),
+        ],
+        gases: vec![("C3H6".into(), vec![(1, 6), (6, 3)], propylene())],
+    };
+    Basis::with_more("crude-refinery", b"leona-v2", oils.collect(), more)
 }
 
 /// An hour of all steam that a tower and its strippers take.
@@ -170,11 +219,48 @@ fn operation(tower: Tower) -> CrudeOperation {
     }
 }
 
-/// The crude tower and the vacuum tower behind it, what comes to them from outside, and what each did.
+/// The crude tower and the vacuum tower behind it, what comes to them from outside, and what each did. Then the coker, which gets the last residue.
 pub struct Towers<'a> {
     pub kernels: [CrudeTowerKernel<'a>; 2],
     pub feeds: BTreeMap<Port, ProcessStream>,
     pub runs: [CrudeRun; 2],
+    pub coker: CokerKernel<'a>,
+}
+
+/// Carbon residue of a stream of Leona's cuts, wt%. It adds up by weight, and no stream tells it.
+pub fn carbon_residue(basis: &Basis, stream: &ProcessStream) -> f64 {
+    let masses = stream
+        .inventory
+        .cut_masses_fg(&basis.layout, &basis.weights)
+        .unwrap();
+    let cuts = leona::cuts();
+    let there = leona::HEAVY.map(|number| {
+        let femtograms = masses.get(&heavy(number)).copied().unwrap_or(0);
+        femtograms as f64 * cuts[number].holds[4]
+    });
+    there.sum::<f64>() / masses.values().sum::<i128>() as f64
+}
+
+/// A delayed coker for a residue of Leona, run like refinery 1 of the University of Tulsa's report.
+pub fn coker<'a>(basis: &'a Basis, feed: &ProcessStream) -> Result<CokerKernel<'a>, ModelError> {
+    let of = |quantity: &str| plant::plant("coker/tulsa-refinery-1", quantity);
+    let operation = CokerOperation {
+        carbon_residue: carbon_residue(basis, feed),
+        outlet_k: (of("drum_temperature_100F_below_feed") + 100.0 - 32.0) / 1.8 + 273.15,
+        // 20 psig in bar.
+        drum_barg: 20.0 * 0.068_947_572_931_683_6,
+        cooled_k: joints::COOLED_K,
+        pascal: 1e5,
+    };
+    let (weights, caloric) = (&basis.weights, &basis.caloric);
+    CokerKernel::new(
+        &basis.card("coker:l1"),
+        &basis.layout,
+        makes(),
+        operation,
+        weights,
+        caloric,
+    )
 }
 
 /// The vacuum tower is built from the crude tower's run, which knows where each component of the residue still boils.
@@ -198,6 +284,7 @@ pub fn towers(basis: &Basis) -> Result<Towers<'_>, ModelError> {
         steam(basis, second.operation()),
     ];
     let vacuum = second.evaluate_with_report(layout, &below, &[])?;
+    let coker = coker(basis, &vacuum.output.outlets[4])?;
     let [crude, tower_steam] = inlets;
     let [_, vacuum_steam] = below;
     Ok(Towers {
@@ -208,6 +295,7 @@ pub fn towers(basis: &Basis) -> Result<Towers<'_>, ModelError> {
             (port("VACUUM", 1), vacuum_steam),
         ]),
         runs: [run, vacuum],
+        coker,
     })
 }
 
@@ -262,13 +350,18 @@ type Published<K> = MapError<K, fn(ModelError) -> ExampleError>;
 pub struct Front<'a> {
     pub tower: Published<CrudeTowerKernel<'a>>,
     pub vacuum: Published<CrudeTowerKernel<'a>>,
+    pub coker: Published<CokerKernel<'a>>,
     pub overhead: Published<DrumKernel<'a>>,
     pub dehexanizer: Published<ColumnKernel<'a>>,
     diesels: MapError<Mixer, fn(forl_flowsheet::network::NetworkKernelError) -> ExampleError>,
 }
 
 impl<'a> Front<'a> {
-    pub fn new(basis: &'a Basis, [tower, vacuum]: [CrudeTowerKernel<'a>; 2]) -> Self {
+    pub fn new(
+        basis: &'a Basis,
+        [tower, vacuum]: [CrudeTowerKernel<'a>; 2],
+        coker: CokerKernel<'a>,
+    ) -> Self {
         let (weights, caloric) = (&basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
         let top_pa = tower.operation().tower.top_pa;
@@ -293,6 +386,7 @@ impl<'a> Front<'a> {
         Self {
             tower: MapError::new(tower, model),
             vacuum: MapError::new(vacuum, model),
+            coker: MapError::new(coker, model),
             overhead: MapError::new(drum.unwrap(), model),
             dehexanizer: MapError::new(column.unwrap(), model),
             diesels: MapError::new(mixer.unwrap(), ExampleError::Network),
@@ -303,6 +397,7 @@ impl<'a> Front<'a> {
         BTreeMap::from([
             (id("TOWER"), &self.tower as _),
             (id("VACUUM"), &self.vacuum as _),
+            (id("COKER"), &self.coker as _),
             (id("OVERHEAD"), &self.overhead as _),
             (id("DEHEXANIZER"), &self.dehexanizer as _),
             (id("DIESELS"), &self.diesels as _),
@@ -373,7 +468,7 @@ fn site(basis: &Basis, naphtha: &ProcessStream, oil: &ProcessStream, m3_h: f64) 
 /// The whole refinery in one hour.
 pub struct Whole<'a> {
     pub front: Front<'a>,
-    /// Both towers, drum, dehexanizer and mixer.
+    /// Both towers, coker, drum, dehexanizer and mixer.
     pub first: FlowsheetResult,
     /// The two towers once more, with what their stages and products hold.
     pub tower: CrudeRun,
@@ -438,7 +533,7 @@ pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
         source: ExampleError::Model(error),
     })?;
     let (feeds, [tower, vacuum]) = (towers.feeds, towers.runs);
-    let front = Front::new(basis, towers.kernels);
+    let front = Front::new(basis, towers.kernels, towers.coker);
     let nothing = refinery::nothing();
     let first = settle(basis, WIRING, &front.kernels(), &feeds, &nothing, &case)?;
     let naphtha = &first.units[&id("DEHEXANIZER")].outlets[0];
@@ -486,6 +581,7 @@ pub fn report(basis: &Basis, whole: &Whole<'_>) -> Vec<refinery::Line> {
         seconds: 0.0,
     }];
     lines.push(vacuum_line(basis, whole));
+    lines.push(coker_line(basis, whole));
     let start = Instant::now();
     let inlets = whole.inlets("OVERHEAD");
     let drum = whole.front.overhead.inner();
@@ -586,6 +682,56 @@ fn vacuum_line(basis: &Basis, whole: &Whole<'_>) -> refinery::Line {
             ("heavy_gas_oil_nitrogen_ppmw", 1e6 * part(7, 14.007)),
             ("heavy_gas_oil_vanadium_ppmw", 1e6 * part(23, 50.942)),
             ("heavy_gas_oil_nickel_ppmw", 1e6 * part(28, 58.693)),
+        ],
+        seconds: 0.0,
+    }
+}
+
+/// The coker once more, with what it makes of each element.
+pub fn coked(basis: &Basis, whole: &Whole<'_>) -> CokerRun {
+    let kernel = whole.front.coker.inner();
+    let feed = whole.inlets("COKER");
+    kernel
+        .evaluate_with_report(&basis.layout, &feed, &[])
+        .unwrap()
+}
+
+/// Wt% of an element in a stream. `grams` in a mole of it.
+pub fn percent(basis: &Basis, stream: &ProcessStream, z: usize, grams: f64) -> f64 {
+    let elements = stream.inventory.elements(&basis.layout).unwrap();
+    // Nanomoles to tonnes.
+    100.0 * elements.atoms_nmol[z] as f64 / 1e15 * grams / tonnes(basis, stream)
+}
+
+fn coker_line(basis: &Basis, whole: &Whole<'_>) -> refinery::Line {
+    let run = coked(basis, whole);
+    let [coke, gas, naphtha, gas_oil] = &run.output.outlets[..] else {
+        unreachable!("a coker makes four products");
+    };
+    let operation = whole.front.coker.inner().operation();
+    let hydrogen = |stream| percent(basis, stream, 1, 1.008);
+    let sulfur = |stream| percent(basis, stream, 16, 32.06);
+    refinery::Line {
+        unit: "COKER",
+        model: "the delayed coker of docs/twin.md in the network's components",
+        level: 1,
+        values: vec![
+            ("feed_carbon_residue_wt_percent", operation.carbon_residue),
+            ("coke_t_h", tonnes(basis, coke)),
+            ("gas_t_h", tonnes(basis, gas)),
+            ("naphtha_t_h", tonnes(basis, naphtha)),
+            ("gas_oil_t_h", tonnes(basis, gas_oil)),
+            ("coke_sulfur_wt_percent", sulfur(coke)),
+            ("coke_vanadium_ppmw", 1e4 * percent(basis, coke, 23, 50.942)),
+            ("naphtha_hydrogen_wt_percent", hydrogen(naphtha)),
+            ("naphtha_sulfur_wt_percent", sulfur(naphtha)),
+            ("gas_oil_hydrogen_wt_percent", hydrogen(gas_oil)),
+            ("gas_oil_sulfur_wt_percent", sulfur(gas_oil)),
+            (
+                "hydrogen_beyond_oils_of_their_density_wt_percent",
+                run.products.shift,
+            ),
+            ("heat_mw", run.output.heat_into_unit_j as f64 / 3600.0 / 1e6),
         ],
         seconds: 0.0,
     }

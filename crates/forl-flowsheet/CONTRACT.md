@@ -635,11 +635,29 @@ It has no fitted number. `scripts/plant/coker_runs_reference.py` and `scripts/pl
     cargo test --locked -p forl-flowsheet --test coker_residues -- --nocapture
     scripts/e2e/rc_33_coker_residues.sh OUT
 
+## A delayed coker in the network (RC-33.57)
+
+`coker::divide` divides a residue, element by element, into coke, gas, naphtha and gas oil. `coker::kernel::CokerKernel` is the same as a unit of the network: one inlet, four outlets, whole micromoles.
+
+- **What it promises.** Carbon, hydrogen, sulfur, nitrogen, nickel and vanadium leave to the count, and the network can replay every step: each reaction makes one unit of an account out of the gas oil's atoms. The yields are
+  `forl_unitops::coker::volk_2002_yields`, coke and gas are the averages of eight residues, and the liquids get the rest.
+- **What it does not promise.** The hydrogen in the liquids. Foretold for a new residue it was 0.85 wt% too low where 0.5 was allowed. How the sulfur divides scatters as `coker::SCATTER` says. The heat is one number for furnace,
+  drums and coolers together, and nothing has held it against a plant.
+- **What it refuses (106).** Carbon residue, temperature or pressure outside the runs that the yields' law was set on, a feed with oxygen, ash or traces, and a feed that has too little of an element for its coke and gas. A layout other than the one
+  the kernel was built for, and gases with other formulas than the unit counts with, are 902.
+- **What it replaces.** `forl_unitops::coker::DelayedCokerL1Card::solve` for what becomes of each element. That card stays for the parcel ledger and the slates.
+
+Published numbers only: the averages from the charts of Volk and Wisecarver (2005), densities and the naphtha's sulfur from US 6,673,234, and the hydrogen of oils from the National Bureau of Standards (1929). `scripts/plant/coker_unit_reference.py`
+calculates everything again without FORL's code.
+
+    cargo test --locked -p forl-flowsheet --test coker_unit -- --nocapture
+    scripts/e2e/rc_33_coker_unit.sh OUT
+
 ## A refinery that starts from crude (RC-33.51)
 
-`examples/crude_refinery.rs` puts the crude tower with a vacuum tower behind it (RC-33.54), a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
+`examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54) and a coker behind it (RC-33.57), a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
 changes about them (the reformer's feed and share of catalyst, the hydrotreater's bed, what passes it, its range of sulfur and its hydrogen, and the amine trains), and `Site::published()` is the older refinery, whose
-output has not changed by a byte. `Basis::with_oils` gives the network its heavy cuts, and `run_on` settles the loops for any feeds.
+output has not changed by a byte. `Basis::with_oils` gives the network its heavy cuts, `Basis::with_more` further products that no loop meets, and `run_on` settles the loops for any feeds.
 
 - **What it promises.** Every element of the whole site leaves to the last count, and the heat of all units adds up to what the products carry less what the feeds brought, to the joule. Sizes follow the
   plants' own space velocities.
@@ -1500,7 +1518,7 @@ families = [
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
-  { name = "coker", paths = ["src/coker.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "coker", paths = ["src/coker.rs", "src/coker/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "crude-tower", paths = ["src/crude_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

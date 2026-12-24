@@ -3662,6 +3662,9 @@ coker/tulsa-fluid-3	gravity	5.7	degAPI	measured	tulsa-2002	30
 coker/tulsa-fluid-3	carbon_residue	20.25	wt%	measured	tulsa-2002	32
 coker/tulsa-fluid-3	sulfur	2.16	wt%	measured	tulsa-2002	30
 coker/tulsa-fluid-3	nitrogen	0.87	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-3	carbon	84.86	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-3	hydrogen	10.03	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-3	total	97.92	wt%	measured	tulsa-2002	30
 coker/tulsa-fluid-4	gravity	2.9	degAPI	measured	tulsa-2002	30
 coker/tulsa-fluid-4	carbon_residue	21.15	wt%	measured	tulsa-2002	32
 coker/tulsa-fluid-4	sulfur	5.76	wt%	measured	tulsa-2002	30

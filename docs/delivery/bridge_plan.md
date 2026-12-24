@@ -551,7 +551,9 @@ are estimates, not measurements.
   nearest refinery comes closer. The split of the sulfur fails: 52 in 100 in the liquids where 32 and 33 were measured.
   RC-33.56 found eight residues with a measured split in the final report of the same project and foretold it for the new ones. It fails, 13.7 in 100 of the sulfur where 5 were allowed, and so does the law of 2002. The library now holds the
   measured average with its scatter instead of a law, and three numbers of the coke that had no source are replaced. A coker behind Leona's residue shows its sulfur as that average and that scatter.
-  Next come units that crack these products: a coker for the vacuum residue and a cracker for the gas oils.
+  RC-33.57 put a delayed coker behind the vacuum tower. Every element closes to the count. The hydrogen in its liquids, foretold for a residue whose liquids had not been read, is 0.85 wt% too low where 0.5 was allowed, and a copy of another
+  pilot plant's ratio comes within 0.21. The unit is level 1. The refinery now sells coke, coker gas, coker naphtha and coker gas oil instead of a residue.
+  Next comes a cracker for the vacuum gas oils.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

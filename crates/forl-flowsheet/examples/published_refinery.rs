@@ -200,6 +200,17 @@ pub struct Basis {
     last_columns: Mutex<Option<LastColumns>>,
 }
 
+/// Name, atoms and heat of a vapor.
+pub type Gas = (String, Vec<(u8, u16)>, HeatRecord);
+
+/// Components that a site has beside the molecules and the oils of its loops. No unit of the loops meets them.
+#[derive(Default)]
+pub struct More {
+    /// Like the oils: only their elements and their heat are known, per 8.314 kg.
+    pub oils: Vec<(String, HeatRecord)>,
+    pub gases: Vec<Gas>,
+}
+
 /// The diesel's liquid, per 8.314 kg, so that the record's terms are J/(kg K).
 fn diesel() -> HeatRecord {
     let oil = |quantity: &str| plant("oil/watson-nelson", quantity);
@@ -221,6 +232,17 @@ impl Basis {
 
     /// The molecules, and oils of which only the elements and the heat are known.
     pub fn with_oils(name: &'static str, revision: &[u8], oils: Vec<(String, HeatRecord)>) -> Self {
+        Self::with_more(name, revision, oils, More::default())
+    }
+
+    /// The same with `more` components behind the oils, first its oils and then its gases.
+    pub fn with_more(
+        name: &'static str,
+        revision: &[u8],
+        oils: Vec<(String, HeatRecord)>,
+        more: More,
+    ) -> Self {
+        let of_the_loops = oils.len();
         let revision = DependencyRef {
             kind: ReferenceKind::parse("fixture").unwrap(),
             digest: Digest32::of("forl.published-refinery", revision),
@@ -290,7 +312,11 @@ impl Basis {
             cards.insert(ix, card);
         };
         let mut slots = Vec::new();
-        for (i, (name, atoms, liquid, vapor)) in species.into_iter().enumerate() {
+        let behind = DIESEL.0 as usize + of_the_loops + more.oils.len();
+        let gases = more.gases.into_iter();
+        let gases = gases.map(|(name, atoms, vapor)| (name, atoms, None, Some(vapor)));
+        let species = species.into_iter().enumerate();
+        for (i, (name, atoms, liquid, vapor)) in species.chain((behind..).zip(gases)) {
             let ix = ComponentIx(i as u32);
             let grams = |&(z, n): &(u8, u16)| {
                 let (_, each) = GRAMS.iter().find(|row| row.0 == z).unwrap();
@@ -312,6 +338,7 @@ impl Basis {
             slots.push((ix, kind));
         }
         let mut heavy = Vec::new();
+        let oils = oils.into_iter().chain(more.oils);
         for (ix, (oil, record)) in (DIESEL.0..).map(ComponentIx).zip(oils) {
             card(ix, 8.314_462_618, Some(record), None);
             let cut = ComponentKind::Pseudocomponent {
@@ -322,6 +349,7 @@ impl Basis {
             heavy.push(ix);
         }
 
+        slots.sort_by_key(|slot| slot.0);
         let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
         let grams = GRAMS.into_iter().chain(METALS);
         let rows: Vec<_> = grams.map(|(z, g)| (z, (g * 1e6).round() as i64)).collect();
@@ -331,6 +359,7 @@ impl Basis {
         for ix in &heavy {
             caloric = caloric.with_bound_elements(&layout, *ix, &bound).unwrap();
         }
+        heavy.truncate(of_the_loops);
         Self {
             weights: AtomicWeights::new(revision.digest, &rows).unwrap(),
             layout,

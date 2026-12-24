@@ -10,8 +10,8 @@ use forl_thermo_bridge::caloric::{
 use forl_thermo_bridge::gas::{GasData, GasError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump, NaphthaGas, vapor};
 use forl_thermo_bridge::records::{
-    HEATING_VALUE, HeatRecord, Span, bound_in_fuel, hydrogen_sulfide, liquid, liquid_water,
-    sulfur_dioxide,
+    HEATING_VALUE, HeatRecord, Span, bound_in_fuel, graphite, hydrogen_sulfide, liquid,
+    liquid_water, propylene, sulfur_dioxide,
 };
 use forl_thermo_bridge::reforming::ReformingGas;
 use forl_thermo_bridge::water::Saturation;
@@ -50,6 +50,8 @@ fn the_records_are_nasas() {
     let copied = [
         ("H2S", hydrogen_sulfide()),
         ("SO2", sulfur_dioxide()),
+        ("C3H6,propylene", propylene()),
+        ("C(gr)", graphite()),
         ("H2O(L)", liquid_water()),
         ("C6H6(L)", liquid(Lump::Aromatic(6)).unwrap()),
         ("C7H8(L)", liquid(Lump::Aromatic(7)).unwrap()),
@@ -60,7 +62,7 @@ fn the_records_are_nasas() {
         let rows = nasa(name);
         assert_eq!(
             rows.len(),
-            if name.contains("H2") { 2 } else { 1 },
+            if rows_meet(name) > 0.0 { 2 } else { 1 },
             "{name}"
         );
         for (formation, points) in rows {
@@ -84,7 +86,8 @@ fn the_records_are_nasas() {
 
 fn rows_meet(name: &str) -> f64 {
     match name {
-        "H2S" => 1000.0,
+        "H2S" | "C3H6,propylene" => 1000.0,
+        "C(gr)" => 600.0,
         "H2O(L)" => 373.15,
         _ => 0.0,
     }
