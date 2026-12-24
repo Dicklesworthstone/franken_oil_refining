@@ -351,8 +351,8 @@ fn a_layout_keeps_the_names_of_its_columns() {
             let slot = layout.slots().iter().find(|slot| slot.0.0 == ix);
             let (what, columns): (&[u8], u8) = match slot.map(|slot| &slot.1) {
                 Some(ComponentKind::DefinedSpecies { .. }) => (b"species", 1),
-                None | Some(ComponentKind::Unresolved { .. }) => (b"", 0),
                 Some(_) => (b"attributed", 8),
+                None => (b"", 0),
             };
             for column in 0..10 {
                 let expected =
@@ -361,6 +361,39 @@ fn a_layout_keeps_the_names_of_its_columns() {
             }
         }
     }
+}
+
+/// Material that nobody has resolved yet is stock like any other: a split divides it and names its columns.
+#[test]
+fn unresolved_material_can_be_split() {
+    let kind = |s: &str| ReferenceKind::parse(s).unwrap();
+    let revision = DependencyRef {
+        kind: kind("basis"),
+        digest: Digest32::of("test.rc-18", b"unresolved"),
+    };
+    let slot = ComponentKind::Unresolved {
+        reason: kind("unknown"),
+    };
+    let layout = ComponentLayout::new(revision, vec![(ComponentIx(3), slot)]).unwrap();
+    let row = |bulk_umol, ash_ug| {
+        let row = MaterialAmount::Attributed { bulk_umol, ash_ug };
+        [(ComponentIx(3), row)]
+    };
+    let stock = StreamInventory::new(&layout, row([6, 12, 0, 4, 0, 0, 2], 8), []).unwrap();
+    let recipients = [0, 1].map(|k| RecipientWeight {
+        component: ComponentIx(k),
+        weight: 1,
+    });
+    let names = Names::default();
+    let parts = stock.split(&names, &recipients).unwrap().children;
+    let half = StreamInventory::new(&layout, row([3, 6, 0, 2, 0, 0, 1], 4), []).unwrap();
+    assert_eq!(
+        parts,
+        [(ComponentIx(0), half.clone()), (ComponentIx(1), half)]
+    );
+    let expected = [(0, 6), (1, 12), (3, 4), (6, 2), (7, 8)]
+        .map(|(column, n)| (name(&layout, b"attributed", &3u32.to_le_bytes(), column), n));
+    assert_eq!(names.0.take(), expected);
 }
 
 /// A split makes a name only for what the layout cannot know: an amount in nanomoles and a trace. That is so for a stream that was

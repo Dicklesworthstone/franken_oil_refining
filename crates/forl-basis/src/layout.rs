@@ -64,7 +64,7 @@ impl LayoutError {
     }
 }
 
-/// How many exact columns a slot has whose content is known by elements: seven elements and the ash.
+/// How many exact columns a slot has that is no defined species: seven elements and the ash. Unresolved material has them too.
 const ATTRIBUTED_COLUMNS: u8 = 8;
 
 /// The names of the columns that a split shares out, for an [`crate::ExactApportioner`]. A name binds the layout, what the
@@ -97,8 +97,8 @@ impl SplitColumns {
                 let (what, columns): (&[u8], u8) = match kind {
                     ComponentKind::DefinedSpecies { .. } => (b"species", 1),
                     ComponentKind::AttributedLump { .. }
-                    | ComponentKind::Pseudocomponent { .. } => (b"attributed", ATTRIBUTED_COLUMNS),
-                    ComponentKind::Unresolved { .. } => (b"", 0),
+                    | ComponentKind::Pseudocomponent { .. }
+                    | ComponentKind::Unresolved { .. } => (b"attributed", ATTRIBUTED_COLUMNS),
                 };
                 (0..columns).map(move |column| (*ix, what, column))
             })
@@ -114,8 +114,8 @@ impl SplitColumns {
         self.layout
     }
 
-    /// The whole amount of a defined species is its column 0. The columns of any other resolved slot are its elements, then
-    /// its ash. `None` for a column that the layout does not have.
+    /// The whole amount of a defined species is its column 0. The columns of any other slot are its elements, then its ash.
+    /// `None` for a column that the layout does not have.
     pub fn fixed(&self, ix: ComponentIx, column: u8) -> Option<Digest32> {
         let at = self
             .fixed
