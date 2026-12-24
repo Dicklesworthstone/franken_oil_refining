@@ -1,0 +1,36 @@
+# command: scripts/e2e/rc_33_light_column_reformer.sh OUT
+# revision: e928cef59a0343a85a725520fc5f48d43c37776d; host: x86_64-unknown-linux-gnu; the second calculation in Python uses no FORL
+1 second ok
+    dehexanizer/porvoo: 56 posted quantities, largest difference 5.0e-07
+    debutanizer/test-run-2001: 29 posted quantities, largest difference 4.9e-07
+    reformer/pashikanti-da301: 103 posted quantities, largest difference 5.0e-07
+    reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+2 score  ok
+    dehexanizer/porvoo column    temperatures 5.7032 of 2.0  distillate 7.8874 of 3.0  bottoms 2.5705  misses +0.01 +8.00 +9.49 +2.21 -1.92
+    dehexanizer/porvoo sharp_cut temperatures 4.0438 of 2.0  distillate 7.3968 of 3.0  bottoms 2.4089  misses -1.33 -1.98 +1.25 +8.60 +0.80
+    dehexanizer/porvoo fenske    temperatures 4.0100 of 2.0  distillate 6.3500 of 3.0  bottoms 2.0678  misses -1.24 -1.91 +1.31 +8.54 +0.73
+    debutanizer/test-run-2001 column    temperatures 2.2891 of 2.0  feed_after_valve_temperature 0.9579 of 2.0  top_product 0.1594 of 1.0  bottoms 0.3984 of 1.0  misses -0.60 +3.80 -0.96
+    debutanizer/test-run-2001 sharp_cut temperatures 6.2096 of 2.0  top_product 0.2858 of 1.0  bottoms 0.6535 of 1.0  misses -0.47 +10.74 -0.21
+    debutanizer/test-run-2001 fenske    temperatures 6.2061 of 2.0  top_product 0.2852 of 1.0  bottoms 0.6522 of 1.0  misses -0.46 +10.74 -0.22
+    reformer/pashikanti-da301 column    temperatures 15.9584 of 2.0  misses -16.88 -25.39 -8.40 +4.27
+    reformer/pashikanti-da301 line      temperatures 19.3897 of 2.0  misses -16.88 -30.19 -14.50 +9.87
+    reformer/pashikanti-da302 column    temperatures 2.8957 of 2.0  misses -1.94 -4.44 +1.30
+    reformer/pashikanti-da302 line      temperatures 4.5767 of 2.0  misses -2.00 -6.67 +3.79
+3 test   ok
+    running 5 tests
+    verdict most_apart 5.0e-7
+    ok
+    test nothing_is_lost ... ok
+    test the_condenser_leaves_the_plants_vapor ... ok
+    verdict da301_column_temperatures_k 15.9584
+    verdict da301_line_temperatures_k 19.3897
+    verdict da301_author_temperatures_k 17.4981
+    verdict da302_column_temperatures_k 2.8957
+    verdict da302_line_temperatures_k 4.5767
+    verdict da302_author_temperatures_k 1.3078
+    ok
+    test the_marks_and_the_products_disagree ... verdict da301_vapor_at_the_mark_t_h 6.7226
+    verdict da301_stage_1_miss_k -10.9428
+    ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.26s
+# exit: 0

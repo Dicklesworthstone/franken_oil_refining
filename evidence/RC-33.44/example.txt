@@ -1,0 +1,10 @@
+# command: cargo run -p forl-flowsheet --example light_column
+# revision: e928cef59a0343a85a725520fc5f48d43c37776d; host: x86_64-unknown-linux-gnu
+lane=synthetic gate_eligible=false
+reflux   overhead   bottoms   reboiler   pentanes above   butanes below   a tray's efficiency
+  kg/s         °C        °C         MW            mol %           mol %
+     6       51.9      95.1       3.55           10.206          17.311             0.686
+    10       48.8     102.7       5.04            4.743           6.652             0.690
+    14       47.3     106.9       6.50            1.949           0.916             0.693
+    18       47.1     107.5       7.90            1.613           0.213             0.693
+# exit: 0
