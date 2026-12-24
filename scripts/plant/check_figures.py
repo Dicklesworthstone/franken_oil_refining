@@ -59,10 +59,19 @@ def fetch(source, folder):
         subprocess.run(["curl", "-sSfL", "--max-time", "60", "--retry", "3", "--retry-delay", "3", "-A", CLIENT, "-o", str(target), source["address"]], check=False)
 
 
+def word(markup):
+    """The text of a Word document. A number may be cut into runs, which are joined. A drawing stands there twice, once for older readers."""
+    markup = re.sub(r"<mc:Fallback>.*?</mc:Fallback>", "", markup, flags=re.S)
+    parts = re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>|(</w:p>)", markup)
+    return html.unescape("".join(run or " " for run, _ in parts))
+
+
 def pages(path):
     data = path.read_bytes()
-    if data.startswith(b"PK"):  # a supplement: one document in an archive, a dataset and its description, or tables alone
+    if data.startswith(b"PK"):  # a supplement: a Word document, one document in an archive, a dataset and its description, or tables alone
         with zipfile.ZipFile(path) as archive:
+            if "word/document.xml" in archive.namelist():
+                return [word(archive.read("word/document.xml").decode("utf-8"))]
             data = archive.read(next(n for end in (".pdf", "README.md", ".csv") for n in archive.namelist() if n.endswith(end)))
     if data.startswith(b"\x1f\x8b"):
         with tarfile.open(path) as archive:

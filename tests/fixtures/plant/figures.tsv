@@ -3996,3 +3996,223 @@ cracker/burgas-2022-10	feed_density	0.9119	g/cm3	measured	stratiev-2023-rebuild	
 cracker/pashikanti	naphtha_gravity	0.7	1	measured	pashikanti-2011	206
 cracker/pashikanti	light_cycle_oil_gravity	1.0	1	measured	pashikanti-2011	206
 cracker/us-5770046	naphtha_api	51.4	degAPI	measured	us-5770046	-
+train/gothenburg	E-101AB/hot_in	68	degC	measured	andersson-2025	47
+train/gothenburg	E-101AB/hot_out	21.6	degC	measured	andersson-2025	47
+train/gothenburg	E-101AB/hot_rate	47630	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-101AB/crude_in	23.1	degC	measured	andersson-2025	47
+train/gothenburg	E-101AB/crude_out	27.4	degC	measured	andersson-2025	47
+train/gothenburg	E-101AB/crude_rate	477588.7	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-102/hot_in	249.5	degC	measured	andersson-2025	47
+train/gothenburg	E-102/hot_out	120.6	degC	measured	andersson-2025	47
+train/gothenburg	E-102/hot_rate	62560	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-102/crude_in	98.1	degC	measured	andersson-2025	47
+train/gothenburg	E-102/crude_out	102	degC	measured	andersson-2025	47
+train/gothenburg	E-102/crude_rate	277272.9	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-103/hot_in	297.7	degC	measured	andersson-2025	47
+train/gothenburg	E-103/hot_out	120.6	degC	measured	andersson-2025	47
+train/gothenburg	E-103/hot_rate	82010	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-103/crude_in	98.1	degC	measured	andersson-2025	47
+train/gothenburg	E-103/crude_out	126.4	degC	measured	andersson-2025	47
+train/gothenburg	E-103/crude_rate	283550.1	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-104/hot_in	150.5	degC	measured	andersson-2025	47
+train/gothenburg	E-104/hot_out	130	degC	measured	andersson-2025	47
+train/gothenburg	E-104/hot_rate	89290	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-104/crude_in	126.3	degC	measured	andersson-2025	47
+train/gothenburg	E-104/crude_out	129.4	degC	measured	andersson-2025	47
+train/gothenburg	E-104/crude_rate	584869.2	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-105AB/hot_in	206	degC	measured	andersson-2025	47
+train/gothenburg	E-105AB/hot_out	158.5	degC	measured	andersson-2025	47
+train/gothenburg	E-105AB/hot_rate	191500	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-105AB/crude_in	123.5	degC	measured	andersson-2025	47
+train/gothenburg	E-105AB/crude_out	139.1	degC	measured	andersson-2025	47
+train/gothenburg	E-105AB/crude_rate	584869.2	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-105C/hot_in	234	degC	measured	andersson-2025	47
+train/gothenburg	E-105C/hot_out	206	degC	measured	andersson-2025	47
+train/gothenburg	E-105C/hot_rate	203200	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-105C/crude_in	161.3	degC	measured	andersson-2025	47
+train/gothenburg	E-105C/crude_out	190	degC	measured	andersson-2025	47
+train/gothenburg	E-105C/crude_rate	571550.6	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-106AB/hot_in	186	degC	measured	andersson-2025	47
+train/gothenburg	E-106AB/hot_out	153.8	degC	measured	andersson-2025	47
+train/gothenburg	E-106AB/hot_rate	93820	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-106AB/crude_in	154	degC	measured	andersson-2025	47
+train/gothenburg	E-106AB/crude_out	161.3	degC	measured	andersson-2025	47
+train/gothenburg	E-106AB/crude_rate	554799.5	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-107AB/hot_in	252	degC	measured	andersson-2025	47
+train/gothenburg	E-107AB/hot_out	216.4	degC	measured	andersson-2025	47
+train/gothenburg	E-107AB/hot_rate	78760	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-107AB/crude_in	139.1	degC	measured	andersson-2025	47
+train/gothenburg	E-107AB/crude_out	154.5	degC	measured	andersson-2025	47
+train/gothenburg	E-107AB/crude_rate	602638.2	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-107C/hot_in	81.8	degC	measured	andersson-2025	47
+train/gothenburg	E-107C/hot_out	39.3	degC	measured	andersson-2025	47
+train/gothenburg	E-107C/hot_rate	57810	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-107C/crude_in	27.5	degC	measured	andersson-2025	47
+train/gothenburg	E-107C/crude_out	35.6	degC	measured	andersson-2025	47
+train/gothenburg	E-107C/crude_rate	242025.6	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-107D/hot_in	84.2	degC	measured	andersson-2025	47
+train/gothenburg	E-107D/hot_out	42.9	degC	measured	andersson-2025	47
+train/gothenburg	E-107D/hot_rate	63420	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-107D/crude_in	27.5	degC	measured	andersson-2025	47
+train/gothenburg	E-107D/crude_out	39.2	degC	measured	andersson-2025	47
+train/gothenburg	E-107D/crude_rate	242951.7	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-120AB/hot_in	310	degC	measured	andersson-2025	47
+train/gothenburg	E-120AB/hot_out	213	degC	measured	andersson-2025	47
+train/gothenburg	E-120AB/hot_rate	83790	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-120AB/crude_in	153	degC	measured	andersson-2025	47
+train/gothenburg	E-120AB/crude_out	160	degC	measured	andersson-2025	47
+train/gothenburg	E-120AB/crude_rate	276867.2	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-120CD/hot_in	279	degC	measured	andersson-2025	47
+train/gothenburg	E-120CD/hot_out	237	degC	measured	andersson-2025	47
+train/gothenburg	E-120CD/hot_rate	107300	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-120CD/crude_in	153	degC	measured	andersson-2025	47
+train/gothenburg	E-120CD/crude_out	170	degC	measured	andersson-2025	47
+train/gothenburg	E-120CD/crude_rate	279192.5	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-121/hot_in	311.5	degC	measured	andersson-2025	47
+train/gothenburg	E-121/hot_out	187.9	degC	measured	andersson-2025	47
+train/gothenburg	E-121/hot_rate	183500	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-121/crude_in	186.5	degC	measured	andersson-2025	47
+train/gothenburg	E-121/crude_out	191	degC	measured	andersson-2025	47
+train/gothenburg	E-121/crude_rate	583716.3	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-122ABCD/hot_in	170.6	degC	measured	andersson-2025	47
+train/gothenburg	E-122ABCD/hot_out	95	degC	measured	andersson-2025	47
+train/gothenburg	E-122ABCD/hot_rate	421900	kJ/(h K)	derived by the authors	andersson-2025	47
+train/gothenburg	E-122ABCD/crude_in	37.8	degC	measured	andersson-2025	47
+train/gothenburg	E-122ABCD/crude_out	98.1	degC	measured	andersson-2025	47
+train/gothenburg	E-122ABCD/crude_rate	521513.5	kJ/(h K)	derived by the authors	andersson-2025	47
+train/suez	gas_oil/hot_in	257	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	gas_oil/cooled_to	55	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	gas_oil/flow	58515	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	gas_oil/heat_capacity	0.5541	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	fuel_oil/hot_in	318	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	fuel_oil/cooled_to	80	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	fuel_oil/flow	127318	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	fuel_oil/heat_capacity	0.626	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	kerosene/hot_in	157	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	kerosene/cooled_to	38	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	kerosene/flow	22426	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	kerosene/heat_capacity	0.5995	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	top_pumparound/hot_in	190	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	top_pumparound/cooled_to	88	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	top_pumparound/flow	84790	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	top_pumparound/heat_capacity	0.6845	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	bottom_pumparound/hot_in	272	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	bottom_pumparound/cooled_to	173	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	bottom_pumparound/flow	106274	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	bottom_pumparound/heat_capacity	0.7423	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/flow	255492	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/in	25	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/heater_outlet	349	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/heat_capacity	0.942	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/heat	53.95	MMkcal/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/vapor_at_the_drum	14,452	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/liquid_behind_the_drum	241,040	kg/h	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	crude/behind_drum	149	degC	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez-stabilizer	crude/heat_capacity	0.94	kcal/(kg K)	called industrial by the authors	abo-mousa-2023-streams	-
+train/suez	E-1/hot_in	179	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-1/hot_out	118	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-2/hot_in	185	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-2/hot_out	111	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-4/hot_in	190	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-4/hot_out	101	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-5/hot_in	212	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-5/hot_out	176	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-6/hot_in	216	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-6/hot_out	185	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-7/hot_in	247	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-7/hot_out	216	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-8/hot_in	272	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-8/hot_out	212	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-9/hot_in	257	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-9/hot_out	179	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-10/hot_in	318	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-10/hot_out	247	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-3/hot_in	157	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	E-3/hot_out	50	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	crude/before_desalter	125	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	crude/behind_desalter	122	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	crude/before_drum	155	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	crude/before_E-10	216	degC	called industrial by the authors	abo-mousa-2023-drawings	-
+train/suez	crude/heater_inlet	253	degC	called industrial by the authors	abo-mousa-2023	4
+train/suez	heater/heat	23.94	MW	called industrial by the authors	abo-mousa-2023	4
+train/suez-stabilizer	crude/heater_inlet	253	degC	called industrial by the authors	abo-mousa-2023	9
+train/south-africa	10-E-22/hot_in	366	degC	design	mammen-2014	56
+train/south-africa	10-E-22/hot_out	280.1	degC	design	mammen-2014	56
+train/south-africa	10-E-22/heat	3.66	MW	design	mammen-2014	56
+train/south-africa	10-E-22/hot_rate	0.043	MW/K	design	mammen-2014	56
+train/south-africa	10-E-06/hot_in	280.1	degC	design	mammen-2014	56
+train/south-africa	10-E-06/hot_out	188.6	degC	design	mammen-2014	56
+train/south-africa	10-E-06/heat	2.95	MW	design	mammen-2014	56
+train/south-africa	10-E-06/hot_rate	0.032	MW/K	design	mammen-2014	56
+train/south-africa	10-E-05/hot_in	340.6	degC	design	mammen-2014	56
+train/south-africa	10-E-05/hot_out	226.5	degC	design	mammen-2014	56
+train/south-africa	10-E-05/heat	3.87	MW	design	mammen-2014	56
+train/south-africa	10-E-05/hot_rate	0.034	MW/K	design	mammen-2014	56
+train/south-africa	10-E-21/hot_in	328.8	degC	design	mammen-2014	56
+train/south-africa	10-E-21/hot_out	318	degC	design	mammen-2014	56
+train/south-africa	10-E-21/heat	1.86	MW	design	mammen-2014	56
+train/south-africa	10-E-21/hot_rate	0.172	MW/K	design	mammen-2014	56
+train/south-africa	10-E-08/hot_in	292.2	degC	design	mammen-2014	56
+train/south-africa	10-E-08/hot_out	261.1	degC	design	mammen-2014	56
+train/south-africa	10-E-08/heat	10.33	MW	design	mammen-2014	56
+train/south-africa	10-E-08/hot_rate	0.332	MW/K	design	mammen-2014	56
+train/south-africa	10-E-07/hot_in	261.1	degC	design	mammen-2014	56
+train/south-africa	10-E-07/hot_out	222.6	degC	design	mammen-2014	56
+train/south-africa	10-E-07/heat	12.19	MW	design	mammen-2014	56
+train/south-africa	10-E-07/hot_rate	0.317	MW/K	design	mammen-2014	56
+train/south-africa	10-E-02/hot_in	211.6	degC	design	mammen-2014	56
+train/south-africa	10-E-02/hot_out	126.2	degC	design	mammen-2014	56
+train/south-africa	10-E-02/heat	12.25	MW	design	mammen-2014	56
+train/south-africa	10-E-02/hot_rate	0.143	MW/K	design	mammen-2014	56
+train/south-africa	10-E-17&18/hot_in	235	degC	design	mammen-2014	56
+train/south-africa	10-E-17&18/hot_out	179.5	degC	design	mammen-2014	56
+train/south-africa	10-E-17&18/heat	17.14	MW	design	mammen-2014	56
+train/south-africa	10-E-17&18/hot_rate	0.298	MW/K	design	mammen-2014	56
+train/south-africa	10-E-03/hot_in	179.5	degC	design	mammen-2014	56
+train/south-africa	10-E-03/hot_out	157.7	degC	design	mammen-2014	56
+train/south-africa	10-E-03/heat	9.51	MW	design	mammen-2014	56
+train/south-africa	10-E-03/hot_rate	0.436	MW/K	design	mammen-2014	56
+train/south-africa	10-E-04/hot_in	222.6	degC	design	mammen-2014	56
+train/south-africa	10-E-04/hot_out	131.1	degC	design	mammen-2014	56
+train/south-africa	10-E-04/heat	7.06	MW	design	mammen-2014	56
+train/south-africa	10-E-04/hot_rate	0.077	MW/K	design	mammen-2014	56
+train/south-africa	10-E-01/hot_in	165.7	degC	design	mammen-2014	56
+train/south-africa	10-E-01/hot_out	80.5	degC	design	mammen-2014	56
+train/south-africa	10-E-01/heat	19.74	MW	design	mammen-2014	56
+train/south-africa	10-E-01/hot_rate	0.232	MW/K	design	mammen-2014	56
+train/south-africa	10-E-01/crude_in	35	degC	design	mammen-2014	56
+train/south-africa	10-E-01/crude_out	84.6	degC	design	mammen-2014	56
+train/south-africa	10-E-01/crude_rate	0.398	MW/K	design	mammen-2014	56
+train/south-africa	10-E-02/crude_in	84.6	degC	design	mammen-2014	56
+train/south-africa	10-E-02/crude_out	113.1	degC	design	mammen-2014	56
+train/south-africa	10-E-02/crude_rate	0.430	MW/K	design	mammen-2014	56
+train/south-africa	10-E-04/crude_in	113.1	degC	design	mammen-2014	56
+train/south-africa	10-E-04/crude_out	128.8	degC	design	mammen-2014	56
+train/south-africa	10-E-04/crude_rate	0.450	MW/K	design	mammen-2014	56
+train/south-africa	10-E-03/crude_in	128.8	degC	design	mammen-2014	56
+train/south-africa	10-E-03/crude_out	149	degC	design	mammen-2014	56
+train/south-africa	10-E-03/crude_rate	0.471	MW/K	design	mammen-2014	56
+train/south-africa	10-E-17&18/crude_in	149	degC	design	mammen-2014	56
+train/south-africa	10-E-17&18/crude_out	184.1	degC	design	mammen-2014	56
+train/south-africa	10-E-17&18/crude_rate	0.488	MW/K	design	mammen-2014	56
+train/south-africa	10-E-06/crude_in	184.1	degC	design	mammen-2014	56
+train/south-africa	10-E-06/crude_out	189.5	degC	design	mammen-2014	56
+train/south-africa	10-E-06/crude_rate	0.546	MW/K	design	mammen-2014	56
+train/south-africa	10-E-07/crude_in	189.5	degC	design	mammen-2014	56
+train/south-africa	10-E-07/crude_out	213.1	degC	design	mammen-2014	56
+train/south-africa	10-E-07/crude_rate	0.517	MW/K	design	mammen-2014	56
+train/south-africa	10-E-05/crude_in	213.1	degC	design	mammen-2014	56
+train/south-africa	10-E-05/crude_out	220.4	degC	design	mammen-2014	56
+train/south-africa	10-E-05/crude_rate	0.530	MW/K	design	mammen-2014	56
+train/south-africa	10-E-21/crude_in	220.4	degC	design	mammen-2014	56
+train/south-africa	10-E-21/crude_out	223.9	degC	design	mammen-2014	56
+train/south-africa	10-E-21/crude_rate	0.531	MW/K	design	mammen-2014	56
+train/south-africa	10-E-08/crude_in	220	degC	design	mammen-2014	56
+train/south-africa	10-E-08/crude_out	256.9	degC	design	mammen-2014	56
+train/south-africa	10-E-08/crude_rate	0.430	MW/K	design	mammen-2014	56
+train/south-africa	10-E-22/crude_in	256.9	degC	design	mammen-2014	56
+train/south-africa	10-E-22/crude_out	264.6	degC	design	mammen-2014	56
+train/south-africa	10-E-22/crude_rate	0.475	MW/K	design	mammen-2014	56
+train/south-africa	crude/heater_inlet	223.9	degC	design	mammen-2014	56
+train/south-africa	crude/second_heater_inlet	264.6	degC	design	mammen-2014	56
+train/south-africa	crude/heater_inlet_in_the_text	244	degC	design	mammen-2014	46

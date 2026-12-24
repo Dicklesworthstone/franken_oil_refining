@@ -9,6 +9,7 @@
 mod crude_state;
 
 use crude_state::{COLUMNS, FRONT, STEP_S, UNKNOWN, diesel_share, rows::UNITS, site, state};
+use site::refinery::plant::plant;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
 
@@ -56,12 +57,72 @@ fn number(hour: &[Row], object: &str, quantity: &str) -> f64 {
     row[3].parse().unwrap()
 }
 
+/// The level of a row in `docs/twin.md`.
+fn twin(row: &str) -> u8 {
+    let after = TWIN.split_once(&format!("| {row} | ")).unwrap().1;
+    after.split_once(" |").unwrap().0.parse().unwrap()
+}
+
+/// The crude on its way to its heater (RC-33.63). `check_state.py` works out the heat of every exchanger again and looks whether temperatures cross.
+#[test]
+fn the_train_keeps_its_order_all_day() {
+    let (first, last) = rows();
+    let level = twin("Preheat train").to_string();
+    let computed = first
+        .iter()
+        .filter(|row| row[6] == "model:forl_flowsheet::train");
+    assert!(computed.clone().all(|row| row[5] == level));
+    // The heat of each exchanger, both temperatures behind it, the crude's behind the desalter, and what is left for a pumparound's cooler.
+    let pumped = |row: &&(_, _, site::preheat::Leaves)| {
+        matches!(row.2, site::preheat::Leaves::Pumparound(_))
+    };
+    let coolers = site::preheat::ORDER.iter().filter(pumped).count();
+    assert_eq!(
+        computed.count(),
+        3 * site::preheat::ORDER.len() + 1 + coolers
+    );
+
+    let header = solved()[0].split_once(COLUMNS).unwrap().0;
+    let inside = header
+        .lines()
+        .filter_map(|line| line.strip_prefix("# inside\t"));
+    let inside: Vec<Vec<_>> = inside.map(|line| line.split('\t').collect()).collect();
+    // The streams that come to a place, or leave it: the crude, then the hot one.
+    let at = |place: &str, end: usize| -> [&str; 2] {
+        let mut found: Vec<_> = inside
+            .iter()
+            .filter(|row| row[end] == place)
+            .map(|row| row[0])
+            .collect();
+        found.sort_by_key(|name| !name.starts_with("PREHEAT/"));
+        found.try_into().unwrap()
+    };
+    let number_of = site::preheat::ORDER.len();
+    for hour in [&first, &last] {
+        let kelvin = |name: &str| number(hour, name, "temperature");
+        let mut before = 0.0;
+        for i in 1..=number_of {
+            let place = format!("PREHEAT/exchanger.{i}");
+            let ([crude, hot], [warmer, cooled]) = (at(&place, 2), at(&place, 1));
+            assert!(kelvin(hot) >= before, "{place} in another order");
+            assert!(
+                kelvin(cooled) > kelvin(crude) && kelvin(hot) > kelvin(warmer),
+                "{place}"
+            );
+            assert!(number(hour, &place, "heat_passed") > 0.0, "{place}");
+            before = kelvin(hot);
+        }
+        let there = plant("train/gothenburg", "E-104/crude_in") + site::ZERO_K;
+        let colder = format!("PREHEAT/crude.{}", site::preheat::BEFORE_THE_DESALTER - 1);
+        assert!(kelvin(&colder) < there && there <= kelvin("PREHEAT/crude.desalted"));
+        let last = format!("PREHEAT/crude.{number_of}");
+        let line = format!("# inside\t{last}\tPREHEAT/exchanger.{number_of}\tTOWER/heater\n");
+        assert!(header.contains(&line), "{line}");
+    }
+}
+
 #[test]
 fn every_unit_has_the_level_that_the_twin_document_gives_it() {
-    let twin = |row: &str| -> u8 {
-        let after = TWIN.split_once(&format!("| {row} | ")).unwrap().1;
-        after.split_once(" |").unwrap().0.parse().unwrap()
-    };
     for (unit, level, _) in FRONT {
         let row = ROWS.iter().find(|row| row.0 == unit);
         assert_eq!(level, row.map_or(0, |row| twin(row.1)), "{unit}");

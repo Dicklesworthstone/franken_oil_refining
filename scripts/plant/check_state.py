@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62, RC-33.63) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -32,9 +32,12 @@ of the crude, or of the heat that the crude brings. In place of elements and pla
 - density:   the vapor's density is that of an ideal gas with the pressure, temperature and amount printed beside it
 - measured:  with --figures, what the header calls measured is what the plant printed
 
-The file of a refinery that starts from crude has all checks of the first list, and these for its two towers and its cracker:
+The file of a refinery that starts from crude has all checks of the first list, and these for its two towers, its preheat train and its cracker:
 
-- trays:     as above, for each tower by its own feed, from the flows that the header calls `inside`
+- trays:     as above, and for each exchanger, the desalter and both heaters too, from the flows that the header calls `inside`. A gap is a part of
+             the smaller tower's feed
+- exchangers: each passes the whole number of joules that its hot stream loses and the crude gains, and at neither end is the crude warmer than
+             the hot stream
 - density:   as above
 - layers:    every stream inside a tower is its oil and its water. A product weighs in the refinery what its oil weighs when the
              tower lets it go, with its `moved_in` and without its `moved_out`; what all products give is what all get, and as much
@@ -109,7 +112,7 @@ GAS_J_MOL_K = 8.314462618
 # The largest gap in a file of cuts.
 CLOSE = 1e-9
 # The largest gap between the two heats of a tower: the one that its trays need and the one in the refinery's books. They take light molecules from
-# different records. Of the heater's heat, and fixed before the first file was read.
+# different records. Of the heat that warms the tower's feed from cold, and fixed before the first file was read. Then the heater gave all of it.
 HEATS = 0.01
 # The row of docs/twin.md for a whole site.
 SITE = "A refinery's year as one network"
@@ -454,11 +457,13 @@ class Gaps:
             yield check, good, {"balances": self.counted[check], "largest_gap": size, "off": [] if good else [self.worst[check]]}
 
 
-def trays(gap, header, state, inside, step, time, heat, wholes):
+def trays(gap, header, state, inside, step, time, heat, wholes, arrives=()):
     """What comes to each place of a tower less what leaves it, in kg and J.
 
-    `heat` is the quantity that its streams carry, and `wholes` are the kg and J that a gap is a part of.
+    `heat` is the quantity that its streams carry, and `wholes` are the kg and J that a gap is a part of. `arrives` names the streams of which
+    only a share comes to their end.
     """
+    arrives = dict(arrives)
     # The place that a tray's liquid falls to and the one that its vapor rises to. None at the ends of a column.
     below, above = {}, {}
     for name, count in header["column"]:
@@ -478,7 +483,7 @@ def trays(gap, header, state, inside, step, time, heat, wholes):
         carried = state[name, "mass_flow"] * step, state[name, heat]
         for i in (0, 1):
             if end != "-":
-                balance[end][i].append(carried[i])
+                balance[end][i].append(carried[i] * arrives.get(name, 1.0))
             if start in below:
                 (risen if state[name, "gas_share"] == 1 else fallen)[start][i] -= carried[i]
             elif start != "-":
@@ -501,21 +506,48 @@ def trays(gap, header, state, inside, step, time, heat, wholes):
         gap("density", state[place, "vapor_density"] * volume / kilograms - 1.0, time, place)
 
 
+def exchangers(gap, state, inside, time, whole):
+    """Every exchanger of the preheat train. Returns the heat that each tower's hot streams gave there."""
+    gave = collections.Counter()
+    for place in sorted({end for ends in inside.values() for end in ends if end.startswith("PREHEAT/exchanger.")}):
+        # The crude's streams are the train's own. The other two belong to a tower.
+        crude, hot = ([None, None] for _ in range(2))
+        for name, ends in inside.items():
+            for i in (0, 1):
+                if ends[1 - i] == place:
+                    (crude if name.startswith("PREHEAT/") else hot)[i] = name
+        passed = state[place, "heat_passed"]
+        lost = state[hot[0], "heat_content"] - state[hot[1], "heat_content"]
+        gained = state[crude[1], "heat_content"] - state[crude[0], "heat_content"]
+        for size in (lost - passed, gained - passed, passed - round(passed)):
+            gap("exchangers", size / whole, time, place)
+        for warmer, colder in ((hot[0], crude[1]), (hot[1], crude[0])):
+            gap("exchangers", max(0.0, state[colder, "temperature"] - state[warmer, "temperature"]), time, place, "crosses")
+        gave[hot[0].split("/")[0]] += passed
+    return gave
+
+
 def towers(header, table, inside, step):
-    """The two towers of a refinery that starts from crude: their trays, and what the refinery makes of their products."""
-    gaps = Gaps("trays", "density", "layers", heats=HEATS)
+    """The two towers of a refinery that starts from crude and the train between them, and what the refinery makes of their products."""
+    gaps = Gaps("trays", "exchangers", "density", "layers", heats=HEATS)
+    # The feeds of each tower's trays.
+    feeds = {unit: [name for name, ends in inside.items() if name.startswith(f"{unit}/feed.") and ends[1] != f"{unit}/heater"] for unit in LAYERS}
+    columns = [column for column in header["column"] if column[0].split("/")[0] in LAYERS]
     for time, exact in table.items():
         state = {key: float(value) for key, value in exact.items() if value is not None}
+        fed = {unit: math.fsum(state[name, "mass_flow"] for name in names) * step for unit, names in feeds.items()}
+        warmth = {unit: math.fsum(state[name, "heat_content"] for name in names) for unit, names in feeds.items()}
+        smaller = min(fed.values()), min(warmth.values())
+        # The refinery hands a trace of the residue on elsewhere: see `layers`.
+        residue = "TOWER/residue"
+        handed = (state[residue, "moved_in"] - state[residue, "moved_out"]) / state[residue, "oil"]
+        trays(gaps.add, {"column": columns}, state, inside, step, time, "heat_content", smaller, {residue: 1.0 + handed})
+        gave = exchangers(gaps.add, state, inside, time, smaller[1])
+        for name in inside:
+            parts = state[name, "oil"] + state[name, "water"]
+            gaps.add("layers", (state[name, "mass_flow"] * step - parts) / smaller[0], time, name)
         for unit, products in LAYERS.items():
-            own = {name: ends for name, ends in inside.items() if name.startswith(f"{unit}/")}
-            columns = [column for column in header["column"] if column[0].startswith(f"{unit}/")]
-            feeds = [name for name, ends in own.items() if ends[0] == "-"]
-            whole = math.fsum(state[name, "mass_flow"] for name in feeds) * step
-            warmth = math.fsum(state[name, "heat_content"] for name in feeds)
-            trays(gaps.add, {"column": columns}, state, own, step, time, "heat_content", (whole, warmth))
-            for name in own:
-                parts = state[name, "oil"] + state[name, "water"]
-                gaps.add("layers", (state[name, "mass_flow"] * step - parts) / whole, time, name)
+            whole = fed[unit]
             read = [("oil", "moved_in", "moved_out") if product != "water" else ("oil",) for product in products]
             of = [[state[f"{unit}/{product}", what] if product else 0.0 for what in whats] for product, whats in zip(products, read)]
             of = [(row + [0.0, 0.0])[:3] for row in of]
@@ -528,7 +560,11 @@ def towers(header, table, inside, step):
             for i, what in ((1, "moved_in"), (2, "moved_out")):
                 gaps.add("layers", (math.fsum(product[i] for product in of) - moved) / whole, time, f"{unit}, all {what}")
             within = math.fsum(joule for (name, quantity), joule in state.items() if quantity == "heat" and name.startswith(f"{unit}/"))
-            gaps.add("heats", (within - state[unit, "heat"]) / state[f"{unit}/heater", "heat"], time, unit)
+            # The refinery's books know neither the train nor a hot residue: they take in all products cold.
+            kept, taken = state[residue, "heat_kept"], sum(gave.values())
+            spared, handed_on = (taken, kept) if unit == "TOWER" else (kept, 0.0)
+            within += spared - gave[unit] - handed_on
+            gaps.add("heats", (within - state[unit, "heat"]) / (state[f"{unit}/heater", "heat"] + spared), time, unit)
     yield from gaps.told()
 
 
@@ -634,6 +670,7 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "figures": ("COKER/drum", "pressure", 3, lambda x: str(float(x) + 1.0)),
     "streams": ("VACUUM/reflux", "heat_content", 1, lambda _: "VACUUM/flux"),
     "trays": ("VACUUM/tray.5", "liquid_flow", 3, lambda x: str(float(x) * 1.000001)),
+    "exchangers": ("TOWER/gas_oil.warm", "temperature", 3, lambda x: str(float(x) - 60.0)),
     "density": ("TOWER/tray.17", "vapor_density", 3, lambda x: str(float(x) * 1.000001)),
     "layers": ("TOWER/diesel", "oil", 3, lambda x: str(float(x) * 1.000001)),
     "heats": ("TOWER/heater", "heat", 3, lambda x: str(float(x) * 1.05)),

@@ -16,7 +16,7 @@
 //! # run        3600  CRACKER  2022-05-23             the run that a unit follows in this hour: a row of tests/fixtures/plant/cracker_runs.tsv
 //! # oil        leona-4  861.2  599.8  644.3           density at 60 °F in kg/m3, and from where to where it boils, K; empty where nobody says
 //! # column     TOWER/tray  42                         trays counted from the top, TOWER/tray.1 to TOWER/tray.42
-//! # inside     TOWER/reflux  TOWER/condenser  TOWER/tray.1   a stream inside a tower, where it leaves and where it enters
+//! # inside     TOWER/reflux  TOWER/condenser  TOWER/tray.1   a stream inside a tower or the train, where it leaves and where it enters
 //! # unknown    COKER/drum  which of the drums fills, and for how long      what somebody may look for and the model does not know
 //! ```
 //!
@@ -29,9 +29,13 @@
 //!   as a gas or only as a liquid. `moved_in` and `moved_out` say the same of each product: what it gets from the others, and what it gives them. So the
 //!   `oil` of `TOWER/naphtha`, and `moved_in` less `moved_out`, is the weight of `TOWER.1`.
 //! - **Steam** that a tower's gas still holds is condensed in the refinery. All `water` of a tower's products together is the weight of `TOWER.7`.
-//! - **The heaters** of both towers warm what comes cold: the crude from 30 °C, the residue from 38 °C. A plant takes most of the first heat from the hot
-//!   products, and passes the residue on hot. `product-coolers` takes out what all products carry above 38 °C, and condenses the steam that leaves with the
-//!   gas.
+//! - **The preheat train.** The crude passes `PREHEAT/exchanger.1` to `.11` and the desalter before it comes to `TOWER/heater`. The header's `inside` lines
+//!   say which streams meet where: the crude is `PREHEAT/crude`, then `PREHEAT/crude.1` behind the first exchanger and so on, and a hot stream leaves its
+//!   exchanger with `.warm` behind its name. So every exchanger has four temperatures. The arrangement is FORL's own: `preheat/mod.rs`.
+//! - **What the crude does not take** goes into the coolers. `cooler.naphtha` stands at zero if the crude took all the heat of that pumparound.
+//!   `product-coolers` takes out what the tower's products still carry above 38 °C, and condenses the steam that leaves with the gas.
+//! - **The residue** of the crude tower goes hot to `VACUUM/heater`. The refinery's books know it only at 38 °C: they take its heat out of `TOWER` and put it
+//!   into `VACUUM`. That is `heat_kept` of `TOWER/residue`.
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -59,6 +63,7 @@ use forl_thermo_bridge::water::Saturation;
 use forl_unitops::crude::cuts::{self, WATER_KG_M3};
 use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
+use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
 use site::{Hour, Whole, tonnes};
 use std::fmt::Write;
 use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
@@ -70,6 +75,7 @@ pub const STEP_S: usize = 3_600;
 pub const COLUMNS: &str = "time_s\tobject\tquantity\tvalue\tunit\tlevel\tsource";
 
 const PARTING: tower::Origin = (Some(1), "model:forl_flowsheet::crude_tower");
+const TRAIN: tower::Origin = (Some(1), "model:forl_flowsheet::train");
 const COKING: Origin<'static> = (Some(1), "model:forl_flowsheet::coker");
 const CRACKING: Origin<'static> = (Some(2), "model:forl_flowsheet::cracker");
 /// The units before the loops, their level in `docs/twin.md` and what computes them.
@@ -117,6 +123,7 @@ const FLASHED: tower::Origin = (
     "figure:vacuum-column/lujan-after/flash_zone_temperature",
 );
 const OUTDOORS: Origin<'static> = (Some(0), "invented:30 °C");
+const NO_LOSS: Origin<'static> = (Some(0), "invented:no heat is lost");
 const AS_IN_THE_RUN: Origin<'static> = (
     Some(0),
     "invented:as much steam for each tonne of oil as in the run",
@@ -207,7 +214,15 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 7] = [
+pub const UNKNOWN: [(&str, &str); 9] = [
+    (
+        "PREHEAT/exchanger",
+        "the size, how many shells it has, and how dirty it is",
+    ),
+    (
+        "PREHEAT/desalter",
+        "the size, the water that it takes and the heat that it loses",
+    ),
     (
         "TOWER/tray",
         "the diameter, and the distance between two trays",
@@ -263,35 +278,150 @@ fn inner(rows: &mut Rows<'_>, s: &Stream) {
     rows.row(&s.name, "water", s.water, "kg", PARTING);
 }
 
-/// All that a tower holds. Its feed comes to its heater at `cold_k`.
+/// Leads the hot streams of a tower through the train. Each comes out of its exchanger as a stream of its own, and goes on to its cooler.
+fn through_the_train(names: &Names, heats: &Heats<'_>, train: &Preheat, all: &mut Vec<Stream>) {
+    let unit = names.unit;
+    let own = preheat::ORDER.iter().zip(&train.warmed.exchangers);
+    for (i, ((_, name, leaves), passed)) in own.enumerate().filter(|(_, one)| one.0.0 == unit) {
+        let hot = if matches!(leaves, Leaves::Pumparound(_)) {
+            format!("{unit}/{name}.hot")
+        } else {
+            format!("{unit}/{name}")
+        };
+        let hot = all.iter_mut().find(|s| s.name == hot).unwrap();
+        assert_eq!(hot.kelvin, passed.hot_in_k, "{}", hot.name);
+        let exchanger = format!("PREHEAT/exchanger.{}", i + 1);
+        let goes = std::mem::replace(&mut hot.inside[1], exchanger.clone());
+        let warm = Stream {
+            name: format!("{unit}/{name}.warm"),
+            outside: hot.outside,
+            inside: [exchanger, goes],
+            oil: hot.oil.clone(),
+            water: hot.water,
+            joule: heats.oil(&hot.oil, passed.hot_out_k, false),
+            gas_share: 0.0,
+            kelvin: passed.hot_out_k,
+            pascal: None,
+            flow: hot.flow,
+            warmth: TRAIN,
+        };
+        all.push(warm);
+    }
+}
+
+/// The crude on its way from the tank to its heater, and what each exchanger passes.
+fn preheated(
+    rows: &mut Rows<'_>,
+    heats: &Heats<'_>,
+    whole: &Whole<'_>,
+    train: &Preheat,
+) -> Vec<Stream> {
+    let count = preheat::ORDER.len();
+    let mut places: Vec<_> = (1..=count)
+        .map(|i| {
+            (
+                format!("PREHEAT/exchanger.{i}"),
+                format!("PREHEAT/crude.{i}"),
+            )
+        })
+        .collect();
+    let desalted = "PREHEAT/crude.desalted".to_owned();
+    places.insert(
+        BEFORE_THE_DESALTER,
+        ("PREHEAT/desalter".to_owned(), desalted),
+    );
+    let oil = &whole.tower.slices.kg_h;
+    let mut all = Vec::new();
+    let (mut name, mut from) = ("PREHEAT/crude".to_owned(), "-".to_owned());
+    let (mut kelvin, mut warmth) = (site::CRUDE_K, OUTDOORS);
+    let next = places.into_iter().zip(&train.warmed.behind_k);
+    let next = next.map(|((place, leaves), behind_k)| (place, Some((leaves, *behind_k))));
+    for (place, behind) in next.chain([("TOWER/heater".to_owned(), None)]) {
+        all.push(Stream {
+            name,
+            outside: None,
+            inside: [from, place.clone()],
+            oil: oil.clone(),
+            water: 0.0,
+            joule: heats.oil(oil, kelvin, false),
+            gas_share: 0.0,
+            kelvin,
+            pascal: None,
+            flow: CRUDE_TOWER.flows[0],
+            warmth,
+        });
+        let Some((leaves, behind_k)) = behind else {
+            break;
+        };
+        (name, from, kelvin, warmth) = (leaves, place, behind_k, TRAIN);
+    }
+    for stream in &all {
+        inner(rows, stream);
+    }
+    for (i, passed) in train.warmed.exchangers.iter().enumerate() {
+        let place = format!("PREHEAT/exchanger.{}", i + 1);
+        rows.row(&place, "heat_passed", passed.joule_h, "J", TRAIN);
+    }
+    rows.row("PREHEAT/desalter", "heat", 0.0, "J", NO_LOSS);
+    all
+}
+
+/// All that a tower holds. `heater_j` is what its heater gives.
 fn inside(
     rows: &mut Rows<'_>,
     names: &Names,
-    kernel: &CrudeTowerKernel<'_>,
-    run: &CrudeRun,
-    cold_k: f64,
+    (kernel, run): (&CrudeTowerKernel<'_>, &CrudeRun),
+    train: &Preheat,
+    heater_j: f64,
 ) -> Vec<Stream> {
     let given = &kernel.operation().tower;
     let (found, unit) = (&run.tower, names.unit);
     let heats = Heats::new(&run.slices, given.condenser_k);
-    let all = streams(names, &heats, given, found);
+    let mut all = streams(names, &heats, given, found);
+    through_the_train(names, &heats, train, &mut all);
+    // The feed comes out of the heater. What comes to it stands in the train, or in the other tower's bottom.
+    all[0].inside[0] = format!("{unit}/heater");
+    if given.feed_steam_kg_h > 0.0 {
+        let steam = Stream {
+            name: format!("{unit}/feed.steam"),
+            outside: Some(["-", unit]),
+            inside: ["-".to_owned(), format!("{unit}/heater")],
+            oil: vec![0.0; run.slices.kg_h.len()],
+            water: given.feed_steam_kg_h,
+            joule: given.feed_steam_kg_h * heats.steam(given.feed_k),
+            gas_share: 1.0,
+            kelvin: given.feed_k,
+            pascal: None,
+            flow: PARTING,
+            warmth: names.warmth[1],
+        };
+        all.insert(1, steam);
+    }
+    if unit == "TOWER" {
+        let residue = all.iter_mut().find(|s| s.name == "TOWER/residue").unwrap();
+        residue.inside[1] = "VACUUM/heater".to_owned();
+    }
     for stream in &all {
         inner(rows, stream);
     }
-    let warmed = found.feed_j_h - heats.oil(&run.slices.kg_h, cold_k, false);
-    rows.row(&format!("{unit}/heater"), "heat", warmed, "J", PARTING);
+    rows.row(&format!("{unit}/heater"), "heat", heater_j, "J", PARTING);
     for (place, joule, from) in heats_in(names, given, found) {
+        let pump = place.replace("/cooler.", "/pump.");
+        let warmed = preheat::ORDER
+            .iter()
+            .position(|(of, name, _)| format!("{of}/{name}") == pump);
+        let (joule, from) = warmed.map_or((joule, from), |i| {
+            (train.warmed.exchangers[i].joule_h + joule, TRAIN)
+        });
         rows.row(&place, "heat", joule, "J", from);
     }
     let water = Saturation::at_temperature(joints::COOLED_K).unwrap();
-    let products = all
-        .iter()
-        .filter(|s| s.outside.is_some_and(|ends| ends[1] == "-"));
-    let carried = products.map(|s| {
+    let above = |s: &Stream| {
         let cold = heats.oil(&s.oil, joints::COOLED_K, s.gas_share == 1.0);
         s.joule - cold - s.water * water.liquid_j_kg
-    });
-    let taken = -carried.sum::<f64>();
+    };
+    let out = |s: &&Stream| s.outside.is_some_and(|ends| ends[1] == "-") && s.inside[1] == "-";
+    let taken = -all.iter().filter(out).map(above).sum::<f64>();
     let place = format!("{unit}/product-coolers");
     rows.row(&place, "heat", taken, "J", PARTING);
     for (i, place) in places(names, given).iter().enumerate() {
@@ -320,6 +450,12 @@ fn inside(
                 rows.row(&place, quantity, *kilograms, "kg", PARTING);
             }
         }
+    }
+    if let Some(residue) = all
+        .iter()
+        .find(|s| s.inside[1] == "VACUUM/heater" && s.name == "TOWER/residue")
+    {
+        rows.row("TOWER/residue", "heat_kept", above(residue), "J", PARTING);
     }
     all
 }
@@ -409,8 +545,24 @@ fn before(rows: &mut Rows<'_>, whole: &Whole<'_>, hour: usize) -> Vec<Stream> {
     }
 
     let (tower, vacuum) = (whole.front.tower.inner(), whole.front.vacuum.inner());
-    let mut all = inside(rows, &CRUDE_TOWER, tower, &whole.tower, site::CRUDE_K);
-    all.extend(inside(rows, &VACUUM_TOWER, vacuum, &whole.vacuum, cold));
+    let train = preheat(whole).expect("a train between towers that have been solved");
+    let heats = Heats::new(&whole.tower.slices, tower.operation().tower.condenser_k);
+    let mut all = preheated(rows, &heats, whole, &train);
+    let [[crude, _], [residue, _]] = train.heaters;
+    all.extend(inside(
+        rows,
+        &CRUDE_TOWER,
+        (tower, &whole.tower),
+        &train,
+        crude,
+    ));
+    all.extend(inside(
+        rows,
+        &VACUUM_TOWER,
+        (vacuum, &whole.vacuum),
+        &train,
+        residue,
+    ));
     // The source counts the tray of the feed from below, and the file from the top.
     let given = [(None, top), (None, bottom), front("DEHEXANIZER")];
     rows.column("DEHEXANIZER", front("DEHEXANIZER"), given, duty, &parted);

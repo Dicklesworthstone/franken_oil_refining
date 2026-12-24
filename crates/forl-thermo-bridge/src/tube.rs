@@ -116,6 +116,19 @@ pub fn nusselt(reynolds: f64, prandtl: f64) -> Result<f64, GasError> {
     Ok(eighth * (reynolds - 1_000.0) * prandtl / (1.0 + 12.7 * det::sqrt(eighth) * bend))
 }
 
+/// The mean difference of temperature between two streams on both sides of a wall, K, from the differences at its two ends. It holds where both
+/// temperatures go in a straight line with the heat that passed. Both differences are above zero.
+pub fn mean_difference([one, other]: [f64; 2]) -> f64 {
+    let x = (one - other) / (one + other);
+    let xx = x * x;
+    // Where both are nearly the same, the quotient would lose its digits. The next term of the series is less than a rounding.
+    if xx < 1e-4 {
+        0.5 * (one + other) / (1.0 + xx * (1.0 / 3.0 + xx * (1.0 / 5.0 + xx / 7.0)))
+    } else {
+        (one - other) / det::ln(one / other)
+    }
+}
+
 /// Of water that flows through a tube.
 pub fn reynolds(water: &LiquidWater, inner_m: f64, kg_s: f64) -> f64 {
     4.0 * kg_s / (PI * inner_m * water.pa_s)

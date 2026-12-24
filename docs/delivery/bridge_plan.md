@@ -569,6 +569,9 @@ are estimates, not measurements.
   The refinery from crude takes half the time (0.53 and 0.48 in two runs, 0.75 allowed) and its three columns a quarter (0.24 and 0.23, 0.5 allowed). Of its 352 printed numbers 15 moved, by at most 6 parts in 10^12.
   RC-33.62 writes a day of the refinery from crude into one file for a 3D scene, with both towers tray by tray and the cracker on 24 dated runs of a real plant. A reader without FORL closes every element, joule and tray.
   Solving 24 different hours showed three reasons why a recycle in whole micromoles can go round for ever, and each has its cure and its test. Sizes that no source prints are not in the file, and it says which.
+  RC-33.63 warms the crude with what leaves the towers. One number of transfer units for all exchangers was to foretell the heater's inlet, with time stamps before each answer was read. Set on Gothenburg it missed Suez by 88 K,
+  set on Suez it missed a South African design by 19, where 15 were allowed: level 1. In FORL's refinery the crude now comes to its heater at 240 °C, and both heaters give 89 MW where cold oil took 259.
+  Next: a train whose temperatures were measured on both sides of every exchanger, and the size of each.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

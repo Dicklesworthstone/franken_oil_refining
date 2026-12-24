@@ -699,6 +699,23 @@ Published numbers but for that one: gases from GRI-Mech 3.0 through FrankenSim a
     cargo test --locked -p forl-flowsheet --test cracker_unit -- --nocapture
     scripts/e2e/rc_33_cracker_unit.sh OUT
 
+## A preheat train (RC-33.63)
+
+`train` warms crude with hot streams before its heater. `warm(crude_k, parts, units)` takes the parts of the crude's way in order: branches side by side, each a list of exchangers, or a vessel in which the
+crude's temperature changes by a given number of kelvin. A hot stream comes in at a temperature, or as it leaves another exchanger, before or behind.
+
+- **What it promises.** Each exchanger is in counterflow and has `units` transfer units, counted on the side whose temperature changes more. The heat is a whole number of joules, taken from one stream and given to
+  the other. No stream passes the other's inlet. An exchanger passes at most `most_j_h`, which a pumparound's tower sets.
+- **What it does not promise.** `UNITS` is one number for all exchangers, set on one refinery. It missed the heater's inlet of another by 19 K, where 15 were allowed. Level 1. Nothing boils in an exchanger, and nothing
+  is known of its size, its dirt or its pressure drop.
+- **What it refuses:** a train without parts, a part without an exchanger, a hot stream that comes from nowhere or goes to two places, a stream that carries nothing, and a number of transfer units that is not
+  above zero (110). An oil outside the range of its heat law (106). A train that does not settle (107).
+
+`examples/preheat/mod.rs` builds FORL's own train between its two towers. `scripts/plant/preheat_train_reference.py` calculates the three refineries and that train again.
+
+    cargo test --locked -p forl-flowsheet --test preheat_train -- --nocapture
+    scripts/e2e/rc_33_preheat_train.sh OUT [DAY]
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54), a coker (RC-33.57) and a cracker (RC-33.60) behind it, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -707,6 +724,7 @@ output has not changed by a byte. `Basis::with_oils` gives the network its heavy
 
 - **What it promises.** Every element of the whole site leaves to the last count, and the heat of all units adds up to what the products carry less what the feeds brought, to the joule. Sizes follow the
   plants' own space velocities.
+- **The preheat train** (`examples/preheat/mod.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it.
 - **What it does not promise.** Nothing has held the whole against a plant: level 1. The hydrotreater runs on an oil with less sulfur than its law was set on. `docs/twin.md` says what else is assumed.
 - **What it refuses.** What its units refuse. With its plant's own range of sulfur the hydrotreater refuses this crude's diesel (106).
 
@@ -724,6 +742,8 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
 
 - **What changes from hour to hour:** a fifth of a percent less diesel from the crude tower each hour, which is invented, and the cracker, which follows one of 24 dated runs of a real plant in each hour. The runs lie 7 to
   56 days apart, so their pace is invented too. `run_in` solves an hour with reactors and circuits that stand already, and `usual_size` says how large they are.
+- **The train and both heaters** stand in the inner layer. `heat_passed` is what an exchanger takes from its hot stream and gives to the crude. `heat_kept` of `TOWER/residue` is the heat above 38 °C that the residue
+  takes along to the vacuum tower's heater, while the refinery's books charge it to the crude tower.
 - **Two layers.** The refinery's streams have an `enthalpy` in whole joules, in which its books close. The streams inside the two towers have a `heat_content` in J above the liquids at 0 °C. Never add one to the other.
 - **`table:FILE/COLUMN`** is a source like `figure:`. The header names the row for each hour.
 - **It refuses** what an hour of the refinery refuses, with the hour's number, and prints nothing then.
@@ -1595,6 +1615,7 @@ families = [
   { name = "drum", paths = ["src/drum.rs", "src/drum/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "train", paths = ["src/train.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },

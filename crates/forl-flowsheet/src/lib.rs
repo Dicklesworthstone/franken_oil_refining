@@ -28,6 +28,7 @@ mod sequence;
 pub mod settlement;
 pub mod slate;
 mod tears;
+pub mod train;
 mod utilities;
 
 pub use envelope::{FeedFloor, FeedFloorError};

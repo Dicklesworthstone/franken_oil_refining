@@ -56,6 +56,52 @@ fn stream<'a>(whole: &'a Whole<'_>, outlet: &str) -> &'a ProcessStream {
     }
 }
 
+/// The preheat train (RC-33.63). Its order and the desalter's place are written down once, and hold for the usual hour.
+#[test]
+fn the_crude_meets_the_coldest_stream_first() {
+    let (_, whole) = settled();
+    let train = site::preheat::preheat(whole).unwrap();
+    let all = &train.warmed.exchangers;
+    assert!(all.windows(2).all(|two| two[0].hot_in_k <= two[1].hot_in_k));
+    let before = site::preheat::BEFORE_THE_DESALTER;
+    let there = plant::plant("train/gothenburg", "E-104/crude_in") + 273.15;
+    assert!(all[before - 2].crude_out_k < there && there <= all[before - 1].crude_out_k);
+    assert_eq!(train.warmed.behind_k[before], all[before - 1].crude_out_k);
+
+    let mut passed = 0.0;
+    for (one, (unit, name, _)) in all.iter().zip(site::preheat::ORDER) {
+        assert!(one.joule_h > 0.0 && one.joule_h.fract() == 0.0);
+        assert!(one.hot_out_k > one.crude_in_k && one.hot_in_k > one.crude_out_k);
+        passed += one.joule_h;
+        println!(
+            "told {unit}/{name}: {:.1} to {:.1} °C, crude {:.1} to {:.1} °C, {:.2} MW",
+            one.hot_in_k - 273.15,
+            one.hot_out_k - 273.15,
+            one.crude_in_k - 273.15,
+            one.crude_out_k - 273.15,
+            one.joule_h / 3.6e9,
+        );
+    }
+    // Every joule that the hot streams lost is in the crude, and its heater gives that much less.
+    let gained = train.crude.joule_h(train.warmed.kelvin) - train.crude.joule_h(site::CRUDE_K);
+    assert!((gained - passed).abs() < 0.5, "{gained} {passed}");
+    let [[given, cold], [residue, cold_residue]] = train.heaters;
+    assert!(
+        (cold - given - passed).abs() < 0.5,
+        "{cold} {given} {passed}"
+    );
+    assert!(residue > 0.0 && residue < cold_residue);
+
+    // No pumparound comes back colder than its tower asks for.
+    let pumps = &whole.front.tower.inner().operation().tower.pumparounds;
+    for (one, (unit, _, leaves)) in all.iter().zip(site::preheat::ORDER) {
+        if let (site::preheat::Leaves::Pumparound(i), "TOWER") = (leaves, unit) {
+            assert!(one.joule_h <= pumps[i].heat_j_h);
+            assert!(one.hot_in_k - one.hot_out_k <= pumps[i].cooling_k + 1e-9);
+        }
+    }
+}
+
 #[test]
 fn every_element_and_every_joule_of_the_whole_site_closes() {
     let (basis, whole) = settled();

@@ -33,7 +33,9 @@
 //! - **The cracker** stands at the middle of 35 dated runs of the one in Burgas (Stratiev and others 2023): preheat, riser, flue gas, gas and the gasoline's
 //!   part of the liquids. How much coke it burns on Leona's oils follows from its own heat: `forl_flowsheet::cracker`. Its air leaves as much oxygen as in
 //!   another plant's flue gas, 2.8%, and steam and air come as hot as there (Pashikanti 2011).
-//! - The furnaces of both towers, the desalter, a preheat train and the ejectors are not here, nor any unit for what the coker and the cracker make.
+//! - **The preheat train** warms the crude with what leaves both towers: `preheat/mod.rs`. It works inside the towers' heat, so the books of the network know
+//!   nothing of it: they take in every product at 38 °C. The network's `heat_mw` of a tower is the same with and without it.
+//! - The furnaces of both towers and the ejectors are not here, nor any unit for what the coker and the cracker make.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
@@ -41,6 +43,8 @@
 mod crude;
 #[path = "../tests/leona/mod.rs"]
 pub mod leona;
+#[path = "preheat/mod.rs"]
+pub mod preheat;
 #[allow(dead_code)]
 #[path = "published_refinery.rs"]
 pub mod refinery;
@@ -892,6 +896,7 @@ pub fn report(basis: &Basis, whole: &Whole<'_>) -> Vec<refinery::Line> {
         ],
         seconds: 0.0,
     }];
+    lines.push(preheat::line(whole).expect("a train between towers that have been solved"));
     lines.push(vacuum_line(basis, whole));
     lines.push(coker_line(basis, whole));
     lines.push(cracker_line(basis, whole));
