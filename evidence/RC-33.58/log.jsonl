@@ -1,0 +1,53 @@
+{"ts": "2026-12-24T19:55:30+00:00", "step": 1, "check": "second", "ok": true, "seconds": 0.1}
+{"ts": "2026-12-24T19:55:32+00:00", "step": 2, "check": "test", "ok": true, "seconds": 1.9}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "bed", "quantity": "sulfur_in_coke", "foretold": null, "measured": 3.25, "second": 3.25, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "bed", "quantity": "sulfur_in_liquid", "foretold": null, "measured": 32.28571, "second": 32.28571, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "bed", "quantity": "sulfur_in_hydrogen_sulfide", "foretold": null, "measured": 64.46429, "second": 64.46429, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "bed", "quantity": "nitrogen_in_liquid", "foretold": null, "measured": 20.22857, "second": 20.22857, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "plant", "quantity": "sulfur_in_hydrogen_sulfide", "foretold": null, "measured": 65.28841, "second": 65.28841, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "plant", "quantity": "sulfur_found", "foretold": null, "measured": 119.78499, "second": 119.78499, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "sulfur_in_gasoline", "foretold": 4.612, "measured": 4.0, "second": 4.61245, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "sulfur_in_cycle_oil", "foretold": 49.884, "measured": 46.0, "second": 49.88414, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "sulfur_in_coke", "foretold": 3.25, "measured": 5.0, "second": 3.25, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "sulfur_in_hydrogen_sulfide", "foretold": 42.254, "measured": 45.0, "second": 42.25342, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "light_cycle_oil_sulfur", "foretold": 162.5, "measured": 306.0, "second": 162.5, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "heavy_cycle_oil_sulfur", "foretold": 350.0, "measured": 195.0, "second": 350.0, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "nitrogen_in_coke", "foretold": 98.13, "measured": null, "second": 98.13301, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "law", "quantity": "coke_hydrogen", "foretold": 6.1, "measured": null, "second": 6.1, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c0h2", "foretold": 10.77, "measured": null, "second": 10.77122, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c1h4", "foretold": 9.84, "measured": null, "second": 9.84193, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c2h6", "foretold": 4.73, "measured": null, "second": 4.73089, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c2h4", "foretold": 4.77, "measured": null, "second": 4.77313, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c3h8", "foretold": 9.42, "measured": null, "second": 9.41623, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c3h6", "foretold": 28.98, "measured": null, "second": 28.97903, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c4h10", "foretold": 15.87, "measured": null, "second": 15.87358, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c4h8", "foretold": 15.45, "measured": null, "second": 15.44504, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "c5h10", "foretold": 0.17, "measured": null, "second": 0.16896, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "gas", "quantity": "hydrogen", "foretold": 16.61807, "measured": null, "second": 16.61836, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "us-7591939-raw", "quantity": "conversion", "foretold": 76.49805, "measured": 78.3, "second": 76.49805, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "us-7591939-hydrotreated-1", "quantity": "conversion", "foretold": 77.09763, "measured": 86.6, "second": 77.09763, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "us-7591939-hydrotreated-2", "quantity": "conversion", "foretold": 77.09763, "measured": 86.3, "second": 77.09763, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "us-7591939-hydrotreated-3", "quantity": "conversion", "foretold": 77.09763, "measured": 87.9, "second": 77.09763, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "us-7591939-tar-sands", "quantity": "conversion", "foretold": 74.76886, "measured": 82.4, "second": 74.76886, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "us-7591939-hydrocracker-bottoms", "quantity": "conversion", "foretold": 76.62077, "measured": 86.1, "second": 76.62077, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "niper-658-1", "quantity": "liquid_hydrogen", "foretold": 11.99181, "measured": 12.43, "second": 11.99174, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "niper-658-4", "quantity": "liquid_hydrogen", "foretold": 11.48533, "measured": 11.33, "second": 11.48528, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "niper-658-6", "quantity": "liquid_hydrogen", "foretold": 11.30325, "measured": 11.65, "second": 11.3032, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "conversion", "foretold": null, "measured": null, "miss": 7.58934, "second": 7.58934, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "conversion_rival", "foretold": null, "measured": null, "miss": 7.78075, "second": 7.78075, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "conversion_absolute", "foretold": null, "measured": null, "miss": 8.5927, "second": 8.5927, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "sulfur", "foretold": null, "measured": null, "miss": 2.5526, "second": 2.55283, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "sulfur_without_coke", "foretold": null, "measured": null, "miss": 2.76891, "second": 2.76919, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "sulfur_of_three", "foretold": null, "measured": null, "miss": 3.20505, "second": 3.20549, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "sulfur_of_three_rival", "foretold": null, "measured": null, "miss": 15.22845, "second": 15.22845, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "light_cycle_oil_sulfur", "foretold": null, "measured": null, "miss": -46.89542, "second": -46.89542, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "heavy_cycle_oil_sulfur", "foretold": null, "measured": null, "miss": 79.48718, "second": 79.48718, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "sulfur_in_gasoline", "foretold": null, "measured": null, "miss": -52.45361, "second": -52.44901, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "hydrogen", "foretold": null, "measured": null, "miss": 0.33485, "second": 0.33489, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "miss", "quantity": "hydrogen_rival", "foretold": null, "measured": null, "miss": 0.51173, "second": 0.51173, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "case": "leona", "quantity": "conversion", "foretold": 72.53636, "measured": null, "second": 72.53636, "ok": true}
+{"ts": "2026-12-24T19:55:32+00:00", "verdict": "second_calculation", "text": "holds: 46 numbers, at most 0.00496 apart; allowed 0.01"}
+{"ts": "2026-12-24T19:55:32+00:00", "verdict": "hydrogen", "text": "holds: three liquids off by 0.33 wt%, allowed 0.4; the feed's own hydrogen 0.51"}
+{"ts": "2026-12-24T19:55:32+00:00", "verdict": "single_liquids", "text": "fails: Petro-Canada's light cycle oil -46.9%, heavy cycle oil 79.49%, gasoline -52.45%, allowed 30% each"}
+{"ts": "2026-12-24T19:55:32+00:00", "verdict": "conversion", "text": "fails: five hydrotreated feeds against the raw one, off by 7.59 wt%, allowed 3; no difference at all 7.78; the six as they are 8.59"}
+{"ts": "2026-12-24T19:55:32+00:00", "verdict": "sulfur", "text": "holds: off by 2.55 in 100 over four shares, allowed 8; 2.77 without the coke's, which was no longer blind; 3.21 over three, the laboratory's average 15.23"}

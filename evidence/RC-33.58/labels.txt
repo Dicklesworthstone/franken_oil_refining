@@ -1,0 +1,4 @@
+# command: python3 scripts/plant/check_labels.py
+# revision: 59288f5803733953164410248957333d7755e9d8
+166 model files, 46 examples: 433 published, 84 fitted, 88 invented, 96 exact, 70 solver, 0 without a label, 0 wrong labels
+# exit: 0
