@@ -1,0 +1,161 @@
+# command: cargo run -p forl-flowsheet --example crude_refinery
+# revision: 7d3541a08c1a6c7f907979f5d50b4a3fca26a1a2; host: x86_64-unknown-linux-gnu
+{"unit":"TOWER","model":"the crude tower of docs/twin.md in the network's components","level":1,"quantity":"top_c","value":123.34397402717156}
+{"unit":"TOWER","model":"the crude tower of docs/twin.md in the network's components","level":1,"quantity":"reflux_kg_kg","value":1.7149587931193622}
+{"unit":"TOWER","model":"the crude tower of docs/twin.md in the network's components","level":1,"quantity":"condenser_mw","value":16.684360101362284}
+{"unit":"TOWER","model":"the crude tower of docs/twin.md in the network's components","level":1,"quantity":"butane_moved_to_the_gas_kg_h","value":834.9260419540625}
+{"unit":"TOWER","model":"the crude tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_moved_to_the_kerosene_kg_h","value":0.05580023233879141}
+{"unit":"TOWER","model":"the crude tower of docs/twin.md in the network's components","level":1,"quantity":"heat_mw","value":-1.0695261827777778}
+{"unit":"TOWER","seconds":0}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"light_gas_oil_c","value":176.87268264601363}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_gas_oil_c","value":292.72890368728406}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"flash_zone_c","value":379.313744266713}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"overflash_vol_percent_of_the_feed","value":8.602616679249104}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"oil_that_would_leave_with_the_gas_kg_h","value":1233.9258436133182}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"top_mw","value":15.062257947043559}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_pumparound_mw","value":19.981346616712596}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heat_mw","value":-1.7826617672222222}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_gas_oil_sulfur_wt_percent","value":1.7712336127278232}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_gas_oil_nitrogen_ppmw","value":2444.603449035239}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_gas_oil_vanadium_ppmw","value":10.369661408924907}
+{"unit":"VACUUM","model":"the vacuum tower of docs/twin.md in the network's components","level":1,"quantity":"heavy_gas_oil_nickel_ppmw","value":2.8820314737087522}
+{"unit":"VACUUM","seconds":0}
+{"unit":"OVERHEAD","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"pressure_bar","value":1.85325}
+{"unit":"OVERHEAD","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"liquid_t_h","value":64.1422434987793}
+{"unit":"OVERHEAD","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_t_h","value":0}
+{"unit":"OVERHEAD","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"heat_and_work_mw","value":-1.9863070997222223}
+{"unit":"OVERHEAD","seconds":0.000802477}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"bottoms_t_h","value":54.0437066241408}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"distillate_t_h","value":10.098536874638487}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"efficiency","value":0.6282600131713407}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"top_c","value":42.12803439850239}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"reboiler_c","value":127.66163122895506}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"condenser_mw","value":2.409132707680356}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"reboiler_mw","value":3.552105485879047}
+{"unit":"DEHEXANIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"warming_mw","value":1.8214983464488386}
+{"unit":"DEHEXANIZER","seconds":18.051090521}
+{"unit":"SIZES","model":"the plants' own space velocities","level":1,"quantity":"reformer_catalyst_share_of_its_plant","value":0.30724108370745196}
+{"unit":"SIZES","model":"the plants' own space velocities","level":1,"quantity":"hydrotreater_bed_m3","value":55.863567930747266}
+{"unit":"SIZES","model":"the plants' own space velocities","level":1,"quantity":"hydrotreater_oil_kg_m3","value":856.7802490847218}
+{"unit":"SIZES","model":"the plants' own space velocities","level":1,"quantity":"hydrotreater_sulfur_ppmw","value":7329.644248462446}
+{"unit":"SIZES","seconds":0}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"hydrogen_to_oil","value":3.30840918412895}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"outlet_c","value":515.1714804230794}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"hydrogen_made_kmol_h","value":599.966369841}
+{"unit":"REFORMER","model":"Krane 1959, set on this unit","level":3,"quantity":"heat_mw","value":46.64616946722222}
+{"unit":"REFORMER","seconds":0.031355596}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"outlet_c","value":30.860000000000014}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"pressure_bar","value":8.213}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_kmol_h","value":3013.570745175}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_hydrogen_percent","value":76.71830971470169}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_pentane_and_heavier_percent","value":1.7727222732877224}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"liquid_t_h","value":45.576226541399734}
+{"unit":"REFSEP","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"heat_and_work_mw","value":-37.57744303666667}
+{"unit":"REFSEP","seconds":0.002009829}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"outlet_c","value":30}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"pressure_bar","value":26.12}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_kmol_h","value":770.6204405000001}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_hydrogen_percent","value":77.53628712850109}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_pentane_and_heavier_percent","value":1.1635882278417191}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"liquid_t_h","value":0.586897578204764}
+{"unit":"RECONTACT1","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"heat_and_work_mw","value":-0.09387731555555556}
+{"unit":"RECONTACT1","seconds":0.002094528}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"outlet_c","value":10.110000000000014}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"pressure_bar","value":56.81}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_kmol_h","value":644.964772449}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_hydrogen_percent","value":89.65301596184823}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"gas_pentane_and_heavier_percent","value":0.16873068196698335}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"liquid_t_h","value":50.374312887182384}
+{"unit":"RECONTACT2","model":"FrankenSim's equation of state, nothing fitted","level":1,"quantity":"heat_and_work_mw","value":-1.02408821}
+{"unit":"RECONTACT2","seconds":0.002643587}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"bottoms_t_h","value":40.9249285519514}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"distillate_t_h","value":8.711492700973686}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"condenser_c","value":12.11146618163042}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"top_c","value":72.99277766559777}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"reboiler_c","value":230.37277604694583}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"condenser_mw","value":3.7177517950217784}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"reboiler_mw","value":5.15991956690232}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"warming_mw","value":4.005370874506269}
+{"unit":"STABILIZER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"vapor_t_h","value":1.324789212462051}
+{"unit":"STABILIZER","seconds":22.240385886}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"bottoms_t_h","value":22.61102302504651}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"distillate_t_h","value":18.3139055269049}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"condenser_c","value":93.0898304643523}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"top_c","value":112.54852213800405}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"reboiler_c","value":168.95875964684677}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"condenser_mw","value":4.2826490783004685}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"reboiler_mw","value":1.6100718744357145}
+{"unit":"SPLITTER","model":"FrankenSim's equation of state, tray by tray, nothing fitted","level":2,"quantity":"warming_mw","value":0}
+{"unit":"SPLITTER","seconds":0.450720496}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"outlet_c","value":824.0247489669447}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"methane_dry_percent","value":6.638521428508127}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"hydrogen_made_kmol_h","value":389.270310666}
+{"unit":"SMR","model":"Xu and Froment 1989 in tubes, nothing fitted","level":3,"quantity":"heat_mw","value":9.405173303055555}
+{"unit":"SMR","seconds":0.067894903}
+{"unit":"SHIFT","model":"three beds at equilibrium","level":2,"quantity":"outlet_c","value":204.05169825293365}
+{"unit":"SHIFT","model":"three beds at equilibrium","level":2,"quantity":"converted_percent","value":98.70777379441897}
+{"unit":"SHIFT","model":"three beds at equilibrium","level":2,"quantity":"steam_to_dry_gas","value":0.515786536364435}
+{"unit":"SHIFT","model":"three beds at equilibrium","level":2,"quantity":"hydrogen_made_kmol_h","value":57.54067633}
+{"unit":"SHIFT","model":"three beds at equilibrium","level":2,"quantity":"heat_mw","value":-6.278472331666667}
+{"unit":"SHIFT","seconds":0.024831722}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"off_gas_mw","value":11.39418304182638}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"purge_gas_mw","value":5.9110583680476845}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"natural_gas_mw","value":2.4245116906028374}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"tubes_mw","value":9.405173303055555}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"steam_and_walls_mw","value":9.398623556666667}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"dry_flue_gas_kmol_h","value":931.4926885919998}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"water_percent","value":20.50975317506522}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"carbon_dioxide_dry_percent","value":17.19603588012271}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"oxygen_dry_percent","value":3.500000000781542}
+{"unit":"FURNACE","model":"complete combustion, the tubes' share set on their plant","level":3,"quantity":"sulfur_dioxide_dry_ppm","value":0.09121488664439285}
+{"unit":"FURNACE","seconds":0.00356046}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"lhsv_per_h","value":2.3}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"gas_to_oil_nm3_m3","value":163.03346446118596}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"outlet_c","value":353.81669252905147}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"sulfur_left_ppmw","value":1861.127295467178}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"hydrogen_taken_kmol_h","value":55.241512158}
+{"unit":"HYDROTREATER","model":"Shokri 2010 in an adiabatic bed, rate set on this unit","level":3,"quantity":"heat_mw","value":26.70751407666667}
+{"unit":"HYDROTREATER","seconds":0.002385108}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"sour_h2s_percent","value":2.051199390564808}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"treated_h2s_ppm","value":0.9662714315687109}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"rich_h2s_mol_mol","value":0.18160437490679665}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"rich_c","value":48.05864267235199}
+{"unit":"ABSORBER","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"rich_gap_k","value":-0.028185326074719796}
+{"unit":"ABSORBER","seconds":0.000709822}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"lean_h2s_mol_mol","value":0.001675805610284551}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"reflux_kg_kg","value":0.11554538504301504}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"acid_gas_h2s_kmol_h","value":18.41375242}
+{"unit":"REGENERATOR","model":"MDEA equilibrium stages, set on one test of the gas plant","level":3,"quantity":"reboiler_mw","value":3.6337375705555557}
+{"unit":"REGENERATOR","seconds":0.001562072}
+{"feed":"crude","t_h":637.4999999997132,"hydrogen_kmol_h":0}
+{"feed":"tower steam","t_h":6.73000000000566,"hydrogen_kmol_h":0}
+{"feed":"vacuum steam","t_h":2.0806659630206847,"hydrogen_kmol_h":0}
+{"feed":"natural gas and steam","t_h":12.0733660017,"hydrogen_kmol_h":2.1879}
+{"feed":"furnace gas","t_h":0.181846743689589,"hydrogen_kmol_h":0.158767576}
+{"feed":"air","t_h":27.06824795683469,"hydrogen_kmol_h":0}
+{"product":"crude unit gas","t_h":0,"hydrogen_kmol_h":0}
+{"product":"light naphtha","t_h":10.098536874638487,"hydrogen_kmol_h":0}
+{"product":"kerosene","t_h":47.140120780434565,"hydrogen_kmol_h":0}
+{"product":"tower water","t_h":6.73000000000566,"hydrogen_kmol_h":0}
+{"product":"vacuum gas","t_h":0,"hydrogen_kmol_h":0}
+{"product":"vacuum naphtha","t_h":0,"hydrogen_kmol_h":0}
+{"product":"light vacuum gas oil","t_h":122.2764301976257,"hydrogen_kmol_h":0}
+{"product":"heavy vacuum gas oil","t_h":98.41635366528394,"hydrogen_kmol_h":0}
+{"product":"vacuum residue","t_h":195.44040807071573,"hydrogen_kmol_h":0}
+{"product":"vacuum water","t_h":2.0806659630206847,"hydrogen_kmol_h":0}
+{"product":"fuel gas","t_h":1.324789212462051,"hydrogen_kmol_h":20.7316543}
+{"product":"LPG","t_h":8.711492700973686,"hydrogen_kmol_h":1.004345149}
+{"product":"light reformate","t_h":18.3139055269049,"hydrogen_kmol_h":0}
+{"product":"heavy reformate","t_h":22.61102302504651,"hydrogen_kmol_h":0}
+{"product":"condensate","t_h":5.573380382679839,"hydrogen_kmol_h":0}
+{"product":"tail gas","t_h":2.043182129149586,"hydrogen_kmol_h":63.605340744}
+{"product":"hydrogen","t_h":1.560754978296671,"hydrogen_kmol_h":771.077787832}
+{"product":"unused source","t_h":0,"hydrogen_kmol_h":0}
+{"product":"second unused source","t_h":0,"hydrogen_kmol_h":0}
+{"product":"diesel","t_h":109.56834075261911,"hydrogen_kmol_h":0}
+{"product":"acid gas","t_h":0.628214731748156,"hydrogen_kmol_h":0}
+{"product":"flue gas","t_h":33.11652767335849,"hydrogen_kmol_h":0}
+{"unit":"SITE","level":1,"energy_residual_j":0}
+lane=synthetic gate_eligible=false
+{"unit":"SITE","seconds":65.031090635}
+# exit: 0

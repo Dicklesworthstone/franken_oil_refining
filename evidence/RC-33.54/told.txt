@@ -1,0 +1,6 @@
+law      gas oil 52.74 wt% of the residue (219.5 t/h), overflash 8.60 vol%, wash oil 30.54 vol%, lowest stage 379.3 C; heavy gas oil: sulfur 1.771 wt%, vanadium 10.37 ppm, carbon residue 0.184 wt%
+line     gas oil 53.43 wt% of the residue (222.3 t/h), overflash 10.69 vol%, wash oil 30.65 vol%, lowest stage 379.0 C; heavy gas oil: sulfur 1.777 wt%, vanadium 10.72 ppm, carbon residue 0.203 wt%
+average  gas oil 52.85 wt% of the residue (219.9 t/h), overflash 8.57 vol%, wash oil 30.42 vol%, lowest stage 379.3 C; heavy gas oil: sulfur 1.772 wt%, vanadium 10.40 ppm, carbon residue 0.185 wt%
+residue above 650 F, printed and as the sum of its cuts: sulfur 2.32 2.222, nitrogen 4959 5238, vanadium 223 206.2, nickel 63 58.02, carbon_residue 11.59 11.3; weight 61.84 61.84
+residue above 756 F, printed and as the sum of its cuts: sulfur 2.49 2.358, nitrogen 5245 6062, vanadium 267 247.3, nickel 76 69.59, carbon_residue 13.74 13.55; weight 51.56 51.56
+residue above 862 F, printed and as the sum of its cuts: sulfur 2.65 2.52, nitrogen 7298 7008, vanadium 319 298.4, nickel 87 83.39, carbon_residue 16.3 16.44; weight 42.48 42.48

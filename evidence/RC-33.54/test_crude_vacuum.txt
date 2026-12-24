@@ -1,0 +1,153 @@
+# command: cargo test -p forl-flowsheet --test crude_vacuum
+# revision: 7d3541a08c1a6c7f907979f5d50b4a3fca26a1a2; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.48s
+     Running tests/crude_vacuum.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/46e6d065fa3ed7a9/out/crude_vacuum-46e6d065fa3ed7a9)
+
+running 5 tests
+test a_second_calculation_finds_the_same_tower ... number stage/0 degC 60.0000000 - 60.0000000 0.1000000
+number stage/1 degC 129.6541113 - 129.6541110 0.1000000
+number stage/2 degC 176.8726826 - 176.8726830 0.1000000
+number stage/3 degC 231.7950219 - 231.7950220 0.1000000
+number stage/4 degC 247.1755280 - 247.1755280 0.1000000
+number stage/5 degC 254.9318015 - 254.9318020 0.1000000
+number stage/6 degC 262.9991634 - 262.9991640 0.1000000
+number stage/7 degC 292.7289037 - 292.7289040 0.1000000
+number stage/8 degC 335.8065840 - 335.8065840 0.1000000
+number stage/9 degC 359.5621228 - 359.5621230 0.1000000
+number stage/10 degC 379.3137443 - 379.3137440 0.1000000
+number tower overflash 36538.0658201 - 36538.0671000 365.3806710
+number tower to_the_ejectors 1233.9258436 - 1233.9265500 12.3392655
+number tower top_heat 54224128609.3568115 - 54224129300.0000000 542241293.0000000
+number light_gas_oil A10 12.1333190 - 12.1332898 122.2764302
+number light_gas_oil A6 0.0034178 - 0.0034179 122.2764302
+number light_gas_oil A7 0.0568646 - 0.0568665 122.2764302
+number light_gas_oil A8 0.4932837 - 0.4932776 122.2764302
+number light_gas_oil A9 3.4759622 - 3.4759798 122.2764302
+number light_gas_oil N10 13.5100332 - 13.5099874 122.2764302
+number light_gas_oil N6 0.0117701 - 0.0117697 122.2764302
+number light_gas_oil N7 0.0343826 - 0.0343841 122.2764302
+number light_gas_oil N8 0.3305607 - 0.3305521 122.2764302
+number light_gas_oil N9 1.1837681 - 1.1838256 122.2764302
+number light_gas_oil P10 19.9302420 - 19.9301765 122.2764302
+number light_gas_oil P5 0.0041578 - 0.0041579 122.2764302
+number light_gas_oil P6 0.0117178 - 0.0117174 122.2764302
+number light_gas_oil P7 0.0429512 - 0.0429535 122.2764302
+number light_gas_oil P8 0.3243642 - 0.3243526 122.2764302
+number light_gas_oil P9 1.1685617 - 1.1686393 122.2764302
+number light_gas_oil cut_10 0.0629113 - 0.0629112 122.2764302
+number light_gas_oil cut_11 0.0001736 - 0.0001736 122.2764302
+number light_gas_oil cut_12 0.0000000 - 0.0000000 122.2764302
+number light_gas_oil cut_4 744.6743838 - 744.6743870 122.2764302
+number light_gas_oil cut_5 5408.6650097 - 5408.6650200 122.2764302
+number light_gas_oil cut_6 20289.4060430 - 20289.4060000 122.2764302
+number light_gas_oil cut_7 58387.8295314 - 58387.8296000 122.2764302
+number light_gas_oil cut_8 36535.8319811 - 36535.8320000 122.2764302
+number light_gas_oil cut_9 857.2448068 - 857.2447710 122.2764302
+number light_gas_oil hydrogen 12.2766110 - 12.2766110 0.1227661
+number light_gas_oil sulfur 1.4509886 - 1.4509886 0.0145099
+number light_gas_oil nitrogen 0.1087340 - 0.1087340 0.0010873
+number light_gas_oil vanadium 0.0002486 - 0.0002486 0.0000025
+number light_gas_oil carbon_residue 0.0157812 - 0.0157812 0.0001578
+number heavy_gas_oil A10 0.0050980 - 0.0050980 98.4163541
+number heavy_gas_oil A6 0.0000003 - 0.0000003 98.4163541
+number heavy_gas_oil A7 0.0000058 - 0.0000058 98.4163541
+number heavy_gas_oil A8 0.0000730 - 0.0000731 98.4163541
+number heavy_gas_oil A9 0.0008892 - 0.0008892 98.4163541
+number heavy_gas_oil N10 0.0052962 - 0.0052962 98.4163541
+number heavy_gas_oil N6 0.0000012 - 0.0000012 98.4163541
+number heavy_gas_oil N7 0.0000035 - 0.0000035 98.4163541
+number heavy_gas_oil N8 0.0000397 - 0.0000397 98.4163541
+number heavy_gas_oil N9 0.0002250 - 0.0002249 98.4163541
+number heavy_gas_oil P10 0.0077059 - 0.0077059 98.4163541
+number heavy_gas_oil P5 0.0000004 - 0.0000004 98.4163541
+number heavy_gas_oil P6 0.0000012 - 0.0000012 98.4163541
+number heavy_gas_oil P7 0.0000044 - 0.0000044 98.4163541
+number heavy_gas_oil P8 0.0000372 - 0.0000372 98.4163541
+number heavy_gas_oil P9 0.0001984 - 0.0001985 98.4163541
+number heavy_gas_oil cut_10 18970.5744644 - 18970.5748000 98.4163541
+number heavy_gas_oil cut_11 10162.2151768 - 10162.2153000 98.4163541
+number heavy_gas_oil cut_12 206.4664397 - 206.4664390 98.4163541
+number heavy_gas_oil cut_4 0.7149998 - 0.7149998 98.4163541
+number heavy_gas_oil cut_5 14.1357339 - 14.1357338 98.4163541
+number heavy_gas_oil cut_6 150.9767569 - 150.9767550 98.4163541
+number heavy_gas_oil cut_7 2008.5845391 - 2008.5845100 98.4163541
+number heavy_gas_oil cut_8 20165.1829926 - 20165.1830000 98.4163541
+number heavy_gas_oil cut_9 46737.4829826 - 46737.4830000 98.4163541
+number heavy_gas_oil hydrogen 11.7010296 - 11.7010296 0.1170103
+number heavy_gas_oil sulfur 1.7712336 - 1.7712336 0.0177123
+number heavy_gas_oil nitrogen 0.2444603 - 0.2444603 0.0024446
+number heavy_gas_oil vanadium 0.0010370 - 0.0010370 0.0000104
+number heavy_gas_oil carbon_residue 0.1835237 - 0.1835237 0.0018352
+number residue A10 0.0030240 - 0.0030240 195.4404074
+number residue A6 0.0000003 - 0.0000003 195.4404074
+number residue A7 0.0000046 - 0.0000046 195.4404074
+number residue A8 0.0000534 - 0.0000534 195.4404074
+number residue A9 0.0005831 - 0.0005831 195.4404074
+number residue N10 0.0031798 - 0.0031797 195.4404074
+number residue N6 0.0000009 - 0.0000009 195.4404074
+number residue N7 0.0000027 - 0.0000028 195.4404074
+number residue N8 0.0000303 - 0.0000303 195.4404074
+number residue N9 0.0001565 - 0.0001565 195.4404074
+number residue P10 0.0046368 - 0.0046368 195.4404074
+number residue P5 0.0000004 - 0.0000003 195.4404074
+number residue P6 0.0000009 - 0.0000009 195.4404074
+number residue P7 0.0000034 - 0.0000034 195.4404074
+number residue P8 0.0000287 - 0.0000286 195.4404074
+number residue P9 0.0001412 - 0.0001412 195.4404074
+number residue cut_10 6738.2398432 - 6738.2399700 195.4404074
+number residue cut_11 28590.5105535 - 28590.5112000 195.4404074
+number residue cut_12 154185.6804058 - 154185.6790000 195.4404074
+number residue cut_4 0.3567685 - 0.3567685 195.4404074
+number residue cut_5 5.6932913 - 5.6932913 195.4404074
+number residue cut_6 46.6591091 - 46.6591086 195.4404074
+number residue cut_7 353.0936728 - 353.0936700 195.4404074
+number residue cut_8 1158.6845223 - 1158.6845100 195.4404074
+number residue cut_9 4361.4780571 - 4361.4780300 195.4404074
+number residue hydrogen 10.4412944 - 10.4412944 0.1044129
+number residue sulfur 2.7861094 - 2.7861094 0.0278611
+number residue nitrogen 0.8660966 - 0.8660966 0.0086610
+number residue vanadium 0.0409085 - 0.0409085 0.0004091
+number residue carbon_residue 22.6875088 - 22.6875089 0.2268751
+verdict second_tower holds: 104 numbers, at most 5.7e-5 of what is allowed apart
+ok
+test every_element_and_every_joule_closes ... verdict tower_books hold every element to the count, heat to 0 J
+also oil_with_the_gas 1233.9 kg/h counts as light gas oil
+ok
+test the_pieces_are_leonas_residue ... number piece/cut_10 yield 4.0327651 - 4.0327651 0.0040328
+number piece/cut_10 gravity 0.9730756 - 0.9730756 0.0009731
+number piece/cut_10 hydrogen 11.4728033 - 11.4728033 0.0114728
+number piece/cut_10 sulfur 1.8807547 - 1.8807547 0.0018808
+number piece/cut_10 nitrogen 0.2962321 - 0.2962321 0.0002962
+number piece/cut_10 vanadium 0.0010381 - 0.0010381 0.0000010
+number piece/cut_10 carbon_residue 0.1728302 - 0.1728302 0.0001728
+number piece/cut_11 yield 6.0788590 - 6.0788591 0.0060789
+number piece/cut_11 gravity 0.9888721 - 0.9888721 0.0009889
+number piece/cut_11 hydrogen 11.2479902 - 11.2479902 0.0112480
+number piece/cut_11 sulfur 1.9894340 - 1.9894340 0.0019894
+number piece/cut_11 nitrogen 0.3476509 - 0.3476509 0.0003477
+number piece/cut_11 vanadium 0.0011264 - 0.0011264 0.0000011
+number piece/cut_11 carbon_residue 0.2203774 - 0.2203774 0.0002204
+number piece/cut_12 yield 24.2183760 - 24.2183758 0.0242184
+number piece/cut_12 gravity 1.0531346 - 1.0531346 0.0010531
+number piece/cut_12 hydrogen 10.1934993 - 10.1934993 0.0101935
+number piece/cut_12 sulfur 3.0147715 - 3.0147715 0.0030148
+number piece/cut_12 nitrogen 1.0121685 - 1.0121685 0.0010122
+number piece/cut_12 vanadium 0.0515673 - 0.0515673 0.0000516
+number piece/cut_12 carbon_residue 28.7057098 - 28.7057101 0.0287057
+verdict pieces hold: they add up to the printed residue, and the second calculation is at most 2.0e-5 of what is allowed apart
+ok
+test the_residue_keeps_its_slices ... also joined 8 slices up to 119 degC, 0.5 kg/h together
+also slice_gap 1.6e-9 of the residue
+ok
+test what_the_products_are_worth_knowing_for ... also light_gas_oil 122.28 t/h, 29.38 wt% of the residue: hydrogen 12.28, sulfur 1.451, carbon residue 0.016 wt%, nitrogen 1087, vanadium 2.49 ppm
+also heavy_gas_oil 98.42 t/h, 23.65 wt% of the residue: hydrogen 11.70, sulfur 1.771, carbon residue 0.184 wt%, nitrogen 2445, vanadium 10.37 ppm
+also residue 195.44 t/h, 46.97 wt% of the residue: hydrogen 10.44, sulfur 2.786, carbon residue 22.688 wt%, nitrogen 8661, vanadium 409.09 ppm
+also overflash 8.60 vol% of the feed, typical 2
+also light_section 32.6 t/h of liquid at its driest tray, with 0.7 of the heat that the tower of 1992 took out
+also residue_above_650_F printed and as the sum of its cuts: sulfur 2.32 2.222, nitrogen 4959 5238, vanadium 223 206.2, carbon residue 11.59 11.30
+also residue_above_756_F printed and as the sum of its cuts: sulfur 2.49 2.358, nitrogen 5245 6062, vanadium 267 247.3, carbon residue 13.74 13.55
+also residue_above_862_F printed and as the sum of its cuts: sulfur 2.65 2.520, nitrogen 7298 7008, vanadium 319 298.4, carbon residue 16.3 16.44
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s
+

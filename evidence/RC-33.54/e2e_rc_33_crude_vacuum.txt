@@ -1,0 +1,43 @@
+# command: scripts/e2e/rc_33_crude_vacuum.sh OUT
+# revision: 7d3541a08c1a6c7f907979f5d50b4a3fca26a1a2; host: x86_64-unknown-linux-gnu
+3 residue ok
+    running 3 tests
+    test a_division_that_leaves_less_than_nothing_is_refused ... ok
+    test pieces_add_up_to_the_residue ... ok
+    verdict next_sulfur holds: 8.9486 % of the measured sulfur, 10 allowed; as in the last cut 15.6986, all above as one 53.6500; on average -6.6759
+    verdict next_density holds: 0.0063 g/cm³, 0.01 allowed; as in the last cut 0.0183, all above as one 0.0654; on average +0.0046
+    also residue numbers: at most 8.2e-3 of what is allowed apart
+    ok
+    test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+4 tower   ok
+    running 5 tests
+    verdict second_tower holds: 104 numbers, at most 5.7e-5 of what is allowed apart
+    ok
+    test every_element_and_every_joule_closes ... verdict tower_books hold every element to the count, heat to 0 J
+    also oil_with_the_gas 1233.9 kg/h counts as light gas oil
+    ok
+    verdict pieces hold: they add up to the printed residue, and the second calculation is at most 2.0e-5 of what is allowed apart
+    ok
+    test the_residue_keeps_its_slices ... also joined 8 slices up to 119 degC, 0.5 kg/h together
+    also slice_gap 1.6e-9 of the residue
+    ok
+    test what_the_products_are_worth_knowing_for ... also light_gas_oil 122.28 t/h, 29.38 wt% of the residue: hydrogen 12.28, sulfur 1.451, carbon residue 0.016 wt%, nitrogen 1087, vanadium 2.49 ppm
+    also heavy_gas_oil 98.42 t/h, 23.65 wt% of the residue: hydrogen 11.70, sulfur 1.771, carbon residue 0.184 wt%, nitrogen 2445, vanadium 10.37 ppm
+    also residue 195.44 t/h, 46.97 wt% of the residue: hydrogen 10.44, sulfur 2.786, carbon residue 22.688 wt%, nitrogen 8661, vanadium 409.09 ppm
+    also overflash 8.60 vol% of the feed, typical 2
+    also light_section 32.6 t/h of liquid at its driest tray, with 0.7 of the heat that the tower of 1992 took out
+    also residue_above_650_F printed and as the sum of its cuts: sulfur 2.32 2.222, nitrogen 4959 5238, vanadium 223 206.2, carbon residue 11.59 11.30
+    also residue_above_756_F printed and as the sum of its cuts: sulfur 2.49 2.358, nitrogen 5245 6062, vanadium 267 247.3, carbon residue 13.74 13.55
+    also residue_above_862_F printed and as the sum of its cuts: sulfur 2.65 2.520, nitrogen 7298 7008, vanadium 319 298.4, carbon residue 16.3 16.44
+    ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.36s
+1 second  ok
+    208 rows, largest difference 5.3e-09
+2 told    ok
+    law      gas oil 52.74 wt% of the residue (219.5 t/h), overflash 8.60 vol%, wash oil 30.54 vol%, lowest stage 379.3 C; heavy gas oil: sulfur 1.771 wt%, vanadium 10.37 ppm, carbon residue 0.184 wt%
+    line     gas oil 53.43 wt% of the residue (222.3 t/h), overflash 10.69 vol%, wash oil 30.65 vol%, lowest stage 379.0 C; heavy gas oil: sulfur 1.777 wt%, vanadium 10.72 ppm, carbon residue 0.203 wt%
+    average  gas oil 52.85 wt% of the residue (219.9 t/h), overflash 8.57 vol%, wash oil 30.42 vol%, lowest stage 379.3 C; heavy gas oil: sulfur 1.772 wt%, vanadium 10.40 ppm, carbon residue 0.185 wt%
+    residue above 650 F, printed and as the sum of its cuts: sulfur 2.32 2.222, nitrogen 4959 5238, vanadium 223 206.2, nickel 63 58.02, carbon_residue 11.59 11.3; weight 61.84 61.84
+    residue above 756 F, printed and as the sum of its cuts: sulfur 2.49 2.358, nitrogen 5245 6062, vanadium 267 247.3, nickel 76 69.59, carbon_residue 13.74 13.55; weight 51.56 51.56
+    residue above 862 F, printed and as the sum of its cuts: sulfur 2.65 2.52, nitrogen 7298 7008, vanadium 319 298.4, nickel 87 83.39, carbon_residue 16.3 16.44; weight 42.48 42.48
+# exit: 0

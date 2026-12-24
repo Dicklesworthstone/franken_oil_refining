@@ -1,0 +1,13 @@
+# command: published_refinery and plant_state of this commit, against what earlier commits printed
+# revision: 7d3541a08c1a6c7f907979f5d50b4a3fca26a1a2; host: x86_64-unknown-linux-gnu
+plant_state.tsv: 58bb15df4489a37a5912a09587d4051176309fed07119530066438bb9e2b2711, as in evidence/RC-33.51/old_programs.txt
+published_refinery against evidence/RC-33.47/refinery.jsonl, without the seconds that units took and with the three receipts of the last line left empty:
+94
+the receipts then and now. They hash the table of atomic weights, which names nickel and vanadium since RC-33.54:
+receipt":"bd91a6043887ded5639263faf765da7eb85791c52ce17c3aa492f4798124095a
+columns_receipt":"b46a7326be05760a5eaadfa1b1c50a943fbecab10844fd1d66ea48c9451e1c26
+furnace_receipt":"a8aa9d83d5e2084518c8df189ddcb8a3226c2b7e0035d47d730529387921ebc8
+receipt":"749b5ed26cf51c893f8a51438bf96c5e1ec9d6a14d622f5b34e43da43623fb4f
+columns_receipt":"43475d31914ac0a383170767d1a31ebadc46661b973e5989dd1d11293680a05b
+furnace_receipt":"2ba99b42656436c250c5c6caec5729da0c895a86745983ee84965a6c51311f99
+# exit: 0
