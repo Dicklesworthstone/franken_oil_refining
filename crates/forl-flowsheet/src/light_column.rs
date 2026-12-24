@@ -13,11 +13,13 @@
 //! Side draws, a second feed, trays that flood or weep, vapor that takes liquid along, and heat lost through the shell are not in here.
 
 pub mod kernel;
+mod mixing;
 
 use forl_unitops::network::gas::GasError;
 use forl_unitops::network::hydrocarbons::{
     Hydrocarbons, Phase, Side, Split, ratios, tray_efficiency,
 };
+use mixing::Mixing;
 use std::fmt;
 
 /// How far a tray may get towards equilibrium. The lower limit is our choice. Above 1 the vapor would hold less than nothing of the heaviest substances.
@@ -47,6 +49,14 @@ const FLOW_STEP: [f64; 2] = [0.3, 0.5];
 const LEAST_LIQUID: f64 = 0.1;
 /// numbers: solver
 const TURNS: usize = 3_000;
+/// Rounds are mixed from this change on, and no longer after one that is so many times the smallest.
+/// numbers: solver
+const MIXED_FROM: f64 = 2.0;
+/// numbers: solver
+const ASTRAY: f64 = 30.0;
+/// How closely a column settles while its efficiency still changes, as a part of that change.
+/// numbers: solver
+const LOOSELY: f64 = 1e-3;
 /// numbers: solver
 const ROUNDS: usize = 50;
 
@@ -322,16 +332,22 @@ impl<'a> Solver<'a> {
             Efficiency::Given(part) => part,
             Efficiency::OConnell => first,
         };
+        let mut within = match efficiency {
+            Efficiency::Given(_) => SETTLED,
+            Efficiency::OConnell => LOOSELY,
+        };
         for _ in 0..ROUNDS {
-            state = self.settle(state, part)?;
+            state = self.settle(state, part, within)?;
             let keys = self.keys(&state)?;
             let next = match efficiency {
                 Efficiency::Given(part) => part,
                 Efficiency::OConnell => tray_efficiency(self.viscosity(&state)?, keys.volatility)?,
             };
-            if (next - part).abs() < SETTLED_PART {
+            let change = (next - part).abs();
+            if change < SETTLED_PART && within <= SETTLED {
                 return self.finish(state, part, keys);
             }
+            within = (LOOSELY * change).clamp(SETTLED, within);
             part = next;
         }
         Err(ColumnError::NotSettled)
@@ -439,7 +455,7 @@ impl<'a> Solver<'a> {
         }
     }
 
-    fn settle(&self, mut state: State, part: f64) -> Result<State, ColumnError> {
+    fn settle(&self, mut state: State, part: f64, within: f64) -> Result<State, ColumnError> {
         if !(PART[0]..=PART[1]).contains(&part) {
             return Err(ColumnError::Gas(GasError::OutsideDomain {
                 variable: "part_of_the_way_to_equilibrium",
@@ -447,16 +463,72 @@ impl<'a> Solver<'a> {
                 supported: PART,
             }));
         }
+        let (mut mixing, mut least) = (Mixing::default(), MIXED_FROM);
         for _ in 0..TURNS {
+            let from = self.numbers(&state);
             let change = self.turn(&mut state, part)?;
-            if change < SETTLED {
+            if change < within {
                 return Ok(state);
             }
             if !change.is_finite() {
                 break;
             }
+            if change < MIXED_FROM && change < ASTRAY * least {
+                least = least.min(change);
+                let to = mixing.next(&from, self.numbers(&state));
+                if !self.start_from(&mut state, &to) {
+                    mixing.forget();
+                }
+            } else {
+                mixing.forget();
+                least = MIXED_FROM;
+            }
         }
         Err(ColumnError::NotSettled)
+    }
+
+    /// All that the next turn takes from the last one, in numbers of like weight.
+    fn numbers(&self, state: &State) -> Vec<f64> {
+        let shares = state.liquid.iter().chain(&state.vapor);
+        let shares = shares.chain([&state.overhead.liquid_shares]).flatten();
+        let warm = state.kelvin.iter().chain([&state.overhead.kelvin]);
+        let flows = state.vapor_mol_s.iter().chain([&state.distillate]);
+        let all = shares.copied().chain(warm.map(|t| RISE * t));
+        all.chain(flows.map(|v| v / self.feed)).collect()
+    }
+
+    /// Puts such numbers in their places, where they are possible. False if no phase exists there; then nothing changes.
+    fn start_from(&self, state: &mut State, numbers: &[f64]) -> bool {
+        let (many, stages) = (self.shares.len(), self.pascal.len());
+        let (shares, rest) = numbers.split_at(many * (2 * stages + 1));
+        let (warm, flows) = rest.split_at(stages + 1);
+        let mut rows = shares.chunks_exact(many);
+        let mut mixed = |old: &[f64]| -> Vec<f64> {
+            let new = rows.next().unwrap_or(old);
+            let kept = new.iter().zip(old);
+            let mut row: Vec<f64> = kept.map(|(n, o)| if *n > 0.0 { *n } else { *o }).collect();
+            whole(&mut row);
+            row
+        };
+        let liquid: Vec<_> = state.liquid.iter().map(|x| mixed(x)).collect();
+        let vapor: Vec<_> = state.vapor.iter().map(|y| mixed(y)).collect();
+        let overhead = mixed(&state.overhead.liquid_shares);
+        let near = |new: f64, old: f64| new.clamp(old - LONGEST_STEP_K, old + LONGEST_STEP_K);
+        let kelvin = warm.iter().zip(&state.kelvin);
+        let kelvin: Vec<f64> = kelvin.map(|(t, old)| near(t / RISE, *old)).collect();
+        let Ok(phases) = self.phases(&kelvin, &liquid, &vapor) else {
+            return false;
+        };
+        let bounded =
+            |new: f64, old: f64| new.clamp((1.0 - FLOW_STEP[0]) * old, (1.0 + FLOW_STEP[1]) * old);
+        for (old, new) in state.vapor_mol_s.iter_mut().zip(flows) {
+            *old = bounded(new * self.feed, *old);
+        }
+        state.distillate = bounded(flows[stages] * self.feed, state.distillate);
+        state.overhead.liquid_shares = overhead;
+        state.overhead.kelvin = near(warm[stages] / RISE, state.overhead.kelvin);
+        (state.kelvin, state.liquid, state.vapor, state.phases) = (kelvin, liquid, vapor, phases);
+        true
     }
 
     /// One round through all balances. Returns the largest change that it made.

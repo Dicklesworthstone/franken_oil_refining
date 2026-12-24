@@ -565,6 +565,8 @@ are estimates, not measurements.
   RC-33.60 put a catalytic cracker behind the vacuum gas oils. Its coke is no input: it closes the heat balance. With heats of formation alone that fails on 35 dated runs, the coke by 15.6 in 100 where 10 were allowed and the heat of cracking by 37 where 15 were.
   With one fitted number, 440 kJ for each kilogram of cracked oil, each run's coke follows from the others (2.5 in 100 where 5 were allowed, a copy 4.1), and a second plant's comes out 6.3 in 100 too low where 10 were allowed. What the number stands for is open. The unit is level 2.
   The refinery now sells cracked gas, gasoline and cycle oils instead of vacuum gas oils. Next: where those 440 kJ come from.
+  RC-33.61 made the columns for light hydrocarbons settle faster and left their answer where it was. Near the end a round starts where the last eight moves point (Anderson 1965), and only a plain round decides that it is over.
+  The refinery from crude takes half the time (0.53 and 0.48 in two runs, 0.75 allowed) and its three columns a quarter (0.24 and 0.23, 0.5 allowed). Of its 352 printed numbers 15 moved, by at most 6 parts in 10^12.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

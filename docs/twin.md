@@ -1606,7 +1606,7 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 **Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. The state file and the website's scene show that one.
 `crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind.
 
-`cargo run --locked -p forl-flowsheet --example crude_refinery` prints every unit and product in about two minutes. `cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture` prints every
+`cargo run --locked -p forl-flowsheet --example crude_refinery` prints every unit and product, in 45 seconds on the build host. `cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture` prints every
 comparison, and `scripts/e2e/rc_33_crude_refinery.sh OUT` runs all of it.
 
 ## 4. Physics from FrankenSim
