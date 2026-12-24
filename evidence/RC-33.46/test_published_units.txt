@@ -1,0 +1,214 @@
+# command: cargo test -p forl-flowsheet --test published_units
+# revision: ef0e8ecf6ba970a5c638cc9e9619a8ebd0423534; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.09s
+     Running tests/published_units.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/e89292120058de30/out/published_units-e89292120058de30)
+
+running 11 tests
+test a_drum_loses_nothing_and_refuses_what_it_does_not_know ... ok
+test a_feed_that_a_model_was_not_made_for_is_refused_by_its_unit ... a tenth more diesel: refinery/HYDROTREATER-1 refuses Some(106): Model(OutsideRange { variable: "gas over oil (Nm3/m3)", value: 148.1856465630753, supported: [156.0, 184.0] })
+a tenth more sulfur: refinery/HYDROTREATER-1 refuses Some(106): Model(Hydrotreater(Kinetics(OutsideDomain)))
+twice the natural gas: refinery/SMR-1 refuses Some(106): Model(Gas(OutsideDomain { variable: "Reynolds number", value: 13839.275215923888, supported: [100.0, 10000.0] }))
+a third of the solvent: refinery/ABSORBER-1 refuses Some(106): Model(Amine(OutsideDomain { variable: "h2s_loading", value: 0.8137816092083183, supported: [0.0, 0.8] }))
+a tenth of the naphtha: refinery/REFORMER-1 refuses Some(110): Model(Reformer(OutsideEnvelopeOrIow { detail: "bed temperature (K) 815.0379600920409 outside [300, 815]" }))
+ok
+test a_reactor_does_in_the_network_what_its_model_does_alone ... reformer, Hydrogen: 8312.781364811 in the network, 8312.78136479824 alone
+reformer, Paraffin(1): 227.25554176 in the network, 227.25554177061966 alone
+reformer, Paraffin(2): 257.93741848 in the network, 257.93741848032414 alone
+reformer, Paraffin(3): 378.966021228 in the network, 378.966021228195 alone
+reformer, Paraffin(4): 238.312151744 in the network, 238.3121517440865 alone
+reformer, Paraffin(5): 135.638477854 in the network, 135.6384778538029 alone
+reformer, Paraffin(6): 139.254147659 in the network, 139.25414765860526 alone
+reformer, Paraffin(7): 94.03494983 in the network, 94.03494982985525 alone
+reformer, Paraffin(8): 28.686434835 in the network, 28.68643483459248 alone
+reformer, Paraffin(9): 10.133004034 in the network, 10.133004033588941 alone
+reformer, Paraffin(10): 0.160102619 in the network, 0.1601026194352643 alone
+reformer, Naphthene(6): 10.689146065 in the network, 10.689146065344916 alone
+reformer, Naphthene(7): 3.975834601 in the network, 3.975834601134722 alone
+reformer, Naphthene(8): 1.150444532 in the network, 1.1504445318421284 alone
+reformer, Naphthene(9): 0.4637893 in the network, 0.4637893004389401 alone
+reformer, Naphthene(10): 0.011215399 in the network, 0.011215398661761682 alone
+reformer, Aromatic(6): 106.290457254 in the network, 106.29045725383592 alone
+reformer, Aromatic(7): 346.679552474 in the network, 346.67955247402193 alone
+reformer, Aromatic(8): 367.954825314 in the network, 367.9548253138424 alone
+reformer, Aromatic(9): 237.069060558 in the network, 237.06906055757906 alone
+reformer, Aromatic(10): 112.636240112 in the network, 112.63624011183354 alone
+steam reformer, 0: 35.998730774 in the network, 35.99873077370704 alone
+steam reformer, 1: 58.293966238 in the network, 58.29396623838187 alone
+steam reformer, 2: 55.050602988 in the network, 55.0506029879111 alone
+steam reformer, 3: 391.458210666 in the network, 391.45821066679 alone
+steam reformer, 4: 366.915107786 in the network, 366.9151077857959 alone
+steam reformer, 5: 1.4688 in the network, 1.4688 alone
+steam reformer: 9405173 W on the ledger, 9405173 W through the walls
+ok
+test every_element_and_every_joule_is_accounted_for ... 209 passes, 0 back
+ok
+test no_carbon_dioxide_is_the_limit_of_little ... 1 kmol/h of carbon dioxide: [0.001178895, 0.273769407, 52.582329383], 3.93e-2 from none
+0.1 kmol/h of carbon dioxide: [0.001138689, 0.273722562, 52.582416434], 3.89e-3 from none
+0.01 kmol/h of carbon dioxide: [0.001134713, 0.273717872, 52.5824251], 3.89e-4 from none
+ok
+test the_amine_columns_do_in_the_network_what_they_do_alone ... treated gas, sulfide: 0.001134867 in the network, 0.0011348670067520392 alone
+rich solvent, mol/mol: 0.344319830048131 in the network, 0.34431983004807837 alone
+absorber: 326.96 K, the ledger -0.109 K off
+lean solvent, mol/mol: 0.0017830766390689017 in the network, 0.001783076638883216 alone
+ok
+test the_branched_shares_are_the_plants ... ok
+test the_drums_do_in_the_network_what_they_do_alone ... REFSEP.0, Hydrogen: 7.950672183 in the network, 7.950672182983214 alone
+REFSEP.0, Paraffin(1): 1.248107417 in the network, 1.2481074170991613 alone
+REFSEP.0, Paraffin(2): 8.374629099 in the network, 8.374629099369292 alone
+REFSEP.0, Paraffin(3): 40.252120007 in the network, 40.25212000660743 alone
+REFSEP.0, Paraffin(4): 60.003599007 in the network, 60.003599006813666 alone
+REFSEP.0, Paraffin(5): 71.054183544 in the network, 71.05418354364255 alone
+REFSEP.0, Paraffin(6): 108.051457776 in the network, 108.05145777595436 alone
+REFSEP.0, Paraffin(7): 85.515718165 in the network, 85.51571816492941 alone
+REFSEP.0, Paraffin(8): 27.71965135 in the network, 27.719651350455276 alone
+REFSEP.0, Paraffin(9): 10.032681355 in the network, 10.0326813549412 alone
+REFSEP.0, Paraffin(10): 0.159531749 in the network, 0.1595317488785423 alone
+REFSEP.0, Naphthene(6): 8.930374634 in the network, 8.930374634028956 alone
+REFSEP.0, Naphthene(7): 3.709641703 in the network, 3.7096417033967723 alone
+REFSEP.0, Naphthene(8): 1.121651863 in the network, 1.1216518633396255 alone
+REFSEP.0, Naphthene(9): 0.458878621 in the network, 0.4588786212830319 alone
+REFSEP.0, Naphthene(10): 0.011163453 in the network, 0.011163452724644723 alone
+REFSEP.0, Aromatic(6): 92.242190669 in the network, 92.24219066851212 alone
+REFSEP.0, Aromatic(7): 331.572585337 in the network, 331.5725853373768 alone
+REFSEP.0, Aromatic(8): 363.029487413 in the network, 363.0294874133188 alone
+REFSEP.0, Aromatic(9): 236.232697297 in the network, 236.2326972973695 alone
+REFSEP.0, Aromatic(10): 112.52153506 in the network, 112.52153506032118 alone
+REFSEP.1, Hydrogen: 8304.830692628 in the network, 8304.830692628015 alone
+REFSEP.1, Paraffin(1): 226.007434343 in the network, 226.00743434290075 alone
+REFSEP.1, Paraffin(2): 249.562789381 in the network, 249.56278938063065 alone
+REFSEP.1, Paraffin(3): 338.713901221 in the network, 338.71390122139246 alone
+REFSEP.1, Paraffin(4): 178.308552737 in the network, 178.3085527371863 alone
+REFSEP.1, Paraffin(5): 64.58429431 in the network, 64.58429431035748 alone
+REFSEP.1, Paraffin(6): 31.202689883 in the network, 31.202689883045654 alone
+REFSEP.1, Paraffin(7): 8.519231665 in the network, 8.51923166507061 alone
+REFSEP.1, Paraffin(8): 0.966783485 in the network, 0.9667834845447298 alone
+REFSEP.1, Paraffin(9): 0.100322679 in the network, 0.10032267905881037 alone
+REFSEP.1, Paraffin(10): 0.00057087 in the network, 0.0005708701214578501 alone
+REFSEP.1, Naphthene(6): 1.758771431 in the network, 1.75877143097105 alone
+REFSEP.1, Naphthene(7): 0.266192898 in the network, 0.266192897603228 alone
+REFSEP.1, Naphthene(8): 0.028792669 in the network, 0.028792668660375855 alone
+REFSEP.1, Naphthene(9): 0.004910679 in the network, 0.004910678716968441 alone
+REFSEP.1, Naphthene(10): 0.000051946 in the network, 0.00005194627535527981 alone
+REFSEP.1, Aromatic(6): 14.048266585 in the network, 14.048266585487944 alone
+REFSEP.1, Aromatic(7): 15.106967137 in the network, 15.106967136623295 alone
+REFSEP.1, Aromatic(8): 4.925337901 in the network, 4.925337900681272 alone
+REFSEP.1, Aromatic(9): 0.836363261 in the network, 0.8363632606306708 alone
+REFSEP.1, Aromatic(10): 0.114705052 in the network, 0.11470505167884773 alone
+RECONTACT1.0, Hydrogen: 0.326197368 in the network, 0.3261973683212099 alone
+RECONTACT1.0, Paraffin(1): 0.046457358 in the network, 0.04645735752779747 alone
+RECONTACT1.0, Paraffin(2): 0.283885807 in the network, 0.28388580673344843 alone
+RECONTACT1.0, Paraffin(3): 1.296799591 in the network, 1.2967995905235097 alone
+RECONTACT1.0, Paraffin(4): 1.861474668 in the network, 1.8614746677610896 alone
+RECONTACT1.0, Paraffin(5): 1.996713476 in the network, 1.9967134758021354 alone
+RECONTACT1.0, Paraffin(6): 2.501285575 in the network, 2.5012855752285734 alone
+RECONTACT1.0, Paraffin(7): 1.351083154 in the network, 1.3510831539820891 alone
+RECONTACT1.0, Paraffin(8): 0.232382197 in the network, 0.23238219688725514 alone
+RECONTACT1.0, Paraffin(9): 0.030150014 in the network, 0.030150014289068612 alone
+RECONTACT1.0, Paraffin(10): 0.000183972 in the network, 0.00018397215303333277 alone
+RECONTACT1.0, Naphthene(6): 0.173568963 in the network, 0.17356896323942733 alone
+RECONTACT1.0, Naphthene(7): 0.047097003 in the network, 0.04709700339074673 alone
+RECONTACT1.0, Naphthene(8): 0.007318968 in the network, 0.007318968490556216 alone
+RECONTACT1.0, Naphthene(9): 0.001453385 in the network, 0.0014533849520978592 alone
+RECONTACT1.0, Naphthene(10): 0.000016488 in the network, 0.000016487852789987813 alone
+RECONTACT1.0, Aromatic(6): 1.569270189 in the network, 1.5692701886029274 alone
+RECONTACT1.0, Aromatic(7): 3.137808951 in the network, 3.137808950798513 alone
+RECONTACT1.0, Aromatic(8): 1.391654232 in the network, 1.391654232457801 alone
+RECONTACT1.0, Aromatic(9): 0.267215526 in the network, 0.26721552605166005 alone
+RECONTACT1.0, Aromatic(10): 0.037955964 in the network, 0.037955964212809425 alone
+RECONTACT1.1, Hydrogen: 2789.407614408 in the network, 2789.40761440768 alone
+RECONTACT1.1, Paraffin(1): 75.873281964 in the network, 75.87328196447221 alone
+RECONTACT1.1, Paraffin(2): 83.548497713 in the network, 83.54849771326658 alone
+RECONTACT1.1, Paraffin(3): 112.482957965 in the network, 112.48295796547652 alone
+RECONTACT1.1, Paraffin(4): 58.035399442 in the network, 58.035399442238926 alone
+RECONTACT1.1, Paraffin(5): 19.698248916 in the network, 19.698248916197873 alone
+RECONTACT1.1, Paraffin(6): 7.980228402 in the network, 7.9802284017714324 alone
+RECONTACT1.1, Paraffin(7): 1.510671589 in the network, 1.5106715890179288 alone
+RECONTACT1.1, Paraffin(8): 0.092376811 in the network, 0.09237681111274545 alone
+RECONTACT1.1, Paraffin(9): 0.003550079 in the network, 0.003550078710931538 alone
+RECONTACT1.1, Paraffin(10): 0.000007793 in the network, 0.000007792846966669157 alone
+RECONTACT1.1, Naphthene(6): 0.41723226 in the network, 0.41723225976057454 alone
+RECONTACT1.1, Naphthene(7): 0.042321717 in the network, 0.04232171660925367 alone
+RECONTACT1.1, Naphthene(8): 0.002352979 in the network, 0.002352978509443758 alone
+RECONTACT1.1, Naphthene(9): 0.000196196 in the network, 0.00019619604790214063 alone
+RECONTACT1.1, Naphthene(10): 0.000000962 in the network, 0.0000009621472100120573 alone
+RECONTACT1.1, Aromatic(6): 3.149781377 in the network, 3.1497813773970753 alone
+RECONTACT1.1, Aromatic(7): 1.936878129 in the network, 1.9368781292014954 alone
+RECONTACT1.1, Aromatic(8): 0.2628505 in the network, 0.2628504995421941 alone
+RECONTACT1.1, Aromatic(9): 0.013733112 in the network, 0.013733111948341545 alone
+RECONTACT1.1, Aromatic(10): 0.000575413 in the network, 0.0005754127871903068 alone
+RECONTACT1: -210852 W on the ledger, -210826 W by the equation
+RECONTACT2.0, Hydrogen: 62.695385139 in the network, 62.69538513910352 alone
+RECONTACT2.0, Paraffin(1): 10.126419173 in the network, 10.126419172674444 alone
+RECONTACT2.0, Paraffin(2): 46.325569235 in the network, 46.3255692352836 alone
+RECONTACT2.0, Paraffin(3): 120.979044491 in the network, 120.9790444912242 alone
+RECONTACT2.0, Paraffin(4): 108.122879608 in the network, 108.12287960833288 alone
+RECONTACT2.0, Paraffin(5): 88.442017066 in the network, 88.44201706568359 alone
+RECONTACT2.0, Paraffin(6): 115.125684786 in the network, 115.1256847862927 alone
+RECONTACT2.0, Paraffin(7): 86.801638263 in the network, 86.8016382625542 alone
+RECONTACT2.0, Paraffin(8): 27.787930474 in the network, 27.787930474424012 alone
+RECONTACT2.0, Paraffin(9): 10.033884987 in the network, 10.03388498672064 alone
+RECONTACT2.0, Paraffin(10): 0.159526732 in the network, 0.15952673240671292 alone
+RECONTACT2.0, Naphthene(6): 9.29938673 in the network, 9.299386730261274 alone
+RECONTACT2.0, Naphthene(7): 3.745054432 in the network, 3.7450544315015537 alone
+RECONTACT2.0, Naphthene(8): 1.123268109 in the network, 1.1232681088581267 alone
+RECONTACT2.0, Naphthene(9): 0.458950972 in the network, 0.45895097222577946 alone
+RECONTACT2.0, Naphthene(10): 0.011163109 in the network, 0.011163109050211539 alone
+RECONTACT2.0, Aromatic(6): 95.026910547 in the network, 95.02691054729185 alone
+RECONTACT2.0, Aromatic(7): 333.146253238 in the network, 333.1462532382852 alone
+RECONTACT2.0, Aromatic(8): 363.180830043 in the network, 363.1808300426504 alone
+RECONTACT2.0, Aromatic(9): 236.228791996 in the network, 236.2287919956995 alone
+RECONTACT2.0, Aromatic(10): 112.519809608 in the network, 112.51980960815507 alone
+RECONTACT2.1, Hydrogen: 2734.662901452 in the network, 2734.662901451897 alone
+RECONTACT2.1, Paraffin(1): 66.994970208 in the network, 66.99497020832558 alone
+RECONTACT2.1, Paraffin(2): 45.597557577 in the network, 45.59755757671642 alone
+RECONTACT2.1, Paraffin(3): 31.756033481 in the network, 31.75603348077582 alone
+RECONTACT2.1, Paraffin(4): 9.916118841 in the network, 9.916118840667119 alone
+RECONTACT2.1, Paraffin(5): 2.310415394 in the network, 2.3104153943164074 alone
+RECONTACT2.1, Paraffin(6): 0.906001392 in the network, 0.9060013917072978 alone
+RECONTACT2.1, Paraffin(7): 0.224751491 in the network, 0.22475149144578838 alone
+RECONTACT2.1, Paraffin(8): 0.024097687 in the network, 0.02409768657599092 alone
+RECONTACT2.1, Paraffin(9): 0.002346447 in the network, 0.00234644727935838 alone
+RECONTACT2.1, Paraffin(10): 0.00001281 in the network, 0.000012809593287081712 alone
+RECONTACT2.1, Naphthene(6): 0.048220164 in the network, 0.04822016373872851 alone
+RECONTACT2.1, Naphthene(7): 0.006908988 in the network, 0.006908988498446701 alone
+RECONTACT2.1, Naphthene(8): 0.000736733 in the network, 0.0007367331418736526 alone
+RECONTACT2.1, Naphthene(9): 0.000123845 in the network, 0.00012384477422042173 alone
+RECONTACT2.1, Naphthene(10): 0.000001306 in the network, 0.000001305949788462548 alone
+RECONTACT2.1, Aromatic(6): 0.365061499 in the network, 0.3650614987081244 alone
+RECONTACT2.1, Aromatic(7): 0.363210228 in the network, 0.36321022771476213 alone
+RECONTACT2.1, Aromatic(8): 0.11150787 in the network, 0.1115078703496843 alone
+RECONTACT2.1, Aromatic(9): 0.017638413 in the network, 0.01763841330050161 alone
+RECONTACT2.1, Aromatic(10): 0.002300865 in the network, 0.002300864844939994 alone
+RECONTACT2: -2907400 W on the ledger, -2911868 W by the equation
+ok
+test the_gases_from_the_naphtha_alone_against_the_plants ... verdict recycle_forl [87.9759, 2.3942, 2.6437, 3.5881, 1.8889, 1.5092]
+verdict recycle_perfect [86.9276, 2.2716, 2.7024, 4.5137, 3.5848, 0.0000]
+verdict recycle_printed [86.7200, 2.6100, 2.8600, 3.3400, 2.8000, 1.6700]
+verdict recycle_mol_in_100 1.5041
+verdict recycle_perfect_mol_in_100 2.1661
+verdict recycle_pentanes_alone_mol_in_100 2.2658
+verdict rich_gas_forl [94.5167, 2.3155, 1.5760, 1.0976, 0.3427, 0.1515]
+verdict rich_gas_perfect [86.9276, 2.2716, 2.7024, 4.5137, 3.5848, 0.0000]
+verdict rich_gas_printed [94.0600, 2.4000, 1.7800, 1.1000, 0.5000, 0.1600]
+verdict rich_gas_mol_in_100 0.4567
+verdict rich_gas_perfect_mol_in_100 7.4208
+verdict rich_gas_pentanes_alone_mol_in_100 0.5245
+verdict liquid_t_h 165.6129 163.5000
+verdict bed_1_k 678.4102 +0.1780
+verdict bed_2_k 709.8031 -0.6250
+verdict bed_3_k 743.5963 -0.6522
+verdict bed_4_k 769.9696 -0.5768
+verdict hydrogen_made_kmol_h 2797.684 2807.644
+verdict REFSEP_mw -107.0932
+verdict RECONTACT1_mw -0.2109
+verdict RECONTACT2_mw -2.9074
+verdict held [true, true, true, true, true]
+ok
+test the_hydrotreater_does_in_the_network_what_its_bed_does_alone ... hydrotreater, mol of sulfur left: 9189.300265000005 in the network, 9189.300293716717 alone
+hydrotreater, hydrogen: 157.74761475599985 in the network, 157.747614756 alone
+bed: 18.66 K and 2013 ppm, in the plant 21.10 K and 1868 ppm
+ok
+test the_report_names_the_ten_published_units ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.63s
+

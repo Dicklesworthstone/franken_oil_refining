@@ -1,0 +1,133 @@
+# command: cargo test -p forl-flowsheet --test reformer_drum
+# revision: ef0e8ecf6ba970a5c638cc9e9619a8ebd0423534; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.54s
+     Running tests/reformer_drum.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/ebb79d5ac81f2fb6/out/reformer_drum-ebb79d5ac81f2fb6)
+
+running 7 tests
+test forl_and_python_agree ... number recycle_gas_hydrogen 86.615296 86.615296
+number recycle_gas_methane 2.382698 2.382698
+number recycle_gas_ethane 2.881179 2.881179
+number recycle_gas_propane 3.698212 3.698212
+number recycle_gas_isobutane 1.631556 1.631556
+number recycle_gas_n-butane 1.129454 1.129454
+number recycle_gas_isopentane 0.560216 0.560216
+number recycle_gas_n-pentane 0.218297 0.218297
+number recycle_gas_cyclopentane 0.021016 0.021016
+number recycle_gas_2-methylpentane 0.188354 0.188354
+number recycle_gas_n-hexane 0.138307 0.138307
+number recycle_gas_benzene 0.217387 0.217387
+number recycle_gas_2-methylhexane 0.049971 0.049971
+number recycle_gas_n-heptane 0.034604 0.034604
+number recycle_gas_methylcyclohexane 0.018315 0.018315
+number recycle_gas_toluene 0.150416 0.150416
+number recycle_gas_2-methylheptane 0.003184 0.003184
+number recycle_gas_n-octane 0.002131 0.002131
+number recycle_gas_ethylbenzene 0.007684 0.007684
+number recycle_gas_p-xylene 0.010186 0.010186
+number recycle_gas_m-xylene 0.021190 0.021190
+number recycle_gas_o-xylene 0.010255 0.010255
+number recycle_gas_1,2,4-trimethylbenzene 0.009095 0.009095
+number recycle_gas_1,2,4,5-tetramethylbenzene 0.000998 0.000998
+number recycle_gas_rate 47.951527 47.951527
+number rich_gas_hydrogen 93.953470 93.953470
+number rich_gas_methane 2.350220 2.350220
+number rich_gas_ethane 1.810291 1.810291
+number rich_gas_propane 1.203181 1.203181
+number rich_gas_isobutane 0.331494 0.331494
+number rich_gas_n-butane 0.186159 0.186159
+number rich_gas_isopentane 0.066614 0.066614
+number rich_gas_n-pentane 0.023679 0.023679
+number rich_gas_cyclopentane 0.002014 0.002014
+number rich_gas_2-methylpentane 0.017724 0.017724
+number rich_gas_n-hexane 0.012321 0.012321
+number rich_gas_benzene 0.018077 0.018077
+number rich_gas_2-methylhexane 0.004217 0.004217
+number rich_gas_n-heptane 0.002813 0.002813
+number rich_gas_methylcyclohexane 0.001510 0.001510
+number rich_gas_toluene 0.011552 0.011552
+number rich_gas_2-methylheptane 0.000253 0.000253
+number rich_gas_n-octane 0.000164 0.000164
+number rich_gas_ethylbenzene 0.000564 0.000564
+number rich_gas_p-xylene 0.000740 0.000740
+number rich_gas_m-xylene 0.001529 0.001529
+number rich_gas_o-xylene 0.000736 0.000736
+number rich_gas_1,2,4-trimethylbenzene 0.000614 0.000614
+number rich_gas_1,2,4,5-tetramethylbenzene 0.000064 0.000064
+number rich_gas_rate 12.579156 12.579156
+number drum_liquid_hydrogen 0.496641 0.496641
+number drum_liquid_methane 0.078831 0.078831
+number drum_liquid_ethane 0.579114 0.579114
+number drum_liquid_propane 2.629343 2.629343
+number drum_liquid_isobutane 2.706708 2.706708
+number drum_liquid_n-butane 2.798318 2.798318
+number drum_liquid_isopentane 3.338992 3.338992
+number drum_liquid_n-pentane 1.750551 1.750551
+number drum_liquid_cyclopentane 0.294146 0.294146
+number drum_liquid_2-methylpentane 3.296798 3.296798
+number drum_liquid_n-hexane 3.416071 3.416071
+number drum_liquid_benzene 8.553670 8.553670
+number drum_liquid_2-methylhexane 2.499933 2.499933
+number drum_liquid_n-heptane 2.536555 2.536555
+number drum_liquid_methylcyclohexane 1.522692 1.522692
+number drum_liquid_toluene 19.748997 19.748997
+number drum_liquid_2-methylheptane 0.450330 0.450330
+number drum_liquid_n-octane 0.452840 0.452840
+number drum_liquid_ethylbenzene 2.845245 2.845245
+number drum_liquid_p-xylene 4.279484 4.279484
+number drum_liquid_m-xylene 9.298174 9.298174
+number drum_liquid_o-xylene 5.281563 5.281563
+number drum_liquid_1,2,4-trimethylbenzene 15.318238 15.318238
+number drum_liquid_1,2,4,5-tetramethylbenzene 5.826768 5.826768
+number drum_liquid_rate 148.059681 148.059681
+number to_the_column_hydrogen 3.416895 3.416895
+number to_the_column_methane 0.559823 0.559823
+number to_the_column_ethane 2.888274 2.888274
+number to_the_column_propane 7.219377 7.219377
+number to_the_column_isobutane 4.798164 4.798164
+number to_the_column_n-butane 4.152340 4.152340
+number to_the_column_isopentane 3.696996 3.696996
+number to_the_column_n-pentane 1.811384 1.811384
+number to_the_column_cyclopentane 0.277362 0.277362
+number to_the_column_2-methylpentane 3.025447 3.025447
+number to_the_column_n-hexane 3.034960 3.034960
+number to_the_column_benzene 7.371143 7.371143
+number to_the_column_2-methylhexane 2.129821 2.129821
+number to_the_column_n-heptane 2.132293 2.132293
+number to_the_column_methylcyclohexane 1.275548 1.275548
+number to_the_column_toluene 16.388300 16.388300
+number to_the_column_2-methylheptane 0.373237 0.373237
+number to_the_column_n-octane 0.373395 0.373395
+number to_the_column_ethylbenzene 2.335804 2.335804
+number to_the_column_p-xylene 3.510766 3.510766
+number to_the_column_m-xylene 7.626264 7.626264
+number to_the_column_o-xylene 4.328653 4.328653
+number to_the_column_1,2,4-trimethylbenzene 12.517008 12.517008
+number to_the_column_1,2,4,5-tetramethylbenzene 4.756745 4.756745
+number to_the_column_rate 163.320844 163.320844
+number first_step_heat_and_work -0.288353 -0.288353
+number second_step_heat_and_work -3.281814 -3.281814
+verdict most_apart 5.0e-7
+ok
+test gas_and_liquid_are_in_balance ... ok
+test nothing_is_lost ... ok
+test one_phase_and_what_cannot_be ... ok
+test the_pentanes_break_the_rule ... verdict recycle_gas_mol_in_100 1.1911
+verdict recycle_gas_heavy_rms 0.5315
+verdict recycle_gas_perfect_mol_in_100 3.7123
+verdict rich_gas_mol_in_100 0.1575
+verdict rich_gas_heavy_rms 0.4053
+verdict rich_gas_perfect_mol_in_100 9.3323
+verdict rich_gas_no_recontactor_mol_in_100 6.6730
+verdict rich_gas_weight_ratio 1.0144
+ok
+test the_printed_recycle_gas_is_not_used ... ok
+test what_is_heavier_than_pentane_fills_the_gap ... verdict recycle_gas_pentane_and_heavier_mol_percent 1.6616
+verdict recycle_gas_lumped_mol_in_100 0.4509
+verdict recycle_gas_lumped_heavy_rms 0.0727
+verdict rich_gas_pentane_and_heavier_mol_percent 0.1652
+verdict rich_gas_lumped_mol_in_100 0.1602
+verdict rich_gas_lumped_heavy_rms 0.0591
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
