@@ -653,6 +653,21 @@ calculates everything again without FORL's code.
     cargo test --locked -p forl-flowsheet --test coker_unit -- --nocapture
     scripts/e2e/rc_33_coker_unit.sh OUT
 
+## What a cracker leaves in its products (RC-33.58)
+
+`cracker::divide` divides a raw gas oil, element by element, among gas, hydrogen sulfide, liquids and coke, for yields that the caller gives. `cracker::SULFUR` holds the four shares of its sulfur.
+
+- **What it promises.** Every element of the feed is in one of the four, to the last digit of the arithmetic. The metals go with the coke.
+- **What holds against other laboratories.** The shares of the sulfur, within 2.6 in 100 for one gas oil where 8 were allowed. The hydrogen of all liquids together, within 0.33 wt% for three feeds where 0.4 was allowed.
+- **What it does not promise.** How much is converted, how sulfur divides between light and heavy cycle oil, and anything behind a hydrotreater. Forecasts of the first two failed. The laws behind them are in the test and not in the library.
+  The nitrogen's share is one plant's and was held against nothing. Oxygen is refused.
+- **What it refuses.** Yields or feeds below nothing, and yields for which an element would run out: `ModelError::OutsideRange` (106).
+
+Published numbers only: Pashikanti (2011) for the plant's liquids and gas, NIPER-658 (1993) for the sulfur in the coke, and Stratiev and others (2023) for the coke's hydrogen. `scripts/plant/cracker_products_reference.py` calculates the same again.
+
+    cargo test --locked -p forl-flowsheet --test cracker_products -- --nocapture
+    scripts/e2e/rc_33_cracker_products.sh OUT
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54) and a coker behind it (RC-33.57), a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -1519,6 +1534,7 @@ families = [
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "coker", paths = ["src/coker.rs", "src/coker/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "cracker", paths = ["src/cracker.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "crude-tower", paths = ["src/crude_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

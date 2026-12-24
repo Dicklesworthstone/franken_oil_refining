@@ -11,6 +11,7 @@ pub mod carbon_numbers;
 pub mod coker;
 pub mod condenser;
 pub mod cooling_tower;
+pub mod cracker;
 pub mod crude_tower;
 pub mod drum;
 mod envelope;

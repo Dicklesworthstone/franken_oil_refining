@@ -46,7 +46,7 @@ pub const SCATTER: SulfurShares = SulfurShares {
 /// numbers: published (Volk and Wisecarver 2005, charts on pp. 250 to 256)
 pub const MISS: f64 = 8.5;
 
-/// One gas of the average coker gas: its atoms, and its molecules in 100 of the gas.
+/// One gas of a mixture: its atoms, and its molecules in 100 of the mixture.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GasPart {
     pub carbon: u16,
@@ -54,7 +54,7 @@ pub struct GasPart {
     pub percent: f64,
 }
 
-const fn gas(carbon: u16, hydrogen: u16, percent: f64) -> GasPart {
+pub(crate) const fn gas(carbon: u16, hydrogen: u16, percent: f64) -> GasPart {
     GasPart {
         carbon,
         hydrogen,

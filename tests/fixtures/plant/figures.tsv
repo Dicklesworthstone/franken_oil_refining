@@ -3720,3 +3720,191 @@ coker/us-5286371-6-parc	coke_carbon	94.25	wt%	measured	us-5286371	-
 coker/us-5286371-6-parc	coke_hydrogen	3.49	wt%	measured	us-5286371	-
 coker/us-5286371-6-parc	coke_nitrogen	0.80	wt%	measured	us-5286371	-
 coker/us-5286371-6-parc	coke_sulfur	0.70	wt%	measured	us-5286371	-
+cracker/pashikanti	naphtha_nitrogen	9.0	ppm	measured	pashikanti-2011	206
+cracker/pashikanti	light_cycle_oil_nitrogen	127.8	ppm	measured	pashikanti-2011	206
+cracker/pashikanti	bottoms_nitrogen	324.3	ppm	measured	pashikanti-2011	206
+cracker/pashikanti	naphtha_sulfur	0.06	wt%	measured	pashikanti-2011	206
+cracker/pashikanti	light_cycle_oil_sulfur	0.91	wt%	measured	pashikanti-2011	206
+cracker/pashikanti	bottoms_sulfur	1.96	wt%	measured	pashikanti-2011	206
+cracker/pashikanti	dry_gas_h2s	0.0	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_c3	13.5	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_c3=	41.5	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_nc4	4.7	mol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_ic4	18.0	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_ic4=	12.5	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_c2-c4=	4.0	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_t2-c4=	5.7	mol%	measured	pashikanti-2011	208
+cracker/niper-658-1	feed_hydrogen	12.31	wt%	measured	niper-658	16
+cracker/niper-658-1	feed_sulfur	0.62	wt%	measured	niper-658	16
+cracker/niper-658-4	feed_hydrogen	10.57	wt%	measured	niper-658	16
+cracker/niper-658-4	feed_sulfur	2.42	wt%	measured	niper-658	16
+cracker/niper-658-6	feed_hydrogen	11.21	wt%	measured	niper-658	16
+cracker/niper-658-6	feed_sulfur	2.59	wt%	measured	niper-658	16
+cracker/niper-658-1	gas	18.4	wt%	measured	niper-658	image 18
+cracker/niper-658-1	gasoline	42.7	wt%	measured	niper-658	image 18
+cracker/niper-658-1	light_cycle_oil	16.7	wt%	measured	niper-658	image 18
+cracker/niper-658-1	heavy_cycle_oil	14.4	wt%	measured	niper-658	image 18
+cracker/niper-658-1	coke	8.5	wt%	measured	niper-658	image 18
+cracker/niper-658-1	nitrogen_in_liquid	10.6	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-1	sulfur_in_liquid	35.6	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-1	sulfur_in_coke	2.3	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-2	gas	13.2	wt%	measured	niper-658	image 18
+cracker/niper-658-2	gasoline	39.6	wt%	measured	niper-658	image 18
+cracker/niper-658-2	light_cycle_oil	18.9	wt%	measured	niper-658	image 18
+cracker/niper-658-2	heavy_cycle_oil	18.9	wt%	measured	niper-658	image 18
+cracker/niper-658-2	coke	7.8	wt%	measured	niper-658	image 18
+cracker/niper-658-2	nitrogen_in_liquid	24.1	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-2	sulfur_in_liquid	44.3	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-2	sulfur_in_coke	1.4	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-3	gas	11.1	wt%	measured	niper-658	image 18
+cracker/niper-658-3	gasoline	33.9	wt%	measured	niper-658	image 18
+cracker/niper-658-3	light_cycle_oil	20.4	wt%	measured	niper-658	image 18
+cracker/niper-658-3	heavy_cycle_oil	23.5	wt%	measured	niper-658	image 18
+cracker/niper-658-3	coke	9.8	wt%	measured	niper-658	image 18
+cracker/niper-658-3	nitrogen_in_liquid	14.5	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-3	sulfur_in_liquid	43.5	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-3	sulfur_in_coke	3.6	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-4	gas	11.6	wt%	measured	niper-658	image 18
+cracker/niper-658-4	gasoline	26.7	wt%	measured	niper-658	image 18
+cracker/niper-658-4	light_cycle_oil	12.8	wt%	measured	niper-658	image 18
+cracker/niper-658-4	heavy_cycle_oil	21.9	wt%	measured	niper-658	image 18
+cracker/niper-658-4	coke	25.7	wt%	measured	niper-658	image 18
+cracker/niper-658-4	nitrogen_in_liquid	22.0	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-4	sulfur_in_liquid	33.0	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-4	sulfur_in_coke	7.0	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-5	gas	9.3	wt%	measured	niper-658	image 18
+cracker/niper-658-5	gasoline	24.1	wt%	measured	niper-658	image 18
+cracker/niper-658-5	light_cycle_oil	13.5	wt%	measured	niper-658	image 18
+cracker/niper-658-5	heavy_cycle_oil	23.2	wt%	measured	niper-658	image 18
+cracker/niper-658-5	coke	25.9	wt%	measured	niper-658	image 18
+cracker/niper-658-5	nitrogen_in_liquid	28.3	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-5	sulfur_in_liquid	33.2	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-5	sulfur_in_coke	8.9	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-6	gas	14.2	wt%	measured	niper-658	image 18
+cracker/niper-658-6	gasoline	41.4	wt%	measured	niper-658	image 18
+cracker/niper-658-6	light_cycle_oil	15.7	wt%	measured	niper-658	image 18
+cracker/niper-658-6	heavy_cycle_oil	15.5	wt%	measured	niper-658	image 18
+cracker/niper-658-6	coke	13.9	wt%	measured	niper-658	image 18
+cracker/niper-658-6	nitrogen_in_liquid	19.9	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-6	sulfur_in_liquid	28.8	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-6	sulfur_in_coke	1.4	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-7	gas	13.0	wt%	measured	niper-658	image 18
+cracker/niper-658-7	gasoline	41.4	wt%	measured	niper-658	image 18
+cracker/niper-658-7	light_cycle_oil	16.2	wt%	measured	niper-658	image 18
+cracker/niper-658-7	heavy_cycle_oil	14.9	wt%	measured	niper-658	image 18
+cracker/niper-658-7	coke	13.7	wt%	measured	niper-658	image 18
+cracker/niper-658-7	nitrogen_in_liquid	21.9	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-7	sulfur_in_liquid	37.2	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-7	sulfur_in_coke	2.5	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-8	gas	15.7	wt%	measured	niper-658	image 18
+cracker/niper-658-8	gasoline	37.4	wt%	measured	niper-658	image 18
+cracker/niper-658-8	light_cycle_oil	14.7	wt%	measured	niper-658	image 18
+cracker/niper-658-8	heavy_cycle_oil	12.2	wt%	measured	niper-658	image 18
+cracker/niper-658-8	coke	19.9	wt%	measured	niper-658	image 18
+cracker/niper-658-8	nitrogen_in_liquid	15.8	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-8	sulfur_in_liquid	23.7	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-8	sulfur_in_coke	2.9	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-9	gas	13.7	wt%	measured	niper-658	image 18
+cracker/niper-658-9	gasoline	35.1	wt%	measured	niper-658	image 18
+cracker/niper-658-9	light_cycle_oil	15.5	wt%	measured	niper-658	image 18
+cracker/niper-658-9	heavy_cycle_oil	15.0	wt%	measured	niper-658	image 18
+cracker/niper-658-9	coke	19.8	wt%	measured	niper-658	image 18
+cracker/niper-658-9	nitrogen_in_liquid	18.8	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-9	sulfur_in_liquid	28.3	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-9	sulfur_in_coke	3.1	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-10	gas	14.3	wt%	measured	niper-658	image 18
+cracker/niper-658-10	gasoline	36.1	wt%	measured	niper-658	image 18
+cracker/niper-658-10	light_cycle_oil	15.0	wt%	measured	niper-658	image 18
+cracker/niper-658-10	heavy_cycle_oil	14.1	wt%	measured	niper-658	image 18
+cracker/niper-658-10	coke	21.5	wt%	measured	niper-658	image 18
+cracker/niper-658-10	nitrogen_in_liquid	17.8	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-10	sulfur_in_liquid	27.1	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-10	sulfur_in_coke	3.7	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-11	gas	13.6	wt%	measured	niper-658	image 18
+cracker/niper-658-11	gasoline	39.2	wt%	measured	niper-658	image 18
+cracker/niper-658-11	light_cycle_oil	15.3	wt%	measured	niper-658	image 18
+cracker/niper-658-11	heavy_cycle_oil	16.2	wt%	measured	niper-658	image 18
+cracker/niper-658-11	coke	16.1	wt%	measured	niper-658	image 18
+cracker/niper-658-11	nitrogen_in_liquid	30.3	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-11	sulfur_in_liquid	29.5	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-11	sulfur_in_coke	1.0	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-12	gas	13.2	wt%	measured	niper-658	image 18
+cracker/niper-658-12	gasoline	33.5	wt%	measured	niper-658	image 18
+cracker/niper-658-12	light_cycle_oil	14.4	wt%	measured	niper-658	image 18
+cracker/niper-658-12	heavy_cycle_oil	17.2	wt%	measured	niper-658	image 18
+cracker/niper-658-12	coke	20.7	wt%	measured	niper-658	image 18
+cracker/niper-658-12	nitrogen_in_liquid	16.6	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-12	sulfur_in_liquid	27.8	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-12	sulfur_in_coke	3.2	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-13	gas	12.6	wt%	measured	niper-658	image 18
+cracker/niper-658-13	gasoline	35.6	wt%	measured	niper-658	image 18
+cracker/niper-658-13	light_cycle_oil	14.5	wt%	measured	niper-658	image 18
+cracker/niper-658-13	heavy_cycle_oil	16.4	wt%	measured	niper-658	image 18
+cracker/niper-658-13	coke	17.6	wt%	measured	niper-658	image 18
+cracker/niper-658-13	nitrogen_in_liquid	17.7	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-13	sulfur_in_liquid	27.6	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-13	sulfur_in_coke	3.1	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-14	gas	11.5	wt%	measured	niper-658	image 18
+cracker/niper-658-14	gasoline	34.4	wt%	measured	niper-658	image 18
+cracker/niper-658-14	light_cycle_oil	16.9	wt%	measured	niper-658	image 18
+cracker/niper-658-14	heavy_cycle_oil	20.8	wt%	measured	niper-658	image 18
+cracker/niper-658-14	coke	16.6	wt%	measured	niper-658	image 18
+cracker/niper-658-14	nitrogen_in_liquid	24.9	% of feed nitrogen	measured	niper-658	image 18
+cracker/niper-658-14	sulfur_in_liquid	32.4	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-14	sulfur_in_coke	1.4	% of feed sulfur	measured	niper-658	image 18
+cracker/niper-658-1	liquid_hydrogen	12.43	wt%	measured	niper-658	image 21
+cracker/niper-658-6	liquid_hydrogen	11.65	wt%	measured	niper-658	image 21
+cracker/niper-658-4	liquid_hydrogen	11.33	wt%	measured	niper-658	image 23
+cracker/us-7591939-raw	feed_density	0.896	g/cm3	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-1	feed_density	0.891	g/cm3	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-2	feed_density	0.891	g/cm3	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-3	feed_density	0.891	g/cm3	measured	us-7591939	-
+cracker/us-7591939-tar-sands	feed_density	0.909	g/cm3	measured	us-7591939	-
+cracker/us-7591939-hydrocracker-bottoms	feed_density	0.895	g/cm3	measured	us-7591939	-
+cracker/us-7591939-raw	conversion	78.3	wt%	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-1	conversion	86.6	wt%	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-2	conversion	86.3	wt%	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-3	conversion	87.9	wt%	measured	us-7591939	-
+cracker/us-7591939-tar-sands	conversion	82.4	wt%	measured	us-7591939	-
+cracker/us-7591939-hydrocracker-bottoms	conversion	86.1	wt%	measured	us-7591939	-
+cracker/us-7591939-raw	feed_sulfur	7182	ppm	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-1	feed_sulfur	743	ppm	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-2	feed_sulfur	561	ppm	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-3	feed_sulfur	215	ppm	measured	us-7591939	-
+cracker/us-7591939-tar-sands	feed_sulfur	200	ppm	measured	us-7591939	-
+cracker/us-7591939-hydrocracker-bottoms	feed_sulfur	65	ppm	measured	us-7591939	-
+cracker/us-7591939-raw	sulfur_in_gasoline	9.7	% of feed sulfur	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-1	sulfur_in_gasoline	3.5	% of feed sulfur	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-2	sulfur_in_gasoline	4.8	% of feed sulfur	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-3	sulfur_in_gasoline	8.9	% of feed sulfur	measured	us-7591939	-
+cracker/us-7591939-tar-sands	sulfur_in_gasoline	4.0	% of feed sulfur	measured	us-7591939	-
+cracker/us-7591939-hydrocracker-bottoms	sulfur_in_gasoline	24.0	% of feed sulfur	measured	us-7591939	-
+cracker/us-7591939-raw	light_cycle_oil_sulfur	306	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-1	light_cycle_oil_sulfur	351	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-2	light_cycle_oil_sulfur	425	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-3	light_cycle_oil_sulfur	469	% of feed content	measured	us-7591939	-
+cracker/us-7591939-tar-sands	light_cycle_oil_sulfur	213	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrocracker-bottoms	light_cycle_oil_sulfur	357	% of feed content	measured	us-7591939	-
+cracker/us-7591939-raw	heavy_cycle_oil_sulfur	195	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-1	heavy_cycle_oil_sulfur	315	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-2	heavy_cycle_oil_sulfur	446	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrotreated-3	heavy_cycle_oil_sulfur	484	% of feed content	measured	us-7591939	-
+cracker/us-7591939-tar-sands	heavy_cycle_oil_sulfur	50	% of feed content	measured	us-7591939	-
+cracker/us-7591939-hydrocracker-bottoms	heavy_cycle_oil_sulfur	154	% of feed content	measured	us-7591939	-
+cracker/us-3997430-raw	feed_sulfur	1.75	wt%	measured	us-3997430	-
+cracker/us-3997430-raw	sulfur_in_hydrogen_sulfide	45	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-raw	sulfur_in_gasoline	4	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-raw	sulfur_in_cycle_oil	46	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-raw	sulfur_in_flue_gas	5	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-desulfurized	feed_sulfur	0.21	wt%	measured	us-3997430	-
+cracker/us-3997430-desulfurized	sulfur_in_hydrogen_sulfide	19	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-desulfurized	sulfur_in_gasoline	3	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-desulfurized	sulfur_in_cycle_oil	69	% of feed sulfur	measured	us-3997430	-
+cracker/us-3997430-desulfurized	sulfur_in_flue_gas	9	% of feed sulfur	measured	us-3997430	-
+cracker/crackability	most	85.87257	1	correlation	stratiev-2024-cracker	image 18
+cracker/crackability	factor	399.71	1	correlation	stratiev-2024-cracker	image 18
+cracker/crackability	steepness	0.6393	1	correlation	stratiev-2024-cracker	image 18
+cracker/crackability	hydrogen_at_no_density	33.37	1	correlation	stratiev-2024-cracker	image 18
+cracker/crackability	hydrogen_per_density	23.12	1	correlation	stratiev-2024-cracker	image 18
+cracker/crackability	hydrogen_low	9.5	wt%	operating range	stratiev-2025	4
+cracker/crackability	hydrogen_high	14.25	wt%	operating range	stratiev-2025	4
