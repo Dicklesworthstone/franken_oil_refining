@@ -1,0 +1,291 @@
+# command: cargo test -p forl-flowsheet --test crude_network
+# revision: e0865acc03e789b3edab1fa0639080c144a85c41; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.43s
+     Running tests/crude_network.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/19a19486c31356f8/out/crude_network-19a19486c31356f8)
+
+running 7 tests
+test a_second_calculation_finds_the_same ... number stage 0 84.000000 84.000000
+number stage 1 123.036963 123.036963
+number stage 2 133.383277 133.383277
+number stage 3 138.625891 138.625891
+number stage 4 143.294891 143.294891
+number stage 5 149.327291 149.327291
+number stage 6 153.809664 153.809664
+number stage 7 157.669761 157.669761
+number stage 8 161.518532 161.518532
+number stage 9 166.053853 166.053853
+number stage 10 172.355484 172.355484
+number stage 11 179.449764 179.449764
+number stage 12 186.174853 186.174853
+number stage 13 198.240620 198.240620
+number stage 14 208.815738 208.815738
+number stage 15 216.781464 216.781464
+number stage 16 222.577693 222.577693
+number stage 17 227.099332 227.099332
+number stage 18 231.086876 231.086876
+number stage 19 235.076383 235.076383
+number stage 20 239.503487 239.503487
+number stage 21 244.843337 244.843337
+number stage 22 251.237639 251.237639
+number stage 23 259.391753 259.391753
+number stage 24 266.828843 266.828843
+number stage 25 275.020022 275.020022
+number stage 26 287.085189 287.085189
+number stage 27 296.078932 296.078932
+number stage 28 302.288727 302.288727
+number stage 29 306.553625 306.553625
+number stage 30 309.644685 309.644685
+number stage 31 312.092000 312.092000
+number stage 32 314.239821 314.239821
+number stage 33 316.333729 316.333729
+number stage 34 318.588616 318.588616
+number stage 35 321.270100 321.270100
+number stage 36 324.721442 324.721442
+number stage 37 329.116628 329.116628
+number stage 38 335.670768 335.670768
+number stage 39 355.142525 355.142525
+number stage 40 354.221392 354.221392
+number stage 41 353.598412 353.598412
+number stage 42 352.123118 352.123118
+number stage 43 171.415813 171.415813
+number stage 44 164.182229 164.182229
+number stage 45 159.217319 159.217319
+number stage 46 154.982990 154.982990
+number stage 47 150.698365 150.698365
+number stage 48 145.998146 145.998146
+number stage 49 272.143524 272.143524
+number stage 50 270.816875 270.816875
+number stage 51 269.746301 269.746301
+number stage 52 268.496309 268.496309
+number stage 53 266.487545 266.487545
+number stage 54 261.777844 261.777844
+number stage 55 319.285173 319.285173
+number stage 56 318.450102 318.450102
+number stage 57 317.785516 317.785516
+number stage 58 316.956998 316.956998
+number stage 59 315.417917 315.417917
+number stage 60 311.042283 311.042283
+number crude P4 0.510000 0.510000
+number crude P5 1.110750 1.110750
+number crude P6 1.068958 1.068958
+number crude P7 0.796233 0.796233
+number crude P8 1.306490 1.306490
+number crude P9 1.239408 1.239408
+number crude P10 2.155172 2.155172
+number crude N6 0.585048 0.585048
+number crude N7 0.442942 0.442942
+number crude N8 1.034820 1.034820
+number crude N9 0.870733 0.870733
+number crude N10 1.326343 1.326343
+number crude A6 0.109494 0.109494
+number crude A7 0.459575 0.459575
+number crude A8 0.854287 0.854287
+number crude A9 1.019409 1.019409
+number crude A10 0.810342 0.810342
+number crude cut_4 7.040000 7.040000
+number crude cut_5 7.820000 7.820000
+number crude cut_6 7.600000 7.600000
+number crude cut_7 10.280000 10.280000
+number crude cut_8 9.080000 9.080000
+number crude cut_9 8.150000 8.150000
+number crude cut_10 34.330000 34.330000
+also flow gas 18.51 t/h
+number gas P4 1.00000000 1.00000000
+number gas P5 0.62542790 0.62542790
+number gas P6 0.48443482 0.48443482
+number gas P7 0.27989518 0.27989518
+number gas P8 0.13832600 0.13832600
+number gas P9 0.05770515 0.05770515
+number gas P10 0.00134522 0.00134522
+number gas N6 0.40257070 0.40257070
+number gas N7 0.22830101 0.22830101
+number gas N8 0.11709366 0.11709366
+number gas N9 0.03970776 0.03970776
+number gas N10 0.00090788 0.00090788
+number gas A6 0.33641866 0.33641866
+number gas A7 0.19688600 0.19688600
+number gas A8 0.08698560 0.08698560
+number gas A9 0.00830264 0.00830264
+number gas A10 0.00001758 0.00001758
+number gas cut_4 0.00000000 0.00000000
+number gas cut_5 0.00000000 0.00000000
+number gas cut_6 0.00000000 0.00000000
+number gas cut_7 0.00000000 0.00000000
+number gas cut_8 0.00000000 0.00000000
+number gas cut_9 0.00000000 0.00000000
+number gas cut_10 0.00000000 0.00000000
+also flow naphtha 45.64 t/h
+number naphtha P4 0.00000000 0.00000000
+number naphtha P5 0.37293895 0.37293895
+number naphtha P6 0.51319343 0.51319343
+number naphtha P7 0.71560152 0.71560152
+number naphtha P8 0.84528892 0.84528892
+number naphtha P9 0.77577467 0.77577467
+number naphtha P10 0.03969279 0.03969279
+number naphtha N6 0.59447022 0.59447022
+number naphtha N7 0.76618174 0.76618174
+number naphtha N8 0.86036516 0.86036516
+number naphtha N9 0.61667977 0.61667977
+number naphtha N10 0.02709544 0.02709544
+number naphtha A6 0.66004010 0.66004010
+number naphtha A7 0.79537337 0.79537337
+number naphtha A8 0.83330702 0.83330702
+number naphtha A9 0.17050752 0.17050752
+number naphtha A10 0.00092389 0.00092389
+number naphtha cut_4 0.00000103 0.00000103
+number naphtha cut_5 0.00000000 0.00000000
+number naphtha cut_6 0.00000000 0.00000000
+number naphtha cut_7 0.00000000 0.00000000
+number naphtha cut_8 0.00000000 0.00000000
+number naphtha cut_9 0.00000000 0.00000000
+number naphtha cut_10 0.00000000 0.00000000
+also flow kerosene 47.14 t/h
+number kerosene P4 0.00000000 0.00000000
+number kerosene P5 0.00000019 0.00000019
+number kerosene P6 0.00000409 0.00000409
+number kerosene P7 0.00029374 0.00029374
+number kerosene P8 0.00887228 0.00887228
+number kerosene P9 0.15329945 0.15329945
+number kerosene P10 0.90164421 0.90164421
+number kerosene N6 0.00002382 0.00002382
+number kerosene N7 0.00058603 0.00058603
+number kerosene N8 0.01411501 0.01411501
+number kerosene N9 0.32769707 0.32769707
+number kerosene N10 0.90993194 0.90993194
+number kerosene A6 0.00005559 0.00005559
+number kerosene A7 0.00202764 0.00202764
+number kerosene A8 0.06906030 0.06906030
+number kerosene A9 0.79431130 0.79431130
+number kerosene A10 0.91205684 0.91205684
+number kerosene cut_4 0.30290835 0.30290835
+number kerosene cut_5 0.00015063 0.00015063
+number kerosene cut_6 0.00000000 0.00000000
+number kerosene cut_7 0.00000000 0.00000000
+number kerosene cut_8 0.00000000 0.00000000
+number kerosene cut_9 0.00000000 0.00000000
+number kerosene cut_10 0.00000000 0.00000000
+also flow light_diesel 26.92 t/h
+number light_diesel P4 0.00000000 0.00000000
+number light_diesel P5 0.00163218 0.00163218
+number light_diesel P6 0.00236534 0.00236534
+number light_diesel P7 0.00419712 0.00419712
+number light_diesel P8 0.00743257 0.00743257
+number light_diesel P9 0.01270629 0.01270629
+number light_diesel P10 0.04555629 0.04555629
+number light_diesel N6 0.00293094 0.00293094
+number light_diesel N7 0.00491252 0.00491252
+number light_diesel N8 0.00831342 0.00831342
+number light_diesel N9 0.01497340 0.01497340
+number light_diesel N10 0.04899755 0.04899755
+number light_diesel A6 0.00347891 0.00347891
+number light_diesel A7 0.00568055 0.00568055
+number light_diesel A8 0.01036818 0.01036818
+number light_diesel A9 0.02330032 0.02330032
+number light_diesel A10 0.06720763 0.06720763
+number light_diesel cut_4 0.45327321 0.45327321
+number light_diesel cut_5 0.09151036 0.09151036
+number light_diesel cut_6 0.00063845 0.00063844
+number light_diesel cut_7 0.00000006 0.00000006
+number light_diesel cut_8 0.00000000 0.00000000
+number light_diesel cut_9 0.00000000 0.00000000
+number light_diesel cut_10 0.00000000 0.00000000
+also flow diesel 63.03 t/h
+number diesel P4 0.00000000 0.00000000
+number diesel P5 0.00000000 0.00000000
+number diesel P6 0.00000004 0.00000004
+number diesel P7 0.00000130 0.00000130
+number diesel P8 0.00002962 0.00002962
+number diesel P9 0.00032873 0.00032873
+number diesel P10 0.00985746 0.00985746
+number diesel N6 0.00000017 0.00000017
+number diesel N7 0.00000244 0.00000244
+number diesel N8 0.00004673 0.00004673
+number diesel N9 0.00066714 0.00066714
+number diesel N10 0.01097314 0.01097314
+number diesel A6 0.00000035 0.00000035
+number diesel A7 0.00000721 0.00000721
+number diesel A8 0.00016001 0.00016001
+number diesel A9 0.00287163 0.00287163
+number diesel A10 0.01672349 0.01672349
+number diesel cut_4 0.22071492 0.22071492
+number diesel cut_5 0.76471702 0.76471702
+number diesel cut_6 0.30220037 0.30219713
+number diesel cut_7 0.00035649 0.00035646
+number diesel cut_8 0.00000000 0.00000000
+number diesel cut_9 0.00000000 0.00000000
+number diesel cut_10 0.00000000 0.00000000
+also flow gas_oil 20.13 t/h
+number gas_oil P4 0.00000000 0.00000000
+number gas_oil P5 0.00000000 0.00000000
+number gas_oil P6 0.00000000 0.00000000
+number gas_oil P7 0.00000000 0.00000000
+number gas_oil P8 0.00000008 0.00000008
+number gas_oil P9 0.00000091 0.00000091
+number gas_oil P10 0.00008918 0.00008918
+number gas_oil N6 0.00000000 0.00000000
+number gas_oil N7 0.00000001 0.00000001
+number gas_oil N8 0.00000012 0.00000012
+number gas_oil N9 0.00000202 0.00000202
+number gas_oil N10 0.00010060 0.00010060
+number gas_oil A6 0.00000000 0.00000000
+number gas_oil A7 0.00000002 0.00000002
+number gas_oil A8 0.00000043 0.00000043
+number gas_oil A9 0.00001217 0.00001217
+number gas_oil A10 0.00016789 0.00016789
+number gas_oil cut_4 0.00323537 0.00323537
+number gas_oil cut_5 0.02632062 0.02632062
+number gas_oil cut_6 0.27240266 0.27240374
+number gas_oil cut_7 0.08284625 0.08284431
+number gas_oil cut_8 0.00065096 0.00065089
+number gas_oil cut_9 0.00000133 0.00000133
+number gas_oil cut_10 0.00000000 0.00000000
+also flow residue 416.12 t/h
+number residue P4 0.00000000 0.00000000
+number residue P5 0.00000078 0.00000078
+number residue P6 0.00000227 0.00000227
+number residue P7 0.00001114 0.00001114
+number residue P8 0.00005052 0.00005052
+number residue P9 0.00018481 0.00018481
+number residue P10 0.00181485 0.00181485
+number residue N6 0.00000415 0.00000415
+number residue N7 0.00001625 0.00001625
+number residue N8 0.00006590 0.00006590
+number residue N9 0.00027283 0.00027283
+number residue N10 0.00199345 0.00199345
+number residue A6 0.00000639 0.00000639
+number residue A7 0.00002521 0.00002521
+number residue A8 0.00011845 0.00011845
+number residue A9 0.00069442 0.00069442
+number residue A10 0.00290267 0.00290267
+number residue cut_4 0.01986712 0.01986712
+number residue cut_5 0.11730136 0.11730136
+number residue cut_6 0.42475852 0.42476069
+number residue cut_7 0.91679720 0.91679917
+number residue cut_8 0.99934904 0.99934911
+number residue cut_9 0.99999867 0.99999867
+number residue cut_10 1.00000000 1.00000000
+verdict second_calculation 4.9e-9 K 3.2e-6 of a component (cut_6 in diesel)
+ok
+test every_element_and_all_heat_closes ... also unit_heat -3.86 GJ/h
+also tower_feed_heat 587.9 GJ/h above liquid oil at 0 degC
+also tower_condenser 58.6 GJ/h
+also moved_to_gas 834.6 kg/h of butane that the tower leaves in liquids
+also moved_to_naphtha 0.000 kg/h of heavy cuts that the tower leaves in the gas
+ok
+test it_is_the_library_s_tower ... also reflux plant 2.53 times the liquid product
+also reflux leona 1.63 times the liquid product
+also library_tray_gap 2.4e-11 K
+also library_product_gap 3.0e-14 of the crude
+ok
+test it_refuses_what_it_cannot_run ... ok
+test slices_of_a_spread_add_up ... ok
+test the_lumps_hold_the_measured_hydrogen ... also hydrogen naphtha 1 15.42 wt% printed 15.20
+also hydrogen naphtha 2 13.88 wt% printed 13.91
+also hydrogen naphtha 3 13.59 wt% printed 13.77
+verdict hydrogen 0.225 points
+ok
+test two_laws_price_the_same_crude ... verdict heat_laws -1.79% network 87.93 tower 89.53 GJ/h
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.52s
+

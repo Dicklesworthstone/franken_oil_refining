@@ -1,0 +1,37 @@
+# command: scripts/e2e/rc_33_crude_network.sh OUT
+# revision: e0865acc03e789b3edab1fa0639080c144a85c41; host: aarch64-apple-darwin
+1 second ok
+    253 rows, largest difference 0.0e+00
+2 test   ok
+    running 7 tests
+    also flow gas 18.51 t/h
+    also flow naphtha 45.64 t/h
+    also flow kerosene 47.14 t/h
+    also flow light_diesel 26.92 t/h
+    also flow diesel 63.03 t/h
+    also flow gas_oil 20.13 t/h
+    also flow residue 416.12 t/h
+    verdict second_calculation 4.9e-9 K 3.2e-6 of a component (cut_6 in diesel)
+    ok
+    test every_element_and_all_heat_closes ... also unit_heat -3.86 GJ/h
+    also tower_feed_heat 587.9 GJ/h above liquid oil at 0 degC
+    also tower_condenser 58.6 GJ/h
+    also moved_to_gas 834.6 kg/h of butane that the tower leaves in liquids
+    also moved_to_naphtha 0.000 kg/h of heavy cuts that the tower leaves in the gas
+    ok
+    test it_is_the_library_s_tower ... also reflux plant 2.53 times the liquid product
+    also reflux leona 1.63 times the liquid product
+    also library_tray_gap 2.4e-11 K
+    also library_product_gap 3.0e-14 of the crude
+    ok
+    test it_refuses_what_it_cannot_run ... ok
+    test slices_of_a_spread_add_up ... ok
+    test the_lumps_hold_the_measured_hydrogen ... also hydrogen naphtha 1 15.42 wt% printed 15.20
+    also hydrogen naphtha 2 13.88 wt% printed 13.91
+    also hydrogen naphtha 3 13.59 wt% printed 13.77
+    verdict hydrogen 0.225 points
+    ok
+    test two_laws_price_the_same_crude ... verdict heat_laws -1.79% network 87.93 tower 89.53 GJ/h
+    ok
+    test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.90s
+# exit: 0
