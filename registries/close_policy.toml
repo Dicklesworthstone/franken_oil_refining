@@ -381,6 +381,10 @@ bead = "RC-12.2"
 tests = ["forl-world/rc_12_model"]
 
 [[target_override]]
+bead = "RC-12"
+tests = ["forl-world/rc_12_model", "forl-world/rc_12_scaling"]
+
+[[target_override]]
 bead = "RC-18.5"
 tests = ["forl-stream/rc_18_stream", "forl-tankage/rc_18_random_moves", "forl-world/rc_12_scaling"]
 
@@ -397,12 +401,20 @@ bead = "RC-09.3"
 tests = ["forl-world/rc_09_port"]
 
 [[target_override]]
+bead = "RC-09"
+tests = ["forl-world/rc_09_port", "forl-world/rc_09_runner"]
+
+[[target_override]]
 bead = "RC-10.1"
 tests = ["forl-world/rc_10_plan"]
 
 [[target_override]]
 bead = "RC-10.2"
 tests = ["forl-world/rc_10_gap"]
+
+[[target_override]]
+bead = "RC-10"
+tests = ["forl-world/rc_10_gap", "forl-world/rc_10_plan"]
 
 [[target_override]]
 bead = "RC-11.1"

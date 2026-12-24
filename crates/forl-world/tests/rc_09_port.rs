@@ -7,12 +7,12 @@ mod twins;
 
 use forl_gym_contract::observation_types::{SeatId, SimTimeNs};
 use forl_gym_contract::{ActorPort, AgentMove, BranchId, StandingOrderOp, WakeTrigger, WorldRunner};
-use forl_world::provisional::{SeatPort, Verdict, WakeMessage, observation_token};
+use forl_world::provisional::{SeatPort, Verdict, WakeMessage, observation_token, physical_state};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use twins::season::{
-    BUDGET, DAY_NS, FULL_RATE, Gauges, HOUR_NS, Leak, Materials, Runner, Secret, abstain, card, channel, half_rate_order, mass,
-    planner, runner, scheduler, season,
+    BUDGET, DAY_NS, END, FULL_RATE, Gauges, HOUR_NS, Leak, Materials, Residual, Runner, Secret, abstain, card, channel,
+    half_rate_order, mass, moves, perform, planner, residual, runner, scheduler, script, season,
 };
 use twins::{ACTORS, ARRANGEMENTS, Actor, Arrangement, FIELDS, Kind, Line, Usual, compare, draw, hidden_fields, month};
 
@@ -431,4 +431,60 @@ fn a_notice_reaches_the_seat_through_its_port() {
     let called = SimTimeNs(24 * DAY_NS - 12 * HOUR_NS);
     let line = usual.month.lines.iter().find(|line| line.seat == planner() && line.at == called && line.what == "wake");
     assert!(line.expect("the order calls its owner before it ends").text.contains("OrderNotice"));
+}
+
+/// The script of RC-09.2, spoken through a port. The function knows an `ActorPort` and not the type behind it.
+fn speak(port: &mut dyn ActorPort, seat: &SeatId, at: SimTimeNs) -> usize {
+    assert!(!port.observe(seat, at).unwrap().is_empty(), "{} reads something at every wake", seat.as_str());
+    let round = moves(seat, at);
+    for (place, mv) in (0..).zip(&round) {
+        assert_eq!(port.apply_checked(seat, mv.clone()).unwrap().move_id, place);
+    }
+    round.len()
+}
+
+/// The clock goes on through a `WorldRunner`, again without the type behind it.
+fn advance(runner: &mut dyn WorldRunner, at: SimTimeNs) {
+    assert_eq!(runner.advance_until(at, &BUDGET).unwrap().t, at);
+}
+
+/// RC-09: thirty days in which time passes through the one trait and both seats read and act through the other, without a residual
+/// at any step. Sent move by move through `WorldRunner` alone, the same script ends in the same physical state.
+#[test]
+fn a_month_through_both_traits_closes_at_every_step() {
+    let m = Materials::new();
+    let mut runner = opened(&m);
+    let closed = |runner: &Runner<'_>, at: i64| {
+        assert_eq!(residual(runner.world().unwrap()), Residual::default(), "in hour {at}");
+    };
+    let (mut rounds, mut asked, mut applied) = (0, 0, 0);
+    for at in 0..=END.0 / HOUR_NS {
+        advance(&mut runner, SimTimeNs(at * HOUR_NS));
+        closed(&runner, at);
+        let mut ports = runner.ports().unwrap();
+        if ports.is_empty() {
+            continue;
+        }
+        let wakes = runner.advance_to_next_wake(&BUDGET).unwrap();
+        assert_eq!((wakes.t, wakes.seats.len()), (SimTimeNs(at * HOUR_NS), ports.len()), "the round is still open");
+        for (port, seat) in ports.iter_mut().zip(&wakes.seats) {
+            let answers = &port.message().answers;
+            assert!(answers.iter().all(|answer| matches!(answer.verdict, Verdict::Applied(_))), "{answers:?}");
+            applied += answers.len();
+            asked += speak(port, seat, wakes.t);
+        }
+        rounds += 1;
+        runner.answer(ports).unwrap();
+        closed(&runner, at);
+    }
+    let world = runner.world().unwrap();
+    assert_eq!((world.now(), world.state().settled_intervals(), world.driver().closes().len()), (END, 720, 30));
+    println!("{rounds} rounds, {asked} moves asked for, {applied} of them told as applied before the end");
+    assert!(rounds > 60 && applied > 100, "{rounds} {applied}");
+
+    let mut alone = opened(&m);
+    for call in script(&[], true) {
+        perform(&mut alone, &call).unwrap_or_else(|refusal| panic!("{}: {refusal}", call.name()));
+    }
+    assert_eq!(physical_state(world), physical_state(alone.world().unwrap()));
 }
