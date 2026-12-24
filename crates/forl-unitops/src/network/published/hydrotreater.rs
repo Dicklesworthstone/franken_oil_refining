@@ -207,10 +207,15 @@ impl<'a> HydrotreaterBedKernel<'a> {
                 CaloricPhase::Vapor
             }
         };
-        let enthalpy = self
-            .caloric
-            .evaluate_mixed(layout, &feed, self.weights, o.inlet_k, o.pressure_pa, phase)?
-            .enthalpy;
+        let warmed = self.caloric.evaluate_mixed(
+            layout,
+            &feed,
+            self.weights,
+            o.inlet_k,
+            o.pressure_pa,
+            phase,
+        )?;
+        let enthalpy = warmed.enthalpy;
         let held = enthalpy.flow_enthalpy_on(reference)?;
         let inlet = HydrotreaterConditions {
             temperature_k: o.inlet_k,
@@ -227,12 +232,14 @@ impl<'a> HydrotreaterBedKernel<'a> {
             let products =
                 self.reactor
                     .run_bed(layout, &feed, self.weights, inlet, warming_k, o.steps)?;
-            // A little past the law's range, so that the law is the one to refuse.
+            // The heat before it is rounded to the ledger's joules: a joule more or less would move the sulfur removed, and
+            // with it the hydrogen that comes back, against the hydrogen that came. A recycle can go round for ever on that.
+            // The range ends a little past the law's, so that the law is the one to refuse.
             let outlet_k = self.caloric.temperature(
                 layout,
                 &products.effluent,
                 self.weights,
-                held as f64,
+                warmed.unrounded_j,
                 o.pressure_pa,
                 [o.inlet_k - 5.0, hottest + 50.0], // numbers: solver
                 phase,

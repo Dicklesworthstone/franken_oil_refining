@@ -50,7 +50,7 @@ pub mod vacuum;
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::coker::kernel::{CokerKernel, CokerOperation, CokerRun, Makes};
 use forl_flowsheet::cracker;
-use forl_flowsheet::cracker::heat::MORE_J_KG;
+use forl_flowsheet::cracker::heat::{Air, Cracking, GRAVITY as CRACKED, MORE_J_KG, molecules};
 use forl_flowsheet::cracker::kernel::{CrackerKernel, CrackerOperation, CrackerRun};
 use forl_flowsheet::cracker::regenerator::OXYGEN_IN_AIR;
 use forl_flowsheet::crude_tower::{CrudeOperation, CrudeRun, CrudeTowerKernel, Known};
@@ -86,8 +86,8 @@ use std::time::Instant;
 /// Amine circuits side by side. Less sulfur comes than in the other refinery.
 const AMINE_TRAINS: f64 = 2.0;
 /// The crude comes at 30 °C.
-const CRUDE_K: f64 = 303.15;
-const ZERO_K: f64 = 273.15;
+pub const CRUDE_K: f64 = 303.15;
+pub const ZERO_K: f64 = 273.15;
 /// The cracker in Burgas.
 const CRACKER_RUNS: &str = include_str!("../../../tests/fixtures/plant/cracker_runs.tsv");
 
@@ -354,8 +354,26 @@ pub fn gravity(basis: &Basis, stream: &StreamInventory) -> f64 {
     cuts.iter().map(|(_, kg)| kg).sum::<f64>() / volume
 }
 
-/// The middle one of the runs in Burgas, for each quantity by itself.
-pub fn middle_run(of: impl Fn(&dyn Fn(&str) -> f64) -> f64) -> f64 {
+/// What an hour changes. The default changes nothing: that is the refinery of `docs/twin.md`.
+#[derive(Clone, Copy, Debug)]
+pub struct Hour {
+    /// The diesel's flow over its usual one.
+    pub diesel: f64,
+    /// Which run of the cracker in Burgas, from 0. None: how it mostly ran.
+    pub run: Option<usize>,
+}
+
+impl Default for Hour {
+    fn default() -> Self {
+        Self {
+            diesel: 1.0,
+            run: None,
+        }
+    }
+}
+
+/// A quantity in each run of the cracker in Burgas, in the order of their dates.
+pub fn each_run(of: impl Fn(&dyn Fn(&str) -> f64) -> f64) -> Vec<f64> {
     let mut lines = CRACKER_RUNS.lines().map(|line| line.split('\t'));
     let names: Vec<&str> = lines.next().unwrap().collect();
     let each = lines.map(|cells| {
@@ -366,15 +384,34 @@ pub fn middle_run(of: impl Fn(&dyn Fn(&str) -> f64) -> f64) -> f64 {
         };
         of(&at)
     });
-    let mut all: Vec<f64> = each.collect();
+    each.collect()
+}
+
+/// The dates of the runs in Burgas.
+pub fn run_dates() -> Vec<&'static str> {
+    let lines = CRACKER_RUNS.lines().skip(1);
+    lines.map(|line| line.split('\t').nth(1).unwrap()).collect()
+}
+
+/// One run in Burgas, or the middle one of all for each quantity by itself.
+pub fn of_run(run: Option<usize>, of: impl Fn(&dyn Fn(&str) -> f64) -> f64) -> f64 {
+    match run {
+        Some(run) => each_run(of)[run],
+        None => middle_run(of),
+    }
+}
+
+/// The middle one of the runs in Burgas, for each quantity by itself.
+pub fn middle_run(of: impl Fn(&dyn Fn(&str) -> f64) -> f64) -> f64 {
+    let mut all = each_run(of);
     assert!(all.len() % 2 == 1);
     all.sort_by(f64::total_cmp);
     all[all.len() / 2]
 }
 
-/// How the cracker of Burgas mostly ran, on an oil of this gravity.
-pub fn cracker_operation(feed_gravity: f64) -> CrackerOperation {
-    let middle = |quantity: &str| middle_run(|run| run(quantity));
+/// How the cracker of Burgas ran, on an oil of this gravity.
+pub fn cracker_operation(feed_gravity: f64, run: Option<usize>) -> CrackerOperation {
+    let middle = |quantity: &str| of_run(run, |run| run(quantity));
     let naphtha = middle("naphtha");
     let behind = ["light_cycle_oil", "heavy_cycle_oil", "slurry"].map(middle);
     CrackerOperation {
@@ -393,19 +430,20 @@ pub fn cracker_operation(feed_gravity: f64) -> CrackerOperation {
 pub fn cracker<'a>(
     basis: &'a Basis,
     oil: &StreamInventory,
+    run: Option<usize>,
 ) -> Result<(CrackerKernel<'a>, [ProcessStream; 2]), ModelError> {
     let kernel = CrackerKernel::new(
         &basis.card("cracker:l1"),
         &basis.layout,
         cracked(),
-        cracker_operation(gravity(basis, oil)),
+        cracker_operation(gravity(basis, oil), run),
         &basis.weights,
         &basis.caloric,
         &GasData::gri30()?,
     )?;
     let of = |quantity: &str| plant::plant("cracker/pashikanti", quantity);
     let [air_k, steam_k] = ["air_temperature", "steam_temperature"].map(|q| of(q) + ZERO_K);
-    let per_kg = middle_run(|run| {
+    let per_kg = of_run(run, |run| {
         let steam = run("stripping_steam_kg_h") + run("lift_steam_kg_h");
         steam / 1e3 / run("feed_t_h")
     });
@@ -447,12 +485,21 @@ pub fn coker<'a>(basis: &'a Basis, feed: &ProcessStream) -> Result<CokerKernel<'
 
 /// The vacuum tower is built from the crude tower's run, which knows where each component of the residue still boils.
 pub fn towers(basis: &Basis) -> Result<Towers<'_>, ModelError> {
+    towers_at(basis, Hour::default())
+}
+
+/// The diesel is the third side product. What more of it is drawn, the residue lacks.
+const DIESEL_SIDE: usize = 2;
+
+pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
     let kernel = |card, crude, tower| {
         CrudeTowerKernel::new(&basis.card(card), crude, operation(tower), weights, caloric)
     };
     let heavy = leona::crude(lump, heavy, Known::AsHeavy);
-    let first = kernel("crude-tower:l1", heavy, leona::tower())?;
+    let mut tower = leona::tower();
+    tower.sides[DIESEL_SIDE].product_kg_h *= hour.diesel;
+    let first = kernel("crude-tower:l1", heavy, tower)?;
     let inlets = [
         crude_oil(basis, first.operation().pascal),
         steam(basis, first.operation()),
@@ -469,7 +516,7 @@ pub fn towers(basis: &Basis) -> Result<Towers<'_>, ModelError> {
     let coker = coker(basis, &vacuum.output.outlets[4])?;
     let gas_oils = [2, 3].map(|i: usize| vacuum.output.outlets[i].inventory.clone());
     let gas_oils = StreamInventory::mix(layout, &gas_oils)?;
-    let (cracker, [air, cracker_steam]) = cracker(basis, &gas_oils)?;
+    let (cracker, [air, cracker_steam]) = cracker(basis, &gas_oils, hour.run)?;
     let [crude, tower_steam] = inlets;
     let [_, vacuum_steam] = below;
     Ok(Towers {
@@ -726,8 +773,41 @@ impl Whole<'_> {
 }
 
 pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
+    run_at(basis, Hour::default())
+}
+
+pub fn run_at(basis: &Basis, hour: Hour) -> Result<Whole<'_>, RunError<ExampleError>> {
+    let ahead = ahead(basis, hour)?;
+    let site = built_for(basis, &ahead);
+    behind_it(basis, ahead, site)
+}
+
+/// The units behind the towers in the size that the usual hour asks for.
+pub fn usual_size(basis: &Basis) -> Result<Site, RunError<ExampleError>> {
+    Ok(built_for(basis, &ahead(basis, Hour::default())?))
+}
+
+/// An hour of the refinery whose reactors and circuits stand already, whatever comes to them.
+pub fn run_in<'a>(
+    basis: &'a Basis,
+    hour: Hour,
+    built: &Site,
+) -> Result<Whole<'a>, RunError<ExampleError>> {
+    behind_it(basis, ahead(basis, hour)?, built.clone())
+}
+
+/// What stands before the loops, in one hour.
+struct Ahead<'a> {
+    front: Front<'a>,
+    first: FlowsheetResult,
+    tower: CrudeRun,
+    vacuum: CrudeRun,
+    feeds: BTreeMap<Port, ProcessStream>,
+}
+
+fn ahead(basis: &Basis, hour: Hour) -> Result<Ahead<'_>, RunError<ExampleError>> {
     let case = Case::default();
-    let towers = towers(basis).map_err(|error| RunError::Kernel {
+    let towers = towers_at(basis, hour).map_err(|error| RunError::Kernel {
         unit: id("TOWER"),
         source: ExampleError::Model(error),
     })?;
@@ -735,9 +815,35 @@ pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
     let front = Front::new(basis, towers.kernels, towers.coker, towers.cracker);
     let nothing = refinery::nothing();
     let first = settle(basis, WIRING, &front.kernels(), &feeds, &nothing, &case)?;
-    let naphtha = &first.units[&id("DEHEXANIZER")].outlets[0];
-    let oil = &first.units[&id("DIESELS")].outlets[0];
-    let site = site(basis, naphtha, oil, diesel_m3_h(&tower.slices, &tower));
+    Ok(Ahead {
+        front,
+        first,
+        tower,
+        vacuum,
+        feeds,
+    })
+}
+
+impl Ahead<'_> {
+    /// The naphtha for the reformer and the oil for the hydrotreater.
+    fn hands_on(&self) -> [&ProcessStream; 2] {
+        ["DEHEXANIZER", "DIESELS"].map(|unit| &self.first.units[&id(unit)].outlets[0])
+    }
+}
+
+fn built_for(basis: &Basis, ahead: &Ahead<'_>) -> Site {
+    let [naphtha, oil] = ahead.hands_on();
+    let volume = diesel_m3_h(&ahead.tower.slices, &ahead.tower);
+    site(basis, naphtha, oil, volume)
+}
+
+fn behind_it<'a>(
+    basis: &'a Basis,
+    ahead: Ahead<'a>,
+    site: Site,
+) -> Result<Whole<'a>, RunError<ExampleError>> {
+    let case = Case::default();
+    let [naphtha, oil] = ahead.hands_on();
     let units = Units::at(basis, site);
     let loops = BTreeMap::from([
         (port("NAPHTHA", 0), naphtha.clone()),
@@ -748,6 +854,13 @@ pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
         ),
     ]);
     let rest = run_on(basis, &units, loops, &case)?;
+    let Ahead {
+        front,
+        first,
+        tower,
+        vacuum,
+        feeds,
+    } = ahead;
     Ok(Whole {
         front,
         first,
@@ -894,6 +1007,77 @@ pub fn coked(basis: &Basis, whole: &Whole<'_>) -> CokerRun {
     kernel
         .evaluate_with_report(&basis.layout, &feed, &[])
         .unwrap()
+}
+
+/// The heat that a riser takes up, J, and what brings it.
+pub struct Riser {
+    pub cracking_j: f64,
+    /// Also what warms and boils the oil and warms the steam.
+    pub all_j: f64,
+    /// Of the catalyst, which comes as hot as the regenerator's bed.
+    pub catalyst_kg: f64,
+    /// What the regenerator burns.
+    pub coke_kg: f64,
+}
+
+/// What the catalyst brings to the riser in an hour, as `tests/cracker_unit.rs` counts it. `bed_k`: how hot the regenerator's bed is.
+pub fn riser(basis: &Basis, whole: &Whole<'_>, bed_k: f64) -> Riser {
+    let kernel = whole.front.cracker.inner();
+    let inlets = whole.inlets("CRACKER");
+    let run = kernel
+        .evaluate_with_report(&basis.layout, &inlets, &[])
+        .unwrap();
+    let (o, balance) = (kernel.operation(), kernel.balance());
+    let feed_kg = 1e3 * tonnes(basis, &inlets[0]);
+    let steam = kmol(&inlets[2], WATER);
+    let brought = |stream: &ProcessStream, kilomoles: f64| {
+        stream.flow_enthalpy_on(basis.caloric.reference()).unwrap() as f64 / kilomoles
+    };
+    let air = kmol(&inlets[1], O2) + kmol(&inlets[1], N2);
+    let gases = o.gas.map(|percent| percent / 100.0 * feed_kg);
+    let hydrogen_sulfide = kmol(&run.output.outlets[0], H2S);
+    let liquids = [1, 2].map(|i: usize| 1e3 * tonnes(basis, &run.output.outlets[i]));
+    let liquids = [(liquids[0], CRACKED[0]), (liquids[1], CRACKED[1])];
+    let steam_j_kmol = brought(&inlets[2], steam);
+    let cracking = Cracking {
+        feed_kg,
+        feed_gravity: o.feed_gravity,
+        feed_k: o.preheat_k,
+        outlet_k: o.outlet_k,
+        flue_k: o.flue_k,
+        gases: molecules(gases, cracker_grams()),
+        hydrogen_sulfide,
+        liquids: &liquids,
+        more_j_kg: MORE_J_KG,
+        steam,
+        steam_j_kmol,
+        air: Air::Kilomoles(air),
+        air_j_kmol: brought(&inlets[1], air),
+        coke_hydrogen: cracker::COKE_HYDROGEN,
+        coke_sulfur: run.coke[2],
+        coke_nitrogen: run.coke[3],
+        lost_j: 0.0,
+    };
+    let heat = |of: &str| 1e3 * plant::plant("cracker/ali-rohani", of);
+    let coke_kg = run.coke[0] + run.coke[1];
+    let cracking_j = balance
+        .cracking_j(&cracking, coke_kg, heat("coke_heat_capacity"))
+        .unwrap();
+    let boiled = cuts::heat(o.outlet_k, o.feed_gravity).vapor
+        - cuts::heat(o.preheat_k, o.feed_gravity).liquid;
+    let warmed = steam * (balance.steam_j_kmol(o.outlet_k).unwrap() - steam_j_kmol);
+    let all_j = cracking_j + feed_kg * boiled + warmed;
+    Riser {
+        cracking_j,
+        all_j,
+        catalyst_kg: all_j / heat("catalyst_heat_capacity") / (bed_k - o.outlet_k),
+        coke_kg: run.coke.iter().sum(),
+    }
+}
+
+/// Grams in a mole of carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium.
+fn cracker_grams() -> forl_flowsheet::coker::Elements {
+    [12.011, 1.008, 32.06, 14.007, 15.999, 58.693, 50.942]
 }
 
 /// Wt% of an element in a stream. `grams` in a mole of it.

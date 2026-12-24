@@ -263,6 +263,44 @@ fn the_plants_own_sulfur_range_refuses_leona() {
     );
 }
 
+/// The network settles only on streams that repeat themselves to the micromole. So what the bed takes may not jump when a little less gas comes, and hours
+/// of the state file went round for ever because it did (RC-33.62). Sixty times 10 mmol less hydrogen come in here. The hydrogen that the bed takes then
+/// moves by 9 µmol at most from one to the next, 3 for each µmol of sulfur. It jumped by 75 when the share of sulfur that leaves was counted in
+/// billionths. And the share itself, before anything is counted, lies on a straight line: 1.5e-14 off it, and 9e-12 when the heat of the feed was first
+/// rounded to whole joules.
+#[test]
+fn the_bed_takes_hydrogen_without_steps() {
+    let (basis, whole) = settled();
+    let inlets = whole.rest.inlets("HYDROTREATER");
+    let coming = kmol(&inlets[1], H2);
+    let run = |i: usize| {
+        let gas = inlets[1].inventory.rows().keys();
+        let left = basis.molecules(gas.map(|&ix| match ix {
+            H2 => (ix, coming - i as f64 * 1e-5),
+            _ => (ix, kmol(&inlets[1], ix)),
+        }));
+        let pascal = whole.units.site.bed.pressure_pa;
+        let gas = basis.stream(left, joints::COOLED_K, pascal, CaloricPhase::Vapor);
+        let kernel = whole.units.hydrotreater.inner();
+        let run = kernel.evaluate_with_report(&basis.layout, &[inlets[0].clone(), gas], &[]);
+        let products = run.unwrap().products;
+        let share = products.kinetics.removed_fraction;
+        (products.hydrogen_consumed_umol, share)
+    };
+    let (taken, shares): (Vec<i128>, Vec<f64>) = (0..60).map(run).unzip();
+    let steps = taken.windows(2).map(|pair| (pair[1] - pair[0]).abs());
+    let largest = steps.max().unwrap();
+    let slope = (shares[59] - shares[0]) / 59.0;
+    let off = |(i, share): (usize, &f64)| (share - shares[0] - slope * i as f64).abs();
+    let bent = shares.iter().enumerate().map(off).fold(0.0, f64::max);
+    println!(
+        "the bed's hydrogen moves by at most {largest} µmol when 10 mmol less come in, and the share {bent:.1e} off a line"
+    );
+    assert!(slope > 0.0, "{slope:e}");
+    assert!(largest <= 12, "{largest}");
+    assert!(bent < 1e-13, "{bent:e}");
+}
+
 /// The lumps that come with the oil leave as they came, and all that the reactions take out of the oil arrives as hydrogen sulfide.
 #[test]
 fn naphtha_in_the_oil_passes_the_bed() {

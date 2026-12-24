@@ -1,0 +1,601 @@
+//! The refinery that starts from crude, hour by hour over a day, in one file that a 3D scene can draw (RC-33.62).
+//!
+//! The refinery is the one in `crude_refinery.rs`: Leona crude through the crude tower, the vacuum tower, the coker and the cracker, and its naphtha and
+//! diesel through the loops of `published_refinery.rs`. Every hour is solved in full. Two things change:
+//!
+//! - **The diesel.** Each hour a fifth of a percent less of it is drawn than in the hour before. That is invented. The vacuum tower, the coker and the
+//!   cracker get as much more. With more diesel instead, as in `crude_tower_state.rs`, the hydrotreater would refuse the seventeenth hour: its bed is as
+//!   large as its plant's for the first hour, and the plant's data end 1.7% above that flow.
+//! - **The cracker runs like a plant did.** Hour by hour it takes the temperatures, the steam and the yields of the first 24 of the 35 dated runs of the
+//!   cracker in Burgas, in the order of their dates. Those runs lie one to eight weeks apart. That they follow one another in hours is a choice, and the oil
+//!   is Leona's.
+//!
+//! The format is that of `plant_state.rs`, which explains the rows and most of the header. The rest of the header:
+//!
+//! ```text
+//! # run        3600  CRACKER  2022-05-23             the run that a unit follows in this hour: a row of tests/fixtures/plant/cracker_runs.tsv
+//! # oil        leona-4  861.2  599.8  644.3           density at 60 °F in kg/m3, and from where to where it boils, K; empty where nobody says
+//! # column     TOWER/tray  42                         trays counted from the top, TOWER/tray.1 to TOWER/tray.42
+//! # inside     TOWER/reflux  TOWER/condenser  TOWER/tray.1   a stream inside a tower, where it leaves and where it enters
+//! # unknown    COKER/drum  which of the drums fills, and for how long      what somebody may look for and the model does not know
+//! ```
+//!
+//! - **Oils.** Of an oil only the weight and the elements are known. `oil_mass.*` are kg in one step, and `oil.*` the elements of all oils in a stream
+//!   together, in mol. Coke and the metals on the catalyst count as oils too. They are solids.
+//! - **Two layers.** `TOWER.4` is a stream of the refinery: it has molecules, oils and an `enthalpy`, and the refinery's books close with it. `TOWER/diesel`
+//!   is the same oil as the tower lets it go, before its cooler. It has `oil` and `water` in kg and a `heat_content` in J above liquid oil and liquid water at
+//!   0 °C. The two heats have different zeros and are not to be mixed.
+//! - **`moved_to_the_gas`** and its two neighbours are the kg that the refinery hands on elsewhere than the tower does, because it knows a component only
+//!   as a gas or only as a liquid. `moved_in` and `moved_out` say the same of each product: what it gets from the others, and what it gives them. So the
+//!   `oil` of `TOWER/naphtha`, and `moved_in` less `moved_out`, is the weight of `TOWER.1`.
+//! - **Steam** that a tower's gas still holds is condensed in the refinery. All `water` of a tower's products together is the weight of `TOWER.7`.
+//! - **The heaters** of both towers warm what comes cold: the crude from 30 °C, the residue from 38 °C. A plant takes most of the first heat from the hot
+//!   products, and passes the residue on hot. `product-coolers` takes out what all products carry above 38 °C, and condenses the steam that leaves with the
+//!   gas.
+//! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
+//! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
+//!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
+//! - **A source that starts with `table:`** is a column of a file in `tests/fixtures/plant`, in the row of the run that the header names.
+//! - **Reactors and circuits keep their size** from hour to hour. It is the one that the first hour's flows ask for.
+//! - **Each hour is a steady state of its own.** Nothing between two hours is computed.
+//!
+//! numbers: published (tests/fixtures/plant, by way of `crude_refinery.rs`; the hourly flow of diesel and the pace of the cracker's runs are invented)
+
+#[allow(dead_code)]
+#[path = "crude_refinery.rs"]
+pub mod site;
+
+#[path = "state/rows.rs"]
+pub mod rows;
+
+#[path = "../../forl-unitops/examples/state/tower.rs"]
+mod tower;
+
+pub use site::refinery;
+
+use forl_flowsheet::RunError;
+use forl_flowsheet::crude_tower::{CrudeRun, CrudeTowerKernel};
+use forl_thermo_bridge::water::Saturation;
+use forl_unitops::crude::cuts::{self, WATER_KG_M3};
+use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints};
+use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
+use site::{Hour, Whole, tonnes};
+use std::fmt::Write;
+use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
+
+/// A date for the scene's clock.
+pub const START: &str = "2026-01-01T00:00:00Z";
+pub const HOURS: usize = 24;
+pub const STEP_S: usize = 3_600;
+pub const COLUMNS: &str = "time_s\tobject\tquantity\tvalue\tunit\tlevel\tsource";
+
+const PARTING: tower::Origin = (Some(1), "model:forl_flowsheet::crude_tower");
+const COKING: Origin<'static> = (Some(1), "model:forl_flowsheet::coker");
+const CRACKING: Origin<'static> = (Some(2), "model:forl_flowsheet::cracker");
+/// The units before the loops, their level in `docs/twin.md` and what computes them.
+pub const FRONT: [(&str, u8, &str); 8] = [
+    ("TOWER", 1, "model:forl_flowsheet::crude_tower"),
+    ("OVERHEAD", 1, "model:forl_flowsheet::drum"),
+    ("DEHEXANIZER", 2, "model:forl_flowsheet::light_column"),
+    ("DIESELS", 0, "invented:joints"),
+    ("VACUUM", 1, "model:forl_flowsheet::crude_tower"),
+    ("GASOILS", 0, "invented:joints"),
+    ("COKER", 1, "model:forl_flowsheet::coker"),
+    ("CRACKER", 2, "model:forl_flowsheet::cracker"),
+];
+/// The feeds of the loops that still come from outside, by their place in `published_refinery.rs`.
+const STILL_FED: [usize; 3] = [1, 3, 4];
+
+const NOTHING: tower::Origin = (None, "none");
+const HOT: tower::Origin = (Some(1), "model:forl_unitops::crude::cuts::hot_density");
+const LINE: tower::Origin = (
+    Some(0),
+    "invented:a straight line between the printed pressures, read as above the atmosphere's",
+);
+const EMPTIER_LINE: tower::Origin = (
+    Some(0),
+    "invented:a straight line between the printed pressures",
+);
+const CUT_POINTS: tower::Origin = (
+    Some(0),
+    "invented:the plant's cut points on this crude's curve",
+);
+const DRAWN: tower::Origin = (
+    Some(0),
+    "invented:the hour's share of what boils between the plant's cut points",
+);
+const PUMPED: tower::Origin = (
+    Some(0),
+    "invented:0.7 of vacuum-column/glitsch-3/heavy_pumparound for each kilogram of gas oil",
+);
+const AS_COLD: tower::Origin = (
+    Some(0),
+    "invented:as cold as the light pumparound comes back",
+);
+const FLASHED: tower::Origin = (
+    None,
+    "figure:vacuum-column/lujan-after/flash_zone_temperature",
+);
+const OUTDOORS: Origin<'static> = (Some(0), "invented:30 °C");
+const AS_IN_THE_RUN: Origin<'static> = (
+    Some(0),
+    "invented:as much steam for each tonne of oil as in the run",
+);
+const WARMER: Origin<'static> = (
+    Some(0),
+    "invented:100 °F above the drum, as its source assumes",
+);
+
+/// The side products and the pumparounds in the order of `crude::{SIDES, PUMPS}`. Only the diesel's flow changes.
+const CRUDE_TOWER: Names = Names {
+    unit: "TOWER",
+    oil: "crude",
+    before: ["TOWER/feed.", "TOWER/"],
+    found: PARTING,
+    hot: HOT,
+    pressure: LINE,
+    warmth: [
+        (None, "figure:crude-column/radu/condenser_temperature"),
+        (None, "figure:crude-column/radu-simulated/steam_temperature"),
+        (None, "figure:crude-column/radu/feed_temperature"),
+    ],
+    flows: [
+        (None, "figure:crude-column/radu/crude"),
+        (None, "figure:crude-column/radu/steam"),
+        CUT_POINTS,
+    ],
+    sides: &[
+        (
+            "kerosene",
+            [
+                CUT_POINTS,
+                (None, "figure:crude-column/radu-simulated/kerosene_steam"),
+            ],
+        ),
+        ("light_diesel", [CUT_POINTS, NOTHING]),
+        (
+            "diesel",
+            [
+                DRAWN,
+                (None, "figure:crude-column/radu-simulated/diesel_steam"),
+            ],
+        ),
+        (
+            "gas_oil",
+            [
+                CUT_POINTS,
+                (None, "figure:crude-column/radu-simulated/gas_oil_steam"),
+            ],
+        ),
+    ],
+    pumps: &[
+        (
+            "naphtha",
+            (
+                None,
+                "figure:crude-column/radu-simulated/naphtha_pumparound",
+            ),
+        ),
+        (
+            "kerosene",
+            (
+                None,
+                "figure:crude-column/radu-simulated/kerosene_pumparound",
+            ),
+        ),
+        (
+            "diesel",
+            (None, "figure:crude-column/radu-simulated/diesel_pumparound"),
+        ),
+    ],
+};
+
+const VACUUM_TOWER: Names = Names {
+    unit: "VACUUM",
+    oil: "residue",
+    before: ["VACUUM/feed.", "VACUUM/"],
+    found: PARTING,
+    hot: HOT,
+    pressure: EMPTIER_LINE,
+    warmth: [AS_COLD, FLASHED, FLASHED],
+    flows: [PARTING, NOTHING, NOTHING],
+    sides: &[
+        ("light_gas_oil", [CUT_POINTS, NOTHING]),
+        ("heavy_gas_oil", [CUT_POINTS, NOTHING]),
+    ],
+    pumps: &[("heavy_gas_oil", PUMPED)],
+};
+
+/// What a scene may look for in vain.
+pub const UNKNOWN: [(&str, &str); 7] = [
+    (
+        "TOWER/tray",
+        "the diameter, and the distance between two trays",
+    ),
+    (
+        "VACUUM/tray",
+        "the diameter, and whether trays or packings stand there: these are stages in equilibrium",
+    ),
+    ("TOWER/heater", "the fuel that it burns"),
+    ("VACUUM/heater", "the fuel that it burns"),
+    (
+        "COKER/drum",
+        "which of the drums fills, and for how long: the coke is an hour's average",
+    ),
+    ("CRACKER/preheater", "the fuel that it burns"),
+    ("CRACKER/riser", "the size, and how much catalyst it holds"),
+];
+
+/// The diesel's flow over its usual one.
+pub fn diesel_share(hour: usize) -> f64 {
+    1.0 - 0.002 * hour as f64
+}
+
+fn front(name: &str) -> Origin<'static> {
+    let row = FRONT.iter().find(|row| row.0 == name).unwrap();
+    (Some(row.1), row.2)
+}
+
+/// The streams that leave the units before the loops, and where they go.
+fn outlets() -> Vec<(&'static str, usize, &'static str)> {
+    let links = site::LINKS.iter().map(|link| (link.0, link.1, link.2));
+    let products = site::PRODUCTS.iter().map(|p| (p.1, p.2, "-"));
+    let mut all: Vec<_> = links.chain(products).collect();
+    all.sort_by_key(|outlet| (FRONT.iter().position(|row| row.0 == outlet.0), outlet.1));
+    all
+}
+
+/// A stream inside a tower. `heat_content` counts from another zero than the `enthalpy` of the refinery's streams.
+fn inner(rows: &mut Rows<'_>, s: &Stream) {
+    let oil = total(&s.oil);
+    let flow = (oil + s.water) / STEP_S as f64;
+    rows.row(&s.name, "mass_flow", flow, "kg/s", s.flow);
+    rows.row(&s.name, "gas_share", s.gas_share, "kg/kg", PARTING);
+    rows.row(&s.name, "temperature", s.kelvin, "K", s.warmth);
+    let line = if s.pascal.is_some_and(|pascal| pascal < 1e5) {
+        EMPTIER_LINE
+    } else {
+        LINE
+    };
+    rows.known(&s.name, "pressure", s.pascal, "Pa", line);
+    rows.row(&s.name, "heat_content", s.joule, "J", PARTING);
+    rows.row(&s.name, "oil", oil, "kg", PARTING);
+    rows.row(&s.name, "water", s.water, "kg", PARTING);
+}
+
+/// All that a tower holds. Its feed comes to its heater at `cold_k`.
+fn inside(
+    rows: &mut Rows<'_>,
+    names: &Names,
+    kernel: &CrudeTowerKernel<'_>,
+    run: &CrudeRun,
+    cold_k: f64,
+) -> Vec<Stream> {
+    let given = &kernel.operation().tower;
+    let (found, unit) = (&run.tower, names.unit);
+    let heats = Heats::new(&run.slices, given.condenser_k);
+    let all = streams(names, &heats, given, found);
+    for stream in &all {
+        inner(rows, stream);
+    }
+    let warmed = found.feed_j_h - heats.oil(&run.slices.kg_h, cold_k, false);
+    rows.row(&format!("{unit}/heater"), "heat", warmed, "J", PARTING);
+    for (place, joule, from) in heats_in(names, given, found) {
+        rows.row(&place, "heat", joule, "J", from);
+    }
+    let water = Saturation::at_temperature(joints::COOLED_K).unwrap();
+    let products = all
+        .iter()
+        .filter(|s| s.outside.is_some_and(|ends| ends[1] == "-"));
+    let carried = products.map(|s| {
+        let cold = heats.oil(&s.oil, joints::COOLED_K, s.gas_share == 1.0);
+        s.joule - cold - s.water * water.liquid_j_kg
+    });
+    let taken = -carried.sum::<f64>();
+    let place = format!("{unit}/product-coolers");
+    rows.row(&place, "heat", taken, "J", PARTING);
+    for (i, place) in places(names, given).iter().enumerate() {
+        for (quantity, value, unit, from) in stage(names, &heats, found, i, STEP_S as f64) {
+            rows.row(place, quantity, value, unit, from);
+        }
+    }
+    let moved = [
+        "moved_to_the_gas",
+        "moved_to_the_naphtha",
+        "moved_behind_the_naphtha",
+    ];
+    for (quantity, kilograms) in moved.into_iter().zip(run.moved_kg) {
+        rows.row(unit, quantity, kilograms, "kg", PARTING);
+    }
+    let sides = names.sides.iter().map(|side| side.0);
+    let products = ["gas", "naphtha"]
+        .into_iter()
+        .chain(sides)
+        .chain(["residue"]);
+    for (product, handed) in products.zip(&run.handed_kg) {
+        // A vacuum tower lets no naphtha go.
+        let place = format!("{unit}/{product}");
+        if all.iter().any(|stream| stream.name == place) {
+            for (quantity, kilograms) in ["moved_in", "moved_out"].into_iter().zip(handed) {
+                rows.row(&place, quantity, *kilograms, "kg", PARTING);
+            }
+        }
+    }
+    all
+}
+
+/// Everything that comes to the units before the loops from outside.
+fn feeds(rows: &mut Rows<'_>, whole: &Whole<'_>) {
+    let [tower, vacuum] = [&whole.front.tower, &whole.front.vacuum]
+        .map(|kernel| kernel.inner().operation().tower.steam_k);
+    let blown =
+        |quantity: &str| refinery::plant::plant("cracker/pashikanti", quantity) + site::ZERO_K;
+    let [_, steam, _] = CRUDE_TOWER.warmth;
+    for (name, to, inlet) in site::FEEDS {
+        let (phases, warmth, flow) = match name {
+            "crude" => (Phases::Known(site::CRUDE_K), OUTDOORS, CRUDE_TOWER.flows[0]),
+            "tower steam" => (Phases::KnownGas(tower), steam, PARTING),
+            "vacuum steam" => (Phases::KnownGas(vacuum), FLASHED, PARTING),
+            "cracker air" => (
+                Phases::KnownGas(blown("air_temperature")),
+                (None, "figure:cracker/pashikanti/air_temperature"),
+                CRACKING,
+            ),
+            "cracker steam" => (
+                Phases::KnownGas(blown("steam_temperature")),
+                (None, "figure:cracker/pashikanti/steam_temperature"),
+                AS_IN_THE_RUN,
+            ),
+            other => unreachable!("a feed without an origin: {other}"),
+        };
+        let stream = &whole.feeds[&refinery::port(to, inlet)];
+        rows.stream(&feed_name(name), stream, phases, warmth, None, flow);
+    }
+}
+
+/// The units before the loops: what leaves each, its heat and work, and the places inside.
+fn before(rows: &mut Rows<'_>, whole: &Whole<'_>, hour: usize) -> Vec<Stream> {
+    let layout = &rows.basis.layout;
+    let dehexanizer = whole.front.dehexanizer.inner();
+    let parted = dehexanizer.evaluate_with_report(layout, &whole.inlets("DEHEXANIZER"), &[]);
+    let parted = parted.unwrap();
+    let (duty, settled) = (dehexanizer.duty(), &parted.settled);
+    let hottest = settled.kelvin[settled.kelvin.len() - 1];
+    let [top, bottom] = [
+        "figure:dehexanizer/porvoo/top_pressure",
+        "figure:dehexanizer/porvoo/bottom_pressure",
+    ];
+    let drum = whole.front.overhead.inner().drum();
+    let cracker = whole.front.cracker.inner().operation();
+    let cold = joints::COOLED_K;
+    feeds(rows, whole);
+    for (from, index, _) in outlets() {
+        let (phases, warmth, pressure) = match (from, index) {
+            ("OVERHEAD", 0) => (
+                Phases::Known(drum.kelvin),
+                JOINTS,
+                Some((drum.pascal, LINE)),
+            ),
+            ("OVERHEAD", _) => (
+                Phases::KnownGas(drum.kelvin),
+                JOINTS,
+                Some((drum.pascal, LINE)),
+            ),
+            ("DEHEXANIZER", 0) => (
+                Phases::Known(hottest),
+                front(from),
+                Some((duty.trays.bottom_pa, (None, bottom))),
+            ),
+            ("DEHEXANIZER", _) => (
+                Phases::Known(settled.overhead.kelvin),
+                front(from),
+                Some((duty.trays.top_pa, (None, top))),
+            ),
+            ("CRACKER", 3) => (Phases::KnownGas(cracker.flue_k), of_run("dilute_c"), None),
+            ("TOWER" | "VACUUM" | "CRACKER", 0) | ("COKER", 1) => {
+                (Phases::KnownGas(cold), JOINTS, None)
+            }
+            ("DIESELS" | "GASOILS", _) => (Phases::Liquid, JOINTS, None),
+            _ => (Phases::Known(cold), JOINTS, None),
+        };
+        let stream = whole.outlet(from, index);
+        let name = format!("{from}.{index}");
+        rows.stream(&name, stream, phases, warmth, pressure, front(from));
+    }
+    for (name, _, _) in FRONT {
+        let found = &whole.first.units[&refinery::id(name)];
+        rows.row(name, "heat", found.heat_into_unit_j, "J", front(name));
+        rows.row(name, "work", found.shaft_work_by_unit_j, "J", front(name));
+    }
+
+    let (tower, vacuum) = (whole.front.tower.inner(), whole.front.vacuum.inner());
+    let mut all = inside(rows, &CRUDE_TOWER, tower, &whole.tower, site::CRUDE_K);
+    all.extend(inside(rows, &VACUUM_TOWER, vacuum, &whole.vacuum, cold));
+    // The source counts the tray of the feed from below, and the file from the top.
+    let given = [(None, top), (None, bottom), front("DEHEXANIZER")];
+    rows.column("DEHEXANIZER", front("DEHEXANIZER"), given, duty, &parted);
+    coker(rows, whole);
+    cracked(rows, whole, hour);
+    all
+}
+
+/// A column of the table of the cracker's runs.
+fn of_run(column: &'static str) -> Origin<'static> {
+    let source = match column {
+        "feed_c" => "table:cracker_runs.tsv/feed_c",
+        "outlet_c" => "table:cracker_runs.tsv/outlet_c",
+        "bed_c" => "table:cracker_runs.tsv/bed_c",
+        "dilute_c" => "table:cracker_runs.tsv/dilute_c",
+        other => unreachable!("not a temperature of a run: {other}"),
+    };
+    (None, source)
+}
+
+fn coker(rows: &mut Rows<'_>, whole: &Whole<'_>) {
+    let o = whole.front.coker.inner().operation();
+    let drum = "figure:coker/tulsa-refinery-1/drum_temperature_100F_below_feed";
+    let cooler = o.outlet_k - 100.0 / 1.8;
+    rows.row("COKER/heater", "temperature", o.outlet_k, "K", WARMER);
+    rows.row("COKER/drum", "temperature", cooler, "K", (None, drum));
+    let pascal = 1e5 * o.drum_barg + 101_325.0;
+    let printed = (None, "figure:coker/tulsa-refinery-1/drum_pressure");
+    rows.row("COKER/drum", "pressure", pascal, "Pa", printed);
+    let residue = o.carbon_residue / 100.0;
+    rows.row("COKER", "carbon_residue", residue, "kg/kg", COKING);
+}
+
+/// The cracker: the oil warmed, the riser, and the regenerator, whose bed is as hot as in the run.
+fn cracked(rows: &mut Rows<'_>, whole: &Whole<'_>, hour: usize) {
+    let o = whole.front.cracker.inner().operation();
+    let bed_k = site::of_run(Some(hour), |run| run("bed_c")) + site::ZERO_K;
+    let riser = site::riser(rows.basis, whole, bed_k);
+    let kilograms = 1e3 * tonnes(rows.basis, &whole.inlets("CRACKER")[0]);
+    let liquid = |kelvin| cuts::heat(kelvin, o.feed_gravity).liquid;
+    let warmed = kilograms * (liquid(o.preheat_k) - liquid(joints::COOLED_K));
+    let per_second = |kilograms: f64| kilograms / STEP_S as f64;
+    for (place, kelvin, column) in [
+        ("CRACKER/preheater", o.preheat_k, "feed_c"),
+        ("CRACKER/riser@1", o.outlet_k, "outlet_c"),
+        ("CRACKER/regenerator", bed_k, "bed_c"),
+        ("CRACKER/above-the-bed", o.flue_k, "dilute_c"),
+    ] {
+        rows.row(place, "temperature", kelvin, "K", of_run(column));
+    }
+    for (place, quantity, value, unit) in [
+        ("CRACKER/preheater", "heat", warmed, "J"),
+        ("CRACKER/riser", "heat_from_catalyst", riser.all_j, "J"),
+        ("CRACKER/riser", "heat_of_cracking", riser.cracking_j, "J"),
+        (
+            "CRACKER/riser",
+            "catalyst_flow",
+            per_second(riser.catalyst_kg),
+            "kg/s",
+        ),
+        (
+            "CRACKER/regenerator",
+            "coke_burnt",
+            per_second(riser.coke_kg),
+            "kg/s",
+        ),
+    ] {
+        rows.row(place, quantity, value, unit, CRACKING);
+    }
+}
+
+type Solved = (String, Vec<Stream>);
+
+fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solved, String> {
+    let given = Hour {
+        diesel: diesel_share(hour),
+        run: Some(hour),
+    };
+    let whole = site::run_in(basis, given, built).map_err(|error| told(hour, &error))?;
+    let mut rows = Rows {
+        basis,
+        parts,
+        time_s: hour * STEP_S,
+        text: String::new(),
+    };
+    let streams = before(&mut rows, &whole, hour);
+    for which in STILL_FED {
+        rows.feed(&whole.rest, which);
+    }
+    rows.behind(&whole.units, &whole.rest);
+    Ok((rows.text, streams))
+}
+
+fn told(hour: usize, error: &RunError<ExampleError>) -> String {
+    let code = error.refusal_code_with(ExampleError::refusal_code);
+    format!("hour {hour}: refusal {code:?}: {error:?}")
+}
+
+/// Density at 60 °F and the ends of the boiling range of every oil, empty where nobody says.
+fn oils(text: &mut String, parts: &Parts) {
+    let known = |name: &str| -> [Option<f64>; 3] {
+        let light = |gravity: f64| [Some(gravity * WATER_KG_M3), None, None];
+        if let Some(number) = name.strip_prefix("leona-") {
+            let cut = site::leona::cuts()[number.parse::<usize>().unwrap()];
+            return [
+                Some(cut.gravity * WATER_KG_M3),
+                Some(cut.from_c + site::ZERO_K),
+                Some(cut.to_c + site::ZERO_K),
+            ];
+        }
+        match name {
+            "coker-naphtha" => light(forl_flowsheet::coker::GRAVITY[0]),
+            "coker-gas-oil" => light(forl_flowsheet::coker::GRAVITY[1]),
+            "cracked-gasoline" => light(forl_flowsheet::cracker::heat::GRAVITY[0]),
+            "cycle-oils" => light(forl_flowsheet::cracker::heat::GRAVITY[1]),
+            _ => [None; 3],
+        }
+    };
+    for oil in &parts.oils {
+        let cells = known(&oil.name).map(|x| x.map_or(String::new(), |x| x.to_string()));
+        writeln!(text, "# oil\t{}\t{}", oil.name, cells.join("\t")).unwrap();
+    }
+}
+
+/// The file with these hours of the day. The hours are independent, and each has a thread of its own.
+pub fn state(hours: &[usize]) -> Result<String, String> {
+    let basis = site::basis();
+    let parts = parts(&basis);
+    let built = site::usual_size(&basis).map_err(|error| told(0, &error))?;
+    let mut text = format!("# format\tforl.plant-state\t1\n# start\t{START}\n# step_s\t{STEP_S}\n");
+    text.push_str("# place\t@\tshare of the length from the inlet\n");
+    let dates = site::run_dates();
+    for &hour in hours {
+        let (time_s, share) = (hour * STEP_S, diesel_share(hour));
+        writeln!(text, "# hour\t{time_s}\tTOWER.4\t{share:.3}").unwrap();
+    }
+    for &hour in hours {
+        let time_s = hour * STEP_S;
+        let [day, month, year] = [0, 1, 2].map(|i| dates[hour].split('.').nth(i).unwrap());
+        writeln!(text, "# run\t{time_s}\tCRACKER\t{year}-{month}-{day}").unwrap();
+    }
+    for (molecule, atoms) in parts.molecules.iter().zip(&parts.atoms) {
+        writeln!(text, "# component\t{}\t{atoms}", molecule.name).unwrap();
+    }
+    oils(&mut text, &parts);
+    let loops = STILL_FED.map(|which| LOOP_FEEDS[which]);
+    for (name, to, _) in site::FEEDS.into_iter().chain(loops) {
+        writeln!(text, "# connect\t{}\t-\t{to}", feed_name(name)).unwrap();
+    }
+    let behind = rows::outlets().into_iter();
+    let behind = behind.map(|(from, index, to, _)| (from, index, to));
+    for (from, index, to) in outlets().into_iter().chain(behind) {
+        writeln!(text, "# connect\t{from}.{index}\t{from}\t{to}").unwrap();
+    }
+    let vacuum = site::vacuum::TRAYS;
+    let trays = columns(&CRUDE_TOWER, &site::leona::tower());
+    for (name, trays) in trays.into_iter().chain([("VACUUM/tray".into(), vacuum)]) {
+        writeln!(text, "# column\t{name}\t{trays}").unwrap();
+    }
+
+    let (basis, parts, built) = (&basis, &parts, &built);
+    let solved: Vec<Solved> = std::thread::scope(|scope| {
+        let threads: Vec<_> = hours
+            .iter()
+            .map(|&i| scope.spawn(move || hour(basis, parts, built, i)))
+            .collect();
+        let answers = threads.into_iter().map(|thread| thread.join().unwrap());
+        answers.collect::<Result<_, _>>()
+    })?;
+    for stream in &solved[0].1 {
+        let [from, to] = &stream.inside;
+        writeln!(text, "# inside\t{}\t{from}\t{to}", stream.name).unwrap();
+    }
+    for (place, what) in UNKNOWN {
+        writeln!(text, "# unknown\t{place}\t{what}").unwrap();
+    }
+    writeln!(text, "{COLUMNS}").unwrap();
+    for (rows, _) in &solved {
+        text.push_str(rows);
+    }
+    Ok(text)
+}
+
+fn main() -> Result<(), String> {
+    let day: Vec<_> = (0..HOURS).collect();
+    print!("{}", state(&day)?);
+    Ok(())
+}

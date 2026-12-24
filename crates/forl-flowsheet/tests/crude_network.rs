@@ -332,6 +332,36 @@ fn every_element_and_all_heat_closes() {
     );
 }
 
+/// What a product weighs behind the unit is what the tower lets go, with what the unit moves from the other products.
+#[test]
+fn every_product_says_what_it_gets_from_the_others() {
+    let (basis, run, _) = leona_run();
+    let tower = &run.tower;
+    let sides = tower.sides.iter().map(|side| &side.cuts);
+    let oils = [&tower.gas, &tower.distillate.cuts]
+        .into_iter()
+        .chain(sides)
+        .chain([&tower.residue.cuts]);
+    let crude: f64 = run.slices.kg_h.iter().sum();
+    let outlets = &run.output.outlets;
+    assert_eq!(run.handed_kg.len(), outlets.len() - 1);
+    for ((stream, oil), [more, less]) in outlets.iter().zip(oils).zip(&run.handed_kg) {
+        let masses = stream
+            .inventory
+            .cut_masses_fg(&basis.layout, &basis.weights)
+            .unwrap();
+        let kilograms: f64 = masses.into_values().map(|fg| fg as f64 / 1e18).sum();
+        let gap = (kilograms - oil.iter().sum::<f64>() - more + less) / crude;
+        assert!(gap.abs() < 1e-9, "{gap:e}");
+    }
+    let named: f64 = run.moved_kg.iter().sum();
+    assert!(named > 0.0);
+    for i in [0, 1] {
+        let all: f64 = run.handed_kg.iter().map(|handed| handed[i]).sum();
+        assert!((all - named).abs() / crude < 1e-12, "{all} {named}");
+    }
+}
+
 /// The kernel is the library's tower: the plant's own crude, with every slice a component.
 #[test]
 fn it_is_the_library_s_tower() {

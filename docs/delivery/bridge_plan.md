@@ -567,6 +567,8 @@ are estimates, not measurements.
   The refinery now sells cracked gas, gasoline and cycle oils instead of vacuum gas oils. Next: where those 440 kJ come from.
   RC-33.61 made the columns for light hydrocarbons settle faster and left their answer where it was. Near the end a round starts where the last eight moves point (Anderson 1965), and only a plain round decides that it is over.
   The refinery from crude takes half the time (0.53 and 0.48 in two runs, 0.75 allowed) and its three columns a quarter (0.24 and 0.23, 0.5 allowed). Of its 352 printed numbers 15 moved, by at most 6 parts in 10^12.
+  RC-33.62 writes a day of the refinery from crude into one file for a 3D scene, with both towers tray by tray and the cracker on 24 dated runs of a real plant. A reader without FORL closes every element, joule and tray.
+  Solving 24 different hours showed three reasons why a recycle in whole micromoles can go round for ever, and each has its cure and its test. Sizes that no source prints are not in the file, and it says which.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

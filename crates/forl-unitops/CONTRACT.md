@@ -613,6 +613,13 @@ H2 partial pressure. The output carries actual reaction extents for independent
 molecular replay, and actual caloric outlet energies determine the bounded signed
 utility duty. Empty material cannot carry nonzero inlet energy.
 
+The card's `recovery_denominator` says in how many parts the removed share is counted. In a network whose hydrogen returns, one part
+should be less than a micromole of the sulfur. The network accepts only streams that repeat themselves exactly, and with coarser parts
+the hydrogen used moves in steps: a little less hydrogen comes in, one part less sulfur leaves, more hydrogen returns, and the search
+goes round in a circle. The same happens when the bed searches its outlet with a feed heat that is rounded to whole joules, so
+`HydrotreaterBedKernel` searches with the heat before it is rounded. Only the ledger holds whole joules. Hours of RC-33.62 went round for
+either reason, and the network refused them with 107.
+
 `HdsKinetics::pilot_gas_oil` is the one published set: order 1.4 and 92.66 kJ/mol from Shokri et al. (2010), with one rate
 fitted to their 18 pilot runs. It holds for a gas oil of 1.1 wt% sulfur at 608 to 640 K, 46.8 to 53.2 bar and 1.22 to
 2.25 volumes per hour, and refuses 106 elsewhere. Every other set is the caller's.

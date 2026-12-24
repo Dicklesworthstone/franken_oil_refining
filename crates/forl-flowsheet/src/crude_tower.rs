@@ -120,6 +120,8 @@ pub struct CrudeRun {
     /// What left with the gas because the network knows it only as a gas, with the naphtha because it knows it only as a liquid, and with the product after
     /// the naphtha because it is too heavy for the units behind that, kg of the interval.
     pub moved_kg: [f64; 3],
+    /// The same by product, as gas, naphtha, the side products and the residue: what each gets from the others, and what it gives them.
+    pub handed_kg: Vec<[f64; 2]>,
 }
 
 /// Inlets: the crude, and all steam in one stream. Outlets: gas, naphtha, the side products from the top, the residue, and water.
@@ -387,6 +389,7 @@ impl<'a> CrudeTowerKernel<'a> {
             .collect();
         let mut rows = vec![Vec::new(); products.len()];
         let mut moved_kg = [0.0; 3];
+        let mut handed_kg = vec![[0.0; 2]; products.len()];
         for (part, kg) in self.crude.parts.iter().zip(kilograms) {
             let Some(&amount) = oil.rows().get(&part.component) else {
                 continue;
@@ -395,7 +398,8 @@ impl<'a> CrudeTowerKernel<'a> {
                 let slice = part.shares.iter().zip(*product).zip(&slices.kg_h);
                 slice.map(|((share, kg_h), all)| share * kg_h / all).sum()
             };
-            let mut shares: Vec<f64> = products.iter().map(leaves).collect();
+            let let_go: Vec<f64> = products.iter().map(leaves).collect();
+            let mut shares = let_go.clone();
             match part.known {
                 Known::AsBoth => {}
                 Known::AsGas => {
@@ -412,6 +416,10 @@ impl<'a> CrudeTowerKernel<'a> {
                     moved_kg[2] += kg * light;
                     shares[2] += light;
                 }
+            }
+            for ((handed, share), let_go) in handed_kg.iter_mut().zip(&shares).zip(let_go) {
+                let more = kg * (share - let_go);
+                handed[usize::from(more < 0.0)] += more.abs();
             }
             for (row, amount) in rows.iter_mut().zip(divided(amount, &shares)) {
                 // The network could not price a phase that it does not know, not even an empty one.
@@ -456,6 +464,7 @@ impl<'a> CrudeTowerKernel<'a> {
             tower: found,
             slices,
             moved_kg,
+            handed_kg,
         })
     }
 }

@@ -1,7 +1,7 @@
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentLayout, Digest32, DigestEncoder, EnergyReferenceMismatch,
-    EnthalpyReferenceId, FlowEnthalpyPort, HostScope, InventoryError, KernelOutput, PassportId,
-    ProcessHoldup, ProcessStream, RecipientWeight, SimTimeNs, Stop, StoredEnergyPort,
+    EnthalpyReferenceId, FlowEnthalpyPort, HostScope, InventoryError, KernelOutput, MaterialAmount,
+    PassportId, ProcessHoldup, ProcessStream, RecipientWeight, SimTimeNs, Stop, StoredEnergyPort,
     StreamInventory, TotalEnthalpy, UnitId, UnitKernel, UnitUtilityDemand, UtilityBalanceError,
     WorkMeter, WorkUnits,
 };
@@ -176,7 +176,7 @@ pub struct FlowsheetReceipt {
     /// Evaluated allowances retain zero-demand rows and the fixed rate pins.
     pub rate_envelopes: Option<EvaluatedRateEnvelopes>,
     pub passes: u32,
-    /// How many of those passes a unit refused, so that the next one stepped back.
+    /// How often the next pass stepped back, because a unit refused the last guess or because the guesses went round in a circle.
     pub retreats: u32,
     pub units: BTreeMap<UnitId, UnitStepReceipt>,
     pub material: MaterialClosure,
@@ -236,6 +236,39 @@ fn between(
     })
 }
 
+/// What each recycle is taken to carry.
+type Guesses = BTreeMap<Port, ProcessStream>;
+
+/// Notices guesses that go round in a circle, with two earlier guesses instead of all of them: a new one is kept after 1, 2, 4, 8, … passes, so
+/// that one of them lies on the circle sooner or later, and the circle leads back to it (Brent, BIT 20, 176, 1980).
+struct Marks {
+    kept: Guesses,
+    /// The one kept before.
+    before: Guesses,
+    passed: u32,
+}
+
+impl Marks {
+    fn new(guesses: &Guesses) -> Self {
+        Self {
+            kept: guesses.clone(),
+            before: guesses.clone(),
+            passed: 0,
+        }
+    }
+
+    fn came_back(&self, guesses: &Guesses) -> bool {
+        self.passed > 0 && *guesses == self.kept
+    }
+
+    fn pass(&mut self, guesses: &Guesses) {
+        self.passed += 1;
+        if self.passed.is_power_of_two() {
+            self.before = std::mem::replace(&mut self.kept, guesses.clone());
+        }
+    }
+}
+
 fn count<E>(
     unit: &UnitId,
     role: &'static str,
@@ -293,6 +326,12 @@ impl FlowsheetGraph {
     /// `run_interval` for kernels that refuse what their model does not cover. A recycle guess on the way to the answer can
     /// lie outside such a range although the answer does not. When a unit refuses a pass, the next pass takes the middle
     /// between the refused guess and the last one that every unit accepted, at most `retreats` times in the whole run.
+    ///
+    /// Close to the answer the guesses are whole numbers that move by a few counts. They can go round in a circle there, and
+    /// then no pass would ever repeat itself. When a guess comes back, the loop looks at a guess from well before the circle.
+    /// The next pass goes as far beyond the circle as that one lay before it, and comes in from the other side. If this ends
+    /// in a circle too, the loop goes halfway back, then four times as far beyond, and so on by turns. Each of these steps
+    /// uses up a retreat.
     ///
     /// The unit's own refusal is returned when it refuses the opening guess or the last pass, when the retreats are used
     /// up, or when there is nothing left between the two guesses. Every other refusal is final, as in `run_interval`, and
@@ -395,6 +434,8 @@ impl FlowsheetGraph {
         let mut tears = state.tears.clone();
         let mut accepted: Option<BTreeMap<Port, ProcessStream>> = None;
         let mut retreats = 0;
+        let mut marks = Marks::new(&tears);
+        let mut circles = 0;
         for pass in 1..=context.max_passes {
             let trial = self.trial(
                 &mut context,
@@ -414,20 +455,12 @@ impl FlowsheetGraph {
                 (Err(refusal @ Kernel { .. }), Some(good))
                     if retreats < max_retreats && pass < context.max_passes =>
                 {
-                    let closer: Option<BTreeMap<_, _>> = tears
-                        .iter()
-                        .map(|(port, refused)| {
-                            let guesses = [&good[port], refused];
-                            Some((
-                                port.clone(),
-                                between(context.layout, self.reference, guesses)?,
-                            ))
-                        })
-                        .collect();
-                    match closer {
+                    match self.middle(context.layout, [good, &tears]) {
                         Some(closer) if closer != *good && closer != tears => tears = closer,
                         _ => return Err(refusal),
                     }
+                    // Only passes that every unit accepts can go round in a circle.
+                    marks = Marks::new(&tears);
                     retreats += 1;
                     continue;
                 }
@@ -474,9 +507,53 @@ impl FlowsheetGraph {
                     unmatched,
                 });
             }
+            let mut aside = None;
+            if retreats < max_retreats && marks.came_back(&next_tears) {
+                let guesses = [&marks.before, &next_tears];
+                aside = match circles % 2 {
+                    0 => self.beyond(context.layout, guesses, 1 << circles.min(20)),
+                    _ => self.middle(context.layout, guesses),
+                };
+                circles += 1;
+            }
+            if let Some(aside) = aside
+                && aside != next_tears
+            {
+                next_tears = aside;
+                retreats += 1;
+                marks = Marks::new(&next_tears);
+            } else {
+                marks.pass(&next_tears);
+            }
             accepted = Some(std::mem::replace(&mut tears, next_tears));
         }
         unreachable!("positive pass budget either converges or refuses")
+    }
+
+    /// The middle between two sets of guesses. None if one of them cannot be halved.
+    fn middle(&self, layout: &ComponentLayout, guesses: [&Guesses; 2]) -> Option<Guesses> {
+        let [one, other] = guesses;
+        let halfway = |(port, guess): (&Port, &ProcessStream)| {
+            let guesses = [&one[port], guess];
+            Some((port.clone(), between(layout, self.reference, guesses)?))
+        };
+        other.iter().map(halfway).collect()
+    }
+
+    /// Beyond the second set of guesses, `times` as far as the first lies on the other side of it. None if that cannot be
+    /// written down.
+    fn beyond(
+        &self,
+        layout: &ComponentLayout,
+        guesses: [&Guesses; 2],
+        times: i64,
+    ) -> Option<Guesses> {
+        let [before, now] = guesses;
+        let ahead = |(port, guess): (&Port, &ProcessStream)| {
+            let guesses = [&before[port], guess];
+            Some((port.clone(), past(layout, self.reference, guesses, times)?))
+        };
+        now.iter().map(ahead).collect()
     }
 
     /// Evaluate every unit once, in canonical order, with these recycle guesses.
@@ -907,4 +984,54 @@ impl FlowsheetGraph {
             },
         })
     }
+}
+
+/// The second guess, changed once more by `times` of what it differs from the first. Nothing falls below zero, and what only one of them has stays as it
+/// is in the second. A guess is not plant inventory, so nothing has to balance.
+fn past(
+    layout: &ComponentLayout,
+    reference: EnthalpyReferenceId,
+    guesses: [&ProcessStream; 2],
+    times: i64,
+) -> Option<ProcessStream> {
+    let [before, now] = guesses;
+    let ahead = |now: i64, before: i64| {
+        let more = i128::from(times) * (i128::from(now) - i128::from(before));
+        i64::try_from((i128::from(now) + more).max(0)).ok()
+    };
+    let mut rows = Vec::new();
+    for (&component, &amount) in now.inventory.rows() {
+        let amount = match (amount, before.inventory.rows().get(&component)) {
+            (
+                MaterialAmount::Species { umol, .. },
+                Some(&MaterialAmount::Species { umol: was, .. }),
+            ) => MaterialAmount::Species {
+                umol: ahead(umol, was)?,
+                carry_nmol: 0,
+            },
+            (
+                MaterialAmount::Attributed { bulk_umol, ash_ug },
+                Some(&MaterialAmount::Attributed { bulk_umol: was, .. }),
+            ) => {
+                let mut bulk = bulk_umol;
+                for (amount, was) in bulk.iter_mut().zip(was) {
+                    *amount = ahead(*amount, was)?;
+                }
+                MaterialAmount::Attributed {
+                    bulk_umol: bulk,
+                    ash_ug,
+                }
+            }
+            (amount, _) => amount,
+        };
+        rows.push((component, amount));
+    }
+    let traces = now.inventory.traces().iter();
+    let traces = traces.map(|(&account, &amount)| (account, amount));
+    let [here, was] = [now, before].map(|stream| stream.enthalpy.flow_enthalpy_on(reference));
+    let more = here.ok()?.checked_sub(was.ok()?)?.checked_mul(times)?;
+    Some(ProcessStream {
+        inventory: StreamInventory::new(layout, rows, traces).ok()?,
+        enthalpy: now.enthalpy.add_heat(more).ok()?,
+    })
 }

@@ -3144,6 +3144,9 @@ comparison was written before the numbers were read, and most of the newer forec
 - **From crude to products.** `crates/forl-flowsheet/examples/crude_refinery.rs` runs a real crude with a printed assay through crude tower, vacuum tower, coker,
   cracker, reformer, hydrotreater and hydrogen plant, with every element closed. The cracker's coke follows from its own heat, with one number that was fitted at one plant and
   held at a second. No plant has checked the whole (level 1).
+- **A day to look at (RC-33.62).** `crates/forl-flowsheet/examples/crude_state.rs` writes 24 hours of that refinery into one file for a 3D scene, with both towers tray by tray
+  and the cracker on dated runs of a real plant. `scripts/plant/check_state.py` closes every element, joule and tray from the file alone. What no source prints, such as a
+  tower's diameter, is named there as unknown.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

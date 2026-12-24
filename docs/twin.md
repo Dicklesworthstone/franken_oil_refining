@@ -1601,10 +1601,10 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 - **Sizes.** Every unit has the space velocity of its plant. The reformer so gets 31% of that plant's catalyst, and the hydrotreater a bed of 55.9 m³.
 - **The hydrotreater is used below its data.** Its law was set on an oil with 1.34% sulfur, and refuses Leona's 0.73% with that plant's range. The example widens the range down to what was left at the
   end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
-- **What is not there:** the crude's furnace, its preheat train and desalter, the vacuum tower's furnace and ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and units for what the coker and the cracker make.
+- **What is not there:** the crude's preheat train and desalter, the fuel of both towers' heaters, the vacuum tower's ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and units for what the coker and the cracker make.
 
-**Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. The state file and the website's scene show that one.
-`crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind.
+**Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. `plant_state.rs` writes its
+day, and the website's scene shows that one. `crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind, and `crude_state.rs` writes its day (section 6).
 
 `cargo run --locked -p forl-flowsheet --example crude_refinery` prints every unit and product, in 45 seconds on the build host. `cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture` prints every
 comparison, and `scripts/e2e/rc_33_crude_refinery.sh OUT` runs all of it.
@@ -1716,6 +1716,34 @@ warmer. No scene reads this file yet either.
 `check_state.py` reads this file too. In place of atoms it adds up each cut over the tower, and kilograms and heat over every tray, condenser and
 cooler, from the flows of its neighbours: 5,160 balances, each closed to 1 part in 10^14. `scripts/e2e/rc_33_crude_state.sh OUT` writes the
 file twice, checks it, and plants 14 faults.
+
+### A day of the refinery that starts from crude
+
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray: 24 hours, 6,968 rows for each, 437 streams and places.
+It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
+its first hour is the plant's crude, which has thermometers to compare with.
+
+Two things change during the day, and both are invented as a course of a day. Each hour a fifth of a percent less diesel is drawn from the crude tower, so the last hour has 60.1 t/h where the first
+has 63.0. The oil goes on to the vacuum tower, the coker and the cracker, and the trays below the draw get up to 2.1 K cooler. And the cracker runs each hour as the plant in Burgas ran on another day: 24 dated
+runs, with the riser between 544 and 550 °C and the dense bed between 681 and 717 °C. The runs are real and lie 7 to 56 days apart. That they follow each other by the hour is invented.
+
+| In the file | Not in it, and why |
+|---|---|
+| Each of the 77 streams between units: flow, molecules, oils with their elements, heat, and how much of it is gas | The pressure of what leaves the towers, the coker and the cracker, and of the units that stand for a drum or a header, and the temperature of two mixtures that boil in part where they meet (`NAPHTHA.0`, `REFOIL.0`). Nobody has computed them |
+| All 42 trays of the crude tower, the 18 of its strippers and the ten stages of the vacuum tower: temperature, pressure, the oil and steam that rise, the oil that falls, their heat and both densities | A diameter, a height, the distance between two trays. No source prints them. The vacuum tower's stages are stages in equilibrium: the file does not say what stands there |
+| What moves inside both towers: draws, reflux, the pumparounds hot and cold, the strippers' steam and vapor, 37 streams with both their ends | The preheat train, the desalter, the ejectors. The network has no unit for them |
+| The heat that both heaters give to the oil, 153.9 and 105.3 MW in the first hour. They warm it from 30 and 38 °C, because the network cools every product. A plant takes much of that from its hot products | The fuel that they burn, and their size |
+| The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |
+| The coke that the coker makes, as an hour's average | Which drum fills, and for how long |
+| For every oil its density and the range in which it boils, where a source or a tower says so | A viscosity or a color |
+| 24 steady states | What happens between two of them |
+
+**Two layers.** The refinery's books count molecules and elements to the last one, and a tower separates slices of a boiling curve in kilograms. So a product of a tower stands in the file twice: `TOWER/diesel` as the
+tower lets it go, and `TOWER.4` as the refinery hands it on, cooled. Where the refinery knows a component only as a gas or only as a liquid, it hands it on with another product, and `moved_in` and `moved_out`
+say how many kilograms that is. With them both layers weigh the same. Their heats use different records and different zeros. Summed over a whole tower they differ by at most 0.14% of what its heater gives, where 1% was allowed.
+
+`scripts/plant/check_state.py` reads the file without FORL: 5,040 balances of elements and 720 of energy to the last unit, 4,128 over trays, strippers, condensers and coolers to 3 parts in 10^14, 2,136 printed
+figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 17 faults that the checks must find.
 
 ### A whole refinery's year
 

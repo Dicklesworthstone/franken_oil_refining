@@ -884,6 +884,15 @@ impl Site {
             amine_trains: joints::AMINE_TRAINS,
         }
     }
+
+    /// The reformer's beds with this refinery's catalyst.
+    pub fn train(&self) -> ReformerTrain {
+        let mut train = reformer_train();
+        for bed in &mut train.beds {
+            bed.catalyst_kg *= self.catalyst;
+        }
+        train
+    }
 }
 
 /// Multiples of what the plants were fed, and of the solvent that goes around.
@@ -957,10 +966,7 @@ impl<'a> Units<'a> {
     pub fn at(basis: &'a Basis, site: Site) -> Self {
         let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
-        let mut train = reformer_train();
-        for bed in &mut train.beds {
-            bed.catalyst_kg *= site.catalyst;
-        }
+        let train = site.train();
         let parts = LUMPS.map(substances);
         let parts: Vec<_> = (0..).map(ComponentIx).zip(parts).collect();
         let oils = Oils::new(layout, &parts).unwrap();
@@ -1110,7 +1116,9 @@ pub fn hydrotreater<'a>(basis: &'a Basis, site: &Site) -> HydrotreaterBedKernel<
         },
         hds_kinetics(site.sulfur_ppmw),
         [1.0, 3.0],
-        1_000_000_000,
+        // In how many parts the removed share is counted. A billionth of an hour's sulfur is 25 µmol and takes 75 µmol of
+        // hydrogen. With parts that coarse the returning gas can jump to and fro and never repeat itself (RC-33.62).
+        1_000_000_000_000_000,
     )
     .unwrap();
     let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);

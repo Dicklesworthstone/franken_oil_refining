@@ -1,10 +1,33 @@
-//! A recycle guess that a unit refuses, although the answer lies inside its range.
+//! A recycle guess that a unit refuses, although the answer lies inside its range, and guesses that go round in a circle beside the answer.
 
 use super::*;
 use forl_flowsheet::FlowsheetResult;
 
-/// Sends back 1,400 less half of what it gets, so the guesses swing round 600. Refuses more than `limit` moles of carbon.
-fn swinging(f: &Fixture, limit: i64) -> impl UnitKernel<Error = String> {
+/// Sends back 1,400 less half of what it gets, so the guesses swing round 600.
+fn halving(carbon: i64) -> i64 {
+    1_400 - carbon / 2
+}
+
+/// The same, but half of an odd number is rounded away from the answer. So 599 follows 601 and 601 follows 599.
+fn rounding_off(carbon: i64) -> i64 {
+    let above = carbon - 1_600;
+    600 - (above + above.signum()) / 2
+}
+
+/// Comes up to 10,000 by a tenth of what is missing, rounded up, and then goes to and fro between 9,992 and 9,993. From above it comes down by a tenth,
+/// rounded down, and stays at 10,009. The reformer's recycle did this with a few micromoles (RC-33.62).
+fn only_from_above(carbon: i64) -> i64 {
+    let back = carbon - 1_000;
+    match 10_000 - back {
+        short @ 9.. => back + (short + 9) / 10,
+        8 => back + 1,
+        1..=7 => 9_992,
+        over => back + over / 10,
+    }
+}
+
+/// Sends back `back` of the carbon that it gets. Refuses more than `limit` moles of carbon.
+fn swinging(f: &Fixture, limit: i64, back: fn(i64) -> i64) -> impl UnitKernel<Error = String> {
     let reference = f.reference;
     FnKernel::new(
         f.spec("swinging", 1, 2, 0),
@@ -18,7 +41,7 @@ fn swinging(f: &Fixture, limit: i64) -> impl UnitKernel<Error = String> {
             if carbon > limit {
                 return Err(format!("{carbon} is above {limit}"));
             }
-            let back = 1_400 - carbon / 2;
+            let back = back(carbon);
             // A guess between two others has rounded grains of its own, so the product takes what is left of them.
             let came = inputs[0].flow_enthalpy_on(reference).unwrap();
             let oil = |bulk_umol: [i64; 7], joules: i64| ProcessStream {
@@ -54,11 +77,12 @@ fn run(
     opening: i64,
     retreats: Option<u32>,
 ) -> (Result<FlowsheetResult, RunError<String>>, u64) {
-    run_for(60, limit, opening, retreats)
+    run_for(60, halving, limit, opening, retreats)
 }
 
 fn run_for(
     max_passes: u32,
+    back: fn(i64) -> i64,
     limit: i64,
     opening: i64,
     retreats: Option<u32>,
@@ -67,7 +91,7 @@ fn run_for(
     let mixer = MapError::new(Mixer::new(f.card("mixer"), 2).unwrap(), |error| {
         format!("{error:?}")
     });
-    let unit = swinging(&f, limit);
+    let unit = swinging(&f, limit, back);
     let graph = f
         .graph(
             vec![node("MIX", &mixer), node("SWING", &unit)],
@@ -158,7 +182,7 @@ fn an_answer_outside_the_range_keeps_the_units_own_refusal() {
     let (few, few_work) = run(1_550, 0, Some(9));
     assert!(refusal(few).ends_with("is above 1550"));
     // With enough of them it ends when nothing lies between the two guesses.
-    let (many, many_work) = run_for(2_000, 1_550, 0, Some(2_000));
+    let (many, many_work) = run_for(2_000, halving, 1_550, 0, Some(2_000));
     assert_eq!(refusal(many), "1551 is above 1550");
     println!("{few_work} and {many_work} evaluations");
     assert!(few_work < many_work);
@@ -172,4 +196,70 @@ fn a_refused_opening_guess_is_final() {
     let (result, work) = run(1_700, 900, Some(50));
     assert_eq!(refusal(result), "1900 is above 1700");
     assert_eq!(work, 2);
+}
+
+#[test]
+fn guesses_that_go_round_in_a_circle_are_taken_out_of_it() {
+    let circling = |passes, retreats| run_for(passes, rounding_off, i64::MAX, 0, retreats).0;
+    // Without an allowance the passes run out.
+    for passes in [60, 500] {
+        let error = circling(passes, None).unwrap_err();
+        assert!(matches!(error, RunError::Nonconverged { passes: p, .. } if p == passes));
+        assert_eq!(error.refusal_code(), Some(107));
+    }
+    let settled = circling(60, Some(9)).unwrap();
+    let Some(MaterialAmount::Attributed { bulk_umol, .. }) = settled.state.tears[&port("SWING", 1)]
+        .inventory
+        .rows()
+        .get(&ComponentIx(0))
+    else {
+        panic!("no oil");
+    };
+    assert_eq!(bulk_umol[0], 600);
+    assert_eq!(settled.receipt.energy.residual_j, 0);
+    println!(
+        "{} passes, {} back",
+        settled.receipt.passes, settled.receipt.retreats
+    );
+    assert!((1..9).contains(&settled.receipt.retreats));
+    // The answer is the one that a guess beside it finds without help.
+    let (near, _) = run_for(60, rounding_off, i64::MAX, 600, None);
+    let near = near.unwrap();
+    assert_eq!(near.receipt.retreats, 0);
+    assert_eq!(near.products, settled.products);
+}
+
+#[test]
+fn a_loop_that_circles_on_one_side_of_its_answer_comes_in_from_the_other() {
+    let run = |opening, retreats| run_for(2_000, only_from_above, i64::MAX, opening, retreats).0;
+    assert_eq!(run(0, None).unwrap_err().refusal_code(), Some(107));
+    let settled = run(0, Some(9)).unwrap();
+    let from_above = run(20_000, None).unwrap();
+    println!(
+        "{} passes, {} back; from above {} passes",
+        settled.receipt.passes, settled.receipt.retreats, from_above.receipt.passes
+    );
+    assert!((1..9).contains(&settled.receipt.retreats));
+    assert_eq!(from_above.receipt.retreats, 0);
+    let back = |result: &FlowsheetResult| match result.state.tears[&port("SWING", 1)]
+        .inventory
+        .rows()[&ComponentIx(0)]
+    {
+        MaterialAmount::Attributed { bulk_umol, .. } => bulk_umol[0],
+        _ => panic!("no oil"),
+    };
+    assert_eq!(back(&from_above), 10_009);
+    assert!(
+        (10_000..=10_009).contains(&back(&settled)),
+        "{}",
+        back(&settled)
+    );
+}
+
+#[test]
+fn a_circle_without_an_answer_stays_unsettled() {
+    // An odd guess is followed by an even one and an even one by an odd one, so none repeats itself.
+    let never = |carbon: i64| 600 + (carbon + 1) % 2;
+    let (result, _) = run_for(300, never, i64::MAX, 0, Some(9));
+    assert_eq!(result.unwrap_err().refusal_code(), Some(107));
 }

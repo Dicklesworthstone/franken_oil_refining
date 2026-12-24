@@ -604,7 +604,7 @@ The tower gets the weight of every slice from what flows in, and each component 
 - **What it does not promise.** It adds no knowledge about crude. The tower has been held against one plant (level 3) with that plant's crude; with another crude nothing was found to
   hold it against, so the unit stands at level 1. Parts of one component in different slices have one formula, so a change in how it boils is lost behind the tower.
 - **Phases.** A component that the caller's records know only as a gas leaves with the gas, and one known only as a liquid never does: its part goes with the naphtha.
-  One that no unit behind the naphtha takes (`Known::AsHeavy`) goes with the product after the naphtha. `CrudeRun::moved_kg` says how much each of the three is. All steam leaves as liquid water,
+  One that no unit behind the naphtha takes (`Known::AsHeavy`) goes with the product after the naphtha. `CrudeRun::moved_kg` says how much each of the three is, and `handed_kg` what each product gets from the others and gives them. All steam leaves as liquid water,
   and the gas is dry.
 - **A second tower behind it.** `residue` gives the residue of a run as the `Crude` of the next tower: how much of each component is still in each slice. From the light end, slices are joined until together they weigh a
   millionth of the residue, and what is joined boils like the heaviest of them. The kernel does not notice when another run brings a residue that boils otherwise: whoever changes the first tower builds the second anew.
@@ -716,6 +716,20 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
     cargo run --locked -p forl-flowsheet --example crude_refinery
     cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture
     scripts/e2e/rc_33_crude_refinery.sh OUT
+
+### Its state over a day, for a 3D scene (RC-33.62)
+
+`examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `examples/state/rows.rs` writes the rows of both files, and
+`crates/forl-unitops/examples/state/tower.rs` the trays of this one and of `crude_tower_state`. The head of the example describes the three new header keys, `run`, `oil` and `unknown`.
+
+- **What changes from hour to hour:** a fifth of a percent less diesel from the crude tower each hour, which is invented, and the cracker, which follows one of 24 dated runs of a real plant in each hour. The runs lie 7 to
+  56 days apart, so their pace is invented too. `run_in` solves an hour with reactors and circuits that stand already, and `usual_size` says how large they are.
+- **Two layers.** The refinery's streams have an `enthalpy` in whole joules, in which its books close. The streams inside the two towers have a `heat_content` in J above the liquids at 0 °C. Never add one to the other.
+- **`table:FILE/COLUMN`** is a source like `figure:`. The header names the row for each hour.
+- **It refuses** what an hour of the refinery refuses, with the hour's number, and prints nothing then.
+
+    cargo test --locked -p forl-flowsheet --test crude_state
+    scripts/e2e/rc_33_crude_day.sh OUT
 
 ## Ninety days of that refinery (RC-33.6)
 
@@ -1013,6 +1027,13 @@ answer. `run_interval_stepping_back` then takes the middle between the refused g
 accepted, at most as many times in the run as the caller allows; `run_interval` allows none. The kernel's own refusal is
 returned when it refuses the opening guess, when the allowance is used up, or when nothing lies between the two guesses.
 The answer must still repeat itself exactly, and the receipt counts the steps back.
+
+Close to the answer the guesses are whole numbers, and they can go round in a circle of a few micromoles without ever repeating the
+last one. The same function notices a guess that comes back, with two remembered guesses. It then goes on from beyond the circle, as far
+as an earlier guess lay before it, so that the loop comes in from the other side. If that circles too, it goes halfway back, then four
+times as far beyond, and so on by turns. Each such step uses up one of the allowed ones. Two answers a few micromoles apart can both
+repeat themselves exactly; which one a run finds depends on where it began, and the same run always finds the same. A circle that no step
+leaves ends in 107. Two hours of the day in RC-33.62 needed this.
 
 Opening holdups stay fixed throughout all trial passes. Closing holdups are
 published only after convergence and all audits succeed. The input checkpoint
