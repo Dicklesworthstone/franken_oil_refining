@@ -88,8 +88,9 @@ fn only_bottoms_supply_the_actual_four_products_and_furnace_duty() {
             n: 150_000,
         }
     );
-    assert_eq!(output.coke_lump.s, 337_500);
-    assert_eq!(output.coke_lump.n, 90_000);
+    // 0.307 of the sulfur and 0.342 of the nitrogen, as the card has them.
+    assert_eq!(output.coke_lump.s, 230_250);
+    assert_eq!(output.coke_lump.n, 51_300);
     for (stock, mass) in [
         (output.coke_lump, run.coke_fg()),
         (output.gas, run.gas_fg()),
@@ -132,6 +133,9 @@ fn integrated_handling_capacity_uses_weighed_coke_even_when_yields_predict_slack
     let crude = parcel(HEAVY, b"heavy");
     let w = weights(12_000_000);
     let mut card = DelayedCokerL1Card::default();
+    // A coke with more hydrogen and sulfur than the average, so that it weighs more than the yields say.
+    card.coke_composition.atomic_h_to_c = 0.55;
+    card.coke_composition.sulfur_to_coke_frac = 0.45;
     let run = card.process_bottoms(&crude, &w, operation()).unwrap();
     let coke = run.coke_fg();
     assert!(coke as f64 > run.feed_fg() as f64 * run.output().yields_wt_pct.coke / 100.0);

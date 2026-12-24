@@ -548,7 +548,9 @@ are estimates, not measurements.
   RC-33.54 divided the residue of Leona's assay into pieces and put the vacuum tower behind the crude tower. From the last two cuts, the sulfur and the density of the next cut of 36 and 37 crudes come out within 8.9 in 100 and 0.0063 g/cm³,
   where 10 and 0.010 were allowed. The refinery now ends in light and heavy vacuum gas oil and a vacuum residue, and nickel and vanadium close with the other elements. Nobody ran this crude through this tower: level 1.
   RC-33.55 held the coker's two published laws against two residues in another pilot plant, before their yields were read. The yields hold, 2.5 wt% of the feed where 3 were allowed. They stay at level 2, because a copy of the authors'
-  nearest refinery comes closer. The split of the sulfur fails: 52 in 100 in the liquids where 32 and 33 were measured. A coker behind Leona's residue may show its sulfur only as a range.
+  nearest refinery comes closer. The split of the sulfur fails: 52 in 100 in the liquids where 32 and 33 were measured.
+  RC-33.56 found eight residues with a measured split in the final report of the same project and foretold it for the new ones. It fails, 13.7 in 100 of the sulfur where 5 were allowed, and so does the law of 2002. The library now holds the
+  measured average with its scatter instead of a law, and three numbers of the coke that had no source are replaced. A coker behind Leona's residue shows its sulfur as that average and that scatter.
   Next come units that crack these products: a coker for the vacuum residue and a cracker for the gas oils.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.

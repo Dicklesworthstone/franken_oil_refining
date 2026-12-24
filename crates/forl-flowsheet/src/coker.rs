@@ -1,103 +1,35 @@
-//! Where the sulfur of a delayed coker's feed goes: into coke, liquid and gas (RC-33.55).
+//! Where the sulfur of a delayed coker's feed goes: into coke, liquid and gas (RC-33.56).
 //!
-//! The University of Tulsa coked residues in a laboratory reactor and printed, for two of them, one straight line per product in temperature, pressure and
-//! space velocity (Volk et al. 2002, Table 32, p. 111 of the PDF). [`sulfur_2002`] is the average of the two, brought to a sum of 100.
-//! Under the table the report calls the third variable the feed's sulfur in wt%. With that the liquid would get more sulfur than the feed holds.
-//! It is the space velocity, which stands in the same place in the report's lines for the yields.
+//! The University of Tulsa coked eight vacuum residues in its pilot plant and measured the sulfur of every product. Its final report shows the shares as
+//! charts, and `scripts/plant/read_coker_charts.py` reads them from the drawing. [`SULFUR`] is the average of the eight.
 //!
-//! **Do not trust it for another residue.** Held against two residues in another pilot plant it gives the liquids 52 in 100 of the sulfur where 32 and 33 were
-//! measured, and even the nearer of its two feeds gives 43 (`tests/coker_runs.rs`). The sulfur of the coke came out within 11 in 100.
-
-use forl_unitops::coker::{VOLK_2002_DRUM_BARG, VOLK_2002_OUTLET_K};
-use forl_unitops::network::published::ModelError;
-
-const BAR_PER_PSI: f64 = 0.068_947_572_931_683_6; // numbers: exact
-/// 1/min, at which the authors carry their yields to industrial cokers. numbers: published (Volk et al. 2002)
-const VELOCITY: f64 = 0.0085;
+//! **Nothing here foretells one residue.** Neither the feed's carbon residue nor the project's own lines of 2002 order the eight, whose coke holds
+//! between 15 and 49 in 100 of the sulfur. Whoever uses [`SULFUR`] shows [`SCATTER`] with it. `tests/coker_residues.rs` has the forecasts that failed.
 
 /// In 100 of the sulfur that the feed brings.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SulfurShares {
     pub coke: f64,
     pub liquid: f64,
+    /// With the little that the pilot plant's water held.
     pub gas: f64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct SulfurSplit {
-    pub average: SulfurShares,
-    /// The report's Fluid 5, with 2.62 wt% of sulfur and 15.6 of carbon residue, and its Fluid 1, with 5.51 and 28.5. numbers: published (Volk et al. 2002)
-    pub fluids: [SulfurShares; 2],
-}
+/// The average of eight residues, each the average of its 5 to 26 runs at 900 and 930 °F and at 15 and 40 psig, brought to a sum of 100.
+/// numbers: published (Volk and Wisecarver 2005, charts on pp. 250 to 256)
+pub const SULFUR: SulfurShares = SulfurShares {
+    coke: 30.68,
+    liquid: 38.66,
+    gas: 30.66,
+};
 
-/// A residue of the report: a·T(°F) + b·P(psig) + c·velocity(1/min) + d for coke, liquid and gas.
-struct Fluid {
-    lines: [[f64; 4]; 3],
-    /// °F, the coldest and the hottest run.
-    outlet: [f64; 2],
-}
+/// How far the eight lie from their average, as a standard deviation. numbers: published (Volk and Wisecarver 2005, charts on pp. 250 to 256)
+pub const SCATTER: SulfurShares = SulfurShares {
+    coke: 9.9,
+    liquid: 5.8,
+    gas: 5.9,
+};
 
-// numbers: published (Volk et al. 2002, Table 32)
-const FLUIDS: [Fluid; 2] = [
-    Fluid {
-        lines: [
-            [-0.041_765, 0.105_642, -586.479, 71.4037],
-            [0.098_058_5, -0.141_395, 1321.503, -38.9963],
-            [-0.056_293_1, 0.035_753, -735.024, 67.5925],
-        ],
-        outlet: [900.0, 950.0],
-    },
-    Fluid {
-        lines: [
-            [-0.129_35, 0.056_319, -188.1295, 156.4702],
-            [0.352_964, -0.072_662, 1560.32, -297.1409],
-            [-0.223_613, 0.016_343, -1372.195, 240.6707],
-        ],
-        outlet: [910.0, 950.0],
-    },
-];
-
-/// The shares at a furnace outlet and at a pressure at the top of the drum, over the range of
-/// [`volk_2002_yields`](forl_unitops::coker::volk_2002_yields). Fluid 1 was not coked below 910 °F: there it counts as at 910.
-/// numbers: published (Volk et al. 2002)
-pub fn sulfur_2002(outlet_k: f64, drum_pressure_barg: f64) -> Result<SulfurSplit, ModelError> {
-    for (variable, value, supported) in [
-        ("furnace outlet, K", outlet_k, VOLK_2002_OUTLET_K),
-        (
-            "drum pressure, bar gauge",
-            drum_pressure_barg,
-            VOLK_2002_DRUM_BARG,
-        ),
-    ] {
-        if !(supported[0]..=supported[1]).contains(&value) {
-            return Err(ModelError::OutsideRange {
-                variable,
-                value,
-                supported,
-            });
-        }
-    }
-    let fahrenheit = (outlet_k - 273.15) * 1.8 + 32.0; // numbers: exact
-    let psig = drum_pressure_barg / BAR_PER_PSI;
-    let fluids = FLUIDS.map(|fluid| {
-        let outlet = fahrenheit.clamp(fluid.outlet[0], fluid.outlet[1]);
-        let [coke, liquid, gas] = fluid
-            .lines
-            .map(|[a, b, c, d]| a * outlet + b * psig + c * VELOCITY + d);
-        let all = (coke + liquid + gas) / 100.0;
-        SulfurShares {
-            coke: coke / all,
-            liquid: liquid / all,
-            gas: gas / all,
-        }
-    });
-    let mean = |of: fn(&SulfurShares) -> f64| (of(&fluids[0]) + of(&fluids[1])) / 2.0;
-    Ok(SulfurSplit {
-        average: SulfurShares {
-            coke: mean(|s| s.coke),
-            liquid: mean(|s| s.liquid),
-            gas: mean(|s| s.gas),
-        },
-        fluids,
-    })
-}
+/// What the average of seven misses the eighth by, as a root mean square over the three products and all eight.
+/// numbers: published (Volk and Wisecarver 2005, charts on pp. 250 to 256)
+pub const MISS: f64 = 8.5;

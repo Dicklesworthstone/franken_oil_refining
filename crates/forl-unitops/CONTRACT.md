@@ -1560,6 +1560,7 @@ Petroleum Refining* (2010).
 | Gary and Handwerk's coking rule | `coker` | Fahim p. 141, with an example | None | Matches. It misses three real refineries by 10.0, 7.8 and 2.2 wt% (below) |
 | Ramsbottom from Conradson carbon | `coker` | Mines p. 142 | None | Matches |
 | Volk 2002 coking correlation | `coker` | The report itself | Refused outside | The formula used before 2026-12-22 was not the report's. Replaced |
+| Hydrogen, sulfur and nitrogen in the coke | `coker`, `CokeCompositionCard` | Volk and Wisecarver 2005, charts on pp. 250 to 256 and 278; US 5,286,371, tables 3 to 5 | None | Averages, not laws. Eight residues for hydrogen and sulfur, six runs for nitrogen, which run from 0.01 to 0.60. The three numbers before 2026-12-24 had no source. Replaced (RC-33.56) |
 | 40 CFR 98 subpart Y, Y-8 | `fcc` | 40 CFR 98.253(c) | None | Matches |
 | 40 CFR 98 subpart Y, Y-18 | `coker::decoking` | 81 FR 89261, 89 FR 31930 | Pressure tables end at 40.1 psig. Refused beyond | **Was wrong, replaced.** The code held the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. With its default values it gave an eighteenth of today's methane for a 26 by 90 ft drum |
 | Delta-base yields | `fcc`, `l0` | Mines, "Product Blending & Optimization", p. 16 | None | Matches |

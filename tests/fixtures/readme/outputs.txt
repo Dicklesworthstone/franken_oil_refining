@@ -2,6 +2,7 @@
 arch x86_64
 accepted 117 of 117 on x86_64: the first recording
 accepted 57 of 117 on x86_64: RC-18.6: one digest for the receipts of a split
+accepted 3 of 117 on x86_64: RC-33.56: the coke of a delayed coker by published analyses instead of three numbers without a source
 $ hydroprocessing 1600000 600
 exit 0
 > lane=synthetic gate_eligible=false
@@ -143,22 +144,22 @@ exit 0
 $ crude_slate
 exit 0
 > lane=synthetic gate_eligible=false two_lots=true
-> light-sweet base=["lean", "coker", "lean", "coker"] contribution_micro_usd=2468334 used={HydrogenNmol: 3000000000, SulfurNmol: 247642000, AmineNmol: 100000000, CokerFeedFg: 548080000000000000, FuelOilFg: 0}
+> light-sweet base=["lean", "coker", "lean", "coker"] contribution_micro_usd=2469370 used={HydrogenNmol: 3000000000, SulfurNmol: 247642000, AmineNmol: 100000000, CokerFeedFg: 548080000000000000, FuelOilFg: 0}
 >   whole_lot_loss_micro_usd=0/1 proof_nodes=1
->   base products Settlement { feed_s_nmol: 700000000, oil_s_nmol: 250000000, marketable_s_nmol: 239844000, rich_h2s_nmol: 2226000, other_h2s_nmol: 132000, stack_so2_nmol: 7796000, stack_h2s_nmol: 2000, coke_s_nmol: 90000000, coker_gas_s_nmol: 27500000, naphtha_s_nmol: 16500000, gas_oil_s_nmol: 66000000, fuel_oil_s_nmol: 0, active_amine_nmol: 100000000, on_spec_oil_fg: 2811730440000000000, downgraded_oil_fg: 0, stack_so2_fg: 498944000000000 }
+>   base products Settlement { feed_s_nmol: 700000000, oil_s_nmol: 250000000, marketable_s_nmol: 239844000, rich_h2s_nmol: 2226000, other_h2s_nmol: 132000, stack_so2_nmol: 7796000, stack_h2s_nmol: 2000, coke_s_nmol: 61400000, coker_gas_s_nmol: 34650000, naphtha_s_nmol: 20790000, gas_oil_s_nmol: 83160000, fuel_oil_s_nmol: 0, active_amine_nmol: 100000000, on_spec_oil_fg: 2811730440000000000, downgraded_oil_fg: 0, stack_so2_fg: 498944000000000 }
 >   sulfur on_spec_oil_fg=2811730440000000000 saleable_s_nmol=239844000 stack_so2_fg=498944000000000
 >   sulfur tight={HydrogenNmol, AmineNmol} relieved=["lean", "coker", "lean", "coker"] gain_micro_usd=0
 >   bottoms on_spec_oil_fg=2811730440000000000 saleable_s_nmol=239844000 stack_so2_fg=498944000000000
 >   bottoms tight={} relieved=["lean", "coker", "lean", "coker"] gain_micro_usd=0
-> heavy-sour base=["lean", "coker", "lean", "residue-sale"] contribution_micro_usd=1523852 used={HydrogenNmol: 3000000000, SulfurNmol: 993134000, AmineNmol: 100000000, CokerFeedFg: 701100000000000000, FuelOilFg: 701100000000000000}
+> heavy-sour base=["lean", "coker", "lean", "residue-sale"] contribution_micro_usd=1526171 used={HydrogenNmol: 3000000000, SulfurNmol: 993134000, AmineNmol: 100000000, CokerFeedFg: 701100000000000000, FuelOilFg: 701100000000000000}
 >   whole_lot_loss_micro_usd=0/1 proof_nodes=1
->   base products Settlement { feed_s_nmol: 3500000000, oil_s_nmol: 1000000000, marketable_s_nmol: 961854000, rich_h2s_nmol: 6368000, other_h2s_nmol: 498000, stack_so2_nmol: 31278000, stack_h2s_nmol: 2000, coke_s_nmol: 337500000, coker_gas_s_nmol: 103125000, naphtha_s_nmol: 61875000, gas_oil_s_nmol: 247500000, fuel_oil_s_nmol: 750000000, active_amine_nmol: 100000000, on_spec_oil_fg: 0, downgraded_oil_fg: 2838750000000000000, stack_so2_fg: 2001792000000000 }
+>   base products Settlement { feed_s_nmol: 3500000000, oil_s_nmol: 1000000000, marketable_s_nmol: 961854000, rich_h2s_nmol: 6368000, other_h2s_nmol: 498000, stack_so2_nmol: 31278000, stack_h2s_nmol: 2000, coke_s_nmol: 230250000, coker_gas_s_nmol: 129938000, naphtha_s_nmol: 77962000, gas_oil_s_nmol: 311850000, fuel_oil_s_nmol: 750000000, active_amine_nmol: 100000000, on_spec_oil_fg: 0, downgraded_oil_fg: 2838750000000000000, stack_so2_fg: 2001792000000000 }
 >   sulfur on_spec_oil_fg=2837504094000000000 saleable_s_nmol=939786000 stack_so2_fg=1956224000000000
 >   sulfur tight={HydrogenNmol, AmineNmol} relieved=["deep", "coker", "deep", "residue-sale"] gain_micro_usd=1114348
 >   bottoms on_spec_oil_fg=0 saleable_s_nmol=961854000 stack_so2_fg=2001792000000000
->   bottoms tight={CokerFeedFg} relieved=["lean", "coker", "lean", "coker"] gain_micro_usd=191638
+>   bottoms tight={CokerFeedFg} relieved=["lean", "coker", "lean", "coker"] gain_micro_usd=193957
 > both_gains_increase_with_binding_evidence=true
-> half_upgrades whole_micro_usd=1523852 unattainable_micro_usd=374406/1 proof_nodes=9
+> half_upgrades whole_micro_usd=1526171 unattainable_micro_usd=751131/2 proof_nodes=9
 $ landing_policy 1
 exit 0
 > lane=synthetic gate_eligible=false uncalibrated=true report_release_day=1
@@ -186,24 +187,24 @@ exit 0
 $ crude_bids
 exit 0
 > lane=synthetic gate_eligible=false validated=false money=microUSD prices=microUSD_per_bbl
-> normal base=1234167 excluded=0 resolved=Some(Cargo(1))
->   0 light period=0 blocked=[] binding={} displaced=0 incremental=1234167
->     quote=82000000 break_even_ratio=(1233167000000, 13089) headroom_ratio=(159869000000, 13089) resolving_tick=77080000
->   1 heavy period=0 blocked=[] binding={HydrogenNmol, AmineNmol, CokerFeedFg} displaced=80372 incremental=1334547
->     quote=75000000 break_even_ratio=(1313547000000, 14297) headroom_ratio=(241272000000, 14297) resolving_tick=79410000
-> hydrogen-limited base=1234167 excluded=0 resolved=Some(Cargo(0))
->   0 light period=0 blocked=[] binding={HydrogenNmol} displaced=0 incremental=1234167
->     quote=82000000 break_even_ratio=(1233167000000, 13089) headroom_ratio=(159869000000, 13089) resolving_tick=93960000
->   1 heavy period=0 blocked=[] binding={HydrogenNmol, CokerFeedFg} displaced=80372 incremental=777373
->     quote=75000000 break_even_ratio=(756373000000, 14297) headroom_ratio=(-315902000000, 14297) resolving_tick=40440000
-> deferred base=1234167 excluded=0 resolved=Some(Cargo(0))
+> normal base=1234685 excluded=0 resolved=Some(Cargo(1))
+>   0 light period=0 blocked=[] binding={} displaced=0 incremental=1234685
+>     quote=82000000 break_even_ratio=(1233685000000, 13089) headroom_ratio=(160387000000, 13089) resolving_tick=77000000
+>   1 heavy period=0 blocked=[] binding={HydrogenNmol, AmineNmol, CokerFeedFg} displaced=80890 incremental=1336348
+>     quote=75000000 break_even_ratio=(1315348000000, 14297) headroom_ratio=(243073000000, 14297) resolving_tick=79490000
+> hydrogen-limited base=1234685 excluded=0 resolved=Some(Cargo(0))
+>   0 light period=0 blocked=[] binding={HydrogenNmol} displaced=0 incremental=1234685
+>     quote=82000000 break_even_ratio=(1233685000000, 13089) headroom_ratio=(160387000000, 13089) resolving_tick=94000000
+>   1 heavy period=0 blocked=[] binding={HydrogenNmol, CokerFeedFg} displaced=80890 incremental=779174
+>     quote=75000000 break_even_ratio=(758174000000, 14297) headroom_ratio=(-314101000000, 14297) resolving_tick=40520000
+> deferred base=1234685 excluded=0 resolved=Some(Cargo(0))
 >   0 light period=1 blocked=[0] binding={HydrogenNmol, CokerFeedFg} displaced=0 incremental=1125678
 >     quote=82000000 break_even_ratio=(1124678000000, 13089) headroom_ratio=(51380000000, 13089) resolving_tick=85670000
 >   1 heavy period=1 blocked=[0] binding={HydrogenNmol, CokerFeedFg} displaced=0 incremental=666107
 >     quote=75000000 break_even_ratio=(645107000000, 14297) headroom_ratio=(-427168000000, 14297) resolving_tick=40940000
-> small-tank base=1234167 excluded=1 resolved=Some(Cargo(0))
->   0 light period=0 blocked=[] binding={} displaced=0 incremental=1234167
->     quote=82000000 break_even_ratio=(1233167000000, 13089) headroom_ratio=(159869000000, 13089) resolving_tick=93960000
+> small-tank base=1234685 excluded=1 resolved=Some(Cargo(0))
+>   0 light period=0 blocked=[] binding={} displaced=0 incremental=1234685
+>     quote=82000000 break_even_ratio=(1233685000000, 13089) headroom_ratio=(160387000000, 13089) resolving_tick=94000000
 $ crude_carry
 exit 0
 > lane=synthetic gate_eligible=false physical_qualification=false units=illustrative money=illustrative
@@ -239,17 +240,17 @@ exit 0
 $ refinery_plan
 exit 0
 > lane=synthetic gate_eligible=false uncalibrated=true money=microUSD product_mass=mg
-> limited buy_heavy=1 deep=0 held=1405865 late_premium=2186418 late_export=638822 contribution=276346 fractional_gain=189904
->   delivered_quote=1070000 break_even=1112179 headroom=42179 highest_profitable_tick=1112179
-> half-upgrade buy_heavy=1 deep=0 held=1405865 late_premium=2186418 late_export=638822 contribution=276346 fractional_gain=252055
->   delivered_quote=1070000 break_even=1112179 headroom=42179 highest_profitable_tick=1112179
-> deep buy_heavy=1 deep=1 held=0 late_premium=1418752 late_export=0 contribution=550710 fractional_gain=2314
->   delivered_quote=1070000 break_even=1386543 headroom=316543 highest_profitable_tick=1386543
-> expensive-storage buy_heavy=0 deep=0 held=0 late_premium=0 late_export=0 contribution=234167 fractional_gain=209687
->   delivered_quote=1070000 break_even=857745 headroom=-212255 highest_profitable_tick=857745
-> port=open landed_heavy=true invoices=2070000 fees=0 contribution=276346
-> port=low-water landed_heavy=false invoices=1000000 fees=0 contribution=234167
-> port=waiting-cost landed_heavy=false invoices=1000000 fees=0 contribution=234167
+> limited buy_heavy=1 deep=0 held=1405865 late_premium=2186418 late_export=638822 contribution=279184 fractional_gain=189547
+>   delivered_quote=1070000 break_even=1114498 headroom=44498 highest_profitable_tick=1114498
+> half-upgrade buy_heavy=1 deep=0 held=1405865 late_premium=2186418 late_export=638822 contribution=279184 fractional_gain=252055
+>   delivered_quote=1070000 break_even=1114498 headroom=44498 highest_profitable_tick=1114498
+> deep buy_heavy=1 deep=1 held=0 late_premium=1418752 late_export=0 contribution=553548 fractional_gain=2314
+>   delivered_quote=1070000 break_even=1388863 headroom=318863 highest_profitable_tick=1388862
+> expensive-storage buy_heavy=0 deep=0 held=0 late_premium=0 late_export=0 contribution=234686 fractional_gain=211212
+>   delivered_quote=1070000 break_even=860064 headroom=-209936 highest_profitable_tick=860064
+> port=open landed_heavy=true invoices=2070000 fees=0 contribution=279184
+> port=low-water landed_heavy=false invoices=1000000 fees=0 contribution=234686
+> port=waiting-cost landed_heavy=false invoices=1000000 fees=0 contribution=234686
 $ assay_value
 exit 0
 > lane=synthetic gate_eligible=false uncalibrated=true currency=USD

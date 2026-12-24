@@ -3633,3 +3633,87 @@ coker/us-6673234-oil-b	gas_oil_sulfur	1.80	wt%	measured	us-6673234	-
 coker/us-6673234-oil-b	coke_volatile	9.1	wt%	measured	us-6673234	-
 coker/us-6673234-oil-b	coke_ash	0.20	wt%	measured	us-6673234	-
 coker/us-6673234-oil-b	coke_sulfur	3.0	wt%	measured	us-6673234	-
+coker/tulsa-final-chevron	gravity	5.7	degAPI	measured	osti-889503	172
+coker/tulsa-final-chevron	carbon_residue	20.25	wt%	measured	osti-889503	172
+coker/tulsa-final-marathon	gravity	10.3	degAPI	measured	osti-889503	172
+coker/tulsa-final-marathon	carbon_residue	16.25	wt%	measured	osti-889503	172
+coker/tulsa-final-petrobras	gravity	6.5	degAPI	measured	osti-889503	172
+coker/tulsa-final-petrobras	carbon_residue	21.77	wt%	measured	osti-889503	172
+coker/tulsa-final-citgo	gravity	4.6	degAPI	measured	osti-889503	172
+coker/tulsa-final-citgo	carbon_residue	25.74	wt%	measured	osti-889503	172
+coker/tulsa-final-equilon	gravity	0.5	degAPI	measured	osti-889503	172
+coker/tulsa-final-equilon	carbon_residue	29.4	wt%	measured	osti-889503	172
+coker/tulsa-final-suncor	gravity	2.9	degAPI	measured	osti-889503	172
+coker/tulsa-final-suncor	carbon_residue	21.15	wt%	measured	osti-889503	172
+coker/tulsa-final	outlet_low	900	degF	operating range	osti-889503	249
+coker/tulsa-final	outlet_high	930	degF	operating range	osti-889503	249
+coker/tulsa-final	pressure_low	15	psig	operating range	osti-889503	249
+coker/tulsa-final	pressure_high	40	psig	operating range	osti-889503	249
+coker/tulsa-fluid-1	gravity	0.5	degAPI	measured	tulsa-2002	30
+coker/tulsa-fluid-1	carbon_residue	29.40	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-1	sulfur	5.51	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-1	nitrogen	0.57	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-1	nitrogen_second_laboratory	1.474	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-2	gravity	4.6	degAPI	measured	tulsa-2002	30
+coker/tulsa-fluid-2	carbon_residue	25.74	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-2	sulfur	3.09	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-2	nitrogen	0.53	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-3	gravity	5.7	degAPI	measured	tulsa-2002	30
+coker/tulsa-fluid-3	carbon_residue	20.25	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-3	sulfur	2.16	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-3	nitrogen	0.87	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-4	gravity	2.9	degAPI	measured	tulsa-2002	30
+coker/tulsa-fluid-4	carbon_residue	21.15	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-4	sulfur	5.76	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-4	nitrogen	0.48	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-5	gravity	10.3	degAPI	measured	tulsa-2002	30
+coker/tulsa-fluid-5	carbon_residue	16.25	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-5	sulfur	2.62	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-5	nitrogen	0.33	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-6	gravity	6.5	degAPI	measured	tulsa-2002	30
+coker/tulsa-fluid-6	carbon_residue	21.77	wt%	measured	tulsa-2002	32
+coker/tulsa-fluid-6	sulfur	1.05	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-6	nitrogen	0.61	wt%	measured	tulsa-2002	30
+coker/tulsa-fluid-6	nitrogen_second_laboratory	1.143	wt%	measured	tulsa-2002	32
+coker/us-5286371-1	carbon	90.72	wt%	measured	us-5286371	-
+coker/us-5286371-1	hydrogen	8.70	wt%	measured	us-5286371	-
+coker/us-5286371-1	nitrogen	0.34	wt%	measured	us-5286371	-
+coker/us-5286371-1	sulfur	0.24	wt%	measured	us-5286371	-
+coker/us-5286371-1-amoco	coke	14.7	wt% feed	measured	us-5286371	-
+coker/us-5286371-1-amoco	coke_carbon	95.86	wt%	measured	us-5286371	-
+coker/us-5286371-1-amoco	coke_hydrogen	3.50	wt%	measured	us-5286371	-
+coker/us-5286371-1-amoco	coke_nitrogen	0.13	wt%	measured	us-5286371	-
+coker/us-5286371-1-amoco	coke_sulfur	0.18	wt%	measured	us-5286371	-
+coker/us-5286371-1-parc	coke	9.4	wt% feed	measured	us-5286371	-
+coker/us-5286371-1-parc	coke_carbon	95.75	wt%	measured	us-5286371	-
+coker/us-5286371-1-parc	coke_hydrogen	3.31	wt%	measured	us-5286371	-
+coker/us-5286371-1-parc	coke_nitrogen	0.03	wt%	measured	us-5286371	-
+coker/us-5286371-1-parc	coke_sulfur	0.24	wt%	measured	us-5286371	-
+coker/us-5286371-5	carbon	88.52	wt%	measured	us-5286371	-
+coker/us-5286371-5	hydrogen	9.42	wt%	measured	us-5286371	-
+coker/us-5286371-5	nitrogen	0.34	wt%	measured	us-5286371	-
+coker/us-5286371-5	sulfur	1.42	wt%	measured	us-5286371	-
+coker/us-5286371-5-amoco	coke	24.5	wt% feed	measured	us-5286371	-
+coker/us-5286371-5-amoco	coke_carbon	92.70	wt%	measured	us-5286371	-
+coker/us-5286371-5-amoco	coke_hydrogen	3.62	wt%	measured	us-5286371	-
+coker/us-5286371-5-amoco	coke_nitrogen	0.83	wt%	measured	us-5286371	-
+coker/us-5286371-5-amoco	coke_sulfur	1.60	wt%	measured	us-5286371	-
+coker/us-5286371-5-parc	coke	22.8	wt% feed	measured	us-5286371	-
+coker/us-5286371-5-parc	coke_carbon	92.58	wt%	measured	us-5286371	-
+coker/us-5286371-5-parc	coke_hydrogen	3.44	wt%	measured	us-5286371	-
+coker/us-5286371-5-parc	coke_nitrogen	0.86	wt%	measured	us-5286371	-
+coker/us-5286371-5-parc	coke_sulfur	1.55	wt%	measured	us-5286371	-
+coker/us-5286371-6	carbon	88.92	wt%	measured	us-5286371	-
+coker/us-5286371-6	hydrogen	10.23	wt%	measured	us-5286371	-
+coker/us-5286371-6	nitrogen	0.255	wt%	measured	us-5286371	-
+coker/us-5286371-6	sulfur	0.44	wt%	measured	us-5286371	-
+coker/us-5286371-6-amoco	coke	15.2	wt% feed	measured	us-5286371	-
+coker/us-5286371-6-amoco	coke_carbon	93.70	wt%	measured	us-5286371	-
+coker/us-5286371-6-amoco	coke_hydrogen	3.77	wt%	measured	us-5286371	-
+coker/us-5286371-6-amoco	coke_nitrogen	0.70	wt%	measured	us-5286371	-
+coker/us-5286371-6-amoco	coke_sulfur	0.64	wt%	measured	us-5286371	-
+coker/us-5286371-6-parc	coke	12.7	wt% feed	measured	us-5286371	-
+coker/us-5286371-6-parc	coke_carbon	94.25	wt%	measured	us-5286371	-
+coker/us-5286371-6-parc	coke_hydrogen	3.49	wt%	measured	us-5286371	-
+coker/us-5286371-6-parc	coke_nitrogen	0.80	wt%	measured	us-5286371	-
+coker/us-5286371-6-parc	coke_sulfur	0.70	wt%	measured	us-5286371	-

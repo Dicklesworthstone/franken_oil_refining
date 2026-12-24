@@ -618,20 +618,22 @@ It has no fitted number and no platform mathematics. `scripts/plant/leona_refere
     cargo test --locked -p forl-flowsheet --test crude_vacuum -- --nocapture
     scripts/e2e/rc_33_crude_vacuum.sh OUT
 
-## The sulfur of a delayed coker (RC-33.55)
+## The sulfur of a delayed coker (RC-33.56)
 
-`coker::sulfur_2002` gives the shares of the feed's sulfur that end in coke, liquid and gas: the lines that the University of Tulsa printed for two residues, their average, and both by themselves.
+`coker::SULFUR` says where the sulfur of a coker's feed goes, in coke, liquid and gas: the average of eight residues in the pilot plant of the University of Tulsa. `coker::SCATTER` says how far the eight lie from it, and
+`coker::MISS` by how much an average of seven misses the eighth.
 
-- **What it promises.** The three shares of each add up to 100. The numbers are the report's, with the third variable read as the space velocity, which the report mislabels.
-- **What it does not promise.** That another residue behaves like either. Two residues in another pilot plant left 32 and 33 in 100 of their sulfur in the liquids. The average says 52, and the nearer of the two 43.
-  Whoever uses it shows a range that holds these runs too.
-- **What it refuses.** 106, by `ModelError::OutsideRange`: a furnace outlet outside 900 to 950 °F and a drum outside 6 to 40 psig, the range of `forl_unitops::coker::volk_2002_yields`. One of the two residues was not
-  coked below 910 °F, and there its line is held at 910.
+- **What it promises.** The three shares add up to 100. They are the averages of the marks in the report's charts, which `scripts/plant/read_coker_charts.py` reads from the drawing.
+- **What it does not promise.** One residue's shares. The eight cokes hold between 15 and 49 in 100 of the sulfur, and the feed's carbon residue does not order them. Whoever uses the average shows the scatter with it.
+- **What is gone.** The lines that the same university fitted to two residues in its micro-coker in 2002. They miss six new residues by 12.2 in 100 of the sulfur where 5 were allowed. `tests/coker_law` keeps them for the tests of RC-33.55
+  and RC-33.56, and no unit may use them.
 
-It has no fitted number. `scripts/plant/coker_runs_reference.py` calculates the same again.
+It has no fitted number. `scripts/plant/coker_runs_reference.py` and `scripts/plant/coker_residues_reference.py` calculate the same again.
 
     cargo test --locked -p forl-flowsheet --test coker_runs -- --nocapture
     scripts/e2e/rc_33_coker_runs.sh OUT
+    cargo test --locked -p forl-flowsheet --test coker_residues -- --nocapture
+    scripts/e2e/rc_33_coker_residues.sh OUT
 
 ## A refinery that starts from crude (RC-33.51)
 

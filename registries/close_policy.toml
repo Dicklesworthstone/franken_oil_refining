@@ -374,6 +374,10 @@ tests = ["forl-flowsheet/crude_vacuum"]
 bead = "RC-33.55"
 tests = ["forl-flowsheet/coker_runs"]
 
+[[target_override]]
+bead = "RC-33.56"
+tests = ["forl-flowsheet/coker_residues"]
+
 # RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
 [[target_override]]
 bead = "RC-33.11"

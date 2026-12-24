@@ -223,24 +223,24 @@ pub fn volk_2002_yields(
 /// Coke lump composition card (§13.3, §17.5): `AttributedLump` properties carried by product coke.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CokeCompositionCard {
-    /// Atomic H/C ratio of delayed petroleum coke (typical 0.50–0.65).
+    /// Atoms of hydrogen per atom of carbon. Eight residues in one pilot plant: 0.40 to 0.47.
     pub atomic_h_to_c: f64,
-    /// Fraction of feed sulfur partitioning into solid coke (typical 0.35–0.55).
+    /// Fraction of the feed's sulfur in the coke. The same eight residues: 0.15 to 0.49, and nothing measured on the feed foretells it.
     pub sulfur_to_coke_frac: f64,
-    /// Fraction of feed nitrogen partitioning into solid coke (typical 0.45–0.70).
+    /// Fraction of the feed's nitrogen in the coke. Three feeds in two pilot plants: 0.01 to 0.60. The eight residues' analyses put
+    /// all of it there, and two laboratories differ by a factor of two on what those feeds hold.
     pub nitrogen_to_coke_frac: f64,
     /// Metals + ash mass fraction in coke (informative lump attribute).
     pub metals_and_ash_wt_frac: f64,
 }
 
-// numbers: invented (each inside the typical range that its field names)
 impl Default for CokeCompositionCard {
     fn default() -> Self {
         Self {
-            atomic_h_to_c: 0.55,
-            sulfur_to_coke_frac: 0.45,
-            nitrogen_to_coke_frac: 0.60,
-            metals_and_ash_wt_frac: 0.008,
+            atomic_h_to_c: 0.435, // numbers: published (Volk and Wisecarver 2005, p. 278, average of eight residues)
+            sulfur_to_coke_frac: 0.307, // numbers: published (Volk and Wisecarver 2005, pp. 250 to 256, average of eight residues)
+            nitrogen_to_coke_frac: 0.342, // numbers: published (US 5,286,371, tables 3 to 5, average of six runs)
+            metals_and_ash_wt_frac: 0.008, // numbers: invented
         }
     }
 }
@@ -581,7 +581,7 @@ impl DelayedCokerL1Card {
             split_c.amounts[3],
         );
 
-        // Exact integer hydrogen apportionment: coke H from composition card (H/C ~ 0.55),
+        // Exact integer hydrogen apportionment: coke H from composition card,
         // remaining H apportioned across gas (H/C ~ 3.0), naphtha (H/C ~ 2.0), gas oil (H/C ~ 1.65).
         let coke_h = ((coke_c as f64) * self.coke_composition.atomic_h_to_c)
             .round()

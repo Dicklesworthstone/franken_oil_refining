@@ -2,11 +2,14 @@
 //!
 //! The rule was written on the bead before any table of the patent was opened, and the forecast was posted before its yields and the products' analyses were.
 //! The sulfur of the coke had been seen before. The yields hold and the split of the sulfur fails: `the_runs` states by how much.
+//! Since RC-33.56 that law for the sulfur stands with the tests, and no longer in the library.
 
+mod coker_law;
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 mod plant;
 
-use forl_flowsheet::coker::{SulfurShares, SulfurSplit, sulfur_2002};
+use coker_law::{SulfurSplit, sulfur_2002};
+use forl_flowsheet::coker::SulfurShares;
 use forl_unitops::coker::{CokerYieldsWtPct, gary_handwerk_yields, volk_2002_yields};
 use plant::plant;
 use std::collections::BTreeMap;
