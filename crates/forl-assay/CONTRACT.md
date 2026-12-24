@@ -142,12 +142,26 @@ formal oracle admission requires the BD-093 registry row.
 
     cargo test --locked -p forl-assay --test vacuum
 
+## Above the end of an assay
+
+`heavy_end::HeavyEnd` is Riazi's distribution, x = 1 − exp(−(B/A)·((T − T0)/T0)^B), with T in K and x the share that has boiled. `fit` takes at least
+four points of a measured curve and finds T0, A and B by least squares on the shares, with T0 between 150 K and the first point and B between
+0.5 and 5. `through` keeps T0 and B and leads the curve through one more point. `share` is zero up to T0, and `kelvin` is its inverse.
+
+Fewer than four points, a value that is not finite, a share below zero or of one and more, and a first point at or below 150 K are refused. So are temperatures that
+do not rise and shares that fall, with code 105.
+
+It is an extrapolation and not a measurement. It missed the limits that were set for the hidden cuts of 37 crudes (RC-33.52,
+`docs/twin.md`), so nothing in this crate applies it by itself, and a revision never carries its result.
+
+    cargo test --locked -p forl-assay --test heavy_end
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/heavy_end.rs"] },
 ]
 ```

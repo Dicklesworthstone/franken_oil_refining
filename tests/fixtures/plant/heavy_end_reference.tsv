@@ -1,0 +1,772 @@
+known_c	crude	quantity	value
+360	Urals	start_k	229.4517
+360	Urals	a	11.90519
+360	Urals	b	2.159206
+360	Urals	misfit	0.1998734
+360	Urals	other_ends	0
+360	Urals	law	75.65062
+360	Urals	straight	79
+360	Urals	others	77.59615
+360	Urals	measured	76.08
+360	Urals	known	45.75
+360	Arab M	start_k	264.1825
+360	Arab M	a	4.221682
+360	Arab M	b	1.673713
+360	Arab M	misfit	0.2492335
+360	Arab M	other_ends	0
+360	Arab M	law	75.08807
+360	Arab M	straight	82.245
+360	Arab M	others	79.52788
+360	Arab M	measured	76.16
+360	Arab M	known	50.23
+360	Arab H	start_k	236.4941
+360	Arab H	a	9.174846
+360	Arab H	b	1.975926
+360	Arab H	misfit	0.2385998
+360	Arab H	other_ends	0
+360	Arab H	law	72.65346
+360	Arab H	straight	76.832
+360	Arab H	others	77.35604
+360	Arab H	measured	70.89
+360	Arab H	known	44.95
+360	Val'Dagri	start_k	285.7923
+360	Val'Dagri	a	1.797343
+360	Val'Dagri	b	1.376041
+360	Val'Dagri	misfit	0.3657068
+360	Val'Dagri	other_ends	0
+360	Val'Dagri	law	83.88269
+360	Val'Dagri	straight	97.127
+360	Val'Dagri	others	84.98151
+360	Val'Dagri	measured	86.36
+360	Val'Dagri	known	63.82
+360	Basrah L	start_k	264.9199
+360	Basrah L	a	4.398538
+360	Basrah L	b	1.598973
+360	Basrah L	misfit	0.399406
+360	Basrah L	other_ends	0
+360	Basrah L	law	69.79206
+360	Basrah L	straight	76.607
+360	Basrah L	others	78.07247
+360	Basrah L	measured	73.1
+360	Basrah L	known	46.53
+360	Basrah H	start_k	261.5029
+360	Basrah H	a	5.643567
+360	Basrah H	b	1.707417
+360	Basrah H	misfit	0.1837527
+360	Basrah H	other_ends	0
+360	Basrah H	law	67.23805
+360	Basrah H	straight	70.361
+360	Basrah H	others	76.32138
+360	Basrah H	measured	68.14
+360	Basrah H	known	42.26
+360	Kirkuk	start_k	274.8044
+360	Kirkuk	a	3.304517
+360	Kirkuk	b	1.543961
+360	Kirkuk	misfit	0.3789635
+360	Kirkuk	other_ends	0
+360	Kirkuk	law	74.27163
+360	Kirkuk	straight	82.821
+360	Kirkuk	others	79.79722
+360	Kirkuk	measured	76.38
+360	Kirkuk	known	50.92
+360	Iranian H	start_k	258.0049
+360	Iranian H	a	5.050408
+360	Iranian H	b	1.694233
+360	Iranian H	misfit	0.3958816
+360	Iranian H	other_ends	0
+360	Iranian H	law	71.81693
+360	Iranian H	straight	77.972
+360	Iranian H	others	78.24318
+360	Iranian H	measured	73.22
+360	Iranian H	known	47.04
+360	KEB	start_k	263.128
+360	KEB	a	4.532294
+360	KEB	b	1.679146
+360	KEB	misfit	0.2300822
+360	KEB	other_ends	0
+360	KEB	law	73.20688
+360	KEB	straight	79.846
+360	KEB	others	78.76739
+360	KEB	measured	73.6
+360	KEB	known	48.42
+360	El Bouri	start_k	284.1552
+360	El Bouri	a	4.125529
+360	El Bouri	b	1.68263
+360	El Bouri	misfit	0.1469269
+360	El Bouri	other_ends	0
+360	El Bouri	law	69.80964
+360	El Bouri	straight	73.488
+360	El Bouri	others	76.71688
+360	El Bouri	measured	75.13
+360	El Bouri	known	43.62
+360	Kazakh1	start_k	324.6749
+360	Kazakh1	a	1.096728
+360	Kazakh1	b	0.573307
+360	Kazakh1	misfit	1.206572
+360	Kazakh1	other_ends	0
+360	Kazakh1	law	48.74709
+360	Kazakh1	straight	61.94
+360	Kazakh1	others	76.07165
+360	Kazakh1	measured	77.63
+360	Kazakh1	known	42.18
+360	Kazakh2	start_k	205.5361
+360	Kazakh2	a	26.49412
+360	Kazakh2	b	2.437708
+360	Kazakh2	misfit	0.2493063
+360	Kazakh2	other_ends	0
+360	Kazakh2	law	73.93938
+360	Kazakh2	straight	75.343
+360	Kazakh2	others	76.05923
+360	Kazakh2	measured	74.38
+360	Kazakh2	known	42.15
+360	CPC1	start_k	289.7844
+360	CPC1	a	1.350894
+360	CPC1	b	1.429541
+360	CPC1	misfit	0.5942556
+360	CPC1	other_ends	0
+360	CPC1	law	92.0439
+360	CPC1	straight	100
+360	CPC1	others	89.54855
+360	CPC1	measured	93.92
+360	CPC1	known	75.08
+360	CPC2	start_k	291.0819
+360	CPC2	a	1.327525
+360	CPC2	b	1.421185
+360	CPC2	misfit	0.6330896
+360	CPC2	other_ends	0
+360	CPC2	law	91.97689
+360	CPC2	straight	100
+360	CPC2	others	89.57791
+360	CPC2	measured	93.73
+360	CPC2	known	75.15
+360	LSCO	start_k	238.9682
+360	LSCO	a	7.209084
+360	LSCO	b	2.006968
+360	LSCO	misfit	0.489244
+360	LSCO	other_ends	0
+360	LSCO	law	81.25228
+360	LSCO	straight	89.812
+360	LSCO	others	80.55175
+360	LSCO	measured	82.74
+360	LSCO	known	53.18
+360	Rhem.	start_k	274.3799
+360	Rhem.	a	3.250268
+360	Rhem.	b	1.624138
+360	Rhem.	misfit	0.4409298
+360	Rhem.	other_ends	0
+360	Rhem.	law	78.57028
+360	Rhem.	straight	87.498
+360	Rhem.	others	80.87941
+360	Rhem.	measured	81.25
+360	Rhem.	known	53.83
+360	Prinos	start_k	217.9187
+360	Prinos	a	9.630736
+360	Prinos	b	2.003366
+360	Prinos	misfit	0.6399212
+360	Prinos	other_ends	0
+360	Prinos	law	80.01286
+360	Prinos	straight	89.912
+360	Prinos	others	80.8127
+360	Prinos	measured	81.07
+360	Prinos	known	53.66
+360	Azeri L	start_k	242.4947
+360	Azeri L	a	6.514603
+360	Azeri L	b	2.108911
+360	Azeri L	misfit	0.6898873
+360	Azeri L	other_ends	0
+360	Azeri L	law	87.01382
+360	Azeri L	straight	99.244
+360	Azeri L	others	82.77839
+360	Azeri L	measured	86.25
+360	Azeri L	known	58.66
+360	SGC	start_k	150
+360	SGC	a	38.81836
+360	SGC	b	2.068286
+360	SGC	misfit	0.5685719
+360	SGC	other_ends	0
+360	SGC	law	69.54383
+360	SGC	straight	74.815
+360	SGC	others	77.71105
+360	SGC	measured	71.35
+360	SGC	known	45.65
+360	Oryx	start_k	306.4528
+360	Oryx	a	3.262847
+360	Oryx	b	1.430889
+360	Oryx	misfit	0.1621482
+360	Oryx	other_ends	0
+360	Oryx	law	60.38883
+360	Oryx	straight	63.912
+360	Oryx	others	74.73908
+360	Oryx	measured	63.77
+360	Oryx	known	38.11
+360	Okwuib	start_k	150
+360	Okwuib	a	251.1215
+360	Okwuib	b	3.642188
+360	Okwuib	misfit	0.9059155
+360	Okwuib	other_ends	0
+360	Okwuib	law	96.78594
+360	Okwuib	straight	100
+360	Okwuib	others	84.73779
+360	Okwuib	measured	93.8
+360	Okwuib	known	63.83
+360	RasGharib	start_k	281.9958
+360	RasGharib	a	5.862702
+360	RasGharib	b	1.659226
+360	RasGharib	misfit	0.2475592
+360	RasGharib	other_ends	0
+360	RasGharib	law	56.59688
+360	RasGharib	straight	56.548
+360	RasGharib	others	72.69222
+360	RasGharib	measured	61.41
+360	RasGharib	known	33.14
+360	Varandey	start_k	248.4152
+360	Varandey	a	6.782705
+360	Varandey	b	2.18454
+360	Varandey	misfit	0.5682333
+360	Varandey	other_ends	0
+360	Varandey	law	86.63618
+360	Varandey	straight	95.675
+360	Varandey	others	81.58352
+360	Varandey	measured	86.3
+360	Varandey	known	55.87
+360	Arab L	start_k	237.8816
+360	Arab L	a	6.186587
+360	Arab L	b	1.830714
+360	Arab L	misfit	0.3428767
+360	Arab L	other_ends	0
+360	Arab L	law	78.51986
+360	Arab L	straight	87.065
+360	Arab L	others	80.72898
+360	Arab L	measured	78.33
+360	Arab L	known	53.15
+360	KBT	start_k	269.3845
+360	KBT	a	3.441046
+360	KBT	b	1.532931
+360	KBT	misfit	0.2264671
+360	KBT	other_ends	0
+360	KBT	law	73.93358
+360	KBT	straight	81.656
+360	KBT	others	79.83282
+360	KBT	measured	76.21
+360	KBT	known	50.99
+360	Tempa Rossa	start_k	278.6836
+360	Tempa Rossa	a	4.045681
+360	Tempa Rossa	b	1.436246
+360	Tempa Rossa	misfit	0.1586
+360	Tempa Rossa	other_ends	0
+360	Tempa Rossa	law	60.50241
+360	Tempa Rossa	straight	64.551
+360	Tempa Rossa	others	75.39519
+360	Tempa Rossa	measured	64.23
+360	Tempa Rossa	known	39.68
+360	Forties	start_k	292.5252
+360	Forties	a	1.399166
+360	Forties	b	1.212587
+360	Forties	misfit	0.545558
+360	Forties	other_ends	0
+360	Forties	law	83.20717
+360	Forties	straight	97.117
+360	Forties	others	85.60755
+360	Forties	measured	89.39
+360	Forties	known	65.52
+360	Aseng	start_k	250.8055
+360	Aseng	a	8.731399
+360	Aseng	b	2.237253
+360	Aseng	misfit	0.4181879
+360	Aseng	other_ends	0
+360	Aseng	law	80.2669
+360	Aseng	straight	86.982
+360	Aseng	others	78.19902
+360	Aseng	measured	87.76
+360	Aseng	known	48.07
+360	Kuwait L	start_k	294.1337
+360	Kuwait L	a	1.862446
+360	Kuwait L	b	1.574619
+360	Kuwait L	misfit	0.3025006
+360	Kuwait L	other_ends	0
+360	Kuwait L	law	88.12334
+360	Kuwait L	straight	100
+360	Kuwait L	others	85.85179
+360	Kuwait L	measured	84.54
+360	Kuwait L	known	65.63
+360	Cheleken	start_k	231.8327
+360	Cheleken	a	13.03221
+360	Cheleken	b	2.597714
+360	Cheleken	misfit	0.284316
+360	Cheleken	other_ends	0
+360	Cheleken	law	89.66322
+360	Cheleken	straight	100
+360	Cheleken	others	81.79982
+360	Cheleken	measured	84.43
+360	Cheleken	known	56.23
+360	Caspian H	start_k	343.15
+360	Caspian H	a	4.677623
+360	Caspian H	b	2.878708
+360	Caspian H	misfit	0.3104487
+360	Caspian H	other_ends	0
+360	Caspian H	law	80.15472
+360	Caspian H	straight	70.137
+360	Caspian H	others	71.72519
+360	Caspian H	measured	67.07
+360	Caspian H	known	31.32
+360	Kumkol	start_k	268.1932
+360	Kumkol	a	3.182866
+360	Kumkol	b	1.631133
+360	Kumkol	misfit	0.5157619
+360	Kumkol	other_ends	0
+360	Kumkol	law	81.32597
+360	Kumkol	straight	93.548
+360	Kumkol	others	82.36732
+360	Kumkol	measured	87.42
+360	Kumkol	known	57.79
+360	Bonga	start_k	150
+360	Bonga	a	191.9267
+360	Bonga	b	3.452305
+360	Bonga	misfit	0.9794238
+360	Bonga	other_ends	0
+360	Bonga	law	95.94768
+360	Bonga	straight	100
+360	Bonga	others	84.5583
+360	Bonga	measured	91.23
+360	Bonga	known	63.21
+360	Forouzan	start_k	303.5407
+360	Forouzan	a	2.020514
+360	Forouzan	b	1.224397
+360	Forouzan	misfit	0.2607813
+360	Forouzan	other_ends	0
+360	Forouzan	law	68.97354
+360	Forouzan	straight	74.791
+360	Forouzan	others	78.99859
+360	Forouzan	measured	75.32
+360	Forouzan	known	48.97
+360	Bozachi	start_k	254.5647
+360	Bozachi	a	17.10016
+360	Bozachi	b	2.523058
+360	Bozachi	misfit	0.3534864
+360	Bozachi	other_ends	0
+360	Bozachi	law	67.39305
+360	Bozachi	straight	62.624
+360	Bozachi	others	72.31741
+360	Bozachi	measured	69.19
+360	Bozachi	known	32.87
+360	El Sharara	start_k	277.0166
+360	El Sharara	a	1.858254
+360	El Sharara	b	1.576727
+360	El Sharara	misfit	0.3651362
+360	El Sharara	other_ends	0
+360	El Sharara	law	91.57814
+360	El Sharara	straight	100
+360	El Sharara	others	88.33968
+360	El Sharara	measured	92.49
+360	El Sharara	known	72.15
+360	Helm	start_k	176.5823
+360	Helm	a	155.6457
+360	Helm	b	3.221869
+360	Helm	misfit	0.183416
+360	Helm	other_ends	0
+360	Helm	law	74.21271
+360	Helm	straight	69.25
+360	Helm	others	73.60317
+360	Helm	measured	65.9
+360	Helm	known	35.62
+490	Urals	start_k	239.3648
+490	Urals	a	9.259288
+490	Urals	b	2.014226
+490	Urals	misfit	1.03367
+490	Urals	other_ends	0
+490	Urals	law	73.03045
+490	Urals	straight	79.032
+490	Urals	others	76.52611
+490	Urals	measured	76.08
+490	Urals	known	67.08
+490	Arab M	start_k	265.7275
+490	Arab M	a	4.076914
+490	Arab M	b	1.634857
+490	Arab M	misfit	0.7543742
+490	Arab M	other_ends	0
+490	Arab M	law	73.98134
+490	Arab M	straight	78.038
+490	Arab M	others	77.44603
+490	Arab M	measured	76.16
+490	Arab M	known	68.33
+490	Arab H	start_k	270.5159
+490	Arab H	a	4.668984
+490	Arab H	b	1.650775
+490	Arab H	misfit	0.78788
+490	Arab H	other_ends	0
+490	Arab H	law	68.32897
+490	Arab H	straight	71.798
+490	Arab H	others	73.21582
+490	Arab H	measured	70.89
+490	Arab H	known	62.39
+490	Val'Dagri	start_k	279.0782
+490	Val'Dagri	a	1.996196
+490	Val'Dagri	b	1.421134
+490	Val'Dagri	misfit	0.8818768
+490	Val'Dagri	other_ends	0
+490	Val'Dagri	law	84.0943
+490	Val'Dagri	straight	90.144
+490	Val'Dagri	others	86.29154
+490	Val'Dagri	measured	86.36
+490	Val'Dagri	known	80.79
+490	Basrah L	start_k	256.8715
+490	Basrah L	a	5.027101
+490	Basrah L	b	1.636562
+490	Basrah L	misfit	0.8104088
+490	Basrah L	other_ends	0
+490	Basrah L	law	69.48803
+490	Basrah L	straight	74.246
+490	Basrah L	others	74.64728
+490	Basrah L	measured	73.1
+490	Basrah L	known	64.37
+490	Basrah H	start_k	271.8871
+490	Basrah H	a	4.643972
+490	Basrah H	b	1.583653
+490	Basrah H	misfit	0.8210074
+490	Basrah H	other_ends	0
+490	Basrah H	law	64.81288
+490	Basrah H	straight	69.184
+490	Basrah H	others	71.24604
+490	Basrah H	measured	68.14
+490	Basrah H	known	59.59
+490	Kirkuk	start_k	272.8429
+490	Kirkuk	a	3.397531
+490	Kirkuk	b	1.536852
+490	Kirkuk	misfit	0.8441592
+490	Kirkuk	other_ends	0
+490	Kirkuk	law	73.54291
+490	Kirkuk	straight	77.942
+490	Kirkuk	others	77.41559
+490	Kirkuk	measured	76.38
+490	Kirkuk	known	68.3
+490	Iranian H	start_k	266.9769
+490	Iranian H	a	4.261643
+490	Iranian H	b	1.589829
+490	Iranian H	misfit	0.8532416
+490	Iranian H	other_ends	0
+490	Iranian H	law	69.82467
+490	Iranian H	straight	74.626
+490	Iranian H	others	74.9257
+490	Iranian H	measured	73.22
+490	Iranian H	known	64.78
+490	KEB	start_k	270.1047
+490	KEB	a	3.970079
+490	KEB	b	1.587888
+490	KEB	misfit	0.8996558
+490	KEB	other_ends	0
+490	KEB	law	71.29236
+490	KEB	straight	76.48
+490	KEB	others	76.02717
+490	KEB	measured	73.6
+490	KEB	known	66.19
+490	El Bouri	start_k	240.7898
+490	El Bouri	a	9.38102
+490	El Bouri	b	2.016392
+490	El Bouri	misfit	1.178857
+490	El Bouri	other_ends	0
+490	El Bouri	law	72.07406
+490	El Bouri	straight	78.174
+490	El Bouri	others	75.82787
+490	El Bouri	measured	75.13
+490	El Bouri	known	66.09
+490	Kazakh1	start_k	150
+490	Kazakh1	a	20.80131
+490	Kazakh1	b	1.700156
+490	Kazakh1	misfit	3.610826
+490	Kazakh1	other_ends	0
+490	Kazakh1	law	64.98473
+490	Kazakh1	straight	81.072
+490	Kazakh1	others	76.33977
+490	Kazakh1	measured	77.63
+490	Kazakh1	known	66.84
+490	Kazakh2	start_k	162.1014
+490	Kazakh2	a	91.68536
+490	Kazakh2	b	2.714032
+490	Kazakh2	misfit	1.086264
+490	Kazakh2	other_ends	0
+490	Kazakh2	law	73.89473
+490	Kazakh2	straight	78.886
+490	Kazakh2	others	75.66193
+490	Kazakh2	measured	74.38
+490	Kazakh2	known	65.89
+490	CPC1	start_k	280.9911
+490	CPC1	a	1.55871
+490	CPC1	b	1.507868
+490	CPC1	misfit	0.8362646
+490	CPC1	other_ends	0
+490	CPC1	law	92.61796
+490	CPC1	straight	97.356
+490	CPC1	others	92.76742
+490	CPC1	measured	93.92
+490	CPC1	known	89.91
+490	CPC2	start_k	281.2812
+490	CPC2	a	1.556437
+490	CPC2	b	1.509084
+490	CPC2	misfit	0.9013706
+490	CPC2	other_ends	0
+490	CPC2	law	92.63144
+490	CPC2	straight	97.552
+490	CPC2	others	92.8176
+490	CPC2	measured	93.73
+490	CPC2	known	89.98
+490	LSCO	start_k	251.2967
+490	LSCO	a	5.500309
+490	LSCO	b	1.86279
+490	LSCO	misfit	1.000201
+490	LSCO	other_ends	0
+490	LSCO	law	79.12592
+490	LSCO	straight	84.612
+490	LSCO	others	81.01532
+490	LSCO	measured	82.74
+490	LSCO	known	73.47
+490	Rhem.	start_k	274.3901
+490	Rhem.	a	3.230847
+490	Rhem.	b	1.595514
+490	Rhem.	misfit	1.01817
+490	Rhem.	other_ends	0
+490	Rhem.	law	77.5145
+490	Rhem.	straight	83.044
+490	Rhem.	others	80.54152
+490	Rhem.	measured	81.25
+490	Rhem.	known	72.76
+490	Prinos	start_k	216.3682
+490	Prinos	a	9.747458
+490	Prinos	b	1.978447
+490	Prinos	misfit	1.02664
+490	Prinos	other_ends	0
+490	Prinos	law	79.01164
+490	Prinos	straight	84.822
+490	Prinos	others	81.33641
+490	Prinos	measured	81.07
+490	Prinos	known	73.83
+490	Azeri L	start_k	264.3674
+490	Azeri L	a	4.085479
+490	Azeri L	b	1.870543
+490	Azeri L	misfit	1.130728
+490	Azeri L	other_ends	0
+490	Azeri L	law	84.37962
+490	Azeri L	straight	90.496
+490	Azeri L	others	85.10819
+490	Azeri L	measured	86.25
+490	Azeri L	known	79.18
+490	SGC	start_k	150
+490	SGC	a	37.69583
+490	SGC	b	2.042192
+490	SGC	misfit	0.8063923
+490	SGC	other_ends	0
+490	SGC	law	68.72646
+490	SGC	straight	72.676
+490	SGC	others	73.79365
+490	SGC	measured	71.35
+490	SGC	known	63.16
+490	Oryx	start_k	286.4432
+490	Oryx	a	4.474471
+490	Oryx	b	1.58543
+490	Oryx	misfit	0.833798
+490	Oryx	other_ends	0
+490	Oryx	law	61.66655
+490	Oryx	straight	65.504
+490	Oryx	others	68.87799
+490	Oryx	measured	63.77
+490	Oryx	known	56.15
+490	Okwuib	start_k	210.9232
+490	Okwuib	a	22.55215
+490	Okwuib	b	2.909141
+490	Okwuib	misfit	1.394555
+490	Okwuib	other_ends	0
+490	Okwuib	law	94.29294
+490	Okwuib	straight	100
+490	Okwuib	others	92.04499
+490	Okwuib	measured	93.8
+490	Okwuib	known	88.93
+490	RasGharib	start_k	244.0668
+490	RasGharib	a	11.72405
+490	RasGharib	b	1.924972
+490	RasGharib	misfit	0.9312224
+490	RasGharib	other_ends	0
+490	RasGharib	law	57.94871
+490	RasGharib	straight	62.754
+490	RasGharib	others	66.19923
+490	RasGharib	measured	61.41
+490	RasGharib	known	52.41
+490	Varandey	start_k	254.932
+490	Varandey	a	5.772024
+490	Varandey	b	2.065884
+490	Varandey	misfit	1.381083
+490	Varandey	other_ends	0
+490	Varandey	law	84.65731
+490	Varandey	straight	92.366
+490	Varandey	others	85.29084
+490	Varandey	measured	86.3
+490	Varandey	known	79.43
+490	Arab L	start_k	259.7543
+490	Arab L	a	4.029911
+490	Arab L	b	1.621786
+490	Arab L	misfit	0.940973
+490	Arab L	other_ends	0
+490	Arab L	law	75.6495
+490	Arab L	straight	80.432
+490	Arab L	others	78.98429
+490	Arab L	measured	78.33
+490	Arab L	known	70.49
+490	KBT	start_k	266.863
+490	KBT	a	3.565884
+490	KBT	b	1.527534
+490	KBT	misfit	0.8710676
+490	KBT	other_ends	0
+490	KBT	law	73.16858
+490	KBT	straight	78.094
+490	KBT	others	77.48024
+490	KBT	measured	76.21
+490	KBT	known	68.38
+490	Tempa Rossa	start_k	275.6397
+490	Tempa Rossa	a	4.216375
+490	Tempa Rossa	b	1.431347
+490	Tempa Rossa	misfit	0.8029728
+490	Tempa Rossa	other_ends	0
+490	Tempa Rossa	law	59.6108
+490	Tempa Rossa	straight	63.38
+490	Tempa Rossa	others	67.9558
+490	Tempa Rossa	measured	64.23
+490	Tempa Rossa	known	54.92
+490	Forties	start_k	262.5395
+490	Forties	a	2.235394
+490	Forties	b	1.457084
+490	Forties	misfit	0.9583477
+490	Forties	other_ends	0
+490	Forties	law	86.03689
+490	Forties	straight	89.238
+490	Forties	others	87.18587
+490	Forties	measured	89.39
+490	Forties	known	82.14
+490	Aseng	start_k	150
+490	Aseng	a	185.5453
+490	Aseng	b	3.1304
+490	Aseng	misfit	2.29872
+490	Aseng	other_ends	0
+490	Aseng	law	84.34743
+490	Aseng	straight	98.26
+490	Aseng	others	85.4781
+490	Aseng	measured	87.76
+490	Aseng	known	79.75
+490	Kuwait L	start_k	298.9218
+490	Kuwait L	a	1.7231
+490	Kuwait L	b	1.506847
+490	Kuwait L	misfit	0.9168343
+490	Kuwait L	other_ends	0
+490	Kuwait L	law	86.98143
+490	Kuwait L	straight	92.85
+490	Kuwait L	others	87.99586
+490	Kuwait L	measured	84.54
+490	Kuwait L	known	83.07
+490	Cheleken	start_k	282.3843
+490	Cheleken	a	4.012866
+490	Cheleken	b	2.018067
+490	Cheleken	misfit	1.218492
+490	Cheleken	other_ends	0
+490	Cheleken	law	84.52616
+490	Cheleken	straight	89.484
+490	Cheleken	others	83.76802
+490	Cheleken	measured	84.43
+490	Cheleken	known	77.28
+490	Caspian H	start_k	343.15
+490	Caspian H	a	4.832966
+490	Caspian H	b	2.45741
+490	Caspian H	misfit	1.169452
+490	Caspian H	other_ends	0
+490	Caspian H	law	68.65063
+490	Caspian H	straight	70.992
+490	Caspian H	others	69.28408
+490	Caspian H	measured	67.07
+490	Caspian H	known	56.85
+490	Kumkol	start_k	190.9295
+490	Kumkol	a	16.72858
+490	Kumkol	b	2.231546
+490	Kumkol	misfit	1.337097
+490	Kumkol	other_ends	0
+490	Kumkol	law	85.48408
+490	Kumkol	straight	92.646
+490	Kumkol	others	86.16773
+490	Kumkol	measured	87.42
+490	Kumkol	known	80.67
+490	Bonga	start_k	235.9504
+490	Bonga	a	9.491093
+490	Bonga	b	2.475157
+490	Bonga	misfit	1.552177
+490	Bonga	other_ends	0
+490	Bonga	law	91.71676
+490	Bonga	straight	97.486
+490	Bonga	others	89.74187
+490	Bonga	measured	91.23
+490	Bonga	known	85.69
+490	Forouzan	start_k	264.1164
+490	Forouzan	a	3.727304
+490	Forouzan	b	1.528858
+490	Forouzan	misfit	1.345363
+490	Forouzan	other_ends	0
+490	Forouzan	law	72.49285
+490	Forouzan	straight	79.93
+490	Forouzan	others	77.99651
+490	Forouzan	measured	75.32
+490	Forouzan	known	69.04
+490	Bozachi	start_k	173.4194
+490	Bozachi	a	183.1134
+490	Bozachi	b	3.191409
+490	Bozachi	misfit	1.006115
+490	Bozachi	other_ends	0
+490	Bozachi	law	69.27932
+490	Bozachi	straight	72.626
+490	Bozachi	others	70.64374
+490	Bozachi	measured	69.19
+490	Bozachi	known	58.79
+490	El Sharara	start_k	283.2621
+490	El Sharara	a	1.670651
+490	El Sharara	b	1.504971
+490	El Sharara	misfit	0.7876256
+490	El Sharara	other_ends	0
+490	El Sharara	law	90.72618
+490	El Sharara	straight	96.018
+490	El Sharara	others	91.04172
+490	El Sharara	measured	92.49
+490	El Sharara	known	87.51
+490	Helm	start_k	262.2515
+490	Helm	a	12.08328
+490	Helm	b	2.260484
+490	Helm	misfit	1.027628
+490	Helm	other_ends	0
+490	Helm	law	64.76615
+490	Helm	straight	67.956
+490	Helm	others	68.79224
+490	Helm	measured	65.9
+490	Helm	known	56.13
+520	leona	start_k	245.3381
+520	leona	a	7.952229
+520	leona	b	1.972462
+520	leona	misfit	0.3378815
+520	leona	other_ends	0
+520	leona	known	69.85
+520	leona	law_650@977	70.81407
+520	leona	straight_650@977	70.54561
+520	leona	measured_650@977	71.5
+520	leona	law_650@1031	74.50735
+520	leona	straight_650@1031	74.71929
+520	leona	measured_650@1031	82.9
+520	leona	law_756@1031	74.50735
+520	leona	straight_756@1031	74.71929
+520	leona	measured_756@1031	76.63
+520	leona	law_862@1006	72.83603
+520	leona	straight_862@1006	72.78703
+520	leona	measured_862@1006	73.491
+520	leona	law_862@1029	74.37611
+520	leona	straight_862@1029	74.56471
+520	leona	measured_862@1029	81.065
+520	merey	start_k	308.8845
+520	merey	a	7.400847
+520	merey	b	2.324941
+520	merey	misfit	0.775507
+520	merey	other_ends	0
+520	merey	known	58.15
+520	merey	law_650@1000	62.1589
+520	merey	straight_650@1000	61.03587
+520	merey	others_650@1000	64.54184
+520	merey	measured_650@1000	62.94

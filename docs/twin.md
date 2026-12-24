@@ -56,6 +56,7 @@ Three rules go with the levels:
 | Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 40 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K. Behind FORL's own reformer both columns miss the plant's products, because the reformer makes too few butanes (RC-33.42 to RC-33.44 and RC-33.47, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
+| Crude above the end of its assay | 2 | Riazi's distribution, fitted to the part of a crude's boiling curve that was measured, foretells the rest. Over 37 crudes whose last cuts were hidden it misses the weight that boils below 550 °C by 5.7 in 100 when it knows the curve up to 360 °C, and by 3.0 when it knows it up to 490 °C. Allowed were 3 and 1. The average of the other crudes misses by 5.7 and 2.1. One crude, foretold before its residue was read, holds within 0.8 vol%, on a single point (RC-33.52, below) | Crudes distilled beyond 550 °C |
 | Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, seven measured cuts above. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
 | Refinery from crude | 1 | One crude through tower, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both, and units for the residue |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
@@ -701,7 +702,34 @@ solvents' carbon numbers were opened.
   measured, and the spread matters much less.**
 
 `cargo test --locked -p forl-flowsheet --test carbon_numbers -- --nocapture` prints the shares and the score, and `scripts/e2e/rc_33_carbon_numbers.sh OUT` runs both
-calculations. The crude tower of the next section uses it.
+calculations. The crude tower in the network, below, uses it.
+
+### What boils above the end of an assay?
+
+A vacuum tower splits what an ordinary assay leaves whole. Leona's last cut ends at 520 °C, and what boils higher is 30 in 100 of its volume, printed as one residue. `heavy_end::HeavyEnd`
+in forl-assay continues such a curve with Riazi's distribution, as [Tovar and others print it](https://skoge.folk.ntnu.no/prost/proceedings/distillation10/DA2010%20Conference%20Proceedings/5.%20Modeling%20&%20Simulation/PO42%20Tovar%20Development%20&%20Application%20of%20Continuous%20Thermodynamics.pdf).
+The rule was on the bead before the first fit (RC-33.52). The 37 crudes of the density section above were cut up to 550 °C, so their last cuts could be hidden and foretold.
+
+| Miss in the weight that boils below 550 °C, root mean square, in 100 of the crude | Curve known up to 360 °C | Known up to 490 °C |
+|---|---|---|
+| **The law** | **5.7. Fails**: 3 was allowed | **3.0. Fails**: 1 was allowed |
+| A straight line with the slope of the last 100 K | 7.2 | 4.0 |
+| The average of the other crudes, without relatives | 5.7 | **2.1** |
+| The law with one of its three numbers fixed, as the paper has it | 7.6 | 5.9 |
+
+- **It does not complete an assay.** The law reads too low, by 1.4 and 2.2 in 100 on average. From 490 °C the average crude is the better guess.
+- **From 360 °C one crude decides which guess is better.** The law reads Kazakh1 29 in 100 too low. Its assay is odd: the 30 K from 360 to 390 °C hold 0.9 in 100 and the next 40 K hold 10.7. Without this crude the
+  law misses by 4.4 and the average by 5.7. The limit is missed either way, and from 490 °C the law stays behind with 2.5. This was looked at after the score.
+- **The paper never claimed that it would.** It describes oils inside the range where they were measured. It also keeps B, the power in the law, at 1.5 for every oil. The rule here let B run and did
+  not say so. The last line of the table was calculated when that was noticed, after the answers were known.
+- **One crude was foretold blind.** Merey is printed beside Leona. From its cuts up to 520 °C the law gave 62.16 vol% below 1,000 °F (538 °C), posted before its residue was read. 62.94 came over, and 4
+  points of difference were allowed. That is one point, 18 K beyond the last cut, for one crude. The straight line gave 61.04.
+- **Three points of Leona are no boiling points.** Its three residues end at 1,029 to 1,031 °F with 77, 81 and 83 vol% of the same crude below. One oil cannot have three shares below one temperature. In
+  the last 23 °F the curve rises almost five times as fast as in the last measured cut. Oil that cracks in the flask would do that. The assay does not say so. The points stay in `figures.tsv`.
+- **What FORL takes for Leona:** the measured cuts, then the law led through the end of the last one. It gives 72 vol% below 1,000 °F, 78 below 1,100 and 88 below 1,300. The two points of the residues
+  that can be used, at 977 and 1,006 °F, lie 1.0 higher. Above 1,006 °F nothing was measured, so a vacuum tower on this crude has to show how much its yield moves with this curve.
+
+`cargo test --locked -p forl-assay --test heavy_end -- --nocapture` prints every number, and `scripts/e2e/rc_33_heavy_end.sh OUT` compares them with a second calculation in Python.
 
 ### A real crude in the network's components
 
