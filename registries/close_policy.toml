@@ -326,6 +326,10 @@ tests = ["forl-flowsheet/light_column"]
 bead = "RC-33.43"
 tests = ["forl-flowsheet/light_column_second"]
 
+[[target_override]]
+bead = "RC-33.44"
+tests = ["forl-flowsheet/light_column_reformer"]
+
 # RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
 [[target_override]]
 bead = "RC-33.11"

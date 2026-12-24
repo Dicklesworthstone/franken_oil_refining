@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""The second calculation of a column for light hydrocarbons, tray by tray (RC-33.42, RC-33.43). It gave both forecasts that were posted on the beads
+"""The second calculation of a column for light hydrocarbons, tray by tray (RC-33.42 to RC-33.44). It gave the forecasts that were posted on the beads
 before their answers were read.
 
     python3 scripts/plant/light_column_reference.py [--check | --score | --after | --pure | --records PACKAGE]
 
-The columns are the dehexanizer of the refinery in Porvoo and a debutanizer in its test run of 27 August 2001. From trays, pressures, feed, distillate
+The columns are the dehexanizer of the refinery in Porvoo, a debutanizer in its test run of 27 August 2001, and the two product columns behind the
+reformer that Pashikanti followed (2011). From trays, pressures, feed, distillate
 and reflux the script foretells temperatures and both products. Vapor and liquid follow the equation of state of Peng and Robinson, with nothing
-fitted; each tray gets as far towards equilibrium as O'Connell's correlation says. Without an option it prints both forecasts.
+fitted; each tray gets as far towards equilibrium as O'Connell's correlation says, and Pashikanti's are stages in equilibrium. Without an option it
+prints the forecasts.
 
-`--check` compares them with light_column_forecast.tsv and light_column_second_forecast.tsv. `--score` sets them against the printed answers by the
+`--check` compares them with light_column_forecast.tsv, light_column_second_forecast.tsv and light_column_reformer_forecast.tsv. `--score` sets them against the printed answers by the
 beads' rules. `--after` shows what was looked at once the answers were known; none of that is a forecast. `--pure` holds the equation against
 measured boiling points and heats of vaporization. `--records` prints hydrocarbons.tsv from the archive of the Python package `chemicals` 1.5.2.
 The script writes no file.
@@ -27,17 +29,19 @@ PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, ZERO, STANDARD, ATMOSPHERE = 8.31446261815324, 273.15, 298.15, 101325.0
 CARBON, HYDROGEN = 12.011e-3, 1.008e-3  # kg/mol
 BAR = (1, 2, 5, 20)  # where boiling points are compared
+COLDEST, HOTTEST = 230.0, 620.0  # the range of FORL's substances, K
 # Name, CAS number, carbon, hydrogen, and whose viscosity stands in where the atlas has none.
 SUBSTANCES = {
-    "propane": ("74-98-6", 3, 8), "isobutane": ("75-28-5", 4, 10), "n-butane": ("106-97-8", 4, 10), "isopentane": ("78-78-4", 5, 12),
-    "n-pentane": ("109-66-0", 5, 12), "2,2-dimethylbutane": ("75-83-2", 6, 14), "2,3-dimethylbutane": ("79-29-8", 6, 14),
+    "hydrogen": ("1333-74-0", 0, 2), "methane": ("74-82-8", 1, 4), "ethane": ("74-84-0", 2, 6), "propane": ("74-98-6", 3, 8), "isobutane": ("75-28-5", 4, 10), "n-butane": ("106-97-8", 4, 10), "isopentane": ("78-78-4", 5, 12),
+    "n-pentane": ("109-66-0", 5, 12), "cyclopentane": ("287-92-3", 5, 10), "2,2-dimethylbutane": ("75-83-2", 6, 14), "2,3-dimethylbutane": ("79-29-8", 6, 14),
     "2-methylpentane": ("107-83-5", 6, 14), "3-methylpentane": ("96-14-0", 6, 14), "n-hexane": ("110-54-3", 6, 14),
     "methylcyclopentane": ("96-37-7", 6, 12), "benzene": ("71-43-2", 6, 6), "cyclohexane": ("110-82-7", 6, 12),
     "2-methylhexane": ("591-76-4", 7, 16, "n-heptane"), "trans-1,2-dimethylcyclopentane": ("822-50-4", 7, 14, "methylcyclohexane"),
     "trans-1,3-dimethylcyclopentane": ("1759-58-6", 7, 14, "methylcyclohexane"), "3-methylhexane": ("589-34-4", 7, 16, "n-heptane"),
     "n-heptane": ("142-82-5", 7, 16), "methylcyclohexane": ("108-87-2", 7, 14), "toluene": ("108-88-3", 7, 8),
     "2-methylheptane": ("592-27-8", 8, 18, "n-octane"), "3-methylheptane": ("589-81-1", 8, 18, "n-octane"), "n-octane": ("111-65-9", 8, 18),
-    "n-propylcyclopentane": ("2040-96-2", 8, 16), "m-xylene": ("108-38-3", 8, 10), "n-nonane": ("111-84-2", 9, 20), "n-decane": ("124-18-5", 10, 22),
+    "n-propylcyclopentane": ("2040-96-2", 8, 16), "ethylbenzene": ("100-41-4", 8, 10), "p-xylene": ("106-42-3", 8, 10), "m-xylene": ("108-38-3", 8, 10),
+    "o-xylene": ("95-47-6", 8, 10), "1,2,4-trimethylbenzene": ("95-63-6", 9, 12), "1,2,4,5-tetramethylbenzene": ("95-93-2", 10, 14), "n-nonane": ("111-84-2", 9, 20), "n-decane": ("124-18-5", 10, 22),
     "n-undecane": ("1120-21-4", 11, 24),
 }
 
@@ -56,7 +60,7 @@ def constants(name):
     """Carbon, hydrogen; critical temperature, pressure and acentric factor (Yaws' collection); heat capacity of the ideal gas (TRC, 1994); viscosity of
     the liquid (VDI Heat Atlas, 2010); and the critical data of the PSRK table. All as the package tabulates them."""
     row = substances()[name]
-    read = lambda *columns: tuple(float(row[c]) for c in columns)
+    read = lambda *columns: tuple(math.nan if row[c] == "-" else float(row[c]) for c in columns)
     psrk = None if row["psrk_k"] == "-" else read("psrk_k", "psrk_pa", "psrk_acentric")
     return (int(row["carbon"]), int(row["hydrogen"]), read("critical_k", "critical_pa", "acentric"), read(*(f"a{i}" for i in range(8))), read(*"ABCDE"), psrk)
 
@@ -185,8 +189,9 @@ class Mixture:
 class Column:
     """Trays count from the bottom, as the drawing counts them. Flows in mol/s, and row 0 of every array is the top tray."""
 
-    def __init__(self, mix, trays, feed_tray, top_pa, bottom_pa, feed_kg_s, feed_k, feed_w, distillate_kg_s, reflux_kg_s, reflux_k, before_pa=None):
-        """`before_pa` is the pressure before the feed's valve, where its temperature was measured. Without it the feed has that temperature on its tray."""
+    def __init__(self, mix, trays, feed_tray, top_pa, bottom_pa, feed_kg_s, feed_k, feed_w, distillate_kg_s, reflux_kg_s, reflux_k, before_pa=None, leaves_kg_s=0.0, condenser_pa=None):
+        """`before_pa` is the pressure before the feed's valve, where its temperature was measured. Without it the feed has that temperature on its tray.
+        Without `reflux_k` the condenser is as cold as it must be to leave `leaves_kg_s` as vapor. `distillate_kg_s` is vapor and liquid together."""
         self.mix, self.trays, self.at = mix, trays, trays - feed_tray
         self.p = np.append(top_pa + (bottom_pa - top_pa) * np.arange(trays) / (trays - 1), bottom_pa)  # the reboiler stands at the lowest tray's pressure
         moles = feed_w / feed_w.sum() * feed_kg_s / mix.kg_mol
@@ -195,6 +200,7 @@ class Column:
         self.feed_k, share, self.x_feed, self.y_feed = self.throttle(joules, self.p[self.at], feed_k)
         self.vapor, self.feed_j_s, self.share = share * self.feed, self.feed * joules, share
         self.d_kg, self.r_kg, self.reflux_k, self.T = distillate_kg_s, reflux_kg_s, reflux_k, None
+        self.leaves_kg, self.p0, self.cooled = leaves_kg_s, condenser_pa or self.p[0], None
 
     def heat(self, kelvin, pascal):
         """J in a mole of feed with the phases that it has at a temperature and pressure."""
@@ -212,15 +218,40 @@ class Column:
                 break
         return (middle, *self.heat(middle, pascal)[1:])
 
+    def cool(self, z):
+        """The condenser is one more stage in equilibrium: its temperature, the vapor's share, and what liquid and vapor hold."""
+        mix = self.mix
+        if self.reflux_k is not None:
+            return (self.reflux_k, *mix.flash(self.reflux_k, self.p0, z))
+        part = lambda y: self.leaves_kg / (y @ mix.kg_mol) * (z @ mix.kg_mol) / (self.d_kg + self.r_kg)
+        if self.cooled is None:
+            low, high = COLDEST, mix.boil(self.p0, z, dew=True)[0]
+            while high - low > 1e-3:
+                middle = (low + high) / 2
+                low, high = (middle, high) if mix.flash(middle, self.p0, z)[0] <= part(z) else (low, middle)
+            self.cooled = (high, *mix.flash(high, self.p0, z))
+        t, old, x, y = self.cooled
+        for _ in range(3000):
+            share, k = part(y), mix.ratio([t], [self.p0], x[None], y[None])[0]
+            x = z / (1 + share * (k - 1))
+            y = k * x
+            miss = math.log(y.sum() / x.sum())
+            t, x, y = t - max(-8.0, min(8.0, miss / 0.03)), x / x.sum(), y / y.sum()
+            if abs(miss) < 1e-13 and abs(share - old) < 1e-13:
+                return t, share, x, y
+            old = share
+        raise ArithmeticError("the condenser did not settle")
+
     def guess(self):
         """Light above, heavy below, the feed's composition everywhere."""
         mix, n, F, top, left = self.mix, self.trays, self.feed, np.zeros(len(self.z)), self.d_kg
         for i in np.argsort(mix.tc):
             top[i] = min(self.z[i] * F, left / mix.kg_mol[i])
             left -= top[i] * mix.kg_mol[i]
-        t_top, t_bottom = mix.boil(self.p[0], top + 1e-9)[0], mix.boil(self.p[-1], self.z * F - top + 1e-9)[0]
+        t_top, t_bottom = mix.boil(self.p[0], top + 1e-9, dew=True)[0], mix.boil(self.p[-1], self.z * F - top + 1e-9)[0]
         x = np.tile(self.z, (n + 1, 1))
         D = top.sum()
+        self.first_overhead = (top + 1e-9) / (top + 1e-9).sum()
         V = np.full(n + 1, D * (1 + self.r_kg / self.d_kg))
         V[self.at + 1:] = max(V[0] - self.vapor, D)
         return t_top + (t_bottom - t_top) * np.arange(n + 1) / n, x, x.copy(), V, D
@@ -230,40 +261,46 @@ class Column:
         mix, n, f, F = self.mix, self.trays, self.at, self.feed
         e = np.append(np.full(n, part), 1.0)
         t, x, y, V, D = self.guess() if self.T is None else (self.T, self.x, self.y, self.V, self.D)
-        reflux = self.r_kg / self.d_kg * D
+        cooled = self.cool(y[0] if self.T is not None else self.first_overhead)
+        reflux, wet = self.r_kg / (cooled[2] @ mix.kg_mol), cooled[2] / (y[0] if self.T is not None else self.first_overhead)
         for turn in range(3000):
             L = np.append(V[1:], 0.0) + np.where(np.arange(n + 1) >= f, F, 0.0) - D
             k = mix.ratio(t, self.p, x, y)
-            x_new, y_new = self.substances(k, V, L, reflux, e)
+            x_new, y_new = self.substances(k, V, L, reflux, wet, e)
             x_new, y_new = x_new / x_new.sum(1)[:, None], y_new / y_new.sum(1)[:, None]
             miss = np.log((mix.ratio(t, self.p, x_new, y_new) * x_new).sum(1))
             t_new = t - np.clip(miss / 0.03, -8, 8)
-            D = self.d_kg / (y_new[0] @ mix.kg_mol)
-            reflux = self.r_kg / self.d_kg * D
+            self.cooled = cooled = self.cool(y_new[0])
+            up, reflux, wet = (self.d_kg + self.r_kg) / (y_new[0] @ mix.kg_mol), self.r_kg / (cooled[2] @ mix.kg_mol), cooled[2] / y_new[0]
+            D = up - reflux
             hv, hl = mix.phase(t_new, self.p, y_new, False)[1], mix.phase(t_new, self.p, x_new, True)[1]
-            hr = mix.phase([self.reflux_k], [self.p[0]], y_new[:1], True)[1][0]
+            hr = mix.phase([cooled[0]], [self.p0], cooled[2][None], True)[1][0]
             V_new = np.empty(n + 1)
-            V_new[0] = D + reflux
+            V_new[0] = up
             for j in range(n):
                 fed = (F, self.feed_j_s) if j >= f else (0.0, 0.0)
                 V_new[j + 1] = (V_new[0] * (hv[0] - hl[j]) - reflux * (hr - hl[j]) - (fed[1] - fed[0] * hl[j])) / (hv[j + 1] - hl[j])
             change = max(np.abs(t_new - t).max(), np.abs(x_new - x).max(), np.abs(V_new / V - 1).max())
-            x, y, t, V = x_new, y_new, t_new, V + 0.7 * (V_new - V)
+            # On its way a flow may not leave a stage without liquid. A column that ends there does not settle.
+            least = np.where(np.arange(n + 1) <= f, 1.1 * D, 0.1 * D)
+            x, y, t, V = x_new, y_new, t_new, np.maximum(V + np.clip(0.7 * (V_new - V), -0.3 * V, 0.5 * V), least)
             if change < 1e-11:
                 break
         else:
             raise ArithmeticError("the column did not settle")
         B = F - D
         self.T, self.x, self.y, self.V, self.L = t, x, y, V, L
-        self.d, self.b, self.D, self.B = y[0], x[-1], D, B
-        self.condenser = (D + reflux) * (hv[0] - hr)
-        self.reboiler = self.condenser + D * hr + B * hl[-1] - self.feed_j_s
+        self.d, self.b, self.D, self.B = (up * y[0] - reflux * cooled[2]) / D, x[-1], D, B
+        left = cooled[1] and mix.phase([cooled[0]], [self.p0], cooled[3][None], False)[1][0]
+        self.condenser = up * (hv[0] - (1 - cooled[1]) * hr - cooled[1] * left)
+        self.reboiler = up * hv[0] - reflux * hr + B * hl[-1] - self.feed_j_s
         return self
 
-    def substances(self, k, V, L, reflux, e):
-        """Each substance's balance over all stages, solved from the top down and back up. What rises from a tray is part * k * x plus what came to it."""
+    def substances(self, k, V, L, reflux, wet, e):
+        """Each substance's balance over all stages, solved from the top down and back up. What rises from a tray is part * k * x plus what came to it.
+        `wet` is each substance's share in the reflux over its share in the overhead."""
         n, f = self.trays, self.at
-        p, q, above = np.zeros(len(self.z)), np.ones(len(self.z)), reflux  # liquid from above = p + q * (vapor of this stage)
+        p, q, above = np.zeros(len(self.z)), wet, reflux  # liquid from above = p + q * (vapor of this stage)
         ps, qs, steps = [], [], []
         for j in range(n + 1):
             below = V[j + 1] if j < n else 0.0
@@ -424,12 +461,120 @@ class Debutanizer:
         return out
 
 
+GASES = {"h2": "hydrogen", "c1": "methane", "c2": "ethane", "c3": "propane", "propylene": "propane", "ic4": "isobutane", "butylene": "isobutane", "nc4": "n-butane",
+         "ic5": "isopentane", "nc5": "n-pentane"}
+AROMATICS = {"a6": "benzene", "a7": "toluene", "a8_1": "ethylbenzene", "a8_2": "p-xylene", "a8_3": "m-xylene", "a8_4": "o-xylene", "a9": "1,2,4-trimethylbenzene",
+             "a10": "1,2,4,5-tetramethylbenzene"}
+PARAFFINS = {5: ("n-pentane", "isopentane"), 6: ("n-hexane", "2-methylpentane"), 7: ("n-heptane", "2-methylhexane"), 8: ("n-octane", "2-methylheptane"), 9: ("n-nonane", "n-nonane")}
+
+
+class BehindReformer:
+    """The two product columns behind the reformer that Pashikanti (2011) followed for six months. The first takes the gases, LPG and pentanes off, the
+    second parts its bottoms at toluene. Stages count from the top, and each is in equilibrium. Vapor and LPG are compared in mol%, the rest in w%."""
+
+    posted = "light_column_reformer_forecast.tsv"
+
+    def __init__(self, number, printed_rows=False, warmer=0.0, others=()):
+        """`printed_rows` takes the reformate's paraffins as the table prints them. `warmer` heats the feed, and `others` replaces substances."""
+        self.name, self.warmer = f"reformer/pashikanti-da{number}", warmer
+        self.first, self.prefix = number == 301, f"da{number}_"
+        self.x, plant = printed(self.name), printed("reformer/pashikanti")
+        others, mol = dict(others), {n: np.zeros(3) for n in SUBSTANCES}
+        kg = lambda n: SUBSTANCES[n][1] * CARBON + SUBSTANCES[n][2] * HYDROGEN
+        streams = []
+        for stream in ("vapor", "lpg"):
+            parts = {key: plant.get(f"{stream}_{key}", 0.0) for key in GASES}
+            mass = sum(v * kg(GASES[key]) for key, v in parts.items())
+            streams.append([(GASES[key], v * kg(GASES[key]) / mass) for key, v in parts.items()])
+        ring = plant["reformate_n5"]
+        liquid = [("cyclopentane", ring), ("methylcyclohexane", plant["reformate_naphthenes"] - ring)]
+        liquid += [(others.get(n, n), plant[f"reformate_{key}"]) for key, n in AROMATICS.items()]
+        # The table has them in the rows of C6 to C9.
+        liquid += [(n, plant[f"reformate_paraffin_row_printed_C{row}"] / 2) for row in range(6, 10) for n in PARAFFINS[row - (not printed_rows)]]
+        mass = sum(v for _, v in liquid)
+        streams.append([(n, v / mass) for n, v in liquid])
+        for i, (stream, rate) in enumerate(zip(streams, ("vapor_rate", "lpg_rate", "reformate_rate"))):
+            for n, w in stream:
+                mol[n][i] += w * plant[rate] / 3.6 / kg(n)
+        wanted = [n for n in SUBSTANCES if (mol[n].sum() if self.first else mol[n][2]) > 0]
+        self.names, self.streams = wanted, np.array([mol[n] for n in wanted]).T
+        self.leaves = plant["vapor_rate"] / 3.6
+        self.overhead = (plant["vapor_rate"] + plant["lpg_rate"]) / 3.6
+        self.reformate = plant["reformate_rate"] / 3.6
+
+    def column(self, mix=None):
+        x, mix, trays = self.x, mix or Mixture(self.names), int(self.x["stages"])
+        top, bottom = 1000 * (x["condenser_pressure"] + x["condenser_pressure_loss"]), 1000 * x["reboiler_pressure"]
+        stage = int(x["feed_stage"])
+        feed = self.streams.sum(0) if self.first else self.streams[2]
+        # Hydrogen, methane and ethane stay out of the boiling point: with them the feed has none.
+        dense = [i for i, n in enumerate(self.names) if n not in ("hydrogen", "methane", "ethane")]
+        rest = type(mix)([self.names[i] for i in dense])
+        kelvin = rest.boil(top + (bottom - top) * (stage - 1) / (trays - 1), feed[dense], 430.0)[0] + self.warmer
+        if self.first:
+            over, leaves = self.overhead, self.leaves
+            lpg = self.streams[1]
+            reflux = x["reflux_ratio"] * self.streams[:2].sum() * (lpg @ mix.kg_mol) / lpg.sum()
+        else:
+            months = [printed(f"reformer/pashikanti-month-{m}")["splitter_overhead"] for m in range(1, 7)]
+            over, leaves = sum(months) / 600 * self.reformate, 0.0
+            reflux = x["reflux_ratio"] * over
+        return Column(mix, trays, trays - stage + 1, top, bottom, feed @ mix.kg_mol, kelvin, feed * mix.kg_mol, over, reflux, None, None, leaves, 1000 * x["condenser_pressure"])
+
+    def line(self, column):
+        """The rival: an even rise from the dew point of the overhead to the boiling point of the bottoms. The first column's products are as measured, the
+        second's are cut sharply, because nobody analyzed them."""
+        if self.first:
+            overhead, bottoms = self.streams[:2].sum(0), self.streams[2]
+            kelvin = rival(column, overhead)[2]
+        else:
+            overhead, bottoms, kelvin = sharp_cut(column)
+        z = overhead / overhead.sum()
+        if self.first:
+            low, high = COLDEST, column.mix.boil(column.p0, z, dew=True)[0]
+            for _ in range(60):
+                middle = (low + high) / 2
+                share, _, y = column.mix.flash(middle, column.p0, z)
+                low, high = (low, middle) if share * (y @ column.mix.kg_mol) > self.leaves / overhead.sum() else (middle, high)
+            cold = high
+        else:
+            cold = column.mix.boil(column.p0, z)[0]
+        return np.append(cold, kelvin)
+
+    def answers(self, column):
+        """The posted quantities: temperatures in °C from the condenser to the reboiler, products in mol% and w%, duties in MW."""
+        mix, at = column.mix, self.prefix
+        rows = ["condenser", *(f"stage_{j + 1}" for j in range(column.trays)), "reboiler"]
+        kelvin, _, x0, y0 = column.cooled
+        out = {f"{at}{name}": (t - ZERO, "degC") for name, t in zip(rows, np.append(kelvin, column.T))}
+        products = [("bottoms", column.b, True)]
+        products[:0] = [("vapor", y0, False), ("lpg", x0, False)] if self.first else [("overhead", x0, True)]
+        for product, moles, by_mass in products:
+            parts = moles * mix.kg_mol if by_mass else moles
+            out |= {f"{at}{product}_{n}": (v, "w%" if by_mass else "mol%") for n, v in zip(mix.names, 100 * parts / parts.sum())}
+        out[f"{at}condenser_duty"], out[f"{at}reboiler_duty"] = (column.condenser / 1e6, "MW"), (column.reboiler / 1e6, "MW")
+        return out
+
+    def misses(self, celsius):
+        """How far temperatures from the condenser to the reboiler are from the plant's marks. Between two stages they rise evenly, as the rule has it."""
+        marks = [(self.x[f"mark_{i}_stage"], self.x[f"mark_{i}_temperature"]) for i in range(1, 5) if f"mark_{i}_stage" in self.x]
+        return np.array([np.interp(stage, range(len(celsius)), celsius) - there for stage, there in marks])
+
+    def ways(self, column):
+        column.run(1.0)
+        found = self.answers(column)
+        line = {q: (t - ZERO, "degC") for q, t in zip(found, self.line(column))}
+        return {"column": found, "line": line}
+
+
 def printed(case):
     return {r["quantity"]: float(r["printed"].replace(",", "")) for r in table("figures.tsv") if r["case"] == case}
 
 
 def ways(plant, column):
     """What the column, the sharp cut and Fenske's law say, in the posted quantities."""
+    if isinstance(plant, BehindReformer):
+        return plant.ways(column)
     column = settle(column)
     each = {"column": (column.D * column.d, column.B * column.b, column.T), "sharp_cut": sharp_cut(column), "fenske": fenske(column)}
     return {name: plant.answers(column, *way) for name, way in each.items()}
@@ -521,10 +666,41 @@ def after():
     show(butane, "measured feed instead of the products' sum", butane.column("feed_measured"))
     show(butane, "ideal solution", butane.column(mix=IdealSolution(butane.names)))
     show(butane, "critical data of the PSRK table", butane.column(mix=Mixture(butane.names, psrk=True)))
+    after_reformer()
     authors = printed("debutanizer/authors-simulation")
     authors["lowest_tray_temperature"] = authors["tray_3_temperature"]
     s, _ = score(butane, {q: (v, "") for q, v in authors.items()} | {f"{p}_{n}": (authors.get(f"{p}_{n}", 0.0), "") for p in ("top_product", "bottoms") for n in butane.names})
     print("debutanizer  the authors' own simulation " + " ".join(f"{v:.4f}" for v in s.values()))
+
+
+def after_reformer():
+    """What moves the two columns behind the reformer, and what the plant's marks say of its printed products."""
+    def show(number, label, less=1.0, law=None, **options):
+        plant = BehindReformer(number, **options)
+        column = plant.column(law and law(plant.names))
+        column.r_kg *= less
+        column.run(1.0)
+        celsius = np.append(column.cooled[0], column.T) - ZERO
+        misses = plant.misses(celsius)
+        print(f"da{number} {label:32} RMS {math.sqrt(np.mean(misses ** 2)):7.3f} K  misses " + " ".join(f"{m:+7.2f}" for m in misses)
+              + f"  stage 1 {celsius[1]:7.2f} C  condenser {column.condenser / 1e6:6.2f} reboiler {column.reboiler / 1e6:6.2f} MW  feed's vapor {100 * column.share:5.2f} mol%")
+
+    for number in (301, 302):
+        show(number, "as posted")
+        for warmer in (-20.0, 10.0, 20.0):
+            show(number, f"feed {warmer:+.0f} K", warmer=warmer)
+        show(number, "paraffins in the printed rows", printed_rows=True)
+    # Hydrogen has no vapor pressure, so there is no ideal solution for the first column.
+    show(302, "ideal solution", law=IdealSolution)
+    for number, less in ((301, 0.5), (301, 0.7), (302, 0.7), (302, 0.8)):
+        show(number, f"{less} of the reflux", less)
+    plant = BehindReformer(301)
+    column, overhead = plant.column(), plant.streams[:2].sum(0)
+    for celsius in (25.83, plant.x["mark_1_temperature"]):
+        share, _, y = column.mix.flash(celsius + ZERO, column.p0, overhead / overhead.sum())
+        print(f"da301 the printed overhead at {celsius} C: {3.6 * share * overhead.sum() * (y @ column.mix.kg_mol):.2f} t/h of vapor, {3.6 * plant.leaves:.1f} printed")
+    for product, moles in zip(("vapor", "lpg"), plant.streams):
+        print(f"da301 {product:5} as printed, mol%: " + ", ".join(f"{n} {100 * v / moles.sum():.2f}" for n, v in zip(plant.names, moles) if v > 0))
 
 
 def rms(plant, column):
@@ -538,11 +714,12 @@ def beside(plant, column):
 
 
 def boiling(row, bar):
-    """Where the equation lets a substance boil, or nothing close to its critical point."""
+    """Where the equation lets a substance boil. Nothing close to its critical point or below FORL's range."""
     one = Mixture([row["substance"]])
-    if bar * 1e5 > 0.9 * one.pc[0]:
+    if bar * 1e5 > 0.9 * one.pc[0] or one.tc[0] < COLDEST:
         return None
-    return one.boil(bar * 1e5, np.array([1.0]), one.tc[0] * (0.75 if bar < 20 else 0.9))[0]
+    kelvin = one.boil(bar * 1e5, np.array([1.0]), one.tc[0] * (0.75 if bar < 20 else 0.9))[0]
+    return kelvin if COLDEST < kelvin < HOTTEST else None
 
 
 def pure():
@@ -559,7 +736,7 @@ def pure():
             miss, slope = kelvin - float(measured), (boiling_pressure(row, float(measured)) / (bar * 1e5) - 1) * 100
             worst[i] = max(worst[i], abs(slope))
             line += f"{miss:+10.3f}{slope:+7.2f}"
-        if row["measured_latent_j_mol"] != "-":
+        if row["measured_latent_j_mol"] != "-" and boiling(row, 1):
             one = Mixture([name])
             kelvin = one.boil(ATMOSPHERE, np.array([1.0]), 0.7 * one.tc[0])[0]
             heat = latent(one, kelvin, ATMOSPHERE)
@@ -605,7 +782,7 @@ def records(package):
         donor = other[0] if other else name
         critical, group = yaws[cas], psrk.get(cas, {})
         row = {"substance": name, "cas": cas, "carbon": carbon, "hydrogen": hydrogen, "critical_k": critical["Tc"], "critical_pa": critical["Pc"], "acentric": critical["omega"]}
-        row |= {f"a{i}": trc[cas][f"a{i}"] for i in range(8)} | {"viscosity_of": donor} | {k: vdi[SUBSTANCES[donor][0]][k] for k in "ABCDE"}
+        row |= {f"a{i}": trc[cas][f"a{i}"] for i in range(8)} | {"viscosity_of": donor} | {k: vdi.get(SUBSTANCES[donor][0], {}).get(k, "-") for k in "ABCDE"}
         row |= {column: group.get(k, "-") or "-" for column, k in (("psrk_k", "Tc"), ("psrk_pa", "Pc"), ("psrk_acentric", "omega"))}
         row["measured_latent_j_mol"] = heats.get(cas, {}).get("HvapTb", "-") or "-"
         curve = wagner.get(cas)
@@ -618,11 +795,12 @@ def records(package):
         for bar in BAR:
             kelvin = boiling(row, bar)
             row[f"boils_{bar}_bar_k"] = "-" if kelvin is None else f"{kelvin:.8f}"
-        one, kelvin = Mixture([name]), float(row["boils_1_bar_k"])
-        row["vapor_1_bar_j_mol"] = f"{one.phase([kelvin], [1e5], np.array([[1.0]]), False)[1][0]:.5f}"
-        row["latent_1_bar_j_mol"] = f"{latent(one, kelvin, 1e5):.5f}"
+        one, boils = Mixture([name]), row["boils_1_bar_k"]
+        row["vapor_1_bar_j_mol"] = "-" if boils == "-" else f"{one.phase([float(boils)], [1e5], np.array([[1.0]]), False)[1][0]:.5f}"
+        row["latent_1_bar_j_mol"] = "-" if boils == "-" else f"{latent(one, float(boils), 1e5):.5f}"
         row["vapor_600_k_j_mol"] = f"{one.phase([600.0], [1e5], np.array([[1.0]]), False)[1][0]:.5f}"
-        row["viscosity_340_k_cp"] = f"{1000 * one.viscosity(340.0, np.array([1.0])):.10f}"
+        # The atlas says nothing of a liquid above its critical temperature.
+        row["viscosity_340_k_cp"] = f"{1000 * one.viscosity(340.0, np.array([1.0])):.10f}" if one.tc[0] > 340 else "-"
     print("\t".join(next(iter(rows.values()))))
     for row in rows.values():
         print("\t".join(str(v) for v in row.values()))
@@ -650,10 +828,10 @@ def main():
     if "--after" in sys.argv:
         return after()
     differ = 0
-    for plant in (Porvoo(), Debutanizer()):
+    for plant in (Porvoo(), Debutanizer(), BehindReformer(301), BehindReformer(302)):
         found = ways(plant, plant.column())
         if "--check" in sys.argv:
-            rows, apart = table(plant.posted), 0.0
+            rows, apart = [r for r in table(plant.posted) if r["quantity"].startswith(getattr(plant, "prefix", ""))], 0.0
             assert [r["quantity"] for r in rows] == list(found["column"]) or {r["quantity"] for r in rows} == set(found["column"]), plant.name
             for row in rows:
                 for way, values in found.items():
@@ -664,6 +842,11 @@ def main():
             # The posted files have six decimals.
             differ += apart > 1.5e-6
             print(f"{plant.name}: {len(rows)} posted quantities, largest difference {apart:.1e}")
+        elif "--score" in sys.argv and isinstance(plant, BehindReformer):
+            rows = [q for q in found["line"]]
+            for way, values in found.items():
+                misses = plant.misses([values[q][0] for q in rows])
+                print(f"{plant.name} {way:10}temperatures {math.sqrt(np.mean(misses ** 2)):.4f} of 2.0  misses " + " ".join(f"{v:+.2f}" for v in misses))
         elif "--score" in sys.argv:
             for way, values in found.items():
                 s, misses = score(plant, values)

@@ -17,7 +17,7 @@ mod light_column;
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 mod plant;
 
-use forl_flowsheet::light_column::{Efficiency, Settled, Trays};
+use forl_flowsheet::light_column::{Condenser, Efficiency, Settled, Trays};
 use forl_flowsheet::network::hydrocarbons::{Hydrocarbons, Split};
 use light_column::{Plant, WAYS, ZERO_C, feed, printed, way};
 use std::sync::LazyLock;
@@ -46,6 +46,7 @@ static DEBUTANIZER: LazyLock<Plant> = LazyLock::new(|| {
             feed: tray("tray_below_feed") - tray("lowest_contacting_tray") + 1,
             top_pa: barg("overhead_pressure"),
             bottom_pa: barg("bottoms_pressure"),
+            condenser_pa: None,
         },
         feed_mol,
         // The rule takes the sum of the products, as the authors do. The meter shows 7% more.
@@ -53,7 +54,7 @@ static DEBUTANIZER: LazyLock<Plant> = LazyLock::new(|| {
         feed_k: read["feed_temperature"] + ZERO_C,
         distillate_kg_s: read["top_product"] * flow,
         reflux_kg_s: read["reflux"] * flow,
-        reflux_k: read["reflux_temperature"] + ZERO_C,
+        condenser: Condenser::At(read["reflux_temperature"] + ZERO_C),
         thermometers: vec![
             ("overhead_temperature", 0, read["overhead_temperature"]),
             (

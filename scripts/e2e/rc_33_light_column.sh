@@ -4,10 +4,12 @@
 #
 #   rc_33_light_column.sh OUT
 #
-#   1  scripts/plant/light_column_reference.py must find the numbers of light_column_forecast.tsv and light_column_second_forecast.tsv in
-#      tests/fixtures/plant again. They were posted on the beads before the answers were read (needs NumPy; PYTHON names the interpreter)
+#   1  scripts/plant/light_column_reference.py must find the numbers of light_column_forecast.tsv, light_column_second_forecast.tsv and
+#      light_column_reformer_forecast.tsv in tests/fixtures/plant again. They were posted on the beads before the answers were read (needs NumPy;
+#      PYTHON names the interpreter)
 #   2  the same script prints the score
-#   3  the test does the same sums with FORL's column. COLUMN=light_column_second takes the debutanizer of RC-33.43 instead
+#   3  the test does the same sums with FORL's column. COLUMN=light_column_second takes the debutanizer of RC-33.43 instead, and
+#      COLUMN=light_column_reformer the two columns of RC-33.44
 #   4  writes OUT/<host triple>/{second.txt,score.txt,test.txt,log.jsonl}. The log has a line for each step (ts, step, check, ok, seconds), one for each
 #      number (ts, case, way, quantity, printed, forecast, second, ok) and one for each verdict (ts, verdict, value). `forecast` is FORL's number
 #      and `second` the posted one. `ok` means that they agree within two millionths. `printed` is null where the paper has no such number, and
@@ -23,10 +25,12 @@ exec "${PYTHON:-python3}" - "$1/$TRIPLE" "${COLUMN:-light_column}" <<'PY'
 import csv, datetime, json, pathlib, subprocess, sys, time
 
 out, column = pathlib.Path(sys.argv[1]), sys.argv[2]
-# Of each column: its case, what the posted name of a thermometer means on the paper, and how many numbers and verdicts its test prints.
-case, renamed, expected = {
-    "light_column": ("dehexanizer/porvoo", {}, (168, 21)),
-    "light_column_second": ("debutanizer/test-run-2001", {"lowest_tray_temperature": "tray_3_temperature"}, (85, 22)),
+# Of each test: its cases with what stands before their posted names, what the posted name of a thermometer means on the paper, and how many numbers
+# and verdicts it prints.
+cases, renamed, expected = {
+    "light_column": ({"dehexanizer/porvoo": ""}, {}, (168, 21)),
+    "light_column_second": ({"debutanizer/test-run-2001": ""}, {"lowest_tray_temperature": "tray_3_temperature"}, (85, 22)),
+    "light_column_reformer": ({"reformer/pashikanti-da301": "da301_", "reformer/pashikanti-da302": "da302_"}, {}, (260, 9)),
 }[column]
 out.mkdir(parents=True, exist_ok=True)
 reference = [sys.executable, "scripts/plant/light_column_reference.py"]
@@ -47,12 +51,13 @@ for step, (name, command) in enumerate((("second", [*reference, "--check"]), ("s
         failed = failed or step
 with open("tests/fixtures/plant/figures.tsv", encoding="utf-8") as f:
     rows = csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE)
-    printed = {r["quantity"]: float(r["printed"].replace(",", "")) for r in rows if r["case"] == case}
+    printed = {cases[r["case"]] + r["quantity"]: float(r["printed"].replace(",", "")) for r in rows if r["case"] in cases}
 numbers = [line.split("number ", 1)[1].split() for line in lines if "number " in line]
 verdicts = [line.split("verdict ", 1)[1].split() for line in lines if "verdict " in line]
 for way, quantity, second, forecast in numbers:
     second, forecast = float(second), float(forecast)
     ok = abs(forecast - second) <= 2.5e-6 * max(1.0, abs(second))
+    case = next(name for name, prefix in cases.items() if quantity.startswith(prefix))
     log.append({"ts": now(), "case": case, "way": way, "quantity": quantity, "printed": printed.get(renamed.get(quantity, quantity)), "forecast": forecast, "second": second, "ok": ok})
     if not ok:
         print(f"{way} {quantity}: {forecast} and {second}", file=sys.stderr)

@@ -1,6 +1,8 @@
 //! Light hydrocarbons against measured vapor pressures and heats of vaporization, and against a second calculation (RC-33.42).
 use forl_thermo_bridge::gas::GasError;
-use forl_thermo_bridge::hydrocarbons::{Hydrocarbons, RANGE_K, RANGE_PA, Side, tray_efficiency};
+use forl_thermo_bridge::hydrocarbons::{
+    Hydrocarbons, RANGE_K, RANGE_PA, Side, Split, tray_efficiency,
+};
 use std::collections::HashMap;
 
 /// Copied out of the package `chemicals` 1.5.2 by `scripts/plant/light_column_reference.py --records`, with what that script makes of the constants.
@@ -15,7 +17,7 @@ fn rows() -> Vec<Row> {
     let rows: Vec<Row> = lines
         .map(|cells| head.iter().copied().zip(cells).collect())
         .collect();
-    assert_eq!(rows.len(), 28);
+    assert_eq!(rows.len(), 37);
     rows
 }
 
@@ -52,29 +54,29 @@ fn forl_and_python_agree() {
                 near(name, condenses, boils, 1e-9);
             }
         }
-        let boils = read(&row, "boils_1_bar_k").unwrap();
         let j_mol = |kelvin, side| alone.phase(kelvin, 1e5, &[1.0], side).unwrap().j_mol;
-        let vapor = j_mol(boils, Side::Vapor);
-        near(name, vapor, read(&row, "vapor_1_bar_j_mol").unwrap(), 1e-3);
-        near(
-            name,
-            vapor - j_mol(boils, Side::Liquid),
-            read(&row, "latent_1_bar_j_mol").unwrap(),
-            1e-3,
-        );
+        // Hydrogen, methane and ethane boil below the range at 1 bar.
+        if let Some(boils) = read(&row, "boils_1_bar_k") {
+            let vapor = j_mol(boils, Side::Vapor);
+            near(name, vapor, read(&row, "vapor_1_bar_j_mol").unwrap(), 1e-3);
+            near(
+                name,
+                vapor - j_mol(boils, Side::Liquid),
+                read(&row, "latent_1_bar_j_mol").unwrap(),
+                1e-3,
+            );
+        }
         near(
             name,
             j_mol(600.0, Side::Vapor),
             read(&row, "vapor_600_k_j_mol").unwrap(),
             1e-3,
         );
-        let centipoise = 1e3 * alone.viscosity(340.0, &[1.0]).unwrap();
-        near(
-            name,
-            centipoise,
-            read(&row, "viscosity_340_k_cp").unwrap(),
-            1e-9,
-        );
+        let viscosity = alone.viscosity(340.0, &[1.0]);
+        match read(&row, "viscosity_340_k_cp") {
+            Some(there) => near(name, 1e3 * viscosity.unwrap(), there, 1e-9),
+            None => assert_eq!(viscosity.unwrap_err().refusal_code(), Some(106), "{name}"),
+        }
     }
 }
 
@@ -96,6 +98,8 @@ fn the_equation_boils_where_measured_curves_say() {
                     ("trans-1,3-dimethylcyclopentane", _) => 1.4,
                     ("n-propylcyclopentane", 5) => 1.8,
                     ("n-propylcyclopentane", 20) => 7.3,
+                    ("1,2,4-trimethylbenzene", 5) => 0.8,
+                    ("1,2,4-trimethylbenzene", 20) => 2.0,
                     (_, 20) => 0.9,
                     _ => 0.6,
                 };
@@ -104,7 +108,7 @@ fn the_equation_boils_where_measured_curves_say() {
             }
         }
     }
-    assert_eq!(compared, 106);
+    assert_eq!(compared, 125);
 }
 
 /// The CRC Handbook's heats of vaporization at the normal boiling point.
@@ -112,7 +116,8 @@ fn the_equation_boils_where_measured_curves_say() {
 fn heats_of_vaporization_are_the_handbooks_within_two_percent() {
     let mut compared = 0;
     for row in rows() {
-        let Some(there) = read(&row, "measured_latent_j_mol") else {
+        let boils = read(&row, "boils_1_bar_k");
+        let (Some(there), Some(_)) = (read(&row, "measured_latent_j_mol"), boils) else {
             continue;
         };
         let alone = Hydrocarbons::new(&[row["substance"]]).unwrap();
@@ -123,7 +128,7 @@ fn heats_of_vaporization_are_the_handbooks_within_two_percent() {
         assert!(miss.abs() < 0.02, "{}: {miss}", row["substance"]);
         compared += 1;
     }
-    assert_eq!(compared, 25);
+    assert_eq!(compared, 29);
 }
 
 fn mixture() -> (Hydrocarbons, [f64; 4]) {
@@ -169,6 +174,48 @@ fn a_mixture_splits_into_phases_that_are_in_balance() {
         near("one phase", split.vapor, vapor, 1e-15);
         assert_eq!(split.liquid_shares.len(), feed.len());
     }
+}
+
+/// The temperature at which a given part of the weight is vapor, from none to all of it.
+#[test]
+fn a_mixture_holds_as_much_vapor_as_it_is_told() {
+    let weight = |oils: &Hydrocarbons, split: &Split, feed: &[f64]| {
+        let kg =
+            |shares: &[f64]| -> f64 { shares.iter().zip(oils.kg_mol()).map(|(x, m)| x * m).sum() };
+        split.vapor * kg(&split.vapor_shares) / kg(feed)
+    };
+    let (oils, feed) = mixture();
+    let mut before = 0.0;
+    for vapor in [0.0, 1e-4, 0.3, 0.9, 1.0] {
+        let split = oils.holding(vapor, 3e5, &feed, None).unwrap();
+        near("vapor", weight(&oils, &split, &feed), vapor, 1e-9);
+        assert!(split.kelvin > before);
+        // FrankenSim's search for the state of least Gibbs energy finds the same phases, except where one of them is about to vanish.
+        if vapor > 0.0 && vapor < 1.0 {
+            let same = oils.split(split.kelvin, 3e5, &feed).unwrap();
+            near("split", same.vapor, split.vapor, 1e-8);
+            near("heat", same.j_mol, split.j_mol, 1e-8);
+        }
+        // From elsewhere it comes to the same place.
+        let far = oils.holding(0.6, 3e5, &feed, None).unwrap();
+        let again = oils.holding(vapor, 3e5, &feed, Some(&far)).unwrap();
+        near("again", again.kelvin, split.kelvin, 1e-10);
+        before = split.kelvin;
+    }
+    let boils = oils.boils(3e5, &feed).unwrap().0;
+    near(
+        "boils",
+        oils.holding(0.0, 3e5, &feed, None).unwrap().kelvin,
+        boils,
+        1e-9,
+    );
+    // With a little hydrogen a liquid boils at no temperature, but the vapor condenses.
+    let oils = Hydrocarbons::new(&["hydrogen", "n-hexane", "toluene"]).unwrap();
+    let feed = [0.03, 0.4, 0.57];
+    assert!(oils.boils(1.2e6, &feed).is_err());
+    let split = oils.holding(0.5, 1.2e6, &feed, None).unwrap();
+    near("hydrogen", weight(&oils, &split, &feed), 0.5, 1e-9);
+    assert!(oils.holding(1.1, 1.2e6, &feed, None).is_err());
 }
 
 #[test]

@@ -524,6 +524,8 @@ are estimates, not measurements.
   The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place, and a second study confirms their chimney. The unit is at level 1.
   RC-33.42 and RC-33.43 built a column for light hydrocarbons, tray by tray, on FrankenSim's equation of state, and foretold two measured ones with nothing fitted. Both forecasts fail. The dehexanizer of Porvoo is missed by 5.7 K where 2.0 were allowed, because its feed was read as measured on the tray.
   A debutanizer in its test run is missed by 2.29 K where 2.0 were allowed, because the rule put a thermometer one tray too low. Its products hold and both rivals are beaten. With both readings put right after the answers were known, the misses are 0.96 and 0.93 K. The unit is at level 2.
+  RC-33.44 gave the column a condenser that leaves vapor, and hydrogen, and foretold the two product columns behind the reformer that Pashikanti followed. Both beat a straight line and both fail: 16.0 and 2.9 K where 2.0 were allowed. Stages, pressures and reflux came from the author's simulator, not from the plant.
+  The first column's marks do not fit its printed products, and the author's own simulation misses them by about 17 K. The level stays at 2.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

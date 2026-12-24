@@ -7,7 +7,7 @@
 //!
 //! numbers: invented
 
-use forl_flowsheet::light_column::{Efficiency, Load, Trays, run};
+use forl_flowsheet::light_column::{Condenser, Efficiency, Load, Trays, run};
 use forl_flowsheet::network::hydrocarbons::Hydrocarbons;
 use std::error::Error;
 
@@ -30,6 +30,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         feed: 15,
         top_pa: 500_000.0,
         bottom_pa: 520_000.0,
+        condenser_pa: None,
     };
     println!(
         "reflux   overhead   bottoms   reboiler   pentanes above   butanes below   a tray's efficiency"
@@ -43,7 +44,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             feed_pa: Some(1_500_000.0),
             distillate_kg_s: 11.0,
             reflux_kg_s,
-            reflux_k: 40.0 + ZERO_C,
+            condenser: Condenser::At(40.0 + ZERO_C),
         };
         let column = run(&oils, &trays, &load, Efficiency::OConnell)?;
         let share = |moles: &[f64], of: [usize; 2]| {

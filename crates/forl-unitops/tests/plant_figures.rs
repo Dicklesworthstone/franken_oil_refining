@@ -109,7 +109,7 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     // The constants of light hydrocarbons, which `hydrocarbons` in forl-thermo-bridge reads.
     let oils = include_str!("../../../tests/fixtures/plant/hydrocarbons.tsv");
     let widths: BTreeSet<_> = oils.lines().map(|l| l.split('\t').count()).collect();
-    assert_eq!((oils.lines().count(), widths), (29, BTreeSet::from([38])));
+    assert_eq!((oils.lines().count(), widths), (38, BTreeSet::from([38])));
     used.insert("chemicals-1.5.2");
     // The hours of twenty-three stack tests at an airport, which `plant_hydrogen_stack` and `plant_detroit_five` read.
     let weather = include_str!("../../../tests/fixtures/plant/detroit_weather.tsv");

@@ -884,6 +884,81 @@ reformer/pashikanti	bed_length_3	0.9560	m	entered by the authors in a simulator	
 reformer/pashikanti	bed_length_4	1.407	m	entered by the authors in a simulator	pashikanti-2011	image 292
 reformer/pashikanti	catalyst_density	560.0	kg/m3	default of the authors' simulator	pashikanti-2011	image 292
 reformer/pashikanti	void_fraction	0.6000	1	default of the authors' simulator	pashikanti-2011	image 292
+reformer/pashikanti-month-1	splitter_overhead	45.1	wt%	measured	pashikanti-2011	167
+reformer/pashikanti-month-2	splitter_overhead	44.1	wt%	measured	pashikanti-2011	167
+reformer/pashikanti-month-3	splitter_overhead	44.6	wt%	measured	pashikanti-2011	167
+reformer/pashikanti-month-4	splitter_overhead	45.3	wt%	measured	pashikanti-2011	168
+reformer/pashikanti-month-5	splitter_overhead	46.2	wt%	measured	pashikanti-2011	168
+reformer/pashikanti-month-6	splitter_overhead	43.2	wt%	measured	pashikanti-2011	168
+reformer/pashikanti-da301	stages	27	1	entered by the authors in a simulator	pashikanti-2011	image 334
+reformer/pashikanti-da301	feed_stage	14	1	entered by the authors in a simulator	pashikanti-2011	image 334
+reformer/pashikanti-da301	condenser_pressure	1201	kPa	entered by the authors in a simulator	pashikanti-2011	image 334
+reformer/pashikanti-da301	condenser_pressure_loss	0.0000	kPa	entered by the authors in a simulator	pashikanti-2011	image 334
+reformer/pashikanti-da301	reboiler_pressure	1241	kPa	entered by the authors in a simulator	pashikanti-2011	image 334
+reformer/pashikanti-da301	reflux_ratio	1.800	mol/mol	entered by the authors in a simulator	pashikanti-2011	image 335
+reformer/pashikanti-da302	stages	36	1	entered by the authors in a simulator	pashikanti-2011	image 336
+reformer/pashikanti-da302	feed_stage	19	1	entered by the authors in a simulator	pashikanti-2011	image 336
+reformer/pashikanti-da302	condenser_pressure	132.3	kPa	entered by the authors in a simulator	pashikanti-2011	image 336
+reformer/pashikanti-da302	condenser_pressure_loss	5.000	kPa	entered by the authors in a simulator	pashikanti-2011	image 336
+reformer/pashikanti-da302	reboiler_pressure	196.1	kPa	entered by the authors in a simulator	pashikanti-2011	image 336
+reformer/pashikanti-da302	reflux_ratio	1.230	mol/mol	entered by the authors in a simulator	pashikanti-2011	image 337
+reformer/pashikanti-da301	mark_1_stage	0.000	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_1_temperature	42.71	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	author_1_temperature	17.6	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_2_stage	0.742	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_2_temperature	92.78	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	author_2_temperature	68.6	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_3_stage	6.060	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_3_temperature	119.85	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	author_3_temperature	120.2	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_4_stage	27.273	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	mark_4_temperature	221.13	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da301	author_4_temperature	224.2	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-da302	mark_1_stage	0.730	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da302	mark_1_temperature	106.25	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da302	author_1_temperature	105.5	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-da302	mark_2_stage	3.046	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da302	mark_2_temperature	118.38	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da302	author_2_temperature	117.6	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-da302	mark_3_stage	36.228	1	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da302	mark_3_temperature	176.09	degC	measured, read off a chart	pashikanti-2011	image 172
+reformer/pashikanti-da302	author_3_temperature	174.1	degC	simulated by the authors	pashikanti-2011	image 172
+reformer/pashikanti-month-1	lpg_c2	8.3	mol%	measured	pashikanti-2011	170
+reformer/pashikanti-month-1	lpg_c3	28.3	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-1	lpg_ic4	20.3	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-1	lpg_nc4	18.0	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-1	lpg_ic5	16.0	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-1	lpg_nc5	7.6	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-2	lpg_c2	8.1	mol%	measured	pashikanti-2011	170
+reformer/pashikanti-month-2	lpg_c3	26.8	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-2	lpg_ic4	19.3	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-2	lpg_nc4	18.4	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-2	lpg_ic5	17.7	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-2	lpg_nc5	8.5	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-3	lpg_c2	9.5	mol%	measured	pashikanti-2011	170
+reformer/pashikanti-month-3	lpg_c3	28.0	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-3	lpg_ic4	19.2	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-3	lpg_nc4	17.5	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-3	lpg_ic5	15.9	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-3	lpg_nc5	7.8	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-4	lpg_c2	9.4	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-4	lpg_c3	29.5	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-4	lpg_ic4	20.6	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-4	lpg_nc4	17.1	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-4	lpg_ic5	15.3	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-4	lpg_nc5	6.4	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-5	lpg_c2	7.4	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-5	lpg_c3	28.5	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-5	lpg_ic4	20.7	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-5	lpg_nc4	18.6	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-5	lpg_ic5	16.4	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-5	lpg_nc5	7.1	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-6	lpg_c2	8.0	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-6	lpg_c3	26.9	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-6	lpg_ic4	19.6	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-6	lpg_nc4	18.1	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-6	lpg_ic5	17.3	mol%	measured	pashikanti-2011	171
+reformer/pashikanti-month-6	lpg_nc5	8.5	mol%	measured	pashikanti-2011	171
 furnace/leva-grummer	coefficient	0.813	1	correlation	ucrl-15521	image 77
 furnace/leva-grummer	diameter_ratio_exponent	6	1	correlation	ucrl-15521	image 77
 furnace/leva-grummer	reynolds_exponent	0.9	1	correlation	ucrl-15521	image 77

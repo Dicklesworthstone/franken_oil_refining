@@ -2,13 +2,13 @@
 //!
 //! Every tray closes the balance of each substance and the balance of heat. The vapor that leaves a tray has come part of the way towards equilibrium with
 //! the tray's liquid (Murphree's efficiency), and that part is the same on every tray: O'Connell's number for this feed, or a number that the caller gives. The
-//! overhead condenses completely, and the reboiler acts as one stage in equilibrium. Equilibrium, heats and the phases of the feed come from FrankenSim's
-//! equation of state through [`forl_unitops::network::hydrocarbons`]. Nothing is fitted.
+//! reboiler acts as one stage in equilibrium, and so does a condenser that leaves some of the overhead as vapor (RC-33.44). Equilibrium, heats and the phases
+//! of the feed come from FrankenSim's equation of state through [`forl_unitops::network::hydrocarbons`]. Nothing is fitted.
 //!
 //! **The feed's pressure must be the one where its temperature was measured.** Mostly that is before a valve. The same temperature taken on the tray gives
 //! the feed far more heat, and the column then parts its products much worse: that is why the forecast for the dehexanizer of Porvoo failed.
 //!
-//! `tests/light_column.rs` and `tests/light_column_second.rs` hold the column against two columns that were measured.
+//! `tests/light_column.rs`, `tests/light_column_second.rs` and `tests/light_column_reformer.rs` hold it against columns that were measured.
 //!
 //! Side draws, a second feed, trays that flood or weep, vapor that takes liquid along, and heat lost through the shell are not in here.
 
@@ -37,6 +37,12 @@ const TAKEN: f64 = 0.7;
 const RISE: f64 = 0.03;
 /// numbers: solver
 const LONGEST_STEP_K: f64 = 8.0;
+/// The most that a vapor flow may fall and rise in one turn, as parts of itself, and the least liquid that a stage keeps on the way, as a part of the
+/// distillate. A column that ends at one of these limits does not settle.
+/// numbers: solver
+const FLOW_STEP: [f64; 2] = [0.3, 0.5];
+/// numbers: solver
+const LEAST_LIQUID: f64 = 0.1;
 /// numbers: solver
 const TURNS: usize = 3_000;
 /// numbers: solver
@@ -50,6 +56,17 @@ pub struct Trays {
     /// On the highest and on the lowest tray. Between them the pressure rises evenly.
     pub top_pa: f64,
     pub bottom_pa: f64,
+    /// `None` means as on the highest tray.
+    pub condenser_pa: Option<f64>,
+}
+
+/// How cold the condenser is.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Condenser {
+    /// Everything condenses, and reflux and distillate leave it at this temperature, K.
+    At(f64),
+    /// As cold as it must be to leave this much vapor, kg/s. With none, everything condenses and the liquid just boils.
+    Leaves(f64),
 }
 
 /// What goes in, and what is asked for.
@@ -61,10 +78,10 @@ pub struct Load<'a> {
     pub feed_k: f64,
     /// The pressure where that temperature was measured. `None` means on the feed's tray.
     pub feed_pa: Option<f64>,
+    /// Vapor and liquid together.
     pub distillate_kg_s: f64,
     pub reflux_kg_s: f64,
-    /// Of the reflux and of the distillate.
-    pub reflux_k: f64,
+    pub condenser: Condenser,
 }
 
 /// How far the vapor comes towards equilibrium on a tray.
@@ -81,8 +98,6 @@ pub struct Keys {
     pub light: usize,
     pub heavy: usize,
     pub volatility: f64,
-    /// Of the feed as a liquid, Pa s, at the mean of overhead and bottoms.
-    pub viscosity_pa_s: f64,
 }
 
 /// A column that has settled. Row 0 is the highest tray, and the last row is the reboiler.
@@ -92,6 +107,9 @@ pub struct Settled {
     pub keys: Keys,
     /// The feed on its tray.
     pub feed: Split,
+    /// The overhead behind the condenser. Its vapor leaves, and its liquid gives the reflux and the rest of the distillate.
+    pub overhead: Split,
+    pub reflux_mol_s: f64,
     pub kelvin: Vec<f64>,
     pub pascal: Vec<f64>,
     /// Vapor that leaves each stage and liquid that leaves it, mol/s.
@@ -111,7 +129,7 @@ pub struct Settled {
 pub enum ColumnError {
     /// A tray that does not exist, lists of different length, or a flow, share or pressure that is not positive.
     InvalidOperation,
-    /// More distillate is asked for than comes in.
+    /// More distillate is asked for than comes in, or a condenser of this temperature leaves vapor.
     NothingLeft,
     /// A stage without liquid or without vapor, or on which the equation of state knows one phase only.
     DryStage(usize),
@@ -154,6 +172,8 @@ struct State {
     vapor_mol_s: Vec<f64>,
     liquid_mol_s: Vec<f64>,
     distillate: f64,
+    /// The overhead behind the condenser.
+    overhead: Split,
     condenser_w: f64,
     reboiler_w: f64,
 }
@@ -162,6 +182,7 @@ struct Solver<'a> {
     oils: &'a Hydrocarbons,
     load: &'a Load<'a>,
     pascal: Vec<f64>,
+    condenser_pa: f64,
     /// The feed's row, its flow in mol/s, each substance's share, and its state on the tray.
     row: usize,
     feed: f64,
@@ -178,6 +199,12 @@ fn whole(shares: &mut [f64]) -> f64 {
     let all: f64 = shares.iter().sum();
     shares.iter_mut().for_each(|x| *x /= all);
     all
+}
+
+/// The way to the temperature at which the shares of a vapor add up to 1.
+fn step_k(total: f64) -> f64 {
+    let step = (1.0 - total) / total / RISE;
+    step.clamp(-LONGEST_STEP_K, LONGEST_STEP_K)
 }
 
 fn difference(a: &[f64], b: &[f64]) -> f64 {
@@ -203,7 +230,7 @@ pub fn run(
         let keys = solver.keys(&state)?;
         let next = match efficiency {
             Efficiency::Given(part) => part,
-            Efficiency::OConnell => tray_efficiency(keys.viscosity_pa_s, keys.volatility)?,
+            Efficiency::OConnell => tray_efficiency(solver.viscosity(&state)?, keys.volatility)?,
         };
         if (next - part).abs() < SETTLED_PART {
             return solver.finish(state, part, keys);
@@ -221,7 +248,12 @@ impl<'a> Solver<'a> {
             load.reflux_kg_s,
             trays.top_pa,
         ];
+        let vapor = match load.condenser {
+            Condenser::At(_) => 0.0,
+            Condenser::Leaves(vapor) => vapor,
+        };
         let sound = flows.iter().all(|flow| flow.is_finite() && *flow > 0.0)
+            && (0.0..=load.distillate_kg_s).contains(&vapor)
             && load.feed_shares.len() == oils.kg_mol().len()
             && load.feed_shares.iter().all(|x| x.is_finite() && *x > 0.0)
             && trays.bottom_pa >= trays.top_pa
@@ -249,6 +281,7 @@ impl<'a> Solver<'a> {
             feed: load.feed_kg_s / dot(&shares, oils.kg_mol()),
             oils,
             load,
+            condenser_pa: trays.condenser_pa.unwrap_or(trays.top_pa),
             pascal,
             row,
             shares,
@@ -292,26 +325,70 @@ impl<'a> Solver<'a> {
             below[i] += all - goes;
         }
         let stages = self.pascal.len();
-        let top = oils.boils(self.pascal[0], &above)?.0;
+        // A liquid that holds hydrogen may boil at no temperature, but every vapor condenses somewhere.
+        let top = oils.condenses(self.pascal[0], &above)?.0;
         let bottom = oils.boils(self.pascal[stages - 1], &below)?.0;
         let step = (bottom - top) / (stages - 1) as f64;
         let kelvin: Vec<f64> = (0..stages).map(|j| top + step * j as f64).collect();
-        let distillate: f64 = above.iter().sum();
-        let up = distillate * (1.0 + self.load.reflux_kg_s / self.load.distillate_kg_s);
+        // The reflux rises with the distillate and comes back.
+        let distillate = whole(&mut above);
+        let overhead = self.condense(self.load.distillate_kg_s, &above, None)?;
+        let reflux = self.reflux(&overhead);
+        let falls = overhead.liquid_shares.iter().map(|x| reflux * x);
+        let both = above.iter_mut().zip(falls);
+        both.for_each(|(share, falls)| *share = distillate * *share + falls);
+        let up = whole(&mut above);
+        let overhead = Split {
+            vapor: overhead.vapor * distillate / up,
+            ..overhead
+        };
         let under = (up - self.split.vapor * self.feed).max(distillate);
         let rows = (0..stages).map(|j| if j <= self.row { up } else { under });
         let same = vec![self.shares.clone(); stages];
+        let phases = self.phases(&kelvin, &same, &same)?;
+        let mut vapor = same.clone();
+        vapor[0] = above;
         Ok(State {
-            phases: self.phases(&kelvin, &same, &same)?,
+            phases,
+            overhead,
             kelvin,
-            liquid: same.clone(),
-            vapor: same,
+            liquid: same,
+            vapor,
             vapor_mol_s: rows.collect(),
             liquid_mol_s: vec![0.0; stages],
             distillate,
             condenser_w: 0.0,
             reboiler_w: 0.0,
         })
+    }
+
+    /// What rises into the condenser, kg/s.
+    fn up_kg_s(&self) -> f64 {
+        self.load.distillate_kg_s + self.load.reflux_kg_s
+    }
+
+    fn reflux(&self, overhead: &Split) -> f64 {
+        self.load.reflux_kg_s / dot(&overhead.liquid_shares, self.oils.kg_mol())
+    }
+
+    /// What the condenser makes of an overhead of this weight, kg/s. A search for its temperature begins at `near`.
+    fn condense(
+        &self,
+        kg_s: f64,
+        shares: &[f64],
+        near: Option<&Split>,
+    ) -> Result<Split, ColumnError> {
+        let (oils, pascal) = (self.oils, self.condenser_pa);
+        match self.load.condenser {
+            Condenser::Leaves(vapor) => Ok(oils.holding(vapor / kg_s, pascal, shares, near)?),
+            Condenser::At(kelvin) => Ok(Split {
+                kelvin,
+                vapor: 0.0,
+                liquid_shares: shares.to_vec(),
+                vapor_shares: shares.to_vec(),
+                j_mol: oils.phase(kelvin, pascal, shares, Side::Liquid)?.j_mol,
+            }),
+        }
     }
 
     fn settle(&self, mut state: State, part: f64) -> Result<State, ColumnError> {
@@ -337,13 +414,12 @@ impl<'a> Solver<'a> {
     /// One round through all balances. Returns the largest change that it made.
     fn turn(&self, state: &mut State, part: f64) -> Result<f64, ColumnError> {
         let (oils, last) = (self.oils, self.pascal.len() - 1);
-        let ratio = self.load.reflux_kg_s / self.load.distillate_kg_s;
         for j in 0..=last {
             let under = state.vapor_mol_s.get(j + 1).unwrap_or(&0.0);
             let fed = if j >= self.row { self.feed } else { 0.0 };
             state.liquid_mol_s[j] = under + fed - state.distillate;
         }
-        let (mut liquid, mut vapor) = self.substances(state, part, ratio * state.distillate);
+        let (mut liquid, mut vapor) = self.substances(state, part);
         liquid.iter_mut().chain(&mut vapor).for_each(|shares| {
             whole(shares);
         });
@@ -354,17 +430,22 @@ impl<'a> Solver<'a> {
             .map(|j| {
                 let [below, above] = &boiling[j];
                 let total = dot(&ratios(below, above), &liquid[j]);
-                let step = (1.0 - total) / total / RISE;
-                state.kelvin[j] + step.clamp(-LONGEST_STEP_K, LONGEST_STEP_K)
+                state.kelvin[j] + step_k(total)
             })
             .collect();
         let phases = self.phases(&kelvin, &liquid, &vapor)?;
 
         // Heat: what passes between the top and each stage.
-        let distillate = self.load.distillate_kg_s / dot(&vapor[0], oils.kg_mol());
-        let reflux = ratio * distillate;
-        let cold = oils.phase(self.load.reflux_k, self.pascal[0], &vapor[0], Side::Liquid)?;
-        let up = distillate + reflux;
+        let overhead = self.condense(self.up_kg_s(), &vapor[0], Some(&state.overhead))?;
+        let cold = oils.phase(
+            overhead.kelvin,
+            self.condenser_pa,
+            &overhead.liquid_shares,
+            Side::Liquid,
+        )?;
+        let up = self.up_kg_s() / dot(&vapor[0], oils.kg_mol());
+        let reflux = self.reflux(&overhead);
+        let distillate = up - reflux;
         let fed_w = self.feed * self.split.j_mol;
         let mut flows = vec![up];
         for j in 0..last {
@@ -383,30 +464,45 @@ impl<'a> Solver<'a> {
         for (new, old) in liquid.iter().zip(&state.liquid) {
             change = change.max(difference(new, old));
         }
+        let before = &state.overhead;
+        change = change
+            .max(difference(&overhead.liquid_shares, &before.liquid_shares))
+            .max((overhead.kelvin - before.kelvin).abs())
+            .max((overhead.vapor - before.vapor).abs());
 
-        let old = state.vapor_mol_s.iter_mut().zip(flows);
-        old.for_each(|(old, new)| *old += TAKEN * (new - *old));
-        state.condenser_w = up * (phases[0][1].j_mol - cold.j_mol);
+        for (j, (old, new)) in state.vapor_mol_s.iter_mut().zip(flows).enumerate() {
+            let step = TAKEN * (new - *old);
+            let fed = if j > self.row { self.feed } else { 0.0 };
+            let least = distillate * (1.0 + LEAST_LIQUID) - fed;
+            *old += step.clamp(-FLOW_STEP[0] * *old, FLOW_STEP[1] * *old);
+            *old = old.max(least).max(LEAST_LIQUID * distillate);
+        }
+        state.condenser_w = up * (phases[0][1].j_mol - overhead.j_mol);
         let bottoms = self.feed - distillate;
-        let leaves = distillate * cold.j_mol + bottoms * phases[last][0].j_mol;
+        let leaves = up * overhead.j_mol - reflux * cold.j_mol + bottoms * phases[last][0].j_mol;
         state.reboiler_w = state.condenser_w + leaves - fed_w;
         state.distillate = distillate;
+        state.overhead = overhead;
         (state.kelvin, state.liquid, state.vapor, state.phases) = (kelvin, liquid, vapor, phases);
         Ok(change)
     }
 
     /// Each substance's balance over all stages, solved from the top down and back up. What rises from a tray is `part * k * x`, and the rest of it is what
     /// came to the tray from below.
-    fn substances(&self, state: &State, part: f64, reflux: f64) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
+    fn substances(&self, state: &State, part: f64) -> (Vec<Vec<f64>>, Vec<Vec<f64>>) {
         let last = self.pascal.len() - 1;
+        // In proportion to the vapor that rises in this turn, so that no substance is asked for more than there is.
+        let up = self.up_kg_s() / dot(&state.vapor[0], self.oils.kg_mol());
+        let reflux = self.reflux(&state.overhead) * state.vapor_mol_s[0] / up;
         let k: Vec<Vec<f64>> = state.phases.iter().map(|[x, y]| ratios(x, y)).collect();
         let mut liquid = state.liquid.clone();
         let mut vapor = state.vapor.clone();
         let fed_vapor = self.split.vapor * self.feed;
         let mut steps = vec![[0.0; 5]; last + 1];
         for i in 0..self.shares.len() {
-            // On each stage x = p + q * (share in the vapor from below). The reflux is the condensed overhead.
-            let (mut p, mut q, mut comes) = (0.0, 1.0, reflux);
+            // On each stage x = p + q * (share in the vapor from below). The reflux is what the condenser makes liquid of the overhead.
+            let wet = state.overhead.liquid_shares[i] / state.vapor[0][i];
+            let (mut p, mut q, mut comes) = (0.0, wet, reflux);
             for (j, step) in steps.iter_mut().enumerate() {
                 let under = state.vapor_mol_s.get(j + 1).copied().unwrap_or(0.0);
                 // What part of the entering vapor comes from below, what the feed brings with it, and all the feed brings.
@@ -443,21 +539,33 @@ impl<'a> Solver<'a> {
     fn products(&self, state: &State) -> [Vec<f64>; 2] {
         let bottoms = self.feed - state.distillate;
         let last = state.liquid.len() - 1;
+        let reflux = self.reflux(&state.overhead);
+        let rises = state.vapor[0]
+            .iter()
+            .map(|y| (state.distillate + reflux) * y);
+        let falls = state.overhead.liquid_shares.iter().map(|x| reflux * x);
         [
-            (state.distillate, &state.vapor[0]),
-            (bottoms, &state.liquid[last]),
+            rises.zip(falls).map(|(up, down)| up - down).collect(),
+            state.liquid[last].iter().map(|x| bottoms * x).collect(),
         ]
-        .map(|(flow, shares)| shares.iter().map(|x| flow * x).collect())
+    }
+
+    fn mean_k(&self, state: &State) -> f64 {
+        f64::midpoint(state.kelvin[0], state.kelvin[self.pascal.len() - 1])
+    }
+
+    /// Of the feed as a liquid, Pa s, at the mean of overhead and bottoms.
+    fn viscosity(&self, state: &State) -> Result<f64, ColumnError> {
+        Ok(self.oils.viscosity(self.mean_k(state), &self.shares)?)
     }
 
     /// The substance that boils hardest of all that go mostly overhead, and the one that boils easiest of the rest.
     fn keys(&self, state: &State) -> Result<Keys, ColumnError> {
         let last = self.pascal.len() - 1;
-        let kelvin = f64::midpoint(state.kelvin[0], state.kelvin[last]);
         let pascal = f64::midpoint(self.pascal[0], self.pascal[last]);
         let k = self
             .oils
-            .ratios(kelvin, pascal, &self.shares, &self.shares)?;
+            .ratios(self.mean_k(state), pascal, &self.shares, &self.shares)?;
         let [overhead, _] = self.products(state);
         let goes_up = |i: &usize| overhead[*i] > 0.5 * self.feed * self.shares[*i];
         let all = 0..k.len();
@@ -475,7 +583,6 @@ impl<'a> Solver<'a> {
             light,
             heavy,
             volatility: k[light] / k[heavy],
-            viscosity_pa_s: self.oils.viscosity(kelvin, &self.shares)?,
         })
     }
 
@@ -488,10 +595,21 @@ impl<'a> Solver<'a> {
             }
         }
         let [distillate_mol_s, bottoms_mol_s] = self.products(&state);
+        let reflux_mol_s = self.reflux(&state.overhead);
+        if let Condenser::At(kelvin) = self.load.condenser {
+            let split = self
+                .oils
+                .split(kelvin, self.condenser_pa, &state.vapor[0])?;
+            if split.vapor > 0.0 {
+                return Err(ColumnError::NothingLeft);
+            }
+        }
         Ok(Settled {
             part,
             keys,
             feed: self.split.clone(),
+            overhead: state.overhead,
+            reflux_mol_s,
             kelvin: state.kelvin,
             pascal: self.pascal.clone(),
             vapor_mol_s: state.vapor_mol_s,

@@ -19,7 +19,7 @@ mod light_column;
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 mod plant;
 
-use forl_flowsheet::light_column::{ColumnError, Efficiency, Load, PART, Trays, run};
+use forl_flowsheet::light_column::{ColumnError, Condenser, Efficiency, Load, PART, Trays, run};
 use forl_flowsheet::network::gas::GasError;
 use forl_flowsheet::network::hydrocarbons::Hydrocarbons;
 use light_column::{Plant, WAYS, ZERO_C, feed, printed, way};
@@ -53,13 +53,14 @@ static PORVOO: LazyLock<Plant> = LazyLock::new(|| {
             feed: read["feed_tray"] as usize,
             top_pa: 1e3 * read["top_pressure"],
             bottom_pa: 1e3 * read["bottom_pressure"],
+            condenser_pa: None,
         },
         feed_mol: mass.iter().zip(oils.kg_mol()).map(|(w, m)| w / m).collect(),
         feed_kg_s: read["feed"] * flow,
         feed_k: read["feed_temperature"] + ZERO_C,
         distillate_kg_s: read["distillate"] * flow,
         reflux_kg_s: read["reflux"] * flow,
-        reflux_k: read["reflux_temperature"] + ZERO_C,
+        condenser: Condenser::At(read["reflux_temperature"] + ZERO_C),
         thermometers: thermometers.map(|(q, row)| (q, row, read[q])).to_vec(),
         printed: read,
         names,
@@ -182,6 +183,7 @@ fn small<'a>(oils: &'a Hydrocarbons, reflux_kg_s: f64) -> (Trays, Load<'a>) {
         feed: 6,
         top_pa: 5e5,
         bottom_pa: 5.2e5,
+        condenser_pa: None,
     };
     let load = Load {
         feed_kg_s: 10.0,
@@ -190,7 +192,7 @@ fn small<'a>(oils: &'a Hydrocarbons, reflux_kg_s: f64) -> (Trays, Load<'a>) {
         feed_pa: None,
         distillate_kg_s: 5.0,
         reflux_kg_s,
-        reflux_k: 310.0,
+        condenser: Condenser::At(310.0),
     };
     assert_eq!(oils.kg_mol().len(), load.feed_shares.len());
     (trays, load)
@@ -220,10 +222,49 @@ fn more_trays_more_reflux_and_better_trays_part_better() {
     assert!(lost(&taller, &load, 0.7) < base);
     // A colder reflux condenses vapor on the highest tray, so it works like more reflux.
     let colder = Load {
-        reflux_k: 290.0,
+        condenser: Condenser::At(290.0),
         ..load
     };
     assert!(lost(&trays, &colder, 0.7) < base);
+}
+
+/// The more vapor a condenser leaves, the warmer it is. One that leaves none is a condenser of which the temperature is known.
+#[test]
+fn a_condenser_may_leave_vapor() {
+    let oils = butanes();
+    let (trays, load) = small(&oils, 8.0);
+    let given = Efficiency::Given(0.8);
+    let kg_s = |moles: &[f64]| -> f64 { moles.iter().zip(oils.kg_mol()).map(|(n, m)| n * m).sum() };
+    let run = |condenser| run(&oils, &trays, &Load { condenser, ..load }, given);
+    let mut kelvin = Vec::new();
+    for left in [0.0, 0.1, 1.0, 5.0] {
+        let column = run(Condenser::Leaves(left)).unwrap();
+        let up = column.vapor_mol_s[0] * column.overhead.vapor;
+        let vapor: Vec<f64> = column
+            .overhead
+            .vapor_shares
+            .iter()
+            .map(|y| up * y)
+            .collect();
+        assert!(
+            (kg_s(&vapor) - left).abs() < 1e-8,
+            "{left}: {}",
+            kg_s(&vapor)
+        );
+        assert!((kg_s(&column.distillate_mol_s) - load.distillate_kg_s).abs() < 1e-8);
+        kelvin.push(column.overhead.kelvin);
+    }
+    assert!(kelvin.is_sorted_by(|a, b| a < b), "{kelvin:?}");
+    let boils = run(Condenser::Leaves(0.0)).unwrap();
+    let below = run(Condenser::At(kelvin[0] - 1e-5)).unwrap();
+    for (one, other) in boils.kelvin.iter().zip(&below.kelvin) {
+        assert!((one - other).abs() < 1e-4, "{one} and {other}");
+    }
+    assert!((boils.reboiler_w / below.reboiler_w - 1.0).abs() < 1e-6);
+    assert_eq!(
+        run(Condenser::At(kelvin[1])).unwrap_err(),
+        ColumnError::NothingLeft
+    );
 }
 
 #[test]
@@ -278,6 +319,20 @@ fn what_a_column_cannot_do_is_refused() {
                 ..load
             },
         ),
+        (
+            trays,
+            Load {
+                condenser: Condenser::Leaves(5.1),
+                ..load
+            },
+        ),
+        (
+            trays,
+            Load {
+                condenser: Condenser::Leaves(f64::NAN),
+                ..load
+            },
+        ),
     ] {
         let error = refused(&trays, &load, given);
         assert_eq!(error, ColumnError::InvalidOperation);
@@ -311,7 +366,7 @@ fn what_a_column_cannot_do_is_refused() {
             ..load
         },
         Load {
-            reflux_k: 200.0,
+            condenser: Condenser::At(200.0),
             ..load
         },
     ] {

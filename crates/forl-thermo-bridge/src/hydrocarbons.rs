@@ -5,11 +5,13 @@
 //! VDI Heat Atlas (2010). All stand in the Python package `chemicals` 1.5.2. No substance is fitted to another, so every interaction coefficient is zero.
 //!
 //! From 1 to 20 bar the equation gives the vapor pressures that McGarry's Wagner equations and Landolt-Börnstein's Antoine equations fit to
-//! measurements within 1.4%, with two exceptions: trans-1,3-dimethylcyclopentane, whose critical data are a copy of its 1,2 isomer's, by 3.8% at 1 bar, and
-//! n-propylcyclopentane, by 3.3% at 5 bar and 10% at 20 bar. The heats of vaporization of 25 substances agree with the CRC Handbook's within 2%.
+//! measurements within 1.4%, with three exceptions: trans-1,3-dimethylcyclopentane, whose critical data are a copy of its 1,2 isomer's, by 3.8% at 1 bar,
+//! n-propylcyclopentane, by 3.3% at 5 bar and 10% at 20 bar, and 1,2,4-trimethylbenzene, by 2.5% at 20 bar. The heats of vaporization of 29 substances
+//! agree with the CRC Handbook's within 2%.
 //! `scripts/plant/light_column_reference.py --pure` repeats this.
 //!
-//! Water, hydrogen, gases lighter than propane and anything that boils above n-undecane are not in here.
+//! Hydrogen and methane are here for what they do in a vapor and dissolved in a liquid. Both are far above their critical temperatures in all of this
+//! range, so no vapor pressure holds them. Water and anything that boils above 197 °C are not in here.
 
 use crate::gas::GasError;
 use crate::moist_air::{root, within};
@@ -58,7 +60,57 @@ struct Record {
 const HEPTANE: [f64; 5] = [2.960_02, 0.247_15, 553.942, 62.172, 0.000_014_24];
 const METHYLCYCLOHEXANE: [f64; 5] = [-0.746_19, 6.010_59, 429.985, -152.623, 0.000_346_47];
 const OCTANE: [f64; 5] = [2.870_88, 0.354_83, 577.534, 48.983, 0.000_017_22];
-const RECORDS: [Record; 28] = [
+/// Hydrogen is no liquid at any temperature that this module covers.
+const NO_LIQUID: [f64; 5] = [0.0; 5];
+const RECORDS: [Record; 37] = [
+    Record {
+        name: "hydrogen",
+        atoms: [0.0, 2.0],
+        critical: [33.18, 1_313_000.0, -0.215],
+        heat: [
+            4.7,
+            2_311_000.0,
+            1_150.0,
+            -10.157,
+            11.235,
+            -1_640_000.0,
+            39.0,
+            41.0,
+        ],
+        viscosity: NO_LIQUID,
+    },
+    Record {
+        name: "methane",
+        atoms: [1.0, 4.0],
+        critical: [190.56, 4_599_000.0, 0.012],
+        heat: [
+            4.0,
+            22_350_000.0,
+            2_018.0,
+            32.767,
+            -31.098,
+            1_346_090_000.0,
+            1_229.0,
+            473.0,
+        ],
+        viscosity: [2.313_65, 0.668_03, 200.211, -19.178, 0.000_010_39],
+    },
+    Record {
+        name: "ethane",
+        atoms: [2.0, 6.0],
+        critical: [305.32, 4_872_000.0, 0.1],
+        heat: [
+            4.0,
+            1_425_000.0,
+            698.0,
+            30.552,
+            -18.331,
+            28_980_000.0,
+            325.0,
+            199.0,
+        ],
+        viscosity: [2.435_91, 0.097_1, 309.734, 33.467, 0.000_015_54],
+    },
     Record {
         name: "propane",
         atoms: [3.0, 8.0],
@@ -138,6 +190,22 @@ const RECORDS: [Record; 28] = [
             123.0,
         ],
         viscosity: [2.803_31, 0.250_74, 474.455, 32.856, 0.000_016_53],
+    },
+    Record {
+        name: "cyclopentane",
+        atoms: [5.0, 10.0],
+        critical: [511.7, 4_510_000.0, 0.195],
+        heat: [
+            4.0,
+            466_000.0,
+            391.0,
+            54.533,
+            -16.805,
+            5_260_000.0,
+            199.0,
+            154.0,
+        ],
+        viscosity: [0.873_41, 38.244_51, 488.485, -1_832.85, 0.000_059_95],
     },
     Record {
         name: "2,2-dimethylbutane",
@@ -444,6 +512,38 @@ const RECORDS: [Record; 28] = [
         viscosity: [-0.106_99, 1.303_24, 655.283, -17.596, 0.000_154_05],
     },
     Record {
+        name: "ethylbenzene",
+        atoms: [8.0, 10.0],
+        critical: [617.15, 3_609_000.0, 0.304],
+        heat: [
+            4.0,
+            195_000.0,
+            206.0,
+            42.4,
+            19.967,
+            -45_270_000.0,
+            222.0,
+            62.0,
+        ],
+        viscosity: [1.624_69, 0.792_36, 745.185, -16.276, 0.000_028_99],
+    },
+    Record {
+        name: "p-xylene",
+        atoms: [8.0, 10.0],
+        critical: [616.2, 3_511_000.0, 0.322],
+        heat: [
+            4.0,
+            115_000.0,
+            177.0,
+            53.172,
+            1.821,
+            -33_950_000.0,
+            266.0,
+            56.0,
+        ],
+        viscosity: [0.807_2, 1.376_88, 638.213, -40.858, 0.000_067_87],
+    },
+    Record {
         name: "m-xylene",
         atoms: [8.0, 10.0],
         critical: [617.0, 3_541_000.0, 0.327],
@@ -458,6 +558,54 @@ const RECORDS: [Record; 28] = [
             58.0,
         ],
         viscosity: [0.835_92, 1.331_99, 637.761, -46.156, 0.000_068_47],
+    },
+    Record {
+        name: "o-xylene",
+        atoms: [8.0, 10.0],
+        critical: [630.3, 3_732_000.0, 0.31],
+        heat: [
+            4.0,
+            443_000.0,
+            267.0,
+            61.872,
+            -11.899,
+            -12_380_000.0,
+            274.0,
+            71.0,
+        ],
+        viscosity: [1.884_79, 0.236_39, 1_377.129, 22.892, 0.000_009_03],
+    },
+    Record {
+        name: "1,2,4-trimethylbenzene",
+        atoms: [9.0, 12.0],
+        critical: [649.1, 3_230_000.0, 0.379],
+        heat: [
+            4.0,
+            274_000.0,
+            196.0,
+            59.851,
+            8.181,
+            -51_810_000.0,
+            272.0,
+            50.0,
+        ],
+        viscosity: [1.533_46, 1.543_07, 674.26, -51.363, 0.000_033_57],
+    },
+    Record {
+        name: "1,2,4,5-tetramethylbenzene",
+        atoms: [10.0, 14.0],
+        critical: [676.0, 2_900_000.0, 0.422],
+        heat: [
+            4.0,
+            966_000.0,
+            261.0,
+            149.413,
+            -141.036,
+            376_300_000.0,
+            468.0,
+            56.0,
+        ],
+        viscosity: [0.994_13, 2.503_37, 681.125, -109.874, 0.000_043_5],
     },
     Record {
         name: "n-nonane",
@@ -804,6 +952,58 @@ impl Hydrocarbons {
             vapor_shares: both.vapor_mole_fractions().to_vec(),
             j_mol: self.ideal(kelvin, &whole) + departure,
         })
+    }
+
+    /// A mixture that is as cold as it must be for this part of its weight to be vapor. With none, it is a liquid that begins to boil. The search begins
+    /// at `near`, or where the mixture as a vapor begins to condense.
+    pub fn holding(
+        &self,
+        kg_kg: f64,
+        pascal: f64,
+        shares: &[f64],
+        near: Option<&Split>,
+    ) -> Result<Split, GasError> {
+        within("vapor_kg_kg", kg_kg, [0.0, 1.0])?;
+        let all = sum(shares);
+        let shares: Vec<f64> = shares.iter().map(|x| x / all).collect();
+        let kg_mol = |shares: &[f64]| mean(shares, self.kg_mol.iter().copied());
+        let mut now = if let Some(near) = near {
+            near.clone()
+        } else {
+            let (kelvin, liquid_shares) = self.condenses(pascal, &shares)?;
+            Split {
+                kelvin,
+                vapor: 1.0,
+                liquid_shares,
+                vapor_shares: shares.clone(),
+                j_mol: 0.0,
+            }
+        };
+        for _ in 0..STEPS {
+            let below = self.phase(now.kelvin, pascal, &now.liquid_shares, Side::Liquid)?;
+            let above = self.phase(now.kelvin, pascal, &now.vapor_shares, Side::Vapor)?;
+            let vapor = (kg_kg * kg_mol(&shares) / kg_mol(&now.vapor_shares)).min(1.0);
+            let k = ratios(&below, &above);
+            let liquid = shares.iter().zip(&k);
+            let liquid: Vec<f64> = liquid.map(|(z, k)| z / (1.0 + vapor * (k - 1.0))).collect();
+            let gas: Vec<f64> = liquid.iter().zip(&k).map(|(x, k)| x * k).collect();
+            let (wet, dry) = (sum(&liquid), sum(&gas));
+            let miss = det::ln(dry / wet);
+            let settled = miss.abs() < TOLERANCE && (vapor - now.vapor).abs() < TOLERANCE;
+            now.vapor = vapor;
+            now.liquid_shares = liquid.iter().map(|x| x / wet).collect();
+            now.vapor_shares = gas.iter().map(|y| y / dry).collect();
+            if settled {
+                if above.compressibility - below.compressibility < ONE_PHASE {
+                    break;
+                }
+                now.j_mol = (1.0 - vapor) * below.j_mol + vapor * above.j_mol;
+                return Ok(now);
+            }
+            let step = (-miss / RISE).clamp(-LONGEST_STEP_K, LONGEST_STEP_K);
+            now.kelvin = (now.kelvin + step).clamp(RANGE_K[0], RANGE_K[1]);
+        }
+        Err(GasError::NoConvergence { iterations: STEPS })
     }
 
     /// What becomes of a mixture that loses pressure in a valve and keeps its heat.

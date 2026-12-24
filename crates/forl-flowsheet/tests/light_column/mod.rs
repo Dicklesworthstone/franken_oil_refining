@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 
 use crate::plant;
-use forl_flowsheet::light_column::{Efficiency, Load, Settled, Trays, run};
+use forl_flowsheet::light_column::{Condenser, Efficiency, Load, Settled, Trays, run};
 use forl_flowsheet::network::hydrocarbons::{Hydrocarbons, Side};
 use std::collections::HashMap;
 
@@ -32,7 +32,7 @@ pub struct Plant {
     pub feed_k: f64,
     pub distillate_kg_s: f64,
     pub reflux_kg_s: f64,
-    pub reflux_k: f64,
+    pub condenser: Condenser,
     /// Posted name, row from the top, and what was measured, °C.
     pub thermometers: Vec<(&'static str, usize, f64)>,
     pub printed: HashMap<&'static str, f64>,
@@ -70,7 +70,7 @@ impl Plant {
             feed_pa,
             distillate_kg_s: self.distillate_kg_s,
             reflux_kg_s: self.reflux_kg_s,
-            reflux_k: self.reflux_k,
+            condenser: self.condenser,
         }
     }
 
@@ -258,7 +258,12 @@ impl Plant {
         let feed_row = self.trays.count - self.trays.feed;
         let distillate: f64 = column.distillate_mol_s.iter().sum();
         let all = distillate + column.bottoms_mol_s.iter().sum::<f64>();
-        let reflux = distillate * self.reflux_kg_s / self.distillate_kg_s;
+        let (reflux, overhead) = (column.reflux_mol_s, &column.overhead);
+        assert!(
+            (reflux * dot(&overhead.liquid_shares, self.oils.kg_mol()) / self.reflux_kg_s - 1.0)
+                .abs()
+                < 1e-9
+        );
         let whole: f64 = self.feed_mol.iter().sum();
         let shares = |j: usize, side: Side| match side {
             Side::Liquid => &column.liquid[j],
@@ -270,18 +275,17 @@ impl Plant {
                 .phase(column.kelvin[j], column.pascal[j], shares(j, side), side);
             phase.unwrap().j_mol
         };
-        let cold = self.oils.phase(
-            self.reflux_k,
-            column.pascal[0],
-            &column.vapor[0],
-            Side::Liquid,
-        );
-        let cold = cold.unwrap().j_mol;
+        let condenser_pa = self.trays.condenser_pa.unwrap_or(column.pascal[0]);
+        let behind = |shares: &[f64], side| {
+            let phase = self.oils.phase(overhead.kelvin, condenser_pa, shares, side);
+            phase.unwrap().j_mol
+        };
+        let cold = behind(&overhead.liquid_shares, Side::Liquid);
         for j in 0..=last {
             let fed = if j == feed_row { all } else { 0.0 };
             for (i, name) in self.names.iter().enumerate() {
                 let share = |j: usize, side: Side| shares(j, side)[i];
-                let [comes, goes] = self.stage(column, j, reflux, column.vapor[0][i], share);
+                let [comes, goes] = self.stage(column, j, reflux, overhead.liquid_shares[i], share);
                 let comes = comes + fed * self.feed_mol[i] / whole;
                 assert!(
                     (comes - goes).abs() < 1e-8 * all,
@@ -296,9 +300,39 @@ impl Plant {
                 "stage {j}: {comes} and {goes} W"
             );
         }
-        let cooled = column.vapor_mol_s[0] * (j_mol(0, Side::Vapor) - cold);
+        // The condenser parts the overhead into vapor and liquid, and what is not reflux leaves.
+        let up = column.vapor_mol_s[0];
+        for (i, name) in self.names.iter().enumerate() {
+            let parted = (1.0 - overhead.vapor) * overhead.liquid_shares[i]
+                + overhead.vapor * overhead.vapor_shares[i];
+            assert!(
+                (parted - column.vapor[0][i]).abs() < 1e-9,
+                "{name}: {parted}"
+            );
+            let leaves = up * column.vapor[0][i] - reflux * overhead.liquid_shares[i];
+            assert!(
+                (leaves - column.distillate_mol_s[i]).abs() < 1e-8 * all,
+                "{name}: {leaves}"
+            );
+        }
+        let mut left = (1.0 - overhead.vapor) * cold;
+        if overhead.vapor > 0.0 {
+            left += overhead.vapor * behind(&overhead.vapor_shares, Side::Vapor);
+        }
+        let cooled = up * (j_mol(0, Side::Vapor) - left);
         assert!((cooled / column.condenser_w - 1.0).abs() < 1e-8);
+        let bottoms = column.bottoms_mol_s.iter().sum::<f64>() * j_mol(last, Side::Liquid);
+        let goes = up * left - reflux * cold + bottoms + column.condenser_w;
+        let comes = all * column.feed.j_mol + column.reboiler_w;
+        assert!(
+            (goes - comes).abs() < 1e-8 * column.reboiler_w,
+            "{goes} and {comes} W"
+        );
     }
+}
+
+fn dot(a: &[f64], b: &[f64]) -> f64 {
+    a.iter().zip(b).map(|(a, b)| a * b).sum()
 }
 
 pub fn way(column: &Settled) -> Way {
