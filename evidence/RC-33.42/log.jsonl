@@ -1,0 +1,192 @@
+{"ts": "2026-12-24T00:09:40+00:00", "step": 1, "check": "second", "ok": true, "seconds": 8.6}
+{"ts": "2026-12-24T00:09:48+00:00", "step": 2, "check": "score", "ok": true, "seconds": 8.6}
+{"ts": "2026-12-24T00:09:55+00:00", "step": 3, "check": "test", "ok": true, "seconds": 6.9}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "overhead_temperature", "printed": 74.9, "forecast": 74.910504, "second": 74.910504, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "tray_34_temperature", "printed": 85.6, "forecast": 93.602826, "second": 93.602826, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "tray_31_temperature", "printed": 87.4, "forecast": 96.888604, "second": 96.888604, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "tray_4_temperature", "printed": 125.3, "forecast": 127.507468, "second": 127.507468, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_temperature", "printed": 139.8, "forecast": 137.881568, "second": 137.881568, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms", "printed": 214071.0, "forecast": 214071.0, "second": 214071.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_isobutane", "printed": 0.013, "forecast": 0.012204, "second": 0.012204, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-butane", "printed": 1.56, "forecast": 1.562175, "second": 1.562175, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_isopentane", "printed": 18.738, "forecast": 18.759126, "second": 18.759126, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-pentane", "printed": 24.345, "forecast": 24.306587, "second": 24.306587, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_2,2-dimethylbutane", "printed": 0.425, "forecast": 0.398811, "second": 0.398811, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_2,3-dimethylbutane", "printed": 4.634, "forecast": 3.634264, "second": 3.634264, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_2-methylpentane", "printed": 12.161, "forecast": 9.764402, "second": 9.764402, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_3-methylpentane", "printed": 6.825, "forecast": 5.37246, "second": 5.37246, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-hexane", "printed": 15.602, "forecast": 13.080021, "second": 13.080021, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_methylcyclopentane", "printed": 8.302, "forecast": 8.405598, "second": 8.405598, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_benzene", "printed": 2.961, "forecast": 2.556314, "second": 2.556314, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_cyclohexane", "printed": 3.821, "forecast": 6.120303, "second": 6.120303, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_2-methylhexane", "printed": 0.255, "forecast": 2.203992, "second": 2.203992, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_trans-1,2-dimethylcyclopentane", "printed": 0.154, "forecast": 1.669161, "second": 1.669161, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_3-methylhexane", "printed": 0.088, "forecast": 1.176305, "second": 1.176305, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-heptane", "printed": 0.029, "forecast": 0.532221, "second": 0.532221, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_methylcyclohexane", "printed": 0.029, "forecast": 0.402171, "second": 0.402171, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_toluene", "printed": 0.011, "forecast": 0.04232, "second": 0.04232, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_2-methylheptane", "printed": 0.011, "forecast": 0.001428, "second": 0.001428, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-octane", "printed": 0.008, "forecast": 0.000109, "second": 0.000109, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-propylcyclopentane", "printed": 0.013, "forecast": 2e-05, "second": 2e-05, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_m-xylene", "printed": 0.01, "forecast": 7e-06, "second": 7e-06, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-nonane", "printed": 0.007, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-decane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "distillate_n-undecane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_isobutane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-butane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_isopentane", "printed": 0.009, "forecast": 0.002383, "second": 0.002383, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-pentane", "printed": 0.019, "forecast": 0.03072, "second": 0.03072, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_2,2-dimethylbutane", "printed": 0.006, "forecast": 0.014542, "second": 0.014542, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_2,3-dimethylbutane", "printed": 0.006, "forecast": 0.332336, "second": 0.332336, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_2-methylpentane", "printed": 0.202, "forecast": 0.983522, "second": 0.983522, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_3-methylpentane", "printed": 0.255, "forecast": 0.728412, "second": 0.728412, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-hexane", "printed": 1.701, "forecast": 2.522822, "second": 2.522822, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_methylcyclopentane", "printed": 2.151, "forecast": 2.117143, "second": 2.117143, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_benzene", "printed": 0.653, "forecast": 0.785742, "second": 0.785742, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_cyclohexane", "printed": 3.432, "forecast": 2.681628, "second": 2.681628, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_2-methylhexane", "printed": 3.331, "forecast": 2.695779, "second": 2.695779, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_trans-1,2-dimethylcyclopentane", "printed": 4.063, "forecast": 3.568813, "second": 3.568813, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_3-methylhexane", "printed": 2.471, "forecast": 2.115871, "second": 2.115871, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-heptane", "printed": 5.848, "forecast": 5.684182, "second": 5.684182, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_methylcyclohexane", "printed": 8.995, "forecast": 8.872827, "second": 8.872827, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_toluene", "printed": 8.114, "forecast": 8.104433, "second": 8.104433, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_2-methylheptane", "printed": 7.619, "forecast": 7.621889, "second": 7.621889, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-octane", "printed": 8.455, "forecast": 8.45761, "second": 8.45761, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-propylcyclopentane", "printed": 6.375, "forecast": 6.378694, "second": 6.378694, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_m-xylene", "printed": 11.039, "forecast": 11.041739, "second": 11.041739, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-nonane", "printed": 8.671, "forecast": 8.672434, "second": 8.672434, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-decane", "printed": 16.099, "forecast": 16.098562, "second": 16.098562, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "column", "quantity": "bottoms_n-undecane", "printed": 0.488, "forecast": 0.487916, "second": 0.487916, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "overhead_temperature", "printed": 74.9, "forecast": 73.570484, "second": 73.570484, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "tray_34_temperature", "printed": 85.6, "forecast": 83.624712, "second": 83.624712, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "tray_31_temperature", "printed": 87.4, "forecast": 88.651827, "second": 88.651827, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "tray_4_temperature", "printed": 125.3, "forecast": 133.895854, "second": 133.895854, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_temperature", "printed": 139.8, "forecast": 140.598673, "second": 140.598673, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms", "printed": 214071.0, "forecast": 214071.0, "second": 214071.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_isobutane", "printed": 0.013, "forecast": 0.012204, "second": 0.012204, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-butane", "printed": 1.56, "forecast": 1.562175, "second": 1.562175, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_isopentane", "printed": 18.738, "forecast": 18.766439, "second": 18.766439, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-pentane", "printed": 24.345, "forecast": 24.400846, "second": 24.400846, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_2,2-dimethylbutane", "printed": 0.425, "forecast": 0.44343, "second": 0.44343, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_2,3-dimethylbutane", "printed": 4.634, "forecast": 4.653979, "second": 4.653979, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_2-methylpentane", "printed": 12.161, "forecast": 12.78217, "second": 12.78217, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_3-methylpentane", "printed": 6.825, "forecast": 7.607466, "second": 7.607466, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-hexane", "printed": 15.602, "forecast": 20.820862, "second": 20.820862, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_methylcyclopentane", "printed": 8.302, "forecast": 8.950428, "second": 8.950428, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_benzene", "printed": 2.961, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_cyclohexane", "printed": 3.821, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_2-methylhexane", "printed": 0.255, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_trans-1,2-dimethylcyclopentane", "printed": 0.154, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_3-methylhexane", "printed": 0.088, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-heptane", "printed": 0.029, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_methylcyclohexane", "printed": 0.029, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_toluene", "printed": 0.011, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_2-methylheptane", "printed": 0.011, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-octane", "printed": 0.008, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-propylcyclopentane", "printed": 0.013, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_m-xylene", "printed": 0.01, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-nonane", "printed": 0.007, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-decane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "distillate_n-undecane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_isobutane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-butane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_isopentane", "printed": 0.009, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-pentane", "printed": 0.019, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_2,2-dimethylbutane", "printed": 0.006, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_2,3-dimethylbutane", "printed": 0.006, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_2-methylpentane", "printed": 0.202, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_3-methylpentane", "printed": 0.255, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-hexane", "printed": 1.701, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_methylcyclopentane", "printed": 2.151, "forecast": 1.939577, "second": 1.939577, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_benzene", "printed": 0.653, "forecast": 1.618872, "second": 1.618872, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_cyclohexane", "printed": 3.432, "forecast": 4.6763, "second": 4.6763, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_2-methylhexane", "printed": 3.331, "forecast": 3.414083, "second": 3.414083, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_trans-1,2-dimethylcyclopentane", "printed": 4.063, "forecast": 4.11281, "second": 4.11281, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_3-methylhexane", "printed": 2.471, "forecast": 2.499241, "second": 2.499241, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-heptane", "printed": 5.848, "forecast": 5.857639, "second": 5.857639, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_methylcyclohexane", "printed": 8.995, "forecast": 9.003898, "second": 9.003898, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_toluene", "printed": 8.114, "forecast": 8.118226, "second": 8.118226, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_2-methylheptane", "printed": 7.619, "forecast": 7.622355, "second": 7.622355, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-octane", "printed": 8.455, "forecast": 8.457645, "second": 8.457645, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-propylcyclopentane", "printed": 6.375, "forecast": 6.378701, "second": 6.378701, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_m-xylene", "printed": 11.039, "forecast": 11.041741, "second": 11.041741, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-nonane", "printed": 8.671, "forecast": 8.672434, "second": 8.672434, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-decane", "printed": 16.099, "forecast": 16.098562, "second": 16.098562, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "sharp_cut", "quantity": "bottoms_n-undecane", "printed": 0.488, "forecast": 0.487916, "second": 0.487916, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "overhead_temperature", "printed": 74.9, "forecast": 73.66298, "second": 73.66298, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "tray_34_temperature", "printed": 85.6, "forecast": 83.693039, "second": 83.693039, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "tray_31_temperature", "printed": 87.4, "forecast": 88.708069, "second": 88.708069, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "tray_4_temperature", "printed": 125.3, "forecast": 133.843334, "second": 133.843334, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_temperature", "printed": 139.8, "forecast": 140.53004, "second": 140.53004, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms", "printed": 214071.0, "forecast": 214071.0, "second": 214071.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_isobutane", "printed": 0.013, "forecast": 0.012204, "second": 0.012204, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-butane", "printed": 1.56, "forecast": 1.562175, "second": 1.562175, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_isopentane", "printed": 18.738, "forecast": 18.766439, "second": 18.766439, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-pentane", "printed": 24.345, "forecast": 24.400846, "second": 24.400846, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_2,2-dimethylbutane", "printed": 0.425, "forecast": 0.44343, "second": 0.44343, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_2,3-dimethylbutane", "printed": 4.634, "forecast": 4.65366, "second": 4.65366, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_2-methylpentane", "printed": 12.161, "forecast": 12.780097, "second": 12.780097, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_3-methylpentane", "printed": 6.825, "forecast": 7.593108, "second": 7.593108, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-hexane", "printed": 15.602, "forecast": 19.675835, "second": 19.675835, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_methylcyclopentane", "printed": 8.302, "forecast": 9.065362, "second": 9.065362, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_benzene", "printed": 2.961, "forecast": 0.942835, "second": 0.942835, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_cyclohexane", "printed": 3.821, "forecast": 0.103919, "second": 0.103919, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_2-methylhexane", "printed": 0.255, "forecast": 6.8e-05, "second": 6.8e-05, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_trans-1,2-dimethylcyclopentane", "printed": 0.154, "forecast": 1.1e-05, "second": 1.1e-05, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_3-methylhexane", "printed": 0.088, "forecast": 1.1e-05, "second": 1.1e-05, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-heptane", "printed": 0.029, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_methylcyclohexane", "printed": 0.029, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_toluene", "printed": 0.011, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_2-methylheptane", "printed": 0.011, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-octane", "printed": 0.008, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-propylcyclopentane", "printed": 0.013, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_m-xylene", "printed": 0.01, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-nonane", "printed": 0.007, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-decane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "distillate_n-undecane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_isobutane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-butane", "printed": 0.0, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_isopentane", "printed": 0.009, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-pentane", "printed": 0.019, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_2,2-dimethylbutane", "printed": 0.006, "forecast": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_2,3-dimethylbutane", "printed": 0.006, "forecast": 0.000104, "second": 0.000104, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_2-methylpentane", "printed": 0.202, "forecast": 0.000676, "second": 0.000676, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_3-methylpentane", "printed": 0.255, "forecast": 0.004679, "second": 0.004679, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-hexane", "printed": 1.701, "forecast": 0.373176, "second": 0.373176, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_methylcyclopentane", "printed": 2.151, "forecast": 1.902119, "second": 1.902119, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_benzene", "printed": 0.653, "forecast": 1.311592, "second": 1.311592, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_cyclohexane", "printed": 3.432, "forecast": 4.642431, "second": 4.642431, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_2-methylhexane", "printed": 3.331, "forecast": 3.414061, "second": 3.414061, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_trans-1,2-dimethylcyclopentane", "printed": 4.063, "forecast": 4.112807, "second": 4.112807, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_3-methylhexane", "printed": 2.471, "forecast": 2.499238, "second": 2.499238, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-heptane", "printed": 5.848, "forecast": 5.857638, "second": 5.857638, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_methylcyclohexane", "printed": 8.995, "forecast": 9.003898, "second": 9.003898, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_toluene", "printed": 8.114, "forecast": 8.118226, "second": 8.118226, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_2-methylheptane", "printed": 7.619, "forecast": 7.622355, "second": 7.622355, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-octane", "printed": 8.455, "forecast": 8.457645, "second": 8.457645, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-propylcyclopentane", "printed": 6.375, "forecast": 6.378701, "second": 6.378701, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_m-xylene", "printed": 11.039, "forecast": 11.041741, "second": 11.041741, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-nonane", "printed": 8.671, "forecast": 8.672434, "second": 8.672434, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-decane", "printed": 16.099, "forecast": 16.098562, "second": 16.098562, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "case": "dehexanizer/porvoo", "way": "fenske", "quantity": "bottoms_n-undecane", "printed": 0.488, "forecast": 0.487916, "second": 0.487916, "ok": true}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "valve_400_kpa_temperatures_k", "value": 0.9564}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "valve_400_kpa_distillate_kg_in_100", "value": 1.4355}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "valve_1000_kpa_temperatures_k", "value": 0.9573}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "valve_1000_kpa_distillate_kg_in_100", "value": 1.4452}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "reboiler_mw", "value": 9.085}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "valve_reboiler_mw", "value": 17.775}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "most_apart", "value": 5e-07}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "column_temperatures_k", "value": 5.7032}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "column_distillate_kg_in_100", "value": 7.8874}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "column_bottoms_kg_in_100", "value": 2.5705}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "sharp_cut_temperatures_k", "value": 4.0438}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "sharp_cut_distillate_kg_in_100", "value": 7.3968}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "sharp_cut_bottoms_kg_in_100", "value": 2.4089}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "fenske_temperatures_k", "value": 4.01}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "fenske_distillate_kg_in_100", "value": 6.35}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "fenske_bottoms_kg_in_100", "value": 2.0678}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "counts_held", "value": 0.0}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "efficiency_0.5_temperatures_k", "value": 5.2138}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "efficiency_0.65_temperatures_k", "value": 5.626}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "efficiency_0.8_temperatures_k", "value": 5.9681}
+{"ts": "2026-12-24T00:09:55+00:00", "verdict": "efficiency_1_temperatures_k", "value": 6.3}

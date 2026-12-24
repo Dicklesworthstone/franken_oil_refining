@@ -1,0 +1,17 @@
+# command: cargo test -p forl-thermo-bridge --test hydrocarbons
+# revision: f4f2a729dd7f4c402c15cc44eb69c9a309ab7485; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.07s
+     Running tests/hydrocarbons.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/26dd8649aaad22c2/out/hydrocarbons-26dd8649aaad22c2)
+
+running 7 tests
+test a_mixture_splits_into_phases_that_are_in_balance ... ok
+test a_valve_keeps_the_heat ... ok
+test forl_and_python_agree ... ok
+test heats_of_vaporization_are_the_handbooks_within_two_percent ... ok
+test oconnells_number_is_the_printed_one ... ok
+test the_equation_boils_where_measured_curves_say ... ok
+test what_lies_outside_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
