@@ -10,7 +10,7 @@
 //! difference between what leaves and what enters.
 //!
 //! - Gases: FrankenSim's 53 species ([`GasData::record`]), the naphtha lumps ([`crate::naphtha`]), hydrogen sulfide, sulfur
-//!   dioxide and propylene. FrankenSim's gas data lack the last three.
+//!   dioxide, propylene, isobutane, three butenes and 1-pentene. FrankenSim's gas data lack all from hydrogen sulfide on.
 //! - Graphite, for coke.
 //! - Liquids: water, benzene, toluene, heptane and octane. A lump between or above them continues the step from heptane to
 //!   octane, one CH2 group. A naphthene boils off with the heat of its aromatic.
@@ -103,6 +103,15 @@ impl HeatRecord {
         let mut terms = [0.0, 0.0, level, slope, 0.0, 0.0, 0.0, 0.0];
         terms[7] = -enthalpy_over_r(&terms, STANDARD_K);
         Self::new(Span { range_k, terms }, None)
+    }
+
+    /// The same substance with `joules` more in every mole, at every temperature. For an oil that holds more heat of formation than a law gives it.
+    pub fn raised(mut self, joules: f64) -> Self {
+        let spans = [Some(&mut self.first), self.second.as_mut()];
+        for span in spans.into_iter().flatten() {
+            span.terms[7] += joules / GAS_CONSTANT;
+        }
+        self
     }
 
     pub fn range_k(&self) -> [f64; 2] {
@@ -259,6 +268,96 @@ pub fn propylene() -> HeatRecord {
             ],
         }),
     }
+}
+
+/// Butane gas, 300 to 1000 K (Chen 1975), as the naphtha lumps have it.
+pub fn butane() -> HeatRecord {
+    single([300.0, 1000.0], naphtha::BUTANE)
+}
+
+/// Isobutane gas, 300 to 1000 K (Chen 1975).
+pub fn isobutane() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -3.834469330e5,
+            7.000039640e3,
+            -4.440026900e1,
+            1.746183447e-1,
+            -2.078195348e-4,
+            1.339792433e-7,
+            -3.551681630e-11,
+            -5.034018890e4,
+        ],
+    )
+}
+
+/// Isobutene gas, 300 to 1000 K (TRC 1988).
+pub fn isobutene() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -2.327205032e5,
+            3.941994240e3,
+            -2.224581184e1,
+            1.012790864e-1,
+            -1.073194065e-4,
+            6.454696910e-8,
+            -1.646330345e-11,
+            -2.233766063e4,
+        ],
+    )
+}
+
+/// cis-2-Butene gas, 300 to 1000 K (TRC 1988).
+pub fn cis_2_butene() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -2.773870877e5,
+            5.382384040e3,
+            -3.375188100e1,
+            1.322980623e-1,
+            -1.490975922e-4,
+            9.277722000e-8,
+            -2.408282948e-11,
+            -2.715884347e4,
+        ],
+    )
+}
+
+/// trans-2-Butene gas, 300 to 1000 K (TRC 1988).
+pub fn trans_2_butene() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -3.594644110e5,
+            5.930972080e3,
+            -3.255825290e1,
+            1.254957780e-1,
+            -1.374705365e-4,
+            8.407341350e-8,
+            -2.163047345e-11,
+            -3.113296523e4,
+        ],
+    )
+}
+
+/// 1-Pentene gas, 300 to 1000 K (TRC 1987).
+pub fn pentene() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -5.340548130e5,
+            9.298917380e3,
+            -5.667792450e1,
+            2.123100266e-1,
+            -2.571298290e-4,
+            1.666834304e-7,
+            -4.434080470e-11,
+            -4.790682180e4,
+        ],
+    )
 }
 
 /// Graphite, 300 to 2000 K. The nearest published record to a coke's.

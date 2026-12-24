@@ -15,6 +15,8 @@
 use crate::coker::{Elements, GasPart, gas};
 use forl_unitops::network::published::ModelError;
 
+pub mod heat;
+pub mod kernel;
 pub mod regenerator;
 
 /// In 100 of the sulfur that the feed brings.

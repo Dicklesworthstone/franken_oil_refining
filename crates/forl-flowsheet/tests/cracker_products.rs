@@ -113,7 +113,8 @@ fn moles(stream: &str) -> BTreeMap<String, f64> {
     let start = format!("{stream}_");
     let shares: Vec<(String, f64)> = figures()
         .into_iter()
-        .filter(|f| f.case == PLANT && f.unit == "mol%")
+        // The sheet gives its LPG in "vol. %". It is read as mole percent, like the rest.
+        .filter(|f| f.case == PLANT && ["mol%", "vol%"].contains(&f.unit))
         .filter_map(|f| Some((f.quantity.strip_prefix(&start)?.to_owned(), f.value())))
         .collect();
     let grams = |name: &str| {

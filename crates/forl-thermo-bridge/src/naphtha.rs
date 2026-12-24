@@ -65,7 +65,7 @@ impl Lump {
 }
 
 // Records between 300 and 1000 K.
-const BUTANE: Record = [
+pub(crate) const BUTANE: Record = [
     -3.17587254e5,
     6.17633182e3,
     -3.89156212e1,

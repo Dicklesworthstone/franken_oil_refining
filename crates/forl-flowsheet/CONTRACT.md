@@ -682,9 +682,25 @@ Published numbers only: the gases of GRI-Mech 3.0 through FrankenSim, and NASA's
     cargo test --locked -p forl-flowsheet --test cracker_chimney -- --nocapture
     scripts/e2e/rc_33_cracker_chimney.sh OUT
 
+## A cracker whose coke follows from its own heat (RC-33.60)
+
+`cracker::heat::Balance` finds the coke that closes the first law around a cracker's riser and regenerator, for given yields, temperatures, air and steam. `cracker::kernel::CrackerKernel` makes a unit of the network of it, with oil, air and steam in and gas, gasoline, cycle oils, flue gas,
+condensed steam and the metals out.
+
+- **What it promises.** Every element leaves to the last count, and every reaction is declared to the network's audit. A hotter feed needs less coke, a hotter riser more. The unit answers as `Balance` does.
+- **What it rests on.** `heat::MORE_J_KG`, 440 kJ for each kilogram of cracked oil beyond the law of Channiwala and Parikh. It is fitted to 35 runs of one plant, and its cause is not shown. With it the coke of those runs follows from one another within 2.5 in 100, and a second plant's within 6.3.
+  Without it the coke is 15.6 in 100 off.
+- **What it does not promise.** How much is converted: gas and the gasoline's part of the liquids are inputs, and change with neither riser nor feed. The heat of cracking itself: with the fitted number it lies 24 in 100 above what the plant prints. Level 2.
+- **What it refuses.** Trace components (`TraceInventory`) and ash (`UncharacterizedComponent`). Oxygen in the oil, air that is not air, a feed so hot or a gas so rich in hydrogen that no answer is left: `ModelError::OutsideRange` (106). Too little air: `GasError::OutsideDomain` (106).
+
+Published numbers but for that one: gases from GRI-Mech 3.0 through FrankenSim and from NASA's CEA file, the oils' warming from NBS Miscellaneous Publication 97. `scripts/plant/cracker_unit_reference.py` calculates everything again without FORL's code.
+
+    cargo test --locked -p forl-flowsheet --test cracker_unit -- --nocapture
+    scripts/e2e/rc_33_cracker_unit.sh OUT
+
 ## A refinery that starts from crude (RC-33.51)
 
-`examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54) and a coker behind it (RC-33.57), a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
+`examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54), a coker (RC-33.57) and a cracker (RC-33.60) behind it, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
 changes about them (the reformer's feed and share of catalyst, the hydrotreater's bed, what passes it, its range of sulfur and its hydrogen, and the amine trains), and `Site::published()` is the older refinery, whose
 output has not changed by a byte. `Basis::with_oils` gives the network its heavy cuts, `Basis::with_more` further products that no loop meets, and `run_on` settles the loops for any feeds.
 

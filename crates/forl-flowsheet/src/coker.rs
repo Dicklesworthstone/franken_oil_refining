@@ -83,7 +83,7 @@ pub const GRAVITY: [f64; 2] = [0.738, 0.909];
 pub const NAPHTHA_SULFUR: f64 = 0.111;
 
 /// Hydrogen in an oil that was not cracked, wt%. numbers: published (National Bureau of Standards, Miscellaneous Publication 97, 1929)
-fn hydrogen(gravity: f64) -> f64 {
+pub(crate) fn hydrogen(gravity: f64) -> f64 {
     26.0 - 15.0 * gravity
 }
 

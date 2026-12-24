@@ -3727,13 +3727,13 @@ cracker/pashikanti	naphtha_sulfur	0.06	wt%	measured	pashikanti-2011	206
 cracker/pashikanti	light_cycle_oil_sulfur	0.91	wt%	measured	pashikanti-2011	206
 cracker/pashikanti	bottoms_sulfur	1.96	wt%	measured	pashikanti-2011	206
 cracker/pashikanti	dry_gas_h2s	0.0	mol%	measured	pashikanti-2011	207
-cracker/pashikanti	lpg_c3	13.5	mol%	measured	pashikanti-2011	207
-cracker/pashikanti	lpg_c3=	41.5	mol%	measured	pashikanti-2011	207
-cracker/pashikanti	lpg_nc4	4.7	mol%	measured	pashikanti-2011	207
-cracker/pashikanti	lpg_ic4	18.0	mol%	measured	pashikanti-2011	208
-cracker/pashikanti	lpg_ic4=	12.5	mol%	measured	pashikanti-2011	208
-cracker/pashikanti	lpg_c2-c4=	4.0	mol%	measured	pashikanti-2011	208
-cracker/pashikanti	lpg_t2-c4=	5.7	mol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_c3	13.5	vol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_c3=	41.5	vol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_nc4	4.7	vol%	measured	pashikanti-2011	207
+cracker/pashikanti	lpg_ic4	18.0	vol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_ic4=	12.5	vol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_c2-c4=	4.0	vol%	measured	pashikanti-2011	208
+cracker/pashikanti	lpg_t2-c4=	5.7	vol%	measured	pashikanti-2011	208
 cracker/niper-658-1	feed_hydrogen	12.31	wt%	measured	niper-658	16
 cracker/niper-658-1	feed_sulfur	0.62	wt%	measured	niper-658	16
 cracker/niper-658-4	feed_hydrogen	10.57	wt%	measured	niper-658	16
@@ -3990,3 +3990,9 @@ cracker/healy-hertwig	sulfur_in_liquid	50	% of feed sulfur	measured	epa-sox-1974
 cracker/healy-hertwig	sulfur_in_gas	45	% of feed sulfur	measured	epa-sox-1974	image 60
 cracker/healy-hertwig	sulfur_in_coke	5	% of feed sulfur	measured	epa-sox-1974	image 60
 cracker/pashikanti	bottoms_gravity	1.0	1	measured	pashikanti-2011	206
+cracker/burgas-2018-09	feed_density	0.9105	g/cm3	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-09	feed_density	0.9157	g/cm3	measured	stratiev-2023-rebuild	9
+cracker/burgas-2022-10	feed_density	0.9119	g/cm3	measured	stratiev-2023-rebuild	9
+cracker/pashikanti	naphtha_gravity	0.7	1	measured	pashikanti-2011	206
+cracker/pashikanti	light_cycle_oil_gravity	1.0	1	measured	pashikanti-2011	206
+cracker/us-5770046	naphtha_api	51.4	degAPI	measured	us-5770046	-

@@ -31,9 +31,9 @@ use forl_unitops::network::{
 
 /// Atomic numbers in the order of [`Elements`].
 /// numbers: exact
-const ELEMENTS: [usize; 7] = [6, 1, 16, 7, 8, 28, 23];
+pub(crate) const ELEMENTS: [usize; 7] = [6, 1, 16, 7, 8, 28, 23];
 /// Micromoles in a kilomole.
-const UMOL: f64 = 1e9; // numbers: exact
+pub(crate) const UMOL: f64 = 1e9; // numbers: exact
 
 /// The network's components that a coker makes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -100,19 +100,19 @@ fn yields(o: &CokerOperation) -> Result<CokerYieldsWtPct, ModelError> {
         .map_err(|_| ModelError::InvalidOperation)
 }
 
-/// The network's gases must have the formulas that the unit counts with.
-fn check_formulas(layout: &ComponentLayout, makes: &Makes) -> Result<(), ModelError> {
-    let gases = GASES.iter().map(|gas| [(1, gas.hydrogen), (6, gas.carbon)]);
-    let sulfide = [(1, 2), (16, 1)];
-    let all = makes.gases.iter().zip(gases);
-    for (ix, formula) in all.chain([(&makes.hydrogen_sulfide, sulfide)]) {
-        let slot = layout.slots().iter().find(|slot| slot.0 == *ix);
+/// The network's gases must have the formulas that a unit counts with: atomic numbers that rise, and atoms.
+pub(crate) fn check_formulas(
+    layout: &ComponentLayout,
+    gases: impl IntoIterator<Item = (ComponentIx, [(u8, u16); 2])>,
+) -> Result<(), ModelError> {
+    for (ix, formula) in gases {
+        let slot = layout.slots().iter().find(|slot| slot.0 == ix);
         let Some((_, ComponentKind::DefinedSpecies { atoms, .. })) = slot else {
-            return Err(ModelError::UncharacterizedComponent(*ix));
+            return Err(ModelError::UncharacterizedComponent(ix));
         };
         let held = formula.into_iter().filter(|atom| atom.1 > 0);
         if !held.eq(atoms.iter().copied()) {
-            return Err(ModelError::WrongFormula(*ix));
+            return Err(ModelError::WrongFormula(ix));
         }
     }
     Ok(())
@@ -128,11 +128,11 @@ fn admission(error: AttributedReactionError) -> ModelError {
     }
 }
 
-/// One reaction for each account of the layout but the gas oil's own. What holds other elements than [`ELEMENTS`] has none.
-fn reactions(
+/// One reaction for each account of the layout but those of the oil `through` which all atoms go. What holds other elements than [`ELEMENTS`] has none.
+pub(crate) fn reactions(
     layout: &ComponentLayout,
     card: &UnitCardRef,
-    gas_oil: ComponentIx,
+    through: ComponentIx,
 ) -> Result<AttributedReactionCard, ModelError> {
     let atom = |component, atomic_number| ReactionCoordinate::AttributedElement {
         component,
@@ -152,13 +152,13 @@ fn reactions(
         }
     }
     accounts.sort();
-    let place = |z| accounts.binary_search_by_key(&atom(gas_oil, z), |account| account.0);
+    let place = |z| accounts.binary_search_by_key(&atom(through, z), |account| account.0);
     if place(ELEMENTS[0] as u8).is_err() {
-        return Err(ModelError::UncharacterizedComponent(gas_oil));
+        return Err(ModelError::UncharacterizedComponent(through));
     }
     let mut columns = Vec::with_capacity(accounts.len());
     for (index, (account, formula)) in accounts.iter().enumerate() {
-        if matches!(account, ReactionCoordinate::AttributedElement { component, .. } if *component == gas_oil)
+        if matches!(account, ReactionCoordinate::AttributedElement { component, .. } if *component == through)
         {
             continue;
         }
@@ -199,6 +199,62 @@ fn held(stream: &StreamInventory, account: ReactionCoordinate) -> i64 {
     }
 }
 
+/// How far each reaction went: what its account gained between the inlets and the outlets.
+pub(crate) fn extents(
+    card: &AttributedReactionCard,
+    inlets: &[ProcessStream],
+    outlets: &[ProcessStream],
+) -> Vec<(u32, ReactionExtent)> {
+    let each = card.reactions().iter().map(|reaction| {
+        let account = card.coordinates()[reaction.index as usize];
+        let sum = |streams: &[ProcessStream]| -> i64 {
+            streams.iter().map(|s| held(&s.inventory, account)).sum()
+        };
+        (reaction.index, ReactionExtent(sum(outlets) - sum(inlets)))
+    });
+    each.collect()
+}
+
+/// Grams in a mole of each element.
+pub(crate) fn grams(weights: &AtomicWeights) -> Result<Elements, ModelError> {
+    let mut found = [0.0; 7];
+    for (grams, z) in found.iter_mut().zip(ELEMENTS) {
+        let mut mole = ElementInventory::default();
+        mole.atoms_nmol[z] = 1_000_000_000;
+        *grams = weights.mass_fg(&mole)? as f64 / 1e15; // numbers: exact
+    }
+    Ok(found)
+}
+
+/// Whole micromoles of each element in a stream that holds neither traces nor ash nor other elements than [`ELEMENTS`].
+pub(crate) fn whole(
+    layout: &ComponentLayout,
+    stream: &StreamInventory,
+) -> Result<[i64; 7], ModelError> {
+    if stream.traces().values().any(|&n| n != 0) {
+        return Err(ModelError::TraceInventory);
+    }
+    for (&ix, amount) in stream.rows() {
+        let beside = match *amount {
+            MaterialAmount::Species { carry_nmol, .. } => i64::from(carry_nmol),
+            MaterialAmount::Attributed { ash_ug, .. } => ash_ug,
+        };
+        if beside != 0 {
+            return Err(ModelError::UncharacterizedComponent(ix));
+        }
+    }
+    let mut fed = stream.elements(layout)?;
+    let mut found = [0_i64; 7];
+    for (umol, z) in found.iter_mut().zip(ELEMENTS) {
+        let count = std::mem::take(&mut fed.atoms_nmol[z]) / 1000;
+        *umol = i64::try_from(count).map_err(|_| ModelError::Overflow)?;
+    }
+    if fed.atoms_nmol.iter().any(|&nmol| nmol != 0) {
+        return Err(ModelError::InvalidOperation);
+    }
+    Ok(found)
+}
+
 impl<'a> CokerKernel<'a> {
     /// For streams on `layout` and no other.
     pub fn new(
@@ -215,7 +271,12 @@ impl<'a> CokerKernel<'a> {
             return Err(ModelError::InvalidOperation);
         }
         let yields = yields(o)?;
-        check_formulas(layout, &makes)?;
+        let gases = GASES.iter().map(|gas| [(1, gas.hydrogen), (6, gas.carbon)]);
+        let gases = makes.gases.into_iter().zip(gases);
+        check_formulas(
+            layout,
+            gases.chain([(makes.hydrogen_sulfide, [(1, 2), (16, 1)])]),
+        )?;
         if source.reference() != caloric.reference() {
             return Err(ModelError::Reference(EnergyReferenceMismatch {
                 expected: source.reference(),
@@ -276,17 +337,6 @@ impl<'a> CokerKernel<'a> {
         &self.yields
     }
 
-    /// Grams in a mole of each element.
-    fn grams(&self) -> Result<Elements, ModelError> {
-        let mut found = [0.0; 7];
-        for (grams, z) in found.iter_mut().zip(ELEMENTS) {
-            let mut mole = ElementInventory::default();
-            mole.atoms_nmol[z] = 1_000_000_000;
-            *grams = self.weights.mass_fg(&mole)? as f64 / 1e15; // numbers: exact
-        }
-        Ok(found)
-    }
-
     pub fn evaluate_with_report(
         &self,
         layout: &ComponentLayout,
@@ -302,30 +352,9 @@ impl<'a> CokerKernel<'a> {
         if layout.digest() != self.reactions.layout_digest() {
             return Err(ModelError::InvalidOperation);
         }
-        if feed.inventory.traces().values().any(|&n| n != 0) {
-            return Err(ModelError::TraceInventory);
-        }
-
         // What boils far below a residue counts by its elements too. The law's lowest carbon residue keeps feeds away that hold much of it.
-        for (&ix, amount) in feed.inventory.rows() {
-            let beside = match *amount {
-                MaterialAmount::Species { carry_nmol, .. } => i64::from(carry_nmol),
-                MaterialAmount::Attributed { ash_ug, .. } => ash_ug,
-            };
-            if beside != 0 {
-                return Err(ModelError::UncharacterizedComponent(ix));
-            }
-        }
-        let mut fed = feed.inventory.elements(layout)?;
-        let whole = |count: i128| i64::try_from(count).map_err(|_| ModelError::Overflow);
-        let mut left = [0_i64; 7];
-        for (umol, z) in left.iter_mut().zip(ELEMENTS) {
-            *umol = whole(std::mem::take(&mut fed.atoms_nmol[z]) / 1000)?;
-        }
-        if fed.atoms_nmol.iter().any(|&nmol| nmol != 0) {
-            return Err(ModelError::InvalidOperation);
-        }
-        let grams = self.grams()?;
+        let mut left = whole(layout, &feed.inventory)?;
+        let grams = grams(self.weights)?;
         let kilograms = std::array::from_fn(|i| left[i] as f64 / UMOL * grams[i]);
         let products = divide(kilograms, &self.yields, grams)?;
 
@@ -393,13 +422,7 @@ impl<'a> CokerKernel<'a> {
             heat += i128::from(stream.flow_enthalpy_on(reference)?);
             streams.push(stream);
         }
-        let mut extents = Vec::with_capacity(self.reactions.reactions().len());
-        for reaction in self.reactions.reactions() {
-            let account = self.reactions.coordinates()[reaction.index as usize];
-            let out: i64 = streams.iter().map(|s| held(&s.inventory, account)).sum();
-            let gained = out - held(&feed.inventory, account);
-            extents.push((reaction.index, ReactionExtent(gained)));
-        }
+        let extents = extents(&self.reactions, inputs, &streams);
         let mut output = KernelOutput::transfer(streams);
         output.reaction_extents = extents;
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
