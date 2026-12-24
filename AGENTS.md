@@ -52,6 +52,8 @@ Run via `cargo run --locked -p xtask -- ...` on an `rch` worker:
 - `xtask lint fix-routes --verbs <table>` — every refusal remedy resolves to its §60.9 route for the phase it is raised in (BD-031; human acts come from `registries/human_acts.toml`; `registries/verbs.toml` arrives with BD-196, so pass a table until then). Five findings are open for the owner (ADR-030).
 - `xtask lint close-reasons` — verifies every closed bead's typed reason, evidence triple, close-time receipt, and open-blocker invariant.
 - `xtask lint gates` — L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (`BD-086`).
+- `xtask lint goals` — every goal, scenario, bet and anti-goal of the plan has a row in `registries/goals.toml` whose beads and gates exist and whose state is earned (`RC-14`). When you close a bead that a row names, the row may claim more.
+- `xtask lint docs` — README's status block is fresh and every path exists that README, CHANGELOG and this file name in a link or alone between backticks (a command line is not read); `--write` makes the block again (`RC-15`). Never edit the block by hand.
 - `xtask lint wip` — rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (`BD-037`).
 - `xtask archive verify` — independent second-machine BLAKE3 re-hash for `G-DATA-SNAP-00` arm `00b` (`BD-038`).
 

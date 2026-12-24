@@ -255,7 +255,8 @@ statement = "The owner sees how far each requested capability has come"
 beads = ["RC-14", "BD-196.1"]
 no_gate = "this register's own check now, BD-196.1's coverage view at M1"
 phase = "WK0"
-state = "designed"
+state = "slice_landed"
+so_far = "one table of the plan's goals, scenarios, bets and anti-goals with their beads, gates and state; no view of single capabilities"
 
 # ----- bets (§3; what decides each, §67.4) -----
 
@@ -505,4 +506,5 @@ statement = "Never: a requested capability dropped without a word"
 beads = ["RC-14", "BD-196.1"]
 no_gate = "this register's own check now, BD-196.1's coverage check at M1"
 phase = "WK0"
-state = "designed"
+state = "slice_landed"
+so_far = "a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for"

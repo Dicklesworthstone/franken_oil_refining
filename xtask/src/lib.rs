@@ -53,6 +53,7 @@ pub mod commits;
 pub mod deps_lint;
 pub mod deps_source;
 pub mod det_tags;
+pub mod docs_lint;
 pub mod fix_routes;
 pub mod fsleaf;
 pub mod gate_lint;

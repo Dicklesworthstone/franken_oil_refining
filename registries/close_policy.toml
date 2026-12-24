@@ -497,6 +497,10 @@ bead = "RC-14"
 tests = ["xtask/rc_14"]
 
 [[target_override]]
+bead = "RC-15"
+tests = ["xtask/rc_15"]
+
+[[target_override]]
 bead = "RC-18.1"
 tests = ["forl-world/rc_12_scaling", "forl-stream/rc_18_stream"]
 

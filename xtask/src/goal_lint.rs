@@ -107,10 +107,10 @@ pub fn plan_ids(plan: &str) -> Result<BTreeSet<String>, String> {
     Ok(ids)
 }
 
-/// The gates, as `GATE` or `GATE:ARM`, whose newest run among `runs` passes. A run counts only if `xtask lint gate-ref` accepts it, which ties
-/// it to the registered predicate and arm.
-pub fn passed(runs: &[Value], gates: &Path) -> BTreeSet<String> {
-    let mut newest: BTreeMap<String, (&str, bool)> = BTreeMap::new();
+/// The newest run among `runs` of each gate, as `GATE` or `GATE:ARM`: its verdict and when it ended. A run counts only if `xtask lint
+/// gate-ref` accepts it, which ties it to the registered predicate and arm.
+pub fn newest(runs: &[Value], gates: &Path) -> BTreeMap<String, (String, String)> {
+    let mut newest: BTreeMap<String, (&str, &str)> = BTreeMap::new();
     for run in runs {
         let (Some(gate), Some(finished)) =
             (run["gate"].as_str(), run["window"]["finished_utc"].as_str())
@@ -125,16 +125,24 @@ pub fn passed(runs: &[Value], gates: &Path) -> BTreeSet<String> {
             Some(arm) => format!("{gate}:{arm}"),
             None => gate.to_string(),
         };
-        let run = (finished, run["verdict"] == "pass");
+        let run = (finished, run["verdict"].as_str().unwrap_or("none"));
         let last = newest.entry(key).or_insert(run);
         // At the same second a failure counts.
-        if (run.0, !run.1) > (last.0, !last.1) {
+        if (run.0, run.1 != "pass") > (last.0, last.1 != "pass") {
             *last = run;
         }
     }
     newest
         .into_iter()
-        .filter(|(_, (_, pass))| *pass)
+        .map(|(key, (finished, verdict))| (key, (verdict.to_string(), finished.to_string())))
+        .collect()
+}
+
+/// The gates whose newest run passes.
+pub fn passed(runs: &[Value], gates: &Path) -> BTreeSet<String> {
+    newest(runs, gates)
+        .into_iter()
+        .filter(|(_, (verdict, _))| verdict == "pass")
         .map(|(key, _)| key)
         .collect()
 }
@@ -369,7 +377,7 @@ pub struct Inputs {
 }
 
 /// Every `gate_run_ref*.json` below `folder`. One that is not JSON is an error; a folder that is not there holds no run.
-fn runs_below(folder: &Path) -> Result<Vec<Value>, (i32, String)> {
+pub fn runs_below(folder: &Path) -> Result<Vec<Value>, (i32, String)> {
     let mut found = Vec::new();
     let mut open = vec![folder.to_path_buf()];
     while let Some(dir) = open.pop() {

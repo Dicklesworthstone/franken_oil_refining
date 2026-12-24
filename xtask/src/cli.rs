@@ -111,6 +111,10 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       registries/gates.toml has one phase-eligible producer bead
                                                       carrying its gate: label, or is a pointer row; every gate:
                                                       label resolves; cited-only rows are held (BD-086)
+  xtask lint docs [--root DIR] [--docs DIR] [--goals FILE] [--gates FILE] [--issues FILE] [--plan FILE] [--runs DIR] [--write]
+                                                      README's status block says what the tracker and the gate runs say,
+                                                      and each path in a link or between backticks in the three documents exists;
+                                                      --write makes the block again (RC-15)
   xtask lint goals [--root DIR] [--goals FILE] [--gates FILE] [--issues FILE] [--plan FILE] [--runs DIR] [--table]
                                                       every goal, scenario, bet and anti-goal of the plan's Part I has
                                                       a row in registries/goals.toml whose beads and gates exist, and
@@ -228,6 +232,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
         ["lint", "gates", ..] => lint_gates(&args[2..]),
+        ["lint", "docs", ..] => lint_docs(&args[2..]),
         ["lint", "goals", ..] => lint_goals(&args[2..]),
         ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
@@ -1421,25 +1426,43 @@ fn lint_gates(args: &[String]) -> i32 {
     code
 }
 
-fn lint_goals(args: &[String]) -> i32 {
-    let files = [
-        "--root", "--goals", "--gates", "--issues", "--plan", "--runs",
-    ];
-    if let Err(code) = validate_flags("lint goals", args, &files, &["--table"]) {
-        return code;
-    }
+const GOAL_FILES: [&str; 5] = ["--goals", "--gates", "--issues", "--plan", "--runs"];
+
+fn goal_inputs(args: &[String]) -> crate::goal_lint::Inputs {
     let root = root_of(args);
     let at = |flag: &str, default: &str| {
         opt(args, flag).map_or_else(|| root.join(default), PathBuf::from)
     };
-    let inputs = crate::goal_lint::Inputs {
+    crate::goal_lint::Inputs {
         goals: at("--goals", "registries/goals.toml"),
         gates: at("--gates", "registries/gates.toml"),
         issues: at("--issues", ".beads/issues.jsonl"),
         plan: at("--plan", "COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md"),
         runs: at("--runs", "evidence"),
-    };
-    crate::goal_lint::run(&inputs, args.iter().any(|a| a == "--table"))
+    }
+}
+
+fn lint_goals(args: &[String]) -> i32 {
+    let files = [&["--root"][..], &GOAL_FILES].concat();
+    if let Err(code) = validate_flags("lint goals", args, &files, &["--table"]) {
+        return code;
+    }
+    crate::goal_lint::run(&goal_inputs(args), args.iter().any(|a| a == "--table"))
+}
+
+fn lint_docs(args: &[String]) -> i32 {
+    let files = [&["--root", "--docs"][..], &GOAL_FILES].concat();
+    if let Err(code) = validate_flags("lint docs", args, &files, &["--write"]) {
+        return code;
+    }
+    let root = root_of(args);
+    let docs = opt(args, "--docs").map_or_else(|| root.clone(), PathBuf::from);
+    crate::docs_lint::run(
+        &root,
+        &docs,
+        &goal_inputs(args),
+        args.iter().any(|a| a == "--write"),
+    )
 }
 
 fn lint_deps_transcription(args: &[String]) -> i32 {

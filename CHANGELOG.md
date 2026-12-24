@@ -1,7 +1,7 @@
 # Changelog
 
 This is an agent-facing history of the FrankenOilRefining (FORL) plan, its task graph and the first implementation work,
-from the first research brief through the WK0 work of 2026-12-03. Sections 1–8 are planning milestones. Sections 9 on are
+from the first research brief through 2026-12-24. Sections 1–8 are planning milestones. Sections 9 on are
 WK0 beads: archive captures, the forecast ledger, the Rust workspace skeleton and its `xtask` lints, the delivery
 documents, the first substrate, material-balance and unit-operation crates (sections 20, 21, 23 and 24), the
 FrankenSim leaf-closure tooling (section 22), the dependency policy check (section 25), the milestone closure lint
@@ -14,7 +14,8 @@ treatment and fuel utilities with their first run (section 35), and the in-memor
 the read-after-commit watermark (section 36). Sections 37 to 51 add the refusal lint and payload, the registry
 lint's roster row, BD-013's arm 00a record, BD-289's durable copies, the completed ICR capture, the gate register
 with L-GATE, the archive verifier, the WIP lint, BD-028's closures on both ISAs, and the FrankenSim pin move with the
-first closes on independent verification (BD-004 and BD-029 in section 51). Section 52 closes BD-030 and turns
+first closes on independent verification (BD-004 and BD-029 in section 51). Sections 54 to 62 go by capability and cover 2026-12-04 to
+2026-12-24. Section 52 closes BD-030 and turns
 main's two red tests green. Each entry gives its measured result.
 
 Scope window: project inception on 2026-11-27 (the deep-research brief) through the close-reason and dependency lints
@@ -557,7 +558,7 @@ storage outside `$BIG_SCRATCH` and `$BUILD_SSD`. Only locators were committed: U
 ## 10) WK0 archive captures, second wave: TRI, the Canada and assay corpora, CESER SitReps, EIA Atlas mirrors, and substitution checks (2026-11-30)
 
 The second wave of §49.7 captures. It also hardened the shared tooling, after a publisher was found answering data
-URLs with an HTML page. Every corpus row's evidence is in `evidence/BD-0xx/NOTES.md`.
+URLs with an HTML page. Every corpus row's evidence is in `NOTES.md` in the bead's folder under `evidence/`.
 
 ### Delivered capability
 
@@ -667,7 +668,7 @@ format. BD-015 makes the registrations.
   - the SHA-256 imprint algorithm, with changes recorded;
   - the two TSAs and their archived anchors;
   - the pinned `openssl ts -verify` and the counting rule.
-- OPEN-RET-04 default (DESIGN): DigiCert and FreeTSA, the pair mining's `forecasts/fy2026/` used. They have different
+- OPEN-RET-04 default (DESIGN): DigiCert and FreeTSA, the pair that the mining project used for its forecasts of fiscal 2026. They have different
   operators and different roots, and the DigiCert anchor is byte-identical to the macOS system root.
 - `scripts/forecast/forl_forecast.py` has `init`, `register`, `timestamp`, `verify`, `index`, `admit`, `check` (the
   `forecast skeleton receipt verifier`) and `report`. Its rules:
@@ -1352,13 +1353,13 @@ Nobody has yet checked this code against its beads' acceptance criteria.
 - **Gate.** On an rch worker the workspace tests passed (424, 0 failed). `lint deps` and `lint unsafe` exited 0, and
   `clippy -p xtask --all-targets -D warnings` was clean.
 - **Clippy error.** Workspace clippy failed (exit 101) on the deny-by-default `approx_constant` lint in
-  `tests/bd_114.rs`, where ln 2 was written as a 36-digit literal. The fix uses `std::f64::consts::LN_2`, which has the
+  `crates/forl-unitops/tests/bd_114.rs`, where ln 2 was written as a 36-digit literal. The fix uses `std::f64::consts::LN_2`, which has the
   same `f64` bits, as two other test files already did. After the fix, workspace clippy exits 0 and the 11 `bd_114`
   tests still pass.
 - **Open:** workspace clippy now reports 67 warnings, up from 60 (section 23). The 7 new ones are all in this batch:
-  - 4 `excessive_precision` in `tests/bd_114/kinetics.rs`;
+  - 4 `excessive_precision` in `crates/forl-unitops/tests/bd_114/kinetics.rs`;
   - 1 `too_many_arguments` in `gas_plant.rs`;
-  - 2 dead-code warnings in the test helper `tests/support/attributed_reaction.rs`.
+  - 2 dead-code warnings in the test helper `crates/forl-balance/tests/support/attributed_reaction.rs`.
 
 **Closed workstreams**
 
@@ -1628,13 +1629,13 @@ run, which this session made. As in sections 20 to 24, the stream updated no bea
 - **Three defects kept the code from compiling.** The fixes change no computed value:
   - E0521 in `forl-unitops/src/network.rs` (from `3e92db6`): `bind_card` passed a `&str` domain to
     `Digest32::of`, which takes `&'static str`. Both callers pass literals, so the parameter is now `&'static str`;
-  - E0505 in `tests/network_hydrotreater.rs` (from `814cff4`): a closure with an unannotated reference parameter
+  - E0505 in `crates/forl-unitops/tests/network_hydrotreater.rs` (from `814cff4`): a closure with an unannotated reference parameter
     kept its first borrow alive. The parameter type is now annotated.
 
   Both are fixed in
   [`7eeeff8`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/7eeeff86dfffda7b833774e8e9d8c507190dde36).
   The third:
-  - `tests/psa.rs` (from `0255cce`) had a comma after a struct-update base, which does not parse, although its
+  - `crates/forl-unitops/tests/psa.rs` (from `0255cce`) had a comma after a struct-update base, which does not parse, although its
     commit says the sources were syntax-parsed. `cargo fmt --check` passed with the file in that state. The comma is
     removed in
     [`522829d`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/522829ddf2639d9e0083df9e21b00c7fd94335a9).
@@ -2368,7 +2369,7 @@ a time; nothing judged the ten together or wrote the gate record. [`4cf7880`](ht
     the raw registry file is a separate input receipt.
 
   The record, the archive and gate logs and the controls are appended, never rewritten. The view
-  `docs/delivery/gates/G-DATA-SNAP-00.md` is generated. A refusal writes nothing and prints the census with each
+  `G-DATA-SNAP-00.md`, a gate page under `docs/delivery/`, is generated. A refusal writes nothing and prints the census with each
   problem on one line.
 - **Tests:** `scripts/archive/test_bd_013.py` runs 23 cases on real bytes in a fresh work directory, with nothing
   mocked. Every planted defect in the bead is refused with its exit code, nothing is written, and a problem names
@@ -2725,7 +2726,7 @@ E030's drift, where late-phase crates closed while the M0/M1 gates stayed red. T
   - `lint all` passes the tracker export on (section 49) but has no passthrough for the allocation inputs, so a
     bare run reports the row as an error (exit 2);
   - BD-101's `forl doctor` warning surface is M0 work;
-  - closing evidence under `evidence/BD-037/` comes from an independent verifier.
+  - closing evidence comes from an independent verifier.
 
 ---
 
@@ -2913,7 +2914,7 @@ were filled, and it closed.
     (P3R-R3 ruling 24).
   - `IdError` is `#[non_exhaustive]`, so a crate outside `forl-types` can no longer assemble a 511 by struct literal
     and slip past the refusal lint, as the verifier's plant did.
-  - `tests/bd_029_golden.rs` pins the canonical bytes of all 93 codec types and enum variants, with a table digest
+  - `crates/forl-types/tests/bd_029_golden.rs` pins the canonical bytes of all 93 codec types and enum variants, with a table digest
     computed independently. Run on both ISAs, it is the "golden codec vectors identical on both ISAs" check.
   - The same file runs 10⁴ seeded structure-aware mutations per type: no decoder panics, and all 20,607 accepted
     mutants are canonical.
@@ -3048,18 +3049,121 @@ Neither touches the network, and no real corpus has been sealed yet.
 
 - **BD-062.** The network fetch, keys and mirrors; the 919 job budget, which `forl-runtime` raises at job
   submission and which is outside this crate's §60.3 row; the Tier-B scan; durable ledger records; `IngestSchedule`;
-  and `evidence/BD-062/`.
+  and the evidence folder of BD-062.
 - **BD-345.** The real seals and their two RFC 3161 receipts: BD-014's tool stamps only forecast registrations. For
   GHGRP, the 560 per-year tables take RY2022–2023 listed. Four all-year WK0-02 payloads (the summary-spreadsheet
   zip, the parent-company file, the data-sets page and the Subpart C unit-fuel zip) stay withheld whole until a
   year-split exists. Also open: custody that excludes authors at the OS level, the RFC 3161 port (BD-049), and
-  `evidence/BD-345/`.
+  the evidence folder of BD-345.
 
 **Representative commits**
 
 - [`24fe29e`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/24fe29eb02e1f7c976d4c9ac301e10945fe8be4a) `forl-ingest` slice 1: strict ids, schema tables, payload vintages, as-known reads, gated admission
 - [`fbdc382`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/fbdc38266f75b2811b616eff7486dc21f1105a39) the stratum-3b holdout seal
 - [`d63934b`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d63934b96dc61d29e068c689f948058ad64fe1c4) xtask clippy findings cleared; BD-053's `guard_bind` hardened (parallel stream)
+
+---
+
+## 54) World, optimizer, planner, gym contract and signer: ten days of code (2026-12-04 to 2026-12-14)
+
+209 commits added about 74,000 lines under `crates/`, tests included. Only 17 of them name a bead, and nobody had checked the code against one. None of it is qualified, and
+main did not compile at the end; section 55 says what became of that.
+
+**What is there**
+
+- **Optimizer and planner (`forl-opt`, `forl-plan`).** A refinery's planning question becomes a sparse linear problem with exact rational prices. A two-phase simplex solves
+  small ones exactly, and a checker recomputes each answer from the original rows. On top of it: crude and cargo purchases, blends and pools, landing at the tide, and the highest
+  bid at which a cargo still pays. It is a reference for small cases and no solver for a real refinery.
+- **World and observations (`forl-world`, `forl-observe`).** Readings reach an agent when they are released and not before. The native world stops at the boundaries where somebody
+  has to decide, wakes seats, and runs direct and standing orders on receiving, tanks and gas storage.
+- **Gym contract (`forl-gym-contract`, first slice of BD-140).** How a policy is admitted, and the traits that a gym has to have.
+- **Signer (`forl-signer`, development slice of BD-083).** Signs with development keys only, and only with a person at the terminal. Production keys are refused until the owner
+  rules on custody.
+- **Units and networks (`forl-unitops`, `forl-flowsheet`, `forl-assay`).** Hydrotreater catalyst that ages, air for the Claus furnace, amine wash, absorption and gas fractionation
+  with their heat duties, and D86 and vacuum distillation curves turned into cuts.
+- **Forecasts and archives (`scripts/forecast`, `forl-ingest`).** Editions of EIA's weekly and monthly reports, company imports and refinery capacity, with their revisions, and monthly
+  forecasts for crude quality, runs, retail prices and RINs.
+
+## 55) Main compiles again, and what the reality check of 2026-12-22 changed (RC-01, RC-02.1, RC-04, RC-08, RC-13.1, RC-15.1)
+
+On 2026-12-22 the whole repository was measured at `63608f2` and compared with its plan. The record and the order of work that came out of it are in
+`docs/delivery/bridge_plan.md`; its work items are the `RC` beads.
+
+**Delivered capability**
+
+- **Main compiles, and all its tests have run (RC-01, RC-02.1).** Three behavioural failures were wrong tests, each traced to the commit that
+  brought it. Registries, contracts and refusal sites agree with the code again.
+- **The owner's rulings of 2026-12-22 (RC-08, `docs/adr/ADR-030-wk0-owner-rulings.md`)** closed BD-031, the refusal registry, and BD-009, the CSB corpus.
+- **README's examples are held by a check (RC-04).** `scripts/e2e/rc_04_readme_examples.sh` runs the 117 commands. They print the same bytes on x86-64
+  Linux and aarch64 macOS, and a test holds the 336 numbers beside them.
+- **`xtask lint commits RANGE` (RC-13.1)** names each commit without a bead. Of the 209 commits from 2026-12-04 up to `63608f2`, 192 named none.
+
+## 56) A company season that agents can play: runner, port, planner, settlement, card and ceiling (RC-09, RC-10, RC-11, RC-31, RC-32, RC-27)
+
+One made-up month of a small refinery runs behind the gym contract of BD-140. Plant, cargoes and prices are made up, and nothing is scored.
+
+**Delivered capability**
+
+- **`ProvisionalRunner` and one port for each seat (RC-09).** Mass, elements and energy close at every step. Snapshot, restore and a second run end in the
+  digest of an uninterrupted one. A seat cannot reach a snapshot, a balance or a reading that was not delivered; examples that must not compile
+  show it. `docs/delivery/gym_contract_map.md` maps the 69 public items of the contract to the world.
+- **Plan, act, settle, compare (RC-10, RC-32).** A planner reads gauges, has each plan checked by an independent checker, and plays it. The month is settled
+  in exact fractions, and the gap between plan and month is the exact sum of price, yield, volume, timing and quality.
+- **Four casts on the same luck, and a card (RC-11).** One command plays 20 months with an idle, a scripted, a planning and a holding cast, and says who did
+  best and why. Over 200 months the planner is ahead of the holder by 174 cents a month, 163 to 185, once the luck of holding stock is out.
+- **A proved ceiling for every month (RC-31).** No season of 800 exceeds it. The planner earned 75% of what idling left to earn.
+- **Five dishonest agents (RC-27).** One found a leak: a refused shipment told that a tank was empty. RC-27.1 closed it. The others are stopped, each by a named rule.
+
+## 57) The exact accounts under attack (RC-17, RC-19, RC-30)
+
+- **Can the tests fail? (RC-17)** Of 285 planted errors in `forl-balance`, `forl-stream` and `forl-tankage` that change a result, the tests of the time missed 64. Now
+  they miss one. Three of the holes let the verifier accept a false proof that a mixture cannot exist.
+- **680 years without a stop (RC-19).** A random operator played 320 years of the made-up plant and 320 of the bare one, and four casts played 40 more. Every balance closed
+  after each of 5,956,800 hours. Two defects were found and fixed.
+- **Rare stops on purpose (RC-30).** `provisional_splitting` estimates chances of a few in a million seasons, and is right on a case with a known answer. It needs 719 and
+  200 times fewer steps than plain runs for two events, and only 9 times fewer for a third. A fourth was not reached.
+
+## 58) Speed: from 58 to 144 refinery-years per core-hour, with the same exact amounts (RC-12, RC-18)
+
+- **Measured first (RC-12).** A generated plant of the speed gate's size (180 components, 6 units at L1, 60 tanks) ran at 58 refinery-years per core-hour on
+  an Apple M4 when the grid was first read. The gate asks for 300. Two cost models were rejected by the plant that they had not seen, and the report says so.
+- **Then less work (RC-18.1 to RC-18.7).** Streams, tanks and constant inputs keep their digests, a season's past is digested once, a split has one digest for all its
+  receipts, and splits and mixes do less. The same plant now runs at 144 with 14 units at L0 and at 89 with 31. An hour in month 12 costs no more than one
+  in month 1. RC-18.4 and RC-18.6 changed digests on purpose; no amount changed.
+
+## 59) A twin of real plants (RC-33)
+
+`docs/twin.md` gives each unit a level and says how far it misses. Level 3 means that the unit foretold a plant it was not set on, better than a copy does. The rule for each
+comparison was written before the numbers were read, and most of the newer forecasts were posted before the plant's answers were opened.
+
+- **At level 3:** the steam reformer's tubes, the catalytic reformer, the hydrotreater's bed, the amine units, the crude column, the stack of a hydrogen plant and an
+  air cooler.
+- **What did not hold is on record too.** The cracker's riser lost its level 3 when it was held against a copy. The forecasts for a residue hydrocracker, a gas turbine,
+  a steam boiler, a steam condenser, two reformer columns, a vacuum tower and a whole refinery's yields missed their limits. So did those for the hydrogen in a coker's
+  liquids, and for a cracker's conversion of hydrotreated feeds, the sulfur of its single liquids and its chimney.
+- **From crude to products.** `crates/forl-flowsheet/examples/crude_refinery.rs` runs a real crude with a printed assay through crude tower, vacuum tower, coker,
+  cracker, reformer, hydrotreater and hydrogen plant, with every element closed. The cracker's coke follows from its own heat, with one number that was fitted at one plant and
+  held at a second. No plant has checked the whole (level 1).
+
+## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)
+
+Eleven of the fourteen forecasts registered on 2026-11-30 resolved on EIA's weekly report of 2026-12-16. The forecast beat its seasonal baseline on 6 and
+simple persistence on 2. One week is one observation, so this shows no skill either way.
+
+## 61) The runtime's contract, and the records of where the project stands (BD-033, RC-13.2, RC-14, RC-15, RC-16)
+
+- **`forl-runtime` keeps what it promises (BD-033).** A job's wall limit and region are enforced, a job gets only the capabilities it declares, and leaves no task behind.
+  The laboratory runs 1,000 seeds, and a stopped job says why.
+- **The open plant beads against their tests (RC-13.2, still open).** Of the 1,120 criteria of 145 open beads 113 were met and 186 in part. For many of these one small test was
+  missing. 71 new ones bring it to 162. Two criteria turned out to ask for what the code cannot do: BD-055's threshold of 0.10, and a code for the error of the basis map (BD-052).
+- **`registries/goals.toml` (RC-14)** names the beads and gates behind each of the plan's 60 goals, scenarios, bets and anti-goals, and `xtask lint goals` works out how
+  far each has come. README prints the table (RC-15).
+- **`xtask lint wip --stall` (RC-16)** says whether bet BET-18 has fallen, from the tracker alone. It had, on 2026-12-18, and nobody had noticed. The owner's ruling on the paper
+  `docs/adr/DRAFT-bet-18-stall.md` is open.
+
+## 62) The website (franken-refining.com, `web/`)
+
+The site runs the crates of this repository in the browser as WebAssembly. Its 3D plant, its process scenes and their physics are described in `web/TWIN.md`.
 
 ---
 
