@@ -618,6 +618,21 @@ It has no fitted number and no platform mathematics. `scripts/plant/leona_refere
     cargo test --locked -p forl-flowsheet --test crude_vacuum -- --nocapture
     scripts/e2e/rc_33_crude_vacuum.sh OUT
 
+## The sulfur of a delayed coker (RC-33.55)
+
+`coker::sulfur_2002` gives the shares of the feed's sulfur that end in coke, liquid and gas: the lines that the University of Tulsa printed for two residues, their average, and both by themselves.
+
+- **What it promises.** The three shares of each add up to 100. The numbers are the report's, with the third variable read as the space velocity, which the report mislabels.
+- **What it does not promise.** That another residue behaves like either. Two residues in another pilot plant left 32 and 33 in 100 of their sulfur in the liquids. The average says 52, and the nearer of the two 43.
+  Whoever uses it shows a range that holds these runs too.
+- **What it refuses.** 106, by `ModelError::OutsideRange`: a furnace outlet outside 900 to 950 °F and a drum outside 6 to 40 psig, the range of `forl_unitops::coker::volk_2002_yields`. One of the two residues was not
+  coked below 910 °F, and there its line is held at 910.
+
+It has no fitted number. `scripts/plant/coker_runs_reference.py` calculates the same again.
+
+    cargo test --locked -p forl-flowsheet --test coker_runs -- --nocapture
+    scripts/e2e/rc_33_coker_runs.sh OUT
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower behind it (RC-33.54), a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -1483,6 +1498,7 @@ families = [
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "coker", paths = ["src/coker.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "crude-tower", paths = ["src/crude_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

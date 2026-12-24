@@ -3477,3 +3477,159 @@ residue/leona-862	carbon_residue	16.3	wt%	measured	corpoven-1997	-
 oil/nbs-1929	asphalt_api_from	0	degAPI	correlation	nbs-mp97	image 16
 oil/nbs-1929	asphalt_api_to	15	degAPI	correlation	nbs-mp97	image 16
 oil/nbs-1929	asphalt_heat_error	5	%	correlation	nbs-mp97	image 52
+coker/us-6673234-a	density	0.9997	g/cm3	measured	us-6673234	-
+coker/us-6673234-a	carbon_residue	20.5	wt%	measured	us-6673234	-
+coker/us-6673234-a	carbon	84.41	wt%	measured	us-6673234	-
+coker/us-6673234-a	hydrogen	10.44	wt%	measured	us-6673234	-
+coker/us-6673234-a	sulfur	4.3	wt%	measured	us-6673234	-
+coker/us-6673234-a	outlet	500	degC	measured	us-6673234	-
+coker/us-6673234-a	drum_pressure	0.17	MPa	measured	us-6673234	-
+coker/us-6673234-a	recycle	0.10	kg/kg	measured	us-6673234	-
+coker/us-6673234-a	water	1.5	wt%	measured	us-6673234	-
+coker/us-6673234-b	density	1.0082	g/cm3	measured	us-6673234	-
+coker/us-6673234-b	carbon_residue	20.0	wt%	measured	us-6673234	-
+coker/us-6673234-b	carbon	85.00	wt%	measured	us-6673234	-
+coker/us-6673234-b	hydrogen	10.29	wt%	measured	us-6673234	-
+coker/us-6673234-b	sulfur	3.2	wt%	measured	us-6673234	-
+coker/us-6673234-b	outlet	500	degC	measured	us-6673234	-
+coker/us-6673234-b	drum_pressure	0.17	MPa	measured	us-6673234	-
+coker/us-6673234-b	recycle	0.10	kg/kg	measured	us-6673234	-
+coker/us-6673234-b	water	1.5	wt%	measured	us-6673234	-
+coker/tulsa-yields	liquid_residue	-1.1139	-	correlation	tulsa-2002	109
+coker/tulsa-yields	liquid_outlet	0.0419	-	correlation	tulsa-2002	109
+coker/tulsa-yields	liquid_pressure	-0.2897	-	correlation	tulsa-2002	109
+coker/tulsa-yields	liquid_velocity	1103.08	-	correlation	tulsa-2002	109
+coker/tulsa-yields	liquid_constant	41.59	-	correlation	tulsa-2002	109
+coker/tulsa-yields	coke_residue	0.9407	-	correlation	tulsa-2002	109
+coker/tulsa-yields	coke_outlet	-0.0609	-	correlation	tulsa-2002	109
+coker/tulsa-yields	coke_pressure	0.1529	-	correlation	tulsa-2002	109
+coker/tulsa-yields	coke_velocity	-319.759	-	correlation	tulsa-2002	109
+coker/tulsa-yields	coke_constant	65.075	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gas_residue	0.1729	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gas_outlet	0.0191	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gas_pressure	0.13646	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gas_velocity	-786.319	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gas_constant	-6.762	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gasoline_residue	-0.3086	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gasoline_outlet	0.0137	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gasoline_pressure	0.1571	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gasoline_velocity	-819.63	-	correlation	tulsa-2002	109
+coker/tulsa-yields	gasoline_constant	16.461	-	correlation	tulsa-2002	109
+coker/tulsa-yields	velocity	0.0085	1/min	correlation	tulsa-2002	113
+coker/tulsa-yields	coke_factor	0.91	-	correlation	tulsa-2002	113
+coker/tulsa-yields	gas_factor	0.82	-	correlation	tulsa-2002	113
+coker/tulsa-yields	gasoline_factor	0.75	-	correlation	tulsa-2002	114
+coker/tulsa-sulfur-5	coke_outlet	-0.041765	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	coke_pressure	0.105642	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	coke_velocity	-586.479	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	coke_constant	71.4037	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	liquid_outlet	0.0980585	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	liquid_pressure	-0.141395	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	liquid_velocity	1321.503	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	liquid_constant	-38.9963	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	gas_outlet	-0.0562931	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	gas_pressure	0.035753	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	gas_velocity	-735.024	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	gas_constant	67.5925	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	outlet_from	900	degF	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	outlet_to	950	degF	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	pressure_from	6	psig	correlation	tulsa-2002	111
+coker/tulsa-sulfur-5	pressure_to	40	psig	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	coke_outlet	-0.12935	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	coke_pressure	0.056319	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	coke_velocity	-188.1295	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	coke_constant	156.4702	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	liquid_outlet	0.352964	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	liquid_pressure	-0.072662	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	liquid_velocity	1560.32	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	liquid_constant	-297.1409	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	gas_outlet	-0.223613	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	gas_pressure	0.016343	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	gas_velocity	-1372.195	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	gas_constant	240.6707	-	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	outlet_from	910	degF	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	outlet_to	950	degF	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	pressure_from	6	psig	correlation	tulsa-2002	111
+coker/tulsa-sulfur-1	pressure_to	40	psig	correlation	tulsa-2002	111
+coker/us-6673234-a	gas	8.53	wt% feed	measured	us-6673234	-
+coker/us-6673234-a	gasoline	14.31	wt% feed	measured	us-6673234	-
+coker/us-6673234-a	diesel	25.67	wt% feed	measured	us-6673234	-
+coker/us-6673234-a	gas_oil	22.53	wt% feed	measured	us-6673234	-
+coker/us-6673234-a	coke	28.96	wt% feed	measured	us-6673234	-
+coker/us-6673234-a	liquid	62.51	wt% feed	measured	us-6673234	-
+coker/us-6673234-a	gasoline_density	0.7396	g/cm3	measured	us-6673234	-
+coker/us-6673234-a	gasoline_sulfur	0.28	wt%	measured	us-6673234	-
+coker/us-6673234-a	diesel_density	0.8542	g/cm3	measured	us-6673234	-
+coker/us-6673234-a	diesel_sulfur	2.0	wt%	measured	us-6673234	-
+coker/us-6673234-a	gas_oil_density	0.9693	g/cm3	measured	us-6673234	-
+coker/us-6673234-a	gas_oil_residue	1.37	wt%	measured	us-6673234	-
+coker/us-6673234-a	gas_oil_sulfur	3.71	wt%	measured	us-6673234	-
+coker/us-6673234-a	coke_volatile	8.1	wt%	measured	us-6673234	-
+coker/us-6673234-a	coke_ash	0.36	wt%	measured	us-6673234	-
+coker/us-6673234-a	coke_sulfur	6.1	wt%	measured	us-6673234	-
+coker/us-6673234-b	gas	9.18	wt% feed	measured	us-6673234	-
+coker/us-6673234-b	gasoline	13.01	wt% feed	measured	us-6673234	-
+coker/us-6673234-b	diesel	24.17	wt% feed	measured	us-6673234	-
+coker/us-6673234-b	gas_oil	24.45	wt% feed	measured	us-6673234	-
+coker/us-6673234-b	coke	29.19	wt% feed	measured	us-6673234	-
+coker/us-6673234-b	liquid	61.63	wt% feed	measured	us-6673234	-
+coker/us-6673234-b	gasoline_density	0.7376	g/cm3	measured	us-6673234	-
+coker/us-6673234-b	gasoline_sulfur	0.33	wt%	measured	us-6673234	-
+coker/us-6673234-b	diesel_density	0.8663	g/cm3	measured	us-6673234	-
+coker/us-6673234-b	diesel_sulfur	1.52	wt%	measured	us-6673234	-
+coker/us-6673234-b	gas_oil_density	0.9712	g/cm3	measured	us-6673234	-
+coker/us-6673234-b	gas_oil_residue	1.90	wt%	measured	us-6673234	-
+coker/us-6673234-b	gas_oil_sulfur	2.60	wt%	measured	us-6673234	-
+coker/us-6673234-b	coke_volatile	9.9	wt%	measured	us-6673234	-
+coker/us-6673234-b	coke_ash	0.41	wt%	measured	us-6673234	-
+coker/us-6673234-b	coke_sulfur	4.1	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	density	0.9869	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-a	carbon_residue	12.4	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	carbon	85.53	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	hydrogen	10.33	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	sulfur	3.36	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	outlet	500	degC	measured	us-6673234	-
+coker/us-6673234-oil-a	drum_pressure	0.17	MPa	measured	us-6673234	-
+coker/us-6673234-oil-a	recycle	0.10	kg/kg	measured	us-6673234	-
+coker/us-6673234-oil-a	water	1.5	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	gas	6.31	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-a	gasoline	15.12	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-a	diesel	28.90	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-a	gas_oil	30.63	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-a	coke	19.04	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-a	liquid	74.65	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-a	gasoline_density	0.7384	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-a	gasoline_sulfur	0.21	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	diesel_density	0.8512	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-a	diesel_sulfur	1.5	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	gas_oil_density	0.9559	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-a	gas_oil_residue	0.78	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	gas_oil_sulfur	2.9	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	coke_volatile	7.8	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	coke_ash	0.11	wt%	measured	us-6673234	-
+coker/us-6673234-oil-a	coke_sulfur	3.9	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	density	0.9903	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-b	carbon_residue	13.2	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	carbon	85.31	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	hydrogen	11.13	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	sulfur	2.85	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	outlet	500	degC	measured	us-6673234	-
+coker/us-6673234-oil-b	drum_pressure	0.17	MPa	measured	us-6673234	-
+coker/us-6673234-oil-b	recycle	0.10	kg/kg	measured	us-6673234	-
+coker/us-6673234-oil-b	water	1.5	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	gas	7.01	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-b	gasoline	12.30	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-b	diesel	23.88	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-b	gas_oil	36.68	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-b	coke	20.13	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-b	liquid	72.86	wt% feed	measured	us-6673234	-
+coker/us-6673234-oil-b	gasoline_density	0.7374	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-b	gasoline_sulfur	0.13	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	diesel_density	0.8592	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-b	diesel_sulfur	0.91	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	gas_oil_density	0.9514	g/cm3	measured	us-6673234	-
+coker/us-6673234-oil-b	gas_oil_residue	0.85	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	gas_oil_sulfur	1.80	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	coke_volatile	9.1	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	coke_ash	0.20	wt%	measured	us-6673234	-
+coker/us-6673234-oil-b	coke_sulfur	3.0	wt%	measured	us-6673234	-

@@ -1,0 +1,15 @@
+run	quantity	posted
+a	coke_yield	26.07
+a	liquid_yield	64.69
+a	gas_yield	9.24
+a	coke_sulfur	5.43
+a	liquid_share	51.7
+a	coke_share	32.9
+a	gas_share	15.4
+b	coke_yield	25.65
+b	liquid_yield	65.19
+b	gas_yield	9.17
+b	coke_sulfur	4.11
+b	liquid_share	51.7
+b	coke_share	32.9
+b	gas_share	15.4
