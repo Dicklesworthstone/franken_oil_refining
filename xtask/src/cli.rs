@@ -89,6 +89,11 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       days; above 15% warns, above 25% writes the BET-18 signal; the
                                                       M0/M1 deadlock kill record past 14 days without a close; exit 0
                                                       either way, 2 undeclared source or bad input (BD-037)
+  xtask lint wip --stall [--issues FILE] [--at YYYY-MM-DDTHH:MM:SSZ] [--record FILE]
+                                                      the M0/M1 deadlock alone, from the tracker's export and without
+                                                      an allocation log: the last close in the blocker closure, the
+                                                      days since, the closes of the last 14 days; exit 0 either way
+                                                      (RC-16)
   xtask lint commits RANGE [--root DIR] [--issues FILE] [--registry FILE]
                                                       every commit of RANGE (as `git log` takes it) names its bead,
                                                       BD-nnn or RC-nn, or says `no-bead: REASON`; warns of closed
@@ -554,6 +559,9 @@ fn lint_milestone(args: &[String]) -> i32 {
 
 /// `lint wip` (BD-037): the share of active allocation two or more phases ahead, BET-18 signal and M0/M1 deadlock.
 fn lint_wip(args: &[String]) -> i32 {
+    if args.iter().any(|arg| arg == "--stall") {
+        return lint_wip_stall(args);
+    }
     let root = root_of(args);
     let Some(alloc) = opt(args, "--alloc").map(PathBuf::from) else {
         return err(
@@ -586,15 +594,9 @@ fn lint_wip(args: &[String]) -> i32 {
             }
         },
     };
-    let at = match opt(args, "--at") {
-        Some(t) => match wip::unix_secs(&t) {
-            Some(s) => s,
-            None => return err(&format!("lint wip: --at {t:?} is not YYYY-MM-DDTHH:MM:SSZ")),
-        },
-        None => std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_secs() as i64)
-            .unwrap_or(0),
+    let at = match wip_instant(args) {
+        Ok(at) => at,
+        Err(code) => return code,
     };
     let path = |flag: &str, default: &str| {
         opt(args, flag)
@@ -657,16 +659,8 @@ fn lint_wip(args: &[String]) -> i32 {
             return code;
         }
     };
-    if let Some(p) = opt(args, "--record") {
-        let appended = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(&p)
-            .and_then(|mut f| writeln!(f, "{record}"));
-        if let Err(e) = appended {
-            eprintln!("xtask: lint wip: cannot append to {p}: {e}");
-            return 5;
-        }
+    if let Err(code) = wip_append(args, &record) {
+        return code;
     }
     print_json(&record);
     for k in wip::KINDS {
@@ -695,6 +689,81 @@ fn lint_wip(args: &[String]) -> i32 {
             "lint wip: BET-18 kill: no close in the open M0/M1 blocker closure for {} days; fallback: owner ADR that re-scopes the blocked gate",
             record["kill"]["days"]
         );
+    }
+    0
+}
+
+/// The instant that `lint wip` looks at: `--at`, else now.
+fn wip_instant(args: &[String]) -> Result<i64, i32> {
+    match opt(args, "--at") {
+        Some(t) => wip::unix_secs(&t)
+            .ok_or_else(|| err(&format!("lint wip: --at {t:?} is not YYYY-MM-DDTHH:MM:SSZ"))),
+        None => Ok(std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_secs() as i64)
+            .unwrap_or(0)),
+    }
+}
+
+/// Append a `lint wip` record to `--record`, if one is given.
+fn wip_append(args: &[String], record: &Value) -> Result<(), i32> {
+    let Some(p) = opt(args, "--record") else {
+        return Ok(());
+    };
+    std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&p)
+        .and_then(|mut f| writeln!(f, "{record}"))
+        .map_err(|e| {
+            eprintln!("xtask: lint wip: cannot append to {p}: {e}");
+            5
+        })
+}
+
+/// `lint wip --stall` (RC-16): the BET-18 kill line from the tracker alone. A stall is a warning, as in `lint wip`.
+fn lint_wip_stall(args: &[String]) -> i32 {
+    if let Some(flag) = ["--alloc", "--source", "--conversion", "--research"]
+        .into_iter()
+        .find(|flag| opt(args, flag).is_some())
+    {
+        return err(&format!(
+            "lint wip: --stall reads the tracker alone and takes no {flag}"
+        ));
+    }
+    let at = match wip_instant(args) {
+        Ok(at) => at,
+        Err(code) => return code,
+    };
+    let issues = opt(args, "--issues")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| root_of(args).join(".beads/issues.jsonl"));
+    let text = match std::fs::read_to_string(&issues) {
+        Ok(text) => text,
+        Err(e) => {
+            eprintln!("xtask: lint wip: unreadable {}: {e}", issues.display());
+            return 5;
+        }
+    };
+    let record = match wip::parse_issues(&text) {
+        Ok(beads) => wip::stall(&wip::Tracker::new(beads), at),
+        Err(e) => return err(&format!("lint wip: {}: {e}", issues.display())),
+    };
+    if let Err(code) = wip_append(args, &record) {
+        return code;
+    }
+    print_json(&record);
+    let last = record["last_close"].as_str().unwrap_or("never");
+    let days = record["days"].as_i64().unwrap_or(0);
+    match record["state"].as_str() {
+        Some("stalled") => eprintln!(
+            "lint wip: BET-18 kill: no close in the open M0/M1 blocker closure for {days} days (last close: {last}); fallback: owner ADR that re-scopes the blocked gate"
+        ),
+        Some("moving") => eprintln!(
+            "lint wip: no stall: last close in the open M0/M1 blocker closure {last}, {days} days ago; the line falls at {}",
+            record["line_falls_at"].as_str().unwrap_or("?")
+        ),
+        _ => eprintln!("lint wip: no bead of the M0/M1 blocker closure is open"),
     }
     0
 }

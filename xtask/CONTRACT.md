@@ -17,6 +17,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask lint --list`, `xtask lint all [--gate G-WS-01]`, `xtask lint gate-ref`: unified lint roster and `GateRunRef` writer/verifier (BD-024).
 - `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086).
 - `xtask lint wip`: rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (BD-037).
+- `xtask lint wip --stall [--issues FILE] [--at T] [--record FILE]`: the BET-18 kill line alone, from the tracker's export and without an allocation log: the last close in the open M0/M1 blocker closure, the days since, and when the line falls. It warns and exits 0. A bead that did not exist yet at `T` is left out, here and in `lint wip` (RC-16).
 - `xtask lint commits RANGE`: each commit names its bead or says `no-bead: REASON`; lines changed by phase are a diagnostic (RC-13.1).
 - `xtask archive verify`: independent second-machine BLAKE3 re-hash of WK0 durable archive copies for `G-DATA-SNAP-00` arm `00b` (BD-038).
 - `xtask check one-asupersync`: INV-RT-01 / L-4 / L-5 one `asupersync =0.7.0` package id check (BD-021).

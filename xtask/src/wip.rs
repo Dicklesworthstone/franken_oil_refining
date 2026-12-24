@@ -23,6 +23,8 @@
 //!   transitively block on. If it holds a bead open at `--at` and none of its beads has closed for more than 14 days
 //!   (counted from the closure's earliest creation when none has closed), the kill record is written; its fallback is
 //!   an owner ADR that re-scopes the blocked gate, never a lifted budget.
+//! - **The stall alone (RC-16).** [`stall`] needs close dates and the graph, no allocation log, so `lint wip --stall`
+//!   runs from the tracker's export. The line was crossed on 2026-12-18 and nobody saw it, because no log exists.
 //! - **Beside the share (§0.7 row; §60.8 item 9).** The record also carries the allocation to the active critical path
 //!   (the current phase's exit beads and what they block on), each declared research allocation with its rationale
 //!   and the allocation charged to it in the window, and the aged blockers.
@@ -174,6 +176,8 @@ pub struct Bead {
     pub closed: Option<i64>,
     /// The beads this one is blocked by (`blocks` dependencies).
     pub blocked_by: Vec<String>,
+    /// The close-time receipt that the close reason names.
+    pub receipt: Option<String>,
 }
 
 pub fn parse_issues(text: &str) -> Result<Vec<Bead>, String> {
@@ -217,6 +221,13 @@ pub fn parse_issues(text: &str) -> Result<Vec<Bead>, String> {
             open: v["status"].as_str() != Some("closed"),
             created: v["created_at"].as_str().and_then(unix_secs),
             closed: v["closed_at"].as_str().and_then(unix_secs),
+            receipt: v["close_reason"].as_str().and_then(|reason| {
+                let named = reason.split_whitespace();
+                named
+                    .filter_map(|word| word.strip_prefix("receipt:"))
+                    .next()
+                    .map(str::to_owned)
+            }),
             id,
             bd,
             labels,
@@ -502,40 +513,8 @@ pub fn measure(r: &Run<'_>) -> Result<Value, (i32, String)> {
         "open": critical.iter().filter_map(|id| r.tracker.beads.get(id)).filter(|b| open_at(b, r.at)).count(),
         "allocation_milli": per_kind_milli(&critical_alloc),
     });
-    // The open M0/M1 blocker closure and the deadlock detector.
-    let mut roots = r.tracker.exits("M0");
-    roots.extend(r.tracker.exits("M1"));
-    let closure = r.tracker.closure(&roots);
-    let members: Vec<&Bead> = closure
-        .iter()
-        .filter_map(|id| r.tracker.beads.get(id))
-        .collect();
-    let open_members = members.iter().filter(|b| open_at(b, r.at)).count();
-    let last_close = members
-        .iter()
-        .filter_map(|b| b.closed)
-        .filter(|t| *t <= r.at)
-        .max();
-    let since = last_close.or_else(|| members.iter().filter_map(|b| b.created).min());
-    let digest = blake3::hash(
-        closure
-            .iter()
-            .cloned()
-            .collect::<Vec<_>>()
-            .join("\n")
-            .as_bytes(),
-    )
-    .to_hex()
-    .to_string();
-    let kill = match since {
-        Some(s) if open_members > 0 && r.at - s > DEADLOCK_DAYS * DAY => json!({
-            "kill_state": "Fired", "kill": "BET-18", "first_day": crate::roster::utc(s.max(0) as u64),
-            "last_close": last_close.map(|t| crate::roster::utc(t.max(0) as u64)),
-            "days": (r.at - s) / DAY, "blocker_closure_digest": format!("blake3:{digest}"),
-            "fallback": "owner ADR that re-scopes the blocked gate"}),
-        _ => Value::Null,
-    };
-    let aged: Vec<Value> = members
+    let stall = stall(r.tracker, r.at);
+    let aged: Vec<Value> = blockers(r.tracker, r.at)
         .iter()
         .filter(|b| open_at(b, r.at) && b.created.is_some_and(|c| r.at - c > DEADLOCK_DAYS * DAY))
         .map(|b| json!({"bead": b.id, "bd": b.bd, "age_days": (r.at - b.created.unwrap_or(r.at)) / DAY}))
@@ -552,8 +531,67 @@ pub fn measure(r: &Run<'_>) -> Result<Value, (i32, String)> {
         "per_kind": per_kind, "combined": combined,
         "warning": warn, "bet18_signal": signal, "m0_gate_open": r.tracker.exits("M0").iter().any(|b| open_at(b, r.at)),
         "ahead_allocations": named, "research_allocations": research, "critical_path": critical_path,
-        "aged_blockers": aged, "blocker_closure": {"beads": closure.len(), "open": open_members,
-            "digest": format!("blake3:{digest}")},
-        "closes_in_window_diagnostic": closes_in_window, "kill": kill,
+        "aged_blockers": aged, "blocker_closure": stall["blocker_closure"],
+        "closes_in_window_diagnostic": closes_in_window, "kill": stall["kill"],
     }))
+}
+
+/// The M0/M1 blocker closure at `at`: both exits and everything they transitively block on, without the beads that did
+/// not exist yet.
+fn blockers(tracker: &Tracker, at: i64) -> Vec<&Bead> {
+    let mut roots = tracker.exits("M0");
+    roots.extend(tracker.exits("M1"));
+    tracker
+        .closure(&roots)
+        .iter()
+        .filter_map(|id| tracker.beads.get(id))
+        .filter(|b| b.created.is_none_or(|created| created <= at))
+        .collect()
+}
+
+/// The BET-18 kill line (§70.2 rule 2) from the tracker alone: how long no bead of the open M0/M1 blocker closure has
+/// closed. An exempt bead inside the closure counts like any other, because the rule names no exemption for it.
+///
+/// `state` is `stalled` past 14 days, `moving` before that, and `nothing_open` if no bead of the closure is open, which
+/// also holds when the tracker has no exit bead. `closes` lists each close of the last 14 days with its receipt, so a
+/// bulk close that silences the guard can be seen. A bead that was reopened counts at its latest close.
+pub fn stall(tracker: &Tracker, at: i64) -> Value {
+    let utc = |t: i64| crate::roster::utc(t.max(0) as u64);
+    let members = blockers(tracker, at);
+    let open = members.iter().filter(|b| open_at(b, at)).count();
+    let mut closes: Vec<(i64, &Bead)> = members
+        .iter()
+        .filter_map(|b| b.closed.filter(|t| *t <= at).map(|t| (t, *b)))
+        .collect();
+    closes.sort_by_key(|(t, b)| (*t, &b.id));
+    let last = closes.last().map(|(t, _)| *t);
+    let since = last.or_else(|| members.iter().filter_map(|b| b.created).min());
+    let past = since.is_some_and(|s| at - s > DEADLOCK_DAYS * DAY);
+    let ids: Vec<&str> = members.iter().map(|b| b.id.as_str()).collect();
+    let digest = format!("blake3:{}", blake3::hash(ids.join("\n").as_bytes()));
+    let days = since.map(|s| (at - s) / DAY);
+    let kill = match since {
+        Some(s) if open > 0 && past => json!({
+            "kill_state": "Fired", "kill": "BET-18", "first_day": utc(s), "last_close": last.map(utc),
+            "days": days, "blocker_closure_digest": digest,
+            "fallback": "owner ADR that re-scopes the blocked gate"}),
+        _ => Value::Null,
+    };
+    let state = match (open, past) {
+        (0, _) => "nothing_open",
+        (_, true) => "stalled",
+        (_, false) => "moving",
+    };
+    let recent: Vec<Value> = closes
+        .iter()
+        .filter(|(t, _)| at - t <= DEADLOCK_DAYS * DAY)
+        .map(|(t, b)| json!({"bead": b.id, "bd": b.bd, "closed_at": utc(*t), "receipt": b.receipt}))
+        .collect();
+    json!({
+        "kind": "wip_stall", "tool": "xtask lint wip --stall", "at": utc(at), "state": state,
+        "last_close": last.map(utc), "days": days,
+        "line_falls_at": since.map(|s| utc(s + DEADLOCK_DAYS * DAY)),
+        "blocker_closure": {"beads": members.len(), "open": open, "digest": digest},
+        "closes": recent, "kill": kill,
+    })
 }
