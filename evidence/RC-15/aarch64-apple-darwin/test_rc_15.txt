@@ -1,0 +1,16 @@
+# command: cargo test -p xtask --test rc_15
+# revision: b9832b113fdbb32e50d75fa0395959a142fc70df; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling xtask v0.0.0 (./xtask)
+    Finished `test` profile [optimized] target(s) in 11.36s
+     Running tests/rc_15.rs ($CARGO_TARGET_DIR/debug/build/xtask/5fcdac03b7db3e7c/out/rc_15-5fcdac03b7db3e7c)
+
+running 5 tests
+test a_block_is_fresh_or_stale_or_edited ... ok
+test a_gate_has_the_verdict_and_the_time_of_its_newest_run ... ok
+test a_path_that_is_not_there_is_named ... ok
+test every_path_that_the_live_documents_name_is_there ... ok
+test the_block_counts_what_the_tracker_has ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+# exit 0

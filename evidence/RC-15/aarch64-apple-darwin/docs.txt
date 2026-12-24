@@ -1,0 +1,14 @@
+the block is fresh, and making it again changes nothing
+planted: one more item is closed: docs/stale-block: the records have moved on: `| Plan, phase WK0 | 22 | 15 | 13 | 0 |` is now `| Plan, phase WK0 | 23 | 15 | 12 | 0 |`
+closing an item changes the block
+planted: a count changed by hand: docs/edited-block: the status block was changed by hand; `xtask lint docs --write` makes it again
+planted: a path that is not there: docs/missing-path: AGENTS.md names registries/crate.toml, and it is not there
+planted: the same in README.md: docs/missing-path: README.md names registries/crate.toml, and it is not there
+planted: the same in CHANGELOG.md: docs/missing-path: CHANGELOG.md names registries/crate.toml, and it is not there
+step 2: (cd planning/plan_parts && python3 check_beads.py)
+step 3: (cd planning/plan_parts && python3 check_gates.py)
+step 4: python3 planning/plan_parts/assemble.py
+step 5: python3 -I planning/beads_conversion/export_beads.py planning/plan_parts/gen_partXI planning/beads_conversion/beads_export.json
+step 1: python3 planning/plan_parts/gen_partXI/gen.py OUT
+step 6: python3 planning/beads_conversion/check_br.py is there and was not run
+nothing in the clone has changed

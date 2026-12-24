@@ -1,0 +1,98 @@
+ERR D RC-27.1 (forl-program-11g.1.20.12.1): D1 missing ['### Unit and property tests', '### End-to-end scripts', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done']; D4 no e2e script path; D4 no logging fields; D5 39 lines < 40
+ERR D RC-33.62 (forl-program-11g.1.22.62): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.61 (forl-program-11g.1.22.61): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.60 (forl-program-11g.1.22.60): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.59 (forl-program-11g.1.22.59): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.58 (forl-program-11g.1.22.58): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.57 (forl-program-11g.1.22.57): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.56 (forl-program-11g.1.22.56): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.55 (forl-program-11g.1.22.55): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.54 (forl-program-11g.1.22.54): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.53 (forl-program-11g.1.22.53): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.52 (forl-program-11g.1.22.52): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.51 (forl-program-11g.1.22.51): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.50 (forl-program-11g.1.22.50): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.49 (forl-program-11g.1.22.49): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.48 (forl-program-11g.1.22.48): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.47 (forl-program-11g.1.22.47): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.46 (forl-program-11g.1.22.46): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.45 (forl-program-11g.1.22.45): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.44 (forl-program-11g.1.22.44): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.43 (forl-program-11g.1.22.43): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.42 (forl-program-11g.1.22.42): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.41 (forl-program-11g.1.22.41): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.40 (forl-program-11g.1.22.40): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.39 (forl-program-11g.1.22.39): D1 missing ['## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.38 (forl-program-11g.1.22.38): D1 missing ['## Inputs and dependencies', '## Outputs and downstream consumers', '### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.37 (forl-program-11g.1.22.37): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.36 (forl-program-11g.1.22.36): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.35 (forl-program-11g.1.22.35): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.34 (forl-program-11g.1.22.34): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.33 (forl-program-11g.1.22.33): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.32 (forl-program-11g.1.22.32): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.31 (forl-program-11g.1.22.31): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.30 (forl-program-11g.1.22.30): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.29 (forl-program-11g.1.22.29): D1 missing ['### Logging and evidence', '## Failure modes, refusals and edge cases', '## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.28 (forl-program-11g.1.22.28): D1 missing ['## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+ERR D RC-33.27 (forl-program-11g.1.22.27): D1 missing ['## Open questions, owner rulings and risks', '## Definition of done', '## Provenance']
+WARN extra blocking edge BD-008 -> BD-008.2 (BD-008.2 EIA-25 Energy Atlas: FeatureServer probe and ArcGIS)
+WARN extra blocking edge BD-008 -> BD-008.1 (BD-008.1 GEO-02 HIFLD Aug-2025 DataLumos capture: 415-layer )
+WARN extra blocking edge BD-024 -> BD-025 (BD-025 Bans and one-id checks (`xtask check-deps`; L-5, L-10)
+WARN extra blocking edge BD-026 -> BD-033 (BD-033 `forl-runtime`: the one `Cx`, regions, `JobBudget`, c)
+WARN extra blocking edge BD-029 -> BD-023 (BD-023 `registries/crates.toml` and `xtask lint deps` (layer)
+WARN extra blocking edge BD-031 -> RC-08 (RC-08 Rulings packet: the four decisions that let BD-031 clo)
+WARN extra blocking edge BD-032 -> BD-002 (BD-002 Durable archive stores: OPEN-DATA-03 ruling or its de)
+WARN extra blocking edge BD-032 -> BD-023 (BD-023 `registries/crates.toml` and `xtask lint deps` (layer)
+WARN extra blocking edge BD-034 -> BD-034.2 (BD-034.2 · forl-store projection layer: vintages, migration )
+WARN extra blocking edge BD-034 -> BD-034.1 (BD-034.1 · forl-store log core: hash-chained append log, BLA)
+WARN extra blocking edge BD-036 -> BD-036.2 (BD-036.2 · Pre-import lints: L-GATE, L-PRED, BD-027 phase LO)
+WARN extra blocking edge BD-036 -> BD-036.3 (BD-036.3 · Delivery semantics: bead DSL as a typed transitio)
+WARN extra blocking edge BD-036 -> BD-036.1 (BD-036.1 · xtask beads import core: §72.7 parser, pre-write )
+WARN extra blocking edge BD-280 -> BD-015.1 (BD-015.1 F9 long-horizon entries C125 and C126, registered I)
+WARN extra blocking edge BD-294 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-039 -> BD-033 (BD-033 `forl-runtime`: the one `Cx`, regions, `JobBudget`, c)
+WARN extra blocking edge BD-281 -> BD-281.1 (BD-281.1 · G-SUB-RESOLVE runtime clauses: lost response, dra)
+WARN extra blocking edge BD-281 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-295 -> BD-099 (BD-099 `forl-fsim-worker` parity island (FS nightly; sibling)
+WARN extra blocking edge BD-295 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-042 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-042 -> BD-090 (BD-090 Determinism classes C0–C4 and `check-libm` (L-8))
+WARN extra blocking edge BD-043 -> BD-043.3 (BD-043.3 · forl-qty exact amounts and money: Amount<U>, Elem)
+WARN extra blocking edge BD-043 -> BD-043.1 (BD-043.1 · forl-qty core: Quantity<D,B>, MeasureUnitId, Addi)
+WARN extra blocking edge BD-043 -> BD-043.2 (BD-043.2 · forl-qty volume and capacity bases: legal VolumeS)
+WARN extra blocking edge BD-049 -> BD-062 (BD-062 Ingest framework: fetchers, parsers, vintages, refuse)
+WARN extra blocking edge BD-050 -> BD-073.4 (BD-073.4 ForecastQuestion in forl-public (§52.4): frozen que)
+WARN extra blocking edge BD-050 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-376 -> BD-376.3 (BD-376.3 · `StoichMatrix` with exact A·N = 0 at card load, `)
+WARN extra blocking edge BD-376 -> BD-376.1 (BD-376.1 · `ComponentKind` and the canonical `ComponentLayou)
+WARN extra blocking edge BD-376 -> BD-376.2 (BD-376.2 · Exact integer apportioner and `ApportionmentRecei)
+WARN extra blocking edge BD-057 -> BD-376.3 (BD-376.3 · `StoichMatrix` with exact A·N = 0 at card load, `)
+WARN extra blocking edge BD-058 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-290 -> BD-070 (BD-070 `forl-crosswalk`: `PhysicalSite` and `ExternalIdLink`)
+WARN extra blocking edge BD-290 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-059 -> BD-083 (BD-083 `forl-signer` custody slice: test keys only, Ed25519 )
+WARN extra blocking edge BD-291 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-316 -> BD-060 (BD-060 `forl-clock`: integer DES, decision-clock registry, c)
+WARN extra blocking edge BD-316 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-312 -> BD-312.2 (BD-312.2 Internal market tapes and Tier-C state events: spot)
+WARN extra blocking edge BD-312 -> BD-312.1 (BD-312.1 EIA forecast feeds through API v2: WPSR EIA-03 and )
+WARN extra blocking edge BD-312 -> BD-312.3 (BD-312.3 Tier-A non-EIA forecast feeds: CER runs CA-13 and a)
+WARN extra blocking edge BD-292 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-063 -> BD-345 (BD-345 Seal G-M0-FIDELITY’s 3b holdout before parser authori)
+WARN extra blocking edge BD-064 -> BD-345 (BD-345 Seal G-M0-FIDELITY’s 3b holdout before parser authori)
+WARN extra blocking edge BD-065 -> BD-065.1 (BD-065.1 FRS identity-hub ingest from the archived snapshot:)
+WARN extra blocking edge BD-065 -> BD-065.3 (BD-065.3 NEI 2023 (EPA-17) and 2011 Refinery ICR (EPA-21, EP)
+WARN extra blocking edge BD-065 -> BD-065.2 (BD-065.2 GHGRP Subparts Y, C, P and MM ingest from WK0 corpu)
+WARN extra blocking edge BD-070 -> BD-071 (BD-071 Independent census for the crosswalk check)
+WARN extra blocking edge BD-070 -> BD-070.1 (BD-070.1 Crosswalk link-source ingest: EIA-860 plants EIA-20)
+WARN extra blocking edge BD-072 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-073 -> BD-073.3 (BD-073.3 ObservedEventCluster and the observed unit-event mo)
+WARN extra blocking edge BD-073 -> BD-073.2 (BD-073.2 PublicationGuard (GRD-PUB-01..06) wired through Rig)
+WARN extra blocking edge BD-073 -> BD-073.1 (BD-073.1 RefineryAtlasRow with per-field Observed/Reported/I)
+WARN extra blocking edge BD-297 -> BD-297.2 (BD-297.2 G-DATA-GUARD-01 seeded corpus: 50+ artifacts, diffe)
+WARN extra blocking edge BD-297 -> BD-297.1 (BD-297.1 Bounded exact-rational GRD-PUB-03 differencing audi)
+WARN extra blocking edge BD-297 -> BD-086 (BD-086 `forl-vv` with `vv-m0`; `VvClaimRow`; `forl-claims.js)
+WARN extra blocking edge BD-352 -> BD-312.4 (BD-312.4 Compliance-credit tapes for the M0 credit tracker: )
+WARN extra blocking edge BD-075 -> BD-071 (BD-071 Independent census for the crosswalk check)
+WARN extra blocking edge BD-076 -> BD-049 (BD-049 M0-FORECAST registrations as durable records in claim)
+{"issues": 761, "plan_beads_mapped": 377, "extra_issues": 321, "blocking_edges": 2791, "errors": 37, "warnings": 334, "ready": 14, "ready_equals_plan_roots": false, "ready_not_in_roots": ["BD-008.1", "BD-015.1", "BD-026", "RC-02.2", "RC-03.1", "RC-07", "RC-13.2", "RC-13.3", "RC-14", "RC-15", "RC-22", "RC-33.61", "RC-33.62"], "descriptions": {"checked": 691, "failing": 37}}
