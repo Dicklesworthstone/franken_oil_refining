@@ -1,0 +1,39 @@
+# 37 faults planted one at a time at 353bcf3439da28dc299f4fd6dca2a53845126cb8; host: aarch64-apple-darwin
+noticed: receipts: the remainder is left out: 2 tests, the_digest_is_that_of_the_written_record, every_field_of_every_receipt_counts
+noticed: receipts: the total is left out: 2 tests, every_field_of_every_receipt_counts, the_digest_is_that_of_the_written_record
+noticed: receipts: the column is left out: 2 tests, the_digest_is_that_of_the_written_record, every_field_of_every_receipt_counts
+noticed: receipts: the denominator is left out: 2 tests, the_digest_is_that_of_the_written_record, every_field_of_every_receipt_counts
+noticed: receipts: the number of receipts is left out: 1 tests, the_digest_is_that_of_the_written_record
+noticed: receipts: other denominators join a split: 1 tests, every_field_of_every_receipt_counts
+noticed: receipts: other recipients join a split: 1 tests, every_field_of_every_receipt_counts
+noticed: receipts: a recipient's weight is left out: 2 tests, the_digest_is_that_of_the_written_record, every_field_of_every_receipt_counts
+noticed: receipts: a recipient's place is left out: 2 tests, the_digest_is_that_of_the_written_record, every_field_of_every_receipt_counts
+noticed: receipts: only the first split counts: 2 tests, the_digest_is_that_of_the_written_record, every_field_of_every_receipt_counts
+noticed: step: the receipts of the units are left out: 8 tests, utility_outage_and_explicit_recovery_preserve_operational_stock_and_accounting, accepted_capacity_change_prevents_late_physical_close_but_refusal_does_not, a_step_records_the_guess_of_a_recycle_and_what_it_accepted
+noticed: step: the receipts of the units are not written: 16 tests, an_interval_that_draws_tracked_stock_records_its_origins, accepted_capacity_change_prevents_late_physical_close_but_refusal_does_not, utility_outage_and_explicit_recovery_preserve_operational_stock_and_accounting
+noticed: step: the accepted tears stand for the opening guesses: 1 tests, a_step_records_the_guess_of_a_recycle_and_what_it_accepted
+noticed: step: the opening guesses stand for the accepted tears: 1 tests, a_step_records_the_guess_of_a_recycle_and_what_it_accepted
+noticed: boundary: the number of screens is left out: 2 tests, screened_crude::compressed_origin_mass_refuses_and_zero_flow_preserves_native_no_op, screened_crude::simultaneous_receipt_screens_post_draw_heel_and_combined_actual_arrivals
+noticed: hour: the other receipts stand for those of origins: 7 tests, an_interval_that_draws_tracked_stock_records_its_origins, next_process_interval_consumes_received_stock_and_continues_the_boundary_chain, real_world_crossings_exclude_charges_rundowns_and_internal_transfers
+noticed: hour: the other receipts stand for those of material: 7 tests, an_interval_that_draws_tracked_stock_records_its_origins, next_process_interval_consumes_received_stock_and_continues_the_boundary_chain, real_world_crossings_exclude_charges_rundowns_and_internal_transfers
+noticed: boundary: the other receipts stand for those of origins: 11 tests, arrivals_and_cyclic_transfers_cannot_fund_same_boundary_draws, arbitrary_request_order_has_identical_material_and_complete_receipt, modeled_release::scheduled_result_availability_precedes_same_tick_covered_lift
+noticed: boundary: the other receipts stand for those of material: 11 tests, arbitrary_request_order_has_identical_material_and_complete_receipt, arrivals_and_cyclic_transfers_cannot_fund_same_boundary_draws, modeled_release::production_sample_release_and_lift_continue_one_native_world
+noticed: linefill: the other receipts stand for those of origins: 1 tests, the_arrival_digest_is_that_of_the_written_record
+noticed: linefill: the other receipts stand for those of material: 1 tests, the_arrival_digest_is_that_of_the_written_record
+noticed: hour: no receipts of origin: 1 tests, an_interval_that_draws_tracked_stock_records_its_origins
+noticed: hour: no receipts of material: 7 tests, an_interval_that_draws_tracked_stock_records_its_origins, next_process_interval_consumes_received_stock_and_continues_the_boundary_chain, real_world_crossings_exclude_charges_rundowns_and_internal_transfers
+noticed: boundary: no receipts of origin: 2 tests, screened_crude::simultaneous_receipt_screens_post_draw_heel_and_combined_actual_arrivals, tracked_transfer_keeps_actual_child_origin_mass
+noticed: boundary: no receipts of material: 11 tests, arrivals_and_cyclic_transfers_cannot_fund_same_boundary_draws, arbitrary_request_order_has_identical_material_and_complete_receipt, modeled_release::production_sample_release_and_lift_continue_one_native_world
+noticed: linefill: no receipts of origin: 1 tests, the_arrival_digest_is_that_of_the_written_record
+noticed: linefill: no receipts of material: 1 tests, the_arrival_digest_is_that_of_the_written_record
+noticed: mix: a stream of another layout passes: 1 tests, a_mix_of_one_stream_is_that_stream
+noticed: mix: only the first stream counts: 47 tests, mixing_checks_each_material_mass_before_origin_aggregation, blend_quality_uses_actual_mass_instead_of_averaging_input_quality, children_of_a_split_are_fresh
+noticed: mix: the short way is gone: 1 tests, a_mix_of_one_stream_is_that_stream
+noticed: audit: the heaviest element is named: 1 tests, of_several_residuals_the_refusal_names_the_same_one
+noticed: audit: the first element in store order is named: 1 tests, of_several_residuals_the_refusal_names_the_same_one
+noticed: audit: the ash is not looked at: 3 tests, species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change, legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks, each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump
+noticed: audit: the ash is read as vanadium: 3 tests, species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change, legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks, each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump
+noticed: audit: no element is looked at: 6 tests, attributed_totals_use_i128_across_multiple_valid_large_ports, each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump, an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates
+noticed: audit: the ash is not summed: 3 tests, species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change, each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump, legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks
+noticed: audit: ports in and out are added up: 6 tests, each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump, an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates, species_and_trace_reactions_cannot_hide_an_unlisted_attributed_change
+37 faults, 0 to look at, clone clean: True

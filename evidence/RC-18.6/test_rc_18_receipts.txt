@@ -1,0 +1,11 @@
+# command: cargo test -p forl-balance --test rc_18_receipts
+# revision: 353bcf3439da28dc299f4fd6dca2a53845126cb8; host: aarch64-apple-darwin; RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running tests/rc_18_receipts.rs ($CARGO_TARGET_DIR/debug/build/forl-balance/7859258f8e6f65f4/out/rc_18_receipts-7859258f8e6f65f4)
+
+running 2 tests
+test every_field_of_every_receipt_counts ... ok
+test the_digest_is_that_of_the_written_record ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
