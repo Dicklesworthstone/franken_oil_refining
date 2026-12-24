@@ -16,11 +16,11 @@
 //!    worker generations; cancelled or superseded generations can never publish and refuse
 //!    registered **904** `worker_generation_stale` (exit 6).
 
-use crate::budget::{BudgetLedger, JobBudget};
-use crate::cx::{RAISED_BY, RuntimeOutcome, map_cancel_kind};
+use crate::budget::{BudgetError, BudgetLedger, JobBudget};
+use crate::cx::{CxMeter, RAISED_BY, RuntimeOutcome, map_cancel_kind, stopped_by};
 use asupersync::cx::Cx;
 use asupersync::types::CancelKind;
-use forl_types::{Digest32, Encoder, Refusal, Stop, WorkMeter, WorkUnits};
+use forl_types::{Digest32, Encoder, Refusal, WorkMeter, WorkUnits};
 use std::collections::BTreeSet;
 use std::fmt;
 
@@ -151,9 +151,8 @@ pub enum ReplyOutcome<T> {
 /// Guarantees a lost or dropped reply NEVER hangs unbounded:
 /// - `ReplyPoll::Dropped` -> `RuntimeOutcome::Refused(903)` (via `CancelKind::ResourceUnavailable`,
 ///   no external effect);
-/// - `Cx` cancellation -> `RuntimeOutcome::Cancelled { kind: CancelKind::User, .. }`;
-/// - `WorkUnits` / `poll_quota` exhaustion -> `RuntimeOutcome::Refused(903)` (via
-///   `CancelKind::CostBudget`);
+/// - `Cx` cancellation -> the §58.6 outcome of its own `CancelKind`;
+/// - `WorkUnits` / `poll_quota` exhaustion -> `RuntimeOutcome::Refused(903)`;
 /// - `max_wait_steps` exhausted -> `RuntimeOutcome::Cancelled { kind: CancelKind::Deadline, .. }`.
 pub fn await_reply_bounded<Caps, T, F>(
     cx: &Cx<Caps>,
@@ -164,44 +163,24 @@ pub fn await_reply_bounded<Caps, T, F>(
 where
     F: FnMut(u32) -> ReplyPoll<T>,
 {
-    if cx.checkpoint().is_err() {
-        let out = map_cancel_kind(CancelKind::User, false, false, budget, None)
-            .expect("User cancel maps cleanly");
-        return ReplyOutcome::Resolved(out);
+    let resolved = |kind| {
+        let outcome = map_cancel_kind(kind, false, false, budget, None);
+        ReplyOutcome::Resolved(outcome.expect("903 is registered"))
+    };
+    if let Some(kind) = stopped_by(cx) {
+        return resolved(kind);
     }
-    let mut ledger = match BudgetLedger::new(Some(budget), 1) {
-        Ok(l) => l,
-        Err(_) => {
-            let out = map_cancel_kind(CancelKind::CostBudget, false, false, budget, None)
-                .expect("CostBudget maps cleanly to 903");
-            return ReplyOutcome::Resolved(out);
-        }
+    let Ok(mut ledger) = BudgetLedger::new(Some(budget), 1) else {
+        return resolved(CancelKind::CostBudget);
     };
-    let mut probe = || cx.checkpoint().is_err();
-    let mut attempt = match ledger.begin_attempt(&mut probe) {
-        Ok(a) => a,
-        Err(_) => {
-            let out = map_cancel_kind(CancelKind::CostBudget, false, false, budget, None)
-                .expect("CostBudget maps cleanly to 903");
-            return ReplyOutcome::Resolved(out);
-        }
+    let Ok(mut attempt) = CxMeter::begin(&mut ledger, cx) else {
+        return resolved(CancelKind::CostBudget);
     };
-
     for step in 1..=max_wait_steps {
-        match attempt.charge(WorkUnits(1)) {
-            Ok(()) => {}
-            Err(Stop::Cancelled) => {
-                let _ = attempt.finish(0);
-                let out = map_cancel_kind(CancelKind::User, false, false, budget, None)
-                    .expect("User cancel maps cleanly");
-                return ReplyOutcome::Resolved(out);
-            }
-            Err(Stop::Budget) => {
-                let _ = attempt.finish(0);
-                let out = map_cancel_kind(CancelKind::CostBudget, false, false, budget, None)
-                    .expect("CostBudget maps cleanly to 903");
-                return ReplyOutcome::Resolved(out);
-            }
+        if attempt.charge(WorkUnits(1)).is_err() {
+            let stopped = attempt.terminal_error().and_then(BudgetError::cancel_kind);
+            let _ = attempt.finish(0);
+            return resolved(stopped.unwrap_or(CancelKind::FailFast));
         }
         match poll_reply(step) {
             ReplyPoll::Ready(value) => {
@@ -210,19 +189,13 @@ where
             }
             ReplyPoll::Dropped => {
                 let _ = attempt.finish(0);
-                let out =
-                    map_cancel_kind(CancelKind::ResourceUnavailable, false, false, budget, None)
-                        .expect("ResourceUnavailable before effect maps cleanly to 903");
-                return ReplyOutcome::Resolved(out);
+                return resolved(CancelKind::ResourceUnavailable);
             }
             ReplyPoll::Pending => {}
         }
     }
-
     let _ = attempt.finish(0);
-    let out = map_cancel_kind(CancelKind::Deadline, false, false, budget, None)
-        .expect("Deadline maps cleanly");
-    ReplyOutcome::Resolved(out)
+    resolved(CancelKind::Deadline)
 }
 
 // -------------------------------------------------------------------------------------------------

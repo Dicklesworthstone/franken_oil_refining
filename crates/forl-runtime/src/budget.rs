@@ -5,10 +5,12 @@
 //! report monotonic elapsed nanoseconds measured from the same job start,
 //! including retry delays. It neither samples a clock nor performs IO.
 //!
-//! Core, memory and scratch declarations are not scheduler/OS reservations.
-//! Scratch accounting does not intercept writes. The injected cancellation
-//! probe is trusted supervision, not an asupersync region/drain integration.
+//! Core and memory declarations are not scheduler/OS reservations. `scratch`
+//! charges its writes here; `cx` puts an asupersync context behind the probe
+//! and enforces the wall limit (`ForlRuntime::block_on_job`). A ledger that is
+//! used without them knows only what its caller reports.
 
+use asupersync::types::CancelKind;
 use forl_types::{Refusal, RegistryError, Stop, WorkMeter, WorkUnits};
 use std::fmt;
 
@@ -105,6 +107,9 @@ impl JobBudget {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BudgetResource {
     Work,
+    /// Polls of a task of the job by the runtime. asupersync counts them for each task by itself, against `poll_quota`.
+    Turns,
+    /// Checkpoints that the job's meters made, over all attempts together, against the same `poll_quota`.
     CancellationProbes,
     Attempts,
     ChargeCalls,
@@ -113,8 +118,15 @@ pub enum BudgetResource {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum CancellationReason {
+    /// Somebody asked for it (`CancelKind::User`), or gave no reason.
     Requested,
-    Deadline { elapsed_ns: u64, limit_ns: u64 },
+    /// The wall limit is over. `elapsed_ns` is the time that was reported or measured, and at least the limit.
+    Deadline {
+        elapsed_ns: u64,
+        limit_ns: u64,
+    },
+    /// The runtime cancelled the job for another reason, such as its shutdown.
+    Runtime(CancelKind),
     AbandonedAttempt,
     ProbeFailed,
 }
@@ -127,6 +139,10 @@ pub enum BudgetError {
     },
     MissingBudget {
         refusal: Box<Refusal>,
+    },
+    /// The runtime does not take this job: it is drained, it runs another one, or the caller is a job itself.
+    NotAdmitted {
+        reason: String,
     },
     Exhausted {
         resource: BudgetResource,
@@ -158,6 +174,78 @@ impl BudgetError {
             _ => None,
         }
     }
+
+    /// The refusal of a job without a budget (919).
+    pub(crate) fn missing() -> Self {
+        match Refusal::new(
+            919,
+            None,
+            "forl-runtime",
+            "the job did not declare a JobBudget".into(),
+        ) {
+            Ok(refusal) => Self::MissingBudget {
+                refusal: Box::new(refusal),
+            },
+            Err(error) => Self::Registry(error),
+        }
+    }
+
+    fn exhausted(resource: BudgetResource, limit: u64, spent: u64, requested: u64) -> Self {
+        let detail = format!(
+            "{resource:?} budget exhausted: limit {limit}, already charged {spent}, requested {requested}; retries share the same job budget"
+        );
+        match Refusal::new(903, None, "forl-runtime", detail) {
+            Ok(refusal) => Self::Exhausted {
+                resource,
+                limit,
+                spent,
+                requested,
+                refusal: Box::new(refusal),
+            },
+            Err(error) => Self::Registry(error),
+        }
+    }
+
+    /// What it means for a job that the runtime cancelled it (§58.6): a quota that is spent is a refusal with 903, and the wall
+    /// limit or any other cancellation is none.
+    pub(crate) fn cancelled(kind: CancelKind, budget: &JobBudget, elapsed_ns: u64) -> Self {
+        let declared = budget.declaration();
+        let reason = match kind {
+            CancelKind::PollQuota => {
+                let quota = declared.poll_quota.into();
+                return Self::exhausted(BudgetResource::Turns, quota, quota, 1);
+            }
+            CancelKind::CostBudget => {
+                let work = declared.work.0;
+                return Self::exhausted(BudgetResource::Work, work, work, 1);
+            }
+            CancelKind::Deadline => CancellationReason::Deadline {
+                elapsed_ns: elapsed_ns.max(declared.wall_ns),
+                limit_ns: declared.wall_ns,
+            },
+            CancelKind::User => CancellationReason::Requested,
+            kind => CancellationReason::Runtime(kind),
+        };
+        Self::Cancelled { reason }
+    }
+
+    /// The kind of cancellation that this error stands for in §58.6. `None` if no cancellation is behind it.
+    pub fn cancel_kind(&self) -> Option<CancelKind> {
+        match self {
+            Self::Exhausted { resource, .. } => Some(match resource {
+                BudgetResource::Turns | BudgetResource::CancellationProbes => CancelKind::PollQuota,
+                _ => CancelKind::CostBudget,
+            }),
+            Self::Cancelled { reason } => match reason {
+                CancellationReason::Requested => Some(CancelKind::User),
+                CancellationReason::Deadline { .. } => Some(CancelKind::Deadline),
+                CancellationReason::Runtime(kind) => Some(*kind),
+                CancellationReason::AbandonedAttempt | CancellationReason::ProbeFailed => None,
+            },
+            _ => None,
+        }
+    }
+
     fn kernel_stop(&self) -> Stop {
         match self {
             Self::Exhausted { .. } | Self::Registry(_) => Stop::Budget,
@@ -173,6 +261,7 @@ impl fmt::Display for BudgetError {
                 write!(f, "invalid job budget {field}: {reason}")
             }
             Self::MissingBudget { refusal } | Self::Exhausted { refusal, .. } => refusal.fmt(f),
+            Self::NotAdmitted { reason } => write!(f, "job not admitted: {reason}"),
             Self::Cancelled { reason } => write!(f, "job cancelled: {reason:?}"),
             Self::ElapsedRegression {
                 previous_ns,
@@ -223,21 +312,7 @@ pub struct BudgetLedger {
 
 impl BudgetLedger {
     pub fn new(budget: Option<JobBudget>, poll_every: u32) -> Result<Self, BudgetError> {
-        let budget = match budget {
-            Some(budget) => budget,
-            None => {
-                let refusal = Refusal::new(
-                    919,
-                    None,
-                    "forl-runtime",
-                    "the job did not declare a JobBudget".into(),
-                )
-                .map_err(BudgetError::Registry)?;
-                return Err(BudgetError::MissingBudget {
-                    refusal: Box::new(refusal),
-                });
-            }
-        };
+        let budget = budget.ok_or_else(BudgetError::missing)?;
         if poll_every == 0 {
             return Err(BudgetError::InvalidDeclaration {
                 field: "poll_every",
@@ -294,14 +369,6 @@ impl BudgetLedger {
         self.stop(BudgetError::Cancelled {
             reason: CancellationReason::AbandonedAttempt,
         });
-    }
-
-    pub(crate) fn charge_work_with_probe(
-        &mut self,
-        units: WorkUnits,
-        probe: &mut dyn FnMut() -> bool,
-    ) -> Result<(), Stop> {
-        self.charge_work(units, probe)
     }
 
     pub(crate) fn charge_scratch_public(
@@ -419,26 +486,14 @@ impl BudgetLedger {
         spent: u64,
         requested: u64,
     ) -> BudgetError {
-        let detail = format!(
-            "{resource:?} budget exhausted: limit {limit}, already charged {spent}, requested {requested}; retries share the same job budget"
-        );
-        let error = match Refusal::new(903, None, "forl-runtime", detail) {
-            Ok(refusal) => BudgetError::Exhausted {
-                resource,
-                limit,
-                spent,
-                requested,
-                refusal: Box::new(refusal),
-            },
-            Err(error) => BudgetError::Registry(error),
-        };
-        self.stop(error)
+        self.stop(BudgetError::exhausted(resource, limit, spent, requested))
     }
 
-    fn charge_work(
+    /// Charge `units`, and at every `poll_every`-th charge ask `probe` first whether the job was cancelled, and why.
+    pub(crate) fn charge_work(
         &mut self,
         units: WorkUnits,
-        probe: &mut dyn FnMut() -> bool,
+        probe: &mut dyn FnMut() -> Option<CancelKind>,
     ) -> Result<(), Stop> {
         if let Err(error) = self.ready() {
             return Err(error.kernel_stop());
@@ -482,13 +537,11 @@ impl BudgetLedger {
                 reason: CancellationReason::ProbeFailed,
             });
             let cancelled = probe();
-            if cancelled {
-                self.terminal = Some(BudgetError::Cancelled {
-                    reason: CancellationReason::Requested,
-                });
-                return Err(Stop::Cancelled);
-            }
             self.terminal = None;
+            if let Some(kind) = cancelled {
+                let error = BudgetError::cancelled(kind, &self.budget, self.elapsed_ns);
+                return Err(self.stop(error).kernel_stop());
+            }
         }
         self.work_spent = next_work;
         Ok(())
@@ -519,7 +572,7 @@ fn scratch_index(root: ScratchRoot) -> usize {
 ///
 /// The probe is called only on the job's cumulative charge-count cadence, even
 /// across retries. It must faithfully report the supervisor's cancellation
-/// state. Actual Cx integration and region drain are separate work.
+/// state. `CxMeter` is the same with an asupersync context for a probe.
 pub struct BudgetAttempt<'a> {
     ledger: &'a mut BudgetLedger,
     probe: &'a mut dyn FnMut() -> bool,
@@ -545,6 +598,9 @@ impl BudgetAttempt<'_> {
     pub fn charge_scratch(&mut self, root: ScratchRoot, bytes: u64) -> Result<(), BudgetError> {
         self.ledger.charge_scratch(root, bytes)
     }
+    pub fn budget(&self) -> &JobBudget {
+        self.ledger.budget()
+    }
     /// Account for the attempt before releasing its exclusive borrow. An
     /// ignored charge/cancellation error still makes finish fail.
     pub fn finish(mut self, cumulative_elapsed_ns: u64) -> Result<(), BudgetError> {
@@ -557,7 +613,9 @@ impl BudgetAttempt<'_> {
 
 impl WorkMeter for BudgetAttempt<'_> {
     fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
-        self.ledger.charge_work(units, self.probe)
+        let probe = &mut *self.probe;
+        self.ledger
+            .charge_work(units, &mut || probe().then_some(CancelKind::User))
     }
     fn remaining(&self) -> WorkUnits {
         self.ledger.remaining()

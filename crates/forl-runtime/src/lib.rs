@@ -2,9 +2,11 @@
 //!
 //! Provides:
 //! - Validated `JobBudget` declarations and cumulative `BudgetLedger` accounting (`budget`);
-//! - Typed §58.4 region rows, `CapSet` aliases, and `Cx::restrict` narrowing (`regions`);
-//! - `ForlRuntime`, `CxMeter`, §58.6 cancellation mapping, OS/lab entropy binding and 719
-//!   attestation, strict-entropy world-step guard, and cancel-atomic two-phase commit (`cx`);
+//! - Files on a job's scratch disks, charged before they are written (`scratch`);
+//! - Typed §58.4 region rows with their capabilities, and the narrowing of a context to its region (`regions`);
+//! - `ForlRuntime`, which runs each job in its region, `CxMeter`, §58.6 cancellation mapping, OS/lab entropy
+//!   binding and 719 attestation, strict-entropy world-step guard, work under an open obligation, and
+//!   cancel-atomic two-phase commit (`cx`);
 //! - C0 cross-ISA keyed Philox4x32-10 seed tree (`seed_tree`);
 //! - `LabRuntime` / `DporExplorer` harness and X2 #34 fixed-lane coverage ratchet (`lab`).
 #![forbid(unsafe_code)]
@@ -14,12 +16,16 @@ mod clauses;
 mod cx;
 mod lab;
 mod regions;
+mod scratch;
 mod seed_tree;
 
 pub use asupersync::cx::{CapSet, CpuCx, Cx, ScopedCpu, ScopedCpuError, cap};
 pub use asupersync::lab::{LabConfig, LabRuntime};
-pub use asupersync::record::{ObligationKind, region::RegionState};
-pub use asupersync::types::{Budget as AsupersyncBudget, CancelKind, CancelReason, Outcome, Time};
+pub use asupersync::record::{ObligationAbortReason, ObligationKind, region::RegionState};
+pub use asupersync::runtime::RootDrainOutcome;
+pub use asupersync::types::{
+    Budget as AsupersyncBudget, CancelKind, CancelReason, Outcome, RegionId, Time,
+};
 pub use asupersync::util::{
     DetEntropy, EntropySource, OsEntropy, StrictEntropyGuard, strict_entropy_enabled,
 };
@@ -29,4 +35,5 @@ pub use clauses::*;
 pub use cx::*;
 pub use lab::*;
 pub use regions::*;
+pub use scratch::*;
 pub use seed_tree::*;

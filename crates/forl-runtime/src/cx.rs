@@ -2,14 +2,19 @@
 //! entropy attestation (719 `runtime_entropy_mismatch`), and cancel-atomic two-phase commit (BD-033).
 
 use crate::budget::{BudgetError, BudgetLedger, JobBudget, ScratchRoot};
-use crate::regions::RegionRow;
-use asupersync::cx::{CpuCx, Cx, ScopedCpuError};
-use asupersync::runtime::{RootDrainOutcome, Runtime, RuntimeBuilder};
+use crate::regions::{JobRegion, enter};
+use asupersync::cx::{ChildRegionSpec, CpuCx, Cx, ScopedCpuError};
+use asupersync::error::Error;
+use asupersync::record::{ObligationAbortReason, ObligationKind};
+use asupersync::runtime::obligation_mailbox::ObligationToken;
+use asupersync::runtime::{JoinError, RootDrainOutcome, Runtime, RuntimeBuilder};
 use asupersync::types::{Budget, CancelKind, Time};
 use asupersync::util::{DetEntropy, EntropySource, OsEntropy, StrictEntropyGuard};
 use forl_types::{Digest32, Refusal, RegistryError, Stop, WorkMeter, WorkUnits};
 use std::fmt;
-use std::sync::Arc;
+use std::future::{Future, poll_fn};
+use std::pin::pin;
+use std::sync::{Arc, Mutex, TryLockError};
 use std::time::Duration;
 
 /// Crate raiser identity registered in `registries/refusals.toml`.
@@ -40,6 +45,21 @@ impl JobBudget {
     }
 }
 
+/// Why a checkpoint failed, if it did. A cancellation without a reason counts as somebody's request.
+fn cancelled(checkpoint: Result<(), Error>) -> Option<CancelKind> {
+    let error = checkpoint.err()?;
+    Some(
+        error
+            .cancel_reason()
+            .map_or(CancelKind::User, |reason| reason.kind),
+    )
+}
+
+/// Ask at a checkpoint whether whoever holds `cx` was stopped, and why. [`map_cancel_kind`] says what follows from the answer.
+pub fn stopped_by<Caps>(cx: &Cx<Caps>) -> Option<CancelKind> {
+    cancelled(cx.checkpoint())
+}
+
 /// [`WorkMeter`] implementation backed by [`BudgetLedger`] and an `asupersync::Cx`.
 ///
 /// Cancellation checkpoints (`cx.checkpoint()`) execute strictly on cumulative
@@ -63,6 +83,10 @@ impl<'a, Caps> CxMeter<'a, Caps> {
 
     pub fn charge_scratch(&mut self, root: ScratchRoot, bytes: u64) -> Result<(), BudgetError> {
         self.ledger.charge_scratch_public(root, bytes)
+    }
+
+    pub fn budget(&self) -> &JobBudget {
+        self.ledger.budget()
     }
 
     pub fn report_elapsed(&mut self, elapsed_ns: u64) -> Result<(), BudgetError> {
@@ -91,8 +115,8 @@ impl<'a, Caps> CxMeter<'a, Caps> {
 impl<Caps> WorkMeter for CxMeter<'_, Caps> {
     fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
         let cx = self.cx;
-        let mut probe = || cx.checkpoint().is_err();
-        self.ledger.charge_work_with_probe(units, &mut probe)
+        self.ledger
+            .charge_work(units, &mut || cancelled(cx.checkpoint()))
     }
 
     fn remaining(&self) -> WorkUnits {
@@ -158,8 +182,8 @@ impl<'a, Caps> CpuCxMeter<'a, Caps> {
 impl<Caps> WorkMeter for CpuCxMeter<'_, Caps> {
     fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
         let cx = self.cx;
-        let mut probe = || cx.checkpoint().is_err();
-        self.ledger.charge_work_with_probe(units, &mut probe)
+        self.ledger
+            .charge_work(units, &mut || cancelled(cx.checkpoint()))
     }
 
     fn remaining(&self) -> WorkUnits {
@@ -267,7 +291,7 @@ where
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RuntimeProfile {
     Production,
-    Lab { seed: u64, entropy_seed: u64 },
+    Lab { entropy_seed: u64 },
 }
 
 impl RuntimeProfile {
@@ -310,6 +334,8 @@ pub struct ForlRuntime {
     runtime: Runtime,
     entropy_source: Arc<dyn EntropySource>,
     receipt: EntropyReceipt,
+    /// Held by the job that runs. asupersync would let a second one wait for ever while the first keeps the only worker.
+    one_job: Mutex<()>,
 }
 
 impl ForlRuntime {
@@ -342,11 +368,11 @@ impl ForlRuntime {
     }
 
     /// Deterministic lab-profile runtime with explicit `DetEntropy::new(entropy_seed)`.
-    pub fn lab_profile(seed: u64, entropy_seed: u64) -> Result<Self, RuntimeInitError> {
+    pub fn lab_profile(entropy_seed: u64) -> Result<Self, RuntimeInitError> {
         let source: Arc<dyn EntropySource> = Arc::new(DetEntropy::new(entropy_seed));
         let source_id = source.source_id();
         Self::build(
-            RuntimeProfile::Lab { seed, entropy_seed },
+            RuntimeProfile::Lab { entropy_seed },
             source,
             EntropyReceipt {
                 profile: "lab",
@@ -369,6 +395,7 @@ impl ForlRuntime {
             runtime,
             entropy_source,
             receipt,
+            one_job: Mutex::new(()),
         })
     }
 
@@ -395,41 +422,46 @@ impl ForlRuntime {
         )
     }
 
-    /// Execute a job at the single admission choke point (§58.5, §72.2 rule 8).
+    /// Run a job in its region: the single admission choke point (§58.4, §58.5, §72.2 rule 8).
     ///
-    /// Submitting `budget: None` refuses **919** `job_budget_undeclared` (exit 2).
-    pub fn block_on_job<F, Fut, T>(
+    /// Submitting `budget: None` refuses **919** `job_budget_undeclared` (exit 2). The job runs as a task in a region of its own
+    /// and gets a [`Cx`] with the capabilities of `region`. What it finds with `Cx::current()`, and every task that it starts,
+    /// carries no others ([`enter`] says what asupersync makes of that). When the job ends, the tasks that it started and did
+    /// not wait for are cancelled, and this function returns when all of them have ended.
+    ///
+    /// The wall limit counts from here. When it is over, the job's next checkpoint fails, and a job that waits is woken for it.
+    /// A job that was cancelled, or that ends after its wall limit, gives the reason and no result. What it did outside before
+    /// stays done: whoever committed something and was then stopped has to be asked about it before a retry (905). A job that
+    /// never asks at a checkpoint cannot be stopped: this function waits until it ends, and its result is lost.
+    ///
+    /// Every call is a job of its own and has all of `budget`. If the job panics, this function does too, after the drain.
+    ///
+    /// A runtime runs one job at a time, and a job waits for no other. A second one, from another thread or from inside a job, is
+    /// not admitted, also not by another runtime.
+    pub fn block_on_job<R, F, Fut, T>(
         &self,
         budget: Option<JobBudget>,
-        _region: RegionRow,
-        f: F,
+        region: R,
+        job: F,
     ) -> Result<T, BudgetError>
     where
-        F: FnOnce(JobBudget) -> Fut,
-        Fut: std::future::Future<Output = T>,
+        R: JobRegion,
+        F: FnOnce(Cx<R::Caps>, JobBudget) -> Fut + 'static,
+        Fut: Future<Output = T> + 'static,
+        T: Send + 'static,
     {
-        let budget = match budget {
-            Some(b) => b,
-            None => {
-                let refusal = Refusal::new(
-                    919,
-                    None,
-                    RAISED_BY,
-                    "the job did not declare a JobBudget".into(),
-                )
-                .map_err(BudgetError::Registry)?;
-                return Err(BudgetError::MissingBudget {
-                    refusal: Box::new(refusal),
-                });
+        let budget = budget.ok_or_else(BudgetError::missing)?;
+        let _held = match self.one_job.try_lock() {
+            Ok(held) => held,
+            Err(TryLockError::Poisoned(by_a_panic)) => by_a_panic.into_inner(),
+            Err(TryLockError::WouldBlock) => {
+                return Err(not_admitted(&"the runtime runs another job"));
             }
         };
-        let as_budget = budget.to_asupersync_budget(None);
-        Ok(self.runtime.block_on_with_budget(as_budget, f(budget)))
-    }
-
-    /// Direct access to `block_on` for internal runtime supervision.
-    pub fn block_on<Fut: std::future::Future>(&self, future: Fut) -> Fut::Output {
-        self.runtime.block_on(future)
+        if Cx::current().is_some() {
+            return Err(not_admitted(&"a job cannot wait for another runtime's job"));
+        }
+        self.runtime.block_on(run_in_region(region, budget, job))
     }
 
     /// Whether the underlying asupersync runtime has no live tasks or I/O.
@@ -438,11 +470,83 @@ impl ForlRuntime {
         self.runtime.is_quiescent()
     }
 
-    /// Structured root-region drain with bounded wait (§58.2, §58.6).
+    /// Structured root-region drain with bounded wait (§58.2, §58.6). The runtime takes no job afterwards.
     #[must_use]
     pub fn drain_root_region(&self, bound: Duration) -> RootDrainOutcome {
         self.runtime.drain_root_region(bound)
     }
+}
+
+fn not_admitted(reason: &dyn fmt::Display) -> BudgetError {
+    BudgetError::NotAdmitted {
+        reason: reason.to_string(),
+    }
+}
+
+/// Open a region for the job, run the job in it as a task, and close the region.
+async fn run_in_region<R, F, Fut, T>(region: R, budget: JobBudget, job: F) -> Result<T, BudgetError>
+where
+    R: JobRegion,
+    F: FnOnce(Cx<R::Caps>, JobBudget) -> Fut + 'static,
+    Fut: Future<Output = T> + 'static,
+    T: Send + 'static,
+{
+    let here = Cx::current().ok_or_else(|| not_admitted(&"the runtime has no context"))?;
+    let start = here.now();
+    let limits = budget.to_asupersync_budget(Some(start));
+    let spec = ChildRegionSpec::inherit().with_budget(limits);
+    let own = here.open_child_region(spec).await;
+    let own = own.map_err(|error| not_admitted(&error))?;
+    let task = own
+        .cx()
+        .spawn_local(move |cx| as_task(region, cx, budget, job));
+    let mut task = task.map_err(|error| not_admitted(&error))?;
+    // The runtime wakes each task of the region at the wall limit, so a job that waits hears of it too.
+    let ended = task.join(&here).await;
+    let closed = own.close().await;
+    let elapsed_ns = here.now().duration_since(start);
+    let (given, stopped) = match ended {
+        Ok((given, stopped)) => (Some(given), stopped),
+        Err(JoinError::Cancelled(reason)) => (None, Some(reason.kind)),
+        Err(JoinError::Panicked(panic)) => {
+            std::panic::resume_unwind(Box::new(panic.message().to_owned()))
+        }
+        Err(error) => return Err(not_admitted(&error)),
+    };
+    closed.map_err(|error| not_admitted(&error))?;
+    let late = elapsed_ns >= budget.declaration().wall_ns;
+    if let Some(kind) = stopped.or(late.then_some(CancelKind::Deadline)) {
+        return Err(BudgetError::cancelled(kind, &budget, elapsed_ns));
+    }
+    given.ok_or_else(|| not_admitted(&"the job gave no result"))
+}
+
+/// The job as a task of its region. Gives its result, and why it was cancelled if it was.
+async fn as_task<R, F, Fut, T>(
+    region: R,
+    cx: Cx,
+    budget: JobBudget,
+    job: F,
+) -> (T, Option<CancelKind>)
+where
+    R: JobRegion,
+    F: FnOnce(Cx<R::Caps>, JobBudget) -> Fut,
+    Fut: Future<Output = T>,
+{
+    let cx = enter(region, &cx);
+    let work = {
+        let _narrowed = cx.clone().set_current_restricted();
+        job(cx.clone(), budget)
+    };
+    let mut work = pin!(work);
+    // The runtime installs the task's full context for every turn, so it is narrowed for every turn.
+    let given = poll_fn(|turn| {
+        let _narrowed = cx.clone().set_current_restricted();
+        work.as_mut().poll(turn)
+    })
+    .await;
+    let kind = || cx.cancel_reason().map_or(CancelKind::User, |why| why.kind);
+    (given, cx.is_cancel_requested().then(kind))
 }
 
 /// Standalone production entropy attestation (§58.4; P1 ruling S1 G02-19).
@@ -575,6 +679,59 @@ pub fn map_cancel_kind(
             }
         }
     }
+}
+
+/// Why [`under_obligation`] gave no result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ObligationError<E> {
+    /// The task was cancelled before the obligation was opened.
+    Stopped(CancelKind),
+    /// The region takes no obligation, or the context belongs to no running task.
+    NotOpened(String),
+    /// The work failed, and the obligation is aborted.
+    Work(E),
+}
+
+/// An open obligation. Unless it is committed it is aborted, also when the work panics or nobody waits for it any more. asupersync
+/// takes a token that is only dropped for a leak, and panics.
+struct Open<'a, Caps> {
+    cx: &'a Cx<Caps>,
+    token: Option<ObligationToken>,
+}
+
+impl<Caps> Drop for Open<'_, Caps> {
+    fn drop(&mut self) {
+        if let Some(token) = self.token.take() {
+            token.abort(if self.cx.is_cancel_requested() {
+                ObligationAbortReason::Cancel
+            } else {
+                ObligationAbortReason::Error
+            });
+        }
+    }
+}
+
+/// Do `work` under an open obligation (§58.4, §58.6). The obligation is committed when `work` gives `Ok` and aborted in every other
+/// case. A task that was cancelled earlier opens none, because its region takes none any more.
+pub async fn under_obligation<Caps, T, E>(
+    cx: &Cx<Caps>,
+    kind: ObligationKind,
+    work: impl Future<Output = Result<T, E>>,
+) -> Result<T, ObligationError<E>> {
+    if let Some(kind) = stopped_by(cx) {
+        return Err(ObligationError::Stopped(kind));
+    }
+    let token = match cx.try_register_obligation_checked(kind, cx.task_id()) {
+        Ok(Some(token)) => Some(token),
+        Ok(None) => return Err(ObligationError::NotOpened("no running task".into())),
+        Err(error) => return Err(ObligationError::NotOpened(error.to_string())),
+    };
+    let mut open = Open { cx, token };
+    let done = work.await.map_err(ObligationError::Work)?;
+    if let Some(token) = open.token.take() {
+        token.commit();
+    }
+    Ok(done)
 }
 
 /// One atomically committed record in [`TwoPhaseCommitBuffer`].

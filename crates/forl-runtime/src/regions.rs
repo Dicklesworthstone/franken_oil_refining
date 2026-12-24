@@ -1,4 +1,4 @@
-//! Typed §58.4 region tree, capability rows, and `Cx::restrict` narrowing (BD-033).
+//! Typed §58.4 region tree, capability rows, and the narrowing of a context to its region (BD-033).
 //!
 //! Capability order follows `asupersync::cx::CapSet<SPAWN, TIME, RANDOM, IO, REMOTE>`.
 //! Two invariants are enforced structurally and by [`validate_region_rows`]:
@@ -46,6 +46,15 @@ impl RegionCaps {
             io,
             remote,
         }
+    }
+
+    /// The bits of asupersync's own `CapMask`.
+    const fn bits(self) -> u8 {
+        self.spawn as u8
+            | (self.time as u8) << 1
+            | (self.random as u8) << 2
+            | (self.io as u8) << 3
+            | (self.remote as u8) << 4
     }
 }
 
@@ -303,66 +312,100 @@ pub fn validate_region_rows(rows: &[RegionSpec]) -> Result<(), Vec<RegionRowViol
     }
 }
 
-/// Narrow a full-capability context to the typed capability set of each §58.4 region via `Cx::restrict`.
-pub fn restrict_store<Caps>(cx: &Cx<Caps>) -> Cx<StoreCaps>
-where
-    StoreCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<StoreCaps>()
+mod sealed {
+    pub trait Sealed {}
 }
 
-pub fn restrict_scenario_vault<Caps>(cx: &Cx<Caps>) -> Cx<ScenarioVaultCaps>
-where
-    ScenarioVaultCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<ScenarioVaultCaps>()
+/// A region of §58.4 that a job can run in. Its type carries its capabilities: a job that uses its [`Cx`] for more than the row
+/// grants does not compile. The regions above these only hold others.
+///
+/// The table is closed. Another crate cannot declare a region that has more than its row:
+///
+/// ```compile_fail,E0277
+/// use forl_runtime::{JobRegion, RegionRow, cap};
+/// struct Loose;
+/// impl JobRegion for Loose {
+///     type Caps = cap::All;
+///     const ROW: RegionRow = RegionRow::PlantStep;
+/// }
+/// ```
+pub trait JobRegion: sealed::Sealed + 'static {
+    type Caps: cap::CapSetRuntimeMask + cap::SubsetOf<cap::All> + Send + Sync + 'static;
+    const ROW: RegionRow;
 }
 
-pub fn restrict_plant_step<Caps>(cx: &Cx<Caps>) -> Cx<PlantStepCaps>
-where
-    PlantStepCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<PlantStepCaps>()
+macro_rules! job_regions {
+    ($($region:ident: $caps:ty = $row:ident;)*) => {$(
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub struct $region;
+
+        impl sealed::Sealed for $region {}
+
+        impl JobRegion for $region {
+            type Caps = $caps;
+            const ROW: RegionRow = RegionRow::$row;
+        }
+
+        const _: () = assert!(
+            <$caps as cap::CapSetRuntimeMask>::MASK.bits() == RegionRow::$row.spec().caps.bits(),
+            "the capability type of a region differs from its row in REGION_ROWS"
+        );
+    )*};
 }
 
-pub fn restrict_agent_session<Caps>(cx: &Cx<Caps>) -> Cx<AgentSessionCaps>
-where
-    AgentSessionCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<AgentSessionCaps>()
+job_regions! {
+    StoreRegion: StoreCaps = Store;
+    ScenarioVaultRegion: ScenarioVaultCaps = ScenarioVault;
+    PlantStepRegion: PlantStepCaps = PlantStep;
+    AgentSessionRegion: AgentSessionCaps = AgentSession;
+    ScoringRegion: ScoringCaps = Scoring;
+    SolverRegion: SolverCaps = Solver;
+    WorkerBridgeRegion: WorkerBridgeCaps = WorkerBridge;
+    FinanceBridgeRegion: FinanceBridgeCaps = FinanceBridge;
+    OperationsRegion: OperationsCaps = Operations;
 }
 
-pub fn restrict_scoring<Caps>(cx: &Cx<Caps>) -> Cx<ScoringCaps>
+/// `cx` with the capabilities of the region and no others, for whoever enters it (§58.4). The type loses them, and so does what
+/// the context carries at run time and hands on to the tasks that it starts.
+///
+/// asupersync asks for what a context carries where a task is started or a timer or a driver is wanted. `Cx::now` and the
+/// `random_` calls go by the type alone, so code in a region uses the context that it is given and not `Cx::current()`, whose
+/// type grants everything.
+///
+/// The vault of scenarios draws random numbers:
+///
+/// ```
+/// use forl_runtime::{Cx, ScenarioVaultRegion, enter};
+/// fn draw(cx: &Cx) -> u64 {
+///     enter(ScenarioVaultRegion, cx).random_u64()
+/// }
+/// ```
+///
+/// A step of the plant cannot:
+///
+/// ```compile_fail,E0277
+/// use forl_runtime::{Cx, PlantStepRegion, enter};
+/// fn draw(cx: &Cx) -> u64 {
+///     enter(PlantStepRegion, cx).random_u64()
+/// }
+/// ```
+///
+/// Nor can it go on into a region that may do more than itself:
+///
+/// ```compile_fail,E0308
+/// use forl_runtime::{Cx, PlantStepRegion, ScenarioVaultRegion, enter};
+/// fn draw(cx: &Cx) -> u64 {
+///     enter(ScenarioVaultRegion, &enter(PlantStepRegion, cx)).random_u64()
+/// }
+/// ```
+pub fn enter<R, Caps>(_region: R, cx: &Cx<Caps>) -> Cx<R::Caps>
 where
-    ScoringCaps: cap::SubsetOf<Caps>,
+    R: JobRegion,
+    R::Caps: cap::SubsetOf<Caps>,
 {
-    cx.restrict::<ScoringCaps>()
-}
-
-pub fn restrict_solver<Caps>(cx: &Cx<Caps>) -> Cx<SolverCaps>
-where
-    SolverCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<SolverCaps>()
-}
-
-pub fn restrict_worker_bridge<Caps>(cx: &Cx<Caps>) -> Cx<WorkerBridgeCaps>
-where
-    WorkerBridgeCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<WorkerBridgeCaps>()
-}
-
-pub fn restrict_finance_bridge<Caps>(cx: &Cx<Caps>) -> Cx<FinanceBridgeCaps>
-where
-    FinanceBridgeCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<FinanceBridgeCaps>()
-}
-
-pub fn restrict_operations<Caps>(cx: &Cx<Caps>) -> Cx<OperationsCaps>
-where
-    OperationsCaps: cap::SubsetOf<Caps>,
-{
-    cx.restrict::<OperationsCaps>()
+    // asupersync narrows what a context carries only for those who look the current one up, so it is looked up.
+    let _narrowed = cx.restrict::<R::Caps>().set_current_restricted();
+    Cx::current()
+        .expect("the line above installed a context")
+        .restrict()
 }
