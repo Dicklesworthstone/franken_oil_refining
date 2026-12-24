@@ -12,7 +12,7 @@ use super::crude;
 use super::plant::{figures, plant};
 use forl_flowsheet::carbon_numbers::{CARBONS, Totals, spread_between};
 use forl_flowsheet::crude_tower::{Boils, Crude, Known};
-use forl_flowsheet::network::ComponentIx;
+use forl_flowsheet::network::{ComponentIx, MaterialAmount};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_thermo_bridge::records::HeatRecord;
 use forl_unitops::crude::cuts::Cuts;
@@ -219,8 +219,51 @@ pub fn heat_record(gravity: f64, boils_c: f64) -> HeatRecord {
     HeatRecord::line(level - 459.67 * slope, 1.8 * slope, [300.0, 700.0]).unwrap()
 }
 
-/// Where each component boils: the lumps by `lump`, then the heavy cuts by `heavy`, which takes 4 to 10.
-pub fn crude(lump: impl Fn(Lump) -> ComponentIx, heavy: impl Fn(usize) -> ComponentIx) -> Crude {
+/// Kilograms with carbon, hydrogen, sulfur and nitrogen in 100 of it.
+pub fn attributed(kilograms: f64, elements: [f64; 4]) -> MaterialAmount {
+    let grams = [12.011, 1.008, 32.06, 14.007];
+    let mut bulk_umol = [0; 7];
+    for ((umol, percent), grams) in bulk_umol.iter_mut().zip(elements).zip(grams) {
+        *umol = (kilograms * percent / 100.0 * 1e9 / grams).round() as i64;
+    }
+    MaterialAmount::Attributed {
+        bulk_umol,
+        ash_ug: 0,
+    }
+}
+
+/// An hour of the crude: the lumps by `lump`, then the heavy cuts by `heavy`, which takes 4 to 10.
+pub fn amounts(
+    lump: impl Fn(Lump) -> ComponentIx,
+    heavy: impl Fn(usize) -> ComponentIx,
+) -> Vec<(ComponentIx, MaterialAmount)> {
+    let hundredth = kg_h() / 100.0;
+    let molecules = lumps().into_iter().map(|(which, weights)| {
+        let [c, h] = which.atoms().map(f64::from);
+        let kilograms = hundredth * weights.iter().sum::<f64>();
+        let umol = (kilograms * 1e9 / (c * 12.011 + h * 1.008)).round() as i64;
+        (
+            lump(which),
+            MaterialAmount::Species {
+                umol,
+                carry_nmol: 0,
+            },
+        )
+    });
+    let cuts = cuts();
+    let oils = HEAVY.map(|number| {
+        let kilograms = hundredth * cuts[number].weight;
+        (heavy(number), attributed(kilograms, elements(number)))
+    });
+    molecules.chain(oils).collect()
+}
+
+/// Where each component boils, and how the network knows the heavy cuts.
+pub fn crude(
+    lump: impl Fn(Lump) -> ComponentIx,
+    heavy: impl Fn(usize) -> ComponentIx,
+    known: Known,
+) -> Crude {
     let slices = slices();
     let shares = |weights: Vec<f64>| {
         let all: f64 = weights.iter().sum();
@@ -242,7 +285,7 @@ pub fn crude(lump: impl Fn(Lump) -> ComponentIx, heavy: impl Fn(usize) -> Compon
         let inside = slices.edges_c.windows(2);
         parts.push(Boils {
             component: heavy(number),
-            known: Known::AsLiquid,
+            known,
             shares: shares(
                 inside
                     .map(|slice| overlap(cut.from_c, cut.to_c, slice))

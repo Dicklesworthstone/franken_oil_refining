@@ -7,7 +7,8 @@
 //! - **What this cannot see.** The parts of one component in different slices have the same formula. A tower that parts them changes how a component boils,
 //!   and the next unit does not learn of it.
 //! - **Phases.** The network may know a component only as a gas or only as a liquid, because it has no other heat record for it. The first kind leaves with
-//!   the gas, whatever the tower says, and the second never does: its part of the gas goes with the naphtha. [`CrudeRun::moved_kg`] says how much that is.
+//!   the gas, whatever the tower says, and the second never does: its part of the gas goes with the naphtha. If the naphtha's own units do not know the
+//!   component, its part of the naphtha goes on to the next product. [`CrudeRun::moved_kg`] says how much that is.
 //! - **Heat.** The unit takes up what its products carry away less what the crude and the steam brought, so the furnace, the condenser, the pumparounds and
 //!   the coolers of the products are one number here. [`CrudeRun::tower`] holds the tower's own.
 //! - **Water.** All steam leaves as liquid water. The gas is dry.
@@ -36,6 +37,8 @@ pub enum Known {
     AsBoth,
     AsGas,
     AsLiquid,
+    /// As a liquid that no unit behind the naphtha takes.
+    AsHeavy,
 }
 
 /// Where a component of the network boils.
@@ -111,8 +114,9 @@ pub struct CrudeRun {
     pub tower: Fractionated,
     /// The crude that the tower got.
     pub slices: Cuts,
-    /// What left with the gas because the network knows it only as a gas, and with the naphtha because it knows it only as a liquid, kg of the interval.
-    pub moved_kg: [f64; 2],
+    /// What left with the gas because the network knows it only as a gas, with the naphtha because it knows it only as a liquid, and with the product after
+    /// the naphtha because it is too heavy for the units behind that, kg of the interval.
+    pub moved_kg: [f64; 3],
 }
 
 /// Inlets: the crude, and all steam in one stream. Outlets: gas, naphtha, the side products from the top, the residue, and water.
@@ -339,7 +343,7 @@ impl<'a> CrudeTowerKernel<'a> {
             .map(Vec::as_slice)
             .collect();
         let mut rows = vec![Vec::new(); products.len()];
-        let mut moved_kg = [0.0; 2];
+        let mut moved_kg = [0.0; 3];
         for (part, kg) in self.crude.parts.iter().zip(kilograms) {
             let Some(&amount) = oil.rows().get(&part.component) else {
                 continue;
@@ -359,6 +363,11 @@ impl<'a> CrudeTowerKernel<'a> {
                 Known::AsLiquid => {
                     moved_kg[1] += kg * shares[0];
                     shares[1] += std::mem::take(&mut shares[0]);
+                }
+                Known::AsHeavy => {
+                    let light = std::mem::take(&mut shares[0]) + std::mem::take(&mut shares[1]);
+                    moved_kg[2] += kg * light;
+                    shares[2] += light;
                 }
             }
             for (row, amount) in rows.iter_mut().zip(divided(amount, &shares)) {

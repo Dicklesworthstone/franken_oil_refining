@@ -41,6 +41,9 @@
 //! liquid from gas perfectly behind the hydrotreater and the steam reformer, the purge, the temperatures of coolers, and the pressure of the absorber's gas. Streams carry no
 //! pressure, so no compressor is counted. No heat is recovered between units. The furnaces of the other units are not here.
 //!
+//! `crude_refinery.rs` runs the same units on what a crude tower makes of a real crude ([`Site`]). Here each unit gets its own plant's feed, so that the tests can
+//! hold it against that plant.
+//!
 //! numbers: published (tests/fixtures/plant/figures.tsv; those in `joints` are invented)
 
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
@@ -136,6 +139,7 @@ pub const H2S: ComponentIx = ComponentIx(25);
 pub const MDEA: ComponentIx = ComponentIx(26);
 pub const O2: ComponentIx = ComponentIx(27);
 pub const SO2: ComponentIx = ComponentIx(28);
+/// The first of the oils. Another refinery has more of them behind it, and none of them is a molecule.
 pub const DIESEL: ComponentIx = ComponentIx(29);
 /// The steam reformer's gases, in the order of its model.
 pub const REFORMING: [ComponentIx; 6] = [CH4, CO, CO2, H2, WATER, N2];
@@ -185,6 +189,10 @@ pub struct Basis {
     pub layout: ComponentLayout,
     pub weights: AtomicWeights,
     pub caloric: CaloricPackage,
+    /// From [`DIESEL`] on.
+    pub oils: Vec<ComponentIx>,
+    /// The site's, for the cards of its units.
+    name: &'static str,
     /// The columns take most of a run's time, and the same liquid comes to them in every hour of a day and in every week of a catalyst's
     /// life.
     last_columns: Mutex<Option<LastColumns>>,
@@ -205,9 +213,15 @@ fn diesel() -> HeatRecord {
 impl Basis {
     #[allow(clippy::new_without_default)]
     pub fn new() -> Self {
+        let oils = vec![("diesel".into(), diesel())];
+        Self::with_oils("published-refinery", b"components-v2", oils)
+    }
+
+    /// The molecules, and oils of which only the elements and the heat are known.
+    pub fn with_oils(name: &'static str, revision: &[u8], oils: Vec<(String, HeatRecord)>) -> Self {
         let revision = DependencyRef {
             kind: ReferenceKind::parse("fixture").unwrap(),
-            digest: Digest32::of("forl.published-refinery", b"components-v2"),
+            digest: Digest32::of("forl.published-refinery", revision),
         };
         let reference = EnthalpyReferenceId(Digest32::of(
             "forl.published-refinery",
@@ -295,23 +309,30 @@ impl Basis {
             };
             slots.push((ix, kind));
         }
-        card(DIESEL, 8.314_462_618, Some(diesel()), None);
-        let cut = ComponentKind::Pseudocomponent {
-            cut: ReferenceKind::parse("diesel").unwrap(),
-            characterization: revision.clone(),
-        };
-        slots.push((DIESEL, cut));
+        let mut heavy = Vec::new();
+        for (ix, (oil, record)) in (DIESEL.0..).map(ComponentIx).zip(oils) {
+            card(ix, 8.314_462_618, Some(record), None);
+            let cut = ComponentKind::Pseudocomponent {
+                cut: ReferenceKind::parse(&oil).unwrap(),
+                characterization: revision.clone(),
+            };
+            slots.push((ix, cut));
+            heavy.push(ix);
+        }
 
         let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
         let rows = GRAMS.map(|(z, grams)| (z, (grams * 1e6).round() as i64));
-        let caloric = CaloricPackage::new(&layout, reference, cards, BTreeMap::new())
-            .unwrap()
-            .with_bound_elements(&layout, DIESEL, &bound_in_fuel(GRAMS.map(|(_, g)| g / 1e3)))
-            .unwrap();
+        let mut caloric = CaloricPackage::new(&layout, reference, cards, BTreeMap::new()).unwrap();
+        let bound = bound_in_fuel(GRAMS.map(|(_, g)| g / 1e3));
+        for ix in &heavy {
+            caloric = caloric.with_bound_elements(&layout, *ix, &bound).unwrap();
+        }
         Self {
             weights: AtomicWeights::new(revision.digest, &rows).unwrap(),
             layout,
             caloric,
+            oils: heavy,
+            name,
             last_columns: Mutex::new(None),
         }
     }
@@ -361,7 +382,7 @@ impl Basis {
     pub fn card(&self, name: &str) -> EnergyCard {
         EnergyCard::new(
             UnitCardRef {
-                id: UnitCardId::parse(&format!("card:{name}:published-refinery@0.1.0")).unwrap(),
+                id: UnitCardId::parse(&format!("card:{name}:{}@0.1.0", self.name)).unwrap(),
                 digest: Digest32::of("forl.published-refinery.card", name.as_bytes()),
             },
             self.caloric.reference(),
@@ -380,7 +401,7 @@ pub fn kmol(stream: &ProcessStream, ix: ComponentIx) -> f64 {
     }
 }
 
-/// Of all molecules, without the diesel.
+/// Of all molecules, without the oils.
 pub fn gas_kmol(stream: &ProcessStream) -> f64 {
     (0..DIESEL.0).map(|i| kmol(stream, ComponentIx(i))).sum()
 }
@@ -417,8 +438,8 @@ pub fn naphtha() -> Flows {
     flows
 }
 
-/// The plant's own recycle gas, at its ratio of hydrogen to oil.
-pub fn recycle_gas() -> Flows {
+/// The plant's own recycle gas, at its ratio of hydrogen to this much oil.
+pub fn recycle_gas(naphtha: &Flows) -> Flows {
     let of = |parts: &[&str]| -> f64 {
         let printed = parts.iter().map(|q| pashikanti(&format!("recycle_{q}")));
         printed.sum()
@@ -431,7 +452,7 @@ pub fn recycle_gas() -> Flows {
         of(&["ic4", "nc4"]),
         of(&["ic5", "nc5"]),
     ];
-    let hydrogen = pashikanti("hydrogen_to_oil") * naphtha().iter().sum::<f64>();
+    let hydrogen = pashikanti("hydrogen_to_oil") * naphtha.iter().sum::<f64>();
     let mut flows = [0.0; LUMPS.len()];
     for (flow, share) in flows.iter_mut().zip(shares) {
         *flow = hydrogen * share / shares[0];
@@ -459,8 +480,13 @@ pub fn reformer_train() -> ReformerTrain {
 }
 
 /// Millionths of the drum's gas that go back to the reformer, so that it runs at the plant's ratio of hydrogen to oil.
-fn reformer_recycle(basis: &Basis, train: &ReformerTrain, drum: &DrumKernel<'_>) -> u64 {
-    let (fresh, recycle) = (naphtha(), recycle_gas());
+fn reformer_recycle(
+    basis: &Basis,
+    train: &ReformerTrain,
+    drum: &DrumKernel<'_>,
+    fresh: &Flows,
+) -> u64 {
+    let recycle = recycle_gas(fresh);
     let feed = std::array::from_fn(|i| fresh[i] + recycle[i]);
     let outlets = train.beds(&feed).unwrap();
     let last = outlets[outlets.len() - 1].flows;
@@ -665,8 +691,11 @@ fn bandar(quantity: &str) -> f64 {
     plant("hydrotreater/bandar-abbas", quantity)
 }
 
+/// Sulfur in Bandar Abbas's oil, ppm by weight: 1.34%, times the lowest and the highest start of its drawings over the usual one.
+pub const SULFUR_PPMW: [f64; 2] = [12_600.0, 14_400.0];
+
 /// The order and the activation energy of a pilot plant's law, used where Bandar Abbas's own runs lie.
-pub fn hds_kinetics() -> HdsKinetics {
+pub fn hds_kinetics(inlet_sulfur_ppmw: [f64; 2]) -> HdsKinetics {
     let coefficients = HdsCoefficients {
         order: plant("hydrotreater/shokri", "order"),
         ..HdsKinetics::pilot_gas_oil().coefficients()
@@ -677,8 +706,7 @@ pub fn hds_kinetics() -> HdsKinetics {
         // From the pilot's 50 bar to the highest of the refinery's runs.
         hydrogen_partial_pressure_pa: [5e6, 6.1e6],
         lhsv_per_hour: [2.1, 2.34],
-        // 1.34% by weight, times the lowest and the highest start of its drawings over the usual one.
-        inlet_sulfur_ppmw: [12_600.0, 14_400.0],
+        inlet_sulfur_ppmw,
     };
     HdsKinetics::new(coefficients, domain).unwrap()
 }
@@ -792,6 +820,39 @@ pub fn regenerator_operation() -> RegeneratorOperation {
 // The network
 // ---------------------------------------------------------------------------------------------------------------------------
 
+/// What the loops are fed and how large their units are.
+#[derive(Clone, Debug)]
+pub struct Site {
+    /// The reformer's fresh oil, kmol/h.
+    pub naphtha: Flows,
+    /// The reformer's catalyst over its plant's.
+    pub catalyst: f64,
+    pub bed: BedOperation,
+    /// What of the molecules comes with the hydrotreater's oil.
+    pub with_oil: Vec<ComponentIx>,
+    /// Sulfur in the hydrotreater's oil for which its law may be used, ppm by weight.
+    pub sulfur_ppmw: [f64; 2],
+    /// Kilomoles an hour of gas to the hydrotreater, and of hydrogen that its reactions take. The header's make-up follows from both.
+    pub hydrotreater_gas: [f64; 2],
+    /// Amine circuits side by side.
+    pub amine_trains: f64,
+}
+
+impl Site {
+    /// The four plants as they stood.
+    pub fn published() -> Self {
+        Self {
+            naphtha: naphtha(),
+            catalyst: 1.0,
+            bed: bed_operation(),
+            with_oil: Vec::new(),
+            sulfur_ppmw: SULFUR_PPMW,
+            hydrotreater_gas: hydrotreater_gas(),
+            amine_trains: joints::AMINE_TRAINS,
+        }
+    }
+}
+
 /// Multiples of what the plants were fed, and of the solvent that goes around.
 #[derive(Clone, Copy, Debug)]
 pub struct Case {
@@ -823,6 +884,7 @@ type Published<K> = MapError<K, fn(ModelError) -> ExampleError>;
 
 /// The units with a published model but for the furnace, and those that join them.
 pub struct Units<'a> {
+    pub site: Site,
     pub reformer: Published<ReactorKernel<'a, ReformerTrain>>,
     pub steam_reformer: Published<ReactorKernel<'a, ReformingTubes>>,
     pub shift: Published<ReactorKernel<'a, ShiftBeds>>,
@@ -840,20 +902,32 @@ pub fn id(name: &str) -> UnitId {
     UnitId::parse(&format!("refinery/{name}-1")).unwrap()
 }
 
-fn port(name: &str, index: usize) -> Port {
+pub fn port(name: &str, index: usize) -> Port {
     Port::new(id(name), index)
 }
 
 impl<'a> Units<'a> {
     pub fn new(basis: &'a Basis) -> Self {
-        Self::with_bed(basis, bed_operation())
+        Self::at(basis, Site::published())
     }
 
     /// The refinery with its hydrotreater at another temperature or with an older catalyst.
     pub fn with_bed(basis: &'a Basis, bed: BedOperation) -> Self {
+        let site = Site {
+            bed,
+            ..Site::published()
+        };
+        Self::at(basis, site)
+    }
+
+    /// The same units on other feeds, and as large as those ask for.
+    pub fn at(basis: &'a Basis, site: Site) -> Self {
         let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
-        let train = reformer_train();
+        let mut train = reformer_train();
+        for bed in &mut train.beds {
+            bed.catalyst_kg *= site.catalyst;
+        }
         let parts = LUMPS.map(substances);
         let parts: Vec<_> = (0..).map(ComponentIx).zip(parts).collect();
         let oils = Oils::new(layout, &parts).unwrap();
@@ -872,7 +946,7 @@ impl<'a> Units<'a> {
             drum(1, "recontact1:l1", 1),
             drum(2, "recontact2:l1", 2),
         ];
-        let recycled = reformer_recycle(basis, &train, &drums[0]);
+        let recycled = reformer_recycle(basis, &train, &drums[0], &site.naphtha);
         let lumps = (0..LUMPS.len() as u32).map(ComponentIx).collect();
         let reformer = ReactorKernel::new(
             layout,
@@ -902,36 +976,17 @@ impl<'a> Units<'a> {
             HOUR,
         );
 
-        let energy = basis.card("ht:l1");
-        let mut roles = vec![(DIESEL, HydrotreaterComponent::Oil)];
-        let bystanders = [1, 2, 3, 4]
-            .map(ComponentIx)
-            .into_iter()
-            .chain([CO, CO2, N2]);
-        roles.extend(bystanders.map(|ix| (ix, HydrotreaterComponent::Unreacted)));
-        let reactor = HydrotreaterCard::new(
-            energy.unit_card().clone(),
-            layout,
-            roles,
-            HdsStoichiometry {
-                hydrogen: H2,
-                hydrogen_sulfide: H2S,
-                hydrogen_per_sulfur: HYDROGEN_PER_SULFUR as _,
-            },
-            hds_kinetics(),
-            [1.0, 3.0],
-            1_000_000_000,
-        )
-        .unwrap();
-        let hydrotreater =
-            HydrotreaterBedKernel::new(layout, energy, reactor, weights, caloric, bed);
+        let hydrotreater = hydrotreater(basis, &site);
         let absorber = AbsorberKernel::new(
             layout,
             basis.card("absorber:l1"),
             amine_system(),
             weights,
             caloric,
-            absorber_operation(),
+            AbsorberOperation {
+                trains: site.amine_trains,
+                ..absorber_operation()
+            },
         );
         let regenerator = RegeneratorKernel::new(
             layout,
@@ -958,7 +1013,7 @@ impl<'a> Units<'a> {
             ("KNOCKOUT", separator(basis, "knockout:l1", 2.9e6)),
             ("PURIFIER", pressure_swing(basis, "purifier:l1")),
             ("PSA", pressure_swing(basis, "psa:l1")),
-            ("HEADER", header(basis)),
+            ("HEADER", header(basis, site.hydrotreater_gas)),
             ("HTGAS", mix("htgas:l0")),
             (
                 "HTSEP",
@@ -970,12 +1025,13 @@ impl<'a> Units<'a> {
             reformer: MapError::new(reformer.unwrap(), model),
             steam_reformer: MapError::new(steam_reformer.unwrap(), model),
             shift: MapError::new(shift.unwrap(), model),
-            hydrotreater: MapError::new(hydrotreater.unwrap(), model),
+            hydrotreater: MapError::new(hydrotreater, model),
             absorber: MapError::new(absorber.unwrap(), model),
             regenerator: MapError::new(regenerator.unwrap(), model),
             drums: drums.map(|drum| MapError::new(drum, model)),
             columns,
             joining,
+            site,
         }
     }
 
@@ -1002,9 +1058,35 @@ impl<'a> Units<'a> {
     }
 }
 
-/// Parts C5 and heavier, water and diesel from everything lighter, perfectly.
+pub fn hydrotreater<'a>(basis: &'a Basis, site: &Site) -> HydrotreaterBedKernel<'a> {
+    use HydrotreaterComponent::{Oil, Unreacted};
+    let energy = basis.card("ht:l1");
+    let oils = basis.oils.iter().map(|ix| (*ix, Oil));
+    let gases = [1, 2, 3, 4].map(ComponentIx);
+    let bystanders = gases.into_iter().chain([CO, CO2, N2]);
+    let bystanders = bystanders.chain(site.with_oil.iter().copied());
+    let reactor = HydrotreaterCard::new(
+        energy.unit_card().clone(),
+        &basis.layout,
+        oils.chain(bystanders.map(|ix| (ix, Unreacted)))
+            .collect::<Vec<_>>(),
+        HdsStoichiometry {
+            hydrogen: H2,
+            hydrogen_sulfide: H2S,
+            hydrogen_per_sulfur: HYDROGEN_PER_SULFUR as _,
+        },
+        hds_kinetics(site.sulfur_ppmw),
+        [1.0, 3.0],
+        1_000_000_000,
+    )
+    .unwrap();
+    let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
+    HydrotreaterBedKernel::new(layout, energy, reactor, weights, caloric, site.bed).unwrap()
+}
+
+/// Parts C5 and heavier, water and oils from everything lighter, perfectly.
 fn separator<'a>(basis: &'a Basis, name: &str, pressure_pa: f64) -> Kernel<'a> {
-    let heavy = |ix: ComponentIx| ix == WATER || ix == DIESEL || liquid_lump(ix);
+    let heavy = |ix: ComponentIx| ix == WATER || ix >= DIESEL || liquid_lump(ix);
     let route = |ix: ComponentIx| {
         FlashBinding::Bypass(if heavy(ix) {
             PhaseOutlet::Liquid
@@ -1018,8 +1100,9 @@ fn separator<'a>(basis: &'a Basis, name: &str, pressure_pa: f64) -> Kernel<'a> {
         ThermalFlashModel {
             weights: &basis.weights,
             caloric: &basis.caloric,
-            bindings: (0..=DIESEL.0)
+            bindings: (0..DIESEL.0)
                 .map(ComponentIx)
+                .chain(basis.oils.iter().copied())
                 .map(|ix| (ix, route(ix)))
                 .collect(),
             free_traces: BTreeMap::new(),
@@ -1086,7 +1169,7 @@ fn pressure_swing<'a>(basis: &'a Basis, name: &str) -> Kernel<'a> {
 }
 
 /// Gives the hydrotreater the make-up that holds its gas at the plant's ratio to the oil, and exports the rest.
-fn header(basis: &Basis) -> Kernel<'_> {
+fn header(basis: &Basis, [gas, taken]: [f64; 2]) -> Kernel<'_> {
     let passport = |name: &str| PassportId::parse(&format!("PP-SITE-000001-H2-1-{name}")).unwrap();
     let mut admitted: BTreeSet<_> = (0..DIESEL.0).map(ComponentIx).collect();
     admitted.remove(&MDEA);
@@ -1117,7 +1200,6 @@ fn header(basis: &Basis) -> Kernel<'_> {
             pressure_passport: passport("pressure"),
         }],
     };
-    let [gas, taken] = hydrotreater_gas();
     let purge = joints::PURGE as f64 / 1e6;
     let make_up = purge * gas + (1.0 - purge) * taken;
     let kernel = HydrogenHeaderKernel::new(
@@ -1185,6 +1267,18 @@ pub const PRODUCTS: [(&str, &str, usize); 12] = [
     ("flue gas", "FURNACE", 0),
 ];
 
+/// The links between units, and what leaves the site.
+#[derive(Clone, Copy)]
+pub struct Wiring {
+    pub links: &'static [(&'static str, usize, &'static str, usize, bool)],
+    pub products: &'static [(&'static str, &'static str, usize)],
+}
+
+const WIRING: Wiring = Wiring {
+    links: &LINKS,
+    products: &PRODUCTS,
+};
+
 struct Meter(u64);
 
 impl WorkMeter for Meter {
@@ -1242,14 +1336,18 @@ impl Outcome {
     }
 }
 
-fn feeds(basis: &Basis, case: &Case) -> BTreeMap<Port, ProcessStream> {
-    use CaloricPhase::{Liquid, Vapor};
-    let lumps = (0..).map(ComponentIx).zip(naphtha());
-    let naphtha = basis.molecules(lumps.map(|(ix, flow)| (ix, flow * case.naphtha)));
+/// To the steam reformer.
+pub fn natural_gas_and_steam(basis: &Basis, case: &Case) -> ProcessStream {
     let tubes = reforming_tubes();
     let gas = REFORMING.into_iter().zip(steam_reformer_feed());
     let gas = basis.molecules(gas.map(|(ix, flow)| (ix, flow * case.natural_gas)));
+    basis.stream(gas, tubes.inlet_k, tubes.inlet_pa, CaloricPhase::Vapor)
+}
 
+fn feeds(basis: &Basis, case: &Case) -> BTreeMap<Port, ProcessStream> {
+    use CaloricPhase::Liquid;
+    let lumps = (0..).map(ComponentIx).zip(naphtha());
+    let naphtha = basis.molecules(lumps.map(|(ix, flow)| (ix, flow * case.naphtha)));
     let kilograms = diesel_rate() * case.diesel;
     let sulfur = bandar("sulfur_in") / 100.0 * case.sulfur;
     let ratio = plant("oil/lenoir-hipkin", "fuel_oil_2_hydrogen_to_carbon");
@@ -1273,10 +1371,7 @@ fn feeds(basis: &Basis, case: &Case) -> BTreeMap<Port, ProcessStream> {
             port("NAPHTHA", 0),
             basis.stream(naphtha, joints::COOLED_K, 1e6, Liquid),
         ),
-        (
-            port("SMR", 0),
-            basis.stream(gas, tubes.inlet_k, tubes.inlet_pa, Vapor),
-        ),
+        (port("SMR", 0), natural_gas_and_steam(basis, case)),
         (
             port("HYDROTREATER", 0),
             basis.stream(
@@ -1291,10 +1386,12 @@ fn feeds(basis: &Basis, case: &Case) -> BTreeMap<Port, ProcessStream> {
 
 /// The solver's first guess of the three recycles.
 fn opening(basis: &Basis, units: &Units<'_>, case: &Case) -> FlowsheetState {
-    let recycle = basis.molecules((0..).map(ComponentIx).zip(recycle_gas()));
-    let [gas, taken] = hydrotreater_gas();
+    let site = &units.site;
+    let recycle = recycle_gas(&site.naphtha);
+    let recycle = basis.molecules((0..).map(ComponentIx).zip(recycle));
+    let [gas, taken] = site.hydrotreater_gas;
     let treated = basis.molecules([(H2, (1.0 - joints::PURGE as f64 / 1e6) * (gas - taken))]);
-    let kilograms = solution_flow() * SOLUTION_KG_M3 * 3600.0 * joints::AMINE_TRAINS * case.solvent;
+    let kilograms = solution_flow() * SOLUTION_KG_M3 * 3600.0 * site.amine_trains * case.solvent;
     let share = signalta("amine") / 100.0;
     let amine = kilograms * share / (Amine::Methyldiethanolamine.kg_mol() * 1e3);
     let water = kilograms * (1.0 - share) / (2.0 * GRAMS[1].1 + GRAMS[4].1);
@@ -1316,26 +1413,29 @@ fn opening(basis: &Basis, units: &Units<'_>, case: &Case) -> FlowsheetState {
     }
 }
 
-type Kernels<'k> = BTreeMap<UnitId, &'k dyn UnitKernel<Error = ExampleError>>;
+pub type Kernels<'k> = BTreeMap<UnitId, &'k dyn UnitKernel<Error = ExampleError>>;
 
-/// Some units of the refinery and the links between them, settled on one ledger.
-fn settle(
+/// Some units of a refinery and the links between them, settled on one ledger.
+pub fn settle(
     basis: &Basis,
+    wiring: Wiring,
     kernels: &Kernels<'_>,
     feeds: &BTreeMap<Port, ProcessStream>,
     opening: &FlowsheetState,
     case: &Case,
 ) -> Result<FlowsheetResult, RunError<ExampleError>> {
     let here = |unit: &str| kernels.contains_key(&id(unit));
-    let inner = LINKS.iter().filter(|link| here(link.0) && here(link.2));
+    let inner = wiring.links.iter();
+    let inner = inner.filter(|link| here(link.0) && here(link.2));
     let links = inner.map(|&(from, outlet, to, inlet, tear)| Link {
         outlet: port(from, outlet),
         inlet: port(to, inlet),
         tear,
     });
-    let away = LINKS.iter().filter(|link| here(link.0) && !here(link.2));
+    let away = wiring.links.iter();
+    let away = away.filter(|link| here(link.0) && !here(link.2));
     let away = away.map(|link| port(link.0, link.1));
-    let products = PRODUCTS.iter().filter(|product| here(product.1));
+    let products = wiring.products.iter().filter(|product| here(product.1));
     let products = products.map(|&(_, unit, index)| port(unit, index));
     let nodes = kernels.iter().map(|(unit, kernel)| UnitNode {
         id: unit.clone(),
@@ -1373,6 +1473,14 @@ fn settle(
     )
 }
 
+/// For units without a recycle between them.
+pub fn nothing() -> FlowsheetState {
+    FlowsheetState {
+        holdups: BTreeMap::new(),
+        tears: BTreeMap::new(),
+    }
+}
+
 /// The two product columns, or what they did with this liquid the last time.
 fn columns(
     basis: &Basis,
@@ -1393,7 +1501,7 @@ fn columns(
         (id("SPLITTER"), second as _),
     ]);
     let feed = BTreeMap::from([(port("STABILIZER", 0), oil.clone())]);
-    let result = Arc::new(settle(basis, &kernels, &feed, nothing, case)?);
+    let result = Arc::new(settle(basis, WIRING, &kernels, &feed, nothing, case)?);
     *last = Some((oil.clone(), duties, result.clone()));
     Ok(result)
 }
@@ -1404,9 +1512,19 @@ pub fn run(
     units: &Units<'_>,
     case: &Case,
 ) -> Result<Outcome, RunError<ExampleError>> {
-    let mut feeds = feeds(basis, case);
+    run_on(basis, units, feeds(basis, case), case)
+}
+
+/// The same with other streams at the inlets of the loops.
+pub fn run_on(
+    basis: &Basis,
+    units: &Units<'_>,
+    mut feeds: BTreeMap<Port, ProcessStream>,
+    case: &Case,
+) -> Result<Outcome, RunError<ExampleError>> {
     let result = settle(
         basis,
+        WIRING,
         &units.kernels(),
         &feeds,
         &opening(basis, units, case),
@@ -1432,11 +1550,8 @@ pub fn run(
     let all: BTreeMap<_, _> = all.collect();
     let kernel = MapError::new(kernel, ExampleError::Furnace);
     let alone: Kernels<'_> = BTreeMap::from([(id("FURNACE"), &kernel as _)]);
-    let nothing = FlowsheetState {
-        holdups: BTreeMap::new(),
-        tears: BTreeMap::new(),
-    };
-    let fire = settle(basis, &alone, &all, &nothing, case)?;
+    let nothing = nothing();
+    let fire = settle(basis, WIRING, &alone, &all, &nothing, case)?;
     feeds.extend(all.into_iter().skip(comes.len()));
 
     let oil = &result.units[&id("REFOIL")].outlets[0];
@@ -1483,7 +1598,7 @@ pub fn report(basis: &Basis, units: &Units<'_>, outcome: &Outcome) -> Vec<Line> 
         let kernel = units.reformer.inner();
         let run = kernel.evaluate_with_report(layout, &inlets, &[]).unwrap();
         let made = kmol(&run.output.outlets[0], H2) - kmol(&inlets[0], H2);
-        let oil: f64 = naphtha().iter().sum();
+        let oil: f64 = units.site.naphtha.iter().sum();
         vec![
             ("hydrogen_to_oil", kmol(&inlets[0], H2) / oil),
             ("outlet_c", run.outlet.kelvin - 273.15),

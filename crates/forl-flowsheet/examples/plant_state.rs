@@ -587,7 +587,7 @@ impl Rows<'_> {
         let kilograms = masses[&DIESEL] as f64 / 1e18;
         let sulfur = oil.elements(layout).unwrap().atoms_nmol[16] as f64 / 1e9 * 0.032_06;
         let bed = AdiabaticBed {
-            kinetics: hds_kinetics(),
+            kinetics: hds_kinetics(units.site.sulfur_ppmw),
             warming_k: solved.warming_k,
         };
         let conditions = HydrotreaterConditions {

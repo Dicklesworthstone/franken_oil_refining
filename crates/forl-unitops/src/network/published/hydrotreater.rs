@@ -7,7 +7,8 @@
 //!
 //! The rate law knows neither the gas nor its purity (`tests/plant_hydrotreater.rs` states what that costs), so the kernel
 //! refuses a gas flow or a purity away from those at which the rate was set. The oil counts as liquid and the gas as gas at
-//! both ends of the bed; nothing boils or dissolves.
+//! both ends of the bed; nothing boils or dissolves. What comes with the oil and does not react, such as the last of a naphtha, counts
+//! in the oil's volume but passes as a gas, and the sulfur is counted by the weight of the rest.
 
 use super::{ModelError, check_interval, put, within};
 use crate::hydrotreater::{
@@ -135,7 +136,7 @@ impl<'a> HydrotreaterBedKernel<'a> {
         self.reactor.components().get(&ix) == Some(&HydrotreaterComponent::Oil)
     }
 
-    /// Kilograms of oil, and moles of gas and of hydrogen in it.
+    /// Kilograms that come with the oil, and moles of gas and of hydrogen in it.
     fn feeds(
         &self,
         layout: &ComponentLayout,
@@ -147,7 +148,8 @@ impl<'a> HydrotreaterBedKernel<'a> {
             }
         }
         let [oil, gas] = [&inputs[0].inventory, &inputs[1].inventory];
-        if let Some(&ix) = oil.rows().keys().find(|ix| !self.is_oil(**ix)) {
+        let known = self.reactor.components();
+        if let Some(&ix) = oil.rows().keys().find(|ix| !known.contains_key(ix)) {
             return Err(ModelError::UncharacterizedComponent(ix));
         }
         let kilograms: i128 = oil.cut_masses_fg(layout, self.weights)?.values().sum();

@@ -56,7 +56,8 @@ Three rules go with the levels:
 | Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 40 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K. Behind FORL's own reformer both columns miss the plant's products, because the reformer makes too few butanes (RC-33.42 to RC-33.44 and RC-33.47, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
-| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, seven measured cuts above. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | The refinery behind it, and a plant that prints both |
+| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, seven measured cuts above. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
+| Refinery from crude | 1 | One crude through tower, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both, and units for the residue |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -1190,6 +1191,60 @@ Every model that carries an author's name was read against a publication that pr
 The balances are a separate matter and were never invented. Every unit conserves each element exactly, in integers, at every
 level.
 
+### A refinery that starts from crude
+
+The refinery above buys its naphtha and its diesel, as two plants printed them. `crates/forl-flowsheet/examples/crude_refinery.rs` buys crude (RC-33.51). Leona goes through the tower of
+"A real crude in the network's components", and what the tower makes of it goes through the same units. Four units are new in front:
+
+- **The tower** at the plant's cut points.
+- **A drum** at the pressure of the tower's top and 38 °C. It joins the tower's gas and naphtha again. All of it condenses. The assay names nothing lighter than butane, so there is no
+  gas to keep.
+- **A dehexanizer** with the trays, pressures and reflux ratio of the one in Porvoo. It leaves as much pentane in the reformer's feed as that unit's own plant had, 0.96%.
+- **A mixer** for the three diesel cuts.
+
+| Product | t/h | |
+|---|---|---|
+| Light naphtha | 10.1 | Top of the dehexanizer |
+| LPG | 8.7 | First column behind the reformer |
+| Light and heavy reformate | 18.3 and 22.6 | Second column |
+| Kerosene | 47.1 | Straight from the tower |
+| Diesel | 109.6 | Sulfur down from 7,386 to 1,866 ppm |
+| Residue | 416.1 | 65 in 100 of the crude. No unit takes it yet |
+| Hydrogen for sale | 1.56 | After what the hydrotreater takes |
+| Fuel gas, tail gas, acid gas | 1.3, 2.0, 0.6 | |
+
+637.5 t/h of crude come in. The site also takes 6.7 t/h of steam for the tower, 12.1 of natural gas and steam, 0.2 of gas for the furnace, and 27.1 of air.
+
+**The crude decides what the reformer does.** Leona's naphtha has 31 naphthenes and 51 paraffins in 100, where the reformer's own plant had 49 and 41. For each tonne it makes 30% less hydrogen,
+and 19 instead of 11 in 100 of it leave as LPG and fuel gas. The last bed ends at 515 instead of 497 °C: fewer naphthenes turn into
+aromatics, which takes heat, and more paraffins crack, which gives some back.
+
+| Check, with its limit set before the refinery existed | Found | Allowed |
+|---|---|---|
+| Carbon, hydrogen, sulfur, nitrogen and oxygen of the whole site | Equal to the count | Equal |
+| Heat of the whole site | 0 J left over | 0 J |
+| A second calculation in Python: 109 stages and condensers | 0.00005 K | 0.1 K |
+| The same: five reactor outlets | 0.0003 K | 0.5 K |
+| The same: 446 flows of a component in 21 streams | 0.0006% of the stream | 0.1% |
+| The same: sulfur left | 0.006% | 1% |
+
+- **At first the second calculation missed two of these limits**, by 0.17 K on a tray and 0.15% of a stream. It took the heats of hydrogen, methane, ethane and propane from NASA's data file, and FORL takes them
+  from GRI-Mech 3.0, which FrankenSim carries. For propane the two are 826 J/mol apart. With the same records both calculations agree as the table says. Which record is right was not decided, and
+  `python3 scripts/plant/crude_refinery_reference.py --nasa` shows what the choice moves: 0.17 K on a
+  tray of the first column, 0.34 K at the reformer's last outlet, and 50 kg/h of propane in its recycle gas, 0.15% of that stream.
+- **Level 1 for the whole.** No plant was found that prints a crude's analysis and what each of its units made of it. The units keep the levels that they earned on their own plants, and nothing here
+  adds to them. The reformer and its two columns bring along the misses of RC-33.47: at their own plant they make too few butanes.
+- **Sizes.** Every unit has the space velocity of its plant. The reformer so gets 31% of that plant's catalyst, and the hydrotreater a bed of 55.9 m³.
+- **The hydrotreater is used below its data.** Its law was set on an oil with 1.34% sulfur, and refuses Leona's 0.74% with that plant's range. The example widens the range down to what was left at the
+  end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
+- **What is not there:** the crude's furnace, its preheat train and desalter, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and every unit for the residue.
+
+**Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. The state file and the website's scene show that one.
+`crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind.
+
+`cargo run --locked -p forl-flowsheet --example crude_refinery` prints every unit and product in about two minutes. `cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture` prints every
+comparison, and `scripts/e2e/rc_33_crude_refinery.sh OUT` runs all of it.
+
 ## 4. Physics from FrankenSim
 
 FORL takes solvers from FrankenSim instead of writing its own, where Cargo can link them. Each link is one crate, imported by one FORL
@@ -1243,7 +1298,7 @@ coke drum that heats and is quenched. None of them is at level 4 yet: over time 
 
 `crates/forl-flowsheet/examples/plant_ninety_days.rs` plays ninety days of them. Each day the heater of the hydrotreater inside the refinery of
 section 3 is set so that the diesel keeps its sulfur, and once a week the whole refinery is solved again. After ninety days it runs 1.8 K hotter. The two real preheat
-exchangers stand beside it, since that refinery has no crude unit yet, and give 2.0 and 1.8 MW less heat than clean ones would. A pair of coke drums fills and
+exchangers stand beside it, since that refinery buys its feeds and has no crude unit, and give 2.0 and 1.8 MW less heat than clean ones would. A pair of coke drums fills and
 empties every 34 hours; what touches their wall from the inside is invented. `scripts/e2e/rc_33_slow_state.sh OUT` runs it in whole and in half
 steps, about 260,000 and 520,000 balances, and fails if the two differ by more than the script states.
 
@@ -1267,7 +1322,7 @@ and 528 of energy), looks up 1,560 printed figures in `figures.tsv`, and compare
 
 ### The crude tower, tray by tray
 
-That refinery has no crude tower yet, so the tower of section 3 has a file of its own, in the same format:
+The refinery in that file buys its feeds and has no crude tower, so the tower of section 3 has a file of its own, in the same format:
 `crates/forl-unitops/examples/crude_tower_state.rs`, 24 hours with 1,890 rows for each. The first hour is the tower as printed. After that a fifth
 of a percent more diesel is drawn every hour, which is invented. The residue loses as much, and the trays below that draw grow up to 2 K
 warmer. No scene reads this file yet either.

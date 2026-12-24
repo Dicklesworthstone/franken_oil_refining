@@ -265,73 +265,78 @@ def light(name, factors):
     return made, share * carbon / (share @ np.arange(1, 6) + heavy) - flows[five]
 
 
-if "--light" in sys.argv[1:]:
-    print("net make in kmol/h, calculated / measured = ratio, factors 3.10, 1.11 and 1.47")
-    print(f"{'':<15}" + "".join(f"{gas:<25}" for gas in ("methane", "ethane", "propane", "butanes", "pentanes")))
-    for name in UNITS:
-        print(f"{name:<15}" + "".join(f"{f'{a:.1f} / {b:.1f} = {a / b:.2f}':<25}" for a, b in zip(*light(name, (3.10, 1.11, 1.47)))).rstrip())
-    sys.exit()
+def main():
+    if "--light" in sys.argv[1:]:
+        print("net make in kmol/h, calculated / measured = ratio, factors 3.10, 1.11 and 1.47")
+        print(f"{'':<15}" + "".join(f"{gas:<25}" for gas in ("methane", "ethane", "propane", "butanes", "pentanes")))
+        for name in UNITS:
+            print(f"{name:<15}" + "".join(f"{f'{a:.1f} / {b:.1f} = {a / b:.2f}':<25}" for a, b in zip(*light(name, (3.10, 1.11, 1.47)))).rstrip())
+        sys.exit()
 
-if "--naphtha" in sys.argv[1:]:
-    print("the Asia-Pacific unit's feed with a part of its naphthenes printed as paraffins, by weight of its C6 and heavier; factors 3.10, 1.11 and 1.47")
-    flows, beds = UNITS["pashikanti"]
-    grams, oil = flows * MASS, flows[OIL] @ MASS[OIL]
-    family = {kind: np.array([lump.startswith(kind) for lump in LUMPS]) & OIL for kind in "PN"}
-    for points in (0, 6, 11, 16):
-        fed = flows.copy()
-        for kind, sign in (("P", 1), ("N", -1)):
-            fed[family[kind]] *= 1 + sign * points / 100 * oil / grams[family[kind]].sum()
-        outlets, out = run((fed, beds), (3.10, 1.11, 1.47))
-        drop = sum(inlet - k for (_, inlet, _), k in zip(beds, outlets))
-        print(f"{points:3d} points: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - fed[0]) * MASS[0] / oil * 100:.2f} kg per 100 kg")
-    at = lambda q: FIGURES["reformer/pashikanti", q]
-    print(f"measured: the four drops add up to {sum(at(f'drop_{i}') for i in (1, 2, 3, 4)):.1f} K")
-    sys.exit()
+    if "--naphtha" in sys.argv[1:]:
+        print("the Asia-Pacific unit's feed with a part of its naphthenes printed as paraffins, by weight of its C6 and heavier; factors 3.10, 1.11 and 1.47")
+        flows, beds = UNITS["pashikanti"]
+        grams, oil = flows * MASS, flows[OIL] @ MASS[OIL]
+        family = {kind: np.array([lump.startswith(kind) for lump in LUMPS]) & OIL for kind in "PN"}
+        for points in (0, 6, 11, 16):
+            fed = flows.copy()
+            for kind, sign in (("P", 1), ("N", -1)):
+                fed[family[kind]] *= 1 + sign * points / 100 * oil / grams[family[kind]].sum()
+            outlets, out = run((fed, beds), (3.10, 1.11, 1.47))
+            drop = sum(inlet - k for (_, inlet, _), k in zip(beds, outlets))
+            print(f"{points:3d} points: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - fed[0]) * MASS[0] / oil * 100:.2f} kg per 100 kg")
+        at = lambda q: FIGURES["reformer/pashikanti", q]
+        print(f"measured: the four drops add up to {sum(at(f'drop_{i}') for i in (1, 2, 3, 4)):.1f} K")
+        sys.exit()
 
-if "--spread" in sys.argv[1:]:
-    print("the Asia-Pacific unit's feed, and the same with the carbon numbers that carbon_numbers_reference.tsv gets wrong at the naphtha csir; factors 3.10, 1.11 and 1.47")
-    flows, beds = UNITS["pashikanti"]
-    grams, oil = flows * MASS, flows[OIL] @ MASS[OIL]
-    wrong = {}
-    for row in table("carbon_numbers_reference.tsv"):
-        if row["naphtha"] == "csir":
-            key = row["family"], min(int(row["carbon"]), 9)
-            wrong[key] = wrong.get(key, 0.0) + float(row["wt"])
-    letter = {"normal_paraffins": "P", "isoparaffins": "P", "naphthenes": "N", "aromatics": "A"}
-    for row in table("figures.tsv"):
-        if row["case"] == "naphtha/csir" and "_c" in row["quantity"]:
-            family, carbon = row["quantity"].rstrip("+").rsplit("_c", 1)
-            wrong[letter[family], int(carbon)] -= float(row["printed"])
-    fed = grams.copy()
-    for (family, carbon), points in wrong.items():
-        at = [i for i, lump in enumerate(LUMPS) if lump == f"{family}{carbon}" or carbon == 9 and lump == f"{family}10"]
-        if at and carbon >= 6:
-            fed[at] += points / 100 * oil * grams[at] / grams[at].sum()
-    fed = np.maximum(fed, 0) / MASS  # its paraffins with seven carbon atoms would come out a little below zero
-    aromatic = np.array([lump[0] == "A" for lump in LUMPS])
-    for label, feed in (("as printed", flows), ("with those errors", fed)):
-        outlets, out = run((feed, beds), (3.10, 1.11, 1.47))
-        drop = sum(inlet - k for (_, inlet, _), k in zip(beds, outlets))
-        moved = abs((feed - flows) * MASS).sum() / 2 / oil * 100
-        print(f"{label:<18}{moved:5.1f} in 100 moved: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - feed[0]) * MASS[0] / oil * 100:.2f} and aromatics {(out * MASS)[aromatic].sum() / oil * 100:.1f} kg per 100 kg")
-    sys.exit()
+    if "--spread" in sys.argv[1:]:
+        print("the Asia-Pacific unit's feed, and the same with the carbon numbers that carbon_numbers_reference.tsv gets wrong at the naphtha csir; factors 3.10, 1.11 and 1.47")
+        flows, beds = UNITS["pashikanti"]
+        grams, oil = flows * MASS, flows[OIL] @ MASS[OIL]
+        wrong = {}
+        for row in table("carbon_numbers_reference.tsv"):
+            if row["naphtha"] == "csir":
+                key = row["family"], min(int(row["carbon"]), 9)
+                wrong[key] = wrong.get(key, 0.0) + float(row["wt"])
+        letter = {"normal_paraffins": "P", "isoparaffins": "P", "naphthenes": "N", "aromatics": "A"}
+        for row in table("figures.tsv"):
+            if row["case"] == "naphtha/csir" and "_c" in row["quantity"]:
+                family, carbon = row["quantity"].rstrip("+").rsplit("_c", 1)
+                wrong[letter[family], int(carbon)] -= float(row["printed"])
+        fed = grams.copy()
+        for (family, carbon), points in wrong.items():
+            at = [i for i, lump in enumerate(LUMPS) if lump == f"{family}{carbon}" or carbon == 9 and lump == f"{family}10"]
+            if at and carbon >= 6:
+                fed[at] += points / 100 * oil * grams[at] / grams[at].sum()
+        fed = np.maximum(fed, 0) / MASS  # its paraffins with seven carbon atoms would come out a little below zero
+        aromatic = np.array([lump[0] == "A" for lump in LUMPS])
+        for label, feed in (("as printed", flows), ("with those errors", fed)):
+            outlets, out = run((feed, beds), (3.10, 1.11, 1.47))
+            drop = sum(inlet - k for (_, inlet, _), k in zip(beds, outlets))
+            moved = abs((feed - flows) * MASS).sum() / 2 / oil * 100
+            print(f"{label:<18}{moved:5.1f} in 100 moved: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - feed[0]) * MASS[0] / oil * 100:.2f} and aromatics {(out * MASS)[aromatic].sum() / oil * 100:.1f} kg per 100 kg")
+        sys.exit()
 
-rows = []
-for name, unit in UNITS.items():
-    for law, factors in (("smith", None), ("krane", PRINTED), ("krane-2-1.2-1.7", (2.0, 1.2, 1.7))):
-        outlets, flows = run(unit, factors)
-        rows += [(name, law, f"outlet_{i}", t) for i, t in enumerate(outlets, 1)] + [(name, law, lump, f) for lump, f in zip(LUMPS, flows)]
-for name in ("arani-day-77", "pashikanti"):
-    found = least_squares(lambda logs: misses(name, np.exp(logs)), np.zeros(3), xtol=1e-12, ftol=1e-12)
-    rows += [(name, "set", q, v) for q, v in zip(("dehydrogenation", "cyclization", "cracking"), np.exp(found.x))]
+    rows = []
+    for name, unit in UNITS.items():
+        for law, factors in (("smith", None), ("krane", PRINTED), ("krane-2-1.2-1.7", (2.0, 1.2, 1.7))):
+            outlets, flows = run(unit, factors)
+            rows += [(name, law, f"outlet_{i}", t) for i, t in enumerate(outlets, 1)] + [(name, law, lump, f) for lump, f in zip(LUMPS, flows)]
+    for name in ("arani-day-77", "pashikanti"):
+        found = least_squares(lambda logs: misses(name, np.exp(logs)), np.zeros(3), xtol=1e-12, ftol=1e-12)
+        rows += [(name, "set", q, v) for q, v in zip(("dehydrogenation", "cyclization", "cracking"), np.exp(found.x))]
 
-path = PLANT / "reformer_reference.tsv"
-if "--check" in sys.argv[1:]:
-    kept = table(path.name)
-    if [r[:3] for r in rows] != [(k["unit"], k["law"], k["quantity"]) for k in kept]:
-        sys.exit("other rows than in the file")
-    worst = max(abs(r[3] - float(k["value"])) / max(1.0, abs(r[3])) for r, k in zip(rows, kept))
-    print(f"{len(rows)} rows, largest difference {worst:.1e} of the value")
-    sys.exit(1 if worst > 1e-5 else 0)
-path.write_text("unit\tlaw\tquantity\tvalue\n" + "".join(f"{a}\t{b}\t{c}\t{v:.6f}\n" for a, b, c, v in rows))
-print(f"wrote {len(rows)} rows")
+    path = PLANT / "reformer_reference.tsv"
+    if "--check" in sys.argv[1:]:
+        kept = table(path.name)
+        if [r[:3] for r in rows] != [(k["unit"], k["law"], k["quantity"]) for k in kept]:
+            sys.exit("other rows than in the file")
+        worst = max(abs(r[3] - float(k["value"])) / max(1.0, abs(r[3])) for r, k in zip(rows, kept))
+        print(f"{len(rows)} rows, largest difference {worst:.1e} of the value")
+        sys.exit(1 if worst > 1e-5 else 0)
+    path.write_text("unit\tlaw\tquantity\tvalue\n" + "".join(f"{a}\t{b}\t{c}\t{v:.6f}\n" for a, b, c, v in rows))
+    print(f"wrote {len(rows)} rows")
+
+
+if __name__ == "__main__":
+    main()

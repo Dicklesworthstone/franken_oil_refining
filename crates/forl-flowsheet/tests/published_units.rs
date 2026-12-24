@@ -389,7 +389,8 @@ fn misplaced(here: [f64; 6], there: [f64; 6]) -> f64 {
 /// the reactors get and what leaves them.
 fn behind_a_perfect_separator() -> [[f64; 21]; 2] {
     let train = reformer_train();
-    let (fresh, printed) = (naphtha(), recycle_gas());
+    let fresh = naphtha();
+    let printed = recycle_gas(&fresh);
     let through = |back: &[f64; 21]| {
         let feed: [f64; 21] = std::array::from_fn(|i| fresh[i] + back[i]);
         let beds = train.beds(&feed).unwrap();
@@ -544,7 +545,7 @@ fn the_products_from_the_naphtha_alone_miss_the_plants() {
         kelvin.extend(&settled.kelvin);
         let stages = |quantity: &str| quantity.starts_with("mark_") && quantity.ends_with("_stage");
         let figures = plant::figures().into_iter();
-        for mark in figures.filter(|f| f.case == case && stages(&f.quantity)) {
+        for mark in figures.filter(|f| f.case == case && stages(f.quantity)) {
             let stage = mark.value();
             let above = stage.floor() as usize;
             let below = kelvin.get(above + 1).unwrap_or(&kelvin[above]);
@@ -701,7 +702,7 @@ fn the_hydrotreater_does_in_the_network_what_its_bed_does_alone() {
     let [oil, gas] = [&inlets[0], &inlets[1]];
     let ppmw = 1e6 * sulfur(oil) * 0.032_06 / kilograms(oil);
     let bed = AdiabaticBed {
-        kinetics: hds_kinetics(),
+        kinetics: hds_kinetics(units.site.sulfur_ppmw),
         warming_k: run.warming_k,
     };
     let inlet = HydrotreaterConditions {

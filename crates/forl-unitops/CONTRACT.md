@@ -835,6 +835,8 @@ range and refusals; its kernel adds the exact ledger and the heat. When a model 
   amounts into flows with it, and refuses another length with 106.
 - **Grain.** A reactor rounds each species to the micromole and lets methane, hydrogen and water follow from the atoms. A model
   whose own flows of these three differ from that by more than a millionth of its feed is refused (102).
+- **What passes the hydrotreater.** The oil may bring components of the gas side that do not react, such as the last of a naphtha. They count in the oil's volume, pass the bed as gases and are not oil when
+  the sulfur is counted by weight. A component without a role in the bed is refused (106).
 - **Heat.** Every enthalpy comes from `forl-thermo-bridge::records`. The hydrotreater's bed warms by what its reactions give
   off on that ledger. The rich solvent takes what the treated gas leaves, and the report states how far its temperature lies
   from the column's own (0.1 K in the refinery of `forl-flowsheet`).

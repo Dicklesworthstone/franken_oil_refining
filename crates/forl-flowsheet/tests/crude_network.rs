@@ -223,18 +223,6 @@ impl Basis {
     }
 }
 
-/// Kilograms with carbon, hydrogen, sulfur and nitrogen in 100 of it.
-fn attributed(kilograms: f64, elements: [f64; 4]) -> MaterialAmount {
-    let mut bulk_umol = [0; 7];
-    for ((umol, percent), (_, grams)) in bulk_umol.iter_mut().zip(elements).zip(GRAMS) {
-        *umol = (kilograms * percent / 100.0 * 1e9 / grams).round() as i64;
-    }
-    MaterialAmount::Attributed {
-        bulk_umol,
-        ash_ug: 0,
-    }
-}
-
 /// The basis with Leona's heavy cuts, and an hour of the crude.
 fn leona_crude() -> (Basis, StreamInventory) {
     let cuts = leona::cuts();
@@ -243,18 +231,7 @@ fn leona_crude() -> (Basis, StreamInventory) {
         leona::heat_record(cut.gravity, (cut.from_c + cut.to_c) / 2.0)
     });
     let basis = basis(records.collect());
-    let hundredth = leona::kg_h() / 100.0;
-    let mut rows: Vec<_> = leona::lumps()
-        .into_iter()
-        .map(|(which, weights)| basis.species(lump(which), hundredth * weights.iter().sum::<f64>()))
-        .collect();
-    for number in leona::HEAVY {
-        let kilograms = hundredth * cuts[number].weight;
-        rows.push((
-            heavy(number),
-            attributed(kilograms, leona::elements(number)),
-        ));
-    }
+    let rows = leona::amounts(lump, heavy);
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     (basis, inventory)
 }
@@ -294,7 +271,7 @@ fn run(
 
 fn leona_run() -> (Basis, CrudeRun, [ProcessStream; 2]) {
     let (basis, oil) = leona_crude();
-    let crude = leona::crude(lump, heavy);
+    let crude = leona::crude(lump, heavy, Known::AsLiquid);
     let (run, inputs) = run(&basis, crude, &operation(), oil);
     (basis, run, inputs)
 }
@@ -366,7 +343,12 @@ fn it_is_the_library_s_tower() {
             shares: (0..count).map(|other| f64::from(other == s)).collect(),
         })
         .collect();
-    let rows = (0..count).map(|s| (ix(s), attributed(slices.kg_h[s], [86.0, 14.0, 0.0, 0.0])));
+    let rows = (0..count).map(|s| {
+        (
+            ix(s),
+            leona::attributed(slices.kg_h[s], [86.0, 14.0, 0.0, 0.0]),
+        )
+    });
     let oil = StreamInventory::new(&basis.layout, rows, []).unwrap();
     let operation = CrudeOperation {
         tower: crude::tower(crude::stripping()),
@@ -507,7 +489,7 @@ fn it_refuses_what_it_cannot_run() {
     let card = basis.card();
     let kernel = CrudeTowerKernel::new(
         &card,
-        leona::crude(lump, heavy),
+        leona::crude(lump, heavy, Known::AsLiquid),
         operation.clone(),
         &basis.weights,
         &basis.caloric,

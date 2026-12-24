@@ -542,7 +542,10 @@ are estimates, not measurements.
   RC-33.49 spreads three measured totals over carbon numbers with a boiling curve and the boiling points of pure substances. Its forecast for 24 solvents, posted before they were read, fails: 23.4 in 100 of the weight at the wrong carbon number where 10 was allowed. A patent's naphtha misses by 17.3.
   The simplest guess is beaten in both (28.7 and 20.7), so the law stands at level 2. The Asia-Pacific reformer reacts to such an error with 4 K over four beds. The law will feed the reformer of a refinery that starts from crude.
   RC-33.50 made the crude tower a unit of the network and put a real crude, Leona, into the network's components: the reformer's 17 lumps below 200 °C and seven measured cuts with their own carbon, hydrogen, sulfur and nitrogen above.
-  Every element closes to the count, the kernel is the library's tower, and a second calculation agrees. No plant was found to judge the composition of its products, so the unit stands at level 1. The next step joins it with the refinery behind it.
+  Every element closes to the count, the kernel is the library's tower, and a second calculation agrees. No plant was found to judge the composition of its products, so the unit stands at level 1.
+  RC-33.51 put that tower in front of the refinery's units, so one crude now goes through all of them: drum, dehexanizer, reformer with its columns, hydrotreater, amine unit and hydrogen plant. Elements close to the count and heat to 0 J.
+  A second calculation from the assay to the reformer's products agrees in 567 numbers. It first missed two limits, because NASA's record for propane lies 826 J/mol below the one in GRI-Mech 3.0. No plant was found to hold the whole against: level 1.
+  Next come units for the residue, 65 in 100 of this crude: a vacuum tower, a cracker and a coker in the network.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
