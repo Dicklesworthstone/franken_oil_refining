@@ -5,8 +5,8 @@ mod fsleaf_cmd;
 
 use crate::{
     budget_parity, check_caps, check_claims, check_deps, check_libm, check_scope, close_lint,
-    deps_lint, fix_routes, loc, milestone, one_id, receipt, refusal_lint, roster, target_dir, tree,
-    unsafe_lint, wip,
+    deps_lint, fix_routes, loc, milestone, one_id, readme_examples, receipt, refusal_lint, roster,
+    target_dir, tree, unsafe_lint, wip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -109,6 +109,11 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       machine (BD-038)
   xtask check one-asupersync [--manifest-path FILE | --metadata FILE]
                                                       INV-RT-01 one asupersync id; L-4 only forl-runtime; L-5 no sqlite
+  xtask readme-examples check [--root DIR]            README's example commands and the numbers beside them against
+                                                      tests/fixtures/readme/{outputs.txt,numbers.tsv} (RC-04)
+  xtask readme-examples run --folder DIR [--jobs 8] [--out FILE] [--accept REASON] [--root DIR]
+                                                      the same after running every command with the examples built in
+                                                      DIR; --accept records what they print, with the reason (RC-04)
   xtask target-dir                                    CARGO_TARGET_DIR derived from $BUILD_SSD (refuses when unset)
   xtask digest FILE...                                BLAKE3, 64 lowercase hex
   xtask source-digest [--root DIR]                    the BD-021 source-tree digest
@@ -215,6 +220,7 @@ pub fn run(args: &[String]) -> i32 {
         ["loc", ..] => loc_cmd(&args[1..]),
         ["check-claims", ..] => check_claims_cmd(&args[1..]),
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),
+        ["readme-examples", ..] => readme_examples_cmd(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
             Ok(p) => {
                 println!("{}", p.display());
@@ -1702,6 +1708,123 @@ fn check_budget_parity_cmd(args: &[String]) -> i32 {
             code
         }
     }
+}
+
+fn readme_examples_cmd(args: &[String]) -> i32 {
+    let (verb, flags) = args
+        .split_first()
+        .map_or(("", args), |(verb, rest)| (verb.as_str(), rest));
+    let known: &[&str] = match verb {
+        "check" => &["--root"],
+        "run" => &["--root", "--folder", "--jobs", "--out", "--accept"],
+        _ => return err("readme-examples: `check` or `run`"),
+    };
+    if let Err(code) = validate_flags("readme-examples", flags, known, &[]) {
+        return code;
+    }
+    let root = root_of(flags);
+    let read =
+        |path: &str| std::fs::read_to_string(root.join(path)).map_err(|e| format!("{path}: {e}"));
+    let unreadable = |error: String| {
+        eprintln!("xtask: readme-examples: {error}");
+        5
+    };
+    let found = |finding: &readme_examples::Finding| {
+        eprintln!("{}:{}: {}", finding.file, finding.line, finding.text);
+        8
+    };
+    let sections =
+        match read(readme_examples::README_REL).map(|text| readme_examples::read_readme(&text)) {
+            Ok(Ok(sections)) => sections,
+            Ok(Err(finding)) => return found(&finding),
+            Err(error) => return unreadable(error),
+        };
+    let accept = opt(flags, "--accept");
+    let mut outputs =
+        match read(readme_examples::OUTPUTS_REL).map(|text| readme_examples::read_outputs(&text)) {
+            Ok(Ok(outputs)) => outputs,
+            Ok(Err(finding)) => return found(&finding),
+            Err(_) if accept.is_some() => readme_examples::Outputs::default(),
+            Err(error) => return unreadable(error),
+        };
+    let mut wrong = 0;
+    if verb == "run" {
+        let Some(folder) = opt(flags, "--folder") else {
+            return err("readme-examples run: --folder DIR, where the built examples are");
+        };
+        let Ok(jobs) = opt(flags, "--jobs").map_or(Ok(8), |jobs| jobs.parse::<usize>()) else {
+            return err("readme-examples run: --jobs N");
+        };
+        let done = readme_examples::perform_all(Path::new(&folder), &sections, jobs);
+        let arch = std::env::consts::ARCH;
+        let mut table = String::from("line\tcommand\texit\trefusal\tseconds\tblake3\tverdict\n");
+        let mut fresh = BTreeMap::new();
+        for (example, seconds, output) in done {
+            let output = match output {
+                Ok(output) => output,
+                Err(error) => return unreadable(error),
+            };
+            let name = example.name();
+            let differences = outputs
+                .of
+                .get(&name)
+                .map(|was| readme_examples::differences(was, &output));
+            let verdict = match &differences {
+                None => "not recorded",
+                Some(all) if all.is_empty() => "same",
+                Some(all) if outputs.arch != arch && all.iter().all(|one| one.c1) => {
+                    "same but for C1"
+                }
+                Some(_) => "differs",
+            };
+            for one in differences.iter().flatten() {
+                let class = if one.c1 { "C1" } else { "exact" };
+                eprintln!(
+                    "{name}: {} was {}, is {} ({class})",
+                    one.place, one.was, one.is
+                );
+            }
+            wrong += usize::from(!verdict.starts_with("same"));
+            let refusal = output
+                .refusal()
+                .map_or(String::new(), |code| code.to_string());
+            let (line, exit, digest) = (example.line, output.exit, output.digest());
+            table +=
+                &format!("{line}\t{name}\t{exit}\t{refusal}\t{seconds:.3}\t{digest}\t{verdict}\n");
+            fresh.insert(name, output);
+        }
+        print!("{table}");
+        if let Some(out) = opt(flags, "--out")
+            && let Err(error) = std::fs::write(&out, &table)
+        {
+            return unreadable(format!("{out}: {error}"));
+        }
+        if let Some(reason) = accept {
+            outputs
+                .reasons
+                .push(format!("{} of {} on {arch}: {reason}", wrong, fresh.len()));
+            (outputs.arch, outputs.of, wrong) = (arch.to_owned(), fresh, 0);
+            let text = readme_examples::write_outputs(&outputs, &sections);
+            if let Err(error) = std::fs::write(root.join(readme_examples::OUTPUTS_REL), text) {
+                return unreadable(format!("{}: {error}", readme_examples::OUTPUTS_REL));
+            }
+        }
+    }
+    let rows =
+        match read(readme_examples::NUMBERS_REL).map(|text| readme_examples::read_numbers(&text)) {
+            Ok(Ok(rows)) => rows,
+            Ok(Err(finding)) => return found(&finding),
+            Err(error) => return unreadable(error),
+        };
+    let findings = readme_examples::check(&sections, &outputs, &rows);
+    findings.iter().for_each(|finding| _ = found(finding));
+    let numbers: usize = sections.iter().map(|section| section.numbers.len()).sum();
+    let exit = if wrong + findings.len() == 0 { 0 } else { 8 };
+    print_json(&json!({
+        "kind": "summary", "schema": "forl.readme_examples.v1", "commands": outputs.of.len(), "numbers": numbers,
+        "outputs_that_differ": wrong, "findings": findings.len(), "exit": exit,
+    }));
+    exit
 }
 
 fn check_caps_cmd(args: &[String]) -> i32 {

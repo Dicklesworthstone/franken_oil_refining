@@ -17,7 +17,7 @@ use forl_flowsheet::{FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphSpe
 use forl_tankage::{DrawFraction, MassEnvelope, OriginPolicy, SegClassId, SegregationRegistry,
     TankContents, TankFarm, TankId, TankSeed, TankService, TankSpec};
 use forl_unitops::coker::cycle::{DrumBankCycle, DrumTiming};
-use forl_world::scheduling::{AdvanceBudget, EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation};
+use forl_world::scheduling::{AdvanceBudget, AdvanceError, EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation};
 use forl_world::{BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryError, BoundaryOperation,
     IntervalOperation, OperationalState, ProductDestination, ProductRoute, SettlementContext,
     SettlementError, SettlementResult, TankCharge};
@@ -121,6 +121,16 @@ pub enum DriverError {
     InsufficientFeed,
     Boundary(BoundaryError),
     Budget(Stop),
+}
+
+fn refusal_code(error: &AdvanceError<DriverError>) -> Option<u16> {
+    let AdvanceError::Driver { source: DriverError::Process(error), .. } = error else { return None };
+    error.refusal_code_with(|kernel| match kernel {
+        KernelError::Reaction(error) => error.refusal_code(),
+        KernelError::Drums(error) => error.refusal_code_with(CaloricError::refusal_code),
+        KernelError::Caloric(error) => error.refusal_code(),
+        KernelError::InvalidModel => None,
+    })
 }
 
 impl<'a> OperationalDriver<'a> for Driver<'a> {
@@ -279,5 +289,8 @@ fn main() {
     }
     eprintln!("accepted_through_h={:.6} pit_coke_g={:.6}", run.now().0 as f64 / HOUR_NS as f64,
         run.state().farm().tank(&tank(3)).unwrap().mass_fg() as f64 / FG_PER_GRAM as f64);
-    if let Some(error) = report.halt { eprintln!("refused without publishing failed boundary: {error:?}"); std::process::exit(3); }
+    if let Some(error) = report.halt {
+        eprintln!("refused without publishing failed boundary: refusal {:?}: {error:?}", refusal_code(&error));
+        std::process::exit(3);
+    }
 }

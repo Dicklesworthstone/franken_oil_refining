@@ -185,7 +185,9 @@ pub fn compare(
 pub const QUOTES: [i128; 2] = [82_000_000, 75_000_000];
 
 fn main() -> Result<(), String> {
-    println!("synthetic=true validated=false money=microUSD prices=microUSD_per_bbl");
+    println!(
+        "lane=synthetic gate_eligible=false validated=false money=microUSD prices=microUSD_per_bbl"
+    );
     for (scenario, h2, tank) in [
         ("normal", 4_000_000_000, TANK_FG),
         ("hydrogen-limited", 3_000_000_000, TANK_FG),

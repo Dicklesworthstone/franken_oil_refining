@@ -309,6 +309,7 @@ fn amount(stream: &ProcessStream, ix: u32) -> i64 {
 }
 
 fn main() -> Result<(), String> {
+    eprintln!("lane=synthetic gate_eligible=false");
     let max_passes = std::env::args()
         .nth(1)
         .map(|v| v.parse::<u32>())

@@ -359,6 +359,7 @@ pub fn species_nmol(inventory: &StreamInventory, component: ComponentIx) -> i128
 }
 
 fn main() -> Result<(), String> {
+    println!("lane=synthetic gate_eligible=false");
     let mut case = Case::default();
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() > 5 {
@@ -390,7 +391,7 @@ fn main() -> Result<(), String> {
         )
     })?;
     let m = Materials::new();
-    println!("lane=synthetic rung=L0 credit=decision_only gate_eligible=false");
+    println!("rung=L0 credit=decision_only");
     println!("mode={},severity={}", case.mode.name(), case.severity);
     println!("product,mass_fg");
     for (name, draw) in [

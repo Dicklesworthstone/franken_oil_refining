@@ -313,7 +313,7 @@ pub fn port(input: &Campaign, high_water: bool, fee: Q) -> Ledger {
 }
 
 fn main() {
-    println!("synthetic=true uncalibrated=true money=microUSD product_mass=mg");
+    println!("lane=synthetic gate_eligible=false uncalibrated=true money=microUSD product_mass=mg");
     for (label, h2, carry) in [
         ("limited", q(3, 2), n(10_000)),
         ("half-upgrade", n(2), n(10_000)),

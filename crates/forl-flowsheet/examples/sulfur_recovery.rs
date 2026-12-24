@@ -494,6 +494,7 @@ pub fn unoxidized_sulfur_nmol(stream: &ProcessStream) -> i128 {
 }
 
 fn main() -> Result<(), String> {
+    eprintln!("lane=synthetic gate_eligible=false");
     let mut settings = Settings::default();
     let mut args = std::env::args().skip(1);
     if let Some(value) = args.next() {

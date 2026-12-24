@@ -32,6 +32,9 @@
 //! BD-037 adds `lint wip`: the share of active allocation two or more phases ahead of the current phase (the §70.2
 //! soft WIP budget), the BET-18 signal and the M0/M1 deadlock kill record: see [`wip`].
 //!
+//! RC-04 adds `readme-examples`: README's example commands, what they print and the numbers that README takes from
+//! it: see [`readme_examples`].
+//!
 //! The binary's subcommands are in [`cli`].
 #![forbid(unsafe_code)]
 
@@ -54,6 +57,7 @@ pub mod lexer;
 pub mod loc;
 pub mod milestone;
 pub mod one_id;
+pub mod readme_examples;
 pub mod receipt;
 pub mod refusal_lint;
 pub mod roster;

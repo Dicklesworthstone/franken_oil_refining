@@ -93,7 +93,7 @@ fn main() {
     let rush = solve(&early);
     let routine = solve(&ordinary);
     let delayed = solve(&late);
-    println!("synthetic=true uncalibrated=true currency=USD");
+    println!("lane=synthetic gate_eligible=false uncalibrated=true currency=USD");
     for (day_released, plan) in [(4, &delayed), (2, &routine), (1, &rush)] {
         println!(
             "release_day={day_released} expected={} fractional_gain={}",

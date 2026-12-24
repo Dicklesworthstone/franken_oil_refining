@@ -164,7 +164,9 @@ fn run(invoice: i128) -> Result<(), String> {
         .map_err(|error| format!("independent landing replays: {error:?}"))?;
     let [low, high] = value.p_star_bounds();
     let [gain_low, gain_high] = value.net_gain_bounds();
-    println!("synthetic=true physical_qualification=false units=illustrative money=illustrative");
+    println!(
+        "lane=synthetic gate_eligible=false physical_qualification=false units=illustrative money=illustrative"
+    );
     println!("cargo=150 batch=50 arrival_day=10 initial_horizon=idle invoice={invoice} unload=10");
     println!("future_outlets=100@5,100@-2 continuation=100*5+50*(-2)=400");
     println!(

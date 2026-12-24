@@ -28,7 +28,7 @@ use forl_flowsheet::CapacityRate;
 use forl_tankage::{DrawFraction, ReferenceKind, SegClassId, TankAvailability, TankContents, TankId};
 use forl_unitops::cdu::Draw;
 use forl_world::scheduling::{
-    AdvanceBudget, EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation,
+    AdvanceBudget, AdvanceError, EventOutcome, OperationalDriver, OperationalEffect, OperationalSimulation,
 };
 use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryError, BoundaryOperation,
@@ -691,8 +691,12 @@ fn main() -> Result<(), String> {
         world.digest()
     );
     if let Some(error) = report.halt {
+        let code = match &error {
+            AdvanceError::Driver { source: DriverError::Process(error), .. } => error.refusal_code_with(ExampleError::refusal_code),
+            _ => None,
+        };
         return Err(format!(
-            "scheduled boundary refused with accepted progress retained: {error:?}"
+            "scheduled boundary refused with accepted progress retained: refusal {code:?}: {error:?}"
         ));
     }
     Ok(())

@@ -277,6 +277,7 @@ pub fn run_case(settings: Settings) -> Result<Case, ExampleError> {
 }
 
 fn main() -> Result<(), String> {
+    eprintln!("lane=synthetic gate_eligible=false");
     let mut args = std::env::args().skip(1);
     let mode = args.next().unwrap_or_else(|| "full".into());
     let settings = match mode.as_str() {
@@ -299,7 +300,14 @@ fn main() -> Result<(), String> {
     if args.next().is_some() {
         return Err("expected one mode".into());
     }
-    let case = run_case(settings).map_err(|error| format!("{error:?}"))?;
+    let case = run_case(settings).map_err(|error| {
+        let code = match &error {
+            ExampleError::Plant(error) => error.refusal_code_with(FccKernelError::refusal_code),
+            ExampleError::Kernel(error) => error.refusal_code(),
+            ExampleError::Emissions(_) | ExampleError::Period(_) => None,
+        };
+        format!("refusal {code:?}: {error:?}")
+    })?;
     for pollutant in [Pollutant::Co2, Pollutant::Co, Pollutant::So2] {
         let amount = case.emissions.total().pollutant(pollutant).unwrap();
         println!(
@@ -323,7 +331,7 @@ fn main() -> Result<(), String> {
         println!("utility={:?} used_j={}", utility.kind, utility.used_j);
     }
     eprintln!(
-        "lane=synthetic gate_eligible=false aggregate_hydrocarbons=true plant_receipt={:?} emissions_receipt={:?}",
+        "aggregate_hydrocarbons=true plant_receipt={:?} emissions_receipt={:?}",
         case.step.result.receipt.digest(),
         case.period.digest()
     );

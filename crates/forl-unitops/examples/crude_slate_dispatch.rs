@@ -246,7 +246,7 @@ fn main() -> Result<(), String> {
     };
     for order in orders {
         let result = run(order)?;
-        println!("lane=synthetic order={order:?}");
+        println!("lane=synthetic gate_eligible=false order={order:?}");
         for arrival in &result.arrivals {
             let outcome = match arrival.receipt {
                 Some(id) => format!("admitted receipt={id}"),

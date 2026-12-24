@@ -13,9 +13,9 @@
 pub mod supplies;
 
 use forl_balance::plant_energy::PlantEnergyBudget;
-use forl_flowsheet::hydroprocessing::HydroprocessingCampaign;
 use forl_flowsheet::hydroprocessing::schedule::{ScheduleError, ShiftOption, SupplySchedule};
 use forl_flowsheet::hydroprocessing::supplies::SupplyChoice;
+use forl_flowsheet::hydroprocessing::{CampaignStep, HydroprocessingCampaign, TrialOutcome};
 use forl_flowsheet::network::{
     Digest32, EnergyCard, Mixer, ProcessStream, UnitCardId, UnitCardRef, UnitKernel,
 };
@@ -104,6 +104,16 @@ pub fn dispatch(
     .unwrap()
 }
 
+/// The nitrogen left in the oil of an accepted hour. Its last trial is the one that met the limits.
+fn nitrogen_ppmw(step: &CampaignStep) -> f64 {
+    match step.trials.last().map(|trial| &trial.outcome) {
+        Some(TrialOutcome::Quality { sample, .. }) => {
+            1e6 * sample.nitrogen_fg as f64 / sample.oil_fg as f64
+        }
+        other => unreachable!("an accepted hour ends with its sample, not with {other:?}"),
+    }
+}
+
 fn main() -> Result<(), String> {
     let mut choices = menus();
     let mut args = std::env::args().skip(1);
@@ -129,6 +139,19 @@ fn main() -> Result<(), String> {
                 plant.sequence().steps()
             );
             println!("last_failure={last_failure:?}");
+            let alone = dispatch(
+                &mut start_with_wash(false),
+                &stocks,
+                &choices[..1],
+                &mut Meter(budget),
+            )
+            .map_err(|error| format!("the first hour alone failed {error:?}"))?;
+            let shift = &alone.shifts[0];
+            println!(
+                "first_hour_alone sent_H2_nmol={} nitrogen_ppmw={:.2}",
+                species_nmol(&shift.deliveries[0].sent, H2),
+                nitrogen_ppmw(&shift.step)
+            );
             return Ok(());
         }
         Err(error) => return Err(format!("scheduling failed {error:?}")),
@@ -139,7 +162,9 @@ fn main() -> Result<(), String> {
         plant.sequence().steps(),
         budget - meter.0
     );
-    println!("hour,choice_index,wabt_K,activity,supply,sent_nmol,reserved_nmol,split_residual_J");
+    println!(
+        "hour,choice_index,wabt_K,activity,nitrogen_ppmw,supply,sent_nmol,reserved_nmol,split_residual_J"
+    );
     for (index, shift) in plan.shifts.iter().enumerate() {
         for (delivery, (name, ix)) in
             shift
@@ -148,11 +173,12 @@ fn main() -> Result<(), String> {
                 .zip([("H2", H2), ("wash", WATER), ("steam", WATER)])
         {
             println!(
-                "{},{},{:.1},{:.6},{name},{},{},{}",
+                "{},{},{:.1},{:.6},{:.2},{name},{},{},{}",
                 index + 1,
                 shift.selected,
                 shift.step.wabt_k,
                 shift.step.closing.activity(),
+                nitrogen_ppmw(&shift.step),
                 species_nmol(&delivery.sent, ix),
                 species_nmol(&delivery.reserve, ix),
                 delivery.audit.energy().residual_j

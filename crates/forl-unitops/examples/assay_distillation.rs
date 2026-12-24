@@ -116,7 +116,7 @@ fn main() -> Result<(), String> {
     let bounds = checked(AtmosphericCutpoints::new([-50, 150, 150, 200, final_cut]))?;
     let products = checked(charge.distill(bounds, []))?;
     println!(
-        "lane=synthetic measured_endpoint_c={} assay={} projection={}",
+        "lane=synthetic gate_eligible=false measured_endpoint_c={} assay={} projection={}",
         cut.endpoint_c(),
         charge.revision_digest(),
         charge.projection_digest()

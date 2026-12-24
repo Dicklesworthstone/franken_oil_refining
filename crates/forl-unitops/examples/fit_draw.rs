@@ -95,6 +95,7 @@ fn run() -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
+    eprintln!("lane=synthetic gate_eligible=false");
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(message) => {

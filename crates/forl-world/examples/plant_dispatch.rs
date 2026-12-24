@@ -877,7 +877,7 @@ fn main() -> Result<(), String> {
     let m = Materials::new();
     let mut state = load(&m, limits);
     println!(
-        "lane=synthetic scope=material-settlement process_energy=audited tank_thermal_state=unmodelled gate_eligible=false"
+        "lane=synthetic gate_eligible=false scope=material-settlement process_energy=audited tank_thermal_state=unmodelled"
     );
     println!(
         "interval,mode,start_ns,end_ns,product_stock_fg,residue_stock_fg,export_mass_fg,process_energy_residual_j"

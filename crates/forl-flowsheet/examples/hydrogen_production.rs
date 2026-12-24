@@ -571,6 +571,7 @@ pub fn hydrogen_purity(stream: &ProcessStream) -> Option<f64> {
 }
 
 fn main() -> Result<(), String> {
+    eprintln!("lane=synthetic gate_eligible=false");
     let mut args = std::env::args().skip(1);
     let methane = args
         .next()

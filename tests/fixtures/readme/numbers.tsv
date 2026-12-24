@@ -1,0 +1,419 @@
+# Where each number in README's prose comes from (RC-04). `xtask readme-examples check` compares them.
+# One row for each number, in README's order, under the heading of its section. Three columns, parted by a tab:
+#   the number as README writes it;
+#   the command that prints it, or several parted by ` ; `, or the word `text`;
+#   an expression over their output, or for `text` the reason why no output has it.
+# In an expression `[fragment]` stands for the last number in that piece of the output, or of the command itself. There are also
+# numbers, + - * / and parentheses. The result has to round to what README writes. fg to g is /1e15, nmol to mol is /1e9.
+
+## Choose hydrotreater severity under competing sulfur and nitrogen limits
+1.6	hydroprocessing 1600000 600	[1600000]/1e6
+600	hydroprocessing 1600000 600	[1600000 600]
+0.50	hydroprocessing 1600000 600	[oil_sulfur_umol=500000]/1e6
+0.10	hydroprocessing 1600000 600	[oil_nitrogen_umol=100000]/1e6
+1.00	hydroprocessing 1600000 600	2*([residue-gas,0,3433000]+[stripped-water,0,248000]+[wet-acid-gas,0,496319000])/1e9
+0.60	hydroprocessing 1600000 600	4*([residue-gas,0,3433000,69000]+[stripped-water,0,248000,750000]+[wet-acid-gas,0,496319000,149181000])/1e9
+640	hydroprocessing 1600000 640	[1600000 640]
+0.20	hydroprocessing 1600000 640	[oil_sulfur_umol=200000]/1e6
+0.25	hydroprocessing 1600000 640	[oil_nitrogen_umol=250000]/1e6
+1.60	hydroprocessing 1600000 640	2*([residue-gas,0,8141000]+[stripped-water,0,396000]+[wet-acid-gas,0,791463000])/1e9
+0.00	hydroprocessing 1600000 640	4*([residue-gas,0,8141000,0]+[stripped-water,0,396000,0]+[wet-acid-gas,0,791463000,0])/1e9
+5	hydroprocessing_schedule	[opening_mol_H2=5]
+60	hydroprocessing_schedule	[wash=60]
+9	hydroprocessing_schedule	[steam=9]
+600	hydroprocessing_schedule	[1,1,600.0]
+605	hydroprocessing_schedule	[2,0,605.0]
+700	text	The limit that the example sets, 700,000 ppbw.
+1	text	The number of an hour.
+2	text	The number of an hour.
+1	text	The number of an hour.
+2	text	The number of an hour.
+3.4	hydroprocessing_schedule greedy	[sent_H2_nmol=3400000000]/1e9
+1.6	hydroprocessing_schedule greedy	[opening_mol_H2=5]-[sent_H2_nmol=3400000000]/1e9
+459	hydroprocessing_schedule greedy	[nitrogen_ppmw=458.95]
+949	hydroprocessing_schedule greedy	1e6*[nitrogen_fg: 1347430000000000]/[oil_fg: 1419341505000000000]
+2.5	hydroprocessing_schedule	[1,1,600.0,0.909091,528.51,H2,2500000000]/1e9
+2.5	hydroprocessing_schedule	[2,0,605.0,0.829418,545.24,H2,2500000000]/1e9
+529	hydroprocessing_schedule	[1,1,600.0,0.909091,528.51]
+545	hydroprocessing_schedule	[2,0,605.0,0.829418,545.24]
+
+## Follow the same oil charge through sulfur recovery and the stack
+2	text	The ratio of the Claus reaction.
+1	text	The ratio of the Claus reaction.
+
+## What changes when heavier, higher-sulfur crude arrives?
+565	text	The cut of the example's assays, in °C.
+1.5	text	A mode of the example.
+2.5	text	A mode of the example.
+0.05	text	A mode of the example.
+0.10	text	A mode of the example.
+16	text	The light grade's carbon residue in the example.
+20	text	The heavy grade's carbon residue in the example.
+
+## Commit cargo before a tide report and replay the contingent schedule
+50	landing_policy 1	[invoice_per_cargo=50]
+70	landing_policy 1	[contribution=70]
+15	landing_policy 1	[contribution=15]
+85/2	landing_policy 1	[expected_contribution=85/2]
+15	landing_policy 2	[expected_contribution=15]
+
+## What is another cargo worth with a purchase already committed?
+82	crude_bids	[quote=82000000]/1e6
+75	crude_bids	[quote=75000000]/1e6
+0.25	text	The lead that the example asks for.
+
+## Keep useful crude beyond the planning horizon
+150	crude_carry	[cargo=150]
+100	crude_carry	[future_outlets=100]
+5	crude_carry	[future_outlets=100@5]
+-2	crude_carry	[100@-2]
+400	crude_carry	[raw_continuation=400]
+350	crude_carry	[invoice=350]
+10	crude_carry	[unload=10]
+40	crude_carry	[contribution=40]
+
+## How much is a faster sulfur assay worth?
+1	text	The day of the purchase in the example.
+3	text	The day of the operating decisions in the example.
+400	assay_value	2*[release_day=1 expected=200]
+200	assay_value	2*([release_day=1 expected=200]-[release_day=2 expected=100])
+2	assay_value	[release_day=2]
+100	assay_value	[release_day=2 expected=100]
+200	assay_value	[release_day=1 expected=200]
+80	assay_value	[net_at_80]
+20	assay_value	[net_at_80=20]
+4	assay_value	[release_day=4]
+128	text	The width of an integer type.
+
+## Run a clocked coke campaign against finite feed and pit capacity
+16	text	The Fill of the example's drum cycle.
+32	text	The sum of the nine steps of the example's drum cycle.
+0	text	An offset in the example's drum cycle.
+16	text	An offset in the example's drum cycle.
+8	text	An offset in the example's drum cycle.
+24	text	An offset in the example's drum cycle.
+20	coker_campaign	[20.000000]
+96	coker_campaign	[20.000000,96.000000]
+28	coker_campaign	[28.000000]
+36	coker_campaign	[36.000000]
+44	coker_campaign	[44.000000]
+52	coker_campaign	[52.000000]
+60	coker_campaign	[60.000000]
+68	coker_campaign	[68.000000]
+192	coker_campaign	([28.000000,192.000000]+[36.000000,192.000000]+[44.000000,192.000000]+[52.000000,192.000000]+[60.000000,192.000000]+[68.000000,192.000000])/6
+72	coker_campaign	[accepted_through_h=72.000000]
+1,248	coker_campaign	[pit_coke_g=1248.000000]
+480	coker_campaign	[72.000000,0.000000,480.000000]
+
+## Run connected CDU and gas fractionation with real utility limits
+1.65	cdu_gas_plant	[reflux=1.65]
+3,111,100	cdu_gas_plant	[used_j=3111100]
+3,000,000	cdu_gas_plant 1.3 3000000	[maximum_j=3000000]
+1.3	cdu_gas_plant 1.3 3000000	[reflux=1.3]
+2,700,200	cdu_gas_plant 1.3 3000000	[used_j=2700200]
+
+## Replenish native production from finite FIFO linefill
+1	text	The example's cut at each end of a batch.
+9	text	The example's cut at each end of a batch.
+1	linefill_dispatch flow	[3600000000000]/3.6e12
+2	linefill_dispatch flow	[7200000000000]/3.6e12
+3	linefill_dispatch flow	[10800000000000]/3.6e12
+3	linefill_dispatch empty	[reached_ns=10800000000000]/3.6e12
+0	linefill_dispatch blocked	[reached_ns=0]
+1	linefill_dispatch rollback	[reached_ns=3600000000000]/3.6e12
+
+## Run standing orders between actor decisions
+9	text	The number of an event class.
+1	text	The number of an event class.
+514	ordered_dispatch on-time	[mass_fg=514000000000000000]/1e15
+1028	ordered_dispatch on-time	2*[mass_fg=514000000000000000]/1e15
+500	text	The threshold of the example's rule.
+1000	text	The receiving limit of this scenario.
+
+## Continue native production when an actor does not respond
+30,000	concurrent_dispatch all-timeouts	[wake_wall_cap_ms=30000]
+1,542	concurrent_dispatch all-timeouts	[product_mass_fg=1542000000000000000]/1e15
+
+## Act on the observations delivered at the wake
+702	decided_dispatch on-time	[code=702]
+514	decided_dispatch on-time	[mass_fg=514000000000000000]/1e15
+500	text	The threshold of the example's policy.
+
+## Read only the observations available at a decision
+514	observed_dispatch on-time	[mass_fg=514000000000000000]/1e15
+1028	observed_dispatch on-time	2*[mass_fg=514000000000000000]/1e15
+
+## Produce, sample, release and lift product in one world
+14,000,032	product_release	[first_lift_ug=14000032]
+42,000,096	product_release	[total_lifted_ug=42000096]
+
+## Run production and scheduled cargo on one clock
+64	text	The width of an integer type.
+10,000,000	text	The example's heating rate. forl-world/tests/scheduling.rs holds the four shares.
+300,000	text	The case of a test in forl-world/tests/scheduling.rs.
+300,000	text	The case of a test in forl-world/tests/scheduling.rs.
+75,000	text	A quarter of an hour at that rate. forl-world/tests/scheduling.rs holds the refusal.
+514	scheduled_dispatch hold	[5400000000000,2,2,771000000000000000]/1.5e15
+257	scheduled_dispatch hold	[5400000000000,2,2,771000000000000000]/3e15
+257	scheduled_dispatch hold	[5400000000000,2,2,771000000000000000]/3e15
+512	scheduled_dispatch lift ; scheduled_dispatch hold	[10800000000000,4,4,769000000000000000]/1e15-[5400000000000,2,2,771000000000000000]/3e15
+1540	scheduled_dispatch lift ; scheduled_dispatch hold	([10800000000000,4,4,769000000000000000]+[5400000000000,2,2,771000000000000000])/1e15
+771	scheduled_dispatch hold	[5400000000000,2,2,771000000000000000]/1e15
+1.5	scheduled_dispatch hold	[5400000000000]/3.6e12
+769	scheduled_dispatch lift	[10800000000000,4,4,769000000000000000]/1e15
+3	scheduled_dispatch lift	[10800000000000]/3.6e12
+1028	scheduled_dispatch hold	[actual_fg: 1028000000000000000]/1e15
+800	scheduled_dispatch hold	[maximum_fg: 800000000000000000]/1e15
+1.5	scheduled_dispatch hold	[5400000000000]/3.6e12
+
+## Keep operating through cargo arrivals and storage congestion
+700	replenished_dispatch hold	[maximum_fg: 700000000000000000]/1e15
+514	replenished_dispatch lift	[first-production,1,3600000000000,514000000000000000]/1e15
+1028	replenished_dispatch hold	[actual_fg: 1028000000000000000]/1e15
+514	replenished_dispatch lift	[first-production,1,3600000000000,514000000000000000]/1e15
+514	replenished_dispatch lift	[closing,2,10800000000000,514000000000000000]/1e15
+2764.390002437	text	Held by forl-world/tests/replenished_dispatch.rs.
+691.390002437	text	Held by forl-world/tests/scheduled_periods.rs. The other four numbers give it too.
+514	replenished_dispatch lift	[first-production,1,3600000000000,514000000000000000]/1e15
+8.070003482	text	Held by forl-world/tests/replenished_dispatch.rs.
+2933.710001392	text	Held by forl-world/tests/replenished_dispatch.rs.
+
+## Settle stored feed and process state as one operating interval
+1540	plant_dispatch	[3,distillate,7200000000000,10800000000000,1540000000000000000]/1e15
+514	plant_dispatch	[1,naphtha,0,3600000000000,514000000000000000]/1e15
+512	plant_dispatch	([3,distillate,7200000000000,10800000000000,1540000000000000000]-[2,naphtha,3600000000000,7200000000000,1028000000000000000])/1e15
+
+## Choose corrective blend recipes from available stock
+400	blend_recipe 40 7	([900000004000000000]-[500000004000000000])/1e15
+40	blend_recipe 40 7	[900000004000000000,40000000000000000]/1e15
+600	blend_recipe 40 7	([500000004000000000]+[34.855373514142,99999996000000000])/1e15
+399.999996	text	Two thirds of 50,000,000 µmol carbon, rounded down, at 12 g/mol. forl-world/tests/blend_search.rs shows that it fails.
+5	text	The sulfur limit of the example, 50,000 ppm.
+500.000004	blend_recipe 40 7	[500000004000000000]/1e15
+900.000004	blend_recipe 40 7	[900000004000000000]/1e15
+34.855373514	blend_recipe 40 7	[34.855373514142]
+32	blend_recipe 32 7	[blend_recipe 32]
+600	blend_recipe 32 7	[600000000000000000]/1e15
+1000	blend_recipe 32 7	[1000000000000000000]/1e15
+30.121417189	blend_recipe 32 7	[30.121417188931]
+
+## Convert actual feed with bounded L0 operating modes
+343.390002437	l0_conversion naphtha 0 2500000 300000	([gas,1780013898000000]+[naphtha,172000000000000000]+[distillate,85000000000000000]+[unconverted,84609988539000000])/1e15
+0	l0_conversion naphtha 0 2500000 300000	[mode=naphtha,severity=0]
+172	l0_conversion naphtha 0 2500000 300000	[naphtha,172000000000000000]/1e15
+85	l0_conversion naphtha 0 2500000 300000	[distillate,85000000000000000]/1e15
+1.75	l0_conversion naphtha 0 2500000 300000	[hydrogen_consumed_nmol=1750000000]/1e9
+225,125	l0_conversion naphtha 0 2500000 300000	[shared_heat_j=225125]
+0	l0_conversion distillate 0 2500000 300000	[mode=distillate,severity=0]
+86	l0_conversion distillate 0 2500000 300000	[naphtha,86000000000000000]/1e15
+170	l0_conversion distillate 0 2500000 300000	[distillate,170000000000000000]/1e15
+1.25	l0_conversion distillate 0 2500000 300000	[hydrogen_consumed_nmol=1250000000]/1e9
+233,675	l0_conversion distillate 0 2500000 300000	[shared_heat_j=233675]
+1	l0_conversion naphtha 1 2500000 300000	[mode=naphtha,severity=1]
+206.4	l0_conversion naphtha 1 2500000 300000	[naphtha,206400000000000000]/1e15
+119	l0_conversion naphtha 1 2500000 300000	[distillate,119000000000000000]/1e15
+2.15	l0_conversion naphtha 1 2500000 300000	[hydrogen_consumed_nmol=2150000000]/1e9
+216,625	l0_conversion naphtha 1 2500000 300000	[shared_heat_j=216625]
+
+## Store and dispatch physical inventory across intervals
+75	assay_distillation 250	100*([Naphtha,280000000000]+[Diesel,350000000000]+[AtmosphericGasOil,420000000000])/([Naphtha,280000000000]+[Diesel,350000000000]+[AtmosphericGasOil,420000000000]+[AtmosphericResidue,350000000000])
+25	assay_distillation 250	100*[AtmosphericResidue,350000000000]/([Naphtha,280000000000]+[Diesel,350000000000]+[AtmosphericGasOil,420000000000]+[AtmosphericResidue,350000000000])
+250	assay_distillation 250	[assay_distillation 250]
+200	assay_distillation 200	[assay_distillation 200]
+200	assay_distillation 200	[assay_distillation 200]
+250	assay_distillation 200	[measured_endpoint_c=250]
+21	crude_slate_dispatch light-first	[closing_fg=21000000000000000000000]/1e21
+98	crude_slate_dispatch heavy-first	[closing_fg=98000000000000000000000]/1e21
+119	crude_slate_dispatch heavy-first	[withdrawn_fg=119000000000000000000000]/1e21
+21	crude_slate_dispatch light-first	[withdrawn_fg=21000000000000000000000]/1e21
+48.02977592	tank_dispatch 20000 5000	([TK-1 mass_mg=12007.443980000000]+[TK-2 mass_mg=6003.721990000000]+[TK-3 mass_mg=14802.398855000000]+[TK-4 mass_mg=4992.109045000000]+[TK-5 mass_mg=7974.013250000000]+[TK-6 mass_mg=2250.088800000000])/1000
+12.00744398	tank_dispatch 20000 5000	[interval=1 at_ns=7200000000000 feed_mass_mg=12007.443980000000]/1000
+6.00372199	tank_dispatch 20000 5000	[interval=2 at_ns=10800000000000 feed_mass_mg=6003.721990000000]/1000
+12.00744398	tank_dispatch 20000 5000	[interval=3 at_ns=18000000000000 feed_mass_mg=12007.443980000000]/1000
+
+## Fire a measured crude charge and account for its distillation duty
+14	assay_fired_distillation 20	([Naphtha,2800000000000000000]+[Diesel,3500000000000000000]+[AtmosphericGasOil,4200000000000000000]+[AtmosphericResidue,3500000000000000000])/1e18
+2.8	assay_fired_distillation 20	[Naphtha,2800000000000000000]/1e18
+3.5	assay_fired_distillation 20	[Diesel,3500000000000000000]/1e18
+4.2	assay_fired_distillation 20	[AtmosphericGasOil,4200000000000000000]/1e18
+3.5	assay_fired_distillation 20	[AtmosphericResidue,3500000000000000000]/1e18
+20	assay_fired_distillation 20	[methane_mol=20]
+16	assay_fired_distillation 20	([absorbed_heat_j=8400000]+[rejected_heat_j=7600000])/1e6
+8.4	assay_fired_distillation 20	[absorbed_heat_j=8400000]/1e6
+7.6	assay_fired_distillation 20	[rejected_heat_j=7600000]/1e6
+3.234	assay_fired_distillation 20	0-[cdu_heat_j=-3234000]/1e6
+600	text	The furnace outlet of the example.
+
+## Generate stripping steam from actual fuel, oxygen and feedwater
+2	boiler_stripping	[100000000,100000000,2000000000]/1e9
+4	boiler_stripping	2*[100000000,100000000,2000000000]/1e9
+8	boiler_stripping	[8000000000]/1e9
+550	text	The state of the steam in the example.
+610,400	boiler_stripping	[release_j=610400]
+475,200	boiler_stripping	[steam_duty_j=475200]
+135,200	boiler_stripping	[rejected_heat_j=135200]
+2	boiler_stripping	[8000000000,2000000000]/1e9
+6	boiler_stripping	[8000000000,2000000000,6000000000]/1e9
+202,050	text	Held by forl-flowsheet/tests/network_boiler_stripping.rs.
+66,850	boiler_stripping	202050-[rejected_heat_j=135200]
+
+## Deliver pressure-qualified steam to actual sour-water stripping
+8	steam_stripping	([HP,2000000000]+[LP,6000000000])/1e9
+2	steam_stripping	[HP,2000000000]/1e9
+6	steam_stripping	[LP,6000000000]/1e9
+0.1	steam_stripping	[stripped_water_h2s_nmol=100000000]/1e9
+0.1	steam_stripping	[stripped_water_nh3_nmol=100000000]/1e9
+5	steam_stripping 5000000 3000000 hot 2000000	([HP,2000000000,2000000000]+[LP,6000000000,3000000000])/1e9
+3	steam_stripping 5000000 3000000 hot 2000000	[LP,6000000000,3000000000]/1e9
+0.5	steam_stripping 5000000 3000000 hot 2000000	[stripped_water_h2s_nmol=500000000]/1e9
+0.3	steam_stripping 5000000 3000000 hot 2000000	[stripped_water_nh3_nmol=300000000]/1e9
+
+## Treat actual desalter brine and stripped sour water
+330.6034499	water_treatment 90 5000000 500000	[wastewater_feed_mass_mg=330603.449900000000]/1000
+318.1237932	water_treatment 90 5000000 500000	[effluent_mass_mg=318123.793200000000]/1000
+11.3400567	water_treatment 90 5000000 500000	[recovered_oil_mass_mg=11340.056700000000]/1000
+1.1396	water_treatment 90 5000000 500000	[treatment_residue_mass_mg=1139.600000000000]/1000
+335.0234499	water_treatment 90 0 500000	[wastewater_feed_mass_mg=335023.449900000000]/1000
+331	water_treatment 90 0 331000	[maximum_fg: 331000000000000000]/1e15
+111	water_treatment 90 0 331000	[FORL-REF-111]
+
+## Couple cooling duty to weather and actual water supply
+255,600	cooling_service 295 100 0 300000	[295,100,300,255600]
+230,040	cooling_service 315 100 0 300000	[315,100,320,230040]
+3,834	cooling_service 295 1 0 300000	[295,1,300,3834]
+400	cooling_service 295 100 0 300000	[295,100,300,255600,255600,44400,400.000000]
+410	cooling_service 315 100 0 300000	[410.000000]
+
+## Account for the actual final-stack emissions
+91.17064	emissions 3000000 1000000	([FLARE-1,flare,CO2,488060000,21474640000000000]+[HEATER-1,stationary-combustion,CO2,1584000000,69696000000000000])/1e15
+0.06272	emissions 3000000 1000000	[FLARE-1,flare,SO2,980000,62720000000000]/1e15
+
+## Use PSA tail gas for process heat and account for surplus flaring
+3	fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100	[99,100,0,3000000000]/1e9
+951,840	fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100	[99,100,0,3000000000,951840000000000]/1e9
+284,000	fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100	[99,100,0,3000000000,951840000000000,0,284000]
+300	text	The inlet of the example's process stream.
+500	fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100	[99,100,0,3000000000,951840000000000,0,284000,0,500.000000]
+64	text	The name of a processor.
+60,000	fuel_utilities 99 0 100000 3000000 284000 951840 1000000 100	[60000]
+174,000	fuel_utilities 99 100 1000000 500000 284000 951840 1000000 100	[174000]
+300	fuel_utilities 99 100 1000000 3000000 284000 951840 1000000 100	[cooled_exhaust_k=300]
+
+## Treat sour water and tail gas with solvent and acid-gas recycle
+13	text	Held by forl-flowsheet/tests/network_sulfur_treatment.rs.
+100	sulfur_treatment 300000 1000000 200000 6000000 256 100 3090000	[6000000 256 100]
+5,811,000	sulfur_treatment 300000 1000000 200000 6000000 256	[189000000,5811000000]/1000
+176,000	sulfur_treatment 300000 1000000 200000 6000000 256	[189000000,5811000000,176000000]/1000
+2,000	sulfur_treatment 300000 1000000 200000 6000000 256	[11000000,0,0,0,2000000]/1000
+11,000	sulfur_treatment 300000 1000000 200000 6000000 256	[189000000,5811000000,176000000,11000000]/1000
+6,000,000	sulfur_treatment 300000 1000000 200000 6000000 256	([189000000,5811000000]+[189000000,5811000000,176000000]+[11000000,0,0,0,2000000]+[189000000,5811000000,176000000,11000000])/1000
+263,314	sulfur_treatment 300000 1000000 200000 6000000 256	[11000000,0,0,0,2000000,0,0,263314]
+5,914,914	sulfur_treatment 300000 1000000 200000 6000000 256 100 3090000	[85086000,5914914000]/1000
+83,086	sulfur_treatment 300000 1000000 200000 6000000 256 100 3090000	[85086000,5914914000,0,83086000]/1000
+3,178,000	sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000	[6000000 256 100 3178000]
+5,981,457	sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000	[194541000,5981457000]/1000
+16,543	sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000	([194541000,5981457000,0,16542000]+[194541000,5981457000,0,16542000,1000])/1000
+16,542	sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000	[194541000,5981457000,0,16542000]/1000
+2,000	sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000	[16542000,1000,0,0,2000000]/1000
+64	text	The name of a processor.
+3,178,000	sulfur_treatment 300000 1000000 200000 6000000 256 100 3178000	[6000000 256 100 3178000]
+
+## Recover sulfur from acid gas and account for the stack
+6,000,000	sulfur_recovery 3090000 9000000 1 1600	([5811000000]+[189000000])/1000
+5,811,000	sulfur_recovery 3090000 9000000 1 1600	[5811000000]/1000
+96.85	sulfur_recovery 3090000 9000000 1 1600	100*[3090000,9000000,1,1600,0.9685]
+189,000	sulfur_recovery 3090000 9000000 1 1600	[189000000]/1000
+64	text	The name of a processor.
+5,811,000	sulfur_recovery 3090000 9000000 1 1600	[5811000000]/1000
+189,000	sulfur_recovery 3090000 9000000 1 1600	[189000000]/1000
+
+## Carry hydrogen outages through product inventory and exact blend limits
+15,000	hydrogen_product_campaign 15000	[hydrogen_product_campaign 15000]
+2.834	hydrogen_product_campaign 15000	[true,32000000000000000,2834000000000000000]/1e18
+5.683	hydrogen_product_campaign 15000	[true,80000000000000000,5683000000000000000]/1e18
+144	hydrogen_product_campaign 15000	[false,144000000000000000]/1e15
+8.547	hydrogen_product_campaign 15000	[false,144000000000000000,8547000000000000000]/1e18
+5.683	hydrogen_product_campaign 15000	[false,144000000000000000,8547000000000000000,5683000000000000000]/1e18
+1.4	hydrogen_product_campaign 15000	([true,176000000000000000,12781000000000000000]-[false,144000000000000000,8547000000000000000]-[true,32000000000000000,2834000000000000000])/1e18
+12.781	hydrogen_product_campaign 15000	[true,176000000000000000,12781000000000000000]/1e18
+176	hydrogen_product_campaign 15000	[true,176000000000000000]/1e15
+80	hydrogen_product_campaign 15000	32*([0,3600000000000,1000000]+[3600000000000,7200000000000,500000]+[14400000000000,18000000000000,1000000])/1e6
+300	text	The reference temperature of the example's enthalpies.
+
+## Allocate scarce hydrogen and shared heat across two reactors
+111	hydrogen_dispatch 1000000 1000000 3000000 A 80 1600000	[refusal Some(111]
+100,000	text	The nitrogen in the example's primary gas.
+500,000	hydrogen_dispatch ; hydrogen_dispatch 1000000 0 3000000 B 80 2000000	[HTA,1000000000,0,1000000000,SupplyLimited,1000000]-[HTA,1000000000,1000000000,0,Met,500000]
+1,676,540	hydrogen_dispatch	[shared_heat_j=1676540]
+1,000,000	hydrogen_dispatch 1000000 0 3000000 B 80 2000000	[HTA,1000000000,0,1000000000,SupplyLimited,1000000]
+100	text	A value for the fifth argument.
+
+## Produce catalytic-reformer hydrogen while catalyst coke accumulates
+2.235	reformer_hydrogen 100 2000000 2	[1,100,2235000]/1e6
+100	reformer_hydrogen 100 2000000 2	[1,100]
+1.660	reformer_hydrogen 95 2000000 1	[1,95,1660000]/1e6
+95	reformer_hydrogen 95 2000000 1	[1,95]
+135,335	reformer_hydrogen 100 2000000 2	[1,100,2235000,2000001000,135335]
+170,000	reformer_hydrogen 95 2000000 1	[1,95,1660000,1660000000,170000]
+4.3	reformer_hydrogen 100 2000000 2	[1,100,2235000,2000001000,135335,4300000000000000]/1e15
+8.6	reformer_hydrogen 100 2000000 2	[2,100,2235000,2000001000,135335,8600000000000000]/1e15
+767.2	reformer_hydrogen 100 2000000 2	[767.200000]
+784.4	reformer_hydrogen 100 2000000 2	[784.400000]
+1,177,150	reformer_hydrogen 100 2000000 2	[1177150]
+1,185,589	reformer_hydrogen 100 2000000 2	[1185589]
+801.6	reformer_hydrogen 100 2000000 2	2*[784.400000]-[767.200000]
+790	text	The cap of the example's catalyst card.
+
+## Produce hydrogen and treat oil in one audited flowsheet
+64	text	The name of a processor.
+0	text	The exit code of the three runs. The recorded outputs hold it.
+0	hydrogen_production 250000 99 1100	[450000000,225000,775000,55420,0]
+99	hydrogen_production 250000 99 1100	[250000,1100,99]
+90	hydrogen_production 250000 90 1100	[250000,1100,90]
+
+## Explore hydrogen supply and acid-gas recycle
+0.01	text	The lean loading of the example's solvent.
+350	text	The state of the example's amine card.
+5	text	The state of the example's amine card.
+4,000,000	hydrogen_recycle 50 512	[50,4000000]
+1	text	The range of the first argument.
+100	text	The range of the first argument.
+100,000	hydrogen_recycle 100 32 100000 1000000	[100,100000]
+50,000	hydrogen_recycle 100 32 100000 1000000	[100,100000]/2
+64	text	The name of a processor.
+0	text	The exit code of the runs. The recorded outputs hold it.
+0	hydrogen_recycle 100 32 100000 1000000	[plant_energy_residual_j=0]
+100,000	hydrogen_recycle 100 32 100000 1000000	[100,100000]
+50,000	hydrogen_recycle 100 32 100000 1000000	[50000]
+
+## Run an exactly audited CDU recycle
+107	text	Held by forl-flowsheet/tests/bd_120_cdu.rs.
+2	recycle_cdu 128	[Naphtha,10000,0,20000]/[Naphtha,10000]
+3	recycle_cdu 128	[Diesel,0,10000,30000]/[Diesel,0,10000]
+45	recycle_cdu 128	[passes=45]
+10,000	recycle_cdu 128	([Naphtha,10000]+[Diesel,0,10000])/2
+50,000	recycle_cdu 128	[Naphtha,10000,0,20000]+[Diesel,0,10000,30000]
+
+## Run a coupled distillation case
+228	distillation 380 0 19000 12.5	[naphtha,62.007014]+[diesel,41.906727]+[vacuum_overhead,11.087131]+[vacuum_residue,112.999128]
+315.820	distillation 380 0 19000 12.5	[CIT_K=315.819967]
+136.903	distillation 380 0 19000 12.5	[furnace_absorbed=136902619]/1e6
+161.062	distillation 380 0 19000 12.5	[fuel=161061905]/1e6
+20	distillation 380 20000000 19000 12.5	[pumparound_source=20000000]/1e6
+343.493	distillation 380 20000000 19000 12.5	[CIT_K=343.493284]
+121.129	distillation 380 20000000 19000 12.5	[furnace_absorbed=121128828]/1e6
+142.505	distillation 380 20000000 19000 12.5	[fuel=142504504]/1e6
+365	distillation 380 0 19000 12.5 365	[fouling_days=365]
+308.464	distillation 380 0 19000 12.5 365	[CIT_K=308.463979]
+141.096	distillation 380 0 19000 12.5 365	[furnace_absorbed=141095532]/1e6
+165.995	distillation 380 0 19000 12.5 365	[fuel=165994744]/1e6
+
+## Running an atmospheric-column draw
+100	fit_draw diesel 100 0	[0,100]
+4	fit_draw diesel 100 0	[0,100,4]
+1	fit_draw diesel 100 0	[0,100,4,1]
+1	fit_draw diesel 100 0	[1,100,1]
+4	fit_draw diesel 100 0	[1,100,1,4]
+100	fit_draw diesel 100 0	[achieved=100]
+80	fit_draw diesel 100 0	[0,100]*[0,0,0,0,4]/([0,0,0,0,4]+[0,0,0,0,4,0,1])
+20	fit_draw diesel 100 0	[1,100]*[1,0,0,0,1]/([1,0,0,0,1]+[1,0,0,0,1,0,4])

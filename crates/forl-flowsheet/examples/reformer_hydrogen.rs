@@ -339,6 +339,7 @@ pub fn oil_sulfur_umol(result: &SequenceStep) -> i64 {
 }
 
 fn main() -> Result<(), String> {
+    println!("lane=synthetic gate_eligible=false");
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() > 3 {
         return Err("expected ron_target shared_heat_j intervals".into());
@@ -360,7 +361,7 @@ fn main() -> Result<(), String> {
             error.refusal_code_with(ExampleError::refusal_code),
         )
     })?;
-    println!("lane=synthetic gate_eligible=false circulation_constraint=not_modeled");
+    println!("circulation_constraint=not_modeled");
     println!(
         "interval,ron,net_H2_umol,H2_delivered_nmol,sulfur_remaining_umol,coke_fg,activity,WAIT_K,reformer_heat_J,shared_heat_J"
     );

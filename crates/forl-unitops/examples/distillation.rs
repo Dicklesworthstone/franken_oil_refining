@@ -20,6 +20,7 @@ fn checked<T, E: std::fmt::Debug>(value: Result<T, E>) -> Result<T, String> {
 }
 
 fn main() -> Result<(), String> {
+    eprintln!("lane=synthetic gate_eligible=false");
     let args: Vec<_> = std::env::args().skip(1).collect();
     if !(4..=5).contains(&args.len()) {
         return Err(

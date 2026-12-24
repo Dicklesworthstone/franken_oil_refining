@@ -584,6 +584,7 @@ pub fn reactor_hydrogen_pressure(result: &FlowsheetResult) -> f64 {
 }
 
 fn main() -> Result<(), String> {
+    eprintln!("lane=synthetic gate_eligible=false");
     let mut args = std::env::args().skip(1);
     let purge = args
         .next()

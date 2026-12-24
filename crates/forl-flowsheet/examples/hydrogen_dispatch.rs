@@ -409,6 +409,7 @@ pub fn oil_sulfur_umol(result: &CaseResult, consumer: &str) -> i64 {
 }
 
 fn main() -> Result<(), String> {
+    println!("lane=synthetic gate_eligible=false");
     let mut case = Case::default();
     let args: Vec<_> = std::env::args().skip(1).collect();
     if args.len() > 6 {
@@ -442,7 +443,6 @@ fn main() -> Result<(), String> {
             error.refusal_code_with(ExampleError::refusal_code),
         )
     })?;
-    println!("lane=synthetic gate_eligible=false");
     println!(
         "consumer,requested_H2_nmol,delivered_H2_nmol,unserved_H2_nmol,status,sulfur_remaining_umol"
     );

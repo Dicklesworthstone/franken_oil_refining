@@ -185,7 +185,7 @@ fn main() {
     let result = study
         .compare(light.inputs(), heavy.inputs(), &mut meter)
         .unwrap();
-    println!("synthetic=true gate_eligible=false two_lots=true");
+    println!("lane=synthetic gate_eligible=false two_lots=true");
     for (name, grade, sulfur, bottoms) in [
         (
             "light-sweet",
