@@ -1,0 +1,119 @@
+
+running 11 tests
+test a_second_calculation_finds_the_same ... number run-55 sulfur_dioxide 740.91841 580.0000 740.91841 0.5
+number run-55 bed 736.65627 687.7778 736.65629 0.05
+number run-55 coke 5.50109 - 5.50109 0.01
+number run-55 coke_hydrogen 9.21496 - 9.21496 0.01
+number run-55 catalyst_to_oil 5.39985 5.3000 5.39985 0.01
+number run-55 sulfur_share 2.54364 - 2.54364 0.01
+number run-55 sulfur_dioxide_by_denser_feed 24.67408 - 24.67408 0.01
+number run-55 bed_by_hotter_air 4.64933 - 4.64933 0.05
+number run-55 bed_by_no_loss 2.60419 - 2.60419 0.05
+number run-55 bed_by_more_loss -6.07703 - -6.07703 0.05
+number run-55 bed_by_wet_air -9.67715 - -9.67715 0.05
+number run-56 sulfur_dioxide 494.04403 60.0000 494.04403 0.5
+number run-56 bed 755.26960 707.2222 755.26962 0.05
+number run-56 coke 8.43557 - 8.43557 0.01
+number run-56 coke_hydrogen 3.15072 - 3.15072 0.01
+number run-56 catalyst_to_oil 5.15006 5.2000 5.15006 0.01
+number run-56 sulfur_share 0.39448 - 0.39448 0.01
+number run-56 sulfur_dioxide_by_denser_feed 16.45741 - 16.45741 0.01
+number run-56 bed_by_hotter_air 5.86776 - 5.86776 0.05
+number run-56 bed_by_no_loss 2.78054 - 2.78054 0.05
+number run-56 bed_by_more_loss -6.48869 - -6.48869 0.05
+number run-56 bed_by_wet_air -10.31634 - -10.31634 0.05
+number run-57 sulfur_dioxide 124.11838 184.0000 124.11838 0.5
+number run-57 bed 646.10999 646.1111 646.10999 0.05
+number run-57 coke 5.74770 - 5.74770 0.01
+number run-57 coke_hydrogen 8.56499 - 8.56499 0.01
+number run-57 catalyst_to_oil 7.09865 7.2000 7.09865 0.01
+number run-57 sulfur_share 4.81834 - 4.81834 0.01
+number run-57 sulfur_dioxide_by_denser_feed 4.13662 - 4.13662 0.01
+number run-57 bed_by_hotter_air 3.46207 - 3.46207 0.05
+number run-57 bed_by_no_loss 4.36566 - 4.36566 0.05
+number run-57 bed_by_more_loss -10.18807 - -10.18807 0.05
+number run-57 bed_by_wet_air -7.33916 - -7.33916 0.05
+number run-58 sulfur_dioxide 129.51195 34.0000 129.51195 0.5
+number run-58 bed 608.43667 618.3333 608.43667 0.05
+number run-58 coke 4.40320 - 4.40320 0.01
+number run-58 coke_hydrogen 9.87723 - 9.87723 0.01
+number run-58 catalyst_to_oil 6.58125 6.7000 6.58125 0.01
+number run-58 sulfur_share 0.85310 - 0.85310 0.01
+number run-58 sulfur_dioxide_by_denser_feed 4.31635 - 4.31635 0.01
+number run-58 bed_by_hotter_air 3.39974 - 3.39974 0.05
+number run-58 bed_by_no_loss 4.38286 - 4.38286 0.05
+number run-58 bed_by_more_loss -10.22822 - -10.22822 0.05
+number run-58 bed_by_wet_air -6.65726 - -6.65726 0.05
+number run-59 sulfur_dioxide 413.96935 795.0000 413.96935 0.5
+number run-59 bed 752.84063 705.0000 752.84065 0.05
+number run-59 coke 4.44297 - 4.44297 0.01
+number run-59 coke_hydrogen 5.56901 - 5.56901 0.01
+number run-59 catalyst_to_oil 4.20667 4.2000 4.20667 0.01
+number run-59 sulfur_share 6.24432 - 6.24432 0.01
+number run-59 sulfur_dioxide_by_denser_feed 13.79174 - 13.79174 0.01
+number run-59 bed_by_hotter_air 5.12805 - 5.12805 0.05
+number run-59 bed_by_no_loss 3.01120 - 3.01120 0.05
+number run-59 bed_by_more_loss -7.02694 - -7.02694 0.05
+number run-59 bed_by_wet_air -10.69066 - -10.69066 0.05
+number run-60 sulfur_dioxide 471.58117 627.0000 471.58117 0.5
+number run-60 bed 733.79266 718.3333 733.79268 0.05
+number run-60 coke 5.20013 - 5.20013 0.01
+number run-60 coke_hydrogen 5.32791 - 5.32791 0.01
+number run-60 catalyst_to_oil 5.06781 5.2000 5.06781 0.01
+number run-60 sulfur_share 4.32193 - 4.32193 0.01
+number run-60 sulfur_dioxide_by_denser_feed 15.70992 - 15.70992 0.01
+number run-60 bed_by_hotter_air 5.48829 - 5.48829 0.05
+number run-60 bed_by_no_loss 2.78361 - 2.78361 0.05
+number run-60 bed_by_more_loss -6.49584 - -6.49584 0.05
+number run-60 bed_by_wet_air -10.44314 - -10.44316 0.05
+number run-59 bed_by_hot_gas -4.34989 - -4.34989 0.05
+number run-60 bed_by_hot_gas -1.35551 - -1.35551 0.05
+number miss bed 34.93642 - 34.93643 0.01
+number miss bed_rival 40.18960 - 40.18960 0.01
+number miss sulfur_dioxide 1.58750 - 1.58750 0.01
+number miss sulfur_dioxide_rival 3.72610 - 3.72610 0.01
+number plant sulfur_in_slurry 13.34236 - 13.34236 0.01
+number plant slurry_gravity 10.00000 - 10.00000 0.01
+number base-line lake_charles 2.50215 - 2.50215 0.01
+number base-line lake_charles_in_fractions 4.26435 - 4.26435 0.01
+number base-line alma 6.67118 - 6.67118 0.01
+number miss split 3.20505 - 3.20505 0.01
+number miss split_rival 15.22845 - 15.22845 0.01
+number plants patent 4.24567 - 4.24567 0.01
+number plants share 4.33868 - 4.33868 0.01
+number plants spread 1.50948 - 1.50948 0.01
+number plants hydrogen_sulfide 41.16532 - 41.16532 0.01
+number plants share_in_fractions 4.95727 - 4.95727 0.01
+number plants spread_in_fractions 1.23624 - 1.23624 0.01
+number miss gulf_with_plants_share 2.76634 - 2.76634 0.01
+number miss sulfur_dioxide_with_plants_share 1.45893 - 1.45893 0.01
+number leona sulfur 3.51740 - 3.51740 0.01
+number leona sulfur_burnt 0.15266 - 0.15266 0.01
+number leona sulfur_as_hydrogen_sulfide 1.44790 - 1.44790 0.01
+verdict second_calculation holds: 90 numbers, the worst uses 0.0011 of what is allowed
+ok
+test an_older_pilot_plant_splits_its_sulfur_alike ... verdict pilot_plant holds: gas, liquids and coke off by 3.21 in 100, allowed 8; the laboratory's average 15.23
+ok
+test atoms_and_heat_close ... ok
+test hot_gas_above_the_bed_explains_a_tenth_of_the_miss ... also run 59: the gas is 76.7 K hotter than the bed, which takes 4.3 of the 47.8 K
+also run 60: the gas is 23.9 K hotter than the bed, which takes 1.4 of the 15.5 K
+ok
+test one_of_two_base_lines_is_out_of_reach ... verdict base_lines fails: Lake Charles 2.5 in 100, a factor of 1.3, or 4.26 and 1.31 if its formula means fractions; Alma 6.67, a factor of 2.05; allowed 1.5 each
+ok
+test the_forecast_is_the_one_that_was_posted ... ok
+test the_heat_balance_misses_the_beds_of_commercial_crackers ... verdict bed fails: six runs off by 34.9 K, allowed 12; one by one [48.9, 48.0, -0.0, -9.9, 47.8, 15.5]; 698 °C for every bed 40.2
+ok
+test the_hot_runs_ask_for_heat_that_never_reached_the_bed ... also run 55: 28.1 MW would have to stay out of the bed
+also run 56: 25.9 MW would have to stay out of the bed
+also run 59: 23.8 MW would have to stay out of the bed
+ok
+test the_laboratorys_share_misses_a_commercial_chimney ... verdict sulfur_dioxide fails: three runs off by a factor of 1.588, allowed 1.5; 15 in 100 is off by 3.726; the chimneys mean [2.54, 4.82, 6.24] in 100 of the feed's sulfur
+also the plants' average is off by 1.459, but it was made from these runs
+ok
+test the_library_holds_the_plants_average ... also with a spread of a factor of 1.51 (4.96 and 1.24 if Lake Charles means fractions); Gulf's oil is then missed by 2.77, and its own share is in the average
+also Leona's vacuum gas oils bring 3.52 t/h of sulfur: 1.45 would leave as hydrogen sulfide and 0.15 up the chimney
+ok
+test what_cannot_burn_is_refused ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

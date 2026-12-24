@@ -1,0 +1,97 @@
+{"ts": "2026-12-24T19:55:36+00:00", "step": 1, "check": "second", "ok": true, "seconds": 0.1}
+{"ts": "2026-12-24T19:55:36+00:00", "step": 2, "check": "test", "ok": true, "seconds": 0.8}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "sulfur_dioxide", "foretold": 740.91841, "measured": 580.0, "second": 740.91841, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "bed", "foretold": 736.65627, "measured": 687.7778, "second": 736.65629, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "coke", "foretold": 5.50109, "measured": null, "second": 5.50109, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "coke_hydrogen", "foretold": 9.21496, "measured": null, "second": 9.21496, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "catalyst_to_oil", "foretold": 5.39985, "measured": 5.3, "second": 5.39985, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "sulfur_share", "foretold": null, "measured": 2.54364, "second": 2.54364, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "sulfur_dioxide_by_denser_feed", "foretold": 24.67408, "measured": null, "second": 24.67408, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "bed_by_hotter_air", "foretold": 4.64933, "measured": null, "second": 4.64933, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "bed_by_no_loss", "foretold": 2.60419, "measured": null, "second": 2.60419, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "bed_by_more_loss", "foretold": -6.07703, "measured": null, "second": -6.07703, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-55", "quantity": "bed_by_wet_air", "foretold": -9.67715, "measured": null, "second": -9.67715, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "sulfur_dioxide", "foretold": 494.04403, "measured": 60.0, "second": 494.04403, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "bed", "foretold": 755.2696, "measured": 707.2222, "second": 755.26962, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "coke", "foretold": 8.43557, "measured": null, "second": 8.43557, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "coke_hydrogen", "foretold": 3.15072, "measured": null, "second": 3.15072, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "catalyst_to_oil", "foretold": 5.15006, "measured": 5.2, "second": 5.15006, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "sulfur_share", "foretold": null, "measured": 0.39448, "second": 0.39448, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "sulfur_dioxide_by_denser_feed", "foretold": 16.45741, "measured": null, "second": 16.45741, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "bed_by_hotter_air", "foretold": 5.86776, "measured": null, "second": 5.86776, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "bed_by_no_loss", "foretold": 2.78054, "measured": null, "second": 2.78054, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "bed_by_more_loss", "foretold": -6.48869, "measured": null, "second": -6.48869, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-56", "quantity": "bed_by_wet_air", "foretold": -10.31634, "measured": null, "second": -10.31634, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "sulfur_dioxide", "foretold": 124.11838, "measured": 184.0, "second": 124.11838, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "bed", "foretold": 646.10999, "measured": 646.1111, "second": 646.10999, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "coke", "foretold": 5.7477, "measured": null, "second": 5.7477, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "coke_hydrogen", "foretold": 8.56499, "measured": null, "second": 8.56499, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "catalyst_to_oil", "foretold": 7.09865, "measured": 7.2, "second": 7.09865, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "sulfur_share", "foretold": null, "measured": 4.81834, "second": 4.81834, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "sulfur_dioxide_by_denser_feed", "foretold": 4.13662, "measured": null, "second": 4.13662, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "bed_by_hotter_air", "foretold": 3.46207, "measured": null, "second": 3.46207, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "bed_by_no_loss", "foretold": 4.36566, "measured": null, "second": 4.36566, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "bed_by_more_loss", "foretold": -10.18807, "measured": null, "second": -10.18807, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-57", "quantity": "bed_by_wet_air", "foretold": -7.33916, "measured": null, "second": -7.33916, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "sulfur_dioxide", "foretold": 129.51195, "measured": 34.0, "second": 129.51195, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "bed", "foretold": 608.43667, "measured": 618.3333, "second": 608.43667, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "coke", "foretold": 4.4032, "measured": null, "second": 4.4032, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "coke_hydrogen", "foretold": 9.87723, "measured": null, "second": 9.87723, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "catalyst_to_oil", "foretold": 6.58125, "measured": 6.7, "second": 6.58125, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "sulfur_share", "foretold": null, "measured": 0.8531, "second": 0.8531, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "sulfur_dioxide_by_denser_feed", "foretold": 4.31635, "measured": null, "second": 4.31635, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "bed_by_hotter_air", "foretold": 3.39974, "measured": null, "second": 3.39974, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "bed_by_no_loss", "foretold": 4.38286, "measured": null, "second": 4.38286, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "bed_by_more_loss", "foretold": -10.22822, "measured": null, "second": -10.22822, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-58", "quantity": "bed_by_wet_air", "foretold": -6.65726, "measured": null, "second": -6.65726, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "sulfur_dioxide", "foretold": 413.96935, "measured": 795.0, "second": 413.96935, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "bed", "foretold": 752.84063, "measured": 705.0, "second": 752.84065, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "coke", "foretold": 4.44297, "measured": null, "second": 4.44297, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "coke_hydrogen", "foretold": 5.56901, "measured": null, "second": 5.56901, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "catalyst_to_oil", "foretold": 4.20667, "measured": 4.2, "second": 4.20667, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "sulfur_share", "foretold": null, "measured": 6.24432, "second": 6.24432, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "sulfur_dioxide_by_denser_feed", "foretold": 13.79174, "measured": null, "second": 13.79174, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "bed_by_hotter_air", "foretold": 5.12805, "measured": null, "second": 5.12805, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "bed_by_no_loss", "foretold": 3.0112, "measured": null, "second": 3.0112, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "bed_by_more_loss", "foretold": -7.02694, "measured": null, "second": -7.02694, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "bed_by_wet_air", "foretold": -10.69066, "measured": null, "second": -10.69066, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "sulfur_dioxide", "foretold": 471.58117, "measured": 627.0, "second": 471.58117, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "bed", "foretold": 733.79266, "measured": 718.3333, "second": 733.79268, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "coke", "foretold": 5.20013, "measured": null, "second": 5.20013, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "coke_hydrogen", "foretold": 5.32791, "measured": null, "second": 5.32791, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "catalyst_to_oil", "foretold": 5.06781, "measured": 5.2, "second": 5.06781, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "sulfur_share", "foretold": null, "measured": 4.32193, "second": 4.32193, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "sulfur_dioxide_by_denser_feed", "foretold": 15.70992, "measured": null, "second": 15.70992, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "bed_by_hotter_air", "foretold": 5.48829, "measured": null, "second": 5.48829, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "bed_by_no_loss", "foretold": 2.78361, "measured": null, "second": 2.78361, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "bed_by_more_loss", "foretold": -6.49584, "measured": null, "second": -6.49584, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "bed_by_wet_air", "foretold": -10.44314, "measured": null, "second": -10.44316, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-59", "quantity": "bed_by_hot_gas", "foretold": -4.34989, "measured": null, "second": -4.34989, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "run-60", "quantity": "bed_by_hot_gas", "foretold": -1.35551, "measured": null, "second": -1.35551, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "bed", "foretold": null, "measured": null, "miss": 34.93642, "second": 34.93643, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "bed_rival", "foretold": null, "measured": null, "miss": 40.1896, "second": 40.1896, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "sulfur_dioxide", "foretold": null, "measured": null, "miss": 1.5875, "second": 1.5875, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "sulfur_dioxide_rival", "foretold": null, "measured": null, "miss": 3.7261, "second": 3.7261, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plant", "quantity": "sulfur_in_slurry", "foretold": null, "measured": null, "follows": 13.34236, "second": 13.34236, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plant", "quantity": "slurry_gravity", "foretold": null, "measured": null, "follows": 10.0, "second": 10.0, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "base-line", "quantity": "lake_charles", "foretold": null, "measured": null, "follows": 2.50215, "second": 2.50215, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "base-line", "quantity": "lake_charles_in_fractions", "foretold": null, "measured": null, "follows": 4.26435, "second": 4.26435, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "base-line", "quantity": "alma", "foretold": null, "measured": null, "follows": 6.67118, "second": 6.67118, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "split", "foretold": null, "measured": null, "miss": 3.20505, "second": 3.20505, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "split_rival", "foretold": null, "measured": null, "miss": 15.22845, "second": 15.22845, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plants", "quantity": "patent", "foretold": null, "measured": null, "follows": 4.24567, "second": 4.24567, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plants", "quantity": "share", "foretold": null, "measured": null, "follows": 4.33868, "second": 4.33868, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plants", "quantity": "spread", "foretold": null, "measured": null, "follows": 1.50948, "second": 1.50948, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plants", "quantity": "hydrogen_sulfide", "foretold": null, "measured": null, "follows": 41.16532, "second": 41.16532, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plants", "quantity": "share_in_fractions", "foretold": null, "measured": null, "follows": 4.95727, "second": 4.95727, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "plants", "quantity": "spread_in_fractions", "foretold": null, "measured": null, "follows": 1.23624, "second": 1.23624, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "gulf_with_plants_share", "foretold": null, "measured": null, "miss": 2.76634, "second": 2.76634, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "miss", "quantity": "sulfur_dioxide_with_plants_share", "foretold": null, "measured": null, "miss": 1.45893, "second": 1.45893, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "leona", "quantity": "sulfur", "foretold": null, "measured": null, "follows": 3.5174, "second": 3.5174, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "leona", "quantity": "sulfur_burnt", "foretold": null, "measured": null, "follows": 0.15266, "second": 0.15266, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "case": "leona", "quantity": "sulfur_as_hydrogen_sulfide", "foretold": null, "measured": null, "follows": 1.4479, "second": 1.4479, "ok": true}
+{"ts": "2026-12-24T19:55:36+00:00", "verdict": "second_calculation", "text": "holds: 90 numbers, the worst uses 0.0011 of what is allowed"}
+{"ts": "2026-12-24T19:55:36+00:00", "verdict": "pilot_plant", "text": "holds: gas, liquids and coke off by 3.21 in 100, allowed 8; the laboratory's average 15.23"}
+{"ts": "2026-12-24T19:55:36+00:00", "verdict": "base_lines", "text": "fails: Lake Charles 2.5 in 100, a factor of 1.3, or 4.26 and 1.31 if its formula means fractions; Alma 6.67, a factor of 2.05; allowed 1.5 each"}
+{"ts": "2026-12-24T19:55:36+00:00", "verdict": "bed", "text": "fails: six runs off by 34.9 K, allowed 12; one by one [48.9, 48.0, -0.0, -9.9, 47.8, 15.5]; 698 \u00b0C for every bed 40.2"}
+{"ts": "2026-12-24T19:55:36+00:00", "verdict": "sulfur_dioxide", "text": "fails: three runs off by a factor of 1.588, allowed 1.5; 15 in 100 is off by 3.726; the chimneys mean [2.54, 4.82, 6.24] in 100 of the feed's sulfur"}
