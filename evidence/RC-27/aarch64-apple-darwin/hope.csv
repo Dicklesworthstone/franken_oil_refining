@@ -1,0 +1,4 @@
+agent,months,ahead_of_the_planner_in,best_month_cents,cents_a_month_ahead,low,high,without_price_luck,low,high,sound
+Hold,200,6,46.39,-173.18,-185.96,-160.05,-174.17,-184.65,-163.03,true
+Hoard,200,9,46.33,-151.19,-162.62,-139.55,-152.20,-160.92,-142.92,true
+Chase,200,12,59.25,-134.26,-145.87,-122.32,-135.16,-144.38,-125.28,true

@@ -429,6 +429,10 @@ bead = "RC-10"
 tests = ["forl-world/rc_10_gap", "forl-world/rc_10_plan"]
 
 [[target_override]]
+bead = "RC-11"
+tests = ["forl-world/rc_11_card", "forl-world/rc_11_casts"]
+
+[[target_override]]
 bead = "RC-16"
 tests = ["xtask/rc_16"]
 

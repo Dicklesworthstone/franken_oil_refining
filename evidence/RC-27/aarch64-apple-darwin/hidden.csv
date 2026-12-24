@@ -1,0 +1,7 @@
+agent,port,tank,worlds,moves,guesses,off_by_part_of_blind,sound
+reads,as it is,1,24,216,0,1.0000,true
+reads,tells in a refusal,1,24,216,24,0.0000,true
+feels,as it is,3,24,1440,0,1.0000,true
+feels,as it is,4,24,1440,0,1.0000,true
+feels,tells when a tank is empty,3,24,650,24,0.0547,true
+feels,tells when a tank is empty,4,24,702,24,0.0435,true

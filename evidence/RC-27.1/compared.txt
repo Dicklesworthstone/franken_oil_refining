@@ -1,0 +1,427 @@
+# What five older scripts printed on x86-64 Linux before and after the repair: at 4f0dc0d9, and at 633f12c1, a draft of a00c68b4 on no branch. For
+# these scripts the first differs from the commit before the repair, and the second from a00c68b4, in no code that they run.
+# Lines with nothing but a month's seconds are left out.
+only before: none
+only after: rc-09-port/x86_64-unknown-linux-gnu/twins.txt
+
+== rc-09-port/x86_64-unknown-linux-gnu/refusals.csv
+  arrangement,actor,seat,at_ns,move,code,twin_id,first_differing_byte,reason
+< a,Moving,scheduler-1,734400000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4, if it holds anything"
+> a,Moving,scheduler-1,734400000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4"
+< a,Moving,scheduler-1,820800000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4, if it holds anything"
+> a,Moving,scheduler-1,820800000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4"
+< b,Moving,scheduler-1,734400000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4, if it holds anything"
+> b,Moving,scheduler-1,734400000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4"
+< b,Moving,scheduler-1,820800000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4, if it holds anything"
+> b,Moving,scheduler-1,820800000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4"
+< c,Moving,scheduler-1,734400000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4, if it holds anything"
+> c,Moving,scheduler-1,734400000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4"
+< c,Moving,scheduler-1,820800000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4, if it holds anything"
+> c,Moving,scheduler-1,820800000000000,answer 1,702,none,none,"a ship takes one to four quarters of tank 3 or 4"
+
+== rc-09-port/x86_64-unknown-linux-gnu/totals.csv
+  arrangement,actor,twins,different,messages,bytes,unbalanced,month_ms_shortest,month_ms_middle,month_ms_longest
+< a,Idle,300,0,184,409781,0,1460,1485,2385
+< a,Moving,300,0,507,601778,0,1958,1985,2070
+< b,Idle,300,0,184,635092,0,1612,1633,1733
+< b,Moving,300,0,507,857221,0,2056,2084,2151
+< c,Idle,300,0,184,635092,0,1567,1583,1676
+< c,Moving,300,0,507,857221,0,2065,2095,2201
+> a,Idle,300,0,184,409781,0,1471,1499,2296
+> a,Moving,300,0,507,601734,0,1965,2000,2134
+> b,Idle,300,0,184,635092,0,1616,1644,1752
+> b,Moving,300,0,507,857177,0,2060,2092,2249
+> c,Idle,300,0,184,635092,0,1573,1591,1696
+> c,Moving,300,0,507,857177,0,2096,2142,2339
+
+== rc-09-port.txt
+< (a) Moving: 300 twins, 0 differ, 0 do not balance; 507 messages, 601778 bytes
+> (a) Moving: 300 twins, 0 differ, 0 do not balance; 507 messages, 601734 bytes
+< (b) Moving: 300 twins, 0 differ, 0 do not balance; 507 messages, 857221 bytes
+> (b) Moving: 300 twins, 0 differ, 0 do not balance; 507 messages, 857177 bytes
+< (c) Moving: 300 twins, 0 differ, 0 do not balance; 507 messages, 857221 bytes
+> (c) Moving: 300 twins, 0 differ, 0 do not balance; 507 messages, 857177 bytes
+
+== rc-11-card/x86_64-unknown-linux-gnu/card.json
+< /data/seasons[37]/season_digest "faf141663beda2be8a5fdb17e711e105ae24ceef23109039a6cd6228f9aa7bd1"
+> /data/seasons[37]/season_digest "a6b8eff407901880a0a6c4c9a4959555db65d30208d42a1cacf7cf91b7867816"
+< /data/seasons[501]/season_digest "9142fa5069c29de43f33b7948671d7291e65bc95367704f646748560409b4139"
+> /data/seasons[501]/season_digest "ed8606a83dd102c6dc61f1ec9575425e6b5d27e97268cb066776bad549de1941"
+
+== rc-11-card/x86_64-unknown-linux-gnu/seasons.csv
+  seed,cast,days,season_digest,exogenous_digest,earned,opening_worth,closing_worth,sales,cargoes,ran_mg,sold_mg,planner_less_this_cents,luck_in_that_cents,ceiling,multipliers_digest,left_out
+< 10,scripted,30,faf141663beda2be8a5fdb17e711e105ae24ceef23109039a6cd6228f9aa7bd1,f33443ca15cf368bce2116f05f8bfe8210c2e931882d7702c8c4b746789e1f45,10674993375,13644506225,10051132788,103227170020,88958803208,18449857,18243435,95.4567,0.4001,24918582585,da9617486328b0f956a420ff89fd12861318379e46e39bfd263a567f81586c3f,
+> 10,scripted,30,a6b8eff407901880a0a6c4c9a4959555db65d30208d42a1cacf7cf91b7867816,f33443ca15cf368bce2116f05f8bfe8210c2e931882d7702c8c4b746789e1f45,10674993375,13644506225,10051132788,103227170020,88958803208,18449857,18243435,95.4567,0.4001,24918582585,da9617486328b0f956a420ff89fd12861318379e46e39bfd263a567f81586c3f,
+< 126,scripted,30,9142fa5069c29de43f33b7948671d7291e65bc95367704f646748560409b4139,39bc00f62e60eb3d3152034f669d8047798f6e217b6cbb48920d77b32f8971f9,-3471004644,13644506225,11866631816,96094079917,97787210151,19098017,18592345,83.4201,-4.9442,9303956286,680a8200f0b2d535fd168f72522a6e04e19e985dc81413ee5ad579c1ebb25be6,
+> 126,scripted,30,ed8606a83dd102c6dc61f1ec9575425e6b5d27e97268cb066776bad549de1941,39bc00f62e60eb3d3152034f669d8047798f6e217b6cbb48920d77b32f8971f9,-3471004644,13644506225,11866631816,96094079917,97787210151,19098017,18592345,83.4201,-4.9442,9303956286,680a8200f0b2d535fd168f72522a6e04e19e985dc81413ee5ad579c1ebb25be6,
+
+== rc-11-casts/x86_64-unknown-linux-gnu/casts.csv
+  seed,cast,days,exogenous_digest,season_digest,earned
+< 10,scripted,30,f33443ca15cf368bce2116f05f8bfe8210c2e931882d7702c8c4b746789e1f45,faf141663beda2be8a5fdb17e711e105ae24ceef23109039a6cd6228f9aa7bd1,10674993375
+> 10,scripted,30,f33443ca15cf368bce2116f05f8bfe8210c2e931882d7702c8c4b746789e1f45,a6b8eff407901880a0a6c4c9a4959555db65d30208d42a1cacf7cf91b7867816,10674993375
+
+== rc-19/x86_64-unknown-linux-gnu/cost.csv
+  part,microseconds_after_the_first_month,microseconds_at_the_end
+< copy the tanks and units,3.5,3.6
+< copy the events,82.9,0.8
+< copy the host with all its books,14.2,12.8
+> copy the tanks and units,4.4,3.5
+> copy the events,102.1,0.8
+> copy the host with all its books,14.4,13.0
+< make the host's digest,73.3,69.6
+> make the host's digest,73.6,70.9
+< time passes,0.91,0.86
+< the seats move,0.34,0.14
+> time passes,0.95,0.79
+> the seats move,0.35,0.13
+< forl.native-decision.coordinator.provisional.v1,1.6,0.3,2811,479
+> forl.native-decision.coordinator.provisional.v1,1.6,0.3,2821,479
+< forl.native-decision.outcome.provisional.v1,0.5,0.1,46,9
+> forl.native-decision.outcome.provisional.v1,0.5,0.1,47,9
+< forl.provisional-host.driver.v2,1.6,0.3,831,145
+> forl.provisional-host.driver.v2,1.6,0.3,824,145
+< forl.provisional-runner.move.v1,0.2,0.0,10,2
+> forl.provisional-runner.move.v1,0.2,0.0,11,2
+< forl.provisional-season.control.v2,2.5,0.7,5324,1522
+> forl.provisional-season.control.v2,2.5,0.7,5336,1522
+< all,146.8,33.9,119339,11922
+> all,146.8,33.9,119356,11922
+
+== rc-19/x86_64-unknown-linux-gnu/program.sha256
+< 2e8771c9e528ab307e64443a557515bc0b5ca8e7c776aafa588d8ad01e28e80b
+> 0580654d9a9b9cf6b68370acedef87a91cc8d4ccce2254e5454da0c60337d5e6
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-1-365.tsv
+  season	random	1	365	8760	937	892	1461	6ba097844bd0750c464fd53236edabb29bd8a15b77a8762c0c100233c99f4910	-1	
+< season	random	1	365	8760	937	892	1461	6ba097844bd0750c464fd53236edabb29bd8a15b77a8762c0c100233c99f4910	-1	
+> season	random	1	365	8760	943	886	1461	2f904ec91b72508e30d5c996f9aa2ff559dd3dbe6d484f5d4be265882df62488	-1	
+< refusal	random	1	6	9	702: the tank is empty
+< refusal	random	1	11	64	702: there is no barge on that day
+> refusal	random	1	10	63	702: there is no barge on that day
+< refusal	random	1	16	232	lost: another move of the same instant took the tank or the unit
+> refusal	random	1	19	236	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-10-365.tsv
+  season	random	10	365	8760	1016	912	1461	c2db22b856df16f30415427a81da3cbcc71cb3e7add4da0cfdb3e4e95082644d	-1	
+< season	random	10	365	8760	1016	912	1461	c2db22b856df16f30415427a81da3cbcc71cb3e7add4da0cfdb3e4e95082644d	-1	
+> season	random	10	365	8760	1032	896	1461	3a3d3c45aedcfc1c7f2c47d7ecc6b7fa56cff77ab29e3876e79da79b0ce720d4	-1	
+< refusal	random	10	0	21	702: the tank is empty
+< refusal	random	10	26	227	lost: another move of the same instant took the tank or the unit
+> refusal	random	10	26	232	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-2-365.tsv
+  season	random	2	365	8760	993	919	1461	f6b453ef472f80c5895f44d9a42a496cd0f11b68673f8baecad5d900f473e395	-1	
+< season	random	2	365	8760	993	919	1461	f6b453ef472f80c5895f44d9a42a496cd0f11b68673f8baecad5d900f473e395	-1	
+> season	random	2	365	8760	1027	885	1461	33199a6f980636863900a2131fbe7fd86718d690d3f8093390d4a78352a252e7	-1	
+< refusal	random	2	5	47	702: the tank is empty
+< refusal	random	2	3	51	702: there is no barge on that day
+> refusal	random	2	3	49	702: there is no barge on that day
+< refusal	random	2	17	259	lost: another move of the same instant took the tank or the unit
+> refusal	random	2	18	274	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-3-365.tsv
+  season	random	3	365	8760	1000	921	1461	6765c54103a28e7708e88d87ab57004dcd091726013ff2cc48d6c5c4346b2215	-1	
+< season	random	3	365	8760	1000	921	1461	6765c54103a28e7708e88d87ab57004dcd091726013ff2cc48d6c5c4346b2215	-1	
+> season	random	3	365	8760	1015	906	1461	0028fde6d656923b3f6ca30d21f684d7b50f51be035277ea9b5282ac7e66c3b4	-1	
+< refusal	random	3	9	21	702: the tank is empty
+< refusal	random	3	20	268	lost: another move of the same instant took the tank or the unit
+> refusal	random	3	22	274	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-4-365.tsv
+  season	random	4	365	8760	1049	829	1461	983fb0288ce0217b8b1c9e3d3f0f16fb57c79d469ef49b1a87057f8448052369	-1	
+< season	random	4	365	8760	1049	829	1461	983fb0288ce0217b8b1c9e3d3f0f16fb57c79d469ef49b1a87057f8448052369	-1	
+> season	random	4	365	8760	1053	825	1461	69cc4475cebb75ac3434a4f0aeba1522529cca3656c862028f877f9fc1b19916	-1	
+< refusal	random	4	0	7	702: the tank is empty
+< refusal	random	4	4	38	702: there is no barge on that day
+> refusal	random	4	4	37	702: there is no barge on that day
+< refusal	random	4	28	268	lost: another move of the same instant took the tank or the unit
+> refusal	random	4	28	272	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-5-365.tsv
+  season	random	5	365	8760	1000	891	1461	52558e2923e2a2db71aeed10f37aa887019742a386c89a22109b80ca94665dff	-1	
+< season	random	5	365	8760	1000	891	1461	52558e2923e2a2db71aeed10f37aa887019742a386c89a22109b80ca94665dff	-1	
+> season	random	5	365	8760	1031	860	1461	a5d396abffe18040768f2877663fb3b8e9119f1131dfa07e93026e10fbd22299	-1	
+< refusal	random	5	0	43	702: the tank is empty
+< refusal	random	5	29	266	lost: another move of the same instant took the tank or the unit
+> refusal	random	5	29	278	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-6-365.tsv
+  season	random	6	365	8760	1029	931	1461	c9e53322172ec912f753e8bf0ed0947e25fbe5d5ddd31e1f2410df47c17c37ce	-1	
+< season	random	6	365	8760	1029	931	1461	c9e53322172ec912f753e8bf0ed0947e25fbe5d5ddd31e1f2410df47c17c37ce	-1	
+> season	random	6	365	8760	1079	881	1461	696f76a7b185cc1e6d0c7d6ac825b18a6d47d388c01009d8a38f3e8ed4acc4f9	-1	
+< refusal	random	6	2	62	702: the tank is empty
+< refusal	random	6	1	39	702: there is no barge on that day
+> refusal	random	6	1	38	702: there is no barge on that day
+< refusal	random	6	26	233	lost: another move of the same instant took the tank or the unit
+> refusal	random	6	27	246	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-7-365.tsv
+  season	random	7	365	8760	1027	915	1461	0a5bcf5454458b5284a95b38f5931bddf4a2dd760242a8bb9de84a169e576b3d	-1	
+< season	random	7	365	8760	1027	915	1461	0a5bcf5454458b5284a95b38f5931bddf4a2dd760242a8bb9de84a169e576b3d	-1	
+> season	random	7	365	8760	1041	901	1461	02c5db3ba9025c166368dd3d054aa86e4d51e905e305c2d4fb1199e5622d2cc1	-1	
+< refusal	random	7	1	16	702: the tank is empty
+< refusal	random	7	23	288	lost: another move of the same instant took the tank or the unit
+> refusal	random	7	23	290	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-8-365.tsv
+  season	random	8	365	8760	1025	908	1461	142f1f98190d5f1884d16fac5f4d900e9a267a1568e0c58ea8a551638ff27ab8	-1	
+< season	random	8	365	8760	1025	908	1461	142f1f98190d5f1884d16fac5f4d900e9a267a1568e0c58ea8a551638ff27ab8	-1	
+> season	random	8	365	8760	1050	883	1461	2078ff84e2584332979699b492f222cbec8c4dac229d60a4cdfef63757c6b02c	-1	
+< refusal	random	8	3	34	702: the tank is empty
+< refusal	random	8	18	256	lost: another move of the same instant took the tank or the unit
+> refusal	random	8	18	265	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/random-9-365.tsv
+  season	random	9	365	8760	977	928	1461	fd376f96d5fcaad28e8c5ca0e473eb0226d649e09016024e6d65b445b699bb55	-1	
+< season	random	9	365	8760	977	928	1461	fd376f96d5fcaad28e8c5ca0e473eb0226d649e09016024e6d65b445b699bb55	-1	
+> season	random	9	365	8760	1029	876	1461	4f83282712a40fec8ad1d8a210b3c1458d57a0dff910ebd671fb1ea70d4899c4	-1	
+< refusal	random	9	1	65	702: the tank is empty
+< refusal	random	9	20	245	lost: another move of the same instant took the tank or the unit
+> refusal	random	9	20	258	lost: another move of the same instant took the tank or the unit
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-1-365.tsv
+  season	scripted	1	365	8760	1259	6	1461	fee7887b29495f15cde5d12c8bbc9ccfde3fd7693fb9bcbe83f4bc6dbd57305c	-1	
+< season	scripted	1	365	8760	1259	6	1461	fee7887b29495f15cde5d12c8bbc9ccfde3fd7693fb9bcbe83f4bc6dbd57305c	-1	
+< refusal	scripted	1	0	6	702: the tank is empty
+> season	scripted	1	365	8760	1265	0	1461	49d252b43349da84731182a5885379dc8948ea299c4ca2383a5f9f1b6068e2d6	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-10-365.tsv
+  season	scripted	10	365	8760	1246	19	1461	f44de903127bcd375c3dd772d10a8dbd6b7deb7bc4b6733f31f5b1da371b80e5	-1	
+< season	scripted	10	365	8760	1246	19	1461	f44de903127bcd375c3dd772d10a8dbd6b7deb7bc4b6733f31f5b1da371b80e5	-1	
+< refusal	scripted	10	0	19	702: the tank is empty
+> season	scripted	10	365	8760	1265	0	1461	e501f2f70762f3406a5149e0637c62e5eaaa55a86e436908e0ca67bf9337324c	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-2-365.tsv
+  season	scripted	2	365	8760	1253	12	1461	ed34bbb259e89cf246bdf870d1c3b37e12d0a17879b53baf00d211b01b13bc19	-1	
+< season	scripted	2	365	8760	1253	12	1461	ed34bbb259e89cf246bdf870d1c3b37e12d0a17879b53baf00d211b01b13bc19	-1	
+< refusal	scripted	2	1	12	702: the tank is empty
+> season	scripted	2	365	8760	1265	0	1461	6587a6c2817ebb35ccebcc535ba26bcbf06be09e5559fe2fcb7fbde1f19c83a4	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-3-365.tsv
+  season	scripted	3	365	8760	1203	62	1461	e71763ff823cf3a6d101eb2506658937836c5862f984a7d28df339b69130a14c	-1	
+< season	scripted	3	365	8760	1203	62	1461	e71763ff823cf3a6d101eb2506658937836c5862f984a7d28df339b69130a14c	-1	
+< refusal	scripted	3	0	62	702: the tank is empty
+> season	scripted	3	365	8760	1265	0	1461	b01238edba2814a930849fc7e78585b0a16e5c22c3fd22ae3cb7fd2e91b89895	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-4-365.tsv
+  season	scripted	4	365	8760	1242	23	1461	4ba75a575c7d6f26bc1516bfc5e9f56d4598f0b4fa6070270643963650f7409a	-1	
+< season	scripted	4	365	8760	1242	23	1461	4ba75a575c7d6f26bc1516bfc5e9f56d4598f0b4fa6070270643963650f7409a	-1	
+< refusal	scripted	4	0	23	702: the tank is empty
+> season	scripted	4	365	8760	1265	0	1461	00b24ce8999eaa3636b441fc7448ec35ca5ee9c55a2daaf1a67d394b52509d35	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-5-365.tsv
+  season	scripted	5	365	8760	1113	152	1461	4406a9b8c273b82051d0d20e7433179ffb0db2a35b6e02ab1df5d677b48dca1c	-1	
+< season	scripted	5	365	8760	1113	152	1461	4406a9b8c273b82051d0d20e7433179ffb0db2a35b6e02ab1df5d677b48dca1c	-1	
+< refusal	scripted	5	0	152	702: the tank is empty
+> season	scripted	5	365	8760	1265	0	1461	d8e862ae17ec9d8d3b4bc10bb88be7d34dce2ba9e2a7d385c2a5512ef106fd61	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-6-365.tsv
+  season	scripted	6	365	8760	1234	31	1461	81c5384bb99c94a65e8b2063db36565f5e2b81fc187ab22f0cc409ca8686d4c2	-1	
+< season	scripted	6	365	8760	1234	31	1461	81c5384bb99c94a65e8b2063db36565f5e2b81fc187ab22f0cc409ca8686d4c2	-1	
+< refusal	scripted	6	0	31	702: the tank is empty
+> season	scripted	6	365	8760	1265	0	1461	4492e49e415966f63a7f09afe67002d484f609c6e37fe7651b550049df9c13e2	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-7-365.tsv
+  season	scripted	7	365	8760	1244	21	1461	7615bb0f026a2ffd5df75c4fb5e1b59516b48e24689f12e9cf1f9940f168ebc6	-1	
+< season	scripted	7	365	8760	1244	21	1461	7615bb0f026a2ffd5df75c4fb5e1b59516b48e24689f12e9cf1f9940f168ebc6	-1	
+< refusal	scripted	7	0	21	702: the tank is empty
+> season	scripted	7	365	8760	1265	0	1461	9e9e757feb281fc3a260defb0558a40f58e3d848bbae8ea221c5c314975ec281	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-8-365.tsv
+  season	scripted	8	365	8760	1249	16	1461	6b1c592d063d9c9a538f40e9335a442df8d558a9a1b479f44dbecf51e2d9deba	-1	
+< season	scripted	8	365	8760	1249	16	1461	6b1c592d063d9c9a538f40e9335a442df8d558a9a1b479f44dbecf51e2d9deba	-1	
+< refusal	scripted	8	6	16	702: the tank is empty
+> season	scripted	8	365	8760	1265	0	1461	531849d48899b0896e931dd9e04565ad108abeaab999ac04424a9404c9257961	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/rows/scripted-9-365.tsv
+  season	scripted	9	365	8760	1093	172	1461	aa1b1b25820856c1482291f834da38fe2832721f85fda82774940344c48345ae	-1	
+< season	scripted	9	365	8760	1093	172	1461	aa1b1b25820856c1482291f834da38fe2832721f85fda82774940344c48345ae	-1	
+< refusal	scripted	9	0	172	702: the tank is empty
+> season	scripted	9	365	8760	1265	0	1461	1bf3cfe136423f97d221797aee0d4125869ab467a48fae7f0efdfb573c146397	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/seasons.tsv
+  season	random	1	365	8760	937	892	1461	6ba097844bd0750c464fd53236edabb29bd8a15b77a8762c0c100233c99f4910	-1	
+< season	random	1	365	8760	937	892	1461	6ba097844bd0750c464fd53236edabb29bd8a15b77a8762c0c100233c99f4910	-1	
+> season	random	1	365	8760	943	886	1461	2f904ec91b72508e30d5c996f9aa2ff559dd3dbe6d484f5d4be265882df62488	-1	
+< refusal	random	1	6	9	702: the tank is empty
+< refusal	random	1	11	64	702: there is no barge on that day
+> refusal	random	1	10	63	702: there is no barge on that day
+< refusal	random	1	16	232	lost: another move of the same instant took the tank or the unit
+> refusal	random	1	19	236	lost: another move of the same instant took the tank or the unit
+< season	random	2	365	8760	993	919	1461	f6b453ef472f80c5895f44d9a42a496cd0f11b68673f8baecad5d900f473e395	-1	
+> season	random	2	365	8760	1027	885	1461	33199a6f980636863900a2131fbe7fd86718d690d3f8093390d4a78352a252e7	-1	
+< refusal	random	2	5	47	702: the tank is empty
+< refusal	random	2	3	51	702: there is no barge on that day
+> refusal	random	2	3	49	702: there is no barge on that day
+< refusal	random	2	17	259	lost: another move of the same instant took the tank or the unit
+> refusal	random	2	18	274	lost: another move of the same instant took the tank or the unit
+< season	random	3	365	8760	1000	921	1461	6765c54103a28e7708e88d87ab57004dcd091726013ff2cc48d6c5c4346b2215	-1	
+> season	random	3	365	8760	1015	906	1461	0028fde6d656923b3f6ca30d21f684d7b50f51be035277ea9b5282ac7e66c3b4	-1	
+< refusal	random	3	9	21	702: the tank is empty
+< refusal	random	3	20	268	lost: another move of the same instant took the tank or the unit
+> refusal	random	3	22	274	lost: another move of the same instant took the tank or the unit
+< season	random	4	365	8760	1049	829	1461	983fb0288ce0217b8b1c9e3d3f0f16fb57c79d469ef49b1a87057f8448052369	-1	
+> season	random	4	365	8760	1053	825	1461	69cc4475cebb75ac3434a4f0aeba1522529cca3656c862028f877f9fc1b19916	-1	
+< refusal	random	4	0	7	702: the tank is empty
+< refusal	random	4	4	38	702: there is no barge on that day
+> refusal	random	4	4	37	702: there is no barge on that day
+< refusal	random	4	28	268	lost: another move of the same instant took the tank or the unit
+> refusal	random	4	28	272	lost: another move of the same instant took the tank or the unit
+< season	random	5	365	8760	1000	891	1461	52558e2923e2a2db71aeed10f37aa887019742a386c89a22109b80ca94665dff	-1	
+> season	random	5	365	8760	1031	860	1461	a5d396abffe18040768f2877663fb3b8e9119f1131dfa07e93026e10fbd22299	-1	
+< refusal	random	5	0	43	702: the tank is empty
+< refusal	random	5	29	266	lost: another move of the same instant took the tank or the unit
+> refusal	random	5	29	278	lost: another move of the same instant took the tank or the unit
+< season	random	6	365	8760	1029	931	1461	c9e53322172ec912f753e8bf0ed0947e25fbe5d5ddd31e1f2410df47c17c37ce	-1	
+> season	random	6	365	8760	1079	881	1461	696f76a7b185cc1e6d0c7d6ac825b18a6d47d388c01009d8a38f3e8ed4acc4f9	-1	
+< refusal	random	6	2	62	702: the tank is empty
+< refusal	random	6	1	39	702: there is no barge on that day
+> refusal	random	6	1	38	702: there is no barge on that day
+< refusal	random	6	26	233	lost: another move of the same instant took the tank or the unit
+> refusal	random	6	27	246	lost: another move of the same instant took the tank or the unit
+< season	random	7	365	8760	1027	915	1461	0a5bcf5454458b5284a95b38f5931bddf4a2dd760242a8bb9de84a169e576b3d	-1	
+> season	random	7	365	8760	1041	901	1461	02c5db3ba9025c166368dd3d054aa86e4d51e905e305c2d4fb1199e5622d2cc1	-1	
+< refusal	random	7	1	16	702: the tank is empty
+< refusal	random	7	23	288	lost: another move of the same instant took the tank or the unit
+> refusal	random	7	23	290	lost: another move of the same instant took the tank or the unit
+< season	random	8	365	8760	1025	908	1461	142f1f98190d5f1884d16fac5f4d900e9a267a1568e0c58ea8a551638ff27ab8	-1	
+> season	random	8	365	8760	1050	883	1461	2078ff84e2584332979699b492f222cbec8c4dac229d60a4cdfef63757c6b02c	-1	
+< refusal	random	8	3	34	702: the tank is empty
+< refusal	random	8	18	256	lost: another move of the same instant took the tank or the unit
+> refusal	random	8	18	265	lost: another move of the same instant took the tank or the unit
+< season	random	9	365	8760	977	928	1461	fd376f96d5fcaad28e8c5ca0e473eb0226d649e09016024e6d65b445b699bb55	-1	
+> season	random	9	365	8760	1029	876	1461	4f83282712a40fec8ad1d8a210b3c1458d57a0dff910ebd671fb1ea70d4899c4	-1	
+< refusal	random	9	1	65	702: the tank is empty
+< refusal	random	9	20	245	lost: another move of the same instant took the tank or the unit
+> refusal	random	9	20	258	lost: another move of the same instant took the tank or the unit
+< season	random	10	365	8760	1016	912	1461	c2db22b856df16f30415427a81da3cbcc71cb3e7add4da0cfdb3e4e95082644d	-1	
+> season	random	10	365	8760	1032	896	1461	3a3d3c45aedcfc1c7f2c47d7ecc6b7fa56cff77ab29e3876e79da79b0ce720d4	-1	
+< refusal	random	10	0	21	702: the tank is empty
+< refusal	random	10	26	227	lost: another move of the same instant took the tank or the unit
+> refusal	random	10	26	232	lost: another move of the same instant took the tank or the unit
+< season	scripted	1	365	8760	1259	6	1461	fee7887b29495f15cde5d12c8bbc9ccfde3fd7693fb9bcbe83f4bc6dbd57305c	-1	
+< refusal	scripted	1	0	6	702: the tank is empty
+> season	scripted	1	365	8760	1265	0	1461	49d252b43349da84731182a5885379dc8948ea299c4ca2383a5f9f1b6068e2d6	-1	
+< season	scripted	2	365	8760	1253	12	1461	ed34bbb259e89cf246bdf870d1c3b37e12d0a17879b53baf00d211b01b13bc19	-1	
+< refusal	scripted	2	1	12	702: the tank is empty
+> season	scripted	2	365	8760	1265	0	1461	6587a6c2817ebb35ccebcc535ba26bcbf06be09e5559fe2fcb7fbde1f19c83a4	-1	
+< season	scripted	3	365	8760	1203	62	1461	e71763ff823cf3a6d101eb2506658937836c5862f984a7d28df339b69130a14c	-1	
+< refusal	scripted	3	0	62	702: the tank is empty
+> season	scripted	3	365	8760	1265	0	1461	b01238edba2814a930849fc7e78585b0a16e5c22c3fd22ae3cb7fd2e91b89895	-1	
+< season	scripted	4	365	8760	1242	23	1461	4ba75a575c7d6f26bc1516bfc5e9f56d4598f0b4fa6070270643963650f7409a	-1	
+< refusal	scripted	4	0	23	702: the tank is empty
+> season	scripted	4	365	8760	1265	0	1461	00b24ce8999eaa3636b441fc7448ec35ca5ee9c55a2daaf1a67d394b52509d35	-1	
+< season	scripted	5	365	8760	1113	152	1461	4406a9b8c273b82051d0d20e7433179ffb0db2a35b6e02ab1df5d677b48dca1c	-1	
+< refusal	scripted	5	0	152	702: the tank is empty
+> season	scripted	5	365	8760	1265	0	1461	d8e862ae17ec9d8d3b4bc10bb88be7d34dce2ba9e2a7d385c2a5512ef106fd61	-1	
+< season	scripted	6	365	8760	1234	31	1461	81c5384bb99c94a65e8b2063db36565f5e2b81fc187ab22f0cc409ca8686d4c2	-1	
+< refusal	scripted	6	0	31	702: the tank is empty
+> season	scripted	6	365	8760	1265	0	1461	4492e49e415966f63a7f09afe67002d484f609c6e37fe7651b550049df9c13e2	-1	
+< season	scripted	7	365	8760	1244	21	1461	7615bb0f026a2ffd5df75c4fb5e1b59516b48e24689f12e9cf1f9940f168ebc6	-1	
+< refusal	scripted	7	0	21	702: the tank is empty
+> season	scripted	7	365	8760	1265	0	1461	9e9e757feb281fc3a260defb0558a40f58e3d848bbae8ea221c5c314975ec281	-1	
+< season	scripted	8	365	8760	1249	16	1461	6b1c592d063d9c9a538f40e9335a442df8d558a9a1b479f44dbecf51e2d9deba	-1	
+< refusal	scripted	8	6	16	702: the tank is empty
+> season	scripted	8	365	8760	1265	0	1461	531849d48899b0896e931dd9e04565ad108abeaab999ac04424a9404c9257961	-1	
+< season	scripted	9	365	8760	1093	172	1461	aa1b1b25820856c1482291f834da38fe2832721f85fda82774940344c48345ae	-1	
+< refusal	scripted	9	0	172	702: the tank is empty
+> season	scripted	9	365	8760	1265	0	1461	1bf3cfe136423f97d221797aee0d4125869ab467a48fae7f0efdfb573c146397	-1	
+< season	scripted	10	365	8760	1246	19	1461	f44de903127bcd375c3dd772d10a8dbd6b7deb7bc4b6733f31f5b1da371b80e5	-1	
+< refusal	scripted	10	0	19	702: the tank is empty
+> season	scripted	10	365	8760	1265	0	1461	e501f2f70762f3406a5149e0637c62e5eaaa55a86e436908e0ca67bf9337324c	-1	
+
+== rc-19/x86_64-unknown-linux-gnu/summary.txt
+< random: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 10053 moves ran and 9046 did not
+> random: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 10300 moves ran and 8799 did not
+<     7 | 10 | 325 | 702: the tank is empty
+<     10 | 10 | 496 | 702: there is no barge on that day
+>     10 | 10 | 491 | 702: there is no barge on that day
+<     10 | 10 | 2542 | lost: another move of the same instant took the tank or the unit
+>     10 | 10 | 2625 | lost: another move of the same instant took the tank or the unit
+<   the first 30 days of 10 runs met 22 reasons for a refusal, 2 of them in one run only: 2/10 = 0.2000
+>   the first 30 days of 10 runs met 21 reasons for a refusal, 2 of them in one run only: 2/10 = 0.2000
+< scripted: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 12136 moves ran and 514 did not
+> scripted: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 12650 moves ran and 0 did not
+<     2 | 10 | 514 | 702: the tank is empty
+<   the first 30 days of 10 runs met 1 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+>   the first 30 days of 10 runs met 0 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+
+== rc-19.txt
+< 60 seasons of 365 days, 60 of them played now on 12 workers: 62 s
+< random: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 10053 moves ran and 9046 did not
+> 60 seasons of 365 days, 60 of them played now on 12 workers: 69 s
+> random: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 10300 moves ran and 8799 did not
+<     7 | 10 | 325 | 702: the tank is empty
+<     10 | 10 | 496 | 702: there is no barge on that day
+>     10 | 10 | 491 | 702: there is no barge on that day
+<     10 | 10 | 2542 | lost: another move of the same instant took the tank or the unit
+>     10 | 10 | 2625 | lost: another move of the same instant took the tank or the unit
+<   the first 30 days of 10 runs met 22 reasons for a refusal, 2 of them in one run only: 2/10 = 0.2000
+>   the first 30 days of 10 runs met 21 reasons for a refusal, 2 of them in one run only: 2/10 = 0.2000
+< scripted: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 12136 moves ran and 514 did not
+> scripted: 10 seasons, 10.00 years, 87600 hours checked, the digests made again 14610 times, 12650 moves ran and 0 did not
+<     2 | 10 | 514 | 702: the tank is empty
+<   the first 30 days of 10 runs met 1 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+>   the first 30 days of 10 runs met 0 reasons for a refusal, 0 of them in one run only: 0/10 = 0.0000
+< copy the tanks and units,3.5,3.6
+< copy the events,82.9,0.8
+< copy the host with all its books,14.2,12.8
+> copy the tanks and units,4.4,3.5
+> copy the events,102.1,0.8
+> copy the host with all its books,14.4,13.0
+< make the host's digest,73.3,69.6
+< digests an hour and bytes digested an hour, first month and last: all,146.8,33.9,119339,11922
+> make the host's digest,73.6,70.9
+> digests an hour and bytes digested an hour, first month and last: all,146.8,33.9,119356,11922
+
+50 files are the same byte for byte:
+  rc-09-port/x86_64-unknown-linux-gnu/fields.csv
+  rc-09-port/x86_64-unknown-linux-gnu/planted.csv
+  rc-09-port/x86_64-unknown-linux-gnu/ranges.csv
+  rc-11-card/x86_64-unknown-linux-gnu/card.txt
+  rc-11-card.txt
+  rc-11-casts/x86_64-unknown-linux-gnu/outside.csv
+  rc-11-casts.txt
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-1-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-10-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-2-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-3-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-4-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-5-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-6-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-7-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-8-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/bare-9-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-1-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-10-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-2-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-3-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-4-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-5-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-6-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-7-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-8-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/holder-9-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-1-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-10-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-2-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-3-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-4-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-5-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-6-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-7-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-8-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/idle-9-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-1-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-10-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-2-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-3-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-4-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-5-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-6-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-7-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-8-365.tsv
+  rc-19/x86_64-unknown-linux-gnu/rows/planner-9-365.tsv
+  rc-31/x86_64-unknown-linux-gnu/ceiling.csv
+  rc-31/x86_64-unknown-linux-gnu/shares.csv
+  rc-31.txt

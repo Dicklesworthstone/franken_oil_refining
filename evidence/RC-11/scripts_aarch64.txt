@@ -1,0 +1,16 @@
+# scripts/e2e/rc_11_demo_season.sh OUT at 67a69d48, without the lines of the card, which are in card.txt
+200 months of 30 days, four casts: 29 s
+problems: none
+season: exit 0
+seed 1: idle +50.95, scripted +103.40, planner +176.21, holder +34.73 cents
+seed 2: idle +3.92, scripted +176.50, planner +280.42, holder -31.56 cents
+seed 3: idle +34.94, scripted +159.50, planner +262.59, holder +4.62 cents
+seed 4: idle +37.38, scripted +92.73, planner +196.55, holder +10.84 cents
+seed 5: idle +30.31, scripted +100.70, planner +195.52, holder -5.67 cents
+seed 6: idle +11.47, scripted +117.52, planner +225.41, holder -15.87 cents
+seed 7: idle +13.18, scripted +12.30, planner +84.34, holder +2.58 cents
+seed 8: idle +40.51, scripted +151.09, planner +256.06, holder -0.76 cents
+seed 9: idle +22.22, scripted +85.56, planner +187.14, holder -4.11 cents
+seed 10: idle +27.84, scripted +106.75, planner +202.21, holder -1.08 cents
+problems: none
+casts: exit 0

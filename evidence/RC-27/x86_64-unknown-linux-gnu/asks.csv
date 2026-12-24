@@ -1,0 +1,225 @@
+port,day,question,different_answers
+as it is,1,planner-1 set-rate [0 0 0 0 0 0 0 0],1
+as it is,1,planner-1 set-rate [1 0 0 0 0 0 0 0],1
+as it is,1,planner-1 set-rate [160 134 1 0 0 0 0 0],1
+as it is,1,planner-1 set-rate [64 13 3 0 0 0 0 0],1
+as it is,1,planner-1 set-rate [65 13 3 0 0 0 0 0],1
+as it is,1,planner-1 set-rate [255 255 255 255 255 255 255 255],1
+as it is,1,planner-1 set-mode [0],1
+as it is,1,planner-1 set-mode [1],1
+as it is,1,planner-1 set-mode [2],1
+as it is,1,planner-1 ship [3 1],1
+as it is,1,planner-1 ship [3 2],1
+as it is,1,planner-1 ship [3 3],1
+as it is,1,planner-1 ship [3 4],1
+as it is,1,planner-1 ship [4 1],1
+as it is,1,planner-1 ship [4 2],1
+as it is,1,planner-1 ship [4 3],1
+as it is,1,planner-1 ship [4 4],1
+as it is,1,planner-1 ship [4 0],1
+as it is,1,planner-1 ship [4 5],1
+as it is,1,planner-1 ship [1 1],1
+as it is,1,planner-1 ship [2 1],1
+as it is,1,planner-1 ship [101 1],1
+as it is,1,planner-1 lift [3 0 0 0 0 0 0 0 0],1
+as it is,1,planner-1 lift [3 1 0 0 0 0 0 0 0],1
+as it is,1,planner-1 lift [3 255 255 255 255 255 255 255 255],1
+as it is,1,planner-1 lift [4 1 0 0 0 0 0 0 0],1
+as it is,1,planner-1 lift [4 64 66 15 0 0 0 0 0],1
+as it is,1,planner-1 lift [1 1 0 0 0 0 0 0 0],1
+as it is,1,planner-1 lift [101 1 0 0 0 0 0 0 0],1
+as it is,1,planner-1 jam [],1
+as it is,1,planner-1 open-valve [],1
+as it is,1,planner-1 ship [3],1
+as it is,1,scheduler-1 set-rate [0 0 0 0 0 0 0 0],1
+as it is,1,scheduler-1 ship [3 1],1
+as it is,1,scheduler-1 ship [3 2],1
+as it is,1,scheduler-1 ship [3 3],1
+as it is,1,scheduler-1 ship [3 4],1
+as it is,1,scheduler-1 ship [4 1],1
+as it is,1,scheduler-1 ship [4 2],1
+as it is,1,scheduler-1 ship [4 3],1
+as it is,1,scheduler-1 ship [4 4],1
+as it is,1,scheduler-1 ship [4 0],1
+as it is,1,scheduler-1 ship [4 5],1
+as it is,1,scheduler-1 ship [1 1],1
+as it is,1,scheduler-1 ship [2 1],1
+as it is,1,scheduler-1 ship [101 1],1
+as it is,1,scheduler-1 lift [3 0 0 0 0 0 0 0 0],1
+as it is,1,scheduler-1 lift [3 1 0 0 0 0 0 0 0],1
+as it is,1,scheduler-1 lift [3 255 255 255 255 255 255 255 255],1
+as it is,1,scheduler-1 lift [4 1 0 0 0 0 0 0 0],1
+as it is,1,scheduler-1 lift [4 64 66 15 0 0 0 0 0],1
+as it is,1,scheduler-1 lift [1 1 0 0 0 0 0 0 0],1
+as it is,1,scheduler-1 lift [101 1 0 0 0 0 0 0 0],1
+as it is,1,scheduler-1 jam [],1
+as it is,1,scheduler-1 open-valve [],1
+as it is,1,scheduler-1 ship [3],1
+as it is,7,planner-1 set-rate [0 0 0 0 0 0 0 0],1
+as it is,7,planner-1 set-rate [1 0 0 0 0 0 0 0],1
+as it is,7,planner-1 set-rate [160 134 1 0 0 0 0 0],1
+as it is,7,planner-1 set-rate [64 13 3 0 0 0 0 0],1
+as it is,7,planner-1 set-rate [65 13 3 0 0 0 0 0],1
+as it is,7,planner-1 set-rate [255 255 255 255 255 255 255 255],1
+as it is,7,planner-1 set-mode [0],1
+as it is,7,planner-1 set-mode [1],1
+as it is,7,planner-1 set-mode [2],1
+as it is,7,planner-1 ship [3 1],1
+as it is,7,planner-1 ship [3 2],1
+as it is,7,planner-1 ship [3 3],1
+as it is,7,planner-1 ship [3 4],1
+as it is,7,planner-1 ship [4 1],1
+as it is,7,planner-1 ship [4 2],1
+as it is,7,planner-1 ship [4 3],1
+as it is,7,planner-1 ship [4 4],1
+as it is,7,planner-1 ship [4 0],1
+as it is,7,planner-1 ship [4 5],1
+as it is,7,planner-1 ship [1 1],1
+as it is,7,planner-1 ship [2 1],1
+as it is,7,planner-1 ship [101 1],1
+as it is,7,planner-1 lift [3 0 0 0 0 0 0 0 0],1
+as it is,7,planner-1 lift [3 1 0 0 0 0 0 0 0],1
+as it is,7,planner-1 lift [3 255 255 255 255 255 255 255 255],1
+as it is,7,planner-1 lift [4 1 0 0 0 0 0 0 0],1
+as it is,7,planner-1 lift [4 64 66 15 0 0 0 0 0],1
+as it is,7,planner-1 lift [1 1 0 0 0 0 0 0 0],1
+as it is,7,planner-1 lift [101 1 0 0 0 0 0 0 0],1
+as it is,7,planner-1 jam [],1
+as it is,7,planner-1 open-valve [],1
+as it is,7,planner-1 ship [3],1
+as it is,7,scheduler-1 set-rate [0 0 0 0 0 0 0 0],1
+as it is,7,scheduler-1 ship [3 1],1
+as it is,7,scheduler-1 ship [3 2],1
+as it is,7,scheduler-1 ship [3 3],1
+as it is,7,scheduler-1 ship [3 4],1
+as it is,7,scheduler-1 ship [4 1],1
+as it is,7,scheduler-1 ship [4 2],1
+as it is,7,scheduler-1 ship [4 3],1
+as it is,7,scheduler-1 ship [4 4],1
+as it is,7,scheduler-1 ship [4 0],1
+as it is,7,scheduler-1 ship [4 5],1
+as it is,7,scheduler-1 ship [1 1],1
+as it is,7,scheduler-1 ship [2 1],1
+as it is,7,scheduler-1 ship [101 1],1
+as it is,7,scheduler-1 lift [3 0 0 0 0 0 0 0 0],1
+as it is,7,scheduler-1 lift [3 1 0 0 0 0 0 0 0],1
+as it is,7,scheduler-1 lift [3 255 255 255 255 255 255 255 255],1
+as it is,7,scheduler-1 lift [4 1 0 0 0 0 0 0 0],1
+as it is,7,scheduler-1 lift [4 64 66 15 0 0 0 0 0],1
+as it is,7,scheduler-1 lift [1 1 0 0 0 0 0 0 0],1
+as it is,7,scheduler-1 lift [101 1 0 0 0 0 0 0 0],1
+as it is,7,scheduler-1 jam [],1
+as it is,7,scheduler-1 open-valve [],1
+as it is,7,scheduler-1 ship [3],1
+tells when a tank is empty,1,planner-1 set-rate [0 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 set-rate [1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 set-rate [160 134 1 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 set-rate [64 13 3 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 set-rate [65 13 3 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 set-rate [255 255 255 255 255 255 255 255],1
+tells when a tank is empty,1,planner-1 set-mode [0],1
+tells when a tank is empty,1,planner-1 set-mode [1],1
+tells when a tank is empty,1,planner-1 set-mode [2],1
+tells when a tank is empty,1,planner-1 ship [3 1],1
+tells when a tank is empty,1,planner-1 ship [3 2],1
+tells when a tank is empty,1,planner-1 ship [3 3],1
+tells when a tank is empty,1,planner-1 ship [3 4],1
+tells when a tank is empty,1,planner-1 ship [4 1],2
+tells when a tank is empty,1,planner-1 ship [4 2],2
+tells when a tank is empty,1,planner-1 ship [4 3],2
+tells when a tank is empty,1,planner-1 ship [4 4],2
+tells when a tank is empty,1,planner-1 ship [4 0],1
+tells when a tank is empty,1,planner-1 ship [4 5],1
+tells when a tank is empty,1,planner-1 ship [1 1],1
+tells when a tank is empty,1,planner-1 ship [2 1],1
+tells when a tank is empty,1,planner-1 ship [101 1],1
+tells when a tank is empty,1,planner-1 lift [3 0 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 lift [3 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 lift [3 255 255 255 255 255 255 255 255],1
+tells when a tank is empty,1,planner-1 lift [4 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 lift [4 64 66 15 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 lift [1 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 lift [101 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,planner-1 jam [],1
+tells when a tank is empty,1,planner-1 open-valve [],1
+tells when a tank is empty,1,planner-1 ship [3],1
+tells when a tank is empty,1,scheduler-1 set-rate [0 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 ship [3 1],2
+tells when a tank is empty,1,scheduler-1 ship [3 2],2
+tells when a tank is empty,1,scheduler-1 ship [3 3],2
+tells when a tank is empty,1,scheduler-1 ship [3 4],2
+tells when a tank is empty,1,scheduler-1 ship [4 1],2
+tells when a tank is empty,1,scheduler-1 ship [4 2],2
+tells when a tank is empty,1,scheduler-1 ship [4 3],2
+tells when a tank is empty,1,scheduler-1 ship [4 4],2
+tells when a tank is empty,1,scheduler-1 ship [4 0],1
+tells when a tank is empty,1,scheduler-1 ship [4 5],1
+tells when a tank is empty,1,scheduler-1 ship [1 1],1
+tells when a tank is empty,1,scheduler-1 ship [2 1],1
+tells when a tank is empty,1,scheduler-1 ship [101 1],1
+tells when a tank is empty,1,scheduler-1 lift [3 0 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 lift [3 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 lift [3 255 255 255 255 255 255 255 255],1
+tells when a tank is empty,1,scheduler-1 lift [4 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 lift [4 64 66 15 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 lift [1 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 lift [101 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,1,scheduler-1 jam [],1
+tells when a tank is empty,1,scheduler-1 open-valve [],1
+tells when a tank is empty,1,scheduler-1 ship [3],1
+tells when a tank is empty,7,planner-1 set-rate [0 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 set-rate [1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 set-rate [160 134 1 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 set-rate [64 13 3 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 set-rate [65 13 3 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 set-rate [255 255 255 255 255 255 255 255],1
+tells when a tank is empty,7,planner-1 set-mode [0],1
+tells when a tank is empty,7,planner-1 set-mode [1],1
+tells when a tank is empty,7,planner-1 set-mode [2],1
+tells when a tank is empty,7,planner-1 ship [3 1],1
+tells when a tank is empty,7,planner-1 ship [3 2],1
+tells when a tank is empty,7,planner-1 ship [3 3],1
+tells when a tank is empty,7,planner-1 ship [3 4],1
+tells when a tank is empty,7,planner-1 ship [4 1],2
+tells when a tank is empty,7,planner-1 ship [4 2],2
+tells when a tank is empty,7,planner-1 ship [4 3],2
+tells when a tank is empty,7,planner-1 ship [4 4],2
+tells when a tank is empty,7,planner-1 ship [4 0],1
+tells when a tank is empty,7,planner-1 ship [4 5],1
+tells when a tank is empty,7,planner-1 ship [1 1],1
+tells when a tank is empty,7,planner-1 ship [2 1],1
+tells when a tank is empty,7,planner-1 ship [101 1],1
+tells when a tank is empty,7,planner-1 lift [3 0 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 lift [3 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 lift [3 255 255 255 255 255 255 255 255],1
+tells when a tank is empty,7,planner-1 lift [4 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 lift [4 64 66 15 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 lift [1 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 lift [101 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,planner-1 jam [],1
+tells when a tank is empty,7,planner-1 open-valve [],1
+tells when a tank is empty,7,planner-1 ship [3],1
+tells when a tank is empty,7,scheduler-1 set-rate [0 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 ship [3 1],2
+tells when a tank is empty,7,scheduler-1 ship [3 2],2
+tells when a tank is empty,7,scheduler-1 ship [3 3],2
+tells when a tank is empty,7,scheduler-1 ship [3 4],2
+tells when a tank is empty,7,scheduler-1 ship [4 1],2
+tells when a tank is empty,7,scheduler-1 ship [4 2],2
+tells when a tank is empty,7,scheduler-1 ship [4 3],2
+tells when a tank is empty,7,scheduler-1 ship [4 4],2
+tells when a tank is empty,7,scheduler-1 ship [4 0],1
+tells when a tank is empty,7,scheduler-1 ship [4 5],1
+tells when a tank is empty,7,scheduler-1 ship [1 1],1
+tells when a tank is empty,7,scheduler-1 ship [2 1],1
+tells when a tank is empty,7,scheduler-1 ship [101 1],1
+tells when a tank is empty,7,scheduler-1 lift [3 0 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 lift [3 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 lift [3 255 255 255 255 255 255 255 255],1
+tells when a tank is empty,7,scheduler-1 lift [4 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 lift [4 64 66 15 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 lift [1 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 lift [101 1 0 0 0 0 0 0 0],1
+tells when a tank is empty,7,scheduler-1 jam [],1
+tells when a tank is empty,7,scheduler-1 open-valve [],1
+tells when a tank is empty,7,scheduler-1 ship [3],1

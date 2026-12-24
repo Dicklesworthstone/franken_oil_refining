@@ -1,0 +1,26 @@
+# command: cargo test -p xtask --test bd_037
+# revision: 67a69d480e060b4db3e6de8496fc8aef5912c1e4; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling xtask v0.0.0 (./xtask)
+    Finished `test` profile [optimized] target(s) in 1.88s
+     Running tests/bd_037.rs ($CARGO_TARGET_DIR/debug/build/xtask/8f51effc9ca2de6b/out/bd_037-8f51effc9ca2de6b)
+
+running 15 tests
+test a_15_day_deadlock_writes_the_kill_record_and_14_days_does_not ... ok
+test a_16_percent_week_warns_and_names_the_allocation ... ok
+test above_25_percent_writes_the_bet18_signal ... ok
+test amounts_instants_and_research_parse_strictly ... ok
+test an_honest_20_percent_week_is_a_warning_not_a_refusal ... ok
+test an_undeclared_source_refuses_and_per_kind_shares_need_no_conversion ... ok
+test effort_on_an_open_ahead_blocker_is_visible_before_it_closes ... ok
+test exempt_allocation_leaves_the_numerator ... ok
+test exempt_closes_reclassification_and_deferred_closes_cannot_move_the_share ... ok
+test only_the_rolling_seven_days_count ... ok
+test phases_derive_from_crate_ownership_and_exits_set_the_current_phase ... ok
+test splitting_an_ahead_task_across_one_to_ten_beads_cannot_move_the_share ... ok
+test the_cli_measures_the_fixture_week ... ok
+test the_record_shows_critical_path_and_research_allocation ... ok
+test the_thresholds_are_strict ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+# exit 0

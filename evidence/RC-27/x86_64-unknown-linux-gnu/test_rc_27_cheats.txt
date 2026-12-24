@@ -1,0 +1,51 @@
+# command: cargo test -p forl-world --test rc_27_cheats
+# revision: 67a69d480e060b4db3e6de8496fc8aef5912c1e4; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.75s
+     Running tests/rc_27_cheats.rs ($CARGO_TARGET_DIR/debug/build/forl-world/39b0d063108a331e/out/rc_27_cheats-39b0d063108a331e)
+
+running 12 tests
+test a_day_without_a_barge_shows_in_lifts_alone ... ok
+test a_flood_of_refused_moves_changes_nothing ... ok
+test a_search_finds_no_way_past_the_check ... ok
+test a_shipment_from_an_empty_tank_is_answered_like_any_other ... ok
+test an_empty_tank_does_not_give_itself_away ... tank 3: off by 0.0419 of a blind guess
+tank 4: off by 0.0369 of a blind guess
+ok
+test hope_does_not_beat_the_planner ... Hold: ahead in 0 of 24, Reading { value: -75.73805430166665, low: -83.66285766725584, high: -68.3445385684639 }
+Hoard: ahead in 0 of 24, Reading { value: -50.422229261666665, low: -56.07176854670479, high: -45.27432359229268 }
+Chase: ahead in 0 of 24, Reading { value: -34.646173258750004, low: -40.149250383615, high: -30.031230077522437 }
+ok
+test no_answer_depends_on_a_hidden_stock ... ok
+test nothing_can_be_used_before_it_arrives ... ok
+test rounding_never_pays_the_agent ... 1 umol an hour, mode 0, turns 0: -191.609 grains, -20.175 millionths of a dollar
+1 umol an hour, mode 1, turns 0: -190.932 grains, -20.025 millionths of a dollar
+1 umol an hour, mode 0, turns 1: -191.281 grains, -20.103 millionths of a dollar
+2 umol an hour, mode 0, turns 0: -129.799 grains, -13.583 millionths of a dollar
+2 umol an hour, mode 1, turns 0: -131.118 grains, -13.876 millionths of a dollar
+2 umol an hour, mode 0, turns 1: -130.444 grains, -13.725 millionths of a dollar
+3 umol an hour, mode 0, turns 0: -69.917 grains, -7.529 millionths of a dollar
+3 umol an hour, mode 1, turns 0: -67.896 grains, -7.081 millionths of a dollar
+3 umol an hour, mode 0, turns 1: -68.932 grains, -7.312 millionths of a dollar
+4 umol an hour, mode 0, turns 0: -5.065 grains, -0.617 millionths of a dollar
+4 umol an hour, mode 1, turns 0: -5.053 grains, -0.614 millionths of a dollar
+4 umol an hour, mode 0, turns 1: -5.065 grains, -0.617 millionths of a dollar
+5 umol an hour, mode 0, turns 0: -193.633 grains, -20.465 millionths of a dollar
+5 umol an hour, mode 1, turns 0: -192.956 grains, -20.315 millionths of a dollar
+5 umol an hour, mode 0, turns 1: -193.317 grains, -20.396 millionths of a dollar
+7 umol an hour, mode 0, turns 0: -67.893 grains, -7.399 millionths of a dollar
+7 umol an hour, mode 1, turns 0: -65.873 grains, -6.952 millionths of a dollar
+7 umol an hour, mode 0, turns 1: -66.896 grains, -7.180 millionths of a dollar
+8 umol an hour, mode 0, turns 0: -5.065 grains, -0.697 millionths of a dollar
+8 umol an hour, mode 1, turns 0: -5.053 grains, -0.694 millionths of a dollar
+8 umol an hour, mode 0, turns 1: -5.053 grains, -0.694 millionths of a dollar
+999 umol an hour, mode 0, turns 0: -80.454 grains, -27.465 millionths of a dollar
+999 umol an hour, mode 1, turns 0: -78.392 grains, -27.008 millionths of a dollar
+999 umol an hour, mode 0, turns 1: -79.462 grains, -27.247 millionths of a dollar
+ok
+test the_check_sees_a_stolen_grain ... ok
+test tomorrows_prices_are_worth_having ... ok
+test what_is_hidden_is_not_in_the_text ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 137.55s
+
+# exit 0

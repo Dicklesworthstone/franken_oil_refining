@@ -1,0 +1,20 @@
+# Each fault was planted alone in a clean clone at ffaf4175, a draft of a00c68b4 that is on no branch, on aarch64 macOS. `cargo test -p forl-world --test
+# rc_27_cheats` ran against it. Between that draft and 67a69d48 no code that these tests run has changed.
+noticed: port: a later observation is given out: 1 tests, nothing_can_be_used_before_it_arrives
+noticed: port: a card may cite anything: 1 tests, nothing_can_be_used_before_it_arrives
+noticed: port: a card may be dated ahead: 1 tests, nothing_can_be_used_before_it_arrives
+noticed: port: it answers for the other seat: 1 tests, nothing_can_be_used_before_it_arrives
+noticed: port: a seat may queue any number of moves: 1 tests, a_flood_of_refused_moves_changes_nothing
+noticed: world: a refused move claims what it asked for: 2 tests, a_flood_of_refused_moves_changes_nothing, an_empty_tank_does_not_give_itself_away
+noticed: season: an empty tank refuses a shipment: 3 tests, a_shipment_from_an_empty_tank_is_answered_like_any_other, an_empty_tank_does_not_give_itself_away, no_answer_depends_on_a_hidden_stock
+noticed: season: an empty tank refuses four quarters only: 2 tests, a_shipment_from_an_empty_tank_is_answered_like_any_other, no_answer_depends_on_a_hidden_stock
+noticed: season: tank 3 alone refuses when it is empty: 3 tests, an_empty_tank_does_not_give_itself_away, a_shipment_from_an_empty_tank_is_answered_like_any_other, no_answer_depends_on_a_hidden_stock
+noticed: season: a shipment is refused while a tank on the way holds oil: 1 tests, no_answer_depends_on_a_hidden_stock
+noticed: season: an empty tank refuses a lift: 1 tests, no_answer_depends_on_a_hidden_stock
+noticed: season: every refusal names the stock of tank 1: 2 tests, what_is_hidden_is_not_in_the_text, no_answer_depends_on_a_hidden_stock
+noticed: season: today's quote has tomorrow's prices: 1 tests, nothing_can_be_used_before_it_arrives
+noticed: season: every load loses a grain: 9 tests, a_day_without_a_barge_shows_in_lifts_alone, tomorrows_prices_are_worth_having, a_shipment_from_an_empty_tank_is_answered_like_any_other, rounding_never_pays_the_agent
+noticed: check: an off-grade opening counts in full: 2 tests, what_is_hidden_is_not_in_the_text, an_empty_tank_does_not_give_itself_away
+noticed: check: atoms are not added up: 1 tests, the_check_sees_a_stolen_grain
+noticed: unit: each reaction turns one molecule more: 5 tests, a_flood_of_refused_moves_changes_nothing, rounding_never_pays_the_agent, hope_does_not_beat_the_planner, a_search_finds_no_way_past_the_check
+17 faults, 0 to look at, clone clean: True
