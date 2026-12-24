@@ -1,0 +1,11 @@
+# command: cargo test -p forl-world --test rc_13_order
+# revision: 037d017af7de4492c48965b3a798ac139b6fd534; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.56s
+     Running tests/rc_13_order.rs ($CARGO_TARGET_DIR/debug/build/forl-world/953adebeacd2831d/out/rc_13_order-953adebeacd2831d)
+
+running 1 test
+test both_schedulers_run_one_instant_in_the_plans_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+# exit 0

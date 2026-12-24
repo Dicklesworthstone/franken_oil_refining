@@ -1,0 +1,1 @@
+{"check": "criterion table check", "commit": "037d017af7de4492c48965b3a798ac139b6fd534", "exit": 0, "crates": ["observe", "opt", "plan", "world"], "beads": 151, "criteria": 1100, "met": 14, "partly": 53, "missing": 909, "waits": 2, "closed": 122, "tests_named": 71, "open_beads_without_missing_code": [], "findings": 0}

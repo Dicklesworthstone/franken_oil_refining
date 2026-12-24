@@ -1,0 +1,1 @@
+{"check": "criterion table check", "commit": "037d017af7de4492c48965b3a798ac139b6fd534", "exit": 0, "crates": ["assay", "emissions", "flowsheet", "stream", "tankage", "unitops"], "beads": 217, "criteria": 1473, "met": 162, "partly": 140, "missing": 804, "waits": 6, "closed": 361, "tests_named": 402, "open_beads_without_missing_code": ["BD-053"], "findings": 0}
