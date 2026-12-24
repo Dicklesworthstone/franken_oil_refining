@@ -1,0 +1,92 @@
+# command: cargo test -p forl-world --doc
+# revision: 4f0dc0d9e5890267133d1403c932b0437dc8f331; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.50s
+   Doc-tests forl_world
+
+running 1 test
+test crates/forl-world/src/provisional/port.rs - provisional::port (line 33) ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 5 tests
+test crates/forl-world/src/provisional/port.rs - provisional::port (line 12) - compile fail ... error[E0599]: no method named `balances` found for reference `&SeatPort` in the current scope
+  --> crates/forl-world/src/provisional/port.rs:16:10
+   |
+16 |     port.balances();
+   |          ^^^^^^^^ method not found in `&SeatPort`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+ok
+test crates/forl-world/src/provisional/port.rs - provisional::port (line 18) - compile fail ... error[E0599]: no method named `observations` found for reference `&SeatPort` in the current scope
+   --> crates/forl-world/src/provisional/port.rs:22:10
+    |
+ 22 |     port.observations().pending();
+    |          ^^^^^^^^^^^^
+    |
+help: there is a method `observe` with a similar name, but with different arguments
+   --> crates/forl-gym-contract/src/contract.rs:143:5
+    |
+143 | /     fn observe(
+144 | |         &self,
+145 | |         seat: &SeatId,
+146 | |         at: SimTimeNs,
+147 | |     ) -> Result<Vec<(ChannelId, ChannelValue)>, Box<Refusal>>;
+    | |______________________________________________________________^
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+ok
+test crates/forl-world/src/provisional/port.rs - provisional::port (line 24) - compile fail ... error[E0277]: the trait bound `&mut SeatPort: CoerceUnsized<&mut dyn WorldRunner>` is not satisfied in `SeatPort`
+   --> crates/forl-world/src/provisional/port.rs:28:5
+    |
+ 28 |     port
+    |     ^^^^ within `SeatPort`, the trait `WorldRunner` is not implemented for `SeatPort`
+    |
+help: the trait `WorldRunner` is implemented for `ProvisionalRunner<'world, P>`
+   --> crates/forl-world/src/provisional.rs:363:1
+    |
+363 | impl<'world, P: SyntheticPlant<'world>> WorldRunner for ProvisionalRunner<'world, P> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+note: required because it appears within the type `SeatPort`
+   --> crates/forl-world/src/provisional/port.rs:113:12
+    |
+113 | pub struct SeatPort {
+    |            ^^^^^^^^
+    = note: required for `&mut SeatPort` to implement `CoerceUnsized<&mut dyn WorldRunner>`
+    = note: required for the cast from `&mut SeatPort` to `&mut dyn WorldRunner`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+ok
+test crates/forl-world/src/provisional/port.rs - provisional::port (line 6) - compile fail ... error[E0599]: no method named `snapshot` found for reference `&SeatPort` in the current scope
+  --> crates/forl-world/src/provisional/port.rs:10:10
+   |
+10 |     port.snapshot();
+   |          ^^^^^^^^ method not found in `&SeatPort`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0599`.
+ok
+test crates/forl-world/src/scheduling/checkpoint.rs - scheduling::checkpoint::OperationalSnapshot (line 21) - compile fail ... error[E0277]: `&OperationalSnapshot<'world, D>` doesn't implement `Debug`
+  --> crates/forl-world/src/scheduling/checkpoint.rs:25:15
+   |
+25 |     println!("{snapshot:?}");
+   |               ^^^^^^^^^^^^ `&OperationalSnapshot<'world, D>` cannot be formatted using `{:?}` because it doesn't implement `Debug`
+   |
+   = help: the trait `Debug` is not implemented for `&OperationalSnapshot<'world, D>`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0277`.
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+all doctests ran in 0.78s; merged doctests compilation took 0.34s
+# exit 0

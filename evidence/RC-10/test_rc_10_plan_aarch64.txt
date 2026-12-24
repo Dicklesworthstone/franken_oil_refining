@@ -1,0 +1,25 @@
+# command: cargo test -p forl-world --test rc_10_plan
+# revision: 4f0dc0d9e5890267133d1403c932b0437dc8f331; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.23s
+     Running tests/rc_10_plan.rs ($CARGO_TARGET_DIR/debug/build/forl-world/7e6cc33d322c3ec3/out/rc_10_plan-7e6cc33d322c3ec3)
+
+running 15 tests
+test a_day_in_two_modes_is_not_played_on ... ok
+test a_lift_takes_what_is_there ... ok
+test a_plan_after_the_fallback ... ok
+test a_plan_chooses_the_mode ... ok
+test a_refused_move_keeps_its_refusal ... ok
+test a_refused_order_is_not_replaced ... ok
+test a_silent_gauge_is_not_an_empty_tank ... ok
+test an_order_that_its_port_refuses_was_never_given ... ok
+test inputs_are_observations_only ... ok
+test known_two_by_two ... ok
+test no_plan_names_its_reason ... ok
+test rejected_certificate_not_applied ... ok
+test replan_on_contradiction ... ok
+test small_errors_add_up ... ok
+test ten_days_and_the_month ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.27s
+
+# exit 0

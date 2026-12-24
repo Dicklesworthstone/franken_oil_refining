@@ -1,0 +1,25 @@
+# command: cargo test -p forl-world --test rc_09_port
+# revision: 4f0dc0d9e5890267133d1403c932b0437dc8f331; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 1.72s
+     Running tests/rc_09_port.rs ($CARGO_TARGET_DIR/debug/build/forl-world/5860a1fc2245bb49/out/rc_09_port-5860a1fc2245bb49)
+
+running 14 tests
+test a_month_through_both_traits_closes_at_every_step ... 61 rounds, 123 moves asked for, 120 of them told as applied before the end
+ok
+test a_notice_reaches_the_seat_through_its_port ... ok
+test a_port_borrows_nothing ... ok
+test a_refusal_that_is_not_the_plants_says_so ... ok
+test a_round_needs_every_port_once ... ok
+test a_seat_does_not_learn_what_the_other_reads ... ok
+test a_seat_learns_only_that_it_lost_to_the_other ... ok
+test a_snapshot_keeps_the_answers ... ok
+test a_true_value_beside_a_reading_is_found ... ok
+test every_state_field_is_listed ... ok
+test lookahead_510 ... ok
+test refusal_text_no_leak ... ok
+test same_tick_conflict ... ok
+test twin_worlds_same_bytes ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 92.93s
+
+# exit 0

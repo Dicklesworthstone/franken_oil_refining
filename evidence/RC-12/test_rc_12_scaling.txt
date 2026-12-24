@@ -1,0 +1,20 @@
+# command: cargo test -p forl-world --test rc_12_scaling
+# revision: 4f0dc0d9e5890267133d1403c932b0437dc8f331; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.53s
+     Running tests/rc_12_scaling.rs ($CARGO_TARGET_DIR/debug/build/forl-world/458ee7e05551d29c/out/rc_12_scaling-458ee7e05551d29c)
+
+running 6 tests
+test a_constant_is_digested_once ... ok
+test a_probe_ends_with_the_work_it_watched ... 
+thread 'a_probe_ends_with_the_work_it_watched' (569392) panicked at crates/forl-world/tests/rc_12_scaling.rs:173:13:
+work failed
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test an_idle_tank_is_not_digested_again ... ok
+test large_plant_closes_and_makes_the_digests_on_record ... ok
+test middle_plant_closes_and_makes_the_digests_on_record ... ok
+test small_plant_closes_and_makes_the_digests_on_record ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.55s
+
+# exit 0
