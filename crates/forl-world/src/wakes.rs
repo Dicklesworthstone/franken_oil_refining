@@ -617,3 +617,23 @@ fn source_allows(class: PriorityClass, kind: OrderNoticeKind) -> bool {
         _ => false,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::past;
+
+    /// The receipts of past causes are under the digest by themselves (RC-18.4). `history` holds them as well.
+    #[test]
+    fn every_receipt_of_a_wake_counts() {
+        let of = |n: u8| Digest32::of("test.rc-18.4", &[n]);
+        let wakes = NativeWakeRuntime::new(
+            WorldId::parse("world-wakes-past").unwrap(), SimTimeNs(0), PriorityOrder::canonical(vec![]).unwrap(),
+            Vec::new(), WakeRuntimeLimits::default(),
+        ).unwrap();
+        // Entry 2 has another key than entry 1, and entry 3 another value.
+        past::counts(&wakes, NativeWakeRuntime::evaluator_digest, |wakes| &mut wakes.receipts, 4, |n| {
+            (of(if n == 3 { 1 } else { n }), of(u8::from(n == 3)))
+        });
+    }
+}

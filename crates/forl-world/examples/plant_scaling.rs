@@ -315,9 +315,13 @@ pub fn tallied<T>(work: impl FnOnce() -> T) -> (T, Tally) {
     (result, tally.take())
 }
 
+/// The digests of the fixed run. The count begins before the plant is built, so that a digest that is made once and kept is in it too.
 fn fixed_tally(size: PlantSize) -> Tally {
-    let m = size.materials();
-    tallied(|| fixed_run(&mut size.open(&m), &m)).1
+    tallied(|| {
+        let m = size.materials();
+        fixed_run(&mut size.open(&m), &m)
+    })
+    .1
 }
 
 /// The digest list of the fixed run at one size.

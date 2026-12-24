@@ -159,7 +159,7 @@ impl StreamInventory {
             }
         }
         Ok(TbpProjection {
-            inventory: Self::assembled(pair.fine().digest(), rows, traces),
+            inventory: Self::assembled(pair.fine().split_columns(), rows, traces),
             receipts,
         })
     }

@@ -1,9 +1,10 @@
-//! A stream inventory computes its digest once, and only once its rows are final (RC-18.5).
+//! A stream inventory computes its digest once, and only once its rows are final (RC-18.5). The atomic weights keep theirs (RC-18.1), and
+//! a layout keeps the names of the columns that every split of it asks for (RC-18.3).
 
 use forl_basis::ColumnSplit;
 use forl_stream::{
-    ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, MaterialAmount, RecipientWeight,
-    StreamInventory, TraceAccount,
+    AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, MaterialAmount,
+    RecipientWeight, StreamInventory, TraceAccount,
 };
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SpeciesToken, probe_digests};
 use std::{
@@ -209,6 +210,19 @@ impl ExactApportioner for Names {
     }
 }
 
+/// These fields, one after the other, as a record.
+fn fields(parts: &[&[u8]]) -> Vec<u8> {
+    let mut out = Encoder::new();
+    parts.iter().for_each(|part| out.field(part));
+    out.into_bytes()
+}
+
+/// The name of a column, written a second time.
+fn name(layout: &ComponentLayout, kind: &[u8], key: &[u8], column: u8) -> Digest32 {
+    let record = fields(&[layout.digest().as_bytes(), kind, key, &[column]]);
+    Digest32::of("forl.stream-apportionment.provisional.v1", &record)
+}
+
 /// An apportioner gets the name of the account with each total: layout, kind, key and column. It goes into the receipt, and nothing else
 /// tells the receipts of two accounts with the same total apart. So every kind of name is written out here (RC-17).
 #[test]
@@ -246,15 +260,7 @@ fn a_split_names_every_account_it_divides() {
     let names = Names::default();
     stock.unwrap().split(&names, &recipients).unwrap();
 
-    let fields = |parts: &[&[u8]]| {
-        let mut out = Encoder::new();
-        parts.iter().for_each(|part| out.field(part));
-        out.into_bytes()
-    };
-    let name = |kind: &[u8], key: &[u8], column: u8| {
-        let record = fields(&[layout.digest().as_bytes(), kind, key, &[column]]);
-        Digest32::of("forl.stream-apportionment.provisional.v1", &record)
-    };
+    let name = |kind: &[u8], key: &[u8], column| name(&layout, kind, key, column);
     let (hydrogen, nitrogen, cut) = (0u32.to_le_bytes(), 1u32.to_le_bytes(), 4u32.to_le_bytes());
     let grains = fields(&[&nitrogen, &3i64.to_le_bytes(), &(-250i16).to_le_bytes()]);
     // No component, then one sodium and one chlorine.
@@ -269,4 +275,123 @@ fn a_split_names_every_account_it_divides() {
         (name(b"trace", &salt, 0), 9),
     ];
     assert_eq!(names.0.take(), expected);
+}
+
+/// A thousand random editions of the atomic weights.
+#[test]
+fn stored_equals_recomputed() {
+    let mut random = Random(181);
+    for n in 0..1000u32 {
+        let revision = Digest32::of("test.rc-18.1", &n.to_le_bytes());
+        let mut weights = [0i64; 119];
+        for _ in 0..random.below(40) {
+            weights[1 + random.below(118) as usize] = 1 + random.below(1 << 40);
+        }
+        // The order in which they are given does not matter, and an element without a weight counts as zero.
+        let mut given: Vec<_> = (1..).zip(weights[1..].iter().copied()).collect();
+        given.retain(|&(_, weight)| weight != 0);
+        if random.below(2) == 0 {
+            given.reverse();
+        }
+        let mut record = Encoder::new();
+        record.field(revision.as_bytes());
+        weights
+            .iter()
+            .for_each(|weight| record.field(&weight.to_le_bytes()));
+        let digest = Digest32::of("forl.atomic-weights.provisional.v1", &record.into_bytes());
+        assert_eq!(
+            AtomicWeights::new(revision, &given).unwrap().digest(),
+            digest
+        );
+    }
+}
+
+/// Layouts of random slots with gaps between them. Each knows the names of exactly the columns that its slots have.
+#[test]
+fn a_layout_keeps_the_names_of_its_columns() {
+    let mut random = Random(183);
+    let kind = |s: &str| ReferenceKind::parse(s).unwrap();
+    for n in 0..200u32 {
+        let revision = DependencyRef {
+            kind: kind("basis"),
+            digest: Digest32::of("test.rc-18.3", &n.to_le_bytes()),
+        };
+        let slots: Vec<_> = (0..40u32)
+            .filter(|_| random.below(2) == 0)
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|ix| {
+                let slot = match random.below(4) {
+                    0 => ComponentKind::DefinedSpecies {
+                        species: SpeciesToken::parse("H2").unwrap(),
+                        standard_state: kind("gas"),
+                        atoms: vec![(1, 2)].into(),
+                    },
+                    1 => ComponentKind::AttributedLump {
+                        class: kind("lump"),
+                        card: revision.clone(),
+                    },
+                    2 => ComponentKind::Pseudocomponent {
+                        cut: kind(&format!("cut-{ix}")),
+                        characterization: revision.clone(),
+                    },
+                    _ => ComponentKind::Unresolved {
+                        reason: kind("unknown"),
+                    },
+                };
+                (ComponentIx(ix), slot)
+            })
+            .collect();
+        let Ok(layout) = ComponentLayout::new(revision, slots) else {
+            continue;
+        };
+        let names = layout.split_columns();
+        assert_eq!(names.layout(), layout.digest());
+        for ix in 0..41 {
+            let slot = layout.slots().iter().find(|slot| slot.0.0 == ix);
+            let (what, columns): (&[u8], u8) = match slot.map(|slot| &slot.1) {
+                Some(ComponentKind::DefinedSpecies { .. }) => (b"species", 1),
+                None | Some(ComponentKind::Unresolved { .. }) => (b"", 0),
+                Some(_) => (b"attributed", 8),
+            };
+            for column in 0..10 {
+                let expected =
+                    (column < columns).then(|| name(&layout, what, &ix.to_le_bytes(), column));
+                assert_eq!(names.fixed(ComponentIx(ix), column), expected);
+            }
+        }
+    }
+}
+
+/// A split makes a name only for what the layout cannot know: an amount in nanomoles and a trace. That is so for a stream that was
+/// given its rows, for a mix and for the part of a split.
+#[test]
+fn a_split_makes_no_name_that_the_layout_has() {
+    let layout = layout();
+    let mut random = Random(12);
+    let recipients = [0, 1].map(|k| RecipientWeight {
+        component: ComponentIx(k),
+        weight: 1 + u64::from(k),
+    });
+    let split = |stock: &StreamInventory| {
+        let named = Rc::new(Cell::new(0));
+        let sink = Rc::clone(&named);
+        let parts = probe_digests(
+            move |record| {
+                let ours = record.tag == Some("forl.stream-apportionment.provisional.v1");
+                sink.set(sink.get() + u32::from(ours));
+            },
+            || stock.split(&Shares, &recipients).unwrap().children,
+        );
+        let carried = |row: &&MaterialAmount| matches!(row, MaterialAmount::Species { carry_nmol, .. } if *carry_nmol != 0);
+        let expected = stock.traces().len() + stock.rows().values().filter(carried).count();
+        assert_eq!(named.get() as usize, expected);
+        parts.into_iter().map(|(_, part)| part)
+    };
+    for _ in 0..200 {
+        let stock = random.inventory(&layout);
+        let parts: Vec<_> = split(&stock).collect();
+        parts.iter().for_each(|part| drop(split(part)));
+        drop(split(&StreamInventory::mix(&layout, &parts).unwrap()));
+    }
 }

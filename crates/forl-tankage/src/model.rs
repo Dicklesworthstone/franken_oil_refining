@@ -629,6 +629,56 @@ mod tests {
         .seal()
     }
 
+    /// A thousand random specifications, each against its record written a second time (RC-18.1).
+    #[test]
+    fn stored_equals_recomputed() {
+        let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+        let mut below = |n: u64| {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state % n
+        };
+        for _ in 0..1000 {
+            let services = [
+                TankService::Crude,
+                TankService::Slop,
+                TankService::Intermediate,
+                TankService::Blend,
+                TankService::Product,
+            ];
+            let service = below(5) as usize;
+            let id = format!("fixture/TK-{}", below(1000));
+            let class = format!("class-{}", below(1000));
+            let [heel_fg, minimum_stock_fg, maximum_fg] =
+                [40, 50, 60].map(|bits| u128::from(below(1 << bits)) << below(60));
+            let spec = TankSpec {
+                id: TankId::parse(&id).unwrap(),
+                service: services[service],
+                segregation: SegClassId::parse(&class).unwrap(),
+                envelope: MassEnvelope {
+                    heel_fg,
+                    minimum_stock_fg,
+                    maximum_fg,
+                },
+            };
+            let mut record = Encoder::new();
+            record.field(id.as_bytes());
+            record.field(&[service as u8]);
+            record.field(class.as_bytes());
+            for mass in [heel_fg, minimum_stock_fg, maximum_fg] {
+                record.field(&mass.to_le_bytes());
+            }
+            assert_eq!(
+                AdmittedSpec::new(spec).digest(),
+                Digest32::of(
+                    "forl.tankage.specification.provisional.v1",
+                    &record.into_bytes()
+                )
+            );
+        }
+    }
+
     #[test]
     #[should_panic(expected = "a kept digest no longer matches its value")]
     fn a_tank_changed_behind_its_seal_is_found() {

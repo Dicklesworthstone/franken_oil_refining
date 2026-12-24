@@ -43,7 +43,7 @@ pub use tears::TearSelection;
 pub use utilities::{UtilityCapacity, UtilityCapacityError, UtilityKind, UtilityUsage};
 
 use network::{
-    Digest32, DigestEncoder, EnthalpyReferenceId, Fields, KernelSpec, NetworkKernelError,
+    Digest32, DigestEncoder, Encoder, EnthalpyReferenceId, Fields, KernelSpec, NetworkKernelError,
     UnitCardRef, UnitId,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -166,6 +166,8 @@ pub struct FlowsheetGraph {
     pub(crate) rate_envelopes: RateEnvelopes,
     structure_digest: Digest32,
     digest: Digest32,
+    /// Of the closure card and every unit's pins. Whatever changes one of them makes it again.
+    kernels: Digest32,
 }
 
 impl FlowsheetGraph {
@@ -343,6 +345,8 @@ impl FlowsheetGraph {
             }
         }
         let structure_digest = bytes.digest();
+        let mut kernels = DigestEncoder::new(KERNELS);
+        write_kernels(&spec.closure_card, &units, &mut kernels);
         Ok(Self {
             site: spec.site,
             closure_card: spec.closure_card,
@@ -359,6 +363,7 @@ impl FlowsheetGraph {
             rate_envelopes: RateEnvelopes::default(),
             structure_digest,
             digest: structure_digest,
+            kernels: kernels.digest(),
         })
     }
 
@@ -417,18 +422,38 @@ impl FlowsheetGraph {
             return Err(GraphError::IncompatibleReplacement(unit.clone()));
         }
         node.spec = spec;
+        let mut kernels = DigestEncoder::new(KERNELS);
+        write_kernels(&self.closure_card, &self.units, &mut kernels);
+        self.kernels = kernels.digest();
         Ok(())
     }
 
+    /// The kernels change only through [`Self::replace_kernel`]. Builds with debug assertions make the digest again at each
+    /// call and stop at a difference.
     pub fn kernel_digest(&self) -> Digest32 {
-        let mut bytes = DigestEncoder::new("forl.flowsheet.kernels.provisional.v1");
-        bytes.field(&self.closure_card.encode());
-        for (id, node) in &self.units {
-            bytes.field(id.as_str().as_bytes());
-            bytes.field(&node.spec.card.unit_card().encode());
-            bytes.field(&node.spec.rung.encode());
-            bytes.field(&node.spec.card.max_abs_residual_j().to_le_bytes());
+        if cfg!(debug_assertions) {
+            let mut bytes = Encoder::new();
+            write_kernels(&self.closure_card, &self.units, &mut bytes);
+            if let Err(stale) = self.kernels.verify(KERNELS, &bytes.into_bytes()) {
+                panic!("a graph has kernels that its digest does not know: {stale:?}");
+            }
         }
-        bytes.digest()
+        self.kernels
+    }
+}
+
+const KERNELS: &str = "forl.flowsheet.kernels.provisional.v1";
+
+fn write_kernels(
+    closure_card: &UnitCardRef,
+    units: &BTreeMap<UnitId, UnitNode>,
+    bytes: &mut impl Fields,
+) {
+    bytes.field(&closure_card.encode());
+    for (id, node) in units {
+        bytes.field(id.as_str().as_bytes());
+        bytes.field(&node.spec.card.unit_card().encode());
+        bytes.field(&node.spec.rung.encode());
+        bytes.field(&node.spec.card.max_abs_residual_j().to_le_bytes());
     }
 }

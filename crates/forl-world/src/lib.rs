@@ -40,3 +40,32 @@ pub use settlement::boundary::{
     BoundaryFillReceipt, BoundaryOperation, BoundaryReceipt, BoundaryResult, ScreenedBoundaryError,
     ScreenedBoundaryResult, TankArrival,
 };
+
+#[cfg(test)]
+mod past {
+    use forl_gym_contract::observation_types::Digest32;
+    use forl_gym_contract::{History, HistoryEntry};
+
+    /// One history of `holder` gets two entries, and nothing else about the holder differs. Its digest must tell them from any other
+    /// second entry, from the same two in the other order, and from the first alone. `entry(2)` to `entry(kinds - 1)` differ from
+    /// `entry(1)` in one thing each.
+    pub(crate) fn counts<H: Clone, K: Ord + HistoryEntry, V: HistoryEntry>(
+        holder: &H, digest: impl Fn(&H) -> Digest32, history: impl Fn(&mut H) -> &mut History<K, V>,
+        kinds: u8, entry: impl Fn(u8) -> (K, V),
+    ) {
+        let after = |entries: &[u8]| {
+            let mut holder = holder.clone();
+            for &which in entries {
+                let (key, value) = entry(which);
+                assert!(history(&mut holder).insert(key, value));
+            }
+            digest(&holder)
+        };
+        let whole = after(&[0, 1]);
+        assert_eq!(after(&[0, 1]), whole);
+        assert_ne!(after(&[1, 0]), whole, "the order counts");
+        assert_ne!(after(&[0]), whole, "a missing entry counts");
+        assert!(kinds > 2);
+        for other in 2..kinds { assert_ne!(after(&[0, other]), whole, "entry {other} is not entry 1"); }
+    }
+}

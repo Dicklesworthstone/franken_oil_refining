@@ -7,10 +7,10 @@ use forl_flowsheet::network::{ElementInventory, StreamInventory};
 use forl_world::OperationalState;
 use scaling::{Controls, Materials, PlantSize, StandingPlant, fixed_run, hour, tallied};
 
-/// Every distinct digest of the fixed run, as a count and one digest per schema tag. A change that only makes the world
-/// faster leaves it alone, with two exceptions. A digest that is remembered from before the run is gone from the list, as
-/// that of the atomic weights is; the balances still hold it. One that is made with every new value comes in addition, as
-/// with the tanks and the farm. When a schema or the physics changes on purpose, write the list again with
+/// Every distinct digest of the fixed run, as a count and one digest per schema tag. The run begins before the plant is
+/// built, so that a digest that is made once and kept is on the list too. A change that only makes the world faster leaves
+/// the list alone, with one exception: a digest that is made with every new value comes in addition, also if nobody asks for
+/// it, as with the tanks, the farm and the columns of a layout. When a schema or the physics changes on purpose, write the list again with
 /// `cargo run --release -p forl-world --example plant_scaling list`, and say in the commit which tags moved and why.
 const ON_RECORD: &str = include_str!("rc_12_scaling/digest_list.txt");
 
@@ -123,6 +123,29 @@ fn an_idle_tank_is_not_digested_again() {
         assert_eq!(changed, 4, "{size:?}");
         assert_eq!(made("forl.tankage.tank-state.provisional.v3"), 4, "{size:?}");
         assert_eq!(made("forl.tankage.farm-state.provisional.v3"), 4, "{size:?}: one after each move");
+    }
+}
+
+/// What is digested with the materials is not digested again in the whole fixed run: not the atomic weights, the formulas, the
+/// layout and the converter's data, and none of the names of the layout's columns. Nor does an hour digest the plant's kernels or
+/// a tank's specification again (RC-18.1, RC-18.3).
+#[test]
+fn a_constant_is_digested_once() {
+    for size in [PlantSize::Small, PlantSize::Middle, PlantSize::Large] {
+        let (m, first) = tallied(|| size.materials());
+        assert_eq!(first.by_tag.len(), 6, "{size:?}: {:?}", first.by_tag.keys());
+        let (_, run) = tallied(|| fixed_run(&mut size.open(&m), &m));
+        for (tag, made) in &first.by_tag {
+            let again = run.by_tag.get(tag).map_or(0, |of| made.distinct.intersection(&of.distinct).count());
+            assert_eq!(again, 0, "{size:?}: {tag}");
+        }
+        let mut state = size.open(&m);
+        let plant = StandingPlant::new(&m, Controls::default());
+        let (settled, tally) = tallied(|| hour(&mut state, &plant));
+        settled.unwrap();
+        for tag in ["forl.flowsheet.kernels.provisional.v1", "forl.tankage.specification.provisional.v1"] {
+            assert!(tally.by_tag.get(tag).is_none_or(|of| of.made == 0), "{size:?}: {tag}");
+        }
     }
 }
 

@@ -13,6 +13,7 @@ Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `Compo
 - `StructuralInventory`, `StructuralProjection`, `realizability`
 - `isomer`: `FsSpeciesIdText`, `IsomerClass`, `PrefixScope`, `SpeciesOrigin`, `SpeciesCrosswalkRow`, `FsIdInventory`, `ForlCatalogue`, `CatalogueEntry`, `qualify`, `qualify_mint_token`, `guard_bind`, `IsomerError` (BD-053 / FE-07)
 - `ExactApportioner`, `RecipientWeight`, `ColumnSplit`
+- `SplitColumns`: the names of the columns that a split shares out. A layout makes them once and every material on it shares them (RC-18.3)
 
 ## Invariants
 

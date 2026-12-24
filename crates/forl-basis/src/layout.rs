@@ -1,7 +1,7 @@
 //! Immutable material layouts and fixed-formula binding (§14.13).
 use crate::ComponentIx;
-use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SpeciesToken};
-use std::collections::BTreeMap;
+use forl_types::{DependencyRef, Digest32, DigestEncoder, Encoder, ReferenceKind, SpeciesToken};
+use std::{collections::BTreeMap, sync::Arc};
 
 /// Fixed molecular formula. Atoms are (atomic number, positive count)
 /// in strictly increasing atomic-number order.
@@ -64,12 +64,83 @@ impl LayoutError {
     }
 }
 
+/// How many exact columns a slot has whose content is known by elements: seven elements and the ash.
+const ATTRIBUTED_COLUMNS: u8 = 8;
+
+/// The names of the columns that a split shares out, for an [`crate::ExactApportioner`]. A name binds the layout, what the
+/// column holds and which it is.
+///
+/// Every split of a material on one layout asks for the same names, so the layout makes them once. Streams share them. Only
+/// [`ComponentLayout::new`] makes this value, and nothing can change it.
+///
+/// ```compile_fail,E0616
+/// fn rename(columns: &mut forl_basis::SplitColumns, other: forl_types::Digest32) {
+///     columns.layout = other;
+/// }
+/// ```
+#[derive(Debug, Eq, PartialEq)]
+pub struct SplitColumns {
+    layout: Digest32,
+    /// In the order of the slots and their columns.
+    fixed: Box<[((ComponentIx, u8), Digest32)]>,
+}
+
+impl SplitColumns {
+    fn new(layout: Digest32, slots: &[(ComponentIx, ComponentKind)]) -> Self {
+        let mut this = Self {
+            layout,
+            fixed: Box::new([]),
+        };
+        this.fixed = slots
+            .iter()
+            .flat_map(|(ix, kind)| {
+                let (what, columns): (&[u8], u8) = match kind {
+                    ComponentKind::DefinedSpecies { .. } => (b"species", 1),
+                    ComponentKind::AttributedLump { .. }
+                    | ComponentKind::Pseudocomponent { .. } => (b"attributed", ATTRIBUTED_COLUMNS),
+                    ComponentKind::Unresolved { .. } => (b"", 0),
+                };
+                (0..columns).map(move |column| (*ix, what, column))
+            })
+            .map(|(ix, what, column)| {
+                let name = this.named(what, &ix.0.to_le_bytes(), column);
+                ((ix, column), name)
+            })
+            .collect();
+        this
+    }
+
+    pub fn layout(&self) -> Digest32 {
+        self.layout
+    }
+
+    /// The whole amount of a defined species is its column 0. The columns of any other resolved slot are its elements, then
+    /// its ash. `None` for a column that the layout does not have.
+    pub fn fixed(&self, ix: ComponentIx, column: u8) -> Option<Digest32> {
+        let at = self
+            .fixed
+            .binary_search_by_key(&(ix, column), |&(place, _)| place)
+            .ok()?;
+        Some(self.fixed[at].1)
+    }
+
+    /// The name of a column that the layout alone does not fix, made at each call.
+    pub fn named(&self, what: &[u8], key: &[u8], column: u8) -> Digest32 {
+        let mut name = DigestEncoder::new("forl.stream-apportionment.provisional.v1");
+        name.field(self.layout.as_bytes());
+        name.field(what);
+        name.field(key);
+        name.field(&[column]);
+        name.digest()
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ComponentLayout {
     revision: DependencyRef,
     slots: Box<[(ComponentIx, ComponentKind)]>,
     formula_table: Digest32,
-    digest: Digest32,
+    columns: Arc<SplitColumns>,
 }
 
 type Formulas<'a> = BTreeMap<&'a SpeciesToken, (ComponentIx, &'a [(u8, u16)])>;
@@ -173,14 +244,18 @@ impl ComponentLayout {
         let digest = Digest32::of("forl.basis.layout.provisional.v1", &body.into_bytes());
         Ok(Self {
             revision,
+            columns: Arc::new(SplitColumns::new(digest, &slots)),
             slots: slots.into(),
             formula_table,
-            digest,
         })
     }
 
     pub fn digest(&self) -> Digest32 {
-        self.digest
+        self.columns.layout
+    }
+    /// The layout's digest and the names of its columns, to share with every material on it.
+    pub fn split_columns(&self) -> &Arc<SplitColumns> {
+        &self.columns
     }
     pub fn formula_table(&self) -> Digest32 {
         self.formula_table

@@ -4,10 +4,23 @@ import argparse, collections, csv, io, json, math, os, pathlib, shutil, statisti
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SIZES = ("small", "middle", "large")
 SEASON = "crates/forl-world/examples/provisional_endurance.rs"
+PLANT = "crates/forl-world/examples/plant_scaling.rs"
+# Before RC-18.3 the digest list began after the plant was built. Both builds have to begin before it, or a digest that is made once and kept would
+# seem to be gone.
+LATE = """    let m = size.materials();
+    tallied(|| fixed_run(&mut size.open(&m), &m)).1
+"""
+EARLY = """    tallied(|| {
+        let m = size.materials();
+        fixed_run(&mut size.open(&m), &m)
+    })
+    .1
+"""
 # The tags under which a step may make a digest that the code before it did not make, and whether digests may be gone.
 FREE = {
     "constants": (set(), False),
-    "reuse": ({"forl.tankage.tank-state.provisional.v3", "forl.tankage.farm-state.provisional.v2"}, False),
+    "reuse": ({"forl.tankage.tank-state.provisional.v3", "forl.tankage.farm-state.provisional.v2", "forl.tankage.farm-state.provisional.v3",
+               "forl.stream-apportionment.provisional.v1"}, False),
     "encoder": (set(), False),
     # A farm's digest holds the releases, and all others here hold a farm's digest, directly or through each other.
     "history": ({
@@ -40,6 +53,10 @@ def build(out, name, commit, examples, season=None, checks=False):
     run("git", "-C", tree, "checkout", "-q", "--force", "--detach", commit)
     if season:
         (tree / SEASON).write_text(season)
+    plant = (tree / PLANT).read_text()
+    if plant.count(LATE) + plant.count(EARLY) != 1:
+        fail(1, f"{PLANT} at {commit} does not say where its digest list begins")
+    (tree / PLANT).write_text(plant.replace(LATE, EARLY))
     env = dict(os.environ, CARGO_TARGET_DIR=str(target), CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS="true" if checks else "false")
     run("cargo", "build", "--release", "--locked", "-p", "forl-world", *(word for example in examples for word in ("--example", example)), cwd=tree, env=env)
     kept = out / "programs"
@@ -138,8 +155,8 @@ def main():
     before, after = (run("git", "-C", ROOT, "rev-parse", f"{commit}^{{commit}}").strip() for commit in (args.before, args.after))
     print(f"{args.step}: {before} to {after}")
     history = args.step == "history"
-    season = run("git", "-C", ROOT, "show", f"{after}:{SEASON}") if history else None
     examples = ["plant_scaling", *(["provisional_endurance"] if history else [])]
+    season = run("git", "-C", ROOT, "show", f"{after}:{SEASON}") if history else None
     build(out, "before", before, examples, season)
     build(out, "after", after, examples)
     digests(out, args.step)

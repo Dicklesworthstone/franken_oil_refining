@@ -144,7 +144,7 @@ impl StreamInventory {
                 },
             );
         }
-        Ok(Self::assembled(layout.digest(), rows, traces))
+        Ok(Self::assembled(layout.split_columns(), rows, traces))
     }
 
     /// Split each material account with the injected exact apportioner. Whole
@@ -168,23 +168,21 @@ impl StreamInventory {
         // A child becomes an inventory only when all its rows are in.
         let mut children = vec![(BTreeMap::new(), BTreeMap::new()); recipients.len()];
         let mut receipts = Vec::new();
-        let mut allocate = |kind: &[u8], key: &[u8], column: u8, total: i128| {
-            let mut e = DigestEncoder::new("forl.stream-apportionment.provisional.v1");
-            e.field(self.layout_digest().as_bytes());
-            e.field(kind);
-            e.field(key);
-            e.field(&[column]);
-            let id = e.digest();
-            let split = allocate_checked(kernel, id, total, recipients)?;
+        let columns = self.split_columns();
+        let fixed = |ix, column| {
+            let name = columns.fixed(ix, column);
+            name.expect("a row has the columns of its slot")
+        };
+        let mut allocate = |column, total| {
+            let split = allocate_checked(kernel, column, total, recipients)?;
             receipts.push(split.receipt);
             Ok(split.amounts)
         };
         for (&ix, &row) in self.rows() {
-            let key = ix.0.to_le_bytes();
             match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
                     if carry_nmol == 0 {
-                        let amounts = allocate(b"species", &key, 0, i128::from(umol))?;
+                        let amounts = allocate(fixed(ix, 0), i128::from(umol))?;
                         for ((rows, _), &value) in children.iter_mut().zip(amounts.iter()) {
                             if value != 0 {
                                 rows.insert(
@@ -201,12 +199,12 @@ impl StreamInventory {
                         // and 0, +400). Bind both to the receipt so replay commits to the
                         // same settlement, including cases with mixed-sign output carries.
                         let mut grain_key = Encoder::new();
-                        grain_key.field(&key);
+                        grain_key.field(&ix.0.to_le_bytes());
                         grain_key.field(&umol.to_le_bytes());
                         grain_key.field(&carry_nmol.to_le_bytes());
                         let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
-                        let amounts =
-                            allocate(b"species-grains-v2", &grain_key.into_bytes(), 1, nmol)?;
+                        let name = columns.named(b"species-grains-v2", &grain_key.into_bytes(), 1);
+                        let amounts = allocate(name, nmol)?;
                         let grains =
                             settle_split_grains(umol, &amounts).ok_or(InvalidAllocation)?;
                         for ((rows, _), (umol, carry_nmol)) in children.iter_mut().zip(grains) {
@@ -221,7 +219,7 @@ impl StreamInventory {
                         if total == 0 {
                             continue;
                         }
-                        let values = allocate(b"attributed", &key, col as u8, i128::from(total))?;
+                        let values = allocate(fixed(ix, col as u8), i128::from(total))?;
                         for ((rows, _), &value) in children.iter_mut().zip(values.iter()) {
                             if value == 0 {
                                 continue;
@@ -245,12 +243,8 @@ impl StreamInventory {
             }
         }
         for (&account, &total) in self.traces() {
-            let values = allocate(
-                b"trace",
-                &account.identity_fields().into_bytes(),
-                0,
-                i128::from(total),
-            )?;
+            let name = columns.named(b"trace", &account.identity_fields().into_bytes(), 0);
+            let values = allocate(name, i128::from(total))?;
             for ((_, traces), &v) in children.iter_mut().zip(values.iter()) {
                 if v != 0 {
                     traces.insert(account, i64::try_from(v).map_err(|_| Overflow)?);
@@ -261,7 +255,7 @@ impl StreamInventory {
             .iter()
             .zip(children)
             .map(|(r, (rows, traces))| {
-                let child = Self::assembled(self.layout_digest(), rows, traces);
+                let child = Self::assembled(columns, rows, traces);
                 (r.component, child)
             })
             .collect();

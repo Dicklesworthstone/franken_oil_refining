@@ -397,3 +397,24 @@ impl OperationalState<'_> {
         if let Some(accounting) = &mut self.period_accounting { accounting.close_eligible = false; }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::past;
+
+    /// The names of the closed periods are under the digest of the accounting by themselves (RC-18.4). In a season the opening head knows
+    /// them as well.
+    #[test]
+    fn every_closed_period_counts() {
+        let of = |text: &str| Digest32::of("test.rc-18.4", text.as_bytes());
+        let accounting = PhysicalPeriodAccounting {
+            start: SimTimeNs(0), opening_head: of("head"), opening_state: of("state"), layout: of("layout"), weights: of("weights"),
+            material: PhysicalPeriodMaterial::default(), energy_baseline: SequenceEnergy::default(), settled_intervals: 0,
+            logistics_transactions: 0, closed: History::new("forl.world.closed-periods.provisional.v1"), close_eligible: true,
+        };
+        past::counts(&accounting, PhysicalPeriodAccounting::digest, |accounting| &mut accounting.closed, 3, |n| {
+            (ReferenceKind::parse(&format!("period-{n}")).unwrap(), ())
+        });
+    }
+}

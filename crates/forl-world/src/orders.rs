@@ -444,3 +444,33 @@ fn encode_action_kind(kind: Option<OrderActionKind>, out: &mut Encoder) {
         Some(OrderActionKind::Reference) => out.field(&[3]),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::past;
+
+    /// Orders whose ids are used up, events that were applied and notices that went out: each is under the digest by itself (RC-18.4).
+    #[test]
+    fn every_history_of_the_orders_counts() {
+        let of = |n: u8| Digest32::of("test.rc-18.4", &[n]);
+        let runtime = NativeOrderRuntime::new(
+            WorldId::parse("world-orders-past").unwrap(), SimTimeNs(0), PriorityOrder::canonical(vec![]).unwrap(),
+            Vec::new(), Vec::new(), OrderRuntimeLimits::default(),
+        ).unwrap();
+        let digest = NativeOrderRuntime::evaluator_digest;
+        past::counts(&runtime, digest, |runtime| &mut runtime.used_ids, 3, |n| {
+            (StandingOrderId::parse(&format!("order-{n}")).unwrap(), ())
+        });
+        past::counts(&runtime, digest, |runtime| &mut runtime.emitted_notices, 3, |n| (of(n), ()));
+        // Entry 2 has another id than entry 1, entry 3 another payload and entry 4 another outcome.
+        past::counts(&runtime, digest, |runtime| &mut runtime.applied, 5, |n| {
+            let outcome = OrderOutcome {
+                seat: None, order: None, request_digest: of(0), scope: None, at: SimTimeNs(5),
+                status: if n == 4 { OrderStatus::Ignored } else { OrderStatus::Executed },
+                action_kind: None, refusal: None, blocked: false, replay: false,
+            };
+            (StableId(of(if n > 2 { 1 } else { n })), AppliedEvent { payload: of(u8::from(n == 3)), outcome })
+        });
+    }
+}

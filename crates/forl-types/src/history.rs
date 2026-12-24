@@ -100,15 +100,16 @@ impl<K, V> SharedMap<K, V> {
 
     /// In the order of the keys.
     pub fn iter(&self) -> SharedEntries<'_, K, V> {
-        self.from_the(0)
+        self.entries_from(0)
     }
 
     /// The last key first.
     pub fn backwards(&self) -> SharedEntries<'_, K, V> {
-        self.from_the(1)
+        self.entries_from(1)
     }
 
-    fn from_the(&self, side: usize) -> SharedEntries<'_, K, V> {
+    /// Side 0 starts at the first key, side 1 at the last.
+    fn entries_from(&self, side: usize) -> SharedEntries<'_, K, V> {
         let mut found = SharedEntries {
             ahead: Vec::new(),
             side,

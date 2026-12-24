@@ -4,6 +4,7 @@
 //! That is what makes it safe to remember the digest.
 
 use super::*;
+use forl_basis::SplitColumns;
 use std::sync::{Arc, OnceLock};
 
 const SCHEMA: &str = "forl.stream-inventory.provisional.v1";
@@ -13,7 +14,8 @@ const SCHEMA: &str = "forl.stream-inventory.provisional.v1";
 pub struct StreamInventory(Arc<Material>);
 
 struct Material {
-    layout: Digest32,
+    /// Which layout, with the names that its splits need.
+    layout: Arc<SplitColumns>,
     rows: BTreeMap<ComponentIx, MaterialAmount>,
     traces: BTreeMap<TraceAccount, i64>,
     /// Filled the first time somebody asks. Two threads that race write the same value.
@@ -24,7 +26,10 @@ struct Material {
 impl PartialEq for StreamInventory {
     fn eq(&self, other: &Self) -> bool {
         let (a, b) = (&self.0, &other.0);
-        Arc::ptr_eq(a, b) || (a.layout == b.layout && a.rows == b.rows && a.traces == b.traces)
+        Arc::ptr_eq(a, b)
+            || (self.layout_digest() == other.layout_digest()
+                && a.rows == b.rows
+                && a.traces == b.traces)
     }
 }
 impl Eq for StreamInventory {}
@@ -32,7 +37,7 @@ impl Eq for StreamInventory {}
 impl std::fmt::Debug for StreamInventory {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("StreamInventory")
-            .field("layout", &self.0.layout)
+            .field("layout", &self.layout_digest())
             .field("rows", &self.0.rows)
             .field("traces", &self.0.traces)
             .finish()
@@ -42,12 +47,12 @@ impl std::fmt::Debug for StreamInventory {
 impl StreamInventory {
     /// Finished rows that the crate has already checked: whole amounts, zero stocks left out.
     pub(crate) fn assembled(
-        layout: Digest32,
+        layout: &Arc<SplitColumns>,
         rows: BTreeMap<ComponentIx, MaterialAmount>,
         traces: BTreeMap<TraceAccount, i64>,
     ) -> Self {
         Self(Arc::new(Material {
-            layout,
+            layout: Arc::clone(layout),
             rows,
             traces,
             digest: OnceLock::new(),
@@ -106,7 +111,11 @@ impl StreamInventory {
                 *ash_ug != 0 || bulk_umol.iter().any(|&n| n != 0)
             }
         });
-        Ok(Self::assembled(layout.digest(), admitted, admitted_traces))
+        Ok(Self::assembled(
+            layout.split_columns(),
+            admitted,
+            admitted_traces,
+        ))
     }
 
     /// The digest is computed once and remembered. Builds with debug assertions, every test among them, hash the rows again
@@ -133,7 +142,7 @@ impl StreamInventory {
     }
 
     fn write(&self, e: &mut impl Fields) {
-        e.field(self.0.layout.as_bytes());
+        e.field(self.layout_digest().as_bytes());
         e.field(&(self.0.rows.len() as u64).to_le_bytes());
         for (&ix, row) in &self.0.rows {
             e.field(&ix.0.to_le_bytes());
@@ -160,7 +169,10 @@ impl StreamInventory {
     }
 
     pub fn layout_digest(&self) -> Digest32 {
-        self.0.layout
+        self.0.layout.layout()
+    }
+    pub(crate) fn split_columns(&self) -> &Arc<SplitColumns> {
+        &self.0.layout
     }
     pub fn rows(&self) -> &BTreeMap<ComponentIx, MaterialAmount> {
         &self.0.rows
@@ -177,7 +189,7 @@ impl StreamInventory {
         layout: &ComponentLayout,
         weights: &AtomicWeights,
     ) -> Result<BTreeMap<ComponentIx, i128>, InventoryError> {
-        if self.0.layout != layout.digest() {
+        if self.layout_digest() != layout.digest() {
             return Err(InventoryError::LayoutMismatch);
         }
         let trace_only = self.0.traces.keys().filter_map(|account| match account {
@@ -201,7 +213,7 @@ impl StreamInventory {
         weights: &AtomicWeights,
         ix: ComponentIx,
     ) -> Result<i128, InventoryError> {
-        if self.0.layout != layout.digest() {
+        if self.layout_digest() != layout.digest() {
             return Err(InventoryError::LayoutMismatch);
         }
         let mut elements = ElementInventory::default();
@@ -221,7 +233,7 @@ impl StreamInventory {
 
     /// Derive atoms independently of a unit kernel's asserted totals.
     pub fn elements(&self, layout: &ComponentLayout) -> Result<ElementInventory, InventoryError> {
-        if layout.digest() != self.0.layout {
+        if layout.digest() != self.layout_digest() {
             return Err(InventoryError::LayoutMismatch);
         }
         let mut totals = ElementInventory::default();
@@ -247,12 +259,19 @@ mod tests {
     #[test]
     #[should_panic(expected = "no longer matches its rows")]
     fn a_digest_copied_into_changed_rows_is_caught() {
-        let layout = Digest32::of("test", b"layout");
+        let kind = forl_types::ReferenceKind::parse("test").unwrap();
+        let revision = forl_types::DependencyRef {
+            digest: Digest32::of("test", b"layout"),
+            kind: kind.clone(),
+        };
+        let nothing = ComponentKind::Unresolved { reason: kind };
+        let layout = ComponentLayout::new(revision, vec![(ComponentIx(0), nothing)]).unwrap();
+        let layout = layout.split_columns();
         let traces = |nmol| BTreeMap::from([(TraceAccount::Mercury, nmol)]);
         let parent = StreamInventory::assembled(layout, BTreeMap::new(), traces(2));
         parent.digest();
         let child = StreamInventory(Arc::new(Material {
-            layout,
+            layout: Arc::clone(layout),
             rows: BTreeMap::new(),
             traces: traces(1),
             digest: parent.0.digest.clone(),
