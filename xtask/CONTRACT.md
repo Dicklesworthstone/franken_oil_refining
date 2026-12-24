@@ -17,6 +17,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask lint --list`, `xtask lint all [--gate G-WS-01]`, `xtask lint gate-ref`: unified lint roster and `GateRunRef` writer/verifier (BD-024).
 - `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086).
 - `xtask lint wip`: rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (BD-037).
+- `xtask lint commits RANGE`: each commit names its bead or says `no-bead: REASON`; lines changed by phase are a diagnostic (RC-13.1).
 - `xtask archive verify`: independent second-machine BLAKE3 re-hash of WK0 durable archive copies for `G-DATA-SNAP-00` arm `00b` (BD-038).
 - `xtask check one-asupersync`: INV-RT-01 / L-4 / L-5 one `asupersync =0.7.0` package id check (BD-021).
 - `xtask target-dir`, `xtask digest`, `xtask source-digest`, `xtask scan volume-paths`: `$BUILD_SSD` target derivation and source/path integrity tools (BD-021).
@@ -24,7 +25,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 
 ## API
 
-The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `gate_lint`, `wip`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
+The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `gate_lint`, `wip`, `commits`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
 
 ## Invariants
 
@@ -42,7 +43,7 @@ Capped (§60.3 "cap"). Lints, checks, and tests declare cores, memory, and wall 
 families = [
   { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
   { name = "cli", paths = ["src/cli.rs", "src/cli/**/*.rs"] },
-  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/gate_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/readme_examples.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
+  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/commits.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/gate_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/readme_examples.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
   { name = "infra", paths = ["src/archive_verify.rs", "src/fsleaf.rs", "src/receipt.rs", "src/target_dir.rs", "src/tree.rs"], forbid_imports = ["cli"] },
 ]
 ```

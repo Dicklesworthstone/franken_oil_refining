@@ -35,6 +35,8 @@
 //! RC-04 adds `readme-examples`: README's example commands, what they print and the numbers that README takes from
 //! it: see [`readme_examples`].
 //!
+//! RC-13.1 adds `lint commits`: a commit names its bead, or says why it has none: see [`commits`].
+//!
 //! The binary's subcommands are in [`cli`].
 #![forbid(unsafe_code)]
 
@@ -47,6 +49,7 @@ pub mod check_libm;
 pub mod check_scope;
 pub mod cli;
 pub mod close_lint;
+pub mod commits;
 pub mod deps_lint;
 pub mod deps_source;
 pub mod det_tags;

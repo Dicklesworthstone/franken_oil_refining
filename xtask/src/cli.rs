@@ -1,6 +1,7 @@
 //! `xtask` subcommands. Exits follow plan §69.7: 0 clean; 2 refused, bad usage or unparseable input; 5 unreadable
 //! input; 8 a finding.
 
+mod commits_cmd;
 mod fsleaf_cmd;
 
 use crate::{
@@ -88,6 +89,11 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       days; above 15% warns, above 25% writes the BET-18 signal; the
                                                       M0/M1 deadlock kill record past 14 days without a close; exit 0
                                                       either way, 2 undeclared source or bad input (BD-037)
+  xtask lint commits RANGE [--root DIR] [--issues FILE] [--registry FILE]
+                                                      every commit of RANGE (as `git log` takes it) names its bead,
+                                                      BD-nnn or RC-nn, or says `no-bead: REASON`; warns of closed
+                                                      beads and of crates that the bead does not list; counts the
+                                                      lines changed by phase, as a diagnostic only (RC-13.1)
   xtask lint --list [--root DIR] [--issues FILE]      the workspace-lint roster as JSON, with each owner's status and
                                                       the one-owner check (BD-024)
   xtask lint all [--root DIR] [--gate G-WS-01] [--issues FILE] [--milestones FILE] [--gates FILE]
@@ -207,6 +213,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "refusals", ..] => lint_refusals(&args[2..]),
         ["lint", "fix-routes", ..] => lint_fix_routes(&args[2..]),
         ["lint", "wip", ..] => lint_wip(&args[2..]),
+        ["lint", "commits", ..] => commits_cmd::lint_commits(&args[2..]),
         ["lint", "--list", ..] => lint_list(&args[2..]),
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
