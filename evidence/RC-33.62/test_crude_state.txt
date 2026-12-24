@@ -1,0 +1,16 @@
+# command: cargo test -p forl-flowsheet --test crude_state
+# revision: 6c635409521f287abd5f816d60215dba39ed7eb7; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.58s
+     Running tests/crude_state.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/3b32e4ebf65dd1d0/out/crude_state-3b32e4ebf65dd1d0)
+
+running 5 tests
+test every_hour_has_the_same_rows_and_does_not_depend_on_the_others ... ok
+test every_unit_has_the_level_that_the_twin_document_gives_it ... ok
+test the_cracker_follows_the_dated_runs_of_the_plant ... ok
+test the_reactors_keep_their_size ... ok
+test what_nobody_computed_is_empty ... no pressure {"COKER.0", "COKER.1", "COKER.2", "COKER.3", "CRACKER.0", "CRACKER.1", "CRACKER.2", "CRACKER.3", "CRACKER.4", "CRACKER.5", "DIESELS.0", "GASOILS.0", "HEADER.0", "HEADER.1", "HEADER.2", "HEADER.3", "HTGAS.0", "HTSEP.0", "HTSEP.1", "KNOCKOUT.0", "KNOCKOUT.1", "NAPHTHA.0", "PSA.0", "PSA.1", "PURGE.0", "PURGE.1", "PURIFIER.0", "PURIFIER.1", "REFOIL.0", "REFSPLIT.0", "REFSPLIT.1", "TOWER.0", "TOWER.1", "TOWER.2", "TOWER.3", "TOWER.4", "TOWER.5", "TOWER.6", "TOWER.7", "TOWER/feed.steam", "TOWER/feed.steam.diesel", "TOWER/feed.steam.gas_oil", "TOWER/feed.steam.kerosene", "TOWER/pump.diesel.cold", "TOWER/pump.kerosene.cold", "TOWER/pump.naphtha.cold", "VACUUM.0", "VACUUM.1", "VACUUM.2", "VACUUM.3", "VACUUM.4", "VACUUM.5", "VACUUM/pump.heavy_gas_oil.cold", "feed.air", "feed.cracker-air", "feed.cracker-steam", "feed.crude", "feed.furnace-gas", "feed.tower-steam", "feed.vacuum-steam"}
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.53s
+

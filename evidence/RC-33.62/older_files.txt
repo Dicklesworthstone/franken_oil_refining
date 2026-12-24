@@ -1,0 +1,30 @@
+# command: python3 scripts/plant/compare_runs.py OLD/plant_before.tsv NEW/plant_after.tsv --state --within 1e-8
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "temperature", "where": "feed.furnace-gas at 18000 s", "old": 300.9999968555517, "new": 301.0000028989309, "gap": 5.508128262897261e-09, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "hydrogen_used", "where": "HYDROTREATER at 82800 s", "old": 152298.003588, "new": 152298.003501, "gap": 5.51513841951855e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "loading.H2S", "where": "ABSORBER/stage.7 at 82800 s", "old": 0.3324804909610097, "new": 0.3324804907720896, "gap": 5.486762169876702e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.H2S", "where": "REGENERATOR.1 at 82800 s", "old": 50765.882501, "new": 50765.882472, "gap": 5.486590771754809e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "net_heat", "where": "feed.furnace-gas at 82800 s", "old": 2053708662.4133153, "new": 2053708640.1186678, "gap": 5.435192329029028e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "mole_fraction.H2S", "where": "REGENERATOR/stage.1 at 82800 s", "old": 0.14297989058998123, "new": 0.1429798905100776, "gap": 5.399501931590398e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "oil.S", "where": "HTSEP.0 at 3600 s", "old": 9143.45476, "new": 9143.454731, "gap": 4.694696065199504e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.CO2", "where": "FURNACE.0 at 82800 s", "old": 151804.423465, "new": 151804.423435, "gap": 1.954913888204728e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.CH4", "where": "feed.furnace-gas at 82800 s", "old": 2496.137586, "new": 2496.13756, "gap": 1.1440864986448037e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.H2", "where": "ABSORBER.0 at 82800 s", "old": 1154950.391776, "new": 1154950.392646, "gap": 1.0465812429928981e-10, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "reflux", "where": "REGENERATOR at 82800 s", "old": 0.10848063030814176, "new": 0.10848063031694112, "gap": 8.111460995585888e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.N2", "where": "FURNACE.0 at 82800 s", "old": 724982.489624, "new": 724982.489567, "gap": 7.832965395460439e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.O2", "where": "feed.air at 82800 s", "old": 191713.064768, "new": 191713.064753, "gap": 7.795141347630067e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.H2O", "where": "FURNACE.0 at 0 s", "old": 248995.363089, "new": 248995.363125, "gap": 2.0116891776592226e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "enthalpy", "where": "HYDROTREATER.0 at 82800 s", "old": -47147727229.0, "new": -47147727221.0, "gap": 1.5693238725954978e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "heat", "where": "HYDROTREATER at 82800 s", "old": 124009986488.0, "new": 124009986495.0, "gap": 1.2008562655247706e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "mass_flow", "where": "FURNACE.0 at 82800 s", "old": 9.036678076783254, "new": 9.036678076130874, "gap": 1.072718435363589e-11, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "sulfur_in_oil", "where": "HYDROTREATER/bed@0.7 at 64800 s", "old": 0.003160947994436909, "new": 0.0031609479943396812, "gap": 7.255804580655054e-12, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "oil.H", "where": "HTSEP.0 at 3600 s", "old": 19119351.987999, "new": 19119351.988115, "gap": 6.055146445955941e-12, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "gas_share", "where": "HYDROTREATER.0 at 82800 s", "old": 0.028292117424569274, "new": 0.02829211742958937, "gap": 5.02009545044757e-12, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "amount.C2H6", "where": "feed.furnace-gas at 61200 s", "old": 33.913171, "new": 33.913172, "gap": 3.876909408776642e-12, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "liquid_amount", "where": "STABILIZER/stage.17 at 82800 s", "old": 2685881.4663742417, "new": 2685881.4663770543, "gap": 9.84929062166271e-13, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "gas_amount", "where": "STABILIZER/stage.18 at 82800 s", "old": 1277150.215729704, "new": 1277150.2157325223, "gap": 2.559849606210925e-13, "ok": true}
+{"ts": "2026-12-24T23:26:33+00:00", "quantity": "all of them", "numbers": 62760, "moved": 8199, "same_text": true, "values_only_in_one": 0, "ok": true}
+# exit: 0
+b5cbe8c12739f97967dffcf88927a35715696803105351b1c350c5771d2ff7a1  tower_before.tsv
+b5cbe8c12739f97967dffcf88927a35715696803105351b1c350c5771d2ff7a1  tower_after.tsv
+58bb15df4489a37a5912a09587d4051176309fed07119530066438bb9e2b2711  plant_before.tsv
+715a7d1f0745355fd2661e77bfc981ee9f81155e46650d99afc5cab0279790e6  plant_after.tsv

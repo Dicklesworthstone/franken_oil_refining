@@ -1,0 +1,12 @@
+# command: cargo test -p forl-flowsheet --lib light_column
+# revision: 3c48db3914e95c6fe6ccfc386729f65a1ac26ad4; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 5.18s
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/b48eae415b0a66b2/out/forl_flowsheet-b48eae415b0a66b2)
+
+running 2 tests
+test light_column::mixing::tests::after_forgetting_it_goes_on_from_the_last_result ... ok
+test light_column::mixing::tests::three_numbers_end_after_four_rounds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+

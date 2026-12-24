@@ -1,0 +1,36 @@
+# Four faults planted one after the other. The tests that guard against them must fail.
+# revision: 6c635409521f287abd5f816d60215dba39ed7eb7 with the change shown; host: x86_64-unknown-linux-gnu
+== the removed share is counted in billionths
+-        1_000_000_000_000_000,
++        1_000_000_000,
+the bed's hydrogen moves by at most 75 µmol when 10 mmol less come in, and the share 7.7e-14 off a line
+thread 'the_bed_takes_hydrogen_without_steps' (2920473) panicked at crates/forl-flowsheet/tests/crude_refinery.rs:300:5:
+test the_bed_takes_hydrogen_without_steps ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 34.97s
+error: test failed, to rerun pass `-p forl-flowsheet --test crude_refinery`
+== the outlet is looked for with whole joules
+-                warmed.unrounded_j,
++                held as f64,
+the bed's hydrogen moves by at most 9 µmol when 10 mmol less come in, and the share 9.4e-12 off a line
+thread 'the_bed_takes_hydrogen_without_steps' (2947425) panicked at crates/forl-flowsheet/tests/crude_refinery.rs:301:5:
+test the_bed_takes_hydrogen_without_steps ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 53.21s
+error: test failed, to rerun pass `-p forl-flowsheet --test crude_refinery`
+== a circle is only left halfway back
+-                aside = match circles % 2 {
++                aside = match circles % 2 + 1 {
+test stepping_back::a_loop_that_circles_on_one_side_of_its_answer_comes_in_from_the_other ... FAILED
+thread 'stepping_back::a_loop_that_circles_on_one_side_of_its_answer_comes_in_from_the_other' (2990073) panicked at crates/forl-flowsheet/tests/bd_120_graph/stepping_back.rs:236:35:
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 57 filtered out; finished in 0.26s
+error: test failed, to rerun pass `-p forl-flowsheet --test bd_120_graph`
+== remembered guesses stay after a refusal
+-                    marks = Marks::new(&tears);
++                    let _ = &marks;
+test gross_utilities::interval_evaluation_and_error_mapping_preserve_gross_services ... ok
+test gross_utilities::legacy_net_projection_handles_signed_extremes_and_error_adapters ... ok
+test native_kernel_error_is_preserved_and_can_relay_its_code ... ok
+test stepping_back::an_answer_outside_the_range_keeps_the_units_own_refusal ... FAILED
+thread 'stepping_back::an_answer_outside_the_range_keeps_the_units_own_refusal' (3002500) panicked at crates/forl-flowsheet/tests/bd_120_graph/stepping_back.rs:186:5:
+assertion `left == right` failed
+test result: FAILED. 63 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+error: test failed, to rerun pass `-p forl-flowsheet --test bd_120_graph`

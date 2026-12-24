@@ -1,0 +1,77 @@
+# command: cargo test -p forl-flowsheet --test bd_120_graph
+# revision: 6c635409521f287abd5f816d60215dba39ed7eb7; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.26s
+     Running tests/bd_120_graph.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/495d0cc6c39fc4f2/out/bd_120_graph-495d0cc6c39fc4f2)
+
+running 64 tests
+test batch_accumulator::collection_and_sealed_residence_follow_real_edges_across_arbitrary_intermediate_events ... ok
+test batch_accumulator::missing_crossed_edges_and_bad_opening_energy_refuse_without_advancing ... ok
+test batch_accumulator::phase_period_and_extreme_signed_clock_values_have_unambiguous_edges_and_pins ... ok
+test closing_holdup_is_published_once_after_recycle_trials ... ok
+test connected_energy_reference_and_empty_material_are_checked_before_evaluation ... ok
+test envelopes::cold_recycle_guesses_do_not_trigger_a_physical_floor_before_convergence ... ok
+test envelopes::floor_changes_are_bound_into_successful_receipts ... ok
+test envelopes::floor_sets_are_canonical_idempotent_and_do_not_rebind_reaction_cards ... ok
+test envelopes::floor_uses_exact_signed_carries_salts_and_ash_at_the_equality_boundary ... ok
+test envelopes::forty_percent_charge_is_unstable_and_utility_flow_cannot_mask_it ... ok
+test envelopes::malformed_or_impossible_floor_sets_refuse_before_running ... ok
+test envelopes::zero_feed_does_not_silently_mean_a_running_unit_has_shut_down ... ok
+test exact_feed_tear_and_kernel_rosters_are_required ... ok
+test graph_and_receipts_are_independent_of_node_and_link_insertion_order ... ok
+test graph_refuses_unowned_duplicate_out_of_range_and_unbroken_cycle_ports ... ok
+test gross_utilities::forged_service_totals_refuse_even_without_capacity_passports ... ok
+test gross_utilities::gross_rate_capacity_refusal_preserves_the_accepted_sequence ... ok
+test gross_utilities::gross_services_are_receipted_when_no_passport_constrains_them ... ok
+test gross_utilities::interval_evaluation_and_error_mapping_preserve_gross_services ... ok
+test gross_utilities::legacy_net_projection_handles_signed_extremes_and_error_adapters ... ok
+test gross_utilities::shaft_import_and_export_do_not_cancel_inside_one_unit ... ok
+test gross_utilities::simultaneous_heating_and_cooling_each_bind_at_zero_net_duty ... ok
+test gross_utilities::unsigned_unit_demands_sum_in_i128_without_net_cancellation ... ok
+test native_kernel_error_is_preserved_and_can_relay_its_code ... ok
+test nonconvergence_and_budget_exhaustion_return_no_partial_state ... ok
+test offsite_capacity_binds_on_gross_inlet_mass ... ok
+test outlet_cannot_be_duplicated_as_both_internal_stream_and_product ... ok
+test rates::canonical_rate_pins_survive_other_builders_and_changed_rates_cannot_enter_sequence ... ok
+test rates::feed_rate_ceiling_and_floor_use_actual_interval_and_preserve_absolute_caps ... ok
+test rates::full_time_axis_does_not_overflow_absolute_products_or_span ... ok
+test rates::integer_allowance_telescopes_across_odd_negative_and_reordered_intervals ... ok
+test rates::malformed_rate_groups_and_cross_builder_passport_collisions_refuse ... ok
+test rates::missing_invalid_and_overflowing_intervals_refuse_before_work ... ok
+test rates::sequence_shares_one_pinned_allowance_across_unequal_event_boundaries ... ok
+test rates::shared_rate_sums_real_unit_duties ... ok
+test rates::split_interval_cannot_reuse_full_period_heat_and_failed_state_stays_accepted ... ok
+test rates::zero_demand_receipts_bind_all_allowances_and_interval_endpoints ... ok
+test recycle_closes_every_atom_species_trace_carry_and_signed_joule ... ok
+test stepping_back::a_circle_without_an_answer_stays_unsettled ... ok
+test stepping_back::a_loop_that_circles_on_one_side_of_its_answer_comes_in_from_the_other ... 106 passes, 1 back; from above 73 passes
+ok
+test stepping_back::a_refused_guess_is_not_a_refused_answer ... ok
+test stepping_back::a_refused_opening_guess_is_final ... ok
+test stepping_back::an_answer_outside_the_range_keeps_the_units_own_refusal ... 30 and 2694 evaluations
+ok
+test stepping_back::an_unused_retreat_changes_nothing ... ok
+test stepping_back::guesses_that_go_round_in_a_circle_are_taken_out_of_it ... 23 passes, 2 back
+ok
+test tears::acyclic_parallel_paths_are_not_mistaken_for_recycles ... ok
+test tears::automatic_selection_keeps_all_graph_validation_and_strict_constructor ... ok
+test tears::automatic_tears_and_graph_identity_ignore_input_order ... ok
+test tears::automatic_tears_break_overlapping_cycles_and_disconnected_self_loop ... ok
+test tears::automatically_cut_material_recycle_closes_and_replays_like_explicit_graph ... ok
+test tears::explicit_tears_are_preserved_and_only_unbroken_cycles_get_new_cuts ... ok
+test tears::long_recycle_uses_an_iterative_walk ... ok
+test undeclared_parameter_swaps_refuse_and_explicit_repin_keeps_topology ... ok
+test unit_audit_catches_material_created_by_a_kernel ... ok
+test utilities::cooling_cannot_satisfy_a_heating_capacity_or_cancel_its_demand ... ok
+test utilities::every_capacity_parameter_is_bound_into_complete_receipts ... ok
+test utilities::individually_balanced_heaters_can_overdraw_one_shared_utility ... ok
+test utilities::malformed_capacity_rosters_refuse_configuration ... ok
+test utilities::numerical_recycle_warmup_is_not_a_physical_utility_overload ... ok
+test utilities::shaft_import_export_are_separate_and_minimum_signed_value_is_safe ... ok
+test utilities::shared_capacity_identity_is_canonical_and_composes_with_feed_floors ... ok
+test utilities::shared_demands_widen_to_i128_before_summing ... ok
+test utilities::validated_boundary_projection_excludes_internal_recycles ... ok
+test utilities::zero_availability_is_an_outage_and_membership_is_explicit ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+

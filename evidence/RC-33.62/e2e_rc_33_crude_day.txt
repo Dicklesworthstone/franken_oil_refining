@@ -1,0 +1,62 @@
+# command: scripts/e2e/rc_33_crude_day.sh OUT
+# revision: 6c635409521f287abd5f816d60215dba39ed7eb7; host: x86_64-unknown-linux-gnu
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-math v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-obs v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling smallvec v1.16.6
+   Compiling fs-qty v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling fs-evidence v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-emissions v0.0.0 (./crates/forl-emissions)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling fs-ivl v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-matdb v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-thermochem v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `release` profile [optimized] target(s) in 43.58s
+rows      ok      {'rows': 167232, 'quantities': 118}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 6968, 'empty_values': 74}
+origins   ok      {'figure': 133, 'invented': 1708, 'none': 74, 'model': 5048, 'table': 5}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 2136}
+runs      ok      {'compared': 120, 'runs': 24}
+streams   ok      {'streams': 77}
+elements  ok      {'balances': 5040}
+energy    ok      {'balances': 720}
+mass      ok      {'largest_relative_gap': 3.7291865843864375e-16}
+places    ok      {'ends': 144}
+trays     ok      {'balances': 4128, 'largest_gap': 2.551254406523734e-14}
+density   ok      {'balances': 1728, 'largest_gap': 4.440892098500626e-16}
+layers    ok      {'balances': 1320, 'largest_gap': 9.770165925504153e-13}
+heats     ok      {'balances': 48, 'largest_gap': 0.0013791674277052128}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'elements', 'found': ['elements']}
+self-test ok      {'fault': 'energy', 'found': ['energy']}
+self-test ok      {'fault': 'mass', 'found': ['mass']}
+self-test ok      {'fault': 'places', 'found': ['places']}
+self-test ok      {'fault': 'trays', 'found': ['trays']}
+self-test ok      {'fault': 'density', 'found': ['density']}
+self-test ok      {'fault': 'layers', 'found': ['layers']}
+self-test ok      {'fault': 'heats', 'found': ['heats']}
+self-test ok      {'fault': 'runs', 'found': ['runs']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+digest    ok      {'sha256': 'da6d8a62dcd86603216236894c1a07ae3a8e5ec5a504afae966c211650ef6522', 'bytes': 13518413}
+# exit: 0

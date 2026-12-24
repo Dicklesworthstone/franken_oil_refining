@@ -1,0 +1,4 @@
+# command: time $CARGO_TARGET_DIR/release/examples/crude_state
+# revision: 6c635409521f287abd5f816d60215dba39ed7eb7; host: x86_64-unknown-linux-gnu; load 43.14
+90.254 s from start to end, 1110.343 s of processor
+da6d8a62dcd86603216236894c1a07ae3a8e5ec5a504afae966c211650ef6522  13518413 bytes

@@ -1,0 +1,20 @@
+# command: python3 scripts/plant/compare_runs.py OLD/old_crude_refinery_1.err NEW/new_crude_refinery_1.err --seconds --within 0.75 --units SITE
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "SITE seconds", "old": 68.077504607, "new": 35.438936945, "gap": 0.5205675083066431, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "all of them", "old": 1.0, "new": 0.5205675083066431, "gap": 0.5205675083066431, "ok": true}
+# exit: 0
+# command: python3 scripts/plant/compare_runs.py OLD/old_crude_refinery_1.err NEW/new_crude_refinery_1.err --seconds --within 0.5 --units DEHEXANIZER STABILIZER SPLITTER
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "DEHEXANIZER seconds", "old": 18.451998493, "new": 9.031665932, "gap": 0.4894681698259555, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "STABILIZER seconds", "old": 23.063357884, "new": 1.203286891, "gap": 0.0521731005975834, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "SPLITTER seconds", "old": 0.487314336, "new": 0.244281216, "gap": 0.5012805861717969, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "all of them", "old": 1.0, "new": 0.2494897077046254, "gap": 0.2494897077046254, "ok": true}
+# exit: 0
+# command: python3 scripts/plant/compare_runs.py OLD/old_crude_refinery_2.err NEW/new_crude_refinery_2.err --seconds --within 0.75 --units SITE
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "SITE seconds", "old": 73.141876755, "new": 36.069520797, "gap": 0.4931445896284618, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "all of them", "old": 1.0, "new": 0.4931445896284618, "gap": 0.4931445896284618, "ok": true}
+# exit: 0
+# command: python3 scripts/plant/compare_runs.py OLD/old_crude_refinery_2.err NEW/new_crude_refinery_2.err --seconds --within 0.5 --units DEHEXANIZER STABILIZER SPLITTER
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "DEHEXANIZER seconds", "old": 20.278425496, "new": 9.049678649, "gap": 0.4462712674997911, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "STABILIZER seconds", "old": 25.117235833, "new": 1.192442083, "gap": 0.047475052228212286, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "SPLITTER seconds", "old": 0.483954768, "new": 0.214181686, "gap": 0.4425655043861455, "ok": true}
+{"ts": "2026-12-24T23:24:48+00:00", "quantity": "all of them", "old": 1.0, "new": 0.22790736513341756, "gap": 0.22790736513341756, "ok": true}
+# exit: 0

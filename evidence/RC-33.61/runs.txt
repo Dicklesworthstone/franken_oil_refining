@@ -1,0 +1,13 @@
+# old: 82c2b7df3b55c53e22ffb2e96601016482be81ec; new: 3c48db3914e95c6fe6ccfc386729f65a1ac26ad4; host: x86_64-unknown-linux-gnu
+old_light_column_1 rc=0 1.101407116 s, load 72.09
+new_light_column_1 rc=0 .239411886 s, load 70.96
+old_published_refinery_1 rc=0 88.304488583 s, load 68.93
+new_published_refinery_1 rc=0 36.924731246 s, load 81.81
+old_crude_refinery_1 rc=0 110.251546076 s, load 70.68
+new_crude_refinery_1 rc=0 46.091650956 s, load 86.26
+old_light_column_2 rc=0 1.126278855 s, load 86.26
+new_light_column_2 rc=0 .264121016 s, load 86.26
+old_published_refinery_2 rc=0 88.984868556 s, load 199.28
+new_published_refinery_2 rc=0 36.569739859 s, load 137.38
+old_crude_refinery_2 rc=0 119.199759195 s, load 97.95
+new_crude_refinery_2 rc=0 46.759566105 s, load 89.92
