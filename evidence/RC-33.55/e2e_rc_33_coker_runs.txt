@@ -1,0 +1,48 @@
+# command: scripts/e2e/rc_33_coker_runs.sh OUT
+# revision: 7d3541a08c1a6c7f907979f5d50b4a3fca26a1a2; host: x86_64-unknown-linux-gnu
+1 second  ok
+    88 numbers, at most 0.0e+00 apart
+2 test    ok
+    running 6 tests
+    test shares_add_up_and_other_settings_are_refused ... ok
+    test the_posted_forecast ... ok
+    test the_report_mislabels_a_letter ... ok
+    test the_runs ... verdict yields holds: coke -2.89 and -3.54, liquid +2.18 and +3.56, gas +0.71 and -0.01 wt% of the feed, 2.54 together; allowed 3
+    verdict coke_sulfur holds: 5.43 and 4.11 wt% where 6.1 and 4.1 were measured, -11.0 and +0.1 in 100, 7.8 together; allowed 15. Not blind
+    verdict liquid_sulfur fails: 51.7 and 51.7 in 100 of the sulfur where 32.3 and 32.7 were measured, 19.2 apart; allowed 5
+    verdict rivals holds: Gary and Handwerk's rule misses the yields by 3.77. The feed's own content of sulfur in every product misses the coke's by 26.0 in 100 and the liquids' share by 32.4
+    also copy: the authors' own refinery with the nearest carbon residue misses the yields by 1.78
+    ok
+    verdict second_calculation holds: 88 numbers, at most 0.000000 apart; allowed 0.01
+    ok
+    test what_else_the_patent_says ... also a pressure read as absolute: coke 24.03, liquid 68.38, gas 7.59 wt%
+    also a gasoline: 16.01 wt% where 14.31 was measured
+    also b pressure read as absolute: coke 23.60, liquid 68.88, gas 7.52 wt%
+    also b gasoline: 16.11 wt% where 13.01 was measured
+    also a measured: sulfur in coke 41.1, liquid 32.3, gas 26.6 in 100; the liquid holds 0.52 of the feed's content, gasoline 0.13, diesel 0.90 and gas oil 1.67 of the liquid's
+    also b measured: sulfur in coke 37.4, liquid 32.7, gas 29.9 in 100; the liquid holds 0.53 of the feed's content, gasoline 0.19, diesel 0.90 and gas oil 1.53 of the liquid's
+    also oil-a measured: sulfur in coke 22.1, liquid 40.3, gas 37.6 in 100; the liquid holds 0.54 of the feed's content, gasoline 0.12, diesel 0.83 and gas oil 1.60 of the liquid's
+    also oil-b measured: sulfur in coke 21.2, liquid 31.4, gas 47.5 in 100; the liquid holds 0.43 of the feed's content, gasoline 0.11, diesel 0.74 and gas oil 1.47 of the liquid's
+    ok
+    test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.93s
+    coker/us-6673234-a coke_yield: 26.07383, measured 28.9600, second calculation 26.07383
+    coker/us-6673234-a liquid_yield: 64.68923, measured 62.5100, second calculation 64.68923
+    coker/us-6673234-a gas_yield: 9.23693, measured 8.5300, second calculation 9.23693
+    coker/us-6673234-a gasoline_yield: 16.00806, measured 14.3100, second calculation 16.00806
+    coker/us-6673234-a coke_share: 32.90176, measured 41.0828, second calculation 32.90176
+    coker/us-6673234-a liquid_share: 51.71642, measured 32.3100, second calculation 51.71642
+    coker/us-6673234-a gas_share: 15.38182, measured 26.6072, second calculation 15.38182
+    coker/us-6673234-a coke_sulfur: 5.42604, measured 6.1000, second calculation 5.42604
+    coker/us-6673234-a liquid_sulfur: 3.43768, measured 2.2226, second calculation 3.43768
+    coker/us-6673234-a gas_sulfur: 7.16058, measured 13.4128, second calculation 7.16058
+    coker/us-6673234-b coke_yield: 25.64582, measured 29.1900, second calculation 25.64581
+    coker/us-6673234-b liquid_yield: 65.18814, measured 61.6300, second calculation 65.18814
+    coker/us-6673234-b gas_yield: 9.16604, measured 9.1800, second calculation 9.16604
+    coker/us-6673234-b gasoline_yield: 16.10775, measured 13.0100, second calculation 16.10775
+    coker/us-6673234-b coke_share: 32.90176, measured 37.3997, second calculation 32.90176
+    coker/us-6673234-b liquid_share: 51.71642, measured 32.6880, second calculation 51.71642
+    coker/us-6673234-b gas_share: 15.38182, measured 29.9123, second calculation 15.38182
+    coker/us-6673234-b coke_sulfur: 4.10537, measured 4.1000, second calculation 4.10537
+    coker/us-6673234-b liquid_sulfur: 2.53869, measured 1.6973, second calculation 2.53869
+    coker/us-6673234-b gas_sulfur: 5.37002, measured 10.4269, second calculation 5.37002
+# exit: 0
