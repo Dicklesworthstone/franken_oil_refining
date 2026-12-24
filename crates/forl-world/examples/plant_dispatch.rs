@@ -8,10 +8,12 @@
 #[path = "../../forl-flowsheet/examples/l0_conversion/material.rs"]
 mod material;
 
+use forl_balance::IntegerApportioner;
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::network::batch_accumulator::{BatchAccumulator, BatchCycle, BatchError, CycleError};
 use forl_flowsheet::network::caloric::{CaloricError, CaloricPhase};
 use forl_flowsheet::network::l0::{L0KernelError, L0Operation, L0PhaseAssignment, L0VectorKernel};
+use forl_flowsheet::network::thermal::{PtFlashSettings, ThermalFlashKernel, ThermalFlashModel, ThermalKernelError};
 use forl_flowsheet::network::*;
 use forl_flowsheet::{
     CapacityRate, FlowsheetGraph, FlowsheetSequence, FlowsheetState, GraphSpec, Link, Port,
@@ -21,7 +23,9 @@ use forl_tankage::{
     DrawFraction, MassEnvelope, OriginPolicy, SegClassId, SegregationRegistry, TankContents,
     TankFarm, TankId, TankSeed, TankService, TankSpec,
 };
+use forl_thermo_bridge::vapor_pressure::LeeKeslerCard;
 use forl_unitops::cdu::{CutCard, CutError, Draw, FeedAccount};
+use forl_unitops::separation::{FlashBinding, FlashConditions, PhaseOutlet};
 use forl_world::{
     IntervalOperation, OperatingTransition, OperatingTransitionError, OperatingTransitionReceipt,
     OperationalState, ProductDestination, ProductRoute, SettlementContext, SettlementError,
@@ -88,6 +92,7 @@ pub enum ExampleError {
     NonGasAccumulator,
     Reactor(L0KernelError),
     Cut(CutError),
+    Drum(ThermalKernelError),
     Caloric(CaloricError),
     Network(NetworkKernelError),
     Inventory(InventoryError),
@@ -105,6 +110,7 @@ impl ExampleError {
             Self::Overflow | Self::Inventory(InventoryError::Overflow) => Some(102),
             Self::Reference(_) => Some(924),
             Self::Reactor(e) => e.refusal_code(),
+            Self::Drum(e) => e.refusal_code(),
             Self::Caloric(e) => e.refusal_code(),
             Self::Network(e) => e.refusal_code(),
             Self::BufferStateMismatch => Some(103),
@@ -175,6 +181,12 @@ pub fn load_opening(
     control: Controls,
     opening: Opening,
 ) -> OperationalState<'_> {
+    open_plant(&StandingPlant::new(m, control), limits, opening)
+}
+
+/// The stocks with which `plant` starts.
+pub fn open_plant<'a>(plant: &StandingPlant<'a>, limits: StorageLimits, opening: Opening) -> OperationalState<'a> {
+    let (m, control) = (plant.materials(), plant.controls());
     let empty = StreamInventory::new(&m.layout, [], []).unwrap();
     let initial = [
         opening.feed,
@@ -193,9 +205,11 @@ pub fn load_opening(
             .collect::<Vec<_>>(),
     )
     .unwrap();
+    // A larger plant than the toy starts with full tanks.
+    let holds = |stock: &StreamInventory| u128::try_from(m.weights.mass_fg(&stock.elements(&m.layout).unwrap()).unwrap()).unwrap();
     let capacities = [
-        4000 * FG_PER_GRAM,
-        1000 * FG_PER_GRAM,
+        holds(&initial[0]).max(4000 * FG_PER_GRAM),
+        holds(&initial[1]).max(1000 * FG_PER_GRAM),
         limits.product_capacity_fg,
         limits.residue_capacity_fg,
     ];
@@ -254,7 +268,7 @@ pub fn load_opening(
         )]),
         tears: BTreeMap::new(),
     };
-    with_plant(m, control, |graph, _| {
+    plant.with(|graph, _| {
         let sequence =
             FlowsheetSequence::new(graph, &m.layout, &m.weights, SimTimeNs(0), process, 0)
                 .map_err(SettlementError::Sequence)?;
@@ -286,7 +300,7 @@ fn cut_error(error: CutError) -> ExampleError {
     }
 }
 
-struct Meter(u64);
+pub struct Meter(pub u64);
 impl WorkMeter for Meter {
     fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
         self.0 = self.0.checked_sub(units.0).ok_or(Stop::Budget)?;
@@ -331,10 +345,12 @@ pub fn settle(
     settle_edited(state, m, start, end, fraction, control, |_| {})
 }
 
+pub type Kernel<'a> = Box<dyn UnitKernel<Error = ExampleError> + 'a>;
+
 /// The kernels and the graph for one set of controls.
 struct Built<'a> {
     graph: FlowsheetGraph,
-    kernels: BTreeMap<UnitId, Box<dyn UnitKernel<Error = ExampleError> + 'a>>,
+    kernels: BTreeMap<UnitId, Kernel<'a>>,
 }
 
 impl Built<'_> {
@@ -354,12 +370,193 @@ impl Built<'_> {
     }
 }
 
+/// Further units behind the separator, one after the other: a larger plant than the toy (RC-12.2). Each sends its side product to a tank of its own,
+/// `idle_tank(n)` for the n-th, and the rest on to the next. What the last one of a row leaves goes where the separator's product went.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Tail {
+    /// The separator shares the further cuts evenly among naphtha, diesel and residue, and the units stand behind the three in turn. Otherwise all
+    /// further cuts are residue, and every unit stands behind it.
+    pub three_rows: bool,
+    /// Cut a tenth off every account. Rung L0.
+    pub splitters: usize,
+    /// Boil off what is light enough, each one hotter than the one before. Rung L1: a phase equilibrium of all the cuts.
+    pub drums: usize,
+}
+
+/// A drum's liquid leaves at its first outlet and its vapour at the second. The splitters have the same order.
+const REST: usize = 0;
+const SIDE: usize = 1;
+
+impl Tail {
+    fn units(self) -> impl Iterator<Item = UnitId> {
+        let named = |kind: &'static str| move |n| UnitId::parse(&format!("plant-dispatch/{kind}-{}", n + 1)).unwrap();
+        (0..self.splitters).map(named("SPLIT")).chain((0..self.drums).map(named("DRUM")))
+    }
+
+    /// The draws of the separator that get further cuts, from the lightest to the heaviest.
+    fn draws(self) -> &'static [Draw] {
+        if self.three_rows { &[Draw::Naphtha, Draw::Diesel, Draw::AtmosphericResidue] } else { &[Draw::AtmosphericResidue] }
+    }
+
+    /// The draw that a further cut leaves the separator with.
+    fn draw(self, m: &Materials, cut: ComponentIx) -> Draw {
+        let cuts: Vec<_> = m.extra_cuts().collect();
+        let place = cuts.iter().position(|&known| known == cut).unwrap();
+        self.draws()[place * self.draws().len() / cuts.len()]
+    }
+
+    /// The units behind the `row`-th of these draws, in the order of the flow.
+    fn row(self, row: usize) -> impl Iterator<Item = UnitId> {
+        self.units().skip(row).step_by(self.draws().len())
+    }
+
+    /// Every product of the plant and where it goes.
+    fn products(self) -> Vec<(Port, ProductDestination)> {
+        let to = |tank, segregation| ProductDestination::Tank { tank, segregation: class(segregation) };
+        let mut products: Vec<_> = (0..7)
+            .filter(|&index| index != Draw::OffGas as usize)
+            .map(|index| {
+                let row = self.draws().iter().position(|&draw| draw as usize == index);
+                let last = row.and_then(|row| self.row(row).last()).map_or(port("CUT", index), |unit| Port::new(unit, REST));
+                let place = if [Draw::Naphtha as usize, Draw::Diesel as usize].contains(&index) {
+                    to(tank(3), "products")
+                } else if index == Draw::AtmosphericResidue as usize {
+                    to(tank(4), "residue")
+                } else {
+                    ProductDestination::Export
+                };
+                (last, place)
+            })
+            .collect();
+        products.push((port("BUFFER", 0), ProductDestination::Export));
+        products.extend(self.units().enumerate().map(|(n, unit)| (Port::new(unit, SIDE), to(idle_tank(n), "feed"))));
+        products
+    }
+
+    /// Each draw goes through every unit of its row in turn.
+    fn links(self) -> Vec<Link> {
+        let mut links = Vec::new();
+        for (row, &draw) in self.draws().iter().enumerate() {
+            let mut from = port("CUT", draw as usize);
+            for unit in self.row(row) {
+                let outlet = std::mem::replace(&mut from, Port::new(unit.clone(), REST));
+                links.push(Link { outlet, inlet: Port::new(unit, 0), tear: false });
+            }
+        }
+        links
+    }
+
+    /// The temperature of the `n`-th drum: the mean boiling point of the molecules in its row, where a mixture always has two phases, and 2 K more
+    /// for each drum before it.
+    fn drum_k(self, m: &Materials, n: usize) -> f64 {
+        let rows = self.draws().len();
+        let draw = self.draws()[(self.splitters + n) % rows];
+        let further: Vec<_> = m.extra_cuts().filter(|&cut| self.draw(m, cut) == draw).collect();
+        let row = made_up_cuts(m).into_iter().filter(|(cut, ..)| further.contains(cut));
+        let [moles, sum] = row.fold([0.0; 2], |[moles, sum], (_, boils_k, along)| {
+            let share = 1.0 / molar_mass_fg_per_nmol(along) as f64;
+            [moles + share, sum + share * boils_k]
+        });
+        sum / moles + 2.0 * (n / rows) as f64
+    }
+}
+
+/// Synthetic like all chemistry here: boiling points and molar masses that rise evenly from the first cut to the last. Each cut comes with its
+/// boiling point in kelvins and its place between 0 and 1. No drum gets so hot that it leaves the range of the heat model.
+fn made_up_cuts(m: &Materials) -> Vec<(ComponentIx, f64, f64)> {
+    // The toy's three cuts are the lightest of each third, so each boils like the further cuts of its row.
+    let mut cuts: Vec<_> = m.extra_cuts().collect();
+    let third = cuts.len() / 3;
+    for (place, cut) in [(2 * third, HEAVY), (third, DISTILLATE), (0, NAPHTHA)] {
+        cuts.insert(place, cut);
+    }
+    let along = |k| k as f64 / cuts.len() as f64;
+    cuts.iter().enumerate().map(|(k, &cut)| (cut, 450.0 + 230.0 * along(k), along(k))).collect()
+}
+
+fn molar_mass_fg_per_nmol(along: f64) -> u64 {
+    120_000_000 + (480_000_000.0 * along) as u64
+}
+
+fn boiling(m: &Materials) -> BTreeMap<ComponentIx, FlashBinding> {
+    let mut bindings: BTreeMap<_, _> = made_up_cuts(m)
+        .into_iter()
+        .map(|(cut, boils_k, along)| {
+            let pressure =
+                LeeKeslerCard::from_normal_boiling_point(1.35 * boils_k, 2_500_000.0, boils_k, 440.0, 1.34 * boils_k).unwrap();
+            (cut, FlashBinding::Attributed { pressure, molar_mass_fg_per_nmol: molar_mass_fg_per_nmol(along) })
+        })
+        .collect();
+    bindings.extend([H2, N2].map(|gas| (gas, FlashBinding::Bypass(PhaseOutlet::Vapor))));
+    bindings
+}
+
+fn drum(m: &Materials, temperature_k: f64) -> Result<ThermalFlashKernel<'_>, ThermalKernelError> {
+    ThermalFlashKernel::pt(
+        m.card("card:drum:l1:plant-dispatch@0.1.0"),
+        &m.layout,
+        ThermalFlashModel {
+            weights: &m.weights,
+            caloric: &m.caloric,
+            bindings: boiling(m),
+            free_traces: [TraceAccount::SodiumChloride, TraceAccount::Mercury].map(|trace| (trace, PhaseOutlet::Liquid)).into(),
+        },
+        PtFlashSettings {
+            conditions: FlashConditions {
+                temperature_k,
+                pressure_pa: 100_000.0,
+                beta_tolerance: 1e-12,
+                iterations: 48,
+                recovery_denominator: 1_000_000,
+            },
+            minimum_heat_into_unit_j: i64::MIN / 4,
+            maximum_heat_into_unit_j: i64::MAX / 4,
+        },
+    )
+}
+
+fn splitter(m: &Materials) -> Result<impl UnitKernel<Error = ExampleError> + '_, SettlementError<ExampleError>> {
+    // The recipients are the two outlets by number.
+    let shares = [(REST, 9), (SIDE, 1)].map(|(outlet, weight)| RecipientWeight { component: ComponentIx(outlet as u32), weight });
+    let spec = KernelSpec {
+        card: m.card("card:splitter:l0:plant-dispatch@0.1.0"),
+        rung: Rung::L0,
+        inlet_count: 1,
+        outlet_count: 2,
+        holdup_count: 0,
+        sink_count: 0,
+    };
+    FnKernel::new(spec, move |_: &ComponentLayout, inputs: &[ProcessStream], opening: &[ProcessHoldup]| {
+        if inputs.len() != 1 || !opening.is_empty() {
+            return Err(ExampleError::InvalidOperation);
+        }
+        let parts = inputs[0].inventory.split(&IntegerApportioner, &shares).map_err(|e| ExampleError::Network(NetworkKernelError::Split(e)))?;
+        let mut output = KernelOutput::transfer(Vec::with_capacity(2));
+        output.apportionment_receipts = parts.receipts;
+        let flow = |stream: &ProcessStream| stream.flow_enthalpy_on(m.reference).map(i128::from).map_err(ExampleError::Reference);
+        let mut heat = -flow(&inputs[0])?;
+        for (_, inventory) in parts.children {
+            let enthalpy = m
+                .caloric
+                .evaluate(&m.layout, &inventory, &m.weights, TEMPERATURE_K, PRESSURE_PA, CaloricPhase::Liquid)
+                .map_err(ExampleError::Caloric)?
+                .enthalpy;
+            output.outlets.push(ProcessStream { inventory, enthalpy });
+            heat += flow(&output.outlets[output.outlets.len() - 1])?;
+        }
+        output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ExampleError::Overflow)?;
+        Ok(output)
+    })
+    .map_err(|e| failure("SPLIT", ExampleError::Network(e)))
+}
+
 /// Controls and the plant built for them (RC-18.1). It is built once, however many hours it runs. Both are private and change together,
 /// so the plant always is the one that the controls describe. Controls that no plant can follow are refused when the plant is used.
 #[derive(Clone)]
 pub struct StandingPlant<'a> {
     m: &'a Materials,
     controls: Controls,
+    tail: Tail,
     charge_model: Digest32,
     built: Option<Arc<Built<'a>>>,
 }
@@ -372,13 +569,28 @@ impl<'a> StandingPlant<'a> {
     /// `name` is the caller's name for the model that gives a charge its heat. The records of an interval carry its digest.
     pub fn with_charge_model(m: &'a Materials, controls: Controls, name: &'static str) -> Self {
         let charge_model = Digest32::of(name, &m.caloric.identity_bytes());
-        Self { m, controls, charge_model, built: build(m, controls).ok().map(Arc::new) }
+        Self::built(m, controls, Tail::default(), charge_model)
+    }
+
+    fn built(m: &'a Materials, controls: Controls, tail: Tail, charge_model: Digest32) -> Self {
+        Self { m, controls, tail, charge_model, built: build(m, controls, tail).ok().map(Arc::new) }
     }
 
     /// The same plant under other controls.
     pub fn under(&self, controls: Controls) -> Self {
-        let m = self.m;
-        Self { m, controls, charge_model: self.charge_model, built: build(m, controls).ok().map(Arc::new) }
+        Self::built(self.m, controls, self.tail, self.charge_model)
+    }
+
+    /// The same plant with these units behind the residue.
+    pub fn with_tail(&self, tail: Tail) -> Self {
+        Self::built(self.m, self.controls, tail, self.charge_model)
+    }
+
+    /// The same plant with every kernel inside another, for a measurement.
+    pub fn wrapping(&self, mut wrap: impl FnMut(&UnitId, Kernel<'a>) -> Kernel<'a>) -> Self {
+        let mut built = build(self.m, self.controls, self.tail).unwrap();
+        built.kernels = built.kernels.into_iter().map(|(id, kernel)| (id.clone(), wrap(&id, kernel))).collect();
+        Self { built: Some(Arc::new(built)), ..self.clone() }
     }
 
     pub fn charge_model(&self) -> Digest32 {
@@ -402,7 +614,7 @@ impl<'a> StandingPlant<'a> {
     ) -> Result<T, SettlementError<ExampleError>> {
         match &self.built {
             Some(built) => built.apply(apply),
-            None => with_plant(self.m, self.controls, apply),
+            None => build(self.m, self.controls, self.tail)?.apply(apply),
         }
     }
 }
@@ -415,10 +627,10 @@ pub fn with_plant<T>(
         &BTreeMap<UnitId, &dyn UnitKernel<Error = ExampleError>>,
     ) -> Result<T, SettlementError<ExampleError>>,
 ) -> Result<T, SettlementError<ExampleError>> {
-    build(m, control)?.apply(apply)
+    build(m, control, Tail::default())?.apply(apply)
 }
 
-fn build(m: &Materials, control: Controls) -> Result<Built<'_>, SettlementError<ExampleError>> {
+fn build(m: &Materials, control: Controls, tail: Tail) -> Result<Built<'_>, SettlementError<ExampleError>> {
     if control.heating_capacity_rate.is_none() && control.heating_capacity_j < 0 {
         return Err(failure("HCU", ExampleError::InvalidOperation));
     }
@@ -462,7 +674,7 @@ fn build(m: &Materials, control: Controls) -> Result<Built<'_>, SettlementError<
             Draw::AtmosphericResidue.exclusive(),
         ),
     ];
-    routes.extend(m.extra_cuts().map(|cut| (FeedAccount::Component(cut), Draw::AtmosphericResidue.exclusive())));
+    routes.extend(m.extra_cuts().map(|cut| (FeedAccount::Component(cut), tail.draw(m, cut).exclusive())));
     let cut = CutCard::new(&m.layout, routes.iter().copied()).map_err(|e| failure("CUT", cut_error(e)))?;
     let mut binding = Encoder::new();
     binding.field(m.layout.digest().as_bytes());
@@ -648,16 +860,25 @@ fn build(m: &Materials, control: Controls) -> Result<Built<'_>, SettlementError<
         Some(clocked) => Box::new(clocked),
         None => Box::new(buffer),
     };
-    let kernels: BTreeMap<UnitId, Box<dyn UnitKernel<Error = ExampleError> + '_>> = BTreeMap::from([
+    let mut kernels: BTreeMap<UnitId, Box<dyn UnitKernel<Error = ExampleError> + '_>> = BTreeMap::from([
         (id("HCU"), Box::new(reactor) as Box<dyn UnitKernel<Error = ExampleError> + '_>),
         (id("CUT"), Box::new(separator) as Box<dyn UnitKernel<Error = ExampleError> + '_>),
         (id("BUFFER"), buffer_kernel),
     ]);
-    let products: Vec<_> = (0..7)
-        .filter(|&i| i != Draw::OffGas as usize)
-        .map(|i| port("CUT", i))
-        .chain(std::iter::once(port("BUFFER", 0)))
-        .collect();
+    for (n, unit) in tail.units().enumerate() {
+        let kernel: Box<dyn UnitKernel<Error = ExampleError> + '_> = if n < tail.splitters {
+            Box::new(splitter(m)?)
+        } else {
+            let drum = drum(m, tail.drum_k(m, n - tail.splitters)).map_err(|e| failure("DRUM", ExampleError::Drum(e)))?;
+            Box::new(MapError::new(drum, ExampleError::Drum))
+        };
+        kernels.insert(unit, kernel);
+    }
+    let mut links = vec![
+        Link { outlet: port("HCU", 0), inlet: port("CUT", 0), tear: false },
+        Link { outlet: port("CUT", Draw::OffGas as usize), inlet: port("BUFFER", 0), tear: false },
+    ];
+    links.extend(tail.links());
     let graph = FlowsheetGraph::new(GraphSpec {
         site: id("SITE"),
         reference: m.reference,
@@ -673,20 +894,9 @@ fn build(m: &Materials, control: Controls) -> Result<Built<'_>, SettlementError<
                 max_feed_mass_fg: None,
             })
             .collect(),
-        links: vec![
-            Link {
-                outlet: port("HCU", 0),
-                inlet: port("CUT", 0),
-                tear: false,
-            },
-            Link {
-                outlet: port("CUT", Draw::OffGas as usize),
-                inlet: port("BUFFER", 0),
-                tear: false,
-            },
-        ],
+        links,
         feeds: vec![port("HCU", 0), port("HCU", 1)],
-        products: products.clone(),
+        products: tail.products().into_iter().map(|(product, _)| product).collect(),
     })
     .unwrap();
     let passport = PassportId::parse("PP-SITE-000001-HCU-1-heat").unwrap();
@@ -723,6 +933,13 @@ pub fn settle_edited(
     settle_on(state, &StandingPlant::new(m, control), start, end, fraction, edit)
 }
 
+/// The heat that a charge brings at 300 K: hydrogen as a gas, oil as a liquid.
+pub fn charge_heat(m: &Materials, feed: &Port, inventory: &StreamInventory) -> Result<TotalEnthalpy, ExampleError> {
+    let phase = if feed.index == 1 { CaloricPhase::Vapor } else { CaloricPhase::Liquid };
+    let state = m.caloric.evaluate(&m.layout, inventory, &m.weights, 300.0, PRESSURE_PA, phase);
+    state.map(|result| result.enthalpy).map_err(ExampleError::Caloric)
+}
+
 pub fn settle_on(
     state: &mut OperationalState<'_>,
     plant: &StandingPlant<'_>,
@@ -733,11 +950,6 @@ pub fn settle_on(
 ) -> Result<SettlementResult, SettlementError<ExampleError>> {
     let (m, control) = (plant.materials(), plant.controls());
     plant.with(|graph, kernels| {
-        let products: Vec<_> = (0..7)
-            .filter(|&i| i != Draw::OffGas as usize)
-            .map(|i| port("CUT", i))
-            .chain(std::iter::once(port("BUFFER", 0)))
-            .collect();
         let mut operation = IntervalOperation {
             start,
             end,
@@ -757,31 +969,7 @@ pub fn settle_on(
                 },
             ],
             external_feeds: BTreeMap::new(),
-            product_routes: products
-                .into_iter()
-                .map(|product| {
-                    let destination = if product.unit == id("CUT")
-                        && (product.index == Draw::Naphtha as usize
-                            || product.index == Draw::Diesel as usize)
-                    {
-                        ProductDestination::Tank {
-                            tank: tank(3),
-                            segregation: class("products"),
-                        }
-                    } else if product == port("CUT", Draw::AtmosphericResidue as usize) {
-                        ProductDestination::Tank {
-                            tank: tank(4),
-                            segregation: class("residue"),
-                        }
-                    } else {
-                        ProductDestination::Export
-                    };
-                    ProductRoute {
-                        product,
-                        destination,
-                    }
-                })
-                .collect(),
+            product_routes: plant.tail.products().into_iter().map(|(product, destination)| ProductRoute { product, destination }).collect(),
         };
         if control.reverse_records {
             operation.charges.reverse();
@@ -802,17 +990,7 @@ pub fn settle_on(
             },
             operation,
             kernels,
-            |charge, inventory| {
-                let phase = if charge.feed.index == 1 {
-                    CaloricPhase::Vapor
-                } else {
-                    CaloricPhase::Liquid
-                };
-                m.caloric
-                    .evaluate(&m.layout, inventory, &m.weights, 300.0, PRESSURE_PA, phase)
-                    .map(|result| result.enthalpy)
-                    .map_err(ExampleError::Caloric)
-            },
+            |charge, inventory| charge_heat(m, &charge.feed, inventory),
         )
     })
 }

@@ -357,6 +357,10 @@ bead = "RC-12.1"
 tests = ["forl-world/rc_12_scaling"]
 
 [[target_override]]
+bead = "RC-12.2"
+tests = ["forl-world/rc_12_model"]
+
+[[target_override]]
 bead = "RC-18.5"
 tests = ["forl-stream/rc_18_stream", "forl-tankage/rc_18_random_moves", "forl-world/rc_12_scaling"]
 

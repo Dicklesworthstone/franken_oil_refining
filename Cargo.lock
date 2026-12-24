@@ -760,6 +760,7 @@ dependencies = [
  "forl-opt",
  "forl-plan",
  "forl-tankage",
+ "forl-thermo-bridge",
  "forl-types",
  "forl-unitops",
 ]

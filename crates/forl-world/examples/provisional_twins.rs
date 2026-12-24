@@ -435,6 +435,7 @@ pub const FIELDS: &[(&str, &[(&str, Kind)])] = &[
     ("StandingPlant", &[
         ("m", Open(RULES)),
         ("controls", Inner("Controls")),
+        ("tail", Open(RULES)),
         ("charge_model", Open(RULES)),
         ("built", Hidden),
     ]),

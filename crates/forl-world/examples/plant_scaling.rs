@@ -10,7 +10,7 @@
 //! bound for G-SP-03a: no content store, checkpoints, forks or claim expansion, and three units instead of six.
 #[allow(dead_code)]
 #[path = "plant_dispatch.rs"]
-mod native;
+pub mod native;
 
 use forl_flowsheet::network::{PassportId, ReferenceKind, SimTimeNs, StreamInventory};
 use forl_tankage::{
@@ -76,7 +76,7 @@ impl PlantSize {
     }
 }
 
-fn limits() -> StorageLimits {
+pub fn limits() -> StorageLimits {
     StorageLimits {
         product_capacity_fg: 4000 * FG_PER_GRAM,
         residue_capacity_fg: 4000 * FG_PER_GRAM,
@@ -92,12 +92,15 @@ fn decision(label: &str) -> Digest32 {
     Digest32::of("forl.plant-scaling.decision", label.as_bytes())
 }
 
+pub fn hourly_draw() -> DrawFraction {
+    DrawFraction::new(1, 400).unwrap()
+}
+
 /// Settle the next hour, drawing 1/401 of the feed and hydrogen tanks.
 pub fn hour(state: &mut OperationalState<'_>, plant: &StandingPlant<'_>) -> Result<SettlementResult, String> {
     let start = state.now();
     let end = SimTimeNs(start.0 + HOUR_NS);
-    let fraction = DrawFraction::new(1, 400).unwrap();
-    settle_on(state, plant, start, end, fraction, |_| {}).map_err(|error| format!("{error:?}"))
+    settle_on(state, plant, start, end, hourly_draw(), |_| {}).map_err(|error| format!("{error:?}"))
 }
 
 fn sulfur_limit() -> ElementQualitySpec {
