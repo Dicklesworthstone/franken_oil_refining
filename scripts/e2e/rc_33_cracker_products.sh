@@ -56,8 +56,8 @@ for case, quantity, value, measured, second, allowed in numbers:
         failed = failed or 3
 for name, text in verdicts:
     log.append({"ts": now(), "verdict": name, "text": text})
-if (len(numbers), len(verdicts)) != (49, 5):
-    print(f"{len(numbers)} numbers and {len(verdicts)} verdicts instead of 49 and 5", file=sys.stderr)
+if (len(numbers), len(verdicts)) != (46, 5):
+    print(f"{len(numbers)} numbers and {len(verdicts)} verdicts instead of 46 and 5", file=sys.stderr)
     failed = failed or 3
 (out / "log.jsonl").write_text("".join(json.dumps(row) + "\n" for row in log))
 sys.exit(failed)

@@ -3908,3 +3908,85 @@ cracker/crackability	hydrogen_at_no_density	33.37	1	correlation	stratiev-2024-cr
 cracker/crackability	hydrogen_per_density	23.12	1	correlation	stratiev-2024-cracker	image 18
 cracker/crackability	hydrogen_low	9.5	wt%	operating range	stratiev-2025	4
 cracker/crackability	hydrogen_high	14.25	wt%	operating range	stratiev-2025	4
+cracker/us-4153535-55	feed_sulfur	1.67	wt%	measured	us-4153535	-
+cracker/us-4153535-55	feed_rate	49,200	bbl/d	measured	us-4206039	-
+cracker/us-4153535-55	throughput_ratio	1.07	1	measured	us-4153535	-
+cracker/us-4153535-55	stripping_temperature	970	degF	measured	us-4153535	-
+cracker/us-4153535-55	bed_temperature	1270	degF	measured	us-4153535	-
+cracker/us-4153535-55	combustion_air	412,000	lb/h	measured	us-4153535	-
+cracker/us-4153535-55	flue_carbon_dioxide	13.0	mol%	measured	us-4153535	-
+cracker/us-4153535-55	flue_carbon_monoxide	5.0	mol%	measured	us-4153535	-
+cracker/us-4153535-55	flue_oxygen	0.5	mol%	measured	us-4153535	-
+cracker/us-4153535-55	flue_sulfur_dioxide	580	ppm	measured	us-4153535	-
+cracker/us-4153535-55	catalyst_circulation	29.1	short tons/min	measured	us-4206039	-
+cracker/us-4153535-55	catalyst_to_oil	5.3	1	measured	us-4206039	-
+cracker/us-4153535-56	feed_sulfur	1.68	wt%	measured	us-4153535	-
+cracker/us-4153535-56	feed_rate	46,800	bbl/d	measured	us-4153535	-
+cracker/us-4153535-56	throughput_ratio	1.25	1	measured	us-4153535	-
+cracker/us-4153535-56	stripping_temperature	965	degF	measured	us-4153535	-
+cracker/us-4153535-56	bed_temperature	1305	degF	measured	us-4153535	-
+cracker/us-4153535-56	combustion_air	487,000	lb/h	measured	us-4153535	-
+cracker/us-4153535-56	flue_carbon_dioxide	14.0	mol%	measured	us-4153535	-
+cracker/us-4153535-56	flue_carbon_monoxide	5.6	mol%	measured	us-4153535	-
+cracker/us-4153535-56	flue_oxygen	2.0	mol%	measured	us-4153535	-
+cracker/us-4153535-56	flue_sulfur_dioxide	60	ppm	measured	us-4153535	-
+cracker/us-4153535-56	catalyst_circulation	26.4	short tons/min	measured	us-4153535	-
+cracker/us-4153535-56	catalyst_to_oil	5.2	1	measured	us-4206039	-
+cracker/us-4153535-57	feed_sulfur	0.28	wt%	measured	us-4153535	-
+cracker/us-4153535-57	feed_rate	23,150	bbl/d	measured	us-4153535	-
+cracker/us-4153535-57	throughput_ratio	1.12	1	measured	us-4153535	-
+cracker/us-4153535-57	stripping_temperature	915	degF	measured	us-4153535	-
+cracker/us-4153535-57	bed_temperature	1195	degF	measured	us-4153535	-
+cracker/us-4153535-57	combustion_air	183,000	lb/h	measured	us-4153535	-
+cracker/us-4153535-57	flue_carbon_dioxide	11.8	mol%	measured	us-4153535	-
+cracker/us-4153535-57	flue_carbon_monoxide	7.3	mol%	measured	us-4153535	-
+cracker/us-4153535-57	flue_oxygen	0.5	mol%	measured	us-4153535	-
+cracker/us-4153535-57	flue_sulfur_dioxide	184	ppm	measured	us-4153535	-
+cracker/us-4153535-57	catalyst_circulation	18	short tons/min	measured	us-4153535	-
+cracker/us-4153535-57	catalyst_to_oil	7.2	1	measured	us-4206039	-
+cracker/us-4153535-58	feed_sulfur	0.26	wt%	measured	us-4153535	-
+cracker/us-4153535-58	feed_rate	24,970	bbl/d	measured	us-4153535	-
+cracker/us-4153535-58	throughput_ratio	1.11	1	measured	us-4153535	-
+cracker/us-4153535-58	stripping_temperature	875	degF	measured	us-4153535	-
+cracker/us-4153535-58	bed_temperature	1145	degF	measured	us-4153535	-
+cracker/us-4153535-58	combustion_air	179,000	lb/h	measured	us-4153535	-
+cracker/us-4153535-58	flue_carbon_dioxide	11.0	mol%	measured	us-4153535	-
+cracker/us-4153535-58	flue_carbon_monoxide	5.2	mol%	measured	us-4153535	-
+cracker/us-4153535-58	flue_oxygen	2.6	mol%	measured	us-4153535	-
+cracker/us-4153535-58	flue_sulfur_dioxide	34	ppm	measured	us-4153535	-
+cracker/us-4153535-58	catalyst_circulation	18	short tons/min	measured	us-4153535	-
+cracker/us-4153535-58	catalyst_to_oil	6.7	1	measured	us-4206039	-
+cracker/us-4153535-59	feed_sulfur	0.81	wt%	measured	us-4153535	-
+cracker/us-4153535-59	feed_rate	54,040	bbl/d	measured	us-4153535	-
+cracker/us-4153535-59	throughput_ratio	1.07	1	measured	us-4153535	-
+cracker/us-4153535-59	stripping_temperature	954	degF	measured	us-4153535	-
+cracker/us-4153535-59	bed_temperature	1301	degF	measured	us-4153535	-
+cracker/us-4153535-59	combustion_air	393,000	lb/h	measured	us-4153535	-
+cracker/us-4153535-59	flue_carbon_dioxide	17.4	mol%	measured	us-4153535	-
+cracker/us-4153535-59	flue_carbon_monoxide	0.1	mol%	measured	us-4153535	-
+cracker/us-4153535-59	flue_oxygen	1.0	mol%	measured	us-4153535	-
+cracker/us-4153535-59	flue_sulfur_dioxide	795	ppm	measured	us-4153535	-
+cracker/us-4153535-59	catalyst_circulation	24.9	short tons/min	measured	us-4153535	-
+cracker/us-4153535-59	catalyst_to_oil	4.2	1	measured	us-4153535	-
+cracker/us-4153535-59	cyclone_inlet_temperature	1439	degF	measured	us-4153535	-
+cracker/us-4153535-60	feed_sulfur	1.14	wt%	measured	us-4153535	-
+cracker/us-4153535-60	feed_rate	48,100	bbl/d	measured	us-4153535	-
+cracker/us-4153535-60	throughput_ratio	1.01	1	measured	us-4153535	-
+cracker/us-4153535-60	stripping_temperature	926	degF	measured	us-4153535	-
+cracker/us-4153535-60	bed_temperature	1325	degF	measured	us-4153535	-
+cracker/us-4153535-60	combustion_air	455,000	lb/h	measured	us-4153535	-
+cracker/us-4153535-60	flue_carbon_dioxide	15.8	mol%	measured	us-4153535	-
+cracker/us-4153535-60	flue_carbon_monoxide	0.8	mol%	measured	us-4153535	-
+cracker/us-4153535-60	flue_oxygen	2.4	mol%	measured	us-4153535	-
+cracker/us-4153535-60	flue_sulfur_dioxide	627	ppm	measured	us-4153535	-
+cracker/us-4153535-60	catalyst_circulation	26.7	short tons/min	measured	us-4153535	-
+cracker/us-4153535-60	catalyst_to_oil	5.2	1	measured	us-4153535	-
+cracker/us-4153535-60	cyclone_inlet_temperature	1368	degF	measured	us-4153535	-
+cracker/lake-charles	slurry_sulfur_factor	0.1862	1	fitted by the authors	becker-1997	-
+cracker/lake-charles	slurry_gravity_factor	0.0034	1	fitted by the authors	becker-1997	-
+cracker/lake-charles	constant_taken_off	0.0162	1	fitted by the authors	becker-1997	-
+cracker/alma	slurry_sulfur_factor	0.50	1	fitted by the authors	becker-1997	-
+cracker/healy-hertwig	sulfur_in_liquid	50	% of feed sulfur	measured	epa-sox-1974	image 60
+cracker/healy-hertwig	sulfur_in_gas	45	% of feed sulfur	measured	epa-sox-1974	image 60
+cracker/healy-hertwig	sulfur_in_coke	5	% of feed sulfur	measured	epa-sox-1974	image 60
+cracker/pashikanti	bottoms_gravity	1.0	1	measured	pashikanti-2011	206

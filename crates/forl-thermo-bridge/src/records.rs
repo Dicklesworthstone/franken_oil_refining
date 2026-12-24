@@ -293,21 +293,36 @@ pub fn graphite() -> HeatRecord {
     }
 }
 
-/// Sulfur dioxide gas, 300 to 1000 K (Gurvich 1989), as a stack holds it.
+/// Sulfur dioxide gas, 300 to 6000 K (Gurvich 1989).
 pub fn sulfur_dioxide() -> HeatRecord {
-    single(
-        [300.0, 1000.0],
-        [
-            -5.310842140e4,
-            9.090311670e2,
-            -2.356891244,
-            2.204449885e-2,
-            -2.510781471e-5,
-            1.446300484e-8,
-            -3.369070940e-12,
-            -4.113752080e4,
-        ],
-    )
+    HeatRecord {
+        first: Span {
+            range_k: [300.0, 1000.0],
+            terms: [
+                -5.310842140e4,
+                9.090311670e2,
+                -2.356891244,
+                2.204449885e-2,
+                -2.510781471e-5,
+                1.446300484e-8,
+                -3.369070940e-12,
+                -4.113752080e4,
+            ],
+        },
+        second: Some(Span {
+            range_k: [1000.0, 6000.0],
+            terms: [
+                -1.127640116e5,
+                -8.252261380e2,
+                7.616178630,
+                -1.999327610e-4,
+                5.655631430e-8,
+                -5.454316610e-12,
+                2.918294102e-16,
+                -3.351308690e4,
+            ],
+        }),
+    }
 }
 
 /// Liquid water, 273.15 to 600 K, along its boiling curve above 373.15 K.

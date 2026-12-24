@@ -30,7 +30,9 @@ pub mod thermal;
 pub mod utilities;
 mod utility;
 pub mod wastewater;
-pub use forl_thermo_bridge::{caloric, expansion, gas, hydrocarbons, moist_air, tube, water};
+pub use forl_thermo_bridge::{
+    caloric, expansion, gas, hydrocarbons, moist_air, records, tube, water,
+};
 pub use utility::{KernelEvaluation, UnitUtilityDemand, UtilityBalanceError};
 
 pub use forl_balance::energy::EnergyCard;

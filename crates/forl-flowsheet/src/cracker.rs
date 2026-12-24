@@ -3,7 +3,9 @@
 //! [`divide`] gives gas and coke what was measured, and the liquids get what is left. The numbers were set on one plant and held against feeds of two other
 //! laboratories, foretold before those were read. `tests/cracker_products.rs` has the scores.
 //!
-//! - **Sulfur.** The four shares of [`SULFUR`] miss a West Texas gas oil in Gulf's riser by 2.6 in 100 of its sulfur, where 8 were allowed.
+//! - **Sulfur.** Where a raw gas oil's sulfur goes was foretold for Gulf's riser within 2.6 in 100 of it, where 8 were allowed, and for an older pilot plant
+//!   within 3.2. The coke's part of it, 3.25 from a laboratory bed, failed against chimneys of commercial crackers (`tests/cracker_chimney.rs`). [`SULFUR`]
+//!   holds the average of the plants since.
 //! - **Hydrogen in the liquids** comes out within 0.34 wt% of what a laboratory measured on three feeds, where 0.4 were allowed.
 //!
 //! **What this cannot do.** It is for a gas oil that was not hydrotreated: such a treatment leaves the sulfur that cracks worst, and then only 19 in 100 become
@@ -12,6 +14,8 @@
 
 use crate::coker::{Elements, GasPart, gas};
 use forl_unitops::network::published::ModelError;
+
+pub mod regenerator;
 
 /// In 100 of the sulfur that the feed brings.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -23,16 +27,16 @@ pub struct SulfurShares {
     pub coke: f64,
 }
 
-/// Gasoline and cycle oils as measured in an industrial cracker, coke as the average of fourteen feeds in a laboratory bed, and hydrogen sulfide the rest.
+/// Gasoline and cycle oils as measured in an industrial cracker, coke as the geometric mean of four crackers, and hydrogen sulfide the rest.
 ///
-/// The plant's own sheet holds a fifth more sulfur in its products than in its feed. That is why the coke's share comes from elsewhere and why the hydrogen
-/// sulfide is not the plant's. Trade articles say that 5 to 30 in 100 go with a plant's coke, but show no measurement (`docs/twin.md`).
-/// numbers: published (Pashikanti 2011, PDF pages 206 to 208, and NIPER-658, Table IV)
+/// The four put 2.5, 4.2, 5 and 6.7 in 100 into their flue gas, so one plant's chimney may well be off by half. The first plant's own sheet holds a fifth
+/// more sulfur in its products than in its feed. That is why the coke's share comes from elsewhere and why the hydrogen sulfide is not the plant's.
+/// numbers: published (Pashikanti 2011, PDF pages 206 to 208; US 4,153,535; US 3,997,430; Becker and others 1997)
 pub const SULFUR: SulfurShares = SulfurShares {
-    hydrogen_sulfide: 42.254,
+    hydrogen_sulfide: 41.164,
     gasoline: 4.612,
     cycle_oils: 49.884,
-    coke: 3.25,
+    coke: 4.34,
 };
 
 /// In 100 of the feed's nitrogen, by what the plant's liquids do not hold. The fourteen feeds of the laboratory left 70 to 89 there, so this may be too much.
@@ -80,8 +84,14 @@ pub struct Products {
     pub coke: Elements,
 }
 
-/// Gas and coke by what was measured, and the liquids by what those leave of every element. `feed` in kilograms, `grams` in a mole.
-pub fn divide(feed: Elements, yields: &Yields, grams: Elements) -> Result<Products, ModelError> {
+/// Gas and coke by what was measured, and the liquids by what those leave of every element. `feed` in kilograms, `grams` in a mole. `shares` are [`SULFUR`]
+/// unless the caller knows better.
+pub fn divide(
+    feed: Elements,
+    yields: &Yields,
+    shares: &SulfurShares,
+    grams: Elements,
+) -> Result<Products, ModelError> {
     let refuse = |variable, value| ModelError::OutsideRange {
         variable,
         value,
@@ -102,7 +112,7 @@ pub fn divide(feed: Elements, yields: &Yields, grams: Elements) -> Result<Produc
     }
     let whole = feed.iter().sum::<f64>() / parts.iter().sum::<f64>();
 
-    let hydrogen_sulfide = SULFUR.hydrogen_sulfide / 100.0 * sulfur / grams[2];
+    let hydrogen_sulfide = shares.hydrogen_sulfide / 100.0 * sulfur / grams[2];
     let rest = yields.gas * whole - hydrogen_sulfide * (2.0 * grams[1] + grams[2]);
     let atoms = |gas: &GasPart| [f64::from(gas.carbon), f64::from(gas.hydrogen)];
     let each = |gas: &GasPart| {
@@ -114,7 +124,7 @@ pub fn divide(feed: Elements, yields: &Yields, grams: Elements) -> Result<Produc
 
     let bound = COKE_HYDROGEN / 100.0 * yields.coke * whole;
     let held = [
-        SULFUR.coke / 100.0 * sulfur,
+        shares.coke / 100.0 * sulfur,
         NITROGEN_IN_COKE / 100.0 * nitrogen,
     ];
     let carbon = yields.coke * whole - bound - held[0] - held[1] - nickel - vanadium;

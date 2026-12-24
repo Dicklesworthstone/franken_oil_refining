@@ -11,7 +11,9 @@
 mod plant;
 
 use forl_flowsheet::coker::{Elements, GasPart};
-use forl_flowsheet::cracker::{COKE_HYDROGEN, GASES, NITROGEN_IN_COKE, SULFUR, Yields, divide};
+use forl_flowsheet::cracker::{
+    COKE_HYDROGEN, GASES, NITROGEN_IN_COKE, SULFUR, SulfurShares, Yields, divide,
+};
 use forl_flowsheet::network::published::ModelError;
 use plant::{figures, plant};
 use std::collections::BTreeMap;
@@ -35,6 +37,13 @@ const FEEDS: [&str; 6] = [
 /// The feeds of NIPER-658 whose whole liquid was analysed: a gas oil, a whole residue and its neutral part.
 const LIQUIDS: [usize; 3] = [1, 4, 6];
 const GRAMS: Elements = [12.011, 1.008, 32.06, 14.007, 15.999, 58.693, 50.942];
+/// What was foretold with. Its coke is the laboratory's average. Commercial chimneys have since put another number into the library (`cracker_chimney.rs`).
+const FORETOLD: SulfurShares = SulfurShares {
+    hydrogen_sulfide: 42.254,
+    gasoline: 4.612,
+    cycle_oils: 49.884,
+    coke: 3.25,
+};
 /// What the bead's rule allows: wt% of conversion, in 100 of the sulfur, in 100 of the printed value, and wt% of hydrogen.
 const CONVERSION_ALLOWED: f64 = 3.0;
 const SULFUR_ALLOWED: f64 = 8.0;
@@ -162,14 +171,14 @@ fn left(number: usize) -> f64 {
         liquids: of("gasoline") + of("light_cycle_oil") + of("heavy_cycle_oil"),
         coke: of("coke"),
     };
-    let liquids = divide(feed, &yields, GRAMS)
+    let liquids = divide(feed, &yields, &FORETOLD, GRAMS)
         .expect("the feed can be cracked")
         .liquids;
     100.0 * liquids[1] / liquids.iter().sum::<f64>()
 }
 
-/// kg/h of Leona's two vacuum gas oils together, and their wt% of hydrogen and sulfur.
-fn leona() -> (f64, [f64; 2]) {
+/// Wt% of hydrogen in Leona's two vacuum gas oils together.
+fn leona() -> f64 {
     let rows: Vec<Vec<&str>> = TOWER
         .lines()
         .skip(1)
@@ -181,20 +190,16 @@ fn leona() -> (f64, [f64; 2]) {
     };
     let oils = ["light_gas_oil", "heavy_gas_oil"];
     let kg = oils.map(|oil| of(oil, &|row| row[2] == "kg/h"));
-    let whole = kg[0] + kg[1];
-    let holds = |element: &str| {
-        let [light, heavy] = oils.map(|oil| of(oil, &|row| row[1] == element));
-        (kg[0] * light + kg[1] * heavy) / whole
-    };
-    (whole, [holds("hydrogen"), holds("sulfur")])
+    let [light, heavy] = oils.map(|oil| of(oil, &|row| row[1] == "hydrogen"));
+    (kg[0] * light + kg[1] * heavy) / (kg[0] + kg[1])
 }
 
 fn ours() -> [f64; 4] {
     [
-        SULFUR.hydrogen_sulfide,
-        SULFUR.gasoline,
-        SULFUR.cycle_oils,
-        SULFUR.coke,
+        FORETOLD.hydrogen_sulfide,
+        FORETOLD.gasoline,
+        FORETOLD.cycle_oils,
+        FORETOLD.coke,
     ]
 }
 
@@ -234,11 +239,15 @@ static NUMBERS: LazyLock<Numbers> = LazyLock::new(|| {
     put("plant", "sulfur_in_hydrogen_sulfide", sour);
     put("plant", "sulfur_found", sour + sulfur);
 
-    // What the library holds.
-    put("law", "sulfur_in_hydrogen_sulfide", SULFUR.hydrogen_sulfide);
-    put("law", "sulfur_in_gasoline", SULFUR.gasoline);
-    put("law", "sulfur_in_cycle_oil", SULFUR.cycle_oils);
-    put("law", "sulfur_in_coke", SULFUR.coke);
+    // What was foretold with.
+    put(
+        "law",
+        "sulfur_in_hydrogen_sulfide",
+        FORETOLD.hydrogen_sulfide,
+    );
+    put("law", "sulfur_in_gasoline", FORETOLD.gasoline);
+    put("law", "sulfur_in_cycle_oil", FORETOLD.cycle_oils);
+    put("law", "sulfur_in_coke", FORETOLD.coke);
     put("law", "nitrogen_in_coke", NITROGEN_IN_COKE);
     put("law", "coke_hydrogen", COKE_HYDROGEN);
     let [mut kg, mut bound] = [0.0; 2];
@@ -283,23 +292,14 @@ static NUMBERS: LazyLock<Numbers> = LazyLock::new(|| {
     for (name, value) in [
         ("light_cycle_oil_sulfur", contents[0]),
         ("heavy_cycle_oil_sulfur", contents[1]),
-        ("sulfur_in_gasoline", SULFUR.gasoline),
+        ("sulfur_in_gasoline", FORETOLD.gasoline),
     ] {
         put("miss", name, 100.0 * (value / plant(RAW, name) - 1.0));
     }
     put("miss", "hydrogen", rms(&foretold, &there));
     put("miss", "hydrogen_rival", rms(&brought, &there));
 
-    let (whole, [hydrogen, held]) = leona();
-    let brought = whole * held / 1e5;
-    put("leona", "conversion", converted(hydrogen).unwrap());
-    put("leona", "sulfur", brought);
-    put(
-        "leona",
-        "sulfur_as_hydrogen_sulfide",
-        brought * SULFUR.hydrogen_sulfide / 100.0,
-    );
-    put("leona", "sulfur_burnt", brought * SULFUR.coke / 100.0);
+    put("leona", "conversion", converted(leona()).unwrap());
     found
 });
 
@@ -511,7 +511,7 @@ const MADE: Yields = Yields {
 
 #[test]
 fn every_element_is_somewhere() {
-    let made = divide(OIL, &MADE, GRAMS).unwrap();
+    let made = divide(OIL, &MADE, &SULFUR, GRAMS).unwrap();
     let mut gas = [0.0; 7];
     for (part, kmol) in GASES.iter().zip(made.gases) {
         gas[0] += f64::from(part.carbon) * GRAMS[0] * kmol;
@@ -533,7 +533,7 @@ fn every_element_is_somewhere() {
     }
     // The metals stay on the catalyst.
     assert_eq!(made.coke[5..], OIL[5..]);
-    let tenfold = divide(OIL.map(|kg| 10.0 * kg), &MADE, GRAMS).unwrap();
+    let tenfold = divide(OIL.map(|kg| 10.0 * kg), &MADE, &SULFUR, GRAMS).unwrap();
     assert!((tenfold.liquids[1] - 10.0 * made.liquids[1]).abs() < 1e-9);
 }
 
@@ -565,25 +565,11 @@ fn what_cannot_be_cracked_is_refused() {
         ("a yield below nothing", OIL, Yields { gas: -1.0, ..MADE }),
     ];
     for (name, oil, yields) in cases {
-        let refusal = divide(oil, &yields, GRAMS).expect_err(name);
+        let refusal = divide(oil, &yields, &SULFUR, GRAMS).expect_err(name);
         assert!(
             matches!(refusal, ModelError::OutsideRange { .. }),
             "{name}: {refusal:?}"
         );
         assert_eq!(refusal.refusal_code(), Some(106), "{name}");
     }
-}
-
-/// Only told: Leona's gas oils hold almost three times the sulfur of the plant's feed.
-#[test]
-fn what_leonas_gas_oils_would_give() {
-    let of = |name| number("leona", name);
-    println!(
-        "also Leona's {:.1} t/h of vacuum gas oil bring {:.2} t/h of sulfur: {:.2} would leave as hydrogen sulfide and {:.2} be burnt off the catalyst",
-        leona().0 / 1000.0,
-        of("sulfur"),
-        of("sulfur_as_hydrogen_sulfide"),
-        of("sulfur_burnt"),
-    );
-    assert!(of("sulfur_as_hydrogen_sulfide") > 10.0 * of("sulfur_burnt"));
 }

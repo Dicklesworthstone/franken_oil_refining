@@ -142,12 +142,7 @@ def calculate():
     for row in table("crude_vacuum_reference.tsv"):
         tower[row["place"]][row["name"]] = (float(row["value"]), row["unit"])
     kg = {place: sum(value for value, unit in tower[place].values() if unit == "kg/h") for place in ("light_gas_oil", "heavy_gas_oil")}
-    mixed = {element: sum(kg[p] * tower[p][element][0] for p in kg) / sum(kg.values()) for element in ("hydrogen", "sulfur")}
-    brought = sum(kg.values()) * mixed["sulfur"] / 1e5  # t/h
-    out["leona", "conversion"] = conversion(mixed["hydrogen"])
-    out["leona", "sulfur"] = brought
-    out["leona", "sulfur_as_hydrogen_sulfide"] = brought * hydrogen_sulfide / 100
-    out["leona", "sulfur_burnt"] = brought * coke / 100
+    out["leona", "conversion"] = conversion(sum(kg[p] * tower[p]["hydrogen"][0] for p in kg) / sum(kg.values()))
     return out
 
 

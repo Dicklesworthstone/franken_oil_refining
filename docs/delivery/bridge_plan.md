@@ -554,7 +554,9 @@ are estimates, not measurements.
   RC-33.57 put a delayed coker behind the vacuum tower. Every element closes to the count. The hydrogen in its liquids, foretold for a residue whose liquids had not been read, is 0.85 wt% too low where 0.5 was allowed, and a copy of another
   pilot plant's ratio comes within 0.21. The unit is level 1. The refinery now sells coke, coker gas, coker naphtha and coker gas oil instead of a residue.
   RC-33.58 asked where a cracker leaves sulfur, nitrogen and hydrogen. Laws set on one plant were posted before other laboratories' answers were read. Where a raw gas oil's sulfur goes holds (2.6 in 100 off where 8 were allowed), and so does the
-  hydrogen in the liquids (0.33 wt% where 0.4). How much more a hydrotreated feed converts fails (7.6 wt% where 3), and so does the sulfur in each single liquid. The 0.15 that FORL's older example gives the coke has no source beside it. About 0.03 to 0.05 is measured, and trade articles say 0.05 to 0.30 without a measurement.
+  hydrogen in the liquids (0.33 wt% where 0.4). How much more a hydrotreated feed converts fails (7.6 wt% where 3), and so does the sulfur in each single liquid. The 0.15 that FORL's older example gives the coke has no source beside it.
+  RC-33.59 held the coke's sulfur and the regenerator's heat against six runs of commercial crackers, foretold with time stamps. The sulfur dioxide is off by a factor of 1.59 where 1.5 was allowed, one of two base lines by 2.05, and the bed by 35 K where
+  12 were allowed. An older pilot plant's split holds. The library's coke now takes the average of four plants, 4.34 in 100 of the sulfur instead of 3.25. The 0.15 of the older example is off by 3.7.
   Next comes the cracker itself, as a unit behind the vacuum gas oils.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.

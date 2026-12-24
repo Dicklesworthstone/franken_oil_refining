@@ -86,7 +86,7 @@ fn the_records_are_nasas() {
 
 fn rows_meet(name: &str) -> f64 {
     match name {
-        "H2S" | "C3H6,propylene" => 1000.0,
+        "H2S" | "SO2" | "C3H6,propylene" => 1000.0,
         "C(gr)" => 600.0,
         "H2O(L)" => 373.15,
         _ => 0.0,

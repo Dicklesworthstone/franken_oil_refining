@@ -13,7 +13,7 @@ import sys
 
 OUT = pathlib.Path(__file__).resolve().parents[2] / "tests/fixtures/plant/heat_records.tsv"
 GAS_CONSTANT = 8.314462618
-WANTED = {"H2S": 2, "H2O(L)": 2, "C6H6(L)": 1, "C7H8(L)": 1, "C6H14(L),n-hexa": 1, "C7H16(L),n-hept": 1, "C8H18(L),n-octa": 1, "SO2": 1, "CO2": 1, "C3H6,propylene": 2, "C(gr)": 2}
+WANTED = {"H2S": 2, "H2O(L)": 2, "C6H6(L)": 1, "C7H8(L)": 1, "C6H14(L),n-hexa": 1, "C7H16(L),n-hept": 1, "C8H18(L),n-octa": 1, "SO2": 2, "CO2": 1, "C3H6,propylene": 2, "C(gr)": 2}
 
 
 def enthalpy(terms, t):
