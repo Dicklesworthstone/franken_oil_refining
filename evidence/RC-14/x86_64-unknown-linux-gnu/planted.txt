@@ -1,0 +1,18 @@
+GOAL-01 has no row (exit 8)
+xtask: lint goals: goals/missing-row: the plan's Part I has GOAL-01, and registries/goals.toml has no row for it
+BD-061 left the tracker (exit 8)
+xtask: lint goals: goals/unknown-bead: GOAL-02 names BD-061, and the tracker has no such bead
+xtask: lint goals: goals/gate-without-bead: GOAL-02 names G-SP-08:C0, and none of its beads carries `gate:G-SP-08:C0`
+xtask: lint goals: goals/unknown-bead: GOAL-13 names BD-061, and the tracker has no such bead
+xtask: lint goals: goals/gate-without-bead: GOAL-13 names G-SP-08:C0, and none of its beads carries `gate:G-SP-08:C0`
+G-SP-05 left the gate register (exit 8)
+xtask: lint goals: goals/unknown-gate: GOAL-03 names G-SP-05, and registries/gates.toml has no such gate or arm
+xtask: lint goals: goals/overclaimed: GOAL-03 claims `gated`, and its records show `designed`
+xtask: lint goals: goals/unknown-gate: ANTIGOAL-06 names G-SP-05, and registries/gates.toml has no such gate or arm
+BD-151 lost its gate label (exit 8)
+xtask: lint goals: goals/gate-without-bead: GOAL-03 names G-SP-05, and none of its beads carries `gate:G-SP-05`
+xtask: lint goals: goals/gate-without-bead: ANTIGOAL-06 names G-SP-05, and none of its beads carries `gate:G-SP-05`
+GOAL-02 claims to be scored (exit 8)
+xtask: lint goals: goals/overclaimed: GOAL-02 claims `scored`, and its records show `gated`
+the plan has a new goal (exit 8)
+xtask: lint goals: goals/missing-row: the plan's Part I has GOAL-14, and registries/goals.toml has no row for it

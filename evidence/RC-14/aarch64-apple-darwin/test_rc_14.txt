@@ -1,0 +1,20 @@
+# command: cargo test -p xtask --test rc_14
+# revision: a2f1274c9dfd935216741ddbe168ebab46ab079b; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling xtask v0.0.0 (./xtask)
+    Finished `test` profile [optimized] target(s) in 10.62s
+     Running tests/rc_14.rs ($CARGO_TARGET_DIR/debug/build/xtask/bad8b833bf7323fc/out/rc_14-bad8b833bf7323fc)
+
+running 9 tests
+test a_plan_that_cannot_be_read_is_no_plan_without_goals ... ok
+test a_register_that_says_nothing_is_refused ... ok
+test each_planted_defect_is_named_with_its_row ... ok
+test every_id_of_the_plan_has_a_row_that_resolves ... ok
+test nothing_that_a_row_names_can_go_missing ... ok
+test only_a_gate_run_makes_a_gate_passed ... ok
+test the_command_reads_its_files ... ok
+test the_state_follows_from_the_records ... ok
+test the_table_is_exactly_this ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+# exit 0
