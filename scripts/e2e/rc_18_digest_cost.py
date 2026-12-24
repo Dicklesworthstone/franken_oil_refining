@@ -92,30 +92,36 @@ def months(out, days):
     """What an hour of a season costs in each month, before and after."""
     counter = out / "allocated.so"
     run("cc", "-O2", "-shared", "-fPIC", "-o", counter, ROOT / "scripts/e2e/rc_18_allocated.c")
-    names = ["before", "after", "after-checked"]
-    ask = lambda name: subprocess.Popen([out / f"programs/provisional_endurance-{name}", "months", "random", "1", str(days)], stdout=subprocess.PIPE,
-                                        stderr=subprocess.PIPE, text=True, env=dict(os.environ, LD_PRELOAD=str(counter)))
+    # The random operator does more in some months than in others. The idle and the scripted one do the same in each.
+    names = [("random", "after-checked"), *((cast, name) for cast in ("random", "scripted", "idle") for name in ("before", "after"))]
+    ask = lambda cast, name: subprocess.Popen([out / f"programs/provisional_endurance-{name}", "months", cast, "1", str(days)], text=True,
+                                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=dict(os.environ, LD_PRELOAD=str(counter)))
     tables = {}
-    for name, job in [(name, ask(name)) for name in names]:
+    for (cast, name), job in [(name, ask(*name)) for name in names]:
         said, wrong = job.communicate()
         if job.returncode:
-            fail(4, f"{name}: {wrong[-2000:]}")
-        tables[name] = list(csv.DictReader(io.StringIO(said)))
-        (out / f"months-{name}.csv").write_text(said)
-        print(f"\n{name}\n{said}", end="")
-    after, checked = tables["after"], tables["after-checked"]
+            fail(4, f"{cast} {name}: {wrong[-2000:]}")
+        tables[cast, name] = list(csv.DictReader(io.StringIO(said)))
+        (out / f"months-{cast}-{name}.csv").write_text(said)
+        print(f"\n{cast} {name}\n{said}", end="")
+    after, checked = tables["random", "after"], tables["random", "after-checked"]
     # Debug assertions make many digests a second time, so only the states can be compared and not the numbers of digests.
     if any(row["state"] != again["state"] or again["full_check"] != "agrees" for row, again in zip(after, checked, strict=True)):
         fail(4, "the run with the full checks comes to another state")
-    first, last = after[0], after[-1]
-    for key in ("digests_an_hour", "hashed_bytes_an_hour"):
-        if float(last[key]) > 1.05 * float(first[key]):
-            fail(4, f"{key} grows from {first[key]} to {last[key]}")
-    # As the logarithm of a history that gets an entry an hour.
-    grows, may = float(last["allocated_bytes_an_hour"]) / float(first["allocated_bytes_an_hour"]), math.log(24 * days) / math.log(24 * 30)
-    print(f"\nallocated bytes an hour, last month to first: {grows:.2f}; the logarithm of the hours: {may:.2f}")
-    if grows > may:
-        fail(4, "the allocated bytes grow faster than the logarithm of the history")
+    # Allocated bytes may grow as the logarithm of a history that gets an entry an hour.
+    limits = {"digests_an_hour": 1.05, "hashed_bytes_an_hour": 1.05, "allocated_bytes_an_hour": math.log(24 * days) / math.log(24 * 30)}
+    print("\nthe last month to the first | " + " | ".join(limits))
+    grown = {}
+    for (cast, name), table in tables.items():
+        if name != "after-checked":
+            grown[cast, name] = {key: float(table[-1][key]) / float(table[0][key]) for key in limits}
+            print(f"{cast} {name} | " + " | ".join(f"{ratio:.2f}" for ratio in grown[cast, name].values()))
+    print("at most | " + " | ".join(f"{limit:.2f}" for limit in limits.values()))
+    for (cast, name), ratios in grown.items():
+        for key, limit in limits.items():
+            # How many digests the random operator causes is its own doing, before as well as after.
+            if name == "after" and ratios[key] > limit and (cast, key) != ("random", "digests_an_hour"):
+                fail(4, f"{cast}: {key} grows {ratios[key]:.2f} times")
 
 
 def main():

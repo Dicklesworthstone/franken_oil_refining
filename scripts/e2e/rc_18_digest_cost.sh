@@ -7,9 +7,11 @@
 #   2  compares every digest, tag and value, that a fixed run makes at three plant sizes. A step may only add or change digests under the tags
 #      that it is known to touch (`FREE` in the .py file)
 #   3  times an hour, the two builds in turn
-#   4  `history` only: plays a year against an operator who tries anything and prints, for each month, the digests, the hashed bytes and the
-#      allocated bytes of an hour. Digests and hashed bytes may not grow, and allocated bytes at most like the logarithm of the hours. The year
-#      runs again with debug assertions, which make each history's digest again from its entries. For Linux with glibc and a C compiler.
+#   4  `history` only: plays a year with an operator who tries anything, one with a calendar and one who does nothing, and prints for each
+#      month the digests, the hashed bytes and the allocated bytes of an hour. Hashed bytes may not grow, and allocated bytes at most like the
+#      logarithm of the hours. Digests may not grow with the two who do the same every month. With the first one they do, in the old build as
+#      well: its moves differ from month to month. Its year runs again with debug assertions, which make each history's digest again
+#      from its entries. For Linux with glibc and a C compiler.
 #
 # OUT gets digests.csv, times.csv and months-*.csv. The build folders go below CARGO_TARGET_DIR if that is set. Times are of this computer.
 # Exit 0 only if every step passes, otherwise the number of the failed step.
