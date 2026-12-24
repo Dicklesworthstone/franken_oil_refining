@@ -1,0 +1,23 @@
+to 360 °C, law     :  5.731 in 100 (mean -1.389, worst Kazakh1 -28.88), allowed 3.0
+to 360 °C, straight:  7.219 in 100 (mean +4.586, worst Kazakh1 -15.69), allowed 3.0
+to 360 °C, others  :  5.667 in 100 (mean +0.984, worst RasGharib +11.28), allowed 3.0
+  without Kazakh1, looked at afterwards: law 4.40, straight 6.94, others 5.67
+  misfit on known points at most 1.21; other ends: []; in a corner: ['SGC', 'Okwuib', 'Bonga']
+to 490 °C, law     :  3.017 in 100 (mean -2.216, worst Kazakh1 -12.65), allowed 1.0
+to 490 °C, straight:  4.020 in 100 (mean +3.306, worst Aseng +10.50), allowed 1.0
+to 490 °C, others  :  2.149 in 100 (mean +0.666, worst Oryx +5.11), allowed 1.0
+  without Kazakh1, looked at afterwards: law 2.55, straight 4.04, others 2.15
+  misfit on known points at most 3.61; other ends: []; in a corner: ['Kazakh1', 'SGC', 'Aseng']
+leona residue 650@977 °F, law     : 70.81 for 71.50 vol% (-0.69), allowed 4.0
+leona residue 650@977 °F, straight: 70.55 for 71.50 vol% (-0.95), allowed 4.0
+leona residue 650@1031 °F, law     : 74.51 for 82.90 vol% (-8.39), allowed 4.0
+leona residue 650@1031 °F, straight: 74.72 for 82.90 vol% (-8.18), allowed 4.0
+leona residue 756@1031 °F, law     : 74.51 for 76.63 vol% (-2.12), allowed 4.0
+leona residue 756@1031 °F, straight: 74.72 for 76.63 vol% (-1.91), allowed 4.0
+leona residue 862@1006 °F, law     : 72.84 for 73.49 vol% (-0.65), allowed 4.0
+leona residue 862@1006 °F, straight: 72.79 for 73.49 vol% (-0.70), allowed 4.0
+leona residue 862@1029 °F, law     : 74.38 for 81.06 vol% (-6.69), allowed 4.0
+leona residue 862@1029 °F, straight: 74.56 for 81.06 vol% (-6.50), allowed 4.0
+merey residue 650@1000 °F, law     : 62.16 for 62.94 vol% (-0.78), allowed 4.0
+merey residue 650@1000 °F, straight: 61.04 for 62.94 vol% (-1.90), allowed 4.0
+merey residue 650@1000 °F, others  : 64.54 for 62.94 vol% (+1.60), allowed 4.0

@@ -1,0 +1,1 @@
+771 rows, largest difference 0.0039 of what is allowed
