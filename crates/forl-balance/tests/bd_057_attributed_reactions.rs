@@ -264,12 +264,15 @@ fn card_identity_binds_coordinates_coefficients_and_layout_edition() {
         f.layout.slots().to_vec(),
     )
     .unwrap();
-    assert_eq!(
-        first
-            .apply_to_stream(&foreign, &f.feed(), &[(7, ReactionExtent(0))])
-            .unwrap_err(),
-        AttributedReactionError::LayoutMismatch
-    );
+    // Also when the stream holds too little for the extent: its amounts mean nothing in another layout (RC-17).
+    for extent in [0, 1_000] {
+        assert_eq!(
+            first
+                .apply_to_stream(&foreign, &f.feed(), &[(7, ReactionExtent(extent))])
+                .unwrap_err(),
+            AttributedReactionError::LayoutMismatch
+        );
+    }
     let foreign_card = AttributedReactionCard::admit_in_layout(
         f.card.clone(),
         &foreign,
