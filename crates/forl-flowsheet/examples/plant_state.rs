@@ -56,6 +56,7 @@ pub mod refinery;
 
 use forl_flowsheet::Port;
 use forl_flowsheet::hydrogen_plant::STACK_PA;
+use forl_flowsheet::light_column::kernel::ColumnRun;
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::{
     ComponentIx, ComponentKind, FlowEnthalpyPort, MaterialAmount, ProcessStream,
@@ -84,7 +85,7 @@ pub fn diesel_share(hour: usize) -> f64 {
 }
 
 /// The units, their level in `docs/twin.md` and what computes them.
-pub const UNITS: [(&str, u8, &str); 20] = [
+pub const UNITS: [(&str, u8, &str); 22] = [
     ("NAPHTHA", 0, "invented:joints"),
     ("REFORMER", 3, "model:forl_unitops::reformer::train"),
     ("REFSEP", 1, "model:forl_flowsheet::drum"),
@@ -92,6 +93,8 @@ pub const UNITS: [(&str, u8, &str); 20] = [
     ("RECONTACT1", 1, "model:forl_flowsheet::drum"),
     ("RECONTACT2", 1, "model:forl_flowsheet::drum"),
     ("REFOIL", 0, "invented:joints"),
+    ("STABILIZER", 2, "model:forl_flowsheet::light_column"),
+    ("SPLITTER", 2, "model:forl_flowsheet::light_column"),
     ("SMR", 3, "model:forl_unitops::smr::tube"),
     ("SHIFT", 2, "model:forl_flowsheet::hydrogen_plant"),
     ("KNOCKOUT", 0, "invented:joints"),
@@ -155,6 +158,30 @@ const DRUMS: [(&str, [Origin<'static>; 2]); 3] = [
         ],
     ),
 ];
+/// The columns behind the drums, in the order of `reformer_columns`, and where the pressures of their condensers and reboilers and the stage of their feed
+/// come from.
+const TOWERS: [(&str, [Origin<'static>; 3]); 2] = [
+    (
+        "STABILIZER",
+        [
+            (None, "figure:reformer/pashikanti-da301/condenser_pressure"),
+            (None, "figure:reformer/pashikanti-da301/reboiler_pressure"),
+            (None, "figure:reformer/pashikanti-da301/feed_stage"),
+        ],
+    ),
+    (
+        "SPLITTER",
+        [
+            (None, "figure:reformer/pashikanti-da302/condenser_pressure"),
+            (None, "figure:reformer/pashikanti-da302/reboiler_pressure"),
+            (None, "figure:reformer/pashikanti-da302/feed_stage"),
+        ],
+    ),
+];
+const EVEN: Origin<'static> = (
+    Some(0),
+    "invented:an even rise from the highest tray to the reboiler",
+);
 const TOP: Origin<'static> = (Some(0), "invented:25 kPa from the reboiler to the top");
 /// The pipe in the middle of each reformer bed, in meters. The source prints neither a radius nor a height.
 const INNER_RADIUS: f64 = 0.55;
@@ -591,6 +618,44 @@ impl Rows<'_> {
         self.row(name, "hydrogen_used", moles(used), "mol", from);
     }
 
+    /// Every stage of the two columns behind the drums, from the top down: what rises from it and what falls from it in one step.
+    fn towers(&mut self, units: &Units<'_>, runs: &[ColumnRun; 2]) {
+        for (((name, [cold, hot, fed]), kernel), run) in
+            TOWERS.into_iter().zip(&units.columns).zip(runs)
+        {
+            let from = unit(name);
+            let (duty, settled) = (kernel.inner().duty(), &run.settled);
+            let place = format!("{name}/condenser");
+            let over = &settled.overhead;
+            let pascal = duty.trays.condenser_pa.unwrap();
+            self.row(&place, "temperature", over.kelvin, "K", from);
+            self.row(&place, "pressure", pascal, "Pa", cold);
+            self.row(&place, "heat", -settled.condenser_w, "J", from);
+            self.row(&place, "liquid_amount", settled.reflux_mol_s, "mol", from);
+            // As the other rows, it counts from the top.
+            let place = format!("{name}/feed");
+            let stage = duty.trays.count - duty.trays.feed + 1;
+            self.row(&place, "stage", stage, "1", fed);
+            self.row(&place, "temperature", settled.feed.kelvin, "K", from);
+            self.row(&place, "heat", run.warming_j, "J", from);
+            let last = settled.kelvin.len() - 1;
+            for (i, kelvin) in settled.kelvin.iter().enumerate() {
+                let (place, of) = if i == last {
+                    (format!("{name}/reboiler"), hot)
+                } else {
+                    (format!("{name}/stage.{}", i + 1), EVEN)
+                };
+                self.row(&place, "temperature", kelvin, "K", from);
+                self.row(&place, "pressure", settled.pascal[i], "Pa", of);
+                let [gas, liquid] = [settled.vapor_mol_s[i], settled.liquid_mol_s[i]];
+                self.row(&place, "gas_amount", gas, "mol", from);
+                self.row(&place, "liquid_amount", liquid, "mol", from);
+            }
+            let place = format!("{name}/reboiler");
+            self.row(&place, "heat", settled.reboiler_w, "J", from);
+        }
+    }
+
     /// Both amine columns. Gas and solvent leave a stage at one temperature.
     fn columns(&mut self, units: &Units<'_>, outcome: &Outcome) {
         let from = unit("ABSORBER");
@@ -743,6 +808,11 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
     );
     let column = regenerator_operation().stripper;
     let drums = reformer_drums();
+    let towers: [ColumnRun; 2] = std::array::from_fn(|i| {
+        let inlets = outcome.inlets(TOWERS[i].0);
+        let kernel = units.columns[i].inner();
+        kernel.evaluate_with_report(layout, &inlets, &[]).unwrap()
+    });
     for (from, index, _, phases) in outlets() {
         let of = unit(from);
         let last_bed = (None, "figure:reformer/pashikanti/pressure_4");
@@ -769,6 +839,19 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
             ("REGENERATOR", _) => (phases, condenser, Some((column.top_pa, TOP))),
             // The splitter's gas is as warm as the drum that it comes from. What pressure the compressor finds, nobody has computed.
             ("REFSPLIT", _) => (Phases::KnownGas(drums[0].kelvin), DRUMS[0].1[0], None),
+            ("STABILIZER" | "SPLITTER", _) => {
+                let i = TOWERS.iter().position(|tower| tower.0 == from).unwrap();
+                let ([cold, hot, _], settled) = (TOWERS[i].1, &towers[i].settled);
+                let trays = units.columns[i].inner().duty().trays;
+                let last = settled.kelvin.len() - 1;
+                let over = settled.overhead.kelvin;
+                let (phases, pressure) = match index {
+                    0 => (Phases::Known(settled.kelvin[last]), (trays.bottom_pa, hot)),
+                    1 => (Phases::Known(over), (trays.condenser_pa.unwrap(), cold)),
+                    _ => (Phases::KnownGas(over), (trays.condenser_pa.unwrap(), cold)),
+                };
+                (phases, of, Some(pressure))
+            }
             _ => match DRUMS.iter().position(|drum| drum.0 == from) {
                 Some(i) => {
                     let ([warmth, pressure], drum) = (DRUMS[i].1, drums[i]);
@@ -795,6 +878,7 @@ fn hour(basis: &Basis, units: &Units<'_>, names: &[String], hour: usize) -> Resu
     rows.hydrogen_plant(&outcome);
     rows.hydrotreater(units, &outcome);
     rows.columns(units, &outcome);
+    rows.towers(units, &towers);
     Ok(rows.text)
 }
 

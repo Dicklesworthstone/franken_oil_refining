@@ -8,7 +8,8 @@ Without an option it prints every number. `--check` compares them with reformer_
 the bead, and `--after` moves the settings.
 
 `--network STATE` takes the state file of the example refinery (examples/plant_state.rs, RC-33.46). From the outlet of its reactors it calculates the same
-three drums again, hour by hour, and compares what leaves them and the heat and work of both recontacting steps.
+three drums again, hour by hour, and compares what leaves them and the heat and work of both recontacting steps. From the drums' liquid it calculates the
+two columns behind them (RC-33.47) and compares their products, their heats and every stage.
 """
 import csv
 import math
@@ -16,7 +17,7 @@ import sys
 
 import numpy as np
 
-from light_column_reference import GASES, PLANT, ZERO, BehindReformer, Mixture, printed
+from light_column_reference import GASES, PLANT, ZERO, BehindReformer, Column, Mixture, printed
 
 TABLE = "reformer_drum.tsv"
 STEPS = ("separator", "first_recontactor", "second_recontactor")
@@ -173,8 +174,85 @@ class Network:
             out.append(((self.spread > 0).T @ (part * feed.sum() * shares), joules))
         return out
 
+    def column(self, number, lumps, joules):
+        """One of the two columns: what leaves it, in lumps and with the heat of all of it as `drum` counts heat, and the column itself. `joules` is the heat
+        of its whole feed, and all heats are J in the time in which the moles flow."""
+        x, plant = printed(f"reformer/pashikanti-da{number}"), printed("reformer/pashikanti")
+        moles = self.spread @ lumps
+        here = moles > 0
+        moles, mix = moles[here], Mixture([name for name, there in zip(self.mix.names, here) if there])
+        datum = mix.gas_enthalpy(np.array([self.DATUM]))[0] - mix.zero
+        trays, stage = int(x["stages"]), int(x["feed_stage"])
+        top, bottom, cold = 1e3 * (x["condenser_pressure"] + x["condenser_pressure_loss"]), 1e3 * x["reboiler_pressure"], 1e3 * x["condenser_pressure"]
+        feed_kg, joules = moles @ mix.kg_mol, joules + moles @ datum
+        pentanes = np.array([name in ("n-pentane", "isopentane") for name in mix.names])
+        if number == 301:
+            still, gas = plant["reformate_paraffin_row_printed_C6"] / 100, plant["vapor_rate"] / (plant["vapor_rate"] + plant["lpg_rate"])
+            light = [name in ("hydrogen", "methane", "ethane") for name in mix.names]
+            rest = np.where(light, 0.0, moles)
+            hot, heat = mix.boil(top + (bottom - top) * (stage - 1) / (trays - 1), rest, 430.0)[0], None
+            over = (moles @ (mix.kg_mol * (mix.kg_mol < 0.073)) - still * feed_kg) / (1 - still)
+        else:
+            still, gas, hot, heat = None, 0.0, 600.0, joules / moles.sum()
+            over = feed_kg * sum(printed(f"reformer/pashikanti-month-{m}")["splitter_overhead"] for m in range(1, 7)) / 600
+        tower = Column(mix, trays, trays - stage + 1, top, bottom, feed_kg, hot, moles * mix.kg_mol, over, x["reflux_ratio"] * over, None, None, gas * over, cold, heat)
+        last = None
+        for _ in range(60):
+            tower.d_kg, tower.leaves_kg = over, gas * over
+            tower.run(1.0)
+            reflux = x["reflux_ratio"] * tower.D * (tower.cooled[2] @ mix.kg_mol)
+            miss = tower.B * (tower.b[pentanes] @ mix.kg_mol[pentanes]) - still * (feed_kg - over) if number == 301 else 0.0
+            if abs(reflux / tower.r_kg - 1) < 1e-11 and abs(miss) < 1e-11 * feed_kg:
+                break
+            step = miss if last is None or miss == last[1] else -miss * (over - last[0]) / (miss - last[1])
+            last = over, miss
+            tower.r_kg, over = reflux, over + max(-0.1 * over, min(0.1 * over, step))
+        else:
+            raise ArithmeticError("the products did not settle")
+        kelvin, share, liquid, vapor = tower.cooled
+        leaves = share * tower.V[0]
+        out = [(tower.B * tower.b, tower.T[-1], tower.p[-1], True), (tower.D * tower.d - leaves * vapor, kelvin, tower.p0, True)]
+        if gas:
+            out.append((leaves * vapor, kelvin, tower.p0, False))
+        streams = []
+        for amounts, t, p, wet in out:
+            j = mix.phase([t], [p], (amounts / amounts.sum())[None], wet)[1][0]
+            streams.append(((self.spread[here] > 0).T @ amounts, amounts.sum() * j - amounts @ datum))
+        return streams, tower, tower.feed_j_s - joules
+
+    def columns(self, moles, joules, rows):
+        """Both columns of one hour against the rows of the state file."""
+        count, worst = 0, {"moles": 0.0, "K": 0.0, "flows": 0.0, "heat": 0.0}
+
+        def note(kind, apart):
+            nonlocal count
+            worst[kind], count = max(worst[kind], apart), count + 1
+
+        for name, number, feed in (("STABILIZER", 301, "REFOIL.0"), ("SPLITTER", 302, "STABILIZER.0")):
+            streams, tower, warming = self.column(number, moles(feed), joules)
+            heat = sum(j for _, j in streams) - joules
+            for i, (lumps, _) in enumerate(streams):
+                there = moles(f"{name}.{i}")
+                for a, b in zip(there, lumps):
+                    note("moles", abs(a - b) / there.sum())
+            for place, watts in (("", heat), ("/condenser", -tower.condenser), ("/reboiler", tower.reboiler), ("/feed", warming)):
+                note("heat", abs(rows[name + place, "heat"] - watts) / tower.condenser)
+            note("K", abs(rows[f"{name}/condenser", "temperature"] - tower.cooled[0]))
+            note("K", abs(rows[f"{name}/feed", "temperature"] - tower.feed_k))
+            for j, kelvin in enumerate(tower.T):
+                place = f"{name}/stage.{j + 1}" if j < tower.trays else f"{name}/reboiler"
+                note("K", abs(rows[place, "temperature"] - kelvin))
+                note("flows", abs(rows[place, "gas_amount"] / tower.V[j] - 1))
+                liquid = tower.L[j] if j < tower.trays else tower.B
+                note("flows", abs(rows[place, "liquid_amount"] / liquid - 1))
+            print(f"{name}: condenser {tower.cooled[0] - ZERO:.2f} °C, reboiler {tower.T[-1] - ZERO:.2f} °C, {heat / 3.6e9:.4f} MW into the unit")
+            joules = streams[0][1]
+        apart = ", ".join(f"{kind} {value:.1e}" for kind, value in worst.items())
+        print(f"both columns, {count} numbers: at most apart by {apart}")
+        return worst["moles"] > 1e-7 or worst["K"] > 1e-4 or worst["flows"] > 1e-6 or worst["heat"] > 1e-6
+
     def compare(self, path):
-        amounts, heats = {}, {}
+        amounts, heats, towers = {}, {}, {}
         with open(path, encoding="utf-8") as file:
             for line in file:
                 cells = line.rstrip("\n").split("\t")
@@ -185,8 +263,11 @@ class Network:
                     amounts.setdefault((time, thing), {})[quantity[7:]] = float(value)
                 elif quantity == "heat" and thing.startswith("RECONTACT"):
                     heats[time, thing] = float(value)
+                elif thing.startswith(("STABILIZER", "SPLITTER")) and quantity in ("heat", "temperature", "gas_amount", "liquid_amount"):
+                    towers.setdefault(time, {})[thing, quantity] = float(value)
         moles = lambda time, thing: np.array([amounts[time, thing][lump] for lump in self.lumps])
         count, apart, off, hours = 0, 0.0, 0.0, sorted({time for time, _ in heats}, key=int)
+        wrong, solved = False, set()
         for time in hours:
             (liquid, wet), (gas, dry) = self.drum(0, moles(time, "REFORMER.0"))
             on = moles(time, "REFSPLIT.1")
@@ -201,8 +282,15 @@ class Network:
                 off, count = max(off, abs(heats[time, thing] / joules - 1)), count + 1
                 if time == hours[0]:
                     print(f"{thing} takes {joules / 3.6e9:.4f} MW of heat and work")
+            # An hour that has the same rows as one that was checked needs no second calculation.
+            streams = ("REFOIL.0", "STABILIZER.0", "STABILIZER.1", "STABILIZER.2", "SPLITTER.0", "SPLITTER.1")
+            asked = (tuple(towers[time].items()), tuple(tuple(moles(time, thing)) for thing in streams))
+            if asked not in solved:
+                solved.add(asked)
+                joules = first.sum() * first_j + second.sum() * second_j
+                wrong |= self.columns(lambda thing: moles(time, thing), joules, towers[time])
         print(f"{len(hours)} hours, {count} numbers: at most {apart:.1e} of a stream's moles and {off:.1e} of a step's heat apart")
-        return int(not hours or apart > 1e-9 or off > 1e-6)
+        return int(not hours or apart > 1e-9 or off > 1e-6 or wrong or not solved)
 
 
 def main():

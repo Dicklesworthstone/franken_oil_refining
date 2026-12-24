@@ -1,7 +1,8 @@
 //! A refinery whose reactors and amine columns run on published models, each tested against a working plant.
 //!
 //! ```text
-//! naphtha ──► reformer ──► separator ──► reformate
+//!                                                 ┌─► fuel gas, LPG
+//! naphtha ──► reformer ──► drums ──► liquid ─► stabilizer ─► splitter ─► light and heavy reformate
 //!      ▲                       │
 //!      └── recycle gas ◄───────┴─► net gas ─► pressure swing ─► header ─► export
 //!                                                               ▲  │ make-up
@@ -32,8 +33,9 @@
 //! natural gas for the rest (`forl_flowsheet::hydrogen_plant`, RC-33.32). The furnace gives nothing back to the other units, so
 //! it is solved after them.
 //!
-//! Behind the reformer stand its own drum and two recontacting steps, with the settings that the paper's author gave a simulator
-//! (`forl_flowsheet::drum`, RC-33.46). The columns that take gas and LPG off the reformate are not here yet, so the reformate holds both.
+//! Behind the reformer stand its own drum and two recontacting steps (`forl_flowsheet::drum`, RC-33.46), and behind them its two columns
+//! (`forl_flowsheet::light_column`, RC-33.47), all with the settings that the paper's author gave a simulator. The columns give nothing back either, so they
+//! are solved after the loops too.
 //!
 //! These plants never stood on one site. What joins them is invented, and is listed in [`joints`]: separators that part
 //! liquid from gas perfectly behind the hydrotreater and the steam reformer, the purge, the temperatures of coolers, and the pressure of the absorber's gas. Streams carry no
@@ -46,10 +48,12 @@ pub mod plant;
 
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::drum::Drum;
-use forl_flowsheet::drum::kernel::{DrumKernel, Oils};
+use forl_flowsheet::drum::kernel::DrumKernel;
 use forl_flowsheet::hydrogen_plant::{
     FurnaceError, FurnaceKernel, FurnaceOperation, FurnaceReport, ShiftBeds,
 };
+use forl_flowsheet::light_column::kernel::{ColumnKernel, Cut, Duty, Feed};
+use forl_flowsheet::light_column::{Efficiency, Trays};
 use forl_flowsheet::network::caloric::{CaloricCard, CaloricPackage, CaloricPhase, CaloricRecords};
 use forl_flowsheet::network::hydrogen::{HydrogenHeaderKernel, HydrogenHeaderKernelError};
 use forl_flowsheet::network::psa::{PsaKernel, PsaKernelError, PsaOperation};
@@ -65,6 +69,7 @@ use forl_flowsheet::network::thermal::{
     PtFlashSettings, ThermalFlashKernel, ThermalFlashModel, ThermalKernelError,
 };
 use forl_flowsheet::network::*;
+use forl_flowsheet::oils::{Books, Oils};
 use forl_flowsheet::{
     FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError, StepContext,
     UnitNode,
@@ -94,6 +99,7 @@ use forl_unitops::smr::pellet::Pellet;
 use forl_unitops::smr::tube::{Packing, Tubes};
 use plant::plant;
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 /// What joins the four plants. Nobody can point to a source for these.
@@ -171,11 +177,17 @@ impl ExampleError {
 // What all units share
 // ---------------------------------------------------------------------------------------------------------------------------
 
+/// What the two product columns last ran on, and what came of it.
+type LastColumns = (ProcessStream, [Duty; 2], Arc<FlowsheetResult>);
+
 /// The components, their weights and their heat.
 pub struct Basis {
     pub layout: ComponentLayout,
     pub weights: AtomicWeights,
     pub caloric: CaloricPackage,
+    /// The columns take most of a run's time, and the same liquid comes to them in every hour of a day and in every week of a catalyst's
+    /// life.
+    last_columns: Mutex<Option<LastColumns>>,
 }
 
 /// The diesel's liquid, per 8.314 kg, so that the record's terms are J/(kg K).
@@ -300,6 +312,7 @@ impl Basis {
             weights: AtomicWeights::new(revision.digest, &rows).unwrap(),
             layout,
             caloric,
+            last_columns: Mutex::new(None),
         }
     }
 
@@ -464,6 +477,56 @@ pub fn reformer_drums() -> [Drum; 3] {
         kelvin: pashikanti(&format!("{step}_temperature")) + 273.15,
         pascal: pashikanti(&format!("{step}_pressure")) * 1e3,
     })
+}
+
+/// The two columns behind the drums. The first takes gas, LPG and pentanes off, and its bottoms keep as much pentane as the plant's reformate. The second
+/// sends as much overhead as the plant did in six months. Stages, pressures and reflux are what the paper's author entered in a simulator.
+pub fn reformer_columns() -> [Duty; 2] {
+    let duty = |case: &str, feed, cut, vapor| {
+        let read = |quantity: &str| plant(case, quantity);
+        let (stages, from_above) = (read("stages") as usize, read("feed_stage") as usize);
+        let condenser_pa = 1e3 * read("condenser_pressure");
+        Duty {
+            trays: Trays {
+                count: stages,
+                feed: stages - from_above + 1,
+                top_pa: condenser_pa + 1e3 * read("condenser_pressure_loss"),
+                bottom_pa: 1e3 * read("reboiler_pressure"),
+                condenser_pa: Some(condenser_pa),
+            },
+            // The paper counts stages in equilibrium.
+            efficiency: Efficiency::Given(1.0),
+            feed,
+            cut,
+            reflux: read("reflux_ratio"),
+            vapor,
+        }
+    };
+    let lump = |lump| ComponentIx(index(lump) as u32);
+    // No liquid at the feed's pressure holds all of them.
+    let gases = [Lump::Hydrogen, Lump::Paraffin(1), Lump::Paraffin(2)].map(lump);
+    let pentane = pashikanti("reformate_paraffin_row_printed_C6") / 100.0;
+    let [gas, liquid] = ["vapor_rate", "lpg_rate"].map(pashikanti);
+    let month = |m| {
+        plant(
+            &format!("reformer/pashikanti-month-{m}"),
+            "splitter_overhead",
+        )
+    };
+    [
+        duty(
+            "reformer/pashikanti-da301",
+            Feed::Boiling(gases.into()),
+            Cut::Leaves(vec![lump(Lump::Paraffin(5))], pentane),
+            gas / (gas + liquid),
+        ),
+        duty(
+            "reformer/pashikanti-da302",
+            Feed::AsItComes,
+            Cut::Overhead((1..=6).map(month).sum::<f64>() / 600.0),
+            0.0,
+        ),
+    ]
 }
 
 /// How many of the molecules with four and with five carbon atoms are branched in the plant's four products together
@@ -768,6 +831,8 @@ pub struct Units<'a> {
     pub regenerator: Published<RegeneratorKernel<'a>>,
     /// In the order of [`reformer_drums`].
     pub drums: [Published<DrumKernel<'a>>; 3],
+    /// In the order of [`reformer_columns`].
+    pub columns: [Published<ColumnKernel<'a>>; 2],
     pub joining: BTreeMap<&'static str, Kernel<'a>>,
 }
 
@@ -792,20 +857,16 @@ impl<'a> Units<'a> {
         let parts = LUMPS.map(substances);
         let parts: Vec<_> = (0..).map(ComponentIx).zip(parts).collect();
         let oils = Oils::new(layout, &parts).unwrap();
+        let books = Books::new(oils, joints::COOLED_K, weights, caloric);
         let states = reformer_drums();
         let drum = |i: usize, name: &str, inlets: usize| {
-            let (card, oils) = (basis.card(name), oils.clone());
-            DrumKernel::new(
-                card,
-                inlets,
-                states[i],
-                oils,
-                joints::COOLED_K,
-                weights,
-                caloric,
-            )
-            .unwrap()
+            DrumKernel::new(&basis.card(name), inlets, states[i], books.clone()).unwrap()
         };
+        let [first, second] = reformer_columns();
+        let columns = [("stabilizer:l2", first), ("splitter:l2", second)].map(|(name, duty)| {
+            let kernel = ColumnKernel::new(&basis.card(name), duty, books.clone());
+            MapError::new(kernel.unwrap(), model)
+        });
         let drums = [
             drum(0, "refsep:l1", 1),
             drum(1, "recontact1:l1", 1),
@@ -913,10 +974,12 @@ impl<'a> Units<'a> {
             absorber: MapError::new(absorber.unwrap(), model),
             regenerator: MapError::new(regenerator.unwrap(), model),
             drums: drums.map(|drum| MapError::new(drum, model)),
+            columns,
             joining,
         }
     }
 
+    /// The units that the loops need.
     fn kernels(&self) -> Kernels<'_> {
         let [drum, first, second] = &self.drums;
         let published: [(&str, &dyn UnitKernel<Error = ExampleError>); 9] = [
@@ -1067,7 +1130,7 @@ fn header(basis: &Basis) -> Kernel<'_> {
 }
 
 /// Outlet, inlet, and whether the solver guesses it.
-pub const LINKS: [(&str, usize, &str, usize, bool); 25] = [
+pub const LINKS: [(&str, usize, &str, usize, bool); 27] = [
     ("NAPHTHA", 0, "REFORMER", 0, false),
     ("REFORMER", 0, "REFSEP", 0, false),
     ("REFSEP", 1, "REFSPLIT", 0, false),
@@ -1078,6 +1141,8 @@ pub const LINKS: [(&str, usize, &str, usize, bool); 25] = [
     ("RECONTACT1", 0, "REFOIL", 0, false),
     ("RECONTACT2", 0, "REFOIL", 1, false),
     ("RECONTACT2", 1, "PSA", 0, false),
+    ("REFOIL", 0, "STABILIZER", 0, false),
+    ("STABILIZER", 0, "SPLITTER", 0, false),
     ("PSA", 0, "HEADER", 0, false),
     ("SMR", 0, "SHIFT", 0, false),
     ("SHIFT", 0, "KNOCKOUT", 0, false),
@@ -1105,8 +1170,11 @@ pub const FEEDS: [(&str, &str, usize); 5] = [
 ];
 
 /// What leaves the site, by the outlet it leaves from.
-pub const PRODUCTS: [(&str, &str, usize); 9] = [
-    ("reformate", "REFOIL", 0),
+pub const PRODUCTS: [(&str, &str, usize); 12] = [
+    ("fuel gas", "STABILIZER", 2),
+    ("LPG", "STABILIZER", 1),
+    ("light reformate", "SPLITTER", 1),
+    ("heavy reformate", "SPLITTER", 0),
     ("condensate", "KNOCKOUT", 0),
     ("tail gas", "PSA", 1),
     ("hydrogen", "HEADER", 1),
@@ -1131,8 +1199,10 @@ impl WorkMeter for Meter {
 }
 
 pub struct Outcome {
-    /// All units but the furnace.
+    /// All units in the loops and between them.
     pub result: FlowsheetResult,
+    /// The two columns behind the drums.
+    pub columns: Arc<FlowsheetResult>,
     /// The furnace alone.
     pub fire: FlowsheetResult,
     pub feeds: BTreeMap<Port, ProcessStream>,
@@ -1140,8 +1210,9 @@ pub struct Outcome {
 
 impl Outcome {
     pub fn unit(&self, unit: &str) -> &KernelOutput {
-        let found = self.result.units.get(&id(unit));
-        found.unwrap_or_else(|| &self.fire.units[&id(unit)])
+        let id = id(unit);
+        let mut parts = [&self.result, &*self.columns, &self.fire].into_iter();
+        parts.find_map(|part| part.units.get(&id)).unwrap()
     }
 
     /// The furnace as it stood in this hour, with what it did.
@@ -1302,6 +1373,31 @@ fn settle(
     )
 }
 
+/// The two product columns, or what they did with this liquid the last time.
+fn columns(
+    basis: &Basis,
+    units: &Units<'_>,
+    oil: &ProcessStream,
+    nothing: &FlowsheetState,
+    case: &Case,
+) -> Result<Arc<FlowsheetResult>, RunError<ExampleError>> {
+    let duties = units.columns.each_ref().map(|c| c.inner().duty().clone());
+    // Held while the columns run, so that the hours of a day wait for one answer.
+    let mut last = basis.last_columns.lock().unwrap();
+    if let Some((_, _, result)) = last.as_ref().filter(|l| l.0 == *oil && l.1 == duties) {
+        return Ok(result.clone());
+    }
+    let [first, second] = &units.columns;
+    let kernels: Kernels<'_> = BTreeMap::from([
+        (id("STABILIZER"), first as _),
+        (id("SPLITTER"), second as _),
+    ]);
+    let feed = BTreeMap::from([(port("STABILIZER", 0), oil.clone())]);
+    let result = Arc::new(settle(basis, &kernels, &feed, nothing, case)?);
+    *last = Some((oil.clone(), duties, result.clone()));
+    Ok(result)
+}
+
 /// One hour of the refinery, in steady state.
 pub fn run(
     basis: &Basis,
@@ -1342,8 +1438,12 @@ pub fn run(
     };
     let fire = settle(basis, &alone, &all, &nothing, case)?;
     feeds.extend(all.into_iter().skip(comes.len()));
+
+    let oil = &result.units[&id("REFOIL")].outlets[0];
+    let columns = columns(basis, units, oil, &nothing, case)?;
     Ok(Outcome {
         result,
+        columns,
         fire,
         feeds,
     })
@@ -1431,6 +1531,38 @@ pub fn report(basis: &Basis, units: &Units<'_>, outcome: &Outcome) -> Vec<Line> 
                         megawatts(run.output.heat_into_unit_j as f64),
                     ),
                 ]
+            },
+        );
+    }
+    for (unit, column) in ["STABILIZER", "SPLITTER"].into_iter().zip(&units.columns) {
+        add(
+            unit,
+            "FrankenSim's equation of state, tray by tray, nothing fitted",
+            2,
+            &|| {
+                let inlets = outcome.inlets(unit);
+                let run = column.inner();
+                let run = run.evaluate_with_report(layout, &inlets, &[]).unwrap();
+                let settled = &run.settled;
+                let tonnes = |i: usize| {
+                    let elements = run.output.outlets[i].inventory.elements(layout).unwrap();
+                    basis.weights.mass_fg(&elements).unwrap() as f64 / 1e21
+                };
+                let stages = settled.kelvin.len();
+                let mut values = vec![
+                    ("bottoms_t_h", tonnes(0)),
+                    ("distillate_t_h", tonnes(1)),
+                    ("condenser_c", settled.overhead.kelvin - 273.15),
+                    ("top_c", settled.kelvin[0] - 273.15),
+                    ("reboiler_c", settled.kelvin[stages - 1] - 273.15),
+                    ("condenser_mw", megawatts(settled.condenser_w)),
+                    ("reboiler_mw", megawatts(settled.reboiler_w)),
+                    ("warming_mw", megawatts(run.warming_j)),
+                ];
+                if run.output.outlets.len() > 2 {
+                    values.push(("vapor_t_h", tonnes(2)));
+                }
+                values
             },
         );
     }
@@ -1591,13 +1723,15 @@ fn main() -> Result<(), String> {
     for (name, unit, index) in PRODUCTS {
         flow("product", name, unit, outcome.outlet(unit, index));
     }
-    let (receipt, fire) = (&outcome.result.receipt, &outcome.fire.receipt);
+    let receipt = &outcome.result.receipt;
+    let (columns, fire) = (&outcome.columns.receipt, &outcome.fire.receipt);
     println!(
-        r#"{{"unit":"SITE","passes":{},"retreats":{},"energy_residual_j":{},"receipt":"{:?}","furnace_receipt":"{:?}"}}"#,
+        r#"{{"unit":"SITE","passes":{},"retreats":{},"energy_residual_j":{},"receipt":"{:?}","columns_receipt":"{:?}","furnace_receipt":"{:?}"}}"#,
         receipt.passes,
         receipt.retreats,
-        receipt.energy.residual_j + fire.energy.residual_j,
+        receipt.energy.residual_j + columns.energy.residual_j + fire.energy.residual_j,
         receipt.digest(),
+        columns.digest(),
         fire.digest()
     );
     eprintln!(r#"{{"unit":"SITE","seconds":{settled}}}"#);

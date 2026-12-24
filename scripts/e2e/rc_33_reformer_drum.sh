@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# RC-33.45, RC-33.46: do a drum and two recontacting steps behind a reformer give the gases that the plant's own analyses show?
-# Calculated twice, held against the analyses and against two simple rules. The same three drums stand in the example refinery, and are calculated
-# twice there too. Takes a few minutes with the build.
+# RC-33.45 to RC-33.47: do a drum and two recontacting steps behind a reformer give the gases that the plant's own analyses show?
+# Calculated twice, held against the analyses and against two simple rules. The same three drums stand in the example refinery with the two product
+# columns behind them, and all five are calculated twice there too. Takes a few minutes with the build.
 #
 #   rc_33_reformer_drum.sh OUT
 #
@@ -9,7 +9,7 @@
 #      interpreter)
 #   2  the same script prints the score by the rule of the bead
 #   3  the example `plant_state` writes a day of the example refinery
-#   4  the script of step 1 takes the outlet of its reactors from that file and calculates the three drums again, hour by hour
+#   4  the script of step 1 takes the outlet of its reactors from that file and calculates the three drums and both columns again, hour by hour
 #   5  the test does the sums of step 1 with FORL's drum
 #   6  writes OUT/<host triple>/{second.txt,score.txt,state.txt,network.txt,test.txt,log.jsonl}. The log has a line for each step (ts, step, check, ok, seconds), one for each
 #      number (ts, case, quantity, printed, forl, second, ok) and one for each verdict (ts, verdict, value). `ok` means that the two calculations agree

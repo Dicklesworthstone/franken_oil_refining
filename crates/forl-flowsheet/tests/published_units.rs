@@ -12,28 +12,31 @@ mod refinery;
 mod reformer_products;
 
 use forl_flowsheet::RunError;
-use forl_flowsheet::drum::kernel::{DrumKernel, Oils};
+use forl_flowsheet::drum::kernel::DrumKernel;
 use forl_flowsheet::drum::{Drum, Stream};
+use forl_flowsheet::light_column::kernel::{ColumnKernel, Cut, Duty, Feed};
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::hydrocarbons::{Hydrocarbons, Side};
 use forl_flowsheet::network::{
     ComponentIx, FlowEnthalpyPort, KernelOutput, ProcessStream, StreamInventory, UnitKernel,
 };
+use forl_flowsheet::oils::{Books, Oils};
 use forl_thermo_bridge::gas::GasData;
-use forl_thermo_bridge::naphtha::{LUMPS, vapor};
+use forl_thermo_bridge::naphtha::{LUMPS, Lump, vapor};
 use forl_thermo_bridge::records::hydrogen_sulfide;
 use forl_unitops::amine::contactor::{LeanSolvent, SourGas};
 use forl_unitops::amine::equilibrium::{Amine, Loading, Solvent};
 use forl_unitops::amine::stripper::RichSolvent;
 use forl_unitops::hydrotreater::HydrotreaterConditions;
 use forl_unitops::hydrotreater::bed::AdiabaticBed;
+use forl_unitops::reformer::train::{index as index_of, molar_mass};
 use refinery::{
     BRANCHED, Basis, CO2, Case, DIESEL, ExampleError, H2, H2S, HYDROGEN_PER_SULFUR, LINKS, MDEA,
     N2, Outcome, PRODUCTS, REFORMING, Units, WATER, absorber_operation, amine_system,
     bed_operation, gas_kmol, hds_kinetics, joints, kmol, naphtha,
     plant::{self, plant},
-    recycle_gas, reformer_drums, reformer_train, reforming_tubes, regenerator_operation, report,
-    run, substances,
+    recycle_gas, reformer_columns, reformer_drums, reformer_train, reforming_tubes,
+    regenerator_operation, report, run, substances,
 };
 use reformer_products::GASES;
 use std::collections::BTreeMap;
@@ -82,6 +85,7 @@ fn every_element_and_every_joule_is_accounted_for() {
     println!("{} passes, {} back", receipt.passes, receipt.retreats);
     assert_eq!(receipt.energy.residual_j, 0);
     assert_eq!(outcome.fire.receipt.energy.residual_j, 0);
+    assert_eq!(outcome.columns.receipt.energy.residual_j, 0);
 
     // What goes round comes back as it left, to the micromole.
     for (from, index, to, inlet, _) in LINKS.into_iter().filter(|link| link.4) {
@@ -299,18 +303,9 @@ fn a_drum_loses_nothing_and_refuses_what_it_does_not_know() {
             kelvin: 300.0,
             pascal,
         };
-        let card = basis.card("a-drum:l1");
         let (weights, caloric) = (&basis.weights, &basis.caloric);
-        let datum_k = joints::COOLED_K;
-        let kernel = DrumKernel::new(
-            card,
-            inlets,
-            state,
-            known.clone(),
-            datum_k,
-            weights,
-            caloric,
-        );
+        let books = Books::new(known.clone(), joints::COOLED_K, weights, caloric);
+        let kernel = DrumKernel::new(&basis.card("a-drum:l1"), inlets, state, books);
         kernel.map(|_| ()).map_err(|error| error.refusal_code())
     };
     assert_eq!(made(2, 1e6), Ok(()));
@@ -471,6 +466,217 @@ fn the_gases_from_the_naphtha_alone_against_the_plants() {
     }
     println!("verdict held {held:?}");
     assert_eq!(held, [true; 5]);
+}
+
+/// Percent of hydrogen with methane, ethane, propane, butanes, and pentanes with everything heavier.
+fn five(groups: [f64; 6]) -> [f64; 6] {
+    let [hydrogen, methane, rest @ ..] = groups;
+    let [ethane, propane, butanes, pentanes] = rest;
+    [hydrogen + methane, ethane, propane, butanes, pentanes, 0.0]
+}
+
+/// The rule of RC-33.47, written before either column was calculated with the liquid of this network: vapor and LPG together within 10% of the plant's
+/// weight, the reformate within 3%, LPG and vapor each within 5.0 mol in 100, and the rival without a column beaten in both. All four counts fail.
+#[test]
+fn the_products_from_the_naphtha_alone_miss_the_plants() {
+    let (basis, outcome) = settled();
+    let rate = |name: &str| plant(PASHIKANTI, name);
+    let [bottoms, lpg, vapor] = [0, 1, 2].map(|i| outcome.outlet("STABILIZER", i));
+    let (mut held, mut scored) = (Vec::new(), Vec::new());
+    for (name, here, there, allowed) in [
+        (
+            "overhead",
+            tonnes(basis, vapor) + tonnes(basis, lpg),
+            rate("vapor_rate") + rate("lpg_rate"),
+            0.10,
+        ),
+        (
+            "reformate",
+            tonnes(basis, bottoms),
+            rate("reformate_rate"),
+            0.03,
+        ),
+    ] {
+        let off = here / there - 1.0;
+        println!("verdict {name}_t_h {here:.4} {there:.4} {off:+.4}");
+        held.push(off.abs() <= allowed);
+        scored.push(here);
+    }
+
+    // Without a column, everything up to pentane goes overhead, and both products have the same shares.
+    let mut light = lumps(outcome.outlet("REFOIL", 0));
+    for (flow, lump) in light.iter_mut().zip(LUMPS) {
+        if !matches!(lump, Lump::Hydrogen | Lump::Paraffin(1..=5)) {
+            *flow = 0.0;
+        }
+    }
+    let rival = five(groups(&light, true));
+    println!("verdict rival {rival:.4?}");
+    for (name, stream) in [("lpg", lpg), ("vapor", vapor)] {
+        let there = five(printed_groups(name));
+        let here = five(groups(&lumps(stream), true));
+        println!("verdict {name}_forl {here:.4?}");
+        println!("verdict {name}_printed {there:.4?}");
+        let (own, other) = (misplaced(here, there), misplaced(rival, there));
+        println!("verdict {name}_mol_in_100 {own:.4}");
+        println!("verdict {name}_rival_mol_in_100 {other:.4}");
+        held.extend([own <= 5.0, own < other]);
+        scored.extend([own, other]);
+    }
+
+    // Beside the rule.
+    let hydrogen = 100.0 * kmol(vapor, H2) / gas_kmol(vapor);
+    println!(
+        "verdict hydrogen_in_vapor_percent {hydrogen:.3} {:.3}",
+        printed_gas("vapor", "h2")
+    );
+    let units = Units::new(basis);
+    for (unit, kernel, case) in [
+        ("STABILIZER", &units.columns[0], "reformer/pashikanti-da301"),
+        ("SPLITTER", &units.columns[1], "reformer/pashikanti-da302"),
+    ] {
+        let run = kernel.inner();
+        let run = run
+            .evaluate_with_report(&basis.layout, &outcome.inlets(unit), &[])
+            .unwrap();
+        let settled = &run.settled;
+        let mut kelvin = vec![settled.overhead.kelvin];
+        kelvin.extend(&settled.kelvin);
+        let stages = |quantity: &str| quantity.starts_with("mark_") && quantity.ends_with("_stage");
+        let figures = plant::figures().into_iter();
+        for mark in figures.filter(|f| f.case == case && stages(&f.quantity)) {
+            let stage = mark.value();
+            let above = stage.floor() as usize;
+            let below = kelvin.get(above + 1).unwrap_or(&kelvin[above]);
+            let here = kelvin[above] + (stage - stage.floor()) * (below - kelvin[above]) - 273.15;
+            let printed = plant(case, &mark.quantity.replace("_stage", "_temperature"));
+            println!(
+                "verdict {unit}_{} {here:.2} {printed:.2} {:+.2}",
+                mark.quantity,
+                here - printed
+            );
+        }
+        for (name, watts) in [
+            ("condenser", settled.condenser_w),
+            ("reboiler", settled.reboiler_w),
+            ("warming", run.warming_j),
+        ] {
+            println!("verdict {unit}_{name}_mw {:.4}", watts / 3.6e9);
+        }
+    }
+    for (name, index) in [("light", 1), ("heavy", 0)] {
+        let stream = outcome.outlet("SPLITTER", index);
+        let flows = lumps(stream);
+        let grams = |lump: Lump| flows[index_of(lump)] * molar_mass(lump);
+        let all: f64 = LUMPS.into_iter().map(grams).sum();
+        let [benzene, toluene] = [6, 7].map(|n| 100.0 * grams(Lump::Aromatic(n)) / all);
+        println!(
+            "verdict {name}_reformate {:.4} t/h, benzene {benzene:.3}, toluene {toluene:.3} wt%",
+            tonnes(basis, stream)
+        );
+    }
+    println!("verdict held {held:?}");
+    // The rule fails, and docs/twin.md says so with these numbers. Only the rival is beaten, in both products.
+    assert_eq!(held, [false, false, false, true, false, true]);
+    let stated = [19.7711, 145.8417, 6.6198, 17.6842, 12.6377, 33.9558];
+    for (here, stated) in scored.iter().zip(stated) {
+        assert!((here - stated).abs() < 1e-3, "{here} {stated}");
+    }
+}
+
+/// Every atom that comes leaves, the ledger's heat closes to the joule, the products are the ones that were asked for, and what a column cannot do is refused.
+#[test]
+fn a_column_loses_nothing_and_refuses_what_it_cannot_do() {
+    let (basis, outcome) = settled();
+    let units = Units::new(basis);
+    let layout = &basis.layout;
+    let reference = basis.caloric.reference();
+    let joules =
+        |stream: &ProcessStream| i128::from(stream.enthalpy.flow_enthalpy_on(reference).unwrap());
+    for (unit, column) in ["STABILIZER", "SPLITTER"].iter().zip(&units.columns) {
+        let inlets = outcome.inlets(unit);
+        let run = column.inner();
+        let run = run.evaluate_with_report(layout, &inlets, &[]).unwrap();
+        let out = &run.output;
+        assert_eq!(out, outcome.unit(unit));
+        assert_eq!(elements(basis, &inlets), elements(basis, &out.outlets));
+        let heat: i128 = out.outlets.iter().map(joules).sum();
+        let heat = heat - joules(&inlets[0]);
+        assert_eq!(heat, i128::from(out.heat_into_unit_j), "{unit}");
+        // Condenser, reboiler and the warming of the feed are all of it. Below that lies what the shares of isomers do between two units.
+        let settled = &run.settled;
+        let parts = settled.reboiler_w - settled.condenser_w + run.warming_j;
+        println!("{unit}: {heat} J on the ledger, {parts:.0} J in its parts");
+        assert!((heat as f64 - parts).abs() < 1e-6 * settled.condenser_w);
+
+        let duty = column.inner().duty();
+        let all: Vec<f64> = out.outlets.iter().map(|s| tonnes(basis, s)).collect();
+        let overhead: f64 = all[1..].iter().sum();
+        if let Some(vapor) = all.get(2) {
+            same("vapor in the overhead", vapor / overhead, duty.vapor, 1e-7);
+        }
+        match &duty.cut {
+            Cut::Leaves(_, share) => {
+                let flows = lumps(&out.outlets[0]);
+                let left = flows[index_of(Lump::Paraffin(5))] * molar_mass(Lump::Paraffin(5));
+                same("pentane left", left / 1e3 / all[0], *share, 1e-7);
+            }
+            Cut::Overhead(share) => {
+                same("overhead", overhead / (overhead + all[0]), *share, 1e-7);
+            }
+        }
+        let moles: f64 = out.outlets[1..].iter().map(gas_kmol).sum();
+        same(
+            "reflux",
+            settled.reflux_mol_s / 1e3 / moles,
+            duty.reflux,
+            1e-7,
+        );
+    }
+
+    let known = LUMPS.map(substances);
+    let known: Vec<_> = (0..).map(ComponentIx).zip(known).collect();
+    let known = Oils::new(layout, &known).unwrap();
+    let books = Books::new(known, joints::COOLED_K, &basis.weights, &basis.caloric);
+    let [right, _] = reformer_columns();
+    let made = |duty: Duty| ColumnKernel::new(&basis.card("a-column:l2"), duty, books.clone());
+    let refused = |duty: Duty| made(duty).err().and_then(|error| error.refusal_code());
+    let with = |change: &dyn Fn(&mut Duty)| {
+        let mut duty = right.clone();
+        change(&mut duty);
+        duty
+    };
+    assert_eq!(refused(right.clone()), None);
+    let wrong: [&dyn Fn(&mut Duty); 6] = [
+        &|duty| duty.trays.feed = 0,
+        &|duty| duty.reflux = 0.0,
+        &|duty| duty.vapor = 1.0,
+        &|duty| duty.cut = Cut::Overhead(0.0),
+        &|duty| duty.cut = Cut::Leaves(vec![WATER], 0.01),
+        &|duty| duty.feed = Feed::Boiling(vec![N2]),
+    ];
+    for (i, change) in wrong.into_iter().enumerate() {
+        assert_eq!(refused(with(change)), Some(902), "{i}");
+    }
+    let inlets = outcome.inlets("STABILIZER");
+    let answer = |duty: Duty, inlets: &[ProcessStream]| {
+        let run = made(duty).unwrap().evaluate(layout, inlets, &[]);
+        run.map(|_| ()).map_err(|error| error.refusal_code())
+    };
+    // No overhead leaves more heavy ends below than came.
+    let none = with(&|duty| {
+        duty.cut = Cut::Leaves(vec![ComponentIx(index_of(Lump::Aromatic(10)) as u32)], 0.9);
+    });
+    assert_eq!(answer(none, &inlets), Err(Some(107)));
+    let gas = |flows: &[(ComponentIx, f64)]| {
+        let inventory = basis.molecules(flows.iter().copied());
+        basis.stream(inventory, joints::COOLED_K, 1e6, CaloricPhase::Vapor)
+    };
+    assert_eq!(answer(right.clone(), &[gas(&[])]), Err(Some(106)));
+    assert_eq!(
+        answer(right.clone(), &[gas(&[(H2, 1.0), (N2, 1.0)])]),
+        Err(Some(106))
+    );
 }
 
 #[test]
@@ -779,7 +985,7 @@ fn a_feed_that_a_model_was_not_made_for_is_refused_by_its_unit() {
 }
 
 #[test]
-fn the_report_names_the_ten_published_units() {
+fn the_report_names_the_twelve_published_units() {
     let (basis, outcome) = settled();
     let lines = report(basis, &Units::new(basis), outcome);
     let units: Vec<_> = lines.iter().map(|line| (line.unit, line.level)).collect();
@@ -790,6 +996,8 @@ fn the_report_names_the_ten_published_units() {
             ("REFSEP", 1),
             ("RECONTACT1", 1),
             ("RECONTACT2", 1),
+            ("STABILIZER", 2),
+            ("SPLITTER", 2),
             ("SMR", 3),
             ("SHIFT", 2),
             ("FURNACE", 3),

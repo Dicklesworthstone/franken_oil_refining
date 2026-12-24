@@ -192,14 +192,15 @@ class Mixture:
 class Column:
     """Trays count from the bottom, as the drawing counts them. Flows in mol/s, and row 0 of every array is the top tray."""
 
-    def __init__(self, mix, trays, feed_tray, top_pa, bottom_pa, feed_kg_s, feed_k, feed_w, distillate_kg_s, reflux_kg_s, reflux_k, before_pa=None, leaves_kg_s=0.0, condenser_pa=None):
+    def __init__(self, mix, trays, feed_tray, top_pa, bottom_pa, feed_kg_s, feed_k, feed_w, distillate_kg_s, reflux_kg_s, reflux_k, before_pa=None, leaves_kg_s=0.0, condenser_pa=None, feed_j=None):
         """`before_pa` is the pressure before the feed's valve, where its temperature was measured. Without it the feed has that temperature on its tray.
-        Without `reflux_k` the condenser is as cold as it must be to leave `leaves_kg_s` as vapor. `distillate_kg_s` is vapor and liquid together."""
+        Without `reflux_k` the condenser is as cold as it must be to leave `leaves_kg_s` as vapor. `distillate_kg_s` is vapor and liquid together.
+        `feed_j` is the heat of a mole of feed where that is known instead, and the feed is then no warmer than `feed_k`."""
         self.mix, self.trays, self.at = mix, trays, trays - feed_tray
         self.p = np.append(top_pa + (bottom_pa - top_pa) * np.arange(trays) / (trays - 1), bottom_pa)  # the reboiler stands at the lowest tray's pressure
         moles = feed_w / feed_w.sum() * feed_kg_s / mix.kg_mol
         self.feed, self.z = moles.sum(), moles / moles.sum()
-        joules, *_ = self.heat(feed_k, before_pa or self.p[self.at])
+        joules = self.heat(feed_k, before_pa or self.p[self.at])[0] if feed_j is None else feed_j
         self.feed_k, share, self.x_feed, self.y_feed = self.throttle(joules, self.p[self.at], feed_k)
         self.vapor, self.feed_j_s, self.share = share * self.feed, self.feed * joules, share
         self.d_kg, self.r_kg, self.reflux_k, self.T = distillate_kg_s, reflux_kg_s, reflux_k, None

@@ -339,7 +339,7 @@ product RON, impose industrial H2/HC circulation, or use the kinetics of
 `examples/published_refinery.rs` connects a catalytic reformer, a steam reformer, a diesel hydrotreater, an amine absorber
 and its regenerator through `forl_unitops::network::published`, and since RC-33.32 the shift beds, furnace and stack of the
 steam reformer's hydrogen plant (next section). Each of the first five has the size and settings of a working plant,
-read from `tests/fixtures/plant/figures.tsv`. Since RC-33.46 the reformer's own drum and two recontacting steps stand behind it (`drum::kernel`). None takes a rate, a conversion or an equilibrium line from the caller. The
+read from `tests/fixtures/plant/figures.tsv`. Since RC-33.46 the reformer's own drum and two recontacting steps stand behind it (`drum::kernel`), and since RC-33.47 its two columns (`light_column::kernel`). None takes a rate, a conversion or an equilibrium line from the caller. The
 amine columns get a gas ten times richer in hydrogen sulfide than their plant's; `docs/twin.md` says what is compared with a
 plant and what is not. The
 units that join them are invented and listed in the example's module `joints`. Three recycles settle in 209 passes.
@@ -492,7 +492,7 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
     cargo test --locked -p forl-flowsheet --test exhaust_boiler -- --nocapture
     scripts/e2e/rc_33_exhaust_boiler.sh OUT
 
-## A column for light hydrocarbons (RC-33.42 to RC-33.44)
+## A column for light hydrocarbons (RC-33.42 to RC-33.44, RC-33.47)
 
 `src/light_column.rs` parts a mixture of light hydrocarbons, tray by tray. Every tray closes the balance of each substance and of heat. The vapor comes part of the way to equilibrium with the liquid of its tray, by O'Connell's number or by one that the caller gives. The overhead condenses completely, or the condenser leaves vapor and is one more stage in equilibrium. So is the reboiler. Equilibrium, heats and the feed's phases are FrankenSim's, through
 `forl_unitops::network::hydrocarbons`. Nothing is fitted.
@@ -518,6 +518,21 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
     scripts/e2e/rc_33_light_column_second.sh OUT
     scripts/e2e/rc_33_light_column_reformer.sh OUT
 
+`src/light_column/kernel.rs` makes such a column a unit of a network (RC-33.47). A network asks for products, not for weights, so `Duty` says:
+
+- **the cut:** `Leaves` a stated part of the bottoms' weight as the named components, or sends a stated part of the feed's weight `Overhead`;
+- **the reflux,** as moles for each mole of vapor and distillate together, and the part of the overhead's weight that leaves as vapor;
+- **the feed:** `AsItComes`, with the heat that it brings, or `Boiling`: warmed until it would boil without the named components, which is what a feed with dissolved hydrogen needs. That heat counts as the column's.
+
+The kernel runs the column until its products are the ones that were asked for within 1 part in 100 million, each run from where the last one settled. It gives bottoms, distillate and, if asked, vapor as whole micromoles, and what rounding leaves goes to the largest of them.
+
+| Refusal (`ModelError`) | Code | When |
+|---|---|---|
+| `InvalidOperation` | 902 | A duty with a feed tray that does not exist, a share outside 0 to 1, no reflux, or a component that `Oils` does not name |
+| `OutsideRange` | 106 | Nothing flows, or fewer than two substances |
+| `UncharacterizedComponent` | 106 | The feed holds a component that `Oils` does not name |
+| `NoConvergence` | 107 | No overhead leaves that much below, a stage runs dry, or the column does not settle |
+
 ## A drum, and the gas that goes round (RC-33.45)
 
 `src/drum.rs` lets streams meet at one temperature and one pressure, come to rest and part into gas and liquid (`Drum::part`). `Drum::with_recycle` is the drum behind a reactor: part of its gas goes back, as much as carries a given flow of one substance, and arrives again with what the reactor makes. It goes round until the gas that comes out is the one that went in. Equilibrium and heats are FrankenSim's, through `forl_unitops::network::hydrocarbons`. Nothing is fitted.
@@ -534,7 +549,7 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
 | `Gas(OutsideDomain)` | 106 | A state outside 230 to 620 K and 1 to 60 bar |
 | `Gas(NoConvergence)` | 107 | The split is not found |
 
-`src/drum/kernel.rs` makes a drum a unit of a network (RC-33.46). `Oils` says which substances stand for which component, and in what shares. `DrumKernel` mixes its inlets, parts them, and gives liquid and gas back as whole micromoles, so nothing
+`src/oils.rs` stands between a network and the equation of state, for drums and columns alike. `Oils` says which substances stand for which component, and in what shares. `Books` turn a stream into moles and heat of those substances and back. `src/drum/kernel.rs` makes a drum a unit of a network (RC-33.46). `DrumKernel` mixes its inlets, parts them, and gives liquid and gas back as whole micromoles, so nothing
 gets lost. At a stated temperature the heat records of the network hand over to the equation of state: a stream's heat is the one its ideal gas has there, and what the equation adds. A component that `Oils` does not name is refused (106).
 `examples/published_refinery.rs` has three of them behind its reformer.
 
@@ -1391,7 +1406,8 @@ families = [
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
-  { name = "light-column", paths = ["src/light_column.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "light-column", paths = ["src/light_column.rs", "src/light_column/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "oils", paths = ["src/oils.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "drum", paths = ["src/drum.rs", "src/drum/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

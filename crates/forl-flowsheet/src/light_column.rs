@@ -12,6 +12,8 @@
 //!
 //! Side draws, a second feed, trays that flood or weep, vapor that takes liquid along, and heat lost through the shell are not in here.
 
+pub mod kernel;
+
 use forl_unitops::network::gas::GasError;
 use forl_unitops::network::hydrocarbons::{
     Hydrocarbons, Phase, Side, Split, ratios, tray_efficiency,
@@ -58,6 +60,28 @@ pub struct Trays {
     pub bottom_pa: f64,
     /// `None` means as on the highest tray.
     pub condenser_pa: Option<f64>,
+}
+
+impl Trays {
+    fn sound(&self) -> bool {
+        self.top_pa > 0.0
+            && self.bottom_pa >= self.top_pa
+            && self.count > 1
+            && (1..=self.count).contains(&self.feed)
+    }
+
+    /// From the highest tray to the reboiler, which has the pressure of the lowest.
+    fn pascal(&self) -> Vec<f64> {
+        let last = self.count - 1;
+        let rise = (self.bottom_pa - self.top_pa) / last as f64;
+        let rows = (0..=self.count).map(|j| self.top_pa + rise * j.min(last) as f64);
+        rows.collect()
+    }
+
+    /// The feed's place in that order.
+    fn row(&self) -> usize {
+        self.count - self.feed
+    }
 }
 
 /// How cold the condenser is.
@@ -220,34 +244,40 @@ pub fn run(
     efficiency: Efficiency,
 ) -> Result<Settled, ColumnError> {
     let solver = Solver::new(oils, trays, load)?;
-    let mut part = match efficiency {
-        Efficiency::Given(part) => part,
-        Efficiency::OConnell => FIRST_PART,
-    };
-    let mut state = solver.guess()?;
-    for _ in 0..ROUNDS {
-        state = solver.settle(state, part)?;
-        let keys = solver.keys(&state)?;
-        let next = match efficiency {
-            Efficiency::Given(part) => part,
-            Efficiency::OConnell => tray_efficiency(solver.viscosity(&state)?, keys.volatility)?,
-        };
-        if (next - part).abs() < SETTLED_PART {
-            return solver.finish(state, part, keys);
-        }
-        part = next;
+    solver.run(solver.guess()?, efficiency, FIRST_PART)
+}
+
+/// The same from where the same column settled with another load. It ends at the same place, only sooner.
+pub fn run_from(
+    near: &Settled,
+    oils: &Hydrocarbons,
+    trays: &Trays,
+    load: &Load<'_>,
+    efficiency: Efficiency,
+) -> Result<Settled, ColumnError> {
+    let solver = Solver::new(oils, trays, load)?;
+    let same = near.kelvin.len() == solver.pascal.len();
+    if !(same && near.liquid[0].len() == solver.shares.len()) {
+        return Err(ColumnError::InvalidOperation);
     }
-    Err(ColumnError::NotSettled)
+    let state = State {
+        phases: solver.phases(&near.kelvin, &near.liquid, &near.vapor)?,
+        kelvin: near.kelvin.clone(),
+        liquid: near.liquid.clone(),
+        vapor: near.vapor.clone(),
+        vapor_mol_s: near.vapor_mol_s.clone(),
+        liquid_mol_s: near.liquid_mol_s.clone(),
+        distillate: near.distillate_mol_s.iter().sum(),
+        overhead: near.overhead.clone(),
+        condenser_w: near.condenser_w,
+        reboiler_w: near.reboiler_w,
+    };
+    solver.run(state, efficiency, near.part)
 }
 
 impl<'a> Solver<'a> {
     fn new(oils: &'a Hydrocarbons, trays: &Trays, load: &'a Load<'a>) -> Result<Self, ColumnError> {
-        let flows = [
-            load.feed_kg_s,
-            load.distillate_kg_s,
-            load.reflux_kg_s,
-            trays.top_pa,
-        ];
+        let flows = [load.feed_kg_s, load.distillate_kg_s, load.reflux_kg_s];
         let vapor = match load.condenser {
             Condenser::At(_) => 0.0,
             Condenser::Leaves(vapor) => vapor,
@@ -256,21 +286,14 @@ impl<'a> Solver<'a> {
             && (0.0..=load.distillate_kg_s).contains(&vapor)
             && load.feed_shares.len() == oils.kg_mol().len()
             && load.feed_shares.iter().all(|x| x.is_finite() && *x > 0.0)
-            && trays.bottom_pa >= trays.top_pa
-            && trays.count > 1
-            && (1..=trays.count).contains(&trays.feed);
+            && trays.sound();
         if !sound {
             return Err(ColumnError::InvalidOperation);
         }
         if load.distillate_kg_s >= load.feed_kg_s {
             return Err(ColumnError::NothingLeft);
         }
-        let last = trays.count - 1;
-        let rise = (trays.bottom_pa - trays.top_pa) / last as f64;
-        // The reboiler has the pressure of the lowest tray.
-        let rows = (0..=trays.count).map(|j| trays.top_pa + rise * j.min(last) as f64);
-        let pascal: Vec<f64> = rows.collect();
-        let row = trays.count - trays.feed;
+        let (pascal, row) = (trays.pascal(), trays.row());
         let mut shares = load.feed_shares.to_vec();
         whole(&mut shares);
         let mut split = oils.split(load.feed_k, load.feed_pa.unwrap_or(pascal[row]), &shares)?;
@@ -287,6 +310,31 @@ impl<'a> Solver<'a> {
             shares,
             split,
         })
+    }
+
+    fn run(
+        &self,
+        mut state: State,
+        efficiency: Efficiency,
+        first: f64,
+    ) -> Result<Settled, ColumnError> {
+        let mut part = match efficiency {
+            Efficiency::Given(part) => part,
+            Efficiency::OConnell => first,
+        };
+        for _ in 0..ROUNDS {
+            state = self.settle(state, part)?;
+            let keys = self.keys(&state)?;
+            let next = match efficiency {
+                Efficiency::Given(part) => part,
+                Efficiency::OConnell => tray_efficiency(self.viscosity(&state)?, keys.volatility)?,
+            };
+            if (next - part).abs() < SETTLED_PART {
+                return self.finish(state, part, keys);
+            }
+            part = next;
+        }
+        Err(ColumnError::NotSettled)
     }
 
     fn phases(

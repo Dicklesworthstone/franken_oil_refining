@@ -1086,6 +1086,14 @@ impl Hydrocarbons {
         self.split(kelvin, pascal, shares)
     }
 
+    /// A mixture at rest that holds this heat, J in a mole.
+    pub fn with_heat(&self, j_mol: f64, pascal: f64, shares: &[f64]) -> Result<Split, GasError> {
+        let kelvin = root(RANGE_K, |kelvin| {
+            Ok(self.split(kelvin, pascal, shares)?.j_mol - j_mol)
+        })?;
+        self.split(kelvin, pascal, shares)
+    }
+
     /// Of a liquid, as the mean of its substances by moles, Pa s.
     pub fn viscosity(&self, kelvin: f64, shares: &[f64]) -> Result<f64, GasError> {
         let each = self.records.iter().map(|record| record.viscosity(kelvin));

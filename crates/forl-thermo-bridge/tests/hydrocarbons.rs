@@ -233,6 +233,10 @@ fn a_valve_keeps_the_heat() {
     for kelvin in [boils - 0.008, boils - 40.0, boils + 15.0, 560.0] {
         let before = oils.split(kelvin, 1.2e6, &feed).unwrap();
         let after = oils.through_valve(&before, &feed, 3e5).unwrap();
+        // The heat alone finds the same state.
+        let found = oils.with_heat(before.j_mol, 3e5, &feed).unwrap();
+        assert!((found.kelvin - after.kelvin).abs() < 1e-7);
+        assert!((found.vapor - after.vapor).abs() < 1e-7);
         near("heat", after.j_mol, before.j_mol, 1e-4);
         assert!(
             after.kelvin < kelvin + 1.0 && after.vapor >= before.vapor,

@@ -16,11 +16,13 @@ use std::sync::OnceLock;
 const TWIN: &str = include_str!("../../../docs/twin.md");
 
 /// The row of `docs/twin.md` that speaks for a unit. The joining units have none there: they are invented.
-const ROWS: [(&str, &str); 10] = [
+const ROWS: [(&str, &str); 12] = [
     ("REFORMER", "Catalytic reformer"),
     ("REFSEP", "Drum and recontactor behind the reformer"),
     ("RECONTACT1", "Drum and recontactor behind the reformer"),
     ("RECONTACT2", "Drum and recontactor behind the reformer"),
+    ("STABILIZER", "Column for light hydrocarbons"),
+    ("SPLITTER", "Column for light hydrocarbons"),
     ("SMR", "Steam reformer, tubes"),
     ("SHIFT", "Shift beds"),
     ("FURNACE", "Stack of a hydrogen plant"),
@@ -141,7 +143,7 @@ fn what_nobody_computed_is_empty() {
     let expected = ["HEADER.2", "HEADER.3", "NAPHTHA.0", "REFOIL.0"]
         .map(|stream| ["gas_share", "temperature"].map(|of| (stream, of)));
     assert_eq!(empty, BTreeSet::from_iter(expected.into_iter().flatten()));
-    // Known: one feed, and all that leaves the ten units with a published model. The joints have no pressures.
+    // Known: one feed, and all that leaves the twelve units with a published model. The joints have no pressures.
     let joints = |stream: &&str| {
         stream
             .split_once('.')
@@ -150,6 +152,6 @@ fn what_nobody_computed_is_empty() {
     assert!(pressures.iter().all(joints), "{pressures:?}");
     assert_eq!(
         pressures.len(),
-        LINKS.len() + PRODUCTS.len() + FEEDS.len() - 16
+        LINKS.len() + PRODUCTS.len() + FEEDS.len() - 21
     );
 }

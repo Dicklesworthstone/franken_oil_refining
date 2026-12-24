@@ -2,13 +2,15 @@
 """Solve the catalytic reformers with SciPy and write tests/fixtures/plant/reformer_reference.tsv.
 
     python3 scripts/plant/reformer_reference.py [--check]
+    python3 scripts/plant/reformer_reference.py --light
     python3 scripts/plant/reformer_reference.py --records thermo.inp
 
 This is a second implementation of `crates/forl-unitops/src/reformer/train.rs` and of the heats in
 `crates/forl-thermo-bridge/src/naphtha.rs`. It takes temperature as a differential equation and an implicit variable-step
 method, where the Rust closes the heat balance at each of 200 fixed steps. Its heats are NASA's for every gas, where the Rust
 takes FrankenSim's for hydrogen and C1 to C3. Plant figures and Krane's constants come from figures.tsv. `--check` compares
-with the file. `--records` copies NASA's nine-term records out of CEA's data file into naphtha_records.tsv, with the
+with the file. `--light` writes no file: it prints how much methane to pentane each unit made and how much the steps make with the
+factors of the example refinery. `--records` copies NASA's nine-term records out of CEA's data file into naphtha_records.tsv, with the
 enthalpies they give.
 """
 import csv
@@ -236,6 +238,38 @@ def misses(name, factors):
         one = 0.3
     return np.array([w / 5 for w in warm] + [(got - printed) / one for got, printed in pairs])
 
+
+def light(name, factors):
+    """Net make of methane to pentane, kmol/h: calculated and measured."""
+    flows, _ = unit = UNITS[name]
+    at = lambda q: FIGURES[f"reformer/{name}", q]
+    five = slice(1, 6)
+    made = (run(unit, factors)[1] - flows)[five]
+    if name == "pashikanti":
+        parts = (("c1",), ("c2",), ("c3", "propylene"), ("ic4", "nc4", "butylene"), ("ic5", "nc5"))
+        olefin = lambda q: FIGURES.get((f"reformer/{name}", q), 0.0) if q.endswith("ylene") else at(q)  # not every analysis has a row for them
+        # What leaves as gas, vapor and LPG, and the pentanes left in the reformate, less the pentanes of the feed. The recycle gas goes round.
+        there = np.zeros(5)
+        for stream in ("rich_gas", "vapor", "lpg"):
+            mol = np.array([at(f"{stream}_h2")] + [sum(olefin(f"{stream}_{p}") for p in names) for names in parts])
+            there += at(f"{stream}_rate") * 1000 / (mol @ MASS[:6]) * mol[1:]
+        kept = at("reformate_rate") * 10 * at("reformate_paraffin_row_printed_C6")  # the rows seem to stand one too low: this one would be C5
+        there[4] += (kept - at("feed_rate") * 10 * (at("feed_p5") + at("feed_n5"))) / MASS[5]
+        return made, there
+    # The outlet is printed in mol% and not how much it is. Here it holds the feed's carbon, with C8+ at 8.4 atoms and all naphthenes at 7.5.
+    heavy = 6 * (at("out_np6") + at("out_ip6") + at("out_a6")) + 7 * (at("out_np7") + at("out_ip7") + at("out_a7"))
+    heavy += 8.4 * (at("out_np8+") + at("out_ip8+") + at("out_a8+")) + 7.5 * at("out_n")
+    share = np.array([at(f"out_c{n}") for n in range(1, 6)])
+    carbon = flows @ np.array([atoms(lump)[0] for lump in LUMPS])
+    return made, share * carbon / (share @ np.arange(1, 6) + heavy) - flows[five]
+
+
+if "--light" in sys.argv[1:]:
+    print("net make in kmol/h, calculated / measured = ratio, factors 3.10, 1.11 and 1.47")
+    print(f"{'':<15}" + "".join(f"{gas:<25}" for gas in ("methane", "ethane", "propane", "butanes", "pentanes")))
+    for name in UNITS:
+        print(f"{name:<15}" + "".join(f"{f'{a:.1f} / {b:.1f} = {a / b:.2f}':<25}" for a, b in zip(*light(name, (3.10, 1.11, 1.47)))).rstrip())
+    sys.exit()
 
 rows = []
 for name, unit in UNITS.items():

@@ -16,6 +16,7 @@ pub mod gas_turbine;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;
 pub mod light_column;
+pub mod oils;
 mod rate;
 mod rate_envelopes;
 mod run;

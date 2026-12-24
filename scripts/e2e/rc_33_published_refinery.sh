@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# RC-33.12, RC-33.32: one hour of a refinery whose reactors, amine columns and hydrogen plant run on published models. Takes about a minute with the build.
+# RC-33.12, RC-33.32, RC-33.46, RC-33.47: one hour of a refinery whose reactors, amine columns and hydrogen plant run on published models. Takes about a minute with the build.
 #
 #   rc_33_published_refinery.sh OUT
 #
 #   1  builds the example `published_refinery` of forl-flowsheet in release mode
 #   2  runs it twice; what the two print must be the same bytes
-#   3  all ten published units must be there, at the level that docs/twin.md gives them
+#   3  all twelve published units must be there, at the level that docs/twin.md gives them
 #   4  the printed feeds and products must weigh the same, added up here, and the energy residual must be zero
 #   5  writes OUT/<host triple>/{refinery.jsonl,log.jsonl}. The log has a line for each unit and quantity with
 #      ts, unit, model, level, quantity, value, seconds (of solving that unit once) and ok
@@ -51,6 +51,8 @@ units = {
     "REFSEP": "Drum and recontactor behind the reformer",
     "RECONTACT1": "Drum and recontactor behind the reformer",
     "RECONTACT2": "Drum and recontactor behind the reformer",
+    "STABILIZER": "Column for light hydrocarbons",
+    "SPLITTER": "Column for light hydrocarbons",
     "SMR": "Steam reformer, tubes",
     "SHIFT": "Shift beds",
     "FURNACE": "Stack of a hydrogen plant",
@@ -61,7 +63,7 @@ units = {
 levels = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", pathlib.Path("docs/twin.md").read_text(), re.M))
 quantities = [row for row in found if "quantity" in row]
 if {row["unit"] for row in quantities} != set(units):
-    fail(3, "not the seven published units")
+    fail(3, f"not the {len(units)} published units")
 now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 log = []
 for row in quantities:

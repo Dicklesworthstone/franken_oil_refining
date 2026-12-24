@@ -62,6 +62,8 @@ TWIN = {
     "REFSEP": "Drum and recontactor behind the reformer",
     "RECONTACT1": "Drum and recontactor behind the reformer",
     "RECONTACT2": "Drum and recontactor behind the reformer",
+    "STABILIZER": "Column for light hydrocarbons",
+    "SPLITTER": "Column for light hydrocarbons",
     "SMR": "Steam reformer, tubes",
     "SHIFT": "Shift beds",
     "FURNACE": "Stack of a hydrogen plant",

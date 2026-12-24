@@ -531,7 +531,9 @@ are estimates, not measurements.
   RC-33.45 calculated the drum and the two recontacting steps in front of those columns, with the gas that goes round. It was no blind test, and it fails on the pentanes: only a third to six tenths of them come out in the gases. The hydrogen-rich gas is right within 0.16 mol in 100 and 1.4% of its weight.
   The plant's analyses may count everything heavier as pentane, which would close the gap, but the thesis does not say so. The drum is at level 1.
   RC-33.46 put this drum and the two recontacting steps behind the reformer of the refinery of published units, in place of a perfect separator. From the naphtha alone both gases come within 1.5 and 0.5 mol in 100 of the plant's and the liquid within 1.3%, where 2.0 and 5% were allowed.
-  It was no blind test, so no level rises. The reformate now holds its LPG, 165.6 t/h instead of 153.3. Next come the two columns of RC-33.44 behind the drums.
+  It was no blind test, so no level rises. The liquid behind the drums now holds the LPG, 165.6 t/h instead of 153.3.
+  RC-33.47 put the two columns of RC-33.44 behind the drums, so naphtha goes in and fuel gas, LPG, light and heavy reformate come out. All four counts of its rule fail: 19.8 t/h of fuel gas and LPG for the plant's 25.0, 145.8 t/h of reformate for 138.5,
+  and 6.6 and 12.6 mol in 100 in the wrong place where 5.0 were allowed. The columns do what they were asked, and a second calculation agrees. FORL's reformer makes a third too few butanes here, and 8 to 73% too many at the Iranian unit. So the split of the cracked paraffins depends on the unit, and the next thing to mend there is a law that says on what.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
