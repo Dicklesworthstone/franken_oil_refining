@@ -1,0 +1,127 @@
+# command: scripts/e2e/rc_33_coker_unit.sh OUT
+# revision: 59288f5803733953164410248957333d7755e9d8; host: x86_64-unknown-linux-gnu
+1 second  ok
+    94 numbers, at most 0.0e+00 apart
+2 test    ok
+    running 8 tests
+    test a_copy_of_the_patent_knows_chevron_better ... verdict rivals fails: the unit misses by -0.85 wt%, the feed's own hydrogen by -2.42, and 1.22 times the feed's, as in the patent, by -0.21
+    ok
+    also second_calculation chevron foretold_ethylene 11.545982 wt% of hydrogen
+    also second_calculation chevron foretold_butene 11.633660 wt% of hydrogen
+    verdict second_calculation holds: 92 numbers, at most 1.0e-3 apart; allowed 0.01
+    ok
+    test chevrons_liquids_hold_more_hydrogen_than_was_foretold ... verdict chevron fails: 11.59 wt% of hydrogen in the liquids foretold, 12.45 by their densities, -0.85; allowed 0.5
+    also chevron_to_100 with the feed's analysis brought to 100: 11.91, and the copy 12.49
+    also chevron_coke 92.8 wt% of carbon in the unit's coke, 88.3 measured
+    ok
+    test every_atom_and_every_joule_is_accounted_for ... verdict books holds: Leona's residue and Chevron's give up every atom and every joule
+    ok
+    test so_do_the_liquids_of_four_runs_in_another_pilot_plant ... verdict patent fails: 12.79 for 12.96, 12.41 for 12.79, 11.54 for 12.93, 12.64 for 12.72, 0.73 wt% together; allowed 0.5. Not blind
+    ok
+    test the_library_holds_the_measured_averages ... ok
+    test what_no_coker_was_measured_on_is_refused ... ok
+    test what_the_coker_makes_of_leona ... also coke 54.11 t/h, 27.69 wt% of the residue: carbon 92.28, hydrogen 3.37, sulfur 3.087, nitrogen 1.070 wt%, vanadium 1478 ppm
+    also gas 17.43 t/h, 8.92 wt% of the residue: carbon 72.30, hydrogen 18.12, sulfur 9.580, nitrogen 0.000 wt%, vanadium 0 ppm
+    also naphtha 29.00 t/h, 14.84 wt% of the residue: carbon 85.22, hydrogen 14.42, sulfur 0.238, nitrogen 0.126 wt%, vanadium 0 ppm
+    also gas_oil 94.90 t/h, 48.56 wt% of the residue: carbon 84.87, hydrogen 11.85, sulfur 2.145, nitrogen 1.135 wt%, vanadium 0 ppm
+    also liquids 12.45 wt% of hydrogen, -0.51 beside oils of their densities
+    also duty 3.55 MW to coke 195.4 t/h and to cool what comes of it, 65 kJ/kg
+    also older_kernel coke 53.38 t/h: hydrogen 3.37, sulfur 3.132 wt%
+    also older_kernel gas 18.07 t/h: hydrogen 18.73, sulfur 5.220 wt%
+    also older_kernel naphtha 28.92 t/h: hydrogen 13.99, sulfur 1.958 wt%
+    also older_kernel gas_oil 94.97 t/h: hydrogen 11.77, sulfur 2.384 wt%
+    ok
+    test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.67s
+    chevron coke: 25.458363, second calculation 25.458363
+    chevron coke_S: 2.603027, second calculation 2.602178
+    chevron coke_N: 1.168732, second calculation 1.168732
+    chevron coke_H: 3.389231, second calculation 3.389261
+    chevron coke_C: 92.839011, second calculation 92.839829
+    chevron gas: 7.854709, second calculation 7.854709
+    chevron gas_S: 8.431324, second calculation 8.431324
+    chevron gas_N: 0.000000, second calculation 0.000000
+    chevron gas_H: 18.281225, second calculation 18.281225
+    chevron gas_C: 73.287450, second calculation 73.287450
+    chevron liquid: 66.686928, second calculation 66.686928
+    chevron liquid_H: 11.593307, measured 12.447234, second calculation 11.593296
+    chevron liquid_S: 1.252203, second calculation 1.252527
+    chevron liquid_N: 0.858429, second calculation 0.858429
+    chevron liquid_C: 86.296060, second calculation 86.295748
+    chevron foretold: 11.593307, measured 12.447234, second calculation 11.593296
+    chevron foretold_low: 11.722927, second calculation 11.722915
+    chevron foretold_high: 11.465985, second calculation 11.465974
+    chevron foretold_to_100: 11.912793, second calculation 11.912782
+    patent-a measured: 12.958250, second calculation 12.958250
+    patent-a unit: 12.787688, measured 12.958250, second calculation 12.787664
+    patent-a gas_H: 17.267152, second calculation 17.267152
+    patent-a unit_own_yields: 12.300959, measured 12.958250, second calculation 12.300936
+    patent-b measured: 12.788783, second calculation 12.788783
+    patent-b unit: 12.409815, measured 12.788783, second calculation 12.409797
+    patent-b gas_H: 17.955506, second calculation 17.955506
+    patent-b unit_own_yields: 11.928119, measured 12.788783, second calculation 11.928102
+    patent-oil-a measured: 12.930307, second calculation 12.930307
+    patent-oil-a unit: 11.539283, measured 12.930307, second calculation 11.539267
+    patent-oil-a gas_H: 17.141515, second calculation 17.141515
+    patent-oil-b measured: 12.724183, second calculation 12.724183
+    patent-oil-b unit: 12.642205, measured 12.724183, second calculation 12.642192
+    patent-oil-b gas_H: 17.698885, second calculation 17.698885
+    patent miss: 0.727045, second calculation 0.727057
+    patent ratio: 1.219751, second calculation 1.219751
+    chevron rival_feed: 10.030000, measured 12.447234, second calculation 10.030000
+    chevron rival_copy: 12.234104, measured 12.447234, second calculation 12.234104
+    chevron rival_copy_to_100: 12.493979, second calculation 12.493979
+    chevron-650+ weight: 32.331667, second calculation 32.331667
+    chevron-650+ gravity: 14.633333, second calculation 14.633333
+    chevron-650+ hydrogen: 11.475593, second calculation 11.475593
+    chevron-430-650 weight: 15.538333, second calculation 15.538333
+    chevron-430-650 gravity: 28.050000, second calculation 28.050000
+    chevron-430-650 hydrogen: 12.696960, second calculation 12.696960
+    chevron-400-430 weight: 2.771667, second calculation 2.771667
+    chevron-400-430 gravity: 33.083333, second calculation 33.083333
+    chevron-400-430 hydrogen: 13.103797, second calculation 13.103797
+    chevron-113-400 weight: 12.231667, second calculation 12.231667
+    chevron-113-400 gravity: 52.150000, second calculation 52.150000
+    chevron-113-400 hydrogen: 14.442690, second calculation 14.442690
+    chevron-ibp-113 weight: 0.490000, second calculation 0.490000
+    chevron-ibp-113 gravity: 63.483333, second calculation 63.483333
+    chevron-ibp-113 hydrogen: 15.114454, second calculation 15.114454
+    chevron measured: 12.447234, second calculation 12.447234
+    chevron measured_liquid: 63.363333, second calculation 63.363333
+    chevron-run-1 measured: 12.251740, second calculation 12.251740
+    chevron-run-2a measured: 12.232425, second calculation 12.232425
+    chevron-run-4 measured: 12.404439, second calculation 12.404439
+    chevron-run-5 measured: 12.233723, second calculation 12.233723
+    chevron-run-13 measured: 12.706606, second calculation 12.706606
+    chevron-run-14 measured: 12.854170, second calculation 12.854170
+    miss foretold: -0.853927, second calculation -0.853939
+    miss rival_feed: -2.417234, second calculation -2.417234
+    miss rival_copy: -0.213130, second calculation -0.213130
+    patent naphtha_gravity: 0.738000, second calculation 0.738000
+    patent behind_gravity: 0.909000, second calculation 0.909000
+    patent naphtha_sulfur: 0.111000, second calculation 0.111000
+    leona carbon_residue: 22.687509, second calculation 22.687509
+    leona shift: -0.514844, second calculation -0.514860
+    leona duty: 0.065472, second calculation 0.065484
+    leona coke: 27.686466, second calculation 27.686466
+    leona coke_S: 3.087351, second calculation 3.086345
+    leona coke_N: 1.069855, second calculation 1.069855
+    leona coke_Ni: 0.041066, second calculation 0.041066
+    leona coke_V: 0.147756, second calculation 0.147756
+    leona coke_H: 3.369004, second calculation 3.369040
+    leona coke_C: 92.284967, second calculation 92.285938
+    leona gas: 8.916400, second calculation 8.916400
+    leona gas_S: 9.580337, second calculation 9.580337
+    leona gas_N: 0.000000, second calculation 0.000000
+    leona gas_H: 18.115351, second calculation 18.115351
+    leona gas_C: 72.304313, second calculation 72.304313
+    leona naphtha: 14.839764, second calculation 14.839764
+    leona naphtha_H: 14.415156, second calculation 14.415140
+    leona naphtha_S: 0.238144, second calculation 0.238206
+    leona naphtha_N: 0.126000, second calculation 0.126000
+    leona naphtha_C: 85.220700, second calculation 85.220654
+    leona gas_oil: 48.557370, second calculation 48.557370
+    leona gas_oil_H: 11.850156, second calculation 11.850140
+    leona gas_oil_S: 2.145441, second calculation 2.145996
+    leona gas_oil_N: 1.135138, second calculation 1.135138
+    leona gas_oil_C: 84.869265, second calculation 84.868725
+# exit: 0

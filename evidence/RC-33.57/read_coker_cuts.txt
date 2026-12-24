@@ -1,0 +1,10 @@
+# command: python3 -I scripts/plant/read_coker_cuts.py --papers PAPERS
+# revision: 59288f5803733953164410248957333d7755e9d8
+ok  page 143: walls and floor at most 0.48 points off the camera, the bars' corners 0.52; a bar leaves 0.30 and 0.29 of its field free
+ok  page 121, ibp-113: 2 runs at 900 F, 4 at 930 F
+ok  page 121, 113-400: 2 runs at 900 F, 4 at 930 F
+ok  page 121, 400-430: 2 runs at 900 F, 4 at 930 F
+ok  page 121, 430-650: 2 runs at 900 F, 4 at 930 F
+ok  page 121, 650+: 2 runs at 900 F, 4 at 930 F
+60 values, all as in the charts
+# exit: 0

@@ -1,0 +1,128 @@
+# command: cargo test -p forl-flowsheet --test coker_unit
+# revision: 59288f5803733953164410248957333d7755e9d8; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.62s
+     Running tests/coker_unit.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/05a02b31db5bca0c/out/coker_unit-05a02b31db5bca0c)
+
+running 8 tests
+test a_copy_of_the_patent_knows_chevron_better ... verdict rivals fails: the unit misses by -0.85 wt%, the feed's own hydrogen by -2.42, and 1.22 times the feed's, as in the patent, by -0.21
+ok
+test a_second_calculation_finds_the_same ... number chevron coke 25.458363 - 25.458363 0.01
+number chevron coke_S 2.603027 - 2.602178 0.01
+number chevron coke_N 1.168732 - 1.168732 0.01
+number chevron coke_H 3.389231 - 3.389261 0.01
+number chevron coke_C 92.839011 - 92.839829 0.01
+number chevron gas 7.854709 - 7.854709 0.01
+number chevron gas_S 8.431324 - 8.431324 0.01
+number chevron gas_N 0.000000 - 0.000000 0.01
+number chevron gas_H 18.281225 - 18.281225 0.01
+number chevron gas_C 73.287450 - 73.287450 0.01
+number chevron liquid 66.686928 - 66.686928 0.01
+number chevron liquid_H 11.593307 12.447234 11.593296 0.01
+number chevron liquid_S 1.252203 - 1.252527 0.01
+number chevron liquid_N 0.858429 - 0.858429 0.01
+number chevron liquid_C 86.296060 - 86.295748 0.01
+number chevron foretold 11.593307 12.447234 11.593296 0.01
+number chevron foretold_low 11.722927 - 11.722915 0.01
+number chevron foretold_high 11.465985 - 11.465974 0.01
+also second_calculation chevron foretold_ethylene 11.545982 wt% of hydrogen
+also second_calculation chevron foretold_butene 11.633660 wt% of hydrogen
+number chevron foretold_to_100 11.912793 - 11.912782 0.01
+number patent-a measured 12.958250 - 12.958250 0.01
+number patent-a unit 12.787688 12.958250 12.787664 0.01
+number patent-a gas_H 17.267152 - 17.267152 0.01
+number patent-a unit_own_yields 12.300959 12.958250 12.300936 0.01
+number patent-b measured 12.788783 - 12.788783 0.01
+number patent-b unit 12.409815 12.788783 12.409797 0.01
+number patent-b gas_H 17.955506 - 17.955506 0.01
+number patent-b unit_own_yields 11.928119 12.788783 11.928102 0.01
+number patent-oil-a measured 12.930307 - 12.930307 0.01
+number patent-oil-a unit 11.539283 12.930307 11.539267 0.01
+number patent-oil-a gas_H 17.141515 - 17.141515 0.01
+number patent-oil-b measured 12.724183 - 12.724183 0.01
+number patent-oil-b unit 12.642205 12.724183 12.642192 0.01
+number patent-oil-b gas_H 17.698885 - 17.698885 0.01
+number patent miss 0.727045 - 0.727057 0.01
+number patent ratio 1.219751 - 1.219751 0.01
+number chevron rival_feed 10.030000 12.447234 10.030000 0.01
+number chevron rival_copy 12.234104 12.447234 12.234104 0.01
+number chevron rival_copy_to_100 12.493979 - 12.493979 0.01
+number chevron-650+ weight 32.331667 - 32.331667 0.01
+number chevron-650+ gravity 14.633333 - 14.633333 0.01
+number chevron-650+ hydrogen 11.475593 - 11.475593 0.01
+number chevron-430-650 weight 15.538333 - 15.538333 0.01
+number chevron-430-650 gravity 28.050000 - 28.050000 0.01
+number chevron-430-650 hydrogen 12.696960 - 12.696960 0.01
+number chevron-400-430 weight 2.771667 - 2.771667 0.01
+number chevron-400-430 gravity 33.083333 - 33.083333 0.01
+number chevron-400-430 hydrogen 13.103797 - 13.103797 0.01
+number chevron-113-400 weight 12.231667 - 12.231667 0.01
+number chevron-113-400 gravity 52.150000 - 52.150000 0.01
+number chevron-113-400 hydrogen 14.442690 - 14.442690 0.01
+number chevron-ibp-113 weight 0.490000 - 0.490000 0.01
+number chevron-ibp-113 gravity 63.483333 - 63.483333 0.01
+number chevron-ibp-113 hydrogen 15.114454 - 15.114454 0.01
+number chevron measured 12.447234 - 12.447234 0.01
+number chevron measured_liquid 63.363333 - 63.363333 0.01
+number chevron-run-1 measured 12.251740 - 12.251740 0.01
+number chevron-run-2a measured 12.232425 - 12.232425 0.01
+number chevron-run-4 measured 12.404439 - 12.404439 0.01
+number chevron-run-5 measured 12.233723 - 12.233723 0.01
+number chevron-run-13 measured 12.706606 - 12.706606 0.01
+number chevron-run-14 measured 12.854170 - 12.854170 0.01
+number miss foretold -0.853927 - -0.853939 0.01
+number miss rival_feed -2.417234 - -2.417234 0.01
+number miss rival_copy -0.213130 - -0.213130 0.01
+number patent naphtha_gravity 0.738000 - 0.738000 0.01
+number patent behind_gravity 0.909000 - 0.909000 0.01
+number patent naphtha_sulfur 0.111000 - 0.111000 0.01
+number leona carbon_residue 22.687509 - 22.687509 0.01
+number leona shift -0.514844 - -0.514860 0.01
+number leona duty 0.065472 - 0.065484 0.01
+number leona coke 27.686466 - 27.686466 0.01
+number leona coke_S 3.087351 - 3.086345 0.01
+number leona coke_N 1.069855 - 1.069855 0.01
+number leona coke_Ni 0.041066 - 0.041066 0.01
+number leona coke_V 0.147756 - 0.147756 0.01
+number leona coke_H 3.369004 - 3.369040 0.01
+number leona coke_C 92.284967 - 92.285938 0.01
+number leona gas 8.916400 - 8.916400 0.01
+number leona gas_S 9.580337 - 9.580337 0.01
+number leona gas_N 0.000000 - 0.000000 0.01
+number leona gas_H 18.115351 - 18.115351 0.01
+number leona gas_C 72.304313 - 72.304313 0.01
+number leona naphtha 14.839764 - 14.839764 0.01
+number leona naphtha_H 14.415156 - 14.415140 0.01
+number leona naphtha_S 0.238144 - 0.238206 0.01
+number leona naphtha_N 0.126000 - 0.126000 0.01
+number leona naphtha_C 85.220700 - 85.220654 0.01
+number leona gas_oil 48.557370 - 48.557370 0.01
+number leona gas_oil_H 11.850156 - 11.850140 0.01
+number leona gas_oil_S 2.145441 - 2.145996 0.01
+number leona gas_oil_N 1.135138 - 1.135138 0.01
+number leona gas_oil_C 84.869265 - 84.868725 0.01
+verdict second_calculation holds: 92 numbers, at most 1.0e-3 apart; allowed 0.01
+ok
+test chevrons_liquids_hold_more_hydrogen_than_was_foretold ... verdict chevron fails: 11.59 wt% of hydrogen in the liquids foretold, 12.45 by their densities, -0.85; allowed 0.5
+also chevron_to_100 with the feed's analysis brought to 100: 11.91, and the copy 12.49
+also chevron_coke 92.8 wt% of carbon in the unit's coke, 88.3 measured
+ok
+test every_atom_and_every_joule_is_accounted_for ... verdict books holds: Leona's residue and Chevron's give up every atom and every joule
+ok
+test so_do_the_liquids_of_four_runs_in_another_pilot_plant ... verdict patent fails: 12.79 for 12.96, 12.41 for 12.79, 11.54 for 12.93, 12.64 for 12.72, 0.73 wt% together; allowed 0.5. Not blind
+ok
+test the_library_holds_the_measured_averages ... ok
+test what_no_coker_was_measured_on_is_refused ... ok
+test what_the_coker_makes_of_leona ... also coke 54.11 t/h, 27.69 wt% of the residue: carbon 92.28, hydrogen 3.37, sulfur 3.087, nitrogen 1.070 wt%, vanadium 1478 ppm
+also gas 17.43 t/h, 8.92 wt% of the residue: carbon 72.30, hydrogen 18.12, sulfur 9.580, nitrogen 0.000 wt%, vanadium 0 ppm
+also naphtha 29.00 t/h, 14.84 wt% of the residue: carbon 85.22, hydrogen 14.42, sulfur 0.238, nitrogen 0.126 wt%, vanadium 0 ppm
+also gas_oil 94.90 t/h, 48.56 wt% of the residue: carbon 84.87, hydrogen 11.85, sulfur 2.145, nitrogen 1.135 wt%, vanadium 0 ppm
+also liquids 12.45 wt% of hydrogen, -0.51 beside oils of their densities
+also duty 3.55 MW to coke 195.4 t/h and to cool what comes of it, 65 kJ/kg
+also older_kernel coke 53.38 t/h: hydrogen 3.37, sulfur 3.132 wt%
+also older_kernel gas 18.07 t/h: hydrogen 18.73, sulfur 5.220 wt%
+also older_kernel naphtha 28.92 t/h: hydrogen 13.99, sulfur 1.958 wt%
+also older_kernel gas_oil 94.97 t/h: hydrogen 11.77, sulfur 2.384 wt%
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.67s
+
