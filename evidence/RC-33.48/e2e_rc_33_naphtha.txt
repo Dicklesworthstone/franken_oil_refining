@@ -1,0 +1,66 @@
+# command: scripts/e2e/rc_33_naphtha.sh OUT
+# revision: 87edacba80f6f6e4230d7ec5d1019bb65bff3c59; host: aarch64-apple-darwin
+1 digest ok
+    2a4f56917b942c347e77c17ccffc53625fbeba4a507f3450184a356d34150424  naphtha_forecast.tsv
+2 second   ok
+    naphtha                 K  density, the same from the analysis   volume percent of paraffins, naphthenes, aromatics
+    leona-1              345.8   0.6977 0.7051    68.7  25.6   5.7
+    leona-2              398.4   0.7640 0.7670    47.8  32.2  20.0
+    leona-3              445.7   0.7964 0.7938    43.6  28.1  28.4
+    merey-1              358.4   0.7179 0.7288    55.5  35.7   8.9
+    merey-2              400.8   0.7682 0.7677    46.2  35.5  18.3
+    merey-3              446.1   0.8054 0.7985    37.2  33.8  29.0
+    pashikanti-typical   392.6   0.7450 0.7570    43.1  48.8   8.0
+    aromatic part of the rings above benzene: 0.386
+    root mean square miss, volume points      all seven   one source left out   the two crudes, each without itself
+    law A                                       13.21             13.21                 12.14
+    law B                                       10.13             11.10                  7.74
+    one mean                                     8.55              9.87                  9.44
+    line in boiling point                        5.16              7.15                  5.93
+    line in density                              4.97              7.18                  5.90
+    half B, half line                            7.04              8.20                  5.48
+    45 rows calculated again; largest differences: 0.0e+00 K, 4.9e-07 in density, 4.9e-05 volume points
+3 score    ok
+    6 of 9 cuts are whole: TQ1 C5-80, TQ1 80-125, TQ1 125-175, Kirkuk C5-80, Kirkuk 80-150, Kirkuk 150-190
+    root mean square miss, volume points   all    to 80 degC   above 80 degC   paraffins naphthenes aromatics
+    law B, the forecast                  15.81       22.30           11.23      19.52      18.24       5.98
+    rival: nearest Venezuelan cuts       17.95       23.44           14.45      24.25      17.42       8.68
+    law A                                12.09       15.54            9.93      13.10      13.65       8.99
+    line in boiling point                17.82       23.35           14.26      22.94      19.85       5.68
+    half B, half line                    14.28       22.82            6.74      17.39      17.20       3.66
+4 after    ok
+    TQ1    C5-80    density 0.6775, from the analysis 0.6616
+    TQ1    80-125   density 0.7240, from the analysis 0.7141
+    TQ1    125-175  density 0.7555, from the analysis 0.7593
+    Kirkuk C5-80    density 0.6756, from the analysis 0.6642
+    Kirkuk 80-150   density 0.7317, from the analysis 0.7433
+    Kirkuk 150-190  density 0.7688, from the analysis 0.7835
+    with FORL's own shape of the Watson factor, looked at after the answers were known:
+    root mean square miss, volume points   all    to 80 degC   above 80 degC   paraffins naphthenes aromatics
+    law B                                10.16       12.50            8.76      12.06      11.66       5.32
+    law A                                11.82       15.60            9.38      13.02      13.53       8.16
+    the forecast with the four misread densities set right:
+    root mean square miss, volume points   all    to 80 degC   above 80 degC   paraffins naphthenes aromatics
+    law B                                15.72       22.27           11.08      19.39      18.16       5.97
+5 reformer ok
+    the Asia-Pacific unit's feed with a part of its naphthenes printed as paraffins, by weight of its C6 and heavier; factors 3.10, 1.11 and 1.47
+      0 points: the four drops add up to 243.5 K, hydrogen made 3.22 kg per 100 kg
+      6 points: the four drops add up to 230.3 K, hydrogen made 3.08 kg per 100 kg
+     11 points: the four drops add up to 219.3 K, hydrogen made 2.96 kg per 100 kg
+     16 points: the four drops add up to 208.2 K, hydrogen made 2.83 kg per 100 kg
+    measured: the four drops add up to 234.1 K
+6 test     ok
+    running 4 tests
+    test a_hundredth_in_density_is_ten_points_and_what_no_mixture_has_is_refused ... verdict hundredth 9.19
+    ok
+    test seven_naphthas_set_the_one_number_and_a_constant_mean_beats_the_law ... verdict choosing 10.13 8.55
+    ok
+    test the_forecast_misses_by_more_than_the_rule_allows ... verdict law 15.81
+    verdict rival 17.95
+    verdict other_law 12.09
+    verdict allowed 6.00
+    ok
+    verdict apart 4.9e-5
+    ok
+    test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+# exit: 0

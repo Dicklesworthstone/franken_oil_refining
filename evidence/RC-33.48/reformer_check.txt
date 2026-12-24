@@ -1,0 +1,4 @@
+# command: python3 scripts/plant/reformer_reference.py --check
+# revision: 87edacba80f6f6e4230d7ec5d1019bb65bff3c59
+297 rows, largest difference 1.3e-06 of the value
+# exit: 0

@@ -1,0 +1,7 @@
+6 of 9 cuts are whole: TQ1 C5-80, TQ1 80-125, TQ1 125-175, Kirkuk C5-80, Kirkuk 80-150, Kirkuk 150-190
+root mean square miss, volume points   all    to 80 degC   above 80 degC   paraffins naphthenes aromatics
+law B, the forecast                  15.81       22.30           11.23      19.52      18.24       5.98
+rival: nearest Venezuelan cuts       17.95       23.44           14.45      24.25      17.42       8.68
+law A                                12.09       15.54            9.93      13.10      13.65       8.99
+line in boiling point                17.82       23.35           14.26      22.94      19.85       5.68
+half B, half line                    14.28       22.82            6.74      17.39      17.20       3.66

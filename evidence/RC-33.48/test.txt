@@ -1,0 +1,43 @@
+
+running 4 tests
+test a_hundredth_in_density_is_ten_points_and_what_no_mixture_has_is_refused ... verdict hundredth 9.19
+ok
+test seven_naphthas_set_the_one_number_and_a_constant_mean_beats_the_law ... verdict choosing 10.13 8.55
+ok
+test the_forecast_misses_by_more_than_the_rule_allows ... verdict law 15.81
+verdict rival 17.95
+verdict other_law 12.09
+verdict allowed 6.00
+ok
+test the_posted_forecast_comes_out_again ... number TQ1:C5-80 paraffins 65.4518 65.4518
+number TQ1:C5-80 naphthenes 34.5482 34.5482
+number TQ1:C5-80 aromatics 0.0000 0.0000
+number TQ1:80-125 paraffins 80.3887 80.3887
+number TQ1:80-125 naphthenes 12.0548 12.0548
+number TQ1:80-125 aromatics 7.5565 7.5565
+number TQ1:125-175 paraffins 75.7652 75.7652
+number TQ1:125-175 naphthenes 14.8802 14.8802
+number TQ1:125-175 aromatics 9.3546 9.3546
+number Kirkuk:C5-80 paraffins 67.5772 67.5772
+number Kirkuk:C5-80 naphthenes 32.4228 32.4228
+number Kirkuk:C5-80 aromatics 0.0000 0.0000
+number Kirkuk:80-150 paraffins 80.8180 80.8180
+number Kirkuk:80-150 naphthenes 11.7862 11.7862
+number Kirkuk:80-150 aromatics 7.3958 7.3958
+number Kirkuk:150-190 paraffins 69.7770 69.7770
+number Kirkuk:150-190 naphthenes 18.5569 18.5569
+number Kirkuk:150-190 aromatics 11.6661 11.6661
+number Tawke:C5-80 paraffins 62.3700 62.3700
+number Tawke:C5-80 naphthenes 37.6300 37.6300
+number Tawke:C5-80 aromatics 0.0000 0.0000
+number Tawke:80-150 paraffins 74.9724 74.9724
+number Tawke:80-150 naphthenes 15.3780 15.3780
+number Tawke:80-150 aromatics 9.6496 9.6496
+number Tawke:150-175 paraffins 61.1648 61.1648
+number Tawke:150-175 naphthenes 23.8448 23.8448
+number Tawke:150-175 aromatics 14.9904 14.9904
+verdict apart 4.9e-5
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

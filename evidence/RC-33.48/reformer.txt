@@ -1,0 +1,6 @@
+the Asia-Pacific unit's feed with a part of its naphthenes printed as paraffins, by weight of its C6 and heavier; factors 3.10, 1.11 and 1.47
+  0 points: the four drops add up to 243.5 K, hydrogen made 3.22 kg per 100 kg
+  6 points: the four drops add up to 230.3 K, hydrogen made 3.08 kg per 100 kg
+ 11 points: the four drops add up to 219.3 K, hydrogen made 2.96 kg per 100 kg
+ 16 points: the four drops add up to 208.2 K, hydrogen made 2.83 kg per 100 kg
+measured: the four drops add up to 234.1 K

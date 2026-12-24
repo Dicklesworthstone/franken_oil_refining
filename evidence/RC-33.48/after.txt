@@ -1,0 +1,13 @@
+TQ1    C5-80    density 0.6775, from the analysis 0.6616
+TQ1    80-125   density 0.7240, from the analysis 0.7141
+TQ1    125-175  density 0.7555, from the analysis 0.7593
+Kirkuk C5-80    density 0.6756, from the analysis 0.6642
+Kirkuk 80-150   density 0.7317, from the analysis 0.7433
+Kirkuk 150-190  density 0.7688, from the analysis 0.7835
+with FORL's own shape of the Watson factor, looked at after the answers were known:
+root mean square miss, volume points   all    to 80 degC   above 80 degC   paraffins naphthenes aromatics
+law B                                10.16       12.50            8.76      12.06      11.66       5.32
+law A                                11.82       15.60            9.38      13.02      13.53       8.16
+the forecast with the four misread densities set right:
+root mean square miss, volume points   all    to 80 degC   above 80 degC   paraffins naphthenes aromatics
+law B                                15.72       22.27           11.08      19.39      18.16       5.97

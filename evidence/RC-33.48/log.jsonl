@@ -1,0 +1,40 @@
+{"ts": "2026-12-24T06:56:19+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-24T06:56:19+00:00", "step": 2, "check": "second", "ok": true, "seconds": 0.3}
+{"ts": "2026-12-24T06:56:19+00:00", "step": 3, "check": "score", "ok": true, "seconds": 0.2}
+{"ts": "2026-12-24T06:56:19+00:00", "step": 4, "check": "after", "ok": true, "seconds": 0.3}
+{"ts": "2026-12-24T06:56:21+00:00", "step": 5, "check": "reformer", "ok": true, "seconds": 1.5}
+{"ts": "2026-12-24T06:56:21+00:00", "step": 6, "check": "test", "ok": true, "seconds": 0.6}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:C5-80", "quantity": "paraffins", "printed": 95.1, "forl": 65.4518, "second": 65.4518, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:C5-80", "quantity": "naphthenes", "printed": 4.75, "forl": 34.5482, "second": 34.5482, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:C5-80", "quantity": "aromatics", "printed": 0.07, "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:80-125", "quantity": "paraffins", "printed": 77.8, "forl": 80.3887, "second": 80.3887, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:80-125", "quantity": "naphthenes", "printed": 20.0, "forl": 12.0548, "second": 12.0548, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:80-125", "quantity": "aromatics", "printed": 1.6, "forl": 7.5565, "second": 7.5565, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:125-175", "quantity": "paraffins", "printed": 68.5, "forl": 75.7652, "second": 75.7652, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:125-175", "quantity": "naphthenes", "printed": 12.4, "forl": 14.8802, "second": 14.8802, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "TQ1:125-175", "quantity": "aromatics", "printed": 16.3, "forl": 9.3546, "second": 9.3546, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:C5-80", "quantity": "paraffins", "printed": 92.0, "forl": 67.5772, "second": 67.5772, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:C5-80", "quantity": "naphthenes", "printed": 7.5, "forl": 32.4228, "second": 32.4228, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:C5-80", "quantity": "aromatics", "printed": 0.1, "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:80-150", "quantity": "paraffins", "printed": 59.7, "forl": 80.818, "second": 80.818, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:80-150", "quantity": "naphthenes", "printed": 31.3, "forl": 11.7862, "second": 11.7862, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:80-150", "quantity": "aromatics", "printed": 9.0, "forl": 7.3958, "second": 7.3958, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:150-190", "quantity": "paraffins", "printed": 52.3, "forl": 69.777, "second": 69.777, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:150-190", "quantity": "naphthenes", "printed": 24.7, "forl": 18.5569, "second": 18.5569, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Kirkuk:150-190", "quantity": "aromatics", "printed": 23.0, "forl": 11.6661, "second": 11.6661, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:C5-80", "quantity": "paraffins", "printed": null, "forl": 62.37, "second": 62.37, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:C5-80", "quantity": "naphthenes", "printed": null, "forl": 37.63, "second": 37.63, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:C5-80", "quantity": "aromatics", "printed": null, "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:80-150", "quantity": "paraffins", "printed": null, "forl": 74.9724, "second": 74.9724, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:80-150", "quantity": "naphthenes", "printed": null, "forl": 15.378, "second": 15.378, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:80-150", "quantity": "aromatics", "printed": null, "forl": 9.6496, "second": 9.6496, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:150-175", "quantity": "paraffins", "printed": null, "forl": 61.1648, "second": 61.1648, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:150-175", "quantity": "naphthenes", "printed": null, "forl": 23.8448, "second": 23.8448, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "cut": "Tawke:150-175", "quantity": "aromatics", "printed": null, "forl": 14.9904, "second": 14.9904, "ok": true}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "hundredth", "value": [9.19]}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "choosing", "value": [10.13, 8.55]}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "law", "value": [15.81]}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "rival", "value": [17.95]}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "other_law", "value": [12.09]}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "allowed", "value": [6.0]}
+{"ts": "2026-12-24T06:56:21+00:00", "verdict": "apart", "value": [4.9e-05]}
