@@ -1,0 +1,48 @@
+# command: scripts/e2e/rc_33_carbon_numbers.sh OUT
+# revision: d1341db7e2587d80543ac6dd727d3c68e10c3c83; host: aarch64-apple-darwin
+1 digest ok
+    8286e02c462c6adac3ea6483fd21069c9781c7f4a370ce4f87c9bbefbd5daa48  carbon_numbers_forecast.tsv
+2 second ok
+    carbon_numbers_reference.tsv: 104 numbers, the same
+    carbon_numbers_forecast.tsv: 592 numbers, the same
+3 score  ok
+    24 aliphatic solvents: law 23.39, tile 23.39, ruler 28.66 in 100 at the wrong carbon number
+    11 aromatic solvents: law 25.85, tile 25.85, ruler 75.55 in 100 at the wrong carbon number
+    the law's best and worst: CP30 5.4 CP15 47.7
+    csir: law 17.29, tile 18.01, ruler 20.73 
+    typical: law 10.14, tile 10.35, ruler 11.94 
+    asia-pacific: law 9.29, tile 9.32, ruler 11.14 
+    tehran: law 8.61, tile 9.13, ruler 11.81 (moles)
+4 after  ok
+    tiles that end some kelvin higher, looked at after the answers were known
+      0 K: csir 17.3 typical 10.1 asia-pacific 9.3 tehran 8.6 mean 11.31
+      1 K: csir 16.1 typical 9.8 asia-pacific 8.8 tehran 7.5 mean 10.55
+      2 K: csir 14.9 typical 9.5 asia-pacific 8.4 tehran 6.4 mean 9.79
+      3 K: csir 13.9 typical 9.1 asia-pacific 8.3 tehran 5.7 mean 9.25
+      4 K: csir 12.9 typical 8.9 asia-pacific 8.2 tehran 6.1 mean 9.03
+      5 K: csir 11.8 typical 8.7 asia-pacific 8.2 tehran 7.1 mean 8.94
+      6 K: csir 10.6 typical 8.4 asia-pacific 8.4 tehran 8.1 mean 8.88
+      7 K: csir 9.5 typical 8.5 asia-pacific 8.7 tehran 9.1 mean 8.96
+      8 K: csir 8.4 typical 8.7 asia-pacific 9.0 tehran 10.1 mean 9.06
+      9 K: csir 8.4 typical 8.9 asia-pacific 9.3 tehran 11.0 mean 9.40
+     10 K: csir 8.2 typical 9.1 asia-pacific 9.5 tehran 12.0 mean 9.71
+     11 K: csir 8.1 typical 9.3 asia-pacific 9.8 tehran 12.9 mean 10.03
+     12 K: csir 8.5 typical 9.6 asia-pacific 10.3 tehran 13.8 mean 10.57
+    set without csir: 3 K, and it misses by 13.9, with none by 17.3
+    set without typical: 6 K, and it misses by 8.4, with none by 10.1
+    set without asia-pacific: 7 K, and it misses by 8.7, with none by 9.3
+    set without tehran: 8 K, and it misses by 10.1, with none by 8.6
+    mean of the four left out 10.27, with none 11.31
+5 test   ok
+    running 5 tests
+    verdict second_calculation 0.0027 0.0311
+    ok
+    test both_sums_hold_and_each_tile_ends_where_the_handbook_says ... ok
+    test the_posted_forecast_fails_but_beats_the_ruler ... verdict solvents 23.39 28.66 10.0
+    verdict naphtha 17.30 10.0
+    verdict choosing_naphthas 10.12 9.28
+    ok
+    test the_scale_and_the_points_on_a_straight_line_do_not_matter ... ok
+    test what_is_no_naphtha_is_refused ... ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+# exit: 0

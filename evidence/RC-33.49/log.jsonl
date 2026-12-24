@@ -1,0 +1,90 @@
+{"ts": "2026-12-24T07:37:08+00:00", "step": 1, "check": "digest", "ok": true, "seconds": 0.0}
+{"ts": "2026-12-24T07:37:08+00:00", "step": 2, "check": "second", "ok": true, "seconds": 0.2}
+{"ts": "2026-12-24T07:37:08+00:00", "step": 3, "check": "score", "ok": true, "seconds": 0.3}
+{"ts": "2026-12-24T07:37:09+00:00", "step": 4, "check": "after", "ok": true, "seconds": 0.4}
+{"ts": "2026-12-24T07:37:10+00:00", "step": 5, "check": "test", "ok": true, "seconds": 1.0}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P5", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P6", "forl": 4.6035, "second": 4.6028, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P7", "forl": 12.2706, "second": 12.2707, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P8", "forl": 32.3169, "second": 32.3162, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P9", "forl": 14.8209, "second": 14.8236, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P10", "forl": 4.6881, "second": 4.6867, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P11", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "P13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N5", "forl": 0.465, "second": 0.4646, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N6", "forl": 1.3, "second": 1.3004, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N7", "forl": 4.5882, "second": 4.5878, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N8", "forl": 9.0505, "second": 9.0508, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N9", "forl": 3.1332, "second": 3.1327, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N10", "forl": 0.9632, "second": 0.9636, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N11", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "N13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A5", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A6", "forl": 0.2556, "second": 0.2555, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A7", "forl": 4.2432, "second": 4.2436, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A8", "forl": 5.1841, "second": 5.1841, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A9", "forl": 1.0171, "second": 1.0168, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A10", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A11", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "csir", "group": "A13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P5", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P6", "forl": 3.57, "second": 3.57, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P7", "forl": 9.402, "second": 9.4028, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P8", "forl": 10.8096, "second": 10.8094, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P9", "forl": 8.5931, "second": 8.5916, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P10", "forl": 5.9041, "second": 5.9042, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P11", "forl": 2.0412, "second": 2.042, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "P13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N5", "forl": 1.2227, "second": 1.2223, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N6", "forl": 6.738, "second": 6.7374, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N7", "forl": 10.8459, "second": 10.8462, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N8", "forl": 13.8892, "second": 13.8894, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N9", "forl": 10.0365, "second": 10.0367, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N10", "forl": 6.7432, "second": 6.7436, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N11", "forl": 0.9446, "second": 0.9445, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "N13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A5", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A6", "forl": 0.646, "second": 0.6462, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A7", "forl": 2.9653, "second": 2.9651, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A8", "forl": 3.1481, "second": 3.1482, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A9", "forl": 2.0673, "second": 2.067, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A10", "forl": 0.4233, "second": 0.4234, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A11", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "typical", "group": "A13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P5", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P6", "forl": 3.4797, "second": 3.48, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P7", "forl": 8.1566, "second": 8.156, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P8", "forl": 11.5277, "second": 11.527, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P9", "forl": 9.4904, "second": 9.4906, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P10", "forl": 6.3314, "second": 6.3332, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P11", "forl": 2.0841, "second": 2.0832, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "P13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N5", "forl": 0.9666, "second": 0.9666, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N6", "forl": 5.9039, "second": 5.9049, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N7", "forl": 9.2553, "second": 9.2535, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N8", "forl": 14.4254, "second": 14.4266, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N9", "forl": 10.5947, "second": 10.5952, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N10", "forl": 6.7333, "second": 6.7323, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N11", "forl": 0.9207, "second": 0.921, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "N13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A5", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A6", "forl": 0.5652, "second": 0.5652, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A7", "forl": 3.0011, "second": 3.0011, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A8", "forl": 3.7188, "second": 3.7188, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A9", "forl": 2.3818, "second": 2.3816, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A10", "forl": 0.4631, "second": 0.4633, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A11", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A12", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "naphtha": "asia-pacific", "group": "A13", "forl": 0.0, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T07:37:10+00:00", "verdict": "second_calculation", "value": [0.0027, 0.0311]}
+{"ts": "2026-12-24T07:37:10+00:00", "verdict": "solvents", "value": [23.39, 28.66, 10.0]}
+{"ts": "2026-12-24T07:37:10+00:00", "verdict": "naphtha", "value": [17.3, 10.0]}
+{"ts": "2026-12-24T07:37:10+00:00", "verdict": "choosing_naphthas", "value": [10.12, 9.28]}

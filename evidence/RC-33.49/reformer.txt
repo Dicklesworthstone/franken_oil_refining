@@ -1,0 +1,6 @@
+# command: python3 scripts/plant/reformer_reference.py --spread
+# revision: d1341db7e2587d80543ac6dd727d3c68e10c3c83
+the Asia-Pacific unit's feed, and the same with the carbon numbers that carbon_numbers_reference.tsv gets wrong at the naphtha csir; factors 3.10, 1.11 and 1.47
+as printed          0.0 in 100 moved: the four drops add up to 243.5 K, hydrogen made 3.22 and aromatics 69.4 kg per 100 kg
+with those errors  16.4 in 100 moved: the four drops add up to 247.4 K, hydrogen made 3.31 and aromatics 72.5 kg per 100 kg
+# exit: 0

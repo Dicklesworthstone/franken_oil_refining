@@ -1,0 +1,7 @@
+24 aliphatic solvents: law 23.39, tile 23.39, ruler 28.66 in 100 at the wrong carbon number
+11 aromatic solvents: law 25.85, tile 25.85, ruler 75.55 in 100 at the wrong carbon number
+the law's best and worst: CP30 5.4 CP15 47.7
+csir: law 17.29, tile 18.01, ruler 20.73 
+typical: law 10.14, tile 10.35, ruler 11.94 
+asia-pacific: law 9.29, tile 9.32, ruler 11.14 
+tehran: law 8.61, tile 9.13, ruler 11.81 (moles)

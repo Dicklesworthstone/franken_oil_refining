@@ -1,0 +1,95 @@
+
+running 5 tests
+test a_second_calculation_gives_the_same_shares ... number csir P5 0.0000 0.0000
+number csir P6 4.6035 4.6028
+number csir P7 12.2706 12.2707
+number csir P8 32.3169 32.3162
+number csir P9 14.8209 14.8236
+number csir P10 4.6881 4.6867
+number csir P11 0.0000 0.0000
+number csir P12 0.0000 0.0000
+number csir P13 0.0000 0.0000
+number csir N5 0.4650 0.4646
+number csir N6 1.3000 1.3004
+number csir N7 4.5882 4.5878
+number csir N8 9.0505 9.0508
+number csir N9 3.1332 3.1327
+number csir N10 0.9632 0.9636
+number csir N11 0.0000 0.0000
+number csir N12 0.0000 0.0000
+number csir N13 0.0000 0.0000
+number csir A5 0.0000 0.0000
+number csir A6 0.2556 0.2555
+number csir A7 4.2432 4.2436
+number csir A8 5.1841 5.1841
+number csir A9 1.0171 1.0168
+number csir A10 0.0000 0.0000
+number csir A11 0.0000 0.0000
+number csir A12 0.0000 0.0000
+number csir A13 0.0000 0.0000
+number typical P5 0.0000 0.0000
+number typical P6 3.5700 3.5700
+number typical P7 9.4020 9.4028
+number typical P8 10.8096 10.8094
+number typical P9 8.5931 8.5916
+number typical P10 5.9041 5.9042
+number typical P11 2.0412 2.0420
+number typical P12 0.0000 0.0000
+number typical P13 0.0000 0.0000
+number typical N5 1.2227 1.2223
+number typical N6 6.7380 6.7374
+number typical N7 10.8459 10.8462
+number typical N8 13.8892 13.8894
+number typical N9 10.0365 10.0367
+number typical N10 6.7432 6.7436
+number typical N11 0.9446 0.9445
+number typical N12 0.0000 0.0000
+number typical N13 0.0000 0.0000
+number typical A5 0.0000 0.0000
+number typical A6 0.6460 0.6462
+number typical A7 2.9653 2.9651
+number typical A8 3.1481 3.1482
+number typical A9 2.0673 2.0670
+number typical A10 0.4233 0.4234
+number typical A11 0.0000 0.0000
+number typical A12 0.0000 0.0000
+number typical A13 0.0000 0.0000
+number asia-pacific P5 0.0000 0.0000
+number asia-pacific P6 3.4797 3.4800
+number asia-pacific P7 8.1566 8.1560
+number asia-pacific P8 11.5277 11.5270
+number asia-pacific P9 9.4904 9.4906
+number asia-pacific P10 6.3314 6.3332
+number asia-pacific P11 2.0841 2.0832
+number asia-pacific P12 0.0000 0.0000
+number asia-pacific P13 0.0000 0.0000
+number asia-pacific N5 0.9666 0.9666
+number asia-pacific N6 5.9039 5.9049
+number asia-pacific N7 9.2553 9.2535
+number asia-pacific N8 14.4254 14.4266
+number asia-pacific N9 10.5947 10.5952
+number asia-pacific N10 6.7333 6.7323
+number asia-pacific N11 0.9207 0.9210
+number asia-pacific N12 0.0000 0.0000
+number asia-pacific N13 0.0000 0.0000
+number asia-pacific A5 0.0000 0.0000
+number asia-pacific A6 0.5652 0.5652
+number asia-pacific A7 3.0011 3.0011
+number asia-pacific A8 3.7188 3.7188
+number asia-pacific A9 2.3818 2.3816
+number asia-pacific A10 0.4631 0.4633
+number asia-pacific A11 0.0000 0.0000
+number asia-pacific A12 0.0000 0.0000
+number asia-pacific A13 0.0000 0.0000
+verdict second_calculation 0.0027 0.0311
+ok
+test both_sums_hold_and_each_tile_ends_where_the_handbook_says ... ok
+test the_posted_forecast_fails_but_beats_the_ruler ... verdict solvents 23.39 28.66 10.0
+verdict naphtha 17.30 10.0
+verdict choosing_naphthas 10.12 9.28
+ok
+test the_scale_and_the_points_on_a_straight_line_do_not_matter ... ok
+test what_is_no_naphtha_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+

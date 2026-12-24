@@ -1,0 +1,19 @@
+tiles that end some kelvin higher, looked at after the answers were known
+  0 K: csir 17.3 typical 10.1 asia-pacific 9.3 tehran 8.6 mean 11.31
+  1 K: csir 16.1 typical 9.8 asia-pacific 8.8 tehran 7.5 mean 10.55
+  2 K: csir 14.9 typical 9.5 asia-pacific 8.4 tehran 6.4 mean 9.79
+  3 K: csir 13.9 typical 9.1 asia-pacific 8.3 tehran 5.7 mean 9.25
+  4 K: csir 12.9 typical 8.9 asia-pacific 8.2 tehran 6.1 mean 9.03
+  5 K: csir 11.8 typical 8.7 asia-pacific 8.2 tehran 7.1 mean 8.94
+  6 K: csir 10.6 typical 8.4 asia-pacific 8.4 tehran 8.1 mean 8.88
+  7 K: csir 9.5 typical 8.5 asia-pacific 8.7 tehran 9.1 mean 8.96
+  8 K: csir 8.4 typical 8.7 asia-pacific 9.0 tehran 10.1 mean 9.06
+  9 K: csir 8.4 typical 8.9 asia-pacific 9.3 tehran 11.0 mean 9.40
+ 10 K: csir 8.2 typical 9.1 asia-pacific 9.5 tehran 12.0 mean 9.71
+ 11 K: csir 8.1 typical 9.3 asia-pacific 9.8 tehran 12.9 mean 10.03
+ 12 K: csir 8.5 typical 9.6 asia-pacific 10.3 tehran 13.8 mean 10.57
+set without csir: 3 K, and it misses by 13.9, with none by 17.3
+set without typical: 6 K, and it misses by 8.4, with none by 10.1
+set without asia-pacific: 7 K, and it misses by 8.7, with none by 9.3
+set without tehran: 8 K, and it misses by 10.1, with none by 8.6
+mean of the four left out 10.27, with none 11.31
