@@ -1,5 +1,6 @@
 //! RC-10.2: what the month earned, and which of five causes separates it from the plan.
 #![forbid(unsafe_code)]
+#![allow(clippy::duplicate_mod, reason = "examples and tests include each other's files by path")]
 
 #[allow(dead_code)]
 #[path = "../examples/provisional_money.rs"]

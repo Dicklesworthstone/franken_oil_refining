@@ -438,8 +438,11 @@ are estimates, not measurements.
   in month 1, because every book was copied and digested whole. It takes less than one in month 1 now (RC-18.4).
 - **Target:** 300 plant-years without an unexplained stop, which bounds the rate below 1 in 100 years at 95%.
 - **Success:** every stop is explained and stored as a minimal case. **Plan:** RC-19, with random legal and illegal moves near
-  the limits. Those years are clean now. Once RC-09 is closed, RC-30 goes after rarer stops, by restarting many copies from snapshots
-  that came close.
+  the limits. Those years are clean now. RC-30 goes after rarer stops, by restarting many copies from snapshots that came close
+  (`provisional_splitting`). On a tank with a known answer it is right within its error at a 900th of the steps. With one made-up operator the feed
+  gives out in about 5 of a million months, and in about 170 the product tank is full while the dock is out of order. A planted loss of one
+  nanomole an hour that needs a nearly empty tank during an outage comes up in 25 of a million. 4.9 million plain steps met one of the three, once.
+  The search did not reach the refusal for the band of hydrogen to carbon, which proves nothing about it.
 - **Depends on:** G4. **Size:** M. **Serves:** GOAL-02, 04, 13. **Earlier beads?** Partly.
 
 ### G14 No contact with real data

@@ -72,13 +72,13 @@ impl Dice {
         mixed ^ (mixed >> 31)
     }
     /// From 0 to `most`, both included.
-    fn upto(&mut self, most: u64) -> u64 {
+    pub fn upto(&mut self, most: u64) -> u64 {
         match most.checked_add(1) {
             Some(sides) => self.roll() % sides,
             None => self.roll(),
         }
     }
-    fn one_in(&mut self, times: u64) -> bool {
+    pub fn one_in(&mut self, times: u64) -> bool {
         self.upto(times - 1) == 0
     }
     fn pick<T: Clone>(&mut self, from: &[T]) -> T {
@@ -531,7 +531,7 @@ impl Stop {
     pub fn new(at: SimTimeNs, code: impl Display, words: String) -> Self {
         Self { at_minute: at.0.div_euclid(MINUTE_NS), cause: cause_of(code, &words), words }
     }
-    fn panicked(at: SimTimeNs, panic: &(dyn std::any::Any + Send)) -> Self {
+    pub fn panicked(at: SimTimeNs, panic: &(dyn std::any::Any + Send)) -> Self {
         let words = panic.downcast_ref::<String>().cloned().or_else(|| panic.downcast_ref::<&str>().map(|text| (*text).to_owned()));
         Self::new(at, "panic", words.unwrap_or_default())
     }
@@ -1160,12 +1160,12 @@ fn rows(who: &str, seed: u64, days: i64) -> Result<String, String> {
     let m = Materials::new();
     if who == "bare" {
         let (operator, case) = bare::Operator::new(seed);
-        let ran = bare::play(&m, &case, Some(operator), 24 * days, false);
+        let ran = bare::play(&m, &case, Some(operator), 24 * days, None);
         let judged = ran.refusals.into_iter().map(|(cause, times)| (format!("{cause} ({})", bare::judged(&cause).unwrap_or("NOT JUDGED")), times));
         write(ran.stop, ran.hours, ran.steps, ran.remade, ran.digest, &judged.collect());
         let _ = writeln!(out, "idle\t{who}\t{seed}\t{}", ran.idle);
         if seed % 16 == 0 {
-            let again = bare::play(&m, &ran.case, None, 0, false);
+            let again = bare::play(&m, &ran.case, None, 0, None);
             let _ = writeln!(out, "again\t{who}\t{seed}\t{}", if again.digest == ran.digest { "same" } else { "DIFFERENT" });
         }
         return Ok(out);
@@ -1327,7 +1327,7 @@ fn main() -> Result<(), String> {
         }
         ["shrink", "bare", seed, days, workers, ref words @ ..] => {
             let (operator, case) = bare::Operator::new(number(seed)? as u64);
-            let ran = bare::play(&m, &case, Some(operator), 24 * number(days)?, false);
+            let ran = bare::play(&m, &case, Some(operator), 24 * number(days)?, None);
             let looked_for = words.join(" ");
             let found = if looked_for.is_empty() { ran.stop.map(|stop| stop.cause) } else { ran.refusals.into_keys().find(|why| why.contains(&looked_for)) };
             let Some(cause) = found else {
@@ -1335,7 +1335,7 @@ fn main() -> Result<(), String> {
                 return Ok(());
             };
             let meets = |ran: &bare::Ran| ran.stop.as_ref().is_some_and(|stop| stop.cause == cause) || ran.refusals.contains_key(&cause);
-            let (case, tries) = bare::shrink(&m, &ran.case, &meets, false, number(workers)? as usize);
+            let (case, tries) = bare::shrink(&m, &ran.case, &meets, None, number(workers)? as usize);
             println!("# bare {seed}, shortened in {tries} tries\n# {cause}\n{case}");
             Ok(())
         }
@@ -1357,7 +1357,7 @@ fn main() -> Result<(), String> {
         ["replay", file] => {
             let text = std::fs::read_to_string(file).map_err(|error| error.to_string())?;
             let (stop, refusals) = if text.lines().any(|line| line.starts_with("plant ")) {
-                let ran = bare::play(&m, &text.parse()?, None, 0, false);
+                let ran = bare::play(&m, &text.parse()?, None, 0, None);
                 ran.refusals.keys().filter(|cause| bare::judged(cause).is_none()).for_each(|cause| println!("NOT JUDGED: {cause}"));
                 (ran.stop, ran.refusals)
             } else {

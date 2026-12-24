@@ -81,7 +81,7 @@ fn a_thousand_random_plants_break_nothing() {
     let seeds: Vec<u64> = (1..=RUNS).collect();
     let runs = each(&seeds, 16, |&seed| {
         let (operator, case) = bare::Operator::new(seed);
-        bare::play(&m, &case, Some(operator), 24 * DAYS, false)
+        bare::play(&m, &case, Some(operator), 24 * DAYS, None)
     });
     for (seed, ran) in seeds.iter().zip(&runs) {
         assert_eq!(ran.stop, None, "seed {seed}:\n{}", ran.case);
@@ -111,14 +111,14 @@ fn the_theft_of_one_grain_is_found() {
 
     let stolen = |seed| {
         let (operator, case) = bare::Operator::new(seed);
-        bare::play(&m, &case, Some(operator), 24 * DAYS, true)
+        bare::play(&m, &case, Some(operator), 24 * DAYS, Some(bare::Planted::Theft))
     };
     let ran = (1..=40).map(stolen).find(|ran| ran.stop.is_some()).expect("a theft within forty plants");
     let cause = ran.stop.unwrap().cause;
     let meets = |ran: &bare::Ran| ran.stop.as_ref().is_some_and(|stop| stop.cause == cause);
-    let (short, _) = bare::shrink(&m, &ran.case, &meets, true, 8);
+    let (short, _) = bare::shrink(&m, &ran.case, &meets, Some(bare::Planted::Theft), 8);
     assert!(cause.starts_with("closure") && matches!(short.steps[..], [bare::Step::Lift(..)]), "{cause}\n{short}");
-    assert_eq!(bare::play(&m, &short, None, 0, false).stop, None);
+    assert_eq!(bare::play(&m, &short, None, 0, None).stop, None);
 }
 
 /// Every book says how full it was. With exactly that much room the season runs as before. With room for one entry less in one book it stops, and
@@ -169,7 +169,7 @@ fn the_stored_cases_do_not_stop() {
         };
         if let Some((reason, steps)) = refused {
             // The last hour is refused, for the right reason, and time passes.
-            let ran = bare::play(&m, &text.parse().unwrap(), None, 0, false);
+            let ran = bare::play(&m, &text.parse().unwrap(), None, 0, None);
             assert_eq!((ran.stop, ran.steps, ran.idle), (None, steps, 1), "{name}");
             assert!(ran.refusals.keys().all(|cause| cause.ends_with(reason) && bare::judged(cause).is_some()), "{:?}", ran.refusals);
         } else {

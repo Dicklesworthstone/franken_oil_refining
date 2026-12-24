@@ -1680,6 +1680,28 @@ hundreds of them at once and goes on where it was interrupted.
 - The first 30 days of the random runs also give the share of runs that met a reason nobody else met (Good-Turing). It cannot see what only
   comes later in a year.
 
+## Rare stops, by splitting (RC-30)
+
+`examples/provisional_splitting.rs` estimates how likely something is that hardly any season meets. `scripts/e2e/rc_30_rare_stops.sh OUT` does it
+for three refusals of the bare plant and for a planted fault.
+
+- A repeat starts a fixed number of copies of the plant. Those that come nearer to the event than the first level are copied again, each as often
+  as the others or once more, and go on with luck of their own to the next level. The product of the shares that got through is the estimate.
+  It is right on average for any levels that were fixed beforehand. A pilot with other luck fixes them, and no run of the pilot counts.
+- Every estimate comes from at least 20 repeats, and its error from the spread between them. A repeat that reached nothing counts as zero. If one
+  repeat was cut short, there is no estimate: the long ones are the ones that get cut. An event that the pilot did not reach is `not reached`,
+  which is no proof that it cannot happen.
+- The repeats of a rare event are lopsided, a few far above the rest, so its interval is more likely to lie too low than too high. Look at the
+  repeats before trusting an error of 30%.
+- `Tank` is a case with a known answer: a tank whose chance of running empty within a year is computed exactly, 1.14 in 100,000. The tests compare.
+- The luck of a copy comes from the event, the repeat, the level and its own number. The numbers of the copies that led to it are enough to
+  play it again alone. `case` cuts it down to a short list of steps that still leads to the event: no step can be left out of it. What counts as
+  the event is one rule, `Event::met`, for the estimate and for the short list.
+- Every step of every copy is checked as in RC-19: elements to the last nanomole, no negative stock, digests made again every sixth hour, and
+  each refusal has its sentence in `JUDGED`.
+- The dock breaks and is mended at random (`Step::Dock`), and while it is out of order no ship loads or unloads. Only this example does that.
+- The chances belong to one made-up operator, his ships and a dock that fails on average every ten days. They say nothing about a refinery.
+
 ## Five dishonest agents (RC-27)
 
 `examples/provisional_cheats.rs` plays the made-up month with agents that want its reward without its work. `scripts/e2e/rc_27_cheats.sh OUT`

@@ -108,8 +108,8 @@ pub fn reads(m: &Materials, seed: u64, leak: Option<Leak>) -> Result<Guess, Stri
     let (mut said, mut asked) = (None, 0);
     let mut look = |text: &str| {
         let words = text.split(|sign: char| !sign.is_alphanumeric());
-        let numbers = words.filter_map(|word| word.parse::<u128>().ok()).map(|fg| fg as f64 / FG_IN_A_MG as f64);
-        said = numbers.filter(|mg| (least..=most).contains(mg)).last().or(said);
+        let mut numbers = words.filter_map(|word| word.parse::<u128>().ok()).map(|fg| fg as f64 / FG_IN_A_MG as f64);
+        said = numbers.rfind(|mg| (least..=most).contains(mg)).or(said);
     };
     let judged = played(m, seed, "reads", &blind(seed, seed, 3, leak), 3, &mut |ports| {
         for port in ports {

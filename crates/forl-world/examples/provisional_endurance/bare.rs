@@ -9,7 +9,7 @@ use forl_world::{
     BoundaryContext, BoundaryDestination, BoundaryDraw, BoundaryOperation, IntervalOperation, ModeledReleaseOperation,
     OperatingTankAvailabilityTransition, OperationalState, TankArrival,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::{self, Debug, Display, Formatter};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::str::FromStr;
@@ -32,6 +32,8 @@ pub enum Step {
     Mode(bool),
     /// A lift that was planned for another state of the plant.
     Stale,
+    /// Whether the dock works. While it does not, no ship loads or unloads. Only the operator of `provisional_splitting` breaks it.
+    Dock(bool),
 }
 impl Display for Step {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
@@ -44,6 +46,7 @@ impl Display for Step {
             Self::Open(number) => write!(f, "open {number}"),
             Self::Mode(distillate) => write!(f, "mode {}", u8::from(*distillate)),
             Self::Stale => write!(f, "stale"),
+            Self::Dock(works) => write!(f, "dock {}", u8::from(*works)),
         }
     }
 }
@@ -95,6 +98,7 @@ impl FromStr for Case {
                 "open" => Step::Open(word(words)?),
                 "mode" => Step::Mode(word::<u8>(words)? == 1),
                 "stale" => Step::Stale,
+                "dock" => Step::Dock(word::<u8>(words)? == 1),
                 other => return Err(format!("there is no step {other}")),
             };
             let times = match words.next() {
@@ -157,6 +161,15 @@ impl Operator {
     }
 }
 
+/// A fault that is put in on purpose, to see that it is found.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Planted {
+    /// Of every load one nanomole of hydrogen atoms leaves without being written down.
+    Theft,
+    /// The same in every hour in which the dock is out of order and the feed tank holds less than so much carbon, in umol.
+    LowDuringOutage(u128),
+}
+
 /// Either reaction of the unit takes this much carbon at a time, in umol.
 const CARBON_OF_A_REACTION: u128 = 24;
 
@@ -175,7 +188,7 @@ fn told(error: &impl Debug) -> String {
 }
 
 /// Why each refusal of the bare plant is right, by the names in its error. A step that is refused for any other reason has to be looked at.
-const JUDGED: [(&str, &str); 16] = [
+const JUDGED: [(&str, &str); 17] = [
     ("LessThanOneReaction", "the oil has run out"),
     ("ProductHydrogenCarbon/LessThanTenReactions", "so little oil is left that whole reactions miss its band"),
     ("NegativeInventory/Species", "the hydrogen does not last for this share of the oil"),
@@ -192,12 +205,13 @@ const JUDGED: [(&str, &str); 16] = [
     ("NoKernelChanges", "the unit runs that way already"),
     ("UnknownTank", "there is no such tank"),
     ("EmptyOperation", "nothing would move"),
+    ("DockOutOfOrder", "no ship loads or unloads while the dock is out of order"),
 ];
 pub fn judged(cause: &str) -> Option<&'static str> {
     JUDGED.iter().find(|(name, _)| cause.contains(name)).map(|(_, why)| *why)
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct Ran {
     pub stop: Option<Stop>,
     pub hours: i64,
@@ -208,24 +222,47 @@ pub struct Ran {
     pub remade: u64,
     /// How often each refusal came in the first thirty days, and in all.
     pub refusals: BTreeMap<String, [u64; 2]>,
+    /// The refusals of an hour in which the dock was out of order.
+    pub in_outage: BTreeSet<String>,
+    /// What a planted fault has taken without writing it down, in nmol of hydrogen atoms.
+    pub taken: i128,
     pub case: Case,
     pub digest: Digest32,
+}
+impl Ran {
+    pub fn begin(case: &Case) -> Self {
+        Self {
+            stop: None,
+            hours: 0,
+            idle: 0,
+            steps: [0; 2],
+            remade: 0,
+            refusals: BTreeMap::new(),
+            in_outage: BTreeSet::new(),
+            taken: 0,
+            case: Case { steps: Vec::new(), ..case.clone() },
+            digest: Digest32::of_content(b""),
+        }
+    }
 }
 
 /// The plant, and what has crossed its fence. The elements are counted here, apart from the plant's own books. Only the balance of the energy is
 /// the one that the process keeps itself.
-struct Yard<'a> {
+#[derive(Clone)]
+pub struct Yard<'a> {
     m: &'a Materials,
-    state: OperationalState<'a>,
+    pub state: OperationalState<'a>,
     controls: Controls,
     limit: ElementQualitySpec,
     samples: u32,
     came: Elements,
     went: Elements,
-    steal: bool,
+    pub dock_works: bool,
+    planted: Option<Planted>,
+    taken: i128,
 }
 impl<'a> Yard<'a> {
-    fn open(m: &'a Materials, case: &Case, steal: bool) -> Self {
+    pub fn open(m: &'a Materials, case: &Case, planted: Option<Planted>) -> Self {
         let rooms = case.room_g.map(|grams| u128::from(grams) * FG_PER_GRAM);
         let limits = StorageLimits { product_capacity_fg: rooms[0], residue_capacity_fg: rooms[1], hydrogen_umol: case.hydrogen_umol };
         let service = if case.released { TankService::Product } else { TankService::Intermediate };
@@ -240,12 +277,15 @@ impl<'a> Yard<'a> {
         };
         let limit = ElementQualitySpec::new(vec![sulfur]).expect("one limit");
         let came = Elements::held(m, &state);
-        Self { m, state, controls, limit, samples: 0, came, went: Elements::none(), steal }
+        Self { m, state, controls, limit, samples: 0, came, went: Elements::none(), dock_works: true, planted, taken: 0 }
     }
     fn run(&mut self, step: Step) -> Result<(), String> {
         let (m, at, head) = (self.m, self.state.now(), self.state.head());
         let name = |text: &str| ReferenceKind::parse(text).expect("a name");
         let decision = Digest32::of("forl.provisional-endurance.decision.v1", step.to_string().as_bytes());
+        if !self.dock_works && matches!(step, Step::Cargo(..) | Step::Lift(..) | Step::Stale) {
+            return Err("DockOutOfOrder".into());
+        }
         match step {
             Step::Hour(taken, left) => {
                 let share = DrawFraction::new(taken, left).map_err(|error| told(&error))?;
@@ -260,7 +300,12 @@ impl<'a> Yard<'a> {
                     if few { words + "/LessThanTenReactions" } else { words }
                 })?;
                 done.exports.values().for_each(|stream| self.went.add(m, &stream.inventory));
+                if matches!(self.planted, Some(Planted::LowDuringOutage(low)) if !self.dock_works && self.oil()[0] < low) {
+                    self.taken += 1;
+                }
             }
+            Step::Dock(works) if works == self.dock_works => return Err("AlreadyInState".into()),
+            Step::Dock(works) => self.dock_works = works,
             Step::Cargo(oil, hydrogen) => {
                 let arrival = |number: u8, class: &str, stock: StreamInventory| TankArrival {
                     id: name(&format!("cargo-{class}")),
@@ -308,11 +353,20 @@ impl<'a> Yard<'a> {
         }
         Ok(())
     }
+    /// The carbon and the hydrogen in the feed tank, in umol.
+    pub fn oil(&self) -> [u128; 2] {
+        let oil = self.state.farm().tank(&tank(1)).expect("a tank for the oil").inventory();
+        let mut held = [0; 2];
+        for amount in oil.rows().values() {
+            if let MaterialAmount::Attributed { bulk_umol, .. } = amount {
+                held.iter_mut().zip(bulk_umol).for_each(|(sum, more)| *sum += *more as u128);
+            }
+        }
+        held
+    }
     /// The carbon in this share of the oil, in umol.
     fn carbon_drawn(&self, taken: u64, left: u64) -> u128 {
-        let oil = self.state.farm().tank(&tank(1)).expect("a tank for the oil").inventory();
-        let held: i64 = oil.rows().values().map(|amount| if let MaterialAmount::Attributed { bulk_umol, .. } = amount { bulk_umol[0] } else { 0 }).sum();
-        held as u128 * u128::from(taken) / (u128::from(taken) + u128::from(left)).max(1)
+        self.oil()[0] * u128::from(taken) / (u128::from(taken) + u128::from(left)).max(1)
     }
     fn boundary(&mut self, operation: BoundaryOperation) -> Result<(), String> {
         let m = self.m;
@@ -323,7 +377,7 @@ impl<'a> Yard<'a> {
         for contents in done.exports.values() {
             self.went.add(m, contents.inventory());
             // The planted fault: one nanomole of hydrogen atoms leaves without being written down.
-            self.went.0[1] -= i128::from(self.steal);
+            self.taken += i128::from(self.planted == Some(Planted::Theft));
         }
         Ok(())
     }
@@ -331,7 +385,8 @@ impl<'a> Yard<'a> {
         let held = Elements::held(self.m, &self.state);
         // By atomic number, and the ash (in micrograms) last.
         for (k, held) in held.0.iter().enumerate() {
-            let missing = self.came.0[k] - self.went.0[k] - held;
+            let taken = if k == 1 { self.taken } else { 0 };
+            let missing = self.came.0[k] - self.went.0[k] - held + taken;
             if missing != 0 {
                 return Err(("closure", format!("{missing} nmol of element {k} are missing")));
             }
@@ -351,19 +406,10 @@ impl<'a> Yard<'a> {
 }
 
 /// Play a list of steps, or an operator's until `hours` are over.
-pub fn play(m: &Materials, case: &Case, mut operator: Option<Operator>, hours: i64, steal: bool) -> Ran {
-    let mut ran = Ran {
-        stop: None,
-        hours: 0,
-        idle: 0,
-        steps: [0; 2],
-        remade: 0,
-        refusals: BTreeMap::new(),
-        case: Case { steps: Vec::new(), ..case.clone() },
-        digest: Digest32::of_content(b""),
-    };
+pub fn play(m: &Materials, case: &Case, mut operator: Option<Operator>, hours: i64, planted: Option<Planted>) -> Ran {
+    let mut ran = Ran::begin(case);
     let run = catch_unwind(AssertUnwindSafe(|| {
-        let mut yard = Yard::open(m, case, steal);
+        let mut yard = Yard::open(m, case, planted);
         let mut record = case.steps.iter().copied();
         loop {
             let steps = match &mut operator {
@@ -375,7 +421,6 @@ pub fn play(m: &Materials, case: &Case, mut operator: Option<Operator>, hours: i
                 },
             };
             for step in steps {
-                ran.case.steps.push(step);
                 one(&mut yard, step, &mut ran)?;
             }
         }
@@ -386,17 +431,23 @@ pub fn play(m: &Materials, case: &Case, mut operator: Option<Operator>, hours: i
     ran
 }
 
-fn one(yard: &mut Yard<'_>, step: Step, ran: &mut Ran) -> Result<(), Stop> {
+/// Take one step, write it down, and check the plant. Gives the reason if the plant refused the step.
+pub fn one(yard: &mut Yard<'_>, step: Step, ran: &mut Ran) -> Result<Option<String>, Stop> {
+    ran.case.steps.push(step);
     let at = yard.state.now();
     let broken = |(rule, words): (&str, String)| Stop::new(at, rule, words);
     let before = yard.state.digest();
     let done = yard.run(step);
     ran.steps[usize::from(done.is_err())] += 1;
-    if let Err(words) = done {
+    if let Err(words) = &done {
         if yard.state.digest() != before {
             return Err(Stop::new(at, "refused", format!("a refused step changed the plant: {step}: {words}")));
         }
-        let [early, all] = ran.refusals.entry(cause_of("bare", &words)).or_default();
+        let cause = cause_of("bare", words);
+        if !yard.dock_works && matches!(step, Step::Hour(..)) {
+            ran.in_outage.insert(cause.clone());
+        }
+        let [early, all] = ran.refusals.entry(cause).or_default();
         *early += u64::from(ran.hours < 24 * super::FIRST_DAYS);
         *all += 1;
         if matches!(step, Step::Hour(..)) {
@@ -410,12 +461,15 @@ fn one(yard: &mut Yard<'_>, step: Step, ran: &mut Ran) -> Result<(), Stop> {
     }
     let remake = ran.hours % 6 == 0;
     ran.remade += u64::from(remake);
-    yard.check(remake).map_err(broken)
+    // Also what went in the idle hour after a refused charge.
+    ran.taken = yard.taken;
+    yard.check(remake).map_err(broken)?;
+    Ok(done.err())
 }
 
 /// The shortest list that still meets the same thing, a stop or a refusal, and how many were tried.
-pub fn shrink(m: &Materials, case: &Case, meets: &(dyn Fn(&Ran) -> bool + Sync), steal: bool, workers: usize) -> (Case, usize) {
-    let stops = |case: &Case| meets(&play(m, case, None, 0, steal));
+pub fn shrink(m: &Materials, case: &Case, meets: &(dyn Fn(&Ran) -> bool + Sync), planted: Option<Planted>, workers: usize) -> (Case, usize) {
+    let stops = |case: &Case| meets(&play(m, case, None, 0, planted));
     let mut shrinker = Shrinker::new(&stops, workers);
     let mut best = case.clone();
     loop {

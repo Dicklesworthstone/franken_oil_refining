@@ -477,6 +477,10 @@ bead = "RC-19"
 tests = ["forl-world/rc_19_fuzz"]
 
 [[target_override]]
+bead = "RC-30"
+tests = ["forl-world/rc_30_splitting"]
+
+[[target_override]]
 bead = "RC-17"
 tests = ["forl-balance/bd_376_realizability"]
 
