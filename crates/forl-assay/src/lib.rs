@@ -3,6 +3,7 @@
 
 pub mod compat;
 mod cut;
+pub mod d1160;
 pub mod d86;
 pub mod heavy_end;
 mod revision;

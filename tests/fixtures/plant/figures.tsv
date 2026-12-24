@@ -3400,3 +3400,47 @@ residue/merey-862	cut_from	862	degF	measured	corpoven-1997	-
 residue/merey-862	volume_yield	51.06	vol%	measured	corpoven-1997	-
 residue/merey-862	astm_10	910	degF	measured	corpoven-1997	-
 law/riazi-boiling	b	1.5	-	fitted by the authors	tovar-2010	3
+vacuum-column/osipov	trays	13	1	design	osipov-2021	8
+vacuum-column/osipov	feed_tray	10	1	design	osipov-2021	8
+vacuum-column/osipov	draw_tray	5	1	design	osipov-2021	8
+vacuum-column/osipov	return_tray	1	1	design	osipov-2021	8
+vacuum-column/osipov	diameter	1200	mm	design	osipov-2021	8
+vacuum-column/osipov	tray_spacing	600	mm	design	osipov-2021	8
+vacuum-column/osipov	density	936.3	kg/m3	measured	osipov-2021	10
+vacuum-column/osipov	viscosity_80C	17.7	cSt	measured	osipov-2021	10
+vacuum-column/osipov	flash_point	119	degC	measured	osipov-2021	10
+vacuum-column/osipov	d1160_0	215	degC	measured	osipov-2021	10
+vacuum-column/osipov	d1160_8	286	degC	measured	osipov-2021	10
+vacuum-column/osipov	d1160_24	330	degC	measured	osipov-2021	10
+vacuum-column/osipov	d1160_32	360	degC	measured	osipov-2021	10
+vacuum-column/osipov-1	feed	6.92	m3/h	measured	osipov-2021	11
+vacuum-column/osipov-2	feed	6.92	m3/h	measured	osipov-2021	11
+vacuum-column/osipov-1	furnace_outlet	360	degC	measured	osipov-2021	11
+vacuum-column/osipov-2	furnace_outlet	360	degC	measured	osipov-2021	11
+vacuum-column/osipov-1	feed_zone_temperature	349	degC	measured	osipov-2021	11
+vacuum-column/osipov-2	feed_zone_temperature	345	degC	measured	osipov-2021	11
+vacuum-column/osipov-1	steam	337	kg/h	measured	osipov-2021	11
+vacuum-column/osipov-2	steam	337	kg/h	measured	osipov-2021	11
+vacuum-column/osipov-1	steam_temperature	326	degC	measured	osipov-2021	11
+vacuum-column/osipov-2	steam_temperature	326	degC	measured	osipov-2021	11
+vacuum-column/osipov-1	returning_temperature	70.5	degC	measured	osipov-2021	11
+vacuum-column/osipov-2	returning_temperature	70.5	degC	measured	osipov-2021	11
+vacuum-column/osipov-1	top_pressure	81.6	mmHg	measured	osipov-2021	11
+vacuum-column/osipov-2	top_pressure	75	mmHg	measured	osipov-2021	11
+vacuum-column/osipov-1	top_temperature	158	degC	measured	osipov-2021	11
+vacuum-column/osipov-2	top_temperature	185	degC	measured	osipov-2021	11
+vacuum-column/osipov-1	tar_pressure	180.0	mmHg	entered by the authors in a simulator	osipov-2021	19
+vacuum-column/osipov-2	tar_pressure	204.0	mmHg	entered by the authors in a simulator	osipov-2021	19
+vacuum-column/osipov-1	feed_pressure	151.9	mmHg	entered by the authors in a simulator	osipov-2021	19
+vacuum-column/osipov-2	feed_pressure	151.9	mmHg	entered by the authors in a simulator	osipov-2021	19
+vacuum-column/osipov-1	gas_oil	3.1	m3/h	measured	osipov-2021	11
+vacuum-column/osipov-2	gas_oil	3.8	m3/h	measured	osipov-2021	11
+vacuum-column/osipov-1	tar_density	989.4	kg/m3	measured	osipov-2021	10
+vacuum-column/osipov-1	tar_0	443	degC	measured	osipov-2021	10
+vacuum-column/osipov-1	tar_6	460	degC	measured	osipov-2021	10
+vacuum-column/osipov-1	tar_12	478	degC	measured	osipov-2021	10
+vacuum-column/osipov-1	tar_23	506	degC	measured	osipov-2021	10
+vacuum-column/osipov-1	tar_34	525	degC	measured	osipov-2021	10
+vacuum-column/osipov-1	bottom_temperature	330	degC	measured	osipov-2021	20
+vacuum-column/osipov-2	bottom_temperature	335	degC	measured	osipov-2021	20
+crude-column/jechura	overflash	2	vol% feed	operating range	jechura-crude-units	14

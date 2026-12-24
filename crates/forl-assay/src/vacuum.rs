@@ -102,16 +102,33 @@ impl AtmosphericTbpK {
     }
 }
 
+/// The Kelvin form of Maxwell and Bonnell's law at one pressure, for a Watson factor of 12.
+pub(crate) struct Vacuum(f64);
+
+impl Vacuum {
+    pub(crate) fn at(mmhg: f64) -> Self {
+        let log_p = det::ln(mmhg) / std::f64::consts::LN_10;
+        Self((0.972546 * log_p - 5.994296) / (95.76 * log_p - 2663.129))
+    }
+
+    /// From the boiling point at this pressure to that at one atmosphere, K.
+    pub(crate) fn normal_boiling(&self, kelvin: f64) -> f64 {
+        748.1 * self.0 / (1.0 / kelvin + 0.3861 * self.0 - 0.00051606)
+    }
+
+    /// And back.
+    pub(crate) fn boiling(&self, normal_k: f64) -> f64 {
+        1.0 / (748.1 * self.0 / normal_k - 0.3861 * self.0 + 0.00051606)
+    }
+}
+
 impl VacuumObservation {
     pub fn atmospheric_tbp(self) -> Result<AtmosphericTbpK, VacuumError> {
         let kelvin = self.temperature.millikelvin() as f64 / 1000.0;
         if self.pressure.0 == 760.0 {
             return Ok(AtmosphericTbpK(kelvin));
         }
-        let log10 = |value| det::ln(value) / std::f64::consts::LN_10;
-        let log_p = log10(self.pressure.0);
-        let x = (0.972546 * log_p - 5.994296) / (95.76 * log_p - 2663.129);
-        let baseline_k = 748.1 * x / (1.0 / kelvin + 0.3861 * x - 0.00051606);
+        let baseline_k = Vacuum::at(self.pressure.0).normal_boiling(kelvin);
         if !baseline_k.is_finite() || baseline_k <= 0.0 {
             return Err(VacuumError::CorrelationDomain);
         }

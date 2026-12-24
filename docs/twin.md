@@ -52,7 +52,7 @@ Three rules go with the levels:
 | From a year's crude to its cuts | 1 | The published cuts of 37 crudes. A forecast for the refinery of Taranto in 2005, posted before its flows were read, misses six shares of the crude by 13.6 points, and "all crudes alike" by 11.7. Against a designer's printed cuts two crudes miss by 1.2 and 1.3 and a third by 2.7 (RC-33.27, below) | A refinery that prints its crude and its cut temperatures |
 | A refinery's fuel and chimneys | 1 | Fuels analyzed at one refinery, and atoms. A forecast for Taranto in 2005, posted before the answers were read, misses eight numbers by 17.6%, where 10% was allowed. Heat comes within 1.2%, carbon dioxide within 4.4 and 10.8%, flue gas 23 and 13% too high, and an off-gas's heating value 41% too high. Official factors do worse (RC-33.28, below). At Trecate carbon dioxide of three years holds, 1.25% where 5% was allowed, and heat and chimneys fail (RC-33.38, below) | A refinery that prints the analysis of its own fuels beside a measured flow |
 | A refinery's year as one network | 1 | The flows that Taranto printed for 2005: 116 lines between 53 boxes, and chimneys at their printed coordinates. The drawing does not close: 722 kt come from nowhere and 749 kt vanish, beside 6,419 kt that come in. A certificate proves that no reading of the lines without a number makes the sum of the two smaller. 7 of those follow from the others, 20 have only a range (RC-33.29, below) | A refinery whose drawing closes |
-| Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
+| Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. **Nor a second one** (RC-33.53): on a small refinery's tower, foretold before its products were read, it misses the gas oil by 13.5 and 6.5 vol% of the feed where 5 were allowed, and beats a flash without trays. Two thirds of that feed's boiling curve had to be guessed. Details below | A tower that prints the oil that falls back into its flash zone |
 | Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 40 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K. Behind FORL's own reformer both columns miss the plant's products, because the reformer makes too few butanes (RC-33.42 to RC-33.44 and RC-33.47, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
@@ -143,6 +143,38 @@ the bead before anything was calculated: a flash at equilibrium, nothing fitted,
 
 `cargo test --locked -p forl-unitops --test plant_vacuum_tower -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_vacuum_tower.sh OUT` compares them with SciPy's.
 Droplets carried upwards, cracking, the furnace and the ejectors are not in it.
+
+### A second vacuum tower, foretold from its feed
+
+A small refinery's vacuum unit was surveyed and printed by [Osipov and others in 2021](https://www.mdpi.com/2227-9717/9/11/1865) (CC BY 4.0): 13 valve trays, the feed's analysis, and two ways of running, one that makes
+tar for bitumen and one that makes tar for sale. The rule was on the bead before any number was read (RC-33.53). The inputs were opened first, then the forecast was posted, and only then the gas oil's flow
+and the tar's analysis were opened. The tower gives off so much heat in the gas oil that is pumped back that tray 1 is as warm as the plant's top, and so much gas oil is drawn that 2 vol% of the feed still
+fall onto the feed tray. Nothing is fitted to the plant.
+
+| | Plant | Forecast | Allowed |
+|---|---|---|---|
+| Gas oil, tar for bitumen, vol% of the feed | 44.8 | 58.3. **Fails** | 5 |
+| Gas oil, tar for sale | 54.9 | 48.4. **Fails** | 5 |
+| Tar, ASTM D1160 at 6, 12, 23 and 34 vol%, °C | 460, 478, 506, 525 | 494, 503, 522, 538: 23.7 K, root mean square. **Fails** | 15 K |
+| Tar, kg/m³ | 989.4 | 1002.4. **Fails** | 10 |
+| Miss in the gas oil against two rivals, root mean square | | 10.6. A flash without trays misses by 25.2, the cut point of Luján by 36.0. **Holds** | beat both |
+
+- **The order is wrong too.** The plant drew more gas oil with tar for sale, the forecast has less. In FORL the feed gives off almost the same vapor both times, 74.4 and 74.8 vol%: the second time it enters 4 K
+  colder, but at 133 mm Hg in place of 155. The top is 27 K hotter the second time, so more oil leaves there and less is left to draw. Either the feed differed between the two or the sheets do not fit together. The paper prints one
+  analysis of the feed, and no measured flow of the tar or of the oil at the top.
+- **Two thirds of the feed's curve are a guess.** The plant's distillation ends at 32 vol% and 360 °C. Above that stands the law of RC-33.52, which had already failed on 37 crudes. It leaves 19 vol% of the feed above
+  525 °C. Two thirds of the plant's tar boil above that, so the tar could be about 30 vol% of the feed at most. The authors' own simulation has 54. The feed is probably heavier at its end than the law says.
+- **No other end of the curve saves the forecast.** A straight line above 32 vol% gives 49.6 and 39.4 vol% and a tar of 992 kg/m³: within the limit the first time and 15.5 off the second.
+- **The tar boils too late at its light end** in every case that was tried, by 23 K or more at 6 vol%. The plant's tar keeps more light oil than FORL's trays leave in it. The curve above 32 vol% does not explain that.
+- **What else moves it.** Trays that reach 0.3 of equilibrium in place of 0.503 change the gas oil by less than 0.3 vol%, and three times as much oil falling onto the feed tray by 2.6. The lowest tray is 330.0 and 326.5 °C
+  where the plant measured 330 and 335.
+- **Meters.** The paper does not say at which temperature its cubic metres count. They were taken as cold.
+
+`cargo test --locked -p forl-flowsheet --test small_vacuum -- --nocapture` prints every number, and `scripts/e2e/rc_33_small_vacuum.sh OUT` compares them with a second calculation in Python, which agrees within 0.004 K
+and 0.001 vol%. The conversion between D1160 and true boiling points is `forl_assay::d1160`.
+
+**What follows for a vacuum tower behind Leona's residue.** On two real plants the tower missed the gas oil by 11 points of the crude and by 7 to 14 of the feed. It balances cuts and heat, and at the second
+plant it beat a flash without trays. Its yields are no forecast. In a network it has to stand at level 1, with a range for its gas oil that comes from the curve's unmeasured end.
 
 ### The fuel of a crude heater
 
@@ -728,6 +760,7 @@ The rule was on the bead before the first fit (RC-33.52). The 37 crudes of the d
   the last 23 °F the curve rises almost five times as fast as in the last measured cut. Oil that cracks in the flask would do that. The assay does not say so. The points stay in `figures.tsv`.
 - **What FORL takes for Leona:** the measured cuts, then the law led through the end of the last one. It gives 72 vol% below 1,000 °F, 78 below 1,100 and 88 below 1,300. The two points of the residues
   that can be used, at 977 and 1,006 °F, lie 1.0 higher. Above 1,006 °F nothing was measured, so a vacuum tower on this crude has to show how much its yield moves with this curve.
+- **It was used once, and the forecast failed** (RC-33.53). The feed of a small refinery's vacuum tower was measured up to 32 vol% only. See "A second vacuum tower" above.
 
 `cargo test --locked -p forl-assay --test heavy_end -- --nocapture` prints every number, and `scripts/e2e/rc_33_heavy_end.sh OUT` compares them with a second calculation in Python.
 

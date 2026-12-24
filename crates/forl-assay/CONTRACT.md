@@ -135,12 +135,25 @@ The curve retains the measured temperatures, pressure and Watson covariates,
 unrounded atmospheric values, grid coordinates and exact cumulative accounts.
 
 Cutting the resulting revision retains the measured residue, custody, rights,
-source and upstream method. Actual D1160 distillation-to-TBP conversion is a
-separate step upstream of this vacuum-TBP pressure normalization. The ORC-06
+source and upstream method. The conversion of a D1160 distillation to TBP is a
+separate step, `d1160` below, and this normalization never applies it by itself. The ORC-06
 reference point from §15.4 is reproducible from the physical correlation;
 formal oracle admission requires the BD-093 registry row.
 
     cargo test --locked -p forl-assay --test vacuum
+
+## ASTM D1160
+
+`d1160::Correction` tells how much wider a true boiling curve is than a D1160 distillation at 0, 10, 30 and 50 vol%, in K at 10 mm Hg. The equations are those of Edmister and Okamoto as Riazi
+prints them (2005, eq. 3.34). They were read in the program pychemqt, not in the book. From 50 vol% on both curves are the same, and between the four shares the correction runs in straight lines.
+
+- The distance between two points of the true curve is counted from the true point above, not from the D1160 point as the printed equation has it. Only so does the example of the book's table 3.13 come out: 200.9 and 142.5 °C from
+  205 and 150. The printed form gives 146.6 for the last. The table was read in the program flowstead-engine.
+- `of_d1160` takes the D1160 temperatures and `of_true` the true ones, both in K at one atmosphere. `to_true` and `to_d1160` convert a temperature at any share. Both use Maxwell and Bonnell's law for a Watson factor of 12.
+- Below 10 vol% the published curve ends at a distance of 120 °F. Beyond it the true curve stays as much wider as there.
+- Temperatures that do not rise are refused with code 105, and so without a code are values that are not finite and true points closer together than the equations allow (0.3 K between 10, 30 and 50 vol%).
+
+    cargo test --locked -p forl-assay --test d1160
 
 ## Above the end of an assay
 
@@ -162,6 +175,6 @@ It is an extrapolation and not a measurement. It missed the limits that were set
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/heavy_end.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs"] },
 ]
 ```

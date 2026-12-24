@@ -543,6 +543,8 @@ are estimates, not measurements.
   A second calculation from the assay to the reformer's products agrees in 567 numbers. It first missed two limits, because NASA's record for propane lies 826 J/mol below the one in GRI-Mech 3.0. No plant was found to hold the whole against: level 1.
   RC-33.52 asked whether a published law can continue a crude's boiling curve above the end of its assay, which a vacuum tower needs. It cannot be trusted to: with the last cuts of 37 crudes hidden it misses by 5.7 and 3.0 in 100 of the
   weight where 3 and 1 were allowed, and from 490 °C the average of the other crudes is the better guess. Merey, foretold before its residue was read, holds on one point. The vacuum tower has to show how much its yield depends on the unmeasured end.
+  RC-33.53 foretold a second real vacuum tower from its feed, before its products were read. It fails: the gas oil misses by 13.5 and 6.5 vol% of the feed where 5 were allowed, the tar's distillation by 23.7 K where 15 were.
+  A flash without trays misses by more than twice as much. The feed was measured up to 32 vol% only. The unit stays at level 2, and behind Leona's residue its yields can only be shown as a range.
   Next come units for the residue, 65 in 100 of this crude: a vacuum tower, a cracker and a coker in the network.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
