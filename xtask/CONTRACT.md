@@ -16,6 +16,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask lint registries`: `forl-registry` typed load check via `forl-store` plus compiled Day-1 owner-ruling lint (BD-032).
 - `xtask lint --list`, `xtask lint all [--gate G-WS-01]`, `xtask lint gate-ref`: unified lint roster and `GateRunRef` writer/verifier (BD-024).
 - `xtask lint gates`: L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (BD-086).
+- `xtask lint goals`: every goal, scenario, bet and anti-goal of the plan's Part I has a row in `registries/goals.toml` whose beads and gates exist and whose state is earned; `--table` prints the status table (RC-14).
 - `xtask lint wip`: rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (BD-037).
 - `xtask lint wip --stall [--issues FILE] [--at T] [--record FILE]`: the BET-18 kill line alone, from the tracker's export and without an allocation log: the last close in the open M0/M1 blocker closure, the days since, and when the line falls. It warns and exits 0. A bead that did not exist yet at `T` is left out, here and in `lint wip` (RC-16).
 - `xtask lint commits RANGE`: each commit names its bead or says `no-bead: REASON`; lines changed by phase are a diagnostic (RC-13.1).
@@ -26,7 +27,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 
 ## API
 
-The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `gate_lint`, `wip`, `commits`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
+The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `gate_lint`, `goal_lint`, `wip`, `commits`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
 
 ## Invariants
 
@@ -44,7 +45,7 @@ Capped (§60.3 "cap"). Lints, checks, and tests declare cores, memory, and wall 
 families = [
   { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
   { name = "cli", paths = ["src/cli.rs", "src/cli/**/*.rs"] },
-  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/commits.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/gate_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/readme_examples.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
+  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/commits.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/gate_lint.rs", "src/goal_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/readme_examples.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
   { name = "infra", paths = ["src/archive_verify.rs", "src/fsleaf.rs", "src/receipt.rs", "src/target_dir.rs", "src/tree.rs"], forbid_imports = ["cli"] },
 ]
 ```

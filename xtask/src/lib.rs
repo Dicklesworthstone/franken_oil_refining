@@ -56,6 +56,7 @@ pub mod det_tags;
 pub mod fix_routes;
 pub mod fsleaf;
 pub mod gate_lint;
+pub mod goal_lint;
 pub mod lexer;
 pub mod loc;
 pub mod milestone;

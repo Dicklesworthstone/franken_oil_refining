@@ -102,6 +102,7 @@ registries!(
     schemas::DecisionClasses,
     schemas::DepsAllowlist,
     schemas::Gates,
+    schemas::Goals,
     schemas::HumanActs,
     schemas::HumanBudget,
     schemas::LocBudget,

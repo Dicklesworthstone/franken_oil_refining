@@ -18,7 +18,7 @@
 
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
-    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DecisionClasses, DepsAllowlist, Gates,
+    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DecisionClasses, DepsAllowlist, Gates, Goals,
     HumanActs, HumanBudget, LocBudget, Milestones, OpenData02Rows, OwnerRulings,
     PremiseAttribution, Refusals, SnapshotStatus, Sources, Tenants,
 };
@@ -233,6 +233,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "decision_classes" => same_rows::<DecisionClasses>(bytes, rev.as_bytes()),
             "deps_allowlist" => same_rows::<DepsAllowlist>(bytes, rev.as_bytes()),
             "gates" => same_rows::<Gates>(bytes, rev.as_bytes()),
+            "goals" => same_rows::<Goals>(bytes, rev.as_bytes()),
             "human_acts" => same_rows::<HumanActs>(bytes, rev.as_bytes()),
             "human_budget" => same_rows::<HumanBudget>(bytes, rev.as_bytes()),
             "loc_budget" => same_rows::<LocBudget>(bytes, rev.as_bytes()),

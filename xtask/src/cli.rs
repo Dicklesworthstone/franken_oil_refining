@@ -111,6 +111,11 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       registries/gates.toml has one phase-eligible producer bead
                                                       carrying its gate: label, or is a pointer row; every gate:
                                                       label resolves; cited-only rows are held (BD-086)
+  xtask lint goals [--root DIR] [--goals FILE] [--gates FILE] [--issues FILE] [--plan FILE] [--runs DIR] [--table]
+                                                      every goal, scenario, bet and anti-goal of the plan's Part I has
+                                                      a row in registries/goals.toml whose beads and gates exist, and
+                                                      claims no more than its beads and gate runs show; --table prints
+                                                      the status table alone (RC-14)
   xtask archive verify --machine-id-source SRC --copy-machine DIGEST [--root DIR] [--registries DIR]
                        [--mount STORE_ID=DIR ...] [--revision SHA] [--out FILE] [--append-to FILE] [--gates FILE]
                                                       the second-machine re-hash of the WK0 archive's durable copies
@@ -223,6 +228,7 @@ pub fn run(args: &[String]) -> i32 {
         ["lint", "all", ..] => lint_all(&args[2..]),
         ["lint", "gate-ref", file, ..] => lint_gate_ref(Path::new(file), &args[3..]),
         ["lint", "gates", ..] => lint_gates(&args[2..]),
+        ["lint", "goals", ..] => lint_goals(&args[2..]),
         ["archive", "verify", ..] => archive_verify_cmd(&args[2..]),
         ["check", "one-asupersync", ..] => check_one(&args[2..]),
         ["check-deps", ..] => check_deps_cmd(&args[1..]),
@@ -1413,6 +1419,27 @@ fn lint_gates(args: &[String]) -> i32 {
                        "findings": report.findings.len(), "due_findings": report.due(), "exit": code}),
     );
     code
+}
+
+fn lint_goals(args: &[String]) -> i32 {
+    let files = [
+        "--root", "--goals", "--gates", "--issues", "--plan", "--runs",
+    ];
+    if let Err(code) = validate_flags("lint goals", args, &files, &["--table"]) {
+        return code;
+    }
+    let root = root_of(args);
+    let at = |flag: &str, default: &str| {
+        opt(args, flag).map_or_else(|| root.join(default), PathBuf::from)
+    };
+    let inputs = crate::goal_lint::Inputs {
+        goals: at("--goals", "registries/goals.toml"),
+        gates: at("--gates", "registries/gates.toml"),
+        issues: at("--issues", ".beads/issues.jsonl"),
+        plan: at("--plan", "COMPREHENSIVE_PLAN_FOR_FRANKEN_OIL_REFINING.md"),
+        runs: at("--runs", "evidence"),
+    };
+    crate::goal_lint::run(&inputs, args.iter().any(|a| a == "--table"))
 }
 
 fn lint_deps_transcription(args: &[String]) -> i32 {

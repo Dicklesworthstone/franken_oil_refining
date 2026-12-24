@@ -104,7 +104,8 @@ times for every commit, leaves out the lints, and estimates the rebuild time for
 
 Status: WORKING, PARTIAL, NOT_STARTED, UNPROVEN, REGRESSED. The number after a bead is the length of its longest open chain,
 itself included. "Closes?" asks whether finishing the listed beads would meet the goal. Source lines are in
-`planning/plan_parts/01_part0_partI.md`.
+`planning/plan_parts/01_part0_partI.md`. Which beads and gates stand behind each row is now kept in `registries/goals.toml`, and
+`xtask lint goals --table` prints how far each has come. The column below is older, and an opinion.
 
 ### 3.1 Goals (L999–1011)
 
@@ -406,9 +407,10 @@ are estimates, not measurements.
 - **Depends on:** nothing. **Size:** L, mostly reading. **Serves:** ANTIGOAL-04, BET-18, NS-17. **Earlier beads?** No.
 
 ### G10 Goals cannot be traced
-- **Now:** 12 of 13 goals and 14 of 17 scenarios are named in no plan bead. This check rebuilt the map by hand.
-- **Target:** `registries/goals.toml` links every goal, scenario and bet to beads and a gate, with a derived state.
-- **Success:** removing a bead or claiming too much fails the lint. **Plan:** RC-14.
+- **Now:** `registries/goals.toml` has a row for each of the 13 goals, 17 scenarios, 21 bets and 9 anti-goals: its beads, its gates, and what
+  decides it where no gate does (11 rows, most of them bets with a recorded readout). `xtask lint goals` works out each row's state from closed beads and gate runs.
+- **Success:** taking away a bead or a gate, or claiming too much, fails the lint and names the row. **Plan:** RC-14 is done; RC-15 prints
+  the table in README.
 - **Depends on:** nothing. **Size:** S. **Serves:** GOAL-01, NS-17, ANTIGOAL-09. **Earlier beads?** Partly (BD-196.1 at M1, by
   domain only).
 

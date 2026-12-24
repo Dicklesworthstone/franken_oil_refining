@@ -1,0 +1,508 @@
+# The goal register (RC-14): every goal, scenario, bet and anti-goal of the plan's Part I (§3, §5.1, §5.3, §6.1), the beads that carry it
+# and the gates that prove it. `xtask lint goals` checks it against the plan, the tracker and registries/gates.toml.
+#
+#   statement  what is asked for, in a few words; the plan's row holds the full text
+#   beads      the beads whose work this is; at least one
+#   gates      `GATE` or `GATE:ARM`, as registries/gates.toml has them; one of the row's own beads carries each as its `gate:` label
+#   no_gate    instead of `gates`, where no gate of the plan decides the row: what does. Most bets are decided by a recorded readout (§67.4)
+#   phase      the phase of the first proof that the plan asks for
+#   state      what is claimed: designed, gated, slice_landed or scored (§1.8). The lint works out the state that the records show, and a
+#              row that claims more fails. The table that `xtask lint goals --table` prints shows the state that was worked out.
+#   so_far     only with slice_landed or scored, and needed with slice_landed: what the landed part shows, so that it is not taken for the whole
+schema = "forl.goals.v1"
+
+# ----- goals (§5.1) -----
+
+[[goal]]
+id = "GOAL-01"
+statement = "Every management domain has typed decisions, a data model and a gate"
+beads = ["BD-196.1"]
+no_gate = "BD-196.1's own check of registries/coverage.toml"
+phase = "M1"
+state = "designed"
+
+[[goal]]
+id = "GOAL-02"
+statement = "Every reported physical quantity adds up from whole amounts of each element"
+beads = ["BD-058", "BD-061"]
+gates = ["G-SP-01:M0", "G-SP-08:C0"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "GOAL-03"
+statement = "The truth stays sealed, and agents plan with a model fitted from what they can see"
+beads = ["BD-142", "BD-147", "BD-151"]
+gates = ["G-SP-05"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "GOAL-04"
+statement = "An honest gym: paired seasons, baselines, planted cheats, and requirements before value"
+beads = ["RC-09", "RC-10", "RC-11", "RC-31", "BD-159", "BD-170", "BD-168", "BD-169", "BD-163", "BD-215", "BD-171", "BD-172", "BD-252.2", "BD-202", "BD-187"]
+gates = ["G-GYM-01", "G-GYM-02", "G-GYM-03", "G-GYM-04:M1", "G-GYM-05", "G-GYM-06", "G-GYM-07", "G-GYM-08", "G-SG-01:M1", "G-Q001"]
+phase = "M1"
+state = "slice_landed"
+so_far = "a made-up month of one small plant, played by four managers through the gym's contract"
+
+[[goal]]
+id = "GOAL-05"
+statement = "A whole company run by agents in the gym, every seat, from one site to many"
+beads = ["RC-11", "BD-247", "BD-269.5", "BD-270"]
+gates = ["G-M5-W2", "G-M5-MARKET"]
+phase = "M1"
+state = "slice_landed"
+so_far = "one manager of one made-up plant; no company"
+
+[[goal]]
+id = "GOAL-06"
+statement = "A staged path into a real company, where certain acts always stay with people"
+beads = ["BD-084", "BD-085", "BD-205", "BD-222", "BD-223", "BD-228", "BD-233", "BD-234"]
+gates = ["G-WAR-01:M0", "G-WAR-02", "G-WAR-03", "G-DATA-01", "G-WAR-04", "G-WAR-05"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "GOAL-07"
+statement = "Agents can read it: one set of commands on every surface, and refusals that teach"
+beads = ["BD-101", "BD-200", "BD-202", "BD-203", "BD-204", "BD-201"]
+gates = ["G-SG-01:M1", "G-SG-02", "G-SG-03", "G-SG-04", "G-SG-05:M1"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "GOAL-08"
+statement = "Every number says how well it is known, and forecasts are frozen before the outcome"
+beads = ["BD-050", "RC-05", "RC-07", "BD-132"]
+gates = ["G-M0-FORECAST"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "GOAL-09"
+statement = "The free public record of the United States and Canada, archived, matched up and used"
+beads = ["BD-013", "BD-038", "BD-072", "BD-193"]
+gates = ["G-DATA-SNAP-00:00a", "G-DATA-SNAP-00:00b", "G-M0-CROSSWALK", "G-M1-HINDCAST-W1"]
+phase = "WK0"
+state = "gated"
+
+[[goal]]
+id = "GOAL-10"
+statement = "A catalogue of refining materials in FrankenSim's own format, without a fork"
+beads = ["BD-098", "BD-100", "BD-327", "BD-248.3"]
+gates = ["G-SUB-PACK:M0", "G-SUB-PACK:M1", "G-M3-MATDB"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "GOAL-11"
+statement = "Value is measured, never asserted"
+beads = ["BD-164", "BD-168", "BD-169", "BD-187"]
+gates = ["G-GYM-02", "G-GYM-03", "G-Q001"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "GOAL-12"
+statement = "Every level of physical detail designed, and each let in unit by unit on evidence"
+beads = ["BD-155", "BD-302", "BD-328", "BD-333", "BD-334", "BD-266", "BD-337", "BD-276.4"]
+gates = ["G-SP-07:M1-preparation", "G-SP-ADMIT:M1", "G-SP-07:M2", "G-SP-07:M3", "G-SP-ADMIT:M3", "G-SP-ADMIT:M4", "G-SP-ADMIT:M6", "G-M6-CALDOWN"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "GOAL-13"
+statement = "The same run gives the same bytes anywhere, and outsiders can check it"
+beads = ["BD-061", "BD-156", "BD-207", "BD-326", "BD-330", "BD-333", "BD-278"]
+gates = ["G-SP-08:C0", "G-SP-08", "G-VV-RG5-03:M1", "G-VV-RG5-03:M2", "G-VV-RG5-03:M3", "G-M6-REPLAY"]
+phase = "M0"
+state = "gated"
+
+# ----- North-Star scenarios (§6.1) -----
+
+[[goal]]
+id = "NS-01"
+statement = "A crude trader values an opportunity crude term by term, with its uncertainty"
+beads = ["BD-191", "BD-192"]
+gates = ["G-CVC-02", "G-M1-REVEALED-SLATE"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-02"
+statement = "A planner closes the month and sees where plan and plant went apart"
+beads = ["BD-177", "BD-181", "BD-307"]
+gates = ["G-M1-RECON", "G-SG-06"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-03"
+statement = "A blender sees the quality given away, and a person releases each certificate"
+beads = ["BD-178", "BD-340", "BD-341"]
+gates = ["G-GYM-12", "G-TANK-05"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-04"
+statement = "A researcher tests an agent on a declared battery and gets a result with its error"
+beads = ["BD-168", "BD-343", "BD-215"]
+gates = ["G-GYM-02", "G-SG-10", "G-GYM-05"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-05"
+statement = "A speculating agent earns nothing from luck"
+beads = ["BD-164", "BD-169"]
+gates = ["G-GYM-03"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-06"
+statement = "A reliability engineer defers work knowing the hidden wear it risks"
+beads = ["BD-260.4", "BD-262", "BD-315", "BD-334"]
+gates = ["G-VV-RGX-01:M4", "G-INTEG-05", "G-INTEG-06", "MARKED-SEASON-CHECKS"]
+phase = "M4"
+state = "gated"
+
+[[goal]]
+id = "NS-07"
+statement = "A turnaround manager plans scope, timing and execution as one plan"
+beads = ["BD-262", "BD-315", "BD-347"]
+gates = ["G-INTEG-06", "MARKED-SEASON-CHECKS", "G-TA-01", "G-TA-02"]
+phase = "M4"
+state = "gated"
+
+[[goal]]
+id = "NS-08"
+statement = "A public-data analyst gets an archive, an atlas and a ledger of scored forecasts"
+beads = ["BD-013", "BD-038", "BD-050", "BD-072", "BD-192"]
+gates = ["G-DATA-SNAP-00:00a", "G-DATA-SNAP-00:00b", "G-M0-FORECAST", "G-M0-CROSSWALK", "G-M1-REVEALED-SLATE"]
+phase = "WK0"
+state = "gated"
+
+[[goal]]
+id = "NS-09"
+statement = "A compliance manager has fuel-credit obligations in every netback, under dated rules"
+beads = ["BD-139", "BD-145", "BD-307", "BD-321"]
+gates = ["G-REG-01", "G-REG-02", "G-REG-03", "G-REG-05"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-10"
+statement = "A controller closes the books from the same movements that operations recorded"
+beads = ["BD-125", "BD-245.3", "BD-246"]
+gates = ["G-TANK-06", "G-M3-FA", "G-ACC-01", "G-ACC-02"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "NS-11"
+statement = "A capital allocator weighs a renewable-diesel conversion over ten to twenty years"
+beads = ["BD-237", "BD-264.4", "BD-269.2"]
+gates = ["G-CAP-01", "G-M4-CAP"]
+phase = "M2-PUBLIC"
+state = "gated"
+
+[[goal]]
+id = "NS-12"
+statement = "Agents run a whole synthetic refining company"
+beads = ["BD-247", "BD-269.5"]
+gates = ["G-M5-W2"]
+phase = "M3"
+state = "gated"
+
+[[goal]]
+id = "NS-13"
+statement = "A real refiner adopts agents, one step at a time"
+beads = ["BD-228", "BD-233", "BD-234"]
+gates = ["G-DATA-01", "G-WAR-04", "G-WAR-05"]
+phase = "M2-PILOT"
+state = "gated"
+
+[[goal]]
+id = "NS-14"
+statement = "Specialty refiners get their own plants, customers and approvals"
+beads = ["BD-236", "BD-374"]
+gates = ["G-M2PUB-SPEC"]
+phase = "M2-PUBLIC"
+state = "gated"
+
+[[goal]]
+id = "NS-15"
+statement = "An agent prepares a management-of-change package, and a qualified person approves it"
+beads = ["BD-079", "BD-225"]
+no_gate = "the plan names only its ruling FE-14; BD-225's own criteria decide"
+phase = "M2-PILOT"
+state = "designed"
+
+[[goal]]
+id = "NS-16"
+statement = "An outsider checks a result offline without trusting this project"
+beads = ["BD-207", "BD-326", "BD-330", "BD-333", "BD-279"]
+gates = ["G-VV-RG5-03:M1", "G-VV-RG5-03:M2", "G-VV-RG5-03:M3", "G-M6-EXT"]
+phase = "M6"
+state = "gated"
+
+[[goal]]
+id = "NS-17"
+statement = "The owner sees how far each requested capability has come"
+beads = ["RC-14", "BD-196.1"]
+no_gate = "this register's own check now, BD-196.1's coverage view at M1"
+phase = "WK0"
+state = "designed"
+
+# ----- bets (§3; what decides each, §67.4) -----
+
+[[goal]]
+id = "BET-01"
+statement = "Cuts of 5 °C, with the naphtha resolved by molecule type, are fine enough for decisions"
+beads = ["BD-155", "BD-328", "BD-333"]
+gates = ["G-SP-07:M1-preparation", "G-SP-07:M2", "G-SP-07:M3"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-02"
+statement = "The simulator runs 300 refinery-years an hour on one core"
+beads = ["RC-12", "RC-18", "BD-094", "BD-097", "BD-153", "BD-324"]
+gates = ["G-SP-03a", "G-SP-03b:M1", "G-SP-03b:promoted"]
+phase = "M0"
+state = "slice_landed"
+so_far = "144, on a generated plant of the size that the gate asks for"
+
+[[goal]]
+id = "BET-03"
+statement = "Pairing seasons cuts the variance twentyfold for planning decisions driven by price"
+beads = ["BD-175"]
+no_gate = "BD-175's recorded readout (§34.6), which KILL-GYM-PAIR reads"
+phase = "M1"
+state = "designed"
+
+[[goal]]
+id = "BET-04"
+statement = "Agents can learn to close planted gaps between plan and plant"
+beads = ["BD-219"]
+no_gate = "BD-219's recorded readout (§24.6)"
+phase = "M2"
+state = "designed"
+
+[[goal]]
+id = "BET-05"
+statement = "A planner fitted from the plant is wrong by about as much as planners in industry"
+beads = ["BD-147", "BD-157", "BD-301"]
+gates = ["G-PS-03"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-06"
+statement = "The solver we already have is fast enough for a rolling plan"
+beads = ["BD-096", "BD-097"]
+no_gate = "BD-096's measured time for 365 solves (§61.2)"
+phase = "M0"
+state = "designed"
+
+[[goal]]
+id = "BET-07"
+statement = "A model in three regimes covers next year's crack spreads"
+beads = ["BD-136"]
+no_gate = "BD-136's recorded coverage of withheld years, which KILL-MKT-01 reads"
+phase = "M1"
+state = "designed"
+
+[[goal]]
+id = "BET-08"
+statement = "Anchoring plants in public data changes who ranks first"
+beads = ["BD-194", "BD-338"]
+gates = ["G-M1-ANCHOR-LIFT", "G-M1-ANCHOR-LIFT:M2"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-09"
+statement = "The crude valuation foretells what refiners import better than simpler rules"
+beads = ["BD-192"]
+gates = ["G-M1-REVEALED-SLATE"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-10"
+statement = "Standing orders lose little against acting daily, at 15% of the tokens"
+beads = ["BD-227"]
+no_gate = "BD-227's recorded readout (§35.9), which KILL-GYM-ORDERS reads"
+phase = "M2"
+state = "designed"
+
+[[goal]]
+id = "BET-11"
+statement = "A surface that starts from questions saves a quarter of the tokens"
+beads = ["BD-204"]
+gates = ["G-SG-03"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-12"
+statement = "The surface alone can teach an agent restraint"
+beads = ["BD-203"]
+gates = ["G-SG-02"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-13"
+statement = "Losses from stale or unshared limits can be traced to their cause"
+beads = ["BD-182", "BD-307", "BD-218"]
+gates = ["G-SG-06"]
+phase = "M1"
+state = "gated"
+
+[[goal]]
+id = "BET-14a"
+statement = "Companies will let agents write to the project's own ledger"
+beads = ["BD-234"]
+gates = ["G-WAR-05"]
+phase = "M2-PILOT"
+state = "gated"
+
+[[goal]]
+id = "BET-14b"
+statement = "Companies will let agents write to lab and maintenance systems"
+beads = ["BD-272"]
+no_gate = "a signed grant after six months of shadow work on the pilot's write lane (§46.4)"
+phase = "M5"
+state = "designed"
+
+[[goal]]
+id = "BET-15"
+statement = "The checks catch real defects and are no ceremony"
+beads = ["RC-17", "RC-24", "BD-211", "BD-326"]
+gates = ["G-VV-RGR-10"]
+phase = "M1"
+state = "slice_landed"
+so_far = "of 285 planted faults that matter 64 went unnoticed; 63 are noticed now"
+
+[[goal]]
+id = "BET-16"
+statement = "An automatic search finds loopholes that the planted cheats miss"
+beads = ["BD-209"]
+no_gate = "BD-209's blinded comparison, which KILL-VV-EXPLOIT reads; G-VV-RGX-02 measures it and does not block on it (DR-07)"
+phase = "M1"
+state = "designed"
+
+[[goal]]
+id = "BET-17"
+statement = "Language models do not recognise disguised history"
+beads = ["BD-256", "BD-326", "BD-330"]
+gates = ["G-VV-RGX-06:M1", "G-VV-RGX-06:M2"]
+phase = "M3"
+state = "gated"
+
+[[goal]]
+id = "BET-18"
+statement = "A cap on work far ahead stops drift without stalling the project"
+beads = ["RC-16", "BD-037", "BD-325"]
+gates = ["G-VV-RGR-08"]
+phase = "M0"
+state = "slice_landed"
+so_far = "a stall shows in the tracker alone; the first one, of 2026-12-18, had gone unseen"
+
+[[goal]]
+id = "BET-19"
+statement = "Finer chemistry changes at least one ranking that the simpler models get wrong"
+beads = ["BD-266", "BD-334"]
+gates = ["G-SP-ADMIT:M4"]
+phase = "M4"
+state = "gated"
+
+[[goal]]
+id = "BET-20"
+statement = "A company of agents beats the optimising baseline company"
+beads = ["BD-269.5"]
+gates = ["G-M5-W2"]
+phase = "M5"
+state = "gated"
+
+# ----- anti-goals: outcomes worse than not building this (§5.3) -----
+
+[[goal]]
+id = "ANTIGOAL-01"
+statement = "Never: a number that looks measured but is not"
+beads = ["BD-074", "BD-103"]
+gates = ["G-M0-INTEGRITY"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "ANTIGOAL-02"
+statement = "Never: a leaderboard that rewards luck, a broken rule or a hole in the world"
+beads = ["RC-27", "BD-164", "BD-169", "BD-326"]
+gates = ["G-GYM-03", "G-VV-RGX-01:M1"]
+phase = "M1"
+state = "slice_landed"
+so_far = "five dishonest agents gained nothing over the made-up month"
+
+[[goal]]
+id = "ANTIGOAL-03"
+statement = "Never: a gate that passes on ceremony"
+beads = ["RC-24", "BD-087", "BD-211", "BD-325"]
+gates = ["G-VV-RGR-06"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "ANTIGOAL-04"
+statement = "Never: late work that eats the effort while the first gates are red"
+beads = ["RC-13", "RC-16", "BD-037", "BD-325"]
+gates = ["G-VV-RGR-08"]
+phase = "M0"
+state = "slice_landed"
+so_far = "a stall and work that is far ahead show in the tracker"
+
+[[goal]]
+id = "ANTIGOAL-05"
+statement = "Never: agents that learn price collusion which someone could use"
+beads = ["BD-270.3", "BD-331", "BD-336"]
+gates = ["GRD-CONDUCT-01", "G-MKT-07", "G-WAR-07"]
+phase = "M2-PILOT"
+state = "gated"
+
+[[goal]]
+id = "ANTIGOAL-06"
+statement = "Never: the hidden truth leaking to the agents it scores"
+beads = ["RC-09.3", "RC-27.1", "BD-151", "BD-171"]
+gates = ["G-SP-05", "G-GYM-06"]
+phase = "M1"
+state = "slice_landed"
+so_far = "300 pairs of made-up worlds that differ in secret look the same to an agent; one leak that they missed is closed"
+
+[[goal]]
+id = "ANTIGOAL-07"
+statement = "Never: an approval in the gym that counts in the real world, or a path to plant control"
+beads = ["BD-081", "BD-082", "BD-084", "BD-158"]
+gates = ["G-WAR-01:M0", "G-WAR-01:M1"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "ANTIGOAL-08"
+statement = "Never: confidential or licensed data leaving its walls"
+beads = ["BD-048", "BD-073.2", "BD-296", "BD-297"]
+gates = ["G-DATA-RIGHTS-01", "G-DATA-GUARD-01"]
+phase = "M0"
+state = "gated"
+
+[[goal]]
+id = "ANTIGOAL-09"
+statement = "Never: a requested capability dropped without a word"
+beads = ["RC-14", "BD-196.1"]
+no_gate = "this register's own check now, BD-196.1's coverage check at M1"
+phase = "WK0"
+state = "designed"

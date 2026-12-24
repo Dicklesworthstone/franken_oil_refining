@@ -68,7 +68,11 @@ struct Carrier {
 }
 
 /// The canonical id a label key names: a row, an exact alias, or `GATE-<X>` read as `G-<X>` (ADR-006, §66.1).
-fn resolve(rows: &GatesRows, aliases: &BTreeMap<&str, &str>, key: &str) -> Option<String> {
+pub(crate) fn resolve(
+    rows: &GatesRows,
+    aliases: &BTreeMap<&str, &str>,
+    key: &str,
+) -> Option<String> {
     if rows.gates.contains_key(key) {
         return Some(key.to_string());
     }

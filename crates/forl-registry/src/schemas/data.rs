@@ -1,8 +1,9 @@
-//! `human_budget.toml` (BD-018), `open_data_02_rows.toml` (BD-342), `premise_attribution.toml` (BD-020) and
-//! `tenants.toml` (rows from BD-331).
+//! `human_budget.toml` (BD-018), `open_data_02_rows.toml` (BD-342), `premise_attribution.toml` (BD-020),
+//! `tenants.toml` (rows from BD-331) and `goals.toml` (RC-14).
 
 use crate::ids::{self, IdKind};
 use crate::read::{Obj, R, document, invariant, is_utc_instant};
+use crate::schemas::GatePhase;
 use crate::toml::Value;
 use crate::{ErrorKind, Milestone, RegistrySchema};
 use forl_types::{Digest32, IdCell, RegionId, TenantId};
@@ -582,5 +583,174 @@ impl RegistrySchema for Tenants {
         }
         root.finish()?;
         Ok(TenantsRows { rows })
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// goals.toml
+// ---------------------------------------------------------------------------------------------------------------------
+
+/// The goal register's schema (RC-14): the beads and gates behind each goal, scenario, bet and anti-goal of the plan's Part I. Whether they
+/// exist, and whether a row's state is earned, is `xtask lint goals`' check.
+pub struct Goals;
+
+/// §1.8's states, from the lowest claim to the highest.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum GoalState {
+    Designed,
+    Gated,
+    SliceLanded,
+    Scored,
+}
+
+impl GoalState {
+    const ALL: [(&'static str, GoalState); 4] = [
+        ("designed", GoalState::Designed),
+        ("gated", GoalState::Gated),
+        ("slice_landed", GoalState::SliceLanded),
+        ("scored", GoalState::Scored),
+    ];
+
+    pub fn as_str(self) -> &'static str {
+        Self::ALL[self as usize].0
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GoalRow {
+    pub id: String,
+    pub statement: String,
+    pub beads: Vec<String>,
+    /// `GATE` or `GATE:ARM`; empty exactly when `no_gate` says what decides the row instead.
+    pub gates: Vec<String>,
+    pub no_gate: Option<String>,
+    pub phase: GatePhase,
+    /// The state that the row claims.
+    pub state: GoalState,
+    /// What the landed part shows, so that nobody takes it for the whole.
+    pub so_far: Option<String>,
+}
+
+/// The rows, in file order.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct GoalsRows {
+    pub goals: Vec<GoalRow>,
+}
+
+/// `GOAL-<NN>`, `NS-<NN>`, `ANTIGOAL-<NN>`, or `BET-<NN>` with an optional small letter.
+pub fn is_goal_id(s: &str) -> bool {
+    let Some((family, number)) = s.split_once('-') else {
+        return false;
+    };
+    let number = match family {
+        "BET" => number
+            .strip_suffix(|c: char| c.is_ascii_lowercase())
+            .unwrap_or(number),
+        "GOAL" | "NS" | "ANTIGOAL" => number,
+        _ => return false,
+    };
+    number.len() == 2 && number.bytes().all(|b| b.is_ascii_digit())
+}
+
+const GOALS: &str = "goals";
+
+impl RegistrySchema for Goals {
+    const NAME: &'static str = GOALS;
+    const SCHEMA_VERSION: u32 = 1;
+    const PHASE: Milestone = Milestone::Wk0;
+    const OWNER: &'static str = "RC-14";
+    type Rows = GoalsRows;
+
+    fn count(rows: &GoalsRows) -> usize {
+        rows.goals.len()
+    }
+
+    fn parse(bytes: &[u8]) -> R<GoalsRows> {
+        let t = document(GOALS, bytes)?;
+        let mut root = Obj::root(GOALS, &t);
+        root.schema("schema", "forl.goals.v1")?;
+        let mut goals: Vec<GoalRow> = Vec::new();
+        for mut o in root.tables("goal")? {
+            let id = o.text("id")?;
+            if !is_goal_id(&id) {
+                return o.fail(
+                    ErrorKind::BadId,
+                    "id",
+                    format!("{id:?} is not GOAL-<NN>, NS-<NN>, ANTIGOAL-<NN> or BET-<NN>[a-z]"),
+                );
+            }
+            o.set_row(id.clone());
+            let phase = o.text("phase")?;
+            let Some(phase) = GatePhase::parse(&phase) else {
+                return o.fail(
+                    ErrorKind::BadValue,
+                    "phase",
+                    format!("{phase:?} is not a phase"),
+                );
+            };
+            let row = GoalRow {
+                statement: o.text("statement")?,
+                beads: o.ids("beads", IdKind::ClosableBead)?,
+                gates: o.opt_strs("gates")?.unwrap_or_default(),
+                no_gate: if o.has("no_gate") {
+                    Some(o.text("no_gate")?)
+                } else {
+                    None
+                },
+                phase,
+                state: o.pick("state", &GoalState::ALL)?,
+                so_far: if o.has("so_far") {
+                    Some(o.text("so_far")?)
+                } else {
+                    None
+                },
+                id,
+            };
+            o.finish()?;
+            let wrong =
+                |rule, path, detail: &str| Err(invariant(GOALS, rule, &row.id, path, detail));
+            if row.beads.is_empty() {
+                return wrong(
+                    "goals/no-bead",
+                    "beads",
+                    "a goal without a bead is one that nobody works on",
+                );
+            }
+            if row.gates.is_empty() != row.no_gate.is_some() {
+                return wrong(
+                    "goals/gates-or-reason",
+                    "gates",
+                    "a row has either `gates` or `no_gate`",
+                );
+            }
+            let needed = row.state == GoalState::SliceLanded;
+            let allowed = row.state >= GoalState::SliceLanded;
+            if row.so_far.is_none() && needed || row.so_far.is_some() && !allowed {
+                return wrong(
+                    "goals/so-far",
+                    "so_far",
+                    "a row says what has landed if it claims `slice_landed`, and never if it claims less",
+                );
+            }
+            let twice = |names: &[String]| {
+                names
+                    .iter()
+                    .enumerate()
+                    .any(|(i, n)| names[..i].contains(n))
+            };
+            if twice(&row.beads) || twice(&row.gates) {
+                return wrong(
+                    "goals/named-twice",
+                    "beads",
+                    "the row names a bead or a gate twice",
+                );
+            }
+            if goals.iter().any(|g| g.id == row.id) {
+                return wrong("goals/duplicate-id", "id", "a second row with this id");
+            }
+            goals.push(row);
+        }
+        root.finish()?;
+        Ok(GoalsRows { goals })
     }
 }
