@@ -1,0 +1,58 @@
+{"ts": "2026-12-24T15:22:52+00:00", "step": 1, "check": "second", "ok": true, "seconds": 19.1}
+{"ts": "2026-12-24T15:22:53+00:00", "step": 2, "check": "d1160", "ok": true, "seconds": 1.1}
+{"ts": "2026-12-24T15:23:12+00:00", "step": 3, "check": "test", "ok": true, "seconds": 18.9}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov", "quantity": "true_0", "foretold": 194.36869, "measured": null, "second": 194.36535, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov", "quantity": "true_1", "foretold": 274.55913, "measured": null, "second": 274.5576, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov", "quantity": "true_2", "foretold": 323.94089, "measured": null, "second": 323.94019, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov", "quantity": "true_3", "foretold": 355.77727, "measured": null, "second": 355.77678, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "gas_oil", "foretold": 58.34108, "measured": 44.8, "second": 58.34065, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "top", "foretold": 16.06142, "measured": null, "second": 16.06178, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "tar", "foretold": 25.59751, "measured": null, "second": 25.59757, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "flash", "foretold": 74.39936, "measured": null, "second": 74.39928, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "tar_6", "foretold": 494.2346, "measured": 460.0, "second": 494.23542, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "tar_12", "foretold": 503.22464, "measured": 478.0, "second": 503.22535, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "tar_23", "foretold": 522.37988, "measured": 506.0, "second": 522.3806, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "tar_34", "foretold": 538.19474, "measured": 525.0, "second": 538.19531, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "tar_density", "foretold": 1002.37822, "measured": 989.4, "second": 1002.37855, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_0", "foretold": 158.0, "measured": null, "second": 158.0, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_1", "foretold": 158.0, "measured": null, "second": 158.0, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_2", "foretold": 192.87472, "measured": null, "second": 192.87459, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_3", "foretold": 212.89636, "measured": null, "second": 212.8962, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_4", "foretold": 229.75916, "measured": null, "second": 229.75907, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_5", "foretold": 254.29725, "measured": null, "second": 254.29727, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_6", "foretold": 312.99963, "measured": null, "second": 312.99965, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_7", "foretold": 334.24274, "measured": null, "second": 334.24277, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_8", "foretold": 340.98605, "measured": null, "second": 340.98608, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_9", "foretold": 343.95114, "measured": null, "second": 343.95117, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_10", "foretold": 345.85479, "measured": null, "second": 345.85483, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_11", "foretold": 338.56875, "measured": null, "second": 338.56884, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_12", "foretold": 334.06283, "measured": null, "second": 334.06295, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-1", "quantity": "stage_13", "foretold": 329.96647, "measured": 330.0, "second": 329.9666, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "gas_oil", "foretold": 48.38162, "measured": 54.91, "second": 48.38127, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "top", "foretold": 26.43331, "measured": null, "second": 26.4336, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "tar", "foretold": 25.18506, "measured": null, "second": 25.18513, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "flash", "foretold": 74.81845, "measured": null, "second": 74.81837, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "tar_6", "foretold": 496.13739, "measured": null, "second": 496.13834, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "tar_12", "foretold": 505.19348, "measured": null, "second": 505.1942, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "tar_23", "foretold": 524.28336, "measured": null, "second": 524.28409, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "tar_34", "foretold": 539.87406, "measured": null, "second": 539.87462, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "tar_density", "foretold": 1002.98431, "measured": null, "second": 1002.98463, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_0", "foretold": 185.0, "measured": null, "second": 185.0, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_1", "foretold": 185.0, "measured": null, "second": 185.0, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_2", "foretold": 216.6155, "measured": null, "second": 216.61554, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_3", "foretold": 234.77529, "measured": null, "second": 234.77542, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_4", "foretold": 250.83273, "measured": null, "second": 250.83292, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_5", "foretold": 271.82609, "measured": null, "second": 271.82628, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_6", "foretold": 313.88687, "measured": null, "second": 313.88691, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_7", "foretold": 331.28394, "measured": null, "second": 331.28396, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_8", "foretold": 337.28462, "measured": null, "second": 337.28465, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_9", "foretold": 340.07061, "measured": null, "second": 340.07064, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_10", "foretold": 341.93539, "measured": null, "second": 341.93543, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_11", "foretold": 334.63619, "measured": null, "second": 334.63628, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_12", "foretold": 330.19227, "measured": null, "second": 330.19239, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "case": "vacuum-column/osipov-2", "quantity": "stage_13", "foretold": 326.48273, "measured": 335.0, "second": 326.48285, "ok": true}
+{"ts": "2026-12-24T15:23:12+00:00", "verdict": "gas_oil", "text": "fails: 58.34 and 48.38 vol% of the feed where the plant drew 44.80 and 54.91, +13.54 and -6.53; allowed 5"}
+{"ts": "2026-12-24T15:23:12+00:00", "verdict": "tar_distillation", "text": "fails: 23.7 K at 6, 12, 23 and 34 vol% (+34.2, +25.2, +16.4, +13.2); allowed 15"}
+{"ts": "2026-12-24T15:23:12+00:00", "verdict": "tar_density", "text": "fails: 1002.4 kg/m3 where 989.4 was measured, +13.0; allowed 10"}
+{"ts": "2026-12-24T15:23:12+00:00", "verdict": "rivals", "text": "holds: the tower misses the gas oil by 10.63 vol%, a flash without trays by 25.22, another plant's cut point by 35.95"}
+{"ts": "2026-12-24T15:23:12+00:00", "verdict": "second_calculation", "text": "holds: at most 0.033 of what is allowed"}

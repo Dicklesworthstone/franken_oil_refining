@@ -1,0 +1,74 @@
+# command: cargo test -p forl-flowsheet --test small_vacuum
+# revision: f5cc38f588f5bf20d3086022f6fceb5902210d84; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.60s
+     Running tests/small_vacuum.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/590599489fa95ebf/out/small_vacuum-590599489fa95ebf)
+
+running 4 tests
+test the_plant ... verdict gas_oil fails: 58.34 and 48.38 vol% of the feed where the plant drew 44.80 and 54.91, +13.54 and -6.53; allowed 5
+verdict tar_distillation fails: 23.7 K at 6, 12, 23 and 34 vol% (+34.2, +25.2, +16.4, +13.2); allowed 15
+verdict tar_density fails: 1002.4 kg/m3 where 989.4 was measured, +13.0; allowed 10
+verdict rivals holds: the tower misses the gas oil by 10.63 vol%, a flash without trays by 25.22, another plant's cut point by 35.95
+also lowest_tray: -0.0 and -8.5 K from the measured one
+ok
+test the_posted_forecast ... ok
+test the_second_calculation ... number feed true_0 194.36869 194.36535 - 0.1
+number feed true_1 274.55913 274.55760 - 0.1
+number feed true_2 323.94089 323.94019 - 0.1
+number feed true_3 355.77727 355.77678 - 0.1
+number 1 gas_oil 58.34108 58.34065 44.80 0.1
+number 1 top 16.06142 16.06178 - 0.1
+number 1 tar 25.59751 25.59757 - 0.1
+number 1 flash 74.39936 74.39928 - 0.1
+number 1 tar_6 494.23460 494.23542 460.00 0.1
+number 1 tar_12 503.22464 503.22535 478.00 0.1
+number 1 tar_23 522.37988 522.38060 506.00 0.1
+number 1 tar_34 538.19474 538.19531 525.00 0.1
+number 1 tar_density 1002.37822 1002.37855 989.40 0.1
+number 1 stage_0 158.00000 158.00000 - 0.1
+number 1 stage_1 158.00000 158.00000 - 0.1
+number 1 stage_2 192.87472 192.87459 - 0.1
+number 1 stage_3 212.89636 212.89620 - 0.1
+number 1 stage_4 229.75916 229.75907 - 0.1
+number 1 stage_5 254.29725 254.29727 - 0.1
+number 1 stage_6 312.99963 312.99965 - 0.1
+number 1 stage_7 334.24274 334.24277 - 0.1
+number 1 stage_8 340.98605 340.98608 - 0.1
+number 1 stage_9 343.95114 343.95117 - 0.1
+number 1 stage_10 345.85479 345.85483 - 0.1
+number 1 stage_11 338.56875 338.56884 - 0.1
+number 1 stage_12 334.06283 334.06295 - 0.1
+number 1 stage_13 329.96647 329.96660 330.00 0.1
+number 2 gas_oil 48.38162 48.38127 54.91 0.1
+number 2 top 26.43331 26.43360 - 0.1
+number 2 tar 25.18506 25.18513 - 0.1
+number 2 flash 74.81845 74.81837 - 0.1
+number 2 tar_6 496.13739 496.13834 - 0.1
+number 2 tar_12 505.19348 505.19420 - 0.1
+number 2 tar_23 524.28336 524.28409 - 0.1
+number 2 tar_34 539.87406 539.87462 - 0.1
+number 2 tar_density 1002.98431 1002.98463 - 0.1
+number 2 stage_0 185.00000 185.00000 - 0.1
+number 2 stage_1 185.00000 185.00000 - 0.1
+number 2 stage_2 216.61550 216.61554 - 0.1
+number 2 stage_3 234.77529 234.77542 - 0.1
+number 2 stage_4 250.83273 250.83292 - 0.1
+number 2 stage_5 271.82609 271.82628 - 0.1
+number 2 stage_6 313.88687 313.88691 - 0.1
+number 2 stage_7 331.28394 331.28396 - 0.1
+number 2 stage_8 337.28462 337.28465 - 0.1
+number 2 stage_9 340.07061 340.07064 - 0.1
+number 2 stage_10 341.93539 341.93543 - 0.1
+number 2 stage_11 334.63619 334.63628 - 0.1
+number 2 stage_12 330.19227 330.19239 - 0.1
+number 2 stage_13 326.48273 326.48285 335.00 0.1
+verdict second_calculation holds: at most 0.033 of what is allowed
+ok
+test what_moves_it ... also efficiency_0.3: gas oil 58.06 and 48.21 vol%, tar 27.36 and 26.89, 999.8 kg/m3
+also overflash_6: gas oil 55.77 and 45.83 vol%, tar 28.23 and 27.80, 999.7 kg/m3
+also straight_line: gas oil 49.64 and 39.41 vol%, tar 34.13 and 33.72, 992.1 kg/m3
+also tar_pressure: gas oil 58.34 and 45.19 vol%, tar 25.60 and 28.55, 1002.4 kg/m3
+also feed_pressure: gas oil 60.07 and 48.38 vol%, tar 23.80 and 25.19, 1004.8 kg/m3
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.63s
+

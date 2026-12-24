@@ -1,0 +1,12 @@
+# command: cargo test -p forl-assay --test d1160
+# revision: f5cc38f588f5bf20d3086022f6fceb5902210d84; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.49s
+     Running tests/d1160.rs ($CARGO_TARGET_DIR/debug/build/forl-assay/013412b2b73a9bf9/out/d1160-013412b2b73a9bf9)
+
+running 3 tests
+test refusals ... ok
+test the_books_example ... ok
+test there_and_back ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
