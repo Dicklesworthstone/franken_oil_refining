@@ -707,3 +707,42 @@ fn sample_and_release_digests_bind_timing_decision_and_quantity() {
     assert_ne!(a.digest(), b.digest());
     assert_ne!(a.digest(), c.digest());
 }
+
+/// While the sample is at the laboratory, and after the result until somebody releases it, nothing is lifted, and the attempt leaves no trace.
+#[test]
+fn a_lifting_waits_for_the_result_and_for_its_release() {
+    let f = Fixture::new();
+    let mut farm = farm(&f, 10);
+    let spec = oxygen(9, 10);
+    let pending = farm
+        .sample_modeled_quality(&tank(1), SimTimeNs(8), SimTimeNs(12), id("morning"), &spec)
+        .unwrap();
+    let before = farm.digest();
+    let lift = |farm: &mut TankFarm<'_>, at| {
+        farm.withdraw_covered(
+            &tank(1),
+            SimTimeNs(at),
+            DrawFraction::new(1, 1).unwrap(),
+            spec.digest(),
+            &IntegerApportioner,
+        )
+    };
+    for at in [9, 11] {
+        assert!(pending.complete(SimTimeNs(at)).is_err());
+        assert!(matches!(
+            lift(&mut farm, at),
+            Err(MovementError::Tank(TankError::NoRelease(id))) if id == tank(1)
+        ));
+        assert_eq!(farm.digest(), before);
+    }
+    let completed = pending.complete(SimTimeNs(12)).unwrap();
+    assert!(matches!(
+        lift(&mut farm, 12),
+        Err(MovementError::Tank(TankError::NoRelease(_)))
+    ));
+    assert_eq!(farm.digest(), before);
+    farm.release_modeled_quality(&completed, SimTimeNs(12), &spec, STOCK, decision("release"))
+        .unwrap();
+    let lifted = lift(&mut farm, 12).unwrap();
+    assert_eq!(lifted.receipt.moved_mass_fg(), 90_000_000_000);
+}

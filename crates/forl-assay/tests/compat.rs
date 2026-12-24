@@ -266,3 +266,84 @@ fn tiny_nonzero_arrivals_survive_and_large_margin_products_are_compared_exactly(
         .unwrap();
     assert_eq!(equality.closing().verdict, CompatVerdict::Marginal);
 }
+
+/// An oil without asphaltenes has no threshold, so there is no margin to state and nothing to divide by. One to one with an oil that has a threshold it
+/// gets a margin: (40 + 60) / 2 / 40 = 5/4.
+#[test]
+fn an_oil_without_a_threshold_gets_its_margin_from_its_partner() {
+    let screen = WieheScreen::new([card(1, 40, 0, 1), card(2, 60, 40, 1)], 1000).unwrap();
+    let alone = screen.assess_fill(&[], &[(id(1), 5)]).unwrap();
+    assert_eq!(
+        alone.closing().margin,
+        CompatMargin::NoPositiveInsolubilityThreshold
+    );
+    assert_eq!(alone.worst(), CompatVerdict::Compatible);
+    let mixed = screen.assess_fill(&[], &[(id(1), 5), (id(2), 5)]).unwrap();
+    assert_eq!(
+        mixed.closing().margin,
+        CompatMargin::Ratio(Fraction {
+            numerator: 5,
+            denominator: 4
+        })
+    );
+    // No oil at all and an oil that nobody knows are answers of their own.
+    assert_eq!(screen.assess_fill(&[], &[]), Err(CompatError::EmptyFill));
+    assert_eq!(
+        screen.assess_fill(&[], &[(id(3), 5)]),
+        Err(CompatError::UnknownCard(id(3)))
+    );
+}
+
+/// §15.6's pair: equal volumes of 24/0 and 62/46, and one oil of 58/28. Both have 31.50 API and 1.95 wt% sulfur, so a screen that sees only these two
+/// numbers says the same of both. It is wrong about one of them wherever it draws its lines.
+#[test]
+fn a_screen_by_gravity_and_sulfur_is_wrong_about_one_of_two_look_alikes() {
+    // A condensate of 48.0 API, a heavy oil of 17.78 and a medium one of 31.50: 141.5 / (API + 131.5), with water at 1,000,000.
+    let cards = [
+        card(1, 24, 0, 788_301),
+        card(2, 62, 46, 947_883),
+        card(3, 58, 28, 868_098),
+    ];
+    let sulfur_wt_pct = [0.05, 3.53, 1.95];
+    let screen = WieheScreen::new(cards, 1000).unwrap();
+    let truth = [&[(0, 50), (1, 50)][..], &[(2, 100)]].map(|volumes_ul| {
+        let mass = |&(oil, ul): &(usize, u32)| cards[oil].density_fg_per_ul * u64::from(ul);
+        let fill: Vec<_> = volumes_ul
+            .iter()
+            .map(|part| (cards[part.0].revision, i128::from(mass(part))))
+            .collect();
+        let total = volumes_ul.iter().map(mass).sum::<u64>() as f64;
+        let api = 141.5 * 100e6 / total - 131.5;
+        assert!((api - 31.50).abs() < 0.005, "{api}");
+        let sulfur = volumes_ul
+            .iter()
+            .map(|part| mass(part) as f64 * sulfur_wt_pct[part.0])
+            .sum::<f64>()
+            / total;
+        assert!((sulfur - 1.95).abs() < 0.005, "{sulfur}");
+        let report = screen.assess_fill(&[], &fill).unwrap();
+        (api, sulfur, report.worst(), report.closing().margin)
+    });
+    // (24 + 62) / 2 = 43 against 46, and 58 against 28.
+    let margin = |numerator, denominator| {
+        CompatMargin::Ratio(Fraction {
+            numerator,
+            denominator,
+        })
+    };
+    assert_eq!(
+        truth.map(|(_, _, verdict, ratio)| (verdict, ratio)),
+        [
+            (CompatVerdict::Incompatible, margin(43, 46)),
+            (CompatVerdict::Compatible, margin(29, 14)),
+        ]
+    );
+    // Lighter than the first number and sweeter than the second is let in.
+    for (lightest, sourest) in [(30.0, 2.0), (30.0, 1.5), (35.0, 2.0)] {
+        let wrong = truth.iter().filter(|(api, sulfur, verdict, _)| {
+            let admits = *api > lightest && *sulfur < sourest;
+            admits != (*verdict == CompatVerdict::Compatible)
+        });
+        assert_eq!(wrong.count(), 1, "{lightest} API, {sourest} wt%");
+    }
+}

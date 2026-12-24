@@ -1,5 +1,5 @@
 use forl_clock::*;
-use forl_types::{CalendarRuleId, DecodeErrorKind, Encoder};
+use forl_types::{CalendarRuleId, DecodeErrorKind, Encoder, FixKind, Refusal};
 
 fn id(byte: u8) -> StableId {
     StableId(Digest32::from_bytes([byte; 32]))
@@ -589,4 +589,64 @@ fn what_waits_in_the_queue_is_in_its_digest() {
     };
     assert_eq!(waiting(20), waiting(20));
     assert_ne!(waiting(20), waiting(21));
+}
+
+/// Two wake-ups of one seat at one instant have no declared order. The queue picks none: it refuses and asks for a precedence.
+#[test]
+fn an_undeclared_tie_has_its_registered_exit_and_remedy() {
+    let mut q = EventQueue::new(
+        SimTimeNs(0),
+        PriorityOrder::canonical(vec!["Planner".into()]).unwrap(),
+    );
+    let wake = |byte: u8| {
+        ScheduledEvent::new(
+            key(1, PriorityClass::Wake, byte),
+            WithinClass::Wake {
+                role: "Planner".into(),
+                seat: SeatId::parse("seat-1").unwrap(),
+            },
+            id(0).0,
+            u64::from(byte),
+        )
+    };
+    q.push(wake(9)).unwrap();
+    let error = q.push(wake(1)).unwrap_err();
+    assert_eq!(
+        error,
+        QueueError::AmbiguousOrder {
+            existing: key(1, PriorityClass::Wake, 9),
+            incoming: key(1, PriorityClass::Wake, 1),
+        }
+    );
+    assert_eq!(error.refusal_code(), Some(944));
+    let refusal = Refusal::new(944, None, "forl-clock", error.to_string()).unwrap();
+    assert_eq!(refusal.key(), "event_order_ambiguous");
+    assert_eq!(refusal.exit().value(), 3);
+    assert_eq!(refusal.fix(), &FixKind::DeclarePrecedence);
+}
+
+/// A calendar says nothing past its last row, and the clock makes nothing up. It asks for the input.
+#[test]
+fn a_calendar_without_the_next_row_asks_for_its_input() {
+    let clock = civil(1, vec![28, 59, 89]);
+    for error in [
+        clock.next_after(SimTimeNs(89)).unwrap_err(),
+        clock.at(SimTimeNs(90)).unwrap_err(),
+    ] {
+        assert!(
+            matches!(
+                error,
+                ClockError::CalendarExhausted {
+                    last: SimTimeNs(89),
+                    ..
+                }
+            ),
+            "{error}"
+        );
+        assert_eq!(error.refusal_code(), Some(506));
+        let refusal = Refusal::new(506, None, "forl-clock", error.to_string()).unwrap();
+        assert_eq!(refusal.key(), "input_missing_or_unreadable");
+        assert_eq!(refusal.exit().value(), 5);
+        assert_eq!(refusal.fix(), &FixKind::SupplyInput { field: "input" });
+    }
 }

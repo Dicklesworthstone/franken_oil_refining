@@ -1,9 +1,11 @@
-use forl_balance::IntegerApportioner;
+use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_basis::{
     ColumnSplit, ComponentIx, ComponentKind, ExactApportioner, RecipientWeight, TbpBasisPair,
 };
 use forl_stream::{MaterialAmount, SplitError, StreamInventory, TbpProjectionError, TraceAccount};
 use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
+use std::cell::Cell;
+use std::collections::BTreeMap;
 
 fn pair() -> TbpBasisPair {
     let card = DependencyRef {
@@ -160,4 +162,181 @@ fn trace_only_bins_need_a_valid_shape_and_a_valid_allocation() {
             .unwrap_err(),
         TbpProjectionError::LayoutMismatch
     );
+}
+
+/// Three filled cuts in each feed, with amounts from nothing to nearly the largest, an ash, a chlorine, a gas with a signed carry and a salt.
+#[test]
+fn ten_thousand_generated_feeds_come_back_as_they_went() {
+    let pair = pair();
+    let mut seed = 52u32;
+    let mut draw = || {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        i64::from(seed >> 8)
+    };
+    let mut shapes = [[1; 5]; 180];
+    let (mut rounded, mut huge) = (0, 0);
+    for _ in 0..10_000 {
+        let mut rows = BTreeMap::new();
+        let mut traces = BTreeMap::from([(TraceAccount::CalciumChloride, draw())]);
+        for _ in 0..3 {
+            let bin = draw() as usize % 180;
+            for weight in &mut shapes[bin] {
+                *weight = draw() as u64 % 1000;
+            }
+            shapes[bin][draw() as usize % 5] += 1;
+            let account: [i64; 9] = std::array::from_fn(|_| match draw() % 8 {
+                0 => 0,
+                1 => i64::MAX - draw(),
+                2 => (1 << 54) - 1 - draw() % 3,
+                _ => draw(),
+            });
+            huge += account.iter().filter(|&&amount| amount > 1 << 53).count();
+            let [bulk_umol @ .., ash_ug, chlorine] = account;
+            let ix = ComponentIx(bin as u32);
+            rows.insert(ix, MaterialAmount::Attributed { bulk_umol, ash_ug });
+            traces.insert(TraceAccount::OrganicChlorine(ix), chlorine);
+        }
+        let gas = MaterialAmount::Species {
+            umol: 1 + draw(),
+            carry_nmol: (draw() % 1999 - 999) as i16,
+        };
+        rows.insert(ComponentIx(180), gas);
+        let feed = StreamInventory::new(pair.coarse(), rows, traces).unwrap();
+        let fine = feed
+            .prolong_tbp(&pair, &shapes, &IntegerApportioner)
+            .unwrap();
+        assert_eq!(fine.inventory.restrict_tbp(&pair).unwrap(), feed);
+        let uneven = |receipt: &&ApportionmentReceipt| receipt.remainder_units > 0;
+        rounded += fine.receipts.iter().filter(uneven).count();
+    }
+    assert!(rounded > 100_000, "{rounded} splits with units left over");
+    assert!(huge > 50_000, "{huge} amounts beyond binary64");
+}
+
+/// Largest remainders over binary64 quotas.
+struct FloatQuota;
+impl ExactApportioner for FloatQuota {
+    type Receipt = ();
+    type Error = ();
+    fn apportion(
+        &self,
+        _: Digest32,
+        total: i128,
+        recipients: &[RecipientWeight],
+    ) -> Result<ColumnSplit<()>, ()> {
+        let sum: f64 = recipients.iter().map(|r| r.weight as f64).sum();
+        let quotas: Vec<_> = recipients
+            .iter()
+            .map(|r| total as f64 * (r.weight as f64 / sum))
+            .collect();
+        let mut amounts: Vec<_> = quotas.iter().map(|q| q.floor() as i128).collect();
+        let left = total - amounts.iter().sum::<i128>();
+        let mut order: Vec<_> = (0..quotas.len()).collect();
+        order.sort_by(|&a, &b| quotas[b].fract().total_cmp(&quotas[a].fract()));
+        for &i in order.iter().take(left.max(0) as usize) {
+            amounts[i] += 1;
+        }
+        Ok(ColumnSplit {
+            amounts: amounts.into(),
+            receipt: (),
+        })
+    }
+}
+
+/// 2^54 - 1 rounds up to 2^54 as a float. Two halves of 2^53 are one carbon atom more than there were, and the total is checked.
+#[test]
+fn a_float_quota_makes_an_atom_at_two_to_the_54_and_is_refused() {
+    let pair = pair();
+    let mut shapes = [[0; 5]; 180];
+    shapes[71] = [1, 1, 0, 0, 0];
+    let feed = |carbon| {
+        let cut = MaterialAmount::Attributed {
+            bulk_umol: [carbon, 0, 0, 0, 0, 0, 0],
+            ash_ug: 0,
+        };
+        StreamInventory::new(pair.coarse(), [(ComponentIx(71), cut)], []).unwrap()
+    };
+    let exact = |feed: &StreamInventory| {
+        feed.prolong_tbp(&pair, &shapes, &IntegerApportioner)
+            .unwrap()
+            .inventory
+    };
+    // Seven atoms are 3.5 and 3.5. The float gets small numbers right.
+    let small = feed(7);
+    assert_eq!(
+        small
+            .prolong_tbp(&pair, &shapes, &FloatQuota)
+            .unwrap()
+            .inventory,
+        exact(&small)
+    );
+    let large = feed((1 << 54) - 1);
+    assert_eq!(
+        large.prolong_tbp(&pair, &shapes, &FloatQuota).unwrap_err(),
+        TbpProjectionError::Split(SplitError::InvalidAllocation)
+    );
+    let fine = exact(&large);
+    let carbon = |bin| match fine.rows()[&ComponentIx(bin)] {
+        MaterialAmount::Attributed { bulk_umol, .. } => bulk_umol[0],
+        MaterialAmount::Species { .. } => panic!("a cut is no molecule"),
+    };
+    // Cut 71 has the fine cuts 355 to 359.
+    let half = 1_i64 << 53;
+    assert_eq!([carbon(355), carbon(356)], [half, half - 1]);
+    assert_eq!(fine.restrict_tbp(&pair).unwrap(), large);
+}
+
+/// The integer rule, except that one unit of the column with this number gets lost.
+struct Leak {
+    column: usize,
+    seen: Cell<usize>,
+}
+
+impl ExactApportioner for Leak {
+    type Receipt = ApportionmentReceipt;
+    type Error = ApportionmentError;
+    fn apportion(
+        &self,
+        column: Digest32,
+        total: i128,
+        recipients: &[RecipientWeight],
+    ) -> Result<ColumnSplit<Self::Receipt>, Self::Error> {
+        let mut split = IntegerApportioner.apportion(column, total, recipients)?;
+        if self.seen.replace(self.seen.get() + 1) == self.column {
+            *split.amounts.iter_mut().max().unwrap() -= 1;
+        }
+        Ok(split)
+    }
+}
+
+/// Seven elements, ash and chlorine: a map that loses one unit of any of them is refused, and without the loss the same map gives the feed back.
+#[test]
+fn a_map_that_drops_one_unit_of_any_column_is_refused() {
+    let pair = pair();
+    let ix = ComponentIx(71);
+    let cut = MaterialAmount::Attributed {
+        bulk_umol: [6000, 10_500, 30, 4, 3, 1, 2],
+        ash_ug: 7,
+    };
+    let chlorine = (TraceAccount::OrganicChlorine(ix), 11);
+    let feed = StreamInventory::new(pair.coarse(), [(ix, cut)], [chlorine]).unwrap();
+    let shapes = [[4, 3, 2, 1, 5]; 180];
+    let refine = |column| {
+        let seen = Cell::new(0);
+        let kernel = Leak { column, seen };
+        let fine = feed.prolong_tbp(&pair, &shapes, &kernel);
+        (fine, kernel.seen.get())
+    };
+    for column in 0..9 {
+        let (fine, seen) = refine(column);
+        assert_eq!(
+            fine.unwrap_err(),
+            TbpProjectionError::Split(SplitError::InvalidAllocation),
+            "column {column}"
+        );
+        assert_eq!(seen, column + 1);
+    }
+    let (fine, seen) = refine(9);
+    assert_eq!(seen, 9);
+    assert_eq!(fine.unwrap().inventory.restrict_tbp(&pair).unwrap(), feed);
 }

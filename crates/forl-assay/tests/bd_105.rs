@@ -2,7 +2,7 @@
 use forl_assay::*;
 use forl_balance::{ApportionmentReceipt, IntegerApportioner};
 use forl_basis::{ComponentIx, ComponentKind, ExactApportioner, RecipientWeight, TbpBasisPair};
-use forl_types::{FixKind, WorldId};
+use forl_types::{AxisStamp, FixKind, Refusal, WorldId};
 
 fn axis(name: &str) -> TimeAxis {
     TimeAxis::Sim(WorldId::parse(name).unwrap())
@@ -325,4 +325,42 @@ fn invalid_or_prohibited_assays_cannot_produce_physical_inputs() {
         AssayRevision::new(synthetic, knots(10, amounts(5)), None),
         Err(AssayRevisionError::SyntheticLaneRequired)
     );
+}
+
+/// A guard outside this crate reads from the stamp when a revision became known, and so can turn it away from an earlier decision.
+#[test]
+fn a_revision_tells_a_guard_when_it_became_available() {
+    let revision = AssayRevision::new(evidence(10, 15), knots(20, amounts(9)), None).unwrap();
+    let stamp = &revision.evidence().stamp;
+    assert_eq!(stamp.available(), SimTimeNs(10));
+    let known_at = |decision| {
+        let decision = AxisStamp::Sim(evidence(decision, decision).stamp);
+        AxisStamp::Sim(stamp.clone()).available_as_of(&decision)
+    };
+    assert_eq!([9, 10].map(known_at), [Ok(false), Ok(true)]);
+}
+
+/// One nanosecond before the only revision is recorded, the grade has none. The refusal asks for the assay.
+#[test]
+fn a_grade_without_a_known_revision_asks_for_its_assay() {
+    let revision = AssayRevision::new(evidence(10, 15), knots(20, amounts(9)), None).unwrap();
+    let book = AssayBook::new(EvidenceLane::SyntheticTruth, vec![revision]).unwrap();
+    let select = |at: &AsOf<SimTimeNs>| {
+        book.select("grade:toy", &name("batch-a"), SimTimeNs(1), at)
+            .map(AssayRevision::digest)
+    };
+    assert!(select(&cutoff(15)).is_ok());
+    let error = select(&cutoff(14)).unwrap_err();
+    assert_eq!(error.refusal_code(), Some(212));
+    let refusal = Refusal::new(
+        212,
+        error.subcase(),
+        error.raised_by(),
+        format!("{error:?}"),
+    )
+    .unwrap();
+    assert_eq!(refusal.subcase(), Some("assay_missing"));
+    assert_eq!(refusal.exit().value(), 3);
+    assert_eq!(refusal.fix(), &FixKind::SupplyInput { field: "assay" });
+    assert_eq!(error.missing_fix().as_ref(), Some(refusal.fix()));
 }

@@ -121,6 +121,38 @@ fn required_names_have_registered_owners_and_typed_remedies() {
 }
 
 #[test]
+fn a_unit_that_does_not_converge_is_infeasible_or_leaves_its_envelope_refuses_under_the_law() {
+    let catalogue = refusal_catalogue().unwrap();
+    let units = [
+        (107, "nonconvergence_within_budget"),
+        (108, "unit_infeasible"),
+        (110, "mv_outside_envelope_or_iow"),
+    ];
+    for (code, key) in units {
+        // The code and the key name one refusal, and it means the same whether a unit or the flowsheet raises it.
+        for raiser in ["forl-unitops", "forl-flowsheet"] {
+            let refusal = Refusal::new(code, None, raiser, "fixture".into()).unwrap();
+            assert_eq!(
+                catalogue.resolve_key(key, raiser, "fixture".into()),
+                Ok(refusal.clone())
+            );
+            assert_eq!(refusal.key(), key);
+            assert_eq!(refusal.class(), RefusalClass::Law);
+            assert_eq!(refusal.code().family(), Family::Law);
+            assert_eq!(refusal.exit().value(), 3);
+            assert_eq!(refusal.owner(), "forl-unitops");
+            assert_eq!(refusal.raised_by(), raiser);
+        }
+    }
+    // A work budget that runs out is none of them: it is no law of the plant, and it exits differently.
+    let budget = Refusal::new(903, None, "forl-flowsheet", "fixture".into()).unwrap();
+    assert_eq!(budget.key(), "work_budget_exhausted");
+    assert_eq!(budget.class(), RefusalClass::Substrate);
+    assert_eq!(budget.exit().value(), 4);
+    assert!(units.iter().all(|(_, key)| *key != budget.key()));
+}
+
+#[test]
 fn installed_type_refusals_preserve_subcase_fixes_exits_and_raisers() {
     for (subcase, fix) in [
         ("sim_time_overflow", FixKind::NarrowDomain),

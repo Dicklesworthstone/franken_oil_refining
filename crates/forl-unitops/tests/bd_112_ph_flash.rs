@@ -4,14 +4,16 @@ use forl_stream::{
     TraceAccount,
 };
 use forl_thermo_bridge::caloric::{
-    CaloricCard, CaloricCoefficients, CaloricDomain, CaloricPackage, CaloricPhase,
+    CaloricCard, CaloricCoefficients, CaloricDomain, CaloricError, CaloricPackage, CaloricPhase,
+    CaloricRecords,
 };
 use forl_thermo_bridge::flash::{FlashError, Phase};
+use forl_thermo_bridge::records::HeatRecord;
 use forl_thermo_bridge::vapor_pressure::LeeKeslerCard;
 use forl_thermo_bridge::{
     EnthalpyReferenceId, FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, TotalEnthalpy,
 };
-use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
+use forl_types::{DependencyRef, Digest32, FixKind, ReferenceKind, Refusal, SpeciesToken};
 use forl_unitops::cdu::{CutCard, Draw, FeedAccount};
 use forl_unitops::separation::{FlashBinding, FlashConditions, MaterialFlashError, PhaseOutlet};
 use forl_unitops::thermal_flash::ph::{PhConditions, PhFlashError, flash_inventory_ph};
@@ -541,4 +543,91 @@ fn impossible_target_bad_domain_budget_and_reference_are_refused() {
         f.ph(conditions(target)),
         Err(PhFlashError::Reference(_))
     ));
+}
+
+/// 86 g at the boiling point of 375 K: 86 g x (-2 MJ/kg + 2500 J/kg/K x 75 K) = -155,875 J as liquid, 86 g x 300 kJ/kg = 25,800 J more as vapor. Both ends
+/// and what lies between them close without a residual.
+#[test]
+fn boiling_liquid_saturated_vapor_and_a_mixture_close_at_the_boiling_point() {
+    let f = Fixture::new(true);
+    let pressure = pressure_card().saturation_pressure_pa(375.0).unwrap();
+    for (target, phase, vapor_weight) in [
+        (-155_875, Phase::Liquid, 0),
+        (-145_555, Phase::TwoPhase, 40),
+        (-130_075, Phase::Vapor, 100),
+    ] {
+        let result = f
+            .ph(PhConditions {
+                pressure_pa: pressure,
+                maximum_temperature_k: 450.0,
+                recovery_denominator: 100,
+                ..conditions(total(target))
+            })
+            .unwrap();
+        assert_eq!((result.temperature_k, result.residual_j), (375.0, 0));
+        assert_eq!(result.saturation.unwrap().vapor_weight, vapor_weight);
+        let material = result.flash.material;
+        assert_eq!(material.equilibrium.phase, phase);
+        let share = |weight: u64| {
+            (weight > 0).then_some(MaterialAmount::Species {
+                umol: 10_000 * weight as i64,
+                carry_nmol: 0,
+            })
+        };
+        let light = |stream: &StreamInventory| stream.rows().get(&LIGHT).copied();
+        assert_eq!(light(&material.vapor), share(vapor_weight));
+        assert_eq!(light(&material.liquid), share(100 - vapor_weight));
+    }
+}
+
+/// A card that knows only the liquid has no enthalpy for the vapor above it, and none is made up.
+#[test]
+fn a_phase_that_the_card_does_not_have_is_refused() {
+    let mut f = Fixture::new(true);
+    let liquid = HeatRecord::line(20.0, 0.0, [300.0, 495.0]).unwrap();
+    let records = CaloricRecords {
+        kg_per_mol: 0.086,
+        liquid: Some(liquid),
+        vapor: None,
+    };
+    let card = CaloricCard::from_records(reference(), records, [1000.0, 1e6]).unwrap();
+    f.caloric = CaloricPackage::new(
+        &f.layout,
+        reference(),
+        BTreeMap::from([(LIGHT, card), (HEAVY, card)]),
+        BTreeMap::new(),
+    )
+    .unwrap();
+    let error = f.ph(conditions(total(0))).unwrap_err();
+    let PhFlashError::Thermal(ThermalFlashError::Caloric(cause)) = error else {
+        panic!("the vapor got an enthalpy from somewhere");
+    };
+    assert_eq!(cause, CaloricError::MissingPhase(CaloricPhase::Vapor));
+    assert_eq!(cause.refusal_code(), Some(106));
+}
+
+/// Neither less energy than the coldest state has nor more than the hottest has a temperature between them.
+#[test]
+fn a_target_outside_the_bracket_exits_with_three() {
+    let f = Fixture::new(false);
+    let [low, high] = [300.0, 495.0].map(|temperature| {
+        let state = f.pt(temperature, 100_000.0);
+        state.total_enthalpy.flow_enthalpy_on(reference()).unwrap()
+    });
+    for target_j in [low - 1, high + 1] {
+        let error = f.ph(conditions(total(target_j))).unwrap_err();
+        assert_eq!(
+            error,
+            PhFlashError::OutsideBracket {
+                target_j,
+                lower_j: low,
+                upper_j: high
+            }
+        );
+        assert_eq!(error.refusal_code(), Some(923));
+        let refusal = Refusal::new(923, None, "forl-unitops", format!("{error:?}")).unwrap();
+        assert_eq!(refusal.key(), "flash_not_bracketed");
+        assert_eq!(refusal.exit().value(), 3);
+        assert_eq!(refusal.fix(), &FixKind::NarrowDomain);
+    }
 }

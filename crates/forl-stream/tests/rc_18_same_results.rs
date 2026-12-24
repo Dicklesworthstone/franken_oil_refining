@@ -266,8 +266,10 @@ fn the_mass_of_any_elements_follows_the_plain_rule() {
                 0
             }
         };
-        let mut atoms = ElementInventory::default();
-        atoms.ash_ug = any(2);
+        let mut atoms = ElementInventory {
+            ash_ug: any(2),
+            ..Default::default()
+        };
         for (z, one_of) in [(0, 20), (1, 2), (6, 2), (8, 4), (80, 2), (118, 20)] {
             atoms.atoms_nmol[z] = any(one_of);
         }
@@ -335,8 +337,8 @@ fn mixed(
                     *carry += i128::from(carry_nmol);
                 }
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {
-                    for k in 0..7 {
-                        add(accounts.entry((ix, k)).or_default(), bulk_umol[k])?;
+                    for (k, umol) in bulk_umol.into_iter().enumerate() {
+                        add(accounts.entry((ix, k)).or_default(), umol)?;
                     }
                     add(accounts.entry((ix, 7)).or_default(), ash_ug)?;
                 }
@@ -356,7 +358,7 @@ fn mixed(
         let carry_nmol = carry as i16;
         rows.push((ix, MaterialAmount::Species { umol, carry_nmol }));
     }
-    for (&(ix, first), _) in &accounts {
+    for &(ix, first) in accounts.keys() {
         if first == 0 {
             let bulk_umol = std::array::from_fn(|k| accounts[&(ix, k)]);
             let ash_ug = accounts[&(ix, 7)];

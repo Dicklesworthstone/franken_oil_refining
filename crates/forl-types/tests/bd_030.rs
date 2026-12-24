@@ -987,3 +987,19 @@ fn golden_stamp_vectors_are_pinned() {
     println!("golden stamp digest {digest} over {} rows", rows.len());
     assert_eq!(digest, GOLDEN_STAMP_DIGEST, "the golden stamp set's digest");
 }
+
+/// An eighth of a second is 1,000,000,000 / 8 = 125,000,000 ns. A third is no whole number of them, and it is not rounded.
+#[test]
+fn an_eighth_of_a_second_is_a_period_and_a_third_is_refused() {
+    assert_eq!(
+        ClockPeriod::rational_seconds(1, 8).unwrap(),
+        ClockPeriod::fixed(125_000_000).unwrap()
+    );
+    let error = ClockPeriod::rational_seconds(1, 3).unwrap_err();
+    let refusal = Refusal::try_from(&error).unwrap();
+    assert_eq!(refusal.code().value(), 109);
+    assert_eq!(refusal.subcase(), Some("non_integral_period"));
+    assert_eq!(refusal.exit().value(), 3);
+    assert_eq!(refusal.raised_by(), "forl-types");
+    assert_eq!(refusal.fix(), &FixKind::DeclareIntegralPeriod);
+}

@@ -1,6 +1,6 @@
 use forl_balance::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
 use forl_basis::ComponentIx;
-use forl_types::{Digest32, SpeciesToken, UnitCardId, UnitCardRef};
+use forl_types::{Digest32, Refusal, SpeciesToken, UnitCardId, UnitCardRef};
 
 fn card() -> UnitCardRef {
     UnitCardRef {
@@ -182,4 +182,80 @@ fn a_species_token_has_one_formula_across_layout_slots() {
             .unwrap(),
         feed(&[0, 1, 0])
     );
+}
+
+/// Atoms of one element that one turnover of the card's first reaction takes in and gives out, counted from the admitted formulas.
+fn both_sides(matrix: &StoichMatrix, element: u8) -> [i64; 2] {
+    let mut sides = [0; 2];
+    let coefficients = &matrix.reactions()[0].coefficients;
+    for (species, &coefficient) in matrix.species().iter().zip(coefficients) {
+        for &(z, count) in &species.atoms {
+            if z == element {
+                sides[usize::from(coefficient > 0)] +=
+                    i64::from(coefficient).abs() * i64::from(count);
+            }
+        }
+    }
+    sides
+}
+
+/// CH4 + 2 O2 = CO2 + 2 H2O has 1 C, 4 H and 4 O on either side, CH4 + H2O = CO + 3 H2 has 1, 6 and 1.
+#[test]
+fn combustion_and_reforming_have_the_same_atoms_on_both_sides() {
+    let burned = vec![
+        formula(0, "CH4", &[(1, 4), (6, 1)]),
+        formula(1, "O2", &[(8, 2)]),
+        formula(2, "CO2", &[(6, 1), (8, 2)]),
+        formula(3, "H2O", &[(1, 2), (8, 1)]),
+    ];
+    for (species, coefficients, atoms) in [
+        (burned, vec![-1, -2, 1, 2], [1, 4, 4]),
+        (smr(), vec![-1, -1, 1, 0, 3], [1, 6, 1]),
+    ] {
+        let matrix =
+            StoichMatrix::admit(card(), species, vec![reaction(1, &coefficients)]).unwrap();
+        for (element, count) in [6, 1, 8].into_iter().zip(atoms) {
+            assert_eq!(both_sides(&matrix, element), [count; 2], "{element}");
+        }
+    }
+}
+
+/// C4H4S + 4 H2 = C4H10 + H2S. Without the sulfide two hydrogens and a sulfur are gone. The refusal names the reaction and the first element that is off.
+#[test]
+fn a_desulfurization_card_without_its_sulfide_is_refused_on_load() {
+    let species = vec![
+        formula(0, "C4H4S", &[(1, 4), (6, 4), (16, 1)]),
+        formula(1, "H2", &[(1, 2)]),
+        formula(2, "C4H10", &[(1, 10), (6, 4)]),
+        formula(3, "H2S", &[(1, 2), (16, 1)]),
+    ];
+    let load = |species: Vec<_>, coefficients: &[i32]| {
+        StoichMatrix::admit(card(), species, vec![reaction(7, coefficients)])
+    };
+    assert!(load(species.clone(), &[-1, -4, 1, 1]).is_ok());
+    // Hydrogen: 10 - 4 - 8 = -2 here, and 2 x 2 - 4 - 2 = -2 for the reforming card with two H2.
+    for planted in [
+        load(species, &[-1, -4, 1, 0]),
+        load(smr(), &[-1, -1, 1, 0, 2]),
+    ] {
+        let failure = planted.unwrap_err();
+        assert_eq!(
+            failure,
+            ReactionError::NonConserving {
+                reaction: 7,
+                atomic_number: 1,
+                residual: -2
+            }
+        );
+        assert_eq!(failure.refusal_code(), Some(102));
+        let refusal = Refusal::new(
+            102,
+            failure.subcase(),
+            "forl-balance",
+            format!("{failure:?}"),
+        )
+        .unwrap();
+        assert_eq!(refusal.subcase(), Some("reaction_matrix_not_conserving"));
+        assert_eq!(refusal.exit().value(), 3);
+    }
 }

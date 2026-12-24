@@ -3,11 +3,12 @@ use forl_balance::energy::{EnergyCard, EnergyError, EnergyRole, EnergyStep, audi
 use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };
+use forl_thermo_bridge::water::steam_j_kg;
 use forl_thermo_bridge::{
     EnthalpyError, FormationEnthalpy, ResidualEnthalpy, SensibleEnthalpy, StoredInternalEnergy,
     TotalEnthalpy,
 };
-use forl_types::{Digest32, UnitCardId, UnitCardRef};
+use forl_types::{Digest32, FixKind, Refusal, UnitCardId, UnitCardRef};
 
 fn reference(label: &[u8]) -> EnthalpyReferenceId {
     EnthalpyReferenceId(Digest32::of("fixture.reference", label))
@@ -240,4 +241,66 @@ fn combined_total_enthalpy_preserves_references_and_cancellation_before_narrowin
             .unwrap(),
         0
     );
+}
+
+/// One kilogram of steam as a steam table prices it, from liquid water at its triple point.
+struct TableSteam {
+    zero: EnthalpyReferenceId,
+    joules: i64,
+}
+
+impl FlowEnthalpyPort for TableSteam {
+    fn flow_enthalpy_on(
+        &self,
+        reference: EnthalpyReferenceId,
+    ) -> Result<i64, EnergyReferenceMismatch> {
+        if reference == self.zero {
+            Ok(self.joules)
+        } else {
+            Err(EnergyReferenceMismatch {
+                expected: reference,
+                actual: self.zero,
+            })
+        }
+    }
+}
+
+/// The same steam in and out closes on any numbers, so only the port can notice that a table does not count from the elements.
+#[test]
+fn a_bare_steam_table_enthalpy_is_refused_at_a_formation_port() {
+    let formation = reference(b"formation-v1");
+    let zero = reference(b"liquid water at its triple point");
+    // IAPWS R7-97(2012), Table 15: 3,335,683.75 J/kg.
+    let joules = steam_j_kg(700.0, 3_500.0).unwrap().round() as i64;
+    assert_eq!(joules, 3_335_684);
+    let steam = TableSteam { zero, joules };
+    let step = EnergyStep {
+        inlets: &[&steam],
+        outlets: &[&steam],
+        ..EnergyStep::default()
+    };
+    assert!(audit_energy(&card(zero, 0).unwrap(), &step).is_ok());
+    let error = audit_energy(&card(formation, 0).unwrap(), &step).unwrap_err();
+    assert_eq!(
+        error,
+        EnergyError::Reference {
+            role: EnergyRole::Inlet,
+            index: 0,
+            mismatch: EnergyReferenceMismatch {
+                expected: formation,
+                actual: zero
+            }
+        }
+    );
+    assert_eq!(error.refusal_code(), Some(924));
+    let refusal = Refusal::new(
+        924,
+        Some(EnergyReferenceMismatch::SUBCASE),
+        "forl-thermo-bridge",
+        format!("{error:?}"),
+    )
+    .unwrap();
+    assert_eq!(refusal.subcase(), Some("energy_reference_mismatch"));
+    assert_eq!(refusal.exit().value(), 5);
+    assert_eq!(refusal.fix(), &FixKind::SupplyInput { field: "transform" });
 }

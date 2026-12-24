@@ -244,3 +244,97 @@ fn retained_entry_budget_applies_after_all_inflows_are_known() {
     assert_eq!(result.residual_fg(), 20);
     assert_eq!(result.residual_cards().len(), 20);
 }
+
+/// How the inflows of one step are grouped does not matter either. Groups that are joined first, at a threshold that hides nothing, and then together
+/// give the same bytes as all inflows at once.
+#[test]
+fn any_grouping_of_the_same_inflows_gives_the_same_bytes() {
+    let fine = TauRet::new(1, u32::MAX).unwrap();
+    let mut seed = 11u32;
+    let mut draw = || {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        seed >> 8
+    };
+    let mut hidden = 0;
+    for _ in 0..10_000 {
+        let inflows: Vec<_> = (0..16)
+            .map(|_| single((draw() % 14) as u8, i128::from(draw() % 1000)))
+            .collect();
+        let refs: Vec<_> = inflows.iter().collect();
+        let at_once = OriginVec::merge_n_ary(&refs, pct(), BUDGET).unwrap();
+        let mut groups = vec![Vec::new(); 1 + draw() as usize % 6];
+        for inflow in &inflows {
+            let group = draw() as usize % groups.len();
+            groups[group].push(inflow);
+        }
+        let joined: Vec<_> = groups
+            .iter()
+            .map(|group| OriginVec::merge_n_ary(group, fine, BUDGET).unwrap())
+            .collect();
+        assert!(joined.iter().all(|group| group.residual_fg() == 0));
+        let refs: Vec<_> = joined.iter().collect();
+        let grouped = OriginVec::merge_n_ary(&refs, pct(), BUDGET).unwrap();
+        assert_eq!(grouped, at_once);
+        assert_eq!(grouped.digest(), at_once.digest());
+        hidden += usize::from(at_once.residual_fg() > 0);
+    }
+    assert!(
+        hidden > 1000,
+        "the threshold hid something only {hidden} times"
+    );
+}
+
+/// The merger that §14.7 warns of: it takes two inflows at a time and keeps the eight largest origins each time.
+fn pairwise_top_eight(feeds: &[(u8, i128)]) -> (Vec<(u8, i128)>, i128) {
+    let (mut kept, mut residual) = (Vec::<(u8, i128)>::new(), 0);
+    for &(origin, mass) in feeds {
+        match kept.iter_mut().find(|(known, _)| *known == origin) {
+            Some((_, sum)) => *sum += mass,
+            None => kept.push((origin, mass)),
+        }
+        // Of equal masses the later origin goes.
+        kept.sort_by_key(|&(origin, mass)| (-mass, origin));
+        residual += kept
+            .drain(kept.len().min(8)..)
+            .map(|(_, mass)| mass)
+            .sum::<i128>();
+    }
+    (kept, residual)
+}
+
+/// §14.7, case B1: eight origins of 100 and one, X, that comes as 50 and as 200.
+#[test]
+fn a_pairwise_merger_of_eight_loses_what_the_n_ary_rule_keeps() {
+    const X: u8 = 8;
+    let fine = TauRet::new(1, u32::MAX).unwrap();
+    let eight: Vec<_> = (0..8).map(|n| (n, 100)).collect();
+    let mut pairwise = Vec::new();
+    for (first, last) in [(50, 200), (200, 50)] {
+        let feeds = [&eight[..], &[(X, first), (X, last)]].concat();
+        let (kept, residual) = pairwise_top_eight(&feeds);
+        let of_x = kept.iter().find(|(n, _)| *n == X).unwrap().1;
+        pairwise.push((of_x, residual));
+
+        let group: Vec<_> = feeds[..9]
+            .iter()
+            .map(|&(n, mass)| single(n, mass))
+            .collect();
+        let refs: Vec<_> = group.iter().collect();
+        let group = OriginVec::merge_n_ary(&refs, fine, BUDGET).unwrap();
+        let mixed = OriginVec::merge_n_ary(&[&group, &single(X, last)], pct(), BUDGET).unwrap();
+        assert_eq!(mixed.entries()[8], (id(X), 250));
+        assert_eq!((mixed.entries().len(), mixed.residual_fg()), (9, 0));
+    }
+    assert_eq!(pairwise, [(200, 150), (250, 100)]);
+}
+
+/// Nine origins of a ninth each are more than fit inline, and all of them stay. A threshold of 0.10 cannot be set: one percent is the most.
+#[test]
+fn nine_equal_shares_are_all_retained() {
+    assert_eq!(TauRet::new(1, 10), Err(OriginError::InvalidThreshold));
+    let nine: Vec<_> = (0..9).map(|n| single(n, 100)).collect();
+    let refs: Vec<_> = nine.iter().collect();
+    let mixed = OriginVec::merge_n_ary(&refs, pct(), BUDGET).unwrap();
+    let expected: Vec<_> = (0..9).map(|n| (id(n), 100)).collect();
+    assert_eq!((mixed.entries(), mixed.residual_fg()), (&expected[..], 0));
+}

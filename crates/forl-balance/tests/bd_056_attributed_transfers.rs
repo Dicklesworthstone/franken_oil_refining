@@ -1,16 +1,18 @@
 //! Attributed accounts must retain their cut/lump identity without an admitted transformation.
 use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordinate};
-use forl_balance::closure::{StepMaterials, audit_material_step};
+use forl_balance::closure::{AuditError, StepMaterials, audit_material_step};
+use forl_balance::energy::{EnergyCard, EnergyStep, audit_energy};
 use forl_balance::molecular_balance::{
     MolecularAuditError, MolecularClosure, MolecularModel, audit_molecular_step,
 };
 use forl_balance::trace::{TraceReaction, apply_trace_extents};
 use forl_balance::{IntegerApportioner, ReactionColumn, ReactionExtent, StoichMatrix};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, RecipientWeight};
+use forl_stream::energy::EnthalpyReferenceId;
 use forl_stream::{AtomicWeights, BULK_ELEMENTS, MaterialAmount, StreamInventory, TraceAccount};
 use forl_types::{
-    DependencyRef, Digest32, ReferenceKind, SimTimeNs, SpeciesToken, UnitCardId, UnitCardRef,
-    UnitId,
+    DependencyRef, Digest32, FixKind, ReferenceKind, Refusal, RefusalClass, SimTimeNs,
+    SpeciesToken, UnitCardId, UnitCardRef, UnitId,
 };
 
 const CUT_A: ComponentIx = ComponentIx(0);
@@ -466,4 +468,84 @@ fn attributed_totals_use_i128_across_multiple_valid_large_ports() {
         Err(MolecularAuditError::AttributedElementResidual { component: CUT_A, umol, .. })
             if umol == -i128::from(i64::MAX)
     ));
+}
+
+/// What a step can lose is ash, an element or energy. Each loss is a law with exit 3 of the crate that audits, and each has its own remedy in §13.11.
+#[test]
+fn every_residual_is_a_law_with_exit_three_and_its_own_remedy() {
+    let f = Fixture::new();
+    let feed = [f.feed()];
+    let lose = |column: Option<usize>| {
+        let mut rows = feed[0].rows().clone();
+        let MaterialAmount::Attributed { bulk_umol, ash_ug } = rows.get_mut(&CUT_A).unwrap() else {
+            panic!("a cut holds atoms and ash");
+        };
+        match column {
+            Some(element) => bulk_umol[element] -= 1,
+            None => *ash_ug -= 1,
+        }
+        let traces = feed[0].traces().iter().map(|(&account, &n)| (account, n));
+        let product = [StreamInventory::new(&f.layout, rows, traces).unwrap()];
+        let streams = StepMaterials {
+            inflows: &feed,
+            outflows: &product,
+            ..Default::default()
+        };
+        audit_material_step(
+            &f.unit,
+            SimTimeNs(1),
+            &f.card,
+            &f.layout,
+            &f.weights,
+            &streams,
+        )
+        .unwrap_err()
+    };
+    let ash = lose(None);
+    assert_eq!(ash, AuditError::AshResidual { micrograms: 1 });
+    let carbon = lose(Some(0));
+    assert_eq!(
+        carbon,
+        AuditError::ElementResidual {
+            atomic_number: 6,
+            nmol: 1000
+        }
+    );
+    let reference = EnthalpyReferenceId(Digest32::of("test.reference", b"formation"));
+    let joule = audit_energy(
+        &EnergyCard::new(f.card.clone(), reference, 0).unwrap(),
+        &EnergyStep {
+            heat_into_unit_j: 1,
+            ..Default::default()
+        },
+    )
+    .unwrap_err();
+    for (raised, code, key, remedy) in [
+        (
+            ash.refusal_code(),
+            101,
+            "mass_closure",
+            "inspect the weight table and the other/ash column",
+        ),
+        (
+            carbon.refusal_code(),
+            102,
+            "element_closure",
+            "fix the kernel's apportionment or closing-species step; repair the card's stoichiometry",
+        ),
+        (
+            joule.refusal_code(),
+            103,
+            "energy_residual",
+            "widen only through a new card version with evidence",
+        ),
+    ] {
+        assert_eq!(raised, Some(code), "{key}");
+        let refusal = Refusal::new(code, None, "forl-balance", key.into()).unwrap();
+        assert_eq!(refusal.key(), key);
+        assert_eq!(refusal.class(), RefusalClass::Law);
+        assert_eq!(refusal.exit().value(), 3);
+        assert_eq!(refusal.owner(), "forl-balance");
+        assert_eq!(refusal.fix(), &FixKind::None { why: remedy });
+    }
 }

@@ -8,7 +8,7 @@ use forl_balance::attributed_reaction::{
 use forl_balance::closure::StepMaterials;
 use forl_balance::{ReactionColumn, ReactionExtent};
 use forl_basis::{ComponentIx, ComponentLayout};
-use forl_stream::{MaterialAmount, StreamInventory};
+use forl_stream::{AtomicWeights, MaterialAmount, StreamInventory};
 use forl_types::{DependencyRef, Digest32, ReferenceKind};
 
 #[test]
@@ -281,4 +281,59 @@ fn card_identity_binds_coordinates_coefficients_and_layout_edition() {
     )
     .unwrap();
     assert_ne!(first.digest(), foreign_card.digest());
+}
+
+/// §14.5 works this transfer out by hand: n = 2,264,961,399 umol of sulfur leave a boiling range as H2S, and four hydrogens come for each.
+#[test]
+fn the_worked_desulfurization_closes_to_the_last_femtogram() {
+    let f = Fixture::new();
+    // With these weights the range weighs the 5,630,789,583,334,908,040 pg that the section gives.
+    let weights = AtomicWeights::new(
+        f.layout.digest(),
+        &[
+            (1, 1_007_940),
+            (6, 12_011_000),
+            (7, 14_007_000),
+            (16, 32_060_000),
+        ],
+    )
+    .unwrap();
+    let n = 2_264_961_399;
+    let oil = |hydrogen, sulfur| MaterialAmount::Attributed {
+        bulk_umol: [403_170_347_321, hydrogen, sulfur, 401_998_257, 0, 0, 0],
+        ash_ug: 0,
+    };
+    let feed = StreamInventory::new(
+        &f.layout,
+        [
+            (H2, species(2 * n, 0)),
+            (OIL, oil(703_890_596_166, 2_283_227_217)),
+        ],
+        [],
+    )
+    .unwrap();
+    let product = f
+        .hds(2)
+        .apply_to_stream(&f.layout, &feed, &[(7, ReactionExtent(n))])
+        .unwrap();
+    // 2,283,227,217 - n of the sulfur stays, and the hydrogen grows by 2n.
+    assert_eq!(product.rows()[&OIL], oil(708_420_518_964, 18_265_818));
+    assert_eq!(product.rows()[&H2S], species(n, 0));
+    assert!(!product.rows().contains_key(&H2));
+    let mass = |stream: &StreamInventory, ix| stream.cut_mass_fg(&f.layout, &weights, ix).unwrap();
+    assert_eq!(mass(&feed, OIL), 5_630_789_583_334_908_040_000);
+    let change = |ix| mass(&product, ix) - mass(&feed, ix);
+    // n(2 H - S), n(2 H + S) and -4n H, in fg.
+    assert_eq!(change(OIL), -68_048_772_066_923_880_000);
+    assert_eq!(change(H2S), 77_180_552_836_956_120_000);
+    assert_eq!(change(H2), -9_131_780_770_032_240_000);
+    assert_eq!(change(OIL) + change(H2S) + change(H2), 0);
+    // A ledger of whole milligrams for the oil would be 66.92 ug off after this one transfer.
+    const MILLIGRAM: i128 = 1_000_000_000_000;
+    let oil_mg = change(OIL) / MILLIGRAM;
+    assert_eq!(oil_mg, -68_048_772);
+    assert_eq!(
+        oil_mg * MILLIGRAM + change(H2S) + change(H2),
+        66_923_880_000
+    );
 }

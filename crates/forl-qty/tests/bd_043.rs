@@ -492,3 +492,25 @@ fn audit_regressions_rational_i128_min_rounding_fx_and_temp_bounds() {
     };
     assert!(absurd.shrinkage_fraction(50.0, 70.0, 50.0, 20.0).is_err());
 }
+
+/// 200,000 bbl/d bring 3.513e15 umol of hydrogen a day. 2^63 / 3.513e15 = 2,625.5, so a 64-bit column is full on day 2,626, in its eighth year.
+#[test]
+fn the_hydrogen_ledger_runs_thirty_years_and_a_64_bit_one_does_not() {
+    const DAILY_UMOL: i64 = 3_513_000_000_000_000;
+    let day = StepDelta([0, DAILY_UMOL, 0, 0, 0, 0, 0, 0]);
+    let mut ledger = ElementVec::ZERO;
+    let mut narrow = Some(0_i64);
+    let mut full_on = None;
+    // 30 x 365.25 days, rounded up.
+    for today in 1..=10_958 {
+        ledger = ledger.checked_apply_delta(day).unwrap();
+        narrow = narrow.and_then(|sum| sum.checked_add(DAILY_UMOL));
+        if narrow.is_none() && full_on.is_none() {
+            full_on = Some(today);
+        }
+    }
+    assert_eq!(full_on, Some(2_626));
+    // 10,958 x 3.513e15.
+    let hydrogen = 38_495_454_000_000_000_000;
+    assert_eq!(ledger.0, [0, hydrogen, 0, 0, 0, 0, 0, 0]);
+}

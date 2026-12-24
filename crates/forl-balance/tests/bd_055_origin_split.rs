@@ -178,3 +178,101 @@ fn an_opaque_daughter_can_rehydrate_a_subset_of_parent_cards() {
     assert_eq!(restored.entries(), &[(id(1), 499), (id(2), 6)]);
     assert!(restored.residual_cards().is_empty());
 }
+
+/// After each of 10,000 generated splits the entries and the residual of every outlet add up to its mass exactly, and the outlets to the parent.
+/// Mercury has a grain of one nanomole, which weighs 1 fg here, so masses can be small enough for every way of rounding.
+#[test]
+fn entries_and_residual_add_up_to_the_mass_after_every_split() {
+    let (tau, budget) = policy();
+    let layout = layout();
+    let aw = AtomicWeights::new(Digest32::from_bytes([5; 32]), &[(80, 1)]).unwrap();
+    let mut seed = 5u32;
+    let mut draw = |below: u32| {
+        seed = seed.wrapping_mul(1664525).wrapping_add(1013904223);
+        (seed >> 8) % below
+    };
+    let (mut with_residual, mut refused) = (0, 0);
+    for _ in 0..10_000 {
+        let origins = 1 + draw(12) as u8;
+        // A few origins are far smaller than the others, so that the threshold hides some.
+        let amounts: Vec<(OriginId, i128)> = (0..origins)
+            .map(|n| {
+                let below = if draw(3) == 0 { 10 } else { 1000 };
+                (id(n), i128::from(1 + draw(below)))
+            })
+            .collect();
+        let total: i128 = amounts.iter().map(|(_, mass)| mass).sum();
+        let grains = i64::try_from(total).unwrap();
+        let stream = StreamInventory::new(&layout, [], [(TraceAccount::Mercury, grains)]).unwrap();
+        let single: Vec<_> = amounts
+            .iter()
+            .map(|&(origin, mass)| OriginVec::single(origin, mass).unwrap())
+            .collect();
+        let refs: Vec<_> = single.iter().collect();
+        let parent = OriginVec::merge_n_ary(&refs, tau, budget).unwrap();
+        let hidden: Vec<_> = amounts
+            .iter()
+            .copied()
+            .filter(|(origin, _)| parent.entries().iter().all(|(kept, _)| kept != origin))
+            .collect();
+        let outlets: Vec<_> = (1..=2 + draw(4))
+            .map(|ix| RecipientWeight {
+                component: ComponentIx(ix as _),
+                weight: u64::from(1 + draw(1000)),
+            })
+            .collect();
+        let run = |residual_history| {
+            OriginInflow {
+                origins: &parent,
+                residual_history,
+            }
+            .split_stream(
+                &stream,
+                &layout,
+                &aw,
+                &IntegerApportioner,
+                &outlets,
+                tau,
+                budget,
+            )
+        };
+        with_residual += usize::from(parent.residual_fg() > 0);
+        let split = match run(None) {
+            Ok(split) => split,
+            Err(OriginSplitError::Origin(OriginError::ResidualHistoryRequired)) => {
+                assert!(parent.residual_fg() > 0);
+                refused += 1;
+                run(Some(&hidden)).unwrap()
+            }
+            Err(error) => panic!("{error:?}"),
+        };
+        let mut sum = 0;
+        for (_, stream, origins) in &split.children {
+            let mass = i128::from(
+                stream
+                    .traces()
+                    .get(&TraceAccount::Mercury)
+                    .copied()
+                    .unwrap_or(0),
+            );
+            let entries: i128 = origins.entries().iter().map(|(_, mass)| mass).sum();
+            assert_eq!(entries + origins.residual_fg(), mass);
+            sum += mass;
+        }
+        assert_eq!((split.children.len(), sum), (outlets.len(), total));
+        for &(origin, mass) in &amounts {
+            let seen: i128 = split
+                .children
+                .iter()
+                .flat_map(|(_, _, origins)| origins.entries())
+                .filter(|(known, _)| *known == origin)
+                .map(|(_, mass)| mass)
+                .sum();
+            assert!(seen <= mass, "{seen} fg of an origin of {mass} fg");
+        }
+    }
+    assert!(
+        with_residual > 1000 && refused > 100,
+        "{with_residual} with a residual, {refused} refused"
+    );
+}

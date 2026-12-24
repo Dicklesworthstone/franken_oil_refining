@@ -436,7 +436,7 @@ mod tests {
                 let new = !plain.contains_key(&key);
                 plain.entry(key).or_insert(value);
                 assert_eq!(shared.insert(key, value), new);
-                if value % 100 == 0 {
+                if value.is_multiple_of(100) {
                     copies.push((shared.clone(), plain.clone()));
                 }
             }

@@ -1,6 +1,7 @@
 //! FrankenSim's water at the bridge, against the table its source prints.
 use forl_thermo_bridge::gas::GasError;
 use forl_thermo_bridge::water::{STEAM_K, Saturation, steam_j_kg};
+use forl_types::Refusal;
 
 /// IAPWS SR1-86(1992), Table 1 (https://iapws.org/public/documents/6dGkr/Supp-sat.pdf, read 2026-12-22): kelvin, pascal,
 /// kg/m³ and J/kg of the liquid, J/kg of the steam; then half of each one's last printed digit.
@@ -106,5 +107,26 @@ fn ice_and_the_critical_point_are_refused() {
         let error = outside.unwrap_err();
         assert!(matches!(error, GasError::OutsideDomain { .. }), "{error}");
         assert_eq!(error.refusal_code(), Some(106));
+    }
+}
+
+/// IF97's equation for steam ends at 1073.15 K. Beyond it the refusal says what left the range, how far, and what would do.
+#[test]
+fn outside_its_range_steam_names_the_variable_and_the_limits() {
+    let error = steam_j_kg(1_100.0, 1.0e5).unwrap_err();
+    assert_eq!(
+        error,
+        GasError::OutsideDomain {
+            variable: "steam_temperature_k",
+            value: 1_100.0,
+            supported: [273.16, 1_073.15],
+        }
+    );
+    assert_eq!(error.refusal_code(), Some(106));
+    let refusal = Refusal::new(106, None, "forl-thermo-bridge", error.to_string()).unwrap();
+    assert_eq!(refusal.key(), "outside_validity_box");
+    assert_eq!(refusal.exit().value(), 3);
+    for part in ["steam_temperature_k", "1100", "273.16", "1073.15"] {
+        assert!(refusal.what().contains(part), "{}", refusal.what());
     }
 }

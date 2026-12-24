@@ -292,3 +292,47 @@ fn vcf_hook_and_shrinkage_edge_cases_refuse_invalid_domain_and_ideal_custody() {
         })
     ));
 }
+
+/// At 60 F nothing is corrected, and the warmer the oil, the less of it there is at 60 F. No licensed table is needed for either, nor for the net volume.
+#[test]
+fn an_open_card_is_one_at_sixty_degrees_falls_with_heat_and_its_net_volume_leads_back() {
+    let card = VcfRuleCard::new(
+        "vcf:open:crude",
+        VcfCardGrade::OpenEquation,
+        StdTemp::Std60F,
+        4.721e-4,
+        0.0,
+    )
+    .unwrap();
+    let observed = |fahrenheit| ObservedTemp::from_fahrenheit(fahrenheit).unwrap();
+    let ctl = |fahrenheit| card.ctl(observed(fahrenheit)).unwrap();
+    // The thermometer reads whole millikelvin and misses 60 F by up to 0.0009 F: 4.721e-4 x 0.0009 = 4.3e-7.
+    assert!((ctl(60.0) - 1.0).abs() < 4.3e-7, "{}", ctl(60.0));
+    let course: Vec<_> = (0..=40).map(|n| ctl(5.0 * f64::from(n))).collect();
+    assert!(
+        course.windows(2).all(|pair| pair[1] < pair[0]),
+        "{course:?}"
+    );
+    // W-QTY-2: exp(-4.721e-4 x 20 x (1 + 0.8 x 4.721e-4 x 20)) = 0.99053, 99,800 bbl of it are 98,855, and 0.5 % less are 98,361.
+    assert!((ctl(80.0) - 0.99053).abs() < 5e-6, "{}", ctl(80.0));
+    let stage = VolumeStage::Gov {
+        t_obs: observed(80.0),
+    };
+    let gross = VolumeBasis::new(stage, Ideality::Measured);
+    let (gsv, standard) = card
+        .gov_to_gsv(99_800.0, &gross, 0.0, &ReportingConvention::Internal)
+        .unwrap();
+    let (nsv, net) = VcfRuleCard::gsv_to_nsv(gsv, &standard, 0.005).unwrap();
+    assert!((gsv - 98_855.0).abs() < 1.0, "{gsv}");
+    assert!((nsv - 98_361.0).abs() < 1.0, "{nsv}");
+    assert!((nsv / 0.995 - gsv).abs() < 1e-6);
+    let std = StdTemp::Std60F;
+    assert_eq!(
+        (standard.stage, net.stage),
+        (VolumeStage::Gsv { std }, VolumeStage::Nsv { std })
+    );
+    assert!(matches!(
+        VcfRuleCard::gsv_to_nsv(nsv, &net, 0.005),
+        Err(QtyError::StageTransitionIllegal { .. })
+    ));
+}

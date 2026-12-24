@@ -781,3 +781,20 @@ fn round5_guard_bind_hardening_and_tbp_refinery_wiring() {
         honest.err()
     );
 }
+
+/// A lump has no molecule to give, coke on its way to elemental carbon least of all. The way out is to keep it as a lump.
+#[test]
+fn a_lump_asked_for_its_molecule_exits_with_five() {
+    for lump in TbpLump::ALL {
+        let refusal = reject_lump_as_species(lump).to_refusal().unwrap();
+        assert_eq!(refusal.code().value(), 917, "{lump:?}");
+        assert_eq!(refusal.subcase(), Some("lump_bound_as_molecule"));
+        assert_eq!(refusal.exit().value(), 5, "{lump:?}");
+        assert_eq!(
+            refusal.fix(),
+            &FixKind::NarrowClaim {
+                class: "attributed_lump"
+            }
+        );
+    }
+}

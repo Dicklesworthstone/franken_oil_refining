@@ -717,3 +717,44 @@ fn rounding_is_nearest_ties_even_only_at_the_requested_aggregate() {
         2 * FG_PER_G
     );
 }
+
+/// The µmol in this many standard cubic feet a day, at 849.5 scf/kmol (68 °F).
+fn from_scf(scf: i64) -> i64 {
+    scf * 10_000_000_000 / 8_495
+}
+
+/// Tonnes of one pollutant in all the air of a report. One tonne is 1e21 fg.
+fn tonnes(report: &PhysicalEmissions, pollutant: Pollutant) -> f64 {
+    report.total().pollutant(pollutant).unwrap().mass_fg() as f64 / 1e21
+}
+
+#[test]
+fn a_day_of_fuel_gas_with_100_ppm_of_hydrogen_sulfide_gives_151_kilograms_of_so2() {
+    let f = Fixture::new();
+    // Of 20 million scf 2000 are H2S: 2000 / 849.5 = 2.354 kmol, and every molecule burns to one of SO2.
+    let burned = from_scf(20_000_000 / 10_000);
+    let report = f.run(0, f.inventory(&[(SO2, burned, 0)]));
+    let record = report.total().pollutant(Pollutant::So2).unwrap();
+    assert_eq!(
+        format!("{:.3}", record.amount_nmol() as f64 / 1e12),
+        "2.354"
+    );
+    // 2.354 * 64.06.
+    let kilograms = 1_000.0 * tonnes(&report, Pollutant::So2);
+    assert_eq!(format!("{kilograms:.0}"), "151");
+}
+
+#[test]
+fn a_day_of_flared_gas_gives_50_8_tonnes_of_co2_and_0_30_tonnes_of_methane() {
+    let f = Fixture::new();
+    // A million scf of 80 % CH4, 10 % C2H6 and 10 % H2 are 1177.2 kmol with 0.8 + 2 * 0.1 = 1 carbon atom a molecule.
+    let gas = from_scf(1_000_000);
+    assert_eq!(format!("{:.1}", gas as f64 / 1e9), "1177.2");
+    // 98 % of the carbon leaves as CO2, and 2 % of the methane as methane.
+    let burned = gas / 100 * 98;
+    let slip = gas / 1_000 * 16;
+    let report = f.run(0, f.inventory(&[(CO2, burned, 0), (CH4, slip, 0)]));
+    // 0.98 * 1177.2 * 44.01 / 1000 and 0.02 * 0.8 * 1177.2 * 16.04 / 1000.
+    assert_eq!(format!("{:.1}", tonnes(&report, Pollutant::Co2)), "50.8");
+    assert_eq!(format!("{:.2}", tonnes(&report, Pollutant::Ch4)), "0.30");
+}

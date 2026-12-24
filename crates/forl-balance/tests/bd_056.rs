@@ -3,10 +3,10 @@ use forl_balance::{
     closure::{AuditError, StepMaterials, audit_material_step},
 };
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
-use forl_stream::{AtomicWeights, MaterialAmount, StreamInventory, TraceAccount};
+use forl_stream::{AtomicWeights, InventoryError, MaterialAmount, StreamInventory, TraceAccount};
 use forl_types::{
-    DependencyRef, Digest32, ReferenceKind, SimTimeNs, SpeciesToken, UnitCardId, UnitCardRef,
-    UnitId,
+    DependencyRef, Digest32, ReferenceKind, Refusal, SimTimeNs, SpeciesToken, UnitCardId,
+    UnitCardRef, UnitId,
 };
 
 fn card() -> UnitCardRef {
@@ -302,4 +302,73 @@ fn ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride() {
         form(1501),
         Err(TraceReactionError::InsufficientTrace(HydrogenChloride))
     );
+}
+
+/// 3 in and 1 out raise a stock from 5 to 7, and 1 in and 3 out lower it again. An evaluator that takes the change of stock off once more is 2 umol out.
+#[test]
+fn a_change_of_stock_counts_once() {
+    let basis = layout();
+    let weights = AtomicWeights::new(basis.digest(), &[(1, 1_007_940), (8, 15_999_000)]).unwrap();
+    let oxygen = |stream: &[StreamInventory]| stream[0].elements(&basis).unwrap().atoms_nmol[8];
+    for ([open, inflow, outflow, close], doubled) in [([5, 3, 1, 7], -2000), ([7, 1, 3, 5], 2000)] {
+        let [before, feed, product, after] =
+            [open, inflow, outflow, close].map(|umol| [water(&basis, umol)]);
+        let closed = audit_material_step(
+            &UnitId::parse("test/TK-1").unwrap(),
+            SimTimeNs(9),
+            &card(),
+            &basis,
+            &weights,
+            &StepMaterials {
+                inflows: &feed,
+                outflows: &product,
+                holdup_before: &before,
+                holdup_after: &after,
+                sinks: &[],
+            },
+        )
+        .unwrap();
+        let change = closed.holdup_delta.atoms_nmol[8];
+        assert_eq!(change, 1000 * i128::from(close - open));
+        let once = oxygen(&feed) - oxygen(&product) - change;
+        assert_eq!((once, once - change), (0, doubled));
+    }
+}
+
+/// 2^63 - 1 umol of water hold 2000 (2^63 - 1) nmol of hydrogen, and a declared weight can push their mass past an i128, alone or in the sum.
+#[test]
+fn a_mass_beyond_an_i128_is_refused_and_never_wraps() {
+    let basis = layout();
+    let audit = |hydrogen, streams: &[StreamInventory]| {
+        let weights = AtomicWeights::new(basis.digest(), &[(1, hydrogen), (8, 1)]).unwrap();
+        audit_material_step(
+            &UnitId::parse("test/CDU-1").unwrap(),
+            SimTimeNs(9),
+            &card(),
+            &basis,
+            &weights,
+            &StepMaterials {
+                inflows: streams,
+                outflows: streams,
+                ..Default::default()
+            },
+        )
+    };
+    let full = || water(&basis, i64::MAX);
+    // About 2000 x 2^126 fg in one stream.
+    let alone = audit(i64::MAX, &[full()]).unwrap_err();
+    assert_eq!(alone, AuditError::Inventory(InventoryError::Overflow));
+    // 1.66e38 fg are below 2^127 = 1.70e38. Two such streams are not, and wrapped they would weigh less than nothing.
+    let heavy = 9_000_000_000_000_000;
+    let mass = audit(heavy, &[full()]).unwrap().feed_mass_fg;
+    let most = i128::from(i64::MAX);
+    assert_eq!(mass, 2000 * most * i128::from(heavy) + 1000 * most);
+    assert!(mass.wrapping_add(mass) < 0);
+    let together = audit(heavy, &[full(), full()]).unwrap_err();
+    assert_eq!(together, AuditError::Overflow);
+    for error in [alone, together] {
+        assert_eq!(error.refusal_code(), Some(102));
+        let refusal = Refusal::new(102, None, "forl-balance", format!("{error:?}")).unwrap();
+        assert_eq!(refusal.exit().value(), 3);
+    }
 }

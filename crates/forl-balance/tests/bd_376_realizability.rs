@@ -648,3 +648,54 @@ fn singleton_solver_certifies_huge_infeasible_targets_with_zero_search_budget() 
         Realizability::NotRealizable
     );
 }
+
+/// Ten carbons and thirty hydrogens are five ethanes and nothing else. With room for four of them there is no mixture, and y = (-10, 3) for carbon and
+/// hydrogen with z = 2 for the bound proves it.
+#[test]
+fn a_bound_of_four_ethanes_excludes_the_only_mixture() {
+    use RealizabilityWitness::*;
+    let layout = layout();
+    let bounds = [SubaccountBound {
+        coefficients: &[0, 1],
+        maximum: 4,
+    }];
+    let free = MolecularTarget {
+        candidates: CANDIDATES,
+        atoms: &[(1, 30), (6, 10)],
+        bounds: &[],
+    };
+    let bounded = MolecularTarget {
+        bounds: &bounds,
+        ..free
+    };
+    let check =
+        |target: &MolecularTarget<'_>, witness| RealizabilityCheck.verify(&layout, target, witness);
+    assert_eq!(
+        check(&free, Composition(&[0, 5])).unwrap(),
+        Realizability::Realizable
+    );
+    assert!(matches!(
+        check(&bounded, Composition(&[0, 5])),
+        Err(WitnessError::InvalidWitness)
+    ));
+    // Methane: 4 x 3 - 10 = 2. Ethane: 6 x 3 - 2 x 10 + 2 = 0. The target: 30 x 3 - 10 x 10 + 2 x 4 = -2.
+    let elements = &[(1, 3), (6, -10)];
+    let proof = |bounds| Separation { elements, bounds };
+    assert_eq!(
+        check(&bounded, proof(&[2])).unwrap(),
+        Realizability::NotRealizable
+    );
+    // Without the bound's share ethane stands at -2, so the same y proves nothing.
+    assert!(check(&bounded, proof(&[0])).is_err());
+    assert!(check(&free, proof(&[])).is_err());
+
+    let solve = |target| RealizabilityCheck.solve(&layout, target, 0).unwrap();
+    assert_eq!(solve(&free), MolecularSolution::Composition(vec![0, 5]));
+    let MolecularSolution::Impossible(certificate) = solve(&bounded) else {
+        panic!("five ethanes went where four fit");
+    };
+    assert_eq!(
+        check(&bounded, certificate.witness()).unwrap(),
+        Realizability::NotRealizable
+    );
+}
