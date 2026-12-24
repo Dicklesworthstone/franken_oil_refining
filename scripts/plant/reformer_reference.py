@@ -2,7 +2,7 @@
 """Solve the catalytic reformers with SciPy and write tests/fixtures/plant/reformer_reference.tsv.
 
     python3 scripts/plant/reformer_reference.py [--check]
-    python3 scripts/plant/reformer_reference.py --light
+    python3 scripts/plant/reformer_reference.py --light | --naphtha | --spread
     python3 scripts/plant/reformer_reference.py --records thermo.inp
 
 This is a second implementation of `crates/forl-unitops/src/reformer/train.rs` and of the heats in
@@ -10,7 +10,8 @@ This is a second implementation of `crates/forl-unitops/src/reformer/train.rs` a
 method, where the Rust closes the heat balance at each of 200 fixed steps. Its heats are NASA's for every gas, where the Rust
 takes FrankenSim's for hydrogen and C1 to C3. Plant figures and Krane's constants come from figures.tsv. `--check` compares
 with the file. `--light` writes no file: it prints how much methane to pentane each unit made and how much the steps make with the
-factors of the example refinery. `--records` copies NASA's nine-term records out of CEA's data file into naphtha_records.tsv, with the
+factors of the example refinery. `--naphtha` and `--spread` write none either. They show what a reformer does with a feed whose families are wrong by some
+points, and with one whose carbon numbers are as wrong as RC-33.49's law tells them. `--records` copies NASA's nine-term records out of CEA's data file into naphtha_records.tsv, with the
 enthalpies they give.
 """
 import csv
@@ -285,6 +286,34 @@ if "--naphtha" in sys.argv[1:]:
         print(f"{points:3d} points: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - fed[0]) * MASS[0] / oil * 100:.2f} kg per 100 kg")
     at = lambda q: FIGURES["reformer/pashikanti", q]
     print(f"measured: the four drops add up to {sum(at(f'drop_{i}') for i in (1, 2, 3, 4)):.1f} K")
+    sys.exit()
+
+if "--spread" in sys.argv[1:]:
+    print("the Asia-Pacific unit's feed, and the same with the carbon numbers that carbon_numbers_reference.tsv gets wrong at the naphtha csir; factors 3.10, 1.11 and 1.47")
+    flows, beds = UNITS["pashikanti"]
+    grams, oil = flows * MASS, flows[OIL] @ MASS[OIL]
+    wrong = {}
+    for row in table("carbon_numbers_reference.tsv"):
+        if row["naphtha"] == "csir":
+            key = row["family"], min(int(row["carbon"]), 9)
+            wrong[key] = wrong.get(key, 0.0) + float(row["wt"])
+    letter = {"normal_paraffins": "P", "isoparaffins": "P", "naphthenes": "N", "aromatics": "A"}
+    for row in table("figures.tsv"):
+        if row["case"] == "naphtha/csir" and "_c" in row["quantity"]:
+            family, carbon = row["quantity"].rstrip("+").rsplit("_c", 1)
+            wrong[letter[family], int(carbon)] -= float(row["printed"])
+    fed = grams.copy()
+    for (family, carbon), points in wrong.items():
+        at = [i for i, lump in enumerate(LUMPS) if lump == f"{family}{carbon}" or carbon == 9 and lump == f"{family}10"]
+        if at and carbon >= 6:
+            fed[at] += points / 100 * oil * grams[at] / grams[at].sum()
+    fed = np.maximum(fed, 0) / MASS  # its paraffins with seven carbon atoms would come out a little below zero
+    aromatic = np.array([lump[0] == "A" for lump in LUMPS])
+    for label, feed in (("as printed", flows), ("with those errors", fed)):
+        outlets, out = run((feed, beds), (3.10, 1.11, 1.47))
+        drop = sum(inlet - k for (_, inlet, _), k in zip(beds, outlets))
+        moved = abs((feed - flows) * MASS).sum() / 2 / oil * 100
+        print(f"{label:<18}{moved:5.1f} in 100 moved: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - feed[0]) * MASS[0] / oil * 100:.2f} and aromatics {(out * MASS)[aromatic].sum() / oil * 100:.1f} kg per 100 kg")
     sys.exit()
 
 rows = []

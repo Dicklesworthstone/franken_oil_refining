@@ -1,0 +1,151 @@
+sample	page	from_f	to_f	class	total	c6	c7	c8	c9	c10	c11	c12	c13
+CP1	38	240	305	normal paraffins	36.73	-	0.35	11.93	22.49	1.97	-	-	-
+CP1	38	240	305	isoparaffins	15.92	-	2.35	9.07	4.49	-	-	-	-
+CP1	38	240	305	cycloparaffins	1.09	-	-	-	0.20	0.89	-	-	-
+CP1	38	240	305	unidentified paraffins	23.40	-	1.47	10.93	10.60	0.39	-	-	-
+CP1	38	240	305	aromatics	22.86	-	0.56	20.98	1.32	-	-	-	-
+CP2	38	310	400	normal paraffins	20.68	-	-	-	5.69	12.94	1.98	0.06	-
+CP2	38	310	400	isoparaffins	29.51	-	-	-	1.53	18.50	8.75	0.72	-
+CP2	38	310	400	cycloparaffins	26.82	-	-	0.09	10.34	15.87	0.53	-	-
+CP2	38	310	400	unidentified paraffins	5.75	-	-	-	0.09	0.86	4.39	0.42	-
+CP2	38	310	400	aromatics	17.24	-	-	0.37	11.13	5.42	0.09	0.23	-
+CP3	38	379	405	normal paraffins	3.63	-	-	-	-	0.15	2.27	1.21	-
+CP3	38	379	405	isoparaffins	46.18	-	-	-	-	-	7.45	36.36	2.37
+CP3	38	379	405	cycloparaffins	32.77	-	-	-	-	5.67	18.40	8.70	-
+CP3	38	379	405	unidentified paraffins	15.20	-	-	-	-	-	4.81	6.46	3.93
+CP3	38	379	405	aromatics	2.22	-	-	-	-	2.22	-	-	-
+CP4	38	240	285	normal paraffins	19.40	-	-	18.36	1.04	-	-	-	-
+CP4	38	240	285	isoparaffins	33.07	-	-	19.88	13.19	-	-	-	-
+CP4	38	240	285	cycloparaffins	46.27	-	0.91	20.92	24.44	-	-	-	-
+CP4	38	240	285	unidentified paraffins	1.26	-	-	-	1.26	-	-	-	-
+CP4	38	240	285	aromatics	0.00	-	-	-	-	-	-	-	-
+CP5	39	185	220	normal paraffins	8.21	0.90	7.23	0.08	-	-	-	-	-
+CP5	39	185	220	isoparaffins	29.33	0.22	8.22	20.89	-	-	-	-	-
+CP5	39	185	220	cycloparaffins	55.58	3.79	33.67	18.12	-	-	-	-	-
+CP5	39	185	220	unidentified paraffins	0.03	-	-	0.03	-	-	-	-	-
+CP5	39	185	220	aromatics	6.85	0.31	6.54	-	-	-	-	-	-
+CP6	39	324	402	normal paraffins	9.79	-	-	0.07	2.23	4.42	2.40	0.66	-
+CP6	39	324	402	isoparaffins	25.11	-	-	-	1.39	12.13	5.50	5.76	0.33
+CP6	39	324	402	cycloparaffins	39.55	-	-	0.26	16.32	22.01	0.50	0.47	-
+CP6	39	324	402	unidentified paraffins	15.14	-	-	-	0.10	2.36	7.65	4.56	0.47
+CP6	39	324	402	aromatics	10.39	-	-	0.41	4.20	4.51	0.65	0.63	-
+CP7	39	320	348	aromatics	100.00	-	-	1.71	89.45	8.10	0.65	0.09	-
+CP8	39	343	407	aromatics	100.00	-	-	-	12.96	71.19	15.34	0.51	-
+CP10	40	307	389	normal paraffins	8.85	-	-	-	1.99	4.07	1.90	0.90	-
+CP10	40	307	389	isoparaffins	24.06	-	-	-	2.14	11.37	5.76	4.37	0.41
+CP10	40	307	389	cycloparaffins	42.84	-	-	0.20	16.82	24.99	0.59	0.24	-
+CP10	40	307	389	unidentified paraffins	13.23	-	-	-	0.32	2.92	7.08	2.92	-
+CP10	40	307	389	aromatics	11.02	-	-	0.23	3.89	5.25	1.04	0.62	-
+CP11	40	300	365	normal paraffins	19.53	-	-	-	7.95	10.60	0.99	-	-
+CP11	40	300	365	isoparaffins	27.33	-	-	-	1.14	15.19	11.01	-	-
+CP11	40	300	365	cycloparaffins	44.59	-	-	-	17.00	24.24	3.35	-	-
+CP11	40	300	365	unidentified paraffins	5.25	-	-	-	0.81	1.27	3.09	0.09	-
+CP11	40	300	365	aromatics	3.29	-	-	-	0.69	2.61	-	-	-
+CP12	40	300	365	normal paraffins	23.95	-	-	0.05	5.93	15.84	2.13	-	-
+CP12	40	300	365	isoparaffins	29.21	-	-	-	2.25	11.96	15.00	-	-
+CP12	40	300	365	cycloparaffins	36.78	-	-	0.30	12.59	21.73	2.15	-	-
+CP12	40	300	365	unidentified paraffins	6.90	-	-	-	0.56	1.10	4.95	0.29	-
+CP12	40	300	365	aromatics	3.16	-	-	-	1.97	1.13	-	0.07	-
+CP13	40	320	348	normal paraffins	0.07	-	-	-	0.07	-	-	-	-
+CP13	40	320	348	isoparaffins	0.17	-	-	-	-	0.17	-	-	-
+CP13	40	320	348	cycloparaffins	0.12	-	-	-	-	0.12	-	-	-
+CP13	40	320	348	aromatics	99.64	-	-	1.72	85.89	11.07	0.89	0.06	-
+CP14	41	244	287	normal paraffins	20.25	-	-	19.10	1.15	-	-	-	-
+CP14	41	244	287	isoparaffins	32.04	-	-	20.33	11.70	-	-	-	-
+CP14	41	244	287	cycloparaffins	46.14	-	0.98	27.51	17.65	-	-	-	-
+CP14	41	244	287	unidentified paraffins	0.90	-	-	-	0.90	-	-	-	-
+CP14	41	244	287	aromatics	0.67	-	0.01	0.41	0.25	-	-	-	-
+CP15	41	351	415	normal paraffins	13.33	-	-	-	2.68	7.00	2.98	0.66	-
+CP15	41	351	415	isoparaffins	24.07	-	-	-	0.92	12.22	6.14	4.35	0.44
+CP15	41	351	415	cycloparaffins	41.17	-	-	-	15.39	20.25	3.68	1.85	-
+CP15	41	351	415	unidentified paraffins	6.36	-	-	-	-	1.66	3.37	1.15	0.18
+CP15	41	351	415	aromatics	15.06	-	-	0.92	5.31	6.99	0.62	1.21	-
+CP16	41	351	415	normal paraffins	30.77	-	-	-	-	1.12	25.74	3.86	0.06
+CP16	41	351	415	isoparaffins	36.01	-	-	-	-	-	19.21	15.81	0.99
+CP16	41	351	415	cycloparaffins	20.86	-	-	-	-	1.98	18.24	0.64	-
+CP16	41	351	415	unidentified paraffins	12.36	-	-	-	-	-	0.54	9.97	1.85
+CP16	41	351	415	aromatics	0.00	-	-	-	-	-	-	-	-
+CP17	41	343	407	cycloparaffins	0.06	-	-	-	-	0.06	-	-	-
+CP17	41	343	407	aromatics	99.94	-	-	-	2.06	90.88	6.83	0.18	-
+CP18	42	312	387	normal paraffins	30.30	-	-	-	-	1.38	25.77	3.14	-
+CP18	42	312	387	isoparaffins	37.61	-	-	-	-	0.06	22.01	14.66	0.89
+CP18	42	312	387	cycloparaffins	21.71	-	-	-	-	2.80	18.31	0.60	-
+CP18	42	312	387	unidentified paraffins	10.38	-	-	-	-	-	1.20	8.23	0.95
+CP18	42	312	387	aromatics	0.00	-	-	-	-	-	-	-	-
+CP19	42	280	286	aromatics	100.00	-	0.21	99.25	0.54	-	-	-	-
+CP20	42	312	387	normal paraffins	10.22	-	-	0.06	2.17	4.67	2.39	0.93	-
+CP20	42	312	387	isoparaffins	23.46	-	-	0.06	1.33	10.71	5.77	4.80	0.78
+CP20	42	312	387	cycloparaffins	41.74	-	-	-	17.86	23.56	0.32	-	-
+CP20	42	312	387	unidentified paraffins	14.15	-	-	-	0.31	3.07	7.00	3.21	0.57
+CP20	42	312	387	aromatics	10.43	-	-	0.85	5.28	2.91	0.69	0.70	-
+CP21	42	320	348	isoparaffins	0.11	-	-	-	-	0.11	-	-	-
+CP21	42	320	348	aromatics	99.89	-	-	1.70	88.94	9.23	0.02	-	-
+CP22	43	343	407	aromatics	100.00	-	-	-	7.87	82.67	9.19	0.27	-
+CP23	43	260	288	normal paraffins	8.91	-	-	6.73	2.18	-	-	-	-
+CP23	43	260	288	isoparaffins	22.47	-	-	8.70	12.74	1.02	-	-	-
+CP23	43	260	288	cycloparaffins	63.68	-	0.91	37.98	24.63	0.16	-	-	-
+CP23	43	260	288	unidentified paraffins	4.43	-	-	0.70	2.88	0.84	-	-	-
+CP23	43	260	288	aromatics	0.52	-	-	0.20	0.32	-	-	-	-
+CP24	43	244	287	normal paraffins	9.01	-	-	6.79	2.22	-	-	-	-
+CP24	43	244	287	isoparaffins	21.29	-	-	8.76	12.06	0.47	-	-	-
+CP24	43	244	287	cycloparaffins	63.55	-	0.92	39.85	22.66	0.12	-	-	-
+CP24	43	244	287	unidentified paraffins	5.18	-	-	-	3.62	1.55	-	-	-
+CP24	43	244	287	aromatics	0.97	-	-	0.66	0.31	-	-	-	-
+CP25	43	318	380	normal paraffins	10.83	-	-	0.06	2.19	4.97	2.58	1.01	-
+CP25	43	318	380	isoparaffins	24.18	-	-	-	1.38	9.90	7.09	4.83	0.98
+CP25	43	318	380	cycloparaffins	39.14	-	-	-	16.32	22.44	0.38	-	-
+CP25	43	318	380	unidentified paraffins	14.84	-	-	-	0.09	3.47	8.01	2.78	0.48
+CP25	43	318	380	aromatics	11.01	-	-	0.36	5.33	3.61	0.94	0.77	-
+CP26	44	307	389	normal paraffins	9.98	-	-	-	2.17	4.67	2.27	0.87	-
+CP26	44	307	389	isoparaffins	17.76	-	-	-	0.94	8.01	5.77	2.44	0.60
+CP26	44	307	389	cycloparaffins	39.74	-	-	-	16.97	21.52	0.74	0.51	-
+CP26	44	307	389	unidentified paraffins	17.47	-	-	-	-	5.98	7.15	4.34	-
+CP26	44	307	389	aromatics	15.05	-	-	0.93	5.39	7.23	0.58	0.93	-
+CP27	44	280	286	aromatics	100.00	-	0.03	99.56	0.41	-	-	-	-
+CP28	44	195	225	normal paraffins	22.89	-	13.81	9.04	0.05	-	-	-	-
+CP28	44	195	225	isoparaffins	40.23	-	8.83	30.32	1.08	-	-	-	-
+CP28	44	195	225	cycloparaffins	34.45	-	24.23	10.22	-	-	-	-	-
+CP28	44	195	225	unidentified paraffins	0.20	-	-	0.20	-	-	-	-	-
+CP28	44	195	225	aromatics	2.23	-	2.23	-	-	-	-	-	-
+CP29	44	285	335	normal paraffins	18.47	-	-	1.58	13.44	3.34	0.10	-	-
+CP29	44	285	335	isoparaffins	31.48	-	-	0.79	11.93	18.77	-	-	-
+CP29	44	285	335	cycloparaffins	44.05	-	-	5.49	31.78	6.78	-	-	-
+CP29	44	285	335	unidentified paraffins	5.51	-	-	0.06	0.65	4.66	0.14	-	-
+CP29	44	285	335	aromatics	0.49	-	0.12	-	0.37	-	-	-	-
+CP30	45	240	285	normal paraffins	22.39	-	0.74	13.67	7.80	0.19	-	-	-
+CP30	45	240	285	isoparaffins	42.82	-	0.52	12.39	26.70	3.22	-	-	-
+CP30	45	240	285	cycloparaffins	27.69	-	1.25	15.41	11.03	-	-	-	-
+CP30	45	240	285	unidentified paraffins	1.17	-	-	-	1.05	0.11	-	-	-
+CP30	45	240	285	aromatics	5.93	-	0.40	5.12	0.41	-	-	-	-
+CP31	45	320	348	aromatics	100.00	-	-	9.57	82.41	7.90	0.11	0.01	-
+CP32	45	343	407	isoparaffins	0.07	-	-	-	0.07	-	-	-	-
+CP32	45	343	407	aromatics	99.93	-	-	0.27	10.76	74.32	14.11	0.46	-
+CP33	45	324	402	normal paraffins	23.62	-	-	-	1.05	13.75	6.85	1.97	-
+CP33	45	324	402	isoparaffins	30.78	-	-	-	0.89	14.52	9.12	6.06	0.19
+CP33	45	324	402	cycloparaffins	22.94	-	-	-	5.67	16.81	0.46	-	-
+CP33	45	324	402	unidentified paraffins	21.91	-	-	-	0.13	9.55	9.14	2.88	0.21
+CP33	45	324	402	aromatics	0.75	-	-	-	-	0.75	-	-	-
+CP34	46	280	286	aromatics	100.00	-	0.03	99.93	0.04	-	-	-	-
+CP35	46	247	282	normal paraffins	17.07	-	-	16.04	1.03	-	-	-	-
+CP35	46	247	282	isoparaffins	27.75	-	-	14.18	13.57	-	-	-	-
+CP35	46	247	282	cycloparaffins	43.66	-	0.16	21.18	22.32	-	-	-	-
+CP35	46	247	282	unidentified paraffins	1.81	-	-	-	1.81	-	-	-	-
+CP35	46	247	282	aromatics	9.72	-	-	9.59	0.12	-	-	-	-
+CP36	46	320	348	aromatics	100.00	-	-	3.28	88.02	8.66	0.04	-	-
+CP37	46	343	407	aromatics	100.00	-	-	-	12.45	69.97	17.06	0.53	-
+CP38	47	320	351	isoparaffins	100.00	-	-	-	-	38.30	55.10	6.60	-
+CP39	47	315	397	normal paraffins	20.93	-	-	0.05	5.39	13.24	2.15	0.10	-
+CP39	47	315	397	isoparaffins	23.02	-	-	-	1.26	15.34	5.83	0.59	-
+CP39	47	315	397	cycloparaffins	26.44	-	-	0.09	9.63	16.51	0.21	-	-
+CP39	47	315	397	unidentified paraffins	12.08	-	-	-	0.12	4.62	7.10	0.24	-
+CP39	47	315	397	aromatics	17.54	-	-	0.66	10.73	5.83	0.07	0.26	-
+CP40	47	280	286	aromatics	100.00	-	0.09	99.64	0.27	-	-	-	-
+CP41	47	280	286	aromatics	100.00	-	0.39	99.06	0.55	-	-	-	-
+CP42	48	320	348	aromatics	100.00	-	-	5.37	80.74	13.61	0.27	0.01	-
+CP43	48	300	365	normal paraffins	27.06	-	-	0.52	8.83	13.94	3.69	0.07	-
+CP43	48	300	365	isoparaffins	45.41	-	-	0.20	6.09	22.89	15.34	0.90	-
+CP43	48	300	365	cycloparaffins	23.50	-	-	0.87	8.27	14.11	0.25	-	-
+CP43	48	300	365	unidentified paraffins	4.04	-	-	-	0.19	1.07	2.32	0.46	-
+CP43	48	300	365	aromatics	0.00	-	-	-	-	-	-	-	-
+CP44	48	347	392	isoparaffins	97.00	-	-	-	-	65.40	31.60	-	-
+CP44	48	347	392	cycloparaffins	3.00	-	-	-	-	1.50	1.50	-	-

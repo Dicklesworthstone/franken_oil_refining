@@ -43,6 +43,7 @@ TABLES = {  # which columns of hydrocarbons.tsv stand in which table, and what t
     "Viscosity/VDI PPDS Dynamic viscosity of saturated liquids polynomials": {k: k for k in "ABCDE"},
     "Phase Change/CRC Handbook Heat of Vaporization": {"measured_latent_j_mol": "HvapTb"},
 }
+SOLVENTS = "carb-98-310"  # the source of solvents.tsv
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
 
@@ -263,10 +264,24 @@ def main():
                 constants += row[column] != "-"
                 if row[column] != (own.get(called) or "-"):
                     wrong.append(f"{row['substance']} {column}: {row[column]} is not in {name}")
+    # A solvent's numbers stand between its name and the next one. The range has no decimal point. Which number belongs to which class is checked by the sums
+    # in plant_figures.rs, because one of them is printed half a line too high.
+    solvents, spread = table("solvents.tsv"), 0
+    for sample in dict.fromkeys(row["sample"] for row in solvents) if SOLVENTS in text else ():
+        own = [row for row in solvents if row["sample"] == sample]
+        lines = text[SOLVENTS][int(own[0]["page"]) - 1].splitlines()
+        first = next((i for i, line in enumerate(lines) if sample in line.split()), len(lines))
+        last = next((i for i in range(first + 1, len(lines)) if re.search(r"\bCP\d+\b", lines[i])), len(lines))
+        block = " ".join(lines[first:last])
+        there = sorted(re.findall(r"\d+\.\d+", block))
+        wanted = sorted(row[c] for row in own for c in ("total", *(f"c{n}" for n in range(6, 14))) if row[c] != "-")
+        spread += len(wanted)
+        if wanted != there or not re.search(rf"{own[0]['from_f']}-.*{own[0]['to_f']}\s*ºF", block):
+            wrong.append(f"solvent {sample}: not printed like that on page {own[0]['page']}: {wanted} and {there}")
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

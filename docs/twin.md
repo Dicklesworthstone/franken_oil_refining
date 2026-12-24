@@ -55,6 +55,7 @@ Three rules go with the levels:
 | Vacuum column | 2 | The crude column's laws and solver, with a second published law for the molar mass of the heaviest oil. SciPy gives the same flash and the same tower. Nothing is fitted. **It does not foretell its plant** (RC-33.19): after the rebuild of a real tower an equilibrium flash sends up 42 vol% of the crude as gas oil where the plant got 31, and "as before the rebuild" is 25. With the heaviest oil in finer cuts, a change made after that was seen, it is 35.5. Details below | A tower that prints the oil that falls back into its flash zone |
 | Column for light hydrocarbons | 2 | Every balance on every tray, FrankenSim's equation of state, constants of 40 substances from a published collection, O'Connell's published efficiency. Nothing is fitted. Four real columns were foretold before their answers were read, and all four miss by more than the 2.0 K that were allowed. A dehexanizer in Porvoo is missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer is missed by 2.29 K, because the rule put a thermometer one tray too low. With both readings put right afterwards, the misses are 0.96 and 0.93 K. Behind a reformer, the second product column is missed by 2.90 K and the first by 16.0 K. The author's own simulation misses that first one by about 17 K. Behind FORL's own reformer both columns miss the plant's products, because the reformer makes too few butanes (RC-33.42 to RC-33.44 and RC-33.47, below) | A measured column whose source prints the feed's temperature, the place of each thermometer and the products of the same day. Then a gas plant from such columns |
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
+| Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -663,6 +664,43 @@ the aromatics' part of the rings. Law B came nearer and made the forecast. The j
 `cargo test --locked -p forl-flowsheet --test naphtha -- --nocapture` calculates the forecast and its score. `scripts/e2e/rc_33_naphtha.sh OUT` compares it with
 `scripts/plant/naphtha_reference.py`, a second calculation that shares no code with it.
 
+### From three totals to carbon numbers
+
+Some assays do give the three totals. The reformer wants more: paraffins, naphthenes and aromatics of each number of carbon atoms. `carbon_numbers::spread` in
+forl-flowsheet fills that gap from boiling points alone (RC-33.49).
+
+- **Tiles.** Each carbon number of a family owns the temperatures from the highest-boiling member of the group below it to its own. So paraffins with seven carbon
+  atoms own 68.7 to 98.4 °C, from hexane to heptane. The 23 ends come from the CRC Handbook's table.
+- **Both sums hold.** The three families share every slice of the boiling curve so that each total and the curve are met. No naphthene lies below pentane and no
+  aromatic below hexane. That gives a closed formula, and `scripts/plant/carbon_numbers_reference.py` finds the same shares by scaling rows and columns in turn.
+
+Three naphthas that had been read before chose the rule. Then it was put on the bead, with 10 in 100 as the largest miss, and its forecast was posted 31 seconds before the
+solvents' carbon numbers were opened.
+
+| Weight at the wrong carbon number, in 100 | **24 solvents, foretold** | A patent's naphtha | The three that chose |
+|---|---|---|---|
+| **The law** | **23.4. Fails**: 10 was allowed | **17.3. Fails** | 10.1, 9.3, 8.6 |
+| Every family spread like the normal paraffins | 28.7 | 20.7 | 11.9, 11.1, 11.8 |
+| The same tiles without the two limits below pentane and hexane | 23.4 | 18.0 | 10.4, 9.3, 9.1 |
+
+- **It beats its rival and misses its limit, so it stands at level 2.** The solvents are 43 products in [a report for California's Air Resources
+  Board](https://ww2.arb.ca.gov/sites/default/files/classic/research/apr/past/98-310.pdf). The rule named the 24 of them that judge. The naphtha is in
+  [US patent 9,598,649](https://patents.google.com/patent/US9598649B2/en).
+- **The patent's naphtha is no blind test.** Its carbon numbers came on the screen 40 seconds before the forecast was posted, because a mask looked for "C5" and the page
+  prints "C 5". The rule and the program were fixed before that.
+- **The solvents are a hard judge.** The report prints the range of the grade, not of the bottle. CP15 and CP16 have the same range, but most of CP15's saturates have
+  nine or ten carbon atoms and most of CP16's have more.
+- **Where it misses:** it tells the naphtha too heavy, with half of the paraffins that have seven carbon atoms (12.3 for 24.6). Two thirds of that group are
+  heptane itself, which boils exactly where the tile ends, so a boiling test puts about half of it into the next one.
+- **A correction was tried and left out.** With tiles that end 6 K higher the four naphthas miss by 8.9 on average instead of 11.3. Set on three of them and
+  scored on the fourth, the best shift is 3, 6, 7 and 8 K, and the mean only falls to 10.3. This was looked at after the answers were known.
+- **What the error does.** Put into the feed of the Asia-Pacific reformer, the patent's miss changes little: the four beds cool by 247.4 K instead of 243.5 and make 3%
+  more hydrogen (`reformer_reference.py --spread`). An error of 11 points between the families, as in the section above, costs 24 K and 8%. **So the totals must be
+  measured, and the spread matters much less.**
+
+`cargo test --locked -p forl-flowsheet --test carbon_numbers -- --nocapture` prints the shares and the score, and `scripts/e2e/rc_33_carbon_numbers.sh OUT` runs both
+calculations. Nothing in the refinery uses the law yet. It is meant for a refinery that starts from crude.
+
 ### The cracker over 35 dated runs of one plant
 
 The refinery in Burgas has printed 35 runs of its cracker, from April 2022 to August 2023 (RC-33.21). Each has the air, both temperatures of the regenerator, the
@@ -1142,7 +1180,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `naphtha_hydrocarbons.tsv` the densities of 54 pure hydrocarbons, `naphtha_forecast.tsv` a forecast as it was posted, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast. `air_cooler_runs.tsv` holds the 78 rows of its air cooler, six of them with the fan at rest, and `air_cooler_forecast.tsv` its forecast. `gas_turbine_hours.tsv` holds every tenth hour of a gas turbine's five years and `gas_turbine_forecast.tsv` the forecast for the last two. `cracker_catalyst_forecast.tsv` holds the forecast for Trecate's cracker, and `steam_if97.tsv` the coefficients for steam that IAPWS prints, which only the second calculation uses. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `naphtha_hydrocarbons.tsv` the densities of 54 pure hydrocarbons, `naphtha_forecast.tsv` a forecast as it was posted, `solvents.tsv` the carbon numbers of 43 solvents, `carbon_tiles.tsv` the substances that end the tiles, `carbon_numbers_forecast.tsv` another posted forecast, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast. `air_cooler_runs.tsv` holds the 78 rows of its air cooler, six of them with the fan at rest, and `air_cooler_forecast.tsv` its forecast. `gas_turbine_hours.tsv` holds every tenth hour of a gas turbine's five years and `gas_turbine_forecast.tsv` the forecast for the last two. `cracker_catalyst_forecast.tsv` holds the forecast for Trecate's cracker, and `steam_if97.tsv` the coefficients for steam that IAPWS prints, which only the second calculation uses. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` and `condenser_reference.tsv` were written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.
@@ -1254,8 +1292,8 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-23 the unit models held 371 published numbers, 84 fitted (46 of
-them the shape of the cuts' densities from 37 crudes) and 90 invented:
+tolerances). `--list invented` prints the places. On 2026-12-24 the unit models held 394 published numbers, 84 fitted (46 of
+them the shape of the cuts' densities from 37 crudes) and 91 invented:
 
 | Where | Invented | What they are |
 |---|---|---|
@@ -1264,6 +1302,7 @@ them the shape of the cuts' densities from 37 crudes) and 90 invented:
 | `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
 | `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs`, `heater/flue.rs` | 9 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
 | `exhaust_boiler.rs` in forl-flowsheet | 2 | The smallest and the largest pinch that the law accepts |
+| `carbon_numbers.rs` in forl-flowsheet | 1 | The end of the heaviest cut that the law accepts |
 
 The label says where a number came from. It does not say that the number was copied without error: for figures from papers
 `check_figures.py` looks at the page, and the tests compare the code with those figures.

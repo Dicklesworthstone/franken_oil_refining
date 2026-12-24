@@ -7,6 +7,7 @@
 pub mod air_cooler;
 mod audit;
 mod boundary;
+pub mod carbon_numbers;
 pub mod condenser;
 pub mod cooling_tower;
 pub mod drum;

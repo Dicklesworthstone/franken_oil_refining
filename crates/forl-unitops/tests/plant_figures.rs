@@ -111,6 +111,22 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let widths: BTreeSet<_> = oils.lines().map(|l| l.split('\t').count()).collect();
     assert_eq!((oils.lines().count(), widths), (41, BTreeSet::from([40])));
     used.insert("chemicals-1.5.2");
+    // The carbon numbers of 43 solvents, which `carbon_numbers` in forl-flowsheet reads. Each class adds up to its total.
+    let solvents = include_str!("../../../tests/fixtures/plant/solvents.tsv");
+    let mut names = BTreeSet::new();
+    for line in solvents.lines().skip(1) {
+        let cells: Vec<_> = line.split('\t').collect();
+        assert_eq!(cells.len(), 14, "{line}");
+        let number = |cell: &&str| cell.parse::<f64>().ok();
+        let carbons: f64 = cells[6..].iter().filter_map(number).sum();
+        assert!(
+            (carbons - number(&cells[5]).unwrap()).abs() < 0.5,
+            "{line}: {carbons}"
+        );
+        names.insert(cells[0]);
+    }
+    assert_eq!(names.len(), 43);
+    used.insert("carb-98-310");
     // The hours of twenty-three stack tests at an airport, which `plant_hydrogen_stack` and `plant_detroit_five` read.
     let weather = include_str!("../../../tests/fixtures/plant/detroit_weather.tsv");
     let mut tests = BTreeSet::new();

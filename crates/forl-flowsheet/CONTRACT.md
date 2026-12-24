@@ -571,6 +571,24 @@ the three families can have at that boiling point, and a cut above 200 °C.
     cargo test --locked -p forl-flowsheet --test naphtha -- --nocapture
     scripts/e2e/rc_33_naphtha.sh OUT
 
+## Three totals of a naphtha over carbon numbers (RC-33.49)
+
+`carbon_numbers::spread` takes a naphtha's **true** boiling curve (share of the weight, K) and its measured paraffins, naphthenes and aromatics, and returns the weight
+of each family with 5 to 12 carbon atoms and with 13 or more. It works out where each group boils and nothing else.
+
+- **What it promises.** The three totals come back within rounding. Every slice of the curve is shared out completely. No naphthene lies below 36.1 °C and no aromatic below 68.7.
+- **What it does not promise.** At a naphtha that did not choose the rule 17.3 in 100 of the weight stand at the wrong carbon number, and at 24 solvents 23.4, where 10 was allowed.
+  The forecast failed and beat its rival, so the level is 2. Single groups are worse, the light ones most: at three naphthas benzene comes out at 60 to 85% of the measured weight,
+  paraffins with six carbon atoms at 52 to 91%, and cyclopentane at three to five times it.
+- **What it needs.** A D86 curve must be converted first (`forl_assay::d86`). The totals must be measured. This crate has no way to find them (RC-33.48, above).
+- **What it refuses.** 110: fewer than two points, shares that do not rise from 0 to 1, a falling or infinite temperature, a total below zero, or nothing at all.
+  106: a cut that ends above 240 °C, more aromatics than boil above hexane, and more naphthenes than are left above pentane.
+
+It has no loop, no fitted number and no platform mathematics. `scripts/plant/carbon_numbers_reference.py` finds the same shares by iteration.
+
+    cargo test --locked -p forl-flowsheet --test carbon_numbers -- --nocapture
+    scripts/e2e/rc_33_carbon_numbers.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
@@ -1417,6 +1435,7 @@ families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "light-column", paths = ["src/light_column.rs", "src/light_column/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
