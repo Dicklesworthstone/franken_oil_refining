@@ -1,0 +1,34 @@
+noticed: the first level's share is left out: 3 tests, cut_repeat_gives_no_probability, known_chain, the_plant_agrees_with_plain_seasons
+noticed: a share counts one copy more: 3 tests, cut_repeat_gives_no_probability, known_chain, the_plant_agrees_with_plain_seasons
+noticed: a repeat that is cut counts as it is: 1 tests, cut_repeat_gives_no_probability
+noticed: all copies start from the first parent: 1 tests, every_parent_is_copied
+noticed: copies go on with their parent's luck: 4 tests, copies_differ_after_restart, copy_replays_alone, repeats_differ, known_chain
+noticed: all copies of a level have the same luck: 6 tests, copies_differ_after_restart, last_day_counts, copy_replays_alone, repeats_differ
+noticed: every repeat has the same luck: 3 tests, every_parent_is_copied, repeats_differ, known_chain
+noticed: every event has the same luck: 2 tests, repeats_differ, known_chain
+noticed: a copy that arrives with the season's end does not count: 1 tests, last_day_counts
+noticed: a copy that breaks is forgotten: 2 tests, every_parent_is_copied, copies_differ_after_restart
+noticed: a replay starts each level with other luck: 1 tests, copy_replays_alone
+noticed: the spread is that of one repeat: 2 tests, cut_repeat_gives_no_probability, known_chain
+noticed: the spread is divided by all repeats: 1 tests, cut_repeat_gives_no_probability
+noticed: nineteen repeats are enough: 1 tests, cut_repeat_gives_no_probability
+noticed: the pilot's steps are not counted: 1 tests, cut_repeat_gives_no_probability
+noticed: nothing is over the cap: 1 tests, cut_repeat_gives_no_probability
+noticed: something broken is fine: 1 tests, cut_repeat_gives_no_probability
+noticed: the interval is one error wide: 1 tests, cut_repeat_gives_no_probability
+noticed: a ship unloads in an outage: 1 tests, dock_out_of_order
+noticed: the dock is never mended: 1 tests, dock_out_of_order
+noticed: the planted fault does not need the outage: 2 tests, dock_out_of_order, each_case_is_its_event_and_no_other
+noticed: the planted fault does not need the empty tank: 2 tests, dock_out_of_order, each_case_is_its_event_and_no_other
+noticed: the planted fault takes nothing: 2 tests, the_stored_cases_come_back, each_case_is_its_event_and_no_other
+noticed: a full product tank counts with a dock that works: 1 tests, each_case_is_its_event_and_no_other
+NOT NOTICED: any refusal in an outage is a full product tank
+noticed: any refused hour is an empty feed: 1 tests, each_case_is_its_event_and_no_other
+noticed: an empty feed is also the band of hydrogen to carbon: 1 tests, each_case_is_its_event_and_no_other
+noticed: any stop is the planted fault: 1 tests, each_case_is_its_event_and_no_other
+noticed: an event is not seen: 1 tests, each_case_is_its_event_and_no_other
+noticed: being close is being there: 1 tests, each_case_is_its_event_and_no_other
+noticed: always the first parents get a copy more: 1 tests, every_parent_is_copied
+noticed: what goes in an idle hour is not counted: 1 tests, each_case_is_its_event_and_no_other
+noticed: a refusal does not come back from a step: 1 tests, each_case_is_its_event_and_no_other
+33 faults, 1 to look at, clone clean: True

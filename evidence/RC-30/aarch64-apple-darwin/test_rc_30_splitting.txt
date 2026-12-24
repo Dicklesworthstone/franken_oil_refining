@@ -1,0 +1,23 @@
+# command: cargo test -p forl-world --test rc_30_splitting
+# revision: a2f1274c9dfd935216741ddbe168ebab46ab079b; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.24s
+     Running tests/rc_30_splitting.rs ($CARGO_TARGET_DIR/debug/build/forl-world/4f2fda63565307fb/out/rc_30_splitting-4f2fda63565307fb)
+
+running 11 tests
+test copies_differ_after_restart ... ok
+test copy_replays_alone ... ok
+test cut_repeat_gives_no_probability ... ok
+test dock_out_of_order ... ok
+test each_case_is_its_event_and_no_other ... ok
+test every_parent_is_copied ... ok
+test known_chain ... exact 1.1362e-5, mean 1.1170e-5, standard error 9.4e-7, 4665381 steps
+ok
+test last_day_counts ... ok
+test repeats_differ ... ok
+test the_plant_agrees_with_plain_seasons ... splitting 0.130 with an error of 0.013, plain 0.115 with 0.023
+ok
+test the_stored_cases_come_back ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.49s
+
+# exit 0

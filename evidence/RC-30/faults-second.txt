@@ -1,0 +1,2 @@
+noticed: any refusal in an outage is a full product tank: 1 tests, each_case_is_its_event_and_no_other
+1 faults, 0 to look at, clone clean: True

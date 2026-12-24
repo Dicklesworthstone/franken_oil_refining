@@ -1,0 +1,47 @@
+# command: cargo test -p forl-world --test rc_30_splitting
+# revision: a2f1274c9dfd935216741ddbe168ebab46ab079b; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling fs-qty v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-math v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling fs-obs v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-evidence v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-clock v0.0.0 (./crates/forl-clock)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-observe v0.0.0 (./crates/forl-observe)
+   Compiling fs-ivl v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-matdb v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-thermochem v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 44.41s
+     Running tests/rc_30_splitting.rs ($CARGO_TARGET_DIR/debug/build/forl-world/e36c741379640531/out/rc_30_splitting-e36c741379640531)
+
+running 11 tests
+test copies_differ_after_restart ... ok
+test copy_replays_alone ... ok
+test cut_repeat_gives_no_probability ... ok
+test dock_out_of_order ... ok
+test each_case_is_its_event_and_no_other ... ok
+test every_parent_is_copied ... ok
+test known_chain ... exact 1.1362e-5, mean 1.1170e-5, standard error 9.4e-7, 4665381 steps
+ok
+test last_day_counts ... ok
+test repeats_differ ... ok
+test the_plant_agrees_with_plain_seasons ... splitting 0.130 with an error of 0.013, plain 0.115 with 0.023
+ok
+test the_stored_cases_come_back ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 139.88s
+
+# exit 0

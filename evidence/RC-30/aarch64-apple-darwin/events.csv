@@ -1,0 +1,5 @@
+event,verdict,chance,low,high,relative_error,repeats,copies,steps,gain,plain_seasons,plain_times,plain_steps
+empty-feed,estimate,5.456e-6,3.246e-6,7.665e-6,0.194,20,100,4902622,719,6810,0,4903200
+full-product,estimate,1.743e-4,6.109e-5,2.875e-4,0.310,20,100,4630077,9,6810,1,4903200
+hydrogen-to-carbon,not reached beyond 7143,,,,,0,0,619191,,6810,0,4903200
+planted-fault,estimate,2.519e-5,1.595e-5,3.443e-5,0.175,20,100,4655760,200,6467,0,4656240

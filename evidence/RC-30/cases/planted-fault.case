@@ -1,0 +1,34 @@
+# planted-fault
+# repeat 1, copies 73,42,99,38,36,51,2 of 100, 983 steps shortened in 1013 tries
+plant 7200000 27000000 2500 4000 1
+hour 100000 2230032 times 1
+hour 100000 2130032 times 1
+hour 100000 2030032 times 1
+hour 100000 1930032 times 1
+hour 100000 1830032 times 1
+hour 100000 1730032 times 1
+hour 100000 1630032 times 1
+hour 100000 1530032 times 1
+hour 100000 1430032 times 1
+hour 100000 1330032 times 1
+hour 100000 1230032 times 1
+hour 100000 1130032 times 1
+hour 100000 1030032 times 1
+hour 100000 930032 times 1
+hour 100000 830032 times 1
+hour 100000 730032 times 1
+hour 1 7 times 3
+hour 100000 1664683 times 1
+hour 100000 1564683 times 1
+hour 100000 1464683 times 1
+hour 100000 1364683 times 1
+hour 100000 1264683 times 1
+hour 100000 1164683 times 1
+hour 100000 1064683 times 1
+hour 100000 964683 times 1
+hour 100000 864683 times 1
+hour 100000 764683 times 1
+hour 1 7 times 65
+dock 0 times 1
+hour 1 7 times 1
+
