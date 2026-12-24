@@ -1,0 +1,319 @@
+
+running 11 tests
+test a_hotter_feed_burns_less_and_a_hotter_riser_more ... ok
+test a_second_calculation_finds_the_same ... number run-1 heat_of_cracking 376.552537 598.000000 376.177399 2.000000
+number run-1 coke 4.198451 5.020000 4.197675 0.005000
+number run-1 more 473.200743 - 473.644517 2.000000
+number run-1 coke_with_others 4.957453 5.020000 4.957309 0.005000
+number run-1 heat_of_cracking_with_more 670.608885 598.000000 670.443984 2.000000
+number run-2 heat_of_cracking 328.210001 526.000000 327.917799 2.000000
+number run-2 coke 4.053530 4.800000 4.052921 0.005000
+number run-2 more 401.530128 - 401.855124 2.000000
+number run-2 coke_with_others 4.880036 4.800000 4.880033 0.005000
+number run-2 heat_of_cracking_with_more 642.007872 526.000000 641.940021 2.000000
+number run-3 heat_of_cracking 336.495710 567.000000 336.178101 2.000000
+number run-3 coke 4.075623 4.930000 4.074953 0.005000
+number run-3 more 461.605201 - 461.963662 2.000000
+number run-3 coke_with_others 4.884781 4.930000 4.884786 0.005000
+number run-3 heat_of_cracking_with_more 645.413160 567.000000 645.316412 2.000000
+number run-4 heat_of_cracking 350.838434 565.000000 350.532008 2.000000
+number run-4 coke 4.121046 4.950000 4.120428 0.005000
+number run-4 more 449.486331 - 449.818325 2.000000
+number run-4 coke_with_others 4.927294 4.950000 4.927348 0.005000
+number run-4 heat_of_cracking_with_more 657.865271 565.000000 657.778353 2.000000
+number run-5 heat_of_cracking 342.064063 607.000000 341.770121 2.000000
+number run-5 coke 4.095830 5.050000 4.095256 0.005000
+number run-5 more 511.425901 - 511.729966 2.000000
+number run-5 coke_with_others 4.911469 5.050000 4.911574 0.005000
+number run-5 heat_of_cracking_with_more 648.695190 607.000000 648.620474 2.000000
+number run-6 heat_of_cracking 326.273425 560.000000 325.983746 2.000000
+number run-6 coke 3.996274 4.850000 3.995710 0.005000
+number run-6 more 457.354964 - 457.654244 2.000000
+number run-6 coke_with_others 4.812330 4.850000 4.812445 0.005000
+number run-6 heat_of_cracking_with_more 639.763522 560.000000 639.697973 2.000000
+number run-7 heat_of_cracking 352.332868 578.000000 352.040387 2.000000
+number run-7 coke 4.108325 4.940000 4.107733 0.005000
+number run-7 more 455.016410 - 455.337601 2.000000
+number run-7 coke_with_others 4.907389 4.940000 4.907461 0.005000
+number run-7 heat_of_cracking_with_more 659.623511 578.000000 659.550728 2.000000
+number run-8 heat_of_cracking 342.618373 561.000000 342.323833 2.000000
+number run-8 coke 4.074176 4.870000 4.073586 0.005000
+number run-8 more 430.608813 - 430.925202 2.000000
+number run-8 coke_with_others 4.895824 4.870000 4.895837 0.005000
+number run-8 heat_of_cracking_with_more 654.261824 561.000000 654.190094 2.000000
+number run-9 heat_of_cracking 341.619576 566.000000 341.330140 2.000000
+number run-9 coke 4.113432 4.930000 4.112843 0.005000
+number run-9 more 439.677555 - 439.991903 2.000000
+number run-9 coke_with_others 4.934460 4.930000 4.934563 0.005000
+number run-9 heat_of_cracking_with_more 653.834607 566.000000 653.768390 2.000000
+number run-10 heat_of_cracking 331.402482 517.000000 331.125858 2.000000
+number run-10 coke 4.254955 4.980000 4.254364 0.005000
+number run-10 more 378.644648 - 378.950870 2.000000
+number run-10 coke_with_others 5.106259 4.980000 5.106293 0.005000
+number run-10 heat_of_cracking_with_more 646.255579 517.000000 646.204060 2.000000
+number run-11 heat_of_cracking 336.082886 470.000000 335.770026 2.000000
+number run-11 coke 4.090450 4.720000 4.089743 0.005000
+number run-11 more 337.537284 - 337.914127 2.000000
+number run-11 coke_with_others 4.919652 4.720000 4.919553 0.005000
+number run-11 heat_of_cracking_with_more 647.990144 470.000000 647.900282 2.000000
+number run-12 heat_of_cracking 347.549470 484.000000 347.287876 2.000000
+number run-12 coke 4.201871 4.840000 4.201287 0.005000
+number run-12 more 337.912857 - 338.219952 2.000000
+number run-12 coke_with_others 5.041438 4.840000 5.041470 0.005000
+number run-12 heat_of_cracking_with_more 662.842244 484.000000 662.806069 2.000000
+number run-13 heat_of_cracking 341.700266 469.000000 341.427819 2.000000
+number run-13 coke 4.122217 4.720000 4.121617 0.005000
+number run-13 more 315.439020 - 315.753491 2.000000
+number run-13 coke_with_others 4.964737 4.720000 4.964755 0.005000
+number run-13 heat_of_cracking_with_more 658.180170 469.000000 658.133990 2.000000
+number run-14 heat_of_cracking 340.077260 471.000000 339.809781 2.000000
+number run-14 coke 4.229399 4.870000 4.228804 0.005000
+number run-14 more 333.006127 - 333.313085 2.000000
+number run-14 coke_with_others 5.084637 4.870000 5.084670 0.005000
+number run-14 heat_of_cracking_with_more 655.326067 471.000000 655.283976 2.000000
+number run-15 heat_of_cracking 341.459596 471.000000 341.197425 2.000000
+number run-15 coke 4.337944 4.950000 4.337357 0.005000
+number run-15 more 321.422648 - 321.728833 2.000000
+number run-15 coke_with_others 5.184521 4.950000 5.184555 0.005000
+number run-15 heat_of_cracking_with_more 654.817789 471.000000 654.779654 2.000000
+number run-16 heat_of_cracking 319.978193 468.000000 319.724070 2.000000
+number run-16 coke 4.369787 5.000000 4.369214 0.005000
+number run-16 more 325.094913 - 325.388449 2.000000
+number run-16 coke_with_others 5.231632 5.000000 5.231691 0.005000
+number run-16 heat_of_cracking_with_more 636.633968 468.000000 636.606239 2.000000
+number run-17 heat_of_cracking 333.887351 488.000000 333.603638 2.000000
+number run-17 coke 4.265815 4.950000 4.265187 0.005000
+number run-17 more 362.189032 - 362.518711 2.000000
+number run-17 coke_with_others 5.105643 4.950000 5.105631 0.005000
+number run-17 heat_of_cracking_with_more 643.947963 488.000000 643.885928 2.000000
+number run-18 heat_of_cracking 348.367900 519.000000 348.064774 2.000000
+number run-18 coke 4.418158 5.150000 4.417479 0.005000
+number run-18 more 391.850554 - 392.211137 2.000000
+number run-18 coke_with_others 5.248484 5.150000 5.248415 0.005000
+number run-18 heat_of_cracking_with_more 652.668736 519.000000 652.583170 2.000000
+number run-19 heat_of_cracking 341.595111 473.000000 341.306243 2.000000
+number run-19 coke 4.472992 5.120000 4.472326 0.005000
+number run-19 more 337.951440 - 338.297084 2.000000
+number run-19 coke_with_others 5.324144 5.120000 5.324102 0.005000
+number run-19 heat_of_cracking_with_more 648.841786 473.000000 648.772585 2.000000
+number run-20 heat_of_cracking 309.616997 471.000000 309.332033 2.000000
+number run-20 coke 4.285310 4.970000 4.284678 0.005000
+number run-20 more 353.872213 - 354.196551 2.000000
+number run-20 coke_with_others 5.145510 4.970000 5.145509 0.005000
+number run-20 heat_of_cracking_with_more 624.865804 471.000000 624.806227 2.000000
+number run-21 heat_of_cracking 307.925842 451.000000 307.611424 2.000000
+number run-21 coke 4.612559 5.280000 4.611816 0.005000
+number run-21 more 347.913101 - 348.298211 2.000000
+number run-21 coke_with_others 5.465451 5.280000 5.465333 0.005000
+number run-21 heat_of_cracking_with_more 619.833099 451.000000 619.741680 2.000000
+number run-22 heat_of_cracking 323.261357 551.000000 322.952805 2.000000
+number run-22 coke 4.624146 5.520000 4.623470 0.005000
+number run-22 more 474.663654 - 475.018337 2.000000
+number run-22 coke_with_others 5.449245 5.520000 5.449257 0.005000
+number run-22 heat_of_cracking_with_more 628.529484 551.000000 628.439184 2.000000
+number run-23 heat_of_cracking 328.022156 548.000000 327.703880 2.000000
+number run-23 coke 4.430183 5.290000 4.429505 0.005000
+number run-23 more 462.006141 - 462.367592 2.000000
+number run-23 coke_with_others 5.243787 5.290000 5.243786 0.005000
+number run-23 heat_of_cracking_with_more 632.718701 548.000000 632.618269 2.000000
+number run-24 heat_of_cracking 299.688982 532.000000 299.393630 2.000000
+number run-24 coke 4.487680 5.380000 4.487028 0.005000
+number run-24 more 461.130632 - 461.464384 2.000000
+number run-24 coke_with_others 5.333643 5.380000 5.333696 0.005000
+number run-24 heat_of_cracking_with_more 614.058434 532.000000 613.987840 2.000000
+number run-25 heat_of_cracking 298.437560 513.000000 298.151834 2.000000
+number run-25 coke 4.370061 5.220000 4.369405 0.005000
+number run-25 more 426.282505 - 426.608659 2.000000
+number run-25 coke_with_others 5.256486 5.220000 5.256480 0.005000
+number run-25 heat_of_cracking_with_more 618.434884 513.000000 618.377941 2.000000
+number run-26 heat_of_cracking 330.931558 546.000000 330.612457 2.000000
+number run-26 coke 4.305546 5.150000 4.304864 0.005000
+number run-26 more 452.707172 - 453.069295 2.000000
+number run-26 coke_with_others 5.121026 5.150000 5.121024 0.005000
+number run-26 heat_of_cracking_with_more 640.816299 546.000000 640.718750 2.000000
+number run-27 heat_of_cracking 336.136232 558.000000 335.820734 2.000000
+number run-27 coke 4.333089 5.180000 4.332393 0.005000
+number run-27 more 453.726594 - 454.096402 2.000000
+number run-27 coke_with_others 5.149104 5.180000 5.149088 0.005000
+number run-27 heat_of_cracking_with_more 645.229554 558.000000 645.135041 2.000000
+number run-28 heat_of_cracking 342.988563 560.000000 342.656757 2.000000
+number run-28 coke 4.571649 5.440000 4.570895 0.005000
+number run-28 more 460.972015 - 461.369483 2.000000
+number run-28 coke_with_others 5.395171 5.440000 5.395103 0.005000
+number run-28 heat_of_cracking_with_more 647.201464 560.000000 647.087155 2.000000
+number run-29 heat_of_cracking 319.950765 566.000000 319.620956 2.000000
+number run-29 coke 4.437804 5.340000 4.437055 0.005000
+number run-29 more 473.992813 - 474.382938 2.000000
+number run-29 coke_with_others 5.269920 5.340000 5.269864 0.005000
+number run-29 heat_of_cracking_with_more 629.615667 566.000000 629.507253 2.000000
+number run-30 heat_of_cracking 321.157430 562.000000 320.822148 2.000000
+number run-30 coke 4.322025 5.240000 4.321276 0.005000
+number run-30 more 480.716578 - 481.105551 2.000000
+number run-30 coke_with_others 5.156852 5.240000 5.156798 0.005000
+number run-30 heat_of_cracking_with_more 631.921526 562.000000 631.808425 2.000000
+number run-31 heat_of_cracking 336.106635 555.000000 335.761920 2.000000
+number run-31 coke 4.221360 5.070000 4.220617 0.005000
+number run-31 more 457.228337 - 457.625502 2.000000
+number run-31 coke_with_others 5.032779 5.070000 5.032712 0.005000
+number run-31 heat_of_cracking_with_more 643.177440 555.000000 643.052265 2.000000
+number run-32 heat_of_cracking 348.196916 549.000000 347.847086 2.000000
+number run-32 coke 4.268279 5.070000 4.267521 0.005000
+number run-32 more 434.671204 - 435.079166 2.000000
+number run-32 coke_with_others 5.088280 5.070000 5.088123 0.005000
+number run-32 heat_of_cracking_with_more 652.453784 549.000000 652.321483 2.000000
+number run-33 heat_of_cracking 330.610722 560.000000 330.272989 2.000000
+number run-33 coke 4.308204 5.200000 4.307442 0.005000
+number run-33 more 472.931862 - 473.332455 2.000000
+number run-33 coke_with_others 5.132573 5.200000 5.132498 0.005000
+number run-33 heat_of_cracking_with_more 637.901365 560.000000 637.783330 2.000000
+number run-34 heat_of_cracking 350.454815 570.000000 350.108759 2.000000
+number run-34 coke 4.416880 5.300000 4.416103 0.005000
+number run-34 more 473.023739 - 473.436465 2.000000
+number run-34 coke_with_others 5.233070 5.300000 5.232974 0.005000
+number run-34 heat_of_cracking_with_more 650.710617 570.000000 650.579229 2.000000
+number run-35 heat_of_cracking 335.019342 533.000000 334.691775 2.000000
+number run-35 coke 4.124552 4.930000 4.123838 0.005000
+number run-35 more 430.946425 - 431.325799 2.000000
+number run-35 coke_with_others 4.955485 4.930000 4.955380 0.005000
+number run-35 heat_of_cracking_with_more 643.277276 533.000000 643.170098 2.000000
+number miss heat_of_cracking 37.069772 - 37.126619 0.377358
+number miss heat_of_cracking_lumps 45.510669 - 45.510669 0.377358
+number miss coke 15.596037 5.800000 15.609058 0.100000
+number miss coke_copy 4.127256 - 4.127256 0.100000
+number miss coke_with_others 2.471478 - 2.471425 0.100000
+number miss heat_of_cracking_with_more 24.259451 - 24.246312 0.377358
+number mean heat_of_cracking_with_more 644.009248 - 643.925616 2.000000
+number mean heat_of_cracking 334.217468 - 333.912350 2.000000
+number mean heat_of_cracking_printed 530.942857 - 530.942857 2.000000
+number mean heat_of_cracking_lumps 288.650014 - 288.650014 2.000000
+number mean coke 4.277703 5.063429 4.277040 0.005000
+number mean coke_printed 5.063429 - 5.063429 0.005000
+number number more 439.677555 - 439.991903 2.000000
+number number more_low 315.439020 - 315.753491 2.000000
+number number more_high 511.425901 - 511.729966 2.000000
+number second coke_printed 5.800000 - 5.800000 0.005000
+number second coke_copy 5.020000 - 5.020000 0.005000
+number second coke 4.412157 5.800000 4.411134 0.005000
+number second coke_with_more 5.432716 5.800000 5.432493 0.005000
+number second more 597.911128 - 598.310251 2.000000
+number second heat_of_cracking 185.665754 - 185.264041 2.000000
+number second heat_of_cracking_with_more 496.046149 - 495.866723 2.000000
+number if-as-judged more 439.677555 - 439.991903 2.000000
+number if-as-judged miss 2.471478 - 2.471425 0.100000
+number if-as-judged second_coke 5.432716 5.800000 5.432493 0.005000
+number if-1.5-mw-lost more 409.137142 - 409.451490 2.000000
+number if-1.5-mw-lost miss 2.431680 - 2.432189 0.100000
+number if-1.5-mw-lost second_coke 5.361827 5.800000 5.361600 0.005000
+number if-air-50-k-hotter more 490.759213 - 490.995182 2.000000
+number if-air-50-k-hotter miss 2.453396 - 2.453408 0.100000
+number if-air-50-k-hotter second_coke 5.551284 5.800000 5.550888 0.005000
+number if-steam-50-k-hotter more 448.085178 - 448.401979 2.000000
+number if-steam-50-k-hotter miss 2.446619 - 2.446579 0.100000
+number if-steam-50-k-hotter second_coke 5.452231 5.800000 5.452016 0.005000
+number if-products-0.05-denser more 477.734823 - 478.049171 2.000000
+number if-products-0.05-denser miss 2.476042 - 2.476002 0.100000
+number if-products-0.05-denser second_coke 5.521052 5.800000 5.520836 0.005000
+number if-oxygen-instead-of-air more 424.550985 - 424.929568 2.000000
+number if-oxygen-instead-of-air miss 2.754652 - 2.756854 0.100000
+number if-oxygen-instead-of-air second_coke 5.397605 5.800000 5.397529 0.005000
+number if-butenes-as-isobutene more 443.241834 - 443.556049 2.000000
+number if-butenes-as-isobutene miss 2.475568 - 2.475519 0.100000
+number if-butenes-as-isobutene second_coke 5.433578 5.800000 5.433355 0.005000
+number if-gas-as-paraffins more 711.709885 - 713.358988 2.000000
+number if-gas-as-paraffins miss 2.808176 - 2.810208 0.100000
+number if-gas-as-paraffins second_coke 5.474263 5.800000 5.473020 0.005000
+number if-gas-as-olefins more 232.327714 - 232.184975 2.000000
+number if-gas-as-olefins miss 2.262169 - 2.261626 0.100000
+number if-gas-as-olefins second_coke 5.327751 5.800000 5.327859 0.005000
+number leona feed 220.692784 - 220.692784 0.010000
+number leona feed_gravity 0.927334 - 0.927334 0.000100
+number leona coke 5.309984 - 5.309190 0.005000
+number leona shift -2.553374 - -2.553488 0.010000
+number leona duty -1049.075595 - -1049.104430 2.000000
+number leona heat_of_cracking 641.585823 - 641.293056 2.000000
+number leona gas 25.017327 - 25.017327 0.010000
+number leona gasoline 44.077751 - 44.078254 0.010000
+number leona cycle_oils 25.594171 - 25.594463 0.010000
+number leona flue_gas 80.609441 - 80.596915 0.010000
+number leona steam 7.355399 - 7.355399 0.010000
+number leona metals 0.000767 - 0.000767 0.010000
+number leona air 75.299457 - 75.287725 0.010000
+number leona flue_gas_CO2 21.659776 - 21.659751 0.010000
+number leona flue_gas_H2O 3.431623 - 3.431619 0.010000
+number leona flue_gas_SO2 0.171454 - 0.171481 0.010000
+number leona flue_gas_N2 71.914789 - 71.914792 0.010000
+number leona flue_gas_O2 2.822358 - 2.822357 0.010000
+number leona gas_C 80.073921 - 80.073831 0.010000
+number leona gas_H 17.303610 - 17.303700 0.010000
+number leona gas_S 2.622469 - 2.622469 0.010000
+number leona gasoline_H 11.841876 - 11.841810 0.010000
+number leona gasoline_S 0.166764 - 0.166763 0.010000
+number leona gasoline_N 0.000000 - 0.000000 0.010000
+number leona gasoline_C 87.991360 - 87.991428 0.010000
+number leona cycle_oils_C 88.434632 - 88.434782 0.010000
+number leona cycle_oils_H 8.446626 - 8.446512 0.010000
+number leona cycle_oils_S 3.106375 - 3.106340 0.010000
+number leona cycle_oils_N 0.012367 - 0.012367 0.010000
+number leona-gri coke 5.309984 - 5.310257 0.005000
+number leona-gri duty -1049.075595 - -1049.090330 2.000000
+number leona-gri heat_of_cracking 641.585823 - 641.609008 2.000000
+number leona-gri gas 25.017327 - 25.017327 0.010000
+number leona-gri gasoline 44.077751 - 44.077579 0.010000
+number leona-gri cycle_oils 25.594171 - 25.594071 0.010000
+number leona-gri flue_gas 80.609441 - 80.613739 0.010000
+number leona-gri air 75.299457 - 75.303482 0.010000
+verdict second_calculation fails: 261 numbers, two of them too far apart with NASA's propane: flue_gas by 0.0125, air by 0.0117 in 100 of the oil, allowed 0.01; the worst of the others, if-gas-as-paraffins more, uses 0.8246 of what is allowed
+ok
+test and_for_too_little_coke ... verdict coke fails: off by 15.6 in 100, allowed 10; 4.28 wt% on average where the plant has 5.06; a copy of the other runs off by 4.1
+ok
+test and_foretells_a_second_plants_coke ... verdict second_plant holds: 5.43 wt% where it burned 5.80, -6.3 in 100, allowed 10; the first plant's coke -13.4, without the number -23.9
+ok
+test every_atom_and_every_joule_is_accounted_for ... verdict books holds: Leona's gas oils, air and steam give up every atom and every joule
+ok
+test heats_of_formation_alone_ask_for_too_little_heat ... verdict heat_of_cracking fails: off by 37.1 in 100, allowed 15; 334 kJ/kg on average where the plant says 531; four published lumps off by 45.5
+ok
+test the_library_holds_the_fitted_number_and_the_measured_shares ... ok
+test the_unit_answers_as_the_library_does ... also open +0.391 kJ/kg between the network's streams and the balance
+ok
+test what_no_cracker_can_do_is_refused ... ok
+test what_the_number_may_be_and_what_the_cracker_makes_of_leona ... also beyond_the_law Paraffin(5): -164 kJ/kg
+also beyond_the_law Paraffin(6): -177 kJ/kg
+also beyond_the_law Paraffin(7): -186 kJ/kg
+also beyond_the_law Paraffin(8): -193 kJ/kg
+also beyond_the_law Paraffin(9): -199 kJ/kg
+also beyond_the_law Paraffin(10): -203 kJ/kg
+also beyond_the_law Naphthene(6): -263 kJ/kg
+also beyond_the_law Naphthene(7): -372 kJ/kg
+also beyond_the_law Naphthene(8): -356 kJ/kg
+also beyond_the_law Naphthene(9): -344 kJ/kg
+also beyond_the_law Naphthene(10): -334 kJ/kg
+also beyond_the_law Aromatic(6): +501 kJ/kg
+also beyond_the_law Aromatic(7): +269 kJ/kg
+also beyond_the_law Aromatic(8): +201 kJ/kg
+also beyond_the_law Aromatic(9): +149 kJ/kg
+also beyond_the_law Aromatic(10): +108 kJ/kg
+also second_plant day 1: 5.9 wt% printed, 5.43 foretold, -7.9 in 100
+also second_plant day 2: 6.0 wt% printed, 5.43 foretold, -9.5 in 100
+also second_plant day 3: 6.3 wt% printed, 5.43 foretold, -13.8 in 100
+also second_plant day 4: 4.8 wt% printed, 5.43 foretold, +13.2 in 100
+also second_plant day 5: 6.2 wt% printed, 5.43 foretold, -12.4 in 100
+also second_plant day 6: 5.6 wt% printed, 5.43 foretold, -3.0 in 100
+also heat_of_cracking with the number 644 kJ/kg on average where the plant says 531, 24.3 in 100 off
+also other_constants warming and boiling a kilogram of oil takes 822 kJ here and 895 by the older card, its coke gives 1959 here and 1932 by the older card
+also catalyst_to_oil in Burgas: 8.78 on average where the plant says 8.57, 3.9 in 100 apart run by run
+also leona 8.66 kg of catalyst for a kilogram of oil with a bed of 698 °C
+also leona 220.69 t/h of both gas oils, gravity 0.9273: coke 5.31 wt%, 11.72 t/h; 4.25 wt% without the number; heat of cracking 642 kJ/kg
+also leona gas 55.2114 t/h, 25.02 wt% of the oil: hydrogen 17.30, sulfur 2.622, nitrogen 0.0000 wt%
+also leona gasoline 97.2764 t/h, 44.08 wt% of the oil: hydrogen 11.84, sulfur 0.167, nitrogen 0.0000 wt%
+also leona cycle_oils 56.4845 t/h, 25.59 wt% of the oil: hydrogen 8.45, sulfur 3.106, nitrogen 0.0124 wt%
+also leona flue_gas 177.8992 t/h, 80.61 wt% of the oil: hydrogen 0.38, sulfur 0.086, nitrogen 71.9148 wt%
+also leona condensed_steam 16.2328 t/h, 7.36 wt% of the oil: hydrogen 11.19, sulfur 0.000, nitrogen 0.0000 wt%
+also leona metals 0.0017 t/h, 0.00 wt% of the oil: hydrogen 0.00, sulfur 0.000, nitrogen 0.0000 wt%
+also leona chimney 305 kg/h of sulfur dioxide, 39 t/h of carbon dioxide, 166 t/h of air
+also leona gives 64.3 MW when its products are cooled, liquids hold -2.55 wt% of hydrogen beside oils of their densities
+ok
+test with_one_number_the_balance_follows_the_months ... verdict follows holds: off by 2.47 in 100 with the number of the other runs, allowed 5; a copy of the other runs off by 4.13
+ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+

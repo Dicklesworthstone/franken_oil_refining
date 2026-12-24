@@ -1,0 +1,269 @@
+{"ts": "2026-12-24T20:16:53+00:00", "step": 1, "check": "second", "ok": true, "seconds": 2.0}
+{"ts": "2026-12-24T20:17:01+00:00", "step": 2, "check": "test", "ok": true, "seconds": 7.9}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-1", "quantity": "heat_of_cracking", "foretold": 376.552537, "measured": 598.0, "second": 376.177399, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-1", "quantity": "coke", "foretold": 4.198451, "measured": 5.02, "second": 4.197675, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-1", "quantity": "more", "foretold": null, "measured": null, "follows": 473.200743, "second": 473.644517, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-1", "quantity": "coke_with_others", "foretold": 4.957453, "measured": 5.02, "second": 4.957309, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-1", "quantity": "heat_of_cracking_with_more", "foretold": 670.608885, "measured": 598.0, "second": 670.443984, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-2", "quantity": "heat_of_cracking", "foretold": 328.210001, "measured": 526.0, "second": 327.917799, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-2", "quantity": "coke", "foretold": 4.05353, "measured": 4.8, "second": 4.052921, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-2", "quantity": "more", "foretold": null, "measured": null, "follows": 401.530128, "second": 401.855124, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-2", "quantity": "coke_with_others", "foretold": 4.880036, "measured": 4.8, "second": 4.880033, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-2", "quantity": "heat_of_cracking_with_more", "foretold": 642.007872, "measured": 526.0, "second": 641.940021, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-3", "quantity": "heat_of_cracking", "foretold": 336.49571, "measured": 567.0, "second": 336.178101, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-3", "quantity": "coke", "foretold": 4.075623, "measured": 4.93, "second": 4.074953, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-3", "quantity": "more", "foretold": null, "measured": null, "follows": 461.605201, "second": 461.963662, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-3", "quantity": "coke_with_others", "foretold": 4.884781, "measured": 4.93, "second": 4.884786, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-3", "quantity": "heat_of_cracking_with_more", "foretold": 645.41316, "measured": 567.0, "second": 645.316412, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-4", "quantity": "heat_of_cracking", "foretold": 350.838434, "measured": 565.0, "second": 350.532008, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-4", "quantity": "coke", "foretold": 4.121046, "measured": 4.95, "second": 4.120428, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-4", "quantity": "more", "foretold": null, "measured": null, "follows": 449.486331, "second": 449.818325, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-4", "quantity": "coke_with_others", "foretold": 4.927294, "measured": 4.95, "second": 4.927348, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-4", "quantity": "heat_of_cracking_with_more", "foretold": 657.865271, "measured": 565.0, "second": 657.778353, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-5", "quantity": "heat_of_cracking", "foretold": 342.064063, "measured": 607.0, "second": 341.770121, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-5", "quantity": "coke", "foretold": 4.09583, "measured": 5.05, "second": 4.095256, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-5", "quantity": "more", "foretold": null, "measured": null, "follows": 511.425901, "second": 511.729966, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-5", "quantity": "coke_with_others", "foretold": 4.911469, "measured": 5.05, "second": 4.911574, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-5", "quantity": "heat_of_cracking_with_more", "foretold": 648.69519, "measured": 607.0, "second": 648.620474, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-6", "quantity": "heat_of_cracking", "foretold": 326.273425, "measured": 560.0, "second": 325.983746, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-6", "quantity": "coke", "foretold": 3.996274, "measured": 4.85, "second": 3.99571, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-6", "quantity": "more", "foretold": null, "measured": null, "follows": 457.354964, "second": 457.654244, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-6", "quantity": "coke_with_others", "foretold": 4.81233, "measured": 4.85, "second": 4.812445, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-6", "quantity": "heat_of_cracking_with_more", "foretold": 639.763522, "measured": 560.0, "second": 639.697973, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-7", "quantity": "heat_of_cracking", "foretold": 352.332868, "measured": 578.0, "second": 352.040387, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-7", "quantity": "coke", "foretold": 4.108325, "measured": 4.94, "second": 4.107733, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-7", "quantity": "more", "foretold": null, "measured": null, "follows": 455.01641, "second": 455.337601, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-7", "quantity": "coke_with_others", "foretold": 4.907389, "measured": 4.94, "second": 4.907461, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-7", "quantity": "heat_of_cracking_with_more", "foretold": 659.623511, "measured": 578.0, "second": 659.550728, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-8", "quantity": "heat_of_cracking", "foretold": 342.618373, "measured": 561.0, "second": 342.323833, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-8", "quantity": "coke", "foretold": 4.074176, "measured": 4.87, "second": 4.073586, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-8", "quantity": "more", "foretold": null, "measured": null, "follows": 430.608813, "second": 430.925202, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-8", "quantity": "coke_with_others", "foretold": 4.895824, "measured": 4.87, "second": 4.895837, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-8", "quantity": "heat_of_cracking_with_more", "foretold": 654.261824, "measured": 561.0, "second": 654.190094, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-9", "quantity": "heat_of_cracking", "foretold": 341.619576, "measured": 566.0, "second": 341.33014, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-9", "quantity": "coke", "foretold": 4.113432, "measured": 4.93, "second": 4.112843, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-9", "quantity": "more", "foretold": null, "measured": null, "follows": 439.677555, "second": 439.991903, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-9", "quantity": "coke_with_others", "foretold": 4.93446, "measured": 4.93, "second": 4.934563, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-9", "quantity": "heat_of_cracking_with_more", "foretold": 653.834607, "measured": 566.0, "second": 653.76839, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-10", "quantity": "heat_of_cracking", "foretold": 331.402482, "measured": 517.0, "second": 331.125858, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-10", "quantity": "coke", "foretold": 4.254955, "measured": 4.98, "second": 4.254364, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-10", "quantity": "more", "foretold": null, "measured": null, "follows": 378.644648, "second": 378.95087, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-10", "quantity": "coke_with_others", "foretold": 5.106259, "measured": 4.98, "second": 5.106293, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-10", "quantity": "heat_of_cracking_with_more", "foretold": 646.255579, "measured": 517.0, "second": 646.20406, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-11", "quantity": "heat_of_cracking", "foretold": 336.082886, "measured": 470.0, "second": 335.770026, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-11", "quantity": "coke", "foretold": 4.09045, "measured": 4.72, "second": 4.089743, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-11", "quantity": "more", "foretold": null, "measured": null, "follows": 337.537284, "second": 337.914127, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-11", "quantity": "coke_with_others", "foretold": 4.919652, "measured": 4.72, "second": 4.919553, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-11", "quantity": "heat_of_cracking_with_more", "foretold": 647.990144, "measured": 470.0, "second": 647.900282, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-12", "quantity": "heat_of_cracking", "foretold": 347.54947, "measured": 484.0, "second": 347.287876, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-12", "quantity": "coke", "foretold": 4.201871, "measured": 4.84, "second": 4.201287, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-12", "quantity": "more", "foretold": null, "measured": null, "follows": 337.912857, "second": 338.219952, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-12", "quantity": "coke_with_others", "foretold": 5.041438, "measured": 4.84, "second": 5.04147, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-12", "quantity": "heat_of_cracking_with_more", "foretold": 662.842244, "measured": 484.0, "second": 662.806069, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-13", "quantity": "heat_of_cracking", "foretold": 341.700266, "measured": 469.0, "second": 341.427819, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-13", "quantity": "coke", "foretold": 4.122217, "measured": 4.72, "second": 4.121617, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-13", "quantity": "more", "foretold": null, "measured": null, "follows": 315.43902, "second": 315.753491, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-13", "quantity": "coke_with_others", "foretold": 4.964737, "measured": 4.72, "second": 4.964755, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-13", "quantity": "heat_of_cracking_with_more", "foretold": 658.18017, "measured": 469.0, "second": 658.13399, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-14", "quantity": "heat_of_cracking", "foretold": 340.07726, "measured": 471.0, "second": 339.809781, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-14", "quantity": "coke", "foretold": 4.229399, "measured": 4.87, "second": 4.228804, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-14", "quantity": "more", "foretold": null, "measured": null, "follows": 333.006127, "second": 333.313085, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-14", "quantity": "coke_with_others", "foretold": 5.084637, "measured": 4.87, "second": 5.08467, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-14", "quantity": "heat_of_cracking_with_more", "foretold": 655.326067, "measured": 471.0, "second": 655.283976, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-15", "quantity": "heat_of_cracking", "foretold": 341.459596, "measured": 471.0, "second": 341.197425, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-15", "quantity": "coke", "foretold": 4.337944, "measured": 4.95, "second": 4.337357, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-15", "quantity": "more", "foretold": null, "measured": null, "follows": 321.422648, "second": 321.728833, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-15", "quantity": "coke_with_others", "foretold": 5.184521, "measured": 4.95, "second": 5.184555, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-15", "quantity": "heat_of_cracking_with_more", "foretold": 654.817789, "measured": 471.0, "second": 654.779654, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-16", "quantity": "heat_of_cracking", "foretold": 319.978193, "measured": 468.0, "second": 319.72407, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-16", "quantity": "coke", "foretold": 4.369787, "measured": 5.0, "second": 4.369214, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-16", "quantity": "more", "foretold": null, "measured": null, "follows": 325.094913, "second": 325.388449, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-16", "quantity": "coke_with_others", "foretold": 5.231632, "measured": 5.0, "second": 5.231691, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-16", "quantity": "heat_of_cracking_with_more", "foretold": 636.633968, "measured": 468.0, "second": 636.606239, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-17", "quantity": "heat_of_cracking", "foretold": 333.887351, "measured": 488.0, "second": 333.603638, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-17", "quantity": "coke", "foretold": 4.265815, "measured": 4.95, "second": 4.265187, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-17", "quantity": "more", "foretold": null, "measured": null, "follows": 362.189032, "second": 362.518711, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-17", "quantity": "coke_with_others", "foretold": 5.105643, "measured": 4.95, "second": 5.105631, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-17", "quantity": "heat_of_cracking_with_more", "foretold": 643.947963, "measured": 488.0, "second": 643.885928, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-18", "quantity": "heat_of_cracking", "foretold": 348.3679, "measured": 519.0, "second": 348.064774, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-18", "quantity": "coke", "foretold": 4.418158, "measured": 5.15, "second": 4.417479, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-18", "quantity": "more", "foretold": null, "measured": null, "follows": 391.850554, "second": 392.211137, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-18", "quantity": "coke_with_others", "foretold": 5.248484, "measured": 5.15, "second": 5.248415, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-18", "quantity": "heat_of_cracking_with_more", "foretold": 652.668736, "measured": 519.0, "second": 652.58317, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-19", "quantity": "heat_of_cracking", "foretold": 341.595111, "measured": 473.0, "second": 341.306243, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-19", "quantity": "coke", "foretold": 4.472992, "measured": 5.12, "second": 4.472326, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-19", "quantity": "more", "foretold": null, "measured": null, "follows": 337.95144, "second": 338.297084, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-19", "quantity": "coke_with_others", "foretold": 5.324144, "measured": 5.12, "second": 5.324102, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-19", "quantity": "heat_of_cracking_with_more", "foretold": 648.841786, "measured": 473.0, "second": 648.772585, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-20", "quantity": "heat_of_cracking", "foretold": 309.616997, "measured": 471.0, "second": 309.332033, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-20", "quantity": "coke", "foretold": 4.28531, "measured": 4.97, "second": 4.284678, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-20", "quantity": "more", "foretold": null, "measured": null, "follows": 353.872213, "second": 354.196551, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-20", "quantity": "coke_with_others", "foretold": 5.14551, "measured": 4.97, "second": 5.145509, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-20", "quantity": "heat_of_cracking_with_more", "foretold": 624.865804, "measured": 471.0, "second": 624.806227, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-21", "quantity": "heat_of_cracking", "foretold": 307.925842, "measured": 451.0, "second": 307.611424, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-21", "quantity": "coke", "foretold": 4.612559, "measured": 5.28, "second": 4.611816, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-21", "quantity": "more", "foretold": null, "measured": null, "follows": 347.913101, "second": 348.298211, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-21", "quantity": "coke_with_others", "foretold": 5.465451, "measured": 5.28, "second": 5.465333, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-21", "quantity": "heat_of_cracking_with_more", "foretold": 619.833099, "measured": 451.0, "second": 619.74168, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-22", "quantity": "heat_of_cracking", "foretold": 323.261357, "measured": 551.0, "second": 322.952805, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-22", "quantity": "coke", "foretold": 4.624146, "measured": 5.52, "second": 4.62347, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-22", "quantity": "more", "foretold": null, "measured": null, "follows": 474.663654, "second": 475.018337, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-22", "quantity": "coke_with_others", "foretold": 5.449245, "measured": 5.52, "second": 5.449257, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-22", "quantity": "heat_of_cracking_with_more", "foretold": 628.529484, "measured": 551.0, "second": 628.439184, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-23", "quantity": "heat_of_cracking", "foretold": 328.022156, "measured": 548.0, "second": 327.70388, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-23", "quantity": "coke", "foretold": 4.430183, "measured": 5.29, "second": 4.429505, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-23", "quantity": "more", "foretold": null, "measured": null, "follows": 462.006141, "second": 462.367592, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-23", "quantity": "coke_with_others", "foretold": 5.243787, "measured": 5.29, "second": 5.243786, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-23", "quantity": "heat_of_cracking_with_more", "foretold": 632.718701, "measured": 548.0, "second": 632.618269, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-24", "quantity": "heat_of_cracking", "foretold": 299.688982, "measured": 532.0, "second": 299.39363, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-24", "quantity": "coke", "foretold": 4.48768, "measured": 5.38, "second": 4.487028, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-24", "quantity": "more", "foretold": null, "measured": null, "follows": 461.130632, "second": 461.464384, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-24", "quantity": "coke_with_others", "foretold": 5.333643, "measured": 5.38, "second": 5.333696, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-24", "quantity": "heat_of_cracking_with_more", "foretold": 614.058434, "measured": 532.0, "second": 613.98784, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-25", "quantity": "heat_of_cracking", "foretold": 298.43756, "measured": 513.0, "second": 298.151834, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-25", "quantity": "coke", "foretold": 4.370061, "measured": 5.22, "second": 4.369405, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-25", "quantity": "more", "foretold": null, "measured": null, "follows": 426.282505, "second": 426.608659, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-25", "quantity": "coke_with_others", "foretold": 5.256486, "measured": 5.22, "second": 5.25648, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-25", "quantity": "heat_of_cracking_with_more", "foretold": 618.434884, "measured": 513.0, "second": 618.377941, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-26", "quantity": "heat_of_cracking", "foretold": 330.931558, "measured": 546.0, "second": 330.612457, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-26", "quantity": "coke", "foretold": 4.305546, "measured": 5.15, "second": 4.304864, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-26", "quantity": "more", "foretold": null, "measured": null, "follows": 452.707172, "second": 453.069295, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-26", "quantity": "coke_with_others", "foretold": 5.121026, "measured": 5.15, "second": 5.121024, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-26", "quantity": "heat_of_cracking_with_more", "foretold": 640.816299, "measured": 546.0, "second": 640.71875, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-27", "quantity": "heat_of_cracking", "foretold": 336.136232, "measured": 558.0, "second": 335.820734, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-27", "quantity": "coke", "foretold": 4.333089, "measured": 5.18, "second": 4.332393, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-27", "quantity": "more", "foretold": null, "measured": null, "follows": 453.726594, "second": 454.096402, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-27", "quantity": "coke_with_others", "foretold": 5.149104, "measured": 5.18, "second": 5.149088, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-27", "quantity": "heat_of_cracking_with_more", "foretold": 645.229554, "measured": 558.0, "second": 645.135041, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-28", "quantity": "heat_of_cracking", "foretold": 342.988563, "measured": 560.0, "second": 342.656757, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-28", "quantity": "coke", "foretold": 4.571649, "measured": 5.44, "second": 4.570895, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-28", "quantity": "more", "foretold": null, "measured": null, "follows": 460.972015, "second": 461.369483, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-28", "quantity": "coke_with_others", "foretold": 5.395171, "measured": 5.44, "second": 5.395103, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-28", "quantity": "heat_of_cracking_with_more", "foretold": 647.201464, "measured": 560.0, "second": 647.087155, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-29", "quantity": "heat_of_cracking", "foretold": 319.950765, "measured": 566.0, "second": 319.620956, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-29", "quantity": "coke", "foretold": 4.437804, "measured": 5.34, "second": 4.437055, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-29", "quantity": "more", "foretold": null, "measured": null, "follows": 473.992813, "second": 474.382938, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-29", "quantity": "coke_with_others", "foretold": 5.26992, "measured": 5.34, "second": 5.269864, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-29", "quantity": "heat_of_cracking_with_more", "foretold": 629.615667, "measured": 566.0, "second": 629.507253, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-30", "quantity": "heat_of_cracking", "foretold": 321.15743, "measured": 562.0, "second": 320.822148, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-30", "quantity": "coke", "foretold": 4.322025, "measured": 5.24, "second": 4.321276, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-30", "quantity": "more", "foretold": null, "measured": null, "follows": 480.716578, "second": 481.105551, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-30", "quantity": "coke_with_others", "foretold": 5.156852, "measured": 5.24, "second": 5.156798, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-30", "quantity": "heat_of_cracking_with_more", "foretold": 631.921526, "measured": 562.0, "second": 631.808425, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-31", "quantity": "heat_of_cracking", "foretold": 336.106635, "measured": 555.0, "second": 335.76192, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-31", "quantity": "coke", "foretold": 4.22136, "measured": 5.07, "second": 4.220617, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-31", "quantity": "more", "foretold": null, "measured": null, "follows": 457.228337, "second": 457.625502, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-31", "quantity": "coke_with_others", "foretold": 5.032779, "measured": 5.07, "second": 5.032712, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-31", "quantity": "heat_of_cracking_with_more", "foretold": 643.17744, "measured": 555.0, "second": 643.052265, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-32", "quantity": "heat_of_cracking", "foretold": 348.196916, "measured": 549.0, "second": 347.847086, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-32", "quantity": "coke", "foretold": 4.268279, "measured": 5.07, "second": 4.267521, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-32", "quantity": "more", "foretold": null, "measured": null, "follows": 434.671204, "second": 435.079166, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-32", "quantity": "coke_with_others", "foretold": 5.08828, "measured": 5.07, "second": 5.088123, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-32", "quantity": "heat_of_cracking_with_more", "foretold": 652.453784, "measured": 549.0, "second": 652.321483, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-33", "quantity": "heat_of_cracking", "foretold": 330.610722, "measured": 560.0, "second": 330.272989, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-33", "quantity": "coke", "foretold": 4.308204, "measured": 5.2, "second": 4.307442, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-33", "quantity": "more", "foretold": null, "measured": null, "follows": 472.931862, "second": 473.332455, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-33", "quantity": "coke_with_others", "foretold": 5.132573, "measured": 5.2, "second": 5.132498, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-33", "quantity": "heat_of_cracking_with_more", "foretold": 637.901365, "measured": 560.0, "second": 637.78333, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-34", "quantity": "heat_of_cracking", "foretold": 350.454815, "measured": 570.0, "second": 350.108759, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-34", "quantity": "coke", "foretold": 4.41688, "measured": 5.3, "second": 4.416103, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-34", "quantity": "more", "foretold": null, "measured": null, "follows": 473.023739, "second": 473.436465, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-34", "quantity": "coke_with_others", "foretold": 5.23307, "measured": 5.3, "second": 5.232974, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-34", "quantity": "heat_of_cracking_with_more", "foretold": 650.710617, "measured": 570.0, "second": 650.579229, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-35", "quantity": "heat_of_cracking", "foretold": 335.019342, "measured": 533.0, "second": 334.691775, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-35", "quantity": "coke", "foretold": 4.124552, "measured": 4.93, "second": 4.123838, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-35", "quantity": "more", "foretold": null, "measured": null, "follows": 430.946425, "second": 431.325799, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-35", "quantity": "coke_with_others", "foretold": 4.955485, "measured": 4.93, "second": 4.95538, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "run-35", "quantity": "heat_of_cracking_with_more", "foretold": 643.277276, "measured": 533.0, "second": 643.170098, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "miss", "quantity": "heat_of_cracking", "foretold": null, "measured": null, "follows": 37.069772, "second": 37.126619, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "miss", "quantity": "heat_of_cracking_lumps", "foretold": null, "measured": null, "follows": 45.510669, "second": 45.510669, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "miss", "quantity": "coke", "foretold": null, "measured": 5.8, "follows": 15.596037, "second": 15.609058, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "miss", "quantity": "coke_copy", "foretold": null, "measured": null, "follows": 4.127256, "second": 4.127256, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "miss", "quantity": "coke_with_others", "foretold": null, "measured": null, "follows": 2.471478, "second": 2.471425, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "miss", "quantity": "heat_of_cracking_with_more", "foretold": null, "measured": null, "follows": 24.259451, "second": 24.246312, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "mean", "quantity": "heat_of_cracking_with_more", "foretold": null, "measured": null, "follows": 644.009248, "second": 643.925616, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "mean", "quantity": "heat_of_cracking", "foretold": null, "measured": null, "follows": 334.217468, "second": 333.91235, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "mean", "quantity": "heat_of_cracking_printed", "foretold": null, "measured": null, "follows": 530.942857, "second": 530.942857, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "mean", "quantity": "heat_of_cracking_lumps", "foretold": null, "measured": null, "follows": 288.650014, "second": 288.650014, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "mean", "quantity": "coke", "foretold": null, "measured": 5.063429, "follows": 4.277703, "second": 4.27704, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "mean", "quantity": "coke_printed", "foretold": null, "measured": null, "follows": 5.063429, "second": 5.063429, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "number", "quantity": "more", "foretold": null, "measured": null, "follows": 439.677555, "second": 439.991903, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "number", "quantity": "more_low", "foretold": null, "measured": null, "follows": 315.43902, "second": 315.753491, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "number", "quantity": "more_high", "foretold": null, "measured": null, "follows": 511.425901, "second": 511.729966, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "coke_printed", "foretold": null, "measured": null, "follows": 5.8, "second": 5.8, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "coke_copy", "foretold": null, "measured": null, "follows": 5.02, "second": 5.02, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "coke", "foretold": 4.412157, "measured": 5.8, "second": 4.411134, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "coke_with_more", "foretold": 5.432716, "measured": 5.8, "second": 5.432493, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "more", "foretold": null, "measured": null, "follows": 597.911128, "second": 598.310251, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "heat_of_cracking", "foretold": 185.665754, "measured": null, "second": 185.264041, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "second", "quantity": "heat_of_cracking_with_more", "foretold": 496.046149, "measured": null, "second": 495.866723, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-as-judged", "quantity": "more", "foretold": null, "measured": null, "follows": 439.677555, "second": 439.991903, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-as-judged", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.471478, "second": 2.471425, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-as-judged", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.432716, "second": 5.432493, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-1.5-mw-lost", "quantity": "more", "foretold": null, "measured": null, "follows": 409.137142, "second": 409.45149, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-1.5-mw-lost", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.43168, "second": 2.432189, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-1.5-mw-lost", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.361827, "second": 5.3616, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-air-50-k-hotter", "quantity": "more", "foretold": null, "measured": null, "follows": 490.759213, "second": 490.995182, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-air-50-k-hotter", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.453396, "second": 2.453408, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-air-50-k-hotter", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.551284, "second": 5.550888, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-steam-50-k-hotter", "quantity": "more", "foretold": null, "measured": null, "follows": 448.085178, "second": 448.401979, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-steam-50-k-hotter", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.446619, "second": 2.446579, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-steam-50-k-hotter", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.452231, "second": 5.452016, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-products-0.05-denser", "quantity": "more", "foretold": null, "measured": null, "follows": 477.734823, "second": 478.049171, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-products-0.05-denser", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.476042, "second": 2.476002, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-products-0.05-denser", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.521052, "second": 5.520836, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-oxygen-instead-of-air", "quantity": "more", "foretold": null, "measured": null, "follows": 424.550985, "second": 424.929568, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-oxygen-instead-of-air", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.754652, "second": 2.756854, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-oxygen-instead-of-air", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.397605, "second": 5.397529, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-butenes-as-isobutene", "quantity": "more", "foretold": null, "measured": null, "follows": 443.241834, "second": 443.556049, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-butenes-as-isobutene", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.475568, "second": 2.475519, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-butenes-as-isobutene", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.433578, "second": 5.433355, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-gas-as-paraffins", "quantity": "more", "foretold": null, "measured": null, "follows": 711.709885, "second": 713.358988, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-gas-as-paraffins", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.808176, "second": 2.810208, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-gas-as-paraffins", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.474263, "second": 5.47302, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-gas-as-olefins", "quantity": "more", "foretold": null, "measured": null, "follows": 232.327714, "second": 232.184975, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-gas-as-olefins", "quantity": "miss", "foretold": null, "measured": null, "follows": 2.262169, "second": 2.261626, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "if-gas-as-olefins", "quantity": "second_coke", "foretold": null, "measured": 5.8, "follows": 5.327751, "second": 5.327859, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "feed", "foretold": 220.692784, "measured": null, "second": 220.692784, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "feed_gravity", "foretold": 0.927334, "measured": null, "second": 0.927334, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "coke", "foretold": 5.309984, "measured": null, "second": 5.30919, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "shift", "foretold": -2.553374, "measured": null, "second": -2.553488, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "duty", "foretold": -1049.075595, "measured": null, "second": -1049.10443, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "heat_of_cracking", "foretold": 641.585823, "measured": null, "second": 641.293056, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gas", "foretold": 25.017327, "measured": null, "second": 25.017327, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gasoline", "foretold": 44.077751, "measured": null, "second": 44.078254, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "cycle_oils", "foretold": 25.594171, "measured": null, "second": 25.594463, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "flue_gas", "foretold": 80.609441, "measured": null, "second": 80.596915, "ok": false}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "steam", "foretold": 7.355399, "measured": null, "second": 7.355399, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "metals", "foretold": 0.000767, "measured": null, "second": 0.000767, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "air", "foretold": 75.299457, "measured": null, "second": 75.287725, "ok": false}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "flue_gas_CO2", "foretold": 21.659776, "measured": null, "second": 21.659751, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "flue_gas_H2O", "foretold": 3.431623, "measured": null, "second": 3.431619, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "flue_gas_SO2", "foretold": 0.171454, "measured": null, "second": 0.171481, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "flue_gas_N2", "foretold": 71.914789, "measured": null, "second": 71.914792, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "flue_gas_O2", "foretold": 2.822358, "measured": null, "second": 2.822357, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gas_C", "foretold": 80.073921, "measured": null, "second": 80.073831, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gas_H", "foretold": 17.30361, "measured": null, "second": 17.3037, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gas_S", "foretold": 2.622469, "measured": null, "second": 2.622469, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gasoline_H", "foretold": 11.841876, "measured": null, "second": 11.84181, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gasoline_S", "foretold": 0.166764, "measured": null, "second": 0.166763, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gasoline_N", "foretold": 0.0, "measured": null, "second": 0.0, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "gasoline_C", "foretold": 87.99136, "measured": null, "second": 87.991428, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "cycle_oils_C", "foretold": 88.434632, "measured": null, "second": 88.434782, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "cycle_oils_H", "foretold": 8.446626, "measured": null, "second": 8.446512, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "cycle_oils_S", "foretold": 3.106375, "measured": null, "second": 3.10634, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona", "quantity": "cycle_oils_N", "foretold": 0.012367, "measured": null, "second": 0.012367, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "coke", "foretold": 5.309984, "measured": null, "second": 5.310257, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "duty", "foretold": -1049.075595, "measured": null, "second": -1049.09033, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "heat_of_cracking", "foretold": 641.585823, "measured": null, "second": 641.609008, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "gas", "foretold": 25.017327, "measured": null, "second": 25.017327, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "gasoline", "foretold": 44.077751, "measured": null, "second": 44.077579, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "cycle_oils", "foretold": 25.594171, "measured": null, "second": 25.594071, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "flue_gas", "foretold": 80.609441, "measured": null, "second": 80.613739, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "case": "leona-gri", "quantity": "air", "foretold": 75.299457, "measured": null, "second": 75.303482, "ok": true}
+{"ts": "2026-12-24T20:17:01+00:00", "verdict": "second_calculation", "text": "fails: 261 numbers, two of them too far apart with NASA's propane: flue_gas by 0.0125, air by 0.0117 in 100 of the oil, allowed 0.01; the worst of the others, if-gas-as-paraffins more, uses 0.8246 of what is allowed"}
+{"ts": "2026-12-24T20:17:01+00:00", "verdict": "coke", "text": "fails: off by 15.6 in 100, allowed 10; 4.28 wt% on average where the plant has 5.06; a copy of the other runs off by 4.1"}
+{"ts": "2026-12-24T20:17:01+00:00", "verdict": "second_plant", "text": "holds: 5.43 wt% where it burned 5.80, -6.3 in 100, allowed 10; the first plant's coke -13.4, without the number -23.9"}
+{"ts": "2026-12-24T20:17:01+00:00", "verdict": "books", "text": "holds: Leona's gas oils, air and steam give up every atom and every joule"}
+{"ts": "2026-12-24T20:17:01+00:00", "verdict": "heat_of_cracking", "text": "fails: off by 37.1 in 100, allowed 15; 334 kJ/kg on average where the plant says 531; four published lumps off by 45.5"}
+{"ts": "2026-12-24T20:17:01+00:00", "verdict": "follows", "text": "holds: off by 2.47 in 100 with the number of the other runs, allowed 5; a copy of the other runs off by 4.13"}

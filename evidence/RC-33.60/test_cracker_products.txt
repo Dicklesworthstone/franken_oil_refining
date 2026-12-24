@@ -1,0 +1,76 @@
+# command: cargo test -p forl-flowsheet --test cracker_products
+# revision: 2a3c95447db10533b77ae11b2a18c922f7d2060a; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.77s
+     Running tests/cracker_products.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/6d8b3a4336b5d0c3/out/cracker_products-6d8b3a4336b5d0c3)
+
+running 8 tests
+test a_second_calculation_finds_the_same ... number bed sulfur_in_coke 3.25000 - 3.25000 0.01
+number bed sulfur_in_liquid 32.28571 - 32.28571 0.01
+number bed sulfur_in_hydrogen_sulfide 64.46429 - 64.46429 0.01
+number bed nitrogen_in_liquid 20.22857 - 20.22857 0.01
+number plant sulfur_in_hydrogen_sulfide 65.28841 - 65.28841 0.01
+number plant sulfur_found 119.78499 - 119.78499 0.01
+number law sulfur_in_gasoline 4.61200 4 4.61245 0.01
+number law sulfur_in_cycle_oil 49.88400 46 49.88414 0.01
+number law sulfur_in_coke 3.25000 5 3.25000 0.01
+number law sulfur_in_hydrogen_sulfide 42.25400 45 42.25342 0.01
+number law light_cycle_oil_sulfur 162.50000 306 162.50000 0.01
+number law heavy_cycle_oil_sulfur 350.00000 195 350.00000 0.01
+number law nitrogen_in_coke 98.13000 - 98.13301 0.01
+number law coke_hydrogen 6.10000 - 6.10000 0.01
+number gas c0h2 10.77000 - 10.77122 0.01
+number gas c1h4 9.84000 - 9.84193 0.01
+number gas c2h6 4.73000 - 4.73089 0.01
+number gas c2h4 4.77000 - 4.77313 0.01
+number gas c3h8 9.42000 - 9.41623 0.01
+number gas c3h6 28.98000 - 28.97903 0.01
+number gas c4h10 15.87000 - 15.87358 0.01
+number gas c4h8 15.45000 - 15.44504 0.01
+number gas c5h10 0.17000 - 0.16896 0.01
+number gas hydrogen 16.61807 - 16.61836 0.01
+number us-7591939-raw conversion 76.49805 78.3 76.49805 0.01
+number us-7591939-hydrotreated-1 conversion 77.09763 86.6 77.09763 0.01
+number us-7591939-hydrotreated-2 conversion 77.09763 86.3 77.09763 0.01
+number us-7591939-hydrotreated-3 conversion 77.09763 87.9 77.09763 0.01
+number us-7591939-tar-sands conversion 74.76886 82.4 74.76886 0.01
+number us-7591939-hydrocracker-bottoms conversion 76.62077 86.1 76.62077 0.01
+number niper-658-1 liquid_hydrogen 11.99181 12.43 11.99174 0.01
+number niper-658-4 liquid_hydrogen 11.48533 11.33 11.48528 0.01
+number niper-658-6 liquid_hydrogen 11.30325 11.65 11.30320 0.01
+number miss conversion 7.58934 - 7.58934 0.01
+number miss conversion_rival 7.78075 - 7.78075 0.01
+number miss conversion_absolute 8.59270 - 8.59270 0.01
+number miss sulfur 2.55260 - 2.55283 0.01
+number miss sulfur_without_coke 2.76891 - 2.76919 0.01
+number miss sulfur_of_three 3.20505 - 3.20549 0.01
+number miss sulfur_of_three_rival 15.22845 - 15.22845 0.01
+number miss light_cycle_oil_sulfur -46.89542 - -46.89542 0.01
+number miss heavy_cycle_oil_sulfur 79.48718 - 79.48718 0.01
+number miss sulfur_in_gasoline -52.45361 - -52.44901 0.01
+number miss hydrogen 0.33485 - 0.33489 0.01
+number miss hydrogen_rival 0.51173 - 0.51173 0.01
+number leona conversion 72.53636 - 72.53636 0.01
+verdict second_calculation holds: 46 numbers, at most 0.00496 apart; allowed 0.01
+ok
+test every_element_is_somewhere ... ok
+test gas_and_coke_leave_the_liquids_their_hydrogen ... verdict hydrogen holds: three liquids off by 0.33 wt%, allowed 0.4; the feed's own hydrogen 0.51
+ok
+test no_single_liquid_holds_what_the_plants_sheet_says ... verdict single_liquids fails: Petro-Canada's light cycle oil -46.9%, heavy cycle oil 79.49%, gasoline -52.45%, allowed 30% each
+also raw: 7182 ppm of sulfur, 9.7 in 100 of it in gasoline, light cycle oil 306 and heavy 195 in 100 of the feed's content
+also hydrotreated-1: 743 ppm of sulfur, 3.5 in 100 of it in gasoline, light cycle oil 351 and heavy 315 in 100 of the feed's content
+also hydrotreated-2: 561 ppm of sulfur, 4.8 in 100 of it in gasoline, light cycle oil 425 and heavy 446 in 100 of the feed's content
+also hydrotreated-3: 215 ppm of sulfur, 8.9 in 100 of it in gasoline, light cycle oil 469 and heavy 484 in 100 of the feed's content
+also tar-sands: 200 ppm of sulfur, 4 in 100 of it in gasoline, light cycle oil 213 and heavy 50 in 100 of the feed's content
+also hydrocracker-bottoms: 65 ppm of sulfur, 24 in 100 of it in gasoline, light cycle oil 357 and heavy 154 in 100 of the feed's content
+ok
+test the_conversion_law_misses_hydrotreated_feeds ... verdict conversion fails: five hydrotreated feeds against the raw one, off by 7.59 wt%, allowed 3; no difference at all 7.78; the six as they are 8.59
+ok
+test the_plants_shares_know_where_gulfs_sulfur_goes ... verdict sulfur holds: off by 2.55 in 100 over four shares, allowed 8; 2.77 without the coke's, which was no longer blind; 3.21 over three, the laboratory's average 15.23
+also Gulf's oil desulfurized leaves [19.0, 3.0, 69.0, 9.0], the shares are off by 15.3
+ok
+test the_plants_sheet_does_not_close ... also the coke of fourteen feeds holds [1.0, 8.9] in 100 of their sulfur, their liquids [10.6, 30.3] in 100 of their nitrogen, the plant's 1.87
+ok
+test what_cannot_be_cracked_is_refused ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+

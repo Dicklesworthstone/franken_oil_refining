@@ -1,0 +1,319 @@
+# command: scripts/e2e/rc_33_cracker_unit.sh OUT
+# revision: 2a3c95447db10533b77ae11b2a18c922f7d2060a; host: x86_64-unknown-linux-gnu
+1 second  ok
+    261 numbers, the same as in the table
+2 test    ok
+    running 11 tests
+    test a_hotter_feed_burns_less_and_a_hotter_riser_more ... ok
+    verdict second_calculation fails: 261 numbers, two of them too far apart with NASA's propane: flue_gas by 0.0125, air by 0.0117 in 100 of the oil, allowed 0.01; the worst of the others, if-gas-as-paraffins more, uses 0.8246 of what is allowed
+    ok
+    test and_for_too_little_coke ... verdict coke fails: off by 15.6 in 100, allowed 10; 4.28 wt% on average where the plant has 5.06; a copy of the other runs off by 4.1
+    ok
+    ok
+    test every_atom_and_every_joule_is_accounted_for ... verdict books holds: Leona's gas oils, air and steam give up every atom and every joule
+    ok
+    test heats_of_formation_alone_ask_for_too_little_heat ... verdict heat_of_cracking fails: off by 37.1 in 100, allowed 15; 334 kJ/kg on average where the plant says 531; four published lumps off by 45.5
+    ok
+    test the_library_holds_the_fitted_number_and_the_measured_shares ... ok
+    test the_unit_answers_as_the_library_does ... also open +0.391 kJ/kg between the network's streams and the balance
+    ok
+    test what_no_cracker_can_do_is_refused ... ok
+    test what_the_number_may_be_and_what_the_cracker_makes_of_leona ... also beyond_the_law Paraffin(5): -164 kJ/kg
+    also beyond_the_law Paraffin(6): -177 kJ/kg
+    also beyond_the_law Paraffin(7): -186 kJ/kg
+    also beyond_the_law Paraffin(8): -193 kJ/kg
+    also beyond_the_law Paraffin(9): -199 kJ/kg
+    also beyond_the_law Paraffin(10): -203 kJ/kg
+    also beyond_the_law Naphthene(6): -263 kJ/kg
+    also beyond_the_law Naphthene(7): -372 kJ/kg
+    also beyond_the_law Naphthene(8): -356 kJ/kg
+    also beyond_the_law Naphthene(9): -344 kJ/kg
+    also beyond_the_law Naphthene(10): -334 kJ/kg
+    also beyond_the_law Aromatic(6): +501 kJ/kg
+    also beyond_the_law Aromatic(7): +269 kJ/kg
+    also beyond_the_law Aromatic(8): +201 kJ/kg
+    also beyond_the_law Aromatic(9): +149 kJ/kg
+    also beyond_the_law Aromatic(10): +108 kJ/kg
+    also second_plant day 1: 5.9 wt% printed, 5.43 foretold, -7.9 in 100
+    also second_plant day 2: 6.0 wt% printed, 5.43 foretold, -9.5 in 100
+    also second_plant day 3: 6.3 wt% printed, 5.43 foretold, -13.8 in 100
+    also second_plant day 4: 4.8 wt% printed, 5.43 foretold, +13.2 in 100
+    also second_plant day 5: 6.2 wt% printed, 5.43 foretold, -12.4 in 100
+    also second_plant day 6: 5.6 wt% printed, 5.43 foretold, -3.0 in 100
+    also other_constants warming and boiling a kilogram of oil takes 822 kJ here and 895 by the older card, its coke gives 1959 here and 1932 by the older card
+    also catalyst_to_oil in Burgas: 8.78 on average where the plant says 8.57, 3.9 in 100 apart run by run
+    also leona 8.66 kg of catalyst for a kilogram of oil with a bed of 698 °C
+    also leona 220.69 t/h of both gas oils, gravity 0.9273: coke 5.31 wt%, 11.72 t/h; 4.25 wt% without the number; heat of cracking 642 kJ/kg
+    also leona gas 55.2114 t/h, 25.02 wt% of the oil: hydrogen 17.30, sulfur 2.622, nitrogen 0.0000 wt%
+    also leona gasoline 97.2764 t/h, 44.08 wt% of the oil: hydrogen 11.84, sulfur 0.167, nitrogen 0.0000 wt%
+    also leona cycle_oils 56.4845 t/h, 25.59 wt% of the oil: hydrogen 8.45, sulfur 3.106, nitrogen 0.0124 wt%
+    also leona flue_gas 177.8992 t/h, 80.61 wt% of the oil: hydrogen 0.38, sulfur 0.086, nitrogen 71.9148 wt%
+    also leona condensed_steam 16.2328 t/h, 7.36 wt% of the oil: hydrogen 11.19, sulfur 0.000, nitrogen 0.0000 wt%
+    also leona metals 0.0017 t/h, 0.00 wt% of the oil: hydrogen 0.00, sulfur 0.000, nitrogen 0.0000 wt%
+    also leona chimney 305 kg/h of sulfur dioxide, 39 t/h of carbon dioxide, 166 t/h of air
+    also leona gives 64.3 MW when its products are cooled, liquids hold -2.55 wt% of hydrogen beside oils of their densities
+    ok
+    ok
+    test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+    run-1 heat_of_cracking: 376.552537, printed 598.000000, second calculation 376.177399
+    run-1 coke: 4.198451, printed 5.020000, second calculation 4.197675
+    run-1 more: 473.200743, second calculation 473.644517
+    run-1 coke_with_others: 4.957453, printed 5.020000, second calculation 4.957309
+    run-1 heat_of_cracking_with_more: 670.608885, printed 598.000000, second calculation 670.443984
+    run-2 heat_of_cracking: 328.210001, printed 526.000000, second calculation 327.917799
+    run-2 coke: 4.053530, printed 4.800000, second calculation 4.052921
+    run-2 more: 401.530128, second calculation 401.855124
+    run-2 coke_with_others: 4.880036, printed 4.800000, second calculation 4.880033
+    run-2 heat_of_cracking_with_more: 642.007872, printed 526.000000, second calculation 641.940021
+    run-3 heat_of_cracking: 336.495710, printed 567.000000, second calculation 336.178101
+    run-3 coke: 4.075623, printed 4.930000, second calculation 4.074953
+    run-3 more: 461.605201, second calculation 461.963662
+    run-3 coke_with_others: 4.884781, printed 4.930000, second calculation 4.884786
+    run-3 heat_of_cracking_with_more: 645.413160, printed 567.000000, second calculation 645.316412
+    run-4 heat_of_cracking: 350.838434, printed 565.000000, second calculation 350.532008
+    run-4 coke: 4.121046, printed 4.950000, second calculation 4.120428
+    run-4 more: 449.486331, second calculation 449.818325
+    run-4 coke_with_others: 4.927294, printed 4.950000, second calculation 4.927348
+    run-4 heat_of_cracking_with_more: 657.865271, printed 565.000000, second calculation 657.778353
+    run-5 heat_of_cracking: 342.064063, printed 607.000000, second calculation 341.770121
+    run-5 coke: 4.095830, printed 5.050000, second calculation 4.095256
+    run-5 more: 511.425901, second calculation 511.729966
+    run-5 coke_with_others: 4.911469, printed 5.050000, second calculation 4.911574
+    run-5 heat_of_cracking_with_more: 648.695190, printed 607.000000, second calculation 648.620474
+    run-6 heat_of_cracking: 326.273425, printed 560.000000, second calculation 325.983746
+    run-6 coke: 3.996274, printed 4.850000, second calculation 3.995710
+    run-6 more: 457.354964, second calculation 457.654244
+    run-6 coke_with_others: 4.812330, printed 4.850000, second calculation 4.812445
+    run-6 heat_of_cracking_with_more: 639.763522, printed 560.000000, second calculation 639.697973
+    run-7 heat_of_cracking: 352.332868, printed 578.000000, second calculation 352.040387
+    run-7 coke: 4.108325, printed 4.940000, second calculation 4.107733
+    run-7 more: 455.016410, second calculation 455.337601
+    run-7 coke_with_others: 4.907389, printed 4.940000, second calculation 4.907461
+    run-7 heat_of_cracking_with_more: 659.623511, printed 578.000000, second calculation 659.550728
+    run-8 heat_of_cracking: 342.618373, printed 561.000000, second calculation 342.323833
+    run-8 coke: 4.074176, printed 4.870000, second calculation 4.073586
+    run-8 more: 430.608813, second calculation 430.925202
+    run-8 coke_with_others: 4.895824, printed 4.870000, second calculation 4.895837
+    run-8 heat_of_cracking_with_more: 654.261824, printed 561.000000, second calculation 654.190094
+    run-9 heat_of_cracking: 341.619576, printed 566.000000, second calculation 341.330140
+    run-9 coke: 4.113432, printed 4.930000, second calculation 4.112843
+    run-9 more: 439.677555, second calculation 439.991903
+    run-9 coke_with_others: 4.934460, printed 4.930000, second calculation 4.934563
+    run-9 heat_of_cracking_with_more: 653.834607, printed 566.000000, second calculation 653.768390
+    run-10 heat_of_cracking: 331.402482, printed 517.000000, second calculation 331.125858
+    run-10 coke: 4.254955, printed 4.980000, second calculation 4.254364
+    run-10 more: 378.644648, second calculation 378.950870
+    run-10 coke_with_others: 5.106259, printed 4.980000, second calculation 5.106293
+    run-10 heat_of_cracking_with_more: 646.255579, printed 517.000000, second calculation 646.204060
+    run-11 heat_of_cracking: 336.082886, printed 470.000000, second calculation 335.770026
+    run-11 coke: 4.090450, printed 4.720000, second calculation 4.089743
+    run-11 more: 337.537284, second calculation 337.914127
+    run-11 coke_with_others: 4.919652, printed 4.720000, second calculation 4.919553
+    run-11 heat_of_cracking_with_more: 647.990144, printed 470.000000, second calculation 647.900282
+    run-12 heat_of_cracking: 347.549470, printed 484.000000, second calculation 347.287876
+    run-12 coke: 4.201871, printed 4.840000, second calculation 4.201287
+    run-12 more: 337.912857, second calculation 338.219952
+    run-12 coke_with_others: 5.041438, printed 4.840000, second calculation 5.041470
+    run-12 heat_of_cracking_with_more: 662.842244, printed 484.000000, second calculation 662.806069
+    run-13 heat_of_cracking: 341.700266, printed 469.000000, second calculation 341.427819
+    run-13 coke: 4.122217, printed 4.720000, second calculation 4.121617
+    run-13 more: 315.439020, second calculation 315.753491
+    run-13 coke_with_others: 4.964737, printed 4.720000, second calculation 4.964755
+    run-13 heat_of_cracking_with_more: 658.180170, printed 469.000000, second calculation 658.133990
+    run-14 heat_of_cracking: 340.077260, printed 471.000000, second calculation 339.809781
+    run-14 coke: 4.229399, printed 4.870000, second calculation 4.228804
+    run-14 more: 333.006127, second calculation 333.313085
+    run-14 coke_with_others: 5.084637, printed 4.870000, second calculation 5.084670
+    run-14 heat_of_cracking_with_more: 655.326067, printed 471.000000, second calculation 655.283976
+    run-15 heat_of_cracking: 341.459596, printed 471.000000, second calculation 341.197425
+    run-15 coke: 4.337944, printed 4.950000, second calculation 4.337357
+    run-15 more: 321.422648, second calculation 321.728833
+    run-15 coke_with_others: 5.184521, printed 4.950000, second calculation 5.184555
+    run-15 heat_of_cracking_with_more: 654.817789, printed 471.000000, second calculation 654.779654
+    run-16 heat_of_cracking: 319.978193, printed 468.000000, second calculation 319.724070
+    run-16 coke: 4.369787, printed 5.000000, second calculation 4.369214
+    run-16 more: 325.094913, second calculation 325.388449
+    run-16 coke_with_others: 5.231632, printed 5.000000, second calculation 5.231691
+    run-16 heat_of_cracking_with_more: 636.633968, printed 468.000000, second calculation 636.606239
+    run-17 heat_of_cracking: 333.887351, printed 488.000000, second calculation 333.603638
+    run-17 coke: 4.265815, printed 4.950000, second calculation 4.265187
+    run-17 more: 362.189032, second calculation 362.518711
+    run-17 coke_with_others: 5.105643, printed 4.950000, second calculation 5.105631
+    run-17 heat_of_cracking_with_more: 643.947963, printed 488.000000, second calculation 643.885928
+    run-18 heat_of_cracking: 348.367900, printed 519.000000, second calculation 348.064774
+    run-18 coke: 4.418158, printed 5.150000, second calculation 4.417479
+    run-18 more: 391.850554, second calculation 392.211137
+    run-18 coke_with_others: 5.248484, printed 5.150000, second calculation 5.248415
+    run-18 heat_of_cracking_with_more: 652.668736, printed 519.000000, second calculation 652.583170
+    run-19 heat_of_cracking: 341.595111, printed 473.000000, second calculation 341.306243
+    run-19 coke: 4.472992, printed 5.120000, second calculation 4.472326
+    run-19 more: 337.951440, second calculation 338.297084
+    run-19 coke_with_others: 5.324144, printed 5.120000, second calculation 5.324102
+    run-19 heat_of_cracking_with_more: 648.841786, printed 473.000000, second calculation 648.772585
+    run-20 heat_of_cracking: 309.616997, printed 471.000000, second calculation 309.332033
+    run-20 coke: 4.285310, printed 4.970000, second calculation 4.284678
+    run-20 more: 353.872213, second calculation 354.196551
+    run-20 coke_with_others: 5.145510, printed 4.970000, second calculation 5.145509
+    run-20 heat_of_cracking_with_more: 624.865804, printed 471.000000, second calculation 624.806227
+    run-21 heat_of_cracking: 307.925842, printed 451.000000, second calculation 307.611424
+    run-21 coke: 4.612559, printed 5.280000, second calculation 4.611816
+    run-21 more: 347.913101, second calculation 348.298211
+    run-21 coke_with_others: 5.465451, printed 5.280000, second calculation 5.465333
+    run-21 heat_of_cracking_with_more: 619.833099, printed 451.000000, second calculation 619.741680
+    run-22 heat_of_cracking: 323.261357, printed 551.000000, second calculation 322.952805
+    run-22 coke: 4.624146, printed 5.520000, second calculation 4.623470
+    run-22 more: 474.663654, second calculation 475.018337
+    run-22 coke_with_others: 5.449245, printed 5.520000, second calculation 5.449257
+    run-22 heat_of_cracking_with_more: 628.529484, printed 551.000000, second calculation 628.439184
+    run-23 heat_of_cracking: 328.022156, printed 548.000000, second calculation 327.703880
+    run-23 coke: 4.430183, printed 5.290000, second calculation 4.429505
+    run-23 more: 462.006141, second calculation 462.367592
+    run-23 coke_with_others: 5.243787, printed 5.290000, second calculation 5.243786
+    run-23 heat_of_cracking_with_more: 632.718701, printed 548.000000, second calculation 632.618269
+    run-24 heat_of_cracking: 299.688982, printed 532.000000, second calculation 299.393630
+    run-24 coke: 4.487680, printed 5.380000, second calculation 4.487028
+    run-24 more: 461.130632, second calculation 461.464384
+    run-24 coke_with_others: 5.333643, printed 5.380000, second calculation 5.333696
+    run-24 heat_of_cracking_with_more: 614.058434, printed 532.000000, second calculation 613.987840
+    run-25 heat_of_cracking: 298.437560, printed 513.000000, second calculation 298.151834
+    run-25 coke: 4.370061, printed 5.220000, second calculation 4.369405
+    run-25 more: 426.282505, second calculation 426.608659
+    run-25 coke_with_others: 5.256486, printed 5.220000, second calculation 5.256480
+    run-25 heat_of_cracking_with_more: 618.434884, printed 513.000000, second calculation 618.377941
+    run-26 heat_of_cracking: 330.931558, printed 546.000000, second calculation 330.612457
+    run-26 coke: 4.305546, printed 5.150000, second calculation 4.304864
+    run-26 more: 452.707172, second calculation 453.069295
+    run-26 coke_with_others: 5.121026, printed 5.150000, second calculation 5.121024
+    run-26 heat_of_cracking_with_more: 640.816299, printed 546.000000, second calculation 640.718750
+    run-27 heat_of_cracking: 336.136232, printed 558.000000, second calculation 335.820734
+    run-27 coke: 4.333089, printed 5.180000, second calculation 4.332393
+    run-27 more: 453.726594, second calculation 454.096402
+    run-27 coke_with_others: 5.149104, printed 5.180000, second calculation 5.149088
+    run-27 heat_of_cracking_with_more: 645.229554, printed 558.000000, second calculation 645.135041
+    run-28 heat_of_cracking: 342.988563, printed 560.000000, second calculation 342.656757
+    run-28 coke: 4.571649, printed 5.440000, second calculation 4.570895
+    run-28 more: 460.972015, second calculation 461.369483
+    run-28 coke_with_others: 5.395171, printed 5.440000, second calculation 5.395103
+    run-28 heat_of_cracking_with_more: 647.201464, printed 560.000000, second calculation 647.087155
+    run-29 heat_of_cracking: 319.950765, printed 566.000000, second calculation 319.620956
+    run-29 coke: 4.437804, printed 5.340000, second calculation 4.437055
+    run-29 more: 473.992813, second calculation 474.382938
+    run-29 coke_with_others: 5.269920, printed 5.340000, second calculation 5.269864
+    run-29 heat_of_cracking_with_more: 629.615667, printed 566.000000, second calculation 629.507253
+    run-30 heat_of_cracking: 321.157430, printed 562.000000, second calculation 320.822148
+    run-30 coke: 4.322025, printed 5.240000, second calculation 4.321276
+    run-30 more: 480.716578, second calculation 481.105551
+    run-30 coke_with_others: 5.156852, printed 5.240000, second calculation 5.156798
+    run-30 heat_of_cracking_with_more: 631.921526, printed 562.000000, second calculation 631.808425
+    run-31 heat_of_cracking: 336.106635, printed 555.000000, second calculation 335.761920
+    run-31 coke: 4.221360, printed 5.070000, second calculation 4.220617
+    run-31 more: 457.228337, second calculation 457.625502
+    run-31 coke_with_others: 5.032779, printed 5.070000, second calculation 5.032712
+    run-31 heat_of_cracking_with_more: 643.177440, printed 555.000000, second calculation 643.052265
+    run-32 heat_of_cracking: 348.196916, printed 549.000000, second calculation 347.847086
+    run-32 coke: 4.268279, printed 5.070000, second calculation 4.267521
+    run-32 more: 434.671204, second calculation 435.079166
+    run-32 coke_with_others: 5.088280, printed 5.070000, second calculation 5.088123
+    run-32 heat_of_cracking_with_more: 652.453784, printed 549.000000, second calculation 652.321483
+    run-33 heat_of_cracking: 330.610722, printed 560.000000, second calculation 330.272989
+    run-33 coke: 4.308204, printed 5.200000, second calculation 4.307442
+    run-33 more: 472.931862, second calculation 473.332455
+    run-33 coke_with_others: 5.132573, printed 5.200000, second calculation 5.132498
+    run-33 heat_of_cracking_with_more: 637.901365, printed 560.000000, second calculation 637.783330
+    run-34 heat_of_cracking: 350.454815, printed 570.000000, second calculation 350.108759
+    run-34 coke: 4.416880, printed 5.300000, second calculation 4.416103
+    run-34 more: 473.023739, second calculation 473.436465
+    run-34 coke_with_others: 5.233070, printed 5.300000, second calculation 5.232974
+    run-34 heat_of_cracking_with_more: 650.710617, printed 570.000000, second calculation 650.579229
+    run-35 heat_of_cracking: 335.019342, printed 533.000000, second calculation 334.691775
+    run-35 coke: 4.124552, printed 4.930000, second calculation 4.123838
+    run-35 more: 430.946425, second calculation 431.325799
+    run-35 coke_with_others: 4.955485, printed 4.930000, second calculation 4.955380
+    run-35 heat_of_cracking_with_more: 643.277276, printed 533.000000, second calculation 643.170098
+    miss heat_of_cracking: 37.069772, second calculation 37.126619
+    miss heat_of_cracking_lumps: 45.510669, second calculation 45.510669
+    miss coke: 15.596037, printed 5.800000, second calculation 15.609058
+    miss coke_copy: 4.127256, second calculation 4.127256
+    miss coke_with_others: 2.471478, second calculation 2.471425
+    miss heat_of_cracking_with_more: 24.259451, second calculation 24.246312
+    mean heat_of_cracking_with_more: 644.009248, second calculation 643.925616
+    mean heat_of_cracking: 334.217468, second calculation 333.912350
+    mean heat_of_cracking_printed: 530.942857, second calculation 530.942857
+    mean heat_of_cracking_lumps: 288.650014, second calculation 288.650014
+    mean coke: 4.277703, printed 5.063429, second calculation 4.277040
+    mean coke_printed: 5.063429, second calculation 5.063429
+    number more: 439.677555, second calculation 439.991903
+    number more_low: 315.439020, second calculation 315.753491
+    number more_high: 511.425901, second calculation 511.729966
+    second coke_printed: 5.800000, second calculation 5.800000
+    second coke_copy: 5.020000, second calculation 5.020000
+    second coke: 4.412157, printed 5.800000, second calculation 4.411134
+    second coke_with_more: 5.432716, printed 5.800000, second calculation 5.432493
+    second more: 597.911128, second calculation 598.310251
+    second heat_of_cracking: 185.665754, second calculation 185.264041
+    second heat_of_cracking_with_more: 496.046149, second calculation 495.866723
+    if-as-judged more: 439.677555, second calculation 439.991903
+    if-as-judged miss: 2.471478, second calculation 2.471425
+    if-as-judged second_coke: 5.432716, printed 5.800000, second calculation 5.432493
+    if-1.5-mw-lost more: 409.137142, second calculation 409.451490
+    if-1.5-mw-lost miss: 2.431680, second calculation 2.432189
+    if-1.5-mw-lost second_coke: 5.361827, printed 5.800000, second calculation 5.361600
+    if-air-50-k-hotter more: 490.759213, second calculation 490.995182
+    if-air-50-k-hotter miss: 2.453396, second calculation 2.453408
+    if-air-50-k-hotter second_coke: 5.551284, printed 5.800000, second calculation 5.550888
+    if-steam-50-k-hotter more: 448.085178, second calculation 448.401979
+    if-steam-50-k-hotter miss: 2.446619, second calculation 2.446579
+    if-steam-50-k-hotter second_coke: 5.452231, printed 5.800000, second calculation 5.452016
+    if-products-0.05-denser more: 477.734823, second calculation 478.049171
+    if-products-0.05-denser miss: 2.476042, second calculation 2.476002
+    if-products-0.05-denser second_coke: 5.521052, printed 5.800000, second calculation 5.520836
+    if-oxygen-instead-of-air more: 424.550985, second calculation 424.929568
+    if-oxygen-instead-of-air miss: 2.754652, second calculation 2.756854
+    if-oxygen-instead-of-air second_coke: 5.397605, printed 5.800000, second calculation 5.397529
+    if-butenes-as-isobutene more: 443.241834, second calculation 443.556049
+    if-butenes-as-isobutene miss: 2.475568, second calculation 2.475519
+    if-butenes-as-isobutene second_coke: 5.433578, printed 5.800000, second calculation 5.433355
+    if-gas-as-paraffins more: 711.709885, second calculation 713.358988
+    if-gas-as-paraffins miss: 2.808176, second calculation 2.810208
+    if-gas-as-paraffins second_coke: 5.474263, printed 5.800000, second calculation 5.473020
+    if-gas-as-olefins more: 232.327714, second calculation 232.184975
+    if-gas-as-olefins miss: 2.262169, second calculation 2.261626
+    if-gas-as-olefins second_coke: 5.327751, printed 5.800000, second calculation 5.327859
+    leona feed: 220.692784, second calculation 220.692784
+    leona feed_gravity: 0.927334, second calculation 0.927334
+    leona coke: 5.309984, second calculation 5.309190
+    leona shift: -2.553374, second calculation -2.553488
+    leona duty: -1049.075595, second calculation -1049.104430
+    leona heat_of_cracking: 641.585823, second calculation 641.293056
+    leona gas: 25.017327, second calculation 25.017327
+    leona gasoline: 44.077751, second calculation 44.078254
+    leona cycle_oils: 25.594171, second calculation 25.594463
+    leona flue_gas: 80.609441, second calculation 80.596915
+    leona steam: 7.355399, second calculation 7.355399
+    leona metals: 0.000767, second calculation 0.000767
+    leona air: 75.299457, second calculation 75.287725
+    leona flue_gas_CO2: 21.659776, second calculation 21.659751
+    leona flue_gas_H2O: 3.431623, second calculation 3.431619
+    leona flue_gas_SO2: 0.171454, second calculation 0.171481
+    leona flue_gas_N2: 71.914789, second calculation 71.914792
+    leona flue_gas_O2: 2.822358, second calculation 2.822357
+    leona gas_C: 80.073921, second calculation 80.073831
+    leona gas_H: 17.303610, second calculation 17.303700
+    leona gas_S: 2.622469, second calculation 2.622469
+    leona gasoline_H: 11.841876, second calculation 11.841810
+    leona gasoline_S: 0.166764, second calculation 0.166763
+    leona gasoline_N: 0.000000, second calculation 0.000000
+    leona gasoline_C: 87.991360, second calculation 87.991428
+    leona cycle_oils_C: 88.434632, second calculation 88.434782
+    leona cycle_oils_H: 8.446626, second calculation 8.446512
+    leona cycle_oils_S: 3.106375, second calculation 3.106340
+    leona cycle_oils_N: 0.012367, second calculation 0.012367
+    leona-gri coke: 5.309984, second calculation 5.310257
+    leona-gri duty: -1049.075595, second calculation -1049.090330
+    leona-gri heat_of_cracking: 641.585823, second calculation 641.609008
+    leona-gri gas: 25.017327, second calculation 25.017327
+    leona-gri gasoline: 44.077751, second calculation 44.077579
+    leona-gri cycle_oils: 25.594171, second calculation 25.594071
+    leona-gri flue_gas: 80.609441, second calculation 80.613739
+    leona-gri air: 75.299457, second calculation 75.303482
+# exit: 0
