@@ -884,6 +884,12 @@ reformer/pashikanti	bed_length_3	0.9560	m	entered by the authors in a simulator	
 reformer/pashikanti	bed_length_4	1.407	m	entered by the authors in a simulator	pashikanti-2011	image 292
 reformer/pashikanti	catalyst_density	560.0	kg/m3	default of the authors' simulator	pashikanti-2011	image 292
 reformer/pashikanti	void_fraction	0.6000	1	default of the authors' simulator	pashikanti-2011	image 292
+reformer/pashikanti	separator_temperature	30.86	degC	entered by the authors in a simulator	pashikanti-2011	image 298
+reformer/pashikanti	separator_pressure	821.3	kPa	entered by the authors in a simulator	pashikanti-2011	image 298
+reformer/pashikanti	first_recontactor_temperature	30.00	degC	entered by the authors in a simulator	pashikanti-2011	333
+reformer/pashikanti	first_recontactor_pressure	2612	kPa	entered by the authors in a simulator	pashikanti-2011	332
+reformer/pashikanti	second_recontactor_temperature	10.11	degC	entered by the authors in a simulator	pashikanti-2011	333
+reformer/pashikanti	second_recontactor_pressure	5681	kPa	entered by the authors in a simulator	pashikanti-2011	332
 reformer/pashikanti-month-1	splitter_overhead	45.1	wt%	measured	pashikanti-2011	167
 reformer/pashikanti-month-2	splitter_overhead	44.1	wt%	measured	pashikanti-2011	167
 reformer/pashikanti-month-3	splitter_overhead	44.6	wt%	measured	pashikanti-2011	167

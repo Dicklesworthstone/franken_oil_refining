@@ -362,7 +362,7 @@ fn what_a_column_cannot_do_is_refused() {
             ..load
         },
         Load {
-            feed_pa: Some(3e6),
+            feed_pa: Some(6.1e6),
             ..load
         },
         Load {
@@ -372,6 +372,12 @@ fn what_a_column_cannot_do_is_refused() {
     ] {
         assert_eq!(refused(&trays, &load, given).refusal_code(), Some(106));
     }
+    // No measured vapor pressure holds a tray at 27 bar.
+    let high = Trays {
+        bottom_pa: 2.7e6,
+        ..trays
+    };
+    assert_eq!(refused(&high, &load, given).refusal_code(), Some(106));
     // A trickle of reflux cannot keep liquid on the trays.
     let dry = Load {
         reflux_kg_s: 0.01,

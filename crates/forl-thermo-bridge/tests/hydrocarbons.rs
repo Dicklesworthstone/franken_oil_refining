@@ -1,13 +1,13 @@
 //! Light hydrocarbons against measured vapor pressures and heats of vaporization, and against a second calculation (RC-33.42).
 use forl_thermo_bridge::gas::GasError;
 use forl_thermo_bridge::hydrocarbons::{
-    Hydrocarbons, RANGE_K, RANGE_PA, Side, Split, tray_efficiency,
+    Hydrocarbons, PHASES_PA, RANGE_K, RANGE_PA, Side, Split, tray_efficiency,
 };
 use std::collections::HashMap;
 
 /// Copied out of the package `chemicals` 1.5.2 by `scripts/plant/light_column_reference.py --records`, with what that script makes of the constants.
 const TABLE: &str = include_str!("../../../tests/fixtures/plant/hydrocarbons.tsv");
-const BAR: [u32; 4] = [1, 2, 5, 20];
+const BAR: [u32; 5] = [1, 2, 5, 20, 26];
 
 type Row = HashMap<&'static str, &'static str>;
 
@@ -98,9 +98,10 @@ fn the_equation_boils_where_measured_curves_say() {
                     ("trans-1,3-dimethylcyclopentane", _) => 1.4,
                     ("n-propylcyclopentane", 5) => 1.8,
                     ("n-propylcyclopentane", 20) => 7.3,
+                    ("n-propylcyclopentane", 26) => 7.8,
                     ("1,2,4-trimethylbenzene", 5) => 0.8,
                     ("1,2,4-trimethylbenzene", 20) => 2.0,
-                    (_, 20) => 0.9,
+                    (_, 20 | 26) => 0.9,
                     _ => 0.6,
                 };
                 assert!(miss.abs() < allowed, "{name} at {bar} bar: {miss} K");
@@ -108,7 +109,7 @@ fn the_equation_boils_where_measured_curves_say() {
             }
         }
     }
-    assert_eq!(compared, 125);
+    assert_eq!(compared, 147);
 }
 
 /// The CRC Handbook's heats of vaporization at the normal boiling point.
@@ -266,14 +267,19 @@ fn what_lies_outside_is_refused() {
     for (kelvin, pascal) in [
         (RANGE_K[0] - 1.0, 1e5),
         (RANGE_K[1] + 1.0, 1e5),
-        (350.0, RANGE_PA[0] - 1.0),
-        (350.0, RANGE_PA[1] + 1.0),
+        (350.0, PHASES_PA[0] - 1.0),
+        (350.0, PHASES_PA[1] + 1.0),
         (f64::NAN, 1e5),
         (350.0, f64::NAN),
     ] {
         outside(oils.phase(kelvin, pascal, &feed, Side::Liquid).unwrap_err());
         outside(oils.split(kelvin, pascal, &feed).unwrap_err());
     }
+    // Nothing measured holds a boiling point above 26 bar.
+    let high = RANGE_PA[1] + 1.0;
+    outside(oils.boils(high, &feed).unwrap_err());
+    outside(oils.condenses(high, &feed).unwrap_err());
+    outside(oils.holding(0.5, high, &feed, None).unwrap_err());
     outside(oils.viscosity(600.0, &feed).unwrap_err());
     outside(tray_efficiency(1e-5, 1.0).unwrap_err());
     outside(tray_efficiency(0.02, 1.0).unwrap_err());

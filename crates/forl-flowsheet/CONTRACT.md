@@ -508,7 +508,7 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
 | `NothingLeft` | 106 | As much distillate as feed, a condenser `At` a temperature at which some of the overhead stays vapor, or a column that parts nothing |
 | `DryStage` | 106 | A stage without liquid or vapor, or on which the equation of state knows one phase only |
 | `NotSettled` | 107 | The column still changes after 3,000 turns |
-| `Gas(OutsideDomain)` | 106 | An efficiency outside 0.1 to 1, or a state outside 230 to 620 K and 1 to 20 bar |
+| `Gas(OutsideDomain)` | 106 | An efficiency outside 0.1 to 1, a temperature outside 230 to 620 K, a tray or condenser outside 1 to 26 bar, or a feed from above 60 bar |
 | `Gas(NoConvergence)` | 107 | A boiling point, the condenser's temperature or a split of the feed is not found |
 
 `tests/light_column.rs`, `tests/light_column_second.rs` and `tests/light_column_reformer.rs` calculate the posted forecasts again and hold their failure fast. `docs/twin.md` has the results. `scripts/plant/light_column_reference.py` does the sums without FORL. `examples/light_column.rs` shows an invented debutanizer with more and more reflux.
@@ -517,6 +517,27 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
     scripts/e2e/rc_33_light_column.sh OUT
     scripts/e2e/rc_33_light_column_second.sh OUT
     scripts/e2e/rc_33_light_column_reformer.sh OUT
+
+## A drum, and the gas that goes round (RC-33.45)
+
+`src/drum.rs` lets streams meet at one temperature and one pressure, come to rest and part into gas and liquid (`Drum::part`). `Drum::with_recycle` is the drum behind a reactor: part of its gas goes back, as much as carries a given flow of one substance, and arrives again with what the reactor makes. It goes round until the gas that comes out is the one that went in. Equilibrium and heats are FrankenSim's, through `forl_unitops::network::hydrocarbons`. Nothing is fitted.
+
+- **Heat and work come as one number** (`Parted::heat_and_work_w`). How much of it a compressor puts in is not calculated.
+- **It failed its rule at the one plant it was held against.** The hydrogen-rich gas behind the recontactor is right within 0.16 mol in 100 and 1.4% of its weight, but the recycle gas misses by 1.19 where 1.0 was allowed, and only a third to six tenths of the pentanes come out. The analyses were known before the rule was written, and they may count everything heavier as pentane. `docs/twin.md` has the numbers.
+- **Not covered:** liquid that the gas takes along, a drum too small to come to rest, water, and the reactor itself: the caller says what it makes.
+
+| Refusal (`ColumnError`) | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | Lists of different length, a flow below zero, nothing that flows, or a carrier that is not made or not in the list |
+| `NothingLeft` | 106 | More gas is asked back than the drum gives |
+| `NotSettled` | 107 | The loop still changes after 1,000 turns |
+| `Gas(OutsideDomain)` | 106 | A state outside 230 to 620 K and 1 to 60 bar |
+| `Gas(NoConvergence)` | 107 | The split is not found |
+
+`tests/reformer_drum.rs` holds the score fast. `scripts/plant/reformer_drum_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test reformer_drum -- --nocapture
+    scripts/e2e/rc_33_reformer_drum.sh OUT
 
 ## Ninety days of that refinery (RC-33.6)
 
@@ -1367,6 +1388,7 @@ families = [
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "light-column", paths = ["src/light_column.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "drum", paths = ["src/drum.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },

@@ -9,6 +9,7 @@ mod audit;
 mod boundary;
 pub mod condenser;
 pub mod cooling_tower;
+pub mod drum;
 mod envelope;
 pub mod exhaust_boiler;
 pub mod gas_turbine;

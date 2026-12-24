@@ -28,7 +28,7 @@ import numpy as np
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, ZERO, STANDARD, ATMOSPHERE = 8.31446261815324, 273.15, 298.15, 101325.0
 CARBON, HYDROGEN = 12.011e-3, 1.008e-3  # kg/mol
-BAR = (1, 2, 5, 20)  # where boiling points are compared
+BAR = (1, 2, 5, 20, 26)  # where boiling points are compared
 COLDEST, HOTTEST = 230.0, 620.0  # the range of FORL's substances, K
 # Name, CAS number, carbon, hydrogen, and whose viscosity stands in where the atlas has none.
 SUBSTANCES = {
@@ -723,9 +723,9 @@ def boiling(row, bar):
 
 
 def pure():
-    """The equation against measured curves: boiling points at four pressures as misses in K and in percent of the pressure, heats of vaporization."""
+    """The equation against measured curves: boiling points at five pressures as misses in K and in percent of the pressure, heats of vaporization."""
     print(f"{'substance':32}{'curve':9}" + "".join(f"{b:>4} bar  K    %  " for b in BAR) + " heat of vaporization at 1 atm, %")
-    worst, worst_heat = [0.0] * 4, 0.0
+    worst, worst_heat = [0.0] * len(BAR), 0.0
     for name, row in substances().items():
         line = f"{name:32}{row['curve']:9}"
         for i, bar in enumerate(BAR):

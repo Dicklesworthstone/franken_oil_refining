@@ -4,11 +4,12 @@
 //! brings the substances: critical data as Yaws collected them, heat capacities of the ideal gas from the TRC (1994), viscosities of the liquid from the
 //! VDI Heat Atlas (2010). All stand in the Python package `chemicals` 1.5.2. No substance is fitted to another, so every interaction coefficient is zero.
 //!
-//! From 1 to 20 bar the equation gives the vapor pressures that McGarry's Wagner equations and Landolt-Börnstein's Antoine equations fit to
+//! From 1 to 26 bar the equation gives the vapor pressures that McGarry's Wagner equations and Landolt-Börnstein's Antoine equations fit to
 //! measurements within 1.4%, with three exceptions: trans-1,3-dimethylcyclopentane, whose critical data are a copy of its 1,2 isomer's, by 3.8% at 1 bar,
-//! n-propylcyclopentane, by 3.3% at 5 bar and 10% at 20 bar, and 1,2,4-trimethylbenzene, by 2.5% at 20 bar. The heats of vaporization of 29 substances
+//! n-propylcyclopentane, by 3.3% at 5 bar and 10% at 20 and 26 bar, and 1,2,4-trimethylbenzene, by 2.5% at 20 bar. The heats of vaporization of 29 substances
 //! agree with the CRC Handbook's within 2%.
-//! `scripts/plant/light_column_reference.py --pure` repeats this.
+//! `scripts/plant/light_column_reference.py --pure` repeats this. Above 26 bar two phases can still be calculated, up to 60 bar, but no vapor pressure
+//! holds them: all critical pressures lie below 50 bar. There only the gas of one plant tests the equation, at 57 bar (RC-33.45).
 //!
 //! Hydrogen and methane are here for what they do in a vapor and dissolved in a liquid. Both are far above their critical temperatures in all of this
 //! range, so no vapor pressure holds them. Water and anything that boils above 197 °C are not in here.
@@ -26,7 +27,9 @@ use fs_thermochem::eos::peng_robinson::{
 
 /// Where the equation was held against measured vapor pressures, K and Pa.
 pub const RANGE_K: [f64; 2] = [230.0, 620.0];
-pub const RANGE_PA: [f64; 2] = [100_000.0, 2_000_000.0];
+pub const RANGE_PA: [f64; 2] = [100_000.0, 2_600_000.0];
+/// Up to where a phase or a mixture at rest is calculated, Pa.
+pub const PHASES_PA: [f64; 2] = [100_000.0, 6_000_000.0];
 /// Kilograms in a mole of carbon and of hydrogen atoms.
 const ATOMS_KG: [f64; 2] = [12.011e-3, 1.008e-3];
 /// O'Connell's correlation for the overall efficiency of a column's trays (1946), as Sloley prints it (Chemical Processing, 2021).
@@ -829,7 +832,7 @@ impl Hydrocarbons {
         side: Side,
     ) -> Result<Phase, GasError> {
         within("temperature_k", kelvin, RANGE_K)?;
-        within("pressure_pa", pascal, RANGE_PA)?;
+        within("pressure_pa", pascal, PHASES_PA)?;
         let state = self
             .mixture(shares)?
             .evaluate_pt(Temperature::new(kelvin), Pressure::new(pascal))?;
@@ -873,6 +876,7 @@ impl Hydrocarbons {
         shares: &[f64],
         from: Side,
     ) -> Result<(f64, Vec<f64>), GasError> {
+        within("pressure_pa", pascal, RANGE_PA)?;
         let all = sum(shares);
         let shares: Vec<f64> = shares.iter().map(|x| x / all).collect();
         let (mut kelvin, mut other) = (350.0, shares.clone());
@@ -914,7 +918,7 @@ impl Hydrocarbons {
     /// The phases of a mixture at rest, from FrankenSim's search for the state of least Gibbs energy.
     pub fn split(&self, kelvin: f64, pascal: f64, shares: &[f64]) -> Result<Split, GasError> {
         within("temperature_k", kelvin, RANGE_K)?;
-        within("pressure_pa", pascal, RANGE_PA)?;
+        within("pressure_pa", pascal, PHASES_PA)?;
         let mixture = self.mixture(shares)?;
         let whole = mixture.mole_fractions().to_vec();
         let mut options = PengRobinsonPhaseScreenOptionsV1::default();
@@ -964,6 +968,7 @@ impl Hydrocarbons {
         near: Option<&Split>,
     ) -> Result<Split, GasError> {
         within("vapor_kg_kg", kg_kg, [0.0, 1.0])?;
+        within("pressure_pa", pascal, RANGE_PA)?;
         let all = sum(shares);
         let shares: Vec<f64> = shares.iter().map(|x| x / all).collect();
         let kg_mol = |shares: &[f64]| mean(shares, self.kg_mol.iter().copied());
