@@ -1,0 +1,2 @@
+{"scenario":"drain","asupersync_version":"0.7.0","cores":1,"runs":1264,"runs_per_second":7233,"p50_us":137.0,"p95_us":164.0,"p99_us":198.7,"mem_gb_declared":8}
+{"scenario":"commit","asupersync_version":"0.7.0","cores":1,"runs":1457,"runs_per_second":5525,"p50_us":183.7,"p95_us":215.1,"p99_us":259.8,"mem_gb_declared":8}

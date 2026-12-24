@@ -1,0 +1,37 @@
+# command: cargo test -p forl-runtime --test bd_033
+# revision: 67a69d480e060b4db3e6de8496fc8aef5912c1e4; host: aarch64-apple-darwin
+running 33 tests
+test budget_exhaustion_refuses_903 ... ok
+test cancel_kind_mapping ... ok
+test a_parked_child_is_drained_too ... ok
+test an_obligation_is_settled_either_way ... ok
+test a_retry_pays_for_its_scratch_again ... ok
+test a_job_may_hold_what_cannot_leave_its_thread ... ok
+test lab_receipt_json_escapes_control_chars_and_region_validator_rejects_defects ... ok
+test entropy_mismatch_refuses_719 ... ok
+test entropy_production_binds_os ... ok
+test a_second_job_at_the_same_time_is_not_admitted ... ok
+test retries_charged_cumulatively ... ok
+test a_job_that_ended_leaves_no_task_behind ... ok
+test a_job_leaves_no_obligation_open ... ok
+test random_only_in_vault ... ok
+test a_job_has_the_capabilities_of_its_region ... ok
+test the_lab_draws_from_its_entropy_seed ... ok
+test lab_entropy_injection_reproducible ... ok
+test every_kind_of_cancellation_keeps_its_name ... ok
+test two_phase_commit_atomic ... ok
+test undeclared_budget_refuses_919 ... ok
+test wall_deadline_is_cancel_not_refusal ... ok
+test lab_fixed_coverage_drop_without_adr_fails ... ok
+test strict_entropy_forbids_the_entropy_of_the_system ... ok
+test scratch_quota_charged ... ok
+test seed_tree_reproducible ... ok
+test scratch_files_stay_in_their_folder ... ok
+test a_meter_keeps_the_reason_of_a_stop ... ok
+test the_sweep_runs_every_seed_and_names_the_failing_one ... ok
+test cxmeter_polls_on_counts ... ok
+test cancel_drains_region_no_orphan ... ok
+test no_wall_time_in_records ... ok
+test a_cancel_during_an_append_leaves_all_or_nothing ... ok
+test the_wall_limit_stops_a_running_job ... ok
+test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.06s

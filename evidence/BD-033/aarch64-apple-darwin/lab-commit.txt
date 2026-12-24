@@ -1,0 +1,3 @@
+{"scenario":"commit","asupersync_version":"0.7.0","explorer_config_digest":"9b78779f4b1de763b5ce44082a53ccdb08ed4c9055fabc601c59356cb4fee192","fixed_runs":1130,"fixed_unique_classes":3,"rotating_runs":327,"rotating_unique_classes":3,"oracle_violations":0,"failures":[],"top_unexplored_fixed":[],"adr_override":null}
+{"scenario":"commit","asupersync_version":"0.7.0","cores":1,"runs":1457,"runs_per_second":26853,"p50_us":36.5,"p95_us":48.5,"p99_us":80.9}
+commit: Maintained
