@@ -1,0 +1,17 @@
+# Written down 2026-12-23, 22:50 local time, before any of this code existed. Computed from tags.csv and repeats.txt
+# (builds of the first part of RC-18.3, 30 hours of the plants of examples/plant_scaling.rs).
+#
+# Change: a layout keeps the names of the columns that a split shares out (forl.stream-apportionment.provisional.v1).
+# Now 24 of these digests an hour at the small and middle size and 1,768 at the large one, of which 1,764 repeat.
+# Expected: at the large size not more than 10 an hour, all of them of columns whose name holds an amount or a trace.
+#
+# size, releases, share of repeated bytes now, share expected afterwards, bytes an hour expected afterwards
+small,0,18.8%,16.3%,33344
+small,365,5.3%,4.5%,122568
+middle,0,14.2%,12.2%,44432
+middle,365,4.9%,4.1%,133656
+large,0,49.5%,38.3%,386972
+large,365,41.7%,31.1%,476196
+#
+# Not changed: forl.balance.exact-card-apportionment (1,770 an hour at the large size, 1,060 of them repeats, none within one
+# hour). Each hour makes new receipts. Two equal receipts made separately cost two digests, and the bead rules out a table.

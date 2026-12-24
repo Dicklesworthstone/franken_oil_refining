@@ -1,0 +1,9 @@
+# Faults in the kept names, in the kernels' digest and in the farm's, each with the tests that notice it.
+forl-tankage/src/model.rs:449:9 self.digest = digest_of(FARM -> let _ = digest_of(FARM: caught by ['a_draw_of_one_femtogram_leaves_the_tank', 'a_late_source_heel_failure_rolls_back_earlier_source_draw_and_coverage', 'a_planted_allocator_that_invents_one_grain_never_publishes_a_transfer'] and 75 more
+forl-basis/src/layout.rs:133:9 name.field(&[column]) -> name.field(&[0]): caught by ['a_layout_keeps_the_names_of_its_columns', 'a_split_names_every_account_it_divides']
+forl-basis/src/layout.rs:100:65 b"attributed", ATTRIBUTED_COLUMNS -> b"species", ATTRIBUTED_COLUMNS: caught by ['a_layout_keeps_the_names_of_its_columns', 'a_split_names_every_account_it_divides']
+forl-basis/src/layout.rs:98:62 b"species", 1 -> b"species", 2: caught by ['a_layout_keeps_the_names_of_its_columns']
+forl-basis/src/layout.rs:132:9 name.field(key) -> name.field(&[]): caught by ['a_layout_keeps_the_names_of_its_columns', 'a_split_names_every_account_it_divides']
+forl-stream/src/transfer.rs:222:38 allocate(fixed(ix, col as u8) -> allocate(fixed(ix, 0): caught by ['a_split_names_every_account_it_divides']
+forl-stream/src/transfer.rs:185:39 allocate(fixed(ix, 0), i128 -> allocate(columns.named(b"species", &ix.0.to_le_bytes(), 0), i128: caught by ['a_split_makes_no_name_that_the_layout_has']
+forl-flowsheet/src/lib.rs:426:9 self.kernels = kernels.digest() -> let _ = kernels.digest(): caught by ['a_feasible_first_hour_can_strand_the_second_and_backtracking_recovers_both', 'a_higher_hds_severity_can_reduce_ammonia_load_and_rescue_the_same_hour', 'a_negative_wash_enthalpy_remainder_follows_the_weighted_split'] and 23 more

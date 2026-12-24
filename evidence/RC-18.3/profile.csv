@@ -1,0 +1,10 @@
+item,size,percent_before,percent_after,stops_each
+digests with their encoding,small,62.6,51.6,1000
+digests with their encoding,middle,64.9,28.8,1000
+digests with their encoding,large,64.7,56.1,1000
+hashing,small,48.7,39.8,1000
+hashing,middle,55.6,22.1,1000
+hashing,large,51.9,46.0,1000
+vector growth,small,3.9,3.9,1000
+vector growth,middle,0.6,1.9,1000
+vector growth,large,0.9,1.0,1000

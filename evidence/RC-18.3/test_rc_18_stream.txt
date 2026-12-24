@@ -1,0 +1,18 @@
+# command: cargo test -p forl-stream --test rc_18_stream
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.53s
+     Running tests/rc_18_stream.rs ($CARGO_TARGET_DIR/debug/build/forl-stream/fc3cdb4dab3775ff/out/rc_18_stream-fc3cdb4dab3775ff)
+
+running 8 tests
+test a_layout_keeps_the_names_of_its_columns ... ok
+test a_split_makes_no_name_that_the_layout_has ... ok
+test a_split_names_every_account_it_divides ... ok
+test children_of_a_split_are_fresh ... ok
+test clone_keeps_digest ... ok
+test equality_ignores_memory ... ok
+test remembered_equals_recomputed ... ok
+test stored_equals_recomputed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+# exit: 0

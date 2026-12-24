@@ -1,0 +1,23 @@
+# command: cargo test -p forl-stream --test rc_18_stream stored_equals_recomputed
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.54s
+     Running tests/rc_18_stream.rs ($CARGO_TARGET_DIR/debug/build/forl-stream/fc3cdb4dab3775ff/out/rc_18_stream-fc3cdb4dab3775ff)
+
+running 1 test
+test stored_equals_recomputed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.03s
+
+# exit: 0
+
+# command: cargo test -p forl-tankage --lib stored_equals_recomputed
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.53s
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/build/forl-tankage/55cb69e6586b8674/out/forl_tankage-55cb69e6586b8674)
+
+running 1 test
+test model::tests::stored_equals_recomputed ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+# exit: 0

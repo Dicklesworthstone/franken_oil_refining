@@ -1,0 +1,17 @@
+Thu Dec 24 00:06:56 EST 2026
+reuse: 0d9b50660c1fdc3bc5913b2effbda8bcb4c0e0cd to 6364823d529a82d11ed55502b03f0455c332c732
+small: 698 digests before, 0 of them gone, 14 new
+middle: 2446 digests before, 0 of them gone, 14 new
+large: 7983 digests before, 0 of them gone, 14 new
+
+an hour of the standing plant, median of 5 rounds; load average 38
+size | releases | microseconds_before | microseconds_after | times_as_fast
+small | 0 | 363 | 344 | 1.06
+small | 365 | 359 | 344 | 1.04
+middle | 0 | 822 | 811 | 1.01
+middle | 365 | 828 | 822 | 1.01
+large | 0 | 5906 | 4957 | 1.19
+large | 365 | 5876 | 4944 | 1.19
+cost exit: 0
+Thu Dec 24 00:08:53 EST 2026
+ 00:08:53 up 27 days, 12:26, 46 users,  load average: 37.97, 52.63, 70.94

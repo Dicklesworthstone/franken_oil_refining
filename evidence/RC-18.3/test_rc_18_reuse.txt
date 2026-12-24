@@ -1,0 +1,13 @@
+# command: cargo test -p forl-tankage --test rc_18_reuse
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.48s
+     Running tests/rc_18_reuse.rs ($CARGO_TARGET_DIR/debug/build/forl-tankage/d7de6e243af4766b/out/rc_18_reuse-d7de6e243af4766b)
+
+running 3 tests
+test clone_carries_digest ... ok
+test rollback_restores_digest ... ok
+test stored_equals_recomputed ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+# exit: 0

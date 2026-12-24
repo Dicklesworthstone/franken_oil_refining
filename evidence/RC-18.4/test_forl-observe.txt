@@ -1,0 +1,16 @@
+# command: cargo test -p forl-observe --test rc_18_history
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling forl-observe v0.0.0 (./crates/forl-observe)
+    Finished `test` profile [optimized] target(s) in 11.22s
+     Running tests/rc_18_history.rs ($CARGO_TARGET_DIR/debug/build/forl-observe/7e38bfca9d7032b3/out/rc_18_history-7e38bfca9d7032b3)
+
+running 4 tests
+test any_change_changes_head ... ok
+test history_order_matters ... ok
+test incremental_equals_full ... ok
+test rollback_restores_head ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.78s
+
+# exit: 0

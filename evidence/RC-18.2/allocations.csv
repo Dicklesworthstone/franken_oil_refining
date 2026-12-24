@@ -1,0 +1,13 @@
+build,size,requests_an_hour,growths_an_hour,bytes_an_hour
+"e40ed9a, the vector",small,793,63,261130
+"e40ed9a, the vector",middle,972,78,405277
+"e40ed9a, the vector",large,10853,164,3195085
+"2b0dafd, the first writer",small,662,18,166666
+"2b0dafd, the first writer",middle,841,18,282141
+"2b0dafd, the first writer",large,7234,54,1796045
+"e11412e, the first writer after RC-18.4",small,662,18,166666
+"e11412e, the first writer after RC-18.4",middle,841,18,282141
+"e11412e, the first writer after RC-18.4",large,7234,54,1796045
+"1632bdf, the final writer",small,678,18,196746
+"1632bdf, the final writer",middle,861,18,319741
+"1632bdf, the final writer",large,7261,54,1846805

@@ -1,0 +1,15 @@
+# command: cargo test -p forl-types --test rc_18_digest_writer
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.53s
+     Running tests/rc_18_digest_writer.rs ($CARGO_TARGET_DIR/debug/build/forl-types/dbb948439acba47b/out/rc_18_digest_writer-dbb948439acba47b)
+
+running 5 tests
+test a_moved_field_boundary_changes_the_digest ... ok
+test chunk_boundaries_do_not_matter ... ok
+test every_way_to_cut_a_record_into_updates_gives_one_digest ... ok
+test no_piece_is_lost_or_overtaken_where_the_held_bytes_end ... ok
+test streamed_equals_vector ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+# exit: 0

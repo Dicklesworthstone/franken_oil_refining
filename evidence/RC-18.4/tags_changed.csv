@@ -1,0 +1,28 @@
+kind,tag before,tag now,what changed under it
+state,forl.tankage.farm-state.provisional.v2,forl.tankage.farm-state.provisional.v3,The number and the digest of the past releases instead of every release
+state,forl.linefill.state.provisional.v1,forl.linefill.state.provisional.v2,The number and the digest of the used lots and of the applied operations instead of every one
+state,forl.observe.channel-state.provisional.v1,forl.observe.channel-state.provisional.v2,The number and the digest of a channel's observations and notices instead of every one
+state,forl.gym.order_book.v1,forl.gym.order_book.v2,The number and the digest of the applied operations instead of every one
+state,forl.native-order.runtime.provisional.v2,forl.native-order.runtime.provisional.v3,The number and the digest of the used order ids and of the applied events and of the notices that went out instead of every one
+state,forl.native-wake.runtime.provisional.v1,forl.native-wake.runtime.provisional.v2,The number and the digest of the receipts instead of every one
+state,forl.world.physical-accounting-state.provisional.v1,forl.world.physical-accounting-state.provisional.v2,The number and the digest of the closed periods instead of every one
+state,forl.provisional-host.driver.v1,forl.provisional-host.driver.v2,The number and the digest of the closes instead of every one
+state,forl.provisional-season.plant.v1,forl.provisional-season.plant.v2,The number and the digest of the cargoes and of the events from outside instead of every one
+state,forl.provisional-season.control.v1,forl.provisional-season.control.v2,The number and the digest of the loads instead of every one. The days without a barge have a digest of their own
+history,forl.provisional-season.exogenous.v1,forl.provisional-season.exogenous.v2,Events from outside: a digest over all of them became one that each new event is added to
+history,,forl.tankage.quality-releases.provisional.v1,Samples that were used for a release
+history,,forl.linefill.used-lots.provisional.v1,Lots that have entered a line
+history,,forl.linefill.applied.provisional.v1,Operations on a line
+history,,forl.observe.channel-observations.provisional.v1,Observations of a channel
+history,,forl.observe.channel-notices.provisional.v1,Notices of a channel's schedule
+history,,forl.gym.order_book.applied.v1,Operations on the book of standing orders
+history,,forl.native-order.used-ids.provisional.v1,Order ids that were used
+history,,forl.native-order.applied.provisional.v1,Events that the orders have applied
+history,,forl.native-order.emitted-notices.provisional.v1,Notices of the orders that went out
+history,,forl.native-wake.receipts.provisional.v1,Causes that a wake has taken in
+history,,forl.world.closed-periods.provisional.v1,Periods that are closed
+history,,forl.provisional-host.closes.v1,Receipts of the closes in the host
+history,,forl.provisional-season.landed.v1,Cargoes that landed
+history,,forl.provisional-season.loaded.v1,Loads that left
+constant,,forl.provisional-season.closed.v1,The days on which no barge comes. They never change in a season
+gone,forl.linefill.unpublished,,A stand-in for a receipt's digest until the real one was known. It was never in a result

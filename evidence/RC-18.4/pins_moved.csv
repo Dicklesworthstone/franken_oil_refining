@@ -1,0 +1,5 @@
+test,digest before,digest now,reason
+forl-tankage/characterized_blending,9c67558fcab70e5e8f0fb8e323e2fdeeebec1526522c86fe302794dc340a2ebd,cf6958fc8d4a4fdaa3ad2d070bee1d826faecd7c523f88a587e039982648dac0,The receipt of a blend into an empty tank. Holds the farm digests before and after the blend.
+forl-tankage/characterized_blending,f39c7724456370f22f8d97c3ce7cbe45dfc183a2857fa5e72c47348a02d78e6e,0db7bbf86c524e31144fa7ce3b3a3f22a2fb635ec9552e48635e558877e8bcea,The receipt of a blend on a heel. Holds the farm digests before and after the blend.
+forl-tankage/linefill,a9a26d47938d4586c4f356be40a70888eade9d353364192dad86d4b5ad6d3ea8,e25b3c2fe61c2264ccc2ce72ab959666c5ec73cbe60d32868a77b71bf56ef229,The receipt of a lot that enters the line. Holds the line's digests before and after it.
+forl-tankage/linefill,a702efe07b2b5f02f5608af7b38b1eb52becb965a0aacc5ee83c01a8b1dc0285,bc735ca3eb06dac53cf28802fb2284ab26c26fc2e3c86395450908d1d7915e4c,The receipt of a lot that leaves the line. Holds the line's digests before and after it.

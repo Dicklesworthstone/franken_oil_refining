@@ -1,0 +1,59 @@
+# Digests an hour that were made before, by type. A scratch program counted them on 6364823d529a82d11ed55502b03f0455c332c732.
+small 0: digests an hour, again in the same hour, again from an earlier hour
+  forl.balance.exact-card-apportionment.provisional.v1             26        0        9
+  forl.balance.unit-energy.provisional.v1                           6        3        0
+  forl.flowsheet.sequence-state.provisional.v1                      2        0        1
+  forl.l0-conversion.configuration.provisional.v1                   1        0        1
+  forl.plant-dispatch.feed-spec                                     1        0        1
+  forl.stream-apportionment.provisional.v1                          7        0        3
+  forl.stream-inventory.provisional.v1                             17        3        1
+  forl.world.uncommitted-settlement                                 1        0        1
+small 365: digests an hour, again in the same hour, again from an earlier hour
+  forl.balance.exact-card-apportionment.provisional.v1             26        0        9
+  forl.balance.unit-energy.provisional.v1                           6        3        0
+  forl.flowsheet.sequence-state.provisional.v1                      2        0        1
+  forl.l0-conversion.configuration.provisional.v1                   1        0        1
+  forl.plant-dispatch.feed-spec                                     1        0        1
+  forl.stream-apportionment.provisional.v1                          7        0        3
+  forl.stream-inventory.provisional.v1                             17        3        1
+  forl.tank-release-coverage.provisional.v1                         2        0        1
+  forl.world.uncommitted-settlement                                 1        0        1
+middle 0: digests an hour, again in the same hour, again from an earlier hour
+  forl.balance.exact-card-apportionment.provisional.v1             26        0        9
+  forl.balance.unit-energy.provisional.v1                           6        3        0
+  forl.flowsheet.sequence-state.provisional.v1                      2        0        1
+  forl.l0-conversion.configuration.provisional.v1                   1        0        1
+  forl.plant-dispatch.feed-spec                                     1        0        1
+  forl.stream-apportionment.provisional.v1                          7        0        3
+  forl.stream-inventory.provisional.v1                             17        3        1
+  forl.world.uncommitted-settlement                                 1        0        1
+middle 365: digests an hour, again in the same hour, again from an earlier hour
+  forl.balance.exact-card-apportionment.provisional.v1             26        0        9
+  forl.balance.unit-energy.provisional.v1                           6        3        0
+  forl.flowsheet.sequence-state.provisional.v1                      2        0        1
+  forl.l0-conversion.configuration.provisional.v1                   1        0        1
+  forl.plant-dispatch.feed-spec                                     1        0        1
+  forl.stream-apportionment.provisional.v1                          7        0        3
+  forl.stream-inventory.provisional.v1                             17        3        1
+  forl.tank-release-coverage.provisional.v1                         2        0        1
+  forl.world.uncommitted-settlement                                 1        0        1
+large 0: digests an hour, again in the same hour, again from an earlier hour
+  forl.balance.exact-card-apportionment.provisional.v1           1770        0   1059.6
+  forl.balance.unit-energy.provisional.v1                           6        3        0
+  forl.flowsheet.sequence-state.provisional.v1                      2        0        1
+  forl.l0-conversion.configuration.provisional.v1                   1        0        1
+  forl.plant-dispatch.feed-spec                                     1        0        1
+  forl.stream-inventory.provisional.v1                             17        3      3.6
+  forl.tankage.contents.provisional.v1                              9        0      1.8
+  forl.world.uncommitted-settlement                                 1        0        1
+large 365: digests an hour, again in the same hour, again from an earlier hour
+  forl.balance.exact-card-apportionment.provisional.v1           1770        0   1059.6
+  forl.balance.unit-energy.provisional.v1                           6        3        0
+  forl.flowsheet.sequence-state.provisional.v1                      2        0        1
+  forl.l0-conversion.configuration.provisional.v1                   1        0        1
+  forl.plant-dispatch.feed-spec                                     1        0        1
+  forl.stream-inventory.provisional.v1                             17        3      3.6
+  forl.tank-release-coverage.provisional.v1                         2        0        1
+  forl.tankage.contents.provisional.v1                              9        0      1.8
+  forl.world.uncommitted-settlement                                 1        0        1
+exit 0

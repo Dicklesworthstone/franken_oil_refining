@@ -1,0 +1,14 @@
+# command: cargo test -p forl-world --lib counts
+# revision: 6364823d529a82d11ed55502b03f0455c332c732; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.57s
+     Running unittests src/lib.rs ($CARGO_TARGET_DIR/debug/build/forl-world/c4dd02c0a871c007/out/forl_world-c4dd02c0a871c007)
+
+running 4 tests
+test commands::tests::rounds::recovery::equivalent_replies_ignore_transport_counts_and_wall_diagnostics_in_canonical_history ... ok
+test orders::tests::every_history_of_the_orders_counts ... ok
+test settlement::period::tests::every_closed_period_counts ... ok
+test wakes::tests::every_receipt_of_a_wake_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 40 filtered out; finished in 0.00s
+
+# exit: 0

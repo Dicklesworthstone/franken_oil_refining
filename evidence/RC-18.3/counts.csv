@@ -1,0 +1,13 @@
+build,size,releases,hours,digests_per_hour,bytes_per_hour,repeat_digests_pct,repeat_bytes_pct,rechecks_per_hour,stream_inventories_per_hour
+before,small,0,20,215.0,43213,56.7,34.4,0.0,17.0
+before,small,365,20,224.0,245074,58.5,51.6,0.0,17.0
+before,middle,0,20,1223.0,164845,91.9,75.7,0.0,17.0
+before,middle,365,20,1232.0,366706,92.0,64.5,0.0,17.0
+before,large,0,20,4711.0,592797,80.7,53.3,0.0,17.0
+before,large,365,20,4720.0,794658,80.7,53.8,0.0,17.0
+after,small,0,20,134.0,34390,31.0,17.7,0.0,17.0
+after,small,365,20,135.0,123614,31.4,5.0,0.0,17.0
+after,middle,0,20,134.0,45478,31.0,13.4,0.0,17.0
+after,middle,365,20,135.0,134702,31.4,4.6,0.0,17.0
+after,large,0,20,3622.0,473430,75.0,41.7,0.0,17.0
+after,large,365,20,3623.0,562654,75.0,35.1,0.0,17.0

@@ -1,0 +1,16 @@
+item,size,percent_before,percent_after,stops_each
+atomic weights,small,0.0,0.0,1000
+atomic weights,middle,0.0,0.0,1000
+atomic weights,large,0.0,0.0,1000
+tank specifications,small,3.3,0.0,1000
+tank specifications,middle,9.6,0.0,1000
+tank specifications,large,4.0,0.0,1000
+building the kernels,small,18.0,0.0,1000
+building the kernels,middle,23.9,0.0,1000
+building the kernels,large,7.4,0.0,1000
+caloric package identity,small,1.8,0.0,1000
+caloric package identity,middle,6.8,0.0,1000
+caloric package identity,large,2.0,0.0,1000
+digests with their encoding,small,55.5,62.6,1000
+digests with their encoding,middle,69.2,64.9,1000
+digests with their encoding,large,64.6,64.7,1000

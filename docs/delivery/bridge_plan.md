@@ -155,7 +155,7 @@ No bet has been decided. Two have early readings.
 | Bet | State | Deciding beads |
 |---|---|---|
 | BET-01 basis is decision-sufficient | Untested | BD-155 (32), BD-328 (52) |
-| BET-02 at least 300 refinery-years per core-hour | **Early reading: a third of the target.** With RC-18.5 landed at most 87 to 110 at full size, 217 to 318 when only the idle tanks are wide, about 1,400 on the toy. Before it: 19 and 22 | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
+| BET-02 at least 300 refinery-years per core-hour | **Early reading: at most 263 with three units, and about 23 at the gate's size.** Both with 180 components and 60 tanks on an idle Apple M4. The first is in `evidence/RC-18.4/`; the same machine read 159 before RC-18.1. The second is a trial of RC-12.2 with 6 units at L1 and 14 at L0, and its evidence comes with that bead. The bet falls below 30 after one round of optimising. BD-094 takes that reading, not this one | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
 | BET-03 pairing cuts variance 20 times | Untested on a real plant. On 200 made-up months pairing cuts it 63 times (51 to 78) against a manager with a similar plan, 1.1 times against one that never moves, and not at all against one that only holds stock (0.8) | BD-175 (41), unscored reading in RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
 | BET-05 gaps look industrial (1 to 3 wt%) | Untested. RC-10.2 splits a gap into five causes, on a made-up plant and with a yield error that we chose, so its size says nothing here | BD-157 (32) |
@@ -247,7 +247,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G4 The gym contract runs a made-up month only | Integration | Critical | 29 deep | RC-09 |
 | G5 Planner, plant and money are joined on a made-up month only | Integration | Critical | 41 deep | RC-10, 32 |
 | G6 One made-up month to run and show, with a proved ceiling, unsealed | Vision | Critical | 32 deep | RC-11, 27, 31 |
-| G7 Speed at full size is a third of the target; digests are half of it | Performance | Critical | 8 deep, digests none | RC-12, 18 |
+| G7 Speed is below the target even with three units; hashing alone is 45% of an hour | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
 | G9 Tracker and code disagree | Process | Major | none | RC-13 |
 | G10 Goals cannot be traced | Vision | Major | none | RC-14 |
@@ -371,19 +371,21 @@ are estimates, not measurements.
   to cheat before anyone outside the project sees it.
 - **Depends on:** G5. **Size:** L. **Serves:** GOAL-04, 05, 11; NS-04, 05; BET-03. **Earlier beads?** Yes, 32 to 47 deep.
 
-### G7 Speed at full size is a third of the target, and digests are half of it
-- **Now:** RC-12.1 and RC-18.5 have landed. A stream remembers its digest, and no exact output changed. An hour of the full-size
-  plant went from 21.3 ms to between 3.7 and 4.0, or from 19 to between 102 and 110 refinery-years per core-hour. With wide idle
-  tanks only it went from 18.8 ms to between 1.3 and 1.5. The toy gained nothing. Half of the full-size hour is still hashing:
-  5,280 digests, and 83% of them repeat an earlier one of the same run. `TankFarm::digest` also walks every quality release since the
-  season began, so month 12 is 13% to 16% slower than month 1 at full size, and more than twice as slow on the toy.
+### G7 Speed is below the target even with three units, and hashing alone is 45% of an hour
+- **Now:** all steps of RC-18 have landed. On an idle Apple M4 an hour of a plant with 180 components, 60 tanks and three units
+  takes 1.56 ms, or 263 refinery-years per core-hour, and with wide idle tanks only 0.24 ms, or 1,726. Before RC-18.1 the same
+  machine took 2.58 and 0.95 ms. Month 12 costs the same as month 1. **At the gate's size it is far slower:** the first trials of
+  RC-12.2 with 20 units read about 23, and 45% of that hour is spent on the receipts of the units' splits. No exact output
+  changed. RC-18.4 changed digests on purpose: `evidence/RC-18.4/` lists the tags and, for each digest that was on record, the old
+  value and the new one. An hour makes 1,855 digests. Hashing them again when they are written takes 45% of an hour, and writing
+  them comes on top. 1,770 of them are the receipts of splits, one for each column of a component that holds something.
 - **Target:** an upper bound above 300 at full size, predicted with an interval, and digests no longer the largest cost.
 - **Success:** held-out large plants fall inside the model's interval, or the model is rejected; every exact output is
   unchanged; month 12 costs the same as month 1 within 5%.
-- **Plan:** the other steps of RC-18: constants once, unchanged tanks keep their digests (RC-18.3, the largest one left), buffers
-  stop growing, histories are not read again. Only the last one changes a digest format. Counts of digests and hashed bytes are
-  exact, so they guard the gain without a tolerance. RC-12.2 can fit the cost model now. **The fallback BD-095 should not be
-  chosen on today's reading**, while four fifths of the digests are repeats.
+- **Plan:** one receipt for each split instead of one for each column, half of the bytes that are still hashed. That changes digests, so
+  it needs a bead and a reader of its own. Counts of digests and hashed bytes are exact, so they guard the gain without a tolerance.
+  RC-12.2 fits the cost model. **23 is below the 30 at which the fallback BD-095 opens.** The plan leaves that to BD-094's reading
+  after one round of optimising, and the receipts of splits are the largest item of that round.
 - **Depends on:** G1; RC-17 as safety net. **Size:** L. **Serves:** BET-02, GOAL-04, 13. **Earlier beads?** BD-094 measures it
   at depth 8. None addressed digests.
 
@@ -433,8 +435,8 @@ are estimates, not measurements.
 - **Now:** 320 years of the made-up plant with a random operator, 320 of the bare plant and 40 with the four casts ran without a
   stop, and every balance closed in every hour (`evidence/RC-19/`). A second statement of the rules gave the same answer to each
   of the random operator's 610,079 moves. Two defects were found on the way and fixed. The old stop at step 4,337 was a rightful refusal
-  with the wrong words: less oil was left than one reaction takes. An hour in month 12 still takes ten times as long as one in
-  month 1, because every book is copied and digested whole. RC-18.4 is to end that.
+  with the wrong words: less oil was left than one reaction takes. An hour in month 12 took thirteen times as long as one
+  in month 1, because every book was copied and digested whole. It takes less than one in month 1 now (RC-18.4).
 - **Target:** 300 plant-years without an unexplained stop, which bounds the rate below 1 in 100 years at 95%.
 - **Success:** every stop is explained and stored as a minimal case. **Plan:** RC-19, with random legal and illegal moves near
   the limits. Those years are clean now. Once RC-09 is closed, RC-30 goes after rarer stops, by restarting many copies from snapshots

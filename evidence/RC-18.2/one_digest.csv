@@ -1,0 +1,85 @@
+version,run,round,recipients,vector_ns,writer_ns,writer_to_vector
+as first pushed (2b0dafd),1,1,0,604,687,1.14
+as first pushed (2b0dafd),1,1,2,861,1007,1.17
+as first pushed (2b0dafd),1,1,8,1255,1551,1.24
+as first pushed (2b0dafd),1,1,30,2944,3816,1.30
+as first pushed (2b0dafd),1,1,60,5129,6718,1.31
+as first pushed (2b0dafd),1,1,500,35072,48370,1.38
+"held bytes, a hasher from the start",1,1,0,566,652,1.15
+"held bytes, a hasher from the start",1,1,2,843,954,1.13
+"held bytes, a hasher from the start",1,1,8,1229,1352,1.10
+"held bytes, a hasher from the start",1,1,30,2913,2989,1.03
+"held bytes, a hasher from the start",1,1,60,5445,5612,1.03
+"held bytes, a hasher from the start",1,1,500,38923,40205,1.03
+"held bytes, a hasher on demand",1,1,0,605,620,1.02
+"held bytes, a hasher on demand",1,1,2,860,893,1.04
+"held bytes, a hasher on demand",1,1,8,1259,1354,1.08
+"held bytes, a hasher on demand",1,1,30,3196,3411,1.07
+"held bytes, a hasher on demand",1,1,60,5443,6095,1.12
+"held bytes, a hasher on demand",1,1,500,39286,44469,1.13
+as first pushed (2b0dafd),1,2,0,611,702,1.15
+as first pushed (2b0dafd),1,2,2,883,1028,1.16
+as first pushed (2b0dafd),1,2,8,1262,1569,1.24
+as first pushed (2b0dafd),1,2,30,2944,3750,1.27
+as first pushed (2b0dafd),1,2,60,5162,6722,1.30
+as first pushed (2b0dafd),1,2,500,37263,50689,1.36
+"held bytes, a hasher from the start",1,2,0,610,693,1.14
+"held bytes, a hasher from the start",1,2,2,917,1041,1.14
+"held bytes, a hasher from the start",1,2,8,1320,1446,1.10
+"held bytes, a hasher from the start",1,2,30,3022,3069,1.02
+"held bytes, a hasher from the start",1,2,60,5087,5174,1.02
+"held bytes, a hasher from the start",1,2,500,37427,38487,1.03
+"held bytes, a hasher on demand",1,2,0,579,585,1.01
+"held bytes, a hasher on demand",1,2,2,859,897,1.04
+"held bytes, a hasher on demand",1,2,8,1294,1405,1.09
+"held bytes, a hasher on demand",1,2,30,3363,3739,1.11
+"held bytes, a hasher on demand",1,2,60,5132,5769,1.12
+"held bytes, a hasher on demand",1,2,500,39721,45926,1.16
+"held bytes, a hasher from the start",2,1,0,632,721,1.14
+"held bytes, a hasher from the start",2,1,2,910,1020,1.12
+"held bytes, a hasher from the start",2,1,8,1228,1369,1.11
+"held bytes, a hasher from the start",2,1,30,3043,3115,1.02
+"held bytes, a hasher from the start",2,1,60,5192,5340,1.03
+"held bytes, a hasher from the start",2,1,500,37860,38805,1.02
+"held bytes, a hasher on demand",2,1,0,600,624,1.04
+"held bytes, a hasher on demand",2,1,2,890,936,1.05
+"held bytes, a hasher on demand",2,1,8,1322,1453,1.10
+"held bytes, a hasher on demand",2,1,30,3119,3385,1.09
+"held bytes, a hasher on demand",2,1,60,5335,6052,1.13
+"held bytes, a hasher on demand",2,1,500,38047,43711,1.15
+the same with the rare path set apart (1632bdf),2,1,0,580,591,1.02
+the same with the rare path set apart (1632bdf),2,1,2,853,854,1.00
+the same with the rare path set apart (1632bdf),2,1,8,1265,1271,1.00
+the same with the rare path set apart (1632bdf),2,1,30,2887,2782,0.96
+the same with the rare path set apart (1632bdf),2,1,60,4971,4893,0.98
+the same with the rare path set apart (1632bdf),2,1,500,35605,36386,1.02
+a vector with room for 512 bytes,2,1,0,582,582,1.00
+a vector with room for 512 bytes,2,1,2,862,863,1.00
+a vector with room for 512 bytes,2,1,8,1261,1211,0.96
+a vector with room for 512 bytes,2,1,30,2805,2633,0.94
+a vector with room for 512 bytes,2,1,60,5033,4898,0.97
+a vector with room for 512 bytes,2,1,500,36075,35844,0.99
+"held bytes, a hasher from the start",2,2,0,566,666,1.18
+"held bytes, a hasher from the start",2,2,2,867,976,1.13
+"held bytes, a hasher from the start",2,2,8,1247,1389,1.11
+"held bytes, a hasher from the start",2,2,30,2886,2982,1.03
+"held bytes, a hasher from the start",2,2,60,5301,5444,1.03
+"held bytes, a hasher from the start",2,2,500,37765,38826,1.03
+"held bytes, a hasher on demand",2,2,0,607,629,1.04
+"held bytes, a hasher on demand",2,2,2,834,897,1.08
+"held bytes, a hasher on demand",2,2,8,1243,1379,1.11
+"held bytes, a hasher on demand",2,2,30,2839,3089,1.09
+"held bytes, a hasher on demand",2,2,60,5049,5778,1.14
+"held bytes, a hasher on demand",2,2,500,38651,44647,1.16
+the same with the rare path set apart (1632bdf),2,2,0,571,567,0.99
+the same with the rare path set apart (1632bdf),2,2,2,834,815,0.98
+the same with the rare path set apart (1632bdf),2,2,8,1248,1240,0.99
+the same with the rare path set apart (1632bdf),2,2,30,3051,2885,0.95
+the same with the rare path set apart (1632bdf),2,2,60,5193,5078,0.98
+the same with the rare path set apart (1632bdf),2,2,500,40535,41229,1.02
+a vector with room for 512 bytes,2,2,0,611,620,1.01
+a vector with room for 512 bytes,2,2,2,834,840,1.01
+a vector with room for 512 bytes,2,2,8,1246,1238,0.99
+a vector with room for 512 bytes,2,2,30,2935,2792,0.95
+a vector with room for 512 bytes,2,2,60,5145,4947,0.96
+a vector with room for 512 bytes,2,2,500,35772,35391,0.99

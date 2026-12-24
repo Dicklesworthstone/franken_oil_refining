@@ -1,0 +1,7 @@
+size,releases,microseconds_before,microseconds_after,times_as_fast
+small,0,429,362,1.18
+small,365,1292,756,1.71
+middle,0,1712,828,2.07
+middle,365,2547,1215,2.10
+large,0,6752,5817,1.16
+large,365,7618,6429,1.18

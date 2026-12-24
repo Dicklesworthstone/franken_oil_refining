@@ -1,0 +1,8 @@
+# Something that is kept is digested again, and the digest itself stays right. The tests with that:
+unchanged, forl-world/rc_12_scaling: exit 0, failed []
+unchanged, forl-stream/rc_18_stream: exit 0, failed []
+the atomic weights, at each question: forl-world/rc_12_scaling: caught by ['a_constant_is_digested_once']
+a tank's specification, at each question: forl-world/rc_12_scaling: caught by ['a_constant_is_digested_once']
+the plant's kernels, at each question: forl-world/rc_12_scaling: caught by ['a_constant_is_digested_once']
+the names of a cut's columns, at each split: forl-world/rc_12_scaling: caught by ['a_constant_is_digested_once']
+the name of a species' column, at each split: forl-stream/rc_18_stream: caught by ['a_split_makes_no_name_that_the_layout_has']

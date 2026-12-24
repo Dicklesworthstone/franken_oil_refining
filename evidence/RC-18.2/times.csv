@@ -1,0 +1,19 @@
+step,size,releases,microseconds_before,microseconds_after,times_as_fast
+the vector to the first writer: e40ed9a to 2b0dafd,small,0,372,387,0.96
+the vector to the first writer: e40ed9a to 2b0dafd,small,365,762,802,0.95
+the vector to the first writer: e40ed9a to 2b0dafd,middle,0,847,869,0.97
+the vector to the first writer: e40ed9a to 2b0dafd,middle,365,1265,1320,0.96
+the vector to the first writer: e40ed9a to 2b0dafd,large,0,6655,7011,0.95
+the vector to the first writer: e40ed9a to 2b0dafd,large,365,6902,7847,0.88
+the first writer to the final one: e11412e to 1632bdf,small,0,388,369,1.05
+the first writer to the final one: e11412e to 1632bdf,small,365,394,370,1.06
+the first writer to the final one: e11412e to 1632bdf,middle,0,870,834,1.04
+the first writer to the final one: e11412e to 1632bdf,middle,365,872,835,1.04
+the first writer to the final one: e11412e to 1632bdf,large,0,6548,6027,1.09
+the first writer to the final one: e11412e to 1632bdf,large,365,6551,6070,1.08
+the vector to the final writer: e40ed9a to a draft with only the final writer,small,0,362,360,1.01
+the vector to the final writer: e40ed9a to a draft with only the final writer,small,365,756,755,1.00
+the vector to the final writer: e40ed9a to a draft with only the final writer,middle,0,838,830,1.01
+the vector to the final writer: e40ed9a to a draft with only the final writer,middle,365,1229,1221,1.01
+the vector to the final writer: e40ed9a to a draft with only the final writer,large,0,5796,5948,0.97
+the vector to the final writer: e40ed9a to a draft with only the final writer,large,365,6203,6383,0.97

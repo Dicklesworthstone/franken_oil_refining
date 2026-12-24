@@ -1,0 +1,58 @@
+# In each place `history.write(out)` became `out.field(length)`: only the number of entries reached the digest. The tests ran with that.
+# The first two runs had the tests from before 8ef488b, the last two had its new test too.
+
+run 1
+unchanged: exit 0, 5 passed, failed []
+forl-world/examples/provisional_season.rs:341:9 self.loaded.write(&mut out) -> out.field(&(self.loaded.len() as u64).to_le_bytes()): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-world/examples/provisional_season.rs:658:9 self.landed.write(&mut out) -> out.field(&(self.landed.len() as u64).to_le_bytes()): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-world/examples/provisional_season.rs:659:9 self.outside.write(&mut out) -> out.field(&(self.outside.len() as u64).to_le_bytes()): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-world/src/provisional/host.rs:615:9 self.closes.write(&mut out) -> out.field(&(self.closes.len() as u64).to_le_bytes()): caught by ['the_host_remembers_which_periods_it_closed']
+
+run 2
+unchanged: exit 0, 428 passed, failed []
+forl-world/src/wakes.rs:591:9 self.receipts.write(&mut out) -> out.field(&(self.receipts.len() as u64).to_le_bytes()): SURVIVES, exit 0
+forl-world/src/settlement/period.rs:263:9 self.closed.write(&mut bytes) -> bytes.field(&(self.closed.len() as u64).to_le_bytes()): SURVIVES, exit 0
+forl-world/src/orders/runtime.rs:623:9 self.used_ids.write(&mut out) -> out.field(&(self.used_ids.len() as u64).to_le_bytes()): SURVIVES, exit 0
+forl-world/src/orders/runtime.rs:635:9 self.applied.write(&mut out) -> out.field(&(self.applied.len() as u64).to_le_bytes()): SURVIVES, exit 0
+forl-world/src/orders/runtime.rs:641:9 self.emitted_notices.write(&mut out) -> out.field(&(self.emitted_notices.len() as u64).to_le_bytes()): SURVIVES, exit 0
+
+run 3
+unchanged: exit 0, 15 passed, failed []
+forl-world/src/wakes.rs:591:9 self.receipts.write(&mut out) -> out.field(&(self.receipts.len() as u64).to_le_bytes()): caught by ['receipts_that_leave_nothing_else_are_in_the_digest']
+
+run 4
+unchanged: exit 0, 102 passed, failed []
+forl-tankage/src/model.rs:468:9 self.quality_releases.write(bytes) -> bytes.field(&(self.quality_releases.len() as u64).to_le_bytes()): caught by ['any_change_changes_head', 'characterized_blends_keep_their_digests', 'history_order_matters', 'sample_and_release_digests_bind_timing_decision_and_quantity']
+forl-tankage/src/linefill/state.rs:230:9 self.used_lots.write(&mut out) -> out.field(&(self.used_lots.len() as u64).to_le_bytes()): caught by ['linefill_receipts_keep_their_digests']
+forl-tankage/src/linefill/state.rs:231:9 self.applied.write(&mut out) -> out.field(&(self.applied.len() as u64).to_le_bytes()): caught by ['a_line_remembers_which_operation_did_what', 'cloned_positions_replay_identically_and_configuration_and_request_identity_are_bound', 'linefill_receipts_keep_their_digests']
+unchanged: exit 0, 31 passed, failed []
+forl-observe/src/timeline.rs:62:9 self.observations.write(&mut out) -> out.field(&(self.observations.len() as u64).to_le_bytes()): caught by ['any_change_changes_head', 'history_order_matters', 'the_evaluator_digest_sees_every_arrival']
+forl-observe/src/timeline.rs:63:9 self.notices.write(&mut out) -> out.field(&(self.notices.len() as u64).to_le_bytes()): caught by ['any_change_changes_head']
+unchanged: exit 0, 37 passed, failed []
+forl-gym-contract/src/policy.rs:774:13 self.applied.write(i) -> i.field(&(self.applied.len() as u64).to_le_bytes()): caught by ['any_change_changes_head', 'history_order_matters']
+
+The same places and seven others, with the new tests. The one that survives was planted again when it had a test. The runs were on two drafts
+of 6364823. The files with the faults are the same in it, and the tests that notice them too.
+forl-clock/src/queue.rs:230:9 retired.field(self.identity(&event).as_bytes()) -> retired.field(event.payload_digest.as_bytes()): caught by ['history_order_matters', 'incremental_equals_full', 'what_has_left_the_queue_stays_in_its_digest']
+forl-clock/src/queue.rs:267:9 out.field(self.retired.as_bytes()) -> out.field(&[]): caught by ['any_change_changes_head', 'history_order_matters', 'incremental_equals_full', 'payloads_and_consumed_history_remain_bound_after_queue_is_empty', 'what_has_left_the_queue_stays_in_its_digest']
+forl-clock/src/queue.rs:264:13 out.field(self.identity(event).as_bytes()) -> out.field(event.payload_digest.as_bytes()): SURVIVES, exit 0
+forl-clock/src/queue.rs:266:9 out.field(&(self.admitted.len() as u64).to_le_bytes()) -> out.field(&[]): caught by ['incremental_equals_full']
+forl-tankage/src/model.rs:468:9 self.quality_releases.write(bytes) -> bytes.field(&(self.quality_releases.len() as u64).to_le_bytes()): caught by ['any_change_changes_head', 'characterized_blends_keep_their_digests', 'history_order_matters', 'sample_and_release_digests_bind_timing_decision_and_quantity']
+forl-tankage/src/linefill/state.rs:230:9 self.used_lots.write(&mut out) -> out.field(&(self.used_lots.len() as u64).to_le_bytes()): caught by ['linefill_receipts_keep_their_digests']
+forl-tankage/src/linefill/state.rs:231:9 self.applied.write(&mut out) -> out.field(&(self.applied.len() as u64).to_le_bytes()): caught by ['a_line_remembers_which_operation_did_what', 'cloned_positions_replay_identically_and_configuration_and_request_identity_are_bound', 'linefill_receipts_keep_their_digests']
+forl-observe/src/timeline.rs:62:9 self.observations.write(&mut out) -> out.field(&(self.observations.len() as u64).to_le_bytes()): caught by ['any_change_changes_head', 'history_order_matters', 'the_evaluator_digest_sees_every_arrival']
+forl-observe/src/timeline.rs:63:9 self.notices.write(&mut out) -> out.field(&(self.notices.len() as u64).to_le_bytes()): caught by ['any_change_changes_head']
+forl-world/src/orders/runtime.rs:623:9 self.used_ids.write(&mut out) -> out.field(&(self.used_ids.len() as u64).to_le_bytes()): caught by ['orders::tests::every_history_of_the_orders_counts']
+forl-world/src/orders/runtime.rs:635:9 self.applied.write(&mut out) -> out.field(&(self.applied.len() as u64).to_le_bytes()): caught by ['orders::tests::every_history_of_the_orders_counts']
+forl-world/src/orders/runtime.rs:641:9 self.emitted_notices.write(&mut out) -> out.field(&(self.emitted_notices.len() as u64).to_le_bytes()): caught by ['orders::tests::every_history_of_the_orders_counts']
+forl-world/src/orders.rs:413:9 out.field(self.payload.as_bytes()) -> out.field(&[]): caught by ['orders::tests::every_history_of_the_orders_counts']
+forl-world/src/orders.rs:414:9 out.field(self.outcome.digest().as_bytes()) -> out.field(&[]): caught by ['orders::tests::every_history_of_the_orders_counts']
+forl-world/src/settlement/period.rs:263:9 self.closed.write(&mut bytes) -> bytes.field(&(self.closed.len() as u64).to_le_bytes()): caught by ['settlement::period::tests::every_closed_period_counts']
+forl-world/src/wakes.rs:591:9 self.receipts.write(&mut out) -> out.field(&(self.receipts.len() as u64).to_le_bytes()): caught by ['wakes::tests::every_receipt_of_a_wake_counts']
+forl-world/src/provisional/host.rs:615:9 self.closes.write(&mut out) -> out.field(&(self.closes.len() as u64).to_le_bytes()): caught by ['the_host_remembers_which_periods_it_closed']
+forl-world/examples/provisional_season.rs:341:9 self.loaded.write(&mut out) -> out.field(&(self.loaded.len() as u64).to_le_bytes()): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-world/examples/provisional_season.rs:658:9 self.landed.write(&mut out) -> out.field(&(self.landed.len() as u64).to_le_bytes()): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-world/examples/provisional_season.rs:659:9 self.outside.write(&mut out) -> out.field(&(self.outside.len() as u64).to_le_bytes()): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-world/examples/provisional_season.rs:284:9 out.field(&[self.tank, self.on_grade.into()]) -> out.field(&[self.tank]): caught by ['a_season_remembers_its_cargoes_its_loads_and_what_came_from_outside']
+forl-clock/src/queue.rs:264:13 out.field(self.identity(event).as_bytes()) -> out.field(event.payload_digest.as_bytes()): caught by ['the_id_of_a_waiting_wake_counts']
+forl-gym-contract/src/policy.rs:774:13 self.applied.write(i) -> i.field(&(self.applied.len() as u64).to_le_bytes()): caught by ['any_change_changes_head', 'history_order_matters']
