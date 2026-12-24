@@ -14,6 +14,7 @@ whole. `plant_figures.rs` checks the survey against itself, and `plant_sour_wate
 import argparse
 import csv
 import hashlib
+import html
 import re
 import struct
 import subprocess
@@ -69,7 +70,7 @@ def pages(path):
         return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
     text = data.decode("utf-8")
     if text.lstrip("\ufeff \n").startswith("<"):  # markup; elsewhere a "<" is only a character
-        text = re.sub(r"<[^>]+>", " ", text)
+        text = html.unescape(re.sub(r"<[^>]+>", " ", text))
     return [re.sub(r"\s+", " ", text)]
 
 
@@ -107,8 +108,9 @@ def main():
             continue
         there = text[f["source"]]
         page = there[0] if f["page"] == "-" else there[int(f["page"]) - 1]
-        # Columns of fixed width leave no space before a minus sign.
-        before = "" if re.fullmatch(r"-\d\.\d{8}E[+-]\d\d", f["printed"]) else r"(?<![\d.])"
+        # Columns of fixed width leave no space before a minus sign, and in a formula one constant is taken from another.
+        joined = re.fullmatch(r"-\d\.\d{8}E[+-]\d\d", f["printed"]) or f["kind"] == "correlation" and f["printed"].startswith("\N{MINUS SIGN}")
+        before = "" if joined else r"(?<![\d.])"
         if not re.search(rf"{before}{re.escape(f['printed'])}(?![\d])", page):
             wrong.append(f"{f['case']} {f['quantity']}: {f['printed']!r} is not on page {f['page']} of {f['source']}")
     # Solubility points are compared as numbers: the scan prints 26.40 where the table here has 26.4.

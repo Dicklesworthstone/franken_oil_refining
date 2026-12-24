@@ -534,6 +534,8 @@ are estimates, not measurements.
   It was no blind test, so no level rises. The liquid behind the drums now holds the LPG, 165.6 t/h instead of 153.3.
   RC-33.47 put the two columns of RC-33.44 behind the drums, so naphtha goes in and fuel gas, LPG, light and heavy reformate come out. All four counts of its rule fail: 19.8 t/h of fuel gas and LPG for the plant's 25.0, 145.8 t/h of reformate for 138.5,
   and 6.6 and 12.6 mol in 100 in the wrong place where 5.0 were allowed. The columns do what they were asked, and a second calculation agrees. FORL's reformer makes a third too few butanes here, and 8 to 73% too many at the Iranian unit. So the split of the cracked paraffins depends on the unit, and the next thing to mend there is a law that says on what.
+  RC-33.48 asked whether a naphtha's paraffins, naphthenes and aromatics follow from its density and boiling range, so that any crude could feed the reformer. The forecast for six Kurdish cuts was posted before their analyses were opened, and it fails: 15.8 volume points where 6.0 were allowed.
+  The nearest Venezuelan cuts miss by 18.0. An error of 0.01 in density moves the paraffins by about ten points, so FORL gets no such law. A refinery that starts from crude must take one whose naphtha was analysed.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

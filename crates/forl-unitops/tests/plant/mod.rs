@@ -27,7 +27,7 @@ impl Figure {
     /// The number at the start of the printed text: 35 of "35-50", 20 of "20 psig", 57359 of "57,359", 0.000629 of "6.29e-4",
     /// -0.7 of "−0.7" with a true minus sign, and 8648 of "8 648".
     /// A comma is a decimal one, as in "0,141" and "47,5", unless exactly three digits follow it and a number other than zero stands
-    /// before it, as in "57,359" and "1,729,750". Two dots or more part thousands, as in "1.450.530.594".
+    /// before it, as in "57,359" and "1,729,750". Two dots or more part thousands, as in "1.450.530.594". Of "<0.001" it is the limit, 0.001.
     pub fn value(&self) -> f64 {
         let digits = |c: char| c == '.' || c.is_ascii_digit();
         let number = self.printed.split(|c| !digits(c)).next().unwrap_or("");
@@ -40,7 +40,7 @@ impl Figure {
             }
             _ => self.printed.replace(',', ""),
         };
-        let mut text = text.replace('−', "-");
+        let mut text = text.trim_start_matches('<').replace('−', "-");
         // A space before exactly three digits parts thousands.
         while let Some((whole, rest)) = text.split_once(' ') {
             let digits = rest.bytes().take_while(u8::is_ascii_digit).count();

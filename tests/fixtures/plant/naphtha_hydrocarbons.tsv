@@ -1,0 +1,55 @@
+family	substance	cas	boiling_k	gravity_60f	kg_kmol	gravity_from	gravity_60f_right	cst_100f
+paraffin	Pentane	109-66-0	309.21	0.63174240	72.151	equation	0.63174240	0.329630
+paraffin	Hexane	110-54-3	341.87	0.66510111	86.178	equation	0.66510111	0.404695
+paraffin	2-Methylpentane	107-83-5	333.36	0.65770969	86.178	equation	0.65770969	-
+paraffin	3-Methylpentane	96-14-0	336.45	0.66848251	86.178	one value	0.66848251	-
+paraffin	Heptane	142-82-5	371.53	0.69016230	100.205	equation	0.69016230	0.507629
+paraffin	2-Methylhexane	591-76-4	363.15	0.68314688	100.205	one value	0.68314688	-
+paraffin	3-Methylhexane	78918-91-9	365.15	0.69590939	100.205	misread	0.69230586	-
+paraffin	Octane	111-65-9	398.77	0.71104993	114.232	equation	0.71104993	0.634782
+paraffin	2-Methylheptane	592-27-8	390.75	0.70246582	114.232	one value	0.70246582	-
+paraffin	3-Methylheptane	589-81-1	392.05	0.71042362	114.232	one value	0.71042362	-
+paraffin	Nonane	111-84-2	423.95	0.72495879	128.259	equation	0.72495879	0.795505
+paraffin	2-Methyloctane	3221-61-2	416.15	0.71823127	128.259	one value	0.71823127	-
+paraffin	3-Methyloctane	2216-33-3	417.15	0.72593882	128.259	misread	0.72573862	-
+paraffin	Decane	124-18-5	447.25	0.73561430	142.286	equation	0.73561430	0.993499
+paraffin	2-Methylnonane	871-83-0	440.15	0.73259534	142.286	one value	0.73259534	-
+paraffin	3-Methylnonane	5911-04-6	441.15	0.73990250	142.286	one value	0.73990250	-
+paraffin	Undecane	1120-21-4	469.05	0.74509161	156.313	equation	0.74509161	1.229226
+paraffin	Dodecane	112-40-3	489.45	0.75360351	170.340	equation	0.75360351	-
+naphthene	Cyclopentane	287-92-3	322.35	0.75027474	70.135	equation	0.75027474	-
+naphthene	Methylcyclopentane	96-37-7	344.95	0.75393722	84.162	equation	0.75393722	-
+naphthene	Cyclohexane	110-82-7	353.85	0.78232756	84.162	equation	0.78232756	-
+naphthene	Methylcyclohexane	108-87-2	374.05	0.77476951	98.189	equation	0.77476951	-
+naphthene	1,1-Dimethylcyclopentane	1638-26-2	360.95	0.75867090	98.189	one value	0.75867090	-
+naphthene	Ethylcyclopentane	1640-89-7	376.65	0.77121405	98.189	equation	0.77121405	-
+naphthene	cis-1,2-Dimethylcyclopentane	1192-18-3	372.65	0.77678865	98.189	one value	0.77678865	-
+naphthene	trans-1,2-Dimethylcyclopentane	822-50-4	365.05	0.75556786	98.189	one value	0.75556786	-
+naphthene	cis-1,3-Dimethylcyclopentane	2532-58-3	364.85	0.74896138	98.189	one value	0.74896138	-
+naphthene	trans-1,3-Dimethylcyclopentane	1759-58-6	363.85	0.75306540	98.189	one value	0.75306540	-
+naphthene	Ethylcyclohexane	1678-91-7	404.95	0.79261393	112.216	equation	0.79261393	-
+naphthene	1,1-Dimethylcyclohexane	590-66-9	392.65	0.78536222	112.216	equation	0.78536222	-
+naphthene	cis-1,2-Dimethylcyclohexane	2207-01-4	402.85	0.80064151	112.216	equation	0.80064151	-
+naphthene	trans-1,2-Dimethylcyclohexane	6876-23-9	396.55	0.78026366	112.216	equation	0.78026366	-
+naphthene	cis-1,3-Dimethylcyclohexane	638-04-0	397.55	0.77053252	112.216	one value	0.77053252	-
+naphthene	trans-1,3-Dimethylcyclohexane	2207-03-6	393.25	0.80031171	112.216	misread	0.79030190	-
+naphthene	cis-1,4-Dimethylcyclohexane	624-29-3	397.45	0.78744910	112.216	one value	0.78744910	-
+naphthene	trans-1,4-Dimethylcyclohexane	2207-04-7	392.45	0.78029209	112.216	misread	0.77028228	-
+naphthene	Propylcyclopentane	2040-96-2	404.05	0.78084263	112.216	one value	0.78084263	-
+naphthene	Propylcyclohexane	1678-92-8	429.85	0.79815960	126.243	one value	0.79815960	-
+naphthene	Isopropylcyclohexane	696-29-7	427.55	0.80686813	126.243	one value	0.80686813	-
+naphthene	Butylcyclopentane	2040-95-1	429.15	0.78915077	126.243	one value	0.78915077	-
+naphthene	Butylcyclohexane	1678-93-9	454.05	0.79475626	140.270	one value	0.79475626	-
+aromatic	Benzene	71-43-2	353.23	0.88326896	78.114	equation	0.88326896	-
+aromatic	Toluene	108-88-3	383.75	0.87337481	92.141	equation	0.87337481	-
+aromatic	Ethylbenzene	100-41-4	409.35	0.87248840	106.168	equation	0.87248840	-
+aromatic	o-Xylene	95-47-6	417.55	0.88440065	106.168	equation	0.88440065	-
+aromatic	m-Xylene	108-38-3	412.25	0.86883686	106.168	equation	0.86883686	-
+aromatic	p-Xylene	106-42-3	411.45	0.86542822	106.168	equation	0.86542822	-
+aromatic	Isopropylbenzene	98-82-8	425.55	0.86781182	120.195	equation	0.86781182	-
+aromatic	Propylbenzene	103-65-1	432.35	0.86762049	120.195	equation	0.86762049	-
+aromatic	1,3,5-Trimethylbenzene	108-67-8	437.85	0.87038037	120.195	one value	0.87038037	-
+aromatic	1,2,4-Trimethylbenzene	95-63-6	442.55	0.88043381	120.195	equation	0.88043381	-
+aromatic	1,2,3-Trimethylbenzene	526-73-8	449.15	0.89832226	120.195	equation	0.89832226	-
+aromatic	Butylbenzene	104-51-8	456.45	0.86543571	134.222	equation	0.86543571	-
+aromatic	Isobutylbenzene	538-93-2	445.85	0.85781806	134.222	one value	0.85781806	-

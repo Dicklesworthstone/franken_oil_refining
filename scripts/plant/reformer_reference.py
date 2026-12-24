@@ -271,6 +271,22 @@ if "--light" in sys.argv[1:]:
         print(f"{name:<15}" + "".join(f"{f'{a:.1f} / {b:.1f} = {a / b:.2f}':<25}" for a, b in zip(*light(name, (3.10, 1.11, 1.47)))).rstrip())
     sys.exit()
 
+if "--naphtha" in sys.argv[1:]:
+    print("the Asia-Pacific unit's feed with a part of its naphthenes printed as paraffins, by weight of its C6 and heavier; factors 3.10, 1.11 and 1.47")
+    flows, beds = UNITS["pashikanti"]
+    grams, oil = flows * MASS, flows[OIL] @ MASS[OIL]
+    family = {kind: np.array([lump.startswith(kind) for lump in LUMPS]) & OIL for kind in "PN"}
+    for points in (0, 6, 11, 16):
+        fed = flows.copy()
+        for kind, sign in (("P", 1), ("N", -1)):
+            fed[family[kind]] *= 1 + sign * points / 100 * oil / grams[family[kind]].sum()
+        outlets, out = run((fed, beds), (3.10, 1.11, 1.47))
+        drop = sum(inlet - k for (_, inlet, _), k in zip(beds, outlets))
+        print(f"{points:3d} points: the four drops add up to {drop:.1f} K, hydrogen made {(out[0] - fed[0]) * MASS[0] / oil * 100:.2f} kg per 100 kg")
+    at = lambda q: FIGURES["reformer/pashikanti", q]
+    print(f"measured: the four drops add up to {sum(at(f'drop_{i}') for i in (1, 2, 3, 4)):.1f} K")
+    sys.exit()
+
 rows = []
 for name, unit in UNITS.items():
     for law, factors in (("smith", None), ("krane", PRINTED), ("krane-2-1.2-1.7", (2.0, 1.2, 1.7))):

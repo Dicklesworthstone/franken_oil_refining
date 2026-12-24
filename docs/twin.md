@@ -628,6 +628,41 @@ from the others, and never from a relative such as another Basrah or Kazakh crud
 `cargo test --locked -p forl-unitops --test plant_crude_cuts -- --nocapture` prints a line for each crude, and `scripts/e2e/rc_33_crude_cuts.sh OUT` compares them
 with a second calculation in Python.
 
+### What is a crude's naphtha made of?
+
+A reformer needs more than density. Its hydrogen and its cooling come from the naphthenes, so FORL has to know how much of a naphtha is paraffins, naphthenes and
+aromatics. An assay seldom says so. RC-33.48 asked whether density and boiling range give it away. The rule was written on the bead before any composition
+in the judging paper was read, and the forecast was posted ten seconds before that table was opened.
+
+Two laws were tried on seven naphthas that had been read already: three cuts each of the Venezuelan crudes Leona and Merey, and a typical feed of the reformer that
+Pashikanti followed. Law A is Riazi and Daubert's of 1980. Law B takes the densities of 54 pure hydrocarbons, one curve for each family, and one fitted number for
+the aromatics' part of the rings. Law B came nearer and made the forecast. The judges were cuts of the Kurdish crudes Taq Taq and Kirkuk.
+
+| Root mean square miss in volume points | Seven that choose | **Six Kurdish cuts, foretold** | Of these, two up to 80 °C | Four above 80 °C |
+|---|---|---|---|---|
+| **Law B, the forecast** | 10.1 | **15.8. Fails**: 6.0 was allowed | 22.3 | 11.2 |
+| The nearest cuts of Leona and Merey | | 18.0 | 23.4 | 14.5 |
+| Law A, not chosen | 13.2 | 12.1 | 15.5 | 9.9 |
+| A line in the boiling point alone | 5.2 | 17.8 | 23.4 | 14.3 |
+
+- **So FORL has no such law.** Law B beats its rival and still misses by too much. Nothing in FORL uses it, so it has no level and no place in the library. It stays in
+  the test `naphtha`, where the next attempt can be measured against it. **A refinery that starts from crude must take a crude whose naphtha was analysed.**
+- **Why it fails.** At one boiling point paraffins are only about 0.08 lighter than naphthenes. An error of 0.01 in density therefore moves the paraffins by about ten
+  points, and the density of a narrow cut has to be worked out from wider ones.
+- **What the error would do.** With 11 points moved from naphthenes to paraffins, the four beds of the Asia-Pacific reformer cool by 219 K instead of 244 and make 8%
+  less hydrogen (`reformer_reference.py --naphtha`).
+- **A mistake in the rule.** It held a crude's Watson factor constant below 93 °C, although the section above has a measured shape for it. With that shape law B misses
+  by 10.2 points. This was calculated after the answers were known. It does not count, and it fails too.
+- **The seven choosing naphthas were a poor guide.** A plain mean fits them better than either law (8.6 points), and the law that lost there did better on the judges.
+- **The sources contradict themselves.** The three cuts of a third crude, Tawke, list iso-paraffins without the normal ones and add up to 28, 66 and 63%, so they were
+  not scored. Kirkuk's heavier naphtha is printed as the lighter one. The patent that prints law A has two digits exchanged in one constant, which the sum
+  of the three shares gives away.
+- **Four densities were misread** before the forecast was posted. The table of pure substances glues the measuring temperature to the density, and four of the 54
+  have fewer decimals than the others. `naphtha_hydrocarbons.tsv` keeps what was used and has the right value beside it. Set right, the forecast misses by 15.7.
+
+`cargo test --locked -p forl-flowsheet --test naphtha -- --nocapture` calculates the forecast and its score. `scripts/e2e/rc_33_naphtha.sh OUT` compares it with
+`scripts/plant/naphtha_reference.py`, a second calculation that shares no code with it.
+
 ### The cracker over 35 dated runs of one plant
 
 The refinery in Burgas has printed 35 runs of its cracker, from April 2022 to August 2023 (RC-33.21). Each has the air, both temperatures of the regenerator, the
@@ -1107,7 +1142,7 @@ checks them. `naphtha_records.tsv`, `reforming_records.tsv` and `heat_records.ts
 the streams of a network. `amine_solubility.tsv` holds 338 laboratory points of acid gas over amine solutions,
 each marked as fitted or as a check. `sour_water_strippers.tsv` is the survey of 60 strippers, read by eye from a scan and
 checked against itself by a test. `sour_water_equilibrium.tsv` holds the pressures over sour water that the EPA's report of 1980 prints, measured
-and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast. `air_cooler_runs.tsv` holds the 78 rows of its air cooler, six of them with the fan at rest, and `air_cooler_forecast.tsv` its forecast. `gas_turbine_hours.tsv` holds every tenth hour of a gas turbine's five years and `gas_turbine_forecast.tsv` the forecast for the last two. `cracker_catalyst_forecast.tsv` holds the forecast for Trecate's cracker, and `steam_if97.tsv` the coefficients for steam that IAPWS prints, which only the second calculation uses. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
+and computed, and `tank_losses.tsv` the 42 tanks. `taranto_2005_lines.tsv` says which boxes each line of Taranto's drawing joins. `crude_cuts.tsv` holds the cuts of 37 crudes, `naphtha_hydrocarbons.tsv` the densities of 54 pure hydrocarbons, `naphtha_forecast.tsv` a forecast as it was posted, `cracker_runs.tsv` the 35 runs of a cracker, `hydrocracker_runs.tsv` the 85 rows that two papers print of a residue hydrocracker, and `crude_blend.tsv`, `crude_blend_cuts.tsv` and `gas_oil_sulfur.tsv` a refinery's blend on 76 days, its crudes and its gas oil. `detroit_weather.tsv` holds the airport's dew point and air pressure for the hours of 18 stack tests. `cooling_tower_runs.tsv` holds the 165 rows of three campaigns at a cooling tower, digit for digit as the archive stores them, and `cooling_tower_forecast.tsv` the forecast as it was posted. `cooling_tower_later.tsv` holds the 24 rows of the later campaign and `cooling_tower_later_forecast.tsv` its forecast. `condenser_runs.tsv` holds the 55 rows of the condenser of the same plant and `condenser_forecast.tsv` its forecast. `air_cooler_runs.tsv` holds the 78 rows of its air cooler, six of them with the fan at rest, and `air_cooler_forecast.tsv` its forecast. `gas_turbine_hours.tsv` holds every tenth hour of a gas turbine's five years and `gas_turbine_forecast.tsv` the forecast for the last two. `cracker_catalyst_forecast.tsv` holds the forecast for Trecate's cracker, and `steam_if97.tsv` the coefficients for steam that IAPWS prints, which only the second calculation uses. `preheat_fouling.tsv`, `preheat_resistance.tsv` and `coke_drum_wall.tsv` were read off charts, point by
 point from their pixels. `wall_reference.tsv` and `condenser_reference.tsv` were written by FrankenSim. The files named `*_reference.tsv` are not data: SciPy scripts in `scripts/plant/` solve a
 unit a second time and write them. The tests in `crates/forl-unitops/tests/plant_*.rs` read these files. No number is
 typed into a test by hand.

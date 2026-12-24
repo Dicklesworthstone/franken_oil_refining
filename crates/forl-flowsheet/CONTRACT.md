@@ -558,6 +558,19 @@ gets lost. At a stated temperature the heat records of the network hand over to 
     cargo test --locked -p forl-flowsheet --test reformer_drum -- --nocapture
     scripts/e2e/rc_33_reformer_drum.sh OUT
 
+## No law from a density to a naphtha's composition (RC-33.48)
+
+This crate has no function that turns a naphtha's density and boiling range into paraffins, naphthenes and aromatics, and none may be added on the strength of what was tried.
+The better of two laws foretold six Kurdish cuts with 15.8 volume points of error (root mean square) where 6.0 were allowed. It beats the nearest known cuts, which miss by 18.0, and that is not
+enough: an error of 0.01 in density moves the paraffins by about ten points. The law has no level. It stands in `tests/naphtha.rs` alone, where it refuses a density that no mixture of
+the three families can have at that boiling point, and a cut above 200 °C.
+
+- **A network that feeds a reformer needs a measured composition.** The caller says it, cut by cut. Leona and Merey have one in `tests/fixtures/plant/figures.tsv`.
+- **The judging paper contradicts itself** in three of its nine cuts, whose shares add up to 28, 66 and 63%. They were not scored.
+
+    cargo test --locked -p forl-flowsheet --test naphtha -- --nocapture
+    scripts/e2e/rc_33_naphtha.sh OUT
+
 ## Ninety days of that refinery (RC-33.6)
 
 `examples/plant_ninety_days.rs` lets three things change slowly. The hydrotreater's catalyst ages in the refinery itself: each day the example finds
