@@ -448,6 +448,10 @@ tests = ["forl-world/rc_18_history", "forl-tankage/rc_18_history", "forl-clock/r
 bead = "RC-18.6"
 tests = ["forl-balance/rc_18_receipts", "forl-balance/bd_056_attributed_transfers", "forl-stream/rc_18_stream", "forl-world/settlement", "forl-world/boundary", "forl-world/scheduled_linefill", "forl-world/period_accounting", "forl-world/envelope_transition", "forl-world/rc_12_scaling"]
 
+[[target_override]]
+bead = "RC-18.7"
+tests = ["forl-balance/rc_18_same_results", "forl-stream/rc_18_same_results", "forl-stream/rc_18_stream", "forl-types/rc_18_digest_writer", "forl-balance/bd_057_attributed_replay"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

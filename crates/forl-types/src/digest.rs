@@ -124,14 +124,20 @@ impl DigestEncoder {
     /// `bytes` have no room behind those that are held.
     #[cold]
     fn pass_on(&mut self, bytes: &[u8]) {
-        let hash = self.long.get_or_insert_with(Box::default);
-        hash.update(&self.held[..self.len]);
-        self.len = 0;
+        let hash = self.release();
         if bytes.len() > HELD {
             hash.update(bytes);
         } else {
             self.put(bytes);
         }
+    }
+
+    /// The hasher, once it has what was held.
+    fn release(&mut self) -> &mut Blake3 {
+        let hash = self.long.get_or_insert_with(Box::default);
+        hash.update(&self.held[..self.len]);
+        self.len = 0;
+        hash
     }
 
     pub fn digest(self) -> Digest32 {
@@ -160,6 +166,30 @@ impl DigestEncoder {
 impl Fields for DigestEncoder {
     fn field(&mut self, value: &[u8]) {
         DigestEncoder::field(self, value);
+    }
+
+    /// Most of a stream's record is numbers of eight bytes. Written in one piece they cost a fraction of what they cost one
+    /// by one.
+    #[inline]
+    fn fields<const WIDTH: usize, const N: usize>(&mut self, values: [[u8; WIDTH]; N]) {
+        let size = N * (1 + WIDTH);
+        // From 128 bytes on, a length takes more than one byte.
+        if WIDTH >= 128 || size > HELD {
+            return values.iter().for_each(|value| self.field(value));
+        }
+        if self.len + size > HELD {
+            self.release();
+        }
+        let piece = &mut self.held[self.len..self.len + size];
+        for (place, value) in piece.chunks_exact_mut(1 + WIDTH).zip(&values) {
+            place[0] = WIDTH as u8;
+            place[1..].copy_from_slice(value);
+        }
+        self.len += size;
+        #[cfg(feature = "digest-probe")]
+        if let Some((_, seen)) = &mut self.seen {
+            seen.extend_from_slice(piece);
+        }
     }
 }
 

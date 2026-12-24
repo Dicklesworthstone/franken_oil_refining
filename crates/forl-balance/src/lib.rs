@@ -101,6 +101,24 @@ impl ApportionmentReceipt {
     }
 }
 
+/// `magnitude * weight / denominator` rounded down, and the remainder. `None` if the product does not fit into an i128.
+fn share(magnitude: i128, weight: u64, denominator: u64) -> Option<(i128, u64)> {
+    let product = match u64::try_from(magnitude) {
+        Ok(small) => i128::try_from(u128::from(small) * u128::from(weight)).ok()?,
+        Err(_) => magnitude.checked_mul(i128::from(weight))?,
+    };
+    // Most products are this small, and a division of 64 bits takes a fraction of the time.
+    if let Ok(product) = u64::try_from(product) {
+        return Some(((product / denominator).into(), product % denominator));
+    }
+    let divisor = i128::from(denominator);
+    let floor = product / divisor;
+    Some((floor, (product - floor * divisor) as u64))
+}
+
+/// Up to this many recipients, as nearly every split has, are ranked without a buffer of their own.
+const FEW: usize = 8;
+
 impl ExactApportioner for IntegerApportioner {
     type Error = ApportionmentError;
     type Receipt = ApportionmentReceipt;
@@ -127,20 +145,24 @@ impl ExactApportioner for IntegerApportioner {
         if magnitude != 0 && denominator == 0 {
             return Err(ZeroDenominator);
         }
-        let divisor = i128::from(denominator);
 
         let mut amounts = vec![0; recipients.len()];
         let mut remaining = magnitude;
         if magnitude != 0 {
-            let mut ranking = Vec::with_capacity(recipients.len());
+            let (mut few, mut many) = ([(Reverse(0), 0); FEW], Vec::new());
+            let ranking = match few.get_mut(..recipients.len()) {
+                Some(ranking) => ranking,
+                None => {
+                    many.resize(recipients.len(), (Reverse(0), 0));
+                    &mut many[..]
+                }
+            };
             for (i, recipient) in recipients.iter().enumerate() {
-                let product = magnitude
-                    .checked_mul(i128::from(recipient.weight))
-                    .ok_or(ProductOutOfRange)?;
-                let floor = product / divisor;
+                let (floor, remainder) =
+                    share(magnitude, recipient.weight, denominator).ok_or(ProductOutOfRange)?;
                 amounts[i] = floor;
                 remaining -= floor;
-                ranking.push((Reverse(product % divisor), i));
+                ranking[i] = (Reverse(remainder), i);
             }
             // Input indices increase with ComponentIx, so the secondary key
             // gives a total, stable tie order even for sparse layouts.
@@ -149,7 +171,13 @@ impl ExactApportioner for IntegerApportioner {
                 return Err(ProductOutOfRange);
             }
             if extras > 0 {
-                ranking.select_nth_unstable(extras);
+                // A single unit needs no order beyond the first.
+                match extras {
+                    1 => ranking[0] = *ranking.iter().min().expect("there is a recipient"),
+                    _ => {
+                        ranking.select_nth_unstable(extras);
+                    }
+                }
                 for &(_, i) in &ranking[..extras] {
                     amounts[i] += 1;
                 }

@@ -191,16 +191,29 @@ impl AtomicWeights {
     }
 
     pub fn mass_fg(&self, elements: &ElementInventory) -> Result<i128, InventoryError> {
-        let mut mass = elements
-            .ash_ug
+        self.mass_of(
+            elements.ash_ug,
+            (0..).zip(elements.atoms_nmol.iter().copied()),
+        )
+    }
+
+    /// The mass of ash and of these atoms in nmol. They come in the order of their atomic numbers: if several of them have
+    /// no weight, the refusal names the first.
+    fn mass_of(
+        &self,
+        ash_ug: i128,
+        atoms_nmol: impl IntoIterator<Item = (u8, i128)>,
+    ) -> Result<i128, InventoryError> {
+        let mut mass = ash_ug
             .checked_mul(1_000_000_000)
             .ok_or(InventoryError::Overflow)?;
-        for (z, (&amount, &weight)) in elements.atoms_nmol.iter().zip(&self.weights).enumerate() {
+        for (z, amount) in atoms_nmol {
             if amount == 0 {
                 continue;
             }
+            let weight = self.weights[usize::from(z)];
             if weight == 0 {
-                return Err(InventoryError::MissingWeight(z as u8));
+                return Err(InventoryError::MissingWeight(z));
             }
             let term = amount
                 .checked_mul(i128::from(weight))

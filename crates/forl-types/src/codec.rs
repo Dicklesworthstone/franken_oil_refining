@@ -26,6 +26,11 @@ pub(crate) fn write_field(value: &[u8], mut put: impl FnMut(&[u8])) {
 /// as they come.
 pub trait Fields {
     fn field(&mut self, value: &[u8]);
+
+    /// One field for each of these values of the same width, in their order.
+    fn fields<const WIDTH: usize, const N: usize>(&mut self, values: [[u8; WIDTH]; N]) {
+        values.iter().for_each(|value| self.field(value));
+    }
 }
 
 impl Fields for Encoder {

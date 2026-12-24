@@ -78,6 +78,52 @@ fn settle_split_grains(parent_whole: i64, amounts: &[i128]) -> Option<Vec<(i64, 
     Some(grains)
 }
 
+/// What a mix has gathered of one slot so far.
+enum Gathered {
+    Species { whole: i128, carry: i128 },
+    Attributed([i64; 8]),
+}
+
+impl Gathered {
+    fn add(&mut self, row: MaterialAmount) -> Result<(), InventoryError> {
+        match (self, row) {
+            (Self::Species { whole, carry }, MaterialAmount::Species { umol, carry_nmol }) => {
+                for (total, value) in [(whole, i128::from(umol)), (carry, i128::from(carry_nmol))] {
+                    *total = total.checked_add(value).ok_or(InventoryError::Overflow)?;
+                }
+            }
+            (Self::Attributed(sum), MaterialAmount::Attributed { bulk_umol, ash_ug }) => {
+                for (total, value) in sum.iter_mut().zip(bulk_umol.into_iter().chain([ash_ug])) {
+                    *total = total.checked_add(value).ok_or(InventoryError::Overflow)?;
+                }
+            }
+            _ => unreachable!("the layout gives each slot its kind"),
+        }
+        Ok(())
+    }
+
+    fn settle(self) -> Result<MaterialAmount, InventoryError> {
+        let (whole, carry) = match self {
+            Self::Species { whole, carry } => (whole, carry),
+            Self::Attributed([bulk_umol @ .., ash_ug]) => {
+                return Ok(MaterialAmount::Attributed { bulk_umol, ash_ug });
+            }
+        };
+        let mut amount = whole
+            .checked_add(carry / 1000)
+            .ok_or(InventoryError::Overflow)?;
+        let mut remainder = (carry % 1000) as i16;
+        if amount > i128::from(i64::MAX) && remainder < 0 {
+            amount -= 1;
+            remainder += 1000;
+        }
+        Ok(MaterialAmount::Species {
+            umol: i64_amount(amount)?,
+            carry_nmol: remainder,
+        })
+    }
+}
+
 impl StreamInventory {
     /// Add all material on a single versioned layout. Settle signed remainders
     /// once after gathering every leg of a blend. An admitted inventory is
@@ -88,69 +134,54 @@ impl StreamInventory {
         {
             return Ok(feed.clone());
         }
-        let mut whole_and_carry = BTreeMap::<ComponentIx, (i128, i128)>::new();
-        let mut attributed = BTreeMap::<ComponentIx, [i64; 8]>::new();
+        // In the order of the slots, like the rows of every feed.
+        let mut gathered = Vec::<(ComponentIx, Gathered)>::new();
         let mut traces = BTreeMap::<TraceAccount, i64>::new();
         for feed in feeds {
             if feed.layout_digest() != layout.digest() {
                 return Err(InventoryError::LayoutMismatch);
             }
+            let size = gathered.len().max(feed.rows().len());
+            let before = std::mem::replace(&mut gathered, Vec::with_capacity(size));
+            let mut before = before.into_iter().peekable();
             for (&ix, &row) in feed.rows() {
-                match row {
-                    MaterialAmount::Species { umol, carry_nmol } => {
-                        let (whole, carry) = whole_and_carry.entry(ix).or_default();
-                        *whole = whole
-                            .checked_add(i128::from(umol))
-                            .ok_or(InventoryError::Overflow)?;
-                        *carry = carry
-                            .checked_add(i128::from(carry_nmol))
-                            .ok_or(InventoryError::Overflow)?;
-                    }
-                    MaterialAmount::Attributed { bulk_umol, ash_ug } => {
-                        let sum = attributed.entry(ix).or_default();
-                        for (total, value) in
-                            sum.iter_mut().zip(bulk_umol.into_iter().chain([ash_ug]))
-                        {
-                            *total = total.checked_add(value).ok_or(InventoryError::Overflow)?;
-                        }
-                    }
+                while let Some(other) = before.next_if(|other| other.0 < ix) {
+                    gathered.push(other);
                 }
+                let mut sum = match (before.next_if(|same| same.0 == ix), row) {
+                    (Some((_, sum)), _) => sum,
+                    (None, MaterialAmount::Species { .. }) => {
+                        Gathered::Species { whole: 0, carry: 0 }
+                    }
+                    (None, MaterialAmount::Attributed { .. }) => Gathered::Attributed([0; 8]),
+                };
+                sum.add(row)?;
+                gathered.push((ix, sum));
             }
+            gathered.extend(before);
             for (&account, &value) in feed.traces() {
                 let total = traces.entry(account).or_default();
                 *total = total.checked_add(value).ok_or(InventoryError::Overflow)?;
             }
         }
-        let mut rows = BTreeMap::new();
-        for (ix, (whole, carry)) in whole_and_carry {
-            let mut amount = whole
-                .checked_add(carry / 1000)
-                .ok_or(InventoryError::Overflow)?;
-            let mut remainder = (carry % 1000) as i16;
-            if amount > i128::from(i64::MAX) && remainder < 0 {
-                amount -= 1;
-                remainder += 1000;
-            }
-            rows.insert(
-                ix,
-                MaterialAmount::Species {
-                    umol: i64_amount(amount)?,
-                    carry_nmol: remainder,
-                },
-            );
-        }
-        for (ix, sum) in attributed {
-            let mut bulk_umol = [0; 7];
-            bulk_umol.copy_from_slice(&sum[..7]);
-            rows.insert(
-                ix,
-                MaterialAmount::Attributed {
-                    bulk_umol,
-                    ash_ug: sum[7],
-                },
-            );
-        }
+        let rows = gathered
+            .into_iter()
+            .map(|(ix, sum)| Ok((ix, sum.settle()?)))
+            .collect::<Result<_, InventoryError>>()?;
         Ok(Self::assembled(layout.split_columns(), rows, traces))
+    }
+
+    /// How many columns a split shares out.
+    fn nonzero_columns(&self) -> usize {
+        let of_row = |row: &MaterialAmount| match row {
+            MaterialAmount::Species { .. } => 1,
+            MaterialAmount::Attributed { bulk_umol, ash_ug } => bulk_umol
+                .iter()
+                .chain([ash_ug])
+                .filter(|n| **n != 0)
+                .count(),
+        };
+        self.rows().values().map(of_row).sum::<usize>() + self.traces().len()
     }
 
     /// Split each material account with the injected exact apportioner. Whole
@@ -171,33 +202,34 @@ impl StreamInventory {
         {
             return Err(InvalidRecipients);
         }
-        // A child becomes an inventory only when all its rows are in.
-        let mut children = vec![(BTreeMap::new(), BTreeMap::new()); recipients.len()];
-        let mut receipts = Vec::new();
+        // A child becomes an inventory only when all its rows are in. They come in the order of the slots.
+        let mut children: Vec<_> = recipients
+            .iter()
+            .map(|r| {
+                let rows = if r.weight == 0 { 0 } else { self.rows().len() };
+                (Vec::with_capacity(rows), BTreeMap::new())
+            })
+            .collect();
+        let mut parts = vec![[0; 8]; recipients.len()];
+        let mut receipts = Vec::with_capacity(self.nonzero_columns());
         let columns = self.split_columns();
-        let fixed = |ix, column| {
-            let name = columns.fixed(ix, column);
-            name.expect("a row has the columns of its slot")
-        };
         let mut allocate = |column, total| {
             let split = allocate_checked(kernel, column, total, recipients)?;
             receipts.push(split.receipt);
             Ok(split.amounts)
         };
         for (&ix, &row) in self.rows() {
+            // An admitted row has the columns of its slot.
+            let names = columns.of_slot(ix);
             match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
                     if carry_nmol == 0 {
-                        let amounts = allocate(fixed(ix, 0), i128::from(umol))?;
+                        let amounts = allocate(names[0], i128::from(umol))?;
                         for ((rows, _), &value) in children.iter_mut().zip(amounts.iter()) {
                             if value != 0 {
-                                rows.insert(
-                                    ix,
-                                    MaterialAmount::Species {
-                                        umol: i64::try_from(value).map_err(|_| Overflow)?,
-                                        carry_nmol: 0,
-                                    },
-                                );
+                                let umol = i64::try_from(value).map_err(|_| Overflow)?;
+                                let carry_nmol = 0;
+                                rows.push((ix, MaterialAmount::Species { umol, carry_nmol }));
                             }
                         }
                     } else {
@@ -215,34 +247,26 @@ impl StreamInventory {
                             settle_split_grains(umol, &amounts).ok_or(InvalidAllocation)?;
                         for ((rows, _), (umol, carry_nmol)) in children.iter_mut().zip(grains) {
                             if umol != 0 || carry_nmol != 0 {
-                                rows.insert(ix, MaterialAmount::Species { umol, carry_nmol });
+                                rows.push((ix, MaterialAmount::Species { umol, carry_nmol }));
                             }
                         }
                     }
                 }
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                    parts.fill([0; 8]);
                     for (col, total) in bulk_umol.into_iter().chain([ash_ug]).enumerate() {
                         if total == 0 {
                             continue;
                         }
-                        let values = allocate(fixed(ix, col as u8), i128::from(total))?;
-                        for ((rows, _), &value) in children.iter_mut().zip(values.iter()) {
-                            if value == 0 {
-                                continue;
-                            }
-                            let entry = rows.entry(ix).or_insert(MaterialAmount::Attributed {
-                                bulk_umol: [0; 7],
-                                ash_ug: 0,
-                            });
-                            let MaterialAmount::Attributed { bulk_umol, ash_ug } = entry else {
-                                return Err(InvalidAllocation);
-                            };
-                            let amount = i64::try_from(value).map_err(|_| Overflow)?;
-                            if col == 7 {
-                                *ash_ug = amount;
-                            } else {
-                                bulk_umol[col] = amount;
-                            }
+                        let values = allocate(names[col], i128::from(total))?;
+                        for (part, &value) in parts.iter_mut().zip(values.iter()) {
+                            part[col] = i64::try_from(value).map_err(|_| Overflow)?;
+                        }
+                    }
+                    for ((rows, _), part) in children.iter_mut().zip(&parts) {
+                        if *part != [0; 8] {
+                            let [bulk_umol @ .., ash_ug] = *part;
+                            rows.push((ix, MaterialAmount::Attributed { bulk_umol, ash_ug }));
                         }
                     }
                 }
@@ -261,7 +285,7 @@ impl StreamInventory {
             .iter()
             .zip(children)
             .map(|(r, (rows, traces))| {
-                let child = Self::assembled(columns, rows, traces);
+                let child = Self::assembled(columns, rows.into_iter().collect(), traces);
                 (r.component, child)
             })
             .collect();

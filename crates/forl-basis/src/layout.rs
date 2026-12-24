@@ -81,32 +81,36 @@ const ATTRIBUTED_COLUMNS: u8 = 8;
 #[derive(Debug, Eq, PartialEq)]
 pub struct SplitColumns {
     layout: Digest32,
+    /// Every slot, and where its names end.
+    slots: Box<[(ComponentIx, usize)]>,
     /// In the order of the slots and their columns.
-    fixed: Box<[((ComponentIx, u8), Digest32)]>,
+    names: Box<[Digest32]>,
 }
 
 impl SplitColumns {
     fn new(layout: Digest32, slots: &[(ComponentIx, ComponentKind)]) -> Self {
         let mut this = Self {
             layout,
-            fixed: Box::new([]),
+            slots: Box::new([]),
+            names: Box::new([]),
         };
-        this.fixed = slots
+        let mut names = Vec::new();
+        let slots = slots
             .iter()
-            .flat_map(|(ix, kind)| {
+            .map(|(ix, kind)| {
                 let (what, columns): (&[u8], u8) = match kind {
                     ComponentKind::DefinedSpecies { .. } => (b"species", 1),
                     ComponentKind::AttributedLump { .. }
                     | ComponentKind::Pseudocomponent { .. }
                     | ComponentKind::Unresolved { .. } => (b"attributed", ATTRIBUTED_COLUMNS),
                 };
-                (0..columns).map(move |column| (*ix, what, column))
-            })
-            .map(|(ix, what, column)| {
-                let name = this.named(what, &ix.0.to_le_bytes(), column);
-                ((ix, column), name)
+                let key = ix.0.to_le_bytes();
+                names.extend((0..columns).map(|column| this.named(what, &key, column)));
+                (*ix, names.len())
             })
             .collect();
+        this.slots = slots;
+        this.names = names.into();
         this
     }
 
@@ -114,14 +118,14 @@ impl SplitColumns {
         self.layout
     }
 
-    /// The whole amount of a defined species is its column 0. The columns of any other slot are its elements, then its ash.
-    /// `None` for a column that the layout does not have.
-    pub fn fixed(&self, ix: ComponentIx, column: u8) -> Option<Digest32> {
-        let at = self
-            .fixed
-            .binary_search_by_key(&(ix, column), |&(place, _)| place)
-            .ok()?;
-        Some(self.fixed[at].1)
+    /// The names of one slot's columns. A defined species has one, its whole amount. The columns of any other slot are its
+    /// elements, then its ash. Empty if the layout has no such slot.
+    pub fn of_slot(&self, ix: ComponentIx) -> &[Digest32] {
+        let Ok(at) = self.slots.binary_search_by_key(&ix, |slot| slot.0) else {
+            return &[];
+        };
+        let start = at.checked_sub(1).map_or(0, |before| self.slots[before].1);
+        &self.names[start..self.slots[at].1]
     }
 
     /// The name of a column that the layout alone does not fix, made at each call.

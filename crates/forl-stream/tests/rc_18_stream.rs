@@ -354,11 +354,10 @@ fn a_layout_keeps_the_names_of_its_columns() {
                 Some(_) => (b"attributed", 8),
                 None => (b"", 0),
             };
-            for column in 0..10 {
-                let expected =
-                    (column < columns).then(|| name(&layout, what, &ix.to_le_bytes(), column));
-                assert_eq!(names.fixed(ComponentIx(ix), column), expected);
-            }
+            let expected: Vec<_> = (0..columns)
+                .map(|column| name(&layout, what, &ix.to_le_bytes(), column))
+                .collect();
+            assert_eq!(names.of_slot(ComponentIx(ix)), expected);
         }
     }
 }

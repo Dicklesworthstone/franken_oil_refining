@@ -158,3 +158,48 @@ fn a_moved_field_boundary_changes_the_digest() {
         assert!(records[..k].iter().all(|other| other != one));
     }
 }
+
+/// Values of one width go in as one piece where they fit (RC-18.7). The record is that of the single fields, wherever the held bytes end.
+#[test]
+fn values_in_one_piece_are_the_fields_one_by_one() {
+    fn write<const WIDTH: usize, const N: usize>(
+        out: &mut impl Fields,
+        parts: (&[u8], [[u8; WIDTH]; N], &[u8]),
+    ) {
+        out.field(parts.0);
+        out.fields(parts.1);
+        out.field(parts.2);
+    }
+    fn piece<const WIDTH: usize, const N: usize>(random: &mut Random, waiting: usize) {
+        let (front, back) = (random.bytes(waiting), random.bytes(waiting % 7));
+        let values: [[u8; WIDTH]; N] =
+            std::array::from_fn(|_| random.bytes(WIDTH).try_into().unwrap());
+        let mut single = Encoder::new();
+        single.field(&front);
+        values.iter().for_each(|value| single.field(value));
+        single.field(&back);
+        let single = single.into_bytes();
+
+        let (mut kept, mut digest) = (Encoder::new(), DigestEncoder::new(TAG));
+        write(&mut kept, (&front, values, &back));
+        write(&mut digest, (&front, values, &back));
+        let case = format!("{N} values of {WIDTH} bytes behind {waiting}");
+        assert_eq!(kept.into_bytes(), single, "{case}");
+        assert_eq!(digest.digest(), Digest32::of(TAG, &single), "{case}");
+    }
+    let random = &mut Random(187);
+    for waiting in 0..=520 {
+        piece::<0, 3>(random, waiting);
+        piece::<1, 1>(random, waiting);
+        piece::<4, 1>(random, waiting);
+        piece::<8, 0>(random, waiting);
+        piece::<8, 8>(random, waiting);
+        // 504, 512 and 513 bytes, where 512 are held at most.
+        piece::<8, 56>(random, waiting);
+        piece::<127, 4>(random, waiting);
+        piece::<8, 57>(random, waiting);
+        // From 128 bytes on a length has two bytes.
+        piece::<128, 2>(random, waiting);
+        piece::<600, 1>(random, waiting);
+    }
+}

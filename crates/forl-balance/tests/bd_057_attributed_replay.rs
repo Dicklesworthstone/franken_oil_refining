@@ -296,3 +296,169 @@ fn attributed_reactions_enter_the_existing_joint_material_and_energy_audit() {
         MolecularAuditError::CardMismatch
     );
 }
+
+/// A fixed seed gives the same accounts on every machine.
+struct Random(u64);
+impl Random {
+    fn below(&mut self, n: u64) -> u64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        (self.0 >> 33) % n
+    }
+
+    /// Move an account up or down by a few units. Something always stays in it.
+    fn moved(&mut self, account: &mut i64) -> i128 {
+        let by = 1 + self.below(5) as i64;
+        let down = *account > by && self.below(2) == 0;
+        let by = if down { -by } else { by };
+        *account += by;
+        by.into()
+    }
+
+    /// The same stock on some streams. All but the first may be empty.
+    fn spread(&mut self, stock: &StreamInventory, streams: u32) -> Vec<StreamInventory> {
+        let recipients: Vec<_> = (0..streams)
+            .map(|k| RecipientWeight {
+                component: ComponentIx(k),
+                weight: self.below(4) + u64::from(k == 0),
+            })
+            .collect();
+        let split = stock.split(&IntegerApportioner, &recipients).unwrap();
+        split.children.into_iter().map(|child| child.1).collect()
+    }
+}
+
+/// Of several accounts that do not close, the refusal names the first: of the species, then of the elements of the cuts, then of the
+/// ash, then of the traces. A reaction runs, random accounts of its product are moved and listed in that order, and feed and product
+/// are spread over the ports, the holdup and the sinks (RC-18.7).
+#[test]
+fn of_several_residuals_the_refusal_names_the_first() {
+    use AttributedReactionError::{AshResidual, CoordinateResidual, TraceResidual};
+    use forl_balance::attributed_reaction::ReactionCoordinate;
+
+    let f = Fixture::new();
+    let (card, feed) = (f.hds(2), f.feed());
+    let mut random = Random(187);
+    let mut first_of = [0; 5];
+    for _ in 0..6_000 {
+        let extents = [(7, ReactionExtent(random.below(40) as i64))];
+        let product = card.apply_to_stream(&f.layout, &feed, &extents).unwrap();
+        let (mut rows, mut traces) = (product.rows().clone(), product.traces().clone());
+        let mut gained = Vec::new();
+        // In most rounds the early accounts stay as they are, because they would hide the late ones.
+        let early = random.below(4);
+        for (&ix, row) in rows.iter_mut() {
+            match row {
+                MaterialAmount::Species { umol, .. } => {
+                    if early == 0 && random.below(6) == 0 {
+                        let coordinate = ReactionCoordinate::Species(ix);
+                        let amount = 1_000 * random.moved(umol);
+                        gained.push(((0, ix, 0), CoordinateResidual { coordinate, amount }));
+                    }
+                }
+                MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                    for (z, account) in forl_stream::BULK_ELEMENTS.into_iter().zip(bulk_umol) {
+                        if early <= 1 && random.below(8) == 0 {
+                            let (coordinate, amount) = (atom(ix, z), random.moved(account));
+                            gained.push(((1, ix, z), CoordinateResidual { coordinate, amount }));
+                        }
+                    }
+                    if early <= 2 && random.below(3) == 0 {
+                        let (component, micrograms) = (ix, random.moved(ash_ug));
+                        gained.push((
+                            (2, ix, 0),
+                            AshResidual {
+                                component,
+                                micrograms,
+                            },
+                        ));
+                    }
+                }
+            }
+        }
+        for (rank, (&account, amount)) in (0..).zip(traces.iter_mut()) {
+            if random.below(4) == 0 {
+                let nmol = random.moved(amount);
+                gained.push(((3, ComponentIx(rank), 0), TraceResidual { account, nmol }));
+            }
+        }
+        let product = StreamInventory::new(&f.layout, rows, traces).unwrap();
+        let before = random.spread(&feed, 3);
+        let after = random.spread(&product, 5);
+        let materials = StepMaterials {
+            inflows: &before[..2],
+            holdup_before: &before[2..],
+            outflows: &after[..2],
+            holdup_after: &after[2..3],
+            sinks: &after[3..],
+        };
+        let audit = card.audit_materials(&f.layout, &materials, &extents);
+        gained.sort_by_key(|(place, _)| *place);
+        first_of[gained.first().map_or(4, |(place, _)| place.0)] += 1;
+        match gained.into_iter().next() {
+            Some((_, expected)) => assert_eq!(audit.unwrap_err(), expected),
+            None => assert!(audit.is_ok()),
+        }
+    }
+    println!("first of species, elements, ash, traces, none: {first_of:?}");
+    assert!(first_of.iter().all(|cases| *cases > 200), "{first_of:?}");
+}
+
+/// A stream on another layout is refused in every role, also where the streams before it leave something over.
+#[test]
+fn a_stream_on_another_layout_is_refused_before_any_residual() {
+    let f = Fixture::new();
+    let (card, feed) = (f.hds(2), f.feed());
+    let revision = forl_types::DependencyRef {
+        kind: forl_types::ReferenceKind::parse("basis").unwrap(),
+        digest: Digest32::of("fixture", b"another-revision"),
+    };
+    let other = forl_basis::ComponentLayout::new(revision, f.layout.slots().to_vec()).unwrap();
+    let foreign =
+        [StreamInventory::new(&other, feed.rows().clone(), feed.traces().clone()).unwrap()];
+    let (inflows, feeds) = ([feed.clone()], [feed.clone(), foreign[0].clone()]);
+    let with = StepMaterials {
+        inflows: &inflows,
+        ..Default::default()
+    };
+    let extents = [(7, ReactionExtent(0))];
+    for materials in [
+        StepMaterials {
+            inflows: &feeds,
+            ..with
+        },
+        StepMaterials {
+            outflows: &foreign,
+            ..with
+        },
+        StepMaterials {
+            holdup_before: &foreign,
+            ..with
+        },
+        StepMaterials {
+            holdup_after: &foreign,
+            ..with
+        },
+        StepMaterials {
+            sinks: &foreign,
+            ..with
+        },
+    ] {
+        let refusal = card
+            .audit_materials(&f.layout, &materials, &extents)
+            .unwrap_err();
+        assert_eq!(refusal, AttributedReactionError::LayoutMismatch);
+    }
+    let refusal = card.audit_materials(&other, &with, &extents).unwrap_err();
+    assert_eq!(refusal, AttributedReactionError::LayoutMismatch);
+    // Without the foreign stream the first account of the feed is left over.
+    let refusal = card
+        .audit_materials(&f.layout, &with, &extents)
+        .unwrap_err();
+    assert!(matches!(
+        refusal,
+        AttributedReactionError::CoordinateResidual { .. }
+    ));
+}

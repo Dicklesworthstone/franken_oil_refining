@@ -145,19 +145,17 @@ impl StreamInventory {
         e.field(self.layout_digest().as_bytes());
         e.field(&(self.0.rows.len() as u64).to_le_bytes());
         for (&ix, row) in &self.0.rows {
-            e.field(&ix.0.to_le_bytes());
+            e.fields([ix.0.to_le_bytes()]);
             match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
-                    e.field(&[0]);
-                    e.field(&umol.to_le_bytes());
-                    e.field(&carry_nmol.to_le_bytes());
+                    e.fields([[0]]);
+                    e.fields([umol.to_le_bytes()]);
+                    e.fields([carry_nmol.to_le_bytes()]);
                 }
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {
-                    e.field(&[1]);
-                    for n in bulk_umol {
-                        e.field(&n.to_le_bytes());
-                    }
-                    e.field(&ash_ug.to_le_bytes());
+                    let [c, h, s, n, o, ni, v] = bulk_umol.map(i64::to_le_bytes);
+                    e.fields([[1]]);
+                    e.fields([c, h, s, n, o, ni, v, ash_ug.to_le_bytes()]);
                 }
             }
         }
@@ -216,19 +214,35 @@ impl StreamInventory {
         if self.layout_digest() != layout.digest() {
             return Err(InventoryError::LayoutMismatch);
         }
-        let mut elements = ElementInventory::default();
-        if let Some(&row) = self.0.rows.get(&ix) {
-            elements.add_row(layout, ix, row)?;
-        } else {
+        let row = self.0.rows.get(&ix).copied();
+        if row.is_none() {
             slot(layout, ix)?;
         }
-        let trace = TraceAccount::OrganicChlorine(ix);
-        if let Some(&nmol) = self.0.traces.get(&trace) {
-            for &(z, count) in trace.formula() {
-                elements.atoms_nmol[usize::from(z)] += i128::from(nmol) * i128::from(count);
+        let chlorine = self.0.traces.get(&TraceAccount::OrganicChlorine(ix));
+        let chlorine = i128::from(chlorine.copied().unwrap_or(0));
+        // Without a row, the slot weighs what its chlorine weighs.
+        let (bulk_umol, ash_ug) = match row {
+            Some(MaterialAmount::Attributed { bulk_umol, ash_ug }) => (bulk_umol, ash_ug),
+            None => ([0; 7], 0),
+            Some(species) => {
+                let mut elements = ElementInventory::default();
+                elements.add_row(layout, ix, species)?;
+                elements.atoms_nmol[17] += chlorine;
+                return weights.mass_fg(&elements);
             }
-        }
-        weights.mass_fg(&elements)
+        };
+        let [c, h, s, n, o, ni, v] = bulk_umol.map(|umol| i128::from(umol) * 1000);
+        let atoms = [
+            (1, h),
+            (6, c),
+            (7, n),
+            (8, o),
+            (16, s),
+            (17, chlorine),
+            (23, v),
+            (28, ni),
+        ];
+        weights.mass_of(ash_ug.into(), atoms)
     }
 
     /// Derive atoms independently of a unit kernel's asserted totals.
@@ -239,9 +253,24 @@ impl StreamInventory {
         let mut totals = ElementInventory::default();
         // There are at most 2^32 distinct component indices. Even summing i64::MAX
         // µmol × 1000 × u16::MAX over all of them uses fewer than 122 signed bits.
+        let mut attributed = [0i128; 8];
         for (&ix, &amount) in &self.0.rows {
-            totals.add_row(layout, ix, amount)?;
+            let MaterialAmount::Attributed { bulk_umol, ash_ug } = amount else {
+                totals.add_row(layout, ix, amount)?;
+                continue;
+            };
+            for (total, value) in attributed
+                .iter_mut()
+                .zip(bulk_umol.into_iter().chain([ash_ug]))
+            {
+                *total += i128::from(value);
+            }
         }
+        let [bulk_umol @ .., ash_ug] = attributed;
+        for (z, umol) in BULK_ELEMENTS.into_iter().zip(bulk_umol) {
+            totals.atoms_nmol[usize::from(z)] += umol * 1000;
+        }
+        totals.ash_ug += ash_ug;
         for (&account, &nmol) in &self.0.traces {
             for &(z, count) in account.formula() {
                 totals.atoms_nmol[usize::from(z)] += i128::from(nmol) * i128::from(count);

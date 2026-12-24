@@ -1,5 +1,6 @@
 use super::{
     AttributedReactionCard, AttributedReactionError, AttributedReactionReceipt, ReactionCoordinate,
+    bulk_index,
 };
 use crate::ReactionExtent;
 use crate::closure::StepMaterials;
@@ -24,7 +25,7 @@ impl AttributedReactionCard {
             return Err(LayoutMismatch);
         }
         let changes = self.changes(extents)?;
-        let mut net = BTreeMap::new();
+        let mut net = Net::default();
         let mut atoms = [0i128; 119];
         let mut record = DigestEncoder::new("forl.attributed-reaction-replay.provisional.v1");
         record.field(self.digest.as_bytes());
@@ -35,11 +36,17 @@ impl AttributedReactionCard {
                 1
             };
             let expected = change.checked_mul(grain).ok_or(Overflow)?;
-            add(
-                &mut net,
-                Account::Coordinate(coordinate),
-                expected.checked_neg().ok_or(Overflow)?,
-            )?;
+            let account = match coordinate {
+                ReactionCoordinate::Species(ix) => net.species.entry(ix).or_default(),
+                ReactionCoordinate::AttributedElement {
+                    component,
+                    atomic_number,
+                } => {
+                    let column = bulk_index(atomic_number).ok_or(UnsupportedElement(coordinate))?;
+                    &mut net.attributed.entry(component).or_default()[column]
+                }
+            };
+            add(account, expected.checked_neg().ok_or(Overflow)?)?;
         }
         for &(index, ReactionExtent(extent)) in extents {
             record.field(&index.to_le_bytes());
@@ -58,7 +65,7 @@ impl AttributedReactionCard {
                 if stream.layout_digest() != self.layout {
                     return Err(LayoutMismatch);
                 }
-                accumulate_accounts(&mut net, stream, sign)?;
+                net.accumulate(stream, sign)?;
                 let projection = stream.elements(layout).map_err(Inventory)?;
                 for (sum, value) in atoms.iter_mut().zip(projection.atoms_nmol) {
                     *sum = sum.checked_add(sign * value).ok_or(Overflow)?;
@@ -66,21 +73,8 @@ impl AttributedReactionCard {
                 record.field(stream.digest().as_bytes());
             }
         }
-        for (account, amount) in net {
-            if amount == 0 {
-                continue;
-            }
-            return Err(match account {
-                Account::Coordinate(coordinate) => CoordinateResidual { coordinate, amount },
-                Account::Ash(component) => AshResidual {
-                    component,
-                    micrograms: amount,
-                },
-                Account::Trace(account) => TraceResidual {
-                    account,
-                    nmol: amount,
-                },
-            });
+        if let Some(residual) = net.residual() {
+            return Err(residual);
         }
         if let Some(z) = atoms.iter().position(|&n| n != 0) {
             return Err(ElementResidual {
@@ -94,57 +88,81 @@ impl AttributedReactionCard {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-enum Account {
-    Coordinate(ReactionCoordinate),
-    Ash(ComponentIx),
-    Trace(TraceAccount),
+/// What each account gained beyond the admitted reactions.
+#[derive(Default)]
+struct Net {
+    species: BTreeMap<ComponentIx, i128>,
+    /// Of each cut the seven bulk elements in their fixed order, then the ash.
+    attributed: BTreeMap<ComponentIx, [i128; 8]>,
+    traces: BTreeMap<TraceAccount, i128>,
 }
 
-fn add(
-    net: &mut BTreeMap<Account, i128>,
-    account: Account,
-    value: i128,
-) -> Result<(), AttributedReactionError> {
-    let sum = net.entry(account).or_default();
-    *sum = sum
+fn add(account: &mut i128, value: i128) -> Result<(), AttributedReactionError> {
+    *account = account
         .checked_add(value)
         .ok_or(AttributedReactionError::Overflow)?;
     Ok(())
 }
 
-fn accumulate_accounts(
-    net: &mut BTreeMap<Account, i128>,
-    stream: &StreamInventory,
-    sign: i128,
-) -> Result<(), AttributedReactionError> {
-    for (&component, &row) in stream.rows() {
-        match row {
-            MaterialAmount::Species { umol, carry_nmol } => {
-                let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
-                add(
-                    net,
-                    Account::Coordinate(ReactionCoordinate::Species(component)),
-                    sign * nmol,
-                )?;
-            }
-            MaterialAmount::Attributed { bulk_umol, ash_ug } => {
-                for (atomic_number, amount) in BULK_ELEMENTS.into_iter().zip(bulk_umol) {
-                    add(
-                        net,
-                        Account::Coordinate(ReactionCoordinate::AttributedElement {
-                            component,
-                            atomic_number,
-                        }),
-                        sign * i128::from(amount),
-                    )?;
+impl Net {
+    fn accumulate(
+        &mut self,
+        stream: &StreamInventory,
+        sign: i128,
+    ) -> Result<(), AttributedReactionError> {
+        for (&component, &row) in stream.rows() {
+            match row {
+                MaterialAmount::Species { umol, carry_nmol } => {
+                    let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
+                    add(self.species.entry(component).or_default(), sign * nmol)?;
                 }
-                add(net, Account::Ash(component), sign * i128::from(ash_ug))?;
+                MaterialAmount::Attributed { bulk_umol, ash_ug } => {
+                    let accounts = self.attributed.entry(component).or_default();
+                    for (account, amount) in accounts
+                        .iter_mut()
+                        .zip(bulk_umol.into_iter().chain([ash_ug]))
+                    {
+                        add(account, sign * i128::from(amount))?;
+                    }
+                }
             }
         }
+        for (&trace, &amount) in stream.traces() {
+            add(
+                self.traces.entry(trace).or_default(),
+                sign * i128::from(amount),
+            )?;
+        }
+        Ok(())
     }
-    for (&trace, &amount) in stream.traces() {
-        add(net, Account::Trace(trace), sign * i128::from(amount))?;
+
+    /// The first account that does not close: of the species, then the lightest element of the first cut, then of the ash
+    /// and then of the traces.
+    fn residual(&self) -> Option<AttributedReactionError> {
+        use AttributedReactionError::*;
+        let species = self.species.iter().find(|(_, n)| **n != 0);
+        if let Some((&ix, &amount)) = species {
+            let coordinate = ReactionCoordinate::Species(ix);
+            return Some(CoordinateResidual { coordinate, amount });
+        }
+        for (&component, accounts) in &self.attributed {
+            let gained = BULK_ELEMENTS.into_iter().zip(accounts);
+            if let Some((atomic_number, &amount)) = gained.filter(|(_, n)| **n != 0).min() {
+                let coordinate = ReactionCoordinate::AttributedElement {
+                    component,
+                    atomic_number,
+                };
+                return Some(CoordinateResidual { coordinate, amount });
+            }
+        }
+        if let Some((&component, accounts)) = self.attributed.iter().find(|(_, n)| n[7] != 0) {
+            let micrograms = accounts[7];
+            return Some(AshResidual {
+                component,
+                micrograms,
+            });
+        }
+        let trace = self.traces.iter().find(|(_, n)| **n != 0);
+        trace.map(|(&account, &nmol)| TraceResidual { account, nmol })
     }
-    Ok(())
 }
