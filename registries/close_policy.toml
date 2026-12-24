@@ -119,6 +119,13 @@ route = "receipt"
 record_check = "number label check"
 labels = ["log:gate"]
 
+# RC-13.2's and RC-13.3's named check: every criterion of the crates' beads has a verdict, and every test it quotes is there and passed.
+[[check]]
+name = "criterion-tables"
+route = "receipt"
+record_check = "criterion table check"
+labels = ["log:wip"]
+
 # A human record: a JSON object with `role` (one of [evidence].roles), `utc` and `artefact_digest`.
 [[check]]
 name = "human-record"

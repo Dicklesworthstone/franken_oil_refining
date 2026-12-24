@@ -98,7 +98,7 @@ forks them.
 
 ## Where the project stands
 
-<!-- status:begin blake3:df871172aa5db091a9ce7e6c79aee3ca5f46b02f26b4afaed86f615fa536daf0 -->
+<!-- status:begin blake3:587fa12bbdab4b51bf88bb64c2c8ce89f1233bcb435a90f3b47958ad8aa69317 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -114,7 +114,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 23 | 23 | 502 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 95 | 1 | 30 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 95 | 3 | 29 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -124,8 +124,8 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | Id | What is asked for | First proof | State | Beads closed | Gates passed |
 |---|---|---|---|---|---|
 | GOAL-01 | Every management domain has typed decisions, a data model and a gate | M1 | designed | 0 of 1 | no gate |
-| GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | gated | 0 of 2 | 0 of 2 |
-| GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | gated | 0 of 3 | 0 of 1 |
+| GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | slice landed: 100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain | 0 of 2 | 0 of 2 |
+| GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: 300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet | 0 of 3 | 0 of 1 |
 | GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by four managers through the gym's contract | 4 of 15 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
@@ -135,10 +135,10 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-10 | A catalogue of refining materials in FrankenSim's own format, without a fork | M0 | gated | 0 of 4 | 0 of 3 |
 | GOAL-11 | Value is measured, never asserted | M1 | gated | 0 of 4 | 0 of 3 |
 | GOAL-12 | Every level of physical detail designed, and each let in unit by unit on evidence | M1 | gated | 0 of 8 | 0 of 8 |
-| GOAL-13 | The same run gives the same bytes anywhere, and outsiders can check it | M0 | gated | 0 of 7 | 0 of 6 |
+| GOAL-13 | The same run gives the same bytes anywhere, and outsiders can check it | M0 | slice landed: the digests of three generated plants agree on two architectures, and a season's with 1 and 8 workers; no outsider can check them yet | 0 of 7 | 0 of 6 |
 | NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | gated | 0 of 2 | 0 of 2 |
 | NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | gated | 0 of 3 | 0 of 2 |
-| NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | gated | 0 of 3 | 0 of 2 |
+| NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown | 0 of 3 | 0 of 2 |
 | NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | gated | 0 of 3 | 0 of 3 |
 | NS-05 | A speculating agent earns nothing from luck | M1 | gated | 0 of 2 | 0 of 1 |
 | NS-06 | A reliability engineer defers work knowing the hidden wear it risks | M4 | gated | 0 of 4 | 0 of 4; 1 without a predicate |
@@ -184,7 +184,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 10 with a slice landed, 41 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 14 with a slice landed, 37 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->

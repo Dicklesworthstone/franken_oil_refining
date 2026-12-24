@@ -1,0 +1,1474 @@
+# bead	number	verdict	tests	note
+BD-052	1	partly	forl-balance/bd_052_roundtrip::refine_then_restrict_reconstructs_the_entire_feed forl-balance/bd_052_roundtrip::trace_only_bins_need_a_valid_shape_and_a_valid_allocation forl-balance/bd_052_roundtrip::a_map_that_drops_one_unit_of_any_column_is_refused forl-unitops/bd_052_lossy_map::a_map_that_drops_one_unit_of_any_part_is_nonconservative	One unit lost in any of the nine columns is refused, and the hydrotreater gives 104 with exit 3 for it; the error of forl-stream's own map has no code.
+BD-052	2	partly	forl-balance/bd_376_structural::impossible_or_ambiguous_parents_fail_and_kernel_refusals_propagate	Only a negative part and a part above its total are refused; no test sees code 105 or exit 3, a sum of aromatic, olefinic and naphthenic carbon above C, the oxygen floor or the warning for a real assay.
+BD-052	3	missing		
+BD-052	4	missing		
+BD-052	5	met	forl-balance/bd_376_realizability::subaccount_bound_can_rule_out_an_atom_balanced_composition forl-balance/bd_376_realizability::realizability_requires_nonnegative_integral_species_and_exact_atom_totals forl-balance/bd_376_realizability::a_bound_that_is_just_met_excludes_nothing	
+BD-052	6	met	forl-balance/bd_052_roundtrip::refine_then_restrict_reconstructs_the_entire_feed forl-balance/bd_052_roundtrip::a_cut_of_ash_alone_and_one_without_ash_are_refined_whole forl-balance/bd_376_structural::refractory_sulfur_stays_inside_the_child_sulfur_ledger forl-balance/bd_052_roundtrip::ten_thousand_generated_feeds_come_back_as_they_went	
+BD-052	7	met	forl-balance/bd_376_structural::multi_category_carbon_restricts_to_original_inventory forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries forl-balance/bd_052_roundtrip::a_float_quota_makes_an_atom_at_two_to_the_54_and_is_refused	
+BD-052	8	met	forl-stream/bd_052_tbp::geometry_is_half_open_and_named_slots_are_outside_the_grid forl-stream/bd_052_census::complete_census_and_material_projection_share_the_same_layout forl-stream/bd_052_census::the_slots_have_a_fixed_order_and_the_ranges_lawful_names	
+BD-052	9	missing		Neither a test target bd_052 in forl-basis nor scripts/e2e/bd_052_basis_maps.sh exists.
+BD-053	1	met	forl-basis/bd_053::mint_isolated_fixture_allowed_and_mint_shared_with_ruling_ref forl-basis/bd_053::isobutane_forl_qualified forl-basis/bd_053::mint_shared_unratified_914_and_banned_prefixes	
+BD-053	2	met	forl-basis/bd_053::fs_c4h10_is_n_butane	
+BD-053	3	met	forl-basis/bd_053::isobutane_forl_qualified forl-basis/bd_053::never_mint_c4h10_and_multi_isomer_formulas forl-basis/bd_053::unique_formula_tokens	
+BD-053	4	met	forl-basis/bd_053::collision_different_bytes_911 forl-basis/bd_053::collision_identical_bytes_ok	
+BD-053	5	met	forl-basis/bd_053::mint_shared_unratified_914_and_banned_prefixes forl-basis/bd_053::mint_isolated_fixture_allowed_and_mint_shared_with_ruling_ref	
+BD-053	6	met	forl-basis/bd_053::grammar_r_st_1_10k_property_and_129_byte_refusal forl-basis/bd_053::unique_formula_tokens forl-types/bd_029_ids::fs_tokens_and_unit_card_names_validate_without_repair	
+BD-053	7	waits	forl-basis/bd_053::grammar_r_st_1_10k_property_and_129_byte_refusal forl-basis/bd_053::collision_different_bytes_911	Test target and script exist; the script's run and evidence/BD-053 are lacking.
+BD-054	1	met	forl-stream/bd_054::fractional_species_and_ash_contribute_exact_femtograms forl-stream/bd_054::every_trace_account_holds_the_atoms_of_its_formula forl-stream/rc_18_same_results::element_sums_and_cut_masses_follow_the_plain_rule forl-balance/bd_054_transfers::a_full_material_split_and_remix_recover_every_account	
+BD-054	2	partly	forl-balance/bd_056::admitted_reaction_preserves_unrelated_species_and_submicromole_inventory forl-balance/bd_056_molecules::swapping_isomers_closes_atoms_but_requires_the_matching_admitted_extent	Species change by an admitted extent and an unexplained swap is refused; no test shows that no other public way to change them exists.
+BD-054	3	partly	forl-qty/bd_043::w_qty_4_element_vec_i128_never_overflows_on_multi_decade_crude_slate	The sum in i128 takes i64 steps and refuses to overflow; the test sees the typed error and not code 102.
+BD-054	4	missing		No planted schema with a stored mass column; the mass is derived in i128 fg in forl-stream/bd_054::fractional_species_and_ash_contribute_exact_femtograms.
+BD-054	5	partly	forl-stream/bd_054::every_trace_account_holds_the_atoms_of_its_formula forl-stream/bd_054::salt_hydrolysis_and_signed_water_carry_close_at_nmol_grain	Salts are whole-stream accounts in nmol; there is no account for acid (TAN).
+BD-054	6	met	forl-qty/bd_043::w_qty_4_element_vec_i128_never_overflows_on_multi_decade_crude_slate forl-qty/bd_043::the_hydrogen_ledger_runs_thirty_years_and_a_64_bit_one_does_not	
+BD-054	7	partly	forl-balance/bd_056::hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes forl-balance/bd_057_attributed_reactions::the_worked_desulfurization_closes_to_the_last_femtogram forl-balance/bd_056_molecules::two_nanomoles_of_hydrogen_weigh_the_same_whole_and_split	The transfer, the split and the salt sequence hold; the dense width of 26,720 B for 209 components is not there, because streams are stored sparse.
+BD-054	8	partly	forl-stream/bd_054::fractional_species_and_ash_contribute_exact_femtograms forl-stream/bd_054::salt_hydrolysis_and_signed_water_carry_close_at_nmol_grain	The test target exists; scripts/e2e/bd_054_stream_state.sh does not.
+BD-054	9	missing		forl-stream has no StepReceipt; the nearest is UnitStepReceipt in forl-balance/src/unit_step.rs.
+BD-055	1	met	forl-stream/bd_055::reproducible_permutations_match_independent_mass_sums forl-stream/bd_055::any_grouping_of_the_same_inflows_gives_the_same_bytes	
+BD-055	2	met	forl-stream/bd_055::reproducible_permutations_match_independent_mass_sums forl-stream/bd_055::exact_threshold_and_full_mass_range forl-stream/bd_055::all_simultaneous_contributions_count_before_retention	
+BD-055	3	met	forl-stream/bd_055::reproducible_permutations_match_independent_mass_sums forl-stream/bd_055::mixing_checks_each_material_mass_before_origin_aggregation forl-balance/bd_055_origin_split::origins_follow_the_indivisible_physical_grain forl-balance/bd_055_origin_split::entries_and_residual_add_up_to_the_mass_after_every_split	
+BD-055	4	partly	forl-stream/bd_055::all_simultaneous_contributions_count_before_retention forl-stream/bd_055::a_pairwise_merger_of_eight_loses_what_the_n_ary_rule_keeps forl-stream/bd_055::nine_equal_shares_are_all_retained	The counterexample and its planted merger hold. The code refuses any threshold above 1/100, so 0.10 cannot be set; nine equal shares are retained at 1/100. The criterion or the bound has to change.
+BD-055	5	met	forl-stream/bd_055::check_history_when_an_origin_might_reenter forl-balance/bd_055_origin_split::residual_concentration_requires_history_before_publishing_daughters forl-tankage/exact_movements::every_tank_refusal_carries_its_registered_code	
+BD-055	6	met	forl-stream/bd_055::check_history_when_an_origin_might_reenter forl-tankage/exact_movements::every_tank_refusal_carries_its_registered_code	
+BD-055	7	partly	forl-stream/bd_055::reproducible_permutations_match_independent_mass_sums forl-stream/bd_055::check_history_when_an_origin_might_reenter	The test target exists; scripts/e2e/bd_055_origin_vec.sh does not.
+BD-056	1	partly	forl-balance/bd_056_attributed_transfers::each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump forl-balance/bd_056_trace_closure::one_nmol_of_cut_specific_chlorine_cannot_move_unreported forl-balance/bd_056_run::first_bad_unit_stops_replay_and_an_unpaired_material_sink_is_refused forl-balance/bd_056_attributed_transfers::every_residual_is_a_law_with_exit_three_and_its_own_remedy	101 (from ash), 102 and 103 have class, exit, owner and remedy; a defective weight table is refused without a code.
+BD-056	2	partly	forl-balance/bd_056::closure_includes_opening_and_closing_holdup_and_declared_sinks forl-balance/bd_056_attributed_transfers::each_attributed_element_and_ash_stays_bound_to_its_cut_or_lump	A sink of 1 umol of water left out gives an element residual, and 1 umol moved between two cuts gives 102; no planted kernel leaks, and no test proves that the candidate audit was called.
+BD-056	3	met	forl-balance/bd_056::closure_includes_opening_and_closing_holdup_and_declared_sinks forl-balance/bd_056_attributed_transfers::legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks forl-balance/bd_057_attributed_replay::all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles forl-flowsheet/bd_120_graph::unit_audit_catches_material_created_by_a_kernel	
+BD-056	4	met	forl-balance/bd_054_transfers::a_full_material_split_and_remix_recover_every_account forl-stream/rc_18_same_results::a_species_at_the_end_of_its_range_settles_the_same forl-balance/bd_056_attributed_transfers::attributed_totals_use_i128_across_multiple_valid_large_ports forl-balance/bd_056::a_mass_beyond_an_i128_is_refused_and_never_wraps forl-balance/bd_056_molecules::a_split_nanomole_and_carries_of_opposite_sign_close_in_femtograms	
+BD-056	5	partly	forl-balance/bd_056_run::first_bad_unit_stops_replay_and_an_unpaired_material_sink_is_refused forl-balance/bd_056_run::complete_short_run_and_missing_final_close_are_distinct	The replay stops at the first failure and at a missing receipt; there is no IntegrityFault to tell it from a scored refusal.
+BD-056	6	met	forl-balance/bd_056_run::complete_short_run_and_missing_final_close_are_distinct	
+BD-056	7	partly	forl-balance/bd_056::closure_includes_opening_and_closing_holdup_and_declared_sinks forl-balance/bd_056::hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes	The test target exists; scripts/e2e/bd_056_closure_audit.sh does not.
+BD-056	8	missing		AtomicWeights in forl-stream refuses a missing weight as MissingWeight, without code 902, and nothing names one edition for the unpinned elements.
+BD-056	9	missing		
+BD-057	1	partly	forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load forl-balance/bd_057_attributed_reactions::preparation_checks_actual_layout_formulas_and_rejects_ambiguous_coordinates forl-balance/bd_057_reactions::a_desulfurization_card_without_its_sulfide_is_refused_on_load	Both cards are refused with 102, exit 3 and their subcase; the refusal names the first element that is off and not the whole vector.
+BD-057	2	partly	forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-balance/bd_057_reactions::coupled_reforming_and_shift_check_the_joint_result forl-unitops/smr::fx_edr_20_shared_columns_have_exact_known_products forl-balance/bd_057_attributed_reactions::hds_debits_cut_atoms_and_actual_molecules_with_every_other_account_preserved	Combustion, reforming and one HDS card close; there is no list of all cards, no certificate, and no check here of the SRU, TGTU and regenerator reactions.
+BD-057	3	missing		A card has no field for a stated proof, so none can be planted; the balance is always computed (forl-balance/bd_057_reactions).
+BD-057	4	missing		
+BD-057	5	missing		The targets are called bd_057_reactions, bd_057_attributed_reactions and bd_057_attributed_replay; bd_057 and the script do not exist.
+BD-058	1	partly	forl-unitops/bd_058_c0_chain::hundred_thousand_step_fcc_reformer_coker_c0_closure_and_replay_determinism	10^5 steps close every step for FCC, reformer and coker in C, H, S, N and O; hydrotreater, SRU, holdups, metals and ash are not in the chain.
+BD-058	2	missing		The chain replays to the same digest within one run; no digest of a second architecture is recorded or compared.
+BD-058	3	missing		
+BD-058	4	missing		
+BD-058	5	partly	forl-unitops/bd_058_c0_chain::hundred_thousand_step_fcc_reformer_coker_c0_closure_and_replay_determinism	The sums stay in i128 and the FCC products are not negative; species residuals, realizability and the bounds of split children are not checked in the chain.
+BD-058	6	met	forl-balance/bd_376_structural::refractory_sulfur_stays_inside_the_child_sulfur_ledger forl-balance/bd_056_molecules::a_split_nanomole_and_carries_of_opposite_sign_close_in_femtograms	
+BD-058	7	partly	forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail	The unbalanced card is refused with 102; the mass kernel in mg and the f64 quota are arithmetic inside the test, no kernels, and the quota is not FX-EDR-02.
+BD-058	8	partly	forl-basis/bd_053::slot_class_table_and_lumps_never_species forl-balance/bd_376_component_layout::both_renewable_lumps_and_the_cut_refuse_molecular_binding forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-balance/bd_057_reactions::coupled_reforming_and_shift_check_the_joint_result	Code 917 and the two known answers hold outside the chain; nothing raises molecular_realizability_failed.
+BD-058	9	missing		
+BD-058	10	missing		
+BD-058	11	missing		The code's test target is forl-unitops/bd_058_c0_chain; bd_058 in forl-balance and evidence/BD-058 do not exist.
+BD-059	1	missing		
+BD-059	2	missing		
+BD-059	3	missing		
+BD-059	4	met	forl-store/bd_034_2_migration::migration_lock_provisional	
+BD-059	5	missing		The lock in forl-store holds back only the freeze; it does not refuse a production table.
+BD-059	6	missing		The lock in forl-store holds back only the freeze; it does not refuse a receipt.
+BD-059	7	partly	forl-store/bd_034_2_migration::freeze_alias_spellings	A provisional record is written after a refused freeze; BD-058's test does not run on such a store.
+BD-059	8	partly	forl-store/bd_034_2_migration::migration_lock_provisional forl-store/bd_034_2_migration::freeze_alias_spellings	The refused freeze names OPEN-OWN-18 from the live rulings; the two other guarded operations do not exist.
+BD-059	9	partly	forl-store/bd_034_2_migration::migration_lock_provisional	A Ruled row without an ADR leaves the lock closed; the lint half is not asserted.
+BD-059	10	partly	forl-store/bd_034_2_migration::migration_lock_provisional	The freeze stays refused with OPEN-R1-04 named and opens with both; the other guarded operations and an admitted BD-058 are lacking.
+BD-059	11	missing		A statement of scope; no test can assert it.
+BD-059	12	missing		Neither a test target bd_059 in forl-store nor evidence/BD-059 exists.
+BD-059	13	partly	forl-store/bd_034_2_migration::migration_lock_provisional forl-store/bd_034_2_migration::freeze_alias_spellings	304, the subcase, exit 7, OPEN-OWN-18 and both aliases are asserted, for the freeze only.
+BD-059	14	missing		Only the registry row key_class_not_durable is checked (forl-types/bd_031, forl-warrant/bd_080); no append is refused with it.
+BD-060	1	met	forl-clock/bd_060::insertion_permutations_give_identical_order_and_state_identity forl-clock/bd_060::logical_identity_binds_field_boundaries_kind_and_occurrence forl-clock/bd_060::every_class_uses_declared_priority_not_wire_tag_or_hash	
+BD-060	2	partly	forl-clock/bd_060::release_at_the_wake_and_release_one_nanosecond_later_are_distinct	Expiry, release and wake at one instant and the twin 1 ns later hold with bare numbers; the applied move, SO-7, RON 91.3 and a Planner that reads it are lacking.
+BD-060	3	met	forl-clock/bd_060::undeclared_roles_missing_seat_keys_and_semantic_ties_refuse_atomically forl-clock/bd_060::an_undeclared_tie_has_its_registered_exit_and_remedy	
+BD-060	4	met	forl-types/bd_030::periods_are_exact_and_positive_on_construction_and_decode forl-types/bd_030::every_time_refusal_is_its_registered_109_row forl-types/bd_030::planted_overflow_third_second_and_mismatched_tag_refuse forl-types/bd_030::an_eighth_of_a_second_is_a_period_and_a_third_is_refused	
+BD-060	5	met	forl-clock/bd_060::full_axis_fixed_arithmetic_avoids_intermediate_overflow_and_can_stop_before_next forl-types/bd_030::every_time_refusal_is_its_registered_109_row forl-types/bd_030::planted_overflow_third_second_and_mismatched_tag_refuse	
+BD-060	6	partly	forl-clock/bd_060::insertion_permutations_give_identical_order_and_state_identity	The order is the same for ten insertion orders; no run uses 1, 2, 4 or 8 workers.
+BD-060	7	missing		
+BD-060	8	missing		There is no calendars.toml or priority.toml; the canonical class and role order stands in forl-clock/src.
+BD-060	9	partly	forl-clock/bd_060::explicit_civil_boundaries_have_no_inferred_month_length_or_silent_exhaustion forl-clock/bd_060::a_calendar_without_the_next_row_asks_for_its_input	A calendar that ends refuses with 506; there is no PeriodCode, and no float or wall time is ruled out by a test.
+BD-060	10	partly	forl-clock/bd_060::event_codec_roundtrips_and_rejects_unknown_or_trailing_classes	PriorityClass, StableId and EventKey round-trip; CivilDate, PeriodCode and the row types do not exist, and there is no golden or 511 for these types.
+BD-060	11	missing		crates/forl-clock/Cargo.toml depends on forl-types only and not on the runtime, and no test in the suite asserts the closure.
+BD-060	12	missing		
+BD-060	13	waits	forl-clock/bd_060::insertion_permutations_give_identical_order_and_state_identity forl-clock/bd_060::full_axis_fixed_arithmetic_avoids_intermediate_overflow_and_can_stop_before_next	The test target exists; evidence/BD-060 is lacking.
+BD-105	1	met	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs forl-types/bd_031_adapters::malformed_grade_flows_through_an_envelope_without_losing_its_cause	
+BD-105	2	met	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs forl-types/bd_030::stamp_v1_has_stable_golden_bytes_on_each_axis	
+BD-105	3	met	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs forl-assay/bd_105::a_revision_tells_a_guard_when_it_became_available	
+BD-105	4	met	forl-assay/bd_105::measured_interval_closes_every_account_with_known_fine_grains_and_separate_open_tail	
+BD-105	5	partly	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs forl-assay/bd_105::a_grade_without_a_known_revision_asks_for_its_assay	212 with its subcase and fix is seen; the DC-LAB purchase is not.
+BD-105	6	met	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs	
+BD-105	7	partly	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs	SupplyInput with field assay is asserted; the route to effect_prepare for DC-LAB is lacking.
+BD-105	8	partly	forl-unitops/citations::d86_conversion_reproduces_two_printed_examples forl-unitops/citations::vacuum_boiling_point_reproduces_the_printed_example	The D86 example holds within 0.1 F and the vacuum example gives 1,094.98 R and not 1,094.94; ORC-11 is lacking.
+BD-105	9	missing		registries/oracles.toml does not exist.
+BD-105	10	missing		crates/forl-assay/CONTRACT.md does not name codes 102, 106 or 509, and no test in the suite reads its lists.
+BD-105	11	waits	forl-assay/bd_105::selected_revision_obeys_grade_batch_validity_and_both_inclusive_cutoffs forl-assay/bd_105::measured_interval_closes_every_account_with_known_fine_grains_and_separate_open_tail	The test target exists; evidence/BD-105 is lacking.
+BD-106	1	missing		
+BD-106	2	missing		
+BD-106	3	missing		
+BD-106	4	missing		
+BD-106	5	missing		
+BD-106	6	missing		
+BD-106	7	missing		
+BD-107	1	met	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes forl-unitops/bd_112_desalter::water_carryover_and_oil_undercarry_are_independent_including_endpoints	
+BD-107	2	missing		There is no account for acid (TAN).
+BD-107	3	partly	forl-assay/compat::same_bulk_properties_do_not_decide_compatibility	One pair is incompatible and another oil compatible; the report does not carry a TOY provenance.
+BD-107	4	met	forl-assay/compat::twenty_percent_heavy_crossing_exposes_eleven_times_more_volume_after_light_first forl-assay/compat::heterogeneous_fractional_volumes_preserve_real_crossings_and_positive_admission	
+BD-107	5	missing		There is no account for acid, and an unknown contaminant is not refused with 203.
+BD-107	6	missing		The code's test target is forl-assay/compat; bd_107 and evidence/BD-107 do not exist.
+BD-107	7	met	forl-assay/compat::strict_equalities_distinguish_approached_limit_from_actual_crossing forl-assay/compat::missing_cards_overflow_and_unsafe_paths_return_typed_errors forl-assay/compat::simultaneous_parts_combine_before_density_conversion_and_order_does_not_change_receipt forl-assay/compat::an_oil_without_a_threshold_gets_its_margin_from_its_partner	
+BD-107	8	met	forl-assay/compat::same_bulk_properties_do_not_decide_compatibility forl-assay/compat::a_screen_by_gravity_and_sulfur_is_wrong_about_one_of_two_look_alikes	
+BD-108	1	missing		
+BD-108	2	missing		
+BD-108	3	missing		forl-assay refuses ReferenceOnly material as a typed error; no code 509 or 914 and no gym load.
+BD-108	4	missing		
+BD-108	5	missing		
+BD-108	6	missing		
+BD-108	7	missing		
+BD-109	1	partly	forl-thermo-bridge/gas::what_the_data_do_not_cover_is_refused forl-thermo-bridge/records::a_card_of_records_gives_joules_per_mole_and_refuses_what_it_lacks forl-thermo-bridge/reforming::a_state_outside_the_range_is_refused forl-thermo-bridge/water::outside_its_range_steam_names_the_variable_and_the_limits	106, exit 3, the variable and the range are seen; the model is not named.
+BD-109	2	partly	forl-unitops/bd_112_ph_flash::impossible_target_bad_domain_budget_and_reference_are_refused forl-unitops/bd_112_ph_flash::a_target_outside_the_bracket_exits_with_three	923 with exit 3 is seen; nothing raises 922.
+BD-109	3	met	forl-thermo-bridge/bd_056_energy::foreign_references_refuse_before_summing_at_both_composition_and_audit forl-thermo-bridge/bd_056_energy::a_bare_steam_table_enthalpy_is_refused_at_a_formation_port	
+BD-109	4	missing		No test of forl-thermo-bridge sees an exit code.
+BD-109	5	missing		
+BD-109	6	missing		The lint is tested in xtask/tests/bd_023.rs (honest_current_graph, confinement_planted, fs_qty_confinement_planted), but the suite log leaves xtask out.
+BD-109	7	missing		
+BD-109	8	partly	forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	Only FX-EDR-02 passes; there is no ThermoScope and no recorded replay.
+BD-109	9	missing		
+BD-109	10	met	forl-unitops/bd_112_ph_flash::pure_component_energy_determines_forty_percent_vapor_at_saturation forl-unitops/bd_112_ph_flash::saturated_endpoint_and_integer_resolution_are_explicit forl-unitops/bd_112_ph_flash::pure_component_saturation_brackets_and_both_sensible_branches_are_solved forl-unitops/bd_112_ph_flash::impossible_target_bad_domain_budget_and_reference_are_refused forl-unitops/bd_112_ph_flash::boiling_liquid_saturated_vapor_and_a_mixture_close_at_the_boiling_point forl-unitops/bd_112_ph_flash::a_phase_that_the_card_does_not_have_is_refused	
+BD-110	1	missing		
+BD-110	2	missing		
+BD-110	3	missing		
+BD-110	4	missing		forl-thermo-bridge/tests/records.rs compares only the latent heat of water with the steam tables.
+BD-110	5	missing		
+BD-110	6	missing		
+BD-110	7	missing		
+BD-110	8	missing		
+BD-110	9	missing		
+BD-110	10	missing		
+BD-111	1	met	forl-unitops/bd_112_draw::rate_grain_budget_and_invalid_inputs_have_distinct_outcomes forl-types/bd_031::a_unit_that_does_not_converge_is_infeasible_or_leaves_its_envelope_refuses_under_the_law	
+BD-111	2	met	forl-flowsheet/bd_120_graph::envelopes::forty_percent_charge_is_unstable_and_utility_flow_cannot_mask_it forl-unitops/bd_113_fcc::missing_atoms_cannot_supply_phantom_heat forl-types/bd_031::a_unit_that_does_not_converge_is_infeasible_or_leaves_its_envelope_refuses_under_the_law	
+BD-111	3	met	forl-unitops/bd_113_fcc::fcc_refuses_iow_110_and_air_blower_111_and_supports_partial_burn forl-flowsheet/bd_120_graph::nonconvergence_and_budget_exhaustion_return_no_partial_state forl-types/bd_031::a_unit_that_does_not_converge_is_infeasible_or_leaves_its_envelope_refuses_under_the_law	
+BD-111	4	partly	forl-unitops/hydrogen_header::shortage_within_rated_capacity_reduces_real_delivery_without_a_refusal forl-unitops/steam_header::actual_shortage_within_ratings_delivers_only_real_stock	The hydrogen header and the steam header name the binding passport in their reports; no other kernel does, and StepReceipt has no envelope_breaches.
+BD-111	5	missing		No enum UnitKind in the code.
+BD-111	6	missing		Neither ConstraintPassport nor DualRange is in the code.
+BD-111	7	partly	forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail	A reaction card whose A·N is not 0 is refused on load; registries/unit_cards.toml does not exist, and a card without energy_ref is not tested.
+BD-111	8	missing		The dependency lint lives in xtask, whose tests are not in the suite's log; nothing asserts that the crate has no apportioner or oracle of its own.
+BD-111	9	missing		No ConservationProof, no registry row for a unit card and no forl-verify in the code.
+BD-111	10	partly	forl-unitops/l0_conversion::a_nonconserving_closing_hydrogen_row_is_refused_at_card_admission forl-unitops/bd_119_network::invalid_weights_relay_the_balance_apportionment_refusal forl-unitops/bd_114::material::physically_insufficient_hydrogen_refuses_including_negative_signed_carry forl-unitops/fuel_gas::card_admission_rejects_bad_rosters_and_identity_binds_every_configuration_field	102 (both subcases), 105 extent_drives_species_negative and 917 lump_bound_as_molecule arrive with code and raising crate; 105 molecular_realizability_failed, 917 isomer_class_kind_mismatch, 911, 914, exit and fix are not asserted.
+BD-111	11	missing		No test of the unit crates writes or reads a refusal record or an e2e record.
+BD-111	12	missing		Neither the test target bd_111 nor scripts/e2e/bd_111_unitops.sh exists.
+BD-111	13	missing		The four identifiers come from forl-types, but no test asserts it, and there is no UnitKind against which a card could be refused.
+BD-111	14	partly	forl-flowsheet/bd_120_graph::envelopes::forty_percent_charge_is_unstable_and_utility_flow_cannot_mask_it	A CDU at 40 percent of design is refused as unstable; a floor for the heater's firing, a compressor's surge line and the test with one of two SRU trains tripped are missing.
+BD-112	1	partly	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes forl-unitops/bd_112_cdu::differential_recoveries_close_across_all_ports_and_carry_attached_chlorine forl-unitops/bd_112_vdu::one_percent_carryover_dilutes_nickel_in_the_actual_mixed_mass forl-unitops/bd_112_gas_material::gas_carries_pseudo_elements_ash_and_chlorine_recombine_exactly	Each of the four units closes in its own test; no run goes through desalter, CDU, VDU and gas plant together.
+BD-112	2	met	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes forl-unitops/bd_112_desalter::odd_trace_counts_and_signed_water_carries_close_at_the_stored_grains forl-unitops/bd_112_desalter::water_carryover_and_oil_undercarry_are_independent_including_endpoints	
+BD-112	3	partly	forl-unitops/assay_distillation::operating_cutpoints_recover_known_mass_yields_and_preserve_the_open_ended_bottoms forl-unitops/plant_vacuum_tower::what_the_flash_makes_too_much_falls_back_as_overflash	Known cut points return known yields in one test, and a plant's overflash is met in another; no single fixture has both, and no card states a band.
+BD-112	4	missing		The three children are open.
+BD-112	5	partly	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes	Organic chlorine stays with the oil; the code has no account for TAN on any cut.
+BD-112	6	missing		Neither the test target bd_112 nor scripts/e2e/bd_112_crude_unit.sh exists; the tests stand in bd_112_desalter, bd_112_cdu, bd_112_vdu and their neighbours.
+BD-112	7	missing		No registry row, ConservationProof or forl-verify in the code, and no crude-unit test asserts a relayed refusal of these three crates.
+BD-112	8	missing		The code has no forl-verify.
+BD-112	9	missing		
+BD-112.1	1	met	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes forl-unitops/bd_112_desalter::odd_trace_counts_and_signed_water_carries_close_at_the_stored_grains forl-unitops/bd_112_desalter::water_carryover_and_oil_undercarry_are_independent_including_endpoints	
+BD-112.1	2	met	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes forl-unitops/bd_112_desalter::water_carryover_and_oil_undercarry_are_independent_including_endpoints	
+BD-112.1	3	met	forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes forl-unitops/bd_112_desalter::salt_weights_respect_the_exact_cap_even_on_a_coarse_or_maximum_denominator forl-unitops/desalter_limits::an_efficiency_of_zero_moves_no_salt_and_reports_no_clip forl-unitops/desalter_limits::a_negative_factor_is_refused_before_it_can_reach_the_clip forl-unitops/desalter_limits::the_upper_limit_itself_is_not_a_clip_and_anything_above_it_is	
+BD-112.1	4	met	forl-unitops/bd_112_fouling::clean_floor_survives_ten_years_and_negative_rates_reduce_fouled_stock forl-unitops/fouling_planted_faults::an_integrator_without_a_floor_makes_a_clean_exchanger_negative_within_two_days	
+BD-112.1	5	met	forl-unitops/bd_112_heater::recovered_duty_raises_cit_and_reduces_fuel_with_latent_heat_counted_once forl-thermo-bridge/bd_056_energy::furnace_duty_uses_total_enthalpy_difference_and_latent_heat_once	
+BD-112.1	6	missing		Neither the test target bd_112_1 nor scripts/e2e/bd_112_1_desalter_preheat.sh exists; the tests stand in bd_112_desalter, bd_112_heater and bd_112_fouling.
+BD-112.1	7	met	forl-unitops/bd_112_fouling::card_identity_covers_the_declared_form_and_every_exponent forl-unitops/bd_112_fouling::each_form_obeys_its_card_exponents_temperature_and_removal_law forl-unitops/citations::fouling_forms_follow_the_printed_equations	
+BD-112.1	8	missing		No registry row, ConservationProof or forl-verify in the code, and no desalter or preheat test asserts a raising crate.
+BD-112.1	9	met	forl-unitops/bd_112_fouling::clean_floor_survives_ten_years_and_negative_rates_reduce_fouled_stock	
+BD-112.2	1	met	forl-unitops/bd_112_column::successive_boundaries_use_actual_bottoms_and_keep_every_account forl-unitops/bd_112_cdu::differential_recoveries_close_across_all_ports_and_carry_attached_chlorine forl-unitops/bd_112_vdu::one_percent_carryover_dilutes_nickel_in_the_actual_mixed_mass	
+BD-112.2	2	met	forl-unitops/bd_112_draw::zero_full_and_dry_draws_need_no_root_search forl-unitops/bd_112_column::a_request_above_the_exact_feed_is_infeasible_even_with_a_tolerance forl-unitops/bd_112_column::endpoints_need_no_pressure_data_and_use_interval_mass	
+BD-112.2	3	met	forl-unitops/bd_112_pumparound::duty_is_checked_at_exact_endpoints_and_zero_feed_precedes_division forl-unitops/bd_112_pumparound::over_duty_of_one_joule_above_the_float_exact_integer_range_is_infeasible forl-unitops/pumparound_planted_reflux::negative_reflux_never_reaches_the_separation_curve forl-unitops/pumparound_planted_reflux::an_excessive_duty_is_refused_before_the_solve_begins	
+BD-112.2	4	met	forl-unitops/bd_112_draw::fits_noncentral_requests_within_the_declared_grain forl-unitops/bd_112_pumparound::duty_reduces_selectivity_at_the_same_product_rate forl-unitops/bd_112_draw::rate_grain_budget_and_invalid_inputs_have_distinct_outcomes	
+BD-112.2	5	met	forl-unitops/bd_112_vdu::one_percent_carryover_dilutes_nickel_in_the_actual_mixed_mass	
+BD-112.2	6	met	forl-unitops/bd_112_response::twenty_minute_dead_time_in_one_hour_interval	
+BD-112.2	7	partly	forl-unitops/citations::d86_conversion_reproduces_the_api_example forl-unitops/citations::vacuum_boiling_point_reproduces_the_printed_example forl-thermo-bridge/bd_112_flash::ternary_flash_recovers_phase_fraction_compositions_and_each_feed forl-unitops/bd_112_gas_numerics::orc_17_binary_fug_and_reflux_multiple	All four oracles are met at tolerances that stand in the tests; no registry holds the oracles or their tolerances.
+BD-112.2	8	missing		Neither the test target bd_112_2 nor scripts/e2e/bd_112_2_cdu_vdu.sh exists; the tests stand in bd_112_draw, bd_112_column, bd_112_cdu, bd_112_vdu and bd_112_pumparound.
+BD-112.2	9	partly	forl-unitops/bd_112_column::successive_boundaries_use_actual_bottoms_and_keep_every_account	Splits close exactly with the shared apportioner; no column test sees a refusal of forl-balance, forl-stream or forl-basis with its raising crate, and nothing asserts that the card has no apportionment of its own.
+BD-112.2	10	partly	forl-unitops/bd_112_pumparound::duty_is_checked_at_exact_endpoints_and_zero_feed_precedes_division forl-unitops/network_cdu::zero_flow_has_seven_zero_energy_ports_and_phantom_inlet_heat_is_refused forl-unitops/bd_112_ph_flash::endpoints_and_zero_flow_need_no_bisection_work	Empty feed with zero draw and duty gives finite results; a duty without flow is refused, where the criterion asks for a finite state and receipt.
+BD-112.3	1	met	forl-unitops/bd_112_gas_numerics::kremser_oracles_unity_continuity_and_slope	
+BD-112.3	2	met	forl-unitops/bd_112_gas_numerics::kremser_zero_flow_precedence_and_stripper_duality forl-unitops/bd_112_gas_material::zero_phase_flows_and_zero_stages_do_not_create_transfers_even_at_zero_k	
+BD-112.3	3	met	forl-unitops/bd_112_gas_numerics::kremser_oracles_unity_continuity_and_slope	
+BD-112.3	4	met	forl-unitops/bd_112_gas_numerics::orc_17_binary_fug_and_reflux_multiple	
+BD-112.3	5	partly	forl-unitops/bd_112_gas_material::gas_carries_pseudo_elements_ash_and_chlorine_recombine_exactly forl-unitops/bd_112_gas_material::absorber_uses_actual_molar_stocks_and_retains_the_lean_solvent forl-unitops/bd_112_gas_material::lpg_acid_gas_screens_use_actual_molecular_carries_and_do_not_pass_empty_products	Elements close and the LPG limits for H2S and COS are checked; ethane in propane and pentanes in butane are not checked or reported.
+BD-112.3	6	missing		Neither the test target bd_112_3 nor scripts/e2e/bd_112_3_gas_plant.sh exists; the tests stand in bd_112_gas_numerics and bd_112_gas_material.
+BD-112.3	7	partly	forl-unitops/bd_112_gas_material::gas_carries_pseudo_elements_ash_and_chlorine_recombine_exactly	The splits are exact; no gas-plant test sees a refusal of the three crates with its raising crate, and nothing asserts that the card has no apportionment of its own.
+BD-112.3	8	met	forl-unitops/bd_112_gas_material::zero_phase_flows_and_zero_stages_do_not_create_transfers_even_at_zero_k	
+BD-113	1	met	forl-unitops/bd_113_fcc::coupled_fcc_solve_closes_heat_and_exact_integer_elements forl-unitops/bd_113_fcc::realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat forl-flowsheet/network_fcc::actual_air_steam_and_hydrocarbon_products_close_every_atom_and_derived_mass	
+BD-113	2	met	forl-unitops/bd_113_fcc::the_coupled_solve_converges_over_the_operating_box forl-unitops/bd_113_fcc::realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat forl-unitops/network_fcc::every_caloric_discrepancy_is_bounded_and_charged_as_actual_utility	
+BD-113	3	met	forl-flowsheet/network_fcc::final_stack_species_and_only_that_stack_drive_fcc_emission_masses	
+BD-113	4	met	forl-unitops/bd_113_fcc::realized_coke_and_oxygen_independently_explain_the_reported_rates_and_heat forl-unitops/bd_113_fcc::material_coke_mass_heat_and_air_are_one_coupled_burn forl-unitops/cracker_coke_and_limits::renormalizing_the_yields_to_the_heat_balance_coke_is_detected	
+BD-113	5	partly	forl-unitops/bd_113_fcc::missing_atoms_cannot_supply_phantom_heat forl-unitops/plant_cracker_second::an_independent_solver_gives_the_same_cracker forl-unitops/bd_113_fcc::impossible_limits_rates_and_inlets_refuse forl-unitops/cracker_coke_and_limits::a_feed_that_cannot_carry_the_operating_point_refuses_instead_of_taking_another_trial forl-unitops/cracker_coke_and_limits::a_burn_outside_the_oxygen_and_co_box_is_never_solved	107 and 108 are seen, and no point outside the O2/CO box is solved; that refusal is a bad card without a code, not 106, and the unit has no memory of a branch that it could lose.
+BD-113	6	met	forl-unitops/bd_113_fcc::pinned_oracles_o_10_and_o_27_and_severity	
+BD-113	7	missing		Neither the test target bd_113 nor scripts/e2e/bd_113_fcc.sh exists; the tests stand in bd_113_fcc.
+BD-113	8	missing		No registry row, ConservationProof or forl-verify in the code, and no FCC test asserts a refusal of the three crates.
+BD-113	9	missing		The code has no forl-verify.
+BD-114	1	met	forl-unitops/bd_114::material::complete_inventory_hds_closes_atoms_and_uses_one_integer_extent forl-unitops/bd_114::material::deterministic_material_cases_preserve_every_atom_and_subaccount_bound forl-unitops/bd_114::hydrogen::scarce_hydrogen_allocates_exact_extents_and_refractory_subaccounts	
+BD-114	2	met	forl-unitops/bd_114::kinetics::nth_order_toy_activity_loss_and_wabt_compensation forl-unitops/bd_114::kinetics::severity_space_velocity_pressure_activity_and_refractory_move_the_rate forl-unitops/hydrotreater_known_answers::space_velocity_enters_with_its_declared_exponent forl-unitops/hydrotreater_known_answers::refractory_sulfur_divides_the_rate_by_one_plus_eight_times_its_share forl-unitops/hydrotreater_known_answers::a_temperature_that_doubles_the_rate_makes_up_for_twice_the_space_velocity	
+BD-114	3	missing		No fixture with a registered band; tests/plant_hydrotreater.rs compares a bed with pilot and refinery runs, not this card with its band.
+BD-114	4	met	forl-unitops/bd_114::kinetics::nth_order_toy_activity_loss_and_wabt_compensation forl-unitops/bd_114::catalyst::age_then_restore_the_worked_diesel_target_or_report_the_ceiling	
+BD-114	5	partly	forl-unitops/bd_114::material::complete_inventory_hds_closes_atoms_and_uses_one_integer_extent forl-unitops/hdn::nitrogen_removed_is_ammonia_made_with_the_same_extents_driving_hydrogen	No carbon slack, and removed nitrogen leaves as ammonia; metals never go to a catalyst holdup, for which there is no code.
+BD-114	6	partly	forl-unitops/bd_114::material::complete_inventory_hds_closes_atoms_and_uses_one_integer_extent	The test target bd_114 is there and green; scripts/e2e/bd_114_ht.sh and evidence/BD-114 do not exist.
+BD-114	7	partly	forl-unitops/bd_114::material::physically_insufficient_hydrogen_refuses_including_negative_signed_carry forl-unitops/bd_114::admission::bad_cards_uncharacterized_material_and_product_hc_refuse	Refusals of forl-balance and forl-basis arrive with their raising crate; none of forl-stream does, and there is no registry row, ConservationProof or forl-verify.
+BD-114	8	missing		The code has no forl-verify.
+BD-115	1	partly	forl-unitops/reformer::explicit_c7_reactions_make_hydrogen_lpg_and_real_hydrogen_bearing_coke forl-unitops/reformer::traces_ash_heteroatoms_and_signed_recycle_carries_are_preserved forl-unitops/plant_reformer::atoms_and_heat_close	The L1 card closes exactly in every column; the L2 train with Smith's kinetics closes only carbon and hydrogen, in floating point.
+BD-115	2	met	forl-unitops/bd_115_reformer::l1_reformer_closes_exact_elements_monotonic_in_ron_and_n2a	
+BD-115	3	met	forl-unitops/bd_115_reformer::pinned_oracle_o_23_smith_rates forl-unitops/reformer_units_and_yield::kelvin_in_place_of_rankine_misses_the_pinned_constants	
+BD-115	4	met	forl-unitops/reformer::explicit_c7_reactions_make_hydrogen_lpg_and_real_hydrogen_bearing_coke forl-unitops/reformer::coke_accumulates_physically_and_raises_wait_until_the_complete_interval_refuses forl-flowsheet/network_reformer_hydrogen::endogenous_hydrogen_reaches_hds_and_every_product_and_coke_atom_closes	
+BD-115	5	met	forl-unitops/bd_115_reformer::l1_reformer_closes_exact_elements_monotonic_in_ron_and_n2a forl-unitops/reformer_units_and_yield::yield_and_hydrogen_rise_with_naphthenes_and_aromatics_at_every_severity	
+BD-115	6	missing		Neither the test target bd_115 nor scripts/e2e/bd_115_reformer.sh exists; the tests stand in bd_115_reformer and reformer.
+BD-115	7	partly	forl-unitops/reformer::a_hydrocracking_request_cannot_spend_a_missing_hydrogen_nanograin	One refusal of forl-balance (105) arrives with its raising crate; none of forl-stream or forl-basis does, and there is no registry row, ConservationProof or forl-verify.
+BD-115	8	missing		The code has no forl-verify.
+BD-116	1	partly	forl-unitops/bd_116_coker::l1_coker_closes_exact_elements_and_exposes_integer_clock_decls forl-unitops/coker_parcel::only_bottoms_supply_the_actual_four_products_and_furnace_duty	Carbon, hydrogen, sulfur and nitrogen close exactly; the card refuses bottoms with oxygen, metals or ash, so its coke never carries them.
+BD-116	2	met	forl-unitops/bd_116_coker::l1_coker_closes_exact_elements_and_exposes_integer_clock_decls forl-unitops/coker_cycle::all_nine_phases_begin_at_the_exact_declared_edges forl-types/bd_030::planted_overflow_third_second_and_mismatched_tag_refuse	
+BD-116	3	met	forl-unitops/plant_coker::the_correlation_returns_the_predictions_its_authors_print forl-unitops/bd_116_coker::gary_handwerk_worked_case_g_ps_06_and_rcr_transform forl-unitops/citations::ramsbottom_from_conradson_follows_the_printed_formula	
+BD-116	4	met	forl-unitops/bd_116_coker::gary_handwerk_worked_case_g_ps_06_and_rcr_transform	
+BD-116	5	partly	forl-unitops/bd_058_c0_chain::hundred_thousand_step_fcc_reformer_coker_c0_closure_and_replay_determinism	The 100,000 random steps are shared by FCC, reformer and coker, so the coker gets a third; no G-PS-01 run reads the fixture.
+BD-116	6	partly	forl-unitops/coker_cycle::all_nine_phases_begin_at_the_exact_declared_edges forl-unitops/coker_cycle::next_boundary_is_strict_and_a_crossed_phase_refuses	The drum runs through its nine phases; nothing refuses a cycle average in an Ops season with 109.
+BD-116	7	met	forl-unitops/bd_116_coker::l1_coker_closes_exact_elements_and_exposes_integer_clock_decls forl-unitops/coker_parcel::integrated_handling_capacity_uses_weighed_coke_even_when_yields_predict_slack forl-unitops/coker_remainder::coke_made_as_the_carbon_remainder_is_caught_by_its_weight	
+BD-116	8	missing		Neither the test target bd_116 nor scripts/e2e/bd_116_coker.sh exists; the tests stand in bd_116_coker.
+BD-116	9	missing		No registry row, ConservationProof or forl-verify in the code, and no coker test asserts a refusal of the three crates.
+BD-116	10	missing		The code has no forl-verify.
+BD-117	1	met	forl-flowsheet/network_sulfur_treatment::synthetic_nominal_chain_matches_independent_material_and_energy_answers forl-flowsheet/network_sulfur_treatment::partial_and_full_wet_acid_return_raise_actual_recovery_without_double_counting forl-flowsheet/hydroprocessing_sulfur::actual_overhead_controls_both_oxygen_services_and_recovered_sulfur	
+BD-117	2	partly	forl-emissions/bd_121::fcc_co_boiler_and_psa_furnace_transfers_are_counted_at_the_final_stack_only forl-flowsheet/network_emissions::actual_burner_and_flare_species_have_independent_exact_emission_masses	Transfers from a PSA furnace are counted at the final stack; no run hands the CO2 of the steam reformer's card to forl-emissions.
+BD-117	3	met	forl-unitops/psa::characterized_purity_cycle_trades_hydrogen_recovery_for_impurity_rejection forl-unitops/psa::pressure_changes_actual_recovery_and_does_not_guarantee_requested_purity forl-unitops/psa::invalid_grid_monotonicity_and_extrapolation_refuse	
+BD-117	4	partly	forl-flowsheet/network_sulfur_treatment::synthetic_nominal_chain_matches_independent_material_and_energy_answers	Sulfur closes over the site's outlets; no test gives each sulfur atom exactly one product, stack or waste stream or computes the identity of plan 18.8.
+BD-117	5	partly	forl-flowsheet/network_sulfur_treatment::synthetic_nominal_chain_matches_independent_material_and_energy_answers	Residuals are zero over the integration run; the three children are open.
+BD-117	6	missing		
+BD-117	7	missing		
+BD-117	8	missing		The code has no forl-verify.
+BD-117.1	1	met	forl-unitops/smr::fx_edr_20_shared_columns_have_exact_known_products forl-unitops/smr::independently_inverted_equilibrium_recovers_fx_edr_20 forl-unitops/network_smr::independent_audit_rejects_planted_heat_and_molecular_extent_errors	
+BD-117.1	2	met	forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail	
+BD-117.1	3	met	forl-unitops/psa::pressure_changes_actual_recovery_and_does_not_guarantee_requested_purity forl-unitops/network_psa::native_pressure_and_purity_refusals_are_preserved forl-unitops/psa_feed_pressure::pressure_outside_the_curve_refuses_with_106_and_purity_with_110	
+BD-117.1	4	met	forl-unitops/network_smr::known_species_formation_offsets_give_exact_duty_and_independent_audits forl-unitops/network_smr::actual_inlet_enthalpy_sets_duty_and_bounds_are_inclusive	
+BD-117.1	5	met	forl-unitops/hydrogen_header::exact_mixing_routes_real_hydrogen_and_impurities_to_multiple_consumers forl-unitops/hydrogen_header::requests_above_nameplates_and_actual_source_overload_refuse_111 forl-unitops/hydrogen_header::shortage_within_rated_capacity_reduces_real_delivery_without_a_refusal	
+BD-117.1	6	partly	forl-unitops/network_smr::independent_audit_rejects_planted_heat_and_molecular_extent_errors forl-unitops/hydrogen_header::varied_grains_priorities_and_pressure_shortages_conserve_every_species forl-unitops/hydrogen_header::shortage_within_rated_capacity_reduces_real_delivery_without_a_refusal	Elements and species close, and the header names the binding passport; steam reformer and PSA name none.
+BD-117.1	7	missing		
+BD-117.1	8	missing		No registry row, ConservationProof or forl-verify in the code, and no reformer, PSA or header test asserts a refusal of the three crates.
+BD-117.1	9	partly	forl-unitops/smr::independently_inverted_equilibrium_recovers_fx_edr_20	The run carries HostScope::OneHost; nothing binds that to the supported dependency or to the host that was tested.
+BD-117.2	1	met	forl-unitops/bd_117_amine::plan_loading_witness_uses_one_uptake_for_slip_and_rich_inventory	
+BD-117.2	2	met	forl-unitops/bd_117_amine::saturated_solvent_cannot_hide_pickup_and_hot_card_increases_slip forl-unitops/bd_117_amine::loaded_solvent_desorbs_with_zero_acid_in_the_gas_using_the_same_stage_law forl-unitops/bd_117_amine::plan_loading_witness_uses_one_uptake_for_slip_and_rich_inventory	
+BD-117.2	3	met	forl-unitops/bd_117_amine::plan_loading_witness_uses_one_uptake_for_slip_and_rich_inventory forl-unitops/amine_pinches_and_paired_formulas::a_slip_and_a_pickup_from_two_formulas_lose_sulfur	
+BD-117.2	4	met	forl-unitops/bd_117_sws::supplied_knot_removes_exact_acids_and_accounts_for_real_overhead_steam forl-unitops/network_stripping::sws_delivers_actual_steam_and_acid_with_independently_known_duty	
+BD-117.2	5	partly	forl-unitops/bd_117_amine::plan_loading_witness_uses_one_uptake_for_slip_and_rich_inventory forl-unitops/bd_117_sws::supplied_knot_removes_exact_acids_and_accounts_for_real_overhead_steam	Elements and species close; no passport names the binding constraint.
+BD-117.2	6	partly	forl-unitops/bd_117_sws::uncharacterized_feed_impure_steam_missing_water_and_traces_refuse forl-unitops/bd_117_sws::bounded_apportionment_failure_keeps_its_original_refusal_and_owner	Refusals of forl-stream and forl-balance arrive with their raising crate; none of forl-basis does.
+BD-117.2	7	missing		
+BD-117.2	8	met	forl-unitops/bd_117_amine::finite_single_stage_selects_the_interior_instead_of_zero_or_full_pickup forl-unitops/bd_117_amine::loaded_solvent_desorbs_with_zero_acid_in_the_gas_using_the_same_stage_law forl-unitops/bd_117_amine::plan_loading_witness_uses_one_uptake_for_slip_and_rich_inventory forl-unitops/amine_pinches_and_paired_formulas::the_pinch_that_binds_is_reported_whichever_way_the_acid_moves	
+BD-117.3	1	met	forl-unitops/sru::actual_ratio_changes_conversion_and_limiting_reagent_caps_extreme_feeds forl-unitops/sru::staged_condensation_obeys_the_recovery_product_rule	
+BD-117.3	2	met	forl-unitops/oxidation::all_six_reactions_have_independently_known_products forl-unitops/oxidation::signed_carries_leave_exact_reported_sulfur_instead_of_inventing_so2 forl-unitops/worked_sulfur_and_flare_days::an_incinerator_turns_all_residual_sulfur_of_a_day_into_sulfur_dioxide	
+BD-117.3	3	met	forl-unitops/tgtu::all_four_reactions_have_independently_known_products forl-unitops/network_sulfur::tgtu_consumes_real_hydrogen_and_replays_both_reaction_columns forl-flowsheet/network_sulfur_treatment::partial_and_full_wet_acid_return_raise_actual_recovery_without_double_counting	
+BD-117.3	4	met	forl-unitops/oxidation::low_temperature_ammonia_slip_is_distinct_from_oxygen_shortfall forl-flowsheet/network_sulfur_recovery::cold_furnace_carries_ammonia_to_the_next_unit_without_losing_nitrogen	
+BD-117.3	5	partly	forl-flowsheet/network_sulfur_recovery::nominal_chain_closes_atoms_and_independent_formation_sensible_and_latent_energy	Elements and species close; no passport names the binding constraint.
+BD-117.3	6	partly	forl-unitops/tgtu::product_overflow_refuses_atomically_and_relays_the_balance_error forl-unitops/oxidation::product_overflow_refuses_instead_of_wrapping_or_saturating	Refusals of forl-balance arrive with their raising crate; none of forl-stream or forl-basis does, and there is no registry row, ConservationProof or forl-verify.
+BD-117.3	7	missing		
+BD-117.3	8	met	forl-unitops/sru::missing_reactants_and_empty_feed_never_form_an_undefined_ratio	
+BD-118	1	met	forl-unitops/fuel_gas::a_primary_deficit_draws_only_available_makeup_and_returns_the_remainder forl-flowsheet/network_fuel_utilities::default_psa_header_heater_and_flare_match_independent_known_answers	
+BD-118	2	partly	forl-unitops/steam_header::a_high_to_low_pressure_cascade_preserves_external_water_and_enthalpy forl-flowsheet/network_steam_stripping::physical_high_pressure_surplus_drives_actual_sour_water_stripping	The steam balance closes against a real demand; shaft work is only summed and held to a limit in forl-flowsheet, and there is no balance of electric power.
+BD-118	3	met	forl-flowsheet/network_fuel_utilities::unused_primary_and_explicit_relief_reach_real_flare_products forl-flowsheet/purge_and_sour_fuel_to_stacks::a_purge_reaches_the_flare_with_the_composition_of_the_gas_it_is_taken_from	
+BD-118	4	met	forl-unitops/water_treatment_train::actual_desalter_and_stripper_outputs_give_the_independent_train_answer forl-unitops/water_treatment_train::downstream_inputs_and_receipt_ancestry_are_the_real_upstream_outlets	
+BD-118	5	partly	forl-flowsheet/network_fuel_utilities::default_psa_header_heater_and_flare_match_independent_known_answers forl-flowsheet/network_steam_stripping::physical_high_pressure_surplus_drives_actual_sour_water_stripping	Elements and energy close with residual 0; no test reads the plant's residual together with its band.
+BD-118	6	missing		Both children are open.
+BD-118	7	partly	forl-unitops/fuel_gas::shared_apportionment_domain_is_relayed_but_exclusive_routes_avoid_needless_overflow forl-unitops/fuel_gas::card_admission_rejects_bad_rosters_and_identity_binds_every_configuration_field	Refusals of forl-balance and forl-basis arrive with their raising crate; none of forl-stream does from a reacting card, and there is no registry row, ConservationProof or forl-verify.
+BD-118	8	partly	forl-unitops/water_treatment_train::downstream_inputs_and_receipt_ancestry_are_the_real_upstream_outlets	The stripper's real water reaches the treatment with its receipt; the code has no forl-verify.
+BD-118.1	1	met	forl-unitops/fuel_gas::a_primary_deficit_draws_only_available_makeup_and_returns_the_remainder forl-unitops/fuel_gas::primary_fuel_serves_demand_before_makeup_and_surplus_remains_real_material forl-flowsheet/network_fuel_utilities::unused_primary_and_explicit_relief_reach_real_flare_products	
+BD-118.1	2	met	forl-flowsheet/network_fuel_utilities::unused_primary_and_explicit_relief_reach_real_flare_products forl-flowsheet/purge_and_sour_fuel_to_stacks::a_purge_reaches_the_flare_with_the_composition_of_the_gas_it_is_taken_from	
+BD-118.1	3	met	forl-unitops/worked_sulfur_and_flare_days::a_hundred_parts_per_million_of_hydrogen_sulfide_make_151_kilograms_a_day forl-unitops/worked_sulfur_and_flare_days::a_flare_at_98_percent_leaves_its_carbon_dioxide_and_its_methane	
+BD-118.1	4	met	forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-unitops/fuel_gas::heating_convention_reference_and_negative_demand_refuse_before_dispatch	
+BD-118.1	5	missing		The code knows no net heating value in the combustion zone and no tip velocity.
+BD-118.1	6	missing		
+BD-118.1	7	partly	forl-unitops/fuel_gas::shared_apportionment_domain_is_relayed_but_exclusive_routes_avoid_needless_overflow forl-unitops/fuel_gas::card_admission_rejects_bad_rosters_and_identity_binds_every_configuration_field	Refusals of forl-balance and forl-basis arrive with their raising crate; none of forl-stream does, and there is no registry row, ConservationProof or forl-verify.
+BD-118.1	8	met	forl-unitops/combustion::partial_sulfur_conversion_keeps_h2s_and_counts_preexisting_so2_once forl-unitops/combustion::flare_eighty_ten_ten_mix_keeps_unburned_carbon_at_ninety_eight_percent	
+BD-118.1	9	missing		
+BD-118.2	1	met	forl-unitops/steam_header::a_high_to_low_pressure_cascade_preserves_external_water_and_enthalpy forl-flowsheet/network_steam_stripping::excess_low_pressure_material_is_an_explicit_vent_product forl-flowsheet/network_steam_stripping::physical_high_pressure_surplus_drives_actual_sour_water_stripping	
+BD-118.2	2	partly	forl-balance/bd_120_energy::mixed_port_and_card_references_refuse_924	A mixed reference refuses with 924; no closed loop of boiler, steam and condensate runs on IF97 differences.
+BD-118.2	3	missing		forl-flowsheet sums shaft work and holds it to a passport, but no unit card has a motor load, and there is no grid contract.
+BD-118.2	4	met	forl-unitops/water_treatment_train::actual_desalter_and_stripper_outputs_give_the_independent_train_answer forl-unitops/water_treatment_train::downstream_inputs_and_receipt_ancestry_are_the_real_upstream_outlets	
+BD-118.2	5	partly	forl-unitops/cooling_water::hot_weather_and_fouling_reduce_independently_known_equal_capacity_duty forl-unitops/network_cooling_water::hot_weather_reduces_real_cooling_and_warm_recycle_cannot_be_reset	A higher wet-bulb temperature warms the supply and reduces the cooling; the temperature is not drawn from the weather, and no condenser passport tightens.
+BD-118.2	6	missing		
+BD-118.2	7	partly	forl-unitops/wastewater::malformed_cards_refuse_with_native_apportionment_ownership forl-unitops/cooling_water::zero_offset_capacity_trials_cannot_launder_either_inlet_reference	Refusals of forl-balance and forl-stream arrive with their raising crate; none of forl-basis does here, and nothing asserts that the cards have no apportionment of their own.
+BD-118.2	8	partly	forl-unitops/wastewater::removed_oil_ammonia_benzene_and_mercury_have_independent_known_destinations forl-unitops/wastewater::both_capacities_are_inclusive_and_overload_returns_no_effluent forl-unitops/wastewater::missing_characterization_and_uncharacterized_accounts_never_pass_through	Oil and ammonia go to declared places and overload is refused with 111; COD is not modelled, and overload gives a refusal, not an unresolved result.
+BD-118.2	9	met	forl-unitops/water_treatment_train::downstream_inputs_and_receipt_ancestry_are_the_real_upstream_outlets	
+BD-119	1	partly	forl-unitops/l0_conversion::hydrocracking_changes_attributed_products_and_consumes_actual_molecular_hydrogen	Only a hydrocracker card is tested, with numbers of the test; the other seven families have none.
+BD-119	2	partly	forl-unitops/l0_conversion::delta_base_o10_arithmetic_and_operating_modes_drive_different_real_conversion forl-unitops/l0_conversion::reformer_dehydrogenation_makes_hydrogen_from_the_actual_attributed_feed forl-unitops/bd_116_coker::gary_handwerk_worked_case_g_ps_06_and_rcr_transform	FCC, reformer and coker have an L0 rule in a test; CDU/VDU, hydrotreater, the hydrogen and sulfur chain and offsites have none.
+BD-119	3	met	forl-unitops/l0_conversion::hydrocracking_changes_attributed_products_and_consumes_actual_molecular_hydrogen forl-unitops/l0_conversion::extents_above_f64_exact_integer_range_still_close_at_single_grain forl-flowsheet/network_l0_conversion::two_modes_change_real_products_and_stoichiometric_hydrogen_consumption	
+BD-119	4	met	forl-flowsheet/network_l0_conversion::repeated_execution_keeps_l0_decision_only_identity_and_complete_evidence forl-unitops/l0_conversion::hydrocracking_changes_attributed_products_and_consumes_actual_molecular_hydrogen forl-unitops/l0_conversion::a_non_l0_source_identity_cannot_be_silently_relabeled	
+BD-119	5	met	forl-unitops/l0_conversion::delta_base_o10_arithmetic_and_operating_modes_drive_different_real_conversion forl-unitops/bd_113_fcc::pinned_oracles_o_10_and_o_27_and_severity	
+BD-119	6	missing		
+BD-119	7	missing		
+BD-119	8	partly	forl-unitops/l0_conversion::a_nonconserving_closing_hydrogen_row_is_refused_at_card_admission	One refusal of forl-balance (102) arrives with its raising crate; none of forl-stream or forl-basis does, and there is no registry row, ConservationProof or forl-verify.
+BD-120	1	met	forl-flowsheet/bd_120_graph::closing_holdup_is_published_once_after_recycle_trials forl-flowsheet/bd_120_graph::recycle_closes_every_atom_species_trace_carry_and_signed_joule forl-flowsheet/network_l0_conversion::two_modes_change_real_products_and_stoichiometric_hydrogen_consumption	
+BD-120	2	met	forl-flowsheet/bd_120_graph::nonconvergence_and_budget_exhaustion_return_no_partial_state forl-flowsheet/bd_120_cdu::insufficient_tear_budget_returns_107_instead_of_a_partial_plant	
+BD-120	3	met	forl-flowsheet/bd_120_graph::offsite_capacity_binds_on_gross_inlet_mass forl-flowsheet/bd_120_graph::utilities::individually_balanced_heaters_can_overdraw_one_shared_utility	
+BD-120	4	met	forl-flowsheet/bd_120_graph::unit_audit_catches_material_created_by_a_kernel forl-flowsheet/tear_mismatch_and_rung::a_kernel_that_books_the_open_grain_of_a_recycle_as_product_is_refused	
+BD-120	5	met	forl-flowsheet/bd_120_graph::undeclared_parameter_swaps_refuse_and_explicit_repin_keeps_topology forl-flowsheet/bd_120_sequence::control_transition_cannot_change_physical_scope_reference_rung_or_tolerance forl-flowsheet/tear_mismatch_and_rung::a_higher_rung_enters_the_same_graph_only_when_it_is_pinned forl-flowsheet/tear_mismatch_and_rung::a_rung_that_its_card_does_not_carry_is_refused	
+BD-120	6	met	forl-balance/bd_120_energy::mixed_port_and_card_references_refuse_924 forl-balance/bd_120_energy::opposite_errors_do_not_cancel_the_cumulative_budget forl-balance/bd_120_energy::individually_accepted_reaction_pair_cannot_create_28_kj_in_a_closed_loop forl-flowsheet/bd_120_graph::connected_energy_reference_and_empty_material_are_checked_before_evaluation	
+BD-120	7	missing		
+BD-120	8	partly	forl-unitops/bd_119_network::invalid_weights_relay_the_balance_apportionment_refusal forl-flowsheet/bd_120_graph::native_kernel_error_is_preserved_and_can_relay_its_code forl-unitops/bd_119_network::splitter_and_mixer_preserve_atoms_species_signed_carries_traces_and_energy forl-unitops/mixer_relays_stream_refusals::an_amount_too_large_for_a_stream_keeps_the_streams_refusal	Refusals of forl-balance and forl-stream arrive with their raising crate; the kernels' error has no place for one of forl-basis.
+BD-121	1	met	forl-flowsheet/network_emissions::actual_burner_and_flare_species_have_independent_exact_emission_masses forl-flowsheet/network_emissions::burner_air_shortage_changes_actual_species_and_retains_total_stack_carbon	
+BD-121	2	met	forl-flowsheet/network_emissions::flare_oxygen_shortage_retains_h2s_instead_of_labeling_all_sulfur_so2 forl-flowsheet/hydroprocessing_sulfur::actual_overhead_controls_both_oxygen_services_and_recovered_sulfur forl-flowsheet/purge_and_sour_fuel_to_stacks::sulfur_in_the_fuel_of_a_heater_is_sulfur_dioxide_at_the_stack_of_that_heater	
+BD-121	3	missing		The code has neither RuleEditionId nor MethodRef, and nothing refuses with 812.
+BD-121	4	met	forl-emissions/bd_121::fcc_co_boiler_and_psa_furnace_transfers_are_counted_at_the_final_stack_only forl-emissions/bd_121::duplicate_route_cannot_send_one_outlet_to_two_stacks forl-emissions/bd_121::one_stack_key_cannot_acquire_conflicting_owners forl-emissions/bd_121::final_air_inputs_must_be_complete_and_exclusive	
+BD-121	5	met	forl-emissions/bd_121::mixed_co_co2_stack_44_01_not_88_02	
+BD-121	6	met	forl-unitops/bd_113_fcc::pinned_oracles_o_10_and_o_27_and_severity forl-emissions/bd_121::a_day_of_fuel_gas_with_100_ppm_of_hydrogen_sulfide_gives_151_kilograms_of_so2 forl-emissions/bd_121::a_day_of_flared_gas_gives_50_8_tonnes_of_co2_and_0_30_tonnes_of_methane	
+BD-121	7	missing		No ReportingGap in the code.
+BD-121	8	partly	forl-flowsheet/network_emissions::actual_burner_and_flare_species_have_independent_exact_emission_masses	Carbon and sulfur to air agree with independent numbers; they are not compared with the to-air terms of forl-balance's site closure, and there is no crate forl-vv.
+BD-121	9	partly	forl-emissions/bd_121::final_air_inputs_must_be_complete_and_exclusive	Inputs enter as streams and typed routes; the crate depends on forl-stream and forl-types only, not on the five of the criterion, and no test asserts the list.
+BD-121	10	partly	forl-emissions/bd_121::mixed_co_co2_stack_44_01_not_88_02 forl-emissions/bd_121::carries_and_bound_trace_are_never_added_to_a_molecule_mass	The mass is derived exactly from moles and the weight table; there is no production write, so nothing refuses with 304.
+BD-121	11	partly	forl-emissions/bd_121::final_air_inputs_must_be_complete_and_exclusive	The test target bd_121 is there and green; scripts/e2e/bd_121_co2_so2.sh and evidence/BD-121 do not exist.
+BD-121	12	met	forl-emissions/bd_121::partial_burn_keeps_unburned_sulfur_and_unknown_solids_separate forl-emissions/bd_121::mixed_co_co2_stack_44_01_not_88_02	
+BD-123	1	partly	forl-qty/bd_043::w_qty_2_and_bd_044_volume_stages_vcf_and_custody_gate forl-qty/bd_044::missing_licensed_table_delivers_non_custody_and_custody_request_refuses_209	The bases exist and are checked in forl-qty; no movement of a tank carries them.
+BD-123	2	partly	forl-unitops/tank_dispatch::several_actual_dispatch_intervals_match_the_independent_material_answer forl-tankage/rc_18_random_moves::a_thousand_random_runs_never_find_a_stale_digest	A few dispatches close per element; the 12,000 random moves check digests and not elements, and are fewer than 10^5.
+BD-123	3	met	forl-unitops/tank_dispatch::crude_origins_reach_actual_unit_charges_and_never_become_product_cohorts forl-tankage/exact_movements::product_cohorts_and_missing_crude_attribution_are_refused_at_both_boundaries	
+BD-123	4	missing		
+BD-123	5	met	forl-unitops/tank_dispatch::several_actual_dispatch_intervals_match_the_independent_material_answer forl-unitops/tank_dispatch::receipt_chain_binds_actual_withdrawals_rundowns_and_allocator_evidence forl-tankage/rc_18_random_moves::a_thousand_random_runs_never_find_a_stale_digest	
+BD-123	6	missing		
+BD-123	7	missing		
+BD-123	8	missing		
+BD-123	9	missing		
+BD-123	10	missing		
+BD-123	11	met	forl-balance/bd_056::closure_includes_opening_and_closing_holdup_and_declared_sinks forl-balance/bd_056::a_change_of_stock_counts_once	
+BD-123.1	1	partly	forl-tankage/exact_movements::heterogeneous_draw_preserves_species_signed_carry_bulk_salts_and_ash_exactly forl-tankage/rc_18_random_moves::a_thousand_random_runs_never_find_a_stale_digest	One draw is compared account by account; no random transfer sets are checked per element.
+BD-123.1	2	partly	forl-tankage/exact_movements::product_cohorts_and_missing_crude_attribution_are_refused_at_both_boundaries	A cohort on a product tank and a crude without origins are refused at run time, not by the type or a lint.
+BD-123.1	3	met	forl-tankage/exact_movements::fx_edr_02_does_not_round_a_large_integer_through_float forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	
+BD-123.1	4	partly	forl-tankage/exact_movements::late_material_or_origin_allocator_error_spends_nothing_and_keeps_native_error forl-tankage/exact_movements::a_real_allocator_domain_overflow_keeps_the_original_error_and_farm_state forl-tankage/exact_movements::every_tank_refusal_carries_its_registered_code	The allocator is injected and its error with code 102 comes back unchanged; the subcase is not asserted for a tank.
+BD-123.1	5	missing		
+BD-123.1	6	partly	forl-tankage/exact_movements::segregation_is_directional_and_a_refused_transfer_is_atomic forl-tankage/exact_movements::every_tank_refusal_carries_its_registered_code	116 is seen and nothing moves; there is no breach 704 in a gym.
+BD-123.1	7	met	forl-tankage/exact_movements::one_fg_overfill_or_below_floor_rolls_back_both_tanks_and_generations forl-tankage/exact_movements::every_tank_refusal_carries_its_registered_code	
+BD-123.1	8	partly	forl-tankage/exact_movements::distinct_arrival_times_preserve_material_but_change_quality_history forl-tankage/exact_movements::simultaneous_receipt_permutations_have_identical_state_and_receipt_identity	The order of arrival leaves the atoms alone and changes the quality history; there is no DepositState and no heavy-first and light-first fill.
+BD-123.1	9	met	forl-tankage/exact_movements::chemically_identical_top_up_stales_a_release_but_homogeneous_draw_keeps_generation forl-tankage/exact_movements::covered_draw_checks_actual_grains_and_debits_the_release_exactly_once forl-tankage/coverage::pure_preflight_and_rejected_consumption_spend_nothing	
+BD-123.1	10	missing		
+BD-123.1	11	partly	forl-tankage/exact_movements::uncovered_or_wrong_spec_draw_spends_neither_material_nor_coverage forl-tankage/coverage::pure_preflight_and_rejected_consumption_spend_nothing forl-world/boundary::product_exports_require_a_supplied_spec_and_native_current_coverage	A changed specification is refused without spending coverage; no fixture reaches the check through a Class-7 event.
+BD-123.2	1	partly	forl-qty/bd_043::w_qty_2_and_bd_044_volume_stages_vcf_and_custody_gate	The stages are explicit and a second correction is refused; no decode of an illegal combination refuses with 105.
+BD-123.2	2	missing		
+BD-123.2	3	missing		
+BD-123.2	4	missing		
+BD-123.2	5	partly	forl-qty/bd_044::missing_licensed_table_delivers_non_custody_and_custody_request_refuses_209	NonCustody and 209 hold; the numbers 4.721e-4, 0.99053, 98,855 and 98,361 are not in a test.
+BD-123.2	6	missing		
+BD-123.3	1	partly	forl-tankage/linefill::future_front_blocks_later_eligible_lots_and_partial_draw_preserves_fifo forl-tankage/linefill::declared_interface_cuts_both_neighbors_without_losing_trace_or_origin_material forl-tankage/linefill::an_interface_takes_every_cut_and_leaves_no_empty_lot	Order and amounts hold on fixtures of a few lots; there is no generated cycle, and the interface is a share of mass and not a volume.
+BD-123.3	2	missing		
+BD-123.3	3	missing		
+BD-123.3	4	missing		
+BD-123.3	5	missing		
+BD-124	1	missing		
+BD-124	2	missing		
+BD-124	3	missing		
+BD-124	4	missing		
+BD-124	5	missing		
+BD-124	6	missing		
+BD-124	7	missing		CoverageExhausted is asserted for the tank's own release coverage (forl-tankage/coverage); neither of the two models to compare exists.
+BD-125	1	missing		
+BD-125	2	missing		
+BD-125	3	missing		
+BD-125	4	missing		
+BD-125	5	missing		
+BD-125	6	missing		
+BD-125	7	missing		
+BD-125	8	missing		
+BD-125	9	missing		
+BD-126	1	missing		
+BD-126	2	missing		
+BD-126	3	missing		
+BD-126	4	missing		
+BD-126	5	missing		
+BD-126	6	missing		
+BD-126	7	missing		
+BD-126	8	missing		
+BD-126	9	missing		
+BD-126	10	missing		
+BD-126	11	missing		
+BD-126	12	missing		
+BD-126	13	missing		
+BD-126.1	1	missing		
+BD-126.1	2	missing		
+BD-126.1	3	missing		
+BD-126.1	4	missing		
+BD-126.1	5	missing		
+BD-126.1	6	missing		
+BD-126.1	7	missing		
+BD-126.2	1	missing		
+BD-126.2	2	missing		
+BD-126.2	3	missing		
+BD-126.2	4	missing		
+BD-126.2	5	missing		
+BD-126.2	6	missing		
+BD-126.2	7	missing		
+BD-140	1	met	forl-gym-contract/bd_140::reserved_fields_share_one_grammar forl-gym-contract/bd_140::horizon_law_gamma_is_factor	
+BD-140	2	met	forl-gym-contract/bd_140::design_id_ignores_seed_commitments forl-gym-contract/bd_140::battery_id_changes_with_each_commitment forl-gym-contract/bd_140::identity_order_and_block_keys_use_design_id_only	
+BD-140	3	met	forl-gym-contract/bd_140::design_id_ignores_seed_commitments forl-gym-contract/bd_140::manifest_field_change_mints_new_battery	
+BD-140	4	met	forl-gym-contract/bd_140::channel_value_wraps_claim_knowledge_state forl-gym-contract/bd_140::single_home_in_this_crate	
+BD-140	5	met	forl-gym-contract/bd_140::single_home_in_this_crate	
+BD-140	6	met	forl-gym-contract/bd_140::policy_ir_bounds	
+BD-140	7	missing		crates/forl-gym-contract/CONTRACT.md has all five sections; no test in the suite reads them (xtask/tests/bd_027.rs reads the charter only).
+BD-140	8	waits	forl-gym-contract/bd_140::design_id_ignores_seed_commitments forl-gym-contract/bd_140::gym_types_plan_fields	evidence/BD-140 is from commit 9ce0a1e; the script has to run again on the commit that closes the bead.
+BD-140	9	missing		
+BD-140	10	missing		
+BD-140	11	met	forl-gym-contract/bd_140::single_home_in_this_crate forl-gym-contract/bd_140::reserved_fields_share_one_grammar	
+BD-140	12	partly	forl-gym-contract/bd_140::gym_types_plan_fields forl-gym-contract/bd_140::single_home_in_this_crate	The fields of nine types follow the plan; the other listed types are not compared, and the scan reads this crate and not the workspace.
+BD-140	13	met	forl-gym-contract/bd_140::impossible_author_trigger forl-gym-contract/bd_140::impossible_trigger_undecidable_absent forl-gym-contract/bd_140::policy_ir_bounds	
+BD-140	14	partly	forl-gym-contract/bd_140::single_home_in_this_crate	The dependencies are types, qty and claim; IdentCert, LawKind, LawRef, DecisionCard and InformationOption do not exist.
+BD-140	15	met	forl-gym-contract/bd_140::decision_service_latency_explicit_zero_m1	
+BD-191.2	1	missing		
+BD-191.2	2	missing		
+BD-191.2	3	missing		
+BD-191.2	4	missing		
+BD-191.2	5	missing		
+BD-191.2	6	missing		
+BD-191.2	7	missing		
+BD-191.2	8	missing		
+BD-214	1	missing		
+BD-214	2	missing		
+BD-214	3	missing		
+BD-214	4	missing		
+BD-214	5	missing		
+BD-214	6	missing		
+BD-214	7	missing		
+BD-214	8	missing		
+BD-214	9	missing		
+BD-215	1	missing		
+BD-215	2	missing		
+BD-215	3	missing		
+BD-215	4	missing		
+BD-215	5	missing		
+BD-215	6	missing		
+BD-215	7	missing		
+BD-215	8	missing		
+BD-215	9	missing		
+BD-215	10	missing		
+BD-215	11	missing		
+BD-215	12	missing		
+BD-215	13	missing		
+BD-216	1	missing		
+BD-216	2	missing		
+BD-216	3	missing		
+BD-216	4	missing		
+BD-216	5	missing		
+BD-216	6	missing		
+BD-216	7	missing		
+BD-216	8	missing		
+BD-216	9	missing		
+BD-216	10	missing		
+BD-216	11	missing		
+BD-216	12	missing		
+BD-217	1	missing		
+BD-217	2	missing		
+BD-217	3	missing		
+BD-217	4	missing		
+BD-217	5	missing		
+BD-217	6	missing		
+BD-217	7	missing		
+BD-217	8	partly	forl-qty/bd_043::fx_edr_10_hazard_frequency_distinct_from_probability_and_capacity_window	0.8646647 at 2 per year comes out as 1 - exp(-H); the refusal of a rate used as a probability and the 3-2-1 crack of $32 per barrel are missing.
+BD-217	9	missing		
+BD-217	10	missing		
+BD-217	11	missing		
+BD-218	1	missing		
+BD-218	2	missing		
+BD-218	3	missing		
+BD-218	4	missing		
+BD-218	5	missing		
+BD-218	6	missing		
+BD-218	7	missing		
+BD-218	8	missing		
+BD-219	1	missing		
+BD-219	2	missing		
+BD-219	3	missing		
+BD-219	4	missing		
+BD-219	5	missing		
+BD-219	6	missing		
+BD-219	7	missing		
+BD-219	8	missing		
+BD-219	9	missing		
+BD-220	1	missing		
+BD-220	2	missing		
+BD-220	3	missing		
+BD-220	4	missing		
+BD-220	5	missing		
+BD-220	6	missing		
+BD-220	7	missing		
+BD-220	8	missing		
+BD-220	9	missing		
+BD-220	10	missing		
+BD-220	11	missing		
+BD-220	12	missing		
+BD-220	13	missing		
+BD-221	1	missing		
+BD-221	2	missing		
+BD-221	3	missing		
+BD-221	4	missing		
+BD-221	5	missing		
+BD-221	6	missing		
+BD-221	7	missing		
+BD-221	8	missing		
+BD-221	9	missing		
+BD-236	1	missing		
+BD-236	2	missing		
+BD-236	3	missing		
+BD-236	4	missing		
+BD-236	5	missing		
+BD-236	6	missing		
+BD-236	7	missing		
+BD-236	8	missing		
+BD-236	9	missing		
+BD-236	10	missing		
+BD-236	11	missing		
+BD-237	1	missing		
+BD-237	2	missing		
+BD-237	3	missing		
+BD-237	4	missing		
+BD-237	5	missing		
+BD-237	6	missing		
+BD-237	7	missing		
+BD-237	8	missing		
+BD-237	9	missing		
+BD-238	1	missing		
+BD-238	2	missing		
+BD-238	3	missing		
+BD-238	4	missing		
+BD-238	5	missing		
+BD-238	6	missing		
+BD-238	7	missing		
+BD-239	1	missing		
+BD-239	2	missing		
+BD-239	3	missing		
+BD-239	4	missing		forl-ingest refuses a read ahead of its vintage with 510, but there is no hindcast and no planted shock response.
+BD-239	5	missing		
+BD-239	6	missing		
+BD-239	7	missing		
+BD-239	8	missing		
+BD-239	9	missing		
+BD-239	10	missing		
+BD-239	11	missing		
+BD-240	1	missing		
+BD-240	2	missing		
+BD-240	3	missing		
+BD-240	4	missing		
+BD-240	5	missing		
+BD-240	6	missing		
+BD-240	7	missing		
+BD-240	8	missing		
+BD-240	9	missing		
+BD-241	1	missing		
+BD-241	2	missing		
+BD-241	3	missing		
+BD-241	4	missing		
+BD-241	5	missing		
+BD-241	6	missing		
+BD-241	7	missing		
+BD-241	8	missing		
+BD-241	9	missing		
+BD-252	1	missing		
+BD-252	2	missing		
+BD-252	3	missing		
+BD-252	4	missing		
+BD-252	5	missing		
+BD-252	6	missing		
+BD-252	7	missing		
+BD-252	8	missing		
+BD-252.1	1	missing		
+BD-252.1	2	missing		
+BD-252.1	3	missing		
+BD-252.1	4	missing		
+BD-252.1	5	missing		
+BD-252.1	6	missing		
+BD-252.2	1	missing		
+BD-252.2	2	missing		
+BD-252.2	3	missing		
+BD-252.2	4	missing		
+BD-252.2	5	missing		
+BD-252.2	6	missing		
+BD-252.2	7	missing		
+BD-253	1	missing		
+BD-253	2	missing		
+BD-253	3	missing		
+BD-253	4	missing		
+BD-253	5	missing		
+BD-253	6	missing		
+BD-253.1	1	missing		
+BD-253.1	2	missing		
+BD-253.1	3	missing		
+BD-253.1	4	missing		
+BD-253.1	5	missing		
+BD-253.1	6	missing		
+BD-253.1	7	missing		
+BD-253.2	1	missing		
+BD-253.2	2	missing		
+BD-253.2	3	missing		
+BD-253.2	4	missing		
+BD-253.2	5	missing		
+BD-253.2	6	missing		
+BD-253.2	7	missing		
+BD-253.2	8	missing		
+BD-253.2	9	missing		
+BD-253.2	10	missing		
+BD-253.2	11	missing		
+BD-254	1	missing		
+BD-254	2	missing		
+BD-254	3	missing		
+BD-254	4	missing		
+BD-254	5	missing		
+BD-254.1	1	missing		
+BD-254.1	2	missing		
+BD-254.1	3	missing		
+BD-254.1	4	missing		
+BD-254.1	5	missing		
+BD-254.1	6	missing		
+BD-254.2	1	missing		
+BD-254.2	2	missing		
+BD-254.2	3	missing		
+BD-254.2	4	missing		
+BD-254.2	5	missing		
+BD-254.2	6	missing		
+BD-255	1	missing		
+BD-255	2	missing		
+BD-255	3	missing		
+BD-255	4	missing		
+BD-255	5	missing		
+BD-255	6	missing		
+BD-255.1	1	missing		
+BD-255.1	2	missing		
+BD-255.1	3	missing		
+BD-255.1	4	missing		
+BD-255.1	5	missing		
+BD-255.1	6	missing		
+BD-255.1	7	missing		
+BD-255.1	8	missing		
+BD-255.2	1	missing		
+BD-255.2	2	missing		
+BD-255.2	3	missing		
+BD-255.2	4	missing		
+BD-255.2	5	missing		
+BD-255.2	6	missing		
+BD-255.2	7	missing		
+BD-256	1	missing		
+BD-256	2	missing		
+BD-256	3	missing		
+BD-256	4	missing		
+BD-256	5	missing		
+BD-256	6	missing		
+BD-257	1	missing		
+BD-257	2	missing		
+BD-257	3	missing		
+BD-257	4	missing		
+BD-257	5	missing		
+BD-257	6	missing		
+BD-257	7	missing		
+BD-257	8	missing		
+BD-258	1	missing		
+BD-258	2	missing		
+BD-258	3	missing		
+BD-258	4	missing		
+BD-258	5	missing		
+BD-258.1	1	missing		
+BD-258.1	2	missing		
+BD-258.1	3	missing		
+BD-258.1	4	missing		
+BD-258.1	5	missing		
+BD-258.1	6	missing		
+BD-258.2	1	missing		
+BD-258.2	2	missing		
+BD-258.2	3	missing		
+BD-258.2	4	missing		
+BD-258.2	5	missing		
+BD-258.2	6	missing		
+BD-258.2	7	missing		
+BD-275	1	missing		
+BD-275	2	missing		
+BD-275	3	missing		
+BD-275	4	missing		
+BD-275	5	missing		
+BD-275	6	missing		
+BD-275	7	missing		
+BD-275.1	1	missing		
+BD-275.1	2	missing		
+BD-275.1	3	missing		
+BD-275.1	4	missing		
+BD-275.1	5	missing		
+BD-275.2	1	partly	forl-flowsheet/published_units::a_column_loses_nothing_and_refuses_what_it_cannot_do forl-flowsheet/crude_network::it_refuses_what_it_cannot_run	The two light-ends columns run tray by tray with cards of rung L2, and the crude tower runs tray by tray with a card of rung L1; no inside-out column, no vacuum tower at L2 and no L3 exist.
+BD-275.2	2	partly	forl-flowsheet/published_units::a_column_loses_nothing_and_refuses_what_it_cannot_do forl-flowsheet/crude_network::every_element_and_all_heat_closes	Elements close exactly for the columns and the crude tower; the planted fit that trades closure is missing.
+BD-275.2	3	partly	forl-flowsheet/published_units::a_column_loses_nothing_and_refuses_what_it_cannot_do	A column refuses a feed that it cannot part with 106; a decision outside a validity box and a silent change of the rung are not tested.
+BD-275.2	4	missing		
+BD-275.2	5	missing		
+BD-275.2	6	missing		
+BD-275.3	1	partly	forl-flowsheet/published_units::a_reactor_does_in_the_network_what_its_model_does_alone forl-flowsheet/published_units::a_feed_that_a_model_was_not_made_for_is_refused_by_its_unit	The naphtha reformer's train and the steam reformer's tubes run with cards of rung L2 and refuse feeds outside their range; FCC, hydrotreater and all other units have no L2 card, and no L3 exists.
+BD-275.3	2	partly	forl-flowsheet/published_units::every_element_and_every_joule_is_accounted_for	Elements close exactly over the site with both reactors; the planted fit that trades closure is missing.
+BD-275.3	3	missing		
+BD-275.3	4	partly	forl-flowsheet/published_units::a_feed_that_a_model_was_not_made_for_is_refused_by_its_unit	The steam reformer refuses a feed outside its range with 106 and the naphtha reformer with 110; a silent change of the rung is not tested.
+BD-275.3	5	missing		
+BD-275.3	6	missing		
+BD-275.4	1	missing		
+BD-275.4	2	missing		
+BD-275.4	3	missing		
+BD-275.4	4	missing		
+BD-275.4	5	missing		
+BD-275.4	6	missing		
+BD-275.4	7	missing		
+BD-275.4	8	missing		
+BD-275.4	9	missing		
+BD-275.4	10	missing		
+BD-276	1	missing		
+BD-276	2	missing		
+BD-276	3	missing		
+BD-276	4	missing		
+BD-276	5	missing		
+BD-276	6	missing		
+BD-276	7	missing		
+BD-276	8	missing		
+BD-276.1	1	missing		
+BD-276.1	2	missing		
+BD-276.1	3	missing		
+BD-276.1	4	missing		
+BD-276.1	5	missing		
+BD-276.1	6	missing		
+BD-276.2	1	missing		
+BD-276.2	2	missing		
+BD-276.2	3	missing		
+BD-276.2	4	missing		
+BD-276.2	5	missing		
+BD-276.3	1	missing		
+BD-276.3	2	missing		
+BD-276.3	3	missing		
+BD-276.3	4	missing		
+BD-276.3	5	missing		
+BD-276.3	6	missing		
+BD-276.4	1	missing		
+BD-276.4	2	missing		
+BD-276.4	3	missing		
+BD-276.4	4	missing		
+BD-276.4	5	missing		
+BD-276.4	6	missing		
+BD-276.4	7	missing		
+BD-276.4	8	missing		
+BD-276.4	9	missing		
+BD-276.4	10	missing		
+BD-276.4	11	missing		
+BD-277	1	missing		
+BD-277	2	missing		
+BD-277	3	missing		
+BD-277	4	missing		
+BD-277	5	missing		
+BD-277.1	1	missing		
+BD-277.1	2	missing		
+BD-277.1	3	missing		
+BD-277.1	4	missing		
+BD-277.1	5	missing		
+BD-277.2	1	missing		
+BD-277.2	2	missing		
+BD-277.2	3	missing		
+BD-277.2	4	missing		
+BD-277.2	5	missing		
+BD-277.2	6	missing		
+BD-277.3	1	missing		
+BD-277.3	2	missing		The event queue of forl-clock refuses an ambiguous tie, but no test does it at a switch of such a system.
+BD-277.3	3	missing		
+BD-277.3	4	missing		
+BD-277.3	5	missing		
+BD-277.3	6	missing		
+BD-278	1	missing		
+BD-278	2	missing		
+BD-278	3	missing		
+BD-278	4	missing		
+BD-278	5	missing		
+BD-278	6	missing		
+BD-278	7	missing		
+BD-278	8	missing		
+BD-278	9	missing		
+BD-278	10	missing		
+BD-279	1	missing		
+BD-279	2	missing		
+BD-279	3	missing		
+BD-279	4	missing		
+BD-279	5	missing		
+BD-279	6	missing		
+BD-279	7	missing		
+BD-279	8	missing		
+BD-282	1	partly	forl-store/bd_034_2_migration::migration_lock_provisional	The freeze is refused with OPEN-R1-04 named while only OPEN-OWN-18 is ruled; that the bead is held back from the ready set is not asserted.
+BD-282	2	missing		
+BD-282	3	partly	forl-store/bd_034_2_migration::migration_lock_provisional	The lock freezes a test schema under a made-up ruling; the StreamState schema is not declared to it.
+BD-282	4	missing		
+BD-282	5	missing		
+BD-282	6	met	forl-store/bd_034_2_migration::post_freeze_change_502	
+BD-282	7	missing		
+BD-282	8	missing		
+BD-284	1	missing		
+BD-284	2	missing		
+BD-284	3	missing		
+BD-284	4	missing		
+BD-284	5	missing		
+BD-284	6	missing		
+BD-284	7	missing		
+BD-284	8	missing		
+BD-284	9	missing		
+BD-284	10	missing		
+BD-284	11	missing		
+BD-285	1	missing		forl-thermo-bridge compares water and steam with printed values, but no run covers the configurations of M2.
+BD-285	2	missing		
+BD-285	3	missing		
+BD-285	4	missing		
+BD-285	5	missing		
+BD-285	6	missing		
+BD-285	7	missing		
+BD-285	8	missing		
+BD-285	9	missing		
+BD-285	10	missing		
+BD-285	11	missing		
+BD-290	1	partly	forl-qty/bd_043::w_qty_3_mass_in_air_to_vacuum_and_basis_isolation forl-qty/bd_043::w_qty_5_exact_money_rounding_residuals_and_fx_axis_guard	Heating value, volume temperature, air and vacuum, currency and time axis refuse a mismatch; not every pair of axes, no generated cases, and no code 104 or 105.
+BD-290	2	missing		
+BD-290	3	met	forl-qty/bd_043::w_qty_1_api_gravity_non_additive_blends_via_sg forl-qty/bd_043::w_qty_2_and_bd_044_volume_stages_vcf_and_custody_gate forl-qty/bd_043::w_qty_3_mass_in_air_to_vacuum_and_basis_isolation forl-qty/bd_043::w_qty_4_element_vec_i128_never_overflows_on_multi_decade_crude_slate	The fifth golden, 0 and 1 cent, is w_qty_5_exact_money_rounding_residuals_and_fx_axis_guard in the same file.
+BD-290	4	partly	forl-qty/bd_043::w_qty_4_element_vec_i128_never_overflows_on_multi_decade_crude_slate	The i128 column runs 3,000 steps and not 10^5; BD-058's test is not cited.
+BD-290	5	missing		
+BD-290	6	partly	forl-qty/bd_043::w_qty_4_element_vec_i128_never_overflows_on_multi_decade_crude_slate	The planted i64 column overflows; a sum of bbl and MT without a density card is not planted.
+BD-290	7	missing		
+BD-290	8	missing		
+BD-290	9	missing		
+BD-290	10	missing		
+BD-291	1	missing		
+BD-291	2	met	forl-types/bd_030::planted_overflow_third_second_and_mismatched_tag_refuse forl-types/bd_030::every_time_refusal_is_its_registered_109_row forl-types/bd_030::periods_are_exact_and_positive_on_construction_and_decode	
+BD-291	3	met	forl-types/bd_030::planted_overflow_third_second_and_mismatched_tag_refuse forl-types/bd_030::every_time_refusal_is_its_registered_109_row forl-clock/bd_060::full_axis_fixed_arithmetic_avoids_intermediate_overflow_and_can_stop_before_next	
+BD-291	4	missing		A statement of scope; no test can assert it.
+BD-291	5	missing		
+BD-291	6	missing		
+BD-291	7	missing		forl-clock/src/schedule.rs gives an exhausted calendar code 506, and no test sees it.
+BD-291	8	missing		
+BD-291	9	missing		
+BD-291	10	missing		
+BD-300	1	partly	forl-unitops/bd_113_fcc::pinned_oracles_o_10_and_o_27_and_severity forl-unitops/bd_115_reformer::pinned_oracle_o_23_smith_rates forl-unitops/bd_116_coker::gary_handwerk_worked_case_g_ps_06_and_rcr_transform forl-unitops/bd_058_c0_chain::hundred_thousand_step_fcc_reformer_coker_c0_closure_and_replay_determinism	ORC-10, -23, -27, the G&H case and shared random steps are there; ORC-12, the Layer-A synthetics, H/C bands, the L2 gap band and reactor heats against hydrogen are not.
+BD-300	2	partly	forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail forl-balance/bd_120_energy::individually_accepted_reaction_pair_cannot_create_28_kj_in_a_closed_loop	A lost hydrogen atom and an open heat balance are planted and caught; a wrong coke-burn factor is not.
+BD-300	3	missing		
+BD-300	4	met	forl-unitops/bd_112_draw::zero_full_and_dry_draws_need_no_root_search forl-unitops/bd_112_draw::fits_noncentral_requests_within_the_declared_grain forl-unitops/bd_112_column::a_request_above_the_exact_feed_is_infeasible_even_with_a_tolerance forl-unitops/bd_112_column::successive_boundaries_use_actual_bottoms_and_keep_every_account	
+BD-300	5	missing		
+BD-300	6	missing		
+BD-300	7	missing		No GateRunRef for any of the five gates.
+BD-300	8	missing		
+BD-300	9	missing		
+BD-300.1	1	missing		
+BD-300.1	2	partly	forl-unitops/bd_113_fcc::pinned_oracles_o_10_and_o_27_and_severity forl-unitops/bd_115_reformer::pinned_oracle_o_23_smith_rates forl-unitops/bd_116_coker::gary_handwerk_worked_case_g_ps_06_and_rcr_transform	ORC-10, -23, -27 and the G&H case are met; ORC-12 is missing, and no gate record exists.
+BD-300.1	3	missing		
+BD-300.1	4	missing		
+BD-300.1	5	missing		
+BD-300.1	6	missing		
+BD-300.1	7	missing		
+BD-300.2	1	partly	forl-unitops/bd_058_c0_chain::hundred_thousand_step_fcc_reformer_coker_c0_closure_and_replay_determinism forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-unitops/smr::fx_edr_20_shared_columns_have_exact_known_products forl-unitops/bd_112_desalter::inorganic_salts_and_oil_soluble_chlorine_have_distinct_closed_routes	Three units share 100,000 random steps and both FX-EDR-20 arms are exact; steps for every reacting card, H/C bands, the target that no molecule can meet and the gate record are missing.
+BD-300.2	2	partly	forl-unitops/bd_112_draw::zero_full_and_dry_draws_need_no_root_search forl-unitops/bd_112_pumparound::duty_is_checked_at_exact_endpoints_and_zero_feed_precedes_division forl-unitops/bd_112_gas_numerics::kremser_oracles_unity_continuity_and_slope forl-unitops/bd_112_vdu::one_percent_carryover_dilutes_nickel_in_the_actual_mixed_mass	Draws, reflux, Kremser and entrainment are asserted; the FI gap and overlap have no band, and there is no gate record.
+BD-300.2	3	missing		
+BD-300.2	4	missing		
+BD-300.2	5	missing		
+BD-300.2	6	partly	forl-unitops/bd_112_gas_numerics::kremser_zero_flow_precedence_and_stripper_duality forl-unitops/bd_112_draw::fits_noncentral_requests_within_the_declared_grain	The Kremser edge cases and the residual of an interior draw are asserted; the planted solution that meets the band and misses the residual is missing.
+BD-300.2	7	missing		
+BD-300.3	1	partly	forl-unitops/bd_113_fcc::the_coupled_solve_converges_over_the_operating_box forl-balance/bd_120_energy::opposite_errors_do_not_cancel_the_cumulative_budget forl-balance/bd_120_energy::mixed_port_and_card_references_refuse_924	FCC closes in one coupled solve, and a loop is held to its cumulative budget; reactor heats within 15 percent of hydrogen, the hydrocracker and the gate record are missing.
+BD-300.3	2	partly	forl-balance/bd_120_energy::individually_accepted_reaction_pair_cannot_create_28_kj_in_a_closed_loop forl-balance/bd_120_energy::consistent_reverse_pair_closes_on_the_common_formation_reference forl-thermo-bridge/bd_056_energy::furnace_duty_uses_total_enthalpy_difference_and_latent_heat_once	The pairs -114/+86 and +-105 and the furnace's 370 against 490 kW are there; coke as slack and renormalized liquids are not planted.
+BD-300.3	3	missing		
+BD-300.3	4	missing		
+BD-300.3	5	partly	forl-balance/bd_120_energy::mixed_port_and_card_references_refuse_924	A mixed port refuses with 924; no loop of boiler, steam and condensate is planted or closed.
+BD-300.3	6	missing		
+BD-302.1	1	missing		
+BD-302.1	2	missing		
+BD-302.1	3	missing		
+BD-302.1	4	missing		
+BD-302.1	5	missing		
+BD-302.1	6	missing		
+BD-302.1	7	missing		
+BD-303	1	partly	forl-tankage/exact_movements::simultaneous_receipt_permutations_have_identical_state_and_receipt_identity forl-tankage/exact_movements::one_fg_overfill_or_below_floor_rolls_back_both_tanks_and_generations	Order and heel hold on fixtures; there are no generated farms and no stratification.
+BD-303	2	met	forl-tankage/quality_release::top_up_between_sampling_and_completion_cannot_inherit_morning_quality forl-tankage/quality_release::delayed_modeled_analysis_releases_actual_product_then_spends_exact_coverage forl-stream/bd_055::check_history_when_an_origin_might_reenter forl-balance/bd_055_origin_split::residual_concentration_requires_history_before_publishing_daughters	
+BD-303	3	partly	forl-tankage/exact_movements::simultaneous_receipt_permutations_have_identical_state_and_receipt_identity forl-tankage/exact_movements::distinct_arrival_times_preserve_material_but_change_quality_history	Permuted receipts agree and distinct times change the history; there is no DepositState, exposure, sub-tick excursion or planted check.
+BD-303	4	partly	forl-qty/bd_044::standard_volume_blend_reproduces_orc_07_shrinkage_loss forl-qty/bd_044::an_open_card_is_one_at_sixty_degrees_falls_with_heat_and_its_net_volume_leads_back	The ORC-07 numbers, C_TL at 60 F and its monotone course hold; no function leads from net back to gross volume, so the way back is a division in the test.
+BD-303	5	partly	forl-tankage/linefill::future_front_blocks_later_eligible_lots_and_partial_draw_preserves_fifo forl-tankage/linefill::declared_interface_cuts_both_neighbors_without_losing_trace_or_origin_material	Order and amounts hold on fixtures; no whole cycle, and the interface is a share of mass and not a volume.
+BD-303	6	partly	forl-qty/bd_043::w_qty_1_api_gravity_non_additive_blends_via_sg	A linear blend of API gravity is refused and the blend through SG passes; no test sees code 113.
+BD-303	7	partly	forl-tankage/exact_movements::one_fg_overfill_or_below_floor_rolls_back_both_tanks_and_generations	A draw below the heel fails and the honest one passes; a swapped interface and a linear RON are not planted.
+BD-303	8	missing		
+BD-303	9	missing		
+BD-303	10	partly	forl-tankage/exact_movements::simultaneous_receipt_permutations_have_identical_state_and_receipt_identity	Two receipts in either order give one state; there is no DepositState, exposure or planted operator.
+BD-303	11	missing		
+BD-304	1	missing		
+BD-304	2	missing		
+BD-304	3	partly	forl-emissions/bd_121::partial_burn_keeps_unburned_sulfur_and_unknown_solids_separate forl-emissions/bd_121::exact_window_preserves_subgram_mass_and_separates_flare_from_sru	CO2, CO and SO2 close to the femtogram against the elements on fixtures; there is no run of 10^5 steps.
+BD-304	4	met	forl-emissions/bd_121::mixed_co_co2_stack_44_01_not_88_02 forl-emissions/bd_121::fcc_co_boiler_and_psa_furnace_transfers_are_counted_at_the_final_stack_only	
+BD-304	5	partly	forl-balance/bd_056_molecules::swapping_isomers_closes_atoms_but_requires_the_matching_admitted_extent	A species change without its admitted extent is refused in the balance; no test follows an emitted species back to a card.
+BD-304	6	missing		
+BD-304	7	missing		
+BD-304	8	missing		
+BD-304	9	missing		
+BD-304	10	missing		
+BD-304	11	missing		
+BD-304	12	missing		
+BD-304	13	missing		
+BD-309	1	partly	forl-unitops/bd_112_fouling::threshold_temperature_and_shear_have_the_required_signs forl-unitops/bd_112_fouling::each_form_obeys_its_card_exponents_temperature_and_removal_law	The threshold's signs are asserted; its root at a registered tolerance and BD-107's compatibility margin are not.
+BD-309	2	met	forl-unitops/bd_112_fouling::threshold_temperature_and_shear_have_the_required_signs forl-unitops/fouling_planted_faults::a_shear_removal_with_the_wrong_sign_fails_the_threshold_case	
+BD-309	3	met	forl-unitops/bd_112_fouling::clean_floor_survives_ten_years_and_negative_rates_reduce_fouled_stock forl-unitops/bd_112_fouling::threshold_temperature_and_shear_have_the_required_signs forl-unitops/fouling_planted_faults::an_integrator_without_a_floor_makes_a_clean_exchanger_negative_within_two_days	
+BD-309	4	missing		registries/human_budget.toml has the numbers, but there is no code for the queue.
+BD-309	5	missing		Code 311 stands only in the refusal catalogue.
+BD-309	6	missing		
+BD-309	7	missing		
+BD-309	8	missing		
+BD-309	9	missing		No scripts/e2e/bd_309_integ_wf_m1.sh; the fouling tests stand in bd_112_fouling.
+BD-309	10	met	forl-unitops/bd_112_fouling::card_identity_covers_the_declared_form_and_every_exponent forl-unitops/bd_112_fouling::each_form_obeys_its_card_exponents_temperature_and_removal_law	
+BD-327	1	missing		
+BD-327	2	missing		
+BD-327	3	missing		
+BD-327	4	missing		
+BD-327	5	missing		
+BD-327	6	missing		
+BD-327	7	missing		
+BD-327	8	missing		
+BD-327	9	missing		
+BD-328	1	missing		
+BD-328	2	missing		
+BD-328	3	missing		
+BD-328	4	missing		
+BD-328	5	missing		
+BD-328	6	missing		
+BD-328	7	missing		
+BD-328	8	missing		
+BD-328	9	missing		
+BD-328	10	missing		
+BD-328	11	missing		
+BD-329	1	missing		
+BD-329	2	missing		
+BD-329	3	missing		
+BD-329	4	missing		
+BD-329	5	missing		
+BD-329	6	missing		
+BD-329	7	missing		
+BD-329	8	missing		
+BD-329	9	missing		
+BD-332	1	missing		
+BD-332	2	missing		
+BD-332	3	missing		
+BD-332	4	missing		
+BD-332	5	missing		
+BD-332	6	missing		
+BD-332	7	missing		
+BD-332	8	missing		
+BD-332	9	missing		
+BD-332	10	missing		
+BD-332	11	missing		
+BD-333	1	missing		
+BD-333	2	missing		
+BD-333	3	missing		
+BD-333	4	missing		
+BD-333	5	missing		
+BD-333	6	missing		
+BD-333	7	missing		
+BD-333	8	missing		
+BD-333.4	1	missing		
+BD-333.4	2	missing		
+BD-333.4	3	missing		
+BD-333.4	4	missing		
+BD-337	1	missing		
+BD-337	2	missing		
+BD-337	3	missing		
+BD-337	4	missing		
+BD-337	5	missing		
+BD-337	6	missing		
+BD-337	7	missing		
+BD-337	8	missing		
+BD-337	9	missing		
+BD-338	1	missing		
+BD-338	2	missing		
+BD-338	3	missing		
+BD-338	4	missing		
+BD-338	5	missing		
+BD-338	6	missing		
+BD-338	7	missing		
+BD-338	8	missing		
+BD-338	9	missing		
+BD-338	10	missing		
+BD-338	11	missing		
+BD-338	12	missing		
+BD-340	1	missing		
+BD-340	2	missing		
+BD-340	3	missing		
+BD-340	4	missing		
+BD-340	5	missing		
+BD-340	6	missing		
+BD-340	7	missing		
+BD-340	8	missing		
+BD-341	1	partly	forl-tankage/exact_movements::uncovered_or_wrong_spec_draw_spends_neither_material_nor_coverage forl-tankage/exact_movements::chemically_identical_top_up_stales_a_release_but_homogeneous_draw_keeps_generation forl-tankage/quality_release::off_specification_and_changed_effective_specification_cannot_create_coverage forl-tankage/coverage::repeated_draws_share_one_remaining_quantity	Missing, stale, exhausted and off-specification cases are refused as typed errors; no test sees 403, its subcases or a fix.
+BD-341	2	met	forl-tankage/quality_release::delayed_modeled_analysis_releases_actual_product_then_spends_exact_coverage forl-tankage/coverage::repeated_draws_share_one_remaining_quantity forl-tankage/exact_movements::covered_draw_checks_actual_grains_and_debits_the_release_exactly_once	
+BD-341	3	missing		
+BD-341	4	missing		309 is only a registry row and a comment in forl-gym-contract/src/gym.rs.
+BD-341	5	missing		
+BD-341	6	partly	forl-tankage/quality_release::delayed_modeled_analysis_releases_actual_product_then_spends_exact_coverage	The flag is false on one release; the other outputs of a run are not checked.
+BD-341	7	missing		
+BD-341	8	missing		
+BD-341	9	missing		
+BD-341.1	1	missing		forl-tankage/src/quality_release.rs checks results and specification at run time; there is no CoaState and no human act.
+BD-341.1	2	partly	forl-tankage/exact_movements::uncovered_or_wrong_spec_draw_spends_neither_material_nor_coverage forl-tankage/quality_release::top_up_between_sampling_and_completion_cannot_inherit_morning_quality forl-tankage/quality_release::off_specification_and_changed_effective_specification_cannot_create_coverage forl-tankage/coverage::repeated_draws_share_one_remaining_quantity	Missing, stale, mismatched, exhausted and off-specification cases are refused as typed errors; no test sees 403, a subcase or a fix.
+BD-341.1	3	met	forl-tankage/quality_release::delayed_modeled_analysis_releases_actual_product_then_spends_exact_coverage forl-tankage/coverage::repeated_draws_share_one_remaining_quantity forl-tankage/quality_release::a_lifting_waits_for_the_result_and_for_its_release	
+BD-341.1	4	missing		
+BD-341.1	5	missing		
+BD-341.1	6	missing		
+BD-357	1	missing		
+BD-357	2	missing		
+BD-357	3	missing		
+BD-357	4	missing		
+BD-357	5	missing		
+BD-357	6	missing		
+BD-357	7	missing		
+BD-362	1	missing		
+BD-362	2	missing		
+BD-362	3	missing		
+BD-362	4	missing		
+BD-362	5	missing		
+BD-362	6	missing		
+BD-362	7	missing		
+BD-369	1	missing		
+BD-369	2	missing		
+BD-369	3	missing		
+BD-369	4	missing		
+BD-369	5	missing		
+BD-369	6	missing		
+BD-369	7	missing		
+BD-369	8	missing		
+BD-374	1	missing		
+BD-374	2	missing		
+BD-374	3	missing		
+BD-374	4	missing		
+BD-374	5	missing		
+BD-374	6	missing		
+BD-374	7	missing		
+BD-374	8	missing		
+BD-374	9	missing		
+BD-374	10	missing		
+BD-376	1	partly	forl-stream/bd_052_census::complete_census_and_material_projection_share_the_same_layout forl-balance/bd_376_component_layout::both_renewable_lumps_and_the_cut_refuse_molecular_binding	Both types and the two renewable lumps are there; that FAME carries ester oxygen and renewable diesel does not is not asserted.
+BD-376	2	met	forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-balance/bd_376_realizability::realizability_requires_nonnegative_integral_species_and_exact_atom_totals forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	
+BD-376	3	met	forl-balance/bd_056_molecules::swapping_isomers_closes_atoms_but_requires_the_matching_admitted_extent forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load	
+BD-376	4	met	forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-balance/bd_057_reactions::coupled_reforming_and_shift_check_the_joint_result forl-unitops/smr::fx_edr_20_shared_columns_have_exact_known_products forl-balance/bd_057_reactions::combustion_and_reforming_have_the_same_atoms_on_both_sides	
+BD-376	5	met	forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	
+BD-376	6	met	forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load	
+BD-376	7	met	forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not	
+BD-376	8	met	forl-balance/bd_376_component_layout::both_renewable_lumps_and_the_cut_refuse_molecular_binding forl-basis/bd_053::slot_class_table_and_lumps_never_species forl-stream/bd_052_census::complete_census_and_material_projection_share_the_same_layout	
+BD-376	9	met	forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-balance/bd_057_reactions::coupled_reforming_and_shift_check_the_joint_result forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	
+BD-376	10	met	forl-stream/bd_052_census::complete_census_and_material_projection_share_the_same_layout forl-basis/bd_053::slot_class_table_and_lumps_never_species forl-stream/bd_052_census::the_acceptance_stream_closes_and_its_lumps_stay_lumps	
+BD-376	11	missing		
+BD-376	12	missing		
+BD-376.1	1	partly	forl-stream/bd_052_census::complete_census_and_material_projection_share_the_same_layout forl-balance/bd_376_component_layout::both_renewable_lumps_and_the_cut_refuse_molecular_binding	Counts, 23 formulas and six lump slots hold; the kind of the 180 bins and the ester oxygen of FAME against renewable diesel are not asserted.
+BD-376.1	2	missing		
+BD-376.1	3	met	forl-basis/bd_053::slot_class_table_and_lumps_never_species forl-stream/bd_052_census::complete_census_and_material_projection_share_the_same_layout forl-basis/bd_053::a_lump_asked_for_its_molecule_exits_with_five	
+BD-376.1	4	missing		
+BD-376.1	5	missing		
+BD-376.1	6	missing		isomer_class_kind_mismatch is only a registry row; nothing raises it.
+BD-376.2	1	partly	forl-balance/rc_18_receipts::the_digest_is_that_of_the_written_record forl-balance/rc_18_receipts::every_field_of_every_receipt_counts forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	The receipt has column, total, weights, denominator, remainder units and digest; it has no deviation bound, tie order or domain.
+BD-376.2	2	met	forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries forl-balance/bd_376_apportionment::differential_against_ordered_remainders_on_small_exact_domain forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not	
+BD-376.2	3	met	forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not	
+BD-376.2	4	met	forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries forl-balance/bd_376_apportionment::refuses_outside_declared_domain_before_arithmetic forl-unitops/bd_117_sws::bounded_apportionment_failure_keeps_its_original_refusal_and_owner forl-balance/bd_376_apportionment::the_whole_domain_is_split_as_counting_by_rank_says forl-balance/bd_376_apportionment::outside_its_domain_a_split_has_its_registered_subcase_and_exit forl-balance/bd_376_apportionment::the_same_flow_in_other_timesteps_conserves_and_drifts_less_than_a_unit_a_step forl-balance/bd_376_apportionment::one_ulp_in_a_weight_may_move_units_but_loses_none	
+BD-376.2	5	partly	forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries forl-balance/bd_376_structural::multi_category_carbon_restricts_to_original_inventory forl-balance/rc_18_same_results::a_split_shares_out_every_column_by_itself	Signs and nested accounts hold; not every lower-layer split is compared with the apportioner on the domain set.
+BD-376.2	6	missing		
+BD-376.2	7	missing		The target is called bd_376_apportionment; bd_376_2 and the script do not exist.
+BD-376.3	1	met	forl-balance/bd_376_component_layout::binding_and_application_share_the_verified_layout forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load forl-balance/bd_056_molecules::swapping_isomers_closes_atoms_but_requires_the_matching_admitted_extent forl-balance/bd_376_realizability::realizability_requires_nonnegative_integral_species_and_exact_atom_totals	
+BD-376.3	2	met	forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element forl-balance/bd_057_reactions::coupled_reforming_and_shift_check_the_joint_result forl-unitops/smr::fx_edr_20_shared_columns_have_exact_known_products forl-balance/bd_057_reactions::combustion_and_reforming_have_the_same_atoms_on_both_sides	
+BD-376.3	3	met	forl-unitops/bd_058_c0_chain::section_14_5_liveness_planted_defects_fail forl-balance/bd_057_reactions::bad_formula_or_unbalanced_card_is_refused_on_load forl-balance/bd_057_reactions::combustion_changes_species_and_preserves_each_element	
+BD-376.3	4	partly	forl-balance/bd_376_realizability::realizability_requires_nonnegative_integral_species_and_exact_atom_totals forl-balance/bd_376_realizability::solver_reconstructs_large_hydrocarbons_and_generates_checkable_exclusions	H = 20 is not realizable by a separating witness; nothing raises molecular_realizability_failed, and odd H between 30 and 40 is rightly not realizable.
+BD-376.3	5	partly	forl-balance/bd_376_realizability::realizability_requires_nonnegative_integral_species_and_exact_atom_totals forl-balance/bd_376_realizability::subaccount_bound_can_rule_out_an_atom_balanced_composition forl-balance/bd_376_realizability::a_bound_of_four_ethanes_excludes_the_only_mixture	Both certificates and the bound of 4 hold; nothing carries a refused lump on, so no test can show that it keeps its atoms.
+BD-376.3	6	missing		The target is called bd_376_realizability; bd_376_3 and the script do not exist.
+BD-376.3	7	partly	forl-balance/bd_057_attributed_reactions::availability_uses_signed_nanomole_carries_and_zero_crossings_are_exact	105 with its subcase is seen for cards with cuts; StoichMatrix::apply gives an uncoded NegativeInventory, and exit 3 is not asserted.
+RC-01	1	closed		
+RC-01	2	closed		
+RC-01	3	closed		
+RC-01	4	closed		
+RC-01	5	closed		
+RC-01	6	closed		
+RC-02	1	missing		A lint run and not a test; evidence/RC-02.1 has no GateRunRef of G-WS-01.
+RC-02	2	missing		evidence/RC-02.1/lints.jsonl has exit 0 for check-scope, the registries and check-deps at caf3cd7c; the suite log leaves xtask out.
+RC-02	3	missing		evidence/RC-02.1/lints.jsonl has these targets passing at caf3cd7c, bd_031 without its live-tree test; the suite log leaves xtask out.
+RC-02	4	missing		A lint run and not a test; it belongs to RC-02.2, which is open.
+RC-02	5	missing		scripts/e2e/rc_02_token_compare.py does the comparison; evidence has no run of it.
+RC-02	6	missing		scripts/e2e/rc_02_raisers_for_ruling.json is empty; no test in the suite asserts it.
+RC-02.1	1	closed		
+RC-02.1	2	closed		
+RC-02.1	3	closed		
+RC-02.1	4	closed		
+RC-02.2	1	missing		A run of clippy, not a test; scripts/e2e/rc_02_workspace_lints.sh runs it.
+RC-02.2	2	missing		A run of rustfmt, not a test; scripts/e2e/rc_02_workspace_lints.sh runs it.
+RC-02.2	3	missing		A comparison of two commits, not a test.
+RC-02.2	4	missing		A reviewer's judgment, not a test.
+RC-04	1	closed		
+RC-04	2	closed		
+RC-04	3	closed		
+RC-04	4	closed		
+RC-04	5	closed		
+RC-04	6	closed		
+RC-12	1	closed		
+RC-12	2	closed		
+RC-12	3	closed		
+RC-12	4	closed		
+RC-12	5	closed		
+RC-12.2	1	closed		
+RC-12.2	2	closed		
+RC-12.2	3	closed		
+RC-12.2	4	closed		
+RC-13.2	1	missing		The table that this row belongs to is the work.
+RC-13.2	2	missing		
+RC-13.2	3	missing		
+RC-17	1	closed		
+RC-17	2	closed		
+RC-17	3	closed		
+RC-17	4	closed		
+RC-17	5	closed		
+RC-18	1	waits	forl-world/rc_12_scaling::small_plant_closes_and_makes_the_digests_on_record forl-world/rc_12_scaling::middle_plant_closes_and_makes_the_digests_on_record forl-world/rc_12_scaling::large_plant_closes_and_makes_the_digests_on_record	The three plants run; the times before and after each of the five steps are in evidence/RC-18.1 to RC-18.5, and the bead's own report is lacking.
+RC-18	2	partly	forl-world/rc_12_scaling::small_plant_closes_and_makes_the_digests_on_record forl-world/rc_12_scaling::middle_plant_closes_and_makes_the_digests_on_record forl-world/rc_12_scaling::large_plant_closes_and_makes_the_digests_on_record	The list of digests is held at all three sizes; the comparison with the commit before each step and the outputs of RC-04's commands come from scripts and not from a test.
+RC-18	3	partly	forl-world/rc_18_history::a_late_day_digests_no_more_than_an_early_one	Digests and bytes per digest do not grow over two months; the cost in month 12 is timed only in evidence/RC-18.4.
+RC-18	4	missing		There is no nightly run; only the digest list in forl-world/rc_12_scaling would notice a new digest.
+RC-18	5	missing		evidence/RC-18.3/profile.csv has the shares before RC-18.4; there is no final profile.
+RC-18.1	1	closed		
+RC-18.1	2	closed		
+RC-18.1	3	closed		
+RC-18.1	4	closed		
+RC-18.3	1	closed		
+RC-18.3	2	closed		
+RC-18.3	3	closed		
+RC-18.3	4	closed		
+RC-18.3	5	closed		
+RC-18.4	1	closed		
+RC-18.4	2	closed		
+RC-18.4	3	closed		
+RC-18.4	4	closed		
+RC-18.5	1	closed		
+RC-18.5	2	closed		
+RC-18.5	3	closed		
+RC-18.5	4	closed		
+RC-18.6	1	closed		
+RC-18.6	2	closed		
+RC-18.6	3	closed		
+RC-18.6	4	closed		
+RC-18.7	1	closed		
+RC-18.7	2	closed		
+RC-18.7	3	closed		
+RC-18.7	4	closed		
+RC-18.7	5	closed		
+RC-19	1	closed		
+RC-19	2	closed		
+RC-19	3	closed		
+RC-19	4	closed		
+RC-19	5	closed		
+RC-19	6	closed		
+RC-20	1	missing		RC-20.1 and RC-20.2 are open.
+RC-20	2	missing		
+RC-20	3	missing		
+RC-20	4	missing		
+RC-20	5	missing		
+RC-20.2	1	missing		forl-ingest/src/table.rs reads a declared CSV table; there is no parser for an assay.
+RC-20.2	2	missing		
+RC-20.2	3	missing		
+RC-20.2	4	missing		
+RC-28	1	waits	forl-world/rc_12_model::the_fit_finds_the_exponents_of_a_made_up_cost forl-world/rc_12_model::sixteen_unseen_plants_give_an_interval_that_holds_sixteen_times_in_seventeen	The fit and its interval are tested and were repeated after RC-18 on aarch64 (evidence/RC-18.7); the run on an x86-64 worker is lacking.
+RC-28	2	partly	forl-tankage/rc_18_history::any_change_changes_head forl-world/rc_18_history::any_change_changes_head forl-balance/rc_18_receipts::every_field_of_every_receipt_counts	Some fields of the farm, the wakes and the receipts change the digest; there is no list of fields, no 20 states for each and no count.
+RC-28	3	missing		No test or script compares a season on two architectures; evidence/RC-18.7/NOTES.md records that README's commands print the same on both.
+RC-28	4	missing		evidence/RC-18.4 has times.csv from x86-64 and times-aarch64.csv; no report compares both hosts before and after all of RC-18.
+RC-30	1	closed		
+RC-30	2	closed		
+RC-30	3	closed		
+RC-30	4	closed		
+RC-33	1	partly	forl-flowsheet/plant_state::every_unit_has_the_level_that_the_twin_document_gives_it	Every unit of the example refinery has the level that docs/twin.md gives it; not asserted are the evidence of each row and a reason for the ten units at level 0.
+RC-33	2	met	forl-unitops/plant_amine::a_regenerator_set_on_one_run_predicts_the_other_four forl-unitops/plant_amine::a_circuit_set_on_one_test_predicts_the_other_two forl-unitops/plant_reformer::factors_set_on_one_unit_help_the_other forl-flowsheet/cooling_tower::the_cold_water_of_unseen_points_is_foretold	
+RC-33	3	missing		A task for a second person, not a test; RC-33.11 is closed with evidence/RC-33.11.
+RC-33.1	1	closed		
+RC-33.1	2	closed		
+RC-33.1	3	closed		
+RC-33.10	1	closed		
+RC-33.10	2	closed		
+RC-33.11	1	closed		
+RC-33.11	2	closed		
+RC-33.11	3	closed		
+RC-33.12	1	closed		
+RC-33.12	2	closed		
+RC-33.12	3	closed		
+RC-33.12	4	closed		
+RC-33.13	1	closed		
+RC-33.13	2	closed		
+RC-33.13	3	closed		
+RC-33.13	4	closed		
+RC-33.14	1	closed		
+RC-33.14	2	closed		
+RC-33.14	3	closed		
+RC-33.14	4	closed		
+RC-33.15	1	closed		
+RC-33.15	2	closed		
+RC-33.15	3	closed		
+RC-33.15	4	closed		
+RC-33.16	1	closed		
+RC-33.16	2	closed		
+RC-33.16	3	closed		
+RC-33.16	4	closed		
+RC-33.17	1	closed		
+RC-33.17	2	closed		
+RC-33.17	3	closed		
+RC-33.17	4	closed		
+RC-33.18	1	closed		
+RC-33.18	2	closed		
+RC-33.18	3	closed		
+RC-33.18	4	closed		
+RC-33.19	1	closed		
+RC-33.19	2	closed		
+RC-33.19	3	closed		
+RC-33.19	4	closed		
+RC-33.19	5	closed		
+RC-33.2	1	closed		
+RC-33.2	2	closed		
+RC-33.2	3	closed		
+RC-33.2	4	closed		
+RC-33.20	1	closed		
+RC-33.20	2	closed		
+RC-33.20	3	closed		
+RC-33.20	4	closed		
+RC-33.20	5	closed		
+RC-33.21	1	closed		
+RC-33.21	2	closed		
+RC-33.21	3	closed		
+RC-33.21	4	closed		
+RC-33.22	1	closed		
+RC-33.22	2	closed		
+RC-33.22	3	closed		
+RC-33.23	1	closed		
+RC-33.23	2	closed		
+RC-33.23	3	closed		
+RC-33.23	4	closed		
+RC-33.24	1	closed		
+RC-33.24	2	closed		
+RC-33.24	3	closed		
+RC-33.24	4	closed		
+RC-33.25	1	closed		
+RC-33.25	2	closed		
+RC-33.25	3	closed		
+RC-33.25	4	closed		
+RC-33.26	1	closed		
+RC-33.26	2	closed		
+RC-33.26	3	closed		
+RC-33.26	4	closed		
+RC-33.27	1	closed		
+RC-33.27	2	closed		
+RC-33.27	3	closed		
+RC-33.27	4	closed		
+RC-33.27	5	closed		
+RC-33.28	1	closed		
+RC-33.28	2	closed		
+RC-33.28	3	closed		
+RC-33.28	4	closed		
+RC-33.28	5	closed		
+RC-33.29	1	closed		
+RC-33.29	2	closed		
+RC-33.29	3	closed		
+RC-33.29	4	closed		
+RC-33.29	5	closed		
+RC-33.3	1	closed		
+RC-33.3	2	closed		
+RC-33.3	3	closed		
+RC-33.30	1	closed		
+RC-33.30	2	closed		
+RC-33.30	3	closed		
+RC-33.30	4	closed		
+RC-33.30	5	closed		
+RC-33.31	1	closed		
+RC-33.31	2	closed		
+RC-33.31	3	closed		
+RC-33.31	4	closed		
+RC-33.31	5	closed		
+RC-33.32	1	closed		
+RC-33.32	2	closed		
+RC-33.32	3	closed		
+RC-33.32	4	closed		
+RC-33.32	5	closed		
+RC-33.33	1	closed		
+RC-33.33	2	closed		
+RC-33.33	3	closed		
+RC-33.33	4	closed		
+RC-33.33	5	closed		
+RC-33.34	1	closed		
+RC-33.34	2	closed		
+RC-33.34	3	closed		
+RC-33.34	4	closed		
+RC-33.34	5	closed		
+RC-33.35	1	closed		
+RC-33.35	2	closed		
+RC-33.35	3	closed		
+RC-33.35	4	closed		
+RC-33.35	5	closed		
+RC-33.36	1	closed		
+RC-33.36	2	closed		
+RC-33.36	3	closed		
+RC-33.36	4	closed		
+RC-33.36	5	closed		
+RC-33.37	1	closed		
+RC-33.37	2	closed		
+RC-33.37	3	closed		
+RC-33.37	4	closed		
+RC-33.37	5	closed		
+RC-33.38	1	closed		
+RC-33.38	2	closed		
+RC-33.38	3	closed		
+RC-33.38	4	closed		
+RC-33.38	5	closed		
+RC-33.38	6	closed		
+RC-33.39	1	closed		
+RC-33.39	2	closed		
+RC-33.39	3	closed		
+RC-33.39	4	closed		
+RC-33.39	5	closed		
+RC-33.39	6	closed		
+RC-33.4	1	closed		
+RC-33.4	2	closed		
+RC-33.40	1	closed		
+RC-33.40	2	closed		
+RC-33.40	3	closed		
+RC-33.40	4	closed		
+RC-33.40	5	closed		
+RC-33.40	6	closed		
+RC-33.41	1	closed		
+RC-33.41	2	closed		
+RC-33.41	3	closed		
+RC-33.41	4	closed		
+RC-33.41	5	closed		
+RC-33.41	6	closed		
+RC-33.41	7	closed		
+RC-33.42	1	closed		
+RC-33.42	2	closed		
+RC-33.42	3	closed		
+RC-33.42	4	closed		
+RC-33.42	5	closed		
+RC-33.42	6	closed		
+RC-33.42	7	closed		
+RC-33.42	8	closed		
+RC-33.43	1	closed		
+RC-33.43	2	closed		
+RC-33.43	3	closed		
+RC-33.43	4	closed		
+RC-33.43	5	closed		
+RC-33.43	6	closed		
+RC-33.43	7	closed		
+RC-33.44	1	closed		
+RC-33.44	2	closed		
+RC-33.44	3	closed		
+RC-33.44	4	closed		
+RC-33.44	5	closed		
+RC-33.44	6	closed		
+RC-33.44	7	closed		
+RC-33.44	8	closed		
+RC-33.45	1	closed		
+RC-33.45	2	closed		
+RC-33.45	3	closed		
+RC-33.45	4	closed		
+RC-33.45	5	closed		
+RC-33.45	6	closed		
+RC-33.45	7	closed		
+RC-33.46	1	closed		
+RC-33.46	2	closed		
+RC-33.46	3	closed		
+RC-33.46	4	closed		
+RC-33.46	5	closed		
+RC-33.46	6	closed		
+RC-33.46	7	closed		
+RC-33.46	8	closed		
+RC-33.47	1	closed		
+RC-33.47	2	closed		
+RC-33.47	3	closed		
+RC-33.47	4	closed		
+RC-33.47	5	closed		
+RC-33.47	6	closed		
+RC-33.47	7	closed		
+RC-33.48	1	closed		
+RC-33.48	2	closed		
+RC-33.48	3	closed		
+RC-33.48	4	closed		
+RC-33.48	5	closed		
+RC-33.48	6	closed		
+RC-33.49	1	closed		
+RC-33.49	2	closed		
+RC-33.49	3	closed		
+RC-33.49	4	closed		
+RC-33.49	5	closed		
+RC-33.49	6	closed		
+RC-33.5	1	closed		
+RC-33.5	2	closed		
+RC-33.50	1	closed		
+RC-33.50	2	closed		
+RC-33.50	3	closed		
+RC-33.50	4	closed		
+RC-33.50	5	closed		
+RC-33.50	6	closed		
+RC-33.51	1	closed		
+RC-33.51	2	closed		
+RC-33.51	3	closed		
+RC-33.51	4	closed		
+RC-33.51	5	closed		
+RC-33.51	6	closed		
+RC-33.52	1	closed		
+RC-33.52	2	closed		
+RC-33.52	3	closed		
+RC-33.52	4	closed		
+RC-33.52	5	closed		
+RC-33.52	6	closed		
+RC-33.53	1	closed		
+RC-33.53	2	closed		
+RC-33.53	3	closed		
+RC-33.53	4	closed		
+RC-33.53	5	closed		
+RC-33.53	6	closed		
+RC-33.54	1	closed		
+RC-33.54	2	closed		
+RC-33.54	3	closed		
+RC-33.54	4	closed		
+RC-33.54	5	closed		
+RC-33.54	6	closed		
+RC-33.54	7	closed		
+RC-33.55	1	closed		
+RC-33.55	2	closed		
+RC-33.55	3	closed		
+RC-33.55	4	closed		
+RC-33.55	5	closed		
+RC-33.55	6	closed		
+RC-33.56	1	closed		
+RC-33.56	2	closed		
+RC-33.56	3	closed		
+RC-33.56	4	closed		
+RC-33.56	5	closed		
+RC-33.56	6	closed		
+RC-33.56	7	closed		
+RC-33.57	1	closed		
+RC-33.57	2	closed		
+RC-33.57	3	closed		
+RC-33.57	4	closed		
+RC-33.57	5	closed		
+RC-33.57	6	closed		
+RC-33.57	7	closed		
+RC-33.58	1	closed		
+RC-33.58	2	closed		
+RC-33.58	3	closed		
+RC-33.58	4	closed		
+RC-33.58	5	closed		
+RC-33.58	6	closed		
+RC-33.59	1	closed		
+RC-33.59	2	closed		
+RC-33.59	3	closed		
+RC-33.59	4	closed		
+RC-33.59	5	closed		
+RC-33.59	6	closed		
+RC-33.6	1	closed		
+RC-33.6	2	closed		
+RC-33.6	3	closed		
+RC-33.60	1	closed		
+RC-33.60	2	closed		
+RC-33.60	3	closed		
+RC-33.60	4	closed		
+RC-33.60	5	closed		
+RC-33.60	6	closed		
+RC-33.61	1	missing		
+RC-33.61	2	missing		
+RC-33.61	3	missing		
+RC-33.61	4	missing		
+RC-33.62	1	missing		
+RC-33.62	2	missing		
+RC-33.62	3	missing		
+RC-33.62	4	missing		
+RC-33.62	5	missing		
+RC-33.7	1	closed		
+RC-33.7	2	closed		
+RC-33.7	3	closed		
+RC-33.8	1	closed		
+RC-33.8	2	closed		
+RC-33.8	3	closed		
+RC-33.9	1	missing		
+RC-33.9	2	missing		
+WP-M2-01	1	missing		
+WP-M2-01	2	missing		
+WP-M2-01	3	missing		
+WP-M2-01	4	missing		
+WP-M2-01	5	missing		
+WP-M2-01	6	missing		
+WP-M3-03	1	missing		
+WP-M3-03	2	missing		
+WP-M3-03	3	missing		
+WP-M3-03	4	missing		
+WP-M3-03	5	missing		
+WP-M3-03	6	missing		
+WP-M3-03	7	missing		
+WP-M3-03	8	missing		

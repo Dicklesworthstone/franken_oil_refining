@@ -27,7 +27,8 @@ statement = "Every reported physical quantity adds up from whole amounts of each
 beads = ["BD-058", "BD-061"]
 gates = ["G-SP-01:M0", "G-SP-08:C0"]
 phase = "M0"
-state = "gated"
+state = "slice_landed"
+so_far = "100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain"
 
 [[goal]]
 id = "GOAL-03"
@@ -35,7 +36,8 @@ statement = "The truth stays sealed, and agents plan with a model fitted from wh
 beads = ["BD-142", "BD-147", "BD-151"]
 gates = ["G-SP-05"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet"
 
 [[goal]]
 id = "GOAL-04"
@@ -117,7 +119,8 @@ statement = "The same run gives the same bytes anywhere, and outsiders can check
 beads = ["BD-061", "BD-156", "BD-207", "BD-326", "BD-330", "BD-333", "BD-278"]
 gates = ["G-SP-08:C0", "G-SP-08", "G-VV-RG5-03:M1", "G-VV-RG5-03:M2", "G-VV-RG5-03:M3", "G-M6-REPLAY"]
 phase = "M0"
-state = "gated"
+state = "slice_landed"
+so_far = "the digests of three generated plants agree on two architectures, and a season's with 1 and 8 workers; no outsider can check them yet"
 
 # ----- North-Star scenarios (§6.1) -----
 
@@ -143,7 +146,8 @@ statement = "A blender sees the quality given away, and a person releases each c
 beads = ["BD-178", "BD-340", "BD-341"]
 gates = ["G-GYM-12", "G-TANK-05"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown"
 
 [[goal]]
 id = "NS-04"

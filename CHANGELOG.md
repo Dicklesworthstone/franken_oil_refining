@@ -3150,12 +3150,15 @@ comparison was written before the numbers were read, and most of the newer forec
 Eleven of the fourteen forecasts registered on 2026-11-30 resolved on EIA's weekly report of 2026-12-16. The forecast beat its seasonal baseline on 6 and
 simple persistence on 2. One week is one observation, so this shows no skill either way.
 
-## 61) The runtime's contract, and the records of where the project stands (BD-033, RC-13.2, RC-14, RC-15, RC-16)
+## 61) The runtime's contract, and the records of where the project stands (BD-033, RC-13.2, RC-13.3, RC-14, RC-15, RC-16)
 
 - **`forl-runtime` keeps what it promises (BD-033).** A job's wall limit and region are enforced, a job gets only the capabilities it declares, and leaves no task behind.
   The laboratory runs 1,000 seeds, and a stopped job says why.
-- **The open plant beads against their tests (RC-13.2, still open).** Of the 1,120 criteria of 145 open beads 113 were met and 186 in part. For many of these one small test was
+- **The open plant beads against their tests (RC-13.2).** Of the 1,120 criteria of 145 open beads 113 were met and 186 in part. For many of these one small test was
   missing. 71 new ones bring it to 162. Two criteria turned out to ask for what the code cannot do: BD-055's threshold of 0.10, and a code for the error of the basis map (BD-052).
+- **The world and planning beads (RC-13.3).** 14 of their open criteria are met and 53 in part. `scripts/beads/criterion_tables.py` checks both tables in `evidence/` against the
+  tracker, the source and a test run, and 80 open beads carry the label `slice:landed` with a comment that says how much of them has landed. The world has no scheduler, checkpoint or
+  wake book beside the clock's and the runner's. What it does have twice is the round in which every seat that woke answers (RC-13.4).
 - **`registries/goals.toml` (RC-14)** names the beads and gates behind each of the plan's 60 goals, scenarios, bets and anti-goals, and `xtask lint goals` works out how
   far each has come. README prints the table (RC-15).
 - **`xtask lint wip --stall` (RC-16)** says whether bet BET-18 has fallen, from the tracker alone. It had, on 2026-12-18, and nobody had noticed. The owner's ruling on the paper

@@ -259,7 +259,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G15 No `forl` command, so nothing counts | Vision | Major | BD-101 | RC-22 shortens it |
 | G16 The stall guard is blind | Process | Major | BD-037 waits for input | RC-13.1, 16 |
 | G17 One architecture only | Proof | Major | 21 deep | RC-04, 28 |
-| G18 Duplicate machinery (scheduler, checkpoints) | Design | Minor | none | RC-13.3 |
+| G18 Duplicate machinery (the round of all seats) | Design | Minor | none | RC-13.4 |
 | G19 Line budgets and ceremony share | Process | Minor | BD-027, owner | same |
 | G20 49 of 75 crates do not exist | Implementation | Minor now | all covered | order only |
 | G21 The plant is invented, and some of it wore a published name | Vision | Critical | none | RC-33 |
@@ -397,12 +397,12 @@ are estimates, not measurements.
 - **Depends on:** the owner. **Size:** S after the ruling. **Serves:** GOAL-09, fallback deliverable 2. **Earlier beads?** Yes.
 
 ### G9 Tracker and code disagree · G16 The stall guard is blind · G18 Duplicate machinery
-- **Now:** ten crates of physics and planning are almost invisible in the tracker. `lint wip` has no input. `forl-world` has a
-  scheduler of its own beside `forl-clock` and `forl-runtime`.
+- **Now:** 80 open beads carry `slice:landed` and a comment with the criteria that tests assert, from two tables in `evidence/RC-13.2/` and
+  `RC-13.3/`. `forl-world` schedules on `forl-clock`'s queue, and has no second checkpoint or wake book. It has the round of all seats twice.
 - **Target:** `br ready` tells the truth; a stall is reported the day it happens; each mechanism exists once or has a stated
   reason not to.
 - **Success:** an auditor finds at most 1 wrong row in 20; the replay of 2026-12-18 reports the stall at 02:26Z.
-- **Plan:** RC-13.1 is done: `xtask lint commits RANGE` names each commit without a bead. RC-03.1 is to run it before a push. RC-13.2 and RC-13.3 read crates against criteria. RC-16 lets the stall check run
+- **Plan:** RC-13.1 is done: `xtask lint commits RANGE` names each commit without a bead. RC-03.1 is to run it before a push. RC-13.2 and RC-13.3 are done; RC-13 waits for an independent sample of their rows. RC-13.4 brings the two rounds together. RC-16 lets the stall check run
   on tracker data alone. RC-26 audits.
 - **Depends on:** nothing. **Size:** L, mostly reading. **Serves:** ANTIGOAL-04, BET-18, NS-17. **Earlier beads?** No.
 
