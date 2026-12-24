@@ -66,6 +66,19 @@ impl Fixture {
         Self { layout, weights }
     }
 
+    /// The same layout with weights made up so that one nanomole of mercury weighs one femtogram, the least that a mass can be.
+    pub fn with_the_lightest_grain() -> Self {
+        let edition = Digest32::of("tankage-fixture", b"lightest-grain-v1");
+        Self {
+            weights: AtomicWeights::new(edition, &[(80, 1)]).unwrap(),
+            ..Self::new()
+        }
+    }
+
+    pub fn mercury(&self, nmol: i64) -> StreamInventory {
+        StreamInventory::new(&self.layout, [], [(TraceAccount::Mercury, nmol)]).unwrap()
+    }
+
     pub fn empty(&self) -> StreamInventory {
         StreamInventory::new(&self.layout, [], []).unwrap()
     }

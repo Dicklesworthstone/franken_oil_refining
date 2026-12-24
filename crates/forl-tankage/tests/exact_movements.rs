@@ -123,6 +123,23 @@ fn heterogeneous_draw_preserves_species_signed_carry_bulk_salts_and_ash_exactly(
     }
 }
 
+/// A draw of one femtogram, the least there is, leaves the tank and is not in it any more.
+#[test]
+fn a_draw_of_one_femtogram_leaves_the_tank() {
+    let fixture = Fixture::with_the_lightest_grain();
+    let stock = TankContents::plain(fixture.mercury(10));
+    let mut farm = farm(&fixture, vec![seed(1, stock, envelope(10))]);
+    let tenth = DrawFraction::new(1, 9).unwrap();
+    let draw = farm
+        .withdraw(&tank(1), SimTimeNs(1), tenth, &IntegerApportioner)
+        .unwrap();
+    assert_eq!(draw.receipt.moved_mass_fg(), 1);
+    assert_eq!(draw.contents.inventory(), &fixture.mercury(1));
+    let left = farm.tank(&tank(1)).unwrap();
+    assert_eq!(left.mass_fg(), 9);
+    assert_eq!(left.inventory(), &fixture.mercury(9));
+}
+
 #[test]
 fn fx_edr_02_does_not_round_a_large_integer_through_float() {
     let fixture = Fixture::new();

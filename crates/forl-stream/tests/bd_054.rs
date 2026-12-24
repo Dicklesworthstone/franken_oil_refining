@@ -1,4 +1,9 @@
+use std::cell::RefCell;
+
 use forl_basis::{ColumnSplit, ComponentIx, ComponentKind, ComponentLayout};
+use forl_stream::origin::{
+    OriginBudget, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
+};
 use forl_stream::{
     AtomicWeights, ExactApportioner, InventoryError, MaterialAmount, RecipientWeight, SplitError,
     StreamInventory, TraceAccount,
@@ -153,6 +158,63 @@ fn a_split_takes_only_shares_of_the_stock() {
         ([1, 0], [9, 1]),
     ] {
         assert_eq!(split(weights, amounts), Err(SplitError::InvalidAllocation));
+    }
+}
+
+/// Hands out one list of amounts for each question, the last one first.
+struct InTurn(RefCell<Vec<[i128; 3]>>);
+impl ExactApportioner for InTurn {
+    type Receipt = ();
+    type Error = ();
+    fn apportion(
+        &self,
+        _column: Digest32,
+        _total: i128,
+        _recipients: &[RecipientWeight],
+    ) -> Result<ColumnSplit<()>, ()> {
+        Ok(ColumnSplit {
+            amounts: self.0.borrow_mut().pop().ok_or(())?.into(),
+            receipt: (),
+        })
+    }
+}
+
+/// The allocator that splits a stock also splits its origins. That answer is checked as well: a share below nothing is refused,
+/// also beside shares that add up without it.
+#[test]
+fn a_split_takes_only_shares_of_the_origins() {
+    let layout = layout();
+    // One nanomole of mercury weighs one femtogram here.
+    let weights = AtomicWeights::new(Digest32::of("test.weights", b"grain"), &[(80, 1)]).unwrap();
+    let stock = StreamInventory::new(&layout, [], [(TraceAccount::Mercury, 10)]).unwrap();
+    let origin = OriginId {
+        source: Digest32::from_bytes([1; 32]),
+        card: Digest32::from_bytes([2; 32]),
+    };
+    let origins = OriginVec::single(origin, 10).unwrap();
+    let split = |shares| {
+        let recipients = [(0, 4), (1, 6), (2, 0)].map(|(k, weight)| RecipientWeight {
+            component: ComponentIx(k),
+            weight,
+        });
+        let split = OriginInflow {
+            origins: &origins,
+            residual_history: None,
+        }
+        .split_stream(
+            &stock,
+            &layout,
+            &weights,
+            &InTurn(RefCell::new(vec![shares, [4, 6, 0]])),
+            &recipients,
+            TauRet::new(1, 100).unwrap(),
+            OriginBudget { max_entries: 16 },
+        )?;
+        Ok(split.children.iter().map(|c| c.2.total_fg()).collect())
+    };
+    assert_eq!(split([4, 6, 0]), Ok(vec![4, 6, 0]));
+    for shares in [[4, 6, -1], [-1, 6, 0], [6, 4, 0], [4, 5, 0], [4, 6, 1]] {
+        assert_eq!(split(shares), Err(OriginSplitError::InvalidAllocation));
     }
 }
 

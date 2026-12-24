@@ -145,6 +145,28 @@ fn assert_material_closure(
     );
 }
 
+/// An interface between two batches takes half of each. One femtogram stays on either side, the least there is, and both stay in the line.
+#[test]
+fn a_cut_that_leaves_one_femtogram_leaves_a_lot() {
+    let fixture = Fixture::with_the_lightest_grain();
+    let mut line = position(&fixture, with_cut(spec(false)));
+    for (name, token, interface) in [("lot-a", "a", None), ("lot-b", "b", Some(id("mixed")))] {
+        line.receive(
+            SimTimeNs(0),
+            &id(&format!("receive-{name}")),
+            batch(name, token, TankContents::plain(fixture.mercury(2)), 0),
+            interface,
+            &IntegerApportioner,
+            |receipt| receipt.digest(),
+        )
+        .unwrap();
+    }
+    let lots = line.lots().iter().map(|lot| lot.contents().inventory());
+    let left = [1, 2, 1].map(|nmol| fixture.mercury(nmol));
+    assert!(lots.eq(&left));
+    assert_eq!(line.mass_fg(), 4);
+}
+
 /// Each limit alone is enough to refuse the line.
 #[test]
 fn a_line_without_room_or_beyond_the_catalog_limits_is_refused() {
