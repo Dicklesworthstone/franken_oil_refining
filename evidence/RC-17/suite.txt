@@ -1,0 +1,38 @@
+# The whole workspace, every test, then the lints. x86_64-unknown-linux-gnu.
+Wed Dec 23 19:40:05 EST 2026
+8ef488b963435f80c1d232528a9015d499515fc6
+== check
+      1     Finished `dev` profile [optimized] target(s) in 4m 36s
+    Finished `test` profile [optimized] target(s) in 8m 59s
+== unitops
+787 passed 0 failed 0 ignored 101 targets
+== xtask
+387 passed 0 failed 0 ignored 25 targets
+== rest
+1863 passed 0 failed 0 ignored 271 targets
+== lints
+lint all --gate G-WS-01: exit 0
+check-caps: exit 0
+scan volume-paths: exit 0
+lint refusals: exit 0
+lint gates: exit 0
+lint registries: exit 0
+lint close-reasons: exit 0
+Wed Dec 23 20:09:40 EST 2026
+
+# Then three tests were added and nothing else changed: everything compiled, the tests of the crates that they are in, and the lints.
+Wed Dec 23 22:20:08 EST 2026
+1abf224adb34e13a18a3ed48b67d566a31d117ba
+== check
+      1     Finished `dev` profile [optimized] target(s) in 2.89s
+== tests of forl-stream forl-tankage xtask: exit 0
+527 passed 0 failed 0 ignored 45 targets
+== lints
+lint all --gate G-WS-01: exit 0
+check-caps: exit 0
+scan volume-paths: exit 0
+lint refusals: exit 0
+lint gates: exit 0
+lint registries: exit 0
+lint close-reasons: exit 0
+Wed Dec 23 22:27:34 EST 2026

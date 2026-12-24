@@ -89,7 +89,7 @@ failed**, and the plan changed.
 | The exact solver can plan a month and prove one ceiling for it | It overflows, refuses or takes over 1 s | 5 days take 9 ms and 10 days 67 ms. At 30 days 9 of 20 cases overflow, and the rest take 1.6 s; 35 days are refused. A proved ceiling needs yield limits, which make the problem bigger: 10 days then take 0.23 s and 15 are refused | New RC-32: plan 5 days ahead, prove the ceiling in blocks of 10 days |
 | The toy's speed says something about a full plant | 60 tanks bring it under 300, or a year of history costs under 5% | 379 with 60 tanks alone, 23 with 180 components as well. A year of daily releases makes the toy's step 1.9 times slower | New RC-18.5, first in line. RC-18.4 stays |
 | The push gate fits in 3 minutes | Over 10% of past code commits would not fit | 72% of 309 would not. Four of 298 test programs cause it | RC-03.1 tests an optimised build with all checks on, and lets one program finish after the push. In the model 92% then fit, with a median of 67 s. The margin is thin: 30 s more for each commit gives 86% |
-| The tests of the exact accounting notice errors | Over 10% of planted faults survive | 8 of 42 survive (19%; exact 95% interval 8.6% to 34%), and `forl-unitops`, run afterwards, catches none of the eight | RC-17 starts from these eight, and classes digest bytes apart |
+| The tests of the exact accounting notice errors | Over 10% of planted faults survive | 8 of 42 survive (19%; exact 95% interval 8.6% to 34%), and `forl-unitops`, run afterwards, catches none of the eight. RC-17 then planted 300 faults: the tests missed 64 of the 285 that matter (22.5%, at most 26.9%) | RC-17 started from these eight and classed digest bytes apart. 63 of its 64 have a test now |
 
 The fault test also showed that no digest is pinned in any crate from `forl-stream` up to `forl-world`. "No golden digest
 changes" would therefore have proved nothing for RC-18. RC-12.1 now writes a list of every distinct digest of a fixed run, and
@@ -168,7 +168,7 @@ No bet has been decided. Two have early readings.
 | BET-12 restraint can be taught | Untested | BD-203 (45) |
 | BET-13 blame can be measured | Untested | BD-182 (42), BD-218 (43) |
 | BET-14a, 14b real delegation is adoptable | Untested, owner | BD-234 (53), BD-272 (97) |
-| BET-15 the gauntlet catches real defects | Untested. **Two real breaks have already escaped every gate** | BD-211 (59), RC-17, RC-24 |
+| BET-15 the gauntlet catches real defects | Untested. **Two real breaks have already escaped every gate**, and the tests of the exact accounting missed 22% of the faults that RC-17 planted | BD-211 (59), RC-24 |
 | BET-16 exploit search beats fixed foils | Untested | BD-209 (43) |
 | BET-17 agents do not recognise hindcasts | Untested | BD-256 (52) |
 | BET-18 the work budget prevents drift without a stall | **Kill line crossed 2026-12-18T02:26Z**, unreported | RC-16, BD-325 (23) |
@@ -200,7 +200,7 @@ No bet has been decided. Two have early readings.
 
 | Outcome to prevent | Guard today | Deciding beads |
 |---|---|---|
-| 01 A number that looks measured but is not | PARTIAL. Typed refusals and lanes; 23 example outputs carry no lane | BD-074 (22), RC-04 |
+| 01 A number that looks measured but is not | PARTIAL. Typed refusals. Each recorded output of README's examples has its lane, and a test holds that | BD-074 (22) |
 | 02 A leaderboard that rewards luck | NOT_STARTED | BD-164 (38), BD-169 (44), RC-27 on the rehearsal |
 | 03 A gate that passes on ceremony | PARTIAL. No gate has been attacked; ceremony share is over its cap | BD-087 (5), RC-24 |
 | 04 Late work absorbs effort while M0 is red | **BLIND.** M1 crates grew while M0 stood still, and nothing reported it | BD-037 (1), RC-13, RC-16 |
@@ -400,7 +400,7 @@ are estimates, not measurements.
 - **Target:** `br ready` tells the truth; a stall is reported the day it happens; each mechanism exists once or has a stated
   reason not to.
 - **Success:** an auditor finds at most 1 wrong row in 20; the replay of 2026-12-18 reports the stall at 02:26Z.
-- **Plan:** RC-13.1 makes commits name beads. RC-13.2 and RC-13.3 read crates against criteria. RC-16 lets the stall check run
+- **Plan:** RC-13.1 is done: `xtask lint commits RANGE` names each commit without a bead. RC-03.1 is to run it before a push. RC-13.2 and RC-13.3 read crates against criteria. RC-16 lets the stall check run
   on tracker data alone. RC-26 audits.
 - **Depends on:** nothing. **Size:** L, mostly reading. **Serves:** ANTIGOAL-04, BET-18, NS-17. **Earlier beads?** No.
 
@@ -415,18 +415,17 @@ are estimates, not measurements.
 - **Now:** §4 lists the wrong statements. A clone does not pass its tests. README is 2,136 lines long.
 - **Target:** ten minutes from clone to a correct result and a correct understanding.
 - **Success:** three first-time readers say what works, what does not, and that nothing is calibrated.
-- **Plan:** RC-04 freezes README's 117 commands. RC-15.1 corrects the false statements at once, without waiting for the build.
+- **Plan:** RC-04 is done. Its script finds a changed output of README's 117 commands, and its test a wrong digit in the 336 numbers beside them. RC-15.1 corrects the false statements at once, without waiting for the build.
   RC-15 generates the status block. RC-21 adds `Start here` and tests it cold.
 - **Depends on:** G1, except RC-15.1, which can start today. **Size:** M. **Serves:** GOAL-07, NS-17. **Earlier beads?** No.
 
 ### G12 The strength of the tests is unknown
-- **Now:** 2,427 passing tests, three that never passed. In a pilot 8 of 42 planted faults survived. One sits in a reaction that
-  no test runs, and three change what goes into a digest.
+- **Now:** RC-17 planted 300 faults in `forl-balance`, `forl-stream` and `forl-tankage`, drawn with a recorded seed. The tests missed
+  64 of the 285 that matter: 22.5%, and with 95% confidence at most 26.9%. Three of them made the verifier accept a false proof. 63 of the 64
+  have a test now. What the rate is since would take a new sample. No other crate has had one.
 - **Target:** a known, bounded miss rate for the exact-accounting crates, and a gate that has survived an attack.
 - **Success:** 300 random mutants each with a verdict; thirteen planted defects all refused.
-- **Plan:** RC-17 closes the pilot's eight survivors, then samples 300 faults with a recorded seed and gives an exact 95% bound.
-  It runs the unchanged tree first: the pilot's first attempt mistook an old compile error for a catch. RC-24 attacks the push
-  gate.
+- **Plan:** RC-17 is done. Its script takes another crate as one more name in its list. RC-24 attacks the push gate.
 - **Depends on:** G1. **Size:** M. **Serves:** GOAL-02, ANTIGOAL-03, BET-15. **Earlier beads?** Yes for gates, 5 and 59 deep;
   not for these crates.
 
@@ -557,9 +556,9 @@ are estimates, not measurements.
 - **Depends on:** G3. **Size:** L. **Serves:** GOAL-07. **Earlier beads?** Yes.
 
 ### G17 One architecture only
-- **Now:** nothing in this check ran on x86-64, although exact equality across both is promised.
+- **Now:** README's 117 commands print the same on x86-64 and aarch64, byte for byte (RC-04). No season has been compared.
 - **Target:** the same season gives the same exact outputs and digests on both.
-- **Plan:** RC-04 compares README's outputs; RC-28 compares a season and repeats the speed table. BD-061 inherits the cases.
+- **Plan:** RC-28 compares a season and repeats the speed table. BD-061 inherits the cases.
 - **Success:** as stated in the target. **Depends on:** a free x86-64 worker. **Size:** S. **Serves:** GOAL-13. **Earlier
   beads?** Yes, 21 deep.
 

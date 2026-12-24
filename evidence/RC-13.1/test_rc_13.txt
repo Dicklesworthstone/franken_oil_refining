@@ -1,0 +1,19 @@
+# command: cargo test -p xtask --test rc_13
+# revision: 8ef488b963435f80c1d232528a9015d499515fc6; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.65s
+     Running tests/rc_13.rs ($CARGO_TARGET_DIR/debug/build/xtask/dbe77db500840b67/out/rc_13-dbe77db500840b67)
+
+running 9 tests
+test a_closed_bead_is_a_warning_unless_the_commit_closes_it ... ok
+test a_commit_without_a_bead_or_a_reason_is_a_finding ... ok
+test a_crate_that_no_named_bead_lists_is_a_warning ... ok
+test a_log_that_does_not_read_is_refused ... ok
+test an_excuse_needs_its_reason ... ok
+test an_id_is_found_wherever_it_stands_and_nothing_else_is ... ok
+test an_unknown_id_is_a_finding_even_beside_a_known_one ... ok
+test lines_are_counted_by_the_phase_of_their_crate_and_split_between_beads ... ok
+test the_command_reads_a_repository_and_leaves_merges_out ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+# exit: 0

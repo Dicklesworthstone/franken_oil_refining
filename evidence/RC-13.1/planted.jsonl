@@ -1,0 +1,7 @@
+{"beads":["RC-99999"],"commit":"ab9efd766fa656147ba88d45ba9373d0304b8c8f","crates":[],"kind":"commit","lines":0,"lines_by_phase":{},"no_bead":null}
+{"beads":[],"commit":"e6894118402412ec47da7d2db57e6973f67355e4","crates":[],"kind":"commit","lines":0,"lines_by_phase":{},"no_bead":null}
+{"beads":[],"commit":"ef6b6b31554207b1776365c95b395091054edb64","crates":[],"kind":"commit","lines":0,"lines_by_phase":{},"no_bead":"planted by the end-to-end script"}
+{"beads":["RC-13.1"],"commit":"d9b9e6fda7d52a02d7f65e6f007b4e1a5ecb6169","crates":[],"kind":"commit","lines":0,"lines_by_phase":{},"no_bead":null}
+{"bead":"RC-13.1","kind":"bead","lines":0}
+{"bead":"RC-99999","kind":"bead","lines":0}
+{"commits":4,"findings":2,"kind":"summary","lines_are":"diagnostic, not allocation; a commit that names several beads counts for them in equal parts","lines_by_phase":{},"schema":"forl.commits.v1","unlinked":1,"warnings":0,"without_bd":4}

@@ -1,0 +1,2 @@
+lint commits: ab9efd766f "A commit for RC-99999" names RC-99999, which the tracker does not know
+lint commits: e689411840 "A commit that says nothing" names no bead and gives no reason (`no-bead: REASON`)

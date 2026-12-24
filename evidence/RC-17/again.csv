@@ -1,0 +1,70 @@
+id,commit,file,line,column,old,new,verdict,by,seconds
+balance-77,"4ade2d4, before its last test",crates/forl-balance/src/attributed_reaction.rs,126,25,0,1,caught,forl-balance: all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles,68
+balance-23,"4ade2d4, before its last test",crates/forl-balance/src/attributed_reaction.rs,75,46,101,102,caught,forl-balance: replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_are_zero,68
+balance-101,"4ade2d4, before its last test",crates/forl-balance/src/attributed_reaction/audit.rs,53,14,4,5,caught,forl-balance: all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles,68
+balance-53,"4ade2d4, before its last test",crates/forl-balance/src/closure.rs,138,52,||,&&,caught,forl-balance: a_stream_of_another_layout_edition_does_not_react,65
+balance-6,"4ade2d4, before its last test",crates/forl-balance/src/closure.rs,59,10,checked_add,checked_sub,caught,forl-balance: ash_that_stays_in_the_unit_is_a_gain_of_its_stock,68
+balance-45,"4ade2d4, before its last test",crates/forl-balance/src/reaction.rs,118,13,||,&&,caught,forl-balance: a_card_out_of_order_or_empty_is_refused_on_load,9
+balance-79,"4ade2d4, before its last test",crates/forl-balance/src/realizability.rs,109,33,>,>=,caught,forl-balance: a_proof_against_a_mixture_that_exists_is_refused,10
+balance-11,"4ade2d4, before its last test",crates/forl-balance/src/realizability.rs,149,56,||,&&,caught,forl-balance: a_negative_weight_on_a_bound_proves_nothing,6
+balance-94,"4ade2d4, before its last test",crates/forl-balance/src/realizability.rs,182,21,||,&&,caught,forl-balance: a_proof_against_a_mixture_that_exists_is_refused,24
+balance-56,"4ade2d4, before its last test",crates/forl-balance/src/realizability.rs,29,44,>=,>,caught,forl-balance: atoms_of_an_unknown_element_are_refused,10
+balance-65,"4ade2d4, before its last test",crates/forl-balance/src/realizability.rs,64,9,||,&&,caught,forl-balance: a_target_with_negative_atoms_or_a_species_twice_is_refused,10
+balance-34,"4ade2d4, before its last test",crates/forl-balance/src/realizability.rs,98,61,119,120,caught,forl-balance: bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_records,10
+balance-59,"4ade2d4, before its last test",crates/forl-balance/src/realizability/solve.rs,180,59,*,/,caught,forl-balance: bounds_pick_a_later_point_on_the_line_without_a_search,14
+balance-96,"4ade2d4, before its last test",crates/forl-balance/src/realizability/solve.rs,223,29,0,1,caught,forl-balance: the_solver_gives_the_shortest_proof_without_a_search,12
+balance-71,"4ade2d4, before its last test",crates/forl-balance/src/realizability/solve.rs,262,69,1,2,caught,forl-balance: the_solver_gives_the_shortest_proof_without_a_search,14
+balance-54,"4ade2d4, before its last test",crates/forl-balance/src/realizability/solve.rs,280,65,>,>=,caught,forl-balance: a_single_species_may_meet_its_bound_exactly,14
+balance-88,"4ade2d4, before its last test",crates/forl-balance/src/realizability/solve.rs,283,43,0,1,caught,forl-balance: the_solver_gives_the_shortest_proof_without_a_search,9
+balance-36,"4ade2d4, before its last test",crates/forl-balance/src/realizability/solve.rs,330,38,<=,<,caught,forl-balance: a_search_that_just_covers_every_point_is_a_proof,10
+balance-31,"4ade2d4, before its last test",crates/forl-balance/src/trace.rs,172,19,0,1,caught,forl-balance: calcium_chloride_hydrolysis_may_take_the_last_water,10
+balance-99,"4ade2d4, before its last test",crates/forl-balance/src/trace.rs,172,21,||,&&,caught,forl-balance: calcium_chloride_hydrolysis_may_take_the_last_water,10
+balance-85,"4ade2d4, before its last test",crates/forl-balance/src/trace.rs,78,40,1,2,caught,forl-balance: calcium_chloride_hydrolysis_may_take_the_last_water,14
+balance-9,"4ade2d4, before its last test",crates/forl-balance/src/trace.rs,80,40,2,3,caught,forl-balance: calcium_chloride_hydrolysis_may_take_the_last_water,14
+balance-4,"4ade2d4, before its last test",crates/forl-balance/src/trace.rs,82,48,8,9,caught,forl-balance: calcium_chloride_hydrolysis_may_take_the_last_water,14
+balance-57,"4ade2d4, before its last test",crates/forl-balance/src/trace.rs,82,61,2,3,caught,forl-balance: calcium_chloride_hydrolysis_may_take_the_last_water,11
+balance-97,"4ade2d4, before its last test",crates/forl-balance/src/unit_step.rs,120,21,2,3,caught,forl-balance: the_same_step_on_another_rung_has_another_receipt,10
+stream-102,"4ade2d4, before its last test",crates/forl-stream/src/blend/rule.rs,121,28,+=,-=,survived,,483
+stream-34,"4ade2d4, before its last test",crates/forl-stream/src/blend/rule.rs,52,60,0,1,caught,forl-balance forl-emissions forl-tankage forl-thermo-bridge: source_revision_model_domain_and_grade_changes_are_bound_into_evidence,31
+stream-54,"4ade2d4, before its last test",crates/forl-stream/src/inventory.rs,147,31,1,2,caught,forl-balance forl-emissions forl-tankage forl-thermo-bridge: all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles,46
+stream-3,"4ade2d4, before its last test",crates/forl-stream/src/inventory.rs,83,35,||,&&,caught,forl-stream: admission_rejects_oil_with_one_negative_account,9
+stream-75,"4ade2d4, before its last test",crates/forl-stream/src/lib.rs,83,46,1,2,caught,forl-stream: every_trace_account_holds_the_atoms_of_its_formula,9
+stream-42,"4ade2d4, before its last test",crates/forl-stream/src/lib.rs,83,51,8,9,caught,forl-stream: every_trace_account_holds_the_atoms_of_its_formula,8
+stream-82,"4ade2d4, before its last test",crates/forl-stream/src/origin.rs,230,26,||,&&,caught,forl-stream: a_history_that_could_not_have_been_is_refused,8
+stream-23,"4ade2d4, before its last test",crates/forl-stream/src/quality.rs,64,28,all,any,caught,forl-stream: one_limit_out_of_two_is_enough_to_fail,6
+stream-29,"4ade2d4, before its last test",crates/forl-stream/src/tbp.rs,147,40,||,&&,caught,forl-balance forl-emissions forl-tankage forl-thermo-bridge: a_cut_of_ash_alone_and_one_without_ash_are_refined_whole,37
+stream-46,"4ade2d4, before its last test",crates/forl-stream/src/transfer.rs,34,22,||,&&,caught,forl-stream: a_split_takes_only_shares_of_the_stock,5
+stream-31,"4ade2d4, before its last test",crates/forl-stream/src/transfer.rs,70,16,0,1,caught,forl-balance forl-emissions forl-tankage forl-thermo-bridge: all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles,43
+tankage-26,"4ade2d4, before its last test",crates/forl-tankage/src/characterized.rs,307,31,1,2,caught,forl-tankage: characterized_blends_keep_their_digests,34
+tankage-64,"4ade2d4, before its last test",crates/forl-tankage/src/characterized.rs,310,35,0,1,caught,forl-tankage: characterized_blends_keep_their_digests,17
+tankage-53,"4ade2d4, before its last test",crates/forl-tankage/src/compatibility.rs,58,36,0,1,caught,forl-tankage: untracked_or_truncated_contents_cannot_enter_the_screen,20
+tankage-27,"4ade2d4, before its last test",crates/forl-tankage/src/error.rs,76,49,902,903,caught,forl-tankage: every_tank_refusal_carries_its_registered_code,17
+tankage-32,"4ade2d4, before its last test",crates/forl-tankage/src/linefill.rs,317,55,102,103,caught,forl-tankage: every_linefill_refusal_carries_its_registered_code,36
+tankage-83,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/receive.rs,152,27,>,>=,caught,forl-tankage: an_interface_takes_every_cut_and_leaves_no_empty_lot,17
+tankage-44,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/receive.rs,160,61,>,>=,caught,forl-tankage: an_interface_takes_every_cut_and_leaves_no_empty_lot,25
+tankage-79,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,19,92,0,1,caught,forl-tankage: an_interface_takes_every_cut_and_leaves_no_empty_lot,39
+tankage-24,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,342,49,1,2,caught,forl-tankage: linefill_receipts_keep_their_digests,46
+tankage-76,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,47,25,0,1,caught,forl-tankage: linefill_receipts_keep_their_digests,37
+tankage-71,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,68,32,0,1,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,35
+tankage-35,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,69,13,||,&&,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,52
+tankage-46,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,71,13,||,&&,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,54
+tankage-2,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,72,13,||,&&,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,54
+tankage-23,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,73,13,||,&&,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,54
+tankage-82,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,75,13,||,&&,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,35
+tankage-29,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,75,36,64,65,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,46
+tankage-89,"4ade2d4, before its last test",crates/forl-tankage/src/linefill/state.rs,76,38,>,>=,caught,forl-tankage: a_line_without_room_or_beyond_the_catalog_limits_is_refused,46
+tankage-34,"4ade2d4, before its last test",crates/forl-tankage/src/model.rs,205,59,/,*,caught,forl-tankage: a_retention_rule_has_one_identity_however_it_is_written,31
+tankage-63,"4ade2d4, before its last test",crates/forl-tankage/src/model.rs,206,63,/,*,caught,forl-tankage: a_retention_rule_has_one_identity_however_it_is_written,31
+tankage-84,"4ade2d4, before its last test",crates/forl-tankage/src/model.rs,26,28,0,1,caught,forl-tankage: every_service_gives_a_tank_its_own_identity,31
+tankage-49,"4ade2d4, before its last test",crates/forl-tankage/src/model.rs,29,28,3,4,caught,forl-tankage: characterized_blends_keep_their_digests,31
+stream-102,aa8590a,crates/forl-stream/src/blend/rule.rs,121,28,+=,-=,caught,forl-balance forl-emissions forl-tankage forl-thermo-bridge: a_blend_of_many_stocks_does_not_collect_rounding_errors,52
+,aa8590a,crates/forl-stream/src/transfer.rs,251,17,0,1,caught,forl-stream: a_split_names_every_account_it_divides,23
+,aa8590a,crates/forl-stream/src/transfer.rs,76,20,-=,+=,caught,forl-stream: children_of_a_split_are_fresh,14
+balance-3,aa8590a,crates/forl-balance/src/attributed_reaction.rs,284,43,||,&&,survived,,654
+stream-85,aa8590a,crates/forl-stream/src/blend/grade.rs,67,52,0,1,caught,forl-balance forl-emissions forl-tankage forl-thermo-bridge: grades_have_inclusive_viscosity_bounds_and_refuse_the_adjacent_float,31
+stream-38,aa8590a,crates/forl-stream/src/blend/rule.rs,130,35,||,&&,survived,,406
+stream-80,aa8590a,crates/forl-stream/src/origin/split.rs,133,31,||,&&,survived,,466
+balance-3,aa8590a and the new assertion,crates/forl-balance/src/attributed_reaction.rs,284,43,||,&&,caught,card_identity_binds_coordinates_coefficients_and_layout_edition,
+stream-80,1abf224,crates/forl-stream/src/origin/split.rs,133,31,||,&&,caught,forl-stream: a_split_takes_only_shares_of_the_origins,
+tankage-36,1abf224,crates/forl-tankage/src/farm.rs,505,27,0,1,caught,forl-tankage: a_draw_of_one_femtogram_leaves_the_tank,
+tankage-55,1abf224,crates/forl-tankage/src/linefill/receive.rs,149,62,0,1,caught,forl-tankage: a_cut_that_leaves_one_femtogram_leaves_a_lot,

@@ -1,0 +1,23 @@
+# command: cargo test -p xtask --test rc_04
+# revision: 8ef488b963435f80c1d232528a9015d499515fc6; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 1.86s
+     Running tests/rc_04.rs ($CARGO_TARGET_DIR/debug/build/xtask/6fff200bc77c29b1/out/rc_04-6fff200bc77c29b1)
+
+running 13 tests
+test a_command_needs_a_recorded_output_with_its_lane_and_its_refusal ... ok
+test a_command_that_cannot_be_read_is_an_error ... ok
+test a_number_agrees_if_the_output_rounds_to_it ... ok
+test a_number_is_told_from_a_name ... ok
+test a_number_needs_its_row_and_a_row_its_number ... ok
+test a_wrong_digit_in_readme_and_in_the_table_is_found_too ... ok
+test a_wrong_digit_in_readme_is_found_at_its_line ... ok
+test an_expression_uses_what_the_commands_say_and_nothing_else ... ok
+test only_the_last_place_of_a_fraction_may_differ_between_machines ... ok
+test readme_agrees_with_the_recorded_outputs ... ok
+test readme_is_read_with_its_commands_inputs_and_numbers ... ok
+test the_command_records_compares_and_refuses ... ok
+test the_files_are_read_strictly ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.40s
+
+# exit: 0

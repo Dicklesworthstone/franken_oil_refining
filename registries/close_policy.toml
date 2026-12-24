@@ -376,6 +376,18 @@ tests = ["forl-world/rc_31_ceiling"]
 bead = "RC-19"
 tests = ["forl-world/rc_19_fuzz"]
 
+[[target_override]]
+bead = "RC-17"
+tests = ["forl-balance/bd_376_realizability"]
+
+[[target_override]]
+bead = "RC-04"
+tests = ["xtask/rc_04"]
+
+[[target_override]]
+bead = "RC-13.1"
+tests = ["xtask/rc_13"]
+
 # ---------------------------------------------------------------------------------------------------------------------
 # Closes made before the lint existed (closed_at < lint_epoch_utc). Each is re-verified by re-running its check:
 # - `commands` run in order, in the tree of the commit that last touched the record (the check as it was at the close),

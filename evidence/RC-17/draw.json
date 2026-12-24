@@ -1,0 +1,13 @@
+{
+ "commit": "a5259b07ebe0f03a4ddfcecfddec0cb47e9ba45e",
+ "tool_sha256": "d52131c7982d3d3606d3f7c79a0ffd41bdcf6aff12bb2f8d7fede2b1a980c05f",
+ "seed": 20261223,
+ "each": 100,
+ "rustc": "rustc 1.103.0-nightly (7e1da703d 2026-12-22)",
+ "places": {
+  "forl-balance": 632,
+  "forl-stream": 499,
+  "forl-tankage": 255
+ },
+ "draw_sha256": "22954b451c158402bcf4d49f826472d4547f74847f609cc16e1705b8de86d92d"
+}

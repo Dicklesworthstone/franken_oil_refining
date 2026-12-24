@@ -1,0 +1,225 @@
+{"beads":[],"commit":"63608f2d1616a3b67f1925447bd8e6d88d7a58f5","crates":["forl-opt"],"kind":"commit","lines":473,"lines_by_phase":{"M1":423,"outside the crates":50},"no_bead":null}
+{"beads":[],"commit":"e3db0dc271a189788bc21633def9647b0901dabf","crates":["forl-opt"],"kind":"commit","lines":704,"lines_by_phase":{"M1":621,"outside the crates":83},"no_bead":null}
+{"beads":[],"commit":"ad27c964e865478dc789337eb7172faede87acbc","crates":["forl-opt","forl-plan"],"kind":"commit","lines":580,"lines_by_phase":{"M1":509,"outside the crates":71},"no_bead":null}
+{"beads":[],"commit":"84885e1abd8487647e21536dfad6a8492bd6519c","crates":["forl-opt"],"kind":"commit","lines":669,"lines_by_phase":{"M1":573,"outside the crates":96},"no_bead":null}
+{"beads":[],"commit":"47a6caa4cd7c1a46db5f218927c8643d96fc92a3","crates":["forl-opt","forl-plan"],"kind":"commit","lines":180,"lines_by_phase":{"M1":180},"no_bead":null}
+{"beads":[],"commit":"550c3f2f14b4c3eb51fca70b788b76dbb4e9aa4c","crates":["forl-flowsheet","forl-unitops"],"kind":"commit","lines":1797,"lines_by_phase":{"M1":1758,"outside the crates":39},"no_bead":null}
+{"beads":[],"commit":"297613214a2d1dbec4ef18e794b5075f7930d9b4","crates":["forl-opt","forl-plan"],"kind":"commit","lines":770,"lines_by_phase":{"M1":736,"outside the crates":34},"no_bead":null}
+{"beads":[],"commit":"805b764d90070e59b6d5d3b453d5b3ab3d58a806","crates":["forl-flowsheet","forl-opt"],"kind":"commit","lines":248,"lines_by_phase":{"M1":218,"outside the crates":30},"no_bead":null}
+{"beads":[],"commit":"87ce204e5ca2d1fe48492de580ad73c59cae48d2","crates":["forl-opt"],"kind":"commit","lines":398,"lines_by_phase":{"M1":363,"outside the crates":35},"no_bead":null}
+{"beads":[],"commit":"f8eef6625e9b4c1862278519181d2ee155d127fe","crates":["forl-opt"],"kind":"commit","lines":498,"lines_by_phase":{"M1":431,"outside the crates":67},"no_bead":null}
+{"beads":[],"commit":"a2ce2ca30a4a1a70a382840eed2523f53ff2178a","crates":["forl-opt","forl-plan"],"kind":"commit","lines":382,"lines_by_phase":{"M1":382},"no_bead":null}
+{"beads":["BD-080","BD-081","BD-082","BD-083","BD-027"],"commit":"34e986f4c4d673d53fe97447088724a82c8e240c","crates":[],"kind":"commit","lines":10,"lines_by_phase":{"outside the crates":10},"no_bead":null}
+{"beads":[],"commit":"a87533f587e2751d1b52ade6d4b905a55f4d4e1e","crates":["forl-balance"],"kind":"commit","lines":48,"lines_by_phase":{"M0":48},"no_bead":null}
+{"beads":[],"commit":"8a0c2562b79a6298e1bf668b834c651712cbbed6","crates":["forl-balance"],"kind":"commit","lines":49,"lines_by_phase":{"M0":49},"no_bead":null}
+{"beads":[],"commit":"748504c11f31c9b46c7e8a0e498bad2d55337513","crates":["forl-flowsheet","forl-opt"],"kind":"commit","lines":186,"lines_by_phase":{"M1":110,"outside the crates":76},"no_bead":null}
+{"beads":[],"commit":"d3be1d0468c65626a3d5d8030d1f0b22dedc5af3","crates":["forl-opt","forl-plan"],"kind":"commit","lines":610,"lines_by_phase":{"M1":610},"no_bead":null}
+{"beads":[],"commit":"766fc939b7438829e736103aed77e06eb2f99c85","crates":["forl-opt","forl-plan"],"kind":"commit","lines":427,"lines_by_phase":{"M1":427},"no_bead":null}
+{"beads":[],"commit":"9cf4348e81d060f6cc1c5f0a99be071f34eacd88","crates":["forl-opt","forl-plan"],"kind":"commit","lines":689,"lines_by_phase":{"M1":689},"no_bead":null}
+{"beads":[],"commit":"c0bb9ec11ec59b265b4caa432ccd6aaf17d21415","crates":["forl-opt","forl-plan"],"kind":"commit","lines":396,"lines_by_phase":{"M1":396},"no_bead":null}
+{"beads":[],"commit":"600b4629f811cd7a7f98174deaf659ac2de5b250","crates":["forl-flowsheet","forl-opt"],"kind":"commit","lines":417,"lines_by_phase":{"M1":417},"no_bead":null}
+{"beads":[],"commit":"e7110e7991f8f4ae3d9acc07ec179b42440326e9","crates":["forl-opt","forl-plan"],"kind":"commit","lines":268,"lines_by_phase":{"M1":268},"no_bead":null}
+{"beads":[],"commit":"2e923787c6ee8abe7c1168f250acd2ff83349fed","crates":["forl-opt","forl-plan"],"kind":"commit","lines":432,"lines_by_phase":{"M1":431,"outside the crates":1},"no_bead":null}
+{"beads":[],"commit":"6584bc2677eff8cad67a778e09ab49d3f996f229","crates":["forl-claim"],"kind":"commit","lines":257,"lines_by_phase":{"M0":257},"no_bead":null}
+{"beads":[],"commit":"8b3f326abdcdfd37fa56ee472a03a8ba37a684cd","crates":["forl-flowsheet"],"kind":"commit","lines":257,"lines_by_phase":{"M1":257},"no_bead":null}
+{"beads":[],"commit":"59fee1f11ef86147db83e5462dd91e746511269e","crates":["forl-flowsheet"],"kind":"commit","lines":257,"lines_by_phase":{"M1":255,"outside the crates":2},"no_bead":null}
+{"beads":[],"commit":"a795e992f4849a96a7d42c7c1e41e2a876411271","crates":["forl-opt","forl-plan"],"kind":"commit","lines":364,"lines_by_phase":{"M1":364},"no_bead":null}
+{"beads":[],"commit":"90f98f565bbbe286bc7f5a9e84f8a9be60a6891d","crates":["forl-opt","forl-plan"],"kind":"commit","lines":689,"lines_by_phase":{"M1":689},"no_bead":null}
+{"beads":[],"commit":"119e1962f007ae129a3c0f2a54167c196512a308","crates":["forl-opt"],"kind":"commit","lines":438,"lines_by_phase":{"M1":438},"no_bead":null}
+{"beads":[],"commit":"2c94f37b631880d2c8673758a245fc46fd6732b8","crates":["forl-opt"],"kind":"commit","lines":382,"lines_by_phase":{"M1":382},"no_bead":null}
+{"beads":[],"commit":"2c14c29004ff6b53be8cdf50f201e4c3a0d9b3c7","crates":["forl-opt"],"kind":"commit","lines":450,"lines_by_phase":{"M1":441,"outside the crates":9},"no_bead":null}
+{"beads":[],"commit":"cec954c9a6cab13ef08e893ac049d2e2b9dee1e3","crates":["forl-plan"],"kind":"commit","lines":479,"lines_by_phase":{"M1":470,"outside the crates":9},"no_bead":null}
+{"beads":[],"commit":"872320b2f8da2239f7af3449a8c11b2bcf35ea9f","crates":["forl-flowsheet"],"kind":"commit","lines":555,"lines_by_phase":{"M1":517,"outside the crates":38},"no_bead":null}
+{"beads":[],"commit":"3deddd034a736f90bf036e7f240f63fb97eb7804","crates":["forl-flowsheet"],"kind":"commit","lines":431,"lines_by_phase":{"M1":431},"no_bead":null}
+{"beads":[],"commit":"9bd3367f776b1b8e4552ca406fd09c92bac5d948","crates":["forl-flowsheet"],"kind":"commit","lines":637,"lines_by_phase":{"M1":637},"no_bead":null}
+{"beads":[],"commit":"9ed133fbb2ffc513fb8d3183b73933d996a4959f","crates":["forl-flowsheet"],"kind":"commit","lines":298,"lines_by_phase":{"M1":298},"no_bead":null}
+{"beads":["BD-122"],"commit":"37d6a3ab452a93f96d17060fb39bffd34d61d8f0","crates":["forl-flowsheet"],"kind":"commit","lines":605,"lines_by_phase":{"M1":567,"outside the crates":38},"no_bead":null}
+{"beads":[],"commit":"7028cc199ebe63cf8d62e1cd0d599b0497f8db3f","crates":["forl-flowsheet"],"kind":"commit","lines":298,"lines_by_phase":{"M1":298},"no_bead":null}
+{"beads":[],"commit":"cf2807dac62fc5eb38747bdc69bb8bd51f691591","crates":["forl-flowsheet"],"kind":"commit","lines":391,"lines_by_phase":{"M1":391},"no_bead":null}
+{"beads":[],"commit":"b6b25b67ec861251b73c0e80a46228b7c4fd6d34","crates":["forl-flowsheet"],"kind":"commit","lines":538,"lines_by_phase":{"M1":538},"no_bead":null}
+{"beads":[],"commit":"0e611dda0a86785f2bcf44346bdb21573b45df5e","crates":["forl-unitops"],"kind":"commit","lines":422,"lines_by_phase":{"M1":422},"no_bead":null}
+{"beads":[],"commit":"f35d4d6a32ec8134b9dcb7a425c63ccb18623e48","crates":["forl-flowsheet"],"kind":"commit","lines":511,"lines_by_phase":{"M1":511},"no_bead":null}
+{"beads":[],"commit":"aec1a7dc3de0da7afad8bd999686b7314cc36b60","crates":["forl-flowsheet"],"kind":"commit","lines":367,"lines_by_phase":{"M1":364,"outside the crates":3},"no_bead":null}
+{"beads":[],"commit":"dcd333b853135d4254788dc254b2b43575fb6b15","crates":["forl-unitops"],"kind":"commit","lines":226,"lines_by_phase":{"M1":226},"no_bead":null}
+{"beads":[],"commit":"4c65e21364769ecbc29dae2d243a99baadf1f8c9","crates":["forl-flowsheet"],"kind":"commit","lines":363,"lines_by_phase":{"M1":347,"outside the crates":16},"no_bead":null}
+{"beads":[],"commit":"a159615250ff0f8413340e161a1e711acc2b3b75","crates":["forl-flowsheet"],"kind":"commit","lines":496,"lines_by_phase":{"M1":475,"outside the crates":21},"no_bead":null}
+{"beads":[],"commit":"4767e2ab4e3621606b1986505ea233fcbbc3fe5a","crates":["forl-flowsheet"],"kind":"commit","lines":581,"lines_by_phase":{"M1":581},"no_bead":null}
+{"beads":[],"commit":"64b0357c335cb1ccdfaed1b288f7c90407c82ff2","crates":["forl-flowsheet"],"kind":"commit","lines":646,"lines_by_phase":{"M1":622,"outside the crates":24},"no_bead":null}
+{"beads":[],"commit":"dbd63189ea08806713c6ad7bce51fefba7b49815","crates":["forl-flowsheet"],"kind":"commit","lines":538,"lines_by_phase":{"M1":488,"outside the crates":50},"no_bead":null}
+{"beads":[],"commit":"59456337340ef06f7b6062463cd7477deccbbed4","crates":["forl-unitops"],"kind":"commit","lines":514,"lines_by_phase":{"M1":514},"no_bead":null}
+{"beads":[],"commit":"4c0fe35163154a7b4600af455da9728eb28e7c62","crates":["forl-flowsheet","forl-unitops"],"kind":"commit","lines":186,"lines_by_phase":{"M1":186},"no_bead":null}
+{"beads":[],"commit":"180a79d27f330391bb06539fd519489281464bea","crates":["forl-flowsheet"],"kind":"commit","lines":402,"lines_by_phase":{"M1":402},"no_bead":null}
+{"beads":[],"commit":"6fcd0c98b86e5e6ddfca1dbbd01a568def4ebe75","crates":["forl-flowsheet","forl-unitops"],"kind":"commit","lines":406,"lines_by_phase":{"M1":406},"no_bead":null}
+{"beads":["BD-114"],"commit":"7818965b3604ebd51ceeb91dee0028df38035574","crates":["forl-unitops"],"kind":"commit","lines":483,"lines_by_phase":{"M1":483},"no_bead":null}
+{"beads":[],"commit":"5a72590023ef13220863231d8c2677bdae5d50bd","crates":["forl-flowsheet"],"kind":"commit","lines":626,"lines_by_phase":{"M1":626},"no_bead":null}
+{"beads":[],"commit":"3763a840023339a57b00ac5b346c8dddaa45bc3b","crates":["forl-unitops"],"kind":"commit","lines":696,"lines_by_phase":{"M1":696},"no_bead":null}
+{"beads":["BD-114"],"commit":"39a547cb1929e84e16c8bcaf499d7923167c8347","crates":["forl-unitops"],"kind":"commit","lines":743,"lines_by_phase":{"M1":743},"no_bead":null}
+{"beads":["BD-114"],"commit":"d77738fa69b55b15ea38a91e1a4ad249d41b555b","crates":["forl-unitops"],"kind":"commit","lines":373,"lines_by_phase":{"M1":373},"no_bead":null}
+{"beads":[],"commit":"8cdf185a3252ed54c69b1b621dcd9d0647cf805f","crates":["forl-unitops"],"kind":"commit","lines":1525,"lines_by_phase":{"M1":1525},"no_bead":null}
+{"beads":[],"commit":"624506c99ccf16d64e2d1cd9a261f61a3fd0431e","crates":["forl-unitops"],"kind":"commit","lines":903,"lines_by_phase":{"M1":903},"no_bead":null}
+{"beads":[],"commit":"943ca44ffd95f10c47190b6db92b161bd6d826c7","crates":["forl-world"],"kind":"commit","lines":804,"lines_by_phase":{"M1":764,"outside the crates":40},"no_bead":null}
+{"beads":["BD-344"],"commit":"f31b2836469e00904180927a1ed685e45ee38513","crates":["forl-world"],"kind":"commit","lines":971,"lines_by_phase":{"M1":971},"no_bead":null}
+{"beads":[],"commit":"66cd8ebdc221f435394dda8bb2fb182f4076b516","crates":["forl-unitops"],"kind":"commit","lines":255,"lines_by_phase":{"M1":255},"no_bead":null}
+{"beads":[],"commit":"d62b53187c546f36cad90001626cd1f8eb77e75b","crates":["forl-world"],"kind":"commit","lines":598,"lines_by_phase":{"M1":561,"outside the crates":37},"no_bead":null}
+{"beads":[],"commit":"db85052697e37b0df1959e6e38e2bf6ee70949de","crates":["forl-flowsheet","forl-unitops"],"kind":"commit","lines":1365,"lines_by_phase":{"M1":1365},"no_bead":null}
+{"beads":[],"commit":"c9807cafa0e28e25eb1a6383f2a024d18ff89773","crates":["forl-flowsheet","forl-unitops","forl-world"],"kind":"commit","lines":678,"lines_by_phase":{"M1":678},"no_bead":null}
+{"beads":[],"commit":"775657ffe5e8a53417cf692e9a6544ecc50a79c1","crates":["forl-world"],"kind":"commit","lines":1041,"lines_by_phase":{"M1":1041},"no_bead":null}
+{"beads":[],"commit":"47e097d123bba057839ff1c2742d7d0e58d96f6c","crates":["forl-world"],"kind":"commit","lines":1115,"lines_by_phase":{"M1":1115},"no_bead":null}
+{"beads":[],"commit":"8f1a04efb9b916dc96b1449898b8e1f9c9ec80f9","crates":["forl-world"],"kind":"commit","lines":548,"lines_by_phase":{"M1":548},"no_bead":null}
+{"beads":[],"commit":"4e395d80a61803875176122164cb8da600c50eb8","crates":["forl-gym-contract","forl-world"],"kind":"commit","lines":1325,"lines_by_phase":{"M1":1325},"no_bead":null}
+{"beads":[],"commit":"0c7328856bf7c3cb390d3f775a7ee238d5e43f97","crates":["forl-world"],"kind":"commit","lines":779,"lines_by_phase":{"M1":779},"no_bead":null}
+{"beads":[],"commit":"6e040589d46ab96e25f25dc9cf70b20db7148ef0","crates":["forl-world"],"kind":"commit","lines":1858,"lines_by_phase":{"M1":1858},"no_bead":null}
+{"beads":[],"commit":"663890ebe7c138c16fdf6701c24e3b3596e1d64a","crates":["forl-world"],"kind":"commit","lines":891,"lines_by_phase":{"M1":891},"no_bead":null}
+{"beads":[],"commit":"ec316b91e999341c0d29d7e5bbe990b3390789c0","crates":["forl-world"],"kind":"commit","lines":345,"lines_by_phase":{"M1":345},"no_bead":null}
+{"beads":[],"commit":"e95ea17b0b536ea970977bcbf5a2c44a5f641f58","crates":["forl-world"],"kind":"commit","lines":1277,"lines_by_phase":{"M1":1277},"no_bead":null}
+{"beads":[],"commit":"070d5beccb16fdb8f4bace4d46de25a3b5e750c0","crates":["forl-world"],"kind":"commit","lines":482,"lines_by_phase":{"M1":482},"no_bead":null}
+{"beads":[],"commit":"394b3ba622b0f5881683a0f45388bd2b293854c5","crates":["forl-world"],"kind":"commit","lines":666,"lines_by_phase":{"M1":666},"no_bead":null}
+{"beads":[],"commit":"ff2a1fa11e334c24043258e5d6a8ae4d80d33c8d","crates":[],"kind":"commit","lines":244,"lines_by_phase":{"outside the crates":244},"no_bead":null}
+{"beads":[],"commit":"72943ccd2b21df750a409ba2205f139a3f0ba241","crates":[],"kind":"commit","lines":274,"lines_by_phase":{"outside the crates":274},"no_bead":null}
+{"beads":[],"commit":"19c5a99844ee1301c4dc16236bc9917b0caddb1e","crates":[],"kind":"commit","lines":88,"lines_by_phase":{"outside the crates":88},"no_bead":null}
+{"beads":[],"commit":"8927285b5df68b04b74db6cbd91d636c72979a98","crates":[],"kind":"commit","lines":107,"lines_by_phase":{"outside the crates":107},"no_bead":null}
+{"beads":[],"commit":"8e4f6c45e45a464dc09969eceaaf900e80303118","crates":[],"kind":"commit","lines":263,"lines_by_phase":{"outside the crates":263},"no_bead":null}
+{"beads":[],"commit":"630afd5c2730d040c3263c631c4056ee1bbf5494","crates":[],"kind":"commit","lines":226,"lines_by_phase":{"outside the crates":226},"no_bead":null}
+{"beads":[],"commit":"43a2636eca21ff7b0bdd5eb759e486cf0132f16f","crates":[],"kind":"commit","lines":427,"lines_by_phase":{"outside the crates":427},"no_bead":null}
+{"beads":[],"commit":"920bcb3d083c7f597be9106dca2b236cf3e0d911","crates":[],"kind":"commit","lines":181,"lines_by_phase":{"outside the crates":181},"no_bead":null}
+{"beads":[],"commit":"d2e668fdc1388d27ff8ceeb98bb50def717bc079","crates":[],"kind":"commit","lines":229,"lines_by_phase":{"outside the crates":229},"no_bead":null}
+{"beads":[],"commit":"d51a9a79c7b46b4f7a7b982581255e91b5ad426a","crates":[],"kind":"commit","lines":62,"lines_by_phase":{"outside the crates":62},"no_bead":null}
+{"beads":[],"commit":"a0d4b42ec5a6e465160bf32296f87d4fe4cee570","crates":[],"kind":"commit","lines":304,"lines_by_phase":{"outside the crates":304},"no_bead":null}
+{"beads":[],"commit":"34a48f8125f4743a48436cc793cf337193f6eade","crates":[],"kind":"commit","lines":347,"lines_by_phase":{"outside the crates":347},"no_bead":null}
+{"beads":[],"commit":"872d11222da05faa4487d6979abde05c04184d55","crates":[],"kind":"commit","lines":205,"lines_by_phase":{"outside the crates":205},"no_bead":null}
+{"beads":[],"commit":"a4179d7a3915c84676836cadf2ecfb47d91193e2","crates":[],"kind":"commit","lines":1095,"lines_by_phase":{"outside the crates":1095},"no_bead":null}
+{"beads":[],"commit":"22eb8c819c61127891f5267406a6e022caefdf83","crates":[],"kind":"commit","lines":1315,"lines_by_phase":{"outside the crates":1315},"no_bead":null}
+{"beads":[],"commit":"be736c90201c5da874c7ef4ae71331e5c7dde85f","crates":[],"kind":"commit","lines":377,"lines_by_phase":{"outside the crates":377},"no_bead":null}
+{"beads":[],"commit":"5776f820be66ff4fa036452def791fad4721fdd4","crates":[],"kind":"commit","lines":288,"lines_by_phase":{"outside the crates":288},"no_bead":null}
+{"beads":[],"commit":"8b4381fbf8e43deaed85ae597584eb30da907c4d","crates":[],"kind":"commit","lines":337,"lines_by_phase":{"outside the crates":337},"no_bead":null}
+{"beads":[],"commit":"674ef119e0c9cc141baafcaf0cf5a86040f4edf0","crates":[],"kind":"commit","lines":996,"lines_by_phase":{"outside the crates":996},"no_bead":null}
+{"beads":[],"commit":"eb3771aa8d44c62fe44f2b7001bd46dc5ce7a65a","crates":[],"kind":"commit","lines":194,"lines_by_phase":{"outside the crates":194},"no_bead":null}
+{"beads":[],"commit":"e18c9e8deb28a60b40bd252e10667e33520d855e","crates":[],"kind":"commit","lines":73,"lines_by_phase":{"outside the crates":73},"no_bead":null}
+{"beads":[],"commit":"507990f3e8c987a1a591cbb25dd465ada460a255","crates":[],"kind":"commit","lines":165,"lines_by_phase":{"outside the crates":165},"no_bead":null}
+{"beads":[],"commit":"a1d8b980349f28b8b046fe5359ac739bbcbe1b1d","crates":[],"kind":"commit","lines":332,"lines_by_phase":{"outside the crates":332},"no_bead":null}
+{"beads":[],"commit":"d2efc961051448e38b85ba312a5adaee5a5a0d96","crates":[],"kind":"commit","lines":74,"lines_by_phase":{"outside the crates":74},"no_bead":null}
+{"beads":[],"commit":"77c2eee19c4b2c8cff9cde031830f056d645e2bb","crates":[],"kind":"commit","lines":120,"lines_by_phase":{"outside the crates":120},"no_bead":null}
+{"beads":[],"commit":"9522c728907c27b048792770437283fc9d9d724f","crates":[],"kind":"commit","lines":277,"lines_by_phase":{"outside the crates":277},"no_bead":null}
+{"beads":[],"commit":"bc3630ca69a990cd80de9050975f5e76959712e2","crates":[],"kind":"commit","lines":187,"lines_by_phase":{"outside the crates":187},"no_bead":null}
+{"beads":[],"commit":"5bc7cb56618e397252e1d83396799c3d454c8358","crates":[],"kind":"commit","lines":101,"lines_by_phase":{"outside the crates":101},"no_bead":null}
+{"beads":[],"commit":"bfae274f356f41824e1907fc5edfde302f710d37","crates":[],"kind":"commit","lines":214,"lines_by_phase":{"outside the crates":214},"no_bead":null}
+{"beads":[],"commit":"df759ac9c6fbf3e32762aa1be7d9e8c96a2781da","crates":[],"kind":"commit","lines":197,"lines_by_phase":{"outside the crates":197},"no_bead":null}
+{"beads":[],"commit":"a04143a2d11fbf4c17b00aa65157f13c2ef7685c","crates":[],"kind":"commit","lines":152,"lines_by_phase":{"outside the crates":152},"no_bead":null}
+{"beads":[],"commit":"7c001105a5d5e1306743dc4e9e664af11ebd173d","crates":[],"kind":"commit","lines":105,"lines_by_phase":{"outside the crates":105},"no_bead":null}
+{"beads":[],"commit":"bd6705c745e96685aab4c49eab86bf8ffdf6971e","crates":[],"kind":"commit","lines":106,"lines_by_phase":{"outside the crates":106},"no_bead":null}
+{"beads":[],"commit":"086085958444eec2efda1d6e0b3fd158e6d02cf3","crates":[],"kind":"commit","lines":140,"lines_by_phase":{"outside the crates":140},"no_bead":null}
+{"beads":[],"commit":"0f6001b93abd678800b7d28c1eb985cf9c05bf89","crates":[],"kind":"commit","lines":329,"lines_by_phase":{"outside the crates":329},"no_bead":null}
+{"beads":[],"commit":"0b313b43597202969b04b95da7715b21ad8f683c","crates":[],"kind":"commit","lines":143,"lines_by_phase":{"outside the crates":143},"no_bead":null}
+{"beads":[],"commit":"cb6a34a320e6b310833a19f4e2ab265170f15c30","crates":[],"kind":"commit","lines":352,"lines_by_phase":{"outside the crates":352},"no_bead":null}
+{"beads":[],"commit":"0b346b1649b77c42576fcc3d14d6002f0849630d","crates":[],"kind":"commit","lines":276,"lines_by_phase":{"outside the crates":276},"no_bead":null}
+{"beads":[],"commit":"7e12ab8d38c3d6d290edcc23ab08bc990eb29515","crates":[],"kind":"commit","lines":285,"lines_by_phase":{"outside the crates":285},"no_bead":null}
+{"beads":[],"commit":"f0777e8740643d9680415083afe7f6890eb4c1c6","crates":[],"kind":"commit","lines":637,"lines_by_phase":{"outside the crates":637},"no_bead":null}
+{"beads":[],"commit":"3f74ff5ac674a422351f2d65675a47b08f1d271f","crates":[],"kind":"commit","lines":759,"lines_by_phase":{"outside the crates":759},"no_bead":null}
+{"beads":[],"commit":"001b12c474c7bce00c90996d1d35743fa3e873df","crates":[],"kind":"commit","lines":768,"lines_by_phase":{"outside the crates":768},"no_bead":null}
+{"beads":[],"commit":"379237a6b2401cceadc1a46bd80888dd20c90763","crates":[],"kind":"commit","lines":224,"lines_by_phase":{"outside the crates":224},"no_bead":null}
+{"beads":[],"commit":"11b2774797729731c52bc680d8d6d3e85856b9b9","crates":[],"kind":"commit","lines":830,"lines_by_phase":{"outside the crates":830},"no_bead":null}
+{"beads":[],"commit":"8fefca796dbb0325df5fda85926b5b531555c077","crates":[],"kind":"commit","lines":146,"lines_by_phase":{"outside the crates":146},"no_bead":null}
+{"beads":[],"commit":"f896b91bacd04db02fe0b6ffc4ccf91f3fcc109d","crates":[],"kind":"commit","lines":521,"lines_by_phase":{"outside the crates":521},"no_bead":null}
+{"beads":[],"commit":"492767ea0d4dfb9dc47183b6097ce5e6439dae68","crates":[],"kind":"commit","lines":851,"lines_by_phase":{"outside the crates":851},"no_bead":null}
+{"beads":[],"commit":"211bce5d7d6f4d9e0fdc03b9b801087b3b7516e3","crates":[],"kind":"commit","lines":200,"lines_by_phase":{"outside the crates":200},"no_bead":null}
+{"beads":[],"commit":"9ab20dbb88028403b7e6cfc9e16590639910c118","crates":[],"kind":"commit","lines":121,"lines_by_phase":{"outside the crates":121},"no_bead":null}
+{"beads":[],"commit":"94310521762d819985da42b2c78222566df56d05","crates":[],"kind":"commit","lines":1147,"lines_by_phase":{"outside the crates":1147},"no_bead":null}
+{"beads":[],"commit":"fab9319ce0d197a8ad77fcbc8ea799265b841e9a","crates":[],"kind":"commit","lines":130,"lines_by_phase":{"outside the crates":130},"no_bead":null}
+{"beads":[],"commit":"1c90c19b9924316e16f2f4ebd86b71620e172fe7","crates":[],"kind":"commit","lines":238,"lines_by_phase":{"outside the crates":238},"no_bead":null}
+{"beads":[],"commit":"aa0d866dacb5c70aaa90ef2556675979886f80f9","crates":[],"kind":"commit","lines":95,"lines_by_phase":{"outside the crates":95},"no_bead":null}
+{"beads":[],"commit":"6f4ac82f7f4af8f66df375dae11b3795828ef9ff","crates":[],"kind":"commit","lines":115,"lines_by_phase":{"outside the crates":115},"no_bead":null}
+{"beads":[],"commit":"f2a77e504aff6b1486a4d892d8c0eaaad81acad1","crates":[],"kind":"commit","lines":167,"lines_by_phase":{"outside the crates":167},"no_bead":null}
+{"beads":[],"commit":"3142d75c022526c88e876e4ee3c431b2b432aa7e","crates":[],"kind":"commit","lines":86,"lines_by_phase":{"outside the crates":86},"no_bead":null}
+{"beads":[],"commit":"cd4a14a50caaa680ac068ad9e85d8f5ff42a7adf","crates":[],"kind":"commit","lines":165,"lines_by_phase":{"outside the crates":165},"no_bead":null}
+{"beads":[],"commit":"21760f3a4023d4b088385a4e2fdcdc35ebd705be","crates":[],"kind":"commit","lines":223,"lines_by_phase":{"outside the crates":223},"no_bead":null}
+{"beads":[],"commit":"0561ef65742fb3a150f06fd3dad7444feac31ebf","crates":[],"kind":"commit","lines":259,"lines_by_phase":{"outside the crates":259},"no_bead":null}
+{"beads":[],"commit":"b7cb14f481babf82338d9c5bb68080b731953b49","crates":[],"kind":"commit","lines":148,"lines_by_phase":{"outside the crates":148},"no_bead":null}
+{"beads":[],"commit":"55a8d80041dd5adbdd8f0d3a459cc03d66d027fb","crates":[],"kind":"commit","lines":299,"lines_by_phase":{"outside the crates":299},"no_bead":null}
+{"beads":[],"commit":"b8057548ae555fb4361e4a976d1f74a3afff9481","crates":[],"kind":"commit","lines":2971,"lines_by_phase":{"outside the crates":2971},"no_bead":null}
+{"beads":[],"commit":"d55485497e6d20796a53e615830381a6fe543f44","crates":[],"kind":"commit","lines":116,"lines_by_phase":{"outside the crates":116},"no_bead":null}
+{"beads":[],"commit":"83c5e55791ab5ec98aa5f9c18bfe3152a5c4fcec","crates":[],"kind":"commit","lines":95,"lines_by_phase":{"outside the crates":95},"no_bead":null}
+{"beads":[],"commit":"a72929e3b0286b6344ea72c490fbc3b7bd9415db","crates":[],"kind":"commit","lines":840,"lines_by_phase":{"outside the crates":840},"no_bead":null}
+{"beads":[],"commit":"d0de37c8fd32c7f328def172d1e2e6649f44de69","crates":[],"kind":"commit","lines":67,"lines_by_phase":{"outside the crates":67},"no_bead":null}
+{"beads":[],"commit":"79e0cf0f604d226f20ed1e82aaee12c62a2d5bb9","crates":[],"kind":"commit","lines":153,"lines_by_phase":{"outside the crates":153},"no_bead":null}
+{"beads":[],"commit":"89659cc69c90eb126b7d83a1ca58b2336b472234","crates":[],"kind":"commit","lines":234,"lines_by_phase":{"outside the crates":234},"no_bead":null}
+{"beads":[],"commit":"b404381998b2e03e9a02a4283e1798b7f533afd5","crates":[],"kind":"commit","lines":86,"lines_by_phase":{"outside the crates":86},"no_bead":null}
+{"beads":[],"commit":"dfe52f3c932ad278d202ee888bb130c2838bde0d","crates":[],"kind":"commit","lines":185,"lines_by_phase":{"outside the crates":185},"no_bead":null}
+{"beads":[],"commit":"c17b3a8fb9b3b67ba57214633ee7005eb069a942","crates":[],"kind":"commit","lines":144,"lines_by_phase":{"outside the crates":144},"no_bead":null}
+{"beads":[],"commit":"fa88d9654e4c2db641c1a311828c9ea612b37329","crates":[],"kind":"commit","lines":202,"lines_by_phase":{"outside the crates":202},"no_bead":null}
+{"beads":[],"commit":"4549be4168ee56513d6e75977f847ad7b9c49413","crates":[],"kind":"commit","lines":25,"lines_by_phase":{"outside the crates":25},"no_bead":null}
+{"beads":[],"commit":"51da36ac9eeaa3446aae6c7728aa3be6efed7c82","crates":[],"kind":"commit","lines":88,"lines_by_phase":{"outside the crates":88},"no_bead":null}
+{"beads":[],"commit":"bd50395123f551cbaea38ce70405e94fd3fdf57b","crates":[],"kind":"commit","lines":235,"lines_by_phase":{"outside the crates":235},"no_bead":null}
+{"beads":[],"commit":"c30fcee092ca23e205046e292564f15cd454a48c","crates":[],"kind":"commit","lines":25,"lines_by_phase":{"outside the crates":25},"no_bead":null}
+{"beads":[],"commit":"60afaedd03eebd2c875c30d43c5c2474cfab5ee9","crates":[],"kind":"commit","lines":31,"lines_by_phase":{"outside the crates":31},"no_bead":null}
+{"beads":[],"commit":"f659cbb8cc1c7fc2d903baffe8e530b7b6c2ba61","crates":[],"kind":"commit","lines":138,"lines_by_phase":{"outside the crates":138},"no_bead":null}
+{"beads":[],"commit":"2f2d4ccf39de30ddd12f4be5861740a3a26111c6","crates":[],"kind":"commit","lines":214,"lines_by_phase":{"outside the crates":214},"no_bead":null}
+{"beads":[],"commit":"d62f223974acb3d7c0e2013362c8341782954c16","crates":[],"kind":"commit","lines":539,"lines_by_phase":{"outside the crates":539},"no_bead":null}
+{"beads":[],"commit":"01943e2b73eb37ac84b1d122467e6d622a83ecaa","crates":[],"kind":"commit","lines":464,"lines_by_phase":{"outside the crates":464},"no_bead":null}
+{"beads":[],"commit":"63f627d624bd47658514fd5d20273479971c20c4","crates":[],"kind":"commit","lines":438,"lines_by_phase":{"outside the crates":438},"no_bead":null}
+{"beads":[],"commit":"942195ffdfc1d4f63f31b6aa9913ff9f2d599215","crates":[],"kind":"commit","lines":88,"lines_by_phase":{"outside the crates":88},"no_bead":null}
+{"beads":[],"commit":"653956165948ada64a860240594083a54fc6e9a9","crates":[],"kind":"commit","lines":131,"lines_by_phase":{"outside the crates":131},"no_bead":null}
+{"beads":[],"commit":"df1cd740e4c582628931e281fedf7014651865b7","crates":[],"kind":"commit","lines":149,"lines_by_phase":{"outside the crates":149},"no_bead":null}
+{"beads":[],"commit":"1c6197e2de0118e1f19b768bf0e1ce371d0a4e8f","crates":[],"kind":"commit","lines":1283,"lines_by_phase":{"outside the crates":1283},"no_bead":null}
+{"beads":[],"commit":"cfc17768de71b80bfbd4d7080479cbda0851be7d","crates":[],"kind":"commit","lines":4200,"lines_by_phase":{"outside the crates":4200},"no_bead":null}
+{"beads":[],"commit":"99f06daf169d05ff6c61b0c04d47aea202d27f31","crates":[],"kind":"commit","lines":555,"lines_by_phase":{"outside the crates":555},"no_bead":null}
+{"beads":[],"commit":"a377947f565a89683e76f3f6377fa9b1c4d27051","crates":[],"kind":"commit","lines":1367,"lines_by_phase":{"outside the crates":1367},"no_bead":null}
+{"beads":[],"commit":"aa5dcfda4127dbd78d8ff6fe7bb8174ad8486144","crates":[],"kind":"commit","lines":765,"lines_by_phase":{"outside the crates":765},"no_bead":null}
+{"beads":[],"commit":"d51179a2e9379565b9adadd5016ad4f322d9eac0","crates":[],"kind":"commit","lines":390,"lines_by_phase":{"outside the crates":390},"no_bead":null}
+{"beads":[],"commit":"d3ff0764b1bd717adbca6360b5a3ded6e45ba907","crates":[],"kind":"commit","lines":358,"lines_by_phase":{"outside the crates":358},"no_bead":null}
+{"beads":[],"commit":"482368aef45a5db13d12ed7f1570c8232397dcb0","crates":[],"kind":"commit","lines":53,"lines_by_phase":{"outside the crates":53},"no_bead":null}
+{"beads":[],"commit":"3b7c8a50d92886d8af0b3098be49c9eb16b5c1e4","crates":[],"kind":"commit","lines":456,"lines_by_phase":{"outside the crates":456},"no_bead":null}
+{"beads":[],"commit":"8d3faac93486b4e1f20c1b0be42160a53ab405fd","crates":[],"kind":"commit","lines":193,"lines_by_phase":{"outside the crates":193},"no_bead":null}
+{"beads":[],"commit":"8dc3a81d7d1e5b11999fd0af6041ead7f4e33ff1","crates":[],"kind":"commit","lines":83,"lines_by_phase":{"outside the crates":83},"no_bead":null}
+{"beads":[],"commit":"1471b46619f0cf3bbef344cc08d2b03db2754189","crates":[],"kind":"commit","lines":157,"lines_by_phase":{"outside the crates":157},"no_bead":null}
+{"beads":[],"commit":"7ecf0bc03dcdb410fa25ffdf9343c8cb4ad28a03","crates":["forl-flowsheet"],"kind":"commit","lines":722,"lines_by_phase":{"M1":690,"outside the crates":32},"no_bead":null}
+{"beads":[],"commit":"84e4bf9044fec8762914bf3175e68dcd6f3e04b5","crates":["forl-unitops"],"kind":"commit","lines":1155,"lines_by_phase":{"M1":1155},"no_bead":null}
+{"beads":[],"commit":"0c800d53fdd5e62f6a6865ee14297196ab7e90bc","crates":["forl-ingest"],"kind":"commit","lines":1516,"lines_by_phase":{"M0":1516},"no_bead":null}
+{"beads":[],"commit":"c47b6e63447aeb2d410bd0bcd5ec7c3a378f6bea","crates":["forl-unitops"],"kind":"commit","lines":1407,"lines_by_phase":{"M1":1407},"no_bead":null}
+{"beads":[],"commit":"4dc636507c1e4cbdcae0b319cb5bfeff6a59ef7e","crates":["forl-world"],"kind":"commit","lines":1066,"lines_by_phase":{"M1":1010,"outside the crates":56},"no_bead":null}
+{"beads":[],"commit":"0afab5d688443a65fdd69ed51ede12766ff8318e","crates":["forl-flowsheet","forl-unitops"],"kind":"commit","lines":849,"lines_by_phase":{"M1":849},"no_bead":null}
+{"beads":["BD-123.3"],"commit":"929f9abce2d1f17a3a81909b4d8529f471981b67","crates":["forl-tankage"],"kind":"commit","lines":1404,"lines_by_phase":{"M1":1404},"no_bead":null}
+{"beads":[],"commit":"e757c1c129c461b9a685f4aee8dc4cd41d93c427","crates":["forl-world"],"kind":"commit","lines":980,"lines_by_phase":{"M1":932,"outside the crates":48},"no_bead":null}
+{"beads":["BD-161"],"commit":"a818b1212373244bfeb50c8274bb2c5e38f17bf4","crates":["forl-world"],"kind":"commit","lines":2322,"lines_by_phase":{"M1":2322},"no_bead":null}
+{"beads":[],"commit":"5bf6f8ce29449db723c9ae14f5e47f80a5090cca","crates":["forl-balance","forl-unitops"],"kind":"commit","lines":465,"lines_by_phase":{"M0":415,"M1":50},"no_bead":null}
+{"beads":["BD-161"],"commit":"25e246eaddc5d74ff6d22fb6bd19bd16e9b820fc","crates":["forl-gym-contract"],"kind":"commit","lines":206,"lines_by_phase":{"M1":206},"no_bead":null}
+{"beads":[],"commit":"9c9d9b2be0b4083bfb520b756a93c23e0a8264e4","crates":["forl-ingest","forl-src","forl-store","forl-types"],"kind":"commit","lines":2738,"lines_by_phase":{"M0":2232,"WK0":506},"no_bead":null}
+{"beads":[],"commit":"6df25a6cbcc9f08abe524f17dd625d38133a1f08","crates":["forl-unitops"],"kind":"commit","lines":2106,"lines_by_phase":{"M1":2075,"outside the crates":31},"no_bead":null}
+{"beads":[],"commit":"edb81873bcffe8d26b407b1986fce1d3ac357e82","crates":["forl-world"],"kind":"commit","lines":834,"lines_by_phase":{"M1":797,"outside the crates":37},"no_bead":null}
+{"beads":["BD-149.2","BD-159.2"],"commit":"3582362e3ae2aaffa6717d9a4fda099a6ea06752","crates":["forl-world"],"kind":"commit","lines":1367,"lines_by_phase":{"M1":1367},"no_bead":null}
+{"beads":["BD-144","BD-149.2"],"commit":"0a950dec9f314c660f23a17cb1e80bafd6304028","crates":["forl-world"],"kind":"commit","lines":856,"lines_by_phase":{"M1":814,"outside the crates":42},"no_bead":null}
+{"beads":["BD-144"],"commit":"c49f3f30914b17cdc018c7ecf9fa47eae99ec132","crates":["forl-gym-contract","forl-observe"],"kind":"commit","lines":1675,"lines_by_phase":{"M1":1664,"outside the crates":11},"no_bead":null}
+{"beads":[],"commit":"42ac788e38b3db85672ec1b291ae4594937e06ec","crates":["forl-unitops"],"kind":"commit","lines":196,"lines_by_phase":{"M1":183,"outside the crates":13},"no_bead":null}
+{"beads":[],"commit":"dd053fbe01c3083654ab87b6ca8a4d2145bd52bb","crates":["forl-assay"],"kind":"commit","lines":101,"lines_by_phase":{"M1":101},"no_bead":null}
+{"beads":[],"commit":"9339fce9ff93ebf4f33bf18b685e41fa4633c2cc","crates":["forl-unitops"],"kind":"commit","lines":313,"lines_by_phase":{"M1":308,"outside the crates":5},"no_bead":null}
+{"beads":[],"commit":"3c35b7615c71d798330336228d46e8c03d002b15","crates":["forl-assay"],"kind":"commit","lines":385,"lines_by_phase":{"M1":385},"no_bead":null}
+{"beads":[],"commit":"d5defa9046d2b470f747996c05170756074c0455","crates":["forl-assay"],"kind":"commit","lines":283,"lines_by_phase":{"M1":283},"no_bead":null}
+{"beads":[],"commit":"bdfa3f9f8bda64497929b01118ce32172539bf13","crates":["forl-assay","forl-unitops"],"kind":"commit","lines":388,"lines_by_phase":{"M1":388},"no_bead":null}
+{"beads":[],"commit":"edfab554968c11492b6cff8cf232934f960cde6c","crates":["forl-assay"],"kind":"commit","lines":283,"lines_by_phase":{"M1":280,"outside the crates":3},"no_bead":null}
+{"beads":[],"commit":"9d8bbb5eb0b7050aa357c5ecf2341be7719015bb","crates":["forl-assay","forl-unitops"],"kind":"commit","lines":224,"lines_by_phase":{"M1":224},"no_bead":null}
+{"beads":[],"commit":"37ecce25b283560fbab7ba248e0f3476c38ed436","crates":["forl-tankage","forl-world"],"kind":"commit","lines":308,"lines_by_phase":{"M1":308},"no_bead":null}
+{"beads":[],"commit":"e0f3e5c216b118f9de8a404c783b93af5c2ac937","crates":["forl-unitops"],"kind":"commit","lines":358,"lines_by_phase":{"M1":346,"outside the crates":12},"no_bead":null}
+{"beads":[],"commit":"8724b1807822904b209934991513b50aeaea4b92","crates":["forl-assay","forl-tankage","forl-unitops"],"kind":"commit","lines":740,"lines_by_phase":{"M1":739,"outside the crates":1},"no_bead":null}
+{"beads":[],"commit":"618eef6470c97f839d2afb1f1dea3f5cc5f550a6","crates":["forl-assay"],"kind":"commit","lines":687,"lines_by_phase":{"M1":673,"outside the crates":14},"no_bead":null}
+{"beads":[],"commit":"12a32cb47860f8861eb489eb7959e2cdaf76b2ff","crates":["forl-world"],"kind":"commit","lines":211,"lines_by_phase":{"M1":202,"outside the crates":9},"no_bead":null}
+{"beads":[],"commit":"66581fb6eb67a6c618a11c07362d9cbca6ac3615","crates":["forl-flowsheet","forl-unitops"],"kind":"commit","lines":395,"lines_by_phase":{"M1":395},"no_bead":null}
+{"beads":["BD-083"],"commit":"5a6c25ba77399fd18e02693915be2a7d0adbc18e","crates":["forl-signer"],"kind":"commit","lines":3309,"lines_by_phase":{"M0":3130,"outside the crates":179},"no_bead":null}
+{"beads":["BD-140","BD-079"],"commit":"a850ad182a8e487bbf647799ce0e194ebf9b54f2","crates":[],"kind":"commit","lines":4,"lines_by_phase":{"outside the crates":4},"no_bead":null}
+{"beads":["BD-079","BD-080","BD-082"],"commit":"49e51732b86695a17df7ed2f1f8f0e70e50d41f9","crates":["forl-warrant"],"kind":"commit","lines":1014,"lines_by_phase":{"M0":1014},"no_bead":null}
+{"beads":["BD-140"],"commit":"f3edc24549003002a8d723427ca0477ea29404d7","crates":[],"kind":"commit","lines":211,"lines_by_phase":{"outside the crates":211},"no_bead":null}
+{"beads":["BD-140"],"commit":"9ce0a1e8a7cc8a33dd5f66c0dadb4e3da72d77eb","crates":["forl-gym-contract"],"kind":"commit","lines":3948,"lines_by_phase":{"M1":3655,"outside the crates":293},"no_bead":null}
+{"bead":"BD-027","kind":"bead","lines":2}
+{"bead":"BD-079","kind":"bead","lines":340}
+{"bead":"BD-080","kind":"bead","lines":340}
+{"bead":"BD-081","kind":"bead","lines":2}
+{"bead":"BD-082","kind":"bead","lines":340}
+{"bead":"BD-083","kind":"bead","lines":3311}
+{"bead":"BD-114","kind":"bead","lines":1599}
+{"bead":"BD-122","kind":"bead","lines":605}
+{"bead":"BD-123.3","kind":"bead","lines":1404}
+{"bead":"BD-140","kind":"bead","lines":4161}
+{"bead":"BD-144","kind":"bead","lines":2103}
+{"bead":"BD-149.2","kind":"bead","lines":1112}
+{"bead":"BD-159.2","kind":"bead","lines":683}
+{"bead":"BD-161","kind":"bead","lines":2528}
+{"bead":"BD-344","kind":"bead","lines":971}
+{"commits":209,"findings":192,"kind":"summary","lines_are":"diagnostic, not allocation; a commit that names several beads counts for them in equal parts","lines_by_phase":{"M0":8661,"M1":67541,"WK0":506,"outside the crates":38714},"schema":"forl.commits.v1","unlinked":192,"warnings":5,"without_bd":192}

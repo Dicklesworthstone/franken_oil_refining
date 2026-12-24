@@ -1,0 +1,27 @@
+# command: cargo test -p forl-balance --test bd_376_realizability
+# revision: 8ef488b963435f80c1d232528a9015d499515fc6; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+    Finished `test` profile [optimized] target(s) in 6.07s
+     Running tests/bd_376_realizability.rs ($CARGO_TARGET_DIR/debug/build/forl-balance/6449864b2c0e0366/out/bd_376_realizability-6449864b2c0e0366)
+
+running 16 tests
+test a_bound_that_is_just_met_excludes_nothing ... ok
+test a_negative_weight_on_a_bound_proves_nothing ... ok
+test a_proof_against_a_mixture_that_exists_is_refused ... ok
+test a_search_that_just_covers_every_point_is_a_proof ... ok
+test a_single_species_may_meet_its_bound_exactly ... ok
+test a_target_with_negative_atoms_or_a_species_twice_is_refused ... ok
+test a_third_element_excludes_a_mixture_that_two_elements_allow ... ok
+test atoms_of_an_unknown_element_are_refused ... ok
+test bounded_general_reconstruction_matches_exhaustive_counts_and_rejects_forged_records ... ok
+test bounds_pick_a_later_point_on_the_line_without_a_search ... ok
+test dependent_formulas_find_a_large_bounded_lattice_solution_without_box_search ... ok
+test realizability_requires_nonnegative_integral_species_and_exact_atom_totals ... ok
+test singleton_solver_certifies_huge_infeasible_targets_with_zero_search_budget ... ok
+test solver_reconstructs_large_hydrocarbons_and_generates_checkable_exclusions ... ok
+test subaccount_bound_can_rule_out_an_atom_balanced_composition ... ok
+test the_solver_gives_the_shortest_proof_without_a_search ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+# exit: 0

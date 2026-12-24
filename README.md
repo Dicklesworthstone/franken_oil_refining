@@ -124,9 +124,9 @@ git repository and is not included here.
 ## About the examples below
 
 The sections from here to "Running an atmospheric-column draw" show small synthetic cases, not real plants. On
-2026-12-23 all 117 example commands of this file were run at commit `2c32f50` on aarch64 macOS. 101 of them finish
-normally, and 16 end in the refusal that they are meant to show. The whole test suite passed at the same commit:
-2,732 tests, none failed. At that commit nothing was run on x86-64.
+2026-12-23 all 117 example commands of this file were run at commit `8ef488b`, on x86-64 Linux and on aarch64 macOS,
+and printed the same on both. 101 of them finish normally, and 16 end in the refusal that they are meant to show. The
+whole test suite passed at the same commit on x86-64: 3,037 tests, none failed.
 
 ## Choose hydrotreater severity under competing sulfur and nitrogen limits
 

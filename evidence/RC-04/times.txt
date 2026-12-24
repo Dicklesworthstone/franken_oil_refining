@@ -1,0 +1,10 @@
+# What scripts/e2e/rc_04_readme_examples.sh said last at 8ef488b963435f80c1d232528a9015d499515fc6, after its builds.
+x86_64-unknown-linux-gnu, 128 threads, load average about 130
+{"commands":117,"exit":0,"findings":0,"kind":"summary","numbers":336,"outputs_that_differ":0,"schema":"forl.readme_examples.v1"}
+all commands and numbers: 1 s
+a wrong digit in README is found: README.md:1460
+
+aarch64-apple-darwin, 10 cores
+{"commands":117,"exit":0,"findings":0,"kind":"summary","numbers":336,"outputs_that_differ":0,"schema":"forl.readme_examples.v1"}
+all commands and numbers: 7 s
+a wrong digit in README is found: README.md:1460

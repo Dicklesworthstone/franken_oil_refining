@@ -1,0 +1,18 @@
+crate,file,line,column,old,new,verdict,by,seconds
+forl-balance,crates/forl-balance/src/realizability/solve.rs,129,37,!=,==,caught,forl-balance: a_third_element_excludes_a_mixture_that_two_elements_allow,18
+forl-balance,crates/forl-balance/src/realizability/solve.rs,129,40,0,1,caught,forl-balance: a_third_element_excludes_a_mixture_that_two_elements_allow,15
+forl-balance,crates/forl-balance/src/realizability/solve.rs,186,24,<,<=,caught,forl-balance: a_bound_that_is_just_met_excludes_nothing,12
+forl-balance,crates/forl-balance/src/realizability/solve.rs,186,26,0,1,caught,forl-balance: a_bound_that_is_just_met_excludes_nothing,10
+forl-balance,crates/forl-balance/src/realizability/solve.rs,98,17,||,&&,no program,"error[E0618]: expected function, found `&&Vec<{integer}>`",6
+forl-balance,crates/forl-balance/src/realizability/solve.rs,98,25,0,1,caught,forl-balance: a_third_element_excludes_a_mixture_that_two_elements_allow,18
+forl-balance,crates/forl-balance/src/trace.rs,106,42,1,2,caught,forl-balance: ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride,10
+forl-balance,crates/forl-balance/src/trace.rs,106,45,3,4,caught,forl-balance: ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride,10
+forl-balance,crates/forl-balance/src/trace.rs,106,50,7,8,caught,forl-balance: ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride,10
+forl-balance,crates/forl-balance/src/trace.rs,106,53,1,2,caught,forl-balance: ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride,8
+forl-balance,crates/forl-balance/src/trace.rs,106,63,1,2,caught,forl-balance: ammonium_chloride_takes_one_ammonia_for_each_hydrogen_chloride,9
+forl-stream,crates/forl-stream/src/transfer.rs,251,17,0,1,survived,,541
+forl-stream,crates/forl-stream/src/transfer.rs,76,20,-=,+=,caught,forl-stream: children_of_a_split_are_fresh,7
+forl-stream,crates/forl-stream/src/transfer.rs,76,23,1000,1001,caught,forl-stream: children_of_a_split_are_fresh,7
+forl-tankage,crates/forl-tankage/src/availability.rs,20,35,1,2,caught,forl-world: large_plant_closes_and_makes_the_digests_on_record,581
+forl-tankage,crates/forl-tankage/src/farm.rs,589,35,0,1,caught,forl-world: large_plant_closes_and_makes_the_digests_on_record,578
+forl-tankage,crates/forl-tankage/src/model.rs,400,39,1,2,caught,forl-world: large_plant_closes_and_makes_the_digests_on_record,576
