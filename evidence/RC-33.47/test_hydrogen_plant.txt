@@ -1,0 +1,91 @@
+# command: cargo test -p forl-flowsheet --test hydrogen_plant
+# revision: df64634768d75cf2a6a76b930aa4b6b0f3e55137; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.49s
+     Running tests/hydrogen_plant.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/349b34e5b59aada9/out/hydrogen_plant-349b34e5b59aada9)
+
+running 5 tests
+test a_hot_bed_ends_where_frankensims_solver_does ... CO: 0.5796091227120604 at 1336.9589269287717 K, +8.7e-6
+CO2: 0.5203908772879395 at 1336.9589269287717 K, -7.7e-6
+H2: 0.9203908772879396 at 1336.9589269287717 K, +1.9e-5
+H2O: 1.5796091227120606 at 1336.9589269287717 K, +2.1e-6
+N2: 0.2 at 1336.9589269287717 K, +2.8e-5
+ok
+test the_beds_convert_what_netl_prints ... netl converted_percent: 98.4692 here, 98.4668 there
+netl steam_to_dry_gas: 0.2474 here, 0.2474 there
+verdict shift_converted 98.47
+verdict shift 1.27
+network converted_percent: 98.7078 here, 98.7076 there
+network steam_to_dry_gas: 0.5158 here, 0.5165 there
+ok
+test the_furnace_keeps_every_atom_and_joule ... ok
+test the_furnace_refuses_what_it_cannot_do ... ok
+test the_stack_is_nearer_to_detroit_than_netls ... number acid-2014-03-18 dry_flow 84084 71184.527 58050.708 71198.289
+number acid-2014-03-18 water 15.6 16.471 17.267 16.471
+number acid-2014-03-18 carbon_dioxide 17.8 18.391 20.701 18.389
+number acid-2015-03-17 dry_flow 77754 77540.732 63234.170 77555.724
+number acid-2015-03-17 water 16.6 16.930 17.751 16.930
+number acid-2015-03-17 carbon_dioxide 18.8 19.137 21.541 19.135
+number acid-2016-03-15 dry_flow 119000 103932.870 84756.857 103952.965
+number acid-2016-03-15 water 15.88 16.618 17.413 16.618
+number acid-2016-03-15 carbon_dioxide 18.2 18.497 20.821 18.496
+number acid-2017-03-15 dry_flow 117000 100238.404 81744.034 100257.784
+number acid-2017-03-15 water 15.02 16.687 17.499 16.687
+number acid-2017-03-15 carbon_dioxide 18.4 18.817 21.181 18.815
+number acid-2018-03-07 dry_flow 102000 100996.994 82362.661 101016.521
+number acid-2018-03-07 water 15.9 16.477 17.265 16.477
+number acid-2018-03-07 carbon_dioxide 17.7 18.284 20.581 18.282
+number acid-2019-03-06 dry_flow 115000 101541.028 82806.319 101560.660
+number acid-2019-03-06 water 14.1 16.769 17.592 16.769
+number acid-2019-03-06 carbon_dioxide 18.6 19.030 21.421 19.029
+number acid-2019-11-06 dry_flow 131000 100758.486 82168.159 100777.967
+number acid-2019-11-06 water 15.9 17.050 17.872 17.050
+number acid-2019-11-06 carbon_dioxide 18.8 19.244 21.661 19.242
+number acid-2021-09-08 dry_flow 118000 102006.388 83185.818 102026.110
+number acid-2021-09-08 water 14.68 16.898 17.652 16.898
+number acid-2021-09-08 carbon_dioxide 18.6 18.071 20.341 18.069
+number 2014-03-18 dry_flow 104000 93593.065 76324.785 93611.160
+number 2014-03-18 water 15.4 16.742 17.531 16.742
+number 2014-03-18 carbon_dioxide 17.9 18.497 20.821 18.496
+number 2015-03-17 dry_flow 85200 78824.666 64281.213 78839.906
+number 2015-03-17 water 15.3 17.000 17.824 17.000
+number 2015-03-17 carbon_dioxide 18.9 19.244 21.661 19.242
+number 2016-03-15 dry_flow 127000 104755.190 85427.456 104775.444
+number 2016-03-15 water 14.8 16.788 17.582 16.788
+number 2016-03-15 carbon_dioxide 18.2 18.604 20.941 18.602
+number 2017-03-15 dry_flow 127000 102506.690 83593.812 102526.509
+number 2017-03-15 water 14.7 16.391 17.197 16.391
+number 2017-03-15 carbon_dioxide 18 18.497 20.821 18.496
+number 2018-03-07 dry_flow 106000 98694.753 80485.193 98713.835
+number 2018-03-07 water 15.7 16.793 17.594 16.793
+number 2018-03-07 carbon_dioxide 18.2 18.711 21.061 18.709
+number 2019-03-06 dry_flow 111000 98628.077 80430.818 98647.146
+number 2019-03-06 water 14.7 16.692 17.512 16.692
+number 2019-03-06 carbon_dioxide 19 18.924 21.301 18.922
+number 2019-11-06 dry_flow 113000 105611.300 86125.610 105631.719
+number 2019-11-06 water 15.4 16.505 17.299 16.505
+number 2019-11-06 carbon_dioxide 17.7 18.391 20.701 18.389
+number 2020-10-07 dry_flow 107000 101845.872 83054.918 101865.563
+number 2020-10-07 water 15.9 16.873 17.648 16.873
+number 2020-10-07 carbon_dioxide 18.5 18.391 20.701 18.389
+number 2021-09-08 dry_flow 116000 103844.606 84684.877 103864.683
+number 2021-09-08 water 15 16.761 17.501 16.761
+number 2021-09-08 carbon_dioxide 17.7 17.751 19.981 17.749
+number 2023-07-19 dry_flow 101000 102800.512 83833.423 102820.387
+number 2023-07-19 water 21.1 17.264 18.014 17.264
+number 2023-07-19 carbon_dioxide 18.3 18.284 20.581 18.282
+verdict network 9.50
+verdict network:dry_flow 12.11
+verdict network:water 10.89
+verdict network:carbon_dioxide 2.39
+verdict netl 19.91
+verdict netl:dry_flow 27.32
+verdict netl:water 15.20
+verdict netl:carbon_dioxide 14.58
+verdict with_purge_gas 24.89
+verdict with_purge_gas:dry_flow 19.32
+verdict with_purge_gas:water 37.63
+verdict with_purge_gas:carbon_dioxide 8.29
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 59.65s
+

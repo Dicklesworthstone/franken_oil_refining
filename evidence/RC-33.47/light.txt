@@ -1,0 +1,9 @@
+# command: python3 scripts/plant/reformer_reference.py --light
+# revision: df64634768d75cf2a6a76b930aa4b6b0f3e55137
+net make in kmol/h, calculated / measured = ratio, factors 3.10, 1.11 and 1.47
+               methane                  ethane                   propane                  butanes                  pentanes                 
+arani-day-77   43.9 / 84.6 = 0.52       55.0 / 56.1 = 0.98       93.5 / 79.8 = 1.17       92.8 / 85.7 = 1.08       48.9 / 68.1 = 0.72
+arani-day-160  46.3 / 87.9 = 0.53       58.0 / 64.8 = 0.89       98.5 / 78.8 = 1.25       96.2 / 69.2 = 1.39       47.6 / 72.0 = 0.66
+arani-day-317  63.3 / 95.8 = 0.66       79.1 / 79.1 = 1.00       134.2 / 104.2 = 1.29     127.1 / 73.6 = 1.73      55.1 / 76.9 = 0.72
+pashikanti     84.1 / 88.8 = 0.95       100.6 / 114.9 = 0.88     160.7 / 176.6 = 0.91     127.3 / 186.5 = 0.68     56.1 / 83.8 = 0.67
+# exit: 0

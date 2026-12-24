@@ -1,0 +1,45 @@
+# command: scripts/e2e/rc_33_reformer_drum.sh OUT
+# revision: df64634768d75cf2a6a76b930aa4b6b0f3e55137; host: x86_64-unknown-linux-gnu
+1 second ok
+    102 numbers, at most 5.0e-07 from reformer_drum.tsv
+2 score  ok
+    recycle_gas drums            1.1911 mol in 100 (1.0)   0.5315 (0.20)  calculated/measured propane 1.117 isobutane 1.055 n-butane 0.919 isopentane 0.523 n-pentane 0.373
+    recycle_gas perfect          3.7123 mol in 100 (1.0)      inf (0.20)  calculated/measured propane 1.406 isobutane 1.735 n-butane 1.817 isopentane 0.000 n-pentane 0.000
+    rich_gas    drums            0.1575 mol in 100 (1.0)   0.4053 (0.20)  calculated/measured propane 1.095 isobutane 1.070 n-butane 0.981 isopentane 0.606 n-pentane 0.474
+    rich_gas    perfect          9.3323 mol in 100 (1.0)      inf (0.20)  calculated/measured propane 4.270 isobutane 8.732 n-butane 11.859 isopentane 0.000 n-pentane 0.000
+    rich_gas    no recontactor   6.6730 mol in 100 (1.0)   1.5726 (0.20)  calculated/measured propane 3.392 isobutane 5.310 n-butane 5.997 isopentane 5.138 n-pentane 4.405
+    rich gas 12.5792 t/h, 12.4 printed: +1.44% (5)
+3 state  ok
+4 networkok
+    RECONTACT1 takes -0.2109 MW of heat and work
+    RECONTACT2 takes -2.9074 MW of heat and work
+    STABILIZER: condenser 12.96 °C, reboiler 238.91 °C, 20.1377 MW into the unit
+    SPLITTER: condenser 99.33 °C, reboiler 177.01 °C, -9.7343 MW into the unit
+    both columns, 312 numbers: at most apart by moles 3.7e-11, K 2.9e-08, flows 4.1e-10, heat 2.5e-10
+    24 hours, 3072 numbers: at most 3.0e-11 of a stream's moles and 2.4e-10 of a step's heat apart
+5 test   ok
+    running 7 tests
+    verdict most_apart 5.0e-7
+    ok
+    test gas_and_liquid_are_in_balance ... ok
+    test nothing_is_lost ... ok
+    test one_phase_and_what_cannot_be ... ok
+    test the_pentanes_break_the_rule ... verdict recycle_gas_mol_in_100 1.1911
+    verdict recycle_gas_heavy_rms 0.5315
+    verdict recycle_gas_perfect_mol_in_100 3.7123
+    verdict rich_gas_mol_in_100 0.1575
+    verdict rich_gas_heavy_rms 0.4053
+    verdict rich_gas_perfect_mol_in_100 9.3323
+    verdict rich_gas_no_recontactor_mol_in_100 6.6730
+    verdict rich_gas_weight_ratio 1.0144
+    ok
+    test the_printed_recycle_gas_is_not_used ... ok
+    test what_is_heavier_than_pentane_fills_the_gap ... verdict recycle_gas_pentane_and_heavier_mol_percent 1.6616
+    verdict recycle_gas_lumped_mol_in_100 0.4509
+    verdict recycle_gas_lumped_heavy_rms 0.0727
+    verdict rich_gas_pentane_and_heavier_mol_percent 0.1652
+    verdict rich_gas_lumped_mol_in_100 0.1602
+    verdict rich_gas_lumped_heavy_rms 0.0591
+    ok
+    test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+# exit: 0

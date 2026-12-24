@@ -1,0 +1,6 @@
+RECONTACT1 takes -0.2109 MW of heat and work
+RECONTACT2 takes -2.9074 MW of heat and work
+STABILIZER: condenser 12.96 °C, reboiler 238.91 °C, 20.1377 MW into the unit
+SPLITTER: condenser 99.33 °C, reboiler 177.01 °C, -9.7343 MW into the unit
+both columns, 312 numbers: at most apart by moles 3.7e-11, K 2.9e-08, flows 4.1e-10, heat 2.5e-10
+24 hours, 3072 numbers: at most 3.0e-11 of a stream's moles and 2.4e-10 of a step's heat apart

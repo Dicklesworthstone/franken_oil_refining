@@ -1,0 +1,29 @@
+# command: scripts/e2e/rc_33_state.sh OUT
+# revision: df64634768d75cf2a6a76b930aa4b6b0f3e55137; host: x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 1.33s
+rows      ok      {'rows': 62760, 'quantities': 74}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 2615, 'empty_values': 31}
+origins   ok      {'figure': 100, 'invented': 894, 'none': 31, 'model': 1590}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 1560}
+streams   ok      {'streams': 44}
+elements  ok      {'balances': 2640}
+energy    ok      {'balances': 528}
+mass      ok      {'largest_relative_gap': 3.5275847456014547e-16}
+places    ok      {'ends': 144}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'elements', 'found': ['elements']}
+self-test ok      {'fault': 'energy', 'found': ['energy']}
+self-test ok      {'fault': 'mass', 'found': ['mass']}
+self-test ok      {'fault': 'places', 'found': ['places']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+digest    ok      {'blake3': '3dbfb665a95b3b3bd3dd532837e56d79351c29c4eb6a0bbaebd0d67dee726dd8', 'bytes': 5039687}
+# exit: 0
