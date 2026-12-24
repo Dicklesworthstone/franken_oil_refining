@@ -7,6 +7,7 @@ import { ACESFilmicToneMapping, CircleGeometry, DirectionalLight, InstancedMesh,
 import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
 import { reformer } from "./beds";
+import { crude } from "./trays";
 import { blower, compressor, cooler, FLAME_STEPS, furnace, spill, sulfur, type Build, type Shown } from "./builds";
 import { chip } from "./chip";
 import { Fade, frame as nextFrame, linked, loaded, pause, sliced } from "./fade";
@@ -26,6 +27,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
   flame: { build: furnace, shows: SHOWS.flame, slow: [0, 0, 0], flame: FLAME_STEPS, sets: "air", floor: -1.89, dim: 0.42 },
   cooler: { build: cooler, shows: SHOWS.cooler, slow: [0, 0, SLOW.cooler], flame: 0, sets: "steam", floor: -2.35 },
   sulfur: { build: sulfur, shows: SHOWS.sulfur, slow: [0, 0, 0], flame: 0, sets: "recovered", floor: 0 },
+  crude: { build: crude, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
 };
 
@@ -105,6 +107,10 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   const tags = [...stage.querySelectorAll<HTMLElement>("[data-of]")].map((el) => ({ el, text: el.querySelector("b")!, of: el.dataset.of as Name, at: new Vector3(...(JSON.parse(el.dataset.at!) as [number, number, number])), wide: 0, tall: 0, step: 0, dx: "", up: "" }));
   const loop = stage.querySelector<SVGElement>(".loop");
 
+  /** Some views go up and down with the slider. */
+  function ride() {
+    if (now.is.views[view]?.rides && now.shown?.level) want.at.y = now.shown.level();
+  }
   function aim(to: number, jump: boolean) {
     view = to;
     stage.classList.toggle("near", view > 0);
@@ -116,6 +122,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     want.pitch = v.pitch;
     want.far = v.far;
     want.at.set(...v.at);
+    ride();
     if (jump) {
       eye.yaw = v.yaw;
       eye.pitch = v.pitch;
@@ -240,7 +247,11 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     const { sets } = RUNS[asked.id];
     override(sets ? { [sets]: at } : {});
     // A machine that is still being built hears of it when it comes on.
-    if (now.is === asked) now.shown?.load?.((at - 0.05) / 0.95);
+    if (now.is === asked) {
+      now.shown?.load?.((at - 0.05) / 0.95);
+      ride();
+      if (calm) wake();
+    }
     if (calm) for (let i = 0; i < 6; i++) setTimeout(() => turn(performance.now()), i * 40);
   }
 

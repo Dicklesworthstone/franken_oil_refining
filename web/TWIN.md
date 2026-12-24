@@ -1,7 +1,7 @@
 # The 3D plant on the website: what it computes, from what, and how far it can be trusted
 
 This is the only description of the 3D scenes on franken-refining.com. It covers the sulfur complex, the machines in it, the
-air, light and weather round it, and the four reforming reactors that stand beside those machines (section 5). The models of
+air, light and weather round it, and the crude tower and the four reforming reactors beside those machines (section 5). The models of
 the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
 
 The page draws a sample plant, not any company's. Its size is that of the median US refinery that recovers sulfur, its feeds
@@ -126,12 +126,73 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The four reforming reactors
+## 5. The crude tower and the four reforming reactors
 
-The last tab of the machines section doesn't belong to the sulfur plant, and FrankenSim doesn't solve it. It shows a result of
-FORL's own refinery: the catalytic reformer of `crates/forl-flowsheet/examples/published_refinery.rs`. That model stands at
-level 3 in [`docs/twin.md`](../docs/twin.md). `bun run state FILE` cuts `data/reformer.json` from the state file that the
-example `plant_state` writes, and the page computes no chemistry.
+The last two tabs of the machines section don't belong to the sulfur plant, and FrankenSim doesn't solve them. They show
+results of FORL's own process models, each held against a unit that ran. Both models stand at level 3 in
+[`docs/twin.md`](../docs/twin.md).
+
+### The crude tower
+
+It is the "Crude column" of `docs/twin.md`, solved for a refinery's tower of 15,300 tonnes a day. [Radu, Bumbac and Lavric, UPB
+Scientific Bulletin, Series B, 84(1), 45 (2022)](https://scientificbulletin.upb.ro/static/pdfs/rezbf7_471927.pdf) describe
+it. `bun run state FILE` cuts `data/crude.json` from the state file that the example `crude_tower_state` of `forl-unitops`
+writes. The crude tower inside FORL's network of units is another model, which no plant has checked, and it isn't shown here.
+
+<!-- table:crude -->
+
+| Tray, from the top | FORL, °C | Refinery, °C | Vapor up, t/h | Oil down, t/h | Vapor, m/s | Froth, cm | Froth in the downcomer, cm |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 134 | 130 | 331 | 676 | 0.69 | 12 | 35 |
+| 2 | 145 | 140 | 495 | 726 | 0.95 | 17 | 43 |
+| 4 | 156 | 155 | 569 | 764 | 1.04 | 19 | 44 |
+| 12 | 194 | 199 | 671 | 783 | 1.11 | 21 | 44 |
+| 14 | 215 | 225 | 665 | 481 | 1.07 | 16 | 33 |
+| 20 | 247 | 249 | 677 | 479 | 1.04 | 16 | 32 |
+| 25 | 279 | 280 | 692 | 653 | 1.02 | 15 | 31 |
+| 42 | 349 | 329 | 15 | 326 | 0.05 | 8 | 34 |
+
+<!-- end:crude -->
+
+<!-- table:products -->
+
+| Product as it leaves | FORL, °C | Refinery, °C | t/h |
+| --- | ---: | ---: | ---: |
+| kerosene | 158 | 170 | 64 |
+| light diesel | 247 | 232 | 31 |
+| diesel | 269 | 260 | 73 |
+| gas oil | 313 | 307 | 21 |
+
+<!-- end:products -->
+
+- **Nothing was fitted to this tower.** Over these twelve temperatures the root of the mean square is 9 °C. The worst is the
+  lowest tray, 20 °C too hot. The authors print the trays' temperatures in a chart, from which they were read.
+- **Given to the model:** the crude's boiling curve, its flow and heat, the trays that the streams leave and enter, the flow of
+  each side product, the pressure at both ends, the condenser's temperature and the steam at the foot. The refinery didn't
+  measure the heat that the three rounds of oil take out, nor the strippers' steam. Both come from the authors' simulation.
+- **How much vapor and oil pass a tray was never measured.** FORL has 24 to 28% more vapor between the trays than the authors'
+  simulation, and froth, downcomers and speeds follow from FORL's.
+- **Chosen here,** because the paper doesn't print them: 7 m of diameter, 61 cm from tray to tray, 5 cm weirs and slots, the
+  width of the downcomers, the valves and how densely they stand, the strippers' height and width, and the speed in each pipe,
+  from which its bore follows.
+- **Froth** is as deep as the correlation of [Bennett, Agrawal and Cook (1983)](https://doi.org/10.1002/aic.690290313) makes
+  it for each tray's flows, densities and weir. In a downcomer the oil stands high enough to press against the tray's pressure
+  drop, the oil on the next deck and the squeeze through the slot, and half of what stands there is counted as gas. The
+  pressure drop itself is a straight line between the refinery's two pressures (level 0).
+- **The valves** are up where the vapor pushes harder than they weigh, and down elsewhere. They are down on the feed's tray and
+  the three under it, because the crude's own vapor joins above them. In the model the feed's tray sends that vapor up itself,
+  and the page's figure for that tray counts it.
+- **Speeds are real:** vapor between the trays, oil over a deck and down a downcomer, and the curve in which oil falls from a
+  weir. The number of wisps goes with the vapor's volume. The size of the bubbles and the shape of each wisp are drawn.
+- **Left out:** the refinery has a fourth stripper, for the light diesel. The paper's flowsheet shows no steam in it, so
+  neither the model nor the drawing has it, and that oil goes straight to its pump.
+- **Drawn as such towers are built, and not solved:** shell, wool, beams, the horn that the crude comes in through, pumps,
+  coolers, condensers, the drum, ladders and platforms.
+
+### The four reforming reactors
+
+They are those of the catalytic reformer in `crates/forl-flowsheet/examples/published_refinery.rs`. `bun run state FILE` cuts
+`data/reformer.json` from the state file that the example `plant_state` writes, and the page computes no chemistry.
 
 The unit is a continuous reformer in the Asia Pacific, described in [Pashikanti's thesis, Virginia Tech
 2011](https://hdl.handle.net/10919/77181).

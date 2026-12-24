@@ -20,6 +20,8 @@ export interface Shown {
   group: Group;
   /** Hears where the slider is, 0 to 1, if this machine takes its load from no physics. */
   load?(at: number): void;
+  /** The height that the slider points at, for a view that rides along with it [m]. */
+  level?(): number;
   pose(m: Moved, dt: number): void;
   read(m: Moved): (string | number)[];
 }

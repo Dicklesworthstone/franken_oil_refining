@@ -1,5 +1,7 @@
 /** The machines that stand open on the page: what each is, what it reads out, and where to look at it from. */
+import tower from "../data/crude.json";
 import train from "../data/reformer.json";
+import { deck, R, SIDE_R, SIDE_X, SIDES } from "./plant3d/column";
 import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
 import type { V3 } from "./plant3d/kit";
 
@@ -10,8 +12,10 @@ export interface View {
   yaw: number;
   pitch: number;
   far: number;
+  /** Goes up and down with the slider. */
+  rides?: boolean;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "reformer";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "reformer";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -37,6 +41,10 @@ const [firstBed, lastBed] = [train.beds[0]!, train.beds.at(-1)!];
 /** A point of reactor `i`: this far from its axis, this high, and at this angle round it. */
 const spot = (i: number, r: number, y: number, a = Math.PI / 2) => [RINGS[i]!.x + Math.cos(a) * r, y, Math.sin(a) * r].map((v) => Number(v.toFixed(2))) as [number, number, number];
 const middle = (i: number) => (RINGS[i]!.bottom + RINGS[i]!.top) / 2;
+const trayCelsius = tower.trays.map((t) => Math.round(t.kelvin - 273.15));
+/** How far FORL is from each of the refinery's thermometers on average [K]. */
+const gauges = [...tower.trays, ...tower.products].flatMap((t) => ("measured" in t && t.measured ? [t.kelvin - t.measured] : []));
+export const missed = gauges.reduce((sum, d) => sum + Math.abs(d), 0) / gauges.length;
 
 export const exhibits: Exhibit[] = [
   {
@@ -123,6 +131,34 @@ export const exhibits: Exhibit[] = [
     ],
     parts: [["Head pulley", [0, 6.0, 0.4]], ["Troughed belt", [-4.6, 5.0, 0.3]], ["Loose lumps", [1.4, 3.6, 1.0]]],
     solved: "Contact, friction and spin for up to 460 lumps in motion, against the 9,700 that already lie there",
+  },
+  {
+    id: "crude",
+    tag: "C-101",
+    name: "Crude tower",
+    heading: "Forty-two trays sort a crude oil by boiling point",
+    says: `Every barrel starts here. Crude at ${Math.round(tower.feed.kelvin - 273.15)} °C flashes in near the foot. Its vapor climbs from tray to tray through a layer of froth and leaves its heaviest part behind on each, so gasoline comes off the top, kerosene and diesel from the sides, and what never boiled from the bottom. A refinery that runs ${Math.round((tower.feed.flow * 86.4) / 100) / 10} thousand tonnes a day has published what its thermometers read. FORL’s own temperatures are ${Math.round(missed)} °C from those ${gauges.length} readings on average, and nothing in the model was fitted to them.`,
+    load: { label: "The tray you look at", low: "Top", high: "Bottom", at: 0.3 },
+    reads: [["Tray", ""], ["FORL", "°C"], ["Refinery", "°C"], ["Vapor up", "t/h"], ["Oil down", "t/h"]],
+    pace: `Oil and vapor at real speed. Violet ${Math.min(...trayCelsius)} °C, cream ${Math.max(...trayCelsius)} °C`,
+    slim: 0.9,
+    views: [
+      { name: "Whole tower", at: [-1.2, 21.4, 0], yaw: 0.12, pitch: 0.03, far: 92 },
+      { name: "One tray", at: [-1.55, 0, 0], yaw: 0.16, pitch: 0.1, far: 4.4, rides: true },
+      { name: "Across the tower", at: [0, 0, 0], yaw: -0.08, pitch: 0.09, far: 15, rides: true },
+      { name: "Side strippers", at: [SIDE_X - 1.2, (SIDES[0]!.top + SIDES.at(-1)!.foot) / 2, 0], yaw: -0.2, pitch: 0.05, far: 42 },
+    ],
+    parts: [
+      ["Gasoline and gas", [-(R + 1.9), 36.5, -3.4]],
+      ["Kerosene", [SIDE_X + SIDE_R, SIDES[0]!.foot + 0.6, 0]],
+      ["Light diesel", [Number((R * 0.8).toFixed(2)), Number((deck(tower.products.find((p) => p.name === "light_diesel")!.tray!) - 0.3).toFixed(2)), -2.1]],
+      ["Diesel", [SIDE_X + SIDE_R, SIDES[1]!.foot + 0.6, 0]],
+      ["Gas oil", [SIDE_X + SIDE_R, SIDES[2]!.foot + 0.6, 0]],
+      ["Hot crude", [-R, Number((deck(tower.feed.tray) + 1.5).toFixed(2)), 0]],
+      ["Residue", [0, 7.2, 0]],
+      ["Condensers", [-12.2, 12.4, -3]],
+    ],
+    solved: "Mass and heat balanced on every tray for 41 slices of the crude, with published vapor pressures and heats. Froth and downcomers follow from those flows",
   },
   {
     id: "reformer",

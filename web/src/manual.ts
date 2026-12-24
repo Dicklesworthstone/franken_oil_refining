@@ -6,7 +6,9 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { group } from "./format";
 import { hourAt, says, when } from "./hours";
+import crude from "../data/crude.json";
 import reformer from "../data/reformer.json";
+import { WET } from "./plant3d/column";
 import { RINGS } from "./plant3d/reactor";
 import { balanceAt, checks, inputs, landmarks, sources, year } from "./twin";
 
@@ -33,6 +35,18 @@ const tables: Record<string, () => string> = {
         return [name.replace("’", "'"), when(h), says(h), group(Math.round(b[1]!)), group(Math.round(b[3]!)), (b[9]! / 1e6).toFixed(1), b[12]!.toFixed(1), (b[16]! * 3.6).toFixed(1)];
       }),
       [3, 4, 5, 6, 7],
+    ),
+  crude: () =>
+    table(
+      ["Tray, from the top", "FORL, °C", "Refinery, °C", "Vapor up, t/h", "Oil down, t/h", "Vapor, m/s", "Froth, cm", "Froth in the downcomer, cm"],
+      crude.trays.flatMap((t, i) => ("measured" in t && t.measured ? [[String(i + 1), (t.kelvin - 273.15).toFixed(0), (t.measured - 273.15).toFixed(0), ((t.vapor + t.steam) * 3.6).toFixed(0), (t.liquid * 3.6).toFixed(0), WET[i]!.vapor.toFixed(2), (WET[i]!.froth * 100).toFixed(0), (WET[i]!.backed * 100).toFixed(0)]] : [])),
+      [0, 1, 2, 3, 4, 5, 6, 7],
+    ),
+  products: () =>
+    table(
+      ["Product as it leaves", "FORL, °C", "Refinery, °C", "t/h"],
+      crude.products.flatMap((p) => ("measured" in p && p.measured ? [[p.name.replace("_", " "), (p.kelvin - 273.15).toFixed(0), (p.measured - 273.15).toFixed(0), (p.flow * 3.6).toFixed(0)]] : [])),
+      [1, 2, 3],
     ),
   reformer: () =>
     table(

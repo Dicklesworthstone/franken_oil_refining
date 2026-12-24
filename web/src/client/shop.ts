@@ -1,7 +1,7 @@
 /** The plant's own worker: it draws up the 3D models, and it runs the machines' physics. */
 import init, { black_body, fan_blade, gear_facts, furnace_size, gear_outline, guide_facts, Plant, first_hour, sky_of, wet_slab } from "../../motion/dist/forl_web_motion.js";
 import { Kit } from "../plant3d/kit";
-import { blower, compressor, cooler, furnace, reactors, stockpile, type Machine } from "../plant3d/machines";
+import { blower, compressor, cooler, crudeTower, furnace, reactors, stockpile, type Machine } from "../plant3d/machines";
 import { draft, places, rooted } from "./draft";
 import type { Hour } from "../hours";
 import { SHOWS, type Drawn, type Facts, type Moved, type Order, type Weathered } from "./motion";
@@ -103,7 +103,7 @@ async function answer(order: Order): Promise<unknown> {
 }
 /** Cuts the parts of one machine, to the dimensions that the physics works with. */
 function drawn(name: string, detail: number, known: Facts): Drawn {
-  const m: Machine = { compressor, blower: blower(known), flame: furnace, cooler: cooler(known), sulfur: stockpile, reformer: reactors }[name]!;
+  const m: Machine = { compressor, blower: blower(known), flame: furnace, cooler: cooler(known), sulfur: stockpile, crude: crudeTower, reformer: reactors }[name]!;
   const shape = (work: (k: Kit) => void) => {
     const k = new Kit(detail);
     work(k);

@@ -1,9 +1,11 @@
 /**
- * Reads the state of FORL's refinery, the text file that the example `plant_state` of `forl-flowsheet` writes, and keeps
- * what the page draws of it: the four beds of the catalytic reformer. `bun run state FILE` writes `data/reformer.json`.
+ * Reads a state of FORL's plant and keeps what the page draws of it. Two of FORL's examples write such text files, and
+ * `bun run state FILE` tells them apart. `plant_state` of `forl-flowsheet` has the four beds of the catalytic reformer,
+ * which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude tower (`crude.ts`).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { crude } from "./crude";
 
 export interface Row {
   time: number;
@@ -120,7 +122,14 @@ if (import.meta.main) {
   const root = resolve(import.meta.dir, "..");
   const file = process.argv[2];
   if (!file) throw Error("usage: bun run state FILE");
-  const train = reformer(read(readFileSync(file, "utf8")), readFileSync(join(root, "../tests/fixtures/plant/figures.tsv"), "utf8"));
-  writeFileSync(join(root, "data/reformer.json"), JSON.stringify(train, null, 1) + "\n");
-  console.log(train.beds.map((b) => `${b.catalyst} kg: ${(b.places[0]!.kelvin - b.places.at(-1)!.kelvin).toFixed(1)} K computed, ${b.measured} K measured, ${b.places.at(-1)!.seconds.toFixed(1)} s`).join("\n"));
+  const state = read(readFileSync(file, "utf8"));
+  if (state.head.get("column")?.some((l) => l[0] === "CDU/tray")) {
+    const tower = crude(state);
+    writeFileSync(join(root, "data/crude.json"), JSON.stringify(tower, null, 1) + "\n");
+    console.log(tower.trays.flatMap((t, i) => (t.measured ? [`tray ${i + 1}: ${(t.kelvin - 273.15).toFixed(1)} °C computed, ${(t.measured - 273.15).toFixed(0)} °C measured`] : [])).join("\n"));
+  } else {
+    const train = reformer(state, readFileSync(join(root, "../tests/fixtures/plant/figures.tsv"), "utf8"));
+    writeFileSync(join(root, "data/reformer.json"), JSON.stringify(train, null, 1) + "\n");
+    console.log(train.beds.map((b) => `${b.catalyst} kg: ${(b.places[0]!.kelvin - b.places.at(-1)!.kelvin).toFixed(1)} K computed, ${b.measured} K measured, ${b.places.at(-1)!.seconds.toFixed(1)} s`).join("\n"));
+  }
 }

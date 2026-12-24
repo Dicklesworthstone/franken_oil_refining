@@ -1,5 +1,5 @@
 /**
- * Machines of this plant, opened up, and the reformer's reactors. Every dimension that the physics uses is the one drawn: crank, rod, bore and
+ * Machines of this plant, opened up, a crude tower and the reformer's reactors. Every dimension that the physics uses is the one drawn: crank, rod, bore and
  * stroke from `motion/src/compressor.rs`, tooth flanks from `fs-machine` by way of `gear_outline`, blade sections from
  * the solver's own stations, and the furnace's walls from the flame's lattice.
  *
@@ -17,6 +17,7 @@ export { COMP, compressor, running, VALVE } from "./compressor";
 export { BLOW, blower, PUSH, VANES } from "./blower";
 export { FIRE, furnace } from "./furnace";
 export { reactors } from "./reactor";
+export { crudeTower } from "./column";
 export { cooler, DRIVE, meshed, timing, TOOTH } from "./cooler";
 
 /** How much of the sulfur belt the close-up shows [m]. */
