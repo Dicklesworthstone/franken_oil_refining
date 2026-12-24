@@ -1,0 +1,120 @@
+{"ts": "2026-12-24T04:25:55+00:00", "step": 1, "check": "second", "ok": true, "seconds": 1.3}
+{"ts": "2026-12-24T04:25:56+00:00", "step": 2, "check": "score", "ok": true, "seconds": 1.2}
+{"ts": "2026-12-24T04:25:57+00:00", "step": 3, "check": "test", "ok": true, "seconds": 1.0}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_hydrogen", "printed": 86.72, "forl": 86.615296, "second": 86.615296, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_methane", "printed": 2.61, "forl": 2.382698, "second": 2.382698, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_ethane", "printed": 2.86, "forl": 2.881179, "second": 2.881179, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_propane", "printed": 3.33, "forl": 3.698212, "second": 3.698212, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_isobutane", "printed": 1.56, "forl": 1.631556, "second": 1.631556, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_n-butane", "printed": 1.24, "forl": 1.129454, "second": 1.129454, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_isopentane", "printed": 1.08, "forl": 0.560216, "second": 0.560216, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_n-pentane", "printed": 0.59, "forl": 0.218297, "second": 0.218297, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_cyclopentane", "printed": null, "forl": 0.021016, "second": 0.021016, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_2-methylpentane", "printed": null, "forl": 0.188354, "second": 0.188354, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_n-hexane", "printed": null, "forl": 0.138307, "second": 0.138307, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_benzene", "printed": null, "forl": 0.217387, "second": 0.217387, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_2-methylhexane", "printed": null, "forl": 0.049971, "second": 0.049971, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_n-heptane", "printed": null, "forl": 0.034604, "second": 0.034604, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_methylcyclohexane", "printed": null, "forl": 0.018315, "second": 0.018315, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_toluene", "printed": null, "forl": 0.150416, "second": 0.150416, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_2-methylheptane", "printed": null, "forl": 0.003184, "second": 0.003184, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_n-octane", "printed": null, "forl": 0.002131, "second": 0.002131, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_ethylbenzene", "printed": null, "forl": 0.007684, "second": 0.007684, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_p-xylene", "printed": null, "forl": 0.010186, "second": 0.010186, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_m-xylene", "printed": null, "forl": 0.02119, "second": 0.02119, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_o-xylene", "printed": null, "forl": 0.010255, "second": 0.010255, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_1,2,4-trimethylbenzene", "printed": null, "forl": 0.009095, "second": 0.009095, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_1,2,4,5-tetramethylbenzene", "printed": null, "forl": 0.000998, "second": 0.000998, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "recycle_gas_rate", "printed": null, "forl": 47.951527, "second": 47.951527, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_hydrogen", "printed": 94.06, "forl": 93.95347, "second": 93.95347, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_methane", "printed": 2.4, "forl": 2.35022, "second": 2.35022, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_ethane", "printed": 1.78, "forl": 1.810291, "second": 1.810291, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_propane", "printed": 1.1, "forl": 1.203181, "second": 1.203181, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_isobutane", "printed": 0.31, "forl": 0.331494, "second": 0.331494, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_n-butane", "printed": 0.19, "forl": 0.186159, "second": 0.186159, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_isopentane", "printed": 0.11, "forl": 0.066614, "second": 0.066614, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_n-pentane", "printed": 0.05, "forl": 0.023679, "second": 0.023679, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_cyclopentane", "printed": null, "forl": 0.002014, "second": 0.002014, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_2-methylpentane", "printed": null, "forl": 0.017724, "second": 0.017724, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_n-hexane", "printed": null, "forl": 0.012321, "second": 0.012321, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_benzene", "printed": null, "forl": 0.018077, "second": 0.018077, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_2-methylhexane", "printed": null, "forl": 0.004217, "second": 0.004217, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_n-heptane", "printed": null, "forl": 0.002813, "second": 0.002813, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_methylcyclohexane", "printed": null, "forl": 0.00151, "second": 0.00151, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_toluene", "printed": null, "forl": 0.011552, "second": 0.011552, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_2-methylheptane", "printed": null, "forl": 0.000253, "second": 0.000253, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_n-octane", "printed": null, "forl": 0.000164, "second": 0.000164, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_ethylbenzene", "printed": null, "forl": 0.000564, "second": 0.000564, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_p-xylene", "printed": null, "forl": 0.00074, "second": 0.00074, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_m-xylene", "printed": null, "forl": 0.001529, "second": 0.001529, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_o-xylene", "printed": null, "forl": 0.000736, "second": 0.000736, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_1,2,4-trimethylbenzene", "printed": null, "forl": 0.000614, "second": 0.000614, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_1,2,4,5-tetramethylbenzene", "printed": null, "forl": 6.4e-05, "second": 6.4e-05, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "rich_gas_rate", "printed": 12.4, "forl": 12.579156, "second": 12.579156, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_hydrogen", "printed": null, "forl": 0.496641, "second": 0.496641, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_methane", "printed": null, "forl": 0.078831, "second": 0.078831, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_ethane", "printed": null, "forl": 0.579114, "second": 0.579114, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_propane", "printed": null, "forl": 2.629343, "second": 2.629343, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_isobutane", "printed": null, "forl": 2.706708, "second": 2.706708, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_n-butane", "printed": null, "forl": 2.798318, "second": 2.798318, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_isopentane", "printed": null, "forl": 3.338992, "second": 3.338992, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_n-pentane", "printed": null, "forl": 1.750551, "second": 1.750551, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_cyclopentane", "printed": null, "forl": 0.294146, "second": 0.294146, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_2-methylpentane", "printed": null, "forl": 3.296798, "second": 3.296798, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_n-hexane", "printed": null, "forl": 3.416071, "second": 3.416071, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_benzene", "printed": null, "forl": 8.55367, "second": 8.55367, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_2-methylhexane", "printed": null, "forl": 2.499933, "second": 2.499933, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_n-heptane", "printed": null, "forl": 2.536555, "second": 2.536555, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_methylcyclohexane", "printed": null, "forl": 1.522692, "second": 1.522692, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_toluene", "printed": null, "forl": 19.748997, "second": 19.748997, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_2-methylheptane", "printed": null, "forl": 0.45033, "second": 0.45033, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_n-octane", "printed": null, "forl": 0.45284, "second": 0.45284, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_ethylbenzene", "printed": null, "forl": 2.845245, "second": 2.845245, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_p-xylene", "printed": null, "forl": 4.279484, "second": 4.279484, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_m-xylene", "printed": null, "forl": 9.298174, "second": 9.298174, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_o-xylene", "printed": null, "forl": 5.281563, "second": 5.281563, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_1,2,4-trimethylbenzene", "printed": null, "forl": 15.318238, "second": 15.318238, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_1,2,4,5-tetramethylbenzene", "printed": null, "forl": 5.826768, "second": 5.826768, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "drum_liquid_rate", "printed": null, "forl": 148.059681, "second": 148.059681, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_hydrogen", "printed": null, "forl": 3.416895, "second": 3.416895, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_methane", "printed": null, "forl": 0.559823, "second": 0.559823, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_ethane", "printed": null, "forl": 2.888274, "second": 2.888274, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_propane", "printed": null, "forl": 7.219377, "second": 7.219377, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_isobutane", "printed": null, "forl": 4.798164, "second": 4.798164, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_n-butane", "printed": null, "forl": 4.15234, "second": 4.15234, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_isopentane", "printed": null, "forl": 3.696996, "second": 3.696996, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_n-pentane", "printed": null, "forl": 1.811384, "second": 1.811384, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_cyclopentane", "printed": null, "forl": 0.277362, "second": 0.277362, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_2-methylpentane", "printed": null, "forl": 3.025447, "second": 3.025447, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_n-hexane", "printed": null, "forl": 3.03496, "second": 3.03496, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_benzene", "printed": null, "forl": 7.371143, "second": 7.371143, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_2-methylhexane", "printed": null, "forl": 2.129821, "second": 2.129821, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_n-heptane", "printed": null, "forl": 2.132293, "second": 2.132293, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_methylcyclohexane", "printed": null, "forl": 1.275548, "second": 1.275548, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_toluene", "printed": null, "forl": 16.3883, "second": 16.3883, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_2-methylheptane", "printed": null, "forl": 0.373237, "second": 0.373237, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_n-octane", "printed": null, "forl": 0.373395, "second": 0.373395, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_ethylbenzene", "printed": null, "forl": 2.335804, "second": 2.335804, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_p-xylene", "printed": null, "forl": 3.510766, "second": 3.510766, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_m-xylene", "printed": null, "forl": 7.626264, "second": 7.626264, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_o-xylene", "printed": null, "forl": 4.328653, "second": 4.328653, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_1,2,4-trimethylbenzene", "printed": null, "forl": 12.517008, "second": 12.517008, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_1,2,4,5-tetramethylbenzene", "printed": null, "forl": 4.756745, "second": 4.756745, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "to_the_column_rate", "printed": null, "forl": 163.320844, "second": 163.320844, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "first_step_heat_and_work", "printed": null, "forl": -0.288353, "second": -0.288353, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "case": "reformer/pashikanti", "quantity": "second_step_heat_and_work", "printed": null, "forl": -3.281814, "second": -3.281814, "ok": true}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "most_apart", "value": 5e-07}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "recycle_gas_mol_in_100", "value": 1.1911}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "recycle_gas_heavy_rms", "value": 0.5315}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "recycle_gas_perfect_mol_in_100", "value": 3.7123}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_mol_in_100", "value": 0.1575}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_heavy_rms", "value": 0.4053}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_perfect_mol_in_100", "value": 9.3323}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_no_recontactor_mol_in_100", "value": 6.673}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_weight_ratio", "value": 1.0144}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "recycle_gas_pentane_and_heavier_mol_percent", "value": 1.6616}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "recycle_gas_lumped_mol_in_100", "value": 0.4509}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "recycle_gas_lumped_heavy_rms", "value": 0.0727}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_pentane_and_heavier_mol_percent", "value": 0.1652}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_lumped_mol_in_100", "value": 0.1602}
+{"ts": "2026-12-24T04:25:57+00:00", "verdict": "rich_gas_lumped_heavy_rms", "value": 0.0591}

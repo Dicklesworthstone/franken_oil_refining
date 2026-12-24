@@ -1,0 +1,4 @@
+# command: python3 scripts/plant/reformer_drum_reference.py --check
+# revision: 6411b20b5303d08529db0b6161aa9089f545f7ed
+102 numbers, at most 5.0e-07 from reformer_drum.tsv
+# exit: 0

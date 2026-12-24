@@ -1,0 +1,24 @@
+# command: python3 scripts/plant/reformer_drum_reference.py --after
+# revision: 6411b20b5303d08529db0b6161aa9089f545f7ed
+5 K colder            recycle_gas drums            1.3874 mol in 100 (1.0)   0.6221 (0.20)  calculated/measured propane 1.086 isobutane 0.992 n-butane 0.845 isopentane 0.458 n-pentane 0.321
+5 K colder            rich_gas    drums            0.1570 mol in 100 (1.0)   0.3999 (0.20)  calculated/measured propane 1.095 isobutane 1.074 n-butane 0.986 isopentane 0.611 n-pentane 0.478
+5 K colder            rich gas 12.5835 t/h, 12.4 printed: +1.48% (5)
+5 K warmer            recycle_gas drums            1.0052 mol in 100 (1.0)   0.4520 (0.20)  calculated/measured propane 1.144 isobutane 1.115 n-butane 0.990 isopentane 0.591 n-pentane 0.429
+5 K warmer            rich_gas    drums            0.1577 mol in 100 (1.0)   0.4136 (0.20)  calculated/measured propane 1.094 isobutane 1.064 n-butane 0.973 isopentane 0.598 n-pentane 0.467
+5 K warmer            rich gas 12.5721 t/h, 12.4 printed: +1.39% (5)
+100 kPa lower         recycle_gas drums            1.0414 mol in 100 (1.0)   0.4730 (0.20)  calculated/measured propane 1.147 isobutane 1.111 n-butane 0.981 isopentane 0.575 n-pentane 0.413
+100 kPa lower         rich_gas    drums            0.1572 mol in 100 (1.0)   0.4104 (0.20)  calculated/measured propane 1.094 isobutane 1.066 n-butane 0.975 isopentane 0.601 n-pentane 0.470
+100 kPa lower         rich gas 12.5741 t/h, 12.4 printed: +1.40% (5)
+100 kPa higher        recycle_gas drums            1.3190 mol in 100 (1.0)   0.5873 (0.20)  calculated/measured propane 1.088 isobutane 1.005 n-butane 0.864 isopentane 0.481 n-pentane 0.341
+100 kPa higher        rich_gas    drums            0.1575 mol in 100 (1.0)   0.4020 (0.20)  calculated/measured propane 1.095 isobutane 1.073 n-butane 0.984 isopentane 0.609 n-pentane 0.477
+100 kPa higher        rich gas 12.5823 t/h, 12.4 printed: +1.47% (5)
+paraffins as printed  recycle_gas drums            1.2120 mol in 100 (1.0)   0.5568 (0.20)  calculated/measured propane 1.119 isobutane 1.057 n-butane 0.922 isopentane 0.511 n-pentane 0.354
+paraffins as printed  rich_gas    drums            0.1863 mol in 100 (1.0)   0.4232 (0.20)  calculated/measured propane 1.107 isobutane 1.085 n-butane 0.996 isopentane 0.600 n-pentane 0.456
+paraffins as printed  rich gas 12.5572 t/h, 12.4 printed: +1.27% (5)
+recycle_gas: beyond pentane 0.883 mol%, 10.28% of the weight
+recycle_gas: everything from pentane on as pentane 1.662 mol%, printed 1.670. Then 0.4509 mol in 100 and 0.0727
+rich_gas: beyond pentane 0.075 mol%, 1.74% of the weight
+rich_gas: everything from pentane on as pentane 0.165 mol%, printed 0.160. Then 0.1602 mol in 100 and 0.0591
+hydrogen in the liquid to the column 17.948 mol/s, in the plant's vapor and LPG 13.133
+recycle 1759.5 mol/s, net products 1450.2, turns 54
+# exit: 0
