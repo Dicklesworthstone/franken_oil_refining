@@ -1,0 +1,385 @@
+
+running 7 tests
+test a_residue_beyond_the_two_known_ones_gets_nothing ... ok
+test the_judgments ... verdict candidate fails: 13.75 in 100 of the sulfur on four new residues; allowed 5
+verdict rivals fails: the average of the two known residues misses by 13.72, the nearer one by 16.00
+verdict law_of_2002 fails: 12.18 in 100 of the sulfur on six new residues; allowed 5
+verdict range_of_rc_33_55 fails: 4 of six lie outside: chevron, citgo, petrobras, suncor
+verdict coke_hydrogen fails: 0.435 atoms per atom of carbon where 0.55 was invented, and one residue is 0.146 away; allowed 0.05 and 0.1
+verdict coke_nitrogen fails: 108.0 in 100 of the feed's nitrogen where 60 was invented; allowed 10
+verdict gas fails: methane 33.7 mol% where 48 was foretold, ethane 7.4 where 14, hydrogen 13.4 where 11; allowed 5
+ok
+test the_library_holds_what_was_measured ... also the average of 2005 misses a residue left out by 8.5, the law of 2002 misses the eight by 11.9
+ok
+test the_posted_forecast ... ok
+test the_runs_add_up ... also 90 of 92 sulfur runs and 52 of 79 gas runs show every mark, and all of them add up
+ok
+test the_second_calculation ... number law coke 34.58651 34.58651 0.01
+number chevron foretold_coke 33.22449 33.22449 0.01
+number chevron foretold_coke_least 31.06541 31.06541 0.01
+number chevron foretold_coke_most 34.99011 34.99011 0.01
+number citgo foretold_coke 36.12837 36.12837 0.01
+number citgo foretold_coke_least 33.67820 33.67820 0.01
+number citgo foretold_coke_most 37.64505 37.64505 0.01
+number petrobras foretold_coke 34.02848 34.02848 0.01
+number petrobras foretold_coke_least 31.78880 31.78880 0.01
+number petrobras foretold_coke_most 35.72517 35.72518 0.01
+number suncor foretold_coke 33.70053 33.70053 0.01
+number suncor foretold_coke_least 31.49373 31.49373 0.01
+number suncor foretold_coke_most 35.42535 35.42535 0.01
+number marathon foretold_coke 31.10873 31.10873 0.01
+number marathon foretold_coke_least 29.16173 29.16173 0.01
+number marathon foretold_coke_most 33.05572 33.05572 0.01
+number equilon foretold_coke 38.06429 38.06429 0.01
+number equilon foretold_coke_least 35.42007 35.42007 0.01
+number equilon foretold_coke_most 39.41502 39.41502 0.01
+number law liquid 47.57842 47.57842 0.01
+number chevron foretold_liquid 51.68787 51.68787 0.01
+number chevron foretold_liquid_least 48.62150 48.62150 0.01
+number chevron foretold_liquid_most 55.82788 55.82788 0.01
+number citgo foretold_liquid 42.92636 42.92636 0.01
+number citgo foretold_liquid_least 40.09597 40.09597 0.01
+number citgo foretold_liquid_most 48.30397 48.30397 0.01
+number petrobras foretold_liquid 49.26210 49.26210 0.01
+number petrobras foretold_liquid_least 46.26106 46.26106 0.01
+number petrobras foretold_liquid_most 53.74476 53.74476 0.01
+number suncor foretold_liquid 50.25156 50.25156 0.01
+number suncor foretold_liquid_least 47.22387 47.22387 0.01
+number suncor foretold_liquid_most 54.59445 54.59445 0.01
+number marathon foretold_liquid 58.07149 58.07149 0.01
+number marathon foretold_liquid_least 54.83318 54.83318 0.01
+number marathon foretold_liquid_most 61.30979 61.30979 0.01
+number equilon foretold_liquid 37.08535 37.08535 0.01
+number equilon foretold_liquid_least 34.41228 34.41228 0.01
+number equilon foretold_liquid_most 43.28802 43.28802 0.01
+number law gas 17.83508 17.83507 0.01
+number chevron foretold_gas 15.08764 15.08764 0.01
+number chevron foretold_gas_least 13.10671 13.10671 0.01
+number chevron foretold_gas_most 16.38839 16.38839 0.01
+number citgo foretold_gas 20.94527 20.94527 0.01
+number citgo foretold_gas_least 18.01783 18.01783 0.01
+number citgo foretold_gas_most 22.25898 22.25898 0.01
+number petrobras foretold_gas 16.70943 16.70943 0.01
+number petrobras foretold_gas_least 14.46644 14.46644 0.01
+number petrobras foretold_gas_most 18.01376 18.01376 0.01
+number suncor foretold_gas 16.04791 16.04791 0.01
+number suncor foretold_gas_least 13.91181 13.91181 0.01
+number suncor foretold_gas_most 17.35078 17.35078 0.01
+number marathon foretold_gas 10.81979 10.81979 0.01
+number marathon foretold_gas_least 9.52848 9.52848 0.01
+number marathon foretold_gas_most 12.11109 12.11110 0.01
+number equilon foretold_gas 24.85036 24.85036 0.01
+number equilon foretold_gas_least 21.29191 21.29191 0.01
+number equilon foretold_gas_most 26.17270 26.17270 0.01
+number chevron coke_drawn 15.45600 15.45600 0.01
+number chevron liquid_drawn 44.79300 44.79300 0.01
+number chevron gas_drawn 39.63100 39.63100 0.01
+number citgo coke_drawn 32.60200 32.60200 0.01
+number citgo liquid_drawn 32.12800 32.12800 0.01
+number citgo gas_drawn 35.21600 35.21600 0.01
+number petrobras coke_drawn 21.83833 21.83833 0.01
+number petrobras liquid_drawn 43.42833 43.42833 0.01
+number petrobras gas_drawn 37.16467 37.16467 0.01
+number suncor coke_drawn 23.83038 23.83038 0.01
+number suncor liquid_drawn 44.54269 44.54269 0.01
+number suncor gas_drawn 31.47885 31.47885 0.01
+number marathon coke_drawn 32.83409 32.83409 0.01
+number marathon liquid_drawn 40.18952 40.18952 0.01
+number marathon gas_drawn 24.95000 24.95000 0.01
+number equilon coke_drawn 48.88000 48.88000 0.01
+number equilon liquid_drawn 27.62667 27.62667 0.01
+number equilon gas_drawn 23.45500 23.45500 0.01
+number cerro-negro coke_drawn 29.86500 29.86500 0.01
+number cerro-negro liquid_drawn 40.30800 40.30800 0.01
+number cerro-negro gas_drawn 29.82400 29.82400 0.01
+number heavy-canadian coke_drawn 40.06286 40.06286 0.01
+number heavy-canadian liquid_drawn 36.22429 36.22429 0.01
+number heavy-canadian gas_drawn 23.52714 23.52714 0.01
+number miss candidate_drawn 13.74622 13.74622 0.01
+number miss law_drawn 13.71733 13.71733 0.01
+number miss nearer_drawn 15.99605 15.99605 0.01
+number miss law_on_six_drawn 12.17505 12.17505 0.01
+number miss own_lines_drawn 11.03629 11.03629 0.01
+number miss average_left_out_drawn 8.52621 8.52621 0.01
+number average coke_drawn 30.67108 30.67108 0.01
+number scatter coke_drawn 9.90668 9.90668 0.01
+number average liquid_drawn 38.65506 38.65506 0.01
+number scatter liquid_drawn 5.81320 5.81320 0.01
+number average gas_drawn 30.65583 30.65583 0.01
+number scatter gas_drawn 5.91935 5.91935 0.01
+number chevron gas_hydrogen_drawn 13.14889 13.14889 0.01
+number citgo gas_hydrogen_drawn 10.73000 10.73000 0.01
+number petrobras gas_hydrogen_drawn 10.47867 10.47867 0.01
+number suncor gas_hydrogen_drawn 13.90333 13.90333 0.01
+number marathon gas_hydrogen_drawn 6.66667 6.66667 0.01
+number equilon gas_hydrogen_drawn 6.16800 6.16800 0.01
+number cerro-negro gas_hydrogen_drawn 24.26571 24.26571 0.01
+number heavy-canadian gas_hydrogen_drawn 21.52667 21.52667 0.01
+number mrp gas_hydrogen_drawn 11.08667 11.08667 0.01
+number average gas_hydrogen_drawn 13.36099 13.36099 0.01
+number chevron gas_methane_drawn 33.28667 33.28667 0.01
+number citgo gas_methane_drawn 17.93250 17.93250 0.01
+number petrobras gas_methane_drawn 49.00571 49.00571 0.01
+number suncor gas_methane_drawn 29.56467 29.56467 0.01
+number marathon gas_methane_drawn 45.90167 45.90167 0.01
+number equilon gas_methane_drawn 36.78000 36.78000 0.01
+number cerro-negro gas_methane_drawn 30.46167 30.46167 0.01
+number heavy-canadian gas_methane_drawn 26.38800 26.38800 0.01
+number mrp gas_methane_drawn 49.46600 49.46600 0.01
+number average gas_methane_drawn 33.66511 33.66511 0.01
+number chevron gas_olefins_drawn 16.35111 16.35111 0.01
+number citgo gas_olefins_drawn 26.16250 26.16250 0.01
+number petrobras gas_olefins_drawn 9.46333 9.46333 0.01
+number suncor gas_olefins_drawn 16.66467 16.66467 0.01
+number marathon gas_olefins_drawn 12.89083 12.89083 0.01
+number equilon gas_olefins_drawn 10.76600 10.76600 0.01
+number cerro-negro gas_olefins_drawn 9.68429 9.68429 0.01
+number heavy-canadian gas_olefins_drawn 11.29167 11.29167 0.01
+number mrp gas_olefins_drawn 10.31000 10.31000 0.01
+number average gas_olefins_drawn 14.15930 14.15930 0.01
+number chevron gas_ethane_drawn 11.24875 11.24875 0.01
+number citgo gas_ethane_drawn 9.85750 9.85750 0.01
+number petrobras gas_ethane_drawn 11.77000 11.77000 0.01
+number suncor gas_ethane_drawn 5.04533 5.04533 0.01
+number marathon gas_ethane_drawn 3.87750 3.87750 0.01
+number equilon gas_ethane_drawn 14.42000 14.42000 0.01
+number cerro-negro gas_ethane_drawn 0.03429 0.03429 0.01
+number heavy-canadian gas_ethane_drawn 2.75400 2.75400 0.01
+number mrp gas_ethane_drawn 5.68833 5.68833 0.01
+number average gas_ethane_drawn 7.37592 7.37592 0.01
+number chevron gas_propane_drawn 6.29111 6.29111 0.01
+number citgo gas_propane_drawn 5.35750 5.35750 0.01
+number petrobras gas_propane_drawn 7.98733 7.98733 0.01
+number suncor gas_propane_drawn 6.61200 6.61200 0.01
+number marathon gas_propane_drawn 9.15583 9.15583 0.01
+number equilon gas_propane_drawn 8.32400 8.32400 0.01
+number cerro-negro gas_propane_drawn 11.04750 11.04750 0.01
+number heavy-canadian gas_propane_drawn 10.02333 10.02333 0.01
+number mrp gas_propane_drawn 8.89667 8.89667 0.01
+number average gas_propane_drawn 8.09983 8.09983 0.01
+number chevron gas_c4_drawn 6.08889 6.08889 0.01
+number citgo gas_c4_drawn 10.84250 10.84250 0.01
+number petrobras gas_c4_drawn 2.78600 2.78600 0.01
+number suncor gas_c4_drawn 5.63400 5.63400 0.01
+number marathon gas_c4_drawn 4.19250 4.19250 0.01
+number equilon gas_c4_drawn 3.71000 3.71000 0.01
+number cerro-negro gas_c4_drawn 4.44286 4.44286 0.01
+number heavy-canadian gas_c4_drawn 3.85333 3.85333 0.01
+number mrp gas_c4_drawn 0.47833 0.47833 0.01
+number average gas_c4_drawn 5.19376 5.19376 0.01
+number chevron gas_c5_drawn 2.81889 2.81889 0.01
+number citgo gas_c5_drawn 4.00000 4.00000 0.01
+number petrobras gas_c5_drawn 1.35538 1.35539 0.01
+number suncor gas_c5_drawn 2.18333 2.18333 0.01
+number marathon gas_c5_drawn 1.74167 1.74167 0.01
+number equilon gas_c5_drawn 1.66000 1.66000 0.01
+number cerro-negro gas_c5_drawn 2.46286 2.46286 0.01
+number heavy-canadian gas_c5_drawn 2.47833 2.47833 0.01
+number mrp gas_c5_drawn 1.42333 1.42333 0.01
+number average gas_c5_drawn 2.33756 2.33756 0.01
+number chevron gas_c6_and_more_drawn 2.49667 2.49667 0.01
+number citgo gas_c6_and_more_drawn 2.40250 2.40250 0.01
+number petrobras gas_c6_and_more_drawn 2.34400 2.34400 0.01
+number suncor gas_c6_and_more_drawn 2.36067 2.36067 0.01
+number marathon gas_c6_and_more_drawn 2.32917 2.32917 0.01
+number equilon gas_c6_and_more_drawn 1.92200 1.92200 0.01
+number cerro-negro gas_c6_and_more_drawn 4.98143 4.98143 0.01
+number heavy-canadian gas_c6_and_more_drawn 4.45167 4.45167 0.01
+number mrp gas_c6_and_more_drawn 1.86167 1.86167 0.01
+number average gas_c6_and_more_drawn 2.91101 2.91101 0.01
+number chevron gas_hydrogen_sulfide_drawn 7.83444 7.83444 0.01
+number citgo gas_hydrogen_sulfide_drawn 12.68000 12.68000 0.01
+number petrobras gas_hydrogen_sulfide_drawn 2.26533 2.26533 0.01
+number suncor gas_hydrogen_sulfide_drawn 17.94200 17.94200 0.01
+number marathon gas_hydrogen_sulfide_drawn 4.89583 4.89583 0.01
+number equilon gas_hydrogen_sulfide_drawn 13.62000 13.62000 0.01
+number cerro-negro gas_hydrogen_sulfide_drawn 11.86800 11.86800 0.01
+number heavy-canadian gas_hydrogen_sulfide_drawn 6.88000 6.88000 0.01
+number mrp gas_hydrogen_sulfide_drawn 8.93667 8.93667 0.01
+number average gas_hydrogen_sulfide_drawn 9.74820 9.74820 0.01
+number chevron coke_filled 15.45600 15.45600 0.01
+number chevron liquid_filled 44.79300 44.79300 0.01
+number chevron gas_filled 39.63100 39.63100 0.01
+number citgo coke_filled 32.60200 32.60200 0.01
+number citgo liquid_filled 32.12800 32.12800 0.01
+number citgo gas_filled 35.21600 35.21600 0.01
+number petrobras coke_filled 21.83833 21.83833 0.01
+number petrobras liquid_filled 43.42833 43.42833 0.01
+number petrobras gas_filled 37.16467 37.16467 0.01
+number suncor coke_filled 23.83038 23.83038 0.01
+number suncor liquid_filled 44.54269 44.54269 0.01
+number suncor gas_filled 31.47885 31.47885 0.01
+number marathon coke_filled 32.83409 32.83409 0.01
+number marathon liquid_filled 41.96364 41.96364 0.01
+number marathon gas_filled 24.95000 24.95000 0.01
+number equilon coke_filled 48.88000 48.88000 0.01
+number equilon liquid_filled 27.62667 27.62667 0.01
+number equilon gas_filled 23.45500 23.45500 0.01
+number cerro-negro coke_filled 29.86500 29.86500 0.01
+number cerro-negro liquid_filled 40.30800 40.30800 0.01
+number cerro-negro gas_filled 29.82400 29.82400 0.01
+number heavy-canadian coke_filled 40.06286 40.06286 0.01
+number heavy-canadian liquid_filled 36.22429 36.22429 0.01
+number heavy-canadian gas_filled 23.52714 23.52714 0.01
+number miss candidate_filled 13.74622 13.74622 0.01
+number miss law_filled 13.71733 13.71733 0.01
+number miss nearer_filled 15.99605 15.99605 0.01
+number miss law_on_six_filled 12.17505 12.17505 0.01
+number miss own_lines_filled 10.57116 10.57115 0.01
+number miss average_left_out_filled 8.55234 8.55234 0.01
+number average coke_filled 30.67108 30.67108 0.01
+number scatter coke_filled 9.90668 9.90668 0.01
+number average liquid_filled 38.87683 38.87683 0.01
+number scatter liquid_filled 5.90069 5.90069 0.01
+number average gas_filled 30.65583 30.65583 0.01
+number scatter gas_filled 5.91935 5.91935 0.01
+number chevron gas_hydrogen_filled 13.14889 13.14889 0.01
+number citgo gas_hydrogen_filled 10.73000 10.73000 0.01
+number petrobras gas_hydrogen_filled 10.47867 10.47867 0.01
+number suncor gas_hydrogen_filled 13.90333 13.90333 0.01
+number marathon gas_hydrogen_filled 6.66667 6.66667 0.01
+number equilon gas_hydrogen_filled 6.16800 6.16800 0.01
+number cerro-negro gas_hydrogen_filled 24.26571 24.26571 0.01
+number heavy-canadian gas_hydrogen_filled 21.52667 21.52667 0.01
+number mrp gas_hydrogen_filled 11.08667 11.08667 0.01
+number average gas_hydrogen_filled 13.36099 13.36099 0.01
+number chevron gas_methane_filled 33.28667 33.28667 0.01
+number citgo gas_methane_filled 17.93250 17.93250 0.01
+number petrobras gas_methane_filled 49.84733 49.84733 0.01
+number suncor gas_methane_filled 29.56467 29.56467 0.01
+number marathon gas_methane_filled 45.90167 45.90167 0.01
+number equilon gas_methane_filled 36.78000 36.78000 0.01
+number cerro-negro gas_methane_filled 30.46167 30.46167 0.01
+number heavy-canadian gas_methane_filled 26.38800 26.38800 0.01
+number mrp gas_methane_filled 51.32667 51.32667 0.01
+number average gas_methane_filled 33.77031 33.77031 0.01
+number chevron gas_olefins_filled 16.35111 16.35111 0.01
+number citgo gas_olefins_filled 26.16250 26.16250 0.01
+number petrobras gas_olefins_filled 9.46333 9.46333 0.01
+number suncor gas_olefins_filled 16.66467 16.66467 0.01
+number marathon gas_olefins_filled 12.89083 12.89083 0.01
+number equilon gas_olefins_filled 10.76600 10.76600 0.01
+number cerro-negro gas_olefins_filled 9.68429 9.68429 0.01
+number heavy-canadian gas_olefins_filled 11.29167 11.29167 0.01
+number mrp gas_olefins_filled 10.31000 10.31000 0.01
+number average gas_olefins_filled 14.15930 14.15930 0.01
+number chevron gas_ethane_filled 11.66778 11.66778 0.01
+number citgo gas_ethane_filled 9.85750 9.85750 0.01
+number petrobras gas_ethane_filled 11.77000 11.77000 0.01
+number suncor gas_ethane_filled 5.04533 5.04533 0.01
+number marathon gas_ethane_filled 12.21000 12.21000 0.01
+number equilon gas_ethane_filled 14.42000 14.42000 0.01
+number cerro-negro gas_ethane_filled 0.03429 0.03429 0.01
+number heavy-canadian gas_ethane_filled 4.95833 4.95833 0.01
+number mrp gas_ethane_filled 5.68833 5.68833 0.01
+number average gas_ethane_filled 8.74540 8.74540 0.01
+number chevron gas_propane_filled 6.29111 6.29111 0.01
+number citgo gas_propane_filled 5.35750 5.35750 0.01
+number petrobras gas_propane_filled 7.98733 7.98733 0.01
+number suncor gas_propane_filled 6.61200 6.61200 0.01
+number marathon gas_propane_filled 9.15583 9.15583 0.01
+number equilon gas_propane_filled 8.32400 8.32400 0.01
+number cerro-negro gas_propane_filled 11.04750 11.04750 0.01
+number heavy-canadian gas_propane_filled 10.02333 10.02333 0.01
+number mrp gas_propane_filled 8.89667 8.89667 0.01
+number average gas_propane_filled 8.09983 8.09983 0.01
+number chevron gas_c4_filled 6.08889 6.08889 0.01
+number citgo gas_c4_filled 10.84250 10.84250 0.01
+number petrobras gas_c4_filled 2.78600 2.78600 0.01
+number suncor gas_c4_filled 5.63400 5.63400 0.01
+number marathon gas_c4_filled 4.19250 4.19250 0.01
+number equilon gas_c4_filled 3.71000 3.71000 0.01
+number cerro-negro gas_c4_filled 4.44286 4.44286 0.01
+number heavy-canadian gas_c4_filled 3.85333 3.85333 0.01
+number mrp gas_c4_filled 0.47833 0.47833 0.01
+number average gas_c4_filled 5.19376 5.19376 0.01
+number chevron gas_c5_filled 2.81889 2.81889 0.01
+number citgo gas_c5_filled 4.00000 4.00000 0.01
+number petrobras gas_c5_filled 1.35538 1.35539 0.01
+number suncor gas_c5_filled 2.18333 2.18333 0.01
+number marathon gas_c5_filled 1.74167 1.74167 0.01
+number equilon gas_c5_filled 1.66000 1.66000 0.01
+number cerro-negro gas_c5_filled 2.46286 2.46286 0.01
+number heavy-canadian gas_c5_filled 2.47833 2.47833 0.01
+number mrp gas_c5_filled 1.42333 1.42333 0.01
+number average gas_c5_filled 2.33756 2.33756 0.01
+number chevron gas_c6_and_more_filled 2.49667 2.49667 0.01
+number citgo gas_c6_and_more_filled 2.40250 2.40250 0.01
+number petrobras gas_c6_and_more_filled 2.34400 2.34400 0.01
+number suncor gas_c6_and_more_filled 2.36067 2.36067 0.01
+number marathon gas_c6_and_more_filled 2.32917 2.32917 0.01
+number equilon gas_c6_and_more_filled 1.92200 1.92200 0.01
+number cerro-negro gas_c6_and_more_filled 4.98143 4.98143 0.01
+number heavy-canadian gas_c6_and_more_filled 4.45167 4.45167 0.01
+number mrp gas_c6_and_more_filled 1.86167 1.86167 0.01
+number average gas_c6_and_more_filled 2.91101 2.91101 0.01
+number chevron gas_hydrogen_sulfide_filled 7.83444 7.83444 0.01
+number citgo gas_hydrogen_sulfide_filled 12.68000 12.68000 0.01
+number petrobras gas_hydrogen_sulfide_filled 2.26533 2.26533 0.01
+number suncor gas_hydrogen_sulfide_filled 17.94200 17.94200 0.01
+number marathon gas_hydrogen_sulfide_filled 4.89583 4.89583 0.01
+number equilon gas_hydrogen_sulfide_filled 13.62000 13.62000 0.01
+number cerro-negro gas_hydrogen_sulfide_filled 11.86800 11.86800 0.01
+number heavy-canadian gas_hydrogen_sulfide_filled 6.88000 6.88000 0.01
+number mrp gas_hydrogen_sulfide_filled 8.93667 8.93667 0.01
+number average gas_hydrogen_sulfide_filled 9.74820 9.74820 0.01
+number petrobras nitrogen_share_second_laboratory 62.48912 62.48912 0.01
+number chevron hydrogen_per_carbon 0.46686 0.46686 0.01
+number citgo hydrogen_per_carbon 0.42779 0.42779 0.01
+number petrobras hydrogen_per_carbon 0.42970 0.42970 0.01
+number suncor hydrogen_per_carbon 0.42599 0.42599 0.01
+number marathon hydrogen_per_carbon 0.43593 0.43593 0.01
+number equilon hydrogen_per_carbon 0.47291 0.47291 0.01
+number cerro-negro hydrogen_per_carbon 0.41272 0.41272 0.01
+number heavy-canadian hydrogen_per_carbon 0.40414 0.40414 0.01
+number chevron nitrogen_share 103.47593 103.47593 0.01
+number citgo nitrogen_share 121.11925 121.11925 0.01
+number petrobras nitrogen_share 117.09026 117.09026 0.01
+number suncor nitrogen_share 100.75079 100.75079 0.01
+number marathon nitrogen_share 97.59405 97.59405 0.01
+number average hydrogen_per_carbon 0.43451 0.43450 0.01
+number average nitrogen_share 108.00606 108.00606 0.01
+number patent-1-amoco hydrogen_per_carbon 0.43506 0.43506 0.01
+number patent-1-parc hydrogen_per_carbon 0.41192 0.41191 0.01
+number patent-5-amoco hydrogen_per_carbon 0.46532 0.46531 0.01
+number patent-5-parc hydrogen_per_carbon 0.44275 0.44275 0.01
+number patent-6-amoco hydrogen_per_carbon 0.47942 0.47942 0.01
+number patent-6-parc hydrogen_per_carbon 0.44123 0.44123 0.01
+number patent hydrogen_per_carbon 0.44595 0.44595 0.01
+number patent-1-amoco nitrogen_share 5.62059 5.62059 0.01
+number patent-1-parc nitrogen_share 0.82941 0.82941 0.01
+number patent-5-amoco nitrogen_share 59.80882 59.80882 0.01
+number patent-5-parc nitrogen_share 57.67059 57.67059 0.01
+number patent-6-amoco nitrogen_share 41.72549 41.72549 0.01
+number patent-6-parc nitrogen_share 39.84314 39.84314 0.01
+number patent nitrogen_share 34.24967 34.24967 0.01
+number patent-1-amoco sulfur_share 11.02500 11.02500 0.01
+number patent-1-parc sulfur_share 9.40000 9.40000 0.01
+number patent-5-amoco sulfur_share 27.60563 27.60563 0.01
+number patent-5-parc sulfur_share 24.88732 24.88732 0.01
+number patent-6-amoco sulfur_share 22.10909 22.10909 0.01
+number patent-6-parc sulfur_share 20.20455 20.20454 0.01
+number patent sulfur_share 19.20527 19.20527 0.01
+verdict second_calculation holds: 346 numbers, at most 0.000001 apart; allowed 0.01
+ok
+test what_else_the_reports_say ... also the lines of 2002 miss their own two residues in the pilot plant by 11.0
+also chevron measured: sulfur in coke 15.5, liquid 44.8, gas and water 39.6 in 100; coke with 0.467 hydrogen per carbon; hydrogen sulfide 7.8 mol% of the gas
+also citgo measured: sulfur in coke 32.6, liquid 32.1, gas and water 35.2 in 100; coke with 0.428 hydrogen per carbon; hydrogen sulfide 12.7 mol% of the gas
+also petrobras measured: sulfur in coke 21.8, liquid 43.4, gas and water 37.2 in 100; coke with 0.430 hydrogen per carbon; hydrogen sulfide 2.3 mol% of the gas
+also suncor measured: sulfur in coke 23.8, liquid 44.5, gas and water 31.5 in 100; coke with 0.426 hydrogen per carbon; hydrogen sulfide 17.9 mol% of the gas
+also marathon measured: sulfur in coke 32.8, liquid 40.2, gas and water 25.0 in 100; coke with 0.436 hydrogen per carbon; hydrogen sulfide 4.9 mol% of the gas
+also equilon measured: sulfur in coke 48.9, liquid 27.6, gas and water 23.5 in 100; coke with 0.473 hydrogen per carbon; hydrogen sulfide 13.6 mol% of the gas
+also cerro-negro measured: sulfur in coke 29.9, liquid 40.3, gas and water 29.8 in 100; coke with 0.413 hydrogen per carbon; hydrogen sulfide 11.9 mol% of the gas
+also heavy-canadian measured: sulfur in coke 40.1, liquid 36.2, gas and water 23.5 in 100; coke with 0.404 hydrogen per carbon; hydrogen sulfide 6.9 mol% of the gas
+also the average misses the two residues of another pilot plant by 6.4, not blind
+also petrobras' nitrogen in the coke: 117 in 100 of the feed's by one laboratory's analysis of the feed, 62 by another's
+also patent-1-amoco: 0.435 hydrogen per carbon in the coke, 5.6 of the nitrogen and 11.0 of the sulfur in 100
+also patent-1-parc: 0.412 hydrogen per carbon in the coke, 0.8 of the nitrogen and 9.4 of the sulfur in 100
+also patent-5-amoco: 0.465 hydrogen per carbon in the coke, 59.8 of the nitrogen and 27.6 of the sulfur in 100
+also patent-5-parc: 0.443 hydrogen per carbon in the coke, 57.7 of the nitrogen and 24.9 of the sulfur in 100
+also patent-6-amoco: 0.479 hydrogen per carbon in the coke, 41.7 of the nitrogen and 22.1 of the sulfur in 100
+also patent-6-parc: 0.441 hydrogen per carbon in the coke, 39.8 of the nitrogen and 20.2 of the sulfur in 100
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+

@@ -1,0 +1,29 @@
+# command: python3 -I scripts/plant/read_coker_charts.py --papers PAPERS
+# revision: 0d6702ec70806380aa2b74c4feb8516b3fac68fe
+ok  page 250, sulfur, chevron: 10 runs, sums at most 1.2 from 100; not drawn: none; parts within 5: as printed
+ok  page 251, sulfur, citgo: 5 runs, sums at most 0.1 from 100; not drawn: none; parts within 5: as printed
+ok  page 252, sulfur, equilon: 6 runs, sums at most 0.1 from 100; not drawn: none; parts within 5: as printed
+ok  page 253, sulfur, marathon: 22 runs, sums at most 2.0 from 100; not drawn: ['liquid 79.2']; parts within 5: as printed
+ok  page 254, sulfur, petrobras: 6 runs, sums at most 0.1 from 100; not drawn: none; parts within 5: water printed 100%, read 5 of 6
+ok  page 254, sulfur, suncor: 26 runs, sums at most 1.7 from 100; not drawn: none; parts within 5: as printed
+ok  page 255, sulfur, cerro-negro: 10 runs, sums at most 0.9 from 100; not drawn: none; parts within 5: as printed
+ok  page 256, sulfur, heavy-canadian: 7 runs, sums at most 0.8 from 100; not drawn: none; parts within 5: as printed
+ok  page 267, gas, chevron: 9 runs, sums at most 0.0 from 100; not drawn: ['ethane 15.0']; runs that lack more than one: 0
+ok  page 268, gas, citgo: 4 runs, sums at most 0.0 from 100; not drawn: none; runs that lack more than one: 0
+ok  page 269, gas, equilon: 5 runs, sums at most 0.1 from 100; not drawn: none; runs that lack more than one: 4
+ok  page 270, gas, marathon: 12 runs, sums at most 0.1 from 100; not drawn: ['ethane 16.5', 'ethane 17.5', 'ethane 15.8', 'ethane 15.7', 'ethane 17.7', 'ethane 20.9', 'ethane 19.6', 'ethane 7.2']; runs that lack more than one: 0
+ok  page 271, gas, petrobras: 15 runs, sums at most 0.0 from 100; not drawn: ['methane 61.6']; runs that lack more than one: 5
+ok  page 272, gas, suncor: 15 runs, sums at most 0.1 from 100; not drawn: none; runs that lack more than one: 0
+ok  page 273, gas, cerro-negro: 7 runs, sums at most 0.1 from 100; not drawn: none; runs that lack more than one: 3
+ok  page 274, gas, heavy-canadian: 6 runs, sums at most 0.1 from 100; not drawn: ['ethane 16.0']; runs that lack more than one: 3
+ok  page 275, gas, mrp: 6 runs, sums at most 0.0 from 100; not drawn: ['methane 60.6']; runs that lack more than one: 0
+ok  page 278, coke, chevron: 15 runs
+ok  page 278, coke, citgo: 12 runs
+ok  page 278, coke, equilon: 8 runs
+ok  page 278, coke, marathon: 17 runs
+ok  page 278, coke, petrobras: 8 runs
+ok  page 278, coke, suncor: 23 runs
+ok  page 278, coke, cerro-negro: 8 runs
+ok  page 278, coke, heavy-canadian: 10 runs
+1354 points, the table agrees, 0 failures
+# exit: 0

@@ -1,0 +1,388 @@
+# command: scripts/e2e/rc_33_coker_residues.sh OUT
+# revision: 0d6702ec70806380aa2b74c4feb8516b3fac68fe; host: x86_64-unknown-linux-gnu
+1 second  ok
+    346 numbers, at most 0.0e+00 apart
+2 test    ok
+    running 7 tests
+    test a_residue_beyond_the_two_known_ones_gets_nothing ... ok
+    test the_judgments ... verdict candidate fails: 13.75 in 100 of the sulfur on four new residues; allowed 5
+    verdict rivals fails: the average of the two known residues misses by 13.72, the nearer one by 16.00
+    verdict law_of_2002 fails: 12.18 in 100 of the sulfur on six new residues; allowed 5
+    verdict range_of_rc_33_55 fails: 4 of six lie outside: chevron, citgo, petrobras, suncor
+    verdict coke_hydrogen fails: 0.435 atoms per atom of carbon where 0.55 was invented, and one residue is 0.146 away; allowed 0.05 and 0.1
+    verdict coke_nitrogen fails: 108.0 in 100 of the feed's nitrogen where 60 was invented; allowed 10
+    verdict gas fails: methane 33.7 mol% where 48 was foretold, ethane 7.4 where 14, hydrogen 13.4 where 11; allowed 5
+    ok
+    test the_library_holds_what_was_measured ... also the average of 2005 misses a residue left out by 8.5, the law of 2002 misses the eight by 11.9
+    ok
+    test the_posted_forecast ... ok
+    test the_runs_add_up ... also 90 of 92 sulfur runs and 52 of 79 gas runs show every mark, and all of them add up
+    ok
+    verdict second_calculation holds: 346 numbers, at most 0.000001 apart; allowed 0.01
+    ok
+    test what_else_the_reports_say ... also the lines of 2002 miss their own two residues in the pilot plant by 11.0
+    also chevron measured: sulfur in coke 15.5, liquid 44.8, gas and water 39.6 in 100; coke with 0.467 hydrogen per carbon; hydrogen sulfide 7.8 mol% of the gas
+    also citgo measured: sulfur in coke 32.6, liquid 32.1, gas and water 35.2 in 100; coke with 0.428 hydrogen per carbon; hydrogen sulfide 12.7 mol% of the gas
+    also petrobras measured: sulfur in coke 21.8, liquid 43.4, gas and water 37.2 in 100; coke with 0.430 hydrogen per carbon; hydrogen sulfide 2.3 mol% of the gas
+    also suncor measured: sulfur in coke 23.8, liquid 44.5, gas and water 31.5 in 100; coke with 0.426 hydrogen per carbon; hydrogen sulfide 17.9 mol% of the gas
+    also marathon measured: sulfur in coke 32.8, liquid 40.2, gas and water 25.0 in 100; coke with 0.436 hydrogen per carbon; hydrogen sulfide 4.9 mol% of the gas
+    also equilon measured: sulfur in coke 48.9, liquid 27.6, gas and water 23.5 in 100; coke with 0.473 hydrogen per carbon; hydrogen sulfide 13.6 mol% of the gas
+    also cerro-negro measured: sulfur in coke 29.9, liquid 40.3, gas and water 29.8 in 100; coke with 0.413 hydrogen per carbon; hydrogen sulfide 11.9 mol% of the gas
+    also heavy-canadian measured: sulfur in coke 40.1, liquid 36.2, gas and water 23.5 in 100; coke with 0.404 hydrogen per carbon; hydrogen sulfide 6.9 mol% of the gas
+    also the average misses the two residues of another pilot plant by 6.4, not blind
+    also petrobras' nitrogen in the coke: 117 in 100 of the feed's by one laboratory's analysis of the feed, 62 by another's
+    also patent-1-amoco: 0.435 hydrogen per carbon in the coke, 5.6 of the nitrogen and 11.0 of the sulfur in 100
+    also patent-1-parc: 0.412 hydrogen per carbon in the coke, 0.8 of the nitrogen and 9.4 of the sulfur in 100
+    also patent-5-amoco: 0.465 hydrogen per carbon in the coke, 59.8 of the nitrogen and 27.6 of the sulfur in 100
+    also patent-5-parc: 0.443 hydrogen per carbon in the coke, 57.7 of the nitrogen and 24.9 of the sulfur in 100
+    also patent-6-amoco: 0.479 hydrogen per carbon in the coke, 41.7 of the nitrogen and 22.1 of the sulfur in 100
+    also patent-6-parc: 0.441 hydrogen per carbon in the coke, 39.8 of the nitrogen and 20.2 of the sulfur in 100
+    ok
+    test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.75s
+    law coke: 34.58651, measured 30.67108, second calculation 34.58651
+    chevron foretold_coke: 33.22449, measured 15.45600, second calculation 33.22449
+    chevron foretold_coke_least: 31.06541, measured 15.45600, second calculation 31.06541
+    chevron foretold_coke_most: 34.99011, measured 15.45600, second calculation 34.99011
+    citgo foretold_coke: 36.12837, measured 32.60200, second calculation 36.12837
+    citgo foretold_coke_least: 33.67820, measured 32.60200, second calculation 33.67820
+    citgo foretold_coke_most: 37.64505, measured 32.60200, second calculation 37.64505
+    petrobras foretold_coke: 34.02848, measured 21.83833, second calculation 34.02848
+    petrobras foretold_coke_least: 31.78880, measured 21.83833, second calculation 31.78880
+    petrobras foretold_coke_most: 35.72517, measured 21.83833, second calculation 35.72518
+    suncor foretold_coke: 33.70053, measured 23.83038, second calculation 33.70053
+    suncor foretold_coke_least: 31.49373, measured 23.83038, second calculation 31.49373
+    suncor foretold_coke_most: 35.42535, measured 23.83038, second calculation 35.42535
+    marathon foretold_coke: 31.10873, measured 32.83409, second calculation 31.10873
+    marathon foretold_coke_least: 29.16173, measured 32.83409, second calculation 29.16173
+    marathon foretold_coke_most: 33.05572, measured 32.83409, second calculation 33.05572
+    equilon foretold_coke: 38.06429, measured 48.88000, second calculation 38.06429
+    equilon foretold_coke_least: 35.42007, measured 48.88000, second calculation 35.42007
+    equilon foretold_coke_most: 39.41502, measured 48.88000, second calculation 39.41502
+    law liquid: 47.57842, measured 38.65506, second calculation 47.57842
+    chevron foretold_liquid: 51.68787, measured 44.79300, second calculation 51.68787
+    chevron foretold_liquid_least: 48.62150, measured 44.79300, second calculation 48.62150
+    chevron foretold_liquid_most: 55.82788, measured 44.79300, second calculation 55.82788
+    citgo foretold_liquid: 42.92636, measured 32.12800, second calculation 42.92636
+    citgo foretold_liquid_least: 40.09597, measured 32.12800, second calculation 40.09597
+    citgo foretold_liquid_most: 48.30397, measured 32.12800, second calculation 48.30397
+    petrobras foretold_liquid: 49.26210, measured 43.42833, second calculation 49.26210
+    petrobras foretold_liquid_least: 46.26106, measured 43.42833, second calculation 46.26106
+    petrobras foretold_liquid_most: 53.74476, measured 43.42833, second calculation 53.74476
+    suncor foretold_liquid: 50.25156, measured 44.54269, second calculation 50.25156
+    suncor foretold_liquid_least: 47.22387, measured 44.54269, second calculation 47.22387
+    suncor foretold_liquid_most: 54.59445, measured 44.54269, second calculation 54.59445
+    marathon foretold_liquid: 58.07149, measured 40.18952, second calculation 58.07149
+    marathon foretold_liquid_least: 54.83318, measured 40.18952, second calculation 54.83318
+    marathon foretold_liquid_most: 61.30979, measured 40.18952, second calculation 61.30979
+    equilon foretold_liquid: 37.08535, measured 27.62667, second calculation 37.08535
+    equilon foretold_liquid_least: 34.41228, measured 27.62667, second calculation 34.41228
+    equilon foretold_liquid_most: 43.28802, measured 27.62667, second calculation 43.28802
+    law gas: 17.83508, measured 30.65583, second calculation 17.83507
+    chevron foretold_gas: 15.08764, measured 39.63100, second calculation 15.08764
+    chevron foretold_gas_least: 13.10671, measured 39.63100, second calculation 13.10671
+    chevron foretold_gas_most: 16.38839, measured 39.63100, second calculation 16.38839
+    citgo foretold_gas: 20.94527, measured 35.21600, second calculation 20.94527
+    citgo foretold_gas_least: 18.01783, measured 35.21600, second calculation 18.01783
+    citgo foretold_gas_most: 22.25898, measured 35.21600, second calculation 22.25898
+    petrobras foretold_gas: 16.70943, measured 37.16467, second calculation 16.70943
+    petrobras foretold_gas_least: 14.46644, measured 37.16467, second calculation 14.46644
+    petrobras foretold_gas_most: 18.01376, measured 37.16467, second calculation 18.01376
+    suncor foretold_gas: 16.04791, measured 31.47885, second calculation 16.04791
+    suncor foretold_gas_least: 13.91181, measured 31.47885, second calculation 13.91181
+    suncor foretold_gas_most: 17.35078, measured 31.47885, second calculation 17.35078
+    marathon foretold_gas: 10.81979, measured 24.95000, second calculation 10.81979
+    marathon foretold_gas_least: 9.52848, measured 24.95000, second calculation 9.52848
+    marathon foretold_gas_most: 12.11109, measured 24.95000, second calculation 12.11110
+    equilon foretold_gas: 24.85036, measured 23.45500, second calculation 24.85036
+    equilon foretold_gas_least: 21.29191, measured 23.45500, second calculation 21.29191
+    equilon foretold_gas_most: 26.17270, measured 23.45500, second calculation 26.17270
+    chevron coke_drawn: measured 15.45600, second calculation 15.45600
+    chevron liquid_drawn: measured 44.79300, second calculation 44.79300
+    chevron gas_drawn: measured 39.63100, second calculation 39.63100
+    citgo coke_drawn: measured 32.60200, second calculation 32.60200
+    citgo liquid_drawn: measured 32.12800, second calculation 32.12800
+    citgo gas_drawn: measured 35.21600, second calculation 35.21600
+    petrobras coke_drawn: measured 21.83833, second calculation 21.83833
+    petrobras liquid_drawn: measured 43.42833, second calculation 43.42833
+    petrobras gas_drawn: measured 37.16467, second calculation 37.16467
+    suncor coke_drawn: measured 23.83038, second calculation 23.83038
+    suncor liquid_drawn: measured 44.54269, second calculation 44.54269
+    suncor gas_drawn: measured 31.47885, second calculation 31.47885
+    marathon coke_drawn: measured 32.83409, second calculation 32.83409
+    marathon liquid_drawn: measured 40.18952, second calculation 40.18952
+    marathon gas_drawn: measured 24.95000, second calculation 24.95000
+    equilon coke_drawn: measured 48.88000, second calculation 48.88000
+    equilon liquid_drawn: measured 27.62667, second calculation 27.62667
+    equilon gas_drawn: measured 23.45500, second calculation 23.45500
+    cerro-negro coke_drawn: measured 29.86500, second calculation 29.86500
+    cerro-negro liquid_drawn: measured 40.30800, second calculation 40.30800
+    cerro-negro gas_drawn: measured 29.82400, second calculation 29.82400
+    heavy-canadian coke_drawn: measured 40.06286, second calculation 40.06286
+    heavy-canadian liquid_drawn: measured 36.22429, second calculation 36.22429
+    heavy-canadian gas_drawn: measured 23.52714, second calculation 23.52714
+    miss candidate_drawn: measured 13.74622, second calculation 13.74622
+    miss law_drawn: measured 13.71733, second calculation 13.71733
+    miss nearer_drawn: measured 15.99605, second calculation 15.99605
+    miss law_on_six_drawn: measured 12.17505, second calculation 12.17505
+    miss own_lines_drawn: measured 11.03629, second calculation 11.03629
+    miss average_left_out_drawn: measured 8.52621, second calculation 8.52621
+    average coke_drawn: measured 30.67108, second calculation 30.67108
+    scatter coke_drawn: measured 9.90668, second calculation 9.90668
+    average liquid_drawn: measured 38.65506, second calculation 38.65506
+    scatter liquid_drawn: measured 5.81320, second calculation 5.81320
+    average gas_drawn: measured 30.65583, second calculation 30.65583
+    scatter gas_drawn: measured 5.91935, second calculation 5.91935
+    chevron gas_hydrogen_drawn: measured 13.14889, second calculation 13.14889
+    citgo gas_hydrogen_drawn: measured 10.73000, second calculation 10.73000
+    petrobras gas_hydrogen_drawn: measured 10.47867, second calculation 10.47867
+    suncor gas_hydrogen_drawn: measured 13.90333, second calculation 13.90333
+    marathon gas_hydrogen_drawn: measured 6.66667, second calculation 6.66667
+    equilon gas_hydrogen_drawn: measured 6.16800, second calculation 6.16800
+    cerro-negro gas_hydrogen_drawn: measured 24.26571, second calculation 24.26571
+    heavy-canadian gas_hydrogen_drawn: measured 21.52667, second calculation 21.52667
+    mrp gas_hydrogen_drawn: measured 11.08667, second calculation 11.08667
+    average gas_hydrogen_drawn: measured 13.36099, second calculation 13.36099
+    chevron gas_methane_drawn: measured 33.28667, second calculation 33.28667
+    citgo gas_methane_drawn: measured 17.93250, second calculation 17.93250
+    petrobras gas_methane_drawn: measured 49.00571, second calculation 49.00571
+    suncor gas_methane_drawn: measured 29.56467, second calculation 29.56467
+    marathon gas_methane_drawn: measured 45.90167, second calculation 45.90167
+    equilon gas_methane_drawn: measured 36.78000, second calculation 36.78000
+    cerro-negro gas_methane_drawn: measured 30.46167, second calculation 30.46167
+    heavy-canadian gas_methane_drawn: measured 26.38800, second calculation 26.38800
+    mrp gas_methane_drawn: measured 49.46600, second calculation 49.46600
+    average gas_methane_drawn: measured 33.66511, second calculation 33.66511
+    chevron gas_olefins_drawn: measured 16.35111, second calculation 16.35111
+    citgo gas_olefins_drawn: measured 26.16250, second calculation 26.16250
+    petrobras gas_olefins_drawn: measured 9.46333, second calculation 9.46333
+    suncor gas_olefins_drawn: measured 16.66467, second calculation 16.66467
+    marathon gas_olefins_drawn: measured 12.89083, second calculation 12.89083
+    equilon gas_olefins_drawn: measured 10.76600, second calculation 10.76600
+    cerro-negro gas_olefins_drawn: measured 9.68429, second calculation 9.68429
+    heavy-canadian gas_olefins_drawn: measured 11.29167, second calculation 11.29167
+    mrp gas_olefins_drawn: measured 10.31000, second calculation 10.31000
+    average gas_olefins_drawn: measured 14.15930, second calculation 14.15930
+    chevron gas_ethane_drawn: measured 11.24875, second calculation 11.24875
+    citgo gas_ethane_drawn: measured 9.85750, second calculation 9.85750
+    petrobras gas_ethane_drawn: measured 11.77000, second calculation 11.77000
+    suncor gas_ethane_drawn: measured 5.04533, second calculation 5.04533
+    marathon gas_ethane_drawn: measured 3.87750, second calculation 3.87750
+    equilon gas_ethane_drawn: measured 14.42000, second calculation 14.42000
+    cerro-negro gas_ethane_drawn: measured 0.03429, second calculation 0.03429
+    heavy-canadian gas_ethane_drawn: measured 2.75400, second calculation 2.75400
+    mrp gas_ethane_drawn: measured 5.68833, second calculation 5.68833
+    average gas_ethane_drawn: measured 7.37592, second calculation 7.37592
+    chevron gas_propane_drawn: measured 6.29111, second calculation 6.29111
+    citgo gas_propane_drawn: measured 5.35750, second calculation 5.35750
+    petrobras gas_propane_drawn: measured 7.98733, second calculation 7.98733
+    suncor gas_propane_drawn: measured 6.61200, second calculation 6.61200
+    marathon gas_propane_drawn: measured 9.15583, second calculation 9.15583
+    equilon gas_propane_drawn: measured 8.32400, second calculation 8.32400
+    cerro-negro gas_propane_drawn: measured 11.04750, second calculation 11.04750
+    heavy-canadian gas_propane_drawn: measured 10.02333, second calculation 10.02333
+    mrp gas_propane_drawn: measured 8.89667, second calculation 8.89667
+    average gas_propane_drawn: measured 8.09983, second calculation 8.09983
+    chevron gas_c4_drawn: measured 6.08889, second calculation 6.08889
+    citgo gas_c4_drawn: measured 10.84250, second calculation 10.84250
+    petrobras gas_c4_drawn: measured 2.78600, second calculation 2.78600
+    suncor gas_c4_drawn: measured 5.63400, second calculation 5.63400
+    marathon gas_c4_drawn: measured 4.19250, second calculation 4.19250
+    equilon gas_c4_drawn: measured 3.71000, second calculation 3.71000
+    cerro-negro gas_c4_drawn: measured 4.44286, second calculation 4.44286
+    heavy-canadian gas_c4_drawn: measured 3.85333, second calculation 3.85333
+    mrp gas_c4_drawn: measured 0.47833, second calculation 0.47833
+    average gas_c4_drawn: measured 5.19376, second calculation 5.19376
+    chevron gas_c5_drawn: measured 2.81889, second calculation 2.81889
+    citgo gas_c5_drawn: measured 4.00000, second calculation 4.00000
+    petrobras gas_c5_drawn: measured 1.35538, second calculation 1.35539
+    suncor gas_c5_drawn: measured 2.18333, second calculation 2.18333
+    marathon gas_c5_drawn: measured 1.74167, second calculation 1.74167
+    equilon gas_c5_drawn: measured 1.66000, second calculation 1.66000
+    cerro-negro gas_c5_drawn: measured 2.46286, second calculation 2.46286
+    heavy-canadian gas_c5_drawn: measured 2.47833, second calculation 2.47833
+    mrp gas_c5_drawn: measured 1.42333, second calculation 1.42333
+    average gas_c5_drawn: measured 2.33756, second calculation 2.33756
+    chevron gas_c6_and_more_drawn: measured 2.49667, second calculation 2.49667
+    citgo gas_c6_and_more_drawn: measured 2.40250, second calculation 2.40250
+    petrobras gas_c6_and_more_drawn: measured 2.34400, second calculation 2.34400
+    suncor gas_c6_and_more_drawn: measured 2.36067, second calculation 2.36067
+    marathon gas_c6_and_more_drawn: measured 2.32917, second calculation 2.32917
+    equilon gas_c6_and_more_drawn: measured 1.92200, second calculation 1.92200
+    cerro-negro gas_c6_and_more_drawn: measured 4.98143, second calculation 4.98143
+    heavy-canadian gas_c6_and_more_drawn: measured 4.45167, second calculation 4.45167
+    mrp gas_c6_and_more_drawn: measured 1.86167, second calculation 1.86167
+    average gas_c6_and_more_drawn: measured 2.91101, second calculation 2.91101
+    chevron gas_hydrogen_sulfide_drawn: measured 7.83444, second calculation 7.83444
+    citgo gas_hydrogen_sulfide_drawn: measured 12.68000, second calculation 12.68000
+    petrobras gas_hydrogen_sulfide_drawn: measured 2.26533, second calculation 2.26533
+    suncor gas_hydrogen_sulfide_drawn: measured 17.94200, second calculation 17.94200
+    marathon gas_hydrogen_sulfide_drawn: measured 4.89583, second calculation 4.89583
+    equilon gas_hydrogen_sulfide_drawn: measured 13.62000, second calculation 13.62000
+    cerro-negro gas_hydrogen_sulfide_drawn: measured 11.86800, second calculation 11.86800
+    heavy-canadian gas_hydrogen_sulfide_drawn: measured 6.88000, second calculation 6.88000
+    mrp gas_hydrogen_sulfide_drawn: measured 8.93667, second calculation 8.93667
+    average gas_hydrogen_sulfide_drawn: measured 9.74820, second calculation 9.74820
+    chevron coke_filled: measured 15.45600, second calculation 15.45600
+    chevron liquid_filled: measured 44.79300, second calculation 44.79300
+    chevron gas_filled: measured 39.63100, second calculation 39.63100
+    citgo coke_filled: measured 32.60200, second calculation 32.60200
+    citgo liquid_filled: measured 32.12800, second calculation 32.12800
+    citgo gas_filled: measured 35.21600, second calculation 35.21600
+    petrobras coke_filled: measured 21.83833, second calculation 21.83833
+    petrobras liquid_filled: measured 43.42833, second calculation 43.42833
+    petrobras gas_filled: measured 37.16467, second calculation 37.16467
+    suncor coke_filled: measured 23.83038, second calculation 23.83038
+    suncor liquid_filled: measured 44.54269, second calculation 44.54269
+    suncor gas_filled: measured 31.47885, second calculation 31.47885
+    marathon coke_filled: measured 32.83409, second calculation 32.83409
+    marathon liquid_filled: measured 41.96364, second calculation 41.96364
+    marathon gas_filled: measured 24.95000, second calculation 24.95000
+    equilon coke_filled: measured 48.88000, second calculation 48.88000
+    equilon liquid_filled: measured 27.62667, second calculation 27.62667
+    equilon gas_filled: measured 23.45500, second calculation 23.45500
+    cerro-negro coke_filled: measured 29.86500, second calculation 29.86500
+    cerro-negro liquid_filled: measured 40.30800, second calculation 40.30800
+    cerro-negro gas_filled: measured 29.82400, second calculation 29.82400
+    heavy-canadian coke_filled: measured 40.06286, second calculation 40.06286
+    heavy-canadian liquid_filled: measured 36.22429, second calculation 36.22429
+    heavy-canadian gas_filled: measured 23.52714, second calculation 23.52714
+    miss candidate_filled: measured 13.74622, second calculation 13.74622
+    miss law_filled: measured 13.71733, second calculation 13.71733
+    miss nearer_filled: measured 15.99605, second calculation 15.99605
+    miss law_on_six_filled: measured 12.17505, second calculation 12.17505
+    miss own_lines_filled: measured 10.57116, second calculation 10.57115
+    miss average_left_out_filled: measured 8.55234, second calculation 8.55234
+    average coke_filled: measured 30.67108, second calculation 30.67108
+    scatter coke_filled: measured 9.90668, second calculation 9.90668
+    average liquid_filled: measured 38.87683, second calculation 38.87683
+    scatter liquid_filled: measured 5.90069, second calculation 5.90069
+    average gas_filled: measured 30.65583, second calculation 30.65583
+    scatter gas_filled: measured 5.91935, second calculation 5.91935
+    chevron gas_hydrogen_filled: measured 13.14889, second calculation 13.14889
+    citgo gas_hydrogen_filled: measured 10.73000, second calculation 10.73000
+    petrobras gas_hydrogen_filled: measured 10.47867, second calculation 10.47867
+    suncor gas_hydrogen_filled: measured 13.90333, second calculation 13.90333
+    marathon gas_hydrogen_filled: measured 6.66667, second calculation 6.66667
+    equilon gas_hydrogen_filled: measured 6.16800, second calculation 6.16800
+    cerro-negro gas_hydrogen_filled: measured 24.26571, second calculation 24.26571
+    heavy-canadian gas_hydrogen_filled: measured 21.52667, second calculation 21.52667
+    mrp gas_hydrogen_filled: measured 11.08667, second calculation 11.08667
+    average gas_hydrogen_filled: measured 13.36099, second calculation 13.36099
+    chevron gas_methane_filled: measured 33.28667, second calculation 33.28667
+    citgo gas_methane_filled: measured 17.93250, second calculation 17.93250
+    petrobras gas_methane_filled: measured 49.84733, second calculation 49.84733
+    suncor gas_methane_filled: measured 29.56467, second calculation 29.56467
+    marathon gas_methane_filled: measured 45.90167, second calculation 45.90167
+    equilon gas_methane_filled: measured 36.78000, second calculation 36.78000
+    cerro-negro gas_methane_filled: measured 30.46167, second calculation 30.46167
+    heavy-canadian gas_methane_filled: measured 26.38800, second calculation 26.38800
+    mrp gas_methane_filled: measured 51.32667, second calculation 51.32667
+    average gas_methane_filled: measured 33.77031, second calculation 33.77031
+    chevron gas_olefins_filled: measured 16.35111, second calculation 16.35111
+    citgo gas_olefins_filled: measured 26.16250, second calculation 26.16250
+    petrobras gas_olefins_filled: measured 9.46333, second calculation 9.46333
+    suncor gas_olefins_filled: measured 16.66467, second calculation 16.66467
+    marathon gas_olefins_filled: measured 12.89083, second calculation 12.89083
+    equilon gas_olefins_filled: measured 10.76600, second calculation 10.76600
+    cerro-negro gas_olefins_filled: measured 9.68429, second calculation 9.68429
+    heavy-canadian gas_olefins_filled: measured 11.29167, second calculation 11.29167
+    mrp gas_olefins_filled: measured 10.31000, second calculation 10.31000
+    average gas_olefins_filled: measured 14.15930, second calculation 14.15930
+    chevron gas_ethane_filled: measured 11.66778, second calculation 11.66778
+    citgo gas_ethane_filled: measured 9.85750, second calculation 9.85750
+    petrobras gas_ethane_filled: measured 11.77000, second calculation 11.77000
+    suncor gas_ethane_filled: measured 5.04533, second calculation 5.04533
+    marathon gas_ethane_filled: measured 12.21000, second calculation 12.21000
+    equilon gas_ethane_filled: measured 14.42000, second calculation 14.42000
+    cerro-negro gas_ethane_filled: measured 0.03429, second calculation 0.03429
+    heavy-canadian gas_ethane_filled: measured 4.95833, second calculation 4.95833
+    mrp gas_ethane_filled: measured 5.68833, second calculation 5.68833
+    average gas_ethane_filled: measured 8.74540, second calculation 8.74540
+    chevron gas_propane_filled: measured 6.29111, second calculation 6.29111
+    citgo gas_propane_filled: measured 5.35750, second calculation 5.35750
+    petrobras gas_propane_filled: measured 7.98733, second calculation 7.98733
+    suncor gas_propane_filled: measured 6.61200, second calculation 6.61200
+    marathon gas_propane_filled: measured 9.15583, second calculation 9.15583
+    equilon gas_propane_filled: measured 8.32400, second calculation 8.32400
+    cerro-negro gas_propane_filled: measured 11.04750, second calculation 11.04750
+    heavy-canadian gas_propane_filled: measured 10.02333, second calculation 10.02333
+    mrp gas_propane_filled: measured 8.89667, second calculation 8.89667
+    average gas_propane_filled: measured 8.09983, second calculation 8.09983
+    chevron gas_c4_filled: measured 6.08889, second calculation 6.08889
+    citgo gas_c4_filled: measured 10.84250, second calculation 10.84250
+    petrobras gas_c4_filled: measured 2.78600, second calculation 2.78600
+    suncor gas_c4_filled: measured 5.63400, second calculation 5.63400
+    marathon gas_c4_filled: measured 4.19250, second calculation 4.19250
+    equilon gas_c4_filled: measured 3.71000, second calculation 3.71000
+    cerro-negro gas_c4_filled: measured 4.44286, second calculation 4.44286
+    heavy-canadian gas_c4_filled: measured 3.85333, second calculation 3.85333
+    mrp gas_c4_filled: measured 0.47833, second calculation 0.47833
+    average gas_c4_filled: measured 5.19376, second calculation 5.19376
+    chevron gas_c5_filled: measured 2.81889, second calculation 2.81889
+    citgo gas_c5_filled: measured 4.00000, second calculation 4.00000
+    petrobras gas_c5_filled: measured 1.35538, second calculation 1.35539
+    suncor gas_c5_filled: measured 2.18333, second calculation 2.18333
+    marathon gas_c5_filled: measured 1.74167, second calculation 1.74167
+    equilon gas_c5_filled: measured 1.66000, second calculation 1.66000
+    cerro-negro gas_c5_filled: measured 2.46286, second calculation 2.46286
+    heavy-canadian gas_c5_filled: measured 2.47833, second calculation 2.47833
+    mrp gas_c5_filled: measured 1.42333, second calculation 1.42333
+    average gas_c5_filled: measured 2.33756, second calculation 2.33756
+    chevron gas_c6_and_more_filled: measured 2.49667, second calculation 2.49667
+    citgo gas_c6_and_more_filled: measured 2.40250, second calculation 2.40250
+    petrobras gas_c6_and_more_filled: measured 2.34400, second calculation 2.34400
+    suncor gas_c6_and_more_filled: measured 2.36067, second calculation 2.36067
+    marathon gas_c6_and_more_filled: measured 2.32917, second calculation 2.32917
+    equilon gas_c6_and_more_filled: measured 1.92200, second calculation 1.92200
+    cerro-negro gas_c6_and_more_filled: measured 4.98143, second calculation 4.98143
+    heavy-canadian gas_c6_and_more_filled: measured 4.45167, second calculation 4.45167
+    mrp gas_c6_and_more_filled: measured 1.86167, second calculation 1.86167
+    average gas_c6_and_more_filled: measured 2.91101, second calculation 2.91101
+    chevron gas_hydrogen_sulfide_filled: measured 7.83444, second calculation 7.83444
+    citgo gas_hydrogen_sulfide_filled: measured 12.68000, second calculation 12.68000
+    petrobras gas_hydrogen_sulfide_filled: measured 2.26533, second calculation 2.26533
+    suncor gas_hydrogen_sulfide_filled: measured 17.94200, second calculation 17.94200
+    marathon gas_hydrogen_sulfide_filled: measured 4.89583, second calculation 4.89583
+    equilon gas_hydrogen_sulfide_filled: measured 13.62000, second calculation 13.62000
+    cerro-negro gas_hydrogen_sulfide_filled: measured 11.86800, second calculation 11.86800
+    heavy-canadian gas_hydrogen_sulfide_filled: measured 6.88000, second calculation 6.88000
+    mrp gas_hydrogen_sulfide_filled: measured 8.93667, second calculation 8.93667
+    average gas_hydrogen_sulfide_filled: measured 9.74820, second calculation 9.74820
+    petrobras nitrogen_share_second_laboratory: measured 62.48912, second calculation 62.48912
+    chevron hydrogen_per_carbon: measured 0.46686, second calculation 0.46686
+    citgo hydrogen_per_carbon: measured 0.42779, second calculation 0.42779
+    petrobras hydrogen_per_carbon: measured 0.42970, second calculation 0.42970
+    suncor hydrogen_per_carbon: measured 0.42599, second calculation 0.42599
+    marathon hydrogen_per_carbon: measured 0.43593, second calculation 0.43593
+    equilon hydrogen_per_carbon: measured 0.47291, second calculation 0.47291
+    cerro-negro hydrogen_per_carbon: measured 0.41272, second calculation 0.41272
+    heavy-canadian hydrogen_per_carbon: measured 0.40414, second calculation 0.40414
+    chevron nitrogen_share: measured 103.47593, second calculation 103.47593
+    citgo nitrogen_share: measured 121.11925, second calculation 121.11925
+    petrobras nitrogen_share: measured 117.09026, second calculation 117.09026
+    suncor nitrogen_share: measured 100.75079, second calculation 100.75079
+    marathon nitrogen_share: measured 97.59405, second calculation 97.59405
+    average hydrogen_per_carbon: measured 0.43451, second calculation 0.43450
+    average nitrogen_share: measured 108.00606, second calculation 108.00606
+    patent-1-amoco hydrogen_per_carbon: measured 0.43506, second calculation 0.43506
+    patent-1-parc hydrogen_per_carbon: measured 0.41192, second calculation 0.41191
+    patent-5-amoco hydrogen_per_carbon: measured 0.46532, second calculation 0.46531
+    patent-5-parc hydrogen_per_carbon: measured 0.44275, second calculation 0.44275
+    patent-6-amoco hydrogen_per_carbon: measured 0.47942, second calculation 0.47942
+    patent-6-parc hydrogen_per_carbon: measured 0.44123, second calculation 0.44123
+    patent hydrogen_per_carbon: measured 0.44595, second calculation 0.44595
+    patent-1-amoco nitrogen_share: measured 5.62059, second calculation 5.62059
+    patent-1-parc nitrogen_share: measured 0.82941, second calculation 0.82941
+    patent-5-amoco nitrogen_share: measured 59.80882, second calculation 59.80882
+    patent-5-parc nitrogen_share: measured 57.67059, second calculation 57.67059
+    patent-6-amoco nitrogen_share: measured 41.72549, second calculation 41.72549
+    patent-6-parc nitrogen_share: measured 39.84314, second calculation 39.84314
+    patent nitrogen_share: measured 34.24967, second calculation 34.24967
+    patent-1-amoco sulfur_share: measured 11.02500, second calculation 11.02500
+    patent-1-parc sulfur_share: measured 9.40000, second calculation 9.40000
+    patent-5-amoco sulfur_share: measured 27.60563, second calculation 27.60563
+    patent-5-parc sulfur_share: measured 24.88732, second calculation 24.88732
+    patent-6-amoco sulfur_share: measured 22.10909, second calculation 22.10909
+    patent-6-parc sulfur_share: measured 20.20455, second calculation 20.20454
+    patent sulfur_share: measured 19.20527, second calculation 19.20527
+# exit: 0

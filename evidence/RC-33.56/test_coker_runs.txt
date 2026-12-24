@@ -1,0 +1,117 @@
+# command: cargo test -p forl-flowsheet --test coker_runs
+# revision: 0d6702ec70806380aa2b74c4feb8516b3fac68fe; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/coker_runs.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/ae13dc12bd45d842/out/coker_runs-ae13dc12bd45d842)
+
+running 6 tests
+test shares_add_up_and_other_settings_are_refused ... ok
+test the_posted_forecast ... ok
+test the_report_mislabels_a_letter ... ok
+test the_runs ... verdict yields holds: coke -2.89 and -3.54, liquid +2.18 and +3.56, gas +0.71 and -0.01 wt% of the feed, 2.54 together; allowed 3
+verdict coke_sulfur holds: 5.43 and 4.11 wt% where 6.1 and 4.1 were measured, -11.0 and +0.1 in 100, 7.8 together; allowed 15. Not blind
+verdict liquid_sulfur fails: 51.7 and 51.7 in 100 of the sulfur where 32.3 and 32.7 were measured, 19.2 apart; allowed 5
+verdict rivals holds: Gary and Handwerk's rule misses the yields by 3.77. The feed's own content of sulfur in every product misses the coke's by 26.0 in 100 and the liquids' share by 32.4
+also copy: the authors' own refinery with the nearest carbon residue misses the yields by 1.78
+ok
+test the_second_calculation ... number a gauge coke_yield 26.07383 26.07383 28.9600 0.01
+number a gauge liquid_yield 64.68923 64.68923 62.5100 0.01
+number a gauge gas_yield 9.23693 9.23693 8.5300 0.01
+number a gauge gasoline_yield 16.00806 16.00806 14.3100 0.01
+number a gauge coke_share 32.90176 32.90176 41.0828 0.01
+number a gauge liquid_share 51.71642 51.71642 32.3100 0.01
+number a gauge gas_share 15.38182 15.38182 26.6072 0.01
+number a gauge coke_sulfur 5.42604 5.42604 6.1000 0.01
+number a gauge liquid_sulfur 3.43768 3.43768 2.2226 0.01
+number a gauge gas_sulfur 7.16058 7.16058 13.4128 0.01
+number a gauge coke_share_fluid_5 30.09832 30.09832 41.0828 0.01
+number a gauge liquid_share_fluid_5 60.14054 60.14054 32.3100 0.01
+number a gauge gas_share_fluid_5 9.76114 9.76114 26.6072 0.01
+number a gauge coke_sulfur_fluid_5 4.96370 4.96370 6.1000 0.01
+number a gauge liquid_sulfur_fluid_5 3.99764 3.99764 2.2226 0.01
+number a gauge gas_sulfur_fluid_5 4.54403 4.54403 13.4128 0.01
+number a gauge coke_share_fluid_1 35.70520 35.70520 41.0828 0.01
+number a gauge liquid_share_fluid_1 43.29230 43.29230 32.3100 0.01
+number a gauge gas_share_fluid_1 21.00250 21.00250 26.6072 0.01
+number a gauge coke_sulfur_fluid_1 5.88837 5.88837 6.1000 0.01
+number a gauge liquid_sulfur_fluid_1 2.87771 2.87771 2.2226 0.01
+number a gauge gas_sulfur_fluid_1 9.77713 9.77713 13.4128 0.01
+number a absolute coke_yield 24.02905 24.02905 28.9600 0.01
+number a absolute liquid_yield 68.37845 68.37845 62.5100 0.01
+number a absolute gas_yield 7.59250 7.59250 8.5300 0.01
+number a absolute gasoline_yield 13.95909 13.95909 14.3100 0.01
+number a absolute coke_share 31.71168 31.71168 41.0828 0.01
+number a absolute liquid_share 53.28930 53.28930 32.3100 0.01
+number a absolute gas_share 14.99902 14.99902 26.6072 0.01
+number a absolute coke_sulfur 5.67481 5.67481 6.1000 0.01
+number a absolute liquid_sulfur 3.35111 3.35111 2.2226 0.01
+number a absolute gas_sulfur 8.49467 8.49467 13.4128 0.01
+number a absolute coke_share_fluid_5 28.54581 28.54581 41.0828 0.01
+number a absolute liquid_share_fluid_5 62.21847 62.21847 32.3100 0.01
+number a absolute gas_share_fluid_5 9.23572 9.23572 26.6072 0.01
+number a absolute coke_sulfur_fluid_5 5.10827 5.10827 6.1000 0.01
+number a absolute liquid_sulfur_fluid_5 3.91263 3.91263 2.2226 0.01
+number a absolute gas_sulfur_fluid_5 5.23064 5.23064 13.4128 0.01
+number a absolute coke_share_fluid_1 34.87755 34.87755 41.0828 0.01
+number a absolute liquid_share_fluid_1 44.36012 44.36012 32.3100 0.01
+number a absolute gas_share_fluid_1 20.76232 20.76233 26.6072 0.01
+number a absolute coke_sulfur_fluid_1 6.24134 6.24134 6.1000 0.01
+number a absolute liquid_sulfur_fluid_1 2.78960 2.78960 2.2226 0.01
+number a absolute gas_sulfur_fluid_1 11.75871 11.75871 13.4128 0.01
+number b gauge coke_yield 25.64582 25.64581 29.1900 0.01
+number b gauge liquid_yield 65.18814 65.18814 61.6300 0.01
+number b gauge gas_yield 9.16604 9.16604 9.1800 0.01
+number b gauge gasoline_yield 16.10775 16.10775 13.0100 0.01
+number b gauge coke_share 32.90176 32.90176 37.3997 0.01
+number b gauge liquid_share 51.71642 51.71642 32.6880 0.01
+number b gauge gas_share 15.38182 15.38182 29.9123 0.01
+number b gauge coke_sulfur 4.10537 4.10537 4.1000 0.01
+number b gauge liquid_sulfur 2.53869 2.53869 1.6973 0.01
+number b gauge gas_sulfur 5.37002 5.37002 10.4269 0.01
+number b gauge coke_share_fluid_5 30.09832 30.09832 37.3997 0.01
+number b gauge liquid_share_fluid_5 60.14054 60.14054 32.6880 0.01
+number b gauge gas_share_fluid_5 9.76114 9.76114 29.9123 0.01
+number b gauge coke_sulfur_fluid_5 3.75557 3.75557 4.1000 0.01
+number b gauge liquid_sulfur_fluid_5 2.95222 2.95222 1.6973 0.01
+number b gauge gas_sulfur_fluid_5 3.40776 3.40776 10.4269 0.01
+number b gauge coke_share_fluid_1 35.70520 35.70520 37.3997 0.01
+number b gauge liquid_share_fluid_1 43.29230 43.29230 32.6880 0.01
+number b gauge gas_share_fluid_1 21.00250 21.00250 29.9123 0.01
+number b gauge coke_sulfur_fluid_1 4.45518 4.45518 4.1000 0.01
+number b gauge liquid_sulfur_fluid_1 2.12516 2.12516 1.6973 0.01
+number b gauge gas_sulfur_fluid_1 7.33228 7.33228 10.4269 0.01
+number b absolute coke_yield 23.60104 23.60104 29.1900 0.01
+number b absolute liquid_yield 68.87736 68.87736 61.6300 0.01
+number b absolute gas_yield 7.52161 7.52161 9.1800 0.01
+number b absolute gasoline_yield 14.06309 14.06309 13.0100 0.01
+number b absolute coke_share 31.71168 31.71168 37.3997 0.01
+number b absolute liquid_share 53.28930 53.28930 32.6880 0.01
+number b absolute gas_share 14.99902 14.99902 29.9123 0.01
+number b absolute coke_sulfur 4.29970 4.29970 4.1000 0.01
+number b absolute liquid_sulfur 2.47579 2.47579 1.6973 0.01
+number b absolute gas_sulfur 6.38120 6.38120 10.4269 0.01
+number b absolute coke_share_fluid_5 28.54581 28.54581 37.3997 0.01
+number b absolute liquid_share_fluid_5 62.21847 62.21847 32.6880 0.01
+number b absolute gas_share_fluid_5 9.23572 9.23572 29.9123 0.01
+number b absolute coke_sulfur_fluid_5 3.87045 3.87045 4.1000 0.01
+number b absolute liquid_sulfur_fluid_5 2.89063 2.89063 1.6973 0.01
+number b absolute gas_sulfur_fluid_5 3.92925 3.92925 10.4269 0.01
+number b absolute coke_share_fluid_1 34.87755 34.87755 37.3997 0.01
+number b absolute liquid_share_fluid_1 44.36012 44.36012 32.6880 0.01
+number b absolute gas_share_fluid_1 20.76232 20.76233 29.9123 0.01
+number b absolute coke_sulfur_fluid_1 4.72895 4.72895 4.1000 0.01
+number b absolute liquid_sulfur_fluid_1 2.06094 2.06094 1.6973 0.01
+number b absolute gas_sulfur_fluid_1 8.83314 8.83314 10.4269 0.01
+verdict second_calculation holds: 88 numbers, at most 0.000000 apart; allowed 0.01
+ok
+test what_else_the_patent_says ... also a pressure read as absolute: coke 24.03, liquid 68.38, gas 7.59 wt%
+also a gasoline: 16.01 wt% where 14.31 was measured
+also b pressure read as absolute: coke 23.60, liquid 68.88, gas 7.52 wt%
+also b gasoline: 16.11 wt% where 13.01 was measured
+also a measured: sulfur in coke 41.1, liquid 32.3, gas 26.6 in 100; the liquid holds 0.52 of the feed's content, gasoline 0.13, diesel 0.90 and gas oil 1.67 of the liquid's
+also b measured: sulfur in coke 37.4, liquid 32.7, gas 29.9 in 100; the liquid holds 0.53 of the feed's content, gasoline 0.19, diesel 0.90 and gas oil 1.53 of the liquid's
+also oil-a measured: sulfur in coke 22.1, liquid 40.3, gas 37.6 in 100; the liquid holds 0.54 of the feed's content, gasoline 0.12, diesel 0.83 and gas oil 1.60 of the liquid's
+also oil-b measured: sulfur in coke 21.2, liquid 31.4, gas 47.5 in 100; the liquid holds 0.43 of the feed's content, gasoline 0.11, diesel 0.74 and gas oil 1.47 of the liquid's
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.09s
+
