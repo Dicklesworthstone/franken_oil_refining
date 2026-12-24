@@ -1,0 +1,16 @@
+# command: cargo test -p forl-stream --test rc_18_same_results
+# revision: 90e4d4466ee96440a05cbd194e88cde36647bc67; host: aarch64-apple-darwin; RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/rc_18_same_results.rs ($CARGO_TARGET_DIR/debug/build/forl-stream/4c7d3d794f956c50/out/rc_18_same_results-4c7d3d794f956c50)
+
+running 6 tests
+test a_mix_adds_every_account_by_itself ... ok
+test a_slot_or_a_layout_that_is_not_there_is_refused ... ok
+test a_species_at_the_end_of_its_range_settles_the_same ... ok
+test element_sums_and_cut_masses_follow_the_plain_rule ... ok
+test the_mass_of_any_elements_follows_the_plain_rule ... 11741 fine, 5504 below nothing, 6739 too large, 875 and 645
+ok
+test the_record_is_written_as_before ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
+

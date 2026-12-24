@@ -1,0 +1,14 @@
+# command: cargo test -p forl-balance --test rc_18_same_results
+# revision: 90e4d4466ee96440a05cbd194e88cde36647bc67; host: aarch64-apple-darwin; RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running tests/rc_18_same_results.rs ($CARGO_TARGET_DIR/debug/build/forl-balance/509f2b4e56134515/out/rc_18_same_results-509f2b4e56134515)
+
+running 3 tests
+test a_split_shares_out_every_column_by_itself ... 5273 fine, 303 of them empty; 11439 carries, 4107 without a whole unit
+refused: 423 recipients, 201 sums of weights, 103 products
+ok
+test every_share_follows_the_plain_rule ... ok
+test no_share_changes_where_a_product_leaves_its_range ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.19s
+

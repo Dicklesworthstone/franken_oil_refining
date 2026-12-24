@@ -155,7 +155,7 @@ No bet has been decided. Two have early readings.
 | Bet | State | Deciding beads |
 |---|---|---|
 | BET-01 basis is decision-sufficient | Untested | BD-155 (32), BD-328 (52) |
-| BET-02 at least 300 refinery-years per core-hour | **Early reading: 104 at the gate's size with 14 units at L0, 64 with 31, and 51 if every unit sees every cut.** Generated plants with 180 components, 60 tanks and 6 units at L1 on an idle Apple M4 (`evidence/RC-18.6/`). Before RC-18.6 they read 58, 35 and 26 (`evidence/RC-12.2/`). The bet falls below 30 after one round of optimising. BD-094 takes that reading, not this one | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
+| BET-02 at least 300 refinery-years per core-hour | **Early reading: 144 at the gate's size with 14 units at L0, 89 with 31, and 66 if every unit sees every cut.** Generated plants with 180 components, 60 tanks and 6 units at L1 on an idle Apple M4 (`evidence/RC-18.7/`). RC-12.2 first read 58, 35 and 26 (`evidence/RC-12.2/`). The bet falls below 30 after one round of optimising. BD-094 takes that reading, not this one | BD-094 (8), BD-097 (9), BD-153 (43), RC-12, RC-18 |
 | BET-03 pairing cuts variance 20 times | Untested on a real plant. On 200 made-up months pairing cuts it 63 times (51 to 78) against a manager with a similar plan, 1.1 times against one that never moves, and not at all against one that only holds stock (0.8) | BD-175 (41), unscored reading in RC-11.2 |
 | BET-04 planner gaps are learnable | Untested | BD-219 (45) |
 | BET-05 gaps look industrial (1 to 3 wt%) | Untested. RC-10.2 splits a gap into five causes, on a made-up plant and with a yield error that we chose, so its size says nothing here | BD-157 (32) |
@@ -371,17 +371,17 @@ are estimates, not measurements.
   to cheat before anyone outside the project sees it.
 - **Depends on:** G5. **Size:** L. **Serves:** GOAL-04, 05, 11; NS-04, 05; BET-03. **Earlier beads?** Yes, 32 to 47 deep.
 
-### G7 Speed at the gate's size is a third of the target
-- **Now:** all steps of RC-18 have landed. On an idle Apple M4 RC-12.2's generated plant of the gate's size takes 4.0 ms for an hour
-  with 14 units at L0, or 104 refinery-years per core-hour. It reads 64 with the 31 units of the plan's composed hour, and 51 if every
-  unit sees every cut. Before RC-18.6 these were 58, 35 and 26. Month 12 costs the same as month 1. The largest costs are now the
-  receipts into tanks (19% of an hour), the drums (17%), the splitters (14%) and the receipts of the units' splits (13%). No exact
-  output changed. RC-18.4 and RC-18.6 changed digests on purpose, and `evidence/RC-18.4/` and `evidence/RC-18.6/` list the tags.
+### G7 Speed at the gate's size is under half of the target
+- **Now:** all steps of RC-18 have landed. On an idle Apple M4 RC-12.2's generated plant of the gate's size takes 2.9 ms for an hour
+  with 14 units at L0, or 144 refinery-years per core-hour. It reads 89 with the 31 units of the plan's composed hour, and 66 if every
+  unit sees every cut. RC-12.2 first read 58, 35 and 26. Month 12 costs the same as month 1. The largest costs are now the drums
+  (21% of an hour with 14 units), the receipts into tanks (21%) and the receipts of the units' splits (18%). No exact output
+  changed. RC-18.4 and RC-18.6 changed digests on purpose, and `evidence/RC-18.4/` and `evidence/RC-18.6/` list the tags.
 - **Target:** above 300 for the generated plants at the gate's size.
 - **Success:** held-out large plants fall inside the model's interval, or the model is rejected; every exact output is
   unchanged; month 12 costs the same as month 1 within 5%.
-- **Plan:** the apportionment itself is next. It works out each column of a split and each receipt into a tank by itself, and none of
-  that needs another digest. The drums' phase split follows.
+- **Plan:** two costs stand out. A drum cuts its feed into one stream for each component before it mixes them again, and the receipts
+  of a split hash a name of 32 bytes for every column. The first can go without another digest, the second changes digests.
   RC-12.2 fitted two cost models. A sum of work per unit, tank and component predicts larger plants to about 7%, always too
   cheap, so its own interval rejects it in some runs. The readings now lie above the 30 below which the fallback BD-095 opens, for
   plants without the reactors, recycles and books of a real one. BD-094 takes the reading that decides.

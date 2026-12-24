@@ -1,0 +1,59 @@
+# 57 faults planted one at a time at 90e4d4466ee96440a05cbd194e88cde36647bc67; host: aarch64-apple-darwin
+noticed: writer: the length is wrong: 1 tests, values_in_one_piece_are_the_fields_one_by_one
+noticed: writer: long values get a short length: 1 tests, values_in_one_piece_are_the_fields_one_by_one
+noticed: writer: too much goes in as one piece: 1 tests, values_in_one_piece_are_the_fields_one_by_one
+noticed: writer: one byte too many is held: 1 tests, values_in_one_piece_are_the_fields_one_by_one
+noticed by a test that does not end: writer: what was held goes in twice
+noticed: writer: the values go in backwards: 1 tests, values_in_one_piece_are_the_fields_one_by_one
+noticed: writer: the probe does not see a piece: 1 tests, the_record_is_written_as_before
+noticed: record: nickel and vanadium change places: 1 tests, the_record_is_written_as_before
+noticed: cut: nickel and vanadium change places: 1 tests, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: cut: sulfur comes before oxygen: 1 tests, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: cut: carbon comes before hydrogen: 1 tests, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: cut: its chlorine weighs nothing: 1 tests, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: cut: its ash weighs nothing: 1 tests, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: cut: an unknown slot weighs nothing: 1 tests, a_slot_or_a_layout_that_is_not_there_is_refused
+noticed: cut: umol are taken for nmol: 1 tests, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: mass: an absent element needs a weight: 13 tests, a_split_takes_only_shares_of_the_origins, fractional_species_and_ash_contribute_exact_femtograms, mixing_checks_each_material_mass_before_origin_aggregation
+noticed: mass: a missing weight counts as none: 4 tests, fractional_species_and_ash_contribute_exact_femtograms, missing_weights_refuse_and_actual_weight_contents_bind_the_report, the_mass_of_any_elements_follows_the_plain_rule
+noticed: elements: the ash is left out: 5 tests, fractional_species_and_ash_contribute_exact_femtograms, mixing_checks_each_material_mass_before_origin_aggregation, an_empty_inventory_cannot_pass_even_an_unlimited_specification
+noticed: elements: umol are taken for nmol: 7 tests, fractional_species_and_ash_contribute_exact_femtograms, blend_quality_uses_actual_mass_instead_of_averaging_input_quality, missing_weights_refuse_and_actual_weight_contents_bind_the_report
+noticed: elements: the sum ends at a species: 3 tests, complete_census_and_material_projection_share_the_same_layout, fractional_species_and_ash_contribute_exact_femtograms, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: names: those of the slot before are given too: 2 tests, a_layout_keeps_the_names_of_its_columns, a_split_names_every_account_it_divides
+noticed: names: an unresolved slot has none: 3 tests, a_split_shares_out_every_column_by_itself, a_layout_keeps_the_names_of_its_columns, unresolved_material_can_be_split
+noticed: shares: the last unit goes to the smallest rest: 14 tests, refine_then_restrict_reconstructs_the_entire_feed, a_full_material_split_and_remix_recover_every_account, fine_splits_conserve_stored_grains_and_each_recipients_physical_share
+noticed: shares: the last unit goes to the first: 7 tests, refine_then_restrict_reconstructs_the_entire_feed, all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles, differential_against_ordered_remainders_on_small_exact_domain
+noticed: shares: several units go to the first ones: 6 tests, refine_then_restrict_reconstructs_the_entire_feed, of_several_residuals_the_refusal_names_the_first, all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles
+NOT NOTICED: shares: a product of 128 bits wraps
+noticed: shares: a product of 65 bits is cut to 64: 5 tests, fine_splits_conserve_stored_grains_and_each_recipients_physical_share, exact_card_known_answers_and_signed_trace_carries, no_share_changes_where_a_product_leaves_its_range
+noticed: shares: a rest is cut to 32 bits: 3 tests, no_share_changes_where_a_product_leaves_its_range, every_share_follows_the_plain_rule, a_split_shares_out_every_column_by_itself
+noticed: shares: many recipients get a short buffer: 2 tests, every_share_follows_the_plain_rule, a_split_shares_out_every_column_by_itself
+noticed: mix: a slot of two streams stands twice: 5 tests, mixing_checks_each_material_mass_before_origin_aggregation, blend_quality_uses_actual_mass_instead_of_averaging_input_quality, a_species_at_the_end_of_its_range_settles_the_same
+noticed: mix: the slots after the last one are lost: 2 tests, a_mix_adds_every_account_by_itself, a_mix_of_one_stream_is_that_stream
+noticed: mix: the ash is left out: 4 tests, mixing_checks_each_material_mass_before_origin_aggregation, a_mix_adds_every_account_by_itself, a_mix_of_one_stream_is_that_stream
+noticed: mix: a sum of a cut wraps: 1 tests, a_mix_adds_every_account_by_itself
+noticed: mix: a species at the end of its range is refused: 1 tests, a_species_at_the_end_of_its_range_settles_the_same
+noticed: mix: a carry of a thousand stays a carry: 2 tests, a_mix_adds_every_account_by_itself, a_species_at_the_end_of_its_range_settles_the_same
+noticed: split: a cut keeps the shares of the one before: 4 tests, all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles, of_several_residuals_the_refusal_names_the_first, a_split_shares_out_every_column_by_itself
+noticed: split: a child gets rows without an amount: 3 tests, a_full_material_split_and_remix_recover_every_account, a_split_shares_out_every_column_by_itself, zero_children_still_bind_their_actual_empty_inventory_and_preserve_native_receipts
+noticed: split: a child gets a species without an amount: 2 tests, a_full_material_split_and_remix_recover_every_account, a_split_shares_out_every_column_by_itself
+noticed: split: a species with a carry alone is lost: 6 tests, fine_splits_conserve_stored_grains_and_each_recipients_physical_share, a_full_material_split_and_remix_recover_every_account, legitimate_splits_cover_inlets_outlets_opening_closing_and_sinks
+noticed: split: every column has the first name: 3 tests, a_split_shares_out_every_column_by_itself, a_split_names_every_account_it_divides, unresolved_material_can_be_split
+noticed: replay: the heaviest element is named: 1 tests, of_several_residuals_the_refusal_names_the_first
+noticed: replay: the first element in store order is named: 1 tests, of_several_residuals_the_refusal_names_the_first
+noticed: replay: no species is looked at: 1 tests, of_several_residuals_the_refusal_names_the_first
+noticed: replay: no ash is looked at: 2 tests, replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_are_zero, of_several_residuals_the_refusal_names_the_first
+noticed: replay: the ash is read as vanadium: 2 tests, replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_are_zero, of_several_residuals_the_refusal_names_the_first
+noticed: replay: no trace is looked at: 2 tests, replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_are_zero, of_several_residuals_the_refusal_names_the_first
+noticed: replay: the ash is not summed: 2 tests, replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_are_zero, of_several_residuals_the_refusal_names_the_first
+noticed: replay: ports in and out are added up: 9 tests, an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates, net_extents_are_coupled_and_reaction_direction_is_explicit, hds_debits_cut_atoms_and_actual_molecules_with_every_other_account_preserved
+noticed: replay: the admitted change has the wrong sign: 8 tests, an_explicit_attributed_reaction_can_change_its_admitted_component_coordinates, net_extents_are_coupled_and_reaction_direction_is_explicit, availability_uses_signed_nanomole_carries_and_zero_crossings_are_exact
+noticed: mass: atoms of number 0 are passed over: 1 tests, the_mass_of_any_elements_follows_the_plain_rule
+noticed: mass: the ash wraps: 1 tests, the_mass_of_any_elements_follows_the_plain_rule
+noticed: mass: an element wraps: 3 tests, unsupported_exact_products_fail_with_checked_arithmetic_errors, the_mass_of_any_elements_follows_the_plain_rule, element_sums_and_cut_masses_follow_the_plain_rule
+noticed: mass: the sum wraps: 2 tests, element_sums_and_cut_masses_follow_the_plain_rule, the_mass_of_any_elements_follows_the_plain_rule
+noticed: shares: a large total wraps: 1 tests, no_share_changes_where_a_product_leaves_its_range
+noticed: mix: a stream on another layout is taken: 2 tests, a_mix_adds_every_account_by_itself, a_mix_of_one_stream_is_that_stream
+noticed: replay: a stream on another layout is read: 1 tests, a_stream_on_another_layout_is_refused_before_any_residual
+noticed: replay: the stock before counts as a gain: 2 tests, all_ports_holdups_and_sinks_replay_from_actual_inventories_with_bound_roles, of_several_residuals_the_refusal_names_the_first
+57 faults, 1 to look at, clone clean: True
