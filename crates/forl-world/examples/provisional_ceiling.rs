@@ -401,9 +401,12 @@ impl Bounded {
     pub fn earned(&self, books: &Books) -> Result<Q, forl_plan::Arithmetic> {
         Q::integer(self.ceiling.bound).sub(self.opening_worth(books)?)
     }
+    /// The product counts as off grade if the season opens with such a mixture.
     fn opening_worth(&self, books: &Books) -> Result<Q, forl_plan::Arithmetic> {
-        let stocks = books.midnights[0].stocks.iter().zip(self.horizon.marks(0));
-        stocks.map(|(&fg, &price)| mg(fg).mul(Q::integer(price))).try_fold(Q::ZERO, |sum, worth| sum.add(worth?))
+        let price = |(stock, &price): (usize, &i128)| if stock == PRODUCT && !books.good[0] { off_grade(price) } else { price };
+        let prices = self.horizon.marks(0).iter().enumerate().map(price);
+        let stocks = books.midnights[0].stocks.iter().zip(prices);
+        stocks.map(|(&fg, price)| mg(fg).mul(Q::integer(price))).try_fold(Q::ZERO, |sum, worth| sum.add(worth?))
     }
 
     /// Put what a season moved into every row of the problem, and into the balances of its atoms. If all hold and the money is what was

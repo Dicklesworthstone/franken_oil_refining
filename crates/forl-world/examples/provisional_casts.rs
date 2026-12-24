@@ -14,7 +14,7 @@ use forl_gym_contract::observation_types::{Digest32, Encoder, SimTimeNs};
 use forl_gym_contract::{ActorPort, AgentMove, BranchId, WorldRunner};
 use forl_plan::Q;
 use forl_plan::gap::Line;
-use forl_world::provisional::SeatPort;
+use forl_world::provisional::{SeatPort, physical_state};
 use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, HOUR_NS, Landed, Loaded, Materials, Secret, abstain, card, planner};
 use money::desk::{self, Book, Manager, Stocks, exact};
 use std::cell::Cell;
@@ -193,6 +193,8 @@ pub struct Books {
     pub loaded: Vec<Loaded>,
     /// Whether the product in the tank is on grade at the start and at the end.
     pub good: [bool; 2],
+    /// The plant at the end, without the record of refused moves.
+    pub plant: Digest32,
 }
 
 pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize) -> Result<Played, String> {
@@ -284,7 +286,7 @@ pub fn play_by(
     let [sales, cargoes] = [in_mg(Q::integer(traded(-1)?))?, in_mg(Q::integer(traded(1)?))?];
     let (plant, control) = (world.driver().plant(), world.driver().control());
     let good = [good, season::on_grade(m, world.state())];
-    let books = Books { midnights, landed: plant.landed.values().copied().collect(), loaded: control.loaded.values().copied().collect(), good };
+    let books = Books { midnights, landed: plant.landed.values().copied().collect(), loaded: control.loaded.values().copied().collect(), good, plant: physical_state(world) };
     let played = Played {
         seed,
         cast: name,

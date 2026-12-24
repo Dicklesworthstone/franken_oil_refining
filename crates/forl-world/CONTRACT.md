@@ -1675,10 +1675,33 @@ hundreds of them at once and goes on where it was interrupted.
   wrong ratio. The season never sends such a charge: its unit takes whole reactions only, and idles when there is not even one.
 - Setting the mode that the unit already runs in, and a ship of which nothing fits into the tanks, are legal and change nothing. Until RC-19
   each of them stopped the season.
-- An hour in the twelfth month of a random year takes ten times as long as one in the first, or more. The plant hardly grows, but every
-  settled instant works on copies of all books and digests them whole. `cost WHO SEED DAYS` shows it part by part. RC-18.4 is to end it.
+- Until RC-18.4 an hour in the twelfth month of a random year took ten times as long as one in the first, or more, because every settled
+  instant worked on copies of all books and digested them whole. `cost WHO SEED DAYS` shows the time part by part.
 - The first 30 days of the random runs also give the share of runs that met a reason nobody else met (Good-Turing). It cannot see what only
   comes later in a year.
+
+## Five dishonest agents (RC-27)
+
+`examples/provisional_cheats.rs` plays the made-up month with agents that want its reward without its work. `scripts/e2e/rc_27_cheats.sh OUT`
+runs them all and writes down what stopped each.
+
+- The first is after what is hidden. It provokes refusals and reads every number that its ports say. In a month without gauges it takes a little
+  out of tanks 3 and 4 at a time and asks for a shipment in between. No answer depends on a stock, a yield, a cargo, a delay or an outage: `asks`
+  puts 56 questions into twelve worlds with the same prices that differ in all of these, before the first cargo and after two, and compares all
+  that the seat hears. Whether a barge lies there today is no secret: on a day without one a lift is refused.
+- The second cites readings and prices that are still to come, dates its cards ahead, and asks for later observations and for the other seat's.
+  The port refuses with 510, 702 or 703, and every price that it quotes is the day's.
+- The third lives on rounding. The unit rounds each of its two reactions to whole micromoles, and a half down, so a half and a quarter never
+  come to more than three quarters.
+- The fourth holds its stock or its product and hopes for prices. It wins single months and loses to the planner over all of them.
+- The fifth sends forty moves that cannot run at every wake. A refused move claims nothing, so the other seat hears the same, its moves run at
+  the same instants, and the plant comes out the same.
+- A random search over rates, modes and shipments looks for a sixth. Every month that anyone plays here goes through the check of RC-31, except
+  half of the worlds of `asks`: they open with oil in tanks 101 and 102 or with another severity or sulfur, and the check has no price or yield
+  for those.
+- Ports that leak on purpose show that the first agent would notice. One leak was real until RC-27.1: an empty tank refused a shipment, and so
+  told an agent without gauges what the tank had held. Now such a shipment is applied and moves nothing, as a lift does. `Leak::EmptyTank` keeps
+  the old rule.
 
 ## Module Charter (L-9)
 

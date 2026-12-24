@@ -193,6 +193,8 @@ pub enum Leak {
     LabResult,
     /// Of every load, one grain (a nanomole of hydrogen atoms) leaves without being written down.
     Grain,
+    /// A shipment from an empty tank is refused. Whoever lifts a little at a time and then asks for a shipment learns what the tank held.
+    EmptyTank,
 }
 
 /// How long a season is, how many wakes a seat has, and what the books have room for.
@@ -324,6 +326,8 @@ pub struct Control<'a> {
     closed_digest: Digest32,
     /// What the planted theft takes of every load.
     stolen: i128,
+    /// The planted leak: an empty tank refuses a shipment.
+    tells_empty: bool,
 }
 
 impl<'a> Control<'a> {
@@ -349,6 +353,7 @@ impl<'a> Control<'a> {
         self.rate = rate;
         Ok(OperationalEffect::Observation(self.identity()))
     }
+    /// Whether the tank held anything is for the gauge to tell, not for the answer, as with a lift.
     fn ship(
         &mut self,
         state: &mut OperationalState<'a>,
@@ -356,8 +361,11 @@ impl<'a> Control<'a> {
         quarters: u8,
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         let stock = state.farm().tank(&tank(number)).map(|tank| tank.mass_fg()).unwrap_or_default();
-        if !(3..=4).contains(&number) || !(1..=4).contains(&quarters) || stock == 0 {
+        if !(3..=4).contains(&number) || !(1..=4).contains(&quarters) || (stock == 0 && self.tells_empty) {
             return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
+        }
+        if stock == 0 {
+            return Ok(OperationalEffect::Observation(self.identity()));
         }
         let quarters = u64::from(quarters);
         self.load(state, number, DrawFraction::new(quarters, 4 - quarters).unwrap())
@@ -693,7 +701,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             (_, DecisionRefusal::AccessDenied) => "another role decides this".to_owned(),
             (Action::Rate(_), _) => format!("the unit runs at {} umol of oil an hour at most", 2 * FULL_RATE),
             (Action::Lift { .. }, _) => "a lift takes from tank 3 or 4, on a day with a barge".to_owned(),
-            (Action::Ship { .. }, _) => "a ship takes one to four quarters of tank 3 or 4, if it holds anything".to_owned(),
+            (Action::Ship { .. }, _) => "a ship takes one to four quarters of tank 3 or 4".to_owned(),
             _ => "the plant refuses this".to_owned(),
         };
         match self.leak {
@@ -1003,6 +1011,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
             closed: secret.closed.clone().into(),
             closed_digest: Digest32::of("forl.provisional-season.closed.v1", &closed.into_bytes()),
             stolen: i128::from(secret.leak == Some(Leak::Grain)),
+            tells_empty: secret.leak == Some(Leak::EmptyTank),
         },
         channels,
         roles: vec!["Planner".into(), "Scheduler".into()],

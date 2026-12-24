@@ -56,7 +56,6 @@ fn the_rules_that_luck_rarely_meets() {
         "0 planner-1 install 1 0 50000 48 1",
         "1440 planner-1 revoke 1",
         "1440 planner-1 install 1 0 50000 24 1",
-        // By now both tanks hold something, so only the quarters can be the reason.
         "1440 scheduler-1 ship 3 0",
         "1440 scheduler-1 ship 4 5",
         "43200 planner-1 wake-me",

@@ -755,7 +755,7 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
         }
         begin.add_to(&mut took[2]);
         let minute = hour * 60;
-        referee.begin(at, [3, 4].map(|tank| mass(world.state(), tank) > 0));
+        referee.begin(at);
         let mut ports = runner.ports().map_err(|refusal| Stop::refused(at, &refusal))?;
         // Who is awake, and whether for a notice only.
         let awake = ports.iter().map(|port| (port.message().wake.seat().clone(), !port.message().access.economic_allowed()));

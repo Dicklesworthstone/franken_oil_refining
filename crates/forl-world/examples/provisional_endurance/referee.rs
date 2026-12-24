@@ -3,8 +3,8 @@
 //! The referee says of every move, before it is made, what must become of it. If the season answers anything else, the run stops: a move that
 //! breaks a rule may not run, and one that breaks none may not be refused. So each refusal has a reason here, and not only a code.
 //!
-//! It keeps its own list of orders and of what each instant's moves have taken. Of the world it is told no more than whether tanks 3 and 4 hold
-//! anything, and whether a seat was woken for a notice only.
+//! It keeps its own list of orders and of what each instant's moves have taken. Of the world it is told no more than whether a seat was woken for
+//! a notice only. What the tanks hold must not matter to any answer.
 use super::season::{DAY_NS, FULL_RATE, HOUR_NS, planner};
 use super::{Case, FIRST_DAYS, Order, What, odd_order};
 use forl_gym_contract::observation_types::{SeatId, SimTimeNs};
@@ -34,7 +34,6 @@ pub struct Referee {
     /// The order in force, and when it ends.
     order: Option<(u32, SimTimeNs)>,
     at: SimTimeNs,
-    holds: [bool; 2],
     taken: BTreeSet<Taken>,
     made: BTreeMap<SeatId, usize>,
 }
@@ -51,14 +50,13 @@ impl Referee {
             room,
             order: None,
             at: SimTimeNs(0),
-            holds: [false; 2],
             taken: BTreeSet::new(),
             made: BTreeMap::new(),
         }
     }
-    /// A new instant. `holds` says whether tanks 3 and 4 hold anything. Until its moves are over only a move can change that, and it takes the tank.
-    pub fn begin(&mut self, at: SimTimeNs, holds: [bool; 2]) {
-        (self.at, self.holds) = (at, holds);
+    /// A new instant.
+    pub fn begin(&mut self, at: SimTimeNs) {
+        self.at = at;
         self.taken.clear();
         self.made.clear();
         // An order ends before anybody moves.
@@ -166,7 +164,6 @@ impl Referee {
             What::Rate(rate) if *rate > 2 * FULL_RATE => Some("the unit cannot run that fast"),
             What::Ship(tank, _) | What::Lift(tank, _) if !(3..=4).contains(tank) => Some("there is no such tank to take from"),
             What::Ship(_, quarters) if !(1..=4).contains(quarters) => Some("a ship takes one to four quarters"),
-            What::Ship(tank, _) if !self.holds[usize::from(*tank) - 3] => Some("the tank is empty"),
             What::Lift(..) if self.closed.contains(&(self.at.0 / DAY_NS)) => Some("there is no barge on that day"),
             _ => None,
         }
