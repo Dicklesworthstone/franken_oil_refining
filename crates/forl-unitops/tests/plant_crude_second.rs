@@ -9,6 +9,7 @@ mod crude_second;
 mod plant;
 
 use crude_second::{Setup, as_printed, miss, read, run, total, variants};
+use forl_unitops::crude::cuts::GRAVITY_RANGE;
 
 const REFERENCE: &str = include_str!("../../../tests/fixtures/plant/crude_second_reference.tsv");
 /// Largest miss that the rule allows, K.
@@ -37,7 +38,7 @@ fn the_blend_has_the_printed_volume_and_the_crudes_masses() {
     assert!((lowest - 0.037).abs() < 0.002, "{lowest}");
     let heaviest = cuts.gravity[cuts.gravity.len() - 1];
     println!("gravities of {:.4} to {heaviest:.4}", cuts.gravity[0]);
-    assert!(cuts.gravity[0] > 0.62 && heaviest < 1.044);
+    assert!(cuts.gravity[0] > GRAVITY_RANGE[0] && heaviest < GRAVITY_RANGE[1]);
 }
 
 #[test]

@@ -1,0 +1,209 @@
+place	name	unit	value
+next_cut	density/Urals	g/cm3	0.934579487
+next_cut	sulfur/Urals	wt%	1.71452689
+next_cut	density/Arab M	g/cm3	0.949556676
+next_cut	sulfur/Arab M	wt%	2.91013494
+next_cut	density/Arab H	g/cm3	0.950702519
+next_cut	sulfur/Arab H	wt%	3.22263148
+next_cut	density/Val'Dagri	g/cm3	0.962226878
+next_cut	sulfur/Val'Dagri	wt%	3.91110635
+next_cut	density/Basrah L	g/cm3	0.94920332
+next_cut	sulfur/Basrah L	wt%	4.51204021
+next_cut	density/Basrah H	g/cm3	0.966947119
+next_cut	sulfur/Basrah H	wt%	4.51387324
+next_cut	density/Kirkuk	g/cm3	0.948602766
+next_cut	sulfur/Kirkuk	wt%	3.41691504
+next_cut	density/Iranian H	g/cm3	0.94999239
+next_cut	sulfur/Iranian H	wt%	2.77566877
+next_cut	density/KEB	g/cm3	0.948479631
+next_cut	sulfur/KEB	wt%	3.34700366
+next_cut	density/El Bouri	g/cm3	0.940631224
+next_cut	sulfur/El Bouri	wt%	1.9459
+next_cut	density/Kazakh1	g/cm3	0.918081012
+next_cut	sulfur/Kazakh1	wt%	0.390049423
+next_cut	density/Kazakh2	g/cm3	0.912936283
+next_cut	sulfur/Kazakh2	wt%	0.825569263
+next_cut	density/CPC1	g/cm3	0.917120959
+next_cut	sulfur/CPC1	wt%	1.3866
+next_cut	density/CPC2	g/cm3	0.918436868
+next_cut	sulfur/CPC2	wt%	1.29870203
+next_cut	density/LSCO	g/cm3	0.929172066
+next_cut	sulfur/LSCO	wt%	0.911886554
+next_cut	density/Rhem.	g/cm3	0.932324891
+next_cut	sulfur/Rhem.	wt%	1.07096346
+next_cut	density/Prinos	g/cm3	0.969229402
+next_cut	sulfur/Prinos	wt%	4.19447248
+next_cut	density/Azeri L	g/cm3	0.928812086
+next_cut	sulfur/Azeri L	wt%	0.272286897
+next_cut	density/SGC	g/cm3	0.952046866
+next_cut	sulfur/SGC	wt%	2.56394964
+next_cut	density/Oryx	g/cm3	0.960666716
+next_cut	sulfur/Oryx	wt%	4.44062945
+next_cut	density/Okwuib	g/cm3	0.965817229
+next_cut	sulfur/Okwuib	wt%	0.283119727
+next_cut	density/RasGharib	g/cm3	0.941952264
+next_cut	sulfur/RasGharib	wt%	3.17200277
+next_cut	density/Varandey	g/cm3	0.91332554
+next_cut	sulfur/Varandey	wt%	0.787584211
+next_cut	density/Arab L	g/cm3	0.940223959
+next_cut	sulfur/Arab L	wt%	2.73346371
+next_cut	density/KBT	g/cm3	0.952256177
+next_cut	sulfur/KBT	wt%	3.28214969
+next_cut	density/Tempa Rossa	g/cm3	0.990558534
+next_cut	sulfur/Tempa Rossa	wt%	5.16479905
+next_cut	density/Forties	g/cm3	0.938612825
+next_cut	sulfur/Forties	wt%	1.4774752
+next_cut	density/Aseng	g/cm3	0.915727927
+next_cut	sulfur/Aseng	wt%	0.313725095
+next_cut	density/Kuwait L	g/cm3	0.942329703
+next_cut	density/Cheleken	g/cm3	0.910436255
+next_cut	sulfur/Cheleken	wt%	0.443940487
+next_cut	density/Caspian H	g/cm3	0.945111924
+next_cut	sulfur/Caspian H	wt%	1.78872117
+next_cut	density/Kumkol	g/cm3	0.897992727
+next_cut	sulfur/Kumkol	wt%	0.302390022
+next_cut	density/Bonga	g/cm3	0.968501311
+next_cut	sulfur/Bonga	wt%	0.383747826
+next_cut	density/Forouzan	g/cm3	0.933147306
+next_cut	sulfur/Forouzan	wt%	3.00114706
+next_cut	density/Bozachi	g/cm3	0.933278284
+next_cut	sulfur/Bozachi	wt%	1.55124
+next_cut	density/El Sharara	g/cm3	0.931294805
+next_cut	sulfur/El Sharara	wt%	0.270792308
+next_cut	density/Helm	g/cm3	0.962881332
+next_cut	sulfur/Helm	wt%	1.49386611
+judgment	sulfur_foretold	%	8.94860121
+judgment	sulfur_as_the_last_cut	%	15.6986314
+judgment	sulfur_all_above_as_one	%	53.6500127
+judgment	sulfur_foretold_on_average	%	-6.67590114
+judgment	sulfur_crudes	1	36
+judgment	density_foretold	g/cm3	0.00626350204
+judgment	density_as_the_last_cut	g/cm3	0.018334968
+judgment	density_all_above_as_one	g/cm3	0.0654093676
+judgment	density_foretold_on_average	g/cm3	0.00462695303
+judgment	density_crudes	1	37
+piece/cut_10	yield	wt%	4.03276514
+piece/cut_10	gravity	1	0.97307557
+piece/cut_10	hydrogen	wt%	11.4728033
+piece/cut_10	sulfur	wt%	1.88075472
+piece/cut_10	nitrogen	wt%	0.296232075
+piece/cut_10	vanadium	wt%	0.00103811321
+piece/cut_10	carbon_residue	wt%	0.172830189
+piece/cut_11	yield	wt%	6.07885909
+piece/cut_11	gravity	1	0.988872119
+piece/cut_11	hydrogen	wt%	11.2479902
+piece/cut_11	sulfur	wt%	1.98943396
+piece/cut_11	nitrogen	wt%	0.347650943
+piece/cut_11	vanadium	wt%	0.00112641509
+piece/cut_11	carbon_residue	wt%	0.220377358
+piece/cut_12	yield	wt%	24.2183758
+piece/cut_12	gravity	1	1.05313456
+piece/cut_12	hydrogen	wt%	10.1934993
+piece/cut_12	sulfur	wt%	3.01477151
+piece/cut_12	nitrogen	wt%	1.01216848
+piece/cut_12	vanadium	wt%	0.0515673399
+piece/cut_12	carbon_residue	wt%	28.7057101
+stage	0	degC	60
+stage	1	degC	129.654111
+stage	2	degC	176.872683
+stage	3	degC	231.795022
+stage	4	degC	247.175528
+stage	5	degC	254.931802
+stage	6	degC	262.999164
+stage	7	degC	292.728904
+stage	8	degC	335.806584
+stage	9	degC	359.562123
+stage	10	degC	379.313744
+tower	overflash	kg/h	36538.0671
+tower	to_the_ejectors	kg/h	1233.92655
+tower	top_heat	J/h	5.42241293e+10
+light_gas_oil	P5	kg/h	0.00415785124
+light_gas_oil	P6	kg/h	0.0117174422
+light_gas_oil	P7	kg/h	0.0429535077
+light_gas_oil	P8	kg/h	0.324352566
+light_gas_oil	N6	kg/h	0.0117697368
+light_gas_oil	N7	kg/h	0.0343840987
+light_gas_oil	A6	kg/h	0.00341785694
+light_gas_oil	A7	kg/h	0.0568664646
+light_gas_oil	P9	kg/h	1.16863931
+light_gas_oil	N8	kg/h	0.330552099
+light_gas_oil	N9	kg/h	1.1838256
+light_gas_oil	A8	kg/h	0.493277572
+light_gas_oil	A9	kg/h	3.47597976
+light_gas_oil	P10	kg/h	19.9301765
+light_gas_oil	N10	kg/h	13.5099874
+light_gas_oil	A10	kg/h	12.1332898
+light_gas_oil	cut_4	kg/h	744.674387
+light_gas_oil	cut_5	kg/h	5408.66502
+light_gas_oil	cut_6	kg/h	20289.406
+light_gas_oil	cut_7	kg/h	58387.8296
+light_gas_oil	cut_8	kg/h	36535.832
+light_gas_oil	cut_9	kg/h	857.244771
+light_gas_oil	cut_10	kg/h	0.0629112491
+light_gas_oil	cut_11	kg/h	0.000173613585
+light_gas_oil	cut_12	kg/h	2.62876762e-10
+light_gas_oil	hydrogen	wt%	12.276611
+light_gas_oil	sulfur	wt%	1.45098862
+light_gas_oil	nitrogen	wt%	0.108733975
+light_gas_oil	vanadium	wt%	0.000248616184
+light_gas_oil	carbon_residue	wt%	0.0157812252
+heavy_gas_oil	P5	kg/h	4.22936278e-07
+heavy_gas_oil	P6	kg/h	1.19189723e-06
+heavy_gas_oil	P7	kg/h	4.36922718e-06
+heavy_gas_oil	P8	kg/h	3.71850214e-05
+heavy_gas_oil	N6	kg/h	1.19721663e-06
+heavy_gas_oil	N7	kg/h	3.49754763e-06
+heavy_gas_oil	A6	kg/h	3.4766412e-07
+heavy_gas_oil	A7	kg/h	5.78445199e-06
+heavy_gas_oil	P9	kg/h	0.000198454935
+heavy_gas_oil	N8	kg/h	3.97142265e-05
+heavy_gas_oil	N9	kg/h	0.000224936667
+heavy_gas_oil	A8	kg/h	7.30697778e-05
+heavy_gas_oil	A9	kg/h	0.000889218159
+heavy_gas_oil	P10	kg/h	0.00770585093
+heavy_gas_oil	N10	kg/h	0.0052961916
+heavy_gas_oil	A10	kg/h	0.00509802773
+heavy_gas_oil	cut_4	kg/h	0.714999757
+heavy_gas_oil	cut_5	kg/h	14.1357338
+heavy_gas_oil	cut_6	kg/h	150.976755
+heavy_gas_oil	cut_7	kg/h	2008.58451
+heavy_gas_oil	cut_8	kg/h	20165.183
+heavy_gas_oil	cut_9	kg/h	46737.483
+heavy_gas_oil	cut_10	kg/h	18970.5748
+heavy_gas_oil	cut_11	kg/h	10162.2153
+heavy_gas_oil	cut_12	kg/h	206.466439
+heavy_gas_oil	hydrogen	wt%	11.7010296
+heavy_gas_oil	sulfur	wt%	1.77123361
+heavy_gas_oil	nitrogen	wt%	0.244460345
+heavy_gas_oil	vanadium	wt%	0.00103696622
+heavy_gas_oil	carbon_residue	wt%	0.183523696
+residue	P5	kg/h	3.33653991e-07
+residue	P6	kg/h	9.40286487e-07
+residue	P7	kg/h	3.44687879e-06
+residue	P8	kg/h	2.8615705e-05
+residue	N6	kg/h	9.44482957e-07
+residue	N7	kg/h	2.75921169e-06
+residue	A6	kg/h	2.74271864e-07
+residue	A7	kg/h	4.56334817e-06
+residue	P9	kg/h	0.000141197231
+residue	N8	kg/h	3.0285109e-05
+residue	N9	kg/h	0.00015653083
+residue	A8	kg/h	5.34074682e-05
+residue	A9	kg/h	0.000583120709
+residue	P10	kg/h	0.00463680265
+residue	N10	kg/h	0.00317969795
+residue	A10	kg/h	0.00302395685
+residue	cut_4	kg/h	0.356768494
+residue	cut_5	kg/h	5.69329128
+residue	cut_6	kg/h	46.6591086
+residue	cut_7	kg/h	353.09367
+residue	cut_8	kg/h	1158.68451
+residue	cut_9	kg/h	4361.47803
+residue	cut_10	kg/h	6738.23997
+residue	cut_11	kg/h	28590.5112
+residue	cut_12	kg/h	154185.679
+residue	hydrogen	wt%	10.4412944
+residue	sulfur	wt%	2.78610943
+residue	nitrogen	wt%	0.866096556
+residue	vanadium	wt%	0.040908549
+residue	carbon_residue	wt%	22.6875089

@@ -69,7 +69,7 @@ def steam(t):
 
 
 class Tower:
-    def __init__(self, width=15.0, efficiency=1.0, liquid=1.0, latent=1.0, gauge=True, smooth=False, shaped=True, **change):
+    def __init__(self, width=15.0, efficiency=1.0, liquid=1.0, latent=1.0, gauge=True, smooth=False, shaped=True, last=600.0, **change):
         g = figures("crude-column/radu")
         curve = figures("crude-column/radu-boiling")
         at = np.array([0.0] + [float(k.split("_")[1]) for k in curve])
@@ -84,8 +84,7 @@ class Tower:
         o.update(change)
         self.o, self.g, self.efficiency, self.factor = o, g, efficiency, (liquid, latent)
         kg_h = g["crude"] * 1000 / 24
-        # Cuts of equal width up to 600 °C, and what boils above as one cut at 600 °C, where the law for the molar mass ends.
-        last = 600.0
+        # Cuts of equal width up to 600 °C, and what boils above as one cut at 600 °C, where the law for the molar mass ends. Another `last` needs another law.
         edges = np.linspace(0, last, int(round(last / width)) + 1)
         self.edges = np.append(edges, at[-1])
         self.boil = np.append((edges[1:] + edges[:-1]) / 2, last) + ZERO

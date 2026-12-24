@@ -12,6 +12,8 @@ mod crude;
 mod leona;
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 mod plant;
+#[path = "../../forl-unitops/tests/vacuum/mod.rs"]
+mod vacuum;
 
 use forl_flowsheet::carbon_numbers::{SpreadError, Totals, spread, spread_between};
 use forl_flowsheet::crude_tower::{
@@ -41,6 +43,8 @@ const GRAMS: [(u8, f64); 5] = [
     (7, 14.007),
     (8, 15.999),
 ];
+/// Nickel and vanadium, grams per mole. No unit here lets them react, so they count as the metals themselves and bring no heat of formation.
+const METALS: [(u8, f64); 2] = [(28, 58.693), (23, 50.942)];
 const WATER: ComponentIx = ComponentIx(21);
 const COOLED_K: f64 = 311.0;
 const PRODUCTS: [&str; 7] = [
@@ -141,12 +145,14 @@ fn basis(cuts: Vec<HeatRecord>) -> Basis {
     let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
     let mut caloric = CaloricPackage::new(&layout, reference, cards, BTreeMap::new()).unwrap();
     for i in first..first + count {
-        let bound = bound_in_fuel(GRAMS.map(|(_, g)| g / 1e3));
+        let mut bound = bound_in_fuel(GRAMS.map(|(_, g)| g / 1e3)).to_vec();
+        bound.extend(METALS.map(|(z, _)| (z, 0.0)));
         caloric = caloric
             .with_bound_elements(&layout, ComponentIx(i as u32), &bound)
             .unwrap();
     }
-    let rows = GRAMS.map(|(z, grams)| (z, (grams * 1e6).round() as i64));
+    let grams = GRAMS.into_iter().chain(METALS);
+    let rows: Vec<_> = grams.map(|(z, g)| (z, (g * 1e6).round() as i64)).collect();
     Basis {
         weights: AtomicWeights::new(revision.digest, &rows).unwrap(),
         layout,
@@ -301,7 +307,7 @@ fn every_element_and_all_heat_closes() {
     assert_eq!(outlets.len(), PRODUCTS.len() + 1);
     let came = elements(&inputs);
     assert_eq!(came, elements(outlets));
-    for z in [6, 1, 16, 7, 8] {
+    for z in [6, 1, 16, 7, 8, 28, 23] {
         assert!(came[z] > 0, "element {z}");
     }
     let heat: i128 = outlets.iter().map(|s| joules(&basis, s)).sum::<i128>()
@@ -346,7 +352,7 @@ fn it_is_the_library_s_tower() {
     let rows = (0..count).map(|s| {
         (
             ix(s),
-            leona::attributed(slices.kg_h[s], [86.0, 14.0, 0.0, 0.0]),
+            leona::attributed(slices.kg_h[s], [86.0, 14.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
         )
     });
     let oil = StreamInventory::new(&basis.layout, rows, []).unwrap();

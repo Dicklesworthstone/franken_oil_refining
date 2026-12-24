@@ -8,6 +8,7 @@ that leaves with each product. `--check` calculates them again and compares.
 
 The tower is crude_tower_reference.py's. Its own start is too far from Leona, so it walks there from the plant's crude in steps. The carbon numbers follow
 carbon_numbers_reference.py: families and slices of the boiling curve are scaled in turn until both sums are right. FORL has a closed formula instead.
+The residue above 968 degF is divided as the bead of RC-33.54 says. Its volumes follow the law of heavy_end_reference.py.
 """
 import csv
 import sys
@@ -19,25 +20,101 @@ from scipy.sparse.linalg import spsolve
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import carbon_numbers_reference as carbon
 import crude_tower_reference as tower
+from crude_cuts_reference import table as crudes
+from heavy_end_reference import Law, mean_of_families, printed, volumes
+from vacuum_tower_reference import molar_mass
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "leona_reference.tsv"
 CUT_POINTS = [153.0, 216.4, 246.4, 308.9, 326.9]  # degC, the bead's rule
-END = 900.0  # degC, where the curve above the assay's last cut is made to end
+DIVIDED = [550.0, 600.0]  # degC, where the residue is divided: the vacuum tower's cut point of 1,022 degF, and 600
+LAST, STEP = 700.0, 10.0  # degC, the end of the slices, and the distance of the curve's points above the last measured cut
 PIECES = 20_000  # of each measured naphtha
 PRODUCTS = ["gas", "naphtha", *tower.SIDES, "residue"]
 
 
-def leona():
+def leona(above="law"):
     """The cuts as printed: from and to in degC, wt%, gravity, and the totals of the three naphthas."""
     out = {}
     with open(PLANT / "figures.tsv", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
             kind, _, number = r["case"].partition("/leona-")
             if kind in ("crude", "naphtha") and number:
-                out.setdefault(int(number), {})[r["quantity"]] = float(r["printed"].replace(",", ""))
+                out.setdefault(int(number), {})[r["quantity"]] = float(r["printed"].replace(",", "").lstrip("<"))
     c = lambda f: (f - 32) / 1.8
-    return [dict(v, low=c(v["cut_from"]) if "cut_from" in v else 0.0, high=c(v["cut_to"]) if "cut_to" in v else END) for _, v in sorted(out.items())]
+    cuts = [dict(v, low=c(v["cut_from"]) if "cut_from" in v else 0.0, high=c(v["cut_to"]) if "cut_to" in v else None) for _, v in sorted(out.items())]
+    for cut in cuts[4:]:
+        cut["held"] = held(cut)
+    return cuts[:-1] + divided(cuts, above)
+
+
+def held(cut):
+    """Hydrogen, sulfur, nitrogen, vanadium and carbon residue in 100 of a cut's weight."""
+    sulfur, nitrogen = cut["sulfur"], cut.get("nitrogen", 0.0) / 1e4
+    rest = 100 - sulfur - nitrogen
+    # The assay prints no carbon to hydrogen for its residue: National Bureau of Standards, Miscellaneous Publication 97 (1929).
+    hydrogen = rest / (1 + cut["carbon_to_hydrogen"]) if "carbon_to_hydrogen" in cut else 26 - 15 * cut["specific_gravity"]
+    return np.array([hydrogen, sulfur, nitrogen, cut.get("vanadium", 0.0) / 1e4, cut.get("carbon_residue", 0.0)])
+
+
+def heavy_end(above):
+    """What boils above the last measured cut: the share of the residue's volume below a temperature in degC, and where the curve ends.
+
+    `law`: Riazi's distribution, led through the end of the last cut. `line`: on with the slope of the last 100 K. `average`: up to 550 degC half of what
+    other crudes have by weight between 490 and 550 degC, and the law from there on."""
+    points = volumes("leona", printed())
+    last, share = points[-1]
+    law, *_ = Law.fit(points)
+
+    def through(at, there):
+        law.a = law.b * ((at + tower.ZERO - law.start) / law.start) ** law.b / -np.log(1 - there)
+
+    through(last, share)
+    below = lambda t: law.share(t + tower.ZERO)
+    if above == "line":
+        slope = (share - np.interp(last - 100, *points.T)) / 100
+        return lambda t: np.minimum((np.asarray(t) - last) * slope / (1 - share), 1.0), last + (1 - share) / slope
+    if above == "average":
+        more = mean_of_families({name: crude["yield"][490, 550] for name, crude in crudes().items()}) / 200
+        through(550.0, share + more)
+        below = lambda t: np.where(np.asarray(t) < 550, share + more * (np.asarray(t) - last) / (550 - last), law.share(np.asarray(t) + tower.ZERO))
+    end = law.start * (1 + (-law.a / law.b * np.log(0.01)) ** (1 / law.b)) - tower.ZERO  # 99 vol% have boiled
+    return lambda t: (below(t) - share) / (1 - share), end
+
+
+def divided(cuts, above):
+    """The residue in pieces. Volumes by the law, density by the last cut's Watson factor, contents on the line through the last two cuts."""
+    before, last, whole = cuts[-3:]
+    over, end = heavy_end(above)
+    middle = lambda cut: (cut["low"] + cut["high"]) / 2
+    pieces, left = [], np.array([1.0, 1.0, *whole["held"]])
+    for low, high in zip([whole["low"], *DIVIDED], DIVIDED):
+        at = (low + high) / 2
+        volume = over(high) - over(low)
+        gravity = last["specific_gravity"] * np.cbrt((at + tower.ZERO) / (middle(last) + tower.ZERO))
+        weight = volume * gravity / whole["specific_gravity"]
+        inside = last["held"] + (last["held"] - before["held"]) * (at - middle(last)) / (middle(last) - middle(before))
+        left -= [volume, weight, *(weight * inside)]
+        pieces.append({"low": low, "high": high, "specific_gravity": gravity, "yield": weight * whole["yield"], "held": inside})
+    pieces.append({"low": DIVIDED[-1], "high": end, "specific_gravity": left[1] / left[0] * whole["specific_gravity"], "yield": left[1] * whole["yield"], "held": left[2:] / left[1]})
+    for piece in pieces:
+        t = np.append(np.arange(piece["low"], min(piece["high"], LAST) - 1e-9, STEP), piece["high"])
+        if piece["high"] > LAST:
+            t = np.insert(t, -1, LAST)
+        inside = (over(t) - over(t[0])) / (over(t[-1]) - over(t[0]))
+        piece["inside"] = t, inside
+    return pieces
+
+
+def curve(cuts):
+    """degC, and what boils below in shares of the weight."""
+    t, over, below = [0.0], [0.0], 0.0
+    for cut in cuts:
+        ends, inside = cut.get("inside", ([cut["low"], cut["high"]], np.array([0.0, 1.0])))
+        t += list(ends[1:])
+        over += list(below + cut["yield"] / 100 * inside[1:])
+        below += cut["yield"] / 100
+    return np.array(t), np.minimum(over, 1.0)
 
 
 def lumps(cuts, edges):
@@ -49,12 +126,13 @@ def lumps(cuts, edges):
         row = out.setdefault(name, np.zeros(count))
         np.add.at(row, np.clip(np.searchsorted(edges, t, side="right") - 1, 0, count - 1), weight)
 
+    below = lambda t: np.interp(t, *curve(cuts))
     for number, cut in enumerate(cuts):
         t = cut["low"] + (cut["high"] - cut["low"]) * (np.arange(PIECES) + 0.5) / PIECES
         if number == 0:
             add("P4", t, cut["yield"] / PIECES)
         elif number > 3:
-            add(f"cut_{number}", t, cut["yield"] / PIECES)
+            out[f"cut_{number}"] = 100 * np.diff(below(np.clip(edges, cut["low"], cut["high"])))
         else:
             row = np.array([cut[k] for k in ("paraffins", "naphthenes", "aromatics")])
             row *= cut["yield"] / row.sum()
@@ -97,11 +175,10 @@ def settle(w, at):
 
 def solved(cuts):
     """The plant's tower on Leona at the plant's cut points, and Leona's weight in each slice, kg/h."""
-    plant = tower.Tower()
+    plant = tower.Tower(last=LAST)
     at = plant.solve()
     ends = np.array([0.0] + [c["high"] for c in cuts])
-    over = np.minimum(np.append(0, np.cumsum([c["yield"] for c in cuts])) / 100, 1.0)
-    below = lambda t: np.interp(t, ends, over)
+    below = lambda t: np.interp(t, *curve(cuts))
     kg_h = plant.g["crude"] * 1000 / 24
     edges = plant.edges[:-1]
     mass = np.append(np.diff(below(edges)), 1 - below(edges[-1])) * kg_h
@@ -113,8 +190,7 @@ def solved(cuts):
         here = own == i
         if here.any():
             gravity[here] *= cut.get("specific_gravity", 0.63) * np.sum(mass[here] / cube[here]) / np.sum(mass[here])
-    b = plant.boil
-    molar = 42.965 * np.exp(2.097e-4 * b - 7.78712 * gravity + 2.08476e-3 * b * gravity) * b**1.26007 * gravity**4.98308
+    molar = molar_mass(plant.boil, gravity)
     first = plant.fed * plant.molar
     reached = below(np.array(CUT_POINTS))
     gone = sum(plant.g[f"{k}_flow"] for k in [*tower.SIDES, "residue"]) * 1000
@@ -124,7 +200,7 @@ def solved(cuts):
     x, step = 0.0, 0.25
     while x < 1.0:
         y = min(1.0, x + step)
-        w = tower.Tower()
+        w = tower.Tower(last=LAST)
         w.gravity = (1 - y) * plant.gravity + y * gravity
         w.molar = (1 - y) * plant.molar + y * molar
         w.fed = ((1 - y) * first + y * mass) / w.molar
@@ -142,7 +218,7 @@ def solved(cuts):
 def table():
     cuts = leona()
     w, mass = solved(cuts)
-    edges = np.append(w.edges[:-1], END)
+    edges = np.append(w.edges[:-1], cuts[-1]["high"])
     parts = lumps(cuts, edges)
     rows = [("stage", str(i), t - tower.ZERO) for i, t in enumerate(w.t)]
     whole = sum(p.sum() for p in parts.values())

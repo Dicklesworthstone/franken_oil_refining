@@ -1,15 +1,19 @@
-//! Leona crude (Corpoven, Oil and Gas Journal, 9 June 1997) in the network's components, for the crude tower of Radu and others (RC-33.50).
+//! Leona crude (Corpoven, Oil and Gas Journal, 9 June 1997) in the network's components, for the crude tower of Radu and others (RC-33.50) and the vacuum
+//! tower of Luján de Cuyo behind it (RC-33.54).
 //!
 //! - The naphthas, up to 392 °F, are the reformer's lumps: three measured totals for each of three cuts, spread over carbon numbers by boiling points.
 //! - What boils below 68 °F counts as butane. The assay does not say what it is.
-//! - Above 392 °F each measured cut is one component with its own carbon, hydrogen, sulfur and nitrogen.
-//! - The assay ends at 968 °F. What boils above is spread evenly up to 900 °C, which is invented and moves nothing in this tower, and its hydrogen is that of
-//!   the National Bureau of Standards' law.
-//! - Trays, pressures, steam and pumparounds are the plant's. Its products are given by cut points, because Leona is the heavier crude.
+//! - Above 392 °F each measured cut is one component with its own carbon, hydrogen, sulfur, nitrogen and metals.
+//! - The assay ends at 968 °F and prints what boils above as one residue. `forl_assay::residue` divides it at 1,022 °F and at 600 °C: volumes by the law of
+//!   `forl_assay::heavy_end`, density by the last cut's Watson factor, and what it holds by the last two cuts. The last piece is what is left.
+//! - The residue's hydrogen is that of the National Bureau of Standards' law. Of nickel the two cuts print only a limit, so it goes with the vanadium.
+//! - Trays, pressures, steam and pumparounds are the plants'. The products are given by cut points, because Leona is another crude than theirs.
 #![allow(dead_code)]
 
-use super::crude;
 use super::plant::{figures, plant};
+use super::{crude, vacuum};
+use forl_assay::heavy_end::HeavyEnd;
+use forl_assay::residue::{Piece, divide};
 use forl_flowsheet::carbon_numbers::{CARBONS, Totals, spread_between};
 use forl_flowsheet::crude_tower::{Boils, Crude, Known};
 use forl_flowsheet::network::{ComponentIx, MaterialAmount};
@@ -17,14 +21,22 @@ use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_thermo_bridge::records::HeatRecord;
 use forl_unitops::crude::cuts::Cuts;
 use forl_unitops::crude::tower::Tower;
+use std::sync::OnceLock;
 
 const ZERO_C: f64 = 273.15;
-/// Where the curve above the assay's last cut is made to end, °C.
-const LAST_C: f64 = 900.0;
+/// Where the residue is divided, °C: the vacuum tower's cut point of 1,022 °F, and 600.
+const DIVIDED_C: [f64; 2] = [550.0, 600.0];
+/// The end of the slices, and the distance of the curve's points above the assay's last cut, °C.
+const LAST_C: f64 = 700.0;
+const STEP_C: f64 = 10.0;
+/// The curve ends where so much has boiled by the law. Nothing in the towers uses that end.
+const BOILED: f64 = 0.99;
 /// Where the plant's own products meet on its own crude's curve, °C: the bead's rule.
 pub const CUT_POINTS_C: [f64; 5] = [153.0, 216.4, 246.4, 308.9, 326.9];
-/// The heavy cuts, by their number in the assay's order.
-pub const HEAVY: std::ops::RangeInclusive<usize> = 4..=10;
+/// The heavy cuts, by their number in the assay's order. The last three are pieces of its residue.
+pub const HEAVY: std::ops::RangeInclusive<usize> = 4..=12;
+/// The first piece of the residue.
+pub const DIVIDED: usize = 10;
 
 pub fn celsius(fahrenheit: f64) -> f64 {
     (fahrenheit - 32.0) / 1.8
@@ -43,13 +55,15 @@ fn printed(case: &str, quantity: &str) -> Option<f64> {
     found.map(|figure| figure.value())
 }
 
-/// A measured cut: where it begins and ends, °C, and its weight in 100 of the crude.
+/// A cut: where it begins and ends, °C, and its weight in 100 of the crude.
 #[derive(Clone, Copy, Debug)]
 pub struct Cut {
     pub from_c: f64,
     pub to_c: f64,
     pub weight: f64,
     pub gravity: f64,
+    /// Hydrogen, sulfur, nitrogen, vanadium and carbon residue in 100 of a heavy cut.
+    pub holds: [f64; 5],
 }
 
 fn case(number: usize) -> String {
@@ -61,42 +75,115 @@ fn case(number: usize) -> String {
     format!("{kind}/leona-{number}")
 }
 
-/// All of them, the gases below 68 °F first.
-pub fn cuts() -> Vec<Cut> {
-    (0..=10)
+/// As the assay prints them, the gases below 68 °F first and the residue last. That one ends at the curve's end.
+fn measured() -> Vec<Cut> {
+    let end_c = law().kelvin(BOILED).expect("a temperature") - ZERO_C;
+    (0..=DIVIDED)
         .map(|number| {
             let of = |quantity: &str| printed(&case(number), quantity);
+            let mut holds = [0.0; 5];
+            if HEAVY.contains(&number) {
+                let sulfur = of("sulfur").expect("sulfur");
+                let nitrogen = of("nitrogen").unwrap_or(0.0) / 1e4;
+                let hydrogen = match of("carbon_to_hydrogen") {
+                    Some(ratio) => (100.0 - sulfur - nitrogen) / (1.0 + ratio),
+                    // National Bureau of Standards, Miscellaneous Publication 97 (1929).
+                    None => 26.0 - 15.0 * of("specific_gravity").expect("a gravity"),
+                };
+                let vanadium = of("vanadium").unwrap_or(0.0) / 1e4;
+                let carbon = of("carbon_residue").unwrap_or(0.0);
+                holds = [hydrogen, sulfur, nitrogen, vanadium, carbon];
+            }
             Cut {
                 from_c: of("cut_from").map_or(0.0, celsius),
-                to_c: of("cut_to").map_or(LAST_C, celsius),
+                to_c: of("cut_to").map_or(end_c, celsius),
                 weight: of("yield").expect("a yield"),
                 // Not printed for the gases. Butane's own would lie below what the tower's laws know.
                 gravity: of("specific_gravity").unwrap_or(0.63),
+                holds,
             }
         })
         .collect()
 }
 
-/// The boiling curve: °C and the share of the weight below.
-pub fn curve() -> Vec<[f64; 2]> {
-    let mut below = 0.0;
-    let mut curve = vec![[0.0, 0.0]];
-    for cut in cuts() {
-        below += cut.weight / 100.0;
-        curve.push([cut.to_c, f64::min(below, 1.0)]);
+/// Riazi's distribution by volume, fitted to the ends of the measured cuts and led through the last of them.
+fn law() -> HeavyEnd {
+    let mut above = 0.0;
+    let mut points = Vec::new();
+    for number in (0..=DIVIDED).rev() {
+        if let Some(end) = printed(&case(number), "cut_to") {
+            points.push([celsius(end) + ZERO_C, 1.0 - above / 100.0]);
+        }
+        above += printed(&case(number), "volume_yield").expect("a volume");
     }
-    curve
+    points.reverse();
+    let [kelvin, share] = points[points.len() - 1];
+    let law = HeavyEnd::fit(&points).expect("a law");
+    law.through(kelvin, share).expect("a law through a point")
+}
+
+/// All cuts with the residue in pieces, and the boiling curve: °C and the share of the weight below.
+fn assay() -> &'static (Vec<Cut>, Vec<[f64; 2]>) {
+    static ASSAY: OnceLock<(Vec<Cut>, Vec<[f64; 2]>)> = OnceLock::new();
+    ASSAY.get_or_init(|| {
+        let law = law();
+        let mut cuts = measured();
+        let piece = |cut: &Cut| Piece {
+            from_k: cut.from_c + ZERO_C,
+            to_k: cut.to_c + ZERO_C,
+            weight: cut.weight,
+            gravity: cut.gravity,
+            holds: cut.holds,
+        };
+        let [before, last, residue] = [2, 1, 0].map(|back| piece(&cuts[DIVIDED - back]));
+        let below = |kelvin| law.share(kelvin);
+        let ends = DIVIDED_C.map(|c| c + ZERO_C);
+        let pieces = divide([&before, &last], &residue, below, &ends).expect("pieces");
+        cuts.truncate(DIVIDED);
+        cuts.extend(pieces.iter().map(|piece| Cut {
+            from_c: piece.from_k - ZERO_C,
+            to_c: piece.to_k - ZERO_C,
+            weight: piece.weight,
+            gravity: piece.gravity,
+            holds: piece.holds,
+        }));
+
+        let mut under = 0.0;
+        let mut curve = vec![[0.0, 0.0]];
+        for (number, cut) in cuts.iter().enumerate() {
+            // Inside a piece the weight follows the law.
+            let at = |c: f64| law.share(c + ZERO_C) - law.share(cut.from_c + ZERO_C);
+            let steps = (1..).map(|i| cut.from_c + STEP_C * f64::from(i));
+            for c in steps.take_while(|c| number >= DIVIDED && *c < cut.to_c - 1e-9 && *c <= LAST_C)
+            {
+                curve.push([c, under + cut.weight / 100.0 * at(c) / at(cut.to_c)]);
+            }
+            under += cut.weight / 100.0;
+            curve.push([cut.to_c, f64::min(under, 1.0)]);
+        }
+        (cuts, curve)
+    })
+}
+
+pub fn cuts() -> &'static [Cut] {
+    &assay().0
+}
+
+pub fn curve() -> &'static [[f64; 2]] {
+    &assay().1
 }
 
 pub fn slices() -> Cuts {
     let gravity: Vec<_> = cuts().iter().map(|cut| [cut.to_c, cut.gravity]).collect();
-    Cuts::measured(&curve(), kg_h(), &gravity, crude::CUT_K).expect("a crude")
+    Cuts::measured(curve(), kg_h(), &gravity, crude::CUT_K, LAST_C).expect("a crude")
 }
 
 /// The share of the crude's weight that has boiled at a temperature.
-fn boiled(at_c: f64) -> f64 {
+pub fn boiled(at_c: f64) -> f64 {
     let curve = curve();
-    let i = curve.partition_point(|point| point[0] <= at_c);
+    let i = curve
+        .partition_point(|point| point[0] <= at_c)
+        .clamp(1, curve.len() - 1);
     let [[from, low], [to, high]] = [curve[i - 1], curve[i]];
     low + (high - low) * (at_c - from) / (to - from)
 }
@@ -116,6 +203,24 @@ pub fn tower() -> Tower {
         side.product_kg_h = (boiled(ends[1]) - boiled(ends[0])) * kg_h();
     }
     tower
+}
+
+/// Where Luján's light and heavy gas oil end, °C.
+pub fn vacuum_cut_points_c() -> [f64; 2] {
+    ["light", "heavy"]
+        .map(|name| celsius(plant(vacuum::AFTER, &format!("{name}_gas_oil_cut_point"))))
+}
+
+/// Luján's vacuum tower with what boils up to its own cut points as gas oil. `residue`: the oil that comes from the crude tower.
+pub fn vacuum_tower(residue: &Cuts) -> Tower {
+    let [light, heavy] = vacuum_cut_points_c().map(boiled);
+    let first = boiled(CUT_POINTS_C[4]);
+    vacuum::tower(
+        residue,
+        1.0,
+        (light - first) * kg_h(),
+        (heavy - light) * kg_h(),
+    )
 }
 
 /// The part of a stretch between two temperatures that lies in a slice.
@@ -193,18 +298,14 @@ pub fn totals(number: usize) -> [f64; 3] {
     found.map(|weight| 100.0 * weight / all)
 }
 
-/// Carbon, hydrogen, sulfur and nitrogen in 100 of a heavy cut.
-pub fn elements(number: usize) -> [f64; 4] {
-    let of = |quantity: &str| printed(&case(number), quantity);
-    let sulfur = of("sulfur").expect("sulfur");
-    let nitrogen = of("nitrogen").unwrap_or(0.0) / 1e4;
-    let rest = 100.0 - sulfur - nitrogen;
-    let hydrogen = match of("carbon_to_hydrogen") {
-        Some(ratio) => rest / (1.0 + ratio),
-        // National Bureau of Standards, Miscellaneous Publication 97 (1929).
-        None => 26.0 - 15.0 * of("specific_gravity").expect("a gravity"),
-    };
-    [rest - hydrogen, hydrogen, sulfur, nitrogen]
+/// Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium in 100 of a heavy cut. The assay prints no oxygen.
+pub fn elements(number: usize) -> [f64; 7] {
+    let [hydrogen, sulfur, nitrogen, vanadium, _] = cuts()[number].holds;
+    // Of the cuts' nickel the assay only says that it is below 5 ppm.
+    let of = |quantity: &str| plant("crude/leona-10", quantity);
+    let nickel = vanadium * of("nickel") / of("vanadium");
+    let carbon = 100.0 - hydrogen - sulfur - nitrogen - nickel - vanadium;
+    [carbon, hydrogen, sulfur, nitrogen, 0.0, nickel, vanadium]
 }
 
 /// Watson and Nelson's law for the heat of an oil, per 8.314 kg, so that the record's terms are J/(kg K). It is the diesel's record in
@@ -219,20 +320,17 @@ pub fn heat_record(gravity: f64, boils_c: f64) -> HeatRecord {
     HeatRecord::line(level - 459.67 * slope, 1.8 * slope, [300.0, 700.0]).unwrap()
 }
 
-/// Kilograms with carbon, hydrogen, sulfur and nitrogen in 100 of it.
-pub fn attributed(kilograms: f64, elements: [f64; 4]) -> MaterialAmount {
-    let grams = [12.011, 1.008, 32.06, 14.007];
-    let mut bulk_umol = [0; 7];
-    for ((umol, percent), grams) in bulk_umol.iter_mut().zip(elements).zip(grams) {
-        *umol = (kilograms * percent / 100.0 * 1e9 / grams).round() as i64;
-    }
+/// Kilograms with carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium in 100 of it.
+pub fn attributed(kilograms: f64, elements: [f64; 7]) -> MaterialAmount {
+    let grams = [12.011, 1.008, 32.06, 14.007, 15.999, 58.693, 50.942];
+    let umol = |i: usize| (kilograms * elements[i] / 100.0 * 1e9 / grams[i]).round() as i64;
     MaterialAmount::Attributed {
-        bulk_umol,
+        bulk_umol: std::array::from_fn(umol),
         ash_ug: 0,
     }
 }
 
-/// An hour of the crude: the lumps by `lump`, then the heavy cuts by `heavy`, which takes 4 to 10.
+/// An hour of the crude: the lumps by `lump`, then the heavy cuts by `heavy`, which takes the numbers of [`HEAVY`].
 pub fn amounts(
     lump: impl Fn(Lump) -> ComponentIx,
     heavy: impl Fn(usize) -> ComponentIx,
@@ -281,16 +379,16 @@ pub fn crude(
             shares: shares(weights),
         })
         .collect();
-    for (number, cut) in cuts().into_iter().enumerate().skip(4) {
-        let inside = slices.edges_c.windows(2);
+    for (number, cut) in cuts().iter().enumerate().skip(*HEAVY.start()) {
+        let inside = |slice: &[f64]| {
+            let [from, to] = [slice[0], slice[1]].map(|c| boiled(c.clamp(cut.from_c, cut.to_c)));
+            to - from
+        };
+        let weights = slices.edges_c.windows(2).map(inside);
         parts.push(Boils {
             component: heavy(number),
             known,
-            shares: shares(
-                inside
-                    .map(|slice| overlap(cut.from_c, cut.to_c, slice))
-                    .collect(),
-            ),
+            shares: shares(weights.collect()),
         });
     }
     Crude::new(slices, parts).expect("shares that add up")

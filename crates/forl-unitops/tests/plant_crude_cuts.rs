@@ -163,7 +163,8 @@ impl Crude {
     /// every cut inside the ranges that `Cuts` takes. One of these two does for each of the 37 crudes, and no single one for all.
     fn alike(&self) -> Cuts {
         let sliced = |stand_in: f64| {
-            let slices = Cuts::measured(&self.curve(), 1.0, &[[END_C + 1.0, stand_in]], 10.0);
+            let slices =
+                Cuts::measured(&self.curve(), 1.0, &[[END_C + 1.0, stand_in]], 10.0, 600.0);
             slices.ok().map(|cuts| (cuts, stand_in))
         };
         let (mut cuts, stand_in) = [0.86, 0.89].into_iter().find_map(sliced).expect("a crude");
@@ -516,17 +517,14 @@ fn the_twins_shape_is_the_mean_of_these_crudes() {
         assert_eq!(ours[0], twin[0]);
         assert!((ours[1] - twin[1]).abs() < 5.1e-5, "{ours:?} {twin:?}");
     }
-    let refused: Vec<_> = study
-        .crudes
-        .iter()
-        .filter_map(|c| Some((c.name, c.twin().err()?)))
-        .collect();
-    for (name, why) in &refused {
-        println!("{name}: {why}");
-        assert_eq!(why.refusal_code(), Some(106));
-    }
-    let names: Vec<_> = refused.iter().map(|r| r.0).collect();
-    assert_eq!(names, ["Tempa Rossa", "Bonga", "Helm"]);
+    // The twin takes all of them.
+    let heaviest = |c: &Crude| {
+        let cuts = c.twin().unwrap_or_else(|why| panic!("{}: {why}", c.name));
+        cuts.gravity.into_iter().fold(0.0, f64::max)
+    };
+    let most = study.crudes.iter().map(heaviest).fold(0.0, f64::max);
+    println!("the heaviest cut of all has a gravity of {most:.4}");
+    assert!((most - 1.0756).abs() < 1e-4, "{most}");
 }
 
 #[test]
@@ -638,7 +636,7 @@ fn a_measured_crude_keeps_its_densities() {
     let gap = cells.iter().position(|c| c[0] == 390.0).unwrap();
     cells.insert(gap, [380.0, (cells[gap - 1][1] + cells[gap][1]) / 2.0]);
     let curve = urals.curve();
-    let cuts = Cuts::measured(&curve, 5.0e5, &cells, 10.0).expect("a crude");
+    let cuts = Cuts::measured(&curve, 5.0e5, &cells, 10.0, 600.0).expect("a crude");
     for &(cut, printed) in &urals.density {
         let found = of(&cuts, &cuts.gravity, cut);
         assert!((found / printed - 1.0).abs() < 1e-12, "{cut:?} {found}");
@@ -653,7 +651,7 @@ fn a_measured_crude_keeps_its_densities() {
     assert!((cuts.watson / urals.twin().unwrap().watson - 1.0).abs() < 2e-3);
 
     let refuse = |cells: &[[f64; 2]], code: u32| {
-        let refused = Cuts::measured(&curve, 5.0e5, cells, 10.0).expect_err("a refusal");
+        let refused = Cuts::measured(&curve, 5.0e5, cells, 10.0, 600.0).expect_err("a refusal");
         assert_eq!(
             refused.refusal_code().map(u32::from),
             Some(code),
@@ -670,7 +668,7 @@ fn a_measured_crude_keeps_its_densities() {
     refuse(&changed(3, [100.0, 0.75]), 902);
     refuse(&changed(3, [130.0, f64::NAN]), 902);
     refuse(&changed(3, [130.0, -0.75]), 902);
-    refuse(&changed(cells.len() - 1, [901.0, 1.06]), 106);
+    refuse(&changed(cells.len() - 1, [901.0, 1.10]), 106);
     refuse(&changed(0, [70.0, 0.60]), 106);
 }
 
@@ -683,7 +681,10 @@ fn a_cut_beyond_the_heat_laws_oils_gets_the_heat_of_the_nearest() {
         assert!(heat(kelvin, 0.65).liquid < heat(kelvin, 0.64).liquid);
         assert!(heat(kelvin, 0.99).liquid > heat(kelvin, 1.0).liquid);
     }
-    // The asphalt whose heat the Bureau measured.
-    let asphalt = plant::plant("oil/nbs-1929", "asphalt_gravity");
-    assert_eq!(GRAVITY_RANGE[1], asphalt);
+    // The Bureau calls 0 to 15 °API the range of petroleum asphalts, and the one whose heat it measured lies inside.
+    let bureau = |quantity: &str| plant::plant("oil/nbs-1929", quantity);
+    let [heaviest, lightest] =
+        ["asphalt_api_from", "asphalt_api_to"].map(|q| 141.5 / (131.5 + bureau(q)));
+    assert!((GRAVITY_RANGE[1] - heaviest).abs() < 1e-3, "{heaviest}");
+    assert!((lightest..heaviest).contains(&bureau("asphalt_gravity")));
 }

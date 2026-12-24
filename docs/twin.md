@@ -57,8 +57,9 @@ Three rules go with the levels:
 | Drum and recontactor behind the reformer | 1 | Gas and liquid at rest by FrankenSim's equation of state, with the gas that goes round. Nothing is fitted. At one plant, whose analyses were known before, the hydrogen-rich gas comes within 0.16 mol in 100 and 1.4% of its weight. The recycle gas misses by 1.19 where 1.0 was allowed, and in both gases only a third to six tenths of the pentanes come out. The analyses may count everything heavier as pentane. A perfect separator misses by 3.7 and 9.3 mol in 100 (RC-33.45, below). Behind FORL's own reformer, from the naphtha alone, both gases stay within a wider rule of 2.0 mol in 100 (RC-33.46, below) | A plant that prints its gases beyond pentane, with the drum's measured temperature and pressure |
 | Naphtha, spread over carbon numbers | 2 | Three measured totals and a boiling curve become paraffins, naphthenes and aromatics by carbon number. Each group owns the temperatures from the highest-boiling member of the group below to its own, by the CRC Handbook. Nothing is fitted. A forecast for 24 commercial solvents, posted before they were read, has 23.4 in 100 of the weight at the wrong carbon number, and a patent's naphtha 17.3, where 10 was allowed. The simplest guess, a ruler of normal paraffins, has 28.7 and 20.7 (RC-33.49, below). A reformer hardly notices the difference | A second naphtha whose boiling curve and carbon numbers were both measured on the same sample |
 | Crude above the end of its assay | 2 | Riazi's distribution, fitted to the part of a crude's boiling curve that was measured, foretells the rest. Over 37 crudes whose last cuts were hidden it misses the weight that boils below 550 °C by 5.7 in 100 when it knows the curve up to 360 °C, and by 3.0 when it knows it up to 490 °C. Allowed were 3 and 1. The average of the other crudes misses by 5.7 and 2.1. One crude, foretold before its residue was read, holds within 0.8 vol%, on a single point (RC-33.52, below) | Crudes distilled beyond 550 °C |
-| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, seven measured cuts above. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
-| Refinery from crude | 1 | One crude through tower, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both, and units for the residue |
+| Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
+| Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
+| Refinery from crude | 1 | One crude through both towers, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both, and units that crack the vacuum tower's products |
 | Gas plant | 0 | In a network a shortcut (Fenske, Underwood, Gilliland) and an absorption factor. How easily each substance boils comes from the caller | The column above in the network, and a plant source with flows. A cracker's gas plant in Pashikanti's thesis has temperatures |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -173,8 +174,8 @@ fall onto the feed tray. Nothing is fitted to the plant.
 `cargo test --locked -p forl-flowsheet --test small_vacuum -- --nocapture` prints every number, and `scripts/e2e/rc_33_small_vacuum.sh OUT` compares them with a second calculation in Python, which agrees within 0.004 K
 and 0.001 vol%. The conversion between D1160 and true boiling points is `forl_assay::d1160`.
 
-**What follows for a vacuum tower behind Leona's residue.** On two real plants the tower missed the gas oil by 11 points of the crude and by 7 to 14 of the feed. It balances cuts and heat, and at the second
-plant it beat a flash without trays. Its yields are no forecast. In a network it has to stand at level 1, with a range for its gas oil that comes from the curve's unmeasured end.
+**What follows for the vacuum tower behind Leona's residue** ("The vacuum tower behind it", below). On two real plants the tower missed the gas oil by 11 points of the crude and by 7 to 14 of the feed. It balances cuts
+and heat, and at the second plant it beat a flash without trays. Its yields are no forecast. In the network it stands at level 1 and is given its cut points.
 
 ### The fuel of a crude heater
 
@@ -201,8 +202,8 @@ what the crude takes up divided by the efficiency, must come within 10% on both 
   has nothing that could follow, and foretells 0.7% more.
 - **The measured heat has its own doubts.** The oil had no meter and comes from the carbon in the stack. From its sulfur instead, the heat is 12.45 and 11.72 MW. Looked at afterwards: the flow of dry gas and its
   oxygen alone mean 11.90 and 11.61 MW, and the law misses those by 9.5 and 6.5%. The rule had named the carbon, so the verdict stays.
-- **One crude is too heavy for FORL.** The two heaviest cuts of Helm have gravities of 1.045 and 1.051, and FORL's laws end at 1.044. The rule counts Helm, so the test weighs those cuts itself. Without Helm
-  the first day misses by 12.5%.
+- **One crude was too heavy for FORL.** The two heaviest cuts of Helm have gravities of 1.045 and 1.051, and FORL's laws ended at 1.044 then. The rule counts Helm, so the test weighed those cuts itself. Since
+  RC-33.54 the laws end at 1.076 and take Helm as it is, with the same result. Without Helm the first day would miss by 12.5%.
 
 `cargo test --locked -p forl-unitops --test plant_crude_heater -- --nocapture` prints these numbers, and `scripts/e2e/rc_33_crude_heater.sh OUT` compares them with a second calculation. That one
 takes the gases' heats from NASA's records and FORL from FrankenSim's. They differ by about 1 in 8,000. The stack's temperature is an input: nothing here foretells it.
@@ -651,9 +652,9 @@ from the others, and never from a relative such as another Basrah or Kazakh crud
 - **What it does to the towers.** Little. The crude tower's temperatures miss by 9.3 K instead of 9.2, and its 95% points by 14.1 instead of 14.3. Nothing in the
   shape came from that tower. The vacuum tower was judged with the feed of its own rule and keeps it. The shape would not have saved it (above).
 - **A crude with measured cuts needs neither.** `Cuts::measured` takes the measured densities.
-- **Heavier and lighter cuts are allowed than before**, gravities of 0.62 to 1.044 instead of 0.64 to 1.00. Nine of the 37 crudes were refused, now three are: Tempa
-  Rossa, Bonga and Helm. The law for heat was compared with oils up to 1.00. For an asphalt of 1.044 the Bureau of Standards found the heat of an oil of 1.00
-  within 2%, so a cut beyond the old limits gets the heat of the nearest oil inside them.
+- **Heavier and lighter cuts are allowed than before**, gravities of 0.62 to 1.076 instead of 0.64 to 1.00. Nine of the 37 crudes were refused, now none is. The law for heat was compared
+  with oils up to 1.00. For an asphalt of 1.044 the Bureau of Standards found the heat of an oil of 1.00 within 2%, so a cut beyond the old limits gets the heat of the nearest
+  oil inside them. Until RC-33.54 the limit stood at that one asphalt. The Bureau gives the same equation for petroleum asphalts in general, to about 5%, and calls 0 to 15 °API their range. 0 °API is 1.076.
 - **The residue is one cut in the source.** So the shape has a step at 550 °C: the crude tower's cut below it has a gravity of 0.942 and the one above 1.003. No real
   oil has such a step.
 - **Sulfur.** The crude's sulfur, spread as in the other crudes, foretells a cut's within a typical factor of 1.4 for gas oil, 1.6 for middle distillate and 3.0 for
@@ -759,10 +760,46 @@ The rule was on the bead before the first fit (RC-33.52). The 37 crudes of the d
 - **Three points of Leona are no boiling points.** Its three residues end at 1,029 to 1,031 °F with 77, 81 and 83 vol% of the same crude below. One oil cannot have three shares below one temperature. In
   the last 23 °F the curve rises almost five times as fast as in the last measured cut. Oil that cracks in the flask would do that. The assay does not say so. The points stay in `figures.tsv`.
 - **What FORL takes for Leona:** the measured cuts, then the law led through the end of the last one. It gives 72 vol% below 1,000 °F, 78 below 1,100 and 88 below 1,300. The two points of the residues
-  that can be used, at 977 and 1,006 °F, lie 1.0 higher. Above 1,006 °F nothing was measured, so a vacuum tower on this crude has to show how much its yield moves with this curve.
+  that can be used, at 977 and 1,006 °F, lie 1.0 higher. Above 1,006 °F nothing was measured, so the vacuum tower on this crude shows how much its yield moves with this curve ("The vacuum tower behind it", below).
 - **It was used once, and the forecast failed** (RC-33.53). The feed of a small refinery's vacuum tower was measured up to 32 vol% only. See "A second vacuum tower" above.
 
 `cargo test --locked -p forl-assay --test heavy_end -- --nocapture` prints every number, and `scripts/e2e/rc_33_heavy_end.sh OUT` compares them with a second calculation in Python.
+
+### An assay's residue in pieces
+
+An assay prints its residue as one: one density, one sulfur, one figure for metals. A vacuum tower divides it. `residue::divide` in forl-assay says what each part would hold (RC-33.54). What boils just above the
+last cut is more like that cut than like the residue. So its density follows from the last cut's Watson factor, and its sulfur, nitrogen, hydrogen and metals from the straight line through the last two cuts. The
+last piece is what is left, so nothing gets lost.
+
+37 crudes were measured up to 550 °C. The rule on the bead hid everything above 490 °C and foretold the cut from 490 to 540 °C. Their figures were in the repository already, so this was no blind forecast.
+
+| Root mean square miss | Sulfur of 36 crudes, in 100 of itself | Density of 37 crudes, g/cm³ |
+|---|---|---|
+| **From the last two cuts** | **8.9. Holds**: 10 was allowed | **0.0063. Holds**: 0.010 was allowed |
+| The same as in the last cut | 15.7 | 0.0183 |
+| Everything above 490 °C as one, as an undivided residue has it | 53.7 | 0.0654 |
+
+- **It leans low.** On average the sulfur comes out 6.7 in 100 too low and the density 0.0046 too high. Sulfur rises a little faster than the line.
+- **What was not checked.** Anything above 540 °C, and nitrogen, hydrogen, metals and carbon residue anywhere. One laboratory measured all 37 crudes.
+
+Leona's residue, 34 in 100 of its weight, is divided at 1,022 °F (550 °C), which is a cut point of the vacuum tower below, and at 600 °C:
+
+| | Last measured cut, 461 to 520 °C | 520 to 550 °C | 550 to 600 °C | Above 600 °C | Residue as printed |
+|---|---|---|---|---|---|
+| In 100 of the crude's weight | 8.15 | 4.03 | 6.08 | 24.22 | 34.33 |
+| Specific gravity | 0.955 | 0.973 | 0.989 | 1.053 | 1.031 |
+| Sulfur, wt% | 1.76 | 1.88 | 1.99 | 3.01 | 2.70 |
+| Nitrogen, ppm | 2,391 | 2,962 | 3,477 | 10,122 | 8,104 |
+| Vanadium, ppm | 9.4 | 10.4 | 11.3 | 516 | 367 |
+| Carbon residue, wt% | 0.12 | 0.17 | 0.22 | 28.7 | 20.3 |
+
+- **Volumes** follow the law of the section before, which is a guess that failed its test. How much that matters is told at the vacuum tower.
+- **Hydrogen** of the residue is not printed. It follows from the density by the law of 1929, as before.
+- **Nickel** is printed for the cuts as a limit only (below 5 ppm). It goes with the vanadium, 102 parts to 367 as in the residue.
+- **The assay does not agree with itself.** It also prints wider residues, from 650, 756 and 862 °F on. The narrow cuts inside them add up to 4 to 5% less sulfur and 6 to 8% less vanadium than those print, and to
+  between 4% less and 16% more nitrogen.
+
+`cargo test --locked -p forl-assay --test residue -- --nocapture` prints every crude.
 
 ### A real crude in the network's components
 
@@ -774,8 +811,8 @@ prints what the units behind a tower need.
 
 - **Below 200 °C** it is made of 17 of the reformer's lumps. The assay prints paraffins, naphthenes and aromatics of three naphtha cuts, and the law above says which carbon
   numbers boil in which slice.
-- **Above** seven measured cuts are one component each, with the carbon, hydrogen, sulfur and nitrogen that the assay prints. For the heaviest, a third of the crude, it prints no
-  hydrogen. That follows from its density by a law of the National Bureau of Standards of 1929.
+- **Above** six measured cuts are one component each, with the carbon, hydrogen, sulfur, nitrogen and vanadium that the assay prints. The residue is three more, as the section before says. The assay prints no
+  hydrogen for it. That follows from its density by a law of the National Bureau of Standards of 1929.
 - **The tower** is that of section 3 with its trays, pressures, steam and pumparounds. It is given the plant's cut points, 153 to 327 °C, and not its tonnes: Leona holds less naphtha,
   and the plant's flows would leave the upper trays dry.
 
@@ -793,19 +830,56 @@ prints what the units behind a tower need.
 | The kernel against the library's tower, on the plant's own crude | 3 in 10^14 of the crude | 1 in 10^6 |
 | A second calculation in Python: trays | 5 in 10^9 K | 0.1 K |
 | The same: each component in each product | 0.0003% of what came | 0.1% |
-| Warming the crude from 30 to 100 °C by the network's heat records and by the tower's law | 1.8% apart | 5% |
+| Warming the crude from 30 to 100 °C by the network's heat records and by the tower's law | 1.7% apart | 5% |
 | Hydrogen of the lumps against the assay's, three naphthas | 0.22, 0.03 and 0.18 points off | 0.5 |
 
 - **Level 1, and nothing here was foretold.** The assay and a first run of the tower on it had been seen before the rule was written. The checks show that the books and the sums are
   right, not that a plant would make these products.
-- **The tower is not set for this crude.** The pumparounds take out what they take out at the plant. On Leona that leaves a reflux of 1.63 times the liquid product, and of 2.53 on
+- **The tower is not set for this crude.** The pumparounds take out what they take out at the plant. On Leona that leaves a reflux of 1.71 times the liquid product, and of 2.53 on
   the plant's crude, so the products overlap more than they would in a tower whose operators had set it anew.
 - **What is assumed.** What boils below 20 °C, half a percent of the crude, counts as butane. Inside a measured cut the boiling curve is straight. The sulfur of the naphthas, 0.06% at
   most, is left out. The network knows butane only as a gas, so the 0.8 t/h that the tower leaves in its liquids go with the gas.
+- **What the divided residue changed** (RC-33.54). Until then the residue was one component whose curve ran straight up to 900 °C, in one slice above 600 °C. With its pieces and finer slices no tray moves by
+  more than 0.7 °C, and no product by more than 0.05%.
 - **What the network cannot see.** A component keeps its formula while the tower changes how it boils. The light half of a cut goes into one product and the heavy half into the next,
   and both count as the same component there.
 
 `cargo test --locked -p forl-flowsheet --test crude_network -- --nocapture` prints every number, and `scripts/e2e/rc_33_crude_network.sh OUT` runs both calculations.
+
+### The vacuum tower behind it
+
+The crude tower leaves 416 t/h of Leona, 65 in 100 of what came. Since RC-33.54 that residue goes to a vacuum tower. It is Luján de Cuyo's of the section "The vacuum tower, before and after its rebuild", with its
+flash zone at 379 °C, its pressures, its steam and its cut points of 824 and 1,022 °F. The kernel is the crude tower's own, `crude_tower`, run a second time. It is told how much of each component the first
+tower left in each slice of the curve.
+
+| Product | t/h | In 100 of the residue | Sulfur, wt% | Nitrogen, ppm | Vanadium, ppm | Carbon residue, wt% |
+|---|---|---|---|---|---|---|
+| Light vacuum gas oil | 122.3 | 29.4 | 1.45 | 1,087 | 2.5 | 0.02 |
+| Heavy vacuum gas oil | 98.4 | 23.7 | 1.77 | 2,445 | 10.4 | 0.18 |
+| Vacuum residue | 195.4 | 47.0 | 2.79 | 8,661 | 409 | 22.7 |
+
+| Check, with its limit set before the tower was calculated | Found | Allowed |
+|---|---|---|
+| Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium, in and out | Equal to the count | Equal |
+| Heat of the tower | 0 J left over | 0 J |
+| A second calculation in Python: 11 stages | 0.0000006 K | 0.1 K |
+| The same: each component in each product | 0.000001% of its stream | 0.1% |
+| The same: hydrogen, sulfur, nitrogen and vanadium of the products | Equal in every digit printed | 1% |
+
+- **Level 1. These are not a plant's numbers.** Nobody ran Leona through this tower. At two real plants the same trays missed the gas oil by 11 points of the crude and by 7 to 14 of the feed (sections above).
+- **The yield is given, not foretold.** The gas oil is what boils up to the plant's cut points. How much that is depends on the curve above 520 °C. With the law it is 52.7 in 100 of the residue, with a
+  straight line 53.4, and with the average of the other crudes 52.9. The spread is small because the cut point lies only 30 °C above the last measured cut.
+- **More evaporates than the products take.** 8.6 vol% of the feed fall back into the flash zone as liquid, and about 2 is [typical](https://people.mines.edu/jjechura/wp-content/uploads/sites/120/2019/02/CBEN409_03_Crude_Units.pdf). With
+  the straight line it would be 10.7. An operator would run the flash zone colder or cut deeper. Neither was done here: the tower keeps its plant's temperatures.
+- **A real heavy gas oil holds more metal.** The trays here are ideal and no droplets of residue fly along with the vapor. At Luján such droplets brought metals, carbon residue and asphaltenes into the heavy gas oil,
+  [and the rebuild was to end that](https://www.ogj.com/home/article/17233010/low-capital-revamp-increases-vacuum-gas-oil-yield). What is printed here is the least that a cracker's feed would have.
+- **What is assumed.** 1.2 t/h of oil that the tower leaves in the gas to the ejectors count as light gas oil, because the network knows no such gas. No oil cracks. The heavy pumparound takes 0.7 of the heat for each kilogram of
+  gas oil that another plant's tower took in 1992, as at Luján. Neither furnace nor ejectors exist.
+- **What the next units may take from here.** A coker gets the vacuum residue with its density, its elements and its carbon residue of 22.7 wt%. Almost all of that is the carbon residue that the assay prints above 520 °C. A cracker gets
+  the gas oils' sulfur, nitrogen and hydrogen. Their metals and carbon residue are too low for judging a cracker's catalyst. Carbon residue is no element: the network does not carry it, and it is added up from the components' own.
+- **The same slices for both towers.** They are 15 °C wide up to 700 °C. Below 1 part in a million of the residue the lightest slices are joined into one.
+
+`cargo test --locked -p forl-flowsheet --test crude_vacuum -- --nocapture` prints every number, and `scripts/e2e/rc_33_crude_vacuum.sh OUT` runs both calculations.
 
 ### The cracker over 35 dated runs of one plant
 
@@ -1255,9 +1329,10 @@ level.
 ### A refinery that starts from crude
 
 The refinery above buys its naphtha and its diesel, as two plants printed them. `crates/forl-flowsheet/examples/crude_refinery.rs` buys crude (RC-33.51). Leona goes through the tower of
-"A real crude in the network's components", and what the tower makes of it goes through the same units. Four units are new in front:
+"A real crude in the network's components", and what the tower makes of it goes through the same units. Five units are new in front:
 
 - **The tower** at the plant's cut points.
+- **The vacuum tower** behind it, since RC-33.54, as in "The vacuum tower behind it".
 - **A drum** at the pressure of the tower's top and 38 °C. It joins the tower's gas and naphtha again. All of it condenses. The assay names nothing lighter than butane, so there is no
   gas to keep.
 - **A dehexanizer** with the trays, pressures and reflux ratio of the one in Porvoo. It leaves as much pentane in the reformer's feed as that unit's own plant had, 0.96%.
@@ -1269,12 +1344,13 @@ The refinery above buys its naphtha and its diesel, as two plants printed them. 
 | LPG | 8.7 | First column behind the reformer |
 | Light and heavy reformate | 18.3 and 22.6 | Second column |
 | Kerosene | 47.1 | Straight from the tower |
-| Diesel | 109.6 | Sulfur down from 7,386 to 1,866 ppm |
-| Residue | 416.1 | 65 in 100 of the crude. No unit takes it yet |
+| Diesel | 109.6 | Sulfur down from 7,330 to 1,861 ppm |
+| Light and heavy vacuum gas oil | 122.3 and 98.4 | Feed for a cracker, which is not there yet |
+| Vacuum residue | 195.4 | 31 in 100 of the crude. No unit takes it yet |
 | Hydrogen for sale | 1.56 | After what the hydrotreater takes |
 | Fuel gas, tail gas, acid gas | 1.3, 2.0, 0.6 | |
 
-637.5 t/h of crude come in. The site also takes 6.7 t/h of steam for the tower, 12.1 of natural gas and steam, 0.2 of gas for the furnace, and 27.1 of air.
+637.5 t/h of crude come in. The site also takes 6.7 t/h of steam for the crude tower and 2.1 for the vacuum tower, 12.1 of natural gas and steam, 0.2 of gas for the furnace, and 27.1 of air.
 
 **The crude decides what the reformer does.** Leona's naphtha has 31 naphthenes and 51 paraffins in 100, where the reformer's own plant had 49 and 41. For each tonne it makes 30% less hydrogen,
 and 19 instead of 11 in 100 of it leave as LPG and fuel gas. The last bed ends at 515 instead of 497 °C: fewer naphthenes turn into
@@ -1282,11 +1358,11 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 
 | Check, with its limit set before the refinery existed | Found | Allowed |
 |---|---|---|
-| Carbon, hydrogen, sulfur, nitrogen and oxygen of the whole site | Equal to the count | Equal |
+| Carbon, hydrogen, sulfur, nitrogen, oxygen, nickel and vanadium of the whole site | Equal to the count | Equal |
 | Heat of the whole site | 0 J left over | 0 J |
-| A second calculation in Python: 109 stages and condensers | 0.00005 K | 0.1 K |
+| A second calculation in Python: 109 stages and condensers | 0.0004 K | 0.1 K |
 | The same: five reactor outlets | 0.0003 K | 0.5 K |
-| The same: 446 flows of a component in 21 streams | 0.0006% of the stream | 0.1% |
+| The same: 460 flows of a component in 21 streams | 0.0016% of the stream | 0.1% |
 | The same: sulfur left | 0.006% | 1% |
 
 - **At first the second calculation missed two of these limits**, by 0.17 K on a tray and 0.15% of a stream. It took the heats of hydrogen, methane, ethane and propane from NASA's data file, and FORL takes them
@@ -1296,9 +1372,9 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 - **Level 1 for the whole.** No plant was found that prints a crude's analysis and what each of its units made of it. The units keep the levels that they earned on their own plants, and nothing here
   adds to them. The reformer and its two columns bring along the misses of RC-33.47: at their own plant they make too few butanes.
 - **Sizes.** Every unit has the space velocity of its plant. The reformer so gets 31% of that plant's catalyst, and the hydrotreater a bed of 55.9 m³.
-- **The hydrotreater is used below its data.** Its law was set on an oil with 1.34% sulfur, and refuses Leona's 0.74% with that plant's range. The example widens the range down to what was left at the
+- **The hydrotreater is used below its data.** Its law was set on an oil with 1.34% sulfur, and refuses Leona's 0.73% with that plant's range. The example widens the range down to what was left at the
   end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
-- **What is not there:** the crude's furnace, its preheat train and desalter, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and every unit for the residue.
+- **What is not there:** the crude's furnace, its preheat train and desalter, the vacuum tower's furnace and ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and every unit that would crack the vacuum tower's products.
 
 **Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. The state file and the website's scene show that one.
 `crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind.
@@ -1445,6 +1521,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 | A vacuum tower as a supplied carryover for each wash rate (`vacuum`, the crate's `WashZoneCard`), as FORL's only model of that unit | Superseded on 2026-12-23 by `crude::tower` for temperatures and compositions. The older kernel stays, because it books salts and traces in whole numbers. Its carryover comes from the caller |
 | Cooling water's supply as wet bulb plus an approach (`cooling_water`), as FORL's only word on how cold the water gets | Superseded on 2026-12-23 by `cooling_tower` in `forl-flowsheet`. At 114 points of a real tower the older rule, fitted, misses by 8.9 K and the new one by 0.65 K, and at 22 points of a later campaign by 9.7 and 1.33 K. The older kernel stays, because it books the heat of the coolers and the networks run on it. Its approach comes from the caller |
 | A gas plant's columns as a shortcut (`fug`, `kremser`), as FORL's only model of them | Superseded on 2026-12-23 by `light_column` in `forl-flowsheet` for what a column does. The older kernels stay, because the networks run on them |
+| Leona's residue as one component, with a boiling curve that ran straight from 520 to 900 °C | Replaced on 2026-12-24 by three pieces and the curve of `heavy_end` (RC-33.54). Test, example and second calculation all use the new one. What that moved stands in "A real crude in the network's components" |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |
 | "Native execution remains pending" in the contracts of `forl-unitops` and `forl-flowsheet` | Removed on 2026-12-22 from 30 paragraphs whose tests run in the whole suite |
 

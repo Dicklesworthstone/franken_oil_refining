@@ -1,4 +1,5 @@
-//! A refinery that starts from crude: Leona through the crude tower, and what the tower makes of it through the units of `published_refinery.rs` (RC-33.51).
+//! A refinery that starts from crude: Leona through the crude tower and the vacuum tower, and what they make of it through the units of
+//! `published_refinery.rs` (RC-33.51, RC-33.54).
 //!
 //! ```text
 //!                 ┌─► gas ──────┐
@@ -7,7 +8,7 @@
 //!                 │                             └─► reformer and all behind it ─► LPG, reformates, hydrogen
 //!                 ├─► kerosene
 //!                 ├─► light diesel, diesel, gas oil ─► hydrotreater and all behind it ─► clean diesel
-//!                 └─► residue
+//!                 └─► residue, steam ─► vacuum tower ─► light and heavy vacuum gas oil, vacuum residue
 //! ```
 //!
 //! `published_refinery.rs` buys the naphtha and the diesel that two plants printed, and its units are held against those plants. Here the same units get what
@@ -22,7 +23,10 @@
 //! - **The hydrotreater's bed** is as large as its plant's space velocity asks for. Its law was set on an oil with 1.34% sulfur, and Leona's holds less:
 //!   the law is used down to what was left at the end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
 //! - **The naphtha is not hydrotreated.** Leona's naphthas hold up to 0.06% sulfur, which the network's lumps do not know.
-//! - The crude's furnace, its desalter and a preheat train are not here, nor any unit for the residue.
+//! - **The vacuum tower** is Luján de Cuyo's (Hanson and Martin 2002) with its flash zone, its steam and its cut points: `forl_flowsheet::crude_tower` once
+//!   more, with what the crude tower leaves in each slice of its residue. Leona's assay ends below its last cut point. How the residue is divided stands in
+//!   `leona`. Oil that would leave with the gas goes to the light gas oil, and no oil cracks.
+//! - The furnaces of both towers, the desalter, a preheat train and the ejectors are not here, nor any unit for the vacuum tower's products.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
@@ -33,6 +37,8 @@ pub mod leona;
 #[allow(dead_code)]
 #[path = "published_refinery.rs"]
 pub mod refinery;
+#[path = "../../forl-unitops/tests/vacuum/mod.rs"]
+pub mod vacuum;
 
 use forl_flowsheet::crude_tower::{CrudeOperation, CrudeRun, CrudeTowerKernel, Known};
 use forl_flowsheet::drum::Drum;
@@ -50,6 +56,7 @@ use forl_flowsheet::oils::{Books, Oils};
 use forl_flowsheet::{FlowsheetResult, Port, RunError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3};
+use forl_unitops::crude::tower::Tower;
 use refinery::{
     Basis, Case, DIESEL, ExampleError, H2, HOUR, Kernels, Outcome, SULFUR_PPMW, Site, Units, WATER,
     Wiring, bed_operation, id, joints, kmol, plant, port, run_on, settle,
@@ -63,25 +70,36 @@ const AMINE_TRAINS: f64 = 2.0;
 const CRUDE_K: f64 = 303.15;
 
 /// As in `published_refinery.rs`: outlet, inlet, and whether the solver guesses it. The last two lead into the loops.
-pub const LINKS: [(&str, usize, &str, usize, bool); 8] = [
+pub const LINKS: [(&str, usize, &str, usize, bool); 9] = [
     ("TOWER", 0, "OVERHEAD", 0, false),
     ("TOWER", 1, "OVERHEAD", 1, false),
     ("OVERHEAD", 0, "DEHEXANIZER", 0, false),
     ("TOWER", 3, "DIESELS", 0, false),
     ("TOWER", 4, "DIESELS", 1, false),
     ("TOWER", 5, "DIESELS", 2, false),
+    ("TOWER", 6, "VACUUM", 0, false),
     ("DEHEXANIZER", 0, "NAPHTHA", 0, false),
     ("DIESELS", 0, "HYDROTREATER", 0, false),
 ];
 
-pub const FEEDS: [(&str, &str, usize); 2] = [("crude", "TOWER", 0), ("tower steam", "TOWER", 1)];
+pub const FEEDS: [(&str, &str, usize); 3] = [
+    ("crude", "TOWER", 0),
+    ("tower steam", "TOWER", 1),
+    ("vacuum steam", "VACUUM", 1),
+];
 
-pub const PRODUCTS: [(&str, &str, usize); 5] = [
+/// The network knows no gas as heavy as the vacuum tower's oils, so its first two stay empty.
+pub const PRODUCTS: [(&str, &str, usize); 10] = [
     ("crude unit gas", "OVERHEAD", 1),
     ("light naphtha", "DEHEXANIZER", 1),
     ("kerosene", "TOWER", 2),
-    ("residue", "TOWER", 6),
     ("tower water", "TOWER", 7),
+    ("vacuum gas", "VACUUM", 0),
+    ("vacuum naphtha", "VACUUM", 1),
+    ("light vacuum gas oil", "VACUUM", 2),
+    ("heavy vacuum gas oil", "VACUUM", 3),
+    ("vacuum residue", "VACUUM", 4),
+    ("vacuum water", "VACUUM", 5),
 ];
 
 const WIRING: Wiring = Wiring {
@@ -111,8 +129,20 @@ pub fn basis() -> Basis {
     Basis::with_oils("crude-refinery", b"leona-v1", oils.collect())
 }
 
-/// An hour of the crude, and of the steam that the tower and its strippers take.
-fn feeds(basis: &Basis, tower: &CrudeOperation) -> BTreeMap<Port, ProcessStream> {
+/// An hour of all steam that a tower and its strippers take.
+fn steam(basis: &Basis, tower: &CrudeOperation) -> ProcessStream {
+    // Kilograms in a kilomole of water.
+    let molar = 2.0 * 1.008 + 15.999;
+    basis.stream(
+        basis.molecules([(WATER, tower.steam_kg_h() / molar)]),
+        tower.tower.steam_k,
+        tower.pascal,
+        CaloricPhase::Vapor,
+    )
+}
+
+/// An hour of the crude.
+fn crude_oil(basis: &Basis, pascal: f64) -> ProcessStream {
     let rows = leona::amounts(lump, heavy);
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     // The network knows no liquid butane.
@@ -121,34 +151,64 @@ fn feeds(basis: &Basis, tower: &CrudeOperation) -> BTreeMap<Port, ProcessStream>
         _ => CaloricPhase::Liquid,
     };
     let (layout, weights) = (&basis.layout, &basis.weights);
-    let priced =
-        basis
-            .caloric
-            .evaluate_mixed(layout, &inventory, weights, CRUDE_K, tower.pascal, phase);
-    let crude = ProcessStream {
+    let priced = basis
+        .caloric
+        .evaluate_mixed(layout, &inventory, weights, CRUDE_K, pascal, phase);
+    ProcessStream {
         enthalpy: priced.unwrap().enthalpy,
         inventory,
-    };
-    // Kilograms in a kilomole of water.
-    let molar = 2.0 * 1.008 + 15.999;
-    let steam = basis.molecules([(WATER, tower.steam_kg_h() / molar)]);
-    let steam = basis.stream(
-        steam,
-        tower.tower.steam_k,
-        tower.pascal,
-        CaloricPhase::Vapor,
-    );
-    BTreeMap::from([(port("TOWER", 0), crude), (port("TOWER", 1), steam)])
+    }
 }
 
-fn tower_operation() -> CrudeOperation {
+fn operation(tower: Tower) -> CrudeOperation {
     CrudeOperation {
-        tower: leona::tower(),
+        tower,
         cooled_k: joints::COOLED_K,
         pascal: 1e5,
         water: WATER,
         interval: HOUR,
     }
+}
+
+/// The crude tower and the vacuum tower behind it, what comes to them from outside, and what each did.
+pub struct Towers<'a> {
+    pub kernels: [CrudeTowerKernel<'a>; 2],
+    pub feeds: BTreeMap<Port, ProcessStream>,
+    pub runs: [CrudeRun; 2],
+}
+
+/// The vacuum tower is built from the crude tower's run, which knows where each component of the residue still boils.
+pub fn towers(basis: &Basis) -> Result<Towers<'_>, ModelError> {
+    let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
+    let kernel = |card, crude, tower| {
+        CrudeTowerKernel::new(&basis.card(card), crude, operation(tower), weights, caloric)
+    };
+    let heavy = leona::crude(lump, heavy, Known::AsHeavy);
+    let first = kernel("crude-tower:l1", heavy, leona::tower())?;
+    let inlets = [
+        crude_oil(basis, first.operation().pascal),
+        steam(basis, first.operation()),
+    ];
+    let run = first.evaluate_with_report(layout, &inlets, &[])?;
+    let residue = first.residue(&run, Known::AsHeavy)?;
+    let tower = leona::vacuum_tower(residue.slices());
+    let second = kernel("vacuum-tower:l1", residue, tower)?;
+    let below = [
+        run.output.outlets[6].clone(),
+        steam(basis, second.operation()),
+    ];
+    let vacuum = second.evaluate_with_report(layout, &below, &[])?;
+    let [crude, tower_steam] = inlets;
+    let [_, vacuum_steam] = below;
+    Ok(Towers {
+        kernels: [first, second],
+        feeds: BTreeMap::from([
+            (port("TOWER", 0), crude),
+            (port("TOWER", 1), tower_steam),
+            (port("VACUUM", 1), vacuum_steam),
+        ]),
+        runs: [run, vacuum],
+    })
 }
 
 /// The substances that stand for a lump of the straight-run naphtha, with their shares: Porvoo's, wherever its feed names some of that formula.
@@ -201,20 +261,17 @@ type Published<K> = MapError<K, fn(ModelError) -> ExampleError>;
 /// The units in front of the loops.
 pub struct Front<'a> {
     pub tower: Published<CrudeTowerKernel<'a>>,
+    pub vacuum: Published<CrudeTowerKernel<'a>>,
     pub overhead: Published<DrumKernel<'a>>,
     pub dehexanizer: Published<ColumnKernel<'a>>,
     diesels: MapError<Mixer, fn(forl_flowsheet::network::NetworkKernelError) -> ExampleError>,
 }
 
 impl<'a> Front<'a> {
-    pub fn new(basis: &'a Basis) -> Self {
+    pub fn new(basis: &'a Basis, [tower, vacuum]: [CrudeTowerKernel<'a>; 2]) -> Self {
         let (weights, caloric) = (&basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
-        let operation = tower_operation();
-        let top_pa = operation.tower.top_pa;
-        let crude = leona::crude(lump, heavy, Known::AsHeavy);
-        let card = basis.card("crude-tower:l1");
-        let tower = CrudeTowerKernel::new(&card, crude, operation, weights, caloric).unwrap();
+        let top_pa = tower.operation().tower.top_pa;
         let known = tower.crude().parts().iter();
         let known = known.filter(|part| part.component < DIESEL);
         let parts: Vec<_> = known
@@ -235,6 +292,7 @@ impl<'a> Front<'a> {
         let mixer = Mixer::new(basis.card("diesels:l0"), 3);
         Self {
             tower: MapError::new(tower, model),
+            vacuum: MapError::new(vacuum, model),
             overhead: MapError::new(drum.unwrap(), model),
             dehexanizer: MapError::new(column.unwrap(), model),
             diesels: MapError::new(mixer.unwrap(), ExampleError::Network),
@@ -244,6 +302,7 @@ impl<'a> Front<'a> {
     fn kernels(&self) -> Kernels<'_> {
         BTreeMap::from([
             (id("TOWER"), &self.tower as _),
+            (id("VACUUM"), &self.vacuum as _),
             (id("OVERHEAD"), &self.overhead as _),
             (id("DEHEXANIZER"), &self.dehexanizer as _),
             (id("DIESELS"), &self.diesels as _),
@@ -314,10 +373,11 @@ fn site(basis: &Basis, naphtha: &ProcessStream, oil: &ProcessStream, m3_h: f64) 
 /// The whole refinery in one hour.
 pub struct Whole<'a> {
     pub front: Front<'a>,
-    /// Tower, drum, dehexanizer and mixer.
+    /// Both towers, drum, dehexanizer and mixer.
     pub first: FlowsheetResult,
-    /// The tower once more, with what its products hold.
+    /// The two towers once more, with what their stages and products hold.
     pub tower: CrudeRun,
+    pub vacuum: CrudeRun,
     pub feeds: BTreeMap<Port, ProcessStream>,
     pub units: Units<'a>,
     /// Everything behind them.
@@ -373,17 +433,14 @@ impl Whole<'_> {
 
 pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
     let case = Case::default();
-    let front = Front::new(basis);
-    let feeds = feeds(basis, front.tower.inner().operation());
-    let nothing = refinery::nothing();
-    let first = settle(basis, WIRING, &front.kernels(), &feeds, &nothing, &case)?;
-    let inlets = FEEDS.map(|feed| feeds[&port(feed.1, feed.2)].clone());
-    let tower = front.tower.inner();
-    let tower = tower.evaluate_with_report(&basis.layout, &inlets, &[]);
-    let tower = tower.map_err(|error| RunError::Kernel {
+    let towers = towers(basis).map_err(|error| RunError::Kernel {
         unit: id("TOWER"),
         source: ExampleError::Model(error),
     })?;
+    let (feeds, [tower, vacuum]) = (towers.feeds, towers.runs);
+    let front = Front::new(basis, towers.kernels);
+    let nothing = refinery::nothing();
+    let first = settle(basis, WIRING, &front.kernels(), &feeds, &nothing, &case)?;
     let naphtha = &first.units[&id("DEHEXANIZER")].outlets[0];
     let oil = &first.units[&id("DIESELS")].outlets[0];
     let site = site(basis, naphtha, oil, diesel_m3_h(&tower.slices, &tower));
@@ -401,6 +458,7 @@ pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
         front,
         first,
         tower,
+        vacuum,
         feeds,
         units,
         rest,
@@ -427,6 +485,7 @@ pub fn report(basis: &Basis, whole: &Whole<'_>) -> Vec<refinery::Line> {
         ],
         seconds: 0.0,
     }];
+    lines.push(vacuum_line(basis, whole));
     let start = Instant::now();
     let inlets = whole.inlets("OVERHEAD");
     let drum = whole.front.overhead.inner();
@@ -486,6 +545,50 @@ pub fn report(basis: &Basis, whole: &Whole<'_>) -> Vec<refinery::Line> {
         seconds: 0.0,
     });
     lines
+}
+
+/// The vacuum tower, and what its heavy gas oil holds.
+fn vacuum_line(basis: &Basis, whole: &Whole<'_>) -> refinery::Line {
+    let megawatts = |joules: f64| joules / 3600.0 / 1e6;
+    let run = &whole.vacuum;
+    let operation = whole.front.vacuum.inner().operation();
+    let celsius = |stage: usize| run.tower.stages[stage].kelvin - 273.15;
+    let volume = |kg_h: &[f64]| -> f64 {
+        let each = kg_h.iter().zip(&run.slices.gravity);
+        each.map(|(kg, gravity)| kg / gravity).sum()
+    };
+    let falls = &run.tower.stages[operation.tower.trays - 1].liquid;
+    let oil = &run.output.outlets[3];
+    let elements = oil.inventory.elements(&basis.layout).unwrap();
+    // Grams per mole of what is counted in nanomoles, over the oil's weight in tonnes.
+    let part =
+        |z: usize, grams: f64| elements.atoms_nmol[z] as f64 / 1e15 * grams / tonnes(basis, oil);
+    refinery::Line {
+        unit: "VACUUM",
+        model: "the vacuum tower of docs/twin.md in the network's components",
+        level: 1,
+        values: vec![
+            ("light_gas_oil_c", celsius(vacuum::LIGHT)),
+            ("heavy_gas_oil_c", celsius(vacuum::HEAVY)),
+            ("flash_zone_c", celsius(vacuum::TRAYS)),
+            (
+                "overflash_vol_percent_of_the_feed",
+                100.0 * volume(falls) / volume(&run.slices.kg_h),
+            ),
+            ("oil_that_would_leave_with_the_gas_kg_h", run.moved_kg[2]),
+            ("top_mw", megawatts(run.tower.condenser_j_h)),
+            (
+                "heavy_pumparound_mw",
+                megawatts(operation.tower.pumparounds[0].heat_j_h),
+            ),
+            ("heat_mw", megawatts(run.output.heat_into_unit_j as f64)),
+            ("heavy_gas_oil_sulfur_wt_percent", 100.0 * part(16, 32.06)),
+            ("heavy_gas_oil_nitrogen_ppmw", 1e6 * part(7, 14.007)),
+            ("heavy_gas_oil_vanadium_ppmw", 1e6 * part(23, 50.942)),
+            ("heavy_gas_oil_nickel_ppmw", 1e6 * part(28, 58.693)),
+        ],
+        seconds: 0.0,
+    }
 }
 
 /// The answer goes to standard output, the same bytes each time. How long it took goes to standard error.

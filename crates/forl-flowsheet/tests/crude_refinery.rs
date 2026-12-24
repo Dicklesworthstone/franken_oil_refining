@@ -51,7 +51,7 @@ fn stream<'a>(whole: &'a Whole<'_>, outlet: &str) -> &'a ProcessStream {
     let (unit, index) = outlet.split_once('.').expect("an outlet");
     let index = index.parse().expect("a number");
     match unit {
-        "TOWER" | "OVERHEAD" | "DEHEXANIZER" | "DIESELS" => whole.outlet(unit, index),
+        "TOWER" | "VACUUM" | "OVERHEAD" | "DEHEXANIZER" | "DIESELS" => whole.outlet(unit, index),
         _ => whole.rest.outlet(unit, index),
     }
 }
@@ -71,7 +71,16 @@ fn every_element_and_every_joule_of_the_whole_site_closes() {
         }
         (atoms, joules)
     });
-    for (element, z) in [("C", 6), ("H", 1), ("S", 16), ("N", 7), ("O", 8)] {
+    let elements = [
+        ("C", 6),
+        ("H", 1),
+        ("S", 16),
+        ("N", 7),
+        ("O", 8),
+        ("Ni", 28),
+        ("V", 23),
+    ];
+    for (element, z) in elements {
         assert!(came.0[z] > 0, "{element}");
         println!("also atoms {element} {} nmol in, as many out", came.0[z]);
     }

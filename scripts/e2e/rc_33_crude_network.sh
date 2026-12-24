@@ -48,8 +48,8 @@ for product, quantity, forl, second in numbers:
         print(f"{product} {quantity}: {forl} and {second}", file=sys.stderr)
         failed = failed or 3
 log.extend({"ts": now(), "verdict": name, "text": text} for name, text in verdicts)
-if (len(numbers), len(verdicts)) != (253, 3):
-    print(f"{len(numbers)} numbers and {len(verdicts)} verdicts instead of 253 and 3", file=sys.stderr)
+if (len(numbers), len(verdicts)) != (269, 3):
+    print(f"{len(numbers)} numbers and {len(verdicts)} verdicts instead of 269 and 3", file=sys.stderr)
     failed = failed or 3
 (out / "log.jsonl").write_text("".join(json.dumps(row) + "\n" for row in log))
 sys.exit(failed)

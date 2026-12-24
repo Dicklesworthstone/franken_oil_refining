@@ -545,7 +545,9 @@ are estimates, not measurements.
   weight where 3 and 1 were allowed, and from 490 °C the average of the other crudes is the better guess. Merey, foretold before its residue was read, holds on one point. The vacuum tower has to show how much its yield depends on the unmeasured end.
   RC-33.53 foretold a second real vacuum tower from its feed, before its products were read. It fails: the gas oil misses by 13.5 and 6.5 vol% of the feed where 5 were allowed, the tar's distillation by 23.7 K where 15 were.
   A flash without trays misses by more than twice as much. The feed was measured up to 32 vol% only. The unit stays at level 2, and behind Leona's residue its yields can only be shown as a range.
-  Next come units for the residue, 65 in 100 of this crude: a vacuum tower, a cracker and a coker in the network.
+  RC-33.54 divided the residue of Leona's assay into pieces and put the vacuum tower behind the crude tower. From the last two cuts, the sulfur and the density of the next cut of 36 and 37 crudes come out within 8.9 in 100 and 0.0063 g/cm³,
+  where 10 and 0.010 were allowed. The refinery now ends in light and heavy vacuum gas oil and a vacuum residue, and nickel and vanadium close with the other elements. Nobody ran this crude through this tower: level 1.
+  Next come units that crack these products: a coker for the vacuum residue and a cracker for the gas oils.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

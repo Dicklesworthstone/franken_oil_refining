@@ -6,6 +6,7 @@ mod cut;
 pub mod d1160;
 pub mod d86;
 pub mod heavy_end;
+pub mod residue;
 mod revision;
 pub mod simdist;
 pub mod vacuum;

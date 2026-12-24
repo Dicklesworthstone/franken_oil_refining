@@ -152,6 +152,8 @@ const GRAMS: [(u8, f64); 5] = [
     (7, 14.007),
     (8, 15.999),
 ];
+/// Nickel and vanadium, grams per mole. No unit here lets them react, so they count as the metals themselves and bring no heat of formation.
+const METALS: [(u8, f64); 2] = [(28, 58.693), (23, 50.942)];
 
 #[derive(Debug)]
 pub enum ExampleError {
@@ -321,9 +323,11 @@ impl Basis {
         }
 
         let layout = ComponentLayout::new(revision.clone(), slots).unwrap();
-        let rows = GRAMS.map(|(z, grams)| (z, (grams * 1e6).round() as i64));
+        let grams = GRAMS.into_iter().chain(METALS);
+        let rows: Vec<_> = grams.map(|(z, g)| (z, (g * 1e6).round() as i64)).collect();
         let mut caloric = CaloricPackage::new(&layout, reference, cards, BTreeMap::new()).unwrap();
-        let bound = bound_in_fuel(GRAMS.map(|(_, g)| g / 1e3));
+        let mut bound = bound_in_fuel(GRAMS.map(|(_, g)| g / 1e3)).to_vec();
+        bound.extend(METALS.map(|(z, _)| (z, 0.0)));
         for ix in &heavy {
             caloric = caloric.with_bound_elements(&layout, *ix, &bound).unwrap();
         }

@@ -605,18 +605,22 @@ The tower gets the weight of every slice from what flows in, and each component 
 - **Phases.** A component that the caller's records know only as a gas leaves with the gas, and one known only as a liquid never does: its part goes with the naphtha.
   One that no unit behind the naphtha takes (`Known::AsHeavy`) goes with the product after the naphtha. `CrudeRun::moved_kg` says how much each of the three is. All steam leaves as liquid water,
   and the gas is dry.
+- **A second tower behind it.** `residue` gives the residue of a run as the `Crude` of the next tower: how much of each component is still in each slice. From the light end, slices are joined until together they weigh a
+  millionth of the residue, and what is joined boils like the heaviest of them. The kernel does not notice when another run brings a residue that boils otherwise: whoever changes the first tower builds the second anew.
 - **What it refuses.** 106: a component that `Crude` does not name, a trace, anything but water in the steam, steam that differs from what the tower is set for, and a crude with
   nothing in one of the slices. 902, by `ModelError`: shares that are negative or do not add up to one, a component named twice, water among the crude's components, and a tower that
   cannot exist. 107: a tower that does not converge.
 
-It has no fitted number and no platform mathematics. `scripts/plant/leona_reference.py` solves the same case again.
+It has no fitted number and no platform mathematics. `scripts/plant/leona_reference.py` solves the same case again, and `scripts/plant/crude_vacuum_reference.py` the vacuum tower behind it.
 
     cargo test --locked -p forl-flowsheet --test crude_network -- --nocapture
     scripts/e2e/rc_33_crude_network.sh OUT
+    cargo test --locked -p forl-flowsheet --test crude_vacuum -- --nocapture
+    scripts/e2e/rc_33_crude_vacuum.sh OUT
 
 ## A refinery that starts from crude (RC-33.51)
 
-`examples/crude_refinery.rs` puts the crude tower, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
+`examples/crude_refinery.rs` puts the crude tower with a vacuum tower behind it (RC-33.54), a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
 changes about them (the reformer's feed and share of catalyst, the hydrotreater's bed, what passes it, its range of sulfur and its hydrogen, and the amine trains), and `Site::published()` is the older refinery, whose
 output has not changed by a byte. `Basis::with_oils` gives the network its heavy cuts, and `run_on` settles the loops for any feeds.
 
@@ -625,7 +629,7 @@ output has not changed by a byte. `Basis::with_oils` gives the network its heavy
 - **What it does not promise.** Nothing has held the whole against a plant: level 1. The hydrotreater runs on an oil with less sulfur than its law was set on. `docs/twin.md` says what else is assumed.
 - **What it refuses.** What its units refuse. With its plant's own range of sulfur the hydrotreater refuses this crude's diesel (106).
 
-`tests/crude_refinery.rs` holds the books, the sizes and the refusals, and compares 567 numbers with `scripts/plant/crude_refinery_reference.py`, which solves the case again from the assay to the reformer's products.
+`tests/crude_refinery.rs` holds the books, the sizes and the refusals, and compares 581 numbers with `scripts/plant/crude_refinery_reference.py`, which solves the case again from the assay to the reformer's products.
 Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. With NASA's records two of the limits are missed.
 
     cargo run --locked -p forl-flowsheet --example crude_refinery

@@ -196,10 +196,8 @@ pub fn crude(setup: &Setup) -> Cuts {
                 .map(|p| [p[0], p[1].max(1e-13)]),
         );
         let density = plant(&format!("{CASE}-{name}"), "density");
-        // As if the curve were by mass: only how the gravities stand to each other is used. So they may be 2% low here. As they are, Basrah's
-        // heaviest cut would be refused: its gravity is 1.0444 and the limit 1.044. In the blend it is lighter.
-        let alike =
-            Cuts::new(&from_zero, 1.0, 1.0 / (0.98 * density), setup.width_k).expect("a crude");
+        // As if the curve were by mass: only how the gravities stand to each other is used.
+        let alike = Cuts::new(&from_zero, 1.0, 1.0 / density, setup.width_k).expect("a crude");
         let relative: Vec<f64> = if setup.one_factor {
             alike.boiling_k.iter().map(|b| (1.8 * b).cbrt()).collect()
         } else {

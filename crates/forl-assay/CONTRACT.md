@@ -169,12 +169,31 @@ It is an extrapolation and not a measurement. It missed the limits that were set
 
     cargo test --locked -p forl-assay --test heavy_end
 
+## An assay's residue in pieces
+
+`residue::divide` takes the last two cuts of an assay, its residue as a whole, a curve of the share that boils below a temperature, and the temperatures at which to divide. Each piece gets
+
+- its volume from the curve, of which only the shape above the residue's beginning counts,
+- its density from the last cut's Watson factor, at the middle of the piece,
+- what it holds (sulfur, nitrogen, metals: whatever the caller names) from the straight line through the middles of the last two cuts. `beyond` gives these two alone.
+
+The last piece is what is left. So the pieces add up to the residue in weight, in volume and in everything they hold.
+
+A division that would leave a negative amount is refused with code 105, and so are cuts, residue and temperatures that do not follow one another. Values that are not finite, or not above zero where they
+have to be, are refused without a code.
+
+It is an extrapolation. On 36 crudes the sulfur of the next 50 °C was foretold within 9% of itself, on 37 their density within 0.0063 g/cm³, root mean square, and within the limits set before (10% and
+0.010). The line leans low by 6.7% of the sulfur. Nothing has checked it further up, nor for nitrogen, hydrogen, metals or carbon residue (RC-33.54, `docs/twin.md`). Nothing in this crate applies it by
+itself.
+
+    cargo test --locked -p forl-assay --test residue
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs"] },
 ]
 ```

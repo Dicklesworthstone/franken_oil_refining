@@ -435,7 +435,7 @@ fn a_crude_that_cannot_be_is_refused() {
     falling.swap(2, 3);
     invalid(&falling, 6e5, 745.0, 15.0);
     // The same boiling curve in a crude that is too heavy and in one that is too light for the laws.
-    for m3 in [720.0, 800.0] {
+    for m3 in [700.0, 800.0] {
         let refused = Cuts::new(&curve, 6.375e5, m3, 15.0).expect_err("a refusal");
         assert_eq!(refused.refusal_code(), Some(106), "{refused}");
         assert!(

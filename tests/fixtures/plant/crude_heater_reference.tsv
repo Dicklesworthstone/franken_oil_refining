@@ -22,7 +22,6 @@ day	quantity	value
 1	stack_minute	7457.12451
 1	foretold_lowest_crude	3.61531323e+10
 1	foretold_highest_crude	4.09184252e+10
-1	foretold_crudes_in_range	3.90972502e+10
 1	foretold_walls_1	3.82645932e+10
 1	foretold_walls_4	3.98253101e+10
 1	foretold_thermocouple	3.89070307e+10
@@ -54,7 +53,6 @@ day	quantity	value
 2	stack_minute	6967.16686
 2	foretold_lowest_crude	3.61466106e+10
 2	foretold_highest_crude	4.0846276e+10
-2	foretold_crudes_in_range	3.90468006e+10
 2	foretold_walls_1	3.85411416e+10
 2	foretold_walls_4	4.00989966e+10
 2	foretold_thermocouple	3.93074584e+10

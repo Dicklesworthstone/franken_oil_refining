@@ -5,7 +5,7 @@
 //! with the products in the proportion in which its slices do.
 //!
 //! - **What this cannot see.** The parts of one component in different slices have the same formula. A tower that parts them changes how a component boils,
-//!   and the next unit does not learn of it.
+//!   and a stream does not tell the next unit. [`CrudeTowerKernel::residue`] does, for a vacuum tower behind this one.
 //! - **Phases.** The network may know a component only as a gas or only as a liquid, because it has no other heat record for it. The first kind leaves with
 //!   the gas, whatever the tower says, and the second never does: its part of the gas goes with the naphtha. If the naphtha's own units do not know the
 //!   component, its part of the naphtha goes on to the next product. [`CrudeRun::moved_kg`] says how much that is.
@@ -30,6 +30,9 @@ const WHOLE: f64 = 1e-9;
 /// How far the steam that comes may differ from the steam that the tower was given, as a share of it.
 /// numbers: solver
 const STEAM: f64 = 1e-6;
+/// Slices of a residue are joined from the light end until together they weigh this share of it.
+/// numbers: solver
+const TRACE: f64 = 1e-6;
 
 /// The phases in which the network has a heat record for a component.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -252,6 +255,46 @@ impl<'a> CrudeTowerKernel<'a> {
 
     pub fn operation(&self) -> &CrudeOperation {
         &self.operation
+    }
+
+    /// The residue of a run as the crude of the next tower: where each component still boils in it. The slices are the same, but for the lightest: there
+    /// so little is left that they are joined, and boil like the heaviest of them.
+    pub fn residue(&self, run: &CrudeRun, known: Known) -> Result<Crude, ModelError> {
+        let left = &run.tower.residue.cuts;
+        let whole: f64 = left.iter().sum();
+        let mut over = 0.0;
+        let first = left.iter().position(|kg_h| {
+            over += kg_h;
+            over >= TRACE * whole
+        });
+        let first = first.ok_or(ModelError::InvalidOperation)?;
+        let join = |all: &[f64]| -> Vec<f64> {
+            let light = all[..=first].iter().sum();
+            std::iter::once(light)
+                .chain(all[first + 1..].iter().copied())
+                .collect()
+        };
+        let slices = Cuts {
+            edges_c: run.slices.edges_c[first..].to_vec(),
+            boiling_k: run.slices.boiling_k[first..].to_vec(),
+            gravity: run.slices.gravity[first..].to_vec(),
+            kg_kmol: run.slices.kg_kmol[first..].to_vec(),
+            kg_h: join(left),
+            watson: run.slices.watson,
+        };
+        let stays = |part: &Boils| {
+            let each = part.shares.iter().zip(left).zip(&run.slices.kg_h);
+            let each: Vec<f64> = each
+                .map(|((share, kg_h), all)| share * kg_h / all)
+                .collect();
+            let all: f64 = each.iter().sum();
+            (all > 0.0).then(|| Boils {
+                component: part.component,
+                known,
+                shares: join(&each).into_iter().map(|share| share / all).collect(),
+            })
+        };
+        Crude::new(slices, self.crude.parts.iter().filter_map(stays).collect())
     }
 
     /// The slices of the crude that comes, and the kilograms of each component in it.

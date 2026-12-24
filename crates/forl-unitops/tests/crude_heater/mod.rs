@@ -7,7 +7,7 @@
 
 use super::plant::plant;
 use forl_thermo_bridge::gas::GasData;
-use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3, heat, molar_mass};
+use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3, heat};
 use forl_unitops::crude::tower::flash;
 use forl_unitops::heater::flue::{FlueError, FlueGas, Fuel};
 
@@ -86,24 +86,8 @@ fn content(cuts: &Cuts, [kelvin, pascal]: [f64; 2]) -> f64 {
     cuts.map(cut).sum()
 }
 
-/// 1 kg/h of a crude in cuts of 10 K, and whether `Cuts` takes it. The two heaviest cuts of Helm have gravities of 1.045 and 1.051, beyond the
-/// 1.044 at which `Cuts` ends. The rule on the bead counts Helm, so its cuts are weighed here: those of a crude 2% lighter, each made heavier
-/// by as much.
-fn weighed(curve: &[[f64; 2]], density: f64) -> (Cuts, bool) {
-    const LIGHTER: f64 = 0.98;
-    if let Ok(cuts) = Cuts::new(curve, 1.0, 1e-3 / density, 10.0) {
-        return (cuts, true);
-    }
-    let mut cuts = Cuts::new(curve, 1.0, 1e-3 / (LIGHTER * density), 10.0).expect("a crude");
-    for i in 0..cuts.gravity.len() {
-        cuts.gravity[i] /= LIGHTER;
-        cuts.kg_kmol[i] = molar_mass(cuts.boiling_k[i], cuts.gravity[i]);
-    }
-    (cuts, false)
-}
-
-/// Every crude with a density in g/cm³ within 0.02 of this one, and whether `Cuts` takes it.
-fn stand_ins(density: f64) -> Vec<(&'static str, Cuts, bool)> {
+/// 1 kg/h of every crude with a density in g/cm³ within 0.02 of this one, in cuts of 10 K.
+fn stand_ins(density: f64) -> Vec<(&'static str, Cuts)> {
     let mut whole = std::collections::BTreeMap::new();
     let mut ends: Vec<f64> = Vec::new();
     let mut found = Vec::new();
@@ -147,8 +131,8 @@ fn stand_ins(density: f64) -> Vec<(&'static str, Cuts, bool)> {
     found
         .into_iter()
         .map(|(name, curve)| {
-            let (cuts, taken) = weighed(&curve, whole[name]);
-            (name, cuts, taken)
+            let cuts = Cuts::new(&curve, 1.0, 1e-3 / whole[name], 10.0);
+            (name, cuts.expect("a crude"))
         })
         .collect()
 }
@@ -270,15 +254,13 @@ impl Day {
         ]
     }
 
-    /// J/h for each crude that stands in, and whether `Cuts` takes that crude.
-    fn taken_up(&self) -> Vec<(&'static str, f64, bool)> {
+    /// J/h for each crude that stands in.
+    fn taken_up(&self) -> Vec<(&'static str, f64)> {
         let [cold, hot] = self.ends();
         let up = |cuts: &Cuts| (content(cuts, hot) - content(cuts, cold)) * self.crude_kg_h();
         let crudes = stand_ins(self.density());
         let crudes = crudes.iter();
-        crudes
-            .map(|(n, cuts, taken)| (*n, up(cuts), *taken))
-            .collect()
+        crudes.map(|(n, cuts)| (*n, up(cuts))).collect()
     }
 
     /// Dry cubic feet a minute at 68 °F in the stack, by the formula of the contractor's sheet.
@@ -368,8 +350,6 @@ impl Day {
         let highest = values().fold(0.0, f64::max);
         add("foretold_lowest_crude", lowest / efficiency);
         add("foretold_highest_crude", highest / efficiency);
-        let taken = up.iter().filter(|u| u.2).map(|u| u.1).collect();
-        add("foretold_crudes_in_range", middle(taken) / efficiency);
         for (name, setup) in [
             (
                 "walls_1",

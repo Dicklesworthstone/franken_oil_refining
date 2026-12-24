@@ -71,7 +71,8 @@ def pages(path):
         return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
     text = data.decode("utf-8")
     if text.lstrip("\ufeff \n").startswith("<"):  # markup; elsewhere a "<" is only a character
-        text = html.unescape(re.sub(r"<[^>]+>", " ", text))
+        # A tag starts with a letter, "/" or "!". A page may print a limit such as "<5" without escaping it.
+        text = html.unescape(re.sub(r"<[/!a-zA-Z][^>]*>", " ", text))
     return [re.sub(r"\s+", " ", text)]
 
 

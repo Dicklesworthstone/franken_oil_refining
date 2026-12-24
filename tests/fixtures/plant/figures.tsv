@@ -3444,3 +3444,36 @@ vacuum-column/osipov-1	tar_34	525	degC	measured	osipov-2021	10
 vacuum-column/osipov-1	bottom_temperature	330	degC	measured	osipov-2021	20
 vacuum-column/osipov-2	bottom_temperature	335	degC	measured	osipov-2021	20
 crude-column/jechura	overflash	2	vol% feed	operating range	jechura-crude-units	14
+crude/leona-8	vanadium	8.1	ppm	measured	corpoven-1997	-
+crude/leona-8	nickel	<5	ppm	measured	corpoven-1997	-
+crude/leona-8	carbon_residue	<0.05	wt%	measured	corpoven-1997	-
+crude/leona-9	vanadium	9.4	ppm	measured	corpoven-1997	-
+crude/leona-9	nickel	<5	ppm	measured	corpoven-1997	-
+crude/leona-9	carbon_residue	0.12	wt%	measured	corpoven-1997	-
+crude/leona-10	vanadium	367	ppm	measured	corpoven-1997	-
+crude/leona-10	nickel	102	ppm	measured	corpoven-1997	-
+crude/leona-10	carbon_residue	20.31	wt%	measured	corpoven-1997	-
+residue/leona-650	yield	61.84	wt%	measured	corpoven-1997	-
+residue/leona-650	specific_gravity	0.984	-	measured	corpoven-1997	-
+residue/leona-650	sulfur	2.32	wt%	measured	corpoven-1997	-
+residue/leona-650	nitrogen	4,959	ppm	measured	corpoven-1997	-
+residue/leona-650	vanadium	223	ppm	measured	corpoven-1997	-
+residue/leona-650	nickel	63	ppm	measured	corpoven-1997	-
+residue/leona-650	carbon_residue	11.59	wt%	measured	corpoven-1997	-
+residue/leona-756	yield	51.56	wt%	measured	corpoven-1997	-
+residue/leona-756	specific_gravity	0.9986	-	measured	corpoven-1997	-
+residue/leona-756	sulfur	2.49	wt%	measured	corpoven-1997	-
+residue/leona-756	nitrogen	5,245	ppm	measured	corpoven-1997	-
+residue/leona-756	vanadium	267	ppm	measured	corpoven-1997	-
+residue/leona-756	nickel	76	ppm	measured	corpoven-1997	-
+residue/leona-756	carbon_residue	13.74	wt%	measured	corpoven-1997	-
+residue/leona-862	yield	42.48	wt%	measured	corpoven-1997	-
+residue/leona-862	specific_gravity	1.0107	-	measured	corpoven-1997	-
+residue/leona-862	sulfur	2.65	wt%	measured	corpoven-1997	-
+residue/leona-862	nitrogen	7,298	ppm	measured	corpoven-1997	-
+residue/leona-862	vanadium	319	ppm	measured	corpoven-1997	-
+residue/leona-862	nickel	87	ppm	measured	corpoven-1997	-
+residue/leona-862	carbon_residue	16.3	wt%	measured	corpoven-1997	-
+oil/nbs-1929	asphalt_api_from	0	degAPI	correlation	nbs-mp97	image 16
+oil/nbs-1929	asphalt_api_to	15	degAPI	correlation	nbs-mp97	image 16
+oil/nbs-1929	asphalt_heat_error	5	%	correlation	nbs-mp97	image 52

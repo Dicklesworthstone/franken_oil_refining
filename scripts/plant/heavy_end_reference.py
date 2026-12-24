@@ -93,7 +93,7 @@ def printed():
     for line in (FIXTURES / "figures.tsv").read_text(encoding="utf-8").splitlines()[1:]:
         case, quantity, value, *_ = line.split("\t")
         if case.split("/")[-1].split("-")[0] in ("leona", "merey"):
-            found.setdefault(case, {})[quantity] = float(value.replace(",", ""))
+            found.setdefault(case, {})[quantity] = float(value.replace(",", "").lstrip("<"))
     return found
 
 

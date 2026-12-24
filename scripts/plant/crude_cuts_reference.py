@@ -180,7 +180,7 @@ def score(end=END, say=print):
             "typical": np.array([typical(n, c, crudes, oils) - crudes[n]["density"][c] for c in cuts]),
             "shape": np.array([oils[n].of(c, shaped) - crudes[n]["density"][c] for c in cuts]),
         }
-    say(f"end {end} °C; left out {left_out}; refused before {refused}, now {[n for n in kept if outside(oils[n].twin(), 0.62, 1.044)]}; slips {[(n, c) for n in crudes for c in slips(crudes[n]['density'])]}")
+    say(f"end {end} °C; left out {left_out}; refused before {refused}, now {[n for n in kept if outside(oils[n].twin(), 0.62, 1.076)]}; slips {[(n, c) for n in crudes for c in slips(crudes[n]['density'])]}")
     for title, names in (("accepted by the twin", [n for n in kept if n not in refused]), ("all", kept)):
         total = {k: rms(np.concatenate([rows[n][k] for n in names])) for k in ("one", "typical", "shape")}
         each = {n: {k: rms(rows[n][k]) for k in total} for n in names}

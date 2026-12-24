@@ -29,10 +29,11 @@ pub const HEAT_RANGE_K: [f64; 2] = [273.15, 672.04];
 /// Specific gravities of the oils with which the Bureau compared its law for the liquid's heat. A cut outside gets the heat of the nearer end.
 /// numbers: published (the same publication, Table 11)
 const HEAT_GRAVITIES: [f64; 2] = [0.64, 1.0];
-/// Specific gravities that a cut may have. The Bureau found an asphalt of 1.044 to have the heat of an oil of 1.00 within 2%. At 0.62, that
-/// of an oil of 0.64 is 2% too low for the liquid and 3% for its vaporization, less than either law's own error.
-/// numbers: published (the same publication, p. 30: 1.044), invented (0.62)
-pub const GRAVITY_RANGE: [f64; 2] = [0.62, 1.044];
+/// Specific gravities that a cut may have. The Bureau gives petroleum asphalts the heat of an oil of 1.00, within 5% of all that was measured, and
+/// calls 0 to 15 °API their range. At 0.62, that of an oil of 0.64 is 2% too low for the liquid and 3% for its vaporization, less than either
+/// law's own error.
+/// numbers: published (the same publication, pp. 6 and 42: 0 °API is 141.5/131.5), invented (0.62)
+pub const GRAVITY_RANGE: [f64; 2] = [0.62, 1.076];
 /// How the Watson factor of a cut stands to that of its crude: the cut's upper end in °C, and the mean ratio. What boils above the last
 /// end has one ratio, because the residue was measured as one. No density was printed for 360 to 380 °C: the mean of its neighbors stands there.
 /// numbers: fitted (to 37 crudes in Energies 15 (2022) 7765, supplement, Tables S2 and S3; related crudes count as one)
@@ -193,20 +194,21 @@ impl Cuts {
         cuts.weighed()
     }
 
-    /// A crude whose cuts were measured. `gravity`: the upper end of each measured cut in °C, the last beyond 600, and its specific gravity at
+    /// A crude whose cuts were measured. `gravity`: the upper end of each measured cut in °C, the last beyond `last_c`, and its specific gravity at
     /// 60/60 °F. Inside a measured cut one Watson factor holds.
     pub fn measured(
         curve: &[[f64; 2]],
         kg_h: f64,
         gravity: &[[f64; 2]],
         width_k: f64,
+        last_c: f64,
     ) -> Result<Self, CrudeError> {
         let rising = gravity.windows(2).all(|w| w[1][0] > w[0][0]);
-        let whole = gravity.last().is_some_and(|g| g[0] > LAST_CUT_C);
+        let whole = gravity.last().is_some_and(|g| g[0] > last_c);
         if !(rising && whole && gravity.iter().all(|g| g[1].is_finite() && g[1] > 0.0)) {
             return Err(CrudeError::InvalidSpecification);
         }
-        let mut cuts = Self::sliced(curve, kg_h, width_k, LAST_CUT_C)?;
+        let mut cuts = Self::sliced(curve, kg_h, width_k, last_c)?;
         let mut sums = vec![[0.0; 2]; gravity.len()];
         for ((kg, g), &b) in cuts.kg_h.iter().zip(&cuts.gravity).zip(&cuts.boiling_k) {
             let sum = &mut sums[entry(gravity, b)];

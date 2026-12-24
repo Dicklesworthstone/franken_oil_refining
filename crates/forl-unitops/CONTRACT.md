@@ -1008,7 +1008,7 @@ recoveries that the caller supplies, books salts and traces in whole numbers, an
   part in 10^15 of the crude and 1 in 10^13 of its heat is left.
 - **Independent solution.** `scripts/plant/crude_tower_reference.py` solves two towers in another way, with every flow as an unknown, in SciPy. Temperatures agree
   within 0.000001 K and flows within 2 parts in 100 million.
-- **Range.** 0 to 399 °C, and cuts with a gravity of 0.62 to 1.044 and at most 700 kg/kmol. `Cuts::up_to` makes heavier ones. Outside it refuses 106. A tower that cannot be built
+- **Range.** 0 to 399 °C, and cuts with a gravity of 0.62 to 1.076 and at most 700 kg/kmol. `Cuts::up_to` makes heavier ones. Outside it refuses 106. A tower that cannot be built
   refuses 902, one that does not settle 107.
 - **Water.** Steam stays steam on every tray, and leaves as water at the condenser. A tower with a tray on which it would condense is refused (106).
 - **Left out.** Heat lost through the wall, entrained liquid, and cracking in the furnace. The condenser always leaves some gas: one so cold that
@@ -1023,15 +1023,16 @@ What it does at two real towers stands under "Checks against operating plants".
 
 `Cuts::new` and `Cuts::up_to` know a crude's boiling curve and its density. Each cut's Watson factor is the crude's own times `WATSON_SHAPE`, the mean ratio of that
 cut in 37 crudes measured in one laboratory (Stratiev et al. 2022), and the volumes add up to the crude's. `Cuts::measured` takes measured densities instead: the
-upper end of each measured cut and its gravity, the last end beyond 600 °C. Inside a measured cut one factor holds.
+upper end of each measured cut and its gravity, the last end beyond the end of the slices, which the caller gives. Inside a measured cut one factor holds.
 
 - **How good.** Foretold from the other crudes, the cuts of a crude miss by 0.011 g/cm³ (root mean square, 28 crudes). One factor for all, as before, misses by
   0.014. The rule for taking the shape over was written on the bead first.
 - **Its step.** The residue was measured as one cut, so the ratio falls from 1.023 to 0.967 at 550 °C. At the crude tower the molar mass stands still there, at 581
   kg/kmol on both sides.
 - **Heat beyond the oils that were measured.** The law for heat was compared with gravities of 0.64 to 1.00. A cut outside gets the heat of the nearer end. The Bureau
-  supports that up to 1.044. Down to 0.62 nobody does; it changes the liquid's heat by 2% and that of its vaporization by 3%.
-- **Refused.** A gravity outside 0.62 to 1.044 or a molar mass above 700 (106), and a list of measured cuts that does not rise, ends too early or holds no number (902).
+  measured that at 1.044 and gives its equation for asphalts in general, 0 to 15 °API, to about 5%. So the limit is 1.076, which is 0 °API. Down to 0.62 nobody
+  supports it; it changes the liquid's heat by 2% and that of its vaporization by 3%.
+- **Refused.** A gravity outside 0.62 to 1.076 or a molar mass above 700 (106), and a list of measured cuts that does not rise, ends too early or holds no number (902).
 
     cargo test --locked -p forl-unitops --test plant_crude_cuts -- --nocapture
     scripts/e2e/rc_33_crude_cuts.sh OUT
@@ -1668,7 +1669,7 @@ The limits:
     proportion to the crude misses by 7.0 and 1.7%.
   - The flue gas held 15.9 and 16.5% water, the law gives 11.6 and 12.4. Its carbon dioxide fits within 0.4 points.
   - The crude's boiling curve was not measured. Crudes of nearly the same density stand in, and from one to another the first day's miss runs from 8.4 to 19.1%.
-  - `Cuts` refuses one of them, Helm, whose heaviest cuts have gravities of 1.045 and 1.051. The test weighs them itself. Without Helm the first day misses by 12.5%.
+  - One of them, Helm, has cuts with gravities of 1.045 and 1.051, and `Cuts` refused it until RC-33.54. Without Helm the first day would miss by 12.5%.
   - The oil had no meter. Its flow follows from the carbon in the stack.
 - The flue gas in Detroit (RC-33.30) is one stack on one day, and the sheet with its fuel is dated a year earlier:
   - The interheater's stack, six days later, was not judged and would have failed by 21%. Its first two waters contradict its own oxygen and carbon dioxide by 3.5 and 4.5 points.

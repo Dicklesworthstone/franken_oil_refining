@@ -42,7 +42,6 @@ MOLECULES = {
     "isopentane": (5, 12, -153700.0), "normal_pentane": (5, 12, -146760.0), "hexanes_and_heavier": (6, 14, -166920.0),
 }
 DAYS = (1, 2)
-HEAVIEST = 1.044  # gravity of a cut that FORL still takes
 # Handwriting that can be read in two ways: day, time, column and the other reading.
 OTHER = ((1, "16:50", "out_east", "646"), (2, "10:00", "out_psig", "34"))
 
@@ -151,7 +150,7 @@ class Day:
         return 1 - self.flue(oil_share).loss(stack, air) - wall
 
     def taken_up(self):
-        """For each crude that stands in: J/kg that it takes up, its shares of vapor before and after, and whether FORL takes all its cuts."""
+        """For each crude that stands in: J/kg that it takes up, and its shares of vapor before and after."""
         out = {}
         for name, crude in cuts.table().items():
             if abs(crude["whole"][0] - self.density()) <= 0.02:
@@ -159,7 +158,7 @@ class Day:
                 gravity = oil.twin() / cuts.WATER
                 molar = 42.965 * np.exp(2.097e-4 * oil.boil - 7.78712 * gravity + 2.08476e-3 * oil.boil * gravity) * oil.boil**1.26007 * gravity**4.98308
                 (cold, light), (hot, boiled) = (heat(oil.mass, molar, oil.boil, gravity, *state) for state in (self.inlet, self.outlet))
-                out[name] = hot - cold, light, boiled, gravity.max() <= HEAVIEST
+                out[name] = hot - cold, light, boiled
         return out
 
 
@@ -193,7 +192,6 @@ def results(d):
         "efficiency": d.efficiency(), "foretold": duty / d.efficiency(), **rivals(d, duty),
         "co2": flue.co2 * 100, "water": flue.water * 100, "stack_minute": d.stack_flow()[1],
         "foretold_lowest_crude": min(up.values()) / d.efficiency(), "foretold_highest_crude": max(up.values()) / d.efficiency(),
-        "foretold_crudes_in_range": middle(up[k] for k in up if crudes[k][3]) / d.efficiency(),
     }
     for name, change in {
         "walls_1": dict(wall=0.01), "walls_4": dict(wall=0.04), "thermocouple": dict(stack=d.mean("stack")), "air_75": dict(air=75), "air_102": dict(air=102),
@@ -219,8 +217,8 @@ def score():
     for day, r in rows.items():
         d, plant = days[day], r["measured"]
         print(f"day {day}: {r['crude'] / 1000:.1f} t/h of crude, {d.inlet[0] - ZERO:.1f} to {d.outlet[0] - ZERO:.1f} °C at {d.outlet[1] / 1000:.0f} kPa")
-        for name, (up, light, boiled, taken) in d.taken_up().items():
-            print(f"  {name:12} {up / 1000:6.1f} kJ/kg, vapor {100 * light:.1f} to {100 * boiled:.1f} wt%{'' if taken else ', too heavy for FORL'}")
+        for name, (up, light, boiled) in d.taken_up().items():
+            print(f"  {name:12} {up / 1000:6.1f} kJ/kg, vapor {100 * light:.1f} to {100 * boiled:.1f} wt%")
         print(f"  measured {plant / 3.6e9:.2f} MW ({r['gas_heat'] / 3.6e9:.2f} gas, {r['oil_heat'] / 3.6e9:.2f} oil: {100 * r['oil_heat'] / plant:.0f}% oil, by the authors {d.g['oil_share_of_heat']:.0f}%)")
         print(f"  taken up {r['taken_up'] / 3.6e9:.2f} MW, efficiency {100 * r['efficiency']:.2f}% of the higher heating value")
         for name in r:

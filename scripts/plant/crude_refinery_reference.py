@@ -66,7 +66,7 @@ class Tower:
         cuts = leona.leona()
         self.tower, mass = leona.solved(cuts)
         w = self.tower
-        self.parts = leona.lumps(cuts, np.append(w.edges[:-1], leona.END))
+        self.parts = leona.lumps(cuts, np.append(w.edges[:-1], cuts[-1]["high"]))
         self.cuts = {f"cut_{i}": cut for i, cut in enumerate(cuts) if i > 3}
         hundredth = w.g["crude"] * 1000 / 24 / 100
         leaves = {"gas": w.v[0] * w.molar, "residue": w.l[crude_tower.TRAYS] * w.molar} | {k: w.product(k, w.l, w.split) for k in w.flows}
@@ -271,11 +271,8 @@ class Bed:
 
     @staticmethod
     def elements(cut):
-        sulfur, nitrogen = cut["sulfur"], cut.get("nitrogen", 0.0) / 1e4
-        rest = 100 - sulfur - nitrogen
-        # The assay prints no carbon to hydrogen for its last cut: National Bureau of Standards, Miscellaneous Publication 97 (1929).
-        hydrogen = rest / (1 + cut["carbon_to_hydrogen"]) if "carbon_to_hydrogen" in cut else 26 - 15 * cut["specific_gravity"]
-        return rest - hydrogen, hydrogen, sulfur, nitrogen
+        hydrogen, sulfur, nitrogen, *_ = cut["held"]
+        return 100 - hydrogen - sulfur - nitrogen, hydrogen, sulfur, nitrogen
 
 
 def sulfide():
