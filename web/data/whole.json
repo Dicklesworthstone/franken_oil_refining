@@ -294,7 +294,7 @@
   {
    "id": "COKER.1",
    "from": "COKER",
-   "to": "",
+   "to": "GASPLANT",
    "weight": 17426249,
    "C": 12599930,
    "H": 3156826,
@@ -324,7 +324,7 @@
   {
    "id": "CRACKER.0",
    "from": "CRACKER",
-   "to": "",
+   "to": "GASPLANT",
    "weight": 63487414,
    "C": 51165441,
    "H": 10874071,
@@ -334,7 +334,7 @@
   {
    "id": "CRACKER.1",
    "from": "CRACKER",
-   "to": "",
+   "to": "GASPLANT",
    "weight": 99385049,
    "C": 87927531,
    "H": 11295296,
@@ -344,7 +344,7 @@
   {
    "id": "CRACKER.2",
    "from": "CRACKER",
-   "to": "",
+   "to": "GASPLANT",
    "weight": 46124410,
    "C": 40686718,
    "H": 3676086,
@@ -380,6 +380,46 @@
    "H": 0,
    "S": 0,
    "metals": 1693
+  },
+  {
+   "id": "GASPLANT.0",
+   "from": "GASPLANT",
+   "to": "",
+   "weight": 22085356,
+   "C": 15849789,
+   "H": 4782629,
+   "S": 1452936,
+   "metals": 0
+  },
+  {
+   "id": "GASPLANT.1",
+   "from": "GASPLANT",
+   "to": "",
+   "weight": 58765088,
+   "C": 48015367,
+   "H": 9079506,
+   "S": 1670215,
+   "metals": 0
+  },
+  {
+   "id": "GASPLANT.2",
+   "from": "GASPLANT",
+   "to": "",
+   "weight": 99460948,
+   "C": 87838930,
+   "H": 11465069,
+   "S": 156950,
+   "metals": 0
+  },
+  {
+   "id": "GASPLANT.3",
+   "from": "GASPLANT",
+   "to": "",
+   "weight": 46111731,
+   "C": 40675534,
+   "H": 3675076,
+   "S": 1754138,
+   "metals": 0
   },
   {
    "id": "NAPHTHA.0",

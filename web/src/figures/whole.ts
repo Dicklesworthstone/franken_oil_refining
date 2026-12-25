@@ -1,6 +1,6 @@
 /**
  * The whole refinery on one sheet: every stream of FORL's network from the crude to the last product, as wide as what
- * it carries. The network's units are drawn as nine plants, and a stream inside one of them is not drawn.
+ * it carries. The network's units are drawn as ten plants, and a stream inside one of them is not drawn.
  */
 import type { Figure } from "../figure";
 import { html } from "../format";
@@ -32,6 +32,7 @@ export const plants: Plant[] = [
   { id: "vacuum", name: ["Vacuum", "tower"], holds: ["VACUUM", "GASOILS"], does: "Boils the tar again at a fiftieth of the air’s pressure or less, where it gives up oil without breaking apart." },
   { id: "cracker", name: ["Catalytic", "cracker"], holds: ["CRACKER"], does: "Breaks heavy oil into gasoline and gas on hot catalyst, then burns the coke off the catalyst to heat the next round." },
   { id: "coker", name: ["Coker"], holds: ["COKER"], does: "Cooks what is left of the barrel until it falls apart into gas, liquids and solid coke." },
+  { id: "gasplant", name: ["Gas", "plant"], holds: ["GASPLANT"], does: "Washes the gas of the cracker and the coker with oil, then boils the oil, until all of it has parted into dry gas, LPG and gasoline." },
   { id: "reformer", name: ["Reformer"], holds: ["NAPHTHA", "REFORMER", "REFSEP", "REFSPLIT", "RECONTACT1", "RECONTACT2", "REFOIL"], does: "Four beds of platinum catalyst turn naphtha into high-octane gasoline. Hydrogen comes off, and most of its gas goes around again." },
   { id: "columns", name: ["Reformate", "columns"], holds: ["STABILIZER", "SPLITTER"], does: "Two columns take the propane and butane out of the reformer’s oil, then split it into a light and a heavy half." },
   { id: "hydrogen", name: ["Hydrogen", "plant"], holds: ["SMR", "SHIFT", "KNOCKOUT", "PURIFIER", "FURNACE", "PSA", "HEADER"], does: "Makes hydrogen from natural gas and steam, and cleans what the reformer sends over." },
@@ -66,8 +67,8 @@ const names: Record<string, [name: string, kind: string]> = {
   "VACUUM.5": ["water", "steam"],
   "GASOILS.0": ["Gas oil", "gasoil"],
   "CRACKER.0": ["Cracker gas", "gas"],
-  "CRACKER.1": ["Cracked gasoline", "naphtha"],
-  "CRACKER.2": ["Cycle oils", "gasoil"],
+  "CRACKER.1": ["Raw gasoline", "naphtha"],
+  "CRACKER.2": ["Raw cycle oils", "gasoil"],
   "CRACKER.3": ["Cracker flue gas", "stack"],
   "CRACKER.4": ["water", "steam"],
   "CRACKER.5": ["Metals on catalyst", "residue"],
@@ -75,6 +76,10 @@ const names: Record<string, [name: string, kind: string]> = {
   "COKER.1": ["Coker gas", "gas"],
   "COKER.2": ["Coker naphtha", "naphtha"],
   "COKER.3": ["Coker gas oil", "gasoil"],
+  "GASPLANT.0": ["Dry gas", "gas"],
+  "GASPLANT.1": ["Cracked LPG", "gas"],
+  "GASPLANT.2": ["Cracked gasoline", "naphtha"],
+  "GASPLANT.3": ["Cycle oils", "gasoil"],
   "REFOIL.0": ["Reformate", "naphtha"],
   "RECONTACT2.1": ["Hydrogen-rich gas", "hydro"],
   "STABILIZER.1": ["LPG", "gas"],
@@ -134,8 +139,9 @@ const TALL = 400;
 const COLUMNS = [0, 112, 290, 512, 734, 914, 1066];
 const LAST = COLUMNS.length - 1;
 /** What passes under the reformer's side of the sheet on its way to the right. */
-const CRACKED = ["CRACKER.1", "CRACKER.0", "CRACKER.2", "CRACKER.3", "CRACKER.5"];
-const COKED = ["COKER.2", "COKER.1", "COKER.3", "COKER.0"];
+const BURNED = ["CRACKER.3", "CRACKER.5"];
+const CRACKED = ["GASPLANT.2", "GASPLANT.1", "GASPLANT.0", "GASPLANT.3"];
+const COKED = ["COKER.2", "COKER.3", "COKER.0"];
 const DIESELS = ["TOWER.3", "TOWER.4", "TOWER.5"];
 const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "SPLITTER.1", "SPLITTER.0", "STABILIZER.2", "HEADER.1", "PSA.1", "FURNACE.0", "KNOCKOUT.0", "TOWER.2"];
 /** From top to bottom. What isn't a plant is a stream that passes this column. */
@@ -144,9 +150,9 @@ const ORDER: string[][] = [
   ["tower"],
   ["splitter", "TOWER.2", ...DIESELS, "vacuum"],
   ["DEHEXANIZER.1", "reformer", "TOWER.2", ...DIESELS, "cracker", "coker"],
-  ["DEHEXANIZER.1", "columns", "hydrogen", "TOWER.2", ...DIESELS, ...CRACKED, ...COKED],
-  [...REFORMED, "treater", ...CRACKED, ...COKED],
-  [...REFORMED, "HTSEP.0", "REGENERATOR.1", ...CRACKED, ...COKED],
+  ["DEHEXANIZER.1", "columns", "hydrogen", "TOWER.2", ...DIESELS, ...BURNED, "gasplant", ...COKED],
+  [...REFORMED, "treater", ...BURNED, ...CRACKED, ...COKED],
+  [...REFORMED, "HTSEP.0", "REGENERATOR.1", ...BURNED, ...CRACKED, ...COKED],
 ];
 const column = (id: string) => ORDER.findIndex((c) => c.includes(id));
 
@@ -326,7 +332,7 @@ const fig: Figure<S, Whole> = {
     const word = follows.find(([v]) => v === s.follow)![2];
     const out = crossing(all, "", "to", s.follow);
     const get = (id: string) => heavy(all.find((l) => l.id === id)!.stream.weight);
-    if (s.follow === "weight") return `<em class="g">${get("feed.crude")}</em> of crude an hour becomes ${get("HTSEP.0")} of clean diesel, ${get("CRACKER.1")} of cracked gasoline and ${get("TOWER.2")} of kerosene.`;
+    if (s.follow === "weight") return `<em class="g">${get("feed.crude")}</em> of crude an hour becomes ${get("HTSEP.0")} of clean diesel, ${get("GASPLANT.2")} of cracked gasoline and ${get("TOWER.2")} of kerosene.`;
     const first = out[0]!;
     return `<em class="g">${heavy(sum(out, s.follow))}</em> of ${word} an hour. The biggest share, ${heavy(first.stream[s.follow])}, leaves in the ${html(first.name.toLowerCase())}.`;
   },
