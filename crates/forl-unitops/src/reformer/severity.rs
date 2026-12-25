@@ -2,8 +2,9 @@
 //!
 //! The curves give reformate, light ends, hydrogen, coke and inlet temperature for a target octane of 95 to 104 and a feed
 //! index `N + 2A`. Their coefficients were chosen inside the ranges of `planning/research/R6_refining_methods_sota.md` §4.4.
-//! No plant or publication sets them. Carbon and hydrogen close exactly in whole micromoles, and coke stays on the catalyst as
-//! a holdup. [`super::train`] computes the reactors from published kinetics.
+//! No plant or publication sets them. The hydrogen reported in cubic feet per barrel is the hydrogen that the card makes;
+//! pressure moves its light gas and its coke but not its hydrogen. Carbon and hydrogen close exactly in whole micromoles, and
+//! coke stays on the catalyst as a holdup. [`super::train`] computes the reactors from published kinetics.
 
 use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
@@ -23,6 +24,13 @@ pub const REFORMER_REGEN_SOURCE_CLASS: &str = "SourceClass::ReformerRegen";
 /// mole that leaves a unit varies. Two plants' own analyses give 64 at 11 bar and 72 to 88 at 27 bar
 /// (`tests/plant_reformer.rs`). numbers: published (Smith 1959, in Varela 1971, p. 17: 91,500 Btu/lb-mol over three)
 pub const REACTION_HEAT_KJ_PER_MOL_H2: f64 = 71.0;
+
+/// A mole of an ideal gas at 60 °F and one atmosphere, in cubic feet. numbers: exact (8.314462618 J/(mol K), 288.7056 K, 101,325 Pa, 0.3048 m)
+const SCF_PER_MOL: f64 = 8.314_462_618 * (519.67 / 1.8) / 101_325.0 / (0.3048 * 0.3048 * 0.3048);
+/// numbers: published (IUPAC's conventional atomic weights)
+const CARBON_G_MOL: f64 = 12.011;
+/// numbers: published (IUPAC's conventional atomic weights)
+const HYDROGEN_G_MOL: f64 = 1.008;
 
 /// Reformer regeneration mode (§17.8).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -198,6 +206,7 @@ pub struct ReformerStepOutput {
     pub wait_k: f64,
     pub c5_plus_mass_frac: f64,
     pub lpg_gas_mass_frac: f64,
+    /// [`Self::h2_make_umol_h2`] as a gas at 60 °F and one atmosphere, for each barrel of feed.
     pub h2_scf_per_bbl: f64,
     pub coke_mass_frac_of_feed: f64,
     /// Endothermic furnace reaction duty (kW) from the hydrogen made.
@@ -321,16 +330,24 @@ impl ReformerL1Card {
             });
         }
 
-        // Pressure penalty: lower pressure favours aromatics & H2, higher pressure increases hydrocracking. numbers: invented
+        // Hydrogen made, in whole micromoles: a share of the hydrogen in the feed. numbers: invented
+        let h2_frac_of_h = (0.12 + 0.11 * s + 0.05 * (n2a - 0.55)).clamp(0.08, 0.30);
+        let raw_h2_atoms = ((input.feed_h_umol as f64) * h2_frac_of_h).round() as i128;
+        let h2_make_umol_h2 = (raw_h2_atoms / 2).max(1);
+        let h2_atoms = 2 * h2_make_umol_h2;
+        // The other two hydrogen figures are the same amount in other units.
+        let feed_bbl = input.feed_bbl_per_day * input.step_seconds / 86_400.0; // numbers: exact (seconds in a day)
+        let h2_scf_per_bbl = h2_make_umol_h2 as f64 * 1e-6 * SCF_PER_MOL / feed_bbl;
+        let h2_mass_frac = HYDROGEN_G_MOL * h2_atoms as f64
+            / (CARBON_G_MOL * input.feed_c_umol as f64 + HYDROGEN_G_MOL * input.feed_h_umol as f64);
+
+        // Higher pressure makes more light gas and less coke. numbers: invented
         let p_norm = ((input.pressure_bar - 5.0) / 30.0).clamp(0.0, 1.0);
-        // Monotone curves, chosen to stay inside H2 800-1700 scf/bbl and C5+ 78-89 wt%. numbers: invented
-        let h2_scf_per_bbl =
-            (900.0 + 480.0 * s + 340.0 * (n2a - 0.35) - 140.0 * p_norm).clamp(800.0, 1_700.0);
+        // Monotone curves, chosen to stay inside C5+ 78-89 wt%. numbers: invented
         let coke_mass_frac = (0.00025 + 0.00075 * s) * (1.0 + 0.25 * (1.0 - p_norm)); // numbers: invented
         // numbers: invented
         let lpg_gas_mass_frac =
             (0.075 + 0.075 * s + 0.035 * p_norm - 0.04 * (n2a - 0.55)).clamp(0.04, 0.22);
-        let h2_mass_frac = (h2_scf_per_bbl / 1_200.0 * 0.025).clamp(0.015, 0.042); // numbers: invented
         let c5_plus_mass_frac = (1.0 - lpg_gas_mass_frac - h2_mass_frac - coke_mass_frac).max(0.65); // numbers: invented
 
         // Exact integer carbon apportionment across reformate, LPG/gas, and catalyst coke holdup (INV-PS-05).
@@ -381,15 +398,10 @@ impl ReformerL1Card {
         // Exact integer hydrogen balance:
         // - Catalyst coke holdup has atomic H/C ~ 0.50 (graphitic coke)
         // - LPG/dry gas (~C3H8) has atomic H/C ~ 2.65
-        // - H2 make is exact whole µmol H2 (2 H atoms each) proportional to h2_scf_per_bbl
+        // - H2 make is exact whole µmol H2 (2 H atoms each), worked out above
         // - Reformate receives exact remaining H atoms (aromatic-rich H/C ~ 1.3-1.6).
         let coke_h = (coke_c / 2).min(input.feed_h_umol / 20);
         let target_lpg_h = ((lpg_c as f64) * 2.65).round() as i128; // numbers: invented
-        // Target H2 make in µmol H atoms (~12-26% of feed H atoms liberated as molecular H2).
-        let h2_frac_of_h = (0.12 + 0.11 * s + 0.05 * (n2a - 0.55)).clamp(0.08, 0.30); // numbers: invented
-        let raw_h2_atoms = ((input.feed_h_umol as f64) * h2_frac_of_h).round() as i128;
-        let h2_make_umol_h2 = (raw_h2_atoms / 2).max(1);
-        let h2_atoms = 2 * h2_make_umol_h2;
         let max_lpg_h = (input.feed_h_umol - coke_h - h2_atoms).max(0);
         let lpg_h = target_lpg_h.min(max_lpg_h / 2);
         let ref_h = input.feed_h_umol - coke_h - h2_atoms - lpg_h;

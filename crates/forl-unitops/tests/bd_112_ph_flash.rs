@@ -599,6 +599,8 @@ fn a_phase_that_the_card_does_not_have_is_refused() {
     )
     .unwrap();
     let error = f.ph(conditions(total(0))).unwrap_err();
+    // The search for a temperature passes on the code of what refused below it.
+    assert_eq!(error.refusal_code(), Some(106));
     let PhFlashError::Thermal(ThermalFlashError::Caloric(cause)) = error else {
         panic!("the vapor got an enthalpy from somewhere");
     };

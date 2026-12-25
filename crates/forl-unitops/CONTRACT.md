@@ -120,7 +120,8 @@ known exact rational products at the binary64 and i128 boundaries.
 independent material/energy audits and planted ledger violations, actual
 inlet temperatures and carries, correction limits, simultaneous utilities and
 mandatory-cooling subdivision regressions. `tests/plant_cracker.rs` compares the riser with SciPy and with a plant, and closes
-the first law over the regenerator with absolute enthalpies.
+the first law over the regenerator with absolute enthalpies. `tests/refusal_codes.rs` holds that a regenerator outside its
+box refuses with 106, and that a flash and all that run one pass on the code of what refused below them.
 
     cargo test --locked -p forl-unitops fcc::
     cargo test --locked -p forl-unitops --test bd_113_fcc --test bd_058_c0_chain --test plant_cracker

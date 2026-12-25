@@ -139,10 +139,10 @@ fn a_card_out_of_order_or_empty_is_refused_on_load() {
 fn rejects_a_negative_or_unrepresentable_output_without_touching_feed() {
     let matrix = StoichMatrix::admit(card(), smr(), vec![reaction(1, &[-1, -1, 1, 0, 3])]).unwrap();
     let input = feed(&[0, 20, 0, 0, 0]);
-    assert_eq!(
-        matrix.apply(&input, &[(1, ReactionExtent(1))]),
-        Err(ReactionError::NegativeInventory(ComponentIx(0)))
-    );
+    let error = matrix.apply(&input, &[(1, ReactionExtent(1))]).unwrap_err();
+    assert_eq!(error, ReactionError::NegativeInventory(ComponentIx(0)));
+    assert_eq!(error.refusal_code(), Some(105));
+    assert_eq!(error.subcase(), Some("extent_drives_species_negative"));
     let input = feed(&[1, 20, 0, 0, i64::MAX]);
     assert_eq!(
         matrix.apply(&input, &[(1, ReactionExtent(1))]),

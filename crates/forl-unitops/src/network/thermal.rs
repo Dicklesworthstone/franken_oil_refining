@@ -79,24 +79,6 @@ pub enum ThermalKernelError {
     Ph(PhFlashError),
 }
 
-fn thermal_code(error: &ThermalFlashError) -> Option<u16> {
-    use ThermalFlashError::*;
-    match error {
-        Material(MaterialFlashError::Equilibrium(error)) => error.refusal_code(),
-        Material(MaterialFlashError::Inventory(InventoryError::Overflow))
-        | Material(MaterialFlashError::Route(CutError::Inventory(InventoryError::Overflow)))
-        | Material(MaterialFlashError::Route(CutError::Split(
-            SplitError::Apportionment(_) | SplitError::Overflow | SplitError::InvalidAllocation,
-        )))
-        | Enthalpy(EnthalpyError::Overflow)
-        | HeatOverflow => Some(102),
-        Caloric(error) => error.refusal_code(),
-        Enthalpy(EnthalpyError::Reference(_)) | Reference(_) => Some(924),
-        Energy(error) => error.refusal_code(),
-        _ => None,
-    }
-}
-
 fn thermal_owner(error: &ThermalFlashError) -> &'static str {
     use ThermalFlashError::*;
     match error {
@@ -123,11 +105,8 @@ impl ThermalKernelError {
             Self::EnergyOnEmptyInlet(_) => Some(106),
             Self::Reference(_) | Self::Enthalpy(EnthalpyError::Reference(_)) => Some(924),
             Self::Enthalpy(EnthalpyError::Overflow) => Some(102),
-            Self::Thermal(error) => thermal_code(error),
-            Self::Ph(error) => error.refusal_code().or_else(|| match error {
-                PhFlashError::Thermal(error) => thermal_code(error),
-                _ => None,
-            }),
+            Self::Thermal(error) => error.refusal_code(),
+            Self::Ph(error) => error.refusal_code(),
         }
     }
 

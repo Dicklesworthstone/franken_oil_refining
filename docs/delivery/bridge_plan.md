@@ -577,6 +577,8 @@ are estimates, not measurements.
   and floods Whitegate's at four fifths of what it carried. With the load of the tower on Leona crude it comes within 9 in 100 of all three, which was seen only afterwards.
   A copy of the three finds each from the other two within 5 in 100, so the day file has the copy's: 5.9 m wide and 40 m tall, level 1. Most answers were known before the rule was written, and the rule says so.
   Next: a tower whose owner prints its width together with its crude, so that the right load is known before the answer.
+  RC-33.65 mends what a second reader found: refusals that lost their code on the way up (a cracker outside its card's box, a flash inside a search for a temperature, a molecule's extent below nothing), and a severity card that
+  reported one amount of hydrogen and made another. No number of the refinery comes from that card.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

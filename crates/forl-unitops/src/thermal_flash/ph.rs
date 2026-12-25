@@ -89,7 +89,12 @@ impl PhFlashError {
             Self::OutsideBracket { .. } => Some(923),
             Self::Reference(_) => Some(EnergyReferenceMismatch::CODE),
             Self::IterationBudget => Some(107),
-            _ => None,
+            Self::Thermal(error) => error.refusal_code(),
+            Self::InvalidConditions
+            | Self::NonMonotoneEnthalpy
+            | Self::NonMonotoneSaturation
+            | Self::TemperatureResolutionLimit
+            | Self::EnergyResolutionLimit { .. } => None,
         }
     }
 }

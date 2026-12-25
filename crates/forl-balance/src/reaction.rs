@@ -44,6 +44,7 @@ impl ReactionError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::NonConserving { .. } => Some(102),
+            Self::NegativeInventory(_) => Some(105),
             Self::LayoutBinding(error) => error.refusal_code(),
             _ => None,
         }
@@ -52,6 +53,7 @@ impl ReactionError {
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
             Self::NonConserving { .. } => Some("reaction_matrix_not_conserving"),
+            Self::NegativeInventory(_) => Some("extent_drives_species_negative"),
             Self::LayoutBinding(error) => error.subcase(),
             _ => None,
         }

@@ -193,12 +193,26 @@ fn a_burn_outside_the_oxygen_and_co_box_is_never_solved() {
         full(0.05, 0.02),
         partial(0.05),
         partial(1.51),
+    ] {
+        let error = solve(mode).unwrap_err();
+        assert!(
+            matches!(error, FccError::OutsideBox { .. }),
+            "{mode:?}: {error}"
+        );
+        assert_eq!(error.refusal_code(), Some(106));
+        assert_eq!(error.raised_by(), "forl-unitops");
+    }
+    // No number is no place outside the box but a mistake of the caller.
+    for mode in [
         partial(f64::NAN),
+        full(f64::INFINITY, 0.02),
+        full(0.005, f64::NAN),
     ] {
         let error = solve(mode).unwrap_err();
         assert!(
             matches!(error, FccError::InvalidCard { .. }),
             "{mode:?}: {error}"
         );
+        assert_eq!(error.refusal_code(), None);
     }
 }

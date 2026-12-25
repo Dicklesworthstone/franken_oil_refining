@@ -91,19 +91,23 @@ impl RegeneratorMode {
                 co_to_co2_ratio,
                 excess_o2_frac,
             } => {
-                if !co_to_co2_ratio.is_finite()
-                    || !(0.0001..=0.02).contains(&co_to_co2_ratio)
-                    || !excess_o2_frac.is_finite()
+                if !co_to_co2_ratio.is_finite() || !excess_o2_frac.is_finite() {
+                    return Err(NO_NUMBER);
+                }
+                if !(0.0001..=0.02).contains(&co_to_co2_ratio)
                     || !(0.01..=0.05).contains(&excess_o2_frac)
                 {
-                    return Err(FccError::InvalidCard {
+                    return Err(FccError::OutsideBox {
                         detail: "FullBurn requires CO/CO2 in [0.0001, 0.02] and excess O2 in [0.01, 0.05]",
                     });
                 }
             }
             Self::PartialBurn { co_to_co2_ratio } => {
-                if !co_to_co2_ratio.is_finite() || !(0.1..=1.5).contains(&co_to_co2_ratio) {
-                    return Err(FccError::InvalidCard {
+                if !co_to_co2_ratio.is_finite() {
+                    return Err(NO_NUMBER);
+                }
+                if !(0.1..=1.5).contains(&co_to_co2_ratio) {
+                    return Err(FccError::OutsideBox {
                         detail: "PartialBurn requires CO/CO2 in [0.1, 1.5]",
                     });
                 }
@@ -212,7 +216,12 @@ pub struct FccStepInput {
 /// Errors raised by `FccL1Card::solve`.
 #[derive(Debug, PartialEq, Eq)]
 pub enum FccError {
+    /// A number of the card or of the step that no plant can have. The caller's mistake, so it has no code.
     InvalidCard {
+        detail: &'static str,
+    },
+    /// FORL-REF-106 (`forl-unitops`): the regenerator burns outside the CO/CO2 and O2 for which the card speaks.
+    OutsideBox {
         detail: &'static str,
     },
     /// FORL-REF-110 (`forl-unitops`): ROT or regenerator dense-bed temperature outside IOW.
@@ -244,6 +253,10 @@ pub enum FccError {
     Inventory(InventoryError),
 }
 
+const NO_NUMBER: FccError = FccError::InvalidCard {
+    detail: "CO/CO2 and excess O2 must be finite",
+};
+
 impl FccError {
     /// Unit-owned refusals and unchanged upstream arithmetic refusal codes.
     #[must_use]
@@ -253,10 +266,10 @@ impl FccError {
             Self::CapacityExceeded { .. } => Some(111),
             Self::MaterialInfeasible { .. } | Self::HeatInfeasible { .. } => Some(108),
             Self::HeatBalanceUnconverged | Self::RiserUnresolved => Some(107),
-            Self::GasData { .. } => Some(106),
+            Self::GasData { .. } | Self::OutsideBox { .. } => Some(106),
             Self::Apportionment(_) => Some(ApportionmentError::CODE),
             Self::Inventory(InventoryError::Overflow) => Some(102),
-            _ => None,
+            Self::InvalidCard { .. } | Self::Inventory(_) => None,
         }
     }
 
@@ -279,8 +292,12 @@ impl fmt::Display for FccError {
             Self::MaterialInfeasible { detail } => write!(f, "FORL-REF-108: {detail}"),
             Self::HeatInfeasible { detail } => write!(f, "FORL-REF-108: {detail}"),
             Self::GasData { detail } => write!(f, "FORL-REF-106: {detail}"),
+            Self::OutsideBox { detail } => write!(f, "FORL-REF-106: {detail}"),
             Self::HeatBalanceUnconverged => {
-                write!(f, "coupled FCC heat-coke balance did not converge")
+                write!(
+                    f,
+                    "FORL-REF-107: the balance of heat and coke did not converge"
+                )
             }
             Self::RiserUnresolved => {
                 write!(f, "FORL-REF-107: the riser reacts too fast for its steps")

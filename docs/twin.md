@@ -1867,6 +1867,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 | Hydrogen, sulfur and nitrogen in the coke, 0.55, 0.45 and 0.60, in `CokeCompositionCard` | Replaced on 2026-12-24 by published averages, 0.435, 0.307 and 0.342 (RC-33.56). The older three had no source |
 | The coker's decoking methane, `subpart_y_decoking_ch4_tonnes` | Removed on 2026-12-22. It was the equation that the EPA withdrew at the end of 2018, under the numbers of the present ones. `coker::decoking` holds the equations in force, about 18 times more methane for a 26 by 90 ft drum (`evidence/RC-33.1/NOTES.md`) |
 | `ReformerCard`, `SmrCard`, the hydrotreater's one-temperature kernel, `AmineCard` and `AmineRegeneratorCard` in a network | Superseded on 2026-12-22 by `network::published`. The older kernels stay, because some 20 tests and examples check the network's bookkeeping with them. Their constants come from the caller and describe no plant (level 0) |
+| Two invented formulas for one amount of hydrogen in the severity card (`reformer::severity`) | One of them removed on 2026-12-25 (RC-33.65). The card reported cubic feet of hydrogen per barrel from a formula with pressure in it and made its hydrogen by another without. It now reports what it makes. The element balances closed before and after |
 | The reformer module `reformer_smith` | Split on 2026-12-22 into `reformer::severity` and `reformer::train`. Its solver is gone. It read a heat of 71,000 J per mole of hydrogen as 71,000 Btu per pound-mole of naphthene, 22% too small, used one hydrogen for every cracking step, and kept one temperature. Its other heat, 105 kJ per mole of hydrogen, had no source |
 | The sour water stripper's supplied removal curve, `SwsCard`, as FORL's only model of that unit | Superseded on 2026-12-22 by `sws::equilibrium` and `sws::column`. The card stays for callers with their own data |
 | The crude column as one fractionation index per draw (`cdu`, `network::cdu`), as FORL's only model of that unit | Superseded on 2026-12-22 by `crude::cuts` and `crude::tower` for what a tower does. The older kernel stays, because it books salts, chlorine and traces in whole numbers and the networks run on it. Its splits come from the caller |
@@ -1881,12 +1882,12 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-24 the unit models held 452 published numbers, 88 fitted (46 of
-them the shape of the cuts' densities from 37 crudes) and 88 invented:
+tolerances). `--list invented` prints the places. On 2026-12-25 the unit models held 454 published numbers, 88 fitted (46 of
+them the shape of the cuts' densities from 37 crudes) and 77 invented:
 
 | Where | Invented | What they are |
 |---|---|---|
-| `reformer/severity.rs` | 48 | Nearly the whole severity card: how octane, hydrogen, coke and light gas follow the target. `reformer::train` is the published model beside it |
+| `reformer/severity.rs` | 37 | Nearly the whole severity card: how octane, hydrogen, coke and light gas follow the target. `reformer::train` is the published model beside it |
 | `coker.rs` | 16 | The carbon and hydrogen in the oils and the gas, how the gas splits, the drums' availability, and the cards' limits. The yields themselves are published |
 | `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
 | `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs`, `heater/flue.rs` | 9 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |

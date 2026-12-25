@@ -1,12 +1,16 @@
 //! Couple the material flash to characterized phase enthalpies (§16.4, §55.3).
 //! Energy is evaluated on the actual integer product inventories, including
 //! explicit bypass stock and free traces, after the molar equilibrium solve.
+use crate::cdu::CutError;
 use crate::separation::{
     FlashBinding, FlashConditions, MaterialFlash, MaterialFlashError, PhaseOutlet, flash_inventory,
 };
 use forl_balance::energy::{EnergyCard, EnergyError, EnergyReceipt, EnergyStep, audit_energy};
 use forl_stream::energy::{EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort};
-use forl_stream::{AtomicWeights, ComponentIx, ComponentLayout, StreamInventory, TraceAccount};
+use forl_stream::{
+    AtomicWeights, ComponentIx, ComponentLayout, InventoryError, SplitError, StreamInventory,
+    TraceAccount,
+};
 use forl_thermo_bridge::caloric::{CaloricError, CaloricEvaluation, CaloricPackage, CaloricPhase};
 use forl_thermo_bridge::{EnthalpyError, TotalEnthalpy};
 use std::collections::BTreeMap;
@@ -19,6 +23,32 @@ pub enum ThermalFlashError {
     Reference(EnergyReferenceMismatch),
     Energy(EnergyError),
     HeatOverflow,
+}
+
+impl ThermalFlashError {
+    /// The code of whatever refused below, unchanged.
+    pub fn refusal_code(&self) -> Option<u16> {
+        match self {
+            Self::Material(MaterialFlashError::Equilibrium(error)) => error.refusal_code(),
+            Self::Material(
+                MaterialFlashError::Inventory(InventoryError::Overflow)
+                | MaterialFlashError::Route(
+                    CutError::Inventory(InventoryError::Overflow)
+                    | CutError::Split(
+                        SplitError::Apportionment(_)
+                        | SplitError::Overflow
+                        | SplitError::InvalidAllocation,
+                    ),
+                ),
+            )
+            | Self::Enthalpy(EnthalpyError::Overflow)
+            | Self::HeatOverflow => Some(102),
+            Self::Caloric(error) => error.refusal_code(),
+            Self::Enthalpy(EnthalpyError::Reference(_)) | Self::Reference(_) => Some(924),
+            Self::Energy(error) => error.refusal_code(),
+            Self::Material(_) => None,
+        }
+    }
 }
 
 #[derive(Debug)]

@@ -3155,6 +3155,8 @@ comparison was written before the numbers were read, and most of the newer forec
   The law behind it was held against printed trains in Suez and South Africa and missed the crude's last temperature by 88 and 19 K, so it is level 1.
 - **The crude tower has a size (RC-33.64).** The day file gives it 5.9 m of width, 40 m of height and 0.61 m between trays, copied from three towers whose builders or owners print theirs (level 1).
   A flooding law was tried first. As its rule was written it missed the real towers by a sixth to a quarter.
+- **Refusals keep their code (RC-33.65).** A cracker asked to burn outside its card's CO/CO2 or O2 range now refuses with 106 instead of calling the card faulty. A flash inside a search for a temperature passes on the code of
+  what refused below it, and an extent that would leave less than nothing says 105 for molecules as for lumps. The reformer's severity card reports the hydrogen that it makes, where a second formula contradicted it.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)
