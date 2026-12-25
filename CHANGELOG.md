@@ -3251,6 +3251,22 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **The contract lists the fields of every frame.** The first reader who wrote the frames a second time had to look into the tests for them. All 26 golden frames came out
   equal in that second writing, in Python (`evidence/BD-045/second_reader/`).
 
+## 65) Nothing depends on the signer, and a person sees what they sign (BD-083)
+
+- **`xtask check-deps` has the rule that the signer's bead relied on.** Whoever names `forl-signer` as a normal or build dependency is a finding (`INV-SEC-01/signer`): renamed,
+  optional, behind a feature or for one platform. All features are on for this, so it sees a helper crate that only a feature brings in.
+- **The person at the terminal sees all that will be signed before the challenge:** kind, id, role, scope, class, subject, both times as dates and the signing key. Before, they saw a role.
+  The signing function takes only what was shown and confirmed, and no other key than the one that was shown.
+- **What may be signed is one check,** and reading an artifact makes the same one: each kind has its own fields and its longest life, texts are plain, and nothing is durable. An artifact of a
+  stranger's key that said `Durable` had verified.
+- **The authority log is written before the files,** so no artifact exists that a given log does not know of. If a file then cannot be written, the log says that too.
+- **Nothing that is there is written over,** be it a key or anything else, and two flags cannot name one file.
+- **The signer says no to what it does not understand.** Each command has its own flags. An unknown one, one that stands twice or a missing time ends with exit 2 before anybody is asked
+  for anything. Before, a key without `--issued` was signed with a made-up time.
+- **Its receipt covers what was asked for:** its digest is that of the operation and of all the flags that say what is wanted, and the inputs name the signing key.
+- Of 195 one-line faults planted in the signer, its tests had missed 81; now they miss none that changes what it does. `scripts/e2e/bd_083_signer_custody.sh` does what the bead lists; it
+  had reported steps that it never ran. The other session read the repaired draft and found eight more holes, which are mended here.
+
 ---
 
 ## Representative commits

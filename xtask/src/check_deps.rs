@@ -33,7 +33,10 @@
 //!    `crates/` folder, or else the crate directory's parent;
 //! 5. FE-17: a non-suite crate that a production manifest names without an `[[allow]]` row (`FE-17/unadmitted`), with
 //!    a version other than the row's pin (`FE-17/pin-mismatch`), or an allow-list row whose reason is empty
-//!    (`FE-17/empty-reason`).
+//!    (`FE-17/empty-reason`);
+//! 6. INV-SEC-01 (BD-083): a package that names `forl-signer` as a normal or build dependency (`INV-SEC-01/signer`), on
+//!    any platform and behind any feature. This is read from the manifests of the closure with all features on: the
+//!    resolved graph leaves out what the default features leave out, and gives no kind to a dependency without a library.
 //!
 //! Every finding carries its closure, target, crate, version, source and inverted path: the crate first, then each
 //! importer up to the production member, as `cargo tree -i` prints it.
@@ -52,6 +55,9 @@ use syn::visit::Visit;
 
 /// The crates L-5 keeps out of direct dependencies and public APIs.
 pub const TIME_CRATES: [&str; 2] = ["chrono", "time"];
+
+/// The crate that holds signing keys. It is a program of its own, and nothing may depend on it (INV-SEC-01, INV-WAR-7).
+pub const SIGNER: &str = "forl-signer";
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Policy and allow-list
@@ -335,6 +341,8 @@ pub struct Pkg {
     pub source: String,
     pub dir: PathBuf,
     pub member: bool,
+    /// Its manifest names `forl-signer` as a normal or build dependency.
+    pub names_signer: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -417,6 +425,7 @@ pub fn graph_from_metadata(meta: &Value, root: &Path) -> Result<Graph, String> {
             .unwrap_or(Path::new(""))
             .to_path_buf();
         let dir = std::fs::canonicalize(&dir).unwrap_or(dir);
+        let mut declared = p["dependencies"].as_array().into_iter().flatten();
         g.pkgs.insert(
             id.to_string(),
             Pkg {
@@ -425,6 +434,7 @@ pub fn graph_from_metadata(meta: &Value, root: &Path) -> Result<Graph, String> {
                 source: norm_source(p["source"].as_str(), &root, &dir),
                 dir,
                 member: members.contains(id),
+                names_signer: declared.any(|d| d["name"] == SIGNER && d["kind"] != "dev"),
             },
         );
     }
@@ -478,6 +488,30 @@ pub fn graph_from_metadata(meta: &Value, root: &Path) -> Result<Graph, String> {
 }
 
 impl Graph {
+    /// A finding about the package `id`, under a rule, in a closure, at a target.
+    fn finding(
+        &self,
+        of: [&str; 3],
+        id: &str,
+        inverted_path: Vec<String>,
+        detail: String,
+    ) -> Finding {
+        let p = &self.pkgs[id];
+        let [rule, closure, target] = of.map(str::to_string);
+        Finding {
+            rule,
+            closure,
+            target,
+            krate: p.name.clone(),
+            version: p.version.clone(),
+            source: p.source.clone(),
+            file: String::new(),
+            line: 0,
+            inverted_path,
+            detail,
+        }
+    }
+
     fn label(&self, id: &str) -> String {
         let p = &self.pkgs[id];
         format!("{} {}", p.name, p.version)
@@ -1090,19 +1124,7 @@ pub fn check_graph(
         .collect();
     let prod = g.reach(&roots, false);
     let finding = |rule: &str, id: &str, inverted_path: Vec<String>, detail: String| {
-        let p = &g.pkgs[id];
-        Finding {
-            rule: rule.to_string(),
-            closure: closure.to_string(),
-            target: target.to_string(),
-            krate: p.name.clone(),
-            version: p.version.clone(),
-            source: p.source.clone(),
-            file: String::new(),
-            line: 0,
-            inverted_path,
-            detail,
-        }
+        g.finding([rule, closure, target], id, inverted_path, detail)
     };
 
     // The allow-list may not match two packages in one production closure (exit 6).
@@ -1372,6 +1394,17 @@ pub fn check_graph(
     Ok(())
 }
 
+/// Nothing links the signer, T members included. `g` is a closure with all features on.
+fn signer_pass(g: &Graph, closure: &str, target: &str, report: &mut Report) {
+    for (id, p) in g.pkgs.iter().filter(|(_, p)| p.names_signer) {
+        let why = "INV-SEC-01: whoever can call the signer can make its own authority";
+        let detail = format!("{} depends on {SIGNER}; {why}", p.name);
+        let of = ["INV-SEC-01/signer", closure, target];
+        let path = vec![g.label(id)];
+        report.findings.push(g.finding(of, id, path, detail));
+    }
+}
+
 /// The extern names of `id`'s normal and build dependencies that stand for `chrono` or `time`.
 fn time_externs(g: &Graph, id: &str) -> BTreeMap<String, Extern> {
     let mut m = BTreeMap::new();
@@ -1472,6 +1505,10 @@ fn cargo() -> String {
 /// `cargo metadata` for the workspace at `root`, resolved for one target. `--locked` when a lockfile exists, which
 /// must be readable (5 otherwise); `--offline` when none does (fixture workspaces hold path dependencies only).
 pub fn metadata_for(root: &Path, target: &str) -> Result<Value, (i32, String)> {
+    metadata_with(root, target, &[])
+}
+
+fn metadata_with(root: &Path, target: &str, more: &[&str]) -> Result<Value, (i32, String)> {
     let manifest = root.join("Cargo.toml");
     std::fs::read(&manifest).map_err(|e| {
         (
@@ -1502,6 +1539,7 @@ pub fn metadata_for(root: &Path, target: &str) -> Result<Value, (i32, String)> {
             "--manifest-path",
         ])
         .arg(&manifest)
+        .args(more)
         .output()
         .map_err(|e| (5, format!("cannot run cargo metadata: {e}")))?;
     if !out.status.success() {
@@ -1593,6 +1631,9 @@ pub fn check(
             let meta = metadata_for(dir, t)?;
             let g = graph_from_metadata(&meta, dir).map_err(|e| (2, e))?;
             check_graph(&inp, &g, label, t, true, &mut report)?;
+            let all = metadata_with(dir, t, &["--all-features"])?;
+            let all = graph_from_metadata(&all, dir).map_err(|e| (2, e))?;
+            signer_pass(&all, label, t, &mut report);
         }
     }
     Ok(report)

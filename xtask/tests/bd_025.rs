@@ -492,6 +492,129 @@ fn reports_are_deterministic_and_root_independent() {
     }
 }
 
+/// BD-083, INV-SEC-01: whatever way a manifest names the signer, on any platform and behind any feature, `check-deps` says
+/// who it is. The signer here has no library, like the real one: cargo links nothing then, and warns at most.
+#[test]
+fn nothing_depends_on_the_signer() {
+    let holds = |name: &str, o: &Output, importer: Option<&str>| {
+        let lines = jsonl(o);
+        let findings = of_kind(&lines, "finding");
+        log(
+            "nothing_depends_on_the_signer",
+            name,
+            o.status.code(),
+            json!({"findings": findings, "stderr": String::from_utf8_lossy(&o.stderr)}),
+        );
+        let said: BTreeSet<[&str; 3]> = findings
+            .iter()
+            .map(|f| ["rule", "crate", "target"].map(|key| f[key].as_str().unwrap_or("")))
+            .collect();
+        let targets = [
+            "aarch64-apple-darwin",
+            "aarch64-unknown-linux-gnu",
+            "x86_64-unknown-linux-gnu",
+        ];
+        let want: BTreeSet<[&str; 3]> = importer
+            .iter()
+            .flat_map(|name| targets.map(|target| ["INV-SEC-01/signer", *name, target]))
+            .collect();
+        assert_eq!(said, want, "{name}");
+        let exit = if importer.is_some() { 8 } else { 0 };
+        assert_eq!(o.status.code(), Some(exit), "{name}");
+    };
+    let package = |folder: PathBuf, file: &str, code: &str, rest: &str| {
+        let name = folder.file_name().expect("a name").to_string_lossy();
+        let manifest = format!(
+            "[package]\nname = \"{name}\"\nversion = \"0.0.0\"\nedition = \"2024\"\n{rest}\n"
+        );
+        std::fs::create_dir_all(folder.join("src")).expect("mkdir");
+        std::fs::write(folder.join("src").join(file), code).expect("write");
+        std::fs::write(folder.join("Cargo.toml"), manifest).expect("write");
+    };
+    let to = r#"path = "../forl-signer""#;
+    let helper = r#"path = "../../../helper""#;
+    for (name, section, caught) in [
+        ("none", String::new(), false),
+        (
+            "plain",
+            format!("[dependencies]\nforl-signer = {{ {to} }}"),
+            true,
+        ),
+        (
+            "build",
+            format!("[build-dependencies]\nforl-signer = {{ {to} }}"),
+            true,
+        ),
+        (
+            "feature",
+            format!(
+                "[dependencies]\nforl-signer = {{ {to}, optional = true }}\n[features]\nsign = [\"dep:forl-signer\"]"
+            ),
+            true,
+        ),
+        (
+            "platform",
+            format!("[target.'cfg(windows)'.dependencies]\nforl-signer = {{ {to} }}"),
+            true,
+        ),
+        (
+            "renamed",
+            format!("[dependencies]\nink = {{ {to}, package = \"forl-signer\" }}"),
+            true,
+        ),
+        (
+            "dev",
+            format!("[dev-dependencies]\nforl-signer = {{ {to} }}"),
+            false,
+        ),
+        // No member names the signer, but a package elsewhere does that a member's feature brings in.
+        (
+            "helper",
+            format!(
+                "[dependencies]\nhelper = {{ {helper}, optional = true }}\n[features]\nsign = [\"dep:helper\"]"
+            ),
+            true,
+        ),
+    ] {
+        // A production crate, and one of layer T.
+        for importer in ["forl-src", "xtask"] {
+            let w = work_dir(&format!("signer-{name}-{importer}"));
+            let ws = w.join("ws");
+            for (member, file, code, rest) in [
+                ("forl-signer", "main.rs", "fn main() {}\n", ""),
+                ("forl-store", "lib.rs", "", ""),
+                (importer, "lib.rs", "", section.as_str()),
+            ] {
+                package(ws.join("crates").join(member), file, code, rest);
+            }
+            let links = "[dependencies]\nforl-signer = { path = \"../ws/crates/forl-signer\" }";
+            package(w.join("helper"), "lib.rs", "", links);
+            let members = "[workspace]\nresolver = \"3\"\nmembers = [\"crates/*\"]\n";
+            std::fs::write(ws.join("Cargo.toml"), members).expect("write");
+            std::fs::write(ws.join("deps_allowlist.toml"), "").expect("write");
+
+            let o = check_ws(&w, &ws, None, None);
+            let named = if name == "helper" { name } else { importer };
+            holds(&format!("{name}, {importer}"), &o, caught.then_some(named));
+        }
+    }
+    // The two workspaces that BD-083 plants, where an agent's program links a signer that has a library.
+    for (planted, importer) in [
+        ("planted_agent_links_signer", "forl-cli"),
+        ("planted_island_links_signer", "forl-fsim-worker"),
+    ] {
+        let w = work_dir(planted);
+        let nothing = w.join("allow_nothing.toml");
+        std::fs::write(&nothing, "").expect("write");
+        let ws = root().join("tests/fixtures/bd_083").join(planted);
+        holds(
+            planted,
+            &check_ws(&w, &ws, None, Some(&nothing)),
+            Some(importer),
+        );
+    }
+}
+
 #[test]
 fn honest_workspace() {
     let o = xtask(&["check-deps"], &root());
@@ -506,6 +629,10 @@ fn honest_workspace() {
     );
     assert_eq!(o.status.code(), Some(0), "the live workspace is clean");
     assert!(findings.is_empty());
+    // The rule about the signer finds it by this name, and would find nothing under another one.
+    let signer = std::fs::read_to_string(root().join("crates/forl-signer/Cargo.toml"))
+        .expect("the signer's manifest");
+    assert!(signer.contains(&format!("name = \"{}\"\n", check_deps::SIGNER)));
     no_forl_ref(&o);
     let s = summary[0];
     assert_eq!(

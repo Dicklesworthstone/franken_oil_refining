@@ -26,7 +26,7 @@ A frame is a list of fields in their declared order, each its length (LEB128) an
 
 - A list or a set is one field that holds its members in the same way, in strictly ascending order. An empty list is an empty field.
 - A frame inside a frame is one field with its own tag.
-- An absent digest is an empty field. An absent text is the byte 0; a present one is the byte 1 and a field with the text.
+- An absent digest, time or frame is an empty field. An absent text is the byte 0; a present one is the byte 1 and a field with the text.
 - One value has one spelling. A decoder refuses another version, a field it does not know, anything after the last field, a member out of order and a digest of zeros.
 
 The fields after the tag, in their order. A `?` means that the value can be absent.

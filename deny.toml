@@ -14,6 +14,7 @@
 # - `[[ban_feature]]`: the named features may not be enabled on that crate anywhere, dev edges included.
 # - `[one_id]`: `crates` may resolve to one package id per closure (L-10); the `one_revision` crates must all come
 #   from one revision (§59.3, INT-cc3-14: one FrankenSim revision for every `fs-*` crate).
+# - `forl-signer` is checked by rule: no package of a closure may name it, except for its tests (INV-SEC-01, BD-083).
 # - `chrono` and `time` are checked by rule, not by pattern: no direct dependency, no transitive path without a
 #   `[[time_foundation]]` row in the allow-list, and no public item that names them.
 

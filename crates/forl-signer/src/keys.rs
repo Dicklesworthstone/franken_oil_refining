@@ -62,15 +62,9 @@ pub struct DevKeyPair {
 impl DevKeyPair {
     /// Generate a fresh non-durable Ed25519 dev keypair from OS CSPRNG (`/dev/urandom`).
     pub fn generate_dev(key_id: String, role: String, scope: String) -> Result<Self, String> {
-        let id = key_id.trim();
-        let r = role.trim();
-        let s = scope.trim();
-        if id.is_empty() || id != key_id || r.is_empty() || s.is_empty() {
-            return Err(
-                "key_id, role, and scope must be non-empty (key_id cannot have outer whitespace)"
-                    .into(),
-            );
-        }
+        plain("key_id", &key_id)?;
+        plain("role", &role)?;
+        plain("scope", &scope)?;
         let seed = os_random_bytes::<32>()?;
         Ok(Self::from_seed_dev(seed, key_id, role, scope))
     }
@@ -97,15 +91,10 @@ impl DevKeyPair {
         &self.signing
     }
 
-    /// Write the private key envelope to `path` with owner-only `0o600` permissions on Unix.
+    /// Write the private key envelope to `path`, a file that must not exist yet: a second key at the same place would
+    /// destroy the first. On Unix only its owner may read it, from the moment it exists.
     /// Callers MUST invoke this ONLY after interactive presence succeeded.
     pub fn write_private_envelope(&self, path: &Path) -> Result<(), String> {
-        if let Some(parent) = path.parent()
-            && !parent.as_os_str().is_empty()
-        {
-            fs::create_dir_all(parent)
-                .map_err(|e| format!("failed to create key parent dir: {e}"))?;
-        }
         let doc = JsonValue::Object(vec![
             (
                 "schema".into(),
@@ -138,25 +127,7 @@ impl DevKeyPair {
                 JsonValue::String(hex_encode(&self.signing.to_bytes())),
             ),
         ]);
-        let mut opts = OpenOptions::new();
-        opts.write(true).create(true).truncate(true);
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::OpenOptionsExt;
-            opts.mode(0o600);
-        }
-        let mut f = opts
-            .open(path)
-            .map_err(|e| format!("failed to open key path {}: {e}", path.display()))?;
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            fs::set_permissions(path, fs::Permissions::from_mode(0o600))
-                .map_err(|e| format!("failed to tighten key file permissions: {e}"))?;
-        }
-        f.write_all(doc.render().as_bytes())
-            .and_then(|()| f.write_all(b"\n"))
-            .map_err(|e| format!("failed to write key file {}: {e}", path.display()))
+        write_new_file(path, &doc, 0o600)
     }
 
     /// Load a non-durable dev keypair from an existing `forl.signer.dev-key.v1` file.
@@ -181,14 +152,49 @@ impl DevKeyPair {
         let key_id = req_str(&val, "key_id")?.to_owned();
         let role = req_str(&val, "role")?.to_owned();
         let scope = req_str(&val, "scope")?.to_owned();
+        // Whoever confirms a signature is shown them.
+        plain("key_id", &key_id)?;
+        plain("role", &role)?;
+        plain("scope", &scope)?;
         let seed_bytes = hex_decode_fixed::<32>(req_str(&val, "secret_seed_hex")?)?;
         let kp = Self::from_seed_dev(seed_bytes, key_id, role, scope);
         let expected_pub = hex_decode_fixed::<32>(req_str(&val, "public_key_hex")?)?;
         if kp.public.public_key_bytes != expected_pub {
             return Err("public_key_hex does not match secret_seed_hex".into());
         }
+        if kp.public.fingerprint.to_string() != req_str(&val, "fingerprint")? {
+            return Err("fingerprint does not match the key".into());
+        }
         Ok(kp)
     }
+}
+
+/// Write `doc` to a file that is not there yet. Nothing that this program writes ever replaces something: it might be a key.
+/// `mode` holds on Unix, from the moment the file exists.
+pub fn write_new_file(path: &Path, doc: &JsonValue, mode: u32) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("failed to create the folder of {}: {e}", path.display()))?;
+    }
+    let mut opts = OpenOptions::new();
+    opts.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut opts, mode);
+    #[cfg(not(unix))]
+    let _ = mode;
+    let mut f = opts
+        .open(path)
+        .map_err(|e| format!("failed to create {}: {e}", path.display()))?;
+    f.write_all(format!("{}\n", doc.render()).as_bytes())
+        .and_then(|()| f.sync_all())
+        .map_err(|e| {
+            // `create_new` has just made this file, so it holds a part of ours and nothing else. Half a key is no key.
+            let left = match fs::remove_file(path) {
+                Ok(()) => "",
+                Err(_) => ", and a part of it is still there",
+            };
+            format!("failed to write {}: {e}{left}", path.display())
+        })
 }
 
 /// Compute canonical public-key fingerprint binding `KeyClass` canonical bytes + public key.
@@ -226,16 +232,24 @@ pub fn parse_key_class(s: &str) -> Result<KeyClass, String> {
     }
 }
 
-pub fn hex_encode(bytes: &[u8]) -> String {
-    const LUT: &[u8; 16] = b"0123456789abcdef";
-    let mut out = String::with_capacity(bytes.len() * 2);
-    for &b in bytes {
-        out.push(LUT[(b >> 4) as usize] as char);
-        out.push(LUT[(b & 0x0f) as usize] as char);
+/// An id, a role or a scope: 1 to 128 printable ASCII signs without outer spaces. Such a text cannot paint over what a person
+/// reads before confirming, does not push it off the screen, and looks like no other text.
+pub fn plain(what: &str, text: &str) -> Result<(), String> {
+    let printable = text.bytes().all(|byte| matches!(byte, b' '..=b'~'));
+    if printable && text == text.trim() && matches!(text.len(), 1..=128) {
+        return Ok(());
     }
-    out
+    Err(format!(
+        "{what} must be 1 to 128 printable ASCII signs without outer spaces, not \"{}\"",
+        text.escape_default()
+    ))
 }
 
+pub fn hex_encode(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// Lower-case digits only: one value has one spelling.
 pub fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
     if !s.len().is_multiple_of(2) {
         return Err("hex string must have even length".into());
@@ -260,7 +274,6 @@ fn hex_nibble(b: u8) -> Result<u8, String> {
     match b {
         b'0'..=b'9' => Ok(b - b'0'),
         b'a'..=b'f' => Ok(b - b'a' + 10),
-        b'A'..=b'F' => Ok(b - b'A' + 10),
         _ => Err(format!("invalid hex byte 0x{b:02x}")),
     }
 }
@@ -269,4 +282,152 @@ pub fn req_str<'a>(obj: &'a JsonValue, key: &str) -> Result<&'a str, String> {
     obj.get(key)
         .and_then(JsonValue::as_str)
         .ok_or_else(|| format!("missing or non-string JSON field `{key}`"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn folder(tag: &str) -> std::path::PathBuf {
+        let name = format!("forl-signer-keys-{}-{tag}", std::process::id());
+        let folder = std::env::temp_dir().join(name);
+        let _ = fs::remove_dir_all(&folder);
+        folder
+    }
+
+    fn pair(seed: u8) -> DevKeyPair {
+        DevKeyPair::from_seed_dev([seed; 32], "dev-1".into(), "Role".into(), "Site".into())
+    }
+
+    #[test]
+    fn a_key_needs_an_id_a_role_and_a_scope() {
+        let make = |id: &str, role: &str, scope: &str| {
+            DevKeyPair::generate_dev(id.into(), role.into(), scope.into())
+        };
+        let key = make("dev-1", "Role", "Site").expect("a key");
+        assert_eq!(key.public.key_class, KeyClass::NonDurableDev);
+        let again = make("dev-1", "Role", "Site").expect("a key");
+        assert_ne!(key.signing.to_bytes(), again.signing.to_bytes());
+        for (id, role, scope) in [
+            ("", "Role", "Site"),
+            (" ", "Role", "Site"),
+            (" dev-1", "Role", "Site"),
+            ("dev-1", " ", "Site"),
+            ("dev-1", "Role", ""),
+        ] {
+            assert!(make(id, role, scope).is_err(), "{id:?} {role:?} {scope:?}");
+        }
+    }
+
+    #[test]
+    fn a_plain_text_shows_as_what_it_is() {
+        for good in ["a", "OpsManager", "SITE-000412", "Vp Operations~!"] {
+            assert_eq!(plain("role", good), Ok(()));
+        }
+        assert_eq!(plain("role", &"x".repeat(128)), Ok(()));
+        let long = "x".repeat(129);
+        for bad in [
+            "",
+            " a",
+            "a ",
+            // Back to the start of the line, wipe the line, delete.
+            "a\rb",
+            "\u{1b}[2K",
+            "a\u{7f}",
+            // A Cyrillic letter that looks like a Latin one, and a text that runs backwards.
+            "\u{41e}ps",
+            "a\u{202e}b",
+            &long,
+        ] {
+            let error = plain("role", bad).expect_err(bad);
+            assert!(error.starts_with("role must be 1 to 128"), "{error}");
+            assert!(error.bytes().all(|byte| matches!(byte, b' '..=b'~')));
+        }
+    }
+
+    /// Only its owner may read the file, and nothing that is there already is written over.
+    #[test]
+    fn a_key_file_is_private_and_never_replaced() {
+        let folder = folder("private");
+        let path = folder.join("new/deep/dev.key.json");
+        pair(1).write_private_envelope(&path).expect("written");
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = fs::metadata(&path).expect("the file").permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+        let first = fs::read(&path).expect("the file");
+        let error = pair(2)
+            .write_private_envelope(&path)
+            .expect_err("a second key");
+        assert!(error.contains("failed to create"), "{error}");
+        assert_eq!(fs::read(&path).expect("the file"), first);
+        let read = DevKeyPair::read_private_envelope(&path).expect("the key");
+        assert_eq!(read.public, pair(1).public);
+        assert_eq!(read.signing.to_bytes(), [1; 32]);
+        let _ = fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn a_key_file_that_contradicts_itself_is_refused() {
+        let folder = folder("altered");
+        let path = folder.join("dev.key.json");
+        pair(1).write_private_envelope(&path).expect("written");
+        let whole = fs::read_to_string(&path).expect("the file");
+        let hex = |key: &DevKeyPair| hex_encode(&key.public.public_key_bytes);
+        for (old, new, says) in [
+            (
+                DEV_KEY_ENVELOPE_SCHEMA.into(),
+                "forl.signer.dev-key.v2".into(),
+                "schema",
+            ),
+            (
+                "\"NonDurableDev\"".into(),
+                "\"Durable\"".into(),
+                "NonDurableDev",
+            ),
+            (
+                "\"NonDurableDev\"".into(),
+                "\"Dev\"".into(),
+                "unknown KeyClass",
+            ),
+            ("\"Ed25519\"".into(), "\"Ed448\"".into(), "algorithm"),
+            (hex(&pair(1)), hex(&pair(2)), "public_key_hex"),
+            (hex_encode(&[1; 32]), hex_encode(&[2; 32]), "public_key_hex"),
+            (
+                hex_encode(&[1; 32]),
+                hex_encode(&[1; 31]),
+                "expected 32 bytes",
+            ),
+            (
+                pair(1).public.fingerprint.to_string(),
+                pair(2).public.fingerprint.to_string(),
+                "fingerprint",
+            ),
+            ("\"scope\"".to_owned(), "\"site\"".to_owned(), "scope"),
+            ("\"dev-1\"".into(), "\"\"".into(), "key_id must be"),
+            ("\"Role\"".into(), "\"Role \"".into(), "role must be"),
+            ("\"Site\"".into(), "\"S\\u001b\"".into(), "scope must be"),
+        ] {
+            let (old, new): (String, String) = (old, new);
+            let altered = whole.replace(&old, &new);
+            assert_ne!(altered, whole, "{old}");
+            fs::write(&path, altered).expect("written");
+            let error = DevKeyPair::read_private_envelope(&path)
+                .err()
+                .expect("refused");
+            assert!(error.contains(says), "{new}: {error}");
+        }
+        let _ = fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn hex_has_one_spelling() {
+        assert_eq!(hex_encode(&[0, 9, 10, 0xaf, 0xff]), "00090aafff");
+        assert_eq!(hex_decode("00090aafff"), Ok(vec![0, 9, 10, 0xaf, 0xff]));
+        for bad in ["0", "00090aaff", "0A", "0g", "0/", "0:", "0`"] {
+            assert!(hex_decode(bad).is_err(), "{bad}");
+        }
+    }
 }

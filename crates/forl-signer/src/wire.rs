@@ -4,7 +4,7 @@
 //! Never logs private keys, seeds, or human names (`INV-STORE-03`, §72.2 rule 10): only public-key
 //! fingerprints, artifact digests, and human roles.
 
-use crate::keys::hex_encode;
+use crate::keys::{hex_encode, key_class_str};
 use forl_types::{Digest32, HostScope, JsonValue, KeyClass, RefusalPayload, WorkUnits};
 use forl_wire::{
     BuildProfile, CanonicalRecord, CheckedReceipt, GitRev, JobBudgetDecl, OutcomeSummary,
@@ -12,9 +12,12 @@ use forl_wire::{
     VerificationOrigin, WireError, WorkRequest, declared_none, no_determinism_claim,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::{self, OpenOptions};
-use std::io::Write;
-use std::path::Path;
+use std::fs::{self, File, OpenOptions};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
+use std::path::{Path, PathBuf};
+
+/// No line of a log is longer.
+const MAX_LINE: u64 = 1 << 20;
 
 /// Default §58.5 job budget for `forl-signer` operations (1 core, 512 MiB, 5 min = 300s).
 pub fn default_signer_budget() -> JobBudgetDecl {
@@ -61,6 +64,7 @@ impl WireReceiptBundle {
     pub fn build(
         operation: &str,
         input_digest: Digest32,
+        inputs: BTreeMap<String, Digest32>,
         output_digest: Digest32,
         budget: JobBudgetDecl,
         source_commit: GitRev,
@@ -74,7 +78,7 @@ impl WireReceiptBundle {
             budget,
             operation: operation.to_owned(),
             body: input_digest,
-            inputs: BTreeMap::new(),
+            inputs,
         };
         let channel = TOOLCHAIN
             .lines()
@@ -83,7 +87,7 @@ impl WireReceiptBundle {
         let receipt = ReproducibilityReceipt {
             lane: None,
             gate_eligible: BTreeSet::new(),
-            target_triple: host_target_triple().into(),
+            target_triple: host_target_triple(),
             rustc_version: format!("channel {channel} of rust-toolchain.toml"),
             profile: if cfg!(debug_assertions) {
                 BuildProfile::Dev
@@ -120,7 +124,6 @@ impl WireReceiptBundle {
         };
         request.validate()?;
         checked_receipt.validate()?;
-        checked_receipt.answers(&request)?;
         Ok(Self {
             request,
             checked_receipt,
@@ -179,118 +182,214 @@ impl WireReceiptBundle {
     }
 }
 
-/// Append one §72.3 `authority` JSONL line (roles and public digests ONLY; zero secrets/names).
-#[allow(clippy::too_many_arguments)]
-pub fn append_authority_log(
-    path: &Path,
-    decision_class: &str,
-    lane: &str,
-    token_digest: &str,
-    effect_digest: &str,
-    outcome: &str,
-    human_role: &str,
-    key_class: KeyClass,
-) -> Result<(), String> {
-    let kc = match key_class {
-        KeyClass::NonDurableDev => "NonDurableDev",
-        KeyClass::Durable => "Durable",
+/// What a log is for, as each of its lines says (§72.3).
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Profile {
+    Authority,
+    Refusal,
+}
+
+impl Profile {
+    const fn as_str(self) -> &'static str {
+        match self {
+            Self::Authority => "authority",
+            Self::Refusal => "refusal",
+        }
+    }
+}
+
+/// A §72.3 JSONL log, open for more lines (roles and public digests ONLY; zero secrets/names).
+pub struct Log {
+    file: File,
+    path: PathBuf,
+    profile: Profile,
+}
+
+/// One act of a human root, as an `authority` line tells it.
+pub struct Act<'a> {
+    pub decision_class: &'a str,
+    pub token_digest: &'a str,
+    pub effect_digest: &'a str,
+    pub outcome: &'a str,
+    pub human_role: &'a str,
+}
+
+impl Log {
+    /// Open the log at `path`, a new one or one of the same profile whose last line is whole. Any other file, a key for
+    /// one, stays as it is.
+    pub fn open(path: &Path, profile: Profile) -> Result<Self, String> {
+        let failed = |what: &str| format!("the log {} {what}", path.display());
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| failed(&format!("can have no folder: {e}")))?;
+        }
+        let file = OpenOptions::new()
+            .create(true)
+            .read(true)
+            .append(true)
+            .open(path)
+            .map_err(|e| failed(&format!("does not open: {e}")))?;
+        let mut first = String::new();
+        BufReader::new(&file)
+            .take(MAX_LINE)
+            .read_line(&mut first)
+            .map_err(|e| failed(&format!("does not read: {e}")))?;
+        if !first.is_empty() {
+            let line = JsonValue::parse(first.trim_end()).ok();
+            let says = line.as_ref().and_then(|line| line.get("profile"));
+            if says.and_then(JsonValue::as_str) != Some(profile.as_str()) {
+                return Err(failed(&format!("is no {} log", profile.as_str())));
+            }
+            let mut last = [0];
+            (&file)
+                .seek(SeekFrom::End(-1))
+                .and_then(|_| (&file).read_exact(&mut last))
+                .map_err(|e| failed(&format!("does not read: {e}")))?;
+            if last != *b"\n" {
+                return Err(failed("ends in the middle of a line"));
+            }
+        }
+        Ok(Self {
+            file,
+            path: path.to_owned(),
+            profile,
+        })
+    }
+
+    /// Append one `authority` line.
+    pub fn act(&mut self, act: &Act<'_>) -> Result<(), String> {
+        let text = |text: &str| JsonValue::String(text.to_owned());
+        self.append(vec![
+            ("decision_class".into(), text(act.decision_class)),
+            ("lane".into(), text("dev_custody_proof")),
+            ("token_digest".into(), text(act.token_digest)),
+            ("effect_digest".into(), text(act.effect_digest)),
+            ("outcome".into(), text(act.outcome)),
+            ("human_act_role".into(), text(act.human_role)),
+            (
+                "key_class".into(),
+                text(key_class_str(KeyClass::NonDurableDev)),
+            ),
+        ])
+    }
+
+    /// Append one `refusal` line (`BD-083` / `P3R-R3 C15 Q5`).
+    pub fn refusal(
+        &mut self,
+        payload: &RefusalPayload,
+        triggering_input: &str,
+    ) -> Result<(), String> {
+        let text = |text: &str| JsonValue::String(text.to_owned());
+        let number = |number: String| JsonValue::Number(number);
+        let fix = payload.to_value().get("fix").cloned();
+        let mut fields = vec![
+            ("code".into(), number(payload.code().value().to_string())),
+            ("key".into(), text(payload.key())),
+            ("class".into(), text("Authority")),
+            ("exit".into(), number(payload.exit().value().to_string())),
+            ("owner_crate".into(), text("forl-signer")),
+            ("fix".into(), fix.unwrap_or(JsonValue::Null)),
+            (
+                "registry_row".into(),
+                text(&payload.registry_row().to_string()),
+            ),
+            ("triggering_input".into(), text(triggering_input)),
+        ];
+        if let Some(sub) = payload.subcase() {
+            fields.push(("subcase".into(), text(sub)));
+        }
+        self.append(fields)
+    }
+
+    /// One line in one write, and on the disk before this returns.
+    fn append(&mut self, mut fields: Vec<(String, JsonValue)>) -> Result<(), String> {
+        let profile = JsonValue::String(self.profile.as_str().into());
+        fields.insert(0, ("profile".into(), profile));
+        let line = format!("{}\n", JsonValue::Object(fields).render());
+        self.file
+            .write_all(line.as_bytes())
+            .and_then(|()| self.file.sync_all())
+            .map_err(|e| format!("failed to write the log {}: {e}", self.path.display()))
+    }
+}
+
+fn host_target_triple() -> String {
+    let system = match std::env::consts::OS {
+        "macos" => "apple-darwin",
+        "linux" => "unknown-linux-gnu",
+        other => other,
     };
-    let line = JsonValue::Object(vec![
-        ("profile".into(), JsonValue::String("authority".into())),
-        (
-            "decision_class".into(),
-            JsonValue::String(decision_class.into()),
-        ),
-        ("lane".into(), JsonValue::String(lane.into())),
-        (
-            "token_digest".into(),
-            JsonValue::String(token_digest.into()),
-        ),
-        (
-            "effect_digest".into(),
-            JsonValue::String(effect_digest.into()),
-        ),
-        ("outcome".into(), JsonValue::String(outcome.into())),
-        (
-            "human_act_role".into(),
-            JsonValue::String(human_role.into()),
-        ),
-        ("key_class".into(), JsonValue::String(kc.into())),
-    ])
-    .render();
-    append_jsonl(path, &line)
+    format!("{}-{system}", std::env::consts::ARCH)
 }
 
-/// Append one §72.3 `refusal` JSONL line (`BD-083` / `P3R-R3 C15 Q5`).
-pub fn append_refusal_log(
-    path: &Path,
-    payload: &RefusalPayload,
-    triggering_input: &str,
-) -> Result<(), String> {
-    let mut fields = vec![
-        ("profile".into(), JsonValue::String("refusal".into())),
-        (
-            "code".into(),
-            JsonValue::Number(payload.code().value().to_string()),
-        ),
-        ("key".into(), JsonValue::String(payload.key().to_owned())),
-        ("class".into(), JsonValue::String("Authority".into())),
-        (
-            "exit".into(),
-            JsonValue::Number(payload.exit().value().to_string()),
-        ),
-        (
-            "owner_crate".into(),
-            JsonValue::String("forl-signer".into()),
-        ),
-        (
-            "fix".into(),
-            payload
-                .to_value()
-                .get("fix")
-                .cloned()
-                .unwrap_or(JsonValue::Null),
-        ),
-        (
-            "registry_row".into(),
-            JsonValue::String(payload.registry_row().to_string()),
-        ),
-        (
-            "triggering_input".into(),
-            JsonValue::String(triggering_input.to_owned()),
-        ),
-    ];
-    if let Some(sub) = payload.subcase() {
-        fields.push(("subcase".into(), JsonValue::String(sub.to_owned())));
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A receipt that does not hold together is never handed out.
+    #[test]
+    fn a_bundle_answers_its_own_request_or_is_none() {
+        let build = |operation: &str, artifact: &str| {
+            let digest = Digest32::of("test", b"digest");
+            let artifacts = BTreeMap::from([(artifact.to_owned(), digest)]);
+            let commit = GitRev::parse("508bd303f53031d2f56257f38aefec0b2c59b7b0").expect("an id");
+            let budget = default_signer_budget();
+            let inputs = BTreeMap::from([("signer_key".into(), digest)]);
+            WireReceiptBundle::build(operation, digest, inputs, digest, budget, commit, artifacts)
+        };
+        let bundle = build("mint_dev_key", "key").expect("a receipt");
+        let receipt = &bundle.checked_receipt;
+        assert_eq!(receipt.validate(), Ok(()));
+        assert_eq!(receipt.answers(&bundle.request), Ok(()));
+        let error = build(" ", "key").expect_err("no operation");
+        assert_eq!(error.at(), (forl_wire::WORK_REQUEST_SCHEMA, "operation"));
+        assert!(build("mint_dev_key", " ").is_err());
     }
-    let line = JsonValue::Object(fields).render();
-    append_jsonl(path, &line)
-}
 
-fn append_jsonl(path: &Path, line: &str) -> Result<(), String> {
-    if let Some(parent) = path.parent()
-        && !parent.as_os_str().is_empty()
-    {
-        fs::create_dir_all(parent).map_err(|e| format!("failed to create log parent dir: {e}"))?;
-    }
-    let mut f = OpenOptions::new()
-        .create(true)
-        .append(true)
-        .open(path)
-        .map_err(|e| format!("failed to open log {}: {e}", path.display()))?;
-    writeln!(f, "{line}").map_err(|e| format!("failed to write log {}: {e}", path.display()))
-}
-
-pub fn host_target_triple() -> &'static str {
-    if cfg!(all(target_arch = "x86_64", target_os = "linux")) {
-        "x86_64-unknown-linux-gnu"
-    } else if cfg!(all(target_arch = "aarch64", target_os = "linux")) {
-        "aarch64-unknown-linux-gnu"
-    } else if cfg!(all(target_arch = "aarch64", target_os = "macos")) {
-        "aarch64-apple-darwin"
-    } else if cfg!(all(target_arch = "x86_64", target_os = "macos")) {
-        "x86_64-apple-darwin"
-    } else {
-        "unknown-host"
+    /// More lines go into a log of the same kind and into no other file, which stays as it is.
+    #[test]
+    fn a_log_takes_only_its_own_lines() {
+        let folder = std::env::temp_dir().join(format!("forl-signer-log-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        let path = folder.join("new/authority.jsonl");
+        let act = |outcome| Act {
+            decision_class: "n/a",
+            token_digest: "none",
+            effect_digest: "none",
+            outcome,
+            human_role: "OpsManager",
+        };
+        for outcome in ["first", "second"] {
+            let mut log = Log::open(&path, Profile::Authority).expect("a log");
+            log.act(&act(outcome)).expect("a line");
+        }
+        let both = fs::read_to_string(&path).expect("the log");
+        let outcomes: Vec<String> = both
+            .lines()
+            .map(|line| {
+                let line = JsonValue::parse(line).expect("a line of JSON");
+                let said = line.get("outcome").and_then(JsonValue::as_str);
+                said.expect("an outcome").to_owned()
+            })
+            .collect();
+        assert_eq!(outcomes, ["first", "second"]);
+        let error = |path: &Path, profile| Log::open(path, profile).err().expect("no such log");
+        assert!(error(&path, Profile::Refusal).contains("is no refusal log"));
+        assert!(error(&folder, Profile::Authority).contains("does not open"));
+        for (text, says) in [
+            (&both[..both.len() - 1], "ends in the middle of a line"),
+            (
+                "{\"schema\":\"forl.signer.dev-key.v1\"}\n",
+                "is no authority log",
+            ),
+            ("{\"profile\":\"auth", "is no authority log"),
+            ("\n", "is no authority log"),
+        ] {
+            let other = folder.join("other");
+            fs::write(&other, text).expect("written");
+            let error = error(&other, Profile::Authority);
+            assert!(error.contains(says), "{text}: {error}");
+            assert_eq!(fs::read_to_string(&other).expect("the file"), text);
+        }
+        let _ = fs::remove_dir_all(&folder);
     }
 }

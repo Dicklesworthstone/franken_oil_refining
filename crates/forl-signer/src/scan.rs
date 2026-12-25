@@ -5,10 +5,11 @@
 //! scope lists, missing required M0 binaries (`forl-cli`, `forl-fsim-worker`), unexpected Cargo
 //! errors (e.g. missing island lockfile), or any reverse path into `forl-signer`.
 
+use crate::custody::{rows, text_of};
 use forl_types::{Digest32, JsonValue};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::Command;
 
 /// Required M0 agent-facing binary scope list (`BD-083`: must never be omitted -> no vacuous pass).
@@ -94,75 +95,25 @@ pub fn parse_scope_file(path: &Path) -> Result<Vec<AgentBinarySpec>, String> {
     parse_scope_toml(&text)
 }
 
-#[derive(Default)]
-struct PendingBinary {
-    name: Option<String>,
-    manifest: Option<String>,
-    phase: Option<String>,
-    island: bool,
-}
-
-pub fn parse_scope_toml(text: &str) -> Result<Vec<AgentBinarySpec>, String> {
-    let mut out = Vec::new();
-    let mut cur: Option<PendingBinary> = None;
-
-    let flush =
-        |cur: &mut Option<PendingBinary>, out: &mut Vec<AgentBinarySpec>| -> Result<(), String> {
-            if let Some(p) = cur.take() {
-                let name = p.name.ok_or("[[binary]] missing `name`")?;
-                let manifest = p.manifest.ok_or("[[binary]] missing `manifest`")?;
-                let phase = p.phase.unwrap_or_else(|| "M0".into());
-                if name.trim().is_empty() || manifest.trim().is_empty() {
-                    return Err("[[binary]] `name` and `manifest` must be non-empty".into());
-                }
-                out.push(AgentBinarySpec {
-                    name,
-                    manifest,
-                    phase,
-                    island: p.island,
-                });
-            }
-            Ok(())
+pub fn parse_scope_toml(toml: &str) -> Result<Vec<AgentBinarySpec>, String> {
+    let read = |row: &BTreeMap<&str, &str>| {
+        let need = |key: &str| {
+            text_of(row, key)
+                .map(str::to_owned)
+                .ok_or_else(|| format!("a [[binary]] row needs `{key}`, a text that is not blank"))
         };
-
-    for raw in text.lines() {
-        let line = raw.trim();
-        if line.is_empty() || line.starts_with('#') {
-            continue;
-        }
-        if line == "[[binary]]" {
-            flush(&mut cur, &mut out)?;
-            cur = Some(PendingBinary::default());
-            continue;
-        }
-        if let Some(state) = cur.as_mut()
-            && let Some((k, v)) = line.split_once('=')
-        {
-            let key = k.trim();
-            let val_raw = v.split('#').next().unwrap_or(v).trim();
-            match key {
-                "name" => state.name = strip_quotes(val_raw),
-                "manifest" => state.manifest = strip_quotes(val_raw),
-                "phase" => state.phase = strip_quotes(val_raw),
-                "island" => {
-                    state.island = match val_raw {
-                        "true" => true,
-                        "false" => false,
-                        other => return Err(format!("invalid bool for island: `{other}`")),
-                    };
-                }
-                _ => {}
-            }
-        }
-    }
-    flush(&mut cur, &mut out)?;
-    Ok(out)
-}
-
-fn strip_quotes(s: &str) -> Option<String> {
-    s.strip_prefix('"')
-        .and_then(|rest| rest.strip_suffix('"'))
-        .map(str::to_owned)
+        Ok(AgentBinarySpec {
+            name: need("name")?,
+            manifest: need("manifest")?,
+            phase: need("phase")?,
+            island: match row.get("island").copied() {
+                None | Some("false") => false,
+                Some("true") => true,
+                Some(other) => return Err(format!("invalid bool for island: `{other}`")),
+            },
+        })
+    };
+    rows(toml, "[[binary]]").iter().map(read).collect()
 }
 
 /// Validate that the scope list is non-empty and includes every required M0 binary (no vacuous pass).
@@ -208,7 +159,7 @@ pub fn run_custody_scan(
 
     let mut entries = Vec::with_capacity(specs.len());
     for spec in specs {
-        let manifest_path = resolve_manifest_path(workspace_root, &spec.manifest);
+        let manifest_path = workspace_root.join(&spec.manifest);
         let result = scan_one_binary(spec, &manifest_path, allow_uncreated_manifests);
         if !result.passed {
             errors.push(format!(
@@ -224,15 +175,6 @@ pub fn run_custody_scan(
         passed,
         entries,
         errors,
-    }
-}
-
-fn resolve_manifest_path(root: &Path, manifest: &str) -> PathBuf {
-    let p = Path::new(manifest);
-    if p.is_absolute() {
-        p.to_path_buf()
-    } else {
-        root.join(p)
     }
 }
 
@@ -305,8 +247,13 @@ fn scan_one_binary(
 
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
-    let combined = format!("{stdout}\n{stderr}");
-    let digest = Digest32::of("forl.signer.tree.v1", combined.as_bytes());
+    // The tree alone, where there is one: cargo's other messages differ from run to run.
+    let said = if output.status.success() {
+        &stdout
+    } else {
+        &stderr
+    };
+    let digest = Digest32::of("forl.signer.tree.v1", said.as_bytes());
 
     if !output.status.success() {
         // In an island (or non-signer workspace), "did not match any packages" means `forl-signer`
@@ -392,5 +339,77 @@ fn scan_one_binary(
         cargo_tree_digest: digest,
         edge_path: None,
         detail: "zero normal/build reverse paths to forl-signer (sole signer root)".into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ROW: &str =
+        "[[binary]]\nname = \"forl-cli\"\nmanifest = \"Cargo.toml\"\nphase = \"M0\"\n";
+
+    #[test]
+    fn a_scope_file_reads_whole_or_not_at_all() {
+        let spec = |name: &str, island| AgentBinarySpec {
+            name: name.into(),
+            manifest: "Cargo.toml".into(),
+            phase: "M0".into(),
+            island,
+        };
+        let worker = ROW.replace("forl-cli", "forl-fsim-worker");
+        let (cli, far) = (spec("forl-cli", false), spec("forl-fsim-worker", true));
+        for (toml, want) in [
+            (String::new(), vec![]),
+            (ROW.into(), vec![cli.clone()]),
+            (format!("{ROW}island = false\n"), vec![cli.clone()]),
+            (
+                format!("schema_version = 1\n# two\n{ROW}\n{worker}island = true # apart\n"),
+                vec![cli.clone(), far.clone()],
+            ),
+            // A comment behind the table's name does not hide the row, and another table's keys are not the row's.
+            (
+                ROW.replace("[[binary]]", "[[binary]] # the CLI") + "[notes]\nname = \"x\"\n",
+                vec![cli],
+            ),
+        ] {
+            assert_eq!(parse_scope_toml(&toml), Ok(want), "{toml}");
+        }
+        for bad in [
+            ROW.replace("name = \"forl-cli\"\n", ""),
+            ROW.replace("\"forl-cli\"", "\" \""),
+            ROW.replace("\"forl-cli\"", "forl-cli"),
+            ROW.replace("\"Cargo.toml\"", "\"\""),
+            ROW.replace("phase = \"M0\"\n", ""),
+            format!("{ROW}island = \"true\"\n"),
+            format!("{ROW}island = yes\n"),
+        ] {
+            assert!(parse_scope_toml(&bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_scan_of_nothing_never_passes() {
+        let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let specs = parse_scope_toml(ROW).expect("a scope");
+        assert!(validate_m0_scope_complete(&[]).is_err_and(|e| e.contains("empty")));
+        assert!(validate_m0_scope_complete(&specs).is_err_and(|e| e.contains("forl-fsim-worker")));
+        for enforce in [true, false] {
+            let report = run_custody_scan(here, &[], enforce, true);
+            assert!(!report.passed && report.entries.is_empty());
+            assert!(report.errors[0].contains("empty"), "{:?}", report.errors);
+        }
+        // A program that is not there yet passes only if the caller allows it, and the report says what it is.
+        let specs = parse_scope_toml(&ROW.replace("Cargo.toml", "no/Cargo.toml")).expect("a scope");
+        for allow in [true, false] {
+            let report = run_custody_scan(here, &specs, false, allow);
+            assert_eq!(report.passed, allow);
+            assert_eq!(report.errors.is_empty(), allow);
+            let status = if allow { "absent_uncreated" } else { "error" };
+            assert_eq!(report.entries[0].status, status);
+            assert_eq!(report.entries[0].passed, allow);
+            let json = report.to_json_value();
+            assert_eq!(json.get("passed"), Some(&JsonValue::Bool(allow)));
+        }
     }
 }
