@@ -1,0 +1,8 @@
+# What 20 settled hours digest: size, product releases before them, digests, bytes, and why it is that much. When this file
+# changes, the nightly run looks for a new best time of an hour, so a row that moves also says why an hour may take longer.
+small 0 2140 627020 first table, after RC-18.7
+small 365 2420 655780 first table, after RC-18.7
+middle 0 2140 848780 first table, after RC-18.7
+middle 365 2420 877540 first table, after RC-18.7
+large 0 2080 4317380 first table, after RC-18.7
+large 365 2360 4346140 first table, after RC-18.7

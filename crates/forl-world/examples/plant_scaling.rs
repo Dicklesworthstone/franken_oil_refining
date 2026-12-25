@@ -291,6 +291,10 @@ impl Tally {
         }
     }
 
+    pub fn sum(&self, of: fn(&TagTally) -> u64) -> u64 {
+        self.by_tag.values().map(of).sum()
+    }
+
     /// One line per tag: how many distinct digests, and one digest over all of them in order.
     pub fn list(&self, size: &str) -> String {
         let mut lines = String::new();
@@ -341,20 +345,25 @@ fn settled_plant(size: PlantSize, m: &Materials, releases: usize) -> Operational
 }
 
 /// The start of a season's first month and the end of its twelfth, at one product release a day.
-const RELEASES: [usize; 2] = [0, 365];
+pub const RELEASES: [usize; 2] = [0, 365];
 
-fn count(size: PlantSize, hours: u64, by_tag: bool) {
+/// The digests of this many settled hours, after this many product releases.
+pub fn hours_tally(size: PlantSize, releases: usize, hours: u64) -> Tally {
     let m = size.materials();
     let plant = StandingPlant::new(&m, Controls::default());
+    let mut state = settled_plant(size, &m, releases);
+    tallied(|| {
+        for _ in 0..hours {
+            hour(&mut state, &plant).unwrap();
+        }
+    })
+    .1
+}
+
+fn count(size: PlantSize, hours: u64, by_tag: bool) {
     for releases in RELEASES {
-        let mut state = settled_plant(size, &m, releases);
-        let ((), tally) = tallied(|| {
-            for _ in 0..hours {
-                hour(&mut state, &plant).unwrap();
-            }
-        });
-        let sum = |of: fn(&TagTally) -> u64| tally.by_tag.values().map(of).sum::<u64>();
-        let (made, bytes) = (sum(|t| t.made), sum(|t| t.bytes));
+        let tally = hours_tally(size, releases, hours);
+        let (made, bytes) = (tally.sum(|t| t.made), tally.sum(|t| t.bytes));
         let per_hour = |n: u64| n as f64 / hours as f64;
         println!(
             "{{\"kind\":\"count\",\"size\":\"{}\",\"releases\":{releases},\"hours\":{hours},\"digests_per_hour\":{:.2},\
@@ -363,9 +372,9 @@ fn count(size: PlantSize, hours: u64, by_tag: bool) {
             size.name(),
             per_hour(made),
             per_hour(bytes),
-            100.0 * sum(|t| t.repeats) as f64 / made as f64,
-            100.0 * sum(|t| t.repeat_bytes) as f64 / bytes as f64,
-            per_hour(sum(|t| t.verified)),
+            100.0 * tally.sum(|t| t.repeats) as f64 / made as f64,
+            100.0 * tally.sum(|t| t.repeat_bytes) as f64 / bytes as f64,
+            per_hour(tally.sum(|t| t.verified)),
             tally
                 .by_tag
                 .get("forl.stream-inventory.provisional.v1")

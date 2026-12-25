@@ -13,6 +13,8 @@ before: `last.json`, and `DAY.json` with the whole tally. Parts, in this order:
   plant     the checks of scripts/plant: each reference table is worked out again in Python and compared, the labels are read, and a day of the refinery
             from crude is played and checked. `check_figures.py` needs the papers, so it does not run here, and the summary says so
   readme    every example command of README and every number of its prose
+  speed     an hour of the three standard plants, new and after a year of releases, takes at most a tenth longer than the best on this host since the
+            table of what an hour digests last changed (`rc_12_scaling/hour_cost.txt`; the test beside it holds the digests themselves)
   stall     whether work goes on (`xtask lint wip --stall`)
 
 `--plain` runs only `rust`, without optimisation, and names each program whose result differs from the last optimised night. The push gate never sees
@@ -27,6 +29,7 @@ Exits: 0 nothing red; 8 something is; 5 it could not run; 9 it was called wrongl
 import argparse
 import concurrent.futures
 import datetime
+import hashlib
 import importlib.util
 import json
 import os
@@ -38,8 +41,9 @@ import subprocess
 import sys
 import time
 
-PARTS = ("receipts", "gate", "rust", "python", "plant", "readme", "stall")
+PARTS = ("receipts", "gate", "rust", "python", "plant", "readme", "speed", "stall")
 GATE = "xtask/push_gate.toml"
+HOUR_COST = "crates/forl-world/tests/rc_12_scaling/hour_cost.txt"
 OWNER = ("registries/owner_rulings.toml", "registries/loc_budget.toml", GATE)
 TOOLS = ("git", "cargo", "b3sum")
 MODULES = {"python": ("openpyxl", "xlrd"), "plant": ("numpy", "scipy")}
@@ -100,6 +104,11 @@ def differ(plain, optimised):
     end = {(r["crate"], r["kind"], r["target"]): (r["passed"], r["ignored"], r["failures"]) for r in optimised}
     mine = {(r["crate"], r["kind"], r["target"]): (r["passed"], r["ignored"], r["failures"]) for r in plain}
     return [f"{'/'.join(key)}: {mine.get(key)} without optimisation, {end.get(key)} with it" for key in sorted(end.keys() | mine.keys()) if end.get(key) != mine.get(key)]
+
+
+def slower(best, now):
+    """The hours that take more than a tenth longer than the best: {name: microseconds} twice -> {name: how much longer}."""
+    return {name: f"{100 * (us / best[name] - 1):.0f}% over the best, {us:.0f} us" for name, us in now.items() if us > 1.1 * best.get(name, us)}
 
 
 class Night:
@@ -203,6 +212,27 @@ class Night:
     def readme(self):
         code, _ = self.run(["bash", "scripts/e2e/rc_04_readme_examples.sh", self.folder / "readme", self.jobs], "readme.txt")
         self.results["readme commands and numbers"] = "ok" if code == 0 else f"exit {code}"
+
+    def speed(self, few=5, many=20):
+        """The lowest median of a few rounds. A busy host makes a round slow and never fast, so an hour that seems slow gets more rounds."""
+        record = hashlib.sha256((self.root / HOUR_COST).read_bytes()).hexdigest()
+        kept = self.folder / "best-hour.json"
+        known = json.loads(kept.read_text()) if kept.exists() else {}
+        best, now, done = known.get("us", {}) if known.get("hour_cost") == record else {}, {}, 0
+        while done < few or (done < many and slower(best, now)):
+            code, out = self.run(["cargo", "run", "-q", "--release", "--locked", "-p", "forl-world", "--example", "plant_scaling", "time"], "speed.txt")
+            rows = [json.loads(line) for line in out.splitlines() if line.startswith("{")]
+            if code or len(rows) != 6:
+                self.results["speed"] = f"exit {code}, {len(rows)} of 6 hours timed"
+                return
+            for row in rows:
+                name = f"{row['size']} after {row['releases']} releases"
+                now[name] = min(now.get(name, row["median_us"]), row["median_us"])
+            done += 1
+        over = slower(best, now)
+        self.results.update((f"speed {name}", over.get(name, "ok")) for name in now)
+        kept.write_text(json.dumps({"hour_cost": record, "us": {name: min(us, best.get(name, us)) for name, us in now.items()}}) + "\n")
+        self.notes.append(f"an hour, the best of {done} rounds: " + ", ".join(f"{name} {us:.0f} us" for name, us in now.items()))
 
     def stall(self):
         code, _ = self.xtask("lint", "wip", "--stall", log="stall.txt")

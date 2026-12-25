@@ -50,6 +50,10 @@ class Pure(unittest.TestCase):
         ends = [nightly.verdict_of_program(r) for r in (row("a"), row("a", failures=["t"], code=101), row("a", code=134))]
         self.assertEqual(ends, ["ok", "fails: t", "exit 134"])
 
+    def test_an_hour_is_slow_when_it_takes_more_than_a_tenth_longer_than_the_best(self):
+        best = {"a": 100.0, "b": 100.0, "c": 100.0}
+        self.assertEqual(nightly.slower(best, {"a": 110.0, "b": 112.0, "c": 50.0, "new": 900.0}), {"b": "12% over the best, 112 us"})
+
     def test_the_unoptimised_night_names_each_other_end(self):
         optimised = [row("a"), row("b"), row("c"), row("d")]
         plain = [row("a"), row("b", passed=2, failures=["t"], code=101), row("c", passed=2, ignored=1)]
@@ -68,7 +72,7 @@ class Fixture(unittest.TestCase):
         (self.root / "registries").mkdir()
         tools.mkdir()
         cargo = tools / "cargo"
-        cargo.write_text('#!/bin/sh\ncat "$ANSWER"\n')
+        cargo.write_text('#!/bin/sh\necho "$*" >> "$ANSWER.calls"\ncat "$ANSWER"\n')
         cargo.chmod(0o755)
         self.old = dict(os.environ)
         self.addCleanup(lambda: (os.environ.clear(), os.environ.update(self.old)))
@@ -136,6 +140,36 @@ class Fixture(unittest.TestCase):
                           "plant check_labels.py --self-test": "ok", "plant a day from crude": "ok"})
         self.assertTrue((self.folder / "crude-day").exists())
         self.assertIn("check_figures.py did not run", out)
+
+    def test_an_hour_is_held_against_the_best_on_this_host_until_the_table_of_its_digests_changes(self):
+        table = self.root / nightly.HOUR_COST
+        table.parent.mkdir(parents=True)
+        table.write_text("small 0 1 1 first table\n")
+        self.commit("no-bead: the table")
+        sizes = [(size, releases) for size in ("small", "middle", "large") for releases in (0, 365)]
+
+        def timed(slow=1.0, hours=6):
+            rows = [{"kind": "time", "size": size, "releases": releases, "median_us": 100.0} for size, releases in sizes[:hours]]
+            rows[-1]["median_us"] = 100.0 * slow
+            self.answer(*rows)
+            calls = pathlib.Path(f"{self.top / 'answer'}.calls")
+            calls.write_text("")
+            code, out = self.night("--only", "speed")
+            return code, len(calls.read_text().splitlines()), "speed large after 365 releases" in out, out
+
+        self.assertEqual(timed()[:3], (0, 5, False))
+        self.assertEqual(timed(slow=1.09)[:3], (0, 5, False))
+        code, rounds, named, out = timed(slow=1.2)
+        self.assertEqual((code, rounds, named), (8, 20, True), out)
+        self.assertIn("20% over the best, 120 us", out)
+        # A slow night is no new best, and neither is one within the limit: many small steps do not add up unseen.
+        self.assertEqual(timed(slow=1.12)[:3], (8, 20, True))
+        self.assertEqual(timed(slow=0.9)[:3], (0, 5, False))
+        self.assertEqual(timed(slow=1.0)[:3], (8, 20, True))
+        table.write_text("small 0 1 2 a longer record, for a reason\n")
+        self.commit("no-bead: more to digest")
+        self.assertEqual(timed(slow=1.2)[:3], (0, 5, False))
+        self.assertEqual(timed(hours=5)[:2], (8, 1))
 
     def test_a_dirty_clone_a_commit_without_a_gate_and_a_wrong_part_give_no_tally(self):
         (self.root / "stray").touch()

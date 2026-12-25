@@ -5,7 +5,7 @@ mod scaling;
 
 use forl_flowsheet::network::{ElementInventory, StreamInventory};
 use forl_world::OperationalState;
-use scaling::{Controls, Materials, PlantSize, StandingPlant, fixed_run, hour, tallied};
+use scaling::{Controls, Materials, PlantSize, RELEASES, StandingPlant, fixed_run, hour, hours_tally, tallied};
 
 /// Every distinct digest of the fixed run, as a count and one digest per schema tag. The run begins before the plant is
 /// built, so that a digest that is made once and kept is on the list too. A change that only makes the world faster leaves
@@ -105,6 +105,27 @@ fn middle_plant_closes_and_makes_the_digests_on_record() {
 #[test]
 fn large_plant_closes_and_makes_the_digests_on_record() {
     closes_repeats_and_matches(PlantSize::Large);
+}
+
+/// What 20 hours digest at the start and at the end of a year, one line for each: size, releases, digests, bytes, and why it is that much.
+const COST_ON_RECORD: &str = include_str!("rc_12_scaling/hour_cost.txt");
+
+/// The digest list above holds distinct digests, so it cannot see one that is made twice, nor a longer record behind the same count. This does.
+/// It does not depend on the host. The nightly run times the hours, which does (RC-18).
+#[test]
+fn an_hour_digests_as_much_as_is_on_record_and_the_record_says_why() {
+    let rows: Vec<Vec<&str>> = COST_ON_RECORD.lines().filter(|line| !line.starts_with('#')).map(|line| line.splitn(5, ' ').collect()).collect();
+    let mut now = Vec::new();
+    for size in PlantSize::ALL {
+        for releases in RELEASES {
+            let tally = hours_tally(size, releases, 20);
+            now.push([size.name().to_owned(), releases.to_string(), tally.sum(|t| t.made).to_string(), tally.sum(|t| t.bytes).to_string()]);
+        }
+    }
+    let record: Vec<_> = rows.iter().map(|row| &row[..row.len().min(4)]).collect();
+    let said: Vec<_> = now.iter().map(|row| row.join(" ")).collect();
+    assert_eq!(record, now, "write the rows that moved again, each with the reason at its end:\n{}", said.join("\n"));
+    assert!(rows.iter().all(|row| row.get(4).is_some_and(|why| why.split_whitespace().count() > 2)), "a row does not say why");
 }
 
 /// Four tanks change in an hour, and only they are digested. Fifty-six more that stand idle add nothing (RC-18.3).
