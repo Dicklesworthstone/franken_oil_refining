@@ -14,7 +14,7 @@ treatment and fuel utilities with their first run (section 35), and the in-memor
 the read-after-commit watermark (section 36). Sections 37 to 51 add the refusal lint and payload, the registry
 lint's roster row, BD-013's arm 00a record, BD-289's durable copies, the completed ICR capture, the gate register
 with L-GATE, the archive verifier, the WIP lint, BD-028's closures on both ISAs, and the FrankenSim pin move with the
-first closes on independent verification (BD-004 and BD-029 in section 51). Sections 54 to 62 go by capability and cover 2026-12-04 to
+first closes on independent verification (BD-004 and BD-029 in section 51). Sections 54 to 63 go by capability and cover 2026-12-04 to
 2026-12-24. Section 52 closes BD-030 and turns
 main's two red tests green. Each entry gives its measured result.
 
@@ -3189,6 +3189,19 @@ simple persistence on 2. One week is one observation, so this shows no skill eit
 
 The site runs the crates of this repository in the browser as WebAssembly. Its 3D plant, its process scenes and their physics are described in `web/TWIN.md`.
 
+## 63) A gate before every push (RC-03.1)
+
+`main` did not compile for 14 commits on 2026-12-01 and again for 16 days until 2026-12-22, while every check looked at somebody's working tree.
+
+- **`scripts/gate/prepush.sh COMMIT` says whether a commit may be pushed.** It brings the commit to a build host. There `xtask prepush`, built from `origin/main`,
+  checks it out in a clone of its own and runs format, clippy over every target, the lints, and the tests of the changed crates and of all that depend on them. Without a host
+  it says `unverified`; it never builds on the caller's machine.
+- **What is red may only shrink.** `xtask/push_gate.toml` names each unformatted file and each red lint with its count. Raising one takes a row of the owner that is already on `main`.
+- **A test cannot vanish.** One that ran on `main` and does not run in the commit is a finding, unless the message names the test that takes its place.
+- **A commit that changes the gate has to prove its own.** Ten faults are planted into it one after another, at least one for each step, and its gate has to refuse each. It also has to
+  pass its own commit, since one that refuses everything would notice every fault.
+- `forl-signer` was the one crate that did not take the workspace's lint table. It does now, and the gate asks it of every crate.
+
 ---
 
 ## Representative commits
@@ -3288,7 +3301,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **Adding a crate, a feature or a late edge:** schedule it in `registries/milestones.toml` at the milestone §60.4
   gives, keep `registries/crates.toml` in step, and run `xtask lint milestone --build`. Before a merge, `xtask lint all
   --gate G-WS-01` runs every lint online at the current milestone (`xtask lint --list` shows which those are).
-- **Compile and test on rch before pushing.** On 2026-12-01, 14 commits reached `main` uncompiled, and it did not
+- **Ask the gate before pushing:** `scripts/gate/prepush.sh COMMIT` (section 63). On 2026-12-01, 14 commits reached `main` uncompiled, and it did not
   build from `3e92db6` to `522829d` (section 28). `cargo fmt --check` passed on a test file rustc could not parse,
   so a clean fmt run is no syntax check.
 - **Editing `registries/refusals.toml` or `aliases.toml`:** two parsers read them, forl-types' generator and

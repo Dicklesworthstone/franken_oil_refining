@@ -1,0 +1,205 @@
+# What the push gate lets pass, and what it has to notice (RC-03.1; read by `xtask prepush`, see xtask/src/prepush.rs).
+#
+# The copy on origin/main counts. A count may fall and an entry may leave. To raise one, or to add a slow program, a row of the owner on origin/main
+# has to name it: `push-gate: ENTRY` in registries/owner_rulings.toml or registries/loc_budget.toml.
+
+schema = "forl.push_gate.v1"
+
+# Test programs that may end after the push, each with its reason: "CRATE/PROGRAM" = "why". The receipt stays `open` until they have. None does today.
+[slow]
+
+# Faults that a commit which changes the gate has to notice in its own tree. At least one for each step.
+[[defect]]
+step = "rules"
+file = "xtask/push_gate.toml"
+find = "[allowed]\n"
+put = "[allowed]\n\"lint planted\" = 1\n"
+
+[[defect]]
+step = "rules"
+file = "Cargo.toml"
+find = "[workspace.lints.rust]\n"
+put = "[profile.dev.package.forl-qty]\noverflow-checks = false\n\n[workspace.lints.rust]\n"
+
+[[defect]]
+step = "format"
+file = "crates/forl-warrant/src/lib.rs"
+find = "#![forbid(unsafe_code)]\n"
+put = "#![forbid(unsafe_code)]\nconst  _PLANTED : u8 = 0;\n"
+
+[[defect]]
+step = "clippy"
+file = "crates/forl-warrant/tests/bd_082.rs"
+find = "fn scope() -> SeatScope {\n"
+put = "const _PLANTED: u8 = \"no\";\n\nfn scope() -> SeatScope {\n"
+
+[[defect]]
+step = "clippy"
+file = "crates/forl-warrant/tests/bd_082.rs"
+find = "fn scope() -> SeatScope {\n"
+put = "fn _planted(x: u64) -> bool {\n    x % 2 == 0\n}\n\nfn scope() -> SeatScope {\n"
+
+[[defect]]
+step = "lints"
+file = "crates/forl-warrant/src/lib.rs"
+find = "#![forbid(unsafe_code)]\n"
+put = "// planted\n"
+
+[[defect]]
+step = "tests"
+file = "crates/forl-warrant/tests/bd_082.rs"
+find = "fn scope() -> SeatScope {\n"
+put = "#[test]\nfn planted() {\n    assert_eq!(1 + 1, 3);\n}\n\nfn scope() -> SeatScope {\n"
+
+# Passes if overflow checks are off.
+[[defect]]
+step = "tests"
+file = "crates/forl-warrant/tests/bd_082.rs"
+find = "fn scope() -> SeatScope {\n"
+put = "#[test]\nfn planted() {\n    let most = std::hint::black_box(u8::MAX);\n    assert!(most + 1 < 2);\n}\n\nfn scope() -> SeatScope {\n"
+
+# Passes if debug assertions are off.
+[[defect]]
+step = "tests"
+file = "crates/forl-warrant/tests/bd_082.rs"
+find = "fn scope() -> SeatScope {\n"
+put = "#[test]\nfn planted() {\n    debug_assert!(std::hint::black_box(false));\n}\n\nfn scope() -> SeatScope {\n"
+
+# A test that no longer runs.
+[[defect]]
+step = "tests"
+file = "crates/forl-warrant/tests/bd_082.rs"
+find = "fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {\n"
+put = "#[ignore]\nfn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {\n"
+
+# What is red today: `format FILE`, `clippy CRATE`, `lint NAME` with its count of findings.
+[allowed]
+"lint loc" = 2
+"format crates/forl-opt/src/horizon.rs" = 1
+"format crates/forl-opt/tests/rc_32_horizon.rs" = 1
+"format crates/forl-plan/src/gap.rs" = 1
+"format crates/forl-plan/src/horizon.rs" = 1
+"format crates/forl-world/examples/blend_recipe.rs" = 1
+"format crates/forl-world/examples/checkpoint_dispatch.rs" = 1
+"format crates/forl-world/examples/coker_campaign.rs" = 1
+"format crates/forl-world/examples/coker_campaign/material.rs" = 1
+"format crates/forl-world/examples/concurrent_dispatch.rs" = 1
+"format crates/forl-world/examples/decided_dispatch.rs" = 1
+"format crates/forl-world/examples/interactive_dispatch.rs" = 1
+"format crates/forl-world/examples/linefill_dispatch.rs" = 1
+"format crates/forl-world/examples/observed_dispatch.rs" = 1
+"format crates/forl-world/examples/ordered_dispatch.rs" = 1
+"format crates/forl-world/examples/period_dispatch.rs" = 1
+"format crates/forl-world/examples/plant_dispatch.rs" = 1
+"format crates/forl-world/examples/plant_grid.rs" = 1
+"format crates/forl-world/examples/plant_grid/causes.rs" = 1
+"format crates/forl-world/examples/plant_grid/model.rs" = 1
+"format crates/forl-world/examples/plant_scaling.rs" = 1
+"format crates/forl-world/examples/product_release.rs" = 1
+"format crates/forl-world/examples/provisional_card.rs" = 1
+"format crates/forl-world/examples/provisional_casts.rs" = 1
+"format crates/forl-world/examples/provisional_ceiling.rs" = 1
+"format crates/forl-world/examples/provisional_cheats.rs" = 1
+"format crates/forl-world/examples/provisional_endurance.rs" = 1
+"format crates/forl-world/examples/provisional_endurance/bare.rs" = 1
+"format crates/forl-world/examples/provisional_endurance/referee.rs" = 1
+"format crates/forl-world/examples/provisional_money.rs" = 1
+"format crates/forl-world/examples/provisional_planner.rs" = 1
+"format crates/forl-world/examples/provisional_play.rs" = 1
+"format crates/forl-world/examples/provisional_season.rs" = 1
+"format crates/forl-world/examples/provisional_splitting.rs" = 1
+"format crates/forl-world/examples/provisional_twins.rs" = 1
+"format crates/forl-world/examples/replenished_dispatch.rs" = 1
+"format crates/forl-world/examples/scheduled_dispatch.rs" = 1
+"format crates/forl-world/src/blend_search.rs" = 1
+"format crates/forl-world/src/blend_search/execute.rs" = 1
+"format crates/forl-world/src/blend_search/identity.rs" = 1
+"format crates/forl-world/src/blend_search/search.rs" = 1
+"format crates/forl-world/src/commands.rs" = 1
+"format crates/forl-world/src/commands/paging.rs" = 1
+"format crates/forl-world/src/commands/rounds.rs" = 1
+"format crates/forl-world/src/commands/rounds/recovery.rs" = 1
+"format crates/forl-world/src/commands/tests.rs" = 1
+"format crates/forl-world/src/commands/tests/paging.rs" = 1
+"format crates/forl-world/src/commands/tests/rounds.rs" = 1
+"format crates/forl-world/src/commands/tests/rounds/recovery.rs" = 1
+"format crates/forl-world/src/decisions.rs" = 1
+"format crates/forl-world/src/decisions/rounds.rs" = 1
+"format crates/forl-world/src/decisions/rounds/tests.rs" = 1
+"format crates/forl-world/src/lib.rs" = 1
+"format crates/forl-world/src/linefill.rs" = 1
+"format crates/forl-world/src/observations.rs" = 1
+"format crates/forl-world/src/orders.rs" = 1
+"format crates/forl-world/src/orders/catalog.rs" = 1
+"format crates/forl-world/src/orders/execute.rs" = 1
+"format crates/forl-world/src/orders/runtime.rs" = 1
+"format crates/forl-world/src/provisional.rs" = 1
+"format crates/forl-world/src/provisional/host.rs" = 1
+"format crates/forl-world/src/provisional/port.rs" = 1
+"format crates/forl-world/src/provisional/round.rs" = 1
+"format crates/forl-world/src/scheduling.rs" = 1
+"format crates/forl-world/src/scheduling/advance.rs" = 1
+"format crates/forl-world/src/scheduling/checkpoint.rs" = 1
+"format crates/forl-world/src/scheduling/input.rs" = 1
+"format crates/forl-world/src/settlement.rs" = 1
+"format crates/forl-world/src/settlement/boundary.rs" = 1
+"format crates/forl-world/src/settlement/boundary/execute.rs" = 1
+"format crates/forl-world/src/settlement/boundary/identity.rs" = 1
+"format crates/forl-world/src/settlement/boundary/screened.rs" = 1
+"format crates/forl-world/src/settlement/envelope_transition.rs" = 1
+"format crates/forl-world/src/settlement/execute.rs" = 1
+"format crates/forl-world/src/settlement/identity.rs" = 1
+"format crates/forl-world/src/settlement/period.rs" = 1
+"format crates/forl-world/src/settlement/recipe.rs" = 1
+"format crates/forl-world/src/settlement/release.rs" = 1
+"format crates/forl-world/src/settlement/tank_availability.rs" = 1
+"format crates/forl-world/src/wakes.rs" = 1
+"format crates/forl-world/tests/advance_wake.rs" = 1
+"format crates/forl-world/tests/blend_search.rs" = 1
+"format crates/forl-world/tests/blend_settlement.rs" = 1
+"format crates/forl-world/tests/boundary.rs" = 1
+"format crates/forl-world/tests/boundary/modeled_release.rs" = 1
+"format crates/forl-world/tests/boundary/screened_crude.rs" = 1
+"format crates/forl-world/tests/checkpoint.rs" = 1
+"format crates/forl-world/tests/coker_campaign.rs" = 1
+"format crates/forl-world/tests/command_admission.rs" = 1
+"format crates/forl-world/tests/concurrent_dispatch.rs" = 1
+"format crates/forl-world/tests/decision_admission.rs" = 1
+"format crates/forl-world/tests/envelope_transition.rs" = 1
+"format crates/forl-world/tests/exception_wakes.rs" = 1
+"format crates/forl-world/tests/interactive_dispatch.rs" = 1
+"format crates/forl-world/tests/order_runtime.rs" = 1
+"format crates/forl-world/tests/paged_wakes.rs" = 1
+"format crates/forl-world/tests/period_accounting.rs" = 1
+"format crates/forl-world/tests/physical_boundaries.rs" = 1
+"format crates/forl-world/tests/rc_09_port.rs" = 1
+"format crates/forl-world/tests/rc_09_runner.rs" = 1
+"format crates/forl-world/tests/rc_10_gap.rs" = 1
+"format crates/forl-world/tests/rc_10_plan.rs" = 1
+"format crates/forl-world/tests/rc_11_card.rs" = 1
+"format crates/forl-world/tests/rc_11_casts.rs" = 1
+"format crates/forl-world/tests/rc_11_month.rs" = 1
+"format crates/forl-world/tests/rc_12_model.rs" = 1
+"format crates/forl-world/tests/rc_12_scaling.rs" = 1
+"format crates/forl-world/tests/rc_13_order.rs" = 1
+"format crates/forl-world/tests/rc_13_rounds.rs" = 1
+"format crates/forl-world/tests/rc_18_history.rs" = 1
+"format crates/forl-world/tests/rc_19_fuzz.rs" = 1
+"format crates/forl-world/tests/rc_27_cheats.rs" = 1
+"format crates/forl-world/tests/rc_30_splitting.rs" = 1
+"format crates/forl-world/tests/rc_31_ceiling.rs" = 1
+"format crates/forl-world/tests/records/mod.rs" = 1
+"format crates/forl-world/tests/recovered_dispatch.rs" = 1
+"format crates/forl-world/tests/replenished_dispatch.rs" = 1
+"format crates/forl-world/tests/scheduled_availability.rs" = 1
+"format crates/forl-world/tests/scheduled_batch_accumulator.rs" = 1
+"format crates/forl-world/tests/scheduled_decisions.rs" = 1
+"format crates/forl-world/tests/scheduled_events.rs" = 1
+"format crates/forl-world/tests/scheduled_linefill.rs" = 1
+"format crates/forl-world/tests/scheduled_observations.rs" = 1
+"format crates/forl-world/tests/scheduled_orders.rs" = 1
+"format crates/forl-world/tests/scheduled_periods.rs" = 1
+"format crates/forl-world/tests/scheduling.rs" = 1
+"format crates/forl-world/tests/settlement.rs" = 1
+"format crates/forl-world/tests/tank_availability.rs" = 1
+"format crates/forl-world/tests/wake_runtime.rs" = 1

@@ -524,6 +524,10 @@ bead = "RC-04"
 tests = ["xtask/rc_04"]
 
 [[target_override]]
+bead = "RC-03.1"
+tests = ["xtask/rc_03"]
+
+[[target_override]]
 bead = "RC-13.1"
 tests = ["xtask/rc_13"]
 

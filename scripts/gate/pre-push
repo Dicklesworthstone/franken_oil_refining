@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# A git hook for whoever wants it: no push to main or master before the gate has judged the commit. To install it in one clone:
+#   ln -s ../../scripts/gate/pre-push .git/hooks/pre-push
+while read -r _ commit ref _; do
+  case $ref in
+    refs/heads/main | refs/heads/master) [ -n "${commit//0/}" ] || continue ;;
+    *) continue ;;
+  esac
+  [ "${judged:-}" = "$commit" ] || "$(git rev-parse --show-toplevel)/scripts/gate/prepush.sh" "$commit" < /dev/null || exit 1
+  judged=$commit
+done

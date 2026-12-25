@@ -37,6 +37,9 @@
 //!
 //! RC-13.1 adds `lint commits`: a commit names its bead, or says why it has none: see [`commits`].
 //!
+//! RC-03.1 adds `prepush`: whether a commit may be pushed, judged in a clone of the gate's own by a program built from
+//! `origin/main`: see [`prepush`].
+//!
 //! The binary's subcommands are in [`cli`].
 #![forbid(unsafe_code)]
 
@@ -62,6 +65,7 @@ pub mod lexer;
 pub mod loc;
 pub mod milestone;
 pub mod one_id;
+pub mod prepush;
 pub mod readme_examples;
 pub mod receipt;
 pub mod refusal_lint;

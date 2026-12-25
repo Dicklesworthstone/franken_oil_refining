@@ -3,6 +3,7 @@
 
 mod commits_cmd;
 mod fsleaf_cmd;
+mod prepush_cmd;
 
 use crate::{
     budget_parity, check_caps, check_claims, check_deps, check_libm, check_scope, close_lint,
@@ -129,6 +130,10 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       machine (BD-038)
   xtask check one-asupersync [--manifest-path FILE | --metadata FILE]
                                                       INV-RT-01 one asupersync id; L-4 only forl-runtime; L-5 no sqlite
+  xtask prepush COMMIT [--base origin/main] [--root CLONE] [--only STEP,...] [--jobs 8]
+                [--finish | --receipts]
+                                                      may this commit be pushed? It checks the commit out in CLONE, which has
+                                                      to be the gate's own; scripts/gate/prepush.sh does the rest (RC-03.1)
   xtask readme-examples check [--root DIR]            README's example commands and the numbers beside them against
                                                       tests/fixtures/readme/{outputs.txt,numbers.tsv} (RC-04)
   xtask readme-examples run --folder DIR [--jobs 8] [--out FILE] [--accept REASON] [--root DIR]
@@ -244,6 +249,7 @@ pub fn run(args: &[String]) -> i32 {
         ["check-claims", ..] => check_claims_cmd(&args[1..]),
         ["check-budget-parity", ..] => check_budget_parity_cmd(&args[1..]),
         ["readme-examples", ..] => readme_examples_cmd(&args[1..]),
+        ["prepush", ..] => prepush_cmd::prepush(&args[1..]),
         ["target-dir"] => match target_dir::from_env() {
             Ok(p) => {
                 println!("{}", p.display());

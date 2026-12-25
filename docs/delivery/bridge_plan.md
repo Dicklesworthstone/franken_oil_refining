@@ -290,7 +290,7 @@ are estimates, not measurements.
 - **Now:** the workspace does not compile; ten tests, clippy, fmt, two lints and the workspace gate are red.
 - **Target:** every commit on `origin/main` compiles and is no worse than its parent.
 - **Success:** receipts for every commit for 30 days; the gate refuses the two historical breaks and passes their parents.
-- **Plan:** RC-01 fixes the build and settles three disputed numbers by exact arithmetic. RC-03.1 checks a commit in a clean
+- **Plan:** RC-01 fixes the build and settles three disputed numbers by exact arithmetic. RC-03.1 (built: `scripts/gate/prepush.sh`) checks a commit in a clean
   clone, with a ratchet: red checks are listed by name and count, and may only shrink. The judge is the gate on `origin/main`,
   and a commit that changes the gate must first show that the new one still catches a planted defect per step. Receipts live
   outside the tree, because a commit cannot contain its own. Four slow test programs would have kept 72% of past commits over

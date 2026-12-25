@@ -26,7 +26,11 @@ Project-local agent instructions for `franken_oil_refining`. Machine-level safet
 - **Fail-closed `rch` usage:** Never bypass `~/.rch/shims/cargo` or invoke `~/.rustup/.../cargo` directly. When workers have limited free slots, prefer explicit `-j 1` (e.g., `RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary rch exec -- cargo test -j 1 --locked -p <crate>`).
 - **Workers do not receive `.git` or `planning/`:** Pass `FORL_SOURCE_COMMIT` when generating receipts and verify source digests locally against git. Pass `--inputs <dir>` to `xtask lint registries` when running Day-1 owner-ruling checks remotely.
 - **No hardcoded mount or home paths:** Derive `CARGO_TARGET_DIR` from `$BUILD_SSD` via `. scripts/env/forl_cargo_env.sh` (`xtask target-dir`), and put bulk scratch/archives under `$BIG_SCRATCH` or operator archive mounts. Run `xtask scan volume-paths` to ensure no absolute user/volume paths enter tracked files.
-- **Never push uncompiled code:** `cargo fmt --check` is not a syntax check. Always run `cargo check --workspace --all-targets --locked` and targeted `cargo test --locked` on `rch` before committing.
+- **Never push a commit that the gate has not judged:** before every push run `scripts/gate/prepush.sh COMMIT` (`xtask prepush`, RC-03.1). It judges the commit and not the working tree, in the gate's own clone on a build host: format, clippy over every target, the lints, and the tests of the changed crates and of all that depend on them.
+  - Exit 0: it may be pushed. 8: it may not, and the findings say why. 6: no host has judged it, which is no pass. `git config --add forl.gateHost HOST:FOLDER` names a host for a clone.
+  - What is red today stands in `xtask/push_gate.toml`, each with its count. An entry that you turn green leaves the list in the same commit. Only the owner can let one rise.
+  - A test that you rename or replace needs a line in the message: `replaces-test: CRATE/PROGRAM::OLD => CRATE/PROGRAM::NEW`.
+  - Ask the gate before `main` moves to the commit: a tool on this machine pushes what is committed here within minutes.
 
 ## 3. Architecture & Registry Invariants (§60.2–§60.9)
 
@@ -53,6 +57,7 @@ Run via `cargo run --locked -p xtask -- ...` on an `rch` worker:
 - `xtask lint close-reasons` — verifies every closed bead's typed reason, evidence triple, close-time receipt, and open-blocker invariant.
 - `xtask lint gates` — L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (`BD-086`).
 - `xtask lint goals` — every goal, scenario, bet and anti-goal of the plan has a row in `registries/goals.toml` whose beads and gates exist and whose state is earned (`RC-14`). When you close a bead that a row names, the row may claim more.
+- `xtask prepush COMMIT` — may this commit be pushed? `scripts/gate/prepush.sh` runs it on a build host (`RC-03.1`). `--receipts --base REF` lists what the receipts say of each commit since `REF`.
 - `xtask lint docs` — README's status block is fresh and every path exists that README, CHANGELOG and this file name in a link or alone between backticks (a command line is not read); `--write` makes the block again (`RC-15`). Never edit the block by hand.
 - `xtask lint wip` — rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (`BD-037`).
 - `xtask archive verify` — independent second-machine BLAKE3 re-hash for `G-DATA-SNAP-00` arm `00b` (`BD-038`).

@@ -19,3 +19,6 @@ path = "src/main.rs"
 ed25519-dalek = { version = "=2.2.0", default-features = false, features = ["fast"] }
 forl-types = { workspace = true }
 forl-wire = { workspace = true }
+
+[lints]
+workspace = true

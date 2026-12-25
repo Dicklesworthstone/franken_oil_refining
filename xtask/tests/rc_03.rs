@@ -1,0 +1,505 @@
+//! RC-03.1: what the push gate decides. `scripts/e2e/rc_03_push_gate.sh` runs it on real commits.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+use xtask::milestone::{DeclDep, WsPkg, members_from_metadata, metadata_no_deps};
+use xtask::prepush::{
+    GATE_REL, Gate, Lists, Names, Step, compare, documented, listed, lists_from_json,
+    lists_to_json, mentions, raised, ran, read_gate, scope, touches_gate, vanished, verdict,
+    weakened,
+};
+
+fn root() -> &'static Path {
+    Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap()
+}
+
+fn words(text: &str) -> BTreeSet<String> {
+    text.split_whitespace().map(str::to_owned).collect()
+}
+
+fn paths(text: &str) -> Vec<String> {
+    text.split_whitespace().map(str::to_owned).collect()
+}
+
+fn counts(rows: &[(&str, u64)]) -> BTreeMap<String, u64> {
+    rows.iter()
+        .map(|(entry, count)| ((*entry).to_owned(), *count))
+        .collect()
+}
+
+fn gate(rows: &[(&str, u64)], slow: &[&str]) -> Gate {
+    let slow = slow
+        .iter()
+        .map(|program| ((*program).to_owned(), "it builds".to_owned()))
+        .collect();
+    Gate {
+        allowed: counts(rows),
+        slow,
+        defects: Vec::new(),
+    }
+}
+
+/// `base` is used by `middle`, that by `top`, and `alone` by nobody.
+fn members() -> Vec<WsPkg> {
+    let member = |name: &str, needs: &[&str]| WsPkg {
+        name: name.to_owned(),
+        deps: needs
+            .iter()
+            .map(|need| DeclDep {
+                name: (*need).to_owned(),
+                key: (*need).to_owned(),
+                kind: "dev".to_owned(),
+                optional: false,
+                features: Vec::new(),
+                default_features: true,
+            })
+            .collect(),
+        features: BTreeMap::new(),
+    };
+    vec![
+        member("alone", &[]),
+        member("base", &["serde"]),
+        member("middle", &["base"]),
+        member("top", &["middle"]),
+    ]
+}
+
+#[test]
+fn the_scope_is_what_changed_and_all_that_leans_on_it() {
+    let of = |changed: &str, readers: &str| scope(&paths(changed), &words(readers), &members());
+    assert_eq!(of("crates/top/src/lib.rs", ""), words("top"));
+    assert_eq!(of("crates/base/src/lib.rs", ""), words("base middle top"));
+    assert_eq!(
+        of("crates/middle/tests/x.rs docs/a.md", ""),
+        words("middle top")
+    );
+    // A changed file that only a crate's tests read brings that crate in.
+    assert_eq!(of("tests/fixtures/a.tsv", "alone"), words("alone"));
+    assert_eq!(of("docs/a.md", ""), words(""));
+    for whole in [
+        "Cargo.lock",
+        "Cargo.toml",
+        "crates/top/Cargo.toml",
+        "rust-toolchain.toml",
+        ".cargo/config.toml",
+    ] {
+        assert_eq!(of(whole, ""), words("alone base middle top"), "{whole}");
+    }
+}
+
+#[test]
+fn a_changed_file_is_looked_for_by_its_name_and_its_folders() {
+    let all =
+        |path: &str| mentions(&paths(path)).map(|words| words.into_iter().collect::<Vec<_>>());
+    let of = |path: &str| all(path)[0].clone();
+    assert_eq!(all("README.md"), [vec!["README.md"], vec![]]);
+    assert_eq!(
+        all("registries/goals.toml"),
+        [vec!["goals.toml", "registries/\""], vec!["registries\""]]
+    );
+    let deep = [
+        "a.tsv",
+        "fixtures/plant\"",
+        "fixtures/plant/\"",
+        "fixtures/plant/{",
+        "tests/\"",
+        "tests/fixtures\"",
+        "tests/fixtures/\"",
+    ];
+    assert_eq!(
+        all("tests/fixtures/plant/a.tsv"),
+        [deep.to_vec(), vec!["tests\""]]
+    );
+    let own = of("crates/forl-world/src/lib.rs");
+    assert!(
+        own.contains(&"forl-world/src/lib.rs".to_owned()) && !own.contains(&"lib.rs".to_owned()),
+        "{own:?}"
+    );
+    assert!(of("xtask/src/wip.rs").contains(&"xtask/src/wip.rs".to_owned()));
+}
+
+#[test]
+fn every_changed_crate_of_this_workspace_is_in_scope() {
+    let members = members_from_metadata(&metadata_no_deps(root()).unwrap()).unwrap();
+    assert!(members.len() > 20);
+    let folder = |name: &str| {
+        if name == "xtask" {
+            "xtask".to_owned()
+        } else {
+            format!("crates/{name}")
+        }
+    };
+    let mut seed = 7_u64;
+    for _ in 0..200 {
+        let mut picked = BTreeSet::new();
+        for member in &members {
+            // Knuth's MMIX generator.
+            seed = seed
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            if (seed >> 60) == 0 {
+                picked.insert(member.name.clone());
+            }
+        }
+        let changed: Vec<String> = picked
+            .iter()
+            .map(|name| format!("{}/src/lib.rs", folder(name)))
+            .collect();
+        let scope = scope(&changed, &BTreeSet::new(), &members);
+        assert!(picked.is_subset(&scope));
+        // Nothing outside leans on anything inside, and everything inside has a reason.
+        for member in &members {
+            let leans = member.deps.iter().any(|dep| scope.contains(&dep.name));
+            assert_eq!(
+                scope.contains(&member.name),
+                leans || picked.contains(&member.name),
+                "{}",
+                member.name
+            );
+        }
+    }
+}
+
+#[test]
+fn a_count_may_fall_and_never_rise() {
+    let old = gate(&[("lint loc", 2), ("format a.rs", 1)], &["x/slow"]);
+    assert!(raised(&old, &old, "").is_empty());
+    assert!(raised(&old, &gate(&[("lint loc", 1)], &[]), "").is_empty());
+    let more = raised(
+        &old,
+        &gate(
+            &[("lint loc", 3), ("format b.rs", 1)],
+            &["x/slow", "x/other"],
+        ),
+        "",
+    );
+    assert_eq!(
+        more,
+        [
+            "`format b.rs` rises from 0 to 1",
+            "`lint loc` rises from 2 to 3",
+            "`x/other` becomes a slow program"
+        ]
+    );
+}
+
+#[test]
+fn only_a_row_of_the_owner_that_names_the_entry_lets_it_rise() {
+    let (old, new) = (gate(&[], &[]), gate(&[("lint loc", 1)], &["x/other"]));
+    let one = raised(&old, &new, "new_scope = \"push-gate: lint loc\"");
+    assert_eq!(one, ["`x/other` becomes a slow program"]);
+    assert_eq!(
+        raised(&old, &new, "new_scope = \"push-gate: lint loc and more\"").len(),
+        2
+    );
+    assert!(
+        raised(
+            &old,
+            &new,
+            "\"push-gate: lint loc\" \"push-gate: slow x/other\""
+        )
+        .is_empty()
+    );
+}
+
+#[test]
+fn what_is_found_has_to_be_what_the_list_allows() {
+    let allowed = counts(&[("lint loc", 2), ("clippy a", 3), ("lint-like", 1)]);
+    assert!(compare("lint", &allowed, &counts(&[("lint loc", 2)])).is_empty());
+    let more = compare(
+        "lint",
+        &allowed,
+        &counts(&[("lint loc", 3), ("lint docs", 1)]),
+    );
+    assert_eq!(
+        more,
+        [
+            "lint docs: 1, and 0 is allowed",
+            "lint loc: 3, and 2 is allowed"
+        ]
+    );
+    // An entry that turned green has to leave the list, or it could go red again unseen.
+    let less = compare("lint", &allowed, &counts(&[]));
+    assert_eq!(less.len(), 1);
+    assert!(less[0].starts_with("lint loc: 0 now"), "{less:?}");
+}
+
+#[test]
+fn a_test_cannot_vanish() {
+    let names = |run: &str, ignored: &str| Names {
+        run: words(run),
+        ignored: words(ignored),
+    };
+    let old: Lists = [
+        ("a/one".to_owned(), names("x y", "z")),
+        ("b/two".to_owned(), names("p", "")),
+    ]
+    .into();
+    let with = |one: Option<Names>, message: &str, owner: &str| {
+        let mut new = old.clone();
+        new.remove("a/one");
+        new.extend(one.map(|names| ("a/one".to_owned(), names)));
+        new.insert("a/three".to_owned(), names("x y w", "v"));
+        vanished(&old, &new, &words("a"), message, owner)
+    };
+    assert!(with(Some(names("x y more", "")), "", "").is_empty());
+    let gone = ["a/one::y ran on origin/main and does not run here"];
+    assert_eq!(with(Some(names("x", "")), "", ""), gone, "deleted");
+    assert_eq!(with(Some(names("x", "y z")), "", ""), gone, "ignored");
+    assert_eq!(
+        with(None, "", "").len(),
+        2,
+        "a program that is gone is all its tests"
+    );
+    // A replacement has to be named, and to run.
+    assert!(
+        with(
+            Some(names("x", "")),
+            "replaces-test: a/one::y => a/three::w",
+            ""
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        with(
+            Some(names("x", "")),
+            "replaces-test: a/one::y => a/three::v",
+            ""
+        ),
+        gone
+    );
+    assert_eq!(
+        with(
+            Some(names("x", "")),
+            "replaces-test: a/one::x => a/three::w",
+            ""
+        ),
+        gone
+    );
+    assert!(with(None, "Move them\n\nreplaces-test: a/one => a/three\n", "").is_empty());
+    assert!(
+        with(
+            Some(names("x", "")),
+            "",
+            "id = \"push-gate: test a/one::y\""
+        )
+        .is_empty()
+    );
+    // A crate out of scope was not listed again, so nothing is said about it.
+    assert!(vanished(&old, &Lists::new(), &words("c"), "", "").is_empty());
+}
+
+#[test]
+fn the_tally_is_read_and_not_the_last_line_alone() {
+    let names = Names {
+        run: listed("a::x: test\na::y: test\nz: benchmark\n\n2 tests, 1 benchmark\n"),
+        ignored: BTreeSet::new(),
+    };
+    assert_eq!(names.run, words("a::x a::y"));
+    let good = ran(
+        "running 2 tests\ntest result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s\n",
+        &names,
+    );
+    assert!(good.whole && good.passed == 2 && good.failed.is_empty());
+    let short = ran(
+        "test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.01s\n",
+        &names,
+    );
+    assert!(!short.whole, "one test did not run");
+    assert!(!ran("running 2 tests\n", &names).whole, "it broke off");
+    let text = "failures:\n\n---- a::x stdout ----\nboom\n\n\nfailures:\n    a::x\n\ntest result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n";
+    let bad = ran(&format!("\n{text}"), &names);
+    assert_eq!(bad.failed, words("a::x"));
+    assert!(bad.whole);
+}
+
+#[test]
+fn a_profile_that_takes_the_checks_out_is_named() {
+    assert!(
+        weakened(
+            "Cargo.toml",
+            "[profile.dev]\nopt-level = 1\noverflow-checks = true\n"
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        weakened("Cargo.toml", "[profile.dev]\noverflow-checks = false\n"),
+        ["Cargo.toml sets profile.dev.overflow-checks"]
+    );
+    let one = "[profile.test.package.forl-qty]\ndebug-assertions = false\n";
+    assert_eq!(
+        weakened("Cargo.toml", one),
+        ["Cargo.toml sets profile.test.package.forl-qty.debug-assertions"]
+    );
+    assert_eq!(
+        weakened("Cargo.toml", "[profile\n").len(),
+        1,
+        "what cannot be read is no pass"
+    );
+    let member = "[package]\nname = \"a\"\n";
+    assert!(
+        weakened(
+            "crates/a/Cargo.toml",
+            &format!("{member}[lints]\nworkspace = true\n")
+        )
+        .is_empty()
+    );
+    assert_eq!(
+        weakened("crates/a/Cargo.toml", member),
+        ["crates/a/Cargo.toml does not take the workspace's lint table"]
+    );
+    assert_eq!(
+        weakened(
+            "crates/a/Cargo.toml",
+            &format!("{member}[lints.clippy]\nall = \"allow\"\n")
+        )
+        .len(),
+        1
+    );
+    assert!(weakened("tests/fixtures/x/crates/a/Cargo.toml", member).is_empty());
+}
+
+#[test]
+fn what_judges_a_commit_is_the_gate() {
+    for path in [
+        "xtask/src/wip.rs",
+        "xtask/tests/bd_024.rs",
+        "scripts/gate/prepush.sh",
+        "rustfmt.toml",
+        "crates/forl-world/rustfmt.toml",
+        "clippy.toml",
+        ".cargo/config.toml",
+        "crates/a/.cargo/config.toml",
+        "rust-toolchain.toml",
+        "Cargo.toml",
+    ] {
+        assert!(touches_gate(&paths(path), true), "{path}");
+    }
+    assert!(!touches_gate(
+        &paths("crates/a/src/lib.rs crates/a/Cargo.toml docs/xtask/x.md"),
+        false
+    ));
+    // Taking an entry off the list is ordinary work.
+    assert!(!touches_gate(&paths(GATE_REL), true));
+    assert!(touches_gate(&paths(GATE_REL), false));
+}
+
+#[test]
+fn a_receipt_that_waits_is_no_pass() {
+    let step = |findings: &[&str]| Step {
+        name: "tests",
+        tenths: 1,
+        findings: findings.iter().map(|text| (*text).to_owned()).collect(),
+    };
+    assert_eq!(verdict(&[step(&[])], &[]), "pass");
+    assert_eq!(verdict(&[step(&[])], &["xtask/bd_024".to_owned()]), "open");
+    assert_eq!(
+        verdict(&[step(&[]), step(&["x"])], &["xtask/bd_024".to_owned()]),
+        "fail"
+    );
+}
+
+#[test]
+fn a_receipt_gives_its_lists_back() {
+    let lists: Lists = [
+        (
+            "a/one".to_owned(),
+            Names {
+                run: words("x y"),
+                ignored: words("z"),
+            },
+        ),
+        ("b/lib".to_owned(), Names::default()),
+    ]
+    .into();
+    let text = lists_to_json(&lists).to_string();
+    assert_eq!(
+        lists_from_json(&serde_json::from_str(&text).unwrap()),
+        Some(lists)
+    );
+    assert_eq!(
+        lists_from_json(&serde_json::json!({"a/one": [["x"]]})),
+        None
+    );
+    assert_eq!(lists_from_json(&serde_json::Value::Null), None);
+}
+
+#[test]
+fn the_list_is_read_strictly() {
+    let bad = |text: &str| read_gate(text).unwrap_err();
+    assert!(bad("[allowed]\n\"lint loc\" = 0\n").contains("above 0"));
+    assert!(bad("[allowed]\n\"lint loc\" = \"many\"\n").contains("above 0"));
+    assert!(bad("[slow]\n\"xtask/bd_024\" = \" \"\n").contains("what reason"));
+    assert!(
+        bad("[[defect]]\nstep = \"fmt\"\nfile = \"a\"\nfind = \"b\"\nput = \"c\"\n")
+            .contains("no step")
+    );
+    assert!(bad("[[defect]]\nstep = \"format\"\n").contains("`file`"));
+}
+
+#[test]
+fn a_test_of_the_documentation_has_a_name_without_its_line() {
+    let text = "crates/a/src/lib.rs - (line 8) - compile fail: test\ncrates/a/src/lib.rs - (line 26): test\n\
+        crates/a/src/x.rs - x::Y (line 3): test\ncrates/a/src/x.rs - x::Y (line 30): test\n\n4 tests, 0 benchmarks\n\
+        crates/b/src/lib.rs - z (line 1): test\n\n1 test, 0 benchmarks\n";
+    let lists = documented(text);
+    assert_eq!(lists.keys().collect::<Vec<_>>(), ["a/doc", "b/doc"]);
+    let names: Vec<&str> = lists["a/doc"].run.iter().map(String::as_str).collect();
+    let expected = [
+        "lib.rs - #1",
+        "lib.rs - - compile fail #1",
+        "x.rs - x::Y #1",
+        "x.rs - x::Y #2",
+    ];
+    assert_eq!(names, expected.map(|name| format!("crates/a/src/{name}")));
+    // Ten lines further down they are the same tests. One of two that is gone is missed.
+    assert_eq!(
+        documented(
+            &text
+                .replace("(line 8)", "(line 18)")
+                .replace("(line 3)", "(line 13)")
+        ),
+        lists
+    );
+    let less = documented(&text.replace("crates/a/src/x.rs - x::Y (line 30): test\n", ""));
+    assert_eq!(vanished(&lists, &less, &words("a b"), "", "").len(), 1);
+}
+
+/// The list that is in force: its programs exist, and each fault still fits its file and has a step of its own.
+#[test]
+fn the_list_in_force_fits_the_tree() {
+    let gate = read_gate(&std::fs::read_to_string(root().join(GATE_REL)).unwrap()).unwrap();
+    for program in gate.slow.keys() {
+        let (name, test) = program.split_once('/').unwrap();
+        let folder = if name == "xtask" {
+            "xtask".to_owned()
+        } else {
+            format!("crates/{name}")
+        };
+        assert!(
+            root().join(format!("{folder}/tests/{test}.rs")).exists(),
+            "{program}"
+        );
+    }
+    for defect in &gate.defects {
+        let text = std::fs::read_to_string(root().join(&defect.file)).unwrap();
+        assert_eq!(
+            text.matches(&defect.find).count(),
+            1,
+            "{}: {}",
+            defect.file,
+            defect.find
+        );
+        assert!(!defect.put.is_empty() && defect.put != defect.find);
+    }
+    let steps: BTreeSet<&str> = gate
+        .defects
+        .iter()
+        .map(|defect| defect.step.as_str())
+        .collect();
+    assert_eq!(
+        steps,
+        xtask::prepush::STEPS.into_iter().collect(),
+        "a fault for each step"
+    );
+}
