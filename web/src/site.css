@@ -196,7 +196,7 @@ p { text-wrap: pretty; }
 .bench { padding: clamp(52px, 7vw, 96px) 0; border-top: 1px solid var(--line); background: radial-gradient(60rem 34rem at 14% 0, rgb(244 197 49 / .07), transparent 70%); --c: var(--sulfur); }
 .bench .lede a { color: var(--text); text-underline-offset: 4px; text-decoration-color: var(--line-3); }
 .bench-box { margin-top: 36px; border: 1px solid var(--line-2); border-radius: 20px; background: linear-gradient(170deg, var(--panel-2), var(--raise)); overflow: clip; }
-.bench-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line-2); }
+.bench-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(min-content, 1fr); border-bottom: 1px solid var(--line-2); }
 .bench-tabs button { position: relative; display: grid; gap: 2px; align-content: start; padding: 14px clamp(10px, 1.25vw, 18px) 13px; font-size: .94rem; line-height: 1.25; font-weight: 580; color: var(--muted); transition: color .2s, background .2s; }
 .bench-tabs button + button { border-left: 1px solid var(--line); }
 .bench-tabs small { font: 500 .74rem/1.3 var(--mono); color: var(--faint); white-space: nowrap; }

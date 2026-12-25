@@ -7,6 +7,7 @@ import { ACESFilmicToneMapping, CircleGeometry, DirectionalLight, InstancedMesh,
 import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
 import { reformer } from "./beds";
+import { cracking } from "./cracking";
 import { gasworks } from "./gasworks";
 import { crude } from "./trays";
 import { blower, compressor, cooler, FLAME_STEPS, furnace, spill, sulfur, type Build, type Shown } from "./builds";
@@ -29,6 +30,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
   cooler: { build: cooler, shows: SHOWS.cooler, slow: [0, 0, SLOW.cooler], flame: 0, sets: "steam", floor: -2.35 },
   sulfur: { build: sulfur, shows: SHOWS.sulfur, slow: [0, 0, 0], flame: 0, sets: "recovered", floor: 0 },
   crude: { build: crude, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
+  cracker: { build: cracking, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   gas: { build: gasworks, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
 };

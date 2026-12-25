@@ -1,0 +1,693 @@
+{
+ "about": "Written by `bun run state` from the file of the engine's riser_state. `measured` is the plant's own, from tests/fixtures/plant/figures.tsv.",
+ "diameter": 0.8,
+ "height": 33,
+ "runs": [
+  {
+   "number": 1,
+   "oil": 25.7,
+   "oilKelvin": 494,
+   "steam": 1.413,
+   "steamKelvin": 773,
+   "catalyst": 162.68,
+   "catalystKelvin": 1033,
+   "pascal": 180000,
+   "measured": {
+    "kelvin": 808,
+    "gasoline": 0.469,
+    "coke": 0.0534
+   },
+   "solved": {
+    "kelvin": 839.72,
+    "gasoline": 0.45965,
+    "coke": 0.05267
+   }
+  },
+  {
+   "number": 2,
+   "oil": 26.9,
+   "oilKelvin": 494,
+   "steam": 1.345,
+   "steamKelvin": 773,
+   "catalyst": 146.07,
+   "catalystKelvin": 1004,
+   "pascal": 180000,
+   "measured": {
+    "kelvin": 805,
+    "gasoline": 0.4279,
+    "coke": 0.0543
+   },
+   "solved": {
+    "kelvin": 803.06,
+    "gasoline": 0.39384,
+    "coke": 0.0524
+   }
+  },
+  {
+   "number": 3,
+   "oil": 23.6,
+   "oilKelvin": 494,
+   "steam": 1.357,
+   "steamKelvin": 773,
+   "catalyst": 143.25,
+   "catalystKelvin": 1006,
+   "pascal": 180000,
+   "measured": {
+    "kelvin": 806,
+    "gasoline": 0.4178,
+    "coke": 0.0569
+   },
+   "solved": {
+    "kelvin": 816.52,
+    "gasoline": 0.44104,
+    "coke": 0.05563
+   }
+  },
+  {
+   "number": 4,
+   "oil": 19.95,
+   "oilKelvin": 494,
+   "steam": 1.397,
+   "steamKelvin": 773,
+   "catalyst": 143.64,
+   "catalystKelvin": 960,
+   "pascal": 180000,
+   "measured": {
+    "kelvin": 795,
+    "gasoline": 0.4388,
+    "coke": 0.0583
+   },
+   "solved": {
+    "kelvin": 803.57,
+    "gasoline": 0.46351,
+    "coke": 0.06252
+   }
+  }
+ ],
+ "shown": 2,
+ "heights": [
+  {
+   "up": 0,
+   "kelvin": 820.75,
+   "gasoline": 0,
+   "gas": 0,
+   "coke": 0,
+   "speed": 11.728,
+   "seconds": 0
+  },
+  {
+   "up": 0.5,
+   "kelvin": 819.78,
+   "gasoline": 0.02313,
+   "gas": 0.004,
+   "coke": 0.00289,
+   "speed": 12.174,
+   "seconds": 0.1042
+  },
+  {
+   "up": 1,
+   "kelvin": 818.92,
+   "gasoline": 0.04362,
+   "gas": 0.00757,
+   "coke": 0.00546,
+   "speed": 12.569,
+   "seconds": 0.2031
+  },
+  {
+   "up": 1.5,
+   "kelvin": 818.14,
+   "gasoline": 0.06201,
+   "gas": 0.0108,
+   "coke": 0.00777,
+   "speed": 12.923,
+   "seconds": 0.2977
+  },
+  {
+   "up": 2,
+   "kelvin": 817.44,
+   "gasoline": 0.07868,
+   "gas": 0.01376,
+   "coke": 0.00989,
+   "speed": 13.245,
+   "seconds": 0.3885
+  },
+  {
+   "up": 2.5,
+   "kelvin": 816.79,
+   "gasoline": 0.09392,
+   "gas": 0.01649,
+   "coke": 0.01182,
+   "speed": 13.54,
+   "seconds": 0.4763
+  },
+  {
+   "up": 3,
+   "kelvin": 816.19,
+   "gasoline": 0.10795,
+   "gas": 0.01902,
+   "coke": 0.01362,
+   "speed": 13.812,
+   "seconds": 0.5614
+  },
+  {
+   "up": 3.5,
+   "kelvin": 815.63,
+   "gasoline": 0.12095,
+   "gas": 0.02139,
+   "coke": 0.01528,
+   "speed": 14.065,
+   "seconds": 0.644
+  },
+  {
+   "up": 4,
+   "kelvin": 815.11,
+   "gasoline": 0.13305,
+   "gas": 0.02361,
+   "coke": 0.01684,
+   "speed": 14.3,
+   "seconds": 0.7246
+  },
+  {
+   "up": 4.5,
+   "kelvin": 814.63,
+   "gasoline": 0.14436,
+   "gas": 0.02571,
+   "coke": 0.0183,
+   "speed": 14.521,
+   "seconds": 0.8033
+  },
+  {
+   "up": 5,
+   "kelvin": 814.17,
+   "gasoline": 0.15498,
+   "gas": 0.02769,
+   "coke": 0.01968,
+   "speed": 14.728,
+   "seconds": 0.8803
+  },
+  {
+   "up": 5.5,
+   "kelvin": 813.73,
+   "gasoline": 0.16497,
+   "gas": 0.02958,
+   "coke": 0.02098,
+   "speed": 14.924,
+   "seconds": 0.9558
+  },
+  {
+   "up": 6,
+   "kelvin": 813.32,
+   "gasoline": 0.17442,
+   "gas": 0.03137,
+   "coke": 0.02221,
+   "speed": 15.109,
+   "seconds": 1.0298
+  },
+  {
+   "up": 6.5,
+   "kelvin": 812.93,
+   "gasoline": 0.18336,
+   "gas": 0.03308,
+   "coke": 0.02338,
+   "speed": 15.285,
+   "seconds": 1.1026
+  },
+  {
+   "up": 7,
+   "kelvin": 812.56,
+   "gasoline": 0.19184,
+   "gas": 0.03472,
+   "coke": 0.0245,
+   "speed": 15.452,
+   "seconds": 1.1742
+  },
+  {
+   "up": 7.5,
+   "kelvin": 812.2,
+   "gasoline": 0.19992,
+   "gas": 0.03629,
+   "coke": 0.02556,
+   "speed": 15.612,
+   "seconds": 1.2447
+  },
+  {
+   "up": 8,
+   "kelvin": 811.86,
+   "gasoline": 0.20762,
+   "gas": 0.03781,
+   "coke": 0.02658,
+   "speed": 15.764,
+   "seconds": 1.3141
+  },
+  {
+   "up": 8.5,
+   "kelvin": 811.53,
+   "gasoline": 0.21497,
+   "gas": 0.03926,
+   "coke": 0.02755,
+   "speed": 15.91,
+   "seconds": 1.3827
+  },
+  {
+   "up": 9,
+   "kelvin": 811.22,
+   "gasoline": 0.222,
+   "gas": 0.04066,
+   "coke": 0.02848,
+   "speed": 16.05,
+   "seconds": 1.4503
+  },
+  {
+   "up": 9.5,
+   "kelvin": 810.92,
+   "gasoline": 0.22874,
+   "gas": 0.04202,
+   "coke": 0.02938,
+   "speed": 16.184,
+   "seconds": 1.5171
+  },
+  {
+   "up": 10,
+   "kelvin": 810.63,
+   "gasoline": 0.2352,
+   "gas": 0.04333,
+   "coke": 0.03024,
+   "speed": 16.314,
+   "seconds": 1.5831
+  },
+  {
+   "up": 10.5,
+   "kelvin": 810.35,
+   "gasoline": 0.24141,
+   "gas": 0.0446,
+   "coke": 0.03108,
+   "speed": 16.438,
+   "seconds": 1.6484
+  },
+  {
+   "up": 11,
+   "kelvin": 810.08,
+   "gasoline": 0.24739,
+   "gas": 0.04583,
+   "coke": 0.03188,
+   "speed": 16.558,
+   "seconds": 1.7129
+  },
+  {
+   "up": 11.5,
+   "kelvin": 809.82,
+   "gasoline": 0.25314,
+   "gas": 0.04702,
+   "coke": 0.03265,
+   "speed": 16.674,
+   "seconds": 1.7768
+  },
+  {
+   "up": 12,
+   "kelvin": 809.57,
+   "gasoline": 0.25869,
+   "gas": 0.04818,
+   "coke": 0.0334,
+   "speed": 16.786,
+   "seconds": 1.8401
+  },
+  {
+   "up": 12.5,
+   "kelvin": 809.33,
+   "gasoline": 0.26404,
+   "gas": 0.04931,
+   "coke": 0.03412,
+   "speed": 16.895,
+   "seconds": 1.9028
+  },
+  {
+   "up": 13,
+   "kelvin": 809.09,
+   "gasoline": 0.26921,
+   "gas": 0.05041,
+   "coke": 0.03482,
+   "speed": 17,
+   "seconds": 1.9649
+  },
+  {
+   "up": 13.5,
+   "kelvin": 808.86,
+   "gasoline": 0.27421,
+   "gas": 0.05148,
+   "coke": 0.0355,
+   "speed": 17.102,
+   "seconds": 2.0265
+  },
+  {
+   "up": 14,
+   "kelvin": 808.64,
+   "gasoline": 0.27904,
+   "gas": 0.05252,
+   "coke": 0.03616,
+   "speed": 17.2,
+   "seconds": 2.0875
+  },
+  {
+   "up": 14.5,
+   "kelvin": 808.42,
+   "gasoline": 0.28372,
+   "gas": 0.05354,
+   "coke": 0.0368,
+   "speed": 17.296,
+   "seconds": 2.1481
+  },
+  {
+   "up": 15,
+   "kelvin": 808.21,
+   "gasoline": 0.28826,
+   "gas": 0.05454,
+   "coke": 0.03742,
+   "speed": 17.39,
+   "seconds": 2.2082
+  },
+  {
+   "up": 15.5,
+   "kelvin": 808.01,
+   "gasoline": 0.29266,
+   "gas": 0.05551,
+   "coke": 0.03803,
+   "speed": 17.48,
+   "seconds": 2.2678
+  },
+  {
+   "up": 16,
+   "kelvin": 807.81,
+   "gasoline": 0.29693,
+   "gas": 0.05646,
+   "coke": 0.03861,
+   "speed": 17.568,
+   "seconds": 2.327
+  },
+  {
+   "up": 16.5,
+   "kelvin": 807.62,
+   "gasoline": 0.30108,
+   "gas": 0.05739,
+   "coke": 0.03919,
+   "speed": 17.654,
+   "seconds": 2.3858
+  },
+  {
+   "up": 17,
+   "kelvin": 807.43,
+   "gasoline": 0.30511,
+   "gas": 0.0583,
+   "coke": 0.03974,
+   "speed": 17.738,
+   "seconds": 2.4442
+  },
+  {
+   "up": 17.5,
+   "kelvin": 807.24,
+   "gasoline": 0.30902,
+   "gas": 0.05919,
+   "coke": 0.04028,
+   "speed": 17.82,
+   "seconds": 2.5022
+  },
+  {
+   "up": 18,
+   "kelvin": 807.06,
+   "gasoline": 0.31283,
+   "gas": 0.06007,
+   "coke": 0.04081,
+   "speed": 17.899,
+   "seconds": 2.5598
+  },
+  {
+   "up": 18.5,
+   "kelvin": 806.89,
+   "gasoline": 0.31654,
+   "gas": 0.06093,
+   "coke": 0.04133,
+   "speed": 17.977,
+   "seconds": 2.617
+  },
+  {
+   "up": 19,
+   "kelvin": 806.72,
+   "gasoline": 0.32015,
+   "gas": 0.06177,
+   "coke": 0.04183,
+   "speed": 18.053,
+   "seconds": 2.6739
+  },
+  {
+   "up": 19.5,
+   "kelvin": 806.55,
+   "gasoline": 0.32367,
+   "gas": 0.06259,
+   "coke": 0.04232,
+   "speed": 18.127,
+   "seconds": 2.7305
+  },
+  {
+   "up": 20,
+   "kelvin": 806.39,
+   "gasoline": 0.3271,
+   "gas": 0.06341,
+   "coke": 0.0428,
+   "speed": 18.2,
+   "seconds": 2.7868
+  },
+  {
+   "up": 20.5,
+   "kelvin": 806.23,
+   "gasoline": 0.33044,
+   "gas": 0.0642,
+   "coke": 0.04327,
+   "speed": 18.271,
+   "seconds": 2.8427
+  },
+  {
+   "up": 21,
+   "kelvin": 806.07,
+   "gasoline": 0.3337,
+   "gas": 0.06499,
+   "coke": 0.04373,
+   "speed": 18.34,
+   "seconds": 2.8983
+  },
+  {
+   "up": 21.5,
+   "kelvin": 805.91,
+   "gasoline": 0.33688,
+   "gas": 0.06576,
+   "coke": 0.04418,
+   "speed": 18.408,
+   "seconds": 2.9537
+  },
+  {
+   "up": 22,
+   "kelvin": 805.76,
+   "gasoline": 0.33999,
+   "gas": 0.06652,
+   "coke": 0.04462,
+   "speed": 18.475,
+   "seconds": 3.0087
+  },
+  {
+   "up": 22.5,
+   "kelvin": 805.62,
+   "gasoline": 0.34303,
+   "gas": 0.06726,
+   "coke": 0.04505,
+   "speed": 18.54,
+   "seconds": 3.0635
+  },
+  {
+   "up": 23,
+   "kelvin": 805.47,
+   "gasoline": 0.34599,
+   "gas": 0.068,
+   "coke": 0.04547,
+   "speed": 18.604,
+   "seconds": 3.118
+  },
+  {
+   "up": 23.5,
+   "kelvin": 805.33,
+   "gasoline": 0.34889,
+   "gas": 0.06872,
+   "coke": 0.04588,
+   "speed": 18.667,
+   "seconds": 3.1722
+  },
+  {
+   "up": 24,
+   "kelvin": 805.19,
+   "gasoline": 0.35172,
+   "gas": 0.06943,
+   "coke": 0.04629,
+   "speed": 18.728,
+   "seconds": 3.2262
+  },
+  {
+   "up": 24.5,
+   "kelvin": 805.05,
+   "gasoline": 0.35449,
+   "gas": 0.07014,
+   "coke": 0.04668,
+   "speed": 18.789,
+   "seconds": 3.2799
+  },
+  {
+   "up": 25,
+   "kelvin": 804.92,
+   "gasoline": 0.3572,
+   "gas": 0.07083,
+   "coke": 0.04707,
+   "speed": 18.848,
+   "seconds": 3.3334
+  },
+  {
+   "up": 25.5,
+   "kelvin": 804.79,
+   "gasoline": 0.35985,
+   "gas": 0.07151,
+   "coke": 0.04745,
+   "speed": 18.906,
+   "seconds": 3.3867
+  },
+  {
+   "up": 26,
+   "kelvin": 804.66,
+   "gasoline": 0.36245,
+   "gas": 0.07218,
+   "coke": 0.04782,
+   "speed": 18.963,
+   "seconds": 3.4397
+  },
+  {
+   "up": 26.5,
+   "kelvin": 804.53,
+   "gasoline": 0.36499,
+   "gas": 0.07285,
+   "coke": 0.04819,
+   "speed": 19.019,
+   "seconds": 3.4925
+  },
+  {
+   "up": 27,
+   "kelvin": 804.41,
+   "gasoline": 0.36748,
+   "gas": 0.0735,
+   "coke": 0.04855,
+   "speed": 19.074,
+   "seconds": 3.5451
+  },
+  {
+   "up": 27.5,
+   "kelvin": 804.29,
+   "gasoline": 0.36992,
+   "gas": 0.07415,
+   "coke": 0.0489,
+   "speed": 19.128,
+   "seconds": 3.5975
+  },
+  {
+   "up": 28,
+   "kelvin": 804.17,
+   "gasoline": 0.37231,
+   "gas": 0.07479,
+   "coke": 0.04925,
+   "speed": 19.182,
+   "seconds": 3.6497
+  },
+  {
+   "up": 28.5,
+   "kelvin": 804.05,
+   "gasoline": 0.37466,
+   "gas": 0.07542,
+   "coke": 0.04959,
+   "speed": 19.234,
+   "seconds": 3.7017
+  },
+  {
+   "up": 29,
+   "kelvin": 803.93,
+   "gasoline": 0.37695,
+   "gas": 0.07604,
+   "coke": 0.04992,
+   "speed": 19.285,
+   "seconds": 3.7534
+  },
+  {
+   "up": 29.5,
+   "kelvin": 803.81,
+   "gasoline": 0.37921,
+   "gas": 0.07666,
+   "coke": 0.05025,
+   "speed": 19.336,
+   "seconds": 3.805
+  },
+  {
+   "up": 30,
+   "kelvin": 803.7,
+   "gasoline": 0.38142,
+   "gas": 0.07726,
+   "coke": 0.05057,
+   "speed": 19.386,
+   "seconds": 3.8564
+  },
+  {
+   "up": 30.5,
+   "kelvin": 803.59,
+   "gasoline": 0.38359,
+   "gas": 0.07786,
+   "coke": 0.05089,
+   "speed": 19.435,
+   "seconds": 3.9076
+  },
+  {
+   "up": 31,
+   "kelvin": 803.48,
+   "gasoline": 0.38571,
+   "gas": 0.07846,
+   "coke": 0.0512,
+   "speed": 19.483,
+   "seconds": 3.9586
+  },
+  {
+   "up": 31.5,
+   "kelvin": 803.37,
+   "gasoline": 0.3878,
+   "gas": 0.07905,
+   "coke": 0.05151,
+   "speed": 19.531,
+   "seconds": 4.0095
+  },
+  {
+   "up": 32,
+   "kelvin": 803.27,
+   "gasoline": 0.38985,
+   "gas": 0.07963,
+   "coke": 0.05181,
+   "speed": 19.578,
+   "seconds": 4.0602
+  },
+  {
+   "up": 32.5,
+   "kelvin": 803.16,
+   "gasoline": 0.39187,
+   "gas": 0.0802,
+   "coke": 0.05211,
+   "speed": 19.624,
+   "seconds": 4.1107
+  },
+  {
+   "up": 33,
+   "kelvin": 803.06,
+   "gasoline": 0.39384,
+   "gas": 0.08077,
+   "coke": 0.0524,
+   "speed": 19.67,
+   "seconds": 4.161
+  }
+ ]
+}

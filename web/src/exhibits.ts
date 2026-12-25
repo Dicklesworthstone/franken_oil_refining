@@ -3,6 +3,7 @@ import tower from "../data/crude.json";
 import train from "../data/reformer.json";
 import { deck, R, SIDE_R, SIDE_X, SIDES } from "./plant3d/column";
 import { ABSORBER, BAY, DESORBER, DRUM, GAS, KETTLES, REABSORBER, STABILIZER, STOPS } from "./plant3d/gasplant";
+import { BED, FOOT, HOT, PIPE, REACTOR, RISER, RUN, SPENT } from "./plant3d/cracker";
 import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
 import type { V3 } from "./plant3d/kit";
 
@@ -16,7 +17,7 @@ export interface View {
   /** Goes along with the slider. */
   rides?: boolean;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "gas" | "reformer";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -47,6 +48,7 @@ const kept = (name: string) => {
   const s = GAS.split.find((m) => m.name === name)!;
   return Math.round(((s.enters - s.fuel) / s.enters) * 100);
 };
+const [heat, percent] = [(kelvin: number) => Math.round(kelvin - 273.15), (share: number) => Math.round(share * 100)];
 const stageCelsius = [GAS.drum, ...STOPS].map((s) => Math.round(s.kelvin - 273.15));
 const trayCelsius = tower.trays.map((t) => Math.round(t.kelvin - 273.15));
 /** How far FORL is from each of the refinery's thermometers on average [K]. */
@@ -166,6 +168,36 @@ export const exhibits: Exhibit[] = [
       ["Condensers", [-12.2, 12.4, -3]],
     ],
     solved: "Mass and heat balanced on every tray for 41 slices of the crude, with published vapor pressures and heats. Froth and downcomers follow from those flows",
+  },
+  {
+    id: "cracker",
+    tag: "R-201",
+    name: "Catalytic cracker",
+    heading: "Heavy oil turns into gasoline in two seconds",
+    says: `At the foot of this pipe, oil meets more than five times its weight of catalyst at ${heat(RUN.catalystKelvin)} °C. It is vapor at once, and the catalyst breaks its long molecules on the way up. ${RISER.height} meters higher, FORL finds ${percent(RUN.solved.gasoline)}% of it turned into gasoline at ${heat(RUN.solved.kelvin)} °C. The working plant whose run this is measured ${percent(RUN.measured.gasoline)}% and ${heat(RUN.measured.kelvin)} °C. Carbon stays behind on the grains. It burns off in the big vessel and heats the catalyst for its next round.`,
+    load: { label: "How far the oil has come", low: "Meets the catalyst", high: "Top of the riser", at: 0.35 },
+    reads: [["Oil and catalyst", "°C"], ["Gasoline", "% of the oil"], ["Vapor", "m/s"], ["Since it came in", "s"]],
+    pace: `At real speed. Catalyst: red ${heat(RUN.solved.kelvin)} °C, cream ${heat(RUN.catalystKelvin)} °C. The more gasoline, the greener the riser`,
+    slim: 1.0,
+    views: [
+      { name: "Whole unit", at: [-1.2, 22.6, 0], yaw: 0.14, pitch: 0.05, far: 92 },
+      { name: "Up the riser", at: [0, 0, 0], yaw: 0.16, pitch: 0.08, far: 9, rides: true },
+      { name: "Burning bed", at: [BED.x, 14.4, 0], yaw: 0.12, pitch: 0.12, far: 25 },
+      { name: "Stripper", at: [PIPE.x - 0.4, 22.6, 0], yaw: 0.12, pitch: 0.1, far: 17 },
+      { name: "Cyclones", at: [REACTOR.x, PIPE.top - 2.2, 0], yaw: -0.1, pitch: 0.08, far: 20 },
+      { name: "Where the oil comes in", at: [PIPE.x - 0.6, FOOT, 0], yaw: 0.2, pitch: 0.12, far: 10 },
+    ],
+    parts: [
+      ["Riser", [PIPE.x, 14.5, 0]],
+      ["Oil", [PIPE.x + 1.4, FOOT - 0.9, -0.8]],
+      ["Stripper", [PIPE.x + 1.2, 23.4, 0]],
+      ["Cyclones", [PIPE.x + 1.2, PIPE.top - 5.2, 0]],
+      ["Regenerator", [BED.x, 13.4, 0]],
+      ["Hot catalyst", [Number(((HOT[0][0] + HOT[1][0]) / 2).toFixed(2)), Number(((HOT[0][1] + HOT[1][1]) / 2).toFixed(2)), 0]],
+      ["Spent catalyst", [Number(((SPENT[0][0] + SPENT[1][0]) / 2).toFixed(2)), Number(((SPENT[0][1] + SPENT[1][1]) / 2).toFixed(2)), 0]],
+      ["Vapor out", [REACTOR.x + 6, 33.5, -0.4]],
+    ],
+    solved: "Cracking, coke and heat from the riser’s foot to its top, with two constants set to four measured runs of the same plant. The way round follows from its flows",
   },
   {
     id: "gas",

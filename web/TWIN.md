@@ -126,11 +126,12 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The crude tower, the gas plant, the four reforming reactors and the whole refinery
+## 5. The crude tower, the cracker, the gas plant, the four reforming reactors and the whole refinery
 
-The last three tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
+The last four tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
 results of FORL's own process models. Those of the crude tower and the reactors stand at level 3 in
-[`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The gas plant's stands at level 1.
+[`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The cracker's riser stands at level 2, and the gas
+plant at level 1.
 
 ### The crude tower
 
@@ -189,6 +190,51 @@ this section shows what goes through it.
   neither the model nor the drawing has it, and that oil goes straight to its pump.
 - **Drawn as such towers are built, and not solved:** shell, wool, beams, the horn that the crude comes in through, pumps,
   coolers, condensers, the drum, ladders and platforms.
+
+### The catalytic cracker
+
+It is the riser of the "Catalytic cracker" of `docs/twin.md`, solved for four runs that Ali and Rohani measured on a working plant.
+The program `riser_state` of `engine/` asks `forl-unitops` for the oil at 67 heights, half a meter apart, and `bun run state FILE`
+cuts `data/riser.json` from what it writes. The page shows run 2, which took the most oil, and computes no chemistry. The cracker in the
+sheet at the end of this section is another one, in Burgas.
+
+<!-- table:riser -->
+
+| Run | Oil, kg/s | Catalyst to oil | Catalyst in, °C | Gasoline, FORL | Gasoline, plant | Coke, FORL | Coke, plant | Top, FORL, °C | Top, plant, °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 25.7 | 6.3 | 760 | 46.0% | 46.9% | 5.3% | 5.3% | 567 | 535 |
+| 2 | 26.9 | 5.4 | 731 | 39.4% | 42.8% | 5.2% | 5.4% | 530 | 532 |
+| 3 | 23.6 | 6.1 | 733 | 44.1% | 41.8% | 5.6% | 5.7% | 543 | 533 |
+| 4 | 19.9 | 7.2 | 687 | 46.4% | 43.9% | 6.3% | 5.8% | 530 | 522 |
+
+<!-- end:riser -->
+
+- **It stands at level 2.** The rates come from published papers, and SciPy finds the same at the top. But two constants, how active
+  the catalyst is and how readily it cokes, belong to each plant. They are set to these four runs, 0.130 and 2.17. So the table shows
+  how well one pair fits all four, and that is no forecast. Set on one run and asked for the other three, the model misses gasoline
+  by 3.0 to 4.3 in 100 parts of oil on average, and repeating the known run misses by 2.7. `docs/twin.md` tells that in full.
+- **The heat at the top** is within 11 °C of the plant's in runs 2, 3 and 4. In run 1 it is 32 °C too high.
+- **What the riser's color says:** how much of the oil is gasoline by now, from amber at none to green at the top. The grains, the
+  stripper and the two vessels show how hot the catalyst is. Vapor and catalyst climb at FORL's own speeds. The catalyst is about
+  half as fast, by a published law for how far it lags behind.
+- **From the paper:** the riser's width of 0.8 m and its height of 33 m, the flows, the temperatures and the pressure.
+- **Chosen here, because the paper prints nothing else:** every other size. Each follows from its flow at a usual speed:
+  - The stripper passes 50 kg of catalyst a second through each square meter and gets 2.5 kg of steam for each tonne. [A guide to
+    strippers](https://www.digitalrefining.com/article/1003216/fcc-unit-stripper-design-and-troubleshooting) says 49 to 73, and 2 to 3.
+  - The pipes between the vessels pass 1,000. [The Oil & Gas Journal](https://www.ogj.com/home/article/17235123/worldwide-catalyst-report-three-step-procedure-optimizes-fcc-slide-valve-differential-pressure)
+    calls 980 to 1,220 typical.
+  - The bed gets 0.8 m/s of smoke. [Kim, Namkung and Kim](https://www.jstage.jst.go.jp/article/jcej/33/1/33_1_78/_article/-char/en)
+    gave their model of a regenerator 0.56 to 1.15.
+  - Gas enters the cyclones, which have Stairmand's proportions, at 19 m/s, and runs through the large pipes at 32.
+- **The bed that burns the coke** has the temperature that the plant measured in the catalyst from it. The air is what the riser's coke
+  needs, with 7% hydrogen in it, and 2% more. FORL's own regenerator isn't part of this picture.
+- **The pockets of gas in the bed** rise by the textbook rule: 0.711 times the root of their width times gravity, and as much again as
+  the gas that the bed can't hold. That they grow, speed up and get fewer on the way, and keep to the middle, is what
+  [Kim and Kim](https://www.mdpi.com/2227-9717/6/7/80) measured in such a model. How wide they are, 14 to 50 cm, is our choice.
+- **Each grain drawn** in the riser and the cyclones stands for 100 g of catalyst. A phone draws fewer, and so does the page from afar.
+- **Drawn as such plants are built, and not solved:** the spray of cold oil at the foot, which FORL takes to mix at once, the whirl
+  in the cyclones, the steam's bubbles in the stripper, its shelves, the valves, the smoke line, the stack, the bins, the frame and
+  the walkways.
 
 ### The gas plant
 
@@ -359,6 +405,7 @@ Know these before you use a number.
 | `sulfur.rs` | `bun motion/warm.ts pile`, then `bun run motion` again |
 | The yard's geometry | `bun run light` |
 | The reformer in `crates/forl-flowsheet` | Run its example `plant_state` on a worker, then `bun run state FILE` and `bun run twin` |
+| The cracker's riser in `crates/forl-unitops` | Run the program `riser_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
 | The refinery from crude in `crates/forl-flowsheet` | Run its example `crude_state` on a worker, then `bun run state FILE` |
 | The weather | `python3 -I data/weather.py <folder>`, `bun run motion`, `bun run twin` |
 

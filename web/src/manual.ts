@@ -9,6 +9,7 @@ import { hourAt, says, when } from "./hours";
 import crude from "../data/crude.json";
 import gas from "../data/gas.json";
 import reformer from "../data/reformer.json";
+import pipe from "../data/riser.json";
 import { WET } from "./plant3d/column";
 import { flooded, TOWERS } from "./plant3d/gasplant";
 import { RINGS } from "./plant3d/reactor";
@@ -58,6 +59,18 @@ const tables: Record<string, () => string> = {
         return [String(i + 1), (b.catalyst / 1000).toFixed(2), b.depth.toFixed(3), (RINGS[i]!.top - RINGS[i]!.bottom).toFixed(1), (first.kelvin - 273.15).toFixed(1), `${(first.kelvin - last.kelvin).toFixed(1)} °C`, `${b.measured.toFixed(1)} °C`, last.seconds.toFixed(1)];
       }),
       [1, 2, 3, 4, 5, 6, 7],
+    ),
+  riser: () =>
+    table(
+      ["Run", "Oil, kg/s", "Catalyst to oil", "Catalyst in, °C", "Gasoline, FORL", "Gasoline, plant", "Coke, FORL", "Coke, plant", "Top, FORL, °C", "Top, plant, °C"],
+      pipe.runs.map(({ number, oil, catalyst, catalystKelvin, solved, measured }) => {
+        const both = (say: (t: typeof solved) => string) => [say(solved), say(measured)];
+        return [
+          String(number), oil.toFixed(1), (catalyst / oil).toFixed(1), (catalystKelvin - 273.15).toFixed(0),
+          ...both((t) => `${(t.gasoline * 100).toFixed(1)}%`), ...both((t) => `${(t.coke * 100).toFixed(1)}%`), ...both((t) => (t.kelvin - 273.15).toFixed(0)),
+        ];
+      }),
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
     ),
   gas: () =>
     table(

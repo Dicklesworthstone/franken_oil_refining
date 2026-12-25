@@ -27,15 +27,17 @@ export interface Plant {
   does: string;
   /** The exhibit that shows this very plant cut open, from the same hour of the same file. */
   cut?: string;
+  /** The exhibit that shows another plant of its kind, which FORL solved by itself. */
+  like?: string;
 }
 export const plants: Plant[] = [
-  { id: "tower", name: ["Crude", "tower"], holds: ["TOWER", "OVERHEAD"], does: "Boils the crude and sorts it on 42 trays. The lightest oil leaves at the top, and a tar that won’t boil leaves at the bottom." },
+  { id: "tower", name: ["Crude", "tower"], holds: ["TOWER", "OVERHEAD"], like: "crude", does: "Boils the crude and sorts it on 42 trays. The lightest oil leaves at the top, and a tar that won’t boil leaves at the bottom." },
   { id: "splitter", name: ["Naphtha", "column"], holds: ["DEHEXANIZER"], does: "Takes the lightest gasoline off the top, so the reformer gets only what it can use." },
   { id: "vacuum", name: ["Vacuum", "tower"], holds: ["VACUUM", "GASOILS"], does: "Boils the tar again at a fiftieth of the air’s pressure or less, where it gives up oil without breaking apart." },
-  { id: "cracker", name: ["Catalytic", "cracker"], holds: ["CRACKER"], does: "Breaks heavy oil into gasoline and gas on hot catalyst, then burns the coke off the catalyst to heat the next round." },
+  { id: "cracker", name: ["Catalytic", "cracker"], holds: ["CRACKER"], like: "cracker", does: "Breaks heavy oil into gasoline and gas on hot catalyst, then burns the coke off the catalyst to heat the next round." },
   { id: "coker", name: ["Coker"], holds: ["COKER"], does: "Cooks what is left of the barrel until it falls apart into gas, liquids and solid coke." },
   { id: "gasplant", name: ["Gas", "plant"], holds: ["GASPLANT"], cut: "gas", does: "Washes the gas of the cracker and the coker with oil, then boils the oil, until all of it has parted into dry gas, LPG and gasoline." },
-  { id: "reformer", name: ["Reformer"], holds: ["NAPHTHA", "REFORMER", "REFSEP", "REFSPLIT", "RECONTACT1", "RECONTACT2", "REFOIL"], does: "Four beds of platinum catalyst turn naphtha into high-octane gasoline. Hydrogen comes off, and most of its gas goes around again." },
+  { id: "reformer", name: ["Reformer"], holds: ["NAPHTHA", "REFORMER", "REFSEP", "REFSPLIT", "RECONTACT1", "RECONTACT2", "REFOIL"], like: "reformer", does: "Four beds of platinum catalyst turn naphtha into high-octane gasoline. Hydrogen comes off, and most of its gas goes around again." },
   { id: "columns", name: ["Reformate", "columns"], holds: ["STABILIZER", "SPLITTER"], does: "Two columns take the propane and butane out of the reformer’s oil, then split it into a light and a heavy half." },
   { id: "hydrogen", name: ["Hydrogen", "plant"], holds: ["SMR", "SHIFT", "KNOCKOUT", "PURIFIER", "FURNACE", "PSA", "HEADER"], does: "Makes hydrogen from natural gas and steam, and cleans what the reformer sends over." },
   { id: "fuel", name: ["Fuel and", "steam"], holds: ["OILVAPOR", "GASABSORBER", "GASREGENERATOR", "FUELGAS", "BURNERS", "TOWERFIRE", "VACUUMFIRE", "REFORMERFIRE1", "REFORMERFIRE2", "REFORMERFIRE3", "REFORMERFIRE4", "TREATERFIRE", "COKERFIRE", "CRACKERFIRE", "BOILERS"], does: "Washes the sulfide out of the refinery’s own gas and burns it. Nine heaters come first, and boilers raise steam with the rest." },
@@ -394,7 +396,7 @@ const fig: Figure<S, Whole> = {
           ? `<ul>${list.map((l) => `<li><span>${html(l.name[0]!.toUpperCase() + l.name.slice(1))}</span><i class="k-${l.kind}"><u style="width:${((l.stream[s.follow] / most) * 100).toFixed(2)}%"></u></i><b>${heavy(l.stream[s.follow])}</b></li>`).join("")}</ul>`
           : `<p>No ${word}</p>`
       }</div></div>`;
-    return `<div class="scroller" tabindex="0" role="region" aria-label="The refinery, scrolls sideways on small screens">${drawing(w, s)}</div><div class="books"><div class="book-unit"><p class="micro">Plant ${i + 1} of ${plants.length}</p><h4>${q.name.filter(Boolean).join(" ")}</h4><p>${q.does}</p><div class="steps">${step(-1, "left", "Previous plant")}${step(1, "right", "Next plant")}${q.cut ? `<a class="chip" href="#machines" data-exhibit="${q.cut}">See it cut open in 3D</a>` : ""}</div></div>${book("In", into)}${book("Out", out)}</div>`;
+    return `<div class="scroller" tabindex="0" role="region" aria-label="The refinery, scrolls sideways on small screens">${drawing(w, s)}</div><div class="books"><div class="book-unit"><p class="micro">Plant ${i + 1} of ${plants.length}</p><h4>${q.name.filter(Boolean).join(" ")}</h4><p>${q.does}</p><div class="steps">${step(-1, "left", "Previous plant")}${step(1, "right", "Next plant")}${q.cut ?? q.like ? `<a class="chip" href="#machines" data-exhibit="${q.cut ?? q.like}">See ${q.cut ? "it" : "one like it"} cut open in 3D</a>` : ""}</div></div>${book("In", into)}${book("Out", out)}</div>`;
   },
 };
 export default fig;
