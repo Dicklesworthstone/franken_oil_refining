@@ -808,8 +808,8 @@ what leaves the last reactor.
 - **One gas, many fires.** `burning` gives the atoms of a gas for each joule of its gross heat, by the network's own records. `portions` lets every heater burn what its tubes, its chimney and its walls take (`heaters::fire`), and gives the boilers the rest. All portions together are the gas.
 - **The books.** `FireKernel` takes gas and air and leaves flue gas. Every element leaves to the last count and heat in whole joules. Hydrogen, nitrogen and oxygen that make no whole micromole of a gas, a few micromoles of atoms, leave as `Smoke::rest`. Parts of a micromole pass unburned.
 - **Oils without molecules burn too**, by their elements. They have a heat record as liquids only, so their vapor counts as a liquid, and what it took to boil them is left out of the gas's heat. `SetAside` takes them out of a gas in front of an amine wash, which knows molecules only, with all heat beyond that of the gas's molecules.
-- **Steam** is FrankenSim's water. `steam_takes` is what a boiler gives for a kilogram, with the water that is let out, and `steam_gives` what a kilogram gives to a reboiler.
-- **What it does not promise.** Nothing held it against a refinery: level 1. The chimneys are those of the heaters and a boiler in Detroit, steam and feed water those of Trecate, and that steam condenses 15 K above a reboiler is invented. Turbines, flares, tubes, burners and nitrogen oxides are not here.
+- **Steam** is FrankenSim's water. `steam_takes` is what a boiler gives for a kilogram, with the water that is let out, and `steam_gives` what a kilogram gives to a reboiler. Which main it comes from is the next section's.
+- **What it does not promise.** Nothing held it against a refinery: level 1. The chimneys are those of the heaters and a boiler in Detroit, steam and feed water those of Trecate, and that steam condenses 15 K above a reboiler is invented. Flares, tubes, burners and nitrogen oxides are not here.
 
 | Refusal | Code | When |
 |---|---|---|
@@ -825,6 +825,27 @@ what leaves the last reactor.
 
     cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture
     scripts/e2e/rc_33_own_gas.sh OUT [DAY]
+
+## A steam turbine between three mains (RC-33.73)
+
+`src/steam_turbine.rs` has the law of a turbine's part and the hour of three steam mains. `examples/own_gas/mod.rs` puts one turbine with two taps and a condenser behind the refinery's boilers.
+
+- **The law.** `Part::turns` is the line of Sun and Smith (2014) with the table's coefficients, in bar. The most that steam can give is its fall at constant entropy, `forl_thermo_bridge::water::Steam::falls_to`. A part that ends in a main takes the coefficients for back-pressure turbines, one that ends in a condenser those for condensing ones.
+- **Beyond a part's greatest flow** the paper's line goes on, and so does `Part::turns`. In a refinery `turns_beside_a_valve` lets that steam pass around the part. It does no work and keeps its heat. The rule of the bead did not say this.
+- **The mains.** `mains` takes the steam that is made, what units take in from each main, and each reboiler's heat and temperature. A reboiler gets the lowest main in which steam condenses `warmer_k` above it. All other steam goes on through the turbine. The hour is solved in turns until no flow moves by more than one part in 10^12.
+- **What it promises.** Power and the heat of what leaves are the heat of what comes. Every kilogram is fed, condensed in a reboiler or sent to the condenser. A part gives no more than its ideal fall.
+- **What it does not promise.** The law was held against four real machines and hit two. The other two gave half of what it says, and one share of the ideal power for all machines does better: level 1. The friction of the bearings counts as if it had cooled the steam. The machines that use the power, pipes, the condenser's size, start, stop and wear are not here.
+- **Beside `forl_unitops::network::steam`.** That one routes water between headers in whole counts, for heats that the caller supplies, and has no steam table and no power. It serves the small examples of a boiler and a stripper. The refinery from crude does not use it.
+
+| Refusal | Code | When |
+|---|---|---|
+| `GasError::OutsideDomain` | 106 | Wet steam before a turbine, no steam left for a part, a pressure behind it above the one before, a reboiler too hot for the boilers' steam, or a state outside FrankenSim's range |
+| `GasError::NoConvergence` | 107 | An hour that does not settle in 100 turns |
+
+`tests/steam_turbine.rs` holds the stamped forecast, the law, the books and the refusals. `scripts/plant/steam_turbine_reference.py` calculates the machines again and `own_gas_reference.py` the mains of every hour, with IAPWS-IF97 typed in again.
+
+    cargo test --locked -p forl-flowsheet --test steam_turbine -- --nocapture
+    scripts/e2e/rc_33_steam_turbine.sh OUT [DAY]
 
 ## The hydrotreater before the reformer (RC-33.72)
 
@@ -1757,6 +1778,7 @@ families = [
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "own-gas", paths = ["src/own_gas.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "naphtha-treater", paths = ["src/naphtha_treater.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
+  { name = "steam-turbine", paths = ["src/steam_turbine.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

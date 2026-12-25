@@ -1,6 +1,6 @@
 //! FrankenSim's water at the bridge, against the table its source prints.
 use forl_thermo_bridge::gas::GasError;
-use forl_thermo_bridge::water::{STEAM_K, Saturation, steam_j_kg};
+use forl_thermo_bridge::water::{STEAM_K, Saturation, Steam, steam_j_kg};
 use forl_types::Refusal;
 
 /// IAPWS SR1-86(1992), Table 1 (https://iapws.org/public/documents/6dGkr/Supp-sat.pdf, read 2026-12-22): kelvin, pascal,
@@ -61,6 +61,127 @@ fn steam_has_the_enthalpies_its_source_prints() {
             (found - printed).abs() <= 5e-3,
             "{found}, printed {printed}"
         );
+    }
+}
+
+/// The same table: kelvin, pascal, J/(kg K).
+#[test]
+fn steam_has_the_entropies_its_source_prints() {
+    for (kelvin, pascal, printed) in [
+        (300.0, 3_500.0, 8_522.389_67),
+        (700.0, 3_500.0, 10_174.999_6),
+        (700.0, 30.0e6, 5_175.402_98),
+    ] {
+        let found = Steam::at(kelvin, pascal).unwrap();
+        assert!((found.j_kg_k - printed).abs() <= 5e-5, "{found:?}");
+        assert_eq!(found.j_kg, steam_j_kg(kelvin, pascal).unwrap());
+        assert_eq!(
+            (found.kelvin, found.pascal, found.dry),
+            (kelvin, pascal, 1.0)
+        );
+    }
+}
+
+/// Table 36 of the same release: pascal, K. Half dry steam stands there, whichever way it is asked for.
+#[test]
+fn wet_steam_stands_at_the_boiling_point_that_its_source_prints() {
+    for (pascal, printed) in [
+        (0.1e6, 372.755_919),
+        (1.0e6, 453.035_632),
+        (10.0e6, 584.149_488),
+    ] {
+        let edges = [2.0e6, 2.6e6].map(|j_kg| Steam::with_heat(j_kg, pascal).unwrap());
+        for wet in edges {
+            assert!((wet.kelvin - printed).abs() <= 5e-7, "{wet:?}");
+            assert!(wet.dry > 0.0 && wet.dry < 1.0, "{wet:?}");
+            let back = Steam::with_entropy(wet.j_kg_k, pascal).unwrap();
+            assert!((back.j_kg - wet.j_kg).abs() < 1e-6, "{back:?}");
+        }
+        // Where two phases stand together, heat and entropy grow alike: by the temperature.
+        let [low, high] = edges;
+        let slope = (high.j_kg - low.j_kg) / (high.j_kg_k - low.j_kg_k);
+        assert!((slope / printed - 1.0).abs() < 1e-5, "{slope}");
+    }
+}
+
+/// At constant entropy the enthalpy grows with the pressure by the specific volume, which table 15 prints too, in m³/kg.
+#[test]
+fn an_ideal_fall_gives_the_volume_that_its_source_prints() {
+    for (kelvin, pascal, volume) in [
+        (300.0, 3_500.0, 39.491_386_6),
+        (700.0, 3_500.0, 92.301_589_8),
+    ] {
+        let above = Steam::at(kelvin, pascal).unwrap();
+        let above = Steam::with_entropy(above.j_kg_k, 1.001 * pascal).unwrap();
+        let below = above.falls_to(0.999 * pascal).unwrap();
+        assert_eq!((above.dry, below.dry), (1.0, 1.0));
+        let found = (above.j_kg - below.j_kg) / (0.002 * pascal);
+        assert!((found / volume - 1.0).abs() < 1e-6, "{found} {volume}");
+    }
+}
+
+/// Steam of FORL's boilers gets wet on its fall. The two ways to find it meet there, and it can start from just there.
+#[test]
+fn an_ideal_fall_does_not_jump_where_steam_gets_wet() {
+    let steam = Steam::at(643.15, 3_951_325.0).unwrap();
+    let (mut dry, mut wet) = (4.5e5, 1.48e6);
+    assert!(steam.falls_to(dry).unwrap().dry < 1.0);
+    assert!(steam.falls_to(wet).unwrap().dry == 1.0);
+    while wet - dry > 1e-3 {
+        let middle = f64::midpoint(wet, dry);
+        if steam.falls_to(middle).unwrap().dry < 1.0 {
+            dry = middle;
+        } else {
+            wet = middle;
+        }
+    }
+    let [below, above] = [dry, wet].map(|pascal| steam.falls_to(pascal).unwrap());
+    println!("gets wet at {wet:.1} Pa, {:.4} K", above.kelvin);
+    assert!(
+        (above.j_kg - below.j_kg).abs() < 0.01,
+        "{above:?} {below:?}"
+    );
+    assert!((above.kelvin - below.kelvin).abs() < 1e-5);
+    assert!((above.dry - below.dry).abs() < 1e-6);
+    let on = above.falls_to(5_000.0).unwrap();
+    let whole = steam.falls_to(5_000.0).unwrap();
+    assert!((on.j_kg - whole.j_kg).abs() < 1e-5, "{on:?} {whole:?}");
+}
+
+#[test]
+fn dry_steam_is_found_again_from_its_heat_and_its_entropy() {
+    for (kelvin, pascal) in [(480.0, 1.0e6), (643.15, 3_951_325.0), (1_070.0, 2_000.0)] {
+        let steam = Steam::at(kelvin, pascal).unwrap();
+        for found in [
+            Steam::with_heat(steam.j_kg, pascal),
+            Steam::with_entropy(steam.j_kg_k, pascal),
+        ] {
+            let found = found.unwrap();
+            assert!((found.kelvin - kelvin).abs() < 1e-8, "{found:?}");
+        }
+    }
+}
+
+#[test]
+fn what_no_steam_can_be_is_refused() {
+    let steam = Steam::at(643.15, 3_951_325.0).unwrap();
+    for outside in [
+        // A fall upwards, to nothing, and to where ice begins.
+        steam.falls_to(4.0e6),
+        steam.falls_to(0.0),
+        steam.falls_to(500.0),
+        steam.falls_to(f64::NAN),
+        // Water alone, and steam hotter than the equation reaches.
+        Steam::with_heat(1.0e5, 1.0e5),
+        Steam::with_heat(4.2e6, 1.0e5),
+        Steam::with_heat(f64::NAN, 1.0e5),
+        Steam::with_entropy(1.2e4, 1.0e5),
+        Steam::with_entropy(5.0e3, 18.0e6),
+        Steam::at(500.0, 3.0e6),
+    ] {
+        let error = outside.unwrap_err();
+        assert!(matches!(error, GasError::OutsideDomain { .. }), "{error}");
+        assert_eq!(error.refusal_code(), Some(106));
     }
 }
 

@@ -8,13 +8,14 @@
 `DAY` is what `crates/forl-flowsheet/examples/crude_state.rs` prints. From it come the three gases that the refinery has left (`GASPLANT.0`, `STABILIZER.2`,
 `PSA.1`), the heats of the six older fires and of the naphtha hydrotreater's two, the streams at the hydrotreater, the coker, the cracker and the hydrogen plant's furnace, and what the reboilers
 take. Everything behind that is worked out here: the amine wash, the mixed gas, the eleven fires and the boilers, the hydrotreater's exchanger, the heats of
-the three new fires, and the steam.
+the three new fires, the steam, its three mains and the turbine between them (RC-33.73).
 
 What differs from FORL's way:
 - The equilibrium of the amine is a quadratic equation, where FORL bisects. All equations of a column go to a root finder together, where FORL sweeps.
 - What the regenerator and its coolers take together follows from the gases alone.
 - Sulfur dioxide has a heat of its own in the chimneys. FORL's fire takes that of carbon dioxide.
-- Superheated steam is IAPWS R7-97(2012), region 2, and boiling water IAPWS SR1-86(1992), both typed in from their prints.
+- Superheated steam is IAPWS R7-97(2012), region 2, and boiling water IAPWS SR1-86(1992), both typed in from their prints. What is done otherwise with the
+  mains and the turbine stands in `steam_turbine_reference.py`.
 
 What is the same: the tables. Hydrogen, methane, ethane, ethylene, propane and the gases of a chimney have GRI-Mech 3.0's records in both, all others NASA's.
 So are two conventions of the ledger, because streams come with their enthalpies: below 300 K a gas keeps the heat capacity of the first kelvin, and an
@@ -35,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import amine_reference as amine
 import crude_tower_reference as tower
 import reformer_reference as reformer
+import steam_turbine_reference as turbine
 from cracker_catalyst_reference import steam_kj_kg
 from cracker_chimney_reference import GRI as SMOKE
 from crude_refinery_reference import GRI, WATER as DENSE, oil_heat
@@ -57,6 +59,7 @@ FIRES = (
     ("CRACKERFIRE", "CRACKER/heater"), ("BOILERS", "BOILERS/tubes"), ("NAPHTHAFIRE", "NAPHTHATREATER/heater"), ("STRIPPERFIRE", "NAPHTHATREATER/reboiler"),
 )
 BOILERS = 9  # in this list. They get what all others leave
+FULL = (52.115226, 40.839945, 20.625008)  # kg/s, the size of the turbine's parts: what comes to each in the usual hour
 
 
 def table(name):
@@ -379,7 +382,8 @@ def cracker(day):
 def steam(day, heat, boilers, reboiler):
     pascal, hot = said("cracker/trecate", "steam_pressure") * 1e5 + ATMOSPHERE, said("cracker/trecate", "steam_temperature") + ZERO
     fed_k = said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO
-    level = 1000 * steam_kj_kg(pascal, hot)
+    high = turbine.at(pascal, hot)
+    level = high.heat
     liquid = lambda t: float(amine.water(t)[1])
     boils = brentq(lambda t: float(amine.water(t)[0]) - pascal, 400, 600, xtol=1e-10)
     out = said("cogeneration/trecate-frost", "blowdown") / said("cogeneration/trecate-frost", "feed_water")
@@ -395,16 +399,30 @@ def steam(day, heat, boilers, reboiler):
     found = {("STEAM/from.cracker", "steam"): given / takes, ("STEAM/from.furnace", "steam"): left / takes, ("STEAM/from.boilers", "steam"): boilers / takes}
     made = sum(found.values())
     blown = {"TOWER": "feed.tower-steam", "VACUUM": "feed.vacuum-steam", "CRACKER": "feed.cracker-steam", "SMR": "feed.natural-gas-and-steam"}
-    used = {f"STEAM/to.{unit}": day(name, "amount.H2O") * STEAM / 1000 for unit, name in blown.items()}
+    fed = {unit: day(name, "amount.H2O") * STEAM / 1000 for unit, name in blown.items()}
     places = {name: f"{name}/reboiler" for name in ("DEHEXANIZER", "STABILIZER", "SPLITTER")}
     places |= {"GASPLANT-desorber": "GASPLANT/desorber.20", "GASPLANT-stabilizer": "GASPLANT/stabilizer.20", "REGENERATOR": "REGENERATOR/reboiler"}
     takers = {name: (day(place, "heat"), day(place, "temperature")) for name, place in places.items()} | {"GASREGENERATOR": reboiler}
-    for name, (joules, t) in takers.items():
-        place = f"STEAM/to.{name}-reboiler"
-        used[place] = joules / (level - liquid(t + WARMER))
-        found |= {(place, "heat"): joules, (place, "reboiler_temperature"): t}
-    found |= {(place, "steam"): kg for place, kg in used.items()}
+    # The hydrogen plant takes the high main and what strips the low one. A reboiler takes the lowest that is warm enough.
+    behind = [said("steam/taranto", f"{name}_pressure") * 1e5 for name in ("middle", "low")] + [said("turbine/taranto-tap", "condenser_pressure") * 100]
+    asked = (fed["SMR"] / 3600, 0.0, (fed["TOWER"] + fed["VACUUM"] + fed["CRACKER"]) / 3600)
+    levels, taken, parts = turbine.mains(high, behind, made / 3600, asked, [(joules / 3600, t) for joules, t in takers.values()], WARMER, FULL)
+    used = dict(fed)
+    for (name, (joules, t)), (main, flow) in zip(takers.items(), taken):
+        used[f"{name}-reboiler"] = flow * 3600
+        found |= {(f"STEAM/to.{name}-reboiler", q): v for q, v in (("heat", joules), ("reboiler_temperature", t), ("main_pressure", levels[main].pascal))}
+    for unit, main in (("TOWER", 2), ("VACUUM", 2), ("CRACKER", 2), ("SMR", 0)):
+        hotter = 1000 * steam_kj_kg(levels[main].pascal, day(blown[unit], "temperature")) - levels[main].heat
+        found |= {(f"STEAM/to.{unit}", "main_pressure"): levels[main].pascal, (f"STEAM/to.{unit}", "superheat"): fed[unit] * hotter}
+    found |= {(f"STEAM/to.{name}", "steam"): kg for name, kg in used.items()}
     found |= {("STEAM", "pressure"): pascal, ("STEAM", "temperature"): hot, ("STEAM", "feed_water_temperature"): fed_k, ("STEAM", "left_over"): made - sum(used.values())}
+    found["STEAM", "specific_enthalpy"] = level
+    for i, (place, part) in enumerate(zip(("STEAM/middle", "STEAM/low", "TURBINE/condenser"), parts), 1):
+        state = part.behind
+        found |= {(place, q): v for q, v in (("pressure", state.pascal), ("temperature", state.kelvin), ("dryness", state.dry), ("specific_enthalpy", state.heat))}
+        steam_kg = {"steam": part.through * 3600, "steam_around": part.around * 3600, "greatest_steam": part.full}
+        found |= {(f"TURBINE/part.{i}", q): v for q, v in (steam_kg | {"power": part.watt, "ideal_power": part.ideal}).items()}
+    found["TURBINE", "power"] = sum(part.watt for part in parts)
     return found
 
 

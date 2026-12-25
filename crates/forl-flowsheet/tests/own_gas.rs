@@ -21,7 +21,7 @@ use crude_state::{COLUMNS, state};
 use forl_flowsheet::heaters::{AIR_K, FUEL, Fired, HeaterError, Stack, WALLS, fire};
 use forl_flowsheet::network::gas::GasData;
 use forl_flowsheet::network::published::ModelError;
-use forl_flowsheet::network::water::{Saturation, steam_j_kg};
+use forl_flowsheet::network::water::{Saturation, Steam, steam_j_kg};
 use forl_flowsheet::network::{
     FlowEnthalpyPort, MaterialAmount, NetworkKernelError, ProcessStream, StreamInventory,
     UnitKernel,
@@ -379,13 +379,12 @@ fn what_cannot_be_is_refused() {
     }
 
     // The boilers' steam condenses at 523 K. No reboiler can be warmed above that, and none by steam that is no warmer than itself.
+    let steam = Steam::at(STEAM_K, STEAM_PA).unwrap();
     for (reboiler, warmer) in [(509.0, WARMER_K), (400.0, 0.0)] {
-        assert_eq!(
-            steam_gives(reboiler, warmer).unwrap_err().refusal_code(),
-            Some(106)
-        );
+        let refused = steam_gives(&steam, reboiler, warmer).unwrap_err();
+        assert_eq!(refused.refusal_code(), Some(106));
     }
-    assert!(steam_gives(507.0, WARMER_K).unwrap() > 0.0 && steam_takes().unwrap() > 0.0);
+    assert!(steam_gives(&steam, 507.0, WARMER_K).unwrap() > 0.0 && steam_takes().unwrap() > 0.0);
     let choices = Choices {
         warmer_k: 140.0,
         ..Choices::default()

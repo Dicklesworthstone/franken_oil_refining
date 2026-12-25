@@ -4690,3 +4690,90 @@ naphtha-treater/kaduna	condenser_target	48	degC	design	akande-2024	-
 naphtha-treater/kaduna	condenser_heat	4390000	kcal/h	design	akande-2024	-
 naphtha-treater/kaduna	trim_condenser_target	40	degC	design	akande-2024	-
 naphtha-treater/kaduna	trim_condenser_heat	560000	kcal/h	design	akande-2024	-
+steam/taranto	high_pressure	60	bar	design	taranto-2008-power	13
+steam/taranto	high_temperature	471	degC	design	taranto-2008-power	13
+steam/taranto	middle_pressure	14,8	bar	design	taranto-2008-power	13
+steam/taranto	middle_temperature	322	degC	design	taranto-2008-power	13
+steam/taranto	low_pressure	4,5	bar	design	taranto-2008-power	13
+steam/taranto	low_temperature	235	degC	design	taranto-2008-power	13
+turbine/taranto-tap	steam_pressure	61,2	bar	design	taranto-2008-power	11
+turbine/taranto-tap	steam_temperature	482	degC	design	taranto-2008-power	11
+turbine/taranto-tap	steam_in	80	t/h	design	taranto-2008-power	11
+turbine/taranto-tap	tap_pressure	14	ate	design	taranto-2008-power	11
+turbine/taranto-tap	tap_steam	60	t/h	design	taranto-2008-power	11
+turbine/taranto-tap	condenser_pressure	50	mbar	design	taranto-2008-power	11
+turbine/taranto-tap	condenser_steam	65	t/h	design	taranto-2008-power	11
+turbine/taranto-tap	power	10.000	MW	design	taranto-2008-power	11
+turbine/taranto-back-pressure	steam_pressure	61,2	bar	design	taranto-2008-power	11
+turbine/taranto-back-pressure	steam_temperature	482	degC	design	taranto-2008-power	11
+turbine/taranto-back-pressure	steam_in	99	t/h	design	taranto-2008-power	11
+turbine/taranto-back-pressure	pressure_behind	15,2	ate	design	taranto-2008-power	11
+turbine/taranto-back-pressure	power	8.000	MW	design	taranto-2008-power	11
+turbine/mill-back-pressure	steam	22.51	kg/s	derived by the authors	cavalcanti-2020	-
+turbine/mill-back-pressure	steam_temperature	479.40	degC	measured	cavalcanti-2020	-
+turbine/mill-back-pressure	steam_pressure	6566.0	kPa	measured	cavalcanti-2020	-
+turbine/mill-back-pressure	pressure_behind	129.0	kPa	measured	cavalcanti-2020	-
+turbine/mill-back-pressure	temperature_behind	259.20	degC	measured	cavalcanti-2020	-
+turbine/mill-back-pressure	nominal_power	15	MW	design	cavalcanti-2020	-
+turbine/mill-back-pressure	generator_power	8094	kW	measured	cavalcanti-2020	-
+turbine/mill-back-pressure	efficiency	42.95	%	derived by the authors	cavalcanti-2020	-
+turbine/mill-condensing	steam	28.14	kg/s	derived by the authors	cavalcanti-2020	-
+turbine/mill-condensing	steam_temperature	479.40	degC	measured	cavalcanti-2020	-
+turbine/mill-condensing	steam_pressure	6566.0	kPa	measured	cavalcanti-2020	-
+turbine/mill-condensing	pressure_behind	14.0	kPa	measured	cavalcanti-2020	-
+turbine/mill-condensing	generator_power	24761	kW	measured	cavalcanti-2020	-
+turbine/mill-condensing	efficiency	77.76	%	derived by the authors	cavalcanti-2020	-
+turbine/mill	generator_efficiency	96	%	design	cavalcanti-2020	-
+turbine-law/back-small	a1	0.19661	1	correlation	sun-smith-2014	3
+turbine-law/back-small	a2	-0.00056	1	correlation	sun-smith-2014	3
+turbine-law/back-small	a3	0.00016	1	correlation	sun-smith-2014	3
+turbine-law/back-small	a4	0.00002	1	correlation	sun-smith-2014	3
+turbine-law/back-small	b1	0.77684	1	correlation	sun-smith-2014	3
+turbine-law/back-small	b2	-0.00063	1	correlation	sun-smith-2014	3
+turbine-law/back-small	b3	-0.00522	1	correlation	sun-smith-2014	3
+turbine-law/back-small	b4	0.00004	1	correlation	sun-smith-2014	3
+turbine-law/back-large	a1	0.16378	1	correlation	sun-smith-2014	3
+turbine-law/back-large	a2	-0.00042	1	correlation	sun-smith-2014	3
+turbine-law/back-large	a3	0.00321	1	correlation	sun-smith-2014	3
+turbine-law/back-large	a4	-0.00001	1	correlation	sun-smith-2014	3
+turbine-law/back-large	b1	0.83231	1	correlation	sun-smith-2014	3
+turbine-law/back-large	b2	-0.00037	1	correlation	sun-smith-2014	3
+turbine-law/back-large	b3	-0.00471	1	correlation	sun-smith-2014	3
+turbine-law/back-large	b4	0.00003	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	a1	0.00321	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	a2	-0.00031	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	a3	0.45489	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	a4	0.00346	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	b1	0.74791	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	b2	0.00065	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	b3	0.56224	1	correlation	sun-smith-2014	3
+turbine-law/condensing-small	b4	-0.00881	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	a1	0.24597	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	a2	-0.00100	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	a3	-2.48144	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	a4	0.02888	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	b1	0.80426	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	b2	-0.00004	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	b3	0.17584	1	correlation	sun-smith-2014	3
+turbine-law/condensing-large	b4	0.00098	1	correlation	sun-smith-2014	3
+turbine-law/borders	back	5	MW	correlation	sun-smith-2014	3
+turbine-law/borders	condensing	20	MW	correlation	sun-smith-2014	3
+turbine/varbanov-4	steam_temperature	425	degC	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-4	steam_pressure	12	MPa	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-4	steam	22.71	kg/s	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-4	pressure_behind	1.0	MPa	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-4	power	8.987	MW	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-4	model_power	9.052	MW	predicted by the authors	sun-smith-2014	4
+turbine/varbanov-5	steam_temperature	300	degC	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-5	steam_pressure	1.48	MPa	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-5	steam	36.63	kg/s	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-5	pressure_behind	0.18	MPa	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-5	power	11.875	MW	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-5	model_power	11.796	MW	predicted by the authors	sun-smith-2014	4
+turbine/varbanov-6	steam_temperature	380	degC	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-6	steam_pressure	6.0	MPa	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-6	steam	27.59	kg/s	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-6	pressure_behind	1.0	MPa	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-6	power	8.013	MW	called industrial by the authors	sun-smith-2014	4
+turbine/varbanov-6	model_power	7.940	MW	predicted by the authors	sun-smith-2014	4
+turbine/recap	efficiency	75	%	entered by the authors in a simulator	sintef-recap	31

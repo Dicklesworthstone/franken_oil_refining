@@ -9,7 +9,9 @@
 //! The chimneys are those that were measured at the refinery in Detroit, each on its own service or the nearest one. Steam and feed water are those of
 //! the refinery in Trecate.
 //!
-//! Not in here: turbines and electric power, tubes and burners, nitrogen oxides, flares, and the heat that a refinery wins back from condensate.
+//! What the steam does before it heats stands in [`crate::steam_turbine`].
+//!
+//! Not in here: tubes and burners, nitrogen oxides, flares, and the heat that a refinery wins back from condensate.
 
 use crate::coker::kernel::{ELEMENTS, extents, reactions};
 use crate::heaters::{AIR_K, Fired, HeaterError, Stack, WALLS, fire};
@@ -21,7 +23,7 @@ use forl_unitops::network::caloric::{
 };
 use forl_unitops::network::gas::{GasData, GasError};
 use forl_unitops::network::published::ModelError;
-use forl_unitops::network::water::{Saturation, steam_j_kg};
+use forl_unitops::network::water::{Saturation, Steam, steam_j_kg};
 use forl_unitops::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, EnergyCard,
     FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount, MolecularModel, NetworkKernelError,
@@ -569,12 +571,12 @@ pub fn steam_takes() -> Result<f64, GasError> {
     Ok(steam_j_kg(STEAM_K, STEAM_PA)? - feed + let_out)
 }
 
-/// J that a kilogram of the boilers' steam gives to a reboiler of this temperature: it condenses `warmer_k` above it and leaves as boiling water.
-pub fn steam_gives(reboiler_k: f64, warmer_k: f64) -> Result<f64, GasError> {
+/// J that a kilogram of a main's steam gives to a reboiler of this temperature: it condenses `warmer_k` above it, behind a valve, and leaves as boiling water.
+pub fn steam_gives(steam: &Steam, reboiler_k: f64, warmer_k: f64) -> Result<f64, GasError> {
     let condenses = reboiler_k + warmer_k;
     let supported = [
         reboiler_k.next_up(),
-        Saturation::at_pressure(STEAM_PA)?.temperature_k,
+        Saturation::at_pressure(steam.pascal)?.temperature_k,
     ];
     if !(supported[0]..=supported[1]).contains(&condenses) {
         return Err(GasError::OutsideDomain {
@@ -583,5 +585,5 @@ pub fn steam_gives(reboiler_k: f64, warmer_k: f64) -> Result<f64, GasError> {
             supported,
         });
     }
-    Ok(steam_j_kg(STEAM_K, STEAM_PA)? - Saturation::at_temperature(condenses)?.liquid_j_kg)
+    Ok(steam.j_kg - Saturation::at_temperature(condenses)?.liquid_j_kg)
 }

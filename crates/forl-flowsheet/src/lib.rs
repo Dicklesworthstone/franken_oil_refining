@@ -33,6 +33,7 @@ mod sequence;
 pub mod settlement;
 pub mod slate;
 pub mod staged;
+pub mod steam_turbine;
 mod tears;
 pub mod train;
 mod utilities;

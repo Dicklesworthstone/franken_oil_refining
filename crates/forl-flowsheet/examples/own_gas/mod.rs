@@ -1,4 +1,5 @@
-//! What the refinery from crude does with its own gas: washes it, burns it in eleven heaters, and raises steam with the rest (RC-33.70, RC-33.72).
+//! What the refinery from crude does with its own gas: washes it, burns it in eleven heaters, raises steam with the rest, and sends that steam through a
+//! turbine before it heats (RC-33.70, RC-33.72, RC-33.73).
 //!
 //! ```text
 //! gas plant's dry gas ─► oil vapor set aside ─► absorber ─► clean gas ─┐
@@ -19,11 +20,14 @@
 //! - **The hydrogen plant's furnace** keeps its own waste gases and its natural gas. What it has left behind its walls raises steam.
 //! - **Steam is counted, not piped.** Its water is no stream of the network. The two feeds that are warmed before their columns take no steam here, and
 //!   neither does what the coolers of the cracker's products could raise count.
+//! - **The turbine** stands between three mains, with a condenser behind it. The steam reformer takes steam from the high main, what strips takes it from the
+//!   low one, and a reboiler from the lowest one that is warm enough: `forl_flowsheet::steam_turbine`. Three feeds are hotter than their main.
+//!   What that takes is told, and no fire pays for it.
 
 use super::naphtha_treater::{self, Treated};
 use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
 use super::refinery::{self, ExampleError, Kernels, id, joints, port, settle};
-use super::{Basis, WATER_KG, Whole, coked, gravity, tonnes};
+use super::{Basis, WATER_KG, Whole, ZERO_K, coked, gravity, tonnes};
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::cracker::heat::GRAVITY as OIL_GRAVITY;
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
@@ -37,14 +41,16 @@ use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::published::amine::{
     AbsorberKernel, AbsorberOperation, RegeneratorKernel,
 };
+use forl_flowsheet::network::water::steam_j_kg;
 use forl_flowsheet::network::{
     ComponentIx, ExactSplitter, FlowEnthalpyPort, MapError, Mixer, ProcessStream, StreamInventory,
 };
 use forl_flowsheet::own_gas::{
     BOILER_STACK, Burning, COKER_STACK, COOLED_FLUE_K, CRACKER_STACK, FireKernel,
     HYDROTREATER_STACK, NAPHTHA_STACK, STRIPPER_STACK, SetAside, Smoke, WARMER_K, air, burning,
-    portions, steam_gives, steam_takes,
+    portions, steam_takes,
 };
+use forl_flowsheet::steam_turbine::{Asked, Mains, mains};
 use forl_flowsheet::{FlowsheetResult, FlowsheetState, Port, RunError};
 use forl_thermo_bridge::records::graphite;
 use forl_unitops::crude::cuts;
@@ -163,20 +169,41 @@ impl Default for Choices {
 pub struct Steam {
     /// By the cracker's flue gas, the hydrogen plant's furnace and the boilers, in this order.
     pub made: [(&'static str, f64); 3],
-    /// Blown into the oil or fed to a reaction.
-    pub fed: [(&'static str, f64); 4],
+    pub fed: Vec<Fed>,
     /// Condensed in a reboiler: its heat, J, its temperature, K, and the steam.
     pub condensed: Vec<(&'static str, f64, f64, f64)>,
+    /// The mains and the turbine, in kg/s and W. Its reboilers have the order of `condensed`.
+    pub mains: Mains,
 }
 
 impl Steam {
-    /// What is made and not used. Less than nothing: what is missing.
+    /// What no unit takes from any main. It ends in the condenser.
     pub fn left(&self) -> f64 {
         let made: f64 = self.made.iter().map(|one| one.1).sum();
-        let fed: f64 = self.fed.iter().map(|one| one.1).sum();
+        let fed: f64 = self.fed.iter().map(|one| one.kilograms).sum();
         made - fed - self.condensed.iter().map(|one| one.3).sum::<f64>()
     }
 }
+
+/// Steam that a unit blows into its oil or feeds to a reaction.
+#[derive(Clone, Debug)]
+pub struct Fed {
+    pub unit: &'static str,
+    /// [`HIGH`] or [`LOW`].
+    pub main: usize,
+    pub kilograms: f64,
+    /// What it takes from the main's temperature to that of the feed, J.
+    pub superheat_j: f64,
+}
+
+/// The first and the last of the three mains.
+pub const HIGH: usize = 0;
+pub const LOW: usize = 2;
+
+/// The most steam that each part of the turbine swallows, kg/s: what comes to it in the usual hour, so that it runs at full load there.
+pub const FULL_KG_S: [f64; 3] = [52.115_226, 40.839_945, 20.625_008];
+
+pub const HOUR_S: f64 = 3600.0;
 
 pub struct OwnGas {
     /// The wash and the header.
@@ -470,7 +497,7 @@ fn burn(
     Ok((feeds, burnt))
 }
 
-/// Who makes steam and who uses it.
+/// Who makes steam, who uses it, and what it does on its way.
 fn steam(
     basis: &Basis,
     whole: &Whole<'_>,
@@ -497,11 +524,21 @@ fn steam(
     ];
 
     let water = |stream: &ProcessStream| kmol(stream, WATER) * WATER_KG;
-    let fed = [
-        ("TOWER", water(&whole.inlets("TOWER")[1])),
-        ("VACUUM", water(&whole.inlets("VACUUM")[1])),
-        ("CRACKER", water(&whole.inlets("CRACKER")[2])),
-        ("SMR", water(&whole.rest.inlets("SMR")[0])),
+    let front = &whole.front;
+    let towers = [&front.tower, &front.vacuum].map(|tower| tower.inner().operation().tower.steam_k);
+    let cracker_k = plant("cracker/pashikanti", "steam_temperature") + ZERO_K;
+    let reformer_k = plant("smr/petrokemija", "inlet_temperature");
+    // Unit, main, steam, and how hot the unit takes it.
+    let feeds = [
+        ("TOWER", LOW, water(&whole.inlets("TOWER")[1]), towers[0]),
+        ("VACUUM", LOW, water(&whole.inlets("VACUUM")[1]), towers[1]),
+        (
+            "CRACKER",
+            LOW,
+            water(&whole.inlets("CRACKER")[2]),
+            cracker_k,
+        ),
+        ("SMR", HIGH, water(&whole.rest.inlets("SMR")[0]), reformer_k),
     ];
 
     let mut reboilers = Vec::new();
@@ -533,15 +570,37 @@ fn steam(
         let heat = run.evaluation.utilities.heating_j as f64;
         reboilers.push((name, heat, run.regeneration.reboiler_k));
     }
-    let condensed = reboilers.into_iter().map(|(name, joule, kelvin)| {
-        let steam = joule / steam_gives(kelvin, warmer_k)?;
-        Ok((name, joule, kelvin, steam))
+    let ask: Vec<_> = reboilers.iter().map(|r| (r.1 / HOUR_S, r.2)).collect();
+    let mut fed_kg_s = [0.0; 3];
+    for (_, main, kilograms, _) in feeds {
+        fed_kg_s[main] += kilograms / HOUR_S;
+    }
+    let asked = Asked {
+        made_kg_s: made.iter().map(|one| one.1).sum::<f64>() / HOUR_S,
+        fed_kg_s,
+        reboilers: &ask,
+        warmer_k,
+    };
+    let mains = mains(&asked, FULL_KG_S)?;
+    let taken = reboilers.into_iter().zip(&mains.reboilers);
+    let condensed = taken.map(|((name, joule, kelvin), one)| (name, joule, kelvin, one.1 * HOUR_S));
+    let condensed = condensed.collect();
+    let fed = feeds.into_iter().map(|(unit, main, kilograms, kelvin)| {
+        let from = &mains.steam[main];
+        let hotter = steam_j_kg(kelvin, from.pascal)? - from.j_kg;
+        Ok(Fed {
+            unit,
+            main,
+            kilograms,
+            superheat_j: kilograms * hotter,
+        })
     });
-    let condensed = condensed.collect::<Result<_, ModelError>>()?;
+    let fed = fed.collect::<Result<_, ModelError>>()?;
     Ok(Steam {
         made,
         fed,
         condensed,
+        mains,
     })
 }
 
@@ -675,7 +734,7 @@ pub fn report(basis: &Basis, own: &OwnGas) -> Vec<refinery::Line> {
     let made = |i: usize| steam.made[i].1 / 1e3;
     lines.push(line(
         "STEAM",
-        "an account by heat, no pipes",
+        "an account by heat and by main, no pipes",
         1,
         vec![
             ("made_by_the_cracker_t_h", made(0)),
@@ -683,13 +742,29 @@ pub fn report(basis: &Basis, own: &OwnGas) -> Vec<refinery::Line> {
             ("made_by_the_boilers_t_h", made(2)),
             (
                 "fed_t_h",
-                steam.fed.iter().map(|one| one.1).sum::<f64>() / 1e3,
+                steam.fed.iter().map(|one| one.kilograms).sum::<f64>() / 1e3,
             ),
             (
                 "condensed_t_h",
                 steam.condensed.iter().map(|one| one.3).sum::<f64>() / 1e3,
             ),
-            ("left_t_h", steam.left() / 1e3),
+            ("to_the_condenser_t_h", steam.left() / 1e3),
+        ],
+    ));
+    let behind = |i: usize| steam.mains.parts[i].behind.kelvin - ZERO_K;
+    let watt = |i: usize| steam.mains.parts[i].watt / 1e6;
+    lines.push(line(
+        "TURBINE",
+        "a published line of power over flow, FrankenSim's steam",
+        1,
+        vec![
+            ("power_mw", steam.mains.watt() / 1e6),
+            ("to_the_middle_main_mw", watt(0)),
+            ("to_the_low_main_mw", watt(1)),
+            ("to_the_condenser_mw", watt(2)),
+            ("middle_main_c", behind(0)),
+            ("low_main_c", behind(1)),
+            ("dry_at_the_condenser", steam.mains.parts[2].behind.dry),
         ],
     ));
     let e = &own.exchanged;

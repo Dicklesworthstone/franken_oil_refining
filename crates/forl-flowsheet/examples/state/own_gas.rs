@@ -6,7 +6,11 @@
 //! - **`fuel_share`** is a fire's part of the gas. The boilers take what the eleven heaters leave.
 //! - **`GASABSORBER` and `GASREGENERATOR`** have the rows of `ABSORBER` and `REGENERATOR`.
 //! - **`OILVAPOR`** is no vessel. The wash knows molecules only, so the vapor of gasoline and cycle oil goes around it.
-//! - **`STEAM/from.…` and `STEAM/to.…`** are kg of steam in one step. The steam is counted and not piped: no stream carries it.
+//! - **`STEAM/from.…` and `STEAM/to.…`** are kg of steam in one step. The steam is counted and not piped: no stream carries it. `STEAM` is the high main,
+//!   `STEAM/middle` and `STEAM/low` are the other two, and `main_pressure` says which of them a unit takes its steam from. `left_over` goes to the condenser.
+//! - **`superheat`** is what steam takes from its main's temperature to the one at which its unit is fed. No fire gives it.
+//! - **`TURBINE/part.1`** stands between the high main and the middle one, `.2` between that and the low one, `.3` before the condenser. `steam` goes through
+//!   and gives `power`, `steam_around` goes through a valve beside it, because no more than `greatest_steam` fits. `ideal_power` is what `steam` would give without friction.
 //! - **`CRACKER/heater`** warms the gas oils from where the preheat train leaves them. `CRACKER/preheater` counts from 38 °C, as the books do.
 
 use super::rows::{Circuit, JOINTS, Origin, Phases, Rows, feed_name};
@@ -15,10 +19,17 @@ use super::site::{Whole, refinery};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::hydrogen_plant::STACK_PA;
 use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_K, STEAM_PA};
+use forl_flowsheet::steam_turbine::Fall;
 use refinery::{amine_system, id};
 
 const OWN: Origin<'static> = (Some(1), "model:forl_flowsheet::own_gas");
 const FIRED: &str = "model:forl_flowsheet::own_gas";
+const TURNED: Origin<'static> = (Some(1), "model:forl_flowsheet::steam_turbine");
+const TARANTO: [Origin<'static>; 3] = [
+    (None, "figure:steam/taranto/middle_pressure"),
+    (None, "figure:steam/taranto/low_pressure"),
+    (None, "figure:turbine/taranto-tap/condenser_pressure"),
+];
 const WASHED: [Origin<'static>; 2] = [
     (Some(1), "model:forl_unitops::amine::contactor"),
     (Some(1), "model:forl_unitops::amine::stripper"),
@@ -168,14 +179,55 @@ fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
     for (name, kilograms) in own.steam.made {
         rows.row(&format!("STEAM/from.{name}"), "steam", kilograms, "kg", OWN);
     }
-    for (name, kilograms) in own.steam.fed {
-        rows.row(&format!("STEAM/to.{name}"), "steam", kilograms, "kg", OWN);
+    let mains = &own.steam.mains;
+    let pressure = |main: usize| match main {
+        0 => (STEAM_PA, TRECATE[0]),
+        _ => (mains.steam[main].pascal, TARANTO[main - 1]),
+    };
+    for one in &own.steam.fed {
+        let place = format!("STEAM/to.{}", one.unit);
+        let (pascal, printed) = pressure(one.main);
+        rows.row(&place, "steam", one.kilograms, "kg", OWN);
+        rows.row(&place, "main_pressure", pascal, "Pa", printed);
+        rows.row(&place, "superheat", one.superheat_j, "J", TURNED);
     }
-    for (name, joule, kelvin, kilograms) in &own.steam.condensed {
+    let taken = own.steam.condensed.iter().zip(&mains.reboilers);
+    for ((name, joule, kelvin, kilograms), (main, _)) in taken {
         let place = format!("STEAM/to.{}-reboiler", name.replace('/', "-"));
         rows.row(&place, "steam", kilograms, "kg", OWN);
         rows.row(&place, "heat", joule, "J", OWN);
         rows.row(&place, "reboiler_temperature", kelvin, "K", OWN);
+        let (pascal, printed) = pressure(*main);
+        rows.row(&place, "main_pressure", pascal, "Pa", printed);
     }
     rows.row("STEAM", "left_over", own.steam.left(), "kg", OWN);
+    let high = mains.steam[0].j_kg;
+    rows.row("STEAM", "specific_enthalpy", high, "J/kg", OWN);
+    let places = ["STEAM/middle", "STEAM/low", "TURBINE/condenser"];
+    for ((place, part), printed) in places.into_iter().zip(&mains.parts).zip(TARANTO) {
+        let behind = &part.behind;
+        rows.row(place, "pressure", behind.pascal, "Pa", printed);
+        rows.row(place, "temperature", behind.kelvin, "K", TURNED);
+        rows.row(place, "dryness", behind.dry, "kg/kg", TURNED);
+        rows.row(place, "specific_enthalpy", behind.j_kg, "J/kg", TURNED);
+    }
+    turbine(rows, &mains.parts);
+}
+
+fn turbine(rows: &mut Rows<'_>, parts: &[Fall]) {
+    let seconds = super::STEP_S as f64;
+    for (number, part) in (1..).zip(parts) {
+        let place = format!("TURBINE/part.{number}");
+        for (quantity, value, unit) in [
+            ("steam", part.through_kg_s * seconds, "kg"),
+            ("steam_around", part.around_kg_s * seconds, "kg"),
+            ("greatest_steam", part.full_kg_s, "kg/s"),
+            ("power", part.watt, "W"),
+            ("ideal_power", part.ideal_w, "W"),
+        ] {
+            rows.row(&place, quantity, value, unit, TURNED);
+        }
+    }
+    let power: f64 = parts.iter().map(|part| part.watt).sum();
+    rows.row("TURBINE", "power", power, "W", TURNED);
 }
