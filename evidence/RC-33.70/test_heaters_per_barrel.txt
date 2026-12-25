@@ -1,0 +1,62 @@
+# command: cargo test -p forl-flowsheet --test heaters_per_barrel
+# revision: dd79f4195c06afa5c6ac16ca91aecfd0ee881aa8; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.63s
+     Running tests/heaters_per_barrel.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/9118a385e1e101fe/out/heaters_per_barrel-9118a385e1e101fe)
+
+running 10 tests
+test a_fire_burns_in_proportion_and_refuses_what_cannot_be ... ok
+test an_exchanger_whose_streams_cross_anywhere_is_refused ... ok
+test no_choice_that_the_rule_left_open_closes_the_gaps ... number tubes:heat crude 54.3 vacuum 14.4 charge 48.7 inter 92.4 thousand Btu a barrel
+number as_the_rule_says:misses crude unit 94.0 reformer 30.1
+number walls_that_lose_nothing:misses crude unit 89.6 reformer 31.8
+number walls_that_lose_4:misses crude unit 98.6 reformer 28.3
+number air_at_freezing:misses crude unit 96.1 reformer 29.4
+number approach_of_48_K:misses crude unit 94.0 reformer 38.7
+number crude_heater_alone:misses crude unit 55.5 reformer 30.1
+number first_crude_tower:misses crude unit 114.8 reformer 30.1
+number read_as_net:misses crude unit 76.9
+number crude-2017-08:flow asks for 324.0 million Btu an hour, +65.3 beside the printed heat
+number crude-2018-06:flow asks for 291.4 million Btu an hour, -1.9 beside the printed heat
+number crude-2019-01:flow asks for 326.3 million Btu an hour, +16.5 beside the printed heat
+number crude-2019-06:flow asks for 319.4 million Btu an hour, +4.7 beside the printed heat
+number crude-2019-08:flow asks for 327.1 million Btu an hour, +10.1 beside the printed heat
+number crude-2019-10:flow asks for 293.0 million Btu an hour, -0.3 beside the printed heat
+number by_the_stacks_flow:misses crude unit 62.8
+number without_august_2017:misses crude unit 70.4
+number reformer-2015:tubes charge 129.0 inter 93.1 thousand Btu a barrel by the printed heat
+number reformer-2018:tubes charge 111.8 inter 80.2 thousand Btu a barrel by the printed heat
+number reformer-2020:tubes charge 109.0 inter 86.9 thousand Btu a barrel by the printed heat
+number inter-2015:follows charge +16.2 heat +17.6 in 100 from the first run to the third
+ok
+test the_books_of_the_exchanger_and_the_fires_close_every_hour ... verdict books gap 2.2e-16 allowed 1e-9 hours 24
+number exchanger:first feed from 351.9 to 708.3 K, outlet from 788.3 to 405.3 K, closest 51.4 K, 100.3 GJ an hour
+ok
+test the_coker_and_the_hydrotreater_stand_beside_their_heaters_and_are_not_judged ... number coker-2020:beside COKER takes 10.2 thousand Btu a barrel and would burn 12.8, printed 129.7
+number gas-oil-2020:beside HYDROTREATER takes 115.6 thousand Btu a barrel and would burn 139.4, printed 28.5
+ok
+test the_crude_unit_burns_far_more_for_each_barrel_than_detroits ... number crude-2017-08:heat foretold 525.2 printed 196 million Btu an hour, miss +168.0
+number crude-2018-06:heat foretold 505.5 printed 297 million Btu an hour, miss +70.2
+number crude-2019-01:heat foretold 451.5 printed 280 million Btu an hour, miss +61.3
+number crude-2019-06:heat foretold 522.9 printed 305 million Btu an hour, miss +71.5
+number crude-2019-08:heat foretold 522.3 printed 297 million Btu an hour, miss +75.9
+number crude-2019-10:heat foretold 507.0 printed 294 million Btu an hour, miss +72.5
+verdict crude-unit miss 94.0 allowed 15
+verdict crude-unit-rivals forl 94.0 tosco 93.6 trecate 150.9
+number rivals:crude tosco 83.6 trecate 109.1 thousand Btu fired a barrel
+ok
+test the_library_takes_its_numbers_from_the_reports ... ok
+test the_reformer_burns_too_little_and_another_refinery_s_number_does_better ... number reformer-2015:heat foretold 45.65 and 100.22 printed 121.0 and 101.0 million Btu an hour, miss -34.3, each -62.3 -0.8
+number reformer-2018:heat foretold 54.85 and 112.34 printed 126.0 and 97.6 million Btu an hour, miss -25.2, each -56.5 +15.1
+number reformer-2020:heat foretold 50.02 and 103.60 printed 112.0 and 97.5 million Btu an hour, miss -26.7, each -55.3 +6.3
+verdict reformer miss 30.1 allowed 15
+verdict reformer-rivals forl 30.1 semi 13.3 cyclic 7.1
+number rivals:reformer semi 230.5 cyclic 262.2 thousand Btu fired a barrel
+ok
+test the_second_calculation_gives_every_heat_within_a_tenth_of_a_percent ... verdict second-calculation gap 0.0668 in 100 at REFORMER/heater.2/stack_loss numbers 57 allowed 0.1
+ok
+test the_two_laws_of_the_exchanger_meet ... number laws:feed the step is worth 1.75 K
+number laws:outlet the step is worth 2.33 K
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 155.12s
+

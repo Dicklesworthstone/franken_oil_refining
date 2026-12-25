@@ -1,0 +1,5 @@
+with NASA's records in place of GRI-Mech's the first hour moves by at most 1.8e-02, at HYDROTREATER/heater fuel_warmth
+with NASA's records in place of GRI-Mech's the first hour moves by at most 3.8e-01 K, at FUELGAS.0 temperature
+24 hours, 19032 numbers: at most 5.9e-05 of a number (allowed 1e-04), at REFORMER/heater.4 fuel_warmth in hour 20
+and at most 3.9e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23
+second calculation: holds

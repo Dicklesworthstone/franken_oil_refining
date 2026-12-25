@@ -1,0 +1,25 @@
+{"ts": "2026-12-25T10:47:36+00:00", "check": "rows", "ok": true, "rows": 270576, "quantities": 144, "two_units": [], "twice": []}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "time", "ok": true, "hours": 24, "step_s": 3600}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "order", "ok": true, "rows_per_hour": 11274, "empty_values": 118}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "origins", "ok": true, "figure": 247, "invented": 2591, "none": 118, "model": 8313, "table": 5, "odd": []}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "levels", "ok": true, "compared": true, "at": {"ABSORBER": "3", "BOILERS": "1", "BURNERS": "0", "COKER": "1", "COKERFIRE": "1", "CRACKER": "2", "CRACKERFIRE": "1", "DEHEXANIZER": "2", "DIESELS": "0", "FUELGAS": "0", "FURNACE": "3", "GASABSORBER": "1", "GASOILS": "0", "GASPLANT": "1", "GASREGENERATOR": "1", "HEADER": "0", "HTGAS": "0", "HTSEP": "0", "HYDROTREATER": "3", "KNOCKOUT": "0", "NAPHTHA": "0", "OILVAPOR": "0", "OVERHEAD": "1", "PSA": "0", "PURGE": "0", "PURIFIER": "0", "RECONTACT1": "1", "RECONTACT2": "1", "REFOIL": "0", "REFORMER": "3", "REFORMERFIRE1": "1", "REFORMERFIRE2": "1", "REFORMERFIRE3": "1", "REFORMERFIRE4": "1", "REFSEP": "1", "REFSPLIT": "0", "REGENERATOR": "3", "SHIFT": "2", "SMR": "3", "SPLITTER": "2", "STABILIZER": "2", "TOWER": "1", "TOWERFIRE": "1", "TREATERFIRE": "1", "VACUUM": "1", "VACUUMFIRE": "1"}}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "figures", "ok": true, "compared": 4872, "off": []}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "runs", "ok": true, "compared": 120, "runs": 24, "off": []}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "sizes", "ok": true, "named": 3, "metres": {"TOWER/diameter": 5.92326502425336, "TOWER/height": 40.3424, "TOWER/tray/distance": 0.6096}}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "fires", "ok": true, "fires": 240, "largest_relative_gap": 2.220446049250313e-16, "levels": ["1"], "off": []}
+{"ts": "2026-12-25T10:47:36+00:00", "check": "streams", "ok": true, "streams": 118}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "elements", "ok": true, "balances": 7728, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "energy", "ok": true, "balances": 1104, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "mass", "ok": true, "largest_relative_gap": 3.8697175625001034e-16}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "places", "ok": true, "ends": 144, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "trays", "ok": true, "balances": 8736, "largest_gap": 4.284158968280868e-12, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "exchangers", "ok": true, "balances": 1320, "largest_gap": 7.324328377157398e-16, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "density", "ok": true, "balances": 3312, "largest_gap": 4.440892098500626e-16, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "layers", "ok": true, "balances": 1920, "largest_gap": 9.770165925504153e-13, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "parted", "ok": true, "balances": 4488, "largest_gap": 1.0934781262457146e-10, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "joined", "ok": true, "balances": 3240, "largest_gap": 4.763180990678521e-10, "off": []}
+{"ts": "2026-12-25T10:47:38+00:00", "check": "heats", "ok": true, "balances": 48, "largest_gap": 0.0013791674277052954, "off": []}
+{"ts": "2026-12-25T10:47:39+00:00", "check": "burnt", "ok": true, "balances": 18432, "largest_gap": 2.766312040551694e-10, "off": []}
+{"ts": "2026-12-25T10:47:39+00:00", "check": "steam", "ok": true, "balances": 456, "largest_gap": 1.8088185339224508e-16, "off": []}
+{"ts": "2026-12-25T10:47:39+00:00", "check": "law", "ok": true, "hours": 24, "most_ppm": 3.8975419472021393, "mean_ppm": 3.828974416553469, "allowed": [162.0, 60.0]}
+{"ts": "2026-12-25T10:47:39+00:00", "check": "changes", "ok": true, "different": 24, "off": []}
