@@ -25,6 +25,8 @@ ROOT = od.REPO
 FIX = os.path.join(ROOT, "tests", "fixtures", "bd_342")
 WORK = os.path.join(ROOT, "tests", ".work", f"bd342-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}")
 INTAKE = od.default_intake()
+# What is stored lies in the operator's archive, which a build host does not have.
+archived = unittest.skipUnless(os.path.isdir(os.path.join(INTAKE, "bd342")), "archive absent")
 PACKET, ROWS = od.load(od.SOURCE)
 _n = [0]
 
@@ -58,6 +60,7 @@ def patched(fixture):
 
 
 class Honest(unittest.TestCase):
+    @archived
     def test_committed_source_and_packet_pass(self):
         out = od.check(od.SOURCE, od.PACKET, INTAKE)
         self.assertEqual(out["verdict"], "accepted", out["rejections"])
@@ -91,6 +94,7 @@ class Honest(unittest.TestCase):
     def test_render_is_deterministic(self):
         self.assertEqual(od.render(PACKET, ROWS), open(od.PACKET, encoding="utf-8").read())
 
+    @archived
     def test_property_every_row_has_hex_digest_utc_and_stored_bytes(self):
         for r in ROWS:
             t = r["terms_snapshot"]
@@ -232,6 +236,7 @@ class HonestCleared(unittest.TestCase):
 
 
 class Cli(unittest.TestCase):
+    @archived
     def test_check_exit_codes(self):
         script = os.path.join(HERE, "open_data_02.py")
         ok = subprocess.run([sys.executable, script, "check"], capture_output=True, text=True)

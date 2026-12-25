@@ -58,6 +58,7 @@ Run via `cargo run --locked -p xtask -- ...` on an `rch` worker:
 - `xtask lint gates` — L-GATE registry check over `registries/gates.toml` and `.beads/issues.jsonl` (`BD-086`).
 - `xtask lint goals` — every goal, scenario, bet and anti-goal of the plan has a row in `registries/goals.toml` whose beads and gates exist and whose state is earned (`RC-14`). When you close a bead that a row names, the row may claim more.
 - `xtask prepush COMMIT` — may this commit be pushed? `scripts/gate/prepush.sh` runs it on a build host (`RC-03.1`). `--receipts --base REF` lists what the receipts say of each commit since `REF`.
+- `python3 scripts/gate/nightly.py FOLDER` — everything once a night, in a clone of its own: all tests, all Python suites, all lints, README's commands, and every commit without a receipt of the gate (`RC-03.2`). `--plain` runs the tests without optimisation and names each that ends otherwise.
 - `xtask lint docs` — README's status block is fresh and every path exists that README, CHANGELOG and this file name in a link or alone between backticks (a command line is not read); `--write` makes the block again (`RC-15`). Never edit the block by hand.
 - `xtask lint wip` — rolling 7-day active allocation share two+ phases ahead, BET-18 signal, and M0/M1 deadlock check (`BD-037`).
 - `xtask archive verify` — independent second-machine BLAKE3 re-hash for `G-DATA-SNAP-00` arm `00b` (`BD-038`).

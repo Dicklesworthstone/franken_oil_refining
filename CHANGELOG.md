@@ -3202,6 +3202,14 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **A test cannot vanish.** One that ran on `main` and does not run in the commit is a finding, unless the message names the test that takes its place.
 - **A commit that changes the gate has to prove its own.** Ten faults are planted into it one after another, at least one for each step, and its gate has to refuse each. It also has to
   pass its own commit, since one that refuses everything would notice every fault.
+- **`scripts/gate/nightly.py FOLDER` runs the rest once a night (RC-03.2):** every test program and doc test, every Python suite, all lints, README's commands and numbers, and the
+  stall check. It names what is red, what changed since the last night with the commits in between, every commit that reached `main` without a receipt, and what the owner's records
+  gained. It stays inside its core-hours and sends nothing anywhere.
+- Eight Python suites that failed on a clean clone are mended: three needed a folder that only Linux has, one took its example from a list that had become empty, one was too
+  impatient on a busy host, and two failed where the operator's archive is absent and now skip those five tests by name. The gate register named the plan as it stood before
+  ADR-030.
+- Three more suites, those of the EIA's import figures, never ran a test when they were called. They do now, and all 25 pass. A suite that does not say how many tests it ran
+  counts as red.
 - `forl-signer` was the one crate that did not take the workspace's lint table. It does now, and the gate asks it of every crate.
 
 ---

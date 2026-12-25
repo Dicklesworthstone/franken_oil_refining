@@ -11,7 +11,7 @@ alias_rule = "every GATE-<X> reads as G-<X> (ADR-006, §66.1); exact aliases are
 source_register = "13_partX.md"
 source_register_blake3 = "3a04749cf5035973465ab23dc17452fce1e02665e2c5fc434a942240c3970a51"
 source_index = "14_partXI.md"
-source_index_blake3 = "296cc0c1b9f7563a0b95283cd0a301c758f1a170941250316a3a63c8601024cd"
+source_index_blake3 = "17aae942125a46ba75ff9852333276cdcad0e32e752828478c2f9b488fccb967"
 gate_count = 252
 
 [[gate]]

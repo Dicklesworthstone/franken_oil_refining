@@ -233,3 +233,7 @@ class MovementTests(unittest.TestCase):
         self.assertEqual(point["mode_reconciliation"], {"status": "different", "published_minus_components_kbbl": "-1"})
         self.assertIsNone(point["modes"]["pipeline"]["share_of_published_all_modes"])
         self.assertEqual(out["counterparties"][1]["shipped"]["mode_reconciliation"]["status"], "all_modes_unavailable")
+
+
+if __name__ == "__main__":
+    unittest.main()

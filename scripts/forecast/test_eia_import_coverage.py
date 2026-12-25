@@ -196,3 +196,7 @@ class Coverage(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(coverage.main(args + ["--cores", "1", "--mem-gb", "1", "--wall-min", "1"]), 0)
             self.assertEqual(json.loads(out.getvalue())["comparisons"]["entry"]["regions"]["PADD 3"]["coverage_residual"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

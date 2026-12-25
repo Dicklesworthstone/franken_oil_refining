@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """RC-01: the workspace test runner reads libtest output correctly and never hides a failure."""
 import json
-import pathlib
 import unittest
 
 import workspace_tests as wt
 
-KNOWN = json.loads((pathlib.Path(__file__).resolve().parents[1] / "e2e/rc_01_known_failures.json").read_text())["known"]
+KNOWN = [{"crate": "forl-y", "target": "bd_2", "test": "three::waits"}]
 FAILED = """running 2 tests
 test one::fits ... ok
 test two::breaks ... FAILED

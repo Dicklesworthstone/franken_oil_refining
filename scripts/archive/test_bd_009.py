@@ -90,7 +90,7 @@ class Case:
 
     def crawl(self, *extra, video_budget="0"):
         p = self.start(*extra, video_budget=video_budget)
-        out, err = p.communicate(timeout=30)
+        out, err = p.communicate(timeout=300)
         return p.returncode, out, err
 
     def restore(self, relative):
@@ -318,7 +318,7 @@ class BD009(unittest.TestCase):
             self.assertEqual(open(self.c.registry, "rb").read(), before)
         finally:
             process.terminate()
-            process.communicate(timeout=10)
+            process.communicate(timeout=60)
             released.set()
         self.c.srv.gates.clear()
         self.c.srv.requests.clear()
@@ -364,7 +364,7 @@ class BD009(unittest.TestCase):
             self.assertTrue(any("/completed-investigations/" in url for url in saved))
         finally:
             process.terminate()
-            process.communicate(timeout=10)
+            process.communicate(timeout=60)
             released.set()
         self.c.srv.gates.clear()
         self.c.srv.requests.clear()

@@ -205,7 +205,7 @@ class Parsing(unittest.TestCase):
 
 class Capture(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="forl-wpsr-", dir="/dev/shm")
+        self.temp = tempfile.TemporaryDirectory(prefix="forl-wpsr-")
         self.root = Path(self.temp.name)
         self.ledger, self.store = str(self.root / "ledger"), str(self.root / "store")
         self.page, self.bodies = fixtures()

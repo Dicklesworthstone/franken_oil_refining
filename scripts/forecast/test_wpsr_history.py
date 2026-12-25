@@ -48,7 +48,7 @@ class PublisherResponse:
 
 class HistoricalSeries(unittest.TestCase):
     def setUp(self):
-        self.temp = tempfile.TemporaryDirectory(prefix="forl-wpsr-history-", dir="/dev/shm")
+        self.temp = tempfile.TemporaryDirectory(prefix="forl-wpsr-history-")
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.ledger, self.store = str(self.root / "ledger"), str(self.root / "store")

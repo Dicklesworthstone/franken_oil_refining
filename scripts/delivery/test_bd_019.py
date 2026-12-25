@@ -24,6 +24,8 @@ ROOT = wl.REPO
 FIX = os.path.join(ROOT, "tests", "fixtures", "bd_019")
 WORK = os.path.join(ROOT, "tests", ".work", f"bd019-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}")
 HONEST = open(wl.DOC, encoding="utf-8").read()
+# What is stored lies in the operator's archive, which a build host does not have.
+archived = unittest.skipUnless(os.path.isdir(os.path.join(wl.intake(), "bd019")), "archive absent")
 BLOCK = re.compile(r"```toml\n(.*?)```", re.S)
 _n = [0]
 
@@ -102,6 +104,7 @@ class Honest(unittest.TestCase):
         self.assertEqual(out["readout_verdict"], "fires")
         self.assertFalse(out["blocks_wk0_exit"])  # a firing list opens an ADR; the readout never blocks
 
+    @archived
     def test_verify_pages_recomputes_stored_bytes(self):
         ok, bad = wl.verify_pages(HONEST, wl.intake())
         self.assertEqual(bad, [])
@@ -170,6 +173,7 @@ class Planted(unittest.TestCase):
         text = re.sub(r'entries_digest = "[0-9a-f]{64}"', 'entries_digest = "' + "0" * 64 + '"', HONEST)
         self.assertIn("readout_digest_mismatch", names(wl.check(text)))
 
+    @archived
     def test_page_digest_tamper_detected_by_verify_pages(self):
         m = re.search(r'blake3 = "([0-9a-f]{64})"', HONEST)
         text = HONEST.replace(m.group(1), "ab" * 32, 1)

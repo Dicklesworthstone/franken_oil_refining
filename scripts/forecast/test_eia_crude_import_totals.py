@@ -97,3 +97,7 @@ class ImportGeography(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             self.assertEqual(totals.main(args + ["--cores","1","--mem-gb","1","--wall-min","1"]), 0)
             self.assertEqual(json.loads(output.getvalue())["regions"]["PADD 4"]["processing_minus_entry"], -2671)
+
+
+if __name__ == "__main__":
+    unittest.main()

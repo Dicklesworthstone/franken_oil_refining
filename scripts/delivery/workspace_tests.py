@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """RC-01: run every test binary and doc test of the workspace and compare the failures with a list of known ones.
 
-  workspace_tests.py --commit SHA --known FILE --output ROWS.jsonl --logs DIR [--jobs N] [--parallel N] [--root DIR]
+  workspace_tests.py --commit SHA --known FILE --output ROWS.jsonl --logs DIR [--jobs N] [--parallel N] [--root DIR] [--before ROWS.jsonl]
 
 `cargo test` runs one binary after another. This runs them side by side, each in its own package folder with the
-variables that cargo sets, so the slowest binary decides the time. One JSON row is written per binary and per doc-test
+variables that cargo sets, so the slowest binary decides the time. With the rows of an earlier run the slowest start first. A binary
+that takes longer than half an hour is stopped, and has failed. One JSON row is written per binary and per doc-test
 crate: commit, crate, target, kind, passed, failed, ignored, seconds, host, exit code, failing tests.
 
 Exit 0: no failure outside the known list. Exit 8: at least one. Exit 5: the build failed, or there was nothing to run.
@@ -21,6 +22,7 @@ import subprocess
 import sys
 import time
 
+LONGEST = 1800
 RESULT = re.compile(r"^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored", re.M)
 
 
@@ -65,8 +67,13 @@ def main(argv=None):
     parser.add_argument("--logs", type=pathlib.Path, required=True)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--before", type=pathlib.Path)
     args = parser.parse_args(argv)
     known = json.loads(args.known.read_text(encoding="utf-8"))["known"]
+    took = {}
+    if args.before and args.before.exists():
+        earlier = [json.loads(line) for line in args.before.read_text(encoding="utf-8").splitlines()]
+        took = {(r["crate"], r["kind"], r["target"]): r["seconds"] for r in earlier}
     args.logs.mkdir(parents=True, exist_ok=True)
     cargo = shutil.which("cargo")
     env = dict(os.environ, FORL_SOURCE_COMMIT=args.commit)
@@ -91,8 +98,11 @@ def main(argv=None):
     def run_binary(item):
         exe, (crate, kind, target, folder) = item
         start = time.time()
-        p = subprocess.run([exe], cwd=folder, env=dict(env, CARGO=cargo, CARGO_MANIFEST_DIR=folder, CARGO_PKG_NAME=crate),
-                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
+        try:
+            p = subprocess.run([exe], cwd=folder, env=dict(env, CARGO=cargo, CARGO_MANIFEST_DIR=folder, CARGO_PKG_NAME=crate),
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", timeout=LONGEST)
+        except subprocess.TimeoutExpired:
+            return row(crate, kind, target, f"stopped after {LONGEST} s\n", 124, time.time() - start)
         return row(crate, kind, target, p.stdout, p.returncode, time.time() - start)
 
     def run_docs(_):
@@ -103,7 +113,9 @@ def main(argv=None):
 
     with concurrent.futures.ThreadPoolExecutor(args.parallel) as pool:
         docs = pool.submit(run_docs, None)
-        rows = list(pool.map(run_binary, sorted(binaries.items(), key=lambda x: x[1]))) + [docs.result()]
+        # The slowest first; one that no earlier run knows may be slow too.
+        order = sorted(binaries.items(), key=lambda x: (-took.get(x[1][:3], LONGEST), x[1]))
+        rows = list(pool.map(run_binary, order)) + [docs.result()]
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text("".join(json.dumps(r, sort_keys=True) + "\n" for r in rows), encoding="utf-8")
 
