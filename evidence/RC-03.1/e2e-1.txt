@@ -1,0 +1,29 @@
+# command: scripts/e2e/rc_03_push_gate.sh, two halves side by side; host: x86_64-unknown-linux-gnu; cargo's own lines left out
+== history
+ok: 4dc6365 is refused: exit 8, "does not compile: E0283 crates/forl-world/examples/linefill_dispatch.rs:338:"
+ok: 0afab5d compiles; its clippy step: clippy: 10 findings in 4.0 s
+== refused
+ok: a raised count: exit 8, "`lint docs` rises from 0 to 3"
+ok: a raised count that brings its own ruling: exit 8, "`lint docs` rises from 0 to 3"
+ok: a slow program without the owner: exit 8, "`forl-warrant/bd_082` becomes a slow program"
+ok: overflow-checks off: exit 8, "Cargo.toml sets profile.dev.overflow-checks"
+ok: debug-assertions off: exit 8, "Cargo.toml sets profile.dev.debug-assertions"
+ok: a crate without the lint table: exit 8, "forl-warrant/Cargo.toml does not take the workspace's lint table"
+ok: a lint switched off for the workspace: exit 8, "`lint-table clippy::modulo_one` decides how"
+ok: a clippy.toml that makes a lint blind: exit 8, "`clippy.toml` decides how"
+ok: a lint switched off without a reason: exit 8, "forl-warrant: 1 attributes in the changed files"
+ok: one lint switched off with a reason: exit 0, "rules: 0 findings"
+ok: a count that the owner's row raises, without its decision record: exit 8, "`lint docs` rises from 0 to 3"
+ok: a count that the owner's row raises, with it: exit 0, "rules: 0 findings"
+ok: an ignored test: exit 8, "forl-warrant/bd_082::moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes ran on origin/main and does not run here"
+ok: a deleted test: exit 8, "forl-warrant/bd_082::moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes ran on origin/main and does not run here"
+ok: a test program switched off in the manifest: exit 8, "forl-warrant/bd_082::moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes ran on origin/main and does not run here"
+ok: a renamed test whose commit names its replacement: exit 0, "tests: 0 findings"
+ok: a failing test: exit 8, "test forl-warrant/bd_082::moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes fails"
+== hosts
+ok: $ROOT has the receipt of 5289225b8086197c038de391a8f0d445a25836d2
+ok: $ROOT has the receipt of f511e32fa1742279e4dc162f50027e2abe36bf9c
+ok: $TMP/a/clone has the receipt of 5289225b8086197c038de391a8f0d445a25836d2
+ok: $TMP/a/clone has the receipt of f511e32fa1742279e4dc162f50027e2abe36bf9c
+wrong answers: 0
+first half: exit 0

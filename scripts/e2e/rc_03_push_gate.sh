@@ -174,8 +174,9 @@ replaces-test: forl-warrant/bd_082::$other => forl-warrant/bd_082::four01_first"
     kinds)
       c=$(commit_of "a documentation test" 'edit("crates/forl-warrant/src/lib.rs", "pub mod boundary;\n", "/// ```\n/// assert_eq!(1 + 1, 3);\n/// ```\npub mod boundary;\n")')
       expect 8 "test documentation: exit 101: test crates/forl-warrant/src/lib.rs" "a failing test in the documentation" "$c" --base "$head" --only tests
-      c=$(commit_of "a dependent crate" 'own = "VerificationOrigin::LocalSelfVerified => "
-edit("crates/forl-wire/src/receipt.rs", own + "{}", own + "return Err(WireError::MissingRequired { field: \"planted\" }),")')
+      c=$(commit_of "a dependent crate" 'check = "        if let VerificationOrigin::CiRun { id, .. } = &self.verified_by {\n"
+planted = "return Err(WireError::Invalid { frame: RECEIPT_SCHEMA, field: \"verified_by\", detail: \"planted\" });"
+edit("crates/forl-wire/src/receipt.rs", check, "        if matches!(self.verified_by, VerificationOrigin::LocalSelfVerified) {\n            " + planted + "\n        }\n" + check)')
       expect 8 "test forl-signer/bd_083::mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid fails" "a change that a dependent crate's test notices" \
         "$c" --base "$head" --only tests
       c=$(commit_of "a crate without a contract" 'new = pathlib.Path("crates/forl-planted"); (new / "src").mkdir(parents=True)

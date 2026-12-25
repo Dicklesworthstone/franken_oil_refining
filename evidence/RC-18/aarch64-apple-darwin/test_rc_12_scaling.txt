@@ -1,0 +1,11 @@
+# command: cargo test -p forl-world --test rc_12_scaling
+# revision: 5d7870ae6b822e2d456499ccbb6be157d111f026; host: aarch64-apple-darwin
+running 7 tests
+test a_probe_ends_with_the_work_it_watched ... ok
+test small_plant_closes_and_makes_the_digests_on_record ... ok
+test an_idle_tank_is_not_digested_again ... ok
+test a_constant_is_digested_once ... ok
+test middle_plant_closes_and_makes_the_digests_on_record ... ok
+test large_plant_closes_and_makes_the_digests_on_record ... ok
+test an_hour_digests_as_much_as_is_on_record_and_the_record_says_why ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.23s

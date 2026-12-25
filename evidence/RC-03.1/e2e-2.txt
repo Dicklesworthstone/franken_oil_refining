@@ -1,0 +1,25 @@
+# command: scripts/e2e/rc_03_push_gate.sh, two halves side by side; host: x86_64-unknown-linux-gnu; cargo's own lines left out
+== kinds
+ok: a failing test in the documentation: exit 8, "test documentation: exit 101: test crates/forl-warrant/src/lib.rs"
+ok: a change that a dependent crate's test notices: exit 8, "test forl-signer/bd_083::mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid fails"
+ok: a new crate without a contract: exit 8, "crates/forl-planted/CONTRACT.md"
+ok: a lock file that does not fit the manifests: exit 8, "--locked"
+ok: a commit of the documentation alone: exit 0, "tests: 0 findings"
+ok: a commit of a crate that no other needs: exit 0, "tests: 0 findings"
+ok: a commit that lowers a count: exit 0, "clippy: 0 findings"
+== dirty
+ok: a stray file in the gate's clone: exit 5, "the gate's clone is not clean"
+ok: the same commit without it: exit 0, "rules: 0 findings"
+ok: hosts "": exit 6, unverified
+ok: hosts "nobody.invalid:/nowhere": exit 6, unverified
+ok: the hook stops a push to main that nobody has judged
+ok: the hook lets a push to another branch pass
+== weaker
+ok: a gate without its step rules: exit 8, "does not refuse fault"
+ok: a gate without its step format: exit 8, "does not refuse fault"
+ok: a gate without its step clippy: exit 8, "does not refuse fault"
+ok: a gate without its step lints: exit 8, "does not refuse fault"
+ok: a gate without its tests: exit 8, "does not refuse fault"
+ok: a gate that refuses everything: exit 8, "does not pass its own commit"
+wrong answers: 0
+second half: exit 0
