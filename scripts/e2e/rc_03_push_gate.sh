@@ -136,13 +136,14 @@ replaces-test: forl-warrant/bd_082::$other => forl-warrant/bd_082::four01_first"
       fi
       ;;
     weaker)
+      # Each step still runs, and its findings are thrown away: without the call, clippy would refuse the dead code and the planted faults would not be asked.
       for step in rules format clippy lints; do
         call="$step()"
         [ $step != rules ] || call="rules(only.is_none())"
-        c=$(commit_of "no $step" "edit('xtask/src/cli/prepush_cmd.rs', '\"$step\" => run.$call?,', '\"$step\" => Vec::new(),')")
+        c=$(commit_of "no $step" "edit('xtask/src/cli/prepush_cmd.rs', '\"$step\" => run.$call?,', '\"$step\" => run.$call.map(|_| Vec::new())?,')")
         expect 8 "does not refuse fault" "a gate without its step $step" "$c" --base "$head" --only gate
       done
-      c=$(commit_of "no tests" "edit('xtask/src/cli/prepush_cmd.rs', '_ => run.tests(known.as_ref().expect(\"read above\"), &mut tests)?,', '_ => Vec::new(),')")
+      c=$(commit_of "no tests" "edit('xtask/src/cli/prepush_cmd.rs', '_ => run.tests(known.as_ref().expect(\"read above\"), &mut tests)?,', '_ => {\n                run.tests(known.as_ref().expect(\"read above\"), &mut tests)?;\n                Vec::new()\n            }')")
       expect 8 "does not refuse fault" "a gate without its tests" "$c" --base "$head" --only gate
       c=$(commit_of "always red" "edit('xtask/src/cli/prepush_cmd.rs', '\"format\" => run.format()?,', '\"format\" => vec![\"no\".to_owned()],')")
       expect 8 "does not pass its own commit" "a gate that refuses everything" "$c" --base "$head" --only gate

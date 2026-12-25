@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use xtask::milestone::{DeclDep, WsPkg, members_from_metadata, metadata_no_deps};
 use xtask::prepush::{
-    GATE_REL, Gate, Lists, Names, Step, compare, documented, listed, lists_from_json,
+    GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, listed, lists_from_json,
     lists_to_json, mentions, raised, ran, read_gate, scope, touches_gate, vanished, verdict,
     weakened,
 };
@@ -435,6 +435,30 @@ fn the_list_is_read_strictly() {
             .contains("no step")
     );
     assert!(bad("[[defect]]\nstep = \"format\"\n").contains("`file`"));
+}
+
+/// Without the compiler's own words nobody can tell a broken commit from a full disk.
+#[test]
+fn a_build_that_fails_says_why() {
+    let message = |level: &str, rendered: &str| {
+        serde_json::json!({"reason": "compiler-message", "message": {"level": level, "rendered": rendered}}).to_string()
+    };
+    let linker: String = (1..=30).map(|n| format!("line {n}\n\n")).collect();
+    let text = [
+        message("warning", "warning: unused"),
+        "no JSON".into(),
+        message("error", &linker),
+        r#"{"reason":"compiler-artifact","executable":null}"#.into(),
+        message("error", &format!("error[E0283]: {}", "é".repeat(400))),
+    ];
+    let found = errors(&text.join("\n"));
+    assert_eq!(found.len(), 2);
+    let ends = "line 1\nline 2\nline 3\n…\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30";
+    assert_eq!(found[0], ends);
+    assert!(found[1].starts_with("error[E0283]: é") && found[1].chars().count() == 300);
+    let many = vec![message("error", "error: no"); 9].join("\n");
+    assert_eq!(errors(&many), ["error: no"; 3]);
+    assert!(errors("").is_empty());
 }
 
 #[test]

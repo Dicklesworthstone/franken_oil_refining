@@ -910,7 +910,11 @@ fn receipt_of(root: &Path, commit: &str) -> Option<Value> {
 fn built(command: &mut Command) -> Fallible<Vec<Value>> {
     let (exit, out, error) = said(command)?;
     if exit != 0 {
-        return Err(format!("{command:?}: exit {exit}: {}", tail(&error, 6)));
+        let said = prepush::errors(&out).join("\n");
+        return Err(format!(
+            "{command:?}: exit {exit}: {}\n{said}",
+            tail(&error, 6)
+        ));
     }
     let rows = out
         .lines()

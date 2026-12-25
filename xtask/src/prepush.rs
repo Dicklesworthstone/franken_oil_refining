@@ -283,6 +283,31 @@ pub struct Names {
 /// Programs by `CRATE/PROGRAM`.
 pub type Lists = BTreeMap<String, Names>;
 
+/// The first three errors in cargo's messages, as a terminal would show them. A long one, such as a linker's with all its files, keeps its beginning
+/// and its end.
+pub fn errors(messages: &str) -> Vec<String> {
+    let short = |text: &str| {
+        let lines: Vec<String> = text
+            .lines()
+            .filter(|line| !line.trim().is_empty())
+            .map(|line| line.chars().take(300).collect())
+            .collect();
+        match lines.len() {
+            0..=12 => lines.join("\n"),
+            n => [&lines[..3], &["…".into()], &lines[n - 8..]]
+                .concat()
+                .join("\n"),
+        }
+    };
+    messages
+        .lines()
+        .filter_map(|line| serde_json::from_str::<Value>(line).ok())
+        .filter(|row| row["message"]["level"] == "error")
+        .filter_map(|row| row["message"]["rendered"].as_str().map(short))
+        .take(3)
+        .collect()
+}
+
 /// The names in what a test program prints for `--list`.
 pub fn listed(text: &str) -> BTreeSet<String> {
     text.lines()
