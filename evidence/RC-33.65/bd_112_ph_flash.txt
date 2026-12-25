@@ -1,0 +1,18 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.53s
+     Running tests/bd_112_ph_flash.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/3a37b748e0876d8f/out/bd_112_ph_flash-3a37b748e0876d8f)
+
+running 11 tests
+test a_phase_that_the_card_does_not_have_is_refused ... ok
+test a_target_outside_the_bracket_exits_with_three ... ok
+test boiling_liquid_saturated_vapor_and_a_mixture_close_at_the_boiling_point ... ok
+test endpoints_and_zero_flow_need_no_bisection_work ... ok
+test impossible_target_bad_domain_budget_and_reference_are_refused ... ok
+test mixture_round_trip_recovers_temperature_and_closes_material_and_energy ... ok
+test pure_component_energy_determines_forty_percent_vapor_at_saturation ... ok
+test pure_component_saturation_brackets_and_both_sensible_branches_are_solved ... ok
+test saturated_endpoint_and_integer_resolution_are_explicit ... ok
+test saturated_recovery_preserves_bypass_stock_and_explicit_traces ... ok
+test subcooled_and_superheated_targets_return_single_phases ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

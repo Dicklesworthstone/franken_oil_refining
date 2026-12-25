@@ -1,0 +1,9 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.53s
+     Running tests/reformer_units_and_yield.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/332bace0847631df/out/reformer_units_and_yield-332bace0847631df)
+
+running 2 tests
+test kelvin_in_place_of_rankine_misses_the_pinned_constants ... ok
+test yield_and_hydrogen_rise_with_naphthenes_and_aromatics_at_every_severity ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

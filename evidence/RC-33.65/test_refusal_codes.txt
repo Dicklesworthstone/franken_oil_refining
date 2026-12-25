@@ -1,0 +1,15 @@
+# command: cargo test -p forl-unitops --test refusal_codes
+# revision: 656c178808a33ba256c2d48c4e4a0e6674d639ec; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.00s
+     Running tests/refusal_codes.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/b4bbe966c8b8c075/out/refusal_codes-b4bbe966c8b8c075)
+
+running 3 tests
+test a_flash_and_all_that_run_one_pass_on_the_code_of_what_refused_below ... number flash:codes 19 errors 16 with a code, codes {102, 106, 107, 924}
+ok
+test less_than_nothing_has_one_code_for_molecules_and_for_lumps ... ok
+test the_cracker_has_a_code_for_every_refusal_and_none_for_a_faulty_card ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

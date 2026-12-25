@@ -1,0 +1,10 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.49s
+     Running tests/cracker_coke_and_limits.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/9a5eeb82e2eb7b4a/out/cracker_coke_and_limits-9a5eeb82e2eb7b4a)
+
+running 3 tests
+test a_burn_outside_the_oxygen_and_co_box_is_never_solved ... ok
+test a_feed_that_cannot_carry_the_operating_point_refuses_instead_of_taking_another_trial ... ok
+test renormalizing_the_yields_to_the_heat_balance_coke_is_detected ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

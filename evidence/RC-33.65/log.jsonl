@@ -1,0 +1,5 @@
+{"ts": "2026-12-25T01:40:46Z", "step": 1, "check": "refusal_codes", "ok": true, "seconds": 1, "passed": 3, "failed": 0}
+{"ts": "2026-12-25T01:40:47Z", "step": 2, "check": "cracker_coke_and_limits", "ok": true, "seconds": 1, "passed": 3, "failed": 0}
+{"ts": "2026-12-25T01:40:48Z", "step": 3, "check": "bd_112_ph_flash", "ok": true, "seconds": 1, "passed": 11, "failed": 0}
+{"ts": "2026-12-25T01:40:49Z", "step": 4, "check": "bd_057_reactions", "ok": true, "seconds": 1, "passed": 8, "failed": 0}
+{"ts": "2026-12-25T01:40:49Z", "step": 5, "check": "reformer_units_and_yield", "ok": true, "seconds": 0, "passed": 2, "failed": 0}

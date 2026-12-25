@@ -1,0 +1,8 @@
+# command: scripts/e2e/rc_33_refusal_codes.sh OUT
+# revision: 656c178808a33ba256c2d48c4e4a0e6674d639ec; host: x86_64-unknown-linux-gnu
+1 refusal_codes ok=true, 3 passed, 0 failed
+2 cracker_coke_and_limits ok=true, 3 passed, 0 failed
+3 bd_112_ph_flash ok=true, 11 passed, 0 failed
+4 bd_057_reactions ok=true, 8 passed, 0 failed
+5 reformer_units_and_yield ok=true, 2 passed, 0 failed
+# exit: 0

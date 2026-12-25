@@ -1,0 +1,15 @@
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/bd_057_reactions.rs ($CARGO_TARGET_DIR/debug/build/forl-balance/667006b833356d96/out/bd_057_reactions-667006b833356d96)
+
+running 8 tests
+test a_card_out_of_order_or_empty_is_refused_on_load ... ok
+test a_desulfurization_card_without_its_sulfide_is_refused_on_load ... ok
+test a_species_token_has_one_formula_across_layout_slots ... ok
+test bad_formula_or_unbalanced_card_is_refused_on_load ... ok
+test combustion_and_reforming_have_the_same_atoms_on_both_sides ... ok
+test combustion_changes_species_and_preserves_each_element ... ok
+test coupled_reforming_and_shift_check_the_joint_result ... ok
+test rejects_a_negative_or_unrepresentable_output_without_touching_feed ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

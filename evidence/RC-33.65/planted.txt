@@ -1,0 +1,27 @@
+# command: cargo test -p forl-unitops --test refusal_codes
+# revision: 656c178808a33ba256c2d48c4e4a0e6674d639ec; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+# with one line changed: in thermal_flash/ph.rs a search for a temperature gives no code for a flash that refused
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+    Finished `test` profile [optimized + debuginfo] target(s) in 28.23s
+     Running tests/refusal_codes.rs ($CARGO_TARGET_DIR/debug/build/forl-unitops/b4bbe966c8b8c075/out/refusal_codes-b4bbe966c8b8c075)
+
+running 3 tests
+test a_flash_and_all_that_run_one_pass_on_the_code_of_what_refused_below ... 
+thread 'a_flash_and_all_that_run_one_pass_on_the_code_of_what_refused_below' (3539793) panicked at crates/forl-unitops/tests/refusal_codes.rs:83:9:
+assertion `left == right` failed: Thermal(Material(Equilibrium(InvalidRatio(ComponentIx(0)))))
+  left: None
+ right: Some(106)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test less_than_nothing_has_one_code_for_molecules_and_for_lumps ... ok
+test the_cracker_has_a_code_for_every_refusal_and_none_for_a_faulty_card ... ok
+
+failures:
+
+failures:
+    a_flash_and_all_that_run_one_pass_on_the_code_of_what_refused_below
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p forl-unitops --test refusal_codes`
+# exit of cargo test: 101
