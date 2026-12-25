@@ -1,0 +1,9 @@
+# command: python3 moved_steam.py OLD_DAY DAY (the script lies beside this file)
+# revision: b33b04382779b1c3a22a98622bcfc9d3c595d6e8; OLD_DAY is the day of commit ae894238, 95a23dc8fe1eebc20ed9e64e414e4f0e5aa7e0cf1eace2463af32f20b302f71b; DAY is what rc_33_crude_day.sh wrote
+289224 old numbers, 178 moved: 178 in what the rule names, 0 elsewhere
+named: {'STEAM left_over': 24, 'STEAM/to.DEHEXANIZER-reboiler steam': 24, 'STEAM/to.GASPLANT-desorber-reboiler steam': 24, 'STEAM/to.GASPLANT-stabilizer-reboiler steam': 24, 'STEAM/to.GASREGENERATOR-reboiler steam': 24, 'STEAM/to.REGENERATOR-reboiler steam': 24, 'STEAM/to.SPLITTER-reboiler steam': 24, 'STEAM/to.STABILIZER-reboiler steam': 10}
+elsewhere: {}
+0 old numbers are gone, 1056 are new; unit, level or source changed at 0
+gone: {}
+other source: {}
+# exit: 0

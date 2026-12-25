@@ -1,0 +1,17 @@
+# command: cargo test -p forl-flowsheet --test crude_state
+# revision: b33b04382779b1c3a22a98622bcfc9d3c595d6e8; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 2.65s
+     Running tests/crude_state.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/cb3c8c3509dfe5e2/out/crude_state-cb3c8c3509dfe5e2)
+
+running 7 tests
+test every_fire_has_the_level_that_the_twin_document_gives_it ... ok
+test every_hour_has_the_same_rows_and_does_not_depend_on_the_others ... ok
+test every_unit_has_the_level_that_the_twin_document_gives_it ... ok
+test the_cracker_follows_the_dated_runs_of_the_plant ... ok
+test the_reactors_keep_their_size ... ok
+test the_train_keeps_its_order_all_day ... ok
+test what_nobody_computed_is_empty ... no pressure {"BURNERS.0", "BURNERS.1", "BURNERS.10", "BURNERS.11", "BURNERS.2", "BURNERS.3", "BURNERS.4", "BURNERS.5", "BURNERS.6", "BURNERS.7", "BURNERS.8", "BURNERS.9", "COKER.0", "COKER.1", "COKER.2", "COKER.3", "CRACKER.0", "CRACKER.1", "CRACKER.2", "CRACKER.3", "CRACKER.4", "CRACKER.5", "DIESELS.0", "FUELGAS.0", "GASOILS.0", "GASPLANT/cycle-oils", "GASPLANT/given-back", "GASPLANT/raw-gas", "GASPLANT/raw-gasoline", "GASREGENERATOR.0", "GASREGENERATOR.1", "HEADER.0", "HEADER.1", "HEADER.2", "HEADER.3", "HTGAS.0", "HTSEP.0", "HTSEP.1", "KNOCKOUT.0", "KNOCKOUT.1", "NAPHTHA.0", "NAPHTHATREATER.2", "PREHEAT/crude", "PREHEAT/crude.1", "PREHEAT/crude.10", "PREHEAT/crude.11", "PREHEAT/crude.2", "PREHEAT/crude.3", "PREHEAT/crude.4", "PREHEAT/crude.5", "PREHEAT/crude.6", "PREHEAT/crude.7", "PREHEAT/crude.8", "PREHEAT/crude.9", "PREHEAT/crude.desalted", "PSA.0", "PSA.1", "PURGE.0", "PURGE.1", "PURIFIER.0", "PURIFIER.1", "REFOIL.0", "REFSPLIT.0", "REFSPLIT.1", "TOWER.0", "TOWER.1", "TOWER.2", "TOWER.3", "TOWER.4", "TOWER.5", "TOWER.6", "TOWER.7", "TOWER/diesel.warm", "TOWER/feed.steam", "TOWER/feed.steam.diesel", "TOWER/feed.steam.gas_oil", "TOWER/feed.steam.kerosene", "TOWER/gas_oil.warm", "TOWER/kerosene.warm", "TOWER/light_diesel.warm", "TOWER/pump.diesel.cold", "TOWER/pump.diesel.warm", "TOWER/pump.kerosene.cold", "TOWER/pump.kerosene.warm", "TOWER/pump.naphtha.cold", "TOWER/pump.naphtha.warm", "VACUUM.0", "VACUUM.1", "VACUUM.2", "VACUUM.3", "VACUUM.4", "VACUUM.5", "VACUUM/feed.steam", "VACUUM/heavy_gas_oil.warm", "VACUUM/light_gas_oil.warm", "VACUUM/pump.heavy_gas_oil.cold", "VACUUM/pump.heavy_gas_oil.warm", "VACUUM/residue.warm", "feed.air", "feed.cracker-air", "feed.cracker-steam", "feed.crude", "feed.furnace-gas", "feed.tower-steam", "feed.vacuum-steam"}
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 81.93s
+

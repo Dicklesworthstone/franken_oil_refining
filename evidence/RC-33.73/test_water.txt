@@ -1,0 +1,28 @@
+# command: cargo test -p forl-thermo-bridge --test water
+# revision: b33b04382779b1c3a22a98622bcfc9d3c595d6e8; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.52s
+     Running tests/water.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/e98e926480b9b733/out/water-e98e926480b9b733)
+
+running 13 tests
+test an_ideal_fall_does_not_jump_where_steam_gets_wet ... gets wet at 783006.8 Pa, 442.6753 K
+ok
+test an_ideal_fall_gives_the_volume_that_its_source_prints ... ok
+test dry_steam_is_found_again_from_its_heat_and_its_entropy ... ok
+test ice_and_the_critical_point_are_refused ... ok
+test outside_its_range_steam_names_the_variable_and_the_limits ... ok
+test saturated_water_has_the_values_its_source_prints ... ok
+test steam_begins_where_water_boils ... 300 K: IF97 less SR1-86 -164 J/kg
+373.15 K: IF97 less SR1-86 -174 J/kg
+450 K: IF97 less SR1-86 56 J/kg
+523 K: IF97 less SR1-86 396 J/kg
+600 K: IF97 less SR1-86 1329 J/kg
+ok
+test steam_has_the_enthalpies_its_source_prints ... ok
+test steam_has_the_entropies_its_source_prints ... ok
+test the_boiling_point_inverts_the_vapor_pressure ... ok
+test water_and_the_dense_fluid_are_no_steam ... ok
+test wet_steam_stands_at_the_boiling_point_that_its_source_prints ... ok
+test what_no_steam_can_be_is_refused ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

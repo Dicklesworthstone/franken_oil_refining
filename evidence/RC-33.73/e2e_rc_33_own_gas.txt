@@ -1,0 +1,14 @@
+# command: scripts/e2e/rc_33_own_gas.sh OUT DAY
+# revision: b33b04382779b1c3a22a98622bcfc9d3c595d6e8; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+1 test          ok      957 numbers compared, verdicts on books, enough, law, second
+2 second        ok      957 numbers, at most 4.6e-10 of a number and 4.7e-08 K from the table's
+3 second-fault  ok      957 numbers, at most 4.6e-10 of a number and 1.0e-03 K from the table's
+4 state         ok      burnt 22080 balances, 2.8e-10; steam 456, 1.7e-16; law at most 3.898 and 3.829 ppm on average
+5 day           ok      24 hours, 22968 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20; and at most 3.9e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23
+6 state-fault   ok      burnt: refused by ['burnt']; law: refused by ['elements', 'mass', 'burnt', 'law']; steam: refused by ['steam', 'turbine']
+7 day-fault     ok      second calculation: fails in 1 numbers
+    law 3.814 ppm where 162 and 60 are allowed, 37630 before the wash
+    enough eleven fires take 14.58 t/h of 23.63, the boilers 9.06
+    books hold every element to the count, heat to 0 J
+    second 957 numbers, at most 3.5e-3 K (0.01) at HYDROTREATER/exchanger feed_in_temperature, 7.8e-5 of a number (1e-4) at NAPHTHATREATER/heater fuel_warmth
+# exit: 0
