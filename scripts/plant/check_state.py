@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -22,7 +22,8 @@ ts, check, ok and what was counted. Exit 0 only if every check passes, 1 if one 
 - mass:      the mass flows printed for the streams agree with their elements, and the feeds' with the products'
 - places:    what a model says inside a unit ends in what leaves the unit, and the parts of its heat add up
 - fires:     a fuel holds what its heater's tubes, the stack and the walls take. All fires burn the same fuel, in air. The exchanger before the
-             reformer's first heater never brings the feed to the warmth of the outlet. With --levels these rows have the level of docs/twin.md
+             reformer's first heater, and the one before the hydrotreater's if the file has it, never brings the feed to the warmth of the outlet.
+             With --levels these rows have the level of docs/twin.md
 - changes:   the stream named in the header brings its share of the first hour's mass, and another one in every hour
 
 A file of cuts has kilograms, printed with 16 digits, where the other has whole numbers of molecules. Its gaps may be 1 part in 10^9
@@ -51,6 +52,10 @@ gas plant:
              as the tower's three `moved_...` rows name. The refinery's water is the water of all products
 - sizes:     the header names the crude tower's width and height and the distance of its trays, in metres and with the level that docs/twin.md
              gives them, and the tower is taller than its trays need
+- burnt:     every fire gets its share of the refinery's own gas and of each molecule in it. What the unit on the ledger draws in, blows out and
+             gives is what the rows of its heater say. The wash's solvent is as warm and as laden inside the tower as where it leaves
+- law:       in no hour more than 162 millionths of the gas that burns are hydrogen sulfide, and on average not more than 60 (40 CFR 60.102a)
+- steam:     what is made goes to the feeds, to the reboilers or is left over. The feeds and the reboilers take what stands in their own rows
 - runs:      with --tables, every number from a table stands in the row of the run that the header names for that hour, and no two
              hours follow the same run
 
@@ -81,7 +86,25 @@ UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol
 GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # Only the oils of a crude hold these.
 METALS = {"Ni": 58.693, "V": 50.942}
-# The rows of docs/twin.md that speak for the units with a published model.
+# The fires on the refinery's own gas, in the order of the burners' outlets, and the heater whose rows say where the heat goes.
+BURNT = {
+    "TOWERFIRE": "TOWER/heater",
+    "VACUUMFIRE": "VACUUM/heater",
+    "REFORMERFIRE1": "REFORMER/heater.1",
+    "REFORMERFIRE2": "REFORMER/heater.2",
+    "REFORMERFIRE3": "REFORMER/heater.3",
+    "REFORMERFIRE4": "REFORMER/heater.4",
+    "TREATERFIRE": "HYDROTREATER/heater",
+    "COKERFIRE": "COKER/heater",
+    "CRACKERFIRE": "CRACKER/heater",
+    "BOILERS": "BOILERS/tubes",
+}
+# Millionths of hydrogen sulfide in a refinery's fuel gas, in one hour and on average: 40 CFR 60.102a(g)(1)(ii).
+LAW = (162.0, 60.0)
+# Who blows steam into its feed, and the feed's name.
+BLOWN = {"TOWER": "tower-steam", "VACUUM": "vacuum-steam", "CRACKER": "cracker-steam", "SMR": "natural-gas-and-steam"}
+WATER_KG_MOL = 0.018015
+# The rows of docs/twin.md that speak for the units with a published model. The others have level 0.
 TWIN = {
     "REFORMER": "Catalytic reformer",
     "REFSEP": "Drum and recontactor behind the reformer",
@@ -103,6 +126,9 @@ TWIN = {
     "COKER": "Delayed coker in the network",
     "CRACKER": "Catalytic cracker in the network",
     "GASPLANT": "Gas plant",
+    "GASABSORBER": "Refinery from crude",
+    "GASREGENERATOR": "Refinery from crude",
+    **dict.fromkeys(BURNT, "Fired heaters, coolers"),
 }
 # The row of docs/twin.md for the sizes that the header names, and these.
 WIDTH = "Width of a crude tower"
@@ -158,6 +184,8 @@ SI = {
     "t/day": lambda x: x / 86.4,
     "GJ/h": lambda x: 1e9 * x / 3600,
     "bar": lambda x: 1e5 * x,
+    "bar(g)": lambda x: 1e5 * x + 101325,
+    "barg": lambda x: 1e5 * x + 101325,
     "kPa": lambda x: 1e3 * x,
     "MPa": lambda x: 1e6 * x,
     "psia": lambda x: 6894.757 * x,
@@ -292,6 +320,8 @@ def check(lines, levels=None, figures=None, tables=None):
         yield from molecules(header, table, streams, places, step)
         if inside:
             yield from towers(header, table, inside, step)
+        if "BURNERS" in places:
+            yield from own_gas(header, table, step)
     shares = {hour[2] for hour in header["hour"]}
     first = {hour[1]: (table[times[0]][hour[1], "mass_flow"], float(hour[2])) for hour in header["hour"][:1]}
     late = []
@@ -653,8 +683,68 @@ def towers(header, table, inside, step):
     yield from gaps.told()
 
 
+def own_gas(header, table, step):
+    """The refinery's own gas from the wash to the chimneys, and the steam that it raises."""
+    gaps, sulfide = Gaps("burnt", "steam"), []
+    last = {name: count for name, count in header["column"]}
+    for time, exact in table.items():
+        state = {key: float(value) for key, value in exact.items() if value is not None}
+        amounts = lambda stream: {q: n for (name, q), n in state.items() if name == stream and q.startswith("amount.")}
+        gap = lambda check, size, *where: gaps.add(check, size, time, *where)
+
+        gas = amounts("FUELGAS.0")
+        whole = math.fsum(gas.values())
+        sulfide.append(1e6 * gas["amount.H2S"] / whole)
+        shares, warm = [], []
+        for i, (unit, heater) in enumerate(BURNT.items()):
+            of = {quantity: value for (name, quantity), value in state.items() if name == heater}
+            shares.append(of["fuel_share"])
+            warm.append(of["fuel_warmth"] / of["gross_heat"])
+            for kind, amount in amounts(f"BURNERS.{i}").items():
+                gap("burnt", (amount - shares[-1] * gas[kind]) / whole, unit, kind)
+            gap("burnt", of["fuel"] / (shares[-1] * state["FUELGAS.0", "mass_flow"] * step) - 1, unit, "fuel")
+            flue = amounts(f"{unit}.0")
+            blown = math.fsum(flue.values())
+            for kind, amount in flue.items():
+                gap("burnt", (amount - of.get(f"flue_gas.{kind[7:]}", 0.0)) / blown, unit, "flue gas", kind)
+            gap("burnt", math.fsum(amounts(f"feed.{unit}-air").values()) / of["air"] - 1, unit, "air")
+            gap("burnt", state[f"{unit}.0", "temperature"] / of["stack_temperature"] - 1, unit, "chimney")
+            gave = of["heat"] + of["wall_loss"] + of["fuel_warmth"]
+            gap("burnt", (gave + state[unit, "heat"]) / of["gross_heat"], unit, "heat")
+        gap("burnt", math.fsum(shares) - 1, "all shares")
+        # The law of the fire takes the heat of sulfur dioxide for that of carbon dioxide, and the ledger knows both. That is worth 3e-8 of the fuel.
+        gap("burnt", max(0.0, max(warm) - min(warm) - 1e-7), "the warmth that the gas brings")
+        gap("burnt", min(0.0, *shares), "a share below nothing")
+        for stage, stream in (("stage.1", "GASABSORBER.0"), ("stage.7", "GASABSORBER.1")):
+            gap("burnt", state[f"GASABSORBER/{stage}", "temperature"] / state[stream, "temperature"] - 1, stream)
+        rich = amounts("GASABSORBER.1")
+        load = rich["amount.H2S"] / rich["amount.C5H13NO2"]
+        gap("burnt", load / state["GASABSORBER", "loading.H2S"] - 1, "the load of the solvent")
+        gap("burnt", load / state["GASABSORBER/stage.7", "loading.H2S"] - 1, "the load in the last stage")
+        column = state["GASREGENERATOR/reboiler", "heat"] + state["GASREGENERATOR/coolers", "heat"]
+        gap("burnt", (column - state["GASREGENERATOR", "heat"]) / state["GASREGENERATOR/reboiler", "heat"], "the regenerator's heats")
+
+        steam = {name.removeprefix("STEAM/"): n for (name, quantity), n in state.items() if quantity == "steam"}
+        made = math.fsum(n for name, n in steam.items() if name.startswith("from."))
+        used = math.fsum(n for name, n in steam.items() if name.startswith("to."))
+        gap("steam", (made - used - state["STEAM", "left_over"]) / made, "all steam")
+        for unit, feed in BLOWN.items():
+            kilograms = state[f"feed.{feed}", "amount.H2O"] * WATER_KG_MOL
+            # The molar masses of water here and in FORL need not have the same last digit.
+            gap("steam", max(0.0, abs(kilograms / steam[f"to.{unit}"] - 1) - 1e-4), unit)
+        for name in [name for name in steam if name.endswith("-reboiler")]:
+            place = name.removeprefix("to.").removesuffix("-reboiler").replace("-", "/")
+            place = f"{place}.{last[place]}" if place in last else f"{place}/reboiler"
+            gap("steam", state[f"STEAM/{name}", "heat"] / state[place, "heat"] - 1, place, "heat")
+            if (place, "temperature") in state:
+                gap("steam", state[f"STEAM/{name}", "reboiler_temperature"] / state[place, "temperature"] - 1, place, "temperature")
+    yield from gaps.told()
+    most, mean = max(sulfide), math.fsum(sulfide) / len(sulfide)
+    yield "law", 0 < mean <= LAW[1] and most <= LAW[0], {"hours": len(sulfide), "most_ppm": most, "mean_ppm": mean, "allowed": LAW}
+
+
 def fires(table, found, level):
-    """Every heater's fire, and the exchanger before the reformer's first heater."""
+    """Every heater's fire, and the exchangers before the reformer's first heater and the hydrotreater's."""
     off, count, worst = [], 0, 0.0
     for time, state in table.items():
         burned = []
@@ -664,19 +754,22 @@ def fires(table, found, level):
             gross = of["gross_heat"]
             worst = max(worst, abs((of["heat"] + of["stack_loss"] + of["wall_loss"]) / gross - 1))
             carbon, water, nitrogen, oxygen = (of[f"flue_gas.{gas}"] / gross for gas in ("CO2", "H2O", "N2", "O2"))
+            sulfur = of.get("flue_gas.SO2", 0.0) / gross
             air = of["air"] / gross
-            # Per joule of fuel: its carbon, its hydrogen, and what oxygen and nitrogen the flue gas holds beyond the air's.
-            burned.append((carbon, water, carbon + water / 2 + oxygen - air * AIR_OXYGEN, nitrogen - air * (1 - AIR_OXYGEN)))
+            # Per joule of fuel: its carbon, its hydrogen, its sulfur, and what oxygen and nitrogen the flue gas holds beyond the air's.
+            more = carbon + sulfur + water / 2 + oxygen - air * AIR_OXYGEN
+            burned.append((carbon, water, sulfur, more, nitrogen - air * (1 - AIR_OXYGEN)))
             if min(of["heat"], of["stack_loss"], of["wall_loss"], oxygen) <= 0:
                 off.append([time, place, "a part that is not there"])
         for one in burned[1:]:
             if any(abs(a - b) > CLOSE * burned[0][0] for a, b in zip(one, burned[0])):
                 off.append([time, "another fuel, or not burned in air"])
-        at = lambda quantity: float(state.get(("REFORMER/exchanger", quantity)) or 0)
-        ends = [at(f"{stream}_temperature") for stream in ("feed_in", "outlet_out", "feed_out", "outlet_in")]
-        near = min(ends[1] - ends[0], ends[3] - ends[2])
-        if not (0 < ends[0] < ends[2] and 0 < at("closest_approach") <= near * (1 + CLOSE) and at("heat_passed") > 0):
-            off.append([time, "REFORMER/exchanger", ends])
+        for place in ["REFORMER/exchanger", *(["HYDROTREATER/exchanger"] if ("BURNERS", "heat") in state else [])]:
+            at = lambda quantity: float(state.get((place, quantity)) or 0)
+            ends = [at(f"{stream}_temperature") for stream in ("feed_in", "outlet_out", "feed_out", "outlet_in")]
+            near = min(ends[1] - ends[0], ends[3] - ends[2])
+            if not (0 < ends[0] < ends[2] and 0 < at("closest_approach") <= near * (1 + CLOSE) and at("heat_passed") > 0):
+                off.append([time, place, ends])
     good = count > 0 and not off and worst < CLOSE and found == {level}
     return "fires", good, {"fires": count, "largest_relative_gap": worst, "levels": sorted(found), "off": off[:3]}
 
@@ -792,6 +885,9 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "parted": ("GASPLANT/lean-gas", "amount.H2", 3, lambda x: str(float(x) * 1.000001)),
     "joined": ("GASPLANT.1", "temperature", 3, lambda x: str(float(x) + 0.001)),
     "heats": ("TOWER/heater", "heat", 3, lambda x: str(float(x) * 1.05)),
+    "burnt": ("COKER/heater", "flue_gas.SO2", 3, lambda x: str(float(x) * 1.001)),
+    "law": ("FUELGAS.0", "amount.H2S", 3, lambda x: str(float(x) * 20)),
+    "steam": ("STEAM/to.SPLITTER-reboiler", "steam", 3, lambda x: str(float(x) * 1.0001)),
     # The line in the header. The tower gets shorter than its trays need.
     "sizes": ("TOWER", "height", 3, lambda _: "20"),
     "runs": ("CRACKER/regenerator", "temperature", 3, lambda x: str(float(x) + 0.1)),

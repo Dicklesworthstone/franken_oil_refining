@@ -18,9 +18,10 @@ mod crude_state;
 #[path = "../../forl-unitops/tests/fires/mod.rs"]
 mod fires;
 
+use crude_state::refinery::BOILED_K;
 use crude_state::site::refinery::{joints::COOLED_K, plant};
 use crude_state::site::{self, crude};
-use crude_state::{COLUMNS, rows::BOILED_K, state};
+use crude_state::{COLUMNS, state};
 use forl_flowsheet::heaters::{
     AIR_K, APPROACH_K, CHARGE_STACK, CRUDE_STACK, FUEL, Fired, HeaterError, INTERHEATERS_STACK,
     Stack, WALLS, exchange, fire,
@@ -632,16 +633,24 @@ fn the_second_calculation_gives_every_heat_within_a_tenth_of_a_percent() {
     add("day/naphtha_kg", naphtha_kg());
     let closer = GIVEN.charge_48 * GIVEN.barrels[1];
     add("REFORMER/exchanger/heater_at_48_K", closer);
-    for place in [
-        "TOWER/heater",
-        "VACUUM/heater",
-        "REFORMER/heater.1",
-        "REFORMER/heater.2",
-        "REFORMER/heater.3",
-        "REFORMER/heater.4",
+    // On Detroit's gas, as in the stamped forecast. The refinery itself burns its own gas since RC-33.70: `tests/own_gas.rs`.
+    for (place, stack) in [
+        ("TOWER/heater", CRUDE_STACK),
+        ("VACUUM/heater", CRUDE_STACK),
+        ("REFORMER/heater.1", CHARGE_STACK),
+        ("REFORMER/heater.2", INTERHEATERS_STACK),
+        ("REFORMER/heater.3", INTERHEATERS_STACK),
+        ("REFORMER/heater.4", INTERHEATERS_STACK),
     ] {
-        for quantity in ["heat", "gross_heat", "stack_loss", "air", "flue_gas.CO2"] {
-            add(&format!("{place}/{quantity}"), DAY.mean(place, quantity));
+        let fired = fire(&GAS, &FUEL, stack, WALLS, AIR_K, DAY.mean(place, "heat")).unwrap();
+        for (quantity, value) in [
+            ("heat", fired.given_j),
+            ("gross_heat", fired.gross_j),
+            ("stack_loss", fired.stack_j),
+            ("air", fired.flue.air),
+            ("flue_gas.CO2", fired.flue.carbon_dioxide),
+        ] {
+            add(&format!("{place}/{quantity}"), value);
         }
     }
     for quantity in [

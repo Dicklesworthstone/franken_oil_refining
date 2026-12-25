@@ -13,7 +13,8 @@
 //!                                             │                                           └─► gas, gasoline, cycle oils ─┐
 //!                                             └─► vacuum residue ─► coker ─► coke, naphtha, gas oil                      │
 //!                                                                     └─► gas ─► gas plant ◄─────────────────────────────┘
-//!                                                                                   └─► dry gas, LPG, gasoline, cycle oils
+//!                                                                                   ├─► LPG, gasoline, cycle oils
+//!                                                                                   └─► dry gas ─► washed, burned: `own_gas/mod.rs`
 //! ```
 //!
 //! `published_refinery.rs` buys the naphtha and the diesel that two plants printed, and its units are held against those plants. Here the same units get what
@@ -40,8 +41,9 @@
 //!   American cracker (Pashikanti 2011): `gas_plant/mod.rs`.
 //! - **The preheat train** warms the crude with what leaves both towers: `preheat/mod.rs`. It works inside the towers' heat, so the books of the network know
 //!   nothing of it: they take in every product at 38 °C. The network's `heat_mw` of a tower is the same with and without it.
-//! - The furnaces of both towers are no units of the network: `crude_state` gives them their fuel. The ejectors are not here, nor any unit for the
-//!   coker's liquids. The dry gas and the LPG keep their hydrogen sulfide, because no amine unit stands behind the gas plant.
+//! - **Its own gas** goes to its heaters and boilers since RC-33.70, washed: the dry gas, the stabilizer's vapor and the tail gas of the hydrogen purifier.
+//!   That runs behind the network, in `own_gas/mod.rs`, so the network still lists the three among what leaves it.
+//! - The ejectors are not here, nor any unit for the coker's liquids. The LPG keeps its hydrogen sulfide, because no amine unit stands behind it.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
@@ -51,6 +53,8 @@ pub mod crude;
 pub mod gas_plant;
 #[path = "../tests/leona/mod.rs"]
 pub mod leona;
+#[path = "own_gas/mod.rs"]
+pub mod own_gas;
 #[path = "preheat/mod.rs"]
 pub mod preheat;
 #[allow(dead_code)]
@@ -1271,17 +1275,19 @@ fn gas_plant_line(basis: &Basis, whole: &Whole<'_>) -> refinery::Line {
 fn main() -> Result<(), String> {
     let start = Instant::now();
     let basis = basis();
-    let whole = run(&basis).map_err(|error| {
+    let refused = |error: RunError<ExampleError>| {
         let code = error.refusal_code_with(ExampleError::refusal_code);
         format!("refusal {code:?}: {error:?}")
-    })?;
+    };
+    let whole = run(&basis).map_err(refused)?;
+    let own = own_gas::run(&basis, &whole, &parted(&basis, &whole)).map_err(refused)?;
     let settled = start.elapsed().as_secs_f64();
     let lines = report(&basis, &whole).into_iter().chain(refinery::report(
         &basis,
         &whole.units,
         &whole.rest,
     ));
-    for line in lines {
+    for line in lines.chain(own_gas::report(&basis, &own)) {
         for (quantity, value) in &line.values {
             println!(
                 r#"{{"unit":"{}","model":"{}","level":{},"quantity":"{quantity}","value":{value}}}"#,
@@ -1290,8 +1296,13 @@ fn main() -> Result<(), String> {
         }
         eprintln!(r#"{{"unit":"{}","seconds":{}}}"#, line.unit, line.seconds);
     }
-    let mut joules = -whole.heat_j();
-    let sides = [("feed", -1, whole.comes()), ("product", 1, whole.leaves())];
+    let mut joules = -whole.heat_j() - own.heat_j();
+    let (mut comes, mut leaves) = (whole.comes(), whole.leaves());
+    // The refinery burns these itself.
+    leaves.retain(|product| own_gas::GASES.iter().all(|gas| gas.1 != product.0));
+    comes.extend(own.comes());
+    leaves.extend(own.leaves());
+    let sides = [("feed", -1, comes), ("product", 1, leaves)];
     for (side, sign, streams) in sides {
         for (name, stream) in streams {
             let priced = stream.flow_enthalpy_on(basis.caloric.reference()).unwrap();

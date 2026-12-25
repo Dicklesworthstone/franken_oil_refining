@@ -41,7 +41,8 @@
 //!   one by 24 K and its products by 1.5 t/h of 154 (RC-33.67).
 //! - **The heaters** of the towers and of the reformer have a fire: what their fuel holds, what goes up the stack and through the walls, and the flue gas.
 //!   `plant_state.rs` explains the rows. Both towers' heaters share the stack that a refinery in Detroit has for them. Held against the tests of that
-//!   stack they burn nearly twice as much for each barrel, and FORL does not know why (RC-33.66). The coker's and the cracker's heaters have no fire.
+//!   stack they burn nearly twice as much for each barrel, and FORL does not know why (RC-33.66).
+//! - **The refinery burns its own gas** in nine heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70).
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -65,6 +66,9 @@ pub mod rows;
 #[path = "state/gas_plant.rs"]
 pub mod parting;
 
+#[path = "state/own_gas.rs"]
+pub mod burning;
+
 #[path = "../../forl-unitops/examples/state/tower.rs"]
 mod tower;
 
@@ -75,6 +79,7 @@ pub use site::refinery;
 
 use forl_flowsheet::RunError;
 use forl_flowsheet::crude_tower::{CrudeRun, CrudeTowerKernel};
+use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::heaters::CRUDE_STACK;
 use forl_flowsheet::width;
 use forl_thermo_bridge::water::Saturation;
@@ -82,7 +87,7 @@ use forl_unitops::crude::cuts::{self, WATER_KG_M3};
 use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints, plant};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
 use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
-use site::{Hour, Whole, tonnes};
+use site::{Hour, Whole, own_gas, tonnes};
 use std::fmt::Write;
 use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
 
@@ -235,7 +240,7 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 16] = [
+pub const UNKNOWN: [(&str, &str); 19] = [
     (
         "PREHEAT/exchanger",
         "the size, how many shells it has, and how dirty it is",
@@ -252,10 +257,7 @@ pub const UNKNOWN: [(&str, &str); 16] = [
         "VACUUM/tray",
         "the diameter, and whether trays or packings stand there: these are stages in equilibrium",
     ),
-    (
-        "TOWER/heater",
-        "tubes and burners, and whether the refinery makes enough gas for its fire",
-    ),
+    ("TOWER/heater", "tubes and burners"),
     ("VACUUM/heater", "tubes and burners, as at the other heater"),
     (
         "REFORMER/exchanger",
@@ -265,7 +267,8 @@ pub const UNKNOWN: [(&str, &str); 16] = [
         "COKER/drum",
         "which of the drums fills, and for how long: the coke is an hour's average",
     ),
-    ("CRACKER/preheater", "the fuel that it burns"),
+    ("COKER/heater", "tubes and burners"),
+    ("CRACKER/heater", "tubes and burners"),
     ("CRACKER/riser", "the size, and how much catalyst it holds"),
     ("GASPLANT/absorber", STAGES),
     ("GASPLANT/reabsorber", STAGES),
@@ -278,6 +281,14 @@ pub const UNKNOWN: [(&str, &str); 16] = [
     (
         "GASPLANT/fractionator",
         "everything but what comes to it and what it lets go: no such tower is calculated",
+    ),
+    (
+        "BOILERS",
+        "how many there are, their size, and the power that their pumps and fans take",
+    ),
+    (
+        "STEAM",
+        "the pipes, and who takes the steam that is left over: no turbine is calculated, and what the coolers of the cracker's products could raise is left out",
     ),
 ];
 const STAGES: &str =
@@ -539,7 +550,12 @@ fn feeds(rows: &mut Rows<'_>, whole: &Whole<'_>) {
 }
 
 /// The units before the loops: what leaves each, its heat and work, and the places inside.
-fn before(rows: &mut Rows<'_>, whole: &Whole<'_>, hour: usize) -> Vec<Inside> {
+fn before(
+    rows: &mut Rows<'_>,
+    whole: &Whole<'_>,
+    gas_plant: &GasPlantRun,
+    hour: usize,
+) -> Vec<Inside> {
     let layout = &rows.basis.layout;
     let dehexanizer = whole.front.dehexanizer.inner();
     let parted = dehexanizer.evaluate_with_report(layout, &whole.inlets("DEHEXANIZER"), &[]);
@@ -552,7 +568,6 @@ fn before(rows: &mut Rows<'_>, whole: &Whole<'_>, hour: usize) -> Vec<Inside> {
     ];
     let drum = whole.front.overhead.inner().drum();
     let plant = whole.front.gas_plant.inner().duty();
-    let gas_plant = site::parted(rows.basis, whole);
     let cracker = whole.front.cracker.inner().operation();
     let cold = joints::COOLED_K;
     feeds(rows, whole);
@@ -640,7 +655,7 @@ fn before(rows: &mut Rows<'_>, whole: &Whole<'_>, hour: usize) -> Vec<Inside> {
     coker(rows, whole);
     cracked(rows, whole, hour);
     let mut all: Vec<Inside> = all.into_iter().map(|s| (s.name, s.inside)).collect();
-    all.extend(parting::write(rows, whole, &gas_plant));
+    all.extend(parting::write(rows, whole, gas_plant));
     all
 }
 
@@ -717,17 +732,21 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
         run: Some(hour),
     };
     let whole = site::run_in(basis, given, built).map_err(|error| told(hour, &error))?;
+    let gas_plant = site::parted(basis, &whole);
+    let own = own_gas::run(basis, &whole, &gas_plant).map_err(|error| told(hour, &error))?;
     let mut rows = Rows {
         basis,
         parts,
+        fuel: own.gas.fuel,
         time_s: hour * STEP_S,
         text: String::new(),
     };
-    let streams = before(&mut rows, &whole, hour);
+    let streams = before(&mut rows, &whole, &gas_plant, hour);
     for which in STILL_FED {
         rows.feed(&whole.rest, which);
     }
     rows.behind(&whole.units, &whole.rest);
+    burning::write(&mut rows, &whole, &gas_plant, &own);
     Ok((rows.text, streams))
 }
 
@@ -790,7 +809,11 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
     let behind = rows::outlets().into_iter();
     let behind = behind.map(|(from, index, to, _)| (from, index, to));
     for (from, index, to) in outlets().into_iter().chain(behind) {
+        let to = burning::burnt(from, index).unwrap_or(to);
         writeln!(text, "# connect\t{from}.{index}\t{from}\t{to}").unwrap();
+    }
+    for (name, from, to) in burning::connects() {
+        writeln!(text, "# connect\t{name}\t{from}\t{to}").unwrap();
     }
     let vacuum = site::vacuum::TRAYS;
     let trays = columns(&CRUDE_TOWER, &site::leona::tower());

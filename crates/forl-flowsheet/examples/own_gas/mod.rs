@@ -1,0 +1,686 @@
+//! What the refinery from crude does with its own gas: washes it, burns it in nine heaters, and raises steam with the rest (RC-33.70).
+//!
+//! ```text
+//! gas plant's dry gas ─► oil vapor set aside ─► absorber ─► clean gas ─┐
+//!                                  │              ▲  │                 │      ┌─► nine heaters ─► flue gas
+//!                                  │      lean ───┘  └─► regenerator   ├─► gas ┤
+//!                                  └───────────────────────────────────┤      └─► boilers ─► flue gas
+//!                     stabilizer's vapor, hydrogen purifier's tail gas ─┘
+//! ```
+//!
+//! - **It runs behind the refinery**, as the hydrogen plant's furnace does. Nothing of it goes back into the oil.
+//! - **The wash** is FORL's first amine circuit once more, at the gas plant's pressure, with as many circuits side by side as give the solvent the same
+//!   load of hydrogen sulfide. The vapor of cracked gasoline and cycle oil has no molecules here. It passes by the column and is mixed in again behind it.
+//! - **The chimneys** are those of the refinery in Detroit, each on its own service or the nearest one: `forl_flowsheet::own_gas`.
+//! - **The hydrotreater's feed** is warmed by its own outlet like the reformer's. Naphtha dissolved in the diesel counts as vapor from the start.
+//! - **The coker's heater** gives what the vapors and the coke hold as they leave the drum, and the heat that the books ask for the coking. For the drum's
+//!   vapors the Bureau of Standards' law is used at 714 K, and it ends at 672 K.
+//! - **The hydrogen plant's furnace** keeps its own waste gases and its natural gas. What it has left behind its walls raises steam.
+//! - **Steam is counted, not piped.** Its water is no stream of the network. The two feeds that are warmed before their columns take no steam here, and
+//!   neither does what the coolers of the cracker's products could raise count.
+
+use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
+use super::refinery::{self, ExampleError, Kernels, id, joints, port, settle};
+use super::{Basis, WATER_KG, Whole, coked, gravity, tonnes};
+use forl_flowsheet::coker::GRAVITY;
+use forl_flowsheet::cracker::heat::GRAVITY as OIL_GRAVITY;
+use forl_flowsheet::gas_plant::kernel::GasPlantRun;
+use forl_flowsheet::heaters::{
+    APPROACH_K, CHARGE_STACK, CRUDE_STACK, Exchanged, Fired, HeaterError, INTERHEATERS_STACK,
+    Stack, WALLS, exchange,
+};
+use forl_flowsheet::network::caloric::CaloricPhase;
+use forl_flowsheet::network::gas::GasData;
+use forl_flowsheet::network::published::ModelError;
+use forl_flowsheet::network::published::amine::{
+    AbsorberKernel, AbsorberOperation, RegeneratorKernel,
+};
+use forl_flowsheet::network::{
+    ComponentIx, ExactSplitter, FlowEnthalpyPort, MapError, Mixer, ProcessStream, StreamInventory,
+};
+use forl_flowsheet::own_gas::{
+    BOILER_STACK, Burning, COKER_STACK, COOLED_FLUE_K, CRACKER_STACK, FireKernel,
+    HYDROTREATER_STACK, SetAside, Smoke, WARMER_K, air, burning, portions, steam_gives,
+    steam_takes,
+};
+use forl_flowsheet::{FlowsheetResult, FlowsheetState, Port, RunError};
+use forl_thermo_bridge::records::graphite;
+use forl_unitops::crude::cuts;
+use refinery::{CO2, Case, N2, O2, SO2, WATER, Wiring, kmol, plant::plant};
+use std::collections::BTreeMap;
+use std::sync::LazyLock;
+
+/// Amine circuits side by side. In the usual hour they give each mole of amine as much hydrogen sulfide as the two of the first circuit.
+pub const TRAINS: f64 = 5.02;
+/// The oil comes to the coker's heater with this temperature, the middle of the 300 to 315 °C of a patent (US 11,168,260 B2).
+pub const COKER_INLET_K: f64 = 307.5 + 273.15;
+/// By so many °F the oil cools between the coker's heater and its drum, as the University of Tulsa's report has it.
+const COOLS_F: f64 = 100.0;
+
+/// What burns the gas: the unit on the ledger, its name in the state of a day, and its chimney. The boilers take what the others leave.
+pub const FIRES: [(&str, &str, Stack); 10] = [
+    ("TOWERFIRE", "TOWER/heater", CRUDE_STACK),
+    ("VACUUMFIRE", "VACUUM/heater", CRUDE_STACK),
+    ("REFORMERFIRE1", "REFORMER/heater.1", CHARGE_STACK),
+    ("REFORMERFIRE2", "REFORMER/heater.2", INTERHEATERS_STACK),
+    ("REFORMERFIRE3", "REFORMER/heater.3", INTERHEATERS_STACK),
+    ("REFORMERFIRE4", "REFORMER/heater.4", INTERHEATERS_STACK),
+    ("TREATERFIRE", "HYDROTREATER/heater", HYDROTREATER_STACK),
+    ("COKERFIRE", "COKER/heater", COKER_STACK),
+    ("CRACKERFIRE", "CRACKER/heater", CRACKER_STACK),
+    ("BOILERS", "BOILERS/tubes", BOILER_STACK),
+];
+
+/// As in `published_refinery.rs`: outlet, inlet, and whether the solver guesses it.
+pub const LINKS: [(&str, usize, &str, usize, bool); 16] = [
+    ("OILVAPOR", 0, "GASABSORBER", 0, false),
+    ("GASREGENERATOR", 0, "GASABSORBER", 1, true),
+    ("GASABSORBER", 1, "GASREGENERATOR", 0, false),
+    ("GASABSORBER", 0, "FUELGAS", 0, false),
+    ("OILVAPOR", 1, "FUELGAS", 1, false),
+    ("FUELGAS", 0, "BURNERS", 0, false),
+    ("BURNERS", 0, FIRES[0].0, 0, false),
+    ("BURNERS", 1, FIRES[1].0, 0, false),
+    ("BURNERS", 2, FIRES[2].0, 0, false),
+    ("BURNERS", 3, FIRES[3].0, 0, false),
+    ("BURNERS", 4, FIRES[4].0, 0, false),
+    ("BURNERS", 5, FIRES[5].0, 0, false),
+    ("BURNERS", 6, FIRES[6].0, 0, false),
+    ("BURNERS", 7, FIRES[7].0, 0, false),
+    ("BURNERS", 8, FIRES[8].0, 0, false),
+    ("BURNERS", 9, FIRES[9].0, 0, false),
+];
+
+/// A unit and which of its streams.
+type Place = (&'static str, usize);
+
+/// The refinery's gases that burn: which unit gives them, their name there, and where they come in.
+pub const GASES: [(Place, &str, Place); 3] = [
+    (("GASPLANT", 0), "dry gas", ("OILVAPOR", 0)),
+    (("STABILIZER", 2), "fuel gas", ("FUELGAS", 2)),
+    (("PSA", 1), "tail gas", ("FUELGAS", 3)),
+];
+
+pub const PRODUCTS: [(&str, &str, usize); 11] = [
+    ("acid gas of the fuel gas", "GASREGENERATOR", 1),
+    ("flue gas of the crude heater", FIRES[0].0, 0),
+    ("flue gas of the vacuum heater", FIRES[1].0, 0),
+    ("flue gas of the reformer's heater 1", FIRES[2].0, 0),
+    ("flue gas of the reformer's heater 2", FIRES[3].0, 0),
+    ("flue gas of the reformer's heater 3", FIRES[4].0, 0),
+    ("flue gas of the reformer's heater 4", FIRES[5].0, 0),
+    ("flue gas of the hydrotreater's heater", FIRES[6].0, 0),
+    ("flue gas of the coker's heater", FIRES[7].0, 0),
+    (
+        "flue gas of the heater of the cracker's feed",
+        FIRES[8].0,
+        0,
+    ),
+    ("flue gas of the boilers", FIRES[9].0, 0),
+];
+
+const WIRING: Wiring = Wiring {
+    links: &LINKS,
+    products: &PRODUCTS,
+};
+
+/// What no plant of FORL's has settled. The default is the rule of RC-33.70, and tests try others.
+#[derive(Clone, Copy, Debug)]
+pub struct Choices {
+    /// In the hydrotreater's exchanger, K.
+    pub approach_k: f64,
+    /// Heavy oil that the coker's drums send back to its heater, for each kilogram of fresh oil.
+    pub recycle: f64,
+    pub coker_inlet_k: f64,
+    /// Steam condenses this much above the reboiler that it warms, K.
+    pub warmer_k: f64,
+}
+
+impl Default for Choices {
+    fn default() -> Self {
+        let atyrau = |quantity: &str| plant("coker/atyrau-21-10-6", quantity);
+        Self {
+            approach_k: APPROACH_K,
+            recycle: atyrau("secondary_feed") / atyrau("primary_feed"),
+            coker_inlet_k: COKER_INLET_K,
+            warmer_k: WARMER_K,
+        }
+    }
+}
+
+/// Kilograms of steam in the hour.
+#[derive(Clone, Debug)]
+pub struct Steam {
+    /// By the cracker's flue gas, the hydrogen plant's furnace and the boilers, in this order.
+    pub made: [(&'static str, f64); 3],
+    /// Blown into the oil or fed to a reaction.
+    pub fed: [(&'static str, f64); 4],
+    /// Condensed in a reboiler: its heat, J, its temperature, K, and the steam.
+    pub condensed: Vec<(&'static str, f64, f64, f64)>,
+}
+
+impl Steam {
+    /// What is made and not used. Less than nothing: what is missing.
+    pub fn left(&self) -> f64 {
+        let made: f64 = self.made.iter().map(|one| one.1).sum();
+        let fed: f64 = self.fed.iter().map(|one| one.1).sum();
+        made - fed - self.condensed.iter().map(|one| one.3).sum::<f64>()
+    }
+}
+
+pub struct OwnGas {
+    /// The wash and the header.
+    pub washed: FlowsheetResult,
+    /// The nine heaters and the boilers.
+    pub burnt: FlowsheetResult,
+    /// Everything that came to both, the refinery's own gases too.
+    pub feeds: BTreeMap<Port, ProcessStream>,
+    pub gas: Burning,
+    /// In the order of [`FIRES`].
+    pub fired: Vec<Fired>,
+    /// Between the hydrotreater's outlet and its feed.
+    pub exchanged: Exchanged,
+    pub steam: Steam,
+}
+
+type Refused = RunError<ExampleError>;
+
+fn refused(unit: &str, source: ExampleError) -> Refused {
+    let unit = id(unit);
+    RunError::Kernel { unit, source }
+}
+
+fn heater(error: HeaterError) -> Refused {
+    refused("BURNERS", ExampleError::Heater(error))
+}
+
+fn model(error: impl Into<ModelError>) -> Refused {
+    refused("FUELGAS", ExampleError::Model(error.into()))
+}
+
+pub fn smoke() -> Smoke {
+    Smoke {
+        oxygen: O2,
+        nitrogen: N2,
+        water: WATER,
+        carbon_dioxide: CO2,
+        sulfur_dioxide: SO2,
+        // Cracked gasoline.
+        rest: super::behind(3),
+    }
+}
+
+fn joules(basis: &Basis, stream: &ProcessStream) -> f64 {
+    let reference = basis.caloric.reference();
+    stream.enthalpy.flow_enthalpy_on(reference).unwrap() as f64
+}
+
+/// The heat of a gas at a temperature, J.
+fn warm(basis: &Basis, gas: &StreamInventory, kelvin: f64) -> f64 {
+    let vapor = CaloricPhase::Vapor;
+    joules(basis, &basis.stream(gas.clone(), kelvin, 1e5, vapor))
+}
+
+/// The exchanger between the hydrotreater's outlet and its feed, and what its heater still gives, J.
+fn hydrotreater(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    approach_k: f64,
+) -> Result<(Exchanged, f64), HeaterError> {
+    let inlets = whole.rest.inlets("HYDROTREATER");
+    let kernel = whole.units.hydrotreater.inner();
+    let run = kernel.evaluate_with_report(&basis.layout, &inlets, &[])?;
+    let o = &whole.units.site.bed;
+    let phase = |ix: Option<ComponentIx>| match ix {
+        Some(ix) if basis.oils.contains(&ix) => CaloricPhase::Liquid,
+        _ => CaloricPhase::Vapor,
+    };
+    let heat = |inventory: StreamInventory| {
+        move |kelvin: f64| -> Result<f64, ModelError> {
+            let (layout, weights) = (&basis.layout, &basis.weights);
+            let priced = basis.caloric.evaluate_mixed(
+                layout,
+                &inventory,
+                weights,
+                kelvin,
+                o.pressure_pa,
+                phase,
+            )?;
+            Ok(priced.unrounded_j)
+        }
+    };
+    let both = [inlets[0].inventory.clone(), inlets[1].inventory.clone()];
+    let feed = heat(StreamInventory::mix(&basis.layout, &both).map_err(ModelError::from)?);
+    let outlet = heat(run.output.outlets[0].inventory.clone());
+    let comes: f64 = inlets.iter().map(|inlet| joules(basis, inlet)).sum();
+    let passed = exchange(&feed, comes, &outlet, run.outlet_k, approach_k)?;
+    Ok((passed, feed(o.inlet_k)? - comes - passed.joule))
+}
+
+/// What the coker's heater gives, J. Everything is counted from the temperature at which the network's books take the products in.
+fn coker(basis: &Basis, whole: &Whole<'_>, choices: &Choices) -> f64 {
+    let run = coked(basis, whole);
+    let drum_k = whole.front.coker.inner().operation().outlet_k - COOLS_F / 1.8;
+    let cold = joints::COOLED_K;
+    let feed = &whole.inlets("COKER")[0];
+    let oil = gravity(basis, &feed.inventory);
+    let kg = |stream: &ProcessStream| 1e3 * tonnes(basis, stream);
+    let [coke, gas, naphtha, gas_oil] = &run.output.outlets[..] else {
+        unreachable!("a coker has four outlets")
+    };
+    let carbon = |kelvin| graphite().enthalpy(kelvin).unwrap() / 0.012_011;
+    let liquid = |kelvin, gravity| cuts::heat(kelvin, gravity).liquid;
+    let vapor = |gravity| cuts::heat(drum_k, gravity).vapor;
+    let inlet = choices.coker_inlet_k;
+    let liquids = [(naphtha, GRAVITY[0]), (gas_oil, GRAVITY[1])];
+    let boiled = liquids.map(|(stream, g)| kg(stream) * (vapor(g) - liquid(cold, g)));
+    let fresh = kg(feed);
+    run.output.heat_into_unit_j as f64
+        + kg(coke) * (carbon(drum_k) - carbon(cold))
+        + warm(basis, &gas.inventory, drum_k)
+        - warm(basis, &gas.inventory, cold)
+        + boiled.iter().sum::<f64>()
+        + choices.recycle * fresh * (vapor(GRAVITY[1]) - liquid(inlet, GRAVITY[1]))
+        - fresh * (liquid(inlet, oil) - liquid(cold, oil))
+}
+
+/// What the heater before the cracker gives to both vacuum gas oils, J, from where the preheat train leaves them.
+fn cracker(whole: &Whole<'_>, train: &Preheat) -> f64 {
+    let wanted = whole.front.cracker.inner().operation().preheat_k;
+    let oils = [("light_gas_oil", 0), ("heavy_gas_oil", 1)];
+    let each = oils.map(|(name, side)| {
+        let place = ORDER
+            .iter()
+            .position(|one| (one.0, one.1) == ("VACUUM", name));
+        let from = train.warmed.exchangers[place.unwrap()].hot_out_k;
+        let (stream, _, _) = preheat::hot(whole, "VACUUM", Leaves::Side(side));
+        stream.joule_h(wanted) - stream.joule_h(from)
+    });
+    each.iter().sum()
+}
+
+/// The heat that the first nine of [`FIRES`] give, J, and the exchanger before the hydrotreater.
+pub fn duties(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    choices: &Choices,
+) -> Result<([f64; 9], Exchanged), HeaterError> {
+    let train = preheat(whole).expect("a train between towers that have been solved");
+    let inlets = whole.rest.inlets("REFORMER");
+    let kernel = whole.units.reformer.inner();
+    let reformed = kernel.evaluate_with_report(&basis.layout, &inlets, &[])?;
+    let outlet_pa = reformed.outlet.pascal;
+    let (_, given) = refinery::reformer_fires(basis, &whole.units, &whole.rest, outlet_pa)?;
+    let (exchanged, treated) = hydrotreater(basis, whole, choices.approach_k)?;
+    let [[crude, _], [residue, _]] = train.heaters;
+    let duties = [
+        crude,
+        residue,
+        given[0] as f64,
+        given[1] as f64,
+        given[2] as f64,
+        given[3] as f64,
+        treated,
+        coker(basis, whole, choices),
+        cracker(whole, &train),
+    ];
+    Ok((duties, exchanged))
+}
+
+/// The absorber at this pressure and the regenerator of its solvent.
+pub fn circuit(
+    basis: &Basis,
+    pascal: f64,
+) -> Result<(AbsorberKernel<'_>, RegeneratorKernel<'_>), ModelError> {
+    let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
+    let system = refinery::amine_system;
+    let operation = AbsorberOperation {
+        trains: TRAINS,
+        pressure_pa: pascal,
+        ..refinery::absorber_operation()
+    };
+    let card = basis.card("gasabsorber:l1");
+    let absorber = AbsorberKernel::new(layout, card, system(), weights, caloric, operation)?;
+    let operation = refinery::regenerator_operation();
+    let card = basis.card("gasregenerator:l1");
+    let regenerator = RegeneratorKernel::new(layout, card, system(), weights, caloric, operation)?;
+    Ok((absorber, regenerator))
+}
+
+/// How warm the mixed gas is, K. The vapor of the oils came with `dry_k`, and the Bureau of Standards' law says what it takes to warm it.
+pub fn mixed_k(basis: &Basis, own: &OwnGas, dry_k: f64) -> Result<f64, ModelError> {
+    let (mixed, oils) = (own.mixed(), own.outlet("OILVAPOR", 1));
+    let masses = oils
+        .inventory
+        .cut_masses_fg(&basis.layout, &basis.weights)?;
+    let vapor = |kelvin: f64| -> f64 {
+        let each = masses.iter().map(|(ix, fg)| {
+            let which = usize::from(*ix != super::behind(3));
+            *fg as f64 / 1e18 * cuts::heat(kelvin, OIL_GRAVITY[which]).vapor
+        });
+        each.sum()
+    };
+    let rows = mixed.inventory.rows().iter();
+    let molecules = rows.filter(|row| !oils.inventory.rows().contains_key(row.0));
+    let molecules: Vec<_> = molecules.map(|(ix, amount)| (*ix, *amount)).collect();
+    let molecules = StreamInventory::new(&basis.layout, molecules, [])?;
+    let brought = joules(basis, mixed) - joules(basis, oils);
+    // Both parts take more heat the warmer they get.
+    let [mut low, mut high] = [300.0, 400.0];
+    while high - low > 1e-9 {
+        let kelvin = f64::midpoint(low, high);
+        let taken = warm(basis, &molecules, kelvin) + vapor(kelvin) - vapor(dry_k);
+        if taken < brought {
+            low = kelvin;
+        } else {
+            high = kelvin;
+        }
+    }
+    Ok(f64::midpoint(low, high))
+}
+
+/// Washes the refinery's gases and mixes them.
+fn wash(
+    basis: &Basis,
+    feeds: &BTreeMap<Port, ProcessStream>,
+    dry: &GasPlantRun,
+    pascal: f64,
+) -> Result<FlowsheetResult, Refused> {
+    let case = Case::default();
+    let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
+    let map: fn(ModelError) -> ExampleError = ExampleError::Model;
+    let aside = basis.card("oilvapor:l0");
+    let aside = SetAside::new(
+        layout,
+        &aside,
+        weights,
+        caloric,
+        dry.washed.kelvin[0],
+        pascal,
+    );
+    let (absorber, regenerator) = circuit(basis, pascal).map_err(model)?;
+    let absorber = MapError::new(absorber, map);
+    let guess = refinery::lean_guess(basis, absorber.inner(), TRAINS, &case);
+    let aside = MapError::new(aside.map_err(model)?, map);
+    let regenerator = MapError::new(regenerator, map);
+    let mixer = MapError::new(
+        Mixer::new(basis.card("fuelgas:l0"), 4).unwrap(),
+        ExampleError::Network,
+    );
+    let kernels: Kernels<'_> = BTreeMap::from([
+        (id("OILVAPOR"), &aside as _),
+        (id("GASABSORBER"), &absorber as _),
+        (id("GASREGENERATOR"), &regenerator as _),
+        (id("FUELGAS"), &mixer as _),
+    ]);
+    let opening = FlowsheetState {
+        holdups: BTreeMap::new(),
+        tears: BTreeMap::from([(port("GASREGENERATOR", 0), guess)]),
+    };
+    settle(basis, WIRING, &kernels, feeds, &opening, &case)
+}
+
+/// Burns the mixed gas, each heater its part.
+fn burn(
+    basis: &Basis,
+    gas: &ProcessStream,
+    fired: &[Fired],
+) -> Result<(BTreeMap<Port, ProcessStream>, FlowsheetResult), Refused> {
+    let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
+    let map: fn(ModelError) -> ExampleError = ExampleError::Model;
+    // Whole joules an hour are fine enough to share a gas by.
+    let parts = fired.iter().map(|one| one.gross_j.round() as u64).collect();
+    let splitter = ExactSplitter::new(basis.card("burners:l0"), parts);
+    let splitter = splitter.map_err(|error| refused("BURNERS", ExampleError::Network(error)))?;
+    let splitter = MapError::new(splitter, ExampleError::Network);
+    let mut feeds = BTreeMap::from([(port("BURNERS", 0), gas.clone())]);
+    let mut fires = Vec::new();
+    for ((name, _, stack), one) in FIRES.iter().zip(fired) {
+        let card = basis.card(&format!("{}:l1", name.to_lowercase()));
+        let fire = FireKernel::new(layout, card, smoke(), weights, caloric, stack.kelvin);
+        fires.push((*name, MapError::new(fire.map_err(model)?, map)));
+        let blown = air(layout, weights, caloric, &smoke(), one.flue.air).map_err(model)?;
+        feeds.insert(port(name, 1), blown);
+    }
+    let mut kernels: Kernels<'_> = BTreeMap::from([(id("BURNERS"), &splitter as _)]);
+    kernels.extend(fires.iter().map(|(name, fire)| (id(name), fire as _)));
+    let nothing = refinery::nothing();
+    let burnt = settle(basis, WIRING, &kernels, &feeds, &nothing, &Case::default())?;
+    Ok((feeds, burnt))
+}
+
+/// Who makes steam and who uses it.
+fn steam(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    dry: &GasPlantRun,
+    boilers_j: f64,
+    washed: &FlowsheetResult,
+    warmer_k: f64,
+) -> Result<Steam, ModelError> {
+    let layout = &basis.layout;
+    let takes = steam_takes()?;
+    let flue = &whole.outlet("CRACKER", 3).inventory;
+    let hot = whole.front.cracker.inner().operation().flue_k;
+    let cracker_j = warm(basis, flue, hot) - warm(basis, flue, COOLED_FLUE_K);
+    // The furnace's walls lose as much of its gross heat as those of every heater here.
+    let burned = whole.rest.inlets("FURNACE");
+    let burned: Vec<_> = burned[..3].iter().map(|s| s.inventory.clone()).collect();
+    let burned = StreamInventory::mix(layout, &burned)?;
+    let burned = burning(layout, &basis.weights, &basis.caloric, &smoke(), &burned)?;
+    let furnace_j = whole.rest.furnace(basis).1.steam_and_walls_j as f64 - WALLS * burned.gross_j;
+    let made = [
+        ("cracker", cracker_j / takes),
+        ("furnace", furnace_j / takes),
+        ("boilers", boilers_j / takes),
+    ];
+
+    let water = |stream: &ProcessStream| kmol(stream, WATER) * WATER_KG;
+    let fed = [
+        ("TOWER", water(&whole.inlets("TOWER")[1])),
+        ("VACUUM", water(&whole.inlets("VACUUM")[1])),
+        ("CRACKER", water(&whole.inlets("CRACKER")[2])),
+        ("SMR", water(&whole.rest.inlets("SMR")[0])),
+    ];
+
+    let mut reboilers = Vec::new();
+    let last = |of: &[f64]| of[of.len() - 1];
+    let column = whole.front.dehexanizer.inner();
+    let run = column.evaluate_with_report(layout, &whole.inlets("DEHEXANIZER"), &[])?;
+    let settled = &run.settled;
+    reboilers.push(("DEHEXANIZER", settled.reboiler_w, last(&settled.kelvin)));
+    for (name, column) in ["STABILIZER", "SPLITTER"]
+        .into_iter()
+        .zip(&whole.units.columns)
+    {
+        let inlets = whole.rest.inlets(name);
+        let run = column.inner().evaluate_with_report(layout, &inlets, &[])?;
+        let settled = &run.settled;
+        reboilers.push((name, settled.reboiler_w, last(&settled.kelvin)));
+    }
+    for (name, settled) in [
+        ("GASPLANT/desorber", &dry.run.desorber),
+        ("GASPLANT/stabilizer", &dry.run.stabilizer),
+    ] {
+        reboilers.push((name, last(&settled.given_w), last(&settled.kelvin)));
+    }
+    let first = &whole.rest.inlets("REGENERATOR")[0];
+    let second = &washed.units[&id("GASABSORBER")].outlets[1];
+    for (name, rich) in [("REGENERATOR", first), ("GASREGENERATOR", second)] {
+        let kernel = whole.units.regenerator.inner();
+        let run = kernel.evaluate_with_report(layout, std::slice::from_ref(rich), &[])?;
+        let heat = run.evaluation.utilities.heating_j as f64;
+        reboilers.push((name, heat, run.regeneration.reboiler_k));
+    }
+    let condensed = reboilers.into_iter().map(|(name, joule, kelvin)| {
+        let steam = joule / steam_gives(kelvin, warmer_k)?;
+        Ok((name, joule, kelvin, steam))
+    });
+    let condensed = condensed.collect::<Result<_, ModelError>>()?;
+    Ok(Steam {
+        made,
+        fed,
+        condensed,
+    })
+}
+
+/// What the refinery does with its own gas in one hour. `dry` is the gas plant's run in that hour.
+pub fn run(basis: &Basis, whole: &Whole<'_>, dry: &GasPlantRun) -> Result<OwnGas, Refused> {
+    run_with(basis, whole, dry, &Choices::default())
+}
+
+pub fn run_with(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    dry: &GasPlantRun,
+    choices: &Choices,
+) -> Result<OwnGas, Refused> {
+    static GAS: LazyLock<GasData> = LazyLock::new(|| GasData::gri30().unwrap());
+    let given = |unit: &str, index: usize| match unit {
+        "GASPLANT" => whole.outlet(unit, index).clone(),
+        _ => whole.rest.outlet(unit, index).clone(),
+    };
+    let feeds = GASES.map(|(from, _, to)| (port(to.0, to.1), given(from.0, from.1)));
+    let mut feeds = BTreeMap::from(feeds);
+    let pascal = whole.front.gas_plant.inner().duty().wash.pascal;
+    let washed = wash(basis, &feeds, dry, pascal)?;
+    let mixed = &washed.units[&id("FUELGAS")].outlets[0];
+    let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
+    let gas = burning(layout, weights, caloric, &smoke(), &mixed.inventory).map_err(model)?;
+    let (duties, exchanged) = duties(basis, whole, choices).map_err(heater)?;
+    let asks = duties
+        .iter()
+        .zip(&FIRES)
+        .map(|(joule, fire)| (*joule, fire.2));
+    let asks: Vec<_> = asks.collect();
+    let fired = portions(&GAS, &gas, &asks, BOILER_STACK).map_err(heater)?;
+    let (blown, burnt) = burn(basis, mixed, &fired)?;
+    feeds.extend(blown);
+    let boilers_j = fired[fired.len() - 1].given_j;
+    let steam = steam(basis, whole, dry, boilers_j, &washed, choices.warmer_k).map_err(model)?;
+    Ok(OwnGas {
+        washed,
+        burnt,
+        feeds,
+        gas,
+        fired,
+        exchanged,
+        steam,
+    })
+}
+
+impl OwnGas {
+    pub fn outlet(&self, unit: &str, index: usize) -> &ProcessStream {
+        let unit = id(unit);
+        let mut parts = [&self.washed, &self.burnt].into_iter();
+        let found = parts.find_map(|part| part.units.get(&unit));
+        &found.unwrap().outlets[index]
+    }
+
+    /// The gas that all burners share.
+    pub fn mixed(&self) -> &ProcessStream {
+        self.outlet("FUELGAS", 0)
+    }
+
+    /// The air for the burners, by the name of the unit that draws it.
+    pub fn comes(&self) -> Vec<(&'static str, &ProcessStream)> {
+        let blown = FIRES.iter();
+        let blown = blown.map(|fire| (fire.0, &self.feeds[&port(fire.0, 1)]));
+        blown.collect()
+    }
+
+    pub fn leaves(&self) -> Vec<(&'static str, &ProcessStream)> {
+        let products = PRODUCTS.iter();
+        let products = products.map(|p| (p.0, self.outlet(p.1, p.2)));
+        products.collect()
+    }
+
+    /// Heat into every unit here, J.
+    pub fn heat_j(&self) -> i128 {
+        let parts = [&self.washed, &self.burnt];
+        let units = parts.iter().flat_map(|part| part.units.values());
+        units.map(|unit| i128::from(unit.heat_into_unit_j)).sum()
+    }
+}
+
+/// Millionths of hydrogen sulfide among the molecules of the gas that burns.
+pub fn sulfide_ppm(own: &OwnGas) -> f64 {
+    let rows = own.mixed().inventory.rows().keys();
+    let all: f64 = rows.map(|ix| kmol(own.mixed(), *ix)).sum();
+    1e6 * kmol(own.mixed(), refinery::H2S) / all
+}
+
+/// The report's lines of this part.
+pub fn report(basis: &Basis, own: &OwnGas) -> Vec<refinery::Line> {
+    let megawatts = |joules: f64| joules / 3600.0 / 1e6;
+    let line = |unit, model, level, values| refinery::Line {
+        unit,
+        model,
+        level,
+        values,
+        seconds: 0.0,
+    };
+    let (gas, steam) = (own.mixed(), &own.steam);
+    let gross: f64 = own.fired.iter().map(|one| one.gross_j).sum();
+    let mut lines = vec![line(
+        "FUELGAS",
+        "FORL's amine circuit once more, and the refinery's gases mixed",
+        1,
+        vec![
+            ("t_h", tonnes(basis, gas)),
+            ("gross_mw", megawatts(own.gas.gross_j)),
+            ("hydrogen_sulfide_ppm", sulfide_ppm(own)),
+            (
+                "hydrogen_sulfide_washed_out_kg_h",
+                kmol(own.outlet("GASREGENERATOR", 1), refinery::H2S) * 34.076,
+            ),
+        ],
+    )];
+    for ((unit, _, _), one) in FIRES.iter().zip(&own.fired) {
+        let flue = own.outlet(unit, 0);
+        lines.push(line(
+            unit,
+            "heat given, a measured chimney and the refinery's own gas",
+            1,
+            vec![
+                ("given_mw", megawatts(one.given_j)),
+                ("gross_mw", megawatts(one.gross_j)),
+                ("fuel_t_h", tonnes(basis, gas) * one.gross_j / gross),
+                ("carbon_dioxide_t_h", kmol(flue, CO2) * 44.009 / 1e3),
+                ("sulfur_dioxide_kg_h", kmol(flue, SO2) * 64.058),
+            ],
+        ));
+    }
+    let made = |i: usize| steam.made[i].1 / 1e3;
+    lines.push(line(
+        "STEAM",
+        "an account by heat, no pipes",
+        1,
+        vec![
+            ("made_by_the_cracker_t_h", made(0)),
+            ("made_by_the_furnace_t_h", made(1)),
+            ("made_by_the_boilers_t_h", made(2)),
+            (
+                "fed_t_h",
+                steam.fed.iter().map(|one| one.1).sum::<f64>() / 1e3,
+            ),
+            (
+                "condensed_t_h",
+                steam.condensed.iter().map(|one| one.3).sum::<f64>() / 1e3,
+            ),
+            ("left_t_h", steam.left() / 1e3),
+        ],
+    ));
+    let e = &own.exchanged;
+    lines.push(line(
+        "TREATEREXCHANGER",
+        "the hydrotreater's outlet warms its feed",
+        1,
+        vec![
+            ("passed_mw", megawatts(e.joule)),
+            ("closest_k", e.closest_k),
+            ("feed_out_k", e.feed_out_k),
+        ],
+    ));
+    lines
+}

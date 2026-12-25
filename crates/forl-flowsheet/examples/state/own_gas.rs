@@ -1,0 +1,178 @@
+//! What becomes of the refinery's own gas, in the rows of `crude_state.rs` (RC-33.70): the wash, the burners, every fire, the boilers and the steam.
+//!
+//! - **Every fire is a unit of its own** with gas, air and flue gas: `TOWERFIRE` burns what `TOWER/heater` needs. The unit's `heat` is what the refinery's
+//!   books find, less than nothing because a fire gives heat. The rows of `TOWER/heater` say where that heat goes.
+//! - **`fuel_warmth`** is what the gas and the vapor of oils in it bring above 300 K. It is in the books, and in neither `heat` nor `gross_heat`.
+//! - **`fuel_share`** is a fire's part of the gas. The boilers take what the nine heaters leave.
+//! - **`GASABSORBER` and `GASREGENERATOR`** have the rows of `ABSORBER` and `REGENERATOR`.
+//! - **`OILVAPOR`** is no vessel. The wash knows molecules only, so the vapor of gasoline and cycle oil goes around it.
+//! - **`STEAM/from.…` and `STEAM/to.…`** are kg of steam in one step. The steam is counted and not piped: no stream carries it.
+//! - **`CRACKER/heater`** warms the gas oils from where the preheat train leaves them. `CRACKER/preheater` counts from 38 °C, as the books do.
+
+use super::rows::{Circuit, JOINTS, Origin, Phases, Rows, feed_name};
+use super::site::own_gas::{self, FIRES, GASES, LINKS, OwnGas, PRODUCTS};
+use super::site::{Whole, refinery};
+use forl_flowsheet::gas_plant::kernel::GasPlantRun;
+use forl_flowsheet::hydrogen_plant::STACK_PA;
+use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_K, STEAM_PA};
+use refinery::{amine_system, id};
+
+const OWN: Origin<'static> = (Some(1), "model:forl_flowsheet::own_gas");
+const FIRED: &str = "model:forl_flowsheet::own_gas";
+const WASHED: [Origin<'static>; 2] = [
+    (Some(1), "model:forl_unitops::amine::contactor"),
+    (Some(1), "model:forl_unitops::amine::stripper"),
+];
+const ATMOSPHERE: Origin<'static> = (Some(0), "invented:one atmosphere");
+const OUTDOORS: Origin<'static> = (Some(0), "invented:20 °C");
+const PLANT: Origin<'static> = (None, "figure:gas-plant/sun-2023/reabsorber_pressure");
+const TRECATE: [Origin<'static>; 3] = [
+    (None, "figure:cracker/trecate/steam_pressure"),
+    (None, "figure:cracker/trecate/steam_temperature"),
+    (
+        None,
+        "figure:cogeneration/trecate-frost/feed_water_temperature",
+    ),
+];
+
+/// The units in the order in which the file names them, their level in `docs/twin.md` and what computes them.
+pub fn units() -> Vec<(&'static str, Origin<'static>)> {
+    let wash = [
+        ("OILVAPOR", JOINTS),
+        ("GASABSORBER", WASHED[0]),
+        ("GASREGENERATOR", WASHED[1]),
+        ("FUELGAS", JOINTS),
+        ("BURNERS", JOINTS),
+    ];
+    let fires = FIRES.iter().map(|fire| (fire.0, (Some(1), FIRED)));
+    wash.into_iter().chain(fires).collect()
+}
+
+fn air(unit: &str) -> String {
+    feed_name(&format!("{unit} air"))
+}
+
+/// Where a gas of the refinery goes that no other unit takes.
+pub fn burnt(from: &str, index: usize) -> Option<&'static str> {
+    let mut gases = GASES.iter();
+    gases.find(|gas| gas.0 == (from, index)).map(|gas| gas.2.0)
+}
+
+/// Every stream here and its two ends, for the header.
+pub fn connects() -> Vec<(String, &'static str, &'static str)> {
+    let mut all: Vec<_> = FIRES.iter().map(|f| (air(f.0), "-", f.0)).collect();
+    for (from, index, to) in outlets() {
+        all.push((format!("{from}.{index}"), from, to));
+    }
+    all
+}
+
+fn outlets() -> Vec<(&'static str, usize, &'static str)> {
+    let links = LINKS.iter().map(|link| (link.0, link.1, link.2));
+    let products = PRODUCTS.iter().map(|p| (p.1, p.2, "-"));
+    let mut all: Vec<_> = links.chain(products).collect();
+    let units = units();
+    all.sort_by_key(|outlet| (units.iter().position(|unit| unit.0 == outlet.0), outlet.1));
+    all
+}
+
+pub fn write(rows: &mut Rows<'_>, whole: &Whole<'_>, dry: &GasPlantRun, own: &OwnGas) {
+    let basis = rows.basis;
+    let pascal = whole.front.gas_plant.inner().duty().wash.pascal;
+    let (absorber, regenerator) = own_gas::circuit(basis, pascal).unwrap();
+    let mut inlets = vec![own.outlet("OILVAPOR", 0).clone()];
+    inlets.push(own.outlet("GASREGENERATOR", 0).clone());
+    let washed = absorber.evaluate_with_report(&basis.layout, &inlets, &[]);
+    let rich_k = washed.unwrap().absorption.rich_k;
+    let dry_k = dry.washed.kelvin[0];
+    let mixed_k = own_gas::mixed_k(basis, own, dry_k).unwrap();
+    let top = Some((pascal, PLANT));
+    let open = Some((STACK_PA, ATMOSPHERE));
+
+    for (unit, stream) in own.comes() {
+        let phases = Phases::KnownGas(forl_flowsheet::heaters::AIR_K);
+        rows.stream(&air(unit), stream, phases, OUTDOORS, open, OWN);
+    }
+    let units = units();
+    for (from, index, _) in outlets() {
+        let of = units.iter().find(|unit| unit.0 == from).unwrap().1;
+        let (phases, pressure) = match (from, index) {
+            ("OILVAPOR", _) => (Phases::KnownGas(dry_k), top),
+            ("GASABSORBER", 0) => (Phases::Gas, top),
+            ("GASABSORBER", _) => (Phases::Known(rich_k), top),
+            ("GASREGENERATOR", 0) => (Phases::Known(refinery::joints::LEAN_K), None),
+            ("GASREGENERATOR", _) => (Phases::Gas, None),
+            ("FUELGAS" | "BURNERS", _) => (Phases::KnownGas(mixed_k), None),
+            _ => {
+                let fire = FIRES.iter().find(|fire| fire.0 == from).unwrap();
+                (Phases::KnownGas(fire.2.kelvin), open)
+            }
+        };
+        let stream = own.outlet(from, index);
+        rows.stream(&format!("{from}.{index}"), stream, phases, of, pressure, of);
+    }
+    for (name, of) in &units {
+        let mut parts = [&own.washed, &own.burnt].into_iter();
+        let found = parts.find_map(|part| part.units.get(&id(name))).unwrap();
+        rows.row(name, "heat", found.heat_into_unit_j, "J", *of);
+        rows.row(name, "work", found.shaft_work_by_unit_j, "J", *of);
+    }
+    rows.amine(&Circuit {
+        names: ["GASABSORBER", "GASREGENERATOR"],
+        from: WASHED,
+        pressure: (pascal, PLANT),
+        absorber: &absorber,
+        inlets: &inlets,
+        regenerator: &regenerator,
+    });
+    let amine = amine_system().amine;
+    let load = refinery::kmol(own.outlet("GASABSORBER", 1), refinery::H2S)
+        / refinery::kmol(own.outlet("GASABSORBER", 1), amine);
+    rows.row("GASABSORBER", "loading.H2S", load, "mol/mol", WASHED[0]);
+
+    fires(rows, own);
+    rows.passes("HYDROTREATER/exchanger", &own.exchanged);
+    steam(rows, own);
+}
+
+/// The fires. Those of both towers and of the reformer have most of their rows where the file speaks of these units.
+fn fires(rows: &mut Rows<'_>, own: &OwnGas) {
+    let all: f64 = own.fired.iter().map(|one| one.gross_j).sum();
+    let gas_kg = 1e3 * super::site::tonnes(rows.basis, own.mixed());
+    for ((unit, place, stack), one) in FIRES.into_iter().zip(&own.fired) {
+        let written = ["TOWER/", "VACUUM/", "REFORMER/"];
+        if !written.iter().any(|start| place.starts_with(start)) {
+            rows.row(place, "heat", one.given_j, "J", OWN);
+            rows.burns(place, stack, one.given_j);
+        }
+        let share = one.gross_j / all;
+        rows.row(place, "fuel_share", share, "1", OWN);
+        rows.row(place, "fuel", share * gas_kg, "kg", OWN);
+        let found = -own.burnt.units[&id(unit)].heat_into_unit_j as f64;
+        let warmth = found - one.given_j - one.walls_j;
+        rows.row(place, "fuel_warmth", warmth, "J", OWN);
+    }
+}
+
+fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
+    for (quantity, value, unit, from) in [
+        ("pressure", STEAM_PA, "Pa", TRECATE[0]),
+        ("temperature", STEAM_K, "K", TRECATE[1]),
+        ("feed_water_temperature", FEED_WATER_K, "K", TRECATE[2]),
+    ] {
+        rows.row("STEAM", quantity, value, unit, from);
+    }
+    for (name, kilograms) in own.steam.made {
+        rows.row(&format!("STEAM/from.{name}"), "steam", kilograms, "kg", OWN);
+    }
+    for (name, kilograms) in own.steam.fed {
+        rows.row(&format!("STEAM/to.{name}"), "steam", kilograms, "kg", OWN);
+    }
+    for (name, joule, kelvin, kilograms) in &own.steam.condensed {
+        let place = format!("STEAM/to.{}-reboiler", name.replace('/', "-"));
+        rows.row(&place, "steam", kilograms, "kg", OWN);
+        rows.row(&place, "heat", joule, "J", OWN);
+        rows.row(&place, "reboiler_temperature", kelvin, "K", OWN);
+    }
+    rows.row("STEAM", "left_over", own.steam.left(), "kg", OWN);
+}

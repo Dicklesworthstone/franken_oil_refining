@@ -11,7 +11,7 @@
 //! as much for each barrel, and its reformer's heaters a third to a quarter too little. A copy of another refinery's heat for each tonne misses the reformer
 //! by less. `tests/heaters_per_barrel.rs` holds the numbers.
 //!
-//! Not in here: tubes and burners, whether the refinery makes enough gas for its fires, and nitrogen oxides.
+//! Not in here: tubes and burners, and nitrogen oxides. [`crate::own_gas`] burns what the refinery makes itself and says whether that is enough.
 
 use forl_unitops::heater::flue::{FlueError, FlueGas, Fuel};
 use forl_unitops::network::gas::GasData;
@@ -27,7 +27,8 @@ pub const WALLS: f64 = 0.02;
 /// The air that the burners draw, K. It counts as dry.
 /// numbers: invented
 pub const AIR_K: f64 = 293.15;
-/// The gas that the refinery in Detroit burned in June 2022.
+/// The gas that the refinery in Detroit burned in June 2022. The refinery from crude burns its own since RC-33.70. This one stays for what is held against
+/// Detroit, and for the older refinery of `plant_state`.
 /// numbers: published (A9831_TEST_20220601, the laboratory's analysis; the heat of each gas from NASA's records)
 pub const FUEL: Fuel = Fuel {
     carbon: 1.173_577_898_325_882e-6,

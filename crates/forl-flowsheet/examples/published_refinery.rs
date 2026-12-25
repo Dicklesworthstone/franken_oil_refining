@@ -52,6 +52,7 @@ pub mod plant;
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::drum::Drum;
 use forl_flowsheet::drum::kernel::DrumKernel;
+use forl_flowsheet::heaters::{APPROACH_K, Exchanged, HeaterError, exchange};
 use forl_flowsheet::hydrogen_plant::{
     FurnaceError, FurnaceKernel, FurnaceOperation, FurnaceReport, ShiftBeds,
 };
@@ -164,6 +165,7 @@ pub enum ExampleError {
     /// One of the published models.
     Model(ModelError),
     Furnace(FurnaceError),
+    Heater(HeaterError),
 }
 
 impl ExampleError {
@@ -175,6 +177,7 @@ impl ExampleError {
             Self::Header(error) => error.refusal_code(),
             Self::Model(error) => error.refusal_code(),
             Self::Furnace(error) => error.refusal_code(),
+            Self::Heater(error) => error.refusal_code(),
         }
     }
 }
@@ -1425,6 +1428,72 @@ fn feeds(basis: &Basis, case: &Case) -> BTreeMap<Port, ProcessStream> {
     ])
 }
 
+/// The solver's first guess of the lean solvent for this many amine circuits side by side.
+pub fn lean_guess(
+    basis: &Basis,
+    absorber: &AbsorberKernel<'_>,
+    trains: f64,
+    case: &Case,
+) -> ProcessStream {
+    let kilograms = solution_flow() * SOLUTION_KG_M3 * 3600.0 * trains * case.solvent;
+    let share = signalta("amine") / 100.0;
+    let amine = kilograms * share / (Amine::Methyldiethanolamine.kg_mol() * 1e3);
+    let water = kilograms * (1.0 - share) / (2.0 * GRAMS[1].1 + GRAMS[4].1);
+    let lean = basis.molecules([(MDEA, amine), (WATER, water), (H2S, 0.003 * amine)]);
+    absorber
+        .solvent_stream(&basis.layout, lean, joints::LEAN_K)
+        .unwrap()
+}
+
+/// Above this temperature the network's own records speak for what flows between the reactors, K. All of it has boiled by then.
+pub const BOILED_K: f64 = 500.0;
+
+/// The exchanger in which the last bed's outlet warms the reformer's feed before its first heater, and then what each of its heaters gives to the gas, J.
+/// `outlet_pa` is the pressure behind the last bed.
+pub fn reformer_fires(
+    basis: &Basis,
+    units: &Units<'_>,
+    outcome: &Outcome,
+    outlet_pa: f64,
+) -> Result<(Exchanged, Vec<i64>), HeaterError> {
+    let reference = basis.caloric.reference();
+    let joules = |stream: &ProcessStream| stream.enthalpy.flow_enthalpy_on(reference).unwrap();
+    let books = units.drums[0].inner().books();
+    let heat = |stream: &ProcessStream, pascal: f64| {
+        let inventory = stream.inventory.clone();
+        move |kelvin: f64| -> Result<f64, ModelError> {
+            if kelvin <= BOILED_K {
+                return books.at_rest(&basis.layout, &inventory, kelvin, pascal);
+            }
+            let gas = basis.stream(inventory.clone(), kelvin, 1e6, CaloricPhase::Vapor);
+            Ok(joules(&gas) as f64)
+        }
+    };
+    let feed = &outcome.inlets("REFORMER")[0];
+    let first: Flows = std::array::from_fn(|i| kmol(feed, ComponentIx(i as u32)));
+    let train = units.site.train();
+    let outlets = train.beds(&first).map_err(ModelError::from)?;
+    let passed = exchange(
+        &heat(feed, 1e3 * train.beds[0].pressure_kpa),
+        joules(feed) as f64,
+        &heat(outcome.outlet("REFORMER", 0), outlet_pa),
+        outlets[outlets.len() - 1].kelvin,
+        APPROACH_K,
+    )?;
+    let heat_in = |flows: Flows, kelvin: f64| {
+        let gas = basis.molecules((0..).map(ComponentIx).zip(flows));
+        joules(&basis.stream(gas, kelvin, 1e6, CaloricPhase::Vapor))
+    };
+    let (mut flows, mut arriving) = (first, joules(feed) + passed.joule as i64);
+    let given = train.beds.iter().zip(outlets).map(|(bed, outlet)| {
+        let given = heat_in(flows, bed.inlet_k) - arriving;
+        flows = outlet.flows;
+        arriving = heat_in(flows, outlet.kelvin);
+        given
+    });
+    Ok((passed, given.collect()))
+}
+
 /// The solver's first guess of the three recycles.
 fn opening(basis: &Basis, units: &Units<'_>, case: &Case) -> FlowsheetState {
     let site = &units.site;
@@ -1432,24 +1501,14 @@ fn opening(basis: &Basis, units: &Units<'_>, case: &Case) -> FlowsheetState {
     let recycle = basis.molecules((0..).map(ComponentIx).zip(recycle));
     let [gas, taken] = site.hydrotreater_gas;
     let treated = basis.molecules([(H2, (1.0 - joints::PURGE as f64 / 1e6) * (gas - taken))]);
-    let kilograms = solution_flow() * SOLUTION_KG_M3 * 3600.0 * site.amine_trains * case.solvent;
-    let share = signalta("amine") / 100.0;
-    let amine = kilograms * share / (Amine::Methyldiethanolamine.kg_mol() * 1e3);
-    let water = kilograms * (1.0 - share) / (2.0 * GRAMS[1].1 + GRAMS[4].1);
-    let lean = basis.molecules([(MDEA, amine), (WATER, water), (H2S, 0.003 * amine)]);
-    let absorber = units.absorber.inner();
+    let lean = lean_guess(basis, units.absorber.inner(), site.amine_trains, case);
     let vapor = |inventory, kelvin| basis.stream(inventory, kelvin, 1e6, CaloricPhase::Vapor);
     FlowsheetState {
         holdups: BTreeMap::new(),
         tears: BTreeMap::from([
             (port("REFSPLIT", 0), vapor(recycle, joints::COOLED_K)),
             (port("PURGE", 0), vapor(treated, joints::LEAN_K)),
-            (
-                port("REGENERATOR", 0),
-                absorber
-                    .solvent_stream(&basis.layout, lean, joints::LEAN_K)
-                    .unwrap(),
-            ),
+            (port("REGENERATOR", 0), lean),
         ]),
     }
 }

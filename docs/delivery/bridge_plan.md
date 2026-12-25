@@ -589,7 +589,9 @@ are estimates, not measurements.
   every stage of the four towers. Nothing in it was held against a real plant, so it stays at level 1.
   RC-33.69 holds the same columns against ENAP's gas plant at Bío Bío in Chile, by a forecast stamped before the answers were opened. The design holds (seven temperatures 2.2 K off, two recycles 8.1 in 100), and so do the four temperatures of a measured day (4.0 K).
   That day's fuel gas fails: 15.5 in 100 too much where 5 were allowed, its C3 and C4 1.7 mol% off where 1.0 was. The plant's own measurements lose 17% of the nitrogen that day, which could account for much of the flow but not for the contents. Level 1 stays.
-  Next: that dry gas in FORL's own heaters, with a boiler house for the steam. The tray sizes in the same thesis are still unread and can judge the width of a gas plant's towers.
+  RC-33.70 closes the circle of the refinery's fuel. Its own gas is washed, burns in nine heaters (three of them new) and under boilers, and the steam is counted from who raises it to who takes it. In the usual hour the heaters take 58 in 100 of the gas, and 99 of 220 t/h of steam are left over.
+  A second calculation without FORL's code agrees over the day, and no older number moved but those of the older fires. Level 1: nothing held it against a refinery.
+  Next: SINTEF's ReCAP report prints fuel, steam and carbon dioxide of a whole refinery with a coker and a cracker. All but five of its digits are unread, so it can judge this one by a stamped forecast. After that a turbine for the steam that is left. The tray sizes in the thesis on Bío Bío are still unread and can judge the width of a gas plant's towers.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

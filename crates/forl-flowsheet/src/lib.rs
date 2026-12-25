@@ -24,6 +24,7 @@ pub mod hydroprocessing;
 pub mod light_column;
 pub mod mixing;
 pub mod oils;
+pub mod own_gas;
 mod rate;
 mod rate_envelopes;
 mod run;

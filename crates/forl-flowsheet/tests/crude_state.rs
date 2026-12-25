@@ -8,7 +8,9 @@
 #[path = "../examples/crude_state.rs"]
 mod crude_state;
 
-use crude_state::{COLUMNS, FRONT, STEP_S, UNKNOWN, diesel_share, rows::UNITS, site, state};
+use crude_state::{
+    COLUMNS, FRONT, STEP_S, UNKNOWN, burning, diesel_share, rows::UNITS, site, state,
+};
 use site::refinery::plant::plant;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -122,7 +124,8 @@ fn the_train_keeps_its_order_all_day() {
     }
 }
 
-/// What six heaters burn, and what the reformer's outlet spares the first of its four (RC-33.66). `check_state.py` adds up every fire again.
+/// What nine heaters and the boilers burn, and what the outlets of two reactors spare the heaters in front of them (RC-33.66, RC-33.70).
+/// `check_state.py` adds up every fire again.
 #[test]
 fn every_fire_has_the_level_that_the_twin_document_gives_it() {
     let level = twin("Heaters, heat for each barrel").to_string();
@@ -130,12 +133,12 @@ fn every_fire_has_the_level_that_the_twin_document_gives_it() {
     let of = |source: &'static str| first.iter().filter(move |row| row[6].starts_with(source));
     let computed = of("model:forl_flowsheet::heaters");
     assert!(computed.clone().all(|row| row[5] == level));
-    // At each fire the fuel's heat, the stack's heat and temperature, the air and four gases. At the exchanger its heat and five temperatures, then
-    // what is left for the cooler behind it and for the heater.
-    assert_eq!(computed.count(), 6 * 8 + 6 + 2);
+    // At each fire the fuel's heat, the stack's heat and temperature, the air and five gases. At both exchangers the heat and five temperatures, then
+    // what the reformer's leaves for the cooler behind it and for the heater.
+    assert_eq!(computed.count(), 10 * 9 + 2 * 6 + 2);
     let walls = of("invented:2 in 100 of what the fuel holds");
     assert!(walls.clone().all(|row| row[2] == "wall_loss"));
-    assert_eq!(walls.count(), 6);
+    assert_eq!(walls.count(), 10);
 }
 
 #[test]
@@ -151,14 +154,28 @@ fn every_unit_has_the_level_that_the_twin_document_gives_it() {
     let known: BTreeSet<_> = FRONT.map(|row| row.0).into();
     assert_eq!(linked.collect::<BTreeSet<_>>(), known);
 
+    // What washes and burns the refinery's own gas (RC-33.70). Two of these units only join and part streams, and one sets the oils' vapor aside.
+    let own: Vec<_> = burning::units()
+        .into_iter()
+        .map(|(unit, of)| (unit, of.0.unwrap()))
+        .collect();
+    for (unit, level) in &own {
+        let known = match *unit {
+            "OILVAPOR" | "FUELGAS" | "BURNERS" => 0,
+            "GASABSORBER" | "GASREGENERATOR" => twin("Refinery from crude"),
+            _ => twin("Fired heaters, coolers"),
+        };
+        assert_eq!(*level, known, "{unit}");
+    }
+
     let mut levels = BTreeMap::new();
     for [_, object, quantity, _, _, level, _] in rows().0 {
         if quantity == "heat" && !object.contains('/') {
             levels.insert(object, level.parse::<u8>().unwrap());
         }
     }
-    let table = FRONT.into_iter().chain(UNITS);
-    assert_eq!(levels, table.map(|row| (row.0, row.1)).collect());
+    let table = FRONT.into_iter().chain(UNITS).map(|row| (row.0, row.1));
+    assert_eq!(levels, table.chain(own).collect());
 }
 
 #[test]

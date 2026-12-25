@@ -88,6 +88,7 @@ fn hour(basis: &Basis, units: &Units<'_>, parts: &Parts, hour: usize) -> Result<
         format!("hour {hour}: refusal {code:?}: {error:?}")
     })?;
     let mut rows = Rows {
+        fuel: forl_flowsheet::heaters::FUEL,
         basis,
         parts,
         time_s: hour * STEP_S,

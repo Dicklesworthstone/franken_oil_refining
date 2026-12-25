@@ -801,6 +801,31 @@ what leaves the last reactor.
     cargo test --locked -p forl-flowsheet --test heaters_per_barrel -- --nocapture
     scripts/e2e/rc_33_heaters.sh OUT [DAY]
 
+## A refinery that burns its own gas (RC-33.70)
+
+`src/own_gas.rs` weighs a gas, divides it among fires, burns every portion on the network's ledger, and turns heat into steam. `examples/own_gas/mod.rs` puts it behind the refinery from crude, with FORL's amine circuit once more in front of it.
+
+- **One gas, many fires.** `burning` gives the atoms of a gas for each joule of its gross heat, by the network's own records. `portions` lets every heater burn what its tubes, its chimney and its walls take (`heaters::fire`), and gives the boilers the rest. All portions together are the gas.
+- **The books.** `FireKernel` takes gas and air and leaves flue gas. Every element leaves to the last count and heat in whole joules. Hydrogen, nitrogen and oxygen that make no whole micromole of a gas, a few micromoles of atoms, leave as `Smoke::rest`. Parts of a micromole pass unburned.
+- **Oils without molecules burn too**, by their elements. They have a heat record as liquids only, so their vapor counts as a liquid, and what it took to boil them is left out of the gas's heat. `SetAside` takes them out of a gas in front of an amine wash, which knows molecules only, with all heat beyond that of the gas's molecules.
+- **Steam** is FrankenSim's water. `steam_takes` is what a boiler gives for a kilogram, with the water that is let out, and `steam_gives` what a kilogram gives to a reboiler.
+- **What it does not promise.** Nothing held it against a refinery: level 1. The chimneys are those of the heaters and a boiler in Detroit, steam and feed water those of Trecate, and that steam condenses 15 K above a reboiler is invented. Turbines, flares, tubes, burners and nitrogen oxides are not here.
+
+| Refusal | Code | When |
+|---|---|---|
+| `HeaterError::Stream(OutsideRange)` | 106 | The heaters ask for more than the gas holds |
+| `HeaterError::InvalidHeater` | 110 | Heat for the tubes that is no number or below nothing |
+| `ModelError::OutsideRange` | 106 | Too little air for a gas, or a gas that needs no oxygen |
+| `ModelError::UncharacterizedComponent` | 106 | Metals or ash in the gas: they leave no gas |
+| `ModelError::InvalidOperation` | 902 | A gas that gives no heat, or an oil vapor's temperature that is none |
+| `ModelError::TraceInventory` | 106 | Traces in the gas |
+| `GasError::OutsideDomain` | 106 | No steam is warm enough for a reboiler |
+
+`tests/own_gas.rs` holds the books, the refusals and the law's limit for hydrogen sulfide, and compares the day's first hour with `scripts/plant/own_gas_reference.py`, which starts from the day file's gases and heats and shares no code with FORL.
+
+    cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture
+    scripts/e2e/rc_33_own_gas.sh OUT [DAY]
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54), a coker (RC-33.57) and a cracker (RC-33.60) behind it, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -829,7 +854,8 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
   56 days apart, so their pace is invented too. `run_in` solves an hour with reactors and circuits that stand already, and `usual_size` says how large they are.
 - **The train and both heaters** stand in the inner layer. `heat_passed` is what an exchanger takes from its hot stream and gives to the crude. `heat_kept` of `TOWER/residue` is the heat above 38 °C that the residue
   takes along to the vacuum tower's heater, while the refinery's books charge it to the crude tower.
-- **Fires.** Both towers' heaters and the reformer's four have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`. `REFORMER/exchanger` takes heat from the reformer's
+- **Fires.** The nine heaters and the boilers have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the
+  refinery's own gas that they burn. They are units of the refinery's layer too (`TOWERFIRE` and nine more), in whole counts and joules. `REFORMER/exchanger` takes heat from the reformer's
   outlet and gives it to the feed, so `REFORMER/heater.1` gives only the rest, and `REFSEP/cooler` finds that much less to take. The refinery's books, `REFORMER` and `REFSEP` with their `heat`, do not know the exchanger.
 - **Two layers.** The refinery's streams have an `enthalpy` in whole joules, in which its books close. The streams inside the two towers have a `heat_content` in J above the liquids at 0 °C. Never add one to the other.
 - **`table:FILE/COLUMN`** is a source like `figure:`. The header names the row for each hour.
@@ -1399,6 +1425,9 @@ On an authorized RCH worker or DSR build host:
 
 ## Integrated PSA, fuel dispatch, process heating and flare fixture
 
+As a picture of a refinery's fuel this fixture is superseded since RC-33.70: the refinery from crude burns the gas that its own units make. It stays for the
+books of what that refinery does not have: a flare, relief gas and bought gas.
+
 fuel_utilities connects five real units: PsaKernel, FuelGasKernel,
 FiredHeaterKernel, an L0 relief Mixer and CombustionKernel. The four
 characterized adapters use L1 card identities. The graph has no tears and
@@ -1708,6 +1737,7 @@ families = [
   { name = "width", paths = ["src/width.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "heaters", paths = ["src/heaters.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
+  { name = "own-gas", paths = ["src/own_gas.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

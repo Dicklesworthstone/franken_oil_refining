@@ -1,5 +1,8 @@
 //! Synthetic PSA tail-gas supply, fuel dispatch, process heating and flaring.
 //!
+//! **As a picture of a refinery's fuel this is superseded since RC-33.70:** `crude_refinery.rs` burns the gas that its own units make, with measured
+//! chimneys. This one stays because it checks the books of what that refinery does not have: a flare, relief gas, and bought gas when its own runs short.
+//!
 //! Actual PSA tail gas and bounded methane makeup feed a fuel header. Delivered
 //! fuel burns with a real air inlet in a process heater; primary surplus mixes
 //! with explicit relief gas and burns in a separate flare. Hydrogen product,

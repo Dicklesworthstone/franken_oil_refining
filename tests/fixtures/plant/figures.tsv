@@ -4569,3 +4569,58 @@ gas-plant/bio-bio-day	c3_of_the_first_depropanizer	121,1	kmol/h	measured	farina-
 gas-plant/bio-bio-day	c3_of_the_second_depropanizer	132,2	kmol/h	measured	farina-udec	38
 gas-plant/bio-bio-day	c4_of_the_first_depropanizer	171,0	kmol/h	measured	farina-udec	38
 gas-plant/bio-bio-day	c4_of_the_second_depropanizer	189,5	kmol/h	measured	farina-udec	38
+boiler/detroit	steam_pressure	600	psig	design	detroit-permit-2012c	15
+stack/boiler-2016	oxygen_1	8.6	%	measured	detroit-boiler-2016-04-11	9
+stack/boiler-2016	stack_temperature_1	335	degF	measured	detroit-boiler-2016-04-11	9
+stack/boiler-2016	oxygen_2	8.7	%	measured	detroit-boiler-2016-04-11	9
+stack/boiler-2016	stack_temperature_2	337	degF	measured	detroit-boiler-2016-04-11	9
+stack/boiler-2016	oxygen_3	8.7	%	measured	detroit-boiler-2016-04-11	9
+stack/boiler-2016	stack_temperature_3	338	degF	measured	detroit-boiler-2016-04-11	9
+stack/boiler-2016	oxygen_mean	8.7	%	derived by the authors	detroit-boiler-2016-04-11	9
+stack/boiler-2016	stack_temperature_mean	337	degF	derived by the authors	detroit-boiler-2016-04-11	9
+stack/boiler-2016	steam_mean	117	1e3 lb/h	derived by the authors	detroit-boiler-2016-04-11	9
+stack/boiler-2016	fuel_mean	3,445	1e3 scf/d	derived by the authors	detroit-boiler-2016-04-11	9
+stack/boiler-2017	oxygen_1	6.8	%	measured	detroit-boiler-2017-04-03	7
+stack/boiler-2017	stack_temperature_1	318	degF	measured	detroit-boiler-2017-04-03	7
+stack/boiler-2017	oxygen_2	6.6	%	measured	detroit-boiler-2017-04-03	7
+stack/boiler-2017	stack_temperature_2	316	degF	measured	detroit-boiler-2017-04-03	7
+stack/boiler-2017	oxygen_3	6.2	%	measured	detroit-boiler-2017-04-03	7
+stack/boiler-2017	stack_temperature_3	334	degF	measured	detroit-boiler-2017-04-03	7
+stack/boiler-2017	oxygen_mean	6.5	%	derived by the authors	detroit-boiler-2017-04-03	7
+stack/boiler-2017	stack_temperature_mean	323	degF	derived by the authors	detroit-boiler-2017-04-03	7
+stack/boiler-2017	steam_mean	120	1e3 lb/h	derived by the authors	detroit-boiler-2017-04-03	7
+stack/boiler-2017	fuel_mean	3,085	1e3 scf/d	derived by the authors	detroit-boiler-2017-04-03	7
+stack/boiler-2020	oxygen_1	5.6	%	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	stack_temperature_1	335	degF	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	oxygen_2	5.7	%	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	stack_temperature_2	337	degF	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	oxygen_3	5.6	%	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	stack_temperature_3	337	degF	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	oxygen_4	5.7	%	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	stack_temperature_4	336	degF	measured	detroit-boiler-2020-03-05	4
+stack/boiler-2020	oxygen_mean	5.7	%	derived by the authors	detroit-boiler-2020-03-05	4
+stack/boiler-2020	stack_temperature_mean	336	degF	derived by the authors	detroit-boiler-2020-03-05	4
+stack/boiler-2020	steam_mean	124	1e3 lb/h	derived by the authors	detroit-boiler-2020-03-05	4
+stack/boiler-2020	heat_input_mean	252	1e6 Btu/h	derived by the authors	detroit-boiler-2020-03-05	4
+stack/boiler-2021	oxygen_1	6.1	%	measured	detroit-boiler-2021-03-04	4
+stack/boiler-2021	stack_temperature_1	346	degF	measured	detroit-boiler-2021-03-04	4
+stack/boiler-2021	oxygen_2	6.3	%	measured	detroit-boiler-2021-03-04	4
+stack/boiler-2021	stack_temperature_2	349	degF	measured	detroit-boiler-2021-03-04	4
+stack/boiler-2021	oxygen_3	6.2	%	measured	detroit-boiler-2021-03-04	4
+stack/boiler-2021	stack_temperature_3	349	degF	measured	detroit-boiler-2021-03-04	4
+stack/boiler-2021	oxygen_mean	6.2	%	derived by the authors	detroit-boiler-2021-03-04	4
+stack/boiler-2021	stack_temperature_mean	348	degF	derived by the authors	detroit-boiler-2021-03-04	4
+stack/boiler-2021	steam_mean	170	1e3 lb/h	derived by the authors	detroit-boiler-2021-03-04	4
+stack/boiler-2021	heat_input_mean	213	1e6 Btu/h	derived by the authors	detroit-boiler-2021-03-04	4
+stack/cracker-charge-2017	oxygen_1	5.6	%	measured	detroit-2017-09-26	5
+stack/cracker-charge-2017	stack_temperature_1	473	degF	measured	detroit-2017-09-26	5
+stack/cracker-charge-2017	oxygen_2	6.8	%	measured	detroit-2017-09-26	5
+stack/cracker-charge-2017	stack_temperature_2	433	degF	measured	detroit-2017-09-26	5
+stack/cracker-charge-2017	oxygen_3	5.2	%	measured	detroit-2017-09-26	5
+stack/cracker-charge-2017	stack_temperature_3	460	degF	measured	detroit-2017-09-26	5
+stack/cracker-charge-2017	oxygen_mean	5.9	%	derived by the authors	detroit-2017-09-26	5
+stack/cracker-charge-2017	stack_temperature_mean	456	degF	derived by the authors	detroit-2017-09-26	5
+stack/cracker-charge-2017	charge_rate_mean	33,020	bbl/day	derived by the authors	detroit-2017-09-26	5
+stack/cracker-charge-2017	heat_input_mean	49.2	1e6 Btu/h	derived by the authors	detroit-2017-09-26	5
+coker/us-11168260	fractionator_bottom_low	300	degC	operating range	us-11168260	-
+coker/us-11168260	fractionator_bottom_high	315	degC	operating range	us-11168260	-

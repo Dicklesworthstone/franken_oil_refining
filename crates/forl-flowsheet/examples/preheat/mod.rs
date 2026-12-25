@@ -63,7 +63,7 @@ fn tower<'a>(whole: &'a Whole<'_>, unit: &str) -> (&'a CrudeTowerKernel<'a>, &'a
 }
 
 /// A hot stream, its temperature, and the most that it may give, J/h.
-fn hot(whole: &Whole<'_>, unit: &str, leaves: Leaves) -> (Carrier, f64, Option<f64>) {
+pub fn hot(whole: &Whole<'_>, unit: &str, leaves: Leaves) -> (Carrier, f64, Option<f64>) {
     let (kernel, run) = tower(whole, unit);
     let found = &run.tower;
     let oil = |kg_h: &[f64]| Carrier::oil(kg_h, &run.slices.gravity);

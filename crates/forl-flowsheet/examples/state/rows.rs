@@ -7,22 +7,23 @@ use super::STEP_S;
 use super::refinery::{
     Basis, FEEDS, H2, LINKS, Outcome, PRODUCTS, REFORMING, Units, absorber_operation,
     bed_operation, furnace_operation, hds_kinetics, id, kmol, plant::plant, reformer_drums,
-    reforming_tubes, regenerator_operation, shift_beds,
+    reformer_fires, reforming_tubes, regenerator_operation, shift_beds,
 };
 use forl_flowsheet::Port;
 use forl_flowsheet::heaters::{
-    AIR_K, APPROACH_K, CHARGE_STACK, FUEL, INTERHEATERS_STACK, Stack, WALLS, exchange, fire,
+    AIR_K, CHARGE_STACK, Exchanged, INTERHEATERS_STACK, Stack, WALLS, fire,
 };
 use forl_flowsheet::hydrogen_plant::STACK_PA;
 use forl_flowsheet::light_column::kernel::{ColumnRun, Duty};
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::gas::GasData;
-use forl_flowsheet::network::published::ModelError;
+use forl_flowsheet::network::published::amine::{AbsorberKernel, RegeneratorKernel};
 use forl_flowsheet::network::{
     ComponentIx, ComponentKind, FlowEnthalpyPort, MaterialAmount, ProcessStream,
 };
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_unitops::amine::stripper::RichSolvent;
+use forl_unitops::heater::flue::Fuel;
 use forl_unitops::hydrotreater::HydrotreaterConditions;
 use forl_unitops::hydrotreater::bed::AdiabaticBed;
 use forl_unitops::reformer::train::Flows;
@@ -153,10 +154,8 @@ const TOP: Origin<'static> = (Some(0), "invented:25 kPa from the reboiler to the
 const INNER_RADIUS: f64 = 0.55;
 const RING: Origin<'static> = (Some(0), "invented:one inner radius for all four beds");
 /// What the heaters burn, and the exchanger between the reformer's outlet and its feed.
-const FIRES: Origin<'static> = (Some(1), "model:forl_flowsheet::heaters");
+pub const FIRES: Origin<'static> = (Some(1), "model:forl_flowsheet::heaters");
 const THROUGH_THE_WALLS: Origin<'static> = (Some(0), "invented:2 in 100 of what the fuel holds");
-/// Above this temperature the network's own records speak for what flows between the reactors, K. All of it has boiled by then.
-pub const BOILED_K: f64 = 500.0;
 /// A unit of another size than its plant's.
 const AS_AT_THE_PLANT: Origin<'static> = (
     Some(0),
@@ -225,8 +224,22 @@ impl Parts {
 pub struct Rows<'a> {
     pub basis: &'a Basis,
     pub parts: &'a Parts,
+    /// What every heater burns.
+    pub fuel: Fuel,
     pub time_s: usize,
     pub text: String,
+}
+
+/// An absorber and the regenerator of its solvent.
+pub struct Circuit<'a> {
+    pub names: [&'a str; 2],
+    pub from: [Origin<'a>; 2],
+    /// The absorber's.
+    pub pressure: (f64, Origin<'a>),
+    pub absorber: &'a AbsorberKernel<'a>,
+    /// Of the absorber: gas and lean solvent.
+    pub inlets: &'a [ProcessStream],
+    pub regenerator: &'a RegeneratorKernel<'a>,
 }
 
 /// Billionths of a mole, as moles.
@@ -413,7 +426,7 @@ impl Rows<'_> {
     /// What a heater burns for the heat that it gives, and where that heat goes.
     pub fn burns(&mut self, heater: &str, stack: Stack, given_j: f64) {
         static GAS: LazyLock<GasData> = LazyLock::new(|| GasData::gri30().unwrap());
-        let fired = fire(&GAS, &FUEL, stack, WALLS, AIR_K, given_j).unwrap();
+        let fired = fire(&GAS, &self.fuel, stack, WALLS, AIR_K, given_j).unwrap();
         self.row(heater, "gross_heat", fired.gross_j, "J", FIRES);
         self.row(heater, "stack_loss", fired.stack_j, "J", FIRES);
         self.row(heater, "wall_loss", fired.walls_j, "J", THROUGH_THE_WALLS);
@@ -427,35 +440,14 @@ impl Rows<'_> {
         ] {
             self.row(heater, &format!("flue_gas.{gas}"), amount, "mol", FIRES);
         }
+        if self.fuel.sulfur > 0.0 {
+            let amount = fired.flue.sulfur_dioxide;
+            self.row(heater, "flue_gas.SO2", amount, "mol", FIRES);
+        }
     }
 
-    /// The exchanger in which the last bed's outlet warms the feed before its first heater. Gives the joules that it passes.
-    fn feed_and_outlet(&mut self, units: &Units<'_>, outcome: &Outcome, outlet: [f64; 2]) -> i64 {
-        let basis = self.basis;
-        let books = units.drums[0].inner().books();
-        let feed = &outcome.inlets("REFORMER")[0];
-        let heat = |stream: &ProcessStream, pascal: f64| {
-            let inventory = stream.inventory.clone();
-            move |kelvin: f64| -> Result<f64, ModelError> {
-                if kelvin <= BOILED_K {
-                    return books.at_rest(&basis.layout, &inventory, kelvin, pascal);
-                }
-                let gas = basis.stream(inventory.clone(), kelvin, 1e6, CaloricPhase::Vapor);
-                let joules = gas.enthalpy.flow_enthalpy_on(basis.caloric.reference());
-                Ok(joules.unwrap() as f64)
-            }
-        };
-        let [outlet_k, outlet_pa] = outlet;
-        let feed_pa = 1e3 * units.site.train().beds[0].pressure_kpa;
-        let passed = exchange(
-            &heat(feed, feed_pa),
-            self.joules(feed) as f64,
-            &heat(outcome.outlet("REFORMER", 0), outlet_pa),
-            outlet_k,
-            APPROACH_K,
-        )
-        .unwrap();
-        let place = "REFORMER/exchanger";
+    /// What an exchanger between a reactor's outlet and its feed passes.
+    pub fn passes(&mut self, place: &str, passed: &Exchanged) {
         self.row(place, "heat_passed", passed.joule, "J", FIRES);
         for (quantity, kelvin) in [
             ("feed_in_temperature", passed.feed_in_k),
@@ -466,10 +458,6 @@ impl Rows<'_> {
         ] {
             self.row(place, quantity, kelvin, "K", FIRES);
         }
-        // The drum's heat is that of all the coolers before it.
-        let cooled = outcome.unit("REFSEP").heat_into_unit_j + passed.joule as i64;
-        self.row("REFSEP/cooler", "heat", cooled, "J", FIRES);
-        passed.joule as i64
     }
 
     fn reformer(&mut self, units: &Units<'_>, outcome: &Outcome, outlet_pa: f64) {
@@ -485,11 +473,6 @@ impl Rows<'_> {
             train.beds[bed].catalyst_kg *= share;
             train.beds(&first).unwrap().pop().unwrap()
         };
-        let basis = self.basis;
-        let heat_in = |flows: Flows, kelvin: f64| {
-            let gas = basis.molecules((0..).map(ComponentIx).zip(flows));
-            basis.stream(gas, kelvin, 1e6, CaloricPhase::Vapor)
-        };
         // By kind of molecule. The lumps are the reformer's, in the ledger's order.
         let kinds = |flows: &Flows| {
             let all: f64 = flows.iter().sum();
@@ -504,23 +487,24 @@ impl Rows<'_> {
                 ("aromatics", of(&|lump| matches!(lump, Lump::Aromatic(_)))),
             ]
         };
-        let last = units.site.train().beds(&first).unwrap().pop().unwrap();
-        let passed = self.feed_and_outlet(units, outcome, [last.kelvin, outlet_pa]);
-        let (mut flows, mut arriving) = (first, self.joules(feed) + passed);
+        let (passed, given) = reformer_fires(self.basis, units, outcome, outlet_pa).unwrap();
+        self.passes("REFORMER/exchanger", &passed);
+        // The drum's heat is that of all the coolers before it.
+        let cooled = outcome.unit("REFSEP").heat_into_unit_j + passed.joule as i64;
+        self.row("REFSEP/cooler", "heat", cooled, "J", FIRES);
+        let mut flows = first;
         for (i, bed) in units.site.train().beds.into_iter().enumerate() {
             let number = i + 1;
             let printed = |quantity: &str| format!("reformer/pashikanti/{quantity}_{number}");
-            let heated = self.joules(&heat_in(flows, bed.inlet_k));
             let object = format!("REFORMER/heater.{number}");
-            let given = heated - arriving;
             // What the first heater still has to give hangs on the exchanger before it.
             let (origin, stack) = if i == 0 {
                 (FIRES, CHARGE_STACK)
             } else {
                 (from, INTERHEATERS_STACK)
             };
-            self.row(&object, "heat", given, "J", origin);
-            self.burns(&object, stack, given as f64);
+            self.row(&object, "heat", given[i], "J", origin);
+            self.burns(&object, stack, given[i] as f64);
             let object = format!("REFORMER/bed.{number}");
             let mass = bed.catalyst_kg;
             if units.site.catalyst == 1.0 {
@@ -550,7 +534,6 @@ impl Rows<'_> {
                 }
                 if part == PARTS {
                     flows = outlet.flows;
-                    arriving = self.joules(&heat_in(flows, outlet.kelvin));
                 }
             }
         }
@@ -859,34 +842,42 @@ impl Rows<'_> {
         self.steam_reformer(outcome);
         self.hydrogen_plant(outcome);
         self.hydrotreater(units, outcome);
-        self.columns(units, outcome);
+        self.amine(&Circuit {
+            names: ["ABSORBER", "REGENERATOR"],
+            from: ["ABSORBER", "REGENERATOR"].map(unit),
+            pressure: (absorber_pa, HYDROTREATING),
+            absorber: units.absorber.inner(),
+            inlets: &outcome.inlets("ABSORBER"),
+            regenerator: units.regenerator.inner(),
+        });
         self.towers(units, &towers);
     }
 
-    /// Both amine columns. Gas and solvent leave a stage at one temperature.
-    fn columns(&mut self, units: &Units<'_>, outcome: &Outcome) {
-        let from = unit("ABSORBER");
+    /// Both amine columns of a circuit. Gas and solvent leave a stage at one temperature.
+    pub fn amine(&mut self, circuit: &Circuit<'_>) {
+        let [absorber, regenerator] = circuit.names;
+        let [from, of] = circuit.from;
         let layout = &self.basis.layout;
         let o = absorber_operation();
-        self.row("ABSORBER", "pressure", o.pressure_pa, "Pa", HYDROTREATING);
-        let kernel = units.absorber.inner();
-        let inlets = outcome.inlets("ABSORBER");
-        let solved = kernel.evaluate_with_report(layout, &inlets, &[]).unwrap();
+        let (pascal, printed) = circuit.pressure;
+        self.row(absorber, "pressure", pascal, "Pa", printed);
+        let (kernel, inlets) = (circuit.absorber, circuit.inlets);
+        let solved = kernel.evaluate_with_report(layout, inlets, &[]).unwrap();
         let stages = o
             .contactor
             .absorb_by_stage(&solved.gas, &solved.lean)
             .unwrap();
         for (i, stage) in (1..).zip(&stages) {
-            let place = format!("ABSORBER/stage.{i}");
+            let place = format!("{absorber}/stage.{i}");
             self.row(&place, "temperature", stage.kelvin, "K", from);
             self.row(&place, "mole_fraction.H2S", stage.h2s, "1", from);
             self.row(&place, "loading.H2S", stage.loading.h2s, "mol/mol", from);
         }
 
-        let from = unit("REGENERATOR");
-        let kernel = units.regenerator.inner();
-        let inlets = outcome.inlets("REGENERATOR");
-        let solved = kernel.evaluate_with_report(layout, &inlets, &[]).unwrap();
+        let from = of;
+        let rich = &solved.output.outlets[1..];
+        let kernel = circuit.regenerator;
+        let solved = kernel.evaluate_with_report(layout, rich, &[]).unwrap();
         let o = regenerator_operation();
         let rich = RichSolvent {
             solvent: solved.rich.solvent,
@@ -897,8 +888,8 @@ impl Rows<'_> {
         // The solver counts from the reboiler up. Here the first stage is the top one, as in the absorber.
         for (i, stage) in stages.iter().enumerate().rev() {
             let place = match i {
-                0 => "REGENERATOR/reboiler".to_string(),
-                i => format!("REGENERATOR/stage.{}", stages.len() - i),
+                0 => format!("{regenerator}/reboiler"),
+                i => format!("{regenerator}/stage.{}", stages.len() - i),
             };
             self.row(&place, "temperature", stage.kelvin, "K", from);
             let of = if i == 0 { REBOILER } else { TOP };
@@ -907,17 +898,13 @@ impl Rows<'_> {
             self.row(&place, "loading.H2S", stage.loading.h2s, "mol/mol", from);
         }
         let heats = solved.evaluation.utilities;
-        self.row("REGENERATOR/reboiler", "heat", heats.heating_j, "J", from);
+        let place = format!("{regenerator}/reboiler");
+        self.row(&place, "heat", heats.heating_j, "J", from);
         // The condenser and the cooler of the lean solvent together.
-        self.row(
-            "REGENERATOR/coolers",
-            "heat",
-            -i128::from(heats.cooling_j),
-            "J",
-            from,
-        );
+        let place = format!("{regenerator}/coolers");
+        self.row(&place, "heat", -i128::from(heats.cooling_j), "J", from);
         let reflux = solved.regeneration.reflux_kg_kg;
-        self.row("REGENERATOR", "reflux", reflux, "kg/kg", from);
+        self.row(regenerator, "reflux", reflux, "kg/kg", from);
     }
 }
 

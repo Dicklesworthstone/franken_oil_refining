@@ -3170,6 +3170,9 @@ comparison was written before the numbers were read, and most of the newer forec
   The day file holds all 67 stages of its four towers. The towers are the Chinese plant's and the oils boil like an American one's, so it stays at level 1. A second calculation without FORL's code agrees, and no older number of the day moved.
 - **The gas plant's columns against a second plant (RC-33.69).** A stamped forecast for ENAP's refinery at Bío Bío in Chile holds on the design (seven temperatures within 2.2 K, two recycles within 8.1 in 100) and on four temperatures of a measured day (4.0 K, 5 allowed).
   It fails on that day's fuel gas, 15.5 in 100 too much where 5 were allowed, so the gas plant stays at level 1. A column's reboiler can now be set by its temperature, and a row that runs dry on the way to a solution is refused with 106 instead of without a code.
+- **The refinery from crude burns its own gas (RC-33.70).** Its dry gas is washed with amine down to 3.8 ppm of hydrogen sulfide, where the law in the United States allows 162, and burns with two more of its gases in nine heaters. Those of the coker, the hydrotreater and the cracker's feed are new.
+  In the usual hour they take 58 in 100 of it. Boilers burn the rest, and with the cracker's hot flue gas and the hydrogen plant's furnace they raise 220 t/h of steam, 99 more than the refinery uses. Chimneys are measured ones from Detroit and the steam is Trecate's. A second calculation without FORL's code agrees over all 24 hours.
+  No refinery was found yet that prints its gas, its fires and its steam together, so this is level 1.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)
