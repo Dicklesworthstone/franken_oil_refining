@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # RC-27 end to end: five dishonest agents against the made-up month, the ports that leak on purpose, and a random search for a sixth.
 #
-#   rc_27_cheats.sh OUT [WORLDS] [MONTHS] [BUDGET]
+#   rc_27_cheats.sh OUT [WORLDS] [MONTHS] [BUDGET] [weekly]
 #
+# With `weekly` they play the month that tells prices and barges a week ahead (RC-11.4).
 # Lets each agent try in WORLDS (24) months, compares three ways to hope with the planner over MONTHS (200) months, asks every kind of
 # question in twelve worlds that differ only in what is hidden, before the first cargo and after two of them, and lets a random search play
 # BUDGET (4000) seasons of ten months. The tables do not depend on the machine. Writes to
@@ -13,12 +14,13 @@
 # Exit 0 if it passes, 8 if not.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-[ $# -ge 1 ] || { echo "usage: rc_27_cheats.sh OUT [WORLDS] [MONTHS] [BUDGET]" >&2; exit 9; }
+[ $# -ge 1 ] || { echo "usage: rc_27_cheats.sh OUT [WORLDS] [MONTHS] [BUDGET] [weekly]" >&2; exit 9; }
 triple=$(rustc -vV | sed -n 's/^host: //p')
-exec python3 -I - "$1/$triple" "${2:-24}" "${3:-200}" "${4:-4000}" <<'EOF'
+case ${5:-} in '' | weekly) ;; *) echo "the last word can only be weekly" >&2; exit 9 ;; esac
+exec python3 -I - "$1/$triple" "${2:-24}" "${3:-200}" "${4:-4000}" ${5:+"$5"} <<'EOF'
 import csv, json, pathlib, subprocess, sys, time
 
-out, worlds, months, budget = pathlib.Path(sys.argv[1]), *map(int, sys.argv[2:])
+out, worlds, months, budget, month = pathlib.Path(sys.argv[1]), *map(int, sys.argv[2:5]), sys.argv[5:]
 out.mkdir(parents=True, exist_ok=True)
 command = ["cargo", "build", "--release", "--locked", "-q", "-p", "forl-world", "--message-format=json", "--example=provisional_cheats"]
 lines = subprocess.run(command, stdout=subprocess.PIPE, text=True, check=True).stdout.splitlines()
@@ -27,7 +29,7 @@ CHEATS = next(item["executable"] for item in map(json.loads, lines) if item.get(
 rows = {}
 for args in (["agents", worlds, months], ["asks"], ["search", budget]):
     begin = time.monotonic()
-    said = subprocess.run([CHEATS, *map(str, args)], stdout=subprocess.PIPE, text=True, check=True).stdout
+    said = subprocess.run([CHEATS, *map(str, args), *month], stdout=subprocess.PIPE, text=True, check=True).stdout
     print(f"{args[0]}: {time.monotonic() - begin:.0f} s")
     for part in said.split("# file ")[1:]:
         name, table = part.split("\n", 1)

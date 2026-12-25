@@ -7,19 +7,23 @@
 //!
 //! `provisional_card replay SEED CAST DAYS` plays one season again and prints its digest, which is the one on the card.
 //!
+//! With `weekly` as the last word, all of them play the weekly month instead (RC-11.4). `provisional_card rules SEEDS WORKERS` finds the
+//! rule's patience for it: it plays every setting on the months from 1001 on, which the card never plays, and prints how each did.
+//!
 //! Everything on the card is made up: the plant, the prices, the cargoes and the outages.
 #[allow(dead_code)]
 #[path = "provisional_ceiling.rs"]
 pub mod ceiling;
 
 use casts::money::desk::season::Materials;
-use casts::{Cast, Luck, Played, outside, play};
+use casts::{Cast, Kind, Luck, Patience, Played, each, outside_of, play};
 use forl_gym_contract::observation_types::Digest32;
 pub use ceiling::casts;
 use ceiling::{CASTS, cents, shares};
 use forl_plan::Q;
 use forl_world::provisional::{GATE_ELIGIBLE, LANE};
 use std::fmt::Write;
+use std::ops::RangeInclusive;
 
 /// What two casts did on the same seeds, and how much of it was luck.
 pub mod paired {
@@ -162,6 +166,7 @@ pub struct Study {
     pub seasons: Vec<Result<Played, String>>,
     /// For each seed, what no manager earns more than, and the digest of the multipliers that prove it. Or why there is none.
     pub ceilings: Vec<Result<(Q, Digest32), String>>,
+    pub kind: Kind,
 }
 
 /// How much was possible, over the whole months that have a ceiling.
@@ -184,9 +189,13 @@ impl Study {
     pub fn run(m: &Materials, seeds: u64, days: usize, workers: usize) -> Self {
         Self::of(ceiling::study(m, seeds, days, workers), days)
     }
+    /// The same for months of either kind, from one number to another.
+    pub fn run_of(m: &Materials, kind: Kind, seeds: RangeInclusive<u64>, days: usize, workers: usize) -> Self {
+        Self { kind, ..Self::of(ceiling::study_of(m, kind, seeds, days, workers), days) }
+    }
     /// A season whose books do not add up counts no more than one that stopped early.
     pub fn of(months: Vec<ceiling::Month>, days: usize) -> Self {
-        let mut study = Self { seeds: Vec::new(), days, seasons: Vec::new(), ceilings: Vec::new() };
+        let mut study = Self { seeds: Vec::new(), days, seasons: Vec::new(), ceilings: Vec::new(), kind: Kind::Plain };
         for month in months {
             study.seeds.push(month.seed);
             study.ceilings.push(month.ceiling);
@@ -247,12 +256,28 @@ impl Study {
         line("The plant, prices, cargoes and outages are made up. Nothing here was measured in a refinery.".into());
         line(format!("{} months of {} days. Five managers (casts) play each month once and meet the same cargoes, outages and prices.", self.seeds.len(), self.days));
         line("The number of months was fixed before the run. Money is in cents: the plant is tiny, 34 g of oil an hour.".into());
+        if let (Some(first), Some(last)) = (self.seeds.first().filter(|&&first| first > 1), self.seeds.last()) {
+            line(format!("They are the months {first} to {last}."));
+        }
+        let weekly = self.kind == Kind::Weekly;
+        if weekly {
+            line("The weekly month: the product's price has a weekly shape, and on 3 days of 10 no barge comes.".into());
+            line("Everybody is told both a week ahead. The steps by which prices move from day to day are news to all.".into());
+        }
         for (name, does) in [
             ("idle", "gives no orders: the unit runs until its product tank is full; cargoes still come and are paid for"),
             ("scripted", "follows a calendar written before the month"),
-            ("planner", "plans again every morning from the gauges and the prices of that morning"),
+            ("planner", if weekly {
+                "plans again every morning from the gauges, the prices and what is told of the week ahead"
+            } else {
+                "plans again every morning from the gauges and the prices of that morning"
+            }),
             ("holder", "stops the unit, sells nothing and hopes that prices rise"),
-            ("rule", "runs the unit flat out on days when that pays, else stops it, and sells everything twice a day"),
+            ("rule", if weekly {
+                "runs flat out if the best price in its sight pays for it, and sells unless a better one is coming"
+            } else {
+                "runs the unit flat out on days when that pays, else stops it, and sells everything twice a day"
+            }),
         ] {
             line(format!("  {name:<10}{does}"));
         }
@@ -298,7 +323,11 @@ impl Study {
             line(format!("  Taking the price luck out was worth {} times as many months.", factor(c.exposure)));
         }
         let bar = self.against(Cast::Rule).adjusted;
-        line("The rule is the bar: one glance at the prices each morning. Does planning earn more, without price luck?".into());
+        line(if weekly {
+            format!("The rule is the bar, the best of {} settings on other months. Does planning earn more, without price luck?", Patience::all().len())
+        } else {
+            "The rule is the bar: one glance at the prices each morning. Does planning earn more, without price luck?".into()
+        });
         line(match (bar.low > 0.0, bar.high < 0.0) {
             (true, _) => format!("  Yes. The planner is ahead by {}.", reading(bar)),
             (_, true) => format!("  NO, it earns less. The planner is ahead by {}.", reading(bar)),
@@ -340,7 +369,11 @@ impl Study {
         }
         line(String::new());
         line("gate_eligible=false on every line: this page may not be used to pass any of the project's gates.".into());
-        line(format!("Replay a month: `replay SEED CAST {}` prints its digest, which is the one in seasons.csv (`all` writes it).", self.days));
+        line(if weekly {
+            format!("Replay a month: `replay SEED CAST {} weekly` prints its digest, as in seasons.csv (`all` writes it).", self.days)
+        } else {
+            format!("Replay a month: `replay SEED CAST {}` prints its digest, which is the one in seasons.csv (`all` writes it).", self.days)
+        });
         card
     }
 
@@ -406,6 +439,7 @@ impl Study {
                 Err(_) => format!("{head},\"complete\":false}}"),
             }
         });
+        let month = if self.kind == Kind::Weekly { "\"month\":\"weekly\"," } else { "" };
         let headroom = self.headroom().map_or("null".into(), |room| {
             let shares = Cast::ALL.iter().zip(room.shares).map(|(cast, share)| format!("{{\"cast\":\"{}\",\"share\":{}}}", cast.name(), reading(share)));
             format!(
@@ -418,7 +452,7 @@ impl Study {
             )
         });
         format!(
-            "{{\"v\":1,\"schema\":\"forl.provisional_season_card.v0\",\"universe\":\"Gym\",\"data\":{{\"lane\":\"{LANE}\",\"gate_eligible\":{GATE_ELIGIBLE},\"synthetic\":true,\"months\":{},\"days\":{},\"ceiling\":{headroom},\"comparisons\":[{}],\"seasons\":[{}]}},\"warnings\":[\"synthetic rehearsal\"],\"truncated\":null}}",
+            "{{\"v\":1,\"schema\":\"forl.provisional_season_card.v0\",\"universe\":\"Gym\",\"data\":{{{month}\"lane\":\"{LANE}\",\"gate_eligible\":{GATE_ELIGIBLE},\"synthetic\":true,\"months\":{},\"days\":{},\"ceiling\":{headroom},\"comparisons\":[{}],\"seasons\":[{}]}},\"warnings\":[\"synthetic rehearsal\"],\"truncated\":null}}",
             self.seeds.len(),
             self.days,
             comparisons.join(","),
@@ -429,8 +463,45 @@ impl Study {
 
 /// Play one season again from what the card says about it.
 pub fn replay(m: &Materials, seed: u64, cast: &str, days: usize) -> Result<Played, String> {
+    replay_of(m, Kind::Plain, seed, cast, days)
+}
+
+/// The same for a month of either kind.
+pub fn replay_of(m: &Materials, kind: Kind, seed: u64, cast: &str, days: usize) -> Result<Played, String> {
     let cast = Cast::ALL.into_iter().find(|one| one.name() == cast).ok_or_else(|| format!("no cast is called {cast}"))?;
-    play(m, seed, cast, &outside(&Luck::Addressed(seed), days), days)
+    play(m, seed, cast, &outside_of(kind, &Luck::Addressed(seed), days), days)
+}
+
+/// The first month on which the rule's patience is tried. The card plays the months from 1 on.
+pub const TRIED_FROM: u64 = 1001;
+
+/// How the rule did with one patience, over the months that it was tried on.
+pub struct Tried {
+    pub patience: Patience,
+    /// Cents a month, and how much of the way from idling up to the ceiling that is.
+    pub earned: f64,
+    pub share: f64,
+}
+
+/// Every patience on the same weekly months, the best one first. An error is a season that stopped or a month without a ceiling: then no
+/// setting may be chosen, because the others would have been compared on other months.
+pub fn rules(m: &Materials, seeds: u64, days: usize, workers: usize) -> Result<Vec<Tried>, String> {
+    let seeds: Vec<_> = (TRIED_FROM..TRIED_FROM + seeds).collect();
+    let settings = Patience::all();
+    let months = each(&seeds, workers, |&seed| -> Result<Vec<f64>, String> {
+        let month = outside_of(Kind::Weekly, &Luck::Addressed(seed), days);
+        let casts = std::iter::once(Cast::Idle).chain(settings.iter().map(|&patience| Cast::Waits(patience)));
+        let mut row = casts.map(|cast| Ok(cents(play(m, seed, cast, &month, days)?.earned))).collect::<Result<Vec<_>, String>>()?;
+        row.push(cents(ceiling::ceiling_of(m, seed, &month, days)?));
+        Ok(row)
+    });
+    let months = months.into_iter().collect::<Result<Vec<_>, _>>()?;
+    let mean = |k: usize| paired::mean(months.iter().map(|row| row[k]));
+    let (idle, most) = (mean(0), mean(settings.len() + 1));
+    let tried = |(k, patience)| Tried { patience, earned: mean(1 + k), share: (mean(1 + k) - idle) / (most - idle) };
+    let mut tried: Vec<_> = settings.iter().copied().enumerate().map(tried).collect();
+    tried.sort_by(|one, other| other.earned.total_cmp(&one.earned));
+    Ok(tried)
 }
 
 #[allow(dead_code, reason = "the tests include this file")]
@@ -438,22 +509,36 @@ fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     let number = |text: &str| text.parse::<u64>().map_err(|_| format!("not a number: {text}"));
     let m = Materials::new();
+    let (args, kind) = match args.split_last() {
+        Some((last, before)) if last == "weekly" => (before, Kind::Weekly),
+        _ => (&args[..], Kind::Plain),
+    };
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
-        ["replay", seed, cast, days] => println!("{}", replay(&m, number(seed)?, cast, number(days)? as usize)?.season),
+        ["replay", seed, cast, days] => println!("{}", replay_of(&m, kind, number(seed)?, cast, number(days)? as usize)?.season),
+        ["rules", seeds, workers] => {
+            println!("# file rules.csv");
+            println!("ahead_days,least_hundredths_of_a_cent,room_tenths_of_a_day,months,earned_cents,share");
+            for Tried { patience: Patience { ahead, least, room }, earned, share } in rules(&m, number(seeds)?, 30, number(workers)? as usize)? {
+                println!("{ahead},{least},{room},{seeds},{earned:.4},{share:.4}");
+            }
+        }
         [] | ["card" | "all", ..] if args.len() <= 4 => {
-            let usual = [20, 30, std::thread::available_parallelism().map_or(1, usize::from) as u64];
-            let mut given = usual;
-            for (place, text) in given.iter_mut().zip(args.iter().skip(1)) {
+            let months = match args.get(1).map(|text| text.split_once('-').unwrap_or(("1", text))) {
+                Some((first, last)) => number(first)?..=number(last)?,
+                None => 1..=20,
+            };
+            let mut given = [30, std::thread::available_parallelism().map_or(1, usize::from) as u64];
+            for (place, text) in given.iter_mut().zip(args.iter().skip(2)) {
                 *place = number(text)?;
             }
-            let study = Study::run(&m, given[0], given[1] as usize, given[2] as usize);
+            let study = Study::run_of(&m, kind, months, given[0] as usize, given[1] as usize);
             if args.first().is_some_and(|what| what == "all") {
                 print!("# file card.txt\n{}# file seasons.csv\n{}# file card.json\n{}\n", study.card(), study.table(), study.json());
             } else {
                 print!("{}", study.card());
             }
         }
-        _ => return Err("usage: provisional_card [card|all [SEEDS] [DAYS] [WORKERS]] | replay SEED CAST DAYS".into()),
+        _ => return Err("usage: provisional_card [card|all [SEEDS] [DAYS] [WORKERS]] [weekly] | replay SEED CAST DAYS [weekly] | rules SEEDS WORKERS".into()),
     }
     Ok(())
 }

@@ -10,13 +10,13 @@
 #[path = "provisional_money.rs"]
 pub mod money;
 
-use forl_gym_contract::observation_types::{Digest32, Encoder, SimTimeNs};
+use forl_gym_contract::observation_types::{Digest32, Encoder, KnowledgeState, SimTimeNs};
 use forl_gym_contract::{ActorPort, AgentMove, BranchId, WorldRunner};
 use forl_plan::Q;
 use forl_plan::gap::Line;
-use forl_world::provisional::{SeatPort, physical_state};
+use forl_world::provisional::{SeatPort, WakeMessage, physical_state};
 use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, FULL_RATE, HOUR_NS, Landed, Loaded, Materials, Secret, abstain, card, planner};
-use money::desk::{self, Book, Manager, PARTS, Stocks, exact, quoted};
+use money::desk::{self, Book, Manager, PARTS, Stocks, exact, outlook, quoted};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -58,6 +58,21 @@ impl Luck {
     }
 }
 
+/// What the product costs more or less than its price of the day by the day of the week, in the weekly month. The seven add up to nothing, and
+/// four fifths of each is a whole number, like the steps.
+pub const WEEK: [i128; 7] = [0, 510, 635, 280, -280, -635, -510];
+/// In every ten days of the weekly month no barge comes on these.
+pub const NO_BARGE: std::ops::RangeInclusive<usize> = 4..=6;
+
+/// The two made-up months.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    /// Nobody can foresee a price, and a barge comes every day.
+    Plain,
+    /// The price of the product has a weekly shape, and on three days of ten no barge comes. Everybody is told both a week ahead.
+    Weekly,
+}
+
 /// What a month brings from outside.
 pub struct Outside {
     /// The prices of each midnight.
@@ -84,6 +99,28 @@ pub fn outside(luck: &Luck, days: usize) -> Outside {
     at_prices(luck, market(luck, days))
 }
 
+/// A month of either kind. The two have the same cargoes and outages, and the same steps of the prices.
+pub fn outside_of(kind: Kind, luck: &Luck, days: usize) -> Outside {
+    let plain = market(luck, days);
+    if kind == Kind::Plain {
+        return at_prices(luck, plain);
+    }
+    // Nothing is added on the first day and at the close, so whoever only holds stock still earns nothing on average.
+    let week = |day: usize| if day == days { 0 } else { WEEK[day % 7] };
+    let comes = |day: usize| !NO_BARGE.contains(&(day % 10));
+    let price = |walk: Stocks, day: usize| walk[2] + week(day);
+    let market = plain.iter().enumerate().map(|(day, &walk)| [walk[0], walk[1], price(walk, day), walk[3]]).collect();
+    let mut outside = at_prices(luck, market);
+    outside.secret.closed = (0..days).filter(|&day| !comes(day)).map(|day| day as i64).collect();
+    outside.secret.outside.extend(plain.iter().enumerate().map(|(day, &walk)| {
+        let ahead = day..=days.min(day + season::AHEAD);
+        let barges = ahead.clone().filter(|&later| later < days).map(comes).collect();
+        let product = ahead.map(|later| price(walk, later)).collect();
+        (SimTimeNs(day as i64 * DAY_NS), Event::Outlook { day: day as u64, product, barges })
+    }));
+    outside
+}
+
 /// The same month with a price list of the caller's own.
 pub fn at_prices(luck: &Luck, market: Vec<Stocks>) -> Outside {
     let days = market.len() - 1;
@@ -107,6 +144,26 @@ pub fn at_prices(luck: &Luck, market: Vec<Stocks>) -> Outside {
     Outside { market, secret }
 }
 
+/// How the rule waits for a better price, in a month that tells prices ahead.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Patience {
+    /// It waits for a barge that comes within so many days ...
+    pub ahead: usize,
+    /// ... if the product then brings more than today by more than so many hundredths of a cent for a kilogram.
+    pub least: i128,
+    /// It still sells so much that the unit can run for so many tenths of a day.
+    pub room: i128,
+}
+impl Patience {
+    /// Every setting that `provisional_card rules` tries.
+    pub fn all() -> Vec<Self> {
+        let of = |ahead| (0..=8).flat_map(move |steps| [0, 5].map(|room| Self { ahead, least: 130 * steps, room }));
+        (1..=season::AHEAD).flat_map(of).collect()
+    }
+    /// The best of them on the months 1001 to 1100, on which nothing else is ever played.
+    pub const CHOSEN: Self = Self { ahead: 5, least: 260, room: 0 };
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cast {
     /// Never moves.
@@ -119,8 +176,11 @@ pub enum Cast {
     /// is nothing on average. RC-11.2 measures luck by it.
     Holder,
     /// Runs the unit as fast as it goes on every day on which that pays at the prices of the morning, stops it on the others, and sells
-    /// everything at every wake. It looks at nothing else. Whoever does not beat it has gained nothing by planning.
+    /// everything at every wake. It looks at nothing else. In a month that tells prices ahead it also waits, with the patience that served it
+    /// best on other months. Whoever does not beat it has gained nothing by planning.
     Rule,
+    /// The rule with a patience of the caller's own.
+    Waits(Patience),
 }
 impl Cast {
     pub const ALL: [Self; 5] = [Self::Idle, Self::Scripted, Self::Planner, Self::Holder, Self::Rule];
@@ -130,7 +190,7 @@ impl Cast {
             Self::Scripted => "scripted",
             Self::Planner => "planner",
             Self::Holder => "holder",
-            Self::Rule => "rule",
+            Self::Rule | Self::Waits(_) => "rule",
         }
     }
     /// The moves of a seat that needs no memory.
@@ -141,14 +201,48 @@ impl Cast {
             Self::Holder if at.0 == 0 && *seat == planner() => {
                 vec![AgentMove::Decide(card(seat.clone(), at, "set-rate", 0_u64.to_le_bytes().into(), &[]))]
             }
-            Self::Rule if *seat == planner() => {
-                let rate = if quoted(port.message()).is_some_and(|prices| pays(&prices)) { 2 * FULL_RATE } else { 0 };
-                vec![AgentMove::Decide(card(seat.clone(), at, "set-rate", rate.to_le_bytes().into(), &[]))]
-            }
-            Self::Rule => [3, 4].map(|tank| AgentMove::Decide(card(seat.clone(), at, "ship", vec![tank, 4], &[]))).into(),
+            Self::Rule => rule(Patience::CHOSEN, port),
+            Self::Waits(patience) => rule(patience, port),
             _ => vec![abstain(None)],
         }
     }
+}
+
+/// What the rule does at a wake. Where nothing is told ahead, there is nothing to wait for.
+fn rule(patience: Patience, port: &SeatPort) -> Vec<AgentMove> {
+    let (seen, seat, at) = (port.message(), port.message().wake.seat(), port.message().wake.at());
+    let decide = |verb, bytes| AgentMove::Decide(card(seat.clone(), at, verb, bytes, &[]));
+    let told = outlook(seen);
+    // The best price at which a barge takes the product, from today to as far as the rule looks.
+    let best = told.as_ref().and_then(|told| {
+        let days = told.product.iter().zip(&told.barges).take(1 + patience.ahead);
+        days.filter(|(_, comes)| **comes).map(|(price, _)| *price).max()
+    });
+    if *seat == planner() {
+        let prices = quoted(seen).map(|[oil, hydrogen, product, residue]| [oil, hydrogen, best.unwrap_or(product), residue]);
+        let rate = if prices.is_some_and(|prices| pays(&prices)) { 2 * FULL_RATE } else { 0 };
+        return vec![decide("set-rate", rate.to_le_bytes().into())];
+    }
+    let ship = |tank| decide("ship", vec![tank, 4]);
+    let Some(told) = told else { return vec![ship(3), ship(4)] };
+    if told.barges.first() != Some(&true) {
+        return vec![abstain(None)];
+    }
+    if best.is_none_or(|best| best <= told.product[0] + patience.least) {
+        return vec![ship(3), ship(4)];
+    }
+    let book = blind_book();
+    let made = book.most_run * book.table[0].product / PARTS * patience.room / 10;
+    let over = level(seen, 3).unwrap_or(0) - (book.full[2] - made);
+    let lift = (over > 0).then(|| decide("lift", [&[3][..], &(over as u64).to_le_bytes()].concat()));
+    lift.into_iter().chain([ship(4)]).collect()
+}
+
+/// The last reading of a tank, in milligrams.
+fn level(seen: &WakeMessage, tank: u8) -> Option<i128> {
+    let (_, value) = seen.observations.channels().iter().find(|(id, _)| *id == season::channel(tank))?;
+    let KnowledgeState::Known { value, .. } = &value.state else { return None };
+    Some(value.num() / i128::try_from(value.den().get()).ok()? / FG_IN_A_MG)
 }
 
 /// How a season ended.
@@ -217,7 +311,9 @@ pub fn play(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize
 }
 
 pub fn play_with_books(m: &Materials, seed: u64, cast: Cast, outside: &Outside, days: usize) -> Result<(Played, Books), String> {
-    let mut manager = Manager::new(&blind_book(), exact());
+    // Everybody is told which of the two months it is.
+    let book = if outside.secret.tells_ahead() { blind_book().told_ahead() } else { blind_book() };
+    let mut manager = Manager::new(&book, exact());
     play_by(m, seed, cast.name(), outside, days, &mut |ports| {
         if cast == Cast::Planner {
             return manager.turn(ports);

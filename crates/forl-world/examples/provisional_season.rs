@@ -91,6 +91,17 @@ pub fn price_channel(number: u8) -> ChannelId {
     ChannelId::parse(&format!("price-{number}")).unwrap()
 }
 
+/// So many days ahead a month can tell its seats what it will pay for the product and whether a barge comes.
+pub const AHEAD: usize = 7;
+/// Where both seats read the price of the product so many days from today, as far as anybody can know it.
+pub fn product_ahead(days: usize) -> ChannelId {
+    ChannelId::parse(&format!("product-price-ahead-{days}")).unwrap()
+}
+/// Where both seats read how many barges come so many days from today: one or none.
+pub fn barges_ahead(days: usize) -> ChannelId {
+    ChannelId::parse(&format!("barges-ahead-{days}")).unwrap()
+}
+
 /// Atoms (nmol) of every element, and ash (µg) in the last place.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Elements(pub Vec<i128>);
@@ -145,6 +156,10 @@ pub struct Knob {
 pub const CARGOES: i64 = 9;
 pub const USUAL_OIL: i64 = 3 * 24 * FULL_RATE as i64;
 
+/// The least and the most oil and hydrogen (umol) that a ship brings.
+pub const OIL_LOTS: [i64; 2] = [5_000_000, USUAL_OIL];
+pub const HYDROGEN_LOTS: [i64; 2] = [20_000_000, USUAL_OIL * 15 / 4];
+
 /// Every hidden number: the opening stocks, two of them in tanks without a gauge, the unit's yields and heat, and each cargo.
 /// The ranges keep both product tanks filled, so that a quarter of one can always be shipped.
 pub fn knobs() -> Vec<Knob> {
@@ -162,8 +177,8 @@ pub fn knobs() -> Vec<Knob> {
         knob("unit/heat-j-per-hour".into(), 10_000_000, (10_000_000, 40_000_000), false),
     ];
     for k in 1..=CARGOES {
-        knobs.push(knob(format!("cargo-{k}/oil-umol"), USUAL_OIL, (5_000_000, USUAL_OIL), true));
-        knobs.push(knob(format!("cargo-{k}/hydrogen-umol"), USUAL_OIL * 15 / 4, (20_000_000, USUAL_OIL * 15 / 4), true));
+        knobs.push(knob(format!("cargo-{k}/oil-umol"), USUAL_OIL, OIL_LOTS.into(), true));
+        knobs.push(knob(format!("cargo-{k}/hydrogen-umol"), USUAL_OIL * 15 / 4, HYDROGEN_LOTS.into(), true));
         knobs.push(knob(format!("cargo-{k}/delay-minutes"), 0, (0, 600), true));
     }
     knobs
@@ -216,7 +231,7 @@ pub struct Secret {
     pub hidden: Vec<i64>,
     pub gauges: Gauges,
     pub leak: Option<Leak>,
-    /// Days on which no barge comes, so that no lift leaves.
+    /// Days on which no barge comes, so that nothing leaves tanks 3 and 4.
     pub closed: Vec<i64>,
     /// Outages and prices, which the usual month has none of, and cargoes beside the nine. An outage begins on a full hour.
     pub outside: Vec<(SimTimeNs, Event)>,
@@ -232,6 +247,10 @@ impl Secret {
     }
     fn place(name: &str) -> usize {
         knobs().iter().position(|knob| knob.name == name).expect("a knob of this season")
+    }
+    /// Whether the seats are told in the morning what the days to come bring.
+    pub fn tells_ahead(&self) -> bool {
+        self.outside.iter().any(|(_, event)| matches!(event, Event::Outlook { .. }))
     }
     #[allow(dead_code, reason = "the planner's tests use it")]
     pub fn with(mut self, name: &str, value: i64) -> Self {
@@ -353,6 +372,9 @@ impl<'a> Control<'a> {
         self.rate = rate;
         Ok(OperationalEffect::Observation(self.identity()))
     }
+    fn no_barge(&self, state: &OperationalState<'a>) -> bool {
+        self.closed.contains(&(state.now().0 / DAY_NS))
+    }
     /// Whether the tank held anything is for the gauge to tell, not for the answer, as with a lift.
     fn ship(
         &mut self,
@@ -361,7 +383,7 @@ impl<'a> Control<'a> {
         quarters: u8,
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
         let stock = state.farm().tank(&tank(number)).map(|tank| tank.mass_fg()).unwrap_or_default();
-        if !(3..=4).contains(&number) || !(1..=4).contains(&quarters) || (stock == 0 && self.tells_empty) {
+        if !(3..=4).contains(&number) || !(1..=4).contains(&quarters) || self.no_barge(state) || (stock == 0 && self.tells_empty) {
             return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
         }
         if stock == 0 {
@@ -377,7 +399,7 @@ impl<'a> Control<'a> {
         number: u8,
         milligrams: u64,
     ) -> Result<OperationalEffect, MoveFailure<DriverError>> {
-        if !(3..=4).contains(&number) || self.closed.contains(&(state.now().0 / DAY_NS)) {
+        if !(3..=4).contains(&number) || self.no_barge(state) {
             return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
         }
         let stock = mass(state, number);
@@ -536,6 +558,9 @@ pub enum Event {
     /// The prices of a day, in the order oil, hydrogen, product, residue.
     #[allow(dead_code, reason = "the casts use it")]
     Quote { day: u64, prices: [i128; 4] },
+    /// What everybody is told in the morning about the days to come, today first: the price of the product, and whether a barge comes.
+    #[allow(dead_code, reason = "the casts use it")]
+    Outlook { day: u64, product: Vec<i128>, barges: Vec<bool> },
 }
 impl Event {
     fn digest_into(&self, out: &mut Encoder) {
@@ -556,6 +581,12 @@ impl Event {
                 out.field(&[3]);
                 out.field(&day.to_le_bytes());
                 prices.iter().for_each(|price| out.field(&price.to_le_bytes()));
+            }
+            Self::Outlook { day, product, barges } => {
+                out.field(&[4]);
+                out.field(&day.to_le_bytes());
+                product.iter().for_each(|price| out.field(&price.to_le_bytes()));
+                barges.iter().for_each(|comes| out.field(&[u8::from(*comes)]));
             }
         }
     }
@@ -701,6 +732,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             (_, DecisionRefusal::AccessDenied) => "another role decides this".to_owned(),
             (Action::Rate(_), _) => format!("the unit runs at {} umol of oil an hour at most", 2 * FULL_RATE),
             (Action::Lift { .. }, _) => "a lift takes from tank 3 or 4, on a day with a barge".to_owned(),
+            (Action::Ship { tank: 3..=4, quarters: 1..=4 }, _) => "a ship takes from tank 3 or 4, on a day with a barge".to_owned(),
             (Action::Ship { .. }, _) => "a ship takes one to four quarters of tank 3 or 4".to_owned(),
             _ => "the plant refuses this".to_owned(),
         };
@@ -757,13 +789,13 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                 Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() })
             }
             Event::Quote { day, prices } => {
-                let axis = TimeAxis::Sim(timeline.world().clone());
-                let stamp = QuadTemporalStamp::new(axis, (now, now), Some(now), now, now, None).unwrap();
-                for (number, price) in (1..).zip(prices) {
-                    let key = ObservationKey { sample: *day, revision: 0 };
-                    let record = ObservationRecord::new(price_channel(number), key, stamp.clone(), Rational::from_int(*price), false);
-                    timeline.queue_observation(record).expect("one price for each day");
-                }
+                tell(timeline, now, *day, (1..).zip(prices).map(|(number, price)| (price_channel(number), *price)));
+                Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() })
+            }
+            Event::Outlook { day, product, barges } => {
+                let product = product.iter().enumerate().map(|(days, price)| (product_ahead(days), *price));
+                let barges = barges.iter().enumerate().map(|(days, comes)| (barges_ahead(days), i128::from(*comes)));
+                tell(timeline, now, *day, product.chain(barges));
                 Ok(EventOutcome { effect: OperationalEffect::Observation(event.digest()), generated: Vec::new() })
             }
             Event::Cargo { oil_umol, hydrogen_umol } => {
@@ -846,6 +878,17 @@ pub fn set_point(rate: u64) -> BoundedAction {
 
 fn lab() -> ChannelId {
     ChannelId::parse("tank-1-lab").unwrap()
+}
+
+/// Tell whole numbers at once, each on its channel, as the news of a day.
+fn tell(timeline: &mut ObservationTimeline, now: SimTimeNs, day: u64, news: impl Iterator<Item = (ChannelId, i128)>) {
+    let axis = TimeAxis::Sim(timeline.world().clone());
+    let stamp = QuadTemporalStamp::new(axis, (now, now), Some(now), now, now, None).unwrap();
+    for (channel, number) in news {
+        let key = ObservationKey { sample: day, revision: 0 };
+        let record = ObservationRecord::new(channel, key, stamp.clone(), Rational::from_int(number), false);
+        timeline.queue_observation(record).expect("one number for each day");
+    }
 }
 
 /// The oil that tank 1 opens with.
@@ -963,6 +1006,13 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
             freshness: FreshnessPolicy::Unlimited,
         }));
     }
+    if secret.tells_ahead() {
+        channels.extend((0..=AHEAD).flat_map(|days| [product_ahead(days), barges_ahead(days)]).map(|channel| ChannelDefinition {
+            channel,
+            access: readers(&[planner(), scheduler()]),
+            freshness: FreshnessPolicy::Unlimited,
+        }));
+    }
     let seat = |seat, role: &str, max_moves_per_wake, routine, on_request| SeatPlan {
         seat,
         role: role.into(),
@@ -990,6 +1040,7 @@ pub fn opening_of<'a>(m: &'a Materials, id: &SeasonId, secret: &Secret) -> Optio
     events.extend(secret.outside.iter().map(|(at, event)| {
         let name = match event {
             Event::Quote { .. } => "quote",
+            Event::Outlook { .. } => "outlook",
             Event::Cargo { .. } => "cargo",
             _ => "outage",
         };

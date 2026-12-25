@@ -3112,6 +3112,9 @@ One made-up month of a small refinery runs behind the gym contract of BD-140. Pl
 - **Five casts on the same luck, and a card (RC-11).** One command plays 20 months with an idle, a scripted, a planning and a holding cast and with one simple
   rule, and says who did best and why. Over 400 months the planner is ahead of the holder by 173 cents a month, 166 to 179, once the luck of holding stock is
   out. It is not shown to beat the rule, which runs flat out on days when that pays and sells everything: -0.42 cents, -0.98 to 0.15 (RC-11.3).
+- **A month in which planning pays (RC-11.4).** `weekly` as the last word plays a month whose product price has a weekly shape and in which no barge comes on 3
+  days of 10. Both are told a week ahead. The bar is the best of 126 settings of a rule that waits for a better day. Over 400 fresh months the planner beats it
+  by 3.70 cents a month, 3.12 to 4.27, which is 1.6% of what the rule earns. For that it had to learn to sell at noon and to expect ships that are late.
 - **A proved ceiling for every month (RC-31).** No season of 2,000 exceeds it. The planner earned 76% of what idling left to earn, and the rule as much.
 - **Any program can play the month (RC-13.4, first half).** `provisional_play` writes the readings of each wake as a line of JSON and reads commands. A seat that does not
   answer in time abstains, and the plant runs on. The commands of a season play it again to the same digest. A 20-line player in Python earned 56 cents in month 7, where the

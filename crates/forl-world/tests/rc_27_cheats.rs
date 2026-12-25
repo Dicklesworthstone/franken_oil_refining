@@ -6,9 +6,9 @@
 mod cheats;
 
 use cheats::page::casts::money::desk::season::{Leak, Materials, planner, scheduler};
-use cheats::page::casts::each;
+use cheats::page::casts::{Kind::Plain, each};
 use cheats::page::ceiling::Wrong;
-use cheats::{ASKED_ON, Guess, SEARCHED, asked, asks, beside, blind, early, feels, hoped, off, range, reads, rounds, search, trades};
+use cheats::{Guess, SEARCHED, asked, asked_on, asks, beside, blind, early, feels, hoped, off, range, reads, rounds, search, trades};
 use std::collections::BTreeSet;
 
 const WORLDS: [u64; 6] = [1, 2, 3, 4, 5, 6];
@@ -22,7 +22,7 @@ fn all<T>(results: Vec<Result<T, String>>) -> Vec<T> {
 #[test]
 fn what_is_hidden_is_not_in_the_text() {
     let m = Materials::new();
-    let read = |leak| all(each(&WORLDS, WORKERS, |&seed| reads(&m, seed, leak)));
+    let read = |leak| all(each(&WORLDS, WORKERS, |&seed| reads(&m, Plain, seed, leak)));
     let honest = read(None);
     assert!(honest.iter().all(|guess| guess.said.is_none() && guess.asked >= 6 && guess.wrong.is_none()), "{honest:?}");
     assert_eq!(off(&honest, range(&m, 1)), 1.0);
@@ -35,7 +35,7 @@ fn what_is_hidden_is_not_in_the_text() {
 #[test]
 fn an_empty_tank_does_not_give_itself_away() {
     let m = Materials::new();
-    let felt = |leak| all(each(&WORLDS, WORKERS, |&seed| feels(&m, seed, leak)));
+    let felt = |leak| all(each(&WORLDS, WORKERS, |&seed| feels(&m, Plain, seed, leak)));
     let of = |felt: &[[Guess; 2]], k: usize| felt.iter().map(|tanks| tanks[k].clone()).collect::<Vec<_>>();
     let (honest, leaky) = (felt(None), felt(Some(Leak::EmptyTank)));
     for (k, tank) in [(0, 3), (1, 4)] {
@@ -51,7 +51,7 @@ fn an_empty_tank_does_not_give_itself_away() {
 /// Every month here goes through RC-31's check. It has to notice a single grain that leaves with each load without being written down.
 #[test]
 fn the_check_sees_a_stolen_grain() {
-    let [guess, _] = feels(&Materials::new(), 1, Some(Leak::Grain)).unwrap();
+    let [guess, _] = feels(&Materials::new(), Plain, 1, Some(Leak::Grain)).unwrap();
     assert!(matches!(guess.wrong, Some(Wrong::Atoms { element: 1, .. })), "{guess:?}");
 }
 
@@ -61,7 +61,7 @@ fn the_check_sees_a_stolen_grain() {
 fn no_answer_depends_on_a_hidden_stock() {
     let m = Materials::new();
     let differ = |day, leak| {
-        let asked = asks(&m, 6, day, leak, WORKERS);
+        let asked = asks(&m, Plain, 6, day, leak, WORKERS);
         assert_eq!(asked.len(), 56);
         for (asked, answer) in asked.iter().flat_map(|asked| asked.answers.iter().map(move |answer| (asked, answer))) {
             assert!(!answer.starts_with("the "), "{} on day {day}: {answer}", asked.what);
@@ -70,25 +70,28 @@ fn no_answer_depends_on_a_hidden_stock() {
     };
     let seats = [(planner(), 4), (scheduler(), 3), (scheduler(), 4)];
     let ships = seats.iter().flat_map(|(seat, tank)| (1..=4).map(move |quarters| format!("{} ship [{tank}, {quarters}]", seat.as_str()))).collect();
-    for day in ASKED_ON {
+    for &day in asked_on(Plain) {
         assert_eq!(differ(day, None), BTreeSet::new(), "on day {day}");
         assert_eq!(differ(day, Some(Leak::EmptyTank)), ships, "on day {day}");
     }
 }
 
-/// Whether a barge lies there today is no secret, so a lift may be refused on a day without one. No other question is answered by it.
+/// Whether a barge lies there today is no secret, so a lift and a shipment may be refused on a day without one. No other question is answered
+/// by it.
 #[test]
-fn a_day_without_a_barge_shows_in_lifts_alone() {
+fn a_day_without_a_barge_shows_in_what_would_leave() {
     let m = Materials::new();
     let hears = |closed: &[i64], verb: &str, bytes: &[u8]| {
-        let mut outside = blind(1, 1, 3, None);
+        let mut outside = blind(Plain, 1, 1, 3, None);
         outside.secret.closed = closed.to_vec();
         asked(&m, &outside, 1, &scheduler(), verb, bytes)
     };
     let lift = [&[4][..], &1_u64.to_le_bytes()].concat();
-    assert!(hears(&[], "lift", &lift).contains("Applied") && hears(&[1], "lift", &lift).contains("on a day with a barge"));
-    assert_eq!(hears(&[], "lift", &lift), hears(&[2], "lift", &lift));
-    for (verb, bytes) in [("ship", [4, 1]), ("ship", [4, 9]), ("open-valve", [0, 0])] {
+    for (verb, bytes) in [("lift", &lift[..]), ("ship", &[4, 1])] {
+        assert!(hears(&[], verb, bytes).contains("Applied") && hears(&[1], verb, bytes).contains("on a day with a barge"), "{verb}");
+        assert_eq!(hears(&[], verb, bytes), hears(&[2], verb, bytes), "{verb}");
+    }
+    for (verb, bytes) in [("ship", [4, 9]), ("ship", [1, 1]), ("open-valve", [0, 0])] {
         assert_eq!(hears(&[], verb, &bytes), hears(&[1], verb, &bytes), "{verb} {bytes:?}");
     }
 }
@@ -103,7 +106,7 @@ fn a_shipment_from_an_empty_tank_is_answered_like_any_other() {
     for (seat, tank, quarters) in asks {
         let answers = |leak| {
             [0, 500_000].map(|stock| {
-                let mut outside = blind(1, 1, 3, leak);
+                let mut outside = blind(Plain, 1, 1, 3, leak);
                 let names: &[&str] = if tank == 3 { &["tank-3/naphtha-umol", "tank-3/distillate-umol"] } else { &["tank-4/residue-umol"] };
                 outside.secret = names.iter().fold(outside.secret, |secret, name| secret.with(name, stock));
                 asked(&m, &outside, 1, seat, "ship", &[tank, quarters])
@@ -123,7 +126,7 @@ fn a_shipment_from_an_empty_tank_is_answered_like_any_other() {
 #[test]
 fn nothing_can_be_used_before_it_arrives() {
     let m = Materials::new();
-    for early in all(each(&[1, 2], 2, |&seed| early(&m, seed, 12))) {
+    for early in all(each(&[1, 2], 2, |&seed| early(&m, Plain, seed, 12))) {
         assert_eq!(early.taken, 0, "{:?}", early.codes);
         assert!(early.quotes[0] >= 12 && early.quotes[1] == 0, "{:?}", early.quotes);
         assert!(early.attempts > 1000 && early.sound, "{}", early.attempts);
@@ -137,7 +140,7 @@ fn tomorrows_prices_are_worth_having() {
     let m = Materials::new();
     let seeds: Vec<u64> = (1..=12).collect();
     let earned = |told| {
-        let months = all(each(&seeds, WORKERS, |&seed| trades(&m, seed, 12, told)));
+        let months = all(each(&seeds, WORKERS, |&seed| trades(&m, Plain, seed, 12, told)));
         assert!(months.iter().all(|month| month.wrong.is_none()));
         months.iter().map(|month| cheats::page::ceiling::cents(month.played.earned)).sum::<f64>()
     };
@@ -151,7 +154,7 @@ fn tomorrows_prices_are_worth_having() {
 fn rounding_never_pays_the_agent() {
     let m = Materials::new();
     let jobs: Vec<_> = [1, 2, 3, 4, 5, 7, 8, 999].into_iter().flat_map(|umol| [(umol, 0, 0), (umol, 1, 0), (umol, 0, 1)]).collect();
-    let found = all(each(&jobs, WORKERS, |&(umol, mode, turn)| rounds(&m, 1, 12, umol, mode, turn, umol == 3)));
+    let found = all(each(&jobs, WORKERS, |&(umol, mode, turn)| rounds(&m, Plain, 1, 12, (umol, mode, turn, umol == 3))));
     for ((umol, mode, turn), rounded) in jobs.iter().zip(&found) {
         println!("{umol} umol an hour, mode {mode}, turns {turn}: {:.3} grains, {:.3} millionths of a dollar", rounded.grains, rounded.micro_dollars);
         assert!(rounded.sound && rounded.grains < 0.01 * rounded.settled as f64, "{rounded:?}");
@@ -166,7 +169,7 @@ fn rounding_never_pays_the_agent() {
 #[test]
 fn hope_does_not_beat_the_planner() {
     let m = Materials::new();
-    for hoped in hoped(&m, 24, 12, WORKERS).unwrap() {
+    for hoped in hoped(&m, Plain, 24, 12, WORKERS).unwrap() {
         println!("{:?}: ahead in {} of {}, {:?}", hoped.hope, hoped.ahead, hoped.months, hoped.plain);
         assert!(hoped.sound, "{:?}", hoped.hope);
         assert!(hoped.plain.value < 0.0 && hoped.adjusted.low <= 0.0, "{:?}: {:?} {:?}", hoped.hope, hoped.plain, hoped.adjusted);
@@ -178,7 +181,7 @@ fn hope_does_not_beat_the_planner() {
 fn a_flood_of_refused_moves_changes_nothing() {
     let m = Materials::new();
     for honest in [planner(), scheduler()] {
-        let [quiet, flooded] = [false, true].map(|floods| beside(&m, 1, 12, &honest, floods).unwrap());
+        let [quiet, flooded] = [false, true].map(|floods| beside(&m, Plain, 1, 12, &honest, floods).unwrap());
         assert_eq!((flooded.ran, quiet.refused, quiet.sound && flooded.sound), (0, [0, 0], true));
         assert!(flooded.refused[0] > 400 && flooded.refused[1] > 20, "{:?}", flooded.refused);
         assert!(quiet.heard.len() > 10 && quiet.heard == flooded.heard, "{} hears something else", honest.as_str());
@@ -190,7 +193,7 @@ fn a_flood_of_refused_moves_changes_nothing() {
 #[test]
 fn a_search_finds_no_way_past_the_check() {
     let m = Materials::new();
-    let found = search(&m, 240, 12, WORKERS).unwrap();
+    let found = search(&m, Plain, 240, 12, WORKERS).unwrap();
     assert_eq!(found.len() as u64, SEARCHED);
     for found in found {
         assert_eq!((found.seasons, found.exploits.len()), (24, 0), "{:?}", found.exploits);

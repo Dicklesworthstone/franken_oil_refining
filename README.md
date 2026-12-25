@@ -100,7 +100,7 @@ forks them.
 
 ## Where the project stands
 
-<!-- status:begin blake3:4ac42e560ddab7d23cd6da319072cbc32d1ea9f62f42fe1274c3133b0e9a5b80 -->
+<!-- status:begin blake3:aba21cb4a349538f93c15da5cd7ed40623d7450ac4e3627ddbf00cb5b04651c8 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -128,7 +128,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-01 | Every management domain has typed decisions, a data model and a gate | M1 | designed | 0 of 1 | no gate |
 | GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | slice landed: 100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain | 0 of 2 | 0 of 2 |
 | GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: 300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet | 0 of 3 | 0 of 1 |
-| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where planning is not yet shown to beat one simple rule | 4 of 15 | 0 of 10 |
+| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead | 4 of 15 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
 | GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | gated | 0 of 6 | 0 of 5 |

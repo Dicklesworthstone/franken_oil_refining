@@ -267,6 +267,7 @@ impl Display for Case {
                 Event::Outage { hours } => writeln!(f, "outage {minute} {hours}")?,
                 Event::Quote { day, prices } => writeln!(f, "quote {minute} {day} {} {} {} {}", prices[0], prices[1], prices[2], prices[3])?,
                 Event::Gauge(_) => unreachable!("the gauges read by their own clock"),
+                Event::Outlook { .. } => unreachable!("none of these seasons tells anything ahead"),
             }
         }
         self.moves.iter().try_for_each(|(minute, seat, what)| writeln!(f, "move {minute} {} {what}", seat.as_str()))

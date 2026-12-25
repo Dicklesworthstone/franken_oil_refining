@@ -1590,6 +1590,8 @@ this crate may not depend on a solver. `forl-plan` and `forl-opt` are dev-depend
   the plan does not know them.
 - Oil for which there is no room stays on the ship and is not paid for, and a plan may count on that (`Today::left`). Until RC-11.3 it had to
   take every cargo whole. So when running lost money it ran all the same, to make room: in 39 of 200 months, for 14.6 cents each.
+- Ships come up to ten hours late, and nobody says so. If a cargo is due at a midnight and more than half of it is missing in the gauge, the plan
+  counts on it for this day. On the next midnight only the gauge counts. Until RC-11.4 the plan wrote such a cargo off for a day.
 
 Not done here: fitting the table to readings (BD-147). A table that is wrong stays wrong, so the planner plans again and again.
 
@@ -1631,8 +1633,8 @@ that pays at the prices of the morning, stops it on the others, and sells everyt
   coming lots. It sees both in the tanks.
 - The holder's trades do not depend on prices. At prices that never move it earns exactly nothing, and on a path and its mirror image it
   earns opposite amounts. RC-11.2 needs that to measure luck.
-- The rule is the bar: who does not beat it has gained nothing by planning. **The planner is not shown to beat it.** Over 400 months it is 0.42
-  cents a month behind, in an interval from 0.98 behind to 0.15 ahead, and both earn about 173 (`evidence/RC-11.3/`). The month leaves little to
+- The rule is the bar: who does not beat it has gained nothing by planning. **The planner is not shown to beat it.** Over 400 months it is 0.12
+  cents a month behind, in an interval from 0.39 behind to 0.14 ahead, and both earn about 174 (`evidence/RC-11.4/`). The month leaves little to
   plan: no price can be foreseen, both cuts of the product have one price, a barge comes every day, and the unit can run twice what the ships
   bring. So a high rank here shows that an agent keeps a plant running and sold. It does not show that the agent can plan.
 
@@ -1643,7 +1645,7 @@ Everything on it is made up, and every line ends with `gate_eligible=false`.
 
     cargo run --release --locked -p forl-world --example provisional_card
 
-- `card SEEDS DAYS WORKERS` takes other numbers. `all` in place of `card` also prints a row for each season and the JSON envelope of §41.6,
+- `card SEEDS DAYS WORKERS` takes other numbers, and SEEDS may be a range such as 401-800. `all` in place of `card` also prints a row for each season and the JSON envelope of §41.6,
   without the authority flags, which only the `forl` command may print. `replay SEED CAST DAYS` plays one season again.
 - The number of months is fixed before the run and stands on the card. Adding months until the answer is clear would make luck look like skill.
 - A month in which one cast stopped early counts for none of them, and the card names it.
@@ -1657,6 +1659,34 @@ Everything on it is made up, and every line ends with `gate_eligible=false`.
   planner sells, the holder still has.
 - A season whose books do not add up is left out like one that stopped early, and the card says which rule it broke.
 - Nobody outside the project sees the card before RC-10, RC-11 and RC-27 are closed.
+
+## A month that tells some of it ahead (RC-11.4)
+
+The first month leaves nothing to plan. The weekly month has the same plant, cargoes, outages and price steps, and two things more. The product
+costs up to 6.35 cents a kilogram more or less by the day of the week, and on days 4, 5 and 6 of every ten no barge comes.
+
+    cargo run --release --locked -p forl-world --example provisional_card -- card 200 30 8 weekly
+
+- Both are told every morning, for that day and the seven after it, to both seats on the same channels (`product-price-ahead-0` to `-7` and
+  `barges-ahead-0` to `-7`). A price told is today's price without its part of the week, plus the part of the week of the later day. The daily
+  steps are news to everybody, so what is told is the best guess and no more.
+- The parts of a week add up to nothing, and nothing is added on the first day and at the close. So whoever only holds stock earns to the last
+  digit what the first month brings with the same seed, and that is nothing on average.
+- On a day without a barge neither a lift nor a shipment leaves, and the refusal does not say what the tank holds. Until RC-11.4 a shipment
+  left on such a day.
+- The bar is a rule again, and now it waits: it keeps the product if a barge within so many days brings more by so much. `provisional_card rules
+  SEEDS WORKERS` tries 126 settings on the months from 1001 on, which no card plays.
+  On 100 of them the best looked five days ahead and waited for more than 2.60 cents a kilogram.
+- The planner reads the same channels. `Book::told_ahead` holds what it is told besides, all of it before the month opens. A plan reaches as far
+  as the announcements, seven days, and cuts each day in two halves. A barge takes whatever is in a tank, so 20 g of room in it are enough. A
+  ship brings anything from the least lot to the usual one, so a plan counts on the middle. And whatever runs or leaves half a day earlier
+  counts a hundredth of a cent a kilogram more, so that of two equal days a plan takes the first.
+- So this planner also sells at noon, when the scheduler wakes with gauges on tanks 3 and 4: what the plan sells in the second half of the day,
+  and everything that is there if today's price is above what the plan expects of it from the next midnight on (`Plan::later`, from the prices
+  that prove the plan).
+- Over 400 months that were played for the first time (401 to 800) it beats the rule by 3.70 cents a month, in an interval from 3.12 to 4.27,
+  once the price luck is out. The rule gets 83% of the way from idling to the ceiling, the planner 84% (`evidence/RC-11.4/`).
+- The five dishonest agents of RC-27 and the random search get nothing out of this month either. `rc_27_cheats.sh OUT 24 200 4000 weekly` runs them.
 
 ## The most that anyone could have earned (RC-31)
 

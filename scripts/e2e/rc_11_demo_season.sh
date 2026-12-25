@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # RC-11 end to end: one month, five casts, the same luck.
 #
-#   rc_11_demo_season.sh OUT [SEEDS] [DAYS]                  (RC-11.2)
+#   rc_11_demo_season.sh OUT [SEEDS] [DAYS] [weekly]         (RC-11.2, and with `weekly` RC-11.4's month)
 #   rc_11_demo_season.sh --part casts OUT [SEEDS] [DAYS]     (RC-11.1)
 #
-# Without --part it makes the season card from SEEDS (200) months of DAYS (30) days, all five casts, and writes to OUT/<triple>/: card.txt,
+# Without --part it makes the season card from SEEDS (200) months of DAYS (30) days, all five casts. SEEDS can also say from which month to
+# which, as in 401-800. It writes to OUT/<triple>/: card.txt,
 # seasons.csv (a row for each season) and card.json. Then the planner plays eight of the months again as if it were a sixth cast, and every
 # other cast one. It passes if no season was left out, each repeated season ends in the digest that its row gives, which makes the
 # difference between two identical casts exactly zero, the rows add up to the card, and the holder does not beat the planner.
@@ -18,14 +19,17 @@
 # Exit 0 if it passes, 8 if not.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-usage() { echo "usage: rc_11_demo_season.sh [--part casts] OUT [SEEDS] [DAYS]" >&2; exit 9; }
+usage() { echo "usage: rc_11_demo_season.sh OUT [SEEDS] [DAYS] [weekly] | --part casts OUT [SEEDS] [DAYS]" >&2; exit 9; }
 triple=$(rustc -vV | sed -n 's/^host: //p')
 if [ $# -ge 1 ] && [ "$1" != --part ]; then
-  exec python3 -I - "$1/$triple" "${2:-200}" "${3:-30}" <<'EOF'
+  case ${4:-} in '' | weekly) ;; *) usage ;; esac
+  exec python3 -I - "$1/$triple" "${2:-200}" "${3:-30}" ${4:+"$4"} <<'EOF'
 import csv, json, pathlib, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 
-out, seeds, days = pathlib.Path(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
+out, months, days, month = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4:]
+first, last = map(int, months.split("-") if "-" in months else (1, months))
+seeds = range(first, last + 1)
 out.mkdir(parents=True, exist_ok=True)
 
 
@@ -42,12 +46,12 @@ CARD, = built("provisional_card")
 
 
 def program(*args):
-    return subprocess.run([CARD, *args], stdout=subprocess.PIPE, text=True, check=True).stdout
+    return subprocess.run([CARD, *args, *month], stdout=subprocess.PIPE, text=True, check=True).stdout
 
 
 begin = time.monotonic()
 found = {}
-for line in program("all", str(seeds), days).splitlines():
+for line in program("all", months, days).splitlines():
     if line.startswith("# file "):
         lines = found.setdefault(line.removeprefix("# file "), [])
     else:
@@ -56,12 +60,12 @@ took = time.monotonic() - begin
 for name, lines in found.items():
     (out / name).write_text("\n".join(lines) + "\n")
 print("\n".join(found["card.txt"]))
-print(f"{seeds} months of {days} days, five casts: {took:.0f} s")
+print(f"{len(seeds)} {'weekly ' if month else ''}months of {days} days, five casts: {took:.0f} s")
 
 rows = list(csv.DictReader(found["seasons.csv"]))
 casts = ["idle", "scripted", "planner", "holder", "rule"]
 given = {(row["seed"], row["cast"]): row["season_digest"] for row in rows}
-again = [(str(seed), "planner") for seed in range(1, min(seeds, 8) + 1)] + [("1", cast) for cast in casts if cast != "planner"]
+again = [(str(seed), "planner") for seed in seeds[:8]] + [(str(first), cast) for cast in casts if cast != "planner"]
 with ThreadPoolExecutor(4) as pool:
     digests = list(pool.map(lambda season: program("replay", *season, days).strip(), again))
 data = json.loads("\n".join(found["card.json"]))["data"]
@@ -74,7 +78,7 @@ def adds_up(comparison):
 
 
 checks = {
-    "a row for every seed and cast": [(row["seed"], row["cast"]) for row in rows] == [(str(seed), cast) for seed in range(1, seeds + 1) for cast in casts],
+    "a row for every seed and cast": [(row["seed"], row["cast"]) for row in rows] == [(str(seed), cast) for seed in seeds for cast in casts],
     "no season was left out": not any(row["left_out"] for row in rows),
     "a repeated season ends in the digest of its row": all(digest and digest == given[season] for season, digest in zip(again, digests)),
     "the rows add up to the card": len(data["comparisons"]) == 4 and all(map(adds_up, data["comparisons"])),

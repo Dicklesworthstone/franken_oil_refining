@@ -43,14 +43,18 @@ fn known_two_by_two() {
         most_lifted: [1_000, 1_000],
         prices: vec![[4, 0, 10, 5], [4, 0, 10, 40], [4, 0, 30, 5], [4, 0, 12, 4]],
         cargoes: vec![(1, [60, 0]), (2, [40, 0])],
+        closed: [].into(),
+        look: 5,
+        steps: 1,
+        haste: 0,
     };
     let horizon = book.problem(0, [100, 50, 0, 0]);
     let plan = Plan::checked(&horizon, 0, &exact()(&horizon).unwrap()).unwrap();
     assert_eq!(plan.certificate.upper(), Some(Q::integer(5_316)));
     assert_eq!(plan.days, [
-        Today { run: [0, 100], lift: [0, 0], left: 0 },
-        Today { run: [60, 0], lift: [0, 40], left: 0 },
-        Today { run: [40, 0], lift: [108, 12], left: 0 },
+        Today { run: [0, 100], lift: [0, 0], left: 0, more: [0; 2] },
+        Today { run: [60, 0], lift: [0, 40], left: 0, more: [0; 2] },
+        Today { run: [40, 0], lift: [108, 12], left: 0, more: [0; 2] },
     ]);
 }
 
@@ -73,6 +77,10 @@ fn what_does_not_fit_is_not_bought() {
             most_lifted: [1_000, 1_000],
             prices: oil.map(|price| [price, 0, product, 5]).to_vec(),
             cargoes: vec![(1, [100, 0]), (2, [30, 0])],
+            closed: [].into(),
+            look: 5,
+            steps: 1,
+            haste: 0,
         };
         let horizon = book.problem(0, [150, 50, 0, 0]);
         let plan = Plan::checked(&horizon, 0, &exact()(&horizon).unwrap()).unwrap();

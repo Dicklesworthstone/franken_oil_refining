@@ -7,7 +7,7 @@ mod ceiling;
 
 use ceiling::casts::money::desk::season::{DAY_NS, Elements, Event, FULL_RATE, HOUR_NS, Materials};
 use ceiling::casts::money::desk::season::{abstain, card, half_rate_order, planner, scheduler, weight};
-use ceiling::casts::{Books, Cast, FG_IN_A_MG, FIRST_PRICES, Luck, Outside, Played, at_prices, outside, play_by, play_with_books};
+use ceiling::casts::{Books, Cast, FG_IN_A_MG, FIRST_PRICES, Kind, Luck, Outside, Played, at_prices, outside, play_by, play_with_books};
 use ceiling::{ACTS, Act, BLOCK, Bounded, HYDROGEN, MOST_AN_HOUR, PARTS, PIVOTS, ROUNDED, Wrong, YIELDS};
 use ceiling::{bound, digest, month, problem, shares};
 use forl_clock::{ClockName, SimDurationNs, SimTimeNs};
@@ -459,7 +459,7 @@ fn shares_are_sums_over_sums() {
 /// What the command prints for a month is what the parts of this test give.
 #[test]
 fn a_month_has_its_ceiling_and_its_seasons() {
-    let found = month(&Materials::new(), 2, DAYS);
+    let found = month(&Materials::new(), Kind::Plain, 2, DAYS);
     let season = &seasons()[1];
     let (most, digest) = found.ceiling.unwrap();
     assert_eq!((most, digest), (season.bounded.earned(&season.casts[0].1).unwrap(), season.bounded.multipliers));

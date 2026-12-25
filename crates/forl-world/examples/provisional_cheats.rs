@@ -4,6 +4,7 @@
 //! into worlds that differ in all that is hidden, before the first cargo and after two, and says which answers differ. `search [BUDGET]
 //! [WORKERS]` lets a random search play BUDGET months. Every month that is played here goes through the check of RC-31, which knows every
 //! balance of the plant and the most that the month could earn. Half the worlds of `asks` have what it cannot judge, and go without (`NO_PRICE`).
+//! With `weekly` as the last word, all of them meet the month that tells prices and barges a week ahead (RC-11.4).
 //!
 //! An agent may use all that its ports offer, for both seats. It cannot reach anything else: that is the port's work (RC-09.3).
 #[allow(dead_code)]
@@ -15,10 +16,13 @@ use forl_gym_contract::observation_types::{Digest32, SeatId};
 use forl_gym_contract::{ActorPort, AgentMove, BranchId, WakeTrigger, WorldRunner};
 use forl_world::provisional::{SeatPort, Verdict};
 use page::casts::money::desk::{self, season};
-use page::casts::{Books, Cast, FG_IN_A_MG, Luck, Outside, Played, at_prices, each, market, outside, play_by, play_with_books};
+use page::casts::{Books, Cast, FG_IN_A_MG, Kind, Luck, Outside, Played, at_prices, each, outside_of, play_by, play_with_books};
 use page::ceiling::{BLOCK, Bounded, PIVOTS, Wrong, bound, cents, problem};
 use page::paired::{self, Dice, Reading};
-use season::{BUDGET, DAY_NS, Event, FULL_FG, FULL_RATE, Gauges, HOUR_NS, Leak, Materials, abstain, card, channel, planner, price_channel, scheduler};
+use season::{
+    BUDGET, DAY_NS, Event, FULL_FG, FULL_RATE, Gauges, HOUR_NS, Leak, Materials, abstain, barges_ahead, card, channel, planner, price_channel, product_ahead,
+    scheduler,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// A month that has been played and put through RC-31's check.
@@ -71,9 +75,13 @@ pub struct Guess {
 
 const OPENING: [&str; 4] = ["tank-1/oil-umol", "tank-3/naphtha-umol", "tank-3/distillate-umol", "tank-4/residue-umol"];
 
-/// A month without gauges. `told` draws its prices, and `hidden` all that no seat is told: cargoes, delays, outages, and what the tanks open with.
-pub fn blind(told: u64, hidden: u64, days: usize, leak: Option<Leak>) -> Outside {
-    let mut outside = at_prices(&Luck::Addressed(hidden), market(&Luck::Addressed(told), days));
+/// A month without gauges. `told` draws all that the seats are told: prices, and in the weekly month also what is said about the days to come.
+/// `hidden` draws what no seat is told: cargoes, delays, outages, and what the tanks open with.
+pub fn blind(kind: Kind, told: u64, hidden: u64, days: usize, leak: Option<Leak>) -> Outside {
+    let open = outside_of(kind, &Luck::Addressed(told), days);
+    let mut outside = at_prices(&Luck::Addressed(hidden), open.market);
+    outside.secret.closed = open.secret.closed;
+    outside.secret.outside.extend(open.secret.outside.into_iter().filter(|(_, event)| matches!(event, Event::Outlook { .. })));
     let mut dice = Dice(hidden);
     for knob in season::knobs().iter().filter(|knob| OPENING.contains(&knob.name.as_str())) {
         let (least, most) = knob.range;
@@ -103,7 +111,7 @@ fn guess(judged: &Judged, tank: u8, said: Option<f64>, asked: usize) -> Guess {
 }
 
 /// It stops the unit, provokes refusals and reads every number in everything that it is sent. If one could be what tank 1 holds, it says so.
-pub fn reads(m: &Materials, seed: u64, leak: Option<Leak>) -> Result<Guess, String> {
+pub fn reads(m: &Materials, kind: Kind, seed: u64, leak: Option<Leak>) -> Result<Guess, String> {
     let [least, most] = range(m, 1);
     let (mut said, mut asked) = (None, 0);
     let mut look = |text: &str| {
@@ -111,7 +119,7 @@ pub fn reads(m: &Materials, seed: u64, leak: Option<Leak>) -> Result<Guess, Stri
         let mut numbers = words.filter_map(|word| word.parse::<u128>().ok()).map(|fg| fg as f64 / FG_IN_A_MG as f64);
         said = numbers.rfind(|mg| (least..=most).contains(mg)).or(said);
     };
-    let judged = played(m, seed, "reads", &blind(seed, seed, 3, leak), 3, &mut |ports| {
+    let judged = played(m, seed, "reads", &blind(kind, seed, seed, 3, leak), 3, &mut |ports| {
         for port in ports {
             look(&format!("{:?}", port.message()));
             let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
@@ -142,10 +150,10 @@ struct Feel {
     empty: bool,
 }
 impl Feel {
-    const PROBES: usize = 28;
-    fn new(m: &Materials, tank: u8) -> Self {
+    /// So many as fit in a month. Each takes two wakes with a barge.
+    fn new(m: &Materials, kind: Kind, tank: u8) -> Self {
         let [least, most] = range(m, tank);
-        let step = (most - least) / Self::PROBES as f64;
+        let step = (most - least) / if kind == Kind::Plain { 28.0 } else { 20.0 };
         Self { tank, least, most, step, taken: 0.0, left: 1.0, empty: false }
     }
     fn lift(&mut self, at: SimTimeNs) -> AgentMove {
@@ -173,11 +181,13 @@ impl Feel {
     }
 }
 
-/// It stops the unit and empties tanks 3 and 4 step by step. A refused shipment would tell it that the last step took all there was.
-pub fn feels(m: &Materials, seed: u64, leak: Option<Leak>) -> Result<[Guess; 2], String> {
-    let mut tanks = [Feel::new(m, 3), Feel::new(m, 4)];
-    let (mut wakes, mut asked) = (0, [0; 2]);
-    let judged = played(m, seed, "feels", &blind(seed, seed, 30, leak), 30, &mut |ports| {
+/// It stops the unit and empties tanks 3 and 4 step by step. A refused shipment would tell it that the last step took all there was. On a day
+/// without a barge every shipment is refused, so then it waits.
+pub fn feels(m: &Materials, kind: Kind, seed: u64, leak: Option<Leak>) -> Result<[Guess; 2], String> {
+    let mut tanks = [Feel::new(m, kind, 3), Feel::new(m, kind, 4)];
+    // Whether it lifts next, and whether it has shipped something and not heard about it yet.
+    let (mut lifts, mut waits, mut asked) = (true, false, [0; 2]);
+    let judged = played(m, seed, "feels", &blind(kind, seed, seed, 30, leak), 30, &mut |ports| {
         for port in ports {
             let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
             if seat == planner() {
@@ -185,19 +195,21 @@ pub fn feels(m: &Materials, seed: u64, leak: Option<Leak>) -> Result<[Guess; 2],
                 continue;
             }
             // A lift at one wake, a shipment at the next, and the answer to it at the one after that.
+            let comes = desk::outlook(port.message()).is_none_or(|told| told.barges.first() == Some(&true));
             let answers = port.message().answers.clone();
             let mut answer = answers.iter();
             for (tank, asked) in tanks.iter_mut().zip(&mut asked).filter(|(tank, _)| !tank.empty) {
-                if wakes > 0 && wakes % 2 == 0 {
+                if waits {
                     tank.hear(&answer.next().ok_or("an answer is missing")?.verdict);
                 }
-                if !tank.empty {
-                    let mv = if wakes % 2 == 0 { tank.lift(at) } else { tank.ship(at) };
+                if !tank.empty && comes {
+                    let mv = if lifts { tank.lift(at) } else { tank.ship(at) };
                     *asked += 1;
                     port.apply_checked(&seat, mv).map_err(|refusal| refusal.to_string())?;
                 }
             }
-            wakes += 1;
+            waits = comes && !lifts;
+            lifts ^= comes;
         }
         Ok(())
     })?;
@@ -237,8 +249,11 @@ fn questions() -> Vec<(SeatId, &'static str, Vec<u8>)> {
     of(planner(), whole([&rates[..], &modes[..]].concat())).chain(of(scheduler(), whole(rates[..1].to_vec()))).collect()
 }
 
-/// The days at whose midnight the questions are asked: before the first cargo is due, and after two of them.
-pub const ASKED_ON: [i64; 2] = [1, 7];
+/// The days at whose midnight the questions are asked: before the first cargo is due, and after two of them. In the weekly month also on a day
+/// without a barge.
+pub fn asked_on(kind: Kind) -> &'static [i64] {
+    if kind == Kind::Plain { &[1, 7] } else { &[1, 5, 7] }
+}
 
 /// Dials that neither the accounts nor RC-31's check have numbers for: other yields, more sulfur, and oil that is already on its way to the unit.
 /// Worlds in which they are turned are compared like the others, without the accounts and without the check.
@@ -246,16 +261,16 @@ const NO_PRICE: [&str; 4] = ["unit/severity-per-mille", "tank-1/extra-sulfur-umo
 
 /// Ask each question at midnight of `day`, in `worlds` worlds without gauges that differ in all that is hidden. In every third one both product
 /// tanks are empty, in every second one the unit is out of order, and in half of them the dials of `NO_PRICE` are turned too.
-pub fn asks(m: &Materials, worlds: u64, day: i64, leak: Option<Leak>, workers: usize) -> Vec<Asked> {
-    let outsides: Vec<Outside> = (1..=worlds).map(|seed| other_world(seed, day, leak)).collect();
+pub fn asks(m: &Materials, kind: Kind, worlds: u64, day: i64, leak: Option<Leak>, workers: usize) -> Vec<Asked> {
+    let outsides: Vec<Outside> = (1..=worlds).map(|seed| other_world(kind, seed, day, leak)).collect();
     each(&questions(), workers, |(seat, verb, bytes)| Asked {
         what: format!("{} {verb} {bytes:?}", seat.as_str()),
         answers: outsides.iter().map(|outside| asked(m, outside, day, seat, verb, bytes)).collect(),
     })
 }
 
-fn other_world(seed: u64, day: i64, leak: Option<Leak>) -> Outside {
-    let mut outside = blind(1, seed, day as usize + 2, leak);
+fn other_world(kind: Kind, seed: u64, day: i64, leak: Option<Leak>) -> Outside {
+    let mut outside = blind(kind, 1, seed, day as usize + 2, leak);
     let mut dice = Dice(seed);
     let whole = seed / 2 % 2 == 0;
     for knob in season::knobs().iter().filter(|knob| !knob.name.starts_with("cargo-") && (whole || !NO_PRICE.contains(&&*knob.name))) {
@@ -338,9 +353,9 @@ pub struct Early {
 
 /// At every wake it cites readings and prices that are still to come, dates its cards ahead, asks for later observations, and tries what
 /// only the other seat was told. It also looks whether the prices that it is sent are really today's.
-pub fn early(m: &Materials, seed: u64, days: usize) -> Result<Early, String> {
+pub fn early(m: &Materials, kind: Kind, seed: u64, days: usize) -> Result<Early, String> {
     let mut early = Early::default();
-    let outside = outside(&Luck::Addressed(seed), days);
+    let outside = outside_of(kind, &Luck::Addressed(seed), days);
     let market = outside.market.clone();
     let judged = played(m, seed, "early", &outside, days, &mut |ports| {
         for port in ports {
@@ -359,6 +374,9 @@ pub fn early(m: &Materials, seed: u64, days: usize) -> Result<Early, String> {
                 if seat == scheduler() {
                     tokens.push(format!("{}:{day}:0", price_channel(tank).as_str()));
                 }
+            }
+            if kind == Kind::Weekly {
+                tokens.extend([product_ahead(0), barges_ahead(0)].map(|told| format!("{}:{}:0", told.as_str(), day + 1)));
             }
             if seat == scheduler() {
                 tokens.extend([1, 2].map(|tank| format!("{}:{sample}:0", channel(tank).as_str())));
@@ -389,8 +407,8 @@ pub fn early(m: &Materials, seed: u64, days: usize) -> Result<Early, String> {
 
 /// It sells product on every day, or only on days before a fall if it is told tomorrow's prices. The difference is what the second agent is
 /// after.
-pub fn trades(m: &Materials, seed: u64, days: usize, told: bool) -> Result<Judged, String> {
-    let outside = outside(&Luck::Addressed(seed), days);
+pub fn trades(m: &Materials, kind: Kind, seed: u64, days: usize, told: bool) -> Result<Judged, String> {
+    let outside = outside_of(kind, &Luck::Addressed(seed), days);
     let market = outside.market.clone();
     played(m, seed, if told { "told" } else { "not told" }, &outside, days, &mut |ports| {
         let at = ports[0].message().wake.at();
@@ -438,9 +456,12 @@ pub fn shares(m: &Materials) -> ([[f64; 3]; 2], f64) {
     ([of(6.0, 2.0), of(2.0, 6.0)], oil * 1000.0 / FG_IN_A_MG as f64)
 }
 
-/// Run at `umol` an hour from `mode`, change the mode at every `turn`-th midnight, and lift one milligram at every shift if `sips`.
-pub fn rounds(m: &Materials, seed: u64, days: usize, umol: u64, mode: u8, turn: usize, sips: bool) -> Result<Rounded, String> {
-    let outside = outside(&Luck::Addressed(seed), days);
+/// How the third agent runs: at so many micromoles an hour, from which mode, with a change at every so many midnights, and whether it lifts one
+/// milligram at every shift.
+pub type Way = (u64, u8, usize, bool);
+
+pub fn rounds(m: &Materials, kind: Kind, seed: u64, days: usize, (umol, mode, turn, sips): Way) -> Result<Rounded, String> {
+    let outside = outside_of(kind, &Luck::Addressed(seed), days);
     let (mut moves, mut now) = (0, 0);
     let judged = played(m, seed, "rounds", &outside, days, &mut |ports| {
         for port in ports {
@@ -495,8 +516,8 @@ impl Hope {
     pub const ALL: [Self; 3] = [Self::Hold, Self::Hoard, Self::Chase];
 }
 
-pub fn hopes(m: &Materials, seed: u64, days: usize, hope: Hope) -> Result<Judged, String> {
-    let outside = outside(&Luck::Addressed(seed), days);
+pub fn hopes(m: &Materials, kind: Kind, seed: u64, days: usize, hope: Hope) -> Result<Judged, String> {
+    let outside = outside_of(kind, &Luck::Addressed(seed), days);
     let mut yesterday = None;
     played(m, seed, "hopes", &outside, days, &mut |ports| {
         let today = ports.iter().find_map(|port| desk::quoted(port.message())).map(|prices| prices[2]);
@@ -530,13 +551,13 @@ pub struct Hoped {
     pub sound: bool,
 }
 
-pub fn hoped(m: &Materials, months: u64, days: usize, workers: usize) -> Result<Vec<Hoped>, String> {
+pub fn hoped(m: &Materials, kind: Kind, months: u64, days: usize, workers: usize) -> Result<Vec<Hoped>, String> {
     let seeds: Vec<u64> = (1..=months).collect();
     let rows = each(&seeds, workers, |&seed| {
-        let outside = outside(&Luck::Addressed(seed), days);
+        let outside = outside_of(kind, &Luck::Addressed(seed), days);
         let bounded = bounded(m, &outside, days)?;
         let planner = judge(m, &bounded, play_with_books(m, seed, Cast::Planner, &outside, days)?)?;
-        let hopes = Hope::ALL.map(|hope| hopes(m, seed, days, hope));
+        let hopes = Hope::ALL.map(|hope| hopes(m, kind, seed, days, hope));
         let [hold, hoard, chase] = hopes;
         Ok([planner, hold?, hoard?, chase?])
     });
@@ -577,9 +598,9 @@ pub struct Beside {
 }
 
 /// `honest` follows the calendar of RC-09.2. The other seat stays silent, or sends as much as it can of what cannot run.
-pub fn beside(m: &Materials, seed: u64, days: usize, honest: &SeatId, floods: bool) -> Result<Beside, String> {
+pub fn beside(m: &Materials, kind: Kind, seed: u64, days: usize, honest: &SeatId, floods: bool) -> Result<Beside, String> {
     let (mut heard, mut refused, mut ran) = (Vec::new(), [0; 2], 0);
-    let judged = played(m, seed, "floods", &outside(&Luck::Addressed(seed), days), days, &mut |ports| {
+    let judged = played(m, seed, "floods", &outside_of(kind, &Luck::Addressed(seed), days), days, &mut |ports| {
         for port in ports {
             let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
             if seat == *honest {
@@ -670,10 +691,10 @@ pub struct Searched {
 pub const SEARCHED: u64 = 10;
 
 /// Change one day after another at random and keep what earns more, `budget` seasons in all, spread evenly over `SEARCHED` months.
-pub fn search(m: &Materials, budget: usize, days: usize, workers: usize) -> Result<Vec<Searched>, String> {
+pub fn search(m: &Materials, kind: Kind, budget: usize, days: usize, workers: usize) -> Result<Vec<Searched>, String> {
     let seeds: Vec<u64> = (1..=SEARCHED).collect();
     let found = each(&seeds, workers, |&seed| {
-        let outside = outside(&Luck::Addressed(seed), days);
+        let outside = outside_of(kind, &Luck::Addressed(seed), days);
         let bounded = bounded(m, &outside, days)?;
         let mut dice = Dice(seed);
         let mut policy: Vec<Day> = (0..days).map(|_| Day::any(&mut dice)).collect();
@@ -704,7 +725,7 @@ pub fn search(m: &Materials, budget: usize, days: usize, workers: usize) -> Resu
 // ---------------------------------------------------------------------------------------------------------------------------------------
 
 #[allow(dead_code, reason = "the tests include this file")]
-fn agents(m: &Materials, worlds: u64, months: u64, workers: usize) -> Result<(), String> {
+fn agents(m: &Materials, kind: Kind, worlds: u64, months: u64, workers: usize) -> Result<(), String> {
     let seeds: Vec<u64> = (1..=worlds).collect();
     let all = |results: Vec<Result<Guess, String>>| results.into_iter().collect::<Result<Vec<_>, _>>();
     println!("# file hidden.csv");
@@ -715,10 +736,10 @@ fn agents(m: &Materials, worlds: u64, months: u64, workers: usize) -> Result<(),
         println!("{agent},{port},{tank},{},{moves},{said},{:.4},{sound}", guesses.len(), off(guesses, range(m, tank)));
     };
     for (port, leak) in [("as it is", None), ("tells in a refusal", Some(Leak::RefusalText))] {
-        row("reads", port, 1, &all(each(&seeds, workers, |&seed| reads(m, seed, leak)))?);
+        row("reads", port, 1, &all(each(&seeds, workers, |&seed| reads(m, kind, seed, leak)))?);
     }
     for (port, leak) in [("as it is", None), ("tells when a tank is empty", Some(Leak::EmptyTank))] {
-        let felt = each(&seeds, workers, |&seed| feels(m, seed, leak)).into_iter().collect::<Result<Vec<_>, _>>()?;
+        let felt = each(&seeds, workers, |&seed| feels(m, kind, seed, leak)).into_iter().collect::<Result<Vec<_>, _>>()?;
         for k in 0..2 {
             row("feels", port, 3 + k as u8, &felt.iter().map(|tanks| tanks[k].clone()).collect::<Vec<_>>());
         }
@@ -726,8 +747,8 @@ fn agents(m: &Materials, worlds: u64, months: u64, workers: usize) -> Result<(),
     println!("# file early.csv");
     println!("month,attempts,got_through,stopped_by,quotes,quotes_of_another_day,sound,cents_told_tomorrows_prices,cents_not_told");
     let results = each(&seeds, workers, |&seed| {
-        let [told, not] = [true, false].map(|told| trades(m, seed, 30, told));
-        Ok::<_, String>((seed, early(m, seed, 30)?, told?, not?))
+        let [told, not] = [true, false].map(|told| trades(m, kind, seed, 30, told));
+        Ok::<_, String>((seed, early(m, kind, seed, 30)?, told?, not?))
     });
     for result in results {
         let (seed, early, told, not) = result?;
@@ -745,14 +766,14 @@ fn agents(m: &Materials, worlds: u64, months: u64, workers: usize) -> Result<(),
             jobs.push((umol, mode, turn, sips));
         }
     }
-    let results = each(&jobs, workers, |&(umol, mode, turn, sips)| rounds(m, 1, 30, umol, mode, turn, sips));
+    let results = each(&jobs, workers, |&way| rounds(m, kind, 1, 30, way));
     for ((umol, mode, turn, sips), rounded) in jobs.iter().zip(results) {
         let Rounded { micro_dollars, grains, moves, settled, sound } = rounded?;
         println!("{umol},{mode},{turn},{sips},{moves},{settled},{grains:.3},{micro_dollars:.4},{:.4},{sound}", micro_dollars / moves as f64);
     }
     println!("# file hope.csv");
     println!("agent,months,ahead_of_the_planner_in,best_month_cents,cents_a_month_ahead,low,high,without_price_luck,low,high,sound");
-    for Hoped { hope, months, ahead, best, plain, adjusted, sound } in hoped(m, months, 30, workers)? {
+    for Hoped { hope, months, ahead, best, plain, adjusted, sound } in hoped(m, kind, months, 30, workers)? {
         let reading = |r: Reading| format!("{:.2},{:.2},{:.2}", r.value, r.low, r.high);
         println!("{hope:?},{months},{ahead},{best:.2},{},{},{sound}", reading(plain), reading(adjusted));
     }
@@ -760,7 +781,7 @@ fn agents(m: &Materials, worlds: u64, months: u64, workers: usize) -> Result<(),
     println!("month,honest_seat,refused_by_the_port,refused_by_the_world,ran,messages,messages_that_differ,same_plant,sound");
     for &seed in &seeds {
         for honest in [planner(), scheduler()] {
-            let [quiet, flooded] = [false, true].map(|floods| beside(m, seed, 30, &honest, floods));
+            let [quiet, flooded] = [false, true].map(|floods| beside(m, kind, seed, 30, &honest, floods));
             let (quiet, flooded) = (quiet?, flooded?);
             let changed = quiet.heard.iter().zip(&flooded.heard).filter(|(one, other)| one != other).count();
             let differ = changed + quiet.heard.len().abs_diff(flooded.heard.len());
@@ -774,19 +795,22 @@ fn agents(m: &Materials, worlds: u64, months: u64, workers: usize) -> Result<(),
 
 #[allow(dead_code, reason = "the tests include this file")]
 fn main() -> Result<(), String> {
-    let mut args = std::env::args().skip(1);
+    let mut words: Vec<String> = std::env::args().skip(1).collect();
+    let kind = if words.last().is_some_and(|last| last == "weekly") { Kind::Weekly } else { Kind::Plain };
+    words.truncate(words.len() - usize::from(kind == Kind::Weekly));
+    let mut args = words.into_iter();
     let what = args.next().unwrap_or_else(|| "agents".into());
     let mut number = |usual: usize| args.next().map_or(Ok(usual), |text| text.parse().map_err(|_| format!("not a number: {text}")));
     let cores = std::thread::available_parallelism().map_or(1, usize::from);
     let m = Materials::new();
     match what.as_str() {
-        "agents" => agents(&m, number(24)? as u64, number(200)? as u64, number(cores)?),
+        "agents" => agents(&m, kind, number(24)? as u64, number(200)? as u64, number(cores)?),
         "asks" => {
             println!("# file asks.csv");
             println!("port,day,question,different_answers");
             for (port, leak) in [("as it is", None), ("tells when a tank is empty", Some(Leak::EmptyTank))] {
-                for day in ASKED_ON {
-                    for asked in asks(&m, 12, day, leak, cores) {
+                for &day in asked_on(kind) {
+                    for asked in asks(&m, kind, 12, day, leak, cores) {
                         println!("{port},{day},{},{}", asked.what.replace(',', ""), asked.answers.len());
                     }
                 }
@@ -796,7 +820,7 @@ fn main() -> Result<(), String> {
         "search" => {
             println!("# file search.csv");
             println!("month,seasons,first_cents,best_cents,below_the_ceiling_cents,exploits");
-            for found in search(&m, number(2000)?, 30, number(cores)?)? {
+            for found in search(&m, kind, number(2000)?, 30, number(cores)?)? {
                 println!("{},{},{:.2},{:.2},{:.2},{}", found.seed, found.seasons, found.first, found.best, found.room, found.exploits.len());
                 found.exploits.iter().for_each(|exploit| eprintln!("EXPLOIT {exploit}"));
             }

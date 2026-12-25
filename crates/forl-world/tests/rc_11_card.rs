@@ -21,7 +21,7 @@ fn study() -> &'static Study {
 
 /// The same months with other seasons.
 fn with(seasons: Vec<Result<Played, String>>) -> Study {
-    Study { seeds: study().seeds.clone(), days: 6, seasons, ceilings: study().ceilings.clone() }
+    Study { seeds: study().seeds.clone(), days: 6, seasons, ceilings: study().ceilings.clone(), kind: card::casts::Kind::Plain }
 }
 
 /// Exposure from a lopsided distribution with mean zero, a difference that follows it but not in a straight line, and noise. The true mean

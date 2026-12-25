@@ -282,9 +282,11 @@ fn a_season_with_silent_seats_plays_again_without_a_clock() {
     assert_eq!(digest(&again), digest(&runner));
 }
 
+type Answer<'p> = Box<dyn FnMut(&str, i64) -> Vec<(u64, String)> + 'p>;
+
 /// A player for the tests. It hears every line and may answer a wake with lines of its own, each with the time at which it comes.
 struct Player<'p> {
-    answer: Box<dyn FnMut(&str, i64) -> Vec<(u64, String)> + 'p>,
+    answer: Answer<'p>,
     coming: VecDeque<(u64, String)>,
     said: Vec<String>,
     /// So many rounds are played. Then the line goes dead.

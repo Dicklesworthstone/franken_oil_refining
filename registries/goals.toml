@@ -46,7 +46,7 @@ beads = ["RC-09", "RC-10", "RC-11", "RC-31", "BD-159", "BD-170", "BD-168", "BD-1
 gates = ["G-GYM-01", "G-GYM-02", "G-GYM-03", "G-GYM-04:M1", "G-GYM-05", "G-GYM-06", "G-GYM-07", "G-GYM-08", "G-SG-01:M1", "G-Q001"]
 phase = "M1"
 state = "slice_landed"
-so_far = "a made-up month of one small plant, played by five managers through the gym's contract, where planning is not yet shown to beat one simple rule"
+so_far = "a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead"
 
 [[goal]]
 id = "GOAL-05"

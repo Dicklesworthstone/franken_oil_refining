@@ -28,6 +28,7 @@ use season::{
     BUDGET, CARGOES, DAY_NS, FULL_RATE, HOUR_NS, Materials, Plant, Runner, Secret, USUAL_OIL, abstain, card, channel,
     channel_ref, fallback, limits, opening_of, planner, scheduler, throughput,
 };
+use std::collections::BTreeSet;
 
 /// Days that a plan looks ahead. RC-32 chose this window.
 pub const LOOK: usize = 5;
@@ -71,6 +72,15 @@ pub struct Book {
     pub prices: Vec<Stocks>,
     /// The midnight at which a cargo lands, and the oil and the hydrogen in it.
     pub cargoes: Vec<(usize, [i128; 2])>,
+    /// Days on which no barge comes.
+    pub closed: BTreeSet<usize>,
+    /// How many days a plan covers.
+    pub look: usize,
+    /// Into how many steps a plan cuts a day. At the start of each of them something can leave. With one, nothing is sold after midnight.
+    pub steps: usize,
+    /// What a plan gives for running, and for selling, a kilogram one step earlier, in hundredths of a cent. With nothing for it, a plan does not
+    /// care on which of two equal days it runs. If it gives something for it, that is counted in what it is worth.
+    pub haste: i128,
 }
 
 fn mass_of(umol: i128) -> i128 {
@@ -105,7 +115,47 @@ impl Book {
             most_lifted: [1_500_000, 500_000],
             prices,
             cargoes: (1..=CARGOES as usize).map(|k| (3 * k, [mass_of(USUAL_OIL.into()), 54_252])).collect(),
+            closed: BTreeSet::new(),
+            look: LOOK,
+            steps: 1,
+            haste: 0,
         }
+    }
+
+    /// What the manager is told besides in a month that announces prices and barges (RC-11.4). A plan looks as far as the announcements reach. A
+    /// barge takes whatever is in a tank, and it comes back at noon, so 20 g of room in each are enough. And a ship brings anything from the least
+    /// lot to the usual one, so a plan counts with the middle. The plant is the same, and so is the unit's table.
+    pub fn told_ahead(mut self) -> Self {
+        let middle = |usual: i128, [least, most]: [i64; 2]| usual * i128::from(least + most) / i128::from(2 * most);
+        for (_, lot) in &mut self.cargoes {
+            *lot = [middle(lot[0], season::OIL_LOTS), middle(lot[1], season::HYDROGEN_LOTS)];
+        }
+        (self.look, self.steps, self.haste) = (season::AHEAD, 2, 1);
+        self.most_lifted = [self.full[PRODUCT], self.full[RESIDUE]];
+        (self.spare[PRODUCT], self.spare[RESIDUE]) = (20_000, 20_000);
+        self
+    }
+
+    /// Take in what a morning brings, and say whether any of it is news. Prices move by equal steps up and down, so today's is the best guess
+    /// for every later day of which nothing is said.
+    pub fn hear(&mut self, day: usize, today: Option<Stocks>, ahead: Option<&Outlook>) -> bool {
+        let known = (self.prices.clone(), self.closed.clone());
+        if let Some(today) = today.filter(|today| *today != self.prices[day]) {
+            self.prices[day..].fill(today);
+        }
+        if let Some(ahead) = ahead {
+            for (prices, &product) in self.prices[day..].iter_mut().zip(&ahead.product) {
+                prices[PRODUCT] = product;
+            }
+            for (day, &comes) in (day..).zip(&ahead.barges) {
+                if comes {
+                    self.closed.remove(&day);
+                } else {
+                    self.closed.insert(day);
+                }
+            }
+        }
+        known != (self.prices.clone(), self.closed.clone())
     }
 
     /// Make the table wrong: it books so many parts of the oil as product that really are residue.
@@ -121,7 +171,7 @@ impl Book {
     /// Oil for which there is no room stays on the ship and is not paid for. The plan may leave as much as the next ship brings. It counts a
     /// little less for it than oil costs on any day that it looks at, so it leaves none for which there is room. Of hydrogen a whole month fits.
     pub fn problem(&self, today: usize, opening: Stocks) -> Horizon {
-        let days = LOOK.min((self.prices.len() - 1).saturating_sub(today));
+        let days = self.look.min((self.prices.len() - 1).saturating_sub(today));
         let part = |n| Q::new(n, PARTS).expect("a positive denominator");
         let run = |name: &str, mode: Mode| Activity {
             name: name.into(),
@@ -144,15 +194,18 @@ impl Book {
             yields: vec![],
         };
         let least = self.prices[today..=today + days].iter().map(|prices| prices[OIL]).min().expect("a day at least");
-        let day = |t: usize| {
-            let landing = self.cargoes.iter().filter(|(midnight, _)| *midnight == t + 1);
-            let sale = |k: usize| Offer { maximum: Some(self.most_lifted[k]), profit: self.prices[t][PRODUCT + k] };
+        let step = |(t, step): (usize, usize)| {
+            // A cargo lands at the end of a day's last step.
+            let landing = self.cargoes.iter().filter(|(midnight, _)| *midnight == t + 1 && step + 1 == self.steps);
+            let early = ((today + days - t) * self.steps - step) as i128;
+            let most = |k: usize| if self.closed.contains(&t) { 0 } else { self.most_lifted[k] };
+            let sale = |k: usize| Offer { maximum: Some(most(k)), profit: self.prices[t][PRODUCT + k] + self.haste * early };
             let leave = Offer { maximum: Some(landing.clone().map(|(_, lot)| lot[0]).sum()), profit: least - 1 };
-            let free = Offer { maximum: None, profit: 0 };
+            let run = Offer { maximum: None, profit: self.haste * early };
             Day {
-                limits: vec![self.most_run],
+                limits: vec![self.most_run / self.steps as i128],
                 arrivals: landing.flat_map(|(_, lot)| [(OIL, lot[0]), (HYDROGEN, lot[1])]).collect(),
-                offers: vec![free, free, sale(0), sale(1), leave],
+                offers: vec![run, run, sale(0), sale(1), leave],
                 marks: self.prices[t].to_vec(),
             }
         };
@@ -162,7 +215,10 @@ impl Book {
             stocks: ["oil", "hydrogen", "product", "residue"]
                 .iter()
                 .zip(self.full.iter().zip(self.spare))
-                .map(|(name, (full, spare))| Stock { name: (*name).into(), minimum: 0, maximum: full - spare })
+                .zip(opening)
+                // Where no barge comes today, what a tank holds stays in it, even if the plan would leave more room.
+                .map(|((name, (full, spare)), held)| (name, full - spare, if self.closed.contains(&today) { held } else { 0 }))
+                .map(|(name, most, held)| Stock { name: (*name).into(), minimum: 0, maximum: most.max(held) })
                 .collect(),
             activities: vec![
                 run("run-naphtha", self.table[0]),
@@ -171,7 +227,7 @@ impl Book {
                 lift("lift-residue", RESIDUE),
                 lift("leave-oil", OIL),
             ],
-            days: (today..today + days).map(day).collect(),
+            days: (today..today + days).flat_map(|t| (0..self.steps).map(move |step| (t, step))).map(step).collect(),
             opening: opening.into(),
             closing: self.prices[today + days].into(),
             overnight: true,
@@ -179,20 +235,27 @@ impl Book {
     }
 }
 
-/// What the gauges read at this very moment, and the readings by name. None if one is missing. An older reading is still in the message
-/// then, and it is not taken for a new one.
+/// What a tank's gauge reads at this very moment, in milligrams, and the reading by name. None if there is no reading. An older one is still
+/// in the message then, and it is not taken for a new one.
+pub fn gauge(seen: &WakeMessage, number: u8) -> Option<(i128, String)> {
+    let (channel, value) = seen.observations.channels().iter().find(|(id, _)| *id == channel(number))?;
+    if value.stamp.collected() != Some(seen.wake.at()) {
+        return None;
+    }
+    let KnowledgeState::Known { value, .. } = &value.state else { return None };
+    // Femtograms to milligrams, rounded down.
+    let mass = value.num() / i128::try_from(value.den().get()).ok()? / 1_000_000_000_000;
+    Some((mass, observation_token(seen.observations.citations().iter().find(|cite| cite.channel == *channel)?)))
+}
+
+/// All four gauges, if none of them is silent.
 pub fn read(seen: &WakeMessage) -> Option<(Stocks, Vec<String>)> {
     let mut stocks = [0; 4];
     let mut cited = Vec::new();
     for (number, stock) in (1..).zip(&mut stocks) {
-        let (channel, value) = seen.observations.channels().iter().find(|(id, _)| *id == channel(number))?;
-        if value.stamp.collected() != Some(seen.wake.at()) {
-            return None;
-        }
-        let KnowledgeState::Known { value, .. } = &value.state else { return None };
-        // Femtograms to milligrams, rounded down.
-        *stock = value.num() / i128::try_from(value.den().get()).ok()? / 1_000_000_000_000;
-        cited.push(observation_token(seen.observations.citations().iter().find(|cite| cite.channel == *channel)?));
+        let (mass, name) = gauge(seen, number)?;
+        *stock = mass;
+        cited.push(name);
     }
     Some((stocks, cited))
 }
@@ -208,6 +271,28 @@ pub fn quoted(seen: &WakeMessage) -> Option<Stocks> {
     Some(prices)
 }
 
+/// What a seat is told in the morning about the days to come, today first.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Outlook {
+    pub product: Vec<i128>,
+    pub barges: Vec<bool>,
+}
+
+/// The outlook of this day, if the season gives one. A day beyond the end of the season is not told, and what an earlier morning said about
+/// it does not count.
+pub fn outlook(seen: &WakeMessage) -> Option<Outlook> {
+    let midnight = seen.wake.at().0 / DAY_NS * DAY_NS;
+    let told = |channel| {
+        let (_, value) = seen.observations.channels().iter().find(|(id, _)| *id == channel)?;
+        let KnowledgeState::Known { value: number, .. } = &value.state else { return None };
+        value.stamp.collected().filter(|at| at.0 >= midnight)?;
+        Some(number.num() / i128::try_from(number.den().get()).ok()?)
+    };
+    let product: Vec<_> = (0..=season::AHEAD).map_while(|days| told(season::product_ahead(days))).collect();
+    let barges = (0..=season::AHEAD).map_while(|days| told(season::barges_ahead(days))).map(|barges| barges > 0).collect();
+    (!product.is_empty()).then_some(Outlook { product, barges })
+}
+
 /// What a solver says. Nothing in it is trusted.
 pub struct Proposal {
     pub days: usize,
@@ -219,7 +304,7 @@ pub type Solver = Box<dyn FnMut(&Horizon) -> Result<Proposal, String>>;
 /// The exact solver. It looks fewer days ahead if its fractions overflow, and names the rows that rule out a plan if there is none.
 pub fn exact() -> Solver {
     Box::new(|horizon| {
-        let planned = plan(horizon, LOOK, PIVOTS).map_err(|refusal| format!("{refusal:?}"))?;
+        let planned = plan(horizon, horizon.days.len(), PIVOTS).map_err(|refusal| format!("{refusal:?}"))?;
         match planned.plan {
             Some((window, best)) => {
                 Ok(Proposal { days: window.days().len(), primal: best.primal().into(), dual: best.dual().into() })
@@ -236,6 +321,8 @@ pub struct Today {
     pub lift: [i128; 2],
     /// Oil of the next ship for which there will be no room. Nobody has to order that.
     pub left: i128,
+    /// What else leaves later in the day.
+    pub more: [i128; 2],
 }
 
 /// A plan that the checker has accepted.
@@ -244,6 +331,8 @@ pub struct Plan {
     pub digest: Digest32,
     pub from: usize,
     pub days: Vec<Today>,
+    /// What another kilogram of product and of residue is worth to the plan at the end of each day.
+    pub later: Vec<[i128; 2]>,
     pub certificate: Certificate,
 }
 impl Plan {
@@ -256,7 +345,7 @@ impl Plan {
         certificate.require_gap(Q::ZERO).map_err(|error| format!("{error:?}"))?;
         let day = |t| {
             let amounts: Vec<_> = window.moves(certificate.primal(), t).expect("a day of the window").iter().map(|q| q.floor()).collect();
-            Today { run: [amounts[0], amounts[1]], lift: [amounts[2], amounts[3]], left: amounts[4] }
+            Today { run: [amounts[0], amounts[1]], lift: [amounts[2], amounts[3]], left: amounts[4], more: [0; 2] }
         };
         let mut out = Encoder::new();
         out.field(window.problem().digest().as_bytes());
@@ -264,12 +353,29 @@ impl Plan {
             out.field(&q.num().to_le_bytes());
             out.field(&q.den().to_le_bytes());
         }
+        let later = |t| {
+            let values = window.values(certificate.dual(), t).expect("a day of the window");
+            [values[PRODUCT], values[RESIDUE]]
+        };
         Ok(Self {
             digest: Digest32::of("forl.provisional-planner.plan.v1", &out.into_bytes()),
             from,
             days: (0..proposal.days).map(day).collect(),
+            later: (0..proposal.days).map(later).collect(),
             certificate,
         })
+    }
+    /// The same plan by the day, if it was made in so many steps a day. A day that is not planned to its end is left out.
+    pub fn by_day(mut self, steps: usize) -> Self {
+        let day = |parts: &[Today]| Today {
+            run: [0, 1].map(|mode| parts.iter().map(|part| part.run[mode]).sum()),
+            lift: parts[0].lift,
+            left: parts.iter().map(|part| part.left).sum(),
+            more: [0, 1].map(|k| parts[1..].iter().map(|part| part.lift[k]).sum()),
+        };
+        self.days = self.days.chunks_exact(steps).map(day).collect();
+        self.later = self.later.chunks_exact(steps).map(|parts| parts[steps - 1]).collect();
+        self
     }
     pub fn today(&self, day: usize) -> Option<Today> {
         self.days.get(day.checked_sub(self.from)?).copied()
@@ -405,6 +511,7 @@ impl Manager {
     pub fn turn(&mut self, ports: &mut [SeatPort]) -> Result<(), String> {
         self.hear(ports);
         self.decide(ports);
+        self.sell_more(ports);
         for port in ports.iter_mut().filter(|port| port.moves().is_empty()) {
             let seat = port.message().wake.seat().clone();
             port.apply_checked(&seat, abstain(None)).map_err(|refusal| refusal.to_string())?;
@@ -435,12 +542,9 @@ impl Manager {
             return;
         };
         (note.stocks, note.observations, note.expected) = (stocks, cited, expected);
-        // Prices move by equal steps up and down, so today's is the best guess for every day to come.
-        let news = quoted(desk.message()).filter(|today| *today != self.book.prices[day]);
-        if let Some(today) = news {
-            self.book.prices[day..].fill(today);
-        }
-        self.look(day, stocks, news.is_some(), &mut note);
+        let news = self.book.hear(day, quoted(desk.message()), outlook(desk.message()).as_ref());
+        let stocks = self.counted(day, stocks, expected);
+        self.look(day, stocks, news, &mut note);
         let today = self.plan.as_ref().and_then(|plan| plan.today(day).map(|today| (plan.tag(), today)));
         self.split = false;
         if let Some((tag, today)) = today {
@@ -448,7 +552,7 @@ impl Manager {
             self.split = today.run[0] > 0 && today.run[1] > 0;
             let recipe = self.recipe(today, note.stocks[OIL]);
             let lift = [0, 1].map(|k| today.lift[k].min(note.stocks[PRODUCT + k]));
-            self.expected = Some((day + 1, self.after(day, note.stocks, recipe, lift)));
+            self.expected = Some((day + 1, self.after(day, stocks, recipe, lift)));
             let what = format!("run {} at {}", ["naphtha", "distillate"][recipe.mode], recipe.rate);
             let mut moves = vec![(planner(), what, None, self.order(&tag, at, recipe))];
             for (k, mass) in lift.into_iter().enumerate().filter(|(_, mass)| *mass > 0) {
@@ -464,6 +568,47 @@ impl Manager {
             }
         }
         self.midnights.push(note);
+    }
+
+    /// What a plan counts with. Ships come late, and nobody says by how much. If a cargo is due and most of it is missing, it lands today.
+    fn counted(&self, day: usize, mut stocks: Stocks, expected: Option<Stocks>) -> Stocks {
+        let due = self.book.cargoes.iter().filter(|(midnight, _)| *midnight == day);
+        for (_, lot) in due {
+            if expected.is_some_and(|expected| expected[OIL] - stocks[OIL] > lot[0] / 2) {
+                stocks[OIL] = (stocks[OIL] + lot[0]).min(self.book.full[OIL]);
+                stocks[HYDROGEN] += lot[1];
+            }
+        }
+        stocks
+    }
+
+    /// If a barge comes back later in the day, sell what the plan sells then, and everything that is there if today's price beats what the plan
+    /// expects of it from the next midnight on.
+    fn sell_more(&mut self, ports: &mut [SeatPort]) {
+        let Some(message) = ports.iter().map(SeatPort::message).find(|message| *message.wake.seat() == scheduler()) else { return };
+        let at = message.wake.at();
+        let day = (at.0 / DAY_NS) as usize;
+        if self.book.steps == 1 || at.0 % DAY_NS == 0 || self.book.closed.contains(&day) {
+            return;
+        }
+        let Some(plan) = &self.plan else { return };
+        let Some((today, later)) = plan.today(day).zip(day.checked_sub(plan.from).and_then(|day| plan.later.get(day).copied())) else { return };
+        let tag = plan.tag();
+        let there = [3, 4].map(|tank| gauge(message, tank));
+        for (k, (there, reading)) in there.into_iter().enumerate().filter_map(|(k, there)| Some((k, there?))) {
+            let (stock, tank) = (PRODUCT + k, [3, 4][k]);
+            let mass = if self.book.prices[day][stock] > later[k] { there } else { today.more[k].min(there) };
+            if mass <= 0 {
+                continue;
+            }
+            let bytes = [&[tank][..], &(mass as u64).to_le_bytes()].concat();
+            let mut lift = card(scheduler(), at, "lift", bytes, &[&reading]);
+            lift.id = forl_gym_contract::CardId::parse(&format!("plan-{tag}-d{day:02}-h{:02}-tank-{tank}", at.0 % DAY_NS / HOUR_NS)).unwrap();
+            if let Some((_, expected)) = &mut self.expected {
+                expected[stock] -= mass;
+            }
+            self.send(ports, day, &scheduler(), format!("lift {mass} mg from tank {tank}"), Some((stock, mass)), AgentMove::Decide(lift));
+        }
     }
 
     /// Days of the plan that are not over at the start of this one.
@@ -485,7 +630,7 @@ impl Manager {
             let horizon = self.book.problem(day, stocks);
             match (self.solver)(&horizon).and_then(|proposal| Plan::checked(&horizon, day, &proposal)) {
                 Ok(plan) => {
-                    (self.plan, self.owed, self.drift) = (Some(plan), 0, [0; 4]);
+                    (self.plan, self.owed, self.drift) = (Some(plan.by_day(self.book.steps)), 0, [0; 4]);
                     (note.made_today, note.withdrawn) = (true, left);
                 }
                 Err(why) => note.rejected = Some(why),

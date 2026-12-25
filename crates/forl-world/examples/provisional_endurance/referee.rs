@@ -164,7 +164,7 @@ impl Referee {
             What::Rate(rate) if *rate > 2 * FULL_RATE => Some("the unit cannot run that fast"),
             What::Ship(tank, _) | What::Lift(tank, _) if !(3..=4).contains(tank) => Some("there is no such tank to take from"),
             What::Ship(_, quarters) if !(1..=4).contains(quarters) => Some("a ship takes one to four quarters"),
-            What::Lift(..) if self.closed.contains(&(self.at.0 / DAY_NS)) => Some("there is no barge on that day"),
+            What::Ship(..) | What::Lift(..) if self.closed.contains(&(self.at.0 / DAY_NS)) => Some("there is no barge on that day"),
             _ => None,
         }
     }

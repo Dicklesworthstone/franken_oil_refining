@@ -17,13 +17,14 @@ pub mod casts;
 
 use casts::money::desk::{self, season};
 use season::{DAY_NS, Event, HOUR_NS, Materials};
-use casts::{Books, Cast, FG_IN_A_MG, Luck, Outside, Played, each, outside, play_with_books};
+use casts::{Books, Cast, FG_IN_A_MG, Kind, Luck, Outside, Played, each, outside_of, play_with_books};
 use forl_gym_contract::observation_types::{Digest32, Encoder};
 use forl_opt::check::{CheckError, check};
 use forl_opt::horizon::{Ceiling, ceiling, cut_prices};
 use forl_plan::Q;
 use forl_plan::horizon::{Activity, Day, Horizon, Offer, Stock, Window, Yield, Yields};
 use std::collections::BTreeMap;
+use std::ops::RangeInclusive;
 
 pub const STOCKS: [&str; 5] = ["oil", "hydrogen", "product", "residue", "rounding"];
 const OIL: usize = 0;
@@ -179,13 +180,14 @@ pub fn problem(m: &Materials, outside: &Outside, days: usize) -> Result<Horizon,
     let worth = |prices: &[i128]| [prices, &[0]].concat();
     let day = |day: usize| {
         let prices = outside.market[day];
+        let barge = !outside.secret.closed.contains(&(day as i64));
         let offer = |act: &Act| {
             let (maximum, profit) = match *act {
                 // The hours in which the unit is up are the limit.
                 Act::Run(_) => (most_run, 0),
                 Act::Land(stock) => (lots[day][stock], -prices[stock]),
-                Act::Sell(stock) => (full[stock] + most_run, prices[stock]),
-                Act::SellOff => (full[PRODUCT] + most_run, off_grade(prices[PRODUCT])),
+                Act::Sell(stock) => (if barge { full[stock] + most_run } else { 0 }, prices[stock]),
+                Act::SellOff => (if barge { full[PRODUCT] + most_run } else { 0 }, off_grade(prices[PRODUCT])),
                 Act::CloseOff if day + 1 == days => (full[PRODUCT], off_grade(outside.market[days][PRODUCT])),
                 Act::CloseOff => (0, 0),
                 // The part of a milligram that the tank opens with.
@@ -465,8 +467,8 @@ pub struct Month {
     pub seasons: Vec<Result<(Played, Option<Wrong>), String>>,
 }
 
-pub fn month(m: &Materials, seed: u64, days: usize) -> Month {
-    let outside = outside(&Luck::Addressed(seed), days);
+pub fn month(m: &Materials, kind: Kind, seed: u64, days: usize) -> Month {
+    let outside = outside_of(kind, &Luck::Addressed(seed), days);
     let bounded = problem(m, &outside, days).and_then(|horizon| bound(horizon, BLOCK, PIVOTS));
     let mut most = Err("no season was played".to_owned());
     let seasons = Cast::ALL.map(|cast| {
@@ -486,10 +488,22 @@ pub fn month(m: &Materials, seed: u64, days: usize) -> Month {
     Month { seed, ceiling: most, seasons: seasons.into() }
 }
 
+/// What no manager earns more than in this month. The idle cast plays it, because the stocks at the start are read off a season.
+pub fn ceiling_of(m: &Materials, seed: u64, outside: &Outside, days: usize) -> Result<Q, String> {
+    let bounded = problem(m, outside, days).and_then(|horizon| bound(horizon, BLOCK, PIVOTS))?;
+    let (_, books) = play_with_books(m, seed, Cast::Idle, outside, days)?;
+    bounded.earned(&books).map_err(|error| format!("{error:?}"))
+}
+
 /// The first `seeds` months, each with its ceiling and a season of every cast.
 pub fn study(m: &Materials, seeds: u64, days: usize, workers: usize) -> Vec<Month> {
-    let seeds: Vec<_> = (1..=seeds).collect();
-    each(&seeds, workers, |&seed| month(m, seed, days))
+    study_of(m, Kind::Plain, 1..=seeds, days, workers)
+}
+
+/// The same for months of either kind, from one number to another.
+pub fn study_of(m: &Materials, kind: Kind, seeds: RangeInclusive<u64>, days: usize, workers: usize) -> Vec<Month> {
+    let seeds: Vec<_> = seeds.collect();
+    each(&seeds, workers, |&seed| month(m, kind, seed, days))
 }
 
 /// What could be earned in a month and what each cast earned, in cents.
