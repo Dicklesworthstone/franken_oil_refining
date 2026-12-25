@@ -29,7 +29,9 @@ use fs_thermochem::eos::peng_robinson::{
 };
 
 mod gases;
+mod machine;
 mod stage;
+pub use machine::{MACHINE_PA, Vapor, equal_ratios};
 pub use stage::{Stage, off};
 
 /// Where the equation was held against measured vapor pressures, K and Pa.

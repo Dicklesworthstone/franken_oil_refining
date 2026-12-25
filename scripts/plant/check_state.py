@@ -148,6 +148,9 @@ FIRE = "model:forl_flowsheet::heaters"
 # The same for the mains behind a turbine and its parts.
 TURBINE = "Steam turbine"
 TURNED = "model:forl_flowsheet::steam_turbine"
+# And for the machines that move gas.
+MACHINES = "Machines that move gas"
+PUSHED = "model:forl_flowsheet::gas_machines"
 AIR_OXYGEN = 0.209476
 # What leaves the two towers inside, and the stream of the refinery that it becomes.
 LAYERS = {
@@ -200,6 +203,7 @@ SI = {
     "bar(g)": lambda x: 1e5 * x + 101325,
     "barg": lambda x: 1e5 * x + 101325,
     "kPa": lambda x: 1e3 * x,
+    "kg/cm2": lambda x: 98066.5 * x,
     "MPa": lambda x: 1e6 * x,
     "psia": lambda x: 6894.757 * x,
     "psig": lambda x: 6894.757 * x + 101325,
@@ -288,7 +292,7 @@ def check(lines, levels=None, figures=None, tables=None):
     if levels is not None:
         twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels, re.M))
         good = good and all(at[place] == {twin.get(TWIN[place]) if place in TWIN else "0"} for place in places)
-        good = good and {row[3] for row in opening if row[4] == TURNED} <= {twin.get(TURBINE)}
+        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED)))
     yield "levels", good, {"compared": levels is not None, "at": {p: "".join(sorted(at[p])) for p in places}}
 
     if figures is not None:
@@ -701,7 +705,10 @@ def towers(header, table, inside, step):
 
 def own_gas(header, table, step):
     """The refinery's own gas from the wash to the chimneys, and the steam that it raises."""
-    gaps, sulfide = Gaps("burnt", "steam", "turbine"), []
+    gaps, sulfide = Gaps("burnt", "steam", "turbine", "machines"), []
+    pushes = collections.defaultdict(list)
+    for machine, stream in header["pushes"]:
+        pushes[machine].append(stream)
     last = {name: count for name, count in header["column"]}
     for time, exact in table.items():
         state = {key: float(value) for key, value in exact.items() if value is not None}
@@ -775,6 +782,29 @@ def own_gas(header, table, step):
             power += part["power"]
         gap("turbine", flow / state["STEAM", "left_over"] - 1, "the condenser", "steam")
         gap("turbine", power / state["TURBINE", "power"] - 1, "all parts", "power")
+
+        needed = 0.0
+        for machine, streams in pushes.items():
+            flow, came = math.fsum(state[stream, "mass_flow"] for stream in streams), None
+            count = sum(name.startswith(f"{machine}.") and quantity == "power" for name, quantity in state)
+            for place in (f"{machine}.{i + 1}" for i in range(count)):
+                one = {quantity: value for (name, quantity), value in state.items() if name == place}
+                gap("machines", one["mass_flow"] / flow - 1, place, "gas")
+                gained = flow * (one["specific_enthalpy_behind"] - one["specific_enthalpy_before"])
+                gap("machines", gained / one["power"] - 1, place, "heat")
+                gap("machines", max(0.0, one["ideal_power"] / one["power"] - 1), place, "less than its ideal power")
+                gap("machines", max(0.0, one["pressure_before"] / one["pressure_behind"] - 1), place, "pressure")
+                if came:
+                    gap("machines", one["pressure_before"] / came["pressure_behind"] - 1, place, "pressure before it")
+                    if not came.get("drained"):
+                        given = flow * (came["specific_enthalpy_behind"] - one["specific_enthalpy_before"])
+                        gap("machines", given / came["cooled"] - 1, place, "the cooler before it")
+                flow -= one.get("drained", 0.0)
+                needed, came = needed + one["power"], one
+            gap("machines", 0.0 if count else 1.0, machine, "no step")
+        gap("machines", needed / state["MACHINES", "power"] - 1, "all machines", "power")
+        left = state["TURBINE", "power"] - needed - state["TURBINE", "power_left"]
+        gap("machines", left / state["TURBINE", "power"], "what the turbine has left")
     yield from gaps.told()
     most, mean = max(sulfide), math.fsum(sulfide) / len(sulfide)
     yield "law", 0 < mean <= LAW[1] and most <= LAW[0], {"hours": len(sulfide), "most_ppm": most, "mean_ppm": mean, "allowed": LAW}
@@ -954,6 +984,7 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "law": ("FUELGAS.0", "amount.H2S", 3, lambda x: str(float(x) * 20)),
     "steam": ("STEAM/to.SPLITTER-reboiler", "steam", 3, lambda x: str(float(x) * 1.0001)),
     "turbine": ("TURBINE/part.2", "power", 3, lambda x: str(float(x) * 1.0001)),
+    "machines": ("MACHINES/rich-gas.2", "power", 3, lambda x: str(float(x) * 1.0001)),
     "copies": ("feed.NAPHTHATREATER-naphtha", "temperature", 3, lambda x: str(float(x) + 0.001)),
     "treated": ("NAPHTHATREATER/stage.9", "liquid_amount", 3, lambda x: str(float(x) * 1.000001)),
     # The line in the header. The tower gets shorter than its trays need.

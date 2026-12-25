@@ -16,6 +16,7 @@ pub mod crude_tower;
 pub mod drum;
 mod envelope;
 pub mod exhaust_boiler;
+pub mod gas_machines;
 pub mod gas_plant;
 pub mod gas_turbine;
 pub mod heaters;

@@ -39,7 +39,7 @@
 //!
 //! These plants never stood on one site. What joins them is invented, and is listed in [`joints`]: separators that part
 //! liquid from gas perfectly behind the hydrotreater and the steam reformer, the purge, the temperatures of coolers, and the pressure of the absorber's gas. Streams carry no
-//! pressure, so no compressor is counted. No heat is recovered between units. The furnaces of the other units are not here.
+//! pressure, so no compressor is counted here. `gas_machines/mod.rs` counts those of the refinery from crude. No heat is recovered between units. The furnaces of the other units are not here.
 //!
 //! `crude_refinery.rs` runs the same units on what a crude tower makes of a real crude ([`Site`]). Here each unit gets its own plant's feed, so that the tests can
 //! hold it against that plant.

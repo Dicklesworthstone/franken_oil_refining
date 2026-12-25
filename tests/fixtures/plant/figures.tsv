@@ -4777,3 +4777,101 @@ turbine/varbanov-6	pressure_behind	1.0	MPa	called industrial by the authors	sun-
 turbine/varbanov-6	power	8.013	MW	called industrial by the authors	sun-smith-2014	4
 turbine/varbanov-6	model_power	7.940	MW	predicted by the authors	sun-smith-2014	4
 turbine/recap	efficiency	75	%	entered by the authors in a simulator	sintef-recap	31
+compressor/doe-2015	pistons_isentropic	88	%	called industrial by the authors	doe-delivery-2015	19
+compressor/us-10724793	widely_available	0.74	1	called industrial by the authors	us-10724793	image 17
+compressor/us-10724793	best_of_class	0.92	1	called industrial by the authors	us-10724793	image 17
+compressor/ogj-midwest	suction_pressure	250	psig	design	ogj-2001-gupta	-
+compressor/ogj-midwest	discharge_pressure	1,450	psig	design	ogj-2001-gupta	-
+compressor/ogj-midwest	flow	27.5	MMscfd	design	ogj-2001-gupta	-
+compressor/ogj-midwest	power	2,735	hp	design	ogj-2001-gupta	-
+compressor/ogj-midwest	damper_loss	1.0	%	design	ogj-2001-gupta	-
+compressor/ogj-midwest	motor	3,500	hp	design	ogj-2001-gupta	-
+compressor/ogj-options	suction_share	95	%	predicted by the authors	ogj-2001-gupta	-
+compressor/ogj-options	discharge_share	105	%	predicted by the authors	ogj-2001-gupta	-
+compressor/ogj-options	damper_loss	2.5	%	predicted by the authors	ogj-2001-gupta	-
+compressor/ogj-options	margin	3	%	predicted by the authors	ogj-2001-gupta	-
+compressor/ogj-option-27.5	flow	27.5	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-27.5	power	2,886	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-27.9	flow	27.9	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-27.9	power	2,936	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-29.4	flow	29.4	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-29.4	power	3,078	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-30.9	flow	30.9	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-30.9	power	3,241	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-31.4	flow	31.4	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-31.4	power	3,327	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-32.0	flow	32.0	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-32.0	power	3,365	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-39.6	flow	39.6	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-39.6	power	4,132	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-48.3	flow	48.3	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-48.3	power	5,002	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-58.0	flow	58.0	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-58.0	power	6,046	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-63.3	flow	63.3	MMscfd	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-option-63.3	power	6,607	hp	predicted by the authors	ogj-2001-gupta	image 1
+compressor/ogj-suction-1	suction_pressure	235.02	psig, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-1	flow	29.651	MMscfd, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-1	power	3227.6	hp, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-2	suction_pressure	256.56	psig, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-2	flow	32.173	MMscfd, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-2	power	3334.5	hp, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-3	suction_pressure	280.03	psig, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-3	flow	35.173	MMscfd, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-suction-3	power	3455.3	hp, read off a chart	predicted by the authors	ogj-2001-gupta	image 6
+compressor/ogj-dampers-0	loss	0	%	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-0	flow	33.873	MMscfd, read off a chart	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-0	power	3306.5	hp, read off a chart	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-2.5	loss	2.5	%	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-2.5	flow	33.052	MMscfd, read off a chart	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-2.5	power	3326.5	hp, read off a chart	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-5	loss	5	%	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-5	flow	32.258	MMscfd, read off a chart	predicted by the authors	ogj-2001-gupta	image 3
+compressor/ogj-dampers-5	power	3340.0	hp, read off a chart	predicted by the authors	ogj-2001-gupta	image 3
+compressor/oklahoma-730	flow	134	MMscfd	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	suction_temperature	112.5	degF	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	suction_pressure	1,721	psia	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	discharge_pressure	1,962	psia	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	discharge_temperature	143	degF	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	mass_flow	1,139	lb/min	derived by the authors	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	polytropic_efficiency	70.9	%	derived by the authors	h2tech-2023-gresh	image 1
+compressor/oklahoma-730	power	1,710	hp	derived by the authors	h2tech-2023-gresh	image 1
+turbine/oklahoma-730	steam_pressure	588	psig	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-730	steam_temperature	625	degF	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-730	vacuum	28.5	inHg	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-730	steam	19.7	1e3 lb/h	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-730	condenser_temperature	75	degF	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	flow	132	MMscfd	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	suction_temperature	114	degF	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	suction_pressure	1,724	psia	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	discharge_pressure	1,961	psia	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	discharge_temperature	144	degF	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	mass_flow	1,112	lb/min	derived by the authors	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	polytropic_efficiency	70.9	%	derived by the authors	h2tech-2023-gresh	image 1
+compressor/oklahoma-1030	power	1,665	hp	derived by the authors	h2tech-2023-gresh	image 1
+turbine/oklahoma-1030	steam_pressure	589	psig	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-1030	steam_temperature	625	degF	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-1030	vacuum	28.5	inHg	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-1030	steam	19.55	1e3 lb/h	measured	h2tech-2023-gresh	image 1
+turbine/oklahoma-1030	condenser_temperature	75	degF	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	hydrogen	0.92242	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	methane	0.04883	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	ethane	0.01788	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	propane	0.00346	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	isobutane	0.0003	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	n-butane	0.00051	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	n-hexane	0.0002	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/oklahoma-gas	nitrogen	0.0064	mol/mol	measured	h2tech-2023-gresh	image 1
+compressor/sun-2023	flow	85.1	t/h	entered by the authors in a simulator	sun-2023	11
+compressor/sun-2023	suction_temperature	33	°C	entered by the authors in a simulator	sun-2023	11
+compressor/sun-2023	suction_pressure	0.34	MPa	entered by the authors in a simulator	sun-2023	11
+compressor/sun-2023	discharge_pressure	1.26	MPa	entered by the authors in a simulator	sun-2023	11
+compressor/sun-2023	discharge_temperature	105	°C	simulated by the authors	sun-2023	11
+turbine/sun-2023	steam	46,180	kg/h	entered by the authors in a simulator	sun-2023	11
+turbine/sun-2023	steam_pressure	3.6	MPa	entered by the authors in a simulator	sun-2023	11
+turbine/sun-2023	steam_temperature	331	°C	entered by the authors in a simulator	sun-2023	11
+turbine/sun-2023	pressure_behind	1	MPa	entered by the authors in a simulator	sun-2023	11
+turbine/sun-2023	temperature_behind	206	°C	simulated by the authors	sun-2023	11
+turbine/sun-2023	isentropic_efficiency	0.75	1	entered by the authors in a simulator	sun-2023	11
+turbine/sun-2023	mechanical_efficiency	0.95	1	entered by the authors in a simulator	sun-2023	11
+compressor/nasa-1972	best_efficiency	0.868	1	predicted by the authors	nasa-tn-d-6729	3

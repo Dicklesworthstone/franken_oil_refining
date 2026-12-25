@@ -826,6 +826,26 @@ what leaves the last reactor.
     cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture
     scripts/e2e/rc_33_own_gas.sh OUT [DAY]
 
+## Machines that move gas (RC-33.74)
+
+`src/gas_machines.rs` has the power of machines with pistons and of turbo machines. `examples/gas_machines/mod.rs` puts eight of them beside the refinery from crude.
+
+- **The law.** Pistons need the work of a machine without losses over `PISTONS`. A turbo machine loses the same part of its work in every small step of the pressure, `dh = v dp / TURBO`. Entropy, enthalpy and volume are those of FrankenSim's Peng-Robinson, through `forl_thermo_bridge::hydrocarbons::Vapor`. Both numbers are published, neither is fitted.
+- **Steps.** All steps of a machine raise the pressure by the same ratio. `steps` gives as many as keep each at or below the ratio of a real machine for hydrogen, `THREE_STEPS_PA`. Behind each step a cooler brings the gas back to the temperature with which it came. With `drum_k` it is cooled to a drum, out of which only vapor goes on.
+- **Dampers.** With a loss `d` each step draws at `p (1 - d)` and pushes at `p' / (1 - d)`. FORL's own machines have none. The powers of the judge's maker rise with `d` only a third as fast.
+- **What it promises.** The power is the heat that the gas gains. It is never below the least that the pressures ask for. No stream of the refinery changes by a machine.
+- **What it does not promise.** Inside a machine the gas counts as vapor all the way. For two real machines that push hydrogen it gives 16 in 100 more power than their maker calculated: level 1. The turbo machines have no blind judge. Motors, gears, bearings, part load, surge, size and speed are not here.
+
+| Refusal | Code | When |
+|---|---|---|
+| `ColumnError::InvalidOperation` | 110 | No gas, a flow below zero, no step, a pressure behind that is not above the one before, an efficiency outside 0 to 1, or dampers that take half of the pressure |
+| `ColumnError::Gas(OutsideDomain)` | 106 | Below 1 or above 200 bar, or a gas colder or hotter than its records reach |
+
+`tests/gas_machines.rs` holds the stamped forecast, the law, the books and the refusals. `scripts/plant/gas_machines_reference.py` calculates the judge's machines and those of every hour again, with the equation of state written anew.
+
+    cargo test --locked -p forl-flowsheet --test gas_machines -- --nocapture
+    scripts/e2e/rc_33_gas_machines.sh OUT [DAY]
+
 ## A steam turbine between three mains (RC-33.73)
 
 `src/steam_turbine.rs` has the law of a turbine's part and the hour of three steam mains. `examples/own_gas/mod.rs` puts one turbine with two taps and a condenser behind the refinery's boilers.
@@ -834,7 +854,7 @@ what leaves the last reactor.
 - **Beyond a part's greatest flow** the paper's line goes on, and so does `Part::turns`. In a refinery `turns_beside_a_valve` lets that steam pass around the part. It does no work and keeps its heat. The rule of the bead did not say this.
 - **The mains.** `mains` takes the steam that is made, what units take in from each main, and each reboiler's heat and temperature. A reboiler gets the lowest main in which steam condenses `warmer_k` above it. All other steam goes on through the turbine. The hour is solved in turns until no flow moves by more than one part in 10^12.
 - **What it promises.** Power and the heat of what leaves are the heat of what comes. Every kilogram is fed, condensed in a reboiler or sent to the condenser. A part gives no more than its ideal fall.
-- **What it does not promise.** The law was held against four real machines and hit two. The other two gave half of what it says, and one share of the ideal power for all machines does better: level 1. The friction of the bearings counts as if it had cooled the steam. The machines that use the power, pipes, the condenser's size, start, stop and wear are not here.
+- **What it does not promise.** The law was held against four real machines and hit two. The other two gave half of what it says, and one share of the ideal power for all machines does better: level 1. The friction of the bearings counts as if it had cooled the steam. Pipes, the condenser's size, start, stop and wear are not here.
 - **Beside `forl_unitops::network::steam`.** That one routes water between headers in whole counts, for heats that the caller supplies, and has no steam table and no power. It serves the small examples of a boiler and a stripper. The refinery from crude does not use it.
 
 | Refusal | Code | When |
@@ -1779,6 +1799,7 @@ families = [
   { name = "own-gas", paths = ["src/own_gas.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "naphtha-treater", paths = ["src/naphtha_treater.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "steam-turbine", paths = ["src/steam_turbine.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
+  { name = "gas-machines", paths = ["src/gas_machines.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]
