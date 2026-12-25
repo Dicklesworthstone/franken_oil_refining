@@ -1,0 +1,22 @@
+{"ts": "2026-12-25T00:34:56+00:00", "step": 1, "check": "second", "ok": true, "seconds": 0.2, "counted": "140 numbers, largest gap 5.0e-10 at gothenburg E-107AB/hot_out"}
+{"ts": "2026-12-25T00:34:56+00:00", "step": 2, "check": "second-fault", "ok": true, "seconds": 0.2, "counted": "140 numbers, largest gap 2.0e-02 at south-africa heater_inlet"}
+{"ts": "2026-12-25T00:35:03+00:00", "step": 3, "check": "test", "ok": true, "seconds": 6.5, "counted": "6 numbers, 9 verdicts"}
+{"ts": "2026-12-25T00:35:03+00:00", "step": 4, "check": "test-fault", "ok": true, "seconds": 0.0, "counted": "refused ['south-africa:second_law']"}
+{"ts": "2026-12-25T00:35:04+00:00", "step": 5, "check": "figures", "ok": true, "seconds": 0.7, "counted": "4 passed"}
+{"ts": "2026-12-25T00:35:08+00:00", "step": 6, "check": "day", "ok": true, "seconds": 4.8, "counted": "11 exchangers, 24 hours, 528 temperatures, largest gap 3.4e-03 K at TOWER/diesel.warm in hour 0, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC"}
+{"ts": "2026-12-25T00:35:12+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 3.6, "counted": "11 exchangers, 24 hours, 528 temperatures, largest gap 1.8e-02 K at PREHEAT/crude.11 in hour 1, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC"}
+{"ts": "2026-12-25T00:35:12+00:00", "case": "gothenburg", "quantity": "units", "forecast": 0.552819, "plant": null, "second": 0.552818683, "ok": true}
+{"ts": "2026-12-25T00:35:12+00:00", "case": "suez", "quantity": "heater_inlet", "forecast": 165.43, "plant": 253.0, "second": 165.430085585, "ok": true}
+{"ts": "2026-12-25T00:35:12+00:00", "case": "suez-stabilizer", "quantity": "heater_inlet", "forecast": 165.63, "plant": 253.0, "second": 165.629604846, "ok": true}
+{"ts": "2026-12-25T00:35:12+00:00", "case": "south-africa", "quantity": "first_law", "forecast": 204.59, "plant": 223.9, "second": 204.586417065, "ok": true}
+{"ts": "2026-12-25T00:35:12+00:00", "case": "suez", "quantity": "units", "forecast": 1.27388, "plant": null, "second": 1.273880127, "ok": true}
+{"ts": "2026-12-25T00:35:12+00:00", "case": "south-africa", "quantity": "second_law", "forecast": 242.82, "plant": 223.9, "second": 242.823031296, "ok": true}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "second-calculation", "words": "gap 1.3e-8 numbers 140 allowed 0.01"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "suez", "words": "miss -87.6 rivals -62.0 -55.5 -87.3 allowed 15"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "suez-heats", "words": "38.3 equal 44.7 allowed 40"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "suez-stabilizer", "words": "miss -87.4 rivals -62.0 -55.5 -87.1 allowed 15"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "suez-stabilizer-heats", "words": "38.2 equal 44.7 allowed 40"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "south-africa", "words": "miss -19.3 rivals -32.9 21.6 -31.8 allowed 15"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "south-africa-heats", "words": "49.2 equal 62.4 allowed 40"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "south-africa-second", "words": "miss 18.9 rivals 29.1 77.1 22.8 -19.3 allowed 15"}
+{"ts": "2026-12-25T00:35:12+00:00", "verdict": "south-africa-second-heats", "words": "44.1 equal 63.2 allowed 40"}

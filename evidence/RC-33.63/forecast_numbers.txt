@@ -1,0 +1,44 @@
+Gothenburg: N = 0.552818683178981 (rule); 0.6079 if hot streams entered a second exchanger as printed
+Gothenburg: hottest stream 311.5, last crude 191.0, distance 120.5 K; the most without a crossing 289.80 degC, share of heat 0.6009
+South Africa: the crude changes by +0.0 K at the desalter; light gas oil enters 10-E-02 with 211.6 degC (printed, after two reboilers)
+
+Suez, without stabilizer: heater's inlet 165.43 degC. Rivals: Gothenburg's own 191.0, same distance 197.5, same share 165.7; the most 270.5
+   E-1         hot  191.5 ->  125.6   crude   25.0 ->   51.6      2483 kW
+   E-2         hot  144.0 ->  101.6   crude   25.0 ->   67.1      3929 kW
+   E-3         hot  157.0 ->  102.6   crude   25.0 ->   34.1       851 kW
+   E-4         hot  190.0 ->  131.7   crude   34.1 ->   76.3      3932 kW
+   E-5         hot  209.7 ->  153.8   crude   62.0 ->   98.7      5124 kW
+   E-6         hot  193.8 ->  144.0   crude   62.0 ->   95.0      4615 kW
+   E-9         hot  257.0 ->  191.5   crude   90.8 ->  118.9      2467 kW
+   E-7         hot  247.1 ->  193.8   crude   90.8 ->  147.0      4939 kW
+   E-8         hot  272.0 ->  209.7   crude   90.8 ->  155.8      5714 kW
+   E-10        hot  318.0 ->  247.1   crude  140.6 ->  165.4      6565 kW
+   told, not judged: 171.03 with N 0.6079; 202.51 if the crude took heat like the residue (0.626 kcal/(kg K))
+
+Suez, with stabilizer: heater's inlet 165.63 degC. Rivals: Gothenburg's own 191.0, same distance 197.5, same share 165.9; the most 270.8
+   E-1         hot  191.6 ->  125.7   crude   25.0 ->   51.7      2484 kW
+   E-2         hot  144.2 ->  101.7   crude   25.0 ->   67.3      3933 kW
+   E-3         hot  157.0 ->  102.6   crude   25.0 ->   34.1       851 kW
+   E-4         hot  190.0 ->  131.7   crude   34.1 ->   76.4      3930 kW
+   E-5         hot  209.8 ->  153.9   crude   62.1 ->   98.8      5125 kW
+   E-6         hot  194.0 ->  144.2   crude   62.1 ->   95.2      4618 kW
+   E-9         hot  257.0 ->  191.6   crude   91.0 ->  119.1      2464 kW
+   E-7         hot  247.2 ->  194.0   crude   91.0 ->  147.1      4926 kW
+   E-8         hot  272.0 ->  209.8   crude   91.0 ->  155.9      5699 kW
+   E-10        hot  318.0 ->  247.2   crude  140.7 ->  165.6      6558 kW
+   told, not judged: 171.23 with N 0.6079; 202.51 if the crude took heat like the residue (0.626 kcal/(kg K))
+
+South Africa, first heater H-1 (judged): inlet 204.59 degC. Rivals: 191.0, 245.5, 192.1; the most 296.4
+   10-E-01     hot  165.7 ->  115.6   crude   35.0 ->   64.2     11625 kW
+   10-E-02     hot  211.6 ->  152.5   crude   64.2 ->   83.8      8445 kW
+   10-E-04     hot  222.6 ->  165.4   crude   83.8 ->   93.6      4404 kW
+   10-E-03     hot  193.8 ->  157.7   crude   93.6 ->  127.1     15760 kW
+   10-E-17&18  hot  235.0 ->  193.8   crude  127.1 ->  152.2     12267 kW
+   10-E-06     hot  313.6 ->  245.8   crude  152.2 ->  156.2      2171 kW
+   10-E-07     hot  265.4 ->  223.8   crude  156.2 ->  181.7     13203 kW
+   10-E-05     hot  340.6 ->  273.9   crude  181.7 ->  186.0      2268 kW
+   10-E-21     hot  328.8 ->  271.5   crude  186.0 ->  204.6      9855 kW
+South Africa, second heater H-2 behind the preflash column (told): inlet 245.41 degC from 220
+   10-E-08     hot  292.2 ->  265.4   crude  220.0 ->  240.7      8887 kW
+   10-E-22     hot  366.0 ->  313.6   crude  240.7 ->  245.4      2253 kW
+   told, not judged: first heater 210.16 with N 0.6079

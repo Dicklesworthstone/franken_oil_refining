@@ -1,0 +1,1 @@
+11 exchangers, 24 hours, 528 temperatures, largest gap 3.4e-03 K at TOWER/diesel.warm in hour 0, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC

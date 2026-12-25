@@ -1,0 +1,27 @@
+Suez: N = 1.2738801273646492; the most without a crossing 295.97 degC, share of heat 0.8426, distance 65 K
+   E-1    hot  203.4 ->   94.1   crude   25.0 ->   98.4      4118 kW
+   E-2    hot  159.7 ->  108.9   crude   25.0 ->  109.0      4712 kW
+   E-3    hot  157.0 ->   67.7   crude   25.0 ->   49.9      1395 kW
+   E-4    hot  190.0 ->  121.6   crude   49.9 ->  132.1      4614 kW
+   E-5    hot  232.9 ->  163.8   crude  110.2 ->  177.9      6337 kW
+   E-6    hot  223.3 ->  159.7   crude  110.2 ->  173.1      5885 kW
+   E-9    hot  257.0 ->  203.4   crude  169.5 ->  205.4      2021 kW
+   E-7    hot  256.0 ->  223.3   crude  169.5 ->  223.4      3033 kW
+   E-8    hot  272.0 ->  232.9   crude  169.5 ->  233.3      3588 kW
+   E-10   hot  318.0 ->  256.0   crude  220.7 ->  253.0      5742 kW
+
+South Africa, first heater H-1 (judged): inlet 242.82 degC. Rivals: Suez's own 253.0, same distance 301.0, same share 246.7, first law 204.6; the most 286.3
+   10-E-01     hot  165.7 ->   83.7   crude   35.0 ->   82.8     19013 kW
+   10-E-02     hot  211.6 ->  125.6   crude   82.8 ->  111.4     12298 kW
+   10-E-04     hot  222.6 ->  145.5   crude  111.4 ->  124.6      5939 kW
+   10-E-03     hot  186.7 ->  151.2   crude  124.6 ->  157.5     15505 kW
+   10-E-17&18  hot  235.0 ->  186.7   crude  157.5 ->  187.0     14380 kW
+   10-E-06     hot  286.4 ->  215.7   crude  187.0 ->  191.1      2263 kW
+   10-E-07     hot  249.1 ->  213.0   crude  191.1 ->  213.2     11446 kW
+   10-E-05     hot  340.6 ->  250.1   crude  213.2 ->  219.0      3076 kW
+   10-E-21     hot  328.8 ->  255.4   crude  219.0 ->  242.8     12629 kW
+South Africa, second heater H-2 (told): inlet 260.46 degC from 220
+   10-E-08     hot  292.2 ->  249.1   crude  220.0 ->  253.2     14297 kW
+   10-E-22     hot  366.0 ->  286.4   crude  253.2 ->  260.5      3424 kW
+
+Told: with this N Gothenburg's crude would leave the last exchanger with 232.7 degC, where the thesis prints 191.0

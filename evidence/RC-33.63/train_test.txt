@@ -1,0 +1,58 @@
+
+running 7 tests
+test a_second_calculation_finds_the_same_temperatures ... verdict second-calculation gap 1.3e-8 numbers 140 allowed 0.01
+ok
+test an_oil_carries_what_the_law_for_its_cuts_gives ... ok
+test heat_is_handed_on_to_the_joule_and_never_crosses ... ok
+test one_exchanger_follows_the_textbook ... ok
+test the_first_law_fails_in_suez_and_in_south_africa ... number gothenburg:units forecast 0.552819
+told gothenburg E-101AB: hot 180.4 to 114.7, crude 23.1 to 29.6 °C, 868 kW
+told gothenburg E-107C: hot 81.8 to 60.6, crude 29.6 to 34.7 °C, 341 kW
+told gothenburg E-107D: hot 209.9 to 136.7, crude 29.6 to 48.7 °C, 1288 kW
+told gothenburg E-122ABCD: hot 170.6 to 123.1, crude 41.7 to 80.1 °C, 5562 kW
+told gothenburg E-102: hot 249.5 to 180.4, crude 80.1 to 95.7 °C, 1202 kW
+told gothenburg E-103: hot 297.7 to 209.9, crude 80.1 to 105.5 °C, 2001 kW
+told gothenburg E-104: hot 200.5 to 164.1, crude 112.7 to 118.2 °C, 901 kW
+told gothenburg E-105AB: hot 197.1 to 165.4, crude 118.2 to 128.6 °C, 1683 kW
+told gothenburg E-107AB: hot 229.6 to 187.7, crude 128.6 to 134.0 °C, 918 kW
+told gothenburg E-106AB: hot 247.4 to 200.5, crude 133.5 to 141.5 °C, 1224 kW
+told gothenburg E-105C: hot 234.0 to 197.1, crude 141.5 to 154.6 °C, 2084 kW
+told gothenburg E-120AB: hot 310.0 to 247.4, crude 154.6 to 173.6 °C, 1457 kW
+told gothenburg E-120CD: hot 279.0 to 229.6, crude 154.6 to 173.6 °C, 1472 kW
+told gothenburg E-121: hot 311.5 to 256.1, crude 173.6 to 191.0 °C, 2826 kW
+number suez:heater_inlet forecast 165.43 plant 253
+verdict suez miss -87.6 rivals -62.0 -55.5 -87.3 allowed 15
+verdict suez-heats 38.3 equal 44.7 allowed 40
+number suez-stabilizer:heater_inlet forecast 165.63 plant 253
+verdict suez-stabilizer miss -87.4 rivals -62.0 -55.5 -87.1 allowed 15
+verdict suez-stabilizer-heats 38.2 equal 44.7 allowed 40
+number south-africa:first_law forecast 204.59 plant 223.9
+verdict south-africa miss -19.3 rivals -32.9 21.6 -31.8 allowed 15
+told south-africa: with the first train's own hottest stream the second rival gives 220.1
+verdict south-africa-heats 49.2 equal 62.4 allowed 40
+ok
+test the_second_law_beats_its_rivals_and_fails_all_the_same ... number suez:units forecast 1.273880
+told suez: the crude takes 0.567, 0.630, 0.603 and 0.635 kcal/(kg K) in the train and 0.652 up to the heater's outlet, where 0.942 is printed
+number south-africa:second_law forecast 242.82 plant 223.9
+verdict south-africa-second miss 18.9 rivals 29.1 77.1 22.8 -19.3 allowed 15
+verdict south-africa-second-heats 44.1 equal 63.2 allowed 40
+told south-africa 10-E-01: 19.01 MW, printed 19.74
+told south-africa 10-E-02: 12.30 MW, printed 12.25
+told south-africa 10-E-04: 5.94 MW, printed 7.06
+told south-africa 10-E-03: 15.51 MW, printed 9.51
+told south-africa 10-E-17&18: 14.38 MW, printed 17.14
+told south-africa 10-E-06: 2.26 MW, printed 2.95
+told south-africa 10-E-07: 11.45 MW, printed 12.19
+told south-africa 10-E-05: 3.08 MW, printed 3.87
+told south-africa 10-E-21: 12.63 MW, printed 1.86
+told south-africa 10-E-08: 14.30 MW, printed 10.33
+told south-africa 10-E-22: 3.42 MW, printed 3.66
+told south-africa: up to 8.5 K off before 10-E-21, 18.9 K behind it
+told south-africa: before the second heater 260.5, printed 264.6
+told south-africa: the running text prints 244 before the first heater, the table 223.9
+told gothenburg: 232.7 with the second number, printed 191
+ok
+test what_is_no_train_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.65s
+

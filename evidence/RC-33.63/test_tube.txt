@@ -1,0 +1,11 @@
+# command: cargo test -p forl-thermo-bridge --test tube
+# revision: d41e135f8128b52195460a7d0051cf5e8be6da13; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.59s
+     Running tests/tube.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/7061b688c848f843/out/tube-7061b688c848f843)
+
+running 2 tests
+test the_mean_difference_is_that_of_many_small_pieces ... ok
+test the_series_meets_the_logarithm ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,10 @@
+# command: cargo run -p forl-flowsheet --example crude_refinery, the lines of the train
+# revision: d41e135f8128b52195460a7d0051cf5e8be6da13; host: x86_64-unknown-linux-gnu
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"desalter_c","value":129.0301401706214}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"heater_inlet_c","value":239.59288459078914}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"heat_mw","value":83.74995859416667}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"crude_heater_mw","value":70.1086619849391}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"crude_heater_without_the_train_mw","value":153.85862057910578}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"vacuum_heater_mw","value":18.471831978148636}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"vacuum_heater_with_cold_residue_mw","value":105.28121881835584}
+{"unit":"PREHEAT","model":"one number of transfer units for all exchangers, set on one refinery, in an arrangement of FORL's own","level":1,"quantity":"methane_spared_at_least_t_h","value":12.274317884161857}

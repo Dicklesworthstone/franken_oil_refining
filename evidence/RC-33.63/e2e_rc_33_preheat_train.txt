@@ -1,0 +1,25 @@
+# command: scripts/e2e/rc_33_preheat_train.sh OUT DAY, the day that rc_33_crude_day.sh wrote
+# revision: d41e135f8128b52195460a7d0051cf5e8be6da13; host: x86_64-unknown-linux-gnu
+1 second          ok      140 numbers, largest gap 5.0e-10 at gothenburg E-107AB/hot_out
+2 second-fault    ok      140 numbers, largest gap 2.0e-02 at south-africa heater_inlet
+3 test            ok      6 numbers, 9 verdicts
+4 test-fault      ok      refused ['south-africa:second_law']
+5 figures         ok      4 passed
+6 day             ok      11 exchangers, 24 hours, 528 temperatures, largest gap 3.4e-03 K at TOWER/diesel.warm in hour 0, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC
+7 day-fault       ok      11 exchangers, 24 hours, 528 temperatures, largest gap 1.8e-02 K at PREHEAT/crude.11 in hour 1, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC
+    gothenburg units: forecast 0.552819, plant None, second 0.552819
+    suez heater_inlet: forecast 165.43, plant 253.0, second 165.43
+    suez-stabilizer heater_inlet: forecast 165.63, plant 253.0, second 165.63
+    south-africa first_law: forecast 204.59, plant 223.9, second 204.586
+    suez units: forecast 1.27388, plant None, second 1.27388
+    south-africa second_law: forecast 242.82, plant 223.9, second 242.823
+    second-calculation gap 1.3e-8 numbers 140 allowed 0.01
+    suez miss -87.6 rivals -62.0 -55.5 -87.3 allowed 15
+    suez-heats 38.3 equal 44.7 allowed 40
+    suez-stabilizer miss -87.4 rivals -62.0 -55.5 -87.1 allowed 15
+    suez-stabilizer-heats 38.2 equal 44.7 allowed 40
+    south-africa miss -19.3 rivals -32.9 21.6 -31.8 allowed 15
+    south-africa-heats 49.2 equal 62.4 allowed 40
+    south-africa-second miss 18.9 rivals 29.1 77.1 22.8 -19.3 allowed 15
+    south-africa-second-heats 44.1 equal 63.2 allowed 40
+# exit: 0
