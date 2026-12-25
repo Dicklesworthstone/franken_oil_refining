@@ -3162,6 +3162,8 @@ comparison was written before the numbers were read, and most of the newer forec
   what refused below it, and an extent that would leave less than nothing says 105 for molecules as for lumps. The reformer's severity card reports the hydrogen that it makes, where a second formula contradicted it.
 - **The heaters burn fuel (RC-33.66).** Both day files say what each heater of the reformer, and in the refinery from crude those of both towers, burns, how much air it takes and what goes up its stack. The reformer's
   outlet now warms its feed. Held against ten stack tests in Detroit, FORL's crude unit burns 94 in 100 too much for a barrel and its reformer 30 too little, where 15 were allowed, so it is level 1.
+- **A gas plant, stage by stage (RC-33.67).** A drum and four towers part a cracker's gas and raw gasoline into dry gas, LPG and gasoline, with 13 more gases and with oils as cuts of their boiling curve. A stamped forecast for a plant in China
+  misses its temperatures by 24 K where 5 were allowed, and holds on its four products (1.5 t/h of 154, 3.1 allowed): level 1. One solver now runs every column of this kind. The four judged columns give the same numbers on it, and the older solver is gone.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

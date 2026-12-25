@@ -548,8 +548,7 @@ pub fn straight_run(which: Lump) -> Vec<(&'static str, f64)> {
     let [carbon, hydrogen] = which.atoms();
     let same = |name: &str| {
         let alone = Hydrocarbons::new(&[name]).unwrap();
-        let atoms = alone.atoms().next().unwrap().map(f64::from);
-        atoms == [f64::from(carbon), f64::from(hydrogen)]
+        alone.atoms().next() == Some(Some([carbon as u16, hydrogen as u16, 0, 0, 0]))
     };
     // Isomers weigh the same, so their shares by weight are those of their molecules.
     let found: Vec<_> = named.filter(|(name, _)| same(name)).collect();

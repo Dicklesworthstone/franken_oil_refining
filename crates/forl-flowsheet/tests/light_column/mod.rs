@@ -342,3 +342,36 @@ pub fn way(column: &Settled) -> Way {
         bottoms: column.bottoms_mol_s.clone(),
     }
 }
+
+/// How far a settled column is from the one that its first solver found, in K and in shares, over the condenser, every tray and the reboiler.
+///
+/// That solver is gone since RC-33.67. It printed `light_column_rows.tsv` on its last day, from commit fdae0815, where these tests held it.
+pub fn since_the_first_solver(case: &str, column: &Settled) -> [f64; 2] {
+    let table = include_str!("../../../../tests/fixtures/plant/light_column_rows.tsv");
+    let own = table.lines().filter_map(|line| line.strip_prefix(case));
+    let own: Vec<Vec<&str>> = own.map(|rest| rest.split('\t').skip(1).collect()).collect();
+    let over = &column.overhead;
+    let kelvin = std::iter::once(&over.kelvin).chain(&column.kelvin);
+    let liquid = std::iter::once(&over.liquid_shares).chain(&column.liquid);
+    let vapor = std::iter::once(&over.vapor_shares).chain(&column.vapor);
+    assert_eq!(own.len(), column.kelvin.len() + 1, "{case}");
+    let mut most = [0.0_f64; 2];
+    for ((cells, kelvin), (liquid, vapor)) in own.iter().zip(kelvin).zip(liquid.zip(vapor)) {
+        most[0] = most[0].max((cells[1].parse::<f64>().unwrap() - kelvin).abs());
+        for (cell, shares) in [(cells[2], liquid), (cells[3], vapor)] {
+            let there: Vec<f64> = cell.split(' ').map(|x| x.parse().unwrap()).collect();
+            assert_eq!(there.len(), shares.len());
+            for (a, b) in there.iter().zip(shares) {
+                most[1] = most[1].max((a - b).abs());
+            }
+        }
+    }
+    println!(
+        "verdict first-solver {case}: {:.1e} K and {:.1e} in shares, allowed {SINCE:?}",
+        most[0], most[1]
+    );
+    most
+}
+
+/// What the rule of RC-33.67 allows between the two solvers: K, and shares.
+pub const SINCE: [f64; 2] = [1e-6, 1e-8];

@@ -7,7 +7,7 @@
 
 pub mod kernel;
 
-use crate::light_column::ColumnError;
+use crate::staged::ColumnError;
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side};
 
 /// The largest change of a share in the gas from one turn to the next at which the loop has settled.

@@ -583,6 +583,9 @@ are estimates, not measurements.
   RC-33.66 lets the heaters burn and holds their heat for a barrel against ten stack tests that Michigan publishes of a refinery in Detroit, by a stamped forecast. It fails: the crude unit's heaters burn 94 in 100 too
   much and the reformer's 30 too little, where 15 were allowed. A copy of another refinery's crude heater does no better, but another refinery's reformer does. Level 1. The three heaters between the reformer's beds, which hang on its reactions alone, come within 15.
   Next: why the crude comes so cold to its heater, which RC-33.63 found against Suez as well.
+  RC-33.67 calculates a whole gas plant, a drum and four towers, and foretold one in China with stamps before the answers were read. It fails on the eight temperatures (24.0 K off where 5 were allowed; a rival without any column 14.2) and holds on
+  the four products (1.50 t/h where 3.07 were allowed; a sharp cut 1.92): level 1. The paper prints the foot of one tower as 56 °C in one table and as 120 in another, where FORL has 119.5. One solver now runs every such column, and the older one is gone.
+  Next: this gas plant behind FORL's own cracker and coker, whose gases still leave as they come, and then their fuel gas in FORL's own heaters.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

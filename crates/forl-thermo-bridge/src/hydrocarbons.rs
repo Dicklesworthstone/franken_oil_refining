@@ -2,7 +2,9 @@
 //!
 //! FrankenSim evaluates the equation of state of Peng and Robinson (1976), decides whether a mixture is one phase or two, and splits it. This module
 //! brings the substances: critical data as Yaws collected them, heat capacities of the ideal gas from the TRC (1994), viscosities of the liquid from the
-//! VDI Heat Atlas (2010). All stand in the Python package `chemicals` 1.5.2. No substance is fitted to another, so every interaction coefficient is zero.
+//! VDI Heat Atlas (2010). All stand in the Python package `chemicals` 1.5.2. No substance is fitted to another, so every interaction coefficient is zero in
+//! [`Hydrocarbons::new`]. [`Hydrocarbons::with_cuts`] knows a cracker's gases and olefins and cuts of an oil as well, and there the coefficients that
+//! ChemSep prints hold for every pair of which at least one is no hydrocarbon (RC-33.67).
 //!
 //! From 1 to 26 bar the equation gives the vapor pressures that McGarry's Wagner equations and Landolt-Börnstein's Antoine equations fit to
 //! measurements within 1.6%, with four exceptions: trans-1,3-dimethylcyclopentane, whose critical data are a copy of its 1,2 isomer's, by 3.8% at 1 bar,
@@ -12,26 +14,32 @@
 //! holds them: all critical pressures lie below 50 bar. There only the gas of one plant tests the equation, at 57 bar (RC-33.45).
 //!
 //! Hydrogen and methane are here for what they do in a vapor and dissolved in a liquid. Both are far above their critical temperatures in all of this
-//! range, so no vapor pressure holds them. Water and anything that boils above 197 °C are not in here.
+//! range, so no vapor pressure holds them. Water is not in here, and what boils above 197 °C only as a cut.
 
 use crate::gas::GasError;
 use crate::moist_air::{root, within};
+use crate::petroleum::Cut;
 use crate::records::{GAS_CONSTANT, STANDARD_K};
 use forl_qty::det;
-use forl_qty::fs_boundary::{MolarMass, Pressure, Temperature};
+use forl_qty::fs_boundary::{Density, MolarMass, Pressure, Temperature};
 use fs_thermochem::eos::peng_robinson::flash::PengRobinsonFlashErrorV1;
 use fs_thermochem::eos::peng_robinson::phase_screen::PengRobinsonPhaseScreenOptionsV1;
 use fs_thermochem::eos::peng_robinson::{
     PengRobinsonComponentV1, PengRobinsonErrorV1, PengRobinsonMixtureV1, PengRobinsonPhaseV1,
 };
 
+mod gases;
+mod stage;
+pub use stage::{Stage, off};
+
 /// Where the equation was held against measured vapor pressures, K and Pa.
 pub const RANGE_K: [f64; 2] = [230.0, 620.0];
 pub const RANGE_PA: [f64; 2] = [100_000.0, 2_600_000.0];
 /// Up to where a phase or a mixture at rest is calculated, Pa.
 pub const PHASES_PA: [f64; 2] = [100_000.0, 6_000_000.0];
-/// Kilograms in a mole of carbon and of hydrogen atoms.
+/// Kilograms in a mole of carbon and of hydrogen atoms, and of sulfur, nitrogen and oxygen.
 const ATOMS_KG: [f64; 2] = [12.011e-3, 1.008e-3];
+const OTHERS_KG: [f64; 3] = [32.06e-3, 14.007e-3, 15.999e-3];
 /// O'Connell's correlation for the overall efficiency of a column's trays (1946), as Sloley prints it (Chemical Processing, 2021).
 const OCONNELL: f64 = 0.503;
 const OCONNELL_POWER: f64 = -0.226;
@@ -63,7 +71,7 @@ struct Record {
 const HEPTANE: [f64; 5] = [2.960_02, 0.247_15, 553.942, 62.172, 0.000_014_24];
 const METHYLCYCLOHEXANE: [f64; 5] = [-0.746_19, 6.010_59, 429.985, -152.623, 0.000_346_47];
 const OCTANE: [f64; 5] = [2.870_88, 0.354_83, 577.534, 48.983, 0.000_017_22];
-/// Hydrogen is no liquid at any temperature that this module covers.
+/// Hydrogen is no liquid at any temperature that this module covers. For the substances in `gases` it means that no viscosity is known here.
 const NO_LIQUID: [f64; 5] = [0.0; 5];
 const RECORDS: [Record; 40] = [
     Record {
@@ -725,6 +733,17 @@ pub struct Phase {
     pub compressibility: f64,
 }
 
+/// One phase, and what each substance does in it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Partials {
+    /// Logarithm of each substance's fugacity coefficient, and how it rises with temperature, 1/K.
+    pub ln_fugacity: Vec<f64>,
+    pub slope: Vec<f64>,
+    /// What each substance brings to the phase's heat, above the ideal gas at 25 °C, J/mol.
+    pub j_mol: Vec<f64>,
+    pub compressibility: f64,
+}
+
 /// A mixture at rest, with whatever phases it has.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Split {
@@ -739,11 +758,20 @@ pub struct Split {
     pub j_mol: f64,
 }
 
+#[derive(Clone, Debug)]
+enum Substance {
+    /// With its atoms of sulfur, nitrogen and oxygen.
+    Listed(&'static Record, [f64; 3]),
+    Cut(Cut),
+}
+
 /// A list of substances. Every slice of shares has one number for each, in the same order.
 #[derive(Clone, Debug)]
 pub struct Hydrocarbons {
-    records: Vec<&'static Record>,
+    substances: Vec<Substance>,
     components: Vec<PengRobinsonComponentV1>,
+    /// Interaction coefficients, row by row. None if all are zero.
+    pairs: Vec<f64>,
     kg_mol: Vec<f64>,
     /// Of the ideal gas at 25 °C, J/mol.
     standard: Vec<f64>,
@@ -757,7 +785,14 @@ impl std::fmt::Debug for Record {
 
 impl From<PengRobinsonErrorV1> for GasError {
     fn from(error: PengRobinsonErrorV1) -> Self {
-        Self::Refused(error.to_string())
+        match error {
+            PengRobinsonErrorV1::TooManyComponents { offered, limit } => Self::OutsideDomain {
+                variable: "substances",
+                value: offered as f64,
+                supported: [1.0, limit as f64],
+            },
+            other => Self::Refused(other.to_string()),
+        }
     }
 }
 
@@ -799,6 +834,45 @@ impl Record {
     }
 }
 
+impl Substance {
+    fn name(&self) -> &str {
+        match self {
+            Self::Listed(record, _) => record.name,
+            Self::Cut(cut) => &cut.name,
+        }
+    }
+
+    fn component(&self) -> Result<PengRobinsonComponentV1, GasError> {
+        match self {
+            Self::Listed(record, others) => {
+                let [kelvin, pascal, acentric_factor] = record.critical;
+                let kg = mean(&record.atoms, ATOMS_KG.into_iter());
+                Ok(PengRobinsonComponentV1 {
+                    critical_temperature: Temperature::new(kelvin),
+                    critical_pressure: Pressure::new(pascal),
+                    acentric_factor,
+                    molar_mass: MolarMass::new(kg + mean(others, OTHERS_KG.into_iter())),
+                })
+            }
+            Self::Cut(cut) => cut.component(),
+        }
+    }
+
+    fn gas_j_mol(&self, kelvin: f64) -> f64 {
+        match self {
+            Self::Listed(record, _) => record.gas_j_mol(kelvin),
+            Self::Cut(cut) => cut.gas_j_mol(kelvin),
+        }
+    }
+
+    fn viscosity(&self, kelvin: f64) -> Result<f64, GasError> {
+        match self {
+            Self::Listed(record, _) => record.viscosity(kelvin),
+            Self::Cut(cut) => Err(GasError::UnknownSpecies(cut.name.clone())),
+        }
+    }
+}
+
 fn sum(shares: &[f64]) -> f64 {
     shares.iter().sum()
 }
@@ -817,38 +891,71 @@ pub fn tray_efficiency(viscosity_pa_s: f64, volatility: f64) -> Result<f64, GasE
 }
 
 impl Hydrocarbons {
+    /// The substances of [`RECORDS`] alone, with which the columns were judged. Gases and olefins are known to [`Self::with_cuts`].
     pub fn new(names: &[&str]) -> Result<Self, GasError> {
         let find = |name: &&str| {
             let found = RECORDS.iter().find(|record| record.name == *name);
             found.ok_or_else(|| GasError::UnknownSpecies((*name).to_owned()))
         };
-        let records = names.iter().map(find).collect::<Result<Vec<_>, _>>()?;
-        let weigh = |record: &&Record| mean(&record.atoms, ATOMS_KG.into_iter());
-        let kg_mol: Vec<f64> = records.iter().map(weigh).collect();
-        let components = records.iter().zip(&kg_mol).map(|(record, kg)| {
-            let [kelvin, pascal, acentric_factor] = record.critical;
-            PengRobinsonComponentV1 {
-                critical_temperature: Temperature::new(kelvin),
-                critical_pressure: Pressure::new(pascal),
-                acentric_factor,
-                molar_mass: MolarMass::new(*kg),
+        let listed = |name| find(name).map(|record| Substance::Listed(record, [0.0; 3]));
+        let substances = names.iter().map(listed).collect::<Result<Vec<_>, _>>()?;
+        Self::of(substances, vec![])
+    }
+
+    /// Named substances, gases and olefins among them, and behind them cuts of oils. A cut's interaction coefficients are zero.
+    pub fn with_cuts(names: &[&str], cuts: &[Cut]) -> Result<Self, GasError> {
+        let find = |name: &&str| {
+            let light = RECORDS.iter().map(|record| (record, [0.0; 3]));
+            let gases = gases::GASES
+                .iter()
+                .map(|(record, others)| (record, *others));
+            let found = light.chain(gases).find(|(record, _)| record.name == *name);
+            let found = found.map(|(record, others)| Substance::Listed(record, others));
+            found.ok_or_else(|| GasError::UnknownSpecies((*name).to_owned()))
+        };
+        let mut substances = names.iter().map(find).collect::<Result<Vec<_>, _>>()?;
+        for cut in cuts {
+            cut.sound()?;
+            substances.push(Substance::Cut(cut.clone()));
+        }
+        let many = substances.len();
+        let mut pairs = vec![0.0; many * many];
+        for (first, second, coefficient) in gases::PAIRS {
+            let place = |name: &str| names.iter().position(|known| *known == name);
+            if let (Some(i), Some(j)) = (place(first), place(second)) {
+                pairs[i * many + j] = coefficient;
+                pairs[j * many + i] = coefficient;
             }
-        });
+        }
+        Self::of(substances, pairs)
+    }
+
+    fn of(substances: Vec<Substance>, pairs: Vec<f64>) -> Result<Self, GasError> {
+        let components = substances.iter().map(Substance::component);
+        let components = components.collect::<Result<Vec<_>, _>>()?;
+        let gases = substances.iter().map(|s| s.gas_j_mol(STANDARD_K));
         Ok(Self {
-            components: components.collect(),
-            standard: records.iter().map(|r| r.gas_j_mol(STANDARD_K)).collect(),
-            records,
-            kg_mol,
+            standard: gases.collect(),
+            kg_mol: components.iter().map(|c| c.molar_mass.value()).collect(),
+            components,
+            pairs,
+            substances,
         })
     }
 
-    pub fn names(&self) -> impl Iterator<Item = &'static str> + '_ {
-        self.records.iter().map(|record| record.name)
+    pub fn names(&self) -> impl Iterator<Item = &str> + '_ {
+        self.substances.iter().map(Substance::name)
     }
 
-    /// Atoms of carbon and of hydrogen in a molecule of each.
-    pub fn atoms(&self) -> impl Iterator<Item = [u16; 2]> + '_ {
-        self.records.iter().map(|r| r.atoms.map(|n| n as u16))
+    /// Atoms of carbon, hydrogen, sulfur, nitrogen and oxygen in a molecule of each. A cut has no formula.
+    pub fn atoms(&self) -> impl Iterator<Item = Option<[u16; 5]>> + '_ {
+        self.substances.iter().map(|substance| match substance {
+            Substance::Listed(record, [s, n, o]) => {
+                let [c, h] = record.atoms;
+                Some([c, h, *s, *n, *o].map(|atoms| atoms as u16))
+            }
+            Substance::Cut(_) => None,
+        })
     }
 
     /// Kilograms in a mole of each.
@@ -858,7 +965,8 @@ impl Hydrocarbons {
 
     /// Critical temperatures, K.
     pub fn critical_k(&self) -> impl Iterator<Item = f64> + '_ {
-        self.records.iter().map(|record| record.critical[0])
+        let each = self.components.iter();
+        each.map(|component| component.critical_temperature.value())
     }
 
     fn mixture(&self, shares: &[f64]) -> Result<PengRobinsonMixtureV1, GasError> {
@@ -867,7 +975,7 @@ impl Hydrocarbons {
         Ok(PengRobinsonMixtureV1::new(
             self.components.clone(),
             shares,
-            vec![],
+            self.pairs.clone(),
         )?)
     }
 
@@ -878,7 +986,7 @@ impl Hydrocarbons {
     }
 
     fn ideal(&self, kelvin: f64, shares: &[f64]) -> f64 {
-        let gas = self.records.iter().zip(&self.standard);
+        let gas = self.substances.iter().zip(&self.standard);
         mean(shares, gas.map(|(r, zero)| r.gas_j_mol(kelvin) - zero)) / sum(shares)
     }
 
@@ -902,6 +1010,43 @@ impl Hydrocarbons {
         Ok(Phase {
             ln_fugacity: found.log_fugacity_coefficients().to_vec(),
             j_mol: self.ideal(kelvin, shares) + found.residual_enthalpy_j_mol(),
+            compressibility: found.compressibility_factor(),
+        })
+    }
+
+    /// The same phase, substance by substance. FrankenSim derives each one's part of the heat, and that is also what turns its fugacity with temperature.
+    pub fn partials(
+        &self,
+        kelvin: f64,
+        pascal: f64,
+        shares: &[f64],
+        side: Side,
+    ) -> Result<Partials, GasError> {
+        within("temperature_k", kelvin, RANGE_K)?;
+        within("pressure_pa", pascal, PHASES_PA)?;
+        let (mixture, warm) = (self.mixture(shares)?, Temperature::new(kelvin));
+        let state = mixture.evaluate_pt(warm, Pressure::new(pascal))?;
+        let found = state.select(match side {
+            Side::Liquid => PengRobinsonPhaseV1::Liquid,
+            Side::Vapor => PengRobinsonPhaseV1::Vapor,
+        });
+        let density = Density::new(found.mass_density_kg_per_m3());
+        let heats = mixture.evaluate_density_partial_calorics(warm, density)?;
+        let residual = heats.components().iter();
+        let residual: Vec<f64> = residual.map(|c| c.residual_enthalpy_j_mol()).collect();
+        let turns = residual
+            .iter()
+            .map(|h| -h / (GAS_CONSTANT * kelvin * kelvin));
+        let gas = self.substances.iter().zip(&self.standard);
+        let gas = gas.map(|(s, zero)| s.gas_j_mol(kelvin) - zero);
+        Ok(Partials {
+            ln_fugacity: found.log_fugacity_coefficients().to_vec(),
+            slope: turns.collect(),
+            j_mol: residual
+                .iter()
+                .zip(gas)
+                .map(|(h, ideal)| h + ideal)
+                .collect(),
             compressibility: found.compressibility_factor(),
         })
     }
@@ -1096,7 +1241,7 @@ impl Hydrocarbons {
 
     /// Of a liquid, as the mean of its substances by moles, Pa s.
     pub fn viscosity(&self, kelvin: f64, shares: &[f64]) -> Result<f64, GasError> {
-        let each = self.records.iter().map(|record| record.viscosity(kelvin));
+        let each = self.substances.iter().map(|s| s.viscosity(kelvin));
         let each = each.collect::<Result<Vec<_>, _>>()?;
         Ok(mean(shares, each.into_iter()) / sum(shares))
     }

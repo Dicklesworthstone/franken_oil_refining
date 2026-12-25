@@ -1,0 +1,121 @@
+first	second	coefficient
+1,3-butadiene	1-butene	0.0022
+1,3-butadiene	n-butane	0.0141
+1-butene	carbon dioxide	0.0593
+1-butene	n-butane	0.0007
+1-butene	propylene	0.0004
+benzene	carbon dioxide	0.0774
+benzene	cyclohexane	0.0126
+benzene	ethane	0.0322
+benzene	ethylene	0.0311
+benzene	methane	0.0807
+benzene	n-heptane	0.0011
+benzene	n-hexane	0.0078
+benzene	n-octane	0.003
+benzene	n-pentane	0.0189
+benzene	nitrogen	0.1641
+benzene	propane	0.0233
+carbon dioxide	cyclohexane	0.1052
+carbon dioxide	ethane	0.13
+carbon dioxide	ethylene	0.0541
+carbon dioxide	hydrogen	-0.1622
+carbon dioxide	hydrogen sulfide	0.0967
+carbon dioxide	isobutane	0.13
+carbon dioxide	isopentane	0.1219
+carbon dioxide	methane	0.0978
+carbon dioxide	n-butane	0.1352
+carbon dioxide	n-decane	0.1141
+carbon dioxide	n-heptane	0.1
+carbon dioxide	n-hexane	0.11
+carbon dioxide	n-pentane	0.1252
+carbon dioxide	nitrogen	-0.0122
+carbon dioxide	propane	0.1315
+carbon dioxide	propylene	0.0933
+carbon dioxide	toluene	0.1056
+carbon monoxide	ethane	-0.0226
+carbon monoxide	hydrogen	0.0919
+carbon monoxide	hydrogen sulfide	0.0544
+carbon monoxide	methane	0.03
+carbon monoxide	nitrogen	0.03
+carbon monoxide	propane	0.0259
+cyclohexane	ethane	0.0178
+cyclohexane	methane	0.0389
+cyclohexane	n-hexane	-0.0049
+cyclohexane	n-pentane	0.0037
+ethane	ethylene	0.0078
+ethane	hydrogen	-0.0781
+ethane	hydrogen sulfide	0.0952
+ethane	isobutane	-0.0067
+ethane	methane	-0.0059
+ethane	n-butane	0.0089
+ethane	n-decane	0.0144
+ethane	n-heptane	0.0033
+ethane	n-hexane	-0.04
+ethane	n-octane	0.0185
+ethane	n-pentane	0.0078
+ethane	nitrogen	0.0533
+ethane	propane	0.0011
+ethane	propylene	0.0089
+ethylene	hydrogen	0.0633
+ethylene	methane	0.0244
+ethylene	n-butane	0.0922
+ethylene	n-decane	0.0253
+ethylene	n-heptane	0.0144
+ethylene	nitrogen	0.0856
+hydrogen	methane	-0.0044
+hydrogen	n-butane	-0.397
+hydrogen	n-heptane	-0.1167
+hydrogen	n-hexane	-0.03
+hydrogen	nitrogen	0.0711
+hydrogen	propane	-0.1311
+hydrogen	propylene	-0.1037
+hydrogen	toluene	-0.51
+hydrogen sulfide	isobutane	0.0474
+hydrogen sulfide	n-decane	0.0333
+hydrogen sulfide	n-pentane	0.063
+hydrogen sulfide	nitrogen	0.1652
+hydrogen sulfide	propane	0.0878
+isobutane	methane	0.0256
+isobutane	n-butane	-0.0004
+isobutane	nitrogen	0.1033
+isobutane	propane	-0.0078
+isobutane	propylene	-0.0144
+isopentane	methane	-0.0056
+isopentane	nitrogen	0.0922
+isopentane	propane	0.0111
+m-xylene	methane	0.0844
+methane	n-butane	0.0185
+methane	n-decane	0.0411
+methane	n-heptane	0.03
+methane	n-hexane	0.04
+methane	n-nonane	0.0474
+methane	n-octane	0.0496
+methane	n-pentane	0.023
+methane	nitrogen	0.0289
+methane	propane	0.0119
+methane	propylene	0.033
+methane	toluene	0.097
+n-butane	n-decane	0.0078
+n-butane	n-heptane	0.0033
+n-butane	n-hexane	-0.0056
+n-butane	n-octane	0.0074
+n-butane	n-pentane	0.0174
+n-butane	nitrogen	0.0711
+n-butane	propane	0.0033
+n-decane	nitrogen	0.1122
+n-decane	propane	0.0
+n-heptane	n-hexane	-0.0078
+n-heptane	n-pentane	0.0074
+n-heptane	nitrogen	0.1441
+n-heptane	propane	0.0056
+n-hexane	nitrogen	0.1496
+n-hexane	propane	0.0007
+n-octane	n-pentane	0.0
+n-octane	nitrogen	-0.4
+n-octane	propane	0.0
+n-pentane	nitrogen	0.1
+n-pentane	propane	0.0267
+nitrogen	oxygen	-0.0159
+nitrogen	propane	0.0878
+nitrogen	propylene	0.09
+propane	propylene	0.0078

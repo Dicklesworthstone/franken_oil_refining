@@ -65,7 +65,7 @@ pub struct ColumnRun {
     /// Bottoms, distillate and, if the duty asks for it, vapor.
     pub output: KernelOutput,
     /// The names of the substances that the feed holds, in the order in which `settled` has them.
-    pub names: Vec<&'static str>,
+    pub names: Vec<String>,
     /// Moles and joules of the interval, where [`Settled`] speaks of a second.
     pub settled: Settled,
     /// The heat that warms the feed before the column, J.
@@ -329,7 +329,7 @@ impl<'a> ColumnKernel<'a> {
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
         Ok(ColumnRun {
             output,
-            names,
+            names: names.into_iter().map(str::to_owned).collect(),
             warming_j: match self.duty.feed {
                 Feed::AsItComes => 0.0,
                 Feed::Boiling(_) => settled.feed.j_mol * total - comes_j,

@@ -111,6 +111,11 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let widths: BTreeSet<_> = oils.lines().map(|l| l.split('\t').count()).collect();
     assert_eq!((oils.lines().count(), widths), (41, BTreeSet::from([40])));
     used.insert("chemicals-1.5.2");
+    // Those of thirteen gases and olefins beside them, and how strongly two substances attract each other, which `gases` in forl-thermo-bridge reads.
+    let gases = include_str!("../../../tests/fixtures/plant/gases.tsv");
+    let pairs = include_str!("../../../tests/fixtures/plant/interactions.tsv");
+    assert_eq!([gases, pairs].map(|table| table.lines().count()), [14, 121]);
+    used.insert("thermo-0.6.1");
     // The carbon numbers of 43 solvents, which `carbon_numbers` in forl-flowsheet reads. Each class adds up to its total.
     let solvents = include_str!("../../../tests/fixtures/plant/solvents.tsv");
     let mut names = BTreeSet::new();

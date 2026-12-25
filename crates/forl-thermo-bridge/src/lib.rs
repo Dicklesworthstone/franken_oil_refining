@@ -210,6 +210,7 @@ pub mod hydrocarbons;
 
 pub mod moist_air;
 pub mod naphtha;
+pub mod petroleum;
 
 pub mod records;
 pub mod reforming;

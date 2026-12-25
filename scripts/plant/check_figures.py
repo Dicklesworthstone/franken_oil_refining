@@ -15,6 +15,7 @@ import argparse
 import csv
 import hashlib
 import html
+import json
 import re
 import struct
 import subprocess
@@ -35,7 +36,8 @@ COOLER = {"DC-cal": "almeria-cooler-calibration", "DC-val": "almeria-cooler-vali
 COMBINED = {"Tin": "Tdc_in", "w_fan": "wdc", "q": "qdc", "Tout": "Tdc_out"}  # what LATER calls the columns of the air cooler
 TURBINE = "uci-gas-turbine-2019"  # the source of gas_turbine_hours.tsv: every tenth row of its five files
 OLDER = "georgiev-2023"  # the source of its rows A
-PACKAGE = "chemicals-1.5.2"  # the source of the constants in hydrocarbons.tsv: tables in an archive of a Python package
+PACKAGE = "chemicals-1.5.2"  # the source of the constants in hydrocarbons.tsv and gases.tsv: tables in an archive of a Python package
+PAIRS = "thermo-0.6.1"  # the source of interactions.tsv: ChemSep's table for the Peng-Robinson equation in the archive of another package
 TABLES = {  # which columns of hydrocarbons.tsv stand in which table, and what they are called there
     "Critical Properties/Yaws Collection": {"critical_k": "Tc", "critical_pa": "Pc", "acentric": "omega"},
     "Critical Properties/Appendix to PSRK Revision 4": {"psrk_k": "Tc", "psrk_pa": "Pc", "psrk_acentric": "omega"},
@@ -43,6 +45,7 @@ TABLES = {  # which columns of hydrocarbons.tsv stand in which table, and what t
     "Viscosity/VDI PPDS Dynamic viscosity of saturated liquids polynomials": {k: k for k in "ABCDE"},
     "Phase Change/CRC Handbook Heat of Vaporization": {"measured_latent_j_mol": "HvapTb"},
 }
+TWICE = {("sun-2023", "5")}  # the text of these pages holds a table twice, one over the other, so that its numbers touch each other
 SOLVENTS = "carb-98-310"  # the source of solvents.tsv
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
 CLIENT = "Mozilla/5.0 (compatible; public-records-archive-capture/0.1)"
@@ -75,6 +78,8 @@ def pages(path):
             data = archive.read(next(n for end in (".pdf", "README.md", ".csv") for n in archive.namelist() if n.endswith(end)))
     if data.startswith(b"\x1f\x8b"):
         with tarfile.open(path) as archive:
+            if PAIRS in archive.getnames()[0]:
+                return [archive.extractfile(f"{PAIRS}/thermo/Interaction Parameters/ChemSep/pr.json").read().decode("utf-8")]
             return [archive.extractfile(f"{PACKAGE}/chemicals/{name}.tsv").read().decode("utf-8") for name in TABLES]
     if data.startswith(b"%PDF"):
         return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
@@ -122,7 +127,8 @@ def main():
         # Columns of fixed width leave no space before a minus sign, and in a formula one constant is taken from another.
         joined = re.fullmatch(r"-\d\.\d{8}E[+-]\d\d", f["printed"]) or f["kind"] == "correlation" and f["printed"].startswith("\N{MINUS SIGN}")
         before = "" if joined else r"(?<![\d.])"
-        if not re.search(rf"{before}{re.escape(f['printed'])}(?![\d])", page):
+        after = "" if (f["source"], f["page"]) in TWICE else r"(?![\d])"
+        if not re.search(rf"{before if after else ''}{re.escape(f['printed'])}{after}", page):
             wrong.append(f"{f['case']} {f['quantity']}: {f['printed']!r} is not on page {f['page']} of {f['source']}")
     # Solubility points are compared as numbers: the scan prints 26.40 where the table here has 26.4.
     points = table("amine_solubility.tsv")
@@ -264,16 +270,27 @@ def main():
                 if wanted != [row for row in hours if row["year"] == year]:
                     wrong.append(f"gas turbine, {year}: not every tenth row of the archive's file")
     # Each constant of a hydrocarbon stands in the row of its CAS number. A viscosity may be another substance's.
-    oils, constants = table("hydrocarbons.tsv"), 0
-    cas = {row["substance"]: row["cas"] for row in oils}
+    oils, gases, constants = table("hydrocarbons.tsv"), table("gases.tsv"), 0
+    cas = {row["substance"]: row["cas"] for row in oils + gases}
     for (name, columns), page in zip(TABLES.items(), text.get(PACKAGE, [])):
         there = {row["CAS"]: row for row in csv.DictReader(page.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)}
-        for row in oils:
-            own = there.get(cas[row["viscosity_of"]] if name.startswith("Viscosity") else row["cas"], {})
+        for row in oils + gases:
+            own = there.get(cas[row["viscosity_of"]] if name.startswith("Viscosity") and row in oils else row["cas"], {})
             for column, called in columns.items():
+                if column not in row:  # no curve of a gas's viscosity or heat of vaporization is used
+                    continue
                 constants += row[column] != "-"
                 if row[column] != (own.get(called) or "-"):
                     wrong.append(f"{row['substance']} {column}: {row[column]} is not in {name}")
+    # An interaction coefficient stands under the CAS numbers of its two substances.
+    pairs = table("interactions.tsv")
+    if PAIRS in text:
+        there = json.loads(text[PAIRS][0])["data"]
+        for row in pairs:
+            both = cas[row["first"]], cas[row["second"]]
+            own = there.get(" ".join(both)) or there.get(" ".join(both[::-1])) or {}
+            if float(row["coefficient"]) != own.get("kij"):
+                wrong.append(f"{row['first']} with {row['second']}: {row['coefficient']} is not ChemSep's")
     # A solvent's numbers stand between its name and the next one. The range has no decimal point. Which number belongs to which class is checked by the sums
     # in plant_figures.rs, because one of them is printed half a line too high.
     solvents, spread = table("solvents.tsv"), 0
@@ -291,7 +308,7 @@ def main():
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons and gases, {len(pairs)} pairs of them, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""The second calculation of a column for light hydrocarbons, tray by tray (RC-33.42 to RC-33.44). It gave the forecasts that were posted on the beads
-before their answers were read.
+"""The second calculation of a column for light hydrocarbons, tray by tray (RC-33.42 to RC-33.44). Its first form gave the forecasts that were posted on the
+beads before their answers were read. Since RC-33.67 the column is solved by staged_reference.py, which gives the same numbers.
 
     python3 scripts/plant/light_column_reference.py [--check | --score | --after | --pure | --records PACKAGE]
 
@@ -24,6 +24,8 @@ from functools import cache
 from pathlib import Path
 
 import numpy as np
+
+from staged_reference import Tower
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, ZERO, STANDARD, ATMOSPHERE = 8.31446261815324, 273.15, 298.15, 101325.0
@@ -74,7 +76,8 @@ class Mixture:
     def __init__(self, names, psrk=False):
         """`psrk` takes the critical data of that table where it has the substance."""
         data = [constants(n) for n in names]
-        self.names = list(names)
+        # Interaction coefficients, a row and a column for each substance. Between hydrocarbons they are all zero.
+        self.names, self.pairs = list(names), None
         self.kg_mol = np.array([c * CARBON + h * HYDROGEN for c, h, *_ in data])
         self.tc, self.pc, self.w = np.array([d[5] if psrk and d[5] else d[2] for d in data]).T
         self.k = 0.37464 + 1.54226 * self.w - 0.26992 * self.w ** 2
@@ -94,22 +97,37 @@ class Mixture:
                          + a4 * (3 * y ** 2 + 5 / 3 * y ** 3 + y ** 4 + 0.6 * y ** 5 + y ** 6 / 3) + (a4 - a5 / (a6 + a7) ** 2) * y ** 7 / 7)
         return R * (a0 * t + a1 * np.exp(-a2 / t) / a2 + h)
 
+    def partials(self, t, p, x, liquid):
+        """Of each substance: the logarithm of its fugacity coefficient, that number's slope with temperature, and its partial heat in J/mol above the ideal
+        gas at 25 °C. And the phase's compressibility."""
+        t, p = np.asarray(t, float), np.asarray(p, float)
+        root = np.sqrt(t[:, None] / self.tc)
+        q = np.sqrt(self.a0) * (1 + self.k * (1 - root))  # square root of each substance's attraction, and its slope
+        dq = -np.sqrt(self.a0) * self.k * root / (2 * t[:, None])
+        xq, xdq = x * q, x * dq
+        near, dnear = (v.sum(1)[:, None] - (0.0 if self.pairs is None else v @ self.pairs) for v in (xq, xdq))
+        s, ds = q * near, dq * near + q * dnear
+        a, da, bm, rt = (x * s).sum(1), (x * ds).sum(1), (x * self.b).sum(1), R * t
+        A, B = a * p / rt ** 2, bm * p / rt
+        z = self.root(A, B, liquid)
+        r2 = math.sqrt(2)
+        up, low = z + (1 + r2) * B, z + (1 - r2) * B
+        log = np.log(up / low) / (2 * r2 * B)
+        part = self.b / bm[:, None]
+        g = 2 * s / a[:, None] - part
+        lnphi = part * (z - 1)[:, None] - np.log(z - B)[:, None] - (A * log)[:, None] * g
+        # Slopes at one pressure and composition.
+        dA, dB = A * (da / a - 2 / t), -B / t
+        dz = -(dB * z * z + (dA - 6 * B * dB - 2 * dB) * z - (dA * B + A * dB - 2 * B * dB - 3 * B * B * dB)) / (3 * z * z + 2 * (B - 1) * z + A - 3 * B * B - 2 * B)
+        dlog = ((dz + (1 + r2) * dB) / up - (dz + (1 - r2) * dB) / low) / (2 * r2 * B) - log * dB / B
+        dg = 2 * ds / a[:, None] - 2 * s * (da / a ** 2)[:, None]
+        slope = part * dz[:, None] - ((dz - dB) / (z - B))[:, None] - ((dA * log + A * dlog)[:, None] * g + (A * log)[:, None] * dg)
+        return lnphi, slope, self.gas_enthalpy(t) - self.zero - R * (t ** 2)[:, None] * slope, z
+
     def phase(self, t, p, x, liquid):
         """Logarithm of each fugacity coefficient, and the enthalpy in J/mol above the ideal gas at 25 °C."""
-        t, p = np.asarray(t, float), np.asarray(p, float)
-        root = 1 + self.k * (1 - np.sqrt(t[:, None] / self.tc))
-        q = np.sqrt(self.a0) * root  # square root of each substance's attraction
-        slope = -np.sqrt(self.a0) * self.k * np.sqrt(t[:, None] / self.tc) / (2 * t[:, None])
-        qm, dqm, bm = (x * q).sum(1), (x * slope).sum(1), (x * self.b).sum(1)
-        rt = R * t
-        A, B = qm ** 2 * p / rt ** 2, bm * p / rt
-        z = self.root(A, B, liquid)
-        s = math.sqrt(2)
-        log = np.log((z + (1 + s) * B) / (z + (1 - s) * B)) / (2 * s * B)
-        lnphi = (self.b / bm[:, None]) * (z - 1)[:, None] - np.log(z - B)[:, None] - (A * log)[:, None] * (2 * q / qm[:, None] - self.b / bm[:, None])
-        # H - H(ideal) = RT (Z - 1) + (T a' - a) / (2 sqrt 2 b) ln(...)
-        departure = rt * (z - 1) + (2 * t * qm * dqm - qm ** 2) * p / rt * log
-        return lnphi, (x * (self.gas_enthalpy(t) - self.zero)).sum(1) + departure
+        lnphi, _, heat, _ = self.partials(t, p, x, liquid)
+        return lnphi, (x * heat).sum(1)
 
     @staticmethod
     def root(a, b, liquid):
@@ -131,8 +149,7 @@ class Mixture:
 
     def volume(self, t, p, x, liquid):
         """Compressibility of one phase."""
-        q = x @ (np.sqrt(self.a0) * (1 + self.k * (1 - np.sqrt(t / self.tc))))
-        return self.root(np.array([q ** 2 * p / (R * t) ** 2]), np.array([x @ self.b * p / (R * t)]), liquid)[0]
+        return self.partials([t], [p], x[None], liquid)[3][0]
 
     def ratio(self, t, p, x, y):
         """Equilibrium constants between a liquid x and a vapor y."""
@@ -204,7 +221,7 @@ class Column:
         self.feed_k, share, self.x_feed, self.y_feed = self.throttle(joules, self.p[self.at], feed_k)
         self.vapor, self.feed_j_s, self.share = share * self.feed, self.feed * joules, share
         self.d_kg, self.r_kg, self.reflux_k, self.T = distillate_kg_s, reflux_kg_s, reflux_k, None
-        self.leaves_kg, self.p0, self.cooled = leaves_kg_s, condenser_pa or self.p[0], None
+        self.leaves_kg, self.p0, self.settled = leaves_kg_s, condenser_pa or self.p[0], None
 
     def heat(self, kelvin, pascal):
         """J in a mole of feed with the phases that it has at a temperature and pressure."""
@@ -222,112 +239,38 @@ class Column:
                 break
         return (middle, *self.heat(middle, pascal)[1:])
 
-    def cool(self, z):
-        """The condenser is one more stage in equilibrium: its temperature, the vapor's share, and what liquid and vapor hold."""
-        mix = self.mix
-        if self.reflux_k is not None:
-            return (self.reflux_k, *mix.flash(self.reflux_k, self.p0, z))
-        part = lambda y: self.leaves_kg / (y @ mix.kg_mol) * (z @ mix.kg_mol) / (self.d_kg + self.r_kg)
-        if self.cooled is None:
-            low, high = COLDEST, mix.boil(self.p0, z, dew=True)[0]
-            while high - low > 1e-3:
-                middle = (low + high) / 2
-                low, high = (middle, high) if mix.flash(middle, self.p0, z)[0] <= part(z) else (low, middle)
-            self.cooled = (high, *mix.flash(high, self.p0, z))
-        t, old, x, y = self.cooled
-        for _ in range(3000):
-            share, k = part(y), mix.ratio([t], [self.p0], x[None], y[None])[0]
-            x = z / (1 + share * (k - 1))
-            y = k * x
-            miss = math.log(y.sum() / x.sum())
-            t, x, y = t - max(-8.0, min(8.0, miss / 0.03)), x / x.sum(), y / y.sum()
-            if abs(miss) < 1e-13 and abs(share - old) < 1e-13:
-                return t, share, x, y
-            old = share
-        raise ArithmeticError("the condenser did not settle")
-
     def guess(self):
-        """Light above, heavy below, the feed's composition everywhere."""
+        """Light above, heavy below, an even rise of temperature, and the same vapor on all trays above the feed and on all below it."""
         mix, n, F, top, left = self.mix, self.trays, self.feed, np.zeros(len(self.z)), self.d_kg
         for i in np.argsort(mix.tc):
             top[i] = min(self.z[i] * F, left / mix.kg_mol[i])
             left -= top[i] * mix.kg_mol[i]
         t_top, t_bottom = mix.boil(self.p[0], top + 1e-9, dew=True)[0], mix.boil(self.p[-1], self.z * F - top + 1e-9)[0]
-        x = np.tile(self.z, (n + 1, 1))
         D = top.sum()
-        self.first_overhead = (top + 1e-9) / (top + 1e-9).sum()
         V = np.full(n + 1, D * (1 + self.r_kg / self.d_kg))
         V[self.at + 1:] = max(V[0] - self.vapor, D)
-        return t_top + (t_bottom - t_top) * np.arange(n + 1) / n, x, x.copy(), V, D
+        cold = self.reflux_k if self.reflux_k is not None else t_top - 20
+        return np.append(cold, t_top + (t_bottom - t_top) * np.arange(n + 1) / n), np.append(max(self.leaves_kg, 1e-3) / 0.03, V), None, None
 
     def run(self, part):
         """`part` is how far the vapor gets towards equilibrium on each tray."""
-        mix, n, f, F = self.mix, self.trays, self.at, self.feed
-        e = np.append(np.full(n, part), 1.0)
-        t, x, y, V, D = self.guess() if self.T is None else (self.T, self.x, self.y, self.V, self.D)
-        cooled = self.cool(y[0] if self.T is not None else self.first_overhead)
-        reflux, wet = self.r_kg / (cooled[2] @ mix.kg_mol), cooled[2] / (y[0] if self.T is not None else self.first_overhead)
-        for turn in range(3000):
-            L = np.append(V[1:], 0.0) + np.where(np.arange(n + 1) >= f, F, 0.0) - D
-            k = mix.ratio(t, self.p, x, y)
-            x_new, y_new = self.substances(k, V, L, reflux, wet, e)
-            x_new, y_new = x_new / x_new.sum(1)[:, None], y_new / y_new.sum(1)[:, None]
-            miss = np.log((mix.ratio(t, self.p, x_new, y_new) * x_new).sum(1))
-            t_new = t - np.clip(miss / 0.03, -8, 8)
-            self.cooled = cooled = self.cool(y_new[0])
-            up, reflux, wet = (self.d_kg + self.r_kg) / (y_new[0] @ mix.kg_mol), self.r_kg / (cooled[2] @ mix.kg_mol), cooled[2] / y_new[0]
-            D = up - reflux
-            hv, hl = mix.phase(t_new, self.p, y_new, False)[1], mix.phase(t_new, self.p, x_new, True)[1]
-            hr = mix.phase([cooled[0]], [self.p0], cooled[2][None], True)[1][0]
-            V_new = np.empty(n + 1)
-            V_new[0] = up
-            for j in range(n):
-                fed = (F, self.feed_j_s) if j >= f else (0.0, 0.0)
-                V_new[j + 1] = (V_new[0] * (hv[0] - hl[j]) - reflux * (hr - hl[j]) - (fed[1] - fed[0] * hl[j])) / (hv[j + 1] - hl[j])
-            change = max(np.abs(t_new - t).max(), np.abs(x_new - x).max(), np.abs(V_new / V - 1).max())
-            # On its way a flow may not leave a stage without liquid. A column that ends there does not settle.
-            least = np.where(np.arange(n + 1) <= f, 1.1 * D, 0.1 * D)
-            x, y, t, V = x_new, y_new, t_new, np.maximum(V + np.clip(0.7 * (V_new - V), -0.3 * V, 0.5 * V), least)
-            if change < 1e-11:
-                break
+        mix, n, liquid = self.mix, self.trays, self.r_kg + self.d_kg - self.leaves_kg
+        if self.reflux_k is not None:
+            cold = {"kelvin": self.reflux_k}
         else:
-            raise ArithmeticError("the column did not settle")
-        B = F - D
-        self.T, self.x, self.y, self.V, self.L = t, x, y, V, L
-        self.d, self.b, self.D, self.B = (up * y[0] - reflux * cooled[2]) / D, x[-1], D, B
-        left = cooled[1] and mix.phase([cooled[0]], [self.p0], cooled[3][None], False)[1][0]
-        self.condenser = up * (hv[0] - (1 - cooled[1]) * hr - cooled[1] * left)
-        self.reboiler = up * hv[0] - reflux * hr + B * hl[-1] - self.feed_j_s
+            cold = {"leaves": self.leaves_kg} if self.leaves_kg > 0 else {"boiling": True}
+        fed = (self.at + 1, self.vapor * self.y_feed, (self.feed - self.vapor) * self.x_feed, self.feed_j_s)
+        tower = Tower(mix, np.append(self.p0, self.p), [fed], np.concatenate([[1.0], np.full(n, part), [1.0]]), self.r_kg / liquid, cold, ("condensed kg", liquid))
+        tower.run(*(self.settled or self.guess()), within=1e-11)
+        up = tower.v.sum(1)
+        self.settled = tower.t, up, tower.x, tower.y
+        # The condenser's own row stands apart: its temperature, the part that stays vapor, and what liquid and vapor hold.
+        self.cooled = tower.t[0], up[0] / (up[0] + tower.l[0].sum()), tower.x[0], tower.y[0]
+        self.T, self.x, self.y, self.V, self.L = tower.t[1:], tower.x[1:], tower.y[1:], up[1:], tower.l[1:].sum(1)
+        over = tower.v[0] + tower.drawn
+        self.D, self.B, self.d, self.b = over.sum(), tower.l[-1].sum(), over / over.sum(), tower.x[-1]
+        self.condenser, self.reboiler = -tower.given[0], tower.given[-1]
         return self
-
-    def substances(self, k, V, L, reflux, wet, e):
-        """Each substance's balance over all stages, solved from the top down and back up. What rises from a tray is part * k * x plus what came to it.
-        `wet` is each substance's share in the reflux over its share in the overhead."""
-        n, f = self.trays, self.at
-        p, q, above = np.zeros(len(self.z)), wet, reflux  # liquid from above = p + q * (vapor of this stage)
-        ps, qs, steps = [], [], []
-        for j in range(n + 1):
-            below = V[j + 1] if j < n else 0.0
-            a, h, fed = 1.0, 0.0, 0.0
-            if j == f:
-                a, h = below / (below + self.vapor), self.vapor * self.y_feed / (below + self.vapor)
-                fed = self.feed * self.z
-            ek, g, h = e[j] * k[j], (1 - e[j]) * a, (1 - e[j]) * h
-            out = V[j] - above * q
-            under = L[j] + out * ek
-            p, q = (above * p + fed - out * h) / under, (below - out * g) / under  # x = p + q * y below
-            steps.append((ek, g, h))
-            ps.append(p)
-            qs.append(q)
-            above = L[j]
-        x, y = np.empty_like(k), np.empty_like(k)
-        lower = np.zeros(len(self.z))
-        for j in range(n, -1, -1):
-            x[j] = ps[j] + qs[j] * lower
-            ek, g, h = steps[j]
-            y[j] = ek * x[j] + g * lower + h
-            lower = y[j]
-        return x, y
 
 
 def keys(mix, column, kelvin, pascal):
@@ -624,18 +567,18 @@ class IdealSolution(Mixture):
                 points.append((1 / kelvin, math.log(p)))
             self.curves.append(np.array(points[::-1]))
 
-    def ratio(self, t, p, x, y):
-        t, p = np.atleast_1d(np.asarray(t, float)), np.atleast_1d(np.asarray(p, float))
-        columns = []
-        for curve in self.curves:
+    def partials(self, t, p, x, liquid):
+        lnphi, slope, heat, z = super().partials(t, p, x, liquid)
+        if not liquid:
+            return np.zeros_like(lnphi), np.zeros_like(slope), heat, z
+        t, p = np.asarray(t, float), np.asarray(p, float)
+        for i, curve in enumerate(self.curves):
             inverse, log = curve.T
-            value = np.interp(1 / t, inverse, log)
-            for end, inside in ((0, 1), (-1, -2)):  # a straight line beyond both ends
-                beyond = 1 / t < inverse[0] if end == 0 else 1 / t > inverse[-1]
-                slope = (log[inside] - log[end]) / (inverse[inside] - inverse[end])
-                value = np.where(beyond, log[end] + slope * (1 / t - inverse[end]), value)
-            columns.append(np.exp(value) / p)
-        return np.array(columns).T
+            here = np.clip(np.searchsorted(inverse, 1 / t), 1, len(inverse) - 1)  # a straight line beyond both ends
+            rise = (log[here] - log[here - 1]) / (inverse[here] - inverse[here - 1])
+            lnphi[:, i] = log[here] + rise * (1 / t - inverse[here]) - np.log(p)
+            slope[:, i] = -rise / t ** 2
+        return lnphi, slope, heat, z
 
 
 def after():

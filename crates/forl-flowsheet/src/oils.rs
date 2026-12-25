@@ -7,7 +7,7 @@
 //! So [`Books`] give a stream the record's heat as a vapor at one temperature, the datum, and from there on the equation's. A drum and a reactor then speak
 //! of the same heats of formation, and a datum between the limits of all records serves streams that are colder than any of them.
 
-use crate::light_column::ColumnError;
+use crate::staged::ColumnError;
 use forl_unitops::network::caloric::{CaloricPackage, CaloricPhase};
 use forl_unitops::network::hydrocarbons::Hydrocarbons;
 use forl_unitops::network::published::ModelError;
@@ -53,10 +53,13 @@ impl Oils {
             let Some((_, ComponentKind::DefinedSpecies { atoms, .. })) = slot else {
                 return Err(ModelError::UncharacterizedComponent(*component));
             };
-            let formula = |[carbon, hydrogen]: [u16; 2]| {
-                let both = [(1, hydrogen), (6, carbon)];
-                let held = both.into_iter().filter(|atom| atom.1 > 0);
-                held.eq(atoms.iter().copied())
+            // The layout names elements by their number, the lightest first. A cut of an oil has no formula.
+            let formula = |held: Option<[u16; 5]>| {
+                held.is_some_and(|[c, h, s, n, o]| {
+                    let each = [(1, h), (6, c), (7, n), (8, o), (16, s)];
+                    let held = each.into_iter().filter(|atom| atom.1 > 0);
+                    held.eq(atoms.iter().copied())
+                })
             };
             if !here.clone().all(|i| formula(formulas[i])) {
                 return Err(ModelError::WrongFormula(*component));

@@ -245,3 +245,10 @@ fn nothing_is_lost() {
         .sum();
     assert!(lost / 2.0 < 0.5, "{lost} t/d");
 }
+
+/// Since RC-33.67 another solver runs this column. It finds what the first one found.
+#[test]
+fn the_first_solver_found_the_same() {
+    let gaps = light_column::since_the_first_solver(DEBUTANIZER.case, &posted());
+    assert!(gaps[0] < light_column::SINCE[0] && gaps[1] < light_column::SINCE[1]);
+}

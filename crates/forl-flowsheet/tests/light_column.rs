@@ -383,5 +383,15 @@ fn what_a_column_cannot_do_is_refused() {
         reflux_kg_s: 0.01,
         ..load
     };
-    assert!(run(&oils, &trays, &dry, given).is_err());
+    let error = refused(&trays, &dry, given);
+    assert!(matches!(error, ColumnError::DryStage(_)), "{error}");
+    assert_eq!(error.refusal_code(), Some(106));
+}
+
+/// Since RC-33.67 another solver runs this column. It finds what the first one found.
+#[test]
+fn the_first_solver_found_the_same() {
+    let gaps =
+        light_column::since_the_first_solver(PORVOO.case, &PORVOO.run(None, Efficiency::OConnell));
+    assert!(gaps[0] < light_column::SINCE[0] && gaps[1] < light_column::SINCE[1]);
 }

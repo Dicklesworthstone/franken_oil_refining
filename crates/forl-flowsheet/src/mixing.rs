@@ -22,7 +22,7 @@ fn less(a: &mut [f64], part: f64, b: &[f64]) {
 }
 
 #[derive(Default)]
-pub(super) struct Mixing {
+pub(crate) struct Mixing {
     /// How far the last round moved, and where it ended.
     last: Option<[Vec<f64>; 2]>,
     /// By how much both changed from round to round, the newest first.
@@ -30,10 +30,6 @@ pub(super) struct Mixing {
 }
 
 impl Mixing {
-    pub fn forget(&mut self) {
-        *self = Self::default();
-    }
-
     /// Where the next round should start after one that went from `from` to `to`.
     pub fn next(&mut self, from: &[f64], to: Vec<f64>) -> Vec<f64> {
         let mut moved = to.clone();
@@ -106,16 +102,9 @@ mod tests {
     }
 
     #[test]
-    fn after_forgetting_it_goes_on_from_the_last_result() {
-        let mut mixing = Mixing::default();
-        let mut x = vec![0.0; 3];
-        for _ in 0..2 {
-            let to = round(&x);
-            x = mixing.next(&x, to);
-        }
-        assert_ne!(x, round(&round(&[0.0; 3])));
-        mixing.forget();
+    fn the_first_round_goes_on_from_its_result() {
+        let x = vec![0.5; 3];
         let to = round(&x);
-        assert_eq!(mixing.next(&x, to.clone()), to);
+        assert_eq!(Mixing::default().next(&x, to.clone()), to);
     }
 }

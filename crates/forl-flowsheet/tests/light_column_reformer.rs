@@ -404,3 +404,12 @@ fn the_condenser_leaves_the_plants_vapor() {
         assert!(off.abs() < 1e-8, "{name}: {off}");
     }
 }
+
+/// Since RC-33.67 another solver runs this column. It finds what the first one found.
+#[test]
+fn the_first_solver_found_the_same() {
+    for column in [&STABILIZER, &SPLITTER] {
+        let gaps = light_column::since_the_first_solver(column.plant.case, &column.settled);
+        assert!(gaps[0] < light_column::SINCE[0] && gaps[1] < light_column::SINCE[1]);
+    }
+}

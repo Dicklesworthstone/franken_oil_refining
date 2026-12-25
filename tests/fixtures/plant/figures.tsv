@@ -4331,3 +4331,133 @@ stack/coker-2020	charge_rate	38,500	bbl/day	measured	detroit-2020-08-11	3
 stack/coker-2020	heat_input	208	1e6 Btu/h	measured	detroit-2020-08-11	3
 stack/gas-oil-2020	charge_rate	43,000	bbl/day	measured	detroit-2020-08-13	3
 stack/gas-oil-2020	heat_input	51.1	1e6 Btu/h	measured	detroit-2020-08-13	3
+gas-plant/sun-2023	rich_gas_hydrogen	7.61	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_nitrogen	10.51	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_oxygen	1.23	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_carbon monoxide	0.71	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_carbon dioxide	1.24	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_methane	11.12	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_ethylene	5.26	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_ethane	5.91	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_propylene	14.65	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_propane	7.86	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_1,3-butadiene	0.05	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_1-butene	3.47	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_cis-2-butene	2.35	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_trans-2-butene	1.82	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_isobutene	2.09	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_n-butane	3.55	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_isobutane	8.98	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_n-pentane	0.72	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_isopentane	5.62	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	rich_gas_n-hexane	5.25	mol%	entered by the authors in a simulator	sun-2023	5
+gas-plant/sun-2023	stabilized_gasoline_cooled	40	degC	entered by the authors in a simulator	sun-2023	4
+gas-plant/sun-2023	naphtha_pressure	1.2	MPa	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_temperature	30	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_flow	48,998	kg/h	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_density	735.7	kg/m3	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_0	53	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_10	93	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_30	115	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_50	135	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_70	154	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_90	180	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	naphtha_tbp_100	204	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_pressure	1.2	MPa	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_temperature	35	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_flow	79,974	kg/h	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_density	827.2	kg/m3	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_0	188	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_10	226	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_30	249	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_50	272	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_70	303	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_90	332	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	lean_oil_tbp_100	342	degC	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	absorber_pressure	1.24	MPa	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	absorber_stages	20	1	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	desorber_pressure	1.5	MPa	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	desorber_stages	20	1	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	reabsorber_pressure	1.13	MPa	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	reabsorber_stages	7	1	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	stabilizer_pressure	1.2	MPa	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	stabilizer_stages	20	1	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	absorber_feed_stage_naphtha	2	1	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	stabilizer_feed_stage	10	1	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	absorber_middle_limit	2	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	desorber_light_limit	0.7	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	desorber_light_limit_in_the_text	7.0	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	reabsorber_heavier_limit	3	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	stabilizer_light_limit	3	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	stabilizer_heavy_limit	1.5	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	stabilizer_middle_limit	1	mol%	entered by the authors in a simulator	sun-2023	6
+gas-plant/sun-2023	industrial_rich_gas	86.417	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_naphtha	49.142	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_lean_oil	18.118	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_dry_gas	19.128	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_lpg	49.395	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_gasoline	65.136	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_rich_oil	18.154	t/h	called industrial by the authors	sun-2023	6
+gas-plant/sun-2023	industrial_loss	1.864	t/h	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_absorber_top	33.7	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_absorber_bottom	45.6	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_absorber_top_pressure	1.24	MPa	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_reabsorber_top	38.4	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_reabsorber_bottom	43.3	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_reabsorber_top_pressure	1.18	MPa	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_desorber_top	44.3	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_desorber_bottom	56.3	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_desorber_top_pressure	1.53	MPa	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_stabilizer_top	47.5	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_stabilizer_bottom	187.4	degC	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	industrial_stabilizer_top_pressure	1.13	MPa	called industrial by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_rich_gas	85.107	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_naphtha	48.856	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_lean_oil	17.449	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_dry_gas	19.117	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_lpg	48.515	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_gasoline	64.063	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_rich_oil	19.717	t/h	simulated by the authors	sun-2023	6
+gas-plant/sun-2023	simulated_absorber_top	33.8	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_absorber_bottom	45.4	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_absorber_top_pressure	1.24	MPa	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_reabsorber_top	38.2	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_reabsorber_bottom	42.5	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_reabsorber_top_pressure	1.13	MPa	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_desorber_top	45	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_desorber_bottom	54.4	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_desorber_top_pressure	1.52	MPa	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_stabilizer_top	47.3	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_stabilizer_bottom	190.6	degC	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	simulated_stabilizer_top_pressure	1.2	MPa	simulated by the authors	sun-2023	7
+gas-plant/sun-2023	annex_absorber_gas_temperature	43.00	degC	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_absorber_bottoms_temperature	49.55	degC	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_desorber_gas_temperature	44.30	degC	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_desorber_bottoms_temperature	120.49	degC	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_stabilizer_bottoms_temperature	194.37	degC	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_reabsorber_bottoms_temperature	48.82	degC	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_desorber_bottoms_pressure	1.53	MPa	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_desorber_bottoms_ethane	0.0103	mol/mol	simulated by the authors	sun-2023	14
+gas-plant/sun-2023	annex_desorber_bottoms_ethylene	0.0000	mol/mol	simulated by the authors	sun-2023	14
+oil/lee-kesler-1976	kelvin_1	189.8	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	kelvin_2	450.6	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	kelvin_3	0.4244	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	kelvin_4	0.1174	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	kelvin_5	0.1441	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	kelvin_6	1.0069	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_1	5.689	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_2	0.0566	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_3	0.43639	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_4	4.1216	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_5	0.21343	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_6	0.47579	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_7	1.182	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_8	0.15302	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_9	2.4505	1	correlation	sotirova-2025	3
+oil/lee-kesler-1976	ln_bar_10	9.9099	1	correlation	sotirova-2025	3
+oil/riazi-daubert-critical-1980	kelvin	19.06232	1	correlation	sotirova-2025	3
+oil/riazi-daubert-critical-1980	kelvin_boiling	0.58848	1	correlation	sotirova-2025	3
+oil/riazi-daubert-critical-1980	kelvin_gravity	0.3596	1	correlation	sotirova-2025	3
+oil/riazi-daubert-critical-1980	bar	5.53027	1	correlation	sotirova-2025	3
+oil/riazi-daubert-critical-1980	bar_boiling	2.3125	1	correlation	sotirova-2025	3
+oil/riazi-daubert-critical-1980	bar_gravity	2.3201	1	correlation	sotirova-2025	3

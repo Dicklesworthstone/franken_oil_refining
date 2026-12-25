@@ -499,7 +499,7 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
 
 - **Give the pressure where the feed's temperature was measured** (`Load::feed_pa`). Mostly it stands before a valve. With `None` the feed has that temperature on its tray and may carry far more heat.
 - **The condenser** (`Load::condenser`) is either `At` a temperature, and then everything must condense there, or it `Leaves` a given flow of vapor and is as cold as that needs. `Leaves(0.0)` gives a liquid that just boils. The distillate counts vapor and liquid together. A feed that holds hydrogen needs `Leaves` with some vapor.
-- **How it comes to its end** (`light_column/mixing.rs`, RC-33.61). A round goes through all balances once. Close to the end the next round starts where the last eight moves point, by Anderson's mixing (Journal of the ACM 12, 547, 1965). A start that no phase allows is dropped. Only a plain round that changes nothing by more than 1 part in 10^11 ends it, so the mixing decides how fast a column settles and not where. `scripts/plant/compare_runs.py OLD NEW` lays the outputs of two versions side by side.
+- **How it comes to its end.** `src/staged.rs` solves it (its own section stands below). With O'Connell's number the efficiency follows from the column's liquid, so the column is solved again until that number moves by less than 1 part in 10^12. `tests/fixtures/plant/light_column_rows.tsv` keeps what the first solver found for the four judged columns, and each test compares with it. `scripts/plant/compare_runs.py OLD NEW` lays the outputs of two versions side by side.
 - **All four posted forecasts missed by more than the 2.0 K of their rules.** The dehexanizer of Porvoo was missed by 5.7 K, because its feed was read as measured on the tray. A debutanizer was missed by 2.29 K where 2.0 were allowed, because the rule put a thermometer one tray too low. With both readings put right after the answers were known, the misses are 0.96 and 0.93 K. That is no forecast. Two columns behind a reformer were missed by 16.0 and 2.90 K. Their stages, pressures and reflux are the author's simulator inputs, not plant readings. The first one's marks do not fit its printed products, and the author's own simulation misses it by about 17 K.
 - **Not covered:** side draws, a second feed, trays that flood or weep, liquid that the vapor takes along, heat lost through the shell, and water.
 
@@ -508,7 +508,7 @@ FrankenSim's gas data. The two efficiencies turn the ideal work into the real on
 | `InvalidOperation` | 110 | A tray that does not exist, fewer than two trays, a pressure that falls towards the bottom, lists of different length, more vapor from the condenser than distillate, or a flow or share that is not positive |
 | `NothingLeft` | 106 | As much distillate as feed, a condenser `At` a temperature at which some of the overhead stays vapor, or a column that parts nothing |
 | `DryStage` | 106 | A stage without liquid or vapor, or on which the equation of state knows one phase only |
-| `NotSettled` | 107 | The column still changes after 3,000 turns |
+| `NotSettled` | 107 | The column still changes after 100 turns, its balances do not close within 1 part in 10^9, or its efficiency still moves after 50 rounds |
 | `Gas(OutsideDomain)` | 106 | An efficiency outside 0.1 to 1, a temperature outside 230 to 620 K, a tray or condenser outside 1 to 26 bar, or a feed from above 60 bar |
 | `Gas(NoConvergence)` | 107 | A boiling point, the condenser's temperature or a split of the feed is not found |
 
@@ -533,6 +533,32 @@ The kernel runs the column until its products are the ones that were asked for w
 | `OutsideRange` | 106 | Nothing flows, or fewer than two substances |
 | `UncharacterizedComponent` | 106 | The feed holds a component that `Oils` does not name |
 | `NoConvergence` | 107 | No overhead leaves that much below, a stage runs dry, or the column does not settle |
+
+## Any column, and a gas plant of four (RC-33.67)
+
+`src/staged.rs` solves a column row by row: `Column` has feeds on any rows, a condenser and a reboiler or neither, side coolers, and for each row how far its vapor comes towards equilibrium. Every row closes the balance of each substance and of heat. `crate::light_column` runs on it, and so does everything built from that.
+
+- **What is asked for.** A column with a reboiler is told what its products shall be (`Limit`): what the condenser lets run down, by weight, or how much of some substances the bottoms, the vapor or the drawn liquid may hold. The reboiler's heat follows. A feed's amount or the reflux may be left open too (`Open`), each with a limit of its own.
+- **How it is solved.** Unknown are each row's temperature and vapor. Near a state the equation of state is as good as straight lines (`Hydrocarbons::stage`). With them Newton's method finds all rows at once, and then the equation is asked again, until nothing moves. So the end is the equation's own.
+- **A solution whose flows run backwards is refused.** The balances close with negative flows as well.
+
+`src/gas_plant.rs` joins a drum, an absorber, a desorber and a stabilizer into `Plant`, and `reabsorb` is a second absorber behind them. The caller gives feeds, pressures, stages and what each product may still hold. The plant finds the gasoline that goes round, the reflux and the heat of both reboilers. It repeats itself until no flow moves by more than 1 part in 10^9 of what comes in, with Anderson's mixing (`src/mixing.rs`; Journal of the ACM 12, 547, 1965) near the end.
+
+- **It failed at its plant.** Told the feeds and limits of a refinery in China, it missed eight temperatures by 24.0 K where 5 were allowed, and a rival without a column missed them by 14.2. The four products came within 1.50 t/h of 153.7 (3.07 allowed). `docs/twin.md` has the table, and what the paper prints twice and differently.
+- **Not covered:** water, the compressor, amine units, side draws, trays that flood or weep, stages short of equilibrium in the gas plant, and heat lost through the shell. No network runs it yet.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | A row that does not exist, lists of different length, a flow, share or pressure that is not positive, a limit that is not between 0 and 1, a product larger than the feeds, or a reflux without a condenser |
+| `NothingLeft` | 106 | A drum that leaves no gas or no liquid, or a condenser of a given temperature that leaves vapor |
+| `DryStage` | 106 | A row without liquid or vapor, one where the equation of state knows one phase only, or one through which something would have to run backwards |
+| `NotSettled` | 107 | A column or the plant still changes at the end of its turns. A limit that no amount of gasoline can meet ends here |
+| `Gas(OutsideDomain)` | 106 | A temperature, pressure or efficiency outside its range, or more than 64 substances |
+
+`tests/gas_plant.rs` calculates the stamped forecast again, holds its failure fast, and compares every variant with `scripts/plant/gas_plant_reference.py`, which shares no code with FORL (`scripts/plant/staged_reference.py` is its column).
+
+    cargo test --locked -p forl-flowsheet --test gas_plant -- --nocapture
+    scripts/e2e/rc_33_gas_plant.sh OUT
 
 ## A drum, and the gas that goes round (RC-33.45)
 
@@ -1647,6 +1673,8 @@ families = [
   { name = "condenser", paths = ["src/condenser.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "light-column", paths = ["src/light_column.rs", "src/light_column/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "staged", paths = ["src/staged.rs", "src/mixing.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "gas-plant", paths = ["src/gas_plant.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "oils", paths = ["src/oils.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "drum", paths = ["src/drum.rs", "src/drum/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
