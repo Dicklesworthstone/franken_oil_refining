@@ -1,0 +1,36 @@
+
+running 3 tests
+test a_second_calculation_finds_the_same_in_the_first_hour ... number crude unit net_heat Gcal/t 1.042744499e-1 1.042744533e-1 1.043e-5
+number vacuum unit net_heat Gcal/t 4.208855637e-2 4.208855772e-2 4.209e-6
+number reformer net_heat Gcal/t 3.501338862e-1 3.501339077e-1 3.501e-5
+number gas oil hydrotreater net_heat Gcal/t 6.141931635e-2 6.141931822e-2 6.142e-6
+number coker net_heat Gcal/t 1.554255577e-1 1.554255649e-1 1.554e-5
+verdict second 5 numbers, at most 6.1e-8 apart (1e-4)
+ok
+test the_design_house_judges_four_units ... told crude unit: the design house 0.128; FORL -18.5 in 100, Detroit -56.5, Taranto -35.1
+told vacuum unit: the design house 0.059; FORL -28.7 in 100, Detroit -61.9, Taranto -43.2
+told reformer: the design house 0.561; FORL -37.6 in 100, Detroit -11.1, Taranto +22.3
+told gas oil hydrotreater: the design house 0.093; FORL -34.0 in 100, Detroit -48.6, Taranto -18.1
+verdict near fails 30.5 without coker
+verdict copies holds 48.8 30.5 31.3
+verdict alone Detroit 0.1665 0.1318 0.0703
+ok
+test what_is_foretold_and_what_two_plants_would_say ... forecast crude unit: 0.1043 Gcal for a tonne of 637.5 t/h; Detroit 0.0557; Taranto 0.0831
+forecast vacuum unit: 0.0421 Gcal for a tonne of 416.1 t/h; Detroit 0.0225; Taranto 0.0335
+forecast reformer: 0.3501 Gcal for a tonne of 54.0 t/h; Detroit 0.4989; Taranto 0.6861
+forecast gas oil hydrotreater: 0.0614 Gcal for a tonne of 110.1 t/h; Detroit 0.0478; Taranto 0.0762
+forecast coker: 0.1554 Gcal for a tonne of 195.4 t/h; Detroit 0.1801; Taranto has none
+forecast crude and vacuum units for a tonne of crude: 0.1318; Detroit 0.0703; Taranto 0.1050; residue 0.6528 t
+told gross crude unit: 0.1146
+told gross vacuum unit: 0.0463
+told gross reformer: 0.3849
+told gross gas oil hydrotreater: 0.0675
+told gross coker: 0.1709
+told hydrotreater behind an exchanger of 48 K: 0.0345
+told coker without recycle: 0.1162
+told a mole of water gives 44003.8 J when it condenses; the net heat of the gas is 0.90963 of its gross heat, Detroit's 0.90789
+told specific gravities: crude 0.9457, naphtha 0.7491, diesel 0.8588, residue to the coker 1.0368
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 127.75s
+

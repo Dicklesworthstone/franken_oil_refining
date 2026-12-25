@@ -1,0 +1,9 @@
+{"ts": "2026-12-25T19:40:20+00:00", "step": 1, "check": "test", "ok": true, "seconds": 128.5, "counted": "5 numbers compared, verdicts on alone, copies, near, second"}
+{"ts": "2026-12-25T19:40:20+00:00", "step": 2, "check": "again", "ok": true, "seconds": 0.0, "counted": "near fails 30.5 without coker; copies holds 48.7 30.5 31.3; alone Detroit 0.1665 0.1318 0.0704"}
+{"ts": "2026-12-25T19:40:20+00:00", "step": 3, "check": "again-fault", "ok": true, "seconds": 0.0, "counted": "near fails 32.4 without coker; copies fails 49.4 32.4 29.8; alone Detroit 0.1665 0.1318 0.0704"}
+{"ts": "2026-12-25T19:40:20+00:00", "step": 4, "check": "second", "ok": true, "seconds": 25.2, "counted": "5 numbers, at most 2.3e-10 of a number from the table's"}
+{"ts": "2026-12-25T19:40:20+00:00", "step": 5, "check": "second-fault", "ok": true, "seconds": 25.3, "counted": "5 numbers, at most 1.0e-05 of a number from the table's"}
+{"ts": "2026-12-25T19:40:20+00:00", "verdict": "second", "words": "5 numbers, at most 6.1e-8 apart (1e-4)"}
+{"ts": "2026-12-25T19:40:20+00:00", "verdict": "near", "words": "fails 30.5 without coker"}
+{"ts": "2026-12-25T19:40:20+00:00", "verdict": "copies", "words": "holds 48.8 30.5 31.3"}
+{"ts": "2026-12-25T19:40:20+00:00", "verdict": "alone", "words": "Detroit 0.1665 0.1318 0.0703"}

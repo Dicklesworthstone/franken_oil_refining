@@ -1,0 +1,8 @@
+# command: scripts/e2e/rc_33_design_house.sh OUT
+# revision: 0b51b95ecd89f27440e018554ae842872c572706; host: x86_64-unknown-linux-gnu
+1 test          ok      5 numbers compared, verdicts on alone, copies, near, second
+2 again         ok      near fails 30.5 without coker; copies holds 48.7 30.5 31.3; alone Detroit 0.1665 0.1318 0.0704
+3 again-fault   ok      near fails 32.4 without coker; copies fails 49.4 32.4 29.8; alone Detroit 0.1665 0.1318 0.0704
+4 second        ok      5 numbers, at most 2.3e-10 of a number from the table's
+5 second-fault  ok      5 numbers, at most 1.0e-05 of a number from the table's
+# exit: 0

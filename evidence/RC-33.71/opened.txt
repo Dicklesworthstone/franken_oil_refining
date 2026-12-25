@@ -1,0 +1,8 @@
+# The five cells as the program showed them, column of the fuel fired, Gcal for a tonne of feed, PDF page 30
+# sha256 of the program's whole log, which holds the rows with every other digit covered: 734ee268a3bad10e88843afb0d1bf29a0a06e6365b094375ea6317a1162a1e10
+utc	line of the text	unit	cell
+2026-12-25 09:53:09	1496	CDU	0.128
+2026-12-25 09:53:09	1501	CRF	0.561
+2026-12-25 09:53:09	1503	HDS	0.093
+2026-12-25 09:53:09	1507	VDU	0.059
+2026-12-25 09:53:09	1510	DCU	0.000
