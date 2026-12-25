@@ -312,7 +312,8 @@ pub fn folder_crate(path: &str) -> Option<&str> {
 pub const OPENS: [&str; 3] = ["fs::", "read_dir", "Command"];
 
 /// How a crate's sources would name one of these files: by itself, or by a folder above it that they list. Apart from these stand the bare names
-/// of folders at the root: `"crates"` is also a key of a registry, and says nothing in a crate without [`OPENS`].
+/// of folders at the root: `"crates"` is also a key of a registry, and says nothing in a crate without [`OPENS`]. A bare name is a whole string or
+/// the end of a path. `"corrupt evidence"` ends in the name of a folder and names none.
 pub fn mentions(changed: &[String]) -> [BTreeSet<String>; 2] {
     let [mut words, mut bare] = [const { BTreeSet::new() }; 2];
     for path in changed {
@@ -325,7 +326,11 @@ pub fn mentions(changed: &[String]) -> [BTreeSet<String>; 2] {
         };
         for depth in 1..=folders.len() {
             let folder = folders[depth.saturating_sub(2)..depth].join("/");
-            if depth == 1 { &mut bare } else { &mut words }.insert(format!("{folder}\""));
+            if depth == 1 {
+                bare.extend(["\"", "/"].map(|before| format!("{before}{folder}\"")));
+            } else {
+                words.insert(format!("{folder}\""));
+            }
             words.insert(format!("{folder}/\""));
             if depth == folders.len() && depth > 1 {
                 words.insert(format!("{folder}/{{"));

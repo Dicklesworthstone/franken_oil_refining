@@ -95,7 +95,10 @@ fn a_changed_file_is_looked_for_by_its_name_and_its_folders() {
     assert_eq!(all("README.md"), [vec!["README.md"], vec![]]);
     assert_eq!(
         all("registries/goals.toml"),
-        [vec!["goals.toml", "registries/\""], vec!["registries\""]]
+        [
+            vec!["goals.toml", "registries/\""],
+            vec!["\"registries\"", "/registries\""]
+        ]
     );
     let deep = [
         "a.tsv",
@@ -108,8 +111,13 @@ fn a_changed_file_is_looked_for_by_its_name_and_its_folders() {
     ];
     assert_eq!(
         all("tests/fixtures/plant/a.tsv"),
-        [deep.to_vec(), vec!["tests\""]]
+        [deep.to_vec(), vec!["\"tests\"", "/tests\""]]
     );
+    // Every commit that closes a bead changes evidence/, and prose that ends in that word is in half the crates.
+    let [words, bare] = all("evidence/close_receipts.jsonl");
+    let named = |text: &str| words.iter().chain(&bare).any(|word| text.contains(word));
+    assert!(named(r#"root.join("evidence")"#) && named(r#"concat!(env!("X"), "/../evidence")"#));
+    assert!(!named(r#"fs::write(&path, b"corrupt evidence")"#));
     let own = of("crates/forl-world/src/lib.rs");
     assert!(
         own.contains(&"forl-world/src/lib.rs".to_owned()) && !own.contains(&"lib.rs".to_owned()),

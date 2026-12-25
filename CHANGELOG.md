@@ -3219,6 +3219,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   gained. It stays inside its core-hours and sends nothing anywhere.
 - **What an hour costs cannot creep up (RC-18).** A test holds the digests and the hashed bytes of 20 hours, for three sizes of plant, new and after a year of releases, against a
   table whose every row says why it is that much. The nightly run times the same hours, and one that takes more than a tenth longer than the best on that host is red.
+- **A close no longer waits for the disk.** To find who reads a changed file, the gate looks for its folder's name in the crates. It took prose that ends in "evidence" for the folder
+  `evidence/`, so every closed bead ran the store's tests again, 10,000 disk syncs among them: about twelve minutes. Now the name has to stand alone or end a path.
 - Eight Python suites that failed on a clean clone are mended: three needed a folder that only Linux has, one took its example from a list that had become empty, one was too
   impatient on a busy host, and two failed where the operator's archive is absent and now skip those five tests by name. The gate register named the plan as it stood before
   ADR-030.
