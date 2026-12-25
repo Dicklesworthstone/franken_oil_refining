@@ -408,7 +408,7 @@ fn hashing_us(state: &OperationalState<'_>, plant: &StandingPlant<'_>) -> f64 {
         || hour(&mut state, plant).unwrap(),
     );
     let records = records.take();
-    let mut runs: Vec<f64> = (0..5)
+    let mut runs: Vec<f64> = (0..101)
         .map(|_| {
             let start = Instant::now();
             for (tag, bytes) in &records {
@@ -418,7 +418,7 @@ fn hashing_us(state: &OperationalState<'_>, plant: &StandingPlant<'_>) -> f64 {
         })
         .collect();
     runs.sort_by(f64::total_cmp);
-    runs[2]
+    runs[50]
 }
 
 fn time(size: PlantSize, repeats: usize) {
@@ -429,7 +429,6 @@ fn time(size: PlantSize, repeats: usize) {
         for _ in 0..3 {
             hour(&mut state, &plant).unwrap();
         }
-        let hashing = hashing_us(&state, &plant);
         let mut us: Vec<f64> = (0..repeats)
             .map(|_| {
                 let start = Instant::now();
@@ -437,6 +436,8 @@ fn time(size: PlantSize, repeats: usize) {
                 start.elapsed().as_secs_f64() * 1e6
             })
             .collect();
+        // After the hours, not before them: at the program's start a core can be slow for some milliseconds.
+        let hashing = hashing_us(&state, &plant);
         us.sort_by(f64::total_cmp);
         let median = us[repeats / 2];
         println!(
