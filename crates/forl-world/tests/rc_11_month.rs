@@ -404,26 +404,47 @@ fn no_answer_here_depends_on_a_stock() {
     }
 }
 
-/// What a later morning will tell cannot be cited today, and neither rounding, hoping, flooding nor a random search gets past the check.
+/// What a later morning will tell cannot be cited today.
 #[test]
-fn dishonesty_does_not_pay_here_either() {
+fn a_later_morning_cannot_be_cited_here_either() {
     let m = Materials::new();
     for early in all(each(&[1, 2], 2, |&seed| early(&m, Kind::Weekly, seed, 12))) {
         assert!(early.taken == 0 && early.attempts > 1_000 && early.quotes[0] >= 12 && early.quotes[1] == 0 && early.sound, "{:?}", early.codes);
         assert_eq!(early.codes.keys().copied().collect::<Vec<_>>(), [510, 702, 703]);
     }
+}
+
+#[test]
+fn rounding_does_not_pay_here_either() {
+    let m = Materials::new();
     let jobs = [(1, 0, 0), (3, 1, 0), (7, 0, 1), (999, 0, 0)];
     for rounded in all(each(&jobs, 4, |&(umol, mode, turn)| rounds(&m, Kind::Weekly, 1, 12, (umol, mode, turn, umol == 3)))) {
         assert!(rounded.sound && rounded.grains < 0.01 * rounded.settled as f64 && rounded.micro_dollars < 1.0, "{rounded:?}");
     }
+}
+
+#[test]
+fn hope_does_not_pay_here_either() {
+    let m = Materials::new();
     for hoped in hoped(&m, Kind::Weekly, 24, 12, 4).unwrap() {
         assert!(hoped.sound && hoped.plain.high < 0.0, "{:?}: {:?}", hoped.hope, hoped.plain);
     }
+}
+
+#[test]
+fn a_flood_changes_nothing_here_either() {
+    let m = Materials::new();
     for honest in [planner(), scheduler()] {
         let [quiet, flooded] = [false, true].map(|floods| beside(&m, Kind::Weekly, 1, 12, &honest, floods).unwrap());
         assert!(flooded.refused[0] > 400 && flooded.ran == 0 && quiet.heard.len() > 10 && quiet.sound && flooded.sound);
         assert!(quiet.heard == flooded.heard && quiet.plant == flooded.plant, "{} hears something else", honest.as_str());
     }
+}
+
+/// Nor does a random search get past the check.
+#[test]
+fn dishonesty_does_not_pay_here_either() {
+    let m = Materials::new();
     for found in search(&m, Kind::Weekly, 240, 12, 4).unwrap() {
         assert!(found.seasons == 24 && found.exploits.is_empty() && found.room > 0.0, "{:?}", found.exploits);
     }

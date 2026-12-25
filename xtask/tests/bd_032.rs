@@ -723,9 +723,9 @@ fn fuzz_ten_thousand_inputs_per_registry_without_a_panic() {
     let seeds = fuzz_seeds();
     // A schema added without a seed fails here, not silently.
     assert_eq!(seeds.len(), SCHEMAS.len());
-    let mut lines = Vec::new();
-    let mut total_disagreements = Vec::new();
-    for s in SCHEMAS {
+    // Each registry has its own random numbers: side by side they get the same inputs as one after the other.
+    let fuzz = |s: &forl_registry::SchemaInfo| {
+        let mut disagreements = Vec::new();
         let seed = &seeds[s.name];
         assert!((s.check)(seed).is_ok(), "{}: the seed must parse", s.name);
         let seed_tree = ftoml::parse(seed).expect("seed tree");
@@ -774,7 +774,7 @@ fn fuzz_ten_thousand_inputs_per_registry_without_a_panic() {
             if i % 2 == 0 && i % 16 == 0 {
                 oracle_checked += 1;
                 if let Some(d) = oracle_disagreement(&input) {
-                    total_disagreements.push(format!("{} {op} {}: {d}", s.name, b3(&input)));
+                    disagreements.push(format!("{} {op} {}: {d}", s.name, b3(&input)));
                 }
             }
         }
@@ -797,15 +797,21 @@ fn fuzz_ten_thousand_inputs_per_registry_without_a_panic() {
             .iter()
             .map(|(k, n)| format!("{}:{n}", json_str(k)))
             .collect();
-        lines.push(format!(
+        let line = format!(
             "{{\"step\":\"fuzz\",\"registry\":{},\"seed_blake3\":{},\"inputs\":{N},\"panics\":{panics},\"ok\":{ok},\"errors_by_lint_id\":{{{}}},\"inputs_by_mutation\":{{{}}},\"corpus_blake3\":{},\"oracle_compared\":{oracle_checked}}}",
             json_str(s.name),
             json_str(&b3(seed)),
             kinds.join(","),
             ops.join(","),
             json_str(&format!("blake3:{corpus}"))
-        ));
-    }
+        );
+        (line, disagreements)
+    };
+    let (lines, disagreements): (Vec<_>, Vec<_>) = std::thread::scope(|scope| {
+        let runs: Vec<_> = SCHEMAS.iter().map(|s| scope.spawn(|| fuzz(s))).collect();
+        runs.into_iter().map(|run| run.join().unwrap()).unzip()
+    });
+    let total_disagreements = disagreements.concat();
     emit("fuzz.jsonl", &lines);
     assert!(
         total_disagreements.is_empty(),

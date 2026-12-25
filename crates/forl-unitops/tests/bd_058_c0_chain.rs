@@ -29,8 +29,14 @@ impl SplitMix64 {
     }
 }
 
-fn run_100k_c0_chain(seed: u64) -> Digest32 {
-    let mut rng = SplitMix64(seed);
+/// The generator before `step`, which three divides: three steps draw 13 numbers, and each adds the constant once.
+fn before(seed: u64, step: u64) -> u64 {
+    seed.wrapping_add((step / 3 * 13).wrapping_mul(0x9E37_79B9_7F4A_7C15))
+}
+
+/// These steps of the chain: C, H, S, N and O, each in and out, and the generator after the last one.
+fn chain(seed: u64, steps: std::ops::Range<u64>) -> ([i128; 10], u64) {
+    let mut rng = SplitMix64(before(seed, steps.start));
     let fcc = FccL1Card::default();
     let weights = fcc_support::atomic_weights();
     let ref_card = ReformerL1Card::default();
@@ -48,7 +54,7 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
     let mut cum_o_out: i128 = 0;
 
     // 100,000 coupled refinery steps (33,334 FCC + 33,333 Reformer + 33,333 Coker = 100,000 steps!).
-    for step in 0..100_000u64 {
+    for step in steps {
         let u1 = rng.unit_f64();
         let u2 = rng.unit_f64();
         match step % 3 {
@@ -181,6 +187,46 @@ fn run_100k_c0_chain(seed: u64) -> Digest32 {
             }
         }
     }
+
+    let sums = [
+        cum_c_in, cum_c_out, cum_h_in, cum_h_out, cum_s_in, cum_s_out, cum_n_in, cum_n_out,
+        cum_o_in, cum_o_out,
+    ];
+    (sums, rng.0)
+}
+
+/// The whole chain, in blocks side by side: the same steps as in one go.
+fn run_100k_c0_chain(seed: u64) -> Digest32 {
+    let blocks: Vec<([i128; 10], u64)> = std::thread::scope(|scope| {
+        let runs: Vec<_> = (0..100_000u64)
+            .step_by(6_000)
+            .map(|first| scope.spawn(move || chain(seed, first..(first + 6_000).min(100_000))))
+            .collect();
+        runs.into_iter().map(|run| run.join().unwrap()).collect()
+    });
+    let mut sums = [0i128; 10];
+    for (number, (block, after)) in (1..).zip(blocks) {
+        let next = number * 6_000;
+        assert!(
+            next > 100_000 || after == before(seed, next),
+            "step {next} draws other numbers than in one go"
+        );
+        for (sum, part) in sums.iter_mut().zip(block) {
+            *sum = sum.checked_add(part).unwrap();
+        }
+    }
+    let [
+        cum_c_in,
+        cum_c_out,
+        cum_h_in,
+        cum_h_out,
+        cum_s_in,
+        cum_s_out,
+        cum_n_in,
+        cum_n_out,
+        cum_o_in,
+        cum_o_out,
+    ] = sums;
 
     assert_eq!(cum_c_in, cum_c_out);
     assert_eq!(cum_h_in, cum_h_out);
