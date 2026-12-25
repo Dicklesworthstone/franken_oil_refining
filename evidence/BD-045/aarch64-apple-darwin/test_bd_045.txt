@@ -1,0 +1,53 @@
+# command: cargo test -p forl-wire --test bd_045
+# revision: e263654dcc4129a5d91cd5b876c6a0010cafd4ff; host: aarch64-apple-darwin
+    Finished `test` profile [unoptimized] target(s) in 0.71s
+     Running tests/bd_045.rs ($CARGO_TARGET_DIR/debug/build/forl-wire/268a399a7d0e4a09/out/bd_045-268a399a7d0e4a09)
+
+running 44 tests
+test a_frame_is_spelled_as_the_contract_says ... ok
+test cancel_kind_to_outcome_table_matches_58_6 ... ok
+test a_wk0_receipt_with_an_empty_budget_is_not_superseded ... ok
+test an_input_declared_none_is_told_from_one_left_out ... ok
+test a_frame_is_checked_in_all_its_parts_before_it_is_sent ... ok
+test every_decoder_has_a_fuzzer ... ok
+test asserted_id_mismatch_refuses_505 ... ok
+test a_receipt_answers_only_its_own_request ... ok
+test a_gate_run_does_not_end_before_it_starts ... ok
+test a_receipt_without_a_lane_is_eligible_for_nothing ... ok
+test a_malformed_wk0_receipt_is_reported_and_never_filled_in ... ok
+test an_outcome_and_its_receipt_tell_of_one_job ... ok
+test checked_receipt_embedding_outcome_envelope_rejected ... ok
+test golden_complete_success_roundtrip ... ok
+test golden_checked_receipt_roundtrip ... ok
+test golden_qualified_outcome_variants_roundtrip ... ok
+test golden_work_request_roundtrip ... ok
+test golden_receipt_v1_roundtrip ... ok
+test output_digest_mismatch_refuses_505 ... ok
+test a_list_has_one_spelling ... ok
+test qualified_outcome_success_variant_name_frozen_by_golden ... ok
+test receipt_records_scratch_quotas ... ok
+test receipt_without_job_budget_fails_validation ... ok
+test reproducibility_receipt_validates_budget_and_preserves_runner_neutrality ... ok
+test stack_lock_preflight_distinguishes_901_and_915_before_allocation ... ok
+test the_fixture_holds_the_goldens_and_nothing_else ... ok
+test trailing_bytes_refuse_902 ... ok
+test fuzz_eligibility ... ok
+test receipt_without_input_digests_fails_validation ... ok
+test fuzz_outcome_summary ... ok
+test unknown_field_refuses_902 ... ok
+test wk0_receipts_decode_as_receipt_v1 ... ok
+test work_request_and_checked_receipt_round_trip_and_reject_tamper ... ok
+test fuzz_job_budget ... ok
+test fuzz_wk0_receipt ... ok
+test unknown_schema_version_refuses_902_exit5 ... ok
+test fuzz_qualified_outcome ... ok
+test prop_sets_sorted_in_encoding ... ok
+test prop_encode_decode_identity ... ok
+test fuzz_work_request ... ok
+test fuzz_gate_run_ref ... ok
+test fuzz_runner_neutral_run ... ok
+test fuzz_checked_receipt ... ok
+test fuzz_receipt ... ok
+
+test result: ok. 44 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+

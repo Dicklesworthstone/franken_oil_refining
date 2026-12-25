@@ -1,0 +1,11 @@
+# command: cargo test -p xtask --test bd_045_parity
+# revision: e263654dcc4129a5d91cd5b876c6a0010cafd4ff; host: x86_64-unknown-linux-gnu
+running 3 tests
+test live_workspace_job_budget_decl_parity_passes ... ok
+test parity_handles_cfg_test_shadow_qualified_paths_duplicates_and_array_lengths ... ok
+test planted_top_level_and_nested_drifts_are_detected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+# command: xtask check-budget-parity
+{"exit":0,"findings":0,"kind":"summary","schema":"forl.budget_parity.v1"}
+exit 0

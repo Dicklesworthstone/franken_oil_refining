@@ -1,0 +1,32 @@
+{
+ "bead": "BD-045",
+ "host": "x86_64-unknown-linux-gnu",
+ "goldens": {
+  "job-budget": "b26039e73e4399d4955a9143adbf070389c6a4acd8f08dca86ba1cdbbe42a6b4",
+  "work-request": "66e02bdf133e8e4963a29c4fd2e5e849d138e2d580063e47f767d871d8a5176e",
+  "work-request/no-inputs": "e1cb8c75ceae7468fe927731be6d1c462325805509b76d11b44233339f2e95e1",
+  "eligibility": "1b9356f2a0164d015ced4761e93294f739832e0a7666d6d63ea9471c216b6f3b",
+  "gate-run-ref": "74cae0652a9db49d3d93f0da6e12a3f76e3909db766365365fd3961f6a2a1413",
+  "gate-run-ref/under-way": "ac75af87e0498a2d13c475653b7c93b8ad6b7f8d6f0ab51d68ce613c8b453524",
+  "runner-neutral-run": "e50063dccdd39a320e8e1b19af398b277e2e9bfa0d9eabfae8d8ba0dbdc36172",
+  "receipt": "359a165446c9e7a332ae05002933ee6f2550ed753cedb0f406c24fea1e960aeb",
+  "receipt/scope": "70d9f50a3512489056d27a12d8d886c8c8a80675d6546093d9aa5a23f0c7793a",
+  "receipt/fa-bundle": "3d7b2d3f329ce046bf46f23a900ee10cb5a462e3b856d4246da2b0caeddd7f74",
+  "receipt/everything": "5a4d421b44175537b1564e2f9b96d98bd87eb857fae99195412edfbdabb63ce3",
+  "outcome-summary/completed": "15d7178b0e616c21ab4fbca96b2b56f6ea00c8e09b6eb1ff02177e743a3358aa",
+  "outcome-summary/cancelled": "0b5b9991ccd4ba28cfbc1e996b7bcc651530732b2f95d1185eb7dd9cf49915f8",
+  "outcome-summary/checkpoint": "7ab44a0ee926a73fcc8747c1489fd15b59615b7ec51819fb3f8473fe543b79cc",
+  "outcome-summary/refused": "ec73d5a4afde0e5bcfced3058d230fda1640348c610a2d49644e58cbebfb9d95",
+  "outcome-summary/indeterminate": "924eb268ac3cee9adb397634f301177dd9842090b3903a78a96cd3573a5b0369",
+  "checked-receipt/completed": "cb8f0372adfe03076e3d60d7470aaf13f78071a91b3cc072220686cfd5f293ef",
+  "checked-receipt/cancelled": "09694bbf10ec01db6edcc580a4ec88086e6959425850134acc39046fbf2afe22",
+  "checked-receipt/refused": "f3bfdd9aad4b80c518a4859e74fbbff7dcada0046ac6dadff2949fcabb6839dc",
+  "checked-receipt/indeterminate": "418c4ad2a22ac222e1c143f6d8f62e4f88e377d426a49b3c1cf869718b521449",
+  "qualified-outcome/completed": "823082bb9845d4d88477c4209b891f84e6576e5b10c9b7ebe1dcb452f53d15a5",
+  "qualified-outcome/cancelled": "577de65d59552f09bee80a821c3a6a08ed20a13789aebb28fef26ad3d618301f",
+  "qualified-outcome/checkpoint": "addc7bd60bfbf32463161a5f9b4e1337e0d97321b686dfeadb51c1e38ee02e70",
+  "qualified-outcome/refused": "8d15edb517389854d4538b65608d2a7d4053f08fa758e41a223df2885db04ede",
+  "qualified-outcome/refused-subcase": "06aeecd54d8df0165d1a2a3a483b82e2be1c3f0c3f8a02532becd7ca2642c5ef",
+  "qualified-outcome/indeterminate": "cb3795ae760d3fbeaea124065e5f7dcfda63d142f0a4fd95bddc093f403c2737"
+ }
+}

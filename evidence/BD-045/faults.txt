@@ -1,0 +1,118 @@
+# revision: e263654dcc4129a5d91cd5b876c6a0010cafd4ff; host: x86_64-unknown-linux-gnu
+# Each row: one change of one line in crates/forl-wire/src, made alone, and what `cargo test --locked -p forl-wire --test bd_045` then said.
+# The script that made the changes is not in the repository. Every change compiled.
+# columns: verdict, file:line, change and the line as it stands, the number of failing tests and the first of them
+noticed	budget.rs:41: != becomes ==: ("cores", self.cores != 0),	39 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	budget.rs:42: != becomes ==: ("mem_bytes", self.mem_bytes != 0),	39 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	budget.rs:43: != becomes ==: ("wall_ns", self.wall_ns != 0),	39 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	budget.rs:44: != becomes ==: ("retries.max_attempts", self.retries.max_attempts != 0),	39 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	budget.rs:46: never: if !declared {	4 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	budget.rs:92: left out: r.finish()?;	3 tests, fuzz_job_budget first
+noticed	budget.rs:93: left out: budget.validate()?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	codec.rs:49: never: if digest == NONE {	1 tests, receipt_without_input_digests_fails_validation first
+noticed	codec.rs:49: == becomes !=: if digest == NONE {	39 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	codec.rs:61: never: if text.trim().is_empty() {	4 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	codec.rs:78: never: if seen != schema {	11 tests, fuzz_eligibility first
+noticed	codec.rs:78: != becomes ==: if seen != schema {	32 tests, asserted_id_mismatch_refuses_505 first
+noticed	codec.rs:164: never: if bytes.is_empty() {	17 tests, asserted_id_mismatch_refuses_505 first
+noticed	codec.rs:192: >= becomes >: .is_some_and(|(last, _)| *last >= key)	1 tests, a_list_has_one_spelling first
+noticed	error.rs:90: != becomes ==: if codec.kind != DecodeErrorKind::InvalidValue =>	7 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	frame.rs:79: never: if admitted_stack_lock != presented_stack_lock {	1 tests, stack_lock_preflight_distinguishes_901_and_915_before_allocation first
+noticed	frame.rs:79: != becomes ==: if admitted_stack_lock != presented_stack_lock {	1 tests, stack_lock_preflight_distinguishes_901_and_915_before_allocation first
+noticed	frame.rs:85: never: if admitted_catalogue != presented_catalogue {	1 tests, stack_lock_preflight_distinguishes_901_and_915_before_allocation first
+noticed	frame.rs:85: != becomes ==: if admitted_catalogue != presented_catalogue {	1 tests, stack_lock_preflight_distinguishes_901_and_915_before_allocation first
+noticed	frame.rs:110: left out: present(WORK_REQUEST_SCHEMA, "stack_lock", self.stack_lock)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	frame.rs:111: left out: present(WORK_REQUEST_SCHEMA, "catalogue", self.catalogue)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	frame.rs:112: left out: self.budget.validate()?;	1 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	frame.rs:113: left out: worded(WORK_REQUEST_SCHEMA, "operation", &self.operation)?;	2 tests, work_request_and_checked_receipt_round_trip_and_reject_tamper first
+noticed	frame.rs:114: left out: present(WORK_REQUEST_SCHEMA, "body", self.body)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	frame.rs:116: left out: worded(WORK_REQUEST_SCHEMA, "inputs", name)?;	1 tests, a_list_has_one_spelling first
+noticed	frame.rs:117: left out: present(WORK_REQUEST_SCHEMA, "inputs", *digest)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	frame.rs:155: left out: r.finish()?;	3 tests, fuzz_work_request first
+noticed	frame.rs:156: left out: request.validate()?;	3 tests, work_request_and_checked_receipt_round_trip_and_reject_tamper first
+noticed	frame.rs:250: left out: r.finish()?;	4 tests, fuzz_outcome_summary first
+noticed	frame.rs:251: left out: summary.validate()?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	frame.rs:269: left out: present(CHECKED_RECEIPT_SCHEMA, "request_id", self.request_id)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	frame.rs:270: left out: self.outcome.validate()?;	1 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	frame.rs:271: left out: self.receipt.validate()?;	1 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	frame.rs:276: == becomes !=: _ if self.receipt.run.result == RunResult::Pass => Err(WireError::Invalid {	2 tests, golden_checked_receipt_roundtrip first
+noticed	frame.rs:299: == becomes !=: self.worker_generation == request.worker_generation,	2 tests, a_receipt_answers_only_its_own_request first
+noticed	frame.rs:301: == becomes !=: ("stack_lock", self.receipt.stack_lock == request.stack_lock),	2 tests, a_receipt_answers_only_its_own_request first
+noticed	frame.rs:302: == becomes !=: ("catalogue", self.receipt.catalogue == request.catalogue),	2 tests, a_receipt_answers_only_its_own_request first
+noticed	frame.rs:303: == becomes !=: ("job_budget", self.receipt.run.job_budget == request.budget),	2 tests, a_receipt_answers_only_its_own_request first
+noticed	frame.rs:305: never: if !same {	1 tests, a_receipt_answers_only_its_own_request first
+noticed	frame.rs:346: left out: r.finish()?;	3 tests, unknown_field_refuses_902 first
+noticed	frame.rs:347: left out: checked.validate()?;	3 tests, an_outcome_and_its_receipt_tell_of_one_job first
+noticed	frame.rs:380: left out: outcome.validate()?;	1 tests, an_outcome_and_its_receipt_tell_of_one_job first
+noticed	frame.rs:414: left out: receipt.validate()?;	1 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	frame.rs:463: left out: r.finish()?;	3 tests, fuzz_qualified_outcome first
+noticed	frame.rs:464: left out: outcome.validate()?;	1 tests, an_outcome_and_its_receipt_tell_of_one_job first
+noticed	frame.rs:470: never: if asserted == computed {	32 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	frame.rs:470: == becomes !=: if asserted == computed {	32 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	frame.rs:513: never: if effect == EffectState::Committing {	1 tests, cancel_kind_to_outcome_table_matches_58_6 first
+noticed	frame.rs:513: == becomes !=: if effect == EffectState::Committing {	1 tests, cancel_kind_to_outcome_table_matches_58_6 first
+noticed	frame.rs:534: another code: Self::PollQuota | Self::CostBudget => refused(903),	1 tests, cancel_kind_to_outcome_table_matches_58_6 first
+noticed	frame.rs:535: another code: Self::ResourceUnavailable if effect == EffectState::Possible => refused(905),	1 tests, cancel_kind_to_outcome_table_matches_58_6 first
+noticed	frame.rs:535: == becomes !=: Self::ResourceUnavailable if effect == EffectState::Possible => refused(905),	1 tests, cancel_kind_to_outcome_table_matches_58_6 first
+noticed	frame.rs:536: another code: Self::ResourceUnavailable => refused(903),	1 tests, cancel_kind_to_outcome_table_matches_58_6 first
+noticed	receipt.rs:64: || becomes &&: let hex = |b: u8| b.is_ascii_digit() || (b'a'..=b'f').contains(&b);	40 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:65: == becomes !=: (text.len() == 40 && text.bytes().all(hex) && text.bytes().any(|b| b != b'0'))	39 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:65: != becomes ==: (text.len() == 40 && text.bytes().all(hex) && text.bytes().any(|b| b != b'0'))	3 tests, reproducibility_receipt_validates_budget_and_preserves_runner_neutrality first
+noticed	receipt.rs:65: && becomes ||: (text.len() == 40 && text.bytes().all(hex) && text.bytes().any(|b| b != b'0'))	2 tests, reproducibility_receipt_validates_budget_and_preserves_runner_neutrality first
+noticed	receipt.rs:135: left out: present(RUNNER_NEUTRAL_DOMAIN, field, digest)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:138: left out: worded(RUNNER_NEUTRAL_DOMAIN, "artifacts", name)?;	2 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:139: left out: present(RUNNER_NEUTRAL_DOMAIN, "artifacts", *digest)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:180: left out: r.finish()?;	3 tests, fuzz_runner_neutral_run first
+noticed	receipt.rs:181: left out: run.validate()?;	2 tests, a_list_has_one_spelling first
+noticed	receipt.rs:249: left out: worded(ELIGIBILITY_SCHEMA, "claim_kind", &self.claim_kind)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:250: left out: worded(ELIGIBILITY_SCHEMA, "destination", &self.destination)?;	2 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:288: left out: r.finish()?;	3 tests, fuzz_eligibility first
+noticed	receipt.rs:289: left out: use_.validate()?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:312: left out: worded(GATE_RUN_REF_SCHEMA, "gate", &self.gate)?;	2 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:314: left out: worded(GATE_RUN_REF_SCHEMA, "arm", arm)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:316: left out: present(GATE_RUN_REF_SCHEMA, "predicate", self.predicate)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:317: left out: present(GATE_RUN_REF_SCHEMA, "scope", self.scope)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:318: left out: present(GATE_RUN_REF_SCHEMA, "configuration", self.configuration)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:320: left out: present(GATE_RUN_REF_SCHEMA, "inputs", *input)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:322: never: if self.finished.is_some_and(|end| end < self.started) {	1 tests, a_gate_run_does_not_end_before_it_starts first
+noticed	receipt.rs:322: < becomes <=: if self.finished.is_some_and(|end| end < self.started) {	1 tests, a_gate_run_does_not_end_before_it_starts first
+noticed	receipt.rs:379: left out: r.finish()?;	3 tests, fuzz_gate_run_ref first
+noticed	receipt.rs:380: left out: run.validate()?;	2 tests, a_gate_run_does_not_end_before_it_starts first
+noticed	receipt.rs:427: == becomes !=: .filter(|(field, digest)| *digest == declared_none(field))	2 tests, an_input_declared_none_is_told_from_one_left_out first
+noticed	receipt.rs:433: left out: worded(RECEIPT_SCHEMA, "target_triple", &self.target_triple)?;	2 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:434: left out: worded(RECEIPT_SCHEMA, "rustc_version", &self.rustc_version)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:436: left out: present(RECEIPT_SCHEMA, field, digest)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:438: left out: present(RECEIPT_SCHEMA, "output", self.output)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:441: left out: present(RECEIPT_SCHEMA, field, digest)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:445: left out: worded(RECEIPT_SCHEMA, "verified_by", id)?;	1 tests, receipt_without_input_digests_fails_validation first
+noticed	receipt.rs:447: never: if self.lane.is_none() && !self.gate_eligible.is_empty() {	2 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:447: && becomes ||: if self.lane.is_none() && !self.gate_eligible.is_empty() {	37 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:447: is_none() becomes is_some(): if self.lane.is_none() && !self.gate_eligible.is_empty() {	4 tests, a_frame_is_checked_in_all_its_parts_before_it_is_sent first
+noticed	receipt.rs:542: left out: r.finish()?;	3 tests, trailing_bytes_refuse_902 first
+noticed	receipt.rs:543: left out: receipt.validate()?;	2 tests, a_receipt_without_a_lane_is_eligible_for_nothing first
+noticed	wk0.rs:107: never: if top.text("schema")? != RECEIPT_SCHEMA {	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:107: != becomes ==: if top.text("schema")? != RECEIPT_SCHEMA {	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:110: left out: top.has_only(&[&RECEIPT_KEYS[..], &LOG_KEYS[..]].concat())?;	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:112: never: if *top.value(field)? != JsonValue::Null {	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:112: != becomes ==: if *top.value(field)? != JsonValue::Null {	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:116: never: if *top.value("gate_runs")? != JsonValue::Array(Vec::new()) {	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:116: != becomes ==: if *top.value("gate_runs")? != JsonValue::Array(Vec::new()) {	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:123: left out: determinism.has_only(&["class", "host_scope", "worker_invariance"])?;	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:125: never: if *determinism.value(field)? != JsonValue::Null {	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:125: != becomes ==: if *determinism.value(field)? != JsonValue::Null {	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:155: left out: receipt.validate()?;	1 tests, a_wk0_receipt_with_an_empty_budget_is_not_superseded first
+noticed	wk0.rs:201: == becomes !=: .find(|(name, _)| name == key)	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:270: * becomes /: let product = u128::from(digits) * u128::from(unit);	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:272: && becomes ||: (whole.starts_with(|c: char| c.is_ascii_digit()) && product.is_multiple_of(below))	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:280: left out: host.has_only(&["label", "scope", "triple"])?;	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:297: never: if *top.value(key)? == JsonValue::Null {	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:297: == becomes !=: if *top.value(key)? == JsonValue::Null {	4 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:306: left out: run.has_only(&RUN_KEYS)?;	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:307: never: if top.value("job_budget")? != run.value("job_budget")? {	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:307: != becomes ==: if top.value("job_budget")? != run.value("job_budget")? {	3 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:325: never: if artifacts.insert(name.clone(), digest).is_some() {	2 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:330: left out: result.has_only(&["failed_step", "status"])?;	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:346: left out: b.has_only(&BUDGET_KEYS)?;	1 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
+noticed	wk0.rs:395: never: if field == "job_budget.retries" {	1 tests, wk0_receipts_decode_as_receipt_v1 first
+noticed	wk0.rs:395: == becomes !=: if field == "job_budget.retries" {	1 tests, wk0_receipts_decode_as_receipt_v1 first
+noticed	wk0.rs:413: != becomes ==: (Some(exact), Some(older)) if exact != older => {	3 tests, a_malformed_wk0_receipt_is_reported_and_never_filled_in first
