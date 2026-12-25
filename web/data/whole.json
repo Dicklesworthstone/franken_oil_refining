@@ -684,7 +684,7 @@
   {
    "id": "HEADER.1",
    "from": "HEADER",
-   "to": "",
+   "to": "NAPHTHATREATER",
    "weight": 1560755,
    "C": 2739,
    "H": 1554933,
@@ -905,7 +905,27 @@
    "id": "feed.BOILERS-air",
    "from": "",
    "to": "BOILERS",
-   "weight": 238198767,
+   "weight": 218941403,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.NAPHTHAFIRE-air",
+   "from": "",
+   "to": "NAPHTHAFIRE",
+   "weight": 7316801,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.STRIPPERFIRE-air",
+   "from": "",
+   "to": "STRIPPERFIRE",
+   "weight": 9899488,
    "C": 0,
    "H": 0,
    "S": 0,
@@ -1075,10 +1095,30 @@
    "id": "BURNERS.9",
    "from": "BURNERS",
    "to": "BOILERS",
-   "weight": 9980696,
-   "C": 7685538,
-   "H": 2293500,
-   "S": 1656,
+   "weight": 9173799,
+   "C": 7064195,
+   "H": 2108081,
+   "S": 1523,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.10",
+   "from": "BURNERS",
+   "to": "NAPHTHAFIRE",
+   "weight": 328119,
+   "C": 252665,
+   "H": 75400,
+   "S": 54,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.11",
+   "from": "BURNERS",
+   "to": "STRIPPERFIRE",
+   "weight": 478778,
+   "C": 368679,
+   "H": 110020,
+   "S": 79,
    "metals": 0
   },
   {
@@ -1175,10 +1215,50 @@
    "id": "BOILERS.0",
    "from": "BOILERS",
    "to": "",
-   "weight": 248179463,
-   "C": 7685538,
-   "H": 2293500,
-   "S": 1656,
+   "weight": 228115202,
+   "C": 7064195,
+   "H": 2108081,
+   "S": 1523,
+   "metals": 0
+  },
+  {
+   "id": "NAPHTHAFIRE.0",
+   "from": "NAPHTHAFIRE",
+   "to": "",
+   "weight": 7644919,
+   "C": 252665,
+   "H": 75400,
+   "S": 54,
+   "metals": 0
+  },
+  {
+   "id": "STRIPPERFIRE.0",
+   "from": "STRIPPERFIRE",
+   "to": "",
+   "weight": 10378266,
+   "C": 368679,
+   "H": 110020,
+   "S": 79,
+   "metals": 0
+  },
+  {
+   "id": "NAPHTHATREATER.2",
+   "from": "NAPHTHATREATER",
+   "to": "",
+   "weight": 1535013,
+   "C": 2739,
+   "H": 1529191,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "NAPHTHATREATER.taken",
+   "from": "NAPHTHATREATER",
+   "to": "",
+   "weight": 25742,
+   "C": 0,
+   "H": 25742,
+   "S": 0,
    "metals": 0
   }
  ],
@@ -1215,8 +1295,13 @@
   },
   {
    "unit": "BOILERS",
-   "gives": 125976155,
-   "burns": 154086266
+   "gives": 115791516,
+   "burns": 141629042
+  },
+  {
+   "unit": "NAPHTHATREATER",
+   "gives": 9044054,
+   "burns": 12457223
   }
  ]
 }

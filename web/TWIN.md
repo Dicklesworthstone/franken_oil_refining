@@ -391,7 +391,7 @@ computes no chemistry. The hydrogen plant on the sheet below has the same tubes 
 ### The whole refinery on one sheet
 
 The sheet in the page's chapter on the plant is a drawing and no scene. It shows the first hour of the day that the example
-`crude_state` of `forl-flowsheet` writes: 46 units in one network, drawn as eleven plants, with a ribbon for every stream between
+`crude_state` of `forl-flowsheet` writes: 49 units in one network, drawn as eleven plants, with a ribbon for every stream between
 them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole.test.ts` adds up every plant, in all and by element.
 
 - **It stands at level 1** in `docs/twin.md`. Each unit keeps the level of its own model, but no plant was found that prints a
@@ -402,14 +402,20 @@ them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole
 - **The gas plant** (RC-33.68) is a drum and four towers behind the cracker and the coker, at level 1. Its stages, pressures and limits are those of
   a plant in China, and its oils boil like those of an American cracker. The cracker's main fractionator isn't calculated.
 - **Its own gas** (RC-33.70) is washed with an amine and burned, at level 1: no refinery was found that prints its gas, its fires and
-  its steam together. Nine heaters come first. What is left raises steam under boilers, more than FORL's refinery has a use for.
+  its steam together. Eleven heaters come first. What is left raises steam under boilers, more than FORL's refinery has a use for.
   The corner of the sheet says what each fire gives. Nearly a fifth of what the gas holds goes up the chimneys and through the walls.
   Held against a refinery in Detroit, the crude heaters burn nearly twice as much for a barrel. The figures of a design house, which
   are no measurement, lie above both, so for crude it is Detroit that stands apart. The reformer's fires give too little by every
   figure that was found (RC-33.71).
+- **The naphtha's treater** (RC-33.72) stands before a real reformer and takes the sulfur out. FORL runs it on a copy of the
+  naphtha, at level 1, and the reformer still gets the untreated stream. So the copy isn't on the sheet. What the treater takes
+  from the refinery is: the hydrogen that dissolves in the naphtha, and the gas that its two heaters burn. The heat of both was
+  foretold. For a design in Kaduna the charge heater came within 1 in 100, and the stripper's heater 28 too low. Against four
+  tests of chimneys in Detroit the miss is 117 in 100, where 25 were allowed: the charge heater was 8 and 19 too low, and the
+  stripper's heater two and three times too high.
 - **Left out of the drawing:** streams that stay inside one of the eleven plants, such as the hydrogen that goes around in the
   reformer and in the hydrotreater, and streams with nothing in them. Steam that comes out again as water is written under its
-  plant. Ten streams of air into ten fires are drawn as one, and so is their flue gas, which ends beside its plant. The boilers'
+  plant. Twelve streams of air into twelve fires are drawn as one, and so is their flue gas, which ends beside its plant. The boilers'
   steam isn't drawn, because FORL counts it and pipes none of it. No ribbon is thinner than 1.4 pixels, so that a trace can still
   be seen.
 

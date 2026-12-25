@@ -39,8 +39,8 @@ export const plants: Plant[] = [
   { id: "gasplant", name: ["Gas", "plant"], holds: ["GASPLANT"], cut: "gas", does: "Washes the gas of the cracker and the coker with oil, then boils the oil, until all of it has parted into dry gas, LPG and gasoline." },
   { id: "reformer", name: ["Reformer"], holds: ["NAPHTHA", "REFORMER", "REFSEP", "REFSPLIT", "RECONTACT1", "RECONTACT2", "REFOIL"], like: "reformer", does: "Four beds of platinum catalyst turn naphtha into high-octane gasoline. Hydrogen comes off, and most of its gas goes around again." },
   { id: "columns", name: ["Reformate", "columns"], holds: ["STABILIZER", "SPLITTER"], does: "Two columns take the propane and butane out of the reformer’s oil, then split it into a light and a heavy half." },
-  { id: "hydrogen", name: ["Hydrogen", "plant"], holds: ["SMR", "SHIFT", "KNOCKOUT", "PURIFIER", "FURNACE", "PSA", "HEADER"], like: "steam", does: "Makes hydrogen from natural gas and steam, and cleans what the reformer sends over." },
-  { id: "fuel", name: ["Fuel and", "steam"], holds: ["OILVAPOR", "GASABSORBER", "GASREGENERATOR", "FUELGAS", "BURNERS", "TOWERFIRE", "VACUUMFIRE", "REFORMERFIRE1", "REFORMERFIRE2", "REFORMERFIRE3", "REFORMERFIRE4", "TREATERFIRE", "COKERFIRE", "CRACKERFIRE", "BOILERS"], does: "Washes the sulfide out of the refinery’s own gas and burns it. Nine heaters come first, and boilers raise steam with the rest." },
+  { id: "hydrogen", name: ["Hydrogen", "plant"], holds: ["SMR", "SHIFT", "KNOCKOUT", "PURIFIER", "FURNACE", "PSA", "HEADER", "NAPHTHATREATER"], like: "steam", does: "Makes hydrogen from natural gas and steam, and cleans what the reformer sends over. The naphtha’s treater takes its share before the rest is sold." },
+  { id: "fuel", name: ["Fuel and", "steam"], holds: ["OILVAPOR", "GASABSORBER", "GASREGENERATOR", "FUELGAS", "BURNERS", "TOWERFIRE", "VACUUMFIRE", "REFORMERFIRE1", "REFORMERFIRE2", "REFORMERFIRE3", "REFORMERFIRE4", "TREATERFIRE", "COKERFIRE", "CRACKERFIRE", "NAPHTHAFIRE", "STRIPPERFIRE", "BOILERS"], does: "Washes the sulfide out of the refinery’s own gas and burns it. Eleven heaters come first, and boilers raise steam with the rest." },
   { id: "treater", name: ["Hydrotreater"], holds: ["DIESELS", "HTGAS", "HYDROTREATER", "HTSEP", "ABSORBER", "REGENERATOR", "PURGE"], does: "Hydrogen pulls the sulfur out of the diesel. An amine wash takes it from the gas, and the hydrogen goes around again." },
 ];
 const plant = (id: string) => plants.some((p) => p.id === id);
@@ -95,7 +95,8 @@ const names: Record<string, [name: string, kind: string]> = {
   "FURNACE.0": ["flue gas", "stack"],
   "PSA.1": ["Tail gas", "gas"],
   "HEADER.0": ["Hydrogen", "hydro"],
-  "HEADER.1": ["Hydrogen for sale", "hydro"],
+  "NAPHTHATREATER.2": ["Hydrogen for sale", "hydro"],
+  "NAPHTHATREATER.taken": ["Naphtha hydrogen", "hydro"],
   "HEADER.2": ["Hydrogen flared", "hydro"],
   "HEADER.3": ["Hydrogen vented", "hydro"],
   "HTSEP.0": ["Clean diesel", "diesel"],
@@ -103,7 +104,7 @@ const names: Record<string, [name: string, kind: string]> = {
   "PURGE.1": ["purge gas", "gas"],
   "GASREGENERATOR.1": ["Hydrogen sulfide", "sulfur"],
 };
-/** Each of the ten fires has air and flue gas of its own. */
+/** Each of the twelve fires has air and flue gas of its own. */
 const called = (id: string): [name: string, kind: string] | undefined =>
   names[id] ?? (/^feed\.([A-Z]+FIRE\d?|BOILERS)-air$/.test(id) ? ["air", "air"] : /^([A-Z]+FIRE\d?|BOILERS)\.0$/.test(id) ? ["flue gas", "stack"] : undefined);
 
@@ -161,7 +162,7 @@ const BURNED = ["CRACKER.5"];
 const CRACKED = ["GASPLANT.2", "GASPLANT.1", "GASPLANT.3"];
 const COKED = ["COKER.2", "COKER.3", "COKER.0"];
 const DIESELS = ["TOWER.3", "TOWER.4", "TOWER.5"];
-const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "SPLITTER.1", "SPLITTER.0", "HEADER.1", "KNOCKOUT.0", "TOWER.2"];
+const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "SPLITTER.1", "SPLITTER.0", "NAPHTHATREATER.2", "NAPHTHATREATER.taken", "KNOCKOUT.0", "TOWER.2"];
 /** From top to bottom. What isn't a plant is a stream that passes this column. */
 const ORDER: string[][] = [
   [],
@@ -356,7 +357,7 @@ function heated(w: Whole, unit: string, foot: number): string {
     const id = home.get(f.unit)!;
     const y = top + (i + 1) * step - 6;
     const wide = (f.gives / fires[0]!.gives) * 300;
-    const name = f.unit === "BOILERS" ? "Steam" : plants.find((p) => p.id === id)!.name.filter(Boolean).join(" ");
+    const name = f.unit === "BOILERS" ? "Steam" : f.unit === "NAPHTHATREATER" ? "Naphtha treater" : plants.find((p) => p.id === id)!.name.filter(Boolean).join(" ");
     const says = `${(f.gives / 1e6).toFixed(f.gives < 99.95e6 ? 1 : 0)}\u00a0MW`;
     return `<g class="heat${id === unit ? " near" : ""}"><text x="${left - 12}" y="${y}" text-anchor="end">${name}</text><rect x="${left}" y="${y - 10}" width="${wide.toFixed(1)}" height="11" rx="2"/><text x="${(left + wide + 9).toFixed(1)}" y="${y}"><tspan>${says}</tspan></text></g>`;
   });
