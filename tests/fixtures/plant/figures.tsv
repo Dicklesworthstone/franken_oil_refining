@@ -4216,3 +4216,26 @@ train/south-africa	10-E-22/crude_rate	0.475	MW/K	design	mammen-2014	56
 train/south-africa	crude/heater_inlet	223.9	degC	design	mammen-2014	56
 train/south-africa	crude/second_heater_inlet	264.6	degC	design	mammen-2014	56
 train/south-africa	crude/heater_inlet_in_the_text	244	degC	design	mammen-2014	46
+crude-tower/rijeka	crude	600	t/h	design	sulzer-2020	-
+crude-tower/rijeka	diameter	5.6	m	design	sulzer-2020	-
+crude-tower/rijeka	height	44	m	design	sulzer-2020	-
+crude-tower/rijeka	trays	48	1	design	sulzer-2020	-
+crude-tower/rijeka	weight	265	t	design	sulzer-2020	-
+crude-tower/pengerang	crude	300,000	bbl/day	design	petronas-2017	-
+crude-tower/pengerang	diameter	10	m	design	petronas-2017	-
+crude-tower/pengerang	height	66	m	design	petronas-2017	-
+crude-tower/pengerang	weight	1,300	t	design	petronas-2017	-
+crude-tower/whitegate	crude	7080	t/day	called industrial by the authors	kister-2016	-
+crude-tower/whitegate	crude_at_flood_with_later_trays	5130	t/day	measured	kister-2016	-
+crude-tower/whitegate	diameter	4	m	design	kister-2016	-
+crude-tower/whitegate	trays	34	1	design	kister-2016	-
+crude-tower/nigeria	crude	650,000	bbl/day	design	nairametrics-crude-column	-
+crude-tower/nigeria	length	112.5	m	design	nairametrics-crude-column	-
+crude-tower/nigeria	width_over_all	14.036	m	design	nairametrics-crude-column	-
+crude-tower/nigeria	height_over_all	13.752	m	design	nairametrics-crude-column	-
+crude-tower/nigeria	weight_without_trays	2,250	t	design	nairametrics-crude-column	-
+crude-tower/nigeria	weight_of_the_trays	536	t	design	nairametrics-crude-column	-
+trays/design-practice	largest_flood	85	%	design	aiche-columns-2016	26
+trays/design-practice	two_passes_to_20_ft	24	in	design	aiche-columns-2016	24
+trays/design-practice	two_passes_from_20_ft	30	in	design	aiche-columns-2016	24
+trays/design-practice	one_pass_from_10_ft	30	in	design	aiche-columns-2016	24

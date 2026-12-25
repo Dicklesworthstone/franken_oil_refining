@@ -16,6 +16,7 @@
 //! # run        3600  CRACKER  2022-05-23             the run that a unit follows in this hour: a row of tests/fixtures/plant/cracker_runs.tsv
 //! # oil        leona-4  861.2  599.8  644.3           density at 60 °F in kg/m3, and from where to where it boils, K; empty where nobody says
 //! # column     TOWER/tray  42                         trays counted from the top, TOWER/tray.1 to TOWER/tray.42
+//! # size       TOWER  diameter  5.923  m  1  model:forl_flowsheet::width   what does not change from hour to hour: value, unit, level, source
 //! # inside     TOWER/reflux  TOWER/condenser  TOWER/tray.1   a stream inside a tower or the train, where it leaves and where it enters
 //! # unknown    COKER/drum  which of the drums fills, and for how long      what somebody may look for and the model does not know
 //! ```
@@ -40,6 +41,10 @@
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
 //! - **A source that starts with `table:`** is a column of a file in `tests/fixtures/plant`, in the row of the run that the header names.
+//! - **The crude tower's size is a copy.** It is as wide as three towers that stand would be for this much crude, and as tall as one of them with this
+//!   many trays: `forl_flowsheet::width`. A flooding law on the trays of this file gives nearly the same width, but it failed on real towers in the form
+//!   in which it was to be judged (RC-33.64). No source was found that prints a vacuum tower's size together with what it takes in, so that one has none.
+//! - **`surface_tension`** of a tray's liquid comes from the same published law that the flooding law asks for.
 //! - **Reactors and circuits keep their size** from hour to hour. It is the one that the first hour's flows ask for.
 //! - **Each hour is a steady state of its own.** Nothing between two hours is computed.
 //!
@@ -55,13 +60,17 @@ pub mod rows;
 #[path = "../../forl-unitops/examples/state/tower.rs"]
 mod tower;
 
+#[path = "../../forl-unitops/tests/flooding/mod.rs"]
+mod flooding;
+
 pub use site::refinery;
 
 use forl_flowsheet::RunError;
 use forl_flowsheet::crude_tower::{CrudeRun, CrudeTowerKernel};
+use forl_flowsheet::width;
 use forl_thermo_bridge::water::Saturation;
 use forl_unitops::crude::cuts::{self, WATER_KG_M3};
-use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints};
+use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints, plant};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
 use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
 use site::{Hour, Whole, tonnes};
@@ -76,6 +85,8 @@ pub const COLUMNS: &str = "time_s\tobject\tquantity\tvalue\tunit\tlevel\tsource"
 
 const PARTING: tower::Origin = (Some(1), "model:forl_flowsheet::crude_tower");
 const TRAIN: tower::Origin = (Some(1), "model:forl_flowsheet::train");
+const TENSION: tower::Origin = (Some(1), "model:crates/forl-unitops/tests/flooding/mod.rs");
+const WIDTH: &str = "1\tmodel:forl_flowsheet::width";
 const COKING: Origin<'static> = (Some(1), "model:forl_flowsheet::coker");
 const CRACKING: Origin<'static> = (Some(2), "model:forl_flowsheet::cracker");
 /// The units before the loops, their level in `docs/twin.md` and what computes them.
@@ -225,7 +236,7 @@ pub const UNKNOWN: [(&str, &str); 9] = [
     ),
     (
         "TOWER/tray",
-        "the diameter, and the distance between two trays",
+        "how many passes the liquid takes, the weirs, and how many holes or valves",
     ),
     (
         "VACUUM/tray",
@@ -427,6 +438,11 @@ fn inside(
     for (i, place) in places(names, given).iter().enumerate() {
         for (quantity, value, unit, from) in stage(names, &heats, found, i, STEP_S as f64) {
             rows.row(place, quantity, value, unit, from);
+        }
+        // The law wants liquid and vapor of one tray, and only the crude tower's chart was asked.
+        if place.starts_with("TOWER/tray.") {
+            let load = flooding::Load::of(&run.slices, &found.stages[i]);
+            rows.row(place, "surface_tension", load.mn_m / 1e3, "N/m", TENSION);
         }
     }
     let moved = [
@@ -721,6 +737,15 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
     let trays = columns(&CRUDE_TOWER, &site::leona::tower());
     for (name, trays) in trays.into_iter().chain([("VACUUM/tray".into(), vacuum)]) {
         writeln!(text, "# column\t{name}\t{trays}").unwrap();
+    }
+    let stands = width::size(site::leona::kg_h() / 1e3, site::leona::tower().trays)
+        .map_err(|error| format!("the crude tower's size: {error}"))?;
+    for (place, quantity, metres) in [
+        ("TOWER", "diameter", stands.diameter_m),
+        ("TOWER", "height", stands.height_m),
+        ("TOWER/tray", "distance", stands.tray_distance_m),
+    ] {
+        writeln!(text, "# size\t{place}\t{quantity}\t{metres}\tm\t{WIDTH}").unwrap();
     }
 
     let (basis, parts, built) = (&basis, &parts, &built);

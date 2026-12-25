@@ -21,6 +21,7 @@
 //!   to 3.4% above a table of 1937 where the two overlap, below 259 °C. It has level 1: nothing in the tower uses it.
 //! - **The pressure of a tray** lies on a straight line between the printed top and bottom, read as above the atmosphere's. That is a choice.
 //! - **A diameter or a height** is not in the file. The paper prints none, and its ten flooding figures give none (`tests/plant_crude_width.rs`).
+//!   `forl_flowsheet::width` copies one from towers that stand, for the tower of the whole refinery (RC-33.64).
 //! - **The trays of the draws and returns** are printed (Table 3 there). The feed's is not: tray 39 is where the authors' computed temperatures jump.
 //! - **Each hour is a steady state of its own.** Nothing between two hours is computed.
 //!

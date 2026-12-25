@@ -716,6 +716,21 @@ crude's temperature changes by a given number of kelvin. A hot stream comes in a
     cargo test --locked -p forl-flowsheet --test preheat_train -- --nocapture
     scripts/e2e/rc_33_preheat_train.sh OUT [DAY]
 
+## The size of a crude tower (RC-33.64)
+
+`width::size(crude_t_h, trays)` gives a crude tower its inside diameter, the distance between its trays and its height.
+
+- **What it promises.** The diameter carries as much crude on a square metre as three towers that stand do on average: Rijeka, Pengerang and Whitegate, 21.7 to 24.4 t/h. The distance between trays is that of a
+  printed design table for two and more passes. The height is Rijeka's, with this tower's own number of trays.
+- **What it does not promise.** It is a copy and no physics, level 1. Another crude, other pumparounds or packings change nothing in it. A flooding law was held against the same towers and failed
+  as its rule was written, so it is not in the library: `forl-unitops/tests/flooding/mod.rs` has it for the tests and for the surface tension in the day file. Its answer hangs on which tower lends its load.
+- **What it refuses:** no trays, or a throughput that is not a positive number (110). Less crude than Whitegate's tower or more than Pengerang's (106).
+
+`scripts/plant/tower_width_reference.py` calculates every width again.
+
+    cargo test --locked -p forl-flowsheet --test tower_width -- --nocapture
+    scripts/e2e/rc_33_tower_width.sh OUT [DAY]
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54), a coker (RC-33.57) and a cracker (RC-33.60) behind it, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -1616,6 +1631,7 @@ families = [
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "train", paths = ["src/train.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "width", paths = ["src/width.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },

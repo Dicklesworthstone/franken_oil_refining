@@ -70,6 +70,7 @@ Three rules go with the levels:
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
+| Width of a crude tower | 1 | A copy of three towers that stand: Rijeka, Pengerang and Whitegate carry 22 to 24 t/h of crude on a square metre. Each is found within 5 in 100 of its width from the other two. A flooding law was tried first and failed: with the load of FORL's first tower, as its rule said, it makes Rijeka 24 and Pengerang 17 in 100 too wide, where 15 were allowed, and lets Whitegate flood at 5,660 t a day, where it carried 7,080. With the load of the tower on Leona crude it comes within 9 in 100 of all three, which was seen only afterwards (RC-33.64, below) | A tower whose owner prints its width together with its crude |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
 | Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
@@ -1236,6 +1237,38 @@ The first crude tower (RC-33.5) has its desalter at 145 °C and feeds its heater
 `cargo test --locked -p forl-flowsheet --test preheat_train -- --nocapture` prints every comparison, and `scripts/e2e/rc_33_preheat_train.sh OUT` adds the second calculation
 (`scripts/plant/preheat_train_reference.py`) and plants faults that the checks must find.
 
+### How wide a crude tower is, held against four that stand
+
+A crude tower is the first thing one sees in a refinery, and FORL's had no size. RC-33.64 tried to get one from the vapor on its own trays with a published flooding law, and held it against towers whose
+builders print throughput and width. **The law fails, and FORL's tower gets a copy of the others: level 1.**
+
+**This was no blind forecast.** Summaries of web searches had shown nearly every width before the rule was written. Only what Whitegate's tower carried was still covered. The rule was stamped by two outside
+authorities before anything was calculated, and says what was known.
+
+**The law** is Fair's chart as Ujile and Iminabo print it: how fast vapor may rise through a tray before it carries the liquid along. The tower is as wide as its widest tray at 85 in 100 of that speed, with 24 or 30 inches
+between trays, as an AIChE conference of 2016 teaches it. FORL's first crude tower (RC-33.5) lends its load, scaled by throughput. **The copy** takes only the crude that the other towers carry on a square metre.
+
+| Tower | Crude | Its width | Law | Copy |
+|---|---|---|---|---|
+| Rijeka ([Sulzer 2020](https://sulzer.com/en/shared/news/200623-sulzer-gtc-helps-croatian-refinery-to-restore-its-cdu-operations)) | 600 t/h | 5.6 m inside | 6.92 m: **24 in 100 too wide, 15 allowed** | 5.82 m |
+| Pengerang ([PETRONAS 2017](https://www.petronas.com/pic/news-resources/press-releases/petronas-installs-biggest-crude-distillation-column-pic)) | 300,000 barrels a day | 10 m | 11.65 m: **17 in 100 too wide, 15 allowed** | 9.52 m |
+| Whitegate ([Kister and others 2016](https://www.digitalrefining.com/article/1001277/loss-into-gain-in-high-capacity-trays-part-1-excursion)) | 7,080 t a day | 4 m inside | floods at 5,660 t a day: **20 in 100 below, 15 allowed** | 4.04 m |
+| Nigeria ([Nairametrics](https://nairametrics.com/?p=203307)) | 650,000 barrels a day | 13.752 m over all | 17.15 m: **wider than all that was shipped** | 14.24 m, outside the range of the three |
+
+Over the first three the law misses by 21 in 100 and the copy by 4, each tower being copied from the other two.
+
+- **The answer hangs on the tower that lends its load.** The rule named the first one, because its temperatures are a plant's. About half of its crude leaves as residue. Of Leona, the crude of FORL's refinery, two thirds
+  do, so less vapor rises. With that load the same law misses the three by 8, 5 and 1 in 100, and Nigeria's would be 1.5 in 100 wider than what was shipped. With the load of the second tower it misses by 41, 33 and 38. All
+  this was seen after the answers and changes no verdict. No other choice that the rule had left open does as much: the reserve against flooding, foaming, the surface tension or the share of a tray that the downcomers take.
+- **Whether the law is at fault or the borrowed load stays open.** To tell needs a tower whose owner prints its width and how much of its crude boils off. Pengerang's crude is called medium to heavy, Whitegate's came from the North Sea,
+  Rijeka's is not named.
+- **FORL's crude tower** for 637.5 t/h and 42 trays is 5.92 m wide, has 0.61 m between trays and is 40.3 m high. The height is Rijeka's 44 m with six trays fewer. With its own load the law gives 5.81 m.
+- **What this cannot do.** The copy knows a throughput and nothing else: a lighter crude, a lower pressure or other pumparounds change nothing in it. It refuses less than 295 t/h and more than 1,701, the range of the three.
+- **The vacuum tower keeps no size.** No source was found that prints one together with what the tower takes in.
+
+`cargo test --locked -p forl-flowsheet --test tower_width -- --nocapture` prints every comparison. `scripts/e2e/rc_33_tower_width.sh OUT` adds the second calculation (`scripts/plant/tower_width_reference.py`), which finds all
+94 widths within a hundredth of a millimetre, and plants faults that the checks must find.
+
 ### A residue hydrocracker, foretold from the year before
 
 FORL has no unit that cracks vacuum residue in hydrogen. Before building one, RC-33.23 asked whether a rate law foretells a real one. The refinery in Burgas prints 39 dated runs of 2022 and 28 of 2023 of
@@ -1750,7 +1783,7 @@ warmer. No scene reads this file yet either.
 
 | In the file | Not in it, and why |
 |---|---|
-| The condenser, 42 trays and 18 strippers' trays: temperature, the oil and steam that rise, the oil that falls, their heat | A diameter, a height, the distance between two trays. The paper prints none, and its flooding figures give no diameter either (see below) |
+| The condenser, 42 trays and 18 strippers' trays: temperature, the oil and steam that rise, the oil that falls, their heat | A diameter, a height, the distance between two trays. The paper prints none, and its flooding figures give no diameter either (see below). The tower on Leona crude has a copied size (RC-33.64) |
 | 27 streams with 41 cuts each, and where each enters and leaves inside the tower. The paper prints the trays of all draws and returns, but not the feed's: 39 is read from a jump in the authors' computed temperatures | A chemical formula. A cut is a slice of the boiling curve, so this file balances kilograms, not atoms |
 | The density of the vapor, as an ideal gas, and of the hot liquid, from a law for light oils (level 1) | The liquid that the vapor carries along, and the liquid that stands on a tray |
 | 17 temperatures and 95% points and the residue's flow as the plant measured them, to draw beside the first hour | A measured flow between two trays. No plant has published one for this tower |
@@ -1766,7 +1799,7 @@ warmer. No scene reads this file yet either.
   flooding. Fair's chart misses by 8.7 to 10.8 with this tower's flows and by 4.9 to 8.1 with the authors', for trays 150 to 900 mm apart, one or two
   passes of the liquid, and with or without the surface tension. So the figures do not give a width. The widths that would follow run from 5 to 11 m:
   use none of them. `crude_width_reference.py --score` prints this. An equation for valve trays with a term of its own for the liquid might do better;
-  no free print of one was found.
+  no free print of one was found. RC-33.64 held the same law against towers that stand (section 3).
 - **The density of the hot liquid** stands 0.2 to 3.4% above a table of 1937, from 38 to 259 °C. Above that there was nothing to compare it with, and
   the hottest tray reaches 353 °C.
 
@@ -1776,7 +1809,7 @@ file twice, checks it, and plants 14 faults.
 
 ### A day of the refinery that starts from crude
 
-`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray: 24 hours, 7,156 rows for each, 474 streams and places.
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray: 24 hours, 7,198 rows for each, 474 streams and places.
 It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
 its first hour is the plant's crude, which has thermometers to compare with.
 
@@ -1787,7 +1820,8 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | In the file | Not in it, and why |
 |---|---|
 | Each of the 77 streams between units: flow, molecules, oils with their elements, heat, and how much of it is gas | The pressure of what leaves the towers, the coker and the cracker, and of the units that stand for a drum or a header, and the temperature of two mixtures that boil in part where they meet (`NAPHTHA.0`, `REFOIL.0`). Nobody has computed them |
-| All 42 trays of the crude tower, the 18 of its strippers and the ten stages of the vacuum tower: temperature, pressure, the oil and steam that rise, the oil that falls, their heat and both densities | A diameter, a height, the distance between two trays. No source prints them. The vacuum tower's stages are stages in equilibrium: the file does not say what stands there |
+| All 42 trays of the crude tower, the 18 of its strippers and the ten stages of the vacuum tower: temperature, pressure, the oil and steam that rise, the oil that falls, their heat and both densities, and on the 42 trays the surface tension of the liquid | The passes, weirs, holes or valves of a tray, and any size of the vacuum tower. Its stages are stages in equilibrium: the file does not say what stands there |
+| The crude tower's width, its height and the distance between two trays, in the header: 5.92 m, 40.3 m and 0.61 m. They are a copy of towers that stand, level 1 (RC-33.64) | The sizes of the strippers, the drums and the heaters, and whether the tower is narrower at its ends |
 | What moves inside both towers: draws, reflux, the pumparounds hot and cold, the strippers' steam and vapor, and all that passes the preheat train: 62 streams with both their ends | The ejectors. The network has no unit for them |
 | The preheat train: 11 exchangers, each with four temperatures and the heat that passes, and the desalter's place between them. The arrangement is FORL's own | The size of an exchanger, its shells, its dirt, and the desalter's size and water |
 | The heat that both heaters give to the oil, 70.1 and 18.5 MW in the first hour | The fuel that they burn, and their size |
@@ -1801,7 +1835,7 @@ tower lets it go, and `TOWER.4` as the refinery hands it on, cooled. Where the r
 say how many kilograms that is. With them both layers weigh the same. Their heats use different records and different zeros. Summed over a whole tower they differ by at most 0.14% of the heat that warms its feed from cold, where 1% was allowed.
 
 `scripts/plant/check_state.py` reads the file without FORL: 5,040 balances of elements and 720 of energy to the last unit, 4,800 over trays, strippers, condensers, coolers, heaters and exchangers to 6 parts in 10^13 of the smaller feed, 2,400 printed
-figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 18 faults that the checks must find.
+figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 19 faults that the checks must find.
 
 ### A whole refinery's year
 
@@ -1847,7 +1881,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-24 the unit models held 447 published numbers, 86 fitted (46 of
+tolerances). `--list invented` prints the places. On 2026-12-24 the unit models held 452 published numbers, 88 fitted (46 of
 them the shape of the cuts' densities from 37 crudes) and 88 invented:
 
 | Where | Invented | What they are |

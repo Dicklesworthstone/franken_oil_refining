@@ -30,6 +30,7 @@ pub mod slate;
 mod tears;
 pub mod train;
 mod utilities;
+pub mod width;
 
 pub use envelope::{FeedFloor, FeedFloorError};
 pub use forl_unitops::network;

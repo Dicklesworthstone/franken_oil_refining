@@ -5,76 +5,23 @@
 //! chosen: foretell each tray from an area set on the other nine, and miss by less than half of what their average flooding misses by, with the
 //! flows of FORL's tower and with those of the authors' own simulation.
 //!
-//! The laws stand here and not in the crate, because nothing uses them. `scripts/plant/crude_width_reference.py` does all of it again without FORL.
+//! The laws stand in `flooding/mod.rs` beside the tests and not in the crate, because no model uses them. `scripts/plant/crude_width_reference.py` does all of it again without FORL.
 
 #[allow(dead_code)]
 #[path = "../examples/crude_tower_state.rs"]
 mod crude_tower_state;
+mod flooding;
 
 use crude_tower_state::crude::{self, CUT_K, stripping};
-use crude_tower_state::plant::plant;
+use crude_tower_state::plant::{self, plant};
 use crude_tower_state::{COLUMNS, state};
-use forl_unitops::crude::cuts::Cuts;
-use forl_unitops::crude::tower::Stage;
+use flooding::{capacity, flood_speed, flow_parameter, net_share, parachor, tension};
 use std::collections::BTreeMap;
 
 const REFERENCE: &str = include_str!("../../../tests/fixtures/plant/crude_width_reference.tsv");
 const TEN: [usize; 10] = [1, 4, 10, 12, 19, 20, 23, 25, 34, 35];
 /// The lines of the chart, mm.
 const SPACINGS: [f64; 6] = [150.0, 225.0, 300.0, 450.0, 600.0, 900.0];
-
-/// m/s through a tray's net area at which it floods, at a surface tension of 20 mN/m and before the densities: Fair's chart as an equation (Ujile and
-/// Iminabo 2014, eq. 11). Nothing outside the chart.
-fn capacity(spacing_mm: f64, flow_parameter: f64) -> Option<f64> {
-    let of = |name: &str| plant("trays/fair", name);
-    let within = |x: f64, name: &str| {
-        (of(&format!("smallest_{name}"))..=of(&format!("largest_{name}"))).contains(&x)
-    };
-    (within(spacing_mm, "spacing") && within(flow_parameter, "flow_parameter")).then(|| {
-        of("constant")
-            + of("factor")
-                * 1e-4
-                * spacing_mm.powf(of("spacing_power"))
-                * (-of("flow_factor") * flow_parameter.powf(of("flow_power"))).exp()
-    })
-}
-
-/// Eq. 10 there, from mass flows and densities.
-fn flow_parameter(liquid: f64, vapor: f64, liquid_kg_m3: f64, vapor_kg_m3: f64) -> f64 {
-    liquid / vapor * (vapor_kg_m3 / liquid_kg_m3).sqrt()
-}
-
-/// What eq. 12 there makes of the capacity: the vapor's speed at flood, m/s.
-fn flood_speed(capacity: f64, mn_m: f64, liquid_kg_m3: f64, vapor_kg_m3: f64) -> f64 {
-    let of = |name: &str| plant("trays/fair", name);
-    capacity
-        * (mn_m / of("tension")).powf(of("tension_power"))
-        * ((liquid_kg_m3 - vapor_kg_m3) / vapor_kg_m3).sqrt()
-}
-
-/// Weinaug and Katz, as printed in the Pennsylvania State University's course PNG 520, eq. 18.21.
-fn parachor(kg_kmol: f64) -> f64 {
-    let of = |name: &str| plant("oil/parachor", name);
-    -of("constant")
-        + of("first") * kg_kmol
-        + of("second") * 1e-4 * kg_kmol * kg_kmol
-        + of("third") * 1e3 / kg_kmol
-}
-
-/// Macleod and Sugden's law for a mixture, mN/m (eq. 18.20 there). The steam's own part is left out.
-fn tension(cuts: &Cuts, stage: &Stage, liquid_kg_m3: f64, vapor_kg_m3: f64) -> f64 {
-    let falls: f64 = stage.liquid.iter().sum();
-    let rises = stage.vapor.iter().sum::<f64>() + stage.steam_kg_h;
-    let root: f64 = (0..cuts.kg_kmol.len())
-        .map(|i| {
-            let (liquid, vapor) = (stage.liquid[i] / falls, stage.vapor[i] / rises);
-            // mol/cm³ in the liquid less that in the vapor.
-            let more = (liquid_kg_m3 * liquid - vapor_kg_m3 * vapor) / 1e3 / cuts.kg_kmol[i];
-            parachor(cuts.kg_kmol[i]) * more
-        })
-        .sum();
-    root.powi(4)
-}
 
 struct Tray {
     flooded: f64,
@@ -220,8 +167,7 @@ fn the_ten_flooding_figures_do_not_give_the_towers_width() {
     println!("surface tension, mN/m: {pulls:.1?}");
 
     // A tray's net area is the whole cross-section less one downcomer. The paper prints no downcomer. This share is that of the law's example.
-    let example = |name: &str| plant("trays/ujile-example", name);
-    let net = example("net_area") / example("cross_section");
+    let net = net_share();
     let mut best = [f64::INFINITY; 2];
     let (mut narrow, mut wide) = (f64::INFINITY, 0.0_f64);
     for (tower, whose) in ["ours", "authors"].into_iter().enumerate() {

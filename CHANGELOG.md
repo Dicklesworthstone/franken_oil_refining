@@ -3150,9 +3150,11 @@ comparison was written before the numbers were read, and most of the newer forec
   held at a second. No plant has checked the whole (level 1).
 - **A day to look at (RC-33.62).** `crates/forl-flowsheet/examples/crude_state.rs` writes 24 hours of that refinery into one file for a 3D scene, with both towers tray by tray
   and the cracker on dated runs of a real plant. `scripts/plant/check_state.py` closes every element, joule and tray from the file alone. What no source prints, such as a
-  tower's diameter, is named there as unknown.
+  coke drum's cycle, is named there as unknown.
 - **Heat from the products warms the crude (RC-33.63).** Between its tank and its heater the crude of that refinery now passes eleven exchangers and a desalter, and both heaters give 89 MW instead of 259.
   The law behind it was held against printed trains in Suez and South Africa and missed the crude's last temperature by 88 and 19 K, so it is level 1.
+- **The crude tower has a size (RC-33.64).** The day file gives it 5.9 m of width, 40 m of height and 0.61 m between trays, copied from three towers whose builders or owners print theirs (level 1).
+  A flooding law was tried first. As its rule was written it missed the real towers by a sixth to a quarter.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

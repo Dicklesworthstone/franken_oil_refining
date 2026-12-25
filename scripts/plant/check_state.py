@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62, RC-33.63) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -42,6 +42,8 @@ The file of a refinery that starts from crude has all checks of the first list, 
 - layers:    every stream inside a tower is its oil and its water. A product weighs in the refinery what its oil weighs when the
              tower lets it go, with its `moved_in` and without its `moved_out`; what all products give is what all get, and as much
              as the tower's three `moved_...` rows name. The refinery's water is the water of all products
+- sizes:     the header names the crude tower's width and height and the distance of its trays, in metres and with the level that docs/twin.md
+             gives them, and the tower is taller than its trays need
 - runs:      with --tables, every number from a table stands in the row of the run that the header names for that hour, and no two
              hours follow the same run
 
@@ -68,7 +70,7 @@ import re
 import sys
 
 COLUMNS = ["time_s", "object", "quantity", "value", "unit", "level", "source"]
-UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s"}
+UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m"}
 GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # Only the oils of a crude hold these.
 METALS = {"Ni": 58.693, "V": 50.942}
@@ -94,6 +96,9 @@ TWIN = {
     "COKER": "Delayed coker in the network",
     "CRACKER": "Catalytic cracker in the network",
 }
+# The row of docs/twin.md for the sizes that the header names, and these.
+WIDTH = "Width of a crude tower"
+SIZES = {("TOWER", "diameter"), ("TOWER", "height"), ("TOWER/tray", "distance")}
 # What leaves the two towers inside, and the stream of the refinery that it becomes.
 LAYERS = {
     "TOWER": ["gas", "naphtha", "kerosene", "light_diesel", "diesel", "gas_oil", "residue", "water"],
@@ -233,8 +238,11 @@ def check(lines, levels=None, figures=None, tables=None):
             yield "measured", not off, {"compared": len(header["measured"]), "off": off[:3]}
     if tables is not None and header["run"]:
         yield runs(header, rows, tables)
+    if header["run"]:
+        twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels or "", re.M))
+        yield sizes(header, "1" if levels is None else twin.get(WIDTH))
 
-    present = {thing for thing, quantity, *_ in opening if quantity == "enthalpy"}
+    present ={thing for thing, quantity, *_ in opening if quantity == "enthalpy"}
     good = len(streams) == len(header["connect"]) and ("-", "-") not in streams.values()
     inside = {name: (start, end) for name, start, end in header["inside"]}
     if header["cut"]:
@@ -291,6 +299,17 @@ def compare(rows, step, figures):
             if known is None or not math.isclose(number, known, rel_tol=1e-6):
                 off.append([time, thing, quantity, value, known])
     return ("figures", compared > 0 and not off, {"compared": compared, "off": off[:3]}), printed
+
+
+def sizes(header, level):
+    """The crude tower's width and height and the distance of its trays, once each. The trays together are not as tall as the tower."""
+    found = {(place, quantity): float(value) for place, quantity, value, *_ in header["size"]}
+    good = set(found) == SIZES and len(header["size"]) == len(SIZES)
+    good = good and all(row[3:5] == ["m", level] and row[5].startswith("model:") for row in header["size"])
+    if good:
+        trays = {name: int(count) for name, count in header["column"]}["TOWER/tray"]
+        good = 0 < trays * found["TOWER/tray", "distance"] < found["TOWER", "height"] and found["TOWER", "diameter"] > 0
+    return "sizes", good, {"named": len(header["size"]), "metres": {"/".join(key): value for key, value in found.items()}}
 
 
 def runs(header, rows, tables):
@@ -674,6 +693,8 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "density": ("TOWER/tray.17", "vapor_density", 3, lambda x: str(float(x) * 1.000001)),
     "layers": ("TOWER/diesel", "oil", 3, lambda x: str(float(x) * 1.000001)),
     "heats": ("TOWER/heater", "heat", 3, lambda x: str(float(x) * 1.05)),
+    # The line in the header. The tower gets shorter than its trays need.
+    "sizes": ("TOWER", "height", 3, lambda _: "20"),
     "runs": ("CRACKER/regenerator", "temperature", 3, lambda x: str(float(x) + 0.1)),
 }
 FAULTS_OF_CUTS = {
