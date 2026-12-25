@@ -343,7 +343,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     now.shown.pose(m, dt);
     if (now.is.id === "compressor") trace(m);
     const t = performance.now();
-    if (t - told > 140 || calm) {
+    if (t - told > 140 || calm || fresh) {
       told = t;
       const out = panelOf(now.is.id).querySelectorAll("[data-read]");
       now.shown.read(m).forEach((v, i) => (out[i]!.textContent = typeof v === "number" ? v.toLocaleString("en-US") : v));
@@ -351,6 +351,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     if (fresh) {
       fresh = false;
       if (now.is === asked) stage.classList.remove("waiting");
+      if (!onScreen) override({});
       stage.classList.add("live");
       fade.release(0.45);
       wake();
@@ -359,8 +360,9 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   }
   let frame = 0;
   let onScreen = false;
+  // A machine that has just come on gets its first picture and its readings also when the reader has scrolled on to its words.
   const wake = () => {
-    if (!frame && onScreen && now.shown && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && (onScreen || fresh) && now.shown && !document.hidden) frame = requestAnimationFrame(tick);
   };
   function tick(t: number) {
     frame = 0;
@@ -380,7 +382,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   }
   watch({
     ask: () => {
-      if (!onScreen || !now.shown) return undefined;
+      if (!(onScreen || fresh) || !now.shown) return undefined;
       const { shows, slow, flame } = RUNS[now.is.id];
       return { shows, slow, flame };
     },
