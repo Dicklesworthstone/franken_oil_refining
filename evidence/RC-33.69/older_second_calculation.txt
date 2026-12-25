@@ -1,0 +1,4 @@
+# command: python3 scripts/plant/refinery_year_reference.py --check
+# revision: d9e9330bb33adb5294e1ed453bd5362082d3a32f
+65 numbers, the largest difference 5.0e-10
+# exit: 0

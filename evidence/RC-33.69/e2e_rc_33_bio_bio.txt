@@ -1,0 +1,19 @@
+# command: scripts/e2e/rc_33_bio_bio.sh OUT PAPERS
+# revision: d9e9330bb33adb5294e1ed453bd5362082d3a32f; host: x86_64-unknown-linux-gnu; PAPERS holds the two theses
+1 test          ok      33 numbers, 8 verdicts
+2 test-fault    ok      refused ['day stripper_gas_temperature']
+3 second        ok      972 numbers in 24 columns, largest difference 5.0e-07 K at stripper_gas_temperature day/reboiler_cooler and 0.0e+00 of a number
+4 second-fault  ok      40 numbers in 1 columns, largest difference 1.0e-02 K at absorber_gas_temperature design and 0.0e+00 of a number
+5 figures       ok      90 figures of this bead among 446; 2 of 2 sources read, 4570 figures (440 in pictures, not checked), 338 solubility points, 42 tank tests, 0 numbers of crudes, 0 of a cracker's runs, 0 of a hydrocracker's, 0 of a blend's crudes, 0 of the points of a cooling tower, a condenser and an air cooler, 0 of a gas turbine's hours, 0 constants of hydrocarbons and gases, 0 numbers of measured critical points, 120 pairs of them, 0 of solvents, 60 strippers and 121 sour waters (in pictures, not checked), 0 failures
+6 figures-fault ok      gas-plant/bio-bio-day stripper_gas_temperature: '52,5' is not on page 37 of farina-udec
+7 flows         ok      112 flows calculated again from the thesis, largest difference 0.0e+00 of a flow; 49 cuts along a picture's curves, 0 rows unexplained; the cuts of both washes hold the printed moles of C6+ within 7.6e-10
+8 flows-fault   ok      112 flows calculated again from the thesis, largest difference 1.0e-05 of a flow; 49 cuts along a picture's curves, 0 rows unexplained
+    books-design substances 2.1e-12 of what enters, allowed 1e-8, heat 2.4e-15, allowed 1e-9, the loop alone 2.1e-12
+    books-day substances 1.7e-13 of what enters, allowed 1e-8, heat 3.1e-15, allowed 1e-9, the loop alone 1.7e-13
+    day-temperatures miss 3.988 K allowed 5 copy 8.683 authors 1.325
+    day-flow miss +15.46 in 100 allowed 5 forl 340.5 copy 361.1 authors 294.7 measured 294.9
+    day-contents miss 1.697 mol% allowed 1 copy 2.768 sharp-cut 4.054 authors 0.340 with-c4-alone 2.423
+    design-recycles miss 8.079 in 100 allowed 10 one-stage 178.3
+    design-temperatures miss 2.170 K allowed 5 without-columns 10.459 authors 1.900
+    second-calculation 0.0e0 K and 2.0e-11 of a number in 890 numbers, allowed 0.01 and 0.0001
+# exit: 0

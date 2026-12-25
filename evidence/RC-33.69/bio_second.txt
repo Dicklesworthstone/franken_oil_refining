@@ -1,0 +1,1 @@
+972 numbers in 24 columns, largest difference 5.0e-07 K at stripper_gas_temperature day/reboiler_cooler and 0.0e+00 of a number

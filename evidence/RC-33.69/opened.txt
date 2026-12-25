@@ -1,0 +1,55 @@
+# When which lines of the thesis's text were opened (RC-33.69). The text is what pdftotext -layout makes of farina-udec, with every digit covered.
+# "numbers all" means every number of a line behind its 14th column, "1,2" only the first two of them, and @ counts from the start of the line.
+# What the lines say is not repeated here: the thesis reserves all rights.
+# Rule stamped 06:50:52 UTC, forecast stamped 07:04:28 UTC, both on 25 December 2026.
+2026-12-25 06:51:52 UTC lines 548 numbers all
+2026-12-25 06:51:52 UTC lines 552-556 numbers all
+2026-12-25 06:51:52 UTC lines 564-565 numbers all
+2026-12-25 06:51:53 UTC lines 585 numbers all
+2026-12-25 06:51:53 UTC lines 609-611 numbers @all
+2026-12-25 06:51:53 UTC lines 636 numbers all
+2026-12-25 06:51:53 UTC lines 639 numbers all
+2026-12-25 06:51:53 UTC lines 646-647 numbers all
+2026-12-25 06:51:53 UTC lines 667 numbers all
+2026-12-25 06:51:53 UTC lines 681-685 numbers all
+2026-12-25 06:51:53 UTC lines 856 numbers 3
+2026-12-25 06:51:53 UTC lines 887 numbers 1,2
+2026-12-25 06:51:53 UTC lines 891 numbers 2
+2026-12-25 06:51:54 UTC lines 894 numbers 2
+2026-12-25 06:51:54 UTC lines 906 numbers 1,2
+2026-12-25 06:51:54 UTC lines 962 numbers 3
+2026-12-25 06:51:54 UTC lines 967 numbers 1
+2026-12-25 06:51:54 UTC lines 1204 numbers 2
+2026-12-25 06:51:54 UTC lines 1220-1221 numbers 2
+2026-12-25 06:51:54 UTC lines 1223 numbers all
+2026-12-25 06:51:54 UTC lines 1419 numbers 1
+2026-12-25 06:51:54 UTC lines 1420 numbers 1
+2026-12-25 06:51:54 UTC lines 1467 numbers all
+2026-12-25 06:52:04 UTC lines 1854-1891 numbers 1,2,3
+2026-12-25 06:52:04 UTC lines 1898-1937 numbers all
+2026-12-25 06:52:04 UTC lines 1944-1983 numbers all
+2026-12-25 06:52:06 UTC lines 1990-2030 numbers all
+2026-12-25 06:52:06 UTC lines 2037-2076 numbers all
+2026-12-25 06:52:16 UTC lines 2133 numbers @1,2
+2026-12-25 06:52:16 UTC lines 2134 numbers @1
+2026-12-25 06:52:16 UTC lines 2136 numbers @1,2
+2026-12-25 06:52:16 UTC lines 2138 numbers @1
+2026-12-25 06:52:16 UTC lines 2150 numbers @1,2
+2026-12-25 06:52:17 UTC lines 2151 numbers @1,2
+2026-12-25 06:52:17 UTC lines 2154 numbers @1
+2026-12-25 06:52:17 UTC lines 2175 numbers @1,2
+2026-12-25 06:52:17 UTC lines 2179 numbers @1
+2026-12-25 06:52:17 UTC lines 2198 numbers @1
+2026-12-25 06:52:17 UTC lines 2202 numbers @1
+2026-12-25 06:52:17 UTC lines 2204 numbers @1
+2026-12-25 06:52:37 UTC lines 856 numbers 2
+2026-12-25 06:52:37 UTC lines 888 numbers 2
+2026-12-25 06:52:38 UTC lines 907 numbers 1
+2026-12-25 07:04:56 UTC lines 883-897 numbers @all
+2026-12-25 07:04:56 UTC lines 902-908 numbers @all
+2026-12-25 07:04:57 UTC lines 960-970 numbers @all
+2026-12-25 07:04:57 UTC lines 550-551 numbers @all
+2026-12-25 07:04:57 UTC lines 1850-1936 numbers @all
+2026-12-25 07:05:19 UTC lines 1104-1126 numbers @all
+2026-12-25 07:05:20 UTC lines 1190-1206 numbers @all
+2026-12-25 07:05:50 UTC page 36 of the PDF, figure 4.8: the bars, read from the drawing's paths

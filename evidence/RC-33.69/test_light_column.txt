@@ -1,0 +1,207 @@
+# command: cargo test -p forl-flowsheet --test light_column
+# revision: d9e9330bb33adb5294e1ed453bd5362082d3a32f; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.92s
+     Running tests/light_column.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/f2da5809c694e7a9/out/light_column-f2da5809c694e7a9)
+
+running 8 tests
+test a_condenser_may_leave_vapor ... ok
+test a_feed_measured_before_its_valve ... verdict valve_400_kpa_temperatures_k 0.9564
+verdict valve_400_kpa_distillate_kg_in_100 1.4355
+verdict valve_1000_kpa_temperatures_k 0.9573
+verdict valve_1000_kpa_distillate_kg_in_100 1.4452
+verdict reboiler_mw 9.085
+verdict valve_reboiler_mw 17.775
+ok
+test forl_gives_the_posted_forecast ... number column overhead_temperature 74.910504 74.910504
+number column tray_34_temperature 93.602826 93.602826
+number column tray_31_temperature 96.888604 96.888604
+number column tray_4_temperature 127.507468 127.507468
+number column bottoms_temperature 137.881568 137.881568
+number column bottoms 214071.000000 214071.000000
+number column distillate_isobutane 0.012204 0.012204
+number column distillate_n-butane 1.562175 1.562175
+number column distillate_isopentane 18.759126 18.759126
+number column distillate_n-pentane 24.306587 24.306587
+number column distillate_2,2-dimethylbutane 0.398811 0.398811
+number column distillate_2,3-dimethylbutane 3.634264 3.634264
+number column distillate_2-methylpentane 9.764402 9.764402
+number column distillate_3-methylpentane 5.372460 5.372460
+number column distillate_n-hexane 13.080021 13.080021
+number column distillate_methylcyclopentane 8.405598 8.405598
+number column distillate_benzene 2.556314 2.556314
+number column distillate_cyclohexane 6.120303 6.120303
+number column distillate_2-methylhexane 2.203992 2.203992
+number column distillate_trans-1,2-dimethylcyclopentane 1.669161 1.669161
+number column distillate_3-methylhexane 1.176305 1.176305
+number column distillate_n-heptane 0.532221 0.532221
+number column distillate_methylcyclohexane 0.402171 0.402171
+number column distillate_toluene 0.042320 0.042320
+number column distillate_2-methylheptane 0.001428 0.001428
+number column distillate_n-octane 0.000109 0.000109
+number column distillate_n-propylcyclopentane 0.000020 0.000020
+number column distillate_m-xylene 0.000007 0.000007
+number column distillate_n-nonane 0.000000 0.000000
+number column distillate_n-decane 0.000000 0.000000
+number column distillate_n-undecane 0.000000 0.000000
+number column bottoms_isobutane 0.000000 0.000000
+number column bottoms_n-butane 0.000000 0.000000
+number column bottoms_isopentane 0.002383 0.002383
+number column bottoms_n-pentane 0.030720 0.030720
+number column bottoms_2,2-dimethylbutane 0.014542 0.014542
+number column bottoms_2,3-dimethylbutane 0.332336 0.332336
+number column bottoms_2-methylpentane 0.983522 0.983522
+number column bottoms_3-methylpentane 0.728412 0.728412
+number column bottoms_n-hexane 2.522822 2.522822
+number column bottoms_methylcyclopentane 2.117143 2.117143
+number column bottoms_benzene 0.785742 0.785742
+number column bottoms_cyclohexane 2.681628 2.681628
+number column bottoms_2-methylhexane 2.695779 2.695779
+number column bottoms_trans-1,2-dimethylcyclopentane 3.568813 3.568813
+number column bottoms_3-methylhexane 2.115871 2.115871
+number column bottoms_n-heptane 5.684182 5.684182
+number column bottoms_methylcyclohexane 8.872827 8.872827
+number column bottoms_toluene 8.104433 8.104433
+number column bottoms_2-methylheptane 7.621889 7.621889
+number column bottoms_n-octane 8.457610 8.457610
+number column bottoms_n-propylcyclopentane 6.378694 6.378694
+number column bottoms_m-xylene 11.041739 11.041739
+number column bottoms_n-nonane 8.672434 8.672434
+number column bottoms_n-decane 16.098562 16.098562
+number column bottoms_n-undecane 0.487916 0.487916
+number sharp_cut overhead_temperature 73.570484 73.570484
+number sharp_cut tray_34_temperature 83.624712 83.624712
+number sharp_cut tray_31_temperature 88.651827 88.651827
+number sharp_cut tray_4_temperature 133.895854 133.895854
+number sharp_cut bottoms_temperature 140.598673 140.598673
+number sharp_cut bottoms 214071.000000 214071.000000
+number sharp_cut distillate_isobutane 0.012204 0.012204
+number sharp_cut distillate_n-butane 1.562175 1.562175
+number sharp_cut distillate_isopentane 18.766439 18.766439
+number sharp_cut distillate_n-pentane 24.400846 24.400846
+number sharp_cut distillate_2,2-dimethylbutane 0.443430 0.443430
+number sharp_cut distillate_2,3-dimethylbutane 4.653979 4.653979
+number sharp_cut distillate_2-methylpentane 12.782170 12.782170
+number sharp_cut distillate_3-methylpentane 7.607466 7.607466
+number sharp_cut distillate_n-hexane 20.820862 20.820862
+number sharp_cut distillate_methylcyclopentane 8.950428 8.950428
+number sharp_cut distillate_benzene 0.000000 -0.000000
+number sharp_cut distillate_cyclohexane 0.000000 0.000000
+number sharp_cut distillate_2-methylhexane 0.000000 0.000000
+number sharp_cut distillate_trans-1,2-dimethylcyclopentane 0.000000 0.000000
+number sharp_cut distillate_3-methylhexane 0.000000 0.000000
+number sharp_cut distillate_n-heptane 0.000000 0.000000
+number sharp_cut distillate_methylcyclohexane 0.000000 0.000000
+number sharp_cut distillate_toluene 0.000000 0.000000
+number sharp_cut distillate_2-methylheptane 0.000000 0.000000
+number sharp_cut distillate_n-octane 0.000000 0.000000
+number sharp_cut distillate_n-propylcyclopentane 0.000000 0.000000
+number sharp_cut distillate_m-xylene 0.000000 0.000000
+number sharp_cut distillate_n-nonane 0.000000 0.000000
+number sharp_cut distillate_n-decane 0.000000 0.000000
+number sharp_cut distillate_n-undecane 0.000000 0.000000
+number sharp_cut bottoms_isobutane 0.000000 0.000000
+number sharp_cut bottoms_n-butane 0.000000 0.000000
+number sharp_cut bottoms_isopentane 0.000000 0.000000
+number sharp_cut bottoms_n-pentane 0.000000 0.000000
+number sharp_cut bottoms_2,2-dimethylbutane 0.000000 0.000000
+number sharp_cut bottoms_2,3-dimethylbutane 0.000000 0.000000
+number sharp_cut bottoms_2-methylpentane 0.000000 0.000000
+number sharp_cut bottoms_3-methylpentane 0.000000 0.000000
+number sharp_cut bottoms_n-hexane 0.000000 0.000000
+number sharp_cut bottoms_methylcyclopentane 1.939577 1.939577
+number sharp_cut bottoms_benzene 1.618872 1.618872
+number sharp_cut bottoms_cyclohexane 4.676300 4.676300
+number sharp_cut bottoms_2-methylhexane 3.414083 3.414083
+number sharp_cut bottoms_trans-1,2-dimethylcyclopentane 4.112810 4.112810
+number sharp_cut bottoms_3-methylhexane 2.499241 2.499241
+number sharp_cut bottoms_n-heptane 5.857639 5.857639
+number sharp_cut bottoms_methylcyclohexane 9.003898 9.003898
+number sharp_cut bottoms_toluene 8.118226 8.118226
+number sharp_cut bottoms_2-methylheptane 7.622355 7.622355
+number sharp_cut bottoms_n-octane 8.457645 8.457645
+number sharp_cut bottoms_n-propylcyclopentane 6.378701 6.378701
+number sharp_cut bottoms_m-xylene 11.041741 11.041741
+number sharp_cut bottoms_n-nonane 8.672434 8.672434
+number sharp_cut bottoms_n-decane 16.098562 16.098562
+number sharp_cut bottoms_n-undecane 0.487916 0.487916
+number fenske overhead_temperature 73.662980 73.662980
+number fenske tray_34_temperature 83.693039 83.693039
+number fenske tray_31_temperature 88.708069 88.708069
+number fenske tray_4_temperature 133.843334 133.843334
+number fenske bottoms_temperature 140.530040 140.530040
+number fenske bottoms 214071.000000 214071.000000
+number fenske distillate_isobutane 0.012204 0.012204
+number fenske distillate_n-butane 1.562175 1.562175
+number fenske distillate_isopentane 18.766439 18.766439
+number fenske distillate_n-pentane 24.400846 24.400846
+number fenske distillate_2,2-dimethylbutane 0.443430 0.443430
+number fenske distillate_2,3-dimethylbutane 4.653660 4.653660
+number fenske distillate_2-methylpentane 12.780097 12.780097
+number fenske distillate_3-methylpentane 7.593108 7.593108
+number fenske distillate_n-hexane 19.675835 19.675835
+number fenske distillate_methylcyclopentane 9.065362 9.065362
+number fenske distillate_benzene 0.942835 0.942835
+number fenske distillate_cyclohexane 0.103919 0.103919
+number fenske distillate_2-methylhexane 0.000068 0.000068
+number fenske distillate_trans-1,2-dimethylcyclopentane 0.000011 0.000011
+number fenske distillate_3-methylhexane 0.000011 0.000011
+number fenske distillate_n-heptane 0.000000 0.000000
+number fenske distillate_methylcyclohexane 0.000000 0.000000
+number fenske distillate_toluene 0.000000 0.000000
+number fenske distillate_2-methylheptane 0.000000 0.000000
+number fenske distillate_n-octane 0.000000 0.000000
+number fenske distillate_n-propylcyclopentane 0.000000 0.000000
+number fenske distillate_m-xylene 0.000000 0.000000
+number fenske distillate_n-nonane 0.000000 0.000000
+number fenske distillate_n-decane 0.000000 0.000000
+number fenske distillate_n-undecane 0.000000 0.000000
+number fenske bottoms_isobutane 0.000000 0.000000
+number fenske bottoms_n-butane 0.000000 0.000000
+number fenske bottoms_isopentane 0.000000 0.000000
+number fenske bottoms_n-pentane 0.000000 0.000000
+number fenske bottoms_2,2-dimethylbutane 0.000000 0.000000
+number fenske bottoms_2,3-dimethylbutane 0.000104 0.000104
+number fenske bottoms_2-methylpentane 0.000676 0.000676
+number fenske bottoms_3-methylpentane 0.004679 0.004679
+number fenske bottoms_n-hexane 0.373176 0.373176
+number fenske bottoms_methylcyclopentane 1.902119 1.902119
+number fenske bottoms_benzene 1.311592 1.311592
+number fenske bottoms_cyclohexane 4.642431 4.642431
+number fenske bottoms_2-methylhexane 3.414061 3.414061
+number fenske bottoms_trans-1,2-dimethylcyclopentane 4.112807 4.112807
+number fenske bottoms_3-methylhexane 2.499238 2.499238
+number fenske bottoms_n-heptane 5.857638 5.857638
+number fenske bottoms_methylcyclohexane 9.003898 9.003898
+number fenske bottoms_toluene 8.118226 8.118226
+number fenske bottoms_2-methylheptane 7.622355 7.622355
+number fenske bottoms_n-octane 8.457645 8.457645
+number fenske bottoms_n-propylcyclopentane 6.378701 6.378701
+number fenske bottoms_m-xylene 11.041741 11.041741
+number fenske bottoms_n-nonane 8.672434 8.672434
+number fenske bottoms_n-decane 16.098562 16.098562
+number fenske bottoms_n-undecane 0.487916 0.487916
+verdict most_apart 5.0e-7
+ok
+test more_trays_more_reflux_and_better_trays_part_better ... ok
+test nothing_is_lost ... ok
+test the_first_solver_found_the_same ... verdict first-solver dehexanizer/porvoo: 4.9e-9 K and 5.0e-11 in shares, allowed [1e-6, 1e-8]
+ok
+test the_forecast_fails ... verdict column_temperatures_k 5.7032
+verdict column_distillate_kg_in_100 7.8874
+verdict column_bottoms_kg_in_100 2.5705
+verdict sharp_cut_temperatures_k 4.0438
+verdict sharp_cut_distillate_kg_in_100 7.3968
+verdict sharp_cut_bottoms_kg_in_100 2.4089
+verdict fenske_temperatures_k 4.0100
+verdict fenske_distillate_kg_in_100 6.3500
+verdict fenske_bottoms_kg_in_100 2.0678
+verdict counts_held 0
+verdict efficiency_0.5_temperatures_k 5.2138
+verdict efficiency_0.65_temperatures_k 5.6260
+verdict efficiency_0.8_temperatures_k 5.9681
+verdict efficiency_1_temperatures_k 6.3000
+ok
+test what_a_column_cannot_do_is_refused ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.89s
+

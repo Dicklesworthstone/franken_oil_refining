@@ -1,0 +1,96 @@
+
+running 10 tests
+test a_wash_too_small_to_be_calculated_is_refused ... number a thousandth of the wash is refused with Some(106): DryStage(0)
+ok
+test more_wash_leaves_less_c3_in_the_fuel_gas ... number design C3 in the fuel gas with 0.9, 1 and 1.1 of the wash: 6.58, 4.45, 3.12 mol%
+number day C3 in the fuel gas with 0.9, 1 and 1.1 of the wash: 3.42, 2.58, 2.21 mol%
+ok
+test the_books_close_over_the_loop_and_each_column ... verdict books-design substances 2.1e-12 of what enters, allowed 1e-8, heat 2.4e-15, allowed 1e-9, the loop alone 2.1e-12
+verdict books-day substances 1.7e-13 of what enters, allowed 1e-8, heat 3.1e-15, allowed 1e-9, the loop alone 1.7e-13
+ok
+test the_days_four_temperatures_hold ... number day absorber_gas_temperature forl 42.19 copy 47.70 authors 44.90 measured 43.2 miss -1.01
+number day second_absorber_gas_temperature forl 51.69 copy 41.00 authors 48.80 measured 46.8 miss +4.89
+number day second_absorber_oil_temperature forl 47.47 copy 58.60 authors 42.90 measured 43.2 miss +4.27
+number day stripper_gas_temperature forl 59.72 copy 58.45 authors 55.40 measured 55.2 miss +4.52
+verdict day-temperatures miss 3.988 K allowed 5 copy 8.683 authors 1.325
+number day absorber_c3_recovered forl 95.5 authors 87.8 in 100
+number day absorber_c4_recovered forl 92.6 authors 68.9 in 100
+number day second_absorber_c3_recovered forl 3.4 authors 7 in 100
+number day second_absorber_c4_recovered forl 10.1 authors 21 in 100
+number day stripper_bottoms_flow forl 1467 measured 1306 kmol/h
+number day C3 forl 340.6 in the stripper's bottoms, products measured 253.3 kmol/h
+number day C4 forl 427.0 in the stripper's bottoms, products measured 360.5 kmol/h
+ok
+test the_days_fuel_gas_fails ... number day fuel_gas_propylene forl 1.94 copy 6.87 authors 3.67 measured 3.70 miss -1.76
+number day fuel_gas_propane forl 0.64 copy 1.09 authors 0.59 measured 0.90 miss -0.26
+number day fuel_gas_c4_and_heavier forl 3.56 copy 2.31 authors 6.40 measured 5.90 miss -2.34
+verdict day-flow miss +15.46 in 100 allowed 5 forl 340.5 copy 361.1 authors 294.7 measured 294.9
+verdict day-contents miss 1.697 mol% allowed 1 copy 2.768 sharp-cut 4.054 authors 0.340 with-c4-alone 2.423
+ok
+test the_days_own_measurements_lose_nitrogen ... number nitrogen found for each mole fed: design 0.996, day 0.830 (50.1 of 60.4 kmol/h)
+number with the nitrogen closed the flow misses -6.47 in 100, the temperatures 3.81 K, the contents 1.71 mol%
+number the day's gasolines lack 85.1 kmol/h of what wash and feeds bring
+ok
+test the_designs_recycles_hold ... number design absorber_bottoms_C2 miss +2.41 in 100, one stage -18.6
+number design absorber_bottoms_C3 miss +4.05 in 100, one stage -22.0
+number design absorber_bottoms_C4 miss -3.09 in 100, one stage -3.3
+number design absorber_bottoms_hydrogen_sulfide miss +13.30 in 100, one stage -43.7
+number design stripper_gas_C2 miss +0.38 in 100, one stage +94.3
+number design stripper_gas_C3 miss +12.79 in 100, one stage +351.6
+number design stripper_gas_C4 miss +0.19 in 100, one stage +320.0
+number design stripper_gas_hydrogen_sulfide miss +12.25 in 100, one stage +129.6
+verdict design-recycles miss 8.079 in 100 allowed 10 one-stage 178.3
+number design drum_gas_flow forl 893.1 printed 895.4 kmol/h
+number design absorber_gas_flow forl 497.5 printed 521.8 kmol/h
+number design fuel_gas_flow forl 443.4 printed 459.8 kmol/h
+number design absorber_bottoms_flow forl 1026.0 printed 1005.53 kmol/h
+number design stripper_gas_flow forl 628.9 printed 593.94 kmol/h
+number design stripper_bottoms_flow forl 1412.1 printed 1391 kmol/h
+number design absorber_c3_recovered forl 89.0 printed 88.6 in 100
+number design absorber_c4_recovered forl 89.6 printed 89.2 in 100
+number design second_absorber_c3_recovered forl 23.2 printed 18 in 100
+number design second_absorber_c4_recovered forl 60.0 printed 43 in 100
+ok
+test the_designs_seven_temperatures_hold ... number design absorber_gas_temperature forl 46.21 rival 37.80 authors 49.10 printed 47.7 miss -1.49
+number design absorber_bottoms_temperature forl 46.75 rival 37.90 authors 47.60 printed 46.1 miss +0.65
+number design cooler_1_in_temperature forl 46.21 rival 37.80 authors 48.40 printed 45.5 miss +0.71
+number design cooler_2_in_temperature forl 43.84 rival 37.80 authors 45.50 printed 42.66 miss +1.18
+number design second_absorber_gas_temperature forl 43.55 rival 32.20 authors 41.70 printed 41 miss +2.55
+number design second_absorber_oil_temperature forl 54.12 rival 37.80 authors 59.90 printed 58.6 miss -4.48
+number design stripper_gas_temperature forl 59.80 rival 55.70 authors 60.00 printed 58.45 miss +1.35
+verdict design-temperatures miss 2.170 K allowed 5 without-columns 10.459 authors 1.900
+number design cooler_1_heat forl 1895.1 printed 879.2 MJ/h, 2.16 times
+number design cooler_2_heat forl 1709.8 printed 753.6 MJ/h, 2.27 times
+number design preheater_heat forl 6746.4 printed 3220.2 MJ/h, 2.10 times
+number design reboiler_heat forl 19902.1 printed 19329.4 MJ/h, 1.03 times
+ok
+test the_second_calculation_agrees_and_so_does_each_other_choice ... number design misses 2.17 K, 8.1 in 100 of the recycles; second calculation 0.0e0 K and 1.1e-11, 27 rounds
+number day misses 3.99 K, +15.5 in 100 of the flow, 1.70 mol%; second calculation 0.0e0 K and 0.0e0, 28 rounds
+number design/one_stage misses 10.51 K, 178.3 in 100 of the recycles; second calculation 0.0e0 K and 0.0e0, 80 rounds
+number day/one_stage misses 14.14 K, +47.6 in 100 of the flow, 7.70 mol%; second calculation 0.0e0 K and 0.0e0, 41 rounds
+number design/wash_less misses 2.38 K, 15.0 in 100 of the recycles; second calculation 0.0e0 K and 0.0e0, 27 rounds
+number day/wash_less misses 4.55 K, +19.2 in 100 of the flow, 1.44 mol%; second calculation 0.0e0 K and 0.0e0, 30 rounds
+number design/wash_more misses 2.47 K, 10.0 in 100 of the recycles; second calculation 0.0e0 K and 5.1e-12, 24 rounds
+number day/wash_more misses 3.69 K, +12.2 in 100 of the flow, 1.84 mol%; second calculation 0.0e0 K and 0.0e0, 27 rounds
+number design/oil_less misses 2.19 K, 8.1 in 100 of the recycles; second calculation 0.0e0 K and 1.1e-11, 27 rounds
+number day/oil_less misses 3.85 K, +15.6 in 100 of the flow, 1.66 mol%; second calculation 0.0e0 K and 0.0e0, 28 rounds
+number design/oil_more misses 2.26 K, 8.1 in 100 of the recycles; second calculation 0.0e0 K and 1.1e-11, 27 rounds
+number day/oil_more misses 4.11 K, +15.3 in 100 of the flow, 1.73 mol%; second calculation 0.0e0 K and 0.0e0, 28 rounds
+number design/reboiler_cooler misses 2.67 K, 29.2 in 100 of the recycles; second calculation 0.0e0 K and 1.9e-12, 20 rounds
+number day/reboiler_cooler misses 3.58 K, +10.1 in 100 of the flow, 1.73 mol%; second calculation 0.0e0 K and 0.0e0, 23 rounds
+number design/reboiler_warmer misses 3.94 K, 70.8 in 100 of the recycles; second calculation 0.0e0 K and 2.0e-11, 40 rounds
+number day/reboiler_warmer misses 4.77 K, +19.6 in 100 of the flow, 1.66 mol%; second calculation 0.0e0 K and 0.0e0, 37 rounds
+number design/few_stages misses 2.09 K, 7.1 in 100 of the recycles; second calculation 0.0e0 K and 9.7e-12, 26 rounds
+number day/few_stages misses 4.22 K, +15.9 in 100 of the flow, 1.51 mol%; second calculation 0.0e0 K and 0.0e0, 28 rounds
+number design/many_stages misses 2.24 K, 9.0 in 100 of the recycles; second calculation 0.0e0 K and 1.6e-11, 28 rounds
+number day/many_stages misses 3.89 K, +15.2 in 100 of the flow, 1.77 mol%; second calculation 0.0e0 K and 0.0e0, 28 rounds
+number day/oil_of_the_text misses 4.77 K, +14.4 in 100 of the flow, 1.97 mol%; second calculation 0.0e0 K and 0.0e0, 28 rounds
+number day/nitrogen_closes misses 3.81 K, -6.5 in 100 of the flow, 1.71 mol%; second calculation 0.0e0 K and 0.0e0, 94 rounds
+verdict second-calculation 0.0e0 K and 2.0e-11 of a number in 890 numbers, allowed 0.01 and 0.0001
+ok
+test twice_the_feeds_make_twice_every_flow_at_the_same_temperatures ... number design twice the feeds 1.8e-12 K 1.6e-14 of the feeds
+number day twice the feeds 2.8e-12 K 2.4e-14 of the feeds
+ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 28.71s
+

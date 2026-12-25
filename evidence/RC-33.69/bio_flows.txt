@@ -1,0 +1,2 @@
+112 flows calculated again from the thesis, largest difference 0.0e+00 of a flow; 49 cuts along a picture's curves, 0 rows unexplained
+the cuts of both washes hold the printed moles of C6+ within 7.6e-10
