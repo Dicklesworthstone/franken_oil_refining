@@ -3109,9 +3109,10 @@ One made-up month of a small refinery runs behind the gym contract of BD-140. Pl
   show it. `docs/delivery/gym_contract_map.md` maps the 69 public items of the contract to the world.
 - **Plan, act, settle, compare (RC-10, RC-32).** A planner reads gauges, has each plan checked by an independent checker, and plays it. The month is settled
   in exact fractions, and the gap between plan and month is the exact sum of price, yield, volume, timing and quality.
-- **Four casts on the same luck, and a card (RC-11).** One command plays 20 months with an idle, a scripted, a planning and a holding cast, and says who did
-  best and why. Over 200 months the planner is ahead of the holder by 174 cents a month, 163 to 185, once the luck of holding stock is out.
-- **A proved ceiling for every month (RC-31).** No season of 800 exceeds it. The planner earned 75% of what idling left to earn.
+- **Five casts on the same luck, and a card (RC-11).** One command plays 20 months with an idle, a scripted, a planning and a holding cast and with one simple
+  rule, and says who did best and why. Over 400 months the planner is ahead of the holder by 173 cents a month, 166 to 179, once the luck of holding stock is
+  out. It is not shown to beat the rule, which runs flat out on days when that pays and sells everything: -0.42 cents, -0.98 to 0.15 (RC-11.3).
+- **A proved ceiling for every month (RC-31).** No season of 2,000 exceeds it. The planner earned 76% of what idling left to earn, and the rule as much.
 - **Any program can play the month (RC-13.4, first half).** `provisional_play` writes the readings of each wake as a line of JSON and reads commands. A seat that does not
   answer in time abstains, and the plant runs on. The commands of a season play it again to the same digest. A 20-line player in Python earned 56 cents in month 7, where the
   planner earns 53 and nobody can earn more than 71.

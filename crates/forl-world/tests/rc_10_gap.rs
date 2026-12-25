@@ -49,6 +49,19 @@ fn plan() -> (Season, Prices) {
     (budget(&told.book, OPENING, DAYS).unwrap().pop().unwrap(), prices(&told.market, DAYS))
 }
 
+/// Running never pays at these prices, so the unit stands. The tank holds 4,000 g. Of the first ship as much is bought as fits, and nothing of the
+/// oil of the next two. Their hydrogen fits.
+#[test]
+fn the_plan_does_not_pay_for_what_does_not_fit() {
+    let mut book = money::desk::Book::month(0);
+    book.prices.fill([4_600, 20_000, 4_000, 3_600]);
+    let planned = budget(&book, OPENING, 9).unwrap().pop().unwrap();
+    let bought = |stock| planned.trades.iter().filter(|trade| trade.stock == stock).map(|trade| (trade.day, trade.mass)).collect::<Vec<_>>();
+    assert_eq!(bought(0), [(3, 4_000_000 - OPENING[0])]);
+    assert_eq!(bought(1), [3, 6, 9].map(|day| (day, 54_252)));
+    assert!(planned.runs.iter().all(|run| run.feed == 0));
+}
+
 /// Pseudo-random numbers for made-up seasons (SplitMix64).
 struct Dice(u64);
 impl Dice {

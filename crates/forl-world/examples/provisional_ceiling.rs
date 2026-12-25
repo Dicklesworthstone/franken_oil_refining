@@ -1,6 +1,6 @@
 //! The most that any manager could have earned in a made-up month, with its proof (RC-31).
 //!
-//! `provisional_ceiling [SEEDS] [DAYS] [WORKERS]` bounds each of SEEDS (200) months, plays it with the four casts, and prints one row for
+//! `provisional_ceiling [SEEDS] [DAYS] [WORKERS]` bounds each of SEEDS (200) months, plays it with every cast, and prints one row for
 //! each season and one line about them all.
 //!
 //! **Why no manager can beat it.** The problem knows every price, cargo and outage of the month before it begins. It keeps every balance of
@@ -486,14 +486,15 @@ pub fn month(m: &Materials, seed: u64, days: usize) -> Month {
     Month { seed, ceiling: most, seasons: seasons.into() }
 }
 
-/// The first `seeds` months, each with its ceiling and its four seasons.
+/// The first `seeds` months, each with its ceiling and a season of every cast.
 pub fn study(m: &Materials, seeds: u64, days: usize, workers: usize) -> Vec<Month> {
     let seeds: Vec<_> = (1..=seeds).collect();
     each(&seeds, workers, |&seed| month(m, seed, days))
 }
 
 /// What could be earned in a month and what each cast earned, in cents.
-pub type Row = [f64; 5];
+pub type Row = [f64; 1 + CASTS];
+pub const CASTS: usize = Cast::ALL.len();
 
 pub fn cents(amount: Q) -> f64 {
     amount.round_even() as f64 / 1e8
@@ -501,9 +502,9 @@ pub fn cents(amount: Q) -> f64 {
 
 /// How much of what the idle cast left to earn each cast got: the sum of all months divided by the sum of all months. Nothing, if idle left
 /// nothing.
-pub fn shares(rows: &[Row]) -> Option<[f64; 4]> {
+pub fn shares(rows: &[Row]) -> Option<[f64; CASTS]> {
     let sum = |k: usize| rows.iter().map(|row| row[k] - row[1]).sum::<f64>();
-    (sum(0) > 0.0).then(|| [1, 2, 3, 4].map(|k| sum(k) / sum(0)))
+    (sum(0) > 0.0).then(|| std::array::from_fn(|k| sum(1 + k) / sum(0)))
 }
 
 #[allow(dead_code, reason = "the tests include this file")]
@@ -523,7 +524,7 @@ fn main() -> Result<(), String> {
             Ok((played, None)) => Some(cents(played.earned)),
             _ => None,
         });
-        let row = most.zip(earned.collect::<Option<Vec<_>>>()).map(|(most, earned)| [most, earned[0], earned[1], earned[2], earned[3]]);
+        let row: Option<Row> = std::iter::once(most).chain(earned).collect::<Option<Vec<_>>>().and_then(|row| row.try_into().ok());
         let parts = row.and_then(|row| shares(&[row]));
         rows.extend(row);
         let (most, digest) = match &month.ceiling {

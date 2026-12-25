@@ -1588,6 +1588,8 @@ this crate may not depend on a solver. `forl-plan` and `forl-opt` are dev-depend
   over is carried to the next day.
 - A plan uses on a day only what was there at its midnight (`Horizon::overnight`), because the world runs the hours one after another and
   the plan does not know them.
+- Oil for which there is no room stays on the ship and is not paid for, and a plan may count on that (`Today::left`). Until RC-11.3 it had to
+  take every cargo whole. So when running lost money it ran all the same, to make room: in 39 of 200 months, for 14.6 cents each.
 
 Not done here: fitting the table to readings (BD-147). A table that is wrong stays wrong, so the planner plans again and again.
 
@@ -1610,10 +1612,11 @@ Not done here: fitting the table to readings (BD-147). A table that is wrong sta
 
 The prices, the grade rule and the yields are made up, so the sizes of these gaps say nothing about a real refinery.
 
-## Four casts on the same luck (RC-11.1)
+## Five casts on the same luck (RC-11.1, RC-11.3)
 
-`examples/provisional_casts.rs` plays the made-up month with four casts: one that never moves, one that follows a calendar, the planner of
-RC-10.1, and a holder that stops the unit, sells nothing and hopes that prices rise.
+`examples/provisional_casts.rs` plays the made-up month with five casts: one that never moves, one that follows a calendar, the planner of
+RC-10.1, a holder that stops the unit, sells nothing and hopes that prices rise, and a rule. The rule runs the unit flat out on days on which
+that pays at the prices of the morning, stops it on the others, and sells everything at every wake.
 
 - What comes from outside is drawn before a season opens: the lot and the delay of each cargo, the hours in which the unit is out of
   order, and the prices. Each draw follows from the seed, what it is for, whose it is and its day or cargo, and from nothing else. So a
@@ -1628,6 +1631,10 @@ RC-10.1, and a holder that stops the unit, sells nothing and hopes that prices r
   coming lots. It sees both in the tanks.
 - The holder's trades do not depend on prices. At prices that never move it earns exactly nothing, and on a path and its mirror image it
   earns opposite amounts. RC-11.2 needs that to measure luck.
+- The rule is the bar: who does not beat it has gained nothing by planning. **The planner is not shown to beat it.** Over 400 months it is 0.42
+  cents a month behind, in an interval from 0.98 behind to 0.15 ahead, and both earn about 173 (`evidence/RC-11.3/`). The month leaves little to
+  plan: no price can be foreseen, both cuts of the product have one price, a barge comes every day, and the unit can run twice what the ships
+  bring. So a high rank here shows that an agent keeps a plant running and sold. It does not show that the agent can plan.
 
 ## The season card (RC-11.2)
 
@@ -1644,6 +1651,7 @@ Everything on it is made up, and every line ends with `gate_eligible=false`.
   each half of the months takes the slope from the other half, so the mean is not bent.
 - The intervals draw the months again 1,000 times, all casts of a month together, and are studentized. In 2,000 made-up studies with a known
   answer they hold it in 93 to 97 of 100.
+- The card asks whether the planner beats the rule, and whether the holder beats the planner. Each answer can be that these months do not show it.
 - Two lines say how many times as many months it would take without playing the same months, and without taking out the luck. Each is a ratio
   of variances. A number below 1 means that the same months made the difference more uneven, which happens against the holder: what the
   planner sells, the holder still has.

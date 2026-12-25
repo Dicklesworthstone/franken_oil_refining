@@ -48,10 +48,57 @@ fn known_two_by_two() {
     let plan = Plan::checked(&horizon, 0, &exact()(&horizon).unwrap()).unwrap();
     assert_eq!(plan.certificate.upper(), Some(Q::integer(5_316)));
     assert_eq!(plan.days, [
-        Today { run: [0, 100], lift: [0, 0] },
-        Today { run: [60, 0], lift: [0, 40] },
-        Today { run: [40, 0], lift: [108, 12] },
+        Today { run: [0, 100], lift: [0, 0], left: 0 },
+        Today { run: [60, 0], lift: [0, 40], left: 0 },
+        Today { run: [40, 0], lift: [108, 12], left: 0 },
     ]);
+}
+
+/// Oil costs 10. A unit of it makes 0.8 of product at 5 and 0.2 of residue at 5, so running loses half its worth. The tank holds 200 and has
+/// 150. A ship with 100 comes at the next midnight, and one with 30 a day later.
+///
+/// By hand: 50 of the first ship fit. The other 50 stay on board and are not paid for, and so does the second ship. The unit stands. A plan
+/// that had to take both ships would run 80 at a loss. The 200 are worth 2,000 at the close, and the 80 left behind count 9 each: 2,720.
+/// With room for everything (400) nothing stays on board: 280 at 10. And if running pays, with product at 12, 100 run on each day. That makes
+/// room for both ships. If oil falls from 10 to 8, all of it still comes on board where there is room: 280 at 8.
+#[test]
+fn what_does_not_fit_is_not_bought() {
+    let made = |full: i128, oil: [i128; 3], product: i128| {
+        let mode = Mode { hydrogen: 1_000, product: 8_000, residue: 2_000 };
+        let book = Book {
+            full: [full, 50, 1_000, 1_000],
+            spare: [0; 4],
+            table: [mode, mode],
+            most_run: 100,
+            most_lifted: [1_000, 1_000],
+            prices: oil.map(|price| [price, 0, product, 5]).to_vec(),
+            cargoes: vec![(1, [100, 0]), (2, [30, 0])],
+        };
+        let horizon = book.problem(0, [150, 50, 0, 0]);
+        let plan = Plan::checked(&horizon, 0, &exact()(&horizon).unwrap()).unwrap();
+        let sum = |of: &dyn Fn(&Today) -> i128| plan.days.iter().map(of).sum::<i128>();
+        (plan.certificate.upper().unwrap(), sum(&|day| day.run[0] + day.run[1]), sum(&|day| day.left))
+    };
+    assert_eq!(made(200, [10; 3], 5), (Q::integer(2_720), 0, 80));
+    assert_eq!(made(400, [10; 3], 5), (Q::integer(2_800), 0, 0));
+    assert_eq!(made(400, [10, 8, 8], 5), (Q::integer(2_240), 0, 0));
+    let (_, ran, left) = made(200, [10; 3], 12);
+    assert_eq!((ran, left), (200, 0));
+}
+
+/// Running never pays at these prices, so the unit stands and three ships find less and less room. The planner does not take the oil that
+/// stays on board for oil that the gauge should show. A ship counts oil 3.5% too heavy when it asks for room, so the first one leaves 46 g
+/// empty. That is more than the 20 g that a gauge may be off, and brings one new plan. The next two leave 2 g and 1 g.
+#[test]
+fn what_stays_on_the_ship_is_not_missed() {
+    let m = Materials::new();
+    let mut book = Book::month(1);
+    book.prices.fill([4_600, 20_000, 4_000, 3_600]);
+    let mut manager = Manager::new(&book, exact());
+    play(&mut runner(&m, severe(0)), &mut manager, 10).unwrap();
+    let empty = [3, 6, 9].map(|day: usize| (book.full[0] - manager.midnights[day].stocks[0], manager.midnights[day].contradicted));
+    assert!((46_000..47_000).contains(&empty[0].0) && empty[1].0 < 3_000 && empty[2].0 < 1_000, "{empty:?}");
+    assert_eq!(empty.map(|(_, tank)| tank), [Some(1), None, None]);
 }
 
 /// The first ten days, and then the whole month, in a world that the table describes. The gauges never contradict a plan, so each
@@ -379,17 +426,17 @@ fn small_errors_add_up() {
     }
 }
 
-/// The book announces a cargo that cannot fit. The report names the rows that rule out every plan, and nothing is sent. The cargo
-/// never comes, so on the next day there is a plan again.
+/// The book announces hydrogen that cannot fit, and a plan can leave only oil on the ship. The report names the rows that rule out every
+/// plan, and nothing is sent. The cargo never comes, so on the next day there is a plan again.
 #[test]
 fn no_plan_names_its_reason() {
     let m = Materials::new();
     let mut book = Book::month(1);
-    book.cargoes[0] = (1, [3_500_000, 0]);
+    book.cargoes[0] = (1, [0, 3_500_000]);
     let mut manager = Manager::new(&book, exact());
     play(&mut runner(&m, severe(0)), &mut manager, 2).unwrap();
     let why = manager.midnights[0].rejected.as_ref().expect("no plan");
-    assert!(why.contains("Infeasible") && why.contains("0.balance.oil") && why.contains("0.limit.unit"), "{why}");
+    assert!(why.contains("Infeasible") && why.contains("0.balance.hydrogen"), "{why}");
     assert_eq!(manager.midnights[0].plan, None);
     assert!(manager.midnights[1].made_today);
     assert!(manager.sent.iter().all(|sent| sent.day == 1) && !manager.sent.is_empty());

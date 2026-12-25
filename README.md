@@ -18,7 +18,7 @@ FORL is a sibling of FrankenSim, FrankenMining, FrankenAccounting and FrankenChe
 forks them.
 
 > **What works today (2026-12-24).** The Rust workspace compiles. It simulates small synthetic plants with exact
-> material accounts, and the example programs below run. Four managers can play a made-up month of one small plant
+> material accounts, and the example programs below run. Five managers can play a made-up month of one small plant
 > behind the gym's contract, and a card says who earned the most and why. Your own program can play it too, over
 > standard input and output, with the `provisional_play` example of `forl-world`
 > ([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). There is no
@@ -100,7 +100,7 @@ forks them.
 
 ## Where the project stands
 
-<!-- status:begin blake3:e39c0d902026688a651de5fd270ec7d78ab09b5dbc26836d1a3fdeeec348271b -->
+<!-- status:begin blake3:c49e1f6a4e30e52a731c291e2fc24a508aa77109e050d05b0d5bad0ad78b28ef -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -116,7 +116,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 23 | 23 | 502 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 100 | 1 | 27 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 100 | 3 | 27 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -128,7 +128,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-01 | Every management domain has typed decisions, a data model and a gate | M1 | designed | 0 of 1 | no gate |
 | GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | slice landed: 100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain | 0 of 2 | 0 of 2 |
 | GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: 300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet | 0 of 3 | 0 of 1 |
-| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by four managers through the gym's contract | 4 of 15 | 0 of 10 |
+| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where planning is not yet shown to beat one simple rule | 4 of 15 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
 | GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | gated | 0 of 6 | 0 of 5 |

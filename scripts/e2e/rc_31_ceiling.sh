@@ -3,7 +3,7 @@
 #
 #   rc_31_ceiling.sh OUT [SEEDS] [DAYS]
 #
-# Bounds SEEDS (200) months of DAYS (30) days, plays each with the four casts and puts what every season moved into every row of the
+# Bounds SEEDS (200) months of DAYS (30) days, plays each with every cast and puts what every season moved into every row of the
 # problem. Writes to OUT/<triple>/: ceiling.csv (a row for each season) and shares.csv. Then it plants the three faults: a yield limit that
 # is too low, something sold twice, and an element that changed at equal mass. Last it prints the ceiling's lines on a card of the first
 # eight months. It passes if every month has a ceiling, no season breaks a row or earns more than its ceiling, the shares follow from the
@@ -45,15 +45,15 @@ def files(program, *args):
 
 begin = time.monotonic()
 found = files(CEILING, str(seeds), days)
-print(f"{seeds} months of {days} days, bounded and played by four casts: {time.monotonic() - begin:.0f} s")
+print(f"{seeds} months of {days} days, bounded and played by five casts: {time.monotonic() - begin:.0f} s")
 for name, lines in found.items():
     (out / name).write_text("\n".join(lines) + "\n")
 rows = list(csv.DictReader(found["ceiling.csv"]))
-casts = ["idle", "scripted", "planner", "holder"]
+casts = ["idle", "scripted", "planner", "holder", "rule"]
 broken = [row for row in rows if row["first_violated_row"] != "none"]
 for row in broken[:10]:
     print(f"month {row['seed']}, {row['cast']}: {row['first_violated_row']}")
-bounded = [rows[k : k + 4] for k in range(0, len(rows), 4) if rows[k]["ceiling"] != "no ceiling"]
+bounded = [rows[k : k + len(casts)] for k in range(0, len(rows), len(casts)) if rows[k]["ceiling"] != "no ceiling"]
 whole = [[int(month[0]["ceiling"])] + [int(row["contribution"]) for row in month] for month in bounded if all(row["contribution"] for row in month)]
 left = sum(month[0] - month[1] for month in whole)
 shares = {row["cast"]: float(row["share_of_what_idle_left_to_earn"]) for row in csv.DictReader(found["shares.csv"])}
@@ -80,8 +80,8 @@ checks = {
     and all(abs(shares.get(cast, 9) - sum(month[k + 1] - month[1] for month in whole) / left) < 1e-5 for k, cast in enumerate(casts)),
     "the planted faults are caught": all(f"test {fault} ... ok" in tests for fault in faults),
     "the card gives the ceiling": start is not None
-    and len(of_card) == 4 * few
-    and all(of_card[row["seed"], row["cast"]] == (row["ceiling"], row["multipliers_digest"], row["contribution"]) for row in rows[: 4 * few]),
+    and len(of_card) == len(casts) * few
+    and all(of_card[row["seed"], row["cast"]] == (row["ceiling"], row["multipliers_digest"], row["contribution"]) for row in rows[: len(casts) * few]),
 }
 problems = [check for check, holds in checks.items() if not holds]
 print("problems: " + ("none" if not problems else "; ".join(problems)))

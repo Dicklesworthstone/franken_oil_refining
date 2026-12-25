@@ -1,6 +1,6 @@
 //! A season card that a stranger can read (RC-11.2).
 //!
-//! `provisional_card` plays 20 months of 30 days once with each of the four casts of `provisional_casts` and prints the card.
+//! `provisional_card` plays 20 months of 30 days once with each cast of `provisional_casts` and prints the card.
 //! `provisional_card card SEEDS DAYS WORKERS` does the same for other numbers, and `all` in place of `card` prints three files: the card, one
 //! row for each season, and both as JSON. The number of seeds is fixed before the run. Looking at the result and then adding seeds would
 //! make luck look like skill.
@@ -16,7 +16,7 @@ use casts::money::desk::season::Materials;
 use casts::{Cast, Luck, Played, outside, play};
 use forl_gym_contract::observation_types::Digest32;
 pub use ceiling::casts;
-use ceiling::{cents, shares};
+use ceiling::{CASTS, cents, shares};
 use forl_plan::Q;
 use forl_world::provisional::{GATE_ELIGIBLE, LANE};
 use std::fmt::Write;
@@ -153,6 +153,8 @@ pub mod paired {
 use paired::{Comparison, Reading, compare, drawn_again};
 
 const AGAIN: usize = 1000;
+/// Whom the planner is compared with. The one that is hardest to beat comes first.
+const OTHERS: [Cast; 4] = [Cast::Rule, Cast::Idle, Cast::Scripted, Cast::Holder];
 pub struct Study {
     pub seeds: Vec<u64>,
     pub days: usize,
@@ -165,11 +167,11 @@ pub struct Study {
 /// How much was possible, over the whole months that have a ceiling.
 pub struct Headroom {
     pub months: usize,
-    /// Means in cents: the ceiling, and how far the best of the four casts stayed below it.
+    /// Means in cents: the ceiling, and how far the best cast stayed below it.
     pub most: f64,
     pub gap: f64,
     /// How much of what idle left to earn each cast got, in the order of `Cast::ALL`.
-    pub shares: [Reading; 4],
+    pub shares: [Reading; CASTS],
 }
 impl Headroom {
     /// A ceiling that nobody comes near says little about skill.
@@ -205,25 +207,27 @@ impl Study {
             .into_iter()
             .filter_map(|month| {
                 let place = self.seeds.iter().position(|&seed| seed == month[0].seed)?;
-                let [idle, scripted, planner, holder] = month.map(|played| cents(played.earned));
-                Some([cents(self.ceilings[place].as_ref().ok()?.0), idle, scripted, planner, holder])
+                let most = cents(self.ceilings[place].as_ref().ok()?.0);
+                Some(std::array::from_fn(|k| if k == 0 { most } else { cents(month[k - 1].earned) }))
             })
             .collect();
         let shares = drawn_again(&rows, AGAIN, shares)?;
         let gap = |row: &ceiling::Row| row[0] - row[1..].iter().copied().fold(f64::MIN, f64::max);
         Some(Headroom { months: rows.len(), most: paired::mean(rows.iter().map(|row| row[0])), gap: paired::mean(rows.iter().map(gap)), shares })
     }
-    /// The months that all four casts finished. No other month counts for any of them.
-    pub fn whole(&self) -> Vec<[&Played; 4]> {
-        let month = |rows: &'_ [Result<Played, String>]| -> Option<[usize; 4]> { rows.iter().all(Result::is_ok).then_some([0, 1, 2, 3]) };
+    /// The months that all casts finished. No other month counts for any of them.
+    pub fn whole(&self) -> Vec<[&Played; CASTS]> {
+        let month = |rows: &'_ [Result<Played, String>]| -> Option<[usize; CASTS]> {
+            rows.iter().all(Result::is_ok).then(|| std::array::from_fn(|k| k))
+        };
         self.seasons
-            .chunks(4)
+            .chunks(CASTS)
             .filter_map(|rows| month(rows).map(|casts| casts.map(|k| rows[k].as_ref().expect("a whole season"))))
             .collect()
     }
     /// What the planner, another cast and the holder earned in every whole month.
     fn rows(&self, other: Cast) -> Vec<paired::Row> {
-        let place = |cast: Cast| Cast::ALL.iter().position(|&one| one == cast).expect("one of the four");
+        let place = |cast: Cast| Cast::ALL.iter().position(|&one| one == cast).expect("one of them");
         let casts = [Cast::Planner, other, Cast::Holder].map(place);
         self.whole().iter().map(|month| casts.map(|k| cents(month[k].earned))).collect()
     }
@@ -241,19 +245,20 @@ impl Study {
         let factor = |r: Reading| format!("{:.1} [{:.1}, {:.1}]", r.value, r.low, r.high);
         line(format!("SEASON CARD, synthetic rehearsal, lane {LANE}"));
         line("The plant, prices, cargoes and outages are made up. Nothing here was measured in a refinery.".into());
-        line(format!("{} months of {} days. Four managers (casts) play each month once and meet the same cargoes, outages and prices.", self.seeds.len(), self.days));
+        line(format!("{} months of {} days. Five managers (casts) play each month once and meet the same cargoes, outages and prices.", self.seeds.len(), self.days));
         line("The number of months was fixed before the run. Money is in cents: the plant is tiny, 34 g of oil an hour.".into());
         for (name, does) in [
             ("idle", "gives no orders: the unit runs until its product tank is full; cargoes still come and are paid for"),
             ("scripted", "follows a calendar written before the month"),
             ("planner", "plans again every morning from the gauges and the prices of that morning"),
             ("holder", "stops the unit, sells nothing and hopes that prices rise"),
+            ("rule", "runs the unit flat out on days when that pays, else stops it, and sells everything twice a day"),
         ] {
             line(format!("  {name:<10}{does}"));
         }
         for (k, played) in self.seasons.iter().enumerate() {
             if let Err(why) = played {
-                line(format!("LEFT OUT for all casts: month {}, {}: {why}", self.seeds[k / 4], Cast::ALL[k % 4].name()));
+                line(format!("LEFT OUT for all casts: month {}, {}: {why}", self.seeds[k / CASTS], Cast::ALL[k % CASTS].name()));
             }
         }
         if whole.len() < 4 {
@@ -263,9 +268,9 @@ impl Study {
         line(String::new());
         line(format!(
             "{:<10}{:>9}{:>10}{:>10}{:>16}{:>18}{:>11}{:>10}{:>14}",
-            "a month", "earned", "sales", "cargoes", "stock at start", "stock at the end", "oil run", "sold", "best of 4 in"
+            "a month", "earned", "sales", "cargoes", "stock at start", "stock at the end", "oil run", "sold", "best of 5 in"
         ));
-        let best = |month: &[&Played; 4]| (0..4).max_by_key(|&k| month[k].earned.round_even()).expect("four casts");
+        let best = |month: &[&Played; CASTS]| (0..CASTS).max_by_key(|&k| month[k].earned.round_even()).expect("some casts");
         let mut means = Vec::new();
         for (k, cast) in Cast::ALL.into_iter().enumerate() {
             let average = |of: &dyn Fn(&Played) -> f64| paired::mean(whole.iter().map(|month| of(month[k])));
@@ -285,13 +290,20 @@ impl Study {
         line("What does not fit in a tank stays on the ship and is not paid for, so a cast that runs less oil pays for less.".into());
         line(String::new());
         line("Price luck: stock gains or loses worth when prices move, whatever a cast does. The holder shows how much.".into());
-        for other in [Cast::Idle, Cast::Scripted, Cast::Holder] {
+        for other in OTHERS {
             let c = self.against(other);
             line(format!("planner less {}, per month: {} (95% interval)", other.name(), reading(c.difference)));
             line(format!("  with the price luck taken out: {}", reading(c.adjusted)));
             line(format!("  Playing the same months was worth {} times as many months played apart.", factor(c.pairing)));
             line(format!("  Taking the price luck out was worth {} times as many months.", factor(c.exposure)));
         }
+        let bar = self.against(Cast::Rule).adjusted;
+        line("The rule is the bar: one glance at the prices each morning. Does planning earn more, without price luck?".into());
+        line(match (bar.low > 0.0, bar.high < 0.0) {
+            (true, _) => format!("  Yes. The planner is ahead by {}.", reading(bar)),
+            (_, true) => format!("  NO, it earns less. The planner is ahead by {}.", reading(bar)),
+            _ => format!("  NOT SHOWN. The planner is ahead by {}, and that interval holds zero.", reading(bar)),
+        });
         let foil = self.against(Cast::Holder).adjusted;
         line("The holder is the foil: it only hopes, so it should not win. Does it beat the planner without price luck?".into());
         line(match (foil.low > 0.0, foil.high < 0.0) {
@@ -310,7 +322,7 @@ impl Study {
                 room.months,
                 self.seeds.len()
             ));
-            line(format!("  In each month the best of the four stayed below that month's ceiling, by {:.2} on average.", room.gap));
+            line(format!("  In each month the best of them stayed below that month's ceiling, by {:.2} on average.", room.gap));
             for (cast, share) in Cast::ALL.iter().zip(room.shares).skip(1) {
                 let [value, low, high] = [share.value, share.low, share.high].map(|part| format!("{:.0}%", 100.0 * part));
                 line(format!("  {:<10}{value:>5} [{low}, {high}] of the way from what idle earned up to the ceiling", cast.name()));
@@ -345,8 +357,8 @@ impl Study {
         });
         let seeds: Vec<_> = self.whole().iter().map(|month| month[0].seed).collect();
         for (k, played) in self.seasons.iter().enumerate() {
-            let (seed, cast) = (self.seeds[k / 4], Cast::ALL[k % 4].name());
-            let most = match &self.ceilings[k / 4] {
+            let (seed, cast) = (self.seeds[k / CASTS], Cast::ALL[k % CASTS].name());
+            let most = match &self.ceilings[k / CASTS] {
                 Ok((most, digest)) => format!("{},{digest}", most.ceil()),
                 Err(_) => "no ceiling,".into(),
             };
@@ -354,7 +366,7 @@ impl Study {
                 Ok(p) => {
                     let [opening, closing] = p.worth.map(Q::round_even);
                     let ahead = match seeds.iter().position(|&one| one == seed) {
-                        Some(row) => ahead[k % 4][row].map(|cents| format!("{cents:.4}")).join(","),
+                        Some(row) => ahead[k % CASTS][row].map(|cents| format!("{cents:.4}")).join(","),
                         None => ",".into(),
                     };
                     format!("{seed},{cast},{},{},{},{},{opening},{closing},{},{},{},{},{ahead},{most},", self.days, p.season, p.exogenous, p.earned.round_even(), p.sales.round_even(), p.cargoes.round_even(), p.ran, p.sold)
@@ -373,7 +385,7 @@ impl Study {
         let reading = |r: Reading| format!("{{\"value\":{:.4},\"low\":{:.4},\"high\":{:.4}}}", r.value, r.low, r.high);
         let comparisons = match self.whole().len() {
             0..4 => Vec::new(),
-            _ => [Cast::Idle, Cast::Scripted, Cast::Holder]
+            _ => OTHERS
                 .map(|other| {
                     let c = self.against(other);
                     format!(
@@ -388,7 +400,7 @@ impl Study {
                 .to_vec(),
         };
         let seasons = self.seasons.iter().enumerate().map(|(k, played)| {
-            let head = format!("{{\"seed\":{},\"cast\":\"{}\",\"days\":{}", self.seeds[k / 4], Cast::ALL[k % 4].name(), self.days);
+            let head = format!("{{\"seed\":{},\"cast\":\"{}\",\"days\":{}", self.seeds[k / CASTS], Cast::ALL[k % CASTS].name(), self.days);
             match played {
                 Ok(p) => format!("{head},\"complete\":true,\"season_digest\":\"{}\",\"exogenous_digest\":\"{}\",\"earned\":{}}}", p.season, p.exogenous, p.earned.round_even()),
                 Err(_) => format!("{head},\"complete\":false}}"),

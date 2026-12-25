@@ -6,6 +6,7 @@
 mod card;
 
 use card::casts::{Cast, Played};
+use card::ceiling::CASTS;
 use card::casts::money::desk::season::Materials;
 use card::paired::{Dice, Row, adjusted, compare, mean, slope};
 use card::{Study, replay};
@@ -47,7 +48,7 @@ fn replay_from_card() {
     let head: Vec<_> = rows.next().unwrap().split(',').collect();
     assert_eq!(head[..4], ["seed", "cast", "days", "season_digest"]);
     let rows: Vec<Vec<_>> = rows.map(|row| row.split(',').collect()).collect();
-    assert_eq!(rows.len(), 24);
+    assert_eq!(rows.len(), 6 * CASTS);
     for row in &rows {
         let again = replay(&m, row[0].parse().unwrap(), row[1], row[2].parse().unwrap()).unwrap();
         assert_eq!(again.season.to_string(), row[3], "seed {}, {}", row[0], row[1]);
@@ -124,7 +125,7 @@ fn card_has_lane_and_limits() {
     assert!(card.lines().all(|line| line.len() == card.lines().next().unwrap().len() && line.ends_with("| gate_eligible=false")), "{card}");
     let first = card.lines().next().unwrap();
     assert!(first.contains("synthetic rehearsal") && first.contains(forl_world::provisional::LANE), "{first}");
-    for wanted in ["6 months of 6 days", "fixed before the run", "Price luck:", "on average", "(unscored, synthetic)", "proved for 6 of 6 months", "stock at start", "The holder is the foil", "The planner is ahead by", "replay SEED CAST 6"] {
+    for wanted in ["6 months of 6 days", "fixed before the run", "Price luck:", "on average", "(unscored, synthetic)", "proved for 6 of 6 months", "stock at start", "The rule is the bar", "The holder is the foil", "The planner is ahead by", "replay SEED CAST 6"] {
         assert!(card.contains(wanted), "{wanted}\n{card}");
     }
     for cast in Cast::ALL {
@@ -143,25 +144,31 @@ fn the_parts_add_up_to_what_was_earned() {
         let gained = played.worth[1].sub(played.worth[0]).unwrap();
         assert_eq!(played.sales.sub(played.cargoes).unwrap().add(gained).unwrap(), played.earned, "{played:?}");
         assert!(played.cargoes > Q::ZERO, "{played:?}");
-        assert_eq!(played.sales > Q::ZERO, ["planner", "scripted"].contains(&played.cast), "{played:?}");
+        assert_eq!(played.sales > Q::ZERO, ["planner", "scripted", "rule"].contains(&played.cast), "{played:?}");
     }
 }
 
-/// The card says so when hoping beats planning, and when the months do not tell.
+/// The card says so when hoping beats planning, when a simple rule does, and when the months do not tell.
 #[test]
-fn the_foil_may_win() {
-    let with_the_planner_ahead_by = |cents: [i128; 6]| {
+fn the_foil_and_the_bar_may_win() {
+    let with_the_planner_ahead_by = |cents: [i128; 6], of: usize, starts: &str| {
         let mut seasons = study().seasons.clone();
-        for (month, ahead) in seasons.chunks_mut(4).zip(cents) {
-            let held = month[3].as_ref().unwrap().earned;
-            month[2].as_mut().unwrap().earned = held.add(Q::integer(ahead * 100_000_000)).unwrap();
+        for (month, ahead) in seasons.chunks_mut(CASTS).zip(cents) {
+            let theirs = month[of].as_ref().unwrap().earned;
+            month[2].as_mut().unwrap().earned = theirs.add(Q::integer(ahead * 100_000_000)).unwrap();
         }
         let card = with(seasons).card();
-        card.lines().skip_while(|line| !line.starts_with("The holder is the foil")).nth(1).unwrap().to_owned()
+        card.lines().skip_while(|line| !line.starts_with(starts)).nth(1).unwrap().to_owned()
     };
-    for (ahead, says) in [([50, 51, 52, 53, 51, 50], "  No. "), ([-50, -51, -52, -53, -51, -50], "  YES. "), ([-3, 2, 1, -1, 3, -2], "  UNDECIDED. ")] {
-        let line = with_the_planner_ahead_by(ahead);
-        assert!(line.starts_with(says), "{line}");
+    for (ahead, foil, bar) in [
+        ([50, 51, 52, 53, 51, 50], "  No. ", "  Yes. "),
+        ([-50, -51, -52, -53, -51, -50], "  YES. ", "  NO, it earns less. "),
+        ([-3, 2, 1, -1, 3, -2], "  UNDECIDED. ", "  NOT SHOWN. "),
+    ] {
+        let line = with_the_planner_ahead_by(ahead, 3, "The holder is the foil");
+        assert!(line.starts_with(foil), "{line}");
+        let line = with_the_planner_ahead_by(ahead, 4, "The rule is the bar");
+        assert!(line.starts_with(bar), "{line}");
     }
 }
 
@@ -173,7 +180,7 @@ fn the_rows_give_the_card() {
     let rows: Vec<Vec<_>> = table.lines().skip(1).map(|row| row.split(',').collect()).collect();
     let number = |row: &[&str], k: usize| row[k].parse::<f64>().unwrap();
     for (k, cast) in Cast::ALL.into_iter().enumerate() {
-        let of = |column: usize| mean(rows.iter().skip(k).step_by(4).map(|row| number(row, column)).collect::<Vec<_>>().into_iter());
+        let of = |column: usize| mean(rows.iter().skip(k).step_by(CASTS).map(|row| number(row, column)).collect::<Vec<_>>().into_iter());
         let line = card.lines().find(|line| line.starts_with(cast.name())).expect("a line for each cast");
         let printed: Vec<f64> = line.split_whitespace().skip(1).take(5).map(|word| word.parse().unwrap()).collect();
         for (printed, (what, column)) in printed.into_iter().zip([("earned", 5), ("sales", 8), ("cargoes", 9), ("opening", 6), ("closing", 7)]) {
@@ -188,7 +195,7 @@ fn the_rows_give_the_card() {
         assert!((of(12) - found.difference.value).abs() < 1e-3, "{cast:?}");
         assert!((of(12) - of(13) - found.adjusted.value).abs() < 1e-3, "{cast:?}");
     }
-    for month in rows.chunks(4) {
+    for month in rows.chunks(CASTS) {
         for row in month {
             let ahead = (number(&month[2], 5) - number(row, 5)) / 1e8;
             assert!((ahead - number(row, 12)).abs() < 1e-3, "{row:?}");
@@ -200,7 +207,7 @@ fn the_rows_give_the_card() {
 #[test]
 fn an_incomplete_season_is_left_out() {
     let mut seasons = study().seasons.clone();
-    seasons[4 * 2 + 1] = Err("the feed ran out".into());
+    seasons[CASTS * 2 + 1] = Err("the feed ran out".into());
     let broken = with(seasons);
     assert_eq!((study().whole().len(), broken.whole().len()), (6, 5));
     assert!(broken.whole().iter().all(|month| month[0].seed != 3));
@@ -220,14 +227,14 @@ fn the_ceiling_is_on_the_card() {
     let (table, room) = (study().table(), study().headroom().unwrap());
     let rows: Vec<Vec<_>> = table.lines().skip(1).map(|row| row.split(',').collect()).collect();
     let number = |row: &[&str], k: usize| row[k].parse::<f64>().unwrap() / 1e8;
-    let (mut left, mut got, mut most, mut gap) = (0.0, [0.0; 4], 0.0, 0.0);
-    for month in rows.chunks(4) {
+    let (mut left, mut got, mut most, mut gap) = (0.0, [0.0; CASTS], 0.0, 0.0);
+    for month in rows.chunks(CASTS) {
         let ceiling = number(&month[0], 14);
-        let earned = [0, 1, 2, 3].map(|k| number(&month[k], 5));
+        let earned: [f64; CASTS] = std::array::from_fn(|k| number(&month[k], 5));
         assert!(month.iter().all(|row| row[14..16] == month[0][14..16] && row[15].len() == 64), "{month:?}");
         assert!(earned.iter().all(|earned| *earned < ceiling), "{month:?}");
         left += ceiling - earned[0];
-        got = [0, 1, 2, 3].map(|k| got[k] + earned[k] - earned[0]);
+        got = std::array::from_fn(|k| got[k] + earned[k] - earned[0]);
         most += ceiling / 6.0;
         gap += (ceiling - earned.into_iter().fold(f64::MIN, f64::max)) / 6.0;
     }

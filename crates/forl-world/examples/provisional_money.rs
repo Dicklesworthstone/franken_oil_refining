@@ -97,17 +97,20 @@ pub fn budget(book: &Book, opening: [i128; 5], days: usize) -> Result<Vec<Season
     let mut seasons = Vec::new();
     let mut solver = exact();
     let mut plan: Option<Plan> = None;
-    let landing = |midnight: usize| {
+    // Without the oil that the plan leaves on the ship.
+    let landing = |midnight: usize, left: i128| {
         let lots = book.cargoes.iter().filter(move |(day, _)| *day == midnight);
-        lots.flat_map(|(day, lot)| [OIL, HYDROGEN].map(|stock| Trade { day: *day, stock, mass: lot[stock], good: true }))
+        let trade = |day: usize, stock, mass| Trade { day, stock, mass, good: true };
+        lots.flat_map(move |(day, lot)| [trade(*day, OIL, lot[OIL] - left), trade(*day, HYDROGEN, lot[HYDROGEN])]).filter(|trade| trade.mass != 0)
     };
+    let mut left = 0;
     let change = |mode: usize| {
         let mode = book.table[mode];
         [-PARTS, -mode.hydrogen, mode.product, mode.residue, 0].map(|n| Q::new(n, PARTS).expect("a positive denominator"))
     };
     for day in 0..=days {
         let error = |error| format!("{error:?}");
-        for trade in landing(day) {
+        for trade in landing(day, left) {
             stocks[trade.stock] = stocks[trade.stock].add(Q::integer(trade.mass)).map_err(error)?;
             trades.push(trade);
         }
@@ -125,6 +128,7 @@ pub fn budget(book: &Book, opening: [i128; 5], days: usize) -> Result<Vec<Season
             plan = Some(Plan::checked(&horizon, day, &solver(&horizon)?)?);
         }
         let today = plan.as_ref().and_then(|plan| plan.today(day)).ok_or("a day without a plan")?;
+        left = today.left;
         for mode in [0, 1] {
             feed[mode] += today.run[mode];
             for (stock, part) in stocks.iter_mut().zip(change(mode)) {

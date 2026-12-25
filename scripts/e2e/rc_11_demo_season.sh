@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# RC-11 end to end: one month, four casts, the same luck.
+# RC-11 end to end: one month, five casts, the same luck.
 #
 #   rc_11_demo_season.sh OUT [SEEDS] [DAYS]                  (RC-11.2)
 #   rc_11_demo_season.sh --part casts OUT [SEEDS] [DAYS]     (RC-11.1)
 #
-# Without --part it makes the season card from SEEDS (200) months of DAYS (30) days, all four casts, and writes to OUT/<triple>/: card.txt,
-# seasons.csv (a row for each season) and card.json. Then the planner plays eight of the months again as if it were a fifth cast, and every
+# Without --part it makes the season card from SEEDS (200) months of DAYS (30) days, all five casts, and writes to OUT/<triple>/: card.txt,
+# seasons.csv (a row for each season) and card.json. Then the planner plays eight of the months again as if it were a sixth cast, and every
 # other cast one. It passes if no season was left out, each repeated season ends in the digest that its row gives, which makes the
 # difference between two identical casts exactly zero, the rows add up to the card, and the holder does not beat the planner.
 #
 # casts plays SEEDS (10) months of DAYS (30) days once with each cast, first on one worker and then on eight. Writes to OUT/<triple>/:
 # casts.csv (one row for each season: seed, cast, days closed, a digest of the cargoes, outages and prices, a digest of the whole season,
 # and what the cast earned) and outside.csv (the prices, outages and cargoes of each seed).
-#   It passes if the four casts of a seed met byte-identical events from outside, every season ended after DAYS, no two casts of a seed
+#   It passes if the casts of a seed met byte-identical events from outside, every season ended after DAYS, no two casts of a seed
 # ended alike, no two seeds are the same month, and one worker and eight print the same bytes.
 #
 # Exit 0 if it passes, 8 if not.
@@ -56,10 +56,10 @@ took = time.monotonic() - begin
 for name, lines in found.items():
     (out / name).write_text("\n".join(lines) + "\n")
 print("\n".join(found["card.txt"]))
-print(f"{seeds} months of {days} days, four casts: {took:.0f} s")
+print(f"{seeds} months of {days} days, five casts: {took:.0f} s")
 
 rows = list(csv.DictReader(found["seasons.csv"]))
-casts = ["idle", "scripted", "planner", "holder"]
+casts = ["idle", "scripted", "planner", "holder", "rule"]
 given = {(row["seed"], row["cast"]): row["season_digest"] for row in rows}
 again = [(str(seed), "planner") for seed in range(1, min(seeds, 8) + 1)] + [("1", cast) for cast in casts if cast != "planner"]
 with ThreadPoolExecutor(4) as pool:
@@ -77,7 +77,7 @@ checks = {
     "a row for every seed and cast": [(row["seed"], row["cast"]) for row in rows] == [(str(seed), cast) for seed in range(1, seeds + 1) for cast in casts],
     "no season was left out": not any(row["left_out"] for row in rows),
     "a repeated season ends in the digest of its row": all(digest and digest == given[season] for season, digest in zip(again, digests)),
-    "the rows add up to the card": len(data["comparisons"]) == 3 and all(map(adds_up, data["comparisons"])),
+    "the rows add up to the card": len(data["comparisons"]) == 4 and all(map(adds_up, data["comparisons"])),
     "the holder does not beat the planner": all(c["adjusted_cents"]["low"] > 0 for c in data["comparisons"] if c["against"] == "holder"),
     "every line of the card says that it is no result": all(line.endswith("| gate_eligible=false") for line in found["card.txt"]),
 }
@@ -110,16 +110,16 @@ for name, lines in found.items():
 for workers in (1, 8):
     (out / f"{workers}.txt").unlink()
 rows = list(csv.DictReader(found["casts.csv"]))
-casts = ["idle", "scripted", "planner", "holder"]
-months = [rows[k : k + 4] for k in range(0, len(rows), 4)]
+casts = ["idle", "scripted", "planner", "holder", "rule"]
+months = [rows[k : k + len(casts)] for k in range(0, len(rows), len(casts))]
 for month in months:
     # A hundred million units are a cent of made-up money.
     print(f"seed {month[0]['seed']}: " + ", ".join(f"{row['cast']} {int(row['earned']) / 1e8:+.2f}" for row in month) + " cents")
 checks = {
     "a row for every seed and cast": [(row["seed"], row["cast"]) for row in rows] == [(str(seed), cast) for seed in range(1, seeds + 1) for cast in casts],
-    "the same events from outside for the four casts": all(len({row["exogenous_digest"] for row in month}) == 1 for month in months),
+    "the same events from outside for all casts": all(len({row["exogenous_digest"] for row in month}) == 1 for month in months),
     "another month for every seed": len({month[0]["exogenous_digest"] for month in months}) == seeds,
-    "every cast ends elsewhere": all(len({row["season_digest"] for row in month}) == 4 for month in months),
+    "every cast ends elsewhere": all(len({row["season_digest"] for row in month}) == len(casts) for month in months),
     "every season is whole": all(row["days"] == days for row in rows),
     "one worker and eight print the same": one == eight,
 }

@@ -24,7 +24,7 @@ struct Season {
     casts: Vec<(Played, Books)>,
 }
 
-/// Three months of twelve days, each with its ceiling and its four seasons.
+/// Three months of twelve days, each with its ceiling and a season of every cast.
 fn seasons() -> &'static [Season] {
     static SEASONS: OnceLock<Vec<Season>> = OnceLock::new();
     SEASONS.get_or_init(|| {
@@ -391,7 +391,7 @@ fn one_odd_rate_all_month() {
 
 /// Managers that do anything they are allowed to, up to every hour: any rate from almost nothing to the highest, either mode, and loads and
 /// ships of any size from both tanks. Every second one also gives standing orders, which end and wake it at any nanosecond. The limits are not
-/// cut to fit the four casts.
+/// cut to fit the casts.
 #[test]
 fn any_manager_satisfies_rows() {
     let m = Materials::new();
@@ -449,16 +449,16 @@ fn any_manager_satisfies_rows() {
 /// A share is a sum over all months divided by a sum over all months, and there is none if idle left nothing to earn.
 #[test]
 fn shares_are_sums_over_sums() {
-    // The ceiling, idle, scripted, planner, holder.
-    let rows = [[10.0, 2.0, 4.0, 8.0, 0.0], [5.0, 3.0, 3.0, 4.0, 5.0]];
-    assert_eq!(shares(&rows), Some([0.0, 0.2, 0.7, 0.0]));
-    assert_eq!(shares(&[[2.0, 2.0, 1.0, 1.0, 1.0]]), None);
+    // The ceiling, idle, scripted, planner, holder, rule.
+    let rows = [[10.0, 2.0, 4.0, 8.0, 0.0, 9.0], [5.0, 3.0, 3.0, 4.0, 5.0, 4.0]];
+    assert_eq!(shares(&rows), Some([0.0, 0.2, 0.7, 0.0, 0.8]));
+    assert_eq!(shares(&[[2.0, 2.0, 1.0, 1.0, 1.0, 1.0]]), None);
     assert_eq!(shares(&[]), None);
 }
 
 /// What the command prints for a month is what the parts of this test give.
 #[test]
-fn a_month_has_its_ceiling_and_four_seasons() {
+fn a_month_has_its_ceiling_and_its_seasons() {
     let found = month(&Materials::new(), 2, DAYS);
     let season = &seasons()[1];
     let (most, digest) = found.ceiling.unwrap();

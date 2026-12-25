@@ -1,4 +1,4 @@
-//! Four casts on the same luck (RC-11.1).
+//! Five casts on the same luck (RC-11.1, RC-11.3).
 //!
 //! `provisional_casts casts [SEEDS] [DAYS] [WORKERS]` plays each of SEEDS (10) months once with each cast, DAYS (30) long, and prints one row
 //! for each season. The result does not depend on WORKERS.
@@ -15,8 +15,8 @@ use forl_gym_contract::{ActorPort, AgentMove, BranchId, WorldRunner};
 use forl_plan::Q;
 use forl_plan::gap::Line;
 use forl_world::provisional::{SeatPort, physical_state};
-use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, HOUR_NS, Landed, Loaded, Materials, Secret, abstain, card, planner};
-use money::desk::{self, Book, Manager, Stocks, exact};
+use money::desk::season::{self, BUDGET, CARGOES, DAY_NS, Elements, Event, FULL_RATE, HOUR_NS, Landed, Loaded, Materials, Secret, abstain, card, planner};
+use money::desk::{self, Book, Manager, PARTS, Stocks, exact, quoted};
 use std::cell::Cell;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
@@ -118,15 +118,19 @@ pub enum Cast {
     /// Knows the opening and has one rule: stop the unit, sell nothing, and hope that prices rise. It earns what its stocks earn, which
     /// is nothing on average. RC-11.2 measures luck by it.
     Holder,
+    /// Runs the unit as fast as it goes on every day on which that pays at the prices of the morning, stops it on the others, and sells
+    /// everything at every wake. It looks at nothing else. Whoever does not beat it has gained nothing by planning.
+    Rule,
 }
 impl Cast {
-    pub const ALL: [Self; 4] = [Self::Idle, Self::Scripted, Self::Planner, Self::Holder];
+    pub const ALL: [Self; 5] = [Self::Idle, Self::Scripted, Self::Planner, Self::Holder, Self::Rule];
     pub fn name(self) -> &'static str {
         match self {
             Self::Idle => "idle",
             Self::Scripted => "scripted",
             Self::Planner => "planner",
             Self::Holder => "holder",
+            Self::Rule => "rule",
         }
     }
     /// The moves of a seat that needs no memory.
@@ -137,6 +141,11 @@ impl Cast {
             Self::Holder if at.0 == 0 && *seat == planner() => {
                 vec![AgentMove::Decide(card(seat.clone(), at, "set-rate", 0_u64.to_le_bytes().into(), &[]))]
             }
+            Self::Rule if *seat == planner() => {
+                let rate = if quoted(port.message()).is_some_and(|prices| pays(&prices)) { 2 * FULL_RATE } else { 0 };
+                vec![AgentMove::Decide(card(seat.clone(), at, "set-rate", rate.to_le_bytes().into(), &[]))]
+            }
+            Self::Rule => [3, 4].map(|tank| AgentMove::Decide(card(seat.clone(), at, "ship", vec![tank, 4], &[]))).into(),
             _ => vec![abstain(None)],
         }
     }
@@ -162,6 +171,12 @@ pub struct Played {
     pub ran: i128,
     pub sold: i128,
     pub days_closed: usize,
+}
+
+/// Whether what a day's oil becomes is worth more than the oil, by the table that everybody is told.
+pub fn pays(prices: &Stocks) -> bool {
+    let mode = blind_book().table[0];
+    mode.product * prices[2] + mode.residue * prices[3] >= PARTS * prices[0] + mode.hydrogen * prices[1]
 }
 
 /// What the manager is told before a month: everything in the book but the prices to come. For them it holds today's.

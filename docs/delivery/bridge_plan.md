@@ -114,7 +114,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-01 Every domain has typed decisions, data and a gate; `coverage.toml` resolves | Core | PARTIAL | Code touches 7 of 15 domains. No `coverage.toml` | BD-196.1 (17), §3.4 | Yes, late |
 | GOAL-02 Every physical quantity closes in exact integers | Core | PARTIAL | Holds on every synthetic case run, including the 10⁵-step test. Fails conditions 3 to 8 | BD-058 (20), BD-061 (21) | Yes |
 | GOAL-03 Sealed truth; the planner is fitted from observations | Core | NOT_STARTED | No `forl-truth`, no `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
-| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). Four casts play it on the same luck, and an unscored card ranks them (RC-11) and says how much was possible (RC-31). No sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
+| GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). Five casts play it on the same luck, and an unscored card ranks them (RC-11) and says how much was possible (RC-31). The planner is not shown to beat one simple rule (RC-11.3). No sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | NOT_STARTED | Refusals teach and JSON types exist. No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
@@ -354,12 +354,13 @@ are estimates, not measurements.
 - **Depends on:** G4. **Size:** L. **Serves:** GOAL-05, 11; NS-02; BET-05, 13. **Earlier beads?** Yes, 41 deep.
 
 ### G6 One made-up month to run and show, with a proved ceiling, unsealed
-- **Now:** one command plays 20 made-up months with four casts and prints a card, in 55 s on a laptop with four cores
+- **Now:** one command plays 20 made-up months with five casts and prints a card. With four it took 55 s on a laptop with four cores
   (`evidence/RC-11.2/`). Nine readers new to the card, all sessions of an AI model, named the best cast and why, and that it is all made
   up. Identical casts differ by exactly zero (`evidence/RC-11.1/`). Every month has a ceiling with an exact proof, and all 800 seasons
-  satisfy its rows (`evidence/RC-31/`). The planner earns 75% of what the idle cast leaves, so the ceiling is not loose. The dishonest
-  agents are still to come (RC-27).
-- **Target:** one command runs four casts on the same luck and prints a card a stranger can read.
+  satisfy its rows (`evidence/RC-31/`). The planner earns 75% of what the idle cast leaves, so the ceiling is not loose. Five dishonest
+  agents were tried, and each is stopped by a named rule (RC-27). **But the month does not reward planning yet:** a rule that runs when it pays and
+  sells everything earns as much as the planner, as far as 400 months can tell (RC-11.3). RC-11.4 is to change the month.
+- **Target:** one command runs all casts on the same luck and prints a card a stranger can read.
 - **Success:** under 60 s on a laptop; identical casts differ by exactly zero; three readers new to the card name the best cast
   and why; five dishonest agents fail.
 - **Plan:** RC-11.1 addresses random draws by purpose, so casts cannot drift apart. RC-11.2 removes luck by pairing, then by a

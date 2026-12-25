@@ -531,10 +531,10 @@ pub enum Event {
     /// Read the four tanks, and again six hours later.
     Gauge(u64),
     /// The unit breaks down and stands still for so many hours.
-    #[allow(dead_code, reason = "the four casts use it")]
+    #[allow(dead_code, reason = "the casts use it")]
     Outage { hours: i64 },
     /// The prices of a day, in the order oil, hydrogen, product, residue.
-    #[allow(dead_code, reason = "the four casts use it")]
+    #[allow(dead_code, reason = "the casts use it")]
     Quote { day: u64, prices: [i128; 4] },
 }
 impl Event {
@@ -596,7 +596,7 @@ pub struct Plant<'a> {
 impl Plant<'_> {
     /// One digest for the events that came from outside: cargoes, outages and prices. No move can change it. It leaves out what a month fixes
     /// at its start: the opening stocks, the gauges, a leak and the days without a barge.
-    #[allow(dead_code, reason = "the four casts use it")]
+    #[allow(dead_code, reason = "the casts use it")]
     pub fn exogenous(&self) -> Digest32 {
         self.outside.head()
     }

@@ -1,4 +1,4 @@
-//! RC-11.1: four casts meet the same month.
+//! RC-11.1: five casts meet the same month.
 #![forbid(unsafe_code)]
 
 #[allow(dead_code)]
@@ -8,7 +8,9 @@ mod casts;
 use casts::money::OFF_GRADE;
 use casts::money::desk::season::{BUDGET, CARGOES, DAY_NS, Event, HOUR_NS, Materials, Secret, knobs, season};
 use casts::money::desk::{Manager, Stocks, exact, play_watched, runner};
-use casts::{Cast, FIRST_PRICES, Luck, Played, STEPS, STEPS_IN_A_PRICE, at_prices, blind_book, market, outside, play, play_all};
+use casts::{
+    Cast, FG_IN_A_MG, FIRST_PRICES, Luck, Played, STEPS, STEPS_IN_A_PRICE, at_prices, blind_book, market, outside, pays, play, play_all, play_with_books,
+};
 use forl_gym_contract::observation_types::{Digest32, SimTimeNs};
 use forl_gym_contract::{BranchId, WorldRunner};
 use forl_plan::Q;
@@ -247,7 +249,37 @@ fn the_holder_expects_nothing() {
         assert_eq!(one.add(other).unwrap(), without.add(without).unwrap(), "{cast:?}");
         assert_eq!(without == Q::ZERO, cast == Cast::Holder, "{cast:?}: {without:?}");
     }
-    assert!(earned(Cast::Planner, &still) > Q::ZERO);
+    assert!([Cast::Planner, Cast::Rule].iter().all(|&cast| earned(cast, &still) > Q::ZERO));
+}
+
+/// Oil for which there is no room stays on the ship and is not paid for, so nobody has to run at a loss to make room. In this month running
+/// loses money on most days of its second half, and the planner once ran 11 kg of oil on them. An order acts from the next full hour on, so the
+/// first hour of such a day may still run.
+#[test]
+fn nobody_runs_at_a_loss_to_make_room() {
+    let (m, seed) = (Materials::new(), 91);
+    let month = outside(&Luck::Addressed(seed), DAYS);
+    for cast in [Cast::Planner, Cast::Rule] {
+        let (_, books) = play_with_books(&m, seed, cast, &month, DAYS).unwrap();
+        let ran = |day: usize| (0..2).map(|mode| books.midnights[day].ran[mode][0] - books.midnights[day + 1].ran[mode][0]).sum::<i128>() / FG_IN_A_MG;
+        let (well, badly): (Vec<_>, Vec<_>) = (0..DAYS).partition(|&day| pays(&month.market[day]));
+        let [well, badly] = [well, badly].map(|days| (days.len(), days.into_iter().map(ran).sum::<i128>()));
+        assert!(badly.0 >= 8 && badly.1 < 70_000 * badly.0 as i128, "{cast:?}: {badly:?}");
+        assert!(well.1 > 800_000 * well.0 as i128 / 2, "{cast:?}: {well:?}");
+    }
+}
+
+/// By hand: 10,000 parts of oil cost 46,000,000, their hydrogen 4,460,000, and their 2,500 of residue bring 9,000,000. So the 7,603 of product
+/// have to bring 41,460,000, and that is 5,453.1 a part. In twelve hours at the top rate the unit runs 811 g of oil and makes 617 g of product.
+/// That is the most that a midnight finds, if everything was sold at noon.
+#[test]
+fn the_rule_is_what_the_card_says() {
+    assert!(pays(&[4_600, 20_000, 5_454, 3_600]) && !pays(&[4_600, 20_000, 5_453, 3_600]));
+    let (_, books) = play_with_books(&Materials::new(), 91, Cast::Rule, &outside(&Luck::Addressed(91), DAYS), DAYS).unwrap();
+    let product = books.midnights.iter().map(|night| night.stocks[2] / FG_IN_A_MG).max().unwrap();
+    assert!((400_000..620_000).contains(&product), "{product}");
+    let ran = books.midnights.windows(2).map(|night| (night[0].ran[0][0] - night[1].ran[0][0]) / FG_IN_A_MG).max().unwrap();
+    assert!(ran > 1_500_000, "{ran}");
 }
 
 /// Two months that are the same until midnight of day 9 and have other prices, outages and cargoes after it. Every message of the first nine

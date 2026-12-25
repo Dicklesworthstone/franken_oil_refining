@@ -95,8 +95,8 @@ impl Book {
         Self {
             full: [4_000_000, 1_000_000, 2_000_000, 1_200_000],
             // The unit slows down when tank 3 or 4 cannot take the feed of an hour (70 g). Its rate moves in steps, so a day may also bring
-            // 20 g of oil more than the plan.
-            spare: [20_000, 1_000, 90_000, 90_000],
+            // 20 g of oil more than the plan. In tank 1 that does no harm: what does not fit stays on the ship.
+            spare: [0, 1_000, 90_000, 90_000],
             table: [
                 Mode { hydrogen: 223, product: 7_603, residue: 2_500 },
                 Mode { hydrogen: 223, product: 7_574, residue: 2_500 },
@@ -117,6 +117,9 @@ impl Book {
     }
 
     /// The next days as one problem. A day runs from midnight to midnight and uses only what was there when it began.
+    ///
+    /// Oil for which there is no room stays on the ship and is not paid for. The plan may leave as much as the next ship brings. It counts a
+    /// little less for it than oil costs on any day that it looks at, so it leaves none for which there is room. Of hydrogen a whole month fits.
     pub fn problem(&self, today: usize, opening: Stocks) -> Horizon {
         let days = LOOK.min((self.prices.len() - 1).saturating_sub(today));
         let part = |n| Q::new(n, PARTS).expect("a positive denominator");
@@ -140,14 +143,16 @@ impl Book {
             loads: vec![],
             yields: vec![],
         };
+        let least = self.prices[today..=today + days].iter().map(|prices| prices[OIL]).min().expect("a day at least");
         let day = |t: usize| {
             let landing = self.cargoes.iter().filter(|(midnight, _)| *midnight == t + 1);
             let sale = |k: usize| Offer { maximum: Some(self.most_lifted[k]), profit: self.prices[t][PRODUCT + k] };
+            let leave = Offer { maximum: Some(landing.clone().map(|(_, lot)| lot[0]).sum()), profit: least - 1 };
             let free = Offer { maximum: None, profit: 0 };
             Day {
                 limits: vec![self.most_run],
                 arrivals: landing.flat_map(|(_, lot)| [(OIL, lot[0]), (HYDROGEN, lot[1])]).collect(),
-                offers: vec![free, free, sale(0), sale(1)],
+                offers: vec![free, free, sale(0), sale(1), leave],
                 marks: self.prices[t].to_vec(),
             }
         };
@@ -164,6 +169,7 @@ impl Book {
                 run("run-distillate", self.table[1]),
                 lift("lift-product", PRODUCT),
                 lift("lift-residue", RESIDUE),
+                lift("leave-oil", OIL),
             ],
             days: (today..today + days).map(day).collect(),
             opening: opening.into(),
@@ -228,6 +234,8 @@ pub fn exact() -> Solver {
 pub struct Today {
     pub run: [i128; 2],
     pub lift: [i128; 2],
+    /// Oil of the next ship for which there will be no room. Nobody has to order that.
+    pub left: i128,
 }
 
 /// A plan that the checker has accepted.
@@ -248,7 +256,7 @@ impl Plan {
         certificate.require_gap(Q::ZERO).map_err(|error| format!("{error:?}"))?;
         let day = |t| {
             let amounts: Vec<_> = window.moves(certificate.primal(), t).expect("a day of the window").iter().map(|q| q.floor()).collect();
-            Today { run: [amounts[0], amounts[1]], lift: [amounts[2], amounts[3]] }
+            Today { run: [amounts[0], amounts[1]], lift: [amounts[2], amounts[3]], left: amounts[4] }
         };
         let mut out = Encoder::new();
         out.field(window.problem().digest().as_bytes());
@@ -514,7 +522,7 @@ impl Manager {
             after[RESIDUE] += oil * mode.residue / PARTS;
         }
         for (_, lot) in self.book.cargoes.iter().filter(|(midnight, _)| *midnight == day + 1) {
-            after[OIL] += lot[0];
+            after[OIL] = (after[OIL] + lot[0]).min(self.book.full[OIL]);
             after[HYDROGEN] += lot[1];
         }
         after[PRODUCT] -= lift[0];
@@ -639,7 +647,7 @@ fn main() -> Result<(), String> {
     for note in &manager.midnights {
         let numbers = |stocks: Option<Stocks>| (0..4).map(|k| stocks.map_or(String::new(), |s| s[k].to_string())).collect::<Vec<_>>().join(",");
         let (plan, days) = note.plan.clone().map_or(("none".into(), String::new()), |(tag, days)| (tag, days.to_string()));
-        let planned = |Today { run, lift }| format!("{},{},{},{}", run[0], run[1], lift[0], lift[1]);
+        let planned = |Today { run, lift, .. }| format!("{},{},{},{}", run[0], run[1], lift[0], lift[1]);
         let planned = note.today.map_or(",,,".into(), planned);
         let certificate = match (&note.rejected, note.made_today, note.worth) {
             (Some(why), ..) => format!("rejected: {}", why.replace(['"', ','], " ")),
