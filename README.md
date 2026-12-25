@@ -100,7 +100,7 @@ forks them.
 
 ## Where the project stands
 
-<!-- status:begin blake3:33fc30a34205381c5e82b38ca60a8dc91309a195f6098fbbf0f230e420e31d7f -->
+<!-- status:begin blake3:4ac42e560ddab7d23cd6da319072cbc32d1ea9f62f42fe1274c3133b0e9a5b80 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -116,7 +116,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 23 | 23 | 502 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 103 | 3 | 26 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 104 | 3 | 26 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
