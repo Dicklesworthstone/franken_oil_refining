@@ -1,6 +1,6 @@
 # BD-045: the frames of every process boundary, and `forl.receipt.v1`
 
-Code: `e263654d`. The bead stays open until somebody other than its author has read this. Nothing here claims a current qualification of a gate.
+Code: `c9e589ce`. An independent reader read it in two rounds (last section). Nothing here claims a current qualification of a gate.
 
 | Criterion | Where it is shown |
 |---|---|
@@ -13,22 +13,25 @@ Code: `e263654d`. The bead stays open until somebody other than its author has r
 | The success variant is distinct and its name is frozen by the goldens | `Completed` in `tests/fixtures/bd_045/goldens.tsv`; `qualified_outcome_success_variant_name_frozen_by_golden` |
 | Each decoder has a fuzz target | "Fuzzers" below; `every_decoder_has_a_fuzzer` |
 
-Records: `x86_64-unknown-linux-gnu/` and `aarch64-apple-darwin/`, each written by `scripts/e2e/bd_045_wire_golden.sh` on a host of that architecture: the test output (44 tests), the
+Records: `x86_64-unknown-linux-gnu/` and `aarch64-apple-darwin/`, each written by `scripts/e2e/bd_045_wire_golden.sh` on a host of that architecture: the test output (48 tests), the
 five steps, and every refusal.
 
 ## Goldens
 
-26 frames of nine schemas. Both hosts write the same bytes and digests. The program itself wrote the fixture, so the fixture shows that nothing changes from here on and between hosts,
-not that the first bytes were right. For that one frame, the job budget, is written out by hand from `CONTRACT.md` in `a_frame_is_spelled_as_the_contract_says`.
+26 frames of nine schemas. Both hosts write the same bytes and digests. The program itself wrote the fixture, so the fixture alone shows that nothing changes from here on and between
+hosts, not that the first bytes were right. For that, the reader wrote all 26 a second time in Python, and they came out equal; `second_reader/NOTES.md` says what it took from the goldens
+and what from the tests. One frame, the job budget, is also written out by hand in `a_frame_is_spelled_as_the_contract_says`. `the_contract_lists_the_fields_of_every_frame` holds the
+table in `CONTRACT.md` against all of them.
 
 ## Planted faults
 
-182 frames with one fault each: a digest or a text left out, a member out of order or twice, another version, a field or a byte more, an output that is not the receipt's. The program
+202 frames with one fault each: a digest or a text left out, a member out of order or twice, another version, a field or a byte more, an output that is not the receipt's or that no
+finished job made, a refusal that nobody can raise. The program
 `crates/forl-signer/examples/wire.rs` reads each in a process of its own, and the script compares code, exit and field with what belongs to the fault. The codes are 902 (exit 5) and 505
 (exit 8).
 
-And the other way round: does a test fail when the code is wrong? `faults.txt` lists 114 changes of one place in `crates/forl-wire/src`, each a check left out or a comparison turned.
-The tests notice all 114. In the first round they missed 51 of 123. The table `FIELDS`, the test on the sender's side and the planted WK0 lines came out of that. The changes are of a dozen
+And the other way round: does a test fail when the code is wrong? `faults.txt` lists 117 changes of one place in `crates/forl-wire/src`, each a check left out or a comparison turned.
+The tests notice all 117. In the first round they missed 51 of 123. The table `FIELDS`, the test on the sender's side and the planted WK0 lines came out of that. The changes are of a dozen
 simple kinds, each on one line of code; this says nothing about faults of another kind.
 
 ## Fuzzers
@@ -49,3 +52,24 @@ stays in the original, because the plan's receipt has no place for it.
   raised there.
 - `forl-signer` is the only program that writes `forl.receipt.v1` through this crate. `xtask receipt write` still writes JSON.
 - ADR-017 holds: these goldens freeze no durable schema.
+
+## What the independent reader found
+
+Another Claude session read `e263654d` without having written any of it. All three points were right, and the tests had missed them:
+
+1. `CheckedReceipt::answers` demanded the request's lock, catalogue and worker generation of every reply. A receiver refuses with 901, 915 or 904 because its own are different, so an
+   honest refusal was no answer, and only a false one passed. Of a refusal it asks only the request's id now: `a_refusal_answers_with_what_the_receiver_has`.
+2. A reply whose job did not complete could name an output. It has to say that there is none: the planted frames `output-of-a-*-job`.
+3. A refusal could carry any number as its code. The code has to be one that can be raised, and the subcase one of its own: `a_refusal_carries_a_code_that_can_be_raised` compares all
+   65,536 numbers with what `forl-types` lets somebody raise.
+
+The one-place changes of `faults.txt` could not have found the first: they show that the tests hold the code to what it does, not that this is what it should do.
+
+It read the mend and the tests in `c601c53d` next, wrote the frames and the ledger's receipts a second time, and found no defect and three small points:
+
+1. A lane, a host or a determinism claim of another version inside a frame refused under this crate's own 902 and not as the codec's refusal, unlike every other frame. Twelve more planted
+   frames cover it.
+2. An absent lane departs from §62.6, which writes `lane: LaneTag`. `CONTRACT.md` says so now.
+3. The host's name of the older receipts has no place in the plan's receipt and stays in the original only. `CONTRACT.md` says that too.
+
+It read the change that answers these points, and not the table of fields and its test, which came after. It ran no test.
