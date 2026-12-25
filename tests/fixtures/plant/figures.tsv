@@ -4624,3 +4624,8 @@ stack/cracker-charge-2017	charge_rate_mean	33,020	bbl/day	derived by the authors
 stack/cracker-charge-2017	heat_input_mean	49.2	1e6 Btu/h	derived by the authors	detroit-2017-09-26	5
 coker/us-11168260	fractionator_bottom_low	300	degC	operating range	us-11168260	-
 coker/us-11168260	fractionator_bottom_high	315	degC	operating range	us-11168260	-
+heaters/recap	crude_unit	0.128	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
+heaters/recap	vacuum_unit	0.059	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
+heaters/recap	reformer	0.561	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
+heaters/recap	gas_oil_hydrotreater	0.093	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
+heaters/recap	coker	0.000	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30

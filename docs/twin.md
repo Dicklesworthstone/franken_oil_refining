@@ -71,7 +71,7 @@ Three rules go with the levels:
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
 | Width of a crude tower | 1 | A copy of three towers that stand: Rijeka, Pengerang and Whitegate carry 22 to 24 t/h of crude on a square metre. Each is found within 5 in 100 of its width from the other two. A flooding law was tried first and failed: with the load of FORL's first tower, as its rule said, it makes Rijeka 24 and Pengerang 17 in 100 too wide, where 15 were allowed, and lets Whitegate flood at 5,660 t a day, where it carried 7,080. With the load of the tower on Leona crude it comes within 9 in 100 of all three, which was seen only afterwards (RC-33.64, below) | A tower whose owner prints its width together with its crude |
-| Heaters, heat for each barrel | 1 | What the heaters of FORL's refinery give to a barrel, burned as fuel of the composition that a laboratory found in Detroit, with the oxygen and the temperature of Detroit's stacks. A forecast, stamped before the answers were read, fails both ways. FORL's crude unit burns 61 to 168 in 100 more for a barrel than six tests there print, where 15 were allowed on average, and its reformer 25 to 34 in 100 less. A copy of another refinery's crude heater does no better, but another refinery's reformer does (RC-33.66, below) | A refinery that prints for one day how warm its crude comes to the heater, what it distills and what it burns |
+| Heaters, heat for each barrel | 1 | What the heaters of FORL's refinery give to a barrel, burned as fuel of the composition that a laboratory found in Detroit, with the oxygen and the temperature of Detroit's stacks. A forecast, stamped before the answers were read, fails both ways. FORL's crude unit burns 61 to 168 in 100 more for a barrel than six tests there print, where 15 were allowed on average, and its reformer 25 to 34 in 100 less. A copy of another refinery's crude heater does no better, but another refinery's reformer does (RC-33.66, below). A design house's own numbers for four units, which are no measurement, lie above FORL's and above Detroit's, so for crude it is Detroit that stands alone, and the reformer is too low against both (RC-33.71, below) | A refinery that prints for one day how warm its crude comes to the heater, what it distills and what it burns |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
 | Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
@@ -1529,7 +1529,7 @@ analyzed there in June 2022, and 2 in 100 of its heat go through the walls, whic
 Heats are in million Btu an hour, as the reports print them.
 
 - **The crude unit takes too much.** FORL burns 84 thousand Btu for a barrel of crude, Detroit 31 to 52. FORL's crude comes to its heater at 240 °C. How warm Detroit's comes is not printed, and neither is its crude. The
-  preheat train is level 1, but three real trains bring theirs to 191, 224 and 253 °C (RC-33.63), so FORL's is no odd one out. Where the gap comes from is open.
+  preheat train is level 1, but three real trains bring theirs to 191, 224 and 253 °C (RC-33.63), so FORL's is no odd one out. Where the gap comes from is open, but a design house's crude unit burns more than either (below).
 - **It is not alone with that.** Tosco's crude heater burned 80 and 87 thousand Btu a barrel in 1981, without a vacuum heater. Copied to Detroit it misses by 93.6 in 100, a hair less than FORL's 94.0. What the refinery of
   [Trecate](https://va.mite.gov.it/File/Documento/58680) declares for each tonne of crude misses by 151.
 - **The reformer's first heater gives too little.** FORL now warms its feed with what leaves the last bed, up to 80 K below it. Eight tubular exchangers in
@@ -1541,6 +1541,33 @@ Heats are in million Btu an hour, as the reports print them.
   its own plant's 221 °C.
 - **One report contradicts itself.** In August 2017 the stack's own flow and oxygen ask for 324 million Btu an hour where 196 are printed. At the other five they ask for 2 in 100 less to 16.5 more than printed. Without
   that test the miss is 70 in 100, and with the heat that each stack's flow asks for it is 63.
+
+**A third voice: a design house (RC-33.71).** One plant cannot say which of two stands alone. SINTEF and IEAGHG had Amec Foster Wheeler describe four reference refineries, and [the report](https://www.sintef.no/globalassets/project/recap/d2_bd0839a-pr-0000-re-001_revf02.pdf)
+(PDF page 30) prints what each process unit burns for a tonne of its feed. The numbers come from that company's own database of past projects. **They are a designer's experience and no measurement, so no level rises by them.**
+Rule and forecast were each stamped by two outside authorities before the cells were opened.
+
+| Net heat of the fuel, Gcal for a tonne of feed | Design house | FORL | Copy of Detroit | Copy of Taranto |
+|---|---|---|---|---|
+| Crude unit | 0.128 | 0.104 | 0.056 | 0.083 |
+| Vacuum unit | 0.059 | 0.042 | 0.023 | 0.034 |
+| Reformer | 0.561 | 0.350 | 0.499 | 0.686 |
+| Gas oil hydrotreater | 0.093 | 0.061 | 0.048 | 0.076 |
+| Coker | 0.000, so left out | 0.155 | 0.180 | has none |
+| Crude and vacuum units for a tonne of crude | 0.167 | 0.132 | 0.070 | 0.105 |
+| **Root mean square of the misses, first four** | | **30.5 in 100, 25 allowed: fails** | 48.8 | 31.3 |
+
+- **For crude it is Detroit that stands alone.** The design house's crude and vacuum units burn 1.26 times as much as FORL's and 2.4 times as much as Detroit's.
+  So part of the 94 in 100 by which FORL missed Detroit may lie with Detroit's refinery or its reports. One more voice does not settle it, and FORL misses this one too.
+- **The reformer burns too little by every voice that was found:** 0.350 where the design house has 0.561, Detroit 0.499, Taranto 0.686, and Trecate declares 0.49 and 0.56 for its two. That is the next thing to mend.
+- **FORL is below the design house in all four units,** by 18.5, 28.7, 37.6 and 34.0 in 100. A design house counts all that stands at its unit's fence, for example a heater for a stripper or a stabilizer, and FORL has none of these. The report says that its crude unit's numbers include the gas plant's, and
+  that its crude and vacuum heaters burn fuel oil. For the other units it does not say what is counted.
+- **Better than a copy, but only just.** FORL's miss is smaller than that of Taranto's fuel of 2005 by less than one in 100, and that is no margin to build on.
+- **The coker could not be judged.** Its cell prints 0.000. The rule had said that a unit without a number is left out and not replaced, and it had expected the coker to be FORL's best.
+- **A slip in the rule.** It said that Taranto's reformer took three times FORL's fuel. That came from dividing FORL's by the naphtha and the gas that comes back to it together. By the naphtha alone it is twice.
+- **What stays covered, for later judges:** the report's steam, power, cooling water, yields, balances and emissions. None of these digits has been read. The report's drawings may not be reproduced, and none is.
+
+`cargo test --locked -p forl-flowsheet --test heaters_design_house -- --nocapture` prints every number, and `scripts/e2e/rc_33_design_house.sh OUT` judges again from the printed lines, adds the second calculation
+(`scripts/plant/design_house_reference.py`) and plants faults that the checks must find.
 
 **In FORL's refinery from crude**, first hour, each heater with the mean of the tests of its kind of stack, and on Detroit's gas. Since RC-33.70 the same heaters burn the refinery's own gas, which changes little: 85.0 instead of 85.3 MW in the first.
 
@@ -1556,7 +1583,7 @@ Heats are in million Btu an hour, as the reports print them.
 Together they burn 132 MW and send up 24.6 t of carbon dioxide an hour. Between the reformer's last bed and its feed 27.9 MW pass: the outlet cools from 515 to 132 °C and the feed warms from 79 to 435 °C, with never less than
 51 K between them. Without that exchanger the first heater would have to give 34.4 MW instead of 6.5.
 
-- **How far off this may be:** the crude unit's fires by a factor of 1.6 to 2.7 too large, the first heater's by one of 2.2 to 2.7 too small, if Detroit is a fair measure. A scene may show them, with their level.
+- **How far off this may be:** the crude unit's fires by a factor of 1.6 to 2.7 too large, the first heater's by one of 2.2 to 2.7 too small, if Detroit is a fair measure. By the design house's numbers the crude unit's are 1.26 times too small, and all four of the reformer's together 1.6 times. A scene may show them, with their level.
 - **Left out then:** the coker's and the hydrotreater's heaters and the refinery's own gas. RC-33.70 brought them ("The refinery burns its own gas"). Soot and the size of a heater are still not there.
 
 `cargo test --locked -p forl-flowsheet --test heaters_per_barrel -- --nocapture` prints every comparison, and `scripts/e2e/rc_33_heaters.sh OUT` adds the second calculation (`scripts/plant/heaters_reference.py`) and plants
