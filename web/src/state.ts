@@ -1,11 +1,13 @@
 /**
- * Reads a state of FORL's plant and keeps what the page draws of it. Two of FORL's examples write such text files, and
+ * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples write such text files, and
  * `bun run state FILE` tells them apart. `plant_state` of `forl-flowsheet` has the four beds of the catalytic reformer,
- * which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude tower (`crude.ts`).
+ * which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude tower (`crude.ts`). The third
+ * has a refinery from crude, with every stream between its units (`whole.ts`).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { crude } from "./crude";
+import { whole } from "./whole";
 
 export interface Row {
   time: number;
@@ -127,6 +129,11 @@ if (import.meta.main) {
     const tower = crude(state);
     writeFileSync(join(root, "data/crude.json"), JSON.stringify(tower, null, 1) + "\n");
     console.log(tower.trays.flatMap((t, i) => (t.measured ? [`tray ${i + 1}: ${(t.kelvin - 273.15).toFixed(1)} °C computed, ${(t.measured - 273.15).toFixed(0)} °C measured`] : [])).join("\n"));
+  } else if (state.head.get("connect")?.some((l) => l[0] === "feed.crude")) {
+    const refinery = whole(state);
+    writeFileSync(join(root, "data/whole.json"), JSON.stringify(refinery, null, 1) + "\n");
+    const total = (side: "from" | "to") => (refinery.streams.filter((s) => !s[side]).reduce((n, s) => n + s.weight, 0) / 1e6).toFixed(3);
+    console.log(`${refinery.streams.length} streams, ${total("from")} t in and ${total("to")} t out an hour`);
   } else {
     const train = reformer(state, readFileSync(join(root, "../tests/fixtures/plant/figures.tsv"), "utf8"));
     writeFileSync(join(root, "data/reformer.json"), JSON.stringify(train, null, 1) + "\n");

@@ -1,0 +1,775 @@
+{
+ "about": "Written by `bun run state` from FORL's plant state. Grams an hour, in the first hour of the day.",
+ "streams": [
+  {
+   "id": "feed.crude",
+   "from": "",
+   "to": "TOWER",
+   "weight": 637500000,
+   "C": 548405246,
+   "H": 77130612,
+   "S": 9779709,
+   "metals": 103866
+  },
+  {
+   "id": "feed.tower-steam",
+   "from": "",
+   "to": "TOWER",
+   "weight": 6730000,
+   "C": 0,
+   "H": 753132,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.vacuum-steam",
+   "from": "",
+   "to": "VACUUM",
+   "weight": 2080666,
+   "C": 0,
+   "H": 232841,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.cracker-air",
+   "from": "",
+   "to": "CRACKER",
+   "weight": 165818201,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.cracker-steam",
+   "from": "",
+   "to": "CRACKER",
+   "weight": 17798759,
+   "C": 0,
+   "H": 1991801,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.natural-gas-and-steam",
+   "from": "",
+   "to": "SMR",
+   "weight": 12073366,
+   "C": 1793762,
+   "H": 1674027,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.furnace-gas",
+   "from": "",
+   "to": "FURNACE",
+   "weight": 181847,
+   "C": 131647,
+   "H": 43839,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.air",
+   "from": "",
+   "to": "FURNACE",
+   "weight": 27068248,
+   "C": 0,
+   "H": 18797,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.0",
+   "from": "TOWER",
+   "to": "OVERHEAD",
+   "weight": 18506191,
+   "C": 15602983,
+   "H": 2903208,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.1",
+   "from": "TOWER",
+   "to": "OVERHEAD",
+   "weight": 45636052,
+   "C": 39117753,
+   "H": 6518299,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.2",
+   "from": "TOWER",
+   "to": "",
+   "weight": 47140121,
+   "C": 40699802,
+   "H": 6413170,
+   "S": 27149,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.3",
+   "from": "TOWER",
+   "to": "DIESELS",
+   "weight": 26924315,
+   "C": 23220995,
+   "H": 3628937,
+   "S": 74371,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.4",
+   "from": "TOWER",
+   "to": "DIESELS",
+   "weight": 63034745,
+   "C": 54370510,
+   "H": 8187088,
+   "S": 472583,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.5",
+   "from": "TOWER",
+   "to": "DIESELS",
+   "weight": 20125385,
+   "C": 17326344,
+   "H": 2546273,
+   "S": 243022,
+   "metals": 0
+  },
+  {
+   "id": "TOWER.6",
+   "from": "TOWER",
+   "to": "VACUUM",
+   "weight": 416133192,
+   "C": 358066858,
+   "H": 46933637,
+   "S": 8962584,
+   "metals": 103865
+  },
+  {
+   "id": "TOWER.7",
+   "from": "TOWER",
+   "to": "",
+   "weight": 6730000,
+   "C": 0,
+   "H": 753132,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "OVERHEAD.0",
+   "from": "OVERHEAD",
+   "to": "DEHEXANIZER",
+   "weight": 64142243,
+   "C": 54720737,
+   "H": 9421507,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "OVERHEAD.1",
+   "from": "OVERHEAD",
+   "to": "",
+   "weight": 0,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "DEHEXANIZER.0",
+   "from": "DEHEXANIZER",
+   "to": "NAPHTHA",
+   "weight": 54043707,
+   "C": 46332601,
+   "H": 7711105,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "DEHEXANIZER.1",
+   "from": "DEHEXANIZER",
+   "to": "",
+   "weight": 10098537,
+   "C": 8388135,
+   "H": 1710401,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "DIESELS.0",
+   "from": "DIESELS",
+   "to": "HYDROTREATER",
+   "weight": 110084444,
+   "C": 94917850,
+   "H": 14362298,
+   "S": 789976,
+   "metals": 0
+  },
+  {
+   "id": "VACUUM.0",
+   "from": "VACUUM",
+   "to": "",
+   "weight": 0,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "VACUUM.1",
+   "from": "VACUUM",
+   "to": "",
+   "weight": 0,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "VACUUM.2",
+   "from": "VACUUM",
+   "to": "GASOILS",
+   "weight": 122276430,
+   "C": 105357467,
+   "H": 15011402,
+   "S": 1774217,
+   "metals": 388
+  },
+  {
+   "id": "VACUUM.3",
+   "from": "VACUUM",
+   "to": "GASOILS",
+   "weight": 98416354,
+   "C": 84915550,
+   "H": 11515727,
+   "S": 1743184,
+   "metals": 1304
+  },
+  {
+   "id": "VACUUM.4",
+   "from": "VACUUM",
+   "to": "COKER",
+   "weight": 195440408,
+   "C": 167793841,
+   "H": 20406508,
+   "S": 5445184,
+   "metals": 102173
+  },
+  {
+   "id": "VACUUM.5",
+   "from": "VACUUM",
+   "to": "",
+   "weight": 2080666,
+   "C": 0,
+   "H": 232841,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "GASOILS.0",
+   "from": "GASOILS",
+   "to": "CRACKER",
+   "weight": 220692784,
+   "C": 190273017,
+   "H": 26527128,
+   "S": 3517401,
+   "metals": 1693
+  },
+  {
+   "id": "COKER.0",
+   "from": "COKER",
+   "to": "",
+   "weight": 54110542,
+   "C": 49935896,
+   "H": 1822987,
+   "S": 1670582,
+   "metals": 102173
+  },
+  {
+   "id": "COKER.1",
+   "from": "COKER",
+   "to": "",
+   "weight": 17426249,
+   "C": 12599930,
+   "H": 3156826,
+   "S": 1669493,
+   "metals": 0
+  },
+  {
+   "id": "COKER.2",
+   "from": "COKER",
+   "to": "",
+   "weight": 29002894,
+   "C": 24716470,
+   "H": 4180812,
+   "S": 69069,
+   "metals": 0
+  },
+  {
+   "id": "COKER.3",
+   "from": "COKER",
+   "to": "",
+   "weight": 94900722,
+   "C": 80541545,
+   "H": 11245883,
+   "S": 2036039,
+   "metals": 0
+  },
+  {
+   "id": "CRACKER.0",
+   "from": "CRACKER",
+   "to": "",
+   "weight": 63487414,
+   "C": 51165441,
+   "H": 10874071,
+   "S": 1447903,
+   "metals": 0
+  },
+  {
+   "id": "CRACKER.1",
+   "from": "CRACKER",
+   "to": "",
+   "weight": 99385049,
+   "C": 87927531,
+   "H": 11295296,
+   "S": 162223,
+   "metals": 0
+  },
+  {
+   "id": "CRACKER.2",
+   "from": "CRACKER",
+   "to": "",
+   "weight": 46124410,
+   "C": 40686718,
+   "H": 3676086,
+   "S": 1754620,
+   "metals": 0
+  },
+  {
+   "id": "CRACKER.3",
+   "from": "CRACKER",
+   "to": "",
+   "weight": 177512418,
+   "C": 10493327,
+   "H": 681675,
+   "S": 152655,
+   "metals": 0
+  },
+  {
+   "id": "CRACKER.4",
+   "from": "CRACKER",
+   "to": "",
+   "weight": 17798759,
+   "C": 0,
+   "H": 1991801,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "CRACKER.5",
+   "from": "CRACKER",
+   "to": "",
+   "weight": 1693,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 1693
+  },
+  {
+   "id": "NAPHTHA.0",
+   "from": "NAPHTHA",
+   "to": "REFORMER",
+   "weight": 78330408,
+   "C": 63334908,
+   "H": 14995501,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "REFORMER.0",
+   "from": "REFORMER",
+   "to": "REFSEP",
+   "weight": 78330408,
+   "C": 63334908,
+   "H": 14995501,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "REFSEP.0",
+   "from": "REFSEP",
+   "to": "RECONTACT2",
+   "weight": 45576227,
+   "C": 40404802,
+   "H": 5171424,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "REFSEP.1",
+   "from": "REFSEP",
+   "to": "REFSPLIT",
+   "weight": 32754182,
+   "C": 22930106,
+   "H": 9824076,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "REFSPLIT.0",
+   "from": "REFSPLIT",
+   "to": "NAPHTHA",
+   "weight": 24286702,
+   "C": 17002306,
+   "H": 7284395,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "REFSPLIT.1",
+   "from": "REFSPLIT",
+   "to": "RECONTACT1",
+   "weight": 8467480,
+   "C": 5927799,
+   "H": 2539681,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "RECONTACT1.0",
+   "from": "RECONTACT1",
+   "to": "REFOIL",
+   "weight": 586898,
+   "C": 501990,
+   "H": 84908,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "RECONTACT1.1",
+   "from": "RECONTACT1",
+   "to": "RECONTACT2",
+   "weight": 7880583,
+   "C": 5425809,
+   "H": 2454773,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "RECONTACT2.0",
+   "from": "RECONTACT2",
+   "to": "REFOIL",
+   "weight": 50374313,
+   "C": 44303045,
+   "H": 6071268,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "RECONTACT2.1",
+   "from": "RECONTACT2",
+   "to": "PSA",
+   "weight": 3082496,
+   "C": 1527566,
+   "H": 1554930,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "REFOIL.0",
+   "from": "REFOIL",
+   "to": "STABILIZER",
+   "weight": 50961210,
+   "C": 44805035,
+   "H": 6156175,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "STABILIZER.0",
+   "from": "STABILIZER",
+   "to": "SPLITTER",
+   "weight": 40924929,
+   "C": 36597655,
+   "H": 4327273,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "STABILIZER.1",
+   "from": "STABILIZER",
+   "to": "",
+   "weight": 8711493,
+   "C": 7169118,
+   "H": 1542375,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "STABILIZER.2",
+   "from": "STABILIZER",
+   "to": "",
+   "weight": 1324789,
+   "C": 1038262,
+   "H": 286527,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "SPLITTER.0",
+   "from": "SPLITTER",
+   "to": "",
+   "weight": 22611023,
+   "C": 20402332,
+   "H": 2208691,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "SPLITTER.1",
+   "from": "SPLITTER",
+   "to": "",
+   "weight": 18313906,
+   "C": 16195323,
+   "H": 2118582,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "SMR.0",
+   "from": "SMR",
+   "to": "SHIFT",
+   "weight": 12073366,
+   "C": 1793762,
+   "H": 1674027,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "SHIFT.0",
+   "from": "SHIFT",
+   "to": "KNOCKOUT",
+   "weight": 12073366,
+   "C": 1793762,
+   "H": 1674027,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "KNOCKOUT.0",
+   "from": "KNOCKOUT",
+   "to": "",
+   "weight": 5573380,
+   "C": 0,
+   "H": 623699,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "KNOCKOUT.1",
+   "from": "KNOCKOUT",
+   "to": "PURIFIER",
+   "weight": 6499986,
+   "C": 1793762,
+   "H": 1050329,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "PURIFIER.0",
+   "from": "PURIFIER",
+   "to": "HEADER",
+   "weight": 811207,
+   "C": 1794,
+   "H": 805757,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "PURIFIER.1",
+   "from": "PURIFIER",
+   "to": "FURNACE",
+   "weight": 5688779,
+   "C": 1791969,
+   "H": 244572,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "FURNACE.0",
+   "from": "FURNACE",
+   "to": "",
+   "weight": 33116528,
+   "C": 1923920,
+   "H": 484525,
+   "S": 3,
+   "metals": 0
+  },
+  {
+   "id": "PSA.0",
+   "from": "PSA",
+   "to": "HEADER",
+   "weight": 1039314,
+   "C": 1454,
+   "H": 1037860,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "PSA.1",
+   "from": "PSA",
+   "to": "",
+   "weight": 2043182,
+   "C": 1526113,
+   "H": 517070,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "HEADER.0",
+   "from": "HEADER",
+   "to": "HTGAS",
+   "weight": 289766,
+   "C": 508,
+   "H": 288685,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "HEADER.1",
+   "from": "HEADER",
+   "to": "",
+   "weight": 1560755,
+   "C": 2739,
+   "H": 1554933,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "HEADER.2",
+   "from": "HEADER",
+   "to": "",
+   "weight": 0,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "HEADER.3",
+   "from": "HEADER",
+   "to": "",
+   "weight": 0,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "HTGAS.0",
+   "from": "HTGAS",
+   "to": "HYDROTREATER",
+   "weight": 1888651,
+   "C": 3248,
+   "H": 1884546,
+   "S": 25,
+   "metals": 0
+  },
+  {
+   "id": "HYDROTREATER.0",
+   "from": "HYDROTREATER",
+   "to": "HTSEP",
+   "weight": 111973095,
+   "C": 94921098,
+   "H": 16246844,
+   "S": 790001,
+   "metals": 0
+  },
+  {
+   "id": "HTSEP.0",
+   "from": "HTSEP",
+   "to": "",
+   "weight": 109568341,
+   "C": 94917850,
+   "H": 14436543,
+   "S": 199628,
+   "metals": 0
+  },
+  {
+   "id": "HTSEP.1",
+   "from": "HTSEP",
+   "to": "ABSORBER",
+   "weight": 2404754,
+   "C": 3248,
+   "H": 1810302,
+   "S": 590372,
+   "metals": 0
+  },
+  {
+   "id": "ABSORBER.0",
+   "from": "ABSORBER",
+   "to": "PURGE",
+   "weight": 1776539,
+   "C": 3044,
+   "H": 1773179,
+   "S": 27,
+   "metals": 0
+  },
+  {
+   "id": "ABSORBER.1",
+   "from": "ABSORBER",
+   "to": "REGENERATOR",
+   "weight": 34321605,
+   "C": 6146187,
+   "H": 3783665,
+   "S": 595843,
+   "metals": 0
+  },
+  {
+   "id": "PURGE.0",
+   "from": "PURGE",
+   "to": "HTGAS",
+   "weight": 1598885,
+   "C": 2740,
+   "H": 1595861,
+   "S": 25,
+   "metals": 0
+  },
+  {
+   "id": "PURGE.1",
+   "from": "PURGE",
+   "to": "FURNACE",
+   "weight": 177654,
+   "C": 304,
+   "H": 177318,
+   "S": 3,
+   "metals": 0
+  },
+  {
+   "id": "REGENERATOR.0",
+   "from": "REGENERATOR",
+   "to": "ABSORBER",
+   "weight": 33693390,
+   "C": 6145983,
+   "H": 3746543,
+   "S": 5498,
+   "metals": 0
+  },
+  {
+   "id": "REGENERATOR.1",
+   "from": "REGENERATOR",
+   "to": "",
+   "weight": 628215,
+   "C": 204,
+   "H": 37122,
+   "S": 590345,
+   "metals": 0
+  }
+ ]
+}

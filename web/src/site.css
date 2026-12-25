@@ -454,6 +454,22 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 .stream li u { display: block; height: 100%; min-width: 2px; border-radius: 2px; background: var(--k, var(--muted)); transition: width .4s var(--ease); }
 .stream .oil { --k: var(--f-oil); } .stream .gas { --k: var(--f-gas); } .stream .stack { --k: var(--f-stack); } .stream .sulfur { --k: var(--sulfur); } .stream .hydro { --k: var(--hydro); } .stream .air { --k: var(--air); } .stream .nitro { --k: #7fe3cf; }
 .stream li b { text-align: right; font: 560 .82rem/1 var(--mono); color: var(--text); }
+.whole { display: block; width: 100%; min-width: 1040px; height: auto; overflow: visible; }
+.whole path, .stream [class^="k-"] { --k: var(--p-gas); }
+.whole .crude { --k: #8d6e52; } .whole .naphtha, .stream .k-naphtha { --k: var(--p-naphtha); } .whole .kerosene, .stream .k-kerosene { --k: var(--p-kerosene); } .whole .diesel, .stream .k-diesel { --k: var(--p-diesel); } .whole .gasoil, .stream .k-gasoil { --k: var(--p-gasoil); } .whole .residue, .stream .k-residue { --k: var(--p-residue); }
+.whole .coke, .stream .k-coke { --k: #54485f; } .whole .hydro, .stream .k-hydro { --k: var(--hydro); } .whole .stack, .stream .k-stack { --k: #8a4a3c; } .whole .air, .stream .k-air { --k: #3d5578; } .whole .water, .stream .k-water, .stream .k-steam { --k: #55708f; } .whole .sulfur, .stream .k-sulfur { --k: #f2e24a; } .stream .k-crude { --k: #8d6e52; }
+.whole path { fill: var(--k); opacity: .82; transition: d .6s var(--ease), opacity .3s; }
+.whole path.near { opacity: 1; }
+.whole path.none, .whole text.none { opacity: 0; }
+.whole text { font: 540 13px var(--sans); fill: var(--soft); }
+.whole tspan { font: 560 12.5px var(--mono); fill: var(--text); letter-spacing: -.02em; }
+.whole .side { font-size: 12px; fill: var(--muted); } .whole .side tspan { font-size: 11.5px; fill: var(--soft); }
+.whole text.near { fill: var(--text); }
+.whole .box { cursor: pointer; outline: none; }
+.whole rect { fill: #1d1729; stroke: var(--line-3); stroke-width: 1.2; transition: y .6s var(--ease), height .6s var(--ease), stroke .2s; }
+.whole .idle { opacity: .4; } .whole .box text { font: 620 13.5px var(--sans); fill: var(--text); letter-spacing: -.01em; }
+.whole .box:hover rect { stroke: #fff; } .whole .on rect { fill: #2a2039; stroke: var(--c); stroke-width: 2.4; }
+.whole .box:focus-visible rect { stroke: var(--straw); stroke-width: 3; }
 
 .river { width: 100%; height: auto; overflow: visible; }
 .river.tall { display: none; }
@@ -929,7 +945,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   .map { grid-template: "y" auto "pad" auto "xs" 24px "x" auto / minmax(0, 1fr); } .map-y { grid-area: y; } .ys { grid-area: pad; z-index: 1; pointer-events: none; } .ys li { right: auto; left: 6px; padding: 2px 4px; border-radius: 4px; background: rgb(7 6 11 / .6); color: var(--soft); } .ys li:first-child, .ys li:last-child { display: none; }
   .pad { aspect-ratio: 1.12; } .xs li:first-child { translate: 0 0; } .xs li:last-child { translate: -100% 0; }
   .zone { font-size: .74rem; padding: 4px 7px; }
-  .scroller { margin-inline: -16px; padding-inline: 16px; }
+  .scroller { margin-inline: -16px; padding-inline: 16px; } #fig-whole .seg { grid-auto-columns: auto; }
   .books { grid-template-columns: minmax(0, 1fr); gap: 10px; } .stream li { grid-template-columns: 7rem minmax(0, 1fr) 4rem; }
   .river.long { display: none; } .river.tall { display: block; max-width: 25rem; margin: auto; }
   .tie { grid-template-columns: 1fr 1fr; } .tie div { padding: 11px 11px 9px; } .tie small { display: inline; margin-left: 4px; }

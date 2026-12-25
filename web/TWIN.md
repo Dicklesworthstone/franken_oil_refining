@@ -126,7 +126,7 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The crude tower and the four reforming reactors
+## 5. The crude tower, the four reforming reactors and the whole refinery
 
 The last two tabs of the machines section don't belong to the sulfur plant, and FrankenSim doesn't solve them. They show
 results of FORL's own process models, each held against a unit that ran. Both models stand at level 3 in
@@ -137,7 +137,8 @@ results of FORL's own process models, each held against a unit that ran. Both mo
 It is the "Crude column" of `docs/twin.md`, solved for a refinery's tower of 15,300 tonnes a day. [Radu, Bumbac and Lavric, UPB
 Scientific Bulletin, Series B, 84(1), 45 (2022)](https://scientificbulletin.upb.ro/static/pdfs/rezbf7_471927.pdf) describe
 it. `bun run state FILE` cuts `data/crude.json` from the state file that the example `crude_tower_state` of `forl-unitops`
-writes. The crude tower inside FORL's network of units is another model, which no plant has checked, and it isn't shown here.
+writes. The crude tower inside FORL's network of units is another model, which no plant has checked. Only the sheet at the end of
+this section shows what goes through it.
 
 <!-- table:crude -->
 
@@ -228,6 +229,22 @@ The unit is a continuous reformer in the Asia Pacific, described in [Pashikanti'
   [catalyst that comes in at the top and leaves at the foot](https://patents.google.com/patent/US4478793). In the thesis the
   catalyst circulates too. Here it stands still.
 
+### The whole refinery on one sheet
+
+The sheet in the page's chapter on the plant is a drawing and no scene. It shows the first hour of the day that the example
+`crude_state` of `forl-flowsheet` writes: 30 units in one network, drawn as nine plants, with a ribbon for every stream between
+them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole.test.ts` adds up every plant, in all and by element.
+
+- **It stands at level 1** in `docs/twin.md`. Each unit keeps the level of its own model, but no plant was found that prints a
+  crude's analysis together with what every unit made of it. So the page says that these streams are worked out and not measured.
+- **The crude** is Leona from Venezuela, as the Oil & Gas Journal printed it on 9 June 1997, at the 15,300 tonnes a day of the tower
+  above.
+- **The cracker's hour** is a run of the cracker in Burgas, that of 11 April 2022, with Leona's oil in place of its own.
+- **Left out of the drawing:** streams that stay inside one of the nine plants, such as the hydrogen that goes around in the
+  reformer and in the hydrotreater, and streams with nothing in them. Steam that comes out again as water is written under its
+  plant. No ribbon is thinner than 1.4 pixels, so that a trace can still be seen.
+- **The heaters' fuel isn't on the sheet.** FORL works it out, and its forecast for a refinery in Detroit failed.
+
 ## 6. What is simplified
 
 Know these before you use a number.
@@ -270,6 +287,7 @@ Know these before you use a number.
 | `sulfur.rs` | `bun motion/warm.ts pile`, then `bun run motion` again |
 | The yard's geometry | `bun run light` |
 | The reformer in `crates/forl-flowsheet` | Run its example `plant_state` on a worker, then `bun run state FILE` and `bun run twin` |
+| The refinery from crude in `crates/forl-flowsheet` | Run its example `crude_state` on a worker, then `bun run state FILE` |
 | The weather | `python3 -I data/weather.py <folder>`, `bun run motion`, `bun run twin` |
 
 After a change to the physics, `bun run same` checks that every browser still computes the same. Then run `bun run test` and
