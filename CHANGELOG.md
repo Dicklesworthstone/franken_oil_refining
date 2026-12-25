@@ -3164,6 +3164,8 @@ comparison was written before the numbers were read, and most of the newer forec
   outlet now warms its feed. Held against ten stack tests in Detroit, FORL's crude unit burns 94 in 100 too much for a barrel and its reformer 30 too little, where 15 were allowed, so it is level 1.
 - **A gas plant, stage by stage (RC-33.67).** A drum and four towers part a cracker's gas and raw gasoline into dry gas, LPG and gasoline, with 13 more gases and with oils as cuts of their boiling curve. A stamped forecast for a plant in China
   misses its temperatures by 24 K where 5 were allowed, and holds on its four products (1.5 t/h of 154, 3.1 allowed): level 1. One solver now runs every column of this kind. The four judged columns give the same numbers on it, and the older solver is gone.
+- **The refinery from crude has a gas plant (RC-33.68).** The gas of its cracker and its coker no longer leaves as it came: that plant parts it, with the cracked gasoline, into 21.8 t/h of dry gas, 50.6 of LPG and 97.5 of gasoline.
+  The day file holds all 67 stages of its four towers. The towers are the Chinese plant's and the oils boil like an American one's, so it stays at level 1. A second calculation without FORL's code agrees, and no older number of the day moved.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

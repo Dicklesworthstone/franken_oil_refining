@@ -4,6 +4,7 @@
     python3 -I scripts/plant/compare_runs.py OLD NEW [--within 1e-9]
     python3 -I scripts/plant/compare_runs.py OLD NEW --seconds [--within 0.75 --units SITE]
     python3 -I scripts/plant/compare_runs.py OLD NEW --state [--within 1e-8]
+    python3 -I scripts/plant/compare_runs.py OLD NEW --shared [--but SITE]
 
 An example prints JSON objects, one to a line. The texts in a line say what its numbers belong to. Every number must be in both files.
 Lines that are no JSON objects must be the same.
@@ -14,6 +15,10 @@ times, which an example prints on its error output, and the times of all `--unit
 With `--state` both are state files (docs/twin.md, section 6; RC-33.62). Header, rows, names, units, levels and sources must be the same to the
 letter. A value may move by the part that `--within` states of the largest value that its quantity has anywhere in the old file, 1 in 10^8 if
 nothing is said. One JSON line for each quantity that moved tells where it moved most.
+
+With `--shared` the new state file may hold units and streams that the old one lacks, and the other way round (RC-33.68). Every row of an object and
+quantity that stands in both must have the same text, value, unit, level and source, but for the objects after `--but`. The names that stand in only one
+file are told.
 
 One JSON line for each number that moved, or for each time, goes to standard output with ts, quantity, old, new, gap and ok. The last line counts.
 Exit 0 only if nothing moved too far, 1 if something did, 2 if a file cannot be read.
@@ -80,6 +85,31 @@ def compare_states(old_path, new_path, within):
     return ok
 
 
+def compare_shared(old_path, new_path, but):
+    """By time, object and quantity, whatever the order of the rows."""
+    files = []
+    for path in (old_path, new_path):
+        _, rows, values = state(path)
+        files.append({row[:3]: (value, *row[3:]) for row, value in zip(rows, values)})
+        if len(files[-1]) != len(rows) or not rows:
+            raise ValueError(f"no rows, or one twice, in {path}")
+    old, new = files
+    both = old.keys() & new.keys()
+    counted = [key for key in both if key[1] not in but]
+    moved = sorted(key for key in counted if old[key] != new[key])
+    for key in moved[:20]:
+        say(quantity=" ".join(key[1:]), time=key[0], old=old[key], new=new[key], ok=False)
+    objects = [{key[1] for key in one} for one in files]
+    whole = [sorted(one - other) for one, other in (objects, objects[::-1])]
+    # An object that stands in both files may still have lost or gained a quantity.
+    parts = [sorted({" ".join(key[1:]) for key in one.keys() - both if key[1] in objects[0] & objects[1]}) for one in files]
+    say(quantity="only in the old file", objects=whole[0], quantities=parts[0], ok=True)
+    say(quantity="only in the new file", objects=len(whole[1]), units=sorted({name.split("/")[0].split(".")[0] for name in whole[1]}), quantities=parts[1], ok=True)
+    ok = bool(counted) and not moved
+    say(quantity="all that both files hold", numbers=len(counted), left_out=len(both) - len(counted), moved=len(moved), ok=ok)
+    return ok
+
+
 def say(**row):
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     print(json.dumps({"ts": now, **row}))
@@ -92,8 +122,12 @@ def main():
     options.add_argument("--within", type=float)
     options.add_argument("--seconds", action="store_true")
     options.add_argument("--state", action="store_true")
+    options.add_argument("--shared", action="store_true")
+    options.add_argument("--but", nargs="+", default=[])
     options.add_argument("--units", nargs="+", default=["SITE"])
     options = options.parse_args()
+    if options.shared:
+        return compare_shared(options.old, options.new, options.but)
     if options.state:
         return compare_states(options.old, options.new, 1e-8 if options.within is None else options.within)
     (old, old_rest), (new, new_rest) = read(options.old), read(options.new)

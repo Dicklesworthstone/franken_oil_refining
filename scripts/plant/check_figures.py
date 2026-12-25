@@ -45,6 +45,11 @@ TABLES = {  # which columns of hydrocarbons.tsv stand in which table, and what t
     "Viscosity/VDI PPDS Dynamic viscosity of saturated liquids polynomials": {k: k for k in "ABCDE"},
     "Phase Change/CRC Handbook Heat of Vaporization": {"measured_latent_j_mol": "HvapTb"},
 }
+POINTS = {  # the same for critical_points.tsv
+    "Critical Properties/CRCCriticalOrganics": {"measured_k": "Tc", "measured_k_error": "Tc_error", "measured_pa": "Pc", "measured_pa_error": "Pc_error"},
+    "Phase Change/CRC Handbook Heat of Vaporization": {"boils_k": "Tb"},
+    "Density/VDI PPDS Density of Saturated Liquids": {"density_k": "Tc", "density_critical": "rhoc"} | {f"density_{k.lower()}": k for k in "ABCD"},
+}
 TWICE = {("sun-2023", "5")}  # the text of these pages holds a table twice, one over the other, so that its numbers touch each other
 SOLVENTS = "carb-98-310"  # the source of solvents.tsv
 BLEND = "stratiev-2024-crudes"  # the source of crude_blend_cuts.tsv, with its supplement. read_blend.py reads the two drawings
@@ -80,7 +85,7 @@ def pages(path):
         with tarfile.open(path) as archive:
             if PAIRS in archive.getnames()[0]:
                 return [archive.extractfile(f"{PAIRS}/thermo/Interaction Parameters/ChemSep/pr.json").read().decode("utf-8")]
-            return [archive.extractfile(f"{PACKAGE}/chemicals/{name}.tsv").read().decode("utf-8") for name in TABLES]
+            return [archive.extractfile(f"{PACKAGE}/chemicals/{name}.tsv").read().decode("utf-8") for name in [*TABLES, *POINTS]]
     if data.startswith(b"%PDF"):
         return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8").split("\f")
     text = data.decode("utf-8")
@@ -282,6 +287,22 @@ def main():
                 constants += row[column] != "-"
                 if row[column] != (own.get(called) or "-"):
                     wrong.append(f"{row['substance']} {column}: {row[column]} is not in {name}")
+    # The measured critical points: all hydrocarbons that boil above 299 K and stand in all three tables, and nothing else.
+    measured, points_read = table("critical_points.tsv"), 0
+    if PACKAGE in text:
+        there = [{row["CAS"]: row for row in csv.DictReader(page.splitlines(), delimiter="\t", quoting=csv.QUOTE_NONE)} for page in text[PACKAGE][len(TABLES):]]
+        formula = {cas: re.fullmatch(r"C(\d*)H(\d+)", row["Formula"]) for cas, row in there[1].items()}
+        known = {cas for cas in set.intersection(*map(set, there)) if formula[cas] and float(there[1][cas]["Tb"]) >= 299 and there[0][cas]["Tc"] and there[0][cas]["Pc"]}
+        if known != {row["cas"] for row in measured} or len(known) != len(measured):
+            wrong.append("critical points: not every hydrocarbon that the three tables share")
+        for row in measured:
+            if formula.get(row["cas"]) is None or [row["carbon"], row["hydrogen"]] != [n or "1" for n in formula[row["cas"]].groups()]:
+                wrong.append(f"critical points: {row['substance']} has another formula")
+            for (name, columns), rows_there in zip(POINTS.items(), there):
+                for column, called in columns.items():
+                    points_read += row[column] != "-"
+                    if row[column] != (rows_there.get(row["cas"], {}).get(called) or "-"):
+                        wrong.append(f"{row['substance']} {column}: {row[column]} is not in {name}")
     # An interaction coefficient stands under the CAS numbers of its two substances.
     pairs = table("interactions.tsv")
     if PAIRS in text:
@@ -308,7 +329,7 @@ def main():
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons and gases, {len(pairs)} pairs of them, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons and gases, {points_read} numbers of measured critical points, {len(pairs)} pairs of them, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

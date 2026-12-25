@@ -18,13 +18,14 @@ const RUNS: &str = include_str!("../../../tests/fixtures/plant/cracker_runs.tsv"
 const LAST: usize = 23;
 
 /// The row of `docs/twin.md` that speaks for a unit before the loops. `tests/plant_state.rs` has the rows of the others.
-const ROWS: [(&str, &str); 6] = [
+const ROWS: [(&str, &str); 7] = [
     ("TOWER", "Crude tower in the network"),
     ("OVERHEAD", "Drum and recontactor behind the reformer"),
     ("DEHEXANIZER", "Column for light hydrocarbons"),
     ("VACUUM", "Vacuum tower in the network"),
     ("COKER", "Delayed coker in the network"),
     ("CRACKER", "Catalytic cracker in the network"),
+    ("GASPLANT", "Gas plant"),
 ];
 
 /// The first and the last hour of the day, and the last hour by itself.
@@ -274,8 +275,14 @@ fn what_nobody_computed_is_empty() {
         "REFOIL.0",
     ];
     let both = |stream| [(stream, "gas_share"), (stream, "temperature")];
-    assert_eq!(empty, expected.into_iter().flat_map(both).collect());
+    // The stabilizer's condenser lets no vapor out, so there is none to have a density.
+    let condenser = "GASPLANT/stabilizer.1";
+    let vapor = ["compressibility", "vapor_density"].map(|quantity| (condenser, quantity));
+    let expected_empty = expected.into_iter().flat_map(both).chain(vapor);
+    assert_eq!(empty, expected_empty.collect());
     let (first, _) = rows();
+    assert_eq!(number(&first, condenser, "vapor_flow"), 0.0);
+    assert!(number(&first, "GASPLANT/stabilizer.2", "vapor_flow") > 0.0);
     let flows = expected.map(|stream| number(&first, stream, "mass_flow"));
     assert!(flows[..5].iter().all(|flow| *flow == 0.0), "{flows:?}");
     assert!(flows[5..].iter().all(|flow| *flow > 0.0), "{flows:?}");

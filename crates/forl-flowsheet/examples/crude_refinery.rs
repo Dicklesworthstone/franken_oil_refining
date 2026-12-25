@@ -1,5 +1,5 @@
-//! A refinery that starts from crude: Leona through the crude tower, the vacuum tower, a catalytic cracker and a coker, and what the crude tower makes of it
-//! through the units of `published_refinery.rs` (RC-33.51, RC-33.54, RC-33.57, RC-33.60).
+//! A refinery that starts from crude: Leona through the crude tower, the vacuum tower, a catalytic cracker, a coker and a gas plant, and what the crude
+//! tower makes of it through the units of `published_refinery.rs` (RC-33.51, RC-33.54, RC-33.57, RC-33.60, RC-33.68).
 //!
 //! ```text
 //!                 ┌─► gas ──────┐
@@ -9,8 +9,11 @@
 //!                 ├─► kerosene
 //!                 ├─► light diesel, diesel, gas oil ─► hydrotreater and all behind it ─► clean diesel
 //!                 └─► residue, steam ─► vacuum tower ─► light and heavy vacuum gas oil
-//!                                             │              └─► with air and steam ─► cracker ─► gas, gasoline, cycle oils, flue gas
-//!                                             └─► vacuum residue ─► coker ─► coke, gas, naphtha, gas oil
+//!                                             │              └─► with air and steam ─► cracker ─► flue gas
+//!                                             │                                           └─► gas, gasoline, cycle oils ─┐
+//!                                             └─► vacuum residue ─► coker ─► coke, naphtha, gas oil                      │
+//!                                                                     └─► gas ─► gas plant ◄─────────────────────────────┘
+//!                                                                                   └─► dry gas, LPG, gasoline, cycle oils
 //! ```
 //!
 //! `published_refinery.rs` buys the naphtha and the diesel that two plants printed, and its units are held against those plants. Here the same units get what
@@ -33,15 +36,19 @@
 //! - **The cracker** stands at the middle of 35 dated runs of the one in Burgas (Stratiev and others 2023): preheat, riser, flue gas, gas and the gasoline's
 //!   part of the liquids. How much coke it burns on Leona's oils follows from its own heat: `forl_flowsheet::cracker`. Its air leaves as much oxygen as in
 //!   another plant's flue gas, 2.8%, and steam and air come as hot as there (Pashikanti 2011).
+//! - **The gas plant** has the towers of a refinery in China whose products FORL was held against (Sun and others 2023), and its oils boil like those of an
+//!   American cracker (Pashikanti 2011): `gas_plant/mod.rs`.
 //! - **The preheat train** warms the crude with what leaves both towers: `preheat/mod.rs`. It works inside the towers' heat, so the books of the network know
 //!   nothing of it: they take in every product at 38 °C. The network's `heat_mw` of a tower is the same with and without it.
-//! - The furnaces of both towers are no units of the network: `crude_state` gives them their fuel. The ejectors are not here, nor any unit for what the
-//!   coker and the cracker make.
+//! - The furnaces of both towers are no units of the network: `crude_state` gives them their fuel. The ejectors are not here, nor any unit for the
+//!   coker's liquids. The dry gas and the LPG keep their hydrogen sulfide, because no amine unit stands behind the gas plant.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
 #[path = "../../forl-unitops/tests/crude/mod.rs"]
 pub mod crude;
+#[path = "gas_plant/mod.rs"]
+pub mod gas_plant;
 #[path = "../tests/leona/mod.rs"]
 pub mod leona;
 #[path = "preheat/mod.rs"]
@@ -61,6 +68,7 @@ use forl_flowsheet::cracker::regenerator::OXYGEN_IN_AIR;
 use forl_flowsheet::crude_tower::{CrudeOperation, CrudeRun, CrudeTowerKernel, Known};
 use forl_flowsheet::drum::Drum;
 use forl_flowsheet::drum::kernel::DrumKernel;
+use forl_flowsheet::gas_plant::kernel::{GasPlantKernel, GasPlantRun};
 use forl_flowsheet::light_column::kernel::{ColumnKernel, Cut, Duty, Feed};
 use forl_flowsheet::light_column::{Efficiency, Trays};
 use forl_flowsheet::network::caloric::CaloricPhase;
@@ -72,6 +80,7 @@ use forl_flowsheet::network::{
     ComponentIx, FlowEnthalpyPort, MapError, Mixer, ProcessStream, StreamInventory,
 };
 use forl_flowsheet::oils::{Books, Oils};
+use forl_flowsheet::staged::Settled;
 use forl_flowsheet::{FlowsheetResult, Port, RunError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_thermo_bridge::records::{
@@ -97,7 +106,7 @@ pub const ZERO_K: f64 = 273.15;
 const CRACKER_RUNS: &str = include_str!("../../../tests/fixtures/plant/cracker_runs.tsv");
 
 /// As in `published_refinery.rs`: outlet, inlet, and whether the solver guesses it. The last two lead into the loops.
-pub const LINKS: [(&str, usize, &str, usize, bool); 13] = [
+pub const LINKS: [(&str, usize, &str, usize, bool); 17] = [
     ("TOWER", 0, "OVERHEAD", 0, false),
     ("TOWER", 1, "OVERHEAD", 1, false),
     ("OVERHEAD", 0, "DEHEXANIZER", 0, false),
@@ -109,6 +118,10 @@ pub const LINKS: [(&str, usize, &str, usize, bool); 13] = [
     ("VACUUM", 2, "GASOILS", 0, false),
     ("VACUUM", 3, "GASOILS", 1, false),
     ("GASOILS", 0, "CRACKER", 0, false),
+    ("CRACKER", 0, "GASPLANT", 0, false),
+    ("COKER", 1, "GASPLANT", 1, false),
+    ("CRACKER", 1, "GASPLANT", 2, false),
+    ("CRACKER", 2, "GASPLANT", 3, false),
     ("DEHEXANIZER", 0, "NAPHTHA", 0, false),
     ("DIESELS", 0, "HYDROTREATER", 0, false),
 ];
@@ -131,12 +144,12 @@ pub const PRODUCTS: [(&str, &str, usize); 17] = [
     ("vacuum naphtha", "VACUUM", 1),
     ("vacuum water", "VACUUM", 5),
     ("coke", "COKER", 0),
-    ("coker gas", "COKER", 1),
     ("coker naphtha", "COKER", 2),
     ("coker gas oil", "COKER", 3),
-    ("cracker gas", "CRACKER", 0),
-    ("cracked gasoline", "CRACKER", 1),
-    ("cycle oils", "CRACKER", 2),
+    ("dry gas", "GASPLANT", 0),
+    ("cracked LPG", "GASPLANT", 1),
+    ("cracked gasoline", "GASPLANT", 2),
+    ("cycle oils", "GASPLANT", 3),
     ("cracker flue gas", "CRACKER", 3),
     ("cracker water", "CRACKER", 4),
     ("metals on the catalyst", "CRACKER", 5),
@@ -592,6 +605,7 @@ pub struct Front<'a> {
     pub vacuum: Published<CrudeTowerKernel<'a>>,
     pub coker: Published<CokerKernel<'a>>,
     pub cracker: Published<CrackerKernel<'a>>,
+    pub gas_plant: Published<GasPlantKernel<'a>>,
     pub overhead: Published<DrumKernel<'a>>,
     pub dehexanizer: Published<ColumnKernel<'a>>,
     diesels: Mixes,
@@ -634,6 +648,7 @@ impl<'a> Front<'a> {
             vacuum: MapError::new(vacuum, model),
             coker: MapError::new(coker, model),
             cracker: MapError::new(cracker, model),
+            gas_plant: MapError::new(gas_plant::kernel(basis).unwrap(), model),
             overhead: MapError::new(drum.unwrap(), model),
             dehexanizer: MapError::new(column.unwrap(), model),
             diesels: mixer("diesels:l0", 3),
@@ -648,6 +663,7 @@ impl<'a> Front<'a> {
             (id("COKER"), &self.coker as _),
             (id("GASOILS"), &self.gas_oils as _),
             (id("CRACKER"), &self.cracker as _),
+            (id("GASPLANT"), &self.gas_plant as _),
             (id("OVERHEAD"), &self.overhead as _),
             (id("DEHEXANIZER"), &self.dehexanizer as _),
             (id("DIESELS"), &self.diesels as _),
@@ -718,7 +734,7 @@ fn site(basis: &Basis, naphtha: &ProcessStream, oil: &ProcessStream, m3_h: f64) 
 /// The whole refinery in one hour.
 pub struct Whole<'a> {
     pub front: Front<'a>,
-    /// Both towers, coker, cracker, drum, dehexanizer and mixers.
+    /// Both towers, coker, cracker, gas plant, drum, dehexanizer and mixers.
     pub first: FlowsheetResult,
     /// The two towers once more, with what their stages and products hold.
     pub tower: CrudeRun,
@@ -900,6 +916,7 @@ pub fn report(basis: &Basis, whole: &Whole<'_>) -> Vec<refinery::Line> {
     lines.push(vacuum_line(basis, whole));
     lines.push(coker_line(basis, whole));
     lines.push(cracker_line(basis, whole));
+    lines.push(gas_plant_line(basis, whole));
     let start = Instant::now();
     let inlets = whole.inlets("OVERHEAD");
     let drum = whole.front.overhead.inner();
@@ -1167,6 +1184,85 @@ fn cracker_line(basis: &Basis, whole: &Whole<'_>) -> refinery::Line {
             ("heat_mw", run.output.heat_into_unit_j as f64 / 3600.0 / 1e6),
         ],
         seconds: 0.0,
+    }
+}
+
+/// The gas plant once more, with what its towers hold.
+pub fn parted(basis: &Basis, whole: &Whole<'_>) -> GasPlantRun {
+    let kernel = whole.front.gas_plant.inner();
+    let inlets = whole.inlets("GASPLANT");
+    let run = kernel.evaluate_with_report(&basis.layout, &inlets, &[]);
+    run.unwrap()
+}
+
+fn gas_plant_line(basis: &Basis, whole: &Whole<'_>) -> refinery::Line {
+    let start = Instant::now();
+    let done = parted(basis, whole);
+    let seconds = start.elapsed().as_secs_f64();
+    let (run, kernel) = (&done.run, whole.front.gas_plant.inner());
+    let [dry, lpg, gasoline, _] = &done.output.outlets[..] else {
+        unreachable!("a gas plant has four outlets");
+    };
+    let megawatts = |joules: f64| joules / 3600.0 / 1e6;
+    let ends = |tower: &Settled| [0, tower.kelvin.len() - 1].map(|i| tower.kelvin[i] - ZERO_K);
+    let [absorber, reabsorber, desorber, stabilizer] =
+        [&run.absorber, &done.washed, &run.desorber, &run.stabilizer].map(ends);
+    let last = |tower: &Settled| tower.given_w[tower.given_w.len() - 1];
+    let weighs = |moles: &[f64]| -> f64 {
+        let each = moles.iter().zip(kernel.oils().kg_mol());
+        each.map(|(n, kg)| n * kg).sum::<f64>() / 1e3
+    };
+    // Of three and of four carbon atoms, and what of them leaves with the LPG.
+    let paraffin = |n| lump(Lump::Paraffin(n));
+    let light = [paraffin(3), behind(OILS_BEHIND)];
+    let four = [2, 3, 4, 5].map(|n| behind(OILS_BEHIND + n));
+    let heavy = [&[paraffin(4)][..], &four[..]].concat();
+    let kept = |of: &[ComponentIx]| {
+        let [up, down, out] =
+            [dry, lpg, gasoline].map(|s| of.iter().map(|ix| kmol(s, *ix)).sum::<f64>());
+        100.0 * down / (up + down + out)
+    };
+    let sulfide = |stream| kmol(stream, H2S) * (32.06 + 2.0 * 1.008);
+    let oil_in = |stream: &ProcessStream| {
+        let masses = stream
+            .inventory
+            .cut_masses_fg(&basis.layout, &basis.weights);
+        masses.unwrap()[&behind(3)] as f64 / 1e21
+    };
+    refinery::Line {
+        unit: "GASPLANT",
+        model: "the gas plant of docs/twin.md in the network's components",
+        level: 1,
+        values: vec![
+            ("dry_gas_t_h", tonnes(basis, dry)),
+            ("lpg_t_h", tonnes(basis, lpg)),
+            ("gasoline_t_h", tonnes(basis, gasoline)),
+            ("gasoline_in_the_dry_gas_t_h", oil_in(dry)),
+            ("c3_kept_in_the_lpg_percent", kept(&light)),
+            ("c4_kept_in_the_lpg_percent", kept(&heavy)),
+            ("dry_gas_hydrogen_sulfide_kg_h", sulfide(dry)),
+            ("lpg_hydrogen_sulfide_kg_h", sulfide(lpg)),
+            ("gasoline_that_goes_round_t_h", weighs(&run.returns_mol_s)),
+            ("oil_that_washes_t_h", weighs(&done.oil_mol)),
+            ("reflux_kg_kg", run.stabilizer.open[0]),
+            ("absorber_top_c", absorber[0]),
+            ("absorber_bottom_c", absorber[1]),
+            ("reabsorber_top_c", reabsorber[0]),
+            ("reabsorber_bottom_c", reabsorber[1]),
+            ("desorber_top_c", desorber[0]),
+            ("desorber_bottom_c", desorber[1]),
+            ("stabilizer_top_c", stabilizer[0]),
+            ("stabilizer_bottom_c", stabilizer[1]),
+            ("desorber_reboiler_mw", megawatts(last(&run.desorber))),
+            ("stabilizer_reboiler_mw", megawatts(last(&run.stabilizer))),
+            ("condenser_mw", megawatts(-run.stabilizer.given_w[0])),
+            (
+                "side_coolers_mw",
+                megawatts(run.absorber.cooled_w.iter().sum()),
+            ),
+            ("heat_mw", megawatts(done.output.heat_into_unit_j as f64)),
+        ],
+        seconds,
     }
 }
 

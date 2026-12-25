@@ -6,10 +6,15 @@
 //! **Heat.** The network prices a component by its own record, with its heat of formation, and the equation knows only the way from the ideal gas at 25 °C.
 //! So [`Books`] give a stream the record's heat as a vapor at one temperature, the datum, and from there on the equation's. A drum and a reactor then speak
 //! of the same heats of formation, and a datum between the limits of all records serves streams that are colder than any of them.
+//!
+//! **Oils (RC-33.68).** Of an oil the network knows only the elements. [`Oils::with_oils`] lets the cuts of its boiling curve stand for it. A unit may part
+//! them, and each stream then gets the oil's elements by weight: what the cuts differ in is lost between two units. At the datum an oil is a liquid.
 
-use crate::staged::ColumnError;
+use crate::coker::kernel::grams;
+use crate::staged::{ColumnError, dot};
 use forl_unitops::network::caloric::{CaloricPackage, CaloricPhase};
-use forl_unitops::network::hydrocarbons::Hydrocarbons;
+use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side};
+use forl_unitops::network::petroleum::Cut;
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, EnergyCard,
@@ -21,6 +26,13 @@ use std::ops::Range;
 /// Micromoles in a mole.
 pub(crate) const UMOL: f64 = 1e6; // numbers: exact
 
+/// Where a liquid oil's heat hands over from the network's record to the equation, beside the datum's temperature. A liquid hardly feels it.
+/// numbers: exact
+const DATUM_PA: f64 = 1e5;
+
+/// An oil of the network: its component, its cuts, and each cut's part of its weight.
+pub type Oil = (ComponentIx, Vec<Cut>, Vec<f64>);
+
 /// The substances that stand for the network's components.
 #[derive(Clone, Debug)]
 pub struct Oils {
@@ -29,6 +41,10 @@ pub struct Oils {
     of: Vec<(ComponentIx, Range<usize>)>,
     /// Each substance's share among the molecules of its component.
     shares: Vec<f64>,
+    /// From here on the substances are cuts of oils.
+    cuts_from: usize,
+    /// Grams in a mole of each element that an oil holds. All zero where no oil is known.
+    grams: [f64; 7],
 }
 
 impl Oils {
@@ -38,7 +54,14 @@ impl Oils {
         parts: &[(ComponentIx, Vec<(&str, f64)>)],
     ) -> Result<Self, ModelError> {
         let names: Vec<&str> = parts.iter().flat_map(|p| p.1.iter().map(|s| s.0)).collect();
-        let substances = Hydrocarbons::new(&names)?;
+        Self::standing(layout, parts, Hydrocarbons::new(&names)?)
+    }
+
+    fn standing(
+        layout: &ComponentLayout,
+        parts: &[(ComponentIx, Vec<(&str, f64)>)],
+        substances: Hydrocarbons,
+    ) -> Result<Self, ModelError> {
         let formulas: Vec<_> = substances.atoms().collect();
         let mut of: Vec<(ComponentIx, Range<usize>)> = Vec::new();
         let mut shares = Vec::new();
@@ -68,10 +91,42 @@ impl Oils {
             of.push((*component, here));
         }
         Ok(Self {
+            cuts_from: shares.len(),
             substances,
             of,
             shares,
+            grams: [0.0; 7],
         })
+    }
+
+    /// The same with gases and olefins among the substances, and with oils behind them.
+    pub fn with_oils(
+        layout: &ComponentLayout,
+        weights: &AtomicWeights,
+        parts: &[(ComponentIx, Vec<(&str, f64)>)],
+        oils: &[Oil],
+    ) -> Result<Self, ModelError> {
+        let names: Vec<&str> = parts.iter().flat_map(|p| p.1.iter().map(|s| s.0)).collect();
+        let cuts: Vec<Cut> = oils.iter().flat_map(|oil| oil.1.clone()).collect();
+        let mut all = Self::standing(layout, parts, Hydrocarbons::with_cuts(&names, &cuts)?)?;
+        for (component, cuts, mass) in oils {
+            let here = all.shares.len()..all.shares.len() + cuts.len();
+            let positive = mass.iter().all(|part| part.is_finite() && *part > 0.0);
+            let known = all.of.iter().any(|known| known.0 == *component);
+            if cuts.is_empty() || cuts.len() != mass.len() || !positive || known {
+                return Err(ModelError::InvalidOperation);
+            }
+            let slot = layout.slots().iter().find(|slot| slot.0 == *component);
+            if !matches!(slot, Some((_, ComponentKind::Pseudocomponent { .. }))) {
+                return Err(ModelError::UncharacterizedComponent(*component));
+            }
+            let moles: Vec<f64> = mass.iter().zip(cuts).map(|(m, c)| m / c.kg_mol).collect();
+            let sum: f64 = moles.iter().sum();
+            all.shares.extend(moles.iter().map(|n| n / sum));
+            all.of.push((*component, here));
+        }
+        all.grams = grams(weights)?;
+        Ok(all)
     }
 
     pub fn substances(&self) -> &Hydrocarbons {
@@ -93,6 +148,21 @@ impl Oils {
             match (self.of.iter().find(|known| known.0 == ix), amount) {
                 (Some((_, here)), &MaterialAmount::Species { umol, carry_nmol }) => {
                     let mol = (umol as f64 + f64::from(carry_nmol) / 1e3) / UMOL; // numbers: exact
+                    for i in here.clone() {
+                        moles[i] = mol * self.shares[i];
+                    }
+                }
+                (
+                    Some((_, here)),
+                    MaterialAmount::Attributed {
+                        bulk_umol,
+                        ash_ug: 0,
+                    },
+                ) => {
+                    let grams = bulk_umol.iter().zip(self.grams).map(|(n, g)| *n as f64 * g);
+                    let kg = grams.sum::<f64>() / UMOL / 1e3; // numbers: exact
+                    let kg_mol = &self.substances.kg_mol()[here.clone()];
+                    let mol = kg / dot(&self.shares[here.clone()], kg_mol);
                     for i in here.clone() {
                         moles[i] = mol * self.shares[i];
                     }
@@ -140,6 +210,10 @@ impl<'a> Books<'a> {
         &self.oils
     }
 
+    pub(crate) fn datum_k(&self) -> f64 {
+        self.datum_k
+    }
+
     /// A unit's card with everything in it that these books and the unit's own numbers decide.
     pub(crate) fn bind(
         &self,
@@ -177,17 +251,40 @@ impl<'a> Books<'a> {
         inventory: &StreamInventory,
         moles: &[f64],
     ) -> Result<[f64; 2], ModelError> {
-        let (weights, vapor) = (self.weights, CaloricPhase::Vapor);
+        let (oils, weights) = (&self.oils, self.weights);
+        let substances = &oils.substances;
+        let is_oil = |ix| {
+            let mut found = oils.of.iter().filter(|known| known.0 == ix);
+            found.any(|(_, here)| here.start >= oils.cuts_from)
+        };
         // The records do not ask for the pressure, as long as it lies within their limits.
-        let found = self
-            .caloric
-            .evaluate(layout, inventory, weights, self.datum_k, 1e5, vapor)?;
-        let all: f64 = moles.iter().sum();
-        let ideal = if all > 0.0 {
-            all * self.oils.substances.ideal_j_mol(self.datum_k, moles)?
+        let phase = |ix: Option<ComponentIx>| match ix {
+            Some(ix) if is_oil(ix) => CaloricPhase::Liquid,
+            _ => CaloricPhase::Vapor,
+        };
+        let caloric = self.caloric;
+        let found =
+            caloric.evaluate_mixed(layout, inventory, weights, self.datum_k, DATUM_PA, phase)?;
+        let mut gases = moles.to_vec();
+        gases[oils.cuts_from..].fill(0.0);
+        let all: f64 = gases.iter().sum();
+        let mut ideal = if all > 0.0 {
+            all * substances.ideal_j_mol(self.datum_k, &gases)?
         } else {
             0.0
         };
+        // An oil's weight decides, not which of its cuts are here: so the heats of parted streams add up.
+        for (_, here) in oils.of.iter().filter(|(_, r)| r.start >= oils.cuts_from) {
+            let kg_mol = &substances.kg_mol()[here.clone()];
+            let kg = dot(&moles[here.clone()], kg_mol);
+            if kg > 0.0 {
+                let shares = &oils.shares[here.clone()];
+                let mut whole = vec![0.0; moles.len()];
+                whole[here.clone()].copy_from_slice(shares);
+                let liquid = substances.phase(self.datum_k, DATUM_PA, &whole, Side::Liquid)?;
+                ideal += kg * liquid.j_mol / dot(shares, kg_mol);
+            }
+        }
         Ok([ideal, found.unrounded_j])
     }
 

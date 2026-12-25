@@ -542,10 +542,10 @@ The kernel runs the column until its products are the ones that were asked for w
 - **How it is solved.** Unknown are each row's temperature and vapor. Near a state the equation of state is as good as straight lines (`Hydrocarbons::stage`). With them Newton's method finds all rows at once, and then the equation is asked again, until nothing moves. So the end is the equation's own.
 - **A solution whose flows run backwards is refused.** The balances close with negative flows as well.
 
-`src/gas_plant.rs` joins a drum, an absorber, a desorber and a stabilizer into `Plant`, and `reabsorb` is a second absorber behind them. The caller gives feeds, pressures, stages and what each product may still hold. The plant finds the gasoline that goes round, the reflux and the heat of both reboilers. It repeats itself until no flow moves by more than 1 part in 10^9 of what comes in, with Anderson's mixing (`src/mixing.rs`; Journal of the ACM 12, 547, 1965) near the end.
+`src/gas_plant.rs` joins a drum, an absorber, a desorber and a stabilizer into `Plant`, and `reabsorb` is a second absorber behind them. The caller gives feeds, pressures, stages and what each product may still hold. The plant finds the gasoline that goes round, the reflux and the heat of both reboilers. It repeats itself until no flow of a substance moves by more than 1 part in 10^10 of what comes in of that substance, with Anderson's mixing (`src/mixing.rs`; Journal of the ACM 12, 547, 1965) near the end.
 
 - **It failed at its plant.** Told the feeds and limits of a refinery in China, it missed eight temperatures by 24.0 K where 5 were allowed, and a rival without a column missed them by 14.2. The four products came within 1.50 t/h of 153.7 (3.07 allowed). `docs/twin.md` has the table, and what the paper prints twice and differently.
-- **Not covered:** water, the compressor, amine units, side draws, trays that flood or weep, stages short of equilibrium in the gas plant, and heat lost through the shell. No network runs it yet.
+- **Not covered:** water, the compressor, amine units, side draws, trays that flood or weep, stages short of equilibrium in the gas plant, and heat lost through the shell.
 
 | Refusal | Code | When |
 |---|---|---|
@@ -559,6 +559,28 @@ The kernel runs the column until its products are the ones that were asked for w
 
     cargo test --locked -p forl-flowsheet --test gas_plant -- --nocapture
     scripts/e2e/rc_33_gas_plant.sh OUT
+
+## The gas plant as a unit of a network (RC-33.68)
+
+`src/gas_plant/kernel.rs` puts that plant and the second absorber behind it into a network. `GasPlantKernel` takes any number of gases, then the raw gasoline, then the oil that washes the gas, and gives dry gas, LPG, gasoline and wash oil. The refinery from crude runs it behind its cracker and its coker (`examples/crude_refinery.rs`).
+
+- **Oils without molecules.** The network knows of a cracker's liquids only elements and weight. `Oils::with_oils` lets the cuts of a boiling curve stand for such an oil inside the unit, by weight. What leaves in any product carries the oil's own elements in the oil's own proportions, so a light cut and a heavy one of the same oil look alike outside.
+- **The wash oil comes back clean.** What it has taken up is handed back whole and joins the gas in front of the drum. The main fractionator that would do this is not calculated. The unit's heat holds what it would need.
+- **The books.** Every component leaves in whole micromoles as it came, and heat in whole joules. Each component is divided in the proportions that the towers found. Where these leave a component more than 1 part in 10^8 of all molecules short or over, the unit refuses.
+- **Heat and work come as one number**, as in the drum: both reboilers, the condenser, the side coolers, and the compressor in front of the drum with its coolers.
+
+| Refusal (`ModelError`) | Code | When |
+|---|---|---|
+| `InvalidOperation` | 902 | An oil on another inlet than its own, or a duty that no plant can have, such as a second absorber of one stage |
+| `UncharacterizedComponent` | 106 | A gas or an oil that the unit was not told about |
+| `OutsideRange` | 106 | The gas asks for more wash oil than comes |
+| `NoConvergence` | 107 | The proportions of a component do not add up to what came |
+| the plant's own | 106, 107 | As above |
+
+`tests/gas_plant_unit.rs` holds the limits of the products, every molecule and joule, and three hours in one, and compares every stage with `scripts/plant/gas_plant_unit_reference.py`, which starts from the unit's four feeds and shares no code with FORL.
+
+    cargo test --locked -p forl-flowsheet --test gas_plant_unit -- --nocapture
+    scripts/e2e/rc_33_gas_plant_unit.sh OUT
 
 ## A drum, and the gas that goes round (RC-33.45)
 
@@ -1674,7 +1696,7 @@ families = [
   { name = "exhaust-boiler", paths = ["src/exhaust_boiler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "light-column", paths = ["src/light_column.rs", "src/light_column/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "staged", paths = ["src/staged.rs", "src/mixing.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
-  { name = "gas-plant", paths = ["src/gas_plant.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "gas-plant", paths = ["src/gas_plant.rs", "src/gas_plant/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "oils", paths = ["src/oils.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "drum", paths = ["src/drum.rs", "src/drum/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "gas-turbine", paths = ["src/gas_turbine.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

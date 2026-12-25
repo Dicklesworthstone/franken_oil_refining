@@ -11,13 +11,16 @@
 //!
 //! Water, the compressor, the sulfur that amines take out, and trays that flood are not in here. Stages are ideal.
 
+pub mod kernel;
+
 use crate::mixing::Mixing;
-use crate::staged::{Cold, Column, ColumnError, Feed, Limit, Open, Settled, Start};
+use crate::staged::{Cold, Column, ColumnError, Feed, Limit, Open, Settled, Start, dot};
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, Split};
 
-/// The loop ends when no substance's flow changes by more than this part of all that comes in.
+/// The loop ends when no flow of a substance changes by more than this part of what comes in of that substance. Measured against all that comes in, a rare
+/// one would still be on its way.
 /// numbers: solver
-const REPEATS: f64 = 1e-9;
+const REPEATS: f64 = 1e-10;
 /// How far a tower settles on the way.
 /// numbers: solver
 const SETTLED: f64 = 1e-9;
@@ -92,6 +95,41 @@ pub struct Plant<'a> {
     pub stabilizer: Stabilizer,
 }
 
+/// The second absorber, whose oil goes back to the cracker's main fractionator. That tower is not calculated: whatever the oil took out of the gas leaves
+/// there overhead and comes back with the raw gas, and nothing of the oil comes with it.
+#[derive(Clone, Debug)]
+pub struct Wash<'a> {
+    /// The plant's substances, and behind them the oil's cuts.
+    pub oils: &'a Hydrocarbons,
+    /// Moles of each of them for each kilogram of gas that comes to be washed.
+    pub oil_mol_kg: &'a [f64],
+    pub oil_k: f64,
+    pub stages: usize,
+    pub pascal: f64,
+}
+
+impl Wash<'_> {
+    fn run(
+        &self,
+        gas: &[f64],
+        gas_state: [f64; 2],
+        last: Option<&Settled>,
+    ) -> Result<Settled, ColumnError> {
+        let kg = dot(gas, self.oils.kg_mol());
+        let oil: Vec<f64> = self.oil_mol_kg.iter().map(|n| n * kg).collect();
+        let mut wide = gas.to_vec();
+        wide.resize(oil.len(), 0.0);
+        let states = [gas_state, [self.oil_k, self.pascal]];
+        reabsorb_from(
+            last,
+            self.oils,
+            [&wide, &oil],
+            states,
+            &vec![self.pascal; self.stages],
+        )
+    }
+}
+
 /// A gas plant in which nothing changes any more.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Run {
@@ -114,6 +152,8 @@ pub struct Run {
 
 /// Which substances a limit means: methane to ethylene, those with three and four carbon atoms, and all that boil above them.
 struct Kinds {
+    /// Of all substances.
+    many: usize,
     light: Vec<usize>,
     middle: Vec<usize>,
     heavy: Vec<usize>,
@@ -122,6 +162,7 @@ struct Kinds {
 impl Kinds {
     fn of(oils: &Hydrocarbons) -> Self {
         let mut kinds = Self {
+            many: oils.kg_mol().len(),
             light: vec![],
             middle: vec![],
             heavy: vec![],
@@ -217,9 +258,11 @@ impl Plant<'_> {
     ) -> Result<Round, ColumnError> {
         let many = self.gas_mol_s.len();
         let (bottoms, rest) = returned.split_at(many);
-        let (desorbed, back) = rest.split_at(many);
+        let (desorbed, rest) = rest.split_at(many);
+        let (back, washed) = rest.split_at(many);
         let meets = self.gas_mol_s.iter().zip(bottoms).zip(desorbed);
-        let meets: Vec<f64> = meets.map(|((a, b), c)| a + b + c).collect();
+        let mut meets: Vec<f64> = meets.map(|((a, b), c)| a + b + c).collect();
+        meets.iter_mut().zip(washed).for_each(|(n, d)| *n += d);
         let drum = self.oils.split(self.drum_k, self.drum_pa, &meets)?;
         let all = sum(&meets);
         let (vapor, liquid) = (drum.vapor * all, (1.0 - drum.vapor) * all);
@@ -344,6 +387,16 @@ impl Plant<'_> {
 
     /// Goes round until the plant repeats itself.
     pub fn run(&self) -> Result<Run, ColumnError> {
+        Ok(self.turn(None)?.0)
+    }
+
+    /// The same with a second absorber, whose oil hands back what it took.
+    pub fn run_washed(&self, wash: &Wash) -> Result<(Run, Settled), ColumnError> {
+        let (run, washed) = self.turn(Some(wash))?;
+        Ok((run, washed.ok_or(ColumnError::NotSettled)?))
+    }
+
+    fn turn(&self, wash: Option<&Wash>) -> Result<(Run, Option<Settled>), ColumnError> {
         if !self.sound() {
             return Err(ColumnError::InvalidOperation);
         }
@@ -356,20 +409,32 @@ impl Plant<'_> {
             .chain(first(0.3, 0.0))
             .chain(first(0.001, ROUND))
             .collect();
+        if wash.is_some() {
+            from.extend(first(0.0, 0.0));
+        }
         let all = sum(self.gas_mol_s) + sum(self.gasoline_mol_s);
-        let (mut mixing, mut last) = (Mixing::default(), None);
+        let mut mixing = Mixing::default();
+        let (mut last, mut washed): (Option<Round>, Option<Settled>) = (None, None);
         for rounds in 1..=ROUNDS {
             let round = self.part(&from, last.as_ref(), &kinds)?;
+            if let Some(wash) = wash {
+                let gas = &round.absorber;
+                let state = [gas.kelvin[0], self.absorber.pascal];
+                washed = Some(wash.run(&gas.vapor[0], state, washed.as_ref())?);
+            }
+            let taken = washed.iter().flat_map(|w| &w.bottoms()[..kinds.many]);
             let finished = round.stabilizer.bottoms();
             let returns = scaled(finished, round.returns);
             let bottoms = round.absorber.bottoms().iter();
             let to = bottoms.chain(&round.desorber.vapor[0]).chain(&returns);
+            let to = to.chain(taken);
             let to: Vec<f64> = to.map(|n| n + TRACE).collect();
             let moves = to.iter().zip(&from).map(|(to, from)| (to - from).abs());
-            let change = moves.fold(0.0, f64::max) / all;
-            if change < REPEATS {
+            let change = moves.clone().fold(0.0, f64::max) / all;
+            let allowed = come.clone().map(|(a, b)| REPEATS * (a + b) + TRACE);
+            if moves.zip(allowed.cycle()).all(|(moved, most)| moved < most) {
                 let gasoline = finished.iter().zip(&returns).map(|(n, back)| n - back);
-                return Ok(Run {
+                let run = Run {
                     gas: round.absorber.vapor[0].clone(),
                     lpg: round.stabilizer.drawn(),
                     gasoline: gasoline.collect(),
@@ -381,7 +446,8 @@ impl Plant<'_> {
                     feed_k: round.feed_k,
                     stabilizer: round.stabilizer,
                     rounds,
-                });
+                };
+                return Ok((run, washed));
             }
             if !change.is_finite() {
                 break;
@@ -406,6 +472,16 @@ impl Plant<'_> {
 /// The absorber's gas, washed once more with a heavier oil. `oils` hold the substances of both. Gas and oil come in their own state, temperature in K and
 /// pressure in Pa, and `pascal` has one pressure for each stage.
 pub fn reabsorb(
+    oils: &Hydrocarbons,
+    flows: [&[f64]; 2],
+    states: [[f64; 2]; 2],
+    pascal: &[f64],
+) -> Result<Settled, ColumnError> {
+    reabsorb_from(None, oils, flows, states, pascal)
+}
+
+fn reabsorb_from(
+    last: Option<&Settled>,
     oils: &Hydrocarbons,
     [gas, oil]: [&[f64]; 2],
     [gas_state, oil_state]: [[f64; 2]; 2],
@@ -439,5 +515,5 @@ pub fn reabsorb(
         open: vec![],
         shares: None,
     };
-    column.run(guess, SETTLED)
+    settle(&column, last, guess)
 }

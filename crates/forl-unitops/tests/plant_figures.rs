@@ -116,6 +116,11 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     let pairs = include_str!("../../../tests/fixtures/plant/interactions.tsv");
     assert_eq!([gases, pairs].map(|table| table.lines().count()), [14, 121]);
     used.insert("thermo-0.6.1");
+    // Hydrocarbons with a measured critical point, which hold the law for an oil's cuts.
+    let points = include_str!("../../../tests/fixtures/plant/critical_points.tsv");
+    assert_eq!(points.lines().count(), 52);
+    // Named for one arrangement, that a coker's gas goes to the cracker's gas plant. No number is taken from it.
+    used.insert("farina-udec");
     // The carbon numbers of 43 solvents, which `carbon_numbers` in forl-flowsheet reads. Each class adds up to its total.
     let solvents = include_str!("../../../tests/fixtures/plant/solvents.tsv");
     let mut names = BTreeSet::new();

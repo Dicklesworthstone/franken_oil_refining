@@ -26,6 +26,7 @@ CASE, ATMOSPHERE, R = "gas-plant/sun-2023", 101325.0, 8.31446261815324
 MOLAR = {"carbon": 12.011, "hydrogen": 1.008, "sulfur": 32.06, "nitrogen": 14.007, "oxygen": 15.999}  # g/mol
 WATER_60F = 999.019  # kg/m³, as crude::cuts::WATER_KG_M3 in FORL
 LB_FT3 = 0.45359237 / 0.028316846592
+HEAT_GRAVITIES = (0.64, 1.0)  # The oils of the Bureau's comparison, its Table 11. FORL gives a cut outside the heat of the nearer end.
 SHARES = (0, 10, 30, 50, 70, 90, 100)  # points of the boiling curves
 TOWERS = ("absorber", "reabsorber", "desorber", "stabilizer")
 PRODUCTS = ("dry_gas", "lpg", "gasoline", "rich_oil")
@@ -157,8 +158,9 @@ class Blend(Mixture):
         with np.errstate(divide="ignore", invalid="ignore"):
             named = super().gas_enthalpy(t)
         f = (t - ZERO) * 1.8 + 32
+        within = [min(max(s, HEAT_GRAVITIES[0]), HEAT_GRAVITIES[1]) for *_, s in self.cuts]
         vapor = [2326 * kg * ((0.388 * (f - 32) + 0.000225 * (f * f - 1024)) / math.sqrt(s) + (110.9 - 0.09 * f) / s)
-                 for (_, _, s), kg in zip(self.cuts, self.kg_mol[self.named:])]
+                 for s, kg in zip(within, self.kg_mol[self.named:])]
         return np.concatenate([named, np.array(vapor).T], axis=1) if vapor else named
 
     def joules(self, kelvin, pascal, moles):
@@ -246,9 +248,12 @@ class Plant:
         self.rate = a.w[0] * self.oil.sum()
         return np.concatenate([a.l[-1], d.v[0], b.x[-1] * self.rate])
 
+    def guess(self):
+        return np.concatenate([1.7 * self.oil + 0.4 * self.gas, 0.3 * self.gas, 0.6 * self.oil + 1e-3 * self.gas])
+
     def run(self):
         """Plain rounds while the flows are far off, then Anderson's mixing. After it, the reabsorber."""
-        z = np.concatenate([1.7 * self.oil + 0.4 * self.gas, 0.3 * self.gas, 0.6 * self.oil + 1e-3 * self.gas]) + 1e-12
+        z = self.guess() + 1e-12
         points, moves = [], []
         for self.rounds in range(1, 121):
             to = self.around(z) + 1e-12
@@ -271,12 +276,15 @@ class Plant:
             raise ArithmeticError("the plant did not settle")
         b = self.stabilizer
         self.out = {"gas": self.absorber.v[0], "lpg": b.drawn, "gasoline": b.l[-1] - b.x[-1] * self.rate}
-        gas = np.append(self.out["gas"], np.zeros(len(self.lean) - len(self.gas)))
+        self.wash()
+        return self
+
+    def wash(self):
+        gas = np.append(self.absorber.v[0], np.zeros(len(self.lean) - len(self.gas)))
         n, p, k = self.stages["reabsorber"], self.pascal["reabsorber"], self.kelvin["lean"]
         none = np.zeros(len(gas))
         feeds = [(0, none, self.lean, self.wide.joules(k, p, self.lean)), (n - 1, gas, none, self.wide.joules(self.absorber.t[0], self.pascal["absorber"], gas))]
-        self.reabsorber = Tower(self.wide, np.full(n, p), feeds).run(np.full(n, k + 5), np.linspace(0.8, 1.0, n) * gas.sum(), within=1e-9)
-        return self
+        self.reabsorber = self.settle("reabsorber", Tower(self.wide, np.full(n, p), feeds), np.full(n, k + 5), np.linspace(0.8, 1.0, n) * gas.sum())
 
     def numbers(self):
         """Eight temperatures in °C, four products in t/h, and what is told beside them."""

@@ -64,7 +64,7 @@ Three rules go with the levels:
 | Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
 | Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
 | Refinery from crude | 1 | One crude through both towers, coker, cracker, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both |
-| Gas plant | 1 | A drum, an absorber, a desorber, a stabilizer and a second absorber, every balance on every stage, FrankenSim's equation of state, published constants. Nothing is fitted. A forecast for a plant in China, stamped before the answers were read, misses its eight temperatures by 24.0 K, where 5 were allowed and a rival without any column misses by 14.2. Most of it is the foot of one tower, for which the paper prints 56.3 °C in one table and 120.5 in another. The four products come within 1.5 t/h, where 3.1 were allowed and a sharp cut misses by 1.9 (RC-33.67, below). In a network there is still only a shortcut (Fenske, Underwood, Gilliland) and an absorption factor | This gas plant behind FORL's cracker and coker, and a second plant to judge it. Pashikanti's thesis has the temperatures of one |
+| Gas plant | 1 | A drum, an absorber, a desorber, a stabilizer and a second absorber, every balance on every stage, FrankenSim's equation of state, published constants. Nothing is fitted. A forecast for a plant in China, stamped before the answers were read, misses its eight temperatures by 24.0 K, where 5 were allowed and a rival without any column misses by 14.2. Most of it is the foot of one tower, for which the paper prints 56.3 °C in one table and 120.5 in another. The four products come within 1.5 t/h, where 3.1 were allowed and a sharp cut misses by 1.9 (RC-33.67, below). Since RC-33.68 it stands in FORL's refinery, behind its cracker and its coker | ENAP's refinery at Bío Bío to judge it: a thesis shows what its gas plant takes in and loses on an operating day. A main fractionator that takes the wash oil back |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
@@ -689,9 +689,53 @@ Oils come as narrow cuts of their boiling curve: critical data by Lee and Kesler
 **One solver for every column.** `staged` in `forl-flowsheet` runs any column with feeds on any stage, with or without condenser and reboiler, and with side coolers. It solves the balances of all stages at once by Newton's method, with FrankenSim's equation of state asked again until nothing moves.
 The light columns above run on it too, and the solver that they had until RC-33.66 is gone. Their four judged columns give the same temperatures within 5e-9 K and the same shares within 5e-11, which is as finely as the older rows were written down (`light_column_rows.tsv`).
 
-**What is not there:** water, the compressor, the sulfur that amines take out, trays that flood, stages that fall short of equilibrium. No gas plant stands in FORL's refinery yet: its cracked gas and coker gas still leave as they come.
+**What is not there:** water, the compressor, the sulfur that amines take out, trays that flood, stages that fall short of equilibrium.
 
 `cargo test --locked -p forl-flowsheet --test gas_plant -- --nocapture` prints every number. `scripts/plant/gas_plant_reference.py --check` calculates all of it again without FORL and agrees within 2e-6 K, and `scripts/e2e/rc_33_gas_plant.sh OUT` runs both, looks every figure up in its source and plants faults that the checks must find.
+
+### The gas plant behind FORL's own cracker and coker
+
+FORL's cracker and coker make about 73 t/h of gas, and until RC-33.68 that gas left the refinery as it came. Now the gas plant above stands behind both, and the refinery sells dry gas, LPG and stabilized gasoline.
+**It is the same plant that missed a real one by 24 K, so it stays at level 1.** Nothing here was held against a refinery.
+
+| In FORL's usual hour | |
+|---|---|
+| Dry gas | 21.8 t/h, with 2.0 t/h of gasoline vapor and 1,574 kg/h of hydrogen sulfide |
+| LPG | 50.6 t/h, with 1,739 kg/h of hydrogen sulfide |
+| Gasoline | 97.5 t/h |
+| Propane and propylene, butanes and butenes kept in the LPG | 95.7% and 97.3% |
+| Gasoline that goes round | 85.4 t/h |
+| Cycle oil that washes the gas | 24.6 t/h |
+| Absorber, top and bottom | 45.1 and 47.1 °C |
+| Second absorber | 52.8 and 55.3 °C |
+| Desorber | 51.0 and 114.7 °C |
+| Stabilizer, condenser and bottom | 42.3 and 175.5 °C |
+| Reboilers | 13.0 and 22.6 MW |
+| Condenser and side coolers | 14.4 and 1.4 MW |
+
+- **The towers are borrowed.** Stages, pressures, limits and the oil that washes each kilogram of gas are those of the plant in China. That one takes in 86 t/h of gas, FORL's 73.
+- **The oils are borrowed too.** FORL's cracker says which elements its liquids hold and what they weigh, and not where they boil. So they boil like the gasoline and the light cycle oil of the American cracker that FORL's copies, by that plant's measured curves
+  ([Pashikanti 2011](https://vtechworks.lib.vt.edu/handle/10919/28720), Table 4.1). FORL's cycle oils hold the heavier part as well, which boils higher than that curve.
+- **One change was needed underneath.** FORL's law for narrow cuts of an oil refused what boils below 310 or above 650 K or is denser than water. The gasoline and the cycle oil both go beyond. The range is now 300 to 700 K and gravities of 0.62 to 1.07.
+  Against 51 pure hydrocarbons that boil between 301 and 616 K the law misses the measured critical temperature by 0.9%, the critical pressure by 4.2% and the molar mass by 4.2% (root mean square). Above 616 K nothing measured stands behind it.
+- **What the wash oil takes up comes back.** The cracker's main fractionator would part them, and nobody calculates it here. So the oil is taken to come back clean, and the plant's heat holds what that costs.
+- **The day** has 19.6 to 24.9 t/h of dry gas and 45.7 to 58.8 of LPG, as the cracker's runs change. The desorber's bottom goes from 111 to 121 °C with them. In no hour does the gas need more than 54 in 100 of the cycle oils to be washed.
+- **Beside a real dry gas.** The American plant's holds 1.0 mol% of propylene and 0.3 of propane, FORL's 1.6 and 0.1 in the day's first hour. That plant's numbers were known before, it sweetens its gas, and a quarter of its gas is nitrogen and carbon oxides, which FORL's cracker does not put there. So this is no test.
+
+| Check, with its limit stamped before the day's balances were read | Found | Allowed |
+|---|---|---|
+| Elements and heat of the whole refinery, usual hour and 24 hours | Equal to the count, 0 J | Equal, 0 J |
+| A second calculation in Python from the four feeds, 281 numbers: temperatures | 5e-07 K | 0.01 K |
+| The same: flows, substances and heats | 2e-07 | 1e-4 |
+| Mass and heat of every tray, stage, drum and cooler of a day, 8,736 balances | 4e-12 | 1e-9 |
+| Every number of the older day file | The same digits | The same digits |
+| Time for the 24 hours, beside the program without the gas plant | 1.04 times | 1.25 times |
+
+- **Two of these failed at first.** In the first day's file the drum lost 5 parts in 10^9 where 1 was allowed. The plant's loop stopped as soon as no flow moved by more than 1 part in 10^9 of all that comes in, and many small remainders add up. It now measures each substance
+  against what comes of that substance, and stops at 1 part in 10^10. And the second calculation missed one temperature by 0.063 K: it did not know that FORL gives a cut denser than water the heat of one as dense as water, because the oils behind that law end there.
+  The rule was stamped at 05:47:32 UTC on 2026-12-25. The first day had been checked before that, and all that had been read of it was that not every check passed. Which ones failed, and the second calculation's miss, were seen after the stamp.
+
+`crates/forl-flowsheet/examples/gas_plant/mod.rs` holds the settings. `cargo test --locked -p forl-flowsheet --test gas_plant_unit -- --nocapture` prints every number, and `scripts/e2e/rc_33_gas_plant_unit.sh OUT` compares them with the second calculation, checks a day and plants faults that the checks must find.
 
 ### How dense is each cut of a crude?
 
@@ -1753,12 +1797,13 @@ level.
 ### A refinery that starts from crude
 
 The refinery above buys its naphtha and its diesel, as two plants printed them. `crates/forl-flowsheet/examples/crude_refinery.rs` buys crude (RC-33.51). Leona goes through the tower of
-"A real crude in the network's components", and what the tower makes of it goes through the same units. Seven units are new in front:
+"A real crude in the network's components", and what the tower makes of it goes through the same units. Eight units are new in front:
 
 - **The tower** at the plant's cut points.
 - **The vacuum tower** behind it, since RC-33.54, as in "The vacuum tower behind it".
 - **A delayed coker** for the vacuum residue, since RC-33.57, as in "A coker behind Leona's vacuum residue, and the hydrogen in its liquids".
 - **A catalytic cracker** for both vacuum gas oils, since RC-33.60, as in "A cracker behind Leona's vacuum gas oils, whose coke follows from its own heat".
+- **A gas plant** for what the cracker and the coker make of gas, and for the cracked gasoline, since RC-33.68, as in "The gas plant behind FORL's own cracker and coker".
 - **A drum** at the pressure of the tower's top and 38 °C. It joins the tower's gas and naphtha again. All of it condenses. The assay names nothing lighter than butane, so there is no
   gas to keep.
 - **A dehexanizer** with the trays, pressures and reflux ratio of the one in Porvoo. It leaves as much pentane in the reformer's feed as that unit's own plant had, 0.96%.
@@ -1771,12 +1816,12 @@ The refinery above buys its naphtha and its diesel, as two plants printed them. 
 | Light and heavy reformate | 18.3 and 22.6 | Second column |
 | Kerosene | 47.1 | Straight from the tower |
 | Diesel | 109.6 | Sulfur down from 7,330 to 1,861 ppm |
-| Cracked gas | 55.2 | From 220.7 t/h of vacuum gas oils. With 2.6 wt% of sulfur. No gas plant or amine unit takes it yet |
-| Cracked gasoline | 97.3 | 0.17 wt% of sulfur |
+| Dry gas | 21.8 | From the gas plant behind the cracker, which takes 220.7 t/h of vacuum gas oils, and the coker. No amine unit takes its sulfur out yet |
+| LPG of the gas plant | 50.6 | The same |
+| Cracked gasoline | 97.5 | 0.16 wt% of sulfur |
 | Cycle oils and slurry | 56.5 | 3.1 wt% of sulfur |
 | Coke | 54.1 | From 195.4 t/h of vacuum residue, 31 in 100 of the crude |
 | Coker naphtha and gas oil | 29.0 and 94.9 | Need hydrogen before they are fuels. No unit gives it to them yet |
-| Coker gas | 17.4 | With 9.6 wt% of sulfur. No amine unit takes it yet |
 | Hydrogen for sale | 1.56 | After what the hydrotreater takes |
 | Fuel gas, tail gas, acid gas | 1.3, 2.0, 0.6 | |
 
@@ -1925,7 +1970,7 @@ file twice, checks it, and plants 14 faults.
 
 ### A day of the refinery that starts from crude
 
-`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray: 24 hours, 7,259 rows for each, 476 streams and places.
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray and the gas plant stage by stage: 24 hours, 8,725 rows for each, 579 streams and places.
 It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
 its first hour is the plant's crude, which has thermometers to compare with.
 
@@ -1935,7 +1980,7 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 
 | In the file | Not in it, and why |
 |---|---|
-| Each of the 77 streams between units: flow, molecules, oils with their elements, heat, and how much of it is gas | The pressure of what leaves the towers, the coker and the cracker, and of the units that stand for a drum or a header, and the temperature of two mixtures that boil in part where they meet (`NAPHTHA.0`, `REFOIL.0`). Nobody has computed them |
+| Each of the 81 streams between units: flow, molecules, oils with their elements, heat, and how much of it is gas | The pressure of what leaves the towers, the coker and the cracker, and of the units that stand for a drum or a header, and the temperature of two mixtures that boil in part where they meet (`NAPHTHA.0`, `REFOIL.0`). Nobody has computed them |
 | All 42 trays of the crude tower, the 18 of its strippers and the ten stages of the vacuum tower: temperature, pressure, the oil and steam that rise, the oil that falls, their heat and both densities, and on the 42 trays the surface tension of the liquid | The passes, weirs, holes or valves of a tray, and any size of the vacuum tower. Its stages are stages in equilibrium: the file does not say what stands there |
 | The crude tower's width, its height and the distance between two trays, in the header: 5.92 m, 40.3 m and 0.61 m. They are a copy of towers that stand, level 1 (RC-33.64) | The sizes of the strippers, the drums and the heaters, and whether the tower is narrower at its ends |
 | What moves inside both towers: draws, reflux, the pumparounds hot and cold, the strippers' steam and vapor, and all that passes the preheat train: 62 streams with both their ends | The ejectors. The network has no unit for them |
@@ -1943,6 +1988,7 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | The heat that both towers' heaters give to the oil, 70.1 and 18.5 MW in the first hour, and the reformer's four. What each burns, its air, and the gas in its stack: how much, how hot and of what (level 1, RC-33.66) | Their size and the stacks'. The fires of the coker and the hydrotreater |
 | The exchanger in which the reformer's outlet warms its feed: four temperatures, the heat that passes and how close the two come | Its size |
 | The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |
+| The gas plant (level 1, RC-33.68): the 67 stages of its four towers with temperature, both flows, their heat and their densities, the drum, 24 streams inside with every molecule, and the heat of both reboilers, the condenser and five coolers | Any size, the trays, how much of the drum's heat is the compressor's work, water, and the main fractionator that takes the wash oil back |
 | The coke that the coker makes, as an hour's average | Which drum fills, and for how long |
 | For every oil its density and the range in which it boils, where a source or a tower says so | A viscosity or a color |
 | 24 steady states | What happens between two of them |
@@ -1951,8 +1997,8 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 tower lets it go, and `TOWER.4` as the refinery hands it on, cooled. Where the refinery knows a component only as a gas or only as a liquid, it hands it on with another product, and `moved_in` and `moved_out`
 say how many kilograms that is. With them both layers weigh the same. Their heats use different records and different zeros. Summed over a whole tower they differ by at most 0.14% of the heat that warms its feed from cold, where 1% was allowed.
 
-`scripts/plant/check_state.py` reads the file without FORL: 5,040 balances of elements and 720 of energy to the last unit, 4,800 over trays, strippers, condensers, coolers, heaters and exchangers to 6 parts in 10^13 of the smaller feed, 2,400 printed
-figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 20 faults that the checks must find.
+`scripts/plant/check_state.py` reads the file without FORL: 5,208 balances of elements and 744 of energy to the last unit, 10,056 over trays, stages, strippers, condensers, coolers, heaters and exchangers to 1 part in 10^9 of the smaller feed,
+4,488 of single substances inside the gas plant, 4,656 printed figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 22 faults that the checks must find.
 
 ### A whole refinery's year
 
@@ -1990,7 +2036,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 | The crude column as one fractionation index per draw (`cdu`, `network::cdu`), as FORL's only model of that unit | Superseded on 2026-12-22 by `crude::cuts` and `crude::tower` for what a tower does. The older kernel stays, because it books salts, chlorine and traces in whole numbers and the networks run on it. Its splits come from the caller |
 | A vacuum tower as a supplied carryover for each wash rate (`vacuum`, the crate's `WashZoneCard`), as FORL's only model of that unit | Superseded on 2026-12-23 by `crude::tower` for temperatures and compositions. The older kernel stays, because it books salts and traces in whole numbers. Its carryover comes from the caller |
 | Cooling water's supply as wet bulb plus an approach (`cooling_water`), as FORL's only word on how cold the water gets | Superseded on 2026-12-23 by `cooling_tower` in `forl-flowsheet`. At 114 points of a real tower the older rule, fitted, misses by 8.9 K and the new one by 0.65 K, and at 22 points of a later campaign by 9.7 and 1.33 K. The older kernel stays, because it books the heat of the coolers and the networks run on it. Its approach comes from the caller |
-| A gas plant's columns as a shortcut (`fug`, `kremser`), as FORL's only model of them | Superseded on 2026-12-23 by `light_column` and on 2026-12-25 by `gas_plant` in `forl-flowsheet` for what the columns do. The older kernels stay, because the networks run on them |
+| A gas plant's columns as a shortcut (`fug`, `kremser`), as FORL's only model of them | Superseded on 2026-12-23 by `light_column` and on 2026-12-25 by `gas_plant` in `forl-flowsheet` for what the columns do. The refinery from crude runs `gas_plant` since RC-33.68. The older kernels stay, because older networks and their tests run on them |
 | The first solver of the light columns, which went through one balance after the other, and its copy in `light_column_reference.py` | Removed on 2026-12-25 (RC-33.67). `staged` solves every column at once and finds the same numbers. The first one's last rows are in `light_column_rows.tsv` |
 | Leona's residue as one component, with a boiling curve that ran straight from 520 to 900 °C | Replaced on 2026-12-24 by three pieces and the curve of `heavy_end` (RC-33.54). Test, example and second calculation all use the new one. What that moved stands in "A real crude in the network's components" |
 | Numbers without a label | Since 2026-12-22 every number in the unit models carries one, and every example says at its head where its inputs come from. The next section counts them |

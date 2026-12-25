@@ -3,7 +3,7 @@
 //!
 //! The heats are the National Bureau of Standards' of 1929 (Miscellaneous Publication 97). Critical temperature and pressure are Lee and Kesler's of 1976, as
 //! "Fuels" 6 (2025) 36 prints them. R. Fleckenstein's thesis (Colorado School of Mines, T-1913) prints them in °R and psi. Converted, its last number is
-//! 9.901 where the paper has 9.9099. From 330 to 650 K and gravities of 0.60 to 1.00 the two differ by at most 0.012 K and 0.06% of the pressure.
+//! 9.901 where the paper has 9.9099. From 300 to 700 K and gravities of 0.60 to 1.07 the two differ by at most 0.012 K and 0.08% of the pressure.
 //!
 //! The acentric factor is nobody's correlation. It is the one with which the equation boils where the cut boils.
 
@@ -25,9 +25,11 @@ const BTU_LB: f64 = 2_326.0;
 pub const HEAT_RANGE_K: [f64; 2] = [273.15, 672.04];
 /// Specific gravities of the oils with which the Bureau compared its law for the liquid's heat (its Table 11). A cut outside gets the heat of the nearer end.
 const HEAT_GRAVITIES: [f64; 2] = [0.64, 1.0];
-/// Boiling points of a cut, K, and specific gravities. The choice is ours: the first is where the two prints of the critical data were compared.
-pub const CUT_BOILS_K: [f64; 2] = [310.0, 650.0];
-pub const CUT_GRAVITY: [f64; 2] = [0.62, 1.0];
+/// Boiling points of a cut, K, and specific gravities. The choice is ours. The paper calls the critical data good for 5 to 50 carbon atoms. The 51 hydrocarbons
+/// of `tests/critical_points.rs` boil between 301 and 616 K and have gravities of 0.625 to 1.030: the law misses their measured critical temperatures by 0.9%
+/// and their pressures by 4.2% (root mean square). Cycle oil reaches a little beyond them.
+pub const CUT_BOILS_K: [f64; 2] = [300.0, 700.0];
+pub const CUT_GRAVITY: [f64; 2] = [0.62, 1.07];
 /// Between these the gravity of an oil is searched for.
 const GRAVITIES: [f64; 2] = [0.5, 1.1];
 /// One atmosphere, Pa.

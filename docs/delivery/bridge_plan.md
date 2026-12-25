@@ -585,7 +585,9 @@ are estimates, not measurements.
   Next: why the crude comes so cold to its heater, which RC-33.63 found against Suez as well.
   RC-33.67 calculates a whole gas plant, a drum and four towers, and foretold one in China with stamps before the answers were read. It fails on the eight temperatures (24.0 K off where 5 were allowed; a rival without any column 14.2) and holds on
   the four products (1.50 t/h where 3.07 were allowed; a sharp cut 1.92): level 1. The paper prints the foot of one tower as 56 °C in one table and as 120 in another, where FORL has 119.5. One solver now runs every such column, and the older one is gone.
-  Next: this gas plant behind FORL's own cracker and coker, whose gases still leave as they come, and then their fuel gas in FORL's own heaters.
+  RC-33.68 puts that gas plant behind FORL's own cracker and coker, whose gases until then left as they came. The refinery now sells 21.8 t/h of dry gas, 50.6 of LPG and 97.5 of gasoline, and the day file holds
+  every stage of the four towers. Nothing in it was held against a real plant, so it stays at level 1.
+  Next: that dry gas in FORL's own heaters, and ENAP's refinery at Bío Bío as a second judge: a thesis shows what its gas plant takes in and loses on an operating day.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one
