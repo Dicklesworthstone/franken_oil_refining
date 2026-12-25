@@ -66,7 +66,7 @@ struct Run {
     changed: Vec<String>,
     old: Gate,
     new: Gate,
-    owner: String,
+    owner: BTreeSet<String>,
 }
 
 fn said(command: &mut Command) -> Fallible<(i32, String, String)> {
@@ -207,6 +207,11 @@ fn prepare(root: &Path, base: &str, commit: &str, jobs: usize) -> Fallible<Run> 
     // The first commit that brings the gate has no older one to answer to.
     let old = show(&base, GATE_REL).map_or(Ok(new.clone()), |text| prepush::read_gate(&text))?;
     let range = format!("{base}..{commit}");
+    let records: Vec<String> = git(root, &["ls-tree", "--name-only", &base, "docs/adr/"])?
+        .lines()
+        .filter(|path| path.starts_with("docs/adr/ADR-"))
+        .filter_map(|path| show(&base, path))
+        .collect();
     Ok(Run {
         root: root.to_owned(),
         jobs,
@@ -218,7 +223,11 @@ fn prepare(root: &Path, base: &str, commit: &str, jobs: usize) -> Fallible<Run> 
         .lines()
         .map(str::to_owned)
         .collect(),
-        owner: OWNER.iter().filter_map(|path| show(&base, path)).collect(),
+        owner: OWNER
+            .iter()
+            .filter_map(|path| show(&base, path))
+            .flat_map(|rows| prepush::ruled(&rows, &records))
+            .collect(),
         base,
         commit,
         old,
@@ -281,8 +290,8 @@ fn judge(
         // A planted fault is judged against this commit, so its receipt has to stand first.
         run.write_receipt("open", &steps, &tests)?;
     }
-    let lighter =
-        prepush::raised(&run.old, &run.new, "").is_empty() && run.old.defects == run.new.defects;
+    let lighter = prepush::raised(&run.old, &run.new, &BTreeSet::new()).is_empty()
+        && run.old.defects == run.new.defects;
     let due = only.is_some()
         || prepush::touches_gate(&run.changed, lighter)
             && steps.iter().all(|step| step.findings.is_empty());
@@ -346,6 +355,32 @@ impl Run {
                 .map_err(|e| format!("{path}: {e}"))?;
             found.extend(prepush::weakened(path, &text));
         }
+        let was = |path: &str| {
+            git(&self.root, &["show", &format!("{}:{path}", self.base)]).unwrap_or_default()
+        };
+        let is = |path: &str| std::fs::read_to_string(self.root.join(path)).unwrap_or_default();
+        let mut less = prepush::lowered(&was("Cargo.toml"), &is("Cargo.toml"));
+        less.extend(
+            self.changed
+                .iter()
+                .filter(|path| prepush::is_rule(path))
+                .cloned(),
+        );
+        less.retain(|entry| !self.owner.contains(entry));
+        found.extend(less.iter().map(|entry| {
+            format!("`{entry}` decides how commits are judged, and only the owner may change it")
+        }));
+        let mut silenced: BTreeMap<&str, [u64; 2]> = BTreeMap::new();
+        for path in self.changed.iter().filter(|path| path.ends_with(".rs")) {
+            if let Some(own) = prepush::folder_crate(path) {
+                let counts = silenced.entry(own).or_default();
+                counts[0] += prepush::silenced(&was(path));
+                counts[1] += prepush::silenced(&is(path));
+            }
+        }
+        found.extend(silenced.iter().filter(|(_, [was, is])| is > was).map(|(own, [was, is])| {
+            format!("{own}: {is} attributes in the changed files let a group of lints pass, or one of clippy's without a `reason`; there were {was}")
+        }));
         Ok(found)
     }
 

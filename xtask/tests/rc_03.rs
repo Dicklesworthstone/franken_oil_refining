@@ -4,9 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use xtask::milestone::{DeclDep, WsPkg, members_from_metadata, metadata_no_deps};
 use xtask::prepush::{
-    GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, listed, lists_from_json,
-    lists_to_json, mentions, raised, ran, read_gate, scope, touches_gate, vanished, verdict,
-    weakened,
+    GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, is_rule, listed,
+    lists_from_json, lists_to_json, lowered, mentions, raised, ran, read_gate, ruled, scope,
+    silenced, touches_gate, vanished, verdict, weakened,
 };
 
 fn root() -> &'static Path {
@@ -162,16 +162,17 @@ fn every_changed_crate_of_this_workspace_is_in_scope() {
 
 #[test]
 fn a_count_may_fall_and_never_rise() {
+    let none = BTreeSet::new();
     let old = gate(&[("lint loc", 2), ("format a.rs", 1)], &["x/slow"]);
-    assert!(raised(&old, &old, "").is_empty());
-    assert!(raised(&old, &gate(&[("lint loc", 1)], &[]), "").is_empty());
+    assert!(raised(&old, &old, &none).is_empty());
+    assert!(raised(&old, &gate(&[("lint loc", 1)], &[]), &none).is_empty());
     let more = raised(
         &old,
         &gate(
             &[("lint loc", 3), ("format b.rs", 1)],
             &["x/slow", "x/other"],
         ),
-        "",
+        &none,
     );
     assert_eq!(
         more,
@@ -186,20 +187,95 @@ fn a_count_may_fall_and_never_rise() {
 #[test]
 fn only_a_row_of_the_owner_that_names_the_entry_lets_it_rise() {
     let (old, new) = (gate(&[], &[]), gate(&[("lint loc", 1)], &["x/other"]));
-    let one = raised(&old, &new, "new_scope = \"push-gate: lint loc\"");
-    assert_eq!(one, ["`x/other` becomes a slow program"]);
-    assert_eq!(
-        raised(&old, &new, "new_scope = \"push-gate: lint loc and more\"").len(),
-        2
-    );
-    assert!(
+    let left = |owner: &[&str]| {
         raised(
             &old,
             &new,
-            "\"push-gate: lint loc\" \"push-gate: slow x/other\""
+            &owner.iter().map(|one| one.to_string()).collect(),
         )
-        .is_empty()
+    };
+    assert_eq!(left(&["lint loc"]), ["`x/other` becomes a slow program"]);
+    assert_eq!(left(&["lint loc and more", "x/other"]).len(), 2);
+    assert!(left(&["lint loc", "slow x/other"]).is_empty());
+}
+
+/// A sentence, a remark or a proposal is no ruling.
+#[test]
+fn a_row_counts_once_the_owner_has_decided_it() {
+    let ruling = |status: &str| {
+        format!(
+            "[[ruling]]\nid = \"OPEN-1\"\nstatus = \"{status}\"\nnotes = [\"x\", \"the lint grows; push-gate: lint loc\"]\n"
+        )
+    };
+    let amendment = "[[amendment]]\nid = \"AMEND-1\"\nnew_scope = \"push-gate: slow x/other\"\n";
+    let record = |status: &str, names: &str| {
+        vec![format!(
+            "# ADR\n\n- **Status:** {status}\n\nIt settles {names}.\n"
+        )]
+    };
+    let yes = record("accepted", "`OPEN-1` and AMEND-1");
+    assert_eq!(
+        ruled(&ruling("Ruled"), &yes),
+        BTreeSet::from(["lint loc".to_owned()])
     );
+    assert_eq!(
+        ruled(amendment, &yes),
+        BTreeSet::from(["slow x/other".to_owned()])
+    );
+    for (rows, records) in [
+        (ruling("Default"), yes.clone()),
+        (ruling("Superseded"), yes.clone()),
+        (ruling("Ruled"), record("proposed", "OPEN-1")),
+        (ruling("Ruled"), record("accepted", "OPEN-11 and OPEN-1-B")),
+        (ruling("Ruled"), Vec::new()),
+        (amendment.into(), Vec::new()),
+        (amendment.replace("id = \"AMEND-1\"\n", ""), yes.clone()),
+        (
+            "# push-gate: lint loc\"\n[other]\nx = \"push-gate: lint loc\"\n".into(),
+            yes.clone(),
+        ),
+        (format!("{amendment}[broken\n"), yes.clone()),
+    ] {
+        assert!(ruled(&rows, &records).is_empty(), "{rows}");
+    }
+}
+
+#[test]
+fn the_lint_table_only_gets_stricter() {
+    let table = |rows: &str| format!("[workspace.lints.clippy]\n{rows}\n");
+    let less = |old: &str, new: &str| lowered(&table(old), &table(new));
+    let name = ["lint-table clippy::x"];
+    assert_eq!(less("", "x = \"allow\""), name);
+    assert_eq!(less("x = \"deny\"", "x = \"warn\""), name);
+    assert_eq!(less("x = \"warn\"", ""), name);
+    assert_eq!(less("x = \"deny\"", "x = \"nonsense\""), name);
+    assert_eq!(less("", "x = { level = \"allow\", priority = -1 }"), name);
+    for (old, new) in [
+        ("x = \"allow\"", "x = \"allow\""),
+        ("x = \"allow\"", ""),
+        ("x = \"warn\"", "x = \"deny\""),
+        ("", "x = \"warn\""),
+    ] {
+        assert!(less(old, new).is_empty(), "{old} to {new}");
+    }
+    let unsafe_code = "[workspace.lints.rust]\nunsafe_code = \"forbid\"\n";
+    assert_eq!(lowered(unsafe_code, ""), ["lint-table rust::unsafe_code"]);
+}
+
+#[test]
+fn a_lint_is_let_pass_by_its_name_and_with_a_reason() {
+    let one = |lints: &str| silenced(&format!("#[allow({lints})]\nfn x() {{}}\n"));
+    assert_eq!(one("clippy::modulo_one, reason = \"it is the unit\""), 0);
+    assert_eq!(one("dead_code"), 0);
+    assert_eq!(one("clippy::modulo_one"), 1);
+    assert_eq!(one("clippy::modulo_one, reason = \"\""), 1);
+    assert_eq!(one("clippy::all, reason = \"all warnings\""), 1);
+    assert_eq!(one("dead_code, reason = \"warnings, unused\""), 0);
+    assert_eq!(one("\n    warnings\n"), 1);
+    let others = "#![allow(unused)]\n#![cfg_attr(test, allow(clippy::x))]\n#[expect(clippy::x)]\nfn y() {}\n";
+    assert_eq!(silenced(others), 3);
+    let none = "// #[allow(clippy::x)]\n#[test]\nfn z() { a.expect(\"clippy::x\"); b[0] = [(1)]; }\n#[cfg(test)]\n";
+    assert_eq!(silenced(none), 0);
 }
 
 #[test]
@@ -240,7 +316,8 @@ fn a_test_cannot_vanish() {
         new.remove("a/one");
         new.extend(one.map(|names| ("a/one".to_owned(), names)));
         new.insert("a/three".to_owned(), names("x y w", "v"));
-        vanished(&old, &new, &words("a"), message, owner)
+        let owner = BTreeSet::from([owner.to_owned()]);
+        vanished(&old, &new, &words("a"), message, &owner)
     };
     assert!(with(Some(names("x y more", "")), "", "").is_empty());
     let gone = ["a/one::y ran on origin/main and does not run here"];
@@ -277,16 +354,9 @@ fn a_test_cannot_vanish() {
         gone
     );
     assert!(with(None, "Move them\n\nreplaces-test: a/one => a/three\n", "").is_empty());
-    assert!(
-        with(
-            Some(names("x", "")),
-            "",
-            "id = \"push-gate: test a/one::y\""
-        )
-        .is_empty()
-    );
+    assert!(with(Some(names("x", "")), "", "test a/one::y").is_empty());
     // A crate out of scope was not listed again, so nothing is said about it.
-    assert!(vanished(&old, &Lists::new(), &words("c"), "", "").is_empty());
+    assert!(vanished(&old, &Lists::new(), &words("c"), "", &words("")).is_empty());
 }
 
 #[test]
@@ -376,9 +446,14 @@ fn what_judges_a_commit_is_the_gate() {
         assert!(touches_gate(&paths(path), true), "{path}");
     }
     assert!(!touches_gate(
-        &paths("crates/a/src/lib.rs crates/a/Cargo.toml docs/xtask/x.md"),
+        &paths(
+            "crates/a/src/lib.rs crates/a/Cargo.toml docs/xtask/x.md web/motion/.cargo/config.toml"
+        ),
         false
     ));
+    assert!(
+        is_rule(".cargo/config.toml") && !is_rule("Cargo.toml") && !is_rule("xtask/src/wip.rs")
+    );
     // Taking an entry off the list is ordinary work.
     assert!(!touches_gate(&paths(GATE_REL), true));
     assert!(touches_gate(&paths(GATE_REL), false));
@@ -486,7 +561,10 @@ fn a_test_of_the_documentation_has_a_name_without_its_line() {
         lists
     );
     let less = documented(&text.replace("crates/a/src/x.rs - x::Y (line 30): test\n", ""));
-    assert_eq!(vanished(&lists, &less, &words("a b"), "", "").len(), 1);
+    assert_eq!(
+        vanished(&lists, &less, &words("a b"), "", &words("")).len(),
+        1
+    );
 }
 
 /// The list that is in force: its programs exist, and each fault still fits its file and has a step of its own.

@@ -3200,9 +3200,12 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **`scripts/gate/prepush.sh COMMIT` says whether a commit may be pushed.** It brings the commit to a build host. There `xtask prepush`, built from `origin/main`,
   checks it out in a clone of its own and runs format, clippy over every target, the lints, and the tests of the changed crates and of all that depend on them. Without a host
   it says `unverified`; it never builds on the caller's machine.
-- **What is red may only shrink.** `xtask/push_gate.toml` names each unformatted file and each red lint with its count. Raising one takes a row of the owner that is already on `main`.
+- **What is red may only shrink.** `xtask/push_gate.toml` names each unformatted file and each red lint with its count. Raising one takes a row of the owner that is already on `main`,
+  and an accepted ADR has to name that row.
+- **A lint is not switched off in passing.** The workspace's lint table may only get stricter, `clippy.toml` and its like change only with the owner's row, and an attribute that lets
+  a clippy lint pass names that one lint and says why. The other session found both gaps when it read the gate.
 - **A test cannot vanish.** One that ran on `main` and does not run in the commit is a finding, unless the message names the test that takes its place.
-- **A commit that changes the gate has to prove its own.** Ten faults are planted into it one after another, at least one for each step, and its gate has to refuse each. It also has to
+- **A commit that changes the gate has to prove its own.** Twelve faults are planted into it one after another, at least one for each step, and its gate has to refuse each. It also has to
   pass its own commit, since one that refuses everything would notice every fault.
 - **`scripts/gate/nightly.py FOLDER` runs the rest once a night (RC-03.2):** every test program and doc test, every Python suite, all lints, README's commands and numbers, and the
   stall check. It names what is red, what changed since the last night with the commits in between, every commit that reached `main` without a receipt, and what the owner's records

@@ -7,7 +7,7 @@
 # stands on, and every commit that is made here stands on that one. Parts, all by default, each on its own:
 #
 #   history  4dc6365 did not compile, and its parent 0afab5d did
-#   refused  a raised count, one with its own ruling, a slow program, checks off, a crate without the lint table, tests that vanish
+#   refused  a raised count, one with its own ruling, a slow program, checks off, lints off in four ways, tests that vanish
 #   dirty    a clone with a stray file gives no verdict; without a host that answers the wrapper says `unverified`, and the push hook stops
 #   weaker   a gate without one of its steps misses that step's fault, and one that refuses everything does not pass its own commit
 #   kinds    faults in a documentation test, in a crate that depends on the changed one, a new crate without a contract, a lock file that does not
@@ -88,6 +88,29 @@ file = pathlib.Path('registries/owner_rulings.toml'); file.write_text(file.read_
       done
       c=$(commit_of "a crate without the lint table" "edit('crates/forl-warrant/Cargo.toml', '[lints]\nworkspace = true\n', '')")
       expect 8 "forl-warrant/Cargo.toml does not take the workspace's lint table" "a crate without the lint table" "$c" --base "$head" --only rules
+      c=$(commit_of "a lint off" "edit('Cargo.toml', '[workspace.lints.clippy]\n', '[workspace.lints.clippy]\nmodulo_one = \"allow\"\n')")
+      expect 8 '`lint-table clippy::modulo_one` decides how' "a lint switched off for the workspace" "$c" --base "$head" --only rules
+      c=$(commit_of "clippy.toml" "pathlib.Path('clippy.toml').write_text('too-many-arguments-threshold = 99\n')")
+      expect 8 '`clippy.toml` decides how' "a clippy.toml that makes a lint blind" "$c" --base "$head" --only rules
+      c=$(commit_of "a lint off without a reason" "edit('$T', 'fn $TEST() {\n', '#[allow(clippy::modulo_one)]\nfn $TEST() {\n')")
+      expect 8 "forl-warrant: 1 attributes in the changed files" "a lint switched off without a reason" "$c" --base "$head" --only rules
+      c=$(commit_of "a lint off with a reason" "edit('$T', 'fn $TEST() {\n', '#[allow(clippy::modulo_one, reason = \"planted\")]\nfn $TEST() {\n')")
+      expect 0 "rules: 0 findings" "one lint switched off with a reason" "$c" --base "$head" --only rules
+      # What the owner has decided stands on origin/main, so here on the commit that the next one is held against.
+      ruling="file = pathlib.Path('registries/loc_budget.toml'); file.write_text(file.read_text() + '\n[[amendment]]\nid = \"PLANTED-1\"\nnew_scope = \"push-gate: lint docs\"\n')"
+      record="pathlib.Path('docs/adr/ADR-999-planted.md').write_text('# ADR-999\n\n- **Status:** accepted\n\nPLANTED-1.\n')"
+      real=$head
+      for said in "8 without its decision record" "0 with it"; do
+        head=$real
+        [ "${said%% *}" = 8 ] && both="$ruling" || both="$ruling
+$record"
+        head=$(commit_of "a row of the owner" "$both")
+        text='`lint docs` rises from 0 to 3'
+        [ "${said%% *}" = 8 ] || text="rules: 0 findings"
+        c=$(commit_of "a raised count" "$raise")
+        expect "${said%% *}" "$text" "a count that the owner's row raises, ${said#* }" "$c" --base "$head" --only rules
+      done
+      head=$real
       gone="forl-warrant/bd_082::$TEST ran on origin/main and does not run here"
       c=$(commit_of "an ignored test" "edit('$T', 'fn $TEST() {\n', '#[ignore]\nfn $TEST() {\n')")
       expect 8 "$gone" "an ignored test" "$c" --base "$head" --only tests

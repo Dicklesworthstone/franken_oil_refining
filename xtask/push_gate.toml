@@ -1,7 +1,9 @@
 # What the push gate lets pass, and what it has to notice (RC-03.1; read by `xtask prepush`, see xtask/src/prepush.rs).
 #
-# The copy on origin/main counts. A count may fall and an entry may leave. To raise one, or to add a slow program, a row of the owner on origin/main
-# has to name it: `push-gate: ENTRY` in registries/owner_rulings.toml or registries/loc_budget.toml.
+# The copy on origin/main counts. A count may fall and an entry may leave. To raise one, or to add a slow program (`slow CRATE/PROGRAM`), a row of the
+# owner on origin/main has to end one of its texts with `push-gate: ENTRY`: a `Ruled` row of registries/owner_rulings.toml or an amendment of
+# registries/loc_budget.toml, and an accepted ADR has to name that row. The same holds for a file such as clippy.toml, by its path, and for a lower
+# level in the root manifest's lint table, as `lint-table clippy::NAME`.
 
 schema = "forl.push_gate.v1"
 
@@ -20,6 +22,18 @@ step = "rules"
 file = "Cargo.toml"
 find = "[workspace.lints.rust]\n"
 put = "[profile.dev.package.forl-qty]\noverflow-checks = false\n\n[workspace.lints.rust]\n"
+
+[[defect]]
+step = "rules"
+file = "Cargo.toml"
+find = "[workspace.lints.clippy]\n"
+put = "[workspace.lints.clippy]\nmodulo_one = \"allow\"\n"
+
+[[defect]]
+step = "rules"
+file = "crates/forl-warrant/src/lib.rs"
+find = "#![forbid(unsafe_code)]\n"
+put = "#![forbid(unsafe_code)]\n#![allow(clippy::all, reason = \"planted\")]\n"
 
 [[defect]]
 step = "format"

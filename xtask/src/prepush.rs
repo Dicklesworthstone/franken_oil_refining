@@ -7,6 +7,8 @@
 //! - **What may be red** stands in [`GATE_REL`]: each entry with its count. A count may fall and an entry may leave. A commit that raises one needs a
 //!   row of the owner on `origin/main` that names the entry, so it cannot bring its own. What is found has to equal the commit's own list, so an
 //!   entry that turned green leaves it in that commit.
+//! - **A lint is not switched off in passing.** The root manifest's lint table may only get stricter, files such as `clippy.toml` change only with a
+//!   row of the owner, and an attribute that lets a lint of clippy pass names that lint and says why.
 //! - **Which tests run:** those of the crates that the commit changes, of the crates that read a changed file, and of all their dependents. A change
 //!   to a manifest, the lock file or the toolchain runs all.
 //! - **A test cannot vanish.** Each test that runs on `origin/main` runs in the commit too, unless a line of the message names the one that takes its
@@ -91,22 +93,57 @@ pub fn read_gate(text: &str) -> Result<Gate, String> {
     Ok(gate)
 }
 
-/// Whether a row of the owner names this entry. Both files are those of `origin/main`.
-fn ruled(owner: &str, entry: &str) -> bool {
-    owner.contains(&format!("push-gate: {entry}\""))
+/// What the owner lets pass: each `push-gate: ENTRY` at the end of a text in a row of this file. A ruling counts once it is `Ruled`, and any row only
+/// if an accepted decision record names its id. The file and the `records` are those of `origin/main`.
+pub fn ruled(rows: &str, records: &[String]) -> BTreeSet<String> {
+    fn texts(value: &toml::Value, found: &mut BTreeSet<String>) {
+        match value {
+            toml::Value::String(text) => {
+                found.extend(
+                    text.rsplit_once("push-gate: ")
+                        .map(|(_, entry)| entry.trim().to_owned()),
+                );
+            }
+            toml::Value::Array(all) => all.iter().for_each(|one| texts(one, found)),
+            toml::Value::Table(all) => all.values().for_each(|one| texts(one, found)),
+            _ => {}
+        }
+    }
+    let table = rows.parse::<toml::Table>().unwrap_or_default();
+    let mut found = BTreeSet::new();
+    for kind in ["ruling", "amendment"] {
+        for row in table
+            .get(kind)
+            .and_then(|all| all.as_array())
+            .into_iter()
+            .flatten()
+        {
+            let word = |key: &str| row.get(key).and_then(|text| text.as_str()).unwrap_or("");
+            let decided = records.iter().any(|record| {
+                record.contains("- **Status:** accepted")
+                    && record
+                        .split(|c: char| !c.is_ascii_alphanumeric() && c != '-')
+                        .any(|name| !name.is_empty() && name == word("id"))
+            });
+            if decided && (kind != "ruling" || word("status") == "Ruled") {
+                texts(row, &mut found);
+            }
+        }
+    }
+    found
 }
 
-/// What the commit's list allows and that of `origin/main` does not. `owner` holds the owner's rows on `origin/main`.
-pub fn raised(old: &Gate, new: &Gate, owner: &str) -> Vec<String> {
+/// What the commit's list allows and that of `origin/main` does not. `owner` holds what [`ruled`] found.
+pub fn raised(old: &Gate, new: &Gate, owner: &BTreeSet<String>) -> Vec<String> {
     let mut found = Vec::new();
     for (entry, count) in &new.allowed {
         let before = old.allowed.get(entry).copied().unwrap_or(0);
-        if *count > before && !ruled(owner, entry) {
+        if *count > before && !owner.contains(entry) {
             found.push(format!("`{entry}` rises from {before} to {count}"));
         }
     }
     for program in new.slow.keys() {
-        if !old.slow.contains_key(program) && !ruled(owner, &format!("slow {program}")) {
+        if !old.slow.contains_key(program) && !owner.contains(&format!("slow {program}")) {
             found.push(format!("`{program}` becomes a slow program"));
         }
     }
@@ -137,27 +174,88 @@ pub fn compare(
         .collect()
 }
 
-/// Whether a commit that changes these files changes the gate. `lighter` says that its list of what is red only got shorter.
-pub fn touches_gate(changed: &[String], lighter: bool) -> bool {
-    changed.iter().any(|path| {
-        let name = path.rsplit('/').next().unwrap_or(path);
-        match path.as_str() {
-            GATE_REL => !lighter,
-            _ => {
-                path.starts_with("xtask/")
-                    || path.starts_with("scripts/gate/")
-                    || path.split('/').any(|part| part == ".cargo")
-                    || [
-                        "rustfmt.toml",
-                        ".rustfmt.toml",
-                        "clippy.toml",
-                        ".clippy.toml",
-                    ]
-                    .contains(&name)
-                    || name == "rust-toolchain.toml"
-                    || path == "Cargo.toml"
+/// The lints that the root manifest `new` holds lower than `old`, the one of `origin/main`. A lint that left the table counts too, unless it was let
+/// pass there: nothing says which level it has now.
+pub fn lowered(old: &str, new: &str) -> Vec<String> {
+    let levels = |text: &str| {
+        let table = text.parse::<toml::Table>().unwrap_or_default();
+        let tools = table
+            .get("workspace")
+            .and_then(|own| own.get("lints")?.as_table());
+        let mut levels = BTreeMap::new();
+        for (tool, lints) in tools.into_iter().flatten() {
+            for (name, level) in lints.as_table().into_iter().flatten() {
+                let level = level.as_str().or_else(|| level.get("level")?.as_str());
+                let rank = ["allow", "warn", "deny", "forbid"]
+                    .iter()
+                    .position(|one| Some(*one) == level);
+                levels.insert(format!("lint-table {tool}::{name}"), rank);
             }
         }
+        levels
+    };
+    let (old, new) = (levels(old), levels(new));
+    let names: BTreeSet<&String> = old.keys().chain(new.keys()).collect();
+    let less = |name: &&String| match (old.get(*name), new.get(*name)) {
+        (Some(was), Some(is)) => is < was,
+        (Some(was), None) => *was != Some(0),
+        (None, is) => is.is_some_and(|is| is.is_none_or(|is| is == 0)),
+    };
+    names.into_iter().filter(less).cloned().collect()
+}
+
+/// How many attributes in a source file switch off a whole group of lints, or one of clippy's without a reason.
+pub fn silenced(text: &str) -> u64 {
+    const GROUPS: [&str; 8] = [
+        "warnings",
+        "unused",
+        "clippy::all",
+        "clippy::complexity",
+        "clippy::correctness",
+        "clippy::perf",
+        "clippy::style",
+        "clippy::suspicious",
+    ];
+    let code: Vec<&str> = text
+        .lines()
+        .filter(|line| !line.trim_start().starts_with("//"))
+        .collect();
+    let code = code.join("\n");
+    let silences = |at: &str| {
+        let at = at.trim_start_matches('!').strip_prefix('[')?.trim_start();
+        let found = ["allow(", "expect(", "cfg_attr("]
+            .iter()
+            .any(|word| at.starts_with(word));
+        let (attribute, _) = at.split_once(")]").filter(|_| found)?;
+        let (lints, why) = attribute.split_once("reason").unwrap_or((attribute, ""));
+        let group = lints
+            .split(|c: char| !c.is_alphanumeric() && c != '_' && c != ':')
+            .any(|name| GROUPS.contains(&name));
+        let unsaid = !why.contains(char::is_alphabetic);
+        (group || lints.contains("clippy::") && unsaid).then_some(())
+    };
+    code.split('#').skip(1).filter_map(silences).count() as u64
+}
+
+/// Whether this file says how a commit is judged, apart from the root manifest. The website has its own.
+pub fn is_rule(path: &str) -> bool {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let names = [
+        "rustfmt.toml",
+        ".rustfmt.toml",
+        "clippy.toml",
+        ".clippy.toml",
+    ];
+    !path.starts_with("web/")
+        && (names.contains(&name) || path.split('/').any(|part| part == ".cargo"))
+}
+
+/// Whether a commit that changes these files changes the gate. `lighter` says that its list of what is red only got shorter.
+pub fn touches_gate(changed: &[String], lighter: bool) -> bool {
+    changed.iter().any(|path| match path.as_str() {
+        GATE_REL => !lighter,
+        "Cargo.toml" | "rust-toolchain.toml" => true,
+        _ => path.starts_with("xtask/") || path.starts_with("scripts/gate/") || is_rule(path),
     })
 }
 
@@ -341,7 +439,7 @@ pub fn vanished(
     new: &Lists,
     crates: &BTreeSet<String>,
     message: &str,
-    owner: &str,
+    owner: &BTreeSet<String>,
 ) -> Vec<String> {
     let instead: BTreeMap<&str, &str> = message
         .lines()
@@ -366,7 +464,7 @@ pub fn vanished(
                 (None, Some(other)) => format!("{other}::{test}"),
                 (None, None) => full.clone(),
             };
-            if !runs(&taken) && !ruled(owner, &format!("test {full}")) {
+            if !runs(&taken) && !owner.contains(&format!("test {full}")) {
                 found.push(format!("{full} ran on origin/main and does not run here"));
             }
         }
