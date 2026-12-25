@@ -10,13 +10,15 @@ before: `last.json`, and `DAY.json` with the whole tally. Parts, in this order:
   gate      the gate's own steps without the tests: rules, format, clippy, all lints
   rust      every test program and doc test, the slowest of last night first
   python    every Python suite, with a temporary folder of its own
+  plant     the checks of scripts/plant: each reference table is worked out again in Python and compared, the labels are read, and a day of the refinery
+            from crude is played and checked. `check_figures.py` needs the papers, so it does not run here, and the summary says so
   readme    every example command of README and every number of its prose
   stall     whether work goes on (`xtask lint wip --stall`)
 
 `--plain` runs only `rust`, without optimisation, and names each program whose result differs from the last optimised night. The push gate never sees
 that build, so this belongs into every week. A part that would begin after H core-hours (default 24) does not run, and is a finding.
 
-The Python suites need `b3sum`, `openpyxl`, `xlrd`, the OpenSSL that the forecast ledger pins (`FORL_OPENSSL`) and, on Linux, a folder on a second filesystem
+The plant's checks need NumPy and SciPy. The Python suites need `b3sum`, `openpyxl`, `xlrd`, the OpenSSL that the forecast ledger pins (`FORL_OPENSSL`) and, on Linux, a folder on a second filesystem
 (`FORL_BD289_SECOND_FS`). Where one is missing, its suites are red.
 
 It prints what changed since last night and the commits in between, what the owner's records gained, and what is red. It sends nothing anywhere.
@@ -36,11 +38,11 @@ import subprocess
 import sys
 import time
 
-PARTS = ("receipts", "gate", "rust", "python", "readme", "stall")
+PARTS = ("receipts", "gate", "rust", "python", "plant", "readme", "stall")
 GATE = "xtask/push_gate.toml"
 OWNER = ("registries/owner_rulings.toml", "registries/loc_budget.toml", GATE)
 TOOLS = ("git", "cargo", "b3sum")
-MODULES = ("openpyxl", "xlrd")
+MODULES = {"python": ("openpyxl", "xlrd"), "plant": ("numpy", "scipy")}
 OPTIMISED = {"CARGO_PROFILE_DEV_OPT_LEVEL": "1", "CARGO_PROFILE_DEV_OVERFLOW_CHECKS": "true", "CARGO_PROFILE_DEV_DEBUG_ASSERTIONS": "true"}
 
 
@@ -49,7 +51,7 @@ def good(result):
     return re.fullmatch(r"ok(, \d+ skipped)?", result) is not None
 
 
-def missing(tools=TOOLS, modules=MODULES):
+def missing(tools, modules):
     """What this host lacks. Suites that need it would fail for that reason alone."""
     return [name for name in tools if not shutil.which(name)] + [name for name in modules if not importlib.util.find_spec(name)]
 
@@ -164,21 +166,39 @@ class Night:
         temp = self.folder / "tmp"
         temp.mkdir(exist_ok=True)
         env = {key: value for key, value in os.environ.items() if key not in ("BIG_SCRATCH", "BUILD_SSD")} | {"TMPDIR": str(temp)}
+        calls = [(f"python {name}", (self.root / name).parent, [pathlib.Path(name).name]) for name in names]
+        self.results.update((unit, verdict_of_suite(code, text)) for unit, code, text in self.beside(calls, env))
 
-        def play(name):
-            path = self.root / name
+    def beside(self, calls, env):
+        """Runs Python scripts side by side, each call as (unit, folder, arguments). Gives (unit, exit, output)."""
+
+        def play(call):
+            unit, folder, args = call
             try:
-                done = subprocess.run([sys.executable, "-B", path.name], cwd=path.parent, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                done = subprocess.run([sys.executable, "-B", *args], cwd=folder, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, text=True, errors="replace", timeout=1800)
                 code, text = done.returncode, done.stdout
             except subprocess.TimeoutExpired:
                 code, text = "after 1800 s", ""
-            (self.folder / "logs" / f"{path.stem}.py.log").write_text(text, encoding="utf-8")
-            return name, verdict_of_suite(code, text)
+            (self.folder / "logs" / (re.sub(r"[^\w.-]+", "-", unit) + ".log")).write_text(text, encoding="utf-8")
+            return unit, code, text
 
         (self.folder / "logs").mkdir(exist_ok=True)
         with concurrent.futures.ThreadPoolExecutor(self.jobs) as pool:
-            self.results.update((f"python {name}", verdict) for name, verdict in pool.map(play, names))
+            return list(pool.map(play, calls))
+
+    def plant(self):
+        # Without `--check` some of these scripts would write their table anew, so one that does not know the option is left alone.
+        names = [name for name in self.git("ls-files", "scripts/plant").split() if name.endswith("_reference.py")]
+        calls = [[name, "--check"] for name in names if '"--check"' in (self.root / name).read_text(encoding="utf-8")]
+        calls += [["scripts/plant/check_labels.py"], ["scripts/plant/check_labels.py", "--self-test"]]
+        # One thread each, since they run side by side already.
+        env = os.environ | {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"}
+        ends = self.beside([("plant " + " ".join([pathlib.Path(call[0]).name, *call[1:]]), self.root, call) for call in calls], env)
+        self.results.update((unit, "ok" if code == 0 else f"exit {code}") for unit, code, _ in ends)
+        code, _ = self.run(["bash", "scripts/e2e/rc_33_crude_day.sh", self.folder / "crude-day"], "crude-day.txt")
+        self.results["plant a day from crude"] = "ok" if code == 0 else f"exit {code}"
+        self.notes.append("check_figures.py did not run: it compares the fixtures with papers that are not in the repository")
 
     def readme(self):
         code, _ = self.run(["bash", "scripts/e2e/rc_04_readme_examples.sh", self.folder / "readme", self.jobs], "readme.txt")
@@ -230,7 +250,8 @@ def main(argv=None):
         rows = night.rust("plain.jsonl")
         night.results |= {f"plain {line}": "differs" for line in differ(rows, [json.loads(line) for line in optimised.read_text().splitlines()])}
     else:
-        lacks = missing() if "python" in args.only else []
+        needs = [name for part, names in MODULES.items() if part in args.only for name in names]
+        lacks = missing(TOOLS, needs) if needs else []
         night.results |= {f"tool {name}": "missing" for name in lacks}
         hours = (began.timestamp() - last["at"]) / 3600 if last else 0
         if hours > 36:

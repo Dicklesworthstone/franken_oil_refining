@@ -117,6 +117,26 @@ class Fixture(unittest.TestCase):
         self.assertEqual(code, 8)
         self.assertIn("stall: not run", out)
 
+    def test_the_plants_checks_run_with_their_option_and_one_that_fails_is_red(self):
+        folder = self.root / "scripts/plant"
+        folder.mkdir(parents=True)
+        (self.root / "scripts/e2e").mkdir()
+        # Each stand-in ends well only if it was called as it should be.
+        ends = 'import sys\nsys.exit(sys.argv[1:] != ["--check"])\n'
+        for name, text in {"good_reference.py": ends, "bad_reference.py": 'import sys\nsys.exit("--check" in sys.argv and 3)\n',
+                           "writer_reference.py": "raise SystemExit(4)\n", "check_labels.py": ""}.items():
+            (folder / name).write_text(text)
+        (self.root / "scripts/e2e/rc_33_crude_day.sh").write_text('echo day > "$1"\n')
+        self.commit("no-bead: the plant's checks")
+        code, out = self.night("--only", "plant")
+        self.assertEqual(code, 8, out)
+        tally = json.loads(next(self.folder.glob("*-*.json")).read_text())
+        self.assertEqual({unit: end for unit, end in tally["results"].items() if unit.startswith("plant ")},
+                         {"plant good_reference.py --check": "ok", "plant bad_reference.py --check": "exit 3", "plant check_labels.py": "ok",
+                          "plant check_labels.py --self-test": "ok", "plant a day from crude": "ok"})
+        self.assertTrue((self.folder / "crude-day").exists())
+        self.assertIn("check_figures.py did not run", out)
+
     def test_a_dirty_clone_a_commit_without_a_gate_and_a_wrong_part_give_no_tally(self):
         (self.root / "stray").touch()
         self.assertEqual(self.night("--only", "stall")[0], 5)
