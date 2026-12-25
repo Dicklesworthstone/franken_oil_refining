@@ -35,12 +35,13 @@
 //!   another plant's flue gas, 2.8%, and steam and air come as hot as there (Pashikanti 2011).
 //! - **The preheat train** warms the crude with what leaves both towers: `preheat/mod.rs`. It works inside the towers' heat, so the books of the network know
 //!   nothing of it: they take in every product at 38 °C. The network's `heat_mw` of a tower is the same with and without it.
-//! - The furnaces of both towers and the ejectors are not here, nor any unit for what the coker and the cracker make.
+//! - The furnaces of both towers are no units of the network: `crude_state` gives them their fuel. The ejectors are not here, nor any unit for what the
+//!   coker and the cracker make.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
 #[path = "../../forl-unitops/tests/crude/mod.rs"]
-mod crude;
+pub mod crude;
 #[path = "../tests/leona/mod.rs"]
 pub mod leona;
 #[path = "preheat/mod.rs"]

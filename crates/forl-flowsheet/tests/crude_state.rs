@@ -121,6 +121,22 @@ fn the_train_keeps_its_order_all_day() {
     }
 }
 
+/// What six heaters burn, and what the reformer's outlet spares the first of its four (RC-33.66). `check_state.py` adds up every fire again.
+#[test]
+fn every_fire_has_the_level_that_the_twin_document_gives_it() {
+    let level = twin("Heaters, heat for each barrel").to_string();
+    let first = rows().0;
+    let of = |source: &'static str| first.iter().filter(move |row| row[6].starts_with(source));
+    let computed = of("model:forl_flowsheet::heaters");
+    assert!(computed.clone().all(|row| row[5] == level));
+    // At each fire the fuel's heat, the stack's heat and temperature, the air and four gases. At the exchanger its heat and five temperatures, then
+    // what is left for the cooler behind it and for the heater.
+    assert_eq!(computed.count(), 6 * 8 + 6 + 2);
+    let walls = of("invented:2 in 100 of what the fuel holds");
+    assert!(walls.clone().all(|row| row[2] == "wall_loss"));
+    assert_eq!(walls.count(), 6);
+}
+
 #[test]
 fn every_unit_has_the_level_that_the_twin_document_gives_it() {
     for (unit, level, _) in FRONT {

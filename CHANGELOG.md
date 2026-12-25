@@ -3157,6 +3157,8 @@ comparison was written before the numbers were read, and most of the newer forec
   A flooding law was tried first. As its rule was written it missed the real towers by a sixth to a quarter.
 - **Refusals keep their code (RC-33.65).** A cracker asked to burn outside its card's CO/CO2 or O2 range now refuses with 106 instead of calling the card faulty. A flash inside a search for a temperature passes on the code of
   what refused below it, and an extent that would leave less than nothing says 105 for molecules as for lumps. The reformer's severity card reports the hydrogen that it makes, where a second formula contradicted it.
+- **The heaters burn fuel (RC-33.66).** Both day files say what each heater of the reformer, and in the refinery from crude those of both towers, burns, how much air it takes and what goes up its stack. The reformer's
+  outlet now warms its feed. Held against ten stack tests in Detroit, FORL's crude unit burns 94 in 100 too much for a barrel and its reformer 30 too little, where 15 were allowed, so it is level 1.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

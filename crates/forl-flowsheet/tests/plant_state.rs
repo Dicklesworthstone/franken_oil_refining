@@ -86,6 +86,21 @@ fn every_unit_has_the_level_that_the_twin_document_gives_it() {
     assert_eq!(levels, table);
 }
 
+/// What the reformer's four heaters burn, and what its outlet spares the first (RC-33.66).
+#[test]
+fn every_fire_has_the_level_that_the_twin_document_gives_it() {
+    let row = TWIN.split_once("| Heaters, heat for each barrel | ");
+    let level = row.unwrap().1.split_once(" |").unwrap().0;
+    let rows = rows(two_hours());
+    let first = &rows[..rows.len() / 2];
+    let of = |source: &'static str| first.iter().filter(move |row| row[6].starts_with(source));
+    let computed = of("model:forl_flowsheet::heaters");
+    assert!(computed.clone().all(|row| row[5] == level));
+    // As in `crude_state.rs`, where the two towers have a heater each besides.
+    assert_eq!(computed.count(), 4 * 8 + 6 + 2);
+    assert_eq!(of("invented:2 in 100 of what the fuel holds").count(), 4);
+}
+
 #[test]
 fn every_hour_has_the_same_rows_and_does_not_depend_on_the_others() {
     let rows = rows(two_hours());

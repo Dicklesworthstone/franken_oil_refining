@@ -67,6 +67,10 @@ impl<'a> DrumKernel<'a> {
         self.books.oils()
     }
 
+    pub fn books(&self) -> &Books<'a> {
+        &self.books
+    }
+
     pub fn evaluate_with_report(
         &self,
         layout: &ComponentLayout,

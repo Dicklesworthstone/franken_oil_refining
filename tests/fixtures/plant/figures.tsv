@@ -4239,3 +4239,95 @@ trays/design-practice	largest_flood	85	%	design	aiche-columns-2016	26
 trays/design-practice	two_passes_to_20_ft	24	in	design	aiche-columns-2016	24
 trays/design-practice	two_passes_from_20_ft	30	in	design	aiche-columns-2016	24
 trays/design-practice	one_pass_from_10_ft	30	in	design	aiche-columns-2016	24
+stack/crude-2017-08	charge_rate	150,091	bbl/day	measured	detroit-2017-08-22	5
+stack/crude-2017-08	oxygen	7.4	%	measured	detroit-2017-08-22	5
+stack/crude-2017-08	stack_temperature	311	degF	measured	detroit-2017-08-22	5
+stack/crude-2017-08	heat_input	196	1e6 Btu/h	measured	detroit-2017-08-22	5
+stack/crude-2017-08	dry_flow	68,375	scf/min	measured	detroit-2017-08-22	5
+stack/crude-2017-08	flue_gas_factor	8,180	scf/1e6 Btu	measured	detroit-2017-08-22	5
+stack/crude-2018-06	charge_rate	145,300	bbl/day	measured	detroit-2018-06-06	6
+stack/crude-2018-06	oxygen	7.6	%	measured	detroit-2018-06-06	6
+stack/crude-2018-06	stack_temperature	292	degF	measured	detroit-2018-06-06	6
+stack/crude-2018-06	heat_input	297	1e6 Btu/h	measured	detroit-2018-06-06	6
+stack/crude-2018-06	dry_flow	63,500	scf/min	measured	detroit-2018-06-06	6
+stack/crude-2018-06	flue_gas_factor	8,319	scf/1e6 Btu	measured	detroit-2018-06-06	6
+stack/crude-2019-01	charge_rate	129,857	bbl/day	measured	detroit-2019-01-09	10
+stack/crude-2019-01	oxygen	7.7	%	measured	detroit-2019-01-09	10
+stack/crude-2019-01	stack_temperature	289	degF	measured	detroit-2019-01-09	10
+stack/crude-2019-01	heat_input	280	1e6 Btu/h	measured	detroit-2019-01-09	10
+stack/crude-2019-01	dry_flow	71,600	scf/min	measured	detroit-2019-01-09	10
+stack/crude-2019-01	flue_gas_factor	8,315	scf/1e6 Btu	measured	detroit-2019-01-09	10
+stack/crude-2019-06	charge_rate	150,227	bbl/day	measured	detroit-2019-06-11	6
+stack/crude-2019-06	oxygen	6.7	%	measured	detroit-2019-06-11	6
+stack/crude-2019-06	heat_input	305	1e6 Btu/h	measured	detroit-2019-06-11	6
+stack/crude-2019-06	dry_flow	66,700	scf/min	measured	detroit-2019-06-11	6
+stack/crude-2019-06	flue_gas_factor	8,513	scf/1e6 Btu	measured	detroit-2019-06-11	6
+stack/crude-2019-08	charge_rate	150,000	bbl/day	measured	detroit-2019-08-15	9
+stack/crude-2019-08	oxygen	7.2	%	measured	detroit-2019-08-15	9
+stack/crude-2019-08	stack_temperature	300	degF	measured	detroit-2019-08-15	9
+stack/crude-2019-08	heat_input	297	1e6 Btu/h	measured	detroit-2019-08-15	9
+stack/crude-2019-08	dry_flow	71,100	scf/min	measured	detroit-2019-08-15	9
+stack/crude-2019-08	flue_gas_factor	8,548	scf/1e6 Btu	measured	detroit-2019-08-15	9
+stack/crude-2019-10	charge_rate	145,000	bbl/day	measured	detroit-2019-10-31	10
+stack/crude-2019-10	oxygen	8.2	%	measured	detroit-2019-10-31	10
+stack/crude-2019-10	heat_input	294	1e6 Btu/h	measured	detroit-2019-10-31	10
+stack/crude-2019-10	dry_flow	68,300	scf/min	measured	detroit-2019-10-31	10
+stack/crude-2019-10	flue_gas_factor	8,499	scf/1e6 Btu	measured	detroit-2019-10-31	10
+stack/charge-2015	charge_rate	17,999	bbl/day	measured	detroit-2015-07-21	10
+stack/charge-2015	oxygen	7.8	%	measured	detroit-2015-07-21	10
+stack/charge-2015	stack_temperature	368	degF	measured	detroit-2015-07-21	10
+stack/charge-2015	heat_input	121	1e6 Btu/h	measured	detroit-2015-07-21	10
+stack/charge-2015	dry_flow	30,300	scf/min	measured	detroit-2015-07-21	10
+stack/charge-2015	flue_gas_factor	8,313	scf/1e6 Btu	measured	detroit-2015-07-21	10
+stack/charge-2018	charge_rate	22,001	bbl/day	measured	detroit-2018-06-26	6
+stack/charge-2018	oxygen	4.9	%	measured	detroit-2018-06-26	6
+stack/charge-2018	heat_input	126	1e6 Btu/h	measured	detroit-2018-06-26	6
+stack/charge-2018	flue_gas_factor	8,247	scf/1e6 Btu	measured	detroit-2018-06-26	6
+stack/inter-2018	charge_rate	22,000	bbl/day	measured	detroit-2018-06-27	7
+stack/inter-2018	oxygen	5.5	%	measured	detroit-2018-06-27	7
+stack/inter-2018	heat_input	97.6	1e6 Btu/h	measured	detroit-2018-06-27	7
+stack/inter-2018	flue_gas_factor	8,238	scf/1e6 Btu	measured	detroit-2018-06-27	7
+stack/charge-2020	charge_rate	19,997	bbl/day	measured	detroit-2020-08-18	5
+stack/charge-2020	oxygen	5.7	%	measured	detroit-2020-08-18	5
+stack/charge-2020	stack_temperature	365	degF	measured	detroit-2020-08-18	5
+stack/charge-2020	heat_input	112	1e6 Btu/h	measured	detroit-2020-08-18	5
+stack/inter-2020	charge_rate	20,004	bbl/day	measured	detroit-2020-08-19	5
+stack/inter-2020	oxygen	5.3	%	measured	detroit-2020-08-19	5
+stack/inter-2020	stack_temperature	628	degF	measured	detroit-2020-08-19	5
+stack/inter-2020	heat_input	97.5	1e6 Btu/h	measured	detroit-2020-08-19	5
+stack/crude-2019-06	stack_temperature	306	degF	measured	detroit-2019-06-11	7
+stack/crude-2019-10	stack_temperature	297	degF	measured	detroit-2019-10-31	image 10
+stack/inter-2015	charge_rate_1	18,067	bbl/day	measured	detroit-2015-07-23	9
+stack/inter-2015	oxygen_1	7.0	%	measured	detroit-2015-07-23	9
+stack/inter-2015	stack_temperature_1	533	degF	measured	detroit-2015-07-23	9
+stack/inter-2015	heat_input_1	91.0	1e6 Btu/h	measured	detroit-2015-07-23	9
+stack/inter-2015	dry_flow_1	23,100	scf/min	measured	detroit-2015-07-23	9
+stack/inter-2015	flue_gas_factor_1	8,315	scf/1e6 Btu	measured	detroit-2015-07-23	9
+stack/inter-2015	charge_rate_2	20,720	bbl/day	measured	detroit-2015-07-23	9
+stack/inter-2015	oxygen_2	5.1	%	measured	detroit-2015-07-23	9
+stack/inter-2015	stack_temperature_2	540	degF	measured	detroit-2015-07-23	9
+stack/inter-2015	heat_input_2	105	1e6 Btu/h	measured	detroit-2015-07-23	9
+stack/inter-2015	dry_flow_2	20,000	scf/min	measured	detroit-2015-07-23	9
+stack/inter-2015	flue_gas_factor_2	8,315	scf/1e6 Btu	measured	detroit-2015-07-23	9
+stack/inter-2015	charge_rate_3	21,001	bbl/day	measured	detroit-2015-07-23	9
+stack/inter-2015	oxygen_3	4.6	%	measured	detroit-2015-07-23	9
+stack/inter-2015	stack_temperature_3	542	degF	measured	detroit-2015-07-23	9
+stack/inter-2015	heat_input_3	107	1e6 Btu/h	measured	detroit-2015-07-23	9
+stack/inter-2015	dry_flow_3	21,200	scf/min	measured	detroit-2015-07-23	9
+stack/inter-2015	flue_gas_factor_3	8,315	scf/1e6 Btu	measured	detroit-2015-07-23	9
+refinery/trecate-heaters	crude_2_yearly	581.337	GWh/yr	design	trecate-2012-project	49
+refinery/trecate-heaters	crude_2_per_tonne	285,9	kWh/t	design	trecate-2012-project	49
+refinery/trecate-heaters	crude_3_yearly	1.191.609	MWh/yr	design	trecate-2012-project	49
+refinery/trecate-heaters	crude_3_per_tonne	171,0	kWh/t	design	trecate-2012-project	49
+refinery/trecate-heaters	vacuum_yearly	219.082	GWh/yr	design	trecate-2012-project	49
+refinery/trecate-heaters	vacuum_per_tonne	114,5	kWh/t	design	trecate-2012-project	49
+refinery/trecate-heaters	reformer_per_tonne	567,8	kWh/t	design	trecate-2012-project	49
+refinery/trecate-heaters	cyclic_reformer_per_tonne	646,0	kWh/t	design	trecate-2012-project	49
+reformer-exchanger/reichstett	approach	80	K	design	cordis-reichstett	-
+reformer-exchanger/reichstett	approach_of_plates	33	K	design	cordis-reichstett	-
+reformer-exchanger/reichstett	furnace_outlet	500	degC	design	cordis-reichstett	-
+reformer-exchanger/litvinov	approach	48	K	design	alfa-laval-litvinov	1
+stack/coker-2020	charge_rate	38,500	bbl/day	measured	detroit-2020-08-11	3
+stack/coker-2020	heat_input	208	1e6 Btu/h	measured	detroit-2020-08-11	3
+stack/gas-oil-2020	charge_rate	43,000	bbl/day	measured	detroit-2020-08-13	3
+stack/gas-oil-2020	heat_input	51.1	1e6 Btu/h	measured	detroit-2020-08-13	3

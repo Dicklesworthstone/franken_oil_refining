@@ -579,6 +579,9 @@ are estimates, not measurements.
   Next: a tower whose owner prints its width together with its crude, so that the right load is known before the answer.
   RC-33.65 mends what a second reader found: refusals that lost their code on the way up (a cracker outside its card's box, a flash inside a search for a temperature, a molecule's extent below nothing), and a severity card that
   reported one amount of hydrogen and made another. No number of the refinery comes from that card.
+  RC-33.66 lets the heaters burn and holds their heat for a barrel against ten stack tests that Michigan publishes of a refinery in Detroit, by a stamped forecast. It fails: the crude unit's heaters burn 94 in 100 too
+  much and the reformer's 30 too little, where 15 were allowed. A copy of another refinery's crude heater does no better, but another refinery's reformer does. Level 1. The three heaters between the reformer's beds, which hang on its reactions alone, come within 15.
+  Next: why the crude comes so cold to its heater, which RC-33.63 found against Suez as well.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

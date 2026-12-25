@@ -10,9 +10,14 @@ use super::refinery::{
     reforming_tubes, regenerator_operation, shift_beds,
 };
 use forl_flowsheet::Port;
+use forl_flowsheet::heaters::{
+    AIR_K, APPROACH_K, CHARGE_STACK, FUEL, INTERHEATERS_STACK, Stack, WALLS, exchange, fire,
+};
 use forl_flowsheet::hydrogen_plant::STACK_PA;
 use forl_flowsheet::light_column::kernel::{ColumnRun, Duty};
 use forl_flowsheet::network::caloric::CaloricPhase;
+use forl_flowsheet::network::gas::GasData;
+use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::{
     ComponentIx, ComponentKind, FlowEnthalpyPort, MaterialAmount, ProcessStream,
 };
@@ -22,6 +27,7 @@ use forl_unitops::hydrotreater::HydrotreaterConditions;
 use forl_unitops::hydrotreater::bed::AdiabaticBed;
 use forl_unitops::reformer::train::Flows;
 use std::fmt::{Display, Write};
+use std::sync::LazyLock;
 
 /// The units, their level in `docs/twin.md` and what computes them.
 pub const UNITS: [(&str, u8, &str); 22] = [
@@ -146,6 +152,11 @@ const TOP: Origin<'static> = (Some(0), "invented:25 kPa from the reboiler to the
 /// The pipe in the middle of each reformer bed, in meters. The source prints neither a radius nor a height.
 const INNER_RADIUS: f64 = 0.55;
 const RING: Origin<'static> = (Some(0), "invented:one inner radius for all four beds");
+/// What the heaters burn, and the exchanger between the reformer's outlet and its feed.
+const FIRES: Origin<'static> = (Some(1), "model:forl_flowsheet::heaters");
+const THROUGH_THE_WALLS: Origin<'static> = (Some(0), "invented:2 in 100 of what the fuel holds");
+/// Above this temperature the network's own records speak for what flows between the reactors, K. All of it has boiled by then.
+pub const BOILED_K: f64 = 500.0;
 /// A unit of another size than its plant's.
 const AS_AT_THE_PLANT: Origin<'static> = (
     Some(0),
@@ -399,7 +410,69 @@ impl Rows<'_> {
         }
     }
 
-    fn reformer(&mut self, units: &Units<'_>, outcome: &Outcome) {
+    /// What a heater burns for the heat that it gives, and where that heat goes.
+    pub fn burns(&mut self, heater: &str, stack: Stack, given_j: f64) {
+        static GAS: LazyLock<GasData> = LazyLock::new(|| GasData::gri30().unwrap());
+        let fired = fire(&GAS, &FUEL, stack, WALLS, AIR_K, given_j).unwrap();
+        self.row(heater, "gross_heat", fired.gross_j, "J", FIRES);
+        self.row(heater, "stack_loss", fired.stack_j, "J", FIRES);
+        self.row(heater, "wall_loss", fired.walls_j, "J", THROUGH_THE_WALLS);
+        self.row(heater, "stack_temperature", stack.kelvin, "K", FIRES);
+        self.row(heater, "air", fired.flue.air, "mol", FIRES);
+        for (gas, amount) in [
+            ("CO2", fired.flue.carbon_dioxide),
+            ("H2O", fired.flue.water),
+            ("N2", fired.flue.nitrogen),
+            ("O2", fired.flue.oxygen),
+        ] {
+            self.row(heater, &format!("flue_gas.{gas}"), amount, "mol", FIRES);
+        }
+    }
+
+    /// The exchanger in which the last bed's outlet warms the feed before its first heater. Gives the joules that it passes.
+    fn feed_and_outlet(&mut self, units: &Units<'_>, outcome: &Outcome, outlet: [f64; 2]) -> i64 {
+        let basis = self.basis;
+        let books = units.drums[0].inner().books();
+        let feed = &outcome.inlets("REFORMER")[0];
+        let heat = |stream: &ProcessStream, pascal: f64| {
+            let inventory = stream.inventory.clone();
+            move |kelvin: f64| -> Result<f64, ModelError> {
+                if kelvin <= BOILED_K {
+                    return books.at_rest(&basis.layout, &inventory, kelvin, pascal);
+                }
+                let gas = basis.stream(inventory.clone(), kelvin, 1e6, CaloricPhase::Vapor);
+                let joules = gas.enthalpy.flow_enthalpy_on(basis.caloric.reference());
+                Ok(joules.unwrap() as f64)
+            }
+        };
+        let [outlet_k, outlet_pa] = outlet;
+        let feed_pa = 1e3 * units.site.train().beds[0].pressure_kpa;
+        let passed = exchange(
+            &heat(feed, feed_pa),
+            self.joules(feed) as f64,
+            &heat(outcome.outlet("REFORMER", 0), outlet_pa),
+            outlet_k,
+            APPROACH_K,
+        )
+        .unwrap();
+        let place = "REFORMER/exchanger";
+        self.row(place, "heat_passed", passed.joule, "J", FIRES);
+        for (quantity, kelvin) in [
+            ("feed_in_temperature", passed.feed_in_k),
+            ("feed_out_temperature", passed.feed_out_k),
+            ("outlet_in_temperature", passed.outlet_in_k),
+            ("outlet_out_temperature", passed.outlet_out_k),
+            ("closest_approach", passed.closest_k),
+        ] {
+            self.row(place, quantity, kelvin, "K", FIRES);
+        }
+        // The drum's heat is that of all the coolers before it.
+        let cooled = outcome.unit("REFSEP").heat_into_unit_j + passed.joule as i64;
+        self.row("REFSEP/cooler", "heat", cooled, "J", FIRES);
+        passed.joule as i64
+    }
+
+    fn reformer(&mut self, units: &Units<'_>, outcome: &Outcome, outlet_pa: f64) {
         const PARTS: usize = 5;
         let from = unit("REFORMER");
         let feed = &outcome.inlets("REFORMER")[0];
@@ -431,13 +504,23 @@ impl Rows<'_> {
                 ("aromatics", of(&|lump| matches!(lump, Lump::Aromatic(_)))),
             ]
         };
-        let (mut flows, mut arriving) = (first, self.joules(feed));
+        let last = units.site.train().beds(&first).unwrap().pop().unwrap();
+        let passed = self.feed_and_outlet(units, outcome, [last.kelvin, outlet_pa]);
+        let (mut flows, mut arriving) = (first, self.joules(feed) + passed);
         for (i, bed) in units.site.train().beds.into_iter().enumerate() {
             let number = i + 1;
             let printed = |quantity: &str| format!("reformer/pashikanti/{quantity}_{number}");
             let heated = self.joules(&heat_in(flows, bed.inlet_k));
             let object = format!("REFORMER/heater.{number}");
-            self.row(&object, "heat", heated - arriving, "J", from);
+            let given = heated - arriving;
+            // What the first heater still has to give hangs on the exchanger before it.
+            let (origin, stack) = if i == 0 {
+                (FIRES, CHARGE_STACK)
+            } else {
+                (from, INTERHEATERS_STACK)
+            };
+            self.row(&object, "heat", given, "J", origin);
+            self.burns(&object, stack, given as f64);
             let object = format!("REFORMER/bed.{number}");
             let mass = bed.catalyst_kg;
             if units.site.catalyst == 1.0 {
@@ -772,7 +855,7 @@ impl Rows<'_> {
             self.row(name, "heat", found.heat_into_unit_j, "J", unit(name));
             self.row(name, "work", found.shaft_work_by_unit_j, "J", unit(name));
         }
-        self.reformer(units, outcome);
+        self.reformer(units, outcome, reformed_pa);
         self.steam_reformer(outcome);
         self.hydrogen_plant(outcome);
         self.hydrotreater(units, outcome);

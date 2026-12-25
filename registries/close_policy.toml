@@ -421,6 +421,10 @@ tests = ["forl-flowsheet/tower_width"]
 bead = "RC-33.65"
 tests = ["forl-unitops/refusal_codes"]
 
+[[target_override]]
+bead = "RC-33.66"
+tests = ["forl-flowsheet/heaters_per_barrel"]
+
 # RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
 [[target_override]]
 bead = "RC-33.11"

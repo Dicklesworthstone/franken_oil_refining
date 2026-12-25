@@ -17,6 +17,7 @@ pub mod drum;
 mod envelope;
 pub mod exhaust_boiler;
 pub mod gas_turbine;
+pub mod heaters;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;
 pub mod light_column;

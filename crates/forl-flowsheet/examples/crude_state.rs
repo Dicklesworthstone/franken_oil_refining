@@ -37,6 +37,9 @@
 //!   `product-coolers` takes out what the tower's products still carry above 38 °C, and condenses the steam that leaves with the gas.
 //! - **The residue** of the crude tower goes hot to `VACUUM/heater`. The refinery's books know it only at 38 °C: they take its heat out of `TOWER` and put it
 //!   into `VACUUM`. That is `heat_kept` of `TOWER/residue`.
+//! - **The heaters** of the towers and of the reformer have a fire: what their fuel holds, what goes up the stack and through the walls, and the flue gas.
+//!   `plant_state.rs` explains the rows. Both towers' heaters share the stack that a refinery in Detroit has for them. Held against the tests of that
+//!   stack they burn nearly twice as much for each barrel, and FORL does not know why (RC-33.66). The coker's and the cracker's heaters have no fire.
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -67,6 +70,7 @@ pub use site::refinery;
 
 use forl_flowsheet::RunError;
 use forl_flowsheet::crude_tower::{CrudeRun, CrudeTowerKernel};
+use forl_flowsheet::heaters::CRUDE_STACK;
 use forl_flowsheet::width;
 use forl_thermo_bridge::water::Saturation;
 use forl_unitops::crude::cuts::{self, WATER_KG_M3};
@@ -225,7 +229,7 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 9] = [
+pub const UNKNOWN: [(&str, &str); 10] = [
     (
         "PREHEAT/exchanger",
         "the size, how many shells it has, and how dirty it is",
@@ -242,8 +246,15 @@ pub const UNKNOWN: [(&str, &str); 9] = [
         "VACUUM/tray",
         "the diameter, and whether trays or packings stand there: these are stages in equilibrium",
     ),
-    ("TOWER/heater", "the fuel that it burns"),
-    ("VACUUM/heater", "the fuel that it burns"),
+    (
+        "TOWER/heater",
+        "tubes and burners, and whether the refinery makes enough gas for its fire",
+    ),
+    ("VACUUM/heater", "tubes and burners, as at the other heater"),
+    (
+        "REFORMER/exchanger",
+        "the size, and how many shells or plates it has",
+    ),
     (
         "COKER/drum",
         "which of the drums fills, and for how long: the coke is an hour's average",
@@ -415,7 +426,9 @@ fn inside(
     for stream in &all {
         inner(rows, stream);
     }
-    rows.row(&format!("{unit}/heater"), "heat", heater_j, "J", PARTING);
+    let heater = format!("{unit}/heater");
+    rows.row(&heater, "heat", heater_j, "J", PARTING);
+    rows.burns(&heater, CRUDE_STACK, heater_j);
     for (place, joule, from) in heats_in(names, given, found) {
         let pump = place.replace("/cooler.", "/pump.");
         let warmed = preheat::ORDER

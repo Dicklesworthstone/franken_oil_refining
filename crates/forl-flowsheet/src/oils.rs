@@ -224,6 +224,21 @@ impl<'a> Books<'a> {
         Ok(i128::from(joules))
     }
 
+    /// The heat of these amounts at rest at one temperature and pressure, J on the network's scale, whatever part of them boils.
+    pub fn at_rest(
+        &self,
+        layout: &ComponentLayout,
+        inventory: &StreamInventory,
+        kelvin: f64,
+        pascal: f64,
+    ) -> Result<f64, ModelError> {
+        let moles = self.oils.moles(inventory)?;
+        let [ideal, formed] = self.datum_j(layout, inventory, &moles)?;
+        let split = self.oils.substances.split(kelvin, pascal, &moles)?;
+        let all: f64 = moles.iter().sum();
+        Ok(all * split.j_mol - ideal + formed)
+    }
+
     /// The way back: a stream's heat on the equation's scale, J.
     pub(crate) fn heat(
         &self,

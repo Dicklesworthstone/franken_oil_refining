@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -21,6 +21,8 @@ ts, check, ok and what was counted. Exit 0 only if every check passes, 1 if one 
 - energy:    for every hour and unit, enthalpy in + heat = enthalpy out + work
 - mass:      the mass flows printed for the streams agree with their elements, and the feeds' with the products'
 - places:    what a model says inside a unit ends in what leaves the unit, and the parts of its heat add up
+- fires:     a fuel holds what its heater's tubes, the stack and the walls take. All fires burn the same fuel, in air. The exchanger before the
+             reformer's first heater never brings the feed to the warmth of the outlet. With --levels these rows have the level of docs/twin.md
 - changes:   the stream named in the header brings its share of the first hour's mass, and another one in every hour
 
 A file of cuts has kilograms, printed with 16 digits, where the other has whole numbers of molecules. Its gaps may be 1 part in 10^9
@@ -99,6 +101,10 @@ TWIN = {
 # The row of docs/twin.md for the sizes that the header names, and these.
 WIDTH = "Width of a crude tower"
 SIZES = {("TOWER", "diameter"), ("TOWER", "height"), ("TOWER/tray", "distance")}
+# The row of docs/twin.md for every row of this model, and the oxygen in dry air.
+HEATERS = "Heaters, heat for each barrel"
+FIRE = "model:forl_flowsheet::heaters"
+AIR_OXYGEN = 0.209476
 # What leaves the two towers inside, and the stream of the refinery that it becomes.
 LAYERS = {
     "TOWER": ["gas", "naphtha", "kerosene", "light_diesel", "diesel", "gas_oil", "residue", "water"],
@@ -241,6 +247,10 @@ def check(lines, levels=None, figures=None, tables=None):
     if header["run"]:
         twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels or "", re.M))
         yield sizes(header, "1" if levels is None else twin.get(WIDTH))
+
+    if not header["cut"]:
+        twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels or "", re.M))
+        yield fires(table, {row[3] for row in opening if row[4] == FIRE}, "1" if levels is None else twin.get(HEATERS))
 
     present ={thing for thing, quantity, *_ in opening if quantity == "enthalpy"}
     good = len(streams) == len(header["connect"]) and ("-", "-") not in streams.values()
@@ -587,6 +597,34 @@ def towers(header, table, inside, step):
     yield from gaps.told()
 
 
+def fires(table, found, level):
+    """Every heater's fire, and the exchanger before the reformer's first heater."""
+    off, count, worst = [], 0, 0.0
+    for time, state in table.items():
+        burned = []
+        for place in [place for place, quantity in state if quantity == "gross_heat"]:
+            count += 1
+            of = {quantity: float(value) for (name, quantity), value in state.items() if name == place and value is not None}
+            gross = of["gross_heat"]
+            worst = max(worst, abs((of["heat"] + of["stack_loss"] + of["wall_loss"]) / gross - 1))
+            carbon, water, nitrogen, oxygen = (of[f"flue_gas.{gas}"] / gross for gas in ("CO2", "H2O", "N2", "O2"))
+            air = of["air"] / gross
+            # Per joule of fuel: its carbon, its hydrogen, and what oxygen and nitrogen the flue gas holds beyond the air's.
+            burned.append((carbon, water, carbon + water / 2 + oxygen - air * AIR_OXYGEN, nitrogen - air * (1 - AIR_OXYGEN)))
+            if min(of["heat"], of["stack_loss"], of["wall_loss"], oxygen) <= 0:
+                off.append([time, place, "a part that is not there"])
+        for one in burned[1:]:
+            if any(abs(a - b) > CLOSE * burned[0][0] for a, b in zip(one, burned[0])):
+                off.append([time, "another fuel, or not burned in air"])
+        at = lambda quantity: float(state.get(("REFORMER/exchanger", quantity)) or 0)
+        ends = [at(f"{stream}_temperature") for stream in ("feed_in", "outlet_out", "feed_out", "outlet_in")]
+        near = min(ends[1] - ends[0], ends[3] - ends[2])
+        if not (0 < ends[0] < ends[2] and 0 < at("closest_approach") <= near * (1 + CLOSE) and at("heat_passed") > 0):
+            off.append([time, "REFORMER/exchanger", ends])
+    good = count > 0 and not off and worst < CLOSE and found == {level}
+    return "fires", good, {"fires": count, "largest_relative_gap": worst, "levels": sorted(found), "off": off[:3]}
+
+
 def places_off(state, time, formulas, weights):
     """What does not fit between the places inside the units and the streams that leave them, in one hour."""
     off = []
@@ -643,7 +681,9 @@ def places_off(state, time, formulas, weights):
                 same(f"{place} {gas}", share, amounts[gas] / sum(amounts.values()), 1e-6)
 
     heaters = sum(n for (name, quantity), n in state.items() if name.startswith("REFORMER/heater.") and quantity == "heat")
-    same("the reformer's heaters", heaters, state["REFORMER", "heat"], 1e-9)
+    passed = state["REFORMER/exchanger", "heat_passed"]
+    same("the reformer's heaters and its exchanger", heaters + passed, state["REFORMER", "heat"], 1e-9)
+    same("the drum's cooler and the exchanger", state["REFSEP/cooler", "heat"] - passed, state["REFSEP", "heat"], 0.0)
     coolers = sum(n for (name, quantity), n in state.items() if name.startswith("SHIFT/cooler.") and quantity == "heat")
     same("the coolers before the shift beds", coolers, state["SHIFT", "heat"], 1e-9)
     tubes, rest = (state[f"FURNACE/{part}", "heat"] for part in ("tubes", "steam-and-walls"))
@@ -682,6 +722,7 @@ FAULTS = {
     "energy": ("KNOCKOUT", "heat", 3, lambda x: str(int(x) + 1)),
     "mass": ("PSA.1", "mass_flow", 3, lambda x: str(float(x) * 1.0001)),
     "places": ("REFORMER/bed.4@1", "temperature", 3, lambda x: str(float(x) + 1.0)),
+    "fires": ("REFORMER/heater.2", "stack_loss", 3, lambda x: str(float(x) * 1.000001)),
 }
 FAULTS_OF_A_CRUDE_REFINERY = {
     **FAULTS,

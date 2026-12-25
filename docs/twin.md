@@ -71,6 +71,7 @@ Three rules go with the levels:
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
 | Width of a crude tower | 1 | A copy of three towers that stand: Rijeka, Pengerang and Whitegate carry 22 to 24 t/h of crude on a square metre. Each is found within 5 in 100 of its width from the other two. A flooding law was tried first and failed: with the load of FORL's first tower, as its rule said, it makes Rijeka 24 and Pengerang 17 in 100 too wide, where 15 were allowed, and lets Whitegate flood at 5,660 t a day, where it carried 7,080. With the load of the tower on Leona crude it comes within 9 in 100 of all three, which was seen only afterwards (RC-33.64, below) | A tower whose owner prints its width together with its crude |
+| Heaters, heat for each barrel | 1 | What the heaters of FORL's refinery give to a barrel, burned as fuel of the composition that a laboratory found in Detroit, with the oxygen and the temperature of Detroit's stacks. A forecast, stamped before the answers were read, fails both ways. FORL's crude unit burns 61 to 168 in 100 more for a barrel than six tests there print, where 15 were allowed on average, and its reformer 25 to 34 in 100 less. A copy of another refinery's crude heater does no better, but another refinery's reformer does (RC-33.66, below) | A refinery that prints for one day how warm its crude comes to the heater, what it distills and what it burns |
 | Preheat fouling | 2 | Panchal's law of 1999 in an exchanger that warms crude with residue. SciPy gives the same deposits. The published rate predicts no fouling at a refinery's two hottest exchangers. With that constant and the exchanger's area set on the first of three periods, the deposit in the other two is missed by 0.90 and 0.58 m² K/kW of up to 8. "It grows as it did the first time" misses by 1.10 and 0.62. The crude's outlet, which a thermometer read, is missed by 3.1 and 1.1 K, and by that copy by 1.8 and 1.2. So the law adds next to nothing yet. Polley's form is not confirmed | More exchangers of one train, so that temperature and speed can be told apart |
 | Coke drum, wall | 2 | Conduction through steel and the coke behind it. FrankenSim and an exact solution give the same temperatures. Three constants set on one fill of a real drum miss its other fills by 42 °F in the middle one of 30 cases, and copying that fill misses by 50. On average they are 50 and 52 °F off | A drum whose fills print their feed and steam rates |
 | Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
@@ -80,7 +81,7 @@ Three rules go with the levels:
 | Air cooler | 3 | Gnielinski's law inside the tubes, three rows against the air, water and air from FrankenSim. The conductance of the fins has two numbers, fitted to 27 points of a pilot cooler in Almería. A forecast for two later campaigns, posted before their answers were read, misses the water's outlet by 0.34 K at 22 points and by 0.29 K at 14, where 1.0 K was allowed. The best of five rivals, a rule of thumb with three fitted numbers, misses by 0.34 and 0.37 K, so the lead is thin. A constant approach misses by 4.7 and 6.0 K. Nine points with a faster fan than the fit had were refused (RC-33.37, below) | A refinery's air cooler, with its own points. Wind, and hot air that is drawn in again |
 | Gas turbine | 1 | Morris's cycle, FrankenSim's gas data, a published efficiency of the compressor, and two numbers fitted to three years of one machine in Turkey. A forecast for the next two years, posted before they were read, misses the electricity by 1.4 and 1.9%, where 3% was allowed, but the exhaust of 2014 by 5.001 K, where 5 K was allowed. It was calculated with NASA's gas data. FORL's own miss is 4.905 K. A copy of the most alike hour comes nearer to the exhaust. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings (RC-33.39, below) | A machine whose fuel is measured |
 | Steam boiler behind a gas turbine | 1 | The first law and one number for each boiler, the pinch, with FrankenSim's gases and steam. Three forecasts for the flow sheets of Trecate's turbine boiler, posted before they were read, all fail: the first law gives 17.8 and 25.4% more steam than the sheets, where 5% was allowed, and the pinch that would fit lies outside its range. The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place (RC-33.41, below) | A boiler with measured gas and steam |
-| Fired heaters, coolers | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
+| Fired heaters, coolers | 0 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. What a refinery's heaters give to a barrel is held against Detroit in the row "Heaters, heat for each barrel". At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
 
@@ -880,7 +881,7 @@ tower left in each slice of the curve.
 - **A real heavy gas oil holds more metal.** The trays here are ideal and no droplets of residue fly along with the vapor. At Luján such droplets brought metals, carbon residue and asphaltenes into the heavy gas oil,
   [and the rebuild was to end that](https://www.ogj.com/home/article/17233010/low-capital-revamp-increases-vacuum-gas-oil-yield). What is printed here is the least that a cracker's feed would have.
 - **What is assumed.** 1.2 t/h of oil that the tower leaves in the gas to the ejectors count as light gas oil, because the network knows no such gas. No oil cracks. The heavy pumparound takes 0.7 of the heat for each kilogram of
-  gas oil that another plant's tower took in 1992, as at Luján. Neither furnace nor ejectors exist.
+  gas oil that another plant's tower took in 1992, as at Luján. Its ejectors do not exist, and its heater burns fuel only in the day file (RC-33.66).
 - **What the next units may take from here.** A coker gets the vacuum residue with its density, its elements and its carbon residue of 22.7 wt%. Almost all of that is the carbon residue that the assay prints above 520 °C. A cracker gets
   the gas oils' sulfur, nitrogen and hydrogen. Their metals and carbon residue are too low for judging a cracker's catalyst. Carbon residue is no element: the network does not carry it, and it is added up from the components' own.
 - **The same slices for both towers.** They are 15 °C wide up to 700 °C. Below 1 part in a million of the residue the lightest slices are joined into one.
@@ -1269,6 +1270,65 @@ Over the first three the law misses by 21 in 100 and the copy by 4, each tower b
 `cargo test --locked -p forl-flowsheet --test tower_width -- --nocapture` prints every comparison. `scripts/e2e/rc_33_tower_width.sh OUT` adds the second calculation (`scripts/plant/tower_width_reference.py`), which finds all
 94 widths within a hundredth of a millimetre, and plants faults that the checks must find.
 
+### What the heaters burn for each barrel, held against Detroit
+
+Heaters are where a refinery burns most of its fuel, and FORL's gave heat without burning anything. RC-33.66 lets them burn, and asks whether FORL's refinery needs as much heat for a barrel as a real one.
+**It does not. The forecast fails for the crude unit and for the reformer: level 1.**
+
+**What was foretold.** Michigan publishes the stack tests of Marathon's refinery in Detroit. Each report prints how many barrels a day the unit ran, the oxygen and temperature in its stack, and the heat that
+its fuel brought. The rule took the heat that FORL's tubes take for a barrel, Detroit's barrels, and the loss up the stack from Detroit's own oxygen and temperature. The fuel is the one that a laboratory
+analyzed there in June 2022, and 2 in 100 of its heat go through the walls, which is assumed. The reports of June 2018 print no temperature for the reformer's stacks, so the mean of the same stacks' tests of 2015 and 2020 stands in. Rule and forecast were each stamped by two outside authorities before the printed heats were read.
+
+| Test in Detroit | Barrels a day | Foretold | Printed | Miss |
+|---|---|---|---|---|
+| Crude and vacuum heaters, [August 2017](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20170822.pdf) | 150,091 | 525 | 196 | +168 in 100 |
+| [June 2018](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20180606.pdf) | 145,300 | 506 | 297 | +70 |
+| [January 2019](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20190109.pdf) | 129,857 | 452 | 280 | +61 |
+| [June 2019](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20190611.pdf) | 150,227 | 523 | 305 | +71 |
+| [August 2019](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20190815.pdf) | 150,000 | 522 | 297 | +76 |
+| [October 2019](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20191031.pdf) | 145,000 | 507 | 294 | +72 |
+| **All six** | | | | **94 in 100, 15 allowed: fails** |
+| Reformer, [charge heater](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20150721.pdf) and [interheaters](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20150723.pdf), July 2015 | 17,999 and 19,929 | 46 + 100 | 121 + 101 | -34 |
+| The same, [June](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20180626.pdf) [2018](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20180627.pdf) | 22,001 and 22,000 | 55 + 112 | 126 + 98 | -25 |
+| **Both pairs** | | | | **30 in 100, 15 allowed: fails** |
+
+Heats are in million Btu an hour, as the reports print them.
+
+- **The crude unit takes too much.** FORL burns 84 thousand Btu for a barrel of crude, Detroit 31 to 52. FORL's crude comes to its heater at 240 °C. How warm Detroit's comes is not printed, and neither is its crude. The
+  preheat train is level 1, but three real trains bring theirs to 191, 224 and 253 °C (RC-33.63), so FORL's is no odd one out. Where the gap comes from is open.
+- **It is not alone with that.** Tosco's crude heater burned 80 and 87 thousand Btu a barrel in 1981, without a vacuum heater. Copied to Detroit it misses by 93.6 in 100, a hair less than FORL's 94.0. What the refinery of
+  [Trecate](https://va.mite.gov.it/File/Documento/58680) declares for each tonne of crude misses by 151.
+- **The reformer's first heater gives too little.** FORL now warms its feed with what leaves the last bed, up to 80 K below it. Eight tubular exchangers in
+  [Reichstett](https://cordis.europa.eu/project/id/EE.-00143-84) came no closer. The first heater then burns 55 to 62 in 100 less than Detroit's. Behind an exchanger that comes within 48 K, as [one in Litvínov](https://assets.alfalaval.com/documents/pae4efa6b/alfa-laval-packinox-unipetrol-case-story-en.pdf)
+  was made for, it would burn still less. Detroit's reports do not say what warms its feed. The three heaters between the beds, which hang on the reactions alone, are 1 in 100 below, 15 above and, in 2020, 6 above.
+- **Copies beat FORL here.** Trecate declares 568 kWh for a tonne of its semi-regenerative reformer's feed and 646 for the cyclic one's. Copied to Detroit they miss by 13 and 7 in 100.
+- **The forecast for the reformer was expected to fail.** The heats of August 2020 were known from RC-33.33, and the forecast said so. They are told and not judged: 27 in 100 too little.
+- **No choice that the rule had left open closes a gap:** net instead of gross heat, walls that lose nothing or 4 in 100, colder air, the crude heater alone, the other exchanger, or the heat of FORL's first crude tower with
+  its own plant's 221 °C.
+- **One report contradicts itself.** In August 2017 the stack's own flow and oxygen ask for 324 million Btu an hour where 196 are printed. At the other five they ask for 2 in 100 less to 16.5 more than printed. Without
+  that test the miss is 70 in 100, and with the heat that each stack's flow asks for it is 63.
+
+**In FORL's refinery from crude**, first hour, each heater with the mean of the tests of its kind of stack:
+
+| Heater | Gives to the oil, MW | Burns, MW | Up the stack, MW |
+|---|---|---|---|
+| Crude tower's | 70.1 | 85.3 | 13.5 |
+| Vacuum tower's | 18.5 | 22.5 | 3.6 |
+| Reformer's first | 6.5 | 8.0 | 1.4 |
+| Second | 6.4 | 8.4 | 1.9 |
+| Third | 3.6 | 4.7 | 1.1 |
+| Fourth | 2.4 | 3.1 | 0.7 |
+
+Together they burn 132 MW and send up 24.6 t of carbon dioxide an hour. Between the reformer's last bed and its feed 27.9 MW pass: the outlet cools from 515 to 132 °C and the feed warms from 79 to 435 °C, with never less than
+51 K between them. Without that exchanger the first heater would have to give 34.4 MW instead of 6.5.
+
+- **How far off this may be:** the crude unit's fires by a factor of 1.6 to 2.7 too large, the first heater's by one of 2.2 to 2.7 too small, if Detroit is a fair measure. A scene may show them, with their level.
+- **Left out:** the coker's and the hydrotreater's heaters. Their feeds come cold in FORL and no exchanger spares them anything, so their heat says nothing yet. Also left out are what burns in the fires (the
+  refinery's own fuel gas is not led to them), soot, and the size of a heater.
+
+`cargo test --locked -p forl-flowsheet --test heaters_per_barrel -- --nocapture` prints every comparison, and `scripts/e2e/rc_33_heaters.sh OUT` adds the second calculation (`scripts/plant/heaters_reference.py`) and plants
+faults that the checks must find.
+
 ### A residue hydrocracker, foretold from the year before
 
 FORL has no unit that cracks vacuum residue in hydrogen. Before building one, RC-33.23 asked whether a rate law foretells a real one. The refinery in Burgas prints 39 dated runs of 2022 and 28 of 2023 of
@@ -1494,7 +1554,7 @@ were set on this same unit, and the amine circuit has no plant with this gas. Th
   that unit's reason. No simpler model takes over.
 - **What is invented.** The plants never stood on one site. The separators behind the hydrotreater and the steam reformer part liquid from gas perfectly. The purge (10%) and the
   temperatures of their coolers are assumed. No heat is recovered between units. What the compressors between the reformer's drums put in stands in one number with the heat taken out, and no other compressor is counted. The example lists these in its
-  module `joints`. The furnaces of the other units are not there either.
+  module `joints`. The furnaces of the other units are not in the network either. The state file burns fuel for the reformer's (RC-33.66).
 
 #### The gases behind the reformer
 
@@ -1691,7 +1751,8 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 - **The hydrotreater is used below its data.** Its law was set on an oil with 1.34% sulfur, and refuses Leona's 0.73% with that plant's range. The example widens the range down to what was left at the
   end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
 - **The crude is warmed** by what leaves both towers, since RC-33.63, as in "What warms the crude before its heater".
-- **What is not there:** the desalter's water, the fuel of both towers' heaters, the vacuum tower's ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and units for what the coker and the cracker make.
+- **The heaters burn** since RC-33.66, as in "What the heaters burn for each barrel". The reformer's outlet warms its feed.
+- **What is not there:** the desalter's water, the refinery's own gas as fuel, the vacuum tower's ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and units for what the coker and the cracker make.
 
 **Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. `plant_state.rs` writes its
 day, and the website's scene shows that one. `crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind, and `crude_state.rs` writes its day (section 6).
@@ -1757,22 +1818,23 @@ empties every 34 hours; what touches their wall from the inside is invented. `sc
 steps, about 260,000 and 520,000 balances, and fails if the two differ by more than the script states.
 
 A scene needs a state to draw. `crates/forl-flowsheet/examples/plant_state.rs` writes one for the refinery of section 3: a day in
-24 steps of an hour, with 2,615 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
+24 steps of an hour, with 2,658 rows for each. Every hour a fifth of a percent less diesel comes in. Each row gives a number, its
 unit, where it comes from and the level of the model behind it. The scene may draw only what is in that file, and it shows the
 level. The website's exhibit of the reformer draws the four beds from it. No scene reads the rest yet.
 
 | In the file | Not in it, and why |
 |---|---|
-| Every stream: flow, composition, temperature, enthalpy, and how much of it is gas | How much of the cold naphtha boils on its way to the first heater |
+| Every stream: flow, composition, temperature, enthalpy, and how much of it is gas | How much of the naphtha has boiled where, on its way through the exchanger before the first heater |
 | The pressure of what leaves the twelve published units | The pressure between the others. Nobody has computed one |
 | What happens along the way: 24 places in the reformer's beds and 21 along the furnace tube, each with the gas that crosses it, 11 in the hydrotreater's bed, both ends of each shift bed, every stage of both amine columns, and every stage of both product columns with its temperature, its pressure and what rises and falls from it | A plant's record of these places. The plants print what enters and leaves |
 | Sizes that a source prints: the furnace tubes, the mass and density of each catalyst, how far the gas travels through each reformer bed | The columns' diameters and heights, and the reactors' shells. No source prints them. The pipe in the middle of a reformer bed is in the file, as invented |
+| What the reformer's four heaters give and burn, and the exchanger before the first of them, level 1 (RC-33.66) | Their size, and the exchanger's |
 | What each gas brings to the furnace, what the tubes take, and the flow, temperature and make-up of the gas in the stack | The furnace's and the stack's size, and so the speed of the gas in it. No source prints them |
 | 24 steady states | What happens between two of them |
 
 `scripts/plant/check_state.py` reads the file without FORL. It works out every balance again in exact fractions (2,640 of elements
 and 528 of energy), looks up 1,560 printed figures in `figures.tsv`, and compares the levels with section 3.
-`scripts/e2e/rc_33_state.sh OUT` writes the file twice, checks it, and plants 12 faults that the checks must find.
+`scripts/e2e/rc_33_state.sh OUT` writes the file twice, checks it, and plants 13 faults that the checks must find.
 
 ### The crude tower, tray by tray
 
@@ -1809,7 +1871,7 @@ file twice, checks it, and plants 14 faults.
 
 ### A day of the refinery that starts from crude
 
-`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray: 24 hours, 7,198 rows for each, 474 streams and places.
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray: 24 hours, 7,259 rows for each, 476 streams and places.
 It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
 its first hour is the plant's crude, which has thermometers to compare with.
 
@@ -1824,7 +1886,8 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | The crude tower's width, its height and the distance between two trays, in the header: 5.92 m, 40.3 m and 0.61 m. They are a copy of towers that stand, level 1 (RC-33.64) | The sizes of the strippers, the drums and the heaters, and whether the tower is narrower at its ends |
 | What moves inside both towers: draws, reflux, the pumparounds hot and cold, the strippers' steam and vapor, and all that passes the preheat train: 62 streams with both their ends | The ejectors. The network has no unit for them |
 | The preheat train: 11 exchangers, each with four temperatures and the heat that passes, and the desalter's place between them. The arrangement is FORL's own | The size of an exchanger, its shells, its dirt, and the desalter's size and water |
-| The heat that both heaters give to the oil, 70.1 and 18.5 MW in the first hour | The fuel that they burn, and their size |
+| The heat that both towers' heaters give to the oil, 70.1 and 18.5 MW in the first hour, and the reformer's four. What each burns, its air, and the gas in its stack: how much, how hot and of what (level 1, RC-33.66) | Their size and the stacks'. The fires of the coker and the hydrotreater |
+| The exchanger in which the reformer's outlet warms its feed: four temperatures, the heat that passes and how close the two come | Its size |
 | The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |
 | The coke that the coker makes, as an hour's average | Which drum fills, and for how long |
 | For every oil its density and the range in which it boils, where a source or a tower says so | A viscosity or a color |
@@ -1835,7 +1898,7 @@ tower lets it go, and `TOWER.4` as the refinery hands it on, cooled. Where the r
 say how many kilograms that is. With them both layers weigh the same. Their heats use different records and different zeros. Summed over a whole tower they differ by at most 0.14% of the heat that warms its feed from cold, where 1% was allowed.
 
 `scripts/plant/check_state.py` reads the file without FORL: 5,040 balances of elements and 720 of energy to the last unit, 4,800 over trays, strippers, condensers, coolers, heaters and exchangers to 6 parts in 10^13 of the smaller feed, 2,400 printed
-figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 19 faults that the checks must find.
+figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 20 faults that the checks must find.
 
 ### A whole refinery's year
 
@@ -1882,8 +1945,8 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-25 the unit models held 454 published numbers, 88 fitted (46 of
-them the shape of the cuts' densities from 37 crudes) and 77 invented:
+tolerances). `--list invented` prints the places. On 2026-12-25 the unit models held 459 published numbers, 94 fitted (46 of
+them the shape of the cuts' densities from 37 crudes) and 79 invented:
 
 | Where | Invented | What they are |
 |---|---|---|
@@ -1892,6 +1955,7 @@ them the shape of the cuts' densities from 37 crudes) and 77 invented:
 | `fcc.rs` | 12 | How the regenerator burns, the hydrogen in the coke, the heat loss, and the limits of temperature and air |
 | `reformer/train.rs`, `amine/equilibrium.rs`, `desalter.rs`, `coker/wall.rs`, `heater/flue.rs` | 9 | Limits of use chosen near the edge of the data, and a cap of 99% on what a desalter removes |
 | `exhaust_boiler.rs` in forl-flowsheet | 2 | The smallest and the largest pinch that the law accepts |
+| `heaters.rs` in forl-flowsheet | 2 | What a heater loses through its walls, and how warm its air is |
 | `carbon_numbers.rs` in forl-flowsheet | 1 | The end of the heaviest cut that the law accepts |
 
 The label says where a number came from. It does not say that the number was copied without error: for figures from papers

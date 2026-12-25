@@ -39,8 +39,12 @@
 //! - **The reformer's catalyst density** is a default of the simulator that its source used. The source does not say whether it
 //!   is that of the pellets or of the bed. If it is the pellets', the beds are 2.5 times as high.
 //! - **The reformer's `catalyst_void`**, the share of a bed between the pellets, is a default of the same simulator.
-//! - **The first heater of the reformer** also warms and boils the cold naphtha. A plant takes most of that heat from the hot
-//!   product, in an exchanger that this refinery lacks.
+//! - **`REFORMER/exchanger`** lets the last bed's outlet warm the feed, which boils in it. The first heater gives the rest. The refinery's books know
+//!   both parts together: `heat_passed` and the `heat` of the four heaters are the heat of `REFORMER`, and `heat_passed` taken from the `heat` of
+//!   `REFSEP/cooler` leaves the heat of `REFSEP`.
+//! - **A heater's fire.** `gross_heat` is what its fuel holds with the water of its flue gas condensed: the heater's `heat`, its `stack_loss` and its
+//!   `wall_loss`. The fuel is the gas that a refinery in Detroit burned, not this refinery's own. How far such heaters are from that refinery's
+//!   measured ones stands in `docs/twin.md` (RC-33.66).
 //! - **The shift beds** come in the order of the gas: `SHIFT/cooler.1`, `SHIFT/bed.1` and so on. The model knows their ends only, `@0`
 //!   and `@1`, and no size of a bed, because its gas comes to rest in each.
 //! - **The furnace** burns three gases. Each has a row `net_heat`, its heat of combustion with the water as vapor. `FURNACE/tubes` gives the

@@ -731,6 +731,25 @@ crude's temperature changes by a given number of kelvin. A hot stream comes in a
     cargo test --locked -p forl-flowsheet --test tower_width -- --nocapture
     scripts/e2e/rc_33_tower_width.sh OUT [DAY]
 
+## What heaters burn, and the exchanger before the reformer (RC-33.66)
+
+`heaters::fire(gas, fuel, stack, walls, air_k, given_j)` burns fuel until a heater's tubes have `given_j` joules. `heaters::exchange(feed, feed_j, outlet, outlet_k, approach_k)` warms a reactor's feed with
+what leaves the last reactor.
+
+- **What it promises.** The gross heat of the fuel is the tubes' heat, the stack's and the walls', to the last digits of a float. The stack's comes from the fuel's atoms, dry air, the oxygen left over and the stack's
+  temperature (`heater::flue`). The exchanger passes a whole number of joules from one stream to the other. The feed leaves it `approach_k` colder than the outlet comes in, and nowhere along the way may it be
+  as warm as the outlet: the way is looked at every 5 K, not only at both ends.
+- **What it does not promise.** Heat for a barrel of FORL's refinery was held against 10 stack tests in Detroit and failed: 94 in 100 off for the crude unit and 30 for the reformer, where 15 were allowed. Level 1. `WALLS`
+  (2 in 100) and `AIR_K` (20 °C) are assumed. `CRUDE_STACK`, `CHARGE_STACK` and `INTERHEATERS_STACK` are means of the tests in Detroit, `FUEL` is its laboratory's analysis of June 2022, and `APPROACH_K` is the best that
+  a refinery in Reichstett got from tubular exchangers. Nothing is known of a heater's size or an exchanger's.
+- **What it refuses:** heat below nothing, walls that lose less than nothing or leave nothing for the tubes, an approach that is not above zero, a feed that has nothing to take, or heats that fall as a stream gets warmer
+  (110), and streams that cross (110). What the flue gas or a stream refuses keeps its own code.
+
+`scripts/plant/heaters_reference.py` calculates every fire and the exchanger again from the day file.
+
+    cargo test --locked -p forl-flowsheet --test heaters_per_barrel -- --nocapture
+    scripts/e2e/rc_33_heaters.sh OUT [DAY]
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54), a coker (RC-33.57) and a cracker (RC-33.60) behind it, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -759,6 +778,8 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
   56 days apart, so their pace is invented too. `run_in` solves an hour with reactors and circuits that stand already, and `usual_size` says how large they are.
 - **The train and both heaters** stand in the inner layer. `heat_passed` is what an exchanger takes from its hot stream and gives to the crude. `heat_kept` of `TOWER/residue` is the heat above 38 °C that the residue
   takes along to the vacuum tower's heater, while the refinery's books charge it to the crude tower.
+- **Fires.** Both towers' heaters and the reformer's four have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`. `REFORMER/exchanger` takes heat from the reformer's
+  outlet and gives it to the feed, so `REFORMER/heater.1` gives only the rest, and `REFSEP/cooler` finds that much less to take. The refinery's books, `REFORMER` and `REFSEP` with their `heat`, do not know the exchanger.
 - **Two layers.** The refinery's streams have an `enthalpy` in whole joules, in which its books close. The streams inside the two towers have a `heat_content` in J above the liquids at 0 °C. Never add one to the other.
 - **`table:FILE/COLUMN`** is a source like `figure:`. The header names the row for each hour.
 - **It refuses** what an hour of the refinery refuses, with the hour's number, and prints nothing then.
@@ -1632,6 +1653,7 @@ families = [
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "train", paths = ["src/train.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "width", paths = ["src/width.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "heaters", paths = ["src/heaters.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
