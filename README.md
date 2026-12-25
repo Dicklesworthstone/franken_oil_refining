@@ -17,86 +17,39 @@ Four rules shape the whole design:
 FORL is a sibling of FrankenSim, FrankenMining, FrankenAccounting and FrankenChemistry. It consumes them and never
 forks them.
 
-> **What works today (2026-12-24).** The Rust workspace compiles. It simulates small synthetic plants with exact
-> material accounts, and the example programs below run. Five managers can play a made-up month of one small plant
-> behind the gym's contract, and a card says who earned the most and why. Your own program can play it too, over
-> standard input and output, with the `provisional_play` example of `forl-world`
-> ([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). There is no
-> `forl` command yet, no whole company to run, and no scored season. The example plants below are synthetic. Apart from them, several unit
-> models are now compared with records of real plants, among them a crude tower, a cracker's riser, a catalytic
-> reformer, a hydrotreater and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says for each unit how far
-> it misses, and which units are still invented. The largest remaining gaps and the order of work are in
-> [`docs/delivery/bridge_plan.md`](docs/delivery/bridge_plan.md).
->
-> **Status: phase WK0 (week 0).** This repository holds:
->
-> - the comprehensive design plan, and the generators and checkers that keep it consistent;
-> - the plan converted into a dependency graph of 633 implementation tasks ("beads");
-> - the first WK0 work: the public-corpus archive captures, the owner-ruling packet, the forecast-ledger skeleton,
->   the Cargo workspace skeleton (Commit 1, BD-021), the registry-lock ADR drafts (BD-020) and the first public
->   forecast registrations (BD-015): 14 counted, uncalibrated entries across three families, each with two RFC 3161
->   receipts. Eleven of them resolve on EIA's weekly report of 2026-12-16, which was captured on 2026-12-22. The
->   three Canadian ones resolve by 2027-01-04. The eleven are scored, misses included, in
->   [`docs/forecast/round_1_results.md`](docs/forecast/round_1_results.md): the forecast beat its seasonal baseline
->   on 6 and simple persistence on 2. One week is one observation, so this shows no skill either way;
-> - the delivery documents: the watch list (BD-019), the human budget (BD-018), the counsel packet (BD-342) and the
->   pilot packet (BD-016);
-> - workspace checks in `xtask`, among them:
->   - `lint deps` over the 75-row crate registry (BD-023);
->   - `lint close-reasons`, the close-reason policy that every bead close must pass (BD-022);
->   - `check-deps` (BD-025): the L-5 crate and feature bans, the L-10 one-package-id rule and the FE-17 allow-list of
->     non-suite crates (`deny.toml`, `registries/deps_allowlist.toml`);
->   - `lint milestone` (BD-024): per-milestone closure over `registries/milestones.toml`, with the WK0 isolated build;
->   - `lint refusals` (BD-031, INV-OWN-07): every refusal code, subcase and raiser the crates use, checked against
->     `registries/refusals.toml`, plus the generated catalogue's freshness and the registry's clamp and exit-family
->     rules. It passes on the live tree since the owner's ruling of 2026-12-22
->     ([ADR-030](docs/adr/ADR-030-wk0-owner-rulings.md)). It is not in G-WS-01.
->
->   `xtask lint all --gate G-WS-01` runs every lint online at the current milestone from one roster (`xtask lint
->   --list`) and writes the G-WS-01 `GateRunRef`. BD-021 to BD-025 are closed, with receipts for x86-64 and
->   aarch64. BD-031 is closed too. `registries/gates.toml` holds the plan's 252 gates (BD-086, still open);
-> - the registry parsers (BD-032). `forl-registry` reads every `registries/*.toml` from bytes into typed rows, with the
->   §60.9 id grammar and BD-001's Day-1 owner-ruling check compiled in. A failing row is a 902 `registry_load_rejected`
->   that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
->   per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
->   half of the split (BD-034.2, partial). It is not closed: BD-002 blocks it;
-> - `forl-store`'s source vintages and migration lock (BD-034.2, partial). A vintage is an append-only record over CAS
->   bytes, read back first, and never overwrites an earlier one; as-of reads replay the log. The migration lock (§62.1,
->   ADR-017) keeps every durable schema provisional: a freeze refuses 304 `freeze_without_ruling` until OPEN-OWN-18
->   and OPEN-R1-04 are ruled, and after a freeze a layout change needs a migration record (502
->   `schema_change_without_migration`). The in-memory index is rebuilt from the log with a canonical digest. It is the
->   KILL-STORE-01 fallback, and it is the read path while no fsqlite candidate is admitted. A parity check names the
->   first table and key where a live index and its rebuild differ, and as-of reads replay into a fresh index. A read
->   issued after an append is acknowledged, but before the projection is published, replays the acknowledged tail.
->   The fsqlite backend and checkpoint digests are not built yet;
-> - the rights layer, source catalogue and WK0 archive types of `forl-src` (BD-035, partial). It implements §49.3's
->   licence obligations, lane admission, the
->   monotone `RightsOps::derive` (508 on a pack of restricted data, 509 on a fit of reference-only data or a
->   redistributed derivative), rule 5's publication check with the guard's 513, and affirmative use grants
->   (`use_decision`: 508 `use_grant_missing` or `use_action_not_granted`, 514 after a terms change). Its 18 tests
->   include a 10⁴-case monotonicity property, both quarantine-grantee cases and the S0 closure of
->   `publishable_public`. `registries/sources.toml` holds the
->   242 RR5 sources with Appendix I's D10-v2 rights, imported mechanically and checked against Appendix I's count
->   table. A source with no row is 508 `UncataloguedSource`, and each of the 72 unknown-terms rows gets the
->   quarantine-capture default grant. BD-002's WK0 captures (`registries/archive_snapshots.toml`) decode into typed
->   `ArchiveSnapshot`s, and every archived source is checked against the catalogue. A test holds the catalogue decode
->   and forl-registry's parser to the same tokens. Source vintages are recorded through `forl-store` only for
->   catalogued sources, each labelled with its row's rights, so an unknown-terms row's vintage stays in quarantine.
->   §49.2's typed cadence and access fields and the e2e script are not built yet, so the bead stays open;
-> - the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
->   `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
->   recovery, the desalter, gas plants, hydrotreating, amine contact and regeneration, sour-water stripping, SMR
->   and PSA, oxygen-limited combustion, fuel-gas dispatch and fired heating, Claus sulfur recovery, and tail-gas
->   hydrogenation/hydrolysis, composed into audited networks. At `e9ae734` the workspace compiles and all 925 of
->   its tests pass on an x86-64 rch worker, including the treatment and fuel-utility networks on their first run.
->   The unit-operation beads stay open until each is checked against its acceptance criteria;
-> - the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
->   `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
->   revision. Revision `3a08c11013` passes all 13 crates on x86-64 and on aarch64. The other two candidates each
->   fail an arm, and their closures name it (`evidence/BD-028/`). The bead closed on 2026-12-03.
->
-> The WK0 forecast workflow can reproduce its registered model outputs from the original archived inputs.
-> The Rust substrate is under construction. The plan's phase exits and qualification gates remain open.
+## Start here
+
+You need git and [Rust](https://rustup.rs). The first command fetches the pinned compiler and the libraries. After that,
+a Mac with 14 cores built and ran all three in under two minutes.
+
+```sh
+git clone https://github.com/Dicklesworthstone/franken_oil_refining && cd franken_oil_refining
+cargo run --release --locked -p forl-flowsheet --example l0_conversion -- naphtha 0 2500000 225124
+cargo run --release --locked -p forl-opt --example landing_policy -- 1
+cargo run --release --locked -p forl-world --example provisional_card -- card 20 30 8 weekly
+```
+
+1. **Exact books, and a refusal that says why.** This cracking unit needs 225,125 J of heat and is offered 225,124. It
+   refuses with a code and both numbers: `refusal Some(111): UtilityCapacity { … used_j: 225125, maximum_j: 225124 }`.
+   Offer it 225125 and it runs, and prints what left the plant and what each part of it weighs.
+2. **A plan that comes with its proof.** A buyer books a cargo before anybody knows the tide. The plan earns 42.5 on
+   average. `optimality_proved=true` means that a [checker](crates/forl-opt/src/check.rs), which trusts nothing the
+   solver says, found that no plan does better. With `2` in place of `1` the tide report comes a day later, and the
+   same booking earns 15.
+3. **Five managers, the same 20 months.** They run one small made-up plant and meet the same cargoes, outages and
+   prices. The card says who earned the most, how much of it was luck, and what the best possible play would have
+   brought. The planner earns 268.72 cents a month, a simple rule 263.22, and giving no orders 23.65.
+
+**What works today (2026-12-24):** small made-up plants with exact books, plans with proofs, and a made-up month that
+five managers play behind the gym's contract. Your own program can play it too, over standard input and output, with the
+`provisional_play` example of `forl-world`
+([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). Several unit models are
+held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
+and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says how far each one misses, and which units are invented.
+
+**What does not work:** there is no `forl` command yet, no whole company to run and no scored season. The plants are
+synthetic and nothing is calibrated, so take no number from here to a real plant. The largest gaps, and the order in which
+they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge_plan.md).
 
 ## Where the project stands
 
@@ -190,6 +143,78 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 
 </details>
 <!-- status:end -->
+
+### The parts of it, one by one
+
+Phase WK0 (week 0). This repository holds:
+
+- the comprehensive design plan, and the generators and checkers that keep it consistent;
+- the plan converted into a dependency graph of 633 implementation tasks ("beads");
+- the first WK0 work: the public-corpus archive captures, the owner-ruling packet, the forecast-ledger skeleton,
+  the Cargo workspace skeleton (Commit 1, BD-021), the registry-lock ADR drafts (BD-020) and the first public
+  forecast registrations (BD-015): 14 counted, uncalibrated entries across three families, each with two RFC 3161
+  receipts. Eleven of them resolve on EIA's weekly report of 2026-12-16, which was captured on 2026-12-22. The
+  three Canadian ones resolve by 2027-01-04. The eleven are scored, misses included, in
+  [`docs/forecast/round_1_results.md`](docs/forecast/round_1_results.md): the forecast beat its seasonal baseline
+  on 6 and simple persistence on 2. One week is one observation, so this shows no skill either way;
+- the delivery documents: the watch list (BD-019), the human budget (BD-018), the counsel packet (BD-342) and the
+  pilot packet (BD-016);
+- workspace checks in `xtask`, among them:
+  - `lint deps` over the 75-row crate registry (BD-023);
+  - `lint close-reasons`, the close-reason policy that every bead close must pass (BD-022);
+  - `check-deps` (BD-025): the L-5 crate and feature bans, the L-10 one-package-id rule and the FE-17 allow-list of
+    non-suite crates (`deny.toml`, `registries/deps_allowlist.toml`);
+  - `lint milestone` (BD-024): per-milestone closure over `registries/milestones.toml`, with the WK0 isolated build;
+  - `lint refusals` (BD-031, INV-OWN-07): every refusal code, subcase and raiser the crates use, checked against
+    `registries/refusals.toml`, plus the generated catalogue's freshness and the registry's clamp and exit-family
+    rules. It passes on the live tree since the owner's ruling of 2026-12-22
+    ([ADR-030](docs/adr/ADR-030-wk0-owner-rulings.md)). It is not in G-WS-01.
+
+  `xtask lint all --gate G-WS-01` runs every lint online at the current milestone from one roster (`xtask lint
+  --list`) and writes the G-WS-01 `GateRunRef`. BD-021 to BD-025 are closed, with receipts for x86-64 and
+  aarch64. BD-031 is closed too. `registries/gates.toml` holds the plan's 252 gates (BD-086, still open);
+- the registry parsers (BD-032). `forl-registry` reads every `registries/*.toml` from bytes into typed rows, with the
+  §60.9 id grammar and BD-001's Day-1 owner-ruling check compiled in. A failing row is a 902 `registry_load_rejected`
+  that names the file, row and lint id. `xtask lint registries` runs the same load check from CI. 10⁴ fuzzed inputs
+  per registry give typed errors and no panic. `forl-store` reads the files and hands it the bytes, which is the S1
+  half of the split (BD-034.2, partial). It is not closed: BD-002 blocks it;
+- `forl-store`'s source vintages and migration lock (BD-034.2, partial). A vintage is an append-only record over CAS
+  bytes, read back first, and never overwrites an earlier one; as-of reads replay the log. The migration lock (§62.1,
+  ADR-017) keeps every durable schema provisional: a freeze refuses 304 `freeze_without_ruling` until OPEN-OWN-18
+  and OPEN-R1-04 are ruled, and after a freeze a layout change needs a migration record (502
+  `schema_change_without_migration`). The in-memory index is rebuilt from the log with a canonical digest. It is the
+  KILL-STORE-01 fallback, and it is the read path while no fsqlite candidate is admitted. A parity check names the
+  first table and key where a live index and its rebuild differ, and as-of reads replay into a fresh index. A read
+  issued after an append is acknowledged, but before the projection is published, replays the acknowledged tail.
+  The fsqlite backend and checkpoint digests are not built yet;
+- the rights layer, source catalogue and WK0 archive types of `forl-src` (BD-035, partial). It implements §49.3's
+  licence obligations, lane admission, the
+  monotone `RightsOps::derive` (508 on a pack of restricted data, 509 on a fit of reference-only data or a
+  redistributed derivative), rule 5's publication check with the guard's 513, and affirmative use grants
+  (`use_decision`: 508 `use_grant_missing` or `use_action_not_granted`, 514 after a terms change). Its 18 tests
+  include a 10⁴-case monotonicity property, both quarantine-grantee cases and the S0 closure of
+  `publishable_public`. `registries/sources.toml` holds the
+  242 RR5 sources with Appendix I's D10-v2 rights, imported mechanically and checked against Appendix I's count
+  table. A source with no row is 508 `UncataloguedSource`, and each of the 72 unknown-terms rows gets the
+  quarantine-capture default grant. BD-002's WK0 captures (`registries/archive_snapshots.toml`) decode into typed
+  `ArchiveSnapshot`s, and every archived source is checked against the catalogue. A test holds the catalogue decode
+  and forl-registry's parser to the same tokens. Source vintages are recorded through `forl-store` only for
+  catalogued sources, each labelled with its row's rights, so an unknown-terms row's vintage stays in quarantine.
+  §49.2's typed cadence and access fields and the e2e script are not built yet, so the bead stays open;
+- the material and network crates (`forl-basis`, `forl-stream`, `forl-balance`, `forl-thermo-bridge`,
+  `forl-unitops`, `forl-flowsheet`), from a parallel stream. They cover unit kernels for distillation, flashes, heat
+  recovery, the desalter, gas plants, hydrotreating, amine contact and regeneration, sour-water stripping, SMR
+  and PSA, oxygen-limited combustion, fuel-gas dispatch and fired heating, Claus sulfur recovery, and tail-gas
+  hydrogenation/hydrolysis, composed into audited networks. At `e9ae734` the workspace compiles and all 925 of
+  its tests pass on an x86-64 rch worker, including the treatment and fuel-utility networks on their first run.
+  The unit-operation beads stay open until each is checked against its acceptance criteria;
+- the FrankenSim leaf-closure receipt tooling (BD-028): `xtask receipt verify-fsleaf` and
+  `scripts/e2e/bd_028_fsleaf.sh`, which runs `cargo test` for the 13 FrankenSim crates FORL imports at each candidate
+  revision. Revision `3a08c11013` passes all 13 crates on x86-64 and on aarch64. The other two candidates each
+  fail an arm, and their closures name it (`evidence/BD-028/`). The bead closed on 2026-12-03.
+
+The WK0 forecast workflow can reproduce its registered model outputs from the original archived inputs.
+The Rust substrate is under construction. The plan's phase exits and qualification gates remain open.
 
 ## What is in this repository
 

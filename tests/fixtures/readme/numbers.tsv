@@ -6,6 +6,24 @@
 # In an expression `[fragment]` stands for the last number in that piece of the output, or of the command itself. There are also
 # numbers, + - * / and parentheses. The result has to round to what README writes. fg to g is /1e15, nmol to mol is /1e9.
 
+## Start here
+14	text	The cores of the Mac that was timed on 2026-12-24.
+1	text	The number of a command.
+225,125	l0_conversion naphtha 0 2500000 225124	[used_j: 225125]
+225,124	l0_conversion naphtha 0 2500000 225124	[maximum_j: 225124]
+225125	l0_conversion naphtha 0 2500000 225124	[used_j: 225125]
+2	text	The number of a command.
+42.5	landing_policy 1	[expected_contribution=85/2]
+15	landing_policy 2	[expected_contribution=15]
+3	text	The number of a command.
+20	provisional_card card 20 30 8 weekly	[proved for 20 of 20]
+268.72	provisional_card card 20 30 8 weekly	[planner     +268.72]
+263.22	provisional_card card 20 30 8 weekly	[rule        +263.22]
+23.65	provisional_card card 20 30 8 weekly	[idle         +23.65]
+2026	text	The date.
+12	text	The date.
+24	text	The date.
+
 ## Choose hydrotreater severity under competing sulfur and nitrogen limits
 1.6	hydroprocessing 1600000 600	[1600000]/1e6
 600	hydroprocessing 1600000 600	[1600000 600]

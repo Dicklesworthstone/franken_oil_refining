@@ -391,6 +391,7 @@ fn readme_agrees_with_the_recorded_outputs() {
         })
         .collect();
     refused.sort();
+    refused.dedup(); // README may show a command twice.
     let mut expected = REFUSALS.map(|(name, exit, code)| (name.to_owned(), exit, code));
     expected.sort();
     assert_eq!(refused, expected);

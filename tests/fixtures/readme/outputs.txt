@@ -3,6 +3,79 @@ arch x86_64
 accepted 117 of 117 on x86_64: the first recording
 accepted 57 of 117 on x86_64: RC-18.6: one digest for the receipts of a split
 accepted 3 of 117 on x86_64: RC-33.56: the coke of a delayed coker by published analyses instead of three numbers without a source
+accepted 1 of 118 on x86_64: README begins with three commands (RC-21)
+$ l0_conversion naphtha 0 2500000 225124
+exit 1
+> lane=synthetic gate_eligible=false
+! Error: "refusal Some(111): UtilityCapacity { passport: PassportId(\"PP-SITE-000001-HCU-1-heat\"), kind: Heating, used_j: 225125, maximum_j: 225124 }"
+$ landing_policy 1
+exit 0
+> lane=synthetic gate_eligible=false uncalibrated=true report_release_day=1
+> day=0 common_cargo_booking=1 invoice_per_cargo=50
+> expected_contribution=85/2 optimum_interval=[85/2,85/2] optimality_proved=true
+> branch=high-water probability=1/2 contribution=70 invoices=50 fees=0
+>   day=1 cargo=Some(0) peak=[1] withdrawn=[1] closing=[0]
+>   day=2 cargo=None peak=[0] withdrawn=[0] closing=[0]
+> branch=low-water probability=1/2 contribution=15 invoices=50 fees=5
+>   day=1 cargo=None peak=[0] withdrawn=[0] closing=[0]
+>   day=2 cargo=Some(0) peak=[1] withdrawn=[1] closing=[0]
+> work_units=40
+$ provisional_card card 20 30 8 weekly
+exit 0
+> SEASON CARD, a synthetic rehearsal: lane=synthetic gate_eligible=false                                           | gate_eligible=false
+> The plant, prices, cargoes and outages are made up. Nothing here was measured in a refinery.                     | gate_eligible=false
+> 20 months of 30 days. Five managers (casts) play each month once and meet the same cargoes, outages and prices.  | gate_eligible=false
+> The number of months was fixed before the run. Money is in cents: the plant is tiny, 34 g of oil an hour.        | gate_eligible=false
+> The weekly month: the product's price has a weekly shape, and on 3 days of 10 no barge comes.                    | gate_eligible=false
+> Everybody is told both a week ahead. The steps by which prices move from day to day are news to all.             | gate_eligible=false
+>   idle      gives no orders: the unit runs until its product tank is full; cargoes still come and are paid for   | gate_eligible=false
+>   scripted  follows a calendar written before the month                                                          | gate_eligible=false
+>   planner   plans again every morning from the gauges, the prices and what is told of the week ahead             | gate_eligible=false
+>   holder    stops the unit, sells nothing and hopes that prices rise                                             | gate_eligible=false
+>   rule      runs flat out if the best price in its sight pays for it, and sells unless a better one is coming    | gate_eligible=false
+>                                                                                                                  | gate_eligible=false
+> a month      earned     sales   cargoes  stock at start  stock at the end    oil run      sold  best of 5 in     | gate_eligible=false
+> idle         +23.65      0.00    266.60          136.45            426.69     2.6 kg    0.0 kg      0 months     | gate_eligible=false
+> scripted     +42.19    970.08    911.87          136.45            120.42    18.9 kg   18.4 kg      0 months     | gate_eligible=false
+> planner     +268.72   1312.57    945.13          136.45             37.73    21.1 kg   20.8 kg     17 months     | gate_eligible=false
+> holder        -0.70      0.00    145.19          136.45            280.94     0.0 kg    0.0 kg      0 months     | gate_eligible=false
+> rule        +263.22   1292.62    945.13          136.45             52.17    21.0 kg   20.6 kg      3 months     | gate_eligible=false
+> Averages, in cents. Earned = sales - cargoes + stock at the end - stock at the start, at each day's prices.      | gate_eligible=false
+> What does not fit in a tank stays on the ship and is not paid for, so a cast that runs less oil pays for less.   | gate_eligible=false
+>                                                                                                                  | gate_eligible=false
+> Price luck: stock gains or loses worth when prices move, whatever a cast does. The holder shows how much.        | gate_eligible=false
+> planner less rule, per month: +5.51 [+2.95, +11.97] (95% interval)                                               | gate_eligible=false
+>   with the price luck taken out: +5.47 [+2.72, +11.23]                                                           | gate_eligible=false
+>   Playing the same months was worth 227.9 [86.6, 1209.2] times as many months played apart.                      | gate_eligible=false
+>   Taking the price luck out was worth 1.0 [0.5, 1.1] times as many months.                                       | gate_eligible=false
+> planner less idle, per month: +245.08 [+212.00, +282.32] (95% interval)                                          | gate_eligible=false
+>   with the price luck taken out: +243.57 [+212.68, +274.07]                                                      | gate_eligible=false
+>   Playing the same months was worth 1.2 [0.9, 1.7] times as many months played apart.                            | gate_eligible=false
+>   Taking the price luck out was worth 1.3 [0.6, 1.9] times as many months.                                       | gate_eligible=false
+> planner less scripted, per month: +226.53 [+215.31, +237.86] (95% interval)                                      | gate_eligible=false
+>   with the price luck taken out: +226.25 [+215.26, +236.68]                                                      | gate_eligible=false
+>   Playing the same months was worth 16.9 [10.2, 24.8] times as many months played apart.                         | gate_eligible=false
+>   Taking the price luck out was worth 1.1 [0.4, 1.5] times as many months.                                       | gate_eligible=false
+> planner less holder, per month: +269.42 [+229.68, +310.31] (95% interval)                                        | gate_eligible=false
+>   with the price luck taken out: +267.89 [+229.28, +303.23]                                                      | gate_eligible=false
+>   Playing the same months was worth 0.9 [0.8, 1.1] times as many months played apart.                            | gate_eligible=false
+>   Taking the price luck out was worth 1.2 [0.6, 1.7] times as many months.                                       | gate_eligible=false
+> The rule is the bar, the best of 126 settings on other months. Does planning earn more, without price luck?      | gate_eligible=false
+>   Yes. The planner is ahead by +5.47 [+2.72, +11.23].                                                            | gate_eligible=false
+> The holder is the foil: it only hopes, so it should not win. Does it beat the planner without price luck?        | gate_eligible=false
+>   No. The planner is ahead by +267.89 [+229.28, +303.23].                                                        | gate_eligible=false
+> In order: planner +268.72, rule +263.22, scripted +42.19, idle +23.65, holder -0.70.                             | gate_eligible=false
+>                                                                                                                  | gate_eligible=false
+> The most that anyone could have earned (unscored, synthetic): +310.44 a month, proved for 20 of 20 months.       | gate_eligible=false
+>   In each month the best of them stayed below that month's ceiling, by 41.57 on average.                         | gate_eligible=false
+>   scripted     6% [-2%, 14%] of the way from what idle earned up to the ceiling                                  | gate_eligible=false
+>   planner     85% [84%, 87%] of the way from what idle earned up to the ceiling                                  | gate_eligible=false
+>   holder      -8% [-10%, -7%] of the way from what idle earned up to the ceiling                                 | gate_eligible=false
+>   rule        84% [81%, 85%] of the way from what idle earned up to the ceiling                                  | gate_eligible=false
+>   It takes knowing every price, cargo and outage beforehand, so a low share is not bad management.               | gate_eligible=false
+>                                                                                                                  | gate_eligible=false
+> gate_eligible=false on every line: this page may not be used to pass any of the project's gates.                 | gate_eligible=false
+> Replay a month: `replay SEED CAST 30 weekly` prints its digest, as in seasons.csv (`all` writes it).             | gate_eligible=false
 $ hydroprocessing 1600000 600
 exit 0
 > lane=synthetic gate_eligible=false
@@ -160,18 +233,6 @@ exit 0
 >   bottoms tight={CokerFeedFg} relieved=["lean", "coker", "lean", "coker"] gain_micro_usd=193957
 > both_gains_increase_with_binding_evidence=true
 > half_upgrades whole_micro_usd=1526171 unattainable_micro_usd=751131/2 proof_nodes=9
-$ landing_policy 1
-exit 0
-> lane=synthetic gate_eligible=false uncalibrated=true report_release_day=1
-> day=0 common_cargo_booking=1 invoice_per_cargo=50
-> expected_contribution=85/2 optimum_interval=[85/2,85/2] optimality_proved=true
-> branch=high-water probability=1/2 contribution=70 invoices=50 fees=0
->   day=1 cargo=Some(0) peak=[1] withdrawn=[1] closing=[0]
->   day=2 cargo=None peak=[0] withdrawn=[0] closing=[0]
-> branch=low-water probability=1/2 contribution=15 invoices=50 fees=5
->   day=1 cargo=None peak=[0] withdrawn=[0] closing=[0]
->   day=2 cargo=Some(0) peak=[1] withdrawn=[1] closing=[0]
-> work_units=40
 $ landing_policy 2
 exit 0
 > lane=synthetic gate_eligible=false uncalibrated=true report_release_day=2
@@ -687,10 +748,6 @@ $ l0_conversion naphtha 0 1750000 300000
 exit 1
 > lane=synthetic gate_eligible=false
 ! Error: "refusal Some(105): Kernel { unit: UnitId(\"l0-conversion/HCU-1\"), source: Reactor(Conversion(Reaction(NegativeInventory(Species(ComponentIx(0)))))) }"
-$ l0_conversion naphtha 0 2500000 225124
-exit 1
-> lane=synthetic gate_eligible=false
-! Error: "refusal Some(111): UtilityCapacity { passport: PassportId(\"PP-SITE-000001-HCU-1-heat\"), kind: Heating, used_j: 225125, maximum_j: 225124 }"
 $ assay_distillation 250
 exit 0
 > lane=synthetic gate_eligible=false measured_endpoint_c=250 assay=8934605c079e7a228e3771e1645ea33e7958912ff474626764f99b6a1f6184a0 projection=5f473a169d918c0fc5fe8e145864ac134c559b124378dd7ce390c6f150e5ae99

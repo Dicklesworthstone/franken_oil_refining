@@ -252,7 +252,7 @@ impl Study {
         let mut line = |text: String| writeln!(card, "{text:<112} | gate_eligible={GATE_ELIGIBLE}").expect("a string takes any line");
         let reading = |r: Reading| format!("{:+.2} [{:+.2}, {:+.2}]", r.value, r.low, r.high);
         let factor = |r: Reading| format!("{:.1} [{:.1}, {:.1}]", r.value, r.low, r.high);
-        line(format!("SEASON CARD, synthetic rehearsal, lane {LANE}"));
+        line(format!("SEASON CARD, a synthetic rehearsal: lane={LANE} gate_eligible={GATE_ELIGIBLE}"));
         line("The plant, prices, cargoes and outages are made up. Nothing here was measured in a refinery.".into());
         line(format!("{} months of {} days. Five managers (casts) play each month once and meet the same cargoes, outages and prices.", self.seeds.len(), self.days));
         line("The number of months was fixed before the run. Money is in cents: the plant is tiny, 34 g of oil an hour.".into());
