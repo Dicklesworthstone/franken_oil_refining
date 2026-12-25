@@ -14,7 +14,7 @@
 //! Not in here: tubes and burners, and nitrogen oxides. [`crate::own_gas`] burns what the refinery makes itself and says whether that is enough.
 
 use forl_unitops::heater::flue::{FlueError, FlueGas, Fuel};
-use forl_unitops::network::gas::GasData;
+use forl_unitops::network::gas::{GasData, GasError};
 use forl_unitops::network::published::ModelError;
 use std::fmt;
 
@@ -68,6 +68,10 @@ pub const INTERHEATERS_STACK: Stack = Stack {
 /// The steps in which the way along an exchanger is looked at, K.
 /// numbers: solver
 const STEP_K: f64 = 5.0;
+
+/// Where a stream boils, a step is halved until the straight line between its ends misses the middle by no more than this, K.
+/// numbers: solver
+const BEND_K: f64 = 2e-3;
 
 #[derive(Debug, PartialEq)]
 pub enum HeaterError {
@@ -125,14 +129,45 @@ pub struct Exchanged {
     pub closest_at_k: f64,
 }
 
+/// Where the next point of a way lies, as parts of a step, and where a step is cut. FrankenSim's search for the phases of a mixture has no answer in a
+/// narrow band around the temperature at which the mixture as one phase would fall apart. A point that lies there gives way to the next one here.
+/// numbers: solver
+const NEXT: [f64; 3] = [1.0, 0.7, 0.4];
+/// numbers: solver
+const CUTS: [f64; 3] = [0.5, 0.35, 0.65];
+/// A step in which none of them has an answer stays straight if it is no wider than this, K. Its ends are still exact.
+/// numbers: solver
+const GAP_K: f64 = 1.25;
+
+/// The first of these temperatures whose heat has an answer: J, and K.
+fn answered(
+    heat: &dyn Fn(f64) -> Result<f64, ModelError>,
+    kelvins: [f64; 3],
+) -> Result<[f64; 2], ModelError> {
+    let mut found = Err(ModelError::InvalidOperation);
+    for kelvin in kelvins {
+        found = heat(kelvin).map(|joule| [joule, kelvin]);
+        if !found.as_ref().is_err_and(unanswered) {
+            break;
+        }
+    }
+    found
+}
+
+fn unanswered(error: &ModelError) -> bool {
+    matches!(error, ModelError::Gas(GasError::NoConvergence { .. }))
+}
+
 /// Points on the way down from one temperature: heat given off since, J, and K.
 type Way = Vec<[f64; 2]>;
 
-/// From `kelvin` down until `joule` have been given off. Between two points the heat runs in a straight line.
+/// From `kelvin` down until `joule` have been given off. Between two points the heat runs in a straight line. With `bend_k` a step is halved until
+/// that line misses its middle by no more.
 fn down(
     heat: &dyn Fn(f64) -> Result<f64, ModelError>,
     kelvin: f64,
     joule: f64,
+    bend_k: Option<f64>,
 ) -> Result<Way, HeaterError> {
     let start = heat(kelvin)?;
     let mut way = vec![[0.0, kelvin]];
@@ -141,17 +176,54 @@ fn down(
         if given >= joule {
             break;
         }
-        let cold = warm - STEP_K;
-        let next = start - heat(cold)?;
+        let [held, cold] = answered(heat, NEXT.map(|part| warm - part * STEP_K))?;
+        let next = start - held;
         if !next.is_finite() || next <= given {
             return Err(HeaterError::InvalidHeater);
         }
         way.push([next, cold]);
     }
+    if let Some(bend_k) = bend_k {
+        way = bent(heat, start, &way, bend_k)?;
+    }
     let end = at(&way, joule);
-    way.pop();
+    way.retain(|point| point[0] < joule);
     way.push([joule, end]);
     Ok(way)
+}
+
+/// The same way with more points where it is bent.
+fn bent(
+    heat: &dyn Fn(f64) -> Result<f64, ModelError>,
+    start: f64,
+    way: &Way,
+    bend_k: f64,
+) -> Result<Way, HeaterError> {
+    // The points that are still to come, the next one last.
+    let mut ahead: Way = way.iter().rev().copied().collect();
+    let mut fine: Way = ahead.pop().into_iter().collect();
+    while let Some(&[more, cold]) = ahead.last() {
+        let [less, warm] = fine[fine.len() - 1];
+        let found = answered(heat, CUTS.map(|part| warm + part * (cold - warm)));
+        if found.as_ref().is_err_and(unanswered) && warm - cold <= GAP_K {
+            fine.push([more, cold]);
+            ahead.pop();
+            continue;
+        }
+        let [held, middle] = found?;
+        let given = start - held;
+        if !(less < given && given < more) {
+            return Err(HeaterError::InvalidHeater);
+        }
+        let straight = warm + (cold - warm) * (given - less) / (more - less);
+        if (straight - middle).abs() > bend_k && warm - cold > bend_k {
+            ahead.push([given, middle]);
+        } else {
+            fine.extend([[given, middle], [more, cold]]);
+            ahead.pop();
+        }
+    }
+    Ok(fine)
 }
 
 /// The temperature where this much has been given off.
@@ -171,6 +243,28 @@ pub fn exchange(
     outlet_k: f64,
     approach_k: f64,
 ) -> Result<Exchanged, HeaterError> {
+    counterflow(feed, feed_j, outlet, outlet_k, approach_k, None)
+}
+
+/// [`exchange`] for streams that boil or condense on their way, whose heat changes its slope within a step.
+pub fn exchange_boiling(
+    feed: &dyn Fn(f64) -> Result<f64, ModelError>,
+    feed_j: f64,
+    outlet: &dyn Fn(f64) -> Result<f64, ModelError>,
+    outlet_k: f64,
+    approach_k: f64,
+) -> Result<Exchanged, HeaterError> {
+    counterflow(feed, feed_j, outlet, outlet_k, approach_k, Some(BEND_K))
+}
+
+fn counterflow(
+    feed: &dyn Fn(f64) -> Result<f64, ModelError>,
+    feed_j: f64,
+    outlet: &dyn Fn(f64) -> Result<f64, ModelError>,
+    outlet_k: f64,
+    approach_k: f64,
+    bend_k: Option<f64>,
+) -> Result<Exchanged, HeaterError> {
     if !(feed_j.is_finite() && outlet_k.is_finite() && approach_k.is_finite()) || approach_k <= 0.0
     {
         return Err(HeaterError::InvalidHeater);
@@ -181,8 +275,8 @@ pub fn exchange(
         return Err(HeaterError::InvalidHeater);
     }
     let (cold, hot) = (
-        down(feed, feed_out_k, joule)?,
-        down(outlet, outlet_k, joule)?,
+        down(feed, feed_out_k, joule, bend_k)?,
+        down(outlet, outlet_k, joule, bend_k)?,
     );
     // Two broken lines come closest to each other at a corner of one of them.
     let corners = cold.iter().chain(&hot).map(|point| {

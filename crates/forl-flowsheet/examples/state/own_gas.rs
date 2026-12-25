@@ -3,7 +3,7 @@
 //! - **Every fire is a unit of its own** with gas, air and flue gas: `TOWERFIRE` burns what `TOWER/heater` needs. The unit's `heat` is what the refinery's
 //!   books find, less than nothing because a fire gives heat. The rows of `TOWER/heater` say where that heat goes.
 //! - **`fuel_warmth`** is what the gas and the vapor of oils in it bring above 300 K. It is in the books, and in neither `heat` nor `gross_heat`.
-//! - **`fuel_share`** is a fire's part of the gas. The boilers take what the nine heaters leave.
+//! - **`fuel_share`** is a fire's part of the gas. The boilers take what the eleven heaters leave.
 //! - **`GASABSORBER` and `GASREGENERATOR`** have the rows of `ABSORBER` and `REGENERATOR`.
 //! - **`OILVAPOR`** is no vessel. The wash knows molecules only, so the vapor of gasoline and cycle oil goes around it.
 //! - **`STEAM/from.…` and `STEAM/to.…`** are kg of steam in one step. The steam is counted and not piped: no stream carries it.
@@ -142,7 +142,10 @@ fn fires(rows: &mut Rows<'_>, own: &OwnGas) {
     for ((unit, place, stack), one) in FIRES.into_iter().zip(&own.fired) {
         let written = ["TOWER/", "VACUUM/", "REFORMER/"];
         if !written.iter().any(|start| place.starts_with(start)) {
-            rows.row(place, "heat", one.given_j, "J", OWN);
+            // A column's rows have the heat of its reboiler already.
+            if !place.ends_with("/reboiler") {
+                rows.row(place, "heat", one.given_j, "J", OWN);
+            }
             rows.burns(place, stack, one.given_j);
         }
         let share = one.gross_j / all;

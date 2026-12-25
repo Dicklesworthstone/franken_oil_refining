@@ -29,6 +29,9 @@ pub(crate) const UMOL: f64 = 1e6; // numbers: exact
 /// Where a liquid oil's heat hands over from the network's record to the equation, beside the datum's temperature. A liquid hardly feels it.
 /// numbers: exact
 const DATUM_PA: f64 = 1e5;
+/// Where the temperature of a gas from a header is sought, K. The gas records begin at the first.
+/// numbers: solver
+const HEADER_K: [f64; 2] = [300.0, 600.0];
 
 /// An oil of the network: its component, its cuts, and each cut's part of its weight.
 pub type Oil = (ComponentIx, Vec<Cut>, Vec<f64>);
@@ -337,6 +340,74 @@ impl<'a> Books<'a> {
         let split = self.oils.substances.split(kelvin, pascal, &moles)?;
         let all: f64 = moles.iter().sum();
         Ok(all * split.j_mol - ideal + formed)
+    }
+
+    /// The heat of gases by the network's records alone, J. `moles` come in the order of the substances.
+    pub(crate) fn record_j(
+        &self,
+        layout: &ComponentLayout,
+        moles: &[f64],
+        kelvin: f64,
+    ) -> Result<f64, ModelError> {
+        let rows = self.oils.of.iter().map(|(ix, here)| {
+            let mol: f64 = moles[here.clone()].iter().sum();
+            let umol = (mol * UMOL).round_ties_even() as i64;
+            let carry_nmol = 0;
+            (*ix, MaterialAmount::Species { umol, carry_nmol })
+        });
+        let gas = StreamInventory::new(layout, rows.collect::<Vec<_>>(), [])?;
+        let vapor = |_: Option<ComponentIx>| CaloricPhase::Vapor;
+        let (caloric, weights) = (self.caloric, self.weights);
+        let found = caloric.evaluate_mixed(layout, &gas, weights, kelvin, DATUM_PA, vapor)?;
+        Ok(found.unrounded_j)
+    }
+
+    /// A gas from a header after so many micromoles of one of its components have been taken from it. The rest stays as warm.
+    pub(crate) fn without(
+        &self,
+        layout: &ComponentLayout,
+        gas: &ProcessStream,
+        ix: ComponentIx,
+        taken_umol: i64,
+    ) -> Result<ProcessStream, ModelError> {
+        let holds = match gas.inventory.rows().get(&ix) {
+            Some(&MaterialAmount::Species { umol, .. }) => umol,
+            _ => 0,
+        };
+        if taken_umol < 0 || taken_umol > holds {
+            return Err(ModelError::OutsideRange {
+                variable: "taken_from_the_header_umol",
+                value: taken_umol as f64,
+                supported: [0.0, holds as f64],
+            });
+        }
+        let vapor = |_: Option<ComponentIx>| CaloricPhase::Vapor;
+        let (caloric, weights) = (self.caloric, self.weights);
+        let before = self.joules(gas)? as f64;
+        let all = &gas.inventory;
+        let kelvin =
+            caloric.temperature(layout, all, weights, before, DATUM_PA, HEADER_K, vapor)?;
+        let rows = all.rows().iter().map(|(at, amount)| match amount {
+            &MaterialAmount::Species { umol, carry_nmol } if *at == ix => {
+                let umol = umol - taken_umol;
+                (*at, MaterialAmount::Species { umol, carry_nmol })
+            }
+            other => (*at, *other),
+        });
+        let rest = StreamInventory::new(layout, rows.collect::<Vec<_>>(), [])?;
+        let found = caloric.evaluate_mixed(layout, &rest, weights, kelvin, DATUM_PA, vapor)?;
+        let (reference, zero) = (caloric.reference(), 0);
+        let joules = found.unrounded_j.round_ties_even() as i64;
+        let enthalpy = TotalEnthalpy::compose(
+            FormationEnthalpy::on_reference(reference, joules),
+            SensibleEnthalpy::on_reference(reference, zero),
+            ResidualEnthalpy::on_reference(reference, zero),
+            reference,
+        )?;
+        Ok(ProcessStream {
+            inventory: rest,
+            enthalpy,
+        })
     }
 
     /// The way back: a stream's heat on the equation's scale, J.

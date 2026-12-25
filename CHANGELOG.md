@@ -3175,6 +3175,9 @@ comparison was written before the numbers were read, and most of the newer forec
   No refinery was found yet that prints its gas, its fires and its steam together, so this is level 1.
 - **A design house beside FORL's heaters and Detroit's (RC-33.71).** After a stamped forecast five cells of the report on ReCAP's reference refineries were opened: the fuel of five units for a tonne of feed, from Amec Foster Wheeler's own database. They are no measurement, so no level moves.
   FORL misses four of them by 30.5 in 100 where 25 were allowed, a copy of Detroit by 48.8 and one of Taranto by 31.3. The design house's crude unit burns 1.26 times as much as FORL's and 2.4 times as much as Detroit's, so for crude it is Detroit that stands alone. FORL's reformer burns too little by every source. The coker's cell is 0.000 and was left out.
+- **FORL treats its naphtha before the reformer (RC-33.72, docs/twin.md).** Exchanger, charge heater, bed, drum, and a stripper with a fired reboiler, on FrankenSim's equation of state and with two more fires on the refinery's own gas. The heat of both heaters was foretold and stamped before the printed heats were read.
+  The charge heater holds: 1.0 in 100 from Kaduna's design, 7.9 and 19.4 below two tests in Detroit. The stripper's heater fails: 28 in 100 below Kaduna's where 15 were allowed, and twice and three times what Detroit's burned. Over Detroit's four tests the miss is 117 in 100 where 25 were allowed, so the unit stands at level 1.
+  More reflux explains five eighths of the miss at Kaduna. FORL's number for its condensers was stamped before they were read. The bed removes nothing yet, because FORL's naphtha holds no sulfur.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

@@ -17,6 +17,7 @@
 //! # oil        leona-4  861.2  599.8  644.3           density at 60 °F in kg/m3, and from where to where it boils, K; empty where nobody says
 //! # column     TOWER/tray  42                         trays counted from the top, TOWER/tray.1 to TOWER/tray.42
 //! # size       TOWER  diameter  5.923  m  1  model:forl_flowsheet::width   what does not change from hour to hour: value, unit, level, source
+//! # copy       feed.NAPHTHATREATER-naphtha  DEHEXANIZER.0   a stream that repeats another one: the same matter, counted twice
 //! # inside     TOWER/reflux  TOWER/condenser  TOWER/tray.1   a stream inside a tower, the train or the gas plant, where it leaves and where it enters
 //! # unknown    COKER/drum  which of the drums fills, and for how long      what somebody may look for and the model does not know
 //! ```
@@ -42,7 +43,8 @@
 //! - **The heaters** of the towers and of the reformer have a fire: what their fuel holds, what goes up the stack and through the walls, and the flue gas.
 //!   `plant_state.rs` explains the rows. Both towers' heaters share the stack that a refinery in Detroit has for them. Held against the tests of that
 //!   stack they burn nearly twice as much for each barrel, and FORL does not know why (RC-33.66).
-//! - **The refinery burns its own gas** in nine heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70).
+//! - **The refinery burns its own gas** in eleven heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70).
+//! - **The naphtha's hydrotreater** works on a copy of what the reformer gets: `state/naphtha_treater.rs` explains the rows (RC-33.72).
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -65,6 +67,9 @@ pub mod rows;
 
 #[path = "state/gas_plant.rs"]
 pub mod parting;
+
+#[path = "state/naphtha_treater.rs"]
+pub mod treating;
 
 #[path = "state/own_gas.rs"]
 pub mod burning;
@@ -240,7 +245,7 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 19] = [
+pub const UNKNOWN: [(&str, &str); 20] = [
     (
         "PREHEAT/exchanger",
         "the size, how many shells it has, and how dirty it is",
@@ -289,6 +294,10 @@ pub const UNKNOWN: [(&str, &str); 19] = [
     (
         "STEAM",
         "the pipes, and who takes the steam that is left over: no turbine is calculated, and what the coolers of the cracker's products could raise is left out",
+    ),
+    (
+        "NAPHTHATREATER/bed",
+        "how large it is, its catalyst, and what the sulfur of the naphtha would take of the hydrogen",
     ),
 ];
 const STAGES: &str =
@@ -651,7 +660,15 @@ fn before(
     ));
     // The source counts the tray of the feed from below, and the file from the top.
     let given = [(None, top), (None, bottom), front("DEHEXANIZER")];
-    rows.column("DEHEXANIZER", front("DEHEXANIZER"), given, duty, &parted);
+    let (trays, warming_j) = (&duty.trays, parted.warming_j);
+    rows.column(
+        "DEHEXANIZER",
+        front("DEHEXANIZER"),
+        given,
+        trays,
+        settled,
+        warming_j,
+    );
     coker(rows, whole);
     cracked(rows, whole, hour);
     let mut all: Vec<Inside> = all.into_iter().map(|s| (s.name, s.inside)).collect();
@@ -747,6 +764,9 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     }
     rows.behind(&whole.units, &whole.rest);
     burning::write(&mut rows, &whole, &gas_plant, &own);
+    let mut reboilers = own.steam.condensed.iter();
+    let last = reboilers.find(|one| one.0 == "DEHEXANIZER").unwrap().2;
+    treating::write(&mut rows, &own.naphtha, last);
     Ok((rows.text, streams))
 }
 
@@ -809,11 +829,15 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
     let behind = rows::outlets().into_iter();
     let behind = behind.map(|(from, index, to, _)| (from, index, to));
     for (from, index, to) in outlets().into_iter().chain(behind) {
-        let to = burning::burnt(from, index).unwrap_or(to);
+        let elsewhere = burning::burnt(from, index).or(treating::taken(from, index));
+        let to = elsewhere.unwrap_or(to);
         writeln!(text, "# connect\t{from}.{index}\t{from}\t{to}").unwrap();
     }
-    for (name, from, to) in burning::connects() {
+    for (name, from, to) in burning::connects().into_iter().chain(treating::connects()) {
         writeln!(text, "# connect\t{name}\t{from}\t{to}").unwrap();
+    }
+    for (copy, stream) in treating::copies() {
+        writeln!(text, "# copy\t{copy}\t{stream}").unwrap();
     }
     let vacuum = site::vacuum::TRAYS;
     let trays = columns(&CRUDE_TOWER, &site::leona::tower());

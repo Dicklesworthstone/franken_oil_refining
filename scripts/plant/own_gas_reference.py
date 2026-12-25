@@ -6,8 +6,8 @@
     python3 scripts/plant/own_gas_reference.py [--check]              the numbers that came in, in that table, give those that came out again
 
 `DAY` is what `crates/forl-flowsheet/examples/crude_state.rs` prints. From it come the three gases that the refinery has left (`GASPLANT.0`, `STABILIZER.2`,
-`PSA.1`), the heats of the six older fires, the streams at the hydrotreater, the coker, the cracker and the hydrogen plant's furnace, and what the reboilers
-take. Everything behind that is worked out here: the amine wash, the mixed gas, the nine fires and the boilers, the hydrotreater's exchanger, the heats of
+`PSA.1`), the heats of the six older fires and of the naphtha hydrotreater's two, the streams at the hydrotreater, the coker, the cracker and the hydrogen plant's furnace, and what the reboilers
+take. Everything behind that is worked out here: the amine wash, the mixed gas, the eleven fires and the boilers, the hydrotreater's exchanger, the heats of
 the three new fires, and the steam.
 
 What differs from FORL's way:
@@ -54,8 +54,9 @@ MORE = 440e3  # J/kg that the cracked oils hold beyond the law for their element
 FIRES = (
     ("TOWERFIRE", "TOWER/heater"), ("VACUUMFIRE", "VACUUM/heater"), ("REFORMERFIRE1", "REFORMER/heater.1"), ("REFORMERFIRE2", "REFORMER/heater.2"),
     ("REFORMERFIRE3", "REFORMER/heater.3"), ("REFORMERFIRE4", "REFORMER/heater.4"), ("TREATERFIRE", "HYDROTREATER/heater"), ("COKERFIRE", "COKER/heater"),
-    ("CRACKERFIRE", "CRACKER/heater"), ("BOILERS", "BOILERS/tubes"),
+    ("CRACKERFIRE", "CRACKER/heater"), ("BOILERS", "BOILERS/tubes"), ("NAPHTHAFIRE", "NAPHTHATREATER/heater"), ("STRIPPERFIRE", "NAPHTHATREATER/reboiler"),
 )
+BOILERS = 9  # in this list. They get what all others leave
 
 
 def table(name):
@@ -86,7 +87,7 @@ def tests(name):
 FOUR = (1, 2, 3, 4)
 STACKS = [tests(name) for _, name in FIRES[:6]] + [
     stack("gas-oil-2020", runs=FOUR), stack("coker-2020", runs=FOUR), stack("cracker-charge-2017"), stack(*(f"boiler-{year}" for year in (2016, 2017, 2020, 2021))),
-]
+] + [(said(case, "oxygen") / 100, kelvin(said(case, "stack_temperature"))) for case in ("stack/naphtha-charge-2017", "stack/naphtha-stripper-2017")]
 
 # ---------------------------------------------------------------------------------------------------------------------------
 # Heats
@@ -136,6 +137,8 @@ class Heat:
             c, h = held.get("C", 0), held.get("H", 0)
             if name not in records and set(held) == {"C", "H"}:
                 self.lump[name] = reformer.AT[{2 * c + 2: "P", 2 * c: "N", 2 * c - 6: "A"}[h] + str(c)]
+        if not oils:  # a stream of molecules only
+            return
         self.gravity = {name: kg_m3 / DENSE for name, (kg_m3, _, _) in oils.items() if kg_m3}
         boils = {name: (low + high) / 2 - ZERO for name, (_, low, high) in oils.items() if low}
         boils |= {"coker-naphtha": 125.0, "coker-gas-oil": 371.0}
@@ -465,11 +468,13 @@ def work_out(day, atoms, oils, wash, records=RECORDS):
     # The heaters, and the boilers with what is left.
     passed, treated = exchanger(day, heat)
     found |= {("HYDROTREATER/exchanger", q): v for q, v in passed.items()}
-    wanted = [day(place, "heat") for _, place in FIRES[:6]] + [treated, coker(day, heat), cracker(day)]
+    wanted = [day(place, "heat") for _, place in FIRES[:6]] + [treated, coker(day, heat), cracker(day), None]
+    wanted += [day(place, "heat") for _, place in FIRES[BOILERS + 1 :]]
     asked = 0.0
-    for i, ((unit, place), (oxygen, stack_k)) in enumerate(zip(FIRES, STACKS, strict=True)):
+    fires = list(enumerate(zip(FIRES, STACKS, strict=True)))
+    for i, ((unit, place), (oxygen, stack_k)) in fires[:BOILERS] + fires[BOILERS + 1 :] + fires[BOILERS : BOILERS + 1]:
         smoke, air, loss = fire(heat, held_atoms, whole, oxygen, stack_k)
-        burns = whole - asked if i == 9 else wanted[i] / (1 - loss - WALLS)
+        burns = whole - asked if i == BOILERS else wanted[i] / (1 - loss - WALLS)
         asked += burns
         given, part = burns * (1 - loss - WALLS), burns / whole
         found |= {(place, q): v for q, v in {

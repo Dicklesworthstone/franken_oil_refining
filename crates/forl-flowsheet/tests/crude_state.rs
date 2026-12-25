@@ -9,7 +9,7 @@
 mod crude_state;
 
 use crude_state::{
-    COLUMNS, FRONT, STEP_S, UNKNOWN, burning, diesel_share, rows::UNITS, site, state,
+    COLUMNS, FRONT, STEP_S, UNKNOWN, burning, diesel_share, rows::UNITS, site, state, treating,
 };
 use site::refinery::plant::plant;
 use std::collections::{BTreeMap, BTreeSet};
@@ -124,7 +124,8 @@ fn the_train_keeps_its_order_all_day() {
     }
 }
 
-/// What nine heaters and the boilers burn, and what the outlets of two reactors spare the heaters in front of them (RC-33.66, RC-33.70).
+/// What eleven heaters and the boilers burn, and what the outlets of three reactors and a stripper spare the heaters behind them (RC-33.66, RC-33.70,
+/// RC-33.72).
 /// `check_state.py` adds up every fire again.
 #[test]
 fn every_fire_has_the_level_that_the_twin_document_gives_it() {
@@ -133,12 +134,12 @@ fn every_fire_has_the_level_that_the_twin_document_gives_it() {
     let of = |source: &'static str| first.iter().filter(move |row| row[6].starts_with(source));
     let computed = of("model:forl_flowsheet::heaters");
     assert!(computed.clone().all(|row| row[5] == level));
-    // At each fire the fuel's heat, the stack's heat and temperature, the air and five gases. At both exchangers the heat and five temperatures, then
+    // At each fire the fuel's heat, the stack's heat and temperature, the air and five gases. At four exchangers the heat and five temperatures, then
     // what the reformer's leaves for the cooler behind it and for the heater.
-    assert_eq!(computed.count(), 10 * 9 + 2 * 6 + 2);
+    assert_eq!(computed.count(), 12 * 9 + 4 * 6 + 2);
     let walls = of("invented:2 in 100 of what the fuel holds");
     assert!(walls.clone().all(|row| row[2] == "wall_loss"));
-    assert_eq!(walls.count(), 10);
+    assert_eq!(walls.count(), 12);
 }
 
 #[test]
@@ -167,6 +168,13 @@ fn every_unit_has_the_level_that_the_twin_document_gives_it() {
         };
         assert_eq!(*level, known, "{unit}");
     }
+    // What treats a copy of the naphtha (RC-33.72).
+    let treating = treating::units().map(|(unit, of)| (unit, of.0.unwrap()));
+    assert!(
+        treating
+            .iter()
+            .all(|row| row.1 == twin("Naphtha hydrotreater"))
+    );
 
     let mut levels = BTreeMap::new();
     for [_, object, quantity, _, _, level, _] in rows().0 {
@@ -175,7 +183,7 @@ fn every_unit_has_the_level_that_the_twin_document_gives_it() {
         }
     }
     let table = FRONT.into_iter().chain(UNITS).map(|row| (row.0, row.1));
-    assert_eq!(levels, table.chain(own).collect());
+    assert_eq!(levels, table.chain(own).chain(treating).collect());
 }
 
 #[test]

@@ -64,6 +64,7 @@ Three rules go with the levels:
 | Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
 | Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
 | Refinery from crude | 1 | One crude through both towers, coker, cracker, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network, and since RC-33.70 the wash of its own gas. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both |
+| Naphtha hydrotreater | 1 | Exchanger, charge heater, bed, drum with its hydrogen going round, and a stripper of 20 trays with a fired reboiler, in front of the reformer. FrankenSim's equation of state, the temperatures of a design in Kaduna, the reflux of a stripper in Balikpapan. Nothing is fitted, and a second calculation finds the same day. Of a forecast stamped before the heats were read, the charge heater holds: 1.0 in 100 from Kaduna's design, 7.9 and 19.4 below two tests in Detroit. The stripper's heater fails: 28 below Kaduna's, twice and three times what Detroit's burned. The bed removes nothing, because FORL's naphtha holds no sulfur (RC-33.72, below) | A unit that prints its stripper's reflux and feed temperature beside its heats |
 | Gas plant | 1 | A drum, an absorber, a desorber, a stabilizer and a second absorber, every balance on every stage, FrankenSim's equation of state, published constants. Nothing is fitted. A forecast for a plant in China, stamped before the answers were read, misses its eight temperatures by 24.0 K, where 5 were allowed and a rival without any column misses by 14.2. Most of it is the foot of one tower, for which the paper prints 56.3 °C in one table and 120.5 in another. The four products come within 1.5 t/h, where 3.1 were allowed and a sharp cut misses by 1.9 (RC-33.67, below). The same columns, foretold for ENAP's refinery at Bío Bío in Chile, hold on the design (seven temperatures within 2.2 K, two recycles within 8.1 in 100) and on four temperatures of a measured day (4.0 K). They fail on that day's fuel gas: 15.5 in 100 too much, where 5 were allowed (RC-33.69, below). Since RC-33.68 it stands in FORL's refinery, behind its cracker and its coker | Trays that weep, and water. A measured day whose flows close. A main fractionator that takes the wash oil back |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
 | Desalter, sulfur plant with tail gas unit, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
@@ -81,7 +82,7 @@ Three rules go with the levels:
 | Air cooler | 3 | Gnielinski's law inside the tubes, three rows against the air, water and air from FrankenSim. The conductance of the fins has two numbers, fitted to 27 points of a pilot cooler in Almería. A forecast for two later campaigns, posted before their answers were read, misses the water's outlet by 0.34 K at 22 points and by 0.29 K at 14, where 1.0 K was allowed. The best of five rivals, a rule of thumb with three fitted numbers, misses by 0.34 and 0.37 K, so the lead is thin. A constant approach misses by 4.7 and 6.0 K. Nine points with a faster fan than the fit had were refused (RC-33.37, below) | A refinery's air cooler, with its own points. Wind, and hot air that is drawn in again |
 | Gas turbine | 1 | Morris's cycle, FrankenSim's gas data, a published efficiency of the compressor, and two numbers fitted to three years of one machine in Turkey. A forecast for the next two years, posted before they were read, misses the electricity by 1.4 and 1.9%, where 3% was allowed, but the exhaust of 2014 by 5.001 K, where 5 K was allowed. It was calculated with NASA's gas data. FORL's own miss is 4.905 K. A copy of the most alike hour comes nearer to the exhaust. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings (RC-33.39, below) | A machine whose fuel is measured |
 | Steam boiler behind a gas turbine | 1 | The first law and one number for each boiler, the pinch, with FrankenSim's gases and steam. Three forecasts for the flow sheets of Trecate's turbine boiler, posted before they were read, all fail: the first law gives 17.8 and 25.4% more steam than the sheets, where 5% was allowed, and the pinch that would fit lies outside its range. The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place (RC-33.41, below) | A boiler with measured gas and steam |
-| Fired heaters, coolers | 1 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. Since RC-33.70 the refinery from crude burns its own washed gas in nine heaters with measured chimneys and raises steam with the rest, and a second calculation agrees. No refinery was found yet that prints all of that together ("The refinery burns its own gas", below). What a refinery's heaters give to a barrel is held against Detroit in the row "Heaters, heat for each barrel". At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
+| Fired heaters, coolers | 1 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. Since RC-33.70 the refinery from crude burns its own washed gas in its heaters, eleven since RC-33.72, with measured chimneys, and raises steam with the rest, and a second calculation agrees. No refinery was found yet that prints all of that together ("The refinery burns its own gas", below). What a refinery's heaters give to a barrel is held against Detroit in the row "Heaters, heat for each barrel". At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
 
@@ -799,11 +800,12 @@ FORL's cracker and coker make about 73 t/h of gas, and until RC-33.68 that gas l
 
 ### The refinery burns its own gas
 
-FORL's refinery used to sell the gas that its cracker, its coker and its reformer make, and its heaters burned a gas measured in Detroit. Since RC-33.70 it does what a refinery does: it washes the hydrogen sulfide out of that gas, burns the gas in nine heaters, and raises steam with the rest.
-**It has more than enough of it: in the usual hour the heaters take 58 of 100 parts. Nothing here was held against a refinery that prints its own gas, its fires and its steam together, so this is level 1.**
+FORL's refinery used to sell the gas that its cracker, its coker and its reformer make, and its heaters burned a gas measured in Detroit. Since RC-33.70 it does what a refinery does: it washes the hydrogen sulfide out of that gas, burns the gas in its heaters, and raises steam with the rest. There were nine heaters then, and RC-33.72 added two for the naphtha.
+**It has more than enough of it: in the usual hour the eleven heaters take 62 of 100 parts. Nothing here was held against a refinery that prints its own gas, its fires and its steam together, so this is level 1.**
 
 - **The gas.** The gas plant's dry gas comes with 3.8 in 100 of hydrogen sulfide by volume. A second one of FORL's amine circuits washes it, at the gas plant's pressure and five times side by side where the first one runs twice. The stabilizer's vapor and the tail gas of the hydrogen purifier join it: 23.6 t/h with 365 MW.
-- **Three heaters are new.** The hydrotreater's feed is warmed by its own outlet up to 80 K below it, like the reformer's, and the heater gives the rest. The coker's heater gives what the vapors and the coke hold as they leave the drums, and the heat of coking. The cracker's warms its two feed oils from the 105 and 189 °C with which the preheat train lets them go, to 325 °C.
+- **Three heaters came with RC-33.70.** The hydrotreater's feed is warmed by its own outlet up to 80 K below it, like the reformer's, and the heater gives the rest. The coker's heater gives what the vapors and the coke hold as they leave the drums, and the heat of coking. The cracker's warms its two feed oils from the 105 and 189 °C with which the preheat train lets them go, to 325 °C.
+- **Two came with RC-33.72:** the naphtha hydrotreater's charge heater and the one under its stripper ("FORL treats its naphtha before the reformer", below).
 - **Each chimney was measured** in Detroit, at a heater of the same service or the nearest one: how much oxygen its gas holds and how hot it is.
 - **Steam** comes first from the cracker's flue gas, which is cooled from 698 to 240 °C as in Trecate, then from the hydrogen plant's furnace, then from boilers on the gas that is left. It has 38.5 bar above the atmosphere and 370 °C, also as in Trecate.
 
@@ -815,28 +817,29 @@ FORL's refinery used to sell the gas that its cracker, its coker and its reforme
 | Hydrotreater's | 7.2 | 8.6 | 1.6 |
 | Coker's | 31.1 | 38.8 | 7.1 |
 | Cracker's feed | 26.5 | 33.6 | 6.1 |
-| Boilers | 124.5 | 152.3 | 27.8 |
+| Naphtha hydrotreater's two | 3.4, 5.6 | 5.1, 7.4 | 2.3 |
+| Boilers | 114.3 | 139.9 | 25.5 |
 
 | Steam, t/h | |
 |---|---|
-| Raised by the cracker, the hydrogen plant's furnace and the boilers | 36.7, 12.3 and 171.1 |
+| Raised by the cracker, the hydrogen plant's furnace and the boilers | 36.7, 12.3 and 157.1 |
 | Blown into towers, cracker and steam reformer | 34.6 |
 | Condensed in the reboilers | 86.9 |
-| Left over | 98.6 |
+| Left over | 84.6 |
 
 In a refinery steam also drives machines and makes power. FORL has no turbine yet, so the last row stays unused.
 
-| Check, with its limit stamped before anything was built | Found | Allowed |
+| Check, with the limit that RC-33.70 had stamped before anything was built | Found | Allowed |
 |---|---|---|
 | Elements over the wash, the mixed gas, the fires and the boilers, every hour | Equal to the count | Equal |
 | Heat over the same | 0 J | 0 J |
-| A second calculation in Python from the day file's gases and heats, 19,032 numbers in 24 hours: temperatures | 0.004 K | 0.01 K |
-| The same: flows, heats and what a gas holds | 6e-05 | 1e-4 |
+| A second calculation in Python from the day file's gases and heats, 21,912 numbers in 24 hours: temperatures | 0.004 K | 0.01 K |
+| The same: flows, heats and what a gas holds | 8e-05 | 1e-4 |
 | Hydrogen sulfide in the gas that burns, the worst hour | 3.9 ppm | 162 ppm |
 | The same, mean of the day | 3.8 ppm | 60 ppm |
-| Hours in which the refinery's own gas is enough for all nine heaters | 24 | told if fewer |
-| Numbers of the older day file that moved, other than the six older fires' heat, air, flue gas and losses | 0 | 0 |
-| Time for the 24 hours, beside the program without all this | 1.14 times | 1.25 times |
+| Hours in which the refinery's own gas is enough for all eleven heaters | 24 | told if fewer |
+| With RC-33.70, numbers of the older day file that moved, other than the six older fires' heat, air, flue gas and losses | 0 | 0 |
+| Time for the 24 hours with RC-33.70, beside the program before it | 1.14 times | 1.25 times |
 
 The two limits for hydrogen sulfide are the law's for a refinery's fuel gas in the United States ([40 CFR 60.102a](https://www.ecfr.gov/current/title-40/section-60.102a)), over three hours and over a year.
 
@@ -852,14 +855,14 @@ The two limits for hydrogen sulfide are the law's for a refinery's fuel gas in t
 
 | Choice | Hydrotreater's heater, MW | Coker's, MW | Boilers, MW | Steam left, t/h |
 |---|---|---|---|---|
-| As built | 7.2 | 31.1 | 124.5 | 98.6 |
-| The hydrotreater's exchanger comes within 48 instead of 80 K | 4.0 | 31.1 | 127.6 | 102.9 |
-| No oil goes round the coker, instead of 29 in 100 | 7.2 | 23.2 | 132.5 | 109.6 |
-| 10 in 100 go round | 7.2 | 26.0 | 129.7 | 105.8 |
-| The coker's oil comes with 300 or 315 °C instead of 307.5 | 7.2 | 32.5 or 29.6 | 123.1 or 126.0 | 96.6 or 100.6 |
-| Steam condenses 10 or 19 K above a reboiler instead of 15 | 7.2 | 31.1 | 124.5 | 99.4 or 98.0 |
+| As built | 7.2 | 31.1 | 114.3 | 84.6 |
+| The hydrotreater's exchanger comes within 48 instead of 80 K | 4.0 | 31.1 | 117.4 | 88.9 |
+| No oil goes round the coker, instead of 29 in 100 | 7.2 | 23.2 | 122.4 | 95.6 |
+| 10 in 100 go round | 7.2 | 26.0 | 119.6 | 91.8 |
+| The coker's oil comes with 300 or 315 °C instead of 307.5 | 7.2 | 32.5 or 29.6 | 112.9 or 115.8 | 82.6 or 86.6 |
+| Steam condenses 10 or 19 K above a reboiler instead of 15 | 7.2 | 31.1 | 114.3 | 85.4 or 84.0 |
 
-- **The gasoline vapor brings most of the sulfur that still burns.** 2.0 t/h of cracked gasoline leaves as vapor with the dry gas. Its sulfur is no hydrogen sulfide, the wash does not take it, and the law's limit does not count it. It makes 22 times as much sulfur dioxide as the hydrogen sulfide that is left. Of that the ten chimneys
+- **The gasoline vapor brings most of the sulfur that still burns.** 2.0 t/h of cracked gasoline leaves as vapor with the dry gas. Its sulfur is no hydrogen sulfide, the wash does not take it, and the law's limit does not count it. It makes 22 times as much sulfur dioxide as the hydrogen sulfide that is left. Of that the twelve chimneys
   send up 7.8 kg/h, 12 g for a tonne of crude. The vapor is an oil without molecules here, so it passes by the column and is mixed in again behind it.
 - **The LPG is not washed.** It keeps 1,739 kg/h of hydrogen sulfide.
 - **A law beyond its end.** What the coker's vapors hold as they leave the drums at 441 °C comes from the Bureau of Standards' heats for oils, which end at 399 °C. For them it is used 42 K further.
@@ -872,6 +875,66 @@ The two limits for hydrogen sulfide are the law's for a refinery's fuel gas in t
 FORL itself had priced the burners' air in two ways, which the day file's checker found, and had sized the wash on the day's first hour where the rule says the usual hour, which a test found. Both are mended. The rule let the older fires' fuel, flue gas and losses move and forgot to name their air, which moves with them.
 
 `crates/forl-flowsheet/examples/own_gas/mod.rs` holds the settings. `cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture` prints every number, and `scripts/e2e/rc_33_own_gas.sh OUT` adds the second calculation (`scripts/plant/own_gas_reference.py`) and the day, and plants faults that the checks must find.
+
+### FORL treats its naphtha before the reformer
+
+A reformer's platinum catalyst is poisoned by sulfur, so a refinery treats its naphtha with hydrogen first. FORL's went to the reformer as it left the dehexanizer. Since RC-33.72 a naphtha hydrotreater stands between them: an exchanger that warms the feed with the bed's outlet, a charge heater, the bed, a drum whose
+hydrogen goes round, a second exchanger, and a stripper of 20 trays with a condenser and a fired reboiler. FrankenSim's equation of state gives every heat.
+**The charge heater was foretold well, for a design in Kaduna and for a real heater in Detroit. The stripper's heater was not, for either: level 1.**
+
+**What was foretold.** The temperatures come from a [pinch study of the refinery in Kaduna](https://zenodo.org/records/11501360), Nigeria, and the trays and the reflux from the stripper of a [refinery in Balikpapan](https://e-journals.unmul.ac.id/index.php/TK/article/download/2234/1658), Indonesia.
+Oxygen and temperature in the two chimneys are Detroit's of May 2017. With these FORL foretold the heat of both heaters. Rule and forecast were each stamped by two outside authorities, at 18:07:58 and 19:32:08 UTC on 25 December 2026. The printed heats were read after that.
+
+| Heat into the tubes, Gcal for a tonne of naphtha | Foretold | Kaduna's design | Miss, 15 in 100 allowed |
+|---|---|---|---|
+| Charge heater | 0.0546 | 0.0540 | +1.0: holds |
+| Stripper's reboiler heater | 0.0893 | 0.1245 | -28.2: **fails** |
+
+| Heat of the fuel, thousand Btu for a barrel, Detroit | Foretold | From the chimney | Miss |
+|---|---|---|---|
+| Charge heater, [24 May 2017](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20170524.pdf) | 38.4 | 41.7 | -7.9 in 100 |
+| Charge heater, [13 May 2022](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20220513.pdf) | 38.4 | 47.6 | -19.4 |
+| Stripper's heater, [15 May 2017](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20170515.pdf) | 55.9 | 27.3 | +104.9 |
+| Stripper's heater, [24 April 2018](https://www.deq.state.mi.us/aps/downloads/SRN/A9831/A9831_TEST_20180424.pdf) | 55.9 | 18.1, as printed | +208.2 |
+| **Root mean square of the four** | | | **117 in 100, 25 allowed: fails** |
+
+- **Better than two copies, and that says little.** Kaduna's printed heats behind Detroit's chimneys miss by 189 in 100. For both heaters together, May 2017, FORL is 37 in 100 too high, and what Taranto's unit burned in 2005 for each tonne is 39 too low.
+- **At Kaduna more reflux is the larger part of it, not all of it.** FORL's stripper sends back 0.18 kg for each kilogram of feed, as Balikpapan's does. If reflux alone explained the miss, Kaduna's two condensers would have to take 6.51 million kcal/h. That was written down and stamped before their rows were read. They take 4.95, FORL's 2.36.
+  So of the 4.15 that FORL's reboiler lacks, reflux gives 2.59: about 0.38 kg would be needed. Kaduna's stripper feed also takes 9 in 100 more heat for each kelvin than FORL's, which gives 0.77. The last 0.79 is open.
+- **In Detroit it is the other way round, and no choice of reflux explains it.** With almost none, 0.03 kg, FORL still burns 45 thousand Btu for a barrel. Only a feed that comes warmer brings it down: from the 133 °C of Kaduna to about 200 °C, against bottoms of 237 °C, it burns 28. What Detroit's exchanger does is not printed.
+- **A third unit sides with FORL.** [US patent 9,593,888](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9593888) draws a usual unit, by its inventors' simulation. Its stripper's heater gives 1.73 times the heat of its charge heater. FORL's gives 1.64, Kaduna's 2.30, and Detroit's stripper heater burned less than its charge heater. The patent prints no flow, so only the ratio can be compared.
+- **The meters agree with the chimneys to about a tenth.** With the gas that a laboratory analyzed in Detroit in June 2022, the metered fuel brings 38.1 and 43.1 thousand Btu a barrel to the charge heater and 30.6 and 19.3 to the stripper's.
+- **Two riddles in Detroit's reports.** The report of 2022 calls about 60 million Btu an hour the firing rate of the vacuum heater. The metered gas of this very heater brings 59 as net heat, so the name is probably a slip. And the "stripper charge rate" of 2018 is 1.56 times that of 2017 on slightly less fuel, so the two may not count the same stream.
+
+**What it does in FORL's usual hour:**
+
+| | |
+|---|---|
+| Naphtha | 54.0 t/h, comes and goes with 127 °C |
+| Feed before the exchanger, behind it, and into the bed | 39, 293 and 370 °C |
+| Charge heater and reboiler | 7.5 and 12.3 MW at Kaduna's flow of 118.1 t/h, 3.43 and 5.61 MW here |
+| Stripper, top and bottom | 138 and 237 °C, at 15.0 bar |
+| Its condenser | 1.26 MW |
+| Vapor from its top | 0.20 t/h, so the reformer would get 0.37 in 100 less naphtha |
+
+| Check, with its limit stamped before the unit was built | Found | Allowed |
+|---|---|---|
+| Elements and heat of the unit, every hour | Equal to the count, 0 J | Equal, 0 J |
+| A second calculation in Python, 3,312 numbers in 24 hours: temperatures | 0.003 K | 0.01 K |
+| The same: flows and heats | 3e-06 | 1e-4 |
+| Numbers of the older day file that moved outside what the rule names | 1,667 of 270,576 | 0 |
+| Time for the 24 hours, beside the program before it | 1.00 times (0.93 and 1.08 in two rounds) | 1.25 times |
+
+- **One check fails by the letter.** The rule named the header's gas, the boilers, the steam and the hydrogen that is sold as what may move. It forgot that two more fires share one gas with the nine older ones, and that each share is a whole number of atoms. So the older fires moved too, by at most 12 J and 0.00003 mol in an hour.
+- **The bed changes nothing.** FORL's naphtha holds no sulfur and no olefins that hydrogen could take. Its sulfur, 0.06% at most, is left out of the crude's books, and the coker's naphtha is sold as it is. The unit shows what the treatment costs in heat, not what it removes.
+- **What a coker's naphtha would do.** If a third of the feed were one with 30% of olefins, the bed would warm by 41 K and the charge heater would burn 18.0 instead of 38.4 thousand Btu for a barrel. Detroit's unit takes some, so its charge heater should burn less than FORL's. It burns more.
+- **The reformer still gets the untreated stream.** The unit works on a copy of it, and the day file says so. The network counts molecules by their formulas and this unit spreads their isomers anew, which cools the naphtha by 0.2 K. That is why it is not passed on.
+- **Open choices.** 100 normal m³ of hydrogen for each m³ of naphtha is invented. With 50 the charge heater burns 37.6, with 200 it burns 40.5. A reflux of 0.10 gives the stripper's heater 50.3, one of 0.30 gives 64.2.
+- **Kaduna's reactor stands under 32.7 bar, FORL's heats are taken at 26,** the last pressure at which the equation of state was held against measurements. At Kaduna's own pressure the charge heater burns 38.7 and the stripper's 56.2.
+- **The trays' efficiency came after the rule.** O'Connell's law needs a viscosity that hydrogen has not, and refused. So the stripper has the 90 in 100 that the paper on Balikpapan prints.
+- **Not here:** what the bed removes, the sour gas and water, a splitter behind the stripper, tubes and burners.
+
+`crates/forl-flowsheet/src/naphtha_treater.rs` is the unit, `examples/naphtha_treater/mod.rs` holds its settings. `cargo test --locked -p forl-flowsheet --test naphtha_treater -- --nocapture` prints every number, and `scripts/e2e/rc_33_naphtha_treater.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### How dense is each cut of a crude?
 
@@ -1559,7 +1622,7 @@ Rule and forecast were each stamped by two outside authorities before the cells 
 - **For crude it is Detroit that stands alone.** The design house's crude and vacuum units burn 1.26 times as much as FORL's and 2.4 times as much as Detroit's.
   So part of the 94 in 100 by which FORL missed Detroit may lie with Detroit's refinery or its reports. One more voice does not settle it, and FORL misses this one too.
 - **The reformer burns too little by every voice that was found:** 0.350 where the design house has 0.561, Detroit 0.499, Taranto 0.686, and Trecate declares 0.49 and 0.56 for its two. That is the next thing to mend.
-- **FORL is below the design house in all four units,** by 18.5, 28.7, 37.6 and 34.0 in 100. A design house counts all that stands at its unit's fence, for example a heater for a stripper or a stabilizer, and FORL has none of these. The report says that its crude unit's numbers include the gas plant's, and
+- **FORL is below the design house in all four units,** by 18.5, 28.7, 37.6 and 34.0 in 100. A design house counts all that stands at its unit's fence, for example a heater for a stripper or a stabilizer, and FORL had none of these then. RC-33.72 has given it one since, under the naphtha's stripper. The report says that its crude unit's numbers include the gas plant's, and
   that its crude and vacuum heaters burn fuel oil. For the other units it does not say what is counted.
 - **Better than a copy, but only just.** FORL's miss is smaller than that of Taranto's fuel of 2005 by less than one in 100, and that is no margin to build on.
 - **The coker could not be judged.** Its cell prints 0.000. The rule had said that a unit without a number is left out and not replaced, and it had expected the coker to be FORL's best.
@@ -2013,7 +2076,7 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
   end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
 - **The crude is warmed** by what leaves both towers, since RC-33.63, as in "What warms the crude before its heater".
 - **The heaters burn** since RC-33.66, as in "What the heaters burn for each barrel", and since RC-33.70 the refinery's own gas, as in "The refinery burns its own gas". The outlets of the reformer and the hydrotreater warm their feeds.
-- **What is not there:** the desalter's water, the vacuum tower's ejectors, a hydrotreater for the naphtha (it holds up to 0.06% sulfur, which is left out), and units for what the coker and the cracker make.
+- **What is not there:** the desalter's water, the vacuum tower's ejectors, the sulfur of the naphtha (up to 0.06%, which its hydrotreater would take out), and units for what the coker and the cracker make. The coker's naphtha is sold untreated.
 
 **Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. `plant_state.rs` writes its
 day, and the website's scene shows that one. `crude_refinery.rs` is the one to ask what another crude or cut point does to the units behind, and `crude_state.rs` writes its day (section 6).
@@ -2132,7 +2195,7 @@ file twice, checks it, and plants 14 faults.
 
 ### A day of the refinery that starts from crude
 
-`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray, the gas plant stage by stage, and the fires on its own gas: 24 hours, 11,274 rows for each, 669 streams and places.
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray, the gas plant stage by stage, the naphtha's hydrotreater, and the fires on its own gas: 24 hours, 12,051 rows for each, 713 streams and places.
 It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
 its first hour is the plant's crude, which has thermometers to compare with.
 
@@ -2142,14 +2205,15 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 
 | In the file | Not in it, and why |
 |---|---|
-| Each of the 118 streams between units: flow, molecules, oils with their elements, heat, and how much of it is gas | The pressure of what leaves the towers, the coker and the cracker, and of the units that stand for a drum or a header, and the temperature of two mixtures that boil in part where they meet (`NAPHTHA.0`, `REFOIL.0`). Nobody has computed them |
+| Each of the 128 streams between units: flow, molecules, oils with their elements, heat, and how much of it is gas | The pressure of what leaves the towers, the coker and the cracker, and of the units that stand for a drum or a header, and the temperature of two mixtures that boil in part where they meet (`NAPHTHA.0`, `REFOIL.0`). Nobody has computed them |
 | All 42 trays of the crude tower, the 18 of its strippers and the ten stages of the vacuum tower: temperature, pressure, the oil and steam that rise, the oil that falls, their heat and both densities, and on the 42 trays the surface tension of the liquid | The passes, weirs, holes or valves of a tray, and any size of the vacuum tower. Its stages are stages in equilibrium: the file does not say what stands there |
 | The crude tower's width, its height and the distance between two trays, in the header: 5.92 m, 40.3 m and 0.61 m. They are a copy of towers that stand, level 1 (RC-33.64) | The sizes of the strippers, the drums and the heaters, and whether the tower is narrower at its ends |
 | What moves inside both towers: draws, reflux, the pumparounds hot and cold, the strippers' steam and vapor, and all that passes the preheat train: 62 streams with both their ends | The ejectors. The network has no unit for them |
 | The preheat train: 11 exchangers, each with four temperatures and the heat that passes, and the desalter's place between them. The arrangement is FORL's own | The size of an exchanger, its shells, its dirt, and the desalter's size and water |
-| What nine heaters give, the crude tower's 70.1 and the vacuum tower's 18.5 MW in the first hour, and the boilers. What each burns of the refinery's own gas, its air, and the gas in its stack: how much, how hot and of what (level 1, RC-33.66 and RC-33.70) | Their size and the stacks' |
+| What eleven heaters give, the crude tower's 70.1 and the vacuum tower's 18.5 MW in the first hour, and the boilers. What each burns of the refinery's own gas, its air, and the gas in its stack: how much, how hot and of what (level 1, RC-33.66, RC-33.70 and RC-33.72) | Their size and the stacks' |
 | The wash of that gas stage by stage, the gases that meet, and the steam: who raises it, who takes it, what is left (level 1, RC-33.70) | The pipes, a turbine, a flare |
-| The exchangers in which the outlets of the reformer and the hydrotreater warm their feeds: four temperatures each, the heat that passes and how close the two come | Their size |
+| The naphtha's hydrotreater (level 1, RC-33.72): both exchangers, the charge heater, the bed's two ends, the cooler, the drum, and the 20 trays of its stripper with their heater and condenser. It works on a copy of the naphtha that the reformer gets, and the file names the original | What the bed would change, any size, the compressor, and what the reformer would make without the vapor that the stripper takes |
+| The exchangers in which the outlets of the reformer and the diesel's hydrotreater warm their feeds: four temperatures each, the heat that passes and how close the two come | Their size |
 | The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |
 | The gas plant (level 1, RC-33.68): the 67 stages of its four towers with temperature, both flows, their heat and their densities, the drum, 24 streams inside with every molecule, and the heat of both reboilers, the condenser and five coolers | Any size, the trays, how much of the drum's heat is the compressor's work, water, and the main fractionator that takes the wash oil back |
 | The coke that the coker makes, as an hour's average | Which drum fills, and for how long |
@@ -2160,8 +2224,8 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 tower lets it go, and `TOWER.4` as the refinery hands it on, cooled. Where the refinery knows a component only as a gas or only as a liquid, it hands it on with another product, and `moved_in` and `moved_out`
 say how many kilograms that is. With them both layers weigh the same. Their heats use different records and different zeros. Summed over a whole tower they differ by at most 0.14% of the heat that warms its feed from cold, where 1% was allowed.
 
-`scripts/plant/check_state.py` reads the file without FORL: 7,728 balances of elements and 1,104 of energy to the last unit, 10,056 over trays, stages, strippers, condensers, coolers, heaters and exchangers to 1 part in 10^9 of the smaller feed,
-4,488 of single substances inside the gas plant, 18,432 over the fires and the wash and 456 of the steam, 4,872 printed figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 25 faults that the checks must find.
+`scripts/plant/check_state.py` reads the file without FORL: 8,232 balances of elements and 1,176 of energy to the last unit, 10,056 over trays, stages, strippers, condensers, coolers, heaters and exchangers to 1 part in 10^9 of the smaller feed,
+4,488 of single substances inside the gas plant, 576 over the naphtha's hydrotreater and its trays, 22,080 over the fires and the wash and 456 of the steam, 5,016 printed figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 27 faults that the checks must find.
 
 ### A whole refinery's year
 
@@ -2211,7 +2275,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-25 the unit models held 439 published numbers, 100 fitted (46 of
+tolerances). `--list invented` prints the places. On 2026-12-25 the unit models held 443 published numbers, 100 fitted (46 of
 them the shape of the cuts' densities from 37 crudes) and 80 invented. 28 published ones went with the laws of oil cuts into `forl-thermo-bridge`, whose
 modules name their sources in words:
 

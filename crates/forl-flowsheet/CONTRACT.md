@@ -826,6 +826,24 @@ what leaves the last reactor.
     cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture
     scripts/e2e/rc_33_own_gas.sh OUT [DAY]
 
+## The hydrotreater before the reformer (RC-33.72)
+
+`src/naphtha_treater.rs` warms a naphtha with hydrogen, passes it through a bed, parts it in a drum and strips it. `examples/naphtha_treater/mod.rs` puts it behind the refinery from crude, on a copy of the dehexanizer's naphtha, and `examples/own_gas/mod.rs` gives both of its heaters a fire.
+
+- **What it promises.** `Duty` holds every setting, none has a default. Elements leave to the last count and heat closes to 0 J. The stripper's trays are those of `light_column`, with the reflux by the feed's weight and a top product that may leave as vapor.
+- **Its exchangers** are followed with `heaters::exchange_boiling`, whose steps are halved until a straight line fits within 0.002 K. A point for which FrankenSim's search finds no phase gives way to a neighbor. If no point inside 1.25 K has an answer, the heat runs straight between the two ends.
+- **What it does not promise.** The bed removes nothing and warms by what it is told. No sulfur, no olefins, no compressor, no loss of pressure. Its charge heater held against two plants and its stripper's heater failed against both: level 1.
+
+| Refusal | Code | When |
+|---|---|---|
+| `ModelError::InvalidOperation` | 902 | A bed or a heater that cools, no hydrogen, anything that is no positive number |
+| `ModelError::OutsideRange` | 106 | An exchanger as warm as what warms it, bottoms colder than the feed they warm, a stripper's feed that has boiled more than rises, a drum in which the naphtha boils, a header with too little hydrogen |
+
+`tests/naphtha_treater.rs` holds the books and the refusals, judges the stamped forecast, and compares the day's first hour with `scripts/plant/naphtha_treater_reference.py`, which starts from the day file's naphtha and shares no code with FORL.
+
+    cargo test --locked -p forl-flowsheet --test naphtha_treater -- --nocapture
+    scripts/e2e/rc_33_naphtha_treater.sh OUT [DAY]
+
 ## A refinery that starts from crude (RC-33.51)
 
 `examples/crude_refinery.rs` puts the crude tower with a vacuum tower (RC-33.54), a coker (RC-33.57) and a cracker (RC-33.60) behind it, a drum, a dehexanizer and a mixer in front of the units of `examples/published_refinery.rs`. The units behind are the same code: `Site` says what a site
@@ -854,7 +872,7 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
   56 days apart, so their pace is invented too. `run_in` solves an hour with reactors and circuits that stand already, and `usual_size` says how large they are.
 - **The train and both heaters** stand in the inner layer. `heat_passed` is what an exchanger takes from its hot stream and gives to the crude. `heat_kept` of `TOWER/residue` is the heat above 38 °C that the residue
   takes along to the vacuum tower's heater, while the refinery's books charge it to the crude tower.
-- **Fires.** The nine heaters and the boilers have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the
+- **Fires.** The eleven heaters and the boilers have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the
   refinery's own gas that they burn. They are units of the refinery's layer too (`TOWERFIRE` and nine more), in whole counts and joules. `REFORMER/exchanger` takes heat from the reformer's
   outlet and gives it to the feed, so `REFORMER/heater.1` gives only the rest, and `REFSEP/cooler` finds that much less to take. The refinery's books, `REFORMER` and `REFSEP` with their `heat`, do not know the exchanger.
 - **Two layers.** The refinery's streams have an `enthalpy` in whole joules, in which its books close. The streams inside the two towers have a `heat_content` in J above the liquids at 0 °C. Never add one to the other.
@@ -1738,6 +1756,7 @@ families = [
   { name = "heaters", paths = ["src/heaters.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "own-gas", paths = ["src/own_gas.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
+  { name = "naphtha-treater", paths = ["src/naphtha_treater.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

@@ -14,7 +14,8 @@ use forl_flowsheet::heaters::{
     AIR_K, CHARGE_STACK, Exchanged, INTERHEATERS_STACK, Stack, WALLS, fire,
 };
 use forl_flowsheet::hydrogen_plant::STACK_PA;
-use forl_flowsheet::light_column::kernel::{ColumnRun, Duty};
+use forl_flowsheet::light_column::kernel::ColumnRun;
+use forl_flowsheet::light_column::{Settled, Trays};
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::gas::GasData;
 use forl_flowsheet::network::published::amine::{AbsorberKernel, RegeneratorKernel};
@@ -710,7 +711,8 @@ impl Rows<'_> {
     /// Every stage of the two columns behind the drums, from the top down: what rises from it and what falls from it in one step.
     fn towers(&mut self, units: &Units<'_>, runs: &[ColumnRun; 2]) {
         for (((name, given), kernel), run) in TOWERS.into_iter().zip(&units.columns).zip(runs) {
-            self.column(name, unit(name), given, kernel.inner().duty(), run);
+            let trays = &kernel.inner().duty().trays;
+            self.column(name, unit(name), given, trays, &run.settled, run.warming_j);
         }
     }
 
@@ -720,23 +722,23 @@ impl Rows<'_> {
         name: &str,
         from: Origin<'_>,
         [cold, hot, fed]: [Origin<'_>; 3],
-        duty: &Duty,
-        run: &ColumnRun,
+        trays: &Trays,
+        settled: &Settled,
+        warming_j: f64,
     ) {
-        let settled = &run.settled;
         let place = format!("{name}/condenser");
         let over = &settled.overhead;
-        let pascal = duty.trays.condenser_pa.unwrap_or(duty.trays.top_pa);
+        let pascal = trays.condenser_pa.unwrap_or(trays.top_pa);
         self.row(&place, "temperature", over.kelvin, "K", from);
         self.row(&place, "pressure", pascal, "Pa", cold);
         self.row(&place, "heat", -settled.condenser_w, "J", from);
         self.row(&place, "liquid_amount", settled.reflux_mol_s, "mol", from);
         // As the other rows, it counts from the top.
         let place = format!("{name}/feed");
-        let stage = duty.trays.count - duty.trays.feed + 1;
+        let stage = trays.count - trays.feed + 1;
         self.row(&place, "stage", stage, "1", fed);
         self.row(&place, "temperature", settled.feed.kelvin, "K", from);
-        self.row(&place, "heat", run.warming_j, "J", from);
+        self.row(&place, "heat", warming_j, "J", from);
         let last = settled.kelvin.len() - 1;
         for (i, kelvin) in settled.kelvin.iter().enumerate() {
             let (place, of) = if i == last {

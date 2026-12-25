@@ -16,7 +16,9 @@ use crate::heaters::{AIR_K, Fired, HeaterError, Stack, WALLS, fire};
 use crate::hydrogen_plant::STACK_PA;
 use forl_balance::attributed_reaction::AttributedReactionCard;
 use forl_unitops::heater::flue::{AIR_OXYGEN, Fuel};
-use forl_unitops::network::caloric::{CaloricPackage, CaloricPhase};
+use forl_unitops::network::caloric::{
+    CaloricError, CaloricEvaluation, CaloricPackage, CaloricPhase,
+};
 use forl_unitops::network::gas::{GasData, GasError};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::water::{Saturation, steam_j_kg};
@@ -44,6 +46,18 @@ pub const HYDROTREATER_STACK: Stack = Stack {
 pub const CRACKER_STACK: Stack = Stack {
     oxygen: 0.059,
     kelvin: 508.705_555_555_555_6,
+};
+/// The chimney of the heater before the naphtha hydrotreater's bed there.
+/// numbers: published (the mean that the test of 24 May 2017 prints: `stack/naphtha-charge-2017`)
+pub const NAPHTHA_STACK: Stack = Stack {
+    oxygen: 0.057,
+    kelvin: 741.483_333_333_333_3,
+};
+/// The chimney of the heater under that unit's stripper.
+/// numbers: published (the mean that the test of May 2017 prints: `stack/naphtha-stripper-2017`)
+pub const STRIPPER_STACK: Stack = Stack {
+    oxygen: 0.044,
+    kelvin: 592.594_444_444_444_4,
 };
 /// The chimney of the boiler there that burns refinery gas.
 /// numbers: fitted (mean of what four tests print as theirs: `stack/boiler-2016`, `-2017`, `-2020` and `-2021`)
@@ -477,6 +491,33 @@ impl<'a> FireKernel<'a> {
             .collect();
         Ok(StreamInventory::mix(layout, &parts?)?)
     }
+
+    /// The flue gas as warm as the chimney. The last atoms, a few micromoles, are booked on an oil, and the oils' lines end below some chimneys. There
+    /// their heat is left out, if it is less than a joule. A gas beyond its own record is refused.
+    fn priced(
+        &self,
+        layout: &ComponentLayout,
+        flue: &StreamInventory,
+    ) -> Result<CaloricEvaluation, ModelError> {
+        let at = |of: &StreamInventory, kelvin| {
+            let (weights, pascal) = (self.weights, STACK_PA);
+            let caloric = self.caloric;
+            caloric.evaluate_mixed(layout, of, weights, kelvin, pascal, phase(of))
+        };
+        match at(flue, self.stack_k) {
+            Err(CaloricError::OutsideDomain) => {
+                let rows = flue.rows().iter().map(|(ix, amount)| (*ix, *amount));
+                let (atoms, gas): (Vec<_>, Vec<_>) =
+                    rows.partition(|(ix, _)| *ix == self.smoke.rest);
+                let atoms = at(&StreamInventory::new(layout, atoms, [])?, START_K)?;
+                if atoms.unrounded_j.abs() >= 1.0 {
+                    return Err(CaloricError::OutsideDomain.into());
+                }
+                Ok(at(&StreamInventory::new(layout, gas, [])?, self.stack_k)?)
+            }
+            priced => Ok(priced?),
+        }
+    }
 }
 
 impl UnitKernel for FireKernel<'_> {
@@ -496,14 +537,7 @@ impl UnitKernel for FireKernel<'_> {
         let reference = self.spec.card.reference();
         check_flow_inlets(layout, inputs, reference)?;
         let inventory = self.flue(layout, inputs)?;
-        let priced = self.caloric.evaluate_mixed(
-            layout,
-            &inventory,
-            self.weights,
-            self.stack_k,
-            STACK_PA,
-            phase(&inventory),
-        )?;
+        let priced = self.priced(layout, &inventory)?;
         let mut heat = i128::from(priced.enthalpy.flow_enthalpy_on(reference)?);
         for stream in inputs {
             heat -= i128::from(stream.flow_enthalpy_on(reference)?);

@@ -17,6 +17,7 @@ pub mod kernel;
 
 use crate::staged::{self, Cold, Column, Feed, Limit, Start, dot, part_in_range};
 pub use crate::staged::{ColumnError, PART};
+use forl_unitops::network::gas::GasError;
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side, Split, tray_efficiency};
 
 /// The largest change of a temperature in K, of a share and of a flow's logarithm at which a column has settled.
@@ -46,7 +47,7 @@ pub struct Trays {
 }
 
 impl Trays {
-    fn sound(&self) -> bool {
+    pub(crate) fn sound(&self) -> bool {
         self.top_pa > 0.0
             && self.bottom_pa >= self.top_pa
             && self.count > 1
@@ -295,29 +296,48 @@ impl<'a> Solver<'a> {
         order.sort_by(|a, b| a.0.total_cmp(&b.0));
         // A trace of everything keeps each boiling point defined.
         let trace = self.feed * f64::EPSILON;
-        let (mut above, mut below) = (vec![trace; kg_mol.len()], vec![trace; kg_mol.len()]);
-        let mut room = load.distillate_kg_s;
-        for (_, i) in order {
-            let all = self.feed * self.shares[i];
-            let goes = all.min(room / kg_mol[i]);
-            room -= goes * kg_mol[i];
-            above[i] += goes;
-            below[i] += all - goes;
-        }
+        let lightest = |mut room: f64| {
+            let (mut above, mut below) = (vec![trace; kg_mol.len()], vec![trace; kg_mol.len()]);
+            for &(_, i) in &order {
+                let all = self.feed * self.shares[i];
+                let goes = all.min(room / kg_mol[i]);
+                room -= goes * kg_mol[i];
+                above[i] += goes;
+                below[i] += all - goes;
+            }
+            (above, below)
+        };
+        let (above, below) = lightest(load.distillate_kg_s);
         let last = self.pascal.len() - 1;
         // A liquid that holds hydrogen may boil at no temperature, but every vapor condenses somewhere.
-        let top = oils.condenses(self.pascal[1], &above)?.0;
+        let cold = |vapor: f64, rising: &[f64]| match load.condenser {
+            Condenser::At(kelvin) => Ok(kelvin),
+            Condenser::Leaves(_) => {
+                let held = oils.holding(vapor, self.pascal[0], rising, None);
+                held.map(|split| split.kelvin)
+            }
+        };
         let bottom = oils.boils(self.pascal[last], &below)?.0;
         let vapor = load.vapor_kg_s() / load.distillate_kg_s;
-        let cold = match load.condenser {
-            Condenser::At(kelvin) => kelvin,
-            Condenser::Leaves(_) => oils.holding(vapor, self.pascal[0], &above, None)?.kelvin,
+        let distillate: f64 = above.iter().sum();
+        let (top, cold, up) = match oils.condenses(self.pascal[1], &above) {
+            Ok((top, _)) => {
+                let up = distillate * (1.0 + load.reflux_kg_s / load.distillate_kg_s);
+                (top, cold(vapor, &above)?, up)
+            }
+            // Little but hydrogen: it condenses below every temperature of the search. What rises to the condenser holds the reflux too.
+            Err(GasError::NoConvergence { .. }) => {
+                let rising_kg_s = load.distillate_kg_s + load.reflux_kg_s;
+                let (rising, _) = lightest(rising_kg_s);
+                let top = oils.condenses(self.pascal[1], &rising)?.0;
+                let cold = cold(load.vapor_kg_s() / rising_kg_s, &rising)?;
+                (top, cold, rising.iter().sum())
+            }
+            Err(error) => return Err(error.into()),
         };
         let step = (bottom - top) / (last - 1) as f64;
         let mut kelvin = vec![cold];
         kelvin.extend((0..last).map(|j| top + step * j as f64));
-        let distillate: f64 = above.iter().sum();
-        let up = distillate * (1.0 + load.reflux_kg_s / load.distillate_kg_s);
         let under = (up - self.split.vapor * self.feed).max(distillate);
         let mut vapor_mol_s = vec![(vapor * distillate).max(f64::MIN_POSITIVE)];
         vapor_mol_s.extend((1..=last).map(|j| if j <= self.row { up } else { under }));

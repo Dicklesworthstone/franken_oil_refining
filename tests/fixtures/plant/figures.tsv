@@ -4629,3 +4629,64 @@ heaters/recap	vacuum_unit	0.059	Gcal/t of feed	entered by the authors in a simul
 heaters/recap	reformer	0.561	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
 heaters/recap	gas_oil_hydrotreater	0.093	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
 heaters/recap	coker	0.000	Gcal/t of feed	entered by the authors in a simulator	sintef-recap	30
+naphtha-treater/kaduna	pressure	33.3	kg/cm2	design	akande-2024	-
+naphtha-treater/kaduna	mass_flow	1.181	1e5 kg/h	design	akande-2024	-
+naphtha-treater/kaduna	feed_supply	39	degC	design	akande-2024	-
+naphtha-treater/kaduna	feed_target	293	degC	design	akande-2024	-
+naphtha-treater/kaduna	charge_supply	293	degC	design	akande-2024	-
+naphtha-treater/kaduna	charge_target	370	degC	design	akande-2024	-
+naphtha-treater/kaduna	effluent_supply	370	degC	design	akande-2024	-
+naphtha-treater/kaduna	stripper_feed_target	133	degC	design	akande-2024	-
+naphtha-treater/kaduna	bottoms_supply	237	degC	design	akande-2024	-
+naphtha-stripper/balikpapan	feed	2415,21	t/day	design	megawati-2018	4
+naphtha-stripper/balikpapan	top	557,30	t/day	design	megawati-2018	4
+naphtha-stripper/balikpapan	bottom	2292,72	t/day	design	megawati-2018	4
+naphtha-stripper/balikpapan	trays	20	1	design	megawati-2018	1
+naphtha-stripper/balikpapan	feed_tray	6	1	design	megawati-2018	1
+naphtha-stripper/balikpapan	tray_efficiency	90	%	derived by the authors	megawati-2018	1
+naphtha-stripper/balikpapan-2016-11-02	feed	2380,61	t/day	measured	megawati-2018	4
+naphtha-stripper/balikpapan-2016-11-02	top	8.85	t/day	measured	megawati-2018	4
+naphtha-stripper/balikpapan-2016-11-02	bottom	2371,76	t/day	measured	megawati-2018	4
+stack/naphtha-charge-2017	oxygen	5.7	%	measured	detroit-2017-05-24	5
+stack/naphtha-charge-2017	stack_temperature	875	degF	measured	detroit-2017-05-24	5
+stack/naphtha-stripper-2017	oxygen	4.4	%	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2017	stack_temperature	607	degF	measured	detroit-2017-05-15	6
+naphtha-treater/kaduna	charge_heat	6380000	kcal/h	design	akande-2024	-
+naphtha-treater/kaduna	reboiler_supply	200	degC	design	akande-2024	-
+naphtha-treater/kaduna	reboiler_heat	14700000	kcal/h	design	akande-2024	-
+stack/naphtha-charge-2017	fuel	1,153	1e3 scf/d	measured	detroit-2017-05-24	5
+stack/naphtha-charge-2017	charge_rate	34,037	bbl/day	measured	detroit-2017-05-24	5
+stack/naphtha-charge-2017	flue_gas_factor	8,341	scf/1e6 Btu	measured	detroit-2017-05-24	5
+stack/naphtha-charge-2017	carbon_dioxide	8.8	%	measured	detroit-2017-05-24	5
+stack/naphtha-charge-2017	water	13.5	%	measured	detroit-2017-05-24	5
+stack/naphtha-charge-2017	dry_flow	11,300	scf/min	measured	detroit-2017-05-24	5
+stack/naphtha-stripper-2017	fuel	765	1e3 scf/d	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2017	charge_rate	28,034	bbl/day	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2017	flue_gas_factor	8,292	scf/1e6 Btu	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2017	carbon_dioxide	9.1	%	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2017	water	15.2	%	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2017	dry_flow	5,573	scf/min	measured	detroit-2017-05-15	6
+stack/naphtha-stripper-2018	fuel	750	1e3 scf/d	measured	detroit-2018-04-24	4
+stack/naphtha-stripper-2018	charge_rate	43,700	bbl/day	measured	detroit-2018-04-24	4
+stack/naphtha-stripper-2018	flue_gas_factor	8,281	scf/1e6 Btu	measured	detroit-2018-04-24	4
+stack/naphtha-stripper-2018	heat_input	33	1e6 Btu/h	measured	detroit-2018-04-24	4
+stack/naphtha-stripper-2018	oxygen	5.2	%	measured	detroit-2018-04-24	4
+stack/naphtha-stripper-2018	carbon_dioxide	9.5	%	measured	detroit-2018-04-24	4
+stack/naphtha-charge-2022	fuel	1383	1e3 scf/d	measured	detroit-2022-05-13	5
+stack/naphtha-charge-2022	charge_rate	36,000	bbl/day	measured	detroit-2022-05-13	5
+stack/naphtha-charge-2022	heat_input_told	60	1e6 Btu/h	measured	detroit-2022-05-13	5
+stack/naphtha-charge-2022	oxygen	5.50	%	measured	detroit-2022-05-13	12
+stack/naphtha-charge-2022	carbon_dioxide	9.07	%	measured	detroit-2022-05-13	12
+stack/naphtha-charge-2022	water	14.07	%	measured	detroit-2022-05-13	12
+stack/naphtha-charge-2022	stack_temperature	1367.8	degR	measured	detroit-2022-05-13	12
+stack/naphtha-charge-2022	dry_flow	8.09E+05	scf/h	measured	detroit-2022-05-13	12
+naphtha-treater/us-9593888	charge_heat	74	1e6 Btu/h	simulated by the authors	us-9593888	image 3
+naphtha-treater/us-9593888	reboiler_heat	127.7	1e6 Btu/h	simulated by the authors	us-9593888	image 3
+naphtha-treater/kaduna	stripper_feed_supply	40	degC	design	akande-2024	-
+naphtha-treater/kaduna	stripper_feed_heat	6410000.000	kcal/h	design	akande-2024	-
+naphtha-treater/kaduna	bottoms_target	133	degC	design	akande-2024	-
+naphtha-treater/kaduna	overhead_supply	77	degC	design	akande-2024	-
+naphtha-treater/kaduna	condenser_target	48	degC	design	akande-2024	-
+naphtha-treater/kaduna	condenser_heat	4390000	kcal/h	design	akande-2024	-
+naphtha-treater/kaduna	trim_condenser_target	40	degC	design	akande-2024	-
+naphtha-treater/kaduna	trim_condenser_heat	560000	kcal/h	design	akande-2024	-

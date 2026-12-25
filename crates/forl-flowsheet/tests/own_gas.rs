@@ -1,4 +1,4 @@
-//! FORL's refinery from crude washes its own gas, burns it in nine heaters and raises steam with the rest (`examples/own_gas/mod.rs`, RC-33.70).
+//! FORL's refinery from crude washes its own gas, burns it in eleven heaters and raises steam with the rest (`examples/own_gas/mod.rs`, RC-33.70).
 //!
 //! The rule was stamped by two outside authorities at 08:20:53 UTC on 2026-12-25, before the unit was built. No plant that prints its whole gas balance
 //! judges it. What is judged is that the books close, that a second calculation finds the same, that the washed gas keeps the law for refineries, and that
@@ -13,7 +13,7 @@
 mod crude_state;
 
 use crude_state::site::own_gas::{
-    self, Choices, FIRES, GASES, OwnGas, circuit, run_with, sulfide_ppm,
+    self, BOILERS, Choices, FIRES, GASES, OwnGas, circuit, run_with, sulfide_ppm,
 };
 use crude_state::site::refinery::{Basis, CO2, ExampleError, H2S, SO2, kmol, plant::plant};
 use crude_state::site::{self, Whole, gravity, tonnes};
@@ -71,6 +71,14 @@ fn megawatts(joules: f64) -> f64 {
 /// What one of [`FIRES`] did, by the name that a day's file gives it.
 fn burned<'a>(own: &'a OwnGas, place: &str) -> &'a Fired {
     &own.fired[FIRES.iter().position(|one| one.1 == place).unwrap()]
+}
+
+/// Every fire but the boilers'.
+fn heaters(
+    own: &OwnGas,
+) -> impl Iterator<Item = (&Fired, &'static (&'static str, &'static str, Stack))> {
+    let all = own.fired.iter().zip(&FIRES).enumerate();
+    all.filter(|(i, _)| *i != BOILERS).map(|(_, one)| one)
 }
 
 #[test]
@@ -208,7 +216,7 @@ fn the_washed_gas_keeps_the_law_and_is_enough() {
     assert!(own.fired.iter().all(|one| one.given_j > 0.0));
     let gas = tonnes(basis, own.mixed());
     println!(
-        "verdict enough nine fires take {:.2} t/h of {gas:.2}, the boilers {:.2}",
+        "verdict enough eleven fires take {:.2} t/h of {gas:.2}, the boilers {:.2}",
         gas * (1.0 - boilers.gross_j / all),
         gas * boilers.gross_j / all
     );
@@ -326,14 +334,12 @@ fn what_cannot_be_is_refused() {
     let (basis, whole, own) = settled();
     // Fires that ask for more than the gas holds.
     let share = |scale: f64| {
-        let asks = own.fired[..9].iter().zip(&FIRES);
-        let asks: Vec<_> = asks
-            .map(|(one, fire)| (scale * one.given_j, fire.2))
-            .collect();
+        let asks = heaters(own).map(|(one, fire)| (scale * one.given_j, fire.2));
+        let asks: Vec<_> = asks.collect();
         portions(&GAS, &own.gas, &asks, BOILER_STACK)
     };
-    assert!(share(1.7).is_ok());
-    let refused = share(1.8).unwrap_err();
+    assert!(share(1.6).is_ok());
+    let refused = share(1.7).unwrap_err();
     assert!(
         matches!(&refused, HeaterError::Stream(ModelError::OutsideRange { variable, .. }) if variable.contains("own gas")),
         "{refused}"
@@ -630,7 +636,7 @@ fn beside_real_heaters() {
 
     // The same heats on the gas that Detroit burns, which is what FORL burned before.
     let [mut carbon, mut gross] = [[0.0; 2]; 2];
-    for (one, (unit, _, stack)) in own.fired[..9].iter().zip(&FIRES) {
+    for (one, (unit, _, stack)) in heaters(own) {
         let there = fire(&GAS, &FUEL, *stack, WALLS, AIR_K, one.given_j).unwrap();
         carbon[0] += kmol(own.outlet(unit, 0), CO2) * 44.009 / 1e3;
         carbon[1] += there.flue.carbon_dioxide * 44.009 / 1e6;
@@ -638,7 +644,7 @@ fn beside_real_heaters() {
         gross[1] += megawatts(there.gross_j);
     }
     println!(
-        "told Detroit's gas: nine heaters take {:.2} MW and make {:.2} t/h of carbon dioxide here, on Detroit's gas {:.2} and {:.2}",
+        "told Detroit's gas: eleven heaters take {:.2} MW and make {:.2} t/h of carbon dioxide here, on Detroit's gas {:.2} and {:.2}",
         gross[0], carbon[0], gross[1], carbon[1]
     );
     let flue = |ix| {

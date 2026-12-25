@@ -23,6 +23,7 @@ pub mod hydrogen_plant;
 pub mod hydroprocessing;
 pub mod light_column;
 pub mod mixing;
+pub mod naphtha_treater;
 pub mod oils;
 pub mod own_gas;
 mod rate;

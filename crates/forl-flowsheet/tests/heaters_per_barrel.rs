@@ -24,7 +24,7 @@ use crude_state::site::{self, crude};
 use crude_state::{COLUMNS, state};
 use forl_flowsheet::heaters::{
     AIR_K, APPROACH_K, CHARGE_STACK, CRUDE_STACK, FUEL, Fired, HeaterError, INTERHEATERS_STACK,
-    Stack, WALLS, exchange, fire,
+    Stack, WALLS, exchange, exchange_boiling, fire,
 };
 use forl_flowsheet::network::FlowEnthalpyPort;
 use forl_flowsheet::network::caloric::CaloricPhase;
@@ -846,6 +846,21 @@ fn an_exchanger_whose_streams_cross_anywhere_is_refused() {
     let passed = exchange(&boiling(40e3), 1e3 * 400.0, &even, 700.0, 80.0).unwrap();
     assert!(
         (passed.closest_k - 40.0).abs() < 1e-6 && (545.0..=550.0).contains(&passed.closest_at_k)
+    );
+
+    // Where a stream boils the steps are halved, so the place is found and not only the step in which it lies.
+    let closely = exchange_boiling(&boiling(40e3), 1e3 * 400.0, &even, 700.0, 80.0).unwrap();
+    assert_eq!(closely.joule, passed.joule);
+    assert!((closely.closest_at_k - 550.0).abs() < 3e-3, "{closely:?}");
+    let refused = exchange_boiling(&boiling(140e3), 1e3 * 400.0, &even, 700.0, 80.0);
+    assert!(matches!(refused, Err(HeaterError::Crosses { .. })));
+    // An outlet whose heat grows with the square of its temperature, so its end is known.
+    let square = |kelvin: f64| Ok(kelvin * kelvin);
+    let curved = exchange_boiling(&even, 1e3 * 400.0, &square, 700.0, 80.0).unwrap();
+    let end = (700.0_f64.powi(2) - curved.joule).sqrt();
+    assert!(
+        (curved.outlet_out_k - end).abs() < 1e-3,
+        "{curved:?} and {end}"
     );
 
     let falling = |kelvin: f64| Ok(-1e3 * kelvin);

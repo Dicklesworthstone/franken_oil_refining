@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RC-33.70: FORL's refinery from crude washes its own gas, burns it in nine heaters and raises steam with the rest. Takes a few minutes.
+# RC-33.70: FORL's refinery from crude washes its own gas, burns it in eleven heaters and raises steam with the rest. Takes a few minutes.
 #
 #   rc_33_own_gas.sh OUT [DAY]
 #

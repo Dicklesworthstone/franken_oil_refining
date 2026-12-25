@@ -28,7 +28,8 @@
 //! - **The reformer** has its plant's space velocity, and so less catalyst. Ring sizes play no part in its model.
 //! - **The hydrotreater's bed** is as large as its plant's space velocity asks for. Its law was set on an oil with 1.34% sulfur, and Leona's holds less:
 //!   the law is used down to what was left at the end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
-//! - **The naphtha is not hydrotreated.** Leona's naphthas hold up to 0.06% sulfur, which the network's lumps do not know.
+//! - **The naphtha's hydrotreater** has nothing to do here but to take heat and hydrogen. Leona's naphthas hold up to 0.06% sulfur, which the network's
+//!   lumps do not know. It runs behind the network, in `naphtha_treater/mod.rs` (RC-33.72), and the reformer gets the naphtha as it was.
 //! - **The vacuum tower** is Luján de Cuyo's (Hanson and Martin 2002) with its flash zone, its steam and its cut points: `forl_flowsheet::crude_tower` once
 //!   more, with what the crude tower leaves in each slice of its residue. Leona's assay ends below its last cut point. How the residue is divided stands in
 //!   `leona`. Oil that would leave with the gas goes to the light gas oil, and no oil cracks.
@@ -53,6 +54,8 @@ pub mod crude;
 pub mod gas_plant;
 #[path = "../tests/leona/mod.rs"]
 pub mod leona;
+#[path = "naphtha_treater/mod.rs"]
+pub mod naphtha_treater;
 #[path = "own_gas/mod.rs"]
 pub mod own_gas;
 #[path = "preheat/mod.rs"]
@@ -1287,7 +1290,9 @@ fn main() -> Result<(), String> {
         &whole.units,
         &whole.rest,
     ));
-    for line in lines.chain(own_gas::report(&basis, &own)) {
+    let lines = lines.chain(own_gas::report(&basis, &own));
+    let treated = &own.naphtha;
+    for line in lines.chain([naphtha_treater::report(&basis, treated)]) {
         for (quantity, value) in &line.values {
             println!(
                 r#"{{"unit":"{}","model":"{}","level":{},"quantity":"{quantity}","value":{value}}}"#,
@@ -1296,12 +1301,16 @@ fn main() -> Result<(), String> {
         }
         eprintln!(r#"{{"unit":"{}","seconds":{}}}"#, line.unit, line.seconds);
     }
-    let mut joules = -whole.heat_j() - own.heat_j();
+    let mut joules = -whole.heat_j() - own.heat_j() - treated.heat_j();
     let (mut comes, mut leaves) = (whole.comes(), whole.leaves());
     // The refinery burns these itself.
     leaves.retain(|product| own_gas::GASES.iter().all(|gas| gas.1 != product.0));
+    // The naphtha's hydrotreater takes its part of this one first.
+    leaves.retain(|product| product.0 != "hydrogen");
     comes.extend(own.comes());
+    comes.extend(treated.comes());
     leaves.extend(own.leaves());
+    leaves.extend(treated.leaves());
     let sides = [("feed", -1, comes), ("product", 1, leaves)];
     for (side, sign, streams) in sides {
         for (name, stream) in streams {

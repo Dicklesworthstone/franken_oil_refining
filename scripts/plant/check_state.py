@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70, RC-33.72) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -22,7 +22,7 @@ ts, check, ok and what was counted. Exit 0 only if every check passes, 1 if one 
 - mass:      the mass flows printed for the streams agree with their elements, and the feeds' with the products'
 - places:    what a model says inside a unit ends in what leaves the unit, and the parts of its heat add up
 - fires:     a fuel holds what its heater's tubes, the stack and the walls take. All fires burn the same fuel, in air. The exchanger before the
-             reformer's first heater, and the one before the hydrotreater's if the file has it, never brings the feed to the warmth of the outlet.
+             reformer's first heater, and each of the hydrotreaters' if the file has them, never brings the feed to the warmth of the outlet.
              With --levels these rows have the level of docs/twin.md
 - changes:   the stream named in the header brings its share of the first hour's mass, and another one in every hour
 
@@ -56,6 +56,9 @@ gas plant:
              gives is what the rows of its heater say. The wash's solvent is as warm and as laden inside the tower as where it leaves
 - law:       in no hour more than 162 millionths of the gas that burns are hydrogen sulfide, and on average not more than 60 (40 CFR 60.102a)
 - steam:     what is made goes to the feeds, to the reboilers or is left over. The feeds and the reboilers take what stands in their own rows
+- copies:    a stream that the header calls a copy holds the same matter and the same heat as the one that it repeats, and is as warm
+- treated:   the hydrogen that the naphtha takes up behind its bed is missing from what is sold, and as many molecules leave every tray of the stripper
+             behind it, its condenser and its reboiler as come
 - runs:      with --tables, every number from a table stands in the row of the run that the header names for that hour, and no two
              hours follow the same run
 
@@ -98,6 +101,8 @@ BURNT = {
     "COKERFIRE": "COKER/heater",
     "CRACKERFIRE": "CRACKER/heater",
     "BOILERS": "BOILERS/tubes",
+    "NAPHTHAFIRE": "NAPHTHATREATER/heater",
+    "STRIPPERFIRE": "NAPHTHATREATER/reboiler",
 }
 # Millionths of hydrogen sulfide in a refinery's fuel gas, in one hour and on average: 40 CFR 60.102a(g)(1)(ii).
 LAW = (162.0, 60.0)
@@ -128,6 +133,7 @@ TWIN = {
     "GASPLANT": "Gas plant",
     "GASABSORBER": "Refinery from crude",
     "GASREGENERATOR": "Refinery from crude",
+    "NAPHTHATREATER": "Naphtha hydrotreater",
     **dict.fromkeys(BURNT, "Fired heaters, coolers"),
 }
 # The row of docs/twin.md for the sizes that the header names, and these.
@@ -322,6 +328,8 @@ def check(lines, levels=None, figures=None, tables=None):
             yield from towers(header, table, inside, step)
         if "BURNERS" in places:
             yield from own_gas(header, table, step)
+        if header["copy"]:
+            yield from naphtha(header, table)
     shares = {hour[2] for hour in header["hour"]}
     first = {hour[1]: (table[times[0]][hour[1], "mass_flow"], float(hour[2])) for hour in header["hour"][:1]}
     late = []
@@ -743,8 +751,36 @@ def own_gas(header, table, step):
     yield "law", 0 < mean <= LAW[1] and most <= LAW[0], {"hours": len(sulfide), "most_ppm": most, "mean_ppm": mean, "allowed": LAW}
 
 
+def naphtha(header, table):
+    """The naphtha that is treated once more beside the reformer's, and the stripper behind its bed."""
+    off, gaps = [], Gaps("treated")
+    for time, exact in table.items():
+        for copy, stream in header["copy"]:
+            same = [quantity for name, quantity in exact if name == stream and quantity.startswith(("amount.", "oil", "enthalpy", "mass_flow"))]
+            off += [[time, copy, quantity] for quantity in same if exact[copy, quantity] != exact[stream, quantity]]
+            if not same or abs(exact[copy, "temperature"] - exact[stream, "temperature"]) > 1e-6:
+                off.append([time, copy, "temperature"])
+        state = {key: float(value) for key, value in exact.items() if value is not None}
+        held = lambda stream: math.fsum(n for (name, quantity), n in state.items() if name == stream and quantity.startswith("amount."))
+        taken = exact["HEADER.1", "amount.H2"] - exact["NAPHTHATREATER.2", "amount.H2"]
+        gaps.add("treated", (float(taken) - state["NAPHTHATREATER/drum", "hydrogen_dissolved"]) / float(taken), time, "hydrogen")
+        treated, vapor = held("NAPHTHATREATER.0"), held("NAPHTHATREATER.1")
+        # From the condenser down to the reboiler: what falls from above, and what rises from below.
+        trays = sum(name.startswith("NAPHTHATREATER/stage.") and quantity == "temperature" for name, quantity in state)
+        places = ["condenser", *(f"stage.{i + 1}" for i in range(trays)), "reboiler"]
+        at = lambda i, quantity: state[f"NAPHTHATREATER/{places[i]}", quantity]
+        rises = lambda i: vapor if i == 0 else at(i, "gas_amount") if i < len(places) else 0.0
+        fed = int(state["NAPHTHATREATER/feed", "stage"])
+        for i, place in enumerate(places):
+            comes = (at(i - 1, "liquid_amount") if i else 0.0) + rises(i + 1) + (treated + vapor if i == fed else 0.0)
+            gaps.add("treated", (comes - at(i, "liquid_amount") - rises(i)) / treated, time, place)
+        gaps.add("treated", at(-1, "liquid_amount") / treated - 1, time, "the bottoms")
+    yield "copies", not off, {"streams": len(header["copy"]), "off": off[:3]}
+    yield from gaps.told()
+
+
 def fires(table, found, level):
-    """Every heater's fire, and the exchangers before the reformer's first heater and the hydrotreater's."""
+    """Every heater's fire, and every exchanger between a unit's feed and its outlet."""
     off, count, worst = [], 0, 0.0
     for time, state in table.items():
         burned = []
@@ -764,7 +800,7 @@ def fires(table, found, level):
         for one in burned[1:]:
             if any(abs(a - b) > CLOSE * burned[0][0] for a, b in zip(one, burned[0])):
                 off.append([time, "another fuel, or not burned in air"])
-        for place in ["REFORMER/exchanger", *(["HYDROTREATER/exchanger"] if ("BURNERS", "heat") in state else [])]:
+        for place in sorted({place for place, quantity in state if quantity == "heat_passed" and not place.startswith("PREHEAT/")}):
             at = lambda quantity: float(state.get((place, quantity)) or 0)
             ends = [at(f"{stream}_temperature") for stream in ("feed_in", "outlet_out", "feed_out", "outlet_in")]
             near = min(ends[1] - ends[0], ends[3] - ends[2])
@@ -888,6 +924,8 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "burnt": ("COKER/heater", "flue_gas.SO2", 3, lambda x: str(float(x) * 1.001)),
     "law": ("FUELGAS.0", "amount.H2S", 3, lambda x: str(float(x) * 20)),
     "steam": ("STEAM/to.SPLITTER-reboiler", "steam", 3, lambda x: str(float(x) * 1.0001)),
+    "copies": ("feed.NAPHTHATREATER-naphtha", "temperature", 3, lambda x: str(float(x) + 0.001)),
+    "treated": ("NAPHTHATREATER/stage.9", "liquid_amount", 3, lambda x: str(float(x) * 1.000001)),
     # The line in the header. The tower gets shorter than its trays need.
     "sizes": ("TOWER", "height", 3, lambda _: "20"),
     "runs": ("CRACKER/regenerator", "temperature", 3, lambda x: str(float(x) + 0.1)),
