@@ -1,0 +1,31 @@
+# plant_month.py on a clean clone at fe3969c26686660cfeae787d36d752a397eed9f1, aarch64-apple-darwin
+without a fault: all pass
+a shipment leaves without a barge: noticed by nothing_leaves_without_a_barge, the_card_names_its_month, the_ceiling_knows_the_barges
+a lift leaves without a barge: noticed by nothing_leaves_without_a_barge
+what is told gives the later steps away: noticed by the_planner_plans_with_what_it_is_told, what_is_told_is_what_happens
+the barges are told a day off: noticed by the_planner_plans_with_what_it_is_told, the_rule_runs_for_the_best_price_in_its_sight, the_rule_waits_as_it_says, what_is_told_is_what_happens
+the last price has a part of the week: noticed by holding_stock_earns_what_it_did
+the week does not add up to nothing: noticed by holding_stock_earns_what_it_did, the_planner_plans_with_what_it_is_told
+the rule waits for a day without a barge: noticed by the_rule_runs_for_the_best_price_in_its_sight, the_rule_waits_as_it_says
+the rule looks a day less far: noticed by the_rule_waits_as_it_says
+the rule does not wait at all: noticed by the_rule_waits_as_it_says
+the rule runs by today's price alone: noticed by the_rule_runs_for_the_best_price_in_its_sight
+the planner does not hear of the barges: noticed by the_planner_plans_with_what_it_is_told
+the planner does not hear the prices ahead: noticed by the_planner_plans_with_what_it_is_told
+yesterday's outlook still counts: noticed by everybody_hears_the_same
+the planner looks five days ahead: noticed by the_planner_plans_with_what_it_is_told
+a plan cuts no day in two: noticed by a_plan_sells_twice_a_day, the_planner_plans_with_what_it_is_told
+haste rewards the later half: noticed by a_plan_sells_twice_a_day, the_planner_plans_with_what_it_is_told
+the planner counts on the largest lot: noticed by a_late_ship_is_still_to_come, the_planner_plans_with_what_it_is_told
+a late ship is written off: noticed by a_late_ship_is_still_to_come
+a late ship is counted beyond the tank: noticed by a_late_ship_is_still_to_come
+what is sold at noon is not expected: noticed by the_planner_plans_with_what_it_is_told
+nothing is sold at noon: noticed by the_planner_plans_with_what_it_is_told
+noon sells for less than the plan expects: noticed by the_planner_plans_with_what_it_is_told
+a plan by the day forgets the second half: noticed by a_plan_sells_twice_a_day, the_planner_plans_with_what_it_is_told
+a full tank leaves no plan on a day without a barge: noticed by a_plan_sells_twice_a_day
+the ceiling sells without a barge: noticed by the_ceiling_knows_the_barges
+the card does not say which month it is: noticed by the_card_names_its_month
+a replay plays the other month: noticed by the_card_names_its_month
+the first agent takes a day without a barge for an empty tank: noticed by what_is_hidden_stays_hidden
+faults: 28, not noticed or not planted: 0

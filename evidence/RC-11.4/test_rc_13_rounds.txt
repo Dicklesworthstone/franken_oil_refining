@@ -1,0 +1,22 @@
+# command: cargo test -p forl-world --test rc_13_rounds
+# revision: fe3969c26686660cfeae787d36d752a397eed9f1; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 10.44s
+     Running tests/rc_13_rounds.rs ($CARGO_TARGET_DIR/debug/build/forl-world/61b8a39153a1888d/out/rc_13_rounds-61b8a39153a1888d)
+
+running 11 tests
+test a_player_who_leaves_does_not_stop_the_plant ... ok
+test a_round_that_the_host_drops_costs_nobody_anything ... ok
+test a_season_with_silent_seats_plays_again_without_a_clock ... ok
+test a_silent_seat_abstains_and_the_others_go_on ... ok
+test a_wake_is_addressed_by_its_seat_and_hour ... ok
+test an_answer_to_the_second_delivery_is_an_answer ... ok
+test commands_move_the_plant_as_the_casts_do ... ok
+test late_and_broken_lines_change_nothing_and_the_record_plays_again ... ok
+test repeats_run_out_and_buy_no_time ... ok
+test silence_and_abstention_differ_only_in_the_record ... ok
+test the_first_answer_stands_and_strangers_are_turned_away ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.52s
+
+# exit 0

@@ -1,0 +1,25 @@
+# aarch64-apple-darwin, commit fe3969c26686660cfeae787d36d752a397eed9f1
+weekly: exit 0 in 119 s
+first-month: exit 0 in 76 s
+rules: exit 0 in 431 s
+weekly-cheats: exit 0 in 339 s
+cheats: exit 0 in 249 s
+ceiling: exit 0 in 47 s
+money-plan: exit 0 in 2 s
+money-gap: exit 0 in 2 s
+money-twins: exit 0 in 97 s
+casts: exit 0 in 39 s
+play: exit 0 in 13 s
+
+# x86_64-unknown-linux-gnu, commit fe3969c26686660cfeae787d36d752a397eed9f1
+weekly: exit 0 in 105 s
+first-month: exit 0 in 22 s
+rules: exit 0 in 691 s
+weekly-cheats: exit 0 in 453 s
+cheats: exit 0 in 332 s
+ceiling: exit 0 in 50 s
+money-plan: exit 0 in 9 s
+money-gap: exit 0 in 9 s
+money-twins: exit 0 in 241 s
+casts: exit 0 in 111 s
+play: exit 0 in 25 s

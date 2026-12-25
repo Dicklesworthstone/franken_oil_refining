@@ -1,0 +1,25 @@
+# command: cargo test -p forl-world --test rc_11_casts
+# revision: fe3969c26686660cfeae787d36d752a397eed9f1; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 8.01s
+     Running tests/rc_11_casts.rs ($CARGO_TARGET_DIR/debug/build/forl-world/6715fa3e65f38245/out/rc_11_casts-6715fa3e65f38245)
+
+running 14 tests
+test an_outage_stops_the_unit ... ok
+test common_draws ... ok
+test every_draw_is_its_own ... ok
+test identical_casts_zero ... ok
+test idle_finishes ... ok
+test nobody_knows_tomorrow ... ok
+test nobody_runs_at_a_loss_to_make_room ... ok
+test prices_have_no_drift ... ok
+test the_digest_misses_nothing ... ok
+test the_holder_expects_nothing ... ok
+test the_planner_expects_todays_prices ... ok
+test the_record_is_whole ... ok
+test the_rule_is_what_the_card_says ... ok
+test worker_count ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.06s
+
+# exit 0

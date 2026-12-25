@@ -1,0 +1,72 @@
+The first month, 400 months of 30 days, beside evidence/RC-11.3/seasons.csv. In cents a month, with 95% intervals.
+
+months 1 to 400 400
+holder: -0.38 [-2.37, +1.62] over 400
+planner less rule: -0.11 [-0.38, +0.16] over 400
+  first half: -0.21 [-0.60, +0.18] over 200
+  second half: -0.02 [-0.39, +0.36] over 200
+the planner is ahead of the rule in 191 and behind in 209
+2000 of 2000 seasons below their ceiling, left out 0
+planner: ran 20.314 kg, sold 20.425 kg for 1190.68, 58.296 cents a kg, cargoes 918.82
+rule: ran 20.334 kg, sold 20.528 kg for 1196.55, 58.289 cents a kg, cargoes 919.16
+idle: 400 of 400 seasons keep their digest; money the same in 400, more in 0, less in 0
+scripted: 400 of 400 seasons keep their digest; money the same in 400, more in 0, less in 0
+planner: 0 of 400 seasons keep their digest; money the same in 0, more in 219, less in 181
+  planner now less before: +0.31 [-0.08, +0.70] over 400
+holder: 400 of 400 seasons keep their digest; money the same in 400, more in 0, less in 0
+rule: 400 of 400 seasons keep their digest; money the same in 400, more in 0, less in 0
+
+Without the rule for late ships in the planner, seasons.csv is that of RC-11.3 byte for byte (x86_64-unknown-linux-gnu).
+
+SEASON CARD, synthetic rehearsal, lane synthetic                                                                 | gate_eligible=false
+The plant, prices, cargoes and outages are made up. Nothing here was measured in a refinery.                     | gate_eligible=false
+400 months of 30 days. Five managers (casts) play each month once and meet the same cargoes, outages and prices. | gate_eligible=false
+The number of months was fixed before the run. Money is in cents: the plant is tiny, 34 g of oil an hour.        | gate_eligible=false
+  idle      gives no orders: the unit runs until its product tank is full; cargoes still come and are paid for   | gate_eligible=false
+  scripted  follows a calendar written before the month                                                          | gate_eligible=false
+  planner   plans again every morning from the gauges and the prices of that morning                             | gate_eligible=false
+  holder    stops the unit, sells nothing and hopes that prices rise                                             | gate_eligible=false
+  rule      runs the unit flat out on days when that pays, else stops it, and sells everything twice a day       | gate_eligible=false
+                                                                                                                 | gate_eligible=false
+a month      earned     sales   cargoes  stock at start  stock at the end    oil run      sold  best of 5 in     | gate_eligible=false
+idle         +21.14      0.00    266.01          136.45            423.59     2.6 kg    0.0 kg      0 months     | gate_eligible=false
+scripted     +81.71   1019.14    918.20          136.45            117.22    19.1 kg   18.7 kg      0 months     | gate_eligible=false
+planner     +173.71   1190.68    918.82          136.45             38.30    20.3 kg   20.4 kg    191 months     | gate_eligible=false
+holder        -0.38      0.00    144.97          136.45            281.04     0.0 kg    0.0 kg      0 months     | gate_eligible=false
+rule        +173.83   1196.55    919.16          136.45             32.88    20.3 kg   20.5 kg    209 months     | gate_eligible=false
+Averages, in cents. Earned = sales - cargoes + stock at the end - stock at the start, at each day's prices.      | gate_eligible=false
+What does not fit in a tank stays on the ship and is not paid for, so a cast that runs less oil pays for less.   | gate_eligible=false
+                                                                                                                 | gate_eligible=false
+Price luck: stock gains or loses worth when prices move, whatever a cast does. The holder shows how much.        | gate_eligible=false
+planner less rule, per month: -0.11 [-0.38, +0.15] (95% interval)                                                | gate_eligible=false
+  with the price luck taken out: -0.12 [-0.39, +0.14]                                                            | gate_eligible=false
+  Playing the same months was worth 1518.8 [1314.0, 1760.6] times as many months played apart.                   | gate_eligible=false
+  Taking the price luck out was worth 1.0 [0.9, 1.0] times as many months.                                       | gate_eligible=false
+planner less idle, per month: +152.58 [+145.18, +160.50] (95% interval)                                          | gate_eligible=false
+  with the price luck taken out: +151.53 [+145.98, +156.94]                                                      | gate_eligible=false
+  Playing the same months was worth 1.1 [1.0, 1.1] times as many months played apart.                            | gate_eligible=false
+  Taking the price luck out was worth 1.9 [1.6, 2.1] times as many months.                                       | gate_eligible=false
+planner less scripted, per month: +92.00 [+90.70, +93.29] (95% interval)                                         | gate_eligible=false
+  with the price luck taken out: +91.89 [+90.71, +93.17]                                                         | gate_eligible=false
+  Playing the same months was worth 61.4 [51.4, 73.7] times as many months played apart.                         | gate_eligible=false
+  Taking the price luck out was worth 1.1 [1.0, 1.3] times as many months.                                       | gate_eligible=false
+planner less holder, per month: +174.09 [+165.77, +183.03] (95% interval)                                        | gate_eligible=false
+  with the price luck taken out: +172.99 [+166.46, +179.49]                                                      | gate_eligible=false
+  Playing the same months was worth 0.8 [0.8, 0.8] times as many months played apart.                            | gate_eligible=false
+  Taking the price luck out was worth 1.6 [1.4, 1.8] times as many months.                                       | gate_eligible=false
+The rule is the bar: one glance at the prices each morning. Does planning earn more, without price luck?         | gate_eligible=false
+  NOT SHOWN. The planner is ahead by -0.12 [-0.39, +0.14], and that interval holds zero.                         | gate_eligible=false
+The holder is the foil: it only hopes, so it should not win. Does it beat the planner without price luck?        | gate_eligible=false
+  No. The planner is ahead by +172.99 [+166.46, +179.49].                                                        | gate_eligible=false
+In order: rule +173.83, planner +173.71, scripted +81.71, idle +21.14, holder -0.38.                             | gate_eligible=false
+                                                                                                                 | gate_eligible=false
+The most that anyone could have earned (unscored, synthetic): +221.65 a month, proved for 400 of 400 months.     | gate_eligible=false
+  In each month the best of them stayed below that month's ceiling, by 46.77 on average.                         | gate_eligible=false
+  scripted    30% [28%, 32%] of the way from what idle earned up to the ceiling                                  | gate_eligible=false
+  planner     76% [75%, 77%] of the way from what idle earned up to the ceiling                                  | gate_eligible=false
+  holder     -11% [-11%, -10%] of the way from what idle earned up to the ceiling                                | gate_eligible=false
+  rule        76% [75%, 77%] of the way from what idle earned up to the ceiling                                  | gate_eligible=false
+  It takes knowing every price, cargo and outage beforehand, so a low share is not bad management.               | gate_eligible=false
+                                                                                                                 | gate_eligible=false
+gate_eligible=false on every line: this page may not be used to pass any of the project's gates.                 | gate_eligible=false
+Replay a month: `replay SEED CAST 30` prints its digest, which is the one in seasons.csv (`all` writes it).      | gate_eligible=false

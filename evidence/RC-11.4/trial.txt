@@ -1,0 +1,9 @@
+60 months from 2001: idle 15.68, rule 237.13 (83.6%), ceiling 280.66
+as it plays                    241.46 (85.2%)  less rule +4.32 ± 0.83, mornings without a new plan 0.00
+RC-11.3's settings             223.86 (78.6%)  less rule -13.27 ± 0.88, mornings without a new plan 0.00
+no reward for haste            238.30 (84.0%)  less rule +1.17 ± 0.91, mornings without a new plan 0.00
+whole days, no noon sale       233.77 (82.3%)  less rule -3.36 ± 0.84, mornings without a new plan 0.00
+counts on the largest ship     239.32 (84.4%)  less rule +2.19 ± 0.78, mornings without a new plan 0.00
+leaves 90 g of room            240.34 (84.8%)  less rule +3.20 ± 0.82, mornings without a new plan 0.00
+a barge takes 1.5 kg           241.46 (85.2%)  less rule +4.32 ± 0.83, mornings without a new plan 0.00
+plans five days ahead          240.26 (84.8%)  less rule +3.13 ± 0.78, mornings without a new plan 0.00

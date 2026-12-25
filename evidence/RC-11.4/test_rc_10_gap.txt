@@ -1,0 +1,26 @@
+# command: cargo test -p forl-world --test rc_10_gap
+# revision: fe3969c26686660cfeae787d36d752a397eed9f1; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 12.33s
+     Running tests/rc_10_gap.rs ($CARGO_TARGET_DIR/debug/build/forl-world/2189e5072369f3ba/out/rc_10_gap-2189e5072369f3ba)
+
+running 15 tests
+test a_delivery_that_never_left_keeps_its_row ... ok
+test a_mode_that_never_ran_has_no_yield_error ... ok
+test a_refused_delivery_has_its_code ... ok
+test a_run_without_feed_changes_nothing ... ok
+test a_stock_without_a_value_refuses ... ok
+test corrected_table_zero ... ok
+test draining_tanks_gains_nothing ... ok
+test each_world_shows_its_cause ... ok
+test order_range ... ok
+test parts_sum ... ok
+test price_shift ... ok
+test single_cause_recovered ... ok
+test the_plan_does_not_pay_for_what_does_not_fit ... ok
+test the_planner_learns_nothing_hidden ... ok
+test two_causes_by_hand ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 14.53s
+
+# exit 0

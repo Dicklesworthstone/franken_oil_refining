@@ -1,0 +1,16 @@
+the weekly month, 60 months from 2001, cents a month
+  idle 15.68 ± 3.07, ceiling 280.66 ± 12.17
+  rule: 237.13 ± 11.23 (83.6% of the way)
+    missing by when it sold: 27.13 ± 1.13
+    missing by when and how much it ran: 16.40 ± 1.54
+  planner: 241.46 ± 11.49 (85.2% of the way)
+    missing by when it sold: 23.80 ± 1.01
+    missing by when and how much it ran: 15.40 ± 1.18
+without the steps, 60 months from 2001, cents a month
+  idle 20.93 ± 0.00, ceiling 269.35 ± 0.80
+  rule: 234.74 ± 0.90 (86.1% of the way)
+    missing by when it sold: 12.86 ± 0.19
+    missing by when and how much it ran: 21.75 ± 0.44
+  planner: 238.36 ± 0.94 (87.5% of the way)
+    missing by when it sold: 10.18 ± 0.25
+    missing by when and how much it ran: 20.81 ± 0.42

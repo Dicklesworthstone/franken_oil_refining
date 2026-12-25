@@ -1,0 +1,26 @@
+# command: cargo test -p forl-world --test rc_11_month
+# revision: fe3969c26686660cfeae787d36d752a397eed9f1; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 10.64s
+     Running tests/rc_11_month.rs ($CARGO_TARGET_DIR/debug/build/forl-world/3cd08e08532c7919/out/rc_11_month-3cd08e08532c7919)
+
+running 15 tests
+test a_late_ship_is_still_to_come ... ok
+test a_plan_sells_twice_a_day ... ok
+test dishonesty_does_not_pay_here_either ... ok
+test everybody_hears_the_same ... ok
+test holding_stock_earns_what_it_did ... ok
+test no_answer_here_depends_on_a_stock ... ok
+test nothing_leaves_without_a_barge ... ok
+test the_card_names_its_month ... ok
+test the_ceiling_knows_the_barges ... ok
+test the_planner_plans_with_what_it_is_told ... ok
+test the_rule_is_chosen_elsewhere ... ok
+test the_rule_runs_for_the_best_price_in_its_sight ... ok
+test the_rule_waits_as_it_says ... ok
+test what_is_hidden_stays_hidden ... ok
+test what_is_told_is_what_happens ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 379.47s
+
+# exit 0

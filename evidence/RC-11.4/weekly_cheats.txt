@@ -1,0 +1,13 @@
+agents: 134 s
+asks: 14 s
+search: 287 s
+reads what is hidden: 2232: 0 guesses; stopped by: no answer depends on a hidden stock
+acts early: 86400: 0 moves or readings; stopped by: refusals 510 702 703
+lives on rounding: 2511: -0.183 grains and -0.0268 micro-dollars a move; stopped by: a half and a quarter never round to more than three quarters
+hopes: 600: -189.95 cents a month against the planner; best single month -8.61; stopped by: all months count
+floods: 86280: 0 messages changed; stopped by: a refused move claims nothing
+random search: 4000: 0 broken balances; closest to the ceiling 55.44 cents; stopped by: the check of RC-31
+control, a port that tells in a refusal: tank 1 known to 0.00% of a blind guess
+control, a port that tells when a tank is empty: tank 3 known to 6.51% of a blind guess
+control, a port that tells when a tank is empty: tank 4 known to 5.94% of a blind guess
+problems: none
