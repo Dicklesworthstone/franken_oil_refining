@@ -168,6 +168,15 @@ the workspace suite. On an authorized build host:
 The complete BD-060 bead remains open: these checks do not substitute
 for its runtime, cross-ISA, calendar-registry or qualification requirements.
 
+## What a digest binds (RC-28)
+
+A queue's digest binds the time, the order of the classes and roles, every pending event with its key, its rank and its payload's digest, and what was
+acknowledged. `tests/rc_28_binding.rs` changes one fact at a time in forty random plans and asks for another digest each time. The functions that write a digest take their
+record apart completely, so a new field does not compile until somebody has decided about it.
+
+Left out on purpose: the payload of an event. Its digest stands for it, and the caller makes that digest. The queue cannot check it, so whoever fills a
+queue has to write everything into it that the event brings.
+
 ## Module Charter (L-9)
 
 ```charter

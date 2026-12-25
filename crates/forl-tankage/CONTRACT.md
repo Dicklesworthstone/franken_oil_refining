@@ -413,6 +413,21 @@ with the assay crate's Wiehe rule. On authorized RCH/DSR hosts:
     cargo test --locked -p forl-tankage --test screened_crude
     cargo run --locked -p forl-unitops --example screened_crude
 
+## What a digest binds (RC-28)
+
+A farm's digest binds every tank with its passport and limits, every lot with its material, its origins and its samples, what is out of service, and the
+history of receipts, draws and transfers. `tests/rc_28_binding.rs` changes one fact at a time in forty random plans and asks for another digest each time. The functions that write a digest take their
+record apart completely, so a new field does not compile until somebody has decided about it. `tests/rc_28_linefill.rs` does the
+same for a line with four batches, a cut between each two of them and two deliveries.
+
+Left out on purpose:
+
+- In a linefill, the layout, the weights, the segregation, the specification, the grades, the interfaces, the time constant and the origin budget: the
+  configuration holds their digests, and the position holds the configuration.
+- The receipts of a linefill and their head: they are made of this digest. Each applied operation is bound with the result of its receipt.
+- A receipt's name that the farm keeps beside its lot: the history binds it.
+- The order in which a line's catalogue lists its grades and its cards. It is sorted first.
+
 ## Module Charter (L-9)
 
 ```charter

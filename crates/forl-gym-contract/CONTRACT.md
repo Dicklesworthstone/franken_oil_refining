@@ -81,6 +81,14 @@ C0: canonical bytes and BLAKE3 digests, exact rationals, sorted maps and sets.
 `registries/loc_budget.toml`: 6.5 kLOC planned (inside §60.3's 5–8 kLOC range), ceiling 7.475 kLOC; by phase M1 5.2,
 M2 1.3.
 
+## What a digest binds (RC-28)
+
+The digest of an order book binds every standing order with its rule, its counters, its limits and its times, the order in which they came, and what was
+withdrawn. `tests/rc_28_binding.rs` changes one fact at a time in forty random plans and asks for another digest each time. The functions that write a digest take their
+record apart completely, so a new field does not compile until somebody has decided about it.
+
+The records that the macro `record!` declares need no such list: the macro writes the fields and the digest from the same lines.
+
 ## Module Charter (L-9)
 
 ```charter

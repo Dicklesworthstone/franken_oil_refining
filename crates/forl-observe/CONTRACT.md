@@ -95,6 +95,14 @@ BD-144 and BD-149.2 remain open. This slice does not implement instrument noise,
 laboratory method qualification, truth capabilities, a sealed PlantWorld,
 move-bearing ActorPort, durable logs or capability-gate receipts.
 
+## What a digest binds (RC-28)
+
+A timeline's digest binds every channel with its readers and its freshness, every record with its source, its times, its value and its quality, what was
+released to whom, and the time. `tests/rc_28_binding.rs` changes one fact at a time in forty random plans and asks for another digest each time. The functions that write a digest take their
+record apart completely, so a new field does not compile until somebody has decided about it.
+
+Left out on purpose: the index by freshness. It holds the same records in another order.
+
 ## Module Charter (L-9)
 
 ```charter

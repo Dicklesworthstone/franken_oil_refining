@@ -3,12 +3,20 @@ use super::*;
 impl MaterialInterfaceCard {
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(self.id.as_str().as_bytes());
-        out.field(self.from.as_str().as_bytes());
-        out.field(self.to.as_str().as_bytes());
-        self.tail_fraction.encode(&mut out);
-        self.head_fraction.encode(&mut out);
-        out.field(self.transmix_grade.as_str().as_bytes());
+        let Self {
+            id,
+            from,
+            to,
+            tail_fraction,
+            head_fraction,
+            transmix_grade,
+        } = self;
+        out.field(id.as_str().as_bytes());
+        out.field(from.as_str().as_bytes());
+        out.field(to.as_str().as_bytes());
+        tail_fraction.encode(&mut out);
+        head_fraction.encode(&mut out);
+        out.field(transmix_grade.as_str().as_bytes());
         Digest32::of(
             "forl.linefill.material-interface.provisional.v1",
             &out.into_bytes(),
@@ -23,11 +31,18 @@ impl MaterialInterfaceCard {
 impl LinefillBatch {
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(self.id.as_str().as_bytes());
-        out.field(self.cycle.as_str().as_bytes());
-        out.field(self.grade.as_str().as_bytes());
-        out.field(self.contents.digest().as_bytes());
-        out.field(&self.eligible_at.0.to_le_bytes());
+        let Self {
+            id,
+            cycle,
+            grade,
+            contents,
+            eligible_at,
+        } = self;
+        out.field(id.as_str().as_bytes());
+        out.field(cycle.as_str().as_bytes());
+        out.field(grade.as_str().as_bytes());
+        out.field(contents.digest().as_bytes());
+        out.field(&eligible_at.0.to_le_bytes());
         Digest32::of(
             "forl.linefill.batch-input.provisional.v1",
             &out.into_bytes(),
@@ -37,12 +52,20 @@ impl LinefillBatch {
 
 pub(super) fn lot_digest(lot: &LinefillLot) -> Digest32 {
     let mut out = Encoder::new();
-    out.field(lot.id.as_str().as_bytes());
-    out.field(lot.grade.as_str().as_bytes());
-    out.field(lot.segregation.as_str().as_bytes());
-    out.field(lot.contents.digest().as_bytes());
-    out.field(&lot.eligible_at.0.to_le_bytes());
-    match &lot.source {
+    let LinefillLot {
+        id,
+        grade,
+        segregation,
+        contents,
+        eligible_at,
+        source,
+    } = lot;
+    out.field(id.as_str().as_bytes());
+    out.field(grade.as_str().as_bytes());
+    out.field(segregation.as_str().as_bytes());
+    out.field(contents.digest().as_bytes());
+    out.field(&eligible_at.0.to_le_bytes());
+    match source {
         LotSource::Batch { cycle } => {
             out.field(&[0]);
             out.field(cycle.as_str().as_bytes());
@@ -129,15 +152,29 @@ impl<'a> LinefillPosition<'a> {
         out.field(layout.digest().as_bytes());
         out.field(weights.digest().as_bytes());
         out.field(segregation.digest().as_bytes());
-        out.field(spec.line.as_str().as_bytes());
-        out.field(spec.shipper.as_str().as_bytes());
-        out.field(&spec.capacity_fg.to_le_bytes());
-        out.field(&(spec.max_lots as u64).to_le_bytes());
-        out.field(&(spec.max_operations as u64).to_le_bytes());
-        out.field(&(spec.max_lot_ids as u64).to_le_bytes());
-        out.field(&[u8::from(spec.track_origins)]);
-        spec.origin_policy.encode(&mut out);
-        out.field(spec.line_class.as_str().as_bytes());
+        let LinefillSpec {
+            line,
+            shipper,
+            capacity_fg,
+            max_lots,
+            max_operations,
+            max_lot_ids,
+            track_origins,
+            origin_policy,
+            line_class,
+            // They follow in the order of their names.
+            grades: _,
+            interfaces: _,
+        } = &spec;
+        out.field(line.as_str().as_bytes());
+        out.field(shipper.as_str().as_bytes());
+        out.field(&capacity_fg.to_le_bytes());
+        for limit in [max_lots, max_operations, max_lot_ids] {
+            out.field(&(*limit as u64).to_le_bytes());
+        }
+        out.field(&[u8::from(*track_origins)]);
+        origin_policy.encode(&mut out);
+        out.field(line_class.as_str().as_bytes());
         out.field(&(grades.len() as u64).to_le_bytes());
         for (grade, class) in &grades {
             out.field(grade.as_str().as_bytes());
@@ -225,10 +262,31 @@ impl<'a> LinefillPosition<'a> {
     /// to avoid receipt-after-state self-reference. Applied result identities
     /// bind each prior head, material result, and physical post-state.
     pub fn digest(&self) -> Digest32 {
+        let Self {
+            // The configuration holds the digests of these.
+            layout: _,
+            weights: _,
+            segregation: _,
+            spec: _,
+            grades: _,
+            interfaces: _,
+            tau: _,
+            origin_budget: _,
+            // The position holds these.
+            configuration: _,
+            now: _,
+            lots: _,
+            mass_fg: _,
+            used_lots,
+            applied,
+            // They are made of this digest. Each applied operation holds the result of its receipt.
+            receipts: _,
+            head: _,
+        } = self;
         let mut out = Encoder::new();
         out.field(self.position_digest().as_bytes());
-        self.used_lots.write(&mut out);
-        self.applied.write(&mut out);
+        used_lots.write(&mut out);
+        applied.write(&mut out);
         Digest32::of("forl.linefill.state.provisional.v2", &out.into_bytes())
     }
 

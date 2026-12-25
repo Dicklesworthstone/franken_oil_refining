@@ -591,39 +591,47 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
     type Error = HostError<P::Error>;
 
     fn digest(&self) -> Digest32 {
+        // A new field does not compile until it is named here (RC-28).
+        // The configuration is the digest of the clocks and the end. The coordinator in `commands` binds the caps, and `submitted` the moves.
+        // The last outcome and the missed wakes are effects of accepted events, which the head of the schedule binds.
+        let Self {
+            plant, timeline, commands, wakes, caps: _, routine: _, on_request: _, rounds: _, ticks: queued, configuration, end: _, publications, awake: seats,
+            answers: kept, submitted, moves: _, last: _, missed: _, closes, world: _,
+        } = self;
         let mut out = Encoder::new();
-        out.field(self.configuration.as_bytes());
-        out.field(self.plant.digest().as_bytes());
-        out.field(self.timeline.evaluator_digest().as_bytes());
-        out.field(self.commands.evaluator_digest().as_bytes());
-        out.field(self.wakes.evaluator_digest().as_bytes());
-        out.field(self.submitted.as_bytes());
+        out.field(configuration.as_bytes());
+        out.field(plant.digest().as_bytes());
+        out.field(timeline.evaluator_digest().as_bytes());
+        out.field(commands.evaluator_digest().as_bytes());
+        out.field(wakes.evaluator_digest().as_bytes());
+        out.field(submitted.as_bytes());
         let mut times = Encoder::new();
-        for at in &self.publications {
+        for at in publications {
             times.field(&at.0.to_le_bytes());
         }
         out.field(&times.into_bytes());
         let mut ticks = Encoder::new();
-        for (scope, at) in &self.ticks {
+        for (scope, at) in queued {
             ticks.field(scope.0.as_bytes());
             ticks.field(&at.0.to_le_bytes());
         }
         out.field(&ticks.into_bytes());
         let mut awake = Encoder::new();
-        for seat in &self.awake {
-            awake.field(seat.context.seat().as_str().as_bytes());
-            awake.field(seat.delivered.digest().as_bytes());
-            awake.field(&[u8::from(seat.answered)]);
+        // The access follows from what was delivered. The notices are the inbox of that moment, which the head of the schedule binds.
+        for Awake { context, delivered, access: _, notices: _, answered } in seats {
+            awake.field(context.seat().as_str().as_bytes());
+            awake.field(delivered.digest().as_bytes());
+            awake.field(&[u8::from(*answered)]);
         }
         out.field(&awake.into_bytes());
         let mut answers = Encoder::new();
-        for (seat, given) in &self.answers {
+        for (seat, given) in kept {
             answers.field(seat.as_str().as_bytes());
             answers.field(&(given.len() as u64).to_le_bytes());
             given.iter().for_each(|answer| answer.encode(&mut answers));
         }
         out.field(&answers.into_bytes());
-        self.closes.write(&mut out);
+        closes.write(&mut out);
         Digest32::of("forl.provisional-host.driver.v2", &out.into_bytes())
     }
 

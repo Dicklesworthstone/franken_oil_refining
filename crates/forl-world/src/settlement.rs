@@ -268,6 +268,12 @@ impl<'a> OperationalState<'a> {
     pub fn head(&self) -> Digest32 {
         self.head
     }
+    /// What a checkpoint binds of this state. A new field does not compile until it is named here (RC-28).
+    pub(crate) fn bound(&self) -> [Digest32; 2] {
+        // The digest stands for the farm and the process. The accounts follow from the accepted history, which the head binds.
+        let Self { farm: _, process: _, digest, head, period_accounting: _ } = self;
+        [*digest, *head]
+    }
 }
 
 #[derive(Debug)]

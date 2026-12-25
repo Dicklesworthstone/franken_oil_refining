@@ -187,7 +187,7 @@ pub(super) fn checkpoint(
     clocks: Digest32,
 ) -> Digest32 {
     let mut bytes = Encoder::new();
-    for digest in [state.digest(), state.head(), driver, queue, clocks] {
+    for digest in state.bound().into_iter().chain([driver, queue, clocks]) {
         bytes.field(digest.as_bytes());
     }
     Digest32::of(

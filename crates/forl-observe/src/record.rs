@@ -56,13 +56,20 @@ impl ObservationRecord {
 
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = Encoder::new();
-        out.field(self.channel.as_str().as_bytes());
-        out.field(&self.key.sample.to_le_bytes());
-        out.field(&self.key.revision.to_le_bytes());
-        out.field(&self.stamp.encode());
-        out.field(&self.value.num().to_le_bytes());
-        out.field(&self.value.den().get().to_le_bytes());
-        out.field(&[u8::from(self.estimated)]);
+        let Self {
+            channel,
+            key: ObservationKey { sample, revision },
+            stamp,
+            value,
+            estimated,
+        } = self;
+        out.field(channel.as_str().as_bytes());
+        out.field(&sample.to_le_bytes());
+        out.field(&revision.to_le_bytes());
+        out.field(&stamp.encode());
+        out.field(&value.num().to_le_bytes());
+        out.field(&value.den().get().to_le_bytes());
+        out.field(&[u8::from(*estimated)]);
         out.into_bytes()
     }
 
@@ -132,15 +139,25 @@ impl ScheduleNotice {
 
     pub(crate) fn encode(&self) -> Vec<u8> {
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        out.field(self.channel.as_str().as_bytes());
-        out.field(&self.notice_id.to_le_bytes());
-        out.field(&self.sample.to_le_bytes());
-        out.field(&self.audience.encode());
-        out.field(&self.published_at.0.to_le_bytes());
-        out.field(&self.recorded_at.0.to_le_bytes());
-        out.field(&[u8::from(self.expected_at.is_some())]);
-        if let Some(expected) = self.expected_at {
+        let Self {
+            world,
+            channel,
+            notice_id,
+            sample,
+            audience,
+            published_at,
+            recorded_at,
+            expected_at,
+        } = self;
+        out.field(world.as_str().as_bytes());
+        out.field(channel.as_str().as_bytes());
+        out.field(&notice_id.to_le_bytes());
+        out.field(&sample.to_le_bytes());
+        out.field(&audience.encode());
+        out.field(&published_at.0.to_le_bytes());
+        out.field(&recorded_at.0.to_le_bytes());
+        out.field(&[u8::from(expected_at.is_some())]);
+        if let Some(expected) = expected_at {
             out.field(&expected.0.to_le_bytes());
         }
         out.into_bytes()

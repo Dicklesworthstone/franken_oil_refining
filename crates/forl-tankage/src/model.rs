@@ -58,13 +58,24 @@ pub struct TankSpec {
 
 impl TankSpec {
     fn digest(&self) -> Digest32 {
+        let Self {
+            id,
+            service,
+            segregation,
+            envelope,
+        } = self;
+        let MassEnvelope {
+            heel_fg,
+            minimum_stock_fg,
+            maximum_fg,
+        } = envelope;
         let mut bytes = DigestEncoder::new("forl.tankage.specification.provisional.v1");
-        bytes.field(self.id.as_str().as_bytes());
-        bytes.field(&[self.service.tag()]);
-        bytes.field(self.segregation.as_str().as_bytes());
-        bytes.field(&self.envelope.heel_fg.to_le_bytes());
-        bytes.field(&self.envelope.minimum_stock_fg.to_le_bytes());
-        bytes.field(&self.envelope.maximum_fg.to_le_bytes());
+        bytes.field(id.as_str().as_bytes());
+        bytes.field(&[service.tag()]);
+        bytes.field(segregation.as_str().as_bytes());
+        for limit in [heel_fg, minimum_stock_fg, maximum_fg] {
+            bytes.field(&limit.to_le_bytes());
+        }
         bytes.digest()
     }
 }
@@ -216,9 +227,14 @@ impl OriginPolicy {
     }
 
     pub(crate) fn encode(self, bytes: &mut impl Fields) {
-        bytes.field(&self.retention_numerator.to_le_bytes());
-        bytes.field(&self.retention_denominator.to_le_bytes());
-        bytes.field(&(self.max_entries as u64).to_le_bytes());
+        let Self {
+            retention_numerator,
+            retention_denominator,
+            max_entries,
+        } = self;
+        bytes.field(&retention_numerator.to_le_bytes());
+        bytes.field(&retention_denominator.to_le_bytes());
+        bytes.field(&(max_entries as u64).to_le_bytes());
     }
 }
 
@@ -234,9 +250,14 @@ pub struct ReceiptInput {
 
 impl ReceiptInput {
     pub(crate) fn encode(&self, bytes: &mut impl Fields) {
-        bytes.field(self.id.as_str().as_bytes());
-        bytes.field(self.segregation.as_str().as_bytes());
-        bytes.field(self.contents.digest().as_bytes());
+        let Self {
+            id,
+            segregation,
+            contents,
+        } = self;
+        bytes.field(id.as_str().as_bytes());
+        bytes.field(segregation.as_str().as_bytes());
+        bytes.field(contents.digest().as_bytes());
     }
 }
 
@@ -375,29 +396,42 @@ impl TankParts {
         }
     }
 
+    /// A new part does not compile until it is named here. So it is with every `let Self { .. }` before a digest (RC-28).
     fn write(&self, bytes: &mut impl Fields) {
-        bytes.field(self.spec.digest().as_bytes());
-        bytes.field(self.contents.digest().as_bytes());
-        bytes.field(&self.mass_fg.to_le_bytes());
-        bytes.field(&self.generation.to_le_bytes());
-        bytes.field(self.quality_history.as_bytes());
-        bytes.field(&[self.availability.tag()]);
-        bytes.field(self.availability_history.as_bytes());
-        match &self.coverage {
+        let Self {
+            spec,
+            contents,
+            mass_fg,
+            generation,
+            quality_history,
+            coverage,
+            modeled_specification,
+            availability,
+            availability_history,
+            last_changed_at,
+        } = self;
+        bytes.field(spec.digest().as_bytes());
+        bytes.field(contents.digest().as_bytes());
+        bytes.field(&mass_fg.to_le_bytes());
+        bytes.field(&generation.to_le_bytes());
+        bytes.field(quality_history.as_bytes());
+        bytes.field(&[availability.tag()]);
+        bytes.field(availability_history.as_bytes());
+        match coverage {
             None => bytes.field(&[0]),
             Some(coverage) => {
                 bytes.field(&[1]);
                 bytes.field(coverage.digest().as_bytes());
             }
         }
-        match &self.modeled_specification {
+        match modeled_specification {
             None => bytes.field(&[0]),
             Some(specification) => {
                 bytes.field(&[1]);
                 bytes.field(specification.digest().as_bytes());
             }
         }
-        match self.last_changed_at {
+        match last_changed_at {
             None => bytes.field(&[0]),
             Some(at) => {
                 bytes.field(&[1]);
@@ -460,12 +494,18 @@ impl FarmStock {
     }
 
     fn write(&self, bytes: &mut impl Fields) {
-        bytes.field(self.configuration.as_bytes());
-        bytes.field(&(self.tanks.len() as u64).to_le_bytes());
-        for tank in self.tanks.values() {
+        let Self {
+            configuration,
+            tanks,
+            quality_releases,
+            digest: _, // what this makes
+        } = self;
+        bytes.field(configuration.as_bytes());
+        bytes.field(&(tanks.len() as u64).to_le_bytes());
+        for tank in tanks.values() {
             bytes.field(tank.digest().as_bytes());
         }
-        self.quality_releases.write(bytes);
+        quality_releases.write(bytes);
     }
 }
 

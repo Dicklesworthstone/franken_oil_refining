@@ -93,10 +93,16 @@ impl ReleaseCoverage {
 
     pub fn digest(&self) -> Digest32 {
         let mut bytes = Encoder::new();
-        bytes.field(&self.tank.encode());
-        bytes.field(&self.generation.to_le_bytes());
-        bytes.field(self.spec_digest.as_bytes());
-        bytes.field(&self.remaining_fg.to_le_bytes());
+        let Self {
+            tank,
+            generation,
+            spec_digest,
+            remaining_fg,
+        } = self;
+        bytes.field(&tank.encode());
+        bytes.field(&generation.to_le_bytes());
+        bytes.field(spec_digest.as_bytes());
+        bytes.field(&remaining_fg.to_le_bytes());
         Digest32::of(
             "forl.tank-release-coverage.provisional.v1",
             &bytes.into_bytes(),

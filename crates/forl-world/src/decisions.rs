@@ -87,9 +87,10 @@ pub struct MoveIdentity {
 
 impl MoveIdentity {
     fn encode(&self, out: &mut Encoder) {
-        out.field(self.wake.as_bytes());
-        out.field(self.seat.as_str().as_bytes());
-        out.field(&self.index.to_le_bytes());
+        let Self { wake, seat, index } = self;
+        out.field(wake.as_bytes());
+        out.field(seat.as_str().as_bytes());
+        out.field(&index.to_le_bytes());
     }
 }
 
@@ -254,11 +255,12 @@ impl DecisionOutcome {
     pub fn refusal(&self) -> Option<&DecisionRefusal> { self.refusal.as_ref() }
     pub fn is_applied(&self) -> bool { self.refusal.is_none() }
     pub fn digest(&self) -> Digest32 {
+        let Self { identity, request_digest, at, refusal } = self;
         let mut out = Encoder::new();
-        self.identity.encode(&mut out);
-        out.field(self.request_digest.as_bytes());
-        out.field(&self.at.0.to_le_bytes());
-        match &self.refusal {
+        identity.encode(&mut out);
+        out.field(request_digest.as_bytes());
+        out.field(&at.0.to_le_bytes());
+        match refusal {
             None => out.field(&[0]),
             Some(refusal) => {
                 out.field(&[1]);
@@ -864,29 +866,34 @@ impl DecisionCoordinator {
     /// Trusted checkpoint only. It binds outstanding requests and native effect
     /// history and must never be included in actor output or public receipts.
     pub fn evaluator_digest(&self) -> Digest32 {
+        // A new field does not compile until it is named here (RC-28).
+        let Self { world, start, cursor, priority, seats: known, pending: waiting, claims: taken, watermark, history } = self;
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        out.field(&self.start.0.to_le_bytes());
-        out.field(&self.cursor.0.to_le_bytes());
-        out.field(self.priority.digest().as_bytes());
-        out.field(self.history.as_bytes());
+        out.field(world.as_str().as_bytes());
+        out.field(&start.0.to_le_bytes());
+        out.field(&cursor.0.to_le_bytes());
+        out.field(priority.digest().as_bytes());
+        out.field(history.as_bytes());
         let mut seats = Encoder::new();
-        for (id, state) in &self.seats {
+        for (id, state) in known {
+            // The key says the policy's seat.
+            let SeatState { policy: DecisionSeat { seat: _, role, max_moves_per_wake }, rank, wake } = state;
             let mut row = Encoder::new();
             row.field(id.as_str().as_bytes());
-            row.field(state.policy.role.as_bytes());
-            row.field(&state.rank.to_le_bytes());
-            row.field(&[state.policy.max_moves_per_wake]);
-            match &state.wake {
+            row.field(role.as_bytes());
+            row.field(&rank.to_le_bytes());
+            row.field(&[*max_moves_per_wake]);
+            match wake {
                 None => row.field(&[0]),
-                Some(wake) => {
+                // The role is the policy's.
+                Some(WakeState { context: WakeContext { id, role: _, snapshot }, submitted, remaining, singles }) => {
                     row.field(&[1]);
-                    row.field(wake.context.id.as_bytes());
-                    row.field(&wake.context.snapshot.encode());
-                    row.field(&[u8::from(wake.submitted)]);
-                    row.field(&wake.remaining.to_le_bytes());
-                    if wake.singles > 0 {
-                        row.field(&wake.singles.to_le_bytes());
+                    row.field(id.as_bytes());
+                    row.field(&snapshot.encode());
+                    row.field(&[u8::from(*submitted)]);
+                    row.field(&remaining.to_le_bytes());
+                    if *singles > 0 {
+                        row.field(&singles.to_le_bytes());
                     }
                 }
             }
@@ -894,24 +901,24 @@ impl DecisionCoordinator {
         }
         out.field(&seats.into_bytes());
         let mut pending = Encoder::new();
-        for (key, value) in &self.pending {
+        for (key, Pending { identity, digest }) in waiting {
             let mut row = Encoder::new();
             encode_order(key, &mut row);
-            value.identity.encode(&mut row);
-            row.field(value.digest.as_bytes());
+            identity.encode(&mut row);
+            row.field(digest.as_bytes());
             pending.field(&row.into_bytes());
         }
         out.field(&pending.into_bytes());
         let mut claims = Encoder::new();
-        for (claim, owner) in &self.claims {
+        for (claim, ClaimOwner { order, identity }) in taken {
             let mut row = Encoder::new();
             row.field(claim.0.as_bytes());
-            encode_order(&owner.order, &mut row);
-            owner.identity.encode(&mut row);
+            encode_order(order, &mut row);
+            identity.encode(&mut row);
             claims.field(&row.into_bytes());
         }
         out.field(&claims.into_bytes());
-        match &self.watermark {
+        match watermark {
             None => out.field(&[0]),
             Some(key) => {
                 out.field(&[1]);

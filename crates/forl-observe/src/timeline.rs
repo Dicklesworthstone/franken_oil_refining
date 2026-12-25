@@ -50,17 +50,29 @@ impl ChannelState {
 
     fn renew_digest(&mut self) {
         let mut out = Encoder::new();
-        out.field(self.definition.channel.as_str().as_bytes());
-        out.field(&self.definition.access.encode());
-        match self.definition.freshness {
+        let Self {
+            definition:
+                ChannelDefinition {
+                    channel,
+                    access,
+                    freshness,
+                },
+            observations,
+            by_freshness: _, // The same observations in another order.
+            notices,
+            digest: _, // What this makes.
+        } = &*self;
+        out.field(channel.as_str().as_bytes());
+        out.field(&access.encode());
+        match freshness {
             FreshnessPolicy::Unlimited => out.field(&[0]),
             FreshnessPolicy::MaxAgeNs(age) => {
                 out.field(&[1]);
                 out.field(&age.to_le_bytes());
             }
         }
-        self.observations.write(&mut out);
-        self.notices.write(&mut out);
+        observations.write(&mut out);
+        notices.write(&mut out);
         self.digest = Digest32::of(
             "forl.observe.channel-state.provisional.v2",
             &out.into_bytes(),
@@ -294,12 +306,20 @@ impl ObservationTimeline {
     /// capability enforcement belongs to the complete world/actor integration.
     pub fn evaluator_digest(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        out.field(&self.start.0.to_le_bytes());
-        out.field(&self.cursor.0.to_le_bytes());
-        out.field(&[u8::from(self.sealed)]);
-        out.field(&(self.channels.len() as u64).to_le_bytes());
-        for state in self.channels.values() {
+        // A new field does not compile until it is named here (RC-28).
+        let Self {
+            world,
+            start,
+            cursor,
+            sealed,
+            channels,
+        } = self;
+        out.field(world.as_str().as_bytes());
+        out.field(&start.0.to_le_bytes());
+        out.field(&cursor.0.to_le_bytes());
+        out.field(&[u8::from(*sealed)]);
+        out.field(&(channels.len() as u64).to_le_bytes());
+        for state in channels.values() {
             out.field(state.digest.as_bytes());
         }
         Digest32::of(

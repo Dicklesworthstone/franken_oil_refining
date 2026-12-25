@@ -241,7 +241,8 @@ fn encode_elements(bytes: &mut Encoder, material: &ElementInventory) {
 }
 
 fn encode_material(bytes: &mut Encoder, material: &PhysicalPeriodMaterial) {
-    for value in [&material.opening, &material.imports, &material.exports, &material.sinks, &material.closing] { encode_elements(bytes, value); }
+    let PhysicalPeriodMaterial { opening, imports, exports, sinks, closing } = material;
+    for value in [opening, imports, exports, sinks, closing] { encode_elements(bytes, value); }
 }
 
 fn encode_energy(bytes: &mut Encoder, energy: &SequenceEnergy) {
@@ -252,15 +253,17 @@ fn encode_energy(bytes: &mut Encoder, energy: &SequenceEnergy) {
 
 impl PhysicalPeriodAccounting {
     fn digest(&self) -> Digest32 {
+        // A new field does not compile until it is named here (RC-28).
+        let Self { start, opening_head, opening_state, layout, weights, material, energy_baseline, settled_intervals, logistics_transactions, closed, close_eligible } = self;
         let mut bytes = Encoder::new();
-        bytes.field(&self.start.0.to_le_bytes());
-        for value in [self.opening_head, self.opening_state, self.layout, self.weights] { bytes.field(value.as_bytes()); }
-        encode_material(&mut bytes, &self.material);
-        encode_energy(&mut bytes, &self.energy_baseline);
-        bytes.field(&self.settled_intervals.to_le_bytes());
-        bytes.field(&self.logistics_transactions.to_le_bytes());
-        bytes.field(&[u8::from(self.close_eligible)]);
-        self.closed.write(&mut bytes);
+        bytes.field(&start.0.to_le_bytes());
+        for value in [opening_head, opening_state, layout, weights] { bytes.field(value.as_bytes()); }
+        encode_material(&mut bytes, material);
+        encode_energy(&mut bytes, energy_baseline);
+        bytes.field(&settled_intervals.to_le_bytes());
+        bytes.field(&logistics_transactions.to_le_bytes());
+        bytes.field(&[u8::from(*close_eligible)]);
+        closed.write(&mut bytes);
         Digest32::of("forl.world.physical-accounting-state.provisional.v2", &bytes.into_bytes())
     }
 }

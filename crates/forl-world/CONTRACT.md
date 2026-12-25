@@ -1797,6 +1797,23 @@ runs them all and writes down what stopped each.
   told an agent without gauges what the tank had held. Now such a shipment is applied and moves nothing, as a lift does. `Leak::EmptyTank` keeps
   the old rule.
 
+## What a digest binds (RC-28)
+
+The digest of a provisional season binds all that it opens with, from the clocks and the seats to the size of a cargo that is still at sea, and all that
+has happened since. The host works out itself what an event of the plant brings: until RC-28 it believed the plant, and the plant had named only the
+event's name and time. `tests/rc_28_binding.rs` changes one fact at a time in twenty random seasons and asks for another digest each time. The functions that write a digest take their
+record apart completely, so a new field does not compile until somebody has decided about it.
+
+Left out on purpose:
+
+- The caps, the clocks of the seats and the scopes, and the end: the coordinator's digest and the configuration bind them.
+- The last outcome, the wakes that were missed, the notices a seat got when it woke, and what it may read: they follow from accepted events, and
+  the head of the schedule binds those.
+- The resource map and the allowance of the commands: their configuration is the digest of both.
+- The definition of a scope: its digest stands for it.
+- The accounts of a period: they follow from the accepted history.
+- The world's own name in the host: the coordinator binds it.
+
 ## Module Charter (L-9)
 
 ```charter

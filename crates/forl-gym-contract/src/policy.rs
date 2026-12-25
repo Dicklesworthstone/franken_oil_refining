@@ -667,9 +667,10 @@ pub struct OrderReceipt {
 impl OrderReceipt {
     pub fn id(&self) -> Digest32 {
         let mut e = Encoder::new();
+        let Self { seat, op } = self;
         nested(&mut e, |i| {
-            self.seat.canon(i);
-            self.op.canon(i);
+            seat.canon(i);
+            op.canon(i);
         });
         Digest32::of("forl.gym.order_receipt.v1", &e.into_bytes())
     }
@@ -769,9 +770,10 @@ impl OrderBook {
     /// The book's digest over its orders and the head of its applied receipts, which binds their ids and their order.
     pub fn digest(&self) -> Digest32 {
         let mut e = Encoder::new();
+        let Self { orders, applied } = self;
         nested(&mut e, |i| {
-            self.orders.canon(i);
-            self.applied.write(i);
+            orders.canon(i);
+            applied.write(i);
         });
         Digest32::of("forl.gym.order_book.v2", &e.into_bytes())
     }

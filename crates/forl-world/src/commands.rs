@@ -95,8 +95,9 @@ impl CommandAccess {
     pub const fn budget_exhausted(&self) -> bool { self.budget_exhausted }
 
     fn digest(&self) -> Digest32 {
+        let Self { economic_allowed, budget_exhausted } = *self;
         Digest32::of("forl.native-command.access.provisional.v1", &[
-            u8::from(self.economic_allowed), u8::from(self.budget_exhausted),
+            u8::from(economic_allowed), u8::from(budget_exhausted),
         ])
     }
 }
@@ -382,22 +383,25 @@ impl<C> NativeCommandRuntime<C> {
     where
         C: OrderAdapter<'world>,
     {
+        // A new field does not compile until it is named here (RC-28).
+        // The configuration is the digest of the resource map and the allowance, which never change.
+        let Self { decisions, orders, control, claims: _, allowance: _, configuration, access: granted } = self;
         let mut out = Encoder::new();
-        out.field(self.decisions.evaluator_digest().as_bytes());
-        out.field(self.orders.evaluator_digest().as_bytes());
-        out.field(<C as OrderAdapter<'world>>::digest(&self.control).as_bytes());
-        out.field(self.configuration.as_bytes());
+        out.field(decisions.evaluator_digest().as_bytes());
+        out.field(orders.evaluator_digest().as_bytes());
+        out.field(<C as OrderAdapter<'world>>::digest(control).as_bytes());
+        out.field(configuration.as_bytes());
         let mut access = Encoder::new();
-        for (seat, issued) in &self.access {
+        for (seat, issued) in granted {
             let mut row = Encoder::new();
             seat.canon(&mut row);
             match issued {
                 None => row.field(&[0]),
-                Some(issued) => {
+                Some(IssuedCommandAccess { wake, access, pages }) => {
                     row.field(&[1]);
-                    row.field(issued.wake.as_bytes());
-                    row.field(issued.access.digest().as_bytes());
-                    match &issued.pages {
+                    row.field(wake.as_bytes());
+                    row.field(access.digest().as_bytes());
+                    match pages {
                         None => row.field(&[0]),
                         Some(pages) => {
                             row.field(&[1]);

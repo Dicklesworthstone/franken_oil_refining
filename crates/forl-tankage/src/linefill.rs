@@ -141,11 +141,18 @@ pub struct LinefillParcel {
 impl LinefillParcel {
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(self.lot.as_str().as_bytes());
-        out.field(self.grade.as_str().as_bytes());
-        out.field(self.segregation.as_str().as_bytes());
-        out.field(self.contents.digest().as_bytes());
-        out.field(&[u8::from(self.transmix)]);
+        let Self {
+            lot,
+            grade,
+            segregation,
+            contents,
+            transmix,
+        } = self;
+        out.field(lot.as_str().as_bytes());
+        out.field(grade.as_str().as_bytes());
+        out.field(segregation.as_str().as_bytes());
+        out.field(contents.digest().as_bytes());
+        out.field(&[u8::from(*transmix)]);
         Digest32::of("forl.linefill.parcel.provisional.v1", &out.into_bytes())
     }
 }
@@ -333,8 +340,9 @@ struct Applied {
 
 impl HistoryEntry for Applied {
     fn write(&self, out: &mut impl Fields) {
-        out.field(self.request.as_bytes());
-        out.field(self.result.as_bytes());
+        let Self { request, result } = self;
+        out.field(request.as_bytes());
+        out.field(result.as_bytes());
     }
 }
 

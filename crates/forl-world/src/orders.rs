@@ -245,24 +245,25 @@ impl OrderOutcome {
     pub fn is_blocked(&self) -> bool { self.blocked }
     pub fn is_replay(&self) -> bool { self.replay }
     pub fn digest(&self) -> Digest32 {
+        let Self { seat, order, request_digest, scope, at, status, action_kind, refusal, blocked, replay } = self;
         let mut out = Encoder::new();
-        self.seat.canon(&mut out);
-        self.order.canon(&mut out);
-        out.field(self.request_digest.as_bytes());
-        self.scope.canon(&mut out);
-        self.at.canon(&mut out);
-        out.field(&[self.status as u8]);
-        encode_action_kind(self.action_kind, &mut out);
-        match self.refusal {
+        seat.canon(&mut out);
+        order.canon(&mut out);
+        out.field(request_digest.as_bytes());
+        scope.canon(&mut out);
+        at.canon(&mut out);
+        out.field(&[*status as u8]);
+        encode_action_kind(*action_kind, &mut out);
+        match refusal {
             None => out.field(&[0]),
-            Some(refusal) => {
+            Some(OrderRefusal { code, subcase, exit }) => {
                 out.field(&[1]);
-                out.field(&refusal.code.to_le_bytes());
-                out.field(refusal.subcase.unwrap_or("").as_bytes());
-                out.field(&[refusal.exit]);
+                out.field(&code.to_le_bytes());
+                out.field(subcase.unwrap_or("").as_bytes());
+                out.field(&[*exit]);
             }
         }
-        out.field(&[u8::from(self.blocked), u8::from(self.replay)]);
+        out.field(&[u8::from(*blocked), u8::from(*replay)]);
         Digest32::of("forl.native-order.outcome.provisional.v1", &out.into_bytes())
     }
 }
@@ -314,15 +315,16 @@ impl OrderNotice {
     pub fn ordinary_wake_requested(&self) -> bool { self.ordinary_wake_requested }
 
     pub fn digest(&self) -> Digest32 {
+        let Self { id, world, seat, scope, order, at, kind, attention, ordinary_wake_requested } = self;
         let mut out = Encoder::new();
-        out.field(self.id.as_bytes());
-        out.field(self.world.as_str().as_bytes());
-        self.seat.canon(&mut out);
-        self.scope.canon(&mut out);
-        self.order.canon(&mut out);
-        self.at.canon(&mut out);
-        runtime::encode_notice_kind(self.kind, &mut out);
-        out.field(&[self.attention as u8, u8::from(self.ordinary_wake_requested)]);
+        out.field(id.as_bytes());
+        out.field(world.as_str().as_bytes());
+        seat.canon(&mut out);
+        scope.canon(&mut out);
+        order.canon(&mut out);
+        at.canon(&mut out);
+        runtime::encode_notice_kind(*kind, &mut out);
+        out.field(&[*attention as u8, u8::from(*ordinary_wake_requested)]);
         Digest32::of("forl.native-order.notice-payload.provisional.v1", &out.into_bytes())
     }
 }
@@ -351,10 +353,11 @@ pub struct OrderEvent {
 
 impl OrderEvent {
     pub fn digest(&self) -> Digest32 {
+        let Self { world, at, kind } = self;
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        self.at.canon(&mut out);
-        match &self.kind {
+        out.field(world.as_str().as_bytes());
+        at.canon(&mut out);
+        match kind {
             EventKind::Operation { seat, role, move_index, op } => {
                 out.field(&[0]);
                 seat.canon(&mut out);
@@ -369,7 +372,7 @@ impl OrderEvent {
             EventKind::Renew { scope, seat, order }
             | EventKind::Expire { scope, seat, order }
             | EventKind::Fallback { scope, seat, order } => {
-                out.field(&[match &self.kind {
+                out.field(&[match kind {
                     EventKind::Renew { .. } => 2,
                     EventKind::Expire { .. } => 3,
                     _ => 4,
@@ -410,8 +413,9 @@ struct AppliedEvent {
 
 impl HistoryEntry for AppliedEvent {
     fn write(&self, out: &mut impl Fields) {
-        out.field(self.payload.as_bytes());
-        out.field(self.outcome.digest().as_bytes());
+        let Self { payload, outcome } = self;
+        out.field(payload.as_bytes());
+        out.field(outcome.digest().as_bytes());
     }
 }
 

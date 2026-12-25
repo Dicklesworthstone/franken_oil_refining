@@ -44,9 +44,15 @@ impl<T> ScheduledEvent<T> {
     /// and payload identity. The queue additionally binds their admitted ranks.
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(&self.key.encode());
-        self.within.encode(&mut out);
-        out.field(self.payload_digest.as_bytes());
+        let Self {
+            key,
+            within,
+            payload_digest,
+            payload: _, // Its digest stands for it.
+        } = self;
+        out.field(&key.encode());
+        within.encode(&mut out);
+        out.field(payload_digest.as_bytes());
         Digest32::of("forl.scheduled_event.v1", &out.into_bytes())
     }
 }
@@ -249,22 +255,31 @@ impl<T: Clone> EventQueue<T> {
     /// cost follows the pending events and not the queue's whole life.
     pub fn digest(&self) -> Digest32 {
         let mut out = Encoder::new();
-        out.field(&self.now.0.to_le_bytes());
-        out.field(self.order.digest().as_bytes());
-        match &self.watermark {
+        // A new field does not compile until it is named here (RC-28).
+        let Self {
+            now,
+            order,
+            pending,
+            admitted,
+            retired,
+            watermark,
+        } = self;
+        out.field(&now.0.to_le_bytes());
+        out.field(order.digest().as_bytes());
+        match watermark {
             None => out.field(&[0]),
             Some(last) => {
                 out.field(&[1]);
                 out.field(&last.encode());
             }
         }
-        out.field(&(self.pending.len() as u64).to_le_bytes());
-        for (ordered, event) in &self.pending {
+        out.field(&(pending.len() as u64).to_le_bytes());
+        for (ordered, event) in pending {
             out.field(&ordered.encode());
             out.field(self.identity(event).as_bytes());
         }
-        out.field(&(self.admitted.len() as u64).to_le_bytes());
-        out.field(self.retired.as_bytes());
+        out.field(&(admitted.len() as u64).to_le_bytes());
+        out.field(retired.as_bytes());
         Digest32::of("forl.event_queue.v2", &out.into_bytes())
     }
 }

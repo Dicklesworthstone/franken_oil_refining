@@ -104,11 +104,12 @@ impl WakeEvent {
     pub fn at(&self) -> SimTimeNs { self.at }
 
     pub fn digest(&self) -> Digest32 {
+        let Self { world, seat, role, at } = self;
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        out.field(self.seat.as_str().as_bytes());
-        out.field(self.role.as_bytes());
-        out.field(&self.at.0.to_le_bytes());
+        out.field(world.as_str().as_bytes());
+        out.field(seat.as_str().as_bytes());
+        out.field(role.as_bytes());
+        out.field(&at.0.to_le_bytes());
         Digest32::of("forl.native-wake.occurrence.provisional.v1", &out.into_bytes())
     }
 
@@ -211,15 +212,16 @@ impl WakeDelivery {
     }
 
     pub fn digest(&self) -> Digest32 {
+        let Self { seat, at, notices: told, ordinary_causes, ordinary_admitted, budget_exhausted } = self;
         let mut out = Encoder::new();
-        out.field(self.seat.as_str().as_bytes());
-        out.field(&self.at.0.to_le_bytes());
-        out.field(&[u8::from(self.ordinary_admitted), u8::from(self.budget_exhausted)]);
+        out.field(seat.as_str().as_bytes());
+        out.field(&at.0.to_le_bytes());
+        out.field(&[u8::from(*ordinary_admitted), u8::from(*budget_exhausted)]);
         let mut notices = Encoder::new();
-        for notice in &self.notices { notices.field(notice.digest().as_bytes()); }
+        for notice in told { notices.field(notice.digest().as_bytes()); }
         out.field(&notices.into_bytes());
         let mut causes = Encoder::new();
-        for cause in &self.ordinary_causes { causes.field(cause.digest().as_bytes()); }
+        for cause in ordinary_causes { causes.field(cause.digest().as_bytes()); }
         out.field(&causes.into_bytes());
         Digest32::of("forl.native-wake.delivery.provisional.v1", &out.into_bytes())
     }
@@ -548,35 +550,35 @@ impl NativeWakeRuntime {
     /// an actor. It binds pending merged causes, all receipts, acknowledgements,
     /// consumed credits, immutable seat policy and the explicit resource bounds.
     pub fn evaluator_digest(&self) -> Digest32 {
+        // A new field does not compile until it is named here (RC-28).
+        let Self { world, start, cursor, priority, seats: known, pending: slots, notices: open, receipts, watermark, limits, history } = self;
+        let WakeRuntimeLimits { max_seats, max_clocks_per_seat, max_pending_slots, max_causes_per_slot, max_notices, max_receipts } = *limits;
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        out.field(&self.start.0.to_le_bytes());
-        out.field(&self.cursor.0.to_le_bytes());
-        out.field(self.priority.digest().as_bytes());
-        out.field(self.history.as_bytes());
-        for limit in [self.limits.max_seats, self.limits.max_clocks_per_seat,
-            self.limits.max_pending_slots, self.limits.max_causes_per_slot,
-            self.limits.max_notices, self.limits.max_receipts]
-        {
+        out.field(world.as_str().as_bytes());
+        out.field(&start.0.to_le_bytes());
+        out.field(&cursor.0.to_le_bytes());
+        out.field(priority.digest().as_bytes());
+        out.field(history.as_bytes());
+        for limit in [max_seats, max_clocks_per_seat, max_pending_slots, max_causes_per_slot, max_notices, max_receipts] {
             out.field(&(limit as u64).to_le_bytes());
         }
         let mut seats = Encoder::new();
-        for (id, seat) in &self.seats {
+        for (id, SeatState { role, rank, clocks, budget, used }) in known {
             let mut row = Encoder::new();
             row.field(id.as_str().as_bytes());
-            row.field(seat.role.as_bytes());
-            row.field(&seat.rank.to_le_bytes());
-            row.field(&seat.budget.to_le_bytes());
-            row.field(&seat.used.to_le_bytes());
-            for clock in &seat.clocks { row.field(clock.as_str().as_bytes()); }
+            row.field(role.as_bytes());
+            row.field(&rank.to_le_bytes());
+            row.field(&budget.to_le_bytes());
+            row.field(&used.to_le_bytes());
+            for clock in clocks { row.field(clock.as_str().as_bytes()); }
             seats.field(&row.into_bytes());
         }
         out.field(&seats.into_bytes());
         let mut pending = Encoder::new();
-        for slot in self.pending.values() {
+        for Slot { event, causes } in slots.values() {
             let mut row = Encoder::new();
-            row.field(slot.event.digest().as_bytes());
-            for (id, cause) in &slot.causes {
+            row.field(event.digest().as_bytes());
+            for (id, cause) in causes {
                 row.field(id.as_bytes());
                 row.field(cause.digest().as_bytes());
             }
@@ -584,12 +586,12 @@ impl NativeWakeRuntime {
         }
         out.field(&pending.into_bytes());
         let mut notices = Encoder::new();
-        for (id, notice) in &self.notices {
+        for (id, notice) in open {
             notices.field(id.as_bytes()); notices.field(notice.digest().as_bytes());
         }
         out.field(&notices.into_bytes());
-        self.receipts.write(&mut out);
-        match &self.watermark {
+        receipts.write(&mut out);
+        match watermark {
             None => out.field(&[0]),
             Some((at, rank, seat)) => {
                 out.field(&[1]); out.field(&at.0.to_le_bytes());

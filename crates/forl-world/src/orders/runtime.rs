@@ -610,35 +610,38 @@ impl NativeOrderRuntime {
     /// Includes policy contents, pending fallbacks and native receipts. Never
     /// expose this evaluator commitment to an actor or another seat's notices.
     pub fn evaluator_digest(&self) -> Digest32 {
+        // A new field does not compile until it is named here (RC-28).
+        let Self { world, cursor, priority, seats, scopes: held, book, used_ids, applied, notices: open, emitted_notices, limits, history } = self;
+        let OrderRuntimeLimits { max_orders, max_receipts, max_notices } = *limits;
         let mut out = Encoder::new();
-        out.field(self.world.as_str().as_bytes());
-        self.cursor.canon(&mut out);
-        out.field(self.priority.digest().as_bytes());
-        out.field(self.history.as_bytes());
-        self.seats.canon(&mut out);
-        out.field(&(self.limits.max_orders as u64).to_le_bytes());
-        out.field(&(self.limits.max_receipts as u64).to_le_bytes());
-        out.field(&(self.limits.max_notices as u64).to_le_bytes());
-        out.field(self.book.digest().as_bytes());
-        self.used_ids.write(&mut out);
+        out.field(world.as_str().as_bytes());
+        cursor.canon(&mut out);
+        out.field(priority.digest().as_bytes());
+        out.field(history.as_bytes());
+        seats.canon(&mut out);
+        for limit in [max_orders, max_receipts, max_notices] { out.field(&(limit as u64).to_le_bytes()); }
+        out.field(book.digest().as_bytes());
+        used_ids.write(&mut out);
         let mut scopes = Encoder::new();
-        for state in self.scopes.values() {
+        for state in held.values() {
+            // Its digest stands for the definition, and the definition names the scope.
+            let ScopeState { definition: _, definition_digest, active, pending_fallback, blocked, last_tick } = state;
             let mut row = Encoder::new();
-            row.field(state.definition_digest.as_bytes());
-            state.active.canon(&mut row);
-            state.pending_fallback.canon(&mut row);
-            state.blocked.canon(&mut row);
-            state.last_tick.canon(&mut row);
+            row.field(definition_digest.as_bytes());
+            active.canon(&mut row);
+            pending_fallback.canon(&mut row);
+            blocked.canon(&mut row);
+            last_tick.canon(&mut row);
             scopes.field(&row.into_bytes());
         }
         out.field(&scopes.into_bytes());
-        self.applied.write(&mut out);
+        applied.write(&mut out);
         let mut notices = Encoder::new();
-        for notice in self.notices.values() {
+        for notice in open.values() {
             notices.field(notice.digest().as_bytes());
         }
         out.field(&notices.into_bytes());
-        self.emitted_notices.write(&mut out);
+        emitted_notices.write(&mut out);
         Digest32::of("forl.native-order.runtime.provisional.v3", &out.into_bytes())
     }
 }
