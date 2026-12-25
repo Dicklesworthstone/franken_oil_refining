@@ -1,0 +1,29 @@
+BD-021/aarch64-a43fe50/receipt-aarch64-apple-darwin.jsonl result {'status': 'pass'}
+  digest by field(tag)+bytes
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-021/receipt-x86_64-unknown-linux-gnu.jsonl result {'status': 'pass'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-021/x86_64-69f8f7a/receipt-x86_64-unknown-linux-gnu.jsonl result {'status': 'pass'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-028/dsr-aarch64/B-fe92bd766a/receipt-B-aarch64-apple-darwin.jsonl result {'failed_step': 'arms: dev_pins', 'status': 'fail'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'fsleaf', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-028/dsr-aarch64/C-3a08c11013/receipt-C-aarch64-apple-darwin.jsonl result {'status': 'pass'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'fsleaf', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-028/dsr-aarch64/P-9864034548/receipt-P-aarch64-apple-darwin.jsonl result {'failed_step': 'arms: transitive_core', 'status': 'fail'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'fsleaf', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-028/rch-x86_64/B-fe92bd766a/receipt-B-x86_64-unknown-linux-gnu.jsonl result {'failed_step': 'arms: dev_pins', 'status': 'fail'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'fsleaf', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-028/rch-x86_64/C-3a08c11013/receipt-C-x86_64-unknown-linux-gnu.jsonl result {'status': 'pass'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'fsleaf', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+BD-028/rch-x86_64/P-9864034548/receipt-P-x86_64-unknown-linux-gnu.jsonl result {'failed_step': 'arms: transitive_core', 'status': 'fail'}
+  output stands in field [14]
+  original's own keys not in the receipt: ['bead', 'fsleaf', 'inputs', 'lockfile_blake3', 'log_profile', 'notes', 'outputs', 'stack_lock_parts', 'tool_versions', 'toolchain', 'ts_utc']
+9 lines, 0 differences

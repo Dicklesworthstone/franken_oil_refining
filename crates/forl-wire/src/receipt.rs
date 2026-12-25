@@ -172,7 +172,10 @@ impl CanonicalRecord for RunnerNeutralRun {
             job_manifest: r.digest("job_manifest")?,
             dependency_closure: r.digest("dependency_closure")?,
             toolchain: r.digest("toolchain")?,
-            host: descriptor(&mut r, "host", HostScope::decode)?,
+            host: {
+                let host = r.nested("host")?;
+                descriptor(&r, "host", host, HostScope::decode)?
+            },
             result: word(&mut r, "result", RunResult::parse)?,
             artifacts: r.named_digests("artifacts")?,
             job_budget: JobBudgetDecl::decode(r.nested("job_budget")?)?,
@@ -194,17 +197,17 @@ fn word<T>(
 
 /// A record of `forl-types` inside a frame. Its own refusal is quoted, and the field is ours.
 fn descriptor<T>(
-    r: &mut FrameReader<'_>,
+    r: &FrameReader<'_>,
     field: &'static str,
+    bytes: &[u8],
     decode: fn(&[u8]) -> Result<T, DescriptorDecodeError>,
 ) -> Result<T, WireError> {
-    let bytes = r.nested(field)?;
     decode(bytes).map_err(|error| {
-        r.refuse(
-            field,
-            DecodeErrorKind::InvalidValue,
-            Some(&error.to_string()),
-        )
+        let kind = match &error {
+            DescriptorDecodeError::Encoding(codec) => codec.kind,
+            _ => DecodeErrorKind::InvalidValue,
+        };
+        r.refuse(field, kind, Some(&error.to_string()))
     })
 }
 
@@ -281,7 +284,10 @@ impl CanonicalRecord for EligibilityDto {
         let mut r = FrameReader::open(ELIGIBILITY_SCHEMA, bytes)?;
         let use_ = Self {
             claim_kind: r.text("claim_kind")?.to_owned(),
-            provenance: descriptor(&mut r, "provenance", LaneTag::decode)?,
+            provenance: {
+                let lane = r.nested("provenance")?;
+                descriptor(&r, "provenance", lane, LaneTag::decode)?
+            },
             destination: r.text("destination")?.to_owned(),
             verifier_scope: r.text("verifier_scope")?.to_owned(),
         };
@@ -506,13 +512,7 @@ impl CanonicalRecord for ReproducibilityReceipt {
         let receipt = Self {
             lane: match r.bytes("lane")? {
                 [] => None,
-                lane => Some(LaneTag::decode(lane).map_err(|error| {
-                    r.refuse(
-                        "lane",
-                        DecodeErrorKind::InvalidValue,
-                        Some(&error.to_string()),
-                    )
-                })?),
+                lane => Some(descriptor(&r, "lane", lane, LaneTag::decode)?),
             },
             gate_eligible: read_set(&mut r, "gate_eligible")?,
             target_triple: r.text("target_triple")?.to_owned(),
@@ -523,7 +523,10 @@ impl CanonicalRecord for ReproducibilityReceipt {
             calendars: r.digest("calendars")?,
             battery_or_case: r.digest("battery_or_case")?,
             transcript_or_input_root: r.digest("transcript_or_input_root")?,
-            determinism: descriptor(&mut r, "determinism", DeterminismClaim::decode)?,
+            determinism: {
+                let claim = r.nested("determinism")?;
+                descriptor(&r, "determinism", claim, DeterminismClaim::decode)?
+            },
             scope: r.optional_digest("scope")?,
             verified_by: match r.fixed::<1>("verified_by")? {
                 [0] => VerificationOrigin::CiRun {

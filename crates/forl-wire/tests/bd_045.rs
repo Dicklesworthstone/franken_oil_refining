@@ -129,6 +129,80 @@ fn a_frame_is_spelled_as_the_contract_says() {
     assert_eq!(hex(&budget().encode()), hex(&by_hand.concat()));
 }
 
+/// CONTRACT.md lists the fields of every frame, so that somebody can write a reader without looking into this crate. Every
+/// golden has the fields of its row and no others, and the planted faults go by the same names.
+#[test]
+fn the_contract_lists_the_fields_of_every_frame() {
+    let rows: BTreeMap<String, Vec<(&str, &str)>> = include_str!("../CONTRACT.md")
+        .lines()
+        .filter_map(|line| line.strip_prefix("| `forl.")?.strip_suffix(" |"))
+        .map(|row| {
+            let (frame, listed) = row.split_once(" | ").expect("two columns");
+            let listed = listed.split(", ").map(|field| {
+                let (name, kind) = field.split_once("` ").expect("a name and a kind");
+                (name.trim_start_matches('`'), kind)
+            });
+            (format!("forl.{}", frame.replace('`', "")), listed.collect())
+        })
+        .collect();
+    let row_of = |schema: &str, bytes: &[u8]| {
+        let said = match schema {
+            OUTCOME_SUMMARY_SCHEMA => fields(bytes)[1].clone(),
+            QUALIFIED_OUTCOME_SCHEMA => fields(&fields(bytes)[1])[1].clone(),
+            _ => return schema.to_owned(),
+        };
+        format!("{schema} {}", String::from_utf8(said).expect("a variant"))
+    };
+    let is_frame = |part: &[u8]| !part.is_empty() && fields(part)[0].starts_with(b"forl.");
+
+    let mut used = BTreeSet::new();
+    for golden in goldens() {
+        let row = row_of(golden.schema, &golden.bytes);
+        let parts = fields(&golden.bytes);
+        let mut rest = parts[1..].iter().map(Vec::as_slice);
+        for (field, kind) in &rows[&row] {
+            let part = rest.next().expect(field);
+            let fits = match *kind {
+                "u8" => part.len() == 1,
+                "u16" => part.len() == 2,
+                "u32" => part.len() == 4,
+                "u64" | "i64" => part.len() == 8,
+                "i64?" => matches!(part.len(), 0 | 8),
+                "digest" => part.len() == 32,
+                "digest?" => matches!(part.len(), 0 | 32),
+                "commit" => part.len() == 40,
+                "text" => std::str::from_utf8(part).is_ok_and(|text| !text.is_empty()),
+                "text?" => part == [0] || part == [1] && rest.next().is_some(),
+                "origin" => match part {
+                    [0] => rest.next().is_some() && rest.next().is_some_and(|sha| sha.len() == 40),
+                    _ => part == [1] || part == [2],
+                },
+                "frame" => is_frame(part),
+                "frame?" => part.is_empty() || is_frame(part),
+                "list" => true,
+                other => panic!("{row}: {field} is a {other}"),
+            };
+            assert!(fits, "{}: {field} is no {kind}", golden.name);
+        }
+        assert_eq!(rest.next(), None, "{}: a field too many", golden.name);
+        used.insert(row);
+    }
+    assert!(used.iter().eq(rows.keys()), "a row that no golden has");
+
+    for (name, planted) in FIELDS {
+        let all = goldens();
+        let golden = all.iter().find(|golden| golden.name == name);
+        let golden = golden.expect("a golden");
+        let row = &rows[&row_of(golden.schema, &golden.bytes)];
+        let mut planted: Vec<&str> = planted
+            .iter()
+            .map(|field| field.trim_start_matches('?'))
+            .collect();
+        planted.dedup();
+        assert!(row.iter().map(|(field, _)| *field).eq(planted), "{name}");
+    }
+}
+
 /// The name is on the wire. Another one is another schema version.
 #[test]
 fn qualified_outcome_success_variant_name_frozen_by_golden() {
@@ -169,6 +243,9 @@ fn golden_complete_success_roundtrip() {
 
 // ---- refusals
 
+/// The planted table tries this many records of `forl-types` inside a frame.
+const RECORDS_WITHIN: usize = 4;
+
 /// Feeds the planted frames of one kind to their decoders. Returns how many there were.
 fn refused(kind: &str) -> usize {
     let mine: Vec<Planted> = planted()
@@ -193,7 +270,7 @@ fn refused(kind: &str) -> usize {
 
 #[test]
 fn unknown_schema_version_refuses_902_exit5() {
-    assert_eq!(refused("unknown-version"), goldens().len());
+    assert_eq!(refused("unknown-version"), goldens().len() + RECORDS_WITHIN);
     let later = with_field(&receipt().encode(), 0, b"forl.receipt.v2");
     let error = ReproducibilityReceipt::decode(&later).expect_err("another version");
     assert!(
@@ -204,7 +281,13 @@ fn unknown_schema_version_refuses_902_exit5() {
 
 #[test]
 fn unknown_field_refuses_902() {
-    assert_eq!(refused("unknown-field"), goldens().len());
+    assert_eq!(refused("unknown-field"), goldens().len() + RECORDS_WITHIN);
+}
+
+/// A record of `forl-types` inside a frame that reads and says nothing known is this crate's own refusal.
+#[test]
+fn a_record_within_a_frame_with_no_such_value_refuses_902() {
+    assert_eq!(refused("no-such-value"), RECORDS_WITHIN);
 }
 
 #[test]

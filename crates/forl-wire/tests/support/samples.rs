@@ -448,6 +448,39 @@ pub fn planted() -> Vec<Planted> {
         trailing.push(0x01);
         plant(format!("trailing-byte/{name}"), schema, trailing, after);
     }
+    // The same inside the records of `forl-types` that a frame holds, and a value there that means nothing.
+    for (name, field, index) in [
+        ("eligibility", "provenance", 2),
+        ("runner-neutral-run", "host", 5),
+        ("receipt/everything", "lane", 1),
+        ("receipt/everything", "determinism", 11),
+    ] {
+        let (schema, bytes) = golden_bytes(name);
+        let record = fields(&bytes)[index].clone();
+        let mut later = fields(&record)[0].clone();
+        *later.last_mut().expect("a version") = b'2';
+        let mut extra = fields(&record);
+        extra.push(b"a later schema's field".to_vec());
+        // The class of a determinism claim is a record of its own.
+        let value = &fields(&record)[1];
+        let nonsense = match value.len() {
+            1 => vec![9],
+            _ => with_field(value, 1, &[9]),
+        };
+        for (kind, inside) in [
+            ("unknown-version", with_field(&record, 0, &later)),
+            ("unknown-field", join(&extra)),
+            ("no-such-value", with_field(&record, 1, &nonsense)),
+        ] {
+            let bytes = with_field(&bytes, index, &inside);
+            plant(
+                format!("{kind}/{name}.{field}"),
+                schema,
+                bytes,
+                (schema, field),
+            );
+        }
+    }
 
     for (name, names) in FIELDS {
         let (schema, bytes) = golden_bytes(name);

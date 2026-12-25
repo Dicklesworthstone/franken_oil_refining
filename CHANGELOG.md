@@ -3239,6 +3239,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   `FORL_SOURCE_COMMIT` it wrote the null commit. Now the digests are those of `Cargo.lock` and `rust-toolchain.toml` at build time, what it does not have it declares as none,
   it claims no determinism, and without a commit it mints nothing (exit 2).
 - `xtask check-budget-parity` stands in the roster of `xtask lint all`, which runs it from phase M0 on. Until then the test `bd_045_parity` checks the two crates.
+- **The contract lists the fields of every frame.** The first reader who wrote the frames a second time had to look into the tests for them. All 26 golden frames came out
+  equal in that second writing, in Python (`evidence/BD-045/second_reader/`).
 
 ---
 

@@ -35,6 +35,7 @@ fixture = pathlib.Path("tests/fixtures/bd_045/goldens.tsv")
 ledger = pathlib.Path("evidence/BD-045/superseding_receipts.jsonl")
 budget = {"cores": int(os.environ["FORL_JOB_CORES"]), "mem_gb": float(os.environ["FORL_JOB_MEM_GB"]),
           "wall_min": float(os.environ["FORL_JOB_WALL_MIN"])}
+steps, refusals = [], []
 cargo = ["cargo"]
 wide = ["--locked", "-j", str(budget["cores"])]
 
@@ -46,7 +47,8 @@ def run(*args, given=None):
 def text(*args):
     done = run(*args)
     if done.returncode:
-        raise SystemExit(f"bd_045_wire_golden: {' '.join(args)}: {done.stderr.decode()}")
+        print(f"bd_045_wire_golden: {' '.join(args)}: {done.stderr.decode()}", file=sys.stderr)
+        raise SystemExit(len(steps) + 1)
     return done.stdout.decode()
 
 
@@ -59,7 +61,6 @@ revision = os.environ.get("FORL_SOURCE_COMMIT") or text("git", "rev-parse", "HEA
 mine = out / triple
 mine.mkdir(parents=True, exist_ok=True)
 (out / "goldens").mkdir(exist_ok=True)
-steps, refusals = [], []
 began = time.monotonic()
 
 

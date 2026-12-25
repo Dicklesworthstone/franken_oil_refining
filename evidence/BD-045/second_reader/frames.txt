@@ -1,0 +1,10 @@
+schemas: {'job-budget': 'forl.wire.job-budget.v1', 'work-request': 'forl.wire.work-request.v1', 'eligibility': 'forl.wire.eligibility.v1', 'gate-run-ref': 'forl.wire.gate-run-ref.v1', 'runner-neutral-run': 'forl.runner-neutral-run.v1', 'receipt': 'forl.receipt.v1', 'outcome-summary': 'forl.wire.outcome-summary.v1', 'checked-receipt': 'forl.wire.checked-receipt.v1', 'qualified-outcome': 'forl.wire.qualified-outcome.v1'}
+claim: [b'forl.determinism-claim.v1', b'\x19forl.determinism-class.v1\x01\x00', b'\x12forl.host-scope.v1\x01\x02', b'\x19forl.worker-invariance.v1\x0c\x02\x01\x00\x02\x02\x00\x02\x04\x00\x02\x08\x00\x01\x01\x01\x00\x01\x00', b'\x16forl.dependency-ref.v1\x06kernel h\xfb\x8eN-\x17R\xf9\xd2\x10\xedRj9\xc4\x1b\xf3\x9f$\xdd\xa48\x9d\x88|(\xdf\xcbD', b'\x0c\x00\x00\x00']
+    [b'forl.determinism-class.v1', b'\x00']
+    [b'forl.host-scope.v1', b'\x02']
+    [b'forl.worker-invariance.v1', b'\x02\x01\x00\x02\x02\x00\x02\x04\x00\x02\x08\x00', b'\x01', b'\x00', b'\x00']
+    [b'forl.dependency-ref.v1', b'kernel', b'h\xfb\x8eN-\x17R\xf9\xd2\x10\xedRj9\xc4\x1b\xf3\x9f$\xdd\xa48\x9d\x88|(\xdf\xcbD\x8eI4']
+    [b'\x00\x00\x00']
+lane: b'\x10forl.lane-tag.v1\x01\x02' the receipt's: b'\x10forl.lane-tag.v1\x01\x02'
+run's host: b'\x12forl.host-scope.v1\x01\x01' claim's: True
+26 of 26 frames equal
