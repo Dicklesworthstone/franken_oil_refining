@@ -1,11 +1,12 @@
 /**
- * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples and three programs of the page's
+ * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples and four programs of the page's
  * engine write such text files, and `bun run state FILE` tells them apart. `plant_state` of `forl-flowsheet` has the four
  * beds of the catalytic reformer, which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude
  * tower (`crude.ts`). `crude_state` of `forl-flowsheet` has a refinery from crude, with every stream between its units
  * (`whole.ts`) and every stage of its gas plant (`gas.ts`). `riser_state` in `engine/src/bin` has the cracker's riser, half
  * a meter at a time (`riser.ts`). Beside it stand `tubes_state` with the tubes of a steam reformer (`tubes.ts`) and
- * `exchanger_state` with 300 days of an exchanger that clogs (`exchanger.ts`).
+ * `exchanger_state` with 300 days of an exchanger that clogs (`exchanger.ts`), and `turbine_state` with the steam between the
+ * wheels of the refinery's turbine (`turbine.ts`).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -14,6 +15,7 @@ import { exchanger } from "./exchanger";
 import { gas } from "./gas";
 import { riser, type Top } from "./riser";
 import { tubes } from "./tubes";
+import { turbine } from "./turbine";
 import { whole } from "./whole";
 
 export interface Row {
@@ -152,6 +154,11 @@ if (import.meta.main) {
     const say = (k: number) => `${(k - 273.15).toFixed(1)} °C`;
     const on = (day: number) => clogged.days.find((d) => d.day === day)!;
     console.log(clogged.meters.map((m) => `day ${m.day}: ${(on(m.day).thick * 1e3).toFixed(2)} mm of crust; the crude leaves at ${say(on(m.day).crude)} computed, ${say(m.crudeOut)} measured`).join("\n"));
+  } else if (state.rows[0]!.object === "BLADES") {
+    const machine = turbine(state);
+    writeFileSync(join(root, "data/turbine.json"), JSON.stringify(machine, null, 1) + "\n");
+    const day = machine.hours.map((h) => h.power / 1e6);
+    console.log(`${machine.stages.length} stages in ${machine.parts.length} parts; ${Math.min(...day).toFixed(1)} to ${Math.max(...day).toFixed(1)} MW over the day`);
   } else if (state.head.get("connect")?.some((l) => l[0] === "feed.crude")) {
     const refinery = whole(state);
     writeFileSync(join(root, "data/whole.json"), JSON.stringify(refinery, null, 1) + "\n");

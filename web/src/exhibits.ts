@@ -3,10 +3,12 @@ import tower from "../data/crude.json";
 import train from "../data/reformer.json";
 import { deck, R, SIDE_R, SIDE_X, SIDES } from "./plant3d/column";
 import { ABSORBER, BAY, DESORBER, DRUM, GAS, KETTLES, REABSORBER, STABILIZER, STOPS } from "./plant3d/gasplant";
+import { LAST, ROWS, SET } from "./plant3d/blading";
 import { CLOG, DISH, EDGE, ENDS, HIGH, LONG, LOW, MOUTH, baffle, SAWN } from "./plant3d/bundle";
 import { BED, FOOT, HOT, PIPE, REACTOR, RISER, RUN, SPENT } from "./plant3d/cracker";
 import { AFTER, FLOOR, HEADER, lane, MANIFOLD, ROOF, row, SHOWN, STACK, TUBES } from "./plant3d/fired";
 import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
+import { MOUTH as CONE, PIPES, VALVES } from "./plant3d/turbine";
 import type { V3 } from "./plant3d/kit";
 
 export interface View {
@@ -19,7 +21,7 @@ export interface View {
   /** Goes along with the slider. */
   rides?: boolean;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer" | "steam" | "exchanger";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer" | "steam" | "exchanger" | "turbine";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -60,6 +62,9 @@ export const missed = gauges.reduce((sum, d) => sum + Math.abs(d), 0) / gauges.l
 /** The exchanger's last day before it is cleaned, and how far FORL is from the thermometer in its crude over all the days [K]. */
 const dirty = CLOG.days.at(-1)!;
 export const strayed = CLOG.meters.reduce((sum, m) => sum + Math.abs(CLOG.days.find((d) => d.day === m.day)!.crude - m.crudeOut), 0) / CLOG.meters.length;
+
+/** The steam behind the turbine's last wheel. */
+const LAST_STEAM = SET.stages.at(-1)!.behind;
 
 export const exhibits: Exhibit[] = [
   {
@@ -310,5 +315,34 @@ export const exhibits: Exhibit[] = [
       ["Stack", [STACK.x, 17, STACK.z]],
     ],
     solved: `Published reaction rates, and heat through wall and catalyst, from the top of a tube to its foot. The rings were poured in one by one. The plant’s gas leaves at ${heat(TUBES.measured.kelvin)} °C, FORL’s at ${heat(TUBES.solved.kelvin)} °C`,
+  },
+  {
+    id: "turbine",
+    tag: "T-601",
+    name: "Steam turbine",
+    heading: `On its way to the heaters, the refinery’s steam makes ${Math.round(SET.hours.reduce((sum, h) => sum + h.power, 0) / SET.hours.length / 1e6)} megawatts`,
+    says: `Boilers raise steam at ${(SET.live.pascal / 1e5).toFixed(1)} bar, and most of the refinery’s heaters need far less. So the steam first turns ${ROWS.length} wheels on one shaft. Part of it leaves half way through two taps to heat towers, and the rest runs on until it is wet at ${heat(LAST_STEAM.kelvin)} °C. By then a kilogram takes up ${Math.round(LAST_STEAM.volume / SET.live.volume / 10) * 10} times the room, so the blades grow from ${Math.round((ROWS[0]!.tip - ROWS[0]!.foot) * 100)} to ${Math.round((LAST.tip - LAST.foot) * 100)} centimeters. Go through FORL’s day and watch how much steam the heaters leave for power.`,
+    load: { label: "Hour of the day", low: "0:00", high: "23:00", at: 0.7 },
+    reads: [["Hour", ""], ["Power", "MW"], ["Live steam", "t/h"], ["To the heaters", "t/h"], ["To the condenser", "t/h"]],
+    pace: `Blades and steam slowed 500 times. Orange ${heat(SET.live.kelvin)} °C, blue ${heat(LAST_STEAM.kelvin)} °C, white where drops form`,
+    slim: 1.42,
+    views: [
+      { name: "Whole machine", at: [-0.45, -0.1, 0], yaw: -0.36, pitch: 0.2, far: 10.6 },
+      { name: "First wheels", at: [ROWS[1]!.wheel[0], 0.4, 0], yaw: -0.3, pitch: 0.24, far: 1.5 },
+      { name: "Last wheels", at: [LAST.nozzle[0], 0.62, 0], yaw: -0.3, pitch: 0.16, far: 3.6 },
+      { name: "Valves", at: [VALVES.x, VALVES.y + 0.02, -0.2], yaw: -0.24, pitch: 0.12, far: 2.7 },
+      { name: "Front bearing", at: [-3.02, 0.02, 0], yaw: -0.3, pitch: 0.42, far: 2.1 },
+    ],
+    parts: [
+      ["Live steam", [VALVES.x, VALVES.y + 0.24, 0]],
+      ["High to middle main", [ROWS[3]!.wheel[0], 0.56, 0]],
+      ["Middle to low main", [ROWS[9]!.wheel[0], 0.62, 0]],
+      ["Low main to condenser", [ROWS[16]!.wheel[0], 0.9, 0]],
+      ["First tap", [Number(PIPES.taps[0]!.x.toFixed(2)), -1.02, 0]],
+      ["Second tap", [Number(PIPES.taps[1]!.x.toFixed(2)), -1.12, 0]],
+      ["To the condenser", [CONE[0], 0.75, 0]],
+      ["To the generator", [-3.86, 0.17, 0]],
+    ],
+    solved: "Power by a published law for each part’s steam, and the steam from wheel to wheel by FrankenSim’s steam tables. The blades are as long and as bent as that steam asks for",
   },
 ];

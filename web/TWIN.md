@@ -1,8 +1,8 @@
 # The 3D plant on the website: what it computes, from what, and how far it can be trusted
 
 This is the only description of the 3D scenes on franken-refining.com. It covers the sulfur complex, the machines in it, the
-air, light and weather round it, and the crude tower, the exchanger that clogs, the gas plant and the four reforming reactors
-beside those machines (section 5). The models of the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
+air, light and weather round it, and the crude tower, the exchanger that clogs, the gas plant, the four reforming reactors and
+the steam turbine beside those machines (section 5). The models of the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
 
 The page draws a sample plant, not any company's. Its size is that of the median US refinery that recovers sulfur, its feeds
 are those a working plant published, and it stands under the recorded weather of one airport for one year. The physics is a
@@ -126,12 +126,12 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The crude tower, the exchanger, the cracker, the gas plant, the four reforming reactors, the steam reformer and the whole refinery
+## 5. The crude tower, the exchanger, the cracker, the gas plant, the four reforming reactors, the steam reformer, the steam turbine and the whole refinery
 
-The last six tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
+The last seven tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
 results of FORL's own process models. Those of the crude tower, the reactors and the steam reformer stand at level 3 in
 [`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The cracker's riser and the exchanger stand at
-level 2, and the gas plant at level 1.
+level 2, and the gas plant and the steam turbine at level 1.
 
 ### The crude tower
 
@@ -436,6 +436,69 @@ computes no chemistry. The hydrogen plant on the sheet below has the same tubes 
 - **Drawn as such furnaces are built, and not solved:** burners, ducts, lining, tunnels, headers, pigtails, spring hangers,
   the coils behind, the boiler, the stack, the frame and the walkways.
 
+### The steam turbine
+
+It is the "Steam turbine" of `docs/twin.md`, at level 1: a published law for its power ([Sun and Smith
+2014](https://www.aidic.it/cet/14/39/234.pdf)), FrankenSim's steam tables, and nothing fitted. FORL foretold the power of
+machines that run elsewhere: two of four real machines within 1% and 8%, and two about twice as strong as they are. So the
+steam and the power in the scene are a calculation, and no plant has confirmed them.
+
+FORL solves the turbine for every hour of the refinery's day. The slider goes through those 24 hours. The turbine gives
+between 17.5 and 29.1 MW, 26.6 MW on average. What moves it is how much steam the boilers raise and how much the heaters take
+at the two taps.
+
+FORL knows three parts: from the high main to the middle one, on to the low one, on to the condenser. What stands inside, no
+source of FORL's prints. The program `turbine_state` of `engine/` splits each part into stages with FrankenSim's steam tables,
+and `bun run state FILE` cuts `data/turbine.json` from what it writes. All wheels of a part together give exactly what FORL
+says that the part gives.
+
+<!-- table:blades -->
+
+| Wheel | Behind it, bar | Behind it, °C | Still vapor | Gives, kJ/kg | Across, m | Blades, mm | Blades | Nozzles | Steam leaves the nozzles at | Blades begin at, foot to tip | Blades end at, foot to tip |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 (part 1) | 34.1 | 353 | 100% | 30.1 | 0.90 | 26 | 145 | 89 | 75° | 55° to 47° | −68° to −69° |
+| 2 (part 1) | 29.3 | 336 | 100% | 30.1 | 0.90 | 29 | 140 | 87 | 75° | 56° to 47° | −68° to −69° |
+| 3 (part 1) | 25.0 | 318 | 100% | 30.7 | 0.91 | 33 | 137 | 85 | 75° | 56° to 46° | −67° to −69° |
+| 4 (part 1) | 21.2 | 300 | 100% | 31.4 | 0.92 | 37 | 134 | 84 | 75° | 57° to 45° | −67° to −69° |
+| 5 (part 1) | 17.8 | 282 | 100% | 32.1 | 0.93 | 42 | 130 | 82 | 75° | 57° to 45° | −67° to −69° |
+| 6 (part 1) | 14.8 | 264 | 100% | 32.8 | 0.94 | 48 | 125 | 79 | 75° | 58° to 44° | −67° to −69° |
+| 7 (part 2) | 12.4 | 246 | 100% | 31.9 | 0.95 | 40 | 134 | 85 | 74° | 52° to 38° | −66° to −68° |
+| 8 (part 2) | 10.4 | 228 | 100% | 31.9 | 0.95 | 45 | 129 | 81 | 73° | 52° to 37° | −66° to −68° |
+| 9 (part 2) | 8.6 | 210 | 100% | 32.6 | 0.96 | 51 | 124 | 79 | 73° | 52° to 35° | −65° to −67° |
+| 10 (part 2) | 7.0 | 192 | 100% | 33.3 | 0.97 | 56 | 121 | 77 | 72° | 52° to 33° | −64° to −66° |
+| 11 (part 2) | 5.7 | 173 | 100% | 34.0 | 0.98 | 63 | 116 | 75 | 72° | 51° to 31° | −63° to −66° |
+| 12 (part 2) | 4.5 | 154 | 100% | 34.7 | 0.99 | 71 | 111 | 72 | 71° | 51° to 28° | −62° to −65° |
+| 13 (part 3) | 3.0 | 134 | 99.0% | 53.9 | 1.06 | 48 | 141 | 89 | 76° | 65° to 57° | −67° to −68° |
+| 14 (part 3) | 1.9 | 119 | 97.2% | 60.2 | 1.12 | 59 | 136 | 88 | 75° | 63° to 54° | −65° to −67° |
+| 15 (part 3) | 1.1 | 103 | 95.4% | 66.2 | 1.19 | 78 | 127 | 83 | 74° | 61° to 48° | −63° to −65° |
+| 16 (part 3) | 0.61 | 86 | 93.5% | 73.3 | 1.27 | 112 | 111 | 75 | 72° | 59° to 40° | −61° to −64° |
+| 17 (part 3) | 0.30 | 69 | 91.4% | 81.1 | 1.37 | 169 | 92 | 64 | 69° | 56° to 26° | −58° to −63° |
+| 18 (part 3) | 0.13 | 51 | 89.3% | 85.7 | 1.50 | 266 | 72 | 51 | 64° | 51° to 2° | −54° to −61° |
+| 19 (part 3) | 0.05 | 33 | 87.1% | 90.3 | 1.68 | 443 | 53 | 39 | 56° | 46° to −23° | −48° to −59° |
+
+<!-- end:blades -->
+
+- **How long the blades are follows from the steam:** what flows through a part when it is full, at the volume that it has behind
+  the wheel, needs that much room.
+- **How they are bent follows from it too.** The work of a stage fixes how much of its whirl the steam has to leave with the
+  blades. From that come the angles in the table, at the foot, in the middle and at the tip. The last blades are twisted, since
+  their tips run 1.7 times as fast as their feet. At 50 turns a second the tips of the last blades run at 334 m/s.
+- **Chosen here:** 19 stages, 50 turns a second, how wide each wheel is, and how fast the steam goes along the shaft next to the
+  blades' speed (0.40 to 0.82 of it). In a part each stage works in proportion to the square of its blades' speed, and the
+  wheels before the condenser do up to 1.5 times as much for their speed as the last one.
+- **Drawn as such machines are built, and not solved:** rotor, blade sections, bands and wire, the rings that hold the nozzles,
+  seals, casing, bearings, valves, pipes, and the cone toward the condenser. The generator and the condenser are left out, and
+  the shaft is sawn off where the generator's begins.
+- **At part load nothing changes inside.** Fewer streaks run through the same stages, at the speeds of a full machine. In a real
+  one the pressures between the stages would shift.
+- **The three valves** open one after the other, as far as the hour's share of the full flow asks for. How far apart they
+  begin is chosen.
+- **The streaks and the rotor** are slowed 500 times, both alike. Between the blades the streaks go as fast as the steam that
+  the blades are bent for. In the valves, in the ring before the first nozzles, in the taps and behind the last wheel their speed
+  is chosen: 40 to 60 m/s in the pipes, and slowing down in the cone.
+- **What a part can't swallow** passes it through the valve beside it and does no work, as in FORL. The scene draws those pipes
+  and valves behind the machine, but no streaks in them.
+
 ### The whole refinery on one sheet
 
 The sheet in the page's chapter on the plant is a drawing and no scene. It shows the first hour of the day that the example
@@ -513,6 +576,7 @@ Know these before you use a number.
 | The cracker's riser in `crates/forl-unitops` | Run the program `riser_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
 | The steam reformer's tubes in `crates/forl-unitops` | Run the program `tubes_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
 | The size of its rings or of its tubes | Run `rings_poured` of `engine/` on a worker, and put what it writes into `data/rings.bin` |
+| The steam turbine in `crates/forl-flowsheet` | Run the example `crude_state` on a worker, give its file to the program `turbine_state` of `engine/`, then `bun run state FILE` and `bun run twin` |
 | The refinery from crude in `crates/forl-flowsheet` | Run its example `crude_state` on a worker, then `bun run state FILE` |
 | The weather | `python3 -I data/weather.py <folder>`, `bun run motion`, `bun run twin` |
 

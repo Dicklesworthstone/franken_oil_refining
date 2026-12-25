@@ -6,10 +6,12 @@
 import { ACESFilmicToneMapping, CircleGeometry, DirectionalLight, InstancedMesh, Mesh, PCFSoftShadowMap, PerspectiveCamera, PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, Vector2, Vector3, type Object3D } from "three";
 import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
+import { FLOOR, SLAB } from "../plant3d/turbine";
 import { reformer } from "./beds";
 import { cracking } from "./cracking";
 import { crusted } from "./crust";
 import { firebox } from "./firebox";
+import { spinning } from "./wheels";
 import { gasworks } from "./gasworks";
 import { crude } from "./trays";
 import { blower, compressor, cooler, FLAME_STEPS, furnace, spill, sulfur, type Build, type Shown } from "./builds";
@@ -37,6 +39,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
   reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   steam: { build: firebox, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3, dim: 0.6 },
   exchanger: { build: crusted, shows: 0, slow: [0, 0, 0], flame: 0, floor: 0 },
+  turbine: { build: spinning, shows: 0, slow: [0, 0, 0], flame: 0, floor: FLOOR - SLAB },
 };
 
 /**

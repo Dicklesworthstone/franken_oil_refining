@@ -14,6 +14,7 @@ import pipe from "../data/riser.json";
 import tubes from "../data/tubes.json";
 import { WET } from "./plant3d/column";
 import { flooded, TOWERS } from "./plant3d/gasplant";
+import { leaving, relative, ROWS, SET, vaneCut } from "./plant3d/blading";
 import { RINGS } from "./plant3d/reactor";
 import { balanceAt, checks, inputs, landmarks, sources, year } from "./twin";
 
@@ -89,6 +90,20 @@ const tables: Record<string, () => string> = {
         return [String(day), (now.thick * 1e3).toFixed(1), (now.crust * 1e3).toFixed(1), (crust * 1e3).toFixed(1), (now.heat / 1e6).toFixed(1), (now.clean / 1e6).toFixed(1), (now.crude - 273.15).toFixed(0), (read.crudeOut - 273.15).toFixed(0)];
       }),
       [0, 1, 2, 3, 4, 5, 6, 7],
+    ),
+  blades: () =>
+    table(
+      ["Wheel", "Behind it, bar", "Behind it, °C", "Still vapor", "Gives, kJ/kg", "Across, m", "Blades, mm", "Blades", "Nozzles", "Steam leaves the nozzles at", "Blades begin at, foot to tip", "Blades end at, foot to tip"],
+      ROWS.map((row) => {
+        const { behind, work } = SET.stages[row.n - 1]!;
+        const angle = (rad: number) => `${((rad * 180) / Math.PI).toFixed(0).replace("-", "−")}°`;
+        const [foot, tip] = [relative(row, row.foot), relative(row, row.tip)];
+        return [
+          `${row.n} (part ${row.part})`, (behind.pascal / 1e5).toFixed(behind.pascal < 1e5 ? 2 : 1), (behind.kelvin - 273.15).toFixed(0), `${(behind.dry * 100).toFixed(behind.dry < 1 ? 1 : 0)}%`, (work / 1000).toFixed(1), (2 * row.r).toFixed(2),
+          ((row.tip - row.foot) * 1000).toFixed(0), String(row.blades), String(row.vanes), angle(leaving(row, vaneCut(row, 0.5).r)), [foot, tip].map((a) => angle(a[0])).join(" to "), [foot, tip].map((a) => angle(a[1])).join(" to "),
+        ];
+      }),
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     ),
   gas: () =>
     table(
