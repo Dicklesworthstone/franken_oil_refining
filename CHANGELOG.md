@@ -3119,6 +3119,8 @@ One made-up month of a small refinery runs behind the gym contract of BD-140. Pl
 - **Any program can play the month (RC-13.4, first half).** `provisional_play` writes the readings of each wake as a line of JSON and reads commands. A seat that does not
   answer in time abstains, and the plant runs on. The commands of a season play it again to the same digest. A 20-line player in Python earned 56 cents in month 7, where the
   planner earns 53 and nobody can earn more than 71.
+- **A season's digest covers what is still to come (RC-28).** Until 2026-12-25 two seasons whose next cargo or outage differed only in size opened with the same digest. The host
+  works it out itself now. Digests of seasons changed with that, no amount did.
 - **Five dishonest agents (RC-27).** One found a leak: a refused shipment told that a tank was empty. RC-27.1 closed it. The others are stopped, each by a named rule.
 
 ## 57) The exact accounts under attack (RC-17, RC-19, RC-30)

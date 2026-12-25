@@ -89,7 +89,8 @@ impl Caps {
 /// A clone must be independent, and `digest` must cover every field that can change a later step. Nothing here may read a
 /// clock, a file or a random source.
 pub trait SyntheticPlant<'world>: Clone {
-    type Event: Clone;
+    /// `write` must cover everything that the event brings. The host binds it from the opening on.
+    type Event: Clone + HistoryEntry;
     type Action: DecisionAction;
     type Control: DecisionAdapter<'world, Self::Action, Error = Self::Error> + OrderAdapter<'world, Error = Self::Error>;
     type Error: std::fmt::Debug;
@@ -212,6 +213,16 @@ fn wrap<T, E, A>(
     out.field(event.digest().as_bytes());
     let digest = Digest32::of("forl.provisional-host.event.v1", &out.into_bytes());
     ScheduledEvent::new(event.key(), event.within().clone(), digest, HostEvent(payload(event)))
+}
+
+/// An event of the plant's own calendar. The digest that came with it may leave out what it brings, and then two seasons
+/// that differ only in what is still at sea would open with one digest. So the host works it out.
+fn own<E: HistoryEntry, A>(event: ScheduledEvent<E>) -> ScheduledEvent<HostEvent<E, A>> {
+    let mut out = Encoder::new();
+    event.payload().write(&mut out);
+    let brings = Digest32::of("forl.provisional-host.plant-event.v1", &out.into_bytes());
+    let (key, within) = (event.key(), event.within().clone());
+    wrap(ScheduledEvent::new(key, within, brings, event.into_payload()), 0, Payload::Plant)
 }
 
 fn plain<E, A>(at: SimTimeNs, class: PriorityClass, name: &str, payload: Payload<E, A>) -> ScheduledEvent<HostEvent<E, A>> {
@@ -649,7 +660,7 @@ impl<'world, P: SyntheticPlant<'world>> OperationalDriver<'world> for Host<'worl
                     .plant
                     .handle_event(self.commands.control(), state, &mut self.timeline, event, meter)
                     .map_err(HostError::Plant)?;
-                let generated = done.generated.into_iter().map(|event| wrap(event, 0, Payload::Plant)).collect();
+                let generated = done.generated.into_iter().map(own).collect();
                 Ok(EventOutcome { effect: done.effect, generated })
             }
             Payload::Publish => {
@@ -853,7 +864,7 @@ impl<'world, P: SyntheticPlant<'world>> Opening<'world, P> {
             closes: History::new("forl.provisional-host.closes.v1"),
             world: PhantomData,
         };
-        let mut events: Vec<_> = self.events.into_iter().map(|event| wrap(event, 0, Payload::Plant)).collect();
+        let mut events: Vec<_> = self.events.into_iter().map(own).collect();
         for (at, period) in self.closes {
             if at > self.end {
                 return Err(OpeningError::Calendar);

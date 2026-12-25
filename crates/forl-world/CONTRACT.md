@@ -1475,6 +1475,8 @@ WorldRunner behavior or event-zoom qualification.
 stocks, seats, clocks, channels, order scopes, events and closes. The plant is a `SyntheticPlant`, which says what an hour, an event and a
 verb do. `LANE` is `synthetic` and `GATE_ELIGIBLE` is false: nothing from this runner may support a gate.
 
+- The world's digest covers what is still to come. The host works out the digest of every event of the plant from the event's own `write`
+  and ignores the one that came with it, so two seasons that differ only in a later cargo, outage or price open with different digests.
 - `advance_until` and `advance_to_next_wake` settle the native world. Time does not pass a wake that has no answer. The step's `work` is
   bounded by the caller's budget; when it runs out the call refuses 903 and what was settled stays settled.
 - `apply_checked` runs one move at the wake's own instant through `DecisionCoordinator::queue_move`. Moves come in canonical order: role,

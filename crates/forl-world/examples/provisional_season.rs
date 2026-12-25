@@ -325,7 +325,7 @@ pub struct Offered(pub SimTimeNs, pub Event);
 impl HistoryEntry for Offered {
     fn write(&self, out: &mut impl Fields) {
         let mut event = Encoder::new();
-        self.1.digest_into(&mut event);
+        self.1.write(&mut event);
         out.field(&self.0.0.to_le_bytes());
         out.field(&event.into_bytes());
     }
@@ -562,8 +562,8 @@ pub enum Event {
     #[allow(dead_code, reason = "the casts use it")]
     Outlook { day: u64, product: Vec<i128>, barges: Vec<bool> },
 }
-impl Event {
-    fn digest_into(&self, out: &mut Encoder) {
+impl HistoryEntry for Event {
+    fn write(&self, out: &mut impl Fields) {
         match self {
             Self::Cargo { oil_umol, hydrogen_umol } => {
                 out.field(&[0]);
