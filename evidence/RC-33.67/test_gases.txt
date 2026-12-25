@@ -1,0 +1,19 @@
+# command: cargo test -p forl-thermo-bridge --test gases
+# revision: e20f85c8123773353d3dd0c7efede2425a8f13e7; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.49s
+     Running tests/gases.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/94c9a4eab2ab3226/out/gases-94c9a4eab2ab3226)
+
+running 6 tests
+test a_stage_says_how_its_ratios_and_heats_change ... number two kelvin on: the line is 9.6e-5 off, the ratios moved by 1.3e-1
+ok
+test an_oil_outside_the_laws_is_refused ... ok
+test critical_data_are_the_printed_laws ... ok
+test each_substance_has_its_part_of_the_heat ... number parts of the heat: sum 7.3e-12 J/mol, slopes 9.9e-11 1/K, by one more mole 1.3e-1 J/mol
+ok
+test every_gas_and_every_pair_is_the_tables ... number 56 pairs with a gas that is no hydrocarbon, 64 between hydrocarbons, largest difference 9.8e-15
+ok
+test the_cuts_of_an_oil_weigh_and_fill_what_the_oil_does ... number 13 cuts, boiling points kept within 3.5e-12 K
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

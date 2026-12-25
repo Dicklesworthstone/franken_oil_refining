@@ -1,0 +1,28 @@
+# command: scripts/e2e/rc_33_gas_plant.sh OUT PAPERS
+# revision: e20f85c8123773353d3dd0c7efede2425a8f13e7; host: x86_64-unknown-linux-gnu
+1 test          ok      12 numbers, 6 verdicts
+2 test-fault    ok      refused ['absorber_top']
+3 second        ok      240 numbers in 11 columns, largest difference 5.0e-07 at reflux_ratio by_mass; heats of 13 ideal gases, largest difference 4.8e-07 J/mol
+4 second-fault  ok      35 numbers in 2 columns, largest difference 1.0e-02 at stabilizer_top forecast
+5 older         ok      dehexanizer/porvoo 4.9e-9 K 5.0e-11; reformer/pashikanti-da301 4.7e-9 K 5.0e-11; reformer/pashikanti-da302 5.0e-9 K 5.0e-11; debutanizer/test-run-2001 4.9e-9 K 5.0e-11
+6 figures       ok      130 figures; 4 of 4 sources read; 925 constants of hydrocarbons and gases; 120 pairs of them; 0 failures
+7 figures-fault ok      gas-plant/sun-2023 industrial_absorber_top: '33.9' is not on page 7 of sun-2023; ethane with hydrogen sulfide: 0.0953 is not ChemSep's
+    absorber_top: FORL 43.3, without a column 40.0, the plant 33.7
+    absorber_bottom: FORL 48.61, without a column 40.0, the plant 45.6
+    reabsorber_top: FORL 45.99, without a column 35.0, the plant 38.4
+    reabsorber_bottom: FORL 51.75, without a column 40.0, the plant 43.3
+    desorber_top: FORL 50.29, without a column 40.0, the plant 44.3
+    desorber_bottom: FORL 119.53, without a column 91.67, the plant 56.3
+    stabilizer_top: FORL 62.23, without a column 61.08, the plant 47.5
+    stabilizer_bottom: FORL 199.09, without a column 194.77, the plant 187.4
+    dry_gas: FORL 20.39, without a column 19.65, the plant 19.128
+    lpg: FORL 47.84, without a column 47.48, the plant 49.395
+    gasoline: FORL 65.06, without a column 68.43, the plant 65.136
+    rich_oil: FORL 20.39, without a column 18.12, the plant 18.154
+    books substance 9.4e-10 of the feeds, allowed 1e-8
+    books-heat absorber 5.2e-10 desorber 4.3e-16 stabilizer 1.9e-16 reabsorber 1.3e-16, allowed 1e-9
+    temperatures miss 24.03 allowed 5
+    temperatures-rival forl 24.03 without-a-column 14.15
+    products miss 1.50 allowed 3.074 sharp-cut 1.92
+    second-calculation 4.6e-7 K and 6.4e-7 of a flow, allowed 0.01 and 0.0001
+# exit: 0

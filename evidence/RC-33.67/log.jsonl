@@ -1,0 +1,25 @@
+{"ts": "2026-12-25T05:10:23+00:00", "step": 1, "check": "test", "ok": true, "seconds": 12.9, "counted": "12 numbers, 6 verdicts"}
+{"ts": "2026-12-25T05:10:23+00:00", "step": 2, "check": "test-fault", "ok": true, "seconds": 0.0, "counted": "refused ['absorber_top']"}
+{"ts": "2026-12-25T05:11:18+00:00", "step": 3, "check": "second", "ok": true, "seconds": 55.1, "counted": "240 numbers in 11 columns, largest difference 5.0e-07 at reflux_ratio by_mass; heats of 13 ideal gases, largest difference 4.8e-07 J/mol"}
+{"ts": "2026-12-25T05:11:37+00:00", "step": 4, "check": "second-fault", "ok": true, "seconds": 19.1, "counted": "35 numbers in 2 columns, largest difference 1.0e-02 at stabilizer_top forecast"}
+{"ts": "2026-12-25T05:11:42+00:00", "step": 5, "check": "older", "ok": true, "seconds": 5.2, "counted": "dehexanizer/porvoo 4.9e-9 K 5.0e-11; reformer/pashikanti-da301 4.7e-9 K 5.0e-11; reformer/pashikanti-da302 5.0e-9 K 5.0e-11; debutanizer/test-run-2001 4.9e-9 K 5.0e-11"}
+{"ts": "2026-12-25T05:11:44+00:00", "step": 6, "check": "figures", "ok": true, "seconds": 1.6, "counted": "130 figures; 4 of 4 sources read; 925 constants of hydrocarbons and gases; 120 pairs of them; 0 failures"}
+{"ts": "2026-12-25T05:11:45+00:00", "step": 7, "check": "figures-fault", "ok": true, "seconds": 1.6, "counted": "gas-plant/sun-2023 industrial_absorber_top: '33.9' is not on page 7 of sun-2023; ethane with hydrogen sulfide: 0.0953 is not ChemSep's"}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "absorber_top", "forl": 43.3, "rival": 40.0, "plant": 33.7, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "absorber_bottom", "forl": 48.61, "rival": 40.0, "plant": 45.6, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "reabsorber_top", "forl": 45.99, "rival": 35.0, "plant": 38.4, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "reabsorber_bottom", "forl": 51.75, "rival": 40.0, "plant": 43.3, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "desorber_top", "forl": 50.29, "rival": 40.0, "plant": 44.3, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "desorber_bottom", "forl": 119.53, "rival": 91.67, "plant": 56.3, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "stabilizer_top", "forl": 62.23, "rival": 61.08, "plant": 47.5, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "stabilizer_bottom", "forl": 199.09, "rival": 194.77, "plant": 187.4, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "dry_gas", "forl": 20.39, "rival": 19.65, "plant": 19.128, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "lpg", "forl": 47.84, "rival": 47.48, "plant": 49.395, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "gasoline", "forl": 65.06, "rival": 68.43, "plant": 65.136, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "number": "rich_oil", "forl": 20.39, "rival": 18.12, "plant": 18.154, "ok": true}
+{"ts": "2026-12-25T05:11:45+00:00", "verdict": "books", "words": "substance 9.4e-10 of the feeds, allowed 1e-8"}
+{"ts": "2026-12-25T05:11:45+00:00", "verdict": "books-heat", "words": "absorber 5.2e-10 desorber 4.3e-16 stabilizer 1.9e-16 reabsorber 1.3e-16, allowed 1e-9"}
+{"ts": "2026-12-25T05:11:45+00:00", "verdict": "temperatures", "words": "miss 24.03 allowed 5"}
+{"ts": "2026-12-25T05:11:45+00:00", "verdict": "temperatures-rival", "words": "forl 24.03 without-a-column 14.15"}
+{"ts": "2026-12-25T05:11:45+00:00", "verdict": "products", "words": "miss 1.50 allowed 3.074 sharp-cut 1.92"}
+{"ts": "2026-12-25T05:11:45+00:00", "verdict": "second-calculation", "words": "4.6e-7 K and 6.4e-7 of a flow, allowed 0.01 and 0.0001"}

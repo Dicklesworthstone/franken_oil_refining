@@ -1,0 +1,59 @@
+# command: cargo test -p forl-flowsheet --test gas_plant
+# revision: e20f85c8123773353d3dd0c7efede2425a8f13e7; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.38s
+     Running tests/gas_plant.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/ba3226100a5ef4b3/out/gas_plant-ba3226100a5ef4b3)
+
+running 7 tests
+test a_side_cooler_takes_the_heat_that_its_liquid_loses ... number a tower with 0 coolers lacks 3.9e-7 W on a row and 0.0e0 of its heat
+number a tower with 1 coolers lacks 1.8e-7 W on a row and 8.1e-16 of its heat
+number side cooler 1.137 MW, propylene in the gas 32.0 to 21.1 mol/s
+ok
+test the_books_close_over_the_plant_and_each_tower ... verdict books substance 9.4e-10 of the feeds, allowed 1e-8
+verdict books-heat absorber 5.2e-10 desorber 4.3e-16 stabilizer 1.9e-16 reabsorber 1.3e-16, allowed 1e-9
+ok
+test the_forecast_fails_on_the_temperatures_and_holds_on_the_products ... number absorber_top forl 43.30 rival 40.00 plant 33.7 miss +9.60
+number absorber_bottom forl 48.61 rival 40.00 plant 45.6 miss +3.01
+number reabsorber_top forl 45.99 rival 35.00 plant 38.4 miss +7.59
+number reabsorber_bottom forl 51.75 rival 40.00 plant 43.3 miss +8.45
+number desorber_top forl 50.29 rival 40.00 plant 44.3 miss +5.99
+number desorber_bottom forl 119.53 rival 91.67 plant 56.3 miss +63.23
+number stabilizer_top forl 62.23 rival 61.08 plant 47.5 miss +14.73
+number stabilizer_bottom forl 199.09 rival 194.77 plant 187.4 miss +11.69
+number dry_gas forl 20.39 rival 19.65 plant 19.128 miss +1.26
+number lpg forl 47.84 rival 47.48 plant 49.395 miss -1.55
+number gasoline forl 65.06 rival 68.43 plant 65.136 miss -0.08
+number rich_oil forl 20.39 rival 18.12 plant 18.154 miss +2.23
+verdict temperatures miss 24.03 allowed 5
+verdict temperatures-rival forl 24.03 without-a-column 14.15
+verdict products miss 1.50 allowed 3.074 sharp-cut 1.92
+number plant's own flows lack 1.864 t/h
+number without the desorber's bottom forl 9.41 rival 7.08
+number against the authors' simulation 24.53 K 0.94 t/h
+ok
+test the_paper_contradicts_itself_on_the_desorber ... number desorber's bottoms forl 119.5 annex 120.49 table 56.3
+number to boil at 56.3 it would hold 20.5 mol% of C2, allowed 0.7
+ok
+test the_second_calculation_agrees_and_so_does_each_other_choice ... verdict second-calculation 4.6e-7 K and 6.4e-7 of a flow, allowed 0.01 and 0.0001
+number drum_35 second calculation 4.9e-7 K and 4.3e-7 of a flow, 23 numbers
+number drum_35 misses 23.45 K 1.50 t/h
+number drum_45 second calculation 1.1e-6 K and 7.8e-7 of a flow, 23 numbers
+number drum_45 misses 24.73 K 1.50 t/h
+number cuts_6 second calculation 5.1e-7 K and 4.7e-7 of a flow, 18 numbers
+number cuts_6 in the reabsorber: Gas(OutsideDomain { variable: "substances", value: 71.0, supported: [1.0, 64.0] })
+number gauge second calculation 4.6e-7 K and 5.9e-7 of a flow, 23 numbers
+number gauge misses 25.35 K 1.47 t/h
+number no_coolers second calculation 1.1e-6 K and 1.5e-7 of a flow, 21 numbers
+number no_coolers misses 26.07 K 1.49 t/h
+number lean_oil_of_table_2 second calculation 4.6e-7 K and 6.4e-7 of a flow, 23 numbers
+number lean_oil_of_table_2 misses 23.70 K 32.92 t/h
+number by_mass second calculation 6.3e-7 K and 8.5e-7 of a flow, 23 numbers
+number by_mass misses 23.99 K 1.51 t/h
+ok
+test twice_the_feeds_make_twice_every_flow_at_the_same_temperatures ... number twice the feeds 1.7e-12 K 4.3e-15 of the feeds
+ok
+test what_no_gas_plant_can_do_is_refused ... number a drum of 480 K is refused with 106: NothingLeft
+number a limit out of reach is refused with 107: NotSettled
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.03s
+

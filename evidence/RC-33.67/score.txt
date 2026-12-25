@@ -1,0 +1,15 @@
+# command: python3 scripts/plant/gas_plant_reference.py --score
+# revision: e20f85c8123773353d3dd0c7efede2425a8f13e7
+forecast              temperatures  24.026 of 5 K, products   1.499 of 3.074 t/h
+rival                 temperatures  14.151 of 5 K, products   1.922 of 3.074 t/h
+drum_35               temperatures  23.448 of 5 K, products   1.500 of 3.074 t/h
+drum_45               temperatures  24.727 of 5 K, products   1.498 of 3.074 t/h
+cuts_6                temperatures  24.029 of 5 K, products   1.499 of 3.074 t/h
+gauge                 temperatures  25.355 of 5 K, products   1.472 of 3.074 t/h
+no_coolers            temperatures  26.073 of 5 K, products   1.491 of 3.074 t/h
+lean_oil_of_table_2   temperatures  23.696 of 5 K, products  32.919 of 3.074 t/h
+riazi                 temperatures  24.255 of 5 K, products   1.515 of 3.074 t/h
+by_mass               temperatures  23.990 of 5 K, products   1.505 of 3.074 t/h
+all_pairs             temperatures  24.109 of 5 K, products   1.500 of 3.074 t/h
+the plant's own products lack 1.864 t/h of its feeds
+# exit: 0

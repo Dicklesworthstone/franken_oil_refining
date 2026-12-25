@@ -1,0 +1,604 @@
+
+running 8 tests
+test a_condenser_may_leave_vapor ... ok
+test a_feed_measured_before_its_valve ... verdict valve_400_kpa_temperatures_k 0.9564
+verdict valve_400_kpa_distillate_kg_in_100 1.4355
+verdict valve_1000_kpa_temperatures_k 0.9573
+verdict valve_1000_kpa_distillate_kg_in_100 1.4452
+verdict reboiler_mw 9.085
+verdict valve_reboiler_mw 17.775
+ok
+test forl_gives_the_posted_forecast ... number column overhead_temperature 74.910504 74.910504
+number column tray_34_temperature 93.602826 93.602826
+number column tray_31_temperature 96.888604 96.888604
+number column tray_4_temperature 127.507468 127.507468
+number column bottoms_temperature 137.881568 137.881568
+number column bottoms 214071.000000 214071.000000
+number column distillate_isobutane 0.012204 0.012204
+number column distillate_n-butane 1.562175 1.562175
+number column distillate_isopentane 18.759126 18.759126
+number column distillate_n-pentane 24.306587 24.306587
+number column distillate_2,2-dimethylbutane 0.398811 0.398811
+number column distillate_2,3-dimethylbutane 3.634264 3.634264
+number column distillate_2-methylpentane 9.764402 9.764402
+number column distillate_3-methylpentane 5.372460 5.372460
+number column distillate_n-hexane 13.080021 13.080021
+number column distillate_methylcyclopentane 8.405598 8.405598
+number column distillate_benzene 2.556314 2.556314
+number column distillate_cyclohexane 6.120303 6.120303
+number column distillate_2-methylhexane 2.203992 2.203992
+number column distillate_trans-1,2-dimethylcyclopentane 1.669161 1.669161
+number column distillate_3-methylhexane 1.176305 1.176305
+number column distillate_n-heptane 0.532221 0.532221
+number column distillate_methylcyclohexane 0.402171 0.402171
+number column distillate_toluene 0.042320 0.042320
+number column distillate_2-methylheptane 0.001428 0.001428
+number column distillate_n-octane 0.000109 0.000109
+number column distillate_n-propylcyclopentane 0.000020 0.000020
+number column distillate_m-xylene 0.000007 0.000007
+number column distillate_n-nonane 0.000000 0.000000
+number column distillate_n-decane 0.000000 0.000000
+number column distillate_n-undecane 0.000000 0.000000
+number column bottoms_isobutane 0.000000 0.000000
+number column bottoms_n-butane 0.000000 0.000000
+number column bottoms_isopentane 0.002383 0.002383
+number column bottoms_n-pentane 0.030720 0.030720
+number column bottoms_2,2-dimethylbutane 0.014542 0.014542
+number column bottoms_2,3-dimethylbutane 0.332336 0.332336
+number column bottoms_2-methylpentane 0.983522 0.983522
+number column bottoms_3-methylpentane 0.728412 0.728412
+number column bottoms_n-hexane 2.522822 2.522822
+number column bottoms_methylcyclopentane 2.117143 2.117143
+number column bottoms_benzene 0.785742 0.785742
+number column bottoms_cyclohexane 2.681628 2.681628
+number column bottoms_2-methylhexane 2.695779 2.695779
+number column bottoms_trans-1,2-dimethylcyclopentane 3.568813 3.568813
+number column bottoms_3-methylhexane 2.115871 2.115871
+number column bottoms_n-heptane 5.684182 5.684182
+number column bottoms_methylcyclohexane 8.872827 8.872827
+number column bottoms_toluene 8.104433 8.104433
+number column bottoms_2-methylheptane 7.621889 7.621889
+number column bottoms_n-octane 8.457610 8.457610
+number column bottoms_n-propylcyclopentane 6.378694 6.378694
+number column bottoms_m-xylene 11.041739 11.041739
+number column bottoms_n-nonane 8.672434 8.672434
+number column bottoms_n-decane 16.098562 16.098562
+number column bottoms_n-undecane 0.487916 0.487916
+number sharp_cut overhead_temperature 73.570484 73.570484
+number sharp_cut tray_34_temperature 83.624712 83.624712
+number sharp_cut tray_31_temperature 88.651827 88.651827
+number sharp_cut tray_4_temperature 133.895854 133.895854
+number sharp_cut bottoms_temperature 140.598673 140.598673
+number sharp_cut bottoms 214071.000000 214071.000000
+number sharp_cut distillate_isobutane 0.012204 0.012204
+number sharp_cut distillate_n-butane 1.562175 1.562175
+number sharp_cut distillate_isopentane 18.766439 18.766439
+number sharp_cut distillate_n-pentane 24.400846 24.400846
+number sharp_cut distillate_2,2-dimethylbutane 0.443430 0.443430
+number sharp_cut distillate_2,3-dimethylbutane 4.653979 4.653979
+number sharp_cut distillate_2-methylpentane 12.782170 12.782170
+number sharp_cut distillate_3-methylpentane 7.607466 7.607466
+number sharp_cut distillate_n-hexane 20.820862 20.820862
+number sharp_cut distillate_methylcyclopentane 8.950428 8.950428
+number sharp_cut distillate_benzene 0.000000 -0.000000
+number sharp_cut distillate_cyclohexane 0.000000 0.000000
+number sharp_cut distillate_2-methylhexane 0.000000 0.000000
+number sharp_cut distillate_trans-1,2-dimethylcyclopentane 0.000000 0.000000
+number sharp_cut distillate_3-methylhexane 0.000000 0.000000
+number sharp_cut distillate_n-heptane 0.000000 0.000000
+number sharp_cut distillate_methylcyclohexane 0.000000 0.000000
+number sharp_cut distillate_toluene 0.000000 0.000000
+number sharp_cut distillate_2-methylheptane 0.000000 0.000000
+number sharp_cut distillate_n-octane 0.000000 0.000000
+number sharp_cut distillate_n-propylcyclopentane 0.000000 0.000000
+number sharp_cut distillate_m-xylene 0.000000 0.000000
+number sharp_cut distillate_n-nonane 0.000000 0.000000
+number sharp_cut distillate_n-decane 0.000000 0.000000
+number sharp_cut distillate_n-undecane 0.000000 0.000000
+number sharp_cut bottoms_isobutane 0.000000 0.000000
+number sharp_cut bottoms_n-butane 0.000000 0.000000
+number sharp_cut bottoms_isopentane 0.000000 0.000000
+number sharp_cut bottoms_n-pentane 0.000000 0.000000
+number sharp_cut bottoms_2,2-dimethylbutane 0.000000 0.000000
+number sharp_cut bottoms_2,3-dimethylbutane 0.000000 0.000000
+number sharp_cut bottoms_2-methylpentane 0.000000 0.000000
+number sharp_cut bottoms_3-methylpentane 0.000000 0.000000
+number sharp_cut bottoms_n-hexane 0.000000 0.000000
+number sharp_cut bottoms_methylcyclopentane 1.939577 1.939577
+number sharp_cut bottoms_benzene 1.618872 1.618872
+number sharp_cut bottoms_cyclohexane 4.676300 4.676300
+number sharp_cut bottoms_2-methylhexane 3.414083 3.414083
+number sharp_cut bottoms_trans-1,2-dimethylcyclopentane 4.112810 4.112810
+number sharp_cut bottoms_3-methylhexane 2.499241 2.499241
+number sharp_cut bottoms_n-heptane 5.857639 5.857639
+number sharp_cut bottoms_methylcyclohexane 9.003898 9.003898
+number sharp_cut bottoms_toluene 8.118226 8.118226
+number sharp_cut bottoms_2-methylheptane 7.622355 7.622355
+number sharp_cut bottoms_n-octane 8.457645 8.457645
+number sharp_cut bottoms_n-propylcyclopentane 6.378701 6.378701
+number sharp_cut bottoms_m-xylene 11.041741 11.041741
+number sharp_cut bottoms_n-nonane 8.672434 8.672434
+number sharp_cut bottoms_n-decane 16.098562 16.098562
+number sharp_cut bottoms_n-undecane 0.487916 0.487916
+number fenske overhead_temperature 73.662980 73.662980
+number fenske tray_34_temperature 83.693039 83.693039
+number fenske tray_31_temperature 88.708069 88.708069
+number fenske tray_4_temperature 133.843334 133.843334
+number fenske bottoms_temperature 140.530040 140.530040
+number fenske bottoms 214071.000000 214071.000000
+number fenske distillate_isobutane 0.012204 0.012204
+number fenske distillate_n-butane 1.562175 1.562175
+number fenske distillate_isopentane 18.766439 18.766439
+number fenske distillate_n-pentane 24.400846 24.400846
+number fenske distillate_2,2-dimethylbutane 0.443430 0.443430
+number fenske distillate_2,3-dimethylbutane 4.653660 4.653660
+number fenske distillate_2-methylpentane 12.780097 12.780097
+number fenske distillate_3-methylpentane 7.593108 7.593108
+number fenske distillate_n-hexane 19.675835 19.675835
+number fenske distillate_methylcyclopentane 9.065362 9.065362
+number fenske distillate_benzene 0.942835 0.942835
+number fenske distillate_cyclohexane 0.103919 0.103919
+number fenske distillate_2-methylhexane 0.000068 0.000068
+number fenske distillate_trans-1,2-dimethylcyclopentane 0.000011 0.000011
+number fenske distillate_3-methylhexane 0.000011 0.000011
+number fenske distillate_n-heptane 0.000000 0.000000
+number fenske distillate_methylcyclohexane 0.000000 0.000000
+number fenske distillate_toluene 0.000000 0.000000
+number fenske distillate_2-methylheptane 0.000000 0.000000
+number fenske distillate_n-octane 0.000000 0.000000
+number fenske distillate_n-propylcyclopentane 0.000000 0.000000
+number fenske distillate_m-xylene 0.000000 0.000000
+number fenske distillate_n-nonane 0.000000 0.000000
+number fenske distillate_n-decane 0.000000 0.000000
+number fenske distillate_n-undecane 0.000000 0.000000
+number fenske bottoms_isobutane 0.000000 0.000000
+number fenske bottoms_n-butane 0.000000 0.000000
+number fenske bottoms_isopentane 0.000000 0.000000
+number fenske bottoms_n-pentane 0.000000 0.000000
+number fenske bottoms_2,2-dimethylbutane 0.000000 0.000000
+number fenske bottoms_2,3-dimethylbutane 0.000104 0.000104
+number fenske bottoms_2-methylpentane 0.000676 0.000676
+number fenske bottoms_3-methylpentane 0.004679 0.004679
+number fenske bottoms_n-hexane 0.373176 0.373176
+number fenske bottoms_methylcyclopentane 1.902119 1.902119
+number fenske bottoms_benzene 1.311592 1.311592
+number fenske bottoms_cyclohexane 4.642431 4.642431
+number fenske bottoms_2-methylhexane 3.414061 3.414061
+number fenske bottoms_trans-1,2-dimethylcyclopentane 4.112807 4.112807
+number fenske bottoms_3-methylhexane 2.499238 2.499238
+number fenske bottoms_n-heptane 5.857638 5.857638
+number fenske bottoms_methylcyclohexane 9.003898 9.003898
+number fenske bottoms_toluene 8.118226 8.118226
+number fenske bottoms_2-methylheptane 7.622355 7.622355
+number fenske bottoms_n-octane 8.457645 8.457645
+number fenske bottoms_n-propylcyclopentane 6.378701 6.378701
+number fenske bottoms_m-xylene 11.041741 11.041741
+number fenske bottoms_n-nonane 8.672434 8.672434
+number fenske bottoms_n-decane 16.098562 16.098562
+number fenske bottoms_n-undecane 0.487916 0.487916
+verdict most_apart 5.0e-7
+ok
+test more_trays_more_reflux_and_better_trays_part_better ... ok
+test nothing_is_lost ... ok
+test the_first_solver_found_the_same ... verdict first-solver dehexanizer/porvoo: 4.9e-9 K and 5.0e-11 in shares, allowed [1e-6, 1e-8]
+ok
+test the_forecast_fails ... verdict column_temperatures_k 5.7032
+verdict column_distillate_kg_in_100 7.8874
+verdict column_bottoms_kg_in_100 2.5705
+verdict sharp_cut_temperatures_k 4.0438
+verdict sharp_cut_distillate_kg_in_100 7.3968
+verdict sharp_cut_bottoms_kg_in_100 2.4089
+verdict fenske_temperatures_k 4.0100
+verdict fenske_distillate_kg_in_100 6.3500
+verdict fenske_bottoms_kg_in_100 2.0678
+verdict counts_held 0
+verdict efficiency_0.5_temperatures_k 5.2138
+verdict efficiency_0.65_temperatures_k 5.6260
+verdict efficiency_0.8_temperatures_k 5.9681
+verdict efficiency_1_temperatures_k 6.3000
+ok
+test what_a_column_cannot_do_is_refused ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.00s
+
+
+running 6 tests
+test forl_gives_the_posted_forecast ... number column da301_condenser 25.826912 25.826912
+number column da301_stage_1 81.837202 81.837202
+number column da301_stage_2 96.853815 96.853815
+number column da301_stage_3 103.869548 103.869548
+number column da301_stage_4 107.550027 107.550027
+number column da301_stage_5 109.750397 109.750397
+number column da301_stage_6 111.358412 111.358412
+number column da301_stage_7 112.871106 112.871106
+number column da301_stage_8 114.634941 114.634941
+number column da301_stage_9 116.956271 116.956271
+number column da301_stage_10 120.165405 120.165405
+number column da301_stage_11 124.721299 124.721299
+number column da301_stage_12 131.563400 131.563400
+number column da301_stage_13 143.171234 143.171234
+number column da301_stage_14 164.571707 164.571707
+number column da301_stage_15 178.620709 178.620709
+number column da301_stage_16 185.635071 185.635071
+number column da301_stage_17 190.106362 190.106362
+number column da301_stage_18 193.368132 193.368132
+number column da301_stage_19 195.996363 195.996363
+number column da301_stage_20 198.267547 198.267547
+number column da301_stage_21 200.339421 200.339421
+number column da301_stage_22 202.338790 202.338790
+number column da301_stage_23 204.414602 204.414602
+number column da301_stage_24 206.789253 206.789253
+number column da301_stage_25 209.843043 209.843043
+number column da301_stage_26 214.301180 214.301180
+number column da301_stage_27 221.693655 221.693655
+number column da301_reboiler 235.274474 235.274474
+number column da301_vapor_hydrogen 36.349480 36.349480
+number column da301_vapor_methane 5.571149 5.571149
+number column da301_vapor_ethane 20.343794 20.343794
+number column da301_vapor_propane 23.187204 23.187204
+number column da301_vapor_isobutane 7.391762 7.391762
+number column da301_vapor_n-butane 4.732149 4.732149
+number column da301_vapor_isopentane 1.790195 1.790195
+number column da301_vapor_n-pentane 0.621185 0.621185
+number column da301_vapor_cyclopentane 0.011124 0.011124
+number column da301_vapor_methylcyclohexane 0.000000 0.000000
+number column da301_vapor_benzene 0.000069 0.000069
+number column da301_vapor_toluene 0.000000 0.000000
+number column da301_vapor_ethylbenzene 0.000000 0.000000
+number column da301_vapor_p-xylene 0.000000 0.000000
+number column da301_vapor_m-xylene 0.000000 0.000000
+number column da301_vapor_o-xylene 0.000000 0.000000
+number column da301_vapor_1,2,4-trimethylbenzene 0.000000 0.000000
+number column da301_vapor_1,2,4,5-tetramethylbenzene 0.000000 0.000000
+number column da301_vapor_n-hexane 0.000098 0.000098
+number column da301_vapor_2-methylpentane 0.001792 0.001792
+number column da301_vapor_n-heptane 0.000000 0.000000
+number column da301_vapor_2-methylhexane 0.000000 0.000000
+number column da301_vapor_n-octane 0.000000 0.000000
+number column da301_vapor_2-methylheptane 0.000000 0.000000
+number column da301_lpg_hydrogen 0.622163 0.622163
+number column da301_lpg_methane 0.431867 0.431867
+number column da301_lpg_ethane 7.657424 7.657424
+number column da301_lpg_propane 28.120317 28.120317
+number column da301_lpg_isobutane 20.808602 20.808602
+number column da301_lpg_n-butane 18.339805 18.339805
+number column da301_lpg_isopentane 16.415055 16.415055
+number column da301_lpg_n-pentane 7.380016 7.380016
+number column da301_lpg_cyclopentane 0.172178 0.172178
+number column da301_lpg_methylcyclohexane 0.000000 0.000000
+number column da301_lpg_benzene 0.002455 0.002455
+number column da301_lpg_toluene 0.000000 0.000000
+number column da301_lpg_ethylbenzene 0.000000 0.000000
+number column da301_lpg_p-xylene 0.000000 0.000000
+number column da301_lpg_m-xylene 0.000000 0.000000
+number column da301_lpg_o-xylene 0.000000 0.000000
+number column da301_lpg_1,2,4-trimethylbenzene 0.000000 0.000000
+number column da301_lpg_1,2,4,5-tetramethylbenzene 0.000000 0.000000
+number column da301_lpg_n-hexane 0.003443 0.003443
+number column da301_lpg_2-methylpentane 0.046672 0.046672
+number column da301_lpg_n-heptane 0.000000 0.000000
+number column da301_lpg_2-methylhexane 0.000004 0.000004
+number column da301_lpg_n-octane 0.000000 0.000000
+number column da301_lpg_2-methylheptane 0.000000 0.000000
+number column da301_bottoms_hydrogen 0.000000 0.000000
+number column da301_bottoms_methane 0.000000 0.000000
+number column da301_bottoms_ethane 0.000000 0.000000
+number column da301_bottoms_propane 0.000000 0.000000
+number column da301_bottoms_isobutane 0.000024 0.000024
+number column da301_bottoms_n-butane 0.000178 0.000178
+number column da301_bottoms_isopentane 0.069157 0.069157
+number column da301_bottoms_n-pentane 0.178098 0.178098
+number column da301_bottoms_cyclopentane 0.233817 0.233817
+number column da301_bottoms_methylcyclohexane 1.713574 1.713574
+number column da301_bottoms_benzene 7.894840 7.894840
+number column da301_bottoms_toluene 20.642590 20.642590
+number column da301_bottoms_ethylbenzene 3.387298 3.387298
+number column da301_bottoms_p-xylene 5.090909 5.090909
+number column da301_bottoms_m-xylene 11.058531 11.058531
+number column da301_bottoms_o-xylene 6.276463 6.276463
+number column da301_bottoms_1,2,4-trimethylbenzene 20.542964 20.542964
+number column da301_bottoms_1,2,4,5-tetramethylbenzene 8.717310 8.717310
+number column da301_bottoms_n-hexane 3.595658 3.595658
+number column da301_bottoms_2-methylpentane 3.584891 3.584891
+number column da301_bottoms_n-heptane 2.924035 2.924035
+number column da301_bottoms_2-methylhexane 2.924034 2.924034
+number column da301_bottoms_n-octane 0.582814 0.582814
+number column da301_bottoms_2-methylheptane 0.582814 0.582814
+number column da301_condenser_duty 8.749856 8.749856
+number column da301_reboiler_duty 13.082162 13.082162
+number line da301_condenser 25.829906 25.829906
+number line da301_stage_1 75.377739 75.377739
+number line da301_stage_2 81.301146 81.301146
+number line da301_stage_3 87.224553 87.224553
+number line da301_stage_4 93.147961 93.147961
+number line da301_stage_5 99.071368 99.071368
+number line da301_stage_6 104.994775 104.994775
+number line da301_stage_7 110.918182 110.918182
+number line da301_stage_8 116.841590 116.841590
+number line da301_stage_9 122.764997 122.764997
+number line da301_stage_10 128.688404 128.688404
+number line da301_stage_11 134.611811 134.611811
+number line da301_stage_12 140.535219 140.535219
+number line da301_stage_13 146.458626 146.458626
+number line da301_stage_14 152.382033 152.382033
+number line da301_stage_15 158.305440 158.305440
+number line da301_stage_16 164.228848 164.228848
+number line da301_stage_17 170.152255 170.152255
+number line da301_stage_18 176.075662 176.075662
+number line da301_stage_19 181.999069 181.999069
+number line da301_stage_20 187.922477 187.922477
+number line da301_stage_21 193.845884 193.845884
+number line da301_stage_22 199.769291 199.769291
+number line da301_stage_23 205.692698 205.692698
+number line da301_stage_24 211.616106 211.616106
+number line da301_stage_25 217.539513 217.539513
+number line da301_stage_26 223.462920 223.462920
+number line da301_stage_27 229.386327 229.386327
+number line da301_reboiler 235.309735 235.309735
+number column da302_condenser 95.453879 95.453879
+number column da302_stage_1 107.583647 107.583647
+number column da302_stage_2 112.055711 112.055711
+number column da302_stage_3 113.895259 113.895259
+number column da302_stage_4 114.889038 114.889038
+number column da302_stage_5 115.627635 115.627635
+number column da302_stage_6 116.312687 116.312687
+number column da302_stage_7 117.026128 117.026128
+number column da302_stage_8 117.812347 117.812347
+number column da302_stage_9 118.702652 118.702652
+number column da302_stage_10 119.720188 119.720188
+number column da302_stage_11 120.877067 120.877067
+number column da302_stage_12 122.169100 122.169100
+number column da302_stage_13 123.573424 123.573424
+number column da302_stage_14 125.055058 125.055058
+number column da302_stage_15 126.588042 126.588042
+number column da302_stage_16 128.197827 128.197827
+number column da302_stage_17 130.043225 130.043225
+number column da302_stage_18 132.588907 132.588907
+number column da302_stage_19 136.909134 136.909134
+number column da302_stage_20 142.181004 142.181004
+number column da302_stage_21 145.367480 145.367480
+number column da302_stage_22 147.621319 147.621319
+number column da302_stage_23 149.581405 149.581405
+number column da302_stage_24 151.571725 151.571725
+number column da302_stage_25 153.735447 153.735447
+number column da302_stage_26 156.091098 156.091098
+number column da302_stage_27 158.562237 158.562237
+number column da302_stage_28 161.015868 161.015868
+number column da302_stage_29 163.314480 163.314480
+number column da302_stage_30 165.362795 165.362795
+number column da302_stage_31 167.130970 167.130970
+number column da302_stage_32 168.655632 168.655632
+number column da302_stage_33 170.037675 170.037675
+number column da302_stage_34 171.463181 171.463181
+number column da302_stage_35 173.283773 173.283773
+number column da302_stage_36 176.218363 176.218363
+number column da302_reboiler 181.343579 181.343579
+number column da302_overhead_isopentane 0.222629 0.222629
+number column da302_overhead_n-pentane 0.222629 0.222629
+number column da302_overhead_cyclopentane 0.601098 0.601098
+number column da302_overhead_methylcyclohexane 3.828527 3.828527
+number column da302_overhead_benzene 17.643334 17.643334
+number column da302_overhead_toluene 45.780223 45.780223
+number column da302_overhead_ethylbenzene 0.044972 0.044972
+number column da302_overhead_p-xylene 0.020991 0.020991
+number column da302_overhead_m-xylene 0.030983 0.030983
+number column da302_overhead_o-xylene 0.001568 0.001568
+number column da302_overhead_1,2,4-trimethylbenzene 0.000000 0.000000
+number column da302_overhead_1,2,4,5-tetramethylbenzene 0.000000 0.000000
+number column da302_overhead_n-hexane 8.036901 8.036901
+number column da302_overhead_2-methylpentane 8.036901 8.036901
+number column da302_overhead_n-heptane 6.534143 6.534143
+number column da302_overhead_2-methylhexane 6.534156 6.534156
+number column da302_overhead_n-octane 1.162107 1.162107
+number column da302_overhead_2-methylheptane 1.298840 1.298840
+number column da302_bottoms_isopentane 0.000000 0.000000
+number column da302_bottoms_n-pentane 0.000000 0.000000
+number column da302_bottoms_cyclopentane 0.000000 0.000000
+number column da302_bottoms_methylcyclohexane 0.000558 0.000558
+number column da302_bottoms_benzene 0.000000 0.000000
+number column da302_bottoms_toluene 0.282245 0.282245
+number column da302_bottoms_ethylbenzene 6.094430 6.094430
+number column da302_bottoms_p-xylene 9.197314 9.197314
+number column da302_bottoms_m-xylene 19.990345 19.990345
+number column da302_bottoms_o-xylene 11.358844 11.358844
+number column da302_bottoms_1,2,4-trimethylbenzene 37.181835 37.181835
+number column da302_bottoms_1,2,4,5-tetramethylbenzene 15.777937 15.777937
+number column da302_bottoms_n-hexane 0.000000 0.000000
+number column da302_bottoms_2-methylpentane 0.000000 0.000000
+number column da302_bottoms_n-heptane 0.000011 0.000011
+number column da302_bottoms_2-methylhexane 0.000000 0.000000
+number column da302_bottoms_n-octane 0.113614 0.113614
+number column da302_bottoms_2-methylheptane 0.002866 0.002866
+number column da302_condenser_duty 14.062134 14.062134
+number column da302_reboiler_duty 15.495398 15.495398
+number line da302_condenser 95.435476 95.435476
+number line da302_stage_1 107.506859 107.506859
+number line da302_stage_2 109.561196 109.561196
+number line da302_stage_3 111.615532 111.615532
+number line da302_stage_4 113.669869 113.669869
+number line da302_stage_5 115.724205 115.724205
+number line da302_stage_6 117.778541 117.778541
+number line da302_stage_7 119.832878 119.832878
+number line da302_stage_8 121.887214 121.887214
+number line da302_stage_9 123.941551 123.941551
+number line da302_stage_10 125.995887 125.995887
+number line da302_stage_11 128.050223 128.050223
+number line da302_stage_12 130.104560 130.104560
+number line da302_stage_13 132.158896 132.158896
+number line da302_stage_14 134.213233 134.213233
+number line da302_stage_15 136.267569 136.267569
+number line da302_stage_16 138.321906 138.321906
+number line da302_stage_17 140.376242 140.376242
+number line da302_stage_18 142.430578 142.430578
+number line da302_stage_19 144.484915 144.484915
+number line da302_stage_20 146.539251 146.539251
+number line da302_stage_21 148.593588 148.593588
+number line da302_stage_22 150.647924 150.647924
+number line da302_stage_23 152.702261 152.702261
+number line da302_stage_24 154.756597 154.756597
+number line da302_stage_25 156.810933 156.810933
+number line da302_stage_26 158.865270 158.865270
+number line da302_stage_27 160.919606 160.919606
+number line da302_stage_28 162.973943 162.973943
+number line da302_stage_29 165.028279 165.028279
+number line da302_stage_30 167.082615 167.082615
+number line da302_stage_31 169.136952 169.136952
+number line da302_stage_32 171.191288 171.191288
+number line da302_stage_33 173.245625 173.245625
+number line da302_stage_34 175.299961 175.299961
+number line da302_stage_35 177.354298 177.354298
+number line da302_stage_36 179.408634 179.408634
+number line da302_reboiler 181.462970 181.462970
+verdict most_apart 5.0e-7
+ok
+test nothing_is_lost ... ok
+test the_condenser_leaves_the_plants_vapor ... ok
+test the_first_solver_found_the_same ... verdict first-solver reformer/pashikanti-da301: 4.7e-9 K and 5.0e-11 in shares, allowed [1e-6, 1e-8]
+verdict first-solver reformer/pashikanti-da302: 5.0e-9 K and 5.0e-11 in shares, allowed [1e-6, 1e-8]
+ok
+test the_forecast_fails_in_both_columns ... number column da301_mark_1_temperature 25.826912 25.826912
+number column da301_mark_2_temperature 67.386547 67.386547
+number column da301_mark_3_temperature 111.449174 111.449174
+number column da301_mark_4_temperature 225.401219 225.401219
+verdict da301_column_temperatures_k 15.9584
+number line da301_mark_1_temperature 25.829906 25.829906
+number line da301_mark_2_temperature 62.594398 62.594398
+number line da301_mark_3_temperature 105.350179 105.350179
+number line da301_mark_4_temperature 231.003417 231.003417
+verdict da301_line_temperatures_k 19.3897
+verdict da301_author_temperatures_k 17.4981
+number column da302_mark_1_temperature 104.308610 104.308610
+number column da302_mark_2_temperature 113.940973 113.940973
+number column da302_mark_3_temperature 177.386912 177.386912
+verdict da302_column_temperatures_k 2.8957
+number line da302_mark_1_temperature 104.247586 104.247586
+number line da302_mark_2_temperature 111.710032 111.710032
+number line da302_mark_3_temperature 179.877023 179.877023
+verdict da302_line_temperatures_k 4.5767
+verdict da302_author_temperatures_k 1.3078
+ok
+test the_marks_and_the_products_disagree ... verdict da301_vapor_at_the_mark_t_h 6.7226
+verdict da301_stage_1_miss_k -10.9428
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s
+
+
+running 6 tests
+test forl_gives_the_posted_forecast ... number column overhead_temperature 49.295993 49.295993
+number column lowest_tray_temperature 99.798076 99.798076
+number column reboiler_return_temperature 108.036042 108.036042
+number column bottoms 703.000000 703.000000
+number column top_product_propane 2.558238 2.558238
+number column top_product_isobutane 25.798754 25.798754
+number column top_product_n-butane 70.268568 70.268568
+number column top_product_isopentane 1.196565 1.196565
+number column top_product_n-pentane 0.177835 0.177835
+number column top_product_n-hexane 0.000037 0.000037
+number column top_product_n-heptane 0.000000 0.000000
+number column top_product_n-octane 0.000000 0.000000
+number column top_product_n-nonane 0.000000 0.000000
+number column top_product_benzene 0.000004 0.000004
+number column top_product_toluene 0.000000 0.000000
+number column top_product_m-xylene 0.000000 0.000000
+number column bottoms_propane 0.000000 0.000000
+number column bottoms_isobutane 0.020811 0.020811
+number column bottoms_n-butane 1.001273 1.001273
+number column bottoms_isopentane 26.575795 26.575795
+number column bottoms_n-pentane 34.333804 34.333804
+number column bottoms_n-hexane 20.124320 20.124320
+number column bottoms_n-heptane 10.754616 10.754616
+number column bottoms_n-octane 3.152723 3.152723
+number column bottoms_n-nonane 0.530365 0.530365
+number column bottoms_benzene 2.298240 2.298240
+number column bottoms_toluene 1.090194 1.090194
+number column bottoms_m-xylene 0.117859 0.117859
+number column feed_after_valve_temperature 70.257855 70.257855
+number sharp_cut overhead_temperature 49.430783 49.430783
+number sharp_cut lowest_tray_temperature 106.743007 106.743007
+number sharp_cut reboiler_return_temperature 108.789872 108.789872
+number sharp_cut bottoms 703.000000 703.000000
+number sharp_cut top_product_propane 2.555629 2.555629
+number sharp_cut top_product_isobutane 25.783123 25.783123
+number sharp_cut top_product_n-butane 70.710782 70.710782
+number sharp_cut top_product_isopentane 0.950466 0.950466
+number sharp_cut top_product_n-pentane 0.000000 0.000000
+number sharp_cut top_product_n-hexane 0.000000 0.000000
+number sharp_cut top_product_n-heptane 0.000000 0.000000
+number sharp_cut top_product_n-octane 0.000000 0.000000
+number sharp_cut top_product_n-nonane 0.000000 0.000000
+number sharp_cut top_product_benzene 0.000000 0.000000
+number sharp_cut top_product_toluene 0.000000 0.000000
+number sharp_cut top_product_m-xylene 0.000000 0.000000
+number sharp_cut bottoms_propane 0.000000 0.000000
+number sharp_cut bottoms_isobutane 0.000000 0.000000
+number sharp_cut bottoms_n-butane 0.000000 0.000000
+number sharp_cut bottoms_isopentane 27.106797 27.106797
+number sharp_cut bottoms_n-pentane 34.749008 34.749008
+number sharp_cut bottoms_n-hexane 20.164462 20.164462
+number sharp_cut bottoms_n-heptane 10.776030 10.776030
+number sharp_cut bottoms_n-octane 3.159001 3.159001
+number sharp_cut bottoms_n-nonane 0.531421 0.531421
+number sharp_cut bottoms_benzene 2.302823 2.302823
+number sharp_cut bottoms_toluene 1.092365 1.092365
+number sharp_cut bottoms_m-xylene 0.118093 0.118093
+number fenske overhead_temperature 49.437223 49.437223
+number fenske lowest_tray_temperature 106.737165 106.737165
+number fenske reboiler_return_temperature 108.783592 108.783592
+number fenske bottoms 703.000000 703.000000
+number fenske top_product_propane 2.555633 2.555633
+number fenske top_product_isobutane 25.783157 25.783157
+number fenske top_product_n-butane 70.710166 70.710166
+number fenske top_product_isopentane 0.927779 0.927779
+number fenske top_product_n-pentane 0.023265 0.023265
+number fenske top_product_n-hexane 0.000000 0.000000
+number fenske top_product_n-heptane 0.000000 0.000000
+number fenske top_product_n-octane 0.000000 0.000000
+number fenske top_product_n-nonane 0.000000 0.000000
+number fenske top_product_benzene 0.000000 0.000000
+number fenske top_product_toluene 0.000000 0.000000
+number fenske top_product_m-xylene 0.000000 0.000000
+number fenske bottoms_propane 0.000000 0.000000
+number fenske bottoms_isobutane 0.000003 0.000003
+number fenske bottoms_n-butane 0.001394 0.001394
+number fenske bottoms_isopentane 27.151017 27.151017
+number fenske bottoms_n-pentane 34.703493 34.703493
+number fenske bottoms_n-hexane 20.164408 20.164408
+number fenske bottoms_n-heptane 10.776001 10.776001
+number fenske bottoms_n-octane 3.158992 3.158992
+number fenske bottoms_n-nonane 0.531419 0.531419
+number fenske bottoms_benzene 2.302817 2.302817
+number fenske bottoms_toluene 1.092362 1.092362
+number fenske bottoms_m-xylene 0.118093 0.118093
+verdict most_apart 4.9e-7
+ok
+test nothing_is_lost ... ok
+test the_first_solver_found_the_same ... verdict first-solver debutanizer/test-run-2001: 4.9e-9 K and 5.0e-11 in shares, allowed [1e-6, 1e-8]
+ok
+test the_forecast_fails_by_a_third_of_a_kelvin ... verdict column_temperatures_k 2.2891
+verdict column_top_product_mol_in_100 0.1594
+verdict column_bottoms_mol_in_100 0.3984
+verdict sharp_cut_temperatures_k 6.2096
+verdict sharp_cut_top_product_mol_in_100 0.2858
+verdict sharp_cut_bottoms_mol_in_100 0.6535
+verdict fenske_temperatures_k 6.2061
+verdict fenske_top_product_mol_in_100 0.2852
+verdict fenske_bottoms_mol_in_100 0.6522
+verdict feed_after_valve_miss_k 0.9579
+verdict counts_held 3
+verdict efficiency_0.64_temperatures_k 1.9931
+verdict efficiency_0.64_bottoms_mol_in_100 0.8678
+ok
+test the_lowest_tray_cannot_be_that_cold ... verdict lowest_tray_with_2.8_vapor_c 100.3304
+verdict lowest_tray_with_5.6_vapor_c 99.2175
+verdict lowest_tray_with_1000000.0_vapor_c 97.7435
+ok
+test the_thermometer_of_tray_3 ... verdict tray_3_temperature_c 97.1350
+verdict tray_3_column_temperatures_k 0.9278
+verdict tray_3_sharp_cut_temperatures_k 5.0295
+verdict tray_3_fenske_temperatures_k 5.0263
+verdict tray_3_authors_temperatures_k 0.9110
+ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
