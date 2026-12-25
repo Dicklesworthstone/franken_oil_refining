@@ -538,13 +538,14 @@ The kernel runs the column until its products are the ones that were asked for w
 
 `src/staged.rs` solves a column row by row: `Column` has feeds on any rows, a condenser and a reboiler or neither, side coolers, and for each row how far its vapor comes towards equilibrium. Every row closes the balance of each substance and of heat. `crate::light_column` runs on it, and so does everything built from that.
 
-- **What is asked for.** A column with a reboiler is told what its products shall be (`Limit`): what the condenser lets run down, by weight, or how much of some substances the bottoms, the vapor or the drawn liquid may hold. The reboiler's heat follows. A feed's amount or the reflux may be left open too (`Open`), each with a limit of its own.
+- **What is asked for.** A column with a reboiler is told what its products shall be (`Limit`): what the condenser lets run down, by weight, how much of some substances the bottoms, the vapor or the drawn liquid may hold, or how warm the last row is. The reboiler's heat follows. A feed's amount or the reflux may be left open too (`Open`), each with a limit of its own.
 - **How it is solved.** Unknown are each row's temperature and vapor. Near a state the equation of state is as good as straight lines (`Hydrocarbons::stage`). With them Newton's method finds all rows at once, and then the equation is asked again, until nothing moves. So the end is the equation's own.
 - **A solution whose flows run backwards is refused.** The balances close with negative flows as well.
 
 `src/gas_plant.rs` joins a drum, an absorber, a desorber and a stabilizer into `Plant`, and `reabsorb` is a second absorber behind them. The caller gives feeds, pressures, stages and what each product may still hold. The plant finds the gasoline that goes round, the reflux and the heat of both reboilers. It repeats itself until no flow of a substance moves by more than 1 part in 10^10 of what comes in of that substance, with Anderson's mixing (`src/mixing.rs`; Journal of the ACM 12, 547, 1965) near the end.
 
 - **It failed at its plant.** Told the feeds and limits of a refinery in China, it missed eight temperatures by 24.0 K where 5 were allowed, and a rival without a column missed them by 14.2. The four products came within 1.50 t/h of 153.7 (3.07 allowed). `docs/twin.md` has the table, and what the paper prints twice and differently.
+- **A second plant (RC-33.69).** At ENAP's refinery at Bío Bío the same columns hold on the design (seven temperatures 2.2 K off, 5 allowed; two recycles 8.1 in 100, 10 allowed) and on four temperatures of a measured day (4.0 K). They fail on that day's fuel gas: 15.5 in 100 too much, 5 allowed, and 1.70 mol% off in its C3 and C4, 1.0 allowed. Its loop has no debutanizer and other recycles than `Plant`, so it stands in `tests/gas_plant_bio_bio.rs` and not in the library. The test uses `Mixing`, which is public for that.
 - **Not covered:** water, the compressor, amine units, side draws, trays that flood or weep, stages short of equilibrium in the gas plant, and heat lost through the shell.
 
 | Refusal | Code | When |
@@ -553,12 +554,14 @@ The kernel runs the column until its products are the ones that were asked for w
 | `NothingLeft` | 106 | A drum that leaves no gas or no liquid, or a condenser of a given temperature that leaves vapor |
 | `DryStage` | 106 | A row without liquid or vapor, one where the equation of state knows one phase only, or one through which something would have to run backwards |
 | `NotSettled` | 107 | A column or the plant still changes at the end of its turns. A limit that no amount of gasoline can meet ends here |
-| `Gas(OutsideDomain)` | 106 | A temperature, pressure or efficiency outside its range, or more than 64 substances |
+| `Gas(OutsideDomain)` | 106 | A temperature, pressure or efficiency outside its range, or more than 64 substances. A reboiler, side cooler or condenser outside 230 to 620 K is refused before anything is calculated |
 
 `tests/gas_plant.rs` calculates the stamped forecast again, holds its failure fast, and compares every variant with `scripts/plant/gas_plant_reference.py`, which shares no code with FORL (`scripts/plant/staged_reference.py` is its column).
 
     cargo test --locked -p forl-flowsheet --test gas_plant -- --nocapture
     scripts/e2e/rc_33_gas_plant.sh OUT
+    cargo test --locked -p forl-flowsheet --test gas_plant_bio_bio -- --nocapture
+    scripts/e2e/rc_33_bio_bio.sh OUT
 
 ## The gas plant as a unit of a network (RC-33.68)
 

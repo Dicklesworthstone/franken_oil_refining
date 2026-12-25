@@ -22,7 +22,7 @@ pub mod heaters;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;
 pub mod light_column;
-mod mixing;
+pub mod mixing;
 pub mod oils;
 mod rate;
 mod rate_envelopes;

@@ -1,0 +1,166 @@
+case	stream	substance	boils_k	gravity	flow
+design	fresh	nitrogen	-	-	35.6267080
+design	fresh	carbon monoxide	-	-	2.4579160
+design	fresh	carbon dioxide	-	-	16.2626780
+design	fresh	hydrogen	-	-	65.7649180
+design	fresh	hydrogen sulfide	-	-	41.6914040
+design	fresh	methane	-	-	133.8025500
+design	fresh	ethylene	-	-	45.0544580
+design	fresh	ethane	-	-	104.5241310
+design	fresh	propylene	-	-	122.8083600
+design	fresh	propane	-	-	168.9422830
+design	fresh	isobutene	-	-	35.4934860
+design	fresh	1-butene	-	-	26.4276600
+design	fresh	trans-2-butene	-	-	32.0367960
+design	fresh	cis-2-butene	-	-	22.7601480
+design	fresh	isobutane	-	-	113.1441500
+design	fresh	n-butane	-	-	108.0190810
+design	fresh	1-pentene	-	-	59.6510040
+design	fresh	isopentane	-	-	52.4355050
+design	fresh	n-pentane	-	-	18.7689220
+design	fresh	n-hexane	-	-	73.5613140
+design	wash	nitrogen	-	-	0.0630920
+design	wash	carbon dioxide	-	-	0.1261840
+design	wash	hydrogen sulfide	-	-	0.8832880
+design	wash	methane	-	-	0.3785520
+design	wash	ethylene	-	-	0.6940120
+design	wash	ethane	-	-	1.0094720
+design	wash	propylene	-	-	7.7603160
+design	wash	propane	-	-	3.6593360
+design	wash	isobutene	-	-	6.4984760
+design	wash	1-butene	-	-	5.6151880
+design	wash	trans-2-butene	-	-	8.7066960
+design	wash	cis-2-butene	-	-	7.1293960
+design	wash	isobutane	-	-	9.2114320
+design	wash	n-butane	-	-	5.4259120
+design	wash	1-pentene	-	-	85.3003840
+design	wash	isopentane	-	-	55.1424080
+design	wash	n-pentane	-	-	18.0443120
+design	wash	gasoline 75	347.996945	0.69704568	73.5770602
+design	wash	gasoline 87	359.885540	0.70489467	61.9091545
+design	wash	gasoline 99	371.774135	0.71257265	63.8862777
+design	wash	gasoline 111	383.662729	0.72008865	54.0426572
+design	wash	gasoline 122	395.551324	0.72745094	42.8696149
+design	wash	gasoline 134	407.439919	0.73466715	38.8952661
+design	wash	gasoline 146	419.328513	0.74174431	34.6468458
+design	wash	gasoline 158	431.217108	0.74868895	25.4517496
+design	wash	gasoline 170	443.105703	0.75550708	19.4881820
+design	oil	nitrogen	-	-	0.0132850
+design	oil	carbon monoxide	-	-	0.0132850
+design	oil	hydrogen sulfide	-	-	0.0265700
+design	oil	methane	-	-	0.0265700
+design	oil	ethylene	-	-	0.0265700
+design	oil	ethane	-	-	0.0265700
+design	oil	propylene	-	-	0.1461350
+design	oil	propane	-	-	0.0664250
+design	oil	isobutene	-	-	0.0929950
+design	oil	1-butene	-	-	0.0797100
+design	oil	trans-2-butene	-	-	0.1062800
+design	oil	cis-2-butene	-	-	0.0797100
+design	oil	isobutane	-	-	0.1328500
+design	oil	n-butane	-	-	0.0531400
+design	oil	1-pentene	-	-	0.3586950
+design	oil	isopentane	-	-	0.1992750
+design	oil	n-pentane	-	-	0.0531400
+design	oil	cycle oil 184	457.578571	0.89391570	3.9168522
+design	oil	cycle oil 196	469.435714	0.90157124	3.7683046
+design	oil	cycle oil 208	481.292857	0.90909892	6.8044410
+design	oil	cycle oil 220	493.150000	0.91650397	13.0381297
+design	oil	cycle oil 232	505.007143	0.92379125	15.4927947
+design	oil	cycle oil 244	516.864286	0.93096534	15.8189268
+design	oil	cycle oil 256	528.721429	0.93803053	17.6138859
+design	oil	cycle oil 267	540.578571	0.94499087	15.1390151
+design	oil	cycle oil 279	552.435714	0.95185016	11.3644413
+design	oil	cycle oil 291	564.292857	0.95861199	8.7966154
+design	oil	cycle oil 303	576.150000	0.96527975	6.8450031
+design	oil	cycle oil 315	588.007143	0.97185664	4.0254240
+design	oil	cycle oil 327	599.864286	0.97834570	2.8542493
+design	oil	cycle oil 339	611.721429	0.98474980	5.5651568
+day	fresh	nitrogen	-	-	60.3738400
+day	fresh	carbon monoxide	-	-	5.0491000
+day	fresh	carbon dioxide	-	-	10.6392000
+day	fresh	hydrogen	-	-	54.1580100
+day	fresh	hydrogen sulfide	-	-	11.3806000
+day	fresh	methane	-	-	99.7281000
+day	fresh	ethylene	-	-	40.0141000
+day	fresh	ethane	-	-	52.2733400
+day	fresh	propylene	-	-	231.8763500
+day	fresh	propane	-	-	106.1233500
+day	fresh	isobutene	-	-	59.0169400
+day	fresh	1-butene	-	-	27.8903100
+day	fresh	trans-2-butene	-	-	47.0830400
+day	fresh	cis-2-butene	-	-	33.3428000
+day	fresh	isobutane	-	-	111.6296600
+day	fresh	n-butane	-	-	112.3560500
+day	fresh	isopentane	-	-	52.0414600
+day	fresh	n-pentane	-	-	13.2610000
+day	fresh	n-hexane	-	-	41.7214500
+day	wash	nitrogen	-	-	0.0100080
+day	wash	carbon dioxide	-	-	0.0200160
+day	wash	hydrogen sulfide	-	-	0.1401121
+day	wash	methane	-	-	0.0600480
+day	wash	ethylene	-	-	0.1100881
+day	wash	ethane	-	-	0.1601281
+day	wash	propylene	-	-	1.2309848
+day	wash	propane	-	-	0.5804644
+day	wash	isobutene	-	-	1.0308247
+day	wash	1-butene	-	-	0.8907126
+day	wash	trans-2-butene	-	-	1.3811049
+day	wash	cis-2-butene	-	-	1.1309047
+day	wash	isobutane	-	-	1.4611689
+day	wash	n-butane	-	-	0.8606886
+day	wash	gasoline 34	307.251194	0.66870405	7.5441052
+day	wash	gasoline 46	319.581525	0.67753227	10.3136533
+day	wash	gasoline 59	331.911856	0.68613623	9.7429882
+day	wash	gasoline 71	344.242187	0.69452965	11.9357809
+day	wash	gasoline 83	356.572518	0.70272497	8.9248628
+day	wash	gasoline 96	368.902849	0.71073346	9.8512908
+day	wash	gasoline 108	381.233180	0.71856544	8.2850242
+day	wash	gasoline 120	393.563511	0.72623031	6.4987337
+day	wash	gasoline 133	405.893842	0.73373671	5.8587779
+day	wash	gasoline 145	418.224173	0.74109259	5.2525389
+day	wash	gasoline 157	430.554504	0.74830527	3.8322376
+day	wash	gasoline 170	442.884835	0.75538153	2.8927529
+day	oil	nitrogen	-	-	0.0100231
+day	oil	carbon monoxide	-	-	0.0100231
+day	oil	hydrogen sulfide	-	-	0.0200461
+day	oil	methane	-	-	0.0200461
+day	oil	ethylene	-	-	0.0200461
+day	oil	ethane	-	-	0.0200461
+day	oil	propylene	-	-	0.1102536
+day	oil	propane	-	-	0.0501153
+day	oil	isobutene	-	-	0.0701614
+day	oil	1-butene	-	-	0.0601383
+day	oil	trans-2-butene	-	-	0.0801844
+day	oil	cis-2-butene	-	-	0.0601383
+day	oil	isobutane	-	-	0.1002305
+day	oil	n-butane	-	-	0.0400922
+day	oil	1-pentene	-	-	0.2706224
+day	oil	isopentane	-	-	0.1503458
+day	oil	n-pentane	-	-	0.0400922
+day	oil	cycle oil 184	457.578571	0.89391570	2.9551236
+day	oil	cycle oil 196	469.435714	0.90157124	2.8430498
+day	oil	cycle oil 208	481.292857	0.90909892	5.1337051
+day	oil	cycle oil 220	493.150000	0.91650397	9.8367983
+day	oil	cycle oil 232	505.007143	0.92379125	11.6887544
+day	oil	cycle oil 244	516.864286	0.93096534	11.9348093
+day	oil	cycle oil 256	528.721429	0.93803053	13.2890412
+day	oil	cycle oil 267	540.578571	0.94499087	11.4218405
+day	oil	cycle oil 279	552.435714	0.95185016	8.5740608
+day	oil	cycle oil 291	564.292857	0.95861199	6.6367288
+day	oil	cycle oil 303	576.150000	0.96527975	5.1643078
+day	oil	cycle oil 315	588.007143	0.97185664	3.0370372
+day	oil	cycle oil 327	599.864286	0.97834570	2.1534281
+day	oil	cycle oil 339	611.721429	0.98474980	4.1987099
+design	absorber bottoms	C2	-	-	76.0180680
+design	absorber bottoms	C3	-	-	195.2739260
+design	absorber bottoms	C4	-	-	113.2226780
+design	absorber bottoms	hydrogen sulfide	-	-	36.5007390
+design	stripper gas	C2	-	-	170.2825980
+design	stripper gas	C3	-	-	187.9820100
+design	stripper gas	C4	-	-	82.3200840
+design	stripper gas	hydrogen sulfide	-	-	71.6885580
+day	copy of the design	propylene	-	-	24.8196699
+day	copy of the design	propane	-	-	3.9274398
+day	copy of the design	C4 and heavier	-	-	8.3441555
+day	copy of the design	all	-	-	361.1262083

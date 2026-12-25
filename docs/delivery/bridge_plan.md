@@ -587,7 +587,9 @@ are estimates, not measurements.
   the four products (1.50 t/h where 3.07 were allowed; a sharp cut 1.92): level 1. The paper prints the foot of one tower as 56 °C in one table and as 120 in another, where FORL has 119.5. One solver now runs every such column, and the older one is gone.
   RC-33.68 puts that gas plant behind FORL's own cracker and coker, whose gases until then left as they came. The refinery now sells 21.8 t/h of dry gas, 50.6 of LPG and 97.5 of gasoline, and the day file holds
   every stage of the four towers. Nothing in it was held against a real plant, so it stays at level 1.
-  Next: that dry gas in FORL's own heaters, and ENAP's refinery at Bío Bío as a second judge: a thesis shows what its gas plant takes in and loses on an operating day.
+  RC-33.69 holds the same columns against ENAP's gas plant at Bío Bío in Chile, by a forecast stamped before the answers were opened. The design holds (seven temperatures 2.2 K off, two recycles 8.1 in 100), and so do the four temperatures of a measured day (4.0 K).
+  That day's fuel gas fails: 15.5 in 100 too much where 5 were allowed, its C3 and C4 1.7 mol% off where 1.0 was. The plant's own measurements lose 17% of the nitrogen that day, which could account for much of the flow but not for the contents. Level 1 stays.
+  Next: that dry gas in FORL's own heaters, with a boiler house for the steam. The tray sizes in the same thesis are still unread and can judge the width of a gas plant's towers.
   RC-33.11, the outside check, found no wrong number and 24 places where a text said too much or left something out. The riser lost its level 3, because a copy of another
   point beats it. Someone who had seen neither code nor results computed three columns again from their equations. The numbers agree.
 - **What the first trial taught:** published kinetics do not carry over to another plant untouched. Two published sets missed one

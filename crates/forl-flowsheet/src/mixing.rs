@@ -21,8 +21,9 @@ fn less(a: &mut [f64], part: f64, b: &[f64]) {
     a.iter_mut().zip(b).for_each(|(a, b)| *a -= part * b);
 }
 
+/// The rounds of one calculation so far, as far as they are of use.
 #[derive(Default)]
-pub(crate) struct Mixing {
+pub struct Mixing {
     /// How far the last round moved, and where it ended.
     last: Option<[Vec<f64>; 2]>,
     /// By how much both changed from round to round, the newest first.

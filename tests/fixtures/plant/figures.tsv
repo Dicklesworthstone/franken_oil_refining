@@ -4479,3 +4479,93 @@ cracker/pashikanti	light_cycle_oil_d86_70	326.9	degC	measured	pashikanti-2011	20
 cracker/pashikanti	light_cycle_oil_d86_90	365.4	degC	measured	pashikanti-2011	206
 cracker/pashikanti	light_cycle_oil_d86_95	382.5	degC	measured	pashikanti-2011	206
 cracker/pashikanti	light_cycle_oil_d86_100	418.9	degC	measured	pashikanti-2011	206
+gas-plant/bio-bio-design	drum_pressure	14,53	kg/cm2	design	farina-udec	21
+gas-plant/bio-bio-design	drum_temperature	37,9	degC	design	farina-udec	29
+gas-plant/bio-bio-design	absorber_trays_upper	20	1	design	farina-udec	22
+gas-plant/bio-bio-design	absorber_trays_lower	14	1	design	farina-udec	22
+gas-plant/bio-bio-design	second_absorber_stages	4	1	design	farina-udec	22
+gas-plant/bio-bio-design	absorber_top_pressure	14,04	kg/cm2	design	farina-udec	22
+gas-plant/bio-bio-design	absorber_bottom_pressure	14,53	kg/cm2	design	farina-udec	22
+gas-plant/bio-bio-design	second_absorber_top_pressure	13,96	kg/cm2	design	farina-udec	22
+gas-plant/bio-bio-design	second_absorber_bottom_pressure	13,99	kg/cm2	design	farina-udec	22
+gas-plant/bio-bio-design	stripper_trays	36	1	design	farina-udec	24
+gas-plant/bio-bio-design	stripper_top_pressure	14,99	kg/cm2	design	farina-udec	24
+gas-plant/bio-bio-design	stripper_bottom_pressure	15,24	kg/cm2	design	farina-udec	24
+gas-plant/bio-bio-design	wash_flow	630,9	kmol/h	design	farina-udec	30
+gas-plant/bio-bio-design	wash_temperature	37,8	degC	design	farina-udec	30
+gas-plant/bio-bio-design	cooler_1_out_temperature	32,2	degC	design	farina-udec	30
+gas-plant/bio-bio-design	cooler_2_out_temperature	32,22	degC	design	farina-udec	30
+gas-plant/bio-bio-design	oil_flow	132,8	kmol/h	design	farina-udec	31
+gas-plant/bio-bio-design	oil_temperature	32,2	degC	design	farina-udec	31
+gas-plant/bio-bio-design	stripper_feed_temperature	55,7	degC	design	farina-udec	32
+gas-plant/bio-bio-design	reboiler_temperature	107	degC	design	farina-udec	32
+gas-plant/bio-bio-design	drum_gas_flow	895,4	kmol/h	design	farina-udec	29
+gas-plant/bio-bio-design	absorber_gas_flow	521,8	kmol/h	design	farina-udec	30
+gas-plant/bio-bio-design	fuel_gas_flow	459,8	kmol/h	design	farina-udec	31
+gas-plant/bio-bio-design	absorber_ratio	0,7	mol/mol	derived by the authors	farina-udec	41
+gas-plant/bio-bio-design	second_absorber_ratio	0,25	mol/mol	derived by the authors	farina-udec	42
+gas-plant/bio-bio-design	wash_molar_mass	85,99	g/mol	design	farina-udec	52
+gas-plant/bio-bio-design	oil_molar_mass	28,11	g/mol	design	farina-udec	53
+gas-plant/bio-bio-design	absorber_gas_temperature	47,7	degC	design	farina-udec	30
+gas-plant/bio-bio-design	absorber_bottoms_temperature	46,1	degC	design	farina-udec	30
+gas-plant/bio-bio-design	cooler_1_in_temperature	45,5	degC	design	farina-udec	30
+gas-plant/bio-bio-design	cooler_2_in_temperature	42,66	degC	design	farina-udec	30
+gas-plant/bio-bio-design	second_absorber_gas_temperature	41,0	degC	design	farina-udec	31
+gas-plant/bio-bio-design	second_absorber_oil_temperature	58,6	degC	design	farina-udec	31
+gas-plant/bio-bio-design	stripper_gas_temperature	58,45	degC	design	farina-udec	52
+gas-plant/bio-bio-design	simulated_absorber_gas_temperature	49,1	degC	simulated by the authors	farina-udec	30
+gas-plant/bio-bio-design	simulated_absorber_bottoms_temperature	47,6	degC	simulated by the authors	farina-udec	30
+gas-plant/bio-bio-design	simulated_cooler_1_in_temperature	48,4	degC	simulated by the authors	farina-udec	30
+gas-plant/bio-bio-design	simulated_cooler_2_in_temperature	45,5	degC	simulated by the authors	farina-udec	30
+gas-plant/bio-bio-design	simulated_second_absorber_gas_temperature	41,7	degC	simulated by the authors	farina-udec	31
+gas-plant/bio-bio-design	simulated_second_absorber_oil_temperature	59,9	degC	simulated by the authors	farina-udec	31
+gas-plant/bio-bio-design	simulated_stripper_gas_temperature	60,0	degC	simulated by the authors	farina-udec	32
+gas-plant/bio-bio-design	absorber_bottoms_flow	1005,53	kmol/h	design	farina-udec	52
+gas-plant/bio-bio-design	stripper_gas_flow	593,94	kmol/h	design	farina-udec	52
+gas-plant/bio-bio-design	stripper_bottoms_flow	1391	kmol/h	design	farina-udec	32
+gas-plant/bio-bio-design	cooler_1_heat	879.228	MJ/h	design	farina-udec	23
+gas-plant/bio-bio-design	cooler_2_heat	753624	kJ/h	design	farina-udec	23
+gas-plant/bio-bio-design	reboiler_heat	19.329.390	kJ/h	design	farina-udec	24
+gas-plant/bio-bio-design	preheater_heat	3.220.151	kJ/h	design	farina-udec	24
+gas-plant/bio-bio-design	fuel_gas_nitrogen	7.72	mol%	design	farina-udec	image 31
+gas-plant/bio-bio-day	reboiler_temperature	98,2	degC	measured	farina-udec	37
+gas-plant/bio-bio-day	absorber_ratio	0.949	mol/mol	derived by the authors	farina-udec	image 42
+gas-plant/bio-bio-day	second_absorber_ratio	0.025	mol/mol	derived by the authors	farina-udec	image 42
+gas-plant/bio-bio-day	second_absorber_ratio_in_the_text	0,05	mol/mol	derived by the authors	farina-udec	42
+gas-plant/bio-bio-day	gasoline_of_the_first_debutanizer	294,1	kmol/h	measured	farina-udec	37
+gas-plant/bio-bio-day	gasoline_of_the_second_debutanizer	397,8	kmol/h	measured	farina-udec	37
+gas-plant/bio-bio-day	c4_in_the_gasolines	12%	mol%	derived by the authors	farina-udec	37
+gas-plant/bio-bio-day	fuel_gas_flow	294,9	kmol/h	measured	farina-udec	35
+gas-plant/bio-bio-day	fuel_gas_propylene	3.70	mol%	measured, read off a chart	farina-udec	image 36
+gas-plant/bio-bio-day	fuel_gas_propane	0.90	mol%	measured, read off a chart	farina-udec	image 36
+gas-plant/bio-bio-day	fuel_gas_c4_and_heavier	5.90	mol%	measured, read off a chart	farina-udec	image 36
+gas-plant/bio-bio-day	fuel_gas_nitrogen	17.0	mol%	measured, read off a chart	farina-udec	image 36
+gas-plant/bio-bio-day	absorber_gas_temperature	43,2	degC	measured	farina-udec	35
+gas-plant/bio-bio-day	second_absorber_gas_temperature	46,8	degC	measured	farina-udec	35
+gas-plant/bio-bio-day	second_absorber_oil_temperature	43,2	degC	measured	farina-udec	35
+gas-plant/bio-bio-day	stripper_gas_temperature	55,2	degC	measured	farina-udec	37
+gas-plant/bio-bio-day	stripper_bottoms_flow	1306	kmol/h	measured	farina-udec	37
+gas-plant/bio-bio-day	simulated_fuel_gas_flow	294,7	kmol/h	simulated by the authors	farina-udec	35
+gas-plant/bio-bio-day	simulated_fuel_gas_propylene	3.67	mol%	simulated by the authors	farina-udec	image 36
+gas-plant/bio-bio-day	simulated_fuel_gas_propane	0.59	mol%	simulated by the authors	farina-udec	image 36
+gas-plant/bio-bio-day	simulated_fuel_gas_c4_and_heavier	6.40	mol%	simulated by the authors	farina-udec	image 36
+gas-plant/bio-bio-day	simulated_absorber_gas_temperature	44,9	degC	simulated by the authors	farina-udec	35
+gas-plant/bio-bio-day	simulated_second_absorber_gas_temperature	48,8	degC	simulated by the authors	farina-udec	35
+gas-plant/bio-bio-day	simulated_second_absorber_oil_temperature	42,9	degC	simulated by the authors	farina-udec	35
+gas-plant/bio-bio-day	simulated_stripper_gas_temperature	55,4	degC	simulated by the authors	farina-udec	37
+gas-plant/ideal-stages	primary_absorber_least	20	% of the trays	operating range	pashikanti-2011	56
+gas-plant/ideal-stages	primary_absorber_most	30	% of the trays	operating range	pashikanti-2011	56
+gas-plant/ideal-stages	primary_stripper_least	40	% of the trays	operating range	pashikanti-2011	56
+gas-plant/ideal-stages	primary_stripper_most	50	% of the trays	operating range	pashikanti-2011	56
+gas-plant/bio-bio-design	absorber_c3_recovered	88,6%	%	derived by the authors	farina-udec	41
+gas-plant/bio-bio-design	absorber_c4_recovered	89,2%	%	derived by the authors	farina-udec	41
+gas-plant/bio-bio-design	second_absorber_c3_recovered	18%	%	derived by the authors	farina-udec	42
+gas-plant/bio-bio-design	second_absorber_c4_recovered	43%	%	derived by the authors	farina-udec	42
+gas-plant/bio-bio-day	simulated_absorber_c3_recovered	87,8%	%	simulated by the authors	farina-udec	41
+gas-plant/bio-bio-day	simulated_absorber_c4_recovered	68,9%	%	simulated by the authors	farina-udec	41
+gas-plant/bio-bio-day	simulated_second_absorber_c3_recovered	7%	%	simulated by the authors	farina-udec	42
+gas-plant/bio-bio-day	simulated_second_absorber_c4_recovered	21%	%	simulated by the authors	farina-udec	42
+gas-plant/bio-bio-day	c3_of_the_first_depropanizer	121,1	kmol/h	measured	farina-udec	38
+gas-plant/bio-bio-day	c3_of_the_second_depropanizer	132,2	kmol/h	measured	farina-udec	38
+gas-plant/bio-bio-day	c4_of_the_first_depropanizer	171,0	kmol/h	measured	farina-udec	38
+gas-plant/bio-bio-day	c4_of_the_second_depropanizer	189,5	kmol/h	measured	farina-udec	38

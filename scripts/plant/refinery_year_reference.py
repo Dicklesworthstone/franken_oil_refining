@@ -38,8 +38,8 @@ def table(name):
 
 
 def number(printed):
-    """1450530594 of 1.450.530.594, 4779.7 of 4779,7, 95 of 95-175 and 24 of 24%."""
-    text = re.match(r"[\d.,]+", printed)[0]
+    """1450530594 of 1.450.530.594, 4779.7 of 4779,7, 95 of 95-175, 24 of 24% and -30.2 of -30,2."""
+    text = re.match(r"-?[\d.,]+", printed)[0]
     return float(text.replace(".", "") if text.count(".") > 1 else text.replace(",", "."))
 
 

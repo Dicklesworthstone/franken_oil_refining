@@ -3168,6 +3168,8 @@ comparison was written before the numbers were read, and most of the newer forec
   misses its temperatures by 24 K where 5 were allowed, and holds on its four products (1.5 t/h of 154, 3.1 allowed): level 1. One solver now runs every column of this kind. The four judged columns give the same numbers on it, and the older solver is gone.
 - **The refinery from crude has a gas plant (RC-33.68).** The gas of its cracker and its coker no longer leaves as it came: that plant parts it, with the cracked gasoline, into 21.8 t/h of dry gas, 50.6 of LPG and 97.5 of gasoline.
   The day file holds all 67 stages of its four towers. The towers are the Chinese plant's and the oils boil like an American one's, so it stays at level 1. A second calculation without FORL's code agrees, and no older number of the day moved.
+- **The gas plant's columns against a second plant (RC-33.69).** A stamped forecast for ENAP's refinery at Bío Bío in Chile holds on the design (seven temperatures within 2.2 K, two recycles within 8.1 in 100) and on four temperatures of a measured day (4.0 K, 5 allowed).
+  It fails on that day's fuel gas, 15.5 in 100 too much where 5 were allowed, so the gas plant stays at level 1. A column's reboiler can now be set by its temperature, and a row that runs dry on the way to a solution is refused with 106 instead of without a code.
 - **The same numbers in half the time (RC-33.61).** The columns for light hydrocarbons settle in far fewer rounds. No printed number of the refinery moved by more than 6 parts in 10^12.
 
 ## 60) The first forecasts are scored (RC-05, RC-06, `docs/forecast/round_1_results.md`)

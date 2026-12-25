@@ -7,7 +7,8 @@
 //!
 //! The caller says what each product may still hold, and the plant finds what it takes: how much gasoline goes round, the reflux, and the heat of both
 //! reboilers. It is the layout of Sun, Yu, Yin and others (Processes 11 (2023) 2140, Figure 2), on whose plant in China `tests/gas_plant.rs` tried it. **It
-//! failed there on the towers' temperatures** and held on the flows of the products.
+//! failed there on the towers' temperatures** and held on the flows of the products. `tests/gas_plant_bio_bio.rs` holds columns like these and [`reabsorb`]
+//! against a second plant, in Chile: they hold on its design and on a measured day's temperatures, and fail on that day's fuel gas (RC-33.69).
 //!
 //! Water, the compressor, the sulfur that amines take out, and trays that flood are not in here. Stages are ideal.
 

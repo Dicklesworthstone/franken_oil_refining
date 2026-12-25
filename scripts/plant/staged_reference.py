@@ -19,7 +19,8 @@ class Tower:
     is ("feed", its number) or ("reflux",), the latter in moles for each mole of liquid drawn.
 
     Limits: ("condensed kg", kg/s of all liquid that the condenser makes), ("in bottoms", [substances], their part of the last row's liquid in moles),
-    ("in vapor", [substances], part) of the vapor from row 0, ("in drawn", [substances], part) of the condenser's liquid."""
+    ("in vapor", [substances], part) of the vapor from row 0, ("in drawn", [substances], part) of the condenser's liquid, and for `close` alone
+    ("last at", K), the last row's temperature."""
 
     def __init__(self, mix, pascal, feeds, part=1.0, down=1.0, cold=None, close=None, chill=None, free=()):
         self.mix, self.p, self.n = mix, np.asarray(pascal, float), len(pascal)
@@ -123,7 +124,8 @@ class Tower:
                     sums[..., 0] = np.log((k[..., 0, :] * ls[..., 0, :]).sum(-1) / ls[..., 0, :].sum(-1))
                 heat[..., 0] = u[..., n] if self.dry else np.log((vs[..., 0, :] @ self.mix.kg_mol) / self.cold["leaves"])
             if self.close is not None:
-                heat[..., -1] = self.miss(self.close, ls, vs)
+                at = self.close[0] == "last at"
+                heat[..., -1] = (t[..., -1] - self.close[1]) / 100 if at else self.miss(self.close, ls, vs)
             more = [self.miss(limit, ls, vs)[..., None] for _, limit in self.free]
         return np.concatenate([sums, heat, *more], -1)
 

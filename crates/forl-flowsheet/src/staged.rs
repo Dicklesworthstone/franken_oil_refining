@@ -3,8 +3,8 @@
 //! Rows count from the top. Every row closes the balance of each substance and the balance of heat. A column may have a condenser as its first row and a
 //! reboiler as its last, or neither, as an absorber has it. It may be fed on any row, and a side cooler may take a row's liquid and hand it on colder.
 //!
-//! **What is asked for.** A caller names the heat of nothing. A column with a reboiler is told what its products shall be ([`Limit`]), and the reboiler's heat
-//! follows. A feed's amount or the reflux may be left open too ([`Open`]), each with a limit of its own.
+//! **What is asked for.** A caller names the heat of nothing. A column with a reboiler is told what its products or its last row shall be ([`Limit`]), and
+//! the reboiler's heat follows. A feed's amount or the reflux may be left open too ([`Open`]), each with a limit of its own.
 //!
 //! **How it is solved.** Unknown are each row's temperature and the vapor that leaves it, and what is left open. Near a state the equation of state is as good
 //! as straight lines: how much more of each substance goes into the vapor, and what heat it brings, a little warmer or colder ([`Stage`]). With these lines
@@ -36,7 +36,7 @@ const LONGEST: [f64; 2] = [20.0, 0.7];
 /// What a mole brings in heat, J, so that balances of heat and of moles weigh alike.
 /// numbers: solver
 const J_MOL: f64 = 1e4;
-/// The temperature of a condenser that is known counts by this many K.
+/// The temperature of a condenser or a reboiler that is known counts by this many K.
 /// numbers: solver
 const COLD_K: f64 = 100.0;
 /// numbers: solver
@@ -96,6 +96,8 @@ pub enum Limit<'a> {
     InVapor(&'a [usize], f64),
     /// The same in the condenser's liquid.
     InDrawn(&'a [usize], f64),
+    /// The temperature of the last row, K, as an operator sets a reboiler.
+    BottomsAt(f64),
 }
 
 /// What a column may find for itself.
@@ -235,6 +237,12 @@ fn shares(moles: &[f64]) -> Vec<f64> {
     moles.iter().map(|n| n / all).collect()
 }
 
+/// The first row in which a substance would run against its phase, because the row's liquid or its vapor has run out.
+fn backwards(liquid: &[Vec<f64>], vapor: &[Vec<f64>]) -> Option<usize> {
+    let mut rows = liquid.iter().zip(vapor);
+    rows.position(|(x, y)| x.iter().chain(y).any(|share| *share < 0.0))
+}
+
 /// What the feeds bring, row by row, for what is left open.
 struct Fed {
     /// Of each substance: vapor and liquid together, and the vapor alone.
@@ -345,6 +353,7 @@ impl Column<'_> {
             | Limit::InDrawn(list, share) => {
                 *share > 0.0 && *share < 1.0 && !list.is_empty() && list.iter().all(|i| *i < many)
             }
+            Limit::BottomsAt(kelvin) => *kelvin > 0.0 && kelvin.is_finite(),
         };
         let rising = self
             .feeds
@@ -395,6 +404,29 @@ impl Column<'_> {
         if !sound {
             return Err(ColumnError::InvalidOperation);
         }
+        let limits = self.open.iter().map(|(_, limit)| limit);
+        let boils = self
+            .reboiler
+            .iter()
+            .chain(limits)
+            .filter_map(|limit| match limit {
+                Limit::BottomsAt(kelvin) => Some(*kelvin),
+                _ => None,
+            });
+        let cold = self.condenser.iter().filter_map(|(cold, _)| match cold {
+            Cold::At(kelvin) => Some(*kelvin),
+            _ => None,
+        });
+        let mut told = boils
+            .chain(cold)
+            .chain(self.coolers.iter().map(|(_, k)| *k));
+        if let Some(kelvin) = told.find(|k| *k < RANGE_K[0] || *k > RANGE_K[1]) {
+            return Err(ColumnError::Gas(GasError::OutsideDomain {
+                variable: "temperature_k",
+                value: kelvin,
+                supported: RANGE_K,
+            }));
+        }
         self.part.iter().try_for_each(|part| part_in_range(*part))
     }
 
@@ -435,6 +467,10 @@ impl Column<'_> {
             if change < within && balance.largest() < OPEN {
                 return self.finish(&at, balance, &lines, [liquid, vapor], turn);
             }
+            // The equation of state knows no share below nothing.
+            if let Some(row) = backwards(&liquid, &vapor) {
+                return Err(ColumnError::DryStage(row));
+            }
         }
         // One that wants to be warmer or colder than the equation was tested says so.
         match at[..n]
@@ -470,7 +506,8 @@ impl Column<'_> {
                 let [liquid, vapor] = &mut found;
                 vapor[0].clone_from(&liquid[0]);
             }
-            if found.iter().flatten().flatten().any(|x| !x.is_finite()) {
+            let countless = found.iter().flatten().flatten().any(|x| !x.is_finite());
+            if countless || backwards(&found[0], &found[1]).is_some() {
                 return Err(ColumnError::NotSettled);
             }
             k.clear();
@@ -656,6 +693,7 @@ impl Column<'_> {
                 Limit::InBottoms(list, share) => within(last, list, *share),
                 Limit::InVapor(list, share) => within(&vapor[..many], list, *share),
                 Limit::InDrawn(list, share) => within(&liquid[..many], list, *share),
+                Limit::BottomsAt(kelvin) => (at[n - 1] - kelvin) / COLD_K,
             }
         };
         if let Some(limit) = &self.reboiler {
