@@ -3212,6 +3212,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   ADR-030.
 - Three more suites, those of the EIA's import figures, never ran a test when they were called. They do now, and all 25 pass. A suite that does not say how many tests it ran
   counts as red.
+- **Test builds optimise the hashing crate, `fs-blake3`, and nothing else more than before.** The four longest test programs need a fifth less computing with it. All checks
+  stay on.
 - `forl-signer` was the one crate that did not take the workspace's lint table. It does now, and the gate asks it of every crate.
 
 ---

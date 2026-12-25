@@ -79,6 +79,11 @@ toml = { version = "=0.8.23" }
 syn = { version = "=2.0.119", default-features = false, features = ["full", "parsing", "visit"] }
 proc-macro2 = { version = "=1.0.107", default-features = false, features = ["span-locations"] }
 
+# In a build with debug assertions a plant makes every digest that it remembers again and compares the two, so a season's tests spend much of their
+# time hashing. Optimising only this crate takes a fifth off the four longest test programs (RC-03.1). Overflow checks and debug assertions stay on.
+[profile.dev.package.fs-blake3]
+opt-level = 3
+
 [workspace.lints.rust]
 unsafe_code = "forbid"
 
