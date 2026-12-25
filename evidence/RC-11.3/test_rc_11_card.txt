@@ -1,0 +1,23 @@
+# command: cargo test -p forl-world --test rc_11_card
+# revision: 65c6ffc8a423ca63fc2f5d12b327bdbf238df214; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 8.05s
+     Running tests/rc_11_card.rs ($CARGO_TARGET_DIR/debug/build/forl-world/7b8635b979dc4288/out/rc_11_card-7b8635b979dc4288)
+
+running 12 tests
+test an_incomplete_season_is_left_out ... ok
+test books_that_do_not_add_up_are_named ... ok
+test card_has_lane_and_limits ... ok
+test intervals_cover_the_truth ... ok
+test no_ceiling_and_a_loose_one ... ok
+test replay_from_card ... ok
+test split_half_no_bias ... ok
+test the_ceiling_is_on_the_card ... ok
+test the_factors_measure_luck ... ok
+test the_foil_and_the_bar_may_win ... ok
+test the_parts_add_up_to_what_was_earned ... ok
+test the_rows_give_the_card ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.26s
+
+# exit 0

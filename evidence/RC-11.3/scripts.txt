@@ -1,0 +1,19 @@
+# aarch64-apple-darwin, commit 65c6ffc8a423ca63fc2f5d12b327bdbf238df214
+season: exit 0 in 65 s
+ceiling: exit 0 in 41 s
+money-plan: exit 0 in 5 s
+money-gap: exit 0 in 4 s
+money-twins: exit 0 in 84 s
+cheats: exit 0 in 195 s
+casts: exit 0 in 34 s
+play: exit 0 in 10 s
+
+# x86_64-unknown-linux-gnu, commit 65c6ffc8a423ca63fc2f5d12b327bdbf238df214
+season: exit 0 in 78 s
+ceiling: exit 0 in 37 s
+money-plan: exit 0 in 14 s
+money-gap: exit 0 in 14 s
+money-twins: exit 0 in 215 s
+cheats: exit 0 in 371 s
+casts: exit 0 in 114 s
+play: exit 0 in 26 s

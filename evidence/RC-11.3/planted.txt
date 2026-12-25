@@ -1,0 +1,14 @@
+# plant_rule.py on a clean clone at 65c6ffc8a423ca63fc2f5d12b327bdbf238df214, aarch64-apple-darwin
+without a fault: all pass
+the plan may leave nothing: noticed by nobody_runs_at_a_loss_to_make_room, the_plan_does_not_pay_for_what_does_not_fit, what_does_not_fit_is_not_bought, what_stays_on_the_ship_is_not_missed
+the plan may leave more than comes: noticed by rejected_certificate_not_applied, the_plan_does_not_pay_for_what_does_not_fit
+leaving counts more than the oil is worth: noticed by the_plan_does_not_pay_for_what_does_not_fit, what_does_not_fit_is_not_bought
+leaving counts the highest price: noticed by what_does_not_fit_is_not_bought
+it expects more oil than the tank holds: noticed by what_stays_on_the_ship_is_not_missed
+the account buys what was left behind: noticed by the_plan_does_not_pay_for_what_does_not_fit
+the rule never stops: noticed by nobody_runs_at_a_loss_to_make_room
+the rule forgets the hydrogen: noticed by nobody_runs_at_a_loss_to_make_room, the_rule_is_what_the_card_says
+the rule sells half: noticed by the_rule_is_what_the_card_says
+the rule runs at half speed: noticed by the_rule_is_what_the_card_says
+the bar is somebody else: noticed by the_foil_and_the_bar_may_win
+faults: 11, not noticed or not planted: 0

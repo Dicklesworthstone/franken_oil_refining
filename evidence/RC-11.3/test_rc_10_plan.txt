@@ -1,0 +1,53 @@
+# command: cargo test -p forl-world --test rc_10_plan
+# revision: 65c6ffc8a423ca63fc2f5d12b327bdbf238df214; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling fs-blake3 v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-math v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-obs v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling smallvec v1.16.6
+   Compiling fs-qty v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling fs-evidence v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-clock v0.0.0 (./crates/forl-clock)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-observe v0.0.0 (./crates/forl-observe)
+   Compiling fs-ivl v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-matdb v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-thermochem v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 51.97s
+     Running tests/rc_10_plan.rs ($CARGO_TARGET_DIR/debug/build/forl-world/6fc4099bfb61ac0d/out/rc_10_plan-6fc4099bfb61ac0d)
+
+running 17 tests
+test a_day_in_two_modes_is_not_played_on ... ok
+test a_lift_takes_what_is_there ... ok
+test a_plan_after_the_fallback ... ok
+test a_plan_chooses_the_mode ... ok
+test a_refused_move_keeps_its_refusal ... ok
+test a_refused_order_is_not_replaced ... ok
+test a_silent_gauge_is_not_an_empty_tank ... ok
+test an_order_that_its_port_refuses_was_never_given ... ok
+test inputs_are_observations_only ... ok
+test known_two_by_two ... ok
+test no_plan_names_its_reason ... ok
+test rejected_certificate_not_applied ... ok
+test replan_on_contradiction ... ok
+test small_errors_add_up ... ok
+test ten_days_and_the_month ... ok
+test what_does_not_fit_is_not_bought ... ok
+test what_stays_on_the_ship_is_not_missed ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.62s
+
+# exit 0
