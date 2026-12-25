@@ -1,0 +1,14 @@
+noticed: forl-tankage: a farm forgets to renew its digest: what_is_not_in_the_state_leaves_the_digest_alone, one_field_changes_digest panicked at crates/forl-tankage/src/model.rs:121:13: a kept digest no longer matches its value: DigestMismatch { tag: "forl.tankage.farm-state.provisional.v3", asserted: 2a0992b5b8
+noticed: forl-tankage: the releases are left out: one_field_changes_digest panicked at crates/forl-tankage/tests/rc_28_binding.rs:534:13: assertion `left != right` failed: plan 3, fact 129: sample's name
+noticed: forl-tankage: the most names of a line are left out: one_field_changes_digest failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.25s 
+noticed: forl-tankage: what a cut makes is left out: one_field_changes_digest failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.38s 
+noticed: forl-tankage: a line's operations are left out: one_field_changes_digest failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.76s 
+noticed: forl-clock: the order inside a class is left out: one_field_changes_digest panicked at crates/forl-clock/tests/rc_28_binding.rs:178:13: assertion `left != right` failed: plan 1, fact 8: seat
+noticed: forl-observe: the readers are left out: one_field_changes_digest panicked at crates/forl-observe/tests/rc_28_binding.rs:290:17: assertion `left != right` failed: plan 1, fact 4: channel's seat
+noticed: forl-observe: a notice does not renew the digest: one_field_changes_digest panicked at crates/forl-observe/tests/rc_28_binding.rs:290:17: assertion `left != right` failed: plan 1, fact 26: notice
+noticed: forl-gym-contract: the applied receipts are left out: a_withdrawn_order_counts, the_order_of_arrival_counts, one_field_changes_digest panicked at crates/forl-gym-contract/tests/rc_28_binding.rs:321:5: assertion `left != right` failed
+noticed: forl-world: what an event brings is left out: what_is_still_to_come_counts, one_field_changes_digest panicked at crates/forl-world/tests/rc_28_binding.rs:174:5: assertion `left == right` failed
+noticed: forl-world: a seat's moves are left out: one_field_changes_digest panicked at crates/forl-world/tests/rc_28_binding.rs:133:13: assertion `left != right` failed: season 1: seat's moves is free
+noticed: forl-world: the caps of the wakes are left out: one_field_changes_digest panicked at crates/forl-world/tests/rc_28_binding.rs:133:13: assertion `left != right` failed: season 1: cap of the wakes ahead is free
+noticed: forl-world: the definition of a scope is left out: one_field_changes_digest panicked at crates/forl-world/tests/rc_28_binding.rs:133:13: assertion `left != right` failed: season 1: scope's seats is free
+13 faults, 0 not noticed

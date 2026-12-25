@@ -1,0 +1,251 @@
+{"kind":"plant","role":"design","components":120,"l0":10,"l1":0,"tanks":15,"month":1,"hours":240,"mean_us":3015.4,"median_us":2950.6,"p95_us":3316.6,"checkpoint_us":18.04,"refinery_years_per_core_hour":136.3}
+{"kind":"plant","role":"design","components":120,"l0":3,"l1":4,"tanks":15,"month":1,"hours":240,"mean_us":3137.0,"median_us":3109.2,"p95_us":3320.3,"checkpoint_us":18.05,"refinery_years_per_core_hour":131.0}
+{"kind":"plant","role":"design","components":30,"l0":3,"l1":0,"tanks":15,"month":1,"hours":240,"mean_us":582.4,"median_us":580.4,"p95_us":598.4,"checkpoint_us":20.92,"refinery_years_per_core_hour":705.6}
+{"kind":"plant","role":"calibration","components":96,"l0":6,"l1":0,"tanks":21,"month":1,"hours":240,"mean_us":1825.1,"median_us":1788.1,"p95_us":2046.8,"checkpoint_us":22.30,"refinery_years_per_core_hour":225.2}
+{"kind":"plant","role":"calibration","components":57,"l0":3,"l1":0,"tanks":20,"month":3,"hours":240,"mean_us":897.2,"median_us":875.0,"p95_us":1008.8,"checkpoint_us":21.16,"refinery_years_per_core_hour":458.0}
+{"kind":"plant","role":"calibration","components":62,"l0":9,"l1":0,"tanks":20,"month":1,"hours":240,"mean_us":1722.1,"median_us":1696.8,"p95_us":1854.4,"checkpoint_us":20.99,"refinery_years_per_core_hour":238.6}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":45,"month":4,"hours":240,"mean_us":1733.6,"median_us":1725.7,"p95_us":1887.6,"checkpoint_us":37.53,"refinery_years_per_core_hour":237.1}
+{"kind":"plant","role":"calibration","components":54,"l0":6,"l1":4,"tanks":26,"month":10,"hours":240,"mean_us":2103.1,"median_us":2075.1,"p95_us":2328.5,"checkpoint_us":24.70,"refinery_years_per_core_hour":195.4}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":26,"month":1,"hours":240,"mean_us":1576.2,"median_us":1550.5,"p95_us":1762.9,"checkpoint_us":24.86,"refinery_years_per_core_hour":260.7}
+{"kind":"plant","role":"calibration","components":71,"l0":9,"l1":1,"tanks":21,"month":4,"hours":240,"mean_us":2172.2,"median_us":2130.9,"p95_us":2385.5,"checkpoint_us":21.89,"refinery_years_per_core_hour":189.2}
+{"kind":"plant","role":"design","components":30,"l0":3,"l1":4,"tanks":45,"month":1,"hours":240,"mean_us":1295.5,"median_us":1262.1,"p95_us":1492.3,"checkpoint_us":37.58,"refinery_years_per_core_hour":317.2}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":4,"tanks":26,"month":4,"hours":240,"mean_us":2239.3,"median_us":2213.0,"p95_us":2334.2,"checkpoint_us":25.32,"refinery_years_per_core_hour":183.5}
+{"kind":"plant","role":"design","components":120,"l0":3,"l1":4,"tanks":45,"month":12,"hours":240,"mean_us":3325.7,"median_us":3303.0,"p95_us":3550.8,"checkpoint_us":37.65,"refinery_years_per_core_hour":123.6}
+{"kind":"plant","role":"design","components":30,"l0":3,"l1":4,"tanks":15,"month":12,"hours":240,"mean_us":1125.8,"median_us":1120.3,"p95_us":1158.2,"checkpoint_us":18.10,"refinery_years_per_core_hour":365.0}
+{"kind":"plant","role":"large","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"hours":240,"mean_us":14740.7,"median_us":14636.1,"p95_us":15575.4,"checkpoint_us":48.11,"refinery_years_per_core_hour":27.9}
+{"kind":"plant","role":"design","components":120,"l0":10,"l1":0,"tanks":45,"month":12,"hours":240,"mean_us":3106.6,"median_us":3103.1,"p95_us":3149.8,"checkpoint_us":37.63,"refinery_years_per_core_hour":132.3}
+{"kind":"plant","role":"calibration","components":48,"l0":3,"l1":0,"tanks":16,"month":1,"hours":240,"mean_us":752.6,"median_us":752.7,"p95_us":766.1,"checkpoint_us":18.65,"refinery_years_per_core_hour":546.1}
+{"kind":"plant","role":"one row","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"hours":240,"mean_us":19609.5,"median_us":19583.0,"p95_us":19886.3,"checkpoint_us":49.12,"refinery_years_per_core_hour":21.0}
+{"kind":"plant","role":"design","components":120,"l0":10,"l1":4,"tanks":15,"month":12,"hours":240,"mean_us":4596.3,"median_us":4584.2,"p95_us":4692.0,"checkpoint_us":18.35,"refinery_years_per_core_hour":89.4}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":1549.1,"median_us":1538.6,"p95_us":1644.7,"checkpoint_us":25.02,"refinery_years_per_core_hour":265.3}
+{"kind":"plant","role":"large","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"hours":240,"mean_us":14212.9,"median_us":14112.5,"p95_us":14869.2,"checkpoint_us":60.41,"refinery_years_per_core_hour":28.9}
+{"kind":"plant","role":"design","components":30,"l0":3,"l1":0,"tanks":45,"month":12,"hours":240,"mean_us":700.9,"median_us":696.9,"p95_us":735.6,"checkpoint_us":37.67,"refinery_years_per_core_hour":586.4}
+{"kind":"plant","role":"design","components":120,"l0":6,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":2601.6,"median_us":2565.7,"p95_us":2827.9,"checkpoint_us":26.53,"refinery_years_per_core_hour":158.0}
+{"kind":"plant","role":"design","components":60,"l0":3,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":1174.7,"median_us":1146.1,"p95_us":1418.1,"checkpoint_us":25.13,"refinery_years_per_core_hour":349.8}
+{"kind":"plant","role":"calibration","components":51,"l0":9,"l1":0,"tanks":36,"month":2,"hours":240,"mean_us":1625.9,"median_us":1599.2,"p95_us":1761.2,"checkpoint_us":32.33,"refinery_years_per_core_hour":252.8}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":1548.2,"median_us":1544.8,"p95_us":1598.7,"checkpoint_us":25.33,"refinery_years_per_core_hour":265.4}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":1564.2,"median_us":1547.8,"p95_us":1656.1,"checkpoint_us":25.13,"refinery_years_per_core_hour":262.7}
+{"kind":"plant","role":"calibration","components":38,"l0":10,"l1":2,"tanks":17,"month":1,"hours":240,"mean_us":1715.2,"median_us":1704.3,"p95_us":1768.7,"checkpoint_us":19.04,"refinery_years_per_core_hour":239.6}
+{"kind":"plant","role":"design","components":30,"l0":10,"l1":0,"tanks":45,"month":1,"hours":240,"mean_us":1330.6,"median_us":1316.1,"p95_us":1441.2,"checkpoint_us":37.84,"refinery_years_per_core_hour":308.8}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":15,"month":4,"hours":240,"mean_us":1494.7,"median_us":1490.6,"p95_us":1523.3,"checkpoint_us":17.94,"refinery_years_per_core_hour":274.9}
+{"kind":"plant","role":"design","components":30,"l0":10,"l1":0,"tanks":15,"month":12,"hours":240,"mean_us":1173.7,"median_us":1167.5,"p95_us":1209.0,"checkpoint_us":17.55,"refinery_years_per_core_hour":350.1}
+{"kind":"plant","role":"design","components":120,"l0":3,"l1":0,"tanks":15,"month":12,"hours":240,"mean_us":1407.7,"median_us":1401.2,"p95_us":1457.2,"checkpoint_us":18.15,"refinery_years_per_core_hour":291.9}
+{"kind":"plant","role":"design","components":30,"l0":10,"l1":4,"tanks":15,"month":1,"hours":240,"mean_us":1719.4,"median_us":1707.1,"p95_us":1813.1,"checkpoint_us":18.02,"refinery_years_per_core_hour":239.0}
+{"kind":"plant","role":"design","components":120,"l0":3,"l1":0,"tanks":45,"month":1,"hours":240,"mean_us":1592.1,"median_us":1589.7,"p95_us":1625.6,"checkpoint_us":37.05,"refinery_years_per_core_hour":258.1}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":1636.4,"median_us":1604.0,"p95_us":1890.8,"checkpoint_us":26.19,"refinery_years_per_core_hour":251.1}
+{"kind":"plant","role":"calibration","components":31,"l0":4,"l1":0,"tanks":44,"month":11,"hours":240,"mean_us":841.1,"median_us":822.3,"p95_us":942.7,"checkpoint_us":39.13,"refinery_years_per_core_hour":488.6}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":0,"tanks":26,"month":4,"hours":240,"mean_us":1323.9,"median_us":1305.1,"p95_us":1466.1,"checkpoint_us":25.53,"refinery_years_per_core_hour":310.4}
+{"kind":"plant","role":"calibration","components":31,"l0":4,"l1":0,"tanks":17,"month":3,"hours":240,"mean_us":695.1,"median_us":692.9,"p95_us":722.6,"checkpoint_us":18.63,"refinery_years_per_core_hour":591.3}
+{"kind":"plant","role":"large","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"hours":240,"mean_us":7094.9,"median_us":6880.2,"p95_us":8026.2,"checkpoint_us":43.85,"refinery_years_per_core_hour":57.9}
+{"kind":"plant","role":"design","components":60,"l0":10,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":2080.8,"median_us":2072.8,"p95_us":2172.7,"checkpoint_us":25.98,"refinery_years_per_core_hour":197.5}
+{"kind":"plant","role":"design","components":120,"l0":10,"l1":4,"tanks":45,"month":1,"hours":240,"mean_us":4846.4,"median_us":4784.8,"p95_us":5166.8,"checkpoint_us":37.92,"refinery_years_per_core_hour":84.8}
+{"kind":"plant","role":"calibration","components":115,"l0":9,"l1":1,"tanks":41,"month":4,"hours":240,"mean_us":3373.4,"median_us":3253.8,"p95_us":3888.8,"checkpoint_us":34.76,"refinery_years_per_core_hour":121.8}
+{"kind":"plant","role":"design","components":30,"l0":6,"l1":1,"tanks":26,"month":4,"hours":240,"mean_us":1136.4,"median_us":1122.8,"p95_us":1291.4,"checkpoint_us":26.67,"refinery_years_per_core_hour":361.6}
+{"kind":"plant","role":"calibration","components":86,"l0":3,"l1":0,"tanks":24,"month":4,"hours":240,"mean_us":1278.3,"median_us":1196.0,"p95_us":1832.9,"checkpoint_us":29.26,"refinery_years_per_core_hour":321.5}
+{"kind":"plant","role":"calibration","components":39,"l0":5,"l1":2,"tanks":30,"month":2,"hours":240,"mean_us":1457.3,"median_us":1320.3,"p95_us":2104.2,"checkpoint_us":28.43,"refinery_years_per_core_hour":282.0}
+{"kind":"plant","role":"design","components":30,"l0":10,"l1":4,"tanks":45,"month":12,"hours":240,"mean_us":1966.2,"median_us":1898.5,"p95_us":2501.6,"checkpoint_us":40.09,"refinery_years_per_core_hour":209.0}
+{"kind":"plant","role":"calibration","components":96,"l0":3,"l1":2,"tanks":17,"month":2,"hours":240,"mean_us":1991.0,"median_us":1892.1,"p95_us":2663.2,"checkpoint_us":19.29,"refinery_years_per_core_hour":206.4}
+{"kind":"plant","role":"large","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"hours":240,"mean_us":9721.9,"median_us":9423.9,"p95_us":10874.5,"checkpoint_us":48.94,"refinery_years_per_core_hour":42.3}
+{"kind":"plant","role":"calibration","components":87,"l0":10,"l1":3,"tanks":17,"month":3,"hours":240,"mean_us":3408.1,"median_us":3292.9,"p95_us":4112.5,"checkpoint_us":25.32,"refinery_years_per_core_hour":120.6}
+{"kind":"plant","role":"large","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"hours":240,"mean_us":10108.6,"median_us":9799.7,"p95_us":12341.6,"checkpoint_us":50.34,"refinery_years_per_core_hour":40.7}
+{"kind":"plant","role":"calibration","components":79,"l0":3,"l1":2,"tanks":27,"month":1,"hours":240,"mean_us":1720.2,"median_us":1707.5,"p95_us":1829.0,"checkpoint_us":25.40,"refinery_years_per_core_hour":238.9}
+{"kind":"plant","role":"design","components":60,"l0":6,"l1":1,"tanks":26,"month":12,"hours":240,"mean_us":1605.6,"median_us":1549.9,"p95_us":2122.8,"checkpoint_us":25.20,"refinery_years_per_core_hour":256.0}
+{"kind":"model","of":"hour","form":"powers","seed":20261226,"coefficients":[2.445624,0.809000,0.664987,0.474189,0.357000,-0.014194,-0.000715,0.041298,-0.052665,-0.010861,-0.150138,-0.030095,0.000105,-0.011664,0.002291,0.016007],"largest_miss_in_the_fit":1.1172,"interval_factor":1.1153}
+{"kind":"check","of":"hour","form":"powers","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"predicted_us":8779.66,"least_us":7871.81,"most_us":9792.21,"measured_us":14740.67,"inside":false}
+{"kind":"check","of":"hour","form":"powers","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"predicted_us":9230.05,"least_us":8275.63,"most_us":10294.55,"measured_us":14212.89,"inside":false}
+{"kind":"check","of":"hour","form":"powers","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"predicted_us":5900.28,"least_us":5290.17,"most_us":6580.76,"measured_us":7094.91,"inside":false}
+{"kind":"check","of":"hour","form":"powers","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"predicted_us":7220.78,"least_us":6474.13,"most_us":8053.55,"measured_us":9721.91,"inside":false}
+{"kind":"check","of":"hour","form":"powers","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"predicted_us":7215.06,"least_us":6469.00,"most_us":8047.17,"measured_us":10108.60,"inside":false}
+{"kind":"model","of":"hour","form":"sums","seed":20261226,"coefficients":[98.298000,45.657164,4.382363,4.753017,1.468446,3.185304,0.014834],"largest_miss_in_the_fit":1.0866,"interval_factor":1.1324}
+{"kind":"check","of":"hour","form":"sums","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"predicted_us":14700.37,"least_us":12981.16,"most_us":16647.27,"measured_us":14740.67,"inside":true}
+{"kind":"check","of":"hour","form":"sums","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"predicted_us":14325.68,"least_us":12650.29,"most_us":16222.95,"measured_us":14212.89,"inside":true}
+{"kind":"check","of":"hour","form":"sums","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"predicted_us":6963.20,"least_us":6148.85,"most_us":7885.39,"measured_us":7094.91,"inside":true}
+{"kind":"check","of":"hour","form":"sums","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"predicted_us":9430.75,"least_us":8327.82,"most_us":10679.75,"measured_us":9721.91,"inside":true}
+{"kind":"check","of":"hour","form":"sums","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"predicted_us":9430.75,"least_us":8327.82,"most_us":10679.75,"measured_us":10108.60,"inside":true}
+{"kind":"model","of":"checkpoint","form":"powers","seed":20261226,"coefficients":[1.989135,-0.085980,-0.300490,-0.201803,0.514247,-0.147318,0.021842,0.010862,0.003830,0.010424,0.031001,0.049753,0.014131,0.026108,0.014642,0.020003],"largest_miss_in_the_fit":1.0525,"interval_factor":1.3034}
+{"kind":"check","of":"checkpoint","form":"powers","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"predicted_us":50.35,"least_us":38.63,"most_us":65.62,"measured_us":48.11,"inside":true}
+{"kind":"check","of":"checkpoint","form":"powers","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"predicted_us":67.19,"least_us":51.55,"most_us":87.58,"measured_us":60.41,"inside":true}
+{"kind":"check","of":"checkpoint","form":"powers","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"predicted_us":45.59,"least_us":34.98,"most_us":59.43,"measured_us":43.85,"inside":true}
+{"kind":"check","of":"checkpoint","form":"powers","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"predicted_us":47.36,"least_us":36.34,"most_us":61.73,"measured_us":48.94,"inside":true}
+{"kind":"check","of":"checkpoint","form":"powers","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"predicted_us":54.23,"least_us":41.61,"most_us":70.68,"measured_us":50.34,"inside":true}
+{"kind":"model","of":"checkpoint","form":"sums","seed":20261226,"coefficients":[10.001923,-0.161200,0.656169,-0.015794,0.001630,0.001673,-0.000058],"largest_miss_in_the_fit":1.1008,"interval_factor":1.3012}
+{"kind":"check","of":"checkpoint","form":"sums","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"predicted_us":50.84,"least_us":39.07,"most_us":66.15,"measured_us":48.11,"inside":true}
+{"kind":"check","of":"checkpoint","form":"sums","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"predicted_us":59.99,"least_us":46.11,"most_us":78.06,"measured_us":60.41,"inside":true}
+{"kind":"check","of":"checkpoint","form":"sums","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"predicted_us":42.75,"least_us":32.86,"most_us":55.62,"measured_us":43.85,"inside":true}
+{"kind":"check","of":"checkpoint","form":"sums","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"predicted_us":48.59,"least_us":37.35,"most_us":63.23,"measured_us":48.94,"inside":true}
+{"kind":"check","of":"checkpoint","form":"sums","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"predicted_us":48.59,"least_us":37.35,"most_us":63.23,"measured_us":50.34,"inside":true}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"audits of the units","us":447.9,"share_pct":4.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"balance of the process","us":45.2,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"balance of the whole site","us":513.4,"share_pct":5.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"digests of the units' streams","us":697.2,"share_pct":7.3}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"draws from tanks","us":350.3,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"elements of the units' streams","us":36.2,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"heat of the charges","us":42.4,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"receipts into tanks","us":1878.1,"share_pct":19.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"receipts of the units' splits","us":1493.3,"share_pct":15.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"records of the hour","us":247.7,"share_pct":2.6}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit BUFFER-1","us":3.9,"share_pct":0.0}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit CUT-1","us":311.2,"share_pct":3.3}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-1","us":350.8,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-2","us":351.8,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-3","us":327.1,"share_pct":3.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-4","us":339.9,"share_pct":3.6}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-5","us":326.6,"share_pct":3.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-6","us":319.8,"share_pct":3.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit HCU-1","us":301.6,"share_pct":3.2}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-1","us":73.3,"share_pct":0.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-10","us":60.4,"share_pct":0.6}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-11","us":59.8,"share_pct":0.6}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-2","us":65.0,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-3","us":85.0,"share_pct":0.9}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-4","us":64.6,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-5","us":60.6,"share_pct":0.6}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-6","us":78.2,"share_pct":0.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-7","us":64.6,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-8","us":71.4,"share_pct":0.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-9","us":91.9,"share_pct":1.0}
+{"kind":"causes","components":180,"l0":14,"l1":6,"tanks":60,"month":1,"whole_us":9498.7,"named_pct":96.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"audits of the units","us":774.5,"share_pct":5.2}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"balance of the process","us":72.5,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"balance of the whole site","us":560.5,"share_pct":3.8}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"digests of the units' streams","us":1342.0,"share_pct":9.0}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"draws from tanks","us":364.2,"share_pct":2.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"elements of the units' streams","us":72.7,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"heat of the charges","us":48.3,"share_pct":0.3}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"receipts into tanks","us":3633.9,"share_pct":24.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"receipts of the units' splits","us":2702.6,"share_pct":18.1}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"records of the hour","us":275.7,"share_pct":1.8}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit BUFFER-1","us":4.2,"share_pct":0.0}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit CUT-1","us":310.9,"share_pct":2.1}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-1","us":325.1,"share_pct":2.2}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-2","us":364.6,"share_pct":2.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-3","us":348.9,"share_pct":2.3}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-4","us":318.1,"share_pct":2.1}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-5","us":355.9,"share_pct":2.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit DRUM-6","us":329.4,"share_pct":2.2}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit HCU-1","us":298.8,"share_pct":2.0}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-1","us":70.9,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-10","us":59.5,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-11","us":61.7,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-12","us":81.3,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-13","us":59.4,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-14","us":62.0,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-15","us":79.3,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-16","us":61.0,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-17","us":62.0,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-18","us":80.8,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-19","us":59.8,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-2","us":68.0,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-20","us":60.0,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-21","us":77.2,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-22","us":60.0,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-23","us":60.7,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-24","us":76.0,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-25","us":58.7,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-26","us":60.3,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-27","us":75.6,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-28","us":61.3,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-3","us":83.5,"share_pct":0.6}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-4","us":61.7,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-5","us":61.9,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-6","us":78.8,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-7","us":59.3,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-8","us":72.7,"share_pct":0.5}
+{"kind":"cause","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"cause":"unit SPLIT-9","us":91.4,"share_pct":0.6}
+{"kind":"causes","components":180,"l0":31,"l1":6,"tanks":60,"month":1,"whole_us":14906.7,"named_pct":96.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"audits of the units","us":440.8,"share_pct":4.6}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"balance of the process","us":42.0,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"balance of the whole site","us":478.8,"share_pct":5.0}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"digests of the units' streams","us":703.1,"share_pct":7.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"draws from tanks","us":353.8,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"elements of the units' streams","us":36.5,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"heat of the charges","us":41.2,"share_pct":0.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"receipts into tanks","us":1848.1,"share_pct":19.5}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"receipts of the units' splits","us":1499.2,"share_pct":15.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"records of the hour","us":238.3,"share_pct":2.5}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit BUFFER-1","us":4.0,"share_pct":0.0}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit CUT-1","us":317.0,"share_pct":3.3}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit DRUM-1","us":351.3,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit DRUM-2","us":354.1,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit DRUM-3","us":326.7,"share_pct":3.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit DRUM-4","us":347.5,"share_pct":3.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit DRUM-5","us":333.9,"share_pct":3.5}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit DRUM-6","us":323.1,"share_pct":3.4}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit HCU-1","us":299.5,"share_pct":3.2}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-1","us":70.8,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-10","us":64.2,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-11","us":66.4,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-2","us":63.5,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-3","us":82.1,"share_pct":0.9}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-4","us":65.5,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-5","us":63.2,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-6","us":80.1,"share_pct":0.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-7","us":64.1,"share_pct":0.7}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-8","us":75.8,"share_pct":0.8}
+{"kind":"cause","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"cause":"unit SPLIT-9","us":95.5,"share_pct":1.0}
+{"kind":"causes","components":180,"l0":14,"l1":6,"tanks":60,"month":12,"whole_us":9486.9,"named_pct":96.2}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"audits of the units","us":345.1,"share_pct":5.0}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"balance of the process","us":35.7,"share_pct":0.5}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"balance of the whole site","us":362.6,"share_pct":5.2}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"digests of the units' streams","us":494.8,"share_pct":7.1}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"draws from tanks","us":300.6,"share_pct":4.3}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"elements of the units' streams","us":26.9,"share_pct":0.4}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"heat of the charges","us":35.5,"share_pct":0.5}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"receipts into tanks","us":1352.1,"share_pct":19.5}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"receipts of the units' splits","us":1050.3,"share_pct":15.1}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"records of the hour","us":222.6,"share_pct":3.2}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit BUFFER-1","us":3.7,"share_pct":0.1}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit CUT-1","us":252.9,"share_pct":3.6}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit DRUM-1","us":281.6,"share_pct":4.1}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit DRUM-2","us":256.8,"share_pct":3.7}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit DRUM-3","us":292.9,"share_pct":4.2}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit DRUM-4","us":262.5,"share_pct":3.8}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit DRUM-5","us":259.8,"share_pct":3.7}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit HCU-1","us":246.4,"share_pct":3.6}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-1","us":58.4,"share_pct":0.8}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-2","us":51.8,"share_pct":0.7}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-3","us":68.5,"share_pct":1.0}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-4","us":51.9,"share_pct":0.7}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-5","us":49.5,"share_pct":0.7}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-6","us":65.7,"share_pct":0.9}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-7","us":53.3,"share_pct":0.8}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-8","us":60.3,"share_pct":0.9}
+{"kind":"cause","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"cause":"unit SPLIT-9","us":84.3,"share_pct":1.2}
+{"kind":"causes","components":150,"l0":12,"l1":5,"tanks":52,"month":6,"whole_us":6934.1,"named_pct":95.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"audits of the units","us":647.2,"share_pct":4.3}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"balance of the process","us":60.2,"share_pct":0.4}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"balance of the whole site","us":869.9,"share_pct":5.7}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"digests of the units' streams","us":1131.9,"share_pct":7.4}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"draws from tanks","us":449.9,"share_pct":3.0}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"elements of the units' streams","us":58.9,"share_pct":0.4}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"heat of the charges","us":56.8,"share_pct":0.4}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"receipts into tanks","us":3062.5,"share_pct":20.1}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"receipts of the units' splits","us":2435.0,"share_pct":16.0}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"records of the hour","us":323.3,"share_pct":2.1}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit BUFFER-1","us":4.9,"share_pct":0.0}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit CUT-1","us":392.9,"share_pct":2.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-1","us":457.6,"share_pct":3.0}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-2","us":418.2,"share_pct":2.7}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-3","us":438.5,"share_pct":2.9}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-4","us":422.8,"share_pct":2.8}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-5","us":428.6,"share_pct":2.8}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-6","us":441.8,"share_pct":2.9}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-7","us":425.2,"share_pct":2.8}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit DRUM-8","us":419.5,"share_pct":2.8}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit HCU-1","us":378.0,"share_pct":2.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-1","us":93.9,"share_pct":0.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-10","us":74.6,"share_pct":0.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-11","us":87.0,"share_pct":0.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-12","us":106.1,"share_pct":0.7}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-13","us":74.9,"share_pct":0.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-14","us":82.0,"share_pct":0.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-15","us":98.6,"share_pct":0.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-2","us":85.6,"share_pct":0.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-3","us":106.1,"share_pct":0.7}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-4","us":80.1,"share_pct":0.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-5","us":83.3,"share_pct":0.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-6","us":100.2,"share_pct":0.7}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-7","us":77.0,"share_pct":0.5}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-8","us":98.5,"share_pct":0.6}
+{"kind":"cause","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"cause":"unit SPLIT-9","us":117.7,"share_pct":0.8}
+{"kind":"causes","components":220,"l0":18,"l1":8,"tanks":75,"month":9,"whole_us":15211.5,"named_pct":96.6}

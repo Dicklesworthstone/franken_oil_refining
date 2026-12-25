@@ -1,0 +1,29 @@
+# command: cargo test -p forl-world --test rc_28_binding
+# revision: f179844d5a4a1151d4c386fd7702e6de15295a0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling fs-obs v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-clock v0.0.0 (./crates/forl-clock)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling fs-evidence v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-observe v0.0.0 (./crates/forl-observe)
+   Compiling fs-ivl v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-matdb v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling fs-thermochem v0.0.1 (https://github.com/Dicklesworthstone/frankensim.git?rev=3a08c110133de5a4a1ea29dd11e98ae9df349c22#3a08c110)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 2m 28s
+     Running tests/rc_28_binding.rs ($CARGO_TARGET_DIR/debug/build/forl-world/27ea0d00468e14b0/out/rc_28_binding-27ea0d00468e14b0)
+
+running 2 tests
+test one_field_changes_digest ... 69 facts, 1380 changes
+ok
+test what_is_still_to_come_counts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.18s
+
+# exit 0

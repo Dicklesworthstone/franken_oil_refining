@@ -1,0 +1,16 @@
+# command: cargo test -p forl-gym-contract --test rc_28_binding
+# revision: f179844d5a4a1151d4c386fd7702e6de15295a0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-registry v0.0.0 (./crates/forl-registry)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+    Finished `test` profile [optimized] target(s) in 31.67s
+     Running tests/rc_28_binding.rs ($CARGO_TARGET_DIR/debug/build/forl-gym-contract/6a5be65dce7de4ca/out/rc_28_binding-6a5be65dce7de4ca)
+
+running 3 tests
+test a_withdrawn_order_counts ... ok
+test one_field_changes_digest ... 21 facts, 3500 changes
+ok
+test the_order_of_arrival_counts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+# exit 0

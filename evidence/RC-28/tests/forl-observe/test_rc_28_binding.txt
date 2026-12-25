@@ -1,0 +1,17 @@
+# command: cargo test -p forl-observe --test rc_28_binding
+# revision: f179844d5a4a1151d4c386fd7702e6de15295a0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling forl-observe v0.0.0 (./crates/forl-observe)
+    Finished `test` profile [optimized] target(s) in 40.99s
+     Running tests/rc_28_binding.rs ($CARGO_TARGET_DIR/debug/build/forl-observe/4d8ef314ba9b1002/out/rc_28_binding-4d8ef314ba9b1002)
+
+running 2 tests
+test a_boundary_that_is_released_counts ... ok
+test one_field_changes_digest ... 24 kinds of facts, 3357 changes
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+
+# exit 0

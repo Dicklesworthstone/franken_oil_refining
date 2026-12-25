@@ -1,0 +1,10 @@
+rustc 1.100.0-nightly (908501772 2026-08-30)
+binary: rustc
+commit-hash: 90850177249efe0321573c569aec5d12b257f8d6
+commit-date: 2026-08-30
+host: x86_64-unknown-linux-gnu
+release: 1.100.0-nightly
+LLVM version: 23.1.0
+Model name:                              AMD Ryzen Threadripper PRO 5995WX 64-Cores
+15c170b48fc6069f0a6548be97cca1cded98a5a7
+a5f55c18060543c0b32876ccf2b3b375c21504d6

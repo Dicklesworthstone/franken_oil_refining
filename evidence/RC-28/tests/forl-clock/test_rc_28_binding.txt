@@ -1,0 +1,16 @@
+# command: cargo test -p forl-clock --test rc_28_binding
+# revision: f179844d5a4a1151d4c386fd7702e6de15295a0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-clock v0.0.0 (./crates/forl-clock)
+    Finished `test` profile [optimized] target(s) in 4.34s
+     Running tests/rc_28_binding.rs ($CARGO_TARGET_DIR/debug/build/forl-clock/63fc82825bef375a/out/rc_28_binding-63fc82825bef375a)
+
+running 3 tests
+test one_field_changes_digest ... 9 kinds of facts, 1580 changes
+ok
+test the_last_event_of_an_instant_counts ... ok
+test what_has_been_done_counts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+# exit 0

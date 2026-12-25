@@ -1,0 +1,14 @@
+# command: cargo test -p forl-tankage --test rc_28_linefill
+# revision: f179844d5a4a1151d4c386fd7702e6de15295a0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized] target(s) in 0.49s
+     Running tests/rc_28_linefill.rs ($CARGO_TARGET_DIR/debug/build/forl-tankage/a1d8921c84dcfbeb/out/rc_28_linefill-a1d8921c84dcfbeb)
+
+running 3 tests
+test one_field_changes_digest ... 28 kinds of facts, 4560 changes
+ok
+test the_frame_counts_too ... ok
+test the_order_of_the_catalogue_leaves_the_digest_alone ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.68s
+
+# exit 0

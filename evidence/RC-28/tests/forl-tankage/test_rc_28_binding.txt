@@ -1,0 +1,16 @@
+# command: cargo test -p forl-tankage --test rc_28_binding
+# revision: f179844d5a4a1151d4c386fd7702e6de15295a0e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [optimized] target(s) in 0.89s
+     Running tests/rc_28_binding.rs ($CARGO_TARGET_DIR/debug/build/forl-tankage/3ad2c27da3b7f648/out/rc_28_binding-3ad2c27da3b7f648)
+
+running 2 tests
+test one_field_changes_digest ... 32 kinds of facts, 10451 changes
+ok
+test what_is_not_in_the_state_leaves_the_digest_alone ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.69s
+
+# exit 0
