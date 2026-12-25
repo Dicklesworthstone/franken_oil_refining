@@ -1,0 +1,53 @@
+# command: cargo test -p forl-flowsheet --test gas_plant_unit
+# revision: d029c735d40d2a64b5af7134a9965a49ba21f07a; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.92s
+     Running tests/gas_plant_unit.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/286ab94fb40f1c32/out/gas_plant_unit-286ab94fb40f1c32)
+
+running 5 tests
+test a_second_calculation_finds_the_same_gas_plant ... feed	CRACKER.0	hydrogen	mol/h	296045.003997
+feed	CRACKER.0	methane	mol/h	270673.644787
+feed	CRACKER.0	ethane	mol/h	130210.323485
+feed	CRACKER.0	propane	mol/h	87843.471399
+feed	CRACKER.0	n-butane	mol/h	47697.268472
+feed	CRACKER.0	hydrogen sulfide	mol/h	45162.282998
+feed	CRACKER.0	propylene	mol/h	270341.432159
+feed	CRACKER.0	ethylene	mol/h	131199.888958
+feed	CRACKER.0	isobutane	mol/h	180453.228188
+feed	CRACKER.0	isobutene	mol/h	126057.066676
+feed	CRACKER.0	cis-2-butene	mol/h	39560.844736
+feed	CRACKER.0	trans-2-butene	mol/h	56379.953872
+feed	CRACKER.0	1-pentene	mol/h	2429.426875
+feed	COKER.1	hydrogen	mol/h	83437.961476
+feed	COKER.1	methane	mol/h	210905.685556
+feed	COKER.1	ethane	mol/h	54646.868481
+feed	COKER.1	propane	mol/h	50587.386823
+feed	COKER.1	n-butane	mol/h	32413.399705
+feed	COKER.1	n-pentane	mol/h	14614.133971
+feed	COKER.1	n-hexane	mol/h	18173.987118
+feed	COKER.1	hydrogen sulfide	mol/h	52074.02694
+feed	COKER.1	propylene	mol/h	88434.246594
+feed	CRACKER.1	gasoline	kg/h	97276.4157697132
+feed	CRACKER.2	cycle oils	kg/h	56484.48822346744
+number second_calculation_k 5.371e-7 at stabilizer.8 temperature
+number second_calculation_parts 1.663e-7 at gasoline n-hexane
+verdict second_calculation holds 281 numbers
+ok
+test every_product_holds_as_much_of_the_others_as_its_limit_allows ... number middle_in_the_absorbers_gas 2.000000000 mol% where 2 are set
+number light_in_the_desorbers_liquid 0.700000000 mol% where 0.7 are set
+number heavy_in_the_lpg 1.500000000 mol% where 1.5 are set
+number middle_in_the_gasoline 1.000000000 mol% where 1 are set
+verdict limits holds
+ok
+test three_hours_in_one_make_three_times_the_products_at_the_same_temperatures ... number three_hours_k 5.12e-13
+number three_hours_parts 1.37e-10
+number three_hours_heat 0.00e0
+ok
+test what_comes_to_the_gas_plant_leaves_it_to_the_last_molecule ... number wash_oil_in_the_dry_gas 12.497 kg/h
+verdict books hold every molecule, heat to 0 J
+ok
+test what_the_unit_cannot_do_is_refused ... number little wash oil is refused with Some(106): oil that washes a gas plant's gas, kg 24602.259998116835 outside [0, 2259.379528904486]
+number nitrogen is refused with Some(106): UncharacterizedComponent(ComponentIx(24))
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.55s
+

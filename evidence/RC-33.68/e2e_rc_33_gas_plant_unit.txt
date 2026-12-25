@@ -1,0 +1,12 @@
+# command: scripts/e2e/rc_33_gas_plant_unit.sh OUT DAY
+# revision: d029c735d40d2a64b5af7134a9965a49ba21f07a; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+1 test          ok      24 feeds, 3 verdicts
+2 second        ok      281 numbers, largest difference 5.0e-07 at heat side cooler 2 heat
+3 second-fault  ok      281 numbers, largest difference 1.0e-02 at stage desorber.20 temperature
+4 cuts          ok      51 hydrocarbons
+5 state         ok      trays 8736 balances, 4.3e-12; density 3312 balances, 4.4e-16; parted 4488 balances, 1.1e-10; joined 3240 balances, 4.8e-10
+6 state-fault   ok      parted: refused by ['parted']; joined: refused by ['joined']
+    second_calculation holds 281 numbers
+    limits holds
+    books hold every molecule, heat to 0 J
+# exit: 0

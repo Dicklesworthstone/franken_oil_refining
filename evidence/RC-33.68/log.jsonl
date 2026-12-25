@@ -1,0 +1,9 @@
+{"ts": "2026-12-25T07:07:12+00:00", "step": 1, "check": "test", "ok": true, "seconds": 45.3, "counted": "24 feeds, 3 verdicts"}
+{"ts": "2026-12-25T07:08:11+00:00", "step": 2, "check": "second", "ok": true, "seconds": 58.5, "counted": "281 numbers, largest difference 5.0e-07 at heat side cooler 2 heat"}
+{"ts": "2026-12-25T07:09:08+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 57.1, "counted": "281 numbers, largest difference 1.0e-02 at stage desorber.20 temperature"}
+{"ts": "2026-12-25T07:09:08+00:00", "step": 4, "check": "cuts", "ok": true, "seconds": 0.6, "counted": "51 hydrocarbons"}
+{"ts": "2026-12-25T07:09:13+00:00", "step": 5, "check": "state", "ok": true, "seconds": 4.1, "counted": "trays 8736 balances, 4.3e-12; density 3312 balances, 4.4e-16; parted 4488 balances, 1.1e-10; joined 3240 balances, 4.8e-10"}
+{"ts": "2026-12-25T07:09:19+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 6.2, "counted": "parted: refused by ['parted']; joined: refused by ['joined']"}
+{"ts": "2026-12-25T07:09:19+00:00", "verdict": "second_calculation", "words": "holds 281 numbers"}
+{"ts": "2026-12-25T07:09:19+00:00", "verdict": "limits", "words": "holds"}
+{"ts": "2026-12-25T07:09:19+00:00", "verdict": "books", "words": "hold every molecule, heat to 0 J"}

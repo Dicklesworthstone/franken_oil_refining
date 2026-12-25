@@ -1,0 +1,9 @@
+# What the two judgments said that failed on their first run (RC-33.68). Neither program is on main: these are trials of 25 December 2026.
+# check_state.py on the first day with the gas plant, 05:42 UTC, the lines of the failed checks:
+{"ts": "2026-12-25T05:42:20+00:00", "check": "trays", "ok": false, "balances": 8736, "largest_gap": 5.344908080830632e-09, "off": [[36000, "GASPLANT/drum", "mass"]]}
+{"ts": "2026-12-25T05:42:20+00:00", "check": "parted", "ok": false, "balances": 4488, "largest_gap": 4.915213957610472e-07, "off": [[21600, "GASPLANT/drum", "amount.1-pentene"]]}
+{"ts": "2026-12-25T05:42:20+00:00", "check": "joined", "ok": false, "balances": 3240, "largest_gap": 6.433041661940436e-07, "off": [[21600, "GASPLANT/gasoline", "amount.1-pentene"]]}
+# cargo test -p forl-flowsheet --test gas_plant_unit, the first comparison with the second calculation:
+number second_calculation_k 6.325e-2 at reabsorber.1 temperature
+number second_calculation_parts 4.663e-5 at whole plant heat
+verdict second_calculation fails 281 numbers

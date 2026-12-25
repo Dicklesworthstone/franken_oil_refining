@@ -1,0 +1,6 @@
+old turn 1: exit 0, 128.4 s, 1822 s of processor time, load 78, cbef29d79c056d0f
+new turn 1: exit 0, 127.2 s, 1720 s of processor time, load 88, 444e573f484bd623
+old turn 2: exit 0, 115.3 s, 1531 s of processor time, load 54, cbef29d79c056d0f
+new turn 2: exit 0, 126.6 s, 1701 s of processor time, load 63, 444e573f484bd623
+new / old: 1.041
+TIMED

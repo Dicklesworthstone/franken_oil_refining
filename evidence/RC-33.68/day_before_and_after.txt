@@ -1,0 +1,6 @@
+# command: python3 scripts/plant/compare_runs.py OLD_DAY DAY --shared
+# revision: d029c735d40d2a64b5af7134a9965a49ba21f07a; OLD_DAY is the day of commit e20f85c8, cbef29d79c056d0fc8bdc2204eb5200bfce78ad8bfaca922529781412a0d05cc; DAY is what rc_33_crude_day.sh wrote
+{"ts": "2026-12-25T07:09:22+00:00", "quantity": "only in the old file", "objects": [], "quantities": [], "ok": true}
+{"ts": "2026-12-25T07:09:22+00:00", "quantity": "only in the new file", "objects": 103, "units": ["GASPLANT"], "quantities": [], "ok": true}
+{"ts": "2026-12-25T07:09:22+00:00", "quantity": "all that both files hold", "numbers": 174216, "left_out": 0, "moved": 0, "ok": true}
+# exit: 0

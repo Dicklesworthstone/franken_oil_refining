@@ -1,0 +1,14 @@
+# command: cargo test -p forl-thermo-bridge --test critical_points
+# revision: d029c735d40d2a64b5af7134a9965a49ba21f07a; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.67s
+     Running tests/critical_points.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/9b80759365e6e73c/out/critical_points-9b80759365e6e73c)
+
+running 1 test
+test the_law_for_cuts_knows_pure_hydrocarbons ... number 51 hydrocarbons boil at 301.0 to 616.1 K, gravities 0.6247 to 1.0296
+number critical temperature: 0.900% root mean square, -2.00% at most, propylcyclohexane (6.30800e2 measured)
+number critical pressure: 4.160% root mean square, -11.88% at most, octadecane (1.30000e6 measured)
+number molar mass: 4.241% root mean square, -11.05% at most, 2,2-dimethylbutane (8.61780e1 measured)
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
