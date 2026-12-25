@@ -17,9 +17,17 @@ export interface Stream {
   S: number;
   metals: number;
 }
+/** The fires of one unit of the network that burn the refinery's own gas, in the first hour, in watts. */
+export interface Fire {
+  unit: string;
+  gives: number;
+  /** What its gas holds. The rest goes up the stack and through the walls. */
+  burns: number;
+}
 export interface Whole {
   about: string;
   streams: Stream[];
+  fires: Fire[];
 }
 
 /** Grams in a mole. */
@@ -52,5 +60,20 @@ export function whole({ head, rows }: State): Whole {
       C: Math.round(grams("C")), H: Math.round(grams("H")), S: Math.round(grams("S")), metals: Math.round(grams("Ni") + grams("V")),
     };
   });
-  return { about: "Written by `bun run state` from FORL's plant state. Grams an hour, in the first hour of the day.", streams };
+  const fires = new Map<string, Fire>();
+  for (const [object, of] of first) {
+    if (!of.has("fuel_share")) continue;
+    const watts = (quantity: string) => {
+      const found = of.get(quantity);
+      if (found?.unit !== "J") throw Error(`${object} has no ${quantity} in J`);
+      return (found.value * hour) / 3600;
+    };
+    const unit = object.split("/")[0]!;
+    const { gives, burns } = fires.get(unit) ?? { gives: 0, burns: 0 };
+    fires.set(unit, { unit, gives: gives + watts("heat"), burns: burns + watts("gross_heat") });
+  }
+  return {
+    about: "Written by `bun run state` from FORL's plant state. Grams an hour, and watts, in the first hour of the day.",
+    streams, fires: [...fires.values()].map((f) => ({ unit: f.unit, gives: Math.round(f.gives), burns: Math.round(f.burns) })),
+  };
 }

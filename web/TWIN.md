@@ -232,7 +232,7 @@ The unit is a continuous reformer in the Asia Pacific, described in [Pashikanti'
 ### The whole refinery on one sheet
 
 The sheet in the page's chapter on the plant is a drawing and no scene. It shows the first hour of the day that the example
-`crude_state` of `forl-flowsheet` writes: 31 units in one network, drawn as ten plants, with a ribbon for every stream between
+`crude_state` of `forl-flowsheet` writes: 46 units in one network, drawn as eleven plants, with a ribbon for every stream between
 them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole.test.ts` adds up every plant, in all and by element.
 
 - **It stands at level 1** in `docs/twin.md`. Each unit keeps the level of its own model, but no plant was found that prints a
@@ -242,10 +242,15 @@ them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole
 - **The cracker's hour** is a run of the cracker in Burgas, that of 11 April 2022, with Leona's oil in place of its own.
 - **The gas plant** (RC-33.68) is a drum and four towers behind the cracker and the coker, at level 1. Its stages, pressures and limits are those of
   a plant in China, and its oils boil like those of an American cracker. The cracker's main fractionator isn't calculated.
-- **Left out of the drawing:** streams that stay inside one of the ten plants, such as the hydrogen that goes around in the
+- **Its own gas** (RC-33.70) is washed with an amine and burned, at level 1: no refinery was found that prints its gas, its fires and
+  its steam together. Nine heaters come first. What is left raises steam under boilers, more than FORL's refinery has a use for.
+  The corner of the sheet says what each fire gives. Nearly a fifth of what the gas holds goes up the chimneys and through the walls.
+  Held against a refinery in Detroit, the crude heaters burn nearly twice as much for a barrel, and FORL doesn't know why.
+- **Left out of the drawing:** streams that stay inside one of the eleven plants, such as the hydrogen that goes around in the
   reformer and in the hydrotreater, and streams with nothing in them. Steam that comes out again as water is written under its
-  plant. No ribbon is thinner than 1.4 pixels, so that a trace can still be seen.
-- **The heaters' fuel isn't on the sheet.** FORL works it out, and its forecast for a refinery in Detroit failed.
+  plant. Ten streams of air into ten fires are drawn as one, and so is their flue gas, which ends beside its plant. The boilers'
+  steam isn't drawn, because FORL counts it and pipes none of it. No ribbon is thinner than 1.4 pixels, so that a trace can still
+  be seen.
 
 ## 6. What is simplified
 

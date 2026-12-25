@@ -1,5 +1,5 @@
 {
- "about": "Written by `bun run state` from FORL's plant state. Grams an hour, in the first hour of the day.",
+ "about": "Written by `bun run state` from FORL's plant state. Grams an hour, and watts, in the first hour of the day.",
  "streams": [
   {
    "id": "feed.crude",
@@ -384,7 +384,7 @@
   {
    "id": "GASPLANT.0",
    "from": "GASPLANT",
-   "to": "",
+   "to": "OILVAPOR",
    "weight": 22085356,
    "C": 15849789,
    "H": 4782629,
@@ -554,7 +554,7 @@
   {
    "id": "STABILIZER.2",
    "from": "STABILIZER",
-   "to": "",
+   "to": "FUELGAS",
    "weight": 1324789,
    "C": 1038262,
    "H": 286527,
@@ -664,7 +664,7 @@
   {
    "id": "PSA.1",
    "from": "PSA",
-   "to": "",
+   "to": "FUELGAS",
    "weight": 2043182,
    "C": 1526113,
    "H": 517070,
@@ -810,6 +810,413 @@
    "H": 37122,
    "S": 590345,
    "metals": 0
+  },
+  {
+   "id": "feed.TOWERFIRE-air",
+   "from": "",
+   "to": "TOWERFIRE",
+   "weight": 137643855,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.VACUUMFIRE-air",
+   "from": "",
+   "to": "VACUUMFIRE",
+   "weight": 36265621,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.REFORMERFIRE1-air",
+   "from": "",
+   "to": "REFORMERFIRE1",
+   "weight": 11839864,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.REFORMERFIRE2-air",
+   "from": "",
+   "to": "REFORMERFIRE2",
+   "weight": 11922316,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.REFORMERFIRE3-air",
+   "from": "",
+   "to": "REFORMERFIRE3",
+   "weight": 6716930,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.REFORMERFIRE4-air",
+   "from": "",
+   "to": "REFORMERFIRE4",
+   "weight": 4431011,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.TREATERFIRE-air",
+   "from": "",
+   "to": "TREATERFIRE",
+   "weight": 12917328,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.COKERFIRE-air",
+   "from": "",
+   "to": "COKERFIRE",
+   "weight": 59541359,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.CRACKERFIRE-air",
+   "from": "",
+   "to": "CRACKERFIRE",
+   "weight": 52728490,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "feed.BOILERS-air",
+   "from": "",
+   "to": "BOILERS",
+   "weight": 238198767,
+   "C": 0,
+   "H": 0,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "OILVAPOR.0",
+   "from": "OILVAPOR",
+   "to": "GASABSORBER",
+   "weight": 20040384,
+   "C": 14040603,
+   "H": 4550644,
+   "S": 1449137,
+   "metals": 0
+  },
+  {
+   "id": "OILVAPOR.1",
+   "from": "OILVAPOR",
+   "to": "FUELGAS",
+   "weight": 2044972,
+   "C": 1809186,
+   "H": 231984,
+   "S": 3800,
+   "metals": 0
+  },
+  {
+   "id": "GASABSORBER.0",
+   "from": "GASABSORBER",
+   "to": "FUELGAS",
+   "weight": 18500303,
+   "C": 14040603,
+   "H": 4459530,
+   "S": 169,
+   "metals": 0
+  },
+  {
+   "id": "GASABSORBER.1",
+   "from": "GASABSORBER",
+   "to": "GASREGENERATOR",
+   "weight": 86110457,
+   "C": 15426417,
+   "H": 9494935,
+   "S": 1462737,
+   "metals": 0
+  },
+  {
+   "id": "GASREGENERATOR.0",
+   "from": "GASREGENERATOR",
+   "to": "GASABSORBER",
+   "weight": 84570376,
+   "C": 15426417,
+   "H": 9403821,
+   "S": 13770,
+   "metals": 0
+  },
+  {
+   "id": "GASREGENERATOR.1",
+   "from": "GASREGENERATOR",
+   "to": "",
+   "weight": 1540082,
+   "C": 0,
+   "H": 91114,
+   "S": 1448968,
+   "metals": 0
+  },
+  {
+   "id": "FUELGAS.0",
+   "from": "FUELGAS",
+   "to": "BURNERS",
+   "weight": 23913246,
+   "C": 18414163,
+   "H": 5495112,
+   "S": 3969,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.0",
+   "from": "BURNERS",
+   "to": "TOWERFIRE",
+   "weight": 5504415,
+   "C": 4238621,
+   "H": 1264880,
+   "S": 914,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.1",
+   "from": "BURNERS",
+   "to": "VACUUMFIRE",
+   "weight": 1450272,
+   "C": 1116768,
+   "H": 333263,
+   "S": 241,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.2",
+   "from": "BURNERS",
+   "to": "REFORMERFIRE1",
+   "weight": 516947,
+   "C": 398070,
+   "H": 118791,
+   "S": 86,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.3",
+   "from": "BURNERS",
+   "to": "REFORMERFIRE2",
+   "weight": 542581,
+   "C": 417809,
+   "H": 124682,
+   "S": 90,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.4",
+   "from": "BURNERS",
+   "to": "REFORMERFIRE3",
+   "weight": 305686,
+   "C": 235390,
+   "H": 70245,
+   "S": 51,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.5",
+   "from": "BURNERS",
+   "to": "REFORMERFIRE4",
+   "weight": 201654,
+   "C": 155282,
+   "H": 46339,
+   "S": 33,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.6",
+   "from": "BURNERS",
+   "to": "TREATERFIRE",
+   "weight": 559866,
+   "C": 431119,
+   "H": 128654,
+   "S": 93,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.7",
+   "from": "BURNERS",
+   "to": "COKERFIRE",
+   "weight": 2515300,
+   "C": 1936883,
+   "H": 578000,
+   "S": 417,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.8",
+   "from": "BURNERS",
+   "to": "CRACKERFIRE",
+   "weight": 2335829,
+   "C": 1798683,
+   "H": 536759,
+   "S": 388,
+   "metals": 0
+  },
+  {
+   "id": "BURNERS.9",
+   "from": "BURNERS",
+   "to": "BOILERS",
+   "weight": 9980696,
+   "C": 7685538,
+   "H": 2293500,
+   "S": 1656,
+   "metals": 0
+  },
+  {
+   "id": "TOWERFIRE.0",
+   "from": "TOWERFIRE",
+   "to": "",
+   "weight": 143148270,
+   "C": 4238621,
+   "H": 1264880,
+   "S": 914,
+   "metals": 0
+  },
+  {
+   "id": "VACUUMFIRE.0",
+   "from": "VACUUMFIRE",
+   "to": "",
+   "weight": 37715893,
+   "C": 1116768,
+   "H": 333263,
+   "S": 241,
+   "metals": 0
+  },
+  {
+   "id": "REFORMERFIRE1.0",
+   "from": "REFORMERFIRE1",
+   "to": "",
+   "weight": 12356812,
+   "C": 398070,
+   "H": 118791,
+   "S": 86,
+   "metals": 0
+  },
+  {
+   "id": "REFORMERFIRE2.0",
+   "from": "REFORMERFIRE2",
+   "to": "",
+   "weight": 12464897,
+   "C": 417809,
+   "H": 124682,
+   "S": 90,
+   "metals": 0
+  },
+  {
+   "id": "REFORMERFIRE3.0",
+   "from": "REFORMERFIRE3",
+   "to": "",
+   "weight": 7022616,
+   "C": 235390,
+   "H": 70245,
+   "S": 51,
+   "metals": 0
+  },
+  {
+   "id": "REFORMERFIRE4.0",
+   "from": "REFORMERFIRE4",
+   "to": "",
+   "weight": 4632665,
+   "C": 155282,
+   "H": 46339,
+   "S": 33,
+   "metals": 0
+  },
+  {
+   "id": "TREATERFIRE.0",
+   "from": "TREATERFIRE",
+   "to": "",
+   "weight": 13477194,
+   "C": 431119,
+   "H": 128654,
+   "S": 93,
+   "metals": 0
+  },
+  {
+   "id": "COKERFIRE.0",
+   "from": "COKERFIRE",
+   "to": "",
+   "weight": 62056660,
+   "C": 1936883,
+   "H": 578000,
+   "S": 417,
+   "metals": 0
+  },
+  {
+   "id": "CRACKERFIRE.0",
+   "from": "CRACKERFIRE",
+   "to": "",
+   "weight": 55064319,
+   "C": 1798683,
+   "H": 536759,
+   "S": 388,
+   "metals": 0
+  },
+  {
+   "id": "BOILERS.0",
+   "from": "BOILERS",
+   "to": "",
+   "weight": 248179463,
+   "C": 7685538,
+   "H": 2293500,
+   "S": 1656,
+   "metals": 0
+  }
+ ],
+ "fires": [
+  {
+   "unit": "TOWER",
+   "gives": 70108662,
+   "burns": 84979521
+  },
+  {
+   "unit": "VACUUM",
+   "gives": 18471832,
+   "burns": 22389921
+  },
+  {
+   "unit": "COKER",
+   "gives": 31089694,
+   "burns": 38832288
+  },
+  {
+   "unit": "REFORMER",
+   "gives": 18776417,
+   "burns": 24189977
+  },
+  {
+   "unit": "HYDROTREATER",
+   "gives": 7194684,
+   "burns": 8643450
+  },
+  {
+   "unit": "CRACKER",
+   "gives": 28468134,
+   "burns": 36061535
+  },
+  {
+   "unit": "BOILERS",
+   "gives": 125976155,
+   "burns": 154086266
   }
  ]
 }

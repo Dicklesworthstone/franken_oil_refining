@@ -465,6 +465,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 .whole tspan { font: 560 12.5px var(--mono); fill: var(--text); letter-spacing: -.02em; }
 .whole .side { font-size: 12px; fill: var(--muted); } .whole .side tspan { font-size: 11.5px; fill: var(--soft); }
 .whole text.near { fill: var(--text); }
+.whole .heat text { fill: var(--muted); font-size: 12.5px; } .whole .heat rect { fill: #e2703a; stroke: none; opacity: .72; } .whole .heat.near text { fill: var(--text); } .whole .heat.near rect { opacity: 1; } .whole .heat-title { fill: var(--text); }
 .whole .box { cursor: pointer; outline: none; }
 .whole rect { fill: #1d1729; stroke: var(--line-3); stroke-width: 1.2; transition: y .6s var(--ease), height .6s var(--ease), stroke .2s; }
 .whole .idle { opacity: .4; } .whole .box text { font: 620 13.5px var(--sans); fill: var(--text); letter-spacing: -.01em; }

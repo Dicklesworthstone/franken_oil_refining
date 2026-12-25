@@ -1,6 +1,6 @@
 /**
  * The whole refinery on one sheet: every stream of FORL's network from the crude to the last product, as wide as what
- * it carries. The network's units are drawn as ten plants, and a stream inside one of them is not drawn.
+ * it carries. The network's units are drawn as eleven plants, and a stream inside one of them is not drawn.
  */
 import type { Figure } from "../figure";
 import { html } from "../format";
@@ -36,6 +36,7 @@ export const plants: Plant[] = [
   { id: "reformer", name: ["Reformer"], holds: ["NAPHTHA", "REFORMER", "REFSEP", "REFSPLIT", "RECONTACT1", "RECONTACT2", "REFOIL"], does: "Four beds of platinum catalyst turn naphtha into high-octane gasoline. Hydrogen comes off, and most of its gas goes around again." },
   { id: "columns", name: ["Reformate", "columns"], holds: ["STABILIZER", "SPLITTER"], does: "Two columns take the propane and butane out of the reformer’s oil, then split it into a light and a heavy half." },
   { id: "hydrogen", name: ["Hydrogen", "plant"], holds: ["SMR", "SHIFT", "KNOCKOUT", "PURIFIER", "FURNACE", "PSA", "HEADER"], does: "Makes hydrogen from natural gas and steam, and cleans what the reformer sends over." },
+  { id: "fuel", name: ["Fuel and", "steam"], holds: ["OILVAPOR", "GASABSORBER", "GASREGENERATOR", "FUELGAS", "BURNERS", "TOWERFIRE", "VACUUMFIRE", "REFORMERFIRE1", "REFORMERFIRE2", "REFORMERFIRE3", "REFORMERFIRE4", "TREATERFIRE", "COKERFIRE", "CRACKERFIRE", "BOILERS"], does: "Washes the sulfide out of the refinery’s own gas and burns it. Nine heaters come first, and boilers raise steam with the rest." },
   { id: "treater", name: ["Hydrotreater"], holds: ["DIESELS", "HTGAS", "HYDROTREATER", "HTSEP", "ABSORBER", "REGENERATOR", "PURGE"], does: "Hydrogen pulls the sulfur out of the diesel. An amine wash takes it from the gas, and the hydrogen goes around again." },
 ];
 const plant = (id: string) => plants.some((p) => p.id === id);
@@ -69,7 +70,7 @@ const names: Record<string, [name: string, kind: string]> = {
   "CRACKER.0": ["Cracker gas", "gas"],
   "CRACKER.1": ["Raw gasoline", "naphtha"],
   "CRACKER.2": ["Raw cycle oils", "gasoil"],
-  "CRACKER.3": ["Cracker flue gas", "stack"],
+  "CRACKER.3": ["flue gas", "stack"],
   "CRACKER.4": ["water", "steam"],
   "CRACKER.5": ["Metals on catalyst", "residue"],
   "COKER.0": ["Coke", "coke"],
@@ -83,11 +84,11 @@ const names: Record<string, [name: string, kind: string]> = {
   "REFOIL.0": ["Reformate", "naphtha"],
   "RECONTACT2.1": ["Hydrogen-rich gas", "hydro"],
   "STABILIZER.1": ["LPG", "gas"],
-  "STABILIZER.2": ["Fuel gas", "gas"],
+  "STABILIZER.2": ["Reformer’s vapor", "gas"],
   "SPLITTER.0": ["Heavy reformate", "naphtha"],
   "SPLITTER.1": ["Light reformate", "naphtha"],
   "KNOCKOUT.0": ["Water", "water"],
-  "FURNACE.0": ["Furnace flue gas", "stack"],
+  "FURNACE.0": ["flue gas", "stack"],
   "PSA.1": ["Tail gas", "gas"],
   "HEADER.0": ["Hydrogen", "hydro"],
   "HEADER.1": ["Hydrogen for sale", "hydro"],
@@ -96,7 +97,11 @@ const names: Record<string, [name: string, kind: string]> = {
   "HTSEP.0": ["Clean diesel", "diesel"],
   "REGENERATOR.1": ["Hydrogen sulfide", "sulfur"],
   "PURGE.1": ["purge gas", "gas"],
+  "GASREGENERATOR.1": ["Hydrogen sulfide", "sulfur"],
 };
+/** Each of the ten fires has air and flue gas of its own. */
+const called = (id: string): [name: string, kind: string] | undefined =>
+  names[id] ?? (/^feed\.([A-Z]+FIRE\d?|BOILERS)-air$/.test(id) ? ["air", "air"] : /^([A-Z]+FIRE\d?|BOILERS)\.0$/.test(id) ? ["flue gas", "stack"] : undefined);
 
 export interface Link {
   id: string;
@@ -105,21 +110,30 @@ export interface Link {
   /** A plant, or empty for the world outside. */
   from: string;
   to: string;
-  stream: Stream;
+  stream: Omit<Stream, "id" | "from" | "to">;
+  /** How many of the network's streams it stands for. */
+  count: number;
 }
-/** The streams that cross a plant's fence. */
-export const links = (w: Whole): Link[] =>
-  w.streams.flatMap((stream) => {
+/** The streams that cross a plant's fence. Those with one name from one plant to another are one, under the id of the first. */
+export function links(w: Whole): Link[] {
+  const found: Link[] = [];
+  for (const { id, from: left, to: right, ...stream } of w.streams) {
     const at = (unit: string) => {
       if (unit && !home.has(unit)) throw Error(`No plant holds ${unit}`);
       return unit ? home.get(unit)! : "";
     };
-    const [from, to] = [at(stream.from), at(stream.to)];
-    if (from === to) return [];
-    const name = names[stream.id];
-    if (!name) throw Error(`${stream.id} has no name`);
-    return [{ id: stream.id, name: name[0], kind: name[1], from, to, stream }];
-  });
+    const [from, to] = [at(left), at(right)];
+    if (from === to) continue;
+    const name = called(id);
+    if (!name) throw Error(`${id} has no name`);
+    const same = found.find((l) => l.from === from && l.to === to && l.name === name[0]);
+    if (same) {
+      for (const f of ["weight", "C", "H", "S", "metals"] as const) same.stream[f] += stream[f];
+      same.count++;
+    } else found.push({ id, name: name[0], kind: name[1], from, to, stream, count: 1 });
+  }
+  return found;
+}
 
 /** Grams an hour to three digits, in the unit that suits them. */
 export function heavy(grams: number): string {
@@ -133,17 +147,17 @@ const BOX = 96;
 /** The least height of a plant's box, and of a product's line of text. */
 const LOW = 46;
 const LINE = 21;
-/** The height of the crude, or of whatever is followed, without gaps. */
-const TALL = 400;
+/** The height of the crude, or of whatever is followed, without gaps. Only the weight has to leave room for the fires' air. */
+const TALL: Record<Follow, number> = { weight: 340, C: 470, H: 470, S: 470, metals: 470 };
 /** The left edges of the columns; the last is where the products' ribbons end. */
 const COLUMNS = [0, 112, 290, 512, 734, 914, 1066];
 const LAST = COLUMNS.length - 1;
 /** What passes under the reformer's side of the sheet on its way to the right. */
-const BURNED = ["CRACKER.3", "CRACKER.5"];
-const CRACKED = ["GASPLANT.2", "GASPLANT.1", "GASPLANT.0", "GASPLANT.3"];
+const BURNED = ["CRACKER.5"];
+const CRACKED = ["GASPLANT.2", "GASPLANT.1", "GASPLANT.3"];
 const COKED = ["COKER.2", "COKER.3", "COKER.0"];
 const DIESELS = ["TOWER.3", "TOWER.4", "TOWER.5"];
-const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "SPLITTER.1", "SPLITTER.0", "STABILIZER.2", "HEADER.1", "PSA.1", "FURNACE.0", "KNOCKOUT.0", "TOWER.2"];
+const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "SPLITTER.1", "SPLITTER.0", "HEADER.1", "KNOCKOUT.0", "TOWER.2"];
 /** From top to bottom. What isn't a plant is a stream that passes this column. */
 const ORDER: string[][] = [
   [],
@@ -151,8 +165,8 @@ const ORDER: string[][] = [
   ["splitter", "TOWER.2", ...DIESELS, "vacuum"],
   ["DEHEXANIZER.1", "reformer", "TOWER.2", ...DIESELS, "cracker", "coker"],
   ["DEHEXANIZER.1", "columns", "hydrogen", "TOWER.2", ...DIESELS, ...BURNED, "gasplant", ...COKED],
-  [...REFORMED, "treater", ...BURNED, ...CRACKED, ...COKED],
-  [...REFORMED, "HTSEP.0", "REGENERATOR.1", ...BURNED, ...CRACKED, ...COKED],
+  [...REFORMED, "treater", ...BURNED, ...CRACKED, ...COKED, "fuel"],
+  [...REFORMED, "HTSEP.0", "REGENERATOR.1", ...BURNED, ...CRACKED, ...COKED, "GASREGENERATOR.1"],
 ];
 const column = (id: string) => ORDER.findIndex((c) => c.includes(id));
 
@@ -191,7 +205,7 @@ export function sheet(all: Link[], follow: Follow): Sheet {
   const drawn = all.filter((l) => l.kind !== "steam");
   const on = (id: string, way: "from" | "to") => drawn.filter((l) => l[way] === id).sort((a, b) => rank(a, way) - rank(b, way));
   const total = Math.max(...plants.flatMap((p) => (["from", "to"] as const).map((way) => on(p.id, way).reduce((n, l) => n + l.stream[follow], 0))));
-  const wide = (l: Link) => (l.stream[follow] ? Math.max(1.4, (l.stream[follow] / total) * TALL) : 0);
+  const wide = (l: Link) => (l.stream[follow] ? Math.max(1.4, (l.stream[follow] / total) * TALL[follow]) : 0);
   const tall = (list: Link[]) => list.reduce((n, l) => n + wide(l), 0);
   const [at, out, into] = [new Map<string, Place>(), new Map<string, Place>(), new Map<string, Place>()];
   const pile = (list: Link[], box: Place, to: Map<string, Place>) => {
@@ -240,6 +254,8 @@ export function sheet(all: Link[], follow: Follow): Sheet {
 /** The order of a plant's streams along its box, by where they go to or come from. */
 function rank(l: Link, way: "from" | "to"): number {
   if (way === "from") {
+    // Flue gas goes up a chimney beside its plant: below what else leaves it, but at the cracker, whose oils go down from here, above.
+    if (l.kind === "stack") return l.from === "cracker" ? -1 : 1e4;
     const next = ORDER[column(l.from) + 1]!;
     return next.includes(l.id) ? next.indexOf(l.id) : l.to && column(l.to) > column(l.from) ? next.indexOf(l.to) : -1;
   }
@@ -264,10 +280,10 @@ function ribbon(places: (Place & { x: number; to: number })[]): string {
 
 export function drawing(w: Whole, s: S): string {
   const all = links(w);
-  const { at, out, into, height } = sheet(all, s.follow);
+  const { at, out, into } = sheet(all, s.follow);
   // As tall as the tallest of the five, so that the page stays where it is when one follows something else.
   const most = Math.max(...follows.map(([f]) => sheet(all, f).height));
-  const down = 24 + (most - height) / 2;
+  const down = 24;
   const move = (p: Place) => ({ y: p.y + down, h: p.h });
   const word = (x: number, y: number, anchor: string, cls: string, name: string, grams: number) =>
     `<text class="${cls}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${html(name)} <tspan>${heavy(grams)}</tspan></text>`;
@@ -283,6 +299,15 @@ export function drawing(w: Whole, s: S): string {
       const from = l.kind === "crude" ? 0 : box - 22;
       d = ribbon([{ ...end, x: from, to: from }, { ...end, x: box, to: box }]);
       if (l.kind === "crude") words += word(0, end.y - 12, "start", `end${near}`, l.name, grams);
+    } else if (grams && l.kind === "stack") {
+      const start = move(out.get(l.id)!);
+      const box = COLUMNS[column(l.from)]! + BOX;
+      d = ribbon([{ ...start, x: box, to: box }, { ...start, x: box + 22, to: box + 22 }]);
+      // Beside a thin one other streams pass, so its words stand below the plant, or below and beside what the plant is supplied with.
+      const plant = move(at.get(l.from)!);
+      const supplied = supplies(all, l.from).some((x) => x.stream[s.follow]);
+      if (start.h >= 20) words += word(box + 28, start.y + start.h / 2 + 4, "start", `side${near}`, l.name, grams);
+      else words += word(supplied ? box + 16 : box, plant.y + plant.h + 15, supplied ? "start" : "end", `side${near}`, l.name, grams);
     } else if (grams && l.to && column(l.to) < column(l.from)) {
       // The one stream that goes back: up from the hydrotreater and left into the hydrogen plant.
       const [a, b] = [move(at.get(l.from)!), move(at.get(l.to)!)];
@@ -308,14 +333,30 @@ export function drawing(w: Whole, s: S): string {
       const text = lines.map((t, i) => `<text x="${x + BOX / 2}" y="${(y + h / 2 + 5 + (i - (lines.length - 1) / 2) * 17).toFixed(1)}" text-anchor="middle">${t}</text>`).join("");
       const side = `side${on ? " near" : ""}`;
       const under = supplies(all, q.id).filter((l) => l.stream[s.follow]);
-      const what = [...new Set(under.flatMap((l) => l.name.replace(" for the fire", "").split(", ")))].join(", ");
+      const what = [...new Set(under.flatMap((l) => l.name.replace(" for the fire", "").replace("natural ", "").split(", ")))].join(", ");
       if (under.length) words += word(x + BOX, y + h + 15, "end", side, what, sum(under, s.follow));
       const air = all.find((l) => l.kind === "air" && l.to === q.id && !under.includes(l) && l.stream[s.follow]);
       if (air) words += word(x - 28, move(into.get(air.id)!).y + 14, "end", side, air.name, air.stream[s.follow]);
       return `<g class="box${on ? " on" : ""}${idle ? " idle" : ""}" role="button" tabindex="0" aria-pressed="${on}" aria-label="${lines.join(" ")}" data-set='{"unit":"${q.id}"}'><rect x="${x}" y="${y.toFixed(1)}" width="${BOX}" height="${h.toFixed(1)}" rx="9"/>${text}</g>`;
     })
     .join("");
-  return `<svg class="whole" viewBox="0 0 ${W} ${(most + 48).toFixed(0)}" role="group" aria-label="The refinery from crude to products. Pick a plant to open its books."><g>${ribbons}</g><g>${words}</g>${boxes}</svg>`;
+  return `<svg class="whole" viewBox="0 0 ${W} ${(most + 48).toFixed(0)}" role="group" aria-label="The refinery from crude to products. Pick a plant to open its books."><g>${ribbons}</g><g>${words}</g>${heated(w, s.unit, most + 24)}${boxes}</svg>`;
+}
+
+/** What the refinery's own gas heats, largest first, in the corner that the ribbons leave free. The last line stands at `foot`. */
+function heated(w: Whole, unit: string, foot: number): string {
+  const fires = [...w.fires].sort((a, b) => b.gives - a.gives);
+  const [step, left] = [25, COLUMNS[1]! + 112];
+  const top = foot - fires.length * step;
+  const lines = fires.map((f, i) => {
+    const id = home.get(f.unit)!;
+    const y = top + (i + 1) * step - 6;
+    const wide = (f.gives / fires[0]!.gives) * 300;
+    const name = f.unit === "BOILERS" ? "Steam" : plants.find((p) => p.id === id)!.name.filter(Boolean).join(" ");
+    const says = `${(f.gives / 1e6).toFixed(f.gives < 99.95e6 ? 1 : 0)}\u00a0MW`;
+    return `<g class="heat${id === unit ? " near" : ""}"><text x="${left - 12}" y="${y}" text-anchor="end">${name}</text><rect x="${left}" y="${y - 10}" width="${wide.toFixed(1)}" height="11" rx="2"/><text x="${(left + wide + 9).toFixed(1)}" y="${y}"><tspan>${says}</tspan></text></g>`;
+  });
+  return `<g><text class="heat-title" x="${COLUMNS[1]}" y="${top - 8}">The refinery’s own gas gives its heat to</text>${lines.join("")}</g>`;
 }
 
 /** What crosses a plant's fence, largest first. */

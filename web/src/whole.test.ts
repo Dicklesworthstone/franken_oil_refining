@@ -13,7 +13,7 @@ describe("the refinery from crude", () => {
     // The file rounds every stream to a gram, so a balance may miss by half a gram for each stream.
     for (const plant of ["", ...plants.map((p) => p.id)])
       for (const f of follow) {
-        const streams = all.filter((l) => l.from === plant || l.to === plant).length;
+        const streams = all.filter((l) => l.from === plant || l.to === plant).reduce((n, l) => n + l.count, 0);
         expect([plant, f, Math.abs(grams(plant, "to", f) - grams(plant, "from", f)) <= streams / 2]).toEqual([plant, f, true]);
       }
   });
@@ -41,6 +41,37 @@ describe("the refinery from crude", () => {
       for (const places of columns.values())
         for (const [i, b] of places.slice(1).entries()) expect(b.y).toBeGreaterThanOrEqual(places[i]!.y + places[i]!.h);
       expect(drawing(made, { follow: f, unit: "tower" })).not.toMatch(/NaN|undefined|Infinity/);
+      // The list of the fires stands in the corner below the first four columns, whatever is followed.
+      const [most, first] = [sheet(all, "weight").height, drawing(made, { follow: f, unit: "tower" }).match(/<text class="heat-title" x="\d+" y="([\d.]+)"/)!];
+      expect(sheet(all, f).height).toBeLessThanOrEqual(most);
+      const left = [...at].filter(([id]) => ["tower", "splitter", "vacuum", "cracker", "coker", "reformer"].includes(id) || /@[123]$/.test(id));
+      for (const [, place] of left) expect(place.y + place.h + 24).toBeLessThan(Number(first[1]) - 14);
+    }
+  });
+  test("every fire that burns the refinery's own gas is in the corner with its heat, and no other", () => {
+    const burning = made.streams.filter((s) => s.from === "BURNERS").map((s) => s.to);
+    expect(burning.length).toBe(10);
+    // Four of the ten are the reformer's, and stand in one line.
+    expect(made.fires.length).toBe(7);
+    const drawn = drawing(made, { follow: "weight", unit: "coker" });
+    expect([...drawn.matchAll(/<g class="heat( near)?"><text[^>]*>([^<]+)</g)].map((m) => [m[2], !!m[1]])).toEqual([
+      ["Steam", false], ["Crude tower", false], ["Coker", true], ["Catalytic cracker", false], ["Reformer", false], ["Vacuum tower", false], ["Hydrotreater", false],
+    ]);
+    // 365 MW of gas in docs/twin.md's usual hour. This hour's cracker makes a little more, and what the fires give is less than what they burn.
+    const [gives, burns] = [made.fires.reduce((n, f) => n + f.gives, 0) / 1e6, made.fires.reduce((n, f) => n + f.burns, 0) / 1e6];
+    expect(burns).toBeCloseTo(369.2, 1);
+    expect(gives).toBeCloseTo(300.1, 1);
+    for (const f of made.fires) expect(f.gives / f.burns).toBeWithin(0.77, 0.84);
+  });
+  test("flue gas leaves beside its plant and not among the products", () => {
+    const { at, out } = sheet(all, "weight");
+    const chimneys = all.filter((l) => l.kind === "stack");
+    expect(chimneys.map((l) => [l.from, l.to, l.count])).toEqual([["cracker", "", 1], ["hydrogen", "", 1], ["fuel", "", 10]]);
+    for (const l of chimneys) {
+      expect([...at.keys()].filter((k) => k.startsWith(`${l.id}@`))).toEqual([]);
+      const [box, stub] = [at.get(l.from)!, out.get(l.id)!];
+      expect(stub.y).toBeGreaterThanOrEqual(box.y - 1e-6);
+      expect(stub.y + stub.h).toBeLessThanOrEqual(box.y + box.h + 1e-6);
     }
   });
   test("the copy's numbers", () => {
