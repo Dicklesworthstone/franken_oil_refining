@@ -1,0 +1,11 @@
+{"ts": "2026-12-25T21:13:50+00:00", "step": 1, "check": "test", "ok": true, "seconds": 79.2, "counted": "913 numbers compared, verdicts on books, enough, law, second"}
+{"ts": "2026-12-25T21:14:13+00:00", "step": 2, "check": "second", "ok": true, "seconds": 23.7, "counted": "913 numbers, at most 4.6e-10 of a number and 4.7e-08 K from the table's"}
+{"ts": "2026-12-25T21:14:13+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 23.7, "counted": "913 numbers, at most 4.6e-10 of a number and 1.0e-03 K from the table's"}
+{"ts": "2026-12-25T21:14:13+00:00", "step": 4, "check": "state", "ok": true, "seconds": 5.8, "counted": "burnt 22080 balances, 2.8e-10; steam 456, 1.9e-16; law at most 3.898 and 3.829 ppm on average"}
+{"ts": "2026-12-25T21:14:40+00:00", "step": 5, "check": "day", "ok": true, "seconds": 36.5, "counted": "24 hours, 21912 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20; and at most 3.9e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23"}
+{"ts": "2026-12-25T21:14:40+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 17.9, "counted": "burnt: refused by ['burnt']; law: refused by ['elements', 'mass', 'burnt', 'law']; steam: refused by ['steam']"}
+{"ts": "2026-12-25T21:14:40+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 24.1, "counted": "second calculation: fails in 1 numbers"}
+{"ts": "2026-12-25T21:14:41+00:00", "verdict": "law", "words": "3.814 ppm where 162 and 60 are allowed, 37630 before the wash"}
+{"ts": "2026-12-25T21:14:41+00:00", "verdict": "enough", "words": "eleven fires take 14.58 t/h of 23.63, the boilers 9.06"}
+{"ts": "2026-12-25T21:14:41+00:00", "verdict": "books", "words": "hold every element to the count, heat to 0 J"}
+{"ts": "2026-12-25T21:14:41+00:00", "verdict": "second", "words": "913 numbers, at most 3.5e-3 K (0.01) at HYDROTREATER/exchanger feed_in_temperature, 7.8e-5 of a number (1e-4) at NAPHTHATREATER/heater fuel_warmth"}

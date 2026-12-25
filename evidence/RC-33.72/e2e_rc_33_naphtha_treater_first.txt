@@ -1,0 +1,41 @@
+# command: scripts/e2e/rc_33_naphtha_treater.sh OUT DAY
+# revision: ae894238be379fd911ecbc4e51822eec26a5163e; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+e 230659.929, FORL 230581.754
+hour 0: NAPHTHATREATER/stage.4 temperature: here 432.910481, FORL 432.8399
+hour 0: NAPHTHATREATER/stage.4 gas_amount: here 245837.532, FORL 245759.394
+hour 0: NAPHTHATREATER/stage.4 liquid_amount: here 212781.74, FORL 212706.661
+hour 0: NAPHTHATREATER/stage.5 temperature: here 445.511976, FORL 445.443829
+hour 0: NAPHTHATREATER/stage.5 gas_amount: here 227959.343, FORL 227884.301
+hour 0: NAPHTHATREATER/stage.5 liquid_amount: here 186768.55, FORL 186692.516
+hour 0: NAPHTHATREATER/stage.6 temperature: here 466.140296, FORL 466.082498
+hour 0: NAPHTHATREATER/stage.6 gas_amount: here 201946.153, FORL 201870.157
+hour 0: NAPHTHATREATER/stage.6 liquid_amount: here 1191068.71, FORL 1190346.84
+hour 0: NAPHTHATREATER/stage.7 temperature: here 472.032009, FORL 471.972325
+hour 0: NAPHTHATREATER/stage.7 gas_amount: here 675318.558, FORL 674596.733
+hour 0: NAPHTHATREATER/stage.7 liquid_amount: here 1282095.72, FORL 1281247.3
+hour 0: NAPHTHATREATER/stage.8 temperature: here 473.636528, FORL 473.575395
+hour 0: NAPHTHATREATER/stage.8 gas_amount: here 766345.567, FORL 765497.186
+hour 0: NAPHTHATREATER/stage.8 liquid_amount: here 1297061.7, FORL 1296179.32
+hour 0: NAPHTHATREATER/stage.9 temperature: here 474.917275, FORL 474.855347
+hour 0: NAPHTHATREATER/stage.9 gas_amount: here 781311.555, FORL 780429.213
+hour 0: NAPHTHATREATER/stage.9 liquid_amount: here 1305095.77, FORL 1304199.23
+hour 0: NAPHTHATREATER/stage.10 temperature: here 476.212997, FORL 476.150484
+hour 0: NAPHTHATREATER/stage.10 gas_amount: here 789345.622, FORL 788449.125
+hour 0: NAPHTHATREATER/stage.10 liquid_amount: here 1312846.79, FORL 1311939.47
+hour 0: NAPHTHATREATER/stage.11 temperature: here 477.545359, FORL 477.482363
+1 hours, 138 numbers: at most 4.9e-03 of a number (allowed 1e-04), at ('NAPHTHATREATER.1', 'amount.C9H20') in hour 0
+and at most 8.9e-02 K (allowed 0.01), at ('NAPHTHATREATER/bottoms-exchanger', 'outlet_out_temperature') in hour 0
+second calculation: fails in 79 numbers
+
+1 test          ok      145 numbers compared, verdicts on copies, design, detroit, second
+2 second        ok      138 numbers, at most 3.9e-10 of a number and 4.6e-08 K from the table's
+3 second-fault  ok      138 numbers, at most 3.9e-10 of a number and 1.0e-03 K from the table's
+4 state         ok      1 stream is a copy; the unit's balances 576, 3.7e-11
+5 day           ok      24 hours, 3312 numbers: at most 3.0e-06 of a number (allowed 1e-04), at ('NAPHTHATREATER/drum', 'gas_amount') in hour 23; and at most 2.5e-03 K (allowed 0.01), at ('NAPHTHATREATER/exchanger', 'closest_approach') in hour 10
+6 state-fault   ok      copies: refused by ['copies']; treated: refused by ['treated']
+7 day-fault     FAILED  second calculation: fails in 79 numbers
+    detroit fails 117.0 allowed 25
+    design fails +1.0 -28.2 allowed 15
+    copies holds 117.0 and Kaduna's 189.4; the sum 68.9, FORL +36.7, Taranto -38.7
+    second 138 numbers, at most 2.1e-3 K (0.01) and 3.0e-6 of a number (1e-4)
+# exit: 7

@@ -1,0 +1,14 @@
+# command: scripts/e2e/rc_33_naphtha_treater.sh OUT DAY
+# revision: bc295e4390aa077e432fd874bedd7eceb476f673; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote on ae894238be379fd911ecbc4e51822eec26a5163e
+1 test          ok      145 numbers compared, verdicts on copies, design, detroit, second
+2 second        ok      138 numbers, at most 3.9e-10 of a number and 4.6e-08 K from the table's
+3 second-fault  ok      138 numbers, at most 3.9e-10 of a number and 1.0e-03 K from the table's
+4 state         ok      1 stream is a copy; the unit's balances 576, 3.7e-11
+5 day           ok      24 hours, 3312 numbers: at most 3.0e-06 of a number (allowed 1e-04), at ('NAPHTHATREATER/drum', 'gas_amount') in hour 23; and at most 2.5e-03 K (allowed 0.01), at ('NAPHTHATREATER/exchanger', 'closest_approach') in hour 10
+6 state-fault   ok      copies: refused by ['copies']; treated: refused by ['treated']
+7 day-fault     ok      second calculation: fails in 79 numbers
+    design fails +1.0 -28.2 allowed 15
+    detroit fails 117.0 allowed 25
+    copies holds 117.0 and Kaduna's 189.4; the sum 68.9, FORL +36.7, Taranto -38.7
+    second 138 numbers, at most 2.1e-3 K (0.01) and 3.0e-6 of a number (1e-4)
+# exit: 0

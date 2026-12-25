@@ -1,0 +1,7 @@
+# command: python3 moved_groups.py OLD_DAY DAY (the script lies beside this file)
+# revision: ae894238be379fd911ecbc4e51822eec26a5163e; OLD_DAY is the day of commit dd79f419, 4ed02f23d49c08fc7ba06bdd33b4b7653727300515dea9fd2de3393724ca4e2b; DAY is what rc_33_crude_day.sh wrote
+270576 old numbers, 3215 moved: 1548 in what the rule names, 1667 elsewhere
+named: {'BOILERS': 24, 'BOILERS.0': 215, 'BOILERS/tubes': 312, 'BURNERS.9': 853, 'STEAM': 24, 'STEAM/from.boilers': 24, 'feed.BOILERS-air': 96}
+elsewhere: {'BURNERS.0': 44, 'BURNERS.1': 40, 'BURNERS.2': 49, 'BURNERS.3': 54, 'BURNERS.4': 48, 'BURNERS.5': 50, 'BURNERS.6': 51, 'BURNERS.7': 45, 'BURNERS.8': 33, 'COKER/heater': 35, 'COKERFIRE': 14, 'COKERFIRE.0': 92, 'CRACKER/heater': 32, 'CRACKERFIRE': 10, 'CRACKERFIRE.0': 70, 'HYDROTREATER/heater': 34, 'REFORMER/heater.1': 29, 'REFORMER/heater.2': 36, 'REFORMER/heater.3': 33, 'REFORMER/heater.4': 31, 'REFORMERFIRE1': 13, 'REFORMERFIRE1.0': 95, 'REFORMERFIRE2': 16, 'REFORMERFIRE2.0': 105, 'REFORMERFIRE3': 13, 'REFORMERFIRE3.0': 90, 'REFORMERFIRE4': 15, 'REFORMERFIRE4.0': 111, 'TOWER/heater': 36, 'TOWERFIRE': 14, 'TOWERFIRE.0': 84, 'TREATERFIRE': 15, 'TREATERFIRE.0': 91, 'VACUUM/heater': 35, 'VACUUMFIRE': 13, 'VACUUMFIRE.0': 91}
+largest relative step elsewhere: [(1.0, 'oil_mass.cracked-gasoline'), (1.0, 'oil.N'), (1.0, 'oil.H'), (1.0, 'amount.C10H22'), (0.0023474178403756437, 'amount.C9H18'), (0.0022123893805309075, 'amount.C10H14')]
+# exit: 0

@@ -1,0 +1,222 @@
+# command: cargo test -p forl-flowsheet --test naphtha_treater
+# revision: ae894238be379fd911ecbc4e51822eec26a5163e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.54s
+     Running tests/naphtha_treater.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/d2cafc1f63f11118/out/naphtha_treater-d2cafc1f63f11118)
+
+running 11 tests
+test a_second_calculation_finds_the_days_first_hour ... number NAPHTHATREATER heat - 1.216566300e7 1.216566496e7
+number NAPHTHATREATER.0 amount.C10H14 - 3.440561600e1 3.440561599e1
+number NAPHTHATREATER.0 amount.C10H20 - 1.829985290e3 1.829985290e3
+number NAPHTHATREATER.0 amount.C10H22 - 4.548389223e3 4.548389223e3
+number NAPHTHATREATER.0 amount.C4H10 - 5.800000000e-5 5.793567023e-5
+number NAPHTHATREATER.0 amount.C5H12 - 4.887996137e3 4.887996139e3
+number NAPHTHATREATER.0 amount.C6H12 - 4.410335644e4 4.410335644e4
+number NAPHTHATREATER.0 amount.C6H14 - 7.544446726e4 7.544446726e4
+number NAPHTHATREATER.0 amount.C6H6 - 8.887709759e3 8.887709759e3
+number NAPHTHATREATER.0 amount.C7H14 - 2.860397439e4 2.860397439e4
+number NAPHTHATREATER.0 amount.C7H16 - 5.043135645e4 5.043135645e4
+number NAPHTHATREATER.0 amount.C7H8 - 3.155494505e4 3.155494505e4
+number NAPHTHATREATER.0 amount.C8H10 - 4.748766791e4 4.748766791e4
+number NAPHTHATREATER.0 amount.C8H16 - 5.752832977e4 5.752832977e4
+number NAPHTHATREATER.0 amount.C8H18 - 7.174623107e4 7.174623107e4
+number NAPHTHATREATER.0 amount.C9H12 - 9.559412342e3 9.559412342e3
+number NAPHTHATREATER.0 amount.C9H18 - 2.853576332e4 2.853576333e4
+number NAPHTHATREATER.0 amount.C9H20 - 5.056611969e4 5.056611969e4
+number NAPHTHATREATER.0 enthalpy - -8.008244746e10 -8.008244746e10
+number NAPHTHATREATER.0 mass_flow - 1.496345654e1 1.496345654e1
+number NAPHTHATREATER.0 temperature - 4.006210047e2 4.006210047e2
+number NAPHTHATREATER.1 amount.C10H20 - 2.000000000e-6 2.264560212e-6
+number NAPHTHATREATER.1 amount.C10H22 - 6.000000000e-6 5.747419986e-6
+number NAPHTHATREATER.1 amount.C4H10 - 4.072000000e-2 4.072006433e-2
+number NAPHTHATREATER.1 amount.C5H12 - 2.302750774e3 2.302750772e3
+number NAPHTHATREATER.1 amount.C6H12 - 1.059731100e1 1.059731100e1
+number NAPHTHATREATER.1 amount.C6H14 - 9.130060400e1 9.130060403e1
+number NAPHTHATREATER.1 amount.C6H6 - 2.598838000e0 2.598838330e0
+number NAPHTHATREATER.1 amount.C7H14 - 3.737580000e-1 3.737584011e-1
+number NAPHTHATREATER.1 amount.C7H16 - 9.414660000e-1 9.414662645e-1
+number NAPHTHATREATER.1 amount.C7H8 - 1.470700000e-1 1.470697922e-1
+number NAPHTHATREATER.1 amount.C8H10 - 6.199000000e-3 6.199072137e-3
+number NAPHTHATREATER.1 amount.C8H16 - 1.238000000e-2 1.237953828e-2
+number NAPHTHATREATER.1 amount.C8H18 - 4.505400000e-2 4.505373339e-2
+number NAPHTHATREATER.1 amount.C9H12 - 4.000000000e-5 3.968042461e-5
+number NAPHTHATREATER.1 amount.C9H18 - 3.960000000e-4 3.955520028e-4
+number NAPHTHATREATER.1 amount.C9H20 - 9.100000000e-4 9.099224758e-4
+number NAPHTHATREATER.1 amount.H2 - 1.276882479e4 1.276882484e4
+number NAPHTHATREATER.1 enthalpy - -3.358089420e8 -3.358089421e8
+number NAPHTHATREATER.1 mass_flow - 5.583473471e-2 5.583473469e-2
+number NAPHTHATREATER.1 temperature - 3.292921865e2 3.292921863e2
+number NAPHTHATREATER.2 amount.C2H6 - 1.531181400e1 1.531181400e1
+number NAPHTHATREATER.2 amount.C3H8 - 1.127580800e1 1.127580800e1
+number NAPHTHATREATER.2 amount.C4H10 - 2.948147000e0 2.948147000e0
+number NAPHTHATREATER.2 amount.CH4 - 5.619294400e1 5.619294400e1
+number NAPHTHATREATER.2 amount.CO - 6.353350000e-1 6.353350000e-1
+number NAPHTHATREATER.2 amount.CO2 - 9.496106100e1 9.496106100e1
+number NAPHTHATREATER.2 amount.H2 - 7.583089630e5 7.583089630e5
+number NAPHTHATREATER.2 amount.N2 - 1.238806000e0 1.238806000e0
+number NAPHTHATREATER.2 enthalpy - 2.371049320e8 2.371049323e8
+number NAPHTHATREATER.2 mass_flow - 4.263925076e-1 4.263925076e-1
+number NAPHTHATREATER.2 temperature - 3.110000000e2 3.110000000e2
+number NAPHTHATREATER/bottoms-exchanger closest_approach - 1.039981560e2 1.039981560e2
+number NAPHTHATREATER/bottoms-exchanger feed_in_temperature - 3.121496963e2 3.121500000e2
+number NAPHTHATREATER/bottoms-exchanger feed_out_temperature - 4.061500000e2 4.061500000e2
+number NAPHTHATREATER/bottoms-exchanger heat_passed - 1.135033992e10 1.135033992e10
+number NAPHTHATREATER/bottoms-exchanger outlet_in_temperature - 5.101481560e2 5.101481560e2
+number NAPHTHATREATER/bottoms-exchanger outlet_out_temperature - 4.382708375e2 4.382713000e2
+number NAPHTHATREATER/condenser heat - -4.525474760e9 -4.525474763e9
+number NAPHTHATREATER/condenser temperature - 3.292921865e2 3.292921863e2
+number NAPHTHATREATER/cooler heat - -1.235019065e10 -1.235019247e10
+number NAPHTHATREATER/drum gas_amount - 3.246031271e5 3.246041018e5
+number NAPHTHATREATER/drum hydrogen_dissolved - 1.276882478e4 1.276882484e4
+number NAPHTHATREATER/drum mole_fraction.H2 - 9.926215181e-1 9.926215181e-1
+number NAPHTHATREATER/exchanger closest_approach - 3.737405493e1 3.737197494e1
+number NAPHTHATREATER/exchanger feed_in_temperature - 3.121498658e2 3.121500000e2
+number NAPHTHATREATER/exchanger feed_out_temperature - 5.661500000e2 5.661500000e2
+number NAPHTHATREATER/exchanger heat_passed - 4.840542298e10 4.840543273e10
+number NAPHTHATREATER/exchanger outlet_in_temperature - 6.431500000e2 6.431500000e2
+number NAPHTHATREATER/exchanger outlet_out_temperature - 4.007495890e2 4.007496837e2
+number NAPHTHATREATER/feed heat - 1.135033992e10 1.135033992e10
+number NAPHTHATREATER/feed temperature - 4.061500000e2 4.061500000e2
+number NAPHTHATREATER/heater boiled_before - 1.000000000e0 1.000000000e0
+number NAPHTHATREATER/heater heat - 1.235019065e10 1.235019247e10
+number NAPHTHATREATER/reboiler gas_amount - 8.276303036e5 8.276303037e5
+number NAPHTHATREATER/reboiler heat - 2.020840509e10 2.020840509e10
+number NAPHTHATREATER/reboiler liquid_amount - 5.157501098e5 5.157501098e5
+number NAPHTHATREATER/reboiler temperature - 5.101481560e2 5.101481560e2
+number NAPHTHATREATER/stage.1 gas_amount - 1.495214135e5 1.495214136e5
+number NAPHTHATREATER/stage.1 liquid_amount - 2.386234364e5 2.386234365e5
+number NAPHTHATREATER/stage.1 temperature - 4.112108550e2 4.112108550e2
+number NAPHTHATREATER/stage.10 gas_amount - 7.884491249e5 7.884491250e5
+number NAPHTHATREATER/stage.10 liquid_amount - 1.311939466e6 1.311939466e6
+number NAPHTHATREATER/stage.10 temperature - 4.761504842e2 4.761504842e2
+number NAPHTHATREATER/stage.11 gas_amount - 7.961893565e5 7.961893566e5
+number NAPHTHATREATER/stage.11 liquid_amount - 1.319882605e6 1.319882605e6
+number NAPHTHATREATER/stage.11 temperature - 4.774823633e2 4.774823633e2
+number NAPHTHATREATER/stage.12 gas_amount - 8.041324955e5 8.041324956e5
+number NAPHTHATREATER/stage.12 liquid_amount - 1.327904899e6 1.327904899e6
+number NAPHTHATREATER/stage.12 temperature - 4.788489383e2 4.788489383e2
+number NAPHTHATREATER/stage.13 gas_amount - 8.121547895e5 8.121547896e5
+number NAPHTHATREATER/stage.13 liquid_amount - 1.335800061e6 1.335800061e6
+number NAPHTHATREATER/stage.13 temperature - 4.802564615e2 4.802564615e2
+number NAPHTHATREATER/stage.14 gas_amount - 8.200499514e5 8.200499515e5
+number NAPHTHATREATER/stage.14 liquid_amount - 1.343326909e6 1.343326909e6
+number NAPHTHATREATER/stage.14 temperature - 4.817290993e2 4.817290993e2
+number NAPHTHATREATER/stage.15 gas_amount - 8.275767987e5 8.275767988e5
+number NAPHTHATREATER/stage.15 liquid_amount - 1.350198928e6 1.350198928e6
+number NAPHTHATREATER/stage.15 temperature - 4.833195746e2 4.833195746e2
+number NAPHTHATREATER/stage.16 gas_amount - 8.344488185e5 8.344488186e5
+number NAPHTHATREATER/stage.16 liquid_amount - 1.356046794e6 1.356046794e6
+number NAPHTHATREATER/stage.16 temperature - 4.851254824e2 4.851254824e2
+number NAPHTHATREATER/stage.17 gas_amount - 8.402966841e5 8.402966842e5
+number NAPHTHATREATER/stage.17 liquid_amount - 1.360357263e6 1.360357263e6
+number NAPHTHATREATER/stage.17 temperature - 4.873158380e2 4.873158380e2
+number NAPHTHATREATER/stage.18 gas_amount - 8.446071532e5 8.446071533e5
+number NAPHTHATREATER/stage.18 liquid_amount - 1.362431910e6 1.362431910e6
+number NAPHTHATREATER/stage.18 temperature - 4.901739453e2 4.901739453e2
+number NAPHTHATREATER/stage.19 gas_amount - 8.466818000e5 8.466818001e5
+number NAPHTHATREATER/stage.19 liquid_amount - 1.361464105e6 1.361464105e6
+number NAPHTHATREATER/stage.19 temperature - 4.941611680e2 4.941611680e2
+number NAPHTHATREATER/stage.2 gas_amount - 2.538010767e5 2.538010769e5
+number NAPHTHATREATER/stage.2 liquid_amount - 2.421144989e5 2.421144991e5
+number NAPHTHATREATER/stage.2 temperature - 4.189549963e2 4.189549963e2
+number NAPHTHATREATER/stage.20 gas_amount - 8.457139952e5 8.457139953e5
+number NAPHTHATREATER/stage.20 liquid_amount - 1.343380413e6 1.343380414e6
+number NAPHTHATREATER/stage.20 temperature - 4.999996464e2 4.999996464e2
+number NAPHTHATREATER/stage.3 gas_amount - 2.572921392e5 2.572921394e5
+number NAPHTHATREATER/stage.3 liquid_amount - 2.305817542e5 2.305817543e5
+number NAPHTHATREATER/stage.3 temperature - 4.246468968e2 4.246468968e2
+number NAPHTHATREATER/stage.4 gas_amount - 2.457593945e5 2.457593947e5
+number NAPHTHATREATER/stage.4 liquid_amount - 2.127066605e5 2.127066606e5
+number NAPHTHATREATER/stage.4 temperature - 4.328399002e2 4.328399001e2
+number NAPHTHATREATER/stage.5 gas_amount - 2.278843008e5 2.278843010e5
+number NAPHTHATREATER/stage.5 liquid_amount - 1.866925162e5 1.866925163e5
+number NAPHTHATREATER/stage.5 temperature - 4.454438295e2 4.454438295e2
+number NAPHTHATREATER/stage.6 gas_amount - 2.018701565e5 2.018701567e5
+number NAPHTHATREATER/stage.6 liquid_amount - 1.190346843e6 1.190346843e6
+number NAPHTHATREATER/stage.6 temperature - 4.660824982e2 4.660824981e2
+number NAPHTHATREATER/stage.7 gas_amount - 6.745967331e5 6.745967329e5
+number NAPHTHATREATER/stage.7 liquid_amount - 1.281247296e6 1.281247296e6
+number NAPHTHATREATER/stage.7 temperature - 4.719723249e2 4.719723249e2
+number NAPHTHATREATER/stage.8 gas_amount - 7.654971863e5 7.654971864e5
+number NAPHTHATREATER/stage.8 liquid_amount - 1.296179323e6 1.296179323e6
+number NAPHTHATREATER/stage.8 temperature - 4.735753953e2 4.735753953e2
+number NAPHTHATREATER/stage.9 gas_amount - 7.804292132e5 7.804292133e5
+number NAPHTHATREATER/stage.9 liquid_amount - 1.304199235e6 1.304199235e6
+number NAPHTHATREATER/stage.9 temperature - 4.748553474e2 4.748553474e2
+verdict second 138 numbers, at most 2.1e-3 K (0.01) and 3.0e-6 of a number (1e-4)
+ok
+test detroits_heaters_beside_the_forecast_and_two_copies ... number naphtha-charge-2017: 41.7 thousand Btu for a barrel, FORL 38.4, miss -7.9, a copy of Kaduna 38.0, miss -8.8
+number naphtha-charge-2022: 47.6 thousand Btu for a barrel, FORL 38.4, miss -19.4, a copy of Kaduna 38.0, miss -20.2
+number naphtha-stripper-2017: 27.3 thousand Btu for a barrel, FORL 55.9, miss +104.9, a copy of Kaduna 77.8, miss +185.6
+number naphtha-stripper-2018: 18.1 thousand Btu for a barrel, FORL 55.9, miss +208.2, a copy of Kaduna 77.8, miss +329.5
+verdict detroit fails 117.0 allowed 25
+verdict copies holds 117.0 and Kaduna's 189.4; the sum 68.9, FORL +36.7, Taranto -38.7
+ok
+test heat_runs_on_without_a_jump ... told charge at 2.60e6 Pa takes 178.6 to 191.7 J a mole for a kelvin
+told charge at 3.00e6 Pa takes 180.6 to 192.7 J a mole for a kelvin
+told charge at 3.27e6 Pa takes 182.1 to 193.4 J a mole for a kelvin
+told naphtha at 2.60e6 Pa takes 305.3 to 1268.6 J a mole for a kelvin
+told naphtha at 3.00e6 Pa takes 314.2 to 1158.3 J a mole for a kelvin
+told naphtha at 3.27e6 Pa takes 321.8 to 1058.2 J a mole for a kelvin
+told a mole of the charge takes 191.69 J for a kelvin below 620 K and 185.82 above
+ok
+test the_design_in_kaduna_beside_the_forecast ... number kaduna:charge heater: 0.05458 Gcal for a tonne, printed 0.05402, miss +1.0
+number kaduna:stripper's reboiler heater: 0.08931 Gcal for a tonne, printed 0.12447, miss -28.2
+verdict design fails +1.0 -28.2 allowed 15
+ok
+test the_meters_beside_the_chimneys ... told naphtha-charge-2017: 59.1 million Btu an hour by the chimney or as printed, 54.0 gross and 49.0 net by the meter, -8.7 in 100
+told naphtha-charge-2022: 71.5 million Btu an hour by the chimney or as printed, 64.7 gross and 58.7 net by the meter, -9.4 in 100
+told naphtha-stripper-2017: 31.8 million Btu an hour by the chimney or as printed, 35.8 gross and 32.5 net by the meter, +12.4 in 100
+told naphtha-stripper-2018: 33.0 million Btu an hour by the chimney or as printed, 35.1 gross and 31.8 net by the meter, +6.4 in 100
+told naphtha-charge-2022: the text says 60 million Btu an hour
+ok
+test the_same_heat_is_a_little_colder_with_the_isomers_spread_anew ... told the dehexanizer's bottoms have 400.8116 K, with their isomers spread anew 400.6211 K, and the treater finds 400.6210 K
+ok
+test the_stripper_stands_under_the_pressure_that_makes_its_bottoms_as_hot_as_in_kaduna ... told turn 0 1548193.000 Pa 512.275903 K
+told turn 1 1503139.079 Pa 510.150019 K
+told turn 2 1503138.666 Pa 510.150000 K
+number stripper:pressure 1503138.7 Pa
+ok
+test what_cannot_be_is_refused ... told a bed colder than its feed: Some(InvalidOperation)
+told a bed that cools: Some(InvalidOperation)
+told a heater that cools: Some(InvalidOperation)
+told no hydrogen: Some(InvalidOperation)
+told an exchanger that crosses: Some(OutsideRange { variable: "feed_k_where_the_exchanger_is_as_warm_as_what_warms_it", value: 312.14961732947864, supported: [0.0, 0.0] })
+told bottoms colder than the feed: Some(OutsideRange { variable: "stripper_feed_that_has_boiled_kg", value: 44308.77074089025, supported: [0.0, 9935.122134015703] })
+told a stripper that boils nothing: Some(OutsideRange { variable: "stripper_feed_that_has_boiled_kg", value: 1645.6486485141752, supported: [0.0, 255.0744934532903] })
+told a drum in which the naphtha boils: Some(OutsideRange { variable: "drum_hydrogen", value: -0.0011119089657488717, supported: [0.0, 1.0] })
+told little hydrogen: OutsideRange { variable: "taken_from_the_header_umol", value: 12768824785.0, supported: [0.0, 1000000000.0] }
+ok
+test what_else_the_settings_would_give ... told Taranto's fuel of 2005 42.227 thousand Btu for a barrel, 0.08120 Gcal net for a tonne
+told olefins give 124.1 kJ for a kilogram and warm the bed by 41.2 K
+told hydrogen 50 m3, charge heater: 0.05346 Gcal for a tonne, -2.0 in 100, 37.621 thousand Btu fired for a barrel
+told hydrogen 50 m3, stripper's reboiler heater: 0.08931 Gcal for a tonne, +0.0 in 100, 55.858 thousand Btu fired for a barrel
+told hydrogen 200 m3, charge heater: 0.05757 Gcal for a tonne, +5.5 in 100, 40.506 thousand Btu fired for a barrel
+told hydrogen 200 m3, stripper's reboiler heater: 0.08931 Gcal for a tonne, +0.0 in 100, 55.858 thousand Btu fired for a barrel
+told reflux 0.10, charge heater: 0.05458 Gcal for a tonne, +0.0 in 100, 38.406 thousand Btu fired for a barrel
+told reflux 0.10, stripper's reboiler heater: 0.08038 Gcal for a tonne, -10.0 in 100, 50.273 thousand Btu fired for a barrel
+told reflux 0.30, charge heater: 0.05458 Gcal for a tonne, +0.0 in 100, 38.406 thousand Btu fired for a barrel
+told reflux 0.30, stripper's reboiler heater: 0.10265 Gcal for a tonne, +14.9 in 100, 64.202 thousand Btu fired for a barrel
+told Kaduna's own pressure, charge heater: 0.05500 Gcal for a tonne, +0.8 in 100, 38.702 thousand Btu fired for a barrel
+told Kaduna's own pressure, stripper's reboiler heater: 0.08987 Gcal for a tonne, +0.6 in 100, 56.210 thousand Btu fired for a barrel
+told a third of coker naphtha, charge heater: 0.02555 Gcal for a tonne, -53.2 in 100, 17.980 thousand Btu fired for a barrel
+told a third of coker naphtha, stripper's reboiler heater: 0.08931 Gcal for a tonne, +0.0 in 100, 55.858 thousand Btu fired for a barrel
+ok
+test what_is_foretold ... told naphtha 54.0437 t/h, 454.248 bbl/h, 748.325 kg/m3
+forecast Kaduna charge heater: 6.4461 million kcal/h, 0.05458 Gcal for a tonne
+forecast Detroit charge heater: 38.406 thousand Btu fired for a barrel, 25.769 into the tubes
+forecast Kaduna stripper's reboiler heater: 10.5476 million kcal/h, 0.08931 Gcal for a tonne
+forecast Detroit stripper's reboiler heater: 55.858 thousand Btu fired for a barrel, 42.166 into the tubes
+forecast Detroit both: 94.264 thousand Btu fired for a barrel
+told dissolved 12768.82 mol, hydrogen in the drum's gas 0.99262, boiled before the heater 1.00000
+told feed exchanger Exchanged { joule: 48405422979.0, feed_in_k: 312.1498658496315, feed_out_k: 566.15, outlet_in_k: 643.15, outlet_out_k: 400.74958902265473, closest_k: 37.37405493340208, closest_at_k: 479.1548513165979 }
+told bottoms exchanger Exchanged { joule: 11350339922.0, feed_in_k: 312.1496962580065, feed_out_k: 406.15, outlet_in_k: 510.1481560357513, outlet_out_k: 438.27083751615913, closest_k: 103.99815603575132, closest_at_k: 406.15 }
+told cooler 3.4306 MW, came with 400.621 K, stripper's top 411.211 K, bottoms 510.148 K, condenser 329.292 K and 1.2571 MW
+ok
+test what_kadunas_stripper_does_otherwise ... told Kaduna's stripper, million kcal/h: heater 14.70, FORL 10.55; both condensers 4.95, FORL 2.36, with reflux alone 6.51
+told of the 4.15 that FORL misses, more reflux gives 2.59 and a naphtha with 9.4 in 100 more heat for each kelvin 0.77; 0.80 stay open
+told the vapor comes to Kaduna's condenser with 77 degC, FORL's leaves the stripper with 138.1
+told the bottoms there lose 0.89 of the heat for each kelvin that the feed gains
+ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 152.43s
+

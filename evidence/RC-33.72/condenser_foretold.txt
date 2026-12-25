@@ -1,0 +1,6 @@
+2026-12-25T19:36:10+00:00
+RC-33.72, after the judgments, before Kaduna's condensers are opened. The question: is more reflux the whole reason why Kaduna's reboiler takes 14.70
+million kcal/h where FORL foretold 10.5476? Then FORL's heat balance of the stripper (feed 133, bottoms 237 degC) also fixes its condensers.
+FORL: condenser 0.02000, reboiler less condenser 0.06931 Gcal/t
+foretold: both condensers of the stripper together 6.51 million kcal/h at 118.1 t/h
+reflux that this takes, by the straight line through FORL's 0.18 and 0.30: 0.50 of the feed

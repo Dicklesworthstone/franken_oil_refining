@@ -1,0 +1,11 @@
+{"ts": "2026-12-25T21:17:57+00:00", "step": 1, "check": "test", "ok": true, "seconds": 89.4, "counted": "145 numbers compared, verdicts on copies, design, detroit, second"}
+{"ts": "2026-12-25T21:18:32+00:00", "step": 2, "check": "second", "ok": true, "seconds": 35.0, "counted": "138 numbers, at most 3.9e-10 of a number and 4.6e-08 K from the table's"}
+{"ts": "2026-12-25T21:18:33+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 35.7, "counted": "138 numbers, at most 3.9e-10 of a number and 1.0e-03 K from the table's"}
+{"ts": "2026-12-25T21:18:33+00:00", "step": 4, "check": "state", "ok": true, "seconds": 8.5, "counted": "1 stream is a copy; the unit's balances 576, 3.7e-11"}
+{"ts": "2026-12-25T21:19:50+00:00", "step": 5, "check": "day", "ok": true, "seconds": 103.3, "counted": "24 hours, 3312 numbers: at most 3.0e-06 of a number (allowed 1e-04), at ('NAPHTHATREATER/drum', 'gas_amount') in hour 23; and at most 2.5e-03 K (allowed 0.01), at ('NAPHTHATREATER/exchanger', 'closest_approach') in hour 10"}
+{"ts": "2026-12-25T21:19:50+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 16.4, "counted": "copies: refused by ['copies']; treated: refused by ['treated']"}
+{"ts": "2026-12-25T21:19:50+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 32.4, "counted": "second calculation: fails in 79 numbers"}
+{"ts": "2026-12-25T21:19:50+00:00", "verdict": "design", "words": "fails +1.0 -28.2 allowed 15"}
+{"ts": "2026-12-25T21:19:50+00:00", "verdict": "detroit", "words": "fails 117.0 allowed 25"}
+{"ts": "2026-12-25T21:19:50+00:00", "verdict": "copies", "words": "holds 117.0 and Kaduna's 189.4; the sum 68.9, FORL +36.7, Taranto -38.7"}
+{"ts": "2026-12-25T21:19:50+00:00", "verdict": "second", "words": "138 numbers, at most 2.1e-3 K (0.01) and 3.0e-6 of a number (1e-4)"}
