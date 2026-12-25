@@ -10,9 +10,10 @@ use crate::codec::{
     FrameReader, frame, present, put_named_digests, put_optional_digest, put_optional_text, worded,
 };
 use crate::error::{RAISED_BY, WireError};
-use crate::receipt::{ReproducibilityReceipt, RunResult};
+use crate::receipt::{ReproducibilityReceipt, RunResult, declared_none};
 use forl_types::{
-    CanonicalRecord, DecodeErrorKind, Digest32, DigestMismatch, Refusal, RegistryError,
+    CanonicalRecord, DecodeErrorKind, Digest32, DigestMismatch, Refusal, RegistryError, RowStatus,
+    refusal_catalogue,
 };
 use std::collections::BTreeMap;
 
@@ -187,11 +188,26 @@ impl OutcomeSummary {
                 resumable_checkpoint: Some(digest),
             } => present(OUTCOME_SUMMARY_SCHEMA, "resumable_checkpoint", *digest),
             Self::Cancelled { .. } => Ok(()),
-            Self::Refused { subcase, .. } => worded(
-                OUTCOME_SUMMARY_SCHEMA,
-                "subcase",
-                subcase.as_deref().unwrap_or("none"),
-            ),
+            Self::Refused { code, subcase } => {
+                let no = |field, detail| {
+                    Err(WireError::Invalid {
+                        frame: OUTCOME_SUMMARY_SCHEMA,
+                        field,
+                        detail,
+                    })
+                };
+                let row = refusal_catalogue()
+                    .ok()
+                    .and_then(|catalogue| catalogue.row(*code))
+                    .filter(|row| matches!(row.status, RowStatus::Active | RowStatus::Proposed));
+                match (row, subcase) {
+                    (None, _) => no("code", "is not a refusal that anybody can raise"),
+                    (Some(row), Some(key)) if row.subcases.iter().all(|known| known.key != key) => {
+                        no("subcase", "is not registered under its code")
+                    }
+                    _ => Ok(()),
+                }
+            }
             Self::Indeterminate { query } => worded(OUTCOME_SUMMARY_SCHEMA, "query", query),
         }
     }
@@ -263,8 +279,8 @@ pub struct CheckedReceipt {
 }
 
 impl CheckedReceipt {
-    /// The outcome and the receipt must tell of one job: a success has the receipt's output (505), and nothing that did
-    /// not complete has a run that passed.
+    /// The outcome and the receipt must tell of one job: a success has the receipt's output (505), and a job that did not
+    /// complete has neither a run that passed nor an output.
     pub fn validate(&self) -> Result<(), WireError> {
         present(CHECKED_RECEIPT_SCHEMA, "request_id", self.request_id)?;
         self.outcome.validate()?;
@@ -278,6 +294,11 @@ impl CheckedReceipt {
                 field: "receipt",
                 detail: "says that the run passed, but the job did not complete",
             }),
+            _ if self.receipt.output != declared_none("output") => Err(WireError::Invalid {
+                frame: CHECKED_RECEIPT_SCHEMA,
+                field: "output",
+                detail: "is there, but the job did not complete",
+            }),
             _ => Ok(()),
         }
     }
@@ -287,12 +308,18 @@ impl CheckedReceipt {
         Digest32::of(CHECKED_RECEIPT_SCHEMA, &self.encode())
     }
 
-    /// Whether this answers that request: its id (505), the same worker generation, and a receipt under the request's
-    /// locks, catalogue and budget. Without this check a valid receipt of another job would pass for the answer.
+    /// Whether this answers that request: its id (505), and unless it is a refusal, the same worker generation and a
+    /// receipt under the request's locks, catalogue and budget. Without this check a valid receipt of another job would
+    /// pass for the answer.
+    ///
+    /// A refusal says what the receiver has. 901, 904 and 915 are raised because that is not what the request names.
     pub fn answers(&self, request: &WorkRequest) -> Result<(), WireError> {
         self.request_id
             .verify(WORK_REQUEST_SCHEMA, &request.encode())
             .map_err(WireError::Digest)?;
+        if matches!(self.outcome, OutcomeSummary::Refused { .. }) {
+            return Ok(());
+        }
         for (field, same) in [
             (
                 "worker_generation",

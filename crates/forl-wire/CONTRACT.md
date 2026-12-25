@@ -18,7 +18,7 @@ Every frame implements `forl_types::CanonicalRecord` (`encode`, `decode`, `SCHEM
 
 `crates/forl-signer/examples/wire.rs` reads and writes the frames on standard input and output, for `scripts/e2e/bd_045_wire_golden.sh`. It stands there because an S0 crate does no IO, its examples included.
 
-`CheckedReceipt::answers(&request)` is the check that a caller needs before it uses a reply: a valid receipt of another job, or one under other locks or another budget, is not the answer.
+`CheckedReceipt::answers(&request)` is the check that a caller needs before it uses a reply: a valid receipt of another job, or one under other locks or another budget, is not the answer. Of a refusal it asks only that it names the request.
 
 ## Bytes
 
@@ -36,7 +36,8 @@ A frame is a list of fields in their declared order, each its length (LEB128) an
 - **Inputs.** `stack_lock`, `catalogue`, `calendars`, `battery_or_case`, `transcript_or_input_root` and `output` must be there. A job that had no calendars says so with `declared_none("calendars")`, and `inputs_declared_none` finds it again; leaving the field out is refused.
 - **Lane.** §62.6 gives every receipt the lane of the world that supplied its evidence. A build or a key ceremony has no such world: its lane is absent, and it may then name no use in `gate_eligible`.
 - **Eligibility and gate runs** are plain data here (P1 ruling S1 G02-45). This crate checks that they are well formed and in order; `forl-vv` checks whether they are deserved. An empty `gate_runs`, an absent `fa_bundle` and a receipt that verified itself are all valid here.
-- **Outcome.** A `CheckedReceipt` holds the summary of the outcome, never an outcome with a receipt in it. The summary and the receipt must tell of one job.
+- **Outcome.** A `CheckedReceipt` holds the summary of the outcome, never an outcome with a receipt in it. The summary and the receipt must tell of one job. A job that did not complete has no output, and its reply says so with `declared_none("output")`; what a cancelled job leaves behind is its checkpoint or an artifact.
+- **Refusal.** A receiver that refuses writes its own worker generation, stack lock and catalogue into the reply, not the ones it was sent. For 901, 904 and 915 they differ from the request's, and that is how the caller learns what the receiver has. The code and the subcase must be ones that `forl-types` registers and that can be raised. A peer with a newer registry has another stack lock, so it answers with 901, which every version knows.
 
 ## Older receipts
 

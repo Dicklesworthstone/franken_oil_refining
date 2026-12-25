@@ -3226,6 +3226,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **`forl-wire` holds the frames that its bead asks for.** The request names its operation, arguments, inputs, locks and budget. The reply holds the receipt of the run, and
   `CheckedReceipt::answers` says whether it answers that request. `forl.receipt.v1` has all fields of §62.6, with the lane, the uses that a receipt may be cited for, the claim of
   determinism and the gate runs. Before, most of them were missing or free text, and a refusal named neither the frame nor the field.
+- **A refusal says what the receiver has.** A receiver that refuses for another stack lock, catalogue or worker generation (901, 915, 904) writes its own into the reply, and
+  the caller learns it from there. A code or subcase that nobody can raise does not read, and a job that did not complete has no output.
 - **One value has one spelling.** 26 golden frames stand in `tests/fixtures/bd_045/goldens.tsv`. `scripts/e2e/bd_045_wire_golden.sh` compares them between the architectures
   and feeds frames with one planted fault each to a real program, which has to refuse each under its registered code and name the field.
 - **The nine receipts of week 0 are superseded, not edited.** None validates, because a compile job wrote `null` for its catalogue, calendars and case.

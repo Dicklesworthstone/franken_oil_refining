@@ -1,7 +1,7 @@
 //! Values and damage for the property tests and the fuzzers, from a fixed seed.
 
 use crate::samples::{budget, checked, d, eligibility, gate_run, receipt, request};
-use forl_types::{Digest32, LaneTag, UtcInstant, WorkUnits};
+use forl_types::{Digest32, LaneTag, RowStatus, UtcInstant, WorkUnits, refusal_catalogue};
 use forl_wire::*;
 
 /// SplitMix64: the same numbers on every machine.
@@ -119,11 +119,20 @@ impl Rng {
             1 => QualifiedOutcome::Cancelled {
                 resumable_checkpoint: self.yes().then(|| self.digest()),
             },
-            2 => QualifiedOutcome::Refused {
-                code: self.next() as u16,
-                subcase: self.yes().then(|| self.text()),
-                detail: self.text(),
-            },
+            2 => {
+                let rows: Vec<_> = refusal_catalogue()
+                    .expect("the catalogue")
+                    .rows()
+                    .filter(|row| row.status == RowStatus::Active)
+                    .collect();
+                let row = rows[self.below(rows.len())];
+                let subcase = self.below(row.subcases.len() + 1);
+                QualifiedOutcome::Refused {
+                    code: row.code,
+                    subcase: row.subcases.get(subcase).map(|known| known.key.to_owned()),
+                    detail: self.text(),
+                }
+            }
             _ => QualifiedOutcome::Indeterminate { query: self.text() },
         }
     }

@@ -13,7 +13,7 @@ mod random;
 #[path = "support/samples.rs"]
 mod samples;
 
-use forl_types::{Digest32, EnvelopeError, Refusal};
+use forl_types::{Digest32, EnvelopeError, Refusal, refusal_catalogue};
 use forl_wire::*;
 use random::Rng;
 use samples::*;
@@ -400,7 +400,106 @@ fn a_receipt_answers_only_its_own_request() {
         let error = changed.answers(&request()).expect_err(field);
         assert_eq!(error.at(), (CHECKED_RECEIPT_SCHEMA, field));
         assert_eq!(registered(&error), unsupported());
+
+        // Work that was begun was begun under the request's terms, however it ended.
+        for ended in [
+            OutcomeSummary::Cancelled {
+                resumable_checkpoint: Some(d("checkpoint")),
+            },
+            OutcomeSummary::Indeterminate {
+                query: "query_commit_anchor".into(),
+            },
+        ] {
+            let mut stopped = checked(ended);
+            stopped.answers(&request()).expect("the answer");
+            change(&mut stopped);
+            let error = stopped.answers(&request()).expect_err(field);
+            assert_eq!(error.at(), (CHECKED_RECEIPT_SCHEMA, field));
+        }
     }
+}
+
+/// Every request ends in a checked receipt (section 62.6), one for another lock too. The receiver writes down what it has.
+#[test]
+fn a_refusal_answers_with_what_the_receiver_has() {
+    let own = d("the receiver's own");
+    let request = request();
+    let refusal_of = |verdict: PreflightVerdict| {
+        let refusal = verdict.into_refusal().expect("registered").expect("no");
+        refusal.code().value()
+    };
+    let lock = refusal_of(stack_lock_preflight(
+        own,
+        request.stack_lock,
+        request.catalogue,
+        request.catalogue,
+    ));
+    let catalogue = refusal_of(stack_lock_preflight(
+        request.stack_lock,
+        request.stack_lock,
+        own,
+        request.catalogue,
+    ));
+    assert_eq!((lock, catalogue), (901, 915));
+    type Change = fn(&mut CheckedReceipt);
+    let cases: [(u16, Change); 3] = [
+        (lock, |r| r.receipt.stack_lock = d("the receiver's own")),
+        (catalogue, |r| r.receipt.catalogue = d("the receiver's own")),
+        (904, |r| r.worker_generation += 1),
+    ];
+    for (code, change) in cases {
+        let mut reply = checked(OutcomeSummary::Refused {
+            code,
+            subcase: None,
+        });
+        change(&mut reply);
+        let read = CheckedReceipt::decode(&reply.encode()).expect("an honest refusal");
+        assert_eq!(read, reply);
+        read.answers(&request).expect("the answer");
+        // It still has to be the answer to this request.
+        let mut other = request.clone();
+        other.body = d("another body");
+        let error = read.answers(&other).expect_err("another request");
+        assert_eq!(registered(&error), mismatch());
+    }
+}
+
+/// A code passes exactly if somebody can raise a refusal under it, and a subcase only under its own code.
+#[test]
+fn a_refusal_carries_a_code_that_can_be_raised() {
+    let refused = |code, subcase: Option<&str>| {
+        OutcomeSummary::Refused {
+            code,
+            subcase: subcase.map(str::to_owned),
+        }
+        .validate()
+    };
+    let catalogue = refusal_catalogue().expect("the catalogue");
+    let mut can = 0;
+    for code in 0..=u16::MAX {
+        let raised = catalogue.row(code).is_some_and(|row| {
+            row.raised_by
+                .iter()
+                .any(|raiser| Refusal::new(code, None, raiser, "a trial".into()).is_ok())
+        });
+        assert_eq!(refused(code, None).is_ok(), raised, "{code}");
+        can += usize::from(raised);
+    }
+    assert!(can > 100, "{can} codes");
+    let mut subcases = 0;
+    for row in catalogue
+        .rows()
+        .filter(|row| refused(row.code, None).is_ok())
+    {
+        for known in &row.subcases {
+            assert_eq!(refused(row.code, Some(known.key)), Ok(()));
+            subcases += 1;
+            let elsewhere = if row.code == 903 { 905 } else { 903 };
+            let error = refused(elsewhere, Some(known.key)).expect_err(known.key);
+            assert_eq!(error.at(), (OUTCOME_SUMMARY_SCHEMA, "subcase"));
+        }
+    }
+    assert!(subcases > 100, "{subcases} subcases");
 }
 
 #[test]

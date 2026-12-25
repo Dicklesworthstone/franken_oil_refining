@@ -549,6 +549,54 @@ pub fn planted() -> Vec<Planted> {
         with_field(&reply, 3, &refused.encode()),
         (CHECKED_RECEIPT_SCHEMA, "receipt"),
     );
+    // A code that nobody can raise: out of every family, never registered, and the retired 507.
+    for code in [0u16, 799, 507, u16::MAX] {
+        let unknown = OutcomeSummary::Refused {
+            code,
+            subcase: None,
+        };
+        plant(
+            format!("unregistered-{code}/outcome-summary"),
+            OUTCOME_SUMMARY_SCHEMA,
+            unknown.encode(),
+            (OUTCOME_SUMMARY_SCHEMA, "code"),
+        );
+    }
+    let of_another_code = OutcomeSummary::Refused {
+        code: 903,
+        subcase: Some("derived_id_mismatch".into()),
+    };
+    plant(
+        "subcase-of-505/outcome-summary".into(),
+        OUTCOME_SUMMARY_SCHEMA,
+        of_another_code.encode(),
+        (OUTCOME_SUMMARY_SCHEMA, "subcase"),
+    );
+    // What a job that did not complete has not made.
+    for (name, outcome) in [
+        (
+            "cancelled",
+            OutcomeSummary::Cancelled {
+                resumable_checkpoint: None,
+            },
+        ),
+        ("refused", refused.clone()),
+        (
+            "indeterminate",
+            OutcomeSummary::Indeterminate {
+                query: "query_commit_anchor".into(),
+            },
+        ),
+    ] {
+        let mut with_output = checked(outcome);
+        with_output.receipt.output = receipt().output;
+        plant(
+            format!("output-of-a-{name}-job/checked-receipt"),
+            CHECKED_RECEIPT_SCHEMA,
+            with_output.encode(),
+            (CHECKED_RECEIPT_SCHEMA, "output"),
+        );
+    }
     plant(
         "receipt-of-a-refusal/qualified-outcome".into(),
         QUALIFIED_OUTCOME_SCHEMA,
