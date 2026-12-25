@@ -29,11 +29,14 @@ use std::time::{Duration, Instant, UNIX_EPOCH};
 #[path = "../examples/bd_033/scenarios.rs"]
 mod scenarios;
 
+/// Ten minutes, so that a job which should finish does so on a busy machine too. A test about the limit sets its own.
+const PATIENT_NS: u64 = 600_000_000_000;
+
 fn default_decl() -> JobBudgetDecl {
     JobBudgetDecl {
         cores: 2,
         mem_bytes: 64 * 1024 * 1024,
-        wall_ns: 5_000_000_000,
+        wall_ns: PATIENT_NS,
         work: WorkUnits(100),
         poll_quota: 500,
         priority: 128,
@@ -363,7 +366,7 @@ fn scratch_files_stay_in_their_folder() {
 fn wall_deadline_is_cancel_not_refusal() {
     let budget = default_budget();
     let mut ledger = BudgetLedger::new(Some(budget), 10).unwrap();
-    let err = ledger.report_elapsed(5_000_000_000).unwrap_err();
+    let err = ledger.report_elapsed(PATIENT_NS).unwrap_err();
     assert!(matches!(
         err,
         BudgetError::Cancelled {

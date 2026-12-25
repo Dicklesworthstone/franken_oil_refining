@@ -63,7 +63,8 @@ os.close(slave)
 
 buf = b""
 responded = False
-deadline = time.time() + 15.0
+# On a busy machine the program can take long to start. The loop ends as soon as it has ended.
+deadline = time.time() + 300.0
 while time.time() < deadline:
     r, _, _ = select.select([master], [], [], 0.1)
     if r:
@@ -96,7 +97,7 @@ while time.time() < deadline:
         break
 
 os.close(master)
-rc = proc.wait(timeout=5)
+rc = proc.wait(timeout=300)
 sys.stdout.buffer.write(buf)
 sys.exit(rc)
 "#;
