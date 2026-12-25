@@ -27,7 +27,7 @@ export interface Shown {
   pose(m: Moved, dt: number): void;
   read(m: Moved): (string | number)[];
 }
-export type Build = (drawn: Drawn, known: Facts, small: boolean) => Shown;
+export type Build = (drawn: Drawn, known: Facts, small: boolean) => Shown | Promise<Shown>;
 
 const mesh = (g: BufferGeometry, m: Material) => {
   const o = new Mesh(g, m);

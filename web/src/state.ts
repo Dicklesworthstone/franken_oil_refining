@@ -1,16 +1,17 @@
 /**
- * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples and a program of the page's
+ * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples and two programs of the page's
  * engine write such text files, and `bun run state FILE` tells them apart. `plant_state` of `forl-flowsheet` has the four
  * beds of the catalytic reformer, which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude
  * tower (`crude.ts`). `crude_state` of `forl-flowsheet` has a refinery from crude, with every stream between its units
  * (`whole.ts`) and every stage of its gas plant (`gas.ts`). `riser_state` in `engine/src/bin` has the cracker's riser, half
- * a meter at a time (`riser.ts`).
+ * a meter at a time (`riser.ts`), and `tubes_state` beside it the tubes of a steam reformer (`tubes.ts`).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { crude } from "./crude";
 import { gas } from "./gas";
 import { riser, type Top } from "./riser";
+import { tubes } from "./tubes";
 import { whole } from "./whole";
 
 export interface Row {
@@ -138,6 +139,11 @@ if (import.meta.main) {
     writeFileSync(join(root, "data/riser.json"), JSON.stringify(pipe, null, 1) + "\n");
     const say = (t: Top) => `${(t.gasoline * 100).toFixed(1)}% gasoline, ${(t.coke * 100).toFixed(2)}% coke, ${(t.kelvin - 273.15).toFixed(0)} °C`;
     console.log(pipe.runs.map((r) => `run ${r.number}: ${say(r.solved)} computed; ${say(r.measured)} measured`).join("\n"));
+  } else if (state.rows[0]!.object === "TUBES") {
+    const fired = tubes(state);
+    writeFileSync(join(root, "data/tubes.json"), JSON.stringify(fired, null, 1) + "\n");
+    const say = (k: number) => `${(k - 273.15).toFixed(1)} °C`;
+    console.log([{ wall: fired.wall, solved: fired.solved.kelvin, measured: fired.measured.kelvin }, ...fired.walls].map((w) => `walls at ${say(w.wall)}: the gas leaves at ${say(w.solved)} computed, ${say(w.measured)} measured`).join("\n"));
   } else if (state.head.get("connect")?.some((l) => l[0] === "feed.crude")) {
     const refinery = whole(state);
     writeFileSync(join(root, "data/whole.json"), JSON.stringify(refinery, null, 1) + "\n");

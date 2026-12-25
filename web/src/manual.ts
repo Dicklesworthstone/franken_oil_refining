@@ -10,6 +10,7 @@ import crude from "../data/crude.json";
 import gas from "../data/gas.json";
 import reformer from "../data/reformer.json";
 import pipe from "../data/riser.json";
+import tubes from "../data/tubes.json";
 import { WET } from "./plant3d/column";
 import { flooded, TOWERS } from "./plant3d/gasplant";
 import { RINGS } from "./plant3d/reactor";
@@ -71,6 +72,12 @@ const tables: Record<string, () => string> = {
         ];
       }),
       [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    ),
+  tubes: () =>
+    table(
+      ["Tube walls, °C", "Gas leaves, FORL, °C", "Gas leaves, plant, °C", "Apart, °C"],
+      [tubes.walls[0]!, { wall: tubes.wall, measured: tubes.measured.kelvin, solved: tubes.solved.kelvin }, tubes.walls[1]!].map((w) => [...[w.wall, w.solved, w.measured].map((k, i) => (k - 273.15).toFixed(i ? 1 : 0)), (w.solved - w.measured).toFixed(1)]),
+      [0, 1, 2, 3],
     ),
   gas: () =>
     table(

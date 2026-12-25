@@ -126,10 +126,10 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The crude tower, the cracker, the gas plant, the four reforming reactors and the whole refinery
+## 5. The crude tower, the cracker, the gas plant, the four reforming reactors, the steam reformer and the whole refinery
 
-The last four tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
-results of FORL's own process models. Those of the crude tower and the reactors stand at level 3 in
+The last five tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
+results of FORL's own process models. Those of the crude tower, the reactors and the steam reformer stand at level 3 in
 [`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The cracker's riser stands at level 2, and the gas
 plant at level 1.
 
@@ -338,6 +338,56 @@ The unit is a continuous reformer in the Asia Pacific, described in [Pashikanti'
   [catalyst that comes in at the top and leaves at the foot](https://patents.google.com/patent/US4478793). In the thesis the
   catalyst circulates too. Here it stands still.
 
+### The steam reformer
+
+It is the "Steam reformer, tubes" of `docs/twin.md`: the furnace of Petrokemija's ammonia plant at Kutina in Croatia, which
+[Zečević and Bolf described in 2020](https://doi.org/10.3390/pr8040408) (CC BY 4.0). The program `tubes_state` of `engine/`
+asks `forl-unitops` for the gas at 101 depths, and `bun run state FILE` cuts `data/tubes.json` from what it writes. The page
+computes no chemistry. The hydrogen plant on the sheet below has the same tubes with the same rings, a tenth as many.
+
+<!-- table:tubes -->
+
+| Tube walls, °C | Gas leaves, FORL, °C | Gas leaves, plant, °C | Apart, °C |
+| ---: | ---: | ---: | ---: |
+| 850 | 833.9 | 811.6 | 22.3 |
+| 840 | 824.0 | 800.0 | 24.0 |
+| 830 | 814.3 | 792.1 | 22.2 |
+
+<!-- end:tubes -->
+
+- **It stands at level 3, and nothing in it is fitted.** Reaction rates, the heat's way through wall and gas, the gas's way
+  into the rings and the loss of pressure all come from published work. SciPy finds the same gas at the foot.
+- **FORL's gas is 22 to 24 °C too hot,** and its tubes take up 94 MW where the plant's own analyses give 82. The paper prints
+  one wall temperature for the whole tube, and FORL uses it all the way down. In a furnace it changes with depth.
+- **The fall of 19.6 °C where the plant measured 19.5** is a weak test. A model that only said "the gas falls as much as the
+  wall" would give 20.
+- **From the paper:** 520 tubes of 85 and 110 mm, 10 m of them in the fire, the rings, the fuel, the feed and the walls.
+- **The rings were poured, not placed.** `rings_poured` lets 8,659 rings go one after the other over an empty tube and follows
+  each as a rigid body with a hole, with friction, until it lies still. A ring that sleeps doesn't feel what lands on it
+  later, so at the end all wake at once and carry each other. The bed's top came down by 4 to 5 cm, was filled up again, and
+  lay still: in a quarter of a second half of the rings moved less than a thousandth of a millimeter, and 99 of 100 less than
+  a hundredth. No two overlap by more than 0.29 mm.
+  - The paper prints a ring's width and height but no hole. It prints 0.001948 cm as the ring's characteristic length. Read in
+    meters, that is the volume over the surface of a ring with a hole of 7.46 mm.
+  - The poured bed leaves 56.1% of the tube to the gas. The paper prints one porosity, 52%, and doesn't say of what. FORL's
+    model takes it for the bed and for the rings' own pores.
+  - Stiffness, damping and friction (0.45) are our choice. A real tube is shaken as it is filled, and this one isn't.
+- **What glows:** a ring has the color of a black body at the temperature of the gas around it, by FrankenSim's spectrum. A
+  wall gives eleven thousand times the light of the coldest ring, which no screen can show. So the picture shows the square
+  root of it.
+- **The gas between the rings** is slowed 10 times. The wisps show how fast it goes, not the way it finds.
+- **Chosen here, because the paper doesn't print it:** how the furnace is laid out. Ten rows of 52 tubes stand 1.90 m apart,
+  with a row of 13 burners on either side of each and 11 brick tunnels under them. That is how such furnaces are built: [a
+  patent has 8 rows of 50](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12259132) with 9 rows of burners,
+  and [a furnace that UCLA modeled](https://doi.org/10.1016/j.ces.2017.06.001) has 336 tubes, 96 burners and 8 tunnels.
+- **The flames** are 2.4 m long. That follows from the fuel of one burner, if it leaves through eight tips at 100 m/s, by
+  Delichatsios' rule for jets. The tips and their speed are our choice, and so are the 10% of air beyond what the fuel needs.
+- **Smoke isn't drawn,** because in such a furnace nobody sees it. Its ways out are sized for what this fuel and air give: at
+  1300 K it would sink past the tubes at 1 m/s and leave through the tunnels at 18, and at 450 K it would rise in the stack at
+  16.
+- **Drawn as such furnaces are built, and not solved:** burners, ducts, lining, tunnels, headers, pigtails, spring hangers,
+  the coils behind, the boiler, the stack, the frame and the walkways.
+
 ### The whole refinery on one sheet
 
 The sheet in the page's chapter on the plant is a drawing and no scene. It shows the first hour of the day that the example
@@ -406,6 +456,8 @@ Know these before you use a number.
 | The yard's geometry | `bun run light` |
 | The reformer in `crates/forl-flowsheet` | Run its example `plant_state` on a worker, then `bun run state FILE` and `bun run twin` |
 | The cracker's riser in `crates/forl-unitops` | Run the program `riser_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
+| The steam reformer's tubes in `crates/forl-unitops` | Run the program `tubes_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
+| The size of its rings or of its tubes | Run `rings_poured` of `engine/` on a worker, and put what it writes into `data/rings.bin` |
 | The refinery from crude in `crates/forl-flowsheet` | Run its example `crude_state` on a worker, then `bun run state FILE` |
 | The weather | `python3 -I data/weather.py <folder>`, `bun run motion`, `bun run twin` |
 

@@ -447,7 +447,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 .book-unit, .book { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgb(7 6 11 / .42); }
 .book-unit h4 { margin: 6px 0 6px; font-size: 1.28rem; letter-spacing: -.028em; }
 .book-unit p:not(.micro) { font-size: .95rem; line-height: 1.5; }
-.book-unit .steps { display: flex; gap: 8px; margin-top: 14px; } .book-unit .steps a { display: inline-flex; align-items: center; text-decoration: none; } .book-unit .steps a:hover { color: var(--text); border-color: var(--line-3); }
+.book-unit .steps { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .book-unit .steps a { display: inline-flex; align-items: center; text-decoration: none; } .book-unit .steps a:hover { color: var(--text); border-color: var(--line-3); }
 .stream { margin-top: 10px; }
 .stream + .stream { padding-top: 10px; border-top: 1px solid var(--line); }
 .stream h5 { color: var(--text); } .stream p { font-size: .86rem; color: var(--muted); }
@@ -902,8 +902,9 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 @media (max-width: 1299px) {
   .hour { grid-template-columns: minmax(0, 1fr); } .hour .presets { justify-content: flex-start; } .hour-when [data-sky] { flex-basis: auto; font-size: inherit; }
 }
+@media (max-width: 960px) { .bench-tabs { overflow-x: auto; scrollbar-width: none; } }
 @media (max-width: 900px) {
-  .bench-tabs { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; } .bench-tabs button { padding: 12px 15px; font-size: .88rem; }
+  .bench-tabs { grid-auto-columns: max-content; } .bench-tabs button { padding: 12px 15px; font-size: .88rem; }
   .bench-panel { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 22px; }
   .bench-stage { aspect-ratio: 1 / 1; max-height: 62svh; } .bench .loop { right: 10px; top: 10px; width: 156px; padding: 7px; } .bench-stage:not(.near) .loop { opacity: 0; } .bench-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bench-tags b { font-size: .7rem; padding: 3px 6px; }
 }
@@ -998,3 +999,4 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+@media (max-width: 350px) { #fig-whole .seg span { padding: 4px 2px; font-size: .78rem; } }

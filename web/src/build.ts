@@ -83,12 +83,16 @@ emit(light, traced);
 const air = JSON.stringify(year);
 const weather = `/data/weather-${hash(air)}.json`;
 emit(weather, air);
+// How the rings of catalyst lie in one tube of the steam reformer. Only who opens that machine needs it.
+const poured = readFileSync(join(root, "data/rings.bin"));
+const rings = `/data/rings-${hash(poured)}.bin`;
+emit(rings, poured);
 const opening = { hour: hourAt(year, opened), before: before(year, opened) };
 const worker = await built("src/client/worker.ts");
 const shop = await built("src/client/shop.ts");
 const client = await built("src/client/home.ts", {
   WORKER_URL: JSON.stringify(worker), WASM: JSON.stringify(wasm), SHOP_URL: JSON.stringify(shop), MOTION_WASM: JSON.stringify(motion), PLANT_LIGHT: JSON.stringify(light),
-  OPENING: JSON.stringify(opening), WEATHER: JSON.stringify(weather),
+  OPENING: JSON.stringify(opening), WEATHER: JSON.stringify(weather), RINGS_URL: JSON.stringify(rings),
 });
 
 /* ---------- Pages ---------- */

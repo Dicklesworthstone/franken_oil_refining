@@ -4,6 +4,7 @@ import train from "../data/reformer.json";
 import { deck, R, SIDE_R, SIDE_X, SIDES } from "./plant3d/column";
 import { ABSORBER, BAY, DESORBER, DRUM, GAS, KETTLES, REABSORBER, STABILIZER, STOPS } from "./plant3d/gasplant";
 import { BED, FOOT, HOT, PIPE, REACTOR, RISER, RUN, SPENT } from "./plant3d/cracker";
+import { AFTER, FLOOR, HEADER, lane, MANIFOLD, ROOF, row, SHOWN, STACK, TUBES } from "./plant3d/fired";
 import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
 import type { V3 } from "./plant3d/kit";
 
@@ -17,7 +18,7 @@ export interface View {
   /** Goes along with the slider. */
   rides?: boolean;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer" | "steam";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -50,6 +51,7 @@ const kept = (name: string) => {
 };
 const [heat, percent] = [(kelvin: number) => Math.round(kelvin - 273.15), (share: number) => Math.round(share * 100)];
 const stageCelsius = [GAS.drum, ...STOPS].map((s) => Math.round(s.kelvin - 273.15));
+const [hotter, cooler] = TUBES.walls as [(typeof TUBES.walls)[number], (typeof TUBES.walls)[number]];
 const trayCelsius = tower.trays.map((t) => Math.round(t.kelvin - 273.15));
 /** How far FORL is from each of the refinery's thermometers on average [K]. */
 const gauges = [...tower.trays, ...tower.products].flatMap((t) => ("measured" in t && t.measured ? [t.kelvin - t.measured] : []));
@@ -248,5 +250,33 @@ export const exhibits: Exhibit[] = [
       ["Fresh catalyst", spot(0, 0.42, levels(RINGS[0]!).hopper + 0.7)],
     ],
     solved: "Published reaction rates for each family of molecules in naphtha, followed through the plant’s own masses of catalyst. Three factors were set on this plant",
+  },
+  {
+    id: "steam",
+    tag: "F-301",
+    name: "Steam reformer",
+    heading: `${TUBES.count} tubes of catalyst hang in the fire and make hydrogen`,
+    says: `Natural gas and steam go down through hot nickel and come out as hydrogen, which strips sulfur out of fuel elsewhere in the refinery. That takes heat all the way down, so the tubes hang between rows of flames. A furnace of this size was measured at Kutina in Croatia. When its tube walls were kept ${Math.round(hotter.wall - cooler.wall)} °C cooler, its gas left ${(hotter.measured - cooler.measured).toFixed(1)} °C cooler. FORL says ${(hotter.solved - cooler.solved).toFixed(1)} °C, with nothing fitted.`,
+    load: { label: "Depth in the tube", low: "Top", high: `${TUBES.length} m`, at: 0.3 },
+    reads: [["Gas", "°C"], ["Methane turned", "%"], ["Hydrogen, dry gas", "%"], ["Heat through the wall", "kW/m²"]],
+    pace: "Flames at real speed. Gas between the rings slowed 10 times",
+    slim: 1.3,
+    views: [
+      { name: "Whole furnace", at: [2.2, 9.6, -3], yaw: 0.24, pitch: 0.07, far: 47 },
+      { name: "Inside one tube", at: [row(SHOWN), 0, 0], yaw: 0.12, pitch: 0.1, far: 0.62, rides: true },
+      { name: "Tubes in the fire", at: [row(SHOWN), 0, 0], yaw: 0.16, pitch: 0.06, far: 7, rides: true },
+      { name: "Burners", at: [lane(5), ROOF + 0.5, 0], yaw: 0.2, pitch: 0.12, far: 11 },
+      { name: "Smoke tunnels", at: [lane(5), FLOOR + 0.9, 0], yaw: 0.18, pitch: 0.12, far: 10 },
+    ],
+    parts: [
+      ["Gas and steam in", [row(2), HEADER.y, 0]],
+      ["Burners", [lane(7), ROOF + 0.55, 0]],
+      ["Tubes", [row(7), FLOOR + 5.2, 0]],
+      ["Smoke tunnels", [lane(3), FLOOR + 1, 0]],
+      ["Hydrogen out", [row(6), MANIFOLD.y, 0]],
+      ["Steam from spare heat", [(AFTER.x[0] + AFTER.x[1]) / 2, 9.5, AFTER.z[1]]],
+      ["Stack", [STACK.x, 17, STACK.z]],
+    ],
+    solved: `Published reaction rates, and heat through wall and catalyst, from the top of a tube to its foot. The rings were poured in one by one. The plant’s gas leaves at ${heat(TUBES.measured.kelvin)} °C, FORL’s at ${heat(TUBES.solved.kelvin)} °C`,
   },
 ];

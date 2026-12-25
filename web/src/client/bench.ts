@@ -8,6 +8,7 @@ import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
 import { reformer } from "./beds";
 import { cracking } from "./cracking";
+import { firebox } from "./firebox";
 import { gasworks } from "./gasworks";
 import { crude } from "./trays";
 import { blower, compressor, cooler, FLAME_STEPS, furnace, spill, sulfur, type Build, type Shown } from "./builds";
@@ -33,6 +34,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
   cracker: { build: cracking, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   gas: { build: gasworks, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
+  steam: { build: firebox, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3, dim: 0.6 },
 };
 
 /**
@@ -177,7 +179,7 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
       machined = (async () => {
         const [known, drawn] = await Promise.all([facts(), machine(id, id === "cooler" ? (small ? 0.78 : 1) : small ? 1.2 : 1.5)]);
         await nextFrame();
-        const shown = RUNS[id].build(drawn, known, small);
+        const shown = await RUNS[id].build(drawn, known, small);
         shown.group.visible = false;
         await nextFrame();
         scene.add(shown.group);
@@ -294,7 +296,8 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     camera.position.y = Math.max(camera.position.y, RUNS[now.is.id].floor + 0.05);
     camera.lookAt(eye.at);
     camera.near = far * 0.04;
-    camera.far = far * 12;
+    // Close to one part, what stands behind it still belongs in the picture.
+    camera.far = far * 12 + now.is.views[0]!.far;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     corners?.look(scene, camera, renderer.getDrawingBufferSize(picture), Math.min(0.4, far * 0.055));
