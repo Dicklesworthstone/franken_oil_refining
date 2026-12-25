@@ -81,6 +81,8 @@ pub enum Verdict {
     /// Another move of the same instant took the tank, the unit or the budget first. This is all that the loser learns.
     LostTo(MoveIdentity),
     Refused { code: u16, subcase: Option<String>, reason: String },
+    /// No answer came in time, so nothing that the seat may have sent was run, and it abstained.
+    TooLate,
 }
 
 impl MoveAnswer {
@@ -104,6 +106,7 @@ impl MoveAnswer {
                 out.field(subcase.as_deref().unwrap_or("").as_bytes());
                 out.field(reason.as_bytes());
             }
+            Verdict::TooLate => out.field(&[3]),
         }
     }
 }
@@ -113,11 +116,20 @@ impl MoveAnswer {
 pub struct SeatPort {
     message: WakeMessage,
     moves: Vec<AgentMove>,
+    silent: bool,
 }
 
 impl SeatPort {
     pub(super) fn new(message: WakeMessage) -> Self {
-        Self { message, moves: Vec::new() }
+        Self { message, moves: Vec::new(), silent: false }
+    }
+    /// The port of a seat that gave no answer in time.
+    pub(super) fn silent(port: Self) -> Self {
+        Self { moves: Vec::new(), silent: true, ..port }
+    }
+    /// Whether a `Round` ended without an answer from this seat.
+    pub fn is_silent(&self) -> bool {
+        self.silent
     }
     pub fn message(&self) -> &WakeMessage {
         &self.message

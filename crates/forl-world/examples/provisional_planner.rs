@@ -619,6 +619,7 @@ fn verdict(sent: &Sent) -> (&'static str, String) {
         Some(Verdict::Applied(_)) => ("applied", String::new()),
         Some(Verdict::LostTo(winner)) => ("lost", format!("to {} {}", winner.seat.as_str(), winner.index)),
         Some(Verdict::Refused { code, reason, .. }) => ("refused", format!("{code} {reason}")),
+        Some(Verdict::TooLate) => ("too late", String::new()),
     }
 }
 

@@ -19,8 +19,10 @@ forks them.
 
 > **What works today (2026-12-24).** The Rust workspace compiles. It simulates small synthetic plants with exact
 > material accounts, and the example programs below run. Four managers can play a made-up month of one small plant
-> behind the gym's contract, and a card says who earned the most and why. There is no `forl` command yet, no whole
-> company to run, and no scored season. The example plants below are synthetic. Apart from them, several unit
+> behind the gym's contract, and a card says who earned the most and why. Your own program can play it too, over
+> standard input and output, with the `provisional_play` example of `forl-world`
+> ([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). There is no
+> `forl` command yet, no whole company to run, and no scored season. The example plants below are synthetic. Apart from them, several unit
 > models are now compared with records of real plants, among them a crude tower, a cracker's riser, a catalytic
 > reformer, a hydrotreater and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says for each unit how far
 > it misses, and which units are still invented. The largest remaining gaps and the order of work are in

@@ -8,12 +8,14 @@
 
 mod host;
 mod port;
+mod round;
 
 pub use host::{
     Caps, Host, HostError, HostEvent, HostInput, MoveError, Opening, OpeningError, ScopePlan, SeatPlan, Submitted,
     SyntheticPlant,
 };
 pub use port::{MoveAnswer, SeatPort, Verdict, WakeMessage};
+pub use round::{Patience, Round};
 
 use crate::commands::{CommandAccess, NativeCommand};
 use crate::decisions::{DecisionAdmissionError, DecisionOutcome, DecisionRefusal, DecisionRequest};
@@ -263,7 +265,7 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
     }
 
     /// One port for each seat that still owes an answer, in the order in which their moves apply. Hand each to its actor, and
-    /// return them all with `answer`.
+    /// return them all with `answer`. A `Round` in between ends the wait for a seat that stays silent.
     pub fn ports(&mut self) -> Result<Vec<SeatPort>, Refused> {
         let messages = self.ready()?.driver().messages();
         let messages = messages.map_err(|error| unsupported(format!("the wake cannot be told: {error:?}")))?;
@@ -287,14 +289,18 @@ impl<'world, P: SyntheticPlant<'world>> ProvisionalRunner<'world, P> {
         for port in round {
             let (seat, at) = (port.message().wake.seat().clone(), port.message().wake.at());
             let access = port.message().access.clone();
+            let late = port.is_silent();
             let mut answers = Vec::new();
             for (index, mv) in (0..).zip(port.into_moves()) {
                 answers.push(MoveAnswer { index, at, verdict: self.verdict(&seat, &access, mv) });
             }
-            let silent = self.ready()?.driver().unanswered() == Some(&seat);
-            if silent {
-                let reason = AbstainReason::parse("no-move-was-admitted").expect("a valid reason");
+            if self.ready()?.driver().unanswered() == Some(&seat) {
+                let reason = if late { "no-answer-in-time" } else { "no-move-was-admitted" };
+                let reason = AbstainReason::parse(reason).expect("a valid reason");
                 self.apply_checked(&seat, AgentMove::Abstain { reason, wake_on: None })?;
+            }
+            if late {
+                answers.push(MoveAnswer { index: 0, at, verdict: Verdict::TooLate });
             }
             let told = HostInput(Input::Answers(seat, answers));
             let kept = self.ready()?.admit_input(told, &mut Meter { left: MOVE_WORK.0 });

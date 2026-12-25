@@ -3112,6 +3112,9 @@ One made-up month of a small refinery runs behind the gym contract of BD-140. Pl
 - **Four casts on the same luck, and a card (RC-11).** One command plays 20 months with an idle, a scripted, a planning and a holding cast, and says who did
   best and why. Over 200 months the planner is ahead of the holder by 174 cents a month, 163 to 185, once the luck of holding stock is out.
 - **A proved ceiling for every month (RC-31).** No season of 800 exceeds it. The planner earned 75% of what idling left to earn.
+- **Any program can play the month (RC-13.4, first half).** `provisional_play` writes the readings of each wake as a line of JSON and reads commands. A seat that does not
+  answer in time abstains, and the plant runs on. The commands of a season play it again to the same digest. A 20-line player in Python earned 56 cents in month 7, where the
+  planner earns 53 and nobody can earn more than 71.
 - **Five dishonest agents (RC-27).** One found a leak: a refused shipment told that a tank was empty. RC-27.1 closed it. The others are stopped, each by a named rule.
 
 ## 57) The exact accounts under attack (RC-17, RC-19, RC-30)

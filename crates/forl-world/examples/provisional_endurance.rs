@@ -806,6 +806,7 @@ fn hours(m: &Materials, case: &Case, mut who: Who, rules: Rules, ran: &mut Ran, 
                         // The seat learns no more than this, and the world goes on without the move.
                         Verdict::Refused { reason, .. } if reason == "the world could not run this move" => (Fate::Breaks, reason.clone()),
                         Verdict::Refused { code, reason, .. } => (Fate::Refused(*code), reason.clone()),
+                        Verdict::TooLate => return Err(Stop::new(at, "rules", "a season without a time limit was late".into())),
                     };
                     match waiting.get(k) {
                         Some(line) => ran.settle(&mut referee, *notice, line[place], fate, &words)?,

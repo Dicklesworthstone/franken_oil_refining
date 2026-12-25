@@ -1530,6 +1530,38 @@ The port reports a conflict as a type of its own, without a code. The runner's t
 is listed. Two channels are known and not closed: how long a move takes to run, and the size of a message when its contents differ for an
 honest reason.
 
+## A round with a time limit, and a player from outside (RC-13.4)
+
+`ProvisionalRunner::answer` waits for nobody: it wants every port of the round back. `provisional::Round` stands between it and seats that
+may stay silent. The host hands the ports out, measures time, and tells the round what came back and when.
+
+- `Patience` is the limit in milliseconds and how often a port may be handed out again, twice at most. The limit counts from the first
+  delivery, so a repeat buys no time.
+- `receive` takes a seat's port back. The first answer stands. One that comes at the limit or later refuses 702, and the seat has been silent.
+- `lost` gives the same port once more, without the moves that were in the lost one. It gives nothing when the time or the repeats are used up,
+  and then the seat has been silent.
+- `close` gives the ports back for `answer`, and refuses 702 while a seat may still answer. A silent seat loses the moves it had put in line.
+  The world records that it abstained, with the reason `no-answer-in-time`, and its next wake says `Verdict::TooLate`. All other seats move.
+- The round reads no clock, and no time and no count of deliveries reaches the world. So a season with silent seats has the same digest when it
+  is played again without waiting, from the moves and the silences alone.
+
+`examples/provisional_play.rs` lets any program or person play the made-up month over standard input and output, with a line for each round and
+a line back for each command. Its head lists the commands.
+
+    cargo run --release --locked -p forl-world --example provisional_play -- 7 10 60
+
+- A player gets what the planner of the casts gets: the blind book, the readings of its gauges with their citations, and what became of its
+  moves. It is not told of the plant's state, of a coming cargo's size or of an outage.
+- A command names its seat and hour, so an answer that comes too late is refused and cannot count for the next wake.
+- The end shows what was earned, what the casts earn in the same month, and the ceiling of RC-31, for which every season is checked first.
+- One person or program holds both seats. Anybody who has the program can also run the month in advance: it is a game with open rules and no
+  scored season, and every number is synthetic.
+
+`tests/rc_13_rounds.rs` tests both. `scripts/e2e/rc_13_play.sh OUT` plays four months from a Python program over real pipes: one in full, one from
+the replay line, one that falls silent and one that hangs up.
+
+The world still holds a second round, `WakeRound` with `queue_round`, for the native stream of commands. It has not been removed.
+
 ## A planner that plays (RC-10.1)
 
 `examples/provisional_planner.rs` closes the loop from readings to a plan to moves, for the made-up month. It is an example because
