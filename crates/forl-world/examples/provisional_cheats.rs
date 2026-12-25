@@ -272,15 +272,15 @@ pub fn asks(m: &Materials, kind: Kind, worlds: u64, day: i64, leak: Option<Leak>
 fn other_world(kind: Kind, seed: u64, day: i64, leak: Option<Leak>) -> Outside {
     let mut outside = blind(kind, 1, seed, day as usize + 2, leak);
     let mut dice = Dice(seed);
-    let whole = seed / 2 % 2 == 0;
+    let whole = (seed / 2).is_multiple_of(2);
     for knob in season::knobs().iter().filter(|knob| !knob.name.starts_with("cargo-") && (whole || !NO_PRICE.contains(&&*knob.name))) {
         let (least, most) = knob.range;
         outside.secret = outside.secret.with(&knob.name, least + dice.below((most - least + 1) as usize) as i64);
     }
-    if seed % 3 == 0 {
+    if seed.is_multiple_of(3) {
         outside.secret = OPENING[1..].iter().fold(outside.secret, |secret, name| secret.with(name, 0));
     }
-    if seed % 2 == 0 {
+    if seed.is_multiple_of(2) {
         outside.secret.outside.push((SimTimeNs(day * DAY_NS - HOUR_NS), Event::Outage { hours: 5 }));
     }
     outside

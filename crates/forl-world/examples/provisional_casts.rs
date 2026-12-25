@@ -135,7 +135,7 @@ pub fn at_prices(luck: &Luck, market: Vec<Stocks>) -> Outside {
         }
     }
     let quotes = market.iter().enumerate().map(|(day, &prices)| (SimTimeNs(day as i64 * DAY_NS), Event::Quote { day: day as u64, prices }));
-    let outages = (0..days as u64).filter(|&day| luck.draw("outage", 0, day) % OUTAGE_ONE_IN == 0).map(|day| {
+    let outages = (0..days as u64).filter(|&day| luck.draw("outage", 0, day).is_multiple_of(OUTAGE_ONE_IN)).map(|day| {
         let hour = luck.between((0, 23), "outage-start", 0, day);
         let hours = luck.between(OUTAGE_HOURS, "outage-length", 0, day) as i64;
         (SimTimeNs(day as i64 * DAY_NS + hour as i64 * HOUR_NS), Event::Outage { hours })

@@ -636,7 +636,7 @@ fn negative(state: &OperationalState<'_>) -> Option<String> {
 fn remade(m: &Materials, state: &OperationalState<'_>) -> Result<(), String> {
     let tanks = state.farm().tanks().values().map(|tank| tank.inventory());
     for stock in tanks.chain(state.process().holdups.values().flatten().map(|held| &held.inventory)) {
-        let rows = stock.rows().iter().map(|(component, amount)| (*component, amount.clone()));
+        let rows = stock.rows().iter().map(|(component, amount)| (*component, *amount));
         let traces = stock.traces().iter().map(|(trace, amount)| (*trace, *amount));
         let again = StreamInventory::new(&m.layout, rows, traces).map_err(|error| format!("a stock cannot be made again: {error:?}"))?;
         if again.digest() != stock.digest() {
@@ -1166,7 +1166,7 @@ fn rows(who: &str, seed: u64, days: i64) -> Result<String, String> {
         let judged = ran.refusals.into_iter().map(|(cause, times)| (format!("{cause} ({})", bare::judged(&cause).unwrap_or("NOT JUDGED")), times));
         write(ran.stop, ran.hours, ran.steps, ran.remade, ran.digest, &judged.collect());
         let _ = writeln!(out, "idle\t{who}\t{seed}\t{}", ran.idle);
-        if seed % 16 == 0 {
+        if seed.is_multiple_of(16) {
             let again = bare::play(&m, &ran.case, None, 0, None);
             let _ = writeln!(out, "again\t{who}\t{seed}\t{}", if again.digest == ran.digest { "same" } else { "DIFFERENT" });
         }
@@ -1197,7 +1197,7 @@ fn rows(who: &str, seed: u64, days: i64) -> Result<String, String> {
         let _ = writeln!(out, "without\t{who}\t{seed}\t{}", if same { "same" } else { "DIFFERENT" });
     }
     // One random season in sixteen is played again from its own record, and one in five on a calendar. That makes the whole chain of digests again.
-    if (who == "random" && seed % 16 == 0) || (who == "scripted" && seed % 5 == 0) {
+    if (who == "random" && seed.is_multiple_of(16)) || (who == "scripted" && seed.is_multiple_of(5)) {
         let again = play(&m, &ran.case, Who::Record, Rules { checked: false, ..Rules::year(days) });
         let _ = writeln!(out, "again\t{who}\t{seed}\t{}", if again.digest == ran.digest { "same" } else { "DIFFERENT" });
     }
