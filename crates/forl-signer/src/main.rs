@@ -20,7 +20,7 @@ mod wire;
 
 use custody::{ProductionOp, gate_production_op};
 use forl_types::{Digest32, JsonValue, KeyClass, RefusalPayload};
-use forl_wire::{JobBudgetDecl, QualifiedOutcome};
+use forl_wire::JobBudgetDecl;
 use keys::{DevKeyPair, hex_decode_fixed};
 use presence::require_tty_presence;
 use scan::{parse_scope_file, run_custody_scan};
@@ -30,7 +30,10 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use wire::{WireReceiptBundle, append_authority_log, append_refusal_log, default_signer_budget};
+use wire::{
+    WireReceiptBundle, append_authority_log, append_refusal_log, default_signer_budget,
+    source_commit,
+};
 
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
@@ -173,6 +176,7 @@ fn emit_refusal_and_exit(
 fn cmd_mint_dev_key(args: &[String]) -> Result<u8, (u8, String)> {
     let flags = parse_flags(args)?;
     let budget = parse_budget_flags(&flags)?;
+    let commit = source_commit().map_err(|e| (2, e))?;
     let key_id = req_flag(&flags, "--key-id")?;
     let role = req_flag(&flags, "--role")?;
     let scope = req_flag(&flags, "--scope")?;
@@ -230,16 +234,12 @@ fn cmd_mint_dev_key(args: &[String]) -> Result<u8, (u8, String)> {
     let mut artifacts = BTreeMap::new();
     artifacts.insert("public_key_fingerprint".into(), kp.public.fingerprint);
     artifacts.insert("dev_key_attestation".into(), att_digest);
-    let commit = env::var("FORL_SOURCE_COMMIT").unwrap_or_default();
     let bundle = WireReceiptBundle::build(
         "mint_dev_key",
         input_digest,
         att_digest,
         budget,
-        QualifiedOutcome::Completed {
-            output_digest: att_digest,
-        },
-        &commit,
+        commit,
         artifacts,
     )
     .map_err(|e| (2, e.to_string()))?;
@@ -272,6 +272,7 @@ fn cmd_mint_dev_key(args: &[String]) -> Result<u8, (u8, String)> {
 fn cmd_mint_artifact(kind: ArtifactKind, args: &[String]) -> Result<u8, (u8, String)> {
     let flags = parse_flags(args)?;
     let budget = parse_budget_flags(&flags)?;
+    let commit = source_commit().map_err(|e| (2, e))?;
     let key_path = PathBuf::from(req_flag(&flags, "--key")?);
     let artifact_id = req_flag(&flags, "--id")?;
     let role = req_flag(&flags, "--role")?;
@@ -334,16 +335,12 @@ fn cmd_mint_artifact(kind: ArtifactKind, args: &[String]) -> Result<u8, (u8, Str
     let art_digest = artifact.artifact_digest();
     let mut artifacts = BTreeMap::new();
     artifacts.insert(kind.as_str().into(), art_digest);
-    let commit = env::var("FORL_SOURCE_COMMIT").unwrap_or_default();
     let bundle = WireReceiptBundle::build(
         kind.as_str(),
         subject_digest,
         art_digest,
         budget,
-        QualifiedOutcome::Completed {
-            output_digest: art_digest,
-        },
-        &commit,
+        commit,
         artifacts,
     )
     .map_err(|e| (2, e.to_string()))?;

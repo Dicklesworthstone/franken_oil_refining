@@ -184,6 +184,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["check-libm"], "L-8"),
     (&["check-scope"], "L-9"),
     (&["loc"], "LOC"),
+    (&["check-budget-parity"], "JobBudgetDecl parity"),
 ];
 
 fn err(msg: &str) -> i32 {

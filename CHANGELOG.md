@@ -3221,6 +3221,20 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   stay on.
 - `forl-signer` was the one crate that did not take the workspace's lint table. It does now, and the gate asks it of every crate.
 
+## 64) What crosses a process boundary (BD-045)
+
+- **`forl-wire` holds the frames that its bead asks for.** The request names its operation, arguments, inputs, locks and budget. The reply holds the receipt of the run, and
+  `CheckedReceipt::answers` says whether it answers that request. `forl.receipt.v1` has all fields of §62.6, with the lane, the uses that a receipt may be cited for, the claim of
+  determinism and the gate runs. Before, most of them were missing or free text, and a refusal named neither the frame nor the field.
+- **One value has one spelling.** 26 golden frames stand in `tests/fixtures/bd_045/goldens.tsv`. `scripts/e2e/bd_045_wire_golden.sh` compares them between the architectures
+  and feeds frames with one planted fault each to a real program, which has to refuse each under its registered code and name the field.
+- **The nine receipts of week 0 are superseded, not edited.** None validates, because a compile job wrote `null` for its catalogue, calendars and case.
+  `evidence/BD-045/superseding_receipts.jsonl` holds a new receipt for each, which cites the old one's digest and lists what it lacks.
+- **`forl-signer` no longer fills its receipts with stand-ins.** Its lock and catalogue digests were digests of a constant text, and without
+  `FORL_SOURCE_COMMIT` it wrote the null commit. Now the digests are those of `Cargo.lock` and `rust-toolchain.toml` at build time, what it does not have it declares as none,
+  it claims no determinism, and without a commit it mints nothing (exit 2).
+- `xtask check-budget-parity` stands in the roster of `xtask lint all`, which runs it from phase M0 on. Until then the test `bd_045_parity` checks the two crates.
+
 ---
 
 ## Representative commits

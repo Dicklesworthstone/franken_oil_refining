@@ -7,11 +7,11 @@
 use crate::keys::hex_encode;
 use forl_types::{Digest32, HostScope, JsonValue, KeyClass, RefusalPayload, WorkUnits};
 use forl_wire::{
-    BuildProfile, CheckedReceipt, JobBudgetDecl, QualifiedOutcome, ReproducibilityReceipt,
-    RetryPolicyDecl, RunResult, RunnerNeutralRun, ScratchQuotaDecl, VerificationOrigin, WireError,
-    WorkRequest,
+    BuildProfile, CanonicalRecord, CheckedReceipt, GitRev, JobBudgetDecl, OutcomeSummary,
+    ReproducibilityReceipt, RetryPolicyDecl, RunResult, RunnerNeutralRun, ScratchQuotaDecl,
+    VerificationOrigin, WireError, WorkRequest, declared_none, no_determinism_claim,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::Path;
@@ -33,110 +33,103 @@ pub fn default_signer_budget() -> JobBudgetDecl {
     }
 }
 
-/// Bundled `forl-wire` request + checked receipt + `forl.receipt.v1` reproducibility receipt.
+/// The files that pin what this program is made of, as they stood when it was built.
+const CARGO_LOCK: &[u8] = include_bytes!("../../../Cargo.lock");
+const TOOLCHAIN: &str = include_str!("../../../rust-toolchain.toml");
+
+/// The commit that this program was built from, as its caller names it. A receipt without one is refused, and so nothing
+/// is minted.
+pub fn source_commit() -> Result<GitRev, String> {
+    let text = std::env::var("FORL_SOURCE_COMMIT").unwrap_or_default();
+    GitRev::parse(&text).ok_or_else(|| {
+        format!(
+            "FORL_SOURCE_COMMIT must hold the full id of the commit that this program was built from, and holds {text:?}"
+        )
+    })
+}
+
+/// A completed signer operation as its request and the checked receipt that answers it.
 #[derive(Clone, Debug)]
 pub struct WireReceiptBundle {
     pub request: WorkRequest,
     pub checked_receipt: CheckedReceipt,
-    pub reproducibility_receipt: ReproducibilityReceipt,
 }
 
 impl WireReceiptBundle {
-    /// Build and validate a complete `forl-wire` bundle for a completed or refused signer operation.
-    #[allow(clippy::too_many_arguments)]
+    /// Signing reads no material catalogue and no calendars, and the receipt says so. It claims no determinism: keys and
+    /// nonces are random.
     pub fn build(
         operation: &str,
         input_digest: Digest32,
         output_digest: Digest32,
         budget: JobBudgetDecl,
-        outcome: QualifiedOutcome,
-        source_commit: &str,
+        source_commit: GitRev,
         artifacts: BTreeMap<String, Digest32>,
     ) -> Result<Self, WireError> {
-        budget.validate()?;
-        let stack_lock = Digest32::of("forl.signer.stack_lock.v1", b"forl-signer-m0-custody-proof");
-        let catalogue = Digest32::of("forl.signer.catalogue.v1", b"refusals.toml-m0");
-        let calendars = Digest32::of("forl.signer.calendars.v1", b"none");
-        let battery_or_case = Digest32::of("forl.signer.case.v1", operation.as_bytes());
+        let lock = Digest32::of_content(CARGO_LOCK);
         let request = WorkRequest {
             worker_generation: 1,
-            stack_lock,
-            catalogue,
+            stack_lock: lock,
+            catalogue: declared_none("catalogue"),
             budget,
             operation: operation.to_owned(),
-            input_digest,
+            body: input_digest,
+            inputs: BTreeMap::new(),
         };
-        request.validate()?;
-        let request_id = request.request_id();
-        let checked_receipt = CheckedReceipt {
-            request_id,
-            worker_generation: 1,
-            stack_lock,
-            catalogue,
-            budget,
-            outcome: outcome.clone(),
-        };
-        // Round-trip verify CheckedReceipt canonical codec + digest identity.
-        let checked_bytes = checked_receipt.encode();
-        let checked_id = checked_receipt.receipt_id();
-        let _ = CheckedReceipt::decode_and_verify(checked_id, &checked_bytes)?;
-
-        let commit = if source_commit.len() == 40
-            && source_commit
-                .bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-        {
-            source_commit.to_owned()
-        } else {
-            "0000000000000000000000000000000000000000".to_owned()
-        };
-        let run_result = match outcome {
-            QualifiedOutcome::Completed { .. } => RunResult::Pass,
-            _ => RunResult::Fail,
-        };
-        let run = RunnerNeutralRun {
-            source_commit: commit,
-            job_manifest: request_id,
-            dependency_closure: stack_lock,
-            toolchain: Digest32::of("forl.signer.toolchain.v1", host_target_triple().as_bytes()),
-            host: HostScope::OneHost,
-            result: run_result,
-            artifacts,
-        };
-        run.validate()?;
-
-        let reproducibility_receipt = ReproducibilityReceipt {
-            lane: "dev_custody_proof".into(),
-            gate_eligible: false,
+        let channel = TOOLCHAIN
+            .lines()
+            .find_map(|line| line.strip_prefix("channel = "))
+            .unwrap_or("no channel");
+        let receipt = ReproducibilityReceipt {
+            lane: None,
+            gate_eligible: BTreeSet::new(),
             target_triple: host_target_triple().into(),
-            rustc_version: "rustc-nightly-forl".into(),
-            profile: BuildProfile::Dev,
-            budget,
-            stack_lock,
-            catalogue,
-            calendars,
-            battery_or_case,
-            input_root: input_digest,
-            determinism_class: "C0".into(),
+            rustc_version: format!("channel {channel} of rust-toolchain.toml"),
+            profile: if cfg!(debug_assertions) {
+                BuildProfile::Dev
+            } else {
+                BuildProfile::Release
+            },
+            stack_lock: request.stack_lock,
+            catalogue: request.catalogue,
+            calendars: declared_none("calendars"),
+            battery_or_case: declared_none("battery_or_case"),
+            transcript_or_input_root: input_digest,
+            determinism: no_determinism_claim(lock, HostScope::OneHost)?,
+            scope: None,
             verified_by: VerificationOrigin::LocalSelfVerified,
             output: output_digest,
-            run,
+            fa_bundle: None,
+            run: RunnerNeutralRun {
+                source_commit,
+                job_manifest: request.request_id(),
+                dependency_closure: lock,
+                toolchain: Digest32::of_content(TOOLCHAIN.as_bytes()),
+                host: HostScope::OneHost,
+                result: RunResult::Pass,
+                artifacts,
+                job_budget: budget,
+            },
+            gate_runs: BTreeSet::new(),
         };
-        reproducibility_receipt.validate()?;
-        // Round-trip verify `forl.receipt.v1` canonical decode.
-        let rec_bytes = reproducibility_receipt.encode();
-        let _ = ReproducibilityReceipt::decode(&rec_bytes)?;
-
+        let checked_receipt = CheckedReceipt {
+            request_id: request.request_id(),
+            worker_generation: request.worker_generation,
+            outcome: OutcomeSummary::Completed { output_digest },
+            receipt,
+        };
+        request.validate()?;
+        checked_receipt.validate()?;
+        checked_receipt.answers(&request)?;
         Ok(Self {
             request,
             checked_receipt,
-            reproducibility_receipt,
         })
     }
 
     pub fn to_json_value(&self) -> JsonValue {
         let checked_bytes = self.checked_receipt.encode();
-        let receipt_v1_bytes = self.reproducibility_receipt.encode();
+        let receipt = &self.checked_receipt.receipt;
         JsonValue::Object(vec![
             (
                 "schema".into(),
@@ -156,11 +149,11 @@ impl WireReceiptBundle {
             ),
             (
                 "reproducibility_receipt_digest".into(),
-                JsonValue::String(self.reproducibility_receipt.digest().to_string()),
+                JsonValue::String(receipt.digest().to_string()),
             ),
             (
                 "reproducibility_receipt_hex".into(),
-                JsonValue::String(hex_encode(&receipt_v1_bytes)),
+                JsonValue::String(hex_encode(&receipt.encode())),
             ),
             (
                 "budget_cores".into(),
@@ -176,11 +169,11 @@ impl WireReceiptBundle {
             ),
             (
                 "input_digest".into(),
-                JsonValue::String(self.request.input_digest.to_string()),
+                JsonValue::String(self.request.body.to_string()),
             ),
             (
                 "output_digest".into(),
-                JsonValue::String(self.reproducibility_receipt.output.to_string()),
+                JsonValue::String(receipt.output.to_string()),
             ),
         ])
     }

@@ -294,8 +294,8 @@ pub const ROSTER: &[Row] = &[
     row(
         "JobBudgetDecl parity",
         "field parity with forl-runtime's JobBudget",
-        "xtask parity check",
-        None,
+        "xtask check-budget-parity",
+        Some(&["check-budget-parity"]),
         &[],
         "BD-045",
         "P1 G02-44",

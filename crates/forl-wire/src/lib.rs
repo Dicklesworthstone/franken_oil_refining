@@ -1,12 +1,17 @@
-//! FORL Flange (`forl-wire`, S0; BD-045):
-//! process-boundary frames (`WorkRequest`, `CheckedReceipt`, `QualifiedOutcome`),
-//! S0 `stack_lock_preflight`, `JobBudgetDecl` parity mirror, and `forl.receipt.v1`.
+//! FORL Flange (`forl-wire`, S0; BD-045): the frames of every process boundary (`WorkRequest`, `CheckedReceipt`,
+//! `QualifiedOutcome`), `forl.receipt.v1`, the S0 mirror of the job budget and `stack_lock_preflight`.
 #![forbid(unsafe_code)]
 
 mod budget;
+mod codec;
+mod error;
 mod frame;
 mod receipt;
+mod wk0;
 
 pub use budget::*;
+pub use error::*;
+pub use forl_types::{CanonicalRecord, HostScope, Verified};
 pub use frame::*;
 pub use receipt::*;
+pub use wk0::*;

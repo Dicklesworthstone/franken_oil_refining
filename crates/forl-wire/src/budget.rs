@@ -1,45 +1,12 @@
 //! S0 `JobBudgetDecl` mirror of `forl-runtime`'s §58.5 `JobBudget` (P1 ruling S1 G02-44; BD-045).
+//!
+//! `xtask check-budget-parity` compares the three declarations below with the runtime's, field by field.
 
-use forl_types::{DecodeErrorKind, Decoder, Encoder, WorkUnits};
-use std::fmt;
+use crate::codec::{FrameReader, frame};
+use crate::error::WireError;
+use forl_types::{CanonicalRecord, WorkUnits};
 
 pub const BUDGET_DECL_SCHEMA: &str = "forl.wire.job-budget.v1";
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum WireError {
-    InvalidBudget {
-        field: &'static str,
-        detail: &'static str,
-    },
-    MissingRequired {
-        field: &'static str,
-    },
-    Decode(String),
-    DigestMismatch {
-        expected: forl_types::Digest32,
-        actual: forl_types::Digest32,
-    },
-}
-
-impl fmt::Display for WireError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::InvalidBudget { field, detail } => {
-                write!(f, "invalid job budget {field}: {detail}")
-            }
-            Self::MissingRequired { field } => write!(f, "missing required wire field: {field}"),
-            Self::Decode(msg) => write!(f, "wire decode rejected: {msg}"),
-            Self::DigestMismatch { expected, actual } => {
-                write!(
-                    f,
-                    "wire digest mismatch: asserted {expected}, recomputed {actual}"
-                )
-            }
-        }
-    }
-}
-
-impl std::error::Error for WireError {}
 
 /// S0 mirror of `forl_runtime::RetryPolicy`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,90 +35,62 @@ pub struct JobBudgetDecl {
 }
 
 impl JobBudgetDecl {
+    /// A budget declares at least its cores, its memory and its time, and one attempt (§58.5).
     pub fn validate(&self) -> Result<(), WireError> {
-        if self.cores == 0 {
-            return Err(WireError::InvalidBudget {
-                field: "cores",
-                detail: "must be > 0",
-            });
-        }
-        if self.mem_bytes == 0 {
-            return Err(WireError::InvalidBudget {
-                field: "mem_bytes",
-                detail: "must be > 0",
-            });
-        }
-        if self.wall_ns == 0 {
-            return Err(WireError::InvalidBudget {
-                field: "wall_ns",
-                detail: "must be > 0",
-            });
-        }
-        if self.retries.max_attempts == 0 {
-            return Err(WireError::InvalidBudget {
-                field: "retries.max_attempts",
-                detail: "must be >= 1",
-            });
+        for (field, declared) in [
+            ("cores", self.cores != 0),
+            ("mem_bytes", self.mem_bytes != 0),
+            ("wall_ns", self.wall_ns != 0),
+            ("retries.max_attempts", self.retries.max_attempts != 0),
+        ] {
+            if !declared {
+                return Err(WireError::Missing {
+                    frame: BUDGET_DECL_SCHEMA,
+                    field,
+                });
+            }
         }
         Ok(())
     }
+}
 
-    #[must_use]
-    pub fn encode(&self) -> Vec<u8> {
-        let mut enc = Encoder::new();
-        enc.field(BUDGET_DECL_SCHEMA.as_bytes());
-        enc.field(&self.cores.to_le_bytes());
-        enc.field(&self.mem_bytes.to_le_bytes());
-        enc.field(&self.wall_ns.to_le_bytes());
-        enc.field(&self.work.0.to_le_bytes());
-        enc.field(&self.poll_quota.to_le_bytes());
-        enc.field(&[self.priority]);
-        enc.field(&self.retries.max_attempts.to_le_bytes());
-        enc.field(&self.scratch.build_ssd_bytes.to_le_bytes());
-        enc.field(&self.scratch.big_scratch_bytes.to_le_bytes());
-        enc.into_bytes()
+impl CanonicalRecord for JobBudgetDecl {
+    type Error = WireError;
+    const SCHEMA: &'static str = BUDGET_DECL_SCHEMA;
+
+    fn encode(&self) -> Vec<u8> {
+        let mut out = frame(BUDGET_DECL_SCHEMA);
+        out.field(&self.cores.to_le_bytes());
+        out.field(&self.mem_bytes.to_le_bytes());
+        out.field(&self.wall_ns.to_le_bytes());
+        out.field(&self.work.0.to_le_bytes());
+        out.field(&self.poll_quota.to_le_bytes());
+        out.field(&[self.priority]);
+        out.field(&self.retries.max_attempts.to_le_bytes());
+        out.field(&self.scratch.build_ssd_bytes.to_le_bytes());
+        out.field(&self.scratch.big_scratch_bytes.to_le_bytes());
+        out.into_bytes()
     }
 
-    pub fn decode(bytes: &[u8]) -> Result<Self, WireError> {
-        let mut d = Decoder::new(BUDGET_DECL_SCHEMA, bytes);
-        if d.text().map_err(|e| WireError::Decode(e.to_string()))? != BUDGET_DECL_SCHEMA {
-            return Err(WireError::Decode(
-                d.error(DecodeErrorKind::UnknownVersion).to_string(),
-            ));
-        }
-        let cores = u16::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let mem_bytes =
-            u64::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let wall_ns = u64::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let work = WorkUnits(u64::from_le_bytes(
-            d.fixed().map_err(|e| WireError::Decode(e.to_string()))?,
-        ));
-        let poll_quota =
-            u32::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let priority = d
-            .fixed::<1>()
-            .map_err(|e| WireError::Decode(e.to_string()))?[0];
-        let max_attempts =
-            u32::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let build_ssd_bytes =
-            u64::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        let big_scratch_bytes =
-            u64::from_le_bytes(d.fixed().map_err(|e| WireError::Decode(e.to_string()))?);
-        d.finish().map_err(|e| WireError::Decode(e.to_string()))?;
-        let decl = Self {
-            cores,
-            mem_bytes,
-            wall_ns,
-            work,
-            poll_quota,
-            priority,
-            retries: RetryPolicyDecl { max_attempts },
+    fn decode(bytes: &[u8]) -> Result<Self, WireError> {
+        let mut r = FrameReader::open(BUDGET_DECL_SCHEMA, bytes)?;
+        let budget = Self {
+            cores: u16::from_le_bytes(r.fixed("cores")?),
+            mem_bytes: u64::from_le_bytes(r.fixed("mem_bytes")?),
+            wall_ns: u64::from_le_bytes(r.fixed("wall_ns")?),
+            work: WorkUnits(u64::from_le_bytes(r.fixed("work")?)),
+            poll_quota: u32::from_le_bytes(r.fixed("poll_quota")?),
+            priority: u8::from_le_bytes(r.fixed("priority")?),
+            retries: RetryPolicyDecl {
+                max_attempts: u32::from_le_bytes(r.fixed("retries.max_attempts")?),
+            },
             scratch: ScratchQuotaDecl {
-                build_ssd_bytes,
-                big_scratch_bytes,
+                build_ssd_bytes: u64::from_le_bytes(r.fixed("scratch.build_ssd_bytes")?),
+                big_scratch_bytes: u64::from_le_bytes(r.fixed("scratch.big_scratch_bytes")?),
             },
         };
-        decl.validate()?;
-        Ok(decl)
+        r.finish()?;
+        budget.validate()?;
+        Ok(budget)
     }
 }

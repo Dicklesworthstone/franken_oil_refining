@@ -6,8 +6,13 @@
 //! & island custody scans (honest + planted).
 
 use ed25519_dalek::{Signature, VerifyingKey};
-use forl_types::{Digest32, Encoder, Fix, JsonValue, KeyClass, RefusalPayload, refusal_catalogue};
-use forl_wire::{CheckedReceipt, QualifiedOutcome, ReproducibilityReceipt};
+use forl_types::{
+    DeterminismClass, Digest32, Encoder, Fix, JsonValue, KeyClass, RefusalPayload,
+    refusal_catalogue,
+};
+use forl_wire::{
+    CanonicalRecord, CheckedReceipt, OutcomeSummary, ReproducibilityReceipt, Verified,
+};
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
@@ -15,6 +20,9 @@ use std::process::{Command, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static TEST_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Any commit id will do here: the receipt repeats what its caller says.
+const COMMIT: &str = "508bd303f53031d2f56257f38aefec0b2c59b7b0";
 
 fn signer_bin() -> &'static str {
     env!("CARGO_BIN_EXE_forl-signer")
@@ -106,7 +114,8 @@ sys.exit(rc)
         .arg(py)
         .arg(if send_wrong_challenge { "wrong" } else { "ok" })
         .arg(signer_bin())
-        .args(args);
+        .args(args)
+        .env("FORL_SOURCE_COMMIT", COMMIT);
     let out = cmd.output().expect("python3 PTY harness must execute");
     let code = out.status.code().unwrap_or(-1);
     let text = String::from_utf8_lossy(&out.stdout).to_string();
@@ -138,13 +147,10 @@ fn verify_wire_receipt_json(wire: &JsonValue) {
             .and_then(JsonValue::as_str)
             .unwrap(),
     );
-    let checked = CheckedReceipt::decode_and_verify(checked_id, &checked_bytes)
+    let checked = Verified::<CheckedReceipt>::from_wire(checked_id, &checked_bytes)
         .expect("CheckedReceipt must decode and verify digest");
-    assert!(checked.budget.validate().is_ok());
-    assert!(matches!(
-        checked.outcome,
-        QualifiedOutcome::Completed { .. }
-    ));
+    let checked = checked.body().expect("the verified body");
+    assert!(matches!(checked.outcome, OutcomeSummary::Completed { .. }));
 
     let rec_digest = wire
         .get("reproducibility_receipt_digest")
@@ -160,7 +166,19 @@ fn verify_wire_receipt_json(wire: &JsonValue) {
     let rec = ReproducibilityReceipt::decode(&rec_bytes)
         .expect("forl.receipt.v1 must decode and validate");
     assert_eq!(rec.digest(), rec_digest);
-    assert!(rec.budget.validate().is_ok());
+    assert_eq!(
+        &checked.receipt, &rec,
+        "the checked receipt holds the same receipt"
+    );
+    // What the receipt names is what stands in this repository, and nothing in it is a stand-in.
+    let content = |path: &str| Digest32::of_content(&fs::read(repo_root().join(path)).unwrap());
+    assert_eq!(rec.stack_lock, content("Cargo.lock"));
+    assert_eq!(rec.run.toolchain, content("rust-toolchain.toml"));
+    assert!(rec.rustc_version.contains("nightly-"));
+    assert_eq!(rec.run.source_commit.as_str(), COMMIT);
+    assert_eq!(rec.determinism.class, DeterminismClass::C4Uncontrolled);
+    let none = ["catalogue", "calendars", "battery_or_case"];
+    assert_eq!(rec.inputs_declared_none(), none);
 }
 
 fn verify_ed25519_independent(
@@ -280,6 +298,7 @@ fn mint_without_presence_fails_and_presence_missing_303() {
             refusal_log.to_str().unwrap(),
         ])
         .env("FORL_SIGNER_PRESENCE", "1")
+        .env("FORL_SOURCE_COMMIT", COMMIT)
         .env("FORL_SKIP_PRESENCE", "true")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -347,6 +366,32 @@ fn mint_without_presence_fails_and_presence_missing_303() {
         Some("presence_step_missing")
     );
 
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// A receipt that cannot name its commit would be worth nothing, so nobody is even asked for the challenge.
+#[test]
+fn mint_without_a_source_commit_exits_2_and_writes_nothing() {
+    let dir = temp_dir("no-commit");
+    let key_path = dir.join("dev.key.json");
+    for commit in ["", "508bd303", "0000000000000000000000000000000000000000"] {
+        let out = Command::new(signer_bin())
+            .args(["mint-dev-key", "--key-id", "dev-1", "--role", "OpsManager"])
+            .args([
+                "--scope",
+                "SITE-000412",
+                "--out-key",
+                key_path.to_str().unwrap(),
+            ])
+            .env("FORL_SOURCE_COMMIT", commit)
+            .stdin(Stdio::null())
+            .output()
+            .unwrap();
+        assert_eq!(out.status.code(), Some(2), "{commit:?}");
+        let said = String::from_utf8_lossy(&out.stderr);
+        assert!(said.contains("FORL_SOURCE_COMMIT"), "{said}");
+        assert!(!key_path.exists());
+    }
     let _ = fs::remove_dir_all(&dir);
 }
 
