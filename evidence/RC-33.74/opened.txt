@@ -1,0 +1,37 @@
+# When each line of the covered texts was opened. The figures stand in tests/fixtures/plant/figures.tsv.
+# sha256 of the program's whole log 5db8538be0e030bc569de7791329f671cb4b85bdbd6a081dab41b49a701de10a
+2026-12-25 21:28:32 UTC	opened whole: NASA TN D-6729 (Galvas 1972), a law for efficiency over specific speed, no judge
+2026-12-25 21:32:16 UTC	looked at the pictures of OGJ 17220346: all numbers blurred; then only column headings, titles and axis names
+2026-12-25 21:34:04 UTC	opened: DOE, MYRD&D plan, chapter on delivery (2015), for the efficiency of piston compressors, a law and no judge
+2026-12-25 21:42:51 UTC	lines 63 of OGJ 17220346
+2026-12-25 21:42:51 UTC	lines 118-119 of OGJ 17220346
+2026-12-25 21:42:51 UTC	lines 160 of OGJ 17220346
+2026-12-25 21:42:51 UTC	lines 162-165 of OGJ 17220346
+2026-12-25 21:43:17 UTC	opened as a setting: OGJ 17220346, picture 1 (table of options), names of the options, flow and flow increase; the column of powers (x from 270) cut away before looking
+2026-12-25 21:44:00 UTC	opened as settings: OGJ 17220346, pictures 6 and 3, only the panels of the flow (over suction pressure and over damper loss); the panels of the power cut away
+2026-12-25 21:44:54 UTC	opened as settings: H2 Tech table 1 (Oklahoma), all but the discharge temperature, the block of results and the exhaust temperature, which were painted over before looking
+2026-12-25 21:45:05 UTC	lines 1005 of Sun and others 2023
+2026-12-25 21:45:05 UTC	lines 1006 of Sun and others 2023
+2026-12-25 21:45:06 UTC	lines 1007 of Sun and others 2023
+2026-12-25 21:45:06 UTC	lines 1009 of Sun and others 2023
+2026-12-25 21:45:06 UTC	lines 1010 of Sun and others 2023
+2026-12-25 21:45:06 UTC	lines 1011 of Sun and others 2023
+2026-12-25 21:45:06 UTC	lines 1012 of Sun and others 2023
+2026-12-25 21:45:06 UTC	lines 1014 of Sun and others 2023
+2026-12-25 21:47:40 UTC	ANSWERS opened after the stamps of the forecast (21:47:26 and 21:47:27 UTC): OGJ 17220346, the powers in the text, the table's last column, the power panels of pictures 6 and 3, picture 7
+2026-12-25 21:47:40 UTC	lines 64 of OGJ 17220346
+2026-12-25 21:47:40 UTC	lines 82 of OGJ 17220346
+2026-12-25 21:47:40 UTC	lines 83 of OGJ 17220346
+2026-12-25 21:47:40 UTC	lines 93 of OGJ 17220346
+2026-12-25 21:47:40 UTC	lines 130 of OGJ 17220346
+2026-12-25 21:47:40 UTC	lines 176 of OGJ 17220346
+2026-12-25 21:47:41 UTC	lines 177 of OGJ 17220346
+2026-12-25 21:48:06 UTC	ANSWERS opened after the stamps of the forecast: H2 Tech table 1, discharge temperature, results, exhaust temperature; Sun and others, lines 1008, 1013, 1015 to 1017
+2026-12-25 21:48:06 UTC	lines 1008 of Sun and others 2023
+2026-12-25 21:48:06 UTC	lines 1013 of Sun and others 2023
+2026-12-25 21:48:06 UTC	lines 1015 of Sun and others 2023
+2026-12-25 21:48:07 UTC	lines 1016 of Sun and others 2023
+2026-12-25 21:48:07 UTC	lines 1017 of Sun and others 2023
+2026-12-25 21:48:07 UTC	lines 322-326 of Sun and others 2023
+2026-12-25 21:48:46 UTC	lines 108-110 of OGJ 17220346
+2026-12-25 22:14 UTC	nasa-tn-d-6729 page 3: 0.868, best total efficiency (leaked before, only told)

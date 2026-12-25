@@ -1,0 +1,16 @@
+# command: cargo test -p forl-thermo-bridge --test machines
+# revision: 021cf23956c62dc8d89648893c626922fc8757de; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.53s
+     Running tests/machines.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/3ea6a3eb535e698f/out/machines-3ea6a3eb535e698f)
+
+running 4 tests
+test a_machine_cut_in_three_gives_the_same_state ... ok
+test thin_air_follows_the_ideal_law ... ok
+test what_no_machine_does_is_refused ... ok
+test without_losses_both_ways_end_in_the_same_state ... 318 K, 11870000 to 13530000 Pa: 329.8930538560074 and 329.89305384208933 K, 365.6879569331137 J/mol
+311 K, 340000 to 1240000 Pa: 374.7976102827155 and 374.7976102494694 K, 3566.1206025523525 J/mol
+293.15 K, 101325 to 331325 Pa: 410.4979075877266 and 410.4979068841359 K, 3433.614040444177 J/mol
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

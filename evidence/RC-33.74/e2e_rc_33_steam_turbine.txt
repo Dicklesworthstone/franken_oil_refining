@@ -1,0 +1,15 @@
+# command: scripts/e2e/rc_33_steam_turbine.sh OUT DAY
+# revision: 021cf23956c62dc8d89648893c626922fc8757de; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+1 test          ok      37 numbers compared, verdicts on books, machines, mill, refinery, rival
+2 second        ok      37 numbers, 0 are not as in the table
+3 second-fault  ok      turbine/taranto-tap/2 power 13236358.494470239 13236371.72635849
+4 state         ok      mains and turbine: 480 balances, 8.2e-15
+5 day           ok      24 hours, 22968 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20; and at most 3.9e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23
+6 state-fault   ok      turbine: refused by ['turbine']
+7 day-fault     ok      second calculation: fails in 1 numbers
+    refinery fails: 71.46 in 100 where 10, the rival 65.41
+    mill fails: 62.88 in 100 where 10, the rival 51.07
+    rival fails: 67.31 in 100 over all four, 58.68 for 73.9% everywhere
+    machines holds: 37 numbers, at most 5.2e-6 apart where 1e-4
+    books holds: 206.1 t made, 74.3 to the condenser, 28.39 MW
+# exit: 0

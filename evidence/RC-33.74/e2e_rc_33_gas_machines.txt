@@ -1,0 +1,15 @@
+# command: scripts/e2e/rc_33_gas_machines.sh OUT DAY
+# revision: 021cf23956c62dc8d89648893c626922fc8757de; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+1 test          ok      40 numbers compared, verdicts on rival, second, suction, table, turbine
+2 second        ok      42 numbers, 0 are not as in the table
+3 second-fault  ok      compressor/ogj-midwest power 2191861.065428652 2191863.257291065
+4 state         ok      machines: 1728 balances, 1.1e-15
+5 day           ok      at most 2.2e-08 of a number (allowed 0.0001), at MACHINES/air-blower.1 power in hour 10; at most 3.6e-06 K (allowed 0.01), at MACHINES/air-blower.1 temperature_behind in hour 10; 24 hours, 1920 numbers: second calculation holds
+6 state-fault   ok      machines: refused by ['machines']
+7 day-fault     ok      1 hours, 80 numbers: second calculation fails in 1 numbers
+    turbine fails: +62.9 and +66.1 in 100 where 10
+    table fails: 15.95 in 100 over 11 powers where 10
+    rival holds: 15.95 in 100, 42.04 with the efficiency of a turbo machine
+    suction fails: 13.97 in 100 where 10, and the power rises with the pressure in both
+    second holds: 40 numbers, at most 1.4e-6 apart where 1e-4, and 9.2e-6 K where 0.01
+# exit: 0

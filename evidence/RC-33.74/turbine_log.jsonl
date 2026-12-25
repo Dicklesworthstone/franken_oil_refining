@@ -1,0 +1,12 @@
+{"ts": "2026-12-25T23:13:09+00:00", "step": 1, "check": "test", "ok": true, "seconds": 43.9, "counted": "37 numbers compared, verdicts on books, machines, mill, refinery, rival"}
+{"ts": "2026-12-25T23:13:10+00:00", "step": 2, "check": "second", "ok": true, "seconds": 0.8, "counted": "37 numbers, 0 are not as in the table"}
+{"ts": "2026-12-25T23:13:10+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 0.9, "counted": "turbine/taranto-tap/2 power 13236358.494470239 13236371.72635849"}
+{"ts": "2026-12-25T23:13:19+00:00", "step": 4, "check": "state", "ok": true, "seconds": 8.8, "counted": "mains and turbine: 480 balances, 8.2e-15"}
+{"ts": "2026-12-25T23:13:52+00:00", "step": 5, "check": "day", "ok": true, "seconds": 41.4, "counted": "24 hours, 22968 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20; and at most 3.9e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23"}
+{"ts": "2026-12-25T23:13:52+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 8.8, "counted": "turbine: refused by ['turbine']"}
+{"ts": "2026-12-25T23:13:52+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 27.1, "counted": "second calculation: fails in 1 numbers"}
+{"ts": "2026-12-25T23:13:52+00:00", "verdict": "refinery", "words": "fails: 71.46 in 100 where 10, the rival 65.41"}
+{"ts": "2026-12-25T23:13:52+00:00", "verdict": "mill", "words": "fails: 62.88 in 100 where 10, the rival 51.07"}
+{"ts": "2026-12-25T23:13:52+00:00", "verdict": "rival", "words": "fails: 67.31 in 100 over all four, 58.68 for 73.9% everywhere"}
+{"ts": "2026-12-25T23:13:52+00:00", "verdict": "machines", "words": "holds: 37 numbers, at most 5.2e-6 apart where 1e-4"}
+{"ts": "2026-12-25T23:13:52+00:00", "verdict": "books", "words": "holds: 206.1 t made, 74.3 to the condenser, 28.39 MW"}
