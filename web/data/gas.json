@@ -1,0 +1,957 @@
+{
+ "about": "Written by `bun run state` from FORL's plant state. The gas plant in the first hour of the day.",
+ "towers": [
+  {
+   "name": "absorber",
+   "first": 1,
+   "trays": [
+    {
+     "kelvin": 318.31,
+     "pascal": 1240000,
+     "liquid": 26.43,
+     "vapor": 7.31,
+     "steam": 0,
+     "thick": 650.1,
+     "thin": 9.535
+    },
+    {
+     "kelvin": 316.35,
+     "pascal": 1240000,
+     "liquid": 55.86,
+     "vapor": 8.28,
+     "steam": 0,
+     "thick": 650.4,
+     "thin": 9.993
+    },
+    {
+     "kelvin": 318.53,
+     "pascal": 1240000,
+     "liquid": 56.55,
+     "vapor": 10.11,
+     "steam": 0,
+     "thick": 647.2,
+     "thin": 10.74
+    },
+    {
+     "kelvin": 319.83,
+     "pascal": 1240000,
+     "liquid": 56.96,
+     "vapor": 10.79,
+     "steam": 0,
+     "thick": 645.4,
+     "thin": 11.066
+    },
+    {
+     "kelvin": 320.63,
+     "pascal": 1240000,
+     "liquid": 57.24,
+     "vapor": 11.2,
+     "steam": 0,
+     "thick": 644.2,
+     "thin": 11.269
+    },
+    {
+     "kelvin": 320.87,
+     "pascal": 1240000,
+     "liquid": 57.39,
+     "vapor": 11.48,
+     "steam": 0,
+     "thick": 643.4,
+     "thin": 11.413
+    },
+    {
+     "kelvin": 319.97,
+     "pascal": 1240000,
+     "liquid": 57.34,
+     "vapor": 11.63,
+     "steam": 0,
+     "thick": 643.6,
+     "thin": 11.51
+    },
+    {
+     "kelvin": 315.69,
+     "pascal": 1240000,
+     "liquid": 58.17,
+     "vapor": 11.59,
+     "steam": 0,
+     "thick": 645.6,
+     "thin": 11.588
+    },
+    {
+     "kelvin": 317.16,
+     "pascal": 1240000,
+     "liquid": 58.64,
+     "vapor": 12.41,
+     "steam": 0,
+     "thick": 643.5,
+     "thin": 11.915
+    },
+    {
+     "kelvin": 318.21,
+     "pascal": 1240000,
+     "liquid": 58.98,
+     "vapor": 12.89,
+     "steam": 0,
+     "thick": 641.9,
+     "thin": 12.121
+    },
+    {
+     "kelvin": 318.92,
+     "pascal": 1240000,
+     "liquid": 59.23,
+     "vapor": 13.23,
+     "steam": 0,
+     "thick": 640.8,
+     "thin": 12.272
+    },
+    {
+     "kelvin": 319.21,
+     "pascal": 1240000,
+     "liquid": 59.39,
+     "vapor": 13.48,
+     "steam": 0,
+     "thick": 640,
+     "thin": 12.386
+    },
+    {
+     "kelvin": 318.69,
+     "pascal": 1240000,
+     "liquid": 59.42,
+     "vapor": 13.64,
+     "steam": 0,
+     "thick": 639.9,
+     "thin": 12.474
+    },
+    {
+     "kelvin": 315.76,
+     "pascal": 1240000,
+     "liquid": 60.31,
+     "vapor": 13.67,
+     "steam": 0,
+     "thick": 640.7,
+     "thin": 12.571
+    },
+    {
+     "kelvin": 317.19,
+     "pascal": 1240000,
+     "liquid": 60.78,
+     "vapor": 14.55,
+     "steam": 0,
+     "thick": 638.6,
+     "thin": 12.874
+    },
+    {
+     "kelvin": 318.23,
+     "pascal": 1240000,
+     "liquid": 61.12,
+     "vapor": 15.03,
+     "steam": 0,
+     "thick": 637.2,
+     "thin": 13.051
+    },
+    {
+     "kelvin": 319.15,
+     "pascal": 1240000,
+     "liquid": 61.41,
+     "vapor": 15.37,
+     "steam": 0,
+     "thick": 635.9,
+     "thin": 13.178
+    },
+    {
+     "kelvin": 320.09,
+     "pascal": 1240000,
+     "liquid": 61.72,
+     "vapor": 15.66,
+     "steam": 0,
+     "thick": 634.7,
+     "thin": 13.288
+    },
+    {
+     "kelvin": 321.01,
+     "pascal": 1240000,
+     "liquid": 62.14,
+     "vapor": 15.97,
+     "steam": 0,
+     "thick": 633.3,
+     "thin": 13.417
+    },
+    {
+     "kelvin": 320.84,
+     "pascal": 1240000,
+     "liquid": 62.9,
+     "vapor": 16.39,
+     "steam": 0,
+     "thick": 631.6,
+     "thin": 13.639
+    }
+   ]
+  },
+  {
+   "name": "reabsorber",
+   "first": 1,
+   "trays": [
+    {
+     "kelvin": 325.93,
+     "pascal": 1130000,
+     "liquid": 7.32,
+     "vapor": 6.13,
+     "steam": 0,
+     "thick": 901.2,
+     "thin": 7.389
+    },
+    {
+     "kelvin": 331.17,
+     "pascal": 1130000,
+     "liquid": 7.44,
+     "vapor": 6.54,
+     "steam": 0,
+     "thick": 893.9,
+     "thin": 7.594
+    },
+    {
+     "kelvin": 333.13,
+     "pascal": 1130000,
+     "liquid": 7.49,
+     "vapor": 6.66,
+     "steam": 0,
+     "thick": 890.9,
+     "thin": 7.656
+    },
+    {
+     "kelvin": 333.75,
+     "pascal": 1130000,
+     "liquid": 7.53,
+     "vapor": 6.71,
+     "steam": 0,
+     "thick": 889,
+     "thin": 7.69
+    },
+    {
+     "kelvin": 333.48,
+     "pascal": 1130000,
+     "liquid": 7.58,
+     "vapor": 6.75,
+     "steam": 0,
+     "thick": 886.9,
+     "thin": 7.733
+    },
+    {
+     "kelvin": 332.11,
+     "pascal": 1130000,
+     "liquid": 7.7,
+     "vapor": 6.81,
+     "steam": 0,
+     "thick": 882.9,
+     "thin": 7.817
+    },
+    {
+     "kelvin": 328.52,
+     "pascal": 1130000,
+     "liquid": 8.09,
+     "vapor": 6.92,
+     "steam": 0,
+     "thick": 870.6,
+     "thin": 8.016
+    }
+   ]
+  },
+  {
+   "name": "desorber",
+   "first": 1,
+   "trays": [
+    {
+     "kelvin": 324.35,
+     "pascal": 1500000,
+     "liquid": 79.31,
+     "vapor": 4.12,
+     "steam": 0,
+     "thick": 602.3,
+     "thin": 21.853
+    },
+    {
+     "kelvin": 327.86,
+     "pascal": 1500000,
+     "liquid": 81.27,
+     "vapor": 9.9,
+     "steam": 0,
+     "thick": 594.9,
+     "thin": 23.626
+    },
+    {
+     "kelvin": 329.24,
+     "pascal": 1500000,
+     "liquid": 82.05,
+     "vapor": 11.86,
+     "steam": 0,
+     "thick": 592.2,
+     "thin": 24.206
+    },
+    {
+     "kelvin": 329.92,
+     "pascal": 1500000,
+     "liquid": 82.43,
+     "vapor": 12.64,
+     "steam": 0,
+     "thick": 591,
+     "thin": 24.435
+    },
+    {
+     "kelvin": 330.38,
+     "pascal": 1500000,
+     "liquid": 82.67,
+     "vapor": 13.02,
+     "steam": 0,
+     "thick": 590.2,
+     "thin": 24.556
+    },
+    {
+     "kelvin": 330.76,
+     "pascal": 1500000,
+     "liquid": 82.87,
+     "vapor": 13.26,
+     "steam": 0,
+     "thick": 589.7,
+     "thin": 24.641
+    },
+    {
+     "kelvin": 331.12,
+     "pascal": 1500000,
+     "liquid": 83.05,
+     "vapor": 13.46,
+     "steam": 0,
+     "thick": 589.3,
+     "thin": 24.715
+    },
+    {
+     "kelvin": 331.49,
+     "pascal": 1500000,
+     "liquid": 83.25,
+     "vapor": 13.65,
+     "steam": 0,
+     "thick": 589,
+     "thin": 24.788
+    },
+    {
+     "kelvin": 331.92,
+     "pascal": 1500000,
+     "liquid": 83.46,
+     "vapor": 13.84,
+     "steam": 0,
+     "thick": 588.6,
+     "thin": 24.867
+    },
+    {
+     "kelvin": 332.43,
+     "pascal": 1500000,
+     "liquid": 83.73,
+     "vapor": 14.05,
+     "steam": 0,
+     "thick": 588.3,
+     "thin": 24.96
+    },
+    {
+     "kelvin": 333.08,
+     "pascal": 1500000,
+     "liquid": 84.06,
+     "vapor": 14.32,
+     "steam": 0,
+     "thick": 587.8,
+     "thin": 25.078
+    },
+    {
+     "kelvin": 333.93,
+     "pascal": 1500000,
+     "liquid": 84.5,
+     "vapor": 14.65,
+     "steam": 0,
+     "thick": 587.2,
+     "thin": 25.233
+    },
+    {
+     "kelvin": 335.05,
+     "pascal": 1500000,
+     "liquid": 85.09,
+     "vapor": 15.09,
+     "steam": 0,
+     "thick": 586.2,
+     "thin": 25.442
+    },
+    {
+     "kelvin": 336.49,
+     "pascal": 1500000,
+     "liquid": 85.88,
+     "vapor": 15.69,
+     "steam": 0,
+     "thick": 584.7,
+     "thin": 25.722
+    },
+    {
+     "kelvin": 338.32,
+     "pascal": 1500000,
+     "liquid": 86.9,
+     "vapor": 16.47,
+     "steam": 0,
+     "thick": 582.5,
+     "thin": 26.09
+    },
+    {
+     "kelvin": 340.62,
+     "pascal": 1500000,
+     "liquid": 88.19,
+     "vapor": 17.49,
+     "steam": 0,
+     "thick": 579.4,
+     "thin": 26.559
+    },
+    {
+     "kelvin": 343.6,
+     "pascal": 1500000,
+     "liquid": 89.84,
+     "vapor": 18.79,
+     "steam": 0,
+     "thick": 575.2,
+     "thin": 27.137
+    },
+    {
+     "kelvin": 348.18,
+     "pascal": 1500000,
+     "liquid": 92.01,
+     "vapor": 20.43,
+     "steam": 0,
+     "thick": 569.5,
+     "thin": 27.842
+    },
+    {
+     "kelvin": 357.66,
+     "pascal": 1500000,
+     "liquid": 94.95,
+     "vapor": 22.61,
+     "steam": 0,
+     "thick": 561.7,
+     "thin": 28.729
+    }
+   ],
+   "reboiler": {
+    "stage": 20,
+    "watts": 13359816,
+    "kelvin": 384.64,
+    "pascal": 1500000,
+    "liquid": 69.41,
+    "vapor": 25.54
+   }
+  },
+  {
+   "name": "stabilizer",
+   "first": 2,
+   "trays": [
+    {
+     "kelvin": 333.35,
+     "pascal": 1200000,
+     "liquid": 31,
+     "vapor": 45.66,
+     "steam": 0,
+     "thick": 526,
+     "thin": 26.401
+    },
+    {
+     "kelvin": 342.51,
+     "pascal": 1200000,
+     "liquid": 31.78,
+     "vapor": 47.33,
+     "steam": 0,
+     "thick": 522.2,
+     "thin": 27.276
+    },
+    {
+     "kelvin": 347.8,
+     "pascal": 1200000,
+     "liquid": 31.89,
+     "vapor": 48.1,
+     "steam": 0,
+     "thick": 521.8,
+     "thin": 27.608
+    },
+    {
+     "kelvin": 351.76,
+     "pascal": 1200000,
+     "liquid": 31.72,
+     "vapor": 48.22,
+     "steam": 0,
+     "thick": 522.9,
+     "thin": 27.699
+    },
+    {
+     "kelvin": 355.45,
+     "pascal": 1200000,
+     "liquid": 31.45,
+     "vapor": 48.04,
+     "steam": 0,
+     "thick": 524.4,
+     "thin": 27.712
+    },
+    {
+     "kelvin": 359.23,
+     "pascal": 1200000,
+     "liquid": 31.1,
+     "vapor": 47.78,
+     "steam": 0,
+     "thick": 525.8,
+     "thin": 27.706
+    },
+    {
+     "kelvin": 363.43,
+     "pascal": 1200000,
+     "liquid": 30.36,
+     "vapor": 47.42,
+     "steam": 0,
+     "thick": 527.6,
+     "thin": 27.675
+    },
+    {
+     "kelvin": 369.21,
+     "pascal": 1200000,
+     "liquid": 27.71,
+     "vapor": 46.68,
+     "steam": 0,
+     "thick": 531.6,
+     "thin": 27.513
+    },
+    {
+     "kelvin": 382.52,
+     "pascal": 1200000,
+     "liquid": 105.15,
+     "vapor": 44.03,
+     "steam": 0,
+     "thick": 547.4,
+     "thin": 26.641
+    },
+    {
+     "kelvin": 391.93,
+     "pascal": 1200000,
+     "liquid": 111.68,
+     "vapor": 52.06,
+     "steam": 0,
+     "thick": 537.4,
+     "thin": 28.127
+    },
+    {
+     "kelvin": 398.72,
+     "pascal": 1200000,
+     "liquid": 116.63,
+     "vapor": 58.59,
+     "steam": 0,
+     "thick": 530.5,
+     "thin": 29.162
+    },
+    {
+     "kelvin": 403.86,
+     "pascal": 1200000,
+     "liquid": 120.46,
+     "vapor": 63.54,
+     "steam": 0,
+     "thick": 525.7,
+     "thin": 29.894
+    },
+    {
+     "kelvin": 407.98,
+     "pascal": 1200000,
+     "liquid": 123.56,
+     "vapor": 67.37,
+     "steam": 0,
+     "thick": 522,
+     "thin": 30.452
+    },
+    {
+     "kelvin": 411.47,
+     "pascal": 1200000,
+     "liquid": 126.16,
+     "vapor": 70.47,
+     "steam": 0,
+     "thick": 519,
+     "thin": 30.909
+    },
+    {
+     "kelvin": 414.68,
+     "pascal": 1200000,
+     "liquid": 128.34,
+     "vapor": 73.07,
+     "steam": 0,
+     "thick": 516.4,
+     "thin": 31.305
+    },
+    {
+     "kelvin": 418.06,
+     "pascal": 1200000,
+     "liquid": 130.11,
+     "vapor": 75.25,
+     "steam": 0,
+     "thick": 514.1,
+     "thin": 31.667
+    },
+    {
+     "kelvin": 422.54,
+     "pascal": 1200000,
+     "liquid": 131.2,
+     "vapor": 77.03,
+     "steam": 0,
+     "thick": 511.9,
+     "thin": 32.028
+    },
+    {
+     "kelvin": 430.34,
+     "pascal": 1200000,
+     "liquid": 129.81,
+     "vapor": 78.11,
+     "steam": 0,
+     "thick": 509.8,
+     "thin": 32.431
+    }
+   ],
+   "condenser": {
+    "stage": 1,
+    "watts": -15862378,
+    "kelvin": 316.16,
+    "pascal": 1200000,
+    "liquid": 45.66,
+    "vapor": 0
+   },
+   "reboiler": {
+    "stage": 20,
+    "watts": 24777258,
+    "kelvin": 448.75,
+    "pascal": 1200000,
+    "liquid": 53.09,
+    "vapor": 76.72
+   }
+  }
+ ],
+ "drum": {
+  "kelvin": 313.15,
+  "pascal": 1240000,
+  "watts": -5072043
+ },
+ "pipes": [
+  {
+   "name": "raw-gas",
+   "from": "",
+   "to": "drum",
+   "flow": 22.476,
+   "kelvin": 311,
+   "gas": 1
+  },
+  {
+   "name": "given-back",
+   "from": "fractionator",
+   "to": "drum",
+   "flow": 1.18,
+   "kelvin": 311,
+   "gas": 1
+  },
+  {
+   "name": "absorbed",
+   "from": "absorber.20",
+   "to": "drum",
+   "flow": 62.904,
+   "kelvin": 320.84,
+   "gas": 0
+  },
+  {
+   "name": "desorbed",
+   "from": "desorber.1",
+   "to": "drum",
+   "flow": 4.116,
+   "kelvin": 324.35,
+   "gas": 1
+  },
+  {
+   "name": "drum-gas",
+   "from": "drum",
+   "to": "absorber.20",
+   "flow": 17.151,
+   "kelvin": 313.15,
+   "gas": 1
+  },
+  {
+   "name": "drum-liquid",
+   "from": "drum",
+   "to": "desorber.1",
+   "flow": 73.525,
+   "kelvin": 313.15,
+   "gas": 0
+  },
+  {
+   "name": "raw-gasoline",
+   "from": "",
+   "to": "cooler.raw-gasoline",
+   "flow": 27.607,
+   "kelvin": 311,
+   "gas": 0
+  },
+  {
+   "name": "raw-gasoline.cooled",
+   "from": "cooler.raw-gasoline",
+   "to": "absorber.2",
+   "flow": 27.607,
+   "kelvin": 303.15,
+   "gas": 0
+  },
+  {
+   "name": "side.1",
+   "from": "absorber.7",
+   "to": "cooler.side.1",
+   "flow": 57.344,
+   "kelvin": 319.97,
+   "gas": 0
+  },
+  {
+   "name": "side.1.cooled",
+   "from": "cooler.side.1",
+   "to": "absorber.8",
+   "flow": 57.344,
+   "kelvin": 313.15,
+   "gas": 0
+  },
+  {
+   "name": "side.2",
+   "from": "absorber.13",
+   "to": "cooler.side.2",
+   "flow": 59.425,
+   "kelvin": 318.69,
+   "gas": 0
+  },
+  {
+   "name": "side.2.cooled",
+   "from": "cooler.side.2",
+   "to": "absorber.14",
+   "flow": 59.425,
+   "kelvin": 313.15,
+   "gas": 0
+  },
+  {
+   "name": "lean-gas",
+   "from": "absorber.1",
+   "to": "reabsorber.7",
+   "flow": 7.311,
+   "kelvin": 318.31,
+   "gas": 1
+  },
+  {
+   "name": "stripped",
+   "from": "desorber.20",
+   "to": "cooler.stabilizer-feed",
+   "flow": 69.409,
+   "kelvin": 384.64,
+   "gas": 0
+  },
+  {
+   "name": "stripped.cooled",
+   "from": "cooler.stabilizer-feed",
+   "to": "stabilizer.10",
+   "flow": 69.409,
+   "kelvin": 369.71,
+   "gas": 0
+  },
+  {
+   "name": "lpg",
+   "from": "stabilizer.1",
+   "to": "",
+   "flow": 16.324,
+   "kelvin": 316.16,
+   "gas": 0
+  },
+  {
+   "name": "finished",
+   "from": "stabilizer.20",
+   "to": "cooler.gasoline",
+   "flow": 53.085,
+   "kelvin": 448.75,
+   "gas": 0
+  },
+  {
+   "name": "gasoline",
+   "from": "cooler.gasoline",
+   "to": "",
+   "flow": 27.628,
+   "kelvin": 313.15,
+   "gas": 0
+  },
+  {
+   "name": "returned",
+   "from": "cooler.gasoline",
+   "to": "absorber.1",
+   "flow": 25.457,
+   "kelvin": 313.15,
+   "gas": 0
+  },
+  {
+   "name": "cycle-oils",
+   "from": "",
+   "to": "fractionator",
+   "flow": 12.812,
+   "kelvin": 311,
+   "gas": 0
+  },
+  {
+   "name": "wash-oil",
+   "from": "fractionator",
+   "to": "reabsorber.1",
+   "flow": 6.912,
+   "kelvin": 308.15,
+   "gas": 0
+  },
+  {
+   "name": "rich-oil",
+   "from": "reabsorber.7",
+   "to": "fractionator",
+   "flow": 8.088,
+   "kelvin": 328.52,
+   "gas": 0
+  },
+  {
+   "name": "cycle-oils.cooled",
+   "from": "fractionator",
+   "to": "",
+   "flow": 12.809,
+   "kelvin": 311,
+   "gas": 0
+  },
+  {
+   "name": "dry-gas",
+   "from": "reabsorber.1",
+   "to": "",
+   "flow": 6.135,
+   "kelvin": 325.93,
+   "gas": 1
+  }
+ ],
+ "coolers": [
+  {
+   "name": "raw-gasoline",
+   "watts": -424389
+  },
+  {
+   "name": "stabilizer-feed",
+   "watts": -2692891
+  },
+  {
+   "name": "gasoline",
+   "watts": -17921676
+  },
+  {
+   "name": "side.1",
+   "watts": -853318
+  },
+  {
+   "name": "side.2",
+   "watts": -722396
+  }
+ ],
+ "split": [
+  {
+   "name": "H2",
+   "enters": 386259,
+   "fuel": 386259,
+   "lpg": 0,
+   "gasoline": 0
+  },
+  {
+   "name": "CH4",
+   "enters": 487774,
+   "fuel": 487774,
+   "lpg": 0,
+   "gasoline": 0
+  },
+  {
+   "name": "C2H6",
+   "enters": 187837,
+   "fuel": 165534,
+   "lpg": 22303,
+   "gasoline": 0
+  },
+  {
+   "name": "C3H8",
+   "enters": 158135,
+   "fuel": 1305,
+   "lpg": 156826,
+   "gasoline": 4
+  },
+  {
+   "name": "C4H10",
+   "enters": 88528,
+   "fuel": 852,
+   "lpg": 84674,
+   "gasoline": 3002
+  },
+  {
+   "name": "C5H12",
+   "enters": 14614,
+   "fuel": 889,
+   "lpg": 204,
+   "gasoline": 13521
+  },
+  {
+   "name": "C6H14",
+   "enters": 18174,
+   "fuel": 43,
+   "lpg": 0,
+   "gasoline": 18131
+  },
+  {
+   "name": "H2S",
+   "enters": 97236,
+   "fuel": 45201,
+   "lpg": 52036,
+   "gasoline": 0
+  },
+  {
+   "name": "propylene",
+   "enters": 419417,
+   "fuel": 20050,
+   "lpg": 399362,
+   "gasoline": 5
+  },
+  {
+   "name": "ethylene",
+   "enters": 134203,
+   "fuel": 134100,
+   "lpg": 102,
+   "gasoline": 0
+  },
+  {
+   "name": "isobutane",
+   "enters": 212298,
+   "fuel": 428,
+   "lpg": 210776,
+   "gasoline": 1093
+  },
+  {
+   "name": "isobutene",
+   "enters": 148302,
+   "fuel": 499,
+   "lpg": 146338,
+   "gasoline": 1465
+  },
+  {
+   "name": "cis-2-butene",
+   "enters": 46542,
+   "fuel": 666,
+   "lpg": 43149,
+   "gasoline": 2727
+  },
+  {
+   "name": "trans-2-butene",
+   "enters": 66329,
+   "fuel": 572,
+   "lpg": 63626,
+   "gasoline": 2131
+  },
+  {
+   "name": "1-pentene",
+   "enters": 2858,
+   "fuel": 219,
+   "lpg": 140,
+   "gasoline": 2499
+  }
+ ]
+}

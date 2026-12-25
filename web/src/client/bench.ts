@@ -7,6 +7,7 @@ import { ACESFilmicToneMapping, CircleGeometry, DirectionalLight, InstancedMesh,
 import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
 import { reformer } from "./beds";
+import { gasworks } from "./gasworks";
 import { crude } from "./trays";
 import { blower, compressor, cooler, FLAME_STEPS, furnace, spill, sulfur, type Build, type Shown } from "./builds";
 import { chip } from "./chip";
@@ -28,6 +29,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
   cooler: { build: cooler, shows: SHOWS.cooler, slow: [0, 0, SLOW.cooler], flame: 0, sets: "steam", floor: -2.35 },
   sulfur: { build: sulfur, shows: SHOWS.sulfur, slow: [0, 0, 0], flame: 0, sets: "recovered", floor: 0 },
   crude: { build: crude, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
+  gas: { build: gasworks, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
 };
 
@@ -107,9 +109,12 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   const tags = [...stage.querySelectorAll<HTMLElement>("[data-of]")].map((el) => ({ el, text: el.querySelector("b")!, of: el.dataset.of as Name, at: new Vector3(...(JSON.parse(el.dataset.at!) as [number, number, number])), wide: 0, tall: 0, step: 0, dx: "", up: "" }));
   const loop = stage.querySelector<SVGElement>(".loop");
 
-  /** Some views go up and down with the slider. */
+  /** Some views go along with the slider. */
   function ride() {
-    if (now.is.views[view]?.rides && now.shown?.level) want.at.y = now.shown.level();
+    const v = now.is.views[view]!;
+    if (!v.rides || !now.shown?.level) return;
+    want.at.y = now.shown.level();
+    want.at.x = v.at[0] + (now.shown.across?.() ?? 0);
   }
   function aim(to: number, jump: boolean) {
     view = to;
@@ -351,23 +356,36 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     if (fresh) {
       fresh = false;
       if (now.is === asked) stage.classList.remove("waiting");
-      if (!onScreen) override({});
+      if (!used()) override({});
       stage.classList.add("live");
-      fade.release(0.45);
+      // Out of sight there are no frames for a dissolve. The last machine would wait there, and show when the reader comes back.
+      if (onScreen) fade.release(0.45);
+      else settle();
       wake();
     }
     if (calm) draw();
   }
   let frame = 0;
   let onScreen = false;
+  /** The panels whose slider and readings are in sight. On a phone they stand so far below the machine that it may be gone by then. */
+  const hands = new Set<Element>();
+  const used = () => onScreen || hands.size > 0;
+  /** Ends a dissolve that nobody sees. */
+  const settle = () => {
+    fade.drop();
+    draw();
+  };
   // A machine that has just come on gets its first picture and its readings also when the reader has scrolled on to its words.
   const wake = () => {
-    if (!frame && (onScreen || fresh) && now.shown && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && (used() || fresh) && now.shown && !document.hidden) frame = requestAnimationFrame(tick);
   };
   function tick(t: number) {
     frame = 0;
     const dt = Math.min(0.05, (t - clock) / 1000 || 0.016);
     clock = t;
+    if (!calm) turn(t);
+    // Out of sight only the readings go on, and nothing is drawn.
+    if (!onScreen && !fresh) return void (calm || wake());
     fade.step(dt);
     if (!held) sway += dt;
     const ease = 1 - Math.exp(-dt * 6);
@@ -375,14 +393,13 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
     eye.pitch += (want.pitch - eye.pitch) * ease;
     eye.far += (want.far - eye.far) * ease;
     eye.at.lerp(want.at, ease);
-    if (!calm) turn(t);
     draw();
     const settled = Math.abs(want.yaw - eye.yaw) + Math.abs(want.pitch - eye.pitch) + Math.abs(want.far - eye.far) + want.at.distanceTo(eye.at) < 1e-3;
     if (!calm || !settled || fade.on) wake();
   }
   watch({
     ask: () => {
-      if (!(onScreen || fresh) || !now.shown) return undefined;
+      if (!(used() || fresh) || !now.shown) return undefined;
       const { shows, slow, flame } = RUNS[now.is.id];
       return { shows, slow, flame };
     },
@@ -469,13 +486,23 @@ export async function bench(root: HTMLElement, calm: boolean, wanted: Promise<un
   }
 
   new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver(([e]) => {
-    onScreen = e!.isIntersecting;
+  /** The machine or its readings have come into sight or left it. */
+  const sighted = () => {
     clock = performance.now();
-    if (!onScreen) override({});
+    if (!used()) override({});
     else if (now.shown) load(panelOf(asked.id).querySelector<HTMLInputElement>("[data-load]")!);
     wake();
+  };
+  new IntersectionObserver(([e]) => {
+    onScreen = e!.isIntersecting;
+    if (!onScreen && fade.on && !fresh) settle();
+    sighted();
   }).observe(stage);
+  const near = new IntersectionObserver((all) => {
+    for (const e of all) hands[e.isIntersecting ? "add" : "delete"](e.target);
+    sighted();
+  });
+  for (const e of root.querySelectorAll(".bench-hands")) near.observe(e);
   document.addEventListener("visibilitychange", wake);
   canvas.addEventListener("webglcontextlost", () => off("the graphics card was taken away"));
   try {

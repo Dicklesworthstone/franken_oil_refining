@@ -18,6 +18,7 @@ export { BLOW, blower, PUSH, VANES } from "./blower";
 export { FIRE, furnace } from "./furnace";
 export { reactors } from "./reactor";
 export { crudeTower } from "./column";
+export { gasPlant } from "./gasplant";
 export { cooler, DRIVE, meshed, timing, TOOTH } from "./cooler";
 
 /** How much of the sulfur belt the close-up shows [m]. */

@@ -1,6 +1,8 @@
 /** Holds the drawing of the refinery from crude to the streams that FORL's program wrote. */
 import { describe, expect, test } from "bun:test";
+import gas from "../data/gas.json";
 import made from "../data/whole.json";
+import { exhibits } from "./exhibits";
 import whole, { crossing, drawing, links, plants, sheet } from "./figures/whole";
 
 const all = links(made);
@@ -72,6 +74,18 @@ describe("the refinery from crude", () => {
       const [box, stub] = [at.get(l.from)!, out.get(l.id)!];
       expect(stub.y).toBeGreaterThanOrEqual(box.y - 1e-6);
       expect(stub.y + stub.h).toBeLessThanOrEqual(box.y + box.h + 1e-6);
+    }
+  });
+  test("a plant that can be seen cut open is the same plant there, stream by stream", () => {
+    expect(plants.filter((p) => p.cut).map((p) => [p.id, p.cut])).toEqual([["gasplant", "gas"]]);
+    expect(exhibits.map((e) => e.id as string)).toContain("gas");
+    const names = { "dry-gas": "GASPLANT.0", lpg: "GASPLANT.1", gasoline: "GASPLANT.2", "cycle-oils.cooled": "GASPLANT.3" };
+    const leaves = gas.pipes.filter((p) => !p.to);
+    expect(leaves.map((p) => p.name).sort()).toEqual(Object.keys(names).sort());
+    for (const p of leaves) {
+      const stream = all.find((l) => l.id === names[p.name as keyof typeof names])!.stream.weight;
+      // gas.json rounds a pipe's flow to a gram a second, which is up to 1.8 kg in the hour that whole.json adds up.
+      expect([p.name, Math.abs(p.flow * 3.6e6 - stream) <= 1801]).toEqual([p.name, true]);
     }
   });
   test("the copy's numbers", () => {

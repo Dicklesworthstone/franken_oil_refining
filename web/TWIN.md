@@ -1,8 +1,8 @@
 # The 3D plant on the website: what it computes, from what, and how far it can be trusted
 
 This is the only description of the 3D scenes on franken-refining.com. It covers the sulfur complex, the machines in it, the
-air, light and weather round it, and the crude tower and the four reforming reactors beside those machines (section 5). The models of
-the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
+air, light and weather round it, and the crude tower, the gas plant and the four reforming reactors beside those machines
+(section 5). The models of the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
 
 The page draws a sample plant, not any company's. Its size is that of the median US refinery that recovers sulfur, its feeds
 are those a working plant published, and it stands under the recorded weather of one airport for one year. The physics is a
@@ -126,11 +126,11 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The crude tower, the four reforming reactors and the whole refinery
+## 5. The crude tower, the gas plant, the four reforming reactors and the whole refinery
 
-The last two tabs of the machines section don't belong to the sulfur plant, and FrankenSim doesn't solve them. They show
-results of FORL's own process models, each held against a unit that ran. Both models stand at level 3 in
-[`docs/twin.md`](../docs/twin.md).
+The last three tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
+results of FORL's own process models. Those of the crude tower and the reactors stand at level 3 in
+[`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The gas plant's stands at level 1.
 
 ### The crude tower
 
@@ -190,6 +190,69 @@ this section shows what goes through it.
 - **Drawn as such towers are built, and not solved:** shell, wool, beams, the horn that the crude comes in through, pumps,
   coolers, condensers, the drum, ladders and platforms.
 
+### The gas plant
+
+It is the "Gas plant" of `docs/twin.md` as it stands in FORL's refinery behind the cracker and the coker: a drum and four towers.
+`bun run state FILE` cuts `data/gas.json` from the state file that the example `crude_state` of `forl-flowsheet` writes, the same
+file that the sheet at the end of this section comes from. The page computes no chemistry.
+
+<!-- table:gas -->
+
+| Tower | Stages | Pressure, bar | Top, °C | Foot, °C | Reboiler, MW | Condenser, MW | Drawn width, m | Fullest tray, of flooding |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| reabsorber | 7 | 11.3 | 53 | 55 | none | none | 1.24 | 81% |
+| absorber | 20 | 12.4 | 45 | 48 | none | none | 2.60 | 76% |
+| desorber | 20 | 15.0 | 51 | 111 | 13.4 | none | 3.20 | 78% |
+| stabilizer | 20 | 12.0 | 43 | 176 | 24.8 | 15.9 | 4.40 | 82% |
+
+<!-- end:gas -->
+
+<!-- table:split -->
+
+| Molecule in the gas | Comes in, kmol/h | To fuel | To LPG | To gasoline |
+| --- | ---: | ---: | ---: | ---: |
+| H2 | 386 | 100.0% | 0.0% | 0.0% |
+| CH4 | 488 | 100.0% | 0.0% | 0.0% |
+| C2H6 | 188 | 88.1% | 11.9% | 0.0% |
+| C3H8 | 158 | 0.8% | 99.2% | 0.0% |
+| C4H10 | 89 | 1.0% | 95.6% | 3.4% |
+| C5H12 | 15 | 6.1% | 1.4% | 92.5% |
+| C6H14 | 18 | 0.2% | 0.0% | 99.8% |
+| H2S | 97 | 46.5% | 53.5% | 0.0% |
+| propylene | 419 | 4.8% | 95.2% | 0.0% |
+| ethylene | 134 | 99.9% | 0.1% | 0.0% |
+| isobutane | 212 | 0.2% | 99.3% | 0.5% |
+| isobutene | 148 | 0.3% | 98.7% | 1.0% |
+| cis-2-butene | 47 | 1.4% | 92.7% | 5.9% |
+| trans-2-butene | 66 | 0.9% | 95.9% | 3.2% |
+| 1-pentene | 3 | 7.7% | 4.9% | 87.4% |
+
+<!-- end:split -->
+
+- **It stands at level 1.** Every stage is balanced in mass and heat with FrankenSim's equation of state and published constants, and
+  nothing is fitted. But against the plant in China whose towers these are, a forecast missed eight temperatures by 24 °C (root of
+  the mean square). Most of that is the foot of the desorber, for which the paper prints two figures 64 °C apart, and without it the
+  miss is 9.4 °C. `docs/twin.md` tells that in full, and how a second plant, in Chile, came out. So the page shows no thermometer
+  beside this plant.
+- **Its towers are a Chinese plant's, and its oils boil like an American cracker's.** Stages, pressures, side coolers and limits come
+  from the first. The gas and the gasoline come from FORL's own cracker and coker.
+- **FORL calculates stages in equilibrium, and no trays.** One tray is drawn for each stage. A real tower has more of them, because
+  no tray reaches equilibrium.
+- **Three stages have no tray.** Each kettle is one, because the vapor leaves the oil that it boils from, and so are the condensers with
+  their drum. The slider goes there too.
+- **Chosen here, because no source gives them:** every size. A tower is so wide that the vapor over its fullest tray has about 80% of
+  the speed at which it would carry the oil up with it, by Fair's chart in the form that Lygeros and Magoulas gave it (Hydrocarbon
+  Processing 65, 1986, 43), with about 0.1 m/s in the downcomers. The same rule would make the crude tower 7.3 m wide, and 7 are
+  drawn there. Trays are 61 cm apart, and further where oil is drawn off or fed. Each kettle has as many 25.4 mm tubes as pass 40 kW
+  through every square meter. A pipe's bore follows from its flow, at 1.2 to 1.6 m/s for oil and 9 to 16 for gas.
+- **Froth, downcomers, valves and speeds** follow from the flows as in the crude tower. FORL gives each tower one pressure, so what
+  the vapor loses in a tray is taken from its valves and the oil on the deck. The vapor is dense at these pressures and takes little
+  room, so a cubic meter of it gets five times the wisps of one in the crude tower.
+- **Left out:** the cracker's main fractionator, which FORL doesn't calculate. Two oils go to it and come from it at the left end of
+  the pipe rack. The compressor, water, and what heats the kettles aren't in the model either.
+- **Drawn as such plants are built, and not solved:** shells, wool, beams, the pans that the side coolers draw from, coolers,
+  condensers, pumps, the rack, ladders and platforms.
+
 ### The four reforming reactors
 
 They are those of the catalytic reformer in `crates/forl-flowsheet/examples/published_refinery.rs`. `bun run state FILE` cuts
@@ -245,7 +308,9 @@ them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole
 - **Its own gas** (RC-33.70) is washed with an amine and burned, at level 1: no refinery was found that prints its gas, its fires and
   its steam together. Nine heaters come first. What is left raises steam under boilers, more than FORL's refinery has a use for.
   The corner of the sheet says what each fire gives. Nearly a fifth of what the gas holds goes up the chimneys and through the walls.
-  Held against a refinery in Detroit, the crude heaters burn nearly twice as much for a barrel, and FORL doesn't know why.
+  Held against a refinery in Detroit, the crude heaters burn nearly twice as much for a barrel. The figures of a design house, which
+  are no measurement, lie above both, so for crude it is Detroit that stands apart. The reformer's fires give too little by every
+  figure that was found (RC-33.71).
 - **Left out of the drawing:** streams that stay inside one of the eleven plants, such as the hydrogen that goes around in the
   reformer and in the hydrotreater, and streams with nothing in them. Steam that comes out again as water is written under its
   plant. Ten streams of air into ten fires are drawn as one, and so is their flue gas, which ends beside its plant. The boilers'

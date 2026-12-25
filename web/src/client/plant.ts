@@ -928,7 +928,9 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
       take(weathered);
       await lit();
       if (gone || !built) return;
-      fade.release(0.8);
+      // Out of sight there are no frames for a dissolve, and the old hour would wait there for the reader to come back.
+      if (onScreen) fade.release(0.8);
+      else fade.drop();
       still();
       wake();
     }));
@@ -969,6 +971,10 @@ export function plant(canvas: HTMLCanvasElement, labels: HTMLElement | null, cal
     onScreen = e!.isIntersecting;
     last = performance.now();
     [pace, watched] = [16, -45];
+    if (!onScreen && fade.on && !dark) {
+      fade.drop();
+      draw();
+    }
     wake();
   });
   seen.observe(canvas);

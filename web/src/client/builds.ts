@@ -22,6 +22,8 @@ export interface Shown {
   load?(at: number): void;
   /** The height that the slider points at, for a view that rides along with it [m]. */
   level?(): number;
+  /** Where that is across the scene, if the view moves sideways too [m]. */
+  across?(): number;
   pose(m: Moved, dt: number): void;
   read(m: Moved): (string | number)[];
 }

@@ -196,10 +196,10 @@ p { text-wrap: pretty; }
 .bench { padding: clamp(52px, 7vw, 96px) 0; border-top: 1px solid var(--line); background: radial-gradient(60rem 34rem at 14% 0, rgb(244 197 49 / .07), transparent 70%); --c: var(--sulfur); }
 .bench .lede a { color: var(--text); text-underline-offset: 4px; text-decoration-color: var(--line-3); }
 .bench-box { margin-top: 36px; border: 1px solid var(--line-2); border-radius: 20px; background: linear-gradient(170deg, var(--panel-2), var(--raise)); overflow: clip; }
-.bench-tabs { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-bottom: 1px solid var(--line-2); }
-.bench-tabs button { position: relative; display: grid; gap: 2px; padding: 14px 18px 13px; font-size: .94rem; line-height: 1.25; font-weight: 580; color: var(--muted); transition: color .2s, background .2s; }
+.bench-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border-bottom: 1px solid var(--line-2); }
+.bench-tabs button { position: relative; display: grid; gap: 2px; align-content: start; padding: 14px clamp(10px, 1.25vw, 18px) 13px; font-size: .94rem; line-height: 1.25; font-weight: 580; color: var(--muted); transition: color .2s, background .2s; }
 .bench-tabs button + button { border-left: 1px solid var(--line); }
-.bench-tabs small { font: 500 .74rem/1.3 var(--mono); color: var(--faint); }
+.bench-tabs small { font: 500 .74rem/1.3 var(--mono); color: var(--faint); white-space: nowrap; }
 .bench-tabs button:hover { color: var(--text); background: rgb(214 194 255 / .04); }
 .bench-tabs button::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--film); scale: 0 1; transition: scale .35s var(--ease); }
 .bench-tabs [aria-selected="true"] { color: var(--text); background: rgb(214 194 255 / .06); }
@@ -247,7 +247,9 @@ p { text-wrap: pretty; }
 .bench-copy .solved { display: flex; gap: 9px; margin-top: 14px; font-size: .86rem; line-height: 1.45; color: var(--muted); } .solved .i { width: 16px; height: 16px; margin-top: 2px; color: var(--sulfur); }
 .bench-hands { display: grid; gap: 18px; align-content: start; }
 .bench-reads { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 18px; }
-@media (min-width: 900px) { .bench-reads:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 900px) { .bench-reads:has(> :nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); } #bench-gas .bench-reads { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* The gas plant's first reading is a tower's name, which needs more room than a number. */
+@media (min-width: 1200px) { #bench-gas .bench-reads { grid-template-columns: minmax(0, 1.5fr) minmax(0, .7fr) repeat(3, minmax(0, 1fr)); } }
 .bench-reads dt { font-size: .82rem; line-height: 1.3; color: var(--muted); }
 .bench-reads dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; margin-top: 3px; } .bench-reads b { font-size: 1.5rem; line-height: 1.15; font-weight: 660; letter-spacing: -.035em; color: var(--text); font-variant-numeric: tabular-nums; } .bench-reads small { font-size: .8rem; color: var(--muted); }
 .bench-hands .ends { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
@@ -445,7 +447,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 .book-unit, .book { padding: 16px 18px; border: 1px solid var(--line); border-radius: 14px; background: rgb(7 6 11 / .42); }
 .book-unit h4 { margin: 6px 0 6px; font-size: 1.28rem; letter-spacing: -.028em; }
 .book-unit p:not(.micro) { font-size: .95rem; line-height: 1.5; }
-.book-unit .steps { display: flex; gap: 8px; margin-top: 14px; }
+.book-unit .steps { display: flex; gap: 8px; margin-top: 14px; } .book-unit .steps a { display: inline-flex; align-items: center; text-decoration: none; } .book-unit .steps a:hover { color: var(--text); border-color: var(--line-3); }
 .stream { margin-top: 10px; }
 .stream + .stream { padding-top: 10px; border-top: 1px solid var(--line); }
 .stream h5 { color: var(--text); } .stream p { font-size: .86rem; color: var(--muted); }
@@ -901,7 +903,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   .hour { grid-template-columns: minmax(0, 1fr); } .hour .presets { justify-content: flex-start; } .hour-when [data-sky] { flex-basis: auto; font-size: inherit; }
 }
 @media (max-width: 900px) {
-  .bench-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; } .bench-tabs button { padding: 12px 15px; font-size: .88rem; }
+  .bench-tabs { grid-auto-columns: max-content; overflow-x: auto; scrollbar-width: none; } .bench-tabs button { padding: 12px 15px; font-size: .88rem; }
   .bench-panel { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 22px; }
   .bench-stage { aspect-ratio: 1 / 1; max-height: 62svh; } .bench .loop { right: 10px; top: 10px; width: 156px; padding: 7px; } .bench-stage:not(.near) .loop { opacity: 0; } .bench-reads { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bench-tags b { font-size: .7rem; padding: 3px 6px; }
 }

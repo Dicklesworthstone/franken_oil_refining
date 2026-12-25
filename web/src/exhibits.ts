@@ -2,6 +2,7 @@
 import tower from "../data/crude.json";
 import train from "../data/reformer.json";
 import { deck, R, SIDE_R, SIDE_X, SIDES } from "./plant3d/column";
+import { ABSORBER, BAY, DESORBER, DRUM, GAS, KETTLES, REABSORBER, STABILIZER, STOPS } from "./plant3d/gasplant";
 import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
 import type { V3 } from "./plant3d/kit";
 
@@ -12,10 +13,10 @@ export interface View {
   yaw: number;
   pitch: number;
   far: number;
-  /** Goes up and down with the slider. */
+  /** Goes along with the slider. */
   rides?: boolean;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "reformer";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "gas" | "reformer";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -41,6 +42,12 @@ const [firstBed, lastBed] = [train.beds[0]!, train.beds.at(-1)!];
 /** A point of reactor `i`: this far from its axis, this high, and at this angle round it. */
 const spot = (i: number, r: number, y: number, a = Math.PI / 2) => [RINGS[i]!.x + Math.cos(a) * r, y, Math.sin(a) * r].map((v) => Number(v.toFixed(2))) as [number, number, number];
 const middle = (i: number) => (RINGS[i]!.bottom + RINGS[i]!.top) / 2;
+/** The share of a molecule that the gas plant keeps out of the fuel [%]. */
+const kept = (name: string) => {
+  const s = GAS.split.find((m) => m.name === name)!;
+  return Math.round(((s.enters - s.fuel) / s.enters) * 100);
+};
+const stageCelsius = [GAS.drum, ...STOPS].map((s) => Math.round(s.kelvin - 273.15));
 const trayCelsius = tower.trays.map((t) => Math.round(t.kelvin - 273.15));
 /** How far FORL is from each of the refinery's thermometers on average [K]. */
 const gauges = [...tower.trays, ...tower.products].flatMap((t) => ("measured" in t && t.measured ? [t.kelvin - t.measured] : []));
@@ -159,6 +166,33 @@ export const exhibits: Exhibit[] = [
       ["Condensers", [-12.2, 12.4, -3]],
     ],
     solved: "Mass and heat balanced on every tray for 41 slices of the crude, with published vapor pressures and heats. Froth and downcomers follow from those flows",
+  },
+  {
+    id: "gas",
+    tag: "C-301 to 304",
+    name: "Gas plant",
+    heading: "Four towers save the best of the gas from the fire",
+    says: `Splitting heavy oil makes ${Math.round(GAS.pipes.find((p) => p.name === "raw-gas")!.flow * 3.6)} tonnes of gas an hour, and much of it is worth far more than its heat. The absorber washes that part out with cold gasoline, the desorber boils out what is too light, and the stabilizer parts LPG from finished gasoline. So ${kept("propylene")}% of the propylene is saved for sale, while hydrogen and methane go on to fire the refinery’s furnaces.`,
+    load: { label: "The stage you look at", low: "Reabsorber", high: "Stabilizer", at: 0.3 },
+    reads: [["Tower", ""], ["Stage", ""], ["Temperature", "°C"], ["Vapor up", "t/h"], ["Oil down", "t/h"]],
+    pace: `Oil and vapor at real speed. Violet ${Math.min(...stageCelsius)} °C, cream ${Math.max(...stageCelsius)} °C`,
+    slim: 1.56,
+    views: [
+      { name: "Whole plant", at: [1.6, 10.6, -2], yaw: 0.16, pitch: 0.05, far: 52 },
+      { name: "One stage", at: [-0.2, 0, 0], yaw: 0.16, pitch: 0.1, far: 4.2, rides: true },
+      { name: "Across the tower", at: [0, 0, 0], yaw: -0.08, pitch: 0.09, far: 10, rides: true },
+      { name: "Drum and kettles", at: [4.6, 3.2, -1], yaw: 0.2, pitch: 0.1, far: 27 },
+    ],
+    parts: [
+      ["Reabsorber", [REABSORBER.x, 12.3, 0]],
+      ["Absorber", [ABSORBER.x, 22, 0]],
+      ["Drum", [DRUM.x, DRUM.y, 0]],
+      ["Desorber", [DESORBER.x, 20.3, 0]],
+      ["Stabilizer", [STABILIZER.x, 20.4, 0]],
+      ["Kettle", [KETTLES[1]!.x, KETTLES[1]!.y, 0]],
+      ["Condensers", [BAY.x, 11.6, BAY.z]],
+    ],
+    solved: `Mass and heat balanced on all ${STOPS.length} stages for every kind of molecule, with FrankenSim’s equation of state. Froth and downcomers follow from those flows`,
   },
   {
     id: "reformer",

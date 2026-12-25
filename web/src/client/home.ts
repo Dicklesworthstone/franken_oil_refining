@@ -253,6 +253,17 @@ if (shopfloor) {
     const tab = (e.target as Element).closest<HTMLElement>("[role=tab]");
     if (tab) open(tab.dataset.machine!);
   });
+  // A figure further down can name an exhibit. Without this its link still leads to the section.
+  document.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest<HTMLElement>("[data-exhibit]");
+    const tab = link && tabs.find((t) => t.dataset.machine === link.dataset.exhibit);
+    if (!tab) return;
+    e.preventDefault();
+    tab.click();
+    tab.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" });
+    tab.focus({ preventScroll: true });
+    shopfloor.querySelector(".bench-box")!.scrollIntoView({ block: "start" });
+  });
   tabs[0]!.parentElement!.addEventListener("keydown", (e) => {
     const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
     if (!by) return;

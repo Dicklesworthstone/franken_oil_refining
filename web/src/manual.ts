@@ -7,8 +7,10 @@ import { join, resolve } from "node:path";
 import { group } from "./format";
 import { hourAt, says, when } from "./hours";
 import crude from "../data/crude.json";
+import gas from "../data/gas.json";
 import reformer from "../data/reformer.json";
 import { WET } from "./plant3d/column";
+import { flooded, TOWERS } from "./plant3d/gasplant";
 import { RINGS } from "./plant3d/reactor";
 import { balanceAt, checks, inputs, landmarks, sources, year } from "./twin";
 
@@ -56,6 +58,25 @@ const tables: Record<string, () => string> = {
         return [String(i + 1), (b.catalyst / 1000).toFixed(2), b.depth.toFixed(3), (RINGS[i]!.top - RINGS[i]!.bottom).toFixed(1), (first.kelvin - 273.15).toFixed(1), `${(first.kelvin - last.kelvin).toFixed(1)} °C`, `${b.measured.toFixed(1)} °C`, last.seconds.toFixed(1)];
       }),
       [1, 2, 3, 4, 5, 6, 7],
+    ),
+  gas: () =>
+    table(
+      ["Tower", "Stages", "Pressure, bar", "Top, °C", "Foot, °C", "Reboiler, MW", "Condenser, MW", "Drawn width, m", "Fullest tray, of flooding"],
+      TOWERS.map((s) => {
+        const { trays, condenser, reboiler } = s.tower;
+        const [top, foot] = [condenser ?? trays[0]!, reboiler ?? trays.at(-1)!];
+        const heat = (e?: { watts: number }) => (e ? (Math.abs(e.watts) / 1e6).toFixed(1) : "none");
+        const stages = trays.length + (condenser ? 1 : 0) + (reboiler ? 1 : 0);
+        const full = Math.max(...s.decks.map((_, i) => flooded(s, i)));
+        return [s.name, String(stages), (trays[0]!.pascal / 1e5).toFixed(1), (top.kelvin - 273.15).toFixed(0), (foot.kelvin - 273.15).toFixed(0), heat(reboiler), heat(condenser), (2 * s.r).toFixed(2), `${(full * 100).toFixed(0)}%`];
+      }),
+      [1, 2, 3, 4, 5, 6, 7, 8],
+    ),
+  split: () =>
+    table(
+      ["Molecule in the gas", "Comes in, kmol/h", "To fuel", "To LPG", "To gasoline"],
+      gas.split.map((m) => [m.name, group(Math.round(m.enters / 1000)), ...[m.fuel, m.lpg, m.gasoline].map((n) => `${((n / m.enters) * 100).toFixed(1)}%`)]),
+      [1, 2, 3, 4],
     ),
   inputs: () =>
     `${inputs.length} inputs, ${inputs.filter((i) => i.url).length} of them from ${sources.filter(([, url]) => url).length} published sources.\n\n` +
