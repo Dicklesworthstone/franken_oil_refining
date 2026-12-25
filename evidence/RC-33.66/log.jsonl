@@ -1,0 +1,27 @@
+{"ts": "2026-12-25T02:58:33+00:00", "step": 1, "check": "day", "ok": true, "seconds": 0.1, "counted": "174477 lines"}
+{"ts": "2026-12-25T02:58:47+00:00", "step": 2, "check": "second", "ok": true, "seconds": 13.3, "counted": "57 numbers, 13 of them from the day, the largest gap 3.6e-07 in 100 at VACUUM/heater/stack_loss; closest approach in the first hour: 0.28 K beside the day's"}
+{"ts": "2026-12-25T02:59:01+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 14.2, "counted": "57 numbers, 13 of them from the day, the largest gap 2.0e-01 in 100 at inter-2018/fired"}
+{"ts": "2026-12-25T02:59:12+00:00", "step": 4, "check": "day-fault", "ok": true, "seconds": 11.5, "counted": "57 numbers, 13 of them from the day, the largest gap 4.2e-01 in 100 at TOWER/heater/heat"}
+{"ts": "2026-12-25T02:59:15+00:00", "step": 5, "check": "state", "ok": true, "seconds": 2.6, "counted": "20 checks, 144 fires"}
+{"ts": "2026-12-25T02:59:18+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 2.6, "counted": "refused ['fires']"}
+{"ts": "2026-12-25T03:02:03+00:00", "step": 7, "check": "test", "ok": true, "seconds": 165.4, "counted": "12 stacks, 6 verdicts"}
+{"ts": "2026-12-25T03:02:03+00:00", "step": 8, "check": "test-fault", "ok": true, "seconds": 0.0, "counted": "refused ['crude-2019-01']"}
+{"ts": "2026-12-25T03:02:14+00:00", "step": 9, "check": "figures", "ok": true, "seconds": 10.8, "counted": "4 passed"}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "crude-2017-08", "foretold": 525.2, "second": 525.164, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "crude-2018-06", "foretold": 505.5, "second": 505.497, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "crude-2019-01", "foretold": 451.5, "second": 451.512, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "crude-2019-06", "foretold": 522.9, "second": 522.912, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "crude-2019-08", "foretold": 522.3, "second": 522.29, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "crude-2019-10", "foretold": 507.0, "second": 506.98, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "charge-2015", "foretold": 45.65, "second": 45.646, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "inter-2015", "foretold": 100.22, "second": 100.201, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "charge-2018", "foretold": 54.85, "second": 54.843, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "inter-2018", "foretold": 112.34, "second": 112.318, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "charge-2020", "foretold": 50.02, "second": 50.02, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "stack": "inter-2020", "foretold": 103.6, "second": 103.586, "ok": true}
+{"ts": "2026-12-25T03:02:14+00:00", "verdict": "books", "words": "gap 2.2e-16 allowed 1e-9 hours 24"}
+{"ts": "2026-12-25T03:02:14+00:00", "verdict": "crude-unit", "words": "miss 94.0 allowed 15"}
+{"ts": "2026-12-25T03:02:14+00:00", "verdict": "crude-unit-rivals", "words": "forl 94.0 tosco 93.6 trecate 150.9"}
+{"ts": "2026-12-25T03:02:14+00:00", "verdict": "reformer", "words": "miss 30.1 allowed 15"}
+{"ts": "2026-12-25T03:02:14+00:00", "verdict": "reformer-rivals", "words": "forl 30.1 semi 13.3 cyclic 7.1"}
+{"ts": "2026-12-25T03:02:14+00:00", "verdict": "second-calculation", "words": "gap 0.0668 in 100 at REFORMER/heater.2/stack_loss numbers 57 allowed 0.1"}

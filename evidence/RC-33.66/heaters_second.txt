@@ -1,0 +1,2 @@
+57 numbers, 13 of them from the day, the largest gap 3.6e-07 in 100 at VACUUM/heater/stack_loss
+closest approach in the first hour: 0.28 K beside the day's

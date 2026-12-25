@@ -1,0 +1,30 @@
+# command: scripts/e2e/rc_33_heaters.sh OUT DAY, the day that rc_33_crude_day.sh wrote
+# revision: fdae08155f1a691c2e55ef47aaa4ad0715c86387; host: x86_64-unknown-linux-gnu
+1 day           ok      174477 lines
+2 second        ok      57 numbers, 13 of them from the day, the largest gap 3.6e-07 in 100 at VACUUM/heater/stack_loss; closest approach in the first hour: 0.28 K beside the day's
+3 second-fault  ok      57 numbers, 13 of them from the day, the largest gap 2.0e-01 in 100 at inter-2018/fired
+4 day-fault     ok      57 numbers, 13 of them from the day, the largest gap 4.2e-01 in 100 at TOWER/heater/heat
+5 state         ok      20 checks, 144 fires
+6 state-fault   ok      refused ['fires']
+7 test          ok      12 stacks, 6 verdicts
+8 test-fault    ok      refused ['crude-2019-01']
+9 figures       ok      4 passed
+    crude-2017-08: foretold 525.2, again 525.164 million Btu an hour
+    crude-2018-06: foretold 505.5, again 505.497 million Btu an hour
+    crude-2019-01: foretold 451.5, again 451.512 million Btu an hour
+    crude-2019-06: foretold 522.9, again 522.912 million Btu an hour
+    crude-2019-08: foretold 522.3, again 522.29 million Btu an hour
+    crude-2019-10: foretold 507.0, again 506.98 million Btu an hour
+    charge-2015: foretold 45.65, again 45.646 million Btu an hour
+    inter-2015: foretold 100.22, again 100.201 million Btu an hour
+    charge-2018: foretold 54.85, again 54.843 million Btu an hour
+    inter-2018: foretold 112.34, again 112.318 million Btu an hour
+    charge-2020: foretold 50.02, again 50.02 million Btu an hour
+    inter-2020: foretold 103.6, again 103.586 million Btu an hour
+    books gap 2.2e-16 allowed 1e-9 hours 24
+    crude-unit miss 94.0 allowed 15
+    crude-unit-rivals forl 94.0 tosco 93.6 trecate 150.9
+    reformer miss 30.1 allowed 15
+    reformer-rivals forl 30.1 semi 13.3 cyclic 7.1
+    second-calculation gap 0.0668 in 100 at REFORMER/heater.2/stack_loss numbers 57 allowed 0.1
+# exit: 0

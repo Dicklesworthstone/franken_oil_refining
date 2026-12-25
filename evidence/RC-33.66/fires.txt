@@ -1,0 +1,69 @@
+# command: the fires, the exchanger and the cooler of the first hour of the day that rc_33_crude_day.sh wrote
+# revision: fdae08155f1a691c2e55ef47aaa4ad0715c86387; host: x86_64-unknown-linux-gnu
+0	TOWER/heater	heat	252391183145.78076	J	1	model:forl_flowsheet::crude_tower
+0	TOWER/heater	gross_heat	307117520991.3142	J	1	model:forl_flowsheet::heaters
+0	TOWER/heater	stack_loss	48583987425.70713	J	1	model:forl_flowsheet::heaters
+0	TOWER/heater	wall_loss	6142350419.826284	J	0	invented:2 in 100 of what the fuel holds
+0	TOWER/heater	stack_temperature	421.5759259259259	K	1	model:forl_flowsheet::heaters
+0	TOWER/heater	air	4881356.593057565	mol	1	model:forl_flowsheet::heaters
+0	TOWER/heater	flue_gas.CO2	360426.33482404146	mol	1	model:forl_flowsheet::heaters
+0	TOWER/heater	flue_gas.H2O	642841.3974189907	mol	1	model:forl_flowsheet::heaters
+0	TOWER/heater	flue_gas.N2	3866949.9022323857	mol	1	model:forl_flowsheet::heaters
+0	TOWER/heater	flue_gas.O2	341113.93267314107	mol	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	heat	66498595121.33508	J	1	model:forl_flowsheet::crude_tower
+0	VACUUM/heater	gross_heat	80917579720.97346	J	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	stack_loss	12800633005.218914	J	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	wall_loss	1618351594.4194694	J	0	invented:2 in 100 of what the fuel holds
+0	VACUUM/heater	stack_temperature	421.5759259259259	K	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	air	1286112.1045464738	mol	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	flue_gas.CO2	94963.08314655704	mol	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	flue_gas.H2O	169372.19946192618	mol	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	flue_gas.N2	1018841.9924102899	mol	1	model:forl_flowsheet::heaters
+0	VACUUM/heater	flue_gas.O2	89874.76114003375	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/exchanger	heat_passed	100331108692	J	1	model:forl_flowsheet::heaters
+0	REFORMER/exchanger	feed_in_temperature	351.8513683099683	K	1	model:forl_flowsheet::heaters
+0	REFORMER/exchanger	feed_out_temperature	708.3214804230794	K	1	model:forl_flowsheet::heaters
+0	REFORMER/exchanger	outlet_in_temperature	788.3214804230794	K	1	model:forl_flowsheet::heaters
+0	REFORMER/exchanger	outlet_out_temperature	405.347588340716	K	1	model:forl_flowsheet::heaters
+0	REFORMER/exchanger	closest_approach	51.41226415496169	K	1	model:forl_flowsheet::heaters
+0	REFSEP/cooler	heat	-34947686240	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	heat	23332125843	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	gross_heat	28854267872.661427	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	stack_loss	4945056672.208198	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	wall_loss	577085357.4532286	J	0	invented:2 in 100 of what the fuel holds
+0	REFORMER/heater.1	stack_temperature	458.9833333333333	K	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	air	419981.5490879094	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	flue_gas.CO2	33862.73104773001	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	flue_gas.H2O	60396.15656212642	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	flue_gas.N2	332768.4174523439	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.1	flue_gas.O2	23956.01254403892	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	heat	22874351033	J	3	model:forl_unitops::reformer::train
+0	REFORMER/heater.2	gross_heat	30338808878.79594	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	stack_loss	6857681668.220022	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	wall_loss	606776177.5759188	J	0	invented:2 in 100 of what the fuel holds
+0	REFORMER/heater.2	stack_temperature	579.3537037037037	K	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	air	423622.0474604813	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	flue_gas.CO2	35604.955561687944	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	flue_gas.H2O	63503.515633757816	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	flue_gas.N2	335685.57090087276	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.2	flue_gas.O2	21424.802972513487	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	heat	12887213436	J	3	model:forl_unitops::reformer::train
+0	REFORMER/heater.3	gross_heat	17092625047.635166	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	stack_loss	3863559110.682463	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	wall_loss	341852500.95270336	J	0	invented:2 in 100 of what the fuel holds
+0	REFORMER/heater.3	stack_temperature	579.3537037037037	K	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	air	238665.0328983147	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	flue_gas.CO2	20059.526980276005	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	flue_gas.H2O	35777.33675276503	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	flue_gas.N2	189122.37524658165	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.3	flue_gas.O2	12070.550475189455	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	heat	8501411078	J	3	model:forl_unitops::reformer::train
+0	REFORMER/heater.4	gross_heat	11275628564.21259	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	stack_loss	2548704914.928338	J	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	wall_loss	225512571.28425178	J	0	invented:2 in 100 of what the fuel holds
+0	REFORMER/heater.4	stack_temperature	579.3537037037037	K	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	air	157442.06959008318	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	flue_gas.CO2	13232.828472691892	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	flue_gas.H2O	23601.521657245037	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	flue_gas.N2	124759.86868717536	mol	1	model:forl_flowsheet::heaters
+0	REFORMER/heater.4	flue_gas.O2	7962.676496121143	mol	1	model:forl_flowsheet::heaters

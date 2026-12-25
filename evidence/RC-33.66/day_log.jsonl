@@ -1,0 +1,41 @@
+{"ts": "2026-12-25T02:56:47+00:00", "check": "rows", "ok": true, "rows": 174216, "quantities": 135, "two_units": [], "twice": []}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "time", "ok": true, "hours": 24, "step_s": 3600}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "order", "ok": true, "rows_per_hour": 7259, "empty_values": 99}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "origins", "ok": true, "figure": 144, "invented": 1721, "none": 99, "model": 5290, "table": 5, "odd": []}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "levels", "ok": true, "compared": true, "at": {"ABSORBER": "3", "COKER": "1", "CRACKER": "2", "DEHEXANIZER": "2", "DIESELS": "0", "FURNACE": "3", "GASOILS": "0", "HEADER": "0", "HTGAS": "0", "HTSEP": "0", "HYDROTREATER": "3", "KNOCKOUT": "0", "NAPHTHA": "0", "OVERHEAD": "1", "PSA": "0", "PURGE": "0", "PURIFIER": "0", "RECONTACT1": "1", "RECONTACT2": "1", "REFOIL": "0", "REFORMER": "3", "REFSEP": "1", "REFSPLIT": "0", "REGENERATOR": "3", "SHIFT": "2", "SMR": "3", "SPLITTER": "2", "STABILIZER": "2", "TOWER": "1", "VACUUM": "1"}}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "figures", "ok": true, "compared": 2400, "off": []}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "runs", "ok": true, "compared": 120, "runs": 24, "off": []}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "sizes", "ok": true, "named": 3, "metres": {"TOWER/diameter": 5.92326502425336, "TOWER/height": 40.3424, "TOWER/tray/distance": 0.6096}}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "fires", "ok": true, "fires": 144, "largest_relative_gap": 2.220446049250313e-16, "levels": ["1"], "off": []}
+{"ts": "2026-12-25T02:56:47+00:00", "check": "streams", "ok": true, "streams": 77}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "elements", "ok": true, "balances": 5040, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "energy", "ok": true, "balances": 720, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "mass", "ok": true, "largest_relative_gap": 3.7291865843864375e-16}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "places", "ok": true, "ends": 144, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "trays", "ok": true, "balances": 4800, "largest_gap": 5.753009883086334e-13, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "exchangers", "ok": true, "balances": 1320, "largest_gap": 7.324328377157398e-16, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "density", "ok": true, "balances": 1728, "largest_gap": 4.440892098500626e-16, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "layers", "ok": true, "balances": 1920, "largest_gap": 9.770165925504153e-13, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "heats", "ok": true, "balances": 48, "largest_gap": 0.0013791674277052954, "off": []}
+{"ts": "2026-12-25T02:56:48+00:00", "check": "changes", "ok": true, "different": 24, "off": []}
+{"ts": "2026-12-25T02:56:49+00:00", "check": "self-test", "ok": true, "fault": "rows", "found": ["rows"]}
+{"ts": "2026-12-25T02:56:51+00:00", "check": "self-test", "ok": true, "fault": "time", "found": ["time", "order"]}
+{"ts": "2026-12-25T02:56:52+00:00", "check": "self-test", "ok": true, "fault": "order", "found": ["order"]}
+{"ts": "2026-12-25T02:56:55+00:00", "check": "self-test", "ok": true, "fault": "origins", "found": ["origins"]}
+{"ts": "2026-12-25T02:56:57+00:00", "check": "self-test", "ok": true, "fault": "levels", "found": ["levels"]}
+{"ts": "2026-12-25T02:57:00+00:00", "check": "self-test", "ok": true, "fault": "figures", "found": ["figures"]}
+{"ts": "2026-12-25T02:57:01+00:00", "check": "self-test", "ok": true, "fault": "streams", "found": ["streams"]}
+{"ts": "2026-12-25T02:57:04+00:00", "check": "self-test", "ok": true, "fault": "elements", "found": ["elements"]}
+{"ts": "2026-12-25T02:57:06+00:00", "check": "self-test", "ok": true, "fault": "energy", "found": ["energy"]}
+{"ts": "2026-12-25T02:57:09+00:00", "check": "self-test", "ok": true, "fault": "mass", "found": ["mass"]}
+{"ts": "2026-12-25T02:57:12+00:00", "check": "self-test", "ok": true, "fault": "places", "found": ["places"]}
+{"ts": "2026-12-25T02:57:14+00:00", "check": "self-test", "ok": true, "fault": "fires", "found": ["fires"]}
+{"ts": "2026-12-25T02:57:17+00:00", "check": "self-test", "ok": true, "fault": "trays", "found": ["trays"]}
+{"ts": "2026-12-25T02:57:19+00:00", "check": "self-test", "ok": true, "fault": "exchangers", "found": ["exchangers"]}
+{"ts": "2026-12-25T02:57:22+00:00", "check": "self-test", "ok": true, "fault": "density", "found": ["density"]}
+{"ts": "2026-12-25T02:57:25+00:00", "check": "self-test", "ok": true, "fault": "layers", "found": ["layers"]}
+{"ts": "2026-12-25T02:57:27+00:00", "check": "self-test", "ok": true, "fault": "heats", "found": ["fires", "trays", "heats"]}
+{"ts": "2026-12-25T02:57:30+00:00", "check": "self-test", "ok": true, "fault": "sizes", "found": ["sizes"]}
+{"ts": "2026-12-25T02:57:32+00:00", "check": "self-test", "ok": true, "fault": "runs", "found": ["runs"]}
+{"ts": "2026-12-25T02:57:35+00:00", "check": "self-test", "ok": true, "fault": "changes", "found": ["changes"]}
+{"ts": "2026-12-25T02:57:35+00:00", "check": "digest", "ok": true, "sha256": "5271cdd4c707c750f45fc3ef03d0991a6cd752ea1956296d77e262f0927e64a1", "bytes": 14122457}
