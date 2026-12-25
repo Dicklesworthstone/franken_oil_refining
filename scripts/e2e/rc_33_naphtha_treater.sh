@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecu
     good = all(found[check] and check in found[check] for check in found)
     tell(6, "state-fault", good, round(took, 1), "; ".join(f"{check}: refused by {names}" for check, names in found.items()))
     done, took = pressed.result()
-    tell(7, "day-fault", done.returncode == 1 and "NAPHTHATREATER/reboiler temperature" in done.stdout, took, last(done), done.stdout + done.stderr)
+    tell(7, "day-fault", done.returncode == 1 and "hour 0: NAPHTHATREATER/stage.9 temperature" in done.stdout, took, last(done), done.stdout + done.stderr)
 
 log += [{"ts": now(), "verdict": name, "words": " ".join(words)} for name, *words in verdicts]
 print("\n".join("    " + " ".join(words) for words in verdicts))
