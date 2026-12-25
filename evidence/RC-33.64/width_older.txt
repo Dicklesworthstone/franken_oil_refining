@@ -1,0 +1,13 @@
+
+running 3 tests
+test the_flooding_law_gives_the_example_of_its_print_and_nothing_outside_the_chart ... flow parameter 0.05147, capacity 0.1330 m/s, 51.19% of flood
+ok
+test the_parachor_law_stays_within_8_percent_of_its_own_table ... law over table, less one: [0.011, -0.033, -0.063, -0.075]
+ok
+test the_ten_flooding_figures_do_not_give_the_towers_width ... surface tension, mN/m: [13.1, 12.3, 12.0, 11.8, 11.7, 11.8, 12.3, 12.3, 12.9, 13.0]
+miss over the rival's, at best: our flows 0.86, the authors' 0.48
+widths that would follow: 5.1 to 11.4 m
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.50s
+

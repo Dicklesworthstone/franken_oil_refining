@@ -1,0 +1,3 @@
+log:forecast
+# RC-33.64, Whitegate foretold before its throughput was opened, 23:30 UTC on 24 December 2026
+By the stamped rule (SHA-256 f304a82a...76fe) and the second calculation without FORL (output SHA-256 98860f03b160b684a38cd4857da01086f14356496654251f7acd400ddc7d3cd2): a tower of 4.0 m floods at 5,660 t of crude a day with 30 inches between its trays, and at 4,869 with 24 inches. Rijeka, Pengerang and Nigeria were known before: the law makes them 23.6, 16.5 and 24.7 in 100 too wide, so judgments 1 and 2 have failed already. If the law is as far off here, Whitegate carried about 1.5 times what the law allows.

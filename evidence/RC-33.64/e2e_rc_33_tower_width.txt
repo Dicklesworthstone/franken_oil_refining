@@ -1,0 +1,19 @@
+# command: scripts/e2e/rc_33_tower_width.sh OUT DAY, the day that rc_33_crude_day.sh wrote
+# revision: 656c178808a33ba256c2d48c4e4a0e6674d639ec; host: x86_64-unknown-linux-gnu
+1 day           ok      173012 lines
+2 second        ok      94 widths, the largest gap 2.2e-06 m at pengerang/law; 0 rows need the day; 3 sizes in the day's header, the largest gap 7.1e-15 m
+3 second-fault  ok      94 widths, the largest gap 2.0e-03 m at rijeka/law; 0 rows need the day
+4 day-fault     ok      3 sizes in the day's header, the largest gap 2.0e-03 m
+5 test          ok      3 towers, 5 verdicts
+6 test-fault    ok      refused ['pengerang']
+7 older         ok      3 passed
+8 figures       ok      4 passed
+    rijeka: law 6.92, copy 5.821, real 5.6 m
+    pengerang: law 11.65, copy 9.515, real 10.0 m
+    whitegate: law 4.852, copy 4.044, real 4.0 m
+    width law +23.6 +16.5 allowed 15
+    nigeria law 17.15 wanted 11.00 to 13.752
+    whitegate law 5660 at 30 carried 7080 t/day, miss -20.1 allowed -15
+    copy law 20.7 copy 3.7
+    second-calculation gap 2.2e-6 m numbers 94 allowed 0.001
+# exit: 0

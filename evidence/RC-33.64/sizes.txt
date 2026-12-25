@@ -1,0 +1,5 @@
+# command: the sizes in the header of the day that rc_33_crude_day.sh wrote
+# revision: 656c178808a33ba256c2d48c4e4a0e6674d639ec; host: x86_64-unknown-linux-gnu
+# size	TOWER	diameter	5.92326502425336	m	1	model:forl_flowsheet::width
+# size	TOWER	height	40.3424	m	1	model:forl_flowsheet::width
+# size	TOWER/tray	distance	0.6096	m	1	model:forl_flowsheet::width

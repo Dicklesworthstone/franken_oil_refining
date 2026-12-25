@@ -1,0 +1,16 @@
+{"ts": "2026-12-25T01:49:23+00:00", "step": 1, "check": "day", "ok": true, "seconds": 0.1, "counted": "173012 lines"}
+{"ts": "2026-12-25T01:49:25+00:00", "step": 2, "check": "second", "ok": true, "seconds": 2.2, "counted": "94 widths, the largest gap 2.2e-06 m at pengerang/law; 0 rows need the day; 3 sizes in the day's header, the largest gap 7.1e-15 m"}
+{"ts": "2026-12-25T01:49:27+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 2.2, "counted": "94 widths, the largest gap 2.0e-03 m at rijeka/law; 0 rows need the day"}
+{"ts": "2026-12-25T01:49:30+00:00", "step": 4, "check": "day-fault", "ok": true, "seconds": 2.3, "counted": "3 sizes in the day's header, the largest gap 2.0e-03 m"}
+{"ts": "2026-12-25T01:51:43+00:00", "step": 5, "check": "test", "ok": true, "seconds": 132.9, "counted": "3 towers, 5 verdicts"}
+{"ts": "2026-12-25T01:51:43+00:00", "step": 6, "check": "test-fault", "ok": true, "seconds": 0.0, "counted": "refused ['pengerang']"}
+{"ts": "2026-12-25T01:52:10+00:00", "step": 7, "check": "older", "ok": true, "seconds": 27.3, "counted": "3 passed"}
+{"ts": "2026-12-25T01:52:11+00:00", "step": 8, "check": "figures", "ok": true, "seconds": 0.7, "counted": "4 passed"}
+{"ts": "2026-12-25T01:52:11+00:00", "tower": "rijeka", "law": 6.92, "copy": 5.821, "real": 5.6, "second_law": 6.920039, "second_copy": 5.821046, "ok": true}
+{"ts": "2026-12-25T01:52:11+00:00", "tower": "pengerang", "law": 11.65, "copy": 9.515, "real": 10.0, "second_law": 11.65014, "second_copy": 9.51544, "ok": true}
+{"ts": "2026-12-25T01:52:11+00:00", "tower": "whitegate", "law": 4.852, "copy": 4.044, "real": 4.0, "second_law": 4.852258, "second_copy": 4.044065, "ok": true}
+{"ts": "2026-12-25T01:52:11+00:00", "verdict": "width", "words": "law +23.6 +16.5 allowed 15"}
+{"ts": "2026-12-25T01:52:11+00:00", "verdict": "nigeria", "words": "law 17.15 wanted 11.00 to 13.752"}
+{"ts": "2026-12-25T01:52:11+00:00", "verdict": "whitegate", "words": "law 5660 at 30 carried 7080 t/day, miss -20.1 allowed -15"}
+{"ts": "2026-12-25T01:52:11+00:00", "verdict": "copy", "words": "law 20.7 copy 3.7"}
+{"ts": "2026-12-25T01:52:11+00:00", "verdict": "second-calculation", "words": "gap 2.2e-6 m numbers 94 allowed 0.001"}
