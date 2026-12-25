@@ -1,0 +1,222 @@
+# revision: d194ea4f6fb2ac452626942c51971db8c604f6c9; host: aarch64-apple-darwin
+# Each row: one change of one line in crates/forl-signer/src, made alone, and what `cargo test --locked -p forl-signer --test bd_083 --bin forl-signer` then said.
+# The script that made the changes is not in the repository.
+# 27 more changes did not compile. They are not listed.
+# columns: verdict, file:line, change and the line as it stands, the number of failing tests and the first of them
+noticed	asked.rs:11: * becomes /: pub const MAX_SESSION_CERT_TTL_SECS: i64 = 12 * 3600;	7 asked::tests::everything_that_is_signed_is_shown
+noticed	asked.rs:14: * becomes /: pub const MAX_A2_TOKEN_TTL_SECS: i64 = 15 * 60;	7 asked::tests::what_may_be_signed
+noticed	asked.rs:17: * becomes /: pub const MAX_GRANT_TTL_SECS: i64 = 90 * 24 * 3600;	2 asked::tests::what_may_be_signed
+noticed	asked.rs:77: true becomes false: Self::DevKeyAttestation | Self::SessionCert => [false, false, true],	4 asked::tests::what_may_be_signed
+noticed	asked.rs:77: false becomes true: Self::DevKeyAttestation | Self::SessionCert => [false, false, true],	2 asked::tests::what_may_be_signed
+noticed	asked.rs:78: true becomes false: Self::A2Token => [true, true, false],	3 asked::tests::what_may_be_signed
+noticed	asked.rs:78: false becomes true: Self::A2Token => [true, true, false],	3 asked::tests::what_may_be_signed
+noticed	asked.rs:79: true becomes false: Self::DelegationGrant => [true, false, false],	2 asked::tests::what_may_be_signed
+noticed	asked.rs:79: false becomes true: Self::DelegationGrant => [true, false, false],	2 asked::tests::what_may_be_signed
+noticed	asked.rs:80: false becomes true: Self::Ratification => [false, false, false],	2 asked::tests::what_may_be_signed
+noticed	asked.rs:117: left out: plain("artifact_id", &self.artifact_id)?;	2 asked::tests::what_may_be_signed
+noticed	asked.rs:118: left out: plain("role", &self.role)?;	3 asked::tests::what_may_be_signed
+noticed	asked.rs:119: left out: plain("scope", &self.scope)?;	2 asked::tests::what_may_be_signed
+noticed	asked.rs:124: is_some() becomes is_none(): ("class_id", class.is_some(), needs_class),	10 asked::tests::what_may_be_signed
+noticed	asked.rs:125: is_some() becomes is_none(): ("session_cert_id", cert.is_some(), needs_cert),	10 asked::tests::what_may_be_signed
+noticed	asked.rs:128: is_some() becomes is_none(): self.device_public_key.is_some(),	10 asked::tests::what_may_be_signed
+noticed	asked.rs:132: never: if there != needed {	2 asked::tests::what_may_be_signed
+noticed	asked.rs:132: always: if there != needed {	10 asked::tests::what_may_be_signed
+noticed	asked.rs:132: != becomes ==: if there != needed {	10 asked::tests::everything_that_is_signed_is_shown
+noticed	asked.rs:139: left out: plain(name, text)?;	2 asked::tests::what_may_be_signed
+noticed	asked.rs:143: != becomes ==: && self.subject_digest != self.kind.subject(device)	8 asked::tests::what_may_be_signed
+noticed	asked.rs:148: never: if from < 0 || to <= from || to > LAST_SECOND {	2 asked::tests::what_may_be_signed
+noticed	asked.rs:148: always: if from < 0 || to <= from || to > LAST_SECOND {	10 asked::tests::what_may_be_signed
+noticed	asked.rs:148: <= becomes <: if from < 0 || to <= from || to > LAST_SECOND {	2 asked::tests::what_may_be_signed
+noticed	asked.rs:148: < becomes <=: if from < 0 || to <= from || to > LAST_SECOND {	2 asked::tests::what_may_be_signed
+noticed	asked.rs:148: > becomes >=: if from < 0 || to <= from || to > LAST_SECOND {	2 asked::tests::what_may_be_signed
+noticed	asked.rs:148: || becomes &&: if from < 0 || to <= from || to > LAST_SECOND {	2 asked::tests::what_may_be_signed
+noticed	asked.rs:154: > becomes >=: && to - from > longest	2 asked::tests::what_may_be_signed
+noticed	asked.rs:211: + becomes -: let (days, second) = (secs.div_euclid(86_400) + 719_468, secs.rem_euclid(86_400));	2 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:213: + becomes -: let year = (day - day / 1_460 + day / 36_524 - day / 146_096) / 365;	1 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:214: + becomes -: let day = day - (365 * year + year / 4 - year / 100);	2 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:214: * becomes /: let day = day - (365 * year + year / 4 - year / 100);	2 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:215: + becomes -: let month = (5 * day + 2) / 153;	1 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:215: * becomes /: let month = (5 * day + 2) / 153;	2 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:216: + becomes -: let day = day - (153 * month + 2) / 5 + 1;	2 asked::tests::everything_that_is_signed_is_shown
+noticed	asked.rs:216: * becomes /: let day = day - (153 * month + 2) / 5 + 1;	2 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:217: < becomes <=: let (month, next) = if month < 10 {	1 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:218: + becomes -: (month + 3, 0)	2 asked::tests::everything_that_is_signed_is_shown
+noticed	asked.rs:222: + becomes -: let year = 400 * era + year + next;	2 asked::tests::a_time_is_shown_as_its_date
+noticed	asked.rs:222: * becomes /: let year = 400 * era + year + next;	2 asked::tests::everything_that_is_signed_is_shown
+unnoticed	custody.rs:54: false becomes true: let mut inside = false;	0
+noticed	custody.rs:57: never: if line.starts_with('[') {	4 custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record
+noticed	custody.rs:57: always: if line.starts_with('[') {	4 custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record
+noticed	custody.rs:58: == becomes !=: inside = line == table;	4 custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record
+noticed	custody.rs:59: never: if inside {	4 custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record
+noticed	custody.rs:59: always: if inside {	1 scan::tests::a_scope_file_reads_whole_or_not_at_all
+noticed	custody.rs:75: .is_empty() becomes .is_empty() == false: (!text.trim().is_empty()).then_some(text)	4 custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record
+noticed	custody.rs:83: == becomes !=: .find(|row| text_of(row, "id") == Some("OPEN-OWN-19"))	1 custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record
+noticed	custody.rs:126: && becomes ||: let full = if detail.contains(op.as_str()) && detail.contains("OPEN-OWN-19") {	1 tests::tag_mutation_breaks_ed25519_verification_and_open_own_19_parses_shipped
+noticed	keys.rs:65: left out: plain("key_id", &key_id)?;	1 keys::tests::a_key_needs_an_id_a_role_and_a_scope
+noticed	keys.rs:66: left out: plain("role", &role)?;	1 keys::tests::a_key_needs_an_id_a_role_and_a_scope
+noticed	keys.rs:67: left out: plain("scope", &scope)?;	1 keys::tests::a_key_needs_an_id_a_role_and_a_scope
+noticed	keys.rs:141: never: if schema != DEV_KEY_ENVELOPE_SCHEMA {	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:141: always: if schema != DEV_KEY_ENVELOPE_SCHEMA {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:141: != becomes ==: if schema != DEV_KEY_ENVELOPE_SCHEMA {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:145: never: if kc != KeyClass::NonDurableDev {	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:145: always: if kc != KeyClass::NonDurableDev {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:145: != becomes ==: if kc != KeyClass::NonDurableDev {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:149: never: if algo != M0_ALGORITHM {	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:149: always: if algo != M0_ALGORITHM {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:149: != becomes ==: if algo != M0_ALGORITHM {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:156: left out: plain("key_id", &key_id)?;	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:157: left out: plain("role", &role)?;	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:158: left out: plain("scope", &scope)?;	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:162: never: if kp.public.public_key_bytes != expected_pub {	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:162: always: if kp.public.public_key_bytes != expected_pub {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:162: != becomes ==: if kp.public.public_key_bytes != expected_pub {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:165: never: if kp.public.fingerprint.to_string() != req_str(&val, "fingerprint")? {	1 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:165: always: if kp.public.fingerprint.to_string() != req_str(&val, "fingerprint")? {	1 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:165: != becomes ==: if kp.public.fingerprint.to_string() != req_str(&val, "fingerprint")? {	2 keys::tests::a_key_file_is_private_and_never_replaced
+noticed	keys.rs:180: true becomes false: opts.write(true).create_new(true);	2 keys::tests::a_key_file_that_contradicts_itself_is_refused
+noticed	keys.rs:238: ..= becomes ..: let printable = text.bytes().all(|byte| matches!(byte, b' '..=b'~'));	1 keys::tests::a_plain_text_shows_as_what_it_is
+noticed	keys.rs:239: never: if printable && text == text.trim() && matches!(text.len(), 1..=128) {	14 keys::tests::a_key_needs_an_id_a_role_and_a_scope
+noticed	keys.rs:239: always: if printable && text == text.trim() && matches!(text.len(), 1..=128) {	6 keys::tests::a_plain_text_shows_as_what_it_is
+noticed	keys.rs:239: == becomes !=: if printable && text == text.trim() && matches!(text.len(), 1..=128) {	14 keys::tests::a_plain_text_shows_as_what_it_is
+noticed	keys.rs:239: && becomes ||: if printable && text == text.trim() && matches!(text.len(), 1..=128) {	6 keys::tests::a_key_needs_an_id_a_role_and_a_scope
+noticed	keys.rs:239: ..= becomes ..: if printable && text == text.trim() && matches!(text.len(), 1..=128) {	1 keys::tests::a_plain_text_shows_as_what_it_is
+noticed	keys.rs:254: never: if !s.len().is_multiple_of(2) {	1 keys::tests::hex_has_one_spelling
+noticed	keys.rs:254: always: if !s.len().is_multiple_of(2) {	6 keys::tests::hex_has_one_spelling
+noticed	keys.rs:275: ..= becomes ..: b'0'..=b'9' => Ok(b - b'0'),	6 keys::tests::hex_has_one_spelling
+noticed	keys.rs:276: + becomes -: b'a'..=b'f' => Ok(b - b'a' + 10),	6 keys::tests::hex_has_one_spelling
+noticed	keys.rs:276: ..= becomes ..: b'a'..=b'f' => Ok(b - b'a' + 10),	6 keys::tests::hex_has_one_spelling
+noticed	main.rs:143: == becomes !=: let own = COMMANDS.iter().find(|(name, _)| *name == command);	2 tests::a_request_digest_covers_everything_that_is_asked
+noticed	main.rs:154: never: if bare(word).starts_with("--") {	2 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:154: always: if bare(word).starts_with("--") {	2 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:155: + becomes -: let value = words.get(at + 1).map(|next| bare(next));	2 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:197: never: if !flag.starts_with("--") {	1 arguments_that_do_not_read_exit_2
+noticed	main.rs:197: always: if !flag.starts_with("--") {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:200: == becomes !=: let Some((_, value, _)) = known.iter().find(|(name, _, _)| name == flag) else {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:210: never: if flags.insert(flag.clone(), value).is_some() {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:210: always: if flags.insert(flag.clone(), value).is_some() {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:210: is_some() becomes is_none(): if flags.insert(flag.clone(), value).is_some() {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:215: never: if !may_miss && !flags.contains_key(name) {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:215: always: if !may_miss && !flags.contains_key(name) {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:215: && becomes ||: if !may_miss && !flags.contains_key(name) {	1 tests::a_command_takes_its_own_flags_and_no_others
+noticed	main.rs:236: never: if flags.contains_key("--budget-cores") {	2 arguments_that_do_not_read_exit_2
+noticed	main.rs:236: always: if flags.contains_key("--budget-cores") {	10 mint_without_presence_fails_and_presence_missing_303
+noticed	main.rs:239: never: if flags.contains_key("--budget-mem-bytes") {	1 a_receipt_has_the_declared_budget_and_says_which_key_was_made
+noticed	main.rs:239: always: if flags.contains_key("--budget-mem-bytes") {	11 mint_without_presence_fails_and_presence_missing_303
+noticed	main.rs:242: never: if flags.contains_key("--budget-wall-ns") {	1 a_receipt_has_the_declared_budget_and_says_which_key_was_made
+noticed	main.rs:242: always: if flags.contains_key("--budget-wall-ns") {	11 production_ops_304_custody_adr_missing
+noticed	main.rs:265: left out: log.refusal(payload, triggering_input).map_err(|e| (5, e))?;	3 mint_without_presence_fails_and_presence_missing_303
+noticed	main.rs:313: == becomes !=: None if kind == ArtifactKind::A2Token => value(&flags, "--effect-digest")?,	5 a_person_reads_what_they_sign_before_they_confirm_it
+noticed	main.rs:339: never: if !log_or_key && !flag.starts_with("--out") {	1 a_receipt_has_the_declared_budget_and_says_which_key_was_made
+noticed	main.rs:339: always: if !log_or_key && !flag.starts_with("--out") {	1 nothing_that_is_there_is_written_over
+noticed	main.rs:339: && becomes ||: if !log_or_key && !flag.starts_with("--out") {	1 nothing_that_is_there_is_written_over
+noticed	main.rs:353: never: if flag.starts_with("--out") && fs::symlink_metadata(path).is_ok() {	1 nothing_that_is_there_is_written_over
+noticed	main.rs:353: always: if flag.starts_with("--out") && fs::symlink_metadata(path).is_ok() {	7 mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid
+noticed	main.rs:353: && becomes ||: if flag.starts_with("--out") && fs::symlink_metadata(path).is_ok() {	7 the_log_knows_every_artifact_there_is
+noticed	main.rs:353: .is_ok() becomes .is_err(): if flag.starts_with("--out") && fs::symlink_metadata(path).is_ok() {	7 an_attestation_is_never_there_without_its_key
+noticed	main.rs:373: left out: apart(flags)?;	1 nothing_that_is_there_is_written_over
+noticed	main.rs:377: left out: vacant(flags)?;	1 nothing_that_is_there_is_written_over
+noticed	main.rs:387: == becomes !=: let new_key = kind == ArtifactKind::DevKeyAttestation;	3 mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid
+noticed	main.rs:391: never: if new_key {	1 a_receipt_has_the_declared_budget_and_says_which_key_was_made
+noticed	main.rs:391: always: if new_key {	2 a_receipt_has_the_declared_budget_and_says_which_key_was_made
+noticed	main.rs:412: left out: tell("minted")?;	1 the_log_knows_every_artifact_there_is
+noticed	main.rs:425: left out: tell("not_written")?;	2 an_attestation_is_never_there_without_its_key
+noticed	main.rs:431: never: if new_key {	2 mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid
+noticed	main.rs:431: always: if new_key {	1 a_receipt_has_the_declared_budget_and_says_which_key_was_made
+noticed	main.rs:457: true becomes false: ("verified", JsonValue::Bool(true)),	1 mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid
+noticed	main.rs:481: false becomes true: ("verified", JsonValue::Bool(false)),	1 mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid
+noticed	main.rs:494: left out: parse_budget_flags(&flags)?;	1 arguments_that_do_not_read_exit_2
+noticed	presence.rs:34: never: if self.signer == *signer {	6 sign::tests::a_changed_artifact_does_not_verify
+noticed	presence.rs:34: always: if self.signer == *signer {	1 sign::tests::only_the_key_that_was_shown_signs
+noticed	presence.rs:34: == becomes !=: if self.signer == *signer {	6 presence::tests::a_person_sees_what_is_signed_before_the_challenge
+noticed	presence.rs:44: never: if io::stdin().is_terminal() && io::stdout().is_terminal() {	6 nothing_that_is_there_is_written_over
+noticed	presence.rs:44: always: if io::stdin().is_terminal() && io::stdout().is_terminal() {	2 mint_without_presence_fails_and_presence_missing_303
+noticed	presence.rs:44: && becomes ||: if io::stdin().is_terminal() && io::stdout().is_terminal() {	1 mint_without_presence_fails_and_presence_missing_303
+noticed	presence.rs:92: never: if read == 0 {	1 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:92: always: if read == 0 {	7 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:92: == becomes !=: if read == 0 {	7 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:97: never: if !ct_eq(response.trim().as_bytes(), challenge_hex.as_bytes()) {	2 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:97: always: if !ct_eq(response.trim().as_bytes(), challenge_hex.as_bytes()) {	7 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:110: never: if a.len() != b.len() {	1 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:110: always: if a.len() != b.len() {	7 presence::tests::a_person_sees_what_is_signed_before_the_challenge
+noticed	presence.rs:110: != becomes ==: if a.len() != b.len() {	7 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:111: false becomes true: return false;	2 presence::tests::only_the_whole_challenge_answers_it
+noticed	presence.rs:117: == becomes !=: diff == 0	7 presence::tests::only_the_whole_challenge_answers_it
+noticed	scan.rs:110: false becomes true: None | Some("false") => false,	1 scan::tests::a_scope_file_reads_whole_or_not_at_all
+noticed	scan.rs:111: true becomes false: Some("true") => true,	1 scan::tests::a_scope_file_reads_whole_or_not_at_all
+noticed	scan.rs:121: never: if specs.is_empty() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:121: always: if specs.is_empty() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:121: .is_empty() becomes .is_empty() == false: if specs.is_empty() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:126: never: if !names.contains(req) {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:126: always: if !names.contains(req) {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:146: false becomes true: passed: false,	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:151: never: if specs.is_empty() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:151: always: if specs.is_empty() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:151: .is_empty() becomes .is_empty() == false: if specs.is_empty() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:154: false becomes true: passed: false,	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:164: never: if !result.passed {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:164: always: if !result.passed {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:173: .is_empty() becomes .is_empty() == false: let passed = errors.is_empty() && entries.iter().all(|e| e.passed);	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:186: never: if !manifest_path.exists() {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:186: always: if !manifest_path.exists() {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:187: never: if allow_uncreated_manifests {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:187: always: if allow_uncreated_manifests {	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:194: true becomes false: passed: true,	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:209: false becomes true: passed: false,	1 scan::tests::a_scan_of_nothing_never_passes
+noticed	scan.rs:240: false becomes true: passed: false,	1 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:258: never: if !output.status.success() {	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:258: always: if !output.status.success() {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:262: never: if stderr.contains("package ID specification `forl-signer` did not match any packages") {	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:262: always: if stderr.contains("package ID specification `forl-signer` did not match any packages") {	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:269: true becomes false: passed: true,	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:281: false becomes true: passed: false,	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:291: .is_empty() becomes .is_empty() == false: let lines: Vec<&str> = stdout.lines().filter(|l| !l.trim().is_empty()).collect();	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:292: never: if lines.is_empty() {	1 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:292: always: if lines.is_empty() {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:292: .is_empty() becomes .is_empty() == false: if lines.is_empty() {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:299: false becomes true: passed: false,	1 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:308: never: if trimmed.starts_with("forl-signer ") {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:308: always: if trimmed.starts_with("forl-signer ") {	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:315: never: if !reverse_edges.is_empty() {	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:315: always: if !reverse_edges.is_empty() {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:315: .is_empty() becomes .is_empty() == false: if !reverse_edges.is_empty() {	2 a_scan_whose_cargo_says_nothing_fails
+noticed	scan.rs:323: false becomes true: passed: false,	1 reverse_deps_agent_binaries_empty_planted_and_island_scans
+noticed	scan.rs:338: true becomes false: passed: true,	2 a_scan_whose_cargo_says_nothing_fails
+noticed	sign.rs:66: never: if self.algorithm != M0_ALGORITHM {	1 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:66: always: if self.algorithm != M0_ALGORITHM {	5 sign::tests::only_the_key_that_was_shown_signs
+noticed	sign.rs:66: != becomes ==: if self.algorithm != M0_ALGORITHM {	5 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:70: never: if expected_fp != self.signer_fingerprint {	2 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:70: always: if expected_fp != self.signer_fingerprint {	5 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:70: != becomes ==: if expected_fp != self.signer_fingerprint {	5 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:79: never: if self.key_class != KeyClass::NonDurableDev {	1 sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify
+noticed	sign.rs:79: always: if self.key_class != KeyClass::NonDurableDev {	5 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:79: != becomes ==: if self.key_class != KeyClass::NonDurableDev {	5 sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify
+noticed	sign.rs:82: left out: plain("signer_key_id", &self.signer_key_id)?;	1 sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify
+noticed	sign.rs:83: left out: self.asked.clone().check()?;	2 sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify
+noticed	sign.rs:84: == becomes !=: if self.asked.kind == ArtifactKind::DevKeyAttestation	5 sign::tests::only_the_key_that_was_shown_signs
+noticed	sign.rs:85: != becomes ==: && self.asked.device_public_key != Some(self.signer_public_key)	3 sign::tests::nothing_signed_can_be_changed
+noticed	sign.rs:85: && becomes ||: && self.asked.device_public_key != Some(self.signer_public_key)	5 sign::tests::nothing_signed_can_be_changed
+noticed	sign.rs:95: left out: self.verify_public()?;	3 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:96: never: if JsonValue::parse(file).is_ok_and(|read| read == self.to_json_value()) {	2 sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify
+noticed	sign.rs:96: always: if JsonValue::parse(file).is_ok_and(|read| read == self.to_json_value()) {	1 sign::tests::nothing_signed_can_be_changed
+noticed	sign.rs:96: == becomes !=: if JsonValue::parse(file).is_ok_and(|read| read == self.to_json_value()) {	2 sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify
+noticed	sign.rs:189: never: if signer.public.key_class != KeyClass::NonDurableDev {	1 sign::tests::only_the_key_that_was_shown_signs
+noticed	sign.rs:189: always: if signer.public.key_class != KeyClass::NonDurableDev {	5 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:189: != becomes ==: if signer.public.key_class != KeyClass::NonDurableDev {	5 sign::tests::a_changed_artifact_does_not_verify
+noticed	sign.rs:205: left out: artifact.verify_public()?;	1 sign::tests::only_the_key_that_was_shown_signs
+noticed	wire.rs:26: * becomes /: mem_bytes: 512 * 1024 * 1024,	1 wire::tests::a_bundle_answers_its_own_request_or_is_none
+noticed	wire.rs:27: * becomes /: wall_ns: 300 * 1_000_000_000,	1 wire::tests::a_bundle_answers_its_own_request_or_is_none
+noticed	wire.rs:125: left out: request.validate()?;	1 wire::tests::a_bundle_answers_its_own_request_or_is_none
+noticed	wire.rs:126: left out: checked_receipt.validate()?;	1 wire::tests::a_bundle_answers_its_own_request_or_is_none
+noticed	wire.rs:223: left out: fs::create_dir_all(parent).map_err(|e| failed(&format!("can have no folder: {e}")))?;	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:226: true becomes false: .create(true)	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:227: true becomes false: .read(true)	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:228: true becomes false: .append(true)	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:236: never: if !first.is_empty() {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:236: always: if !first.is_empty() {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:236: .is_empty() becomes .is_empty() == false: if !first.is_empty() {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:239: never: if says.and_then(JsonValue::as_str) != Some(profile.as_str()) {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:239: always: if says.and_then(JsonValue::as_str) != Some(profile.as_str()) {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:239: != becomes ==: if says.and_then(JsonValue::as_str) != Some(profile.as_str()) {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:247: never: if last != *b"\n" {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:247: always: if last != *b"\n" {	1 wire::tests::a_log_takes_only_its_own_lines
+noticed	wire.rs:247: != becomes ==: if last != *b"\n" {	1 wire::tests::a_log_takes_only_its_own_lines

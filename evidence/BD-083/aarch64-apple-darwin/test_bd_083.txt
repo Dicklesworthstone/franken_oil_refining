@@ -1,0 +1,24 @@
+# command: cargo test -p forl-signer --test bd_083
+# revision: d194ea4f6fb2ac452626942c51971db8c604f6c9; host: aarch64-apple-darwin
+   Compiling forl-signer v0.0.0 (./crates/forl-signer)
+    Finished `test` profile [unoptimized] target(s) in 1.58s
+     Running tests/bd_083.rs ($CARGO_TARGET_DIR/debug/build/forl-signer/a777d60cdaf03e3c/out/bd_083-a777d60cdaf03e3c)
+
+running 14 tests
+test the_signer_has_no_library ... ok
+test mint_without_a_source_commit_exits_2_and_writes_nothing ... ok
+test arguments_that_do_not_read_exit_2 ... ok
+test production_ops_304_custody_adr_missing ... ok
+test production_ops_stay_refused_after_a_ruling ... ok
+test a_person_reads_what_they_sign_before_they_confirm_it ... ok
+test a_scan_whose_cargo_says_nothing_fails ... ok
+test a_receipt_has_the_declared_budget_and_says_which_key_was_made ... ok
+test the_log_knows_every_artifact_there_is ... ok
+test an_attestation_is_never_there_without_its_key ... ok
+test mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid ... ok
+test nothing_that_is_there_is_written_over ... ok
+test mint_without_presence_fails_and_presence_missing_303 ... ok
+test reverse_deps_agent_binaries_empty_planted_and_island_scans ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.94s
+

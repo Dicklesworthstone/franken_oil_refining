@@ -1,0 +1,33 @@
+# command: cargo test -p forl-signer --bin forl-signer
+# revision: d194ea4f6fb2ac452626942c51971db8c604f6c9; host: x86_64-unknown-linux-gnu
+   Compiling forl-signer v0.0.0 (./crates/forl-signer)
+    Finished `test` profile [optimized] target(s) in 8.35s
+     Running unittests src/main.rs ($CARGO_TARGET_DIR/debug/build/forl-signer/82d9b88d92515800/out/forl_signer-82d9b88d92515800)
+
+running 23 tests
+test custody::tests::open_own_19_is_ruled_only_by_its_own_row_with_a_decision_record ... ok
+test keys::tests::a_key_needs_an_id_a_role_and_a_scope ... ok
+test keys::tests::a_plain_text_shows_as_what_it_is ... ok
+test asked::tests::everything_that_is_signed_is_shown ... ok
+test keys::tests::hex_has_one_spelling ... ok
+test scan::tests::a_scan_of_nothing_never_passes ... ok
+test scan::tests::a_scope_file_reads_whole_or_not_at_all ... ok
+test presence::tests::only_the_whole_challenge_answers_it ... ok
+test asked::tests::what_may_be_signed ... ok
+test presence::tests::a_person_sees_what_is_signed_before_the_challenge ... ok
+test sign::tests::only_the_key_that_was_shown_signs ... ok
+test sign::tests::a_changed_artifact_does_not_verify ... ok
+test tests::a_command_takes_its_own_flags_and_no_others ... ok
+test tests::a_request_digest_covers_everything_that_is_asked ... ok
+test wire::tests::a_bundle_answers_its_own_request_or_is_none ... ok
+test tests::tag_mutation_breaks_ed25519_verification_and_open_own_19_parses_shipped ... ok
+test sign::tests::nothing_signed_can_be_changed ... ok
+test asked::tests::a_time_is_shown_as_its_date ... ok
+test sign::tests::a_good_signature_under_a_bad_artifact_does_not_verify ... ok
+test tests::property_10k_requests_without_presence_never_yield_key_or_signature ... ok
+test keys::tests::a_key_file_is_private_and_never_replaced ... ok
+test keys::tests::a_key_file_that_contradicts_itself_is_refused ... ok
+test wire::tests::a_log_takes_only_its_own_lines ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.25s
+

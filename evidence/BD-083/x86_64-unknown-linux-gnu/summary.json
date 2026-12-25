@@ -1,0 +1,31 @@
+{
+ "bead": "BD-083",
+ "revision": "d194ea4f6fb2ac452626942c51971db8c604f6c9",
+ "host": "x86_64-unknown-linux-gnu",
+ "steps": 6,
+ "agent_binaries": [
+  {
+   "name": "forl-cli",
+   "manifest": "Cargo.toml",
+   "island": false,
+   "status": "empty",
+   "cargo_tree_digest": "94c7a5c0d8e1831a31c19f2c56ae101810bd3fd68427276ed993de6cdc03ec4a"
+  },
+  {
+   "name": "forl-fsim-worker",
+   "manifest": "workers/fsim-worker/Cargo.toml",
+   "island": true,
+   "status": "absent_uncreated",
+   "cargo_tree_digest": "16d17f4e6465249a8b873c15c6dd9b7001b3db691c40d52a2e1bb5c44af57dcf"
+  }
+ ],
+ "check_deps_targets": [
+  "aarch64-apple-darwin",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-unknown-linux-gnu"
+ ],
+ "check_deps_output_blake3": "7d4575f982617f375ea5bd56dc99e15d42b1c9391376d0572bb7692ca47540da",
+ "key_class": "NonDurableDev",
+ "authority_blake3": "2f5e55fcaaf2c2c8b4d0f841b6d0cba15586f01a1352174af74a1555c919d1da",
+ "refusal_blake3": "2fea164b1b697788aff2b7715b0dfa8a0b750df0927e65c1d4f1c5a29e3f8d36"
+}
