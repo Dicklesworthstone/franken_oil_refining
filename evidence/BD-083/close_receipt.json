@@ -1,0 +1,20 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-083",
+ "blockers": [
+  {
+   "bead": "BD-029",
+   "issue": "forl-types-id-g8v",
+   "status": "closed"
+  },
+  {
+   "bead": "BD-045",
+   "issue": "forl-wire-fah",
+   "status": "closed"
+  }
+ ],
+ "head": "d90aa1d631583b21dcda3163334f1d6b96b41715",
+ "issue": "forl-signer-i9a",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-25T21:50:04.855854Z"
+}
