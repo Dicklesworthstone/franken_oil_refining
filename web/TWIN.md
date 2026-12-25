@@ -1,8 +1,8 @@
 # The 3D plant on the website: what it computes, from what, and how far it can be trusted
 
 This is the only description of the 3D scenes on franken-refining.com. It covers the sulfur complex, the machines in it, the
-air, light and weather round it, and the crude tower, the gas plant and the four reforming reactors beside those machines
-(section 5). The models of the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
+air, light and weather round it, and the crude tower, the exchanger that clogs, the gas plant and the four reforming reactors
+beside those machines (section 5). The models of the refinery's other process units are described in [`docs/twin.md`](../docs/twin.md), and nothing about them is repeated here.
 
 The page draws a sample plant, not any company's. Its size is that of the median US refinery that recovers sulfur, its feeds
 are those a working plant published, and it stands under the recorded weather of one airport for one year. The physics is a
@@ -126,12 +126,12 @@ SHA-256.
 Haze is NASA's, month by month, in `data/haze.txt`. The gas tables are in `data/gases.txt`, and the refinery capacities behind the
 plant's size are in `data/refineries.json`. The script beside each file says where it came from.
 
-## 5. The crude tower, the cracker, the gas plant, the four reforming reactors, the steam reformer and the whole refinery
+## 5. The crude tower, the exchanger, the cracker, the gas plant, the four reforming reactors, the steam reformer and the whole refinery
 
-The last five tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
+The last six tabs of the machines section don't belong to the sulfur plant, and the page doesn't solve them. They show
 results of FORL's own process models. Those of the crude tower, the reactors and the steam reformer stand at level 3 in
-[`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The cracker's riser stands at level 2, and the gas
-plant at level 1.
+[`docs/twin.md`](../docs/twin.md): each was held against a unit that ran. The cracker's riser and the exchanger stand at
+level 2, and the gas plant at level 1.
 
 ### The crude tower
 
@@ -190,6 +190,54 @@ this section shows what goes through it.
   neither the model nor the drawing has it, and that oil goes straight to its pump.
 - **Drawn as such towers are built, and not solved:** shell, wool, beams, the horn that the crude comes in through, pumps,
   coolers, condensers, the drum, ladders and platforms.
+
+### The exchanger that clogs
+
+It is the "Preheat fouling" of `docs/twin.md`, at level 2: the exchanger E05 of a refinery that [Diaz-Bejarano, Coletti and
+Macchietto described in 2017](https://bura.brunel.ac.uk/bitstream/2438/29839/1/FullText.pdf)
+([doi:10.1002/aic.15457](https://doi.org/10.1002/aic.15457)). Residue in the shell warms crude in the tubes. The program
+`exchanger_state` of `engine/` asks `forl-unitops` for each day, and `bun run state FILE` cuts `data/exchanger.json` from what
+it writes. The page computes no heat and no crust.
+
+<!-- table:crust -->
+
+| Days since the cleaning | Crust, mm | It resists, FORL, m² K/kW | Refinery, m² K/kW | Heat passed on, MW | Without the crust, MW | Crude leaves, FORL, °C | Refinery, °C |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0.3 | 1.2 | 1.2 | 10.3 | 11.9 | 247 | 243 |
+| 50 | 0.7 | 3.3 | 3.3 | 8.8 | 12.9 | 240 | 238 |
+| 100 | 1.0 | 4.6 | 4.7 | 7.8 | 12.8 | 226 | 228 |
+| 150 | 1.3 | 6.0 | 5.4 | 6.1 | 10.8 | 232 | 236 |
+| 200 | 1.6 | 7.3 | 6.8 | 6.1 | 12.5 | 227 | 229 |
+| 250 | 1.8 | 8.3 | 7.6 | 5.9 | 13.4 | 231 | 234 |
+| 300 | 2.1 | 9.9 | 7.9 | 4.7 | 12.7 | 240 | 245 |
+
+<!-- end:crust -->
+
+- **What was set, and on what:** two numbers, how fast crust grows and how much surface the tubes have. Both were set on the
+  exchanger's first period. The page shows the third, which came after a full cleaning and to which nothing was set. It begins
+  with the crust that the plant had on its first day.
+- **FORL is given each day's flows and the temperatures at which both oils arrive.** They are the plant's means over 25 days.
+  What it works out is the crust and how warm the oils leave. The crude leaves 2.7 °C from the plant's reading on average, and
+  6.7 °C at worst.
+- **The law of growth adds little here.** "The crust grows as it did the first time" does nearly as well: it misses the
+  plant's crust by 1.10 m² K/kW where the law misses it by 0.90, and by 0.62 against 0.58 on the exchanger beside it. After
+  day 100 FORL's crust is the thicker one, by a quarter at the end.
+- **"Refinery" for the crust** is what the paper's authors worked out from the thermometers. Nobody opened the exchanger to
+  measure it.
+- **How thick the crust is, nobody measured either.** Its thickness follows from its resistance if one knows what it conducts.
+  The authors found 0.2 to 0.4 W/(m K) believable, by the pressure that the exchanger lost, and the page takes 0.3. With 0.2
+  the crust at the end would be 1.4 mm thick, with 0.4 it would be 2.7 mm.
+- **It is drawn equally thick everywhere.** FORL solves one crust for the whole exchanger. The paper puts it into the tubes
+  only.
+- **The paper calls the arrangement "parallel flow",** and FORL solves it as counterflow.
+- **From the paper:** two shells of 1397 mm with 880 tubes in each, four passes, tubes of 19.86 and 25.4 mm. The tubes' length
+  of 4.34 m follows from the surface that FORL set.
+- **Chosen here, because the paper doesn't print it:** how the tubes stand (a square pitch of 34 mm), eight baffles in each
+  shell, the heads, nozzles, flanges and supports, and which way the oils go round. That is how exchangers are built whose
+  bundle can be drawn out for cleaning.
+- **The streaks** go as fast as the oils do, slowed 10 times. The crude's speed in the tubes is FORL's and rises as they
+  narrow. In the heads it is estimated from the room there. The residue's is its flow over the gaps between the tubes, at a
+  density of 780 kg/m³, which is our estimate.
 
 ### The catalytic cracker
 
@@ -461,6 +509,7 @@ Know these before you use a number.
 | `sulfur.rs` | `bun motion/warm.ts pile`, then `bun run motion` again |
 | The yard's geometry | `bun run light` |
 | The reformer in `crates/forl-flowsheet` | Run its example `plant_state` on a worker, then `bun run state FILE` and `bun run twin` |
+| The law of preheat fouling in `crates/forl-unitops` | Run the program `exchanger_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
 | The cracker's riser in `crates/forl-unitops` | Run the program `riser_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
 | The steam reformer's tubes in `crates/forl-unitops` | Run the program `tubes_state` of `engine/` on a worker, then `bun run state FILE` and `bun run twin` |
 | The size of its rings or of its tubes | Run `rings_poured` of `engine/` on a worker, and put what it writes into `data/rings.bin` |

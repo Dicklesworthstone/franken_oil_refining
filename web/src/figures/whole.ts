@@ -29,9 +29,11 @@ export interface Plant {
   cut?: string;
   /** The exhibit that shows another plant of its kind, which FORL solved by itself. */
   like?: string;
+  /** Another exhibit that belongs to it, and what its link says. */
+  also?: [string, string];
 }
 export const plants: Plant[] = [
-  { id: "tower", name: ["Crude", "tower"], holds: ["TOWER", "OVERHEAD"], like: "crude", does: "Boils the crude and sorts it on 42 trays. The lightest oil leaves at the top, and a tar that won’t boil leaves at the bottom." },
+  { id: "tower", name: ["Crude", "tower"], holds: ["TOWER", "OVERHEAD"], like: "crude", also: ["exchanger", "See a crude preheater clog"], does: "Boils the crude and sorts it on 42 trays. The lightest oil leaves at the top, and a tar that won’t boil leaves at the bottom." },
   { id: "splitter", name: ["Naphtha", "column"], holds: ["DEHEXANIZER"], does: "Takes the lightest gasoline off the top, so the reformer gets only what it can use." },
   { id: "vacuum", name: ["Vacuum", "tower"], holds: ["VACUUM", "GASOILS"], does: "Boils the tar again at a fiftieth of the air’s pressure or less, where it gives up oil without breaking apart." },
   { id: "cracker", name: ["Catalytic", "cracker"], holds: ["CRACKER"], like: "cracker", does: "Breaks heavy oil into gasoline and gas on hot catalyst, then burns the coke off the catalyst to heat the next round." },
@@ -389,6 +391,8 @@ const fig: Figure<S, Whole> = {
     const word = follows.find(([v]) => v === s.follow)![2];
     const step = (by: number, name: string, label: string) =>
       `<button type="button" class="chip round" aria-label="${label}" data-set='{"unit":"${plants[(i + by + plants.length) % plants.length]!.id}"}'>${icon(name)}</button>`;
+    const link = (id: string, says: string) => `<a class="chip" href="#machines" data-exhibit="${id}">${says}</a>`;
+    const shown = (q.cut ? link(q.cut, "See it cut open in 3D") : q.like ? link(q.like, "See one like it cut open in 3D") : "") + (q.also ? link(...q.also) : "");
     const [into, out] = [crossing(all, q.id, "to", s.follow), crossing(all, q.id, "from", s.follow)];
     const most = Math.max(...[...into, ...out].map((l) => l.stream[s.follow]), 1);
     const book = (title: string, list: Link[]) =>
@@ -397,7 +401,7 @@ const fig: Figure<S, Whole> = {
           ? `<ul>${list.map((l) => `<li><span>${html(l.name[0]!.toUpperCase() + l.name.slice(1))}</span><i class="k-${l.kind}"><u style="width:${((l.stream[s.follow] / most) * 100).toFixed(2)}%"></u></i><b>${heavy(l.stream[s.follow])}</b></li>`).join("")}</ul>`
           : `<p>No ${word}</p>`
       }</div></div>`;
-    return `<div class="scroller" tabindex="0" role="region" aria-label="The refinery, scrolls sideways on small screens">${drawing(w, s)}</div><div class="books"><div class="book-unit"><p class="micro">Plant ${i + 1} of ${plants.length}</p><h4>${q.name.filter(Boolean).join(" ")}</h4><p>${q.does}</p><div class="steps">${step(-1, "left", "Previous plant")}${step(1, "right", "Next plant")}${q.cut ?? q.like ? `<a class="chip" href="#machines" data-exhibit="${q.cut ?? q.like}">See ${q.cut ? "it" : "one like it"} cut open in 3D</a>` : ""}</div></div>${book("In", into)}${book("Out", out)}</div>`;
+    return `<div class="scroller" tabindex="0" role="region" aria-label="The refinery, scrolls sideways on small screens">${drawing(w, s)}</div><div class="books"><div class="book-unit"><p class="micro">Plant ${i + 1} of ${plants.length}</p><h4>${q.name.filter(Boolean).join(" ")}</h4><p>${q.does}</p><div class="steps">${step(-1, "left", "Previous plant")}${step(1, "right", "Next plant")}${shown}</div></div>${book("In", into)}${book("Out", out)}</div>`;
   },
 };
 export default fig;

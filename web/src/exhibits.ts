@@ -3,6 +3,7 @@ import tower from "../data/crude.json";
 import train from "../data/reformer.json";
 import { deck, R, SIDE_R, SIDE_X, SIDES } from "./plant3d/column";
 import { ABSORBER, BAY, DESORBER, DRUM, GAS, KETTLES, REABSORBER, STABILIZER, STOPS } from "./plant3d/gasplant";
+import { CLOG, DISH, EDGE, ENDS, HIGH, LONG, LOW, MOUTH, baffle, SAWN } from "./plant3d/bundle";
 import { BED, FOOT, HOT, PIPE, REACTOR, RISER, RUN, SPENT } from "./plant3d/cracker";
 import { AFTER, FLOOR, HEADER, lane, MANIFOLD, ROOF, row, SHOWN, STACK, TUBES } from "./plant3d/fired";
 import { CHANNEL, levels, OPEN, RINGS } from "./plant3d/reactor";
@@ -18,7 +19,7 @@ export interface View {
   /** Goes along with the slider. */
   rides?: boolean;
 }
-export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer" | "steam";
+export type Name = "compressor" | "blower" | "flame" | "cooler" | "sulfur" | "crude" | "cracker" | "gas" | "reformer" | "steam" | "exchanger";
 export interface Exhibit {
   id: Name;
   tag: string;
@@ -56,6 +57,9 @@ const trayCelsius = tower.trays.map((t) => Math.round(t.kelvin - 273.15));
 /** How far FORL is from each of the refinery's thermometers on average [K]. */
 const gauges = [...tower.trays, ...tower.products].flatMap((t) => ("measured" in t && t.measured ? [t.kelvin - t.measured] : []));
 export const missed = gauges.reduce((sum, d) => sum + Math.abs(d), 0) / gauges.length;
+/** The exchanger's last day before it is cleaned, and how far FORL is from the thermometer in its crude over all the days [K]. */
+const dirty = CLOG.days.at(-1)!;
+export const strayed = CLOG.meters.reduce((sum, m) => sum + Math.abs(CLOG.days.find((d) => d.day === m.day)!.crude - m.crudeOut), 0) / CLOG.meters.length;
 
 export const exhibits: Exhibit[] = [
   {
@@ -170,6 +174,34 @@ export const exhibits: Exhibit[] = [
       ["Condensers", [-12.2, 12.4, -3]],
     ],
     solved: "Mass and heat balanced on every tray for 41 slices of the crude, with published vapor pressures and heats. Froth and downcomers follow from those flows",
+  },
+  {
+    id: "exchanger",
+    tag: "E-105",
+    name: "Crude preheater",
+    heading: `${(dirty.thick * 1e3).toFixed(0)} millimeters of crust keep back ${percent(1 - dirty.heat / dirty.clean)}% of the heat`,
+    says: `Residue from the crude tower warms fresh crude on its way in, and whatever it gives, the furnace needn’t burn fuel for. But where crude touches hot metal it leaves a crust. This is a real refinery’s exchanger, ${CLOG.shells} shells with ${CLOG.tubes} tubes in each, over the ${dirty.day} days after a cleaning. FORL works out how the crust grows and how warm the crude still gets. On average its crude is ${strayed.toFixed(0)} °C off the refinery’s own thermometer.`,
+    load: { label: "Days since it was cleaned", low: "Clean", high: `${dirty.day} days`, at: 0.5 },
+    reads: [["Crust", "mm"], ["Heat passed on", "MW"], ["Without the crust", "MW"], ["Crude leaves, FORL", "°C"], ["Refinery", "°C"]],
+    pace: "Crude and residue slowed 10 times",
+    slim: 1.42,
+    views: [
+      { name: "Both shells", at: [1.75, 2.55, 0], yaw: -0.44, pitch: 0.1, far: 11.8 },
+      { name: "Inside the tubes", at: [baffle(3) + 0.035, HIGH + SAWN[15]!, 0], yaw: 0.3, pitch: 0.14, far: 0.14 },
+      { name: "Tube ends", at: [0, LOW + 0.03, 0.02], yaw: -1.24, pitch: 0.05, far: 0.95 },
+      { name: "Baffles", at: [baffle(3), HIGH, 0], yaw: 0.2, pitch: 0.08, far: 2.9 },
+      { name: "Turning round", at: [LONG - 0.02, HIGH, 0], yaw: 0.34, pitch: 0.08, far: 3 },
+    ],
+    parts: [
+      ["Hot residue in", [ENDS[1], HIGH + 1.05, 0]],
+      ["Warm crude out", [MOUTH, HIGH + 1.05, 0]],
+      ["Baffle", [baffle(2), HIGH - EDGE, 0]],
+      ["Crude turns round", [DISH.x + 0.08, HIGH - 0.42, 0]],
+      [`${CLOG.tubes} tubes`, [1.5, LOW + 0.2, 0.55]],
+      ["Crude in", [MOUTH, LOW - 1.05, 0]],
+      ["Residue out", [ENDS[1], LOW - 1.05, 0]],
+    ],
+    solved: `Heat through film, crust and steel, day by day, with a published law for how crust grows on hot metal. Its speed was set on this exchanger’s run before`,
   },
   {
     id: "cracker",

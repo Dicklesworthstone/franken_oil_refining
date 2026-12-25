@@ -96,7 +96,7 @@ describe("the refinery from crude", () => {
   test("a plant that can be seen cut open is the same plant there, stream by stream", () => {
     expect(plants.filter((p) => p.cut).map((p) => [p.id, p.cut])).toEqual([["gasplant", "gas"]]);
     expect(plants.filter((p) => p.like).map((p) => [p.id, p.like])).toEqual([["tower", "crude"], ["cracker", "cracker"], ["reformer", "reformer"], ["hydrogen", "steam"]]);
-    for (const p of plants) if (p.cut ?? p.like) expect(exhibits.map((e) => e.id as string)).toContain((p.cut ?? p.like)!);
+    for (const p of plants) for (const id of [p.cut, p.like, p.also?.[0]]) if (id) expect(exhibits.map((e) => e.id as string)).toContain(id);
     const names = { "dry-gas": "GASPLANT.0", lpg: "GASPLANT.1", gasoline: "GASPLANT.2", "cycle-oils.cooled": "GASPLANT.3" };
     const leaves = gas.pipes.filter((p) => !p.to);
     expect(leaves.map((p) => p.name).sort()).toEqual(Object.keys(names).sort());

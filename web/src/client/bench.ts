@@ -8,6 +8,7 @@ import { exhibits, type Exhibit, type Name } from "../exhibits";
 import { BLOW, COMP } from "../plant3d/machines";
 import { reformer } from "./beds";
 import { cracking } from "./cracking";
+import { crusted } from "./crust";
 import { firebox } from "./firebox";
 import { gasworks } from "./gasworks";
 import { crude } from "./trays";
@@ -35,6 +36,7 @@ const RUNS: Record<Name, { build: Build; shows: number; slow: [number, number, n
   gas: { build: gasworks, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   reformer: { build: reformer, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3 },
   steam: { build: firebox, shows: 0, slow: [0, 0, 0], flame: 0, floor: -0.3, dim: 0.6 },
+  exchanger: { build: crusted, shows: 0, slow: [0, 0, 0], flame: 0, floor: 0 },
 };
 
 /**

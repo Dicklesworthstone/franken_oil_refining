@@ -1,0 +1,772 @@
+{
+ "about": "Written by `bun run state` from the file of the engine's exchanger_state. `meters` and `crusts` are the plant's own, from tests/fixtures/plant/preheat_*.tsv.",
+ "shells": 2,
+ "passes": 4,
+ "tubes": 880,
+ "inside": 0.01986,
+ "outside": 0.0254,
+ "area": 609.6,
+ "length": 4.341,
+ "conducts": 0.3,
+ "days": [
+  {
+   "day": 0,
+   "crust": 0.00118,
+   "thick": 0.000273,
+   "heat": 10295443,
+   "clean": 11943609,
+   "crude": 520.59,
+   "residue": 516.76,
+   "speed": 1.773
+  },
+  {
+   "day": 5,
+   "crust": 0.0013732,
+   "thick": 0.000317,
+   "heat": 10058418,
+   "clean": 11943609,
+   "crude": 519.66,
+   "residue": 518.97,
+   "speed": 1.773
+  },
+  {
+   "day": 10,
+   "crust": 0.0015626,
+   "thick": 0.00036,
+   "heat": 8869443,
+   "clean": 10547757,
+   "crude": 521.74,
+   "residue": 518.77,
+   "speed": 1.681
+  },
+  {
+   "day": 15,
+   "crust": 0.0017955,
+   "thick": 0.000412,
+   "heat": 8651271,
+   "clean": 10547757,
+   "crude": 520.85,
+   "residue": 521.08,
+   "speed": 1.681
+  },
+  {
+   "day": 20,
+   "crust": 0.0020244,
+   "thick": 0.000464,
+   "heat": 8445219,
+   "clean": 10547757,
+   "crude": 520,
+   "residue": 523.25,
+   "speed": 1.681
+  },
+  {
+   "day": 25,
+   "crust": 0.0022496,
+   "thick": 0.000514,
+   "heat": 8250424,
+   "clean": 10547757,
+   "crude": 519.2,
+   "residue": 525.29,
+   "speed": 1.681
+  },
+  {
+   "day": 30,
+   "crust": 0.0024714,
+   "thick": 0.000563,
+   "heat": 8066058,
+   "clean": 10547757,
+   "crude": 518.44,
+   "residue": 527.22,
+   "speed": 1.681
+  },
+  {
+   "day": 35,
+   "crust": 0.0026899,
+   "thick": 0.000611,
+   "heat": 9292112,
+   "clean": 12914789,
+   "crude": 515.36,
+   "residue": 533.44,
+   "speed": 1.62
+  },
+  {
+   "day": 40,
+   "crust": 0.0028828,
+   "thick": 0.000654,
+   "heat": 9102554,
+   "clean": 12914789,
+   "crude": 514.55,
+   "residue": 535.1,
+   "speed": 1.62
+  },
+  {
+   "day": 45,
+   "crust": 0.0030725,
+   "thick": 0.000695,
+   "heat": 8923141,
+   "clean": 12914789,
+   "crude": 513.77,
+   "residue": 536.68,
+   "speed": 1.62
+  },
+  {
+   "day": 50,
+   "crust": 0.0032592,
+   "thick": 0.000736,
+   "heat": 8753014,
+   "clean": 12914789,
+   "crude": 513.04,
+   "residue": 538.16,
+   "speed": 1.62
+  },
+  {
+   "day": 55,
+   "crust": 0.0034431,
+   "thick": 0.000776,
+   "heat": 8591406,
+   "clean": 12914789,
+   "crude": 512.35,
+   "residue": 539.57,
+   "speed": 1.62
+  },
+  {
+   "day": 60,
+   "crust": 0.0036244,
+   "thick": 0.000815,
+   "heat": 7698059,
+   "clean": 11071664,
+   "crude": 507.1,
+   "residue": 528.6,
+   "speed": 1.742
+  },
+  {
+   "day": 65,
+   "crust": 0.0037637,
+   "thick": 0.000845,
+   "heat": 7602496,
+   "clean": 11071664,
+   "crude": 506.72,
+   "residue": 529.64,
+   "speed": 1.742
+  },
+  {
+   "day": 70,
+   "crust": 0.0039017,
+   "thick": 0.000874,
+   "heat": 7509963,
+   "clean": 11071664,
+   "crude": 506.34,
+   "residue": 530.65,
+   "speed": 1.742
+  },
+  {
+   "day": 75,
+   "crust": 0.0040384,
+   "thick": 0.000903,
+   "heat": 7420313,
+   "clean": 11071664,
+   "crude": 505.98,
+   "residue": 531.63,
+   "speed": 1.742
+  },
+  {
+   "day": 80,
+   "crust": 0.0041738,
+   "thick": 0.000932,
+   "heat": 7333406,
+   "clean": 11071664,
+   "crude": 505.63,
+   "residue": 532.57,
+   "speed": 1.742
+  },
+  {
+   "day": 85,
+   "crust": 0.0043081,
+   "thick": 0.000961,
+   "heat": 8003703,
+   "clean": 12752975,
+   "crude": 499.58,
+   "residue": 535.27,
+   "speed": 1.783
+  },
+  {
+   "day": 90,
+   "crust": 0.0043985,
+   "thick": 0.00098,
+   "heat": 7938639,
+   "clean": 12752975,
+   "crude": 499.32,
+   "residue": 535.89,
+   "speed": 1.783
+  },
+  {
+   "day": 95,
+   "crust": 0.0044882,
+   "thick": 0.000999,
+   "heat": 7875114,
+   "clean": 12752975,
+   "crude": 499.06,
+   "residue": 536.49,
+   "speed": 1.783
+  },
+  {
+   "day": 100,
+   "crust": 0.0045771,
+   "thick": 0.001018,
+   "heat": 7813067,
+   "clean": 12752975,
+   "crude": 498.82,
+   "residue": 537.07,
+   "speed": 1.783
+  },
+  {
+   "day": 105,
+   "crust": 0.0046652,
+   "thick": 0.001036,
+   "heat": 7752442,
+   "clean": 12752975,
+   "crude": 498.57,
+   "residue": 537.65,
+   "speed": 1.783
+  },
+  {
+   "day": 110,
+   "crust": 0.0047527,
+   "thick": 0.001055,
+   "heat": 6376482,
+   "clean": 10467611,
+   "crude": 512.11,
+   "residue": 544.5,
+   "speed": 1.779
+  },
+  {
+   "day": 115,
+   "crust": 0.0049293,
+   "thick": 0.001091,
+   "heat": 6280589,
+   "clean": 10467611,
+   "crude": 511.74,
+   "residue": 545.43,
+   "speed": 1.779
+  },
+  {
+   "day": 120,
+   "crust": 0.0051043,
+   "thick": 0.001128,
+   "heat": 6188190,
+   "clean": 10467611,
+   "crude": 511.37,
+   "residue": 546.33,
+   "speed": 1.779
+  },
+  {
+   "day": 125,
+   "crust": 0.005278,
+   "thick": 0.001164,
+   "heat": 6099084,
+   "clean": 10467611,
+   "crude": 511.02,
+   "residue": 547.2,
+   "speed": 1.779
+  },
+  {
+   "day": 130,
+   "crust": 0.0054503,
+   "thick": 0.0012,
+   "heat": 6013086,
+   "clean": 10467611,
+   "crude": 510.69,
+   "residue": 548.03,
+   "speed": 1.779
+  },
+  {
+   "day": 135,
+   "crust": 0.0056213,
+   "thick": 0.001235,
+   "heat": 6329442,
+   "clean": 10849653,
+   "crude": 506.04,
+   "residue": 545.1,
+   "speed": 1.786
+  },
+  {
+   "day": 140,
+   "crust": 0.0057597,
+   "thick": 0.001263,
+   "heat": 6261250,
+   "clean": 10849653,
+   "crude": 505.77,
+   "residue": 545.81,
+   "speed": 1.786
+  },
+  {
+   "day": 145,
+   "crust": 0.0058972,
+   "thick": 0.001291,
+   "heat": 6194901,
+   "clean": 10849653,
+   "crude": 505.51,
+   "residue": 546.51,
+   "speed": 1.786
+  },
+  {
+   "day": 150,
+   "crust": 0.0060337,
+   "thick": 0.001319,
+   "heat": 6130316,
+   "clean": 10849653,
+   "crude": 505.25,
+   "residue": 547.19,
+   "speed": 1.786
+  },
+  {
+   "day": 155,
+   "crust": 0.0061694,
+   "thick": 0.001347,
+   "heat": 6067420,
+   "clean": 10849653,
+   "crude": 505,
+   "residue": 547.85,
+   "speed": 1.786
+  },
+  {
+   "day": 160,
+   "crust": 0.0063042,
+   "thick": 0.001374,
+   "heat": 5428898,
+   "clean": 8943876,
+   "crude": 503.94,
+   "residue": 537.68,
+   "speed": 1.762
+  },
+  {
+   "day": 165,
+   "crust": 0.0064428,
+   "thick": 0.001402,
+   "heat": 5377615,
+   "clean": 8943876,
+   "crude": 503.73,
+   "residue": 538.35,
+   "speed": 1.762
+  },
+  {
+   "day": 170,
+   "crust": 0.0065807,
+   "thick": 0.00143,
+   "heat": 5327485,
+   "clean": 8943876,
+   "crude": 503.53,
+   "residue": 539.01,
+   "speed": 1.762
+  },
+  {
+   "day": 175,
+   "crust": 0.0067179,
+   "thick": 0.001457,
+   "heat": 5278470,
+   "clean": 8943876,
+   "crude": 503.33,
+   "residue": 539.65,
+   "speed": 1.762
+  },
+  {
+   "day": 180,
+   "crust": 0.0068544,
+   "thick": 0.001484,
+   "heat": 5230530,
+   "clean": 8943876,
+   "crude": 503.14,
+   "residue": 540.28,
+   "speed": 1.762
+  },
+  {
+   "day": 185,
+   "crust": 0.0069903,
+   "thick": 0.001511,
+   "heat": 6222023,
+   "clean": 12477031,
+   "crude": 500.48,
+   "residue": 557.11,
+   "speed": 1.915
+  },
+  {
+   "day": 190,
+   "crust": 0.0070777,
+   "thick": 0.001529,
+   "heat": 6181675,
+   "clean": 12477031,
+   "crude": 500.33,
+   "residue": 557.47,
+   "speed": 1.915
+  },
+  {
+   "day": 195,
+   "crust": 0.0071646,
+   "thick": 0.001546,
+   "heat": 6142044,
+   "clean": 12477031,
+   "crude": 500.18,
+   "residue": 557.83,
+   "speed": 1.915
+  },
+  {
+   "day": 200,
+   "crust": 0.0072511,
+   "thick": 0.001563,
+   "heat": 6103108,
+   "clean": 12477031,
+   "crude": 500.04,
+   "residue": 558.18,
+   "speed": 1.915
+  },
+  {
+   "day": 205,
+   "crust": 0.0073372,
+   "thick": 0.00158,
+   "heat": 6064849,
+   "clean": 12477031,
+   "crude": 499.9,
+   "residue": 558.53,
+   "speed": 1.915
+  },
+  {
+   "day": 210,
+   "crust": 0.0074228,
+   "thick": 0.001597,
+   "heat": 6312945,
+   "clean": 13444791,
+   "crude": 497.64,
+   "residue": 561.6,
+   "speed": 1.963
+  },
+  {
+   "day": 215,
+   "crust": 0.0074878,
+   "thick": 0.00161,
+   "heat": 6282760,
+   "clean": 13444791,
+   "crude": 497.53,
+   "residue": 561.85,
+   "speed": 1.963
+  },
+  {
+   "day": 220,
+   "crust": 0.0075526,
+   "thick": 0.001623,
+   "heat": 6253002,
+   "clean": 13444791,
+   "crude": 497.42,
+   "residue": 562.1,
+   "speed": 1.963
+  },
+  {
+   "day": 225,
+   "crust": 0.007617,
+   "thick": 0.001635,
+   "heat": 6223660,
+   "clean": 13444791,
+   "crude": 497.31,
+   "residue": 562.35,
+   "speed": 1.963
+  },
+  {
+   "day": 230,
+   "crust": 0.0076812,
+   "thick": 0.001648,
+   "heat": 6194725,
+   "clean": 13444791,
+   "crude": 497.21,
+   "residue": 562.59,
+   "speed": 1.963
+  },
+  {
+   "day": 235,
+   "crust": 0.007745,
+   "thick": 0.00166,
+   "heat": 6085870,
+   "clean": 13398199,
+   "crude": 505.49,
+   "residue": 568.69,
+   "speed": 1.593
+  },
+  {
+   "day": 240,
+   "crust": 0.0079153,
+   "thick": 0.001693,
+   "heat": 6012248,
+   "clean": 13398199,
+   "crude": 505.16,
+   "residue": 569.28,
+   "speed": 1.593
+  },
+  {
+   "day": 245,
+   "crust": 0.0080844,
+   "thick": 0.001726,
+   "heat": 5940868,
+   "clean": 13398199,
+   "crude": 504.84,
+   "residue": 569.85,
+   "speed": 1.593
+  },
+  {
+   "day": 250,
+   "crust": 0.0082523,
+   "thick": 0.001759,
+   "heat": 5871618,
+   "clean": 13398199,
+   "crude": 504.54,
+   "residue": 570.4,
+   "speed": 1.593
+  },
+  {
+   "day": 255,
+   "crust": 0.0084192,
+   "thick": 0.001791,
+   "heat": 5804395,
+   "clean": 13398199,
+   "crude": 504.24,
+   "residue": 570.94,
+   "speed": 1.593
+  },
+  {
+   "day": 260,
+   "crust": 0.0085849,
+   "thick": 0.001823,
+   "heat": 5934300,
+   "clean": 14399205,
+   "crude": 499.54,
+   "residue": 572.13,
+   "speed": 1.671
+  },
+  {
+   "day": 265,
+   "crust": 0.0087098,
+   "thick": 0.001847,
+   "heat": 5883264,
+   "clean": 14399205,
+   "crude": 499.32,
+   "residue": 572.5,
+   "speed": 1.671
+  },
+  {
+   "day": 270,
+   "crust": 0.0088341,
+   "thick": 0.00187,
+   "heat": 5833371,
+   "clean": 14399205,
+   "crude": 499.11,
+   "residue": 572.85,
+   "speed": 1.671
+  },
+  {
+   "day": 275,
+   "crust": 0.0089576,
+   "thick": 0.001894,
+   "heat": 5784581,
+   "clean": 14399205,
+   "crude": 498.9,
+   "residue": 573.2,
+   "speed": 1.671
+  },
+  {
+   "day": 280,
+   "crust": 0.0090805,
+   "thick": 0.001917,
+   "heat": 5736852,
+   "clean": 14399205,
+   "crude": 498.7,
+   "residue": 573.54,
+   "speed": 1.671
+  },
+  {
+   "day": 285,
+   "crust": 0.0092027,
+   "thick": 0.00194,
+   "heat": 4890188,
+   "clean": 12651388,
+   "crude": 513.68,
+   "residue": 579.69,
+   "speed": 1.692
+  },
+  {
+   "day": 290,
+   "crust": 0.0094226,
+   "thick": 0.001982,
+   "heat": 4818788,
+   "clean": 12651388,
+   "crude": 513.38,
+   "residue": 580.17,
+   "speed": 1.692
+  },
+  {
+   "day": 295,
+   "crust": 0.0096412,
+   "thick": 0.002022,
+   "heat": 4749830,
+   "clean": 12651388,
+   "crude": 513.1,
+   "residue": 580.63,
+   "speed": 1.692
+  },
+  {
+   "day": 300,
+   "crust": 0.0098586,
+   "thick": 0.002063,
+   "heat": 4683180,
+   "clean": 12651388,
+   "crude": 512.82,
+   "residue": 581.08,
+   "speed": 1.692
+  }
+ ],
+ "meters": [
+  {
+   "day": 0,
+   "crudeIn": 479.35,
+   "crudeOut": 515.75,
+   "residueIn": 607.35,
+   "residueOut": 525.55,
+   "crudeFlow": 93.79,
+   "residueFlow": 41.44
+  },
+  {
+   "day": 10,
+   "crudeIn": 484.45,
+   "crudeOut": 517.45,
+   "residueIn": 607.35,
+   "residueOut": 533.95,
+   "crudeFlow": 88.96,
+   "residueFlow": 36.46
+  },
+  {
+   "day": 35,
+   "crudeIn": 474.35,
+   "crudeOut": 510.95,
+   "residueIn": 611.15,
+   "residueOut": 541.75,
+   "crudeFlow": 85.73,
+   "residueFlow": 43.04
+  },
+  {
+   "day": 60,
+   "crudeIn": 475.35,
+   "crudeOut": 508.65,
+   "residueIn": 608.45,
+   "residueOut": 536.65,
+   "crudeFlow": 92.19,
+   "residueFlow": 34.87
+  },
+  {
+   "day": 85,
+   "crudeIn": 466.95,
+   "crudeOut": 500.85,
+   "residueIn": 607.65,
+   "residueOut": 541.95,
+   "crudeFlow": 94.33,
+   "residueFlow": 39.84
+  },
+  {
+   "day": 110,
+   "crudeIn": 486.65,
+   "crudeOut": 511.45,
+   "residueIn": 604.35,
+   "residueOut": 547.05,
+   "crudeFlow": 94.15,
+   "residueFlow": 38.25
+  },
+  {
+   "day": 135,
+   "crudeIn": 480.65,
+   "crudeOut": 508.65,
+   "residueIn": 608.95,
+   "residueOut": 550.35,
+   "crudeFlow": 94.52,
+   "residueFlow": 35.47
+  },
+  {
+   "day": 160,
+   "crudeIn": 481.85,
+   "crudeOut": 503.35,
+   "residueIn": 605.85,
+   "residueOut": 547.75,
+   "crudeFlow": 93.25,
+   "residueFlow": 28.68
+  },
+  {
+   "day": 185,
+   "crudeIn": 477.05,
+   "crudeOut": 502.35,
+   "residueIn": 611.65,
+   "residueOut": 561.15,
+   "crudeFlow": 101.34,
+   "residueFlow": 40.45
+  },
+  {
+   "day": 210,
+   "crudeIn": 474.35,
+   "crudeOut": 504.35,
+   "residueIn": 612.95,
+   "residueOut": 561.95,
+   "crudeFlow": 103.84,
+   "residueFlow": 43.43
+  },
+  {
+   "day": 235,
+   "crudeIn": 478.05,
+   "crudeOut": 507.35,
+   "residueIn": 615.95,
+   "residueOut": 570.55,
+   "crudeFlow": 84.29,
+   "residueFlow": 45.21
+  },
+  {
+   "day": 260,
+   "crudeIn": 473.85,
+   "crudeOut": 500.35,
+   "residueIn": 613.45,
+   "residueOut": 570.55,
+   "crudeFlow": 88.42,
+   "residueFlow": 50.4
+  },
+  {
+   "day": 285,
+   "crudeIn": 493.25,
+   "crudeOut": 517.75,
+   "residueIn": 611.95,
+   "residueOut": 577.55,
+   "crudeFlow": 89.5,
+   "residueFlow": 52.99
+  }
+ ],
+ "crusts": [
+  {
+   "day": 0,
+   "crust": 0.00118
+  },
+  {
+   "day": 50,
+   "crust": 0.00329
+  },
+  {
+   "day": 100,
+   "crust": 0.00466
+  },
+  {
+   "day": 150,
+   "crust": 0.00537
+  },
+  {
+   "day": 200,
+   "crust": 0.00677
+  },
+  {
+   "day": 250,
+   "crust": 0.00761
+  },
+  {
+   "day": 300,
+   "crust": 0.00793
+  }
+ ]
+}

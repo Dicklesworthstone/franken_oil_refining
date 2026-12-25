@@ -1,14 +1,16 @@
 /**
- * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples and two programs of the page's
+ * Reads a state of FORL's plant and keeps what the page draws of it. Three of FORL's examples and three programs of the page's
  * engine write such text files, and `bun run state FILE` tells them apart. `plant_state` of `forl-flowsheet` has the four
  * beds of the catalytic reformer, which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude
  * tower (`crude.ts`). `crude_state` of `forl-flowsheet` has a refinery from crude, with every stream between its units
  * (`whole.ts`) and every stage of its gas plant (`gas.ts`). `riser_state` in `engine/src/bin` has the cracker's riser, half
- * a meter at a time (`riser.ts`), and `tubes_state` beside it the tubes of a steam reformer (`tubes.ts`).
+ * a meter at a time (`riser.ts`). Beside it stand `tubes_state` with the tubes of a steam reformer (`tubes.ts`) and
+ * `exchanger_state` with 300 days of an exchanger that clogs (`exchanger.ts`).
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { crude } from "./crude";
+import { exchanger } from "./exchanger";
 import { gas } from "./gas";
 import { riser, type Top } from "./riser";
 import { tubes } from "./tubes";
@@ -144,6 +146,12 @@ if (import.meta.main) {
     writeFileSync(join(root, "data/tubes.json"), JSON.stringify(fired, null, 1) + "\n");
     const say = (k: number) => `${(k - 273.15).toFixed(1)} °C`;
     console.log([{ wall: fired.wall, solved: fired.solved.kelvin, measured: fired.measured.kelvin }, ...fired.walls].map((w) => `walls at ${say(w.wall)}: the gas leaves at ${say(w.solved)} computed, ${say(w.measured)} measured`).join("\n"));
+  } else if (state.rows[0]!.object === "EXCHANGER") {
+    const clogged = exchanger(state);
+    writeFileSync(join(root, "data/exchanger.json"), JSON.stringify(clogged, null, 1) + "\n");
+    const say = (k: number) => `${(k - 273.15).toFixed(1)} °C`;
+    const on = (day: number) => clogged.days.find((d) => d.day === day)!;
+    console.log(clogged.meters.map((m) => `day ${m.day}: ${(on(m.day).thick * 1e3).toFixed(2)} mm of crust; the crude leaves at ${say(on(m.day).crude)} computed, ${say(m.crudeOut)} measured`).join("\n"));
   } else if (state.head.get("connect")?.some((l) => l[0] === "feed.crude")) {
     const refinery = whole(state);
     writeFileSync(join(root, "data/whole.json"), JSON.stringify(refinery, null, 1) + "\n");

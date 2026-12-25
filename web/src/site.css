@@ -902,7 +902,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 @media (max-width: 1299px) {
   .hour { grid-template-columns: minmax(0, 1fr); } .hour .presets { justify-content: flex-start; } .hour-when [data-sky] { flex-basis: auto; font-size: inherit; }
 }
-@media (max-width: 960px) { .bench-tabs { overflow-x: auto; scrollbar-width: none; } }
+@media (max-width: 1099px) { .bench-tabs { overflow-x: auto; scrollbar-width: none; } }
 @media (max-width: 900px) {
   .bench-tabs { grid-auto-columns: max-content; } .bench-tabs button { padding: 12px 15px; font-size: .88rem; }
   .bench-panel { grid-template-columns: minmax(0, 1fr); padding: 20px 18px 22px; }

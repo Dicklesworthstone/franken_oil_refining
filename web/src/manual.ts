@@ -7,6 +7,7 @@ import { join, resolve } from "node:path";
 import { group } from "./format";
 import { hourAt, says, when } from "./hours";
 import crude from "../data/crude.json";
+import clog from "../data/exchanger.json";
 import gas from "../data/gas.json";
 import reformer from "../data/reformer.json";
 import pipe from "../data/riser.json";
@@ -78,6 +79,16 @@ const tables: Record<string, () => string> = {
       ["Tube walls, °C", "Gas leaves, FORL, °C", "Gas leaves, plant, °C", "Apart, °C"],
       [tubes.walls[0]!, { wall: tubes.wall, measured: tubes.measured.kelvin, solved: tubes.solved.kelvin }, tubes.walls[1]!].map((w) => [...[w.wall, w.solved, w.measured].map((k, i) => (k - 273.15).toFixed(i ? 1 : 0)), (w.solved - w.measured).toFixed(1)]),
       [0, 1, 2, 3],
+    ),
+  crust: () =>
+    table(
+      ["Days since the cleaning", "Crust, mm", "It resists, FORL, m² K/kW", "Refinery, m² K/kW", "Heat passed on, MW", "Without the crust, MW", "Crude leaves, FORL, °C", "Refinery, °C"],
+      clog.crusts.map(({ day, crust }) => {
+        const now = clog.days.find((d) => d.day === day)!;
+        const read = clog.meters.findLast((m) => m.day <= day)!;
+        return [String(day), (now.thick * 1e3).toFixed(1), (now.crust * 1e3).toFixed(1), (crust * 1e3).toFixed(1), (now.heat / 1e6).toFixed(1), (now.clean / 1e6).toFixed(1), (now.crude - 273.15).toFixed(0), (read.crudeOut - 273.15).toFixed(0)];
+      }),
+      [0, 1, 2, 3, 4, 5, 6, 7],
     ),
   gas: () =>
     table(

@@ -1,8 +1,8 @@
 /**
- * Machines of this plant, opened up, and five process units that FORL solved: a crude tower, a catalytic cracker, a gas
- * plant, the reformer's reactors and the furnace that makes hydrogen. Every dimension that the physics uses is the one drawn: crank, rod, bore and stroke
- * from `motion/src/compressor.rs`, tooth flanks from `fs-machine` by way of `gear_outline`, blade sections from the solver's
- * own stations, and the furnace's walls from the flame's lattice.
+ * Machines of this plant, opened up, and six process units that FORL solved: a crude tower, a catalytic cracker, a gas
+ * plant, the reformer's reactors, the furnace that makes hydrogen and an exchanger that clogs. Every dimension that the
+ * physics uses is the one drawn: crank, rod, bore and stroke from `motion/src/compressor.rs`, tooth flanks from `fs-machine`
+ * by way of `gear_outline`, blade sections from the solver's own stations, and the furnace's walls from the flame's lattice.
  *
  * A machine is a still part and its moving parts, each drawn about its own axis. The page puts them where the
  * physics says they are.
@@ -22,6 +22,7 @@ export { crudeTower } from "./column";
 export { cracker } from "./cracker";
 export { gasPlant } from "./gasplant";
 export { fired } from "./fired";
+export { bundle } from "./bundle";
 export { cooler, DRIVE, meshed, timing, TOOTH } from "./cooler";
 
 /** How much of the sulfur belt the close-up shows [m]. */
