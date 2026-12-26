@@ -1,0 +1,368 @@
+//! A year of weather for the refinery of `crude_refinery.rs`: what its cooling tower, its condenser and its turbine do in every hour of 2019 (RC-33.82).
+//!
+//!     cargo run --locked --release -p forl-flowsheet --example weather_year
+//!
+//! - **The refinery** stands in its usual hour throughout. Only the air changes: the routine reports of Detroit's airport, in UTC. A report made at 18:53
+//!   stands for the hour that began at 18:00.
+//! - **The tower** gives water of 16 °C as long as its fans can. When they cannot, they all run at full speed, and the water gets as warm as the air makes it.
+//!   Every kilogram takes the same heat, whatever its temperature.
+//! - **The turbine's** last part feels it through the condenser (`condensing/mod.rs`), and two pumps feel it a little.
+//! - **Every hour** falls into one of five kinds ([`Told`], and [`Answer::fans_w`], which can be unsaid).
+//! - **Frost.** The records of moist air begin at 0.01 °C. An hour whose air or dew point is colder is asked with both lifted to 0.01 °C. Such air cools less
+//!   than the real one. If the tower holds 16 °C even in it, it does so in the real hour. How fast its fans would turn is not said.
+//!
+//! Products that get warmer with the water, refrigeration, air that leaks into the condenser and dirt that grows are missing.
+//!
+//! It prints what the usual hour brings, in lines that begin with `#`, and a row for every hour: SI units, and an empty cell where nothing is said. A number behind the command is the number of the tower's cells, in place
+//! of its own. Three columns answer other questions: what the last part would give with water as cold as the air's wet bulb allows, though never under 16 °C,
+//! and how cold the water would be and what would be left if all fans always ran at full speed.
+//!
+//! numbers: published (tests/fixtures/plant)
+
+#[allow(dead_code)]
+#[path = "crude_refinery.rs"]
+pub mod site;
+
+use forl_flowsheet::cooling_tower::{TowerError, TowerOutlet};
+use forl_flowsheet::network::gas::GasError;
+use forl_flowsheet::network::tube::LiquidWater;
+use forl_flowsheet::network::water::Steam;
+use site::condensing::{self, Condensed};
+use site::cooling::{self, CELLS, HARDEST_W, TAKEN, Uncooled, Weather, fans};
+use site::own_gas::OwnGas;
+use site::pumps::{self, Lifted, condensate_j_kg, condensed_w, tower_k, water_kg_s};
+use site::refinery::Basis;
+use site::{ZERO_K, gas_machines, own_gas};
+
+const YEAR: &str = include_str!("../../../tests/fixtures/plant/refinery_year_weather.tsv");
+/// Where the records of water and moist air begin.
+/// numbers: published (IAPWS SR1-86)
+const FROST_K: f64 = 273.16;
+/// numbers: solver
+const SAME_K: f64 = 1e-7;
+const TURNS: usize = 40;
+
+/// What the usual hour brings to condenser and tower in any weather.
+pub struct Usual {
+    /// The steam that comes to the last part of the turbine, and how much of it, kg/s.
+    pub before: Steam,
+    pub kg_s: f64,
+    /// In the order of [`TAKEN`], W. The turbine's own is that with water of 16 °C.
+    pub heats_w: [f64; 14],
+    /// The first two parts of the turbine, less the machines for gas and all pumps that know nothing of the condenser, W.
+    pub others_w: f64,
+}
+
+/// One hour that has an answer.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Answer {
+    pub shell: Condensed,
+    /// All cooling water, kg/s.
+    pub water_kg_s: f64,
+    /// Of the condensate and of the cooling water, W.
+    pub pumps_w: f64,
+    /// None: they would have to move less air than the pilot's fill knows, or it is frost.
+    pub fans_w: Option<f64>,
+    pub tower: Option<Air>,
+}
+
+/// What a state of the tower tells about the air. There is none in the coldest air, where no search begins.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Air {
+    /// In frost that of the lifted air, which the real one's does not reach.
+    pub wet_bulb_k: f64,
+    /// How far the tower's heat books are open, as a share.
+    pub gap: f64,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Told {
+    Answered(Answer),
+    Refused(String),
+    /// Reports, but none with air, dew point and pressure.
+    Incomplete,
+    NoReport,
+}
+
+impl Told {
+    pub fn answer(&self) -> Option<&Answer> {
+        match self {
+            Self::Answered(answer) => Some(answer),
+            _ => None,
+        }
+    }
+}
+
+/// The tower with all its fans at full speed: the condenser that belongs to its water, and what leaves a cell.
+pub struct Fast {
+    pub shell: Condensed,
+    pub air: Air,
+}
+
+impl Usual {
+    pub fn new(basis: &Basis) -> Self {
+        let whole = site::run(basis).expect("the refinery settles");
+        let dry = site::parted(basis, &whole);
+        let own: OwnGas = own_gas::run(basis, &whole, &dry).expect("it burns");
+        let pushed = gas_machines::run(basis, &whole).expect("the machines turn");
+        let cooled_w = pumps::cooled_w(&own, &pushed).expect("water takes it");
+        let heats_w = cooling::heats_w(&whole, &own, cooled_w);
+        let lifted = pumps::run(basis, &whole, &own, heats_w.iter().sum()).expect("they lift");
+        let others = |one: &&Lifted| !["condensate", "cooling-water"].contains(&one.name);
+        let pumps_w: f64 = lifted.iter().filter(others).map(Lifted::wire_w).sum();
+        let machines_w: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
+        let [first, second, last] = &own.steam.mains.parts;
+        Self {
+            before: second.behind,
+            kg_s: last.through_kg_s + last.around_kg_s,
+            heats_w,
+            others_w: first.watt + second.watt - machines_w - pumps_w,
+        }
+    }
+
+    /// What everybody but the turbine gives to the water, W.
+    pub fn others_heat_w(&self) -> f64 {
+        let each = TAKEN.iter().zip(self.heats_w);
+        each.filter(|(name, _)| **name != "TURBINE")
+            .map(|(_, heat_w)| heat_w)
+            .sum()
+    }
+
+    /// The condenser with water that comes at `cold_k`, and all heat that the tower gets then, W.
+    pub fn behind(&self, cold_k: f64) -> Result<(Condensed, f64), GasError> {
+        let shell = condensing::run(&self.before, self.kg_s, cold_k)?;
+        Ok((shell, self.others_heat_w() + condensed_w(&shell.fall)?))
+    }
+
+    /// The turbine's heat hangs on the water and the water on the heat, so both are found in turns.
+    pub fn at_full_speed(&self, weather: Weather, cells: f64) -> Result<Fast, Uncooled> {
+        let mut cold_k = tower_k()[0];
+        for _ in 0..TURNS {
+            let (shell, heat_w) = self.behind(cold_k)?;
+            let (warm_k, leaves) = cooling::at_full_speed(heat_w, weather, cells)?;
+            if (leaves.cold_k - cold_k).abs() < SAME_K {
+                let water_kg_s = water_kg_s(heat_w)?;
+                let gap = cooling::gap(weather, water_kg_s / cells, warm_k, &leaves)?;
+                let wet_bulb_k = leaves.wet_bulb_k;
+                let air = Air { wet_bulb_k, gap };
+                return Ok(Fast { shell, air });
+            }
+            cold_k = leaves.cold_k;
+        }
+        Err(GasError::NoConvergence { iterations: TURNS }.into())
+    }
+
+    /// The condenser's two pumps, and all of it as one answer.
+    pub fn told(
+        &self,
+        shell: Condensed,
+        fans_w: Option<f64>,
+        tower: Option<Air>,
+    ) -> Result<Answer, Uncooled> {
+        let heat_w = self.behind(shell.cold_k)?.1;
+        let [condensate, cooling] = pumps::behind_the_condenser(&shell.fall, heat_w, shell.cold_k)?;
+        let wire = |lift: pumps::Lift| {
+            let driven = lift.lifted(pumps::INDEX_40).expect("a pump lifts it");
+            driven.map_or(0.0, |driven| driven.wire_w)
+        };
+        Ok(Answer {
+            shell,
+            water_kg_s: water_kg_s(heat_w)?,
+            pumps_w: wire(condensate.1) + wire(cooling.1),
+            fans_w,
+            tower,
+        })
+    }
+
+    /// How far the books of the last part and its condenser are open, as a share: what the steam brings goes to the shaft, to the water, and stays in the
+    /// condensate.
+    pub fn gap(&self, shell: &Condensed) -> Result<f64, GasError> {
+        let j_kg = |kelvin| LiquidWater::at(kelvin, condensing::water_pa()).map(|at| at.j_kg);
+        let water_w = shell.water_kg_s * (j_kg(shell.leaves.warm_k)? - j_kg(shell.cold_k)?);
+        let keeps_w = self.kg_s * condensate_j_kg(shell.fall.behind.pascal)?;
+        Ok((shell.fall.watt + water_w + keeps_w) / (self.kg_s * self.before.j_kg) - 1.0)
+    }
+
+    /// What is left of the turbine's work after machines, pumps and fans, W.
+    pub fn left_w(&self, answer: &Answer) -> Option<f64> {
+        let before_fans = self.others_w + answer.shell.fall.watt - answer.pumps_w;
+        answer.fans_w.map(|fans_w| before_fans - fans_w)
+    }
+
+    /// One hour of any weather.
+    pub fn hour(&self, weather: Weather, cells: f64) -> Result<Told, Uncooled> {
+        let [wanted_k, warm_k] = tower_k();
+        let frost = weather.kelvin < FROST_K || weather.dew_k < FROST_K;
+        let air = Weather {
+            kelvin: weather.kelvin.max(FROST_K),
+            dew_k: weather.dew_k.max(FROST_K),
+            pascal: weather.pascal,
+        };
+        let (shell, heat_w) = self.behind(wanted_k)?;
+        let water = water_kg_s(heat_w)? / cells;
+        let fast = match cooling::at_full_speed(heat_w, air, cells) {
+            Ok(fast) => Some(fast),
+            // Colder than the coldest water that it looks for.
+            Err(Uncooled::Tower(TowerError::NoSuchWater { cold_k })) if cold_k <= wanted_k => None,
+            Err(error) => return Err(error),
+        };
+        if fast.is_some_and(|(_, leaves)| leaves.cold_k > wanted_k) {
+            if frost {
+                let why = "frost, and the tower does not hold 16 °C in air of 0.01 °C";
+                return Ok(Told::Refused(why.into()));
+            }
+            let fast = self.at_full_speed(air, cells)?;
+            let full_w = fans().power_w(1.0)?;
+            let answer = self.told(fast.shell, Some(full_w), Some(fast.air))?;
+            return Ok(Told::Answered(answer));
+        }
+        let state = |(warm_k, leaves): (f64, TowerOutlet)| {
+            let gap = cooling::gap(air, water, warm_k, &leaves)?;
+            let wet_bulb_k = leaves.wet_bulb_k;
+            Ok::<_, GasError>(Air { wet_bulb_k, gap })
+        };
+        if !frost {
+            let mut heats_w = [0.0; 14];
+            heats_w[0] = heat_w;
+            match cooling::in_air(heats_w, air, cells) {
+                Ok(cooled) => {
+                    let state = state((warm_k, cooled.cell))?;
+                    let answer = self.told(shell, Some(cooled.fans_w), Some(state))?;
+                    return Ok(Told::Answered(answer));
+                }
+                // Full speed is more than enough, so this is the other end: even the least air cools too much.
+                Err(Uncooled::Tower(TowerError::NoSuchAir { .. })) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        let state = fast.map(state).transpose()?;
+        Ok(Told::Answered(self.told(shell, None, state)?))
+    }
+
+    /// The same hour with all fans at full speed, though the water gets colder than 16 °C. None in frost, and where the water gets so cold that the tower's
+    /// search does not reach it.
+    pub fn never_slower(&self, weather: Weather, cells: f64) -> Result<Option<Answer>, Uncooled> {
+        if weather.kelvin < FROST_K || weather.dew_k < FROST_K {
+            return Ok(None);
+        }
+        match self.at_full_speed(weather, cells) {
+            Ok(fast) => {
+                let full_w = fans().power_w(1.0)?;
+                self.told(fast.shell, Some(full_w), Some(fast.air))
+                    .map(Some)
+            }
+            Err(Uncooled::Tower(TowerError::NoSuchWater { .. })) => Ok(None),
+            Err(error) => Err(error),
+        }
+    }
+}
+
+/// An hour as the table names it, with the air of its first complete report.
+pub type Hour = (&'static str, Result<Weather, Told>);
+
+pub fn year() -> Vec<Hour> {
+    let hours = YEAR.lines().skip(1).map(|row| {
+        let cells: Vec<_> = row.split('\t').collect();
+        // Tenths of a degree and of a hectopascal.
+        let [air, dew, pressure] = [2, 3, 4].map(|i| match cells[i] {
+            "" | "9999" | "99999" => None,
+            text => Some(text.parse::<f64>().unwrap() / 10.0),
+        });
+        let weather = match (air, dew, pressure) {
+            (Some(air), Some(dew), Some(pressure)) => Ok(Weather {
+                kelvin: air + ZERO_K,
+                dew_k: dew + ZERO_K,
+                pascal: 100.0 * pressure,
+            }),
+            _ if cells[1].is_empty() => Err(Told::NoReport),
+            _ => Err(Told::Incomplete),
+        };
+        (cells[0], weather)
+    });
+    hours.collect()
+}
+
+/// `of` for every one, in their order, on eight threads.
+pub fn each<S: Sync, T: Send>(all: &[S], of: impl Fn(&S) -> T + Sync) -> Vec<T> {
+    let of = &of;
+    std::thread::scope(|scope| {
+        let parts = all.chunks(all.len().div_ceil(8).max(1));
+        let parts: Vec<_> = parts
+            .map(|part| scope.spawn(move || part.iter().map(of).collect::<Vec<_>>()))
+            .collect();
+        let parts = parts.into_iter().flat_map(|part| part.join().unwrap());
+        parts.collect()
+    })
+}
+
+fn main() {
+    let cells = std::env::args().nth(1);
+    let cells = cells.map_or(CELLS, |cells| cells.parse().expect("a number of cells"));
+    let usual = Usual::new(&site::basis());
+    let hours = year();
+    for (name, value) in [
+        ("steam_pressure", usual.before.pascal),
+        ("steam_enthalpy", usual.before.j_kg),
+        ("steam_flow", usual.kg_s),
+        ("other_heats", usual.others_heat_w()),
+        ("other_power", usual.others_w),
+        ("cells", cells),
+        ("hardest_heat", HARDEST_W),
+    ] {
+        println!("# {name}\t{value:?}");
+    }
+    println!(
+        "hour\tkind\tcold_water\tsteam_temperature\tsteam_pressure\tlast_part\tinto_water\tcooling_water\ttwo_pumps\tfans\tleft\twet_bulb\tcondenser_gap\ttower_gap\tlast_part_at_wet_bulb\tcold_water_at_full_speed\tleft_at_full_speed"
+    );
+    let rows = each(&hours, |(hour, weather)| {
+        let told = match weather {
+            Err(told) => told.clone(),
+            Ok(weather) => usual
+                .hour(*weather, cells)
+                .unwrap_or_else(|error| Told::Refused(format!("{error:?}"))),
+        };
+        let kind = match &told {
+            Told::Answered(answer) if answer.fans_w.is_some() => "answered",
+            Told::Answered(_) => "fans unsaid",
+            Told::Refused(reason) => reason,
+            Told::Incomplete => "incomplete report",
+            Told::NoReport => "no report",
+        };
+        let (Some(answer), Ok(weather)) = (told.answer(), weather) else {
+            return format!("{hour}\t{kind}{}", "\t".repeat(15));
+        };
+        let shell = &answer.shell;
+        let bulb_k = answer.tower.map(|air| air.wet_bulb_k);
+        let allowed_k = bulb_k.map_or(tower_k()[0], |kelvin| kelvin.max(tower_k()[0]));
+        let allowed = usual.behind(allowed_k).expect("a condenser").0;
+        // With warm water the fans run at full speed anyway.
+        let fast = if shell.cold_k > tower_k()[0] {
+            Some(*answer)
+        } else {
+            usual.never_slower(*weather, cells).expect("full speed")
+        };
+        let numbers = [
+            Some(shell.cold_k),
+            Some(shell.leaves.steam_k),
+            Some(shell.fall.behind.pascal),
+            Some(shell.fall.watt),
+            Some(shell.leaves.heat_w),
+            Some(answer.water_kg_s),
+            Some(answer.pumps_w),
+            answer.fans_w,
+            usual.left_w(answer),
+            bulb_k,
+            Some(usual.gap(shell).expect("the books")),
+            answer.tower.map(|air| air.gap),
+            Some(allowed.fall.watt),
+            fast.map(|fast| fast.shell.cold_k),
+            fast.and_then(|fast| usual.left_w(&fast)),
+        ];
+        let numbers =
+            numbers.map(|value| value.map_or(String::new(), |value| format!("{value:?}")));
+        format!("{hour}\t{kind}\t{}", numbers.join("\t"))
+    });
+    for row in rows {
+        println!("{row}");
+    }
+}

@@ -561,7 +561,13 @@ fn what_the_power_is_worth() {
     let mut reboilers = Vec::new();
     let usual = asked(own, &mut reboilers);
     let again = mains(&usual, FULL_KG_S).unwrap();
-    assert_eq!(&again, &own.steam.mains);
+    // Only behind the last part stands another pressure than the design's: that of the condenser (`tests/condensing.rs`).
+    let ours = &own.steam.mains;
+    assert_eq!(
+        (&again.steam, &again.reboilers),
+        (&ours.steam, &ours.reboilers)
+    );
+    assert_eq!(again.parts[..2], ours.parts[..2]);
     let larger = mains(&usual, FULL_KG_S.map(|full| 1.25 * full)).unwrap();
     println!(
         "told with every part a quarter larger: {:.2} MW",

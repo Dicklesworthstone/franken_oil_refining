@@ -24,10 +24,11 @@
 //!   low one, and a reboiler from the lowest one that is warm enough: `forl_flowsheet::steam_turbine`. Three feeds are hotter than their main.
 //!   What that takes is told, and no fire pays for it.
 
+use super::condensing::{self, Condensed};
 use super::naphtha_treater::{self, Treated};
 use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
 use super::refinery::{self, ExampleError, Kernels, id, joints, port, settle};
-use super::{Basis, WATER_KG, Whole, ZERO_K, coked, gravity, tonnes};
+use super::{Basis, WATER_KG, Whole, ZERO_K, coked, gravity, pumps, tonnes};
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::cracker::heat::GRAVITY as OIL_GRAVITY;
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
@@ -175,7 +176,10 @@ pub struct Steam {
     /// What the condensers of the dehexanizer, the stabilizer and the splitter take away, J.
     pub condensers: [f64; 3],
     /// The mains and the turbine, in kg/s and W. Its reboilers have the order of `condensed`.
+    /// Its last part runs against the pressure of `shell`.
     pub mains: Mains,
+    /// The condenser behind the turbine, with water as the tower's fans hold it.
+    pub shell: Condensed,
 }
 
 impl Steam {
@@ -583,7 +587,12 @@ fn steam(
         reboilers: &ask,
         warmer_k,
     };
-    let mains = mains(&asked, FULL_KG_S)?;
+    let mut mains = mains(&asked, FULL_KG_S)?;
+    // The mains take the condenser's design pressure for granted. What it really is follows from its steam and its water.
+    let last = &mains.parts[2];
+    let kg_s = last.through_kg_s + last.around_kg_s;
+    let shell = condensing::run(&mains.parts[1].behind, kg_s, pumps::tower_k()[0])?;
+    mains.parts[2] = shell.fall;
     let taken = reboilers.into_iter().zip(&mains.reboilers);
     let condensed = taken.map(|((name, joule, kelvin), one)| (name, joule, kelvin, one.1 * HOUR_S));
     let condensed = condensed.collect();
@@ -604,6 +613,7 @@ fn steam(
         condensed,
         condensers,
         mains,
+        shell,
     })
 }
 

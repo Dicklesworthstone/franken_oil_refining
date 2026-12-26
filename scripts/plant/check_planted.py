@@ -24,7 +24,7 @@ SCRIPTS, TABLES = "scripts/plant", "tests/fixtures/plant"
 KEEPS_NONE = {"staged"}
 # Tables that a script keeps under a name that is not its own.
 ELSEWHERE = {"reformer_drum": ["reformer_drum.tsv"], "cooling": ["cooling_fans_foretold.tsv"], "draught": ["draught_foretold.tsv"],
-             "turbine_seasons": ["turbine_seasons_forecast.tsv", "turbine_seasons_hours.tsv"]}
+             "turbine_seasons": ["turbine_seasons_forecast.tsv", "turbine_seasons_hours.tsv"], "condenser_qinshan": ["condensing_forecast.tsv"]}
 NUMBER = re.compile(r"[-+]?\d+(\.\d+)?([eE][-+]?\d+)?")
 
 

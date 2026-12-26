@@ -59,6 +59,8 @@ gas plant:
 - turbine:   what no unit takes from a main goes on through the next part of the turbine or around it, and the last part gets what is left over. The steam
              behind a part holds what it held before, less the part's power. No part gives more than steam gives without friction, none gets more
              than it can swallow, and only what is too much goes around
+- condenser: all the steam behind the turbine condenses, its heat is what the tower's water takes there, that water is its share of the tower's, and
+             surface, coefficient and temperatures pass that heat to 3 in 10,000
 - machines:  the power of each step of a machine is the heat that its gas gains, and is never below what the pressures ask for without losses. Each step
              takes up the gas where the one before it left it, and all steps add up to what the turbine gives away
 - pumps:     each pump lifts all of the stream that the header names. Its shaft gives volume times rise in pressure over its efficiency, the wires give
@@ -94,7 +96,7 @@ import re
 import sys
 
 COLUMNS = ["time_s", "object", "quantity", "value", "unit", "level", "source"]
-UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m", "J/kg", "1/s"}
+UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m", "J/kg", "1/s", "W/(m2 K)"}
 GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # Only the oils of a crude hold these.
 METALS = {"Ni": 58.693, "V": 50.942}
@@ -801,9 +803,28 @@ def shed(gap, state, step):
     return whole / warm
 
 
+def condensed(gap, state, step):
+    """The condenser behind the turbine in one hour: all the steam that is left, its heat in the water, and tubes that pass that heat."""
+    own = {quantity: value for (name, quantity), value in state.items() if name == "TURBINE/condenser"}
+    water = {quantity: value for (name, quantity), value in state.items() if name == "TURBINE/condenser-water"}
+    heat, steam, cold, warm = own["heat_into_water"], own["temperature"], water["temperature_before"], water["temperature_warmed"]
+    gap("condenser", own["condensate"] * step / state["STEAM", "left_over"] - 1, "steam")
+    gap("condenser", heat / state["COOLING/TURBINE", "cooled"] - 1, "heat for the tower")
+    gap("condenser", water["mass_flow"] / state["PUMPS/cooling-water", "mass_flow"] - heat / state["COOLING", "cooled"], "its share of the tower's water")
+    gap("condenser", own["tubes_a_pass"] * own["passes"] * math.pi * own["tube_outer_diameter"] * own["tube_length"] / own["surface"] - 1, "surface")
+    if not cold < warm < steam:
+        gap("condenser", 1.0, "water warmer than the steam")
+        return
+    # The coefficient is the mean of the pieces that the tubes are cut into. That is not quite the one that belongs to the logarithmic mean difference.
+    means = (warm - cold) / math.log((steam - cold) / (steam - warm))
+    apart = abs(own["coefficient"] * own["surface"] * means / heat - 1)
+    gap("condenser", 0.0 if apart <= 3e-4 else apart, "what the tubes pass")
+    gap("condenser", own["tube_inner_diameter"] / own["tube_outer_diameter"] if own["tube_inner_diameter"] >= own["tube_outer_diameter"] else 0.0, "wall")
+
+
 def own_gas(header, table, step):
     """The refinery's own gas from the wash to the chimneys, the steam that it raises, what that steam's turbine drives, and who takes the heat."""
-    gaps, sulfide, warming = Gaps("burnt", "steam", "turbine", "machines", "pumps", "cooling"), [], []
+    gaps, sulfide, warming = Gaps("burnt", "steam", "turbine", "condenser", "machines", "pumps", "cooling"), [], []
     pushes = collections.defaultdict(list)
     for machine, stream in header["pushes"]:
         pushes[machine].append(stream)
@@ -880,6 +901,7 @@ def own_gas(header, table, step):
             power += part["power"]
         gap("turbine", flow / state["STEAM", "left_over"] - 1, "the condenser", "steam")
         gap("turbine", power / state["TURBINE", "power"] - 1, "all parts", "power")
+        condensed(gap, state, step)
 
         needed = 0.0
         for machine, streams in pushes.items():
@@ -1086,6 +1108,7 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "law": ("FUELGAS.0", "amount.H2S", 3, lambda x: str(float(x) * 20)),
     "steam": ("STEAM/to.SPLITTER-reboiler", "steam", 3, lambda x: str(float(x) * 1.0001)),
     "turbine": ("TURBINE/part.2", "power", 3, lambda x: str(float(x) * 1.0001)),
+    "condenser": ("TURBINE/condenser", "coefficient", 3, lambda x: str(float(x) * 1.001)),
     "machines": ("MACHINES/rich-gas.2", "power", 3, lambda x: str(float(x) * 1.0001)),
     "pumps": ("PUMPS/diesels", "shaft_power", 3, lambda x: str(float(x) * 1.0001)),
     "cooling": ("COOLING/evaporated", "mass_flow", 3, lambda x: str(float(x) * 1.0001)),

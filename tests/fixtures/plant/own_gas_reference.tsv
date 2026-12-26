@@ -1219,13 +1219,3 @@ found	TURBINE/part.2	steam_around	0
 found	TURBINE/part.2	greatest_steam	40.839945
 found	TURBINE/part.2	power	7932866.373
 found	TURBINE/part.2	ideal_power	9854694.842
-found	TURBINE/condenser	pressure	5000
-found	TURBINE/condenser	temperature	306.0254895
-found	TURBINE/condenser	dryness	0.8713997414
-found	TURBINE/condenser	specific_enthalpy	2249149.584
-found	TURBINE/part.3	steam	69420.67827
-found	TURBINE/part.3	steam_around	0
-found	TURBINE/part.3	greatest_steam	20.625008
-found	TURBINE/part.3	power	9836781.599
-found	TURBINE/part.3	ideal_power	12682880.74
-found	TURBINE	power	27523500.33

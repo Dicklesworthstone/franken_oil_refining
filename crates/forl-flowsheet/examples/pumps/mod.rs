@@ -28,7 +28,9 @@ use forl_flowsheet::network::petroleum::WATER_KG_M3;
 use forl_flowsheet::network::tube::LiquidWater;
 use forl_flowsheet::network::water::Saturation;
 use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_PA};
-use forl_flowsheet::pumps::{Driven, GRAVITY, INDEX_40, Lift, PumpError};
+use forl_flowsheet::pumps::{Driven, GRAVITY, PumpError};
+pub use forl_flowsheet::pumps::{INDEX_40, Lift};
+use forl_flowsheet::steam_turbine::Fall;
 use forl_unitops::crude::cuts::hot_density;
 
 /// numbers: exact
@@ -88,26 +90,29 @@ impl Lifted {
 
 /// The heat that cooling water takes away, W: of the steam behind the turbine, and of the coolers behind the machines for gas.
 pub fn cooled_w(own: &OwnGas, pushed: &[Pushed]) -> Result<[f64; 2], GasError> {
-    let last = &own.steam.mains.parts[2];
-    let steam = last.through_kg_s + last.around_kg_s;
-    let water = Boiling::under(last.behind.pascal)?.liquid;
     // The blower for air has no cooler.
     let coolers = pushed.iter().filter(|one| one.name != "air-blower");
     Ok([
-        steam * (last.behind.j_kg - water.j_kg),
+        condensed_w(&own.steam.mains.parts[2])?,
         coolers.map(Pushed::cooled_w).sum(),
     ])
 }
 
-/// The cooling water that takes this heat, and its density as it comes: kg/s and kg/m³.
-fn cooling_water(watt: f64) -> Result<[f64; 2], GasError> {
-    let [cold_k, hot_k] = tower_k();
-    let [colder, hotter] = [Boiling::at(cold_k)?.liquid, Boiling::at(hot_k)?.liquid];
-    Ok([watt / (hotter.j_kg - colder.j_kg), colder.kg_m3])
+/// What the steam behind the turbine's last part gives to the water of its condenser, W.
+pub fn condensed_w(last: &Fall) -> Result<f64, GasError> {
+    let water_j_kg = condensate_j_kg(last.behind.pascal)?;
+    Ok((last.through_kg_s + last.around_kg_s) * (last.behind.j_kg - water_j_kg))
 }
 
+/// What a kilogram keeps that has condensed under this pressure, J.
+pub fn condensate_j_kg(pascal: f64) -> Result<f64, GasError> {
+    Ok(Boiling::under(pascal)?.liquid.j_kg)
+}
+
+/// The cooling water that takes this heat, kg/s.
 pub fn water_kg_s(watt: f64) -> Result<f64, GasError> {
-    Ok(cooling_water(watt)?[0])
+    let [colder, hotter] = tower_k().map(|kelvin| Boiling::at(kelvin).map(|at| at.liquid.j_kg));
+    Ok(watt / (hotter? - colder?))
 }
 
 /// How cold the water comes and how hot it leaves, K, at the cooling tower whose temperatures FORL copies.
@@ -116,6 +121,40 @@ pub fn tower_k() -> [f64; 2] {
 }
 
 type Asked = (&'static str, Lift, [usize; 2]);
+
+/// The two pumps whose work hangs on the condenser behind the turbine: for its condensate, and for all cooling water, which comes at `cold_k`.
+pub fn behind_the_condenser(
+    last: &Fall,
+    cooled_w: f64,
+    cold_k: f64,
+) -> Result<[Asked; 2], GasError> {
+    let tank = Boiling::at(FEED_WATER_K)?;
+    let condensate = Boiling::under(last.behind.pascal)?;
+    let cold = Boiling::at(cold_k)?.liquid.kg_m3;
+    let head = plant("pumps/netl-b1a", "circulating_head");
+    let one = |name, kg_s, kg_m3, pascal| {
+        let lift = Lift {
+            kg_s,
+            kg_m3,
+            pascal,
+        };
+        (name, lift, [0, 0])
+    };
+    Ok([
+        one(
+            "condensate",
+            last.through_kg_s + last.around_kg_s,
+            condensate.liquid.kg_m3,
+            [condensate.pascal, tank.pascal],
+        ),
+        one(
+            "cooling-water",
+            water_kg_s(cooled_w)?,
+            cold,
+            [ATMOSPHERE, ATMOSPHERE + head * cold * GRAVITY],
+        ),
+    ])
+}
 
 fn asked(
     basis: &Basis,
@@ -150,12 +189,7 @@ fn asked(
     let treated = &own.naphtha.run.output.outlets[0];
 
     let sum = |of: &[(&str, f64)]| of.iter().map(|one| one.1).sum::<f64>() / HOUR_S;
-    let mains = &own.steam.mains;
-    let last = &mains.parts[2];
     let tank = Boiling::at(FEED_WATER_K)?;
-    let condensate = Boiling::under(last.behind.pascal)?;
-    let [cooling, cold] = cooling_water(cooled_w)?;
-    let head = plant("pumps/netl-b1a", "circulating_head");
     let amine = Boiling::at(joints::LEAN_K)?.liquid.kg_m3;
 
     let one = |name, kg_s, kg_m3, before: f64, to: f64, passes| {
@@ -179,7 +213,7 @@ fn asked(
         whole.rest.outlet("REGENERATOR", 0),
         &own.washed.units[&id("GASREGENERATOR")].outlets[0],
     ];
-    Ok(vec![
+    let mut pumps = vec![
         // Its rise is the printed one of the whole way to the tower.
         one(
             "crude",
@@ -263,23 +297,10 @@ fn asked(
             STEAM_PA,
             [0, 0],
         ),
-        one(
-            "condensate",
-            last.through_kg_s + last.around_kg_s,
-            condensate.liquid.kg_m3,
-            condensate.pascal,
-            tank.pascal,
-            [0, 0],
-        ),
-        one(
-            "cooling-water",
-            cooling,
-            cold,
-            ATMOSPHERE,
-            ATMOSPHERE + head * cold * GRAVITY,
-            [0, 0],
-        ),
-    ])
+    ];
+    let last = &own.steam.mains.parts[2];
+    pumps.extend(behind_the_condenser(last, cooled_w, tower_k()[0])?);
+    Ok(pumps)
 }
 
 /// The liquid on a stage of a tower: kg/m³ as hot as it is there, and its pressure.

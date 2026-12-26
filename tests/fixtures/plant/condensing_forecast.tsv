@@ -1,0 +1,174 @@
+place	quantity	value	unit
+design	heat_over_flow	1.0024624767194006	1
+first	heat_over_flow	1.0088628482788091	1
+second	heat_over_flow	1.0029617081000193	1
+design	steam_temperature	305.66519139877056	K
+design	area	54709.908813658236	m2
+design	tubes_a_pass	40204.787302802695	1
+design	coefficient_-15_in_100	0.3920035968280399	kPa
+design	coefficient_+15_in_100	-0.26595023467628925	kPa
+design	by_the_papers_equations	2880.7142072940287	W/(m2 K)
+design	equations_over_design	1.00024798864376	1
+design	factor_laboratory	0.7254460767521469	1
+design	factor_that_is_right_there	0.46258250796062167	1
+design/forl	coefficient	2973.5765719488436	W/(m2 K)
+design/forl	steam_temperature	305.4244851807866	K
+design/forl	pressure	4.833940483890253	kPa
+first/forl	coefficient	2986.4265432450957	W/(m2 K)
+first/forl	steam_temperature	305.2583620303804	K
+first/forl	pressure	4.788801674872538	kPa
+second/forl	coefficient	2865.700507248134	W/(m2 K)
+second/forl	steam_temperature	301.79632212771367	K
+second/forl	pressure	3.9278251347516484	kPa
+design/copy	coefficient	2880.0	W/(m2 K)
+design/copy	steam_temperature	305.6651913987705	K
+design/copy	pressure	4.899999999999989	kPa
+first/copy	coefficient	2880.0	W/(m2 K)
+first/copy	steam_temperature	305.5355368375329	K
+first/copy	pressure	4.8643208666447375	kPa
+second/copy	coefficient	2880.0	W/(m2 K)
+second/copy	steam_temperature	301.75759265924313	K
+second/copy	pressure	3.9190114117049757	kPa
+design/informed	coefficient	2880.0	W/(m2 K)
+design/informed	steam_temperature	305.6651913987705	K
+design/informed	pressure	4.899999999999989	kPa
+first/informed	coefficient	2916.373355600447	W/(m2 K)
+first/informed	steam_temperature	305.43832932565886	K
+first/informed	pressure	4.837718815740999	kPa
+second/informed	coefficient	2733.6619250967824	W/(m2 K)
+second/informed	steam_temperature	302.17480375038843	K
+second/informed	pressure	4.014868699389938	kPa
+design/laboratory	coefficient	3817.686876599625	W/(m2 K)
+design/laboratory	steam_temperature	303.8365435270802	K
+design/laboratory	pressure	4.417198607047996	kPa
+first/laboratory	coefficient	3843.7140486457884	W/(m2 K)
+first/laboratory	steam_temperature	303.63400540119665	K
+first/laboratory	pressure	4.366358306158347	kPa
+second/laboratory	coefficient	3678.435065309351	W/(m2 K)
+second/laboratory	steam_temperature	300.11469513553925	K
+second/laboratory	pressure	3.5606343799891844	kPa
+design/metal_16	coefficient	2886.447830600696	W/(m2 K)
+design/metal_16	steam_temperature	305.6480568327522	K
+design/metal_16	pressure	4.895271820317621	kPa
+first/metal_16	coefficient	2898.718079299508	W/(m2 K)
+first/metal_16	steam_temperature	305.4851818043719	K
+first/metal_16	pressure	4.8505247763402926	kPa
+second/metal_16	coefficient	2785.1243042574715	W/(m2 K)
+second/metal_16	steam_temperature	302.0226592097641	K
+second/metal_16	pressure	3.979678737542165	kPa
+design/right_at_design	coefficient	2880.0000000000427	W/(m2 K)
+design/right_at_design	steam_temperature	305.66519139877045	K
+design/right_at_design	pressure	4.899999999999963	kPa
+first/right_at_design	coefficient	2891.6832349629008	W/(m2 K)
+first/right_at_design	steam_temperature	305.5040237580027	K
+first/right_at_design	pressure	4.8556830452843975	kPa
+second/right_at_design	coefficient	2775.6947247924136	W/(m2 K)
+second/right_at_design	steam_temperature	302.05008001849376	K
+second/right_at_design	pressure	3.9860010820392753	kPa
+unit8	passes	2.0	1
+unit8	outer_diameter	0.03213236552103564	m
+unit8	tubes_a_pass	15439.582499467451	1
+unit8/1	coefficient	3121.9432641918966	W/(m2 K)
+unit8/1	steam_temperature	313.903752763959	K
+unit8/1	above_the_leaving_water	2.6337527639590235	K
+unit8/2	coefficient	3085.586365256436	W/(m2 K)
+unit8/2	steam_temperature	315.3088003761038	K
+unit8/2	above_the_leaving_water	3.0088003761038635	K
+unit8/3	coefficient	3104.812720511247	W/(m2 K)
+unit8/3	steam_temperature	314.4979549873904	K
+unit8/3	above_the_leaving_water	2.797954987390426	K
+unit8/4	coefficient	3133.0737631096767	W/(m2 K)
+unit8/4	steam_temperature	313.93454019305165	K
+unit8/4	above_the_leaving_water	2.574540193051689	K
+unit8/5	coefficient	3093.0460968055686	W/(m2 K)
+unit8/5	steam_temperature	315.3457316523569	K
+unit8/5	above_the_leaving_water	2.965731652356908	K
+unit8/6	coefficient	3085.4523808494846	W/(m2 K)
+unit8/6	steam_temperature	315.84180975806015	K
+unit8/6	above_the_leaving_water	3.0718097580601693	K
+unit8/7	coefficient	3095.9693755847707	W/(m2 K)
+unit8/7	steam_temperature	315.8332436203841	K
+unit8/7	above_the_leaving_water	3.0032436203841257	K
+unit8/8	coefficient	3206.2439301541663	W/(m2 K)
+unit8/8	steam_temperature	314.6140534430585	K
+unit8/8	above_the_leaving_water	2.9340534430585308	K
+unit8/9	coefficient	3065.670329115962	W/(m2 K)
+unit8/9	steam_temperature	314.57230016793164	K
+unit8/9	above_the_leaving_water	2.462300167931687	K
+unit8/10	coefficient	3133.2771283111138	W/(m2 K)
+unit8/10	steam_temperature	314.47265920384336	K
+unit8/10	above_the_leaving_water	2.8126592038433955	K
+unit8/11	coefficient	3273.530076809977	W/(m2 K)
+unit8/11	steam_temperature	313.9369491957273	K
+unit8/11	above_the_leaving_water	2.7969491957273362	K
+unit8/12	coefficient	3042.5586396460776	W/(m2 K)
+unit8/12	steam_temperature	314.4921078580683	K
+unit8/12	above_the_leaving_water	2.132107858068366	K
+unit8/13	coefficient	3143.700161892361	W/(m2 K)
+unit8/13	steam_temperature	314.99793234422236	K
+unit8/13	above_the_leaving_water	2.667932344222379	K
+unit8/14	coefficient	3155.859040391863	W/(m2 K)
+unit8/14	steam_temperature	313.69756842693465	K
+unit8/14	above_the_leaving_water	2.7175684269346903	K
+unit8/15	coefficient	3033.7008129834608	W/(m2 K)
+unit8/15	steam_temperature	314.13574820744043	K
+unit8/15	above_the_leaving_water	2.4757482074404606	K
+unit8/16	coefficient	3102.221779575873	W/(m2 K)
+unit8/16	steam_temperature	313.57860629175116	K
+unit8/16	above_the_leaving_water	2.6086062917511867	K
+unit8/17	coefficient	3103.707559992573	W/(m2 K)
+unit8/17	steam_temperature	314.02299217173044	K
+unit8/17	above_the_leaving_water	2.902992171730432	K
+unit8/18	coefficient	3193.967692894883	W/(m2 K)
+unit8/18	steam_temperature	312.87319163598914	K
+unit8/18	above_the_leaving_water	2.743191635989149	K
+unit8/19	coefficient	3331.6019398065832	W/(m2 K)
+unit8/19	steam_temperature	312.1510740482584	K
+unit8/19	above_the_leaving_water	3.021074048258413	K
+unit8/20	coefficient	2956.8736246970543	W/(m2 K)
+unit8/20	steam_temperature	313.85855310520026	K
+unit8/20	above_the_leaving_water	2.258553105200292	K
+unit8/21	coefficient	3203.3982911549465	W/(m2 K)
+unit8/21	steam_temperature	311.0701961612401	K
+unit8/21	above_the_leaving_water	2.0501961612401374	K
+unit8/22	coefficient	3262.9004681827196	W/(m2 K)
+unit8/22	steam_temperature	313.13904844929607	K
+unit8/22	above_the_leaving_water	3.169048449296099	K
+unit8/23	coefficient	3065.2198873015864	W/(m2 K)
+unit8/23	steam_temperature	311.8964250321969	K
+unit8/23	above_the_leaving_water	1.926425032196903	K
+unit8/24	coefficient	3273.195828256253	W/(m2 K)
+unit8/24	steam_temperature	311.9207906346581	K
+unit8/24	above_the_leaving_water	2.650790634658108	K
+unit8/25	coefficient	3343.0430809754507	W/(m2 K)
+unit8/25	steam_temperature	311.1711371107397	K
+unit8/25	above_the_leaving_water	2.44113711073976	K
+unit8/26	coefficient	3256.0901467833496	W/(m2 K)
+unit8/26	steam_temperature	311.543217104474	K
+unit8/26	above_the_leaving_water	2.393217104474047	K
+unit8/27	coefficient	2997.0176454343755	W/(m2 K)
+unit8/27	steam_temperature	312.48576071639224	K
+unit8/27	above_the_leaving_water	1.9857607163922353	K
+unit8/28	coefficient	2830.8685617226815	W/(m2 K)
+unit8/28	steam_temperature	312.8190470692752	K
+unit8/28	above_the_leaving_water	1.6390470692752501	K
+first/digits	coefficient_at_least	2780.1	W/(m2 K)
+first/digits	coefficient_at_most	2870.0	W/(m2 K)
+first/digits	pressure_at_least	4.87178559521684	kPa
+first/digits	pressure_at_most	4.941992857400413	kPa
+first/digits	forl_too_high_at_least	4.05667398066536	%
+first/digits	forl_too_high_at_most	7.421551140070348	%
+first/digits	copy_too_high_at_least	0.34843205574912606	%
+first/digits	copy_too_high_at_most	3.5933959210100452	%
+first/digits	informed_too_high_at_least	1.6157963623849136	%
+first/digits	informed_too_high_at_most	4.901742944514487	%
+second/digits	coefficient_at_least	1880.1	W/(m2 K)
+second/digits	coefficient_at_most	2689.9	W/(m2 K)
+second/digits	pressure_at_least	4.046164778970315	kPa
+second/digits	pressure_at_most	4.997490488177828	kPa
+second/digits	forl_too_high_at_least	6.535577800220582	%
+second/digits	forl_too_high_at_most	52.42277045094059	%
+second/digits	copy_too_high_at_least	7.067177218483955	%
+second/digits	copy_too_high_at_most	53.18334131163236	%
+second/digits	informed_too_high_at_least	1.6268978436663861	%
+second/digits	informed_too_high_at_most	45.39981517455362	%

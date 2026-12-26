@@ -28,9 +28,9 @@ use forl_flowsheet::network::water::Saturation;
 use std::sync::LazyLock;
 
 /// Pilot towers side by side: the least that are enough in every hour of the day.
-pub const CELLS: f64 = 3235.0;
+pub const CELLS: f64 = 3234.0;
 /// What the water takes in the hour that needs them all, W.
-pub const HARDEST_W: f64 = 380.44e6;
+pub const HARDEST_W: f64 = 380.34e6;
 
 /// Who gives heat to the water. `oils` are both towers with the first drum, the coker and the cracker.
 pub const TAKEN: [&str; 14] = [
@@ -203,25 +203,63 @@ pub fn run(
     in_air(heats_w, weather(hour), CELLS)
 }
 
-/// So many cells for these heats in this air.
-pub fn in_air(heats_w: [f64; 14], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
+fn air(weather: Weather) -> Result<MoistAir, GasError> {
     static GAS: LazyLock<GasData> = LazyLock::new(|| GasData::gri30().unwrap());
-    let water_kg_s = pumps::water_kg_s(heats_w.iter().sum())?;
-    let [cold_k, warm_k] = pumps::tower_k();
+    MoistAir::new(&GAS, weather.pascal)
+}
+
+/// How far one cell's heat is from closed, as a share of what its water brings: that goes to the air, and stays in the water that comes out.
+pub fn gap(
+    weather: Weather,
+    water_kg_s: f64,
+    warm_k: f64,
+    leaves: &TowerOutlet,
+) -> Result<f64, GasError> {
+    let air = air(weather)?;
+    let brings_w = water_kg_s * air.liquid(warm_k)?;
+    let keeps_w = (water_kg_s - leaves.evaporated_kg_s) * air.liquid(leaves.cold_k)?;
+    Ok((leaves.heat_w + keeps_w) / brings_w - 1.0)
+}
+
+/// One of so many cells, with all the air that its fan can move, and what comes to it.
+fn cell(
+    water_kg_s: f64,
+    weather: Weather,
+    cells: f64,
+) -> Result<(CoolingTower, TowerInlet), Uncooled> {
     let tower = CoolingTower {
-        air: MoistAir::new(&GAS, weather.pascal)?,
+        air: air(weather)?,
         fill: ALMERIA,
     };
     let steam = |kelvin| Saturation::at_temperature(kelvin).map(|line| line.pressure_pa);
-    let relative_humidity = steam(weather.dew_k)? / steam(weather.kelvin)?;
     let inlet = TowerInlet {
-        warm_k,
+        warm_k: pumps::tower_k()[1],
         water_kg_s: water_kg_s / cells,
         air_k: weather.kelvin,
-        relative_humidity,
+        relative_humidity: steam(weather.dew_k)? / steam(weather.kelvin)?,
         dry_air_kg_s: full_air()[0],
     };
-    let (dry_air_kg_s, cell) = tower.cool_to(&inlet, cold_k)?;
+    Ok((tower, inlet))
+}
+
+/// All fans at full speed: how warm the water comes to the tower, K, and what leaves one cell. Every kilogram brings the same heat as between 16 and 27 °C.
+pub fn at_full_speed(
+    heat_w: f64,
+    weather: Weather,
+    cells: f64,
+) -> Result<(f64, TowerOutlet), Uncooled> {
+    let (tower, inlet) = cell(pumps::water_kg_s(heat_w)?, weather, cells)?;
+    let [cold_k, warm_k] = pumps::tower_k();
+    let joules = tower.air.liquid(warm_k)? - tower.air.liquid(cold_k)?;
+    Ok(tower.in_circuit(&inlet, joules)?)
+}
+
+/// So many cells for these heats in this air.
+pub fn in_air(heats_w: [f64; 14], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
+    let water_kg_s = pumps::water_kg_s(heats_w.iter().sum())?;
+    let (tower, inlet) = cell(water_kg_s, weather, cells)?;
+    let relative_humidity = inlet.relative_humidity;
+    let (dry_air_kg_s, cell) = tower.cool_to(&inlet, pumps::tower_k()[0])?;
     let speed = speed(dry_air_kg_s).min(1.0);
     let taranto = |quantity: &str| plant("cooling-water/taranto-new-unit", quantity);
     let evaporated_kg_s = cells * cell.evaporated_kg_s;

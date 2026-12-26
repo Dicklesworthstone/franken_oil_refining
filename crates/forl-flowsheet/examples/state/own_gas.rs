@@ -11,25 +11,30 @@
 //! - **`superheat`** is what steam takes from its main's temperature to the one at which its unit is fed. No fire gives it.
 //! - **`TURBINE/part.1`** stands between the high main and the middle one, `.2` between that and the low one, `.3` before the condenser. `steam` goes through
 //!   and gives `power`, `steam_around` goes through a valve beside it, because no more than `greatest_steam` fits. `ideal_power` is what `steam` would give without friction.
+//! - **`TURBINE/condenser`** has the pressure at which its tubes take what the steam brings. `TURBINE/condenser-water` is its share of the cooling water,
+//!   and `speed` is that in the tubes.
 //! - **`CRACKER/heater`** warms the gas oils from where the preheat train leaves them. `CRACKER/preheater` counts from 38 °C, as the books do.
 
 use super::rows::{Circuit, JOINTS, Origin, Phases, Rows, feed_name};
+use super::site::condensing::{self, Condensed};
 use super::site::own_gas::{self, FIRES, GASES, LINKS, OwnGas, PRODUCTS};
 use super::site::{Whole, refinery};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::hydrogen_plant::STACK_PA;
 use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_K, STEAM_PA};
-use forl_flowsheet::steam_turbine::Fall;
+use forl_flowsheet::steam_turbine::{BEHIND_PA, Fall};
 use refinery::{amine_system, id};
 
 const OWN: Origin<'static> = (Some(1), "model:forl_flowsheet::own_gas");
 const FIRED: &str = "model:forl_flowsheet::own_gas";
 const TURNED: Origin<'static> = (Some(1), "model:forl_flowsheet::steam_turbine");
-const TARANTO: [Origin<'static>; 3] = [
+const BEHIND: [Origin<'static>; 3] = [
     (None, "figure:steam/taranto/middle_pressure"),
     (None, "figure:steam/taranto/low_pressure"),
-    (None, "figure:turbine/taranto-tap/condenser_pressure"),
+    CONDENSED,
 ];
+/// No better than the steam that the turbine gives it.
+pub const CONDENSED: Origin<'static> = (Some(1), "model:forl_flowsheet::condenser");
 const WASHED: [Origin<'static>; 2] = [
     (Some(1), "model:forl_unitops::amine::contactor"),
     (Some(1), "model:forl_unitops::amine::stripper"),
@@ -182,7 +187,7 @@ fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
     let mains = &own.steam.mains;
     let pressure = |main: usize| match main {
         0 => (STEAM_PA, TRECATE[0]),
-        _ => (mains.steam[main].pascal, TARANTO[main - 1]),
+        _ => (mains.steam[main].pascal, BEHIND[main - 1]),
     };
     for one in &own.steam.fed {
         let place = format!("STEAM/to.{}", one.unit);
@@ -204,7 +209,7 @@ fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
     let high = mains.steam[0].j_kg;
     rows.row("STEAM", "specific_enthalpy", high, "J/kg", OWN);
     let places = ["STEAM/middle", "STEAM/low", "TURBINE/condenser"];
-    for ((place, part), printed) in places.into_iter().zip(&mains.parts).zip(TARANTO) {
+    for ((place, part), printed) in places.into_iter().zip(&mains.parts).zip(BEHIND) {
         let behind = &part.behind;
         rows.row(place, "pressure", behind.pascal, "Pa", printed);
         rows.row(place, "temperature", behind.kelvin, "K", TURNED);
@@ -212,6 +217,31 @@ fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
         rows.row(place, "specific_enthalpy", behind.j_kg, "J/kg", TURNED);
     }
     turbine(rows, &mains.parts);
+    condenser(rows, &own.steam.shell);
+}
+
+fn condenser(rows: &mut Rows<'_>, shell: &Condensed) {
+    let built = condensing::condenser(condensing::TUBES);
+    let condensate = shell.fall.through_kg_s + shell.fall.around_kg_s;
+    let (steam, water) = ("TURBINE/condenser", "TURBINE/condenser-water");
+    for (place, quantity, value, unit) in [
+        (steam, "tubes_a_pass", f64::from(built.tubes_a_pass), "1"),
+        (steam, "passes", f64::from(built.passes), "1"),
+        (steam, "tube_length", built.length_m, "m"),
+        (steam, "tube_outer_diameter", built.tube.outer_m, "m"),
+        (steam, "tube_inner_diameter", built.tube.inner_m, "m"),
+        (steam, "surface", built.surface_m2(), "m2"),
+        (steam, "pressure_at_design", BEHIND_PA[2], "Pa"),
+        (steam, "coefficient", shell.leaves.w_m2_k, "W/(m2 K)"),
+        (steam, "condensate", condensate, "kg/s"),
+        (steam, "heat_into_water", shell.leaves.heat_w, "W"),
+        (water, "mass_flow", shell.water_kg_s, "kg/s"),
+        (water, "water_speed", shell.water_m_s, "m/s"),
+        (water, "temperature_before", shell.cold_k, "K"),
+        (water, "temperature_warmed", shell.leaves.warm_k, "K"),
+    ] {
+        rows.row(place, quantity, value, unit, CONDENSED);
+    }
 }
 
 fn turbine(rows: &mut Rows<'_>, parts: &[Fall]) {

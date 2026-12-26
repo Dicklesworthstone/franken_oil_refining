@@ -8,7 +8,8 @@
 `DAY` is what `crates/forl-flowsheet/examples/crude_state.rs` prints. From it come the three gases that the refinery has left (`GASPLANT.0`, `STABILIZER.2`,
 `PSA.1`), the heats of the six older fires and of the naphtha hydrotreater's two, the streams at the hydrotreater, the coker, the cracker and the hydrogen plant's furnace, and what the reboilers
 take. Everything behind that is worked out here: the amine wash, the mixed gas, the eleven fires and the boilers, the hydrotreater's exchanger, the heats of
-the three new fires, the steam, its three mains and the turbine between them (RC-33.73).
+the three new fires, the steam, its three mains and the turbine between them (RC-33.73). The turbine's last part and its condenser stand in
+`condensing_reference.py`.
 
 What differs from FORL's way:
 - The equilibrium of the amine is a quadratic equation, where FORL bisects. All equations of a column go to a root finder together, where FORL sweeps.
@@ -418,12 +419,12 @@ def steam(day, heat, boilers, reboiler):
     found |= {(f"STEAM/to.{name}", "steam"): kg for name, kg in used.items()}
     found |= {("STEAM", "pressure"): pascal, ("STEAM", "temperature"): hot, ("STEAM", "feed_water_temperature"): fed_k, ("STEAM", "left_over"): made - sum(used.values())}
     found["STEAM", "specific_enthalpy"] = level
-    for i, (place, part) in enumerate(zip(("STEAM/middle", "STEAM/low", "TURBINE/condenser"), parts), 1):
+    # The last part and its condenser are the business of condensing_reference.py.
+    for i, (place, part) in enumerate(zip(("STEAM/middle", "STEAM/low"), parts), 1):
         state = part.behind
         found |= {(place, q): v for q, v in (("pressure", state.pascal), ("temperature", state.kelvin), ("dryness", state.dry), ("specific_enthalpy", state.heat))}
         steam_kg = {"steam": part.through * 3600, "steam_around": part.around * 3600, "greatest_steam": part.full}
         found |= {(f"TURBINE/part.{i}", q): v for q, v in (steam_kg | {"power": part.watt, "ideal_power": part.ideal}).items()}
-    found["TURBINE", "power"] = sum(part.watt for part in parts)
     return found
 
 

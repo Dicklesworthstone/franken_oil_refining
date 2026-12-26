@@ -11,6 +11,7 @@
 //! - **`PUMPS power`** is the sum at the wires. `TURBINE power_after_pumps` is what the steam's turbine gives beyond it and beyond the machines for gas.
 //!   No generator's loss is counted.
 
+use super::burning::CONDENSED;
 use super::rows::{Origin, Rows};
 use super::site::pumps::{Lifted, tower_k};
 
@@ -86,14 +87,7 @@ const PUMPS: [(&str, Option<&str>, [Origin<'static>; 2]); 22] = [
         None,
         [BOILING, figure("figure:cracker/trecate/steam_pressure")],
     ),
-    (
-        "condensate",
-        None,
-        [
-            figure("figure:turbine/taranto-tap/condenser_pressure"),
-            BOILING,
-        ],
-    ),
+    ("condensate", None, [CONDENSED, BOILING]),
     ("cooling-water", None, [ATMOSPHERE, LIFTED]),
     ("tower-reflux", Some("TOWER/reflux"), [LINE, COPIED]),
     (

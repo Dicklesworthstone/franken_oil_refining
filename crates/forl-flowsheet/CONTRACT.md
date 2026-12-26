@@ -481,11 +481,28 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
 `tests/condenser.rs` holds it against 54 measured points that were foretold before they were read, where it fails, and against FrankenSim's own laws, with which it agrees. `docs/twin.md` has the results. `scripts/plant/condenser_reference.py` does the sums without FORL.
 `tests/condenser_service.rs` holds the laboratory's factor against new tubes at Humboldt Bay, where it fails, and `IN_SERVICE` against five loads of a Polish unit, where it holds narrowly. Both were foretold and stamped. `scripts/plant/condenser_service_reference.py` does those sums without FORL.
 `tests/turbine_seasons.rs` puts it behind a part of the turbine (RC-33.73) and holds both against a January and a July of a real unit. Five of six forecasts fail there. `scripts/plant/turbine_seasons_reference.py` does those sums without FORL.
+`tests/condenser_qinshan.rs` holds `IN_SERVICE` against two tests of a nuclear plant's condenser with sea water and titanium tubes, foretold and stamped (RC-33.82). The coefficient holds, the pressure misses its limit by a hair, and a guess that knows the design is better. `scripts/plant/condenser_qinshan_reference.py` does those sums without FORL.
 
-    cargo test --locked -p forl-flowsheet --test condenser --test condenser_service --test turbine_seasons -- --nocapture
+    cargo test --locked -p forl-flowsheet --test condenser --test condenser_service --test turbine_seasons --test condenser_qinshan -- --nocapture
     scripts/e2e/rc_33_condenser.sh OUT
     scripts/e2e/rc_33_condenser_service.sh OUT
     scripts/e2e/rc_33_turbine_seasons.sh OUT
+
+### Behind the refinery's own turbine, and through a year of weather (RC-33.82)
+
+`examples/condensing/mod.rs` puts such a condenser behind the last part of the refinery's turbine, and `examples/own_gas/mod.rs` hands out its steam with it. No reader of that steam meets a fixed pressure any more.
+
+- **What it promises.** `run` finds the pressure at which the turbine's last part and the condenser agree: what the steam brings is power, heat for the water, and what the condensate keeps. `TUBES`, 888 in a pass, is the fewest that keep 5,000 Pa when the last part is full, and a test finds that number again.
+  Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
+- **`examples/weather_year.rs`** runs the usual hour through the reports of an airport for every hour of 2019 (`tests/fixtures/plant/refinery_year_weather.tsv`). Tower, condenser and turbine are found together. An hour is answered, answered without the fans' power (frost, or less air than the pilot tower had), refused by name, or has no complete report. `Usual::hour` gives one, and the program prints all in about two minutes.
+- **What it does not promise.** Nothing measured stands beside the refinery's condenser. Products do not get warmer with the water, no other load is asked for over the year, and air and dirt are missing.
+- **What it refuses.** What tower, condenser and turbine refuse. With more than 3,609 cells the usual hour's water is too little for the fill's law in the warmest hours (106).
+
+`tests/condensing.rs` holds the books, the size and the refusals, `tests/weather_year.rs` every 97th hour of the year. `scripts/plant/condensing_reference.py` calculates the day without FORL and `scripts/plant/weather_year_reference.py` judges the year and calculates 119 of its hours. By the letter of the rule the fans' power fails there, by up to 1.4 in 1,000 where 1 was allowed, because the two take the heat of air from different published records.
+
+    cargo test --locked -p forl-flowsheet --test condensing --test weather_year -- --nocapture
+    cargo run --release --locked -p forl-flowsheet --example weather_year [CELLS]
+    scripts/e2e/rc_33_condensing.sh OUT [DAY [YEAR]]
 
 ## An air cooler (RC-33.37)
 
@@ -940,7 +957,7 @@ A pump without flow stands still, which is no refusal: `Lift::lifted` gives `Non
 - **Beyond a part's greatest flow** the paper's line goes on, and so does `Part::turns`. In a refinery `turns_beside_a_valve` lets that steam pass around the part. It does no work and keeps its heat. The rule of the bead did not say this.
 - **The mains.** `mains` takes the steam that is made, what units take in from each main, and each reboiler's heat and temperature. A reboiler gets the lowest main in which steam condenses `warmer_k` above it. All other steam goes on through the turbine. The hour is solved in turns until no flow moves by more than one part in 10^12.
 - **What it promises.** Power and the heat of what leaves are the heat of what comes. Every kilogram is fed, condensed in a reboiler or sent to the condenser. A part gives no more than its ideal fall.
-- **What it does not promise.** The law was held against four real machines and hit two. The other two gave half of what it says, and one share of the ideal power for all machines does better: level 1. The friction of the bearings counts as if it had cooled the steam. Pipes, the condenser's size, start, stop and wear are not here.
+- **What it does not promise.** The law was held against four real machines and hit two. The other two gave half of what it says, and one share of the ideal power for all machines does better: level 1. The friction of the bearings counts as if it had cooled the steam. Pipes, start, stop and wear are not here. The condenser's size has its own section (RC-33.82).
 - **Beside `forl_unitops::network::steam`.** That one routes water between headers in whole counts, for heats that the caller supplies, and has no steam table and no power. It serves the small examples of a boiler and a stripper. The refinery from crude does not use it.
 
 | Refusal | Code | When |

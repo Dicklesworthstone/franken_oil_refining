@@ -5936,3 +5936,89 @@ turbine/seasons-2015	most_steam	450	t/h	measured	condenser-seasons-2015	5
 turbine/seasons-2015	nominal_power	60	MW	design	condenser-seasons-2015	5
 turbine/seasons-2015	power_lost	5	MW	derived by the authors	condenser-seasons-2015	5
 turbine/seasons-2015	power_lost_for	10	K	derived by the authors	condenser-seasons-2015	5
+condenser/qinshan-design	outer_diameter	25.4	mm	design	qinshan-condenser-2013	2
+condenser/qinshan-design	wall	0.65	mm	design	qinshan-condenser-2013	2
+condenser/qinshan-design	speed	1.97	m/s	design	qinshan-condenser-2013	2
+condenser/qinshan-design	heat	1328146	kW	design	qinshan-condenser-2013	3
+condenser/qinshan-design	inlet	18.8	degC	design	qinshan-condenser-2013	3
+condenser/qinshan-design	outlet	27.8	degC	design	qinshan-condenser-2013	3
+condenser/qinshan-design	sea_water	36.13	m3/s	design	qinshan-condenser-2013	3
+condenser/qinshan-design	coefficient	2880	W/(m2 K)	design	qinshan-condenser-2013	2
+condenser/qinshan-design	pressure	4.90	kPa	design	qinshan-condenser-2013	3
+condenser/qinshan-design	cleanliness	0.85	1	design	qinshan-condenser-2013	2
+condenser/qinshan-first	speed	2.02	m/s	measured	qinshan-condenser-2013	2
+condenser/qinshan-first	heat	1340349.9	kW	derived by the authors	qinshan-condenser-2013	3
+condenser/qinshan-first	inlet	18.8	degC	measured	qinshan-condenser-2013	3
+condenser/qinshan-first	outlet	27.5	degC	measured	qinshan-condenser-2013	3
+condenser/qinshan-first	sea_water	37.48	m3/s	measured	qinshan-condenser-2013	3
+condenser/qinshan-first	coefficient	2825	W/(m2 K)	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-first	pressure	4.89	kPa	measured	qinshan-condenser-2013	3
+condenser/qinshan-first	cleanliness	0.82	1	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-first	taken_by_fouling	89.5	W/(m2 K), printed as kW	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-first	taken_by_water_temperature	1.2	W/(m2 K), printed as kW	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-second	speed	1.98	m/s	measured	qinshan-condenser-2013	2
+condenser/qinshan-second	heat	1338410.7	kW	derived by the authors	qinshan-condenser-2013	3
+condenser/qinshan-second	inlet	14.9	degC	measured	qinshan-condenser-2013	3
+condenser/qinshan-second	outlet	23.8	degC	measured	qinshan-condenser-2013	3
+condenser/qinshan-second	sea_water	36.80	m3/s	measured	qinshan-condenser-2013	3
+condenser/qinshan-second	coefficient	2483	W/(m2 K)	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-second	pressure	4.20	kPa	measured	qinshan-condenser-2013	3
+condenser/qinshan-second	cleanliness	0.77	1	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-second	taken_by_fouling	252.9	W/(m2 K), printed as kW	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-second	taken_by_water_temperature	150.8	W/(m2 K), printed as kW	derived by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	speed_a	1260.7	W/(m2 K)	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	speed_b	1609.63	W/(m2 K) for m/s	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	speed_c	162.88	W/(m2 K) for m2/s2, taken away	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	inlet_a	0.6383	1	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	inlet_b	0.02298	1 for degC	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	inlet_c	0.00029	1 for the square of degC, taken away	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	wall_a	1.05573	1	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	wall_b	0.2265	1 for mm, taken away	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-equations	wall_c	0.03104	1 for mm2	fitted by the authors	qinshan-condenser-2013	2
+condenser/qinshan-design	pressure_in_the_plant_description	4.9	kPa	design	qinshan-description	6
+condenser/qinshan-design	greatest_rise	9.5	K	design	qinshan-description	12
+condenser/titanium-grade-2	conductivity	22	W/(m K)	design	titanium-tube-sheet	9
+condenser/indonesia-8	surface	36,000	m2	design	indonesia-condenser-2026	2
+condenser/indonesia-8	heat	800,673	kW	design	indonesia-condenser-2026	2
+condenser/indonesia-8	water_flow	103,000	t/h	design	indonesia-condenser-2026	2
+condenser/indonesia-8	speed	2.445	m/s	design	indonesia-condenser-2026	2
+condenser/indonesia-8	cleanliness	0.85	1	design	indonesia-condenser-2026	2
+condenser/indonesia-8	inlet	30	degC	design	indonesia-condenser-2026	2
+condenser/indonesia-8	rise	7	K	design	indonesia-condenser-2026	2
+condenser/indonesia-8	pressure	8	kPa	design	indonesia-condenser-2026	2
+condenser/indonesia-8	length	11.549	m	design	indonesia-condenser-2026	2
+condenser/indonesia-8-day-1	inlet	29.97	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-1	outlet	38.12	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-1	power	493.7	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-1	heat	649.80	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-1	steam_temperature	47.46	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-5	inlet	30.21	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-5	outlet	39.23	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-5	power	525.4	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-5	heat	719.16	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-5	steam_temperature	47.41	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-9	inlet	30.39	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-9	outlet	38.96	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-9	power	507.2	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-9	heat	630.66	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-9	steam_temperature	47.74	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-13	inlet	30.91	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-13	outlet	39.18	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-13	power	498.8	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-13	heat	663.35	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-13	steam_temperature	47.55	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-17	inlet	29.42	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-17	outlet	37.97	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-17	power	494.7	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-17	heat	696.04	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-17	steam_temperature	47.34	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-21	inlet	29.42	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-21	outlet	35.87	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-21	power	364.5	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-21	heat	523.03	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-21	steam_temperature	47.27	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-25	inlet	29.58	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-25	outlet	35.58	degC	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-25	power	300.9	MW	measured	indonesia-condenser-2026	3
+condenser/indonesia-8-day-25	heat	582.03	MW	derived by the authors	indonesia-condenser-2026	3
+condenser/indonesia-8-day-25	steam_temperature	47.41	degC	measured	indonesia-condenser-2026	3
