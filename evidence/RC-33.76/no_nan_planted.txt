@@ -1,0 +1,127 @@
+refused	air_cooler	air_cooler_forecast.tsv	row 2, column 13, was 31.023	exit 1	12.3 s	450 numbers of the posted forecast calculated again, 1 differ
+refused	air_cooler	air_cooler_forecast.tsv	row 46, column 13, was 43.598	exit 1	12.3 s	450 numbers of the posted forecast calculated again, 1 differ
+refused	amine	amine_reference.tsv	row 3, column 3, was 0.25	exit 1	51.9 s	largest relative difference from the file: inf
+refused	amine	amine_reference.tsv	row 125, column 3, was 298.066342	exit 1	50.3 s	largest relative difference from the file: inf
+refused	bio_bio	bio_bio_reference.tsv	row 2, column 25, was 41.834979	exit 1	46.1 s	972 numbers in 24 columns, largest difference inf K at absorber_gas_temperature day/nitrogen_closes and 0.0e+00 of a num
+refused	bio_bio	bio_bio_reference.tsv	row 43, column 25, was 74.446667	exit 1	47.2 s	972 numbers in 24 columns, largest difference 5.0e-07 K at stripper_gas_temperature day/reboiler_cooler and inf of a num
+refused	carbon_numbers	carbon_numbers_forecast.tsv	row 2, column 6, was 4.115	exit 1	1.3 s	carbon_numbers_forecast.tsv: 592 numbers, OTHERS
+refused	carbon_numbers	carbon_numbers_forecast.tsv	row 593, column 6, was 36.300	exit 1	1.3 s	carbon_numbers_forecast.tsv: 592 numbers, OTHERS
+refused	carbon_numbers	carbon_numbers_reference.tsv	row 2, column 4, was 0.0000	exit 1	1.3 s	carbon_numbers_forecast.tsv: 592 numbers, the same
+refused	carbon_numbers	carbon_numbers_reference.tsv	row 105, column 4, was 0.0000	exit 1	1.3 s	carbon_numbers_forecast.tsv: 592 numbers, the same
+refused	coker_residues	coker_residues_reference.tsv	row 2, column 3, was 34.586507	exit 1	1.1 s	346 numbers, at most inf apart
+refused	coker_residues	coker_residues_reference.tsv	row 347, column 3, was 19.205266	exit 1	1.1 s	346 numbers, at most inf apart
+refused	coker_runs	coker_runs_reference.tsv	row 2, column 4, was 26.073834	exit 1	0.3 s	88 numbers, at most inf apart
+refused	coker_runs	coker_runs_reference.tsv	row 89, column 4, was 8.833142	exit 1	0.3 s	88 numbers, at most inf apart
+refused	coker_unit	coker_unit_reference.tsv	row 2, column 3, was 25.458363	exit 1	1.5 s	94 numbers, at most inf apart
+refused	coker_unit	coker_unit_reference.tsv	row 95, column 3, was 84.868725	exit 1	1.4 s	94 numbers, at most inf apart
+refused	condenser	condenser_forecast.tsv	row 2, column 17, was 35.134	exit 1	4.7 s	825 numbers of the posted forecast calculated again, 1 differ
+refused	condenser	condenser_forecast.tsv	row 56, column 17, was 53.457	exit 1	4.7 s	825 numbers of the posted forecast calculated again, 1 differ
+refused	cooling_tower	cooling_tower_forecast.tsv	row 2, column 19, was 102.7948	exit 1	21.3 s	check: 23 points, 17 columns, largest difference 0.00005 K and 0.00005 l/h, 1 wrong
+refused	cooling_tower	cooling_tower_forecast.tsv	row 133, column 19, was 276.7154	exit 1	20.7 s	check: 23 points, 17 columns, largest difference 0.00005 K and 0.00005 l/h, 1 wrong
+refused	cooling_tower	cooling_tower_later_forecast.tsv	row 2, column 19, was 20.5655	exit 1	20.5 s	check: 23 points, 17 columns, largest difference inf K and 0.00005 l/h, 1 wrong
+refused	cooling_tower	cooling_tower_later_forecast.tsv	row 24, column 19, was 36.8955	exit 1	20.5 s	check: 23 points, 17 columns, largest difference inf K and 0.00005 l/h, 1 wrong
+refused	cracker_catalyst	cracker_catalyst_forecast.tsv	row 2, column 3, was 28.6089	exit 1	0.7 s	22 numbers calculated again, NOT the same
+refused	cracker_catalyst	cracker_catalyst_forecast.tsv	row 23, column 3, was 137.5157	exit 1	0.7 s	22 numbers calculated again, NOT the same
+refused	cracker_chimney	cracker_chimney_reference.tsv	row 2, column 3, was 740.918412	exit 1	0.2 s	90 numbers, NOT the same as in the table
+refused	cracker_chimney	cracker_chimney_reference.tsv	row 91, column 3, was 1.44790279	exit 1	0.2 s	90 numbers, NOT the same as in the table
+refused	cracker_follows	cracker_follows_reference.tsv	row 2, column 13, was 4.80923	exit 1	1.2 s	1190 rows, largest difference inf
+refused	cracker_follows	cracker_follows_reference.tsv	row 1191, column 13, was 5.12745	exit 1	1.2 s	1190 rows, largest difference inf
+refused	cracker_gas	cracker_gas_reference.tsv	row 2, column 3, was 7.929757166	exit 1	11.0 s	282 numbers, largest difference inf
+refused	cracker_gas	cracker_gas_reference.tsv	row 283, column 3, was 12.886805575	exit 1	11.6 s	282 numbers, largest difference inf
+refused	cracker_products	cracker_products_reference.tsv	row 2, column 3, was 3.25	exit 1	0.2 s	46 numbers, NOT the same as in the table
+refused	cracker_products	cracker_products_reference.tsv	row 47, column 3, was 72.5363585	exit 1	0.2 s	46 numbers, NOT the same as in the table
+refused	cracker_runs	cracker_runs_reference.tsv	row 2, column 13, was 5.02000	exit 1	3.1 s	1260 rows, largest difference inf
+refused	cracker_runs	cracker_runs_reference.tsv	row 1261, column 13, was 4.93000	exit 1	3.1 s	1260 rows, largest difference inf
+refused	cracker_second	cracker_second_reference.tsv	row 2, column 12, was 0.000000000	exit 1	2.7 s	6 rows, largest difference inf
+refused	cracker_second	cracker_second_reference.tsv	row 7, column 12, was 12967.974918478	exit 1	2.8 s	6 rows, largest difference inf
+refused	cracker_unit	cracker_unit_reference.tsv	row 2, column 3, was 376.177399	exit 1	1.5 s	261 numbers, NOT the same as in the table
+refused	cracker_unit	cracker_unit_reference.tsv	row 262, column 3, was 75.3034821	exit 1	1.5 s	261 numbers, NOT the same as in the table
+refused	crude_blend	crude_blend_reference.tsv	row 2, column 4, was 1.610000	exit 1	0.8 s	76 rows, largest difference inf
+refused	crude_blend	crude_blend_reference.tsv	row 77, column 4, was 1.469183	exit 1	0.7 s	76 rows, largest difference inf
+refused	crude_cuts	crude_cuts_reference.tsv	row 2, column 3, was 0.981870	exit 1	2.6 s	the file differs
+refused	crude_cuts	crude_cuts_reference.tsv	row 186, column 3, was 4.073984	exit 1	2.7 s	the file differs
+refused	crude_heater	crude_heater_reference.tsv	row 2, column 3, was 70783.6011	exit 1	1.0 s	63 rows, largest difference inf
+refused	crude_heater	crude_heater_reference.tsv	row 64, column 3, was 4.21284896e+10	exit 1	0.9 s	63 rows, largest difference inf
+refused	crude_refinery	crude_refinery_reference.tsv	row 2, column 4, was 3251.2500000	exit 1	22.6 s	581 rows, largest difference inf of the value
+refused	crude_refinery	crude_refinery_reference.tsv	row 582, column 4, was 55.2404524	exit 1	22.4 s	581 rows, largest difference inf of the value
+refused	crude_second	crude_second_reference.tsv	row 2, column 4, was 313.300000	exit 1	56.2 s	159 rows, largest difference inf of the value
+refused	crude_second	crude_second_reference.tsv	row 160, column 4, was 316.727560	exit 1	57.3 s	159 rows, largest difference inf of the value
+refused	crude_tower	crude_tower_reference.tsv	row 2, column 4, was 357.150000	exit 1	4.3 s	435 rows, largest difference inf of the value
+refused	crude_tower	crude_tower_reference.tsv	row 436, column 4, was 356.480465	exit 1	4.0 s	435 rows, largest difference inf of the value
+refused	crude_vacuum	crude_vacuum_reference.tsv	row 2, column 4, was 0.934579487	exit 1	10.8 s	208 rows, largest difference inf
+refused	crude_vacuum	crude_vacuum_reference.tsv	row 209, column 4, was 22.6875089	exit 1	10.8 s	208 rows, largest difference inf
+refused	crude_width	crude_width_reference.tsv	row 2, column 4, was 13.14092	exit 1	2.3 s	203 rows, largest difference inf of the value
+refused	crude_width	crude_width_reference.tsv	row 204, column 4, was 10.082842	exit 1	2.5 s	203 rows, largest difference inf of the value
+refused	design_house	design_house_reference.tsv	row 2, column 3, was 0.1042744533	exit 1	26.5 s	5 numbers, at most nan of a number from the table's
+refused	design_house	design_house_reference.tsv	row 6, column 3, was 0.1554255649	exit 1	26.8 s	5 numbers, at most 2.3e-10 of a number from the table's
+refused	detroit_five	detroit_five_reference.tsv	row 2, column 3, was 43741.8253586	exit 1	0.9 s	549 numbers, largest difference inf
+refused	detroit_five	detroit_five_reference.tsv	row 550, column 3, was 1120.41388669	exit 1	0.8 s	549 numbers, largest difference inf
+refused	detroit_heaters	detroit_heaters_reference.tsv	row 2, column 3, was 1751343.9082	exit 1	0.8 s	142 numbers, largest difference inf
+refused	detroit_heaters	detroit_heaters_reference.tsv	row 143, column 3, was 8.41053360898	exit 1	0.8 s	142 numbers, largest difference inf
+refused	exhaust_boiler	exhaust_boiler_forecast.tsv	row 2, column 5, was 71.6417	exit 1	0.8 s	10 posted numbers, 1 differ
+refused	exhaust_boiler	exhaust_boiler_forecast.tsv	row 11, column 5, was 78.1271	exit 1	0.8 s	10 posted numbers, 1 differ
+refused	furnace	furnace_reference.tsv	row 2, column 4, was -0.027997767	exit 1	3.9 s	81 rows, largest difference inf of the value
+refused	furnace	furnace_reference.tsv	row 82, column 4, was 3666.8875	exit 1	3.8 s	81 rows, largest difference inf of the value
+refused	gas_machines	gas_machines_reference.tsv	row 2, column 3, was 2191861.06543	exit 1	10.4 s	compressor/ogj-midwest power 2191861.065428652 nan
+refused	gas_machines	gas_machines_reference.tsv	row 43, column 3, was 482.431684901	exit 1	10.4 s	turbine/sun-2023 temperature_behind 482.4316849005191 nan
+refused	gas_plant	gas_plant_reference.tsv	row 2, column 12, was 43.369712	exit 1	75.7 s	heats of 13 ideal gases, largest difference 4.8e-07 J/mol
+refused	gas_plant	gas_plant_reference.tsv	row 24, column 12, was 0.506951	exit 1	75.5 s	heats of 13 ideal gases, largest difference 4.8e-07 J/mol
+refused	gas_plant_unit	gas_plant_unit_reference.tsv	row 2, column 5, was 296045.003997	exit 1	15.8 s	AssertionError: other rows than the table has
+refused	gas_plant_unit	gas_plant_unit_reference.tsv	row 306, column 5, was 24.602260	exit 1	74.6 s	281 numbers, largest difference inf at told cycle oils washes
+refused	gas_turbine	gas_turbine_forecast.tsv	row 2, column 18, was 126.835	exit 1	44.8 s	1455 posted hours calculated again, 1 differ
+refused	gas_turbine	gas_turbine_forecast.tsv	row 1456, column 28, was 109.182	exit 1	44.2 s	1455 posted hours calculated again, 1 differ
+refused	heaters	heaters_reference.tsv	row 2, column 3, was 4410.66357	exit 1	0.7 s	57 numbers, 13 of them from the table, the largest gap inf in 100 at day/crude_barrels
+refused	heaters	heaters_reference.tsv	row 58, column 3, was 990802.335	exit 1	0.8 s	57 numbers, 13 of them from the table, the largest gap inf in 100 at fuel/gross_heat
+refused	heavy_end	heavy_end_reference.tsv	row 2, column 4, was 229.4517	exit 1	6.0 s	771 rows, largest difference inf of what is allowed
+refused	heavy_end	heavy_end_reference.tsv	row 772, column 4, was 62.94	exit 1	5.9 s	771 rows, largest difference inf of what is allowed
+refused	hydrocracker_runs	hydrocracker_runs_reference.tsv	row 2, column 7, was 2.346449	exit 1	0.5 s	72 rows, largest difference inf
+refused	hydrocracker_runs	hydrocracker_runs_reference.tsv	row 73, column 7, was 90.800000	exit 1	0.4 s	72 rows, largest difference inf
+refused	hydrogen_plant	hydrogen_plant_reference.tsv	row 2, column 3, was 625.0329066	exit 1	0.7 s	104 numbers, largest difference inf
+refused	hydrogen_plant	hydrogen_plant_reference.tsv	row 105, column 3, was 18.06907937	exit 1	0.8 s	104 numbers, largest difference inf
+refused	hydrogen_stack	hydrogen_stack_reference.tsv	row 2, column 3, was 100907.283645	exit 1	0.7 s	668 numbers, largest difference inf
+refused	hydrogen_stack	hydrogen_stack_reference.tsv	row 669, column 3, was 3.2245753711	exit 1	0.7 s	668 numbers, largest difference inf
+refused	leona	leona_reference.tsv	row 2, column 3, was 84.00000000	exit 1	6.7 s	269 rows, largest difference inf
+refused	leona	leona_reference.tsv	row 270, column 3, was 1.00000000	exit 1	6.9 s	269 rows, largest difference inf
+refused	light_column	light_column_forecast.tsv	row 2, column 5, was 73.662980	exit 1	13.5 s	reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+refused	light_column	light_column_forecast.tsv	row 57, column 5, was 0.487916	exit 1	13.8 s	reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+refused	light_column	light_column_reformer_forecast.tsv	row 2, column 4, was 25.829906	exit 1	14.4 s	reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+refused	light_column	light_column_reformer_forecast.tsv	row 180, column 3, was 15.495398	exit 1	14.3 s	reformer/pashikanti-da302: 76 posted quantities, largest difference inf
+refused	light_column	light_column_second_forecast.tsv	row 2, column 5, was 49.437223	exit 1	15.9 s	reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+refused	light_column	light_column_second_forecast.tsv	row 30, column 5, was 0.118093	exit 1	26.5 s	reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+refused	naphtha	naphtha_forecast.tsv	row 2, column 8, was 0.0000	exit 1	0.3 s	45 rows calculated again; largest differences: 0.0e+00 K, 4.9e-07 in density, inf volume points
+refused	naphtha	naphtha_forecast.tsv	row 46, column 8, was 20.3121	exit 1	0.3 s	45 rows calculated again; largest differences: 0.0e+00 K, 4.9e-07 in density, inf volume points
+refused	naphtha_treater	naphtha_treater_reference.tsv	row 38, column 4, was 0.040778	exit 1	2.8 s	ValueError: The function value at x=nan is NaN; solver cannot continue.
+refused	naphtha_treater	naphtha_treater_reference.tsv	row 204, column 4, was 12165664.96	exit 1	35.8 s	138 numbers, at most inf of a number and 4.6e-08 K from the table's
+refused	own_gas	own_gas_reference.tsv	row 38, column 3, was 523.15	exit 1	41.1 s	ValueError: The function value at x=280.0 is NaN; solver cannot continue.
+refused	own_gas	own_gas_reference.tsv	row 1231, column 4, was 27523500.33	exit 1	39.7 s	957 numbers, at most inf of a number and 4.7e-08 K from the table's
+refused	preheat_train	preheat_train_reference.tsv	row 2, column 3, was 0.552818683	exit 1	0.9 s	140 numbers, largest gap inf at first-law units
+refused	preheat_train	preheat_train_reference.tsv	row 141, column 3, was 260.457153215	exit 1	0.7 s	140 numbers, largest gap inf at south-africa-second 10-E-22/crude_out
+refused	pumps	pumps_reference.tsv	row 2, column 4, was 73.7216874535	exit 1	3.1 s	pump/cira best_efficiency rival 73.72168745353879 nan
+refused	pumps	pumps_reference.tsv	row 101, column 4, was 273.769417731	exit 1	2.7 s	pumps/netl-b5b-q ground_load rival 273.7694177310293 nan
+refused	refinery_fires	refinery_fires_reference.tsv	row 2, column 3, was 41243.9805589	exit 1	1.9 s	104 numbers, largest difference inf
+refused	refinery_fires	refinery_fires_reference.tsv	row 105, column 3, was 1.10019448947	exit 1	1.8 s	104 numbers, largest difference inf
+refused	refinery_year	refinery_year_reference.tsv	row 2, column 3, was 25.584260583	exit 1	0.3 s	65 numbers, the largest difference inf
+refused	refinery_year	refinery_year_reference.tsv	row 66, column 3, was 44.377030191	exit 1	0.3 s	65 numbers, the largest difference inf
+refused	reformer	reformer_reference.tsv	row 2, column 4, was 717.169208	exit 1	40.9 s	297 rows, largest difference inf of the value
+refused	reformer	reformer_reference.tsv	row 298, column 4, was 1.466270	exit 1	36.3 s	297 rows, largest difference inf of the value
+refused	reformer_drum	reformer_drum.tsv	row 2, column 2, was 86.615296	exit 1	9.7 s	102 numbers, at most inf from reformer_drum.tsv
+refused	reformer_drum	reformer_drum.tsv	row 103, column 2, was -3.281814	exit 1	10.9 s	102 numbers, at most inf from reformer_drum.tsv
+refused	riser	riser_reference.tsv	row 2, column 8, was 839.725156555	exit 1	17.9 s	8 rows, largest difference inf
+refused	riser	riser_reference.tsv	row 9, column 8, was 800.573386323	exit 1	16.2 s	8 rows, largest difference inf
+refused	second_fires	second_fires_reference.tsv	row 2, column 3, was 1149389.34669	exit 1	11.6 s	132 numbers, largest difference inf
+refused	second_fires	second_fires_reference.tsv	row 133, column 3, was 4454.56717063	exit 1	5.5 s	132 numbers, largest difference inf
+refused	slow	slow_reference.tsv	row 2, column 4, was 776.3671811	exit 1	15.2 s	169 rows, largest difference inf of the value
+refused	slow	slow_reference.tsv	row 170, column 4, was 651.9644826	exit 1	12.7 s	169 rows, largest difference inf of the value
+refused	small_vacuum	small_vacuum_reference.tsv	row 2, column 3, was 194.36535	exit 1	33.2 s	50 numbers, at most inf apart
+refused	small_vacuum	small_vacuum_reference.tsv	row 51, column 3, was 326.48285	exit 1	32.5 s	50 numbers, at most inf apart
+refused	sour_water	sour_water_reference.tsv	row 2, column 8, was 8.565981	exit 1	26.6 s	38 stages, largest difference inf
+refused	sour_water	sour_water_reference.tsv	row 39, column 8, was 8.6110991	exit 1	25.5 s	38 stages, largest difference inf
+refused	steam_turbine	steam_turbine_reference.tsv	row 2, column 3, was 0.7391336965	exit 1	4.9 s	rival share 0.7391336965400453 nan
+refused	steam_turbine	steam_turbine_reference.tsv	row 38, column 3, was 8695884.039	exit 1	7.2 s	turbine/varbanov-6 power 8695884.03900026 nan
+refused	tower_width	tower_width_reference.tsv	row 2, column 3, was 5.505163	exit 1	9.2 s	the table holds something that is no number
+refused	tower_width	tower_width_reference.tsv	row 95, column 3, was 2.382954	exit 1	6.6 s	the table holds something that is no number
+refused	vacuum_tower	vacuum_tower_reference.tsv	row 2, column 4, was 29.82943553	exit 1	12.6 s	78 rows, largest difference inf of the value
+refused	vacuum_tower	vacuum_tower_reference.tsv	row 79, column 4, was 2.178836e+10	exit 1	12.2 s	78 rows, largest difference inf of the value
+refused	whole_site	whole_site_reference.tsv	row 2, column 5, was 1471.800000	exit 1	19.6 s	674 ranges, largest difference inf kt
+refused	whole_site	whole_site_reference.tsv	row 675, column 5, was 10.050000	exit 1	17.3 s	674 ranges, largest difference inf kt
+126 plants, 0 of them passed a check that should have refused them, 0 scripts without a table

@@ -1,0 +1,5 @@
+{"ts": "2026-12-26T04:34:10+00:00", "step": 1, "check": "helper", "ok": true, "seconds": 0.0, "counted": "13 cases, 0 wrong"}
+{"ts": "2026-12-26T04:35:20+00:00", "step": 2, "check": "true", "ok": true, "seconds": 69.9, "counted": "59 scripts against their true tables, 0 refuse"}
+{"ts": "2026-12-26T04:37:45+00:00", "step": 3, "check": "planted", "ok": true, "seconds": 144.5, "counted": "126 plants, 0 of them passed a check that should have refused them, 0 scripts without a table"}
+{"ts": "2026-12-26T04:37:53+00:00", "step": 4, "check": "unmended", "ok": true, "seconds": 5.7, "counted": "2 plants, 2 of them passed a check that should have refused them, 0 scripts without a table"}
+{"ts": "2026-12-26T04:37:53+00:00", "step": 5, "check": "tables", "ok": true, "seconds": 0.0, "counted": "111 tables, 0 changed"}

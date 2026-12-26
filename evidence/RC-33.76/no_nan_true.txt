@@ -1,0 +1,59 @@
+air_cooler_reference.py	exit 0	12.3 s	450 numbers of the posted forecast calculated again, 0 differ
+amine_reference.py	exit 0	49.5 s	largest relative difference from the file: 0.0e+00
+bio_bio_reference.py	exit 0	45.2 s	972 numbers in 24 columns, largest difference 5.0e-07 K at stripper_gas_temperature day/reboiler_cooler and 0.0e+00 of a number
+carbon_numbers_reference.py	exit 0	0.5 s	carbon_numbers_forecast.tsv: 592 numbers, the same
+coker_residues_reference.py	exit 0	0.2 s	346 numbers, at most 0.0e+00 apart
+coker_runs_reference.py	exit 0	0.1 s	88 numbers, at most 0.0e+00 apart
+coker_unit_reference.py	exit 0	1.7 s	94 numbers, at most 0.0e+00 apart
+condenser_reference.py	exit 0	5.3 s	825 numbers of the posted forecast calculated again, 0 differ
+cooling_tower_reference.py	exit 0	21.8 s	check: 23 points, 17 columns, largest difference 0.00005 K and 0.00005 l/h, 0 wrong
+cracker_catalyst_reference.py	exit 0	1.3 s	22 numbers calculated again, all the same
+cracker_chimney_reference.py	exit 0	0.2 s	90 numbers, the same as in the table
+cracker_follows_reference.py	exit 0	1.2 s	1190 rows, largest difference 5.0e-06
+cracker_gas_reference.py	exit 0	12.2 s	282 numbers, largest difference 5.0e-10
+cracker_products_reference.py	exit 0	0.1 s	46 numbers, the same as in the table
+cracker_runs_reference.py	exit 0	3.2 s	1260 rows, largest difference 5.0e-06
+cracker_second_reference.py	exit 0	3.1 s	6 rows, largest difference 4.6e-10
+cracker_unit_reference.py	exit 0	1.4 s	261 numbers, the same as in the table
+crude_blend_reference.py	exit 0	0.6 s	76 rows, largest difference 5.0e-07
+crude_cuts_reference.py	exit 0	2.5 s	185 rows as in the file
+crude_heater_reference.py	exit 0	0.8 s	63 rows, largest difference 0.0e+00
+crude_refinery_reference.py	exit 0	22.1 s	581 rows, largest difference 5.0e-09 of the value
+crude_second_reference.py	exit 0	54.8 s	159 rows, largest difference 0.0e+00 of the value
+crude_tower_reference.py	exit 0	3.5 s	435 rows, largest difference 0.0e+00 of the value
+crude_vacuum_reference.py	exit 0	10.7 s	208 rows, largest difference 5.3e-09
+crude_width_reference.py	exit 0	2.4 s	203 rows, largest difference 0.0e+00 of the value
+design_house_reference.py	exit 0	25.6 s	5 numbers, at most 2.3e-10 of a number from the table's
+detroit_five_reference.py	exit 0	0.7 s	549 numbers, largest difference 3.7e-12
+detroit_heaters_reference.py	exit 0	0.6 s	142 numbers, largest difference 3.6e-12
+exhaust_boiler_reference.py	exit 0	0.7 s	10 posted numbers, 0 differ
+furnace_reference.py	exit 0	3.6 s	81 rows, largest difference 4.7e-08 of the value
+gas_machines_reference.py	exit 0	9.3 s	42 numbers, 0 are not as in the table
+gas_plant_reference.py	exit 0	62.1 s	heats of 13 ideal gases, largest difference 4.8e-07 J/mol
+gas_plant_unit_reference.py	exit 0	60.3 s	281 numbers, largest difference 5.0e-07 at heat side cooler 2 heat
+gas_turbine_reference.py	exit 0	34.8 s	1455 posted hours calculated again, 0 differ
+heaters_reference.py	exit 0	0.7 s	57 numbers, 13 of them from the table, the largest gap 4.6e-07 in 100 at rivals/semi
+heavy_end_reference.py	exit 0	5.9 s	771 rows, largest difference 0.0037 of what is allowed
+hydrocracker_runs_reference.py	exit 0	0.4 s	72 rows, largest difference 3.6e-06
+hydrogen_plant_reference.py	exit 0	1.3 s	104 numbers, largest difference 4.6e-10
+hydrogen_stack_reference.py	exit 0	0.6 s	668 numbers, largest difference 4.8e-12
+leona_reference.py	exit 0	6.7 s	269 rows, largest difference 1.0e-08
+light_column_reference.py	exit 0	13.7 s	reformer/pashikanti-da302: 76 posted quantities, largest difference 4.9e-07
+naphtha_reference.py	exit 0	0.2 s	45 rows calculated again; largest differences: 0.0e+00 K, 4.9e-07 in density, 4.9e-05 volume points
+naphtha_treater_reference.py	exit 0	23.9 s	138 numbers, at most 3.9e-10 of a number and 4.6e-08 K from the table's
+own_gas_reference.py	exit 0	25.6 s	957 numbers, at most 4.6e-10 of a number and 4.7e-08 K from the table's
+preheat_train_reference.py	exit 0	0.2 s	140 numbers, largest gap 5.0e-10 at gothenburg E-107AB/hot_out
+pumps_reference.py	exit 0	1.7 s	200 numbers, 0 are not as in the table
+refinery_fires_reference.py	exit 0	1.0 s	104 numbers, largest difference 4.4e-12
+refinery_year_reference.py	exit 0	0.2 s	65 numbers, the largest difference 5.0e-10
+reformer_drum_reference.py	exit 0	1.3 s	102 numbers, at most 5.0e-07 from reformer_drum.tsv
+reformer_reference.py	exit 0	23.4 s	297 rows, largest difference 1.5e-06 of the value
+riser_reference.py	exit 0	3.0 s	8 rows, largest difference 4.9e-10
+second_fires_reference.py	exit 0	0.8 s	132 numbers, largest difference 4.4e-12
+slow_reference.py	exit 0	5.3 s	169 rows, largest difference 9.2e-07 of the value
+small_vacuum_reference.py	exit 0	21.1 s	50 numbers, at most 0.0e+00 apart
+sour_water_reference.py	exit 0	15.6 s	38 stages, largest difference 4.6e-08
+steam_turbine_reference.py	exit 0	0.6 s	37 numbers, 0 are not as in the table
+tower_width_reference.py	exit 0	2.3 s	52 widths, the largest gap 2.2e-06 m at pengerang/law; 42 rows need the day
+vacuum_tower_reference.py	exit 0	4.0 s	78 rows, largest difference 0.0e+00 of the value
+whole_site_reference.py	exit 0	9.7 s	674 ranges, largest difference 1.0e-07 kt

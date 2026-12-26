@@ -1,0 +1,13 @@
+# command: cargo test -p forl-flowsheet --test example_math
+# revision: af75cfdc9099c4cc486cea1da3bf17572a0833ef; host: aarch64-apple-darwin
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 4.43s
+     Running tests/example_math.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/a656ca25958cb6cc/out/example_math-a656ca25958cb6cc)
+
+running 2 tests
+test a_planted_function_is_found_and_frankensims_is_not ... ok
+number files: 88
+test no_example_uses_the_platforms_functions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
