@@ -635,6 +635,7 @@ codename = "Shadow Refinery"
 first = "M1"
 kloc_m6 = "6-10"
 deps = ["forl-flowsheet", "forl-tankage", "forl-claim", "forl-runtime", "forl-gym-contract"]
+features = [{ name = "trusted-reader", phase = "M1", note = "BD-142: lets a crate issue the credential that opens a seal. forl-world and forl-observe only" }]
 
 [[crate]]
 name = "forl-observe"

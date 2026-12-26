@@ -4,9 +4,12 @@
 //! what the jetty can load. Crude comes by ship every fifth day, more or less late. Each morning the manager reads the tanks and the prices, chooses how
 //! much kerosene, diesel and gas oil the crude tower gives, and sells what it likes from the tanks. The refinery takes 637.5 tons of crude an hour. It
 //! stands still for whole hours when the crude is gone or a product has no room. A new setting costs nothing and takes hold at once, which is kinder
-//! than a real tower.
+//! than a real tower. The manager also says how hot the oil goes into the hydrotreater. Heat takes out more sulfur and wears the catalyst out.
 
-use super::hours::{Answer, HOUR_NS, Hour, HourError, Refinery, Setting, Works, hours_between};
+use super::hours::{
+    Answer, HOUR_NS, Hour, HourError, OFF_SPEC, Refinery, Setting, Works, hours_between,
+};
+use super::site::refinery::plant::plant;
 use forl_clock::{
     ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, PriorityClass, ScheduledEvent,
     SimDurationNs, StableId, WithinClass,
@@ -42,7 +45,7 @@ use forl_world::{
     SettlementResult, TankArrival, TankCharge,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 
 pub const DAY_NS: i64 = 24 * HOUR_NS;
 pub const DAYS: usize = 30;
@@ -58,6 +61,9 @@ pub const FIRST_HOURS: u32 = 48;
 pub const JETTY_HOURS: u32 = 60;
 /// The side products can be asked for within these bounds, in thousandths of the usual flow. The refinery itself may refuse sooner.
 pub const ASKED: [u16; 2] = [800, 1200];
+/// The hydrotreater's oil can come in so many kelvins colder or hotter than usual. One kelvin more, and the coldest is below what the law of its
+/// bed was made for.
+pub const HEATED: u8 = 11;
 
 pub struct Stock {
     pub name: &'static str,
@@ -106,7 +112,7 @@ pub const STOCKS: [Stock; 8] = [
     },
     Stock {
         name: "heavy-oil",
-        from: &["coker gas oil", "cycle oils"],
+        from: &["coker gas oil", "cycle oils", OFF_SPEC],
         dollars: 430,
     },
     Stock {
@@ -133,6 +139,14 @@ pub fn price(stock: usize) -> ChannelId {
 pub fn ran() -> ChannelId {
     ChannelId::parse("hours-run").unwrap()
 }
+/// Sulfur in the diesel that was made since the morning before, whole ppm. No news if none was made.
+pub fn sulfur() -> ChannelId {
+    ChannelId::parse("diesel-sulfur").unwrap()
+}
+/// How the refinery is set: three flows and the hydrotreater's inlet.
+pub fn set(place: usize) -> ChannelId {
+    ChannelId::parse(["set-kerosene", "set-diesel", "set-gas-oil", "set-inlet"][place]).unwrap()
+}
 pub fn manager() -> SeatId {
     SeatId::parse("manager-1").unwrap()
 }
@@ -156,6 +170,28 @@ pub fn makes_fg(works: &Works, hour: &Hour, stock: usize) -> u128 {
         .map(|(_, stream)| works.mass_fg(&stream.inventory))
         .sum()
 }
+
+/// Catalyst that an hour wears out, in cents beyond an hour at the usual inlet. A colder hour wears out less, so there it is less than nothing.
+///
+/// The charge is Bandar Abbas's 52 t at 11.3 dollars a pound: nickel and molybdenum on alumina in dollars of 2020 (PNNL-33622, table 4). How long it
+/// lasts is another diesel unit's. That one had 30 °F between its coldest and its hottest bed and used up 1.1 of them a month, and 5.6 a month while it
+/// ran 14 °F more severely. That every kelvin adds the same share is this month's own reading of those two rates.
+pub fn wear_cents(kelvins: i8) -> i64 {
+    let (cents_an_hour, each_kelvin) = *WEAR;
+    (cents_an_hour * (each_kelvin.powi(i32::from(kelvins)) - 1.0)).round() as i64
+}
+
+/// Cents an hour at the usual inlet, and how many times as much with each kelvin more. Read once, because planners ask for it all the time.
+static WEAR: LazyLock<(f64, f64)> = LazyLock::new(|| {
+    const POUNDS: f64 = 1000.0 / 0.453_592_37;
+    const HOURS_IN_A_MONTH: f64 = 365.25 * 2.0;
+    let of = |quantity: &str| plant("hydrotreater/diesel-2011", quantity);
+    let dollars = plant("hydrotreater/bandar-abbas", "catalyst") * POUNDS * 11.3;
+    let hours = (of("bed_highest") - of("bed_lowest")) / of("ageing") * HOURS_IN_A_MONTH;
+    let kelvins_more_severe = of("warming_back_to_10_ppm") / 1.8;
+    let each_kelvin = (of("ageing_severe") / of("ageing")).powf(1.0 / kelvins_more_severe);
+    (100.0 * dollars / hours, each_kelvin)
+});
 
 // ---------------------------------------------------------------------------------------------------------------------------
 // What comes from outside
@@ -525,6 +561,12 @@ impl<'a> Control<'a> {
 
 /// The hour under a setting, if somebody may ask for it and the refinery can run like that.
 pub fn asked(works: &Works, setting: Setting) -> Answer {
+    askable(setting)?;
+    works.at(setting)
+}
+
+/// Whether anybody may ask for it. Whether the refinery can run like that is another question.
+pub fn askable(setting: Setting) -> Result<(), String> {
     let shares = [setting.kerosene, setting.diesel, setting.gas_oil];
     if shares
         .iter()
@@ -533,10 +575,14 @@ pub fn asked(works: &Works, setting: Setting) -> Answer {
         return Err(format!(
             "each of the three flows can be set from {} to {} thousandths of the usual one",
             ASKED[0], ASKED[1]
-        )
-        .into());
+        ));
     }
-    works.at(setting)
+    if setting.inlet.unsigned_abs() > HEATED {
+        return Err(format!(
+            "the hydrotreater's oil can come in from {HEATED} K colder to {HEATED} K hotter than usual"
+        ));
+    }
+    Ok(())
 }
 
 /// The most of a product that the jetty loads in a day.
@@ -621,6 +667,8 @@ pub struct Plant<'a> {
     opened: Arc<Atoms>,
     came: Atoms,
     left: Atoms,
+    /// Of the diesel that was made since the morning, whole ppm.
+    sulfur: Option<u32>,
     pub ran: History<u64, Ran>,
     pub landed: History<u64, Landed>,
     since_morning: u32,
@@ -695,6 +743,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         self.ran.write(&mut out);
         self.landed.write(&mut out);
         out.field(&self.since_morning.to_le_bytes());
+        out.field(&self.sulfur.map_or([0xff; 4], u32::to_le_bytes));
         Digest32::of("forl.refinery-month.plant.v1", &out.into_bytes())
     }
     fn period_context(&self) -> PeriodContext<'_> {
@@ -709,12 +758,13 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             return None;
         }
         match (verb.as_str(), &args.0.bytes[..]) {
-            ("run", &[a, b, c, d, e, f]) => {
+            ("run", &[a, b, c, d, e, f, inlet]) => {
                 let [kerosene, diesel, gas_oil] = [[a, b], [c, d], [e, f]].map(u16::from_le_bytes);
                 Some(Action::Run(Setting {
                     kerosene,
                     diesel,
                     gas_oil,
+                    inlet: i8::from_le_bytes([inlet]),
                 }))
             }
             ("sell", &[stock, ref tons @ ..]) => Some(Action::Sell {
@@ -849,6 +899,9 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
             });
         }
         self.since_morning += hours;
+        if hours > 0 {
+            self.sulfur = Some(hour.sulfur_ppm.round() as u32);
+        }
         Ok(result)
     }
     fn handle_event(
@@ -876,7 +929,22 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                     .enumerate()
                     .map(|(stock, cents)| (price(stock), i128::from(*cents)));
                 let ran = [(ran(), i128::from(std::mem::take(&mut self.since_morning)))];
-                tell(timeline, now, day, levels.chain(prices).chain(ran));
+                let Setting {
+                    kerosene,
+                    diesel,
+                    gas_oil,
+                    inlet,
+                } = control.hour().setting;
+                let set_to = [kerosene, diesel, gas_oil].map(i128::from);
+                let set_to = set_to.into_iter().chain([i128::from(inlet)]).enumerate();
+                let lab = self.sulfur.take().map(|ppm| (sulfur(), i128::from(ppm)));
+                let news = levels.chain(prices).chain(ran).chain(lab);
+                tell(
+                    timeline,
+                    now,
+                    day,
+                    news.chain(set_to.map(|(place, number)| (set(place), number))),
+                );
                 seen
             }
             Event::Ship { hours } => {
@@ -1007,7 +1075,8 @@ pub fn opening<'a>(
         return None;
     }
     let days = outside.prices.len() - 1;
-    let standing = Standing::new(works, works.usual());
+    let hour = works.at(works.opens);
+    let standing = Standing::new(works, hour.expect("the hour of the opening runs"));
     let empty = FlowsheetState {
         holdups: BTreeMap::new(),
         tears: BTreeMap::new(),
@@ -1051,7 +1120,8 @@ pub fn opening<'a>(
     }
     let channels = (0..STOCKS.len())
         .flat_map(|stock| [level(stock), price(stock)])
-        .chain([ran()]);
+        .chain([ran(), sulfur()])
+        .chain((0..4).map(set));
     let channels = channels.map(|channel| ChannelDefinition {
         channel,
         access: AccessClass::SeatRestricted(BTreeSet::from([manager()])),
@@ -1062,6 +1132,7 @@ pub fn opening<'a>(
         opened: Arc::new(Atoms::held(works, &state)),
         came: Atoms::none(),
         left: Atoms::none(),
+        sulfur: None,
         ran: History::new("forl.refinery-month.ran.v1"),
         landed: History::new("forl.refinery-month.landed.v1"),
         since_morning: 0,

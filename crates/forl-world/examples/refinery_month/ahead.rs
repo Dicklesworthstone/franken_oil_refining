@@ -10,13 +10,17 @@
 //! point of its problem, and `forl_opt::check` adds up multipliers that let no point earn more. The month that was played goes through the
 //! same check, row by row, in exact fractions. Where the multipliers come from does not matter: bad ones make the ceiling loose, never wrong.
 //!
+//! **The heat.** A catalyst that is more or less active than the book's leaves as much sulfur as the book's does some kelvins hotter or colder. So one
+//! number, those kelvins, is all that there is to learn, and one reading of the lab tells it: refiners follow the age of a catalyst in the same way. The
+//! planner keeps the book's menu and its yields and shifts the inlet until the real catalyst does what the book's does at the usual inlet.
+//!
 //! The same planner with every price and ship in its hand is no player. It shows how much of the way to the ceiling is only what nobody can know.
 
-use super::hours::{Setting, Works};
+use super::hours::{OPENS_AT, SULFUR_PPM, Setting, Works};
 use super::managers::{Manager, Morning, Played};
 use super::plant::{
-    Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, DAYS, FIRST_HOURS, LATE_HOURS, Outside, ROOM_HOURS,
-    SHIP_HOURS, SHIPS, STOCKS, jetty_fg, makes_fg,
+    Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, DAYS, FIRST_HOURS, HEATED, LATE_HOURS, Outside,
+    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, jetty_fg, makes_fg, wear_cents,
 };
 use forl_flowsheet::network::Digest32;
 use forl_opt::check::{Certificate, check};
@@ -95,10 +99,7 @@ impl<'a> Plant<'a> {
                 stock: None,
                 ..Yield::exact(0, lost)
             });
-            let name = format!(
-                "run-{}-{}-{}",
-                setting.kerosene, setting.diesel, setting.gas_oil
-            );
+            let name = format!("run-{setting}").replace('/', "-");
             Ok(Activity {
                 loads: vec![(0, Q::ONE)],
                 yields,
@@ -145,8 +146,14 @@ impl<'a> Plant<'a> {
                 profit,
             };
             let mut offers = Vec::new();
-            for _ in self.settings {
-                offers.push(if loads { closed } else { open(whole_day, 0) });
+            for setting in self.settings {
+                // Rounded in the manager's favour, like all of this.
+                let wear = (1000 * i128::from(wear_cents(setting.inlet))).div_euclid(self.hour);
+                offers.push(if loads {
+                    closed
+                } else {
+                    open(whole_day, -wear)
+                });
             }
             for (stock, &price) in day.prices.iter().enumerate().skip(1) {
                 let most = up_to_a_kg(jetty_fg(self.works, stock));
@@ -212,10 +219,33 @@ fn usual_prices() -> [i128; STOCKS.len()] {
 // The planner
 // ---------------------------------------------------------------------------------------------------------------------------
 
+/// How a planner minds the hydrotreater.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Heat {
+    /// It keeps the usual inlet.
+    Book,
+    /// Much hotter after a diesel with too much sulfur, and a little colder after one with much less than allowed. After a refusal it stays as it is
+    /// if the lab likes that, and else it goes a little colder.
+    Steps,
+    /// As many kelvins as the lab's number says.
+    Fits,
+}
+/// The steps of [`Heat::Steps`], K, and how little sulfur makes it go back. The way up is as long as the window is wide between a diesel with too much
+/// sulfur and a refusal under the usual flows (`evidence/RC-37/result.md`), so one step is enough.
+pub const HOTTER: i8 = 9;
+pub const COLDER: i8 = 3;
+const MUCH_LESS_PPM: i128 = 1700;
+
 pub struct Planner<'a> {
     works: &'a Works,
     menu: &'a [Setting],
     days: usize,
+    heat: Heat,
+    /// Today's inlet over the usual one, K.
+    inlet: i8,
+    /// What it asked for last, and all that the refinery has refused. It does not ask twice.
+    asked: Option<Setting>,
+    barred: Vec<Setting>,
     /// How much of a price's distance from the usual one is left a day later, in thousandths.
     left: i128,
     /// Ships that have come, and the crude that the tank held yesterday, kg.
@@ -247,11 +277,81 @@ impl<'a> Planner<'a> {
             works,
             menu,
             days,
+            heat: Heat::Book,
+            inlet: 0,
+            asked: None,
+            barred: Vec::new(),
             left: (1000 * both / first.max(1)).clamp(0, 1000),
             came: 0,
             before: None,
             knows: None,
             unplanned: 0,
+        }
+    }
+
+    /// The same planner, minding the hydrotreater like this.
+    pub fn minding(self, heat: Heat) -> Self {
+        Self { heat, ..self }
+    }
+
+    /// The same planner, which has tried the real catalyst before the month begins: first as the month opens, then where that pointed to.
+    pub fn told(mut self, works: &Works) -> Self {
+        // With the book's own catalyst there is nothing to try.
+        if works.opens == Setting::USUAL {
+            return self;
+        }
+        self.heat = Heat::Fits;
+        let mut tried = works.opens;
+        for _ in 0..2 {
+            let hour = works.at(tried).ok();
+            let fits = hour.and_then(|hour| self.fits(tried, hour.sulfur_ppm));
+            self.inlet = fits.unwrap_or(self.inlet);
+            tried = Setting::USUAL.heated(self.inlet);
+        }
+        self
+    }
+
+    /// Today's inlet over the usual one, K.
+    pub fn inlet(&self) -> i8 {
+        self.inlet
+    }
+
+    /// The inlet at which the real catalyst leaves what the book's leaves at the usual one, after `set` left `ppm`.
+    fn fits(&self, set: Setting, ppm: f64) -> Option<i8> {
+        let book = |setting| self.works.at(setting).map(|hour| hour.sulfur_ppm).ok();
+        let usual = book(Setting::USUAL)?;
+        // In the logarithm the sulfur falls almost evenly with the heat.
+        let each_kelvin =
+            (book(Setting::USUAL.heated(OPENS_AT))? / usual).ln() / f64::from(-OPENS_AT);
+        let too_cold = (ppm / book(set.heated(0))?).ln() / each_kelvin;
+        let most = f64::from(HEATED);
+        Some((f64::from(set.inlet) + too_cold).round().clamp(-most, most) as i8)
+    }
+
+    /// Before the first number of the lab the book is all that it has.
+    fn minds(&mut self, seen: &Morning) {
+        let Some(ppm) = seen.sulfur else { return };
+        let most = HEATED as i8;
+        match self.heat {
+            Heat::Book => {}
+            // Refused, and what still runs is no good either: colder than both.
+            Heat::Steps
+                if !seen.refused.is_empty()
+                    && seen.set.inlet != self.inlet
+                    && !(MUCH_LESS_PPM..=SULFUR_PPM as i128).contains(&ppm) =>
+            {
+                self.inlet = (self.inlet.min(seen.set.inlet) - COLDER).max(-most);
+            }
+            Heat::Steps if ppm > SULFUR_PPM as i128 => {
+                self.inlet = (seen.set.inlet + HOTTER).min(most);
+            }
+            Heat::Steps if ppm < MUCH_LESS_PPM => {
+                self.inlet = (seen.set.inlet - COLDER).max(-most);
+            }
+            Heat::Steps => self.inlet = seen.set.inlet,
+            Heat::Fits => {
+                self.inlet = self.fits(seen.set, ppm as f64).unwrap_or(self.inlet);
+            }
         }
     }
 
@@ -298,25 +398,46 @@ impl<'a> Planner<'a> {
     }
 
     pub fn acts(&mut self, seen: &Morning) -> Vec<Action> {
-        let plant = Plant::new(self.works, self.menu);
-        let burnt = seen.ran * plant.hour;
+        let hour = Plant::new(self.works, self.menu).hour;
         if self
             .before
-            .is_some_and(|before| seen.tanks[CRUDE] > before - burnt + plant.hour)
+            .is_some_and(|before| seen.tanks[CRUDE] > before - seen.ran * hour + hour)
         {
             self.came += 1;
         }
         self.before = Some(seen.tanks[CRUDE]);
-        match self.planned(&plant, seen) {
-            Some(actions) => actions,
-            None => {
-                self.unplanned += 1;
-                Manager::Usual.acts(self.works, seen)
-            }
+        if !seen.refused.is_empty() {
+            let refused = self.asked.filter(|asked| *asked != seen.set);
+            self.barred.extend(refused);
         }
+        self.minds(seen);
+        let mut open: Vec<_> = self
+            .menu
+            .iter()
+            .map(|setting| setting.heated(self.inlet))
+            .filter(|setting| !self.barred.contains(setting))
+            .collect();
+        // When its flows are refused at this inlet it may also stay with what runs, unless that spoils the diesel.
+        let good = seen.sulfur.is_none_or(|ppm| ppm <= SULFUR_PPM as i128);
+        let flows = seen.set.heated(0);
+        if open.is_empty() || (good && open.iter().all(|setting| setting.heated(0) != flows)) {
+            open.push(seen.set);
+        }
+        let actions = self.planned(&open, seen).unwrap_or_else(|| {
+            self.unplanned += 1;
+            Manager::Usual.acts(self.works, seen)
+        });
+        self.asked = actions.iter().find_map(|action| match action {
+            Action::Run(setting) => Some(*setting),
+            Action::Sell { .. } => None,
+        });
+        actions
     }
 
-    fn planned(&self, plant: &Plant<'_>, seen: &Morning) -> Option<Vec<Action>> {
+    fn planned(&self, open: &[Setting], seen: &Morning) -> Option<Vec<Action>> {
+        // It counts on the book's yields, which are those of the usual inlet.
+        let flows: Vec<_> = open.iter().map(|setting| setting.heated(0)).collect();
+        let plant = Plant::new(self.works, &flows);
         let ahead = self.expects(seen);
         let last = if seen.day + ahead.len() >= self.days {
             usual_prices()
@@ -338,13 +459,13 @@ impl<'a> Planner<'a> {
         let (morning, day) = (morning?, day?);
         let mut actions = Vec::new();
         // The refinery takes one setting a day: the one that the plan runs longest.
-        let longest = (0..self.menu.len()).max_by_key(|&k| (day[k], std::cmp::Reverse(k)))?;
+        let longest = (0..open.len()).max_by_key(|&k| (day[k], std::cmp::Reverse(k)))?;
         if day[longest] > Q::ZERO {
-            actions.push(Action::Run(self.menu[longest]));
+            actions.push(Action::Run(open[longest]));
         }
         for stock in 1..STOCKS.len() {
             let most = jetty_fg(plant.works, stock) as i128 / FG_IN_A_KG / 1000;
-            let tons = (morning[self.menu.len() + stock - 1].ceil() + 999) / 1000;
+            let tons = (morning[open.len() + stock - 1].ceil() + 999) / 1000;
             if tons > 0 {
                 actions.push(Action::Sell {
                     stock: stock as u8,
@@ -359,6 +480,15 @@ impl<'a> Planner<'a> {
 // ---------------------------------------------------------------------------------------------------------------------------
 // The ceiling
 // ---------------------------------------------------------------------------------------------------------------------------
+
+/// The menu for a ceiling: the book's flows at the inlet that suits this refinery's catalyst, without those that it refuses there.
+pub fn suited(book: &Works, works: &Works, menu: &[Setting]) -> Vec<Setting> {
+    let inlet = Planner::new(book, menu, DAYS).told(works).inlet();
+    let suited: Vec<_> = menu.iter().map(|setting| setting.heated(inlet)).collect();
+    works.prepare(&suited);
+    let runs = |setting: &Setting| works.at(*setting).is_ok();
+    suited.into_iter().filter(runs).collect()
+}
 
 /// A month's multipliers: what a kilogram in each tank and an hour of the refinery are worth at every step.
 pub struct Ceiling<'a> {

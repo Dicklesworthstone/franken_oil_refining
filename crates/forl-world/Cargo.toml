@@ -24,6 +24,8 @@ forl-thermo-bridge.workspace = true
 # The planner of `provisional_planner` lives outside the library: the world must not know a solver.
 forl-opt.workspace = true
 forl-plan.workspace = true
+# The month with a sealed catalyst: its runner may open the seal.
+forl-truth = { workspace = true, features = ["trusted-reader"] }
 # `plant_scaling` counts the digests of a settled hour.
 forl-types = { workspace = true, features = ["digest-probe"] }
 

@@ -113,7 +113,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 |---|---|---|---|---|---|
 | GOAL-01 Every domain has typed decisions, data and a gate; `coverage.toml` resolves | Core | PARTIAL | Code touches 7 of 15 domains. No `coverage.toml` | BD-196.1 (17), §3.4 | Yes, late |
 | GOAL-02 Every physical quantity closes in exact integers | Core | PARTIAL | Holds on every synthetic case run, including the 10⁵-step test. Fails conditions 3 to 8 | BD-058 (20), BD-061 (21) | Yes |
-| GOAL-03 Sealed truth; the planner is fitted from observations | Core | NOT_STARTED | No `forl-truth`, no `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
+| GOAL-03 Sealed truth; the planner is fitted from observations | Core | PARTIAL | `forl-truth` seals one number of the refinery's month, the activity of a catalyst, and a planner learns it from the lab, no better so far than a plain rule that feels its way (RC-37). No `forl-plannermodel` | BD-142 (26), BD-147 (24), BD-151 (39) | Yes, late |
 | GOAL-04 An honest gym | Core | PARTIAL | One made-up month runs behind the contract's runner and its actor port (RC-09), and its money is settled exactly (RC-10). Five casts play it on the same luck, and an unscored card ranks them (RC-11) and says how much was possible (RC-31). The planner beats one simple rule by 1.6% if prices and barges are told a week ahead (RC-11.4), and is not shown to beat it otherwise (RC-11.3). No sealed season | BD-159 (35), BD-169 (44), BD-187 (49) | Yes, very late. RC-09 to RC-11 come first |
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
@@ -218,7 +218,7 @@ All seven non-goals (L1017–1023) are respected: no plant write path, no fork, 
 | Promise | Status | Evidence |
 |---|---|---|
 | Design rule 1: exact physical accounting | PARTIAL | Holds wherever it was run, on synthetic plants |
-| Design rule 2: sealed truth | NOT_STARTED | §3.1 GOAL-03 |
+| Design rule 2: sealed truth | PARTIAL | §3.1 GOAL-03 |
 | Design rule 3: evidence on every number | PARTIAL | §2.2 row 6 |
 | Design rule 4: frozen forecasts | PARTIAL | Frozen and stamped; not scored |
 | About 40 worked capability sections | WORKING as example programs, except the linefill section (REGRESSED) | 113 of 117 commands run as described: 97 succeed and 16 end in the refusal README shows |
@@ -351,8 +351,9 @@ are estimates, not measurements.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
   nothing; hidden changes never move the plan in 300 twins. All four hold (`evidence/RC-10.1/`, `evidence/RC-10.2/`).
-- **Still missing:** the planner of the small plant knows all prices beforehand, and no planner learns its yields from the plant (BD-147). At
-  the refinery the planner takes the prices it expects for certain.
+- **Still missing:** the planner of the small plant knows all prices beforehand, and no planner learns its yields from the plant (BD-147). At the refinery one
+  learns a single hidden number, how active a catalyst is (RC-37), and a rule without a model earns as much there. It takes a plant with more than one
+  hidden number to show what a fitted model is worth. The planner also takes the prices it expects for certain.
 - **Plan:** RC-32 has built one small model of the plant that the exact solver can handle: 5 days ahead in 5 ms, renewed daily. On a
   synthetic plant that lost only 0.4 points of the possible gain against 10 days. RC-10.1 filled it from observations only and
   applies only checked plans. RC-10.2 settles deliveries and opening and closing stock at frozen synthetic prices, and prints

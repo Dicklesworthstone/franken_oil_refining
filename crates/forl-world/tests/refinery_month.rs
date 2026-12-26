@@ -1,13 +1,15 @@
 //! The month at the refinery from crude: an agent sets the crude tower and sells from the tanks, and every atom and joule of the whole refinery is
-//! accounted for. Four settings are settled here and shared by all tests.
+//! accounted for. The settings that are settled here are shared by all tests.
 #[allow(dead_code)]
 #[path = "../examples/refinery_month.rs"]
 mod month;
 
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
-use month::ahead::{Ceiling, Planner};
-use month::hours::{HOUR_NS, HourError, Refinery, Setting, Works, hours_between};
+use month::ahead::{Ceiling, Heat, Planner, suited};
+use month::hours::{
+    HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
+};
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::outside::{help, play_outside};
 use month::plant::{
@@ -15,32 +17,30 @@ use month::plant::{
     makes_fg,
 };
 use month::site::{self, own_gas};
+use month::truth::{CATALYSTS, Hidden};
 use std::sync::LazyLock;
 
-const LESS_DIESEL: Setting = Setting {
-    kerosene: 1000,
-    diesel: 950,
-    gas_oil: 1000,
-};
+const LESS_DIESEL: Setting = Setting::new(1000, 950, 1000);
 /// The hydrotreater gets too little oil for its gas.
-const TOO_LITTLE: Setting = Setting {
-    kerosene: 1000,
-    diesel: 800,
-    gas_oil: 1000,
-};
+const TOO_LITTLE: Setting = Setting::new(1000, 800, 1000);
 /// And here more oil than its catalyst was ever tried with.
-const TOO_MUCH: Setting = Setting {
-    kerosene: 1000,
-    diesel: 1060,
-    gas_oil: 1000,
-};
+const TOO_MUCH: Setting = Setting::new(1000, 1060, 1000);
 
 /// What the planner may run here.
 const MENU: [Setting; 2] = [Setting::USUAL, LESS_DIESEL];
 
 static WORKS: LazyLock<Works> = LazyLock::new(|| {
     let works = Works::new().unwrap();
-    works.prepare(&[Setting::USUAL, LESS_DIESEL, TOO_LITTLE, TOO_MUCH]);
+    let colder = Setting::USUAL.heated(OPENS_AT);
+    works.prepare(&[Setting::USUAL, LESS_DIESEL, TOO_LITTLE, TOO_MUCH, colder]);
+    works
+});
+
+/// The same refinery with the weakest of the nine catalysts.
+static WEAK: LazyLock<Works> = LazyLock::new(|| {
+    let works = WORKS.with_catalyst(0.75);
+    let inlets = [OPENS_AT, 0, 9, 10].map(|inlet| Setting::USUAL.heated(inlet));
+    works.prepare(&inlets);
     works
 });
 
@@ -248,10 +248,10 @@ fn a_stop_for_want_of_work_leaves_the_books_right() {
 fn full_tanks_and_empty_ones_stop_the_refinery() {
     let works = &*WORKS;
     // Nobody sells. Each tank began with two days' make and holds five days'.
-    let Played { hours, sales, .. } = play_as(works, &quiet(6), Manager::Idle).unwrap();
+    let Played { hours, sales, .. } = play_as(works, works, &quiet(6), Manager::Idle).unwrap();
     assert_eq!((hours, sales), (ROOM_HOURS - 48, 0));
     // No ship comes, and everything is sold.
-    let played = play_as(works, &quiet(8), Manager::Usual).unwrap();
+    let played = play_as(works, works, &quiet(8), Manager::Usual).unwrap();
     assert_eq!(played.hours, SHIP_HOURS);
     assert_eq!(played.missing, 0);
     // At the prices of a middling month nobody earns by keeping a stock.
@@ -310,7 +310,7 @@ done
 done
 ";
     let mut heard = Vec::new();
-    let played = play_outside(works, &quiet(3), words.as_bytes(), &mut heard).unwrap();
+    let played = play_outside(works, works, &quiet(3), words.as_bytes(), &mut heard).unwrap();
     let heard = String::from_utf8(heard).unwrap();
     let lines: Vec<_> = heard.lines().collect();
     assert!(
@@ -332,7 +332,9 @@ done
     assert!(lines[10].contains("no product is called wine"), "{heard}");
     assert!(
         lines[11].starts_with("{\"day\":1,")
-            && lines[11].ends_with("\"hours_run\":24,\"refused\":[]}"),
+            && lines[11].ends_with(
+                "\"hours_run\":24,\"set\":\"1000/950/1000\",\"diesel_sulfur_ppm\":1787,\"refused\":[]}"
+            ),
         "{heard}"
     );
     // On the third morning it said nothing more.
@@ -362,7 +364,7 @@ fn the_help_shows_commands_that_work() {
         .collect();
     assert_eq!(words.lines().count(), 4, "{words}");
     let mut heard = Vec::new();
-    play_outside(&WORKS, &quiet(1), words.as_bytes(), &mut heard).unwrap();
+    play_outside(&WORKS, &WORKS, &quiet(1), words.as_bytes(), &mut heard).unwrap();
     let heard = String::from_utf8(heard).unwrap();
     // The opening, the morning and three answers.
     assert_eq!(heard.lines().count(), 5, "{heard}");
@@ -394,8 +396,8 @@ fn every_play_is_a_point_under_the_ceiling() {
     let planned = play(works, &outside, &mut |seen| planner.acts(seen)).unwrap();
     assert_eq!((planner.unplanned, planned.missing), (0, 0));
     assert_eq!(planned.refused, Vec::<String>::new());
-    let usual = play_as(works, &outside, Manager::Usual).unwrap();
-    let idle = play_as(works, &outside, Manager::Idle).unwrap();
+    let usual = play_as(works, works, &outside, Manager::Usual).unwrap();
+    let idle = play_as(works, works, &outside, Manager::Idle).unwrap();
     let changing = play(works, &outside, &mut busy).unwrap();
     assert!(idle.earned() < usual.earned());
     assert!(usual.earned() < planned.earned());
@@ -427,7 +429,7 @@ fn a_play_that_cannot_be_is_no_point_of_the_problem() {
     let works = &*WORKS;
     let outside = Outside::new(7, 12);
     let ceiling = Ceiling::new(works, &MENU, &outside).unwrap();
-    let played = play_as(works, &outside, Manager::Usual).unwrap();
+    let played = play_as(works, works, &outside, Manager::Usual).unwrap();
     assert!(ceiling.over(&played).is_ok());
     let mut more = played.clone();
     more.sold[0].mass_fg += FG_PER_TON as u128;
@@ -510,4 +512,235 @@ fn players_with_dice_find_no_play_without_a_place_under_the_ceiling() {
         waited > 0 && stood > 0 && refused > 0,
         "{waited} {stood} {refused}"
     );
+}
+
+/// Bandar Abbas's nine printed runs, worked out by a program that shares nothing with FORL but the printed numbers (`evidence/RC-37/bandar.py`).
+#[test]
+fn the_nine_catalysts_are_those_of_the_printed_runs() {
+    let apart = [1.0, 1.39, 1.35, 0.75, 0.79, 1.46, 1.19, 1.34, 1.33];
+    for (here, there) in CATALYSTS.iter().zip(apart) {
+        assert!((here - there).abs() < 0.0051, "{here} and {there}");
+    }
+}
+
+#[test]
+fn a_secret_brings_back_its_catalyst_and_its_commitment() {
+    let one = |secret| {
+        let hidden = Hidden::new(secret);
+        (hidden.activity().to_bits(), hidden.commitment())
+    };
+    let all: Vec<_> = (0..200).map(one).collect();
+    assert_eq!(one(7), all[7]);
+    let count = |mut seen: Vec<u64>| {
+        seen.sort_unstable();
+        seen.dedup();
+        seen.len()
+    };
+    assert_eq!(
+        count(all.iter().map(|(catalyst, _)| *catalyst).collect()),
+        9
+    );
+    // Two worlds with the same catalyst do not show it.
+    let first = |digest: &forl_flowsheet::network::Digest32| {
+        u64::from_le_bytes(digest.as_bytes()[..8].try_into().unwrap())
+    };
+    assert_eq!(
+        count(all.iter().map(|(_, seal)| first(seal)).collect()),
+        200
+    );
+}
+
+#[test]
+fn heat_wears_the_catalyst_and_cold_spares_it() {
+    let each: Vec<_> = (-12..=12).map(plant::wear_cents).collect();
+    assert!(each.windows(2).all(|pair| pair[0] < pair[1]));
+    assert_eq!(plant::wear_cents(0), 0);
+    // A charge of 1.3 million dollars lasts 27 months at the usual heat, which is 65 dollars an hour, and nobody saves more than that.
+    assert!((-6500..-5900).contains(&each[0]), "{}", each[0]);
+    // Fourteen degrees Fahrenheit hotter it ages 5.6 / 1.1 times as fast.
+    assert!((26_000..29_000).contains(&plant::wear_cents(8)));
+}
+
+/// The planner that takes the book's catalyst for the real one makes diesel that nobody buys as diesel, all month. The one that reads the lab does so
+/// for a day.
+#[test]
+fn a_planner_that_reads_the_lab_finds_the_inlet_of_a_weak_catalyst() {
+    let (book, works) = (&*WORKS, &*WEAK);
+    let menu = [Setting::USUAL];
+    let outside = Outside::new(7, 8);
+    let suits = suited(book, works, &menu);
+    let ceiling = Ceiling::new(works, &suits, &outside).unwrap();
+    let mut full = Vec::new();
+    let mut plays = |heat: Option<Heat>| {
+        let planner = Planner::new(book, &menu, 8);
+        let mut planner = match heat {
+            Some(heat) => planner.minding(heat),
+            None => planner.told(works),
+        };
+        let mut game = Game::new(works, outside.clone()).unwrap();
+        let mut seen = Vec::new();
+        while game
+            .morning(&mut |morning| {
+                seen.push((morning.set.inlet, morning.sulfur));
+                planner.acts(morning)
+            })
+            .unwrap()
+        {}
+        assert_eq!(planner.unplanned, 0);
+        let played = game.played().unwrap();
+        assert_eq!((played.missing, played.missing_j), (0, 0));
+        let bounded = ceiling.over(&played).unwrap();
+        // The wear is rounded to a thousandth of a cent for a kilogram of crude.
+        let above = bounded.counted - played.earned();
+        assert!((0..700_000).contains(&above), "{above} cents");
+        assert!(bounded.counted <= bounded.most);
+        // Whatever ran into the diesel's tank was good enough for it, if it holds any.
+        let state = game.runner.world().unwrap().state();
+        let diesel = state.farm().tank(&plant::tank(4)).unwrap();
+        let tank = forl_flowsheet::network::ProcessStream {
+            inventory: diesel.inventory().clone(),
+            enthalpy: works.usual().crude().enthalpy,
+        };
+        let empty = works.mass_fg(diesel.inventory()) == 0;
+        assert!(empty || site::sulfur_ppmw(&works.basis, &tank) <= SULFUR_PPM);
+        full.push(!empty);
+        (played, seen)
+    };
+    let (believes, seen) = plays(Some(Heat::Book));
+    assert_eq!(seen[0], (OPENS_AT, None));
+    let ppm = seen[1].1.unwrap();
+    assert!((2400..2600).contains(&ppm), "{ppm}");
+    assert!(seen[1..].iter().all(|morning| *morning == (0, Some(ppm))));
+    let (learns, seen) = plays(Some(Heat::Fits));
+    assert_eq!(seen[1], (0, Some(ppm)));
+    for (inlet, sulfur) in &seen[2..] {
+        assert!((9..=10).contains(inlet), "{inlet}");
+        assert!((1800..1950).contains(&sulfur.unwrap()));
+    }
+    // Without a model: one step up, and the lab likes it.
+    let (feels, seen) = plays(Some(Heat::Steps));
+    assert_eq!(seen[1], (0, Some(ppm)));
+    assert!(seen[2..].iter().all(|(inlet, _)| *inlet == 9), "{seen:?}");
+    let (told, seen) = plays(None);
+    assert!((9..=10).contains(&seen[1].0));
+    // Diesel at 710 dollars a ton and heavy oil at 430: every day costs some 700,000 dollars.
+    assert!(learns.earned() > believes.earned() + 300_000_000);
+    assert!(feels.earned() > believes.earned() + 300_000_000);
+    assert!(told.earned() > learns.earned());
+    assert!(told.wear > 0 && believes.wear == 0);
+    // The one that believes the book has sold its last diesel.
+    assert_eq!(full, [false, true, true, true]);
+}
+
+/// It strikes the setting off its menu, and in the end it stays with what runs.
+#[test]
+fn a_planner_does_not_ask_twice_for_what_was_refused() {
+    let works = &*WORKS;
+    let mut game = Game::new(works, quiet(12)).unwrap();
+    let mut first = None;
+    game.morning(&mut |morning| {
+        first = Some(morning.clone());
+        Vec::new()
+    })
+    .unwrap();
+    let mut morning = first.unwrap();
+    for runs in MENU {
+        morning.set = runs.heated(OPENS_AT);
+        morning.refused.clear();
+        asks_until_it_stays(&morning);
+    }
+}
+
+#[test]
+fn a_planner_without_a_model_goes_colder_only_from_what_is_no_good() {
+    let works = &*WORKS;
+    let mut game = Game::new(works, quiet(12)).unwrap();
+    let mut first = None;
+    game.morning(&mut |morning| {
+        first = Some(morning.clone());
+        Vec::new()
+    })
+    .unwrap();
+    let mut morning = first.unwrap();
+    morning.set = Setting::USUAL.heated(OPENS_AT);
+    // It asked for the usual inlet on the first morning and was refused.
+    let goes = |ppm: i128, refused: bool| {
+        let mut planner = Planner::new(works, &MENU, 12).minding(Heat::Steps);
+        planner.acts(&morning);
+        assert_eq!(planner.inlet(), 0);
+        let mut second = morning.clone();
+        second.sulfur = Some(ppm);
+        second
+            .refused
+            .extend(refused.then(|| String::from("the real refinery refuses")));
+        planner.acts(&second);
+        planner.inlet()
+    };
+    assert_eq!(goes(1800, true), OPENS_AT);
+    assert_eq!(goes(1600, true), OPENS_AT - 3);
+    assert_eq!(goes(2100, true), OPENS_AT - 3);
+    assert_eq!(goes(2100, false), OPENS_AT + 9);
+    assert_eq!(goes(1800, false), OPENS_AT);
+    assert_eq!(goes(1600, false), OPENS_AT - 3);
+}
+
+/// Every morning of this kind it asks for something new, always with a plan.
+fn asks_until_it_stays(morning: &Morning) {
+    let mut morning = morning.clone();
+    let mut planner = Planner::new(&WORKS, &MENU, 12);
+    let mut refused = Vec::new();
+    loop {
+        let asked = planner.acts(&morning).iter().find_map(|act| match act {
+            Action::Run(setting) => Some(*setting),
+            Action::Sell { .. } => None,
+        });
+        let asked = asked.unwrap();
+        assert_eq!(planner.unplanned, 0);
+        if asked == morning.set {
+            break;
+        }
+        assert!(MENU.contains(&asked) && !refused.contains(&asked));
+        refused.push(asked);
+        morning.refused = vec!["the real refinery refuses".into()];
+    }
+    assert!(!refused.is_empty());
+}
+
+/// A player from outside a sealed month asks the book and hears nothing of the real refinery before the first diesel has been made.
+#[test]
+fn a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks() {
+    let (book, weak) = (&*WORKS, &*WEAK);
+    let strong = book.with_catalyst(1.46);
+    let words = "try 1000/1000/1000\nrun 1000/1000/1000\nrun 1000/1000/1000+13\ntry 1000/1000/1000+x\nsell diesel 100\ndone\n";
+    let [weak, strong] = [weak, &strong].map(|works| {
+        let mut heard = Vec::new();
+        let played = play_outside(book, works, &quiet(2), words.as_bytes(), &mut heard).unwrap();
+        (played, String::from_utf8(heard).unwrap())
+    });
+    let lines = |heard: &str| heard.lines().map(str::to_owned).collect::<Vec<_>>();
+    let [first, second] = [&weak.1, &strong.1].map(|heard| lines(heard));
+    assert_eq!(first[..7], second[..7]);
+    assert!(
+        first[1].contains("\"set\":\"1000/1000/1000-7\",\"diesel_sulfur_ppm\":null"),
+        "{}",
+        first[1]
+    );
+    assert!(
+        first[2].contains("\"diesel_sulfur_ppm\":1861"),
+        "{}",
+        first[2]
+    );
+    assert_eq!(first[3], "{\"runs\":\"1000/1000/1000\"}");
+    assert!(first[4].contains("11 K hotter"), "{}", first[4]);
+    assert!(first[5].contains("whole kelvins"), "{}", first[5]);
+    // The weak one did as it was told. The strong one takes up too much hydrogen for that, says so, and runs on as it did.
+    assert_ne!(first[7], second[7]);
+    assert!(
+        first[7].contains("\"set\":\"1000/1000/1000\"") && first[7].ends_with("\"refused\":[]}")
+    );
+    assert!(
+        second[7].contains("\"set\":\"1000/1000/1000-7\"") && second[7].contains("gas over oil")
+    );
+    // The weak one's diesel fills the heavy oil's tank, and the refinery stands.
+    assert_eq!((strong.0.hours, weak.0.hours), (48, 41));
 }

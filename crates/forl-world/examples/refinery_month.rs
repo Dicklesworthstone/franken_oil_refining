@@ -4,6 +4,8 @@
 //! that plans ahead and one that cheats, and prints what each earned and, with a proof, what nobody could have passed (`most_usd`, `refinery_month/ahead.rs`).
 //! `refinery_month play [MONTH] [DAYS]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the words.
 //! At the end it prints what those managers earned in the same month. `refinery_month help` says how to play.
+//! `refinery_month sealed [MONTHS] [DAYS] [FIRST]` and `refinery_month sealed play [MONTH] [DAYS]` do the same with a catalyst in the hydrotreater that
+//! only the refinery knows (`refinery_month/truth.rs`), and `refinery_month sealed check SECRET` draws a catalyst again when its secret is told.
 //! `refinery_month settings A B C ...` settles one hour under each setting KEROSENE/DIESEL/GASOIL in thousandths of the usual flows, 1000/950/1000 for
 //! example, and prints what it makes or why the refinery refuses.
 //!
@@ -24,14 +26,20 @@ pub mod managers;
 pub mod outside;
 #[path = "refinery_month/plant.rs"]
 pub mod plant;
+#[path = "refinery_month/truth.rs"]
+pub mod truth;
 
-use ahead::Ceiling;
-use hours::Works;
+use ahead::{Ceiling, suited};
+use hours::{OPENS_AT, Setting, Works};
 use managers::{MENU, Manager, Played, play_as};
-use outside::{help, play_outside, quoted, setting, told};
+use outside::{help, play_outside, quoted, sealed_help, setting, told};
 use plant::{DAYS, Outside};
+use std::collections::BTreeMap;
+use std::hash::{BuildHasher, Hasher, RandomState};
 use std::io::Write;
+use std::ops::Range;
 use std::time::{Duration, Instant};
+use truth::Hidden;
 
 /// One line to whoever listens. Nobody has to listen to the end.
 fn say(line: &str) -> Result<(), String> {
@@ -54,44 +62,115 @@ fn result(
         format!("\"sales_usd\":{}", dollars(played.sales)),
         format!("\"crude_usd\":{}", dollars(played.crude)),
         format!("\"stocks_usd\":{}", dollars(played.stocks)),
+        format!("\"wear_usd\":{}", dollars(played.wear)),
         format!("\"hours\":{}", played.hours),
         format!("\"changes\":{}", played.changes),
         format!("\"least_power_left_mw\":{:.3}", played.least_left_w / 1e6),
         format!("\"missing_nmol\":{}", played.missing),
         format!("\"missing_j\":{}", played.missing_j),
         format!("\"refused\":{}", played.refused.len()),
+        format!("\"unplanned\":{}", played.unplanned),
         format!("\"world\":\"{}\"}}", played.world),
     ]
     .join(","))
 }
 
-/// FORL's own managers in one month. `took` gathers the time of each.
+/// What FORL's own managers earned in one month, a line for each. `took` gathers the time of each.
 fn own(
-    works: &Works,
+    [book, works]: [&Works; 2],
+    managers: &[Manager],
     month: u64,
     outside: &Outside,
     ceiling: &Ceiling<'_>,
     took: &mut [Duration],
-) -> Result<(), String> {
-    for (manager, took) in Manager::ALL.into_iter().zip(took) {
+) -> Result<Vec<String>, String> {
+    let each = managers.iter().zip(took).map(|(&manager, took)| {
         let start = Instant::now();
-        let played = play_as(works, outside, manager)?;
+        let played = play_as(book, works, outside, manager)?;
         *took += start.elapsed();
-        say(&result(month, manager.name(), &played, ceiling)?)?;
+        result(month, manager.name(), &played, ceiling)
+    });
+    each.collect()
+}
+
+/// What was hidden in a month.
+fn revealed(month: u64, secret: u64) -> String {
+    let hidden = Hidden::new(secret);
+    format!(
+        "{{\"month\":{month},\"secret\":\"{secret}\",\"catalyst\":{:.4},\"commitment\":\"{}\"}}",
+        hidden.activity(),
+        hidden.commitment()
+    )
+}
+
+/// Months with a sealed catalyst each. The number of the month is its secret, so that anybody can play them again. Months with the same catalyst share
+/// their settled hours.
+fn sealed_months(book: &Works, months: Range<u64>, days: usize) -> Result<(), String> {
+    let mut alike = BTreeMap::<u64, Vec<u64>>::new();
+    for month in months {
+        let catalyst = Hidden::new(month).activity().to_bits();
+        alike.entry(catalyst).or_default().push(month);
     }
-    Ok(())
+    let play = |months: &[u64]| -> Result<Vec<(u64, Vec<String>)>, String> {
+        let works = Hidden::new(months[0]).works(book);
+        let menu = suited(book, &works, &MENU);
+        let each = months.iter().map(|&month| {
+            let outside = Outside::new(month, days);
+            let ceiling = Ceiling::new(&works, &menu, &outside)?;
+            let took = &mut [Duration::ZERO; Manager::SEALED.len()];
+            let mut lines = vec![revealed(month, month)];
+            let both = [book, &works];
+            lines.extend(own(
+                both,
+                &Manager::SEALED,
+                month,
+                &outside,
+                &ceiling,
+                took,
+            )?);
+            Ok((month, lines))
+        });
+        each.collect()
+    };
+    let all = std::thread::scope(|scope| {
+        let threads: Vec<_> = alike
+            .values()
+            .map(|months| scope.spawn(|| play(months)))
+            .collect();
+        let ended = threads
+            .into_iter()
+            .map(|thread| thread.join().expect("a month that ends"));
+        ended.collect::<Result<Vec<_>, _>>()
+    })?;
+    let mut all = all.concat();
+    all.sort();
+    all.iter()
+        .flat_map(|(_, lines)| lines)
+        .try_for_each(|line| say(line))
 }
 
 #[allow(dead_code)]
 fn main() -> Result<(), String> {
-    let args: Vec<String> = std::env::args().skip(1).collect();
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    let sealed = args.first().is_some_and(|word| word == "sealed");
+    if sealed {
+        args.remove(0);
+    }
     let number = |place: usize, usual: u64| {
         args.get(place).map_or(Ok(usual), |text| {
             text.parse().map_err(|error| format!("{text}: {error}"))
         })
     };
     if let Some("help" | "--help" | "-h") = args.first().map(String::as_str) {
-        return say(&format!("refinery_month play [MONTH] [DAYS]\n\n{}", help()));
+        return say(&format!(
+            "refinery_month play [MONTH] [DAYS]\nrefinery_month sealed play [MONTH] [DAYS]\n\n{}\n\n{}",
+            help(),
+            sealed_help()
+        ));
+    }
+    if let (true, Some("check")) = (sealed, args.first().map(String::as_str)) {
+        let secret = number(1, 0)?;
+        return say(&revealed(0, secret));
     }
     let works = Works::new()?;
     match args.first().map(String::as_str) {
@@ -115,13 +194,44 @@ fn main() -> Result<(), String> {
             let outside = Outside::new(month, days as usize);
             // Beside the lines that the player reads.
             eprintln!("{}\n", help());
-            let played =
-                play_outside(&works, &outside, std::io::stdin().lock(), std::io::stdout())?;
+            // The system's own source of chance, so that the secret is nobody's before the end.
+            let secret = RandomState::new().build_hasher().finish();
+            let hidden = sealed.then(|| Hidden::new(secret));
+            let real = hidden.as_ref().map(|hidden| hidden.works(&works));
+            if let Some(hidden) = &hidden {
+                eprintln!("{}\n", sealed_help());
+                // Settled before the first line, so that no pause between two lines depends on what is hidden.
+                if let Some(real) = &real {
+                    real.prepare(&[real.opens]);
+                }
+                say(&format!("{{\"commitment\":\"{}\"}}", hidden.commitment()))?;
+            }
+            let runs = real.as_ref().unwrap_or(&works);
+            let (hears, says) = (std::io::stdin().lock(), std::io::stdout());
+            let played = play_outside(&works, runs, &outside, hears, says)?;
+            if sealed {
+                say(&revealed(month, secret))?;
+            }
             works.prepare(&MENU);
-            let ceiling = Ceiling::new(&works, &MENU, &outside)?;
+            let menu = suited(&works, runs, &MENU);
+            let ceiling = Ceiling::new(runs, &menu, &outside)?;
             say(&result(month, "you", &played, &ceiling)?)?;
+            let managers = if sealed {
+                Manager::SEALED
+            } else {
+                Manager::ALL
+            };
             let mut took = [Duration::ZERO; Manager::ALL.len()];
-            own(&works, month, &outside, &ceiling, &mut took)?;
+            for line in own(
+                [&works, runs],
+                &managers,
+                month,
+                &outside,
+                &ceiling,
+                &mut took,
+            )? {
+                say(&line)?;
+            }
             // Whoever plays reads JSON to the end.
             return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
         }
@@ -134,13 +244,27 @@ fn main() -> Result<(), String> {
                 MENU.len(),
                 start.elapsed().as_secs_f64()
             );
+            if sealed {
+                works.prepare(&[Setting::USUAL.heated(OPENS_AT)]);
+                sealed_months(&works, first..first + months, days as usize)?;
+                return say("lane=synthetic gate_eligible=false");
+            }
             let (mut proving, mut took) = (Duration::ZERO, [Duration::ZERO; Manager::ALL.len()]);
             for month in first..first + months {
                 let outside = Outside::new(month, days as usize);
                 let start = Instant::now();
                 let ceiling = Ceiling::new(&works, &MENU, &outside)?;
                 proving += start.elapsed();
-                own(&works, month, &outside, &ceiling, &mut took)?;
+                for line in own(
+                    [&works, &works],
+                    &Manager::ALL,
+                    month,
+                    &outside,
+                    &ceiling,
+                    &mut took,
+                )? {
+                    say(&line)?;
+                }
             }
             let each = |all: Duration| 1000.0 * all.as_secs_f64() / months.max(1) as f64;
             eprintln!(

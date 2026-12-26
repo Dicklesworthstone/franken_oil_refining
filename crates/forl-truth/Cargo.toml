@@ -1,0 +1,18 @@
+[package]
+name = "forl-truth"
+description = "What a simulated refinery world is really like, sealed from whoever plays in it"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[features]
+# Lets a crate issue the credential that opens a seal. Only the trusted runner and the instruments may switch it on.
+trusted-reader = []
+
+[dependencies]
+forl-gym-contract.workspace = true
+
+[lints]
+workspace = true

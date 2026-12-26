@@ -59,6 +59,7 @@ creates = [
 features = [
     "forl-warrant/full", "forl-matdb/assay", "forl-public/archetype", "forl-public/recon", "forl-cli/surface",
     "forl-vv/vv-m1", "forl-emissions/co2-so2", "forl-mcp/minimal", "forl-opt/clarabel",
+    "forl-truth/trusted-reader",
 ]
 
 [[milestone]]

@@ -20,18 +20,30 @@ use forl_flowsheet::network::{
 use site::refinery::{Basis, ExampleError, Site};
 use site::{cooling, gas_machines, leona, own_gas, pumps};
 use std::collections::BTreeMap;
-use std::sync::{Arc, Mutex};
+use std::fmt;
+use std::sync::{Arc, Mutex, OnceLock};
 
 pub const HOUR_NS: i64 = 3_600_000_000_000;
 /// The order of the seven elements in a [`MaterialAmount::Attributed`].
 const ELEMENTS: [u8; 7] = [6, 1, 16, 7, 8, 28, 23];
 
-/// How much of three oils the crude tower gives, in thousandths of the usual flow. What is not drawn stays in the oils below.
+/// Diesel with more sulfur than this may not go into its tank and is worth as much as heavy oil, ppm by weight. Europe's limit from 1 October 1994 on
+/// (Directive 93/12/EEC, article 2: 0.2%). Bandar Abbas's unit, whose bed the hydrotreater has, leaves 1,868 on its first run.
+pub const SULFUR_PPM: f64 = 2000.0;
+/// What such a diesel is called when it leaves.
+pub const OFF_SPEC: &str = "diesel with too much sulfur";
+/// A sealed month opens with the hydrotreater's oil so much colder or hotter than usual, K: there each of the nine catalysts can run (`truth.rs`).
+pub const OPENS_AT: i8 = -7;
+
+/// How much of three oils the crude tower gives, in thousandths of the usual flow, and how hot the hydrotreater runs. What is not drawn stays in the
+/// oils below.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Setting {
     pub kerosene: u16,
     pub diesel: u16,
     pub gas_oil: u16,
+    /// Kelvins by which the hydrotreater's oil comes in hotter than usual (345 °C).
+    pub inlet: i8,
 }
 
 impl Setting {
@@ -39,6 +51,7 @@ impl Setting {
         kerosene: 1000,
         diesel: 1000,
         gas_oil: 1000,
+        inlet: 0,
     };
 
     pub const fn new(kerosene: u16, diesel: u16, gas_oil: u16) -> Self {
@@ -46,7 +59,13 @@ impl Setting {
             kerosene,
             diesel,
             gas_oil,
+            inlet: 0,
         }
+    }
+
+    /// The same flows with the hydrotreater so many kelvins hotter than usual.
+    pub const fn heated(self, inlet: i8) -> Self {
+        Self { inlet, ..self }
     }
 
     fn hour(self) -> site::Hour {
@@ -59,9 +78,21 @@ impl Setting {
         }
     }
 
-    pub fn bytes(self) -> [u8; 6] {
+    pub fn bytes(self) -> [u8; 7] {
         let [a, b, c] = [self.kerosene, self.diesel, self.gas_oil].map(u16::to_le_bytes);
-        [a[0], a[1], b[0], b[1], c[0], c[1]]
+        let [inlet] = self.inlet.to_le_bytes();
+        [a[0], a[1], b[0], b[1], c[0], c[1], inlet]
+    }
+}
+
+/// `1000/950/1000`, and `1000/950/1000+9` when the hydrotreater runs 9 K hotter than usual.
+impl fmt::Display for Setting {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}/{}/{}", self.kerosene, self.diesel, self.gas_oil)?;
+        match self.inlet {
+            0 => Ok(()),
+            kelvins => write!(f, "{kelvins:+}"),
+        }
     }
 }
 
@@ -79,6 +110,8 @@ pub struct Hour {
     /// Power of the steam turbine beyond what the machines for the gas and the pumps take, W. Below nothing it must come from outside.
     /// The fans of the cooling tower are not in it: they hang on the weather, and a month has none yet.
     pub left_w: f64,
+    /// Sulfur in the diesel, ppm by weight.
+    pub sulfur_ppm: f64,
     digest: Digest32,
 }
 
@@ -98,10 +131,16 @@ impl Hour {
         let comes: Vec<Named> = named(whole.comes()).chain(named(own.comes())).collect();
         // The refinery burns these itself.
         let burnt = |name: &str| own_gas::GASES.iter().any(|gas| gas.1 == name);
-        let leaves: Vec<Named> = named(whole.leaves())
+        let mut leaves: Vec<Named> = named(whole.leaves())
             .filter(|product| !burnt(product.0))
             .chain(named(own.leaves()))
             .collect();
+        let diesel = leaves.iter_mut().find(|product| product.0 == "diesel");
+        let diesel = diesel.expect("a refinery that makes diesel");
+        let sulfur_ppm = site::sulfur_ppmw(basis, &diesel.1);
+        if sulfur_ppm > SULFUR_PPM {
+            diesel.0 = OFF_SPEC;
+        }
         let heat_j = i64::try_from(whole.heat_j() + own.heat_j())
             .map_err(|_| RunError::ArithmeticOverflow)?;
         let lifted = pumps::cooled_w(&own, &machines)
@@ -139,6 +178,7 @@ impl Hour {
             leaves,
             heat_j,
             left_w,
+            sulfur_ppm,
             digest,
         })
     }
@@ -199,6 +239,10 @@ pub type Answer = Result<Arc<Hour>, Arc<str>>;
 pub struct Works {
     pub basis: Basis,
     built: Site,
+    /// How it runs when a month opens.
+    pub opens: Setting,
+    /// The hour that gave the units, the tanks and the jetty their size.
+    usual: OnceLock<Arc<Hour>>,
     book: Mutex<BTreeMap<Setting, Answer>>,
 }
 
@@ -210,8 +254,23 @@ impl Works {
         Ok(Self {
             basis,
             built,
+            opens: Setting::USUAL,
+            usual: OnceLock::new(),
             book: Mutex::default(),
         })
+    }
+
+    /// The same refinery with a catalyst in its hydrotreater that is so many times as active. Everything else is as large as here.
+    pub fn with_catalyst(&self, activity: f64) -> Self {
+        let mut built = self.built.clone();
+        built.bed.activity *= activity;
+        Self {
+            basis: site::basis(),
+            built,
+            opens: Setting::USUAL.heated(OPENS_AT),
+            usual: OnceLock::from(self.usual()),
+            book: Mutex::default(),
+        }
     }
 
     /// The hour under a setting. It is settled when somebody asks for it first, and a refusal is kept as well.
@@ -219,14 +278,17 @@ impl Works {
         if let Some(known) = self.book.lock().unwrap().get(&setting) {
             return known.clone();
         }
-        let hour = Hour::settle(&self.basis, &self.built, setting);
+        let mut built = self.built.clone();
+        built.bed.inlet_k += f64::from(setting.inlet);
+        let hour = Hour::settle(&self.basis, &built, setting);
         let answer = hour.map(Arc::new).map_err(|error| told(&error).into());
         self.book.lock().unwrap().insert(setting, answer.clone());
         answer
     }
 
     pub fn usual(&self) -> Arc<Hour> {
-        self.at(Setting::USUAL).expect("the usual hour runs")
+        let runs = || self.at(Setting::USUAL).expect("the usual hour runs");
+        self.usual.get_or_init(runs).clone()
     }
 
     /// Settle these at the same time, on one thread each.

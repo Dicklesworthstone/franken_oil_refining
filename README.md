@@ -57,7 +57,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:ed334f2cd3fb81d7e0daea84f39cfd14c685a4c8b8021846908913cbd74edcba -->
+<!-- status:begin blake3:c36132cc98f6cb821ba2b3cb8af4bc69023c2ea4c40ceaf5934f7f7ce5fbfc0e -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -73,7 +73,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 120 | 3 | 26 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 120 | 4 | 26 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -84,7 +84,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 |---|---|---|---|---|---|
 | GOAL-01 | Every management domain has typed decisions, a data model and a gate | M1 | designed | 0 of 1 | no gate |
 | GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | slice landed: 100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain | 0 of 2 | 0 of 2 |
-| GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: 300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet | 0 of 3 | 0 of 1 |
+| GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: the refinery's month can hide how active a catalyst is, behind a type that opens only with a reader's credential; a planner learns that one number from the lab, and a plain rule earns as much. Nobody fits a whole model yet | 0 of 4 | 0 of 1 |
 | GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 87% of a proved ceiling | 6 of 17 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |

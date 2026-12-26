@@ -1848,7 +1848,7 @@ has six made-up units; here every hour comes from the network of published units
 - **What stops it.** The crude is gone, or a product has no room. Then it stands for whole hours. A setting that a unit's model does not
   cover is refused, and the manager is told which unit, which variable and the range. A model that finds no answer inside its range is named
   without one. Those ranges are open to this seat: it runs the refinery.
-- **What is left out.** Nothing here looks at the quality of a product: a kerosene that is drawn heavier sells at the same price. So more
+- **What is left out.** Of the products' qualities only the diesel's sulfur counts (RC-37): a kerosene that is drawn heavier sells at the same price. So more
   kerosene always pays, until the hydrotreater refuses. Of 23 settings that were tried 17 ran, and the best at the usual prices is 1200/950/1000, at the
   edge of what may be asked, and no manager here has a reason to leave it. The hydrotreater of the naphtha works on a copy of a stream, so
   its two fires are in the books and its hydrogen is not. The power that the steam turbine has left after the machines for the gas and the
@@ -1899,3 +1899,35 @@ hold, then the refinery runs and a ship may land.
   finds 10.67 as the best that the problem allows, and 7.17 when no crude may stay on a ship. In the problem the refinery stands whenever that pays,
   and the crude of a later ship goes unpaid; in the month it stands only when a tank is full. So the proof loses little there, and the problem
   is what is loose. A ceiling is never too low, but in such months it says little. `evidence/RC-35/` has every month.
+
+### A month with a sealed catalyst (RC-37)
+
+In the months above whoever plays holds the same model that makes the truth. `refinery_month sealed` hides one number of it: how active the
+hydrotreater's catalyst is. `examples/refinery_month/truth.rs` draws it, `forl-truth` seals it, and there are two refineries from then on: the real
+one, which runs, and the book's, which every manager and player asks.
+
+- **Where the nine catalysts come from.** Bandar Abbas's diesel unit has nine printed runs. The book's catalyst is set on the first. FORL's bed
+  gives back each of the others with a catalyst from 0.75 to 1.46 times as active, and a sealed month has one of the nine. The paper gives no reason
+  for the spread, and catalyst, oil and gauges may all have a part in it.
+- **Why it matters.** Diesel with more than 2,000 ppm of sulfur runs into the heavy-oil tank (Directive 93/12/EEC allowed 0.2% from 1 October 1994
+  on). This rule holds in every month here; with the book's catalyst the planner's whole menu meets it. A weak catalyst does not, until its oil
+  comes in hotter. A strong one takes up so much hydrogen that less gas passes over the oil than in any of the plant's runs, and the refinery
+  refuses until it is colder. Under the usual flows the window between the two is about 9 K wide, and no inlet serves all nine.
+- **What heat costs.** The catalyst wears out faster: 65 dollars an hour at the usual inlet, five times as much 7.8 K hotter. The charge is Bandar
+  Abbas's 52 t at 11.3 dollars a pound (PNNL-33622, table 4). The ageing is that of another diesel unit in 2011, once as it ran and once while it
+  ran 14 °F more severely. That each kelvin adds the same share is this month's own reading of those two rates.
+- **What there is to learn.** A catalyst of another activity leaves as much sulfur as the book's does some kelvins hotter or colder, within 2% from
+  75% to 135% (`evidence/RC-37/heat.tsv`). So one number is enough, and one reading of the lab gives it. `learns the catalyst` keeps the book's menu
+  and yields and shifts the inlet by it. `feels its way` has no model: 9 K hotter after a bad diesel, which is as far as the window is wide, and 3 K
+  colder after one below 1,700 ppm. After a refusal it stays as it is if that diesel is good, and else goes 3 K colder. `plans ahead` never doubts the book, and `is told the catalyst` has tried the real one before the month began. None of them
+  asks twice for a setting that was refused. The inlet goes 11 K either way: one kelvin more, and the coldest is below what the bed's law covers.
+- **What the seal does.** `truth.rs` alone opens the seal, for the refinery that runs and for the line after the month. A player hears the book's answers, its gauges, the lab, and that the real refinery
+  refused. Before the month it gets a commitment, and after it the catalyst with the secret, from which `sealed check` makes both again. In the
+  hundred months of the evidence the secret is the month's number, so anybody can play them again; a player's own month takes its secret from the
+  system. All of this happens in one process: the player is kept out by the pipes, the managers by what they are handed. Time is not
+  sealed: the real refinery's first hour is settled before the first line, so no pause between two lines depends on it, but whoever starts the program can
+  measure how long that line takes.
+- **What is left out.** The lab makes no error, so one reading settles the matter, and the catalyst does not change within the month. One number is
+  hidden, not several. The limit is asked of every hour's diesel and not of the tank, so no bad hour can be blended away. The ceiling knows the menu's
+  flows at one inlet, the one that suits the catalyst, and what the player ran. With the strongest catalyst the best of them is refused there, and a setting
+  between two of the menu's could earn more than a ceiling that does not know it. Whoever runs it raises their own. `lane=synthetic gate_eligible=false`.

@@ -3304,6 +3304,20 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   ahead, reaches 97.7%, so the ceiling is close as a rule. In 6 of the 100 months it is loose, when crude was dear and a ton of it left little.
 - The ceiling speaks about the settings of the menu and those that the player ran, and about no other.
 
+## 68) A month that hides something (RC-37)
+
+- **The month can keep a secret.** `refinery_month sealed` draws the hydrotreater's catalyst from the nine that Bandar Abbas's printed runs imply, 0.75 to 1.46 times as active as the one in FORL's
+  book, and tells nobody. The new crate `forl-truth` seals it by types: sealed, it can be neither printed nor copied, because such a program does not
+  compile, and a read without the reader's credential is refused with 314. Whoever holds the credential can do with it what they like. In the month only the runner asks, so that refusal is met in the crate's own tests alone. The seal keeps FORL's
+  crates honest among themselves. A program in the same process that sets out to read the memory is not kept out; a player behind two pipes is.
+- **It matters because diesel now has a limit.** With more than 2,000 ppm of sulfur (Directive 93/12/EEC) it is sold as heavy oil. A manager can run the hydrotreater hotter or colder, and heat
+  wears the catalyst out.
+- **What it is worth to look.** A forecast was stamped before a hundred sealed months were played, and its three lines held: a planner that learns the catalyst from the lab earns 4.38 million made-up
+  dollars a month more than one that believes the book, and 0.16 less than one that is told. But a plain rule does as well as the planner that learns: 9 K hotter after a bad diesel, 3 K
+  colder after one with much less sulfur than allowed, and no move after a refusal that left a good one (+0.001 million a month between them, 95% interval -0.005 to +0.007). That rule was
+  made after the first hundred, with the nine catalysts known (`evidence/RC-37`).
+- A player over two pipes gets a commitment before the month and the secret after it, and can check that both belong together.
+
 ---
 
 ## Representative commits

@@ -2,11 +2,12 @@
 //!
 //! `help` has the words, and the program prints them when a month begins.
 
-use super::hours::{Hour, Setting, Works};
+use super::ahead::{COLDER, HOTTER};
+use super::hours::{Hour, OPENS_AT, SULFUR_PPM, Setting, Works};
 use super::managers::{Manager, Morning, Played, play};
 use super::plant::{
-    ASKED, Action, CRUDE, CRUDE_ROOM_HOURS, FG_PER_TON, JETTY_HOURS, LATE_HOURS, Outside,
-    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, asked, jetty_fg, loads, makes_fg,
+    ASKED, Action, CRUDE, CRUDE_ROOM_HOURS, FG_PER_TON, HEATED, JETTY_HOURS, LATE_HOURS, Outside,
+    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, askable, asked, jetty_fg, loads, makes_fg, wear_cents,
 };
 use std::io::{BufRead, Write};
 
@@ -17,15 +18,17 @@ pub fn help() -> String {
         .map(|stock| format!("{} {}", stock.name, stock.dollars))
         .collect();
     let ([least, most], [first, every], managers) = (ASKED, SHIPS, Manager::ALL.len());
+    let dearer = |kelvins| wear_cents(kelvins) / 100;
+    let [three, six, nine, eleven] = [3, 6, 9, 11].map(dearer);
     format!(
         "\
 You run a made-up refinery for a month. Earn as much as you can: your sales less the crude that comes by ship, both at their day's
-prices, and what the tanks hold at the end beyond what they held at first, at the usual prices.
+prices, and what the tanks hold at the end beyond what they held at first, at the usual prices, less the catalyst that you wear out by heat.
 
 The program writes lines of JSON. The first one has the usual hour, the room of the tanks and the jetty's limits, all in tons. It can take
 half a minute. Then each morning brings a line with the day (the first is 0), the tanks, the prices in dollars a ton, the hours that the
-refinery ran since yesterday, and what of yesterday was refused after all, which is nothing as a rule. Answer with any of these lines. Each gets
-one line back, except done.
+refinery ran since yesterday, how it is set, the sulfur that the lab found in yesterday's diesel, and what of yesterday was refused after all, which
+is nothing as a rule. Answer with any of these lines. Each gets one line back, except done.
 
   try 1100/1000/1000   what an hour under this setting makes and the power left over, or why the refinery refuses it. Nothing changes
   run 1100/1000/1000   the same answer, and if the refinery can, it runs so until you give another setting. It begins at 1000/1000/1000
@@ -37,6 +40,10 @@ hour takes the same crude under every setting. A new one takes up to half a minu
 its units would leave what its model covers. As a rule less diesel raises the hydrotreater's gas over oil, and more kerosene lowers it. Much
 more diesel or gas oil than usual leaves what its reaction rates cover. Nobody buys the power left over.
 
+A setting may end with the heat of the hydrotreater: 1100/1000/1000+3 sends the oil in 3 kelvins hotter than usual, and 1100/1000/1000-3 as many
+colder, up to {HEATED} either way. Heat takes out more sulfur. Diesel with more than {SULFUR_PPM} ppm of it runs into the heavy-oil tank and is sold as heavy
+oil. Heat also wears the catalyst out: 3 kelvins cost {three} dollars an hour more than the usual inlet, 6 cost {six}, 9 cost {nine} and 11 cost {eleven}.
+
 When a product's tank is full or the crude is gone, the refinery stands. A sale takes all that the tank holds if you ask for more than that. The
 jetty takes {JETTY_HOURS} usual hours of each product in a day at most, and a line that would go beyond is refused at once and does not count. A ship with {SHIP_HOURS} hours of crude is due every {every} days from day {first} on and comes up to {LATE_HOURS} hours late.
 It is paid when it lands, and only what the tank has room for is landed and paid.
@@ -44,15 +51,37 @@ Prices walk around the usual ones, in dollars a ton: {}.
 
 MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
 and {managers} more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
-price and ship ahead. In these lines most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
-the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd, and changes counts new settings while it ran. missing_nmol and missing_j are the atoms and the joules that the books cannot account for; and world is a fingerprint of
-all that the refinery did. The last line only says that all of it is synthetic.",
+price and ship ahead. In these lines wear_usd is that catalyst, and most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
+the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings while it ran. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
+unplanned counts the mornings on which a planner had no plan; and world is a fingerprint of all that the refinery did. The last line only says that all of it is synthetic.",
         usual.join(", ")
     )
 }
 
+/// And what else in a sealed month.
+pub fn sealed_help() -> String {
+    format!(
+        "\
+This month is sealed: the hydrotreater's catalyst is not the one that try knows. It is between three quarters and one and a half times as active, and
+nobody tells you. try answers from the book, for the usual catalyst. run is only passed on: whether the refinery could do it stands in the next
+morning's line, and if not, it runs on as before. The month opens at 1000/1000/1000{OPENS_AT}, where each of the possible catalysts can run.
+
+Before the month a line gives the commitment to what is hidden. After it another line tells the catalyst and the secret that it was drawn from, and
+refinery_month sealed check SECRET makes the same catalyst and the same commitment again. Those who played the same month at the end: one who never
+changes the setting, one who plans with the book's catalyst, one who goes {HOTTER} kelvins hotter after a diesel with too much sulfur and {COLDER} colder when there
+is much less of it than allowed, one who works out the inlet from the lab's number, one who was told, and the one who cheats."
+    )
+}
+
 pub fn setting(text: &str) -> Result<Setting, String> {
-    let flows = text
+    // The first sign, if there is one, begins the heat.
+    let (flows, heat) = text.split_at(text.find(['+', '-']).unwrap_or(text.len()));
+    let inlet = match heat {
+        "" => Ok(0),
+        heat => heat.parse::<i8>(),
+    };
+    let inlet = inlet.map_err(|_| format!("{text}: whole kelvins, as in 1000/950/1000+3"))?;
+    let flows = flows
         .split('/')
         .map(str::parse)
         .collect::<Result<Vec<u16>, _>>()
@@ -62,6 +91,7 @@ pub fn setting(text: &str) -> Result<Setting, String> {
             kerosene,
             diesel,
             gas_oil,
+            inlet,
         }),
         _ => Err(format!("{text}: three flows, as in 1000/950/1000")),
     }
@@ -77,10 +107,6 @@ pub fn quoted(text: &str) -> String {
 
 /// What a setting makes of its crude, as one line.
 pub fn told(works: &Works, setting: Setting, hour: Result<&Hour, &str>) -> String {
-    let name = format!(
-        "{}/{}/{}",
-        setting.kerosene, setting.diesel, setting.gas_oil
-    );
     match hour {
         Ok(hour) => {
             let makes = (1..STOCKS.len()).map(|stock| {
@@ -88,12 +114,12 @@ pub fn told(works: &Works, setting: Setting, hour: Result<&Hour, &str>) -> Strin
                 format!("\"{}\":{tons:.3}", STOCKS[stock].name)
             });
             let makes = makes.collect::<Vec<_>>().join(",");
-            let left = hour.left_w / 1e6;
+            let (left, ppm) = (hour.left_w / 1e6, hour.sulfur_ppm);
             format!(
-                "{{\"setting\":\"{name}\",\"tons_an_hour\":{{{makes}}},\"power_left_mw\":{left:.3}}}"
+                "{{\"setting\":\"{setting}\",\"tons_an_hour\":{{{makes}}},\"diesel_sulfur_ppm\":{ppm:.0},\"power_left_mw\":{left:.3}}}"
             )
         }
-        Err(why) => format!("{{\"setting\":\"{name}\",\"refused\":{}}}", quoted(why)),
+        Err(why) => format!("{{\"setting\":\"{setting}\",\"refused\":{}}}", quoted(why)),
     }
 }
 
@@ -137,8 +163,11 @@ fn morning(seen: &Morning) -> String {
         .join(",");
     let (tanks, prices) = (named(0, &seen.tanks, 1000.0), named(0, &seen.prices, 100.0));
     format!(
-        "{{\"day\":{},\"tank_tons\":{{{tanks}}},\"usd_a_ton\":{{{prices}}},\"hours_run\":{},\"refused\":[{refused}]}}",
-        seen.day, seen.ran
+        "{{\"day\":{},\"tank_tons\":{{{tanks}}},\"usd_a_ton\":{{{prices}}},\"hours_run\":{},\"set\":\"{}\",\"diesel_sulfur_ppm\":{},\"refused\":[{refused}]}}",
+        seen.day,
+        seen.ran,
+        seen.set,
+        seen.sulfur.map_or("null".into(), |ppm| ppm.to_string()),
     )
 }
 
@@ -167,8 +196,10 @@ fn command(line: &str) -> Result<Said, String> {
     }
 }
 
-/// Play a month with somebody at the other end of two pipes.
+/// Play a month with somebody at the other end of two pipes. `works` is the refinery that runs, and `book` the one that answers questions. In a
+/// sealed month they are not the same, and nothing that a player hears before the end comes from `works` but the gauges and the refusals.
 pub fn play_outside(
+    book: &Works,
     works: &Works,
     outside: &Outside,
     mut hears: impl BufRead,
@@ -181,7 +212,8 @@ pub fn play_outside(
             broken.get_or_insert(error.to_string());
         }
     };
-    say(opening(works));
+    let sealed = !std::ptr::eq(book, works);
+    say(opening(book));
     let mut acts = |seen: &Morning| {
         say(morning(seen));
         // Of two moves for one tank or for the refinery the month takes the first and drops the other. So there is one of each.
@@ -205,16 +237,23 @@ pub fn play_outside(
                 }
                 Ok(Said::Sell(stock, tons)) => {
                     let (name, sum) = (STOCKS[stock].name, sells[stock] + tons);
-                    if u128::from(sum) * FG_PER_TON as u128 > jetty_fg(works, stock) {
-                        say(format!("{{\"error\":{}}}", quoted(&loads(works, stock))));
+                    if u128::from(sum) * FG_PER_TON as u128 > jetty_fg(book, stock) {
+                        say(format!("{{\"error\":{}}}", quoted(&loads(book, stock))));
                     } else {
                         sells[stock] = sum;
                         say(format!("{{\"sells\":{{\"{name}\":{sum}}}}}"));
                     }
                 }
+                Ok(Said::Run(setting)) if sealed => match askable(setting) {
+                    Ok(()) => {
+                        run = Some(setting);
+                        say(format!("{{\"runs\":\"{setting}\"}}"));
+                    }
+                    Err(why) => say(format!("{{\"error\":{}}}", quoted(&why))),
+                },
                 Ok(said @ (Said::Try(setting) | Said::Run(setting))) => {
-                    let hour = asked(works, setting);
-                    say(told(works, setting, hour.as_deref().map_err(|why| &**why)));
+                    let hour = asked(book, setting);
+                    say(told(book, setting, hour.as_deref().map_err(|why| &**why)));
                     if matches!(said, Said::Run(_)) && hour.is_ok() {
                         run = Some(setting);
                     }

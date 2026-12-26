@@ -33,11 +33,11 @@ so_far = "100,000 steps through cracker, reformer and coker close exactly in fiv
 [[goal]]
 id = "GOAL-03"
 statement = "The truth stays sealed, and agents plan with a model fitted from what they can see"
-beads = ["BD-142", "BD-147", "BD-151"]
+beads = ["RC-37", "BD-142", "BD-147", "BD-151"]
 gates = ["G-SP-05"]
 phase = "M1"
 state = "slice_landed"
-so_far = "300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet"
+so_far = "the refinery's month can hide how active a catalyst is, behind a type that opens only with a reader's credential; a planner learns that one number from the lab, and a plain rule earns as much. Nobody fits a whole model yet"
 
 [[goal]]
 id = "GOAL-04"

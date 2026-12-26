@@ -1,0 +1,73 @@
+75	-10	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	-10	1200/950/1000	3348.0	106.494	12.359
+75	-10	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	-6	1000/1000/1000	2941.8	109.670	12.253
+75	-6	1200/950/1000	3026.1	106.465	12.364
+75	-6	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	-3	1000/1000/1000	2728.2	109.650	12.262
+75	-3	1200/950/1000	2790.8	106.443	12.367
+75	-3	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	0	1000/1000/1000	2519.5	109.630	12.270
+75	0	1200/950/1000	2562.5	106.422	12.370
+75	0	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	3	1000/1000/1000	2316.9	109.611	12.277
+75	3	1200/950/1000	2342.7	106.402	12.373
+75	3	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	6	1000/1000/1000	2121.8	109.593	12.284
+75	6	1200/950/1000	2132.5	106.382	12.375
+75	6	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	9	1000/1000/1000	1935.1	109.575	12.291
+75	9	1200/950/1000	1933.1	106.364	12.378
+75	9	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+75	12	1000/1000/1000	1757.7	109.559	12.296
+75	12	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its model does not cover it (Model(Hydrotreater(Kinetics(OutsideDomain))))
+75	12	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+100	-10	1000/1000/1000	2528.5	109.631	12.302
+100	-10	1200/950/1000	2570.0	106.423	12.371
+100	-10	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+100	-6	1000/1000/1000	2250.1	109.605	12.313
+100	-6	1200/950/1000	2268.3	106.395	12.375
+100	-6	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+100	-3	1000/1000/1000	2050.9	109.586	12.320
+100	-3	1200/950/1000	2054.4	106.375	12.377
+100	-3	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+100	0	1000/1000/1000	1861.1	109.568	12.326
+100	0	1200/950/1000	1852.4	106.357	12.380
+100	0	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+100	3	1000/1000/1000	1681.7	109.551	12.329
+100	3	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+100	3	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+100	6	1000/1000/1000	1513.2	109.536	12.331
+100	6	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+100	6	1000/900/900	1349.7	101.284	11.834
+100	9	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+100	9	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+100	9	1000/900/900	1207.2	101.271	11.836
+100	12	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+100	12	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its model does not cover it (Model(Hydrotreater(Kinetics(OutsideDomain))))
+100	12	1000/900/900	1075.8	101.260	11.838
+135	-10	1000/1000/1000	1840.2	109.566	12.328
+135	-10	1200/950/1000	1827.9	106.354	12.382
+135	-10	1000/900/900	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+135	-6	1000/1000/1000	1596.5	109.543	12.331
+135	-6	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	-6	1000/900/900	1426.1	101.290	11.864
+135	-3	1000/1000/1000	1427.8	109.528	12.333
+135	-3	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	-3	1000/900/900	1272.7	101.277	11.867
+135	0	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	0	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	0	1000/900/900	1131.1	101.265	11.869
+135	3	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	3	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	3	1000/900/900	1001.4	101.254	11.870
+135	6	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	6	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	6	1000/900/900	883.3	101.243	11.871
+135	9	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	9	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184
+135	9	1000/900/900	776.4	101.234	11.870
+135	12	1000/1000/1000	REFUSED HYDROTREATER cannot run like this: its model does not cover it (Model(Hydrotreater(Kinetics(OutsideDomain))))
+135	12	1200/950/1000	REFUSED HYDROTREATER cannot run like this: its model does not cover it (Model(Hydrotreater(Kinetics(OutsideDomain))))
+135	12	1000/900/900	680.4	101.226	11.869
+lane=synthetic gate_eligible=false

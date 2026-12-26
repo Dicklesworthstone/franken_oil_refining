@@ -28,6 +28,8 @@ pub use battery::*;
 pub use contract::*;
 /// The error of every method of `WorldRunner` and `ActorPort`, so that an implementer needs no second crate for it.
 pub use forl_types::Refusal;
+/// For records whose bytes a digest binds.
+pub use forl_types::{CanonicalRecord, DecodeError, Decoder, Digest32, Encoder};
 /// For the records that the layers above keep for as long as an episode runs.
 pub use forl_types::{Fields, History, HistoryEntry, SharedMap};
 pub use gym::*;

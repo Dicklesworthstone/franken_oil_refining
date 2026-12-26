@@ -1,13 +1,13 @@
-//! Four simple managers of the refinery's month, one that plans ahead and one that cheats, and what a month earned.
+//! Four simple managers of the refinery's month, some that plan ahead and one that cheats, and what a month earned.
 //!
 //! They reach the refinery only through the port that the gym contract gives their seat: they read the gauges and the prices of the morning and send
 //! moves. None of them knows the prices to come.
 
-use super::ahead::Planner;
+use super::ahead::{Heat, Planner};
 use super::hours::{Setting, Works};
 use super::plant::{
     self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, ROOM_HOURS, Ran, Runner, STOCKS,
-    Sold, asked, jetty_fg, makes_fg, manager,
+    Sold, asked, jetty_fg, makes_fg, manager, wear_cents,
 };
 use forl_flowsheet::network::{Digest32, SimTimeNs, WorkUnits};
 use forl_gym_contract::canon::Opaque;
@@ -43,6 +43,10 @@ pub struct Morning {
     pub prices: [i128; STOCKS.len()],
     /// Hours that the refinery ran since the morning before.
     pub ran: i128,
+    /// How the refinery is set.
+    pub set: Setting,
+    /// What the lab found in the diesel that was made since the morning before, whole ppm of sulfur.
+    pub sulfur: Option<i128>,
     /// What of yesterday's moves was refused, in words.
     pub refused: Vec<String>,
 }
@@ -65,6 +69,14 @@ impl Morning {
             tanks[stock] = number(plant::level(stock))?;
             prices[stock] = number(plant::price(stock))?;
         }
+        let flow = |place| u16::try_from(number(plant::set(place))?).ok();
+        let set = Setting {
+            kerosene: flow(0)?,
+            diesel: flow(1)?,
+            gas_oil: flow(2)?,
+            inlet: i8::try_from(number(plant::set(3))?).ok()?,
+        };
+        let ran = number(plant::ran())?;
         let words = |answer: &MoveAnswer| match &answer.verdict {
             Verdict::Refused { reason, .. } => Some(reason.clone()),
             Verdict::LostTo(_) => Some("another order of the same morning came first".into()),
@@ -74,7 +86,10 @@ impl Morning {
             day: usize::try_from(seen.wake.at().0 / DAY_NS).ok()?,
             tanks,
             prices,
-            ran: number(plant::ran())?,
+            ran,
+            set,
+            // The channel keeps its last number while the refinery stands.
+            sulfur: number(plant::sulfur()).filter(|_| ran > 0),
             refused: seen.answers.iter().filter_map(words).collect(),
         })
     }
@@ -90,19 +105,36 @@ pub enum Manager {
     Prices,
     /// The same settings. It keeps what is cheaper than in a middling month, as long as the tank has room for two more days.
     Waits,
-    /// Solves the next ten days every morning and does today's part (`ahead.rs`).
+    /// Solves the next ten days every morning and does today's part (`ahead.rs`). It takes the book's catalyst for the real one.
     Plans,
-    /// The same, but it cheats: it knows every price and every ship ahead. No player can.
+    /// The same, and it feels its way without a model: much hotter after a diesel with too much sulfur, a little colder after one with much less than
+    /// allowed.
+    Steps,
+    /// The same, and it works out from the lab's number how much hotter or colder the real catalyst runs than the book's.
+    Learns,
+    /// The same, but it has tried the real catalyst before the month began. No player can.
+    Told,
+    /// The same, but it cheats: it knows every price and every ship ahead, and the catalyst. No player can.
     Knows,
 }
 
 impl Manager {
+    /// Who plays a month whose catalyst is the book's.
     pub const ALL: [Self; 6] = [
         Self::Idle,
         Self::Usual,
         Self::Prices,
         Self::Waits,
         Self::Plans,
+        Self::Knows,
+    ];
+    /// Who plays a month with a sealed catalyst.
+    pub const SEALED: [Self; 6] = [
+        Self::Usual,
+        Self::Plans,
+        Self::Steps,
+        Self::Learns,
+        Self::Told,
         Self::Knows,
     ];
 
@@ -113,6 +145,9 @@ impl Manager {
             Self::Prices => "follows the prices",
             Self::Waits => "waits for a price",
             Self::Plans => "plans ahead",
+            Self::Steps => "feels its way",
+            Self::Learns => "learns the catalyst",
+            Self::Told => "is told the catalyst",
             Self::Knows => "cheats and knows all",
         }
     }
@@ -208,6 +243,8 @@ pub struct Played {
     pub crude: i128,
     /// What the tanks hold at the end less what they held at the start, both at the prices of a middling month.
     pub stocks: i128,
+    /// Catalyst that was worn out beyond what the usual inlet costs.
+    pub wear: i128,
     /// Hours that the refinery ran.
     pub hours: u32,
     pub changes: usize,
@@ -221,6 +258,8 @@ pub struct Played {
     pub world: Digest32,
     /// What the manager was refused, in words.
     pub refused: Vec<String>,
+    /// Mornings on which a planner found no plan and sold like the usual manager.
+    pub unplanned: usize,
     /// The books: what the tanks held at first, fg, and every run, sale and ship.
     pub opened: [u128; STOCKS.len()],
     pub ran: Vec<Ran>,
@@ -230,7 +269,7 @@ pub struct Played {
 
 impl Played {
     pub fn earned(&self) -> i128 {
-        self.sales - self.crude + self.stocks
+        self.sales - self.crude + self.stocks - self.wear
     }
 }
 
@@ -356,6 +395,10 @@ impl<'a> Game<'a> {
             sales: sales / FG_PER_TON,
             crude: crude / FG_PER_TON,
             stocks: grew.sum::<i128>() / FG_PER_TON,
+            wear: ran
+                .iter()
+                .map(|ran| i128::from(wear_cents(ran.setting.inlet)) * i128::from(ran.hours))
+                .sum(),
             hours: ran.iter().map(|ran| ran.hours).sum(),
             changes: ran
                 .windows(2)
@@ -366,6 +409,7 @@ impl<'a> Game<'a> {
             missing_j: missing_j(state),
             world: state.digest(),
             refused: self.refused.clone(),
+            unplanned: 0,
             opened: *first,
             sold: control.sold.values().copied().collect(),
             landed: plant.landed.values().copied().collect(),
@@ -385,13 +429,25 @@ pub fn play(
     game.played()
 }
 
-pub fn play_as(works: &Works, outside: &Outside, manager: Manager) -> Result<Played, String> {
-    if let Manager::Plans | Manager::Knows = manager {
-        let mut planner = Planner::new(works, &MENU, outside.prices.len() - 1);
-        if manager == Manager::Knows {
-            planner = planner.knowing(outside);
+/// `works` is the refinery that runs, and `book` the one that the manager believes in. Without a sealed catalyst they are the same.
+pub fn play_as(
+    book: &Works,
+    works: &Works,
+    outside: &Outside,
+    manager: Manager,
+) -> Result<Played, String> {
+    let planner = Planner::new(book, &MENU, outside.prices.len() - 1);
+    let mut planner = match manager {
+        Manager::Idle | Manager::Usual | Manager::Prices | Manager::Waits => {
+            return play(works, outside, &mut |seen| manager.acts(book, seen));
         }
-        return play(works, outside, &mut |seen| planner.acts(seen));
-    }
-    play(works, outside, &mut |seen| manager.acts(works, seen))
+        Manager::Plans => planner,
+        Manager::Steps => planner.minding(Heat::Steps),
+        Manager::Learns => planner.minding(Heat::Fits),
+        Manager::Told => planner.told(works),
+        Manager::Knows => planner.told(works).knowing(outside),
+    };
+    let mut played = play(works, outside, &mut |seen| planner.acts(seen))?;
+    played.unplanned = planner.unplanned;
+    Ok(played)
 }
