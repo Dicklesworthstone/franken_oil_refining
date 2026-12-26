@@ -423,6 +423,27 @@ Poppe's, over the water's temperature, with `forl_thermo_bridge::moist_air` for 
     cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture
     scripts/e2e/rc_33_cooling_tower.sh OUT
 
+## A cooling tower that draws its own air (RC-33.79)
+
+`src/draught.rs` gives the flow of air, both temperatures of the water and what evaporates, from the weather, the water, the heat that every kilogram of it brings back, and the tower's shell. Nobody states the flow of the air: it is the
+one at which the pull of the warm damp air above the fill equals the shell's resistance. Heat and vapor pass as in `cooling_tower`, whose `in_circuit` finds the water's temperatures for a given heat instead of a given warm water.
+
+- **`Shell`** is the caller's: an area, the height of the column of light air and a resistance. FORL has no tower of its own that draws its air. The refinery's tower keeps its fans.
+- **Mist** that leaves with the air counts with its weight. It makes the air heavier and takes no room.
+- **Not covered:** wind, flue gas in the tower, ice, rain below the fill, and drops that the air carries off.
+
+| Refusal | Code | When |
+|---|---|---|
+| `InvalidOperation` | 110 | An area, a height, a resistance, a flow of water or a heat is not positive |
+| `NoSuchWater` | 106 | With this heat the water would have to be cooled below 0.01 °C, or would come back warmer than 70 °C |
+| `NoDraught` | 106 | Between the least and the greatest flow of air in the fill's range the pull never equals the resistance |
+| `Gas(OutsideDomain)` | 106 | Air or water outside of what `moist_air` and the fill cover |
+
+`tests/draught.rs` sets such a tower on the formula that the designers of two great towers at Opole give for the cooled water, and holds what was foretold against twelve classes of two measured years. The cooled water is hit within 0.62 K. The lost water comes out too high in every class, by 29 in 100 in calm air and 20 over all, so the row in `docs/twin.md` stands at level 1. `scripts/plant/draught_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test draught -- --nocapture
+    scripts/e2e/rc_33_draught.sh OUT
+
 ## The fans of a cooling tower (RC-33.78)
 
 `src/fans.rs` gives the power of fans that all turn at one speed, from their power at full speed and an exponent on the speed. A fan that stands still takes nothing.
@@ -1865,6 +1886,7 @@ families = [
   { name = "gas-machines", paths = ["src/gas_machines.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "pumps", paths = ["src/pumps.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "fans", paths = ["src/fans.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "draught", paths = ["src/draught.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

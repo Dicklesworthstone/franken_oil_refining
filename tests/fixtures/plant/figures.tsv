@@ -5631,3 +5631,140 @@ cooling-water/taranto-new-unit	crude_and_vacuum_ural	19.993	Gcal/h	design	tarant
 cooling-water/taranto-new-unit	hydrotreater_ural	2,91	Gcal/h	design	taranto-new-unit	108
 cooling-water/taranto-new-unit	total_ural	21,85	Gcal/h	design	taranto-new-unit	108
 cooling-water/taranto-new-unit	power	650	kW	design	taranto-new-unit	52
+opole/cooling	water_low	87,000	t/h	operating range	opole-water-2022	5
+opole/cooling	water_high	91,000	t/h	operating range	opole-water-2022	5
+opole/cooling	steam_per_power	1.4763	t/h/MW	correlation	opole-water-2022	6
+opole/cooling	steam_constant	111.69	t/h	correlation	opole-water-2022	6
+opole/cooling	above_low	1.3	K	operating range	opole-water-2022	7
+opole/cooling	above_high	1.9	K	operating range	opole-water-2022	7
+opole/cooling	enthalpy_constant	2313	kJ/kg	correlation	opole-water-2022	7
+opole/cooling	enthalpy_per_steam	0.1383	kJ/kg/(t/h)	correlation	opole-water-2022	7
+opole/cooling	enthalpy_per_kelvin	6.08	kJ/kg/K	correlation	opole-water-2022	7
+opole/cooling	height_factor	2.5	1	correlation	opole-water-2022	7
+opole/cooling	height_exponent	0.5	1	correlation	opole-water-2022	7
+opole/cooling	resistance_constant	38	1	correlation	opole-water-2022	7
+opole/cooling	resistance_factor	20	1	correlation	opole-water-2022	7
+opole/cooling	resistance_base	1	1	correlation	opole-water-2022	7
+opole/cooling	resistance_per_load	0.12	m2/(t/h)	correlation	opole-water-2022	7
+opole/cooling	cooled_minus_constant	8.0751	°C	correlation	opole-water-2022	9
+opole/cooling	cooled_water	1.4929	1e-4 K/(t/h)	correlation	opole-water-2022	9
+opole/cooling	cooled_water_squared	4.2428	1e-11 K/(t/h)2	correlation	opole-water-2022	9
+opole/cooling	cooled_humidity	2.4522	1e-2 K/%	correlation	opole-water-2022	9
+opole/cooling	cooled_humidity_squared	9.5821	1e-5 K/%2	correlation	opole-water-2022	9
+opole/cooling	cooled_air	7.6953	1e-1 K/K	correlation	opole-water-2022	9
+opole/cooling	cooled_squared_again	8.0825	1e-4 K/K2	correlation	opole-water-2022	9
+opole/cooling	cooled_zone	1.1229	K/K	correlation	opole-water-2022	9
+opole/cooling	cooled_minus_zone_squared	2.2487	1e-2 K/K2	correlation	opole-water-2022	9
+opole/cooling	cooled_minus_water_humidity	1.3654	1e-7 K/(t/h)/%	correlation	opole-water-2022	9
+opole/cooling	cooled_minus_water_air	1.9421	1e-6 K/(t/h)/K	correlation	opole-water-2022	9
+opole/cooling	cooled_minus_water_zone	2.1553	1e-6 K/(t/h)/K	correlation	opole-water-2022	9
+opole/cooling	cooled_humidity_air	1.9973	1e-3 K/%/K	correlation	opole-water-2022	9
+opole/cooling	cooled_minus_humidity_zone	9.2642	1e-4 K/%/K	correlation	opole-water-2022	9
+opole/cooling	cooled_minus_air_zone	1.3750	1e-2 K/K2	correlation	opole-water-2022	9
+opole/cooling	zone_low	4	K	operating range	opole-water-2022	9
+opole/cooling	zone_high	11	K	operating range	opole-water-2022	9
+opole/cooling	drift_quoted	0.15	%	correlation	opole-water-2022	5
+opole/cooling	humidity	70	%	operating range	opole-water-2022	14
+opole/cooling	humidity_band	5	%	operating range	opole-water-2022	14
+opole/cooling	air_band	1	K	operating range	opole-water-2022	14
+opole/cooling	station_elevation	0163.0	m	measured	noaa-stations	-
+tower/drift	natural_draft	0.00088	%	correlation	epa-ap42-13-4	4
+tower/drift	induced_draft	0.020	%	correlation	epa-ap42-13-4	4
+opole/evaporation	constant	76.0076	t/h	correlation	opole-water-2022	11
+opole/evaporation	power	0.8054	t/h/MW	correlation	opole-water-2022	11
+opole/evaporation	air	10.1445	t/h/K	correlation	opole-water-2022	11
+opole/evaporation	minus_humidity	1.2537	t/h/%	correlation	opole-water-2022	11
+opole/evaporation	minus_power_squared	0.0001	t/h/MW2	correlation	opole-water-2022	11
+opole/evaporation	minus_air_squared	0.1558	t/h/K2	correlation	opole-water-2022	11
+opole/evaporation	minus_humidity_squared	0.0025	t/h/%2	correlation	opole-water-2022	11
+opole/evaporation	power_air	0.0143	t/h/MW/K	correlation	opole-water-2022	11
+opole/evaporation	minus_power_humidity	0.0002	t/h/MW/%	correlation	opole-water-2022	11
+opole/evaporation	air_humidity	0.0156	t/h/K/%	correlation	opole-water-2022	11
+opole/class-1	wind_class	1	1	measured	opole-water-2022	15
+opole/class-1	hours	28	1	measured	opole-water-2022	15
+opole/class-1	air	7.006	°C	measured	opole-water-2022	15
+opole/class-1	power	909.304	MW	measured	opole-water-2022	15
+opole/class-1	lost	742.599	t/h	measured	opole-water-2022	15
+opole/class-1	cooled	15.850	°C	measured	opole-water-2022	15
+opole/class-1	lost_per_power	0.818	t/MWh	measured	opole-water-2022	15
+opole/class-2	wind_class	2	1	measured	opole-water-2022	15
+opole/class-2	hours	69	1	measured	opole-water-2022	15
+opole/class-2	air	7.072	°C	measured	opole-water-2022	15
+opole/class-2	power	1054.557	MW	measured	opole-water-2022	15
+opole/class-2	lost	885.605	t/h	measured	opole-water-2022	15
+opole/class-2	cooled	15.835	°C	measured	opole-water-2022	15
+opole/class-2	lost_per_power	0.841	t/MWh	measured	opole-water-2022	15
+opole/class-3	wind_class	3	1	measured	opole-water-2022	15
+opole/class-3	hours	40	1	measured	opole-water-2022	15
+opole/class-3	air	6.896	°C	measured	opole-water-2022	15
+opole/class-3	power	1090.670	MW	measured	opole-water-2022	15
+opole/class-3	lost	981.192	t/h	measured	opole-water-2022	15
+opole/class-3	cooled	16.289	°C	measured	opole-water-2022	15
+opole/class-3	lost_per_power	0.908	t/MWh	measured	opole-water-2022	15
+opole/class-4	wind_class	4	1	measured	opole-water-2022	15
+opole/class-4	hours	27	1	measured	opole-water-2022	15
+opole/class-4	air	7.035	°C	measured	opole-water-2022	15
+opole/class-4	power	1141.913	MW	measured	opole-water-2022	15
+opole/class-4	lost	1042.283	t/h	measured	opole-water-2022	15
+opole/class-4	cooled	16.386	°C	measured	opole-water-2022	15
+opole/class-4	lost_per_power	0.939	t/MWh	measured	opole-water-2022	15
+opole/class-5	wind_class	1	1	measured	opole-water-2022	15
+opole/class-5	hours	33	1	measured	opole-water-2022	15
+opole/class-5	air	14.816	°C	measured	opole-water-2022	15
+opole/class-5	power	910.027	MW	measured	opole-water-2022	15
+opole/class-5	lost	797.715	t/h	measured	opole-water-2022	15
+opole/class-5	cooled	21.300	°C	measured	opole-water-2022	15
+opole/class-5	lost_per_power	0.837	t/MWh	measured	opole-water-2022	15
+opole/class-6	wind_class	2	1	measured	opole-water-2022	15
+opole/class-6	hours	89	1	measured	opole-water-2022	15
+opole/class-6	air	15.015	°C	measured	opole-water-2022	15
+opole/class-6	power	1244.289	MW	measured	opole-water-2022	15
+opole/class-6	lost	1180.559	t/h	measured	opole-water-2022	15
+opole/class-6	cooled	21.261	°C	measured	opole-water-2022	15
+opole/class-6	lost_per_power	0.930	t/MWh	measured	opole-water-2022	15
+opole/class-7	wind_class	3	1	measured	opole-water-2022	15
+opole/class-7	hours	60	1	measured	opole-water-2022	15
+opole/class-7	air	15.211	°C	measured	opole-water-2022	15
+opole/class-7	power	1235.232	MW	measured	opole-water-2022	15
+opole/class-7	lost	1260.130	t/h	measured	opole-water-2022	15
+opole/class-7	cooled	21.169	°C	measured	opole-water-2022	15
+opole/class-7	lost_per_power	1.032	t/MWh	measured	opole-water-2022	15
+opole/class-8	wind_class	4	1	measured	opole-water-2022	15
+opole/class-8	hours	35	1	measured	opole-water-2022	15
+opole/class-8	air	14.928	°C	measured	opole-water-2022	15
+opole/class-8	power	1170.516	MW	measured	opole-water-2022	15
+opole/class-8	lost	1124.718	t/h	measured	opole-water-2022	15
+opole/class-8	cooled	20.373	°C	measured	opole-water-2022	15
+opole/class-8	lost_per_power	0.973	t/MWh	measured	opole-water-2022	15
+opole/class-9	wind_class	1	1	measured	opole-water-2022	15
+opole/class-9	hours	45	1	measured	opole-water-2022	15
+opole/class-9	air	22.039	°C	measured	opole-water-2022	15
+opole/class-9	power	1076.775	MW	measured	opole-water-2022	15
+opole/class-9	lost	1221.596	t/h	measured	opole-water-2022	15
+opole/class-9	cooled	25.383	°C	measured	opole-water-2022	15
+opole/class-9	lost_per_power	1.124	t/MWh	measured	opole-water-2022	15
+opole/class-10	wind_class	2	1	measured	opole-water-2022	15
+opole/class-10	hours	138	1	measured	opole-water-2022	15
+opole/class-10	air	21.931	°C	measured	opole-water-2022	15
+opole/class-10	power	1171.848	MW	measured	opole-water-2022	15
+opole/class-10	lost	1383.292	t/h	measured	opole-water-2022	15
+opole/class-10	cooled	25.393	°C	measured	opole-water-2022	15
+opole/class-10	lost_per_power	1.195	t/MWh	measured	opole-water-2022	15
+opole/class-11	wind_class	3	1	measured	opole-water-2022	15
+opole/class-11	hours	74	1	measured	opole-water-2022	15
+opole/class-11	air	21.889	°C	measured	opole-water-2022	15
+opole/class-11	power	1282.604	MW	measured	opole-water-2022	15
+opole/class-11	lost	1546.713	t/h	measured	opole-water-2022	15
+opole/class-11	cooled	25.200	°C	measured	opole-water-2022	15
+opole/class-11	lost_per_power	1.236	t/MWh	measured	opole-water-2022	15
+opole/class-12	wind_class	4	1	measured	opole-water-2022	15
+opole/class-12	hours	28	1	measured	opole-water-2022	15
+opole/class-12	air	21.800	°C	measured	opole-water-2022	15
+opole/class-12	power	1317.031	MW	measured	opole-water-2022	15
+opole/class-12	lost	1564.848	t/h	measured	opole-water-2022	15
+opole/class-12	cooled	25.112	°C	measured	opole-water-2022	15
+opole/class-12	lost_per_power	1.212	t/MWh	measured	opole-water-2022	15
+opole/earlier-year	mean_power	576.6	MW	measured	opole-towers-2021	12
+opole/earlier-year	mean_lost	813	t/h	measured	opole-towers-2021	12
+opole/earlier-year	mean_evaporated	680	t/h	derived by the authors	opole-towers-2021	12
+opole/earlier-year	lost_per_power	1.41	m3/MWh	derived by the authors	opole-towers-2021	13

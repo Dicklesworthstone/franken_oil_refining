@@ -13,6 +13,7 @@ pub mod condenser;
 pub mod cooling_tower;
 pub mod cracker;
 pub mod crude_tower;
+pub mod draught;
 pub mod drum;
 mod envelope;
 pub mod exhaust_boiler;

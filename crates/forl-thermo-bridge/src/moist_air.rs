@@ -7,7 +7,7 @@
 //! The gas is ideal. What real air holds beyond that is left out.
 
 use crate::gas::{GasData, GasError};
-use crate::records::{HeatRecord, liquid_water};
+use crate::records::{GAS_CONSTANT, HeatRecord, liquid_water};
 use crate::water::Saturation;
 use forl_qty::det;
 
@@ -168,6 +168,13 @@ impl MoistAir {
         let vapor = water.min(self.full(kelvin)?);
         let mist = (water - vapor) * self.liquid(kelvin)?;
         Ok(self.dry(kelvin)? + vapor * self.vapor(kelvin)? + mist)
+    }
+
+    /// Kilograms in a cubic meter of moist air, with all of its water. Mist counts with its weight and takes no room.
+    pub fn density(&self, kelvin: f64, water: f64) -> Result<f64, GasError> {
+        let vapor = water.min(self.full(kelvin)?);
+        let mol = 1.0 / DRY_AIR + vapor / WATER;
+        Ok(self.pascal * (1.0 + water) / (GAS_CONSTANT * kelvin * mol))
     }
 
     /// The temperature of air with this much water and heat. It is looked for between 0 °C and `highest_k`.

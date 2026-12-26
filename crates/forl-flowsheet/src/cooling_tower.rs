@@ -19,6 +19,8 @@ const ROUNDS: usize = 50; // numbers: solver
 const SETTLED: f64 = 1e-11; // numbers: solver
 /// The least cooling that is looked for, K.
 const LEAST_K: f64 = 1e-6; // numbers: solver
+/// The warmest water that is looked for in a closed circuit, K.
+const WARMEST_K: f64 = 343.15; // numbers: solver
 /// Room for rounding above the warmest that comes, K. Without it air as warm as the water is taken for too warm.
 const ROOM_K: f64 = 1e-3; // numbers: solver
 
@@ -49,7 +51,7 @@ pub struct TowerInlet {
 pub struct TowerOutlet {
     pub cold_k: f64,
     pub evaporated_kg_s: f64,
-    /// Of the air that came.
+    /// Of the air that came. In a closed circuit no lower than the record of liquid water goes.
     pub wet_bulb_k: f64,
     pub air_k: f64,
     /// Water in the air that leaves, vapor and mist, per kilogram of dry air.
@@ -67,6 +69,10 @@ pub enum TowerError {
     NothingToCool { warm_k: f64, wet_bulb_k: f64 },
     /// No flow of dry air between these two brings the water to this temperature.
     NoSuchAir { cold_k: f64, dry_air_kg_s: [f64; 2] },
+    /// In a closed circuit this flow of air leaves the water colder, or warmer, than the end of the range that is named here.
+    NoSuchWater { cold_k: f64 },
+    /// With none of these flows of dry air are the draught of a chimney and its resistance equal.
+    NoDraught { dry_air_kg_s: [f64; 2] },
     /// A temperature, humidity, pressure or flow outside its range, or no solution.
     Gas(GasError),
 }
@@ -75,7 +81,10 @@ impl TowerError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::InvalidOperation => Some(110),
-            Self::NothingToCool { .. } | Self::NoSuchAir { .. } => Some(106),
+            Self::NothingToCool { .. }
+            | Self::NoSuchAir { .. }
+            | Self::NoSuchWater { .. }
+            | Self::NoDraught { .. } => Some(106),
             Self::Gas(error) => error.refusal_code(),
         }
     }
@@ -215,13 +224,22 @@ impl Climb<'_> {
 
 impl CoolingTower {
     fn begin<'a>(&'a self, inlet: &'a TowerInlet) -> Result<Climb<'a>, TowerError> {
+        let humidity = self.air.humidity(inlet.air_k, inlet.relative_humidity)?;
+        self.begin_above(inlet, self.air.wet_bulb(inlet.air_k, humidity)?)
+    }
+
+    /// No water is looked for that is colder than `wet_bulb_k`.
+    fn begin_above<'a>(
+        &'a self,
+        inlet: &'a TowerInlet,
+        wet_bulb_k: f64,
+    ) -> Result<Climb<'a>, TowerError> {
         let positive = [inlet.water_kg_s, inlet.dry_air_kg_s, self.fill.number];
         let sound = positive.iter().all(|v| v.is_finite() && *v > 0.0);
         if !(sound && self.fill.exponent.is_finite()) {
             return Err(TowerError::InvalidOperation);
         }
         let humidity = self.air.humidity(inlet.air_k, inlet.relative_humidity)?;
-        let wet_bulb_k = self.air.wet_bulb(inlet.air_k, humidity)?;
         self.air.full(inlet.warm_k)?;
         if inlet.warm_k <= wet_bulb_k + LEAST_K {
             return Err(TowerError::NothingToCool {
@@ -302,5 +320,72 @@ impl CoolingTower {
         let inlet = &with(dry_air_kg_s);
         let leaves = Climb { inlet, ..climb }.leave(cold_k, &mut evaporated)?;
         Ok((dry_air_kg_s, leaves))
+    }
+
+    /// The tower in a closed circuit: its cooled water comes back with `joules` more in every kilogram. Gives the warm water that this makes, and what
+    /// leaves. `inlet.warm_k` is not read.
+    pub fn in_circuit(
+        &self,
+        inlet: &TowerInlet,
+        joules: f64,
+    ) -> Result<(f64, TowerOutlet), TowerError> {
+        if !(joules.is_finite() && joules > 0.0) {
+            return Err(TowerError::InvalidOperation);
+        }
+        let warmest = TowerInlet {
+            warm_k: WARMEST_K,
+            ..*inlet
+        };
+        // In frosty air the wet bulb lies under the record of liquid water. The search then begins where the record does.
+        let humidity = self.air.humidity(inlet.air_k, inlet.relative_humidity)?;
+        let coldest_k = match self.air.wet_bulb(inlet.air_k, humidity) {
+            Err(GasError::OutsideDomain { .. }) => RANGE_K[0],
+            found => found?,
+        };
+        let begun = self.begin_above(&warmest, coldest_k)?;
+        let warmed = |cold_k: f64| {
+            let holds = self.air.liquid(cold_k)? + joules;
+            root([cold_k, WARMEST_K + ROOM_K], |kelvin| {
+                Ok(self.air.liquid(kelvin)? - holds)
+            })
+        };
+        // The cooled water lies between the wet bulb, where nothing drives heat out of it, and what comes back at the end of the range.
+        let least = self.air.liquid(WARMEST_K)? - joules;
+        let ends = [
+            begun.wet_bulb_k,
+            root([RANGE_K[0], WARMEST_K], |kelvin| {
+                Ok(self.air.liquid(kelvin)? - least)
+            })?,
+        ];
+        let wanted = self
+            .fill
+            .transfer_number(inlet.water_kg_s, inlet.dry_air_kg_s)?;
+        let mut evaporated = 0.0;
+        // As in `run`.
+        let mut miss = |cold_k: f64| {
+            let warm_k = warmed(cold_k)?;
+            let climb = Climb {
+                inlet: &TowerInlet { warm_k, ..*inlet },
+                ..begun
+            };
+            let cooled = warm_k - cold_k;
+            let drive = climb
+                .settle(cold_k, &mut evaporated)?
+                .map_or(0.0, |top| cooled / top[1]);
+            Ok(drive - cooled / wanted)
+        };
+        if miss(ends[0])? > 0.0 {
+            return Err(TowerError::NoSuchWater { cold_k: ends[0] });
+        }
+        if miss(ends[1])? < 0.0 {
+            return Err(TowerError::NoSuchWater { cold_k: ends[1] });
+        }
+        let cold_k = root(ends, &mut miss)?;
+        let warm_k = warmed(cold_k)?;
+        let climb = Climb {
+            inlet: &TowerInlet { warm_k, ..*inlet },
+            ..begun
+        };
+        Ok((warm_k, climb.leave(cold_k, &mut evaporated)?))
     }
 }
