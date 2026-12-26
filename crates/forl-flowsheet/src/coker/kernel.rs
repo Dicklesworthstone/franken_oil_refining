@@ -129,7 +129,7 @@ fn admission(error: AttributedReactionError) -> ModelError {
 }
 
 /// One reaction for each account of the layout but those of the oil `through` which all atoms go. What holds other elements than [`ELEMENTS`] has none.
-pub(crate) fn reactions(
+pub fn reactions(
     layout: &ComponentLayout,
     card: &UnitCardRef,
     through: ComponentIx,

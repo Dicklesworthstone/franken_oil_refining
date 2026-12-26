@@ -388,8 +388,12 @@ pub fn gravity(basis: &Basis, stream: &StreamInventory) -> f64 {
 /// What an hour changes. The default changes nothing: that is the refinery of `docs/twin.md`.
 #[derive(Clone, Copy, Debug)]
 pub struct Hour {
+    /// The kerosene's flow over its usual one. What is not drawn of it goes to the vacuum tower with the residue.
+    pub kerosene: f64,
     /// The diesel's flow over its usual one.
     pub diesel: f64,
+    /// The flow of the tower's gas oil, its lowest side product, over its usual one.
+    pub gas_oil: f64,
     /// Which run of the cracker in Burgas, from 0. None: how it mostly ran.
     pub run: Option<usize>,
 }
@@ -397,7 +401,9 @@ pub struct Hour {
 impl Default for Hour {
     fn default() -> Self {
         Self {
+            kerosene: 1.0,
             diesel: 1.0,
+            gas_oil: 1.0,
             run: None,
         }
     }
@@ -519,8 +525,10 @@ pub fn towers(basis: &Basis) -> Result<Towers<'_>, ModelError> {
     towers_at(basis, Hour::default())
 }
 
-/// The diesel is the third side product. What more of it is drawn, the residue lacks.
+/// Side products of the crude tower, from its top. What more of one is drawn, the residue lacks.
+const KEROSENE_SIDE: usize = 0;
 const DIESEL_SIDE: usize = 2;
+const GAS_OIL_SIDE: usize = 3;
 
 pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
@@ -529,7 +537,9 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     };
     let heavy = leona::crude(lump, heavy, Known::AsHeavy);
     let mut tower = leona::tower();
+    tower.sides[KEROSENE_SIDE].product_kg_h *= hour.kerosene;
     tower.sides[DIESEL_SIDE].product_kg_h *= hour.diesel;
+    tower.sides[GAS_OIL_SIDE].product_kg_h *= hour.gas_oil;
     let first = kernel("crude-tower:l1", heavy, tower)?;
     let inlets = [
         crude_oil(basis, first.operation().pascal),

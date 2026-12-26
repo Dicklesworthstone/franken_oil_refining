@@ -40,10 +40,12 @@ cargo run --release --locked -p forl-world --example provisional_card -- card 20
    prices. The card says who earned the most, how much of it was luck, and what the best possible play would have
    brought. The planner earns 268.72 cents a month, a simple rule 263.22, and giving no orders 23.65.
 
-**What works today (2026-12-24):** small made-up plants with exact books, plans with proofs, and a made-up month that
+**What works today (2026-12-26):** small made-up plants with exact books, plans with proofs, and a made-up month that
 five managers play behind the gym's contract. Your own program can play it too, over standard input and output, with the
 `provisional_play` example of `forl-world`
-([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). Several unit models are
+([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). It can also run the
+refinery from crude for a month: set three flows of the crude tower, ask what an hour would make, and sell from the tanks
+([`refinery_month`](crates/forl-world/CONTRACT.md#a-month-at-the-refinery-from-crude-rc-34)). Several unit models are
 held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
 and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says how far each one misses, and which units are invented.
 
@@ -53,7 +55,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:81a5e372277598244b15576be2987c9766aef0e3088cb70b53daafe5191768ef -->
+<!-- status:begin blake3:edfb74e957b56a7aceb1f086eb589360c706b4fbfd82395ea42946c4fce0e50f -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -81,7 +83,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-01 | Every management domain has typed decisions, a data model and a gate | M1 | designed | 0 of 1 | no gate |
 | GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | slice landed: 100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain | 0 of 2 | 0 of 2 |
 | GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: 300 pairs of made-up worlds that differ in secret give an agent the same bytes; no type keeps the truth sealed yet | 0 of 3 | 0 of 1 |
-| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead | 4 of 15 | 0 of 10 |
+| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes | 4 of 16 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
 | GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | gated | 0 of 6 | 0 of 5 |

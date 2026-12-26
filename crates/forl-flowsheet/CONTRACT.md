@@ -935,6 +935,10 @@ output has not changed by a byte. `Basis::with_oils` gives the network its heavy
   plants' own space velocities.
 - **The preheat train** (`examples/preheat/mod.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it.
 - **What it does not promise.** Nothing has held the whole against a plant: level 1. The hydrotreater runs on an oil with less sulfur than its law was set on. `docs/twin.md` says what else is assumed.
+- **What an hour can change.** `Hour` has a factor on the flow of the kerosene, of the diesel and of the tower's gas oil, and a run of the cracker. The default is the usual hour. What is not drawn of a side
+  product goes to the vacuum tower with the residue, so less of it means more for the coker and the cracker. Reactors and circuits keep the sizes of the usual hour. One factor at a time, the refinery ran with
+  kerosene from 0.80 to 1.10, diesel from 0.90 to 1.03 and gas oil from 0.80 to 1.00. `evidence/RC-34/settings.jsonl` has what each hour makes and the power that the turbine has left. At the next step
+  outside, 1.12 for the kerosene, 0.85 and 1.06 for the diesel and 1.10 for the gas oil, the hydrotreater refuses. Together they go further: with the diesel at 0.95 the kerosene runs at 1.20. FORL has no price for that power.
 - **What it refuses.** What its units refuse. With its plant's own range of sulfur the hydrotreater refuses this crude's diesel (106).
 
 `tests/crude_refinery.rs` holds the books, the sizes and the refusals, and compares 581 numbers with `scripts/plant/crude_refinery_reference.py`, which solves the case again from the assay to the reformer's products.

@@ -309,6 +309,30 @@ fn the_plants_own_sulfur_range_refuses_leona() {
     );
 }
 
+/// With a fiftieth less catalyst the usual oil passes it faster than in any run behind the law, and the refusal says which limit that is.
+#[test]
+fn too_little_catalyst_for_the_oil_is_refused_by_name() {
+    let (basis, whole) = settled();
+    let inlets = whole.rest.inlets("HYDROTREATER");
+    let mut small = whole.units.site.clone();
+    small.bed.bed_m3 *= 0.98;
+    let found =
+        refinery::hydrotreater(basis, &small).evaluate_with_report(&basis.layout, &inlets, &[]);
+    let Err(ModelError::OutsideRange {
+        variable,
+        value,
+        supported,
+    }) = found
+    else {
+        panic!("no refusal");
+    };
+    assert_eq!(
+        (variable, supported),
+        ("oil over catalyst (1/h)", [2.1, 2.34])
+    );
+    assert!((value - 2.3 / 0.98).abs() < 1e-6, "{value}");
+}
+
 /// The network settles only on streams that repeat themselves to the micromole. So what the bed takes may not jump when a little less gas comes, and hours
 /// of the state file went round for ever because it did (RC-33.62). Sixty times 10 mmol less hydrogen come in here. The hydrogen that the bed takes then
 /// moves by 9 µmol at most from one to the next, 3 for each µmol of sulfur. It jumped by 75 when the share of sulfur that leaves was counted in

@@ -22,7 +22,7 @@
 23.65	provisional_card card 20 30 8 weekly	[idle         +23.65]
 2026	text	The date.
 12	text	The date.
-24	text	The date.
+26	text	The date.
 
 ## Choose hydrotreater severity under competing sulfur and nitrogen limits
 1.6	hydroprocessing 1600000 600	[1600000]/1e6

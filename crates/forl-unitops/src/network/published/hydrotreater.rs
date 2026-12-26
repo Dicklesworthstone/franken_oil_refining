@@ -195,6 +195,9 @@ impl<'a> HydrotreaterBedKernel<'a> {
             hydrogen_mol / gas_mol,
             o.hydrogen_share,
         )?;
+        // The law refuses this too, but does not say which of its limits it was.
+        let law = self.reactor.kinetics().domain();
+        within("oil over catalyst (1/h)", lhsv_per_hour, law.lhsv_per_hour)?;
 
         let feed = StreamInventory::mix(
             layout,

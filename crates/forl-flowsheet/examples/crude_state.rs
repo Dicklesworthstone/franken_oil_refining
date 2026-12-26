@@ -764,6 +764,7 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let given = Hour {
         diesel: diesel_share(hour),
         run: Some(hour),
+        ..Hour::default()
     };
     let whole = site::run_in(basis, given, built).map_err(|error| told(hour, &error))?;
     let gas_plant = site::parted(basis, &whole);

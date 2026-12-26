@@ -1,0 +1,365 @@
+//! Four simple managers of the refinery's month, and what a month earned.
+//!
+//! They reach the refinery only through the port that the gym contract gives their seat: they read the gauges and the prices of the morning and send
+//! moves. None of them knows the prices to come.
+
+use super::hours::{Setting, Works};
+use super::plant::{
+    self, Action, CRUDE, DAY_NS, FG_PER_TON, Outside, ROOM_HOURS, Runner, STOCKS, asked, jetty_fg,
+    makes_fg, manager,
+};
+use forl_flowsheet::network::{Digest32, SimTimeNs, WorkUnits};
+use forl_gym_contract::canon::Opaque;
+use forl_gym_contract::observation_types::KnowledgeState;
+use forl_gym_contract::{
+    AbstainReason, ActorPort, AgentMove, AgentPrincipal, AuthorityClass, AutonomyRank, BranchId,
+    CardId, DecisionCardLite, DecisionClassId, EffectId, ScopeRef, SimPrincipalId, TypedArgs,
+    VerbId, WorkBudget, WorldRunner,
+};
+use forl_world::OperationalState;
+use forl_world::provisional::{MoveAnswer, Verdict, WakeMessage};
+
+/// The settings that the managers choose from: as usual, less of one oil, more of one oil, and three along the edge where the hydrotreater begins
+/// to refuse.
+pub const MENU: [Setting; 8] = [
+    Setting::USUAL,
+    Setting::new(850, 1000, 1000),
+    Setting::new(1000, 920, 1000),
+    Setting::new(1000, 1000, 850),
+    Setting::new(1000, 1030, 1000),
+    Setting::new(1100, 1000, 1000),
+    Setting::new(1150, 960, 1000),
+    Setting::new(1200, 950, 1000),
+];
+
+/// What the manager reads in the morning.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Morning {
+    pub day: usize,
+    /// Kilograms.
+    pub tanks: [i128; STOCKS.len()],
+    /// Cents for a ton.
+    pub prices: [i128; STOCKS.len()],
+    /// Hours that the refinery ran since the morning before.
+    pub ran: i128,
+    /// What of yesterday's moves was refused, in words.
+    pub refused: Vec<String>,
+}
+
+impl Morning {
+    pub fn read(seen: &WakeMessage) -> Option<Self> {
+        let number = |channel| {
+            let (_, value) = seen
+                .observations
+                .channels()
+                .iter()
+                .find(|(id, _)| *id == channel)?;
+            let KnowledgeState::Known { value, .. } = &value.state else {
+                return None;
+            };
+            Some(value.num() / i128::try_from(value.den().get()).ok()?)
+        };
+        let (mut tanks, mut prices) = ([0; STOCKS.len()], [0; STOCKS.len()]);
+        for stock in 0..STOCKS.len() {
+            tanks[stock] = number(plant::level(stock))?;
+            prices[stock] = number(plant::price(stock))?;
+        }
+        let words = |answer: &MoveAnswer| match &answer.verdict {
+            Verdict::Refused { reason, .. } => Some(reason.clone()),
+            Verdict::LostTo(_) => Some("another order of the same morning came first".into()),
+            Verdict::Applied(_) | Verdict::TooLate => None,
+        };
+        Some(Self {
+            day: usize::try_from(seen.wake.at().0 / DAY_NS).ok()?,
+            tanks,
+            prices,
+            ran: number(plant::ran())?,
+            refused: seen.answers.iter().filter_map(words).collect(),
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Manager {
+    /// Changes nothing and sells nothing. The tanks fill and the refinery stands.
+    Idle,
+    /// The usual setting, and every morning it sells what the jetty takes.
+    Usual,
+    /// Each morning the setting whose hour is worth most at the morning's prices. It sells like the usual one.
+    Prices,
+    /// The same settings. It keeps what is cheaper than in a middling month, as long as the tank has room for two more days.
+    Waits,
+}
+
+impl Manager {
+    pub const ALL: [Self; 4] = [Self::Idle, Self::Usual, Self::Prices, Self::Waits];
+
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Idle => "idle",
+            Self::Usual => "usual",
+            Self::Prices => "follows the prices",
+            Self::Waits => "waits for a price",
+        }
+    }
+
+    pub fn acts(self, works: &Works, seen: &Morning) -> Vec<Action> {
+        if self == Self::Idle {
+            return Vec::new();
+        }
+        let mut actions = Vec::new();
+        if self != Self::Usual {
+            actions.push(Action::Run(dearest(works, &seen.prices)));
+        }
+        for stock in 1..STOCKS.len() {
+            let usual_kg =
+                (makes_fg(works, &works.usual(), stock) * 1000 / FG_PER_TON as u128) as i128;
+            let cheap = seen.prices[stock] < i128::from(STOCKS[stock].dollars * 100);
+            let room = usual_kg * i128::from(ROOM_HOURS) - seen.tanks[stock];
+            if self == Self::Waits && cheap && room > 48 * usual_kg {
+                continue;
+            }
+            let most = i128::try_from(jetty_fg(works, stock)).unwrap() / FG_PER_TON;
+            let tons = (seen.tanks[stock] / 1000 + 1).min(most);
+            actions.push(Action::Sell {
+                stock: stock as u8,
+                tons: tons as u32,
+            });
+        }
+        actions
+    }
+}
+
+/// What an hour under a setting is worth at these prices, in cents. The crude is the same in all.
+pub fn worth(works: &Works, setting: Setting, prices: &[i128; STOCKS.len()]) -> Option<i128> {
+    let hour = asked(works, setting).ok()?;
+    Some(
+        (1..STOCKS.len())
+            .map(|stock| makes_fg(works, &hour, stock) as i128 * prices[stock])
+            .sum::<i128>()
+            / FG_PER_TON,
+    )
+}
+
+fn dearest(works: &Works, prices: &[i128; STOCKS.len()]) -> Setting {
+    // Of two that are worth the same, the first.
+    let best = MENU
+        .iter()
+        .rev()
+        .max_by_key(|setting| worth(works, **setting, prices));
+    *best.expect("a menu")
+}
+
+pub fn card(at: SimTimeNs, action: Action) -> DecisionCardLite {
+    let class = DecisionClassId::parse("DC-01").unwrap();
+    let verb = action.verb();
+    let place = if let Action::Sell { stock, .. } = action {
+        STOCKS
+            .get(usize::from(stock))
+            .map_or("nothing", |stock| stock.name)
+    } else {
+        "refinery"
+    };
+    DecisionCardLite {
+        id: CardId::parse(&format!("manager-1-{}-{verb}-{place}", at.0)).unwrap(),
+        seat: manager(),
+        as_of: at,
+        class: class.clone(),
+        verb: VerbId::parse(verb).unwrap(),
+        args: TypedArgs(Opaque {
+            schema: format!("forl.refinery-month.{verb}"),
+            version: 1,
+            bytes: action.bytes(),
+        }),
+        alternatives: Vec::new(),
+        slots: Vec::new(),
+        flip_conditions: Vec::new(),
+        authority: AuthorityClass {
+            class,
+            level: AutonomyRank::new(1).unwrap(),
+            actor: AgentPrincipal::parse("scripted-seat").unwrap(),
+            approver: SimPrincipalId::parse("scripted-approver").unwrap(),
+            scope: ScopeRef(Digest32::of("forl.refinery-month.authority.v1", b"month")),
+            effect: EffectId::parse("synthetic-only").unwrap(),
+        },
+        cites: Vec::new(),
+    }
+}
+
+/// How a month ended. Money in cents.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Played {
+    pub sales: i128,
+    pub crude: i128,
+    /// What the tanks hold at the end less what they held at the start, both at the prices of a middling month.
+    pub stocks: i128,
+    /// Hours that the refinery ran.
+    pub hours: u32,
+    pub changes: usize,
+    /// The least power that the refinery had left over in any hour that it ran, W.
+    pub least_left_w: f64,
+    /// Atoms without a home at the end, nmol of the worst element.
+    pub missing: i128,
+    /// Joules without a home: over the whole month, and in every single interval, added without their signs.
+    pub missing_j: i128,
+    /// Of the whole world at the end.
+    pub world: Digest32,
+    /// What the manager was refused, in words.
+    pub refused: Vec<String>,
+}
+
+impl Played {
+    pub fn earned(&self) -> i128 {
+        self.sales - self.crude + self.stocks
+    }
+}
+
+pub const BUDGET: WorkBudget = WorkBudget {
+    units: WorkUnits(1_000_000),
+};
+
+fn say(refusal: Box<forl_gym_contract::Refusal>) -> String {
+    refusal.to_string()
+}
+
+pub fn missing_j(state: &OperationalState<'_>) -> i128 {
+    let energy = &state.process_sequence().totals().energy;
+    let came = energy.opening_holdup_j + energy.boundary_inlet_j + energy.heat_into_plant_j;
+    let went = energy.boundary_outlet_j + energy.boundary_sink_j + energy.shaft_work_by_plant_j;
+    (came - went - energy.closing_holdup_j).abs() + energy.cumulative_abs_residual_j
+}
+
+/// A month that somebody plays.
+pub struct Game<'a> {
+    works: &'a Works,
+    outside: Outside,
+    pub runner: Runner<'a>,
+    /// What each tank held on the first morning, fg.
+    first: [u128; STOCKS.len()],
+    refused: Vec<String>,
+    /// What the port itself did not take this morning, such as one move too many.
+    unfit: Vec<String>,
+}
+
+impl<'a> Game<'a> {
+    pub fn new(works: &'a Works, outside: Outside) -> Result<Self, String> {
+        let mut runner = plant::runner(works, outside.clone());
+        runner.open(&plant::season(), BranchId(0)).map_err(say)?;
+        let state = runner.world().ok_or("no open month")?.state();
+        let first = std::array::from_fn(|stock| plant::mass_fg(state, stock));
+        Ok(Self {
+            works,
+            outside,
+            runner,
+            first,
+            refused: Vec::new(),
+            unfit: Vec::new(),
+        })
+    }
+
+    fn days(&self) -> usize {
+        self.outside.prices.len() - 1
+    }
+
+    /// Go to the next morning and let `acts` answer it. The last morning is only for looking: false.
+    pub fn morning(
+        &mut self,
+        acts: &mut dyn FnMut(&Morning) -> Vec<Action>,
+    ) -> Result<bool, String> {
+        self.runner.advance_to_next_wake(&BUDGET).map_err(say)?;
+        let mut ports = self.runner.ports().map_err(say)?;
+        let Some(port) = ports.first_mut() else {
+            return Ok(false);
+        };
+        let mut seen = Morning::read(port.message()).ok_or("a morning without readings")?;
+        seen.refused.append(&mut self.unfit);
+        self.refused.extend_from_slice(&seen.refused);
+        if seen.day >= self.days() {
+            return Ok(false);
+        }
+        let at = port.message().wake.at();
+        let mut moves: Vec<_> = acts(&seen)
+            .into_iter()
+            .map(|action| AgentMove::Decide(card(at, action)))
+            .collect();
+        if moves.is_empty() {
+            moves.push(AgentMove::Abstain {
+                reason: AbstainReason::parse("nothing-to-change").unwrap(),
+                wake_on: None,
+            });
+        }
+        for mv in moves {
+            if let Err(refusal) = port.apply_checked(&manager(), mv) {
+                self.unfit.push(refusal.to_string());
+            }
+        }
+        self.runner.answer(ports).map_err(say)?;
+        Ok(true)
+    }
+
+    pub fn played(&self) -> Result<Played, String> {
+        let (works, outside, first) = (self.works, &self.outside, &self.first);
+        let world = self.runner.world().ok_or("no open month")?;
+        let (state, driver) = (world.state(), world.driver());
+        if state.now() != SimTimeNs(self.days() as i64 * DAY_NS) {
+            return Err(format!("the month stopped at {} ns", state.now().0));
+        }
+        let (plant, control) = (driver.plant(), driver.control());
+        let day = |at: SimTimeNs| (at.0 / DAY_NS) as usize;
+        let sales: i128 = control
+            .sold
+            .values()
+            .map(|sold| {
+                sold.mass_fg as i128
+                    * i128::from(outside.prices[day(sold.at)][usize::from(sold.stock)])
+            })
+            .sum();
+        let ship_fg = works.mass_fg(&works.usual().crude().inventory) as i128;
+        let crude: i128 = plant
+            .landed
+            .values()
+            .map(|landed| {
+                ship_fg * i128::from(landed.1) * i128::from(outside.prices[day(landed.0)][CRUDE])
+            })
+            .sum();
+        let grew = (0..STOCKS.len()).map(|stock| {
+            (plant::mass_fg(state, stock) as i128 - first[stock] as i128)
+                * i128::from(STOCKS[stock].dollars * 100)
+        });
+        let ran: Vec<_> = plant.ran.values().filter(|ran| ran.hours > 0).collect();
+        let left = ran
+            .iter()
+            .filter_map(|ran| works.at(ran.setting).ok())
+            .map(|hour| hour.left_w);
+        Ok(Played {
+            sales: sales / FG_PER_TON,
+            crude: crude / FG_PER_TON,
+            stocks: grew.sum::<i128>() / FG_PER_TON,
+            hours: ran.iter().map(|ran| ran.hours).sum(),
+            changes: ran
+                .windows(2)
+                .filter(|pair| pair[0].setting != pair[1].setting)
+                .count(),
+            least_left_w: left.fold(f64::INFINITY, f64::min),
+            missing: plant::missing(plant, control, state),
+            missing_j: missing_j(state),
+            world: state.digest(),
+            refused: self.refused.clone(),
+        })
+    }
+}
+
+/// Play a month. `acts` is asked every morning.
+pub fn play(
+    works: &Works,
+    outside: &Outside,
+    acts: &mut dyn FnMut(&Morning) -> Vec<Action>,
+) -> Result<Played, String> {
+    let mut game = Game::new(works, outside.clone())?;
+    while game.morning(acts)? {}
+    game.played()
+}
+
+pub fn play_as(works: &Works, outside: &Outside, manager: Manager) -> Result<Played, String> {
+    play(works, outside, &mut |seen| manager.acts(works, seen))
+}

@@ -1831,3 +1831,39 @@ families = [
   { name = "settlement", paths = ["src/settlement.rs", "src/settlement/**/*.rs"] },
 ]
 ```
+
+## A month at the refinery from crude (RC-34)
+
+`examples/refinery_month.rs` puts the refinery of `forl-flowsheet`'s `crude_refinery` example behind the gym contract. A manager reads tanks
+and prices in the morning, sets how much kerosene, diesel and gas oil the crude tower gives, and sells from the tanks. `provisional_season`
+has six made-up units; here every hour comes from the network of published units, from the crude to the products.
+
+- **One settled hour is one unit.** `hours::Works` settles an hour under a setting once and keeps it. `hours::Refinery` is a `UnitKernel` that
+  takes whole hours of crude and gives as many times the hour's products, to the last quantum. Nothing in the refinery remembers the hour
+  before, so ten hours under one setting are ten times that hour. It refuses a part of an hour, more hours than the interval has, and any
+  inlet that is not the setting's own.
+- **What its card of reactions proves.** Every element balances over the whole hours, because all atoms pass through one oil's account. It
+  proves nothing about which reaction happened, and it is wider than any single unit's card. Each unit inside was audited by its own card
+  when the hour was settled.
+- **What stops it.** The crude is gone, or a product has no room. Then it stands for whole hours. A setting that a unit's model does not
+  cover is refused, and the manager is told which unit, which variable and the range. Those ranges are open to this seat: it runs the
+  refinery.
+- **What is left out.** Nothing here looks at the quality of a product: a kerosene that is drawn heavier sells at the same price. So more
+  kerosene always pays, until the hydrotreater refuses. Of 23 settings that were tried 17 ran, and the best at the usual prices is 1200/950/1000, at the
+  edge of what may be asked, and no manager here has a reason to leave it. The hydrotreater of the naphtha works on a copy of a stream, so
+  its two fires are in the books and its hydrogen is not. The power that the steam turbine has left after the machines for the gas and the
+  pumps is told and has no price. A new setting costs nothing and takes hold at once. Water, flue gases, acid gases and the surplus hydrogen leave unsold.
+- **What is invented.** Ships, tanks, prices, the jetty, and so every sum of money. The refinery is at level 1: no plant has checked the
+  whole. `lane=synthetic gate_eligible=false`.
+
+`refinery_month play` lets any program or person play over two pipes; `examples/refinery_month/outside.rs` has its four commands. `try` answers
+what an hour under a setting would make, so a player can plan with the same model that the refinery runs on. The runner drops the second of two
+orders for one tank, or for the refinery, in the same morning. So the program adds up a morning's sales of a product, takes the last setting, and
+refuses at once what the jetty cannot load.
+
+    cargo run --release --locked -p forl-world --example refinery_month
+    cargo run --release --locked -p forl-world --example refinery_month -- play 1 30
+    cargo test --release --locked -p forl-world --test refinery_month
+
+`scripts/e2e/rc_34_play.sh OUT` lets a Python program that is no part of FORL play three months over real pipes: once by itself, once with the same
+commands again, and once so that it hangs up halfway.

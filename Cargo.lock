@@ -752,6 +752,7 @@ dependencies = [
 name = "forl-world"
 version = "0.0.0"
 dependencies = [
+ "forl-assay",
  "forl-balance",
  "forl-clock",
  "forl-flowsheet",

@@ -3279,6 +3279,17 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - Of 195 one-line faults planted in the signer, its tests had missed 81; now they miss none that changes what it does. `scripts/e2e/bd_083_signer_custody.sh` does what the bead lists; it
   had reported steps that it never ran. The other session read the repaired draft and found eight more holes, which are mended here.
 
+## 66) An agent runs the refinery from crude for a month (RC-34)
+
+- **Two finished halves are joined.** The runner behind the gym contract had one made-up plant with six units, and the refinery built from real plants' records could only be printed. Now
+  `refinery_month` puts that refinery between a crude tank and seven product tanks. A manager reads tanks and prices each morning, sets how much kerosene, diesel and gas oil the crude
+  tower gives, and sells.
+- **Every hour is the network's own,** from the crude to the products, with the refinery's own fuel gas and its steam. It is settled once for each setting and audited as one unit: in each
+  month that was played no atom and no joule was missing.
+- **The models say how far one may go.** Beyond its range the hydrotreater refuses, and the manager reads which variable went where. Asking what a setting would make costs nothing.
+- **Any program can play it** over two pipes: `try`, `run`, `sell`, `done`.
+- Ships, tanks, prices and the jetty are invented, no product's quality is looked at, and no plant has checked the whole (level 1).
+
 ---
 
 ## Representative commits
