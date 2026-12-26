@@ -27,6 +27,7 @@ pub mod mixing;
 pub mod naphtha_treater;
 pub mod oils;
 pub mod own_gas;
+pub mod pumps;
 mod rate;
 mod rate_envelopes;
 mod run;

@@ -568,7 +568,7 @@ def whole_day(path):
         total += count
         for kind, one in most.items():
             worst[kind] = max(worst[kind], (*one, i), key=lambda k: k[0])
-        beyond = [name for name, mine in found.items() if (lambda kind, gap: gap > (CLOSE_K if kind == "K" else CLOSE))(*apart(name, mine, rows[name]))]
+        beyond = [name for name, mine in found.items() if (lambda kind, gap: not gap <= (CLOSE_K if kind == "K" else CLOSE))(*apart(name, mine, rows[name]))]
         bad += len(beyond)
         for name in beyond[:12]:
             print(f"hour {i}: {' '.join(name)}: here {found[name]:.9g}, FORL {rows[name]:.9g}")

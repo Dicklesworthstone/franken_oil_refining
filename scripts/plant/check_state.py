@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70, RC-33.72, RC-33.73) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70, RC-33.72 to RC-33.75) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -59,6 +59,10 @@ gas plant:
 - turbine:   what no unit takes from a main goes on through the next part of the turbine or around it, and the last part gets what is left over. The steam
              behind a part holds what it held before, less the part's power. No part gives more than steam gives without friction, none gets more
              than it can swallow, and only what is too much goes around
+- machines:  the power of each step of a machine is the heat that its gas gains, and is never below what the pressures ask for without losses. Each step
+             takes up the gas where the one before it left it, and all steps add up to what the turbine gives away
+- pumps:     each pump lifts all of the stream that the header names. Its shaft gives volume times rise in pressure over its efficiency, the wires give
+             that over the motor's, and all pumps add up to what the turbine gives away once more
 - copies:    a stream that the header calls a copy holds the same matter and the same heat as the one that it repeats, and is as warm
 - treated:   the hydrogen that the naphtha takes up behind its bed is missing from what is sold, and as many molecules leave every tray of the stripper
              behind it, its condenser and its reboiler as come
@@ -88,7 +92,7 @@ import re
 import sys
 
 COLUMNS = ["time_s", "object", "quantity", "value", "unit", "level", "source"]
-UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m", "J/kg"}
+UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m", "J/kg", "1/s"}
 GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # Only the oils of a crude hold these.
 METALS = {"Ni": 58.693, "V": 50.942}
@@ -151,6 +155,10 @@ TURNED = "model:forl_flowsheet::steam_turbine"
 # And for the machines that move gas.
 MACHINES = "Machines that move gas"
 PUSHED = "model:forl_flowsheet::gas_machines"
+# And for the pumps that lift liquids.
+PUMPS = "Pumps and their motors"
+LIFTED = "model:forl_flowsheet::pumps"
+PULL = 9.80665  # m/s2
 AIR_OXYGEN = 0.209476
 # What leaves the two towers inside, and the stream of the refinery that it becomes.
 LAYERS = {
@@ -292,7 +300,7 @@ def check(lines, levels=None, figures=None, tables=None):
     if levels is not None:
         twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels, re.M))
         good = good and all(at[place] == {twin.get(TWIN[place]) if place in TWIN else "0"} for place in places)
-        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED)))
+        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED), (PUMPS, LIFTED)))
     yield "levels", good, {"compared": levels is not None, "at": {p: "".join(sorted(at[p])) for p in places}}
 
     if figures is not None:
@@ -544,6 +552,7 @@ class Gaps:
 
     def add(self, check, size, *where):
         self.counted[check] += 1
+        size = size if size == size else math.inf  # no number is no small gap, and no later one may cover it
         if not abs(size) <= self.widest[check]:
             self.widest[check], self.worst[check] = abs(size), where
 
@@ -703,9 +712,36 @@ def towers(header, table, inside, step):
     yield from gaps.told()
 
 
+def lifted(gap, header, state, made, condensed):
+    """The pumps of one hour. `made` and `condensed` are the kg/s of steam that the boilers make and that leaves the turbine's last part."""
+    streams, wires = dict(header["lifts"]), 0.0
+    places = {name for name, _ in state if name.startswith("PUMPS/")}
+    gap("pumps", 0.0 if streams.keys() < places else 1.0, "a pump of the header without rows")
+    flows = {pump: state[stream, "mass_flow"] for pump, stream in streams.items()} | {"PUMPS/feed-water": made, "PUMPS/condensate": condensed}
+    for place in places:
+        one = {quantity: value for (name, quantity), value in state.items() if name == place}
+        flow, rise = one["mass_flow"], one["pressure_behind"] - one["pressure_before"]
+        gap("pumps", 0.0 if rise > 0 else 1.0, place, "pressure")
+        gap("pumps", one["head"] * one["density"] * PULL / rise - 1, place, "head")
+        if place in flows:
+            gap("pumps", (flow - flows[place]) / (flows[place] or 1.0), place, "liquid")
+        if flow:
+            gap("pumps", one["shaft_power"] * one["efficiency"] * one["density"] / (flow * rise) - 1, place, "shaft")
+            gap("pumps", one["power"] * one["motor_efficiency"] / one["shaft_power"] - 1, place, "motor")
+            gap("pumps", max(0.0, one["efficiency"] - 1, one["motor_efficiency"] - 1), place, "more than all")
+        else:
+            gap("pumps", one["shaft_power"] + one["power"] + one["efficiency"] + one["speed"], place, "stands still")
+        wires += one["power"]
+    coolers = math.fsum(value for (name, quantity), value in state.items() if name.startswith("MACHINES/") and quantity == "cooled")
+    gap("pumps", state["PUMPS/cooling-water", "from_coolers"] / coolers - 1, "the heat of the machines' coolers")
+    gap("pumps", wires / state["PUMPS", "power"] - 1, "all pumps", "power")
+    left = state["TURBINE", "power_left"] - wires - state["TURBINE", "power_after_pumps"]
+    gap("pumps", left / state["TURBINE", "power"], "what the turbine has left")
+
+
 def own_gas(header, table, step):
-    """The refinery's own gas from the wash to the chimneys, and the steam that it raises."""
-    gaps, sulfide = Gaps("burnt", "steam", "turbine", "machines"), []
+    """The refinery's own gas from the wash to the chimneys, the steam that it raises, and what that steam's turbine drives."""
+    gaps, sulfide = Gaps("burnt", "steam", "turbine", "machines", "pumps"), []
     pushes = collections.defaultdict(list)
     for machine, stream in header["pushes"]:
         pushes[machine].append(stream)
@@ -805,6 +841,7 @@ def own_gas(header, table, step):
         gap("machines", needed / state["MACHINES", "power"] - 1, "all machines", "power")
         left = state["TURBINE", "power"] - needed - state["TURBINE", "power_left"]
         gap("machines", left / state["TURBINE", "power"], "what the turbine has left")
+        lifted(gap, header, state, made / step, state["STEAM", "left_over"] / step)
     yield from gaps.told()
     most, mean = max(sulfide), math.fsum(sulfide) / len(sulfide)
     yield "law", 0 < mean <= LAW[1] and most <= LAW[0], {"hours": len(sulfide), "most_ppm": most, "mean_ppm": mean, "allowed": LAW}
@@ -985,6 +1022,7 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "steam": ("STEAM/to.SPLITTER-reboiler", "steam", 3, lambda x: str(float(x) * 1.0001)),
     "turbine": ("TURBINE/part.2", "power", 3, lambda x: str(float(x) * 1.0001)),
     "machines": ("MACHINES/rich-gas.2", "power", 3, lambda x: str(float(x) * 1.0001)),
+    "pumps": ("PUMPS/diesels", "shaft_power", 3, lambda x: str(float(x) * 1.0001)),
     "copies": ("feed.NAPHTHATREATER-naphtha", "temperature", 3, lambda x: str(float(x) + 0.001)),
     "treated": ("NAPHTHATREATER/stage.9", "liquid_amount", 3, lambda x: str(float(x) * 1.000001)),
     # The line in the header. The tower gets shorter than its trays need.

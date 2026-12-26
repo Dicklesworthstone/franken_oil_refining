@@ -39,6 +39,8 @@ pub use forl_balance::energy::EnergyCard;
 pub use forl_balance::molecular_balance::MolecularModel;
 pub use forl_balance::trace::TraceReaction;
 pub use forl_balance::{ApportionmentReceipt, ReactionExtent};
+/// Logarithms and powers that are the same on every machine, for the models of a flowsheet.
+pub use forl_qty::det;
 pub use forl_stream::energy::{
     EnergyReferenceMismatch, EnthalpyReferenceId, FlowEnthalpyPort, StoredEnergyPort,
 };

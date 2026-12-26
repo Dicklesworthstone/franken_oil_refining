@@ -19,6 +19,7 @@
 //! # size       TOWER  diameter  5.923  m  1  model:forl_flowsheet::width   what does not change from hour to hour: value, unit, level, source
 //! # copy       feed.NAPHTHATREATER-naphtha  DEHEXANIZER.0   a stream that repeats another one: the same matter, counted twice
 //! # pushes     MACHINES/rich-gas  CRACKER.0   a stream that a machine takes to another pressure: it stays the same stream
+//! # lifts      PUMPS/diesels  DIESELS.0       a stream that a pump takes to another pressure: it stays the same stream
 //! # inside     TOWER/reflux  TOWER/condenser  TOWER/tray.1   a stream inside a tower, the train or the gas plant, where it leaves and where it enters
 //! # unknown    COKER/drum  which of the drums fills, and for how long      what somebody may look for and the model does not know
 //! ```
@@ -47,6 +48,7 @@
 //! - **The refinery burns its own gas** in eleven heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70).
 //! - **The naphtha's hydrotreater** works on a copy of what the reformer gets: `state/naphtha_treater.rs` explains the rows (RC-33.72).
 //! - **Eight machines move the gas:** `state/gas_machines.rs` explains the rows (RC-33.74).
+//! - **Fourteen pumps lift the liquids:** `state/pumps.rs` explains the rows (RC-33.75).
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -76,6 +78,8 @@ pub mod treating;
 #[path = "state/own_gas.rs"]
 pub mod burning;
 
+#[path = "state/pumps.rs"]
+pub mod lifting;
 #[path = "state/gas_machines.rs"]
 pub mod pushing;
 
@@ -97,7 +101,7 @@ use forl_unitops::crude::cuts::{self, WATER_KG_M3};
 use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints, plant};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
 use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
-use site::{Hour, Whole, gas_machines, own_gas, tonnes};
+use site::{Hour, Whole, gas_machines, own_gas, pumps, tonnes};
 use std::fmt::Write;
 use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
 
@@ -250,7 +254,7 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 20] = [
+pub const UNKNOWN: [(&str, &str); 22] = [
     (
         "PREHEAT/exchanger",
         "the size, how many shells it has, and how dirty it is",
@@ -294,11 +298,19 @@ pub const UNKNOWN: [(&str, &str); 20] = [
     ),
     (
         "BOILERS",
-        "how many there are, their size, and the power that their pumps and fans take",
+        "how many there are, their size, and the power that their fans take",
     ),
     (
         "STEAM",
-        "the pipes, and who takes the steam that is left over: no turbine is calculated, and what the coolers of the cracker's products could raise is left out",
+        "the pipes, and what the coolers of the cracker's products could raise",
+    ),
+    (
+        "PUMPS",
+        "their size, the pipes, how high the liquid goes, and the pumps for reflux and for what is pumped around",
+    ),
+    (
+        "PUMPS/cooling-water",
+        "the cooling tower and its fans, and the water for every other cooler",
     ),
     (
         "NAPHTHATREATER/bed",
@@ -758,6 +770,11 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let own = own_gas::run(basis, &whole, &gas_plant).map_err(|error| told(hour, &error))?;
     let pushed = gas_machines::run(basis, &whole);
     let pushed = pushed.map_err(|error| format!("hour {hour}: the machines for gas: {error:?}"))?;
+    let lifted = pumps::run(basis, &whole, &own, &pushed);
+    let lifted = lifted.map_err(|error| format!("hour {hour}: the pumps: {error:?}"))?;
+    let cooled_w = pumps::cooled_w(&own, &pushed);
+    let cooled_w =
+        cooled_w.map_err(|error| format!("hour {hour}: the cooling water: {error:?}"))?;
     let mut rows = Rows {
         basis,
         parts,
@@ -774,7 +791,10 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let mut reboilers = own.steam.condensed.iter();
     let last = reboilers.find(|one| one.0 == "DEHEXANIZER").unwrap().2;
     treating::write(&mut rows, &own.naphtha, last);
-    pushing::write(&mut rows, &pushed, own.steam.mains.watt());
+    let turned_w = own.steam.mains.watt();
+    pushing::write(&mut rows, &pushed, turned_w);
+    let moved_w: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
+    lifting::write(&mut rows, &lifted, cooled_w, turned_w - moved_w);
     Ok((rows.text, streams))
 }
 
@@ -849,6 +869,9 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
     }
     for (machine, stream) in pushing::pushes() {
         writeln!(text, "# pushes\t{machine}\t{stream}").unwrap();
+    }
+    for (pump, stream) in lifting::lifts() {
+        writeln!(text, "# lifts\t{pump}\t{stream}").unwrap();
     }
     let vacuum = site::vacuum::TRAYS;
     let trays = columns(&CRUDE_TOWER, &site::leona::tower());

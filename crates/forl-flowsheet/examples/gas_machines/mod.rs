@@ -9,7 +9,7 @@
 //! - **The gas oils' hydrotreater** has a machine for its recycle, whose ratio of pressures is a copy of a machine in Oklahoma, and one for fresh hydrogen.
 //!   The naphtha's hydrotreater has one for fresh hydrogen. What it does not use leaves for sale, so that no gas goes round there.
 //!
-//! None of the gases holds water or argon: FORL's air is nitrogen and oxygen. Pumps, fans, motors and generators are not here.
+//! None of the gases holds water or argon: FORL's air is nitrogen and oxygen. Fans, motors and generators are not here. The pumps are in `pumps/mod.rs`.
 //!
 //! numbers: published (tests/fixtures/plant)
 

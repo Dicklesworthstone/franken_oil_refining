@@ -172,8 +172,8 @@ def main():
     apart, worst = 0.0, ""
     for *key, value in found:
         gap = abs(value - there[tuple(key)]) / (came[key[2]] if key[0] == "product" else 1.0)
-        if gap > apart:
-            apart, worst = gap, " at " + " ".join(key)
+        if not gap <= apart:
+            apart, worst = gap if gap == gap else float("inf"), " at " + " ".join(key)
     print(f"{len(found)} numbers, largest difference {apart:.1e}{worst}")
     return int(apart > SAME)
 

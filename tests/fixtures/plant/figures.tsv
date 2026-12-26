@@ -4875,3 +4875,582 @@ turbine/sun-2023	temperature_behind	206	°C	simulated by the authors	sun-2023	11
 turbine/sun-2023	isentropic_efficiency	0.75	1	entered by the authors in a simulator	sun-2023	11
 turbine/sun-2023	mechanical_efficiency	0.95	1	entered by the authors in a simulator	sun-2023	11
 compressor/nasa-1972	best_efficiency	0.868	1	predicted by the authors	nasa-tn-d-6729	3
+pump/eu-547-2012	x	88,59	%	correlation	eu-547-2012	7
+pump/eu-547-2012	y	13,46	%	correlation	eu-547-2012	7
+pump/eu-547-2012	x_squared	11,48	%	correlation	eu-547-2012	7
+pump/eu-547-2012	y_squared	0,85	%	correlation	eu-547-2012	7
+pump/eu-547-2012	x_y	0,38	%	correlation	eu-547-2012	7
+pump/eu-547-2012	constant_2900_index_10	135,60	%	correlation	eu-547-2012	7
+pump/eu-547-2012	constant_2900_index_40	130,27	%	correlation	eu-547-2012	7
+pump/eu-547-2012	constant_1450_index_10	132,58	%	correlation	eu-547-2012	7
+pump/eu-547-2012	constant_1450_index_40	128,07	%	correlation	eu-547-2012	7
+pump/raw-water-1	head	20.3	m	design	siyingwa-2013	69
+pump/raw-water-1	flow	676	m3/h	design	siyingwa-2013	69
+pump/raw-water-1	gauge	1.2	bar	measured	siyingwa-2013	69
+pump/raw-water-1	motor_power	54	kW	design	siyingwa-2013	69
+pump/raw-water-1	current	76	A	measured	siyingwa-2013	69
+pump/raw-water-1	best_efficiency	70	%	design	siyingwa-2013	69
+pump/raw-water-2	head	20.3	m	design	siyingwa-2013	69
+pump/raw-water-2	flow	676	m3/h	design	siyingwa-2013	69
+pump/raw-water-2	gauge	1.2	bar	measured	siyingwa-2013	69
+pump/raw-water-2	motor_power	54	kW	design	siyingwa-2013	69
+pump/raw-water-2	current	75	A	measured	siyingwa-2013	69
+pump/raw-water-2	best_efficiency	70	%	design	siyingwa-2013	69
+pump/high-lift-1	head	130	m	design	siyingwa-2013	75
+pump/high-lift-1	flow	421	m3/h	design	siyingwa-2013	75
+pump/high-lift-1	gauge	140	bar as printed	measured	siyingwa-2013	75
+pump/high-lift-1	motor_power	225	kW	design	siyingwa-2013	75
+pump/high-lift-1	current	38	A	measured	siyingwa-2013	75
+pump/high-lift-1	best_efficiency	79	%	design	siyingwa-2013	75
+pump/high-lift-2	head	130	m	design	siyingwa-2013	75
+pump/high-lift-2	flow	421	m3/h	design	siyingwa-2013	75
+pump/high-lift-2	gauge	140	bar as printed	measured	siyingwa-2013	75
+pump/high-lift-2	motor_power	225	kW	design	siyingwa-2013	75
+pump/high-lift-2	current	37	A	measured	siyingwa-2013	75
+pump/high-lift-2	best_efficiency	79	%	design	siyingwa-2013	75
+pump/high-lift-3	head	130	m	design	siyingwa-2013	75
+pump/high-lift-3	flow	421	m3/h	design	siyingwa-2013	75
+pump/high-lift-3	gauge	140	bar as printed	measured	siyingwa-2013	75
+pump/high-lift-3	motor_power	225	kW	design	siyingwa-2013	75
+pump/high-lift-3	current	38	A	measured	siyingwa-2013	75
+pump/high-lift-3	best_efficiency	79	%	design	siyingwa-2013	75
+pump/high-lift-4	head	130	m	design	siyingwa-2013	75
+pump/high-lift-4	flow	421	m3/h	design	siyingwa-2013	75
+pump/high-lift-4	gauge	140	bar as printed	measured	siyingwa-2013	75
+pump/high-lift-4	motor_power	225	kW	design	siyingwa-2013	75
+pump/high-lift-4	current	40	A	measured	siyingwa-2013	75
+pump/high-lift-4	best_efficiency	79	%	design	siyingwa-2013	75
+pump/high-lift-5	head	126	m	design	siyingwa-2013	75
+pump/high-lift-5	flow	833	m3/h	design	siyingwa-2013	75
+pump/high-lift-5	gauge	140	bar as printed	measured	siyingwa-2013	75
+pump/high-lift-5	motor_power	476	kW	design	siyingwa-2013	75
+pump/high-lift-5	current	67	A	measured	siyingwa-2013	75
+pump/high-lift-5	best_efficiency	77	%	design	siyingwa-2013	75
+pump/kabundi-main-1	head	31	m	design	siyingwa-2013	79
+pump/kabundi-main-1	flow	450	m3/h	design	siyingwa-2013	79
+pump/kabundi-main-1	gauge	3	bar	measured	siyingwa-2013	79
+pump/kabundi-main-1	motor_power	55	kW	design	siyingwa-2013	79
+pump/kabundi-main-1	current	42	A	measured	siyingwa-2013	79
+pump/kabundi-main-1	best_efficiency	84	%	design	siyingwa-2013	79
+pump/kabundi-main-2	head	31	m	design	siyingwa-2013	79
+pump/kabundi-main-2	flow	450	m3/h	design	siyingwa-2013	79
+pump/kabundi-main-2	gauge	3	bar	measured	siyingwa-2013	79
+pump/kabundi-main-2	motor_power	55	kW	design	siyingwa-2013	79
+pump/kabundi-main-2	current	43	A	measured	siyingwa-2013	79
+pump/kabundi-main-2	best_efficiency	84	%	design	siyingwa-2013	79
+pump/kabundi-main-3	head	67	m	design	siyingwa-2013	79
+pump/kabundi-main-3	flow	691.2	m3/h	design	siyingwa-2013	79
+pump/kabundi-main-3	gauge	6.3	bar	measured	siyingwa-2013	79
+pump/kabundi-main-3	motor_power	185	kW	design	siyingwa-2013	79
+pump/kabundi-main-3	current	250	A	measured	siyingwa-2013	79
+pump/kabundi-main-3	best_efficiency	86	%	design	siyingwa-2013	79
+pump/kabundi-main-4	head	67	m	design	siyingwa-2013	79
+pump/kabundi-main-4	flow	691.2	m3/h	design	siyingwa-2013	79
+pump/kabundi-main-4	gauge	6.4	bar	measured	siyingwa-2013	79
+pump/kabundi-main-4	motor_power	185	kW	design	siyingwa-2013	79
+pump/kabundi-main-4	current	280	A	measured	siyingwa-2013	79
+pump/kabundi-main-4	best_efficiency	86	%	design	siyingwa-2013	79
+pump/kabundi-main-5	head	67	m	design	siyingwa-2013	79
+pump/kabundi-main-5	flow	691.2	m3/h	design	siyingwa-2013	79
+pump/kabundi-main-5	gauge	6.0	bar	measured	siyingwa-2013	79
+pump/kabundi-main-5	motor_power	185	kW	design	siyingwa-2013	79
+pump/kabundi-main-5	current	273	A	measured	siyingwa-2013	79
+pump/kabundi-main-5	best_efficiency	86	%	design	siyingwa-2013	79
+pump/kabundi-booster-1	head	65	m	design	siyingwa-2013	83
+pump/kabundi-booster-1	flow	500	m3/h	design	siyingwa-2013	83
+pump/kabundi-booster-1	gauge	4.5	bar	measured	siyingwa-2013	83
+pump/kabundi-booster-1	motor_power	200	kW	design	siyingwa-2013	83
+pump/kabundi-booster-1	current	155	A	measured	siyingwa-2013	83
+pump/kabundi-booster-1	best_efficiency	78	%	design	siyingwa-2013	83
+pump/kabundi-booster-2	head	80	m	design	siyingwa-2013	83
+pump/kabundi-booster-2	flow	350	m3/h	design	siyingwa-2013	83
+pump/kabundi-booster-2	gauge	6.3	bar	measured	siyingwa-2013	83
+pump/kabundi-booster-2	motor_power	132	kW	design	siyingwa-2013	83
+pump/kabundi-booster-2	current	66	A	measured	siyingwa-2013	83
+pump/kabundi-booster-2	best_efficiency	77	%	design	siyingwa-2013	83
+pump/kasompe-1	head	20	m	design	siyingwa-2013	88
+pump/kasompe-1	flow	54	m3/h	design	siyingwa-2013	88
+pump/kasompe-1	gauge	1.8	bar	measured	siyingwa-2013	88
+pump/kasompe-1	motor_power	7.5	kW	design	siyingwa-2013	88
+pump/kasompe-1	current	13.2	A	measured	siyingwa-2013	88
+pump/kasompe-1	best_efficiency	76	%	design	siyingwa-2013	88
+pump/kasompe-2	head	20	m	design	siyingwa-2013	88
+pump/kasompe-2	flow	54	m3/h	design	siyingwa-2013	88
+pump/kasompe-2	gauge	1.8	bar	measured	siyingwa-2013	88
+pump/kasompe-2	motor_power	7.5	kW	design	siyingwa-2013	88
+pump/kasompe-2	current	13.8	A	measured	siyingwa-2013	88
+pump/kasompe-2	best_efficiency	76	%	design	siyingwa-2013	88
+pump/kasompe-3	head	20	m	design	siyingwa-2013	88
+pump/kasompe-3	flow	54	m3/h	design	siyingwa-2013	88
+pump/kasompe-3	gauge	1.8	bar	measured	siyingwa-2013	88
+pump/kasompe-3	motor_power	7.5	kW	design	siyingwa-2013	88
+pump/kasompe-3	current	14.1	A	measured	siyingwa-2013	88
+pump/kasompe-3	best_efficiency	76	%	design	siyingwa-2013	88
+pump/kcm-4	head	65	m	design	siyingwa-2013	97
+pump/kcm-4	flow	756	m3/h	design	siyingwa-2013	97
+pump/kcm-4	gauge	5.6	bar	measured	siyingwa-2013	97
+pump/kcm-4	motor_power	200	kW	design	siyingwa-2013	97
+pump/kcm-4	current	210	A	measured	siyingwa-2013	97
+pump/kcm-5	head	65	m	design	siyingwa-2013	97
+pump/kcm-5	flow	756	m3/h	design	siyingwa-2013	97
+pump/kcm-5	gauge	5.8	bar	measured	siyingwa-2013	97
+pump/kcm-5	motor_power	200	kW	design	siyingwa-2013	97
+pump/kcm-5	current	220	A	measured	siyingwa-2013	97
+pump/kcm-6	head	100	m	design	siyingwa-2013	97
+pump/kcm-6	flow	846	m3/h	design	siyingwa-2013	97
+pump/kcm-6	gauge	6.0	bar	measured	siyingwa-2013	97
+pump/kcm-6	motor_power	355	kW	design	siyingwa-2013	97
+pump/kcm-6	current	360	A	measured	siyingwa-2013	97
+pump/kcm-7	head	100	m	design	siyingwa-2013	97
+pump/kcm-7	flow	846	m3/h	design	siyingwa-2013	97
+pump/kcm-7	gauge	6.1	bar	measured	siyingwa-2013	97
+pump/kcm-7	motor_power	355	kW	design	siyingwa-2013	97
+pump/kcm-7	current	370	A	measured	siyingwa-2013	97
+pumps/raw-water	flow_1_2	1413	m3/h	measured	siyingwa-2013	69
+pumps/raw-water	voltage	550	V	measured	siyingwa-2013	69
+pumps/raw-water	power_factor	0.8356	1	measured	siyingwa-2013	69
+pumps/high-lift	flow_1_2_5	871	m3/h	measured	siyingwa-2013	75
+pumps/high-lift	flow_3_5	733	m3/h	measured	siyingwa-2013	75
+pumps/high-lift	flow_5	588	m3/h	measured	siyingwa-2013	75
+pumps/high-lift	voltage	3300	V	measured	siyingwa-2013	75
+pumps/high-lift	power_factor	0.8356	1	measured	siyingwa-2013	74
+pumps/kcm	flow_4_5	982	m3/h	measured	siyingwa-2013	97
+pumps/kcm	flow_6_7	1116	m3/h	measured	siyingwa-2013	97
+pumps/kcm	voltage	550	V	measured	siyingwa-2013	97
+pumps/kcm	power_factor	0.67	1	measured	siyingwa-2013	96
+pump/cira	flow	45	m3/h	design	cira-pump-2026	2
+pump/cira	head	440	m	design	cira-pump-2026	2
+pump/cira	speed	2980	1/min	design	cira-pump-2026	2
+pump/cira	best_efficiency	63.5	%	design	cira-pump-2026	12
+pump/doe-2006	pump_and_motor	70	%	entered by the authors in a simulator	doe-pump-sourcebook	119
+crude-unit/dewania	first_exchanger_loss	1.65	bar	design	waheeb-2021	4
+crude-unit/dewania	second_exchanger_loss	0.689	bar	design	waheeb-2021	4
+crude-unit/dewania	heater_loss	5.514	bar	design	waheeb-2021	4
+crude-unit/dewania	charge_pump	12.131	bar	design	waheeb-2021	4
+pumps/netl-b1a	condensate_flow	6,510	l/min	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	condensate_head	90	m	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	condensate_running	2	1	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_1_flow	440	l/min	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_1_head	20	m	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_1_running	2	1	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_2_flow	6,910	l/min	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_2_head	1,700	m	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_2_running	2	1	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_3_flow	1,070	l/min	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_3_head	210	m	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	feed_3_running	2	1	derived by the authors	netl-2022-coal	156
+pumps/netl-b1a	ground_flow	2,390	l/min	derived by the authors	netl-2022-coal	157
+pumps/netl-b1a	ground_head	270	m	derived by the authors	netl-2022-coal	157
+pumps/netl-b1a	ground_running	3	1	derived by the authors	netl-2022-coal	157
+pumps/netl-b1a	circulating_flow	400,000	l/min	derived by the authors	netl-2022-coal	160
+pumps/netl-b1a	circulating_head	30	m	derived by the authors	netl-2022-coal	160
+pumps/netl-b1a	circulating_running	2	1	derived by the authors	netl-2022-coal	160
+pumps/netl-b1b	condensate_flow	7,390	l/min	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	condensate_head	90	m	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	condensate_running	2	1	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_1_flow	1,650	l/min	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_1_head	20	m	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_1_running	2	1	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_2_flow	1,890	l/min	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_2_head	210	m	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_2_running	2	1	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	ground_flow	3,350	l/min	derived by the authors	netl-2022-coal	189
+pumps/netl-b1b	ground_head	270	m	derived by the authors	netl-2022-coal	189
+pumps/netl-b1b	ground_running	2	1	derived by the authors	netl-2022-coal	189
+pumps/netl-b1b	circulating_flow	466,000	l/min	derived by the authors	netl-2022-coal	192
+pumps/netl-b1b	circulating_head	30	m	derived by the authors	netl-2022-coal	192
+pumps/netl-b1b	circulating_running	2	1	derived by the authors	netl-2022-coal	192
+pumps/netl-b4a	condensate_flow	6,710	l/min	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	condensate_head	90	m	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	condensate_running	2	1	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_1_flow	900	l/min	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_1_head	20	m	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_1_running	2	1	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_2_flow	6,860	l/min	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_2_head	1,700	m	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_2_running	2	1	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_3_flow	1,080	l/min	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_3_head	210	m	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	feed_3_running	2	1	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	ground_flow	3,240	l/min	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	ground_head	270	m	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	ground_running	2	1	derived by the authors	netl-2022-coal	225
+pumps/netl-b4a	circulating_flow	409,000	l/min	derived by the authors	netl-2022-coal	228
+pumps/netl-b4a	circulating_head	30	m	derived by the authors	netl-2022-coal	228
+pumps/netl-b4a	circulating_running	2	1	derived by the authors	netl-2022-coal	228
+pumps/netl-b4b	condensate_flow	7,750	l/min	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	condensate_head	90	m	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	condensate_running	2	1	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_1_flow	1,160	l/min	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_1_head	20	m	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_1_running	2	1	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_2_flow	6,820	l/min	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_2_head	1,700	m	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_2_running	2	1	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_3_flow	810	l/min	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_3_head	210	m	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	feed_3_running	2	1	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	ground_flow	2,450	l/min	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	ground_head	270	m	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	ground_running	3	1	derived by the authors	netl-2022-coal	255
+pumps/netl-b4b	circulating_flow	479,000	l/min	derived by the authors	netl-2022-coal	258
+pumps/netl-b4b	circulating_head	30	m	derived by the authors	netl-2022-coal	258
+pumps/netl-b4b	circulating_running	2	1	derived by the authors	netl-2022-coal	258
+pumps/netl-b5a	condensate_flow	7,060	l/min	derived by the authors	netl-2022-coal	290
+pumps/netl-b5a	condensate_head	90	m	derived by the authors	netl-2022-coal	290
+pumps/netl-b5a	condensate_running	2	1	derived by the authors	netl-2022-coal	290
+pumps/netl-b5a	feed_1_flow	1,870	l/min	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_1_head	20	m	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_1_running	2	1	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_2_flow	6,340	l/min	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_2_head	1,700	m	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_2_running	2	1	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_3_flow	1,690	l/min	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_3_head	210	m	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	feed_3_running	2	1	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	ground_flow	2,950	l/min	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	ground_head	270	m	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	ground_running	2	1	derived by the authors	netl-2022-coal	291
+pumps/netl-b5a	circulating_flow	448,000	l/min	derived by the authors	netl-2022-coal	294
+pumps/netl-b5a	circulating_head	30	m	derived by the authors	netl-2022-coal	294
+pumps/netl-b5a	circulating_running	2	1	derived by the authors	netl-2022-coal	294
+pumps/netl-b5b	condensate_flow	7,480	l/min	derived by the authors	netl-2022-coal	320
+pumps/netl-b5b	condensate_head	90	m	derived by the authors	netl-2022-coal	320
+pumps/netl-b5b	condensate_running	2	1	derived by the authors	netl-2022-coal	320
+pumps/netl-b5b	feed_1_flow	1,390	l/min	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_1_head	20	m	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_1_running	2	1	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_2_flow	5,980	l/min	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_2_head	1,700	m	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_2_running	2	1	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_3_flow	2,030	l/min	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_3_head	210	m	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	feed_3_running	2	1	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	ground_flow	2,530	l/min	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	ground_head	270	m	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	ground_running	3	1	derived by the authors	netl-2022-coal	321
+pumps/netl-b5b	circulating_flow	487,000	l/min	derived by the authors	netl-2022-coal	324
+pumps/netl-b5b	circulating_head	30	m	derived by the authors	netl-2022-coal	324
+pumps/netl-b5b	circulating_running	2	1	derived by the authors	netl-2022-coal	324
+pumps/netl-b5b-q	condensate_flow	6,330	l/min	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	condensate_head	90	m	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	condensate_running	2	1	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_1_flow	2,490	l/min	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_1_head	20	m	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_1_running	2	1	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_2_flow	3,630	l/min	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_2_head	1,700	m	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_2_running	2	1	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_3_flow	3,230	l/min	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_3_head	210	m	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	feed_3_running	2	1	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	ground_flow	2,890	l/min	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	ground_head	270	m	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	ground_running	2	1	derived by the authors	netl-2022-coal	351
+pumps/netl-b5b-q	circulating_flow	528,000	l/min	derived by the authors	netl-2022-coal	354
+pumps/netl-b5b-q	circulating_head	30	m	derived by the authors	netl-2022-coal	354
+pumps/netl-b5b-q	circulating_running	2	1	derived by the authors	netl-2022-coal	354
+pumps/netl-b11a	condensate_flow	13,900	l/min	derived by the authors	netl-2022-coal	426
+pumps/netl-b11a	condensate_head	200	m	derived by the authors	netl-2022-coal	426
+pumps/netl-b11a	condensate_running	2	1	derived by the authors	netl-2022-coal	426
+pumps/netl-b11a	ground_flow	2,640	l/min	derived by the authors	netl-2022-coal	426
+pumps/netl-b11a	ground_head	270	m	derived by the authors	netl-2022-coal	426
+pumps/netl-b11a	ground_running	5	1	derived by the authors	netl-2022-coal	426
+pumps/netl-b11a	circulating_flow	572,000	l/min	derived by the authors	netl-2022-coal	428
+pumps/netl-b11a	circulating_head	30	m	derived by the authors	netl-2022-coal	428
+pumps/netl-b11a	circulating_running	2	1	derived by the authors	netl-2022-coal	428
+pumps/netl-b11b.90	condensate_flow	12,100	l/min	derived by the authors	netl-2022-coal	450
+pumps/netl-b11b.90	condensate_head	200	m	derived by the authors	netl-2022-coal	450
+pumps/netl-b11b.90	condensate_running	2	1	derived by the authors	netl-2022-coal	450
+pumps/netl-b11b.90	ground_flow	4,060	l/min	derived by the authors	netl-2022-coal	450
+pumps/netl-b11b.90	ground_head	270	m	derived by the authors	netl-2022-coal	450
+pumps/netl-b11b.90	ground_running	5	1	derived by the authors	netl-2022-coal	450
+pumps/netl-b11b.90	circulating_flow	971,000	l/min	derived by the authors	netl-2022-coal	453
+pumps/netl-b11b.90	circulating_head	30	m	derived by the authors	netl-2022-coal	453
+pumps/netl-b11b.90	circulating_running	2	1	derived by the authors	netl-2022-coal	453
+pumps/netl-b11b.95	condensate_flow	12,000	l/min	derived by the authors	netl-2022-coal	476
+pumps/netl-b11b.95	condensate_head	200	m	derived by the authors	netl-2022-coal	476
+pumps/netl-b11b.95	condensate_running	2	1	derived by the authors	netl-2022-coal	476
+pumps/netl-b11b.95	ground_flow	4,160	l/min	derived by the authors	netl-2022-coal	476
+pumps/netl-b11b.95	ground_head	270	m	derived by the authors	netl-2022-coal	476
+pumps/netl-b11b.95	ground_running	5	1	derived by the authors	netl-2022-coal	476
+pumps/netl-b11b.95	circulating_flow	994,000	l/min	derived by the authors	netl-2022-coal	479
+pumps/netl-b11b.95	circulating_head	30	m	derived by the authors	netl-2022-coal	479
+pumps/netl-b11b.95	circulating_running	2	1	derived by the authors	netl-2022-coal	479
+pumps/netl-b12a	condensate_flow	12,600	l/min	derived by the authors	netl-2022-coal	502
+pumps/netl-b12a	condensate_head	200	m	derived by the authors	netl-2022-coal	502
+pumps/netl-b12a	condensate_running	2	1	derived by the authors	netl-2022-coal	502
+pumps/netl-b12a	ground_flow	2,460	l/min	derived by the authors	netl-2022-coal	502
+pumps/netl-b12a	ground_head	270	m	derived by the authors	netl-2022-coal	502
+pumps/netl-b12a	ground_running	5	1	derived by the authors	netl-2022-coal	502
+pumps/netl-b12a	circulating_flow	532,000	l/min	derived by the authors	netl-2022-coal	504
+pumps/netl-b12a	circulating_head	30	m	derived by the authors	netl-2022-coal	504
+pumps/netl-b12a	circulating_running	2	1	derived by the authors	netl-2022-coal	504
+pumps/netl-b12b.90	condensate_flow	10,800	l/min	derived by the authors	netl-2022-coal	526
+pumps/netl-b12b.90	condensate_head	200	m	derived by the authors	netl-2022-coal	526
+pumps/netl-b12b.90	condensate_running	2	1	derived by the authors	netl-2022-coal	526
+pumps/netl-b12b.90	ground_flow	3,770	l/min	derived by the authors	netl-2022-coal	526
+pumps/netl-b12b.90	ground_head	270	m	derived by the authors	netl-2022-coal	526
+pumps/netl-b12b.90	ground_running	5	1	derived by the authors	netl-2022-coal	526
+pumps/netl-b12b.90	circulating_flow	905,000	l/min	derived by the authors	netl-2022-coal	528
+pumps/netl-b12b.90	circulating_head	30	m	derived by the authors	netl-2022-coal	528
+pumps/netl-b12b.90	circulating_running	2	1	derived by the authors	netl-2022-coal	528
+pumps/netl-b12b.95	condensate_flow	10,700	l/min	derived by the authors	netl-2022-coal	552
+pumps/netl-b12b.95	condensate_head	200	m	derived by the authors	netl-2022-coal	552
+pumps/netl-b12b.95	condensate_running	2	1	derived by the authors	netl-2022-coal	552
+pumps/netl-b12b.95	ground_flow	3,850	l/min	derived by the authors	netl-2022-coal	552
+pumps/netl-b12b.95	ground_head	270	m	derived by the authors	netl-2022-coal	552
+pumps/netl-b12b.95	ground_running	5	1	derived by the authors	netl-2022-coal	552
+pumps/netl-b12b.95	circulating_flow	926,000	l/min	derived by the authors	netl-2022-coal	555
+pumps/netl-b12b.95	circulating_head	30	m	derived by the authors	netl-2022-coal	555
+pumps/netl-b12b.95	circulating_running	2	1	derived by the authors	netl-2022-coal	555
+pumps/netl-b31a	condensate_flow	11,710	l/min	derived by the authors	netl-2022-coal	598
+pumps/netl-b31a	condensate_head	80	m	derived by the authors	netl-2022-coal	598
+pumps/netl-b31a	condensate_running	1	1	derived by the authors	netl-2022-coal	598
+pumps/netl-b31a	feed_1_flow	4,550	l/min	derived by the authors	netl-2022-coal	599
+pumps/netl-b31a	feed_1_head	2,940	m	derived by the authors	netl-2022-coal	599
+pumps/netl-b31a	feed_1_running	2	1	derived by the authors	netl-2022-coal	599
+pumps/netl-b31a	feed_2_flow	2,360	l/min	derived by the authors	netl-2022-coal	599
+pumps/netl-b31a	feed_2_head	470	m	derived by the authors	netl-2022-coal	599
+pumps/netl-b31a	circulating_flow	283,000	l/min	derived by the authors	netl-2022-coal	600
+pumps/netl-b31a	circulating_head	30	m	derived by the authors	netl-2022-coal	600
+pumps/netl-b31a	circulating_running	2	1	derived by the authors	netl-2022-coal	600
+pumps/netl-b31b.90	condensate_flow	11,340	l/min	derived by the authors	netl-2022-coal	616
+pumps/netl-b31b.90	condensate_head	90	m	derived by the authors	netl-2022-coal	616
+pumps/netl-b31b.90	condensate_running	1	1	derived by the authors	netl-2022-coal	616
+pumps/netl-b31b.90	feed_1_flow	4,550	l/min	derived by the authors	netl-2022-coal	617
+pumps/netl-b31b.90	feed_1_head	2,940	m	derived by the authors	netl-2022-coal	617
+pumps/netl-b31b.90	feed_1_running	2	1	derived by the authors	netl-2022-coal	617
+pumps/netl-b31b.90	feed_2_flow	2,360	l/min	derived by the authors	netl-2022-coal	617
+pumps/netl-b31b.90	feed_2_head	470	m	derived by the authors	netl-2022-coal	617
+pumps/netl-b31b.90	feed_2_running	2	1	derived by the authors	netl-2022-coal	617
+pumps/netl-b31b.90	circulating_flow	435,000	l/min	derived by the authors	netl-2022-coal	618
+pumps/netl-b31b.90	circulating_head	30	m	derived by the authors	netl-2022-coal	618
+pumps/netl-b31b.90	circulating_running	2	1	derived by the authors	netl-2022-coal	618
+pumps/netl-b31b.95	condensate_flow	11,320	l/min	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	condensate_head	90	m	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	condensate_running	1	1	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	feed_1_flow	4,550	l/min	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	feed_1_head	2,940	m	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	feed_1_running	2	1	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	feed_2_flow	2,360	l/min	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	feed_2_head	470	m	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	feed_2_running	2	1	derived by the authors	netl-2022-coal	637
+pumps/netl-b31b.95	circulating_flow	438,000	l/min	derived by the authors	netl-2022-coal	638
+pumps/netl-b31b.95	circulating_head	30	m	derived by the authors	netl-2022-coal	638
+pumps/netl-b31b.95	circulating_running	2	1	derived by the authors	netl-2022-coal	638
+pumps/netl-b32a	condensate_flow	14,770	l/min	derived by the authors	netl-2022-coal	658
+pumps/netl-b32a	condensate_head	80	m	derived by the authors	netl-2022-coal	658
+pumps/netl-b32a	condensate_running	1	1	derived by the authors	netl-2022-coal	658
+pumps/netl-b32a	feed_1_flow	5,270	l/min	derived by the authors	netl-2022-coal	659
+pumps/netl-b32a	feed_1_head	2,980	m	derived by the authors	netl-2022-coal	659
+pumps/netl-b32a	feed_1_running	2	1	derived by the authors	netl-2022-coal	659
+pumps/netl-b32a	feed_2_flow	3,850	l/min	derived by the authors	netl-2022-coal	659
+pumps/netl-b32a	feed_2_head	460	m	derived by the authors	netl-2022-coal	659
+pumps/netl-b32a	feed_2_running	2	1	derived by the authors	netl-2022-coal	659
+pumps/netl-b32a	circulating_flow	352,000	l/min	derived by the authors	netl-2022-coal	660
+pumps/netl-b32a	circulating_head	30	m	derived by the authors	netl-2022-coal	660
+pumps/netl-b32a	circulating_running	2	1	derived by the authors	netl-2022-coal	660
+pumps/netl-b32b.90	condensate_flow	14,260	l/min	derived by the authors	netl-2022-coal	676
+pumps/netl-b32b.90	condensate_head	90	m	derived by the authors	netl-2022-coal	676
+pumps/netl-b32b.90	condensate_running	1	1	derived by the authors	netl-2022-coal	676
+pumps/netl-b32b.90	feed_1_flow	5,270	l/min	derived by the authors	netl-2022-coal	677
+pumps/netl-b32b.90	feed_1_head	2,980	m	derived by the authors	netl-2022-coal	677
+pumps/netl-b32b.90	feed_1_running	2	1	derived by the authors	netl-2022-coal	677
+pumps/netl-b32b.90	feed_2_flow	3,850	l/min	derived by the authors	netl-2022-coal	677
+pumps/netl-b32b.90	feed_2_head	460	m	derived by the authors	netl-2022-coal	677
+pumps/netl-b32b.90	feed_2_running	2	1	derived by the authors	netl-2022-coal	677
+pumps/netl-b32b.90	circulating_flow	555,000	l/min	derived by the authors	netl-2022-coal	678
+pumps/netl-b32b.90	circulating_head	30	m	derived by the authors	netl-2022-coal	678
+pumps/netl-b32b.90	circulating_running	2	1	derived by the authors	netl-2022-coal	678
+pumps/netl-b32b.95	condensate_flow	14,240	l/min	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	condensate_head	90	m	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	condensate_running	1	1	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	feed_1_flow	5,270	l/min	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	feed_1_head	2,980	m	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	feed_1_running	2	1	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	feed_2_flow	3,850	l/min	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	feed_2_head	460	m	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	feed_2_running	2	1	derived by the authors	netl-2022-coal	697
+pumps/netl-b32b.95	circulating_flow	559,000	l/min	derived by the authors	netl-2022-coal	699
+pumps/netl-b32b.95	circulating_head	30	m	derived by the authors	netl-2022-coal	699
+pumps/netl-b32b.95	circulating_running	2	1	derived by the authors	netl-2022-coal	699
+pumps/netl-b11b.99	condensate_flow	11,900	l/min	derived by the authors	netl-2022-coal	786
+pumps/netl-b11b.99	condensate_head	200	m	derived by the authors	netl-2022-coal	786
+pumps/netl-b11b.99	condensate_running	2	1	derived by the authors	netl-2022-coal	786
+pumps/netl-b11b.99	ground_flow	4,260	l/min	derived by the authors	netl-2022-coal	786
+pumps/netl-b11b.99	ground_head	270	m	derived by the authors	netl-2022-coal	786
+pumps/netl-b11b.99	ground_running	5	1	derived by the authors	netl-2022-coal	786
+pumps/netl-b11b.99	circulating_flow	1,019,000	l/min	derived by the authors	netl-2022-coal	789
+pumps/netl-b11b.99	circulating_head	30	m	derived by the authors	netl-2022-coal	789
+pumps/netl-b11b.99	circulating_running	2	1	derived by the authors	netl-2022-coal	789
+pumps/netl-b12b.99	condensate_flow	10,500	l/min	derived by the authors	netl-2022-coal	812
+pumps/netl-b12b.99	condensate_head	200	m	derived by the authors	netl-2022-coal	812
+pumps/netl-b12b.99	condensate_running	2	1	derived by the authors	netl-2022-coal	812
+pumps/netl-b12b.99	ground_flow	3,950	l/min	derived by the authors	netl-2022-coal	812
+pumps/netl-b12b.99	ground_head	270	m	derived by the authors	netl-2022-coal	812
+pumps/netl-b12b.99	ground_running	5	1	derived by the authors	netl-2022-coal	812
+pumps/netl-b12b.99	circulating_flow	950,000	l/min	derived by the authors	netl-2022-coal	815
+pumps/netl-b12b.99	circulating_head	30	m	derived by the authors	netl-2022-coal	815
+pumps/netl-b12b.99	circulating_running	2	1	derived by the authors	netl-2022-coal	815
+pumps/netl-b31b.97	condensate_flow	11,300	l/min	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	condensate_head	90	m	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	condensate_running	1	1	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	feed_1_flow	4,550	l/min	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	feed_1_head	2,940	m	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	feed_1_running	2	1	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	feed_2_flow	2,360	l/min	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	feed_2_head	470	m	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	feed_2_running	2	1	derived by the authors	netl-2022-coal	833
+pumps/netl-b31b.97	circulating_flow	440,000	l/min	derived by the authors	netl-2022-coal	835
+pumps/netl-b31b.97	circulating_head	30	m	derived by the authors	netl-2022-coal	835
+pumps/netl-b31b.97	circulating_running	2	1	derived by the authors	netl-2022-coal	835
+pumps/netl-b32b.97	condensate_flow	14,210	l/min	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	condensate_head	90	m	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	condensate_running	1	1	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	feed_1_flow	5,270	l/min	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	feed_1_head	2,980	m	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	feed_1_running	2	1	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	feed_2_flow	3,850	l/min	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	feed_2_head	460	m	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	feed_2_running	2	1	derived by the authors	netl-2022-coal	851
+pumps/netl-b32b.97	circulating_flow	562,000	l/min	derived by the authors	netl-2022-coal	853
+pumps/netl-b32b.97	circulating_head	30	m	derived by the authors	netl-2022-coal	853
+pumps/netl-b32b.97	circulating_running	2	1	derived by the authors	netl-2022-coal	853
+pumps/netl-b1b	feed_3_flow	4,920	l/min	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_3_head	1,700	m	derived by the authors	netl-2022-coal	188
+pumps/netl-b1b	feed_3_running	2	1	derived by the authors	netl-2022-coal	188
+pumps/netl-b1a	circulating_load	3,980	kW	derived by the authors	netl-2022-coal	146
+pumps/netl-b1a	condensate_load	230	kW	derived by the authors	netl-2022-coal	146
+pumps/netl-b1a	feed_load	4,260	kW	derived by the authors	netl-2022-coal	146
+pumps/netl-b1a	ground_load	370	kW	derived by the authors	netl-2022-coal	146
+pumps/netl-b1b	circulating_load	4,640	kW	derived by the authors	netl-2022-coal	178
+pumps/netl-b1b	condensate_load	260	kW	derived by the authors	netl-2022-coal	178
+pumps/netl-b1b	feed_load	3,220	kW	derived by the authors	netl-2022-coal	178
+pumps/netl-b1b	ground_load	460	kW	derived by the authors	netl-2022-coal	178
+pumps/netl-b4a	circulating_load	4,080	kW	derived by the authors	netl-2022-coal	214
+pumps/netl-b4a	condensate_load	240	kW	derived by the authors	netl-2022-coal	214
+pumps/netl-b4a	feed_load	4,240	kW	derived by the authors	netl-2022-coal	214
+pumps/netl-b4a	ground_load	390	kW	derived by the authors	netl-2022-coal	214
+pumps/netl-b4b	circulating_load	4,770	kW	derived by the authors	netl-2022-coal	245
+pumps/netl-b4b	condensate_load	270	kW	derived by the authors	netl-2022-coal	245
+pumps/netl-b4b	feed_load	4,240	kW	derived by the authors	netl-2022-coal	245
+pumps/netl-b4b	ground_load	470	kW	derived by the authors	netl-2022-coal	245
+pumps/netl-b5a	circulating_load	4,460	kW	derived by the authors	netl-2022-coal	281
+pumps/netl-b5a	condensate_load	250	kW	derived by the authors	netl-2022-coal	281
+pumps/netl-b5a	feed_load	4,010	kW	derived by the authors	netl-2022-coal	281
+pumps/netl-b5a	ground_load	430	kW	derived by the authors	netl-2022-coal	281
+pumps/netl-b5b	circulating_load	4,850	kW	derived by the authors	netl-2022-coal	310
+pumps/netl-b5b	condensate_load	270	kW	derived by the authors	netl-2022-coal	311
+pumps/netl-b5b	feed_load	3,840	kW	derived by the authors	netl-2022-coal	311
+pumps/netl-b5b	ground_load	500	kW	derived by the authors	netl-2022-coal	311
+pumps/netl-b5b-q	circulating_load	5,260	kW	derived by the authors	netl-2022-coal	340
+pumps/netl-b5b-q	condensate_load	220	kW	derived by the authors	netl-2022-coal	340
+pumps/netl-b5b-q	feed_load	2,540	kW	derived by the authors	netl-2022-coal	340
+pumps/netl-b5b-q	ground_load	570	kW	derived by the authors	netl-2022-coal	340
+pumps/netl-b11a	circulating_load	100	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	condensate_load	480	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	ground_load	1,150	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11b.90	circulating_load	9,670	kW	derived by the authors	netl-2022-coal	442
+pumps/netl-b11b.90	condensate_load	720	kW	derived by the authors	netl-2022-coal	442
+pumps/netl-b11b.90	ground_load	900	kW	derived by the authors	netl-2022-coal	442
+pumps/netl-b11b.95	circulating_load	9,900	kW	derived by the authors	netl-2022-coal	467
+pumps/netl-b11b.95	condensate_load	720	kW	derived by the authors	netl-2022-coal	467
+pumps/netl-b11b.95	ground_load	920	kW	derived by the authors	netl-2022-coal	467
+pumps/netl-b12a	circulating_load	5,300	kW	derived by the authors	netl-2022-coal	494
+pumps/netl-b12a	condensate_load	660	kW	derived by the authors	netl-2022-coal	494
+pumps/netl-b12a	ground_load	500	kW	derived by the authors	netl-2022-coal	494
+pumps/netl-b12b.90	circulating_load	9,020	kW	derived by the authors	netl-2022-coal	517
+pumps/netl-b12b.90	condensate_load	790	kW	derived by the authors	netl-2022-coal	517
+pumps/netl-b12b.90	ground_load	840	kW	derived by the authors	netl-2022-coal	517
+pumps/netl-b12b.95	circulating_load	9,230	kW	derived by the authors	netl-2022-coal	543
+pumps/netl-b12b.95	condensate_load	800	kW	derived by the authors	netl-2022-coal	543
+pumps/netl-b12b.95	ground_load	860	kW	derived by the authors	netl-2022-coal	543
+pumps/netl-b31a	circulating_load	2,820	kW	derived by the authors	netl-2022-coal	592
+pumps/netl-b31a	condensate_load	150	kW	derived by the authors	netl-2022-coal	592
+pumps/netl-b31a	feed_load	4,830	kW	derived by the authors	netl-2022-coal	592
+pumps/netl-b31b.90	circulating_load	4,340	kW	derived by the authors	netl-2022-coal	611
+pumps/netl-b31b.90	condensate_load	170	kW	derived by the authors	netl-2022-coal	611
+pumps/netl-b31b.90	feed_load	4,830	kW	derived by the authors	netl-2022-coal	611
+pumps/netl-b31b.95	circulating_load	4,360	kW	derived by the authors	netl-2022-coal	630
+pumps/netl-b31b.95	condensate_load	170	kW	derived by the authors	netl-2022-coal	630
+pumps/netl-b31b.95	feed_load	4,830	kW	derived by the authors	netl-2022-coal	630
+pumps/netl-b32a	circulating_load	3,510	kW	derived by the authors	netl-2022-coal	651
+pumps/netl-b32a	condensate_load	180	kW	derived by the authors	netl-2022-coal	651
+pumps/netl-b32a	feed_load	5,760	kW	derived by the authors	netl-2022-coal	651
+pumps/netl-b32b.90	circulating_load	5,530	kW	derived by the authors	netl-2022-coal	671
+pumps/netl-b32b.90	condensate_load	200	kW	derived by the authors	netl-2022-coal	671
+pumps/netl-b32b.90	feed_load	5,760	kW	derived by the authors	netl-2022-coal	671
+pumps/netl-b32b.95	circulating_load	5,570	kW	derived by the authors	netl-2022-coal	690
+pumps/netl-b32b.95	condensate_load	200	kW	derived by the authors	netl-2022-coal	690
+pumps/netl-b32b.95	feed_load	5,760	kW	derived by the authors	netl-2022-coal	690
+pumps/netl-b11b.99	circulating_load	10,160	kW	derived by the authors	netl-2022-coal	777
+pumps/netl-b11b.99	condensate_load	720	kW	derived by the authors	netl-2022-coal	777
+pumps/netl-b11b.99	ground_load	950	kW	derived by the authors	netl-2022-coal	777
+pumps/netl-b12b.99	circulating_load	9,460	kW	derived by the authors	netl-2022-coal	803
+pumps/netl-b12b.99	condensate_load	810	kW	derived by the authors	netl-2022-coal	803
+pumps/netl-b12b.99	ground_load	880	kW	derived by the authors	netl-2022-coal	803
+pumps/netl-b31b.97	circulating_load	4,390	kW	derived by the authors	netl-2022-coal	827
+pumps/netl-b31b.97	condensate_load	170	kW	derived by the authors	netl-2022-coal	827
+pumps/netl-b31b.97	feed_load	4,830	kW	derived by the authors	netl-2022-coal	827
+pumps/netl-b32b.97	circulating_load	5,600	kW	derived by the authors	netl-2022-coal	845
+pumps/netl-b32b.97	condensate_load	200	kW	derived by the authors	netl-2022-coal	845
+pumps/netl-b32b.97	feed_load	5,760	kW	derived by the authors	netl-2022-coal	845
+pumps/netl-b1a	cold_water	16	°C	derived by the authors	netl-2022-coal	160
+pumps/netl-b1a	hot_water	27	°C	derived by the authors	netl-2022-coal	160
+pump/eu-547-2012	specific_speed_from	6	1/min	operating range	eu-547-2012	2
+pump/eu-547-2012	specific_speed_to	80	1/min	operating range	eu-547-2012	2
+pump/eu-547-2012	head_slow	90	m	operating range	eu-547-2012	2
+pump/eu-547-2012	speed_slow	1 450	1/min	operating range	eu-547-2012	2
+pump/eu-547-2012	head_fast	140	m	operating range	eu-547-2012	2
+pump/eu-547-2012	speed_fast	2 900	1/min	operating range	eu-547-2012	2
+motor/eu-2019-1781	small_a	7,6356	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	small_b	4,8236	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	small_c	21,0903	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	small_d	86,0998	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	a	0,0773	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	b	-1,8951	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	c	9,2984	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	d	83,7025	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_0.12	64,8	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_0.37	77,3	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_0.55	80,8	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_0.75	82,5	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_2.2	86,7	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_11	91,4	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_45	94,2	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_90	95,2	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_160	95,8	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	efficiency_200	96,0	%	correlation	eu-2019-1781	-
+motor/eu-2019-1781	power_200	200	kW	operating range	eu-2019-1781	-
+pumps/netl	allowance_flow	10	%	entered by the authors in a simulator	netl-2022-coal	156
+pumps/netl	allowance_head	21	%	entered by the authors in a simulator	netl-2022-coal	156
+pumps/netl-b11a	balance_of_plant	37,520	kW	derived by the authors	netl-2022-coal	416
+pumps/netl-b11a	listed_1	30	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_2	0	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_3	730	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_4	100	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_5	5,700	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_8	480	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_9	720	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_10	2,950	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_11	60	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_12	3,460	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_13	1,150	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_14	590	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_15	10,600	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_16	2,250	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_17	1,360	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_18	3,350	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_19	40	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_20	1,040	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_21	250	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_22	500	kW	derived by the authors	netl-2022-coal	417
+pumps/netl-b11a	listed_23	2,160	kW	derived by the authors	netl-2022-coal	417
+pump/mill-feed	flow	53.02	kg/s	derived by the authors	cavalcanti-2020	-
+pump/mill-feed	temperature_before	117.00	degC	measured	cavalcanti-2020	-
+pump/mill-feed	pressure_before	180.3	kPa	measured	cavalcanti-2020	-
+pump/mill-feed	pressure_behind	9050.0	kPa	measured	cavalcanti-2020	-
+pump/mill-feed	power	711	kW	derived by the authors	cavalcanti-2020	-
+pump/mill-feed	efficiency	70	%	entered by the authors in a simulator	cavalcanti-2020	-
+pump/sun-2023	power	4.746	kW	simulated by the authors	sun-2023	12

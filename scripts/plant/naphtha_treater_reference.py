@@ -231,7 +231,7 @@ def whole_day(path, last):
             worst[kind] = max(worst[kind], (*one, i), key=lambda k: k[0])
         for name, mine in found.items():
             kind, gap = apart(name, mine, rows[name])
-            if gap > (CLOSE_K if kind == "K" else CLOSE):
+            if not gap <= (CLOSE_K if kind == "K" else CLOSE):  # so that no number at all fails too
                 bad += 1
                 if bad <= 30:
                     print(f"hour {i}: {' '.join(name)}: here {mine:.9g}, FORL {rows[name]:.9g}")

@@ -295,8 +295,8 @@ def flows(thesis):
             wanted["design", stream, group] = flow * sum(shares[short[m]] for m in members) / 100
     for key, flow in wanted.items():
         if flow or key in kept:
-            gap = max(0.0, abs(kept[key] - flow) - 5.1e-8) / flow  # The table has seven decimals.
-            worst, checked = max(worst, gap), checked + 1
+            gap = max(abs(kept[key] - flow) - 5.1e-8, 0.0) / flow  # The table has seven decimals.
+            worst, checked = max(worst, gap if gap == gap else math.inf), checked + 1
     left = [key for key in kept if key not in wanted and key[1] != "copy of the design"]
     cut = [key for key in left if key[2].startswith(("gasoline ", "cycle oil "))]
     print(f"{checked} flows calculated again from the thesis, largest difference {worst:.1e} of a flow; {len(cut)} cuts along a picture's curves, {len(left) - len(cut)} rows unexplained")
@@ -347,9 +347,9 @@ def main():
                 kept, looked = float(row[c]), looked + 1
                 warm = row["quantity"].endswith("_temperature")
                 # The table has six decimals.
-                gap = abs(there - kept) if warm else max(0.0, abs(there - kept) - 5e-7) / max(abs(kept), 1e-9)
-                if gap > apart[warm]:
-                    apart[warm], worst[warm] = gap, f" at {row['quantity']} {c}"
+                gap = abs(there - kept) if warm else max(abs(there - kept) - 5e-7, 0.0) / max(abs(kept), 1e-9)
+                if not gap <= apart[warm]:
+                    apart[warm], worst[warm] = gap if gap == gap else math.inf, f" at {row['quantity']} {c}"
     print(f"{looked} numbers in {len(order)} columns, largest difference {apart[1]:.1e} K{worst[1]} and {apart[0]:.1e} of a number{worst[0]}")
     return sys.exit(int(apart[1] > SAME or apart[0] > SAME_PART))
 

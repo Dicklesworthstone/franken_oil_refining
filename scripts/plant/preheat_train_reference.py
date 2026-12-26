@@ -254,6 +254,7 @@ def day(path):
             warm = back(shape(warm) + heat / crude)
             for name, found in ((behind, warm), (cooled, back(shape(celsius(hot)) - heat / size))):
                 gap = abs(found - celsius(name))
+                gap = gap if gap == gap else float("inf")
                 compared += 1
                 worst = max(worst, (gap, f"{name} in hour {time // 3600}"))
         last.append(warm)

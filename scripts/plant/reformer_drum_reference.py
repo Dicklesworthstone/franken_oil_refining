@@ -226,7 +226,7 @@ class Network:
 
         def note(kind, apart):
             nonlocal count
-            worst[kind], count = max(worst[kind], apart), count + 1
+            worst[kind], count = max(worst[kind], apart if apart == apart else float("inf")), count + 1
 
         for name, number, feed in (("STABILIZER", 301, "REFOIL.0"), ("SPLITTER", 302, "STABILIZER.0")):
             streams, tower, warming = self.column(number, moles(feed), joules)

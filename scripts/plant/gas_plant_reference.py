@@ -379,8 +379,8 @@ def main():
                 raise ValueError(f"{row['quantity']} {c}")
             if there is not None:
                 gap, looked = abs(there - float(row[c])), looked + 1
-                if gap > apart:
-                    apart, worst = gap, f" at {row['quantity']} {c}"
+                if not gap <= apart:
+                    apart, worst = gap if gap == gap else math.inf, f" at {row['quantity']} {c}"
     gases, heat = heats()
     print(f"{looked} numbers in {len(order)} columns, largest difference {apart:.1e}{worst}")
     print(f"heats of {gases} ideal gases, largest difference {heat:.1e} J/mol")

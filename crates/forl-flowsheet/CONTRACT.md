@@ -846,6 +846,30 @@ what leaves the last reactor.
     cargo test --locked -p forl-flowsheet --test gas_machines -- --nocapture
     scripts/e2e/rc_33_gas_machines.sh OUT [DAY]
 
+## Pumps and their motors (RC-33.75)
+
+`src/pumps.rs` has the power that a pump and its motor take from the wires. `examples/pumps/mod.rs` puts fourteen of them beside the refinery from crude.
+
+- **The law.** The shaft's power is volume times rise in pressure over the pump's efficiency. That is the least efficiency at the best point that Regulation (EU) No 547/2012 allows a water pump, over flow, head and speed. The motor has the least that Regulation (EU) 2019/1781 asks of class IE3 with four poles. Neither is fitted.
+- **Speed and stages.** `Pump::new` takes them as given. `Pump::choose` takes those with the best efficiency, from seven speeds and up to seven stages, among the pumps that the regulation covers. If none of them does it, the pump has seven stages, or the slowest speed and one stage, and `within` is false.
+- **The summit.** The formula would fall again for the greatest flows. A pump beyond the summit keeps the summit's efficiency.
+- **What it promises.** A greater pump of the same shape is never worse. The wires never give less than the liquid takes up. No stream of the refinery changes by a pump.
+- **What it does not promise.** For 17 real pumps it misses the best efficiency by 6.6 points, and the power on the meters of six groups by 37.9 in 100: level 1. It knows neither part load nor wear, thick oil, or the height of a unit.
+
+| Refusal | Code | When |
+|---|---|---|
+| `PumpError::InvalidOperation` | 110 | A flow, density or pressure that is no number or not above zero, a pressure behind that is not above the one before, or no stage |
+| `PumpError::TooLittleFlow` | 106 | So little flow for so much head that even the fastest pump with seven stages has a specific speed below 6 |
+| `PumpError::NoEfficiency` | 106 | The formula leaves nothing |
+| `PumpError::TooLittlePower` | 106 | Less than 0.12 kW at the shaft, where the regulation has no motor |
+
+A pump without flow stands still, which is no refusal: `Lift::lifted` gives `None`.
+
+`tests/pumps.rs` holds the stamped forecast, the law, the books and the refusals. `scripts/plant/pumps_reference.py` calculates the judges' pumps and those of every hour again, with the equations of IAPWS-IF97 written anew.
+
+    cargo test --locked -p forl-flowsheet --test pumps -- --nocapture
+    scripts/e2e/rc_33_pumps.sh OUT [DAY]
+
 ## A steam turbine between three mains (RC-33.73)
 
 `src/steam_turbine.rs` has the law of a turbine's part and the hour of three steam mains. `examples/own_gas/mod.rs` puts one turbine with two taps and a condenser behind the refinery's boilers.
@@ -1800,6 +1824,7 @@ families = [
   { name = "naphtha-treater", paths = ["src/naphtha_treater.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "steam-turbine", paths = ["src/steam_turbine.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "gas-machines", paths = ["src/gas_machines.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "pumps", paths = ["src/pumps.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

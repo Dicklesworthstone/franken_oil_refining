@@ -44,7 +44,8 @@
 //!   nothing of it: they take in every product at 38 °C. The network's `heat_mw` of a tower is the same with and without it.
 //! - **Its own gas** goes to its heaters and boilers since RC-33.70, washed: the dry gas, the stabilizer's vapor and the tail gas of the hydrogen purifier.
 //!   That runs behind the network, in `own_gas/mod.rs`, so the network still lists the three among what leaves it.
-//! - **Eight machines** give the gas its pressure since RC-33.74, and none of its streams changes by that: `gas_machines/mod.rs`. Pumps and fans are not here.
+//! - **Eight machines** give the gas its pressure since RC-33.74 and fourteen pumps lift the liquids since RC-33.75. None of its streams
+//!   changes by that: `gas_machines/mod.rs`, `pumps/mod.rs`. Fans are not here.
 //! - The ejectors are not here, nor any unit for the coker's liquids. The LPG keeps its hydrogen sulfide, because no amine unit stands behind it.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
@@ -63,6 +64,8 @@ pub mod naphtha_treater;
 pub mod own_gas;
 #[path = "preheat/mod.rs"]
 pub mod preheat;
+#[path = "pumps/mod.rs"]
+pub mod pumps;
 #[allow(dead_code)]
 #[path = "published_refinery.rs"]
 pub mod refinery;

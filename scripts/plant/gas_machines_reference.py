@@ -252,7 +252,7 @@ def whole_day(path):
     worst = {"K": (0.0, None), "share": (0.0, None)}
     for i, day in enumerate(hours):
         found = machines.hour(day)
-        theirs = {name for name in day if name[0].startswith("MACHINES") and name[1] in ("power", "ideal_power", "mass_flow", "cooled", "drained") or name[1].startswith("temperature_be")}
+        theirs = {name for name in day if name[0].startswith("MACHINES") and (name[1] in ("power", "ideal_power", "mass_flow", "cooled", "drained") or name[1].startswith("temperature_be"))}
         missing = theirs ^ (found.keys() - {("TURBINE", "power_left")})
         assert not missing, sorted(missing)[:5]
         for name, mine in found.items():
@@ -263,7 +263,7 @@ def whole_day(path):
             gap = abs(mine - day[name]) / size
             count += 1
             worst[kind] = max(worst[kind], (gap, (*name, i)), key=lambda one: one[0])
-            if gap > (CLOSE_K if kind == "K" else CLOSE):
+            if not gap <= (CLOSE_K if kind == "K" else CLOSE):  # so that no number at all fails too
                 bad += 1
                 if bad <= 12:
                     print(f"hour {i}: {' '.join(name)}: here {mine:.9g}, FORL {day[name]:.9g}")

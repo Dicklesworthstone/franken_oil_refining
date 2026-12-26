@@ -1,0 +1,292 @@
+//! The pumps that lift the liquids of `crude_refinery.rs`, and the power that their motors need (`forl_flowsheet::pumps`, RC-33.75).
+//!
+//! FORL's units have always got their liquids at the pressure that they need, and nobody said who gives it. Fourteen pumps do. No stream changes.
+//!
+//! - **Before a pump** stands the pressure of the unit that it draws from. What a tower gives at its side counts as if it came from the top.
+//! - **Behind it** stands the pressure of the unit that it feeds, and what a fired heater and each exchanger on the way take. Both losses are those of the
+//!   crude unit in Dewania, Iraq (Waheeb), and so is the whole rise for the crude. For every other unit they are copies.
+//! - **The exchangers** are those that FORL has: the preheat train's for what leaves both towers, and the feed's of hydrotreaters and reformer.
+//! - **Water** has the density and the heat of FrankenSim's IF97 where it boils, and so has the amine's solution. Where it boils is said by SR1-86. An oil has that of 60 °F, although most come hot and lighter: a hot oil
+//!   has more volume to lift, so its pump needs more than FORL says.
+//!
+//! Pumps for reflux, pumparounds and the coker's recycle are not here, nor fans.
+//!
+//! numbers: published (tests/fixtures/plant)
+
+use super::gas_machines::Pushed;
+use super::own_gas::{HOUR_S, OwnGas};
+use super::refinery::{Basis, id, joints, plant::plant, reformer_drums, regenerator_operation};
+use super::{Whole, ZERO_K, gravity, naphtha_treater, tonnes};
+use forl_flowsheet::cracker::heat::GRAVITY as CRACKED;
+use forl_flowsheet::network::ProcessStream;
+use forl_flowsheet::network::gas::GasError;
+use forl_flowsheet::network::petroleum::WATER_KG_M3;
+use forl_flowsheet::network::tube::LiquidWater;
+use forl_flowsheet::network::water::Saturation;
+use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_PA};
+use forl_flowsheet::pumps::{Driven, GRAVITY, INDEX_40, Lift, PumpError};
+
+/// numbers: exact
+const ATMOSPHERE: f64 = 101_325.0;
+/// Two standards say where water boils, and they differ a little. So much above that pressure it is liquid by both.
+/// numbers: solver
+const ABOVE: f64 = 1.001;
+
+/// Boiling water at this temperature or this pressure.
+struct Boiling {
+    pascal: f64,
+    liquid: LiquidWater,
+}
+
+impl Boiling {
+    fn from(line: Saturation) -> Result<Self, GasError> {
+        Ok(Self {
+            pascal: line.pressure_pa,
+            liquid: LiquidWater::at(line.temperature_k, ABOVE * line.pressure_pa)?,
+        })
+    }
+
+    fn at(kelvin: f64) -> Result<Self, GasError> {
+        Self::from(Saturation::at_temperature(kelvin)?)
+    }
+
+    fn under(pascal: f64) -> Result<Self, GasError> {
+        Self::from(Saturation::at_pressure(pascal)?)
+    }
+}
+
+/// Why there is no answer for an hour: water's properties, or the pump that cannot be.
+#[derive(Debug)]
+pub enum Unlifted {
+    Water(GasError),
+    Pump(&'static str, PumpError),
+}
+
+pub struct Lifted {
+    pub name: &'static str,
+    pub lift: Lift,
+    /// What its liquid passes on the way: fired heaters and exchangers.
+    pub passes: [usize; 2],
+    /// None: nothing flows and the pump stands still.
+    pub driven: Option<Driven>,
+}
+
+impl Lifted {
+    pub fn wire_w(&self) -> f64 {
+        self.driven.map_or(0.0, |driven| driven.wire_w)
+    }
+
+    pub fn shaft_w(&self) -> f64 {
+        self.driven.map_or(0.0, |driven| driven.shaft_w)
+    }
+}
+
+/// The heat that cooling water takes away, W: of the steam behind the turbine, and of the coolers behind the machines for gas.
+pub fn cooled_w(own: &OwnGas, pushed: &[Pushed]) -> Result<[f64; 2], GasError> {
+    let last = &own.steam.mains.parts[2];
+    let steam = last.through_kg_s + last.around_kg_s;
+    let water = Boiling::under(last.behind.pascal)?.liquid;
+    // The blower for air has no cooler.
+    let coolers = pushed.iter().filter(|one| one.name != "air-blower");
+    Ok([
+        steam * (last.behind.j_kg - water.j_kg),
+        coolers.map(Pushed::cooled_w).sum(),
+    ])
+}
+
+/// How cold the water comes and how hot it leaves, K, at the cooling tower whose temperatures FORL copies.
+pub fn tower_k() -> [f64; 2] {
+    ["cold_water", "hot_water"].map(|end| plant("pumps/netl-b1a", end) + ZERO_K)
+}
+
+type Asked = (&'static str, Lift, [usize; 2]);
+
+fn asked(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    own: &OwnGas,
+    pushed: &[Pushed],
+) -> Result<Vec<Asked>, GasError> {
+    let kg_s = |stream: &ProcessStream| 1e3 * tonnes(basis, stream) / HOUR_S;
+    let heavy = |stream: &ProcessStream| gravity(basis, &stream.inventory) * WATER_KG_M3;
+    let naphtha =
+        |stream: &ProcessStream| 1e3 * tonnes(basis, stream) / naphtha_treater::volume_m3(stream);
+    let dewania = |quantity: &str| 1e5 * plant("crude-unit/dewania", quantity);
+    let [heater, exchanger] = [
+        dewania("heater_loss"),
+        dewania("first_exchanger_loss") + dewania("second_exchanger_loss"),
+    ];
+    let behind = |pascal: f64, [fires, others]: [usize; 2]| {
+        pascal + fires as f64 * heater + others as f64 * exchanger
+    };
+    let towers = [&whole.front.tower, &whole.front.vacuum].map(|one| one.inner().operation());
+    let [crude, vacuum] = towers.map(|operation| &operation.tower);
+    let dehexanizer = super::dehexanizer().trays.bottom_pa;
+    let coker = ATMOSPHERE + 1e5 * whole.front.coker.inner().operation().drum_barg;
+    let cracker = ATMOSPHERE + 1e5 * plant("cracker/trecate", "flue_gas_pressure");
+    let gasoline = 1e6 * plant("compressor/sun-2023", "suction_pressure");
+    let gas_plant = whole.front.gas_plant.inner().duty();
+    let bed = 1e6 * plant("hydrotreater/bandar-abbas", "pressure");
+    let kaduna = naphtha_treater::KG_CM2 * naphtha_treater::kaduna("pressure");
+    let reformer = 1e3 * plant("reformer/pashikanti", "pressure_1");
+    let drums = reformer_drums();
+    let regenerator = regenerator_operation().stripper.reboiler_pa;
+    let treated = &own.naphtha.run.output.outlets[0];
+
+    let sum = |of: &[(&str, f64)]| of.iter().map(|one| one.1).sum::<f64>() / HOUR_S;
+    let mains = &own.steam.mains;
+    let last = &mains.parts[2];
+    let tank = Boiling::at(FEED_WATER_K)?;
+    let condensate = Boiling::under(last.behind.pascal)?;
+    let [cold_k, hot_k] = tower_k();
+    let [colder, hotter] = [Boiling::at(cold_k)?.liquid, Boiling::at(hot_k)?.liquid];
+    let warmer = hotter.j_kg - colder.j_kg;
+    let cooling = cooled_w(own, pushed)?.iter().sum::<f64>() / warmer;
+    let cold = colder.kg_m3;
+    let head = plant("pumps/netl-b1a", "circulating_head");
+    let amine = Boiling::at(joints::LEAN_K)?.liquid.kg_m3;
+
+    let one = |name, kg_s, kg_m3, before: f64, to: f64, passes| {
+        let pascal = [before, behind(to, passes)];
+        let lift = Lift {
+            kg_s,
+            kg_m3,
+            pascal,
+        };
+        (name, lift, passes)
+    };
+    let oil = |name, stream: &ProcessStream, kg_m3, before, to, passes| {
+        one(name, kg_s(stream), kg_m3, before, to, passes)
+    };
+    let of = |unit, index| whole.outlet(unit, index);
+    let feed = whole.comes()[0].1;
+    let (gasoil, diesel) = (of("GASOILS", 0), of("DIESELS", 0));
+    let whole_oil = plant("crude/leona", "specific_gravity") * WATER_KG_M3;
+    let liquid = whole.rest.outlet("REFSEP", 0);
+    let lean = [
+        whole.rest.outlet("REGENERATOR", 0),
+        &own.washed.units[&id("GASREGENERATOR")].outlets[0],
+    ];
+    Ok(vec![
+        // Its rise is the printed one of the whole way to the tower.
+        one(
+            "crude",
+            kg_s(feed),
+            whole_oil,
+            ATMOSPHERE,
+            ATMOSPHERE + dewania("charge_pump"),
+            [0, 0],
+        ),
+        oil(
+            "crude-residue",
+            of("TOWER", 6),
+            heavy(of("TOWER", 6)),
+            crude.bottom_pa,
+            vacuum.bottom_pa,
+            [1, 0],
+        ),
+        oil(
+            "vacuum-residue",
+            of("VACUUM", 4),
+            heavy(of("VACUUM", 4)),
+            vacuum.bottom_pa,
+            coker,
+            [1, 1],
+        ),
+        oil(
+            "gas-oils",
+            gasoil,
+            heavy(gasoil),
+            vacuum.top_pa,
+            cracker,
+            [1, 1],
+        ),
+        oil("diesels", diesel, heavy(diesel), crude.top_pa, bed, [1, 2]),
+        oil(
+            "naphtha",
+            of("DEHEXANIZER", 0),
+            naphtha(of("DEHEXANIZER", 0)),
+            dehexanizer,
+            kaduna,
+            [1, 1],
+        ),
+        oil(
+            "treated-naphtha",
+            treated,
+            naphtha(treated),
+            naphtha_treater::STRIPPER_PA,
+            reformer,
+            [1, 2],
+        ),
+        oil(
+            "reformer-liquid",
+            liquid,
+            naphtha(liquid),
+            drums[0].pascal,
+            drums[2].pascal,
+            [0, 0],
+        ),
+        oil("amine", lean[0], amine, regenerator, bed, [0, 0]),
+        oil(
+            "fuel-gas-amine",
+            lean[1],
+            amine,
+            regenerator,
+            gas_plant.wash.pascal,
+            [0, 0],
+        ),
+        oil(
+            "cracked-gasoline",
+            of("CRACKER", 1),
+            CRACKED[0] * WATER_KG_M3,
+            gasoline,
+            gas_plant.absorber.pascal,
+            [0, 0],
+        ),
+        one(
+            "feed-water",
+            sum(&own.steam.made),
+            tank.liquid.kg_m3,
+            tank.pascal,
+            STEAM_PA,
+            [0, 0],
+        ),
+        one(
+            "condensate",
+            last.through_kg_s + last.around_kg_s,
+            condensate.liquid.kg_m3,
+            condensate.pascal,
+            tank.pascal,
+            [0, 0],
+        ),
+        one(
+            "cooling-water",
+            cooling,
+            cold,
+            ATMOSPHERE,
+            ATMOSPHERE + head * cold * GRAVITY,
+            [0, 0],
+        ),
+    ])
+}
+
+/// All pumps in one hour, each with the best that the regulation's formula has for it.
+pub fn run(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    own: &OwnGas,
+    pushed: &[Pushed],
+) -> Result<Vec<Lifted>, Unlifted> {
+    let asked = asked(basis, whole, own, pushed).map_err(Unlifted::Water)?;
+    let each = asked.into_iter().map(|(name, lift, passes)| {
+        Ok(Lifted {
+            name,
+            lift,
+            passes,
+            driven: lift
+                .lifted(INDEX_40)
+                .map_err(|error| Unlifted::Pump(name, error))?,
+        })
+    });
+    each.collect()
+}
