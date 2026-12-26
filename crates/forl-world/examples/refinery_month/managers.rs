@@ -1,12 +1,13 @@
-//! Four simple managers of the refinery's month, and what a month earned.
+//! Four simple managers of the refinery's month, one that plans ahead and one that cheats, and what a month earned.
 //!
 //! They reach the refinery only through the port that the gym contract gives their seat: they read the gauges and the prices of the morning and send
 //! moves. None of them knows the prices to come.
 
+use super::ahead::Planner;
 use super::hours::{Setting, Works};
 use super::plant::{
-    self, Action, CRUDE, DAY_NS, FG_PER_TON, Outside, ROOM_HOURS, Runner, STOCKS, asked, jetty_fg,
-    makes_fg, manager,
+    self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, ROOM_HOURS, Ran, Runner, STOCKS,
+    Sold, asked, jetty_fg, makes_fg, manager,
 };
 use forl_flowsheet::network::{Digest32, SimTimeNs, WorkUnits};
 use forl_gym_contract::canon::Opaque;
@@ -89,10 +90,21 @@ pub enum Manager {
     Prices,
     /// The same settings. It keeps what is cheaper than in a middling month, as long as the tank has room for two more days.
     Waits,
+    /// Solves the next ten days every morning and does today's part (`ahead.rs`).
+    Plans,
+    /// The same, but it cheats: it knows every price and every ship ahead. No player can.
+    Knows,
 }
 
 impl Manager {
-    pub const ALL: [Self; 4] = [Self::Idle, Self::Usual, Self::Prices, Self::Waits];
+    pub const ALL: [Self; 6] = [
+        Self::Idle,
+        Self::Usual,
+        Self::Prices,
+        Self::Waits,
+        Self::Plans,
+        Self::Knows,
+    ];
 
     pub fn name(self) -> &'static str {
         match self {
@@ -100,9 +112,12 @@ impl Manager {
             Self::Usual => "usual",
             Self::Prices => "follows the prices",
             Self::Waits => "waits for a price",
+            Self::Plans => "plans ahead",
+            Self::Knows => "cheats and knows all",
         }
     }
 
+    /// The moves of a manager without a memory. The planners have one, and here they only wait for a price like the manager before them.
     pub fn acts(self, works: &Works, seen: &Morning) -> Vec<Action> {
         if self == Self::Idle {
             return Vec::new();
@@ -116,7 +131,7 @@ impl Manager {
                 (makes_fg(works, &works.usual(), stock) * 1000 / FG_PER_TON as u128) as i128;
             let cheap = seen.prices[stock] < i128::from(STOCKS[stock].dollars * 100);
             let room = usual_kg * i128::from(ROOM_HOURS) - seen.tanks[stock];
-            if self == Self::Waits && cheap && room > 48 * usual_kg {
+            if self != Self::Usual && self != Self::Prices && cheap && room > 48 * usual_kg {
                 continue;
             }
             let most = i128::try_from(jetty_fg(works, stock)).unwrap() / FG_PER_TON;
@@ -206,6 +221,11 @@ pub struct Played {
     pub world: Digest32,
     /// What the manager was refused, in words.
     pub refused: Vec<String>,
+    /// The books: what the tanks held at first, fg, and every run, sale and ship.
+    pub opened: [u128; STOCKS.len()],
+    pub ran: Vec<Ran>,
+    pub sold: Vec<Sold>,
+    pub landed: Vec<Landed>,
 }
 
 impl Played {
@@ -326,7 +346,8 @@ impl<'a> Game<'a> {
             (plant::mass_fg(state, stock) as i128 - first[stock] as i128)
                 * i128::from(STOCKS[stock].dollars * 100)
         });
-        let ran: Vec<_> = plant.ran.values().filter(|ran| ran.hours > 0).collect();
+        let all: Vec<_> = plant.ran.values().copied().collect();
+        let ran: Vec<_> = all.iter().filter(|ran| ran.hours > 0).collect();
         let left = ran
             .iter()
             .filter_map(|ran| works.at(ran.setting).ok())
@@ -345,6 +366,10 @@ impl<'a> Game<'a> {
             missing_j: missing_j(state),
             world: state.digest(),
             refused: self.refused.clone(),
+            opened: *first,
+            sold: control.sold.values().copied().collect(),
+            landed: plant.landed.values().copied().collect(),
+            ran: all,
         })
     }
 }
@@ -361,5 +386,12 @@ pub fn play(
 }
 
 pub fn play_as(works: &Works, outside: &Outside, manager: Manager) -> Result<Played, String> {
+    if let Manager::Plans | Manager::Knows = manager {
+        let mut planner = Planner::new(works, &MENU, outside.prices.len() - 1);
+        if manager == Manager::Knows {
+            planner = planner.knowing(outside);
+        }
+        return play(works, outside, &mut |seen| planner.acts(seen));
+    }
     play(works, outside, &mut |seen| manager.acts(works, seen))
 }

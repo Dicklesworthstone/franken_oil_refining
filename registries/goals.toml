@@ -42,11 +42,11 @@ so_far = "300 pairs of made-up worlds that differ in secret give an agent the sa
 [[goal]]
 id = "GOAL-04"
 statement = "An honest gym: paired seasons, baselines, planted cheats, and requirements before value"
-beads = ["RC-09", "RC-10", "RC-11", "RC-31", "RC-34", "BD-159", "BD-170", "BD-168", "BD-169", "BD-163", "BD-215", "BD-171", "BD-172", "BD-252.2", "BD-202", "BD-187"]
+beads = ["RC-09", "RC-10", "RC-11", "RC-31", "RC-34", "RC-35", "BD-159", "BD-170", "BD-168", "BD-169", "BD-163", "BD-215", "BD-171", "BD-172", "BD-252.2", "BD-202", "BD-187"]
 gates = ["G-GYM-01", "G-GYM-02", "G-GYM-03", "G-GYM-04:M1", "G-GYM-05", "G-GYM-06", "G-GYM-07", "G-GYM-08", "G-SG-01:M1", "G-Q001"]
 phase = "M1"
 state = "slice_landed"
-so_far = "a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes"
+so_far = "a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 87% of a proved ceiling"
 
 [[goal]]
 id = "GOAL-05"

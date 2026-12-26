@@ -246,7 +246,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G2 Frozen forecasts go unscored | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
 | G4 The gym contract runs made-up months only | Integration | Critical | 29 deep | RC-09, 34 |
-| G5 Planner, plant and money are joined on a made-up month only | Integration | Critical | 41 deep | RC-10, 32 |
+| G5 Planner, plant and money are joined on made-up months only | Integration | Critical | 41 deep | RC-10, 32, 35 |
 | G6 One made-up month to run and show, with a proved ceiling, unsealed | Vision | Critical | 32 deep | RC-11, 27, 31 |
 | G7 Speed at the gate's size is a third of the target | Performance | Critical | 8 deep, digests none | RC-12, 18 |
 | G8 The archive has one designated copy | Vision, dated | Critical | BD-002, owner | same |
@@ -339,16 +339,20 @@ are estimates, not measurements.
 - **Depends on:** G1. **Size:** L. **Serves:** GOAL-03, 04, 07; NS-04. **Earlier beads?** BD-149.2 would, 29 beads later, when
   changes to a frozen crate cost most.
 
-### G5 Planner, plant and money are joined on a made-up month only
+### G5 Planner, plant and money are joined on made-up months only
 - **Now:** joined, on the made-up month (RC-10). From gauge readings alone the planner makes checked plans for 5 days at a time, plays them as
   moves and plans again when a reading contradicts it. The month is settled in exact fractions. With the right yield table it earns
   235.28 cents where 235.70 were planned. With 2 points too much product in the table it misses its plan by 7.22 cents, and 6.55 of
   them are booked as yield.
+  Since RC-35 the same exact solver plans the refinery from crude (RC-34) ten days ahead, without knowing prices or ships beforehand. Over
+  100 fresh months it earns 0.75 [0.68, 0.83] million made-up dollars more than the best simple manager and gets 87% of a ceiling that is proved
+  for each month.
 - **Before:** plans knew prices but no plant; the plant knew physics but no money.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
   nothing; hidden changes never move the plan in 300 twins. All four hold (`evidence/RC-10.1/`, `evidence/RC-10.2/`).
-- **Still missing:** the planner knows all prices beforehand, and its yield table is given and never learned from the plant (BD-147).
+- **Still missing:** the planner of the small plant knows all prices beforehand, and no planner learns its yields from the plant (BD-147). At
+  the refinery the planner takes the prices it expects for certain.
 - **Plan:** RC-32 has built one small model of the plant that the exact solver can handle: 5 days ahead in 5 ms, renewed daily. On a
   synthetic plant that lost only 0.4 points of the possible gain against 10 days. RC-10.1 filled it from observations only and
   applies only checked plans. RC-10.2 settles deliveries and opening and closing stock at frozen synthetic prices, and prints
@@ -769,7 +773,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Ambition 5: test the plan's own assumptions | Four assumptions, four rules fixed beforehand, four failures (§2.5). It added RC-18.5 and RC-32, changed 23 beads, and cut the longest chain from 12 levels to 9 |
 | Refinement (§72 rules applied to every bead) | Round 1: consistency checks by script. Round 2: a reader who had not seen the work checked about 60 facts and raised 23 findings; all were verified and accepted. The largest: weekly forecasts no longer wait for round 1, the first real assay comes from a source that has cut data, speed readings are upper bounds, and a fourth owner decision was missing. Round 3: every criterion read for ones that cannot fail. The push gate now judges a commit by the gate on `origin/main`, so a commit cannot loosen its own check. Round 4: read as an implementer. The archived assays never measured carbon, hydrogen or metals, so those are tagged as estimates; the price generator has provably zero drift; a stale README block is a nightly finding and not a blocked push. Round 5: the same outside reader again, 18 more findings, all accepted. The gate could still have been loosened by a commit that deletes a step; season profit ignored stock left in the tanks; the false README statements waited for the build fix for no reason; and this document had called the season chain serial, when it is only without slack. Round 6: a third outside look at the edits only, 8 findings, all accepted. One of my own fixes had tied the integration chain to an owner ruling, a gate could be weakened through a configuration file, and stock had no price for crude and intermediates. Round 7: own read of the most-edited beads, 3 small faults. Round 8: every criterion of all 50 beads read again; nothing left to change. Round 9, after ambition 4: the outside reader again, 20 findings, all accepted. The weekly rule mixed EIA and CER questions that resolve weeks apart, a full redraw of hidden fields would have ended the leak test at the first honest measurement, the ceiling ignored that the plant rounds its yields, and RC-30 had a budget too small for its own criteria. RC-30 is now parked. Round 10: own read of every changed bead, 3 faults. Round 11: the outside reader on the corrections, 10 findings, all accepted. An idle actor can never receive a refusal, so the leak test could not find the leak planted in one. RC-18.4 had missed three growing histories. A round with a failed capture must count as a loss, or the 5% limit fails. Round 12, after ambition 5: own read of the new beads, 3 faults. Round 13: the outside reader on the changes, 20 findings, all accepted. The sizes quoted for the exact solver belonged to a simpler model than the one a proof needs, so the right one was measured. The full-size speed had been read with the toy's narrow streams. A commit could have switched off overflow checks in the gate's own build, or listed a slow test and broken it in the next commit. Round 14: own read of the corrected beads, 3 faults. Round 15: the outside reader on the corrections, 8 problems, all accepted. A sentence about cuts could have been read as leaving a delivery out, which would make the ceiling too low, and a red test could have been turned green by deleting it. Round 16: the same reader on those fixes, 4 small points; the rule against vanishing tests had no scope and would have refused nearly every commit. Round 17: own read and all script checks; nothing left to change. |
 | The twin (2026-12-22, at the owner's request) | Added G21 and RC-33 with eleven parts, and a twelfth on the same day for the tested units in one network. The first check of named models against their publications found two wrong out of four. The plan had assumed that a card with an author's name carried that author's formula, and no earlier bead tested it. |
-| The refinery behind the gym (2026-12-25) | Added RC-34. RC-09's runner and RC-33's refinery were both finished, and no bead joined them before BD-149.2 |
+| The refinery behind the gym (2026-12-25) | Added RC-34. RC-09's runner and RC-33's refinery were both finished, and no bead joined them before BD-149.2. Then RC-35: RC-32's exact planner runs it, and each month gets a proved ceiling |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do

@@ -43,10 +43,10 @@ It is paid when it lands, and only what the tank has room for is landed and paid
 Prices walk around the usual ones, in dollars a ton: {}.
 
 MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
-and {managers} more what simple managers earned in the same month. In these lines earned_usd is sales_usd less crude_usd plus stocks_usd,
-changes counts new settings while it ran, missing_nmol and missing_j are the atoms and the joules that the books
-cannot account for, and world is a fingerprint of all that the refinery did. The last line only says that all
-of it is synthetic.",
+and {managers} more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
+price and ship ahead. In these lines most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
+you and they ran. earned_usd is sales_usd less crude_usd plus stocks_usd, and changes counts new settings while it ran. missing_nmol and missing_j are the atoms and the joules that the books cannot account for; and world is a fingerprint of
+all that the refinery did. The last line only says that all of it is synthetic.",
         usual.join(", ")
     )
 }

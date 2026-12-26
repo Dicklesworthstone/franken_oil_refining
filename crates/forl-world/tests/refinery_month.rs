@@ -6,11 +6,13 @@ mod month;
 
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
+use month::ahead::{Ceiling, Planner};
 use month::hours::{HOUR_NS, HourError, Refinery, Setting, Works, hours_between};
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::outside::{help, play_outside};
 use month::plant::{
-    self, Action, CRUDE, DAY_NS, FG_PER_TON, Outside, ROOM_HOURS, SHIP_HOURS, STOCKS, makes_fg,
+    self, Action, CRUDE, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS, SHIP_HOURS, STOCKS,
+    makes_fg,
 };
 use std::sync::LazyLock;
 
@@ -31,6 +33,9 @@ const TOO_MUCH: Setting = Setting {
     diesel: 1060,
     gas_oil: 1000,
 };
+
+/// What the planner may run here.
+const MENU: [Setting; 2] = [Setting::USUAL, LESS_DIESEL];
 
 static WORKS: LazyLock<Works> = LazyLock::new(|| {
     let works = Works::new().unwrap();
@@ -355,4 +360,125 @@ fn the_same_seed_brings_the_same_ships_and_prices() {
     }
     assert_eq!(DAY_NS, 24 * HOUR_NS);
     assert_eq!(plant::tank(0).as_str(), "refinery-month/TK-1");
+}
+
+/// A month whose ships and prices the planner does not know ahead, with every manager's play under one ceiling.
+#[test]
+fn every_play_is_a_point_under_the_ceiling() {
+    let works = &*WORKS;
+    let outside = Outside::new(7, 12);
+    let ceiling = Ceiling::new(works, &MENU, &outside).unwrap();
+    let mut planner = Planner::new(works, &MENU, 12);
+    let planned = play(works, &outside, &mut |seen| planner.acts(seen)).unwrap();
+    assert_eq!((planner.unplanned, planned.missing), (0, 0));
+    assert_eq!(planned.refused, Vec::<String>::new());
+    let usual = play_as(works, &outside, Manager::Usual).unwrap();
+    let idle = play_as(works, &outside, Manager::Idle).unwrap();
+    let changing = play(works, &outside, &mut busy).unwrap();
+    assert!(idle.earned() < usual.earned());
+    assert!(usual.earned() < planned.earned());
+    let mut planner = Planner::new(works, &MENU, 12).knowing(&outside);
+    let knowing = play(works, &outside, &mut |seen| planner.acts(seen)).unwrap();
+    assert!(planned.earned() < knowing.earned());
+    let mut ceilings = Vec::new();
+    for played in [&idle, &changing, &usual, &planned, &knowing] {
+        // The checker has put the whole month into the problem's rows, and none is broken.
+        let bounded = ceiling.over(played).unwrap();
+        // Rounded up yields and stocks are worth a few thousand dollars in the manager's favour.
+        let above = bounded.counted - played.earned();
+        assert!((0..500_000).contains(&above), "{above} cents");
+        assert!(bounded.counted <= bounded.most);
+        ceilings.push(bounded.most);
+    }
+    ceilings.dedup();
+    assert_eq!(ceilings.len(), 1);
+    // The planner knows no price ahead, so it stays below. Whoever knows them all comes within a twentieth: the ceiling is no idle one.
+    let share = |played: &Played| played.earned() as f64 / ceilings[0] as f64;
+    println!("shares {} {}", share(&planned), share(&knowing));
+    assert!(share(&planned) > 0.5);
+    assert!(share(&knowing) > 0.95 && share(&knowing) < 1.0);
+}
+
+/// A play that did not happen: one ton more than the tank had, an hour too many in a day, a ship that was not paid for.
+#[test]
+fn a_play_that_cannot_be_is_no_point_of_the_problem() {
+    let works = &*WORKS;
+    let outside = Outside::new(7, 12);
+    let ceiling = Ceiling::new(works, &MENU, &outside).unwrap();
+    let played = play_as(works, &outside, Manager::Usual).unwrap();
+    assert!(ceiling.over(&played).is_ok());
+    let mut more = played.clone();
+    more.sold[0].mass_fg += FG_PER_TON as u128;
+    let mut longer = played.clone();
+    longer.ran[0].hours += 1;
+    longer.ran[0].of += 1;
+    let mut dearer = played.clone();
+    dearer.landed[0].1 -= 1;
+    for (what, wrong) in [("sold", more), ("ran", longer), ("landed", dearer)] {
+        assert!(ceiling.over(&wrong).is_err(), "{what}");
+    }
+}
+
+#[test]
+fn the_planner_learns_how_prices_drift_back() {
+    // Each day a price keeps 15 parts in 16 of its distance from the usual one, and a new step is added.
+    let left = Planner::new(&WORKS, &MENU, 12).left();
+    assert!((900..960).contains(&left), "{left}");
+}
+
+/// The ceiling says "nobody", so nobody may find a month that its problem has no place for. Players who throw dice sell too much, too little, twice
+/// or nothing, ask for what the refinery cannot run, let tanks fill up and keep crude waiting on its ship.
+#[test]
+fn players_with_dice_find_no_play_without_a_place_under_the_ceiling() {
+    let works = &*WORKS;
+    let (mut waited, mut stood, mut refused) = (0, 0, 0);
+    for month in 1..=4 {
+        let outside = Outside::new(month, 20);
+        let ceiling = Ceiling::new(works, &MENU, &outside).unwrap();
+        for player in 0..6 {
+            let mut dice = Dice(1000 * month + player);
+            // Out of 8 mornings, on how many it cares to sell a product.
+            let eager: [i64; STOCKS.len()] = std::array::from_fn(|_| dice.below(9));
+            let played = play(works, &outside, &mut |_| {
+                let mut moves = Vec::new();
+                if dice.below(3) == 0 {
+                    let setting = [Setting::USUAL, LESS_DIESEL, TOO_LITTLE][dice.below(3) as usize];
+                    moves.push(Action::Run(setting));
+                }
+                for (stock, eager) in eager.into_iter().enumerate().skip(1) {
+                    for _ in 0..2 {
+                        if dice.below(8) < eager {
+                            let most = plant::jetty_fg(works, stock) / FG_PER_TON as u128;
+                            let tons = dice.below(most as u64 * 5 / 4) as u32;
+                            moves.push(Action::Sell {
+                                stock: stock as u8,
+                                tons,
+                            });
+                        }
+                    }
+                }
+                moves
+            })
+            .unwrap();
+            assert_eq!((played.missing, played.missing_j), (0, 0));
+            let bounded = ceiling.over(&played);
+            let bounded =
+                bounded.unwrap_or_else(|why| panic!("month {month}, player {player}: {why}"));
+            let above = bounded.counted - played.earned();
+            assert!((0..500_000).contains(&above), "{above} cents");
+            assert!(bounded.counted <= bounded.most);
+            waited += played
+                .landed
+                .iter()
+                .filter(|ship| ship.1 < SHIP_HOURS)
+                .count();
+            stood += played.ran.iter().filter(|ran| ran.hours < ran.of).count();
+            refused += played.refused.len();
+        }
+    }
+    // Otherwise the dice never came to the corners.
+    assert!(
+        waited > 0 && stood > 0 && refused > 0,
+        "{waited} {stood} {refused}"
+    );
 }

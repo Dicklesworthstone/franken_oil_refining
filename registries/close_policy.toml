@@ -495,9 +495,13 @@ tests = ["forl-stream/rc_18_stream", "forl-tankage/rc_18_random_moves", "forl-wo
 bead = "RC-32"
 tests = ["forl-opt/rc_32_horizon"]
 
-# RC-34's acceptance names the test after the program that it checks.
+# RC-34 and RC-35 are parts of one program, and its test is named after it.
 [[target_override]]
 bead = "RC-34"
+tests = ["forl-world/refinery_month"]
+
+[[target_override]]
+bead = "RC-35"
 tests = ["forl-world/refinery_month"]
 
 [[target_override]]

@@ -3290,6 +3290,16 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **Any program can play it** over two pipes: `try`, `run`, `sell`, `done`.
 - Ships, tanks, prices and the jetty are invented, no product's quality is looked at, and no plant has checked the whole (level 1).
 
+## 67) A planner for that month, and a proof of what nobody could have passed (RC-35)
+
+- **The exact planner runs the refinery.** Every morning `forl-opt` solves the next ten days of running and selling in exact fractions, and the manager does today's part. It knows no price
+  and no ship ahead. Over 100 fresh months it earns 20.18 million made-up dollars a month, 0.75 [0.68, 0.83] million more than the best simple manager.
+- **Every played month gets a ceiling** (`most_usd`): what nobody could have earned with those settings, whatever they knew. The proof is a set of multipliers, checked together with the month
+  that was played, row by row. Players who throw dice looked for a month that the proof has no place for and found none.
+- So an agent's result can be read now: the planner reaches 87% of the ceiling and the best simple manager 84%. The same planner, told every price and ship
+  ahead, reaches 97.7%, so the ceiling is close as a rule. In 6 of the 100 months it is loose, when crude was worth little.
+- The ceiling speaks about the settings of the menu and those that the player ran, and about no other.
+
 ---
 
 ## Representative commits

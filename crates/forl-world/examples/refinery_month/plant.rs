@@ -53,7 +53,7 @@ pub const SHIP_HOURS: u32 = 120;
 pub const CRUDE_ROOM_HOURS: u32 = 264;
 /// A product tank holds what the usual refinery makes in so many hours, and starts with what it makes in two days.
 pub const ROOM_HOURS: u32 = 120;
-const FIRST_HOURS: u32 = 48;
+pub const FIRST_HOURS: u32 = 48;
 /// The jetty loads as much of each product in a day as the usual refinery makes in so many hours.
 pub const JETTY_HOURS: u32 = 60;
 /// The side products can be asked for within these bounds, in thousandths of the usual flow. The refinery itself may refuse sooner.
@@ -171,9 +171,9 @@ pub struct Outside {
 }
 
 /// A small generator of whole numbers (SplitMix64). It has no use beyond a made-up month.
-struct Dice(u64);
+pub struct Dice(pub u64);
 impl Dice {
-    fn below(&mut self, sides: u64) -> i64 {
+    pub fn below(&mut self, sides: u64) -> i64 {
         self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
         let mut mixed = self.0;
         mixed = (mixed ^ (mixed >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);

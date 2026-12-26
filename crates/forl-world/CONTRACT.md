@@ -1867,3 +1867,32 @@ refuses at once what the jetty cannot load.
 
 `scripts/e2e/rc_34_play.sh OUT` lets a Python program that is no part of FORL play three months over real pipes: once by itself, once with the same
 commands again, and once so that it hangs up halfway.
+
+### The days ahead as a linear problem, and the most that a month had to give (RC-35)
+
+An hour's yields under a setting are fixed numbers, so some days of running and selling are a linear problem, and
+`examples/refinery_month/ahead.rs` writes it down for `forl-plan`'s `Horizon`. A day has two steps: in the morning the jetty loads what the tanks
+hold, then the refinery runs and a ship may land.
+
+- **The planner** (`plans ahead`) solves the next ten days exactly every morning and does today's part. It reads what any player reads. How
+  fast a price drifts back to its usual one it has learned from twenty months that nobody plays, and a ship is taken to come a day late. It
+  runs one setting a day, the one that its plan runs longest, and it chooses from the menu only. It takes the prices to come for certain: it does not
+  weigh what a price might do.
+- **The ceiling** (`most_usd`) knows every price and every ship. Multipliers from the solved month, whole numbers, go to
+  `forl_opt::check` together with the month that was played. The check needs no trust in the solver: any multipliers give a ceiling, and poor ones a
+  loose one. Every row of the problem must hold for the played month exactly, so a month that the problem has no place for ends the
+  program with an error and never with a ceiling.
+- **How tight it is.** The month is cut into blocks of five days, and plans across each cut say what the stocks are worth there. The planner that
+  cheats (`cheats and knows all`) is `plans ahead` with every price and ship in its hand. It is no player: it shows from below how much a month really had.
+- **For which plays the ceiling speaks:** all that use the menu's settings and those that this player ran, in any order and for any
+  number of hours. It says nothing about a setting that nobody ran.
+- **Why every such play is a point.** A run takes crude and gives at least what the refinery gives, because yields are rounded up to a millionth of
+  the crude. A sale draws on the morning's tank and on the jetty's limit. A tank may hold what it has room for and the few hundred
+  kilograms that the rounding can add. Crude stays on a ship only if the refinery stood before for at least as many hours; the first ship
+  finds room for all of it, and each later one as well, as long as the refinery runs.
+- **What it is worth.** Over 100 months of 30 days that had no part in building it, the planner earns 20.18 million a month, which is
+  0.75 [0.68, 0.83] million more than `waits for a price`, the best of the simple managers (19.43). It gets 87% of the ceiling, they 84%, and the
+  planner that cheats 97.7%. So most of what the planner leaves is the worth of knowing prices and ships ahead.
+- **How close the ceiling lies.** In a middling month the manager that cheats gets 98.5% of it. In 6 of the 100 months it gets less than 90%, at worst
+  48% (month 2029, when crude was worth little). Part of that gap is the proof's own: for that month SciPy's solver finds 7.2 million as the best that the
+  problem allows, and the ceiling stands at 10.9. A ceiling is never too low, but in such months it says little. `evidence/RC-35/` has every month.

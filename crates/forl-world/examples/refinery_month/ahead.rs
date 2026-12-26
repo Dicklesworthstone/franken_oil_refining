@@ -1,0 +1,592 @@
+//! The refinery's month as a linear problem: a planner for the days ahead, and the most that a month had to give (RC-35).
+//!
+//! A day has two steps. In the morning the jetty loads what the tanks hold. Through the day the refinery runs, and a ship may land. Amounts are
+//! kilograms, and an hour of crude is rounded up to whole ones. Money is thousandths of a cent, so the price of a kilogram is that of a ton in cents.
+//!
+//! **The planner** solves the next days exactly every morning (`forl_opt::horizon`) and does what the plan says for today. It knows what a player
+//! knows: the tanks, today's prices, when ships are due. How fast a price drifts back to its usual one it has learned from other months.
+//!
+//! **The ceiling** knows every price and every ship. It is a proof, not an estimate: every month that can be played with the given settings is a
+//! point of its problem, and `forl_opt::check` adds up multipliers that let no point earn more. The month that was played goes through the
+//! same check, row by row, in exact fractions. Where the multipliers come from does not matter: bad ones make the ceiling loose, never wrong.
+//!
+//! The same planner with every price and ship in its hand is no player. It shows how much of the way to the ceiling is only what nobody can know.
+
+use super::hours::{Setting, Works};
+use super::managers::{Manager, Morning, Played};
+use super::plant::{
+    Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, DAYS, FIRST_HOURS, LATE_HOURS, Outside, ROOM_HOURS,
+    SHIP_HOURS, SHIPS, STOCKS, jetty_fg, makes_fg,
+};
+use forl_flowsheet::network::Digest32;
+use forl_opt::check::{Certificate, check};
+use forl_opt::horizon::{ceiling, cut_prices, plan, solve};
+use forl_plan::Q;
+use forl_plan::horizon::{Activity, Day, Horizon, Offer, Stock, Yield, Yields};
+use std::collections::BTreeMap;
+
+const FG_IN_A_KG: i128 = 1_000_000_000_000_000_000;
+/// After the tanks: the crude that the refinery could have taken while it stood. Only so much can find no room when a ship comes.
+const STOOD: usize = STOCKS.len();
+/// Yields are rounded up to a millionth of the crude, so the problem makes at least what the refinery makes.
+const GRID: i128 = 1_000_000;
+/// Days that the planner looks ahead.
+const LOOK: usize = 10;
+/// Steps in one block of the ceiling. A plan across the cut between two blocks is as long as the planner's.
+const BLOCK: usize = LOOK;
+const PIVOTS: u64 = 20_000;
+/// The months from which the planner learned how prices move. Nobody plays them.
+const EARLIER: std::ops::Range<u64> = 900_000..900_020;
+
+fn up_to_a_kg(fg: u128) -> i128 {
+    i128::try_from(fg.div_ceil(FG_IN_A_KG as u128)).expect("tanks are not that large")
+}
+
+/// One day as the problem sees it.
+#[derive(Clone, Debug)]
+struct Ahead {
+    /// Cents for a ton.
+    prices: [i128; STOCKS.len()],
+    /// Hours of crude that land.
+    ship: u32,
+}
+
+/// The parts of the problem that every day shares.
+struct Plant<'a> {
+    works: &'a Works,
+    settings: &'a [Setting],
+    /// Kilograms of crude in an hour.
+    hour: i128,
+}
+
+impl<'a> Plant<'a> {
+    fn new(works: &'a Works, settings: &'a [Setting]) -> Self {
+        let hour = up_to_a_kg(works.mass_fg(&works.usual().crude().inventory));
+        Self {
+            works,
+            settings,
+            hour,
+        }
+    }
+
+    /// The columns of a step: a run under each setting, a sale of each product, standing still, and crude that stays on its ship.
+    fn activities(&self) -> Result<Vec<Activity>, String> {
+        let one = |name: String, feed| Activity {
+            name,
+            feed,
+            besides: vec![],
+            lead: 0,
+            loads: vec![],
+            yields: vec![],
+        };
+        let run = |setting: &Setting| {
+            let hour = self.works.at(*setting).map_err(|why| why.to_string())?;
+            let mut lost = GRID;
+            let mut yields = Vec::new();
+            for stock in 1..STOCKS.len() {
+                let made = makes_fg(self.works, &hour, stock) as i128;
+                let share = -(-made * GRID).div_euclid(self.hour * FG_IN_A_KG);
+                lost -= share;
+                let share = Q::new(share, GRID).map_err(|why| format!("{why:?}"))?;
+                yields.push(Yield::exact(stock, share));
+            }
+            let lost = Q::new(lost, GRID).map_err(|why| format!("{why:?}"))?;
+            yields.push(Yield {
+                stock: None,
+                ..Yield::exact(0, lost)
+            });
+            let name = format!(
+                "run-{}-{}-{}",
+                setting.kerosene, setting.diesel, setting.gas_oil
+            );
+            Ok(Activity {
+                loads: vec![(0, Q::ONE)],
+                yields,
+                ..one(name, Some(CRUDE))
+            })
+        };
+        let mut all = self
+            .settings
+            .iter()
+            .map(run)
+            .collect::<Result<Vec<_>, String>>()?;
+        all.extend((1..STOCKS.len()).map(|k| one(format!("sell-{}", STOCKS[k].name), Some(k))));
+        all.push(Activity {
+            loads: vec![(0, Q::ONE)],
+            yields: vec![Yield::exact(STOOD, Q::ONE)],
+            ..one("stand".into(), None)
+        });
+        all.push(Activity {
+            besides: vec![(STOOD, Q::ONE)],
+            ..one("leave-on-the-ship".into(), Some(CRUDE))
+        });
+        Ok(all)
+    }
+
+    /// `room` is what each tank may hold at most, `opening` what it holds now, and `last` what a stock is worth after the last day.
+    fn horizon(
+        &self,
+        days: &[Ahead],
+        opening: [i128; STOCKS.len()],
+        room: [i128; STOCKS.len()],
+        stood: i128,
+        last: [i128; STOCKS.len()],
+    ) -> Result<Horizon, String> {
+        let whole_day = 24 * self.hour;
+        let worth = |prices: [i128; STOCKS.len()]| [&prices[..], &[0]].concat();
+        let closed = Offer {
+            maximum: Some(0),
+            profit: 0,
+        };
+        let step = |day: &Ahead, loads: bool| {
+            let ship = i128::from(day.ship) * self.hour;
+            let open = |maximum, profit| Offer {
+                maximum: Some(maximum),
+                profit,
+            };
+            let mut offers = Vec::new();
+            for _ in self.settings {
+                offers.push(if loads { closed } else { open(whole_day, 0) });
+            }
+            for (stock, &price) in day.prices.iter().enumerate().skip(1) {
+                let most = up_to_a_kg(jetty_fg(self.works, stock));
+                offers.push(if loads { open(most, price) } else { closed });
+            }
+            if loads {
+                offers.extend([closed, closed]);
+            } else {
+                offers.extend([open(whole_day, 0), open(ship, day.prices[CRUDE])]);
+            }
+            Day {
+                limits: vec![if loads { 0 } else { whole_day }],
+                arrivals: if loads || ship == 0 {
+                    vec![]
+                } else {
+                    vec![(CRUDE, ship)]
+                },
+                offers,
+                marks: worth(day.prices),
+            }
+        };
+        let tanks = STOCKS.iter().zip(room).map(|(stock, room)| Stock {
+            name: stock.name.into(),
+            minimum: 0,
+            maximum: room,
+        });
+        let idle = Stock {
+            name: "stood".into(),
+            minimum: 0,
+            maximum: stood + days.len() as i128 * whole_day,
+        };
+        Ok(Horizon {
+            context: Digest32::of("forl.refinery-month.ahead.v1", &[]),
+            units: vec!["refinery".into()],
+            stocks: tanks.chain([idle]).collect(),
+            activities: self.activities()?,
+            days: days
+                .iter()
+                .flat_map(|day| [step(day, true), step(day, false)])
+                .collect(),
+            opening: [&opening[..], &[stood]].concat(),
+            closing: worth(last),
+            overnight: false,
+        })
+    }
+
+    /// Kilograms that a tank has room for, rounded up.
+    fn room(&self, stock: usize) -> i128 {
+        match stock {
+            CRUDE => i128::from(CRUDE_ROOM_HOURS) * self.hour,
+            _ => up_to_a_kg(
+                makes_fg(self.works, &self.works.usual(), stock) * u128::from(ROOM_HOURS),
+            ),
+        }
+    }
+}
+
+fn usual_prices() -> [i128; STOCKS.len()] {
+    std::array::from_fn(|stock| i128::from(STOCKS[stock].dollars) * 100)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// The planner
+// ---------------------------------------------------------------------------------------------------------------------------
+
+pub struct Planner<'a> {
+    works: &'a Works,
+    menu: &'a [Setting],
+    days: usize,
+    /// How much of a price's distance from the usual one is left a day later, in thousandths.
+    left: i128,
+    /// Ships that have come, and the crude that the tank held yesterday, kg.
+    came: usize,
+    before: Option<i128>,
+    /// Every day of the month as it will be, if this planner cheats.
+    knows: Option<Vec<Ahead>>,
+    /// Mornings without a plan. It sold like the usual manager then.
+    pub unplanned: usize,
+}
+
+impl<'a> Planner<'a> {
+    /// A planner for a month of so many days, who has seen the prices of twenty other months.
+    pub fn new(works: &'a Works, menu: &'a [Setting], days: usize) -> Self {
+        let usual = usual_prices();
+        let (mut both, mut first) = (0, 0);
+        for month in EARLIER.map(|seed| Outside::new(seed, DAYS)) {
+            for pair in month.prices.windows(2) {
+                for stock in 0..STOCKS.len() {
+                    let away = |day: usize| {
+                        (i128::from(pair[day][stock]) - usual[stock]) * 100_000 / usual[stock]
+                    };
+                    both += away(0) * away(1);
+                    first += away(0) * away(0);
+                }
+            }
+        }
+        Self {
+            works,
+            menu,
+            days,
+            left: (1000 * both / first.max(1)).clamp(0, 1000),
+            came: 0,
+            before: None,
+            knows: None,
+            unplanned: 0,
+        }
+    }
+
+    /// The same planner, told every price and every ship of this month.
+    pub fn knowing(self, outside: &Outside) -> Self {
+        Self {
+            knows: Some(known(outside)),
+            ..self
+        }
+    }
+
+    pub fn left(&self) -> i128 {
+        self.left
+    }
+
+    /// The next days as this morning expects them. A ship is taken to come a day late, and one that is overdue tomorrow.
+    fn expects(&self, seen: &Morning) -> Vec<Ahead> {
+        let usual = usual_prices();
+        let look = LOOK.min(self.days - seen.day);
+        if let Some(days) = &self.knows {
+            return days[seen.day..seen.day + look].to_vec();
+        }
+        let mut away: [i128; STOCKS.len()] =
+            std::array::from_fn(|stock| 1000 * (seen.prices[stock] - usual[stock]));
+        let mut ahead: Vec<_> = (0..look)
+            .map(|_| {
+                let prices = std::array::from_fn(|stock| usual[stock] + away[stock] / 1000);
+                away.iter_mut()
+                    .for_each(|away| *away = *away * self.left / 1000);
+                Ahead { prices, ship: 0 }
+            })
+            .collect();
+        let half = LATE_HOURS as usize / 2 / 24;
+        for ship in self.came.. {
+            let due = SHIPS[0] + SHIPS[1] * ship;
+            let day = (due + half).max(seen.day + 1) - seen.day;
+            // A ship due after the month does not come.
+            if day >= look || due >= self.days {
+                break;
+            }
+            ahead[day].ship += SHIP_HOURS;
+        }
+        ahead
+    }
+
+    pub fn acts(&mut self, seen: &Morning) -> Vec<Action> {
+        let plant = Plant::new(self.works, self.menu);
+        let burnt = seen.ran * plant.hour;
+        if self
+            .before
+            .is_some_and(|before| seen.tanks[CRUDE] > before - burnt + plant.hour)
+        {
+            self.came += 1;
+        }
+        self.before = Some(seen.tanks[CRUDE]);
+        match self.planned(&plant, seen) {
+            Some(actions) => actions,
+            None => {
+                self.unplanned += 1;
+                Manager::Usual.acts(self.works, seen)
+            }
+        }
+    }
+
+    fn planned(&self, plant: &Plant<'_>, seen: &Morning) -> Option<Vec<Action>> {
+        let ahead = self.expects(seen);
+        let last = if seen.day + ahead.len() >= self.days {
+            usual_prices()
+        } else {
+            ahead.last()?.prices
+        };
+        // The refinery stands before a tank is quite full, because it runs whole hours.
+        let room = std::array::from_fn(|stock| {
+            let hour = match stock {
+                CRUDE => 0,
+                _ => plant.room(stock) / i128::from(ROOM_HOURS),
+            };
+            (plant.room(stock) - hour).max(seen.tanks[stock])
+        });
+        let stood = seen.day as i128 * 24 * plant.hour;
+        let horizon = plant.horizon(&ahead, seen.tanks, room, stood, last).ok()?;
+        let (window, certificate) = plan(&horizon, horizon.days.len(), PIVOTS).ok()?.plan?;
+        let [morning, day] = [0, 1].map(|step| window.moves(certificate.primal(), step));
+        let (morning, day) = (morning?, day?);
+        let mut actions = Vec::new();
+        // The refinery takes one setting a day: the one that the plan runs longest.
+        let longest = (0..self.menu.len()).max_by_key(|&k| (day[k], std::cmp::Reverse(k)))?;
+        if day[longest] > Q::ZERO {
+            actions.push(Action::Run(self.menu[longest]));
+        }
+        for stock in 1..STOCKS.len() {
+            let most = jetty_fg(plant.works, stock) as i128 / FG_IN_A_KG / 1000;
+            let tons = (morning[self.menu.len() + stock - 1].ceil() + 999) / 1000;
+            if tons > 0 {
+                actions.push(Action::Sell {
+                    stock: stock as u8,
+                    tons: tons.min(most) as u32,
+                });
+            }
+        }
+        Some(actions)
+    }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// The ceiling
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/// A month's multipliers: what a kilogram in each tank and an hour of the refinery are worth at every step.
+pub struct Ceiling<'a> {
+    works: &'a Works,
+    menu: &'a [Setting],
+    outside: &'a Outside,
+    multipliers: Vec<Q>,
+}
+
+/// What a played month earned and what nobody could have passed, in cents, by one certificate.
+pub struct Bounded {
+    pub most: i128,
+    /// What the problem counts for the played month. Its rounding is in the manager's favour, so this is a little more than was earned.
+    pub counted: i128,
+    pub certificate: Certificate,
+}
+
+impl<'a> Ceiling<'a> {
+    pub fn new(
+        works: &'a Works,
+        menu: &'a [Setting],
+        outside: &'a Outside,
+    ) -> Result<Self, String> {
+        let horizon = month(&Plant::new(works, menu), outside)?;
+        let rounds = worths(&horizon);
+        let found = rounds.iter().map(|worth| {
+            ceiling(&horizon, BLOCK, PIVOTS, Yields::PLANNER, |cut| {
+                let known = worth.get(&cut).cloned();
+                known.map_or_else(|| cut_prices(&horizon, cut, PIVOTS), Ok)
+            })
+        });
+        let found = found
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|refusal| format!("{refusal:?}"))?;
+        // Every round proves a ceiling. The lowest is the best.
+        let found = found.into_iter().min_by_key(|found| found.bound);
+        let found = found.ok_or("no ceiling")?;
+        let multipliers = found
+            .blocks
+            .iter()
+            .flat_map(|block| block.certificate.dual())
+            .map(|price| Q::integer(price.round_even()))
+            .collect();
+        Ok(Self {
+            works,
+            menu,
+            outside,
+            multipliers,
+        })
+    }
+
+    /// The most that anyone could have earned in this month with the menu's settings and those that this manager ran.
+    pub fn over(&self, played: &Played) -> Result<Bounded, String> {
+        let mut settings = self.menu.to_vec();
+        settings.extend(played.ran.iter().map(|ran| ran.setting));
+        settings.sort();
+        settings.dedup();
+        let plant = Plant::new(self.works, &settings);
+        let horizon = month(&plant, self.outside)?;
+        let window = horizon
+            .compile(
+                0..horizon.days.len(),
+                None,
+                &horizon.closing,
+                Yields::Nominal(GRID),
+            )
+            .map_err(|why| format!("{why:?}"))?;
+        let point = point(&plant, &horizon, played).map_err(|why| format!("{why:?}"))?;
+        let certificate =
+            check(window.problem(), &point, &self.multipliers).map_err(|why| format!("{why:?}"))?;
+        // Every ship is paid in full here, and what stays on it is paid back in the problem. The opening stocks count at the usual prices.
+        let usual = usual_prices();
+        let hour_fg = self.works.mass_fg(&self.works.usual().crude().inventory) as i128;
+        let ships = ships(self.outside).map(|(day, _)| {
+            i128::from(SHIP_HOURS) * hour_fg * i128::from(self.outside.prices[day][CRUDE])
+        });
+        let stocks = (0..STOCKS.len()).map(|stock| played.opened[stock] as i128 * usual[stock]);
+        let paid = ships.chain(stocks).sum::<i128>() / FG_IN_A_KG;
+        let cents = |thousandths: Q| {
+            thousandths
+                .sub(Q::integer(paid))
+                .and_then(|rest| rest.div(Q::integer(1000)))
+                .map(Q::ceil)
+                .map_err(|why| format!("{why:?}"))
+        };
+        Ok(Bounded {
+            most: cents(certificate.upper().ok_or("no finite ceiling")?)?,
+            counted: cents(certificate.lower())?,
+            certificate,
+        })
+    }
+}
+
+/// What the stocks are worth at each cut between two blocks, by the step that starts with them: one answer after each of two rounds. A plan
+/// across each cut tells it. On the way forward the plans hand on what the tanks hold, and on the way back what that is worth. A plan that
+/// fails ends the search, and `cut_prices` stands in for what is missing: the ceiling gets looser and stays one.
+fn worths(horizon: &Horizon) -> Vec<BTreeMap<usize, Vec<i128>>> {
+    let steps = horizon.days.len();
+    let cuts: Vec<_> = (BLOCK..steps).step_by(BLOCK).collect();
+    let mut opening = BTreeMap::from([(0, horizon.opening.clone())]);
+    let mut worth = BTreeMap::new();
+    let mut rounds = Vec::new();
+    for _ in 0..2 {
+        for (cut, forward) in cuts
+            .iter()
+            .map(|cut| (*cut, true))
+            .chain(cuts.iter().rev().map(|cut| (*cut, false)))
+        {
+            let (from, to) = (cut - BLOCK, steps.min(cut + BLOCK));
+            let rest = Horizon {
+                opening: opening[&from].clone(),
+                days: horizon.days[from..].to_vec(),
+                ..horizon.clone()
+            };
+            let closing = worth.get(&to).map_or(rest.marks(to - from), Vec::as_slice);
+            let told = rest
+                .compile(0..to - from, None, closing, Yields::PLANNER)
+                .ok()
+                .and_then(|window| {
+                    let certificate = solve(&window, PIVOTS).1?;
+                    let held = window.closing(certificate.primal(), BLOCK - 1)?;
+                    let held = held.iter().map(|kg| kg.floor()).collect::<Vec<_>>();
+                    Some((held, window.values(certificate.dual(), BLOCK - 1)?))
+                });
+            let Some((held, prices)) = told else {
+                rounds.push(worth);
+                return rounds;
+            };
+            if forward {
+                opening.insert(cut, held);
+            }
+            worth.insert(cut, prices);
+        }
+        rounds.push(worth.clone());
+    }
+    rounds
+}
+
+/// The day and the hour of the month at which each ship lands.
+fn ships(outside: &Outside) -> impl Iterator<Item = (usize, i64)> {
+    let days = outside.prices.len() - 1;
+    let lands = |(number, late): (usize, &i64)| (SHIPS[0] + SHIPS[1] * number) as i64 * 24 + late;
+    let hours = outside.late.iter().enumerate().map(lands);
+    hours
+        .filter(move |hour| *hour < days as i64 * 24)
+        .map(|hour| (hour as usize / 24, hour))
+}
+
+/// Every day of a month with its prices and its ships.
+fn known(outside: &Outside) -> Vec<Ahead> {
+    let mut days: Vec<_> = outside.prices[..outside.prices.len() - 1]
+        .iter()
+        .map(|prices| Ahead {
+            prices: prices.map(i128::from),
+            ship: 0,
+        })
+        .collect();
+    for (day, _) in ships(outside) {
+        days[day].ship += SHIP_HOURS;
+    }
+    days
+}
+
+/// The whole month, with every price and every ship known.
+fn month(plant: &Plant<'_>, outside: &Outside) -> Result<Horizon, String> {
+    let days = known(outside);
+    // Rounded up yields can make a little more than fits.
+    let beyond = 1 + (days.len() as i128 * 24 * plant.hour) / GRID;
+    let room = std::array::from_fn(|stock| plant.room(stock) + 1 + beyond);
+    let opening = std::array::from_fn(|stock| opens(plant, stock));
+    plant.horizon(&days, opening, room, 0, usual_prices())
+}
+
+fn opens(plant: &Plant<'_>, stock: usize) -> i128 {
+    match stock {
+        CRUDE => i128::from(SHIP_HOURS) * plant.hour,
+        _ => {
+            up_to_a_kg(makes_fg(plant.works, &plant.works.usual(), stock) * u128::from(FIRST_HOURS))
+        }
+    }
+}
+
+/// The played month as a point of the problem: what ran, what was sold, what stayed on a ship, and what the tanks then held.
+fn point(
+    plant: &Plant<'_>,
+    horizon: &Horizon,
+    played: &Played,
+) -> Result<Vec<Q>, forl_plan::Arithmetic> {
+    let runs = plant.settings.len();
+    let mut moves = vec![vec![Q::ZERO; horizon.activities.len()]; horizon.days.len()];
+    let day = |ns: i64| (ns / DAY_NS) as usize;
+    for ran in &played.ran {
+        let step = &mut moves[2 * day(ran.from.0) + 1];
+        let place = plant.settings.iter().position(|one| *one == ran.setting);
+        let place = place.expect("its settings are in the list");
+        step[place] = step[place].add(Q::integer(i128::from(ran.hours) * plant.hour))?;
+        let stood = Q::integer(i128::from(ran.of - ran.hours) * plant.hour);
+        step[runs + STOCKS.len() - 1] = step[runs + STOCKS.len() - 1].add(stood)?;
+    }
+    for sold in &played.sold {
+        let place = runs + usize::from(sold.stock) - 1;
+        let step = &mut moves[2 * day(sold.at.0)];
+        step[place] = step[place].add(Q::new(sold.mass_fg as i128, FG_IN_A_KG)?)?;
+    }
+    for landed in &played.landed {
+        let left = Q::integer(i128::from(SHIP_HOURS - landed.1) * plant.hour);
+        let step = &mut moves[2 * day(landed.0.0) + 1];
+        step[runs + STOCKS.len()] = step[runs + STOCKS.len()].add(left)?;
+    }
+    let mut held: Vec<_> = horizon.opening.iter().map(|&kg| Q::integer(kg)).collect();
+    let mut point = Vec::new();
+    for (moves, day) in moves.into_iter().zip(&horizon.days) {
+        for &(stock, kg) in &day.arrivals {
+            held[stock] = held[stock].add(Q::integer(kg))?;
+        }
+        for (amount, activity) in moves.iter().zip(&horizon.activities) {
+            let draws = activity.feed.map(|feed| (feed, Q::ONE));
+            for (stock, share) in draws.into_iter().chain(activity.besides.iter().copied()) {
+                held[stock] = held[stock].sub(amount.mul(share)?)?;
+            }
+            for made in &activity.yields {
+                if let Some(stock) = made.stock {
+                    held[stock] = held[stock].add(amount.mul(made.nominal)?)?;
+                }
+            }
+        }
+        point.extend(moves);
+        point.extend_from_slice(&held);
+    }
+    Ok(point)
+}
