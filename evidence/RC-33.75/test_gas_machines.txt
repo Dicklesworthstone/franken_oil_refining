@@ -1,0 +1,101 @@
+# command: cargo test -p forl-flowsheet --test gas_machines
+# revision: 6e059258b070861058d01a3f168835bd515e5d7b; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.70s
+     Running tests/gas_machines.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/69f4e181ccd50087/out/gas_machines-69f4e181ccd50087)
+
+running 9 tests
+test a_fifth_turbine_and_its_compressor ... forecast the turbine at 730: 2786.04 hp, its compressor took 1710, +62.9 in 100
+told that compressor with 0.74: 1237 hp and 141.5 °F behind it, there 1710 and 143. The printed cubic feet hold 877 lb/min, the paper has 1139. For each pound FORL is -6.0 in 100
+forecast the turbine at 1030: 2765.19 hp, its compressor took 1665, +66.1 in 100
+told that compressor with 0.74: 1201 hp and 142.6 °F behind it, there 1665 and 144. The printed cubic feet hold 864 lb/min, the paper has 1112. For each pound FORL is -7.2 in 100
+verdict turbine fails: +62.9 and +66.1 in 100 where 10
+ok
+test a_machine_takes_as_many_steps_as_the_makers ... ok
+test a_makers_powers_beside_what_was_foretold ... forecast the text 2939.33 hp, printed 2735, +7.5 in 100, the rival +31.8
+forecast compressor/ogj-midwest 2939.33 hp, printed 2886, +1.8 in 100, the rival +24.9
+forecast compressor/ogj-option-27.9 3430.66 hp, printed 2936, +16.8 in 100, the rival +43.8
+forecast compressor/ogj-option-29.4 3615.10 hp, printed 3078, +17.4 in 100, the rival +44.5
+forecast compressor/ogj-option-30.9 3799.54 hp, printed 3241, +17.2 in 100, the rival +44.2
+forecast compressor/ogj-option-31.4 3861.03 hp, printed 3327, +16.1 in 100, the rival +42.8
+forecast compressor/ogj-option-32.0 3934.80 hp, printed 3365, +16.9 in 100, the rival +43.9
+forecast compressor/ogj-option-39.6 4869.32 hp, printed 4132, +17.8 in 100, the rival +45.0
+forecast compressor/ogj-option-48.3 5939.09 hp, printed 5002, +18.7 in 100, the rival +46.1
+forecast compressor/ogj-option-58.0 7131.83 hp, printed 6046, +18.0 in 100, the rival +45.1
+forecast compressor/ogj-option-63.3 7783.53 hp, printed 6607, +17.8 in 100, the rival +44.9
+verdict table fails: 15.95 in 100 over 11 powers where 10
+verdict rival holds: 15.95 in 100, 42.04 with the efficiency of a turbo machine
+forecast the chart's point 1 3665.92 hp, drawn 3227.6, +13.6 in 100
+forecast the chart's point 2 3797.03 hp, drawn 3334.5, +13.9 in 100
+forecast the chart's point 3 3954.43 hp, drawn 3455.3, +14.4 in 100
+verdict suction fails: 13.97 in 100 where 10, and the power rises with the pressure in both
+ok
+test every_joule_of_the_refinerys_machines_is_accounted_for ... ok
+test the_gas_plants_machine_in_the_paper ... told the rich gas of the plant in China in 1 casings: 2.75 MW, 104.4 °C behind them, there 105
+told the rich gas of the plant in China in 2 casings: 2.50 MW, 76.2 °C behind them, there 105
+told its turbine: the law of RC-33.73 2.63 MW and 209.3 °C behind it, there 206
+ok
+test the_second_calculation_finds_the_same_machines ... number compressor/ogj-midwest power 2.1918610653e6 2.1918610654e6 4.2e-11
+number compressor/ogj-midwest power_of_the_rival 2.6877666396e6 2.6877666974e6 2.2e-8
+number compressor/ogj-option-27.9 power 2.5582401852e6 2.5582401853e6 6.3e-11
+number compressor/ogj-option-27.9 power_of_the_rival 3.1475705637e6 3.1475706190e6 1.8e-8
+number compressor/ogj-option-29.4 power 2.6957799801e6 2.6957799802e6 6.3e-11
+number compressor/ogj-option-29.4 power_of_the_rival 3.3167947876e6 3.3167948458e6 1.8e-8
+number compressor/ogj-option-30.9 power 2.8333197750e6 2.8333197751e6 6.3e-11
+number compressor/ogj-option-30.9 power_of_the_rival 3.4860190114e6 3.4860190726e6 1.8e-8
+number compressor/ogj-option-31.4 power 2.8791663733e6 2.8791663734e6 6.2e-11
+number compressor/ogj-option-31.4 power_of_the_rival 3.5424270861e6 3.5424271482e6 1.8e-8
+number compressor/ogj-option-32.0 power 2.9341822912e6 2.9341822914e6 6.4e-11
+number compressor/ogj-option-32.0 power_of_the_rival 3.6101167756e6 3.6101168389e6 1.8e-8
+number compressor/ogj-option-39.6 power 3.6310505854e6 3.6310505856e6 6.4e-11
+number compressor/ogj-option-39.6 power_of_the_rival 4.4675195098e6 4.4675195882e6 1.8e-8
+number compressor/ogj-option-48.3 power 4.4287813958e6 4.4287813961e6 6.2e-11
+number compressor/ogj-option-48.3 power_of_the_rival 5.4490200082e6 5.4490201038e6 1.8e-8
+number compressor/ogj-option-58.0 power 5.3182054028e6 5.3182054032e6 6.4e-11
+number compressor/ogj-option-58.0 power_of_the_rival 6.5433366558e6 6.5433367706e6 1.8e-8
+number compressor/ogj-option-63.3 power 5.8041793448e6 5.8041793452e6 6.3e-11
+number compressor/ogj-option-63.3 power_of_the_rival 7.1412622467e6 7.1412623721e6 1.8e-8
+number compressor/ogj-suction-1 power 2.7336763163e6 2.7336763165e6 6.3e-11
+number compressor/ogj-suction-2 power 2.8314459202e6 2.8314459203e6 5.3e-11
+number compressor/ogj-suction-3 power 2.9488196919e6 2.9488196921e6 4.4e-11
+number compressor/ogj-dampers-0 power 2.7208937386e6 2.7208937387e6 3.7e-11
+number compressor/ogj-dampers-2.5 power 2.9091727198e6 2.9091727200e6 5.2e-11
+number compressor/ogj-dampers-5 power 3.0976395792e6 3.0976395795e6 7.6e-11
+number compressor/oklahoma-730 power 9.2262978433e5 9.2262978812e5 4.1e-9
+number compressor/oklahoma-730 ideal_power 6.7833670510e5 6.7833670510e5 5.6e-13
+number compressor/oklahoma-730 temperature_behind 3.3398957672e2 3.3398957679e2 2.0e-10
+number turbine/oklahoma-730 power 2.0775477572e6 2.0775506279e6 1.4e-6
+number compressor/oklahoma-1030 power 8.9523789670e5 8.9523790013e5 3.8e-9
+number compressor/oklahoma-1030 ideal_power 6.5827242202e5 6.5827242202e5 7.5e-13
+number compressor/oklahoma-1030 temperature_behind 3.3457713709e2 3.3457713715e2 1.8e-10
+number turbine/oklahoma-1030 power 2.0620010349e6 2.0620038853e6 1.4e-6
+number compressor/sun-2023/1 power 2.7522765077e6 2.7522765095e6 6.6e-10
+number compressor/sun-2023/1 temperature_behind 3.7756236386e2 3.7756236389e2 9.7e-11
+number compressor/sun-2023/2 power 2.5021585066e6 2.5021585088e6 8.6e-10
+number compressor/sun-2023/2 temperature_behind 3.4935640300e2 3.4935640302e2 7.3e-11
+number turbine/sun-2023 power 2.6309066178e6 2.6309068973e6 1.1e-7
+number turbine/sun-2023 temperature_behind 4.8243169411e2 4.8243168490e2 1.9e-8
+verdict second holds: 40 numbers, at most 1.4e-6 apart where 1e-4, and 9.2e-6 K where 0.01
+ok
+test what_no_machine_does_is_refused ... ok
+test what_the_makers_powers_say_about_the_assumptions ... told hp for a million cubic feet a day: the maker's table 103.6 to 106.0, the machine as it stands among them. FORL 106.9 for that machine and 123.0 with the options' assumptions
+told with 5% lost in the dampers the maker's power for the same flow is +6.1 in 100, FORL's +19.5, and +6.5 if only the whole machine had them
+ok
+test what_the_refinerys_machines_need ... told air-blower 46.161 kg/s, 101 to 331 kPa in 1 steps, 7.906 MW, at most 188.2 °C, 7.936 MW to coolers, 0.0000 kg/s to a drum
+told rich-gas 20.177 kg/s, 340 to 1240 kPa in 2 steps, 2.931 MW, at most 79.0 °C, 3.269 MW to coolers, 0.0000 kg/s to a drum
+told reformer-recycle 6.746 kg/s, 821 to 1240 kPa in 1 steps, 0.921 MW, at most 69.2 °C, 0.944 MW to coolers, 0.0000 kg/s to a drum
+told net-gas-1 2.352 kg/s, 821 to 2612 kPa in 3 steps, 0.742 MW, at most 61.0 °C, 0.776 MW to coolers, 0.0000 kg/s to a drum
+told net-gas-2 2.189 kg/s, 2612 to 5681 kPa in 2 steps, 0.487 MW, at most 61.4 °C, 0.535 MW to coolers, 0.0000 kg/s to a drum
+told gas-oil-recycle 0.444 kg/s, 4535 to 5170 kPa in 1 steps, 0.107 MW, at most 59.4 °C, 0.107 MW to coolers, 0.0000 kg/s to a drum
+told gas-oil-hydrogen 0.080 kg/s, 2800 to 5170 kPa in 2 steps, 0.076 MW, at most 70.5 °C, 0.076 MW to coolers, 0.0000 kg/s to a drum
+told naphtha-hydrogen 0.434 kg/s, 2800 to 3266 kPa in 1 steps, 0.100 MW, at most 53.9 °C, 0.100 MW to coolers, 0.0000 kg/s to a drum
+told all machines 13.269 MW, without losses 9.612, and 5.806 MW to coolers. The steam's turbine gives 28.393, so 15.124 are left
+told the blower's air is 188.2 °C hot, and FORL's cracker takes it at 191 °C, as another plant prints
+told the turbo machines need 11.864 MW with 0.74 and 9.847 with NASA's best 0.868
+told for a tonne of crude the machines need 20.8 kWh, and all of Taranto's refinery took 63.0 from its wires in 2005. For a tonne of the cracker's feed blower and rich gas need 49.1, and Taranto's cracker took 25.1
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 42.99s
+

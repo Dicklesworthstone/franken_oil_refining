@@ -1,0 +1,58 @@
+# When each line of the covered texts was opened, and which of its numbers. The figures stand in tests/fixtures/plant/figures.tsv.
+# sha256 of the programs' whole log 8e19845f61b468bd5732d64cc31c860cac7354823f348508bbc0a7a337d7aa6a
+2026-12-25 22:54:53 UTC	lines 2913 numbers @1,2,3,4,5,6,7,8,12,13,14
+2026-12-25 22:54:53 UTC	lines 2915 numbers @1,2,3,4,5,9,10,11
+2026-12-25 22:54:53 UTC	lines 3139 numbers @1,2,3,4,5,9,10
+2026-12-25 22:54:53 UTC	lines 3141 numbers @1,2,3,4,5,6,7,8,12,13
+2026-12-25 22:54:53 UTC	lines 3142 numbers @all
+2026-12-25 22:54:53 UTC	lines 3143 numbers @1,2,3,4,5,6,7,11,12
+2026-12-25 22:54:53 UTC	lines 3145 numbers @1,2,3,4,5,9,10
+2026-12-25 22:54:53 UTC	lines 3147 numbers @1,2,3,4,5,9,10
+2026-12-25 22:54:53 UTC	lines 3344-3348 numbers @1,2,3,4,5,9,10
+2026-12-25 22:54:53 UTC	lines 3524 numbers @1,2,3,4,5,9,10
+2026-12-25 22:54:53 UTC	lines 3526 numbers @1,2,3,4,5,9,10
+2026-12-25 22:54:53 UTC	lines 3733-3735 numbers @1,2,3,4,5,9,10,11
+2026-12-25 22:55:08 UTC	lines 4128 numbers @1,2,3,4,5,7,8,9
+2026-12-25 22:55:08 UTC	lines 4129 numbers @all
+2026-12-25 22:55:08 UTC	lines 4131 numbers @1,2,3,4,5,7,8,9
+2026-12-25 22:55:08 UTC	lines 4133 numbers @all
+2026-12-25 22:55:09 UTC	lines 4135 numbers @1,2,3,4,5,7,8,9
+2026-12-25 22:55:09 UTC	lines 4136 numbers @all
+2026-12-25 22:55:09 UTC	lines 4138 numbers @1,2,3,4,5,7,8,9
+2026-12-25 22:55:09 UTC	lines 4140 numbers @1,2,3,4,5,7,8,9
+2026-12-25 22:55:09 UTC	lines 4141 numbers @all
+2026-12-25 22:55:09 UTC	lines 4143 numbers @1,2,3,4,5,7,8,9
+2026-12-25 22:55:09 UTC	lines 2893 numbers @all
+2026-12-25 22:55:09 UTC	lines 3107 numbers @all
+2026-12-25 22:55:09 UTC	lines 3318 numbers @all
+2026-12-25 22:55:23 UTC	lines 4103 numbers @all
+2026-12-25 22:55:23 UTC	lines 6190 numbers @2
+2026-12-25 22:55:23 UTC	lines 86-88 numbers @all
+2026-12-25 22:55:24 UTC	lines 6503-6507 numbers @all
+2026-12-25 22:55:43 UTC	t76_netl, equipment lists, by netl76.py
+2026-12-25 22:56:17 UTC	lines 7991-7994 numbers @all
+2026-12-25 23:02:24 UTC	lines 2913 numbers @all
+2026-12-25 23:02:24 UTC	lines 2915 numbers @all
+2026-12-25 23:02:24 UTC	lines 3139 numbers @all
+2026-12-25 23:02:25 UTC	lines 3141 numbers @all
+2026-12-25 23:02:25 UTC	lines 3143 numbers @all
+2026-12-25 23:02:25 UTC	lines 3145 numbers @all
+2026-12-25 23:02:25 UTC	lines 3147 numbers @all
+2026-12-25 23:02:25 UTC	lines 3344-3348 numbers @all
+2026-12-25 23:02:25 UTC	lines 3524 numbers @all
+2026-12-25 23:02:25 UTC	lines 3526 numbers @all
+2026-12-25 23:02:25 UTC	lines 3733-3735 numbers @all
+2026-12-25 23:02:42 UTC	lines 4128 numbers @all
+2026-12-25 23:02:42 UTC	lines 4131 numbers @all
+2026-12-25 23:02:42 UTC	lines 4133 numbers @all
+2026-12-25 23:02:42 UTC	lines 4135 numbers @all
+2026-12-25 23:02:42 UTC	lines 4138 numbers @all
+2026-12-25 23:02:42 UTC	lines 4140 numbers @all
+2026-12-25 23:02:42 UTC	lines 4143 numbers @all
+2026-12-25 23:02:42 UTC	lines 231 numbers @all
+2026-12-25 23:02:42 UTC	lines 443-450 numbers @all
+2026-12-25 23:02:42 UTC	lines 610 numbers @all
+2026-12-25 23:02:42 UTC	lines 6226-6229 numbers @all
+2026-12-25 23:02:42 UTC	lines 6264-6267 numbers @all
+2026-12-25 23:03:00 UTC	t76_netl, rows of loads, by judge76.py
+2026-12-25 23:03:27 UTC	t76_netl, rows of loads, by judge76.py

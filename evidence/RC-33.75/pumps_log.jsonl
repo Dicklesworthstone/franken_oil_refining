@@ -1,0 +1,14 @@
+{"ts": "2026-12-26T02:21:40+00:00", "step": 1, "check": "test", "ok": true, "seconds": 46.2, "counted": "200 numbers compared, verdicts on beside_the_rival, best_efficiency, loads_as_printed, loads_mended, power_at_the_wires, second, seven_stages"}
+{"ts": "2026-12-26T02:21:46+00:00", "step": 2, "check": "second", "ok": true, "seconds": 5.9, "counted": "200 numbers, 0 are not as in the table"}
+{"ts": "2026-12-26T02:21:46+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 5.9, "counted": "pump/kasompe-1 best_efficiency forl 77.19317952860604 77.19325672177952"}
+{"ts": "2026-12-26T02:21:48+00:00", "step": 4, "check": "state", "ok": true, "seconds": 7.8, "counted": "pumps: 2088 balances, 5.9e-16"}
+{"ts": "2026-12-26T02:21:49+00:00", "step": 5, "check": "day", "ok": true, "seconds": 3.4, "counted": "at most 4.6e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 10; at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0; 24 hours, 3840 numbers: second calculation holds"}
+{"ts": "2026-12-26T02:21:49+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 8.1, "counted": "pumps: refused by ['pumps']"}
+{"ts": "2026-12-26T02:21:49+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 1.0, "counted": "1 hours, 160 numbers: second calculation fails in 1 numbers"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "best_efficiency", "words": "fails: 6.57 points over 17 pumps where 5"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "beside_the_rival", "words": "holds: 6.57 points, the rival 7.54"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "power_at_the_wires", "words": "fails: 37.91 in 100 over 6 groups where 15, the rival 30.07"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "loads_as_printed", "words": "fails: 593.4 in 100 over 76 loads where 10, the rival 679.4"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "loads_mended", "words": "fails: 18.43 in 100 where 10, the rival 13.36"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "seven_stages", "words": "holds: 60.32 in 100, there 63.5, 3.18 points where 5"}
+{"ts": "2026-12-26T02:21:49+00:00", "verdict": "second", "words": "holds: 200 numbers, at most 4.6e-12 apart where 1e-4"}

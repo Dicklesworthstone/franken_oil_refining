@@ -1,0 +1,12 @@
+{"ts": "2026-12-26T02:22:32+00:00", "step": 1, "check": "test", "ok": true, "seconds": 42.4, "counted": "40 numbers compared, verdicts on rival, second, suction, table, turbine"}
+{"ts": "2026-12-26T02:22:41+00:00", "step": 2, "check": "second", "ok": true, "seconds": 9.6, "counted": "42 numbers, 0 are not as in the table"}
+{"ts": "2026-12-26T02:22:42+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 9.9, "counted": "compressor/ogj-midwest power 2191861.065428652 2191863.257291065"}
+{"ts": "2026-12-26T02:22:42+00:00", "step": 4, "check": "state", "ok": true, "seconds": 7.3, "counted": "machines: 1728 balances, 1.1e-15"}
+{"ts": "2026-12-26T02:23:15+00:00", "step": 5, "check": "day", "ok": true, "seconds": 35.8, "counted": "at most 2.2e-08 of a number (allowed 0.0001), at MACHINES/air-blower.1 power in hour 10; at most 3.6e-06 K (allowed 0.01), at MACHINES/air-blower.1 temperature_behind in hour 10; 24 hours, 1920 numbers: second calculation holds"}
+{"ts": "2026-12-26T02:23:15+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 7.5, "counted": "machines: refused by ['machines']"}
+{"ts": "2026-12-26T02:23:15+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 4.0, "counted": "1 hours, 80 numbers: second calculation fails in 1 numbers"}
+{"ts": "2026-12-26T02:23:15+00:00", "verdict": "turbine", "words": "fails: +62.9 and +66.1 in 100 where 10"}
+{"ts": "2026-12-26T02:23:15+00:00", "verdict": "table", "words": "fails: 15.95 in 100 over 11 powers where 10"}
+{"ts": "2026-12-26T02:23:15+00:00", "verdict": "rival", "words": "holds: 15.95 in 100, 42.04 with the efficiency of a turbo machine"}
+{"ts": "2026-12-26T02:23:15+00:00", "verdict": "suction", "words": "fails: 13.97 in 100 where 10, and the power rises with the pressure in both"}
+{"ts": "2026-12-26T02:23:15+00:00", "verdict": "second", "words": "holds: 40 numbers, at most 1.4e-6 apart where 1e-4, and 9.2e-6 K where 0.01"}
