@@ -3315,7 +3315,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **What it is worth to look.** A forecast was stamped before a hundred sealed months were played, and its three lines held: a planner that learns the catalyst from the lab earns 4.38 million made-up
   dollars a month more than one that believes the book, and 0.16 less than one that is told. But a plain rule does as well as the planner that learns: 9 K hotter after a bad diesel, 3 K
   colder after one with much less sulfur than allowed, and no move after a refusal that left a good one (+0.001 million a month between them, 95% interval -0.005 to +0.007). That rule was
-  made after the first hundred, with the nine catalysts known (`evidence/RC-37`).
+  made after the first hundred, with the nine catalysts known (`evidence/RC-37`). An independent reader then searched for the best rule of this kind. It goes 8 K up and 4 K down, and
+  over the same hundred months it earns 15,000 dollars a month more than the planner that learns [7,000, 23,000].
 - A player over two pipes gets a commitment before the month and the secret after it, and can check that both belong together.
 
 ---

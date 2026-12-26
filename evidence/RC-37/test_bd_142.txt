@@ -1,0 +1,15 @@
+# command: cargo test -p forl-truth --test bd_142
+# revision: 78b32e37e2c1259c72585ca67c3fb79eca746acf; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling forl-truth v0.0.0 (./crates/forl-truth)
+    Finished `test` profile [optimized] target(s) in 4.77s
+     Running tests/bd_142.rs ($CARGO_TARGET_DIR/debug/build/forl-truth/a516574b27e6aec8/out/bd_142-a516574b27e6aec8)
+
+running 4 tests
+test a_number_has_one_spelling_or_is_refused ... ok
+test a_refused_reader_never_runs ... ok
+test bytes_come_back_and_nothing_else_is_read ... ok
+test the_commitment_is_that_of_this_world_with_these_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -1,0 +1,6 @@
+{"lane": "synthetic", "gate_eligible": false}
+commit 7cde8743b5ef9511a7e6f69c9007abeb6f21cffa
+refinery_month sealed 100 30 4001
+begins 2026-12-26T16:15:52Z
+ends 2026-12-26T16:43:15Z
+f41040750da3c16d7629d33af5939eb8e79a5d031a0355fdea04a71608dc1ebf  months.jsonl

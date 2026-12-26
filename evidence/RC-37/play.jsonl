@@ -1,0 +1,102 @@
+{"commitment": "3102f1f1e890114c154123d1c533040fba9af74b642bafd20947fb804cfe059b"}
+{"usual_hour_tons": {"crude": 637.5, "lpg": 59.29, "gasoline": 148.53, "kerosene": 47.14, "diesel": 109.57, "coker-naphtha": 29.0, "heavy-oil": 151.37, "coke": 54.11}, "room_tons": {"crude": 168300.0, "lpg": 7114.61, "gasoline": 17824.15, "kerosene": 5656.81, "diesel": 13148.2, "coker-naphtha": 3480.35, "heavy-oil": 18164.73, "coke": 6493.27}, "jetty_tons_a_day": {"lpg": 3557.0, "gasoline": 8912.0, "kerosene": 2828.0, "diesel": 6574.0, "coker-naphtha": 1740.0, "heavy-oil": 9082.0, "coke": 3246.0}, "ship_tons": 76500.0}
+{"day": 0, "tank_tons": {"crude": 76500.0, "lpg": 2845.84, "gasoline": 7129.66, "kerosene": 2262.72, "diesel": 5259.28, "coker-naphtha": 1392.14, "heavy-oil": 7265.89, "coke": 2597.31}, "usd_a_ton": {"crude": 486.72, "lpg": 441.0, "gasoline": 706.3, "kerosene": 727.42, "diesel": 707.87, "coker-naphtha": 531.44, "heavy-oil": 423.98, "coke": 91.44}, "hours_run": 0, "set": "1000/1000/1000-7", "diesel_sulfur_ppm": null, "refused": []}
+{"setting": "1000/1000/1000", "tons_an_hour": {"lpg": 59.288, "gasoline": 148.535, "kerosene": 47.14, "diesel": 109.568, "coker-naphtha": 29.003, "heavy-oil": 151.373, "coke": 54.111}, "diesel_sulfur_ppm": 1861, "power_left_mw": 9.891}
+{"setting": "1000/1000/1000-7", "tons_an_hour": {"lpg": 59.288, "gasoline": 148.535, "kerosene": 47.14, "diesel": 0.0, "coker-naphtha": 29.003, "heavy-oil": 260.984, "coke": 54.111}, "diesel_sulfur_ppm": 2318, "power_left_mw": 9.875}
+{"sells": {"lpg": 2845}}
+{"sells": {"gasoline": 7129}}
+{"sells": {"kerosene": 2262}}
+{"sells": {"diesel": 5259}}
+{"sells": {"coker-naphtha": 1392}}
+{"sells": {"heavy-oil": 7265}}
+{"sells": {"coke": 2597}}
+{"day": 1, "tank_tons": {"crude": 61200.0, "lpg": 1423.77, "gasoline": 3565.49, "kerosene": 1132.09, "diesel": 0.28, "coker-naphtha": 696.21, "heavy-oil": 6265.79, "coke": 1298.96}, "usd_a_ton": {"crude": 472.8, "lpg": 444.6, "gasoline": 708.4, "kerosene": 724.46, "diesel": 700.06, "coker-naphtha": 521.56, "heavy-oil": 420.54, "coke": 91.44}, "hours_run": 24, "set": "1000/1000/1000-7", "diesel_sulfur_ppm": 2888, "refused": []}
+{"runs": "1000/1000/1000+7"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1132}}
+{"sells": {"diesel": 0}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 6265}}
+{"sells": {"coke": 1298}}
+{"day": 2, "tank_tons": {"crude": 45900.0, "lpg": 1423.69, "gasoline": 3565.32, "kerosene": 1131.45, "diesel": 2630.11, "coker-naphtha": 696.28, "heavy-oil": 3633.74, "coke": 1299.61}, "usd_a_ton": {"crude": 462.24, "lpg": 439.2, "gasoline": 718.9, "kerosene": 708.92, "diesel": 717.81, "coker-naphtha": 530.92, "heavy-oil": 428.71, "coke": 91.98}, "hours_run": 24, "set": "1000/1000/1000+7", "diesel_sulfur_ppm": 1945, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1131}}
+{"sells": {"diesel": 2630}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1299}}
+{"day": 3, "tank_tons": {"crude": 30600.0, "lpg": 1423.61, "gasoline": 3565.15, "kerosene": 1131.81, "diesel": 2629.8, "coker-naphtha": 696.35, "heavy-oil": 3633.68, "coke": 1299.27}, "usd_a_ton": {"crude": 479.04, "lpg": 442.8, "gasoline": 727.3, "kerosene": 727.42, "diesel": 733.43, "coker-naphtha": 545.48, "heavy-oil": 436.02, "coke": 91.53}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1131}}
+{"sells": {"diesel": 2629}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1299}}
+{"day": 4, "tank_tons": {"crude": 15300.0, "lpg": 1423.54, "gasoline": 3564.97, "kerosene": 1132.18, "diesel": 2630.49, "coker-naphtha": 696.42, "heavy-oil": 3633.63, "coke": 1298.92}, "usd_a_ton": {"crude": 479.52, "lpg": 458.1, "gasoline": 732.9, "kerosene": 739.26, "diesel": 742.66, "coker-naphtha": 550.68, "heavy-oil": 436.45, "coke": 90.18}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3564}}
+{"sells": {"kerosene": 1132}}
+{"sells": {"diesel": 2630}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1298}}
+{"day": 5, "tank_tons": {"crude": 76500.0, "lpg": 1423.46, "gasoline": 3565.8, "kerosene": 1131.54, "diesel": 2630.18, "coker-naphtha": 696.49, "heavy-oil": 3633.57, "coke": 1299.57}, "usd_a_ton": {"crude": 468.0, "lpg": 457.65, "gasoline": 733.6, "kerosene": 734.08, "diesel": 729.17, "coker-naphtha": 561.6, "heavy-oil": 436.45, "coke": 91.71}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1131}}
+{"sells": {"diesel": 2630}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1299}}
+{"day": 6, "tank_tons": {"crude": 61200.0, "lpg": 1423.38, "gasoline": 3565.63, "kerosene": 1131.9, "diesel": 2629.87, "coker-naphtha": 696.55, "heavy-oil": 3633.52, "coke": 1299.22}, "usd_a_ton": {"crude": 468.48, "lpg": 457.2, "gasoline": 726.6, "kerosene": 720.76, "diesel": 723.49, "coker-naphtha": 562.12, "heavy-oil": 426.99, "coke": 90.18}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1131}}
+{"sells": {"diesel": 2629}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1299}}
+{"day": 7, "tank_tons": {"crude": 45900.0, "lpg": 1423.3, "gasoline": 3565.46, "kerosene": 1132.27, "diesel": 2630.57, "coker-naphtha": 696.62, "heavy-oil": 3633.46, "coke": 1298.88}, "usd_a_ton": {"crude": 452.64, "lpg": 449.1, "gasoline": 712.6, "kerosene": 713.36, "diesel": 697.93, "coker-naphtha": 549.64, "heavy-oil": 423.55, "coke": 87.57}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1132}}
+{"sells": {"diesel": 2630}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1298}}
+{"day": 8, "tank_tons": {"crude": 30600.0, "lpg": 1423.23, "gasoline": 3565.29, "kerosene": 1131.63, "diesel": 2630.26, "coker-naphtha": 696.69, "heavy-oil": 3633.41, "coke": 1299.53}, "usd_a_ton": {"crude": 460.8, "lpg": 437.4, "gasoline": 714.7, "kerosene": 706.7, "diesel": 685.15, "coker-naphtha": 547.04, "heavy-oil": 420.11, "coke": 88.92}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1131}}
+{"sells": {"diesel": 2630}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1299}}
+{"day": 9, "tank_tons": {"crude": 15300.0, "lpg": 1423.15, "gasoline": 3565.12, "kerosene": 1131.99, "diesel": 2629.95, "coker-naphtha": 696.76, "heavy-oil": 3633.35, "coke": 1299.18}, "usd_a_ton": {"crude": 455.52, "lpg": 424.8, "gasoline": 698.6, "kerosene": 704.48, "diesel": 694.38, "coker-naphtha": 552.24, "heavy-oil": 418.82, "coke": 88.83}, "hours_run": 24, "set": "1000/1000/1000+8", "diesel_sulfur_ppm": 1884, "refused": []}
+{"runs": "1000/1000/1000+8"}
+{"sells": {"lpg": 1423}}
+{"sells": {"gasoline": 3565}}
+{"sells": {"kerosene": 1131}}
+{"sells": {"diesel": 2629}}
+{"sells": {"coker-naphtha": 696}}
+{"sells": {"heavy-oil": 3633}}
+{"sells": {"coke": 1299}}
+{"month": 1, "secret": "8425254787062252517", "catalyst": 0.7896, "commitment": "3102f1f1e890114c154123d1c533040fba9af74b642bafd20947fb804cfe059b"}
+{"month": 1, "manager": "you", "earned_usd": 6981026, "most_usd": 9741450, "sales_usd": 86448463, "crude_usd": 71530559, "stocks_usd": -7878787, "wear_usd": 58089, "hours": 240, "changes": 2, "least_power_left_mw": 9.826, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "d3a519ccd7bcdee7dc299c2e59e0c5c61b38368a285b66f3c8662fdcb9160622"}
+{"month": 1, "manager": "usual", "earned_usd": 283239, "most_usd": 9741450, "sales_usd": 80418054, "crude_usd": 71530559, "stocks_usd": -8616253, "wear_usd": -11997, "hours": 240, "changes": 0, "least_power_left_mw": 9.826, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "280316ebd9e1a5ed93500ad8f223d3b2a05b647a1e9e2f7cce42247c0223ac66"}
+{"month": 1, "manager": "plans ahead", "earned_usd": 1697399, "most_usd": 9741450, "sales_usd": 58232289, "crude_usd": 71530559, "stocks_usd": 14995670, "wear_usd": 0, "hours": 194, "changes": 0, "least_power_left_mw": 9.959, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "5a7561b35940403706b628039988cea5c953968158dc4c75145a577d2af660fb"}
+{"month": 1, "manager": "feels its way", "earned_usd": 8179114, "most_usd": 9741450, "sales_usd": 68201470, "crude_usd": 71530559, "stocks_usd": 11586496, "wear_usd": 78293, "hours": 240, "changes": 1, "least_power_left_mw": 9.959, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "cb08dbad917a19009961cde6c4df1704b2e0e18e1c21d8edee82131b5e8e665f"}
+{"month": 1, "manager": "learns the catalyst", "earned_usd": 8195413, "most_usd": 9741450, "sales_usd": 68201878, "crude_usd": 71530559, "stocks_usd": 11586892, "wear_usd": 62797, "hours": 240, "changes": 2, "least_power_left_mw": 9.959, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "b67ea951537491c4364517428e777f8a30af57e914a20b0c1e02d2e5de1fce7f"}
+{"month": 1, "manager": "is told the catalyst", "earned_usd": 8966906, "most_usd": 9741450, "sales_usd": 68978196, "crude_usd": 71530559, "stocks_usd": 11586892, "wear_usd": 67622, "hours": 240, "changes": 0, "least_power_left_mw": 9.966, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "5f06a67d0c053c4adb2fdd83a87688b9a655045c767eb748e69b76fb293635bc"}
+{"month": 1, "manager": "cheats and knows all", "earned_usd": 9628704, "most_usd": 9741450, "sales_usd": 69647591, "crude_usd": 71530559, "stocks_usd": 11579294, "wear_usd": 67622, "hours": 240, "changes": 0, "least_power_left_mw": 9.966, "missing_nmol": 0, "missing_j": 0, "refused": 0, "unplanned": 0, "world": "c44fbfe958a617077ea9813328314dfe4abe38d480207e664e1893e1ef9d17bc"}
+{"lane": "synthetic", "gate_eligible": false}

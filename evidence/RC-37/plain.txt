@@ -1,0 +1,6 @@
+A hundred months of 30 days without a hidden catalyst (2001 to 2100), six managers: commit 78b32e37e2c1259c72585ca67c3fb79eca746acf beside evidence/RC-35/months.jsonl.
+rows compared: 600; fields of money, hours, changes, refusals and missing atoms that differ, the ceiling aside: 0
+the ceiling (most_usd): one dollar higher in 594 rows and the same in 6, because it is rounded up to a whole dollar now and was rounded down
+fields that RC-35 did not have, 0 in every row: unplanned, wear_usd
+fields that differ, with the number of rows: least_power_left_mw 600, most_usd 594, world 600
+mean earned, USD a month: idle 1822945; usual 17139163; follows the prices 18670868; waits for a price 19433595; plans ahead 20184696; cheats and knows all 22671332
