@@ -780,7 +780,7 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 .warm .stop { padding: 7px 0; margin-block: 4px; border-block: 1px dashed var(--line-2); font-size: .82rem; color: var(--muted); } .warm.alone .board { opacity: .62; }
 
 /* ---------- The refinery's own power ---------- */
-.power .k-air { --k: #7a5cc4; } .power .k-gas { --k: var(--p-gas); } .power .k-hydro { --k: var(--hydro); }
+.power .k-air { --k: #7a5cc4; } .power .k-gas { --k: var(--p-gas); } .power .k-hydro { --k: var(--hydro); } .power .k-lift { --k: var(--p-kerosene); }
 .power .plot .layer { fill: var(--k); opacity: .62; stroke: #0a0811; stroke-width: 1.4; } .power .plot .layer.on { opacity: 1; }
 .power .plot .spare { fill: rgb(223 230 255 / .1); } .power .plot .real { stroke: #dfe6ff; stroke-width: 3; } .power .plot .picked { fill: rgb(255 255 255 / .16); pointer-events: none; }
 .power .sums { margin-top: 18px; } .power .board button { grid-template-columns: 11.4rem minmax(0, 1fr) 4.4rem; }

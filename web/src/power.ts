@@ -1,5 +1,5 @@
 /**
- * What the steam turbine gives over the day and what the machines take that move the refinery's gas, from a state file that
+ * What the steam turbine gives over the day, and what the machines for the refinery's gas and the pumps for its liquids take, from a state file that
  * `crude_state` of `forl-flowsheet` writes. `bun run state FILE` puts it into `data/power.json`.
  */
 import type { State } from "./state";
@@ -22,10 +22,14 @@ export interface PowerHour {
   gas: number[];
   /** The refinery's own gas for its heaters and boilers [kg/s]. The boilers burn what the heaters leave, so it sets the steam. */
   fuel: number;
+  /** What each pump's motor takes [W], in the order of the pumps. */
+  lifts: number[];
 }
 export interface Power {
   about: string;
   movers: Mover[];
+  /** The pumps, as the file names them. */
+  pumps: string[];
   hours: PowerHour[];
 }
 
@@ -35,7 +39,7 @@ const PISTONS = 0.88;
 export function power({ head, rows }: State): Power {
   const times = [...new Set(rows.map((r) => r.time))];
   const table = new Map<string, number>();
-  for (const r of rows) if (/^(MACHINES|TURBINE|FUELGAS\.0$)/.test(r.object) && r.value !== undefined) table.set(`${r.time} ${r.object} ${r.quantity} ${r.unit}`, r.value);
+  for (const r of rows) if (/^(MACHINES|PUMPS|TURBINE|FUELGAS\.0$)/.test(r.object) && r.value !== undefined) table.set(`${r.time} ${r.object} ${r.quantity} ${r.unit}`, r.value);
   const get = (time: number, object: string, quantity: string, unit: string) => {
     const value = table.get(`${time} ${object} ${quantity} ${unit}`);
     if (value === undefined) throw Error(`${object} has no ${quantity} in ${unit} at ${time} s`);
@@ -56,12 +60,17 @@ export function power({ head, rows }: State): Power {
     if (times.some((t) => String(pascal(t)) !== String(pascal(times[0]!)))) throw Error(`${name} has other pressures at another hour`);
     return { id: name.replace("MACHINES/", ""), moves: pushes.filter(([m]) => m === name).map(([, s]) => s), pistons: kept.every((k) => Math.abs(k - PISTONS) < 1e-6), steps: steps.length, pascal: pascal(times[0]!) };
   });
+  const pumps = [...new Set(head.get("lifts")!.map(([pump]) => pump!))];
+  // Water has pumps too, and no stream that they lift.
+  for (const r of rows) if (r.object.startsWith("PUMPS/") && r.quantity === "power" && !pumps.includes(r.object)) pumps.push(r.object);
   const hours = times.map((time): PowerHour => {
     const takes = names.map((name) => stepsOf(name).reduce((n, s) => n + get(time, s, "power", "W"), 0));
     const [all, turbine] = [takes.reduce((n, w) => n + w, 0), get(time, "TURBINE", "power", "W")];
     // The file adds the machines up itself, and says what the turbine has left beyond them.
     if (Math.abs(all - get(time, "MACHINES", "power", "W")) > 1 || Math.abs(turbine - all - get(time, "TURBINE", "power_left", "W")) > 1) throw Error(`The powers at ${time} s don't add up`);
-    return { turbine: Math.round(turbine), takes: takes.map(Math.round), gas: names.map((name) => Number(get(time, `${name}.1`, "mass_flow", "kg/s").toFixed(4))), fuel: Number(get(time, "FUELGAS.0", "mass_flow", "kg/s").toFixed(4)) };
+    const lifts = pumps.map((name) => get(time, name, "power", "W"));
+    if (Math.abs(lifts.reduce((n, w) => n + w, 0) - get(time, "PUMPS", "power", "W")) > 1) throw Error(`The pumps at ${time} s don't add up`);
+    return { turbine: Math.round(turbine), takes: takes.map(Math.round), gas: names.map((name) => Number(get(time, `${name}.1`, "mass_flow", "kg/s").toFixed(4))), fuel: Number(get(time, "FUELGAS.0", "mass_flow", "kg/s").toFixed(4)), lifts: lifts.map(Math.round) };
   });
-  return { about: "Written by `bun run state` from FORL's plant state: the day of the refinery from crude, hour by hour.", movers, hours };
+  return { about: "Written by `bun run state` from FORL's plant state: the day of the refinery from crude, hour by hour.", movers, pumps: pumps.map((name) => name.replace("PUMPS/", "")), hours };
 }

@@ -550,7 +550,7 @@ other.
 ### What the refinery's steam moves
 
 The chart after it goes through a day: what the steam turbine gives in each of 24 hours, and in layers under it what eight machines
-take to move the refinery's gas. `bun run state FILE` cuts `data/power.json` from the same file as the sheet, and
+take to move the refinery's gas and what its pumps take to lift the liquids. `bun run state FILE` cuts `data/power.json` from the same file as the sheet, and
 `src/power.test.ts` holds it to the turbine in 3D, hour for hour.
 
 - **It is "Machines that move gas" of `docs/twin.md`, at level 1.** The least work comes from FrankenSim's data of the real gas.
@@ -560,11 +560,19 @@ take to move the refinery's gas. `bun run state FILE` cuts `data/power.json` fro
   [patent](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10724793) calls widely available. Nothing is fitted.
 - **Its test failed.** For two hydrogen compressors in the American Midwest FORL asks for 16 in 100 more power than their maker
   calculated, and 10 were allowed. The page says so under "How it's worked out".
+- **The pumps are "Pumps and their motors" of `docs/twin.md`, at level 1.** They and their motors are as good as two laws of the European
+  Union ask of new ones, for [pumps](https://faolex.fao.org/docs/pdf/eur113548.pdf) and for
+  [motors](https://www.legislation.gov.uk/eur/2019/1781/annex/I/adopted). Nothing is fitted.
+- **Their tests failed too.** For 17 pumps of waterworks in Zambia FORL misses the best efficiency by 6.6 points, and 5 were allowed. Where
+  meters showed what pumps draw, it asks for 38 in 100 too little, and 15 were allowed. For 15 pumps of a crude and vacuum unit that
+  SnamProgetti designed for Taranto it misses each power by 31 in 100 and their sum by 17, and 15 and 10 were allowed. The page says the last.
+- **By how much eight of them raise the pressure is copied** from that design: the pumps for the reflux and for what is pumped around in both
+  towers, for the naphtha from the crude tower's head and for the kerosene.
 - **The turbine** has its own part above, with the four real machines that its law was held against.
 - **The hours follow each other by FORL's choice.** In each one the cracker runs another dated run of a working plant. The runs with
   little gas stand in the evening, and with less gas the boilers raise less steam: the six hours with the least gas to burn are
   the six with the least power.
-- **Power left over** is a sum and no sale. FORL's pumps, fans, lights and the generator's losses are not taken off.
+- **Power left over** is a sum and no sale. Fans, lights and the generator's losses are not taken off.
 - **The two hydrotreaters' hydrogen** comes to its machines with 28 bar, which FORL assumes.
 
 ## 6. What is simplified
