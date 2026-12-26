@@ -1,0 +1,45 @@
+# command: cargo test -p forl-world --test refinery_month
+# revision: 461546c23bae975210b51755b1315d286a282ae5; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+   Compiling forl-types v0.0.0 (./crates/forl-types)
+   Compiling forl-qty v0.0.0 (./crates/forl-qty)
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-clock v0.0.0 (./crates/forl-clock)
+   Compiling forl-claim v0.0.0 (./crates/forl-claim)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-gym-contract v0.0.0 (./crates/forl-gym-contract)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-observe v0.0.0 (./crates/forl-observe)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+   Compiling forl-world v0.0.0 (./crates/forl-world)
+    Finished `test` profile [optimized] target(s) in 41.83s
+     Running tests/refinery_month.rs ($CARGO_TARGET_DIR/debug/build/forl-world/998abcb802530555/out/refinery_month-998abcb802530555)
+
+running 16 tests
+test hours_are_counted_the_same_however_an_interval_is_cut ... ok
+test the_same_seed_brings_the_same_ships_and_prices ... ok
+test less_diesel_makes_more_heavy_oil_and_too_little_or_too_much_is_refused ... ok
+test the_planner_learns_how_prices_drift_back ... ok
+test the_whole_refinery_is_one_unit_for_as_many_hours_as_its_crude_makes ... ok
+test a_player_from_outside_asks_first_and_hears_the_refusal ... ok
+test a_manager_is_told_why_the_refinery_or_the_jetty_refuses ... ok
+test full_tanks_and_empty_ones_stop_the_refinery ... ok
+test a_month_that_is_restored_halfway_ends_the_same ... ok
+test a_month_closes_to_the_last_atom_and_joule_and_plays_the_same_twice ... ok
+test a_stop_for_want_of_work_leaves_the_books_right ... ok
+test a_play_that_cannot_be_is_no_point_of_the_problem ... ok
+test every_play_is_a_point_under_the_ceiling ... ok
+test players_with_dice_find_no_play_without_a_place_under_the_ceiling has been running for over 60 seconds
+test the_help_shows_commands_that_work has been running for over 60 seconds
+test the_usual_hour_is_the_example_s_own has been running for over 60 seconds
+test players_with_dice_find_no_play_without_a_place_under_the_ceiling ... ok
+test the_help_shows_commands_that_work ... ok
+test the_usual_hour_is_the_example_s_own ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 68.37s
+

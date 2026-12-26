@@ -1,0 +1,6 @@
+plans: 8113379 dollars in 240 hours, 4 changes, world 189813fd755ba935
+the same commands: 8113379 dollars in 240 hours, 4 changes, world 189813fd755ba935
+hangs up: 7179611 dollars in 205 hours, 2 changes, world d42a79358a68b9b8
+the simple managers: {"idle": 3145746, "usual": 7772743, "follows the prices": 8237032, "waits for a price": 8833511, "plans ahead": 9034115, "cheats and knows all": 9695915}
+refused: HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184
+problems: none

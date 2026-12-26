@@ -1,0 +1,24 @@
+{"setting":"1000/1000/1000","tons_an_hour":{"lpg":59.288,"gasoline":148.535,"kerosene":47.140,"diesel":109.568,"coker-naphtha":29.003,"heavy-oil":151.373,"coke":54.111},"power_left_mw":12.326}
+{"setting":"800/1000/1000","tons_an_hour":{"lpg":59.564,"gasoline":148.663,"kerosene":37.712,"diesel":109.645,"coker-naphtha":30.805,"heavy-oil":157.593,"coke":54.940},"power_left_mw":11.451}
+{"setting":"850/1000/1000","tons_an_hour":{"lpg":59.495,"gasoline":148.631,"kerosene":40.069,"diesel":109.627,"coker-naphtha":30.353,"heavy-oil":156.033,"coke":54.738},"power_left_mw":11.687}
+{"setting":"900/1000/1000","tons_an_hour":{"lpg":59.427,"gasoline":148.599,"kerosene":42.426,"diesel":109.608,"coker-naphtha":29.902,"heavy-oil":154.475,"coke":54.534},"power_left_mw":11.914}
+{"setting":"1100/1000/1000","tons_an_hour":{"lpg":59.147,"gasoline":148.469,"kerosene":51.854,"diesel":109.527,"coker-naphtha":28.115,"heavy-oil":148.313,"coke":53.640},"power_left_mw":12.360}
+{"setting":"1120/1000/1000","refused":"HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184"}
+{"setting":"1000/850/1000","refused":"HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184"}
+{"setting":"1000/900/1000","tons_an_hour":{"lpg":59.472,"gasoline":148.628,"kerosene":47.140,"diesel":103.309,"coker-naphtha":30.204,"heavy-oil":155.521,"coke":54.671},"power_left_mw":11.948}
+{"setting":"1000/920/1000","tons_an_hour":{"lpg":59.435,"gasoline":148.609,"kerosene":47.140,"diesel":104.561,"coker-naphtha":29.964,"heavy-oil":154.689,"coke":54.562},"power_left_mw":12.030}
+{"setting":"1000/1030/1000","tons_an_hour":{"lpg":59.232,"gasoline":148.506,"kerosene":47.140,"diesel":111.446,"coker-naphtha":28.645,"heavy-oil":150.139,"coke":53.930},"power_left_mw":12.335}
+{"setting":"1000/1060/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1000/800","tons_an_hour":{"lpg":59.406,"gasoline":148.593,"kerosene":47.140,"diesel":105.573,"coker-naphtha":29.769,"heavy-oil":154.018,"coke":54.473},"power_left_mw":12.121}
+{"setting":"1000/1000/850","tons_an_hour":{"lpg":59.377,"gasoline":148.579,"kerosene":47.140,"diesel":106.572,"coker-naphtha":29.577,"heavy-oil":153.355,"coke":54.384},"power_left_mw":12.175}
+{"setting":"1000/1000/900","tons_an_hour":{"lpg":59.347,"gasoline":148.564,"kerosene":47.140,"diesel":107.571,"coker-naphtha":29.386,"heavy-oil":152.693,"coke":54.295},"power_left_mw":12.227}
+{"setting":"1000/1000/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1150/960/1000","tons_an_hour":{"lpg":59.151,"gasoline":148.474,"kerosene":54.211,"diesel":107.004,"coker-naphtha":28.145,"heavy-oil":148.417,"coke":53.658},"power_left_mw":12.366}
+{"setting":"1150/980/1000","refused":"HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184"}
+{"setting":"1200/930/1050","tons_an_hour":{"lpg":59.105,"gasoline":148.454,"kerosene":56.568,"diesel":106.104,"coker-naphtha":27.872,"heavy-oil":147.477,"coke":53.493},"power_left_mw":12.379}
+{"setting":"1200/940/1000","tons_an_hour":{"lpg":59.117,"gasoline":148.459,"kerosene":56.568,"diesel":105.731,"coker-naphtha":27.941,"heavy-oil":147.715,"coke":53.536},"power_left_mw":12.378}
+{"setting":"1200/950/1000","tons_an_hour":{"lpg":59.097,"gasoline":148.450,"kerosene":56.568,"diesel":106.357,"coker-naphtha":27.825,"heavy-oil":147.316,"coke":53.463},"power_left_mw":12.380}
+{"setting":"1200/960/1000","refused":"HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) falls below 156, and its model holds from 156 to 184"}
+{"setting":"1100/1060/800","tons_an_hour":{"lpg":59.154,"gasoline":148.472,"kerosene":51.854,"diesel":109.287,"coker-naphtha":28.160,"heavy-oil":148.468,"coke":53.666},"power_left_mw":12.360}
+{"setting":"800/1030/1000","tons_an_hour":{"lpg":59.509,"gasoline":148.635,"kerosene":37.712,"diesel":111.524,"coker-naphtha":30.443,"heavy-oil":156.343,"coke":54.778},"power_left_mw":11.580}
+lane=synthetic gate_eligible=false

@@ -1,0 +1,12 @@
+commit f30b4a560c9703844935f84f950842f4d1a93a48, release build
+10:40:51 load average: 79.55, 99.61, 84.33
+34122 ms, code 0: refinery_month settings 1000/1000/1000
+37645 ms, code 0: refinery_month 0
+43625 ms, code 0: refinery_month 3
+34007 ms, code 0: refinery_month settings 1000/1000/1000
+38840 ms, code 0: refinery_month 0
+41461 ms, code 0: refinery_month 3
+39004 ms, code 0: refinery_month settings 1000/1000/1000
+45980 ms, code 0: refinery_month 0
+41834 ms, code 0: refinery_month 3
+10:46:47 load average: 96.23, 99.18, 88.80
