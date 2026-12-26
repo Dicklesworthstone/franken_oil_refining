@@ -52,6 +52,8 @@ export function read(text: string): State {
   const rows = lines.slice(top + 1).map((line): Row => {
     const [time, object, quantity, value, unit, level, source] = line.split("\t") as [string, string, string, string, string, string, string];
     if (source === undefined) throw Error(`A row without all its columns: ${line}`);
+    // NaN is neither above nor below any limit, so no later check would notice it.
+    if (![time, value].every((n) => n === "" || Number.isFinite(Number(n))) || time === "") throw Error(`A row with something else than a number: ${line}`);
     return { time: Number(time), object, quantity, value: value === "" ? undefined : Number(value), unit, level, source };
   });
   return { head, rows };

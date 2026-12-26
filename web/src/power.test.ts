@@ -6,9 +6,19 @@ import sheet from "../data/whole.json";
 import { exhibits } from "./exhibits";
 import fig, { named, taken } from "./figures/power";
 import type { Power } from "./power";
+import { read } from "./state";
 
 const p = moved as Power;
 const drawn = (at: number, pick: number) => fig.view({ at, pick }, p);
+
+describe("a state file", () => {
+  const file = (value: string) => ["# format\tforl.plant-state 1", "time_s\tobject\tquantity\tvalue\tunit\tlevel\tsource", `0\tMACHINES\tpower\t${value}\tW\t1\tmodel:x`].join("\n");
+  test("may leave a value out, and holds nothing but finite numbers", () => {
+    expect(read(file("5e6")).rows[0]!.value).toBe(5e6);
+    expect(read(file("")).rows[0]!.value).toBeUndefined();
+    for (const bad of ["NaN", "inf", "Infinity", "none"]) expect(() => read(file(bad))).toThrow("something else than a number");
+  });
+});
 
 describe("the refinery's own power", () => {
   test("the turbine gives in every hour what the turbine in 3D gives", () => {
