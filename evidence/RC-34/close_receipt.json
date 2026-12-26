@@ -1,0 +1,9 @@
+{
+ "all_blockers_closed": true,
+ "bead": "RC-34",
+ "blockers": [],
+ "head": "53164c7d6b76fbb93b86ead1f70f84f418ad1f1f",
+ "issue": "forl-program-11g.1.20.19",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-26T19:19:29.610565Z"
+}
