@@ -1,0 +1,42 @@
+# command: cargo test -p forl-flowsheet --test condenser_service
+# revision: 84aeb96280b10615907010ef807dc2319dab29be; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.25s
+     Running tests/condenser_service.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/eb639eb3c6e5fe76/out/condenser_service-eb639eb3c6e5fe76)
+
+running 7 tests
+test five_loads_of_the_polish_unit_as_the_documents_say ... verdict whole_condenser holds 14.61 15 in 100, mean +13.59
+verdict steam_pressure holds 0.163 0.2 kPa, mean -0.158
+verdict service_beats_laboratory holds 14.61 against 49.13 in 100
+verdict authors_formula fails 0.163 against 0.049 kPa
+number laboratory: coefficient 49.13 in 100, mean +48.72; pressure 0.393 kPa
+number metal_45: coefficient 10.90 in 100, mean +9.59; pressure 0.128 kPa
+number little_dirt: coefficient 9.72 in 100, mean +8.25; pressure 0.117 kPa
+number Gallatin 1 and 2: coefficient 26.29 in 100, mean +25.65; pressure 0.259 kPa
+number Gallatin 3 and 4: coefficient 17.74 in 100, mean +16.88; pressure 0.191 kPa
+number Shawnee: coefficient 10.01 in 100, mean +8.55; pressure 0.119 kPa
+number Kingston: coefficient 5.20 in 100, mean +1.57; pressure 0.070 kPa
+number outlet: 0.10 K, mean -0.09
+number -0.05 kPa on the gauge: +6.0 to +3.0 in 100 on the measured coefficient
+number +0.05 kPa on the gauge: -5.2 to -2.8 in 100 on the measured coefficient
+ok
+test forl_gives_the_stamped_forecast ... verdict books holds 7.6e-12 1e-9
+ok
+test more_steam_warmer_water_and_worse_tubes_need_hotter_steam ... ok
+test new_tubes_at_humboldt_bay_as_the_documents_say ... verdict distilled_water fails 11.40 10 in 100, mean +8.18, without D 11.10
+verdict sea_water fails 110.73 10 in 100, as printed
+verdict sea_water fails 27.70 10 in 100, mended
+number institute: FORL 9.78, the standard 12.18 in 100
+verdict two_rivals fails 78.71 against the handbook's 58.30 in 100, as printed
+verdict two_rivals holds 21.18 against the handbook's 23.52 in 100, mended
+number new tubes, in_service, distilled: 24.09 in 100, mean -23.38
+number new tubes, in_service, sea water, mended: 15.48 in 100, mean -12.16
+number new tubes, single, distilled: 23.29 in 100, mean +21.37
+number new tubes, single, sea water, mended: 41.66 in 100, mean +38.60
+number dirt on the old tubes: 14.0 to 84.7 e-5 m2 K/W, the middle 27.2
+ok
+test refusals_say_why ... ok
+test the_factor_in_service_is_the_mean_of_the_four_designs ... ok
+test the_steam_settles_where_the_water_takes_its_heat ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.77s
+

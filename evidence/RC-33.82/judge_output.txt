@@ -1,0 +1,43 @@
+1 coefficient: 11.62 in 100, allowed 15; the tests +5.71 and +15.41: HOLDS
+2 pressure: 0.2053 kPa, allowed 0.2; the tests -0.1012 and -0.2722: FAILS
+3 against two guesses: FORL 0.2053 kPa, the design's coefficient 0.1995, the informed guess 0.1360: FAILS
+level of the steam condenser: 2
+told forl: coefficient +5.71 and +15.41 in 100 (11.62), pressure -0.1012 and -0.2722 kPa (0.2053)
+told copy: coefficient +1.95 and +15.99 in 100 (11.39), pressure -0.0257 and -0.2810 kPa (0.1995)
+told informed: coefficient +3.23 and +10.10 in 100 (7.50), pressure -0.0523 and -0.1851 kPa (0.1360)
+told laboratory: coefficient +36.06 and +48.14 in 100 (42.53), pressure -0.5236 and -0.6394 kPa (0.5844)
+told metal_16: coefficient +2.61 and +12.17 in 100 (8.80), pressure -0.0395 and -0.2203 kPa (0.1583)
+told right_at_design: coefficient +2.36 and +11.79 in 100 (8.50), pressure -0.0343 and -0.2140 kPa (0.1533)
+told first: pressure, heat and coefficient lead to 55116 m2, +0.74 in 100 from the design's
+told second: pressure, heat and coefficient lead to 55050 m2, +0.62 in 100 from the design's
+told cleanliness 0.82 and 0.77 beside the design's 0.85
+told unit 8: the steam stands +6.89 K above FORL's on the mean, +4.69 to +9.39
+told unit 8, place  1: steam  47.46 °C, FORL  40.75, above the water  9.34 and  2.63 K, explained by   39.2e-5 m2 K/W
+told unit 8, place  2: steam  47.36 °C, FORL  42.16, above the water  8.21 and  3.01 K, explained by   27.5e-5 m2 K/W
+told unit 8, place  3: steam  46.93 °C, FORL  41.35, above the water  8.38 and  2.80 K, explained by   31.3e-5 m2 K/W
+told unit 8, place  4: steam  47.50 °C, FORL  40.78, above the water  9.29 and  2.57 K, explained by   39.8e-5 m2 K/W
+told unit 8, place  5: steam  47.41 °C, FORL  42.20, above the water  8.18 and  2.97 K, explained by   27.9e-5 m2 K/W
+told unit 8, place  6: steam  47.38 °C, FORL  42.69, above the water  7.76 and  3.07 K, explained by   24.4e-5 m2 K/W
+told unit 8, place  7: steam  47.57 °C, FORL  42.68, above the water  7.89 and  3.00 K, explained by   25.8e-5 m2 K/W
+told unit 8, place  8: steam  47.68 °C, FORL  41.46, above the water  9.15 and  2.93 K, explained by   33.7e-5 m2 K/W
+told unit 8, place  9: steam  47.74 °C, FORL  41.42, above the water  8.78 and  2.46 K, explained by   38.4e-5 m2 K/W
+told unit 8, place 10: steam  47.34 °C, FORL  41.32, above the water  8.83 and  2.81 K, explained by   33.5e-5 m2 K/W
+told unit 8, place 11: steam  47.53 °C, FORL  40.79, above the water  9.54 and  2.80 K, explained by   38.0e-5 m2 K/W
+told unit 8, place 12: steam  47.91 °C, FORL  41.34, above the water  8.70 and  2.13 K, explained by   43.9e-5 m2 K/W
+told unit 8, place 13: steam  47.55 °C, FORL  41.85, above the water  8.37 and  2.67 K, explained by   32.8e-5 m2 K/W
+told unit 8, place 14: steam  47.49 °C, FORL  40.55, above the water  9.66 and  2.72 K, explained by   39.8e-5 m2 K/W
+told unit 8, place 15: steam  47.22 °C, FORL  40.99, above the water  8.71 and  2.48 K, explained by   37.9e-5 m2 K/W
+told unit 8, place 16: steam  47.38 °C, FORL  40.43, above the water  9.56 and  2.61 K, explained by   40.9e-5 m2 K/W
+told unit 8, place 17: steam  47.34 °C, FORL  40.87, above the water  9.37 and  2.90 K, explained by   35.3e-5 m2 K/W
+told unit 8, place 18: steam  47.30 °C, FORL  39.72, above the water 10.32 and  2.74 K, explained by   43.5e-5 m2 K/W
+told unit 8, place 19: steam  47.22 °C, FORL  39.00, above the water 11.24 and  3.02 K, explained by   44.7e-5 m2 K/W
+told unit 8, place 20: steam  47.40 °C, FORL  40.71, above the water  8.95 and  2.26 K, explained by   43.2e-5 m2 K/W
+told unit 8, place 21: steam  47.27 °C, FORL  37.92, above the water 11.40 and  2.05 K, explained by   66.4e-5 m2 K/W
+told unit 8, place 22: steam  47.09 °C, FORL  39.99, above the water 10.27 and  3.17 K, explained by   37.0e-5 m2 K/W
+told unit 8, place 23: steam  47.05 °C, FORL  38.75, above the water 10.23 and  1.93 K, explained by   60.8e-5 m2 K/W
+told unit 8, place 24: steam  47.35 °C, FORL  38.77, above the water 11.23 and  2.65 K, explained by   50.9e-5 m2 K/W
+told unit 8, place 25: steam  47.41 °C, FORL  38.02, above the water 11.83 and  2.44 K, explained by   59.5e-5 m2 K/W
+told unit 8, place 26: steam  47.26 °C, FORL  38.39, above the water 11.26 and  2.39 K, explained by   56.6e-5 m2 K/W
+told unit 8, place 27: steam  47.38 °C, FORL  39.34, above the water 10.03 and  1.99 K, explained by   57.2e-5 m2 K/W
+told unit 8, place 28: steam  47.38 °C, FORL  39.67, above the water  9.35 and  1.64 K, explained by   62.2e-5 m2 K/W
+told unit 8: 28 days with steam warmer than the leaving water; on them a resistance of 24.4 to 66.4e-5 m2 K/W, 0 with none needed

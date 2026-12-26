@@ -1,0 +1,46 @@
+at 84aeb96280b10615907010ef807dc2319dab29be on arm64; changed files: 0; 21:03:34Z
+tests rc=0 21:03:49
+figures rc=0 21:03:50
+service rc=0 21:03:56
+seasons rc=0 21:04:03
+build rc=0 21:04:15
+day rc=0 21:06:15
+replay rc=0 21:07:06
+cc6596691c6e5a9b8cff8d09018e1adec4ec9fb42e44c6c7b472ec65d1283f40  -
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.27s
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.30s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+day/aarch64-apple-darwin/crude_state.tsv.gz
+day/aarch64-apple-darwin/log.jsonl
+replay/all.tsv
+replay/charts/10-january.tsv
+replay/charts/10-july.tsv
+replay/charts/11-january.tsv
+replay/charts/11-july.tsv
+replay/charts/12-january.tsv
+replay/charts/12-july.tsv
+replay/charts/13-january.tsv
+replay/charts/13-july.tsv
+replay/charts/14-january.tsv
+replay/charts/14-july.tsv
+replay/charts/15-january.tsv
+replay/charts/15-july.tsv
+replay/charts/16-january.tsv
+replay/charts/16-july.tsv
+replay/charts/8-january.tsv
+replay/charts/8-july.tsv
+replay/charts/9-january.tsv
+replay/charts/9-july.tsv
+replay/charts/design.tsv
+replay/first.tsv
+replay/forecast_first.txt
+replay/forecast_second.txt
+replay/judged.txt
+replay/page4.xml
+replay/page5.xml
+replay/second.tsv
+worst rc=0
+TRIAL_DONE 21:07:06Z

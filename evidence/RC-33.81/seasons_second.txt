@@ -1,0 +1,3 @@
+580 temperatures: at most 1.2e-03 K apart, allowed 0.01
+348 powers: at most 1.5e-05 apart, allowed 0.001
+the forecast is found again

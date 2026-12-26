@@ -1,0 +1,4 @@
+170 numbers in K: at most 2.6e-03 apart, allowed 0.01 K
+130 numbers in W/(m2 K): at most 2.3e-04 apart, allowed 0.002
+40 numbers in Pa: at most 5.0e-05 apart, allowed 0.002
+the forecast is found again

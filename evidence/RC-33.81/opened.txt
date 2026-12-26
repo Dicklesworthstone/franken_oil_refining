@@ -1,0 +1,17 @@
+# When each covered line and each chart was read. The figures stand in tests/fixtures/plant/figures.tsv, the first hour of every twelve in turbine_seasons_hours.tsv.
+# opened.log, sha256 of the whole log 8bf40e938265a071b066e40169f1d9987dfedb5fb90bca48e0a2f5ed4940a96c
+2026-12-26 16:10:25 UTC lines 20 numbers @1
+2026-12-26 16:10:25 UTC lines 126 numbers @1
+2026-12-26 16:10:25 UTC lines 127 numbers @2
+2026-12-26 16:10:25 UTC lines 128 numbers @1,2
+2026-12-26 16:10:26 UTC lines 129 numbers @3
+2026-12-26 16:10:26 UTC lines 296 numbers @all
+2026-12-26 16:10:26 UTC charts 8 and 14
+2026-12-26 16:11:50 UTC the check of the reading fails at one of four ends
+2026-12-26 16:13:26 UTC January of the charts 9 to 13, 15 and 16, and July's marks for a program alone
+2026-12-26 16:28:50 UTC July of the charts 9 to 13, 15 and 16
+2026-12-26 16:29:16 UTC the text of section 4, after the judgment
+2026-12-26 16:29:16 UTC lines 290-306 numbers @all
+2026-12-26 16:29:16 UTC lines 408-418 numbers @all
+2026-12-26 16:29:16 UTC lines 440-475 numbers @all
+2026-12-26 16:29:16 UTC lines 500-560 numbers @all

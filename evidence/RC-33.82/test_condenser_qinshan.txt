@@ -1,0 +1,30 @@
+# command: cargo test -p forl-flowsheet --test condenser_qinshan
+# revision: 8439a6dc98261dec1abe205ba559fbf15557c7ca; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.66s
+     Running tests/condenser_qinshan.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/da9755c8e3342dcc/out/condenser_qinshan-da9755c8e3342dcc)
+
+running 3 tests
+test a_coal_plant_in_december_runs_far_warmer_than_foretold ... 
+told unit 8: tubes 32.13 mm wide, its steam 7.02 K above FORL's on 7 days, [6.71, 5.21, 6.32, 5.70, 6.47, 9.35, 9.39]
+ok
+test qinshan_is_judged_as_it_was_foretold ... 
+number qinshan design: 2973.0 W/(m2 K) and 4.8344 kPa, printed 2880 and 4.9
+
+number qinshan first: 2985.9 W/(m2 K) and 4.7892 kPa, printed 2825 and 4.89
+
+number qinshan second: 2865.2 W/(m2 K) and 3.9281 kPa, printed 2483 and 4.2
+number library against the stamped forecast: coefficient 2.0e-4, pressure 8.5e-5
+verdict 1 coefficient 11.61 in 100, 15 allowed: holds
+verdict 2 pressure 0.2050 kPa, 0.2 allowed: FAILS
+verdict 3 against 0.1995 and 0.1360 kPa: FAILS
+ok
+test the_two_meters_of_qinshan_agree ... 
+number meters design 1.0025
+
+number meters first 1.0089
+
+number meters second 1.0030
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+

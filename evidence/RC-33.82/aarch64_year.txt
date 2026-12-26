@@ -1,0 +1,3 @@
+# command: cargo run --release --locked -p forl-flowsheet --example weather_year
+# exit: 0
+# sha256 of its output: 6ccf01867a51116e5f1e389d8874429078fb1781b73d6cd2e5c3d0201dde5fc0

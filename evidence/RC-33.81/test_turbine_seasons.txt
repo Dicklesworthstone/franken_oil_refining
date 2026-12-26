@@ -1,0 +1,31 @@
+# command: cargo test -p forl-flowsheet --test turbine_seasons
+# revision: 84aeb96280b10615907010ef807dc2319dab29be; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Blocking waiting for file lock on package cache
+    Finished `test` profile [optimized + debuginfo] target(s) in 17.65s
+     Running tests/turbine_seasons.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/e7af3f7ef2750a31/out/turbine_seasons-e7af3f7ef2750a31)
+
+running 7 tests
+test first_forecast ... ignored, needs the hours of the paper: FORL_SEASONS names their table
+test hours_outside_the_laws_are_refused_by_name ... ok
+test second_forecast ... ignored, needs the hours of the paper: FORL_SEASONS names their table
+test the_excerpt_says_what_the_judgment_said ... 
+number excerpt_july_steam 1.2322 -0.9093
+
+number excerpt_july_coefficient 0.8704 -0.2527
+
+number excerpt_july_power 0.0443 -0.0263
+
+number excerpt_july_line 0.1018 +0.0992
+
+number excerpt_july_efficiency 0.0590 -0.0565
+ok
+test the_stamped_forecasts_come_again_for_the_hours_of_the_excerpt ... 
+number excerpt_temperatures 580
+number excerpt_powers 348
+number excerpt_books 232
+ok
+test told ... ignored, needs the hours of the paper: FORL_SEASONS names their table
+test warm_water_costs_power ... ok
+
+test result: ok. 4 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 1.33s
+

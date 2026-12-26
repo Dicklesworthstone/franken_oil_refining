@@ -1,0 +1,46 @@
+# command: weather_year 6468, its hours counted by kind
+# revision: 8439a6dc98261dec1abe205ba559fbf15557c7ca; host: x86_64-unknown-linux-gnu
+   8644 Tower(Gas(OutsideDomain { variable: "water_kg_s", value: 1.2057487161781337, supported: [2.16, 6.55] }))
+    106 incomplete report
+     10 no report
+# command: weather_year 3609, judged and told by scripts/plant/weather_year_reference.py --year
+number hours of 2019: 5316 answered, 3328 with the fans' power unsaid, 0 refused, 106 with incomplete reports only, 10 without a report
+verdict 5 every hour counted once: holds
+number books of the condenser and of the tower in 8644 hours: at most 4.4e-12 and 5.6e-16
+verdict 4 the books of the year: holds
+number water at least 1.457 K above the wet bulb in 8644 hours; against the order of the water the pressure falls by 0.0e+00 and the power rises by 0.0e+00
+verdict 6 the year behaves: holds
+told at 16 °C the last part gives 10.534 MW against 4998 Pa
+told 3612 hours with warmer water. The warmest is 28.60 °C in the hour 2019-07-19T17: 9333 Pa, 9.630 MW
+told lost to warm water: 1.236 GWh in 8644 answered hours; 0.508 of them no tower can win back
+told short of electricity in 0 of 5316 hours; at least 7.595 MW are left, at most 9.528
+told all fans always at full speed: -0.870 GWh over 1704 hours that hold 16 °C without, better in 0 of them, from -0.610 to -0.003 MW
+told month: answered hours of all, hours with warmer water, mean and warmest water, MWh lost
+told January    744 of 744     0   16.00  16.00      0.0
+told February   672 of 672     1   16.00  16.53      0.0
+told March      740 of 744    18   16.02  18.50      1.1
+told April      720 of 720   101   16.18  19.84      9.7
+told May        743 of 744   386   17.57  24.11     86.4
+told June       720 of 720   667   19.69  25.84    196.4
+told July       736 of 744   736   22.72  28.60    362.6
+told August     740 of 744   740   21.30  26.49    288.9
+told September  717 of 720   708   20.56  26.17    241.4
+told October    656 of 744   235   16.99  25.66     48.1
+told November   718 of 720     0   16.00  16.00      0.0
+told December   738 of 744    20   16.02  17.24      1.0
+cold_water: at most 2.5e-03 K in 2019-06-23T09 (allowed 0.01)
+cold_water_at_full_speed: at most 5.1e-03 K in 2019-02-03T11 (allowed 0.01)
+cooling_water: at most 3.6e-07 of a number in 2019-07-20T18 (allowed 0.001)
+fans: at most 1.4e-03 of a number in 2019-05-02T16 (allowed 0.001, and 4 of them lie further away)
+into_water: at most 3.3e-06 of a number in 2019-07-20T18 (allowed 0.001)
+last_part: at most 5.8e-05 of a number in 2019-06-23T09 (allowed 0.001)
+last_part_at_wet_bulb: at most 4.1e-05 of a number in 2019-12-28T23 (allowed 0.001)
+left: at most 2.1e-04 of a number in 2019-05-02T16 (allowed 0.001)
+left_at_full_speed: at most 8.2e-05 of a number in 2019-02-03T11 (allowed 0.001)
+steam_pressure: at most 4.0e-04 of a number in 2019-06-23T09 (allowed 0.002)
+steam_temperature: at most 7.2e-03 K in 2019-06-23T09 (allowed 0.01)
+two_pumps: at most 4.6e-07 of a number in 2019-07-20T18 (allowed 0.001)
+wet_bulb: at most 5.1e-03 K in 2019-08-01T22 (allowed 0.01)
+verdict 7 the year a second time, by the rule's limits: FAILS
+119 hours, 1355 numbers and 192 empty cells: as it was judged
+# exit: 0

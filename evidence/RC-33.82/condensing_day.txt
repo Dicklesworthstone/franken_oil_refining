@@ -1,0 +1,20 @@
+== condensing
+K: at most 7.4e-03 K (allowed 0.01), at TURBINE/condenser temperature in hour 11
+power: at most 5.7e-05 of a number (allowed 0.001), at TURBINE/part.3 power in hour 11
+pressure: at most 3.9e-04 of a number (allowed 0.002), at TURBINE/condenser pressure in hour 11
+share: at most 5.5e-04 of a number (allowed 0.002), at TURBINE/condenser coefficient in hour 22
+24 hours, 552 numbers: second calculation holds
+888 tubes in a pass are the fewest that keep 5000 Pa with 20.625008 kg/s of steam (FORL has 888)
+told the steam stands under 3981 to 7925 Pa, and the water runs at 0.71 to 3.44 m/s
+
+== cooling
+at most 9.0e-04 of a number (allowed 0.001), at COOLING/fans power in hour 18
+at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17
+hour 18 needs the most cells: 3231.92 for 380.344 MW. The most heat has hour 11, 401.426 MW
+24 hours, 528 numbers: second calculation holds
+
+== pumps
+at most 4.6e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 6
+at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0
+0 times a pump stood still
+24 hours, 5952 numbers: second calculation holds

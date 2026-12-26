@@ -1,0 +1,39 @@
+number hours of 2019: 5316 answered, 3328 with the fans' power unsaid, 0 refused, 106 with incomplete reports only, 10 without a report
+verdict 5 every hour counted once: holds
+number books of the condenser and of the tower in 8644 hours: at most 4.5e-12 and 4.4e-16
+verdict 4 the books of the year: holds
+number water at least 1.815 K above the wet bulb in 8644 hours; against the order of the water the pressure falls by 0.0e+00 and the power rises by 0.0e+00
+verdict 6 the year behaves: holds
+told at 16 °C the last part gives 10.534 MW against 4998 Pa
+told 3851 hours with warmer water. The warmest is 28.96 °C in the hour 2019-07-19T17: 9494 Pa, 9.605 MW
+told lost to warm water: 1.404 GWh in 8644 answered hours; 0.508 of them no tower can win back
+told short of electricity in 0 of 5316 hours; at least 7.571 MW are left, at most 9.451
+told all fans always at full speed: -0.656 GWh over 1465 hours that hold 16 °C without, better in 0 of them, from -0.575 to -0.000 MW
+told month: answered hours of all, hours with warmer water, mean and warmest water, MWh lost
+told January    744 of 744     3   16.00  16.35      0.0
+told February   672 of 672     5   16.00  17.28      0.2
+told March      740 of 744    22   16.04  19.17      2.2
+told April      720 of 720   154   16.31  20.48     16.4
+told May        743 of 744   458   17.95  24.60    107.5
+told June       720 of 720   689   20.29  26.28    228.2
+told July       736 of 744   736   23.27  28.96    391.3
+told August     740 of 744   740   21.89  26.91    320.6
+told September  717 of 720   714   21.17  26.60    273.4
+told October    656 of 744   295   17.27  26.11     61.6
+told November   718 of 720     6   16.00  16.72      0.2
+told December   738 of 744    29   16.04  17.97      2.3
+cold_water: at most 3.0e-03 K in 2019-06-11T05 (allowed 0.01)
+cold_water_at_full_speed: at most 5.3e-03 K in 2019-02-03T11 (allowed 0.01)
+cooling_water: at most 3.6e-07 of a number in 2019-07-20T18 (allowed 0.001)
+fans: at most 1.4e-03 of a number in 2019-10-29T03 (allowed 0.001, and 8 of them lie further away)
+into_water: at most 3.3e-06 of a number in 2019-07-20T18 (allowed 0.001)
+last_part: at most 6.2e-05 of a number in 2019-06-11T05 (allowed 0.001)
+last_part_at_wet_bulb: at most 4.1e-05 of a number in 2019-12-28T23 (allowed 0.001)
+left: at most 1.8e-04 of a number in 2019-10-29T03 (allowed 0.001)
+left_at_full_speed: at most 8.3e-05 of a number in 2019-02-03T11 (allowed 0.001)
+steam_pressure: at most 4.3e-04 of a number in 2019-06-11T05 (allowed 0.002)
+steam_temperature: at most 7.7e-03 K in 2019-06-11T05 (allowed 0.01)
+two_pumps: at most 4.5e-07 of a number in 2019-07-20T18 (allowed 0.001)
+wet_bulb: at most 5.1e-03 K in 2019-08-01T22 (allowed 0.01)
+verdict 7 the year a second time, by the rule's limits: FAILS
+119 hours, 1355 numbers and 192 empty cells: as it was judged

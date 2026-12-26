@@ -1,0 +1,16 @@
+# command: scripts/e2e/rc_33_turbine_seasons.sh OUT
+# revision: 84aeb96280b10615907010ef807dc2319dab29be; host: x86_64-unknown-linux-gnu
+1 test              ok      excerpt_temperatures 580 excerpt_powers 348 excerpt_books 232
+2 second calculationok      the forecast is found again
+3 wrong temperature ok      NOT the same as the table
+4 wrong power       ok      NOT the same as the table
+5 stamped programs  ok      3 of 3 as the rule names them
+    excerpt_july_steam 1.2322 -0.9093
+    excerpt_july_coefficient 0.8704 -0.2527
+    excerpt_july_power 0.0443 -0.0263
+    excerpt_july_line 0.1018 +0.0992
+    excerpt_july_efficiency 0.0590 -0.0565
+    excerpt_temperatures 580
+    excerpt_powers 348
+    excerpt_books 232
+# exit: 0

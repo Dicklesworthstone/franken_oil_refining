@@ -1,0 +1,26 @@
+# command: scripts/e2e/rc_33_condensing.sh OUT DAY YEAR
+# revision: 8439a6dc98261dec1abe205ba559fbf15557c7ca; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote, YEAR what weather_year printed
+1 test              ok      11 tests; judgment 1 holds, 2 FAILS, 3 FAILS
+2 second-qinshan    ok      110 rows calculated again and 63 only read: the forecast comes out again
+2 second-condensing ok      2 hours, 46 numbers: second calculation holds
+2 second-year       ok      119 hours, 1355 numbers and 192 empty cells: as it was judged
+3 fault-qinshan     ok      110 rows calculated again and 63 only read: the forecast does not come out again
+3 fault-condensing  ok      2 hours, 46 numbers: second calculation fails in 1 numbers
+3 fault-year        ok      119 hours, 1355 numbers and 192 empty cells: 1 are not as they were judged
+4 state             ok      condenser: 144 balances, 4.1e-12; cooling: 600 balances, 6.4e-13
+5 day-condensing    ok      24 hours, 552 numbers: second calculation holds
+5 day-cooling       ok      24 hours, 528 numbers: second calculation holds
+5 day-pumps         ok      24 hours, 5952 numbers: second calculation holds
+6 state-fault       ok      refused by ['condenser']
+6 day-fault         ok      told the steam stands under 3981 to 7925 Pa, and the water runs at 0.71 to 3.44 m/s
+7 year              ok      hours of 2019: 5316 answered, 3328 with the fans' power unsaid, 0 refused, 106 with incomplete reports only, 10 without a report; 119 hours, 1355 numbers and 192 empty cells: as it was judged
+8 year-less         ok      an hour is missing
+8 year-cold         ok      water under the wet bulb
+    1 coefficient 11.61 in 100, 15 allowed: holds
+    2 pressure 0.2050 kPa, 0.2 allowed: FAILS
+    3 against 0.1995 and 0.1360 kPa: FAILS
+    4 the books of the year: holds
+    5 every hour counted once: holds
+    6 the year behaves: holds
+    7 the year a second time, by the rule's limits: FAILS
+# exit: 0

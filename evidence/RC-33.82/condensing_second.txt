@@ -1,0 +1,34 @@
+== condenser_qinshan
+at most 1.4e-14 of a number (allowed 1e-07), at second/digits informed_too_high_at_least
+told judgment 1, coefficient 11.62 in 100 where 15 were allowed: holds
+told judgment 2, pressure 0.2053 kPa where 0.2 were allowed: FAILS
+told judgment 3, against 0.1995 by the design's coefficient and 0.1360 by the informed guess: FAILS
+told with what the authors charge to fouling given back, FORL's coefficient would lie +2.5 and +4.7 in 100 beside the tests'
+told from the design to the second test the coefficient changes by -13.8 in 100, by -3.6 with FORL and by -5.1 with the paper's equations
+told unit 8's steam is 7.02 K warmer than foretold on 7 days, at most 9.39
+told 27.9 to 66.4 x 1e-5 m2 K/W more resistance inside its tubes would explain that
+110 rows calculated again and 63 only read: the forecast comes out again
+
+== condensing
+K: at most 7.4e-03 K (allowed 0.01), at TURBINE/condenser temperature in hour 11
+power: at most 5.7e-05 of a number (allowed 0.001), at TURBINE/part.3 power in hour 11
+pressure: at most 3.9e-04 of a number (allowed 0.002), at TURBINE/condenser pressure in hour 11
+share: at most 4.7e-04 of a number (allowed 0.002), at TURBINE/condenser coefficient in hour 0
+2 hours, 46 numbers: second calculation holds
+
+== weather_year
+cold_water: at most 3.0e-03 K in 2019-06-11T05 (allowed 0.01)
+cold_water_at_full_speed: at most 5.3e-03 K in 2019-02-03T11 (allowed 0.01)
+cooling_water: at most 3.6e-07 of a number in 2019-07-20T18 (allowed 0.001)
+fans: at most 1.4e-03 of a number in 2019-10-29T03 (allowed 0.001, and 8 of them lie further away)
+into_water: at most 3.3e-06 of a number in 2019-07-20T18 (allowed 0.001)
+last_part: at most 6.2e-05 of a number in 2019-06-11T05 (allowed 0.001)
+last_part_at_wet_bulb: at most 4.1e-05 of a number in 2019-12-28T23 (allowed 0.001)
+left: at most 1.8e-04 of a number in 2019-10-29T03 (allowed 0.001)
+left_at_full_speed: at most 8.3e-05 of a number in 2019-02-03T11 (allowed 0.001)
+steam_pressure: at most 4.3e-04 of a number in 2019-06-11T05 (allowed 0.002)
+steam_temperature: at most 7.7e-03 K in 2019-06-11T05 (allowed 0.01)
+two_pumps: at most 4.5e-07 of a number in 2019-07-20T18 (allowed 0.001)
+wet_bulb: at most 5.1e-03 K in 2019-08-01T22 (allowed 0.01)
+verdict 7 the year a second time, by the rule's limits: FAILS
+119 hours, 1355 numbers and 192 empty cells: as it was judged

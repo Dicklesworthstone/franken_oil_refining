@@ -1,0 +1,15 @@
+verdict nothing_set fails: 0.877 K in January and 1.468 K in July where 1.5, the design's coefficient 1.212 and 1.407
+told mean miss with nothing set: January -0.473 K, July -1.249 K
+verdict july_steam fails: 1.183 K where 0.8
+verdict beside_the_coefficient fails: 1.183 against 0.837 K, better on 3 of 31 days where 21
+verdict july_power fails: 4.49 in 100 where 3
+verdict beside_two_copies holds: 4.49 against January's line 10.32 and its efficiency 5.88, better on 31 and 25 of 31 days where 21
+verdict cost fails: FORL 6.055 MW against 4.229, +43.2 in 100 where 15; the constant efficiency 6.564
+told mean miss of July: steam -0.857 K, power -2.82 in 100; copies -0.200 K, +10.03 and -5.62 in 100
+told January with its own numbers: steam 0.701 K, power 4.52 in 100
+told July's ten coldest hours, water 19.62 C: steam -1.372 K, power -0.90 in 100
+told July's ten warmest hours, water 26.68 C: steam -0.972 K, power -1.23 in 100
+told gap between steam and leaving water in July: measured 3.101 K, FORL 2.725 K
+told July hours with more or less steam than any of January's: 16; hours refused: 0
+told numbers of January: january_water_again 6757.65, january_water 6757.65, july_water 6904.62, before_k 440.84, before_pa_s_kg 941.68, bundle 0.589686, power 1.10028, copy_w_k 3.5459e+07, line_w -3.37706e+06, line_j_kg 479870, efficiency 0.845802, second_books_closed 1382, second_books_widest 8.2e-12, second_refused 0
+JUDGED

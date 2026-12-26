@@ -1,0 +1,23 @@
+{"ts": "2026-12-26T21:11:18+00:00", "step": 1, "check": "test", "ok": true, "seconds": 11.2, "counted": "11 tests; judgment 1 holds, 2 FAILS, 3 FAILS"}
+{"ts": "2026-12-26T21:11:25+00:00", "step": 2, "check": "second-qinshan", "ok": true, "seconds": 6.8, "counted": "110 rows calculated again and 63 only read: the forecast comes out again"}
+{"ts": "2026-12-26T21:11:25+00:00", "step": 2, "check": "second-condensing", "ok": true, "seconds": 1.5, "counted": "2 hours, 46 numbers: second calculation holds"}
+{"ts": "2026-12-26T21:11:34+00:00", "step": 2, "check": "second-year", "ok": true, "seconds": 15.8, "counted": "119 hours, 1355 numbers and 192 empty cells: as it was judged"}
+{"ts": "2026-12-26T21:11:34+00:00", "step": 3, "check": "fault-qinshan", "ok": true, "seconds": 6.6, "counted": "110 rows calculated again and 63 only read: the forecast does not come out again"}
+{"ts": "2026-12-26T21:11:34+00:00", "step": 3, "check": "fault-condensing", "ok": true, "seconds": 1.5, "counted": "2 hours, 46 numbers: second calculation fails in 1 numbers"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 3, "check": "fault-year", "ok": true, "seconds": 15.5, "counted": "119 hours, 1355 numbers and 192 empty cells: 1 are not as they were judged"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 4, "check": "state", "ok": true, "seconds": 2.5, "counted": "condenser: 144 balances, 4.1e-12; cooling: 600 balances, 6.4e-13"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 5, "check": "day-condensing", "ok": true, "seconds": 7.0, "counted": "24 hours, 552 numbers: second calculation holds"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 5, "check": "day-cooling", "ok": true, "seconds": 1.9, "counted": "24 hours, 528 numbers: second calculation holds"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 5, "check": "day-pumps", "ok": true, "seconds": 1.5, "counted": "24 hours, 5952 numbers: second calculation holds"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 2.6, "counted": "refused by ['condenser']"}
+{"ts": "2026-12-26T21:11:35+00:00", "step": 6, "check": "day-fault", "ok": true, "seconds": 7.0, "counted": "told the steam stands under 3981 to 7925 Pa, and the water runs at 0.71 to 3.44 m/s"}
+{"ts": "2026-12-26T21:11:50+00:00", "step": 7, "check": "year", "ok": true, "seconds": 14.9, "counted": "hours of 2019: 5316 answered, 3328 with the fans' power unsaid, 0 refused, 106 with incomplete reports only, 10 without a report; 119 hours, 1355 numbers and 192 empty cells: as it was judged"}
+{"ts": "2026-12-26T21:11:50+00:00", "step": 8, "check": "year-less", "ok": true, "seconds": 14.9, "counted": "an hour is missing"}
+{"ts": "2026-12-26T21:11:50+00:00", "step": 8, "check": "year-cold", "ok": true, "seconds": 15.0, "counted": "water under the wet bulb"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "1", "words": "coefficient 11.61 in 100, 15 allowed: holds"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "2", "words": "pressure 0.2050 kPa, 0.2 allowed: FAILS"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "3", "words": "against 0.1995 and 0.1360 kPa: FAILS"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "4", "words": "the books of the year: holds"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "5", "words": "every hour counted once: holds"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "6", "words": "the year behaves: holds"}
+{"ts": "2026-12-26T21:11:50+00:00", "verdict": "7", "words": "the year a second time, by the rule's limits: FAILS"}

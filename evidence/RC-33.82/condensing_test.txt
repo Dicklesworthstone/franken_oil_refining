@@ -1,0 +1,59 @@
+
+running 3 tests
+test a_coal_plant_in_december_runs_far_warmer_than_foretold ... 
+told unit 8: tubes 32.13 mm wide, its steam 7.02 K above FORL's on 7 days, [6.71, 5.21, 6.32, 5.70, 6.47, 9.35, 9.39]
+ok
+test qinshan_is_judged_as_it_was_foretold ... 
+number qinshan design: 2973.0 W/(m2 K) and 4.8344 kPa, printed 2880 and 4.9
+
+number qinshan first: 2985.9 W/(m2 K) and 4.7892 kPa, printed 2825 and 4.89
+
+number qinshan second: 2865.2 W/(m2 K) and 3.9281 kPa, printed 2483 and 4.2
+number library against the stamped forecast: coefficient 2.0e-4, pressure 8.5e-5
+verdict 1 coefficient 11.61 in 100, 15 allowed: holds
+verdict 2 pressure 0.2050 kPa, 0.2 allowed: FAILS
+verdict 3 against 0.1995 and 0.1360 kPa: FAILS
+ok
+test the_two_meters_of_qinshan_agree ... 
+number meters design 1.0025
+
+number meters first 1.0089
+
+number meters second 1.0030
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+
+running 4 tests
+test every_joule_of_the_usual_hour_goes_somewhere ... 
+number books -2.5e-12
+told the usual hour: 74.25 t/h condense at 32.87 °C and 4998 Pa, 43.507 MW go to 945 kg/s of water, 10.534 MW to the shaft
+ok
+test steam_and_warm_water_raise_the_pressure ... 
+told with more or warmer steam: 3976 Pa and 511.0 kJ/kg, 4418 Pa and 514.5 kJ/kg, 4998 Pa and 510.7 kJ/kg, 5906 Pa and 383.7 kJ/kg, 7021 Pa and 304.1 kJ/kg
+
+told with more or warmer water: 4998 Pa and 510.7 kJ/kg, 6118 Pa and 496.4 kJ/kg, 7462 Pa and 482.4 kJ/kg, 9068 Pa and 468.9 kJ/kg
+ok
+test the_tubes_are_the_fewest_that_keep_the_design_pressure ... 
+told 888 tubes in each pass, 1506 m2, keep 4998.08 Pa with 20.625008 kg/s of steam, and one fewer 5000.52. The water runs at 1.73 m/s
+ok
+test what_no_condenser_takes_is_refused_by_name ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.46s
+
+
+running 4 tests
+test a_mild_day_with_all_fans_at_full_speed ... 
+told at 10 °C with a dew point of 5: slow fans leave 8.981 MW, fast ones 8.583 MW with water of 14.9 °C
+ok
+test hours_of_all_seasons_keep_their_books ... 
+number 90 hours of the year: 38 with water above 16 °C, 35 with the fans' power unsaid; books of condenser 3.8e-12 and tower 2.2e-16
+ok
+test the_table_has_every_hour_of_the_year ... 
+number hours complete, incomplete and without a report [8644, 106, 10]
+ok
+test what_cannot_be_said_is_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.10s
+

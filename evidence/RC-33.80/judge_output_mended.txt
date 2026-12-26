@@ -1,0 +1,58 @@
+tube        measured W/(m2 K)     FORL laboratory   miss in 100     in service      no factor
+humboldt-a1   3765.2  4496.7    3575.5  4695.7    -5.04  +4.43   -29.68 -30.90    +9.55 +10.92
+humboldt-a2   3542.7  3879.4    3552.9  4675.0    +0.29 +20.51   -25.65 -20.10   +15.61 +27.95
+humboldt-a3   2295.0  2829.5    3565.5  4690.9   +55.36 +65.79   +15.04  +9.69   +79.23 +76.09
+humboldt-a4   2093.2  2759.8    3527.1  4642.2   +68.51 +68.21   +25.22 +12.00   +93.94 +78.44
+humboldt-b1   3096.5  4077.7    3628.3  4530.9   +17.17 +11.11   -14.09 -23.60   +34.35 +23.24
+humboldt-b2   2860.6  3550.7    3579.7  4484.8   +25.14 +26.31    -7.92 -12.70   +43.17 +39.79
+humboldt-b3   1813.3  2231.2    3579.7  4484.8   +97.41+101.00   +45.26 +38.92  +125.86+122.46
+humboldt-b4   1800.6  2261.6    3579.7  4484.8   +98.81 +98.30   +46.28 +37.06  +127.45+119.48
+humboldt-c1   3764.8  3821.3    3651.9  4445.2    -3.00 +16.33   -29.51 -18.58   +10.04 +31.02
+humboldt-c2   3438.7  3018.0    3615.4  4414.3    +5.14 +46.26   -23.40  +2.70   +19.10 +64.46
+humboldt-c4   1823.2  1196.4    3602.1  4400.8   +97.57+267.83   +44.12+158.71  +123.66+313.25
+humboldt-d1   3245.8  3998.5    3654.7  4472.0   +12.60 +11.84   -18.43 -22.29   +27.08 +24.73
+humboldt-d2   2672.7  3382.5    3617.7  4440.1   +35.36 +31.26    -1.69  -8.49   +52.56 +46.17
+humboldt-d3    889.8  1701.7    3617.7  4440.1  +306.57+160.93  +195.30 +81.90  +358.26+190.56
+humboldt-d4    911.2  1545.2    3631.2  4453.9  +298.49+188.25  +189.06+100.60  +349.46+221.24
+1 new tubes, distilled water: 11.39 in 100 over 8, allowed 10: FAILS; without D 11.10; mean +8.18; first pass +5.43, second +10.93
+  told in_service: 24.09 in 100, mean -23.39
+  told single: 23.29 in 100, mean +21.37
+2 new tubes, plant's water: 27.70 in 100 over 8, allowed 10: FAILS; without D 25.53; mean +23.78; first pass +16.48, second +31.09
+  told in_service: 15.48 in 100, mean -12.16
+  told single: 41.66 in 100, mean +38.60
+3a mean of both passes: FORL misses by 9.78 in 100, the Heat Exchange Institute by 12.18: HOLDS; measured [4131.0, 3587.0, 3793.0, 3622.0], standard [3331.0, 3384.0, 3357.0, 3354.0], FORL [4136.0, 4080.0, 4049.0, 4063.0]
+3b sixteen passes: FORL 21.18 in 100, the handbook's 2750 W/(m2 K) 23.52: HOLDS
+3 better than two rivals: HOLDS
+  told, places from best to worst in the first pass: measured acdb, FORL dcba
+  told, places from best to worst in the second pass: measured abdc, FORL abdc
+  told humboldt-a3, old: FORL +60.6 in 100; dirt that would explain it 15.53 and 14.02 e-5 m2 K/W
+  told humboldt-a4, old: FORL +68.4 in 100; dirt that would explain it 19.42 and 14.69 e-5 m2 K/W
+  told humboldt-b3, old: FORL +99.2 in 100; dirt that would explain it 27.21 and 22.52 e-5 m2 K/W
+  told humboldt-b4, old: FORL +98.6 in 100; dirt that would explain it 27.60 and 21.92 e-5 m2 K/W
+  told humboldt-c4, old: FORL +182.7 in 100; dirt that would explain it 27.09 and 60.86 e-5 m2 K/W
+  told humboldt-d3, old: FORL +233.7 in 100; dirt that would explain it 84.74 and 36.24 e-5 m2 K/W
+  told humboldt-d4, old: FORL +243.4 in 100; dirt that would explain it 82.20 and 42.27 e-5 m2 K/W
+load  measured kPa  FORL kPa  authors kPa | W/(m2 K) measured  FORL  laboratory | steam C from kPa  printed  FORL | outlet C measured  FORL
+1  2.10 1.918 2.04 | 2268 2758 3577 | 18.27 18.27 16.84 | 13.54 13.40
+2  2.40 2.303 2.43 | 2617 2828 3695 | 20.41 20.41 19.75 | 16.17 16.05
+3  2.50 2.296 2.43 | 2324 2732 3577 | 21.08 21.08 19.70 | 15.48 15.37
+4  2.70 2.521 2.65 | 2396 2703 3551 | 22.34 22.34 21.21 | 16.42 16.33
+5  3.20 3.071 3.20 | 2531 2730 3607 | 25.16 25.16 24.47 | 19.04 19.02
+4 the whole condenser: 14.61 in 100, allowed 15: HOLDS; mean +13.58
+5 the steam's pressure: 0.163 kPa, allowed 0.2: HOLDS; mean -0.158
+6 service against laboratory: 14.61 and 49.12 in 100: HOLDS
+7 against the authors' formula: 0.163 and 0.049 kPa: FAILS
+  told in_service: coefficient 14.61 in 100, mean +13.58; pressure 0.163 kPa, mean -0.158
+  told laboratory: coefficient 49.12 in 100, mean +48.71; pressure 0.393 kPa, mean -0.386
+  told metal_45: coefficient 10.89 in 100, mean +9.58; pressure 0.128 kPa, mean -0.121
+  told little_dirt: coefficient 9.71 in 100, mean +8.25; pressure 0.117 kPa, mean -0.107
+  told Gallatin 1 and 2: coefficient 26.28 in 100, mean +25.64; pressure 0.259 kPa, mean -0.255
+  told Gallatin 3 and 4: coefficient 17.74 in 100, mean +16.87; pressure 0.191 kPa, mean -0.187
+  told Shawnee: coefficient 10.01 in 100, mean +8.55; pressure 0.119 kPa, mean -0.110
+  told Kingston: coefficient 5.20 in 100, mean +1.56; pressure 0.070 kPa, mean -0.033
+  told water's outlet: 0.10 K, mean -0.09
+  told heat of the water over heat of the steam: [1.026, 1.02, 1.016, 1.012, 1.002]
+  told pressure with the heat that the water took: 0.140 kPa, mean -0.135
+  told printed steam temperature less the one of the printed pressure: [-0.0, -0.0, 0.0, 0.0, 0.0] K
+  told 0.05 kPa less on the gauge moves the measured coefficient by [6.0, 5.6, 4.2, 3.7, 3.0] in 100
+  told 0.05 kPa more on the gauge moves the measured coefficient by [-5.2, -5.0, -3.8, -3.4, -2.8] in 100

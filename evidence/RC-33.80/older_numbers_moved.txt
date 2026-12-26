@@ -1,0 +1,5 @@
+# command: python3 moved_rel.py OLD_DAY DAY 0 (the script lies beside this file)
+# revision: 84aeb96280b10615907010ef807dc2319dab29be; OLD_DAY is the day of RC-33.78, trial t78d, which RC-33.79 left as it was, cc6596691c6e5a9b8cff8d09018e1adec4ec9fb42e44c6c7b472ec65d1283f40; DAY is what rc_33_crude_day.sh wrote
+old 300288 new 300288 gone 0 came 0 other words 0 moved 0 hours 0
+every older number is there and moved by no more than 0 of itself
+# exit: 0

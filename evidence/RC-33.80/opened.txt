@@ -1,0 +1,67 @@
+# When each covered line was read, and which of its numbers. The figures stand in tests/fixtures/plant/figures.tsv.
+# opened.log, sha256 of the whole log 9eed3c5b94d62c724eafa903c036452e4efc663e8da4d4a152484a9e5a30129a
+text t81_humboldt
+2026-12-26 06:49:58 UTC lines 145 numbers @all
+text t81_humboldt
+2026-12-26 06:49:58 UTC lines 177-184 numbers @all
+text t81_humboldt
+2026-12-26 06:49:58 UTC lines 197 numbers @all
+text t81_humboldt
+2026-12-26 06:49:58 UTC lines 262 numbers @all
+text t81_humboldt
+2026-12-26 06:49:58 UTC lines 401 numbers @all
+text t81_humboldt
+2026-12-26 06:49:58 UTC lines 407 numbers @all
+text t81_humboldt
+2026-12-26 06:49:59 UTC lines 497-506 numbers @all
+text t81_humboldt
+2026-12-26 06:49:59 UTC lines 532-538 numbers @all
+text t81_humboldt
+2026-12-26 06:49:59 UTC lines 546-563 numbers @1,2,3
+text t81_humboldt
+2026-12-26 06:49:59 UTC lines 564 numbers @1,2
+text t81_humboldt
+2026-12-26 06:49:59 UTC lines 565-567 numbers @1,2,3
+text t81_spiral
+2026-12-26 06:49:59 UTC lines 217-243 numbers @all
+text t81_calc
+2026-12-26 06:49:59 UTC lines 247 numbers @all
+text t81_calc
+2026-12-26 06:49:59 UTC lines 438-442 numbers @all
+text t81_entropy
+2026-12-26 06:49:59 UTC lines 284-285 numbers @all
+text t81_entropy
+2026-12-26 06:49:59 UTC lines 431-530 numbers @all
+text t81_entropy
+2026-12-26 06:49:59 UTC lines 797-798 numbers @all
+text t81_pan
+2026-12-26 06:49:59 UTC lines 461 numbers @all
+text t81_pan
+2026-12-26 06:49:59 UTC lines 576 numbers @all
+text t81_pan
+2026-12-26 06:49:59 UTC lines 638-640 numbers @all
+text t81_pan
+2026-12-26 06:49:59 UTC lines 484 numbers @all
+text t81_pan
+2026-12-26 06:50:00 UTC lines 486 numbers @all
+text t81_pan
+2026-12-26 06:50:00 UTC lines 488 numbers @all
+text t81_pan
+2026-12-26 06:50:00 UTC lines 490 numbers @all
+# opened_answers.log, sha256 of the whole log cdf740d0d6cc813f883ce366a72662206075f79d9a778aba8546e482f310bd37
+text t81_humboldt
+2026-12-26 07:08:12 UTC lines 509-530 numbers @all
+text t81_humboldt
+2026-12-26 07:08:12 UTC lines 541-567 numbers @all
+text t81_humboldt
+2026-12-26 07:08:12 UTC lines 572-590 numbers @all
+text t81_humboldt
+2026-12-26 07:08:12 UTC lines 99-111 numbers @all
+text t81_humboldt
+2026-12-26 07:08:12 UTC lines 234-287 numbers @all
+text t81_humboldt
+2026-12-26 07:08:12 UTC lines 305-352 numbers @all
+text t81_pan
+2026-12-26 07:08:12 UTC lines 425-445 numbers @all
+text t81_pan
+2026-12-26 07:08:13 UTC lines 478-545 numbers @all

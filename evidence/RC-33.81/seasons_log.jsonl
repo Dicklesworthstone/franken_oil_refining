@@ -1,0 +1,13 @@
+{"ts": "2026-12-26T22:21:43+00:00", "step": 1, "check": "test", "ok": true, "seconds": 10.9, "counted": "excerpt_temperatures 580 excerpt_powers 348 excerpt_books 232"}
+{"ts": "2026-12-26T22:22:19+00:00", "step": 2, "check": "second calculation", "ok": true, "seconds": 34.9, "counted": "the forecast is found again"}
+{"ts": "2026-12-26T22:22:19+00:00", "step": 3, "check": "wrong temperature", "ok": true, "seconds": 34.4, "counted": "NOT the same as the table"}
+{"ts": "2026-12-26T22:22:19+00:00", "step": 4, "check": "wrong power", "ok": true, "seconds": 35.5, "counted": "NOT the same as the table"}
+{"ts": "2026-12-26T22:22:19+00:00", "step": 5, "check": "stamped programs", "ok": true, "seconds": 0.0, "counted": "3 of 3 as the rule names them"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_july_steam", "words": "1.2322 -0.9093"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_july_coefficient", "words": "0.8704 -0.2527"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_july_power", "words": "0.0443 -0.0263"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_july_line", "words": "0.1018 +0.0992"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_july_efficiency", "words": "0.0590 -0.0565"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_temperatures", "words": "580"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_powers", "words": "348"}
+{"ts": "2026-12-26T22:22:19+00:00", "number": "excerpt_books", "words": "232"}
