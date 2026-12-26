@@ -91,7 +91,7 @@ digit, because examples and the test files they share took powers, logarithms an
 | Steam boiler behind a gas turbine | 1 | The first law and one number for each boiler, the pinch, with FrankenSim's gases and steam. Three forecasts for the flow sheets of Trecate's turbine boiler, posted before they were read, all fail: the first law gives 17.8 and 25.4% more steam than the sheets, where 5% was allowed, and the pinch that would fit lies outside its range. The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place (RC-33.41, below) | A boiler with measured gas and steam |
 | Steam turbine | 1 | A published line of power over flow (Sun and Smith 2014) and FrankenSim's steam, for one machine with two taps and a condenser between three mains. Nothing is fitted. Of four real machines whose power was foretold before it was read, two are hit, by 0.9 in 100 in Taranto and by 7.7 in a sugar mill in Brazil. The other two are foretold about twice as strong as they are: 101 and 89 in 100 too much. One share of the ideal power for all, 73.9%, misses the four by 58.7 in 100 and the line by 67.3 (RC-33.73, below) | A machine that prints its steam, its taps and its power for the same hour |
 | Machines that move gas | 1 | The work without losses from FrankenSim's Peng-Robinson gas, and one published efficiency for each kind of machine: 88% for pistons ([US Department of Energy, 2015](https://www.energy.gov/sites/prod/files/2015/08/f25/fcto_myrdd_delivery.pdf)), 0.74 polytropic for turbo machines ([US 10,724,793](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10724793)). Nothing is fitted. The power of two real hydrogen compressors was foretold before it was read. FORL finds 16 in 100 more than their maker over his table, and 14 over three suction pressures, where 10 were allowed. With the efficiency of the other kind it would be 42. The maker calculated his powers and did not measure them. Nothing blind has judged the turbo machines |
-| Pumps and their motors | 1 | Two laws of the European Union, each with a formula for the least efficiency of a new machine: [pumps](https://faolex.fao.org/docs/pdf/eur113548.pdf) over flow, head and speed, [motors](https://www.legislation.gov.uk/eur/2019/1781/annex/I/adopted) over power. Nothing is fitted. For 17 pumps of waterworks in Zambia the best efficiency was foretold before it was read. FORL misses it by 6.6 points where 5 were allowed, one flat number of the US Department of Energy by 7.5. The power on the meters of six groups is missed by 38 in 100, always too low, and the loads of 23 designed power plants 18 in 100 off where 10 were allowed. The pressures behind FORL's own pumps are copies (RC-33.75, below) | Pumps of a refinery that print flow, both pressures and current |
+| Pumps and their motors | 1 | Two laws of the European Union, each with a formula for the least efficiency of a new machine: [pumps](https://faolex.fao.org/docs/pdf/eur113548.pdf) over flow, head and speed, [motors](https://www.legislation.gov.uk/eur/2019/1781/annex/I/adopted) over power. Nothing is fitted. For 17 pumps of waterworks in Zambia the best efficiency was foretold before it was read. FORL misses it by 6.6 points where 5 were allowed, one flat number of the US Department of Energy by 7.5. The power on the meters of six groups is missed by 38 in 100, always too low, and the loads of 23 designed power plants 18 in 100 off where 10 were allowed. Fifteen pumps of a crude unit designed for Taranto are missed by 31 in 100 where 15 were allowed. The pressures behind FORL's own pumps are copies (RC-33.75, RC-33.77, below) | Pumps of a refinery that print flow, both pressures and current |
 | Fired heaters, coolers | 1 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. Since RC-33.70 the refinery from crude burns its own washed gas in its heaters, eleven since RC-33.72, with measured chimneys, and raises steam with the rest, and a second calculation agrees. No refinery was found yet that prints all of that together ("The refinery burns its own gas", below). What a refinery's heaters give to a barrel is held against Detroit in the row "Heaters, heat for each barrel". At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -1064,8 +1064,8 @@ FORL's units have always taken their gas at the pressure that they need, and nob
 
 ### Pumps lift FORL's liquids
 
-FORL's units have always got their liquids at the pressure that they need, and nobody said who lifts them. Since RC-33.75 fourteen pumps do. Two laws of the European Union say how good they are, one for [pumps](https://faolex.fao.org/docs/pdf/eur113548.pdf) and one for [motors](https://www.legislation.gov.uk/eur/2019/1781/annex/I/adopted). Each prints a formula for the least efficiency that a new one must have. Nothing is fitted. Where nobody prints a pump's speed and stages, FORL takes those with the best efficiency.
-**In the usual hour the pumps need 1.96 MW, and 13.2 of the turbine's 28.4 MW are left. For 17 real pumps FORL misses the best efficiency by 6.6 points where 5 were allowed: level 1.**
+FORL's units have always got their liquids at the pressure that they need, and nobody said who lifts them. Since RC-33.75 fourteen pumps do, and the next section adds eight at the towers. Two laws of the European Union say how good they are, one for [pumps](https://faolex.fao.org/docs/pdf/eur113548.pdf) and one for [motors](https://www.legislation.gov.uk/eur/2019/1781/annex/I/adopted). Each prints a formula for the least efficiency that a new one must have. Nothing is fitted. Where nobody prints a pump's speed and stages, FORL takes those with the best efficiency.
+**In the usual hour these fourteen need 1.96 MW. For 17 real pumps FORL misses the best efficiency by 6.6 points where 5 were allowed: level 1.**
 
 **What was foretold.** The rule was stamped by two outside authorities at 22:54:21 UTC on 25 December 2026, FORL's numbers for every judge at 22:57:09. Only then were the printed ones read. The rival is one flat number of the [US Department of Energy](https://www.energy.gov/sites/prod/files/2014/05/f16/pump.pdf): pump and motor together turn 70% of the current into work on the liquid.
 
@@ -1116,15 +1116,72 @@ A [master's thesis at KTH](https://kth.diva-portal.org/smash/get/diva2:680071/FU
 | Older numbers of the day that moved, of 293,448 | 0 | 0 |
 | Time for the 24 hours, beside the program before it | 1.02 times | 1.10 times |
 
-- **13.2 MW are left.** Over the day the pumps need 1.70 to 2.38 MW, and after them 2.5 to 13.4 MW of the turbine's power are left. The least is left in the last hour, in which the boilers raise the least steam. The cooling water's pump needs least then too.
-- **Beside Taranto.** Pumps and machines for gas together need 23.9 kWh for a tonne of crude, where all of Taranto's refinery took 63.0 from its wires in 2005. Unit by unit the two cannot be compared yet. FORL's crude unit needs 0.5 kWh for a tonne and Taranto's took 6.0, because fans, reflux, desalter and the pumps for what is pumped around are missing in FORL. FORL's reformer needs 42.5 and Taranto's took 12.1. Whether Taranto's compressors turn on steam was not looked up.
-- **What the choices move.** With pumps that just pass the law's weaker limit of 2013 it would be 2.10 MW, with the rival's 70% 2.05. A quarter more or less lost in every exchanger moves it by 0.02.
+- **Over the day** all pumps need 2.54 to 3.22 MW, and after them 1.7 to 12.6 MW of the turbine's power are left. The least is left in the last hour, in which the boilers raise the least steam. The cooling water's pump needs least then too.
+- **Beside Taranto.** Pumps and machines for gas together need 25.2 kWh for a tonne of crude, where all of Taranto's refinery took 63.0 from its wires in 2005. Unit by unit the two cannot be compared yet. FORL's crude unit needs 1.8 kWh for a tonne and Taranto's took 6.0, and fans and desalter are missing in FORL. FORL's reformer needs 42.5 and Taranto's took 12.1. Whether Taranto's compressors turn on steam was not looked up.
+- **What the choices move.** With pumps that just pass the law's weaker limit of 2013 all of them would need 2.99 MW, with the rival's 70% 2.97, instead of 2.80. A quarter more or less lost in every exchanger moves it by 0.02.
 - **Odd pumps.** Nothing charges FORL for a stage or for a slow motor, so it picks odd ones: the cooling water's has three stages at 242 turns a minute. Speed and stages in the state file are what the formula likes best, and no real pump's.
 - **Two pumps of other papers.** For the feed pump of a [sugar mill in Brazil](https://pmc.ncbi.nlm.nih.gov/articles/PMC7375969) FORL gives 731 kW, the paper 711 with an assumed 70%. The [gas plant in China](https://www.mdpi.com/2227-9717/11/7/2140) prints the power of its two pumps but no pressure before them. So the rule's comparison with them cannot be made. The 4.7 kW of the first would lift its gasoline by 1.8 bar with FORL's pump.
 - **What stretches the law.** It was made for clean cold water and for pumps up to 150 kW and 16 bar. FORL uses it for oil at 40 °C and warmer, and for up to 60 bar. Water has the density of FrankenSim's IAPWS-IF97 and so has the amine. An oil is counted with its density at 60 °F, however hot it is, and what a thick oil costs a pump is left out.
-- **Not here:** fans, pumps for reflux and for what is pumped around, spare pumps, part load and wear, thick oil, the height of a unit, and every cooler's water but that of the turbine's condenser and of the machines for gas.
+- **Not here:** fans, the pumps inside the other units, spare pumps, part load and wear, thick oil, the height of a unit, and every cooler's water but that of the turbine's condenser and of the machines for gas.
 
-`crates/forl-flowsheet/src/pumps.rs` holds both laws, `examples/pumps/mod.rs` the fourteen pumps. `cargo test --locked -p forl-flowsheet --test pumps -- --nocapture` prints every number, and `scripts/e2e/rc_33_pumps.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-flowsheet/src/pumps.rs` holds both laws, `examples/pumps/mod.rs` all pumps of the refinery. `cargo test --locked -p forl-flowsheet --test pumps -- --nocapture` prints every number, and `scripts/e2e/rc_33_pumps.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+
+### Pumps at both towers, and fifteen pumps of a real design
+
+The fourteen pumps above leave out the liquid that turns around inside the towers. Since RC-33.77 eight more lift it: the reflux of both towers, four pumparounds, the naphtha from the crude tower's head, and the kerosene. For the first time pumps of a refinery judge FORL's laws too. They belong to a crude and vacuum unit for 500 t/h that SnamProgetti designed for the refinery in Taranto. Italy's environment ministry published [its streams and a list of what every pump draws](https://va.mite.gov.it/File/Documento/3946).
+**FORL misses the 15 powers by 31 in 100 where 15 were allowed, and their sum by 17 where 10 were allowed. The pumps stay at level 1.**
+
+**What was foretold.** The rule was stamped by two outside authorities at 01:51:10 UTC on 26 December 2026. After that the flows, densities and pressures were read, and FORL's powers were calculated and stamped at 02:01:09 UTC. Only then was the list opened. How many digits each of its powers has was known before. The laws are those of the section above, and nothing in them was changed. The rival is again the US Department of Energy's 70% for pump and motor together.
+
+| Pump | Flow and head | Listed, kW | Foretold | Miss in 100 | The rival's miss | Of the listed power the liquid gets, in 100 |
+|---|---|---|---|---|---|---|
+| Crude behind the desalter | 655 m³/h, 352 m | 721 | 596.6 | −17 | −4 | 67 |
+| Heavy vacuum gas oil and its pumparound | 654 m³/h, 339 m | 654 | 558.1 | −15 | −1 | 69 |
+| Crude to the desalter | 583 m³/h, 288 m | 600 | 482.7 | −20 | −7 | 65 |
+| Middle pumparound | 738 m³/h, 204 m | 330 | 321.1 | −3 | +14 | 79 |
+| Atmospheric residue | 329 m³/h, 142 m | 211 | 119.9 | −43 | −35 | 46 |
+| Light vacuum gas oil and its pumparound | 226 m³/h, 298 m | 201 | 181.9 | −10 | 0 | 70 |
+| Bottom pumparound | 681 m³/h, 117 m | 173 | 174.4 | +1 | +17 | 82 |
+| Vacuum residue | 176 m³/h, 240 m | 147 | 127.1 | −14 | −6 | 66 |
+| Top pumparound | 774 m³/h, 113 m | 135 | 188.6 | +40 | +63 | 114 |
+| Gas oil | 192 m³/h, 228 m | 133 | 105.4 | −21 | −13 | 61 |
+| The stabilizer's reflux | 50 m³/h, 459 m | 122 | 58.4 | −52 | −61 | 28 |
+| Naphtha from the tower's head | 138 m³/h, 190 m | 120 | 65.1 | −46 | −42 | 41 |
+| Heavy naphtha | 95 m³/h, 284 m | 96 | 65.4 | −32 | −30 | 49 |
+| Light naphtha | 82 m³/h, 260 m | 81 | 52.6 | −35 | −34 | 46 |
+| Kerosene | 59 m³/h, 224 m | 64 | 32.6 | −49 | −50 | 35 |
+
+| Judgment | Found | Allowed | |
+|---|---|---|---|
+| Pump by pump, root mean square | 31.1 in 100 | 15 | fails |
+| Better than the rival | 31.1 against 32.7 | smaller | holds |
+| The sum, 3,130 against 3,788 kW | −17.4 in 100, the rival −6.1 | 10 | fails |
+| Pumps that could be told from the streams | 15 of 16 | 12 | holds |
+
+- **FORL's small pumps are too good.** The five that move less than 140 m³/h come out 32 to 52 in 100 too low. Of their listed power 28 to 49 in 100 reaches the liquid, where FORL's pumps pass on 57 to 75. For the two lower pumparounds of the crude tower, at about 700 m³/h, list and FORL agree within 3. The list doesn't say how its powers were found, and it was not found out here why it asks so much for the small ones.
+- **The second judgment hangs on one pump.** Without the top pumparound the rival misses by 29.3 and FORL by 30.4.
+- **The list contradicts its own streams there.** By the table of streams the liquid of the top pumparound alone takes 154 kW, and the list gives its motor 135. It is scored as printed.
+- **It is a design and no meter.** The document calls the consumptions provisional. The list's powers make its printed sum to the last digit.
+- **With the regulation's stricter index of 0,10** the miss would be 28.7 in 100 and the sum's 12.4.
+
+**The eight pumps at FORL's towers** in the usual hour. The pressure before each is that of its tray. By how much it rises is a copy of the design: what the same service gets there. The design's crude tower has no pump for a reflux, so FORL's borrows from the pump that lifts the naphtha at the same place.
+
+| Pump | Copied from | Liquid, kg/s | kg/m³ | From and to, bar | Head, m | Efficiency, pump and motor | From the wires, kW |
+|---|---|---|---|---|---|---|---|
+| Reflux of the crude tower | naphtha from the head | 22.1 | 688 | 1.85 to 14.6 | 188 | 78.5, 94.5 | 55.1 |
+| Its top pumparound | the same | 87.9 | 681 | 1.87 to 9.0 | 107 | 84.5, 95.4 | 114.5 |
+| Its middle pumparound | the same | 59.0 | 693 | 1.93 to 14.7 | 188 | 83.4, 95.6 | 136.8 |
+| Its bottom pumparound | the same | 50.8 | 717 | 2.02 to 9.5 | 107 | 83.3, 94.8 | 67.4 |
+| Naphtha from its head | the same | 17.8 | 772 | 1.85 to 14.6 | 168 | 77.0, 94.0 | 40.5 |
+| Kerosene | the same | 13.1 | 830 | 1.93 to 15.5 | 166 | 74.4, 93.5 | 30.7 |
+| Reflux of the vacuum tower | light vacuum gas oil | 38.6 | 829 | 0.01 to 22.5 | 277 | 79.8, 95.6 | 137.4 |
+| Its pumparound | heavy vacuum gas oil | 65.8 | 826 | 0.02 to 24.9 | 307 | 81.4, 96.0 | 253.5 |
+
+- **They need 0.84 MW together, and all twenty-two pumps 2.80.** Of the turbine's 28.4 MW 12.3 are left after pumps and machines for gas.
+- **FORL's crude and vacuum unit now needs 1.8 kWh for a tonne of crude.** The design lists 9.0, and Taranto's older unit took 6.0 in 2005. FORL has no fans, desalter and lights yet. In the design's list the air coolers take 303 kW, the fans of both furnaces 250 and the desalters 64 of 4,498. It also has pumps for a stabilizer and for splitting the naphtha, and lifts its crude twice.
+- **Not here:** fans, desalter, the pumps inside the other units, the coker's recycle, spare pumps, part load and thick oils.
+
+`crates/forl-flowsheet/tests/unit_pumps.rs` holds the forecast against the list, and `scripts/e2e/rc_33_unit_pumps.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### How dense is each cut of a crude?
 
@@ -2066,7 +2123,7 @@ were set on this same unit, and the amine circuit has no plant with this gas. Th
 - **It refuses.** A tenth more diesel or sulfur, twice the natural gas, a third of the solvent or a tenth of the naphtha stop the run with
   that unit's reason. No simpler model takes over.
 - **What is invented.** The plants never stood on one site. The separators behind the hydrotreater and the steam reformer part liquid from gas perfectly. The purge (10%) and the
-  temperatures of their coolers are assumed. No heat is recovered between units. What the compressors between the reformer's drums put in stands in one number with the heat taken out. The refinery from crude counts eight machines and fourteen pumps beside its network (RC-33.74, RC-33.75), this one none. The example lists these in its
+  temperatures of their coolers are assumed. No heat is recovered between units. What the compressors between the reformer's drums put in stands in one number with the heat taken out. The refinery from crude counts eight machines and twenty-two pumps beside its network (RC-33.74, RC-33.75, RC-33.77), this one none. The example lists these in its
   module `joints`. The furnaces of the other units are not in the network either. The state file burns fuel for the reformer's (RC-33.66).
 
 #### The gases behind the reformer
@@ -2404,7 +2461,7 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | The wash of that gas stage by stage, the gases that meet, and the steam: who raises it and who takes it (level 1, RC-33.70) | The pipes, a flare |
 | The steam's three mains and the turbine between them (level 1, RC-33.73): pressure, temperature and wetness of each main and behind the last part, which main feeds whom, the steam through and around each part, its power, and what the machines for gas leave of it | The turbine's size and speed, and fans |
 | Eight machines that move gas (level 1, RC-33.74), in 13 steps: how much gas, pressure, temperature and heat on both sides of each step, the power that it takes and the least that it could take, the heat for the cooler behind it, and in the header which streams each machine pushes | Their size, speed and casings, motors and gears, and the pipes between them and the units |
-| Fourteen pumps (level 1, RC-33.75): how much liquid and how dense, both pressures, the head, the efficiency of pump and motor, the power of the shaft and from the wires, in the header which stream each pump lifts, and what the turbine gives beyond all of them. For the cooling water also the heat that it takes up | Their size, the pipes, how high the liquid goes, the pumps for reflux and for what is pumped around, and the cooling tower. The speed and the stages are the law's favourites and no real pump's |
+| Twenty-two pumps (level 1, RC-33.75, RC-33.77): how much liquid and how dense, both pressures, the head, the efficiency of pump and motor, the power of the shaft and from the wires, in the header which stream each pump lifts, and what the turbine gives beyond all of them. For the cooling water also the heat that it takes up | Their size, the pipes, how high the liquid goes, the pumps inside the other units, and the cooling tower. The speed and the stages are the law's favourites and no real pump's |
 | The naphtha's hydrotreater (level 1, RC-33.72): both exchangers, the charge heater, the bed's two ends, the cooler, the drum, and the 20 trays of its stripper with their heater and condenser. It works on a copy of the naphtha that the reformer gets, and the file names the original | What the bed would change, any size, and what the reformer would make without the vapor that the stripper takes |
 | The exchangers in which the outlets of the reformer and the diesel's hydrotreater warm their feeds: four temperatures each, the heat that passes and how close the two come | Their size |
 | The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |

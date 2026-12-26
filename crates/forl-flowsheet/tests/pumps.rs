@@ -1,4 +1,5 @@
-//! Pumps that lift FORL's liquids, their motors, and real ones (`src/pumps.rs`, `examples/pumps/mod.rs`, RC-33.75).
+//! Pumps that lift FORL's liquids, their motors, and real ones (`src/pumps.rs`, `examples/pumps/mod.rs`, RC-33.75). The refinery's own include those
+//! at its two towers (RC-33.77).
 //!
 //! The rule was stamped by two outside authorities at 22:54:21 UTC on 2026-12-25, before the pumps were built. No efficiency, current or load of the judges had
 //! been read when FORL's numbers for them were stamped too, at 22:57:08 UTC. `pumps_foretold.tsv` holds those numbers, copied from the stamped file.
@@ -325,7 +326,9 @@ fn a_table_of_the_judge_has_slipped_by_a_row() {
 /// Judgment 7 for the judges' pumps.
 #[test]
 fn the_second_calculation_finds_the_same_pumps() {
-    let second = table(SECOND);
+    // The pumps of the unit designed for Taranto are judged in `unit_pumps.rs`.
+    let mut second = table(SECOND);
+    second.retain(|row| !row.0.starts_with("unit-pump/"));
     assert_eq!(second.len(), table(FORETOLD).len());
     let mut widest = 0.0_f64;
     for (case, quantity, theirs) in second {
@@ -506,7 +509,7 @@ fn settled() -> &'static Settled {
 #[test]
 fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
     let (_, _, own, pushed, lifted) = settled();
-    assert_eq!(lifted.len(), 14);
+    assert_eq!(lifted.len(), 22);
     for one in lifted {
         let Lift {
             kg_s,
@@ -523,8 +526,8 @@ fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
         assert!((head / one.lift.head_m() - 1.0).abs() < 1e-12);
     }
     // The cooling water takes the condenser's heat and the coolers', and no more.
-    let cooling = lifted.last().unwrap();
-    assert_eq!(cooling.name, "cooling-water");
+    let cooling = lifted.iter().find(|one| one.name == "cooling-water");
+    let cooling = cooling.unwrap();
     let taken: f64 = cooled_w(own, pushed).unwrap().iter().sum();
     let ends = ["cold_water", "hot_water"].map(|end| {
         let kelvin = plant("pumps/netl-b1a", end) + ZERO_K;
@@ -608,7 +611,18 @@ fn what_the_refinerys_pumps_need() {
     for (unit, names, feed, electricity, mass) in [
         (
             "crude and vacuum units",
-            &["crude", "crude-residue"][..],
+            &[
+                "crude",
+                "crude-residue",
+                "tower-reflux",
+                "tower-top-pumparound",
+                "tower-middle-pumparound",
+                "tower-bottom-pumparound",
+                "unstabilized-naphtha",
+                "kerosene",
+                "vacuum-reflux",
+                "vacuum-pumparound",
+            ][..],
             crude,
             &["crude_units_electricity"][..],
             &["crude"][..],

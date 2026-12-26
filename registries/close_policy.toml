@@ -465,6 +465,10 @@ tests = ["forl-flowsheet/pumps"]
 bead = "RC-33.76"
 tests = ["forl-unitops/plant_tables"]
 
+[[target_override]]
+bead = "RC-33.77"
+tests = ["forl-flowsheet/unit_pumps"]
+
 # RC-33.11 is a report. It names the test that now holds the riser against a copy, its first finding.
 [[target_override]]
 bead = "RC-33.11"

@@ -27,8 +27,17 @@ impl Figure {
     /// The number at the start of the printed text: 35 of "35-50", 20 of "20 psig", 57359 of "57,359", 0.000629 of "6.29e-4",
     /// -0.7 of "−0.7" with a true minus sign, and 8648 of "8 648".
     /// A comma is a decimal one, as in "0,141" and "47,5", unless exactly three digits follow it and a number other than zero stands
-    /// before it, as in "57,359" and "1,729,750". Two dots or more part thousands, as in "1.450.530.594". Of "<0.001" it is the limit, 0.001.
+    /// before it, as in "57,359" and "1,729,750". Two dots or more part thousands, as in "1.450.530.594",
+    /// and so does a dot before a decimal comma, as in "4.498,3". Of "<0.001" it is the limit, 0.001.
     pub fn value(&self) -> f64 {
+        if let Some((whole, rest)) = self.printed.split_once(',') {
+            let thousands = whole.split_once('.').map(|(_, last)| last);
+            let digits = |text: &str| text.bytes().all(|b| b.is_ascii_digit());
+            if thousands.is_some_and(|last| last.len() == 3 && digits(last)) && digits(rest) {
+                let number = format!("{}.{rest}", whole.replace('.', ""));
+                return number.parse().expect("a number with a decimal comma");
+            }
+        }
         let digits = |c: char| c == '.' || c.is_ascii_digit();
         let number = self.printed.split(|c| !digits(c)).next().unwrap_or("");
         if number.matches('.').count() > 1 {

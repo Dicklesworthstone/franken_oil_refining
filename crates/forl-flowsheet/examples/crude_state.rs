@@ -48,7 +48,7 @@
 //! - **The refinery burns its own gas** in eleven heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70).
 //! - **The naphtha's hydrotreater** works on a copy of what the reformer gets: `state/naphtha_treater.rs` explains the rows (RC-33.72).
 //! - **Eight machines move the gas:** `state/gas_machines.rs` explains the rows (RC-33.74).
-//! - **Fourteen pumps lift the liquids:** `state/pumps.rs` explains the rows (RC-33.75).
+//! - **Twenty-two pumps lift the liquids:** `state/pumps.rs` explains the rows (RC-33.75, RC-33.77).
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -306,7 +306,7 @@ pub const UNKNOWN: [(&str, &str); 22] = [
     ),
     (
         "PUMPS",
-        "their size, the pipes, how high the liquid goes, and the pumps for reflux and for what is pumped around",
+        "their size, the pipes, how high the liquid goes, and the pumps inside the other units",
     ),
     (
         "PUMPS/cooling-water",

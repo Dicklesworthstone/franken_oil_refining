@@ -862,13 +862,13 @@ what leaves the last reactor.
 
 ## Pumps and their motors (RC-33.75)
 
-`src/pumps.rs` has the power that a pump and its motor take from the wires. `examples/pumps/mod.rs` puts fourteen of them beside the refinery from crude.
+`src/pumps.rs` has the power that a pump and its motor take from the wires. `examples/pumps/mod.rs` puts twenty-two of them beside the refinery from crude, eight at its two towers (RC-33.77).
 
 - **The law.** The shaft's power is volume times rise in pressure over the pump's efficiency. That is the least efficiency at the best point that Regulation (EU) No 547/2012 allows a water pump, over flow, head and speed. The motor has the least that Regulation (EU) 2019/1781 asks of class IE3 with four poles. Neither is fitted.
 - **Speed and stages.** `Pump::new` takes them as given. `Pump::choose` takes those with the best efficiency, from seven speeds and up to seven stages, among the pumps that the regulation covers. If none of them does it, the pump has seven stages, or the slowest speed and one stage, and `within` is false.
 - **The summit.** The formula would fall again for the greatest flows. A pump beyond the summit keeps the summit's efficiency.
 - **What it promises.** A greater pump of the same shape is never worse. The wires never give less than the liquid takes up. No stream of the refinery changes by a pump.
-- **What it does not promise.** For 17 real pumps it misses the best efficiency by 6.6 points, and the power on the meters of six groups by 37.9 in 100: level 1. It knows neither part load nor wear, thick oil, or the height of a unit.
+- **What it does not promise.** For 17 real pumps it misses the best efficiency by 6.6 points, the power on the meters of six groups by 37.9 in 100, and the listed power of 15 pumps designed for a refinery by 31.1: level 1. The five of those that move less than 140 m³/h come out 32 to 52 in 100 too low. It knows neither part load nor wear, thick oil, or the height of a unit.
 
 | Refusal | Code | When |
 |---|---|---|
@@ -879,10 +879,12 @@ what leaves the last reactor.
 
 A pump without flow stands still, which is no refusal: `Lift::lifted` gives `None`.
 
-`tests/pumps.rs` holds the stamped forecast, the law, the books and the refusals. `scripts/plant/pumps_reference.py` calculates the judges' pumps and those of every hour again, with the equations of IAPWS-IF97 written anew.
+`tests/pumps.rs` holds the stamped forecast, the law, the books and the refusals, `tests/unit_pumps.rs` the forecast for the refinery's design. `scripts/plant/pumps_reference.py` calculates the judges' pumps and those of every hour again, with the equations of IAPWS-IF97 written anew.
 
     cargo test --locked -p forl-flowsheet --test pumps -- --nocapture
     scripts/e2e/rc_33_pumps.sh OUT [DAY]
+    cargo test --locked -p forl-flowsheet --test unit_pumps -- --nocapture
+    scripts/e2e/rc_33_unit_pumps.sh OUT [DAY]
 
 ## A steam turbine between three mains (RC-33.73)
 

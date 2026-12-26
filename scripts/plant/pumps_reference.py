@@ -151,6 +151,11 @@ def rows():
             forl += count * lifted(*water(flow, head))["power"]
             rival += count * liquid(flow, head) / DOE
         out.append((plant, load, forl / 1e3, rival / 1e3))
+    # The unit designed for Taranto (RC-33.77): t/h, bar and kg/m³ from its table of streams.
+    for case in sorted({case for case, _ in SAID if case.startswith("unit-pump/")}):
+        kg_s = (said(case, "flow") + (said(case, "second_flow") if (case, "second_flow") in SAID else 0.0)) / 3.6
+        low, high = (said(case, f"pressure_{end}") * 1e5 for end in ("before", "behind"))
+        out.append((case, "power", lifted(kg_s, said(case, "density"), low, high)["power"] / 1e3, kg_s / said(case, "density") * (high - low) / DOE / 1e3))
     return out
 
 
@@ -196,6 +201,11 @@ def pressure(kelvin):
     return low
 
 
+def rise(service):
+    """By how much the pump of a service raises the pressure in the unit designed for Taranto, Pa."""
+    return (said(f"unit-pump/{service}", "pressure_behind") - said(f"unit-pump/{service}", "pressure_before")) * 1e5
+
+
 class Pumps:
     """What each lifts, from which pressure to which."""
 
@@ -218,6 +228,18 @@ class Pumps:
             "amine": ("REGENERATOR.0", water_kg_m3(LEAN), regenerator, loop, 0, 0),
             "fuel-gas-amine": ("GASREGENERATOR.0", water_kg_m3(LEAN), regenerator, said("gas-plant/sun-2023", "reabsorber_pressure") * 1e6, 0, 0),
             "cracked-gasoline": ("CRACKER.1", 0.7 * WATER, said("compressor/sun-2023", "suction_pressure") * 1e6, said("gas-plant/sun-2023", "absorber_pressure") * 1e6, 0, 0),
+        }
+        # At the towers (RC-33.77): stream, the density's kind or the stage whose row holds it, where the pressure stands, and the service of the design
+        # that lends its rise. The file prints no oils for a stage, so the density of its hot liquid is FORL's own row.
+        self.towers = {
+            "tower-reflux": ("TOWER/reflux", ("TOWER/condenser", "liquid_density"), "TOWER/reflux", "unstabilized-naphtha"),
+            "tower-top-pumparound": ("TOWER/pump.naphtha.hot", ("tray", "TOWER"), "TOWER/pump.naphtha.hot", "top-pumparound"),
+            "tower-middle-pumparound": ("TOWER/pump.kerosene.hot", ("tray", "TOWER"), "TOWER/pump.kerosene.hot", "middle-pumparound"),
+            "tower-bottom-pumparound": ("TOWER/pump.diesel.hot", ("tray", "TOWER"), "TOWER/pump.diesel.hot", "bottom-pumparound"),
+            "unstabilized-naphtha": ("OVERHEAD.0", "molecules", "TOWER/reflux", "unstabilized-naphtha"),
+            "kerosene": ("TOWER.2", "cuts", "TOWER/draw.kerosene", "kerosene"),
+            "vacuum-reflux": ("VACUUM/reflux", ("VACUUM/condenser", "liquid_density"), "VACUUM/reflux", "light-vacuum-gas-oil"),
+            "vacuum-pumparound": ("VACUUM/pump.heavy_gas_oil.hot", ("tray", "VACUUM"), "VACUUM/pump.heavy_gas_oil.hot", "heavy-vacuum-gas-oil"),
         }
 
     def density(self, day, stream, kind):
@@ -243,6 +265,19 @@ class Pumps:
             flow = day[stream, "mass_flow"]
             if flow:
                 found[name] = lifted(flow, self.density(day, stream, kind), ends[0], ends[1] + fires * FIRE + others * OTHER)
+        for name, (stream, kind, at, service) in self.towers.items():
+            flow, low = day[stream, "mass_flow"], day[at, "pressure"]
+            if isinstance(kind, str):
+                dense = self.density(day, stream, kind)
+            elif kind[0] == "tray":
+                # The stage that is as warm as the liquid drawn from it.
+                warm = [place for (place, quantity), value in day.items() if place.startswith(f"{kind[1]}/tray.") and quantity == "temperature" and value == day[stream, "temperature"]]
+                assert len(warm) == 1, (stream, warm)
+                dense = day[warm[0], "liquid_density"]
+            else:
+                dense = day[kind]
+            if flow:
+                found[name] = lifted(flow, dense, low, low + rise(service))
         made = sum(value for (place, quantity), value in day.items() if place.startswith("STEAM/from.") and quantity == "steam") / HOUR
         found["feed-water"] = lifted(made, water_kg_m3(said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO), self.tank, said("cracker/trecate", "steam_pressure") * 1e5 + AIR)
         last = [day["TURBINE/part.3", name] / HOUR for name in ("steam", "steam_around")]

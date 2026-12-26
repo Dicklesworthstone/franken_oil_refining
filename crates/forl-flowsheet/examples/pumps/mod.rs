@@ -1,6 +1,6 @@
-//! The pumps that lift the liquids of `crude_refinery.rs`, and the power that their motors need (`forl_flowsheet::pumps`, RC-33.75).
+//! The pumps that lift the liquids of `crude_refinery.rs`, and the power that their motors need (`forl_flowsheet::pumps`, RC-33.75, RC-33.77).
 //!
-//! FORL's units have always got their liquids at the pressure that they need, and nobody said who gives it. Fourteen pumps do. No stream changes.
+//! FORL's units have always got their liquids at the pressure that they need, and nobody said who gives it. Twenty-two pumps do. No stream changes.
 //!
 //! - **Before a pump** stands the pressure of the unit that it draws from. What a tower gives at its side counts as if it came from the top.
 //! - **Behind it** stands the pressure of the unit that it feeds, and what a fired heater and each exchanger on the way take. Both losses are those of the
@@ -9,7 +9,10 @@
 //! - **Water** has the density and the heat of FrankenSim's IF97 where it boils, and so has the amine's solution. Where it boils is said by SR1-86. An oil has that of 60 °F, although most come hot and lighter: a hot oil
 //!   has more volume to lift, so its pump needs more than FORL says.
 //!
-//! Pumps for reflux, pumparounds and the coker's recycle are not here, nor fans.
+//! - **Eight pumps at the two towers** lift the reflux, what is pumped around, the naphtha from the crude tower's head, and the kerosene. How much each
+//!   raises the pressure is a copy: what the same service gets in the new unit designed for Taranto (`unit-pump/` in the figures).
+//!
+//! Pumps inside the other units, the coker's recycle and all fans are not here.
 //!
 //! numbers: published (tests/fixtures/plant)
 
@@ -18,6 +21,7 @@ use super::own_gas::{HOUR_S, OwnGas};
 use super::refinery::{Basis, id, joints, plant::plant, reformer_drums, regenerator_operation};
 use super::{Whole, ZERO_K, gravity, naphtha_treater, tonnes};
 use forl_flowsheet::cracker::heat::GRAVITY as CRACKED;
+use forl_flowsheet::crude_tower::CrudeRun;
 use forl_flowsheet::network::ProcessStream;
 use forl_flowsheet::network::gas::GasError;
 use forl_flowsheet::network::petroleum::WATER_KG_M3;
@@ -25,6 +29,7 @@ use forl_flowsheet::network::tube::LiquidWater;
 use forl_flowsheet::network::water::Saturation;
 use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_PA};
 use forl_flowsheet::pumps::{Driven, GRAVITY, INDEX_40, Lift, PumpError};
+use forl_unitops::crude::cuts::hot_density;
 
 /// numbers: exact
 const ATMOSPHERE: f64 = 101_325.0;
@@ -270,6 +275,62 @@ fn asked(
     ])
 }
 
+/// The liquid on a stage of a tower: kg/m³ as hot as it is there, and its pressure.
+fn on(run: &CrudeRun, stage: usize) -> [f64; 2] {
+    let stage = &run.tower.stages[stage];
+    let cold = stage.liquid.iter().zip(&run.slices.gravity);
+    let volume: f64 = cold.map(|(kg, gravity)| kg / (gravity * WATER_KG_M3)).sum();
+    let dense = stage.liquid.iter().sum::<f64>() / volume;
+    [hot_density(stage.kelvin, dense), stage.pascal]
+}
+
+/// The pumps at the two towers (RC-33.77): for the reflux, for what is pumped around, and for two products that nothing lifted. Taranto's design has no
+/// pump for a reflux of its crude tower. FORL's gets the rise of the pump that lifts the naphtha from the same tower's head.
+fn at_towers(basis: &Basis, whole: &Whole<'_>) -> Vec<Asked> {
+    let kg_s = |stream: &ProcessStream| 1e3 * tonnes(basis, stream) / HOUR_S;
+    let rise = |service: &str| {
+        let of = |quantity: &str| 1e5 * plant(&format!("unit-pump/{service}"), quantity);
+        of("pressure_behind") - of("pressure_before")
+    };
+    let one = |name, service, kg_s, [kg_m3, before]: [f64; 2]| {
+        let pascal = [before, before + rise(service)];
+        let lift = Lift {
+            kg_s,
+            kg_m3,
+            pascal,
+        };
+        (name, lift, [0, 0])
+    };
+    let (crude, vacuum) = (&whole.tower, &whole.vacuum);
+    let towers = [&whole.front.tower, &whole.front.vacuum].map(|one| one.inner().operation());
+    let around = |name, service, run: &CrudeRun, tower: usize, pump: usize| {
+        let tray = towers[tower].tower.pumparounds[pump].tray;
+        let kg_s = run.tower.pumped_kg_h[pump] / HOUR_S;
+        one(name, service, kg_s, on(run, tray))
+    };
+    let back = |run: &CrudeRun| run.tower.reflux_kg_h / HOUR_S;
+    let head = "unstabilized-naphtha";
+    let (naphtha, kerosene) = (whole.outlet("OVERHEAD", 0), whole.outlet("TOWER", 2));
+    let light = 1e3 * tonnes(basis, naphtha) / naphtha_treater::volume_m3(naphtha);
+    let cold = gravity(basis, &kerosene.inventory) * WATER_KG_M3;
+    let side = on(crude, towers[0].tower.sides[0].tray)[1];
+    vec![
+        one("tower-reflux", head, back(crude), on(crude, 0)),
+        around("tower-top-pumparound", "top-pumparound", crude, 0, 0),
+        around("tower-middle-pumparound", "middle-pumparound", crude, 0, 1),
+        around("tower-bottom-pumparound", "bottom-pumparound", crude, 0, 2),
+        one(head, head, kg_s(naphtha), [light, on(crude, 0)[1]]),
+        one("kerosene", "kerosene", kg_s(kerosene), [cold, side]),
+        one(
+            "vacuum-reflux",
+            "light-vacuum-gas-oil",
+            back(vacuum),
+            on(vacuum, 0),
+        ),
+        around("vacuum-pumparound", "heavy-vacuum-gas-oil", vacuum, 1, 0),
+    ]
+}
+
 /// All pumps in one hour, each with the best that the regulation's formula has for it.
 pub fn run(
     basis: &Basis,
@@ -277,7 +338,8 @@ pub fn run(
     own: &OwnGas,
     pushed: &[Pushed],
 ) -> Result<Vec<Lifted>, Unlifted> {
-    let asked = asked(basis, whole, own, pushed).map_err(Unlifted::Water)?;
+    let mut asked = asked(basis, whole, own, pushed).map_err(Unlifted::Water)?;
+    asked.extend(at_towers(basis, whole));
     let each = asked.into_iter().map(|(name, lift, passes)| {
         Ok(Lifted {
             name,

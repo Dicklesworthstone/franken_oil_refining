@@ -1,4 +1,4 @@
-//! The pumps that lift the refinery's liquids in the rows of `crude_state.rs` (RC-33.75).
+//! The pumps that lift the refinery's liquids in the rows of `crude_state.rs` (RC-33.75, RC-33.77).
 //!
 //! - **`PUMPS/amine`** and its like are one pump each. `shaft_power` is what the liquid's volume times its rise in pressure asks for over `efficiency`, and
 //!   `power` what the motor draws for it from the wires. `head` is the rise in metres of this liquid.
@@ -22,6 +22,10 @@ const LOSSES: Origin<'static> = (
     "invented:the pressure of the unit behind it, and on the way the losses of crude-unit/dewania",
 );
 const TOWER: Origin<'static> = (Some(1), "model:forl_flowsheet::crude_tower");
+const LINE: Origin<'static> = (
+    Some(0),
+    "invented:a straight line between the printed pressures of the tower",
+);
 const COLUMN: Origin<'static> = (Some(2), "model:forl_flowsheet::light_column");
 const STRIPPER: Origin<'static> = (Some(1), "model:forl_flowsheet::naphtha_treater");
 const BOILING: Origin<'static> = (Some(0), "invented:water boils in the feed water's tank");
@@ -33,8 +37,14 @@ const fn figure(source: &'static str) -> Origin<'static> {
 const LOOP: Origin<'static> = figure("figure:hydrotreater/bandar-abbas/pressure");
 const SWEETENED: Origin<'static> = figure("figure:amine-circuit/signalta-a/reboiler_pressure");
 
+/// By how much a pump at a tower raises the pressure.
+const COPIED: Origin<'static> = (
+    Some(0),
+    "invented:the rise that the same service has in the unit designed for Taranto, unit-pump/ in the figures",
+);
+
 /// The stream that each pump lifts, and who gives the pressures at its ends.
-const PUMPS: [(&str, Option<&str>, [Origin<'static>; 2]); 14] = [
+const PUMPS: [(&str, Option<&str>, [Origin<'static>; 2]); 22] = [
     ("crude", Some("feed.crude"), [ATMOSPHERE, LOSSES]),
     ("crude-residue", Some("TOWER.6"), [TOWER, LOSSES]),
     ("vacuum-residue", Some("VACUUM.4"), [TOWER, LOSSES]),
@@ -85,6 +95,30 @@ const PUMPS: [(&str, Option<&str>, [Origin<'static>; 2]); 14] = [
         ],
     ),
     ("cooling-water", None, [ATMOSPHERE, LIFTED]),
+    ("tower-reflux", Some("TOWER/reflux"), [LINE, COPIED]),
+    (
+        "tower-top-pumparound",
+        Some("TOWER/pump.naphtha.hot"),
+        [LINE, COPIED],
+    ),
+    (
+        "tower-middle-pumparound",
+        Some("TOWER/pump.kerosene.hot"),
+        [LINE, COPIED],
+    ),
+    (
+        "tower-bottom-pumparound",
+        Some("TOWER/pump.diesel.hot"),
+        [LINE, COPIED],
+    ),
+    ("unstabilized-naphtha", Some("OVERHEAD.0"), [LINE, COPIED]),
+    ("kerosene", Some("TOWER.2"), [LINE, COPIED]),
+    ("vacuum-reflux", Some("VACUUM/reflux"), [LINE, COPIED]),
+    (
+        "vacuum-pumparound",
+        Some("VACUUM/pump.heavy_gas_oil.hot"),
+        [LINE, COPIED],
+    ),
 ];
 
 /// Which stream each pump lifts, for the header.
