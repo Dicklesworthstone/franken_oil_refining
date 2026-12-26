@@ -22,6 +22,7 @@ import leona_reference as leona
 import vacuum_tower_reference as vacuum
 from crude_cuts_reference import table as crudes
 from heavy_end_reference import printed
+from gaps import greatest  # noqa: E402
 
 PATH = leona.PLANT / "crude_vacuum_reference.tsv"
 TRACE = 1e-6  # slices of the residue are joined from the light end until together they weigh this share of it
@@ -152,7 +153,7 @@ def main():
     old, new = ([line.split("\t") for line in t.splitlines()[1:]] for t in (PATH.read_text(encoding="utf-8"), text))
     if [r[:3] for r in old] != [r[:3] for r in new]:
         raise SystemExit("other rows than in the file")
-    worst = max(abs(float(a[3]) - float(b[3])) / max(1.0, abs(float(b[3]))) for a, b in zip(old, new))
+    worst = greatest(abs(float(a[3]) - float(b[3])) / max(1.0, abs(float(b[3]))) for a, b in zip(old, new))
     print(f"{len(new)} rows, largest difference {worst:.1e}")
     if worst > 1e-6:
         raise SystemExit("the file differs")

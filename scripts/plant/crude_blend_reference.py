@@ -19,6 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_cuts_reference as typical_crudes
+from gaps import greatest  # noqa: E402
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "crude_blend_reference.tsv"
@@ -161,7 +162,7 @@ if __name__ == "__main__":
     if "--check" in sys.argv[1:]:
         kept = [line.split("\t") for line in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [int(k[0]) for k in kept] == [r[0] for r in found]
-        worst = max(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[1:], old[1:]))
+        worst = greatest(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[1:], old[1:]))
         print(f"{len(found)} rows, largest difference {worst:.1e}")
         sys.exit(1 if not worst <= 1e-6 else 0)
     lines = ["day\twith_the_cuts\twith_the_whole\tratio"] + ["\t".join([str(r[0]), *(f"{v:.6f}" for v in r[1:])]) for r in found]

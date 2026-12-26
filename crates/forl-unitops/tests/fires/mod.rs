@@ -4,6 +4,7 @@ use super::plant::{self, plant};
 use forl_thermo_bridge::gas::GasData;
 use forl_thermo_bridge::records::liquid_water;
 use forl_unitops::heater::flue::{AIR_OXYGEN, FlueGas, Fuel};
+use forl_unitops::network::det;
 
 pub const YEAR: &str = "refinery/taranto-2005";
 pub const FUELS: [&str; 3] = ["fuel_oil", "fuel_gas", "off_gas"];
@@ -288,7 +289,7 @@ pub fn flue([carbon, hydrogen, oxygen, nitrogen]: [f64; 4], left: f64) -> FlueGa
 /// Moles of water with a mole of dry air, from its dew point in °C and its pressure in hPa.
 pub fn damp(dew: f64, pressure: f64) -> f64 {
     let law = |what: &str| plant("air/vapor-pressure", what);
-    let vapor = law("factor") * 10_f64.powf(law("slope") * dew / (law("offset") + dew));
+    let vapor = law("factor") * det::pow(10.0, law("slope") * dew / (law("offset") + dew));
     vapor / (pressure - vapor)
 }
 

@@ -22,6 +22,7 @@ from math import exp, log, sqrt
 from pathlib import Path
 
 import numpy as np
+from gaps import greatest
 
 ROOT = Path(__file__).resolve().parents[2]
 PLANT = ROOT / "tests/fixtures/plant"
@@ -212,7 +213,7 @@ def check():
     again = dict(forecast())
     if again.keys() != POSTED.keys():
         sys.exit("the forecast has other cuts")
-    apart = [max(abs(again[key][i] - POSTED[key][i]) for key in POSTED) for i in range(5)]
+    apart = [greatest(abs(again[key][i] - POSTED[key][i]) for key in POSTED) for i in range(5)]
     print(f"{len(POSTED)} rows calculated again; largest differences: {apart[0]:.1e} K, {apart[1]:.1e} in density, {max(apart[2:]):.1e} volume points")
     if apart[0] > 0.006 or apart[1] > 1e-6 or max(apart[2:]) > 1e-3:
         sys.exit("the forecast does not come out again")
@@ -309,7 +310,7 @@ def records(path):
     worst = [0.0, 0.0, 0.0]
     for row in OILS:
         cas, mass = row["cas"], float(row["kg_kmol"])
-        worst[0] = max(worst[0], abs(float(single[cas]["Tb"]) - float(row["boiling_k"])))
+        worst[0] = greatest(worst[0], abs(float(single[cas]["Tb"]) - float(row["boiling_k"])))
         if row["gravity_from"] == "equation":
             gravity = density(cas, 288.706, mass)
         else:
@@ -317,17 +318,17 @@ def records(path):
             places = 4 if len(digits) == 6 or digits[4:] == "2" else len(digits) - 2
             celsius = int(digits[places:].ljust(2, "0"))
             gravity = (float("0." + digits[:places]) + 0.00085 * (celsius + ZERO - 288.706)) / WATER_60F
-            worst[1] = max(worst[1], abs(gravity - float(row["gravity_60f_right"])))
+            worst[1] = greatest(worst[1], abs(gravity - float(row["gravity_60f_right"])))
             if (row["gravity_from"] == "misread") != (places < 4):
                 sys.exit(f"{row['substance']}: {digits}")
             if places < 4:  # the forecast took four decimals and 25 degC for these
                 gravity = (float("0." + digits[:4]) + 0.00085 * (298.15 - 288.706)) / WATER_60F
             gravity *= WATER_60F
-        worst[1] = max(worst[1], abs(gravity / WATER_60F - float(row["gravity_60f"])))
+        worst[1] = greatest(worst[1], abs(gravity / WATER_60F - float(row["gravity_60f"])))
         if row["cst_100f"] != "-":
             c, k = [float(flowing[cas][f"C{i}"]) for i in range(1, 6)], 310.928
             thick = exp(c[0] + c[1] / k + c[2] * log(k) + (c[3] * k ** c[4] if c[3] else 0.0))
-            worst[2] = max(worst[2], abs(thick / density(cas, k, mass) * 1e3 - float(row["cst_100f"])))
+            worst[2] = greatest(worst[2], abs(thick / density(cas, k, mass) * 1e3 - float(row["cst_100f"])))
     print(f"{len(OILS)} hydrocarbons; largest differences: {worst[0]:.1e} K, {worst[1]:.1e} in density, {worst[2]:.1e} cSt")
     if max(worst[:2]) > 1e-7 or worst[2] > 1e-4 or any((row["cas"] in equation) != (row["gravity_from"] == "equation") for row in OILS):
         sys.exit("the table does not come from this archive")

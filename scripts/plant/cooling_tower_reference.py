@@ -280,7 +280,7 @@ def main():
         for points, posted in both:
             largest = {}
             for name, found in forecast(points).items():
-                miss = np.abs(found - np.array([float(f[name]) for f in posted]))
+                miss = np.nan_to_num(np.abs(found - np.array([float(f[name]) for f in posted])), nan=np.inf)
                 unit = LITRES if name.endswith(LITRES) else "K"
                 largest[unit] = max(largest.get(unit, 0), float(miss.max()))
                 if miss.max() > (0.02 if unit == LITRES else 0.001):

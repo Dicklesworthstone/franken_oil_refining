@@ -19,6 +19,7 @@ from scipy.optimize import root
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from amine_reference import water
+from gaps import greatest  # noqa: E402
 
 PATH = Path(__file__).resolve().parents[2] / "tests/fixtures/plant/sour_water_reference.tsv"
 R, WATER, PSI = 8.314462618, 0.018015, 6894.757293
@@ -244,7 +245,7 @@ def main():
     with open(PATH, encoding="utf-8") as f:
         old = [line.rstrip("\n").split("\t") for line in f][1:]
     same = [a[:2] for a in old] == [b[:2] for b in rows]
-    far = max((abs(float(x) - y) / max(abs(y), 1e-300) for a, b in zip(old, rows) for x, y in zip(a[2:], b[2:]) if y), default=0)
+    far = greatest((abs(float(x) - y) / max(abs(y), 1e-300) for a, b in zip(old, rows) for x, y in zip(a[2:], b[2:]) if y))
     print(f"{len(rows)} stages, largest difference {far:.1e}")
     return 0 if same and far < 1e-6 else 1
 

@@ -18,6 +18,7 @@ import sys
 import numpy as np
 
 from light_column_reference import GASES, PLANT, ZERO, BehindReformer, Column, Mixture, printed
+from gaps import greatest
 
 TABLE = "reformer_drum.tsv"
 STEPS = ("separator", "first_recontactor", "second_recontactor")
@@ -309,7 +310,7 @@ def main():
         return None
     with open(PLANT / TABLE, encoding="utf-8") as file:
         there = {row["quantity"]: float(row["drums"]) for row in csv.DictReader(file, delimiter="\t")}
-    apart = max(abs(there[q] - v) for q, (v, _) in found.items())
+    apart = greatest(abs(there[q] - v) for q, (v, _) in found.items())
     print(f"{len(found)} numbers, at most {apart:.1e} from {TABLE}")
     return int(there.keys() != found.keys() or apart > 6e-7)
 

@@ -18,6 +18,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_cuts_reference as cuts
 import crude_tower_reference as tower
+from gaps import greatest  # noqa: E402
 
 PATH = tower.FIXTURES / "crude_heater_reference.tsv"
 R, BASE, ZERO = 8.314462618, 300.0, 273.15  # FrankenSim's records begin at 300 K, and all heats count from there
@@ -248,7 +249,7 @@ def main():
         return
     old = PATH.read_text(encoding="utf-8").splitlines()
     assert [r.split("\t")[:2] for r in rows] == [r.split("\t")[:2] for r in old], "other rows"
-    worst = max(abs(float(a.split("\t")[2]) / float(b.split("\t")[2]) - 1) for a, b in zip(rows[1:], old[1:]))
+    worst = greatest(abs(float(a.split("\t")[2]) / float(b.split("\t")[2]) - 1) for a, b in zip(rows[1:], old[1:]))
     print(f"{len(rows) - 1} rows, largest difference {worst:.1e}")
     assert worst < 1e-7
 

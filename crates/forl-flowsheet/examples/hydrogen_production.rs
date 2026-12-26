@@ -267,7 +267,7 @@ pub fn run_case(
     // These Kp values are derived backwards from the plan's exact FX-EDR-20
     // material example at 1100 K. They are a reproducible synthetic equilibrium
     // problem, not thermochemical reference data. Total outlet amount is 5.4.
-    let q_smr = (0.4 * 2.4f64.powi(3) / (0.3 * 2.0)) * (25.0f64 / 5.4).powi(2);
+    let q_smr = (0.4 * det::powi(2.4, 3) / (0.3 * 2.0)) * det::powi(25.0 / 5.4, 2);
     let smr_energy = card("card:smr:l1:hydrogen-production@0.1.0", reference);
     let smr_card = SmrCard::new(
         smr_energy.unit_card().clone(),
@@ -283,12 +283,12 @@ pub fn run_case(
         [
             LogEquilibriumConstant {
                 reference_temperature_k: 1100.0,
-                log_k_at_reference: q_smr.ln(),
+                log_k_at_reference: det::ln(q_smr),
                 inverse_temperature_coefficient_k: 20_000.0,
             },
             LogEquilibriumConstant {
                 reference_temperature_k: 1100.0,
-                log_k_at_reference: 0.9f64.ln(),
+                log_k_at_reference: det::ln(0.9),
                 inverse_temperature_coefficient_k: -4000.0,
             },
         ],

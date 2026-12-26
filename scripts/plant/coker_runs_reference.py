@@ -14,6 +14,7 @@ Ways of reading the patent: `gauge` takes its drum pressure as a gauge pressure,
 import csv
 import sys
 from pathlib import Path
+from gaps import greatest
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = FIXTURES / "coker_runs_reference.tsv"
@@ -79,7 +80,7 @@ def main():
     elif "--check" in sys.argv[1:]:
         rows = lambda table: {tuple(line.split("\t")[:3]): float(line.split("\t")[3]) for line in table.splitlines()[1:]}
         kept, found = rows(PATH.read_text(encoding="utf-8")), rows(text)
-        apart = max(abs(kept[k] - found[k]) for k in kept) if kept.keys() == found.keys() else float("inf")
+        apart = greatest(abs(kept[k] - found[k]) for k in kept) if kept.keys() == found.keys() else float("inf")
         print(f"{len(kept)} numbers, at most {apart:.1e} apart")
         sys.exit(int(not apart < 1e-6))
     else:

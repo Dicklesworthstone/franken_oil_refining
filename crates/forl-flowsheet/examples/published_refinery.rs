@@ -218,7 +218,9 @@ pub struct More {
 fn diesel() -> HeatRecord {
     let oil = |quantity: &str| plant("oil/watson-nelson", quantity);
     let gravity = bandar("density");
-    let factor = ((bandar("boiling_point_50_percent") + 273.15) * 1.8).cbrt() / gravity;
+    // The platform's own cube root differs in its last digit between Linux and macOS.
+    let boils_r = (bandar("boiling_point_50_percent") + 273.15) * 1.8;
+    let factor = det::exp(det::ln(boils_r) / 3.0) / gravity;
     let scale = 4186.8 * (oil("k_constant") + oil("k_slope") * factor);
     // Per degree Fahrenheit, and at 0 °F.
     let slope = scale * (oil("slope") - oil("slope_gravity") * gravity) / 1e3;

@@ -21,6 +21,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R = 8.314462618
@@ -309,7 +310,7 @@ if __name__ == "__main__":
         with open(path, encoding="utf-8") as f:
             kept = [line.split("\t") for line in f.read().splitlines()[1:]]
         assert [k[:3] for k in kept] == [[str(v) for v in r[:3]] for r in found]
-        worst = max(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[3:], old[3:]))
+        worst = greatest(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[3:], old[3:]))
         print(f"{len(found)} rows, largest difference {worst:.1e}")
         sys.exit(1 if worst > 2e-5 else 0)
     lines = ["\t".join(COLUMNS)] + ["\t".join([str(v) for v in r[:3]] + [f"{v:.5f}" for v in r[3:]]) for r in found]

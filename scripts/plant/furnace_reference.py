@@ -23,6 +23,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.integrate import solve_bvp, solve_ivp
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, BOLTZMANN, AVOGADRO = 8.314462618, 1.380649e-23, 6.02214076e23
@@ -248,7 +249,7 @@ if "--check" in sys.argv[1:]:
     kept = table(path.name)
     if [(a, str(b), c) for a, b, c, _ in rows] != [(k["case"], k["depth_m"], k["quantity"]) for k in kept]:
         sys.exit("other rows than in the file")
-    worst = max(abs(r[3] / float(k["value"]) - 1) for r, k in zip(rows, kept))
+    worst = greatest(abs(r[3] / float(k["value"]) - 1) for r, k in zip(rows, kept))
     print(f"{len(rows)} rows, largest difference {worst:.1e} of the value")
     sys.exit(1 if worst > 1e-4 else 0)
 path.write_text("case\tdepth_m\tquantity\tvalue\n" + "".join(f"{a}\t{b}\t{c}\t{v:.8g}\n" for a, b, c, v in rows))

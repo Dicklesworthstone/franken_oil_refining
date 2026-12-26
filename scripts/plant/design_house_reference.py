@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import own_gas_reference as own
+from gaps import greatest  # noqa: E402
 
 PATH = own.PLANT / "design_house_reference.tsv"
 GCAL, HOUR = 4.1868e9, 3600.0
@@ -67,7 +68,7 @@ def check(path):
     found = work_out({unit: float(row["feed_kg_s"]) for unit, row in rows.items()})
     gaps = [abs(found[unit] / float(rows[unit]["net_gcal_t"]) - 1) for unit in UNITS]
     print(f"{len(gaps)} numbers, at most {max(gaps):.1e} of a number from the table's")
-    return int(len(rows) != len(UNITS) or max(gaps) > 1e-7)
+    return int(len(rows) != len(UNITS) or greatest(gaps) > 1e-7)
 
 
 def main():

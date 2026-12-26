@@ -23,6 +23,7 @@ import numpy as np
 
 from crude_tower_reference import FIXTURES, WATER, R, Tower, figures
 from crude_width_reference import capacity, hot, parachor
+from gaps import sized
 
 PATH = FIXTURES / "tower_width_reference.tsv"
 INCH, FOOT, BARREL = 25.4, 0.3048, 0.158987294928  # mm, m, m3
@@ -138,11 +139,14 @@ def main():
         return 0
     lines = [line.split("\t") for line in asked.table.read_text(encoding="utf-8").splitlines()[1:]]
     table = {(case, quantity): float(value) for case, quantity, value in lines}
+    if not all(map(math.isfinite, table.values())):
+        print("the table holds something that is no number")
+        return 1
     left = {key for key in table if key not in {row[:2] for row in found}}
     if asked.day is not None and left or any(case != "leona" for case, _ in left):
         print(f"not calculated: {sorted(left)[:3]}")
         return 1
-    gaps = {(case, quantity): abs(value - table.get((case, quantity), math.inf)) for case, quantity, value in found}
+    gaps = {(case, quantity): sized(abs(value - table.get((case, quantity), math.inf))) for case, quantity, value in found}
     worst = max(gaps, key=gaps.get)
     print(f"{len(gaps)} widths, the largest gap {gaps[worst]:.1e} m at {'/'.join(worst)}; {len(left)} rows need the day")
     if header:

@@ -18,6 +18,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.optimize import linprog
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "whole_site_reference.tsv"
@@ -143,7 +144,7 @@ def main():
         kept = [line.split("\t") for line in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [tuple(k[:3]) for k in kept] == [f[:3] for f in found], "other rows than in the file"
         pairs = [(float(k[i]), f[i]) for k, f in zip(kept, found) for i in (3, 4)]
-        worst = max(0.0 if a == b else abs(a - b) for a, b in pairs)
+        worst = greatest(0.0 if a == b else abs(a - b) for a, b in pairs)
         print(f"{len(found)} ranges, largest difference {worst:.1e} kt")
         return int(worst > 1e-4)
     PATH.write_text("case\trecycle\tline\tleast\tmost\n" + "".join(f"{c}\t{r}\t{n}\t{a:.6f}\t{b:.6f}\n" for c, r, n, a, b in found), encoding="utf-8")

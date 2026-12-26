@@ -14,6 +14,7 @@ from collections import defaultdict
 from statistics import fmean, pstdev
 
 from coker_runs_reference import FIXTURES, PRODUCTS, figures, shares, yields
+from gaps import greatest
 
 PATH = FIXTURES / "coker_residues_reference.tsv"
 NEW = ("chevron", "citgo", "petrobras", "suncor")
@@ -127,7 +128,7 @@ def main():
     elif "--check" in sys.argv[1:]:
         rows = lambda t: {tuple(line.split("\t")[:2]): float(line.split("\t")[2]) for line in t.splitlines()[1:]}
         kept, found = rows(PATH.read_text(encoding="utf-8")), rows(text)
-        apart = max(abs(kept[k] - found[k]) for k in kept) if kept.keys() == found.keys() else float("inf")
+        apart = greatest(abs(kept[k] - found[k]) for k in kept) if kept.keys() == found.keys() else float("inf")
         print(f"{len(kept)} numbers, at most {apart:.1e} apart")
         sys.exit(int(not apart < 1e-6))
     else:

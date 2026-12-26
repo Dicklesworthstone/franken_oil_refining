@@ -1607,7 +1607,7 @@ from the authors' own model. Only measured figures can score a model here.
 `python3 scripts/plant/check_figures.py --papers DIR --fetch` downloads the papers, compares their bytes and finds each
 number on its page. `amine_solubility.tsv` holds laboratory points in the same way, one per line, and `tank_losses.tsv` the losses
 measured at 42 tanks. `sour_water_strippers.tsv` is a survey of 60 strippers, read by eye from a scan: `tests/plant_figures.rs` checks it
-against itself. `sour_water_equilibrium.tsv` holds the 1980 report's measured pressures and its own results, read by eye too. The papers are not stored in this repository. `sources_rejected.tsv` says which ones were read or tried and not used.
+against itself. `tests/plant_tables.rs` finds a NaN or an infinity in any table there. `sour_water_equilibrium.tsv` holds the 1980 report's measured pressures and its own results, read by eye too. The papers are not stored in this repository. `sources_rejected.tsv` says which ones were read or tried and not used.
 
 | Unit | Plant | Model | Result |
 |---|---|---|---|

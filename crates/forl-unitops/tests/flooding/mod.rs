@@ -8,6 +8,7 @@
 use super::plant::plant;
 use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3, hot_density};
 use forl_unitops::crude::tower::Stage;
+use forl_unitops::network::det;
 
 const GAS_J_MOL_K: f64 = 8.314_462_618;
 const WATER_KG_KMOL: f64 = 18.015;
@@ -23,8 +24,8 @@ pub fn capacity(spacing_mm: f64, flow_parameter: f64) -> Option<f64> {
         of("constant")
             + of("factor")
                 * 1e-4
-                * spacing_mm.powf(of("spacing_power"))
-                * (-of("flow_factor") * flow_parameter.powf(of("flow_power"))).exp()
+                * det::pow(spacing_mm, of("spacing_power"))
+                * det::exp(-of("flow_factor") * det::pow(flow_parameter, of("flow_power")))
     })
 }
 
@@ -37,7 +38,7 @@ pub fn flow_parameter(liquid: f64, vapor: f64, liquid_kg_m3: f64, vapor_kg_m3: f
 pub fn flood_speed(capacity: f64, mn_m: f64, liquid_kg_m3: f64, vapor_kg_m3: f64) -> f64 {
     let of = |name: &str| plant("trays/fair", name);
     capacity
-        * (mn_m / of("tension")).powf(of("tension_power"))
+        * det::pow(mn_m / of("tension"), of("tension_power"))
         * ((liquid_kg_m3 - vapor_kg_m3) / vapor_kg_m3).sqrt()
 }
 
@@ -62,7 +63,7 @@ pub fn tension(cuts: &Cuts, stage: &Stage, liquid_kg_m3: f64, vapor_kg_m3: f64) 
             parachor(cuts.kg_kmol[i]) * more
         })
         .sum();
-    root.powi(4)
+    det::powi(root, 4)
 }
 
 /// Share of a tray's cross-section that the vapor has. The rest is a downcomer. That of the law's own example.

@@ -23,6 +23,7 @@ import crude_tower_reference as tower
 from crude_cuts_reference import table as crudes
 from heavy_end_reference import Law, mean_of_families, printed, volumes
 from vacuum_tower_reference import molar_mass
+from gaps import greatest  # noqa: E402
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "leona_reference.tsv"
@@ -246,7 +247,7 @@ def main():
     old, new = ([line.split("\t") for line in t.splitlines()[1:]] for t in (PATH.read_text(encoding="utf-8"), text))
     if [r[:2] for r in old] != [r[:2] for r in new]:
         raise SystemExit("other rows than in the file")
-    worst = max(abs(float(a[2]) - float(b[2])) for a, b in zip(old, new))
+    worst = greatest(abs(float(a[2]) - float(b[2])) for a, b in zip(old, new))
     print(f"{len(new)} rows, largest difference {worst:.1e}")
     if worst > 1e-6:
         raise SystemExit("the file differs")

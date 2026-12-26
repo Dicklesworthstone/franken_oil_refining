@@ -27,12 +27,19 @@ A unit has the highest level for which every lower one also holds.
 The simplest guess is often a copy: "like the run it was set on". Level 3 has asked for that since an outside check of 2026-12-23 (RC-33.11,
 `evidence/RC-33.11`). Before that, some units had been held against a copy and the cracker's riser had not. It lost its level 3 by it.
 
-Three rules go with the levels:
+Four rules go with the levels:
 
 - **Fitted and checked stay apart.** A plant that set a constant cannot also be the proof.
 - **The kind of each figure is recorded.** Plant papers mix measured, design and simulated numbers. Only measured ones score
   a model.
 - **Outside its range a model refuses.** It does not extrapolate quietly.
+- **A check must be able to fail.** A NaN is the quietest fault. Every comparison with one is false, so 48 of the scripts that calculate the
+  twin's numbers a second time once took it for no gap at all. `scripts/plant/check_planted.py` puts one in the first and the last
+  number of every script's own table, and all of them refuse it (RC-33.76). It proves that a check can fail, not that it looks at everything.
+
+A day of the refinery has the same digest on x86-64 Linux and on aarch64 macOS (RC-33.76). Before, 27 of its 297,288 numbers differed in the last
+digit, because examples and the test files they share took powers, logarithms and cube roots from the platform's own library.
+`crates/forl-flowsheet/tests/example_math.rs` keeps such calls out.
 
 ## 3. Where each unit stands
 

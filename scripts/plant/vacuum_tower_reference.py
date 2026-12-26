@@ -18,6 +18,7 @@ from scipy.optimize import brentq
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_tower_reference as crude
+from gaps import greatest  # noqa: E402
 
 PATH = crude.FIXTURES / "vacuum_tower_reference.tsv"
 ZERO, MMHG, WATER, BTU = 273.15, 133.322368, 18.015, 2326.0  # K, Pa, kg/kmol, J/kg per Btu/lb
@@ -324,7 +325,7 @@ def main():
     old, new = ([line.split("\t") for line in t.splitlines()] for t in (PATH.read_text(), text))
     if [r[:3] for r in old] != [r[:3] for r in new]:
         raise SystemExit("other rows than in the file")
-    worst = max(abs(float(a[3]) / float(b[3]) - 1) for a, b in zip(old[1:], new[1:]))
+    worst = greatest(abs(float(a[3]) / float(b[3]) - 1) for a, b in zip(old[1:], new[1:]))
     print(f"{len(new) - 1} rows, largest difference {worst:.1e} of the value")
     if worst > 1e-6:
         raise SystemExit("the file differs")

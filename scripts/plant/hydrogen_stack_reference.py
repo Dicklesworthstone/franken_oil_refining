@@ -23,6 +23,7 @@ from scipy.optimize import brentq
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_heater_reference as heater
 import detroit_heaters_reference as detroit
+from gaps import greatest  # noqa: E402
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "hydrogen_stack_reference.tsv"
@@ -337,7 +338,7 @@ def score():
     print(f"{'rms':37}" + "".join(f"{rms(m):13.2f}%" for m in miss.values()))
     for j, q in enumerate(JUDGED):
         print(f"{'rms ' + q:37}" + "".join(f"{rms(m[:, j]):13.2f}%" for m in miss.values()))
-    worst = max(abs(found / printed - 1) for _, found, printed in bookkeeping())
+    worst = greatest(abs(found / printed - 1) for _, found, printed in bookkeeping())
     law, rival = rms(miss["law"]), min(rms(miss[c]) for c in ("netl", "factors"))
     level = 1 if worst > 0.05 else 3 if law <= 10 and law < rival else 2
     print(f"verdict: {law:.2f} percent of at most 10, the better rival {rival:.2f}; NETL's streams within {100 * worst:.2f} percent of at most 5; level {level}")
@@ -376,7 +377,7 @@ def main():
     if "--check" in sys.argv[1:]:
         kept = [tuple(line.split("\t")) for line in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [k[:2] for k in kept] == [f[:2] for f in found], "other rows than in the file"
-        worst = max(abs(float(k[2]) / f[2] - 1) for k, f in zip(kept, found))
+        worst = greatest(0.0 if float(k[2]) == f[2] else abs(float(k[2]) / f[2] - 1) for k, f in zip(kept, found))
         print(f"{len(found)} numbers, largest difference {worst:.1e}")
         return int(worst > 1e-8)
     PATH.write_text("case\tquantity\tvalue\n" + "".join(f"{a}\t{b}\t{v:.12g}\n" for a, b, v in found), encoding="utf-8")

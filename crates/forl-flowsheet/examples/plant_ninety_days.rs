@@ -21,6 +21,7 @@
 #[path = "published_refinery.rs"]
 mod refinery;
 
+use forl_flowsheet::network::det;
 use forl_flowsheet::network::published::hydrotreater::BedOperation;
 use forl_types::{SimDurationNs, SimTimeNs};
 use forl_unitops::coker::cycle::{DrumBankCycle, DrumTiming};
@@ -111,7 +112,7 @@ fn catalyst(log: &mut Log, parts: i64) {
             ..fresh
         };
         // Newton's rule with a slope from two beds, on the logarithm of the sulfur.
-        let miss = |inlet_k| (bed(&basis, at(inlet_k), &last).sulfur_ppmw / goal).ln();
+        let miss = |inlet_k| det::ln(bed(&basis, at(inlet_k), &last).sulfur_ppmw / goal);
         for _ in 0..4 {
             let here = miss(inlet_k);
             inlet_k -= here * 0.1 / (miss(inlet_k + 0.1) - here);

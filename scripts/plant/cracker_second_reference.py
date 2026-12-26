@@ -21,6 +21,7 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 GAS_CONSTANT = 8.314462618
@@ -173,7 +174,7 @@ if __name__ == "__main__":
         with open(path, encoding="utf-8") as f:
             kept = [line.split("\t") for line in f.read().splitlines()[1:]]
         assert [k[:2] for k in kept] == [list(r[:2]) for r in found]
-        worst = max(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[2:], old[2:]))
+        worst = greatest(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[2:], old[2:]))
         print(f"{len(found)} rows, largest difference {worst:.1e}")
         sys.exit(1 if worst > 1e-6 else 0)
     else:

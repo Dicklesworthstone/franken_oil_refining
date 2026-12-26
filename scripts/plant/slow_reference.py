@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import brentq, least_squares, minimize_scalar
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, DAY = 8.314462618, 86400.0
@@ -202,7 +203,7 @@ def main():
     if [(a, str(b), c) for a, b, c, _ in rows] != [(k["case"], k["at"], k["quantity"]) for k in kept]:
         print("other rows than in the file")
         return 1
-    worst = max(abs(r[3] / float(k["value"]) - 1) for r, k in zip(rows, kept))
+    worst = greatest(abs(r[3] / float(k["value"]) - 1) for r, k in zip(rows, kept))
     print(f"{len(rows)} rows, largest difference {worst:.1e} of the value")
     return 1 if worst > 1e-4 else 0
 

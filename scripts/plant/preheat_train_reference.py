@@ -18,6 +18,7 @@ import collections
 import math
 import sys
 from pathlib import Path
+from gaps import sized
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = FIXTURES / "preheat_train_reference.tsv"
@@ -185,8 +186,8 @@ def check(path):
     again = {(case, quantity): value for case, quantity, value in table()}
     if len(kept) != len(lines) or kept.keys() != again.keys():
         sys.exit("the table has other rows")
-    worst = max(again, key=lambda key: abs(again[key] - kept[key]))
-    gap = abs(again[worst] - kept[worst])
+    worst = max(again, key=lambda key: sized(abs(again[key] - kept[key])))
+    gap = sized(abs(again[worst] - kept[worst]))
     print(f"{len(again)} numbers, largest gap {gap:.1e} at {' '.join(worst)}")
     return gap < 1e-6
 

@@ -8,6 +8,7 @@ use super::plant::plant;
 use forl_unitops::crude::CrudeError;
 use forl_unitops::crude::cuts::{Cuts, WATER_KG_M3, heavy_molar_mass, molar_mass, vapor_pressure};
 use forl_unitops::crude::tower::{Fractionated, Pumparound, Side, Tower, flash};
+use forl_unitops::network::det;
 
 pub const BEFORE: &str = "vacuum-column/lujan-before";
 pub const AFTER: &str = "vacuum-column/lujan-after";
@@ -133,7 +134,7 @@ impl Feed {
             .collect();
         let gravity: Vec<f64> = boiling_k
             .iter()
-            .map(|k| (1.8 * k).cbrt() / choice.watson)
+            .map(|k| det::exp(det::ln(1.8 * k) / 3.0) / choice.watson)
             .collect();
         let kg_kmol = boiling_k
             .iter()

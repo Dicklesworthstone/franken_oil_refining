@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "refinery_year_reference.tsv"
@@ -206,7 +207,7 @@ def main():
     elif "--check" in sys.argv:
         there = {(r["case"], r["quantity"]): float(r["value"]) for r in table(PATH.name)}
         assert set(there) == {r[:2] for r in rows}, "other rows"
-        worst = max(abs(there[c, q] - v) for c, q, v in rows)
+        worst = greatest(abs(there[c, q] - v) for c, q, v in rows)
         print(f"{len(rows)} numbers, the largest difference {worst:.1e}")
         sys.exit(int(worst > 1e-7))
     else:

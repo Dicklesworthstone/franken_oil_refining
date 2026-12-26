@@ -41,6 +41,7 @@ from cracker_catalyst_reference import steam_kj_kg
 from cracker_chimney_reference import GRI as SMOKE
 from crude_refinery_reference import GRI, WATER as DENSE, oil_heat
 from heaters_reference import plain
+from gaps import sized  # noqa: E402
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "own_gas_reference.tsv"
@@ -553,7 +554,7 @@ def compare(found, rows):
             continue
         kind, gap = apart(name, mine, rows[name])
         count += 1
-        most[kind] = max(most[kind], (gap, name), key=lambda one: one[0])
+        most[kind] = max(most[kind], (sized(gap), name), key=lambda one: one[0])
     return most, missing, count
 
 

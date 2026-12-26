@@ -176,7 +176,7 @@ def check():
     wrong = 0
     for name, (values, digits) in again.items():
         for run, value, was in zip(RUNS, values, column(name), strict=True):
-            if abs(value - was) > 0.6 * 10**-digits:
+            if not abs(value - was) <= 0.6 * 10**-digits:
                 wrong += 1
                 print(f"{run['campaign']} {run['source_row']} {name}: posted {was}, now {value}")
     print(f"{len(again) * len(RUNS)} numbers of the posted forecast calculated again, {wrong} differ")

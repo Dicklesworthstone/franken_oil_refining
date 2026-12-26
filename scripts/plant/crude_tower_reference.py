@@ -20,6 +20,7 @@ from scipy.sparse.linalg import spsolve
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from amine_reference import water
+from gaps import greatest  # noqa: E402
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = FIXTURES / "crude_tower_reference.tsv"
@@ -411,7 +412,7 @@ def main():
     new = [line.split("\t") for line in text.splitlines()]
     if [r[:3] for r in old] != [r[:3] for r in new]:
         raise SystemExit("other rows than in the file")
-    worst = max(abs(float(a[3]) / float(b[3]) - 1) for a, b in zip(old[1:], new[1:]))
+    worst = greatest(abs(float(a[3]) / float(b[3]) - 1) for a, b in zip(old[1:], new[1:]))
     print(f"{len(new) - 1} rows, largest difference {worst:.1e} of the value")
     if worst > 1e-6:
         raise SystemExit("the file differs")

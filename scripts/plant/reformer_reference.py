@@ -23,6 +23,7 @@ from pathlib import Path
 import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.optimize import least_squares
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 GAS_CONSTANT = 8.314462618
@@ -331,7 +332,7 @@ def main():
         kept = table(path.name)
         if [r[:3] for r in rows] != [(k["unit"], k["law"], k["quantity"]) for k in kept]:
             sys.exit("other rows than in the file")
-        worst = max(abs(r[3] - float(k["value"])) / max(1.0, abs(r[3])) for r, k in zip(rows, kept))
+        worst = greatest(abs(r[3] - float(k["value"])) / max(1.0, abs(r[3])) for r, k in zip(rows, kept))
         print(f"{len(rows)} rows, largest difference {worst:.1e} of the value")
         sys.exit(1 if worst > 1e-5 else 0)
     path.write_text("unit\tlaw\tquantity\tvalue\n" + "".join(f"{a}\t{b}\t{c}\t{v:.6f}\n" for a, b, c, v in rows))

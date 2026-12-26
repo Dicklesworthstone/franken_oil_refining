@@ -19,6 +19,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_heater_reference as heater
+from gaps import greatest  # noqa: E402
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "detroit_heaters_reference.tsv"
@@ -166,7 +167,7 @@ def main():
     if "--check" in sys.argv[1:]:
         kept = [tuple(line.split("\t")) for line in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [k[:2] for k in kept] == [f[:2] for f in found], "other rows than in the file"
-        worst = max(abs(float(k[2]) / f[2] - 1) for k, f in zip(kept, found))
+        worst = greatest(abs(float(k[2]) / f[2] - 1) for k, f in zip(kept, found))
         print(f"{len(found)} numbers, largest difference {worst:.1e}")
         return int(worst > 1e-8)
     PATH.write_text("case\tquantity\tvalue\n" + "".join(f"{a}\t{b}\t{v:.12g}\n" for a, b, v in found), encoding="utf-8")

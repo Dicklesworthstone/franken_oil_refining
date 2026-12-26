@@ -26,6 +26,7 @@ from pathlib import Path
 import numpy as np
 
 from staged_reference import Tower
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, ZERO, STANDARD, ATMOSPHERE = 8.31446261815324, 273.15, 298.15, 101325.0
@@ -785,7 +786,7 @@ def main():
                     if (row[way] == "-") != (row["quantity"] not in values):
                         raise ValueError(f"{plant.name} {row['quantity']} {way}")
                     if row[way] != "-":
-                        apart = max(apart, abs(values[row["quantity"]][0] - float(row[way])))
+                        apart = greatest(apart, abs(values[row["quantity"]][0] - float(row[way])))
             # The posted files have six decimals.
             differ += apart > 1.5e-6
             print(f"{plant.name}: {len(rows)} posted quantities, largest difference {apart:.1e}")

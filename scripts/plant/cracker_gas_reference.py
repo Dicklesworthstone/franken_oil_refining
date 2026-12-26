@@ -20,6 +20,7 @@ from scipy.optimize import brentq, fsolve
 
 import cracker_second_reference as second
 from cracker_second_reference import CATALYST, E, FIGURES, FIRST, GAS_CONSTANT, HEAT, OIL_LIQUID, OIL_VAPOR, PLANT, REACTIONS, STEAM
+from gaps import greatest
 
 PRINTED = np.array([FIGURES["cracker/han-chung", f"{r}_frequency"] for r in REACTIONS])
 BOIL = FIRST("vaporization_temperature")
@@ -251,7 +252,7 @@ if __name__ == "__main__":
     elif "--check" in sys.argv[1:]:
         kept = [line.split("\t") for line in path.read_text().splitlines()[1:]]
         assert [k[:2] for k in kept] == [list(r[:2]) for r in rows]
-        worst = max(abs(new[2] - float(old[2])) for new, old in zip(rows, kept))
+        worst = greatest(abs(new[2] - float(old[2])) for new, old in zip(rows, kept))
         print(f"{len(rows)} numbers, largest difference {worst:.1e}")
         sys.exit(1 if worst > 1e-6 else 0)
     else:

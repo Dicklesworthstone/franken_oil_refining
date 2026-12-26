@@ -204,7 +204,7 @@ def check(path):
     with open(path, encoding="utf-8", newline="") as table:
         kept = {(r["machine"], r["quantity"]): float(r["value"]) for r in csv.DictReader(table, delimiter="\t")}
     now = {(m, q): v for m, q, v in rows()}
-    far = [name for name in now.keys() | kept.keys() if name not in now or name not in kept or abs(now[name] / kept[name] - 1) > 1e-8]
+    far = [name for name in now.keys() | kept.keys() if name not in now or name not in kept or not abs(now[name] / kept[name] - 1) <= 1e-8]
     print(f"{len(now)} numbers, {len(far)} are not as in the table")
     for name in sorted(far)[:10]:
         print(" ".join(name), now.get(name), kept.get(name))

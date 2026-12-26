@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 from scipy.integrate import solve_ivp
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 GAS_CONSTANT = 8.314462618
@@ -69,7 +70,7 @@ path = PLANT / "riser_reference.tsv"
 if "--check" in sys.argv[1:]:
     with open(path) as f:
         kept = [[float(v) for v in line.split("\t")] for line in f.read().splitlines()[1:]]
-    worst = max(abs(a - b) for new, old in zip(rows, kept, strict=True) for a, b in zip(new, old, strict=True))
+    worst = greatest(abs(a - b) for new, old in zip(rows, kept, strict=True) for a, b in zip(new, old, strict=True))
     print(f"{len(rows)} rows, largest difference {worst:.1e}")
     sys.exit(1 if worst > 1e-6 else 0)
 path.write_text("\n".join(["\t".join(COLUMNS)] + ["\t".join([str(r[0]), *(f"{v:.9f}" for v in r[1:])]) for r in rows]) + "\n")

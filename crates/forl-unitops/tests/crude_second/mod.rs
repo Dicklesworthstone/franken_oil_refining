@@ -10,6 +10,7 @@ use super::plant::{Figure, figures, plant};
 use forl_unitops::crude::CrudeError;
 use forl_unitops::crude::cuts::{Cuts, heat, hot_density, molar_mass, vapor_pressure};
 use forl_unitops::crude::tower::{Fractionated, Pumparound, Side, Tower};
+use forl_unitops::network::det;
 
 const CASE: &str = "crude-column/baiji";
 const SIMULATED: &str = "crude-column/baiji-simulated";
@@ -199,7 +200,11 @@ pub fn crude(setup: &Setup) -> Cuts {
         // As if the curve were by mass: only how the gravities stand to each other is used.
         let alike = Cuts::new(&from_zero, 1.0, 1.0 / density, setup.width_k).expect("a crude");
         let relative: Vec<f64> = if setup.one_factor {
-            alike.boiling_k.iter().map(|b| (1.8 * b).cbrt()).collect()
+            alike
+                .boiling_k
+                .iter()
+                .map(|b| det::exp(det::ln(1.8 * b) / 3.0))
+                .collect()
         } else {
             alike.gravity.clone()
         };
@@ -410,6 +415,6 @@ pub fn guess() -> [f64; 4] {
 /// Root of the mean squared miss, K.
 pub fn miss(found: [f64; 4]) -> f64 {
     let seen = measured();
-    let sum: f64 = (0..4).map(|i| (found[i] - seen[i]).powi(2)).sum();
+    let sum: f64 = (0..4).map(|i| det::powi(found[i] - seen[i], 2)).sum();
     (sum / 4.0).sqrt()
 }

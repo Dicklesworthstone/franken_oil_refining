@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "hydrocracker_runs_reference.tsv"
@@ -239,7 +240,7 @@ if __name__ == "__main__":
     if "--check" in sys.argv[1:]:
         kept = [k.split("\t") for k in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [k[:4] for k in kept] == [list(r[:4]) for r in found]
-        worst = max(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[4:], old[4:]))
+        worst = greatest(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[4:], old[4:]))
         print(f"{len(found)} rows, largest difference {worst:.1e}")
         sys.exit(1 if not worst <= 2e-5 else 0)
     head = ("kind", "name", "second_name", "third_name", "first", "second", "third")

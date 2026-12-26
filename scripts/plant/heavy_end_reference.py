@@ -18,6 +18,7 @@ from scipy.optimize import least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from crude_cuts_reference import FIXTURES, family, table
+from gaps import greatest  # noqa: E402
 
 PATH = FIXTURES / "heavy_end_reference.tsv"
 VOLUME = 520  # °C: 968 °F, the end of the narrow cuts of the two crudes whose shares are by volume
@@ -202,7 +203,7 @@ def main():
     elif mode == "--check":
         old = [line.split("\t") for line in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [(int(k), n, q) for k, n, q, _ in old] == [(k, n, q) for k, n, q, _ in found]
-        apart = max(abs(float(v) - new) / (1.0 if q == "start_k" else 0.01) for (*_, q, v), (*_, new) in zip(old, found))
+        apart = greatest(abs(float(v) - new) / (1.0 if q == "start_k" else 0.01) for (*_, q, v), (*_, new) in zip(old, found))
         print(f"{len(old)} rows, largest difference {apart:.2g} of what is allowed")
         sys.exit(int(apart > 0.05))
     elif not mode:

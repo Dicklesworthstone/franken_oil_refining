@@ -9,6 +9,7 @@ use super::plant::{figures, plant};
 use forl_thermo_bridge::gas::GasData;
 use forl_unitops::crude::cuts::{Cuts, heat, vapor_pressure};
 use forl_unitops::crude::tower::{Fractionated, Pumparound, Side, Tower};
+use forl_unitops::network::det;
 
 const CASE: &str = "crude-column/radu";
 const SIMULATED: &str = "crude-column/radu-simulated";
@@ -218,7 +219,7 @@ pub fn guess(tower: &Tower) -> Vec<f64> {
             .collect();
         let gravity: Vec<f64> = edges
             .windows(2)
-            .map(|e| (1.8 * ((e[0] + e[1]) / 2.0 + ZERO_K)).cbrt())
+            .map(|e| det::exp(det::ln(1.8 * ((e[0] + e[1]) / 2.0 + ZERO_K)) / 3.0))
             .collect();
         let slices = Cuts {
             kg_h: vec![1.0; gravity.len()],
@@ -250,7 +251,7 @@ pub fn guess(tower: &Tower) -> Vec<f64> {
 pub fn misses(found: &[f64], measured: &[(String, f64)]) -> [f64; 2] {
     let rms = |range: std::ops::Range<usize>| {
         let n = range.len() as f64;
-        let sum: f64 = range.map(|i| (found[i] - measured[i].1).powi(2)).sum();
+        let sum: f64 = range.map(|i| det::powi(found[i] - measured[i].1, 2)).sum();
         (sum / n).sqrt()
     };
     [rms(0..12), rms(12..17)]

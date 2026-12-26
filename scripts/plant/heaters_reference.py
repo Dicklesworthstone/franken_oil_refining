@@ -30,6 +30,7 @@ import numpy as np
 
 import crude_heater_reference as heater
 import detroit_heaters_reference as detroit
+from gaps import sized
 
 FIXTURES = pathlib.Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = FIXTURES / "heaters_reference.tsv"
@@ -270,7 +271,7 @@ def main():
     if set(found) != set(table):
         print(f"rows that only one of the two has: {sorted(set(found) ^ set(table))[:4]}")
         return 1
-    gaps = {key: abs(value / table[key] - 1) for key, value in found.items()}
+    gaps = {key: sized(abs(value / table[key] - 1)) for key, value in found.items()}
     worst = max(gaps, key=gaps.get)
     print(f"{len(gaps)} numbers, {len(given)} of them {'from the table' if asked.day is None else 'from the day'}, the largest gap {100 * gaps[worst]:.1e} in 100 at {worst}")
     if apart is not None:

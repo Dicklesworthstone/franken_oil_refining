@@ -32,6 +32,7 @@ import leona_reference as leona
 import reformer_drum_reference as behind
 import reformer_reference as reformer
 from light_column_reference import STANDARD, ZERO, Column, Mixture, constants, keys, oconnell, printed
+from gaps import greatest  # noqa: E402
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 PATH = PLANT / "crude_refinery_reference.tsv"
@@ -335,7 +336,7 @@ def main():
         raise SystemExit("other rows than in the file")
     if nasa:
         return moved(old, new)
-    worst = max(abs(float(a[3]) - float(b[3])) / max(1.0, abs(float(b[3]))) for a, b in zip(old, new))
+    worst = greatest(abs(float(a[3]) - float(b[3])) / max(1.0, abs(float(b[3]))) for a, b in zip(old, new))
     print(f"{len(new)} rows, largest difference {worst:.1e} of the value")
     if worst > 1e-5:
         raise SystemExit("the file differs")

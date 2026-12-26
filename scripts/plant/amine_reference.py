@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.optimize import least_squares, root
+from gaps import greatest
 
 PLANT = Path(__file__).resolve().parents[2] / "tests/fixtures/plant"
 R, WATER, DENSITY = 8.314462618, 0.018015, 1030.0
@@ -281,7 +282,7 @@ def main():
         path.write_text("case\tquantity\tvalue\n" + "".join("\t".join(r) + "\n" for r in rows))
         return 0
     kept = {(r["case"], r["quantity"]): float(r["value"]) for r in table(path.name)}
-    worst = max(abs(float(v) - kept.get((c, q), math.inf)) / max(abs(float(v)), 1e-12) for c, q, v in rows)
+    worst = greatest(abs(float(v) - kept.get((c, q), math.inf)) / max(abs(float(v)), 1e-12) for c, q, v in rows)
     print(f"largest relative difference from the file: {worst:.1e}")
     return int(worst > 1e-5 or len(kept) != len(rows))
 

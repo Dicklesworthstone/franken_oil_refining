@@ -17,6 +17,7 @@ from scipy.optimize import brentq, least_squares, minimize_scalar
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import crude_tower_reference as crude
 import vacuum_tower_reference as vacuum
+from gaps import greatest  # noqa: E402
 
 PATH = crude.FIXTURES / "small_vacuum_reference.tsv"
 ZERO, MMHG, WATER, DENSITY = vacuum.ZERO, vacuum.MMHG, vacuum.WATER, 999.019  # K, Pa, kg/kmol, kg/m3 of water at 60 °F
@@ -261,7 +262,7 @@ def main():
         return
     rows = lambda text: {tuple(line.split("\t")[:2]): line.split("\t")[2] for line in text.splitlines()[1:]}
     kept, found = rows(PATH.read_text(encoding="utf-8")), rows(table())
-    apart = max(abs(float(kept[k]) - float(found[k])) for k in kept)
+    apart = greatest(abs(float(kept[k]) - float(found[k])) for k in kept)
     good = kept.keys() == found.keys() and apart < 1e-3
     print(f"{len(kept)} numbers, at most {apart:.1e} apart")
     sys.exit(int(not good))

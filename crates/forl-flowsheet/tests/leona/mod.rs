@@ -16,7 +16,7 @@ use forl_assay::heavy_end::HeavyEnd;
 use forl_assay::residue::{Piece, divide};
 use forl_flowsheet::carbon_numbers::{CARBONS, Totals, spread_between};
 use forl_flowsheet::crude_tower::{Boils, Crude, Known};
-use forl_flowsheet::network::{ComponentIx, MaterialAmount};
+use forl_flowsheet::network::{ComponentIx, MaterialAmount, det};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
 use forl_thermo_bridge::records::HeatRecord;
 use forl_unitops::crude::cuts::Cuts;
@@ -312,7 +312,7 @@ pub fn elements(number: usize) -> [f64; 7] {
 /// `examples/published_refinery.rs`, for an oil of any gravity that boils at `boils_c`.
 pub fn heat_record(gravity: f64, boils_c: f64) -> HeatRecord {
     let oil = |quantity: &str| plant("oil/watson-nelson", quantity);
-    let factor = ((boils_c + ZERO_C) * 1.8).cbrt() / gravity;
+    let factor = det::exp(det::ln((boils_c + ZERO_C) * 1.8) / 3.0) / gravity;
     let scale = 4186.8 * (oil("k_constant") + oil("k_slope") * factor);
     // Per degree Fahrenheit, and at 0 °F.
     let slope = scale * (oil("slope") - oil("slope_gravity") * gravity) / 1e3;

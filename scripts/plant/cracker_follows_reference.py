@@ -16,6 +16,7 @@ import sys
 import numpy as np
 
 import cracker_runs_reference as runs
+from gaps import greatest
 
 PATH = runs.PLANT / "cracker_follows_reference.tsv"
 COLUMNS = ("set_by", "run", "activity", "gas_factor", "extra_coke", "heat_factor", "dry_o2", "catalyst_to_oil", "bed_k", "conversion", "gasoline", "gas", "coke")
@@ -146,7 +147,7 @@ if __name__ == "__main__":
     if "--check" in sys.argv[1:]:
         kept = [line.split("\t") for line in PATH.read_text(encoding="utf-8").splitlines()[1:]]
         assert [k[:2] for k in kept] == [[str(v) for v in r[:2]] for r in found]
-        worst = max(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[2:], old[2:]))
+        worst = greatest(abs(a - float(b)) for new, old in zip(found, kept) for a, b in zip(new[2:], old[2:]))
         print(f"{len(found)} rows, largest difference {worst:.1e}")
         sys.exit(1 if not worst <= 2e-5 else 0)
     lines = ["\t".join(COLUMNS)] + ["\t".join([str(v) for v in r[:2]] + [f"{v:.5f}" for v in r[2:]]) for r in found]

@@ -136,7 +136,7 @@ def check():
     wrong = 0
     for name, values in again.items():
         for row, value in zip(POSTED, values[~CAL], strict=True):
-            if abs(value - float(row[name])) > 0.0015:
+            if not abs(value - float(row[name])) <= 0.0015:
                 wrong += 1
                 print(f"{row['campaign']} {row['source_row']} {name}: posted {row[name]}, now {value}")
     print(f"{len(again) * len(POSTED)} numbers of the posted forecast calculated again, {wrong} differ")
