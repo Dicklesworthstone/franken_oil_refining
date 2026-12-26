@@ -27,13 +27,16 @@ import season, { replanning, year } from "./figures/season";
 import session, { steps, TRIPPED, turn } from "./figures/session";
 import { commands, panel as terminal } from "./figures/terminal";
 import wall, { groups } from "./figures/wall";
+import warm, { given } from "./figures/warm";
 import whole from "./figures/whole";
 import { cents, group, percent, share, usd } from "./format";
 import { chapters, repo } from "./layout";
+import type { Warm } from "./warm";
 import { hourbar } from "./hourbar";
 import { icon, panel, title, type Panel } from "./parts";
 import { plantStills, still } from "./stills";
 import { everything, keep } from "./store";
+import warmed from "../data/warm.json";
 import made from "../data/whole.json";
 
 /** Where the hero's labels hang, in the 3D scene's own coordinates. */
@@ -118,6 +121,7 @@ export async function home() {
   keep("close", data.close);
   keep("season", days);
   keep("whole", made);
+  keep("warm", warmed);
   keep("crew", { head: calm.head, plant: calm.plant });
 
   /* ---------- Figures ---------- */
@@ -149,6 +153,8 @@ export async function home() {
     const s = refinery.start;
     return { day: last, fuel_oil_pct: 75, sulfur_discount: s.sulfur_discount, sulfur_plant: s.sulfur_plant, coker: s.coker, hydrogen: s.hydrogen, slate: slate(s.first, s.second, s.split) };
   }
+  const about = (kelvin: number) => (kelvin - 273.15).toFixed(0);
+  const megawatts = (watts: number) => (watts / 1e6).toFixed(0);
   if (behind < 1000) throw Error("The planner's opening move is already the best one");
   const yearly = replanning(days);
   const haverly = await pool.load(pool.start, data.ask);
@@ -316,6 +322,10 @@ export async function home() {
       { id: "whole", kicker: "The whole refinery", heading: "Crude goes in, *and this comes out.*", lede: `A refinery of ${joined} connected units takes in 15,300 tonnes of Venezuelan crude a day. Every ribbon is as wide as what it carries, and all of it comes from FORL’s own models of the units. Follow the sulfur, or the metals, and see where they end up.`, code: "crates/forl-flowsheet/examples/crude_refinery.rs" },
       await show("whole", whole, { label: "A refinery from its crude to its products", hint: "Pick a plant, or follow one element.", tag: "recorded", source: "Leona crude’s published assay", note: "Weights are for one hour.", how: "The crude is Leona, as the Oil &amp; Gas Journal printed it in 1997. Temperatures, pressures and catalysts come from published plants, and each unit runs its own model: 42 trays in the crude tower, four beds in the reformer, one dated run of a working cracker. Eleven heaters and the boilers burn the refinery’s own gas. What goes into a unit comes out of it, element by element. Nobody has printed a crude together with everything a refinery made from it, so these streams are worked out and not measured." }),
     ) +
+      section(
+        { id: "warm", kicker: "Before the heater", heading: "The oil going out *warms the oil coming in.*", lede: `Crude comes in at ${about(warmed.exchangers[0]!.warms[0]!)} °C and enters its tower at ${about(warmed.fire.warms[1]!)}. In ${warmed.exchangers.length} exchangers it first takes the heat of the oils that the towers send out. That leaves the heater ${megawatts(warmed.fire.gives)} MW to give, where cold crude would take ${megawatts(warmed.fire.gives + given(warmed as Warm))}.`, code: "crates/forl-flowsheet/src/train.rs" },
+        await show("warm", warm, { label: "The crude's temperature on its way to the heater", hint: "Pick an exchanger, or let the heater do it all.", tag: "recorded", note: "The same hour as the picture above.", how: "In every exchanger the hot oil and the crude flow against each other. One number says how readily heat passes in all of them, and it was set on a refinery at Suez. The order in which they stand is FORL’s own. The oils and their temperatures come from FORL’s models of the two towers, so this is worked out and not measured. Between two points the lines are drawn straight." }),
+      ) +
       section(
       { id: "flow", kicker: "The process diagram", heading: "Open any unit *and read its books.*", lede: "This plant takes sulfur and nitrogen out of oil, then turns part of that sulfur into something to sell. Color shows what form the sulfur is in, and thickness shows how much of it there is.", code: "crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs" },
       await show("flow", flow, { label: "Process diagram of the sulfur plant", hint: "Pick a unit, or change what the plant is fed.", tag: "runs", note: "Amounts are moles, from the engine’s own stream table." }),

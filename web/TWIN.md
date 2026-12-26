@@ -530,6 +530,23 @@ them. `bun run state FILE` cuts `data/whole.json` from that file, and `src/whole
   steam isn't drawn, because FORL counts it and pipes none of it. No ribbon is thinner than 1.4 pixels, so that a trace can still
   be seen.
 
+### How the crude warms up
+
+The chart below the sheet follows the crude of the same hour from 30 °C to the 359 °C at which it enters its tower: its
+temperature against the heat that it has taken up, and above it each hot oil that gave some. It is a drawing and no scene.
+`bun run state FILE` cuts `data/warm.json` from the same file as the sheet, and `src/warm.test.ts` holds the two against each
+other.
+
+- **It is the "Preheat train" of `docs/twin.md`, at level 1.** In each of eleven exchangers one hot oil and the crude flow
+  against each other. All eleven have the same number of transfer units, 1.274, set on the temperature that the crude reaches
+  in a refinery at Suez. For a design in South Africa the same number foretold 243 °C where its table prints 224, and 15 °C
+  were allowed. So the 240 °C ahead of the heater may be off by that much or more.
+- **FORL's own** is the order in which the crude meets the oils, the coldest first. No plant with this order was found.
+- **Computed** are the oils, their flows and their temperatures, by FORL's models of the crude tower and of the vacuum tower.
+- **"The heater alone"** is a sum and no second run of the refinery: the heat of the eleven exchangers and that of the heater.
+- **Straight lines** join the temperatures ahead of each exchanger and behind it. In the heater the crude begins to boil, so
+  its real way there is no straight line.
+
 ## 6. What is simplified
 
 Know these before you use a number.

@@ -1,0 +1,156 @@
+{
+ "about": "Written by `bun run state` from FORL's plant state: the first hour of the refinery from crude.",
+ "exchangers": [
+  {
+   "hot": "TOWER/pump.naphtha",
+   "from": "TOWER/tray.4",
+   "gives": 13055556,
+   "cools": [
+    416.73,
+    353.73
+   ],
+   "warms": [
+    303.15,
+    340.97
+   ]
+  },
+  {
+   "hot": "TOWER/kerosene",
+   "from": "TOWER/stripper.kerosene.6",
+   "gives": 1691970,
+   "cools": [
+    419.2,
+    363.63
+   ],
+   "warms": [
+    340.97,
+    345.68
+   ]
+  },
+  {
+   "hot": "VACUUM/light_gas_oil",
+   "from": "VACUUM/tray.2",
+   "gives": 5505287,
+   "cools": [
+    450.02,
+    377.9
+   ],
+   "warms": [
+    345.68,
+    360.77
+   ]
+  },
+  {
+   "hot": "TOWER/pump.kerosene",
+   "from": "TOWER/tray.12",
+   "gives": 9472222,
+   "cools": [
+    459.5,
+    394.5
+   ],
+   "warms": [
+    360.77,
+    385.85
+   ]
+  },
+  {
+   "hot": "TOWER/light_diesel",
+   "from": "TOWER/tray.20",
+   "gives": 1750113,
+   "cools": [
+    512.89,
+    421.75
+   ],
+   "warms": [
+    385.85,
+    390.37
+   ]
+  },
+  {
+   "hot": "TOWER/diesel",
+   "from": "TOWER/stripper.diesel.6",
+   "gives": 4632161,
+   "cools": [
+    534.9,
+    432.65
+   ],
+   "warms": [
+    390.37,
+    402.18
+   ]
+  },
+  {
+   "hot": "TOWER/pump.diesel",
+   "from": "TOWER/tray.25",
+   "gives": 6277778,
+   "cools": [
+    548.28,
+    503.28
+   ],
+   "warms": [
+    402.18,
+    417.84
+   ]
+  },
+  {
+   "hot": "VACUUM/heavy_gas_oil",
+   "from": "VACUUM/tray.7",
+   "gives": 7236660,
+   "cools": [
+    565.88,
+    462.48
+   ],
+   "warms": [
+    417.84,
+    435.43
+   ]
+  },
+  {
+   "hot": "VACUUM/pump.heavy_gas_oil",
+   "from": "VACUUM/tray.7",
+   "gives": 14673342,
+   "cools": [
+    565.88,
+    479.76
+   ],
+   "warms": [
+    435.43,
+    469.73
+   ]
+  },
+  {
+   "hot": "TOWER/gas_oil",
+   "from": "TOWER/stripper.gas_oil.6",
+   "gives": 1264083,
+   "cools": [
+    583.68,
+    501.78
+   ],
+   "warms": [
+    469.73,
+    472.6
+   ]
+  },
+  {
+   "hot": "VACUUM/residue",
+   "from": "VACUUM/tray.10",
+   "gives": 18190789,
+   "cools": [
+    652.46,
+    531.57
+   ],
+   "warms": [
+    472.6,
+    512.74
+   ]
+  }
+ ],
+ "desalted": 6,
+ "fire": {
+  "gives": 70108662,
+  "warms": [
+   512.74,
+   632.15
+  ]
+ }
+}
