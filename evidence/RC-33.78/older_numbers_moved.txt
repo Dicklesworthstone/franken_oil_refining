@@ -1,0 +1,15 @@
+# command: python3 moved_rel.py OLD_DAY DAY 10 (the script lies beside this file; 10 lets every move pass, the list of places is what counts)
+# revision: 5d7737a52094bb895a3ef283c134a4b89224142c; OLD_DAY is the day of RC-33.77, trial t77a, 615859f6b20347a3585c40e52419616c33f6bf42bb62233c9496d5060235fb83; DAY is what rc_33_crude_day.sh wrote
+old 299400 new 300288 gone 0 came 888 other words 0 moved 174 hours 24
+greatest move 1.52e+00 of the number, at TURBINE power_after_pumps in second 82800: 1650129.6278449008 -857191.4804795627
+  PUMPS power: 24
+  PUMPS/cooling-water efficiency: 24
+  PUMPS/cooling-water mass_flow: 24
+  PUMPS/cooling-water motor_efficiency: 2
+  PUMPS/cooling-water power: 24
+  PUMPS/cooling-water shaft_power: 24
+  PUMPS/cooling-water speed: 14
+  PUMPS/cooling-water stages: 14
+  TURBINE power_after_pumps: 24
+every older number is there and moved by no more than 10 of itself
+# exit: 0

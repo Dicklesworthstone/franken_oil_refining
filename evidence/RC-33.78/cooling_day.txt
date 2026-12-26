@@ -1,0 +1,4 @@
+at most 8.9e-04 of a number (allowed 0.001), at COOLING/fans power in hour 18
+at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17
+hour 18 needs the most cells: 3232.73 for 380.439 MW. The most heat has hour 11, 402.017 MW
+24 hours, 528 numbers: second calculation holds

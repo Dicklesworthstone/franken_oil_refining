@@ -1,0 +1,12 @@
+{"ts": "2026-12-26T16:06:02+00:00", "step": 1, "check": "test", "ok": true, "seconds": 48.7, "counted": "23 measured states, verdicts on beside_the_rival, both_fans, power_plants, taranto, towers_fan"}
+{"ts": "2026-12-26T16:06:19+00:00", "step": 2, "check": "second", "ok": true, "seconds": 16.7, "counted": "120 numbers, 0 are not as they were foretold"}
+{"ts": "2026-12-26T16:06:20+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 17.7, "counted": "netl-b1a tower_fans_kw forl 12169.34729014948 12169.359469347299"}
+{"ts": "2026-12-26T16:06:20+00:00", "step": 4, "check": "state", "ok": true, "seconds": 12.2, "counted": "cooling: 600 balances, 6.4e-13"}
+{"ts": "2026-12-26T16:06:26+00:00", "step": 5, "check": "day", "ok": true, "seconds": 10.2, "counted": "at most 8.9e-04 of a number (allowed 0.001), at COOLING/fans power in hour 18; at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17; hour 18 needs the most cells: 3232.73 for 380.439 MW. The most heat has hour 11, 402.017 MW; 24 hours, 528 numbers: second calculation holds"}
+{"ts": "2026-12-26T16:06:27+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 24.3, "counted": "heat: refused by ['cooling']; water: refused by ['cooling']"}
+{"ts": "2026-12-26T16:06:29+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 9.7, "counted": "24 hours, 528 numbers: second calculation fails in 1 numbers"}
+{"ts": "2026-12-26T16:06:29+00:00", "verdict": "both_fans", "words": "fails: 123.36 in 100 over 23 states where 20"}
+{"ts": "2026-12-26T16:06:29+00:00", "verdict": "towers_fan", "words": "fails: 61.84 in 100 over 5 states where 20, the rival 452.10"}
+{"ts": "2026-12-26T16:06:29+00:00", "verdict": "beside_the_rival", "words": "holds: 123.36 against 247.06"}
+{"ts": "2026-12-26T16:06:29+00:00", "verdict": "power_plants", "words": "fails: 490.68 in 100 over 21 plants where 20, the rival 262.20"}
+{"ts": "2026-12-26T16:06:29+00:00", "verdict": "taranto", "words": "fails: +76.29 in 100 of 650 kW where 15, the rival +79.37, with one pump +28.13"}

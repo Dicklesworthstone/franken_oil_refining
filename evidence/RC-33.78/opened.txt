@@ -1,0 +1,61 @@
+# When each covered line was read, and which of its numbers. The figures stand in tests/fixtures/plant/figures.tsv.
+# sha256 of the programs' whole log 74f9f59374c05b7bb3fc513254892ba011080b005068683643611a7b7fae8b05
+2026-12-26 02:36:05 UTC	web search for the text of an energy code on cooling towers (a law, no judge)
+2026-12-26 02:39:35 UTC	read: Washington State's energy code, table C403.3.2(7) with footnotes (law); description of Zenodo record 17312546 with masked digits; names of its files
+2026-12-26 02:49:18 UTC	document 3946, lines 5049-5095 numbers @all
+2026-12-26 02:49:18 UTC	document 3946, lines 5101-5109 numbers @all
+2026-12-26 02:49:19 UTC	document 3946, lines 5159-5173 numbers @all
+2026-12-26 02:49:19 UTC	document 3946, lines 5203-5215 numbers @all
+2026-12-26 02:49:19 UTC	document 3946, lines 5282-5285 numbers @all
+2026-12-26 02:49:19 UTC	document 3946, lines 5303-5316 numbers @all
+2026-12-26 02:49:39 UTC	NETL's baseline, lines 2439-2444 numbers @all
+2026-12-26 02:49:40 UTC	NETL's baseline, lines 3303-3309 numbers @all
+2026-12-26 02:49:40 UTC	NETL's baseline, lines 6422 numbers @all
+2026-12-26 02:49:40 UTC	NETL's baseline, lines 7856 numbers @all
+2026-12-26 02:49:41 UTC	NETL's baseline, lines 9474 numbers @all
+2026-12-26 02:49:41 UTC	NETL's baseline, lines 10837 numbers @all
+2026-12-26 02:49:42 UTC	NETL's baseline, lines 12465 numbers @all
+2026-12-26 02:49:42 UTC	NETL's baseline, lines 13879 numbers @all
+2026-12-26 02:49:43 UTC	NETL's baseline, lines 15288 numbers @all
+2026-12-26 02:49:45 UTC	NETL's baseline, lines 21013 numbers @all
+2026-12-26 02:49:45 UTC	NETL's baseline, lines 22266 numbers @all
+2026-12-26 02:49:46 UTC	NETL's baseline, lines 23386 numbers @all
+2026-12-26 02:49:46 UTC	NETL's baseline, lines 24593 numbers @all
+2026-12-26 02:49:47 UTC	NETL's baseline, lines 26693 numbers @all
+2026-12-26 02:49:47 UTC	NETL's baseline, lines 27520 numbers @all
+2026-12-26 02:49:48 UTC	NETL's baseline, lines 28395 numbers @all
+2026-12-26 02:49:48 UTC	NETL's baseline, lines 29362 numbers @all
+2026-12-26 02:49:49 UTC	NETL's baseline, lines 30191 numbers @all
+2026-12-26 02:49:49 UTC	NETL's baseline, lines 31070 numbers @all
+2026-12-26 02:49:50 UTC	NETL's baseline, lines 34146 numbers @all
+2026-12-26 02:49:51 UTC	NETL's baseline, lines 35356 numbers @all
+2026-12-26 02:49:51 UTC	NETL's baseline, lines 36445 numbers @all
+2026-12-26 02:49:52 UTC	NETL's baseline, lines 37310 numbers @all
+2026-12-26 02:49:52 UTC	NETL's baseline, lines 19790 numbers @all
+2026-12-26 02:49:53 UTC	NETL's baseline, lines 18612 numbers @all
+2026-12-26 03:01:21 UTC	forecast stamped 03:01:10/11; the powers are opened from here on
+2026-12-26 03:01:21 UTC	NETL's baseline, lines 6242 numbers @all
+2026-12-26 03:01:22 UTC	NETL's baseline, lines 7675 numbers @all
+2026-12-26 03:01:23 UTC	NETL's baseline, lines 9292 numbers @all
+2026-12-26 03:01:24 UTC	NETL's baseline, lines 10658 numbers @all
+2026-12-26 03:01:25 UTC	NETL's baseline, lines 12284 numbers @all
+2026-12-26 03:01:25 UTC	NETL's baseline, lines 13703 numbers @all
+2026-12-26 03:01:26 UTC	NETL's baseline, lines 15113 numbers @all
+2026-12-26 03:01:27 UTC	NETL's baseline, lines 19593 numbers @all
+2026-12-26 03:01:27 UTC	NETL's baseline, lines 20808 numbers @all
+2026-12-26 03:01:27 UTC	NETL's baseline, lines 23175 numbers @all
+2026-12-26 03:01:28 UTC	NETL's baseline, lines 24379 numbers @all
+2026-12-26 03:01:29 UTC	document 3946, lines 2517 numbers @all
+2026-12-26 03:01:29 UTC	document 3946, lines 6019 numbers @all
+2026-12-26 03:01:30 UTC	NETL's baseline, lines 26397 numbers @all
+2026-12-26 03:01:31 UTC	NETL's baseline, lines 27346 numbers @all
+2026-12-26 03:01:31 UTC	NETL's baseline, lines 28209 numbers @all
+2026-12-26 03:01:31 UTC	NETL's baseline, lines 29165 numbers @all
+2026-12-26 03:01:32 UTC	NETL's baseline, lines 30020 numbers @all
+2026-12-26 03:01:33 UTC	NETL's baseline, lines 30885 numbers @all
+2026-12-26 03:01:33 UTC	NETL's baseline, lines 33933 numbers @all
+2026-12-26 03:01:33 UTC	NETL's baseline, lines 35142 numbers @all
+2026-12-26 03:01:33 UTC	NETL's baseline, lines 36271 numbers @all
+2026-12-26 03:01:33 UTC	NETL's baseline, lines 37137 numbers @all
+2026-12-26 03:01:34 UTC	NETL's baseline, lines 22073 numbers @all
+2026-12-26 03:01:34 UTC	Almería: Ce_cc and Ce of the 24 states of cc_out_exp.csv

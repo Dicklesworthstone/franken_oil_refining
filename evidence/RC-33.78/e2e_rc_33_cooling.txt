@@ -1,0 +1,15 @@
+# command: scripts/e2e/rc_33_cooling.sh OUT DAY
+# revision: 5d7737a52094bb895a3ef283c134a4b89224142c; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+1 test          ok      23 measured states, verdicts on beside_the_rival, both_fans, power_plants, taranto, towers_fan
+2 second        ok      120 numbers, 0 are not as they were foretold
+3 second-fault  ok      netl-b1a tower_fans_kw forl 12169.34729014948 12169.359469347299
+4 state         ok      cooling: 600 balances, 6.4e-13
+5 day           ok      at most 8.9e-04 of a number (allowed 0.001), at COOLING/fans power in hour 18; at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17; hour 18 needs the most cells: 3232.73 for 380.439 MW. The most heat has hour 11, 402.017 MW; 24 hours, 528 numbers: second calculation holds
+6 state-fault   ok      heat: refused by ['cooling']; water: refused by ['cooling']
+7 day-fault     ok      24 hours, 528 numbers: second calculation fails in 1 numbers
+    both_fans fails: 123.36 in 100 over 23 states where 20
+    towers_fan fails: 61.84 in 100 over 5 states where 20, the rival 452.10
+    beside_the_rival holds: 123.36 against 247.06
+    power_plants fails: 490.68 in 100 over 21 plants where 20, the rival 262.20
+    taranto fails: +76.29 in 100 of 650 kW where 15, the rival +79.37, with one pump +28.13
+# exit: 0

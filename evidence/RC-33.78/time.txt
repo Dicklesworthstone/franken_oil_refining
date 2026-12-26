@@ -1,0 +1,14 @@
+9cfe08be8d7463bd70708476d7d8368fadb21b412412e37ae7b9de50b0cb8a67  programs78/old
+f6f7433433fe87acc2f8efdabd22c292ee2bdffc0baf078571ec4b0334da195f  programs78/new
+old turn 1: exit 0, 112.0 s, 1617 s of processor time, load 70, 615859f6b20347a3
+new turn 1: exit 0, 116.0 s, 1719 s of processor time, load 83, cc6596691c6e5a9b
+old turn 2: exit 0, 112.7 s, 1645 s of processor time, load 110, 615859f6b20347a3
+new turn 2: exit 0, 130.7 s, 1817 s of processor time, load 200, cc6596691c6e5a9b
+new / old: 1.098
+TIMED
+old turn 1: exit 0, 110.0 s, 1586 s of processor time, load 64, 615859f6b20347a3
+new turn 1: exit 0, 111.2 s, 1630 s of processor time, load 75, cc6596691c6e5a9b
+old turn 2: exit 0, 107.9 s, 1575 s of processor time, load 65, 615859f6b20347a3
+new turn 2: exit 0, 110.3 s, 1605 s of processor time, load 69, cc6596691c6e5a9b
+new / old: 1.016
+TIMED
