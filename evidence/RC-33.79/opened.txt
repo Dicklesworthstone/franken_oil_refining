@@ -1,0 +1,57 @@
+# When each covered line was read, and which of its numbers. The figures stand in tests/fixtures/plant/figures.tsv.
+# opened.log, sha256 of the whole log 2074da415108c09be1554511bf4a313281990d71af45bb2c3d2e481e31484faf
+2026-12-26 05:36:19 UTC lines 505 numbers @all
+2026-12-26 05:36:19 UTC lines 527 numbers @all
+2026-12-26 05:36:19 UTC lines 528 numbers @all
+2026-12-26 05:36:19 UTC lines 529 numbers @all
+2026-12-26 05:36:19 UTC lines 545 numbers @all
+2026-12-26 05:36:19 UTC lines 615 numbers @all
+2026-12-26 05:36:19 UTC lines 637 numbers @all
+2026-12-26 05:36:20 UTC lines 643 numbers @all
+2026-12-26 05:36:20 UTC lines 649 numbers @all
+2026-12-26 05:36:20 UTC lines 679 numbers @all
+2026-12-26 05:36:20 UTC lines 680 numbers @all
+2026-12-26 05:36:20 UTC lines 681 numbers @all
+2026-12-26 05:36:20 UTC lines 682 numbers @all
+2026-12-26 05:36:20 UTC lines 686 numbers @all
+2026-12-26 05:36:21 UTC lines 687 numbers @all
+2026-12-26 05:36:21 UTC lines 768 numbers @all
+2026-12-26 05:36:21 UTC lines 769 numbers @all
+2026-12-26 05:36:21 UTC lines 771 numbers @all
+2026-12-26 05:36:22 UTC lines 772 numbers @all
+2026-12-26 05:36:22 UTC lines 774 numbers @all
+2026-12-26 05:36:22 UTC lines 775 numbers @all
+2026-12-26 05:36:22 UTC lines 776 numbers @all
+2026-12-26 05:36:22 UTC lines 1036 numbers @all
+2026-12-26 05:36:22 UTC lines 1060 numbers @all
+2026-12-26 05:36:23 UTC lines 1212 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1213 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1214 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1215 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1224 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1226 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1227 numbers @3,4
+2026-12-26 05:36:23 UTC lines 1228 numbers @3,4
+2026-12-26 05:36:24 UTC lines 1237 numbers @3,4
+2026-12-26 05:36:24 UTC lines 1239 numbers @3,4
+2026-12-26 05:36:24 UTC lines 1240 numbers @3,4
+2026-12-26 05:36:24 UTC lines 1241 numbers @3,4
+# opened_measured.log, sha256 of the whole log a6fc4f2d67e4c15639104a1b088ddd9797b489a83eb1e2034d45c6cf224a1e2e
+2026-12-26 06:05:18 UTC lines 1212 numbers @all
+2026-12-26 06:05:19 UTC lines 1213 numbers @all
+2026-12-26 06:05:20 UTC lines 1214 numbers @all
+2026-12-26 06:05:20 UTC lines 1215 numbers @all
+2026-12-26 06:05:21 UTC lines 1224 numbers @all
+2026-12-26 06:05:22 UTC lines 1226 numbers @all
+2026-12-26 06:05:22 UTC lines 1227 numbers @all
+2026-12-26 06:05:23 UTC lines 1228 numbers @all
+2026-12-26 06:05:23 UTC lines 1237 numbers @all
+2026-12-26 06:05:24 UTC lines 1239 numbers @all
+2026-12-26 06:05:24 UTC lines 1240 numbers @all
+2026-12-26 06:05:24 UTC lines 1241 numbers @all
+# opened_after.log, sha256 of the whole log 9c4da126e5004bad243a45e8759a4b0b74c9c5e3b5445b9f366ae003abc8d922
+2026-12-26 06:06 UTC judged at 06:05:30 (judged80.txt). From here on the rest of the paper t80_water905 is read openly to look for the cause of the miss. Nothing found here changes a judgment.
+2026-12-26 06:07 UTC read openly: lines 490-700, 800-1010, 1060-1300. Found: the paper's formula (19) for the evaporation of one unit, taken twice with half of the class's power, lies above the measured loss of the table in all twelve classes.
+2026-12-26 06:10 UTC calculated (P/least80.py): with the heat of the paper's formulas and air that leaves saturated the least evaporation lies above the measured loss in all twelve classes, with air of 100 in 100 in four.
+2026-12-26 06:11 UTC the earlier paper t80_opole2021 is read openly at the lines on its mean measured loss, which the rule says is told.
+2026-12-26 06:16 UTC t80_opole2021 read openly: its period, weather and heat (after the judgment). Its page 13 prints for power unit 5: 576.6 MW, 813 t/h lost, 680 t/h evaporated, 1.41 m3/MWh.

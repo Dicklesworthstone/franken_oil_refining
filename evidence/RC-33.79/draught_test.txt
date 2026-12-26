@@ -1,0 +1,50 @@
+
+running 7 tests
+test vapor_makes_air_lighter_and_mist_makes_it_heavier ... ok
+test refusals_say_why ... ok
+told 1 C, 17000 J/kg: 13319 kg/s of dry air, 51.5 Pa, 1.32 m/s, water 14.05 to 9.98 C, 71.0 kg/s evaporate, 237.2 kg/GJ
+told 1 C, 42000 J/kg: 17385 kg/s of dry air, 88.9 Pa, 1.75 m/s, water 24.93 to 14.88 C, 195.5 kg/s evaporate, 264.5 kg/GJ
+told 10 C, 17000 J/kg: 11671 kg/s of dry air, 41.0 Pa, 1.20 m/s, water 20.58 to 16.51 C, 85.6 kg/s evaporate, 285.9 kg/GJ
+test cold_air_draws_better_and_dries_less ... ok
+told 10 C, 42000 J/kg: 15518 kg/s of dry air, 73.3 Pa, 1.61 m/s, water 30.30 to 20.25 C, 220.6 kg/s evaporate, 298.4 kg/GJ
+told 20 C, 17000 J/kg: 9919 kg/s of dry air, 30.9 Pa, 1.06 m/s, water 27.81 to 23.75 C, 100.0 kg/s evaporate, 334.2 kg/GJ
+told 20 C, 42000 J/kg: 13514 kg/s of dry air, 58.0 Pa, 1.46 m/s, water 36.38 to 26.34 C, 245.9 kg/s evaporate, 332.7 kg/GJ
+number opole-1 air 7.006 power 909.304 wind 1 lost 969.1 measured 742.599 cooled 15.23 measured 15.85
+told 30 C, 17000 J/kg: 8303 kg/s of dry air, 22.8 Pa, 0.93 m/s, water 35.20 to 31.14 C, 111.4 kg/s evaporate, 372.3 kg/GJ
+number opole-2 air 7.072 power 1054.557 wind 2 lost 1105.1 measured 885.605 cooled 15.74 measured 15.835
+number opole-3 air 6.896 power 1090.670 wind 3 lost 1135.3 measured 981.192 cooled 15.73 measured 16.289
+number opole-4 air 7.035 power 1141.913 wind 4 lost 1185.5 measured 1042.283 cooled 15.96 measured 16.386
+number opole-5 air 14.816 power 910.027 wind 1 lost 1097.8 measured 797.715 cooled 20.63 measured 21.3
+told FORL's code and the stamped numbers part by at most 5.8e-4 of a flow and 4.9e-3 K
+test forls_code_gives_what_was_stamped ... ok
+number opole-6 air 15.015 power 1244.289 wind 2 lost 1435.1 measured 1180.559 cooled 21.46 measured 21.261
+number opole-7 air 15.211 power 1235.232 wind 3 lost 1429.7 measured 1260.13 cooled 21.58 measured 21.169
+number opole-8 air 14.928 power 1170.516 wind 4 lost 1360.0 measured 1124.718 cooled 21.27 measured 20.373
+number opole-9 air 22.039 power 1076.775 wind 1 lost 1382.8 measured 1221.596 cooled 25.92 measured 25.383
+number opole-10 air 21.931 power 1171.848 wind 2 lost 1481.6 measured 1383.292 cooled 25.97 measured 25.393
+number opole-11 air 21.889 power 1282.604 wind 3 lost 1597.4 measured 1546.713 cooled 26.07 measured 25.2
+number opole-12 air 21.800 power 1317.031 wind 4 lost 1632.0 measured 1564.848 cooled 26.04 measured 25.112
+verdict calm_air fails 28.98 in 100, 10 allowed
+verdict every_class fails 19.86 in 100, 15 allowed
+verdict slope fails 1.2049 measured 1.3741 -12.31 in 100, 10 allowed
+verdict cooled_water holds 0.618 K, 2.0 allowed
+verdict better_than_the_balance fails 9.96 against 9.35 with FORL's water and 9.20 with the measured water
+told as they are, FORL 19.86, the balance 18.07 and 18.19 in 100
+verdict books holds 24 balances of water and heat 4.8e-12, draught 1.0e-9
+test the_books_of_opole ... ok
+told 30 C, 42000 J/kg: 11624 kg/s of dry air, 45.2 Pa, 1.31 m/s, water 42.76 to 32.72 C, 268.0 kg/s evaporate, 362.6 kg/GJ
+test draught_holds_the_air_and_the_books_close ... ok
+told the authors' formula for evaporation lies above their measured loss in 12 of 12 classes, by 0.6 to 36.4 in 100, root mean square 15.60
+told with air of 70 in 100 the measured loss is 0.735 to 0.977 of the least that must evaporate, below it in 12 of 12 classes
+told with air of 100 in 100 the measured loss is 0.879 to 1.165 of the least that must evaporate, below it in 2 of 12 classes
+told one unit alone would give at least 0.890 and at most 0.893 of the heat; the loss would have to fall further in 9 of 12 classes
+told over the 666 hours of the table: 578.5 MW for each unit, 1.038 t/MWh measured, FORL 1.179
+told one unit at 576.6 MW: 1.41 t/MWh lost and 1.179 evaporated in the earlier paper, FORL 1.037 at 7 °C, 1.163 at 15 °C and 1.270 at 22 °C
+told class of wind 1: FORL +27.11 in 100
+told class of wind 2: FORL +17.82 in 100
+told class of wind 3: FORL +10.82 in 100
+told class of wind 4: FORL +12.99 in 100
+test the_judgments ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.34s
+

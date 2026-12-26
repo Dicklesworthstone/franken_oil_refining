@@ -1,0 +1,13 @@
+# command: scripts/e2e/rc_33_draught.sh OUT
+# revision: 3c0c45d0f25c83c44731a5657aa7ef7772c3527a; host: x86_64-unknown-linux-gnu
+1 test          ok      12 measured classes, verdicts on better_than_the_balance, books, calm_air, cooled_water, every_class, slope
+2 second        ok      74 numbers, at most 1.0e-04 of a number (allowed 0.001) and 4.8e-04 K (allowed 0.01): second calculation holds
+3 lost-fault    ok      74 numbers, at most 2.0e-03 of a number (allowed 0.001) and 4.8e-04 K (allowed 0.01): second calculation fails
+4 cooled-fault  ok      74 numbers, at most 1.0e-04 of a number (allowed 0.001) and 5.0e-02 K (allowed 0.01): second calculation fails
+    calm_air fails 28.98 in 100, 10 allowed
+    every_class fails 19.86 in 100, 15 allowed
+    slope fails 1.2049 measured 1.3741 -12.31 in 100, 10 allowed
+    cooled_water holds 0.618 K, 2.0 allowed
+    better_than_the_balance fails 9.96 against 9.35 with FORL's water and 9.20 with the measured water
+    books holds 24 balances of water and heat 4.8e-12, draught 1.0e-9
+# exit: 0

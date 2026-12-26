@@ -1,0 +1,30 @@
+the table's own loss over power parts from its last column by at most 0.0396 t/MWh
+wind order in the rows: [1, 2, 3, 4, 1, 2, 3, 4, 1, 2, 3, 4] as in the forecast: True
+air C   power MW wind hours | lost measured  FORL  miss in 100 | t/MWh measured FORL | cooled measured  FORL  formula
+ 7.006  909.304    1    28 |   742.599    969.15  +30.51 | 0.818 1.0658 |  15.850  15.229  15.218
+ 7.072 1054.557    2    69 |   885.605   1105.10  +24.78 | 0.841 1.0479 |  15.835  15.740  15.597
+ 6.896 1090.670    3    40 |   981.192   1135.31  +15.71 | 0.908 1.0409 |  16.289  15.728  15.559
+ 7.035 1141.913    4    27 |  1042.283   1185.53  +13.74 | 0.939 1.0382 |  16.386  15.965  15.764
+14.816  910.027    1    33 |   797.715   1097.78  +37.62 | 0.837 1.2063 |  21.300  20.628  20.611
+15.015 1244.289    2    89 |  1180.559   1435.12  +21.56 | 0.930 1.1534 |  21.261  21.463  21.335
+15.211 1235.232    3    60 |  1260.130   1429.74  +13.46 | 1.032 1.1575 |  21.169  21.576  21.453
+14.928 1170.516    4    35 |  1124.718   1360.03  +20.92 | 0.973 1.1619 |  20.373  21.272  21.155
+22.039 1076.775    1    45 |  1221.596   1382.78  +13.19 | 1.124 1.2842 |  25.383  25.918  25.918
+21.931 1171.848    2   138 |  1383.292   1481.64   +7.11 | 1.195 1.2644 |  25.393  25.968  25.967
+21.889 1282.604    3    74 |  1546.713   1597.42   +3.28 | 1.236 1.2455 |  25.200  26.067  26.072
+21.800 1317.031    4    28 |  1564.848   1631.98   +4.29 | 1.212 1.2391 |  25.112  26.044  26.051
+1 lost water in calm air: 28.98 in 100, allowed 10: FAILS
+2 lost water in twelve classes: 19.86 in 100, allowed 15: FAILS
+3 warm calm over cold calm: FORL 1.2049, measured 1.3741, apart -12.31 in 100, allowed 10: FAILS
+4 cooled water: 0.618 K, allowed 2.0: HOLDS; mean +0.171; the designers' formula 0.633 K
+  the balance worked out again parts from the forecast's by at most 7.7e-06
+  rival with FORL's cooled water: shape 9.35, plain 18.07, mean +15.46 in 100; calm 27.49
+  rival with the measured cooled water: shape 9.19, plain 18.15, mean +15.66 in 100; calm 27.52
+5 what is left without the mean: FORL 9.96, the better rival 9.19: FAILS; plain FORL 19.86, mean +17.18
+told rule of thumb: twelve classes 37.03 in 100, calm 48.18, shape 19.07, mean +31.74; calm warm over cold 0.9794
+told wind class 1: mean miss +27.11 in 100
+told wind class 2: mean miss +17.82 in 100
+told wind class 3: mean miss +10.82 in 100
+told wind class 4: mean miss +12.99 in 100
+told no drift: twelve classes 19.72, calm 28.80
+JUDGED

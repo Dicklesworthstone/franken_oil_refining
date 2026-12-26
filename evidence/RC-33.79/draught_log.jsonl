@@ -1,0 +1,10 @@
+{"ts": "2026-12-26T17:26:53+00:00", "step": 1, "check": "test", "ok": true, "seconds": 12.2, "counted": "12 measured classes, verdicts on better_than_the_balance, books, calm_air, cooled_water, every_class, slope"}
+{"ts": "2026-12-26T17:27:46+00:00", "step": 2, "check": "second", "ok": true, "seconds": 52.7, "counted": "74 numbers, at most 1.0e-04 of a number (allowed 0.001) and 4.8e-04 K (allowed 0.01): second calculation holds"}
+{"ts": "2026-12-26T17:27:46+00:00", "step": 3, "check": "lost-fault", "ok": true, "seconds": 52.4, "counted": "74 numbers, at most 2.0e-03 of a number (allowed 0.001) and 4.8e-04 K (allowed 0.01): second calculation fails"}
+{"ts": "2026-12-26T17:27:46+00:00", "step": 4, "check": "cooled-fault", "ok": true, "seconds": 52.5, "counted": "74 numbers, at most 1.0e-04 of a number (allowed 0.001) and 5.0e-02 K (allowed 0.01): second calculation fails"}
+{"ts": "2026-12-26T17:27:46+00:00", "verdict": "calm_air", "words": "fails 28.98 in 100, 10 allowed"}
+{"ts": "2026-12-26T17:27:46+00:00", "verdict": "every_class", "words": "fails 19.86 in 100, 15 allowed"}
+{"ts": "2026-12-26T17:27:46+00:00", "verdict": "slope", "words": "fails 1.2049 measured 1.3741 -12.31 in 100, 10 allowed"}
+{"ts": "2026-12-26T17:27:46+00:00", "verdict": "cooled_water", "words": "holds 0.618 K, 2.0 allowed"}
+{"ts": "2026-12-26T17:27:46+00:00", "verdict": "better_than_the_balance", "words": "fails 9.96 against 9.35 with FORL's water and 9.20 with the measured water"}
+{"ts": "2026-12-26T17:27:46+00:00", "verdict": "books", "words": "holds 24 balances of water and heat 4.8e-12, draught 1.0e-9"}
