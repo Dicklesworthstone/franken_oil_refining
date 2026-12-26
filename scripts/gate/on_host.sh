@@ -16,6 +16,12 @@ for sent in $(git for-each-ref --format='%(refname)' 'refs/notes/forl-gate-*'); 
   git -c user.name=forl-gate -c user.email=gate@localhost notes --ref=forl-gate merge -q -s theirs "$sent" && git update-ref -d "$sent"
 done
 
+# In a copied build folder the tests that start a program still start the one of the old folder: its path is compiled into them, and cargo does not
+# see that. A new date on their sources has them built again.
+if [ "$(cat "$CARGO_TARGET_DIR/forl-gate.at" 2>/dev/null)" != "$CARGO_TARGET_DIR" ]; then
+  git grep -lz CARGO_BIN_EXE -- '*.rs' | xargs -0 touch && mkdir -p "$CARGO_TARGET_DIR" && echo "$CARGO_TARGET_DIR" > "$CARGO_TARGET_DIR/forl-gate.at" || exit 5
+fi
+
 from=$base
 git cat-file -e "$base:xtask/src/prepush.rs" 2>/dev/null || { from=$commit; say "$base has no gate, so $commit judges itself"; }
 if [ "$(cat "$folder/gate.of" 2>/dev/null)" != "$from" ]; then
