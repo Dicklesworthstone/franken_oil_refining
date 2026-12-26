@@ -147,8 +147,10 @@ pub fn tanks() -> Vec<Row> {
 }
 
 pub fn plant(case: &str, quantity: &str) -> f64 {
-    let all = figures();
-    let mut found = all
+    // The table is read once: a refinery asks it for hundreds of figures.
+    static ALL: std::sync::OnceLock<Vec<Figure>> = std::sync::OnceLock::new();
+    let mut found = ALL
+        .get_or_init(figures)
         .iter()
         .filter(|f| f.case == case && f.quantity == quantity);
     let figure = found

@@ -480,10 +480,12 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
 
 `tests/condenser.rs` holds it against 54 measured points that were foretold before they were read, where it fails, and against FrankenSim's own laws, with which it agrees. `docs/twin.md` has the results. `scripts/plant/condenser_reference.py` does the sums without FORL.
 `tests/condenser_service.rs` holds the laboratory's factor against new tubes at Humboldt Bay, where it fails, and `IN_SERVICE` against five loads of a Polish unit, where it holds narrowly. Both were foretold and stamped. `scripts/plant/condenser_service_reference.py` does those sums without FORL.
+`tests/turbine_seasons.rs` puts it behind a part of the turbine (RC-33.73) and holds both against a January and a July of a real unit. Five of six forecasts fail there. `scripts/plant/turbine_seasons_reference.py` does those sums without FORL.
 
-    cargo test --locked -p forl-flowsheet --test condenser --test condenser_service -- --nocapture
+    cargo test --locked -p forl-flowsheet --test condenser --test condenser_service --test turbine_seasons -- --nocapture
     scripts/e2e/rc_33_condenser.sh OUT
     scripts/e2e/rc_33_condenser_service.sh OUT
+    scripts/e2e/rc_33_turbine_seasons.sh OUT
 
 ## An air cooler (RC-33.37)
 

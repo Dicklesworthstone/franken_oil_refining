@@ -5921,3 +5921,18 @@ condenser/poland-200-2	pressure_authors	2.43	kPa	derived by the authors	condense
 condenser/poland-200-3	pressure_authors	2.43	kPa	derived by the authors	condenser-off-design-2021	12
 condenser/poland-200-4	pressure_authors	2.65	kPa	derived by the authors	condenser-off-design-2021	12
 condenser/poland-200-5	pressure_authors	3.20	kPa	derived by the authors	condenser-off-design-2021	12
+turbine/seasons-2015	rated_power	200	MW	design	condenser-seasons-2015	1
+turbine/seasons-2015	design_water	7995	kg/s	design	condenser-seasons-2015	2
+turbine/seasons-2015	design_cold	17	degC	design	condenser-seasons-2015	2
+turbine/seasons-2015	design_pressure	0.0414	bar	design	condenser-seasons-2015	2
+turbine/seasons-2015	design_steam_temperature	29.56	degC	design	condenser-seasons-2015	2
+turbine/seasons-2015	design_steam	123	kg/s	design	condenser-seasons-2015	2
+turbine/seasons-2015	january_coldest	9	degC	measured	condenser-seasons-2015	4
+turbine/seasons-2015	january_warmest	14	degC	measured	condenser-seasons-2015	4
+turbine/seasons-2015	july_coldest	20	degC	measured	condenser-seasons-2015	4
+turbine/seasons-2015	july_warmest	26	degC	measured	condenser-seasons-2015	4
+turbine/seasons-2015	least_steam	270	t/h	measured	condenser-seasons-2015	5
+turbine/seasons-2015	most_steam	450	t/h	measured	condenser-seasons-2015	5
+turbine/seasons-2015	nominal_power	60	MW	design	condenser-seasons-2015	5
+turbine/seasons-2015	power_lost	5	MW	derived by the authors	condenser-seasons-2015	5
+turbine/seasons-2015	power_lost_for	10	K	derived by the authors	condenser-seasons-2015	5
