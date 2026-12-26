@@ -27,15 +27,18 @@ import season, { replanning, year } from "./figures/season";
 import session, { steps, TRIPPED, turn } from "./figures/session";
 import { commands, panel as terminal } from "./figures/terminal";
 import wall, { groups } from "./figures/wall";
+import powered, { taken } from "./figures/power";
 import warm, { given } from "./figures/warm";
 import whole from "./figures/whole";
 import { cents, group, percent, share, usd } from "./format";
 import { chapters, repo } from "./layout";
+import type { Power } from "./power";
 import type { Warm } from "./warm";
 import { hourbar } from "./hourbar";
 import { icon, panel, title, type Panel } from "./parts";
 import { plantStills, still } from "./stills";
 import { everything, keep } from "./store";
+import moved from "../data/power.json";
 import warmed from "../data/warm.json";
 import made from "../data/whole.json";
 
@@ -122,6 +125,7 @@ export async function home() {
   keep("season", days);
   keep("whole", made);
   keep("warm", warmed);
+  keep("power", moved);
   keep("crew", { head: calm.head, plant: calm.plant });
 
   /* ---------- Figures ---------- */
@@ -155,6 +159,7 @@ export async function home() {
   }
   const about = (kelvin: number) => (kelvin - 273.15).toFixed(0);
   const megawatts = (watts: number) => (watts / 1e6).toFixed(0);
+  const spread = (of: (h: Power["hours"][number]) => number) => [Math.min, Math.max].map((end) => megawatts(end(...(moved as Power).hours.map(of)))).join(" to ");
   if (behind < 1000) throw Error("The planner's opening move is already the best one");
   const yearly = replanning(days);
   const haverly = await pool.load(pool.start, data.ask);
@@ -325,6 +330,10 @@ export async function home() {
       section(
         { id: "warm", kicker: "Before the heater", heading: "The oil going out *warms the oil coming in.*", lede: `Crude comes in at ${about(warmed.exchangers[0]!.warms[0]!)} °C and enters its tower at ${about(warmed.fire.warms[1]!)}. In ${warmed.exchangers.length} exchangers it first takes the heat of the oils that the towers send out. That leaves the heater ${megawatts(warmed.fire.gives)} MW to give, where cold crude would take ${megawatts(warmed.fire.gives + given(warmed as Warm))}.`, code: "crates/forl-flowsheet/src/train.rs" },
         await show("warm", warm, { label: "The crude's temperature on its way to the heater", hint: "Pick an exchanger, or let the heater do it all.", tag: "recorded", note: "The same hour as the picture above.", how: "In every exchanger the hot oil and the crude flow against each other. One number says how readily heat passes in all of them, and it was set on a refinery at Suez. The order in which they stand is FORL’s own. The oils and their temperatures come from FORL’s models of the two towers, so this is worked out and not measured. Between two points the lines are drawn straight." }),
+      ) +
+      section(
+        { id: "power", kicker: "The refinery’s own power", heading: "Its fires raise the steam *that moves its gas.*", lede: `One turbine takes the steam that is left over and gives ${spread((h) => h.turbine)}\u00a0MW, hour by hour. Eight machines take about ${megawatts((moved as Power).hours.reduce((sum, hour) => sum + taken(hour), 0) / moved.hours.length)}\u00a0MW of that to press air, hydrogen and cracked gas through the plant.`, code: "crates/forl-flowsheet/src/gas_machines.rs" },
+        await show("power", powered, { label: "The turbine’s power over a day, and what the machines take", hint: "Point at an hour, or pick a machine.", tag: "recorded", note: "The day of the refinery above.", how: "The least work that a gas needs comes from FrankenSim’s real-gas data, and a published efficiency for each kind of machine turns it into power. Beside two hydrogen compressors of a real refinery, FORL asks for about 16 in 100 more than their maker calculated. The turbine follows a published law. It dips when there is less gas to burn, because the boilers get what the heaters leave. The day is worked out and not measured: every hour the cracker runs another of a working plant’s dated runs, and FORL chose their order." }),
       ) +
       section(
       { id: "flow", kicker: "The process diagram", heading: "Open any unit *and read its books.*", lede: "This plant takes sulfur and nitrogen out of oil, then turns part of that sulfur into something to sell. Color shows what form the sulfur is in, and thickness shows how much of it there is.", code: "crates/forl-flowsheet/examples/hydroprocessing_sulfur.rs" },

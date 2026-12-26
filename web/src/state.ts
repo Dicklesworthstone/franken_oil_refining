@@ -3,7 +3,8 @@
  * engine write such text files, and `bun run state FILE` tells them apart. `plant_state` of `forl-flowsheet` has the four
  * beds of the catalytic reformer, which go into `data/reformer.json`. `crude_tower_state` of `forl-unitops` has the crude
  * tower (`crude.ts`). `crude_state` of `forl-flowsheet` has a refinery from crude, with every stream between its units
- * (`whole.ts`), every stage of its gas plant (`gas.ts`) and what warms its crude (`warm.ts`). `riser_state` in
+ * (`whole.ts`), every stage of its gas plant (`gas.ts`), what warms its crude (`warm.ts`) and what its turbine gives and its
+ * machines take (`power.ts`). `riser_state` in
  * `engine/src/bin` has the cracker's riser, half a meter at a time (`riser.ts`). Beside it stand `tubes_state` with the tubes
  * of a steam reformer (`tubes.ts`) and `exchanger_state` with 300 days of an exchanger that clogs (`exchanger.ts`), and
  * `turbine_state` with the steam between the wheels of the refinery's turbine (`turbine.ts`).
@@ -13,6 +14,7 @@ import { join, resolve } from "node:path";
 import { crude } from "./crude";
 import { exchanger } from "./exchanger";
 import { gas } from "./gas";
+import { power } from "./power";
 import { riser, type Top } from "./riser";
 import { tubes } from "./tubes";
 import { turbine } from "./turbine";
@@ -165,6 +167,7 @@ if (import.meta.main) {
     writeFileSync(join(root, "data/whole.json"), JSON.stringify(refinery, null, 1) + "\n");
     writeFileSync(join(root, "data/gas.json"), JSON.stringify(gas(state), null, 1) + "\n");
     writeFileSync(join(root, "data/warm.json"), JSON.stringify(warm(state), null, 1) + "\n");
+    writeFileSync(join(root, "data/power.json"), JSON.stringify(power(state), null, 1) + "\n");
     const total = (side: "from" | "to") => (refinery.streams.filter((s) => !s[side]).reduce((n, s) => n + s.weight, 0) / 1e6).toFixed(3);
     console.log(`${refinery.streams.length} streams, ${total("from")} t in and ${total("to")} t out an hour`);
   } else {

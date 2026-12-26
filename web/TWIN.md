@@ -547,6 +547,26 @@ other.
 - **Straight lines** join the temperatures ahead of each exchanger and behind it. In the heater the crude begins to boil, so
   its real way there is no straight line.
 
+### What the refinery's steam moves
+
+The chart after it goes through a day: what the steam turbine gives in each of 24 hours, and in layers under it what eight machines
+take to move the refinery's gas. `bun run state FILE` cuts `data/power.json` from the same file as the sheet, and
+`src/power.test.ts` holds it to the turbine in 3D, hour for hour.
+
+- **It is "Machines that move gas" of `docs/twin.md`, at level 1.** The least work comes from FrankenSim's data of the real gas.
+  Machines with pistons need it over 0.88, as the US Department of Energy
+  [prints](https://www.energy.gov/sites/prod/files/2015/08/f25/fcto_myrdd_delivery.pdf), and machines with wheels lose about a
+  quarter of the work in every small step of the pressure, which a
+  [patent](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/10724793) calls widely available. Nothing is fitted.
+- **Its test failed.** For two hydrogen compressors in the American Midwest FORL asks for 16 in 100 more power than their maker
+  calculated, and 10 were allowed. The page says so under "How it's worked out".
+- **The turbine** has its own part above, with the four real machines that its law was held against.
+- **The hours follow each other by FORL's choice.** In each one the cracker runs another dated run of a working plant. The runs with
+  little gas stand in the evening, and with less gas the boilers raise less steam: the six hours with the least gas to burn are
+  the six with the least power.
+- **Power left over** is a sum and no sale. FORL's pumps, fans, lights and the generator's losses are not taken off.
+- **The two hydrotreaters' hydrogen** comes to its machines with 28 bar, which FORL assumes.
+
 ## 6. What is simplified
 
 Know these before you use a number.
