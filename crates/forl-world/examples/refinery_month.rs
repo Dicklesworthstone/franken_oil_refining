@@ -45,11 +45,12 @@ fn result(
     ceiling: &Ceiling<'_>,
 ) -> Result<String, String> {
     let dollars = |cents: i128| cents / 100;
-    let most = ceiling.over(played)?.most;
+    // A ceiling is told in whole dollars that nobody passed either.
+    let most = -(-ceiling.over(played)?.most).div_euclid(100);
     Ok([
         format!("{{\"month\":{month},\"manager\":{}", quoted(manager)),
         format!("\"earned_usd\":{}", dollars(played.earned())),
-        format!("\"most_usd\":{}", dollars(most)),
+        format!("\"most_usd\":{most}"),
         format!("\"sales_usd\":{}", dollars(played.sales)),
         format!("\"crude_usd\":{}", dollars(played.crude)),
         format!("\"stocks_usd\":{}", dollars(played.stocks)),

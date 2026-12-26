@@ -35,7 +35,8 @@ pub struct StepContext<'a> {
     pub weights: &'a AtomicWeights,
     pub feeds: &'a BTreeMap<Port, ProcessStream>,
     pub max_passes: u32,
-    /// One charge per kernel evaluation, including rejected recycle passes.
+    /// One charge for each unit in every pass, rejected recycle passes included, whether the pass asks the unit or spares it.
+    /// That a spared unit is asked once more at the end costs nothing.
     /// Kernel implementations must independently bound work inside an evaluation.
     pub meter: &'a mut dyn WorkMeter,
     pub energy_budget: PlantEnergyBudget,

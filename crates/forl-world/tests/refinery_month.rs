@@ -14,6 +14,7 @@ use month::plant::{
     self, Action, CRUDE, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS, SHIP_HOURS, STOCKS,
     makes_fg,
 };
+use month::site::{self, own_gas};
 use std::sync::LazyLock;
 
 const LESS_DIESEL: Setting = Setting {
@@ -104,6 +105,27 @@ fn the_whole_refinery_is_one_unit_for_as_many_hours_as_its_crude_makes() {
             .iter()
             .all(|stream| stream.inventory.rows().is_empty())
     );
+}
+
+/// `crude_refinery` settles its hour as its own program does, and the month's usual hour has each of its streams, to the last quantum and joule.
+#[test]
+fn the_usual_hour_is_the_example_s_own() {
+    let (works, hour) = (&*WORKS, WORKS.usual());
+    let whole = site::run(&works.basis).unwrap();
+    let parted = site::parted(&works.basis, &whole);
+    let own = own_gas::run(&works.basis, &whole, &parted).unwrap();
+    let mut leaves = whole.leaves();
+    // What the refinery burns itself.
+    leaves.retain(|product| own_gas::GASES.iter().all(|gas| gas.1 != product.0));
+    leaves.extend(own.leaves());
+    let mut comes = whole.comes();
+    comes.extend(own.comes());
+    for (example, month) in [(comes, &hour.comes), (leaves, &hour.leaves)] {
+        assert!(example.len() > 1);
+        let month = month.iter().map(|(name, stream)| (*name, stream));
+        assert!(example.into_iter().eq(month));
+    }
+    assert_eq!(i128::from(hour.heat_j), whole.heat_j() + own.heat_j());
 }
 
 #[test]
@@ -415,8 +437,15 @@ fn a_play_that_cannot_be_is_no_point_of_the_problem() {
     let mut dearer = played.clone();
     dearer.landed[0].1 -= 1;
     for (what, wrong) in [("sold", more), ("ran", longer), ("landed", dearer)] {
-        assert!(ceiling.over(&wrong).is_err(), "{what}");
+        let why = ceiling.over(&wrong).err().expect(what);
+        let broken = ["RowViolation", "OutsideBox"].map(|rule| why.starts_with(rule));
+        assert!(broken.contains(&true), "{what}: {why}");
     }
+    // Books that claim a dollar more than the month brought.
+    let mut richer = played.clone();
+    richer.sales += 500_000;
+    let why = ceiling.over(&richer).err().expect("too rich");
+    assert!(why.starts_with("counted"), "{why}");
 }
 
 #[test]

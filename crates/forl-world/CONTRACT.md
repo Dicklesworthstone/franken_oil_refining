@@ -1846,8 +1846,8 @@ has six made-up units; here every hour comes from the network of published units
   proves nothing about which reaction happened, and it is wider than any single unit's card. Each unit inside was audited by its own card
   when the hour was settled.
 - **What stops it.** The crude is gone, or a product has no room. Then it stands for whole hours. A setting that a unit's model does not
-  cover is refused, and the manager is told which unit, which variable and the range. Those ranges are open to this seat: it runs the
-  refinery.
+  cover is refused, and the manager is told which unit, which variable and the range. A model that finds no answer inside its range is named
+  without one. Those ranges are open to this seat: it runs the refinery.
 - **What is left out.** Nothing here looks at the quality of a product: a kerosene that is drawn heavier sells at the same price. So more
   kerosene always pays, until the hydrotreater refuses. Of 23 settings that were tried 17 ran, and the best at the usual prices is 1200/950/1000, at the
   edge of what may be asked, and no manager here has a reason to leave it. The hydrotreater of the naphtha works on a copy of a stream, so
@@ -1890,9 +1890,12 @@ hold, then the refinery runs and a ship may land.
   the crude. A sale draws on the morning's tank and on the jetty's limit. A tank may hold what it has room for and the few hundred
   kilograms that the rounding can add. Crude stays on a ship only if the refinery stood before for at least as many hours; the first ship
   finds room for all of it, and each later one as well, as long as the refinery runs.
-- **What it is worth.** Over 100 months of 30 days that had no part in building it, the planner earns 20.18 million a month, which is
+- **What it is worth.** Over 100 months of 30 days that had no part in building the planner, it earns 20.18 million a month, which is
   0.75 [0.68, 0.83] million more than `waits for a price`, the best of the simple managers (19.43). It gets 87% of the ceiling, they 84%, and the
-  planner that cheats 97.7%. So most of what the planner leaves is the worth of knowing prices and ships ahead.
+  planner that cheats 97.7%. So most of what the planner leaves is the worth of knowing prices and ships ahead. The ceiling's cuts were mended after
+  three of these months had been looked at, so its share is not as fresh as the planner's lead.
 - **How close the ceiling lies.** In a middling month the manager that cheats gets 98.5% of it. In 6 of the 100 months it gets less than 90%, at worst
-  48% (month 2029, when crude was worth little). Part of that gap is the proof's own: for that month SciPy's solver finds 7.2 million as the best that the
-  problem allows, and the ceiling stands at 10.9. A ceiling is never too low, but in such months it says little. `evidence/RC-35/` has every month.
+  48% (month 2029: crude was dear, and a ton of it left 6 dollars at the prices of the day, where 40 are usual). There the ceiling stands at 10.92 million. SciPy's solver
+  finds 10.67 as the best that the problem allows, and 7.17 when no crude may stay on a ship. In the problem the refinery stands whenever that pays,
+  and the crude of a later ship goes unpaid; in the month it stands only when a tank is full. So the proof loses little there, and the problem
+  is what is loose. A ceiling is never too low, but in such months it says little. `evidence/RC-35/` has every month.

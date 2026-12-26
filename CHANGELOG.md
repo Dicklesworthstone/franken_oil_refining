@@ -3301,7 +3301,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **Every played month gets a ceiling** (`most_usd`): what nobody could have earned with those settings, whatever they knew. The proof is a set of multipliers, checked together with the month
   that was played, row by row. Players who throw dice looked for a month that the proof has no place for and found none.
 - So an agent's result can be read now: the planner reaches 87% of the ceiling and the best simple manager 84%. The same planner, told every price and ship
-  ahead, reaches 97.7%, so the ceiling is close as a rule. In 6 of the 100 months it is loose, when crude was worth little.
+  ahead, reaches 97.7%, so the ceiling is close as a rule. In 6 of the 100 months it is loose, when crude was dear and a ton of it left little.
 - The ceiling speaks about the settings of the menu and those that the player ran, and about no other.
 
 ---

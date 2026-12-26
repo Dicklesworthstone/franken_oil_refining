@@ -45,8 +45,9 @@ five managers play behind the gym's contract. Your own program can play it too, 
 `provisional_play` example of `forl-world`
 ([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). It can also run the
 refinery from crude for a month: set three flows of the crude tower, ask what an hour would make, and sell from the tanks
-([`refinery_month`](crates/forl-world/CONTRACT.md#a-month-at-the-refinery-from-crude-rc-34)). At the end it reads what it
-earned, what FORL's own planner earned, and a proof of what nobody could have passed. Several unit models are
+([`refinery_month`](crates/forl-world/CONTRACT.md#a-month-at-the-refinery-from-crude-rc-34)). Its ships, tanks and prices
+are invented. At the end it reads what it earned, what FORL's own planner earned, and a proved ceiling: what nobody could
+have passed with the settings of the planner's menu and those that it ran itself. Several unit models are
 held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
 and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says how far each one misses, and which units are invented.
 

@@ -444,9 +444,17 @@ impl<'a> Ceiling<'a> {
                 .map(Q::ceil)
                 .map_err(|why| format!("{why:?}"))
         };
+        let counted = cents(certificate.lower())?;
+        // A problem that counts a month for less than it earned has no place for it.
+        if counted < played.earned() {
+            return Err(format!(
+                "counted {counted} cents of {} earned",
+                played.earned()
+            ));
+        }
         Ok(Bounded {
             most: cents(certificate.upper().ok_or("no finite ceiling")?)?,
-            counted: cents(certificate.lower())?,
+            counted,
             certificate,
         })
     }

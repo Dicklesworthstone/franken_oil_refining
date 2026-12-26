@@ -5,17 +5,22 @@ use super::*;
 use forl_flowsheet::FlowsheetResult;
 use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
 
-/// Counts how often it is asked, and hands on what it gets, warmer by `memory` joules for each time before.
+/// How much warmer, in joules, a unit hands on what it gets when it was asked so often before.
+type Memory = fn(u32) -> Result<i64, String>;
+
+const NO_MEMORY: Memory = |_| Ok(0);
+
+/// Counts how often it is asked.
 fn counted<'a>(
     f: &Fixture,
     name: &str,
     times: &'a AtomicU32,
-    memory: i64,
+    memory: Memory,
 ) -> impl UnitKernel<Error = String> + use<'a> {
     FnKernel::new(
         f.spec(name, 1, 1, 0),
         move |_: &ComponentLayout, inputs: &[ProcessStream], _: &[ProcessHoldup]| {
-            let heat = memory * i64::from(times.fetch_add(1, Relaxed));
+            let heat = memory(times.fetch_add(1, Relaxed))?;
             let mut warmer = inputs[0].clone();
             warmer.enthalpy = warmer.enthalpy.add_heat(heat).unwrap();
             let mut output = KernelOutput::transfer(vec![warmer]);
@@ -31,13 +36,13 @@ fn run(
     limit: i64,
     opening: i64,
     retreats: u32,
-    memory: i64,
+    memory: Memory,
 ) -> (Result<FlowsheetResult, RunError<String>>, [u32; 3], u64) {
     let f = Fixture::new();
     let times = [const { AtomicU32::new(0) }; 3];
     let ahead = counted(&f, "ahead", &times[0], memory);
-    let inside = counted(&f, "inside", &times[1], 0);
-    let behind = counted(&f, "behind", &times[2], 0);
+    let inside = counted(&f, "inside", &times[1], NO_MEMORY);
+    let behind = counted(&f, "behind", &times[2], NO_MEMORY);
     let mixer = MapError::new(Mixer::new(f.card("mixer"), 2).unwrap(), |error| {
         format!("{error:?}")
     });
@@ -100,7 +105,7 @@ fn run(
 
 #[test]
 fn only_units_whose_inlets_change_are_worked_out_again() {
-    let (result, [ahead, inside, behind], work) = run(i64::MAX, 0, 0, 0);
+    let (result, [ahead, inside, behind], work) = run(i64::MAX, 0, 0, NO_MEMORY);
     let result = result.unwrap();
     let passes = result.receipt.passes;
     assert!(passes > 5, "{passes}");
@@ -112,7 +117,7 @@ fn only_units_whose_inlets_change_are_worked_out_again() {
 
 #[test]
 fn the_answer_is_that_of_a_run_that_evaluates_everything() {
-    let (circled, ..) = run(i64::MAX, 0, 0, 0);
+    let (circled, ..) = run(i64::MAX, 0, 0, NO_MEMORY);
     let circled = circled.unwrap();
     let MaterialAmount::Attributed { bulk_umol, .. } =
         circled.state.tears[&port("SWING", 1)].inventory.rows()[&ComponentIx(0)]
@@ -120,7 +125,7 @@ fn the_answer_is_that_of_a_run_that_evaluates_everything() {
         panic!("the recycle is oil")
     };
     // From the answer one pass is enough, and in it every unit is asked.
-    let (fresh, asked, _) = run(i64::MAX, bulk_umol[0], 0, 0);
+    let (fresh, asked, _) = run(i64::MAX, bulk_umol[0], 0, NO_MEMORY);
     let fresh = fresh.unwrap();
     assert_eq!((fresh.receipt.passes, asked), (1, [1, 1, 1]));
     assert_eq!(circled.units, fresh.units);
@@ -132,8 +137,8 @@ fn the_answer_is_that_of_a_run_that_evaluates_everything() {
 
 #[test]
 fn a_refused_guess_does_not_ask_the_unit_ahead_again() {
-    let (free, ..) = run(i64::MAX, 0, 0, 0);
-    let (bounded, [ahead, ..], _) = run(1_700, 0, 1, 0);
+    let (free, ..) = run(i64::MAX, 0, 0, NO_MEMORY);
+    let (bounded, [ahead, ..], _) = run(1_700, 0, 1, NO_MEMORY);
     let (free, bounded) = (free.unwrap(), bounded.unwrap());
     assert_eq!((bounded.receipt.retreats, ahead), (1, 2));
     assert_eq!(bounded.products, free.products);
@@ -142,9 +147,18 @@ fn a_refused_guess_does_not_ask_the_unit_ahead_again() {
 
 #[test]
 fn a_kernel_with_a_memory_is_found_out() {
-    let (result, ..) = run(i64::MAX, 0, 0, 1);
-    match result.unwrap_err() {
-        RunError::KernelPinMismatch(unit) => assert_eq!(unit, id("AHEAD")),
-        other => panic!("{other:?}"),
+    // One answers otherwise when it is asked again, and one refuses.
+    let warms_up: Memory = |before| Ok(i64::from(before));
+    let refuses: Memory = |before| match before {
+        0 => Ok(0),
+        _ => Err("not again".into()),
+    };
+    for memory in [warms_up, refuses] {
+        let (result, [ahead, ..], _) = run(i64::MAX, 0, 0, memory);
+        assert_eq!(ahead, 2);
+        match result.unwrap_err() {
+            RunError::KernelPinMismatch(unit) => assert_eq!(unit, id("AHEAD")),
+            other => panic!("{other:?}"),
+        }
     }
 }

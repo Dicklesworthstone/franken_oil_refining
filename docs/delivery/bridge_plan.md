@@ -346,7 +346,7 @@ are estimates, not measurements.
   them are booked as yield.
   Since RC-35 the same exact solver plans the refinery from crude (RC-34) ten days ahead, without knowing prices or ships beforehand. Over
   100 fresh months it earns 0.75 [0.68, 0.83] million made-up dollars more than the best simple manager and gets 87% of a ceiling that is proved
-  for each month.
+  for each month. That ceiling speaks about the eight settings of the planner's menu and those that a player ran, and about no other.
 - **Before:** plans knew prices but no plant; the plant knew physics but no money.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
