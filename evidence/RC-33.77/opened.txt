@@ -1,0 +1,18 @@
+# When each part of the covered document was read, and which of its numbers. The figures stand in tests/fixtures/plant/figures.tsv.
+# sha256 of the programs' whole log aa2d8442520ea7ac29a0652a213f3dd138bd66731da01ab1e94e304da00d8e24
+2026-12-26 01:21:39 UTC document 3946: names of the streams in the heads of the table 'Bilanci di Materia ed Energia', no value
+2026-12-26 01:40 UTC, drawings 3952 to 3954: tags of machines and names of streams read in the clear with a script, every other text with its digits covered. No value.
+2026-12-26 01:41 UTC, drawings 3955 to 3959: the same, tags and stream names only. No value.
+2026-12-26 01:42 UTC, 3946 masked lines 4386 to 4470 (names of consumers). Seen by digit count, to disclose: furnace of the atmospheric tower three digits of kW, furnace of the vacuum tower two,
+  each of the two desalter stages two, each of the six air coolers two (desalted water, gas oil, head of the atmospheric tower A to N, head of the stabilizer A to D, light vacuum gas oil A to D, vacuum residue A to H).
+2026-12-26 01:42 to 01:45 UTC, 3946 masked lines 4470 to 4702 (names of consumers, digits covered). Digit counts seen again as noted in the notes; below ten kW: sour water, both corrosion inhibitors, caustic, demulsifier,
+  desalter water of one stage, desalter charge, propane, closed drain.
+2026-12-26 01:57 UTC, after the rule's stamp: document 3946, table of streams (lines 3498 to 4384), opened as settings: total flow, liquid share, temperature, pressure, flow and density of the liquid of all streams.
+2026-12-26 01:58 UTC, after the rule's stamp: document 3946, table of streams (lines 3498 to 4384), opened as settings: total flow, liquid share, temperature, pressure, flow and density of the liquid of all streams.
+2026-12-26 01:59:52 UTC	document 3946, lines 2826-2831 numbers @all
+2026-12-26 01:59:52 UTC	document 3946, lines 2860-2871 numbers @all
+2026-12-26 01:59:53 UTC	document 3946, lines 2961-2963 numbers @all
+2026-12-26 01:59:53 UTC	document 3946, lines 2992-2994 numbers @all
+2026-12-26 01:59:53 UTC	document 3946, lines 3018-3020 numbers @all
+2026-12-26 02:01:26 UTC	document 3946, lines 4508-4700 numbers @all
+2026-12-26 02:05:24 UTC	document 3946, lines 4396-4507 numbers @all

@@ -1,0 +1,7 @@
+# command: python3 moved70.py OLD_DAY DAY (the script lies beside this file)
+# revision: 2f10b7412cc667bfab7d2f1f25cbe95024b13d82; OLD_DAY is the day of RC-33.76, trial t76b, 4d25b37c8e7324c131ccfdd880c26c389e48028eef6a56e0b9a2890489f4f218; DAY is what rc_33_crude_day.sh wrote
+old 297288 new 299400 gone 0 moved 48 hours 24
+Counter({'PUMPS': 24, 'TURBINE': 24})
+Counter({'power': 24, 'power_after_pumps': 24})
+new quantities on older objects []
+# exit: 0

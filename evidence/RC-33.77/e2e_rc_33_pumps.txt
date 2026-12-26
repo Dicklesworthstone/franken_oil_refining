@@ -1,0 +1,17 @@
+# command: scripts/e2e/rc_33_pumps.sh OUT DAY
+# revision: 2f10b7412cc667bfab7d2f1f25cbe95024b13d82; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote
+1 test          ok      200 numbers compared, verdicts on beside_the_rival, best_efficiency, loads_as_printed, loads_mended, power_at_the_wires, second, seven_stages
+2 second        ok      230 numbers, 0 are not as in the table
+3 second-fault  ok      pump/kasompe-1 best_efficiency forl 77.19317952860604 77.19325672177952
+4 state         ok      pumps: 3240 balances, 5.9e-16
+5 day           ok      at most 4.6e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 10; at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0; 24 hours, 5952 numbers: second calculation holds
+6 state-fault   ok      pumps: refused by ['pumps']
+7 day-fault     ok      1 hours, 248 numbers: second calculation fails in 1 numbers
+    best_efficiency fails: 6.57 points over 17 pumps where 5
+    beside_the_rival holds: 6.57 points, the rival 7.54
+    power_at_the_wires fails: 37.91 in 100 over 6 groups where 15, the rival 30.07
+    loads_as_printed fails: 593.4 in 100 over 76 loads where 10, the rival 679.4
+    loads_mended fails: 18.43 in 100 where 10, the rival 13.36
+    seven_stages holds: 60.32 in 100, there 63.5, 3.18 points where 5
+    second holds: 200 numbers, at most 4.6e-12 apart where 1e-4
+# exit: 0

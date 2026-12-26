@@ -1,0 +1,50 @@
+
+running 6 tests
+number unit-pump/desalter-charge 482.7 kW, there 600 (-19.6 in 100), the rival 559.6 (-6.7)
+number unit-pump/crude 596.6 kW, there 721 (-17.3 in 100), the rival 689.1 (-4.4)
+number unit-pump/top-pumparound 188.6 kW, there 135 (+39.7 in 100), the rival 220.1 (+63.0)
+told the list: the 15 pumps 3788 kW, thirteen others 93.3, air coolers 303, the furnaces' fans 250, desalters 64, all 4498.3 kW, 9.00 kWh for a tonne of crude and 7.76 of them for pumps
+number unit-pump/middle-pumparound 321.1 kW, there 330 (-2.7 in 100), the rival 374.8 (+13.6)
+test a_pump_without_a_rise_or_without_liquid ... ok
+number unit-pump/bottom-pumparound 174.4 kW, there 173 (+0.8 in 100), the rival 203 (+17.3)
+number unit-pump/kerosene 32.6 kW, there 64 (-49.1 in 100), the rival 31.8 (-50.3)
+told unit-pump/desalter-charge: 583 m3/h by 288 m, FORL's pump and motor pass on 81.2 in 100, the list's 65.3
+number unit-pump/gas-oil 105.4 kW, there 133 (-20.8 in 100), the rival 115.3 (-13.3)
+number unit-pump/atmospheric-residue 119.9 kW, there 211 (-43.2 in 100), the rival 137.2 (-35.0)
+number unit-pump/unstabilized-naphtha 65.1 kW, there 120 (-45.8 in 100), the rival 69.8 (-41.8)
+number unit-pump/stabilizer-reflux 58.4 kW, there 122 (-52.1 in 100), the rival 48 (-60.7)
+told the top pumparound: its liquid needs 154.0 kW by the table of streams, and the list gives its motor 135
+number unit-pump/light-naphtha 52.6 kW, there 81 (-35.1 in 100), the rival 53.3 (-34.2)
+number unit-pump/heavy-naphtha 65.4 kW, there 96 (-31.9 in 100), the rival 67.1 (-30.1)
+told unit-pump/crude: 655 m3/h by 352 m, FORL's pump and motor pass on 80.9 in 100, the list's 66.9
+number unit-pump/light-vacuum-gas-oil 181.9 kW, there 201 (-9.5 in 100), the rival 201.3 (+0.1)
+number unit-pump/heavy-vacuum-gas-oil 558.1 kW, there 654 (-14.7 in 100), the rival 645.9 (-1.2)
+number unit-pump/vacuum-residue 127.1 kW, there 147 (-13.5 in 100), the rival 138.8 (-5.6)
+told unit-pump/top-pumparound: 774 m3/h by 113 m, FORL's pump and motor pass on 81.7 in 100, the list's 114.1
+told unit-pump/middle-pumparound: 738 m3/h by 204 m, FORL's pump and motor pass on 81.7 in 100, the list's 79.5
+told unit-pump/bottom-pumparound: 681 m3/h by 117 m, FORL's pump and motor pass on 81.5 in 100, the list's 82.2
+told unit-pump/kerosene: 59 m3/h by 224 m, FORL's pump and motor pass on 68.2 in 100, the list's 34.8
+told unit-pump/gas-oil: 192 m3/h by 228 m, FORL's pump and motor pass on 76.5 in 100, the list's 60.7
+told unit-pump/atmospheric-residue: 329 m3/h by 142 m, FORL's pump and motor pass on 80.1 in 100, the list's 45.5
+told unit-pump/unstabilized-naphtha: 138 m3/h by 190 m, FORL's pump and motor pass on 75.0 in 100, the list's 40.7
+told unit-pump/stabilizer-reflux: 50 m3/h by 459 m, FORL's pump and motor pass on 57.5 in 100, the list's 27.5
+told unit-pump/light-naphtha: 82 m3/h by 260 m, FORL's pump and motor pass on 70.9 in 100, the list's 46.0
+told unit-pump/heavy-naphtha: 95 m3/h by 284 m, FORL's pump and motor pass on 71.8 in 100, the list's 48.9
+told unit-pump/light-vacuum-gas-oil: 226 m3/h by 298 m, FORL's pump and motor pass on 77.4 in 100, the list's 70.1
+told unit-pump/heavy-vacuum-gas-oil: 654 m3/h by 339 m, FORL's pump and motor pass on 81.0 in 100, the list's 69.1
+told unit-pump/vacuum-residue: 176 m3/h by 240 m, FORL's pump and motor pass on 76.4 in 100, the list's 66.1
+told without that pump: FORL 30.40 in 100, the rival 29.30
+test what_the_list_says_of_itself ... ok
+verdict second holds: 30 numbers, at most 2.8e-12 apart where 1e-4
+test the_second_calculation_agrees ... ok
+test forls_code_gives_what_was_stamped ... ok
+verdict pump_by_pump fails: 31.10 in 100 over 15 pumps where 15
+verdict beside_the_rival holds: 31.10 against 32.65
+verdict sum fails: -17.37 in 100 where 10, the rival -6.15
+verdict enough holds: 15 pumps of 16 where 12
+test the_judgments ... ok
+told with the index of 0,10: 28.70 in 100, the sum -12.41
+test where_the_law_is_too_good ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+

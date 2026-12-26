@@ -1,0 +1,12 @@
+{"ts": "2026-12-26T05:22:53+00:00", "step": 1, "check": "test", "ok": true, "seconds": 1.4, "counted": "15 numbers compared, verdicts on beside_the_rival, enough, pump_by_pump, second, sum"}
+{"ts": "2026-12-26T05:22:56+00:00", "step": 2, "check": "second", "ok": true, "seconds": 3.3, "counted": "230 numbers, 0 are not as in the table"}
+{"ts": "2026-12-26T05:22:56+00:00", "step": 3, "check": "second-fault", "ok": true, "seconds": 3.4, "counted": "unit-pump/crude power forl 596.6459033467445 596.6464999929033"}
+{"ts": "2026-12-26T05:23:00+00:00", "step": 4, "check": "state", "ok": true, "seconds": 6.8, "counted": "pumps: 3240 balances, 5.9e-16"}
+{"ts": "2026-12-26T05:23:00+00:00", "step": 5, "check": "day", "ok": true, "seconds": 4.6, "counted": "at most 4.6e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 10; at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0; 24 hours, 5952 numbers: second calculation holds"}
+{"ts": "2026-12-26T05:23:00+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 6.8, "counted": "pumps: refused by ['pumps']"}
+{"ts": "2026-12-26T05:23:00+00:00", "step": 7, "check": "day-fault", "ok": true, "seconds": 1.0, "counted": "1 hours, 248 numbers: second calculation fails in 1 numbers"}
+{"ts": "2026-12-26T05:23:00+00:00", "verdict": "second", "words": "holds: 30 numbers, at most 2.8e-12 apart where 1e-4"}
+{"ts": "2026-12-26T05:23:00+00:00", "verdict": "pump_by_pump", "words": "fails: 31.10 in 100 over 15 pumps where 15"}
+{"ts": "2026-12-26T05:23:00+00:00", "verdict": "beside_the_rival", "words": "holds: 31.10 against 32.65"}
+{"ts": "2026-12-26T05:23:00+00:00", "verdict": "sum", "words": "fails: -17.37 in 100 where 10, the rival -6.15"}
+{"ts": "2026-12-26T05:23:00+00:00", "verdict": "enough", "words": "holds: 15 pumps of 16 where 12"}

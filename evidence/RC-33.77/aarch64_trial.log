@@ -1,0 +1,8 @@
+at 2f10b7412cc667bfab7d2f1f25cbe95024b13d82 on arm64; changed files: 0; 04:55:58Z
+math rc=0 04:56:01
+day rc=0 05:02:39
+615859f6b20347a3585c40e52419616c33f6bf42bb62233c9496d5060235fb83  -
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+worst rc=0
+TRIAL_DONE 05:02:39Z

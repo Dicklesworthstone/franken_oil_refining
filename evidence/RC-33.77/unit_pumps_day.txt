@@ -1,0 +1,4 @@
+at most 4.6e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 10
+at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0
+0 times a pump stood still
+24 hours, 5952 numbers: second calculation holds

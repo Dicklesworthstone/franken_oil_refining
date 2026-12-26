@@ -1,0 +1,8 @@
+a9b0e01904ce72d5180a15d24f9a47c828912ff2ea52faf9c291f4ffb1c030c6  programs77/old
+9cfe08be8d7463bd70708476d7d8368fadb21b412412e37ae7b9de50b0cb8a67  programs77/new
+old turn 1: exit 0, 110.4 s, 1627 s of processor time, load 76, 73db8160dba1eecb
+new turn 1: exit 0, 114.2 s, 1732 s of processor time, load 92, 615859f6b20347a3
+old turn 2: exit 0, 119.4 s, 1770 s of processor time, load 110, 73db8160dba1eecb
+new turn 2: exit 0, 126.8 s, 1951 s of processor time, load 95, 615859f6b20347a3
+new / old: 1.049
+TIMED
