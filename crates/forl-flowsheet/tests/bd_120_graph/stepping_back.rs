@@ -4,7 +4,7 @@ use super::*;
 use forl_flowsheet::FlowsheetResult;
 
 /// Sends back 1,400 less half of what it gets, so the guesses swing round 600.
-fn halving(carbon: i64) -> i64 {
+pub(super) fn halving(carbon: i64) -> i64 {
     1_400 - carbon / 2
 }
 
@@ -27,7 +27,11 @@ fn only_from_above(carbon: i64) -> i64 {
 }
 
 /// Sends back `back` of the carbon that it gets. Refuses more than `limit` moles of carbon.
-fn swinging(f: &Fixture, limit: i64, back: fn(i64) -> i64) -> impl UnitKernel<Error = String> {
+pub(super) fn swinging(
+    f: &Fixture,
+    limit: i64,
+    back: fn(i64) -> i64,
+) -> impl UnitKernel<Error = String> {
     let reference = f.reference;
     FnKernel::new(
         f.spec("swinging", 1, 2, 0),

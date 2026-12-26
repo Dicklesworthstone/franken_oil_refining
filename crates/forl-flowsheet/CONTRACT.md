@@ -127,6 +127,20 @@ builder composition and sequence pinning. They run in the whole suite
     cargo test --locked -p forl-flowsheet --test bd_120_graph rates
     cargo test --locked -p forl-flowsheet --test bd_120_sequence
 
+## What a pass over a recycle works out again
+
+What a kernel answers may depend on its inlets, its opening holdup and its
+interval alone. The solver relies on that. In a later pass a unit whose inlets
+equal those of the pass before, in every field, is not asked again: its output,
+its audit and its service demand stand. A number that is not a number equals
+nothing, so such a unit is asked. The meter still counts every unit in every
+pass, and a budget therefore ends a run where it always did.
+
+When the recycles have settled, each unit that was spared is asked once more.
+If it answers otherwise, or refuses, the run ends with `KernelPinMismatch`
+(106) and publishes nothing: a kernel with a memory of its own is no kernel
+that a graph can pin. `tests/bd_120_graph/unchanged_inlets.rs` holds all of it.
+
 ## Minimum stable feed passports (BD-111 / BD-120)
 
 `with_feed_floors` validates and canonically orders a complete replacement set

@@ -3139,6 +3139,9 @@ One made-up month of a small refinery runs behind the gym contract of BD-140. Pl
 - **Then less work (RC-18.1 to RC-18.7).** Streams, tanks and constant inputs keep their digests, a season's past is digested once, a split has one digest for all its
   receipts, and splits and mixes do less. The same plant now runs at 144 with 14 units at L0 and at 89 with 31. An hour in month 12 costs no more than one
   in month 1. RC-18.4 and RC-18.6 changed digests on purpose; no amount changed.
+- **A recycle works out only what changed (RC-34).** From one pass over a loop to the next, a unit whose inlets are the same to the last quantum keeps its result. When the loop
+  has settled, every unit that was kept is asked once more, and one that answers otherwise stops the run (106). An hour of the refinery from crude took 35 s on a busy x86-64 host
+  and takes 22; its day file is the same to the byte.
 
 ## 59) A twin of real plants (RC-33)
 

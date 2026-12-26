@@ -53,7 +53,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:9fbae6cb55e41c08333862407be5d5eab2c0e8f255670bbf1163c3101b059faa -->
+<!-- status:begin blake3:0dbacca01ad5b6e1f455efa432da87a0d883dc6d2657463a6ed48393a23319da -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -69,7 +69,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 114 | 3 | 25 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 114 | 4 | 26 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
