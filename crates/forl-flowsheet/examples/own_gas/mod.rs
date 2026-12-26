@@ -172,6 +172,8 @@ pub struct Steam {
     pub fed: Vec<Fed>,
     /// Condensed in a reboiler: its heat, J, its temperature, K, and the steam.
     pub condensed: Vec<(&'static str, f64, f64, f64)>,
+    /// What the condensers of the dehexanizer, the stabilizer and the splitter take away, J.
+    pub condensers: [f64; 3],
     /// The mains and the turbine, in kg/s and W. Its reboilers have the order of `condensed`.
     pub mains: Mains,
 }
@@ -547,14 +549,14 @@ fn steam(
     let run = column.evaluate_with_report(layout, &whole.inlets("DEHEXANIZER"), &[])?;
     let settled = &run.settled;
     reboilers.push(("DEHEXANIZER", settled.reboiler_w, last(&settled.kelvin)));
-    for (name, column) in ["STABILIZER", "SPLITTER"]
-        .into_iter()
-        .zip(&whole.units.columns)
-    {
+    let mut condensers = [settled.condenser_w, 0.0, 0.0];
+    let two = ["STABILIZER", "SPLITTER"].into_iter();
+    for ((name, column), taken) in two.zip(&whole.units.columns).zip(&mut condensers[1..]) {
         let inlets = whole.rest.inlets(name);
         let run = column.inner().evaluate_with_report(layout, &inlets, &[])?;
         let settled = &run.settled;
         reboilers.push((name, settled.reboiler_w, last(&settled.kelvin)));
+        *taken = settled.condenser_w;
     }
     for (name, settled) in [
         ("GASPLANT/desorber", &dry.run.desorber),
@@ -600,6 +602,7 @@ fn steam(
         made,
         fed,
         condensed,
+        condensers,
         mains,
     })
 }

@@ -50,6 +50,8 @@
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
+#[path = "cooling/mod.rs"]
+pub mod cooling;
 #[path = "../../forl-unitops/tests/crude/mod.rs"]
 pub mod crude;
 #[path = "gas_machines/mod.rs"]

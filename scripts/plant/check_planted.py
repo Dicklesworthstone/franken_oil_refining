@@ -23,7 +23,7 @@ SCRIPTS, TABLES = "scripts/plant", "tests/fixtures/plant"
 # A module that others import. It keeps no table.
 KEEPS_NONE = {"staged"}
 # Tables that a script keeps under a name that is not its own.
-ELSEWHERE = {"reformer_drum": ["reformer_drum.tsv"]}
+ELSEWHERE = {"reformer_drum": ["reformer_drum.tsv"], "cooling": ["cooling_fans_foretold.tsv"]}
 NUMBER = re.compile(r"[-+]?\d+(\.\d+)?([eE][-+]?\d+)?")
 
 

@@ -12,6 +12,7 @@
 #[path = "../examples/crude_state.rs"]
 mod crude_state;
 
+use crude_state::site::cooling::heats_w;
 use crude_state::site::gas_machines::{self, Pushed};
 use crude_state::site::own_gas::{Choices, OwnGas, run_with};
 use crude_state::site::pumps::{Lifted, cooled_w, run};
@@ -490,6 +491,12 @@ type Settled = (
     Vec<Lifted>,
 );
 
+/// All heat that goes to cooling water.
+fn taken_w(whole: &Whole<'_>, own: &OwnGas, pushed: &[Pushed]) -> f64 {
+    let machines = cooled_w(own, pushed).unwrap();
+    heats_w(whole, own, machines).iter().sum()
+}
+
 /// Some tests look at one run of the usual hour.
 fn settled() -> &'static Settled {
     static BASIS: OnceLock<Basis> = OnceLock::new();
@@ -500,7 +507,8 @@ fn settled() -> &'static Settled {
         let dry = site::parted(basis, &whole);
         let own = run_with(basis, &whole, &dry, &Choices::default()).expect("it burns");
         let pushed = gas_machines::run(basis, &whole).expect("the machines turn");
-        let lifted = run(basis, &whole, &own, &pushed).expect("the pumps lift");
+        let taken = taken_w(&whole, &own, &pushed);
+        let lifted = run(basis, &whole, &own, taken).expect("the pumps lift");
         (basis, whole, own, pushed, lifted)
     })
 }
@@ -508,7 +516,7 @@ fn settled() -> &'static Settled {
 /// Judgment 6 in the usual hour. `check_state.py` does the same for every hour of a day.
 #[test]
 fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
-    let (_, _, own, pushed, lifted) = settled();
+    let (_, whole, own, pushed, lifted) = settled();
     assert_eq!(lifted.len(), 22);
     for one in lifted {
         let Lift {
@@ -525,10 +533,10 @@ fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
         let head = driven.pump.stage_m * driven.pump.stages as f64;
         assert!((head / one.lift.head_m() - 1.0).abs() < 1e-12);
     }
-    // The cooling water takes the condenser's heat and the coolers', and no more.
+    // The cooling water takes what `cooling/mod.rs` says, and no more.
     let cooling = lifted.iter().find(|one| one.name == "cooling-water");
     let cooling = cooling.unwrap();
-    let taken: f64 = cooled_w(own, pushed).unwrap().iter().sum();
+    let taken = taken_w(whole, own, pushed);
     let ends = ["cold_water", "hot_water"].map(|end| {
         let kelvin = plant("pumps/netl-b1a", end) + ZERO_K;
         let boiling = Saturation::at_temperature(kelvin).unwrap();

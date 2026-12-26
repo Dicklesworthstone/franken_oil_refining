@@ -7,7 +7,7 @@
 //!   know steam only as a heat. The pumps change no stream, because the books know no pressure.
 //! - **A pump stands still** in an hour in which nothing comes to it. Then its flow, powers, speed, stages and efficiencies are 0.
 //! - **`PUMPS/cooling-water`** has two more rows: the heat that its water takes from the steam behind the turbine and from the coolers behind the machines
-//!   for gas. No other cooler of the refinery is on it.
+//!   for gas. What it takes from the coolers of the units stands under `COOLING`: `state/cooling.rs`.
 //! - **`PUMPS power`** is the sum at the wires. `TURBINE power_after_pumps` is what the steam's turbine gives beyond it and beyond the machines for gas.
 //!   No generator's loss is counted.
 

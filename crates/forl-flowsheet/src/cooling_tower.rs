@@ -65,6 +65,8 @@ pub enum TowerError {
     InvalidOperation,
     /// This air cannot cool the water by evaporation.
     NothingToCool { warm_k: f64, wet_bulb_k: f64 },
+    /// No flow of dry air between these two brings the water to this temperature.
+    NoSuchAir { cold_k: f64, dry_air_kg_s: [f64; 2] },
     /// A temperature, humidity, pressure or flow outside its range, or no solution.
     Gas(GasError),
 }
@@ -73,7 +75,7 @@ impl TowerError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
             Self::InvalidOperation => Some(110),
-            Self::NothingToCool { .. } => Some(106),
+            Self::NothingToCool { .. } | Self::NoSuchAir { .. } => Some(106),
             Self::Gas(error) => error.refusal_code(),
         }
     }
@@ -101,11 +103,13 @@ pub struct CoolingTower {
 }
 
 /// One tower at work: what came and what stays the same from the bottom to the top.
+#[derive(Clone, Copy)]
 struct Climb<'a> {
     air: &'a MoistAir,
     inlet: &'a TowerInlet,
     humidity: f64,
     enthalpy: f64,
+    wet_bulb_k: f64,
     /// No air in the tower is warmer.
     highest_k: f64,
 }
@@ -185,10 +189,32 @@ impl Climb<'_> {
         }
         Err(GasError::NoConvergence { iterations: ROUNDS })
     }
+
+    /// What leaves a tower with this cold water.
+    fn leave(&self, cold_k: f64, evaporated: &mut f64) -> Result<TowerOutlet, TowerError> {
+        let [water, _] = self
+            .settle(cold_k, evaporated)?
+            .ok_or(GasError::NoConvergence { iterations: ROUNDS })?;
+        let inlet = self.inlet;
+        // The balance closes with the water that really left.
+        let evaporated = inlet.dry_air_kg_s * (water - self.humidity);
+        let left = inlet.water_kg_s - evaporated;
+        let joules = self.risen([cold_k, left], inlet.warm_k, water)?;
+        let air_k = self.air.temperature(joules, water, self.highest_k)?;
+        Ok(TowerOutlet {
+            cold_k,
+            evaporated_kg_s: evaporated,
+            wet_bulb_k: self.wet_bulb_k,
+            air_k,
+            water,
+            mist: (water - self.air.full(air_k)?).max(0.0),
+            heat_w: inlet.dry_air_kg_s * (joules - self.enthalpy),
+        })
+    }
 }
 
 impl CoolingTower {
-    pub fn run(&self, inlet: &TowerInlet) -> Result<TowerOutlet, TowerError> {
+    fn begin<'a>(&'a self, inlet: &'a TowerInlet) -> Result<Climb<'a>, TowerError> {
         let positive = [inlet.water_kg_s, inlet.dry_air_kg_s, self.fill.number];
         let sound = positive.iter().all(|v| v.is_finite() && *v > 0.0);
         if !(sound && self.fill.exponent.is_finite()) {
@@ -203,13 +229,19 @@ impl CoolingTower {
                 wet_bulb_k,
             });
         }
-        let climb = Climb {
+        Ok(Climb {
             air: &self.air,
             inlet,
             humidity,
             enthalpy: self.air.enthalpy(inlet.air_k, humidity)?,
+            wet_bulb_k,
             highest_k: (inlet.warm_k.max(inlet.air_k) + ROOM_K).min(RANGE_K[1]),
-        };
+        })
+    }
+
+    /// The cold water, for the water and the air that come.
+    pub fn run(&self, inlet: &TowerInlet) -> Result<TowerOutlet, TowerError> {
+        let climb = self.begin(inlet)?;
         let wanted = self
             .fill
             .transfer_number(inlet.water_kg_s, inlet.dry_air_kg_s)?;
@@ -224,22 +256,51 @@ impl CoolingTower {
             Ok(drive - cooled / wanted)
         };
         let cold_k = root([RANGE_K[0], inlet.warm_k - LEAST_K], &mut miss)?;
-        let [water, _] = climb
-            .settle(cold_k, &mut evaporated)?
-            .ok_or(GasError::NoConvergence { iterations: ROUNDS })?;
-        // The balance closes with the water that really left.
-        let evaporated = inlet.dry_air_kg_s * (water - humidity);
-        let left = inlet.water_kg_s - evaporated;
-        let joules = climb.risen([cold_k, left], inlet.warm_k, water)?;
-        let air_k = self.air.temperature(joules, water, climb.highest_k)?;
-        Ok(TowerOutlet {
-            cold_k,
-            evaporated_kg_s: evaporated,
-            wet_bulb_k,
-            air_k,
-            water,
-            mist: (water - self.air.full(air_k)?).max(0.0),
-            heat_w: inlet.dry_air_kg_s * (joules - climb.enthalpy),
-        })
+        climb.leave(cold_k, &mut evaporated)
+    }
+
+    /// The other way round: with how much dry air the water leaves at `cold_k`, kg/s, and what leaves then. `most` names what comes, with all the air
+    /// that the fan can move. The least air that is tried is that of the fill's law.
+    pub fn cool_to(
+        &self,
+        most: &TowerInlet,
+        cold_k: f64,
+    ) -> Result<(f64, TowerOutlet), TowerError> {
+        let climb = self.begin(most)?;
+        if !(RANGE_K[0]..=most.warm_k - LEAST_K).contains(&cold_k) {
+            return Err(TowerError::InvalidOperation);
+        }
+        let with = |dry_air_kg_s: f64| TowerInlet {
+            dry_air_kg_s,
+            ..*most
+        };
+        let cooled = most.warm_k - cold_k;
+        let mut evaporated = 0.0;
+        // As in `run`. With more air the mean drive grows, and the drive that the fill asks for falls.
+        let mut miss = |dry_air_kg_s: f64| {
+            let inlet = &with(dry_air_kg_s);
+            let wanted = self.fill.transfer_number(inlet.water_kg_s, dry_air_kg_s)?;
+            let drive = Climb { inlet, ..climb }
+                .settle(cold_k, &mut evaporated)?
+                .map_or(0.0, |top| cooled / top[1]);
+            Ok(drive - cooled / wanted)
+        };
+        let ends = [self.fill.dry_air_kg_s[0], most.dry_air_kg_s];
+        // Asked again, an end answers from another first guess of the evaporated water, and at the edge of what the fan can do it might change its sign.
+        let [least, greatest] = [miss(ends[0])?, miss(ends[1])?];
+        if least > 0.0 || greatest < 0.0 {
+            return Err(TowerError::NoSuchAir {
+                cold_k,
+                dry_air_kg_s: ends,
+            });
+        }
+        let dry_air_kg_s = root(ends, |air| match air {
+            _ if air == ends[0] => Ok(least),
+            _ if air == ends[1] => Ok(greatest),
+            _ => miss(air),
+        })?;
+        let inlet = &with(dry_air_kg_s);
+        let leaves = Climb { inlet, ..climb }.leave(cold_k, &mut evaporated)?;
+        Ok((dry_air_kg_s, leaves))
     }
 }

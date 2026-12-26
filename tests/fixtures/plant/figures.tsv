@@ -5556,3 +5556,78 @@ unit-power/taranto-new	light_vacuum_gas_oil_air_cooler	36	kW	design	taranto-new-
 unit-power/taranto-new	vacuum_residue_air_cooler	51	kW	design	taranto-new-unit	95
 unit-power/taranto-new	all	4.498,3	kW	design	taranto-new-unit	99
 unit-power/taranto-new	crude	500.000	t/h	design	taranto-new-unit	90
+fans/code-tower	hot_water	95	°F	design	wac-51-11c-403327	-
+fans/code-tower	cold_water	85	°F	design	wac-51-11c-403327	-
+fans/code-tower	wet_bulb	75	°F	design	wac-51-11c-403327	-
+fans/code-tower	flow_for_power	40.2	gal/min per hp	design	wac-51-11c-403327	-
+fans/code-cooler	hot_water	115	°F	design	wac-51-11c-403327	-
+fans/code-cooler	cold_water	105	°F	design	wac-51-11c-403327	-
+fans/code-cooler	dry_bulb	95	°F	design	wac-51-11c-403327	-
+fans/code-cooler	flow_for_power	4.5	gal/min per hp	design	wac-51-11c-403327	-
+cooling-water/netl	dry_bulb	59	°F	design	netl-2022-coal	61
+cooling-water/netl	wet_bulb	51.5	°F	design	netl-2022-coal	79
+cooling-water/netl	cold_water	60	°F	design	netl-2022-coal	79
+cooling-water/netl	range	20	°F	design	netl-2022-coal	79
+cooling-water/netl	evaporation	0.8	% per 10 °F	design	netl-2022-coal	79
+cooling-water/netl	drift	0.001	%	design	netl-2022-coal	79
+pumps/netl-b1a	tower_fans	2,060	kW	derived by the authors	netl-2022-coal	146
+pumps/netl-b1a	tower_load	2,026	GJ/h	derived by the authors	netl-2022-coal	150
+pumps/netl-b1b	tower_fans	2,400	kW	derived by the authors	netl-2022-coal	178
+pumps/netl-b1b	tower_load	2,362	GJ/h	derived by the authors	netl-2022-coal	182
+pumps/netl-b4a	tower_fans	2,110	kW	derived by the authors	netl-2022-coal	214
+pumps/netl-b4a	tower_load	2,074	GJ/h	derived by the authors	netl-2022-coal	218
+pumps/netl-b4b	tower_fans	2,470	kW	derived by the authors	netl-2022-coal	245
+pumps/netl-b4b	tower_load	2,425	GJ/h	derived by the authors	netl-2022-coal	249
+pumps/netl-b5a	tower_fans	2,310	kW	derived by the authors	netl-2022-coal	281
+pumps/netl-b5a	tower_load	2,270	GJ/h	derived by the authors	netl-2022-coal	285
+pumps/netl-b5b	tower_fans	2,510	kW	derived by the authors	netl-2022-coal	311
+pumps/netl-b5b	tower_load	2,467	GJ/h	derived by the authors	netl-2022-coal	314
+pumps/netl-b5b-q	tower_fans	2,720	kW	derived by the authors	netl-2022-coal	340
+pumps/netl-b5b-q	tower_load	2,676	GJ/h	derived by the authors	netl-2022-coal	344
+pumps/netl-b11b.90	tower_fans	5,000	kW	derived by the authors	netl-2022-coal	442
+pumps/netl-b11b.90	tower_load	4,919	GJ/h	derived by the authors	netl-2022-coal	448
+pumps/netl-b11b.95	tower_fans	5,120	kW	derived by the authors	netl-2022-coal	467
+pumps/netl-b11b.95	tower_load	5,035	GJ/h	derived by the authors	netl-2022-coal	474
+pumps/netl-b12b.90	tower_fans	4,670	kW	derived by the authors	netl-2022-coal	517
+pumps/netl-b12b.90	tower_load	4,588	GJ/h	derived by the authors	netl-2022-coal	524
+pumps/netl-b12b.95	tower_fans	4,770	kW	derived by the authors	netl-2022-coal	543
+pumps/netl-b12b.95	tower_load	4,693	GJ/h	derived by the authors	netl-2022-coal	550
+pumps/netl-b31a	tower_fans	1,460	kW	derived by the authors	netl-2022-coal	592
+pumps/netl-b31a	tower_load	1,432	GJ/h	derived by the authors	netl-2022-coal	598
+pumps/netl-b31b.90	tower_fans	2,240	kW	derived by the authors	netl-2022-coal	611
+pumps/netl-b31b.90	tower_load	2,205	GJ/h	derived by the authors	netl-2022-coal	616
+pumps/netl-b31b.95	tower_fans	2,260	kW	derived by the authors	netl-2022-coal	630
+pumps/netl-b31b.95	tower_load	2,220	GJ/h	derived by the authors	netl-2022-coal	636
+pumps/netl-b32a	tower_fans	1,810	kW	derived by the authors	netl-2022-coal	651
+pumps/netl-b32a	tower_load	1,784	GJ/h	derived by the authors	netl-2022-coal	658
+pumps/netl-b32b.90	tower_fans	2,860	kW	derived by the authors	netl-2022-coal	671
+pumps/netl-b32b.90	tower_load	2,812	GJ/h	derived by the authors	netl-2022-coal	676
+pumps/netl-b32b.95	tower_fans	2,880	kW	derived by the authors	netl-2022-coal	690
+pumps/netl-b32b.95	tower_load	2,831	GJ/h	derived by the authors	netl-2022-coal	696
+pumps/netl-b11b.99	tower_fans	5,250	kW	derived by the authors	netl-2022-coal	777
+pumps/netl-b11b.99	tower_load	5,166	GJ/h	derived by the authors	netl-2022-coal	784
+pumps/netl-b12b.99	tower_fans	4,890	kW	derived by the authors	netl-2022-coal	803
+pumps/netl-b12b.99	tower_load	4,812	GJ/h	derived by the authors	netl-2022-coal	810
+pumps/netl-b31b.97	tower_fans	2,270	kW	derived by the authors	netl-2022-coal	827
+pumps/netl-b31b.97	tower_load	2,232	GJ/h	derived by the authors	netl-2022-coal	832
+pumps/netl-b32b.97	tower_fans	2,890	kW	derived by the authors	netl-2022-coal	845
+pumps/netl-b32b.97	tower_load	2,847	GJ/h	derived by the authors	netl-2022-coal	850
+cooling-water/taranto-new-unit	flow	5.400	1000 m3/h	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	wet_bulb	25	°C	design	taranto-new-unit	109
+cooling-water/taranto-new-unit	cold_water	29	°C	design	taranto-new-unit	109
+cooling-water/taranto-new-unit	hot_water	39	°C	design	taranto-new-unit	113
+cooling-water/taranto-new-unit	load	35	Gcal/h	design	taranto-new-unit	109
+cooling-water/taranto-new-unit	load_of_the_package	40	MW	design	taranto-new-unit	113
+cooling-water/taranto-new-unit	cycles	5	1	design	taranto-new-unit	109
+cooling-water/taranto-new-unit	drift	0,05	%	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	evaporation	1,8	%	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	blowdown_share	0,4	%	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	make_up_share	2,25	%	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	blowdown	22	m3/h	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	make_up	122	m3/h	design	taranto-new-unit	111
+cooling-water/taranto-new-unit	pump_flow	2700	m3/h	design	taranto-new-unit	112
+cooling-water/taranto-new-unit	pump_head	35	m	design	taranto-new-unit	112
+cooling-water/taranto-new-unit	crude_and_vacuum_ural	19.993	Gcal/h	design	taranto-new-unit	108
+cooling-water/taranto-new-unit	hydrotreater_ural	2,91	Gcal/h	design	taranto-new-unit	108
+cooling-water/taranto-new-unit	total_ural	21,85	Gcal/h	design	taranto-new-unit	108
+cooling-water/taranto-new-unit	power	650	kW	design	taranto-new-unit	52

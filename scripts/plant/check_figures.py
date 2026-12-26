@@ -31,6 +31,7 @@ CRUDES = "stratiev-2022"  # the source of crude_cuts.tsv
 RUNS = "stratiev-2023-runs"  # the source of cracker_runs.tsv, and of the rows B of hydrocracker_runs.tsv
 TOWER = "almeria-tower-2024"  # the source of cooling_tower_runs.tsv
 LATER = "almeria-coolers-2025"  # the source of cooling_tower_later.tsv, and of the last campaign in condenser_runs.tsv and air_cooler_runs.tsv
+WEATHER = "noaa-dtw-2019"  # the source of refinery_weather.tsv
 CONDENSER = {"SC-cal": "almeria-condenser-calibration", "SC-val": "almeria-condenser-validation", "CC-val": LATER}  # the sources of condenser_runs.tsv
 COOLER = {"DC-cal": "almeria-cooler-calibration", "DC-val": "almeria-cooler-validation", "CC-val": LATER}  # the sources of air_cooler_runs.tsv
 COMBINED = {"Tin": "Tdc_in", "w_fan": "wdc", "q": "qdc", "Tout": "Tdc_out"}  # what LATER calls the columns of the air cooler
@@ -249,6 +250,22 @@ def main():
         towers += sum(len(row) - 2 for row in later)
         if later != [{column: row[column] for column in later[0]} for row in printed]:
             wrong.append("cooling tower, later campaign: not the source's numbers")
+        fans = table("cooling_power_runs.tsv")
+        towers += 2 * len(fans)
+        if not fans or fans != [{column: row[column] for column in fans[0]} for row in printed]:
+            wrong.append("fans of the cooling tower: not the source's numbers")
+    # The routine reports of one day. The source writes a sign before each temperature, and a code for its quality behind each number.
+    weather = table("refinery_weather.tsv")
+    if WEATHER in text:
+        day, printed = weather[0]["utc"][:10], []
+        with open(asked.papers / WEATHER, encoding="utf-8", newline="") as f:
+            for row in csv.DictReader(f):
+                if row["DATE"].startswith(day) and row["REPORT_TYPE"].strip() == "FM-15":
+                    air, dew, pressure = (row[column].split(",")[i].removeprefix("+") for column, i in (("TMP", 0), ("DEW", 0), ("MA1", 2)))
+                    printed.append({"utc": row["DATE"], "air": air, "dew_point": dew, "air_pressure": pressure, "source": WEATHER})
+        towers += 3 * len(weather)
+        if weather != printed:
+            wrong.append("weather of the refinery: not the source's numbers")
     condensed = table("condenser_runs.tsv")
     for campaign, source in CONDENSER.items():
         if source in text:

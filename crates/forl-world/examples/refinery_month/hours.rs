@@ -18,7 +18,7 @@ use forl_flowsheet::network::{
     StreamInventory, TotalEnthalpy, UnitCardId, UnitCardRef, UnitKernel,
 };
 use site::refinery::{Basis, ExampleError, Site};
-use site::{gas_machines, leona, own_gas, pumps};
+use site::{cooling, gas_machines, leona, own_gas, pumps};
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
@@ -77,6 +77,7 @@ pub struct Hour {
     /// Into the refinery, beside what the streams carry, J.
     pub heat_j: i64,
     /// Power of the steam turbine beyond what the machines for the gas and the pumps take, W. Below nothing it must come from outside.
+    /// The fans of the cooling tower are not in it: they hang on the weather, and a month has none yet.
     pub left_w: f64,
     digest: Digest32,
 }
@@ -103,8 +104,13 @@ impl Hour {
             .collect();
         let heat_j = i64::try_from(whole.heat_j() + own.heat_j())
             .map_err(|_| RunError::ArithmeticOverflow)?;
-        let lifted =
-            pumps::run(basis, &whole, &own, &machines).map_err(|error| RunError::Kernel {
+        let lifted = pumps::cooled_w(&own, &machines)
+            .map_err(pumps::Unlifted::Water)
+            .and_then(|machines_w| {
+                let heats_w = cooling::heats_w(&whole, &own, machines_w);
+                pumps::run(basis, &whole, &own, heats_w.iter().sum())
+            })
+            .map_err(|error| RunError::Kernel {
                 unit: site::refinery::id("PUMPS"),
                 source: ExampleError::Model(match error {
                     pumps::Unlifted::Water(error) => ModelError::Gas(error),

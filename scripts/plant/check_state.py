@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70, RC-33.72 to RC-33.75) without FORL: what the header promises, and every balance.
+"""Check a plant state file (RC-33.7, RC-33.15, RC-33.29, RC-33.62 to RC-33.64, RC-33.66, RC-33.68, RC-33.70, RC-33.72 to RC-33.75, RC-33.77, RC-33.78) without FORL: what the header promises, and every balance.
 
     python3 -I scripts/plant/check_state.py FILE [--levels docs/twin.md] [--figures tests/fixtures/plant/figures.tsv] [--tables tests/fixtures/plant]
     python3 -I scripts/plant/check_state.py FILE --levels ... --figures ... --tables ... --self-test
@@ -63,6 +63,8 @@ gas plant:
              takes up the gas where the one before it left it, and all steps add up to what the turbine gives away
 - pumps:     each pump lifts all of the stream that the header names. Its shaft gives volume times rise in pressure over its efficiency, the wires give
              that over the motor's, and all pumps add up to what the turbine gives away once more
+- cooling:   what fires and steam give a unit, less what its streams keep, is what the cooling water takes from it, and all of that warms the water that
+             the pump lifts. The water that is missing behind the cooling tower has gone away with the air and as drops, and the air took up the heat
 - copies:    a stream that the header calls a copy holds the same matter and the same heat as the one that it repeats, and is as warm
 - treated:   the hydrogen that the naphtha takes up behind its bed is missing from what is sold, and as many molecules leave every tray of the stripper
              behind it, its condenser and its reboiler as come
@@ -115,6 +117,24 @@ BURNT = {
 LAW = (162.0, 60.0)
 # Who blows steam into its feed, and the feed's name.
 BLOWN = {"TOWER": "tower-steam", "VACUUM": "vacuum-steam", "CRACKER": "cracker-steam", "SMR": "natural-gas-and-steam"}
+# Whose heat the cooling water takes, and what gives them heat: fires, steam, and a feed that the books warm for nothing.
+COOLED = {
+    "oils": ("TOWER OVERHEAD VACUUM COKER CRACKER", "TOWER/heater VACUUM/heater COKER/heater CRACKER/heater"),
+    "DEHEXANIZER": ("DEHEXANIZER", "DEHEXANIZER/reboiler DEHEXANIZER/feed"),
+    "GASPLANT": ("GASPLANT", "GASPLANT/desorber.20 GASPLANT/stabilizer.20"),
+    "REFSEP": ("REFORMER REFSEP", "REFORMER/heater.1 REFORMER/heater.2 REFORMER/heater.3 REFORMER/heater.4"),
+    "RECONTACT1": ("RECONTACT1", ""),
+    "SPLITTER": ("SPLITTER", "SPLITTER/reboiler SPLITTER/feed"),
+    "SHIFT": ("SHIFT", ""),
+    "KNOCKOUT": ("KNOCKOUT", ""),
+    "HTSEP": ("HYDROTREATER HTSEP", "HYDROTREATER/heater"),
+    "REGENERATOR": ("REGENERATOR", "REGENERATOR/reboiler"),
+    "GASREGENERATOR": ("GASREGENERATOR", "GASREGENERATOR/reboiler"),
+    "NAPHTHATREATER": ("NAPHTHATREATER", "NAPHTHATREATER/heater NAPHTHATREATER/reboiler"),
+}
+# Heat that no cooling water takes: these three are colder than the water that comes, and the hydrogen plant's furnace heats its tubes and raises steam.
+UNCOOLED = {"STABILIZER", "RECONTACT2", "PSA", "SMR", "FURNACE"}
+WEATHER = "refinery_weather.tsv"
 WATER_KG_MOL = 0.018015
 # The rows of docs/twin.md that speak for the units with a published model. The others have level 0.
 TWIN = {
@@ -158,6 +178,8 @@ PUSHED = "model:forl_flowsheet::gas_machines"
 # And for the pumps that lift liquids.
 PUMPS = "Pumps and their motors"
 LIFTED = "model:forl_flowsheet::pumps"
+FANS = "Fans of cooling tower and air cooler"
+BLOWN_BY = "model:forl_flowsheet::fans"
 PULL = 9.80665  # m/s2
 AIR_OXYGEN = 0.209476
 # What leaves the two towers inside, and the stream of the refinery that it becomes.
@@ -300,7 +322,7 @@ def check(lines, levels=None, figures=None, tables=None):
     if levels is not None:
         twin = dict(re.findall(r"^\| ([^|]+) \| (\d) \|", levels, re.M))
         good = good and all(at[place] == {twin.get(TWIN[place]) if place in TWIN else "0"} for place in places)
-        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED), (PUMPS, LIFTED)))
+        good = good and all({row[3] for row in opening if row[4] == model} <= {twin.get(name)} for name, model in ((TURBINE, TURNED), (MACHINES, PUSHED), (PUMPS, LIFTED), (FANS, BLOWN_BY)))
     yield "levels", good, {"compared": levels is not None, "at": {p: "".join(sorted(at[p])) for p in places}}
 
     if figures is not None:
@@ -406,6 +428,13 @@ def runs(header, rows, tables):
             continue
         compared += 1
         name, column = source.removeprefix("table:").split("/")
+        if name == WEATHER:
+            heads, *lines = (line.split("\t") for line in tables[name].splitlines())
+            tenths = float(lines[int(time) // 3600][heads.index(column)])
+            known, kind = (10.0 * tenths, "Pa") if column == "air_pressure" else (SI["degC"](tenths / 10.0), "K")
+            if thing != "COOLING/air" or unit != kind or not math.isclose(float(value), known, rel_tol=1e-12):
+                off.append([time, thing, quantity, value, known])
+            continue
         if name not in read:
             heads, *lines = (line.split("\t") for line in tables[name].splitlines())
             found = (dict(zip(heads, line)) for line in lines)
@@ -739,9 +768,42 @@ def lifted(gap, header, state, made, condensed):
     gap("pumps", left / state["TURBINE", "power"], "what the turbine has left")
 
 
+def shed(gap, state, step):
+    """The cooling tower of one hour: what each unit gives to its water, from all that the unit gets and keeps, and the books of water and air. What a
+    kilogram of water takes comes back."""
+    whole = state["COOLING", "cooled"]
+    for name, (units, givers) in COOLED.items():
+        gave = math.fsum(state[giver, "heat"] for giver in givers.split()) - math.fsum(state[unit, "heat"] for unit in units.split())
+        gap("cooling", (gave / step - state[f"COOLING/{name}", "cooled"]) / whole, name)
+    for name, source in (("TURBINE", "from_condenser"), ("MACHINES", "from_coolers")):
+        gap("cooling", (state["PUMPS/cooling-water", source] - state[f"COOLING/{name}", "cooled"]) / whole, name)
+    givers = [name for name, quantity in state if name.startswith("COOLING/") and quantity == "cooled"]
+    gap("cooling", 0.0 if len(givers) == len(COOLED) + 2 else 1.0, "heat that nobody checks")
+    gap("cooling", math.fsum(state[name, "cooled"] for name in givers) / whole - 1, "all heat")
+    known = UNCOOLED.union(BURNT, *(units.split() for units, _ in COOLED.values()))
+    stray = [name for (name, quantity), joule in state.items() if quantity == "heat" and "/" not in name and joule and name not in known]
+    gap("cooling", 1.0 if stray else 0.0, "heat that nobody takes", *stray)
+    flow = lambda name: state[f"COOLING/{name}", "mass_flow"]
+    warm = flow("warm-water")
+    gap("cooling", state["PUMPS/cooling-water", "mass_flow"] / warm - 1, "the pump's water")
+    gap("cooling", (warm - flow("evaporated") - flow("drift") - flow("cold-water")) / warm, "the water that falls")
+    gap("cooling", (flow("evaporated") + flow("drift") + flow("blowdown") - flow("make-up")) / warm, "the water that is lost")
+    more = state["COOLING/moist-air", "water_share"] - state["COOLING/air", "water_share"]
+    gap("cooling", (flow("air") * more - flow("evaporated")) / warm, "the water in the air")
+    # The make-up comes as cold as the water that falls out, and brings its heat above freezing along. Two records of water's heat meet here.
+    cold, hot = (state[f"COOLING/{name}", "temperature"] for name in ("cold-water", "warm-water"))
+    brought = flow("evaporated") * whole / warm * (cold - 273.15) / (hot - cold)
+    apart = abs((state["COOLING/moist-air", "heat_taken"] - brought) / whole - 1)
+    gap("cooling", 0.0 if apart <= 5e-3 else apart, "the heat in the air")
+    gap("cooling", 0.0 if 0 < state["COOLING/fans", "speed_share"] <= 1 else 1.0, "the speed of the fans")
+    left = state["TURBINE", "power_after_pumps"] - state["COOLING/fans", "power"] - state["TURBINE", "power_after_fans"]
+    gap("cooling", left / state["TURBINE", "power"], "what the turbine has left")
+    return whole / warm
+
+
 def own_gas(header, table, step):
-    """The refinery's own gas from the wash to the chimneys, the steam that it raises, and what that steam's turbine drives."""
-    gaps, sulfide = Gaps("burnt", "steam", "turbine", "machines", "pumps"), []
+    """The refinery's own gas from the wash to the chimneys, the steam that it raises, what that steam's turbine drives, and who takes the heat."""
+    gaps, sulfide, warming = Gaps("burnt", "steam", "turbine", "machines", "pumps", "cooling"), [], []
     pushes = collections.defaultdict(list)
     for machine, stream in header["pushes"]:
         pushes[machine].append(stream)
@@ -842,6 +904,9 @@ def own_gas(header, table, step):
         left = state["TURBINE", "power"] - needed - state["TURBINE", "power_left"]
         gap("machines", left / state["TURBINE", "power"], "what the turbine has left")
         lifted(gap, header, state, made / step, state["STEAM", "left_over"] / step)
+        # The water's two temperatures stay, so each kilogram takes the same heat in every hour.
+        warming.append(shed(gap, state, step))
+        gap("cooling", warming[-1] / warming[0] - 1, "the warming of the water")
     yield from gaps.told()
     most, mean = max(sulfide), math.fsum(sulfide) / len(sulfide)
     yield "law", 0 < mean <= LAW[1] and most <= LAW[0], {"hours": len(sulfide), "most_ppm": most, "mean_ppm": mean, "allowed": LAW}
@@ -1023,6 +1088,7 @@ FAULTS_OF_A_CRUDE_REFINERY = {
     "turbine": ("TURBINE/part.2", "power", 3, lambda x: str(float(x) * 1.0001)),
     "machines": ("MACHINES/rich-gas.2", "power", 3, lambda x: str(float(x) * 1.0001)),
     "pumps": ("PUMPS/diesels", "shaft_power", 3, lambda x: str(float(x) * 1.0001)),
+    "cooling": ("COOLING/evaporated", "mass_flow", 3, lambda x: str(float(x) * 1.0001)),
     "copies": ("feed.NAPHTHATREATER-naphtha", "temperature", 3, lambda x: str(float(x) + 0.001)),
     "treated": ("NAPHTHATREATER/stage.9", "liquid_amount", 3, lambda x: str(float(x) * 1.000001)),
     # The line in the header. The tower gets shorter than its trays need.
@@ -1100,7 +1166,7 @@ def main():
     options = options.parse_args()
     lines = options.file.read_text().splitlines()
     levels, figures = (path and path.read_text() for path in (options.levels, options.figures))
-    tables = options.tables and {table.name: table.read_text() for table in options.tables.glob("*_runs.tsv")}
+    tables = options.tables and {table.name: table.read_text() for table in [*options.tables.glob("*_runs.tsv"), options.tables / WEATHER]}
     if options.self_test:
         return self_test(lines, levels, figures, tables)
     passed = True

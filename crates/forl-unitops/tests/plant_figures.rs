@@ -149,6 +149,30 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         used.insert(source);
     }
     assert_eq!(tests.len(), 23);
+    // The hours of one day at the same airport, in whose air the refinery's cooling tower stands.
+    let weather = include_str!("../../../tests/fixtures/plant/refinery_weather.tsv");
+    let mut hours = 0;
+    for (hour, line) in weather.lines().skip(1).enumerate() {
+        let cells: Vec<_> = line.split('\t').collect();
+        let [utc, air, dew, pressure, source] = cells[..] else {
+            panic!("{line}");
+        };
+        assert_eq!(utc, format!("2019-02-04T{hour:02}:53:00"));
+        let [air, dew, pressure] = [air, dew, pressure].map(|n| n.parse::<i32>().expect(line));
+        assert!(dew <= air && (9_000..11_000).contains(&pressure), "{line}");
+        used.insert(source);
+        hours += 1;
+    }
+    assert_eq!(hours, 24);
+    // What the fans of a pilot plant took in 24 states, and everything in that plant together, which `cooling` in forl-flowsheet reads.
+    let power = include_str!("../../../tests/fixtures/plant/cooling_power_runs.tsv");
+    for (i, line) in power.lines().skip(1).enumerate() {
+        let cells: Vec<f64> = line.split('\t').map(|n| n.parse().expect(line)).collect();
+        assert!(cells.len() == 3 && cells[0] == (i + 1) as f64 && cells[1] < cells[2]);
+    }
+    assert_eq!(power.lines().count(), 25);
+    // It has the law of fans in words: their power goes with the cube of the speed.
+    used.insert("doe-fan-sourcebook");
     // The points of a cooling tower, which `cooling_tower` in forl-flowsheet reads. Its first file repeats those of the third, and the second one of them.
     let points = include_str!("../../../tests/fixtures/plant/cooling_tower_runs.tsv");
     let points: Vec<Vec<_>> = points

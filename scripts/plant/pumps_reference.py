@@ -141,7 +141,8 @@ def rows():
             rival += liquid(share, head) / DOE
         out.append((station, flow, forl / 1e3, rival / 1e3))
     more = {name: 1 + said("pumps/netl", f"allowance_{name}") / 100 for name in ("flow", "head")}
-    for plant, load in sorted(key for key in SAID if key[0].startswith("pumps/netl-") and key[1].endswith("_load")):
+    # The same plants' towers have a load too (RC-33.78). It belongs to fans.
+    for plant, load in sorted(key for key in SAID if key[0].startswith("pumps/netl-") and key[1].endswith("_load") and key[1] != "tower_load"):
         kind = load.removesuffix("_load")
         names = [name for name in ([f"feed_{i}" for i in (1, 2, 3)] if kind == "feed" else [kind]) if (plant, f"{name}_flow") in SAID]
         forl = rival = 0.0
@@ -289,7 +290,7 @@ class Pumps:
         warmth = water_j_kg(WARM) - water_j_kg(COLD)
         kg_m3 = water_kg_m3(COLD)
         head = said("pumps/netl-b1a", "circulating_head") * kg_m3 * G
-        cooling = lifted((steam + coolers) / warmth, kg_m3, AIR, AIR + head)
+        cooling = lifted(day["COOLING", "cooled"] / warmth, kg_m3, AIR, AIR + head)
         found["cooling-water"] = cooling | {"temperature_before": COLD, "temperature_warmed": WARM, "from_condenser": steam, "from_coolers": coolers}
         rows = {(f"PUMPS/{name}", quantity): value for name, one in found.items() for quantity, value in one.items()}
         total = sum(one["power"] for one in found.values())

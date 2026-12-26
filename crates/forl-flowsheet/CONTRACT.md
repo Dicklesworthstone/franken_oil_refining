@@ -407,12 +407,14 @@ Poppe's, over the water's temperature, with `forl_thermo_bridge::moist_air` for 
 
 - **`ALMERIA`** is the fill of one pilot tower, fitted to sixteen of its points. It holds for no other tower. It covers 2.16 to 6.55 kg/s of water and 0.94 to 4.49 kg/s of dry air. With less water than that a forecast for a later campaign gave
   cold water up to 5 K too cold, so the fill refuses there.
-- **Not covered:** drift, blowdown, ice, rain below the fill, wind, and the fan's own work. The caller gives the air's flow.
+- **`run`** takes the air's flow from the caller. **`cool_to`** finds the flow with which the water leaves at a wanted temperature, up to the most that the caller's fan can move (RC-33.78).
+- **Not covered:** drift, blowdown, ice, rain below the fill, wind, and the fan's own work.
 
 | Refusal | Code | When |
 |---|---|---|
-| `InvalidOperation` | 110 | A flow or the fill's number is not positive, or its exponent is not finite |
+| `InvalidOperation` | 110 | A flow or the fill's number is not positive, or its exponent is not finite. For `cool_to` also a wanted temperature below 0.01 °C or no colder than the water that comes |
 | `NothingToCool` | 106 | The water comes no warmer than the air's wet bulb |
+| `NoSuchAir` | 106 | No flow of air between the fill's least and the fan's most gives the wanted cold water |
 | `Gas(OutsideDomain)` | 106 | Below 0.01 °C, above 100 °C or near the boiling point at that pressure, a relative humidity outside 0 to 1, air so cold and dry that its wet bulb is ice, or a flow outside the fill's range |
 | `Gas(NoConvergence)` | 107 | The search does not end |
 
@@ -420,6 +422,23 @@ Poppe's, over the water's temperature, with `forl_thermo_bridge::moist_air` for 
 
     cargo test --locked -p forl-flowsheet --test cooling_tower -- --nocapture
     scripts/e2e/rc_33_cooling_tower.sh OUT
+
+## The fans of a cooling tower (RC-33.78)
+
+`src/fans.rs` gives the power of fans that all turn at one speed, from their power at full speed and an exponent on the speed. A fan that stands still takes nothing.
+
+- **`ALMERIA`**, 1.6905, is how the power of one pilot tower's fan followed its speed, up to 87% of the full one. It was fitted after a forecast with the cube of the speed had failed, and nothing has judged it.
+- **Not covered:** the power at full speed, which the caller gives, the pressure that the fan works against, and the motor and its drive.
+
+| Refusal | Code | When |
+|---|---|---|
+| `TowerError::InvalidOperation` | 110 | A speed below zero or above the full one, or a full power or an exponent that is not positive |
+
+`tests/cooling.rs` holds the law that was foretold against 23 measured states, 21 designed power plants and a unit designed for Taranto. It fails each time. The same test closes the books of the tower that cools FORL's refinery.
+`scripts/plant/cooling_reference.py` does the sums without FORL.
+
+    cargo test --locked -p forl-flowsheet --test cooling -- --nocapture
+    scripts/e2e/rc_33_cooling.sh OUT
 
 ## A steam condenser (RC-33.36)
 
@@ -1845,6 +1864,7 @@ families = [
   { name = "steam-turbine", paths = ["src/steam_turbine.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "gas-machines", paths = ["src/gas_machines.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "pumps", paths = ["src/pumps.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "fans", paths = ["src/fans.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "campaign", paths = ["src/hydroprocessing.rs", "src/hydroprocessing/**/*.rs"], forbid_imports = ["slate"] },
   { name = "slate", paths = ["src/slate.rs", "src/slate/**/*.rs"] },
 ]

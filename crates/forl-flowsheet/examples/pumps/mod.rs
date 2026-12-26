@@ -99,6 +99,17 @@ pub fn cooled_w(own: &OwnGas, pushed: &[Pushed]) -> Result<[f64; 2], GasError> {
     ])
 }
 
+/// The cooling water that takes this heat, and its density as it comes: kg/s and kg/m³.
+fn cooling_water(watt: f64) -> Result<[f64; 2], GasError> {
+    let [cold_k, hot_k] = tower_k();
+    let [colder, hotter] = [Boiling::at(cold_k)?.liquid, Boiling::at(hot_k)?.liquid];
+    Ok([watt / (hotter.j_kg - colder.j_kg), colder.kg_m3])
+}
+
+pub fn water_kg_s(watt: f64) -> Result<f64, GasError> {
+    Ok(cooling_water(watt)?[0])
+}
+
 /// How cold the water comes and how hot it leaves, K, at the cooling tower whose temperatures FORL copies.
 pub fn tower_k() -> [f64; 2] {
     ["cold_water", "hot_water"].map(|end| plant("pumps/netl-b1a", end) + ZERO_K)
@@ -110,7 +121,7 @@ fn asked(
     basis: &Basis,
     whole: &Whole<'_>,
     own: &OwnGas,
-    pushed: &[Pushed],
+    cooled_w: f64,
 ) -> Result<Vec<Asked>, GasError> {
     let kg_s = |stream: &ProcessStream| 1e3 * tonnes(basis, stream) / HOUR_S;
     let heavy = |stream: &ProcessStream| gravity(basis, &stream.inventory) * WATER_KG_M3;
@@ -143,11 +154,7 @@ fn asked(
     let last = &mains.parts[2];
     let tank = Boiling::at(FEED_WATER_K)?;
     let condensate = Boiling::under(last.behind.pascal)?;
-    let [cold_k, hot_k] = tower_k();
-    let [colder, hotter] = [Boiling::at(cold_k)?.liquid, Boiling::at(hot_k)?.liquid];
-    let warmer = hotter.j_kg - colder.j_kg;
-    let cooling = cooled_w(own, pushed)?.iter().sum::<f64>() / warmer;
-    let cold = colder.kg_m3;
+    let [cooling, cold] = cooling_water(cooled_w)?;
     let head = plant("pumps/netl-b1a", "circulating_head");
     let amine = Boiling::at(joints::LEAN_K)?.liquid.kg_m3;
 
@@ -331,14 +338,14 @@ fn at_towers(basis: &Basis, whole: &Whole<'_>) -> Vec<Asked> {
     ]
 }
 
-/// All pumps in one hour, each with the best that the regulation's formula has for it.
+/// All pumps in one hour, each with the best that the regulation's formula has for it. `cooled_w` is all heat that the cooling water takes.
 pub fn run(
     basis: &Basis,
     whole: &Whole<'_>,
     own: &OwnGas,
-    pushed: &[Pushed],
+    cooled_w: f64,
 ) -> Result<Vec<Lifted>, Unlifted> {
-    let mut asked = asked(basis, whole, own, pushed).map_err(Unlifted::Water)?;
+    let mut asked = asked(basis, whole, own, cooled_w).map_err(Unlifted::Water)?;
     asked.extend(at_towers(basis, whole));
     let each = asked.into_iter().map(|(name, lift, passes)| {
         Ok(Lifted {

@@ -49,10 +49,12 @@
 //! - **The naphtha's hydrotreater** works on a copy of what the reformer gets: `state/naphtha_treater.rs` explains the rows (RC-33.72).
 //! - **Eight machines move the gas:** `state/gas_machines.rs` explains the rows (RC-33.74).
 //! - **Twenty-two pumps lift the liquids:** `state/pumps.rs` explains the rows (RC-33.75, RC-33.77).
+//! - **A cooling tower** takes the heat of every condenser and cooler that water can cool: `state/cooling.rs` explains the rows (RC-33.78).
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
 //! - **A source that starts with `table:`** is a column of a file in `tests/fixtures/plant`, in the row of the run that the header names.
+//!   `refinery_weather.tsv` has one row for each hour.
 //! - **The crude tower's size is a copy.** It is as wide as three towers that stand would be for this much crude, and as tall as one of them with this
 //!   many trays: `forl_flowsheet::width`. A flooding law on the trays of this file gives nearly the same width, but it failed on real towers in the form
 //!   in which it was to be judged (RC-33.64). No source was found that prints a vacuum tower's size together with what it takes in, so that one has none.
@@ -78,6 +80,9 @@ pub mod treating;
 #[path = "state/own_gas.rs"]
 pub mod burning;
 
+#[path = "state/cooling.rs"]
+pub mod shedding;
+
 #[path = "state/pumps.rs"]
 pub mod lifting;
 #[path = "state/gas_machines.rs"]
@@ -101,7 +106,7 @@ use forl_unitops::crude::cuts::{self, WATER_KG_M3};
 use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints, plant};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
 use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
-use site::{Hour, Whole, gas_machines, own_gas, pumps, tonnes};
+use site::{Hour, Whole, cooling, gas_machines, own_gas, pumps, tonnes};
 use std::fmt::Write;
 use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
 
@@ -309,8 +314,8 @@ pub const UNKNOWN: [(&str, &str); 22] = [
         "their size, the pipes, how high the liquid goes, and the pumps inside the other units",
     ),
     (
-        "PUMPS/cooling-water",
-        "the cooling tower and its fans, and the water for every other cooler",
+        "COOLING/fans",
+        "how many cells stand there, their size, the basin, and what keeps the water clean",
     ),
     (
         "NAPHTHATREATER/bed",
@@ -771,7 +776,9 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let own = own_gas::run(basis, &whole, &gas_plant).map_err(|error| told(hour, &error))?;
     let pushed = gas_machines::run(basis, &whole);
     let pushed = pushed.map_err(|error| format!("hour {hour}: the machines for gas: {error:?}"))?;
-    let lifted = pumps::run(basis, &whole, &own, &pushed);
+    let shed = cooling::run(&whole, &own, &pushed, hour);
+    let shed = shed.map_err(|error| format!("hour {hour}: the cooling tower: {error:?}"))?;
+    let lifted = pumps::run(basis, &whole, &own, shed.heat_w());
     let lifted = lifted.map_err(|error| format!("hour {hour}: the pumps: {error:?}"))?;
     let cooled_w = pumps::cooled_w(&own, &pushed);
     let cooled_w =
@@ -796,6 +803,8 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     pushing::write(&mut rows, &pushed, turned_w);
     let moved_w: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
     lifting::write(&mut rows, &lifted, cooled_w, turned_w - moved_w);
+    let lifted_w: f64 = lifted.iter().map(pumps::Lifted::wire_w).sum();
+    shedding::write(&mut rows, &shed, turned_w - moved_w - lifted_w);
     Ok((rows.text, streams))
 }
 

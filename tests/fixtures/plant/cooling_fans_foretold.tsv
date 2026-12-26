@@ -1,0 +1,74 @@
+case	quantity	forl	rival
+rating	tower_shaft_w	1825.3229	
+rating	cooler_shaft_w	14590.9892	
+almeria-01	Ce_cc	0.5421	10.8275
+almeria-01	tower_fan	0.0241	
+almeria-02	Ce_cc	0.4842	12.8205
+almeria-02	tower_fan	0.0285	
+almeria-03	Ce_cc	0.1334	2.2175
+almeria-03	tower_fan	0.1334	
+almeria-04	Ce_cc	0.2790	2.7472
+almeria-04	tower_fan	0.2790	
+almeria-05	Ce_cc	16.4684	10.1111
+almeria-05	tower_fan	0.6225	
+almeria-06	Ce_cc	17.0037	10.0862
+almeria-06	tower_fan	1.1578	
+almeria-07	Ce_cc	0.1343	2.1295
+almeria-07	tower_fan	0.1343	
+almeria-08	Ce_cc	17.2387	6.4424
+almeria-08	tower_fan	1.3928	
+almeria-09	Ce_cc	0.4278	17.3018
+almeria-09	tower_fan	0.0000	
+almeria-10	Ce_cc	3.3709	17.2301
+almeria-10	tower_fan	0.0319	
+almeria-11	Ce_cc	0.0450	6.1424
+almeria-11	tower_fan	0.0239	
+almeria-12	Ce_cc	0.7201	11.7510
+almeria-12	tower_fan	0.0580	
+almeria-13	Ce_cc	15.9032	8.2557
+almeria-13	tower_fan	0.0573	
+almeria-14	Ce_cc	7.9042	10.8549
+almeria-14	tower_fan	0.1696	
+almeria-16	Ce_cc	0.1767	7.9960
+almeria-16	tower_fan	0.0499	
+almeria-17	Ce_cc	0.1730	2.4354
+almeria-17	tower_fan	0.1730	
+almeria-18	Ce_cc	0.0692	8.4607
+almeria-18	tower_fan	0.0197	
+almeria-19	Ce_cc	0.2590	8.5086
+almeria-19	tower_fan	0.1122	
+almeria-20	Ce_cc	0.3665	8.7686
+almeria-20	tower_fan	0.1189	
+almeria-21	Ce_cc	0.0408	4.7218
+almeria-21	tower_fan	0.0197	
+almeria-22	Ce_cc	0.3126	11.1227
+almeria-22	tower_fan	0.0197	
+almeria-23	Ce_cc	0.0197	2.4029
+almeria-23	tower_fan	0.0197	
+almeria-24	Ce_cc	0.0407	6.6514
+almeria-24	tower_fan	0.0197	
+netl-b1a	tower_fans_kw	12169.3473	7462.1674
+netl-b1b	tower_fans_kw	14187.5608	8699.7233
+netl-b4a	tower_fans_kw	12457.6635	7638.9611
+netl-b4b	tower_fans_kw	14565.9759	8931.7650
+netl-b5a	tower_fans_kw	13634.9547	8360.8687
+netl-b5b	tower_fans_kw	14818.2526	9086.4595
+netl-b5b-q	tower_fans_kw	16073.6295	9856.2488
+netl-b11b.90	tower_fans_kw	29546.4063	18117.6710
+netl-b11b.95	tower_fans_kw	30243.1705	18544.9225
+netl-b12b.90	tower_fans_kw	27558.2257	16898.5311
+netl-b12b.95	tower_fans_kw	28188.9175	17285.2674
+netl-b31a	tower_fans_kw	8601.4340	5274.3454
+netl-b31b.90	tower_fans_kw	13244.5265	8121.4606
+netl-b31b.95	tower_fans_kw	13334.6253	8176.7086
+netl-b32a	tower_fans_kw	10715.7530	6570.8325
+netl-b32b.90	tower_fans_kw	16890.5254	10357.1643
+netl-b32b.95	tower_fans_kw	17004.6506	10427.1451
+netl-b11b.99	tower_fans_kw	31030.0336	19027.4219
+netl-b12b.99	tower_fans_kw	28903.7014	17723.5684
+netl-b31b.97	tower_fans_kw	13406.7044	8220.9070
+netl-b32b.97	tower_fans_kw	17100.7560	10486.0763
+taranto	one_pump_kw	313.0747	
+taranto	fan_kw	519.7488	539.7291
+taranto	acqua_torre_kw	1145.8982	1165.8784
+taranto	with_one_pump_kw	832.8235	852.8037
