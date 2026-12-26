@@ -10,7 +10,6 @@
 
 use forl_unitops::network::gas::GasError;
 use forl_unitops::network::moist_air::{Fill, MoistAir, RANGE_K, root};
-use std::fmt;
 
 /// Steps over the water's temperature.
 const STEPS: usize = 12; // numbers: solver
@@ -90,19 +89,7 @@ impl TowerError {
     }
 }
 
-impl fmt::Display for TowerError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for TowerError {}
-
-impl From<GasError> for TowerError {
-    fn from(error: GasError) -> Self {
-        Self::Gas(error)
-    }
-}
+plain_error!(TowerError, GasError => Gas);
 
 /// A tower at one place.
 #[derive(Clone, Copy, Debug)]

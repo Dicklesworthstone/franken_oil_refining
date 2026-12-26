@@ -1,0 +1,341 @@
+case	law	quantity	value	unit
+humboldt-a1	laboratory	turning	307.0760	K
+humboldt-a1	laboratory	outlet	317.1452	K
+humboldt-a1	laboratory	first_pass	3575.47	W/(m2 K)
+humboldt-a1	laboratory	second_pass	4695.73	W/(m2 K)
+humboldt-a1	in_service	turning	303.4935	K
+humboldt-a1	in_service	outlet	313.0584	K
+humboldt-a1	in_service	first_pass	2647.68	W/(m2 K)
+humboldt-a1	in_service	second_pass	3107.07	W/(m2 K)
+humboldt-a1	single	turning	308.8706	K
+humboldt-a1	single	outlet	318.0705	K
+humboldt-a1	single	first_pass	4124.85	W/(m2 K)
+humboldt-a1	single	second_pass	4987.52	W/(m2 K)
+humboldt-a2	laboratory	turning	307.0249	K
+humboldt-a2	laboratory	outlet	317.1757	K
+humboldt-a2	laboratory	first_pass	3552.89	W/(m2 K)
+humboldt-a2	laboratory	second_pass	4674.96	W/(m2 K)
+humboldt-a2	in_service	turning	303.4165	K
+humboldt-a2	in_service	outlet	313.0905	K
+humboldt-a2	in_service	first_pass	2633.97	W/(m2 K)
+humboldt-a2	in_service	second_pass	3099.58	W/(m2 K)
+humboldt-a2	single	turning	308.8268	K
+humboldt-a2	single	outlet	318.0967	K
+humboldt-a2	single	first_pass	4095.57	W/(m2 K)
+humboldt-a2	single	second_pass	4963.58	W/(m2 K)
+humboldt-a3	laboratory	turning	306.9276	K
+humboldt-a3	laboratory	outlet	317.0970	K
+humboldt-a3	laboratory	first_pass	3565.48	W/(m2 K)
+humboldt-a3	laboratory	second_pass	4690.88	W/(m2 K)
+humboldt-a3	in_service	turning	303.3143	K
+humboldt-a3	in_service	outlet	312.9735	K
+humboldt-a3	in_service	first_pass	2640.21	W/(m2 K)
+humboldt-a3	in_service	second_pass	3103.74	W/(m2 K)
+humboldt-a3	single	turning	308.7374	K
+humboldt-a3	single	outlet	318.0302	K
+humboldt-a3	single	first_pass	4113.23	W/(m2 K)
+humboldt-a3	single	second_pass	4982.53	W/(m2 K)
+humboldt-a4	laboratory	turning	307.2222	K
+humboldt-a4	laboratory	outlet	317.3332	K
+humboldt-a4	laboratory	first_pass	3527.12	W/(m2 K)
+humboldt-a4	laboratory	second_pass	4642.19	W/(m2 K)
+humboldt-a4	in_service	turning	303.6249	K
+humboldt-a4	in_service	outlet	313.3266	K
+humboldt-a4	in_service	first_pass	2621.14	W/(m2 K)
+humboldt-a4	in_service	second_pass	3090.93	W/(m2 K)
+humboldt-a4	single	turning	309.0076	K
+humboldt-a4	single	outlet	318.2294	K
+humboldt-a4	single	first_pass	4059.52	W/(m2 K)
+humboldt-a4	single	second_pass	4924.65	W/(m2 K)
+humboldt-b1	laboratory	turning	306.9760	K
+humboldt-b1	laboratory	outlet	316.7765	K
+humboldt-b1	laboratory	first_pass	3628.30	W/(m2 K)
+humboldt-b1	laboratory	second_pass	4530.93	W/(m2 K)
+humboldt-b1	in_service	turning	303.2901	K
+humboldt-b1	in_service	outlet	312.8234	K
+humboldt-b1	in_service	first_pass	2660.15	W/(m2 K)
+humboldt-b1	in_service	second_pass	3115.26	W/(m2 K)
+humboldt-b1	single	turning	308.6914	K
+humboldt-b1	single	outlet	317.9354	K
+humboldt-b1	single	first_pass	4160.31	W/(m2 K)
+humboldt-b1	single	second_pass	5025.28	W/(m2 K)
+humboldt-b2	laboratory	turning	307.1194	K
+humboldt-b2	laboratory	outlet	316.9733	K
+humboldt-b2	laboratory	first_pass	3579.74	W/(m2 K)
+humboldt-b2	laboratory	second_pass	4484.78	W/(m2 K)
+humboldt-b2	in_service	turning	303.4165	K
+humboldt-b2	in_service	outlet	313.0905	K
+humboldt-b2	in_service	first_pass	2633.97	W/(m2 K)
+humboldt-b2	in_service	second_pass	3099.58	W/(m2 K)
+humboldt-b2	single	turning	308.8268	K
+humboldt-b2	single	outlet	318.0967	K
+humboldt-b2	single	first_pass	4095.57	W/(m2 K)
+humboldt-b2	single	second_pass	4963.58	W/(m2 K)
+humboldt-b3	laboratory	turning	307.1194	K
+humboldt-b3	laboratory	outlet	316.9733	K
+humboldt-b3	laboratory	first_pass	3579.74	W/(m2 K)
+humboldt-b3	laboratory	second_pass	4484.78	W/(m2 K)
+humboldt-b3	in_service	turning	303.4165	K
+humboldt-b3	in_service	outlet	313.0905	K
+humboldt-b3	in_service	first_pass	2633.97	W/(m2 K)
+humboldt-b3	in_service	second_pass	3099.58	W/(m2 K)
+humboldt-b3	single	turning	308.8268	K
+humboldt-b3	single	outlet	318.0967	K
+humboldt-b3	single	first_pass	4095.57	W/(m2 K)
+humboldt-b3	single	second_pass	4963.58	W/(m2 K)
+humboldt-b4	laboratory	turning	307.1194	K
+humboldt-b4	laboratory	outlet	316.9733	K
+humboldt-b4	laboratory	first_pass	3579.74	W/(m2 K)
+humboldt-b4	laboratory	second_pass	4484.78	W/(m2 K)
+humboldt-b4	in_service	turning	303.4165	K
+humboldt-b4	in_service	outlet	313.0905	K
+humboldt-b4	in_service	first_pass	2633.97	W/(m2 K)
+humboldt-b4	in_service	second_pass	3099.58	W/(m2 K)
+humboldt-b4	single	turning	308.8268	K
+humboldt-b4	single	outlet	318.0967	K
+humboldt-b4	single	first_pass	4095.57	W/(m2 K)
+humboldt-b4	single	second_pass	4963.58	W/(m2 K)
+humboldt-c1	laboratory	turning	307.1969	K
+humboldt-c1	laboratory	outlet	316.8141	K
+humboldt-c1	laboratory	first_pass	3651.92	W/(m2 K)
+humboldt-c1	laboratory	second_pass	4445.16	W/(m2 K)
+humboldt-c1	in_service	turning	303.3912	K
+humboldt-c1	in_service	outlet	312.9406	K
+humboldt-c1	in_service	first_pass	2653.97	W/(m2 K)
+humboldt-c1	in_service	second_pass	3111.22	W/(m2 K)
+humboldt-c1	single	turning	308.7807	K
+humboldt-c1	single	outlet	318.0030	K
+humboldt-c1	single	first_pass	4142.70	W/(m2 K)
+humboldt-c1	single	second_pass	5006.57	W/(m2 K)
+humboldt-c2	laboratory	turning	307.2439	K
+humboldt-c2	laboratory	outlet	316.9292	K
+humboldt-c2	laboratory	first_pass	3615.38	W/(m2 K)
+humboldt-c2	laboratory	second_pass	4414.28	W/(m2 K)
+humboldt-c2	in_service	turning	303.4165	K
+humboldt-c2	in_service	outlet	313.0905	K
+humboldt-c2	in_service	first_pass	2633.97	W/(m2 K)
+humboldt-c2	in_service	second_pass	3099.58	W/(m2 K)
+humboldt-c2	single	turning	308.8268	K
+humboldt-c2	single	outlet	318.0967	K
+humboldt-c2	single	first_pass	4095.57	W/(m2 K)
+humboldt-c2	single	second_pass	4963.58	W/(m2 K)
+humboldt-c4	laboratory	turning	307.3413	K
+humboldt-c4	laboratory	outlet	317.0115	K
+humboldt-c4	laboratory	first_pass	3602.06	W/(m2 K)
+humboldt-c4	laboratory	second_pass	4400.80	W/(m2 K)
+humboldt-c4	in_service	turning	303.5201	K
+humboldt-c4	in_service	outlet	313.2082	K
+humboldt-c4	in_service	first_pass	2627.61	W/(m2 K)
+humboldt-c4	in_service	second_pass	3095.31	W/(m2 K)
+humboldt-c4	single	turning	308.9168	K
+humboldt-c4	single	outlet	318.1631	K
+humboldt-c4	single	first_pass	4077.67	W/(m2 K)
+humboldt-c4	single	second_pass	4944.29	W/(m2 K)
+humboldt-d1	laboratory	turning	307.3485	K
+humboldt-d1	laboratory	outlet	316.9678	K
+humboldt-d1	laboratory	first_pass	3654.66	W/(m2 K)
+humboldt-d1	laboratory	second_pass	4471.99	W/(m2 K)
+humboldt-d1	in_service	turning	303.4935	K
+humboldt-d1	in_service	outlet	313.0584	K
+humboldt-d1	in_service	first_pass	2647.68	W/(m2 K)
+humboldt-d1	in_service	second_pass	3107.07	W/(m2 K)
+humboldt-d1	single	turning	308.8706	K
+humboldt-d1	single	outlet	318.0705	K
+humboldt-d1	single	first_pass	4124.85	W/(m2 K)
+humboldt-d1	single	second_pass	4987.52	W/(m2 K)
+humboldt-d2	laboratory	turning	307.3960	K
+humboldt-d2	laboratory	outlet	317.0807	K
+humboldt-d2	laboratory	first_pass	3617.72	W/(m2 K)
+humboldt-d2	laboratory	second_pass	4440.05	W/(m2 K)
+humboldt-d2	in_service	turning	303.5201	K
+humboldt-d2	in_service	outlet	313.2082	K
+humboldt-d2	in_service	first_pass	2627.61	W/(m2 K)
+humboldt-d2	in_service	second_pass	3095.31	W/(m2 K)
+humboldt-d2	single	turning	308.9168	K
+humboldt-d2	single	outlet	318.1631	K
+humboldt-d2	single	first_pass	4077.67	W/(m2 K)
+humboldt-d2	single	second_pass	4944.29	W/(m2 K)
+humboldt-d3	laboratory	turning	307.3960	K
+humboldt-d3	laboratory	outlet	317.0807	K
+humboldt-d3	laboratory	first_pass	3617.72	W/(m2 K)
+humboldt-d3	laboratory	second_pass	4440.05	W/(m2 K)
+humboldt-d3	in_service	turning	303.5201	K
+humboldt-d3	in_service	outlet	313.2082	K
+humboldt-d3	in_service	first_pass	2627.61	W/(m2 K)
+humboldt-d3	in_service	second_pass	3095.31	W/(m2 K)
+humboldt-d3	single	turning	308.9168	K
+humboldt-d3	single	outlet	318.1631	K
+humboldt-d3	single	first_pass	4077.67	W/(m2 K)
+humboldt-d3	single	second_pass	4944.29	W/(m2 K)
+humboldt-d4	laboratory	turning	307.2988	K
+humboldt-d4	laboratory	outlet	316.9993	K
+humboldt-d4	laboratory	first_pass	3631.18	W/(m2 K)
+humboldt-d4	laboratory	second_pass	4453.92	W/(m2 K)
+humboldt-d4	in_service	turning	303.4165	K
+humboldt-d4	in_service	outlet	313.0905	K
+humboldt-d4	in_service	first_pass	2633.97	W/(m2 K)
+humboldt-d4	in_service	second_pass	3099.58	W/(m2 K)
+humboldt-d4	single	turning	308.8268	K
+humboldt-d4	single	outlet	318.0967	K
+humboldt-d4	single	first_pass	4095.57	W/(m2 K)
+humboldt-d4	single	second_pass	4963.58	W/(m2 K)
+poland-200-1	in_service	steam	289.9855	K
+poland-200-1	in_service	outlet	286.5458	K
+poland-200-1	in_service	pressure	1918.11	Pa
+poland-200-1	in_service	coefficient	2758.45	W/(m2 K)
+poland-200-2	in_service	steam	292.8967	K
+poland-200-2	in_service	outlet	289.2001	K
+poland-200-2	in_service	pressure	2302.74	Pa
+poland-200-2	in_service	coefficient	2827.61	W/(m2 K)
+poland-200-3	in_service	steam	292.8485	K
+poland-200-3	in_service	outlet	288.5220	K
+poland-200-3	in_service	pressure	2295.85	Pa
+poland-200-3	in_service	coefficient	2732.06	W/(m2 K)
+poland-200-4	in_service	steam	294.3617	K
+poland-200-4	in_service	outlet	289.4837	K
+poland-200-4	in_service	pressure	2520.66	Pa
+poland-200-4	in_service	coefficient	2703.43	W/(m2 K)
+poland-200-5	in_service	steam	297.6176	K
+poland-200-5	in_service	outlet	292.1737	K
+poland-200-5	in_service	pressure	3070.59	Pa
+poland-200-5	in_service	coefficient	2729.71	W/(m2 K)
+poland-200-1	laboratory	steam	288.7910	K
+poland-200-1	laboratory	outlet	286.5458	K
+poland-200-1	laboratory	pressure	1777.38	Pa
+poland-200-1	laboratory	coefficient	3576.94	W/(m2 K)
+poland-200-2	laboratory	steam	291.5794	K
+poland-200-2	laboratory	outlet	289.2001	K
+poland-200-2	laboratory	pressure	2121.06	Pa
+poland-200-2	laboratory	coefficient	3695.46	W/(m2 K)
+poland-200-3	laboratory	steam	291.3094	K
+poland-200-3	laboratory	outlet	288.5220	K
+poland-200-3	laboratory	pressure	2085.41	Pa
+poland-200-3	laboratory	coefficient	3576.65	W/(m2 K)
+poland-200-4	laboratory	steam	292.6108	K
+poland-200-4	laboratory	outlet	289.4837	K
+poland-200-4	laboratory	pressure	2262.19	Pa
+poland-200-4	laboratory	coefficient	3551.04	W/(m2 K)
+poland-200-5	laboratory	steam	295.6229	K
+poland-200-5	laboratory	outlet	292.1737	K
+poland-200-5	laboratory	pressure	2722.50	Pa
+poland-200-5	laboratory	coefficient	3607.12	W/(m2 K)
+poland-200-1	metal_45	steam	290.1829	K
+poland-200-1	metal_45	outlet	286.5458	K
+poland-200-1	metal_45	pressure	1942.28	Pa
+poland-200-1	metal_45	coefficient	2660.32	W/(m2 K)
+poland-200-2	metal_45	steam	293.1140	K
+poland-200-2	metal_45	outlet	289.2001	K
+poland-200-2	metal_45	pressure	2333.98	Pa
+poland-200-2	metal_45	coefficient	2724.73	W/(m2 K)
+poland-200-3	metal_45	steam	293.0907	K
+poland-200-3	metal_45	outlet	288.5220	K
+poland-200-3	metal_45	pressure	2330.61	Pa
+poland-200-3	metal_45	coefficient	2636.46	W/(m2 K)
+poland-200-4	metal_45	steam	294.6303	K
+poland-200-4	metal_45	outlet	289.4837	K
+poland-200-4	metal_45	pressure	2562.52	Pa
+poland-200-4	metal_45	coefficient	2610.17	W/(m2 K)
+poland-200-5	metal_45	steam	297.9201	K
+poland-200-5	metal_45	outlet	292.1737	K
+poland-200-5	metal_45	pressure	3126.63	Pa
+poland-200-5	metal_45	coefficient	2634.97	W/(m2 K)
+poland-200-1	little_dirt	steam	290.2520	K
+poland-200-1	little_dirt	outlet	286.5458	K
+poland-200-1	little_dirt	pressure	1950.81	Pa
+poland-200-1	little_dirt	coefficient	2627.67	W/(m2 K)
+poland-200-2	little_dirt	steam	293.1901	K
+poland-200-2	little_dirt	outlet	289.2001	K
+poland-200-2	little_dirt	pressure	2345.02	Pa
+poland-200-2	little_dirt	coefficient	2690.54	W/(m2 K)
+poland-200-3	little_dirt	steam	293.1756	K
+poland-200-3	little_dirt	outlet	288.5220	K
+poland-200-3	little_dirt	pressure	2342.90	Pa
+poland-200-3	little_dirt	coefficient	2604.61	W/(m2 K)
+poland-200-4	little_dirt	steam	294.7245	K
+poland-200-4	little_dirt	outlet	289.4837	K
+poland-200-4	little_dirt	pressure	2577.33	Pa
+poland-200-4	little_dirt	coefficient	2579.09	W/(m2 K)
+poland-200-5	little_dirt	steam	298.0261	K
+poland-200-5	little_dirt	outlet	292.1737	K
+poland-200-5	little_dirt	pressure	3146.48	Pa
+poland-200-5	little_dirt	coefficient	2603.40	W/(m2 K)
+poland-200-1	Gallatin 1 and 2	steam	289.4925	K
+poland-200-1	Gallatin 1 and 2	outlet	286.5458	K
+poland-200-1	Gallatin 1 and 2	pressure	1858.88	Pa
+poland-200-1	Gallatin 1 and 2	coefficient	3041.64	W/(m2 K)
+poland-200-2	Gallatin 1 and 2	steam	292.3528	K
+poland-200-2	Gallatin 1 and 2	outlet	289.2001	K
+poland-200-2	Gallatin 1 and 2	pressure	2226.14	Pa
+poland-200-2	Gallatin 1 and 2	coefficient	3126.25	W/(m2 K)
+poland-200-3	Gallatin 1 and 2	steam	292.2139	K
+poland-200-3	Gallatin 1 and 2	outlet	288.5220	K
+poland-200-3	Gallatin 1 and 2	pressure	2206.93	Pa
+poland-200-3	Gallatin 1 and 2	coefficient	3022.08	W/(m2 K)
+poland-200-4	Gallatin 1 and 2	steam	293.6402	K
+poland-200-4	Gallatin 1 and 2	outlet	289.4837	K
+poland-200-4	Gallatin 1 and 2	pressure	2411.18	Pa
+poland-200-4	Gallatin 1 and 2	coefficient	2993.63	W/(m2 K)
+poland-200-5	Gallatin 1 and 2	steam	296.7956	K
+poland-200-5	Gallatin 1 and 2	outlet	292.1737	K
+poland-200-5	Gallatin 1 and 2	pressure	2922.71	Pa
+poland-200-5	Gallatin 1 and 2	coefficient	3028.74	W/(m2 K)
+poland-200-1	Gallatin 3 and 4	steam	289.8401	K
+poland-200-1	Gallatin 3 and 4	outlet	286.5458	K
+poland-200-1	Gallatin 3 and 4	pressure	1900.48	Pa
+poland-200-1	Gallatin 3 and 4	coefficient	2835.87	W/(m2 K)
+poland-200-2	Gallatin 3 and 4	steam	292.7363	K
+poland-200-2	Gallatin 3 and 4	outlet	289.2001	K
+poland-200-2	Gallatin 3 and 4	pressure	2279.92	Pa
+poland-200-2	Gallatin 3 and 4	coefficient	2909.09	W/(m2 K)
+poland-200-3	Gallatin 3 and 4	steam	292.6614	K
+poland-200-3	Gallatin 3 and 4	outlet	288.5220	K
+poland-200-3	Gallatin 3 and 4	pressure	2269.32	Pa
+poland-200-3	Gallatin 3 and 4	coefficient	2811.13	W/(m2 K)
+poland-200-4	Gallatin 3 and 4	steam	294.1491	K
+poland-200-4	Gallatin 3 and 4	outlet	289.4837	K
+poland-200-4	Gallatin 3 and 4	pressure	2487.96	Pa
+poland-200-4	Gallatin 3 and 4	coefficient	2782.46	W/(m2 K)
+poland-200-5	Gallatin 3 and 4	steam	297.3754	K
+poland-200-5	Gallatin 3 and 4	outlet	292.1737	K
+poland-200-5	Gallatin 3 and 4	pressure	3026.36	Pa
+poland-200-5	Gallatin 3 and 4	coefficient	2811.00	W/(m2 K)
+poland-200-1	Shawnee	steam	290.2267	K
+poland-200-1	Shawnee	outlet	286.5458	K
+poland-200-1	Shawnee	pressure	1947.68	Pa
+poland-200-1	Shawnee	coefficient	2639.54	W/(m2 K)
+poland-200-2	Shawnee	steam	293.1628	K
+poland-200-2	Shawnee	outlet	289.2001	K
+poland-200-2	Shawnee	pressure	2341.04	Pa
+poland-200-2	Shawnee	coefficient	2702.72	W/(m2 K)
+poland-200-3	Shawnee	steam	293.1585	K
+poland-200-3	Shawnee	outlet	288.5220	K
+poland-200-3	Shawnee	pressure	2340.42	Pa
+poland-200-3	Shawnee	coefficient	2610.97	W/(m2 K)
+poland-200-4	Shawnee	steam	294.7139	K
+poland-200-4	Shawnee	outlet	289.4837	K
+poland-200-4	Shawnee	pressure	2575.67	Pa
+poland-200-4	Shawnee	coefficient	2582.53	W/(m2 K)
+poland-200-5	Shawnee	steam	298.0188	K
+poland-200-5	Shawnee	outlet	292.1737	K
+poland-200-5	Shawnee	pressure	3145.11	Pa
+poland-200-5	Shawnee	coefficient	2605.54	W/(m2 K)
+poland-200-1	Kingston	steam	290.6037	K
+poland-200-1	Kingston	outlet	286.5458	K
+poland-200-1	Kingston	pressure	1994.71	Pa
+poland-200-1	Kingston	coefficient	2474.02	W/(m2 K)
+poland-200-2	Kingston	steam	293.5787	K
+poland-200-2	Kingston	outlet	289.2001	K
+poland-200-2	Kingston	pressure	2402.05	Pa
+poland-200-2	Kingston	coefficient	2529.38	W/(m2 K)
+poland-200-3	Kingston	steam	293.6427	K
+poland-200-3	Kingston	outlet	288.5220	K
+poland-200-3	Kingston	pressure	2411.55	Pa
+poland-200-3	Kingston	coefficient	2443.06	W/(m2 K)
+poland-200-4	Kingston	steam	295.2639	K
+poland-200-4	Kingston	outlet	289.4837	K
+poland-200-4	Kingston	pressure	2663.65	Pa
+poland-200-4	Kingston	coefficient	2415.13	W/(m2 K)
+poland-200-5	Kingston	steam	298.6450	K
+poland-200-5	Kingston	outlet	292.1737	K
+poland-200-5	Kingston	pressure	3264.58	Pa
+poland-200-5	Kingston	coefficient	2434.03	W/(m2 K)

@@ -16,7 +16,6 @@
 
 use forl_unitops::network::gas::GasError;
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, RANGE_K, Side, Split, Stage, off, ratios};
-use std::fmt;
 
 /// How far a tray may get towards equilibrium. The lower limit is our choice. Above 1 the vapor would hold less than nothing of the heaviest substances.
 /// numbers: invented
@@ -203,19 +202,7 @@ impl ColumnError {
     }
 }
 
-impl fmt::Display for ColumnError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for ColumnError {}
-
-impl From<GasError> for ColumnError {
-    fn from(error: GasError) -> Self {
-        Self::Gas(error)
-    }
-}
+plain_error!(ColumnError, GasError => Gas);
 
 pub(crate) fn dot(a: &[f64], b: &[f64]) -> f64 {
     a.iter().zip(b).map(|(a, b)| a * b).sum()

@@ -5768,3 +5768,156 @@ opole/earlier-year	mean_power	576.6	MW	measured	opole-towers-2021	12
 opole/earlier-year	mean_lost	813	t/h	measured	opole-towers-2021	12
 opole/earlier-year	mean_evaporated	680	t/h	derived by the authors	opole-towers-2021	12
 opole/earlier-year	lost_per_power	1.41	m3/MWh	derived by the authors	opole-towers-2021	13
+condenser/humboldt	surface	14,000	ft2	design	humboldt-condenser-1993	12
+condenser/humboldt	tubes	2500	1	design	humboldt-condenser-1993	12
+condenser/humboldt	outer_diameter	22.22	mm	design	humboldt-condenser-1993	12
+condenser/humboldt	wall	1.24	mm	design	humboldt-condenser-1993	12
+condenser/humboldt	length	24.25	ft	design	humboldt-condenser-1993	12
+condenser/humboldt	tube_area	5.55	ft2	design	humboldt-condenser-1993	13
+condenser/humboldt	steam_temperature	120.85	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt	salt_water_density	63.95	lb/ft3	measured	humboldt-condenser-1993	13
+condenser/humboldt	salt_water_heat	.95	Btu/(lb degF)	measured	humboldt-condenser-1993	13
+condenser/humboldt	fresh_water_density	62.22	lb/ft3	measured	humboldt-condenser-1993	13
+condenser/humboldt	fresh_water_heat	1.00	Btu/(lb degF)	measured	humboldt-condenser-1993	13
+condenser/humboldt	drawing_width	66.1	1e-2 of its height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_1a	91.9	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_1b	72.7	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_1c	54.1	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_1d	47.7	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_2a	7.3	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_2b	22.6	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_2c	37.6	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt	depth_2d	29.3	1e-2 of the drawing's height	measured, read off a chart	humboldt-condenser-1993	image 15
+condenser/humboldt-a1	water_flow	8.70	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-a1	inlet	58.78	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a2	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-a2	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a3	water_flow	8.90	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-a3	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a4	water_flow	8.60	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-a4	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b1	water_flow	8.90	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-b1	inlet	58.78	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b2	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-b2	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b3	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-b3	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b4	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-b4	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c1	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-c1	inlet	58.78	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c2	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-c2	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c4	water_flow	8.70	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-c4	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d1	water_flow	8.70	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-d1	inlet	58.78	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d2	water_flow	8.70	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-d2	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d3	water_flow	8.70	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-d3	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d4	water_flow	8.80	gal/min	measured	humboldt-condenser-1993	13
+condenser/humboldt-d4	inlet	58.20	degF	measured	humboldt-condenser-1993	13
+condenser/gallatin-1-2	factor_unit_1	0.555	1	derived by the authors	bundle-factors-1992	image 6
+condenser/gallatin-1-2	factor_unit_2	0.566	1	derived by the authors	bundle-factors-1992	image 6
+condenser/gallatin-3-4	factor_unit_3	0.460	1	derived by the authors	bundle-factors-1992	image 6
+condenser/gallatin-3-4	factor_unit_4	0.470	1	derived by the authors	bundle-factors-1992	image 6
+condenser/gallatin-3-4	factor_unit_3_copper_nickel	0.567	1	derived by the authors	bundle-factors-1992	image 6
+condenser/gallatin-3-4	factor_unit_4_copper_nickel	0.518	1	derived by the authors	bundle-factors-1992	image 6
+condenser/shawnee	factor_unit_5	0.480	1	derived by the authors	bundle-factors-1992	image 6
+condenser/shawnee	factor_unit_6	0.466	1	derived by the authors	bundle-factors-1992	image 6
+condenser/shawnee	factor_unit_7	0.462	1	derived by the authors	bundle-factors-1992	image 6
+condenser/shawnee	factor_unit_8	0.470	1	derived by the authors	bundle-factors-1992	image 6
+condenser/shawnee	factor_unit_9	0.438	1	derived by the authors	bundle-factors-1992	image 6
+condenser/shawnee	factor_unit_10	0.412	1	derived by the authors	bundle-factors-1992	image 6
+condenser/kingston	factor_unit_1	0.372	1	derived by the authors	bundle-factors-1992	image 6
+condenser/kingston	factor_unit_2	0.461	1	derived by the authors	bundle-factors-1992	image 6
+condenser/kern	exponent	0.1667	1	correlation	bundle-factors-1992	4
+condenser/poland-200	tubes	13,756	1	design	condenser-tubes-2016	4
+condenser/poland-200	surface	11,420	m2	design	condenser-tubes-2016	4
+condenser/poland-200	passes	2	1	design	condenser-tubes-2016	4
+condenser/poland-200	outer_diameter	30	mm	design	condenser-tubes-2016	4
+condenser/poland-200	inner_diameter	28	mm	design	condenser-tubes-2016	4
+condenser/poland-200	length	9000	mm	design	condenser-tubes-2016	4
+condenser/poland-200	water_pressure	3	bar	design	condenser-tubes-2016	image 4
+condenser/poland-200	rated_water_flow	8000	kg/s	design	condenser-tubes-2016	4
+condenser/poland-200	rated_inlet	17	degC	design	condenser-tubes-2016	4
+condenser/poland-200	rated_outlet	25.7	degC	design	condenser-tubes-2016	4
+condenser/poland-200	rated_steam_flow	129	kg/s	design	condenser-tubes-2016	4
+condenser/poland-200	least_dryness	0.92	1	derived by the authors	condenser-off-design-2021	16
+condenser/poland-200	most_dryness	0.94	1	derived by the authors	condenser-off-design-2021	16
+condenser/poland-200-1	power	140	MW	measured	condenser-off-design-2021	12
+condenser/poland-200-2	power	160	MW	measured	condenser-off-design-2021	12
+condenser/poland-200-3	power	180	MW	measured	condenser-off-design-2021	12
+condenser/poland-200-4	power	200	MW	measured	condenser-off-design-2021	12
+condenser/poland-200-5	power	225	MW	measured	condenser-off-design-2021	12
+condenser/poland-200-1	steam_flow	82.042	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-2	steam_flow	90.46	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-3	steam_flow	101.188	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-4	steam_flow	112.64	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-5	steam_flow	127.37	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-1	water_flow	8048.8	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-2	water_flow	8243.9	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-3	water_flow	8123.2	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-4	water_flow	8073	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-5	water_flow	8104.1	kg/s	measured	condenser-off-design-2021	12
+condenser/poland-200-1	inlet	7.91	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-2	inlet	10.14	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-3	inlet	8.665	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-4	inlet	8.82	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-5	inlet	10.555	degC	measured	condenser-off-design-2021	12
+condenser/admiralty	conductivity	64.0	Btu/(ft h degF)	design	admiralty-brass-sheet	1
+condenser/humboldt-a1	turning	94.23	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a1	outlet	111.17	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a2	turning	92.91	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a2	outlet	109.31	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a3	turning	83.50	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a3	outlet	101.11	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a4	turning	82.40	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a4	outlet	100.65	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b1	turning	89.42	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b1	outlet	108.03	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b2	turning	88.21	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b2	outlet	106.32	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b3	turning	79.41	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b3	outlet	95.93	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b4	turning	79.29	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-b4	outlet	96.03	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c1	turning	93.97	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c1	outlet	109.36	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c2	turning	92.24	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c2	outlet	106.47	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c4	turning	79.70	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-c4	outlet	89.62	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d1	turning	90.93	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d1	outlet	108.68	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d2	turning	69.82	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d2	outlet	105.34	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d3	turning	87.02	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d3	outlet	86.38	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d4	turning	69.95	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-d4	outlet	85.06	degF	measured	humboldt-condenser-1993	13
+condenser/humboldt-a	cleanliness	1.24	1	derived by the authors	humboldt-condenser-1993	12
+condenser/humboldt-b	cleanliness	1.06	1	derived by the authors	humboldt-condenser-1993	12
+condenser/humboldt-c	cleanliness	1.13	1	derived by the authors	humboldt-condenser-1993	12
+condenser/humboldt-d	cleanliness	1.08	1	derived by the authors	humboldt-condenser-1993	12
+condenser/poland-200-1	outlet	13.54	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-2	outlet	16.17	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-3	outlet	15.48	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-4	outlet	16.42	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-5	outlet	19.04	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-1	steam_temperature	18.27	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-2	steam_temperature	20.41	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-3	steam_temperature	21.08	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-4	steam_temperature	22.34	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-5	steam_temperature	25.16	degC	measured	condenser-off-design-2021	12
+condenser/poland-200-1	pressure	2.10	kPa	measured	condenser-off-design-2021	12
+condenser/poland-200-2	pressure	2.40	kPa	measured	condenser-off-design-2021	12
+condenser/poland-200-3	pressure	2.50	kPa	measured	condenser-off-design-2021	12
+condenser/poland-200-4	pressure	2.70	kPa	measured	condenser-off-design-2021	12
+condenser/poland-200-5	pressure	3.20	kPa	measured	condenser-off-design-2021	12
+condenser/poland-200-1	pressure_authors	2.04	kPa	derived by the authors	condenser-off-design-2021	12
+condenser/poland-200-2	pressure_authors	2.43	kPa	derived by the authors	condenser-off-design-2021	12
+condenser/poland-200-3	pressure_authors	2.43	kPa	derived by the authors	condenser-off-design-2021	12
+condenser/poland-200-4	pressure_authors	2.65	kPa	derived by the authors	condenser-off-design-2021	12
+condenser/poland-200-5	pressure_authors	3.20	kPa	derived by the authors	condenser-off-design-2021	12

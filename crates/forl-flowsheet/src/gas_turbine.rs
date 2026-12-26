@@ -12,7 +12,6 @@
 
 use forl_unitops::network::expansion::{HotGas, METHANE_KG, Moles, choked};
 use forl_unitops::network::gas::GasError;
-use std::fmt;
 
 /// What belongs to one machine.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -90,19 +89,7 @@ impl TurbineError {
     }
 }
 
-impl fmt::Display for TurbineError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for TurbineError {}
-
-impl From<GasError> for TurbineError {
-    fn from(error: GasError) -> Self {
-        Self::Gas(error)
-    }
-}
+plain_error!(TurbineError, GasError => Gas);
 
 fn covered(variable: &'static str, value: f64, supported: [f64; 2]) -> Result<(), GasError> {
     if (supported[0]..=supported[1]).contains(&value) {

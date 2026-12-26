@@ -85,7 +85,7 @@ digit, because examples and the test files they share took powers, logarithms an
 | Flue gas of a fired heater | 2 | Atoms of the fuel, dry air, the oxygen left over and the water in the air. Nothing is fitted. At one stack in Detroit with metered and analyzed fuel, a forecast posted before the answers were read misses flow, water and carbon dioxide by 2.5%, EPA's factors for natural gas by 3.4% (RC-33.30, below). At five more tests there nobody had analyzed the fuel, and the forecast failed: 12.4% where 10% was allowed, EPA's factors 13.0% (RC-33.33, below). Carbon dioxide fits, but every measured flow is higher than the printed heat input allows. So the level fell from 3 to 2 | Stacks with a fuel meter and a fuel analysis of the same day, and one that burns oil |
 | Stack of a hydrogen plant | 3 | Hydrogen made, oxygen left over and the weather go in. Feed and operating point come from a design study, the distance from equilibrium and the furnace's share from the ammonia plant above, the purifier's recovery from a published correlation. FrankenSim's gas data, nothing fitted. At a hydrogen plant in Detroit a forecast posted before the answers were read misses flow, water and carbon dioxide of ten tests in ten years by 7.0%. The design study's own stack, scaled, misses by 19.5%, EPA's factors by 32.6% (RC-33.31, below). A copy of the first test does as well as the chain. **The refinery of this section has such a stack** (RC-33.32): with its own tubes, beds and purifier it misses the 54 numbers of 18 tests there by 9.5%, NETL's stack by 19.9%. That was no forecast, and the flow alone is missed by 12% | A plant whose reports print the feed, the fuel and the steam |
 | Cooling tower | 2 | Poppe's equations, water and air from FrankenSim. Two numbers of the fill are fitted to sixteen points of a pilot tower in Almería. Two forecasts were posted before their answers were read. The first, for 114 other points of that record, misses the cold water by 0.65 K, where 1.0 K was allowed. The second, for 22 points of a later campaign, misses it by 1.33 K and fails. The best of four simpler rules misses by 1.95 and 1.96 K, and a constant approach, FORL's rule until now, by 8.9 and 9.7 K. The large misses sit where little water comes, and there the fill now refuses. Consumed water is 5.8 and 1.1% too little in sum (RC-33.34, RC-33.35, below) | A law of the fill that holds with little water, judged on points that were not read before. Then a refinery's tower |
-| Steam condenser | 0 | Film, bundle and tube by published laws, water from FrankenSim, nothing fitted. At a pilot condenser in Almería a forecast for 54 points, posted before the answers were read, misses the water's outlet by 2.56 K, where 0.5 K was allowed. A handbook's coefficient misses it by 2.43 K and one fitted coefficient by 0.95. The real one passes half the heat for each kelvin that a clean one without air would (RC-33.36, below) | Another measured condenser, to judge the law with a resistance for dirt |
+| Steam condenser | 2 | Film, tube and water by published laws and FrankenSim's records, and what twelve condensers in service kept of the film. Nothing is fitted. The five loads of a Polish 200 MW unit were foretold and stamped before they were read: coefficient within 14.6 in 100 (15 allowed), steam's pressure within 0.16 kPa (0.2). The gauge's last digit could turn the first. New tubes at Humboldt Bay, foretold with a laboratory's factor, are missed by 11 and 28 in 100 where 10 were allowed (RC-33.80, below), and the small condenser in Almería by 2.56 K where 0.5 was (RC-33.36, below) | A condenser at another plant with finer gauges, dirt that grows with time, and the refinery's own condenser behind its cooling tower |
 | Air cooler | 3 | Gnielinski's law inside the tubes, three rows against the air, water and air from FrankenSim. The conductance of the fins has two numbers, fitted to 27 points of a pilot cooler in Almería. A forecast for two later campaigns, posted before their answers were read, misses the water's outlet by 0.34 K at 22 points and by 0.29 K at 14, where 1.0 K was allowed. The best of five rivals, a rule of thumb with three fitted numbers, misses by 0.34 and 0.37 K, so the lead is thin. A constant approach misses by 4.7 and 6.0 K. Nine points with a faster fan than the fit had were refused (RC-33.37, below) | A refinery's air cooler, with its own points. Wind, and hot air that is drawn in again |
 | Gas turbine | 1 | Morris's cycle, FrankenSim's gas data, a published efficiency of the compressor, and two numbers fitted to three years of one machine in Turkey. A forecast for the next two years, posted before they were read, misses the electricity by 1.4 and 1.9%, where 3% was allowed, but the exhaust of 2014 by 5.001 K, where 5 K was allowed. It was calculated with NASA's gas data. FORL's own miss is 4.905 K. A copy of the most alike hour comes nearer to the exhaust. From the first hours of 2014 on the plant's exhaust is some 4.5 K hotter than before at the same settings (RC-33.39, below) | A machine whose fuel is measured |
 | Steam boiler behind a gas turbine | 1 | The first law and one number for each boiler, the pinch, with FrankenSim's gases and steam. Three forecasts for the flow sheets of Trecate's turbine boiler, posted before they were read, all fail: the first law gives 17.8 and 25.4% more steam than the sheets, where 5% was allowed, and the pinch that would fit lies outside its range. The sheets leave 8 of 141 and 12 of 153 MW of the fuel's heat without a place (RC-33.41, below) | A boiler with measured gas and steam |
@@ -435,10 +435,76 @@ mean square miss of at most 0.5 K, and for less than each rival.
   fourteen times the maker's fouling. Where the condensate leaves 1.5 K colder or more it is 6.1·10⁻⁴. Air in the shell or condensate standing between the tubes would do that. The records cannot tell which.
 - **Fitting the dirt is no better than fitting one number.** Set on the first campaign, a fouling of 2.9·10⁻⁴ inside the tubes misses the other two by 0.93 K, where one coefficient for everything misses them by 0.95 K.
 
-So condensers stay at level 0. `condenser` in `forl-flowsheet` says what a clean condenser without air could do, which is a limit and no forecast. Whether the law with a resistance for dirt foretells a condenser can only be judged on another one. The dataset is under CC BY 4.0,
+So this law alone earned level 0. It says what a clean condenser without air could do, which is a limit and no forecast. The next section holds it, and a law for condensers in service, against two others. The dataset is under CC BY 4.0,
 and no number was changed.
 
 `cargo test --locked -p forl-flowsheet --test condenser -- --nocapture` prints every number, and `scripts/e2e/rc_33_condenser.sh OUT` compares them with the posted forecast, the second calculation and FrankenSim's laws.
+
+### The condenser of a real power plant
+
+A refinery's turbine ends in a condenser, and the colder it is the more power the turbine gives. FORL's condenser had failed in Almería, so RC-33.80 held it against two real ones, and gave it a second law for condensers in service.
+**That law hits a Polish 200 MW unit: the steam's pressure within 0.16 kPa over five loads, where 0.2 were allowed. For new tubes the old law misses by 11 to 28 in 100 where 10 were allowed. By the rule that was stamped before, condensers rise from level 0 to level 2.**
+
+**Two laws.** What a single tube condenses is Nusselt's film. In a bundle less of it is left, because condensate rains on the lower tubes, air gathers and steam has to find its way. The old law takes Eissenberg's factor from a laboratory, here 0.74 to 0.91.
+The new one is what [twelve condensers of the Tennessee Valley Authority](https://www.osti.gov/servlets/purl/10156819) kept shortly after cleaning (Rabas, Argonne 1992): 0.56, 0.50, 0.45 and 0.42 for four designs, **0.484 on average**. Water, tube and metal are the same in both. Nothing is fitted to either judge.
+FORL can now also find the steam's temperature by itself: the one at which the water takes just the heat that the steam brings.
+
+**What was foretold.** Two outside authorities stamped the rule at 06:47:22 UTC on 26 December 2026 and 340 numbers at 07:08:07. The measured temperatures and pressures were read after that.
+
+| Judgment | FORL's miss | Allowed | |
+|---|---|---|---|
+| New tubes with distilled water at [Humboldt Bay](https://www.osti.gov/servlets/purl/10173551), eight coefficients, old law | 11.4 in 100 | 10 | fails |
+| New tubes with sea water there, eight coefficients | 110.7 in 100 as printed, 27.7 mended | 10 | fails |
+| Better than the standard of the Heat Exchange Institute, distilled water | 9.8 against 12.2 in 100 | smaller | holds |
+| Better than a handbook's 2,750 W/(m²·K), all sixteen | 78.7 against 58.3 as printed, 21.2 against 23.5 mended | smaller | fails as printed |
+| Coefficient of the [Polish unit's](https://journals.pan.pl/Content/121377/PDF-MASTER/art03_final.pdf) condenser, five loads, new law | 14.6 in 100 | 15 | holds |
+| Its steam's pressure | 0.163 kPa | 0.2 | holds |
+| The new law against the old one there | 14.6 against 49.1 in 100 | smaller | holds |
+| Against the formula of the unit's own authors | 0.163 against 0.049 kPa | smaller | fails |
+| Heat of steam and water, all states | below 1e-9 | 1e-9 | holds |
+
+| Load, MW | Steam, kPa: FORL | Measured | The authors' formula | Water's outlet, °C: FORL | Measured |
+|---|---|---|---|---|---|
+| 140 | 1.92 | 2.1 | 2.04 | 13.40 | 13.54 |
+| 160 | 2.30 | 2.4 | 2.43 | 16.05 | 16.17 |
+| 180 | 2.30 | 2.5 | 2.43 | 15.37 | 15.48 |
+| 200 | 2.52 | 2.7 | 2.65 | 16.33 | 16.42 |
+| 225 | 3.07 | 3.2 | 3.20 | 19.02 | 19.04 |
+
+- **It holds narrowly, and the gauge could turn it.** FORL's coefficient is too high at every load, by 8 to 22 in 100, and its pressure always too low. The paper prints the pressure to one decimal of a kPa. If the true ones were 0.05 kPa lower, the miss would be
+  9.9 in 100, and if they were 0.05 higher, 19.4, which fails. Five loads of one condenser are one plant and no five witnesses.
+- **The authors' formula is three times better, and it may be.** It is set on a known state of this very condenser, and it returns the largest load to the last digit. FORL knows only the [sizes of the condenser](https://www.mdpi.com/1099-4300/18/12/444) and its rated heat.
+- **The factor matters more than anything else.** With the laboratory's the pressure misses by 0.39 kPa. With the lowest of the four designs, Kingston, it would miss by 0.07, with the highest, Gallatin 1 and 2, by 0.26. A little dirt, as the maker of
+  Almería's condenser allows it, would give 0.12, and a metal of 45 W/(m·K) 0.13. The papers name no metal. FORL takes [admiralty brass](https://www.metalalloyscorporation.com/pdf/admiralty-brass-tubes.pdf) with 111 W/(m·K).
+- **The paper on Humboldt Bay has two cells in the wrong rows.** As printed the old tube D3 leaves colder than it turned, 86.4 after 87.0 °F, in steam of 120.85 °F. D2's turning temperature stands in D3's row and D3's in D2's. The verdicts count as printed. Mended, sea water still fails.
+
+New tubes at Humboldt Bay turn and leave as warm as this, in °F, with steam at 120.85 and water at 58.2 to 58.8:
+
+| Tube | Water | Turning: FORL | Measured | Outlet: FORL | Measured |
+|---|---|---|---|---|---|
+| A1 | distilled | 93.1 | 94.2 | 111.2 | 111.2 |
+| A2 | sea | 93.0 | 92.9 | 111.2 | 109.3 |
+| B1 | distilled | 92.9 | 89.4 | 110.5 | 108.0 |
+| B2 | sea | 93.1 | 88.2 | 110.9 | 106.3 |
+| C1 | distilled | 93.3 | 94.0 | 110.6 | 109.4 |
+| C2 | sea | 93.4 | 92.2 | 110.8 | 106.5 |
+| D1 | distilled | 93.6 | 90.9 | 110.9 | 108.7 |
+| D2 | sea | 93.6 | 87.0 (printed in D3's row) | 111.1 | 105.3 |
+
+- **On average the laboratory's factor is right there, place by place it is not.** The authors work out what each place keeps of the film: 0.80 on average, and FORL has 0.81. But they find 0.96 at the lowest place, where FORL's law of rows has its least, 0.77, and 0.65 at one in the middle.
+  Rows of tubes alone do not order the places of a real bundle.
+- **New tubes are a special case.** The authors think that steam condensed on them partly in drops, which passes more heat than a film. After about 80 days the bundle kept 0.55 of the film on average instead of 0.80. That is near the new law's 0.48, which is meant for such tubes.
+- **Old tubes are dirty.** After about forty years in service they pass so little heat that 14 to 85·10⁻⁵ m²·K/W of dirt would have to lie on them. FORL has no law for dirt that grows.
+- **In Almería the new law helps little.** Those answers were known, so this judges nothing: 2.17 K instead of 2.56, and a handbook's number has 2.43. That small condenser has more against it than large ones in service.
+- **The authors' own coefficients** lie 2 in 100 below those that follow from their temperatures, flows and area. Against theirs the first miss would be 13.4 in 100.
+
+**Known before, or done other than the rule says.** The report's words already said that the best place was the one that FORL's law puts last. One line that the rule names as a setting stayed covered, because its number repeats an answer. The page of the Copper
+Development Association refuses programs, so the brass comes from a maker's sheet that prints the same number. The invented condenser on which the rule was tried has the tubes, length, passes and flow of the real one. No answer went into it, but that unit may have been met before.
+
+A second calculation in Python, with other equations for water and another way along the tubes, finds the 340 foretold numbers within 0.003 K and 3 in 10,000. **Not here:** dirt that grows, air, the steam's speed, and the refinery's own condenser, which still
+stands at a fixed 0.05 bar. It is next: with FORL's cooling tower in front of it, it can follow the weather.
+
+`cargo test --locked -p forl-flowsheet --test condenser_service -- --nocapture` prints every number, and `scripts/e2e/rc_33_condenser_service.sh OUT` runs it beside the second calculation.
 
 ### The water of an air cooler
 

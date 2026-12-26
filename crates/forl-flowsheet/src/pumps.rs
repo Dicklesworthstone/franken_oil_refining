@@ -10,7 +10,6 @@
 //! thick oil costs, and the height of a unit.
 
 use forl_unitops::network::det;
-use std::fmt;
 
 /// Metres a second, each second. numbers: exact
 pub const GRAVITY: f64 = 9.80665;
@@ -69,13 +68,7 @@ impl PumpError {
     }
 }
 
-impl fmt::Display for PumpError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for PumpError {}
+plain_error!(PumpError);
 
 /// A pump at its best point.
 #[derive(Clone, Copy, Debug, PartialEq)]

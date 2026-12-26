@@ -12,8 +12,6 @@
 //! This is a copy and no physics: another crude, other pumparounds or packings instead of trays change nothing here. A throughput outside the three is
 //! refused.
 
-use std::fmt;
-
 /// Crude on a square metre of the tower, t/h.
 /// numbers: fitted (geometric mean of Rijeka, Pengerang and Whitegate: `crude-tower/…` in tests/fixtures/plant/figures.tsv)
 pub const LOAD_T_H_M2: f64 = 23.134_918_738_116_73;
@@ -54,13 +52,7 @@ impl SizeError {
     }
 }
 
-impl fmt::Display for SizeError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for SizeError {}
+plain_error!(SizeError);
 
 /// The size of a crude tower with `trays` trays for `crude_t_h` tonnes of crude an hour.
 pub fn size(crude_t_h: f64, trays: usize) -> Result<Size, SizeError> {

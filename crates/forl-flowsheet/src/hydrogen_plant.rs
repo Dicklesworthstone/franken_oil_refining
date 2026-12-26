@@ -25,7 +25,6 @@ use forl_unitops::network::{
     StreamInventory, UnitKernel, bind_card, check_flow_inlets, check_inputs,
 };
 use forl_unitops::smr::REACTIONS;
-use std::fmt;
 
 /// Halvings of an interval until a float has no digits left.
 const HALVES: usize = 60; // numbers: solver
@@ -220,32 +219,15 @@ impl FurnaceError {
     }
 }
 
-impl fmt::Display for FurnaceError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for FurnaceError {}
-
-macro_rules! from {
-    ($($error:ty => $variant:ident),* $(,)?) => {
-        $(impl From<$error> for FurnaceError {
-            fn from(error: $error) -> Self {
-                Self::$variant(error)
-            }
-        })*
-    };
-}
-
-from! {
+plain_error!(
+    FurnaceError,
     FlueError => Flue,
     CombustionError => Combustion,
     CaloricError => Caloric,
     InventoryError => Inventory,
     EnergyReferenceMismatch => Reference,
     NetworkKernelError => Network,
-}
+);
 
 /// Where the heat of one interval went.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

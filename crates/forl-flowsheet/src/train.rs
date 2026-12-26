@@ -11,7 +11,6 @@
 
 use forl_unitops::crude::cuts::{HEAT_RANGE_K, heat};
 use forl_unitops::network::tube::mean_difference;
-use std::fmt;
 
 /// Transfer units of every exchanger.
 /// numbers: fitted (the heater's inlet of 253 °C at Suez Oil Petroleum Company in Abo-mousa and others 2023, with their arrangement and hot streams)
@@ -164,13 +163,7 @@ impl TrainError {
     }
 }
 
-impl fmt::Display for TrainError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for TrainError {}
+plain_error!(TrainError);
 
 /// Transfer units that it takes to pass `joule_h`. Infinite if the hot stream would leave colder than the crude at the same place.
 fn units(hot: Carrier, crude: Carrier, [hot_k, crude_k]: [f64; 2], joule_h: f64) -> f64 {

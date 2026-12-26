@@ -4,6 +4,23 @@
 //! This is a bounded fixed-point solver, not qualification of the supplied cards.
 #![forbid(unsafe_code)]
 
+/// What every error of this crate does alike: it says its own debug form, and an error of a deeper layer becomes the variant that wraps it.
+macro_rules! plain_error {
+    ($error:ty $(, $deeper:ty => $variant:ident)* $(,)?) => {
+        impl std::fmt::Display for $error {
+            fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                write!(f, "{self:?}")
+            }
+        }
+        impl std::error::Error for $error {}
+        $(impl From<$deeper> for $error {
+            fn from(error: $deeper) -> Self {
+                Self::$variant(error)
+            }
+        })*
+    };
+}
+
 pub mod air_cooler;
 mod audit;
 mod boundary;

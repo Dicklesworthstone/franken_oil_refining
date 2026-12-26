@@ -16,7 +16,6 @@
 use forl_unitops::heater::flue::{FlueError, FlueGas, Fuel};
 use forl_unitops::network::gas::{GasData, GasError};
 use forl_unitops::network::published::ModelError;
-use std::fmt;
 
 /// The feed leaves the exchanger this much colder than the outlet comes in, K.
 /// numbers: published (European Commission, CORDIS EE./00143/84: the eight tubular exchangers of the reformer in Reichstett come no closer)
@@ -95,25 +94,7 @@ impl HeaterError {
     }
 }
 
-impl fmt::Display for HeaterError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for HeaterError {}
-
-impl From<ModelError> for HeaterError {
-    fn from(error: ModelError) -> Self {
-        Self::Stream(error)
-    }
-}
-
-impl From<FlueError> for HeaterError {
-    fn from(error: FlueError) -> Self {
-        Self::Flue(error)
-    }
-}
+plain_error!(HeaterError, ModelError => Stream, FlueError => Flue);
 
 /// What an exchanger did.
 #[derive(Clone, Copy, Debug, PartialEq)]

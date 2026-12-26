@@ -12,8 +12,6 @@
 //! the grade's range is printed, it is 23.4. Ten were allowed (`tests/carbon_numbers.rs`, docs/twin.md). The totals must be measured: none of this tells
 //! how much paraffin there is (RC-33.48).
 
-use std::fmt;
-
 const ZERO_C: f64 = 273.15;
 /// The carbon numbers of a [`Spread`], in its order. The last one holds everything heavier.
 pub const CARBONS: [usize; 9] = [5, 6, 7, 8, 9, 10, 11, 12, 13];
@@ -75,13 +73,7 @@ impl SpreadError {
     }
 }
 
-impl fmt::Display for SpreadError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for SpreadError {}
+plain_error!(SpreadError);
 
 /// The share that has boiled at a temperature.
 fn boiled(curve: &[[f64; 2]], kelvin: f64) -> f64 {

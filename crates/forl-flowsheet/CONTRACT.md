@@ -461,25 +461,29 @@ one at which the pull of the warm damp air above the fill equals the shell's res
     cargo test --locked -p forl-flowsheet --test cooling -- --nocapture
     scripts/e2e/rc_33_cooling.sh OUT
 
-## A steam condenser (RC-33.36)
+## A steam condenser (RC-33.36, RC-33.80)
 
-`src/condenser.rs` gives the outlet temperature of the cooling water, the heat and the condensed steam, from the steam's temperature, the water that comes and the tubes. Nothing is fitted. `forl_thermo_bridge::tube` has the laws for film, bundle and tube, with
+`src/condenser.rs` gives the outlet temperature of the cooling water, the heat and the condensed steam, from the steam's temperature, the water that comes and the tubes. `Condenser::under` turns it round: it is told how much heat the steam brings, and finds how warm the steam gets. Nothing is fitted. `forl_thermo_bridge::tube` has the laws for film, bundle and tube, with
 FrankenSim's water. The water is followed in ten steps along each pass, each with its own wall temperature. The heat is the water's gain in enthalpy, and the condensed steam is that heat over the steam's latent heat.
 
-- **It is a limit and no forecast.** A clean condenser with pure steam would do this. A measured one passes about half as much heat for each kelvin.
+- **The caller names the bundle's factor.** `network::tube::bundle` is a laboratory's, for tubes that stand above one another: a limit, which a clean condenser with pure steam would reach. `IN_SERVICE` is the mean of `DESIGNS`, what four designs of real condensers kept shortly after cleaning. It holds their air and their steam's way already.
 - **Not covered:** air in the steam, condensate that cools below the steam's temperature or stands between the tubes, dirt beyond what the caller gives, the shell's pressure drop, and vapors other than steam.
 
 | Refusal | Code | When |
 |---|---|---|
-| `InvalidOperation` | 110 | A size, a flow or a conductivity is not positive, the fouling is negative, there are no tubes, or fewer than one tube stands above another |
+| `InvalidOperation` | 110 | A size, a flow or a conductivity is not positive, the fouling is negative, there are no tubes, or the bundle's factor is not positive |
 | `NothingCondenses` | 106 | The water comes as warm as the steam or warmer |
+| `NoSteam` | 106 | The steam is said to bring no heat |
+| `TooMuchSteam` | 106 | Even steam of 100 °C would not get rid of all its heat |
 | `Gas(OutsideDomain)` | 106 | Water below 0.01 °C or above 350 °C, water that would boil at its pressure, steam above the critical point, or a Reynolds number below 3,000 or above 5,000,000 |
 | `Gas(NoConvergence)` | 107 | A temperature does not settle |
 
 `tests/condenser.rs` holds it against 54 measured points that were foretold before they were read, where it fails, and against FrankenSim's own laws, with which it agrees. `docs/twin.md` has the results. `scripts/plant/condenser_reference.py` does the sums without FORL.
+`tests/condenser_service.rs` holds the laboratory's factor against new tubes at Humboldt Bay, where it fails, and `IN_SERVICE` against five loads of a Polish unit, where it holds narrowly. Both were foretold and stamped. `scripts/plant/condenser_service_reference.py` does those sums without FORL.
 
-    cargo test --locked -p forl-flowsheet --test condenser -- --nocapture
+    cargo test --locked -p forl-flowsheet --test condenser --test condenser_service -- --nocapture
     scripts/e2e/rc_33_condenser.sh OUT
+    scripts/e2e/rc_33_condenser_service.sh OUT
 
 ## An air cooler (RC-33.37)
 

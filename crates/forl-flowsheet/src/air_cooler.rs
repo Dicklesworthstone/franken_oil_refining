@@ -15,7 +15,6 @@ use forl_unitops::network::moist_air::{MoistAir, root};
 use forl_unitops::network::tube::{
     Crossing, Fins, LIQUID_K, LiquidWater, REYNOLDS, inside, reynolds,
 };
-use std::fmt;
 
 /// Pieces along each pass.
 const PIECES: usize = 10; // numbers: solver
@@ -81,19 +80,7 @@ impl CoolerError {
     }
 }
 
-impl fmt::Display for CoolerError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for CoolerError {}
-
-impl From<GasError> for CoolerError {
-    fn from(error: GasError) -> Self {
-        Self::Gas(error)
-    }
-}
+plain_error!(CoolerError, GasError => Gas);
 
 /// A cooler at one place.
 #[derive(Clone, Copy, Debug)]

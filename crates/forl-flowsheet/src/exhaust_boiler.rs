@@ -15,7 +15,6 @@
 use forl_unitops::network::expansion::{HotGas, METHANE_KG, Moles, NITROGEN_KG};
 use forl_unitops::network::gas::GasError;
 use forl_unitops::network::water::{Saturation, steam_j_kg};
-use std::fmt;
 
 /// What a generator gives of the turbine's power.
 /// numbers: published (NETL, cost and performance baseline, volume 5, 2023, page 139 of the file)
@@ -107,19 +106,7 @@ impl BoilerError {
     }
 }
 
-impl fmt::Display for BoilerError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{self:?}")
-    }
-}
-
-impl std::error::Error for BoilerError {}
-
-impl From<GasError> for BoilerError {
-    fn from(error: GasError) -> Self {
-        Self::Gas(error)
-    }
-}
+plain_error!(BoilerError, GasError => Gas);
 
 fn sound(values: &[f64]) -> Result<(), BoilerError> {
     if values.iter().all(|v| v.is_finite() && *v >= 0.0) {

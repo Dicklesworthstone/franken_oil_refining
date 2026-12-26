@@ -15,7 +15,7 @@ mod plant;
 
 use forl_flowsheet::condenser::{Condenser, CondenserError, CondenserInlet, CondenserOutlet};
 use forl_flowsheet::network::gas::GasError;
-use forl_flowsheet::network::tube::{LiquidWater, Tube};
+use forl_flowsheet::network::tube::{LiquidWater, Tube, bundle};
 use forl_flowsheet::network::water::Saturation;
 use plant::plant;
 use std::collections::BTreeMap;
@@ -67,7 +67,7 @@ static PLANT: LazyLock<Condenser> = LazyLock::new(|| {
         passes: whole("passes"),
         length_m: own("length"),
         // The mean of a round bundle on a square pitch. How the tubes stand is not printed.
-        row: tubes / (4.0 * tubes / std::f64::consts::PI).sqrt(),
+        factor: bundle(tubes / (4.0 * tubes / std::f64::consts::PI).sqrt()),
     }
 });
 
@@ -327,7 +327,7 @@ fn a_condenser_answers_as_physics_asks() {
     assert!(with(&|_, inlet| inlet.steam_k += 5.0).warm_k > here.warm_k);
     assert!(with(&|plant, _| plant.length_m *= 2.0).warm_k > here.warm_k);
     assert!(with(&|plant, _| plant.tube.fouling_m2_k_w *= 10.0).warm_k < here.warm_k);
-    assert!(with(&|plant, _| plant.row = 1.0).warm_k > here.warm_k);
+    assert!(with(&|plant, _| plant.factor = 1.0).warm_k > here.warm_k);
     // An endless tube brings the water to the steam's temperature and no further.
     let endless = with(&|plant, _| plant.length_m = 60.0);
     assert!(endless.warm_k <= base.steam_k && base.steam_k - endless.warm_k < 1e-6);
@@ -347,7 +347,7 @@ fn what_the_laws_do_not_cover_is_refused() {
         with(&|plant, _| plant.tubes_a_pass = 0),
         with(&|plant, _| plant.passes = 0),
         with(&|plant, _| plant.length_m = -1.0),
-        with(&|plant, _| plant.row = 0.5),
+        with(&|plant, _| plant.factor = 0.0),
         with(&|plant, _| plant.tube.inner_m = plant.tube.outer_m),
         with(&|plant, _| plant.tube.fouling_m2_k_w = -1e-5),
     ] {
