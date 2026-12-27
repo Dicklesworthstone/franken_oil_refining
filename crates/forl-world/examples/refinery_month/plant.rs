@@ -153,7 +153,7 @@ pub fn manager() -> SeatId {
 pub fn season() -> SeasonId {
     SeasonId::parse("refinery-month/W1.Planning.1").unwrap()
 }
-fn unit() -> UnitId {
+pub fn unit() -> UnitId {
     UnitId::parse("refinery-month/REFINERY-1").unwrap()
 }
 fn port(index: usize) -> Port {

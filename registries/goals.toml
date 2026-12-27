@@ -203,10 +203,11 @@ state = "gated"
 [[goal]]
 id = "NS-10"
 statement = "A controller closes the books from the same movements that operations recorded"
-beads = ["BD-125", "BD-245.3", "BD-246"]
+beads = ["RC-42", "BD-125", "BD-245.3", "BD-246"]
 gates = ["G-TANK-06", "G-M3-FA", "G-ACC-01", "G-ACC-02"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "a month at the refinery is journaled from its ships, runs and sales alone, and every tank closes to what it holds; no tickets, no title and no accounting rules yet"
 
 [[goal]]
 id = "NS-11"

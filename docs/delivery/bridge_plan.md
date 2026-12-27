@@ -140,7 +140,7 @@ None can be performed today. "Parts" lists what exists towards it.
 | NS-07 Turnaround scope, timing, execution | NOT_STARTED | None | BD-347 (85), BD-315 (82) |
 | NS-08 Public data: archive, atlas, cards, forecasts | PARTIAL | Half the archive, one forecast round | BD-013 (4), BD-050 (16), BD-072 (19), BD-192 (53) |
 | NS-09 RFS cost in every netback | NOT_STARTED | None | BD-139 (15), BD-145 (28) |
-| NS-10 Month-end books tied to operations | NOT_STARTED | Physical movement receipts | BD-125 (26), BD-245.3 (73), BD-246 (74) |
+| NS-10 Month-end books tied to operations | PARTIAL | `forl-ledger` journals every ship, run and sale of a month at the refinery once and closes it, each tank to the femtogram and the money to a few cents of what the month says (RC-42). No tickets, no title, no accounting rules | BD-125 (26), BD-245.3 (73), BD-246 (74) |
 | NS-11 Weigh a renewable-diesel conversion | NOT_STARTED | None | BD-237 (50), BD-264.4 (87), BD-269.2 (91) |
 | NS-12 A whole agent-run company | NOT_STARTED | None | BD-247 (69), BD-269.5 (94) |
 | NS-13 A real refiner adopts agents | NOT_STARTED | Outreach packet in progress | BD-228 to 235, deferred to the owner |

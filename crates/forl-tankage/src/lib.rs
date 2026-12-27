@@ -52,4 +52,7 @@ pub use forl_stream::{
     InventoryError, MaterialAmount, QualityError, RecipientWeight, SplitError, StreamInventory,
     TraceAccount,
 };
-pub use forl_types::{Digest32, ReferenceKind, SegClassId, SimTimeNs, TankId};
+pub use forl_types::{
+    Digest32, DigestEncoder, Fields, History, HistoryEntry, ReferenceKind, SegClassId, SimTimeNs,
+    TankId, UnitId,
+};

@@ -1,0 +1,14 @@
+[package]
+name = "forl-ledger"
+description = "The books of a site: every movement of oil journaled once, in whole femtograms and whole cents"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-tankage.workspace = true
+
+[lints]
+workspace = true

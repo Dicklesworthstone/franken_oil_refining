@@ -607,6 +607,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-ledger"
+version = "0.0.0"
+dependencies = [
+ "forl-tankage",
+]
+
+[[package]]
 name = "forl-observe"
 version = "0.0.0"
 dependencies = [
@@ -764,6 +771,7 @@ dependencies = [
  "forl-clock",
  "forl-flowsheet",
  "forl-gym-contract",
+ "forl-ledger",
  "forl-observe",
  "forl-opt",
  "forl-plan",

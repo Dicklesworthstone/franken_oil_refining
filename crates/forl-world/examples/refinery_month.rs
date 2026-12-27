@@ -11,6 +11,8 @@
 //! `refinery_month closes [MONTHS] [DAYS] [FIRST]` (or `sealed closes`) says for each month what the planner had expected to earn on the first morning, what it
 //! did earn, and how much of the difference prices, yields, amounts and days made: `refinery_month/closes.rs`.
 //! With `books` after the three numbers it also prints the trades and runs behind each line.
+//! `refinery_month books [MONTHS] [DAYS] [FIRST] [entries]` (or `sealed books`) journals every ship, run and sale of a planned month once, in cents and
+//! femtograms, and closes the books beside what the month says: `refinery_month/ledger.rs`. With `entries` it prints each one with its legs.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
 //! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
 //! `refinery_month settings A B C ...` settles one hour under each setting KEROSENE/DIESEL/GASOIL in thousandths of the usual flows, 1000/950/1000 for
@@ -31,6 +33,8 @@ pub mod closes;
 pub mod entrant;
 #[path = "refinery_month/hours.rs"]
 pub mod hours;
+#[path = "refinery_month/ledger.rs"]
+pub mod ledger;
 #[path = "refinery_month/luck.rs"]
 pub mod luck;
 #[path = "refinery_month/managers.rs"]
@@ -251,6 +255,28 @@ pub fn run(
                         for line in closes::books(month, manager, &closed) {
                             say(&line)?;
                         }
+                    }
+                }
+            }
+        }
+        Some("books") => {
+            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let manager = if sealed {
+                Manager::Learns
+            } else {
+                Manager::Plans
+            };
+            for month in first..first + months {
+                let real = sealed.then(|| Hidden::new(month).works(&works));
+                let runs = real.as_ref().unwrap_or(&works);
+                let outside = Outside::new(month, days as usize);
+                let played = play_as(&works, runs, &outside, manager)?;
+                let books = ledger::journal(runs, &outside, &played)?;
+                say(&ledger::told(month, manager.name(), &books, &played))?;
+                if args.get(4).is_some_and(|word| word == "entries") {
+                    for line in ledger::entries(month, &books) {
+                        say(&line)?;
                     }
                 }
             }

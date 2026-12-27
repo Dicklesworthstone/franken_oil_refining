@@ -6,6 +6,7 @@ mod month;
 
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
+use forl_ledger::{Account, Balance};
 use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, suited};
 use month::closes::{self, apart, cents, expected};
@@ -13,6 +14,7 @@ use month::entrant::{Beside, Set, enter, student};
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
+use month::ledger;
 use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::outside::{help, play_outside};
@@ -1204,4 +1206,62 @@ fn a_month_is_planned_with_what_the_first_morning_shows() {
         &closes::close(&WORKS, &WORKS, &outside, Manager::Usual).unwrap(),
     );
     assert!(line.starts_with("{\"month\":3,\"closes\":\"usual\",\"planned_usd\":"));
+}
+
+/// Holds the books of a played month against what its tanks hold and against what it says that it earned.
+fn booked(works: &Works, outside: &Outside, played: &Played) -> ledger::Books {
+    let books = ledger::journal(works, outside, played).unwrap();
+    let left = played.stood.last().unwrap();
+    for (stock, left) in left.iter().enumerate() {
+        let holds = books.journal.balance(&Account::Stock(plant::tank(stock)));
+        assert_eq!(holds.mass_fg, *left as i128, "{}", STOCKS[stock].name);
+    }
+    let sum = |of: fn(&Balance) -> i128| {
+        let all = books.journal.balances();
+        all.map(|(_, balance)| of(balance)).sum::<i128>()
+    };
+    assert_eq!((sum(|b| b.mass_fg), sum(|b| b.minor)), (0, 0));
+    // The month rounds four sums and the books every line.
+    let apart = books.journal.earned() - played.earned();
+    assert!(
+        apart.abs() <= books.priced + STOCKS.len() as i128 + 4,
+        "{apart} cents"
+    );
+    books
+}
+
+#[test]
+fn the_books_know_every_tank_from_the_movements_alone() {
+    for (works, manager, month) in [
+        (&*WORKS, Manager::Waits, 5),
+        (&*WORKS, Manager::Prices, 6),
+        (&*WEAK, Manager::Usual, 7),
+    ] {
+        let outside = Outside::new(month, 12);
+        let played = play_as(works, works, &outside, manager).unwrap();
+        assert!(!played.sold.is_empty() && played.hours > 0);
+        let books = booked(works, &outside, &played);
+        // What went in and was sent to no tank: coke that was burned, water and gas, less air and steam.
+        let kept = books.journal.balance(&Account::Unit(plant::unit())).mass_fg;
+        let crude = works.mass_fg(&works.usual().crude().inventory) as i128;
+        let of = |ran: &plant::Ran| {
+            let hour = works.at(ran.setting).unwrap();
+            let made = (1..STOCKS.len()).map(|stock| makes_fg(works, &hour, stock) as i128);
+            i128::from(ran.hours) * (crude - made.sum::<i128>())
+        };
+        let ran = played.ran.iter().filter(|ran| ran.hours > 0);
+        assert_eq!(kept, ran.map(of).sum::<i128>());
+    }
+}
+
+#[test]
+fn a_sale_that_nobody_booked_is_missing_from_its_tank() {
+    let outside = Outside::new(5, 12);
+    let mut played = play_as(&WORKS, &WORKS, &outside, Manager::Waits).unwrap();
+    let forgotten = played.sold.pop().unwrap();
+    let books = ledger::journal(&WORKS, &outside, &played).unwrap();
+    let stock = usize::from(forgotten.stock);
+    let holds = books.journal.balance(&Account::Stock(plant::tank(stock)));
+    let left = played.stood.last().unwrap()[stock] as i128;
+    assert_eq!(holds.mass_fg - left, forgotten.mass_fg as i128);
 }

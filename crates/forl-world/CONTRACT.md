@@ -1995,3 +1995,18 @@ apart. `examples/refinery_month/closes.rs` does the work, and `refinery_month se
   a few cents.
 - **What it does not show.** The causes are those of an account and not of the world: a planner that sells later because a price fell shows up under days as well as
   under prices. Nobody's meters are in it: masses and yields are the simulator's own. `lane=synthetic gate_eligible=false`.
+
+### The month's books (RC-42)
+
+`refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,
+run and sale once, in the order in which they happened, and what the tanks held at first at the prices of a middling month. It never hands over what the tanks were found
+to hold later. With `entries` behind the numbers it prints each entry with its legs, in cents and femtograms.
+
+- **Two ways to the same sum.** A tank in the books holds what the movements leave in it, and the test holds that against the world's tank, to the femtogram. The money
+  agrees with `earned_usd` to a cent for each priced movement and twelve more: the month adds up first and rounds once, books round every line and every tank.
+- **What that shows, and what it does not.** What the refinery took and made is reckoned from its hours, and a ship from the hours of crude that found room, so a tank that closes
+  confirms them. A sale is booked with the mass that the world's tank lost to it. If the world gave a customer too much, the books would say so too and still close.
+- **By cause.** Crude bought below or above 480 dollars a ton, products at their standard prices less the crude that they took, sales above or below those prices, and
+  the catalyst's wear. The causes answer another question than `closes` does: there the plan is the yardstick, here a price list.
+- **What no tank got.** The refinery's own account keeps the crude that became no product: coke that was burned, flue gas and water, less the air and steam that came in.
+- **Not here:** tickets, title, barrels, taxes, wages and every cost but the crude and the catalyst's wear. So this is a margin and no profit.

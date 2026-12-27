@@ -3352,6 +3352,16 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **Whoever uses prices ahead freely is named.** `refinery_month enter` compares everybody's luck with what chance can give, and that bar holds for a player that watches its own luck too. FORL's
   own cheating manager plays every set, so each one shows whether the alarm works. A player that hides what it knows can stay below it: the contract says how much that is worth.
 
+## 73) The month's books (RC-42)
+
+- **A refinery's month can be closed like a ledger.** The new crate `forl-ledger` journals each movement of oil once, in whole femtograms and whole cents. A movement that
+  is sent twice stands there once, and an entry can be taken back but not removed.
+- `refinery_month books` makes the books from the ships, runs and sales alone. Every tank closes to exactly what it holds, and the money to a cent for each priced
+  movement and twelve more. A sale that nobody booked shows as oil missing from its tank.
+- An independent reader found the first draft wrong in one promise: entries taken back in another order than they came could leave a cent between two causes. Such a cent has an account of
+  its own now, and it is empty again when everything is taken back.
+- It is the first slice of BD-125, and it shows a margin and no profit: no tickets, no title, no taxes, no wages.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
