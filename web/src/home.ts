@@ -24,14 +24,14 @@ import pool from "./figures/pool";
 import refinery, { ask as planFor, money, settings, slate, sourShare, unitName, type Plan } from "./figures/refinery";
 import refuse from "./figures/refuse";
 import river from "./figures/river";
-import season, { replanning, year } from "./figures/season";
+import season, { planned, replanning } from "./figures/season";
 import session, { steps, TRIPPED, turn } from "./figures/session";
 import { commands, panel as terminal } from "./figures/terminal";
 import wall, { groups } from "./figures/wall";
 import powered, { taken } from "./figures/power";
 import warm, { given } from "./figures/warm";
 import whole from "./figures/whole";
-import { cents, group, percent, share, usd } from "./format";
+import { cents, group, nice, percent, share, usd } from "./format";
 import { chapters, repo } from "./layout";
 import type { Power } from "./power";
 import type { Warm } from "./warm";
@@ -113,7 +113,7 @@ export async function home() {
   const storage = await data.storageEdges();
   const releases = parse((await program("assay_value")).stdout);
   const crudes = await data.crudes();
-  const days = (await year(data.ask, data.close.last + 1)).days;
+  const months = (await planned(data.ask, data.market.count)).months;
   const calm = await data.ask("agents", crewRequest(agents.start));
   keep("oil", await data.oilMap(normal.steam_umol));
   keep("corners", corners);
@@ -123,8 +123,8 @@ export async function home() {
   keep("decisions", data.decisions);
   keep("questions", data.questions);
   keep("crudes", crudes);
-  keep("close", data.close);
-  keep("season", days);
+  keep("market", data.market);
+  keep("season", months);
   keep("whole", made);
   keep("warm", warmed);
   keep("power", moved);
@@ -147,9 +147,9 @@ export async function home() {
   const expected = (n: number) => releases.find((r) => r.day === n)!.expected;
   const sooner = expected(1) - expected(2);
   const kept = data.decisions.filter((d) => d.level === "none").length;
-  const last = data.close.last;
-  const best = (await planFor(data.ask, settings, last)).best as Plan;
-  const tripped = (await planFor(data.ask, { ...settings, hydrogen: TRIPPED }, last)).best as Plan;
+  const at = data.market.at;
+  const best = (await planFor(data.ask, settings, at)).best as Plan;
+  const tripped = (await planFor(data.ask, { ...settings, hydrogen: TRIPPED }, at)).best as Plan;
   const stranded = await turn(3, data.ask);
   if (stranded.reply.yours.feasible) throw Error("The page's opening example no longer strands the crude on order");
   if (![best, tripped].every((p) => p.proved && p.earns === p.bound)) throw Error("A plan on the page has no proof");
@@ -158,13 +158,13 @@ export async function home() {
   const behind = Number((start.best as Plan).dollars) - Number((start.yours as Plan).dollars);
   async function stakes() {
     const s = refinery.start;
-    return { day: last, fuel_oil_pct: 75, sulfur_discount: s.sulfur_discount, sulfur_plant: s.sulfur_plant, coker: s.coker, hydrogen: s.hydrogen, slate: slate(s.first, s.second, s.split) };
+    return { month: at, sulfur_discount: s.sulfur_discount, sulfur_plant: s.sulfur_plant, coker: s.coker, hydrogen: s.hydrogen, slate: slate(s.first, s.second, s.split) };
   }
   const about = (kelvin: number) => (kelvin - 273.15).toFixed(0);
   const megawatts = (watts: number) => (watts / 1e6).toFixed(0);
   const spread = (of: (h: Power["hours"][number]) => number) => [Math.min, Math.max].map((end) => megawatts(end(...(moved as Power).hours.map(of)))).join(" to ");
   if (behind < 1000) throw Error("The planner's opening move is already the best one");
-  const yearly = replanning(days);
+  const yearly = replanning(months);
   const haverly = await pool.load(pool.start, data.ask);
   if (!haverly.proved) throw Error("The pooling example has no proof");
   const thinned = await blend.load(blend.start, data.ask);
@@ -177,7 +177,8 @@ export async function home() {
   const [on] = recorded;
   const first = await program(commands[0]!.name, commands[0]!.args ? commands[0]!.args.split(" ") : []);
   const spr = "US Energy Department assays";
-  const eia = "EIA prices, Dec 15, 2026";
+  const lately = nice(data.market.month);
+  const eia = `EIA surveys, ${lately}`;
 
   /* ---------- The opening ---------- */
   const flip = (name: string, a: [string, number], b: [string, number], note: string) =>
@@ -260,7 +261,7 @@ export async function home() {
     ) +
       section(
         { id: "blend", kicker: "Blending", heading: "Thickness *doesn’t average.*", lede: "The bottom of the barrel is too thick to pump until it’s thinned with diesel, and diesel is worth far more than fuel oil. A straight average says to pour in most of a tank. The chemistry says to use much less.", code: "crates/forl-stream/src/blend.rs" },
-        await show("blend", blend, { label: "Thinning a heavy residue to a fuel-oil specification", hint: "Slide the diesel, then tighten the sulfur limit.", tag: "runs", source: spr, how: "Each crude’s residue is thinned with its own diesel cut, desulfurized to 10 ppm. Viscosity at 50°C comes from two lab readings by the ASTM D341 line, and blends follow the Refutas rule. Sulfur is checked as an exact ratio of atoms. Diesel is priced at the last Gulf Coast close." }),
+        await show("blend", blend, { label: "Thinning a heavy residue to a fuel-oil specification", hint: "Slide the diesel, then tighten the sulfur limit.", tag: "runs", source: spr, how: "Each crude’s residue is thinned with its own diesel cut, desulfurized to 10 ppm. Viscosity at 50°C comes from two lab readings by the ASTM D341 line, and blends follow the Refutas rule. Sulfur is checked as an exact ratio of atoms. Diesel is priced at what American refiners got for it in June 2012." }),
       ),
   );
 
@@ -271,21 +272,21 @@ export async function home() {
       id: "decide",
       kicker: "Decisions",
       heading: "Beat the planner, / *if you can.*",
-      lede: `A 100,000-barrel refinery, eight real crudes and the last close on the Gulf Coast. Choose what to run. FORL answers with the best plan there is and a proof that nothing beats it, then tells you what each bottleneck costs.`,
-      card: { name: "What one more unit is worth", from: "at the last close", body: bars(tight.map((u) => ({ name: unitName[u.name]!, at: Number(u.worth_cents) / Number(tight[0]!.worth_cents), says: `$${(Number(u.worth_cents) / 100).toFixed(2)}`, cls: u.name === "hydrogen" ? "hydro" : "" }))), foot: "Dollars per barrel, or per 1,000 cubic feet of hydrogen" },
+      lede: `A 100,000-barrel refinery, eight real crudes and the prices that American refiners really paid and got. Choose what to run. FORL answers with the best plan there is and a proof that nothing beats it, then tells you what each bottleneck costs.`,
+      card: { name: "What one more unit is worth", from: `at the prices of ${lately}`, body: bars(tight.map((u) => ({ name: unitName[u.name]!, at: Number(u.worth_cents) / Number(tight[0]!.worth_cents), says: `$${(Number(u.worth_cents) / 100).toFixed(2)}`, cls: u.name === "hydrogen" ? "hydro" : "" }))), foot: "Dollars per barrel, or per 1,000 cubic feet of hydrogen" },
       stats: [
-        [`${money(best.dollars)} a day`, "is the proven best at the last close", "refinery"],
-        [`${money(yearly)} a year`, "from replanning daily, against one good fixed recipe", "season"],
+        [`${money(best.dollars)} a day`, `is the proven best at the prices of ${lately}`, "refinery"],
+        [`${money(yearly)} a year`, "from replanning every month, against one good fixed recipe", "season"],
         ["2 peaks, 1 proof", "in a puzzle that stops ordinary search", "pool"],
       ],
     },
     section(
       { id: "refinery", kicker: "The crude slate", heading: "Your crude *against the best there is.*", lede: "Sour crude is cheap until the hydrogen runs out. Sweet crude is easy and expensive. Pick two, split them, and see how close you get.", link: [`${repo}/tree/main/crates/forl-opt`, "forl-opt"] },
-      await show("refinery", refinery, { label: "Choosing crude for a refinery, against the proven best", hint: "Change your crudes and the split until the gap closes.", tag: "runs", source: eia, how: "Yields come from the assays above. Prices are the Gulf Coast spot closes for gasoline, diesel and jet, Mont Belvieu propane and WTI, with heavy fuel oil set at 75% of crude. The sample refinery’s sizes and conversion yields are typical of the Gulf Coast. FORL solves the linear program by simplex in exact fractions, and a separate checker verifies the answer from the problem and its dual prices alone." }),
+      await show("refinery", refinery, { label: "Choosing crude for a refinery, against the proven best", hint: "Change your crudes and the split until the gap closes.", tag: "runs", source: eia, how: "Yields come from the assays above. Prices are the Energy Information Administration’s surveys of June 2012: what producers got for West Texas Intermediate and West Texas Sour, and what refiners got for gasoline, diesel, jet fuel, propane and heavy fuel oil. What sulfur knocks off a barrel is the gap between the two Texas crudes, about 1.3 points of sulfur apart. The sample refinery’s sizes and conversion yields are typical of the Gulf Coast. FORL solves the linear program by simplex in exact fractions, and a separate checker verifies the answer from the problem and its dual prices alone." }),
     ) +
       section(
-        { id: "season", kicker: "A year of prices", heading: "250 trading days, *250 proven plans.*", lede: `Crude swung between $${data.close.low} and $${data.close.high} inside a year. FORL replans the refinery for every trading day, and proves every plan. Your own machine can do the whole year while you watch.`, link: ["https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm", "EIA spot prices"] },
-        await show("season", season, { label: "The best plan’s daily margin across a year of prices", hint: "Drag through the year, or solve all of it yourself.", tag: "runs", source: "A year of EIA prices", note: "Margin before fixed costs, at the unit sizes in the planner above." }),
+        { id: "season", kicker: "28 years of prices", heading: `${months.length} months, *${months.length} proven plans.*`, lede: `Since 1994 a barrel of West Texas crude has sold for as little as $${data.market.low} and as much as $${data.market.high}. Some years sour crude was a bargain, and in others it wasn’t. FORL replans the refinery at every month’s prices, and proves every plan. Your own machine can do them all while you watch.`, link: ["https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPM0_PWG_NUS_DPG&f=M", "EIA price surveys"] },
+        await show("season", season, { label: "The best plan’s daily margin, month by month since 1994", hint: "Drag through the years, or solve them all yourself.", tag: "runs", source: "EIA surveys, 1994 to 2022", note: "Margin before fixed costs, at the unit sizes in the planner above. Five months lack a price and are left out." }),
       ) +
       section(
         { id: "month", kicker: "A month in charge", heading: "Thirty days, eight tanks, *one jetty.*", lede: "Ships bring crude when they please. Seven products fill their tanks and prices move every morning. Pick how the crude tower runs and what to sell on which day. When a tank is full, the whole refinery stands still.", code: "crates/forl-world/examples/refinery_month.rs" },
@@ -478,7 +479,7 @@ export async function home() {
             ["Who is it for?", "Planners and process engineers who want an answer they can check. Researchers and teachers who want a refinery they can open up. Teams building AI agents who want a job with real physics and real money in it."],
             ["How is it different from a planning model?", "A planning model takes yields as given. FORL carries the crude’s own atoms through the units, plans on top of that, and returns a proof with the answer. When something can’t run, it says which limit stopped it."],
             ["Can I check the answers myself?", "Yes. Each plan comes with dual prices that a separate checker verifies in exact fractions. Each run comes with a digest, so you can replay it on your own machine and compare."],
-            ["Where does the data on this page come from?", "Crude assays from the US Department of Energy’s Strategic Petroleum Reserve and spot prices from the Energy Information Administration. The refinery is a 100,000-barrel sample sized like a Gulf Coast plant, and the smaller puzzles use round sample numbers you can change."],
+            ["Where does the data on this page come from?", "Crude assays from the US Department of Energy’s Strategic Petroleum Reserve and monthly price surveys from the Energy Information Administration. The refinery is a 100,000-barrel sample sized like a Gulf Coast plant, and the smaller puzzles use round sample numbers you can change."],
             ["What can an agent do, and what can’t it?", "It reads its gauges, asks for plans and files requests through a typed interface. Each kind of decision has a ceiling, and the decisions that law or safety gives to people stay with people."],
             ["What does it cost?", `Nothing. It’s open source under the MIT license with <a href="${repo}/blob/main/LICENSE">a rider</a>.`],
           ] as const

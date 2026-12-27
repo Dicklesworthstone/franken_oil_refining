@@ -102,12 +102,11 @@ fn yields() -> Result<Vec<Yield>, String> {
         .collect()
 }
 
-/// Everything the visitor can change, and the day's prices in cents a barrel.
+/// Everything the visitor can change, and the month's prices in cents a barrel.
 struct Setting {
     prices: Prices,
-    /// Dollars off a barrel for each percent of sulfur in it.
+    /// Cents off a barrel for each percent of sulfur in it.
     sulfur_discount: i128,
-    fuel_oil: i128,
     coker: i128,
     hydrogen: i128,
     sulfur_plant: i128,
@@ -120,11 +119,17 @@ struct Prices {
     diesel: i128,
     jet: i128,
     propane: i128,
+    fuel_oil: i128,
+    /// Cents off a barrel for each percent of sulfur, as this month's crudes sold.
+    sulfur: i128,
 }
 
-fn prices(days: &[Json], at: usize) -> Result<(String, Prices), String> {
-    let Some(Json::Arr(row)) = days.get(at) else {
-        return Err("no prices for that day".into());
+/// By so many hundredths of a percent West Texas Sour has more sulfur than West Texas Intermediate. Published figures lie between 1.1 and 1.6 percent.
+const SOURER: i128 = 130;
+
+fn prices(months: &[Json], at: usize) -> Result<(String, Prices), String> {
+    let Some(Json::Arr(row)) = months.get(at) else {
+        return Err("no prices for that month".into());
     };
     let cents = |i: usize, times: i128| -> Result<i128, String> {
         let text = row
@@ -134,14 +139,19 @@ fn prices(days: &[Json], at: usize) -> Result<(String, Prices), String> {
         let held = Json::Obj(vec![("v".into(), Json::Str(text.into()))]);
         Ok((micro(&held, "v")? * times + 5_000) / 10_000)
     };
+    let (wti, sour) = (cents(1, 1)?, cents(7, 1)?);
+    // To ten cents, because nobody knows the sulfur better.
+    let sulfur = 10 * ((wti - sour) * 20 + SOURER).div_euclid(2 * SOURER);
     Ok((
         row[0].as_str().unwrap_or("").into(),
         Prices {
-            wti: cents(1, 1)?,
+            wti,
+            sulfur,
             gasoline: cents(2, 42)?,
             diesel: cents(3, 42)?,
             jet: cents(4, 42)?,
             propane: cents(5, 42)?,
+            fuel_oil: cents(6, 42)?,
         },
     ))
 }
@@ -172,9 +182,9 @@ const REFORMER: i128 = 26;
 const CRACKER: i128 = 36;
 const TREATER: i128 = 42;
 
-/// What a barrel of this crude is offered at, in cents: the day's WTI, less its sulfur.
+/// What a barrel of this crude is offered at, in cents: the month's WTI, less its sulfur.
 fn asked(s: &Setting, y: &Yield) -> i128 {
-    s.prices.wti - (s.sulfur_discount * y.sour + 5_000) / 10_000
+    s.prices.wti - (s.sulfur_discount * y.sour + 500_000).div_euclid(1_000_000)
 }
 
 /// Volumes are thousands of barrels a day and money is thousands of dollars.
@@ -214,7 +224,7 @@ fn model(s: &Setting, crudes: &[Yield]) -> Result<Problem, String> {
     add("diesel", None, cents(s.prices.diesel));
     add("propane", None, cents(s.prices.propane));
     add("naphtha", None, cents(s.prices.wti - 500));
-    add("fuel-oil", None, cents(s.fuel_oil));
+    add("fuel-oil", None, cents(s.prices.fuel_oil));
 
     let over = |f: &dyn Fn(&Yield) -> i128, den: i128| -> Vec<(usize, Q)> {
         crudes
@@ -500,18 +510,17 @@ fn report(out: &mut Out, key: &str, problem: &Problem, outcome: &Outcome, asks: 
     Ok(())
 }
 
-fn setting(req: &Json, days: &[Json], at: usize) -> Result<(String, Setting), String> {
-    let (day, prices) = prices(days, at)?;
+fn setting(req: &Json, months: &[Json], at: usize) -> Result<(String, Setting), String> {
+    let (month, prices) = prices(months, at)?;
     let slate = req
         .arr("slate")
         .iter()
         .map(|v| v.as_i128().ok_or("a slate entry is not a whole number"))
         .collect::<Result<Vec<_>, _>>()?;
     Ok((
-        day,
+        month,
         Setting {
-            sulfur_discount: need(req, "sulfur_discount")?,
-            fuel_oil: prices.wti * need(req, "fuel_oil_pct")? / 100,
+            sulfur_discount: req.i128("sulfur_discount").unwrap_or(prices.sulfur),
             coker: need(req, "coker")?,
             hydrogen: need(req, "hydrogen")?,
             sulfur_plant: need(req, "sulfur_plant")?,
@@ -521,21 +530,22 @@ fn setting(req: &Json, days: &[Json], at: usize) -> Result<(String, Setting), St
     ))
 }
 
-/// The best plan for one day, and the visitor's own if they sent one.
+/// The best plan at one month's prices, and the visitor's own if they sent one.
 pub fn refinery(req: &Json, out: &mut Out) -> Reply {
     let table = json::parse(PRICES)?;
-    let days = table.arr("days");
-    let at = usize::try_from(need_i64(req, "day")?).map_err(|_| "`day` is out of range")?;
+    let months = table.arr("months");
+    let at = usize::try_from(need_i64(req, "month")?).map_err(|_| "`month` is out of range")?;
     let crudes = yields()?;
-    let (day, mut s) = setting(req, days, at)?;
-    out.s("day", &day)
+    let (month, mut s) = setting(req, months, at)?;
+    out.s("month", &month)
         .obj_at("cents")
         .big("wti", s.prices.wti)
         .big("gasoline", s.prices.gasoline)
         .big("diesel", s.prices.diesel)
         .big("jet", s.prices.jet)
         .big("propane", s.prices.propane)
-        .big("fuel_oil", s.fuel_oil)
+        .big("fuel_oil", s.prices.fuel_oil)
+        .big("sulfur", s.prices.sulfur)
         .end_obj();
     let asks: Vec<_> = crudes.iter().map(|y| asked(&s, y)).collect();
     let mine = s.slate.take();
@@ -551,18 +561,18 @@ pub fn refinery(req: &Json, out: &mut Out) -> Reply {
     Ok(())
 }
 
-/// The best plan for each of a run of trading days, and what a fixed recipe would have earned.
+/// The best plan at each of a run of months' prices, and what a fixed recipe would have earned.
 pub fn season(req: &Json, out: &mut Out) -> Reply {
     let table = json::parse(PRICES)?;
-    let days = table.arr("days");
+    let months = table.arr("months");
     let from = usize::try_from(need_i64(req, "from")?).map_err(|_| "`from` is out of range")?;
     let to = usize::try_from(need_i64(req, "to")?)
         .map_err(|_| "`to` is out of range")?
-        .min(days.len());
+        .min(months.len());
     let crudes = yields()?;
-    out.n("days", days.len() as i64).arr_at("plans");
+    out.n("months", months.len() as i64).arr_at("plans");
     for at in from..to {
-        let (day, mut s) = setting(req, days, at)?;
+        let (month, mut s) = setting(req, months, at)?;
         let fixed = match s.slate {
             Some(_) => match solve(&s, &crudes)?.1 {
                 Outcome::Optimal(found) => Some(whole(found.lower())),
@@ -573,12 +583,12 @@ pub fn season(req: &Json, out: &mut Out) -> Reply {
         s.slate = None;
         let (_, outcome) = solve(&s, &crudes)?;
         let Outcome::Optimal(found) = outcome else {
-            return Err(format!("no plan for {day}"));
+            return Err(format!("no plan for {month}"));
         };
         let sour: i128 = (4..8).map(|i| whole(found.primal()[i])).sum();
         let all: i128 = (0..8).map(|i| whole(found.primal()[i])).sum();
         out.obj()
-            .s("day", &day)
+            .s("month", &month)
             .big("dollars", whole(found.lower()))
             .big("sour", sour)
             .big("crude", all)

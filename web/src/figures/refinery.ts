@@ -1,6 +1,6 @@
 /** Plan a refinery on real crude and real prices, then see the best plan there is, with its proof. */
 import type { Call, Figure, Reply } from "../figure";
-import { group } from "../format";
+import { group, nice } from "../format";
 import { icon, range } from "../parts";
 import { read } from "../store";
 import { drum, type Crude } from "./barrel";
@@ -20,11 +20,10 @@ export interface Plan {
   products: { name: string; barrels: string; dollars: string }[];
 }
 export const ORDER = ["bc-sweet", "wh-sweet", "bm-sweet", "bh-sweet", "bm-sour", "wh-sour", "bc-sour", "bh-sour"];
-export const settings: Limits = { sulfur_discount: 4, sulfur_plant: 130, coker: 14, hydrogen: 14 };
-/** Heavy fuel oil has no daily spot price from the EIA, so it follows crude at this share. */
-export const FUEL_OIL = 75;
-export const ask = (call: Call, { sulfur_discount, sulfur_plant, coker, hydrogen }: Limits, day: number, slate?: number[]) =>
-  call("refinery", { day, fuel_oil_pct: FUEL_OIL, sulfur_discount, sulfur_plant, coker, hydrogen, ...(slate ? { slate } : {}) });
+/** The discount is June 2012's own, in cents for each percent of sulfur. */
+export const settings: Limits = { sulfur_discount: 240, sulfur_plant: 130, coker: 14, hydrogen: 14 };
+export const ask = (call: Call, { sulfur_discount, sulfur_plant, coker, hydrogen }: Limits, month: number, slate?: number[]) =>
+  call("refinery", { month, sulfur_discount, sulfur_plant, coker, hydrogen, ...(slate ? { slate } : {}) });
 /** 100,000 barrels a day, split between two crudes, in the engine's order. */
 export const slate = (first: string, second: string, split: number) => {
   const out = ORDER.map(() => 0);
@@ -58,9 +57,9 @@ const picker = (k: "first" | "second", label: string, value: string) =>
 
 const fig: Figure<S, Reply> = {
   start: { first: "bh-sweet", second: "bh-sour", split: 50, ...settings },
-  load: (s, call) => ask(call, s, read<{ last: number }>("close").last, slate(s.first, s.second, s.split)),
+  load: (s, call) => ask(call, s, read<{ at: number }>("market").at, slate(s.first, s.second, s.split)),
   controls: (s) =>
-    `<div class="mix">${picker("first", "Buy", s.first)}${range({ k: "split", label: "Split between them", min: 0, max: 100, step: 1, value: s.split, as: "split" })}${picker("second", "and", s.second)}</div><div class="dials four">${range({ k: "sulfur_discount", label: "Sulfur knocks off the price", min: 0, max: 10, step: 1, value: s.sulfur_discount, as: "persulfur", hue: "sulfur" })}${range({ k: "hydrogen", label: "Hydrogen you can buy", min: 0, max: 30, step: 1, value: s.hydrogen, as: "mmscf", hue: "hydro" })}${range({ k: "sulfur_plant", label: "Sulfur plant", min: 40, max: 200, step: 10, value: s.sulfur_plant, as: "tonnes" })}${range({ k: "coker", label: "Coker", min: 0, max: 24, step: 2, value: s.coker, as: "kbd" })}</div>`,
+    `<div class="mix">${picker("first", "Buy", s.first)}${range({ k: "split", label: "Split between them", min: 0, max: 100, step: 1, value: s.split, as: "split" })}${picker("second", "and", s.second)}</div><div class="dials four">${range({ k: "sulfur_discount", label: "Discount for sulfur", min: 0, max: 800, step: 10, value: s.sulfur_discount, as: "persulfur", hue: "sulfur" })}${range({ k: "hydrogen", label: "Hydrogen you can buy", min: 0, max: 30, step: 1, value: s.hydrogen, as: "mmscf", hue: "hydro" })}${range({ k: "sulfur_plant", label: "Sulfur plant", min: 40, max: 200, step: 10, value: s.sulfur_plant, as: "tonnes" })}${range({ k: "coker", label: "Coker", min: 0, max: 24, step: 2, value: s.coker, as: "kbd" })}</div>`,
   say(_, r) {
     const [best, yours] = [r.best as Plan, r.yours as Plan];
     if (!yours.feasible) return `This plant can’t run your crude. The best slate it can run earns <em class="g">${money(best.dollars)} a day</em>.`;
@@ -97,10 +96,10 @@ const fig: Figure<S, Reply> = {
     const sold = best.products.filter((p) => Number(p.barrels) > 50);
     const total = sold.reduce((n, p) => n + Number(p.dollars), 0);
     const [num, den] = best.earns.split("/") as [string, string];
-    const prices = ([["Crude (WTI)", "wti", 1], ["Gasoline", "gasoline", 42], ["Diesel", "diesel", 42], ["Jet fuel", "jet", 42], ["Propane", "propane", 42]] as const)
+    const prices = ([["Crude (WTI)", "wti", 1], ["Gasoline", "gasoline", 42], ["Diesel", "diesel", 42], ["Jet fuel", "jet", 42], ["Propane", "propane", 42], ["Heavy fuel oil", "fuel_oil", 42]] as const)
       .map(([name, k, per]) => `<div><dt>${name}</dt><dd>$${(Number(r.cents[k]) / 100 / per).toFixed(2)}<small>${per === 1 ? "a barrel" : "a gallon"}</small></dd></div>`)
       .join("");
-    return `<div class="duel">${bar("Your crude", yours, "you")}${bar("Proven best", best, "best")}</div>${blocked}<div class="three"><section><h4 class="over">What the best plan buys<small>the white mark is yours</small></h4><ul class="slate">${crudes}</ul></section><section><h4 class="over">What holds it back<small>and what one more unit is worth</small></h4><ul class="units">${units}</ul></section><section><h4 class="over">What it sells<small>${money(total)} a day</small></h4><div class="sold">${sold.map((p) => `<i class="${product[p.name]}" style="flex-grow:${Number(p.dollars)}"></i>`).join("")}</div><ul class="soldkey">${sold.map((p) => `<li class="${product[p.name]}"><span>${p.name}</span><b>${kb(p.barrels)}</b><em>${money(p.dollars)}</em></li>`).join("")}</ul><h4 class="over close">At these prices<small>${new Date(`${r.day}T00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</small></h4><dl class="prices">${prices}</dl></section></div><p class="proof wide">${icon("seal")}<span><b>Proved to the last fraction.</b>The best plan earns exactly <code>${group(num)}${den === "1" ? "" : ` / ${group(den)}`}</code> thousand dollars a day. A second, separate checker confirms that no plan can earn more. Gap: <code>0</code>.</span></p>`;
+    return `<div class="duel">${bar("Your crude", yours, "you")}${bar("Proven best", best, "best")}</div>${blocked}<div class="three"><section><h4 class="over">What the best plan buys<small>the white mark is yours</small></h4><ul class="slate">${crudes}</ul></section><section><h4 class="over">What holds it back<small>and what one more unit is worth</small></h4><ul class="units">${units}</ul></section><section><h4 class="over">What it sells<small>${money(total)} a day</small></h4><div class="sold">${sold.map((p) => `<i class="${product[p.name]}" style="flex-grow:${Number(p.dollars)}"></i>`).join("")}</div><ul class="soldkey">${sold.map((p) => `<li class="${product[p.name]}"><span>${p.name}</span><b>${kb(p.barrels)}</b><em>${money(p.dollars)}</em></li>`).join("")}</ul><h4 class="over close">At these prices<small>${nice(r.month)}</small></h4><dl class="prices">${prices}</dl></section></div><p class="proof wide">${icon("seal")}<span><b>Proved to the last fraction.</b>The best plan earns exactly <code>${group(num)}${den === "1" ? "" : ` / ${group(den)}`}</code> thousand dollars a day. A second, separate checker confirms that no plan can earn more. Gap: <code>0</code>.</span></p>`;
   },
 };
 export default fig;

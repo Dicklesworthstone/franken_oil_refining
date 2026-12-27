@@ -60,7 +60,7 @@ export const readings: Record<string, (v: number) => string> = {
   kbd: (v) => (v ? `${v}k bbl/day` : "none"),
   mmscf: (v) => (v ? `${v}M cu ft/day` : "none"),
   tonnes: (v) => `${v} t/day`,
-  persulfur: (v) => (v ? `$${v} per 1% S` : "nothing"),
+  persulfur: (v) => (v ? `$${(v / 100).toFixed(2)} per 1% S` : "nothing"),
   every: (v) => `every ${v} h`,
   drums: (v) => `${v / 192} cuts`,
   recipe: (v) => `${v * 2.5}% sour`,
@@ -75,3 +75,6 @@ export function ramp(stops: string[], t: number) {
   const part = (hex: string, k: number) => parseInt(hex.slice(1 + 2 * k, 3 + 2 * k), 16);
   return `#${[0, 1, 2].map((k) => Math.round(part(stops[i]!, k) + (part(stops[i + 1]!, k) - part(stops[i]!, k)) * (at - i)).toString(16).padStart(2, "0")).join("")}`;
 }
+
+/** 2008-06 in words. */
+export const nice = (month: string, long = true) => new Date(`${month}-01T00:00Z`).toLocaleDateString("en-US", { month: long ? "long" : "short", year: "numeric", timeZone: "UTC" });

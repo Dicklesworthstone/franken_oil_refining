@@ -44,10 +44,10 @@ html, body { height: 100%; overflow: hidden; background: var(--ink); }
 .sc-cask .seam { fill: none; stroke: rgb(255 255 255 / .55); stroke-width: 1.6; } .sc-cask .mouth { fill: #7cc6f2; stroke: #cfeaff; stroke-width: 3; } .sc-cask .rib { fill: none; stroke: rgb(7 6 11 / .62); stroke-width: 7; }
 .sc-cask .lead { fill: none; stroke: rgb(214 194 255 / .4); stroke-width: 1.5; } .sc-cask text { font: 640 24px var(--sans); letter-spacing: -.03em; fill: var(--text); } .sc-cask tspan { font: 520 21px var(--mono); letter-spacing: -.04em; fill: var(--soft); } .sc-cask .whose { font-size: 21px; fill: var(--c); }
 
-.sc-sky { position: absolute; left: 0; bottom: 8px; width: 1200px; height: 330px; } .sc-sky rect { fill: var(--k); }
+.sc-sky { position: absolute; left: 0; bottom: 8px; width: 1200px; height: 290px; } .sc-sky rect { fill: var(--k); }
 .sc-sky .m0 { --k: #ffd06f; } .sc-sky .m1 { --k: #ff9466; } .sc-sky .m2 { --k: #e77bb6; } .sc-sky .m3 { --k: #b07dff; } .sc-sky .m4 { --k: #8b6bff; }
 .sc-decide .sc-num { left: auto; right: 52px; top: 122px; bottom: auto; } .sc-decide h1 { font-size: 76px; }
-.sc-peak { position: absolute; bottom: 338px; translate: -50% 0; font-size: 18px; line-height: 1.25; text-align: center; white-space: nowrap; color: var(--soft); } .sc-peak b { display: block; font-size: 38px; line-height: 1; letter-spacing: -.05em; font-weight: 720; color: var(--text); }
+.sc-peak { position: absolute; bottom: 298px; translate: -50% 0; font-size: 18px; line-height: 1.25; text-align: center; white-space: nowrap; color: var(--soft); } .sc-peak b { display: block; font-size: 38px; line-height: 1; letter-spacing: -.05em; font-weight: 720; color: var(--text); }
 .sc-key2 { position: absolute; left: 52px; top: 366px; display: flex; align-items: center; gap: 22px; font-size: 20px; color: var(--soft); } .sc-key2 span { display: flex; align-items: center; gap: 10px; } .sc-key2 i { width: 17px; height: 17px; border-radius: 5px; background: #ffd06f; } .sc-key2 .hi { background: #b07dff; }
 
 .sc-talk { position: absolute; right: 52px; top: 104px; width: 560px; height: calc(var(--h) - 140px); display: grid; grid-template-rows: 1.22fr .92fr 1.22fr; gap: 12px; }

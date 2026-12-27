@@ -231,9 +231,12 @@ export async function crudes(): Promise<Crude[]> {
     }),
   );
 }
-const days: string[][] = table("prices").days;
-/** The last trading day on file. Fuels are in dollars a barrel here. */
-export const close = { last: days.length - 1, day: days.at(-1)![0]!, wti: Number(days.at(-1)![1]), diesel: Number(days.at(-1)![3]) * 42, low: Math.round(Math.min(...days.map((d) => Number(d[1])))), high: Math.round(Math.max(...days.map((d) => Number(d[1])))) };
+const months: string[][] = table("prices").months;
+const crude = months.map((d) => Number(d[1]));
+/** The planner opens on this month, when sour crude was cheap. */
+const opens = months.findIndex((d) => d[0] === "2012-06");
+/** Fuels are in dollars a barrel here, and `low` and `high` are the crude's. */
+export const market = { count: months.length, at: opens, month: months[opens]![0]!, wti: crude[opens]!, diesel: Number(months[opens]![3]) * 42, low: Math.round(Math.min(...crude)), high: Math.round(Math.max(...crude)) };
 
 /* ---------- The source, counted ---------- */
 function rust(path: string): { lines: number; tests: number } {

@@ -22,7 +22,7 @@ interface Turn {
 /** After the compressor trips, this much hydrogen is left, in millions of cubic feet a day. */
 export const TRIPPED = 8;
 export const steps: [name: string, does: string][] = [
-  ["Read the market", "The last closing prices"],
+  ["Read the market", "What crude cost and fuel sold for"],
   ["Ask for the best plan", "Eight crudes, seven units"],
   ["Ask what holds it back", "The value of one more of each"],
   ["A compressor trips", "Hydrogen falls from 14 to 8"],
@@ -58,31 +58,31 @@ function pit(r: Reply, full: number) {
 }
 
 export async function turn(step: number, call: Call): Promise<Turn> {
-  const last = read<{ last: number }>("close").last;
+  const at = read<{ at: number }>("market").at;
   const low = { ...settings, hydrogen: TRIPPED };
-  const base = { op: "refinery", request: { day: last, ...settings } };
+  const base = { op: "refinery", request: { month: at, ...settings } };
   if (step <= 2) {
-    const reply = await ask(call, settings, last);
+    const reply = await ask(call, settings, at);
     const [best, c] = [reply.best as Plan, reply.cents];
     const per = (k: string, by = 1) => `$${(Number(c[k]) / 100 / by).toFixed(2)}`;
-    if (step === 0) return { ...base, reply, shows: [["day", reply.day], ["wti", `${per("wti")} a barrel`], ["gasoline", `${per("gasoline", 42)} a gallon`], ["diesel", `${per("diesel", 42)} a gallon`], ["jet", `${per("jet", 42)} a gallon`]], finds: `Diesel is ${per("diesel", 42)} a gallon against ${per("gasoline", 42)} for gasoline, so middle distillate is the prize today.` };
+    if (step === 0) return { ...base, reply, shows: [["month", reply.month], ["wti", `${per("wti")} a barrel`], ["gasoline", `${per("gasoline", 42)} a gallon`], ["diesel", `${per("diesel", 42)} a gallon`], ["jet", `${per("jet", 42)} a gallon`]], finds: `Diesel is ${per("diesel", 42)} a gallon against ${per("gasoline", 42)} for gasoline, so middle distillate is the prize.` };
     if (step === 1) return { ...base, reply, tone: "ok", shows: [["earns", `${money(best.dollars)} a day`], ...best.crudes.filter((x) => Number(x.barrels)).map((x): [string, string] => [crudeName(x.id), `${group(x.barrels)} barrels`]), ["gap to the proof", best.earns === best.bound ? "0" : "open"]], finds: `Run ${sourShare(best)}% sour. The plan comes back with a proof that nothing earns more, so there is nothing to second-guess.`, art: mixbar(best) + gauges(best) };
     const tight = best.units.filter((u) => Number(u.worth_cents) > 0).sort((a, b) => Number(b.worth_cents) - Number(a.worth_cents));
     const h = best.units.find((u) => u.name === "hydrogen")!;
     return { ...base, reply, shows: tight.map((u) => [unitName[u.name]!, `+$${(Number(u.worth_cents) / 100).toFixed(2)} ${u.name === "hydrogen" ? "per 1,000 cu ft" : "a barrel"}`]), finds: `Another million cubic feet of hydrogen a day would add $${group(Number(h.worth_cents) * 10)}. That is the phone call to make.`, art: gauges(best) };
   }
   if (step === 3) {
-    const plan = (await ask(call, settings, last)).best as Plan;
+    const plan = (await ask(call, settings, at)).best as Plan;
     const [a, b] = plan.crudes.filter((x) => Number(x.barrels));
     const keep = slate(a!.id, b!.id, Math.round(Number(a!.barrels) / 1000));
-    const reply = await ask(call, low, last, keep);
+    const reply = await ask(call, low, at, keep);
     const yours = reply.yours as Plan;
-    return { op: "refinery", request: { day: last, ...low, slate: keep }, reply, tone: "no", shows: [["feasible", String(yours.feasible)], ["blocked by", (yours.blocked_by ?? []).map((n) => unitName[n] ?? n).join(", ")], ["proof checked", String(yours.proved)]], finds: "The crude already lined up can’t be cleaned on this much hydrogen. The engine refuses the plan and proves no rearrangement saves it.", art: mixbar(plan, "On order") };
+    return { op: "refinery", request: { month: at, ...low, slate: keep }, reply, tone: "no", shows: [["feasible", String(yours.feasible)], ["blocked by", (yours.blocked_by ?? []).map((n) => unitName[n] ?? n).join(", ")], ["proof checked", String(yours.proved)]], finds: "The crude already lined up can’t be cleaned on this much hydrogen. The engine refuses the plan and proves no rearrangement saves it.", art: mixbar(plan, "On order") };
   }
   if (step === 4) {
-    const [reply, before] = [await ask(call, low, last), (await ask(call, settings, last)).best as Plan];
+    const [reply, before] = [await ask(call, low, at), (await ask(call, settings, at)).best as Plan];
     const best = reply.best as Plan;
-    return { op: "refinery", request: { day: last, ...low }, reply, tone: "ok", shows: [["earns", `${money(best.dollars)} a day`], ...best.crudes.filter((x) => Number(x.barrels)).map((x): [string, string] => [crudeName(x.id), `${group(x.barrels)} barrels`]), ["gap to the proof", best.earns === best.bound ? "0" : "open"]], finds: `Drop from ${sourShare(before)}% sour to ${sourShare(best)}% and keep running. The outage costs ${money(Number(before.dollars) - Number(best.dollars))} a day, which is the most a repair crew is worth tonight.`, art: mixbar(before, "Before") + mixbar(best, "Now") + gauges(best) };
+    return { op: "refinery", request: { month: at, ...low }, reply, tone: "ok", shows: [["earns", `${money(best.dollars)} a day`], ...best.crudes.filter((x) => Number(x.barrels)).map((x): [string, string] => [crudeName(x.id), `${group(x.barrels)} barrels`]), ["gap to the proof", best.earns === best.bound ? "0" : "open"]], finds: `Drop from ${sourShare(before)}% sour to ${sourShare(best)}% and keep running. The outage costs ${money(Number(before.dollars) - Number(best.dollars))} a day, which is the most a repair crew is worth tonight.`, art: mixbar(before, "Before") + mixbar(best, "Now") + gauges(best) };
   }
   if (step === 5) {
     const request = { crude: "bm-sour", sulfur_ppm: 35_000, cst: 380, cutter_thousandths: 0 };

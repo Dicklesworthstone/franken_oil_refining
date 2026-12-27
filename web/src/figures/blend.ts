@@ -20,8 +20,8 @@ const [LO, HI] = [2, 4000];
 const x = (thousandths: number) => (thousandths / 1000) * W;
 const y = (cst: number) => H - ((Math.log10(Math.min(HI, Math.max(LO, cst))) - Math.log10(LO)) / (Math.log10(HI) - Math.log10(LO))) * H;
 const line = (points: [number, number][]) => points.map(([a, b], i) => `${i ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join("");
-/** A diesel barrel's price at the last close, in dollars. */
-const barrelOfDiesel = () => read<{ diesel: number }>("close").diesel;
+/** What refiners got for a barrel of diesel in the last month on file, in dollars. */
+const barrelOfDiesel = () => read<{ diesel: number }>("market").diesel;
 
 /** Where a straight average would say the blend first runs thin enough. */
 export const averaged = (r: Reply, cst: number) => {

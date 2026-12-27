@@ -16,7 +16,7 @@ import { climb, STEPS } from "./figures/pool";
 import { settings, type Plan } from "./figures/refinery";
 import refuse from "./figures/refuse";
 import { normal } from "./figures/plant";
-import { replanning, year } from "./figures/season";
+import season, { planned, replanning } from "./figures/season";
 import { steps, turn } from "./figures/session";
 import { commands } from "./figures/terminal";
 import { keep } from "./store";
@@ -149,8 +149,8 @@ describe("real crude", () => {
     expect((await at(least)).yours.cst_milli).toBeLessThanOrEqual(380_000);
     expect((await at(least - 1)).yours.cst_milli).toBeGreaterThan(380_000);
   });
-  const day = data.close.last;
-  const plan = (over: object) => call("refinery", { day, fuel_oil_pct: 75, ...settings, ...over });
+  const month = data.market.at;
+  const plan = (over: object) => call("refinery", { month, ...settings, ...over });
   test("no pair of crudes beats the best plan, which earns its own bound to the last fraction", async () => {
     const r = await plan({});
     const best = r.best as Plan;
@@ -169,14 +169,26 @@ describe("real crude", () => {
     const worth = Number(more.best.units.find((u: any) => u.name === "hydrogen").worth_cents) / 100;
     expect((Number(more.best.dollars) - Number(less.best.dollars)) / 1000).toBeGreaterThanOrEqual(worth - 0.02);
   });
-  test("a whole year is planned, proved, and never beaten by the fixed recipe", async () => {
-    const { days } = await year(call, day + 1);
-    expect(days.length).toBe(250);
-    for (const d of days) {
+  test("every month since 1994 is planned, proved, and never beaten by the fixed recipe", async () => {
+    const { months } = await planned(call, data.market.count);
+    expect(months.length).toBe(334);
+    expect(season.start.at).toBe(month);
+    expect(data.market.month).toBe("2012-06");
+    for (const d of months) {
       expect(d.proved).toBe(true);
       expect(Number(d.dollars)).toBeGreaterThanOrEqual(Number(d.fixed));
     }
-    expect(replanning(days)).toBeGreaterThan(3e6);
+    expect(replanning(months)).toBeGreaterThan(3e6);
+  });
+  test("sour crude is as cheap as the month's two Texas crudes say, and the planner opens at that discount", async () => {
+    const own = async (at: number) => Number((await call("refinery", { month: at, ...settings })).cents.sulfur);
+    expect(await own(month)).toBe(settings.sulfur_discount);
+    // The two crudes' difference over 1.3 percent. In July 2015 the sour crude was the dearer one, 49.93 against 47.79.
+    const { sulfur_discount: _, ...units } = settings;
+    const [mine, theirs] = [await plan({}), await call("refinery", { month, ...units })];
+    expect(theirs.best.dollars).toBe(mine.best.dollars);
+    const all = await Promise.all(Array.from({ length: data.market.count }, (_, i) => own(i)));
+    expect([Math.min(...all), Math.max(...all)]).toEqual([-160, 810]);
   });
   test("Haverly's puzzle: a search from the sour side stops at $100, and the proven best is $400", async () => {
     const r = await call("pool", { x_demand: 100, cost_b: 16, steps: STEPS });
@@ -199,7 +211,7 @@ describe("agents", () => {
     expect((await run({ safety: "silent" })).head).not.toBe(first.head);
   });
   test("the morning's story holds: the old slate is refused, and the new one earns less", async () => {
-    keep("close", data.close);
+    keep("market", data.market);
     keep("crudes", await data.crudes());
     const talk = await Promise.all(steps.map((_, i) => turn(i, call)));
     expect(talk.length).toBe(8);

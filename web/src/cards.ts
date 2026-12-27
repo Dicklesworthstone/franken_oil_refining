@@ -14,9 +14,9 @@ import { normal } from "./figures/plant";
 import { money, unitName, type Plan } from "./figures/refinery";
 import { need } from "./figures/refuse";
 import { drawing } from "./figures/river";
-import { year, type Day } from "./figures/season";
+import { planned, type Month } from "./figures/season";
 import { turn } from "./figures/session";
-import { group, html, percent } from "./format";
+import { group, html, nice, percent } from "./format";
 import { chapters, film, mark } from "./layout";
 import { icon, title } from "./parts";
 import { keep } from "./store";
@@ -60,21 +60,20 @@ function cask(products: any[], crude: Crude) {
   return `<svg class="sc-cask" viewBox="0 0 620 510"><defs><linearGradient id="shade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".62"/><stop offset=".2" stop-color="#000" stop-opacity=".12"/><stop offset=".36" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".68"/></linearGradient></defs>${body}${seams}<path fill="url(#shade)" d="M${x} ${y0}V${y0 + h}${arc(0, 0)} ${x + w} ${y0 + h}V${y0}${arc(0, 1)} ${x} ${y0}Z"/><ellipse class="mouth" cx="${x + w / 2}" cy="${y0}" rx="${w / 2}" ry="${ry}"/><path class="rib" d="M${x} ${y0 + h * 0.33}${arc(0, 0)} ${x + w} ${y0 + h * 0.33}M${x} ${y0 + h * 0.67}${arc(0, 0)} ${x + w} ${y0 + h * 0.67}M${x} ${y0 + h}${arc(0, 0)} ${x + w} ${y0 + h}"/>${names}<text class="whose" x="${x + w / 2}" y="506" text-anchor="middle">${crude.site} ${crude.kind}</text></svg>`;
 }
 
-/** What the best plan earned on every trading day of the year, coloured by the crude it ran. */
-function skyline(days: Day[]) {
-  const [w, h] = [1200, 330];
-  const top = Math.max(...days.map((d) => Number(d.dollars))) * 1.04;
-  const step = w / days.length;
-  const mixes = [...new Set(days.map((d) => Math.round((Number(d.sour) / Number(d.crude)) * 100)))].sort((a, b) => a - b);
-  const bars = days
+/** What the best plan earned at every month's prices, coloured by the crude it ran. */
+function skyline(months: Month[]) {
+  const [w, h] = [1200, 290];
+  const top = Math.max(...months.map((d) => Number(d.dollars))) * 1.04;
+  const step = w / months.length;
+  const share = (d: Month) => Math.round((Number(d.sour) / Math.max(1, Number(d.crude))) * 100);
+  const bars = months
     .map((d, i) => {
       const tall = (Number(d.dollars) / top) * h;
-      const sour = Math.round((Number(d.sour) / Number(d.crude)) * 100);
-      return `<rect class="m${mixes.indexOf(sour)}" x="${(i * step + 0.7).toFixed(1)}" y="${(h - tall).toFixed(1)}" width="${(step - 1.4).toFixed(1)}" height="${tall.toFixed(1)}" rx="1.500"/>`;
+      return `<rect class="m${Math.round(share(d) / 25)}" x="${(i * step + 0.5).toFixed(1)}" y="${(h - tall).toFixed(1)}" width="${(step - 1).toFixed(1)}" height="${tall.toFixed(1)}" rx="1.200"/>`;
     })
     .join("");
-  const peak = days.reduce((a, b, i) => (Number(b.dollars) > Number(days[a]!.dollars) ? i : a), 0);
-  return { svg: `<svg class="sc-sky" viewBox="0 0 ${w} ${h}">${bars}</svg>`, peak: days[peak]!, at: ((peak + 0.5) / days.length) * w };
+  const peak = months.reduce((a, b, i) => (Number(b.dollars) > Number(months[a]!.dollars) ? i : a), 0);
+  return { svg: `<svg class="sc-sky" viewBox="0 0 ${w} ${h}">${bars}</svg>`, peak: months[peak]!, at: ((peak + 0.5) / months.length) * w };
 }
 
 /** All the forecasts as ridges over their baselines, on one axis. */
@@ -128,7 +127,7 @@ function city() {
 export async function cards(): Promise<Card[]> {
   const crudes = await data.crudes();
   keep("crudes", crudes);
-  keep("close", data.close);
+  keep("market", data.market);
   const r = await data.ask("sulfur", normal);
   const { charged, out, gap } = ledger(r);
   if (gap !== 0n) throw Error("The plant card says nothing is missing, and something is");
@@ -138,9 +137,9 @@ export async function cards(): Promise<Card[]> {
   const on = day(data.questions[0]!.recorded);
   const sour = crudes.find((c) => c.id === "bh-sour")!;
   const barrel = await data.ask("barrel", { crude: sour.id, ...standard });
-  const days = (await year(data.ask, data.close.last + 1)).days;
-  if (!days.every((d) => d.proved)) throw Error("The decision card says every plan is proved, and one isn't");
-  const sky = skyline(days);
+  const months = (await planned(data.ask, data.market.count)).months;
+  if (!months.every((d) => d.proved)) throw Error("The decision card says every plan is proved, and one isn't");
+  const sky = skyline(months);
   const [first, trip, again] = [await turn(1, data.ask), await turn(3, data.ask), await turn(4, data.ask)];
   const [best, after] = [first.reply.best as Plan, again.reply.best as Plan];
 
@@ -182,9 +181,9 @@ export async function cards(): Promise<Card[]> {
     chapter("decide", {
       eye: "Real prices, exact plans",
       head: "Beat the planner, / *if you can.*",
-      num: count(String(days.length), "Trading days", "each with a proven best plan"),
-      art: `${sky.svg}<p class="sc-peak" style="left:${sky.at.toFixed(0)}px"><b>${money(sky.peak.dollars)}</b>best day of the year</p><p class="sc-key2"><span><i class="lo"></i>more sweet crude</span><span><i class="hi"></i>more sour</span></p>`,
-      alt: `${days.length} bars, one for each trading day of a year, show what the best plan for a sample refinery earned at that day’s real prices, up to ${money(sky.peak.dollars)}. Each plan is proven best. The words read: Beat the planner, if you can.`,
+      num: count(String(months.length), "Months of prices", "each with a proven best plan"),
+      art: `${sky.svg}<p class="sc-peak" style="left:${sky.at.toFixed(0)}px"><b>${money(sky.peak.dollars)}</b>a day in ${nice(sky.peak.month)}</p><p class="sc-key2"><span><i class="lo"></i>more sweet crude</span><span><i class="hi"></i>more sour</span></p>`,
+      alt: `${months.length} bars, one for each month since 1994, show what the best plan for a sample refinery would have earned a day at that month’s real prices, up to ${money(sky.peak.dollars)}. Each plan is proven best. The words read: Beat the planner, if you can.`,
     }),
     chapter("plant", {
       eye: "The plant",

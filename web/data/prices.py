@@ -1,48 +1,37 @@
-"""Turns the US Energy Information Administration's daily spot price workbook into prices.json: the last year of trading days.
+"""Turns prices.tsv, seven monthly surveys of the US Energy Information Administration, into prices.json: every month that has all seven prices.
 
-The workbook is public: https://www.eia.gov/dnav/pet/xls/PET_PRI_SPT_S1_D.xls (page: https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm).
-    uv run --no-project --with xlrd python -I web/data/prices.py <workbook>
+    python3 -I web/data/prices.py web/data/prices.tsv > web/data/prices.json
+
+The table was copied from EIA's public pages by two readers who did not see each other's copy, and the copies agree in every cell. The surveys are works of the
+federal government and in the public domain. What refiners got for their products was asked until March 2022. NA is a price that the survey withheld or lacked, and a
+hyphen is a month without a survey.
 """
-import datetime
 import json
 import sys
 
-import xlrd
-
-# Name on the site, then the words that pick out one column in the workbook.
-SERIES = [
-    ("wti", "Cushing, OK WTI Spot Price"),
-    ("gasoline", "U.S. Gulf Coast Conventional Gasoline Regular"),
-    ("diesel", "U.S. Gulf Coast Ultra-Low Sulfur No 2 Diesel"),
-    ("jet", "U.S. Gulf Coast Kerosene-Type Jet Fuel"),
-    ("propane", "Mont Belvieu, TX Propane"),
-]
-DAYS = 250
-
-book = xlrd.open_workbook(sys.argv[1])
-found = {}
-for sheet in book.sheets():
-    if sheet.name == "Contents":
-        continue
-    titles = sheet.row_values(2)
-    for name, words in SERIES:
-        for column, title in enumerate(titles):
-            if str(title).startswith(words):
-                found[name] = {
-                    datetime.date(1899, 12, 30) + datetime.timedelta(days=int(sheet.cell_value(r, 0))): sheet.cell_value(r, column)
-                    for r in range(3, sheet.nrows)
-                    if sheet.cell_value(r, column) != ""
-                }
-missing = [name for name, _ in SERIES if name not in found]
-if missing:
-    sys.exit(f"The workbook has no column for {missing}")
-days = sorted(set.intersection(*(set(v) for v in found.values())))[-DAYS:]
+# Name on the site, the unit, and the survey's series: https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=SERIES&f=M
+SERIES = {
+    "wti": ("$/bbl", "F003048623", "West Texas Intermediate, first purchase price"),
+    "gasoline": ("$/gal", "EMA_EPM0_PWG_NUS_DPG", "motor gasoline, refiners' sales for resale"),
+    "diesel": ("$/gal", "EMA_EPD2D_PWG_NUS_DPG", "No. 2 diesel, refiners' sales for resale"),
+    "jet": ("$/gal", "EMA_EPJK_PWG_NUS_DPG", "kerosene-type jet fuel, refiners' sales for resale"),
+    "propane": ("$/gal", "EMA_EPLLPA_PWG_NUS_DPG", "propane, refiners' sales for resale"),
+    "fuel_oil": ("$/gal", "EMA_EPPRH_PWG_NUS_DPG", "residual fuel oil over 1% sulfur, refiners' sales for resale"),
+    "wts": ("$/bbl", "F003048633", "West Texas Sour, first purchase price"),
+}
+found = {name: {} for name in SERIES}
+with open(sys.argv[1], encoding="utf-8") as table:
+    for line in list(table)[1:]:
+        name, year, *cells = line.rstrip("\n").split("\t")
+        if len(cells) != 12:
+            sys.exit(f"{name} {year} has {len(cells)} months")
+        found[name] |= {f"{year}-{month:02d}": cell for month, cell in enumerate(cells, 1) if cell not in ("NA", "-", "W")}
+months = sorted(set.intersection(*(set(v) for v in found.values())))
 json.dump({
     "publisher": "US Energy Information Administration",
-    "page": "https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm",
-    "read": "2026-12-22",
-    "units": {"wti": "$/bbl", "gasoline": "$/gal", "diesel": "$/gal", "jet": "$/gal", "propane": "$/gal"},
-    "columns": ["day"] + [name for name, _ in SERIES],
-    "days": [[d.isoformat()] + [f"{found[name][d]:.10g}" for name, _ in SERIES] for d in days],
+    "read": "2026-12-27",
+    "series": {name: {"unit": unit, "id": code, "what": what} for name, (unit, code, what) in SERIES.items()},
+    "columns": ["month", *SERIES],
+    "months": [[month, *(found[name][month] for name in SERIES)] for month in months],
 }, sys.stdout, separators=(",", ":"))
 print()
