@@ -11,7 +11,7 @@ declare const WASM: Record<string, string>;
 declare const HOURS_URL: string;
 declare const PROOFS_URL: string;
 
-/** The second worker is for the one long job, so that nothing else on the page waits for it. */
+/** The first worker answers the page. The others play months, so that nothing on the page waits for one and the parts of a proof run side by side. */
 const workers: (Worker | undefined)[] = [];
 let next = 1;
 const waiting = new Map<number, (d: Done) => void>();
@@ -53,19 +53,34 @@ async function second(month: number) {
   return answer(await lines.text(), month);
 }
 
+/** The worker for a play or for a part of a proof. One core stays free for the page, and where there are few of them the parts take turns. */
+const seat = (part = 0) => 1 + (part % Math.max(1, (navigator.hardwareConcurrency || 4) - 1));
 const MONTH = () => ({ url: WASM.refinery_month!, files: { [HOURS]: HOURS_URL } });
 
-/** Fetches what the month needs before anybody presses a button. If that fails, the first press tries again and says so. */
-export const fetchMonth = () => void post({ ...MONTH(), ahead: true });
+/** How often somebody has asked for a play that was not known yet. */
+let plays = 0;
+/**
+ * Plays the months that the first press will most likely ask for, one after the other, until somebody asks for another one. Their answers are then there at once, and the browser has
+ * compiled the program better by the time it plays the next. If one fails, the press tries again and says so.
+ */
+export async function ahead(requests: Parameters<typeof asked>[0][]) {
+  const before = plays;
+  for (const request of requests) {
+    if (plays > before) return;
+    await answer("month", request).catch(() => {});
+  }
+}
 
 const cache = new Map<string, Promise<Reply>>();
-export const call: Call = (op, request = {}) => {
+export const call: Call = (op, request = {}) => answer(op, request, () => plays++);
+const answer = (op: string, request: Record<string, unknown>, isNew = () => {}) => {
   if (op === "proof") return second(request.month as number);
   const stdin = JSON.stringify({ op, ...request });
   let reply = cache.get(stdin);
   if (!reply) {
+    if (op === "month") isNew();
     const month = op === "month" ? asked(request as Parameters<typeof asked>[0]) : op === "history" ? past() : undefined;
-    const done = month ? post({ ...MONTH(), ...month }, request.all ? 1 : 0) : post({ url: WASM["forl-web"]!, stdin });
+    const done = month ? post({ ...MONTH(), ...month }, seat(request.part as number | undefined)) : post({ url: WASM["forl-web"]!, stdin });
     reply = done.then((d) => {
       if (d.failed) throw Error(d.failed);
       spent += d.ms;

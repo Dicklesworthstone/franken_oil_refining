@@ -13,7 +13,7 @@ const game = played as unknown as Game;
 keep("agent", agent);
 keep("game", game);
 const replay = async (words: string) => {
-  const r = await month({ month: agent.month, words, all: false });
+  const r = await month({ month: agent.month, words });
   expect([r.stderr.split("\n").at(-1), r.code]).toEqual(["", 0]);
   const { mornings, you } = told(lines(r.stdout));
   return { mornings, you: you as typeof you & { world: string } };

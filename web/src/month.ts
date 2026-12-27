@@ -3,11 +3,17 @@ export const DAYS = 30;
 /** The refinery's hours, settled beforehand on a build host by the same program (`refinery_month keep`). It makes each one's digest again before it uses it. */
 export const HOURS = "hours.tsv";
 
-/** One play. Without `all` the program stops at the visitor's own result; with it, it also plays the other managers and proves the ceiling. */
-export const asked = ({ month, words, all }: { month: number; words: string; all: boolean }) => ({
-  args: ["--hours", `/data/${HOURS}`, "play", String(month), String(DAYS), ...(all ? [] : ["alone"])],
-  stdin: words,
-});
+/** Who else plays the month, in the program's own order. The two that plan take nearly all of the time, so each has a part of the work to itself. */
+export const OTHERS = [
+  ["idle", "usual", "follows the prices", "waits for a price", "plans ahead"],
+  ["cheats and knows all"],
+];
+/** A play as the program takes it. `part` 0 is the visitor's play with its proved ceiling, and the later ones are the `OTHERS`, who need no words. Without a part the program stops at the visitor's own result. */
+export const asked = ({ month, words = "", part }: { month: number; words?: string; part?: number }) => {
+  const [hours, size] = [["--hours", `/data/${HOURS}`], [String(month), String(DAYS)]];
+  if (part) return { args: [...hours, "managers", ...size, ...OTHERS[part - 1]!], stdin: "" };
+  return { args: [...hours, "play", ...size, part === 0 ? "ceiling" : "alone"], stdin: words };
+};
 /** What the settled hours would have earned at each month's real prices. */
 export const past = () => ({ args: ["--hours", `/data/${HOURS}`, "history"], stdin: "" });
 export function answered(o: { code: number; stdout: string; stderr: string }) {

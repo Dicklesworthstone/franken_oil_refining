@@ -86,3 +86,25 @@ strip = true
 overflow-checks = true
 # These binaries are public: keep the build machine's paths out of their panic messages.
 trim-paths = "all"
+
+# These do most of the work in a month's play and its proof.
+[profile.release.package.fs-blake3]
+opt-level = 3
+
+[profile.release.package.fs-math]
+opt-level = 3
+
+[profile.release.package.forl-balance]
+opt-level = 3
+
+[profile.release.package.forl-opt]
+opt-level = 3
+
+[profile.release.package.forl-plan]
+opt-level = 3
+
+[profile.release.package.forl-stream]
+opt-level = 3
+
+[profile.release.package.forl-types]
+opt-level = 3

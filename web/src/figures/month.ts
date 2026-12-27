@@ -1,6 +1,7 @@
 /** A month at the refinery: choose how the crude tower runs and what to sell on which day. FORL plays all thirty days and proves what was possible. */
 import type { Call, Figure } from "../figure";
 import { group, html } from "../format";
+import { type asked, OTHERS } from "../month";
 import { icon, range } from "../parts";
 import { read } from "../store";
 import { money } from "./refinery";
@@ -107,10 +108,20 @@ export function told(lines: any[]) {
   if (!ended[0]) throw Error("The month has no end");
   return { mornings: lines.filter((line) => line.tank_tons) as Morning[], you: ended[0], others: ended.slice(1) };
 }
-export async function play(call: Call, month: number, commands: string, all = false) {
-  const reply = await call("month", { month, words: commands, all });
+async function lines(call: Call, request: Parameters<typeof asked>[0]): Promise<any[]> {
+  const reply = await call("month", request);
   if (!reply.ok) throw Error(reply.error);
-  return { ...told(reply.lines), ms: reply.ms ?? 0 };
+  return reply.lines;
+}
+export const play = async (call: Call, month: number, commands: string) => told(await lines(call, { month, words: commands }));
+/** The others' month and the ceiling over the visitor's, in parts that run side by side. Everybody here runs the menu's settings, so the one ceiling is over all of them. */
+export async function prove(call: Call, month: number, commands: string): Promise<Checked> {
+  const from = performance.now();
+  const [own, ...rest] = await Promise.all([lines(call, { month, words: commands, part: 0 }), ...OTHERS.map((_, i) => lines(call, { month, part: i + 1 }))]);
+  const most_usd = told(own!).you.most_usd!;
+  const others = rest.flat().filter((line) => line.manager).map((line) => ({ ...line, most_usd }) as Ended);
+  if (!(others.length === OTHERS.flat().length && others.every((o) => o.earned_usd <= most_usd))) throw Error("Somebody is missing or earned more than the ceiling");
+  return { others, ms: performance.now() - from };
 }
 /** The tons that left on each morning: what was asked for, or all that the tank held. */
 function sold(game: Game, known: Known, s: S, mornings: Morning[]) {
@@ -149,8 +160,8 @@ const fig: Figure<S, D> = {
     // It takes a while, so the game goes on beside it.
     if (s.proof === key && !proofs.has(key)) {
       proofs.set(key, "proving");
-      void play(call, s.month, commands, true)
-        .then(({ others, ms }) => proofs.set(key, { others, ms }))
+      void prove(call, s.month, commands)
+        .then((proof) => proofs.set(key, proof))
         .catch((error) => {
           console.error("month:", error);
           proofs.set(key, "failed");
@@ -252,5 +263,10 @@ const fig: Figure<S, D> = {
           : `<p class="proof wide">${icon("seal")}<span><b>Checked without FORL.</b>This page has a second program that shares no code with FORL. It played the planner’s month again, all ${second.moves} moves, and every one was possible. Then it worked out for itself what nobody can pass: $${group(second.most_usd)}. That took ${time(second.ms)} here.</span></p>`;
     return `<div class="duel four">${bar("You", you.earned_usd, "you")}${bar("Best simple rule", bestSimple(others), "rule")}${bar("FORL’s planner", by(others, "plans ahead").earned_usd, "best")}${bar("Proved ceiling", most, "roof")}</div>${refused}${stopped}<ul class="farm">${works}${["crude", ...products].map(row).join("")}</ul><p class="key"><span><i class="k-dear"></i>dearer than usual</span><span><i class="k-cheap"></i>cheaper than usual</span><span><i class="k-sold"></i>sold that morning</span>${mine(s) ? `<button type="button" class="chip" ${set({ flips: "" })}>Undo my days</button>` : ""}</p><dl class="counts four">${cell("Hours the refinery ran", `${you.hours} of ${n * 24}`)}${cell("Your luck with prices", `${signed(you.luck_usd)}<small>FORL’s planner ${signed(by(others, "plans ahead").luck_usd)}</small>`)}${cell("Atoms missing at the end", group(you.missing_nmol))}${cell("Joules missing at the end", group(you.missing_j))}</dl>${proof}${without}`;
   },
+};
+/** What the buttons with settings ask for in the month that the page opens with. */
+export const soon = () => {
+  const known = ofMonth(fig.start);
+  return recipes.slice(1).map(([set]) => ({ month: known.month, words: words(read<Game>("game"), known, { ...fig.start, set }) }));
 };
 export default fig;

@@ -2,9 +2,9 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import kept from "../data/month.json";
-import { hours, month } from "./engine";
-import fig, { type Game, recipes, told, words } from "./figures/month";
-import { DAYS, told as lines } from "./month";
+import { call, hours, month } from "./engine";
+import fig, { ceiling, type Game, prove, recipes, told, words } from "./figures/month";
+import { DAYS, OTHERS, told as lines } from "./month";
 import { keep } from "./store";
 
 const game = kept as unknown as Game;
@@ -15,7 +15,7 @@ const sha256 = (text: string) => new Bun.CryptoHasher("sha256").update(text).dig
 
 describe("a month at the refinery", () => {
   test("the page's engine plays the opening month as a build host did, byte for byte", async () => {
-    const r = await month({ month: s.month, words: words(game, known, s), all: false });
+    const r = await month({ month: s.month, words: words(game, known, s) });
     expect([r.stderr.split("\n").at(-1), r.code, sha256(r.stdout)]).toEqual(["", 0, game.print]);
     const { mornings, you } = told(lines(r.stdout));
     expect(mornings.length).toBe(DAYS);
@@ -23,15 +23,13 @@ describe("a month at the refinery", () => {
     expect([you.missing_nmol, you.missing_j]).toEqual([0, 0]);
   }, 60_000);
   test("the other managers earn here what they earned there, under the same ceiling", async () => {
-    const r = await month({ month: s.month, words: words(game, known, s), all: true });
-    const { you, others } = told(lines(r.stdout));
+    const { others } = await prove(call, s.month, words(game, known, s));
     const short = (all: typeof others) => all.map(({ manager, earned_usd, most_usd, luck_usd }) => ({ manager, earned_usd, most_usd, luck_usd }));
     expect(short(others)).toEqual(short(known.others));
-    for (const one of [you, ...others]) expect(one.earned_usd).toBeLessThanOrEqual(one.most_usd!);
   }, 300_000);
   test("the refinery refuses here what it refused there, and a setting nobody settled", async () => {
     const [setting] = Object.keys(game.refused);
-    const r = await month({ month: s.month, words: `run ${setting}\nrun 1011/1000/1000\ndone\n`, all: false });
+    const r = await month({ month: s.month, words: `run ${setting}\nrun 1011/1000/1000\ndone\n` });
     const [why, unknown] = lines(r.stdout).filter((line) => line.refused?.length && !line.tank_tons);
     expect(why.refused.replace(/^HYDROTREATER/, "The hydrotreater")).toBe(game.refused[setting!]);
     expect(unknown.refused).toContain("nobody worked this setting out");
@@ -40,7 +38,7 @@ describe("a month at the refinery", () => {
     const text = readFileSync(hours, "utf8");
     const at = text.indexOf("\t", text.indexOf("\n")) + 2;
     const other = text[at] === "7" ? "8" : "7";
-    const r = await month({ month: 1, words: "", all: false }, new TextEncoder().encode(text.slice(0, at) + other + text.slice(at + 1)));
+    const r = await month({ month: 1, words: "" }, new TextEncoder().encode(text.slice(0, at) + other + text.slice(at + 1)));
     expect(r.code).not.toBe(0);
     expect(r.stderr).toContain("the text is not the one that its digest names");
   }, 60_000);
@@ -61,8 +59,9 @@ describe("a month at the refinery", () => {
       const proof = `${s.month}|${s.set}|${s.over}|${wait}|`;
       const slow = Promise.withResolvers<any>();
       const call = (async (_op: string, request?: Record<string, unknown>) => {
-        if (request!.all) proofs += 1;
-        return request!.all ? slow.promise : { ok: true, lines: [...mornings, { ...you, manager: "you" }], ms: 1 };
+        if (request!.part === 0) proofs += 1;
+        if (request!.part) return { ok: true, lines: known.others.filter((o) => OTHERS[Number(request!.part) - 1]!.includes(o.manager)) };
+        return request!.part === 0 ? slow.promise : { ok: true, lines: [...mornings, { ...you, manager: "you" }], ms: 1 };
       }) as any;
       const redo = Promise.withResolvers<void>();
       const early: any = await fig.load({ ...s, proof }, call, undefined, redo.resolve);
@@ -72,7 +71,7 @@ describe("a month at the refinery", () => {
       await redo.promise;
       return [await fig.load({ ...s, proof }, call), s] as const;
     };
-    const [proved, s] = await run(4, (slow) => slow.resolve({ ok: true, lines: [{ ...you, manager: "you" }, ...known.others], ms: 9000 }));
+    const [proved, s] = await run(4, (slow) => slow.resolve({ ok: true, lines: [{ ...you, manager: "you", most_usd: ceiling(known.others) }] }));
     expect(fig.view(s, proved)).toContain("Proved in this browser");
     const [failed, t] = await run(5, (slow) => slow.resolve({ ok: false, error: "The browser stopped it (a test)" }));
     expect((failed as any).proof).toBe("failed");
