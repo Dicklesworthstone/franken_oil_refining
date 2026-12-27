@@ -1,0 +1,22 @@
+# command: cargo test -p forl-ledger --test bd_125
+# revision: ef4c6b0b2a02a80e93b99dc8b1f68901bcdd7256; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-tankage v0.0.0 (./crates/forl-tankage)
+   Compiling forl-ledger v0.0.0 (./crates/forl-ledger)
+    Finished `test` profile [optimized] target(s) in 11.82s
+     Running tests/bd_125.rs ($CARGO_TARGET_DIR/debug/build/forl-ledger/44bd81b05f1ca2fd/out/bd_125-44bd81b05f1ca2fd)
+
+running 9 tests
+test a_cent_between_two_movements_goes_back_to_where_it_came_from ... ok
+test causes_say_where_the_money_came_from ... ok
+test a_month_closes_by_tank_and_to_the_cent ... ok
+test what_cannot_be_leaves_the_books_as_they_were ... ok
+test what_is_taken_back_leaves_no_cent_behind ... ok
+test a_movement_that_is_sent_twice_is_journaled_once ... ok
+test the_same_month_has_the_same_head_and_any_change_another ... ok
+test whatever_the_order_no_cent_is_left_behind ... ok
+test ten_thousand_small_sales_do_not_pile_up_their_rounding ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+

@@ -1,0 +1,1 @@
+passed the bound: 0 | broke a rule: 0 | months with crude left on a ship: 612 | nearest [0.9365, 0.9375, 0.9855, 0.999] median 0.0

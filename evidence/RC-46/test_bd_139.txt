@@ -1,0 +1,27 @@
+# command: cargo test -p forl-rulebook --test bd_139
+# revision: ef4c6b0b2a02a80e93b99dc8b1f68901bcdd7256; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+   Compiling forl-rulebook v0.0.0 (./crates/forl-rulebook)
+    Finished `test` profile [optimized] target(s) in 3.16s
+     Running tests/bd_139.rs ($CARGO_TARGET_DIR/debug/build/forl-rulebook/d51c922d7df5f021/out/bd_139-d51c922d7df5f021)
+
+running 17 tests
+test a_day_is_counted_as_the_calendar_counts_it ... ok
+test a_price_below_nothing_is_refused_and_nothing_itself_is_a_price ... ok
+test a_fifth_may_be_a_year_old_and_not_one_more ... ok
+test a_proposal_never_governs_and_a_later_rule_does ... ok
+test a_rin_is_good_for_its_year_or_the_next_and_for_one_of_them ... ok
+test a_rin_is_spent_once_and_a_d7_must_choose ... ok
+test a_year_may_end_short_once ... ok
+test each_part_of_the_proof_is_needed ... ok
+test nanoseconds_do_not_reach_the_year_2262 - should panic ... ok
+test no_calendar_has_a_31_february - should panic ... ok
+test no_year_has_a_thirteenth_month - should panic ... ok
+test nobody_reads_a_rule_before_it_is_published ... ok
+test the_percentages_are_the_ones_in_print ... ok
+test the_plans_two_worked_examples_come_out ... ok
+test what_is_bought_cheapest_also_settles_the_year ... ok
+test the_proof_holds_for_large_numbers ... ok
+test nothing_cheaper_is_found_by_trying_everything ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.44s
+

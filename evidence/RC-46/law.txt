@@ -1,0 +1,12 @@
+set_1 2025: crate [81, 315, 431, 1313], printed [81, 315, 431, 1313]: equal
+set_2 2025: crate [71, 315, 431, 1313], printed [71, 315, 431, 1313]: equal
+set_2 2026: crate [79, 524, 642, 1550], printed [79, 524, 642, 1550]: equal
+set_2 2027: crate [84, 537, 661, 1578], printed [84, 537, 661, 1578]: equal
+set_1 published: 'July 12, 2023' stands 127 times in the rule
+set_1 its volume: '/ Vol. 88, No. ' stands 126 times in the rule
+set_1 in force: September 11, 2023, except for instructions [30, 41, 42]; 80.1405 is amended by instruction [12]: equal
+set_1 begins on page 44468; the numbered pages of its text run from 44468 to 44593
+set_2 published: 'April 1, 2026' stands 113 times in the rule
+set_2 its volume: '/ Vol. 91, No. ' stands 113 times in the rule
+set_2 in force: June 15, 2026, except for instructions [47, 17]; 80.1405 is amended by instruction [15]: equal
+set_2 begins on page 16388; the numbered pages of its text run from 16388 to 16500

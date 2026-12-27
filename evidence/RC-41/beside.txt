@@ -1,0 +1,51 @@
+month 2001, usual: refinery_month -249720, second program -249721
+month 2001, waits for a price: refinery_month -107676, second program -107675
+month 2002, usual: refinery_month 203584, second program 203584
+month 2002, waits for a price: refinery_month 317520, second program 317517
+month 2003, usual: refinery_month -35205, second program -35206
+month 2003, waits for a price: refinery_month 224620, second program 224619
+month 2004, usual: refinery_month -405036, second program -405035
+month 2004, waits for a price: refinery_month -775557, second program -775556
+month 2005, usual: refinery_month 384491, second program 384491
+month 2005, waits for a price: refinery_month 661312, second program 661316
+month 2006, usual: refinery_month -1073843, second program -1073844
+month 2006, waits for a price: refinery_month -2325457, second program -2325481
+month 2007, usual: refinery_month 142486, second program 142487
+month 2007, waits for a price: refinery_month 362666, second program 362668
+month 2008, usual: refinery_month -1178389, second program -1178389
+month 2008, waits for a price: refinery_month -2609806, second program -2609808
+month 2009, usual: refinery_month -105453, second program -105453
+month 2009, waits for a price: refinery_month -142641, second program -142642
+month 2010, usual: refinery_month 355385, second program 355387
+month 2010, waits for a price: refinery_month 1071637, second program 1071640
+month 2011, usual: refinery_month 363906, second program 363907
+month 2011, waits for a price: refinery_month 962896, second program 962898
+month 2012, usual: refinery_month 241430, second program 241430
+month 2012, waits for a price: refinery_month 600132, second program 600130
+month 2013, usual: refinery_month 460180, second program 460182
+month 2013, waits for a price: refinery_month 592698, second program 592699
+month 2014, usual: refinery_month 443713, second program 443714
+month 2014, waits for a price: refinery_month 1002364, second program 1002366
+month 2015, usual: refinery_month -45303, second program -45304
+month 2015, waits for a price: refinery_month 139247, second program 139243
+month 2016, usual: refinery_month 413515, second program 413516
+month 2016, waits for a price: refinery_month 819032, second program 819033
+month 2017, usual: refinery_month 346907, second program 346909
+month 2017, waits for a price: refinery_month 703185, second program 703186
+month 2018, usual: refinery_month -396651, second program -396651
+month 2018, waits for a price: refinery_month -1489777, second program -1489776
+month 2019, usual: refinery_month -346761, second program -346762
+month 2019, waits for a price: refinery_month -743941, second program -743940
+month 2020, usual: refinery_month -809245, second program -809246
+month 2020, waits for a price: refinery_month -1883053, second program -1883047
+month 2021, usual: refinery_month 186923, second program 186925
+month 2021, waits for a price: refinery_month 749767, second program 749769
+month 2022, usual: refinery_month 231497, second program 231498
+month 2022, waits for a price: refinery_month 605591, second program 605592
+month 2023, usual: refinery_month -165846, second program -165846
+month 2023, waits for a price: refinery_month -682915, second program -682923
+month 2024, usual: refinery_month 560073, second program 560074
+month 2024, waits for a price: refinery_month 909121, second program 909119
+month 2025, usual: refinery_month -448337, second program -448336
+month 2025, waits for a price: refinery_month -887253, second program -887258
+farthest apart: 24 dollars

@@ -1,0 +1,4 @@
+waits for a price: 84.9% of the ceilings' sum, 85.5% in a middling month, below 90% in 94 of 100, at worst 41.2% (month 2029)
+plans ahead: 88.1% of the ceilings' sum, 88.2% in a middling month, below 90% in 71 of 100, at worst 44.5% (month 2029)
+cheats and knows all: 99.0% of the ceilings' sum, 99.9% in a middling month, below 90% in 5 of 100, at worst 49.0% (month 2029)
+month 2029: FORL's ceiling 10,751,339, the least that its problem allows 10,665,240, with no crude left on a ship 7,169,781 USD

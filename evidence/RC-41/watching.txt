@@ -1,0 +1,8 @@
+stops at 1.0 of the bar `fixed`, sets of 1: named in 44 of 10000, luck +3 thousand dollars a month
+stops at 1.0 of the bar `bar`, sets of 1: named in 1 of 10000, luck +4 thousand dollars a month
+stops at 1.0 of the bar `bar`, sets of 4: named in 0 of 2500, luck +4 thousand dollars a month
+stops at 1.0 of the bar `bar`, sets of 20: named in 0 of 500, luck +4 thousand dollars a month
+hides at 0.9 of the bar `bar`, sets of 20: named in 27 of 300, luck +617 thousand dollars a month
+hides at 0.7 of the bar `bar`, sets of 20: named in 1 of 300, luck +505 thousand dollars a month
+hides at 0.5 of the bar `bar`, sets of 20: named in 0 of 300, luck +393 thousand dollars a month
+hides at 0.3 of the bar `bar`, sets of 20: named in 0 of 300, luck +282 thousand dollars a month

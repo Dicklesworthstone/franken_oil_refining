@@ -1,0 +1,3 @@
+600 months played by a manager compared; new fields: ['held_usd', 'luck_usd', 'unplanned', 'wear_usd']
+the same in all of them: changes, crude_usd, earned_usd, hours, manager, missing_j, missing_nmol, month, refused, sales_usd, stocks_usd
+differences: {'most_usd': 600, 'least_power_left_mw': 600, 'world': 600}; let pass: ['least_power_left_mw', 'most_usd', 'world']

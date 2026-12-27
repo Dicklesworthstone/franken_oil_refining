@@ -1,0 +1,21 @@
+month 1: 468 entries, 180 of them priced, earned 15415955.90, -44 cents beside the month's own sum: agrees
+month 2: 467 entries, 179 of them priced, earned 20761167.86, -59 cents beside the month's own sum: agrees
+month 3: 478 entries, 190 of them priced, earned 18834454.07, -74 cents beside the month's own sum: agrees
+month 4: 455 entries, 175 of them priced, earned 19268140.40, -60 cents beside the month's own sum: agrees
+month 5: 461 entries, 181 of them priced, earned 24150365.81, -70 cents beside the month's own sum: agrees
+month 6: 484 entries, 196 of them priced, earned 21263802.59, -82 cents beside the month's own sum: agrees
+month 7: 458 entries, 170 of them priced, earned 19666388.40, -40 cents beside the month's own sum: agrees
+month 8: 453 entries, 173 of them priced, earned 26163116.12, -46 cents beside the month's own sum: agrees
+month 9: 436 entries, 172 of them priced, earned 7437572.68, -24 cents beside the month's own sum: agrees
+month 10: 457 entries, 169 of them priced, earned 18981761.60, -43 cents beside the month's own sum: agrees
+month 11: 477 entries, 189 of them priced, earned 26245346.17, -83 cents beside the month's own sum: agrees
+month 12: 453 entries, 181 of them priced, earned 18813717.30, -61 cents beside the month's own sum: agrees
+month 13: 453 entries, 165 of them priced, earned 10976563.72, -49 cents beside the month's own sum: agrees
+month 14: 476 entries, 188 of them priced, earned 35328974.13, -62 cents beside the month's own sum: agrees
+month 15: 457 entries, 177 of them priced, earned 17546376.12, -63 cents beside the month's own sum: agrees
+month 16: 455 entries, 175 of them priced, earned 17264834.86, -44 cents beside the month's own sum: agrees
+month 17: 445 entries, 165 of them priced, earned 25527489.17, -43 cents beside the month's own sum: agrees
+month 18: 455 entries, 167 of them priced, earned 12793092.44, -26 cents beside the month's own sum: agrees
+month 19: 462 entries, 174 of them priced, earned 21191710.16, -25 cents beside the month's own sum: agrees
+month 20: 460 entries, 172 of them priced, earned 16215423.18, -44 cents beside the month's own sum: agrees
+20 months, 0 apart

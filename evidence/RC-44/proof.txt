@@ -1,0 +1,21 @@
+month 1, plans ahead: earned 15415956.34 of at most 18197091.00 USD (84.7%): holds
+month 2, plans ahead: earned 20761168.45 of at most 23028948.02 USD (90.2%): holds
+month 3, plans ahead: earned 18834454.81 of at most 21421534.56 USD (87.9%): holds
+month 4, plans ahead: earned 19268141.00 of at most 21552517.91 USD (89.4%): holds
+month 5, plans ahead: earned 24150366.51 of at most 27028688.67 USD (89.4%): holds
+month 6, plans ahead: earned 21263803.41 of at most 24968183.13 USD (85.2%): holds
+month 7, plans ahead: earned 19666388.80 of at most 22181271.47 USD (88.7%): holds
+month 8, plans ahead: earned 26163116.58 of at most 28237225.30 USD (92.7%): holds
+month 9, plans ahead: earned 7437572.92 of at most 11348168.42 USD (65.5%): holds
+month 10, plans ahead: earned 18981762.03 of at most 20829032.31 USD (91.1%): holds
+month 11, plans ahead: earned 26245347.00 of at most 30048484.03 USD (87.3%): holds
+month 12, plans ahead: earned 18813717.91 of at most 21485765.75 USD (87.6%): holds
+month 13, plans ahead: earned 10976564.21 of at most 13526616.02 USD (81.1%): holds
+month 14, plans ahead: earned 35328974.75 of at most 38287503.87 USD (92.3%): holds
+month 15, plans ahead: earned 17546376.75 of at most 20937571.50 USD (83.8%): holds
+month 16, plans ahead: earned 17264835.30 of at most 20629873.56 USD (83.7%): holds
+month 17, plans ahead: earned 25527489.60 of at most 28295292.76 USD (90.2%): holds
+month 18, plans ahead: earned 12793092.70 of at most 15327011.91 USD (83.5%): holds
+month 19, plans ahead: earned 21191710.41 of at most 23786315.75 USD (89.1%): holds
+month 20, plans ahead: earned 16215423.62 of at most 18652112.30 USD (86.9%): holds
+20 months, 0 do not hold

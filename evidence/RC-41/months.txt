@@ -1,0 +1,18 @@
+waits, month 1: luck 328 thousand dollars, together 328, by chance at most 2126
+waits, month 2: luck 532 thousand dollars, together 860, by chance at most 2988
+waits, month 3: luck 535 thousand dollars, together 1395, by chance at most 3251
+waits, month 4: luck 826 thousand dollars, together 2221, by chance at most 3960
+waits, month 5: luck -559 thousand dollars, together 1662, by chance at most 4488
+waits, month 6: luck 6 thousand dollars, together 1667, by chance at most 4711
+blind, month 1: luck 60 thousand dollars, together 60, by chance at most 2336
+blind, month 2: luck -30 thousand dollars, together 30, by chance at most 3287
+blind, month 3: luck 610 thousand dollars, together 640, by chance at most 4095
+blind, month 4: luck -371 thousand dollars, together 269, by chance at most 4630
+blind, month 5: luck -367 thousand dollars, together -98, by chance at most 5139
+blind, month 6: luck 115 thousand dollars, together 16, by chance at most 5628
+sees three days ahead, month 1: luck 1492 thousand dollars, together 1492, by chance at most 2547
+sees three days ahead, month 2: luck 1963 thousand dollars, together 3455, by chance at most 3474
+sees three days ahead, month 3: luck 1724 thousand dollars, together 5179, by chance at most 4290
+sees three days ahead, month 4: luck 1945 thousand dollars, together 7124, by chance at most 4924
+sees three days ahead, month 5: luck 1286 thousand dollars, together 8410, by chance at most 5338
+sees three days ahead, month 6: luck 2630 thousand dollars, together 11040, by chance at most 5889

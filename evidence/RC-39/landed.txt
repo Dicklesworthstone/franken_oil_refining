@@ -1,0 +1,21 @@
+The program of the landed commit (ef4c6b0b) and the one that played the months of RC-38 to RC-46 (84a6af40, in $H/final-a), on the same host.
+The two files differ: one line of `crates/forl-rulebook/src/rfs.rs` changed in between. What they print is compared: `same code 0` means that every line
+that the landed program printed is the line that stands in the evidence. Only the first months of each kind were played again.
+
+build code 0
+7fd9cd3368fd0e619925e509e083a4790ac5d115a833a72d3aa2382c9f2bfef0  game
+9458b2674a64cefd2c4dcec575142d40dc0248aa9792e02d13fd7ea7800402bb  $H/final-a/game
+game $H/final-a/game differ: byte 41, line 1
+help same code 0
+hours same code 0
+books.jsonl: 470 lines, same code 0
+air.jsonl: 30 lines, same code 0
+rins.jsonl: 2 lines, same code 0
+rins-2025.jsonl: 2 lines, same code 0
+proof.jsonl: 2 lines, same code 0
+plain.jsonl: 3 lines, same code 0
+sealed.jsonl: 6 lines, same code 0
+sealed_rins.jsonl: 1 lines, same code 0
+sealed_air.jsonl: 15 lines, same code 0
+after 986 s
+landed done
