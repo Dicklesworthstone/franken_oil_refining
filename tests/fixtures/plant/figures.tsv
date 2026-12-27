@@ -6741,6 +6741,12 @@ boiler/oresund	volume_risers	37	m3	design	astrom-bell-1998	image 38
 boiler/oresund	volume_downcomers	11	m3	design	astrom-bell-1998	image 38
 boiler/oresund	steel	300000	kg	design	astrom-bell-1998	image 38
 boiler/oresund	steel_heat_capacity	650	J/(kg K)	design	astrom-bell-1998	image 38
+boiler/oresund	surface_drum	23	m2	design	astrom-bell-1998	image 38
+boiler/oresund	steel_risers	100000	kg	design	astrom-bell-1998	image 38
+boiler/oresund	steel_drum	20000	kg	design	astrom-bell-1998	image 39
+boiler/oresund	circulation	200	kg/s2	entered by the authors in a simulator	astrom-bell-1998	image 38
+boiler/oresund	steam_in_the_drum_without_cold	8	m3	entered by the authors in a simulator	astrom-bell-1998	image 39
+boiler/oresund	surge_through_the_surface	0.3	1	entered by the authors in a simulator	astrom-bell-1998	image 38
 boiler/oresund	volume_drum_in_1987	40	m3	design	bell-astrom-1987	image 20
 boiler/oresund	volume_risers_in_1987	38	m3	design	bell-astrom-1987	image 20
 boiler/oresund	volume_downcomers_in_1987	11	m3	design	bell-astrom-1987	image 20

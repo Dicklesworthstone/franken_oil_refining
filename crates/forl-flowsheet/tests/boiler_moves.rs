@@ -3,7 +3,13 @@
 //! The report with the records may not be passed on. So the runs start from levels of the moved flows, and each tenth value of the pressure stands beside the
 //! forecast that was stamped before it was read (`tests/fixtures/plant/drum_{levels,forecast,reference}.tsv`, `scripts/plant/drum_reference.py`).
 //! No measurement judges the refinery's main: the sizes of its boilers are borrowed. It is held against what must be so whatever the sizes are.
+//!
+//! The level of the water in the drum (RC-33.88) is held against a second calculation of the same law, `scripts/plant/drum_level_reference.py`. What the
+//! record says of that law, and of the one that was foretold and failed, the script tells.
 
+#[allow(dead_code)]
+#[path = "../examples/drum_runs.rs"]
+mod drum_runs;
 #[allow(dead_code)]
 #[path = "../examples/boiler_runs.rs"]
 mod runs;
@@ -17,11 +23,12 @@ use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_PA};
 use runs::Sample;
 use std::sync::LazyLock;
 use trip::site::refinery::plant::plant;
-use trip::{Main, SIZES, borrowed, falls, seconds_until};
+use trip::{Main, SIZES, borrowed, borrowed_drum, falls, seconds_until, sinks, water_alone_mm};
 
 const LEVELS: &str = include_str!("../../../tests/fixtures/plant/drum_levels.tsv");
 const RECORD: &str = include_str!("../../../tests/fixtures/plant/drum_forecast.tsv");
 const SECOND: &str = include_str!("../../../tests/fixtures/plant/drum_reference.tsv");
+const LEVEL: &str = include_str!("../../../tests/fixtures/plant/drum_level_reference.tsv");
 const RUNS: [&str; 6] = [
     "fuel-low",
     "feed-low",
@@ -233,4 +240,86 @@ fn the_borrowed_boilers_hold_what_the_power_station_holds_for_each_kilogram_of_s
     let pascal = plant("boiler/oresund", "pressure_at_full_load") * TECHNICAL;
     let steam_kg = vessel.filled(pascal, water_kg).unwrap().0.kg - water_kg;
     assert!((1_500.0..2_500.0).contains(&steam_kg), "{steam_kg}");
+}
+
+/// A run as `drum_runs` reads it, with twenty steps in a sample.
+fn drum_samples(run: &str) -> Vec<drum_runs::Sample> {
+    let printed = |quantity: &str| plant("boiler/oresund", quantity);
+    let steel_j_k = |kilograms: f64| kilograms * printed("steel_heat_capacity");
+    let [all, risers, drum] = ["steel", "steel_risers", "steel_drum"].map(printed);
+    let [fuel, feed, opening] = ["fuel", "feed_water", "opening"].map(|input| whole(run, input));
+    let sample = |i: usize| {
+        [
+            start_pa(run),
+            printed("volume_drum"),
+            printed("volume_risers"),
+            printed("volume_downcomers"),
+            printed("surface_drum"),
+            steel_j_k(risers),
+            steel_j_k(drum),
+            steel_j_k(all - risers - drum),
+            printed("circulation"),
+            printed("steam_in_the_drum_without_cold"),
+            printed("surge_through_the_surface"),
+            FEED_K,
+            10.0,
+            20.0,
+            fuel[i],
+            feed[i],
+            opening[i],
+        ]
+    };
+    (0..SAMPLES).map(sample).collect()
+}
+
+#[test]
+fn a_second_calculation_finds_the_same_levels() {
+    for name in RUNS {
+        let told = drum_runs::run(&drum_samples(name)).unwrap();
+        let second = rows(LEVEL, name);
+        assert_eq!(second.len(), SAMPLES / 10);
+        let mut furthest = [0.0_f64; 2];
+        for row in second {
+            let here = told[row[0].parse::<usize>().unwrap()];
+            for (k, there) in row[1..].iter().enumerate() {
+                let there = there.parse::<f64>().unwrap();
+                // Two levels in mm, then a pressure and two shares.
+                let gap = if k < 2 {
+                    (here[k] - there).abs()
+                } else {
+                    (here[k] / there - 1.0).abs()
+                };
+                let limit = if k < 2 { 0.01 } else { 5e-5 };
+                assert!(gap <= limit, "{name}, sample {}, column {k}: {gap}", row[0]);
+                let worst = &mut furthest[usize::from(k >= 2)];
+                *worst = worst.max(gap);
+            }
+        }
+        let [level, rest] = furthest;
+        println!(
+            "\ntold {name}: level {level:.1e} mm from the second calculation, rest {rest:.1e}"
+        );
+    }
+}
+
+#[test]
+fn without_fire_the_water_sinks_at_once_though_none_is_lost() {
+    let drum = borrowed_drum(MAIN.boilers_kg_s).unwrap();
+    let [out, half, usual] = [0.0, 0.5, 1.0].map(|left| sinks(MAIN.boilers_kg_s, left).unwrap());
+    let five_seconds = 20;
+    println!(
+        "\ntold after five seconds: {:.1} mm without fire, {:.1} mm with half of it",
+        1e3 * out[five_seconds].level_m,
+        1e3 * half[five_seconds].level_m,
+    );
+    assert!(out[five_seconds].level_m < half[five_seconds].level_m);
+    assert!(half[five_seconds].level_m < -0.05);
+    for run in [&out, &half, &usual] {
+        for at in run {
+            assert!(water_alone_mm(&drum, &run[0], at).abs() < 1e-6);
+        }
+    }
+    // With all of its fire nothing moves.
+    let most = usual.iter().map(|at| at.level_m.abs()).fold(0.0, f64::max);
+    assert!(most < 1e-6, "{most}");
 }

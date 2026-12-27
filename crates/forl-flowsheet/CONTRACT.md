@@ -1067,7 +1067,11 @@ for it. `run_in` then solves any hour.
 
 - **The sizes are borrowed.** `borrowed(kg/s, size)` gives a boiler the water, volume and steel that a power station's has for each kilogram of steam at full load. Nobody printed them for this refinery. `SIZES`, half, one and double of it, are invented.
 - **Feed water** follows the steam, so that the weight in the boilers stays.
+- **The water in the drum** (RC-33.88). Then one of its boilers stands alone, and all of its fire goes out, or half. `borrowed_drum(kg/s)` gives it the power station's drum and tubes for each kilogram of steam. `sinks` tells the level every
+  quarter of a second. Feed water follows the steam here too, so what sinks is the steam under the water.
 - No byte of the refinery's day or year comes from it.
+
+`examples/drum_runs.rs` runs a boiler with a drum through a record, as `boiler_runs` does without one, and tells the level. `scripts/plant/drum_level_reference.py --settings` prints what it reads.
 
 `examples/boiler_runs.rs` runs a boiler through any record of fire, feed water and valve, and says how well both balances close. The records of the power station that judged the law may not be passed on, so the tests use 255 levels of them.
 

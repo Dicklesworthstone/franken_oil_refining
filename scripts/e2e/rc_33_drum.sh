@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # RC-33.86: a boiler's pressure over time. The runs of a power station from their levels, the refinery's steam main without its boilers' fire, and both a
-# second time. About two minutes, most of them for building.
+# second time. RC-33.88: where the water stands in its drum, in the same runs and without the fire. About two minutes, most of them for building.
 #
 #   rc_33_drum.sh OUT [RECORDS]
 #
-#   1  the tests boiling (forl-thermo-bridge) and boiler_moves (forl-flowsheet)
+#   1  the tests boiling and drum (forl-thermo-bridge) and boiler_moves (forl-flowsheet)
 #   2  without FORL: drum_reference.py calculates the six runs again from their levels and judges the excerpt
 #   3  it must refuse its table with one pressure 1 in 100,000 off, and a forecast with one value 5 kg/cm2 off
 #   4  the example boiler_trip, and without FORL the same again
@@ -12,8 +12,12 @@
 #   6  with RECORDS, a folder that holds inputs.tsv and forecast.tsv (the whole records, which may not be passed on): the example boiler_runs returns the
 #      stamped forecast of every sample (judgment 7)
 #   7  that must refuse a run with one pressure 1 in 100,000 off
-#   8  writes OUT/<host triple>/{tests,judged,trip,runs}.txt and log.jsonl: a line for each check (ts, step, check, ok, seconds, counted) and one for each
-#      verdict (ts, verdict, words)
+#   8  without FORL: drum_level_reference.py calculates the level of the six runs and judges the excerpt of what was foretold, which failed
+#   9  it must refuse its table with one level 0.1 mm off
+#  10  the example drum_runs on the same settings: every sample as the second calculation has it, and refused with one level 0.1 mm off
+#  11  the drum of the refinery's boiler in the output of boiler_trip a second time, and refused with one level 5 mm off
+#  12  writes OUT/<host triple>/{tests,judged,trip,runs,level}.txt and log.jsonl: a line for each check (ts, step, check, ok, seconds, counted) and one for
+#      each verdict (ts, verdict, words); those of the level are called L1, L2, L3 and L5
 #
 # Exit 0 only if every step passes, otherwise the number of the first step that failed. It passes if the calculations agree and everything is as it was judged.
 set -uo pipefail
@@ -30,7 +34,10 @@ log, failed = [], 0
 PLANT = pathlib.Path("tests/fixtures/plant")
 # Each tenth sample judges as the whole record did. Only judgment 5 stayed undecided there, because of the samples that no figure shows clearly.
 AS_JUDGED = {"1": "fails", "2": "holds", "3": "holds", "4": "fails", "5": "holds", "6": "fails"}
+# The level that was foretold failed all five judgments. The fourth needs the whole record.
+LEVEL_AS_JUDGED = {"1": "fails", "2": "fails", "3": "fails", "5": "fails"}
 script = lambda *more: [sys.executable, "-B", "scripts/plant/drum_reference.py", *map(str, more)]
+level = lambda *more: [sys.executable, "-B", "scripts/plant/drum_level_reference.py", *map(str, more)]
 example = lambda name: ["cargo", "run", "--quiet", "--locked", "--release", "-p", "forl-flowsheet", "--example", name]
 last = lambda text: (text.strip().splitlines() or [""])[-1][-170:]
 
@@ -66,7 +73,7 @@ def wrong(text, row, column, change, folder, name):
 hair = lambda value: repr(value * 1.00001)
 with tempfile.TemporaryDirectory() as folder:
     told = []
-    for crate, test in (("forl-thermo-bridge", "boiling"), ("forl-flowsheet", "boiler_moves")):
+    for crate, test in (("forl-thermo-bridge", "boiling"), ("forl-thermo-bridge", "drum"), ("forl-flowsheet", "boiler_moves")):
         done, seconds = run(["cargo", "test", "--locked", "-p", crate, "--test", test, "--", "--nocapture", "--test-threads=1"])
         told.append(done.stdout)
         passed = re.search(r"test result: ok\. (\d+) passed; 0 failed", done.stdout)
@@ -107,6 +114,35 @@ with tempfile.TemporaryDirectory() as folder:
         tell(6, "runs", holds, seconds, last(again.stdout), settings.stderr + done.stderr + again.stderr)
         bad, seconds = run(script("--runs", stamped, wrong(done.stdout, lambda cells: cells[:2] == ["feed-high", "150"], 2, hair, folder, "bad.txt")))
         tell(7, "runs-fault", bad.returncode == 1, seconds, last(bad.stdout), bad.stdout + bad.stderr)
+
+    done, seconds = run(level("--check"))
+    (out / "level.txt").write_text(done.stdout, encoding="utf-8")
+    levels = {line.split()[1]: line.split(" ", 1)[1] for line in done.stdout.splitlines() if line.startswith("short ")}
+    found = {number: words.split()[1] for number, words in levels.items()}
+    tell(8, "level-again", done.returncode == 0 and found == LEVEL_AS_JUDGED, seconds, last(done.stdout), done.stdout + done.stderr)
+    judged |= {f"L{number}": words for number, words in levels.items()}
+
+    table = (PLANT / "drum_level_reference.tsv").read_text(encoding="utf-8")
+    off = lambda by: lambda value: repr(value + by)
+    done, seconds = run(level("--check", "--table", wrong(table, lambda cells: cells[:2] == ["valve-high", "110"], 2, off(0.1), folder, "level.tsv")))
+    tell(9, "level-fault", done.returncode == 1 and "from the table 1.0e-01 mm" in done.stdout, seconds, last(done.stdout), done.stdout + done.stderr)
+
+    settings, _ = run(level("--settings"))
+    done, seconds = run(example("drum_runs"), settings.stdout)
+    (pathlib.Path(folder) / "drum.txt").write_text(done.stdout, encoding="utf-8")
+    again, _ = run(level("--runs", pathlib.Path(folder) / "drum.txt"))
+    with (out / "level.txt").open("a", encoding="utf-8") as text:
+        text.write(again.stdout)
+    tell(10, "level-runs", settings.returncode == done.returncode == again.returncode == 0, seconds, last(again.stdout), settings.stderr + done.stderr + again.stderr)
+    bad, seconds = run(level("--runs", wrong(done.stdout, lambda cells: cells[:2] == ["feed-high", "150"], 2, off(0.1), folder, "bad_drum.txt")))
+    tell(10, "level-runs-fault", bad.returncode == 1 and "largest difference 1.0e-01 mm" in bad.stdout, seconds, last(bad.stdout), bad.stdout + bad.stderr)
+
+    done, seconds = run(level("--trip", out / "trip.txt"))
+    with (out / "level.txt").open("a", encoding="utf-8") as text:
+        text.write(done.stdout)
+    tell(11, "level-trip", done.returncode == 0, seconds, last(done.stdout), done.stdout + done.stderr)
+    bad, seconds = run(level("--trip", wrong(trip, lambda cells: cells[:2] == ["drum", "60"], 2, off(5.0), folder, "bad_trip.txt")))
+    tell(11, "level-trip-fault", bad.returncode == 1, seconds, last(bad.stdout), bad.stdout + bad.stderr)
 
 lines = log + [{"ts": now(), "verdict": number, "words": words} for number, words in judged.items()]
 (out / "log.jsonl").write_text("".join(json.dumps(line, ensure_ascii=False) + "\n" for line in lines), encoding="utf-8")
