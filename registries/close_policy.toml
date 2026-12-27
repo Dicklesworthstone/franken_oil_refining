@@ -515,7 +515,7 @@ tests = ["forl-stream/rc_18_stream", "forl-tankage/rc_18_random_moves", "forl-wo
 bead = "RC-32"
 tests = ["forl-opt/rc_32_horizon"]
 
-# RC-34, RC-35 and RC-37 are parts of one program, and its test is named after it.
+# RC-34, RC-35, RC-37 and RC-38 are parts of one program, and its test is named after it.
 [[target_override]]
 bead = "RC-34"
 tests = ["forl-world/refinery_month"]
@@ -526,6 +526,10 @@ tests = ["forl-world/refinery_month"]
 
 [[target_override]]
 bead = "RC-37"
+tests = ["forl-world/refinery_month"]
+
+[[target_override]]
+bead = "RC-38"
 tests = ["forl-world/refinery_month"]
 
 [[target_override]]

@@ -7,6 +7,7 @@ mod month;
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use month::ahead::{Ceiling, Heat, Planner, suited};
+use month::entrant::{Beside, Set, enter, student};
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
@@ -19,6 +20,7 @@ use month::plant::{
 use month::site::{self, own_gas};
 use month::truth::{CATALYSTS, Hidden};
 use std::sync::LazyLock;
+use std::time::Duration;
 
 const LESS_DIESEL: Setting = Setting::new(1000, 950, 1000);
 /// The hydrotreater gets too little oil for its gas.
@@ -743,4 +745,182 @@ fn a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks() {
     );
     // The weak one's diesel fills the heavy oil's tank, and the refinery stands.
     assert_eq!((strong.0.hours, weak.0.hours), (48, 41));
+}
+
+/// What a set of two months of two days says, line by line.
+fn entered(secret: u64, program: &[&str]) -> Vec<String> {
+    entered_within(Duration::from_secs(120), secret, program)
+}
+
+/// The same, if the program has only so long for a month.
+fn entered_within(patience: Duration, secret: u64, program: &[&str]) -> Vec<String> {
+    let set = Set {
+        sealed: false,
+        months: 2,
+        days: 2,
+        secret,
+        patience,
+    };
+    let command: Vec<_> = program.iter().map(|word| word.to_string()).collect();
+    let mut lines = Vec::new();
+    enter(&WORKS, set, &command, &mut |line| {
+        lines.push(line.to_owned());
+        Ok(())
+    })
+    .unwrap();
+    lines
+}
+
+/// The words behind a name in a line of the result, up to the next comma or the end.
+fn behind<'a>(line: &'a str, name: &str) -> &'a str {
+    let from = line.find(&format!("\"{name}\":")).expect(name) + name.len() + 3;
+    line[from..].split([',', '}']).next().unwrap()
+}
+
+/// Which months say that the program was gone, and why.
+fn gone(lines: &[String]) -> Vec<&str> {
+    let gone = lines
+        .iter()
+        .filter_map(|line| line.split("\"gone\":\"").nth(1));
+    gone.map(|why| why.trim_end_matches("\"}")).collect()
+}
+
+/// A program that stands still, one that talks and never listens, and one whose line has no end: each is stopped when its time is over, and its months
+/// count like those of one that dies at once.
+#[test]
+fn nobody_holds_the_game_up() {
+    let programs: [&[&str]; 3] = [&["sleep", "300"], &["yes"], &["cat", "/dev/zero"]];
+    let dead = entered(7, &["true"]);
+    std::thread::scope(|scope| {
+        for program in programs {
+            let dead = &dead;
+            scope.spawn(move || {
+                let lines = entered_within(Duration::from_millis(700), 7, program);
+                let late = "no more lines on day 0: its time was over";
+                assert_eq!(gone(&lines), [late; 2], "{program:?}");
+                // Only the name of the battery differs, because it holds the time, and with it the months.
+                assert_eq!(lines.len(), dead.len());
+                assert_ne!(behind(&lines[0], "design"), behind(&dead[0], "design"));
+            });
+        }
+    });
+}
+
+/// It is told if the program leaves on the last morning, or closes only its mouth. Whoever has answered every morning beforehand has played its month.
+#[test]
+fn every_early_end_is_told() {
+    let script = |words: &str| entered(7, &["sh", "-c", words]);
+    let last = script("read -r a; read -r b; echo done; exit 3");
+    assert_eq!(gone(&last), ["no more lines on day 1: exit status: 3"; 2]);
+    let mute = script("exec >&-; while read -r line; do :; done");
+    assert_eq!(gone(&mute), ["no more lines on day 0: exit status: 0"; 2]);
+    assert!(gone(&script("echo done; echo done")).is_empty());
+}
+
+/// Bytes that are no text and lines without measure get an answer, and the next line is read as if nothing had been.
+#[test]
+fn a_line_that_is_no_line_is_answered() {
+    let mut words = b"\xff\xfe\n".to_vec();
+    words.extend([b'x'; 100_000]);
+    words.extend(b"\nsell diesel 400\ndone\n");
+    let mut heard = Vec::new();
+    play_outside(&WORKS, &WORKS, &quiet(1), &words[..], &mut heard).unwrap();
+    let heard = String::from_utf8(heard).unwrap();
+    let answers: Vec<_> = heard.lines().skip(2).collect();
+    let bad = "{\"error\":\"a line is text of at most 200 bytes\"}";
+    assert_eq!(answers, [bad, bad, "{\"sells\":{\"diesel\":400}}"]);
+}
+
+/// A program that dies on the first morning, and one that lives and never moves, both leave what the idle manager leaves. Nobody gets rid of a bad month
+/// by leaving it.
+#[test]
+fn a_program_that_dies_has_played_its_months() {
+    let dead = entered(7, &["true"]);
+    let lives = "while read -r line; do case \"$line\" in *'\"day\"'*) echo done;; esac; done";
+    let still = entered(7, &["sh", "-c", lives]);
+    assert_eq!(gone(&dead), ["no more lines on day 0: exit status: 0"; 2]);
+    assert_eq!(dead.len() - 2, still.len());
+    let rest = dead.iter().filter(|line| !line.contains("\"gone\""));
+    assert!(rest.eq(&still), "{dead:?} {still:?}");
+    let seeds = still.last().unwrap();
+    let seeds = seeds
+        .split("\"seeds\":[")
+        .nth(1)
+        .unwrap()
+        .trim_end_matches("]}");
+    let mut months = seeds
+        .split(',')
+        .map(|seed| seed.trim_matches('"').parse::<u64>());
+    for (k, seed) in (1..=2).zip(&mut months) {
+        let idle = play_as(
+            &WORKS,
+            &WORKS,
+            &Outside::new(seed.unwrap(), 2),
+            Manager::Idle,
+        );
+        let earned = (idle.unwrap().earned() / 100).to_string();
+        assert_eq!(behind(&still[k], "earned_usd"), earned);
+    }
+    let idle = still
+        .iter()
+        .find(|line| line.contains("\"beside\":\"idle\""))
+        .unwrap();
+    assert!(
+        idle.ends_with(
+            "\"more_usd\":0,\"give_or_take_usd\":0,\"could_tell_usd\":0,\"says\":\"cannot tell\"}"
+        ),
+        "{idle}"
+    );
+    let declared: Vec<_> = still
+        .iter()
+        .filter(|line| line.contains("\"declared\":true"))
+        .collect();
+    assert_eq!(declared.len(), 1);
+    assert!(declared[0].contains("\"beside\":\"plans ahead\""));
+}
+
+/// The battery is named before the program plays, by the rules, the months and what the rivals earned: another secret is another battery of one design.
+#[test]
+fn a_battery_is_named_before_anybody_plays_it() {
+    let [first, other] = [7, 8].map(|secret| entered(secret, &["true"]));
+    let again = entered(
+        7,
+        &[
+            "sh",
+            "-c",
+            "echo run 1200/950/1000; echo done; echo sell diesel 900; echo done",
+        ],
+    );
+    assert_eq!(first[0], again[0]);
+    assert_ne!(
+        behind(&first[1], "earned_usd"),
+        behind(&again[1], "earned_usd")
+    );
+    assert_eq!(behind(&first[0], "design"), behind(&other[0], "design"));
+    assert_ne!(behind(&first[0], "battery"), behind(&other[0], "battery"));
+}
+
+#[test]
+fn a_difference_comes_with_what_could_have_been_told() {
+    // Printed tables of Student's t.
+    for (freedom, chance, t) in [
+        (1, 0.975, 12.706),
+        (4, 0.975, 2.776),
+        (9, 0.975, 2.262),
+        (99, 0.975, 1.984),
+        (4, 0.8, 0.941),
+    ] {
+        assert!(
+            (student(freedom, chance) - t).abs() < 6e-4,
+            "{freedom} {chance}"
+        );
+    }
+    let five = Beside::of(&[1.0, 2.0, 3.0, 4.0, 5.0]).unwrap();
+    assert!((five.more - 3.0).abs() < 1e-12);
+    assert!((five.give_or_take - 1.963).abs() < 1e-3);
+    assert!((five.could_tell - 2.629).abs() < 1e-3);
+    assert_eq!(five.says(), "more");
+    assert_eq!(Beside::of(&[-1.0, 2.0]).unwrap().says(), "cannot tell");
+    assert_eq!(Beside::of(&[-1.0, -1.1]).unwrap().says(), "less");
+    assert_eq!(Beside::of(&[5.0]), None);
 }

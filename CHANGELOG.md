@@ -3324,6 +3324,13 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 ---
 
+## 69) Enter a program of your own (RC-38)
+
+- **A result with its error.** `refinery_month enter MONTHS DAYS -- PROGRAM` lets any program play a set of months at the refinery and says how many dollars a month more or less than FORL's planner
+  it earned, with a 95% interval and the least difference that so many months would have shown. If the months cannot tell, it says so.
+- The months, the rival and what FORL's own managers earned are fixed in the battery's name before the program plays. The secret behind the months is told at the end, so that another program can
+  play the same ones. `refinery_month sealed enter` does all of it with hidden catalysts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

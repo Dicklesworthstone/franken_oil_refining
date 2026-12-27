@@ -152,10 +152,11 @@ so_far = "a release covers an exact amount of one tank's product, and a stale or
 [[goal]]
 id = "NS-04"
 statement = "A researcher tests an agent on a declared battery and gets a result with its error"
-beads = ["BD-168", "BD-343", "BD-215"]
+beads = ["RC-38", "BD-168", "BD-343", "BD-215"]
 gates = ["G-GYM-02", "G-SG-10", "G-GYM-05"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "any program can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server"
 
 [[goal]]
 id = "NS-05"

@@ -9,7 +9,7 @@ use super::plant::{
     ASKED, Action, CRUDE, CRUDE_ROOM_HOURS, FG_PER_TON, HEATED, JETTY_HOURS, LATE_HOURS, Outside,
     ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, askable, asked, jetty_fg, loads, makes_fg, wear_cents,
 };
-use std::io::{BufRead, Write};
+use std::io::{BufRead, ErrorKind, Write};
 
 /// All that a player has to know.
 pub fn help() -> String {
@@ -196,37 +196,109 @@ fn command(line: &str) -> Result<Said, String> {
     }
 }
 
+/// Somebody who plays with words.
+pub trait Player {
+    /// A line for it to read.
+    fn hear(&mut self, line: &str);
+    /// Its next line, or nothing if none will come any more. The error says what is wrong with the line.
+    fn say(&mut self) -> Option<Result<String, String>>;
+}
+
+/// The longest line that a player may write, in bytes.
+const LONGEST: usize = 200;
+
+/// The next line, or nothing at the end. No more of a line is kept than it may have, however long it gets.
+pub fn next_line(hears: &mut impl BufRead) -> Option<Result<String, String>> {
+    let (mut line, mut begun) = (Vec::new(), false);
+    loop {
+        let part = match hears.fill_buf() {
+            Ok(part) => part,
+            Err(error) if error.kind() == ErrorKind::Interrupted => continue,
+            // A broken pipe is an end too.
+            Err(_) => &[],
+        };
+        if part.is_empty() {
+            if begun {
+                break;
+            }
+            return None;
+        }
+        begun = true;
+        let end = part.iter().position(|byte| *byte == b'\n');
+        let read = end.unwrap_or(part.len());
+        let room = LONGEST + 1 - line.len();
+        line.extend_from_slice(&part[..read.min(room)]);
+        hears.consume(read + usize::from(end.is_some()));
+        if end.is_some() {
+            break;
+        }
+    }
+    let line = String::from_utf8(line).ok();
+    let line = line.filter(|line| line.len() <= LONGEST);
+    Some(line.ok_or(format!("a line is text of at most {LONGEST} bytes")))
+}
+
+struct Pipes<R, W> {
+    hears: R,
+    says: W,
+    broken: Option<String>,
+}
+
+impl<R: BufRead, W: Write> Player for Pipes<R, W> {
+    fn hear(&mut self, line: &str) {
+        let sent = writeln!(self.says, "{line}").and_then(|()| self.says.flush());
+        if let Err(error) = sent {
+            self.broken.get_or_insert(error.to_string());
+        }
+    }
+
+    fn say(&mut self) -> Option<Result<String, String>> {
+        next_line(&mut self.hears)
+    }
+}
+
 /// Play a month with somebody at the other end of two pipes. `works` is the refinery that runs, and `book` the one that answers questions. In a
 /// sealed month they are not the same, and nothing that a player hears before the end comes from `works` but the gauges and the refusals.
 pub fn play_outside(
     book: &Works,
     works: &Works,
     outside: &Outside,
-    mut hears: impl BufRead,
-    mut says: impl Write,
+    hears: impl BufRead,
+    says: impl Write,
 ) -> Result<Played, String> {
-    let mut broken = None;
-    let mut say = |line: String| {
-        let sent = writeln!(says, "{line}").and_then(|()| says.flush());
-        if let Err(error) = sent {
-            broken.get_or_insert(error.to_string());
-        }
+    let mut pipes = Pipes {
+        hears,
+        says,
+        broken: None,
     };
+    let (played, _) = play_with(book, works, outside, &mut pipes)?;
+    match pipes.broken {
+        Some(error) => Err(format!("the player is gone: {error}")),
+        None => Ok(played),
+    }
+}
+
+/// The same with any player. If no more lines come, the refinery runs on as it was set and sells nothing more, and the number is the day on which that
+/// began.
+pub fn play_with(
+    book: &Works,
+    works: &Works,
+    outside: &Outside,
+    player: &mut dyn Player,
+) -> Result<(Played, Option<usize>), String> {
+    let mut gone = None;
     let sealed = !std::ptr::eq(book, works);
-    say(opening(book));
+    player.hear(&opening(book));
     let mut acts = |seen: &Morning| {
-        say(morning(seen));
+        player.hear(&morning(seen));
         // Of two moves for one tank or for the refinery the month takes the first and drops the other. So there is one of each.
         let (mut run, mut sells) = (None, [0; STOCKS.len()]);
         loop {
-            let mut line = String::new();
-            // The end of what it says, or a broken pipe.
-            let ended = hears.read_line(&mut line).unwrap_or(0) == 0;
-            match if ended {
-                Ok(Said::Done)
-            } else {
-                command(&line)
-            } {
+            let said = player.say();
+            if said.is_none() {
+                gone.get_or_insert(seen.day);
+            }
+            match said.map_or(Ok(Said::Done), |line| command(&line?)) {
                 Ok(Said::Done) => {
                     let sold = sells.iter().enumerate().filter(|(_, tons)| **tons > 0);
                     let sold = sold.map(|(stock, tons)| Action::Sell {
@@ -238,33 +310,30 @@ pub fn play_outside(
                 Ok(Said::Sell(stock, tons)) => {
                     let (name, sum) = (STOCKS[stock].name, sells[stock] + tons);
                     if u128::from(sum) * FG_PER_TON as u128 > jetty_fg(book, stock) {
-                        say(format!("{{\"error\":{}}}", quoted(&loads(book, stock))));
+                        player.hear(&format!("{{\"error\":{}}}", quoted(&loads(book, stock))));
                     } else {
                         sells[stock] = sum;
-                        say(format!("{{\"sells\":{{\"{name}\":{sum}}}}}"));
+                        player.hear(&format!("{{\"sells\":{{\"{name}\":{sum}}}}}"));
                     }
                 }
                 Ok(Said::Run(setting)) if sealed => match askable(setting) {
                     Ok(()) => {
                         run = Some(setting);
-                        say(format!("{{\"runs\":\"{setting}\"}}"));
+                        player.hear(&format!("{{\"runs\":\"{setting}\"}}"));
                     }
-                    Err(why) => say(format!("{{\"error\":{}}}", quoted(&why))),
+                    Err(why) => player.hear(&format!("{{\"error\":{}}}", quoted(&why))),
                 },
                 Ok(said @ (Said::Try(setting) | Said::Run(setting))) => {
                     let hour = asked(book, setting);
-                    say(told(book, setting, hour.as_deref().map_err(|why| &**why)));
+                    player.hear(&told(book, setting, hour.as_deref().map_err(|why| &**why)));
                     if matches!(said, Said::Run(_)) && hour.is_ok() {
                         run = Some(setting);
                     }
                 }
-                Err(why) => say(format!("{{\"error\":{}}}", quoted(&why))),
+                Err(why) => player.hear(&format!("{{\"error\":{}}}", quoted(&why))),
             }
         }
     };
     let played = play(works, outside, &mut acts)?;
-    match broken {
-        Some(error) => Err(format!("the player is gone: {error}")),
-        None => Ok(played),
-    }
+    Ok((played, gone))
 }

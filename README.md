@@ -57,7 +57,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:1649dc294abfec79b00a6c975a1af32607c028414bb433d67b8bdecf9b9bb8ce -->
+<!-- status:begin blake3:7eae6273bee3d0c995491c94b8e231fc60a469babfad2af753403e228f991d29 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -73,7 +73,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 124 | 3 | 26 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 124 | 11 | 26 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -98,7 +98,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | gated | 0 of 2 | 0 of 2 |
 | NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | gated | 0 of 3 | 0 of 2 |
 | NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown | 0 of 3 | 0 of 2 |
-| NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | gated | 0 of 3 | 0 of 3 |
+| NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 0 of 4 | 0 of 3 |
 | NS-05 | A speculating agent earns nothing from luck | M1 | gated | 0 of 2 | 0 of 1 |
 | NS-06 | A reliability engineer defers work knowing the hidden wear it risks | M4 | gated | 0 of 4 | 0 of 4; 1 without a predicate |
 | NS-07 | A turnaround manager plans scope, timing and execution as one plan | M4 | gated | 0 of 3 | 0 of 4; 1 without a predicate |
@@ -143,7 +143,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 14 with a slice landed, 37 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 15 with a slice landed, 36 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->

@@ -6,6 +6,8 @@
 //! At the end it prints what those managers earned in the same month. `refinery_month help` says how to play.
 //! `refinery_month sealed [MONTHS] [DAYS] [FIRST]` and `refinery_month sealed play [MONTH] [DAYS]` do the same with a catalyst in the hydrotreater that
 //! only the refinery knows (`refinery_month/truth.rs`), and `refinery_month sealed check SECRET` draws a catalyst again when its secret is told.
+//! `refinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]` (or `sealed enter`) lets a program play a set of months that is fixed before it begins,
+//! and says how much more or less than a rival it earned, and how sure that is: `refinery_month/entrant.rs`.
 //! `refinery_month settings A B C ...` settles one hour under each setting KEROSENE/DIESEL/GASOIL in thousandths of the usual flows, 1000/950/1000 for
 //! example, and prints what it makes or why the refinery refuses.
 //!
@@ -18,6 +20,8 @@ pub mod site;
 
 #[path = "refinery_month/ahead.rs"]
 pub mod ahead;
+#[path = "refinery_month/entrant.rs"]
+pub mod entrant;
 #[path = "refinery_month/hours.rs"]
 pub mod hours;
 #[path = "refinery_month/managers.rs"]
@@ -30,6 +34,7 @@ pub mod plant;
 pub mod truth;
 
 use ahead::{Ceiling, suited};
+use entrant::{MINUTES_A_DAY, Set, enter};
 use hours::{OPENS_AT, Setting, Works};
 use managers::{MENU, Manager, Played, play_as};
 use outside::{help, play_outside, quoted, sealed_help, setting, told};
@@ -163,9 +168,11 @@ fn main() -> Result<(), String> {
     };
     if let Some("help" | "--help" | "-h") = args.first().map(String::as_str) {
         return say(&format!(
-            "refinery_month play [MONTH] [DAYS]\nrefinery_month sealed play [MONTH] [DAYS]\n\n{}\n\n{}",
+            "refinery_month play [MONTH] [DAYS]\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
+             refinery_month sealed enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\n{}\n\n{}\n\n{}",
             help(),
-            sealed_help()
+            sealed_help(),
+            entrant::help()
         ));
     }
     if let (true, Some("check")) = (sealed, args.first().map(String::as_str)) {
@@ -188,6 +195,37 @@ fn main() -> Result<(), String> {
                     hour.as_deref().map_err(|why| &**why),
                 ))?;
             }
+        }
+        Some("enter") => {
+            let dashes = args.iter().position(|word| word == "--");
+            let dashes = dashes.ok_or("the program to play stands behind --")?;
+            let words = &args[1..dashes];
+            let number = |place: usize| {
+                let text = words
+                    .get(place)
+                    .ok_or("enter MONTHS DAYS [SECRET] -- PROGRAM")?;
+                text.parse::<u64>()
+                    .map_err(|error| format!("{text}: {error}"))
+            };
+            let secret = match words.len() {
+                3 => number(2)?,
+                // Nobody's before the end.
+                _ => RandomState::new().build_hasher().finish(),
+            };
+            let days = number(1)?;
+            let set = Set {
+                sealed,
+                months: number(0)? as usize,
+                days: days as usize,
+                secret,
+                patience: Duration::from_secs(60 * MINUTES_A_DAY).saturating_mul(days as u32),
+            };
+            works.prepare(&MENU);
+            if sealed {
+                works.prepare(&[Setting::USUAL.heated(OPENS_AT)]);
+            }
+            enter(&works, set, &args[dashes + 1..], &mut say)?;
+            return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
         }
         Some("play") => {
             let (month, days) = (number(1, 1)?, number(2, DAYS as u64)?);

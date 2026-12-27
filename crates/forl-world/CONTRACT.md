@@ -1931,3 +1931,23 @@ one, which runs, and the book's, which every manager and player asks.
   hidden, not several. The limit is asked of every hour's diesel and not of the tank, so no bad hour can be blended away. The ceiling knows the menu's
   flows at one inlet, the one that suits the catalyst, and what the player ran. With the strongest catalyst the best of them is refused there, and a setting
   between two of the menu's could earn more than a ceiling that does not know it. Whoever runs it raises their own. `lane=synthetic gate_eligible=false`.
+
+### A set of months for a program from outside (RC-38)
+
+One month says little about a player: prices and ships make more of a difference than the player does. `refinery_month enter MONTHS DAYS [SECRET] --
+PROGRAM` plays a whole set with it, `refinery_month sealed enter` one with hidden catalysts, and `examples/refinery_month/entrant.rs` does the work.
+
+- **What is fixed first.** The design holds the rules as they are printed, the usual prices, the settled hours of the menu, FORL's own managers and what
+  will be compared. The design and a secret give the months. FORL's managers play all of them, and what they earned is committed to. All of it is in the
+  name of the battery (`BatteryManifest`, `BatteryId` of `forl-gym-contract`), and that name is printed before the program's first month.
+- **Whom it is compared with.** One rival is declared in the first line: `plans ahead`, and in a sealed set `learns the catalyst`. The other managers'
+  lines are printed as well, but whoever picks the best of six afterwards picks luck too.
+- **What the end says.** The mean difference by month in dollars, half of its 95% interval (Student's t, paired by month), the least true difference that so
+  many months show in four of five tries, and `more`, `less` or `cannot tell`. The last means that zero lies in the interval, and not that both are
+  equally good.
+- **A month that ends badly counts.** The program is a new process each month. If no more lines come from it, the refinery runs on as it was set and sells nothing
+  more, and a line says on which day that began and how the program ended. For a month it may take ten minutes for each day. Then it is stopped, and
+  the month counts in the same way. A program that stands still or talks without end can hold up nobody for longer than that.
+- **What it does not prove.** The secret is told at the end, so a second program can play the same months, and so can the first one, which has seen them.
+  Only a first try on a new secret says how good a program is. Whoever starts it chooses the secret and reads its result alone: nothing here is signed or
+  counted. The program runs as the same user on the same machine, so a dishonest one could read what it should not. `lane=synthetic gate_eligible=false`.
