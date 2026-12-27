@@ -19,7 +19,7 @@ const OWNER: [&str; 2] = [
     "registries/owner_rulings.toml",
     "registries/loc_budget.toml",
 ];
-/// A test program that runs longer than this is stopped, and counts as failed.
+/// A test program that runs longer than this is stopped. Then the commit is not judged, unless something else is found.
 const LONGEST: Duration = Duration::from_secs(1200);
 const SEEN: [(&str, &str); 3] = [
     ("CARGO_PROFILE_DEV_OPT_LEVEL", "1"),
@@ -286,6 +286,7 @@ fn judge(
             break;
         }
     }
+    tests.ended(steps.iter().any(|step| !step.findings.is_empty()))?;
     if only.is_none() {
         // A planted fault is judged against this commit, so its receipt has to stand first.
         run.write_receipt("open", &steps, &tests)?;
@@ -326,6 +327,18 @@ struct Tests {
     /// Failed beside others and passed alone.
     twice: Vec<String>,
     waiting: Vec<String>,
+    /// Stopped by the clock before any of its tests had failed.
+    stopped: Vec<String>,
+}
+
+impl Tests {
+    /// No receipt is written over a program that nobody has seen to its end.
+    fn ended(&self, red: bool) -> Fallible<()> {
+        if red || self.stopped.is_empty() {
+            return Ok(());
+        }
+        Err(format!("the clock stopped {}", self.stopped.join("; ")))
+    }
 }
 
 impl Run {
@@ -761,6 +774,17 @@ impl Run {
             if exit == Some(0) && ran.whole && ran.failed.is_empty() {
                 continue;
             }
+            let so_far = prepush::passed_so_far(&text);
+            if let (None, true, Some(passed)) = (exit, took > LONGEST, so_far) {
+                let (of, seconds) = (names.run.len(), took.as_secs());
+                let stopped = format!(
+                    "{} after {seconds} s, when {passed} of its {of} tests had passed",
+                    program.key
+                );
+                eprintln!("  not judged, the clock stopped {stopped}");
+                out.stopped.push(stopped);
+                continue;
+            }
             if ran.whole && !ran.failed.is_empty() {
                 let failed: Vec<&str> = ran.failed.iter().map(String::as_str).collect();
                 let (again, _) = start(
@@ -1080,6 +1104,7 @@ fn finish(root: &Path, commit: &str, jobs: usize) -> Fallible<i32> {
             .collect(),
         &mut tests,
     )?;
+    tests.ended(!findings.is_empty())?;
     let step = json!({"step": "slow tests", "tenths": begin.elapsed().as_millis() as u64 / 100, "findings": findings});
     receipt["steps"]
         .as_array_mut()

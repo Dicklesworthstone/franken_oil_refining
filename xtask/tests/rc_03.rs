@@ -5,8 +5,8 @@ use std::path::Path;
 use xtask::milestone::{DeclDep, WsPkg, members_from_metadata, metadata_no_deps};
 use xtask::prepush::{
     GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, is_rule, listed,
-    lists_from_json, lists_to_json, lowered, mentions, raised, ran, read_gate, ruled, scope,
-    silenced, touches_gate, vanished, verdict, weakened,
+    lists_from_json, lists_to_json, lowered, mentions, passed_so_far, raised, ran, read_gate,
+    ruled, scope, silenced, touches_gate, vanished, verdict, weakened,
 };
 
 fn root() -> &'static Path {
@@ -389,6 +389,15 @@ fn the_tally_is_read_and_not_the_last_line_alone() {
     let bad = ran(&format!("\n{text}"), &names);
     assert_eq!(bad.failed, words("a::x"));
     assert!(bad.whole);
+}
+
+#[test]
+fn a_program_that_the_clock_stopped_has_not_failed() {
+    let begun = "running 3 tests\ntest a::x ... ok\ntest a::y - should panic ... ok\n";
+    assert_eq!(passed_so_far(begun), Some(2));
+    assert_eq!(passed_so_far("running 3 tests\n"), Some(0));
+    let failed = format!("{begun}test z ... FAILED\n");
+    assert_eq!(passed_so_far(&failed), None, "what failed is a finding");
 }
 
 #[test]

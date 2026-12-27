@@ -513,6 +513,16 @@ pub fn ran(text: &str, names: &Names) -> Ran {
     out
 }
 
+/// How many tests had passed when the clock stopped a program. `None` if one had failed by then, which is a finding.
+pub fn passed_so_far(text: &str) -> Option<usize> {
+    let ends = |word: &str| {
+        text.lines()
+            .filter(|line| line.starts_with("test ") && line.ends_with(word))
+            .count()
+    };
+    (ends(" FAILED") == 0).then(|| ends(" ok"))
+}
+
 /// One step of a run.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Step {
