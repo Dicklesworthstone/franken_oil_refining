@@ -1,0 +1,12 @@
+# command: python3 -B scripts/verify/test_check_month.py -v
+# revision: 6e60649cd24f8389d20fc02ddbc81753ab98b44d; host: x86_64-unknown-linux-gnu; Python 3.13.7
+test_every_lie_is_found (__main__.CheckMonth.test_every_lie_is_found) ... ok
+test_no_list_of_worths_proves_a_bound_that_a_player_passes (__main__.CheckMonth.test_no_list_of_worths_proves_a_bound_that_a_player_passes) ... ok
+test_only_whole_numbers_are_read (__main__.CheckMonth.test_only_whole_numbers_are_read) ... ok
+test_ships_too_close_together_are_refused (__main__.CheckMonth.test_ships_too_close_together_are_refused) ... ok
+test_the_bound_is_met_when_there_is_only_one_thing_to_do (__main__.CheckMonth.test_the_bound_is_met_when_there_is_only_one_thing_to_do) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.426s
+
+OK

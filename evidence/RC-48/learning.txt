@@ -1,0 +1,27 @@
+all 20 months, dollars a month, 95% interval
+  learns the catalyst - plans ahead: 4,942,304 ± 4,102,443
+  learns the catalyst - feels its way: -2,864 ± 15,984
+  is told the catalyst - learns the catalyst: 174,295 ± 144,637
+  is told the catalyst - plans ahead: 5,116,600 ± 4,245,629
+weak catalysts: 5 months, activities 0.7533, 0.7896
+  usual                 -16.3% of the ceilings,  -35,992 dollars of catalyst a month beyond the usual
+  plans ahead            -1.4% of the ceilings,        0 dollars of catalyst a month beyond the usual
+  feels its way          85.4% of the ceilings,  252,279 dollars of catalyst a month beyond the usual
+  learns the catalyst    85.5% of the ceilings,  272,135 dollars of catalyst a month beyond the usual
+  is told the catalyst   88.6% of the ceilings,  280,718 dollars of catalyst a month beyond the usual
+  cheats and knows all   99.9% of the ceilings,  280,718 dollars of catalyst a month beyond the usual
+  learns the catalyst - plans ahead: from 17,134,062 to 23,314,466, mean 19,630,609
+  learns the catalyst - feels its way: from -72,160 to 57,020, mean -20,453
+  is told the catalyst - learns the catalyst: from 603,151 to 781,943, mean 692,578
+  is told the catalyst - plans ahead: from 17,806,493 to 24,077,657, mean 20,323,187
+all other catalysts: 15 months, activities 1.0, 1.1873, 1.3304, 1.3382, 1.3513, 1.3884, 1.456
+  usual                  48.3% of the ceilings,  -35,992 dollars of catalyst a month beyond the usual
+  plans ahead            86.1% of the ceilings,        0 dollars of catalyst a month beyond the usual
+  feels its way          86.3% of the ceilings,  -26,875 dollars of catalyst a month beyond the usual
+  learns the catalyst    86.3% of the ceilings,  -27,994 dollars of catalyst a month beyond the usual
+  is told the catalyst   86.3% of the ceilings,  -28,946 dollars of catalyst a month beyond the usual
+  cheats and knows all   99.3% of the ceilings,  -28,938 dollars of catalyst a month beyond the usual
+  learns the catalyst - plans ahead: from 0 to 68,888, mean 46,203
+  learns the catalyst - feels its way: from 0 to 6,368, mean 2,999
+  is told the catalyst - learns the catalyst: from 0 to 2,436, mean 1,535
+  is told the catalyst - plans ahead: from 0 to 71,324, mean 47,737
