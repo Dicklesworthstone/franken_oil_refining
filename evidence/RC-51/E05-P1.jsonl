@@ -1,0 +1,15 @@
+{"day":0,"passes_mw":7.672,"clean_mw":7.538,"sides_apart":0.086,"loss_usd_a_day":-54,"average_usd_a_day":14125,"right_for_usd":-15596,"say":"wait","put_off_usd":0}
+{"day":22,"passes_mw":9.608,"clean_mw":9.523,"sides_apart":0.069,"loss_usd_a_day":-35,"average_usd_a_day":2571,"right_for_usd":-15062,"say":"wait","put_off_usd":0}
+{"day":47,"passes_mw":8.301,"clean_mw":8.973,"sides_apart":0.081,"loss_usd_a_day":274,"average_usd_a_day":1319,"right_for_usd":957,"say":"wait","put_off_usd":0}
+{"day":72,"passes_mw":7.217,"clean_mw":8.249,"sides_apart":0.133,"loss_usd_a_day":420,"average_usd_a_day":979,"right_for_usd":12205,"say":"wait","put_off_usd":0}
+{"day":97,"passes_mw":6.543,"clean_mw":7.602,"sides_apart":0.011,"loss_usd_a_day":431,"average_usd_a_day":842,"right_for_usd":13340,"say":"wait","put_off_usd":0}
+{"day":122,"passes_mw":7.221,"clean_mw":8.431,"sides_apart":0.178,"loss_usd_a_day":492,"average_usd_a_day":761,"right_for_usd":21157,"say":"wait","put_off_usd":0}
+{"day":147,"passes_mw":7.409,"clean_mw":8.995,"sides_apart":0.137,"loss_usd_a_day":645,"average_usd_a_day":717,"right_for_usd":44347,"say":"wait","put_off_usd":0}
+{"day":172,"passes_mw":7.502,"clean_mw":9.580,"sides_apart":0.065,"loss_usd_a_day":845,"average_usd_a_day":707,"right_for_usd":79688,"say":"wash","put_off_usd":0}
+{"day":197,"passes_mw":6.832,"clean_mw":9.010,"sides_apart":0.153,"loss_usd_a_day":885,"average_usd_a_day":724,"right_for_usd":87940,"say":"wash","put_off_usd":3445}
+{"day":222,"passes_mw":7.238,"clean_mw":9.919,"sides_apart":0.096,"loss_usd_a_day":1090,"average_usd_a_day":742,"right_for_usd":134349,"say":"wash","put_off_usd":7911}
+{"day":247,"passes_mw":6.538,"clean_mw":9.238,"sides_apart":0.000,"loss_usd_a_day":1098,"average_usd_a_day":776,"right_for_usd":136304,"say":"wash","put_off_usd":17488}
+{"day":272,"passes_mw":4.926,"clean_mw":7.266,"sides_apart":0.069,"loss_usd_a_day":951,"average_usd_a_day":805,"right_for_usd":95827,"say":"wash","put_off_usd":27259}
+{"day":297,"passes_mw":6.254,"clean_mw":8.991,"sides_apart":0.039,"loss_usd_a_day":1113,"average_usd_a_day":817,"right_for_usd":144491,"say":"wash","put_off_usd":33376}
+{"wash_on":172,"wash_on_usd_a_day":707,"best_known_afterwards":172,"best_usd_a_day":707,"records_end":322,"end_usd_a_day":840}
+lane=synthetic gate_eligible=false

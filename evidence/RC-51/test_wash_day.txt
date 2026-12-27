@@ -1,0 +1,16 @@
+# command: cargo test -p forl-world --test wash_day
+# revision: 28c61c46544b05f1b9b2f50c0603b29372aa3618; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+    Finished `test` profile [optimized] target(s) in 0.95s
+     Running tests/wash_day.rs ($CARGO_TARGET_DIR/debug/build/forl-world/fb583b454ed807c6/out/wash_day-fb583b454ed807c6)
+
+running 7 tests
+test a_file_says_the_same_as_the_campaign_it_was_written_from ... ok
+test a_day_is_right_for_the_wash_that_it_names ... ok
+test what_was_said_of_a_day_hangs_on_nothing_that_came_later ... ok
+test a_reading_that_cannot_be_is_refused_by_its_day ... ok
+test three_real_campaigns_are_judged_as_a_second_program_judges_them ... ok
+test a_known_deposit_is_found_again_and_the_rule_stops_on_the_best_day ... ok
+test the_rule_is_never_far_from_the_best_day ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+

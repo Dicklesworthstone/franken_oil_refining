@@ -1,0 +1,12 @@
+the clean exchanger is asked at the first day's inlets: exit 101, 7 tests, red: a_reading_that_cannot_be_is_refused_by_its_day, three_real_campaigns_are_judged_as_a_second_program_judges_them, the_rule_is_never_far_from_the_best_day, a_known_deposit_is_found_again_and_the_rule_stops_on_the_best_day
+the rule waits until the loss is twice the average: exit 101, 7 tests, red: the_rule_is_never_far_from_the_best_day, three_real_campaigns_are_judged_as_a_second_program_judges_them, a_day_is_right_for_the_wash_that_it_names, a_known_deposit_is_found_again_and_the_rule_stops_on_the_best_day
+the mean difference is the plain mean: exit 101, 7 tests, red: three_real_campaigns_are_judged_as_a_second_program_judges_them, a_known_deposit_is_found_again_and_the_rule_stops_on_the_best_day, the_rule_is_never_far_from_the_best_day
+the days without the exchanger are no days: exit 101, 7 tests, red: three_real_campaigns_are_judged_as_a_second_program_judges_them, a_known_deposit_is_found_again_and_the_rule_stops_on_the_best_day, the_rule_is_never_far_from_the_best_day
+a reading counts for one day: exit 101, 7 tests, red: the_rule_is_never_far_from_the_best_day, three_real_campaigns_are_judged_as_a_second_program_judges_them
+the furnace's yield is on the wrong side: exit 101, 7 tests, red: three_real_campaigns_are_judged_as_a_second_program_judges_them, a_known_deposit_is_found_again_and_the_rule_stops_on_the_best_day, the_rule_is_never_far_from_the_best_day
+only the hot side's meters count: exit 101, 7 tests, red: what_was_said_of_a_day_hangs_on_nothing_that_came_later, the_rule_is_never_far_from_the_best_day, three_real_campaigns_are_judged_as_a_second_program_judges_them, a_reading_that_cannot_be_is_refused_by_its_day
+the price for which a day is right forgets the days out: exit 101, 7 tests, red: three_real_campaigns_are_judged_as_a_second_program_judges_them, a_day_is_right_for_the_wash_that_it_names
+sides may lie as far apart as they like: exit 101, 7 tests, red: a_reading_that_cannot_be_is_refused_by_its_day
+a day may come twice: exit 101, 7 tests, red: a_reading_that_cannot_be_is_refused_by_its_day
+a file's gravities change places: exit 101, 7 tests, red: a_file_says_the_same_as_the_campaign_it_was_written_from
+plant51 done, 0 missed []

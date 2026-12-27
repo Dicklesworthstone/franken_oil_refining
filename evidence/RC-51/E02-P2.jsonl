@@ -1,0 +1,13 @@
+{"day":0,"passes_mw":6.426,"clean_mw":6.389,"sides_apart":0.113,"loss_usd_a_day":-15,"average_usd_a_day":13658,"right_for_usd":-13064,"say":"wait","put_off_usd":0}
+{"day":23,"passes_mw":5.730,"clean_mw":6.346,"sides_apart":0.004,"loss_usd_a_day":250,"average_usd_a_day":2426,"right_for_usd":-5626,"say":"wait","put_off_usd":0}
+{"day":48,"passes_mw":5.269,"clean_mw":5.826,"sides_apart":0.018,"loss_usd_a_day":226,"average_usd_a_day":1400,"right_for_usd":-6897,"say":"wait","put_off_usd":0}
+{"day":73,"passes_mw":5.109,"clean_mw":5.789,"sides_apart":0.073,"loss_usd_a_day":276,"average_usd_a_day":1024,"right_for_usd":-2991,"say":"wait","put_off_usd":0}
+{"day":98,"passes_mw":4.979,"clean_mw":5.854,"sides_apart":0.195,"loss_usd_a_day":356,"average_usd_a_day":842,"right_for_usd":5190,"say":"wait","put_off_usd":0}
+{"day":123,"passes_mw":7.339,"clean_mw":7.669,"sides_apart":0.234,"loss_usd_a_day":134,"average_usd_a_day":747,"right_for_usd":-23157,"say":"wait","put_off_usd":0}
+{"day":148,"passes_mw":5.719,"clean_mw":7.408,"sides_apart":0.078,"loss_usd_a_day":687,"average_usd_a_day":647,"right_for_usd":61333,"say":"wash","put_off_usd":0}
+{"day":173,"passes_mw":6.196,"clean_mw":8.005,"sides_apart":0.082,"loss_usd_a_day":736,"average_usd_a_day":653,"right_for_usd":70036,"say":"wash","put_off_usd":986}
+{"day":198,"passes_mw":5.117,"clean_mw":7.389,"sides_apart":0.048,"loss_usd_a_day":924,"average_usd_a_day":663,"right_for_usd":108224,"say":"wash","put_off_usd":3194}
+{"day":223,"passes_mw":4.739,"clean_mw":7.410,"sides_apart":0.014,"loss_usd_a_day":1086,"average_usd_a_day":692,"right_for_usd":145254,"say":"wash","put_off_usd":10105}
+{"day":248,"passes_mw":4.120,"clean_mw":6.318,"sides_apart":0.250,"loss_usd_a_day":894,"average_usd_a_day":731,"right_for_usd":96613,"say":"wash","put_off_usd":21076}
+{"wash_on":148,"wash_on_usd_a_day":647,"best_known_afterwards":148,"best_usd_a_day":647,"records_end":273,"end_usd_a_day":745}
+lane=synthetic gate_eligible=false
