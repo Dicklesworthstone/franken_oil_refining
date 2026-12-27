@@ -202,6 +202,8 @@ static WEAR: LazyLock<(f64, f64)> = LazyLock::new(|| {
 pub struct Outside {
     /// Of each morning and each stock, cents for a ton. The last morning is the one after the month.
     pub prices: Vec<[i64; STOCKS.len()]>,
+    /// What the walk itself expected of each morning's prices the evening before. No player is told.
+    pub foreseen: Vec<[i64; STOCKS.len()]>,
     /// By how many hours each ship is late.
     pub late: Vec<i64>,
 }
@@ -223,25 +225,38 @@ pub const SHIPS: [usize; 2] = [3, 5];
 /// A ship comes up to so many hours late.
 pub const LATE_HOURS: u32 = 48;
 
+/// The longest step of a morning in thousandths of the usual price: of all prices together, and of each by itself.
+pub const STEPS: [u64; 2] = [15, 25];
+
 impl Outside {
     /// Prices walk from day to day, each by itself and all together with the crude's, and drift back to their middle.
     pub fn new(seed: u64, days: usize) -> Self {
         let mut dice = Dice(seed);
         let mut own = [0_i64; STOCKS.len()];
         let mut all = 0_i64;
-        let mut walk =
-            |at: &mut i64, step: i64| *at = *at * 15 / 16 + dice.below(2 * step as u64 + 1) - step;
-        let prices = (0..=days).map(|_| {
-            walk(&mut all, 15);
-            own.iter_mut().for_each(|at| walk(at, 25));
+        let mut step = |at: &mut i64, most: u64| *at += dice.below(2 * most + 1) - most as i64;
+        // Every usual price ends in 0, so no cent is lost here.
+        let price = |all: i64, own: &[i64; STOCKS.len()]| -> [i64; STOCKS.len()] {
             std::array::from_fn(|stock| STOCKS[stock].dollars * (1000 + all + own[stock]) / 10)
+        };
+        let mornings = (0..=days).map(|_| {
+            all = all * 15 / 16;
+            own.iter_mut().for_each(|at| *at = *at * 15 / 16);
+            let foreseen = price(all, &own);
+            step(&mut all, STEPS[0]);
+            own.iter_mut().for_each(|at| step(at, STEPS[1]));
+            (price(all, &own), foreseen)
         });
-        let prices = prices.collect();
+        let (prices, foreseen) = mornings.unzip();
         let ships = (SHIPS[0]..days).step_by(SHIPS[1]);
         let late = ships
             .map(|_| dice.below(u64::from(LATE_HOURS) + 1))
             .collect();
-        Self { prices, late }
+        Self {
+            prices,
+            foreseen,
+            late,
+        }
     }
 }
 

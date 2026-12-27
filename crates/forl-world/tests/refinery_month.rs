@@ -13,11 +13,12 @@ use month::entrant::{Beside, Set, enter, student};
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
+use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::outside::{help, play_outside};
 use month::plant::{
     self, Action, CRUDE, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS, SHIP_HOURS, STOCKS,
-    makes_fg,
+    jetty_fg, makes_fg,
 };
 use month::site::{self, own_gas};
 use month::truth::{CATALYSTS, Hidden};
@@ -56,6 +57,7 @@ fn quiet(days: usize) -> Outside {
     let prices = STOCKS.each_ref().map(|stock| stock.dollars * 100);
     Outside {
         prices: vec![prices; days + 1],
+        foreseen: vec![prices; days + 1],
         late: Vec::new(),
     }
 }
@@ -1013,6 +1015,106 @@ fn a_difference_comes_with_what_could_have_been_told() {
     assert_eq!(Beside::of(&[-1.0, 2.0]).unwrap().says(), "cannot tell");
     assert_eq!(Beside::of(&[-1.0, -1.1]).unwrap().says(), "less");
     assert_eq!(Beside::of(&[5.0]), None);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// Luck
+// ---------------------------------------------------------------------------------------------------------------------------
+
+const GASOLINE: usize = 2;
+
+#[test]
+fn what_is_kept_overnight_brings_what_was_expected_and_luck() {
+    let works = &*WORKS;
+    // Gasoline is ten dollars dearer from the second morning on. Nobody expected that, but from then on nobody expects anything else.
+    let mut outside = quiet(3);
+    for prices in &mut outside.prices[1..=3] {
+        prices[GASOLINE] += 1_000;
+    }
+    for foreseen in &mut outside.foreseen[2..=3] {
+        foreseen[GASOLINE] += 1_000;
+    }
+    let hour = makes_fg(works, &works.usual(), GASOLINE) as i128;
+    let ten_dollars = |hours: i128| hours * hour * 1_000 / FG_PER_TON;
+    let near = |cents: i128, by_hand: i128| assert!((cents - by_hand).abs() <= 1, "{cents}");
+    // Two days' make stood there at first, and a day's came to it. What is left at the end counts at the usual price.
+    let idle = play_as(works, works, &outside, Manager::Idle).unwrap();
+    near(idle.kept.luck, ten_dollars(48 + 24));
+    near(idle.kept.held, -ten_dollars(48 + 72));
+    // Whoever sells it all every morning has only the day's make at stake.
+    let usual = play_as(works, works, &outside, Manager::Usual).unwrap();
+    near(usual.kept.luck, ten_dollars(24));
+    near(usual.kept.held, -ten_dollars(24));
+}
+
+/// The generator knows what it expects: over many months it is wrong as often upwards as downwards, and as far as its dice say.
+#[test]
+fn the_expected_price_is_right_on_the_mean() {
+    for stock in STOCKS {
+        assert_eq!(stock.dollars % 10, 0, "{} loses cents", stock.name);
+    }
+    let (mut sum, mut squares, mut count) = (0.0, 0.0, 0.0);
+    for month in 0..400 {
+        let outside = Outside::new(month, 30);
+        for (prices, foreseen) in outside.prices.iter().zip(&outside.foreseen) {
+            for (stock, sort) in STOCKS.iter().enumerate() {
+                // In thousandths of the usual price.
+                let off = (prices[stock] - foreseen[stock]) as f64 * 10.0 / sort.dollars as f64;
+                assert!(off.abs() <= 40.0);
+                (sum, squares, count) = (sum + off, squares + off * off, count + 1.0);
+            }
+        }
+    }
+    // Even throws from -15 to 15 and from -25 to 25 have the variances 80 and 216 2/3.
+    let (mean, variance) = (sum / count, squares / count);
+    assert!(mean.abs() < 0.4, "{mean}");
+    assert!(
+        (variance / (80.0 + 650.0 / 3.0) - 1.0).abs() < 0.03,
+        "{variance}"
+    );
+}
+
+/// The sums were foretold by a second program in Python, which shares no code with this one.
+#[test]
+fn whoever_sees_prices_ahead_is_found_out_in_four_months() {
+    let works = &*WORKS;
+    let [mut honest, mut knowing] = [Luck::default(); 2];
+    for month in 1..=4 {
+        let outside = Outside::new(month, 30);
+        let usual = play_as(works, works, &outside, Manager::Usual).unwrap();
+        let waits = play_as(works, works, &outside, Manager::Waits).unwrap();
+        // Keeps what will be dearer on one of the next three mornings, as long as more than two days find room. Tanks are read in whole kilograms.
+        let mut sees = |seen: &Morning| {
+            let sell = (1..STOCKS.len()).filter_map(|stock| {
+                let ahead = &outside.prices[seen.day + 1..(seen.day + 4).min(30)];
+                let dearer = ahead
+                    .iter()
+                    .any(|day| i128::from(day[stock]) > seen.prices[stock]);
+                let hour = makes_fg(works, &works.usual(), stock) as i128;
+                let room = i128::from(ROOM_HOURS) * hour - seen.tanks[stock] * FG_PER_TON / 1_000;
+                let jetty = jetty_fg(works, stock) as i128 / FG_PER_TON;
+                let full = room <= 48 * hour + FG_PER_TON / 1_000;
+                (!dearer || full).then(|| Action::Sell {
+                    stock: stock as u8,
+                    tons: (seen.tanks[stock] / 1_000 + 1).min(jetty) as u32,
+                })
+            });
+            sell.collect()
+        };
+        let sees = play(works, &outside, &mut sees).unwrap();
+        assert_eq!(sees.refused, Vec::<String>::new());
+        honest.add(&waits, &usual, &outside);
+        knowing.add(&sees, &usual, &outside);
+    }
+    for (luck, more, by_chance) in [(honest, 2_221e3, 3_960e3), (knowing, 7_124e3, 4_924e3)] {
+        assert!((luck.more / more - 1.0).abs() < 0.01, "{luck:?}");
+        assert!(
+            (luck.by_chance() / by_chance - 1.0).abs() < 0.01,
+            "{luck:?}"
+        );
+    }
+    assert_eq!(honest.says(), "may be chance");
+    assert_eq!(knowing.says(), "knew prices ahead");
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------

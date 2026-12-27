@@ -3345,6 +3345,13 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   character is found.
 - `refinery_month play MONTH DAYS alone` leaves out the other managers and the ceiling.
 
+## 72) What was luck (RC-41)
+
+- **Luck has a column.** Each month's line now says how much of the money came from prices that moved while products stood in the tanks: what the maker of the prices expected of it, and the rest, which
+  nobody could know.
+- **Whoever uses prices ahead freely is named.** `refinery_month enter` compares everybody's luck with what chance can give, and that bar holds for a player that watches its own luck too. FORL's
+  own cheating manager plays every set, so each one shows whether the alarm works. A player that hides what it knows can stay below it: the contract says how much that is worth.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

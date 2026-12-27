@@ -57,7 +57,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:a8f1c9896e75ab343c67830c2eb2d64cbdbba2ac6eabcee9a5a85306c2d7ba19 -->
+<!-- status:begin blake3:fd496819e2d39f842dd497b5de083454d0f80ca4f4f20772b83d61b3c28c376e -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -99,7 +99,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | slice landed: a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile | 0 of 4 | 0 of 2 |
 | NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown | 0 of 3 | 0 of 2 |
 | NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 0 of 4 | 0 of 3 |
-| NS-05 | A speculating agent earns nothing from luck | M1 | gated | 0 of 2 | 0 of 1 |
+| NS-05 | A speculating agent earns nothing from luck | M1 | slice landed: the refinery's month says how much of each result was luck, by the law of its own prices, and names a player that had more than chance gives; no position limits and no board | 0 of 3 | 0 of 1 |
 | NS-06 | A reliability engineer defers work knowing the hidden wear it risks | M4 | gated | 0 of 4 | 0 of 4; 1 without a predicate |
 | NS-07 | A turnaround manager plans scope, timing and execution as one plan | M4 | gated | 0 of 3 | 0 of 4; 1 without a predicate |
 | NS-08 | A public-data analyst gets an archive, an atlas and a ledger of scored forecasts | WK0 | gated | 0 of 5 | 0 of 5 |
@@ -143,7 +143,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 16 with a slice landed, 35 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 17 with a slice landed, 34 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->

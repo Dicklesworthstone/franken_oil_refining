@@ -162,10 +162,11 @@ so_far = "any program can play a declared set of months at the refinery from cru
 [[goal]]
 id = "NS-05"
 statement = "A speculating agent earns nothing from luck"
-beads = ["BD-164", "BD-169"]
+beads = ["RC-41", "BD-164", "BD-169"]
 gates = ["G-GYM-03"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "the refinery's month says how much of each result was luck, by the law of its own prices, and names a player that had more than chance gives; no position limits and no board"
 
 [[goal]]
 id = "NS-06"

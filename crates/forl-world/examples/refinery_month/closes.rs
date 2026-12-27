@@ -59,6 +59,8 @@ pub fn expected(book: &Works, outside: &Outside) -> Outside {
     let days = outside.prices.len() - 1;
     let prices = Planner::new(book, &MENU, days).foresees(outside.prices[0]);
     Outside {
+        // Nothing surprises whoever plans.
+        foreseen: prices.clone(),
         prices,
         late: vec![i64::from(LATE_HOURS) / 2; outside.late.len()],
     }

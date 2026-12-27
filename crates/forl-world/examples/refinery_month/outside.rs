@@ -52,7 +52,9 @@ Prices walk around the usual ones, in dollars a ton: {}.
 MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
 and {managers} more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
 price and ship ahead. In these lines wear_usd is that catalyst, and most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
-the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings while it ran. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
+the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings while it ran.
+Two parts of earned_usd come from products that stood in the tanks overnight: held_usd is what the maker of the prices expected that to bring, and
+luck_usd is the rest, which nobody could know. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
 unplanned counts the mornings on which a planner had no plan; and world is a fingerprint of all that the refinery did. The last line only says that all of it is synthetic.",
         usual.join(", ")
     )

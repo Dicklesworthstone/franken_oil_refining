@@ -7,6 +7,7 @@
 
 use super::ahead::{Ceiling, suited};
 use super::hours::{OPENS_AT, Setting, Works};
+use super::luck::Luck;
 use super::managers::{MENU, Manager, Played, play_as};
 use super::outside::{self, Player, next_line, play_with, quoted, sealed_help};
 use super::plant::{DAY_NS, Outside, STOCKS};
@@ -468,7 +469,7 @@ pub fn enter(
         set.days,
         quoted(rival.name())
     ))?;
-    let mut earned = Vec::new();
+    let mut yours = Vec::new();
     for (k, (month, (ceiling, _))) in months.iter().zip(&before).enumerate() {
         let (played, gone) = plays(command, set.patience, book, month)?;
         say(&result(k as u64 + 1, "you", &played, Some(ceiling))?)?;
@@ -479,7 +480,7 @@ pub fn enter(
                 quoted(&why)
             ))?;
         }
-        earned.push(played.earned());
+        yours.push(played);
     }
     // Told only now, but fixed by the battery's name since the beginning.
     for (k, (ceiling, rivals)) in before.iter().enumerate() {
@@ -495,8 +496,8 @@ pub fn enter(
     for (place, manager) in set.managers().into_iter().enumerate() {
         let less: Vec<_> = before
             .iter()
-            .zip(&earned)
-            .map(|((_, rivals), earned)| (earned - rivals[place].earned()) as f64 / 100.0)
+            .zip(&yours)
+            .map(|((_, rivals), yours)| (yours.earned() - rivals[place].earned()) as f64 / 100.0)
             .collect();
         let beside = Beside::of(&less).ok_or("two months at least")?;
         say(&format!(
@@ -508,6 +509,19 @@ pub fn enter(
             beside.could_tell,
             beside.says()
         ))?;
+    }
+    // Everybody's luck beside the usual manager, who sells all it has every morning.
+    let usual = set.managers().iter().position(|one| *one == Manager::Usual);
+    let usual = usual.ok_or("the usual manager plays every set")?;
+    let mut luck = vec![Luck::default(); 1 + set.managers().len()];
+    for ((month, (_, rivals)), yours) in months.iter().zip(&before).zip(&yours) {
+        for (luck, played) in luck.iter_mut().zip([yours].into_iter().chain(rivals)) {
+            luck.add(played, &rivals[usual], &month.outside);
+        }
+    }
+    let names = ["you"].into_iter().chain(set.managers().map(Manager::name));
+    for (name, luck) in names.zip(&luck) {
+        say(&luck.told(name))?;
     }
     let numbers: Vec<_> = seeds.iter().map(|seed| format!("\"{seed}\"")).collect();
     say(&format!(
@@ -529,8 +543,9 @@ month the program may take {MINUTES_A_DAY} minutes for each of its days. Then it
 
 At the end come the months of FORL's own managers, and a line for each manager says how many dollars a month more the program earned (more_usd), half of the 95% interval around that
 (give_or_take_usd), and the least true difference that so many months show in four of five tries (could_tell_usd). \"cannot tell\" is no draw: it says
-that zero lies in the interval. Only the declared rival's line was chosen before the program played. The last line has the secret and the numbers
-of the months. With that secret behind DAYS the same battery is made again, so that another program can play the same months.",
+that zero lies in the interval. Only the declared rival's line was chosen before the program played. Then a line for each player says how much more
+luck_usd it had a month than the usual manager, and the most that chance gives (by_chance_usd). Of a thousand players who know nothing ahead
+one at most passes that, whatever they do. The last line has the secret and the numbers of the months. With that secret behind DAYS the same battery is made again, so that another program can play the same months.",
         Manager::Plans.name(),
         Manager::Learns.name()
     )

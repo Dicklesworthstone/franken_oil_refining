@@ -5,6 +5,7 @@
 
 use super::ahead::{Heat, Planner};
 use super::hours::{Setting, Works};
+use super::luck::{Kept, kept};
 use super::plant::{
     self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, ROOM_HOURS, Ran, Runner, STOCKS,
     Sold, asked, jetty_fg, makes_fg, manager, wear_cents,
@@ -250,6 +251,8 @@ pub struct Played {
     pub changes: usize,
     /// The least power that the refinery had left over in any hour that it ran, W.
     pub least_left_w: f64,
+    /// What of the money came from keeping products overnight.
+    pub kept: Kept,
     /// Atoms without a home at the end, nmol of the worst element.
     pub missing: i128,
     /// Joules without a home: over the whole month, and in every single interval, added without their signs.
@@ -262,6 +265,8 @@ pub struct Played {
     pub unplanned: usize,
     /// The books: what the tanks held at first, fg, and every run, sale and ship.
     pub opened: [u128; STOCKS.len()],
+    /// What they held on each morning before anything was sold, and last what the month left in them, fg.
+    pub stood: Vec<[u128; STOCKS.len()]>,
     pub ran: Vec<Ran>,
     pub sold: Vec<Sold>,
     pub landed: Vec<Landed>,
@@ -288,6 +293,12 @@ pub fn missing_j(state: &OperationalState<'_>) -> i128 {
     (came - went - energy.closing_holdup_j).abs() + energy.cumulative_abs_residual_j
 }
 
+/// What each tank holds now, fg.
+fn holds(runner: &Runner<'_>) -> Result<[u128; STOCKS.len()], String> {
+    let state = runner.world().ok_or("no open month")?.state();
+    Ok(std::array::from_fn(|stock| plant::mass_fg(state, stock)))
+}
+
 /// A month that somebody plays.
 pub struct Game<'a> {
     works: &'a Works,
@@ -295,6 +306,8 @@ pub struct Game<'a> {
     pub runner: Runner<'a>,
     /// What each tank held on the first morning, fg.
     first: [u128; STOCKS.len()],
+    /// And on every morning so far.
+    stood: Vec<[u128; STOCKS.len()]>,
     refused: Vec<String>,
     /// What the port itself did not take this morning, such as one move too many.
     unfit: Vec<String>,
@@ -304,13 +317,13 @@ impl<'a> Game<'a> {
     pub fn new(works: &'a Works, outside: Outside) -> Result<Self, String> {
         let mut runner = plant::runner(works, outside.clone());
         runner.open(&plant::season(), BranchId(0)).map_err(say)?;
-        let state = runner.world().ok_or("no open month")?.state();
-        let first = std::array::from_fn(|stock| plant::mass_fg(state, stock));
+        let first = holds(&runner)?;
         Ok(Self {
             works,
             outside,
             runner,
             first,
+            stood: Vec::new(),
             refused: Vec::new(),
             unfit: Vec::new(),
         })
@@ -326,6 +339,7 @@ impl<'a> Game<'a> {
         acts: &mut dyn FnMut(&Morning) -> Vec<Action>,
     ) -> Result<bool, String> {
         self.runner.advance_to_next_wake(&BUDGET).map_err(say)?;
+        let tanks = holds(&self.runner)?;
         let mut ports = self.runner.ports().map_err(say)?;
         let Some(port) = ports.first_mut() else {
             return Ok(false);
@@ -336,6 +350,9 @@ impl<'a> Game<'a> {
         if seen.day >= self.days() {
             return Ok(false);
         }
+        // The runner may have been set back to an earlier morning.
+        self.stood.truncate(seen.day);
+        self.stood.push(tanks);
         let at = port.message().wake.at();
         let mut moves: Vec<_> = acts(&seen)
             .into_iter()
@@ -381,16 +398,21 @@ impl<'a> Game<'a> {
                 ship_fg * i128::from(landed.1) * i128::from(outside.prices[day(landed.0)][CRUDE])
             })
             .sum();
+        let left = holds(&self.runner)?;
         let grew = (0..STOCKS.len()).map(|stock| {
-            (plant::mass_fg(state, stock) as i128 - first[stock] as i128)
-                * i128::from(STOCKS[stock].dollars * 100)
+            (left[stock] as i128 - first[stock] as i128) * i128::from(STOCKS[stock].dollars * 100)
         });
         let all: Vec<_> = plant.ran.values().copied().collect();
         let ran: Vec<_> = all.iter().filter(|ran| ran.hours > 0).collect();
-        let left = ran
+        let power = ran
             .iter()
             .filter_map(|ran| works.at(ran.setting).ok())
             .map(|hour| hour.left_w);
+        let mut stood = self.stood.clone();
+        stood.push(left);
+        if stood.len() != outside.prices.len() {
+            return Err(format!("{} mornings were seen", stood.len() - 1));
+        }
         Ok(Played {
             sales: sales / FG_PER_TON,
             crude: crude / FG_PER_TON,
@@ -404,13 +426,15 @@ impl<'a> Game<'a> {
                 .windows(2)
                 .filter(|pair| pair[0].setting != pair[1].setting)
                 .count(),
-            least_left_w: left.fold(f64::INFINITY, f64::min),
+            least_left_w: power.fold(f64::INFINITY, f64::min),
             missing: plant::missing(plant, control, state),
             missing_j: missing_j(state),
             world: state.digest(),
             refused: self.refused.clone(),
             unplanned: 0,
             opened: *first,
+            kept: kept(&stood, outside),
+            stood,
             sold: control.sold.values().copied().collect(),
             landed: plant.landed.values().copied().collect(),
             ran: all,

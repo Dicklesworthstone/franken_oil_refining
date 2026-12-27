@@ -1959,6 +1959,27 @@ PROGRAM` plays a whole set with it, `refinery_month sealed enter` one with hidde
   Only a first try on a new secret says how good a program is. Whoever starts it chooses the secret and reads its result alone: nothing here is signed or
   counted. The program runs as the same user on the same machine, so a dishonest one could read what it should not. `lane=synthetic gate_eligible=false`.
 
+### What was luck (RC-41)
+
+Every month's line splits off two parts of `earned_usd`, and `enter` says whose luck was more than chance gives. `examples/refinery_month/luck.rs` does the work,
+after formulas 37.4a and 37.4b of the plan.
+
+- **The split.** What a product in a tank gains or loses from one morning to the next is what the maker of the prices expected (`held_usd`) and the rest
+  (`luck_usd`). The maker knows its own expectation to the cent, because each step of its walk is as likely up as down. After the last sales a product counts
+  at its usual price, and since that is in the rules it is no luck. The sum is over every tank but the crude's, on every morning, before anything is sold.
+- **Both stay in the score.** Nobody's result is corrected for its luck. Whoever holds much has a wide interval, and that is the price of it.
+- **Who knew too much.** Without knowledge of prices to come the luck of any player has the mean zero, whatever it keeps. Its spread follows from the tanks
+  and from the dice, so it does not have to be guessed from a few months. `enter` compares each player with the usual manager and calls it `knew prices ahead`
+  when its luck passes `by_chance_usd`. Of a thousand players who know nothing ahead one at most gets there, also if it watches its own luck and
+  stops when that stands highest (`Luck::by_chance` has the proof). The first draft's bar of 3.09 standard deviations did not hold for that player: a second program saw it named
+  in 44 of 10,000 single months. With this bar it was 1.
+- **How sharp that is.** In the second program a player who sees three days ahead and uses it freely was named in 26 of 1,000 single months, 236 of 250 sets of four
+  and 50 of 50 sets of twenty. The manager that cheats is in each set, so each set shows whether the alarm works.
+- **What it does not find.** Whoever sees ahead and hides it stays below the bar. One that looked ahead only while its luck was below seven tenths of the bar had
+  505,000 dollars of luck a month in sets of twenty, a third of what free use brings, and was named in 1 of 300. A player that knows when ships come, or how active a
+  hidden catalyst is, has no more luck by this count. A rule for selling that waits for a good price earns without luck: its gain stands in `held_usd` and in what it sold.
+  `lane=synthetic gate_eligible=false`.
+
 ### The month is closed: plan against actual, by cause (RC-39)
 
 `refinery_month closes [MONTHS] [DAYS] [FIRST]` says for each month what the planner had expected to earn when it began, what it earned, and why the two are

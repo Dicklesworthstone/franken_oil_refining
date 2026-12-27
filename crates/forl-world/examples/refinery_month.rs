@@ -31,6 +31,8 @@ pub mod closes;
 pub mod entrant;
 #[path = "refinery_month/hours.rs"]
 pub mod hours;
+#[path = "refinery_month/luck.rs"]
+pub mod luck;
 #[path = "refinery_month/managers.rs"]
 pub mod managers;
 #[path = "refinery_month/outside.rs"]
@@ -80,6 +82,8 @@ fn result(
         format!("\"crude_usd\":{}", dollars(played.crude)),
         format!("\"stocks_usd\":{}", dollars(played.stocks)),
         format!("\"wear_usd\":{}", dollars(played.wear)),
+        format!("\"held_usd\":{}", dollars(played.kept.held)),
+        format!("\"luck_usd\":{}", dollars(played.kept.luck)),
         format!("\"hours\":{}", played.hours),
         format!("\"changes\":{}", played.changes),
         format!("\"least_power_left_mw\":{:.3}", played.least_left_w / 1e6),

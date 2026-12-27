@@ -135,7 +135,7 @@ None can be performed today. "Parts" lists what exists towards it.
 | NS-02 Close the month: plan against actual, by cause | PARTIAL | `refinery_month closes` splits what a month at the refinery earned from what its planner had expected, by cause (RC-39). No meters, no reconciliation | BD-181 (41), BD-307 (42), BD-177 (41) |
 | NS-03 Giveaway seen, release stays human | PARTIAL | Delayed samples, coverage that is spent, exact blend limits | BD-178 (44), BD-340 (45), BD-341 (41) |
 | NS-04 Test an LLM agent on a declared battery | PARTIAL | `refinery_month enter` plays a declared set of months with any program and gives the difference to a declared rival with its error (RC-38). Nothing is signed or held back by a server | BD-168 (43), BD-343 (41), BD-215 (42) |
-| NS-05 A lucky speculator does not win | NOT_STARTED | None | BD-164 (38), BD-169 (44) |
+| NS-05 A lucky speculator does not win | PARTIAL | Each month of the refinery says how much of its money was luck, and `refinery_month enter` names whoever had more than chance gives (RC-41). No position limits, no board | BD-164 (38), BD-169 (44) |
 | NS-06 Judge a maintenance deferral | NOT_STARTED | None | BD-260.4 (81), BD-262 (83) |
 | NS-07 Turnaround scope, timing, execution | NOT_STARTED | None | BD-347 (85), BD-315 (82) |
 | NS-08 Public data: archive, atlas, cards, forecasts | PARTIAL | Half the archive, one forecast round | BD-013 (4), BD-050 (16), BD-072 (19), BD-192 (53) |
@@ -781,6 +781,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | The twin (2026-12-22, at the owner's request) | Added G21 and RC-33 with eleven parts, and a twelfth on the same day for the tested units in one network. The first check of named models against their publications found two wrong out of four. The plan had assumed that a card with an author's name carried that author's formula, and no earlier bead tested it. |
 | The refinery behind the gym (2026-12-25) | Added RC-34. RC-09's runner and RC-33's refinery were both finished, and no bead joined them before BD-149.2. Then RC-35: RC-32's exact planner runs it, and each month gets a proved ceiling |
 | The month for everybody (2026-12-26) | Added RC-40. Only somebody with a Rust toolchain could play the refinery's month. The same program now starts from kept hours, so the website can run it in a visitor's browser |
+| Luck beside skill (2026-12-26) | Added RC-41. The plan defines what of a result is luck (37.4a and b), and nothing computed it. The refinery's month knows its own prices' law, so there the split is exact |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do
