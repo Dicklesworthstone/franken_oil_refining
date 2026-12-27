@@ -769,6 +769,7 @@ dependencies = [
  "forl-assay",
  "forl-balance",
  "forl-clock",
+ "forl-emissions",
  "forl-flowsheet",
  "forl-gym-contract",
  "forl-ledger",

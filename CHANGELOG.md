@@ -3376,6 +3376,15 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   cheats 99.0%, not 97.7%.
 - It takes the refinery's hourly tons as given, and nothing is signed yet.
 
+## 75) What a month sends up its chimneys (RC-45)
+
+- **A month at the refinery now says what it gives to the air.** `refinery_month air` names carbon dioxide and sulfur dioxide for each of its fourteen chimneys. In the usual hour that is about
+  112 t of carbon dioxide, a third of it from the cracker's regenerator, and 313 kg of sulfur dioxide, nearly all of it from there. No factor for a ton of fuel is in it: the flue gases were
+  streams of molecules all along, and `forl-emissions`, finished and hardly used, adds them up.
+- An hour or a chimney that nobody told is refused or found by a test, and every atom of carbon that came in is either in the air or in something else that left. The hydrogen for sale and the
+  acid gas take 3.5 t of carbon dioxide a month along, which is not in the sum.
+- There is no sulfur plant, no flare, no leak and no nitrogen oxide in it, and no plant has checked the total.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

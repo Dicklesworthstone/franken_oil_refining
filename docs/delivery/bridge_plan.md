@@ -189,7 +189,7 @@ No bet has been decided. Two have early readings.
 | 7 Commercial and trading | NOT_STARTED | Invoices as plan inputs only | BD-133 (15), BD-138 (17), BD-217 (18) |
 | 8 Reliability | NOT_STARTED | None | BD-142 (26), BD-260.4 (81) |
 | 9 HSE | NOT_STARTED | Authority types only | BD-146 (24), BD-306 (37) |
-| 10 Energy and emissions | PARTIAL | Fuel, steam, cooling, CO₂ and SO₂ from plant state | BD-121 (24), BD-304 (36) |
+| 10 Energy and emissions | PARTIAL | Fuel, steam, cooling, CO₂ and SO₂ from plant state, and for each chimney of a played month (RC-45) | BD-121 (24), BD-304 (36) |
 | 11 People | NOT_STARTED | Reviewer budget draft | BD-018 (1), BD-267.4 (82) |
 | 12 Finance | NOT_STARTED | None | BD-125 (26), BD-243.4 (68) |
 | 13 Regulation | NOT_STARTED | Source catalogue | BD-139 (15), BD-145 (28) |

@@ -13,6 +13,8 @@
 //! With `books` after the three numbers it also prints the trades and runs behind each line.
 //! `refinery_month books [MONTHS] [DAYS] [FIRST] [entries]` (or `sealed books`) journals every ship, run and sale of a planned month once, in cents and
 //! femtograms, and closes the books beside what the month says: `refinery_month/ledger.rs`. With `entries` it prints each one with its legs.
+//! `refinery_month air [MONTHS] [DAYS] [FIRST]` (or `sealed air`) says how much carbon dioxide and sulfur dioxide each chimney gave off in a planned month:
+//! `refinery_month/air.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
 //! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
@@ -28,6 +30,8 @@ pub mod site;
 
 #[path = "refinery_month/ahead.rs"]
 pub mod ahead;
+#[path = "refinery_month/air.rs"]
+pub mod air;
 #[path = "refinery_month/closes.rs"]
 pub mod closes;
 #[path = "refinery_month/entrant.rs"]
@@ -281,6 +285,25 @@ pub fn run(
                     for line in ledger::entries(month, &books) {
                         say(&line)?;
                     }
+                }
+            }
+        }
+        Some("air") => {
+            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let manager = if sealed {
+                Manager::Learns
+            } else {
+                Manager::Plans
+            };
+            for month in first..first + months {
+                let real = sealed.then(|| Hidden::new(month).works(&works));
+                let runs = real.as_ref().unwrap_or(&works);
+                let outside = Outside::new(month, days as usize);
+                let played = play_as(&works, runs, &outside, manager)?;
+                let up = air::month(runs, &played, days as usize)?;
+                for line in air::told(month, manager.name(), runs, &played, &up)? {
+                    say(&line)?;
                 }
             }
         }

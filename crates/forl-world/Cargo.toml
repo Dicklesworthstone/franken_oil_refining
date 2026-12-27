@@ -19,6 +19,8 @@ forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
 # `refinery_month` includes `crude_refinery` of forl-flowsheet, whose oils come from an assay.
 forl-assay.workspace = true
+# The chimneys of `refinery_month`.
+forl-emissions.workspace = true
 # The books of `refinery_month`.
 forl-ledger.workspace = true
 # The boiling points of the drums in `plant_dispatch`.

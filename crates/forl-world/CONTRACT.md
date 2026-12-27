@@ -2014,6 +2014,21 @@ FORL and no solver, and every number in it is a whole one.
 - **What it does not prove:** that these were the prices, ships and tanks of the month with this number, that an hour at a real refinery makes what the line says, or that a setting that is not on the line would not do better. It takes the hourly tons as given. No
   signature says who made the line.
 
+### What goes up the chimneys (RC-45)
+
+`refinery_month air [MONTHS] [DAYS] [FIRST]` says for a planned month how much carbon dioxide and sulfur dioxide each of the refinery's fourteen chimneys gave off: the cracker's
+regenerator, the furnace of the hydrogen plant, the boilers and eleven heaters. `examples/refinery_month/air.rs` hands their gases to `forl-emissions`, which was only used by examples of
+`forl-flowsheet` before.
+
+- **No factor for a ton of fuel is in it.** Each settled hour has these gases as streams of molecules, and the month adds up the hours that it ran. Every atom of carbon that came in went up a
+  chimney or is in something else that left (`a_month_tells_every_chimney_and_every_hour`).
+- **No hour can be forgotten.** `forl-emissions` takes a month only if its intervals follow each other without a gap, and those in which the refinery stood count as nothing.
+- **No fire can be forgotten either.** Free oxygen and sulfur dioxide leave in no other stream than these fourteen (`what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone`).
+  Carbon dioxide leaves in two more: the hydrogen for sale and the acid gas. In a month that is about 3.5 t, less than one part in ten thousand, and it is not in the sum.
+- **What it leaves out:** the tail gas of a sulfur plant, which this refinery does not have, so its hydrogen sulfide leaves as such and is not counted; flares, leaks and tanks; nitrogen
+  oxides; the power that comes from outside; and whatever is burned by those who buy the products. No plant has checked the total. It is a sum of physics at level 1, not a report under any
+  rule for emissions.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

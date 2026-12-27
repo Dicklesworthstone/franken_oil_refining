@@ -4,11 +4,13 @@
 #[path = "../examples/refinery_month.rs"]
 mod month;
 
+use forl_emissions::{ComponentKind, MaterialAmount, Pollutant};
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use forl_ledger::{Account, Balance};
 use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, suited};
+use month::air;
 use month::closes::{self, apart, cents, expected};
 use month::entrant::{Beside, Set, enter, student};
 use month::hours::{
@@ -1265,6 +1267,83 @@ fn a_sale_that_nobody_booked_is_missing_from_its_tank() {
     let holds = books.journal.balance(&Account::Stock(plant::tank(stock)));
     let left = played.stood.last().unwrap()[stock] as i128;
     assert_eq!(holds.mass_fg - left, forgotten.mass_fg as i128);
+}
+
+#[test]
+fn what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone() {
+    let works = &*WORKS;
+    let of = |formula: &[(u8, u16)]| {
+        let slots = works.layout().slots().iter();
+        let mut found = slots.filter(|(_, kind)| {
+            matches!(kind, ComponentKind::DefinedSpecies { atoms, .. } if atoms[..] == *formula)
+        });
+        let found = (found.next().unwrap().0, found.next());
+        assert!(found.1.is_none());
+        found.0
+    };
+    let chimneys = air::chimneys();
+    assert_eq!(chimneys.len(), 14);
+    let gases = [&[(8, 2)][..], &[(8, 2), (16, 1)], &[(6, 1), (8, 2)]];
+    let gases = gases.map(of);
+    let colder = Setting::USUAL.heated(OPENS_AT);
+    for setting in [Setting::USUAL, LESS_DIESEL, colder] {
+        let hour = works.at(setting).unwrap();
+        let (mut up, mut beside) = (0, Vec::new());
+        for (name, stream) in &hour.leaves {
+            let [oxygen, sulfur, carbon] =
+                gases.map(|gas| match stream.inventory.rows().get(&gas) {
+                    Some(MaterialAmount::Species { umol, .. }) => *umol,
+                    _ => 0,
+                });
+            if chimneys.iter().any(|chimney| chimney.0 == *name) {
+                up += carbon;
+                continue;
+            }
+            // Free oxygen comes with the air that is blown in, and sulfur dioxide is made by a fire. Whatever has one of them is a flue gas.
+            assert_eq!((oxygen, sulfur), (0, 0), "{name}");
+            if carbon > 0 {
+                beside.push((*name, carbon));
+            }
+        }
+        // Some carbon dioxide was in the hydrogen plant's gas or was made in the reformer and leaves with what is sold.
+        beside.sort_unstable();
+        let names: Vec<_> = beside.iter().map(|one| one.0).collect();
+        assert_eq!(names, ["acid gas", "hydrogen"]);
+        let sold = beside.iter().map(|one| one.1).sum::<i64>();
+        assert!(sold * 10_000 < up, "{sold} of {up}");
+    }
+}
+
+#[test]
+fn a_month_tells_every_chimney_and_every_hour() {
+    let works = &*WORKS;
+    let outside = Outside::new(5, 6);
+    let mut played = play(works, &outside, &mut busy).unwrap();
+    let up = air::month(works, &played, 6).unwrap();
+    assert_eq!(up.sources().len(), air::chimneys().len());
+    // Every atom of carbon that came in went up or is in something else that left.
+    let others = |hour: &month::hours::Hour| {
+        let chimneys = air::chimneys();
+        let leaves = hour.leaves.iter();
+        let others = leaves.filter(|(name, _)| chimneys.iter().all(|chimney| chimney.0 != *name));
+        air::carbon(works, &hour.comes) - air::carbon(works, others)
+    };
+    let gone = played.ran.iter().map(|ran| {
+        let hour = works.at(ran.setting).unwrap();
+        others(&hour) * i128::from(ran.hours)
+    });
+    assert_eq!(up.total().elements().atoms_nmol[6], gone.sum::<i128>());
+    // All of it but a millionth is carbon dioxide.
+    let co2 = up.total().pollutant(Pollutant::Co2).unwrap().amount_nmol();
+    let all = up.total().elements().atoms_nmol[6];
+    assert!(co2 <= all && all - co2 < all / 1_000_000, "{co2} of {all}");
+    let lines = air::told(5, "busy", works, &played, &up).unwrap();
+    assert_eq!(lines.len(), up.sources().len() + 1);
+    assert!(lines[0].contains("refinery/CRACKER-1"), "{}", lines[0]);
+    // An interval that nobody told is no interval without a fire.
+    let forgotten = played.ran.remove(3);
+    let why = air::month(works, &played, 6).unwrap_err();
+    assert!(why.starts_with("Gap"), "{why} {forgotten:?}");
 }
 
 /// The most that anybody could have earned, as `scripts/verify/check_month.py` finds it: every hour, sale and ton in a tank taken at its best against the
