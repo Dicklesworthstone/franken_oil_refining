@@ -3,7 +3,7 @@
  * README's example programs with real command-line arguments. Both are FORL's own Rust, compiled to WebAssembly.
  */
 import type { Call, Reply } from "../figure";
-import { answered, asked, HOURS } from "../month";
+import { answered, asked, HOURS, past } from "../month";
 import type { Done, Job } from "./worker";
 
 declare const WORKER_URL: string;
@@ -64,8 +64,8 @@ export const call: Call = (op, request = {}) => {
   const stdin = JSON.stringify({ op, ...request });
   let reply = cache.get(stdin);
   if (!reply) {
-    const month = op === "month" ? (request as Parameters<typeof asked>[0]) : undefined;
-    const done = month ? post({ ...MONTH(), ...asked(month) }, month.all ? 1 : 0) : post({ url: WASM["forl-web"]!, stdin });
+    const month = op === "month" ? asked(request as Parameters<typeof asked>[0]) : op === "history" ? past() : undefined;
+    const done = month ? post({ ...MONTH(), ...month }, request.all ? 1 : 0) : post({ url: WASM["forl-web"]!, stdin });
     reply = done.then((d) => {
       if (d.failed) throw Error(d.failed);
       spent += d.ms;

@@ -49,6 +49,8 @@ export const readings: Record<string, (v: number) => string> = {
   cents: (v) => `${cents(v)} per kg`,
   joule: (v) => `${group(v)} J`,
   dollar: (v) => `$${v}`,
+  dollars: (v) => `$${group(v)}`,
+  gigajoule: (v) => `$${(v / 100).toFixed(2)}/GJ`,
   tenths: (v) => `${(v / 10).toFixed(1)} mol`,
   edge: (v) => `$${(v / 100).toFixed(2)} a barrel`,
   celsius: (v) => `${v}\u00b0C`,
@@ -65,6 +67,8 @@ export const readings: Record<string, (v: number) => string> = {
   drums: (v) => `${v / 192} cuts`,
   recipe: (v) => `${v * 2.5}% sour`,
   overusual: (v) => (v ? `${Math.abs(v)}% ${v > 0 ? "above" : "below"} the usual` : "the usual or better"),
+  dayof: (v) => `day ${v}`,
+  year: String,
   days: (v) => (v ? `${v} ${v === 1 ? "day" : "days"}` : "sell every day"),
 };
 

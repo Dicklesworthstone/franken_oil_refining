@@ -3,12 +3,13 @@
  * the same check in Python and says at length why it proves anything.
  *
  * Every number is a whole one: femtograms, cents for a ton, hours. Money is counted in femtograms times cents for a ton, and 10²¹ of those are a cent.
+ * What the tanks hold at the end counts the last morning's prices, and what they held at first is taken off at the same prices.
  */
 import type { Reply } from "./figure";
 
 const TON = 10n ** 21n;
 
-interface Tank { name: string; room_fg: bigint; opens_fg: bigint; usual: bigint }
+interface Tank { name: string; room_fg: bigint; opens_fg: bigint }
 interface Setting { setting: string; wear_cents_h: bigint; makes_fg_h: bigint[] }
 export interface Line {
   proof: bigint;
@@ -109,7 +110,7 @@ export function replay(m: Line) {
   }
   if (lands.size) wrong.push(`ships that nobody saw: ${[...lands.keys()]}`);
   if (free !== end) wrong.push(`the hours are told until ${free}, and the month has ${end}`);
-  const grew = sum(m.tanks.map((tank, i) => (held[i]! - tank.opens_fg) * tank.usual));
+  const grew = sum(m.tanks.map((tank, i) => (held[i]! - tank.opens_fg) * m.prices.at(-1)![i]!));
   return { wrong, earned: sales - paid + grew - wear * TON, told: sales / TON - paid / TON + grew / TON - wear, moves: moves.length };
 }
 
@@ -128,8 +129,8 @@ export function bound(m: Line) {
   }
   // What the refinery can have stood at most, as crude that it did not take.
   const room = [...m.tanks.map((tank) => tank.room_fg), BigInt(24 * days) * crude];
-  const ends = [...m.tanks.map((tank) => tank.usual), 0n];
-  let total = sum(m.tanks.map((tank, i) => tank.opens_fg * (m.worths[0]![i]! - tank.usual)));
+  const ends = [...m.prices.at(-1)!, 0n];
+  let total = sum(m.tanks.map((tank, i) => tank.opens_fg * (m.worths[0]![i]! - ends[i]!)));
   m.prices.forEach((prices, day) => {
     const [morning, evening, later] = [m.worths[2 * day]!, m.worths[2 * day + 1]!, m.worths[2 * day + 2] ?? ends];
     // A morning earns at most the jetty's load times what the price is above the worth.

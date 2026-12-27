@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import kept from "../data/month.json";
 import { proofs } from "./engine";
 import fig, { type Game } from "./figures/month";
-import { answer, judge, type Line, parse } from "./second";
+import { answer, judge, type Line, parse, replay } from "./second";
 import { keep } from "./store";
 
 const game = kept as unknown as Game;
@@ -67,6 +67,13 @@ describe("a month checked without FORL", () => {
       "a sale of less than nothing": (m) => {
         m.sold.push([0n, 1n, -TON]);
         again(m);
+      },
+      "tanks that count more than the last morning's prices": (m) => {
+        const last = m.prices.at(-1)!;
+        m.prices[29] = last.map((cents) => cents + 100n);
+        const { told } = replay(m);
+        m.prices[29] = last;
+        m.earned_cents = told;
       },
       "a setting that does not exist": (m) => (m.ran[0]![2] = 99n),
       "a lower ceiling than the worths prove": (m) => (m.most_cents = judge(m).most_cents - 1n),

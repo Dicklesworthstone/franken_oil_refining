@@ -8,6 +8,8 @@ export const asked = ({ month, words, all }: { month: number; words: string; all
   args: ["--hours", `/data/${HOURS}`, "play", String(month), String(DAYS), ...(all ? [] : ["alone"])],
   stdin: words,
 });
+/** What the settled hours would have earned at each month's real prices. */
+export const past = () => ({ args: ["--hours", `/data/${HOURS}`, "history"], stdin: "" });
 export function answered(o: { code: number; stdout: string; stderr: string }) {
   if (o.code !== 0) return { ok: false, error: o.stderr.trim().split("\n").at(-1) };
   return { ok: true, lines: told(o.stdout) };

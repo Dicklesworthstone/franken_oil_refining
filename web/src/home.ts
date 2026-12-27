@@ -4,6 +4,7 @@ import * as data from "./data";
 import { domains } from "./domains";
 import { program } from "./engine";
 import type { Figure } from "./figure";
+import agent from "./figures/agent";
 import agents, { request as crewRequest } from "./figures/crew";
 import assay, { parse } from "./figures/assay";
 import authority, { levels } from "./figures/authority";
@@ -30,6 +31,8 @@ import { commands, panel as terminal } from "./figures/terminal";
 import wall, { groups } from "./figures/wall";
 import powered, { taken } from "./figures/power";
 import warm, { given } from "./figures/warm";
+import wash, { costs } from "./figures/wash";
+import past from "./figures/past";
 import whole from "./figures/whole";
 import { cents, group, nice, percent, share, usd } from "./format";
 import { chapters, repo } from "./layout";
@@ -39,6 +42,7 @@ import { hourbar } from "./hourbar";
 import { icon, panel, title, type Panel } from "./parts";
 import { plantStills, still } from "./stills";
 import { everything, keep } from "./store";
+import seat from "../data/agent.json";
 import moved from "../data/power.json";
 import played from "../data/month.json";
 import warmed from "../data/warm.json";
@@ -129,6 +133,7 @@ export async function home() {
   keep("warm", warmed);
   keep("power", moved);
   keep("game", played);
+  keep("agent", seat);
   keep("crew", { head: calm.head, plant: calm.plant });
 
   /* ---------- Figures ---------- */
@@ -168,6 +173,7 @@ export async function home() {
   const haverly = await pool.load(pool.start, data.ask);
   if (!haverly.proved) throw Error("The pooling example has no proof");
   const thinned = await blend.load(blend.start, data.ask);
+  const fouled = await wash.load(wash.start, data.ask);
   const fuels = await data.ask("barrel", barrel.start);
   const gallons = fuels.products.slice(1, 4).reduce((n: number, p: any) => n + (p.microbarrels * 42) / 1e6, 0);
   const sour = crudes.filter((c) => c.kind === "sour");
@@ -231,6 +237,7 @@ export async function home() {
     { name: "Blend right up to the limit", hue: hue("crude"), to: "blend", today: "Thickness doesn’t average, so blenders pour in extra diesel to be safe.", ours: "FORL finds the least that passes, to a tenth of a percent, and checks the sulfur as a ratio of whole numbers.", value: `${(need / 10).toFixed(1)}%`, says: "diesel is enough to thin this residue to 380 cSt" },
     { name: "Decide on a rush lab test", hue: hue("decide"), to: "assay", today: "The rush fee gets argued about by feel.", ours: "FORL plans every way the result could come out, for every day it could land.", value: `$${sooner}`, says: "is the most a day’s head start is worth in this example" },
     { name: "Keep the coke drums moving", hue: hue("limits"), to: "coke", today: "The crane runs late, the pit fills, and a drum has nowhere to go.", ours: "Run the week ahead of time. If the pit would overflow, you get the hour it happens, with nothing spilled.", value: `${HOURS} hours`, says: "of drums, cuts and crane calls, before the shift starts" },
+    { name: "Wash an exchanger on the right day", hue: hue("plant"), to: "wash", today: "The crust grows out of sight, and the wash waits for the next gap in the calendar.", ours: "Four thermometers and two flow meters are enough. FORL says each morning what the crust costs, and whether a wash pays yet.", value: `$${group(Math.round(((costs(fouled, fouled.last) - costs(fouled, fouled.wash_on!)) * 365) / 1000) * 1000)}`, says: `a year on one exchanger, if it’s washed on day ${fouled.wash_on} and not on day ${fouled.last}` },
     { name: "Explain a rejected plan", hue: hue("limits"), to: "refusal", today: "The solver says “infeasible” and somebody spends the morning finding out why.", ours: "You get the number of the rule it broke, the limit behind it and a way to fix it.", value: String(data.refusals.length), says: "numbered reasons, each with a remedy" },
     { name: "Close the sulfur balance", hue: hue("plant"), to: "sulfur", today: "It never quite closes, and the gap gets written off as meter error.", ours: "Every nanomole is in the oil, the water, the gas, the stack or the sulfur pit.", value: group(usual.gap), says: `nanomoles missing, of ${group(usual.charged)}` },
     { name: "Put an agent on shift", hue: hue("agents"), to: "session", today: "Agents get tested on questions with answers in the back of the book.", ours: "Here the gauges run late, other seats want the same tank, and the limits hold however well the agent argues.", value: `${steps.length} moves`, says: "in one morning, each a real request to the engine" },
@@ -238,7 +245,7 @@ export async function home() {
   ];
   keep("jobs", work);
   const built = await drawn(jobs);
-  const tasks = `<section class="covers tasks" id="jobs"><div class="wrap"><header class="why-head"><h2>${title("Ten jobs / *it’s built for.*")}</h2><p class="lede">Pick the one that ate your last Tuesday. Each number beside it came out of the engine, and each job has a working version further down this page.</p></header><div class="fig" data-fig="jobs"><div class="fig-out">${built.body}</div></div></div></section>`;
+  const tasks = `<section class="covers tasks" id="jobs"><div class="wrap"><header class="why-head"><h2>${title("Eleven jobs / *it’s built for.*")}</h2><p class="lede">Pick the one that ate your last Tuesday. Each number beside it came out of the engine, and each job has a working version further down this page.</p></header><div class="fig" data-fig="jobs"><div class="fig-out">${built.body}</div></div></div></section>`;
 
   /* ---------- 1. Crude ---------- */
   const most = Math.max(...crudes.map((c) => c.sulfur));
@@ -289,8 +296,12 @@ export async function home() {
         await show("season", season, { label: "The best plan’s daily margin, month by month since 1994", hint: "Drag through the years, or solve them all yourself.", tag: "runs", source: "EIA surveys, 1994 to 2022", note: "Margin before fixed costs, at the unit sizes in the planner above. Five months lack a price and are left out." }),
       ) +
       section(
+        { id: "past", kicker: "Forty years of prices", heading: "Oil crashed, spiked and crashed again. *How would you have done?*", lede: "Take FORL’s whole refinery back to 1983 and run it for as long as you like. These are the prices that American refiners really paid for crude and got for their fuel, month by month, through the crash of 1986, the peak of 2008 and the lockdowns of 2020.", code: "crates/forl-world/examples/refinery_month/history.rs" },
+        await show("past", past, { label: "What a barrel left over the price of its crude, year by year", hint: "Pick the year you take over and the year you leave.", tag: "runs", source: "EIA surveys, 1983 to 2022", note: "Before wages, energy and freight.", how: "A build host worked out what an hour of the refinery makes under each of eight settings of the crude tower. The program sells those tons at each month’s prices from EIA’s surveys of refiners, which ended in March 2022, and pays what imported crude of the same weight cost on landing. Tons become barrels by the table in the Environmental Protection Agency’s greenhouse gas rule. Coke has no price in the surveys and brings nothing. Five months lack a price and are left out. FORL’s pick is the best of the eight settings at each month’s own prices, and one setting, the widest cut of kerosene, wins nearly every month." }),
+      ) +
+      section(
         { id: "month", kicker: "A month in charge", heading: "Thirty days, eight tanks, *one jetty.*", lede: "Ships bring crude when they please. Seven products fill their tanks and prices move every morning. Pick how the crude tower runs and what to sell on which day. When a tank is full, the whole refinery stands still.", code: "crates/forl-world/examples/refinery_month.rs" },
-        await show("month", month, { label: "A month at the refinery, day by day", hint: "Click a day to sell or keep. FORL’s planner saw each morning’s prices only. You see all thirty days.", tag: "runs", note: "Ships, tanks and prices are invented for the game.", how: "A build host worked out what one hour of the refinery makes under each setting of the crude tower, unit by unit, from Leona crude’s published assay. The program checks each of those hours by its digest and plays the month with them, counting atoms and joules in whole numbers. Earnings are sales, less the crude, plus what the tanks gained at usual prices. FORL’s planner solves the rest of the month again every morning. The best simple rule is the best of four that never look ahead, such as selling only at the usual price or better. The ceiling is an exact linear program that knows every price ahead, and a separate checker confirms it from the prices of its limits. Luck is what the prices did to full tanks overnight beyond what the maker of those prices expected. Over many months it brings nothing to anybody who cannot see ahead. You can." }),
+        await show("month", month, { label: "A month at the refinery, day by day", hint: "Click a day to sell or keep. FORL’s planner saw each morning’s prices only. You see all thirty days.", tag: "runs", note: "Ships, tanks and prices are invented for the game.", how: "A build host worked out what one hour of the refinery makes under each setting of the crude tower, unit by unit, from Leona crude’s published assay. The program checks each of those hours by its digest and plays the month with them, counting atoms and joules in whole numbers. Earnings are sales, less the crude, plus what the tanks gained, at the last morning’s prices. FORL’s planner solves the rest of the month again every morning. The best simple rule is the best of four that never look ahead, such as selling only at the usual price or better. The ceiling is an exact linear program that knows every price ahead, and a separate checker confirms it from the prices of its limits. Luck is what the prices did to full tanks overnight beyond what the maker of those prices expected. Over many months it brings nothing to anybody who cannot see ahead. You can." }),
       ) +
       section(
         { id: "pool", kicker: "Pooling", heading: "The puzzle that *fools a search.*", lede: "Two stocks have to share one tank. In 1978 Haverly showed that a planner who improves one step at a time can stop on a false peak and never know. FORL finds the true one and builds a ceiling over every other recipe.", code: "crates/forl-opt/src/pooling.rs" },
@@ -338,6 +349,10 @@ export async function home() {
       section(
         { id: "warm", kicker: "Before the heater", heading: "The oil going out *warms the oil coming in.*", lede: `Crude comes in at ${about(warmed.exchangers[0]!.warms[0]!)} °C and enters its tower at ${about(warmed.fire.warms[1]!)}. In ${warmed.exchangers.length} exchangers it first takes the heat of the oils that the towers send out. That leaves the heater ${megawatts(warmed.fire.gives)} MW to give, where cold crude would take ${megawatts(warmed.fire.gives + given(warmed as Warm))}.`, code: "crates/forl-flowsheet/src/train.rs" },
         await show("warm", warm, { label: "The crude's temperature on its way to the heater", hint: "Pick an exchanger, or let the heater do it all.", tag: "recorded", note: "The same hour as the picture above.", how: "In every exchanger the hot oil and the crude flow against each other. One number says how readily heat passes in all of them, and it was set on a refinery at Suez. The order in which they stand is FORL’s own. The oils and their temperatures come from FORL’s models of the two towers, so this is worked out and not measured. Between two points the lines are drawn straight." }),
+      ) +
+      section(
+        { id: "wash", kicker: "When to clean", heading: "Wash it today, *or give it another month?*", lede: "Crude leaves a crust on hot metal, and the furnace burns more fuel to make up for it. A wash costs money and takes the exchanger out for five days. These are a real refinery’s thermometers. Pick your day, then see what FORL would have said that morning.", code: "crates/forl-world/examples/wash_day.rs" },
+        await show("wash", wash, { label: "What a crusted heat exchanger costs, and the day to wash it", hint: "Drag your day, or make fuel dearer.", tag: "runs", source: "Diaz-Bejarano and others, 2017", how: "The first reading after a wash shows how well the clean exchanger passes heat. FORL works out what it would pass clean at each later day’s flows and temperatures, and what is missing has to be burned. It washes on the first day whose crust costs more than the run has cost a day so far, counting the wash and the days without the exchanger. So it needs nothing but the readings up to that morning. The usual price of a wash, $55,300, is the mean of 17 washes in another study by the same group. The price of gas and the five days are ours. A furnace is taken to turn 85% of its gas into heat." }),
       ) +
       section(
         { id: "power", kicker: "The refinery’s own power", heading: "Its fires raise the steam *that moves its gas and its oil.*", lede: `One turbine takes the steam that is left over and gives ${spread((h) => h.turbine)}\u00a0MW, hour by hour. Eight machines press air, hydrogen and cracked gas through the plant, and ${(moved as Power).pumps.length} pumps lift its liquids. Together they take about ${megawatts((moved as Power).hours.reduce((sum, hour) => sum + taken(hour), 0) / moved.hours.length)}\u00a0MW of that.`, code: "crates/forl-flowsheet/src/gas_machines.rs" },
@@ -405,6 +420,10 @@ export async function home() {
       { id: "session", kicker: "Ride along", heading: "One agent, *one busy morning.*", lede: "Step through a shift. Each move is a plain JSON request to the engine in this page, with the answer it gave back.", link: [`${repo}/tree/main/crates/forl-gym-contract`, "forl-gym-contract"] },
       await show("session", session, { label: "An agent’s morning at the refinery, move by move", hint: "Press Next move, or jump to any step.", tag: "runs", source: eia }),
     ) +
+      section(
+        { id: "agent", kicker: "An AI agent in charge", heading: "Thirty days, *run by an AI agent.*", lede: "We gave a language model three tools: begin a month, look into a setting, run a day. Nobody told it how to win. Look over its shoulder on any morning, at the tanks and prices it saw and the orders it gave.", code: "scripts/play/refinery_mcp.py" },
+        await show("agent", agent, { label: "A month at the refinery, run by an AI agent", hint: "Drag through the month. A dot marks a day on which the agent said something.", tag: "runs", note: "Ships, tanks and prices are invented for the game. To seat your own agent, build the example refinery_month and run <code class=\"long\">claude mcp add refinery -- python3 scripts/play/refinery_mcp.py target/release/examples/refinery_month</code>", how: "The tools are an MCP server, so any agent that speaks the Model Context Protocol can take the same seat. The words and orders are the agent’s own, copied from its run. FORL checked each order before the day began, and the agent saw a morning’s prices only when that morning came. Your browser now plays the same orders again and has to reach the same fingerprint." }),
+      ) +
       section(
         { id: "crew", kicker: "Several agents at once", heading: "Any order in, *one history out.*", lede: "Three agents answer over a network that drops calls and shuffles replies. FORL collects the round first and applies it in one fixed order, so a slow connection can’t change who gets the tank.", code: "crates/forl-world/examples/concurrent_dispatch.rs" },
         await show("crew", agents, { label: "Three agents answering in one round", hint: "Shuffle the order, drop a call, or silence someone.", tag: "runs", note: "Each woven square is drawn from the digest beside it. Same digest, same picture." }),

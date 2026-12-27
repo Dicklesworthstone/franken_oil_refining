@@ -13,6 +13,7 @@ mod crude;
 mod json;
 mod refinery;
 mod shift;
+mod wash;
 
 /// Cargo offers, and through them the crude slate and the oil-to-sulfur train.
 #[allow(dead_code, unused_imports)]
@@ -33,6 +34,9 @@ mod crew;
 #[allow(dead_code, unused_imports)]
 #[path = "../../../crates/forl-world/examples/decided_dispatch.rs"]
 mod dispatch;
+#[allow(dead_code)]
+#[path = "../../../crates/forl-world/examples/wash_day.rs"]
+mod wash_day;
 
 use bids::train;
 use forl_plan::Q;
@@ -61,6 +65,7 @@ fn main() {
         "pool" => refinery::pool(&req, &mut out),
         "coke" => shift::coke(&req, &mut out),
         "agents" => shift::agents(&req, &mut out),
+        "wash" => wash::wash(&req, &mut out),
         other => Err(format!("unknown op `{other}`")),
     });
     match result {

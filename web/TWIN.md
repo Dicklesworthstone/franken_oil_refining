@@ -239,6 +239,24 @@ it writes. The page computes no heat and no crust.
   narrow. In the heads it is estimated from the room there. The residue's is its flow over the gaps between the tubes, at a
   density of 780 kg/m³, which is our estimate.
 
+### When to wash it
+
+The exhibit "When to clean" runs `crates/forl-world/examples/wash_day.rs` in the browser, on the same paper's readings for three
+runs that began with a clean exchanger. It uses no law of how crust grows.
+
+- **What is measured:** the temperatures at which both oils arrive and leave and their flows, each a mean over 25 days. A
+  reading counts until the next one, and the last one for 25 days.
+- **What FORL works out:** the heat that the clean exchanger would pass at each day's flows and inlets, from the first reading
+  after the wash. What is missing is burned in a furnace that turns 85% of its gas into heat.
+- **The rule:** wash on the first day whose crust costs more than the run has cost a day so far. That cost holds the wash, the
+  heat of the days without the exchanger and the crust. It is right if crust only gets worse and the runs are alike.
+- **"Best day, known afterwards"** has seen all the readings. "The readings end" is the last day of the paper's record, and
+  nobody says that the exchanger was washed on it.
+- **The prices:** a wash at $55,300 is the mean of 17 washes for 0.94 million dollars in
+  [Coletti, Lozano, Diaz-Bejarano and Macchietto, 2018](https://bura.brunel.ac.uk/bitstream/2438/29840/1/FullText.pdf), table 1.
+  The price of gas and the five days out are chosen here.
+- **Left out:** hands and cranes, a stop of the unit, other exchangers that take over part of the lost heat, and danger.
+
 ### The catalytic cracker
 
 It is the riser of the "Catalytic cracker" of `docs/twin.md`, solved for four runs that Ali and Rohani measured on a working plant.
@@ -574,6 +592,28 @@ take to move the refinery's gas and what its pumps take to lift the liquids. `bu
   the six with the least power.
 - **Power left over** is a sum and no sale. Fans, lights and the generator's losses are not taken off.
 - **The two hydrotreaters' hydrogen** comes to its machines with 28 bar, which FORL assumes.
+
+### Forty years of prices
+
+The exhibit "Forty years of prices" runs `refinery_month history` in the browser. The refinery is FORL's. The prices are those that
+American refiners paid and got, from January 1983 to March 2022.
+
+- **Where the prices come from:** the monthly surveys of the US Energy Information Administration, which are in the public domain:
+  what imported crude of 20.1 to 25.0 degrees API cost on landing, and what refiners got for each fuel. The surveys of the fuels
+  ended in March 2022. `tests/fixtures/eia_refiner_prices` has them, copied twice and compared.
+- **What is reckoned:** what a settled hour's fuels bring, less what its crude costs, for a barrel of crude in the dollars of the
+  day. A ton becomes barrels by table MM-1 of the
+  [rule for greenhouse gas reports](https://www.law.cornell.edu/cfr/text/40/appendix-Table_MM-1_to_subpart_MM_of_part_98).
+- **What each stock is sold as:** LPG as propane, kerosene as jet fuel, diesel as No. 2 fuel oil, heavy oil as residual fuel oil
+  above 1% sulfur, coker naphtha at gasoline's price a barrel. The surveys know no coke, so coke brings nothing.
+- **Which settings:** the eight that the month's managers choose from. One of them, 1200/950/1000, is the best in 465 of the 466
+  months that have every price. It earns 0.24 dollars a barrel more than the usual one.
+- **Left out:** wages, freight, the gas and power that are bought, and credits for renewable fuel.
+- **Held against real companies, and lost.** Before the answer was opened, a rule was stamped: does this margin move from year to
+  year like the one that the companies of the Financial Reporting System had from 1983 to 2009? It follows them more closely than
+  the 3-2-1 crack spread does (a miss of 2.26 dollars a barrel against 3.53), but their margin strays only 1.73 dollars from its
+  mean, so a constant would have been closer. The crack spread also named the direction of the yearly change right more often, in 24
+  of 26 years against 19. The exhibit is a look at real prices through one refinery, and no history of what refiners earned.
 
 ## 6. What is simplified
 

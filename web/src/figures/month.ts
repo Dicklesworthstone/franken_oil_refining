@@ -68,9 +68,9 @@ export interface D {
   second?: Second | "failed";
 }
 
-const products = ["gasoline", "diesel", "heavy-oil", "kerosene", "lpg", "coker-naphtha", "coke"];
-const names: Record<string, string> = { crude: "Crude", gasoline: "Gasoline", diesel: "Diesel", "heavy-oil": "Heavy oil", kerosene: "Kerosene", lpg: "LPG", "coker-naphtha": "Coker naphtha", coke: "Coke" };
-const hue: Record<string, string> = { crude: "k-crude", gasoline: "p-naphtha", diesel: "p-diesel", "heavy-oil": "p-residue", kerosene: "p-kerosene", lpg: "p-gas", "coker-naphtha": "p-light", coke: "k-coke" };
+export const products = ["gasoline", "diesel", "heavy-oil", "kerosene", "lpg", "coker-naphtha", "coke"];
+export const names: Record<string, string> = { crude: "Crude", gasoline: "Gasoline", diesel: "Diesel", "heavy-oil": "Heavy oil", kerosene: "Kerosene", lpg: "LPG", "coker-naphtha": "Coker naphtha", coke: "Coke" };
+export const hue: Record<string, string> = { crude: "k-crude", gasoline: "p-naphtha", diesel: "p-diesel", "heavy-oil": "p-residue", kerosene: "p-kerosene", lpg: "p-gas", "coker-naphtha": "p-light", coke: "k-coke" };
 export const recipes: [string, string][] = [
   ["1000/1000/1000", "As usual"],
   ["1100/1000/1000", "More kerosene"],
@@ -132,12 +132,12 @@ const turned = (s: S, cell: string) => {
 const proofs = new Map<string, Checked | "proving" | "failed">();
 const played = (s: S) => [s.month, s.set, s.over, s.wait, mine(s)].join("|");
 const ofMonth = (s: S) => read<Game>("game").months.find((m) => m.month === s.month)!;
-const by = (others: Ended[], name: string) => others.find((o) => o.manager === name)!;
+export const by = (others: Ended[], name: string) => others.find((o) => o.manager === name)!;
 const signed = (usd: number) => `${usd < 0 ? "−" : "+"}${money(Math.abs(usd))}`;
 /** Those that decide each morning without looking ahead. */
 const simple = ["idle", "usual", "follows the prices", "waits for a price"];
-const bestSimple = (others: Ended[]) => Math.max(...others.filter((o) => simple.includes(o.manager)).map((o) => o.earned_usd));
-const ceiling = (others: Ended[]) => Math.max(...others.map((o) => o.most_usd!));
+export const bestSimple = (others: Ended[]) => Math.max(...others.filter((o) => simple.includes(o.manager)).map((o) => o.earned_usd));
+export const ceiling = (others: Ended[]) => Math.max(...others.map((o) => o.most_usd!));
 const set = (state: Partial<S>) => `data-set="${html(JSON.stringify(state))}"`;
 
 const fig: Figure<S, D> = {
