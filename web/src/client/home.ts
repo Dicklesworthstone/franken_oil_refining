@@ -2,7 +2,7 @@
 import { figures } from "virtual:figures";
 import type { Figure, State } from "../figure";
 import { readings } from "../format";
-import { call, stopwatch } from "./engine";
+import { call, fetchMonth, stopwatch } from "./engine";
 
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -211,6 +211,7 @@ async function mount(el: HTMLElement) {
         if (last) draw(...last);
       });
     } else bind({ el }, module.default);
+    if (el.dataset.fig === "month") fetchMonth();
     el.dataset.ready = "";
   } catch (error) {
     console.error(`Figure ${el.dataset.fig} did not start`, error);

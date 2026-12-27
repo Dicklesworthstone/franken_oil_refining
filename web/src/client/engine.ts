@@ -53,6 +53,11 @@ async function second(month: number) {
   return answer(await lines.text(), month);
 }
 
+const MONTH = () => ({ url: WASM.refinery_month!, files: { [HOURS]: HOURS_URL } });
+
+/** Fetches what the month needs before anybody presses a button. If that fails, the first press tries again and says so. */
+export const fetchMonth = () => void post({ ...MONTH(), ahead: true });
+
 const cache = new Map<string, Promise<Reply>>();
 export const call: Call = (op, request = {}) => {
   if (op === "proof") return second(request.month as number);
@@ -60,7 +65,7 @@ export const call: Call = (op, request = {}) => {
   let reply = cache.get(stdin);
   if (!reply) {
     const month = op === "month" ? (request as Parameters<typeof asked>[0]) : undefined;
-    const done = month ? post({ url: WASM.refinery_month!, files: { [HOURS]: HOURS_URL }, ...asked(month) }, month.all ? 1 : 0) : post({ url: WASM["forl-web"]!, stdin });
+    const done = month ? post({ ...MONTH(), ...asked(month) }, month.all ? 1 : 0) : post({ url: WASM["forl-web"]!, stdin });
     reply = done.then((d) => {
       if (d.failed) throw Error(d.failed);
       spent += d.ms;

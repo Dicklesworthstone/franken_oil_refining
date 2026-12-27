@@ -8,6 +8,8 @@ export interface Job {
   stdin?: string;
   /** Files the program may read, each under its name in /data, with the address it comes from. */
   files?: Record<string, string>;
+  /** Fetch and compile only, so that the first run does not wait for the network. */
+  ahead?: true;
 }
 export interface Done {
   id: number;
@@ -52,6 +54,7 @@ addEventListener("message", async ({ data }: MessageEvent<Job>) => {
   let done: Done;
   try {
     const [module, ...held] = await Promise.all([load(data.url), ...Object.entries(data.files ?? {}).map(async ([name, url]) => [name, await text(url)] as const)]);
+    if (data.ahead) return postMessage({ id: data.id, code: 0, stdout: "", stderr: "", ms: 0 } satisfies Done);
     const r = await run(module, { args: data.args, stdin: data.stdin, files: new Map(held) });
     done = { id: data.id, code: r.code, stdout: new TextDecoder().decode(r.stdout), stderr: r.stderr, ms: r.ms };
   } catch (error) {
