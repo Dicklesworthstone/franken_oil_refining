@@ -6736,3 +6736,27 @@ limit/burgas-mixtures/vtb-c-diesel	share_needed	33.6	%	derived by the authors	st
 limit/burgas-mixtures/vtb-a-slo	share_needed	60.3	%	derived by the authors	stratiev-2023-cutters	15
 limit/burgas-mixtures/vtb-b-slo	share_needed	62.5	%	derived by the authors	stratiev-2023-cutters	15
 limit/burgas-mixtures/vtb-c-slo	share_needed	64.1	%	derived by the authors	stratiev-2023-cutters	15
+boiler/oresund	volume_drum	37	m3	design	astrom-bell-1998	image 38
+boiler/oresund	volume_risers	37	m3	design	astrom-bell-1998	image 38
+boiler/oresund	volume_downcomers	11	m3	design	astrom-bell-1998	image 38
+boiler/oresund	steel	300000	kg	design	astrom-bell-1998	image 38
+boiler/oresund	steel_heat_capacity	650	J/(kg K)	design	astrom-bell-1998	image 38
+boiler/oresund	volume_drum_in_1987	40	m3	design	bell-astrom-1987	image 20
+boiler/oresund	volume_risers_in_1987	38	m3	design	bell-astrom-1987	image 20
+boiler/oresund	volume_downcomers_in_1987	11	m3	design	bell-astrom-1987	image 20
+boiler/oresund	water	40,000	kg	design	bell-astrom-1987	image 20
+boiler/oresund	steam_at_full_load	140	kg/s	design	bell-astrom-1987	image 20
+boiler/oresund	pressure_at_full_load	140	kg/cm2	design	bell-astrom-1987	image 20
+boiler/oresund	feed_water_behind_the_economiser	300	degC	design	bell-astrom-1987	image 20
+boiler/oresund-fuel-low	starting_pressure	110	kg/cm2	measured	bell-astrom-1987	image 27
+boiler/oresund-fuel-low	load	68	MW	measured	bell-astrom-1987	image 27
+boiler/oresund-feed-low	starting_pressure	110	kg/cm2	measured	bell-astrom-1987	image 27
+boiler/oresund-feed-low	load	68	MW	measured	bell-astrom-1987	image 27
+boiler/oresund-valve-low	starting_pressure	110	kg/cm2	measured	bell-astrom-1987	image 27
+boiler/oresund-valve-low	load	70	MW	measured	bell-astrom-1987	image 27
+boiler/oresund-fuel-high	starting_pressure	125	kg/cm2	measured	bell-astrom-1987	image 27
+boiler/oresund-fuel-high	load	140	MW	measured	bell-astrom-1987	image 27
+boiler/oresund-feed-high	starting_pressure	125	kg/cm2	measured	bell-astrom-1987	image 27
+boiler/oresund-feed-high	load	140	MW	measured	bell-astrom-1987	image 27
+boiler/oresund-valve-high	starting_pressure	135	kg/cm2	measured	bell-astrom-1987	image 27
+boiler/oresund-valve-high	load	135	MW	measured	bell-astrom-1987	image 27

@@ -1061,6 +1061,20 @@ for it. `run_in` then solves any hour.
     cargo test --locked -p forl-flowsheet --test oil_viscosity --test crude_state
     scripts/e2e/rc_33_viscosity.sh OUT [DAY]
 
+### Its boilers lose their fire (RC-33.86)
+
+`examples/boiler_trip.rs` tells how the pressure of the 40 bar main falls, second by second, when the fire of the boilers goes out in the usual hour, while the cracker and the hydrogen plant's furnace go on making steam and every valve stays as it is.
+
+- **The sizes are borrowed.** `borrowed(kg/s, size)` gives a boiler the water, volume and steel that a power station's has for each kilogram of steam at full load. Nobody printed them for this refinery. `SIZES`, half, one and double of it, are invented.
+- **Feed water** follows the steam, so that the weight in the boilers stays.
+- No byte of the refinery's day or year comes from it.
+
+`examples/boiler_runs.rs` runs a boiler through any record of fire, feed water and valve, and says how well both balances close. The records of the power station that judged the law may not be passed on, so the tests use 255 levels of them.
+
+    cargo run --locked --release -p forl-flowsheet --example boiler_trip
+    cargo test --locked -p forl-flowsheet --test boiler_moves
+    scripts/e2e/rc_33_drum.sh OUT [RECORDS]
+
 ### Its state over a day, for a 3D scene (RC-33.62)
 
 `examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `examples/state/rows.rs` writes the rows of both files, and

@@ -200,6 +200,7 @@ impl StoredEnergyPort for StoredInternalEnergy {
 
 pub mod vapor_pressure;
 
+pub mod boiling;
 pub mod expansion;
 
 pub mod flash;
