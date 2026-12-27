@@ -139,7 +139,7 @@ None can be performed today. "Parts" lists what exists towards it.
 | NS-06 Judge a maintenance deferral | NOT_STARTED | None | BD-260.4 (81), BD-262 (83) |
 | NS-07 Turnaround scope, timing, execution | NOT_STARTED | None | BD-347 (85), BD-315 (82) |
 | NS-08 Public data: archive, atlas, cards, forecasts | PARTIAL | Half the archive, one forecast round | BD-013 (4), BD-050 (16), BD-072 (19), BD-192 (53) |
-| NS-09 RFS cost in every netback | NOT_STARTED | None | BD-139 (15), BD-145 (28) |
+| NS-09 RFS cost in every netback | PARTIAL | `forl-rulebook` has the percentages of 2025 to 2027 with their dates, the cheapest way to meet them with its proof, and the limits of a year; a month at the refinery says what its gasoline owes (RC-46). No netback uses it yet | BD-139 (15), BD-145 (28) |
 | NS-10 Month-end books tied to operations | PARTIAL | `forl-ledger` journals every ship, run and sale of a month at the refinery once and closes it, each tank to the femtogram and the money to a few cents of what the month says (RC-42). No tickets, no title, no accounting rules | BD-125 (26), BD-245.3 (73), BD-246 (74) |
 | NS-11 Weigh a renewable-diesel conversion | NOT_STARTED | None | BD-237 (50), BD-264.4 (87), BD-269.2 (91) |
 | NS-12 A whole agent-run company | NOT_STARTED | None | BD-247 (69), BD-269.5 (94) |
@@ -192,7 +192,7 @@ No bet has been decided. Two have early readings.
 | 10 Energy and emissions | PARTIAL | Fuel, steam, cooling, CO₂ and SO₂ from plant state, and for each chimney of a played month (RC-45) | BD-121 (24), BD-304 (36) |
 | 11 People | NOT_STARTED | Reviewer budget draft | BD-018 (1), BD-267.4 (82) |
 | 12 Finance | NOT_STARTED | None | BD-125 (26), BD-243.4 (68) |
-| 13 Regulation | NOT_STARTED | Source catalogue | BD-139 (15), BD-145 (28) |
+| 13 Regulation | PARTIAL | Source catalogue, and the renewable fuel obligation as dated rules (RC-46) | BD-139 (15), BD-145 (28) |
 | 14 Capital | NOT_STARTED | None | BD-264.4 (87) |
 | 15 The company | NOT_STARTED | None | BD-247 (69), BD-269.5 (94) |
 | S1 Specialty · S2 Renewables | NOT_STARTED | None | BD-236 (53) · BD-237 (50), BD-258.2 (54) |

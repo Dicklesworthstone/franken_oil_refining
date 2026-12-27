@@ -15,6 +15,8 @@
 //! femtograms, and closes the books beside what the month says: `refinery_month/ledger.rs`. With `entries` it prints each one with its legs.
 //! `refinery_month air [MONTHS] [DAYS] [FIRST]` (or `sealed air`) says how much carbon dioxide and sulfur dioxide each chimney gave off in a planned month:
 //! `refinery_month/air.rs`.
+//! `refinery_month rins [MONTHS] [DAYS] [FIRST] [YEAR]` (or `sealed rins`) says what the gasoline of a planned month owes under the renewable fuel law of the
+//! United States for YEAR (2026), and what that costs: `refinery_month/rins.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
 //! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
@@ -50,6 +52,8 @@ pub mod outside;
 pub mod plant;
 #[path = "refinery_month/proof.rs"]
 pub mod proof;
+#[path = "refinery_month/rins.rs"]
+pub mod rins;
 #[path = "refinery_month/truth.rs"]
 pub mod truth;
 
@@ -305,6 +309,24 @@ pub fn run(
                 for line in air::told(month, manager.name(), runs, &played, &up)? {
                     say(&line)?;
                 }
+            }
+        }
+        Some("rins") => {
+            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            let law = rins::law(number(4, 2026)?)?;
+            works.prepare(&MENU);
+            let manager = if sealed {
+                Manager::Learns
+            } else {
+                Manager::Plans
+            };
+            for month in first..first + months {
+                let real = sealed.then(|| Hidden::new(month).works(&works));
+                let runs = real.as_ref().unwrap_or(&works);
+                let outside = Outside::new(month, days as usize);
+                let played = play_as(&works, runs, &outside, manager)?;
+                let owed = rins::month(runs, &played, &law)?;
+                say(&rins::told(month, manager.name(), &law, &owed))?;
             }
         }
         Some("proof") => {

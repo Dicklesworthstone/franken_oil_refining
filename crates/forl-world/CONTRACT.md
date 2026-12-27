@@ -2029,6 +2029,20 @@ regenerator, the furnace of the hydrogen plant, the boilers and eleven heaters. 
   oxides; the power that comes from outside; and whatever is burned by those who buy the products. No plant has checked the total. It is a sum of physics at level 1, not a report under any
   rule for emissions.
 
+### What the renewable fuel law costs a month (RC-46)
+
+`refinery_month rins [MONTHS] [DAYS] [FIRST] [YEAR]` says how many RINs the gasoline of a planned month owes if it is sold in the United States, which ones are the cheapest to buy, what they
+cost, and how much more a ton has to bring there than abroad. `examples/refinery_month/rins.rs` asks `forl-rulebook` for the percentages that the gallons of YEAR (2026) owe, by the latest rule in the book.
+
+- **The percentages are the law's and the prices are made up.** The card is the plan's: $3.00 for a D3, $1.95 for a D4 or a D5, $1.79 for a D6. With it 2026 costs $12.43 a barrel of gasoline, which
+  is $105.27 a ton.
+- **Neither fuel could be sold to a motorist there as it is.** The gasoline is mostly cracked and holds some 1,000 ppm of sulfur, where the law allows 10 on average and 80 in any gallon that leaves a
+  refinery ([40 CFR 1090.205](https://www.law.cornell.edu/cfr/text/40/1090.205)). The line prints its sulfur. What it says is owed is owed once somebody has cleaned that gasoline, and what the cleaning costs is not in it.
+- **The diesel owes nothing by an assumption.** It holds a hundred times more sulfur than the 15 ppm that engines on the road may burn. The month takes it that such diesel is designated as heating oil or
+  goes abroad, and either owes nothing. Clean diesel would owe like gasoline.
+- Tons become gallons with the default densities of the EPA (table MM-1 to 40 CFR part 98, subpart MM), not with the density of what this refinery makes.
+- **It changes no earnings.** The month's prices do not say whether RINs are in them, so nothing is subtracted anywhere. A year that the rulebook does not have is refused before anything is settled.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

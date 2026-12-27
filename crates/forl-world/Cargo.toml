@@ -23,6 +23,8 @@ forl-assay.workspace = true
 forl-emissions.workspace = true
 # The books of `refinery_month`.
 forl-ledger.workspace = true
+# The renewable fuel law of `refinery_month`.
+forl-rulebook.workspace = true
 # The boiling points of the drums in `plant_dispatch`.
 forl-thermo-bridge.workspace = true
 # The planner of `provisional_planner` lives outside the library: the world must not know a solver.

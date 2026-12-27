@@ -195,10 +195,11 @@ state = "gated"
 [[goal]]
 id = "NS-09"
 statement = "A compliance manager has fuel-credit obligations in every netback, under dated rules"
-beads = ["BD-139", "BD-145", "BD-307", "BD-321"]
+beads = ["RC-46", "BD-139", "BD-145", "BD-307", "BD-321"]
 gates = ["G-REG-01", "G-REG-02", "G-REG-03", "G-REG-05"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "the renewable fuel percentages of 2025 to 2027 are dated rules, and a made-up month at the refinery says what its gasoline owes and what that costs at the least; no netback charges it yet"
 
 [[goal]]
 id = "NS-10"

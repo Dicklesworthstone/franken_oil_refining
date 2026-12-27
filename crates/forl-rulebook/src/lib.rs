@@ -1,0 +1,10 @@
+//! Rules as dated data, and what the renewable fuel law costs a refinery (BD-139, a first slice; plan sections 30.2 and 30.4).
+//!
+//! A number in a rule is never just a number here. An [`Edition`] says what was published, on which day, from which day on it governs and where it stands in
+//! print. Who asks says what day it is, and gets the edition that was public by then, or a refusal. Nothing is ever taken as zero because it is missing.
+#![forbid(unsafe_code)]
+
+mod edition;
+pub mod rfs;
+
+pub use edition::{BookError, Edition, RuleError, Rulebook, Status, day};

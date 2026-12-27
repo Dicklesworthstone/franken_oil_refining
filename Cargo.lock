@@ -654,6 +654,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-rulebook"
+version = "0.0.0"
+dependencies = [
+ "forl-types",
+]
+
+[[package]]
 name = "forl-runtime"
 version = "0.0.0"
 dependencies = [
@@ -776,6 +783,7 @@ dependencies = [
  "forl-observe",
  "forl-opt",
  "forl-plan",
+ "forl-rulebook",
  "forl-tankage",
  "forl-thermo-bridge",
  "forl-truth",

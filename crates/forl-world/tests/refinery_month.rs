@@ -8,6 +8,7 @@ use forl_emissions::{ComponentKind, MaterialAmount, Pollutant};
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use forl_ledger::{Account, Balance};
+use forl_rulebook::rfs::Use;
 use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, suited};
 use month::air;
@@ -25,6 +26,7 @@ use month::plant::{
     SHIP_HOURS, STOCKS, jetty_fg, makes_fg,
 };
 use month::proof;
+use month::rins::{self, Made};
 use month::site::{self, own_gas};
 use month::truth::{CATALYSTS, Hidden};
 use std::sync::LazyLock;
@@ -1344,6 +1346,58 @@ fn a_month_tells_every_chimney_and_every_hour() {
     let forgotten = played.ran.remove(3);
     let why = air::month(works, &played, 6).unwrap_err();
     assert!(why.starts_with("Gap"), "{why} {forgotten:?}");
+}
+
+#[test]
+fn a_month_s_gasoline_owes_and_its_diesel_is_too_sour_to() {
+    let works = &*WORKS;
+    let outside = Outside::new(5, 6);
+    let played = play(works, &outside, &mut busy).unwrap();
+    let law = rins::law(2026).unwrap();
+    let owed = rins::month(works, &played, &law).unwrap();
+    // What was made is what the tank gained and what was sold from it.
+    let gasoline = STOCKS.iter().position(|stock| stock.name == "gasoline");
+    let gasoline = gasoline.unwrap();
+    let sold = played.sold.iter();
+    let sold = sold.filter(|sale| usize::from(sale.stock) == gasoline);
+    let sold: u128 = sold.map(|sale| sale.mass_fg).sum();
+    let left = played.stood.last().unwrap()[gasoline];
+    assert!(sold > 0);
+    assert_eq!(owed.made_fg, [left + sold - played.opened[gasoline], 0]);
+    // 42 gallons for every 0.1181 t.
+    let tons = owed.made_fg[0] as f64 / 1e21;
+    assert_eq!(owed.gallons, (tons / 0.1181 * 42.0).floor() as u64);
+    // 12.432714 dollars a barrel are 105.27 a ton.
+    assert!((rins::usd_a_ton(&owed.cheapest) - 12.432714 / 0.1181).abs() < 1e-9);
+    let dollars = owed.cheapest.cents(owed.gallons) as f64 / 100.0;
+    assert!(
+        (dollars - tons * 12.432714 / 0.1181).abs() < 0.31,
+        "{dollars}"
+    );
+    let bought: Vec<_> = owed.cheapest.buys.iter().map(|buy| buy.0).collect();
+    assert_eq!(bought, [Use::D3, Use::D4, Use::D4, Use::D6]);
+    // Cracked gasoline is most of it and brings all but a little of its sulfur: a hundred times what the law allows on average.
+    let ppm = owed.gasoline_sulfur_ppm;
+    assert!((800.0..1_300.0).contains(&ppm), "{ppm} ppm");
+    // What the gallons of 2025 owe was lowered in 2026. The law of 2019 is not in the book, and neither is a year that no calendar here can count.
+    assert_eq!(rins::law(2025).unwrap().value[0], 71);
+    for year in [2019, 9_999] {
+        let why = rins::law(year).unwrap_err();
+        assert_eq!(why, format!("the rulebook has nothing for {year}"));
+    }
+    // Diesel with 15 ppm of sulfur owes as well, and with a little more it does not.
+    let made = |diesel_sulfur_ppm| Made {
+        gasoline_fg: 1_181,
+        gasoline_sulfur_nmol: 0,
+        diesel_fg: 1_342,
+        diesel_sulfur_ppm,
+    };
+    assert_eq!(rins::owing(&[made(15.0)]), [1_181, 1_342]);
+    assert_eq!(rins::owing(&[made(15.1), made(1_861.0)]), [2 * 1_181, 0]);
+    // A barrel of gasoline and two of diesel.
+    let ton = FG_PER_TON as u128;
+    let made = [ton * 1_181 / 10_000, 2 * ton * 1_342 / 10_000];
+    assert_eq!(rins::gallons(made), 3 * 42);
 }
 
 /// The most that anybody could have earned, as `scripts/verify/check_month.py` finds it: every hour, sale and ton in a tank taken at its best against the

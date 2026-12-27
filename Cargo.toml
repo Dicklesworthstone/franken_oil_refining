@@ -35,6 +35,7 @@ members = [
     "crates/forl-world",
     "crates/forl-types",
     "crates/forl-registry",
+    "crates/forl-rulebook",
     "crates/forl-runtime",
     "crates/forl-signer",
     "crates/forl-store",
@@ -73,6 +74,7 @@ forl-tankage = { path = "crates/forl-tankage" }
 forl-world = { path = "crates/forl-world" }
 forl-types = { path = "crates/forl-types" }
 forl-registry = { path = "crates/forl-registry" }
+forl-rulebook = { path = "crates/forl-rulebook" }
 forl-runtime = { path = "crates/forl-runtime" }
 forl-store = { path = "crates/forl-store" }
 forl-src = { path = "crates/forl-src" }

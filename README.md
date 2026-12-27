@@ -59,7 +59,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:d5dc3622e4c47ad70b3a5e7b40b08edcf1106dbba4fa20a48d64febd5a88daf2 -->
+<!-- status:begin blake3:8c5243bf71cf8c072c2c79e3210185479e3fb202ded2ed9569f49221c73e38e5 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -105,7 +105,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | NS-06 | A reliability engineer defers work knowing the hidden wear it risks | M4 | gated | 0 of 4 | 0 of 4; 1 without a predicate |
 | NS-07 | A turnaround manager plans scope, timing and execution as one plan | M4 | gated | 0 of 3 | 0 of 4; 1 without a predicate |
 | NS-08 | A public-data analyst gets an archive, an atlas and a ledger of scored forecasts | WK0 | gated | 0 of 5 | 0 of 5 |
-| NS-09 | A compliance manager has fuel-credit obligations in every netback, under dated rules | M1 | gated | 0 of 4 | 0 of 4 |
+| NS-09 | A compliance manager has fuel-credit obligations in every netback, under dated rules | M1 | slice landed: the renewable fuel percentages of 2025 to 2027 are dated rules, and a made-up month at the refinery says what its gasoline owes and what that costs at the least; no netback charges it yet | 0 of 5 | 0 of 4 |
 | NS-10 | A controller closes the books from the same movements that operations recorded | M1 | slice landed: a month at the refinery is journaled from its ships, runs and sales alone, and every tank closes to what it holds; no tickets, no title and no accounting rules yet | 0 of 4 | 0 of 4 |
 | NS-11 | A capital allocator weighs a renewable-diesel conversion over ten to twenty years | M2-PUBLIC | gated | 0 of 3 | 0 of 2 |
 | NS-12 | Agents run a whole synthetic refining company | M3 | gated | 0 of 2 | 0 of 1 |
@@ -145,7 +145,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 19 with a slice landed, 32 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 20 with a slice landed, 31 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->

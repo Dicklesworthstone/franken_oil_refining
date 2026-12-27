@@ -3385,6 +3385,16 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   acid gas take 3.5 t of carbon dioxide a month along, which is not in the sum.
 - There is no sulfur plant, no flare, no leak and no nitrogen oxide in it, and no plant has checked the total.
 
+## 76) What the renewable fuel law costs a month (RC-46)
+
+- **FORL has its first law.** The new crate `forl-rulebook` holds the renewable fuel percentages of the United States for 2025 to 2027 as the Federal Register printed them, each with the day on which it
+  was published and the first day that it governs. Who asks as of March 2026 what 2026 will cost is refused, because nobody could know it then.
+- It buys the cheapest certificates that meet all four obligations at once and proves that no cheaper ones would do. On the plan's made-up card that is $9.31 a barrel, where a sum over the four
+  comes to $16.51. It also closes a year: a certificate is good for its own year or the next, at most a fifth may be old, nobody may be short twice in a row, and what is left goes into the next year.
+- `refinery_month rins` uses it. In the usual hour the refinery's gasoline would owe about 8,190 certificates, which cost some 15,600 dollars at made-up prices. As it is, that
+  gasoline holds some 1,000 ppm of sulfur and could not be sold there, where 10 are allowed on average, and the diesel is sourer still. The line prints the gasoline's sulfur.
+- It knows no other rule yet, no waiver credits, no exemption for small refineries and no market for certificates, and no lawyer has read it.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
