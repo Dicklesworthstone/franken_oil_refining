@@ -23,6 +23,8 @@
 //! allowed: `refinery_month/certify.rs`.
 //! `refinery_month marks [MONTHS] [DAYS] [FIRST]` empties the tanks on the mornings after each month and says how much the rule for its last day had counted that
 //! nobody paid, and how much an older rule had: `refinery_month/marks.rs`.
+//! `refinery_month history [FIRST] [LAST] [A B C ...]` says what the refinery would have earned at the prices that American refiners got and paid from year FIRST
+//! (1983) to LAST (2022), at the planner's settings and at A B C, and what changing the setting with the prices was worth: `refinery_month/history.rs`.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
@@ -32,7 +34,7 @@
 //!
 //! The refinery is `crude_refinery.rs`: every hour is that example's, settled in full, with the two towers, the coker, the cracker, the gas plant, the
 //! reformer, the hydrotreater, the hydrogen plant and its own fuel gas. It is at level 1: no plant has checked the whole. Ships, tanks, prices and the
-//! jetty are invented, and so is every sum of money here.
+//! jetty are invented, and so is every sum of money here but those of `history`, which are real prices at a made-up refinery.
 #[allow(dead_code)]
 #[path = "../../forl-flowsheet/examples/crude_refinery.rs"]
 pub mod site;
@@ -47,6 +49,8 @@ pub mod certify;
 pub mod closes;
 #[path = "refinery_month/entrant.rs"]
 pub mod entrant;
+#[path = "refinery_month/history.rs"]
+pub mod history;
 #[path = "refinery_month/hours.rs"]
 pub mod hours;
 #[path = "refinery_month/hunt.rs"]
@@ -388,6 +392,26 @@ pub fn run(
                 say(&marks::told(month, left))?;
             }
             for line in marks::mean(&left) {
+                say(&line)?;
+            }
+        }
+        Some("history") => {
+            if sealed {
+                return Err("the past is told of the refinery that everybody knows".into());
+            }
+            let year = |place: usize| -> Result<u16, String> {
+                let year = number(place, history::YEARS[place - 1].into())?;
+                u16::try_from(year).map_err(|error| format!("{year}: {error}"))
+            };
+            let past = history::months(year(1)?, year(2)?)?;
+            let beside = args.iter().skip(3).map(|text| setting(text));
+            works.prepare(&[&MENU[..], &beside.collect::<Result<Vec<_>, _>>()?].concat());
+            let yields: Vec<_> = works
+                .known()
+                .iter()
+                .map(|(setting, hour)| history::Yields::new(&works, *setting, hour))
+                .collect();
+            for line in history::told(&yields, &past)? {
                 say(&line)?;
             }
         }

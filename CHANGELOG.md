@@ -3462,6 +3462,15 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - A Python program that takes nothing from FORL finds the same days and the same costs.
 - It judges money and no danger, and one exchanger and not the train around it.
 
+## 82) FORL's refinery at forty years of real prices (RC-52)
+
+- **What would it have earned?** `refinery_month history` puts the refinery through every month from January 1983 to March 2022 at the prices that American refiners paid for crude and got for their fuels, from the public surveys of the
+  Energy Information Administration. These are the first real prices that its hours are sold at.
+- **One setting wins every month.** Of 409 settings of the crude tower that were asked for, 172 run, and one of them is the best in all 466 months: the widest kerosene, and as much oil through the hydrotreater as that can take. It earns 42 cents a
+  barrel more than the usual one, 16 million dollars a year. Changing the setting with the prices adds nothing to that.
+- **A blind test, lost.** Before anybody looked, a stamped rule said how the yearly margins should agree with what the large American refiners reported for 1983 to 2009. FORL's margin follows theirs more closely than the trade's
+  usual rule of thumb does, but whoever had named the companies' average for every year would have come closer still. So it is no forecast of a refiner's earnings, and the bead's evidence says so.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

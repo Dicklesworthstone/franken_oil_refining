@@ -1,0 +1,18 @@
+{
+  "source_ids": ["SRC:EIA-10", "SRC:EIA-11", "SRC:EIA-12"],
+  "publisher": "U.S. Energy Information Administration",
+  "attribution": "Source: U.S. Energy Information Administration, Petroleum & Other Liquids: refiner acquisition cost of crude oil, landed costs of imported crude by API gravity, and refiner petroleum product prices.",
+  "read_on": "2026-12-27",
+  "how": "Each table was copied from its public page by two readers who did not see each other's copy. The copies agree in all 4,368 cells. The table here holds the 3,840 of them for 1983 to 2022.",
+  "cells": "Dollars a barrel for the two series of crude, dollars a gallon, without taxes, for refiners' sales for resale of the six products. NA is a price that the survey withheld or lacked. A hyphen is a month without a survey: that of products ended with March 2022.",
+  "series": {
+    "crude-20-25-api": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=I000000258&f=M",
+    "crude-average": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=R0000____3&f=M",
+    "gasoline": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPM0_PWG_NUS_DPG&f=M",
+    "jet": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPJK_PWG_NUS_DPG&f=M",
+    "diesel-no-2": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPD2D_PWG_NUS_DPG&f=M",
+    "fuel-oil-no-2": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPD2F_PWG_NUS_DPG&f=M",
+    "propane": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPLLPA_PWG_NUS_DPG&f=M",
+    "residual-over-1-sulfur": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EMA_EPPRH_PWG_NUS_DPG&f=M"
+  }
+}

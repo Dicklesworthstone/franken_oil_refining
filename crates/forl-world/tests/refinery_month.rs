@@ -15,6 +15,7 @@ use month::air;
 use month::certify;
 use month::closes::{self, apart, cents, expected};
 use month::entrant::{self, Beside, Set, enter, student};
+use month::history;
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
@@ -1800,6 +1801,90 @@ fn a_tank_that_is_begun_is_emptied_before_the_next_one() {
         assert!(load.left_fg < certify::COVERED_FG);
         assert_eq!(load.last, load.asked);
     }
+}
+
+/// Five months have a price that the survey withheld, and it asked for products no more after March 2022.
+#[test]
+fn a_month_of_the_past_has_all_its_prices_or_is_left_out() {
+    let [first, last] = history::YEARS;
+    let months = history::months(first, last).unwrap();
+    let all = (first..=last).flat_map(|year| (1..=12).map(move |month| (year, month)));
+    let without = all.filter(|&when| months.iter().all(|at| (at.year, at.month) != when));
+    let mut expected = vec![(2003, 1), (2005, 1), (2005, 2), (2005, 3), (2020, 5)];
+    expected.extend((4..=12).map(|month| (2022, month)));
+    assert_eq!(without.collect::<Vec<_>>(), expected);
+    let january = history::Month {
+        year: 1983,
+        month: 1,
+        crude: 26_220_000,
+        sold: [470_000, 885_000, 918_000, 857_000, 885_000, 570_000],
+    };
+    assert_eq!(months[0], january);
+    assert!(history::months(first - 1, last).is_err());
+}
+
+/// The expected margins were worked out in fractions, without FORL, from what the usual hour is said to make in kilograms.
+#[test]
+fn the_past_pays_what_the_survey_says_for_what_an_hour_makes() {
+    let usual = history::Yields::new(&WORKS, Setting::USUAL, &WORKS.usual());
+    let months = history::months(1983, 2008).unwrap();
+    for (year, month, expected) in [(1983, 1, 5.124_974), (2008, 7, 8.144_066)] {
+        let mut at = *months
+            .iter()
+            .find(|at| (at.year, at.month) == (year, month))
+            .unwrap();
+        let margin = usual.margin(&at);
+        assert!((margin as f64 / 1e6 - expected).abs() < 2e-3, "{margin}");
+        at.crude += 1_000_000;
+        assert!((margin - usual.margin(&at) - 1_000_000).abs() <= 1);
+        at.sold[1] += 10_000;
+        at.sold[4] += 10_000;
+        let more = usual.margin(&at) + 1_000_000 - margin;
+        assert!((more as f64 / 1e6 - 0.144_949).abs() < 1e-4, "{more}");
+    }
+}
+
+/// Diesel pays in the first two months and heavy oil in the third. Whoever goes by last month's prices is a month late.
+#[test]
+fn whoever_goes_by_last_months_prices_changes_a_month_too_late() {
+    let yields = MENU.map(|setting| {
+        let hour = WORKS.at(setting).unwrap();
+        history::Yields::new(&WORKS, setting, &hour)
+    });
+    let sold = [[0, 0, 0, 3_000_000, 0, 0], [0, 0, 0, 0, 0, 3_000_000]];
+    let month = |month, kind: usize| history::Month {
+        year: 2000,
+        month,
+        crude: 0,
+        sold: sold[kind],
+    };
+    let months = [month(1, 0), month(2, 0), month(3, 1)];
+    let [usual, less] = [0, 1].map(|one: usize| {
+        let of = |at: &history::Month| yields[one].margin(at) as f64 / 1e6;
+        months.each_ref().map(of)
+    });
+    assert!(usual[0] > less[0] && less[2] > usual[2]);
+    let lines = history::told(&yields, &months).unwrap();
+    assert_eq!(lines.len(), 2);
+    let late = format!(
+        "\"by_last_month_usd_a_barrel\":{:.4}",
+        (usual[1] + usual[2]) / 2.0
+    );
+    let right = format!(
+        "\"by_the_month_usd_a_barrel\":{:.4}",
+        (usual[1] + less[2]) / 2.0
+    );
+    assert!(
+        lines[1].contains(&late) && lines[1].contains(&right),
+        "{}",
+        lines[1]
+    );
+    assert!(lines[1].contains("\"best_ones\":2,\"changes\":1"));
+    // A month without a price stands between these two, so nobody can go from one to the other.
+    let lines = history::told(&yields, &[months[0], months[2]]).unwrap();
+    assert!(lines[1].contains("\"months\":0"));
+    assert!(history::told(&yields[1..], &months).is_err());
+    assert!(history::told(&yields, &[]).is_err());
 }
 
 #[test]

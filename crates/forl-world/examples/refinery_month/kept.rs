@@ -12,6 +12,15 @@ const FORMAT: &str = "forl.refinery-month.hours.v1";
 const END: &str = "digest\t";
 
 impl Works {
+    /// Every setting that runs, of all that were settled so far.
+    pub fn known(&self) -> Vec<(Setting, Arc<Hour>)> {
+        let book = self.book.lock().unwrap();
+        let runs = book
+            .iter()
+            .filter_map(|(setting, hour)| Some((*setting, hour.as_ref().ok()?.clone())));
+        runs.collect()
+    }
+
     /// Every hour that was settled or refused so far, for [`Works::kept`].
     pub fn keep(&self) -> Result<String, String> {
         let mut out = format!("{FORMAT}\n");

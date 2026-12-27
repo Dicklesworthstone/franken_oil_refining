@@ -2163,6 +2163,26 @@ covered draws. `examples/refinery_month/certify.rs` holds it.
 - **What is not looked at.** Wear that can break something, the other exchangers of the train, hands and crane, a deposit that narrows the tubes. SHARE is what the user knows of the train: a neighbour takes up part of the heat
   that this exchanger loses. The records do not say why each campaign ended, so nothing here judges the refinery.
 
+### Forty years of real prices (RC-52)
+
+`refinery_month history [FIRST] [LAST] [A B C ...]` says what the refinery would have earned at the prices that American refiners paid and got each month from January 1983 to March 2022. They are the averages of the surveys of the Energy
+Information Administration (`tests/fixtures/eia_refiner_prices`). It prints a line a year and one for all the years together. Every other sum of money in the month is made up. Here only the refinery is.
+
+- **What is reckoned** is the gross margin: what a settled hour's products bring less what its crude costs, a barrel of crude, in the dollars of the day. Wages, bought gas and power, freight and credits for renewable fuel are not in it.
+- **What each stock is sold as.** LPG as propane, gasoline as gasoline, kerosene as jet fuel, diesel as No. 2 fuel oil, heavy oil as residual fuel oil above 1% sulfur, coker naphtha at gasoline's price a barrel. Tons become barrels
+  by table MM-1 to 40 CFR part 98, subpart MM. The surveys know no coke, so coke brings nothing. The crude costs what imported crude of 20.1 to 25.0 degrees API cost on landing: Leona has 24.
+- **Months that are left out.** In five months the survey withheld one of the prices. 466 months have all of them, and 462 of these follow a month that has all of them too.
+- **What changing the setting was worth.** Nothing. The refinery was asked for 409 settings, from 800 to 1200 thousandths of the usual kerosene, diesel and gas oil. 172 of them run, and most of the others ask more or less of the hydrotreater than its model
+  holds for. One of the 172, 1200/1100/800, is the best in every one of the 466 months. It earns 0.42 dollars a barrel more than the usual setting, 16 million a year at 105,900 barrels a day. It takes the widest kerosene that may be asked for and as
+  much oil through the hydrotreater as that can take. So at the mean prices of a month this refinery runs best against its limits, and these three cut points are no monthly choice. The planner's menu of eight does not have this setting. Its own best one is
+  1200/950/1000, with 0.24 dollars more than the usual one.
+- **Held against real companies, and lost.** A rule that was stamped before the answer was opened asked whether this margin moves from year to year like the gross margin that the companies of EIA's Financial Reporting System had from
+  1983 to 2009. Two of its three conditions hold: the correlation is higher than that of the 3-2-1 crack spread (0.558 and 0.537), and after a shift it misses by less (2.26 dollars a barrel and 3.53). The third fails: the
+  companies' own margin strays only 1.73 dollars from its mean, so "every year like the average" would have been the better forecast. FORL's margin swings too much. It is 2.3 to 5.9 dollars too low in 1984, 1985, 1987 and 1989 and 2.5 to 6.2 dollars too high in 2001 and from 2004 to 2007. Do not
+  call it a forecast of what a refiner earns. The crack spread also had the direction of the yearly change right more often, 24 times of 26 against 19.
+- **What it says of the month's made-up prices.** They swing about as much as real ones do. But they rank the fuels wrongly: in the middle month of these years a ton of gasoline brought 1.99 times what a ton of
+  crude cost, and in only one month of twenty less than 1.56 times. The month's usual prices make that 1.46. LPG is too cheap as well (0.94; 1.45 in the middle month).
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,
