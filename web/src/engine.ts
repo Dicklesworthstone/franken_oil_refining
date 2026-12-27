@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { run } from "./client/wasi";
 import type { Call, Reply } from "./figure";
+import { answered, asked, HOURS } from "./month";
 
 export const dist = resolve(import.meta.dir, "../engine/dist");
-export const names = ["forl-web", "assay_value", "crude_bids", "refinery_plan", "l0_conversion", "hydroprocessing_sulfur", "decided_dispatch", "coker_campaign", "concurrent_dispatch", "blend_recipe", "fcc_regenerator"];
+export const names = ["forl-web", "assay_value", "crude_bids", "refinery_plan", "l0_conversion", "hydroprocessing_sulfur", "decided_dispatch", "coker_campaign", "concurrent_dispatch", "blend_recipe", "fcc_regenerator", "refinery_month"];
+export const hours = resolve(import.meta.dir, "../data", HOURS);
 const modules = new Map<string, WebAssembly.Module>();
 const load = (name: string) => {
   if (!modules.has(name)) modules.set(name, new WebAssembly.Module(readFileSync(join(dist, `${name}.wasm`))));
@@ -15,7 +17,13 @@ export async function program(name: string, args: string[] = []) {
   const r = await run(load(name), { args });
   return { ...r, stdout: new TextDecoder().decode(r.stdout) };
 }
+/** One month at the refinery, from the same kept hours that the page fetches. */
+export async function month(request: Parameters<typeof asked>[0], settled: Uint8Array = new Uint8Array(readFileSync(hours))) {
+  const r = await run(load("refinery_month"), { ...asked(request), files: new Map([[HOURS, settled]]) });
+  return { ...r, stdout: new TextDecoder().decode(r.stdout) };
+}
 export const call: Call = async (op, request = {}) => {
+  if (op === "month") return answered(await month(request as Parameters<typeof asked>[0]));
   const r = await run(load("forl-web"), { stdin: JSON.stringify({ op, ...request }) });
   if (r.code !== 0) throw Error(`forl-web ${op} exited ${r.code}: ${r.stderr}`);
   return JSON.parse(new TextDecoder().decode(r.stdout)) as Reply;

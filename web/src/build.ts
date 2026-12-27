@@ -1,7 +1,7 @@
 /** Builds the site into out/: the engines, the scripts, the page with every figure already drawn, and its files. */
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { dist, names } from "./engine";
+import { dist, hours, names } from "./engine";
 import { cards } from "./cards";
 import { home } from "./home";
 import { before, hourAt } from "./hours";
@@ -87,12 +87,15 @@ emit(weather, air);
 const poured = readFileSync(join(root, "data/rings.bin"));
 const rings = `/data/rings-${hash(poured)}.bin`;
 emit(rings, poured);
+const settled = readFileSync(hours);
+const refinery = `/data/hours-${hash(settled)}.tsv`;
+emit(refinery, settled);
 const opening = { hour: hourAt(year, opened), before: before(year, opened) };
 const worker = await built("src/client/worker.ts");
 const shop = await built("src/client/shop.ts");
 const client = await built("src/client/home.ts", {
   WORKER_URL: JSON.stringify(worker), WASM: JSON.stringify(wasm), SHOP_URL: JSON.stringify(shop), MOTION_WASM: JSON.stringify(motion), PLANT_LIGHT: JSON.stringify(light),
-  OPENING: JSON.stringify(opening), WEATHER: JSON.stringify(weather), RINGS_URL: JSON.stringify(rings),
+  OPENING: JSON.stringify(opening), WEATHER: JSON.stringify(weather), RINGS_URL: JSON.stringify(rings), HOURS_URL: JSON.stringify(refinery),
 });
 
 /* ---------- Pages ---------- */

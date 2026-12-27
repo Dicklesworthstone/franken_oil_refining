@@ -12,7 +12,7 @@ else
   RCH_REQUIRE_REMOTE=1 rch exec -- cargo build -j 1 --release --target wasm32-wasip1 --locked --manifest-path web/engine/Cargo.toml
 fi
 mkdir -p web/engine/dist
-for name in forl-web assay_value crude_bids refinery_plan l0_conversion hydroprocessing_sulfur decided_dispatch coker_campaign concurrent_dispatch blend_recipe fcc_regenerator; do
+for name in forl-web assay_value crude_bids refinery_plan l0_conversion hydroprocessing_sulfur decided_dispatch coker_campaign concurrent_dispatch blend_recipe fcc_regenerator refinery_month; do
   install -m 644 "$from/$name.wasm" "web/engine/dist/$name.wasm"
 done
 ls -l web/engine/dist

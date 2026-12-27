@@ -69,6 +69,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-ledger"
+version = "0.0.0"
+dependencies = [
+ "forl-tankage",
+]
+
+[[package]]
 name = "forl-observe"
 version = "0.0.0"
 dependencies = [
@@ -102,6 +109,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-rulebook"
+version = "0.0.0"
+dependencies = [
+ "forl-types",
+]
+
+[[package]]
 name = "forl-stream"
 version = "0.0.0"
 dependencies = [
@@ -126,6 +140,13 @@ dependencies = [
  "forl-qty",
  "forl-stream",
  "fs-thermochem",
+]
+
+[[package]]
+name = "forl-truth"
+version = "0.0.0"
+dependencies = [
+ "forl-gym-contract",
 ]
 
 [[package]]
@@ -159,12 +180,15 @@ dependencies = [
  "forl-emissions",
  "forl-flowsheet",
  "forl-gym-contract",
+ "forl-ledger",
  "forl-observe",
  "forl-opt",
  "forl-plan",
+ "forl-rulebook",
  "forl-stream",
  "forl-tankage",
  "forl-thermo-bridge",
+ "forl-truth",
  "forl-types",
  "forl-unitops",
  "forl-world",

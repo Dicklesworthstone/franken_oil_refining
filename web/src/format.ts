@@ -64,6 +64,8 @@ export const readings: Record<string, (v: number) => string> = {
   every: (v) => `every ${v} h`,
   drums: (v) => `${v / 192} cuts`,
   recipe: (v) => `${v * 2.5}% sour`,
+  overusual: (v) => (v ? `${Math.abs(v)}% ${v > 0 ? "above" : "below"} the usual` : "the usual or better"),
+  days: (v) => (v ? `${v} ${v === 1 ? "day" : "days"}` : "sell every day"),
 };
 
 /** A colour between dark and bright for a share of the way up, through the stops given. */

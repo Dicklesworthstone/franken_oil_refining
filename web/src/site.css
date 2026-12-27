@@ -822,6 +822,24 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
 .year-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 26px; align-items: center; margin-top: 18px; }
 .again { display: grid; justify-items: start; gap: 9px; max-width: 18rem; } .again .micro { display: flex; align-items: center; gap: 7px; min-height: 2.8em; } .again .i { width: 15px; height: 15px; color: var(--ok); }
 
+/* ---------- A month at the refinery ---------- */
+.dials.two { grid-template-columns: 1fr 1fr; } .duel .rule u { background: linear-gradient(90deg, #3a3350, #6d6283); } .duel .you u { background: linear-gradient(90deg, #6f6a86, #eee9ff); } .duel .roof u { background: linear-gradient(90deg, #1f5a3c, var(--ok)); } .duel .roof b { color: var(--ok); }
+.duel.four .earn, .farm li { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 6.4rem; align-items: center; gap: 18px; }
+.farm { margin-top: 26px; } .farm .k-crude { --k: #8d6e52; } .farm .k-coke { --k: #6a6573; }
+.farm li { padding: 8px 0; border-top: 1px solid var(--line); }
+.farm h5 { font-size: .95rem; color: var(--text); } .farm h5 small { display: block; margin-top: 2px; font-size: .78rem; font-weight: 420; color: var(--muted); }
+.farm li > b { font-size: 1.12rem; letter-spacing: -.03em; font-weight: 660; color: var(--text); font-variant-numeric: tabular-nums; }
+.tank { display: grid; gap: 4px; min-width: 0; } .tank svg { display: block; width: 100%; height: 44px; border-radius: 6px 6px 3px 3px; background: rgb(214 194 255 / .05); } .tank path { fill: var(--k); }
+.days { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+.days > * { position: relative; height: 18px; border-radius: 3px; background: color-mix(in srgb, var(--hue) var(--off), rgb(214 194 255 / .07)); }
+.dear { --hue: #ff9c5a; } .cheap { --hue: #4b79c9; } .days button { cursor: pointer; } .days button:hover { outline: 2px solid var(--line-3); }
+.days [aria-pressed=true]::after { content: ""; position: absolute; inset: 0; margin: auto; width: 8px; height: 8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgb(7 6 11 / .65); }
+.days.ran > i { height: 30px; background: color-mix(in srgb, var(--no) 62%, #1a0f14); overflow: hidden; } .days.ran u { position: absolute; inset: auto 0 0; background: #8f86ad; transition: height .3s var(--ease); }
+.farm + .key { margin-top: 12px; } .key .k-dear { background: #ff9c5a; border: 0; } .key .k-cheap { background: #4b79c9; border: 0; } .key .k-sold { border-radius: 50%; background: #fff; border: 0; }
+.counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 26px; margin-top: 22px; } .counts dt { font-size: .82rem; color: var(--muted); }
+.counts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } .counts dd small { display: block; margin-top: 2px; font-size: .74rem; font-weight: 450; letter-spacing: 0; color: var(--muted); }
+.counts dd { margin-top: 3px; font-size: 1.25rem; letter-spacing: -.03em; font-weight: 660; color: var(--text); font-variant-numeric: tabular-nums; }
+
 /* ---------- Two peaks ---------- */
 .hills { margin-left: 0; } .hills svg { background: linear-gradient(#0d0a16, #0a0811); }
 .plot path.hill { fill: color-mix(in srgb, var(--c) 34%, transparent); stroke: var(--c); stroke-width: 2.4; } .plot .roof { stroke: rgb(95 216 154 / .85); stroke-width: 1.6; } .plot .walk { stroke: #fff; stroke-width: 2.4; stroke-dasharray: 2 6; stroke-linecap: round; }
@@ -990,7 +1008,10 @@ input[type="range"]:hover::-webkit-slider-thumb { box-shadow: 0 0 0 2px var(--k)
   .jobs .turns { margin-inline: -12px; padding-inline: 12px; }
   .job { padding: 20px 18px 14px; gap: 14px; } .job > div:not(.job-foot) > p:not(.micro):not(.gain) { font-size: .98rem; } .gain { margin-top: 18px; } .job-foot { flex-wrap: wrap; }
   .crudes > div { display: flex; margin-inline: -16px; padding: 2px 16px; overflow-x: auto; scrollbar-width: none; } .crudes > div::-webkit-scrollbar { display: none; } .crudes label { flex: none; width: 9.6rem; }
-  .dials.four { grid-template-columns: minmax(0, 1fr); }
+  .dials.four, .dials.two { grid-template-columns: minmax(0, 1fr); }
+  .duel.four .earn { grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; } .counts, .counts.four { grid-template-columns: 1fr 1fr; }
+  .farm { margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scrollbar-width: none; } .farm li { grid-template-columns: 52vw calc(100vw - 52vw - 66px); width: 960px; gap: 8px 0; justify-content: start; }
+  .farm h5 { position: sticky; left: 0; } .farm li > b { position: sticky; left: 52vw; text-align: right; } .farm .tank { grid-area: 2 / 1 / auto / span 3; width: 960px; } .days > * { height: 30px; }
   .barrel { grid-template-columns: 62px minmax(0, 1fr); gap: 18px 16px; } .bigdrum .drum { width: 62px; min-height: 0; border-radius: 10px / 8px; } .bigdrum p { font-size: .76rem; text-align: center; } .bigdrum b { display: block; }
   .draws { grid-template-rows: auto repeat(6, minmax(58px, auto)); } .draws li { grid-template-columns: 8px minmax(0, 1fr) auto; gap: 3px 10px; align-content: center; } .draws .head { display: none; } .draws li > i { grid-row: 1 / 3; width: 8px; height: 36px; } .draws h4 { font-size: .95rem; } .draws h4 small { display: none; } .draws li > b { font-size: 1.12rem; } .sulf { grid-column: 2 / -1; grid-template-columns: minmax(0, 1fr) 4.6rem; } .sulf em { font-size: .76rem; }
   .boil svg { height: 176px; } .boil .xs li:nth-child(n) { opacity: 0; } .boil .xs li:first-child, .boil .xs li:nth-child(4), .boil .xs .never { opacity: 1; } .boil .xs li:nth-child(4) { translate: -50% 0; }

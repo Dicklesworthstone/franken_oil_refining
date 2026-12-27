@@ -49,6 +49,9 @@ path = "../../crates/forl-world/examples/blend_recipe.rs"
 [[bin]]
 name = "fcc_regenerator"
 path = "../../crates/forl-flowsheet/examples/fcc_regenerator.rs"
+[[bin]]
+name = "refinery_month"
+path = "../../crates/forl-world/examples/refinery_month.rs"
 
 [dependencies]
 forl-assay = { path = "../../crates/forl-assay" }
@@ -58,12 +61,15 @@ forl-clock = { path = "../../crates/forl-clock" }
 forl-emissions = { path = "../../crates/forl-emissions" }
 forl-flowsheet = { path = "../../crates/forl-flowsheet" }
 forl-gym-contract = { path = "../../crates/forl-gym-contract" }
+forl-ledger = { path = "../../crates/forl-ledger" }
 forl-observe = { path = "../../crates/forl-observe" }
 forl-opt = { path = "../../crates/forl-opt" }
 forl-plan = { path = "../../crates/forl-plan" }
+forl-rulebook = { path = "../../crates/forl-rulebook" }
 forl-stream = { path = "../../crates/forl-stream" }
 forl-tankage = { path = "../../crates/forl-tankage" }
 forl-thermo-bridge = { path = "../../crates/forl-thermo-bridge" }
+forl-truth = { path = "../../crates/forl-truth", features = ["trusted-reader"] }
 forl-types = { path = "../../crates/forl-types" }
 forl-unitops = { path = "../../crates/forl-unitops" }
 forl-world = { path = "../../crates/forl-world" }

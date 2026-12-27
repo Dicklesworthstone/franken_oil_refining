@@ -3,18 +3,22 @@
  * README's example programs with real command-line arguments. Both are FORL's own Rust, compiled to WebAssembly.
  */
 import type { Call, Reply } from "../figure";
+import { answered, asked, HOURS } from "../month";
 import type { Done, Job } from "./worker";
 
 declare const WORKER_URL: string;
 declare const WASM: Record<string, string>;
+declare const HOURS_URL: string;
 
-let worker: Worker | undefined;
+/** The second worker is for the one long job, so that nothing else on the page waits for it. */
+const workers: (Worker | undefined)[] = [];
 let next = 1;
 const waiting = new Map<number, (d: Done) => void>();
 
-function post(job: Omit<Job, "id">): Promise<Done> {
+function post(job: Omit<Job, "id">, at = 0): Promise<Done> {
+  let worker = workers[at];
   if (!worker) {
-    worker = new Worker(WORKER_URL, { type: "module" });
+    workers[at] = worker = new Worker(WORKER_URL, { type: "module" });
     worker.addEventListener("message", ({ data }: MessageEvent<Done>) => {
       waiting.get(data.id)?.(data);
       waiting.delete(data.id);
@@ -22,7 +26,7 @@ function post(job: Omit<Job, "id">): Promise<Done> {
     worker.addEventListener("error", () => {
       for (const [id, done] of waiting) done({ id, code: -1, stdout: "", stderr: "", ms: 0, failed: "The worker did not start" });
       waiting.clear();
-      worker = undefined;
+      workers[at] = undefined;
     });
   }
   const id = next++;
@@ -46,11 +50,13 @@ export const call: Call = (op, request = {}) => {
   const stdin = JSON.stringify({ op, ...request });
   let reply = cache.get(stdin);
   if (!reply) {
-    reply = post({ url: WASM["forl-web"]!, stdin }).then((d) => {
+    const month = op === "month" ? (request as Parameters<typeof asked>[0]) : undefined;
+    const done = month ? post({ url: WASM.refinery_month!, files: { [HOURS]: HOURS_URL }, ...asked(month) }, month.all ? 1 : 0) : post({ url: WASM["forl-web"]!, stdin });
+    reply = done.then((d) => {
       if (d.failed) throw Error(d.failed);
       spent += d.ms;
       runs++;
-      return { ...JSON.parse(d.stdout), ms: d.ms } as Reply;
+      return { ...(month ? answered(d) : JSON.parse(d.stdout)), ms: d.ms } as Reply;
     });
     reply.catch(() => cache.delete(stdin));
     cache.set(stdin, reply);

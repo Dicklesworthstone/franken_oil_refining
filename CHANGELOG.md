@@ -3340,6 +3340,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 ## 71) The month in a browser (RC-40)
 
+- **franken-refining.com plays the month.** The page runs `refinery_month` itself. A visitor sets the crude tower and says what is sold on which day, reads what the planner earned and what of the
+  money was luck, and lets the browser prove the ceiling again.
 - **The month fits into a browser.** `refinery_month` compiles to WebAssembly and plays there from kept hours, so nothing of the refinery has to be settled first.
 - **Settled hours can be kept.** `refinery_month keep` writes them as a text, and `refinery_month --hours FILE` begins from it without settling any. The text ends with its own digest, so a changed
   character is found.

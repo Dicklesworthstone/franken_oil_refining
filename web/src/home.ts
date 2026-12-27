@@ -19,6 +19,7 @@ import jobs, { type Job } from "./figures/jobs";
 import observe from "./figures/observe";
 import opmap, { plants } from "./figures/opmap";
 import plant, { normal } from "./figures/plant";
+import month from "./figures/month";
 import pool from "./figures/pool";
 import refinery, { ask as planFor, money, settings, slate, sourShare, unitName, type Plan } from "./figures/refinery";
 import refuse from "./figures/refuse";
@@ -39,6 +40,7 @@ import { icon, panel, title, type Panel } from "./parts";
 import { plantStills, still } from "./stills";
 import { everything, keep } from "./store";
 import moved from "../data/power.json";
+import played from "../data/month.json";
 import warmed from "../data/warm.json";
 import made from "../data/whole.json";
 
@@ -126,6 +128,7 @@ export async function home() {
   keep("whole", made);
   keep("warm", warmed);
   keep("power", moved);
+  keep("game", played);
   keep("crew", { head: calm.head, plant: calm.plant });
 
   /* ---------- Figures ---------- */
@@ -283,6 +286,10 @@ export async function home() {
       section(
         { id: "season", kicker: "A year of prices", heading: "250 trading days, *250 proven plans.*", lede: `Crude swung between $${data.close.low} and $${data.close.high} inside a year. FORL replans the refinery for every trading day, and proves every plan. Your own machine can do the whole year while you watch.`, link: ["https://www.eia.gov/dnav/pet/pet_pri_spt_s1_d.htm", "EIA spot prices"] },
         await show("season", season, { label: "The best plan’s daily margin across a year of prices", hint: "Drag through the year, or solve all of it yourself.", tag: "runs", source: "A year of EIA prices", note: "Margin before fixed costs, at the unit sizes in the planner above." }),
+      ) +
+      section(
+        { id: "month", kicker: "A month in charge", heading: "Thirty days, eight tanks, *one jetty.*", lede: "Ships bring crude when they please. Seven products fill their tanks and prices move every morning. Pick how the crude tower runs and what to sell on which day. When a tank is full, the whole refinery stands still.", code: "crates/forl-world/examples/refinery_month.rs" },
+        await show("month", month, { label: "A month at the refinery, day by day", hint: "Click a day to sell or keep. FORL’s planner saw each morning’s prices only. You see all thirty days.", tag: "runs", note: "Ships, tanks and prices are invented for the game.", how: "A build host worked out what one hour of the refinery makes under each setting of the crude tower, unit by unit, from Leona crude’s published assay. The program checks each of those hours by its digest and plays the month with them, counting atoms and joules in whole numbers. Earnings are sales, less the crude, plus what the tanks gained at usual prices. FORL’s planner solves the rest of the month again every morning. The best simple rule is the best of four that never look ahead, such as selling only at the usual price or better. The ceiling is an exact linear program that knows every price ahead, and a separate checker confirms it from the prices of its limits. Luck is what the prices did to full tanks overnight beyond what the maker of those prices expected. Over many months it brings nothing to anybody who cannot see ahead. You can." }),
       ) +
       section(
         { id: "pool", kicker: "Pooling", heading: "The puzzle that *fools a search.*", lede: "Two stocks have to share one tank. In 1978 Haverly showed that a planner who improves one step at a time can stop on a false peak and never know. FORL finds the true one and builds a ceiling over every other recipe.", code: "crates/forl-opt/src/pooling.rs" },

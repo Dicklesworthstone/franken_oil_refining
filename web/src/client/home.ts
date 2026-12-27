@@ -90,10 +90,15 @@ export function bind({ el, onData }: Live, fig: Figure) {
     const now = { ...state };
     const took = stopwatch();
     try {
-      const data = await fig.load(now, call, (text) => {
-        const note = out.querySelector("[data-note]");
-        if (note) note.textContent = text;
-      });
+      const data = await fig.load(
+        now,
+        call,
+        (text) => {
+          const note = out.querySelector("[data-note]");
+          if (note) note.textContent = text;
+        },
+        () => void refresh(),
+      );
       if (data?.ok === false) throw Error(data.error);
       redraw(out, fig.view(now, data));
       if (says && fig.say) redraw(says, fig.say(now, data));

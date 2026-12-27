@@ -6,6 +6,8 @@ export interface Job {
   url: string;
   args?: string[];
   stdin?: string;
+  /** Files the program may read, each under its name in /data, with the address it comes from. */
+  files?: Record<string, string>;
 }
 export interface Done {
   id: number;
@@ -32,10 +34,25 @@ function load(url: string) {
   return module;
 }
 
+const texts = new Map<string, Promise<Uint8Array>>();
+function text(url: string) {
+  let bytes = texts.get(url);
+  if (!bytes) {
+    bytes = fetch(url).then(async (r) => {
+      if (!r.ok) throw Error(`${url} answered ${r.status}`);
+      return new Uint8Array(await r.arrayBuffer());
+    });
+    bytes.catch(() => texts.delete(url));
+    texts.set(url, bytes);
+  }
+  return bytes;
+}
+
 addEventListener("message", async ({ data }: MessageEvent<Job>) => {
   let done: Done;
   try {
-    const r = await run(await load(data.url), { args: data.args, stdin: data.stdin });
+    const [module, ...held] = await Promise.all([load(data.url), ...Object.entries(data.files ?? {}).map(async ([name, url]) => [name, await text(url)] as const)]);
+    const r = await run(module, { args: data.args, stdin: data.stdin, files: new Map(held) });
     done = { id: data.id, code: r.code, stdout: new TextDecoder().decode(r.stdout), stderr: r.stderr, ms: r.ms };
   } catch (error) {
     done = { id: data.id, code: -1, stdout: "", stderr: "", ms: 0, failed: String(error) };
