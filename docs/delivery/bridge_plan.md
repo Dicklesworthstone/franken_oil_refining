@@ -133,7 +133,7 @@ None can be performed today. "Parts" lists what exists towards it.
 |---|---|---|---|
 | NS-01 Value an opportunity crude with uncertainty | NOT_STARTED | Exact cargo value in a small plan | BD-191 (52), BD-192 (53) |
 | NS-02 Close the month: plan against actual, by cause | PARTIAL | `refinery_month closes` splits what a month at the refinery earned from what its planner had expected, by cause (RC-39). No meters, no reconciliation | BD-181 (41), BD-307 (42), BD-177 (41) |
-| NS-03 Giveaway seen, release stays human | PARTIAL | Delayed samples, coverage that is spent, exact blend limits | BD-178 (44), BD-340 (45), BD-341 (41) |
+| NS-03 Giveaway seen, release stays human | PARTIAL | `refinery_month certify` sends the month's diesel through sampled and released tanks and says how much sulfur, and how many tons of cycle oils, the limit would still have let in (RC-43). Sulfur alone; nobody blends, and no person releases | BD-178 (44), BD-340 (45), BD-341 (41) |
 | NS-04 Test an LLM agent on a declared battery | PARTIAL | `refinery_month enter` plays a declared set of months with any program and gives the difference to a declared rival with its error (RC-38). An AI agent has played one (RC-49). Nothing is signed or held back by a server | BD-168 (43), BD-343 (41), BD-215 (42) |
 | NS-05 A lucky speculator does not win | PARTIAL | Each month of the refinery says how much of its money was luck, and `refinery_month enter` names whoever had more than chance gives (RC-41). No position limits, no board | BD-164 (38), BD-169 (44) |
 | NS-06 Judge a maintenance deferral | NOT_STARTED | None | BD-260.4 (81), BD-262 (83) |

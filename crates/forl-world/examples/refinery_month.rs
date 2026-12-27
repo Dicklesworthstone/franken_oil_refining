@@ -18,6 +18,9 @@
 //! `refinery_month/air.rs`.
 //! `refinery_month rins [MONTHS] [DAYS] [FIRST] [YEAR]` (or `sealed rins`) says what the gasoline of a planned month owes under the renewable fuel law of the
 //! United States for YEAR (2026), and what that costs: `refinery_month/rins.rs`.
+//! `refinery_month certify [MONTHS] [DAYS] [FIRST] [LAB]` (or `sealed certify`) sends the diesel of a planned month through tanks that hold a day of it, and that
+//! are sampled when they are full and released LAB (24) hours later. It says how many tanks that takes, which sales wait, and how much sulfur the limit still
+//! allowed: `refinery_month/certify.rs`.
 //! `refinery_month marks [MONTHS] [DAYS] [FIRST]` empties the tanks on the mornings after each month and says how much the rule for its last day had counted that
 //! nobody paid, and how much an older rule had: `refinery_month/marks.rs`.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
@@ -38,6 +41,8 @@ pub mod site;
 pub mod ahead;
 #[path = "refinery_month/air.rs"]
 pub mod air;
+#[path = "refinery_month/certify.rs"]
+pub mod certify;
 #[path = "refinery_month/closes.rs"]
 pub mod closes;
 #[path = "refinery_month/entrant.rs"]
@@ -344,6 +349,28 @@ pub fn run(
                 let played = play_as(&works, runs, &outside, manager)?;
                 let owed = rins::month(runs, &played, &law)?;
                 say(&rins::told(month, manager.name(), &law, &owed))?;
+            }
+        }
+        Some("certify") => {
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            let lab = number(4, 24)?.try_into().map_err(|_| "a shorter wait")?;
+            works.prepare(&MENU);
+            let manager = if sealed {
+                Manager::Learns
+            } else {
+                Manager::Plans
+            };
+            for month in first..first + months {
+                let real = sealed.then(|| Hidden::new(month).works(&works));
+                let runs = real.as_ref().unwrap_or(&works);
+                let outside = Outside::new(month, days as usize);
+                let played = play_as(&works, runs, &outside, manager)?;
+                let [certified, at_once] =
+                    [lab, 0].map(|lab| certify::needed(runs, &played, &outside, lab));
+                let lines = certify::told(month, manager.name(), lab, &certified?, &at_once?);
+                for line in lines {
+                    say(&line)?;
+                }
             }
         }
         Some("marks") => {

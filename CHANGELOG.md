@@ -3440,6 +3440,18 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   honest game. Two holes are few, and an agent of the same kind as the author planted them.
 - A search that finds nothing has shown nothing. BD-209 stays open, and BET-16 is not decided by this.
 
+## 80) Diesel that has to be tested before it is sold (RC-43)
+
+- **The month's diesel goes through tested tanks.** `refinery_month certify` fills tanks that hold a day of diesel each, samples a full one, releases it when the laboratory has answered, and covers each sale from released tanks
+  alone. All of that is `forl-tankage`'s own code, which nothing at the refinery had used before. Ten planned months need 3 to 7 tanks,
+  as many with a day's laboratory as without it. 58% of the tons sold need no wait, and nobody waits longer than 24 hours.
+- **It shows what the refinery gives away.** The limit allows 2,000 ppm of sulfur. The month's diesel holds 1,813.7, and that room
+  would have taken 432 to 480 t of cycle oils a month, worth 121,929 to 145,534 made-up dollars more as diesel than as heavy oil. The mixtures are sampled like the tank: with that many tons they pass, and with one more they fail.
+- A Python program that shares no code with FORL, and that never fills a tank, works the tanks, the waits, the sulfur and the tons out again. It agrees in all 360 numbers of ten months and three laboratories, to the last digits that atomic weights and rounding leave open.
+- An independent reader had seven findings on the draft before it was used. Among them: a few milligrams could keep a tank from being filled again, a sale that nothing covered counted as one that did not wait, and five planted faults would
+  have passed the tests. All are mended.
+- Sulfur is the only quality that is looked at, the month's manager does not blend, and no person releases anything. BD-341, BD-340 and BD-178 stay open.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

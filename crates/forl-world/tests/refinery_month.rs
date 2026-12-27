@@ -12,6 +12,7 @@ use forl_rulebook::rfs::Use;
 use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, suited};
 use month::air;
+use month::certify;
 use month::closes::{self, apart, cents, expected};
 use month::entrant::{self, Beside, Set, enter, student};
 use month::hours::{
@@ -1684,4 +1685,137 @@ fn the_search_finds_the_hole_that_the_month_had() {
     }
     assert_eq!([ends[0].rule, ends[1].rule], [0, 1]);
     assert!(!ends[0].hole() && ends[1].hole(), "{ends:?}");
+}
+
+/// The usual month sells what it makes, each morning.
+fn usual_month(days: usize) -> (Outside, Played) {
+    let outside = quiet(days);
+    let played = play_as(&WORKS, &WORKS, &outside, Manager::Usual).unwrap();
+    (outside, played)
+}
+
+/// The usual month sells the two tanks that it opens with, and from then on each morning the tank that was filled the day before, until its crude is used up
+/// after five days. So every later sale waits as long as the laboratory takes. Two tanks take turns if it needs no longer than a day, and with two days and a half two more stand and wait.
+#[test]
+fn a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it() {
+    let (outside, played) = usual_month(8);
+    let day = 24 * makes_fg(&WORKS, &WORKS.usual(), certify::DIESEL);
+    for (lab, tanks) in [(0, 2), (24, 2), (60, 4)] {
+        let all = certify::needed(&WORKS, &played, &outside, lab).unwrap();
+        assert_eq!((all.tanks, all.full), (tanks, None), "{lab} hours");
+        assert_eq!((all.opened_fg, all.made_fg), (2 * day, 5 * day));
+        assert!(all.batches.iter().all(|batch| batch.mass_fg == day));
+        assert_eq!(all.batches.len(), 5);
+        let sold: u128 = all.loads.iter().map(|load| load.mass_fg).sum();
+        let left: u128 = all.loads.iter().map(|load| load.left_fg).sum();
+        // What was drawn differs from what was asked by less than a milligram for each draw.
+        let apart = (all.opened_fg + all.made_fg + left).abs_diff(all.held_fg + sold);
+        assert!(apart < 100_000_000_000_000, "{apart} fg");
+        let covered = |load: &certify::Load| load.left_fg < certify::COVERED_FG;
+        assert!(all.loads.iter().all(covered));
+        let waits = all.loads.iter().map(|load| load.last - load.asked);
+        assert_eq!(waits.collect::<Vec<_>>(), [0, lab, lab, lab, lab, lab]);
+    }
+    // With one tank fewer the refinery finds none to fill.
+    let short = certify::certify(&WORKS, &played, &outside, 60, 3).unwrap();
+    assert_eq!(short.full, Some(3 * 24));
+}
+
+/// Sales of parts of tanks and of more than one, with waits that overlap, worked out by hand in days of the usual diesel. A tank that is filled on day n can be
+/// sold from `lab` hours after the end of that day, and what is sold first is what was made first. Diesel gets a dollar dearer each morning.
+#[test]
+fn parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for() {
+    let (mut outside, mut played) = usual_month(8);
+    for (morning, prices) in outside.prices.iter_mut().enumerate() {
+        prices[certify::DIESEL] += 100 * morning as i64;
+    }
+    let quarter = 6 * makes_fg(&WORKS, &WORKS.usual(), certify::DIESEL);
+    let mut sale = *played.sold.iter().find(|sold| sold.stock == 4).unwrap();
+    played.sold = [(0, 6), (24, 5), (48, 1), (72, 8), (120, 6), (144, 5)]
+        .map(|(hour, quarters)| {
+            sale.at = SimTimeNs(hour * HOUR_NS);
+            sale.mass_fg = quarters * quarter;
+            sale
+        })
+        .into();
+    // Quarters of a day covered at once, and hours waited. The last sale asks for three quarters more than there is, and has waited until the month's end.
+    for (lab, tanks, at_once, waits) in [
+        (24, 2, [6, 2, 1, 4, 4, 2], [0, 24, 0, 24, 24, 48]),
+        (60, 4, [6, 2, 0, 0, 0, 0], [0, 60, 36, 60, 60, 48]),
+    ] {
+        let all = certify::needed(&WORKS, &played, &outside, lab).unwrap();
+        assert_eq!(all.tanks, tanks, "{lab} hours");
+        let covered = all
+            .loads
+            .iter()
+            .map(|load| (load.at_once_fg + 1_000_000_000_000_000) / quarter);
+        assert_eq!(covered.collect::<Vec<_>>(), at_once, "{lab} hours");
+        let waited = all.loads.iter().map(|load| load.last - load.asked);
+        assert_eq!(waited.collect::<Vec<_>>(), waits, "{lab} hours");
+        assert!(
+            all.loads
+                .iter()
+                .rev()
+                .skip(1)
+                .all(|load| load.left_fg < certify::COVERED_FG)
+        );
+        assert_eq!((all.loads[5].left_fg + 1_000_000_000_000_000) / quarter, 3);
+        let hour = WORKS.usual();
+        let oil = &hour
+            .leaves
+            .iter()
+            .find(|(name, _)| *name == "cycle oils")
+            .unwrap()
+            .1;
+        let day_t = WORKS.mass_fg(&WORKS.times(oil, 24).unwrap().inventory) / FG_PER_TON as u128;
+        for (day, batch) in all.batches.iter().enumerate() {
+            assert_eq!((batch.closed, batch.made_t), (24 * (day as u32 + 1), day_t));
+            assert_eq!(batch.fits_t, all.batches[0].fits_t);
+            // 280 dollars between diesel and heavy oil at the usual prices.
+            assert_eq!(
+                batch.worth,
+                batch.fits_t as i128 * (28_000 + 100 * (day as i128 + 1))
+            );
+        }
+    }
+}
+
+/// The tank that was released first is emptied first, so no second one is begun beside it. And half a gram that a sale leaves behind neither keeps a tank from
+/// being filled again nor closes it an hour early. Each of the three would cost the refinery a fourth tank on the fourth day.
+#[test]
+fn a_tank_that_is_begun_is_emptied_before_the_next_one() {
+    let (outside, mut played) = usual_month(8);
+    let quarter = 6 * makes_fg(&WORKS, &WORKS.usual(), certify::DIESEL);
+    let mut sale = *played.sold.iter().find(|sold| sold.stock == 4).unwrap();
+    played.sold = [(0, 6, 0), (48, 2, certify::COVERED_FG / 2), (72, 8, 0)]
+        .map(|(hour, quarters, less)| {
+            sale.at = SimTimeNs(hour * HOUR_NS);
+            sale.mass_fg = quarters * quarter - less;
+            sale
+        })
+        .into();
+    let all = certify::needed(&WORKS, &played, &outside, 24).unwrap();
+    assert_eq!(all.tanks, 3);
+    for load in &all.loads {
+        assert!(load.left_fg < certify::COVERED_FG);
+        assert_eq!(load.last, load.asked);
+    }
+}
+
+#[test]
+fn a_tank_takes_as_much_cycle_oil_as_its_sulfur_allows_and_not_a_ton_more() {
+    let hour = WORKS.usual();
+    let stream = |name: &str| &hour.leaves.iter().find(|(is, _)| *is == name).unwrap().1;
+    let times = |name, hours| WORKS.times(stream(name), hours).unwrap().inventory;
+    let (diesel, oil) = (times("diesel", 24), times("cycle oils", 24));
+    let tons = certify::fits_t(&WORKS, &diesel, &oil).unwrap();
+    assert!(tons > 0 && tons < WORKS.mass_fg(&oil) / FG_PER_TON as u128);
+    assert!(certify::takes(&WORKS, &diesel, &oil, tons).unwrap());
+    assert!(!certify::takes(&WORKS, &diesel, &oil, tons + 1).unwrap());
+    // Twice the diesel leaves twice the room. Kerosene has as much sulfur as the limit allows, to a few ppm, so a tank takes all that there is.
+    let twice = certify::fits_t(&WORKS, &times("diesel", 48), &oil).unwrap();
+    assert!((2 * tons..=2 * tons + 1).contains(&twice), "{tons} {twice}");
+    let clean = times("kerosene", 5);
+    let all = WORKS.mass_fg(&clean) / FG_PER_TON as u128;
+    assert_eq!(certify::fits_t(&WORKS, &diesel, &clean).unwrap(), all);
 }

@@ -145,11 +145,11 @@ so_far = "a made-up month at the refinery from crude is closed: what its planner
 [[goal]]
 id = "NS-03"
 statement = "A blender sees the quality given away, and a person releases each certificate"
-beads = ["BD-178", "BD-340", "BD-341"]
+beads = ["RC-43", "BD-178", "BD-340", "BD-341"]
 gates = ["G-GYM-12", "G-TANK-05"]
 phase = "M1"
 state = "slice_landed"
-so_far = "a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown"
+so_far = "the diesel of a month is sampled and released tank by tank, a stale or used-up release is refused, and the sulfur given away is shown with what it was worth; no person releases, and nobody blends"
 
 [[goal]]
 id = "NS-04"

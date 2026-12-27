@@ -2123,6 +2123,26 @@ cost, and how much more a ton has to bring there than abroad. `examples/refinery
 - Tons become gallons with the default densities of the EPA (table MM-1 to 40 CFR part 98, subpart MM), not with the density of what this refinery makes.
 - **It changes no earnings.** The month's prices do not say whether RINs are in them, so nothing is subtracted anywhere. A year that the rulebook does not have is refused before anything is settled.
 
+### Diesel that has to be tested first (RC-43)
+
+`refinery_month certify [MONTHS] [DAYS] [FIRST] [LAB]` (or `sealed certify`) sends the diesel of a planned month through tanks that are tested before they are sold from, by `forl-tankage`'s own samples, releases and
+covered draws. `examples/refinery_month/certify.rs` holds it.
+
+- **How a tank goes round.** It has room for a day of the usual refinery's diesel and is filled hour by hour. It is closed when another hour of the most that this month makes would not fit, and sampled. LAB (24) hours later
+  the laboratory answers, and the whole tank is released. Sales are covered in the order in which they were asked for, and an empty tank can be filled again. While the refinery stands, a tank that is not full stays open.
+  The month opens with two tested tanks. What it makes last is sampled too, but the month is over before the answer.
+- **What is asked.** The month itself does not change: its manager knows nothing of certificates and has sold already. So the answer is the fewest tanks with which the refinery never finds all of them in use, and how long the
+  buyers wait. A sale that nothing has covered when the month ends has waited until then. Months 1 to 10 of a planner that plans ahead need 3 to 7 tanks, 6 in 8 of them, and as many without the laboratory as with it.
+  58% of the tons sold were covered in the hour in which they were asked for, and nobody waited longer than 24 hours. With two days in the
+  laboratory it is 48% and 48 hours, and 17,868 t were still waiting when their month ended. With three it is 41% and 72 hours, and 35,736 t were still waiting when their month ended. One of the months needs a tank more for that.
+- **What is given away.** Each sample says how much more sulfur the limit would have allowed. The cracker's cycle oils of the same hours, which the month sells as heavy oil, are mixed into a copy of what the tank holds, and the
+  mixture is sampled: the most whole tons with which it still passes, never more than were made. The copy has room for them. A real tank would have to be closed that much earlier. They count the difference between diesel and
+  heavy oil on the morning on which the tank was closed. In months 1 to 10 the diesel holds 1,813.7 ppm of the 2,000 allowed. So 12,840 to 14,267 kg of sulfur a month
+  were allowed and not used. By that alone 432 to 480 t of the 36,558 to 40,620 t of cycle oils a month would have fitted, worth 121,929 to 145,534 made-up dollars a month.
+- **What is not looked at.** Sulfur is the only quality. Cycle oils burn badly in an engine, and nothing here says how much of them a diesel can take before its cetane number is too low, so the tons are an upper limit. Nobody
+  blends in the month, so nobody earns this money.
+- **Nobody releases anything here.** The decision in each release stands for the person who would have to take it. `product_release_authorized` stays false, and BD-341 and BD-340 stay open.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,
