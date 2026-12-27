@@ -11,6 +11,7 @@ pub mod residue;
 mod revision;
 pub mod simdist;
 pub mod vacuum;
+pub mod viscosity;
 
 pub use cut::{AssayCut, AssayCutError, CutAllocation};
 pub use forl_claim::EvidenceLane;

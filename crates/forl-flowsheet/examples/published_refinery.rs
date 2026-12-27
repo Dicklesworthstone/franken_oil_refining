@@ -157,6 +157,15 @@ const GRAMS: [(u8, f64); 5] = [
 /// Nickel and vanadium, grams per mole. No unit here lets them react, so they count as the metals themselves and bring no heat of formation.
 const METALS: [(u8, f64); 2] = [(28, 58.693), (23, 50.942)];
 
+/// Grams per mole of a molecule with these atoms.
+pub fn grams(atoms: &[(u8, u16)]) -> f64 {
+    let each = |&(z, n): &(u8, u16)| {
+        let (_, one) = GRAMS.iter().find(|row| row.0 == z).unwrap();
+        f64::from(n) * one
+    };
+    atoms.iter().map(each).sum()
+}
+
 #[derive(Debug)]
 pub enum ExampleError {
     Network(NetworkKernelError),
@@ -326,17 +335,8 @@ impl Basis {
         let species = species.into_iter().enumerate();
         for (i, (name, atoms, liquid, vapor)) in species.chain((behind..).zip(gases)) {
             let ix = ComponentIx(i as u32);
-            let grams = |&(z, n): &(u8, u16)| {
-                let (_, each) = GRAMS.iter().find(|row| row.0 == z).unwrap();
-                f64::from(n) * each
-            };
             if liquid.is_some() || vapor.is_some() {
-                card(
-                    ix,
-                    atoms.iter().map(grams).sum::<f64>() / 1e3,
-                    liquid,
-                    vapor,
-                );
+                card(ix, grams(&atoms) / 1e3, liquid, vapor);
             }
             let kind = ComponentKind::DefinedSpecies {
                 species: SpeciesToken::parse(&name).unwrap(),

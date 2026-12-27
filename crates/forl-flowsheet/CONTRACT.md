@@ -1048,6 +1048,19 @@ for it. `run_in` then solves any hour.
     cargo test --locked -p forl-flowsheet --test crude_choice -- --nocapture
     scripts/e2e/rc_33_crude_choice.sh OUT
 
+### How thick its oils run (RC-33.85)
+
+`site::runs(&basis, stream)` gives the viscosity of an oil from the two crude towers or their mixers at 60 and at 98.9 °C, each as `Between{least, most, middle}` in mm²/s, or nothing.
+
+- **The parts:** the cuts carry what the crudes' page prints, and the residue is divided into three pieces whose index of viscosity follows the last two cuts, as sulfur does (`forl_assay::residue::divide`).
+- **What nobody measured** counts twice, as thin as the measured cut below and as thick as the one above. Above everything measured that is 10^12 mm²/s, a chosen number. Molecules with nine carbon atoms and more count as thin as decane if it were as dense as water, those with up to eight as 0.3 mm²/s. A test holds that no liquid with a record is thinner, but for those with up to five carbon atoms, and up to six at 98.9 °C.
+- **It says nothing** if an end lies more than 5 in 100 from the middle, or if more than 1 in 1,000 of the oil is of those thinnest molecules. Both numbers are chosen.
+- Oils after a reaction (treated, cracked, coked) have none, because nobody measured one here.
+- With any Merey in the crude the gas oils and the residue of the vacuum tower have none either, because her page measures nothing above 968 °F. The diesel keeps its number.
+
+    cargo test --locked -p forl-flowsheet --test oil_viscosity --test crude_state
+    scripts/e2e/rc_33_viscosity.sh OUT [DAY]
+
 ### Its state over a day, for a 3D scene (RC-33.62)
 
 `examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `examples/state/rows.rs` writes the rows of both files, and

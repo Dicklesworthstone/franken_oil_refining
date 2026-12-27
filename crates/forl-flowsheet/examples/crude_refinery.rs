@@ -81,6 +81,7 @@ pub mod refinery;
 pub mod vacuum;
 
 use crudes::Assay;
+use forl_assay::viscosity::{self, Between};
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::coker::kernel::{CokerKernel, CokerOperation, CokerRun, Makes};
 use forl_flowsheet::cracker;
@@ -99,7 +100,7 @@ use forl_flowsheet::network::hydrocarbons::Hydrocarbons;
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::published::hydrotreater::{BedOperation, NORMAL_M3_MOL};
 use forl_flowsheet::network::{
-    ComponentIx, FlowEnthalpyPort, MapError, Mixer, ProcessStream, StreamInventory,
+    ComponentIx, ComponentKind, FlowEnthalpyPort, MapError, Mixer, ProcessStream, StreamInventory,
 };
 use forl_flowsheet::oils::{Books, Oils};
 use forl_flowsheet::staged::Settled;
@@ -736,6 +737,73 @@ impl<'a> Front<'a> {
 pub fn tonnes(basis: &Basis, stream: &ProcessStream) -> f64 {
     let elements = stream.inventory.elements(&basis.layout).unwrap();
     basis.weights.mass_fg(&elements).unwrap() as f64 / 1e21
+}
+
+/// An oil gets a viscosity if both of its ends lie this near, as a share of it. Chosen.
+pub const SPREAD: f64 = 0.05;
+/// The thickest that a part can be which boils above everything that was measured, mm²/s. Chosen.
+const THICKEST: f64 = 1e12;
+
+/// Molecules with up to so many carbon atoms count as thin as the mixing rule allows.
+const SMALL: u16 = 8;
+/// Molecules with at most so many carbon atoms can be thinner than that, at each of [`crudes::RUNS_C`].
+const THINNER: [u16; 2] = [5, 6];
+/// An oil that holds more of them, as a share of its weight, gets no viscosity. Chosen.
+const TOO_THIN: f64 = 1e-3;
+
+/// The thinnest that a molecule with nine carbon atoms or more can be, mm²/s: normal decane as if it were as dense as water. Nonane is thinner than decane, but
+/// so much lighter than water that it lies above that too.
+fn thinnest(kelvin: f64) -> f64 {
+    let decane = Hydrocarbons::new(&["n-decane"]).expect("decane");
+    1e6 * decane.viscosity(kelvin, &[1.0]).expect("liquid decane") / WATER_KG_M3
+}
+
+/// How thick an oil from the crude's towers runs at each of [`crudes::RUNS_C`]. Water in it does not count. A part that nobody measured at that temperature is
+/// thicker than what boils below it and thinner than what boils above it. Molecules boil below every part that was measured. Nothing if that leaves too much
+/// open.
+pub fn runs(basis: &Basis, stream: &ProcessStream) -> [Option<Between>; 2] {
+    let (cuts, layout) = (assay(basis).cuts(), &basis.layout);
+    let weights = &basis.weights;
+    let masses = stream.inventory.cut_masses_fg(layout, weights).unwrap();
+    let heavy: Vec<_> = crudes::HEAVY
+        .filter_map(|number| Some((number, *masses.get(&heavy(number))? as f64 / 1e18)))
+        .collect();
+    let oil = 1e3 * tonnes(basis, stream) - WATER_KG * kmol(stream, WATER);
+    if oil <= 0.0 {
+        return [None; 2];
+    }
+    let light = |carbons: u16| {
+        let kilograms = layout.slots().iter().map(|(ix, kind)| match kind {
+            ComponentKind::DefinedSpecies { atoms, .. } if *ix != WATER => {
+                let carbon = atoms.iter().find(|atom| atom.0 == 6);
+                let few = carbon.is_none_or(|atom| atom.1 <= carbons);
+                f64::from(few) * kmol(stream, *ix) * refinery::grams(atoms)
+            }
+            _ => 0.0,
+        });
+        kilograms.sum::<f64>()
+    };
+    let small = light(SMALL);
+    let cuts_kg: f64 = heavy.iter().map(|(_, kg)| kg).sum();
+    let larger = (oil - cuts_kg - small).max(0.0);
+    let (lightest, heaviest) = (*crudes::HEAVY.start(), *crudes::HEAVY.end());
+    std::array::from_fn(|at| {
+        if light(THINNER[at]) > TOO_THIN * oil {
+            return None;
+        }
+        let known = |number: usize| cuts[number].runs[at];
+        let floor = thinnest(crudes::RUNS_C[at] + 273.15);
+        let below = |number| (lightest..=number).rev().find_map(known).unwrap_or(floor);
+        let above = |number| (number..=heaviest).find_map(known).unwrap_or(THICKEST);
+        let top = above(lightest);
+        let mut parts = vec![[small, viscosity::THINNEST_PART, top], [larger, floor, top]];
+        for &(number, kilograms) in &heavy {
+            let (one, other) = (below(number), above(number));
+            parts.push([kilograms, one.min(other), one.max(other)]);
+        }
+        let between = viscosity::mixed_between(&parts).expect("parts of an oil");
+        (between.spread() <= SPREAD).then_some(between)
+    })
 }
 
 /// Sulfur in the heavy cuts of a stream, ppm of their weight.

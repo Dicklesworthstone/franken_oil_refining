@@ -87,6 +87,14 @@ impl Built {
 /// Name, value and unit.
 pub type Row = (String, f64, &'static str);
 
+/// The oils from the towers whose heavy cuts were measured, and where they leave.
+const RUN: [(&str, &str, usize); 4] = [
+    ("diesel", "DIESELS", 0),
+    ("gas_oil", "GASOILS", 0),
+    ("heavy_gas_oil", "VACUUM", 3),
+    ("vacuum_residue", "VACUUM", 4),
+];
+
 /// One setting of one mixture.
 pub fn rows(basis: &Basis, site: &Site, setting: [u32; 3]) -> Result<Vec<Row>, Refusal> {
     let whole = site::run_in(basis, hour(setting), site).map_err(refusal)?;
@@ -109,6 +117,19 @@ pub fn rows(basis: &Basis, site: &Site, setting: [u32; 3]) -> Result<Vec<Row>, R
     ));
     rows.push(("vacuum_residue".into(), tonnes(basis, residue), "t/h"));
     treated(basis, &whole, &mut rows)?;
+    // How thick the towers' oils run. An oil without a viscosity has no row.
+    for (name, unit, index) in RUN {
+        let runs = site::runs(basis, whole.outlet(unit, index));
+        for (runs, kelvin) in runs.into_iter().zip(["333K", "372K"]) {
+            if let Some(between) = runs {
+                rows.push((
+                    format!("viscosity_{kelvin}.{name}"),
+                    between.middle,
+                    "mm2/s",
+                ));
+            }
+        }
+    }
     for (name, stream) in whole.leaves() {
         let name = format!("product.{}", name.replace(' ', "_"));
         rows.push((name, tonnes(basis, stream), "t/h"));

@@ -4,6 +4,7 @@
 //! asphaltenes in light ones. Neither is known here: [`crate::compat`] screens for the second.
 //! Twelve measured blends missed this rule by more than was allowed (`tests/crude_blends.rs`), so nothing measured supports it yet.
 
+use crate::viscosity;
 use std::cmp::Ordering;
 
 /// What is known of what a heavy cut holds, in the order of [`Cut::holds`].
@@ -15,6 +16,8 @@ pub const HELD: [&str; 6] = [
     "carbon_residue",
     "nickel",
 ];
+/// Where the viscosities of a cut are known, °C: 140 and 210 °F, at which assays measure heavy oils. The order is that of [`Cut::runs`].
+pub const RUNS_C: [f64; 2] = [60.0, 178.0 / 1.8];
 /// Shares may miss one by the last digits of a sum. So may a curve its end, the weights their whole, and a cut the end of its neighbor in °C.
 const ROUNDING: f64 = 1e-9;
 
@@ -30,6 +33,8 @@ pub struct Cut {
     pub holds: [f64; HELD.len()],
     /// Paraffins, naphthenes and aromatics in 100 of a naphtha.
     pub groups: Option<[f64; 3]>,
+    /// How thick the cut runs at [`RUNS_C`], mm²/s. Nothing where nobody measured it.
+    pub runs: [Option<f64>; RUNS_C.len()],
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -80,7 +85,12 @@ impl Cut {
             && not_below(self.weight)
             && positive(self.gravity)
             && self.holds.into_iter().all(not_below)
-            && self.groups.into_iter().flatten().all(not_below);
+            && self.groups.into_iter().flatten().all(not_below)
+            && self
+                .runs
+                .into_iter()
+                .flatten()
+                .all(|cst| viscosity::index(cst).is_ok());
         if !good {
             Err(CrudeError::OutsideRange)
         } else if self.from_c < self.to_c {
@@ -202,6 +212,17 @@ fn mixed_cut(i: usize, parts: &[(&Crude, f64)]) -> Result<Cut, CrudeError> {
         return Ok(first);
     }
     let volume: f64 = cuts.iter().map(|(cut, w, _)| w / cut.gravity).sum();
+    // A mixture runs as its parts do, if all of them were measured.
+    let runs = |at: usize| {
+        let there = cuts.iter().filter(|(_, weight, _)| *weight > 0.0);
+        let parts: Option<Vec<_>> = there
+            .map(|(cut, weight, _)| cut.runs[at].map(|cst| [*weight, cst]))
+            .collect();
+        parts
+            .map(|parts| viscosity::mixed(&parts).map_err(|_| CrudeError::OutsideRange))
+            .transpose()
+    };
+    let runs = [runs(0)?, runs(1)?];
     let by_weight = |of: &dyn Fn(&Cut) -> f64| {
         let held: f64 = cuts.iter().map(|(cut, w, _)| w * of(cut)).sum();
         held / weight
@@ -218,6 +239,7 @@ fn mixed_cut(i: usize, parts: &[(&Crude, f64)]) -> Result<Cut, CrudeError> {
         groups: first.groups.map(|_| {
             std::array::from_fn(|group| by_weight(&|cut| cut.groups.map_or(0.0, |g| g[group])))
         }),
+        runs,
     })
 }
 

@@ -8,14 +8,17 @@
 //!   `forl_assay::heavy_end`, density by the last cut's Watson factor, and what it holds by the last two cuts. The last piece is what is left.
 //! - The residue's hydrogen is that of the National Bureau of Standards' law. Of nickel the cuts print only a limit, so it goes with the vanadium.
 //! - A mixture is ideal: `forl_assay::crude` adds up weights, volumes and what the cuts hold.
+//! - Viscosities are the page's at 140 and 210 °F. The residue was measured as one, and its index of viscosity is divided among the pieces like sulfur. One of
+//!   Leona's is a misprint: her cut from 862 °F stands with 81.5 mm²/s at 140 °F and 76.5 at 210 °F. It gets the slope of the cut below it.
 //! - Trays, pressures, steam and pumparounds are the plants'. The products are given by cut points, because these are other crudes than theirs.
 #![allow(dead_code)]
 
 use super::plant::{figures, plant};
 use super::{crude, vacuum};
-pub use forl_assay::crude::{Crude as Assay, Cut};
+pub use forl_assay::crude::{Crude as Assay, Cut, RUNS_C};
 use forl_assay::heavy_end::HeavyEnd;
 use forl_assay::residue::{Piece, divide};
+use forl_assay::viscosity::{Measured, index, of_index};
 use forl_flowsheet::carbon_numbers::{CARBONS, Totals, spread_between};
 use forl_flowsheet::crude_tower::{Boils, Crude, Known};
 use forl_flowsheet::network::{ComponentIx, MaterialAmount, det};
@@ -40,6 +43,9 @@ pub const CUT_POINTS_C: [f64; 5] = [153.0, 216.4, 246.4, 308.9, 326.9];
 pub const HEAVY: std::ops::RangeInclusive<usize> = 4..=12;
 /// The first piece of the residue.
 pub const DIVIDED: usize = 10;
+/// The assays' names for the temperatures of [`RUNS_C`], and the cut whose second viscosity cannot be right.
+const RUNS_AT: [&str; 2] = ["viscosity_140F", "viscosity_210F"];
+const MISPRINTED: (&str, usize) = ("leona", 9);
 /// Where the gases end, °F: what Leona's assay prints. Merey's begins with its naphtha.
 const GASES_F: f64 = 68.0;
 
@@ -76,6 +82,51 @@ struct Printed {
     weight: f64,
     gravity: f64,
     holds: [f64; 5],
+}
+
+/// The viscosities of a heavy cut or of the residue at [`RUNS_C`], where the page has them.
+fn runs(crude: &str, number: usize) -> [Option<f64>; 2] {
+    let printed = RUNS_AT.map(|quantity| printed(&case(crude, number), quantity));
+    if (crude, number) != MISPRINTED {
+        return printed;
+    }
+    let kelvin = RUNS_C.map(|c| c + ZERO_C);
+    let [Some(cold), Some(warm)] = runs(crude, number - 1) else {
+        return [printed[0], None];
+    };
+    let neighbor = Measured::new(&[[kelvin[0], cold], [kelvin[1], warm]]).expect("a neighbor");
+    let thins = |cst| neighbor.thins_like([kelvin[0], cst], kelvin[1]);
+    [
+        printed[0],
+        printed[0].map(|cst| thins(cst).expect("a viscosity")),
+    ]
+}
+
+/// The viscosities of the residue's pieces at the higher temperature, the only one at which the residue was measured. Nothing if a neighbor was not.
+fn pieces_run(
+    crude: &str,
+    cuts: [&Piece<5>; 3],
+    below: impl Fn(f64) -> f64,
+    ends: &[f64],
+) -> Vec<Option<f64>> {
+    let mut with_index = Vec::new();
+    for (cut, number) in cuts.into_iter().zip(DIVIDED - 2..) {
+        let Some(cst) = runs(crude, number)[1] else {
+            return vec![None; ends.len() + 1];
+        };
+        with_index.push(Piece {
+            from_k: cut.from_k,
+            to_k: cut.to_k,
+            weight: cut.weight,
+            gravity: cut.gravity,
+            holds: [index(cst).expect("an index")],
+        });
+    }
+    let [before, last, residue] = [0, 1, 2].map(|i| &with_index[i]);
+    let pieces = divide([before, last], residue, below, ends).expect("pieces");
+    let each = pieces.iter();
+    each.map(|piece| Some(of_index(piece.holds[0]).expect("a viscosity")))
+        .collect()
 }
 
 /// The gases below 68 °F come first and the residue last. That one ends at the curve's end.
@@ -157,6 +208,7 @@ fn assay(crude: &str) -> Arc<Assay> {
     let below = |kelvin| law.share(kelvin);
     let ends = DIVIDED_C.map(|c| c + ZERO_C);
     let pieces = divide([&before, &last], &residue, below, &ends).expect("pieces");
+    let pieces_run = pieces_run(crude, [&before, &last, &residue], below, &ends);
     cuts.truncate(DIVIDED);
     cuts.extend(pieces.iter().map(|piece| Printed {
         from_c: piece.from_k - ZERO_C,
@@ -197,6 +249,11 @@ fn assay(crude: &str) -> Arc<Assay> {
             gravity: cut.gravity,
             holds: [hydrogen, sulfur, nitrogen, metal, carbon, nickel],
             groups: (1..=3).contains(&number).then(|| groups(crude, number)),
+            runs: match number {
+                DIVIDED.. => [None, pieces_run[number - DIVIDED]],
+                _ if HEAVY.contains(&number) => runs(crude, number),
+                _ => [None; 2],
+            },
         }
     });
     let whole = plant(&format!("crude/{crude}"), "specific_gravity");

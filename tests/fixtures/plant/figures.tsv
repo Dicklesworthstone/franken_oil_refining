@@ -6392,3 +6392,347 @@ extra/blend-study/urals-iranian-2-80	yield_5	26.2	wt%	measured	stratiev-2023-ble
 extra/blend-study/urals-iranian-2-80	yield_6	23.7	wt%	measured	stratiev-2023-blends	2
 extra/blend-study/urals-iranian-2-80	share_urals	80	%	measured	stratiev-2023-blends	2
 extra/blend-study/urals-iranian-2-80	share_iranian-2	20	%	measured	stratiev-2023-blends	2
+component/tema-mixtures/kerosene	density	816.00	kg/m3	measured	boadu-2019	3
+component/tema-mixtures/kerosene	viscosity	1.50	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/1	share_diesel	5	%	measured	boadu-2019	3
+blend/tema-mixtures/2	share_diesel	10	%	measured	boadu-2019	3
+blend/tema-mixtures/3	share_diesel	15	%	measured	boadu-2019	3
+blend/tema-mixtures/4	share_diesel	20	%	measured	boadu-2019	3
+blend/tema-mixtures/5	share_diesel	25	%	measured	boadu-2019	3
+blend/tema-mixtures/6	share_diesel	30	%	measured	boadu-2019	3
+blend/tema-mixtures/7	share_diesel	35	%	measured	boadu-2019	3
+blend/tema-mixtures/8	share_diesel	40	%	measured	boadu-2019	3
+blend/tema-mixtures/9	share_diesel	45	%	measured	boadu-2019	3
+blend/tema-mixtures/10	share_diesel	50	%	measured	boadu-2019	3
+blend/tema-mixtures/11	share_diesel	55	%	measured	boadu-2019	3
+blend/tema-mixtures/12	share_diesel	60	%	measured	boadu-2019	3
+blend/tema-mixtures/13	share_diesel	65	%	measured	boadu-2019	3
+blend/tema-mixtures/14	share_diesel	70	%	measured	boadu-2019	3
+blend/tema-mixtures/15	share_diesel	75	%	measured	boadu-2019	3
+blend/tema-mixtures/16	share_diesel	80	%	measured	boadu-2019	3
+blend/tema-mixtures/17	share_diesel	85	%	measured	boadu-2019	3
+blend/tema-mixtures/18	share_diesel	90	%	measured	boadu-2019	3
+blend/tema-mixtures/19	share_diesel	95	%	measured	boadu-2019	3
+component/tema-mixtures/diesel	density	850.00	kg/m3	measured	boadu-2019	3
+component/tema-mixtures/diesel	viscosity	3.05	mm2/s	measured	boadu-2019	3
+component/burgas-mixtures/diesel	density	884.6	kg/m3	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/lco	density	935.0	kg/m3	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/hco	density	1036	kg/m3	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/slo	density	1112.1	kg/m3	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/diesel	viscosity_80C	2.97	mm2/s	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/lco	viscosity_80C	1.42	mm2/s	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/hco	viscosity_80C	4.42	mm2/s	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/slo	viscosity_80C	33.35	mm2/s	measured	stratiev-2023-cutters	4
+component/burgas-mixtures/vtb-a	density	1025.9	kg/m3	measured	stratiev-2023-cutters	5
+component/burgas-mixtures/vtb-c	density	1046.9	kg/m3	measured	stratiev-2023-cutters	5
+component/burgas-mixtures/vtb-b	density	1035.9	kg/m3	measured	stratiev-2023-cutters	5
+component/burgas-mixtures/vtb-a	viscosity_80C	2172	mm2/s	derived by the authors	stratiev-2023-cutters	5
+component/burgas-mixtures/vtb-c	viscosity_80C	5772	mm2/s	derived by the authors	stratiev-2023-cutters	5
+component/burgas-mixtures/vtb-b	viscosity_80C	2989	mm2/s	derived by the authors	stratiev-2023-cutters	5
+component/burgas-mixtures/fuel-oil	viscosity	110	mm2/s	design	stratiev-2023-cutters	13
+chart/burgas-thinned/lco	viscosity_top	250	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+chart/burgas-thinned/hco	viscosity_top	600	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+chart/burgas-thinned/slo	viscosity_top	1600	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+chart/burgas-thinned/diesel	viscosity_top	450	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-mixtures/vtb-a-lco-1	volume_share_cutter	0.320	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-1	volume_share_cutter	0.300	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-2	volume_share_cutter	0.422	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-2	volume_share_cutter	0.400	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-3	volume_share_cutter	0.523	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-3	volume_share_cutter	0.500	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-1	volume_share_cutter	0.283	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-1	volume_share_cutter	0.332	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-2	volume_share_cutter	0.381	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-2	volume_share_cutter	0.436	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-3	volume_share_cutter	0.480	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-3	volume_share_cutter	0.537	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-1	volume_share_cutter	0.217	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-1	volume_share_cutter	0.200	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-2	volume_share_cutter	0.322	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-2	volume_share_cutter	0.300	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-3	volume_share_cutter	0.425	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-3	volume_share_cutter	0.400	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-4	volume_share_cutter	0.526	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-4	volume_share_cutter	0.500	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-1	volume_share_cutter	0.189	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-1	volume_share_cutter	0.226	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-2	volume_share_cutter	0.285	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-2	volume_share_cutter	0.334	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-3	volume_share_cutter	0.383	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-3	volume_share_cutter	0.438	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-4	volume_share_cutter	0.482	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-4	volume_share_cutter	0.539	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-1	volume_share_cutter	0.324	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-1	volume_share_cutter	0.302	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-2	volume_share_cutter	0.427	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-2	volume_share_cutter	0.402	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-3	volume_share_cutter	0.528	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-3	volume_share_cutter	0.503	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-1	volume_share_cutter	0.287	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-1	volume_share_cutter	0.337	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-2	volume_share_cutter	0.386	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-2	volume_share_cutter	0.441	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-3	volume_share_cutter	0.485	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-3	volume_share_cutter	0.542	1	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-thinned/vtb-a-lco-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-lco-2	share_cutter	29.99	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-lco-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-lco-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-3	share_cutter	39.99	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-2	share_cutter	30.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-2	share_cutter	29.99	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-3	share_cutter	39.99	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-2	share_cutter	29.99	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-1	share_cutter	20.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-2	share_cutter	29.99	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-3	share_cutter	40.00	%	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-4	share_cutter	50.00	%	derived by the authors	stratiev-2023-cutters	image 14
+crude/leona	viscosity_100F	31.47	cSt	measured	corpoven-1997	-
+crude/leona	viscosity_122F	19.2	cSt	measured	corpoven-1997	-
+crude/leona	viscosity_140F	13.07	cSt	measured	corpoven-1997	-
+crude/leona-4	viscosity_100F	1.66	cSt	measured	corpoven-1997	-
+crude/leona-4	viscosity_140F	1.23	cSt	measured	corpoven-1997	-
+crude/leona-5	viscosity_100F	3.26	cSt	measured	corpoven-1997	-
+crude/leona-5	viscosity_140F	2.04	cSt	measured	corpoven-1997	-
+crude/leona-5	viscosity_210F	1.12	cSt	measured	corpoven-1997	-
+crude/leona-6	viscosity_100F	6.7	cSt	measured	corpoven-1997	-
+crude/leona-6	viscosity_140F	3.85	cSt	measured	corpoven-1997	-
+crude/leona-6	viscosity_210F	1.83	cSt	measured	corpoven-1997	-
+crude/leona-7	viscosity_140F	10.6	cSt	measured	corpoven-1997	-
+crude/leona-7	viscosity_210F	4.04	cSt	measured	corpoven-1997	-
+crude/leona-8	viscosity_140F	25.5	cSt	measured	corpoven-1997	-
+crude/leona-8	viscosity_210F	7.32	cSt	measured	corpoven-1997	-
+crude/leona-9	viscosity_140F	81.5	cSt	measured	corpoven-1997	-
+crude/leona-9	viscosity_210F	76.5	cSt	measured	corpoven-1997	-
+crude/leona-10	viscosity_210F	8,786	cSt	measured	corpoven-1997	-
+residue/leona-650	viscosity_210F	93	cSt	measured	corpoven-1997	-
+residue/leona-756	viscosity_210F	318	cSt	measured	corpoven-1997	-
+residue/leona-862	viscosity_210F	1,276	cSt	measured	corpoven-1997	-
+crude/merey-4	viscosity_100F	1.79	cSt	measured	corpoven-1997	-
+crude/merey-4	viscosity_140F	1.27	cSt	measured	corpoven-1997	-
+crude/merey-5	viscosity_100F	3.68	cSt	measured	corpoven-1997	-
+crude/merey-5	viscosity_140F	2.25	cSt	measured	corpoven-1997	-
+crude/merey-6	viscosity_100F	7.99	cSt	measured	corpoven-1997	-
+crude/merey-6	viscosity_140F	4.17	cSt	measured	corpoven-1997	-
+crude/merey-7	viscosity_140F	14.99	cSt	measured	corpoven-1997	-
+crude/merey-7	viscosity_210F	4.76	cSt	measured	corpoven-1997	-
+crude/merey-8	viscosity_140F	57.7	cSt	measured	corpoven-1997	-
+crude/merey-8	viscosity_210F	11.9	cSt	measured	corpoven-1997	-
+crude/merey-9	viscosity_140F	263.9	cSt	measured	corpoven-1997	-
+crude/merey-9	viscosity_210F	33.2	cSt	measured	corpoven-1997	-
+residue/merey-756	viscosity_210F	4,160.5	cSt	measured	corpoven-1997	-
+residue/merey-862	viscosity_210F	22,208	cSt	measured	corpoven-1997	-
+blend/tema-mixtures/1	density	818.00	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/1	viscosity	1.60	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/2	density	819.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/2	viscosity	1.70	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/3	density	820.00	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/3	viscosity	1.75	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/4	density	821.5	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/4	viscosity	1.90	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/5	density	823.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/5	viscosity	1.98	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/6	density	825.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/6	viscosity	2.05	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/7	density	827.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/7	viscosity	2.15	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/8	density	829.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/8	viscosity	2.28	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/9	density	832.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/9	viscosity	2.40	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/10	density	834.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/10	viscosity	2.55	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/11	density	836.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/11	viscosity	2.63	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/12	density	838.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/12	viscosity	2.70	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/13	density	840.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/13	viscosity	2.83	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/14	density	842.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/14	viscosity	2.93	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/15	density	844.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/15	viscosity	3.00	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/16	density	846.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/16	viscosity	3.00	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/17	density	848.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/17	viscosity	3.05	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/18	density	850.00	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/18	viscosity	3.05	mm2/s	measured	boadu-2019	3
+blend/tema-mixtures/19	density	850.50	kg/m3	measured	boadu-2019	3
+blend/tema-mixtures/19	viscosity	3.05	mm2/s	measured	boadu-2019	3
+blend/burgas-mixtures/vtb-a-lco-1	density	994.0	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-1	density_above_regular	−2.9	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-1	density	1.0278	g/cm3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-1	density_above_regular	−1.1	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-2	density	0.9892	g/cm3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-2	density_above_regular	1.7	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-2	density	1.028.9	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-2	density_above_regular	−1.1	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-3	density	0.9800	g/cm3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-lco-3	density_above_regular	1.6	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-3	density	1.030.2	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-hco-3	density_above_regular	−0.8	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-1	density	1.047.3	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-1	density_above_regular	−3.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-1	density	974.9	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-1	density_above_regular	−4.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-2	density	1.055.1	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-2	density_above_regular	−4.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-2	density	967.3	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-2	density_above_regular	3.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-3	density	1.058.7	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-slo-3	density_above_regular	−9.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-3	density	954.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-a-diesel-3	density_above_regular	5.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-1	density	1.017	g/cm3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-1	density_above_regular	3.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-1	density	1.034.2	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-1	density_above_regular	−2.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-2	density	1.008.5	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-2	density_above_regular	5.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-2	density	1.034.6	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-2	density_above_regular	−1.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-3	density	1.000.3	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-3	density_above_regular	7.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-3	density	1.035.1	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-3	density_above_regular	−1.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-4	density	991.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-lco-4	density_above_regular	9.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-4	density	1.035.5	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-hco-4	density_above_regular	0.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-1	density	1.047.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-1	density_above_regular	−2.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-1	density	999.5	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-1	density_above_regular	−2.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-2	density	1.053.4	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-2	density_above_regular	−4.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-2	density	987.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-2	density_above_regular	2.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-3	density	1.060.1	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-3	density_above_regular	−5.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-3	density	975.3	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-3	density_above_regular	6.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-4	density	1.067.2	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-slo-4	density_above_regular	−5.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-4	density	962.9	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-b-diesel-4	density_above_regular	9.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-1	density	1.015.4	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-1	density_above_regular	5.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-1	density	1.043.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-1	density_above_regular	0.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-2	density	1.006.6	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-2	density_above_regular	7.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-2	density	1.043.4	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-2	density_above_regular	1.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-3	density	995.7	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-lco-3	density_above_regular	8.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-3	density	1.042.7	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-hco-3	density_above_regular	1.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-1	density	1.064.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-1	density_above_regular	−1.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-1	density	981.8	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-1	density_above_regular	−10.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-2	density	1.070.3	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-2	density_above_regular	−2.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-2	density	968.7	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-2	density_above_regular	−7.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-3	density	1.075.6	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-slo-3	density_above_regular	−3.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-3	density	962.4	kg/m3	measured	stratiev-2023-cutters	10
+blend/burgas-mixtures/vtb-c-diesel-3	density_above_regular	3.0	kg/m3	derived by the authors	stratiev-2023-cutters	10
+blend/burgas-thinned/vtb-a-lco-1	viscosity_80C	131.36	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-lco-2	viscosity_80C	48.37	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-lco-3	viscosity_80C	21.48	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-lco-4	viscosity_80C	11.13	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-1	viscosity_80C	154.52	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-2	viscosity_80C	54.18	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-3	viscosity_80C	23.26	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-lco-4	viscosity_80C	11.65	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-1	viscosity_80C	215.10	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-2	viscosity_80C	68.20	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-3	viscosity_80C	27.28	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-lco-4	viscosity_80C	13.03	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-1	viscosity_80C	283.59	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-2	viscosity_80C	126.37	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-3	viscosity_80C	62.88	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-hco-4	viscosity_80C	34.55	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-1	viscosity_80C	342.04	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-2	viscosity_80C	145.31	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-3	viscosity_80C	69.56	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-hco-4	viscosity_80C	36.86	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-1	viscosity_80C	500.90	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-2	viscosity_80C	193.27	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-3	viscosity_80C	85.91	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-hco-4	viscosity_80C	42.86	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-1	viscosity_80C	717.91	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-2	viscosity_80C	438.62	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-3	viscosity_80C	277.67	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-slo-4	viscosity_80C	182.21	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-1	viscosity_80C	891.87	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-2	viscosity_80C	522.64	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-3	viscosity_80C	319.09	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-slo-4	viscosity_80C	202.32	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-1	viscosity_80C	1390.49	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-2	viscosity_80C	746.70	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-3	viscosity_80C	422.44	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-slo-4	viscosity_80C	251.24	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-1	viscosity_80C	222.46	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-2	viscosity_80C	92.61	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-3	viscosity_80C	44.09	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-a-diesel-4	viscosity_80C	23.65	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-1	viscosity_80C	266.16	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-2	viscosity_80C	105.53	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-3	viscosity_80C	48.47	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-b-diesel-4	viscosity_80C	25.11	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-1	viscosity_80C	383.42	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-2	viscosity_80C	137.88	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-3	viscosity_80C	58.80	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+blend/burgas-thinned/vtb-c-diesel-4	viscosity_80C	28.70	mm2/s	derived by the authors	stratiev-2023-cutters	image 14
+residue/merey-650	viscosity_210F	588.4	cSt	measured	corpoven-1997	-
+limit/burgas-mixtures/vtb-a-lco	share_needed	21.2	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-b-lco	share_needed	22.8	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-c-lco	share_needed	26.1	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-a-hco	share_needed	32.8	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-b-hco	share_needed	34.5	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-c-hco	share_needed	37.6	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-a-diesel	share_needed	28.5	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-b-diesel	share_needed	30.6	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-c-diesel	share_needed	33.6	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-a-slo	share_needed	60.3	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-b-slo	share_needed	62.5	%	derived by the authors	stratiev-2023-cutters	15
+limit/burgas-mixtures/vtb-c-slo	share_needed	64.1	%	derived by the authors	stratiev-2023-cutters	15

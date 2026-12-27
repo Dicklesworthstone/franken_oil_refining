@@ -2,7 +2,8 @@
 //!
 //! The two crudes here are made up: they only have to be unlike each other. The measured ones are mixed in `crates/forl-flowsheet/tests/crude_choice.rs`.
 
-use forl_assay::crude::{Crude, CrudeError, Cut, HELD};
+use forl_assay::crude::{Crude, CrudeError, Cut, HELD, RUNS_C};
+use forl_assay::viscosity;
 
 /// Two different crudes, cut at the same temperatures: a naphtha, a gas oil and a residue. The second has no gases.
 fn two() -> [Crude; 2] {
@@ -20,6 +21,14 @@ fn two() -> [Crude; 2] {
             0.0,
         ],
         groups,
+        // The gas oils were measured at both temperatures, the residues only at the higher, and what is lighter at none.
+        runs: if from_c < 200.0 {
+            [None; 2]
+        } else if from_c < 520.0 {
+            [Some(20.0 * sulfur), Some(6.0 * sulfur)]
+        } else {
+            [None, Some(100.0 * sulfur * sulfur * sulfur)]
+        },
     };
     let light = vec![
         cut(0.0, 20.0, 1.0, 0.63, 0.0, None),
@@ -189,4 +198,40 @@ fn what_is_no_crude_is_refused() {
     );
     let gravity = |g| Crude::new("x", g, light.cuts().to_vec(), light.curve().to_vec());
     assert_eq!(gravity(-1.0).unwrap_err(), CrudeError::OutsideRange);
+}
+
+#[test]
+fn a_mixture_runs_as_its_cuts_do() {
+    let [light, heavy] = two();
+    assert_eq!(RUNS_C.map(|c| (c * 1.8 + 32.0).round()), [140.0, 210.0]);
+    let mixed = Crude::mixed("both", &[(&light, 0.7), (&heavy, 0.3)]).unwrap();
+    let mut measured = 0;
+    for (number, cut) in mixed.cuts().iter().enumerate() {
+        let [a, b] = [&light, &heavy].map(|crude| &crude.cuts()[number]);
+        for at in 0..RUNS_C.len() {
+            let (Some(thin), Some(thick)) = (a.runs[at], b.runs[at]) else {
+                assert_eq!(cut.runs[at], None);
+                continue;
+            };
+            let wanted = viscosity::mixed(&[[0.7 * a.weight, thin], [0.3 * b.weight, thick]]);
+            assert_eq!(cut.runs[at], Some(wanted.unwrap()));
+            assert!(thin < wanted.unwrap() && wanted.unwrap() < thick);
+            measured += 1;
+        }
+    }
+    assert_eq!(measured, 3);
+
+    // What one crude does not know, the mixture does not know either, unless the other has none of it.
+    let mut cuts = light.cuts().to_vec();
+    cuts[2].runs[1] = None;
+    let less = Crude::new("less", light.gravity(), cuts, light.curve().to_vec()).unwrap();
+    let mixed = Crude::mixed("both", &[(&less, 0.7), (&heavy, 0.3)]).unwrap();
+    assert_eq!(mixed.cuts()[2].runs[1], None);
+    assert!(mixed.cuts()[2].runs[0].is_some());
+    for wrong in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+        let mut cuts = light.cuts().to_vec();
+        cuts[2].runs[0] = Some(wrong);
+        let made = Crude::new("wrong", light.gravity(), cuts, light.curve().to_vec());
+        assert_eq!(made, Err(CrudeError::OutsideRange));
+    }
 }

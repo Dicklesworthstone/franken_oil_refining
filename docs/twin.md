@@ -72,7 +72,8 @@ digit, because examples and the test files they share took powers, logarithms an
 | Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
 | Refinery from crude | 1 | One crude through both towers, coker, cracker, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network, and since RC-33.70 the wash of its own gas. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both |
 | Refinery on another crude than its own | 1 | Merey mixed into Leona, in the refinery that was built for Leona: 0 to 36 in 100 in the usual hour, less at other settings of the crude tower. The reformer's inlets go down until its liquid holds as many aromatics as before. A second calculation agrees. Nobody has measured such a refinery, and every end so far is the end of a law and not of a plant | A refinery's own numbers on two crudes |
-| Mixture of two crudes | 1 | Weights, volumes and contents add up. Twelve measured blends were foretold blind and missed: yields by 1.82 wt% where 0.9 was allowed, densities by 0.018 g/cm³ where 0.002, and equal parts do as well as the shares. Three of the twelve samples seem to hold hardly any of the crude that their label names. Yields and densities only: what the cuts hold was not tested | Measured blends from another laboratory |
+| Mixture of two crudes | 1 | Weights, volumes and contents add up. Twelve measured blends were foretold blind and missed: yields by 1.82 wt% where 0.9 was allowed, densities by 0.018 g/cm³ where 0.002, and equal parts do as well as the shares. Three of the twelve samples seem to hold hardly any of the crude that their label names. Mixtures of oils from two more laboratories miss the densities too, by 2.0 and 4.6 kg/m³ (RC-33.85). Yields and densities only: what the cuts hold was not tested | Measured blends from another laboratory |
+| Viscosity of oils and of their mixtures | 1 | ln ln(v + 0.8) adds up by weight, and the line of ASTM D341 between measured temperatures. Nineteen measured mixtures of one pair of oils, diesel and kerosene from Tema, were foretold blind and missed by 13.8 in 100 where 3 were allowed. Of their densities and of 40 from Burgas, twelve pairs from three residues and four cutter stocks, volumes that add up miss 2.0 and 4.6 kg/m³ where 1 and 2 were allowed. The 48 viscosities that Burgas prints were calculated with the same rule and judge nothing | Measured mixtures of residue and cutter stock |
 | Naphtha hydrotreater | 1 | Exchanger, charge heater, bed, drum with its hydrogen going round, and a stripper of 20 trays with a fired reboiler, in front of the reformer. FrankenSim's equation of state, the temperatures of a design in Kaduna, the reflux of a stripper in Balikpapan. Nothing is fitted, and a second calculation finds the same day. Of a forecast stamped before the heats were read, the charge heater holds: 1.0 in 100 from Kaduna's design, 7.9 and 19.4 below two tests in Detroit. The stripper's heater fails: 28 below Kaduna's, twice and three times what Detroit's burned. The bed removes nothing, because FORL's naphtha holds no sulfur (RC-33.72, below) | A unit that prints its stripper's reflux and feed temperature beside its heats |
 | Gas plant | 1 | A drum, an absorber, a desorber, a stabilizer and a second absorber, every balance on every stage, FrankenSim's equation of state, published constants. Nothing is fitted. A forecast for a plant in China, stamped before the answers were read, misses its eight temperatures by 24.0 K, where 5 were allowed and a rival without any column misses by 14.2. Most of it is the foot of one tower, for which the paper prints 56.3 °C in one table and 120.5 in another. The four products come within 1.5 t/h, where 3.1 were allowed and a sharp cut misses by 1.9 (RC-33.67, below). The same columns, foretold for ENAP's refinery at Bío Bío in Chile, hold on the design (seven temperatures within 2.2 K, two recycles within 8.1 in 100) and on four temperatures of a measured day (4.0 K). They fail on that day's fuel gas: 15.5 in 100 too much, where 5 were allowed (RC-33.69, below). Since RC-33.68 it stands in FORL's refinery, behind its cracker and its coker | Trays that weep, and water. A measured day whose flows close. A main fractionator that takes the wash oil back |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
@@ -2796,6 +2797,64 @@ the 72 yields.
 
 `python3 scripts/plant/crude_blends_reference.py --check` finds the stamped forecast again and judges it. `cargo test --locked -p forl-assay --test crude_blends -- --nocapture` calculates it with FORL's library.
 
+### How thick do the oils run?
+
+A refiner asks it of nearly every oil, and FORL's refinery had no answer. The page that prints Leona and Merey prints the viscosity of most of their cuts at two or three temperatures. Two rules make an answer of that (RC-33.85): ln ln(v + 0.8)
+adds up by weight in a mixture, known as Refutas, and the line of ASTM D341 leads from one temperature to another. The library is `forl_assay::viscosity`. The first rule stood in `forl_stream` already, and a test holds the
+two against each other.
+
+Two papers were to judge the rules. The bead's rule was stamped with every digit of theirs covered, then the pure oils and the shares were opened and the forecast stamped, then the mixtures were read. Boadu mixed diesel and kerosene of
+the Tema refinery in Ghana (JASEM 2019, 23(7), CC BY 4.0). Stratiev and others thinned three residues of the Burgas refinery with four cutter stocks (Processes 2023, 11, 1733, CC BY 4.0).
+
+| Judgment | Found | Allowed | |
+|---|---|---|---|
+| Tema, 19 viscosities, typical miss | 13.8 in 100 | 3 | fails |
+| Burgas, 48 viscosities, typical miss | 0.25 in 100 | 20 | holds, and says nothing: see below |
+| Better than simple guesses | Tema's viscosities: a plain average is nearer, 7.5 in 100. Burgas' densities: averaging by weight is nearly as good, 5.1 against 4.6 kg/m³ | 0.8 times | fails |
+| Densities, typical miss | Tema 2.0, Burgas 4.6 kg/m³ | 1.0 and 2.0 | fails |
+| The density that Burgas' authors expected themselves | 27 of 40 agree | 36, within 0.3 kg/m³ | fails |
+| The crudes' own page, not blind | five residues, typical miss 12.0 in 100, three middle temperatures, 2.2 | 15 and 5, but at least five middle temperatures | undecided |
+| In the refinery | the day's 792 numbers, each viscosity with its two ends, differ by at most 7.5 in 10⁸ from a second calculation without FORL's code. The mixtures of Leona and Merey and the month's settings answer or refuse by name, and nothing else in the day or the year moves | 1 in 10⁶ | holds |
+
+So "Viscosity of oils and of their mixtures" stands at level 1, and no measured mixture supports the rule yet.
+
+- **The 48 viscosities of Burgas are no measurements.** When the marks of the paper's Figure 4 were read, they lay 0.17 in 100 from the forecast on average, and none was a whole step of the drawing away. No laboratory
+  measures like that. The authors calculated them with the same rule, and the paper does not say that they were measured. The stamped rule had called them measured. So FORL knows that it calculates as the authors do, and nothing about the oils.
+  The paper did measure a fourth residue, thinned with heavy cycle oil, and gives 8.8 in 100 as the average miss of its own equations there.
+- **Tema's mixtures are all thicker than foretold,** by 3 to 21 in 100, and thicker even than the plain average of the two oils says. From 85 in 100 diesel on the table prints the viscosity of pure diesel.
+- **What was seen afterwards, and changes no verdict.** A wrong share cannot explain Tema's table. At 75 in 100 diesel the density would mean 84 and the viscosity 98. The mixtures are up to 3.6 kg/m³ denser than adding
+  volumes gives. The oil trade's own formula for the shrinking of mixtures gives 0.04 at most for this pair.
+- **At Burgas the cutter decides.** With light cycle oil the mixtures are 4.5 kg/m³ denser than their volumes say on average, with slurry oil 3.8 lighter. Heavy cycle oil fits, 0.5 on average. Diesel goes both ways, from 10.4 lighter to 8.6 denser. No rule that
+  knows only densities can give that.
+- **The authors' own sum** is missed 13 times by more than 0.3 kg/m³, never by more than 0.5. All 13 stand where the table prints whole kilograms.
+- **One mixture was seen too early.** The one with 5 in 100 diesel was opened by mistake before the forecast was stamped. The program was fixed by then. Without that mixture every verdict is the same.
+- **A misprint.** Leona's cut from 862 to 968 °F is printed with 81.5 mm²/s at 140 °F and 76.5 at 210 °F. No oil thins so little. FORL gives the cut the slope of its neighbor and gets 15.9. For her residue above 862 °F to add up it
+  would have to be 12.9.
+
+**In the refinery** the state of the day tells the viscosity at 60 and at 98.9 °C of what leaves both crude towers, in m²/s, with the two ends between which it must lie. Where the page has no viscosity for a part, that part counts once as thin as its
+measured neighbor below and once as thick as the one above. If the ends lie more than 5 in 100 from the middle, the file says nothing.
+
+| Oil, first hour of the day | 60 °C, mm²/s | Ends away, in 100 | 98.9 °C, mm²/s | Ends away, in 100 |
+|---|---|---|---|---|
+| Light diesel, `TOWER.3` | 1.27 | 4.4 | not said | |
+| Diesel, `TOWER.4` | 2.11 | 0.32 | not said | |
+| Gas oil of the crude tower, `TOWER.5` | 4.46 | 0.01 | 2.05 | 0.79 |
+| These three together, the hydrotreater's feed, `DIESELS.0` | 2.07 | 1.5 | not said | |
+| Residue of the crude tower, `TOWER.6` | not said | | 70.1 | 0.58 |
+| Light vacuum gas oil, `VACUUM.2` | 9.82 | 0.05 | 3.74 | 0.85 |
+| Heavy vacuum gas oil, `VACUUM.3` | not said | | 16.7 | under 0.01 |
+| Both together, the cracker's feed, `GASOILS.0` | not said | | 6.66 | 0.58 |
+| Residue of the vacuum tower, `VACUUM.4` | not said | | 21,019 | under 0.01 |
+
+- **Why the others are silent.** Gas, naphtha and kerosene are mostly molecules, and the page prints no viscosity for those. The lightest measured cut has no number at 98.9 °C, which leaves the diesels open there. What boils
+  above 968 °F was measured at 98.9 °C only, which leaves the heavy oils open at 60. Oils that come from a reactor have none at all, because no source here prints one.
+- **With Merey in the crude the heavy oils fall silent too.** Her page measures nothing above 968 °F, and 30 in 100 of Leona's heavy vacuum gas oil boil there, 13 in 100 of the cracker's feed. Of the four oils that
+  `crude_choice` tells, only the diesel still answers: 2.07 mm²/s at 60 °C with Leona alone, 2.17 with 35 in 100 Merey. Without Merey all four answer at each of the month's eight settings.
+- **The ends say how much is unmeasured, and no more.** They do not hold the error of the rule itself, which Tema's mixtures show.
+
+`python3 scripts/plant/mixtures_reference.py --check` finds the stamped forecast again and judges it. `python3 scripts/plant/viscosity_reference.py --day FILE` calculates the viscosities of a state file a second time.
+`scripts/e2e/rc_33_viscosity.sh OUT [DAY]` runs both and plants four faults that they must find.
+
 ## 4. Physics from FrankenSim
 
 FORL takes solvers from FrankenSim instead of writing its own, where Cargo can link them. Each link is one crate, imported by one FORL
@@ -2907,7 +2966,7 @@ file twice, checks it, and plants 14 faults.
 
 ### A day of the refinery that starts from crude
 
-`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray, the gas plant stage by stage, the naphtha's hydrotreater, and the fires on its own gas: 24 hours, 12,557 rows for each, 793 streams, places and machines.
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray, the gas plant stage by stage, the naphtha's hydrotreater, and the fires on its own gas: 24 hours, 12,653 rows for each, 793 streams, places and machines.
 It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
 its first hour is the plant's crude, which has thermometers to compare with.
 
@@ -2934,7 +2993,7 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |
 | The gas plant (level 1, RC-33.68): the 67 stages of its four towers with temperature, both flows, their heat and their densities, the drum, 24 streams inside with every molecule, and the heat of both reboilers, the condenser and five coolers | Any size, the trays, water, and the main fractionator that takes the wash oil back |
 | The coke that the coker makes, as an hour's average | Which drum fills, and for how long |
-| For every oil its density and the range in which it boils, where a source or a tower says so | A viscosity or a color |
+| For every oil its density and the range in which it boils, where a source or a tower says so. For nine oils from the two crude towers how thick they run at 60 or 98.9 °C, with the two ends between which that lies (level 1, RC-33.85) | A color, and the viscosity of gas, naphtha, kerosene and of every oil from a reactor |
 | 24 steady states | What happens between two of them |
 
 **Two layers.** The refinery's books count molecules and elements to the last one, and a tower separates slices of a boiling curve in kilograms. So a product of a tower stands in the file twice: `TOWER/diesel` as the

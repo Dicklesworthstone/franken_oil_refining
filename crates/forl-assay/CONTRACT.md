@@ -200,12 +200,28 @@ itself.
 
     cargo test --locked -p forl-assay --test crude --test crude_blends
 
+## How thick an oil runs
+
+`viscosity` holds two rules and refuses to guess outside of what was measured.
+
+- **One oil at another temperature:** `Measured` takes two or more measured points and follows the line of ASTM D341 between neighbors, from the first to the last and no further. It ends at 0.9 mm²/s, below which the line needs another form.
+  `thins_like` puts the slope of one oil on the single point of another.
+- **A mixture:** `mixed` adds up ln ln(v + 0.8) by weight (Refutas). It takes no part below 0.3 mm²/s, where the index soon has no value.
+- **Parts that nobody measured:** `mixed_between` takes for each part the two viscosities between which it must lie, and gives the mixture's two ends and the middle by the index. Infinite is no end: the caller names one.
+- A `crude::Cut` carries its viscosities at 60 and 98.9 °C where the page prints them, and `Crude::mixed` mixes them cut by cut.
+
+`forl_stream::blend::RefutasCard` is the same rule with stock-keeping around it. `crates/forl-flowsheet/tests/oil_viscosity.rs` holds the two against each other to 1 part in 10^12.
+
+**No measurement supports the rule for mixtures yet.** Nineteen measured mixtures of diesel and kerosene are thicker than foretold, by 13.8 in 100 where 3 were allowed, and a plain average is nearer. The 48 numbers of a second paper turned out to be calculated with the same rule (RC-33.85, `docs/twin.md`).
+
+    cargo test --locked -p forl-assay --test viscosity --test mixtures
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs", "src/crude.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs", "src/crude.rs", "src/viscosity.rs"] },
 ]
 ```

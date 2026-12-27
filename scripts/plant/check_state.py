@@ -99,7 +99,7 @@ import re
 import sys
 
 COLUMNS = ["time_s", "object", "quantity", "value", "unit", "level", "source"]
-UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m", "J/kg", "1/s", "W/(m2 K)"}
+UNITS = {"kg/s", "K", "Pa", "J", "mol", "kg", "m", "1", "W/m", "kg/kg", "mol/mol", "kg/m3", "W", "m2", "m3/s", "m/s", "N/m", "J/kg", "1/s", "W/(m2 K)", "m2/s"}
 GRAMS = {"C": 12.011, "H": 1.008, "N": 14.007, "O": 15.999, "S": 32.06}
 # Only the oils of a crude hold these.
 METALS = {"Ni": 58.693, "V": 50.942}
@@ -401,6 +401,9 @@ def compare(rows, step, figures):
             value = value.replace(",", ".")
         value = value.replace(",", "") if re.fullmatch(r"\d{1,3}(,\d{3})+", value) else value
         value = value.replace(".", "") if re.fullmatch(r"\d{1,3}(\.\d{3}){2,}", value) else value
+        value = value.replace(" ", "") if re.fullmatch(r"\d{1,3}( \d{3})+", value) else value
+        # 1.028.9 is 1028.9: with two dots, only the last one can be the decimal one.
+        value = value.replace(".", "", value.count(".") - 1) if re.fullmatch(r"\d{1,3}(\.\d{3})+\.\d{1,2}", value) else value
         # A range such as 138-145 is nothing to compare with.
         number = re.match(r"[-+]?\d[\d.]*(?:[eE][-+]?\d+)?(?![-,\d.eE])", value)
         if number and unit in SI:

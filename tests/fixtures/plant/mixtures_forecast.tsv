@@ -1,0 +1,828 @@
+mixture	quantity	who	value
+1	tema density	forl	817.700000
+1	tema viscosity	forl	1.549064
+1	tema viscosity	logarithms	1.556361
+1	tema viscosity	plain average	1.580561
+1	tema viscosity	index by volume	1.547158
+1	tema viscosity	larger part	1.500000
+1	tema density	larger part	816.000000
+2	tema density	forl	819.400000
+2	tema viscosity	forl	1.600239
+2	tema viscosity	logarithms	1.614593
+2	tema viscosity	plain average	1.660788
+2	tema viscosity	index by volume	1.596467
+2	tema viscosity	larger part	1.500000
+2	tema density	larger part	816.000000
+3	tema density	forl	821.100000
+3	tema viscosity	forl	1.653637
+3	tema viscosity	logarithms	1.674749
+3	tema viscosity	plain average	1.740683
+3	tema viscosity	index by volume	1.648052
+3	tema viscosity	larger part	1.500000
+3	tema density	larger part	816.000000
+4	tema density	forl	822.800000
+4	tema viscosity	forl	1.709373
+4	tema viscosity	logarithms	1.736884
+4	tema viscosity	plain average	1.820248
+4	tema viscosity	index by volume	1.702046
+4	tema viscosity	larger part	1.500000
+4	tema density	larger part	816.000000
+5	tema density	forl	824.500000
+5	tema viscosity	forl	1.767571
+5	tema viscosity	logarithms	1.801053
+5	tema viscosity	plain average	1.899485
+5	tema viscosity	index by volume	1.758590
+5	tema viscosity	larger part	1.500000
+5	tema density	larger part	816.000000
+6	tema density	forl	826.200000
+6	tema viscosity	forl	1.828363
+6	tema viscosity	logarithms	1.867314
+6	tema viscosity	plain average	1.978395
+6	tema viscosity	index by volume	1.817837
+6	tema viscosity	larger part	1.500000
+6	tema density	larger part	816.000000
+7	tema density	forl	827.900000
+7	tema viscosity	forl	1.891889
+7	tema viscosity	logarithms	1.935726
+7	tema viscosity	plain average	2.056982
+7	tema viscosity	index by volume	1.879951
+7	tema viscosity	larger part	1.500000
+7	tema density	larger part	816.000000
+8	tema density	forl	829.600000
+8	tema viscosity	forl	1.958298
+8	tema viscosity	logarithms	2.006348
+8	tema viscosity	plain average	2.135246
+8	tema viscosity	index by volume	1.945107
+8	tema viscosity	larger part	1.500000
+8	tema density	larger part	816.000000
+9	tema density	forl	831.300000
+9	tema viscosity	forl	2.027749
+9	tema viscosity	logarithms	2.079242
+9	tema viscosity	plain average	2.213190
+9	tema viscosity	index by volume	2.013493
+9	tema viscosity	larger part	1.500000
+9	tema density	larger part	816.000000
+10	tema density	forl	833.000000
+10	tema viscosity	forl	2.100411
+10	tema viscosity	logarithms	2.154470
+10	tema viscosity	plain average	2.290816
+10	tema viscosity	index by volume	2.085312
+10	tema viscosity	larger part	3.050000
+10	tema density	larger part	850.000000
+11	tema density	forl	834.700000
+11	tema viscosity	forl	2.176463
+11	tema viscosity	logarithms	2.232098
+11	tema viscosity	plain average	2.368126
+11	tema viscosity	index by volume	2.160783
+11	tema viscosity	larger part	3.050000
+11	tema density	larger part	850.000000
+12	tema density	forl	836.400000
+12	tema viscosity	forl	2.256099
+12	tema viscosity	logarithms	2.312189
+12	tema viscosity	plain average	2.445122
+12	tema viscosity	index by volume	2.240140
+12	tema viscosity	larger part	3.050000
+12	tema density	larger part	850.000000
+13	tema density	forl	838.100000
+13	tema viscosity	forl	2.339523
+13	tema viscosity	logarithms	2.394812
+13	tema viscosity	plain average	2.521805
+13	tema viscosity	index by volume	2.323637
+13	tema viscosity	larger part	3.050000
+13	tema density	larger part	850.000000
+14	tema density	forl	839.800000
+14	tema viscosity	forl	2.426954
+14	tema viscosity	logarithms	2.480034
+14	tema viscosity	plain average	2.598178
+14	tema viscosity	index by volume	2.411546
+14	tema viscosity	larger part	3.050000
+14	tema density	larger part	850.000000
+15	tema density	forl	841.500000
+15	tema viscosity	forl	2.518626
+15	tema viscosity	logarithms	2.567927
+15	tema viscosity	plain average	2.674242
+15	tema viscosity	index by volume	2.504163
+15	tema viscosity	larger part	3.050000
+15	tema density	larger part	850.000000
+16	tema density	forl	843.200000
+16	tema viscosity	forl	2.614790
+16	tema viscosity	logarithms	2.658561
+16	tema viscosity	plain average	2.750000
+16	tema viscosity	index by volume	2.601807
+16	tema viscosity	larger part	3.050000
+16	tema density	larger part	850.000000
+17	tema density	forl	844.900000
+17	tema viscosity	forl	2.715713
+17	tema viscosity	logarithms	2.752009
+17	tema viscosity	plain average	2.825453
+17	tema viscosity	index by volume	2.704824
+17	tema viscosity	larger part	3.050000
+17	tema density	larger part	850.000000
+18	tema density	forl	846.600000
+18	tema viscosity	forl	2.821681
+18	tema viscosity	logarithms	2.848348
+18	tema viscosity	plain average	2.900602
+18	tema viscosity	index by volume	2.813585
+18	tema viscosity	larger part	3.050000
+18	tema density	larger part	850.000000
+19	tema density	forl	848.300000
+19	tema viscosity	forl	2.933000
+19	tema viscosity	logarithms	2.947652
+19	tema viscosity	plain average	2.975451
+19	tema viscosity	index by volume	2.928498
+19	tema viscosity	larger part	3.050000
+19	tema density	larger part	850.000000
+vtb-a-lco-1	burgas density	forl	996.812000
+vtb-a-lco-1	burgas density	by weight	998.615738
+vtb-a-lco-1	burgas density	larger part	1025.900000
+vtb-a-lco-1	burgas regular	forl	996.812000
+vtb-a-hco-1	burgas density	forl	1028.930000
+vtb-a-hco-1	burgas density	by weight	1028.950820
+vtb-a-hco-1	burgas density	larger part	1025.900000
+vtb-a-hco-1	burgas regular	forl	1028.930000
+vtb-a-lco-2	burgas density	forl	987.540200
+vtb-a-lco-2	burgas density	by weight	989.581060
+vtb-a-lco-2	burgas density	larger part	1025.900000
+vtb-a-lco-2	burgas regular	forl	987.540200
+vtb-a-hco-2	burgas density	forl	1029.940000
+vtb-a-hco-2	burgas density	by weight	1029.963771
+vtb-a-hco-2	burgas density	larger part	1025.900000
+vtb-a-hco-2	burgas regular	forl	1029.940000
+vtb-a-lco-3	burgas density	forl	978.359300
+vtb-a-lco-3	burgas density	by weight	980.466227
+vtb-a-lco-3	burgas density	larger part	935.000000
+vtb-a-lco-3	burgas regular	forl	978.359300
+vtb-a-hco-3	burgas density	forl	1030.950000
+vtb-a-hco-3	burgas density	by weight	1030.974737
+vtb-a-hco-3	burgas density	larger part	1036.000000
+vtb-a-hco-3	burgas regular	forl	1030.950000
+vtb-a-slo-1	burgas density	forl	1050.294600
+vtb-a-slo-1	burgas density	by weight	1051.730119
+vtb-a-slo-1	burgas density	larger part	1025.900000
+vtb-a-slo-1	burgas regular	forl	1050.294600
+vtb-a-diesel-1	burgas density	forl	978.988400
+vtb-a-diesel-1	burgas density	by weight	983.511345
+vtb-a-diesel-1	burgas density	larger part	1025.900000
+vtb-a-diesel-1	burgas regular	forl	978.988400
+vtb-a-slo-2	burgas density	forl	1058.742200
+vtb-a-slo-2	burgas density	by weight	1060.397360
+vtb-a-slo-2	burgas density	larger part	1025.900000
+vtb-a-slo-2	burgas regular	forl	1058.742200
+vtb-a-diesel-2	burgas density	forl	964.293200
+vtb-a-diesel-2	burgas density	by weight	969.384642
+vtb-a-diesel-2	burgas density	larger part	1025.900000
+vtb-a-diesel-2	burgas regular	forl	964.293200
+vtb-a-slo-3	burgas density	forl	1067.276000
+vtb-a-slo-3	burgas density	by weight	1069.013730
+vtb-a-slo-3	burgas density	larger part	1025.900000
+vtb-a-slo-3	burgas regular	forl	1067.276000
+vtb-a-diesel-3	burgas density	forl	950.021900
+vtb-a-diesel-3	burgas density	by weight	955.247137
+vtb-a-diesel-3	burgas density	larger part	884.600000
+vtb-a-diesel-3	burgas regular	forl	950.021900
+vtb-b-lco-1	burgas density	forl	1014.004700
+vtb-b-lco-1	burgas density	by weight	1015.710640
+vtb-b-lco-1	burgas density	larger part	1035.900000
+vtb-b-lco-1	burgas regular	forl	1014.004700
+vtb-b-hco-1	burgas density	forl	1035.920000
+vtb-b-hco-1	burgas density	by weight	1035.920002
+vtb-b-hco-1	burgas density	larger part	1035.900000
+vtb-b-hco-1	burgas regular	forl	1035.920000
+vtb-b-lco-2	burgas density	forl	1003.410200
+vtb-b-lco-2	burgas density	by weight	1005.625280
+vtb-b-lco-2	burgas density	larger part	1035.900000
+vtb-b-lco-2	burgas regular	forl	1003.410200
+vtb-b-hco-2	burgas density	forl	1035.930000
+vtb-b-hco-2	burgas density	by weight	1035.930002
+vtb-b-hco-2	burgas density	larger part	1035.900000
+vtb-b-hco-2	burgas regular	forl	1035.930000
+vtb-b-lco-3	burgas density	forl	993.017500
+vtb-b-lco-3	burgas density	by weight	995.522930
+vtb-b-lco-3	burgas density	larger part	1035.900000
+vtb-b-lco-3	burgas regular	forl	993.017500
+vtb-b-hco-3	burgas density	forl	1035.940000
+vtb-b-hco-3	burgas density	by weight	1035.940002
+vtb-b-hco-3	burgas density	larger part	1035.900000
+vtb-b-hco-3	burgas regular	forl	1035.940000
+vtb-b-lco-4	burgas density	forl	982.826600
+vtb-b-lco-4	burgas density	by weight	985.409274
+vtb-b-lco-4	burgas density	larger part	935.000000
+vtb-b-lco-4	burgas regular	forl	982.826600
+vtb-b-hco-4	burgas density	forl	1035.950000
+vtb-b-hco-4	burgas density	by weight	1035.950002
+vtb-b-hco-4	burgas density	larger part	1036.000000
+vtb-b-hco-4	burgas regular	forl	1035.950000
+vtb-b-slo-1	burgas density	forl	1050.301800
+vtb-b-slo-1	burgas density	by weight	1051.149181
+vtb-b-slo-1	burgas density	larger part	1035.900000
+vtb-b-slo-1	burgas regular	forl	1050.301800
+vtb-b-diesel-1	burgas density	forl	1001.706200
+vtb-b-diesel-1	burgas density	by weight	1005.703685
+vtb-b-diesel-1	burgas density	larger part	1035.900000
+vtb-b-diesel-1	burgas regular	forl	1001.706200
+vtb-b-slo-2	burgas density	forl	1057.617000
+vtb-b-slo-2	burgas density	by weight	1058.735748
+vtb-b-slo-2	burgas density	larger part	1035.900000
+vtb-b-slo-2	burgas regular	forl	1057.617000
+vtb-b-diesel-2	burgas density	forl	985.365800
+vtb-b-diesel-2	burgas density	by weight	990.533545
+vtb-b-diesel-2	burgas density	larger part	1035.900000
+vtb-b-diesel-2	burgas regular	forl	985.365800
+vtb-b-slo-3	burgas density	forl	1065.084600
+vtb-b-slo-3	burgas density	by weight	1066.372879
+vtb-b-slo-3	burgas density	larger part	1035.900000
+vtb-b-slo-3	burgas regular	forl	1065.084600
+vtb-b-diesel-3	burgas density	forl	969.630600
+vtb-b-diesel-3	burgas density	by weight	975.442016
+vtb-b-diesel-3	burgas density	larger part	1035.900000
+vtb-b-diesel-3	burgas regular	forl	969.630600
+vtb-b-slo-4	burgas density	forl	1072.628400
+vtb-b-slo-4	burgas density	by weight	1073.979967
+vtb-b-slo-4	burgas density	larger part	1035.900000
+vtb-b-slo-4	burgas regular	forl	1072.628400
+vtb-b-diesel-4	burgas density	forl	954.349300
+vtb-b-diesel-4	burgas density	by weight	960.309491
+vtb-b-diesel-4	burgas density	larger part	884.600000
+vtb-b-diesel-4	burgas regular	forl	954.349300
+vtb-c-lco-1	burgas density	forl	1010.644400
+vtb-c-lco-1	burgas density	by weight	1013.358048
+vtb-c-lco-1	burgas density	larger part	1046.900000
+vtb-c-lco-1	burgas regular	forl	1010.644400
+vtb-c-hco-1	burgas density	forl	1043.608200
+vtb-c-hco-1	burgas density	by weight	1043.632198
+vtb-c-hco-1	burgas density	larger part	1046.900000
+vtb-c-hco-1	burgas regular	forl	1043.608200
+vtb-c-lco-2	burgas density	forl	999.118700
+vtb-c-lco-2	burgas density	by weight	1002.185077
+vtb-c-lco-2	burgas density	larger part	1046.900000
+vtb-c-lco-2	burgas regular	forl	999.118700
+vtb-c-hco-2	burgas density	forl	1042.518200
+vtb-c-hco-2	burgas density	by weight	1042.545597
+vtb-c-hco-2	burgas density	larger part	1046.900000
+vtb-c-hco-2	burgas regular	forl	1042.518200
+vtb-c-lco-3	burgas density	forl	987.816800
+vtb-c-lco-3	burgas density	by weight	990.975873
+vtb-c-lco-3	burgas density	larger part	935.000000
+vtb-c-lco-3	burgas regular	forl	987.816800
+vtb-c-hco-3	burgas density	forl	1041.417300
+vtb-c-hco-3	burgas density	by weight	1041.445820
+vtb-c-hco-3	burgas density	larger part	1036.000000
+vtb-c-hco-3	burgas regular	forl	1041.417300
+vtb-c-slo-1	burgas density	forl	1065.612400
+vtb-c-slo-1	burgas density	by weight	1066.428733
+vtb-c-slo-1	burgas density	larger part	1046.900000
+vtb-c-slo-1	burgas regular	forl	1065.612400
+vtb-c-diesel-1	burgas density	forl	992.204900
+vtb-c-diesel-1	burgas density	by weight	998.136599
+vtb-c-diesel-1	burgas density	larger part	1046.900000
+vtb-c-diesel-1	burgas regular	forl	992.204900
+vtb-c-slo-2	burgas density	forl	1072.067200
+vtb-c-slo-2	burgas density	by weight	1073.006986
+vtb-c-slo-2	burgas density	larger part	1046.900000
+vtb-c-slo-2	burgas regular	forl	1072.067200
+vtb-c-diesel-2	burgas density	forl	975.325700
+vtb-c-diesel-2	burgas density	by weight	981.983608
+vtb-c-diesel-2	burgas density	larger part	1046.900000
+vtb-c-diesel-2	burgas regular	forl	975.325700
+vtb-c-slo-3	burgas density	forl	1078.522000
+vtb-c-slo-3	burgas density	by weight	1079.506499
+vtb-c-slo-3	burgas density	larger part	1046.900000
+vtb-c-slo-3	burgas regular	forl	1078.522000
+vtb-c-diesel-3	burgas density	forl	958.933400
+vtb-c-diesel-3	burgas density	by weight	965.752285
+vtb-c-diesel-3	burgas density	larger part	884.600000
+vtb-c-diesel-3	burgas regular	forl	958.933400
+vtb-a-lco-1	burgas viscosity (weight)	forl	131.404085
+vtb-a-lco-1	burgas viscosity (weight)	logarithms	501.124373
+vtb-a-lco-1	burgas viscosity (weight)	plain average	1737.884000
+vtb-a-lco-1	burgas viscosity (weight)	index by volume	111.188829
+vtb-a-lco-1	burgas viscosity (weight)	Chevron by volume	155.179388
+vtb-a-lco-1	burgas viscosity (volume)	forl	154.705464
+vtb-a-lco-1	burgas viscosity (volume)	logarithms	557.066586
+vtb-a-lco-1	burgas viscosity (volume)	plain average	1769.211071
+vtb-a-lco-1	burgas viscosity (volume)	index by volume	131.404085
+vtb-a-lco-1	burgas viscosity (volume)	Chevron by volume	181.157958
+vtb-a-lco-2	burgas viscosity (weight)	forl	48.361975
+vtb-a-lco-2	burgas viscosity (weight)	logarithms	240.883379
+vtb-a-lco-2	burgas viscosity (weight)	plain average	1521.043058
+vtb-a-lco-2	burgas viscosity (weight)	index by volume	40.629023
+vtb-a-lco-2	burgas viscosity (weight)	Chevron by volume	59.393061
+vtb-a-lco-2	burgas viscosity (volume)	forl	57.608489
+vtb-a-lco-2	burgas viscosity (volume)	logarithms	277.120316
+vtb-a-lco-2	burgas viscosity (volume)	plain average	1562.525820
+vtb-a-lco-2	burgas viscosity (volume)	index by volume	48.361975
+vtb-a-lco-2	burgas viscosity (volume)	Chevron by volume	70.401075
+vtb-a-lco-3	burgas viscosity (weight)	forl	21.505538
+vtb-a-lco-3	burgas viscosity (weight)	logarithms	115.619538
+vtb-a-lco-3	burgas viscosity (weight)	plain average	1303.768000
+vtb-a-lco-3	burgas viscosity (weight)	index by volume	18.321564
+vtb-a-lco-3	burgas viscosity (weight)	Chevron by volume	26.629297
+vtb-a-lco-3	burgas viscosity (volume)	forl	25.349759
+vtb-a-lco-3	burgas viscosity (volume)	logarithms	135.906500
+vtb-a-lco-3	burgas viscosity (volume)	plain average	1351.621925
+vtb-a-lco-3	burgas viscosity (volume)	index by volume	21.505538
+vtb-a-lco-3	burgas viscosity (volume)	Chevron by volume	31.405318
+vtb-a-lco-4	burgas viscosity (weight)	forl	11.087081
+vtb-a-lco-4	burgas viscosity (weight)	logarithms	55.535934
+vtb-a-lco-4	burgas viscosity (weight)	plain average	1086.710000
+vtb-a-lco-4	burgas viscosity (weight)	index by volume	9.673274
+vtb-a-lco-4	burgas viscosity (weight)	Chevron by volume	13.519478
+vtb-a-lco-4	burgas viscosity (volume)	forl	12.784155
+vtb-a-lco-4	burgas viscosity (volume)	logarithms	65.824338
+vtb-a-lco-4	burgas viscosity (volume)	plain average	1137.019991
+vtb-a-lco-4	burgas viscosity (volume)	index by volume	11.087081
+vtb-a-lco-4	burgas viscosity (volume)	Chevron by volume	15.670371
+vtb-b-lco-1	burgas viscosity (weight)	forl	154.600108
+vtb-b-lco-1	burgas viscosity (weight)	logarithms	646.961446
+vtb-b-lco-1	burgas viscosity (weight)	plain average	2391.484000
+vtb-b-lco-1	burgas viscosity (weight)	index by volume	127.338610
+vtb-b-lco-1	burgas viscosity (weight)	Chevron by volume	179.646306
+vtb-b-lco-1	burgas viscosity (volume)	forl	186.813903
+vtb-b-lco-1	burgas viscosity (volume)	logarithms	730.631543
+vtb-b-lco-1	burgas viscosity (volume)	plain average	2438.969027
+vtb-b-lco-1	burgas viscosity (volume)	index by volume	154.600108
+vtb-b-lco-1	burgas viscosity (volume)	Chevron by volume	215.057339
+vtb-b-lco-2	burgas viscosity (weight)	forl	54.169789
+vtb-b-lco-2	burgas viscosity (weight)	logarithms	300.991786
+vtb-b-lco-2	burgas viscosity (weight)	plain average	2092.726000
+vtb-b-lco-2	burgas viscosity (weight)	index by volume	44.305421
+vtb-b-lco-2	burgas viscosity (weight)	Chevron by volume	65.561432
+vtb-b-lco-2	burgas viscosity (volume)	forl	66.306467
+vtb-b-lco-2	burgas viscosity (volume)	logarithms	353.652312
+vtb-b-lco-2	burgas viscosity (volume)	plain average	2155.675427
+vtb-b-lco-2	burgas viscosity (volume)	index by volume	54.169789
+vtb-b-lco-2	burgas viscosity (volume)	Chevron by volume	79.774384
+vtb-b-lco-3	burgas viscosity (weight)	forl	23.285032
+vtb-b-lco-3	burgas viscosity (weight)	logarithms	140.033159
+vtb-b-lco-3	burgas viscosity (weight)	plain average	1793.968000
+vtb-b-lco-3	burgas viscosity (weight)	index by volume	19.377058
+vtb-b-lco-3	burgas viscosity (weight)	Chevron by volume	28.483510
+vtb-b-lco-3	burgas viscosity (volume)	forl	28.138113
+vtb-b-lco-3	burgas viscosity (volume)	logarithms	168.681299
+vtb-b-lco-3	burgas viscosity (volume)	plain average	1866.639352
+vtb-b-lco-3	burgas viscosity (volume)	index by volume	23.285032
+vtb-b-lco-3	burgas viscosity (volume)	Chevron by volume	34.416300
+vtb-b-lco-4	burgas viscosity (weight)	forl	11.707708
+vtb-b-lco-4	burgas viscosity (weight)	logarithms	65.148906
+vtb-b-lco-4	burgas viscosity (weight)	plain average	1495.210000
+vtb-b-lco-4	burgas viscosity (weight)	index by volume	10.021469
+vtb-b-lco-4	burgas viscosity (weight)	Chevron by volume	14.135957
+vtb-b-lco-4	burgas viscosity (volume)	forl	13.784565
+vtb-b-lco-4	burgas viscosity (volume)	logarithms	79.245300
+vtb-b-lco-4	burgas viscosity (volume)	plain average	1571.684408
+vtb-b-lco-4	burgas viscosity (volume)	index by volume	11.707708
+vtb-b-lco-4	burgas viscosity (volume)	Chevron by volume	16.729407
+vtb-c-lco-1	burgas viscosity (weight)	forl	215.191660
+vtb-c-lco-1	burgas viscosity (weight)	logarithms	1095.263782
+vtb-c-lco-1	burgas viscosity (weight)	plain average	4617.884000
+vtb-c-lco-1	burgas viscosity (weight)	index by volume	170.044421
+vtb-c-lco-1	burgas viscosity (weight)	Chevron by volume	244.746597
+vtb-c-lco-1	burgas viscosity (volume)	forl	270.715002
+vtb-c-lco-1	burgas viscosity (volume)	logarithms	1266.451237
+vtb-c-lco-1	burgas viscosity (volume)	plain average	4718.727775
+vtb-c-lco-1	burgas viscosity (volume)	index by volume	215.191660
+vtb-c-lco-1	burgas viscosity (volume)	Chevron by volume	304.533187
+vtb-c-lco-2	burgas viscosity (weight)	forl	68.235773
+vtb-c-lco-2	burgas viscosity (weight)	logarithms	477.106056
+vtb-c-lco-2	burgas viscosity (weight)	plain average	4040.826000
+vtb-c-lco-2	burgas viscosity (weight)	index by volume	53.609550
+vtb-c-lco-2	burgas viscosity (weight)	Chevron by volume	81.286608
+vtb-c-lco-2	burgas viscosity (volume)	forl	87.033193
+vtb-c-lco-2	burgas viscosity (volume)	logarithms	578.506287
+vtb-c-lco-2	burgas viscosity (volume)	plain average	4174.645051
+vtb-c-lco-2	burgas viscosity (volume)	index by volume	68.235773
+vtb-c-lco-2	burgas viscosity (volume)	Chevron by volume	102.849221
+vtb-c-lco-3	burgas viscosity (weight)	forl	27.307770
+vtb-c-lco-3	burgas viscosity (weight)	logarithms	207.831385
+vtb-c-lco-3	burgas viscosity (weight)	plain average	3463.768000
+vtb-c-lco-3	burgas viscosity (weight)	index by volume	21.958113
+vtb-c-lco-3	burgas viscosity (weight)	Chevron by volume	33.061217
+vtb-c-lco-3	burgas viscosity (volume)	forl	34.231173
+vtb-c-lco-3	burgas viscosity (volume)	logarithms	259.674007
+vtb-c-lco-3	burgas viscosity (volume)	plain average	3618.411759
+vtb-c-lco-3	burgas viscosity (volume)	index by volume	27.307770
+vtb-c-lco-3	burgas viscosity (volume)	Chevron by volume	41.379521
+vtb-c-lco-4	burgas viscosity (weight)	forl	13.048042
+vtb-c-lco-4	burgas viscosity (weight)	logarithms	90.533088
+vtb-c-lco-4	burgas viscosity (weight)	plain average	2886.710000
+vtb-c-lco-4	burgas viscosity (weight)	index by volume	10.869883
+vtb-c-lco-4	burgas viscosity (weight)	Chevron by volume	15.652374
+vtb-c-lco-4	burgas viscosity (volume)	forl	15.829791
+vtb-c-lco-4	burgas viscosity (volume)	logarithms	114.470144
+vtb-c-lco-4	burgas viscosity (volume)	plain average	3049.616277
+vtb-c-lco-4	burgas viscosity (volume)	index by volume	13.048042
+vtb-c-lco-4	burgas viscosity (volume)	Chevron by volume	19.078960
+vtb-a-hco-1	burgas viscosity (weight)	forl	283.636795
+vtb-a-hco-1	burgas viscosity (weight)	logarithms	628.886556
+vtb-a-hco-1	burgas viscosity (weight)	plain average	1738.484000
+vtb-a-hco-1	burgas viscosity (weight)	index by volume	287.528162
+vtb-a-hco-1	burgas viscosity (weight)	Chevron by volume	338.000992
+vtb-a-hco-1	burgas viscosity (volume)	forl	279.784697
+vtb-a-hco-1	burgas viscosity (volume)	logarithms	622.789215
+vtb-a-hco-1	burgas viscosity (volume)	plain average	1735.076333
+vtb-a-hco-1	burgas viscosity (volume)	index by volume	283.636795
+vtb-a-hco-1	burgas viscosity (volume)	Chevron by volume	333.709351
+vtb-a-hco-2	burgas viscosity (weight)	forl	126.375028
+vtb-a-hco-2	burgas viscosity (weight)	logarithms	338.398598
+vtb-a-hco-2	burgas viscosity (weight)	plain average	1521.726000
+vtb-a-hco-2	burgas viscosity (weight)	index by volume	128.337657
+vtb-a-hco-2	burgas viscosity (weight)	Chevron by volume	157.179132
+vtb-a-hco-2	burgas viscosity (volume)	forl	124.440775
+vtb-a-hco-2	burgas viscosity (volume)	logarithms	334.103112
+vtb-a-hco-2	burgas viscosity (volume)	plain average	1517.257827
+vtb-a-hco-2	burgas viscosity (volume)	index by volume	126.375028
+vtb-a-hco-2	burgas viscosity (volume)	Chevron by volume	154.864620
+vtb-a-hco-3	burgas viscosity (weight)	forl	62.970245
+vtb-a-hco-3	burgas viscosity (weight)	logarithms	182.089457
+vtb-a-hco-3	burgas viscosity (weight)	plain average	1304.968000
+vtb-a-hco-3	burgas viscosity (weight)	index by volume	63.935771
+vtb-a-hco-3	burgas viscosity (weight)	Chevron by volume	79.595011
+vtb-a-hco-3	burgas viscosity (volume)	forl	62.020680
+vtb-a-hco-3	burgas viscosity (volume)	logarithms	179.452870
+vtb-a-hco-3	burgas viscosity (volume)	plain average	1299.866524
+vtb-a-hco-3	burgas viscosity (volume)	index by volume	62.970245
+vtb-a-hco-3	burgas viscosity (volume)	Chevron by volume	78.401893
+vtb-a-hco-4	burgas viscosity (weight)	forl	34.480944
+vtb-a-hco-4	burgas viscosity (weight)	logarithms	97.980814
+vtb-a-hco-4	burgas viscosity (weight)	plain average	1088.210000
+vtb-a-hco-4	burgas viscosity (weight)	index by volume	34.958236
+vtb-a-hco-4	burgas viscosity (weight)	Chevron by volume	43.304126
+vtb-a-hco-4	burgas viscosity (volume)	forl	34.011780
+vtb-a-hco-4	burgas viscosity (volume)	logarithms	96.504860
+vtb-a-hco-4	burgas viscosity (volume)	plain average	1082.901169
+vtb-a-hco-4	burgas viscosity (volume)	index by volume	34.480944
+vtb-a-hco-4	burgas viscosity (volume)	Chevron by volume	42.697632
+vtb-b-hco-1	burgas viscosity (weight)	forl	342.129528
+vtb-b-hco-1	burgas viscosity (weight)	logarithms	811.904944
+vtb-b-hco-1	burgas viscosity (weight)	plain average	2392.084000
+vtb-b-hco-1	burgas viscosity (weight)	index by volume	342.178305
+vtb-b-hco-1	burgas viscosity (weight)	Chevron by volume	404.001734
+vtb-b-hco-1	burgas viscosity (volume)	forl	342.080756
+vtb-b-hco-1	burgas viscosity (volume)	logarithms	811.823230
+vtb-b-hco-1	burgas viscosity (volume)	plain average	2392.037903
+vtb-b-hco-1	burgas viscosity (volume)	index by volume	342.129528
+vtb-b-hco-1	burgas viscosity (volume)	Chevron by volume	403.947659
+vtb-b-hco-2	burgas viscosity (weight)	forl	145.491867
+vtb-b-hco-2	burgas viscosity (weight)	logarithms	423.150464
+vtb-b-hco-2	burgas viscosity (weight)	plain average	2093.626000
+vtb-b-hco-2	burgas viscosity (weight)	index by volume	145.515192
+vtb-b-hco-2	burgas viscosity (weight)	Chevron by volume	179.311907
+vtb-b-hco-2	burgas viscosity (volume)	forl	145.468545
+vtb-b-hco-2	burgas viscosity (volume)	logarithms	423.094569
+vtb-b-hco-2	burgas viscosity (volume)	plain average	2093.565498
+vtb-b-hco-2	burgas viscosity (volume)	index by volume	145.491867
+vtb-b-hco-2	burgas viscosity (volume)	Chevron by volume	179.284236
+vtb-b-hco-3	burgas viscosity (weight)	forl	69.869269
+vtb-b-hco-3	burgas viscosity (weight)	logarithms	220.538521
+vtb-b-hco-3	burgas viscosity (weight)	plain average	1795.168000
+vtb-b-hco-3	burgas viscosity (weight)	index by volume	69.880267
+vtb-b-hco-3	burgas viscosity (weight)	Chevron by volume	87.596908
+vtb-b-hco-3	burgas viscosity (volume)	forl	69.858273
+vtb-b-hco-3	burgas viscosity (volume)	logarithms	220.505228
+vtb-b-hco-3	burgas viscosity (volume)	plain average	1795.098855
+vtb-b-hco-3	burgas viscosity (volume)	index by volume	69.869269
+vtb-b-hco-3	burgas viscosity (volume)	Chevron by volume	87.583229
+vtb-b-hco-4	burgas viscosity (weight)	forl	37.162617
+vtb-b-hco-4	burgas viscosity (weight)	logarithms	114.940767
+vtb-b-hco-4	burgas viscosity (weight)	plain average	1496.710000
+vtb-b-hco-4	burgas viscosity (weight)	index by volume	37.167874
+vtb-b-hco-4	burgas viscosity (weight)	Chevron by volume	46.350664
+vtb-b-hco-4	burgas viscosity (volume)	forl	37.157362
+vtb-b-hco-4	burgas viscosity (volume)	logarithms	114.922693
+vtb-b-hco-4	burgas viscosity (volume)	plain average	1496.637975
+vtb-b-hco-4	burgas viscosity (volume)	index by volume	37.162617
+vtb-b-hco-4	burgas viscosity (volume)	Chevron by volume	46.343942
+vtb-c-hco-1	burgas viscosity (weight)	forl	501.102594
+vtb-c-hco-1	burgas viscosity (weight)	logarithms	1374.502429
+vtb-c-hco-1	burgas viscosity (weight)	plain average	4618.484000
+vtb-c-hco-1	burgas viscosity (weight)	index by volume	492.504124
+vtb-c-hco-1	burgas viscosity (weight)	Chevron by volume	585.432222
+vtb-c-hco-1	burgas viscosity (volume)	forl	509.820059
+vtb-c-hco-1	burgas viscosity (volume)	logarithms	1391.063759
+vtb-c-hco-1	burgas viscosity (volume)	plain average	4628.112091
+vtb-c-hco-1	burgas viscosity (volume)	index by volume	501.102594
+vtb-c-hco-1	burgas viscosity (volume)	Chevron by volume	595.042419
+vtb-c-hco-2	burgas viscosity (weight)	forl	193.441893
+vtb-c-hco-2	burgas viscosity (weight)	logarithms	670.741390
+vtb-c-hco-2	burgas viscosity (weight)	plain average	4041.726000
+vtb-c-hco-2	burgas viscosity (weight)	index by volume	189.750038
+vtb-c-hco-2	burgas viscosity (weight)	Chevron by volume	236.415277
+vtb-c-hco-2	burgas viscosity (volume)	forl	197.203205
+vtb-c-hco-2	burgas viscosity (volume)	logarithms	681.379774
+vtb-c-hco-2	burgas viscosity (volume)	plain average	4054.376068
+vtb-c-hco-2	burgas viscosity (volume)	index by volume	193.441893
+vtb-c-hco-2	burgas viscosity (volume)	Chevron by volume	240.839324
+vtb-c-hco-3	burgas viscosity (weight)	forl	86.096943
+vtb-c-hco-3	burgas viscosity (weight)	logarithms	327.314090
+vtb-c-hco-3	burgas viscosity (weight)	plain average	3464.968000
+vtb-c-hco-3	burgas viscosity (weight)	index by volume	84.499133
+vtb-c-hco-3	burgas viscosity (weight)	Chevron by volume	107.361019
+vtb-c-hco-3	burgas viscosity (volume)	forl	87.728083
+vtb-c-hco-3	burgas viscosity (volume)	logarithms	333.260087
+vtb-c-hco-3	burgas viscosity (volume)	plain average	3479.440336
+vtb-c-hco-3	burgas viscosity (volume)	index by volume	86.096943
+vtb-c-hco-3	burgas viscosity (volume)	Chevron by volume	109.371796
+vtb-c-hco-4	burgas viscosity (weight)	forl	43.153766
+vtb-c-hco-4	burgas viscosity (weight)	logarithms	159.725515
+vtb-c-hco-4	burgas viscosity (weight)	plain average	2888.210000
+vtb-c-hco-4	burgas viscosity (weight)	index by volume	42.440441
+vtb-c-hco-4	burgas viscosity (weight)	Chevron by volume	53.666699
+vtb-c-hco-4	burgas viscosity (volume)	forl	43.882034
+vtb-c-hco-4	burgas viscosity (volume)	logarithms	162.752323
+vtb-c-hco-4	burgas viscosity (volume)	plain average	2903.301128
+vtb-c-hco-4	burgas viscosity (volume)	index by volume	43.153766
+vtb-c-hco-4	burgas viscosity (volume)	Chevron by volume	54.590495
+vtb-a-slo-1	burgas viscosity (weight)	forl	717.640073
+vtb-a-slo-1	burgas viscosity (weight)	logarithms	942.121738
+vtb-a-slo-1	burgas viscosity (weight)	plain average	1744.270000
+vtb-a-slo-1	burgas viscosity (weight)	index by volume	765.691914
+vtb-a-slo-1	burgas viscosity (weight)	Chevron by volume	791.518018
+vtb-a-slo-1	burgas viscosity (volume)	forl	670.898213
+vtb-a-slo-1	burgas viscosity (volume)	logarithms	891.509812
+vtb-a-slo-1	burgas viscosity (volume)	plain average	1715.993584
+vtb-a-slo-1	burgas viscosity (volume)	index by volume	717.640073
+vtb-a-slo-1	burgas viscosity (volume)	Chevron by volume	743.175688
+vtb-a-slo-2	burgas viscosity (weight)	forl	438.432727
+vtb-a-slo-2	burgas viscosity (weight)	logarithms	620.484056
+vtb-a-slo-2	burgas viscosity (weight)	plain average	1530.405000
+vtb-a-slo-2	burgas viscosity (weight)	index by volume	474.713588
+vtb-a-slo-2	burgas viscosity (weight)	Chevron by volume	496.629102
+vtb-a-slo-2	burgas viscosity (volume)	forl	404.300002
+vtb-a-slo-2	burgas viscosity (volume)	logarithms	577.449036
+vtb-a-slo-2	burgas viscosity (volume)	plain average	1493.596372
+vtb-a-slo-2	burgas viscosity (volume)	index by volume	438.432727
+vtb-a-slo-2	burgas viscosity (volume)	Chevron by volume	459.437958
+vtb-a-slo-3	burgas viscosity (weight)	forl	277.925206
+vtb-a-slo-3	burgas viscosity (weight)	logarithms	408.823267
+vtb-a-slo-3	burgas viscosity (weight)	plain average	1316.753865
+vtb-a-slo-3	burgas viscosity (weight)	index by volume	302.553311
+vtb-a-slo-3	burgas viscosity (weight)	Chevron by volume	319.033703
+vtb-a-slo-3	burgas viscosity (volume)	forl	255.272791
+vtb-a-slo-3	burgas viscosity (volume)	logarithms	376.835453
+vtb-a-slo-3	burgas viscosity (volume)	plain average	1275.031971
+vtb-a-slo-3	burgas viscosity (volume)	index by volume	277.925206
+vtb-a-slo-3	burgas viscosity (volume)	Chevron by volume	293.365954
+vtb-a-slo-4	burgas viscosity (weight)	forl	182.038968
+vtb-a-slo-4	burgas viscosity (weight)	logarithms	269.139741
+vtb-a-slo-4	burgas viscosity (weight)	plain average	1102.675000
+vtb-a-slo-4	burgas viscosity (weight)	index by volume	197.721437
+vtb-a-slo-4	burgas viscosity (weight)	Chevron by volume	209.201498
+vtb-a-slo-4	burgas viscosity (volume)	forl	167.811025
+vtb-a-slo-4	burgas viscosity (volume)	logarithms	247.408213
+vtb-a-slo-4	burgas viscosity (volume)	plain average	1059.561897
+vtb-a-slo-4	burgas viscosity (volume)	index by volume	182.038968
+vtb-a-slo-4	burgas viscosity (volume)	Chevron by volume	192.629116
+vtb-b-slo-1	burgas viscosity (weight)	forl	892.357332
+vtb-b-slo-1	burgas viscosity (weight)	logarithms	1216.297740
+vtb-b-slo-1	burgas viscosity (weight)	plain average	2397.870000
+vtb-b-slo-1	burgas viscosity (weight)	index by volume	949.566460
+vtb-b-slo-1	burgas viscosity (weight)	Chevron by volume	981.456445
+vtb-b-slo-1	burgas viscosity (volume)	forl	836.830181
+vtb-b-slo-1	burgas viscosity (volume)	logarithms	1154.500125
+vtb-b-slo-1	burgas viscosity (volume)	plain average	2363.587902
+vtb-b-slo-1	burgas viscosity (volume)	index by volume	892.357332
+vtb-b-slo-1	burgas viscosity (volume)	Chevron by volume	923.831178
+vtb-b-slo-2	burgas viscosity (weight)	forl	522.884820
+vtb-b-slo-2	burgas viscosity (weight)	logarithms	775.884171
+vtb-b-slo-2	burgas viscosity (weight)	plain average	2102.305000
+vtb-b-slo-2	burgas viscosity (weight)	index by volume	564.078194
+vtb-b-slo-2	burgas viscosity (weight)	Chevron by volume	590.369004
+vtb-b-slo-2	burgas viscosity (volume)	forl	484.095892
+vtb-b-slo-2	burgas viscosity (volume)	logarithms	724.916601
+vtb-b-slo-2	burgas viscosity (volume)	plain average	2057.633581
+vtb-b-slo-2	burgas viscosity (volume)	index by volume	522.884820
+vtb-b-slo-2	burgas viscosity (volume)	Chevron by volume	548.111978
+vtb-b-slo-3	burgas viscosity (weight)	forl	319.405925
+vtb-b-slo-3	burgas viscosity (weight)	logarithms	494.941516
+vtb-b-slo-3	burgas viscosity (weight)	plain average	1806.740000
+vtb-b-slo-3	burgas viscosity (weight)	index by volume	346.204246
+vtb-b-slo-3	burgas viscosity (weight)	Chevron by volume	365.441355
+vtb-b-slo-3	burgas viscosity (volume)	forl	294.671101
+vtb-b-slo-3	burgas viscosity (volume)	logarithms	458.216234
+vtb-b-slo-3	burgas viscosity (volume)	plain average	1756.051758
+vtb-b-slo-3	burgas viscosity (volume)	index by volume	319.405925
+vtb-b-slo-3	burgas viscosity (volume)	Chevron by volume	337.494272
+vtb-b-slo-4	burgas viscosity (weight)	forl	202.704842
+vtb-b-slo-4	burgas viscosity (weight)	logarithms	315.726385
+vtb-b-slo-4	burgas viscosity (weight)	plain average	1511.175000
+vtb-b-slo-4	burgas viscosity (weight)	index by volume	219.151491
+vtb-b-slo-4	burgas viscosity (weight)	Chevron by volume	232.227060
+vtb-b-slo-4	burgas viscosity (volume)	forl	187.698952
+vtb-b-slo-4	burgas viscosity (volume)	logarithms	291.527672
+vtb-b-slo-4	burgas viscosity (volume)	plain average	1458.749365
+vtb-b-slo-4	burgas viscosity (volume)	index by volume	202.704842
+vtb-b-slo-4	burgas viscosity (volume)	Chevron by volume	214.835229
+vtb-c-slo-1	burgas viscosity (weight)	forl	1390.648762
+vtb-c-slo-1	burgas viscosity (weight)	logarithms	2059.113214
+vtb-c-slo-1	burgas viscosity (weight)	plain average	4624.270000
+vtb-c-slo-1	burgas viscosity (weight)	index by volume	1479.516154
+vtb-c-slo-1	burgas viscosity (weight)	Chevron by volume	1526.182251
+vtb-c-slo-1	burgas viscosity (volume)	forl	1304.854865
+vtb-c-slo-1	burgas viscosity (volume)	logarithms	1957.273032
+vtb-c-slo-1	burgas viscosity (volume)	plain average	4567.789825
+vtb-c-slo-1	burgas viscosity (volume)	index by volume	1390.648762
+vtb-c-slo-1	burgas viscosity (volume)	Chevron by volume	1436.621670
+vtb-c-slo-2	burgas viscosity (weight)	forl	746.830013
+vtb-c-slo-2	burgas viscosity (weight)	logarithms	1229.864249
+vtb-c-slo-2	burgas viscosity (weight)	plain average	4050.405000
+vtb-c-slo-2	burgas viscosity (weight)	index by volume	804.920690
+vtb-c-slo-2	burgas viscosity (weight)	Chevron by volume	841.781573
+vtb-c-slo-2	burgas viscosity (volume)	forl	692.260293
+vtb-c-slo-2	burgas viscosity (volume)	logarithms	1151.121389
+vtb-c-slo-2	burgas viscosity (volume)	plain average	3976.727979
+vtb-c-slo-2	burgas viscosity (volume)	index by volume	746.830013
+vtb-c-slo-2	burgas viscosity (volume)	Chevron by volume	782.224055
+vtb-c-slo-3	burgas viscosity (weight)	forl	422.901007
+vtb-c-slo-3	burgas viscosity (weight)	logarithms	734.571592
+vtb-c-slo-3	burgas viscosity (weight)	plain average	3476.540000
+vtb-c-slo-3	burgas viscosity (weight)	index by volume	457.600422
+vtb-c-slo-3	burgas viscosity (weight)	Chevron by volume	483.403022
+vtb-c-slo-3	burgas viscosity (volume)	forl	390.856804
+vtb-c-slo-3	burgas viscosity (volume)	logarithms	681.384869
+vtb-c-slo-3	burgas viscosity (volume)	plain average	3392.849349
+vtb-c-slo-3	burgas viscosity (volume)	index by volume	422.901007
+vtb-c-slo-3	burgas viscosity (volume)	Chevron by volume	447.234313
+vtb-c-slo-4	burgas viscosity (weight)	forl	251.314865
+vtb-c-slo-4	burgas viscosity (weight)	logarithms	438.743889
+vtb-c-slo-4	burgas viscosity (weight)	plain average	2902.675000
+vtb-c-slo-4	burgas viscosity (weight)	index by volume	271.068583
+vtb-c-slo-4	burgas viscosity (weight)	Chevron by volume	287.868030
+vtb-c-slo-4	burgas viscosity (volume)	forl	233.233894
+vtb-c-slo-4	burgas viscosity (volume)	logarithms	405.895964
+vtb-c-slo-4	burgas viscosity (volume)	plain average	2816.023777
+vtb-c-slo-4	burgas viscosity (volume)	index by volume	251.314865
+vtb-c-slo-4	burgas viscosity (volume)	Chevron by volume	266.977891
+vtb-a-diesel-1	burgas viscosity (weight)	forl	222.390284
+vtb-a-diesel-1	burgas viscosity (weight)	logarithms	580.816769
+vtb-a-diesel-1	burgas viscosity (weight)	plain average	1738.194000
+vtb-a-diesel-1	burgas viscosity (weight)	index by volume	176.502476
+vtb-a-diesel-1	burgas viscosity (weight)	Chevron by volume	211.757839
+vtb-a-diesel-1	burgas viscosity (volume)	forl	277.190100
+vtb-a-diesel-1	burgas viscosity (volume)	logarithms	674.441011
+vtb-a-diesel-1	burgas viscosity (volume)	plain average	1787.347432
+vtb-a-diesel-1	burgas viscosity (volume)	index by volume	222.390284
+vtb-a-diesel-1	burgas viscosity (volume)	Chevron by volume	263.456088
+vtb-a-diesel-2	burgas viscosity (weight)	forl	92.686552
+vtb-a-diesel-2	burgas viscosity (weight)	logarithms	300.548953
+vtb-a-diesel-2	burgas viscosity (weight)	plain average	1521.507903
+vtb-a-diesel-2	burgas viscosity (weight)	index by volume	72.152506
+vtb-a-diesel-2	burgas viscosity (weight)	Chevron by volume	89.573481
+vtb-a-diesel-2	burgas viscosity (volume)	forl	118.862852
+vtb-a-diesel-2	burgas viscosity (volume)	logarithms	366.698370
+vtb-a-diesel-2	burgas viscosity (volume)	plain average	1586.935240
+vtb-a-diesel-2	burgas viscosity (volume)	index by volume	92.686552
+vtb-a-diesel-2	burgas viscosity (volume)	Chevron by volume	114.280555
+vtb-a-diesel-3	burgas viscosity (weight)	forl	44.213714
+vtb-a-diesel-3	burgas viscosity (weight)	logarithms	155.419276
+vtb-a-diesel-3	burgas viscosity (weight)	plain average	1304.604903
+vtb-a-diesel-3	burgas viscosity (weight)	index by volume	34.842618
+vtb-a-diesel-3	burgas viscosity (weight)	Chevron by volume	43.460808
+vtb-a-diesel-3	burgas viscosity (volume)	forl	56.491832
+vtb-a-diesel-3	burgas viscosity (volume)	logarithms	195.744932
+vtb-a-diesel-3	burgas viscosity (volume)	plain average	1380.477049
+vtb-a-diesel-3	burgas viscosity (volume)	index by volume	44.213714
+vtb-a-diesel-3	burgas viscosity (volume)	Chevron by volume	55.214847
+vtb-a-diesel-4	burgas viscosity (weight)	forl	23.567860
+vtb-a-diesel-4	burgas viscosity (weight)	logarithms	80.317121
+vtb-a-diesel-4	burgas viscosity (weight)	plain average	1087.485000
+vtb-a-diesel-4	burgas viscosity (weight)	index by volume	19.135054
+vtb-a-diesel-4	burgas viscosity (weight)	Chevron by volume	23.473364
+vtb-a-diesel-4	burgas viscosity (volume)	forl	29.390352
+vtb-a-diesel-4	burgas viscosity (volume)	logarithms	102.499617
+vtb-a-diesel-4	burgas viscosity (volume)	plain average	1167.695400
+vtb-a-diesel-4	burgas viscosity (volume)	index by volume	23.567860
+vtb-a-diesel-4	burgas viscosity (volume)	Chevron by volume	29.148388
+vtb-b-diesel-1	burgas viscosity (weight)	forl	266.137107
+vtb-b-diesel-1	burgas viscosity (weight)	logarithms	749.845901
+vtb-b-diesel-1	burgas viscosity (weight)	plain average	2391.794000
+vtb-b-diesel-1	burgas viscosity (weight)	index by volume	205.141073
+vtb-b-diesel-1	burgas viscosity (weight)	Chevron by volume	247.188929
+vtb-b-diesel-1	burgas viscosity (volume)	forl	340.914378
+vtb-b-diesel-1	burgas viscosity (volume)	logarithms	885.636255
+vtb-b-diesel-1	burgas viscosity (volume)	plain average	2463.674409
+vtb-b-diesel-1	burgas viscosity (volume)	index by volume	266.137107
+vtb-b-diesel-1	burgas viscosity (volume)	Chevron by volume	316.203669
+vtb-b-diesel-2	burgas viscosity (weight)	forl	105.789175
+vtb-b-diesel-2	burgas viscosity (weight)	logarithms	375.833382
+vtb-b-diesel-2	burgas viscosity (weight)	plain average	2093.489603
+vtb-b-diesel-2	burgas viscosity (weight)	index by volume	79.923269
+vtb-b-diesel-2	burgas viscosity (weight)	Chevron by volume	99.812768
+vtb-b-diesel-2	burgas viscosity (volume)	forl	139.802924
+vtb-b-diesel-2	burgas viscosity (volume)	logarithms	469.133678
+vtb-b-diesel-2	burgas viscosity (volume)	plain average	2189.254014
+vtb-b-diesel-2	burgas viscosity (volume)	index by volume	105.789175
+vtb-b-diesel-2	burgas viscosity (volume)	Chevron by volume	131.096559
+vtb-b-diesel-3	burgas viscosity (weight)	forl	48.621985
+vtb-b-diesel-3	burgas viscosity (weight)	logarithms	188.112705
+vtb-b-diesel-3	burgas viscosity (weight)	plain average	1794.588000
+vtb-b-diesel-3	burgas viscosity (weight)	index by volume	37.300009
+vtb-b-diesel-3	burgas viscosity (weight)	Chevron by volume	46.819107
+vtb-b-diesel-3	burgas viscosity (volume)	forl	63.930421
+vtb-b-diesel-3	burgas viscosity (volume)	logarithms	243.336319
+vtb-b-diesel-3	burgas viscosity (volume)	plain average	1905.753619
+vtb-b-diesel-3	burgas viscosity (volume)	index by volume	48.621985
+vtb-b-diesel-3	burgas viscosity (volume)	Chevron by volume	61.102234
+vtb-b-diesel-4	burgas viscosity (weight)	forl	25.221303
+vtb-b-diesel-4	burgas viscosity (weight)	logarithms	94.219584
+vtb-b-diesel-4	burgas viscosity (weight)	plain average	1495.985000
+vtb-b-diesel-4	burgas viscosity (weight)	index by volume	20.026525
+vtb-b-diesel-4	burgas viscosity (weight)	Chevron by volume	24.706634
+vtb-b-diesel-4	burgas viscosity (volume)	forl	32.247186
+vtb-b-diesel-4	burgas viscosity (volume)	logarithms	123.715076
+vtb-b-diesel-4	burgas viscosity (volume)	plain average	1613.607062
+vtb-b-diesel-4	burgas viscosity (volume)	index by volume	25.221303
+vtb-b-diesel-4	burgas viscosity (volume)	Chevron by volume	31.395390
+vtb-c-diesel-1	burgas viscosity (weight)	forl	383.548241
+vtb-c-diesel-1	burgas viscosity (weight)	logarithms	1269.440494
+vtb-c-diesel-1	burgas viscosity (weight)	plain average	4618.194000
+vtb-c-diesel-1	burgas viscosity (weight)	index by volume	281.696810
+vtb-c-diesel-1	burgas viscosity (weight)	Chevron by volume	341.893393
+vtb-c-diesel-1	burgas viscosity (volume)	forl	514.271691
+vtb-c-diesel-1	burgas viscosity (volume)	logarithms	1540.970562
+vtb-c-diesel-1	burgas viscosity (volume)	plain average	4765.871705
+vtb-c-diesel-1	burgas viscosity (volume)	index by volume	383.548241
+vtb-c-diesel-1	burgas viscosity (volume)	Chevron by volume	457.886609
+vtb-c-diesel-2	burgas viscosity (weight)	forl	138.206008
+vtb-c-diesel-2	burgas viscosity (weight)	logarithms	595.777664
+vtb-c-diesel-2	burgas viscosity (weight)	plain average	4041.867903
+vtb-c-diesel-2	burgas viscosity (weight)	index by volume	99.468825
+vtb-c-diesel-2	burgas viscosity (weight)	Chevron by volume	125.670818
+vtb-c-diesel-2	burgas viscosity (volume)	forl	191.843114
+vtb-c-diesel-2	burgas viscosity (volume)	logarithms	771.518451
+vtb-c-diesel-2	burgas viscosity (volume)	plain average	4238.805613
+vtb-c-diesel-2	burgas viscosity (volume)	index by volume	138.206008
+vtb-c-diesel-2	burgas viscosity (volume)	Chevron by volume	172.949302
+vtb-c-diesel-3	burgas viscosity (weight)	forl	58.924743
+vtb-c-diesel-3	burgas viscosity (weight)	logarithms	279.189045
+vtb-c-diesel-3	burgas viscosity (weight)	plain average	3464.388000
+vtb-c-diesel-3	burgas viscosity (weight)	index by volume	43.316550
+vtb-c-diesel-3	burgas viscosity (weight)	Chevron by volume	55.100822
+vtb-c-diesel-3	burgas viscosity (volume)	forl	81.113750
+vtb-c-diesel-3	burgas viscosity (volume)	logarithms	377.003518
+vtb-c-diesel-3	burgas viscosity (volume)	plain average	3693.226934
+vtb-c-diesel-3	burgas viscosity (volume)	index by volume	58.924743
+vtb-c-diesel-3	burgas viscosity (volume)	Chevron by volume	75.011889
+vtb-c-diesel-4	burgas viscosity (weight)	forl	28.872868
+vtb-c-diesel-4	burgas viscosity (weight)	logarithms	130.930669
+vtb-c-diesel-4	burgas viscosity (weight)	plain average	2887.485000
+vtb-c-diesel-4	burgas viscosity (weight)	index by volume	22.149610
+vtb-c-diesel-4	burgas viscosity (weight)	Chevron by volume	27.677791
+vtb-c-diesel-4	burgas viscosity (volume)	forl	38.382641
+vtb-c-diesel-4	burgas viscosity (volume)	logarithms	179.972973
+vtb-c-diesel-4	burgas viscosity (volume)	plain average	3129.864904
+vtb-c-diesel-4	burgas viscosity (volume)	index by volume	28.872868
+vtb-c-diesel-4	burgas viscosity (volume)	Chevron by volume	36.438582
+vtb-a-lco	burgas share	forl	21.625798
+vtb-a-lco	burgas share	logarithms	40.679481
+vtb-a-lco	burgas share	plain average	94.997650
+vtb-a-hco	burgas share	forl	31.877806
+vtb-a-hco	burgas share	logarithms	48.132907
+vtb-a-hco	burgas share	plain average	95.129130
+vtb-a-slo	burgas share	forl	63.002508
+vtb-a-slo	burgas share	logarithms	71.424240
+vtb-a-slo	burgas share	plain average	96.415963
+vtb-a-diesel	burgas share	forl	27.896824
+vtb-a-diesel	burgas share	logarithms	45.231159
+vtb-a-diesel	burgas share	plain average	95.065536
+vtb-b-lco	burgas share	forl	23.009065
+vtb-b-lco	burgas share	logarithms	43.154701
+vtb-b-lco	burgas share	plain average	96.365620
+vtb-b-hco	burgas share	forl	33.635403
+vtb-b-hco	burgas share	logarithms	50.674230
+vtb-b-hco	burgas share	plain average	96.462484
+vtb-b-slo	burgas share	forl	64.842717
+vtb-b-slo	burgas share	logarithms	73.453756
+vtb-b-slo	burgas share	plain average	97.406662
+vtb-b-diesel	burgas share	forl	29.530074
+vtb-b-diesel	burgas share	logarithms	47.760351
+vtb-b-diesel	burgas share	plain average	96.415642
+vtb-c-lco	burgas share	forl	25.559469
+vtb-c-lco	burgas share	logarithms	47.656291
+vtb-c-lco	burgas share	plain average	98.118387
+vtb-c-hco	burgas share	forl	36.800665
+vtb-c-hco	burgas share	logarithms	55.198543
+vtb-c-hco	burgas share	plain average	98.169423
+vtb-c-slo	burgas share	forl	67.938339
+vtb-c-slo	burgas share	logarithms	76.843455
+vtb-c-slo	burgas share	plain average	98.664320
+vtb-c-diesel	burgas share	forl	32.498189
+vtb-c-diesel	burgas share	logarithms	52.300353
+vtb-c-diesel	burgas share	plain average	98.144749
+leona-650	residue viscosity	forl	103.483051
+leona-650	residue viscosity	logarithms	153.899464
+leona-650	residue viscosity	plain average	265.808719
+leona-756	residue viscosity	forl	316.881317
+leona-756	residue viscosity	logarithms	514.207523
+leona-756	residue viscosity	plain average	1052.578464
+leona-862	residue viscosity	forl	1413.497232
+leona-862	residue viscosity	logarithms	2616.832381
+leona-862	residue viscosity	plain average	7103.417189
+leona	line viscosity	forl	18.752708
+leona-5	line viscosity	forl	2.030133
+leona-6	line viscosity	forl	3.736462
+merey-650	residue viscosity	forl	637.976017
+merey-650	residue viscosity	logarithms	1396.560517
+merey-650	residue viscosity	plain average	3490.722217
+merey-756	residue viscosity	forl	3379.012314
+merey-756	residue viscosity	logarithms	7066.134859
+merey-756	residue viscosity	plain average	18833.234449

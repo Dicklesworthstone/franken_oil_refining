@@ -304,7 +304,39 @@ fn what_nobody_computed_is_empty() {
     let condenser = "GASPLANT/stabilizer.1";
     let vapor = ["compressibility", "vapor_density"].map(|quantity| (condenser, quantity));
     let expected_empty = expected.into_iter().flat_map(both).chain(vapor);
+    let is_runs = |cell: &(&str, &str)| cell.1.starts_with("viscosity_");
+    let (runs, empty): (BTreeSet<_>, BTreeSet<_>) = empty.into_iter().partition(is_runs);
     assert_eq!(empty, expected_empty.collect());
+    // How thick an oil runs is only said where its page measured enough of it.
+    let known = [
+        ("TOWER.3", "333K"),
+        ("TOWER.4", "333K"),
+        ("TOWER.5", "333K"),
+        ("TOWER.5", "372K"),
+        ("TOWER.6", "372K"),
+        ("DIESELS.0", "333K"),
+        ("GASOILS.0", "372K"),
+        ("VACUUM.2", "333K"),
+        ("VACUUM.2", "372K"),
+        ("VACUUM.3", "372K"),
+        ("VACUUM.4", "372K"),
+    ];
+    let units = [("TOWER", 8), ("DIESELS", 1), ("VACUUM", 6), ("GASOILS", 1)];
+    let streams = units.map(|(unit, outlets)| (0..outlets).map(move |i| format!("{unit}.{i}")));
+    let mut unsaid = BTreeSet::new();
+    for stream in streams.into_iter().flatten() {
+        for kelvin in ["333K", "372K"] {
+            if !known.contains(&(stream.as_str(), kelvin)) {
+                let quantity = |end| (stream.clone(), format!("viscosity_{kelvin}{end}"));
+                unsaid.extend(["", ".least", ".most"].map(quantity));
+            }
+        }
+    }
+    let runs: BTreeSet<_> = runs
+        .into_iter()
+        .map(|(o, q)| (o.to_owned(), q.to_owned()))
+        .collect();
+    assert_eq!(runs, unsaid);
     let (first, _) = rows();
     assert_eq!(number(&first, condenser, "vapor_flow"), 0.0);
     assert!(number(&first, "GASPLANT/stabilizer.2", "vapor_flow") > 0.0);

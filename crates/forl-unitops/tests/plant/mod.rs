@@ -27,8 +27,9 @@ impl Figure {
     /// The number at the start of the printed text: 35 of "35-50", 20 of "20 psig", 57359 of "57,359", 0.000629 of "6.29e-4",
     /// -0.7 of "−0.7" with a true minus sign, and 8648 of "8 648".
     /// A comma is a decimal one, as in "0,141" and "47,5", unless exactly three digits follow it and a number other than zero stands
-    /// before it, as in "57,359" and "1,729,750". Two dots or more part thousands, as in "1.450.530.594",
-    /// and so does a dot before a decimal comma, as in "4.498,3". Of "<0.001" it is the limit, 0.001.
+    /// before it, as in "57,359", "4,160.5" and "1,729,750". Two dots or more part thousands, as in "1.450.530.594",
+    /// and so does a dot before a decimal comma, as in "4.498,3". Of two dots the last is a decimal one unless exactly three digits follow
+    /// it, as in "1.012.3". Of "<0.001" it is the limit, 0.001.
     pub fn value(&self) -> f64 {
         if let Some((whole, rest)) = self.printed.split_once(',') {
             let thousands = whole.split_once('.').map(|(_, last)| last);
@@ -40,11 +41,20 @@ impl Figure {
         }
         let digits = |c: char| c == '.' || c.is_ascii_digit();
         let number = self.printed.split(|c| !digits(c)).next().unwrap_or("");
-        if number.matches('.').count() > 1 {
-            return number.replace('.', "").parse().expect("a whole number");
+        if let Some((whole, last)) = number.rsplit_once('.')
+            && whole.contains('.')
+        {
+            let dot = if last.len() == 3 { "" } else { "." };
+            let number = format!("{}{dot}{last}", whole.replace('.', ""));
+            return number.parse().expect("a number with dots");
         }
         let text = match self.printed.split_once(',') {
-            Some((whole, rest)) if whole == "0" || rest.split(',').any(|part| part.len() != 3) => {
+            Some((whole, rest))
+                if whole == "0"
+                    || rest
+                        .split(',')
+                        .any(|part| part.split('.').next().map_or(0, str::len) != 3) =>
+            {
                 self.printed.replace(',', ".")
             }
             _ => self.printed.replace(',', ""),

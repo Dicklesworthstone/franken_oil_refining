@@ -104,6 +104,7 @@ use forl_flowsheet::RunError;
 use forl_flowsheet::crude_tower::{CrudeRun, CrudeTowerKernel};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::heaters::CRUDE_STACK;
+use forl_flowsheet::network::ProcessStream;
 use forl_flowsheet::width;
 use forl_thermo_bridge::water::Saturation;
 use forl_unitops::crude::cuts::{self, WATER_KG_M3};
@@ -141,6 +142,9 @@ pub const FRONT: [(&str, u8, &str); 9] = [
 /// The feeds of the loops that still come from outside, by their place in `published_refinery.rs`.
 const STILL_FED: [usize; 3] = [1, 3, 4];
 
+/// The units whose streams hold nothing but the crude.
+const RUN: [&str; 4] = ["TOWER", "DIESELS", "VACUUM", "GASOILS"];
+const RUNNING: Origin<'static> = (Some(1), "model:forl_assay::viscosity");
 const NOTHING: tower::Origin = (None, "none");
 const HOT: tower::Origin = (Some(1), "model:forl_unitops::crude::cuts::hot_density");
 const LINE: tower::Origin = (
@@ -662,6 +666,9 @@ fn before(
         let stream = whole.outlet(from, index);
         let name = format!("{from}.{index}");
         rows.stream(&name, stream, phases, warmth, pressure, front(from));
+        if RUN.contains(&from) {
+            thickness(rows, &name, stream);
+        }
     }
     for (name, _, _) in FRONT {
         let found = &whole.first.units[&refinery::id(name)];
@@ -704,6 +711,24 @@ fn before(
     let mut all: Vec<Inside> = all.into_iter().map(|s| (s.name, s.inside)).collect();
     all.extend(parting::write(rows, whole, gas_plant));
     all
+}
+
+/// How thick an oil from the crude's towers runs, at 140 and at 210 °F, and the ends between which that lies.
+fn thickness(rows: &mut Rows<'_>, name: &str, stream: &ProcessStream) {
+    for (runs, kelvin) in site::runs(rows.basis, stream)
+        .into_iter()
+        .zip(["333K", "372K"])
+    {
+        for (end, value) in [
+            ("", runs.map(|between| between.middle)),
+            (".least", runs.map(|between| between.least)),
+            (".most", runs.map(|between| between.most)),
+        ] {
+            let quantity = format!("viscosity_{kelvin}{end}");
+            let m2_s = value.map(|mm2_s| mm2_s * 1e-6);
+            rows.known(name, &quantity, m2_s, "m2/s", RUNNING);
+        }
+    }
 }
 
 /// A column of the table of the cracker's runs.

@@ -430,3 +430,30 @@ fn the_new_plants_agree_with_themselves() {
     let trays = [1, 2, 4, 12, 14, 20, 25, 42].map(|t| crude(&format!("tray_{t}_temperature")));
     assert!(trays.is_sorted(), "{trays:?}");
 }
+
+#[test]
+fn a_printed_number_is_read_as_its_page_means_it() {
+    for (printed, value) in [
+        ("4,160.5", 4_160.5),
+        ("8,786", 8_786.0),
+        ("0,46", 0.46),
+        ("23,61", 23.61),
+        ("4.498,3", 4_498.3),
+        ("1.0123", 1.0123),
+        ("1.012.3", 1_012.3),
+        ("2 900", 2_900.0),
+        ("<5", 5.0),
+        ("−2.9", -2.9),
+    ] {
+        let figure = plant::Figure {
+            case: "case",
+            quantity: "quantity",
+            printed,
+            unit: "1",
+            kind: "measured",
+            source: "source",
+            page: "1",
+        };
+        assert_eq!(figure.value(), value, "{printed}");
+    }
+}

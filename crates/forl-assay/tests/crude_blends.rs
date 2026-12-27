@@ -49,6 +49,7 @@ fn component(name: &str, density: f64, row: &BTreeMap<&str, f64>) -> Crude {
             gravity: density,
             holds: [0.0; 6],
             groups: None,
+            runs: [None; 2],
         }
     });
     Crude::new(name, density, cuts.to_vec(), curve).expect("a component")
