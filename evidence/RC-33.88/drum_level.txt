@@ -1,0 +1,9 @@
+short 1 fails fuel-low 62.4 in 100 of 49.7 mm, fuel-high 105.8 in 100 of 69.0 mm (35)
+short 2 fails fuel-low 1.430 times as large, fuel-high 1.430 times as large (0.75 to 1.33)
+short 3 fails fuel-low 62.4 against balance 53.4, warm water 26.8, warm water, slow gauge 38.9, stays 100.0; fuel-high 105.8 against balance 71.8, warm water 71.6, warm water, slow gauge 67.6, stays 100.0
+short 5 fails valve-low 64.7 in 100 of 52.7 mm, valve-high 59.1 in 100 of 47.3 mm (40); valve-low 64.7 against balance 80.4, warm water 82.0, warm water, slow gauge 57.1, stays 100.0; valve-high 59.1 against balance 37.2, warm water 48.3, warm water, slow gauge 30.9, stays 100.0
+told, no forecast: the law in FORL misses feed-low 17.4 in 100 of 48.7 mm, fuel-low 22.7 in 100 of 49.7 mm, valve-low 47.3 in 100 of 52.7 mm, fuel-high 74.0 in 100 of 69.0 mm, valve-high 28.9 in 100 of 47.3 mm
+given up before the forecast: feed-low was missed by 20.7 in 100 of 48.7 mm
+180 rows of 6 runs; largest difference from the table 4.9e-11 mm, 2.4e-13 of the rest
+1800 samples; largest difference 1.4e-03 mm, 6.1e-06 of the rest
+366 numbers of a boiler without its fire; largest difference 5.0e-02 mm, 9.0e-08 of the pressure

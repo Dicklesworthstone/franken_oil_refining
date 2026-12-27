@@ -1,0 +1,31 @@
+estimates furthest off, in units of what is allowed: [(10.29, 'siberian-light-basrah-heavy-50', 'density'), (1.25, 'urals-iranian-2-67', 'density'), (1.03, 'urals-iranian-2-50', 'density')]
+authors' density with residue from their measured mixture: 0.9124
+authors' density with residue from their measured mixture: 0.8932
+blend: share as printed | share that its density would mean | share that its six yields would mean, with the rms left | density above both parts? | light cut below both?
+sirtica-iranian-1-33: 33 | 0 | 4, 0.67 wt% | no (0.8775 against 0.8189, 0.8776) | yes (8.10 against 14.70, 8.21)
+sirtica-iranian-1-50: 50 | 2 | 6, 0.79 wt% | no (0.8766 against 0.8189, 0.8776) | no (8.37 against 14.70, 8.21)
+sirtica-iranian-1-67: 67 | 0 | 3, 1.15 wt% | no (0.8776 against 0.8189, 0.8776) | yes (7.93 against 14.70, 8.21)
+urals-arab-medium-33: 33 | -1064 | 54, 1.60 wt% | yes (0.8829 against 0.8735, 0.8743) | yes (5.45 against 8.20, 9.10)
+urals-arab-medium-50: 50 | -855 | 55, 1.30 wt% | yes (0.8812 against 0.8735, 0.8743) | yes (6.26 against 8.20, 9.10)
+urals-arab-medium-67: 67 | -830 | 63, 1.09 wt% | yes (0.881 against 0.8735, 0.8743) | yes (6.52 against 8.20, 9.10)
+urals-iranian-2-33: 33 | 111 | 59, 0.88 wt% | yes (0.8708 against 0.87, 0.863) | yes (7.69 against 8.20, 10.50)
+urals-iranian-2-50: 50 | 116 | 57, 0.45 wt% | yes (0.8711 against 0.87, 0.863) | no (8.52 against 8.20, 10.50)
+urals-iranian-2-67: 67 | 103 | 62, 0.46 wt% | yes (0.8702 against 0.87, 0.863) | no (8.38 against 8.20, 10.50)
+siberian-light-basrah-heavy-50: 50 | 40 | 43, 0.27 wt% | no (0.8828 against 0.8475, 0.9081) | no (8.04 against 10.21, 7.07)
+urals-iranian-2-80 (told only): 80 | 168 | 66, 0.48 wt% | yes (0.8748 against 0.87, 0.863) | no (8.40 against 8.20, 10.50)
+7 of 11 denser than both parts; 6 with less light naphtha than both
+sirtica-iranian-1-33: +2.4 in 100 of the blend lost as light naphtha; the other five cuts miss by 1.83, then 1.67 wt%
+sirtica-iranian-1-50: +3.4 in 100 of the blend lost as light naphtha; the other five cuts miss by 2.75, then 2.58 wt%
+sirtica-iranian-1-67: +5.0 in 100 of the blend lost as light naphtha; the other five cuts miss by 3.93, then 3.71 wt%
+urals-arab-medium-33: +3.5 in 100 of the blend lost as light naphtha; the other five cuts miss by 1.01, then 0.76 wt%
+urals-arab-medium-50: +2.5 in 100 of the blend lost as light naphtha; the other five cuts miss by 0.95, then 0.87 wt%
+urals-arab-medium-67: +2.1 in 100 of the blend lost as light naphtha; the other five cuts miss by 0.80, then 0.75 wt%
+urals-iranian-2-33: +2.2 in 100 of the blend lost as light naphtha; the other five cuts miss by 0.91, then 0.80 wt%
+urals-iranian-2-50: +0.9 in 100 of the blend lost as light naphtha; the other five cuts miss by 0.40, then 0.39 wt%
+urals-iranian-2-67: +0.6 in 100 of the blend lost as light naphtha; the other five cuts miss by 0.46, then 0.47 wt%
+siberian-light-basrah-heavy-50: +0.7 in 100 of the blend lost as light naphtha; the other five cuts miss by 0.55, then 0.51 wt%
+mixture-residue-50: -2.1 in 100 of the blend lost as light naphtha; the other five cuts miss by 1.46, then 1.36 wt%
+mixture-residue-75: -0.1 in 100 of the blend lost as light naphtha; the other five cuts miss by 1.37, then 1.36 wt%
+all other cuts: 1.696, then 1.584 wt%
+without the three Sirtica blends: yields 1.145 wt%, densities 0.0107 g/cm3
+without them and the two with residue: yields 1.056 wt%, densities 0.0063 g/cm3

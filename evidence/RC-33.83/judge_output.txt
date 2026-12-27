@@ -1,0 +1,50 @@
+told the law was set on warmer_k 15.11 to 53.48, low_pa 1.43e+05 to 7.011e+05, ratio 1.947 to 12 in 60 points of hydrocarbons
+number Aachen: 170 of 195 states count for the heat, 11 have an uncertain heat of the water, 25 no liquid
+told against the water: FORL's mean +4.59 in 100, the authors' own with REFPROP +5.63, root mean square 7.88
+verdict 1 the propane's heat against the water's, 7.43 in 100 (5): FAILS
+verdict 2 FrankenSim's propane against REFPROP: heat 1.43 and work 0.68 in 100 (2), boiling 0.195 and 0.050 K (0.5): HOLDS
+told Bitzer 2CESP-3Z: 669 points, root mean square 38.79, mean +20.46 in 100
+told Bitzer 2DESP-2Z: 669 points, root mean square 39.45, mean +20.33 in 100, kin to the machine that the law was set on, not judged
+told Bitzer 2EESP-2Z: 669 points, root mean square 39.18, mean +21.51 in 100
+told Bitzer 2FESP-2Z: 669 points, root mean square 21.78, mean +10.06 in 100
+told Bitzer 2GESP-2Z: 669 points, root mean square 18.62, mean +7.20 in 100
+told Bitzer 2HESP-1Z: 669 points, root mean square 15.56, mean +5.46 in 100
+told Bitzer 2KESP-05Z: 757 points, root mean square 11.30, mean -6.37 in 100
+told Bitzer 4PEH-15Y: 669 points, root mean square 22.45, mean +14.66 in 100
+told Bitzer 4PES-10Y: 669 points, root mean square 22.45, mean +14.66 in 100
+told Bitzer 4PESP-12Z: 669 points, root mean square 22.45, mean +14.66 in 100
+told Bitzer 4TEH-12Y: 669 points, root mean square 20.77, mean +11.48 in 100
+told Bitzer 4TES-8Y: 669 points, root mean square 20.77, mean +11.48 in 100
+told Bitzer 4TESP-9Z: 669 points, root mean square 20.77, mean +11.48 in 100
+told Bitzer 4VESP-7Z: 669 points, root mean square 18.18, mean +9.61 in 100
+told Bock HG22e: 185 points, root mean square 22.03, mean +6.24 in 100, kin to the machine that the law was set on, not judged
+told Bock HGX22e: 185 points, root mean square 22.03, mean +6.24 in 100, kin to the machine that the law was set on, not judged
+told makers with a ratio from 2 to 3: 1019 points, mean +3.73, root mean square 7.33 in 100
+told makers with a ratio from 3 to 5: 2518 points, mean +3.37, root mean square 5.99 in 100
+told makers with a ratio from 5 to 8: 2583 points, mean +4.96, root mean square 8.34 in 100
+told makers with a ratio from 8 to 12: 1704 points, mean +12.84, root mean square 17.43 in 100
+told makers with a ratio from 12 to 18: 961 points, mean +52.41, root mean square 65.30 in 100
+told makers, inside the range that the law was set on: 4513 points, mean +4.17, root mean square 8.29 in 100
+told makers, outside the range that the law was set on: 4272 points, mean +18.38, root mean square 32.92 in 100
+told aachen, doughty: mean +3.61, root mean square 5.38, scatter around its own mean at each speed 2.61 in 100 over 195 states
+told aachen, doughty, at 50 Hz: mean +6.08 in 100 over 113 states
+told aachen, doughty, at 90 Hz: mean +0.21 in 100 over 82 states
+told aachen, mueller: mean +4.62, root mean square 7.17, scatter around its own mean at each speed 3.72 in 100 over 195 states
+told aachen, pistons: mean -12.97, root mean square 14.12, scatter around its own mean at each speed 4.04 in 100 over 195 states
+told aachen, flat: mean +4.27, root mean square 6.93, scatter around its own mean at each speed 3.60 in 100 over 195 states
+told aachen, inside the range that the law was set on: 13 points, mean +1.70, root mean square 4.85 in 100
+told aachen, outside the range that the law was set on: 182 points, mean +3.75, root mean square 5.41 in 100
+told barcelona, doughty: mean +12.90, root mean square 12.97, scatter around its own mean at each speed 1.20 in 100 over 29 states
+told barcelona, mueller: mean +15.80, root mean square 16.13, scatter around its own mean at each speed 2.87 in 100 over 29 states
+told barcelona, pistons: mean -5.56, root mean square 5.98, scatter around its own mean at each speed 2.39 in 100 over 29 states
+told barcelona, flat: mean +16.17, root mean square 16.33, scatter around its own mean at each speed 1.99 in 100 over 29 states
+told barcelona, inside the range that the law was set on: 4 points, mean +10.24, root mean square 10.30 in 100
+told barcelona, outside the range that the law was set on: 25 points, mean +13.33, root mean square 13.35 in 100
+verdict 3 the maker's machines, 13 of them, 23.80 in 100 (10): FAILS
+verdict 4a the height at the measured machines, Aachen 5.38 and Barcelona 12.97 in 100 (15): HOLDS
+verdict 4b the shape at Aachen, scatter 2.61 in 100 against 3.60 of one number: HOLDS
+verdict 4 both: HOLDS
+number makers: doughty 23.80, mueller 10.23, pistons 21.22, flat 10.10
+number aachen: doughty 5.38, mueller 7.17, pistons 14.12, flat 6.93
+number barcelona: doughty 12.97, mueller 16.13, pistons 5.98, flat 16.33
+verdict 5 nearer to the maker's machines than all three others: FAILS

@@ -1,0 +1,14 @@
+told a law ends: 200 at 1000/920/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0933089812720165, supported: [2.1, 2.34] }) }
+told a law ends: 250 at 1000/920/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0670771513803987, supported: [2.1, 2.34] }) }
+told a law ends: 250 at 1200/950/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.090078858166252, supported: [2.1, 2.34] }) }
+told a law ends: 300 at 1000/1000/850: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0794368133216956, supported: [2.1, 2.34] }) }
+told a law ends: 300 at 1000/920/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.040835249715807, supported: [2.1, 2.34] }) }
+told a law ends: 300 at 1150/960/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0787387326361317, supported: [2.1, 2.34] }) }
+told a law ends: 300 at 1200/950/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.063638803761864, supported: [2.1, 2.34] }) }
+told a law ends: 350 at 1000/1000/850: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0527764722467623, supported: [2.1, 2.34] }) }
+told a law ends: 350 at 1000/920/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.014582376975739, supported: [2.1, 2.34] }) }
+told a law ends: 350 at 1150/960/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0521090371283024, supported: [2.1, 2.34] }) }
+told a law ends: 350 at 1200/950/1000: Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0371944418816597, supported: [2.1, 2.34] }) }
+told the splitter moved: 200 at 850/1000/1000
+verdict 5 holds 53 runs keep every atom and joule, 11 end at a law's own range, 0 are wrong
+verdict 6 holds codes beyond the range: 400: 106 500: 106 600: 106 700: 106 800: 106 900: 106 1000: 902

@@ -1,0 +1,22 @@
+# command: scripts/e2e/rc_33_cold.sh OUT DAY YEAR
+# revision: d7b41e11165a9e933f4de39119ee6140cfa6aaa3; host: x86_64-unknown-linux-gnu; DAY is what rc_33_crude_day.sh wrote, YEAR what weather_year printed
+1 test              ok      9 tests; judgment 1 FAILS, 2 holds, 3 FAILS, 4 holds
+2 second            ok      the refinery's loop, 82 numbers of cold_reference.tsv: they agree
+3 fault             ok      the refinery's loop, 82 numbers of table.tsv: 1 do not agree
+4 state             ok      cold: 336 balances, 2.6e-12; cooling: 600 balances, 6.4e-13
+5 day-cold          ok      the day's books, 9 in each of 24 hours: at most 2.6e-12 open; the machine takes at least 1.955 times what Carnot's would
+5 day-cooling       ok      24 hours, 528 numbers: second calculation holds
+5 day-pumps         ok      24 hours, 5952 numbers: second calculation holds
+6 state-fault       ok      refused by ['cold']
+6 day-fault         ok      verdict 7 the day a second time, 720 numbers: FAILS
+7 year              ok      the loop's books in 8644 hours: at most 6.5e-13 open; the machine takes at least 1.955 times what Carnot's would
+7 year-weather      ok      119 hours, 1831 numbers and 192 empty cells: as it was judged
+8 year-fault        ok      3 in 1,000 more power in one hour
+    1: FAILS
+    2: holds
+    3: FAILS
+    4: holds
+    5 of the stamped rule: FAILS
+    6 the day and the year: holds
+    7 the day and the year: holds
+# exit: 0

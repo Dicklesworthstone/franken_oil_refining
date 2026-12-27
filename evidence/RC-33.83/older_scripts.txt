@@ -1,0 +1,65 @@
+# command: scripts/e2e/rc_33_condensing.sh OUT DAY YEAR
+# revision: d7b41e11165a9e933f4de39119ee6140cfa6aaa3; host: x86_64-unknown-linux-gnu; DAY and YEAR as above
+1 test              ok      11 tests; judgment 1 holds, 2 FAILS, 3 FAILS
+2 second-qinshan    ok      110 rows calculated again and 63 only read: the forecast comes out again
+2 second-condensing ok      2 hours, 46 numbers: second calculation holds
+2 second-year       ok      119 hours, 1831 numbers and 192 empty cells: as it was judged
+3 fault-qinshan     ok      110 rows calculated again and 63 only read: the forecast does not come out again
+3 fault-condensing  ok      2 hours, 46 numbers: second calculation fails in 1 numbers
+3 fault-year        ok      119 hours, 1831 numbers and 192 empty cells: 1 are not as they were judged
+4 state             ok      condenser: 144 balances, 4.1e-12; cooling: 600 balances, 6.4e-13
+5 day-condensing    ok      24 hours, 552 numbers: second calculation holds
+5 day-cooling       ok      24 hours, 528 numbers: second calculation holds
+5 day-pumps         ok      24 hours, 5952 numbers: second calculation holds
+6 state-fault       ok      refused by ['condenser']
+6 day-fault         ok      told the steam stands under 3981 to 7925 Pa, and the water runs at 0.71 to 3.44 m/s
+7 year              ok      hours of 2019: 5316 answered, 3328 with the fans' power unsaid, 0 refused, 106 with incomplete reports only, 10 without a report; 119 hours, 1831 numbers and 192 empty cells: as it was judged
+8 year-less         ok      an hour is missing
+8 year-cold         ok      water under the wet bulb
+    1 coefficient 11.61 in 100, 15 allowed: holds
+    2 pressure 0.2050 kPa, 0.2 allowed: FAILS
+    3 against 0.1995 and 0.1360 kPa: FAILS
+    4 the books of the year: holds
+    5 every hour counted once: holds
+    6 the year behaves: holds
+    7 the year a second time, by the rule's limits: FAILS
+    83-7 the same by the limits of RC-33.83: holds
+# exit: 0
+# command: scripts/e2e/rc_33_cooling.sh OUT DAY
+1 test          ok      23 measured states, verdicts on beside_the_rival, both_fans, power_plants, taranto, towers_fan
+2 second        ok      120 numbers, 0 are not as they were foretold
+3 second-fault  ok      netl-b1a tower_fans_kw forl 12169.34729014948 12169.359469347299
+4 state         ok      cooling: 600 balances, 6.4e-13
+5 day           ok      at most 5.9e-04 of a number (allowed 0.001), at COOLING/fans power in hour 23; at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17; hour 18 needs the most cells: 3276.02 for 385.533 MW. The most heat has hour 11, 406.615 MW; 24 hours, 528 numbers: second calculation holds
+6 state-fault   ok      heat: refused by ['cooling']; water: refused by ['cooling']
+7 day-fault     ok      24 hours, 528 numbers: second calculation fails in 1 numbers
+    both_fans fails: 123.36 in 100 over 23 states where 20
+    towers_fan fails: 61.84 in 100 over 5 states where 20, the rival 452.10
+    beside_the_rival holds: 123.36 against 247.06
+    power_plants fails: 490.68 in 100 over 21 plants where 20, the rival 262.20
+    taranto fails: +76.29 in 100 of 650 kW where 15, the rival +79.37, with one pump +28.13
+# exit: 0
+# command: scripts/e2e/rc_33_preheat_train.sh OUT DAY
+1 second          ok      140 numbers, largest gap 5.0e-10 at gothenburg E-107AB/hot_out
+2 second-fault    ok      140 numbers, largest gap 2.0e-02 at south-africa heater_inlet
+3 test            ok      6 numbers, 9 verdicts
+4 test-fault      ok      refused ['south-africa:second_law']
+5 figures         ok      4 passed
+6 day             ok      11 exchangers, 24 hours, 528 temperatures, largest gap 3.4e-03 K at TOWER/diesel.warm in hour 0, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC
+7 day-fault       ok      11 exchangers, 24 hours, 528 temperatures, largest gap 1.8e-02 K at PREHEAT/crude.11 in hour 1, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC
+    gothenburg units: forecast 0.552819, plant None, second 0.552819
+    suez heater_inlet: forecast 165.43, plant 253.0, second 165.43
+    suez-stabilizer heater_inlet: forecast 165.63, plant 253.0, second 165.63
+    south-africa first_law: forecast 204.59, plant 223.9, second 204.586
+    suez units: forecast 1.27388, plant None, second 1.27388
+    south-africa second_law: forecast 242.82, plant 223.9, second 242.823
+    second-calculation gap 1.3e-8 numbers 140 allowed 0.01
+    suez miss -87.6 rivals -62.0 -55.5 -87.3 allowed 15
+    suez-heats 38.3 equal 44.7 allowed 40
+    suez-stabilizer miss -87.4 rivals -62.0 -55.5 -87.1 allowed 15
+    suez-stabilizer-heats 38.2 equal 44.7 allowed 40
+    south-africa miss -19.3 rivals -32.9 21.6 -31.8 allowed 15
+    south-africa-heats 49.2 equal 62.4 allowed 40
+    south-africa-second miss 18.9 rivals 29.1 77.1 22.8 -19.3 allowed 15
+    south-africa-second-heats 44.1 equal 63.2 allowed 40
+# exit: 0

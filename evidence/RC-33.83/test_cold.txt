@@ -1,0 +1,71 @@
+# command: cargo test -p forl-flowsheet --test cold
+# revision: d7b41e11165a9e933f4de39119ee6140cfa6aaa3; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.66s
+     Running tests/cold.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/62622c48473d44d2/out/cold-62622c48473d44d2)
+
+running 9 tests
+test colder_and_warmer_cost_more ... 
+told with 3, 5 and 10 K between propane and the coldest stream: [412961.8568122948, 447088.3210843142, 538634.3432329803] W
+told with water 0, 5 and 13 K warmer: [447088.3210843142, 608052.130427426, 984443.8001340694] W
+ok
+test other_settings_of_the_crude_tower ... 
+told with 0.85, 1 and 1 of the usual kerosene, diesel and gas oil the loop takes 1.944211 MW of cold and 447.1248 kW
+told with 1, 0.92 and 1 of the usual kerosene, diesel and gas oil the loop takes 1.943997 MW of cold and 447.0757 kW
+told with 1, 1 and 0.85 of the usual kerosene, diesel and gas oil the loop takes 1.944015 MW of cold and 447.0797 kW
+told with 1, 1.03 and 1 of the usual kerosene, diesel and gas oil the loop takes 1.944070 MW of cold and 447.0923 kW
+told with 1.1, 1 and 1 of the usual kerosene, diesel and gas oil the loop takes 1.943946 MW of cold and 447.0638 kW
+told with 1.15, 0.96 and 1 of the usual kerosene, diesel and gas oil the loop takes 1.943875 MW of cold and 447.0474 kW
+told with 1.2, 0.95 and 1 of the usual kerosene, diesel and gas oil the loop takes 1.943820 MW of cold and 447.0349 kW
+told that is at most 1.2e-4 from the usual 447.0883 kW
+ok
+test propane_boils_where_both_phases_agree ... ok
+test the_law_names_its_range ... ok
+test the_law_returns_the_points_it_was_set_on ... 
+number the law misses 59 of its 60 points of hydrocarbons by 0.0121 on average, 0.0566 at most
+ok
+test the_loop_closes_its_books ... 
+told the stabilizer's head gives 3.7178 MW at 285.26 K and 1201000 Pa, 2.7978 to the water and 0.9200 to the propane; the second drum gives 1.0241 at 283.26 K
+told 6.9607 kg/s of propane from 552081 to 1305255 Pa, efficiency 0.6243, 447.09 kW, cold over electricity 4.348 (Carnot 8.499), 2.3911 MW to the water, 2097 m3/h before the machine
+told before: Corner { pascal: 552081.2913089426, kelvin: 278.26, kg_m3: 11.950026356372582, j_kg: -49256.58459865583, vapor: 1.0 }
+told compressed: Corner { pascal: 1305254.7849339298, kelvin: 326.26899046856727, kg_m3: 26.197801070363873, j_kg: 14974.075628054903, vapor: 1.0 }
+told condensed: Corner { pascal: 1305254.7849339298, kelvin: 311.0, kg_m3: 483.21507775778844, j_kg: -328547.623919848, vapor: 0.0 }
+told valve: Corner { pascal: 552081.2913089426, kelvin: 278.26, kg_m3: 45.7639761295239, j_kg: -328547.623919848, vapor: 0.24473293262455484 }
+ok
+test thirteen_machines_of_a_maker ... 
+number the maker's 906 points: work without losses at most 3.1e-9 from the stamped forecast, efficiency 1.3e-14
+told Bitzer 2CESP-3Z: 38.79 in 100
+told Bitzer 2DESP-2Z: 39.45 in 100, not judged
+told Bitzer 2EESP-2Z: 39.18 in 100
+told Bitzer 2FESP-2Z: 21.78 in 100
+told Bitzer 2GESP-2Z: 18.62 in 100
+told Bitzer 2HESP-1Z: 15.56 in 100
+told Bitzer 2KESP-05Z: 11.30 in 100
+told Bitzer 4PEH-15Y, Bitzer 4PESP-12Z, Bitzer 4PES-10Y: 22.45 in 100
+told Bitzer 4TEH-12Y, Bitzer 4TESP-9Z, Bitzer 4TES-8Y: 20.77 in 100
+told Bitzer 4VESP-7Z: 18.18 in 100
+told Bock HG22e, Bock HGX22e: 22.03 in 100, not judged
+number 3: the electricity of thirteen listed machines is missed by 23.80 in 100 (10)
+verdict 3: FAILS
+ok
+test two_measured_machines ... 
+number Aachen boils_low_k: at most 1.2e-14 from the stamped forecast
+number Aachen boils_high_k: at most 2.6e-14 from the stamped forecast
+number Aachen work_j_kg: at most 7.1e-10 from the stamped forecast
+number Aachen gives_j_kg: at most 4.6e-12 from the stamped forecast
+number Aachen eta_doughty: at most 6.6e-15 from the stamped forecast
+number 1: the propane's heat misses the water's by 7.43 in 100 over 170 of 195 states (5)
+verdict 1: FAILS
+number 2: against REFPROP heat 1.43 and work 0.68 in 100 (2), boiling 0.195 and 0.050 K (0.5)
+verdict 2: holds
+number Barcelona low_pa: at most 1.1e-13 from the stamped forecast
+number Barcelona work_j_kg: at most 4.1e-10 from the stamped forecast
+number Barcelona eta_doughty: at most 2.4e-13 from the stamped forecast
+number 4: electricity in Aachen 5.38 and in Barcelona 12.97 in 100 (15); scatter in Aachen 2.61 against 3.60 with one number
+verdict 4: holds
+ok
+test work_that_the_second_drum_does_not_know ... 
+told the cooler behind the last machine for net gas has taken 48.3 kW of the second drum's heat already, and the pump gives its liquid 120.9: the propane would have to take +3.74 in 100 more
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 204.70s
+

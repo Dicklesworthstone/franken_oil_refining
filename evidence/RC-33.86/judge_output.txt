@@ -1,0 +1,28 @@
+fuel-low   clear samples: clear 270, unclear 20 of 300; the plant moves 4.932 kg/cm2; misses in 100 of it: forl 9.4, as-printed 26.3, at-once 463.0, no-steel 61.6, stays 100.0; size 0.955, moved by +0 s
+fuel-high  clear samples: clear 276, unclear 19 of 300; the plant moves 3.053 kg/cm2; misses in 100 of it: forl 31.6, as-printed 24.7, at-once 375.3, no-steel 98.3, stays 100.0; size 1.216, moved by +0 s
+feed-high  clear samples: clear 283, unclear 12 of 300; the plant moves 0.557 kg/cm2; misses in 100 of it: forl 83.8, as-printed 94.7, at-once 493.1, no-steel 148.1, stays 100.0; size 0.838, moved by +90 s
+valve-low  clear samples: clear 256, unclear 37 of 300; the plant moves 2.701 kg/cm2; misses in 100 of it: forl 31.2, as-printed 44.2, at-once 427.9, no-steel 79.7, stays 100.0; size 0.922, moved by +0 s
+valve-high clear samples: clear 273, unclear 18 of 300; the plant moves 2.318 kg/cm2; misses in 100 of it: forl 28.3, as-printed 30.0, at-once 253.9, no-steel 43.9, stays 100.0; size 0.875, moved by -10 s
+fuel-low   nearest places: clear 270, unclear 20 of 300; the plant moves 4.938 kg/cm2; misses in 100 of it: forl 9.3, as-printed 26.4, at-once 463.8, no-steel 62.5, stays 100.0; size 0.957, moved by +0 s
+fuel-high  nearest places: clear 276, unclear 19 of 300; the plant moves 3.093 kg/cm2; misses in 100 of it: forl 31.0, as-printed 24.4, at-once 366.9, no-steel 98.1, stays 100.0; size 1.213, moved by +0 s
+feed-high  nearest places: clear 283, unclear 12 of 300; the plant moves 0.550 kg/cm2; misses in 100 of it: forl 83.8, as-printed 94.7, at-once 499.1, no-steel 148.3, stays 100.0; size 0.833, moved by +90 s
+valve-low  nearest places: clear 256, unclear 37 of 300; the plant moves 2.789 kg/cm2; misses in 100 of it: forl 29.8, as-printed 42.5, at-once 412.0, no-steel 77.2, stays 100.0; size 0.919, moved by +0 s
+valve-high nearest places: clear 273, unclear 18 of 300; the plant moves 2.295 kg/cm2; misses in 100 of it: forl 27.9, as-printed 29.9, at-once 254.6, no-steel 44.6, stays 100.0; size 0.879, moved by -10 s
+fuel-low   farthest places: clear 270, unclear 20 of 300; the plant moves 4.963 kg/cm2; misses in 100 of it: forl 11.5, as-printed 27.5, at-once 460.9, no-steel 62.2, stays 100.0; size 0.950, moved by +0 s
+fuel-high  farthest places: clear 276, unclear 19 of 300; the plant moves 3.038 kg/cm2; misses in 100 of it: forl 34.4, as-printed 25.4, at-once 374.7, no-steel 102.5, stays 100.0; size 1.230, moved by +0 s
+feed-high  farthest places: clear 283, unclear 12 of 300; the plant moves 0.568 kg/cm2; misses in 100 of it: forl 84.1, as-printed 95.0, at-once 483.0, no-steel 144.5, stays 100.0; size 0.788, moved by +80 s
+valve-low  farthest places: clear 256, unclear 37 of 300; the plant moves 2.666 kg/cm2; misses in 100 of it: forl 35.2, as-printed 45.5, at-once 429.9, no-steel 85.2, stays 100.0; size 0.946, moved by +0 s
+valve-high farthest places: clear 273, unclear 18 of 300; the plant moves 2.426 kg/cm2; misses in 100 of it: forl 34.8, as-printed 36.9, at-once 241.2, no-steel 45.8, stays 100.0; size 0.813, moved by -10 s
+judgment 1: FAILS: fuel-low misses 9.4 in 100 of a movement of 4.932 kg/cm2 (limit 25); fuel-high misses 31.6 in 100 of a movement of 3.053 kg/cm2 (limit 25)
+judgment 2: HOLDS: fuel-low foretold 0.955 times as large as measured (0.8 to 1.25), best when moved by +0 s (30); fuel-high foretold 1.216 times as large as measured (0.8 to 1.25), best when moved by +0 s (30)
+judgment 3: HOLDS: fuel-low misses 9.4 (limit 50) against at-once 463.0, no-steel 61.6, stays 100.0; fuel-high misses 31.6 (limit 50) against at-once 375.3, no-steel 98.3, stays 100.0
+judgment 4: FAILS: feed-high misses 83.8 in 100 of 0.557 kg/cm2 (limit 60)
+judgment 5: UNDECIDED: clear samples: HOLDS, valve-low misses 31.2 in 100 of 2.701 kg/cm2 (limit 35); valve-high misses 28.3 in 100 of 2.318 kg/cm2 (limit 35) | nearest places: HOLDS, valve-low misses 29.8 in 100 of 2.789 kg/cm2 (limit 35); valve-high misses 27.9 in 100 of 2.295 kg/cm2 (limit 35) | farthest places: FAILS, valve-low misses 35.2 in 100 of 2.666 kg/cm2 (limit 35); valve-high misses 34.8 in 100 of 2.426 kg/cm2 (limit 35)
+judgment 6: FAILS: fuel-low steam goes with the pressure to the power 0.413 (0.8 to 1.2), correlation 0.983; fuel-high steam goes with the pressure to the power 0.510 (0.8 to 1.2), correlation 0.981
+level 3
+told, not judged: the same limits for FORL with feed water at the printed 300 C, where nothing is set on this plant
+  as printed 1: FAILS: fuel-low misses 26.3 in 100 of a movement of 4.932 kg/cm2 (limit 25); fuel-high misses 24.7 in 100 of a movement of 3.053 kg/cm2 (limit 25)
+  as printed 2: FAILS: fuel-low foretold 0.757 times as large as measured (0.8 to 1.25), best when moved by +0 s (30); fuel-high foretold 0.904 times as large as measured (0.8 to 1.25), best when moved by +0 s (30)
+  as printed 3: HOLDS: fuel-low misses 26.3 (limit 50) against at-once 463.0, no-steel 61.6, stays 100.0; fuel-high misses 24.7 (limit 50) against at-once 375.3, no-steel 98.3, stays 100.0
+  as printed 4: FAILS: feed-high misses 94.7 in 100 of 0.557 kg/cm2 (limit 60)
+  as printed 5: FAILS: valve-low misses 44.2 in 100 of 2.701 kg/cm2 (limit 35); valve-high misses 30.0 in 100 of 2.318 kg/cm2 (limit 35)

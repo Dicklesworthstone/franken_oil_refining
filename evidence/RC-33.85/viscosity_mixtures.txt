@@ -1,0 +1,199 @@
+827 foretold numbers, largest difference 0.0e+00
+figure: its shares count as shares of the weight: over 16 mixtures 0.02 points from weight, 1.80 from volume
+figure: 48 mixtures; 0 parts: none; 0 too coarse to read: none
+apart tema viscosity, logarithms: 0.0191, needed 0.0225: CANNOT BE TOLD from the rule
+apart tema viscosity, plain average: 0.0657, needed 0.0225: can be told from the rule
+apart tema viscosity, larger part: 0.2130, needed 0.0225: can be told from the rule
+apart tema density, larger part: 10.0951, needed 0.7500: can be told from the rule
+apart burgas density, by weight: 3.1098, needed 1.5000: can be told from the rule
+apart burgas density, larger part: 39.2113, needed 1.5000: can be told from the rule
+apart burgas viscosity (weight), logarithms: 1.2220, needed 0.1500: can be told from the rule
+apart burgas viscosity (weight), plain average: 3.1597, needed 0.1500: can be told from the rule
+apart burgas viscosity (weight), index by volume: 0.1682, needed 0.1500: can be told from the rule
+apart burgas viscosity (weight), Chevron by volume: 0.1548, needed 0.1500: can be told from the rule
+apart burgas viscosity (volume), logarithms: 1.2087, needed 0.1500: can be told from the rule
+apart burgas viscosity (volume), plain average: 3.0636, needed 0.1500: can be told from the rule
+apart burgas viscosity (volume), index by volume: 0.1699, needed 0.1500: can be told from the rule
+apart burgas viscosity (volume), Chevron by volume: 0.1549, needed 0.1500: can be told from the rule
+verdict 1 fails tema viscosity 0.1378 in the logarithm over 19 (limit 0.03, at least 15)
+verdict 2 holds burgas viscosity (weight) 0.0025 in the logarithm over 48, 0.0025 over all 48 (limit 0.2, at least 36)
+verdict 3 fails tema viscosity, logarithms: 0.1191 against 0.1378, undecided; tema viscosity, plain average: 0.0755 against 0.1378, NOT beaten; tema viscosity, larger part: 0.2148 against 0.1378, beaten; tema density, larger part: 9.0088 against 2.0300, beaten; burgas density, by weight: 5.1052 against 4.6065, NOT beaten; burgas density, larger part: 39.7846 against 4.6065, beaten; burgas viscosity, logarithms: 1.2233 (1.2233 over all) against 0.0025 (0.0025 over all), beaten; burgas viscosity, plain average: 3.1611 (3.1611 over all) against 0.0025 (0.0025 over all), beaten; burgas viscosity, index by volume: 0.1673 (0.1673 over all) against 0.0025 (0.0025 over all), beaten; burgas viscosity, Chevron by volume: 0.1556 (0.1556 over all) against 0.0025 (0.0025 over all), beaten
+verdict 4 fails tema density 2.0300 kg/m3 over 19 (limit 1.0, at least 15); burgas density 4.6065 kg/m3 over 40 (limit 2.0, at least 32)
+verdict 5 fails the authors' own density without shrinking: 27 of 40 within 0.3 kg/m3; farther: vtb-a-slo-2 -0.36, vtb-a-slo-3 -0.42, vtb-b-hco-2 +0.33, vtb-b-hco-4 +0.45, vtb-b-slo-1 +0.50, vtb-b-diesel-2 -0.43, vtb-b-diesel-3 +0.33, vtb-b-slo-4 +0.43, vtb-b-diesel-4 +0.45, vtb-c-lco-2 -0.48, vtb-c-diesel-1 +0.40, vtb-c-diesel-2 -0.37, vtb-c-diesel-3 -0.47
+verdict 6 undecided residue viscosity 0.1198 in the logarithm over 5 (limit 0.15, at least 4); line viscosity 0.0222 in the logarithm over 3 (limit 0.05, at least 5)
+level 1: judgments 1 and 2 and every guess about viscosities
+told tema viscosity, index by volume: 0.1432
+told burgas share, forl: 1.6583
+told burgas share, logarithms: 16.8204
+told burgas share, plain average: 60.6106
+told residue viscosity, logarithms: 0.6369
+told residue viscosity, plain average: 1.4787
+told burgas viscosity (weight): 0.0025
+told burgas viscosity (weight) with vtb-a: 0.0017 over 16, mean -0.0002
+told burgas viscosity (weight) with vtb-b: 0.0031 over 16, mean +0.0021
+told burgas viscosity (weight) with vtb-c: 0.0025 over 16, mean +0.0016
+told burgas viscosity (weight) with lco: 0.0020 over 12, mean +0.0006
+told burgas viscosity (weight) with hco: 0.0035 over 12, mean +0.0020
+told burgas viscosity (weight) with slo: 0.0008 over 12, mean +0.0004
+told burgas viscosity (weight) with diesel: 0.0029 over 12, mean +0.0017
+told burgas viscosity (volume), a reading that does not count: 0.1708
+told burgas viscosity (volume) with vtb-a: 0.1477 over 16, mean +0.0752
+told burgas viscosity (volume) with vtb-b: 0.1664 over 16, mean +0.0953
+told burgas viscosity (volume) with vtb-c: 0.1950 over 16, mean +0.1202
+told burgas viscosity (volume) with lco: 0.1930 over 12, mean +0.1907
+told burgas viscosity (volume) with hco: 0.0149 over 12, mean +0.0031
+told burgas viscosity (volume) with slo: 0.0754 over 12, mean -0.0752
+told burgas viscosity (volume) with diesel: 0.2711 over 12, mean +0.2689
+told figure at the limit, vtb-a with lco: 21.8 in 100 between two marks, 21.2 from the authors' curve, +0.6
+told figure at the limit, vtb-a with hco: 32.0 in 100 between two marks, 32.8 from the authors' curve, -0.8
+told figure at the limit, vtb-a with slo: no two marks around it, or no share printed
+told figure at the limit, vtb-a with diesel: 28.0 in 100 between two marks, 28.5 from the authors' curve, -0.5
+told figure at the limit, vtb-b with lco: 23.2 in 100 between two marks, 22.8 from the authors' curve, +0.4
+told figure at the limit, vtb-b with hco: 33.8 in 100 between two marks, 34.5 from the authors' curve, -0.7
+told figure at the limit, vtb-b with slo: no two marks around it, or no share printed
+told figure at the limit, vtb-b with diesel: 29.5 in 100 between two marks, 30.6 from the authors' curve, -1.1
+told figure at the limit, vtb-c with lco: 25.8 in 100 between two marks, 26.1 from the authors' curve, -0.3
+told figure at the limit, vtb-c with hco: 37.0 in 100 between two marks, 37.6 from the authors' curve, -0.6
+told figure at the limit, vtb-c with slo: no two marks around it, or no share printed
+told figure at the limit, vtb-c with diesel: 32.6 in 100 between two marks, 33.6 from the authors' curve, -1.0
+told figure at the limit, all 9: mean -0.43 points, 2 above; at another temperature all would lie to one side
+told tema viscosity 1: -0.0324
+told tema viscosity 2: -0.0605
+told tema viscosity 3: -0.0566
+told tema viscosity 4: -0.1057
+told tema viscosity 5: -0.1135
+told tema viscosity 6: -0.1144
+told tema viscosity 7: -0.1279
+told tema viscosity 8: -0.1521
+told tema viscosity 9: -0.1685
+told tema viscosity 10: -0.1940
+told tema viscosity 11: -0.1893
+told tema viscosity 12: -0.1796
+told tema viscosity 13: -0.1903
+told tema viscosity 14: -0.1884
+told tema viscosity 15: -0.1749
+told tema viscosity 16: -0.1374
+told tema viscosity 17: -0.1161
+told tema viscosity 18: -0.0778
+told tema viscosity 19: -0.0391
+told all tema viscosity: mean -0.1273, 0 of 19 too high
+told tema density 1: -0.3000
+told tema density 2: -0.1000
+told tema density 3: +1.1000
+told tema density 4: +1.3000
+told tema density 5: +1.0000
+told tema density 6: +0.7000
+told tema density 7: +0.4000
+told tema density 8: +0.1000
+told tema density 9: -1.2000
+told tema density 10: -1.5000
+told tema density 11: -1.8000
+told tema density 12: -2.1000
+told tema density 13: -2.4000
+told tema density 14: -2.7000
+told tema density 15: -3.0000
+told tema density 16: -3.3000
+told tema density 17: -3.6000
+told tema density 18: -3.4000
+told tema density 19: -2.2000
+told all tema density: mean -1.2105, 6 of 19 too high
+told burgas viscosity (weight) vtb-a-lco-1: +0.0003
+told burgas viscosity (weight) vtb-a-lco-2: -0.0002
+told burgas viscosity (weight) vtb-a-lco-3: +0.0012
+told burgas viscosity (weight) vtb-a-lco-4: -0.0039
+told burgas viscosity (weight) vtb-b-lco-1: +0.0005
+told burgas viscosity (weight) vtb-b-lco-2: -0.0002
+told burgas viscosity (weight) vtb-b-lco-3: +0.0011
+told burgas viscosity (weight) vtb-b-lco-4: +0.0049
+told burgas viscosity (weight) vtb-c-lco-1: +0.0004
+told burgas viscosity (weight) vtb-c-lco-2: +0.0005
+told burgas viscosity (weight) vtb-c-lco-3: +0.0010
+told burgas viscosity (weight) vtb-c-lco-4: +0.0014
+told burgas viscosity (weight) vtb-a-hco-1: +0.0002
+told burgas viscosity (weight) vtb-a-hco-2: +0.0000
+told burgas viscosity (weight) vtb-a-hco-3: +0.0014
+told burgas viscosity (weight) vtb-a-hco-4: -0.0020
+told burgas viscosity (weight) vtb-b-hco-1: +0.0003
+told burgas viscosity (weight) vtb-b-hco-2: +0.0013
+told burgas viscosity (weight) vtb-b-hco-3: +0.0044
+told burgas viscosity (weight) vtb-b-hco-4: +0.0082
+told burgas viscosity (weight) vtb-c-hco-1: +0.0004
+told burgas viscosity (weight) vtb-c-hco-2: +0.0009
+told burgas viscosity (weight) vtb-c-hco-3: +0.0022
+told burgas viscosity (weight) vtb-c-hco-4: +0.0068
+told burgas viscosity (weight) vtb-a-slo-1: -0.0004
+told burgas viscosity (weight) vtb-a-slo-2: -0.0004
+told burgas viscosity (weight) vtb-a-slo-3: +0.0009
+told burgas viscosity (weight) vtb-a-slo-4: -0.0009
+told burgas viscosity (weight) vtb-b-slo-1: +0.0005
+told burgas viscosity (weight) vtb-b-slo-2: +0.0005
+told burgas viscosity (weight) vtb-b-slo-3: +0.0010
+told burgas viscosity (weight) vtb-b-slo-4: +0.0019
+told burgas viscosity (weight) vtb-c-slo-1: +0.0001
+told burgas viscosity (weight) vtb-c-slo-2: +0.0002
+told burgas viscosity (weight) vtb-c-slo-3: +0.0011
+told burgas viscosity (weight) vtb-c-slo-4: +0.0003
+told burgas viscosity (weight) vtb-a-diesel-1: -0.0003
+told burgas viscosity (weight) vtb-a-diesel-2: +0.0008
+told burgas viscosity (weight) vtb-a-diesel-3: +0.0028
+told burgas viscosity (weight) vtb-a-diesel-4: -0.0035
+told burgas viscosity (weight) vtb-b-diesel-1: -0.0001
+told burgas viscosity (weight) vtb-b-diesel-2: +0.0025
+told burgas viscosity (weight) vtb-b-diesel-3: +0.0031
+told burgas viscosity (weight) vtb-b-diesel-4: +0.0044
+told burgas viscosity (weight) vtb-c-diesel-1: +0.0003
+told burgas viscosity (weight) vtb-c-diesel-2: +0.0024
+told burgas viscosity (weight) vtb-c-diesel-3: +0.0021
+told burgas viscosity (weight) vtb-c-diesel-4: +0.0060
+told all burgas viscosity (weight): mean +0.0012, 38 of 48 too high
+told burgas density vtb-a-lco-1: +2.8120
+told burgas density vtb-a-hco-1: +1.1300
+told burgas density vtb-a-lco-2: -1.6598
+told burgas density vtb-a-hco-2: +1.0400
+told burgas density vtb-a-lco-3: -1.6407
+told burgas density vtb-a-hco-3: +0.7500
+told burgas density vtb-a-slo-1: +2.9946
+told burgas density vtb-a-diesel-1: +4.0884
+told burgas density vtb-a-slo-2: +3.6422
+told burgas density vtb-a-diesel-2: -3.0068
+told burgas density vtb-a-slo-3: +8.5760
+told burgas density vtb-a-diesel-3: -4.7781
+told burgas density vtb-b-lco-1: -2.9953
+told burgas density vtb-b-hco-1: +1.7200
+told burgas density vtb-b-lco-2: -5.0898
+told burgas density vtb-b-hco-2: +1.3300
+told burgas density vtb-b-lco-3: -7.2825
+told burgas density vtb-b-hco-3: +0.8400
+told burgas density vtb-b-lco-4: -8.9734
+told burgas density vtb-b-hco-4: +0.4500
+told burgas density vtb-b-slo-1: +2.5018
+told burgas density vtb-b-diesel-1: +2.2062
+told burgas density vtb-b-slo-2: +4.2170
+told burgas density vtb-b-diesel-2: -2.4342
+told burgas density vtb-b-slo-3: +4.9846
+told burgas density vtb-b-diesel-3: -5.6694
+told burgas density vtb-b-slo-4: +5.4284
+told burgas density vtb-b-diesel-4: -8.5507
+told burgas density vtb-c-lco-1: -4.7556
+told burgas density vtb-c-hco-1: -0.1918
+told burgas density vtb-c-lco-2: -7.4813
+told burgas density vtb-c-hco-2: -0.8818
+told burgas density vtb-c-lco-3: -7.8832
+told burgas density vtb-c-hco-3: -1.2827
+told burgas density vtb-c-slo-1: +0.8124
+told burgas density vtb-c-diesel-1: +10.4049
+told burgas density vtb-c-slo-2: +1.7672
+told burgas density vtb-c-diesel-2: +6.6257
+told burgas density vtb-c-slo-3: +2.9220
+told burgas density vtb-c-diesel-3: -3.4666
+told all burgas density: mean -0.1695, 22 of 40 too high
+told residue viscosity leona-650: +0.1068
+told residue viscosity leona-756: -0.0035
+told residue viscosity leona-862: +0.1023
+told residue viscosity merey-650: +0.0809
+told residue viscosity merey-756: -0.2081
+told all residue viscosity: mean +0.0157, 3 of 5 too high
+told line viscosity leona: -0.0236
+told line viscosity leona-5: -0.0048
+told line viscosity leona-6: -0.0299
+told all line viscosity: mean -0.0195, 0 of 3 too high

@@ -1,0 +1,57 @@
+# command: cargo test -p forl-flowsheet --test boiler_moves
+# revision: 75d00defc5ebcadc6349877cb0f0d551f4c1ccd2; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.54s
+     Running tests/boiler_moves.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/b5cdee82a4a0a40e/out/boiler_moves-b5cdee82a4a0a40e)
+
+running 8 tests
+test a_second_calculation_finds_the_same_levels ... 
+told fuel-low: level 1.3e-3 mm from the second calculation, rest 3.8e-6
+
+told feed-low: level 3.6e-5 mm from the second calculation, rest 3.0e-7
+
+told valve-low: level 3.0e-4 mm from the second calculation, rest 2.2e-6
+
+told fuel-high: level 5.9e-4 mm from the second calculation, rest 3.5e-6
+
+told feed-high: level 6.1e-5 mm from the second calculation, rest 4.8e-7
+
+told valve-high: level 1.7e-4 mm from the second calculation, rest 1.5e-6
+ok
+test a_second_calculation_finds_the_same_runs ... 
+told fuel-low: 2.5e-13 from the second calculation, balances 1.8e-16 0.0e0
+
+told feed-low: 8.5e-14 from the second calculation, balances 0.0e0 3.7e-16
+
+told valve-low: 5.1e-13 from the second calculation, balances 1.8e-16 0.0e0
+
+told fuel-high: 5.0e-13 from the second calculation, balances 1.7e-16 1.2e-16
+
+told feed-high: 1.0e-13 from the second calculation, balances 1.7e-16 2.4e-16
+
+told valve-high: 5.0e-13 from the second calculation, balances 0.0e0 0.0e0
+ok
+test the_borrowed_boilers_hold_what_the_power_station_holds_for_each_kilogram_of_steam ... ok
+test the_excerpt_judges_the_forecast_as_the_whole_record_did ... 
+told fuel-low: misses 11.1 in 100, 0.922 times as large
+
+told feed-low: misses 46.0 in 100, 0.778 times as large
+
+told valve-low: misses 29.7 in 100, 0.923 times as large
+
+told fuel-high: misses 30.3 in 100, 1.196 times as large
+
+told feed-high: misses 84.4 in 100, 0.816 times as large
+
+told valve-high: misses 30.0 in 100, 0.831 times as large
+ok
+test the_one_number_was_set_on_the_run_that_was_given_up ... 
+told feed-low: 50.1 46.0 51.7 in 100
+ok
+test the_pressure_only_falls_and_ends_where_the_others_make_what_is_taken ... ok
+test twice_the_boiler_takes_twice_the_time ... ok
+test without_fire_the_water_sinks_at_once_though_none_is_lost ... 
+told after five seconds: -207.2 mm without fire, -90.4 mm with half of it
+ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.71s
+

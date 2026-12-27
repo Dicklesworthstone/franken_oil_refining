@@ -1,0 +1,4 @@
+# The law that was foretold and stamped, as Rust, against its stamped forecast. Level in the drum, six runs of 300 samples.
+# revision: 8554baa52c9b34aa571e8cb7bee6135689b7ec46 (a draft that never went to main); host: x86_64-unknown-linux-gnu
+drum_runs.tsv largest gap in mm: fuel-low 0.0061, feed-low 0.0046, valve-low 0.0050, fuel-high 0.0136, feed-high 0.0051, valve-high 0.0075
+# exit: 0

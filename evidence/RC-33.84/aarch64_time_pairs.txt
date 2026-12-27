@@ -1,0 +1,10 @@
+began 23:50:06Z, 18:50  up 2 days,  8:18, 7 users, load averages: 22.74 34.22 31.57
+old turn 1: exit 0, 23.0 s, 186 s of processor time, load 25, 51bf8c58824b99aa
+new turn 1: exit 0, 23.3 s, 204 s of processor time, load 24, 36b81615c0c7ccea
+old turn 2: exit 0, 20.5 s, 188 s of processor time, load 23, 51bf8c58824b99aa
+new turn 2: exit 0, 25.4 s, 204 s of processor time, load 24, 36b81615c0c7ccea
+old turn 3: exit 0, 18.7 s, 190 s of processor time, load 31, 51bf8c58824b99aa
+new turn 3: exit 0, 22.9 s, 208 s of processor time, load 33, 36b81615c0c7ccea
+new / old: 1.151
+TIMED
+PAIRS_DONE 23:52:20Z, 18:52  up 2 days,  8:20, 7 users, load averages: 32.89 33.06 31.42

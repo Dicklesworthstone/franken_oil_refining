@@ -1,0 +1,22 @@
+# command: python3 moved83.py OLD_DAY DAY (the script lies beside this file)
+# revision: d7b41e11165a9e933f4de39119ee6140cfa6aaa3; OLD_DAY is the day of RC-33.82, trial t82k, 0ac49e1b4be6d3aae81b9838ad16c2e40aaa4332209472c9127251fe122ca3fa; DAY is what rc_33_crude_day.sh wrote
+300624 rows before, 301368 now, 300624 shared; 527 moved, in 13 places
+  moved COOLING: 24 rows in ['cooled']
+  moved COOLING/air: 24 rows in ['mass_flow']
+  moved COOLING/blowdown: 24 rows in ['mass_flow']
+  moved COOLING/cold-water: 24 rows in ['mass_flow']
+  moved COOLING/drift: 24 rows in ['mass_flow']
+  moved COOLING/evaporated: 24 rows in ['mass_flow']
+  moved COOLING/fans: 72 rows in ['cells', 'power', 'speed_share']
+  moved COOLING/make-up: 24 rows in ['mass_flow']
+  moved COOLING/moist-air: 95 rows in ['heat_taken', 'mist_share', 'temperature', 'water_share']
+  moved COOLING/warm-water: 24 rows in ['mass_flow']
+  moved PUMPS: 24 rows in ['power']
+  moved PUMPS/cooling-water: 96 rows in ['efficiency', 'mass_flow', 'power', 'shaft_power']
+  moved TURBINE: 48 rows in ['power_after_fans', 'power_after_pumps']
+gone: {}
+come: 744 rows, 31 names: COLD|cooled COLD|temperature_apart COLD/RECONTACT2|cooled COLD/STABILIZER|cooled COLD/STABILIZER|temperature_before COLD/before|density COLD/before|dryness COLD/before|pressure COLD/before|specific_enthalpy COLD/before|temperature COLD/compressed|density COLD/compressed|dryness COLD/compressed|pressure COLD/compressed|specific_enthalpy COLD/compressed|temperature COLD/condensed|density COLD/condensed|dryness COLD/condensed|pressure COLD/condensed|specific_enthalpy COLD/condensed|temperature COLD/machine|efficiency COLD/machine|power COLD/propane|mass_flow COLD/valve|density COLD/valve|dryness COLD/valve|pressure COLD/valve|specific_enthalpy COLD/valve|temperature COOLING/COLD|cooled COOLING/STABILIZER|cooled TURBINE|power_after_cold
+other header lines: ['# unknown\tCOLD/machine\tits kind and size, how many steps it has with drums between them, and what of the cold goes back to a feed']
+moved without leave: []
+MOVED_OK
+# exit: 0

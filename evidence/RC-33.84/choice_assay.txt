@@ -1,0 +1,102 @@
+
+running 5 tests
+test a_crude_alone_stays_as_it_was ... ok
+test a_mixture_holds_what_its_crudes_held ... number worst 2.8e-16
+ok
+test halves_of_one_crude_make_it_whole ... ok
+test what_cannot_be_mixed_is_refused ... ok
+test what_is_no_crude_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_blends_were_foretold_from_their_parts ... forecast mixture-residue-50 density 0.908976
+forecast mixture-residue-50 yield_1 4.330000
+forecast mixture-residue-50 yield_2 5.540000
+forecast mixture-residue-50 yield_3 3.980000
+forecast mixture-residue-50 yield_4 16.920000
+forecast mixture-residue-50 yield_5 35.600000
+forecast mixture-residue-50 yield_6 33.630000
+forecast mixture-residue-75 density 0.888325
+forecast mixture-residue-75 yield_1 6.495000
+forecast mixture-residue-75 yield_2 8.310000
+forecast mixture-residue-75 yield_3 5.970000
+forecast mixture-residue-75 yield_4 19.280000
+forecast mixture-residue-75 yield_5 31.500000
+forecast mixture-residue-75 yield_6 28.445000
+forecast siberian-light-basrah-heavy-50 density 0.876754
+forecast siberian-light-basrah-heavy-50 yield_1 8.641521
+forecast siberian-light-basrah-heavy-50 yield_2 9.955112
+forecast siberian-light-basrah-heavy-50 yield_3 8.843337
+forecast siberian-light-basrah-heavy-50 yield_4 20.718867
+forecast siberian-light-basrah-heavy-50 yield_5 25.973435
+forecast siberian-light-basrah-heavy-50 yield_6 25.867727
+forecast sirtica-iranian-1-33 density 0.857320
+forecast sirtica-iranian-1-33 yield_1 10.350499
+forecast sirtica-iranian-1-33 yield_2 13.858182
+forecast sirtica-iranian-1-33 yield_3 9.735237
+forecast sirtica-iranian-1-33 yield_4 19.837743
+forecast sirtica-iranian-1-33 yield_5 24.196035
+forecast sirtica-iranian-1-33 yield_6 22.022303
+forecast sirtica-iranian-1-50 density 0.847234
+forecast sirtica-iranian-1-50 yield_1 11.454104
+forecast sirtica-iranian-1-50 yield_2 14.706106
+forecast sirtica-iranian-1-50 yield_3 9.954655
+forecast sirtica-iranian-1-50 yield_4 20.259510
+forecast sirtica-iranian-1-50 yield_5 23.562713
+forecast sirtica-iranian-1-50 yield_6 20.062913
+forecast sirtica-iranian-1-67 density 0.837383
+forecast sirtica-iranian-1-67 yield_1 12.557709
+forecast sirtica-iranian-1-67 yield_2 15.554030
+forecast sirtica-iranian-1-67 yield_3 10.174072
+forecast sirtica-iranian-1-67 yield_4 20.681276
+forecast sirtica-iranian-1-67 yield_5 22.929390
+forecast sirtica-iranian-1-67 yield_6 18.103523
+forecast urals-arab-medium-33 density 0.874036
+forecast urals-arab-medium-33 yield_1 8.803000
+forecast urals-arab-medium-33 yield_2 11.000000
+forecast urals-arab-medium-33 yield_3 8.604000
+forecast urals-arab-medium-33 yield_4 19.888000
+forecast urals-arab-medium-33 yield_5 27.697000
+forecast urals-arab-medium-33 yield_6 24.008000
+forecast urals-arab-medium-50 density 0.873900
+forecast urals-arab-medium-50 yield_1 8.650000
+forecast urals-arab-medium-50 yield_2 11.000000
+forecast urals-arab-medium-50 yield_3 8.400000
+forecast urals-arab-medium-50 yield_4 20.500000
+forecast urals-arab-medium-50 yield_5 27.850000
+forecast urals-arab-medium-50 yield_6 23.600000
+forecast urals-arab-medium-67 density 0.873764
+forecast urals-arab-medium-67 yield_1 8.497000
+forecast urals-arab-medium-67 yield_2 11.000000
+forecast urals-arab-medium-67 yield_3 8.196000
+forecast urals-arab-medium-67 yield_4 21.112000
+forecast urals-arab-medium-67 yield_5 28.003000
+forecast urals-arab-medium-67 yield_6 23.192000
+forecast urals-iranian-2-33 density 0.865298
+forecast urals-iranian-2-33 yield_1 9.741000
+forecast urals-iranian-2-33 yield_2 11.268000
+forecast urals-iranian-2-33 yield_3 8.336000
+forecast urals-iranian-2-33 yield_4 20.089000
+forecast urals-iranian-2-33 yield_5 25.285000
+forecast urals-iranian-2-33 yield_6 25.281000
+forecast urals-iranian-2-50 density 0.866486
+forecast urals-iranian-2-50 yield_1 9.350000
+forecast urals-iranian-2-50 yield_2 11.200000
+forecast urals-iranian-2-50 yield_3 8.200000
+forecast urals-iranian-2-50 yield_4 20.650000
+forecast urals-iranian-2-50 yield_5 26.050000
+forecast urals-iranian-2-50 yield_6 24.550000
+forecast urals-iranian-2-67 density 0.867677
+forecast urals-iranian-2-67 yield_1 8.959000
+forecast urals-iranian-2-67 yield_2 11.132000
+forecast urals-iranian-2-67 yield_3 8.064000
+forecast urals-iranian-2-67 yield_4 21.211000
+forecast urals-iranian-2-67 yield_5 26.815000
+forecast urals-iranian-2-67 yield_6 23.819000
+found yields 1.8213 wt% over 72, densities 0.018074 g/cm3 over 12
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

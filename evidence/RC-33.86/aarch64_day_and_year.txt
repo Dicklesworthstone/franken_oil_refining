@@ -1,0 +1,8 @@
+# command: cargo run --release --locked -p forl-flowsheet --example crude_state
+# revision: d4f8ca6fddc86f939ce9f08e4deb79f58accede9; host: aarch64-apple-darwin
+# exit: 0
+# sha256 of its output: 6109d543166550187b9c5c1ee6da5db857b1c8a749a45801fa69bb2ea475566c
+# command: cargo run --release --locked -p forl-flowsheet --example weather_year
+# revision: d4f8ca6fddc86f939ce9f08e4deb79f58accede9; host: aarch64-apple-darwin
+# exit: 0
+# sha256 of its output: 0b0006eb3fedbf5c07c8ed7348b65c1351a45236183af28859f4a7b661c0961e

@@ -1,0 +1,22 @@
+# command: cargo test -p forl-flowsheet --test condensing
+# revision: d7b41e11165a9e933f4de39119ee6140cfa6aaa3; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.57s
+     Running tests/condensing.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/4b3769f7b863a302/out/condensing-4b3769f7b863a302)
+
+running 4 tests
+test every_joule_of_the_usual_hour_goes_somewhere ... 
+number books -2.5e-12
+told the usual hour: 74.25 t/h condense at 32.87 °C and 4998 Pa, 43.507 MW go to 945 kg/s of water, 10.534 MW to the shaft
+ok
+test steam_and_warm_water_raise_the_pressure ... 
+told with more or warmer steam: 3976 Pa and 511.0 kJ/kg, 4418 Pa and 514.5 kJ/kg, 4998 Pa and 510.7 kJ/kg, 5906 Pa and 383.7 kJ/kg, 7021 Pa and 304.1 kJ/kg
+
+told with more or warmer water: 4998 Pa and 510.7 kJ/kg, 6118 Pa and 496.4 kJ/kg, 7462 Pa and 482.4 kJ/kg, 9068 Pa and 468.9 kJ/kg
+ok
+test the_tubes_are_the_fewest_that_keep_the_design_pressure ... 
+told 888 tubes in each pass, 1506 m2, keep 4998.08 Pa with 20.625008 kg/s of steam, and one fewer 5000.52. The water runs at 1.73 m/s
+ok
+test what_no_condenser_takes_is_refused_by_name ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.31s
+

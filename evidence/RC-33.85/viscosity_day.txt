@@ -1,0 +1,33 @@
+told DIESELS.0@333K: 2.068 mm2/s in the first hour, 2.028 to 2.068 in 24 hours, the ends at most 1.49 in 100 away
+told GASOILS.0@372K: 6.664 mm2/s in the first hour, 6.412 to 6.664 in 24 hours, the ends at most 0.58 in 100 away
+told TOWER.3@333K: 1.272 mm2/s in the first hour, 1.272 to 1.272 in 24 hours, the ends at most 4.35 in 100 away
+told TOWER.4@333K: 2.107 mm2/s in the first hour, 2.063 to 2.107 in 24 hours, the ends at most 0.32 in 100 away
+told TOWER.5@333K: 4.456 mm2/s in the first hour, 4.225 to 4.456 in 24 hours, the ends at most 0.01 in 100 away
+told TOWER.5@372K: 2.054 mm2/s in the first hour, 1.969 to 2.054 in 24 hours, the ends at most 0.79 in 100 away
+told TOWER.6@372K: 70.08 mm2/s in the first hour, 67.32 to 70.08 in 24 hours, the ends at most 0.58 in 100 away
+told VACUUM.2@333K: 9.82 mm2/s in the first hour, 9.441 to 9.82 in 24 hours, the ends at most 0.05 in 100 away
+told VACUUM.2@372K: 3.739 mm2/s in the first hour, 3.633 to 3.739 in 24 hours, the ends at most 0.85 in 100 away
+told VACUUM.3@372K: 16.69 mm2/s in the first hour, 15.78 to 16.69 in 24 hours, the ends at most 0.00 in 100 away
+told VACUUM.4@372K: 2.102e+04 mm2/s in the first hour, 1.852e+04 to 2.102e+04 in 24 hours, the ends at most 0.00 in 100 away
+silent DIESELS.0@372K
+silent GASOILS.0@333K
+silent TOWER.0@333K
+silent TOWER.0@372K
+silent TOWER.1@333K
+silent TOWER.1@372K
+silent TOWER.2@333K
+silent TOWER.2@372K
+silent TOWER.3@372K
+silent TOWER.4@372K
+silent TOWER.6@333K
+silent TOWER.7@333K
+silent TOWER.7@372K
+silent VACUUM.0@333K
+silent VACUUM.0@372K
+silent VACUUM.1@333K
+silent VACUUM.1@372K
+silent VACUUM.3@333K
+silent VACUUM.4@333K
+silent VACUUM.5@333K
+silent VACUUM.5@372K
+792 viscosities, largest difference 7.8e-08 of the value; 0 wrong []

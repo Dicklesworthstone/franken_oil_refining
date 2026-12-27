@@ -1,0 +1,8 @@
+# When each part of the two reports was opened: pages, panels and lines. The figures stand in tests/fixtures/plant/figures.tsv.
+2026-12-27T05:26:37Z to learn the drawing: level panels alone (y 1541 to 1870 at 200 dpi) of PDF pages 96, 102, 108, 114, 120 of t87_datalogs, the given-up run (feed water, low load). Power panels stay covered. FORL's level for this run was on file before: kinds_feed-low.txt
+2026-12-27T06:17:14Z after both stamps, step 1: only the strips LEFT of the upright axes of the level panels, to read the printed numbers: fuel-low pages 95 101 107 113 119; valve-low 97 103 109 115 121; fuel-high 98 104 110 116 122; feed-high 99 105 111 117 123; valve-high 100 106 112 118 124 of t87_datalogs
+2026-12-27T06:17:44Z step 2: the numbers at the axes are read from seen/strips_all.png into ticks.tsv sha256 0e9818831dbfab2527ca08d0c7fab3aaab8f584ca3c38633b737219c9316c06b. Now, with both stamps in place, read89.py reads the level curves of fuel-low, valve-low, fuel-high, feed-high, valve-high (the 25 pages of step 1) into answers.tsv
+2026-12-27T06:21:36Z after the judgment (judged92.txt): the authors' own constants for the drum, t87_drum1998 PDF pages 38 and 39 and the lines of its text on the steam that leaves the drum, for the law that the rule promises to tell
+2026-12-27T06:21:53Z page 40 of t87_drum1998 as well: the rest of the authors' program (the time in which steam leaves the drum)
+2026-12-27T06:27:39Z after the judgment: the page of t87_drum1998 with the equations for the steam that leaves the drum and its residence time (text lines 680-700)
+2026-12-27T06:39:39Z after the judgment, covered text of t87_drum1998 lines 940-980 (what the report says of its parameters)

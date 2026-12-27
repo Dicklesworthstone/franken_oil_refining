@@ -1,0 +1,6 @@
+# command: python3 moved85.py OLD_DAY DAY (the script lies beside this file)
+# revision: ea9d0daef9abe032c8544dfe9f37338ccd813162; OLD_DAY is the day of RC-33.84, 36b81615c0c7cceaa91daa18a7635ebd43e3664d3c2bac3d8861244a7bc4bb2c; DAY is what rc_33_crude_day.sh wrote
+301750 lines before, 304054 now, 2304 of them rows of a viscosity, 1512 of these empty
+units {'m2/s': 2304} levels {'': 1512, '1': 792}
+every other line is the same, in the same order
+# exit: 0

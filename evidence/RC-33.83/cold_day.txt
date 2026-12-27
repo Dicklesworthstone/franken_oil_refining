@@ -1,0 +1,26 @@
+== cold
+number cooled: at most 1.8e-09 in hour 3
+number density: at most 2.8e-11 in hour 9
+number dryness: at most 2.7e-12 in hour 9
+number efficiency: at most 1.1e-14 in hour 9
+number mass_flow: at most 7.6e-10 in hour 4
+number power: at most 7.6e-10 in hour 4
+number pressure: at most 1.3e-13 in hour 9
+number specific_enthalpy: at most 1.6e-12 in hour 9
+number temperatures: at most 6.3e-10 K in hour 9
+number the day's books, 9 in each of 24 hours: at most 2.6e-12 open; the machine takes at least 1.955 times what Carnot's would
+told the loop takes 447.08 to 447.09 kW; behind it the turbine has -2.542 MW left in hour 23 and 8.768 in hour 4, short in 2 hours
+verdict 6 the day's books: holds
+verdict 7 the day a second time, 720 numbers: holds
+
+== cooling
+at most 5.9e-04 of a number (allowed 0.001), at COOLING/fans power in hour 23
+at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17
+hour 18 needs the most cells: 3276.02 for 385.533 MW. The most heat has hour 11, 406.615 MW
+24 hours, 528 numbers: second calculation holds
+
+== pumps
+at most 4.6e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 6
+at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0
+0 times a pump stood still
+24 hours, 5952 numbers: second calculation holds

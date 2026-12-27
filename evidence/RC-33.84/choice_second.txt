@@ -1,0 +1,1 @@
+1317 rows, largest difference 8.8e-09 of the value

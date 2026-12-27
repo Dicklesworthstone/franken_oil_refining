@@ -1,0 +1,19 @@
+{"ts": "2026-12-27T07:09:07+00:00", "step": 1, "check": "test", "ok": true, "seconds": 68.8, "counted": "9 tests; judgment 1 FAILS, 2 holds, 3 FAILS, 4 holds"}
+{"ts": "2026-12-27T07:09:10+00:00", "step": 2, "check": "second", "ok": true, "seconds": 2.7, "counted": "the refinery's loop, 82 numbers of cold_reference.tsv: they agree"}
+{"ts": "2026-12-27T07:09:10+00:00", "step": 3, "check": "fault", "ok": true, "seconds": 2.8, "counted": "the refinery's loop, 82 numbers of table.tsv: 1 do not agree"}
+{"ts": "2026-12-27T07:09:12+00:00", "step": 4, "check": "state", "ok": true, "seconds": 4.7, "counted": "cold: 336 balances, 2.6e-12; cooling: 600 balances, 6.4e-13"}
+{"ts": "2026-12-27T07:09:39+00:00", "step": 5, "check": "day-cold", "ok": true, "seconds": 31.8, "counted": "the day's books, 9 in each of 24 hours: at most 2.6e-12 open; the machine takes at least 1.955 times what Carnot's would"}
+{"ts": "2026-12-27T07:09:39+00:00", "step": 5, "check": "day-cooling", "ok": true, "seconds": 4.1, "counted": "24 hours, 528 numbers: second calculation holds"}
+{"ts": "2026-12-27T07:09:39+00:00", "step": 5, "check": "day-pumps", "ok": true, "seconds": 2.5, "counted": "24 hours, 5952 numbers: second calculation holds"}
+{"ts": "2026-12-27T07:09:39+00:00", "step": 6, "check": "state-fault", "ok": true, "seconds": 4.7, "counted": "refused by ['cold']"}
+{"ts": "2026-12-27T07:09:41+00:00", "step": 6, "check": "day-fault", "ok": true, "seconds": 30.7, "counted": "verdict 7 the day a second time, 720 numbers: FAILS"}
+{"ts": "2026-12-27T07:09:43+00:00", "step": 7, "check": "year", "ok": true, "seconds": 2.6, "counted": "the loop's books in 8644 hours: at most 6.5e-13 open; the machine takes at least 1.955 times what Carnot's would"}
+{"ts": "2026-12-27T07:10:03+00:00", "step": 7, "check": "year-weather", "ok": true, "seconds": 21.8, "counted": "119 hours, 1831 numbers and 192 empty cells: as it was judged"}
+{"ts": "2026-12-27T07:10:03+00:00", "step": 8, "check": "year-fault", "ok": true, "seconds": 2.5, "counted": "3 in 1,000 more power in one hour"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "1", "words": "FAILS"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "2", "words": "holds"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "3", "words": "FAILS"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "4", "words": "holds"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "5", "words": "of the stamped rule: FAILS"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "6", "words": "the day and the year: holds"}
+{"ts": "2026-12-27T07:10:03+00:00", "verdict": "7", "words": "the day and the year: holds"}

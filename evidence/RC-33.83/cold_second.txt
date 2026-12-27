@@ -1,0 +1,42 @@
+number 60 points of hydrocarbons on which the law was set: mean 0.6195; the law's mean miss by the unit of its pressure: Pa 0.0311, kPa 0.0128, bar 0.5280, MPa 0.5508
+told Aachen with -0.235 bar on the gauge before the machine: mean +9.52, root mean square 10.40 in 100, as printed +3.61
+told Aachen with +0.235 bar on the gauge before the machine: mean -1.78, root mean square 4.31 in 100, as printed +3.61
+told Bitzer 2CESP-3Z: 669 points, root mean square 38.79, mean +20.46, scatter 20.95 in 100
+told Bitzer 2DESP-2Z: 669 points, root mean square 39.45, mean +20.33, scatter 21.52 in 100, kin to the machines that the law was set on, not judged
+told Bitzer 2EESP-2Z: 669 points, root mean square 39.18, mean +21.51, scatter 20.88 in 100
+told Bitzer 2FESP-2Z: 669 points, root mean square 21.78, mean +10.06, scatter 14.50 in 100
+told Bitzer 2GESP-2Z: 669 points, root mean square 18.62, mean +7.20, scatter 13.11 in 100
+told Bitzer 2HESP-1Z: 669 points, root mean square 15.56, mean +5.46, scatter 11.45 in 100
+told Bitzer 2KESP-05Z: 757 points, root mean square 11.30, mean -6.37, scatter 9.12 in 100
+told Bitzer 4PEH-15Y, Bitzer 4PESP-12Z, Bitzer 4PES-10Y: 669 points, root mean square 22.45, mean +14.66, scatter 11.94 in 100
+told Bitzer 4TEH-12Y, Bitzer 4TESP-9Z, Bitzer 4TES-8Y: 669 points, root mean square 20.77, mean +11.48, scatter 12.38 in 100
+told Bitzer 4VESP-7Z: 669 points, root mean square 18.18, mean +9.61, scatter 11.46 in 100
+told Bock HG22e, Bock HGX22e: 185 points, root mean square 22.03, mean +6.24, scatter 15.06 in 100, kin to the machines that the law was set on, not judged
+number 1 water's heat: 7.43 in 100, judged 7.43
+number 2 heat: 1.43 in 100, judged 1.43
+number 2 work: 0.68 in 100, judged 0.68
+number 3 makers: 23.80 in 100, judged 23.80
+number 4 Aachen: 5.38 in 100, judged 5.38
+number 4 Barcelona: 12.97 in 100, judged 12.97
+number 4 shape: 2.61 in 100, judged 2.61
+number 4 shape of one number: 3.60 in 100, judged 3.60
+number 5 Müller and others: 10.23 in 100, judged 10.23
+number 5 pistons: 21.22 in 100, judged 21.22
+number 5 one number: 10.10 in 100, judged 10.10
+number 2 boiling: 0.195 and 0.050 K
+verdict 1 of the stamped rule: FAILS
+verdict 2 of the stamped rule: holds
+verdict 3 of the stamped rule: FAILS
+verdict 4 of the stamped rule: holds
+verdict 5 of the stamped rule: FAILS
+number the stamped forecast, 16 columns: at most 6.9e-14 from it
+number cooled: at most 1.4e-11 in water 302.11373762819
+number density: at most 2.8e-11 in day
+number dryness: at most 2.7e-12 in day
+number efficiency: at most 1.1e-14 in day
+number mass_flow: at most 7.2e-12 in day
+number power: at most 6.5e-11 in water 302.11373762819
+number pressure: at most 1.3e-13 in day
+number specific_enthalpy: at most 1.6e-12 in day
+number temperatures: at most 6.3e-10 K in day
+the refinery's loop, 82 numbers of cold_reference.tsv: they agree

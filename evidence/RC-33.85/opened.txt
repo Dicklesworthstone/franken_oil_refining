@@ -1,0 +1,28 @@
+# When each part of the papers' covered texts was read: lines, and which numbers of them. The figures stand in tests/fixtures/plant/figures.tsv.
+# Line 154 of t86_ghana.txt at 01:49:41 is the mixture that was read by mistake.
+# sha256 of the whole log e97eacece1f9248e0a26a9b399812c461af88a8d381228d4fa7d38cc8ce2c269
+2026-12-26 23:45:58 UTC lines 109-119 numbers @all
+2026-12-27 00:20:16 UTC lines 5873-5925 numbers @all
+2026-12-27 00:20:16 UTC lines 6460 numbers @all
+2026-12-27 00:27:20 UTC lines 121-145 numbers @all
+2026-12-27 00:27:22 UTC lines 253 numbers @1
+2026-12-27 00:27:24 UTC lines 275 numbers @1
+2026-12-27 00:27:25 UTC lines 276 numbers @1
+2026-12-27 00:27:25 UTC lines 292 numbers @all
+2026-12-27 00:27:28 UTC lines 764 numbers @all
+2026-12-27 00:27:28 UTC lines 796 numbers @all
+2026-12-27 00:27:57Z t86_cutters.txt 766:all 770:all 773-774:all 791:all 796-797:all 800:all
+2026-12-27 00:49:53Z t86_oilshale4.txt 142-148:all
+2026-12-27 01:49:41Z t86_ghana.txt 154:1,2,5,6,9,10 155-173:1,2 174:1,2,5,6,9,10
+2026-12-27 01:49:41Z t86_cutters.txt 236:all 253:all 266-271:all 276:all 595:all 596-598:3,9 599:all 600-602:3,9 603:all 604-607:3,9 608:all 609-612:3,9 613:all 614-616:3,9 617:all 618-620:3,9
+2026-12-27 01:49:42Z read_marks.py --ticks and --shares
+2026-12-27 01:50:13Z t86_ghana.txt 153:1,2
+2026-12-27 01:50:13Z t86_ghana.txt 153:1,2,5,6,9,10 173:1,2,5,6,9,10
+2026-12-27 01:51:05Z corpoven.txt 452-453:all 480-481:all 509-510:all 538-539:all 564-565:all 590-591:all 634:all 652:all
+2026-12-27 01:52:27Z t86_cutters.txt 764:all
+2026-12-27 01:54:02Z t86_ghana.txt 154-172:1,2,5,6,9,10
+2026-12-27 01:54:05Z t86_cutters.txt 596-598:3,4,5,9,10,11 600-602:3,4,5,9,10,11 604-607:3,4,5,9,10,11 609-612:3,4,5,9,10,11 614-616:3,4,5,9,10,11 618-620:3,4,5,9,10,11
+2026-12-27 01:54:05Z corpoven.txt 614:all
+2026-12-27 02:01:58Z t86_cutters.txt 797:all 1417-1428:all
+2026-12-27 02:03:11Z t86_cutters.txt 975-979:all 986:all 988:all 990:all 993:all
+2026-12-27 02:03:35Z t86_cutters.txt 991:all 995:all

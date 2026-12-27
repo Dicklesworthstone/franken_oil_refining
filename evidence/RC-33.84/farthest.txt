@@ -1,0 +1,14 @@
+# command: cargo run --release --locked -p forl-flowsheet --example crude_choice -- 10
+# revision: 3b645805f901c7aa1aa3287d76fc9ac26ecd05f4; host: x86_64-unknown-linux-gnu
+# exit: 0
+# command: python3 farthest84.py TABLE (the script lies beside this file)
+farthest 1000/1000/1000: 360 thousandths; 370 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0980 outside [2.1, 2.34]
+farthest 850/1000/1000: 360 thousandths; 370 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0980 outside [2.1, 2.34]
+farthest 1000/920/1000: 180 thousandths; 190 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0986 outside [2.1, 2.34]
+farthest 1000/1000/850: 260 thousandths; 270 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0954 outside [2.1, 2.34]
+farthest 1000/1030/1000: 360 thousandths; 370 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0980 outside [2.1, 2.34]
+farthest 1100/1000/1000: 350 thousandths; 360 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0968 outside [2.1, 2.34]
+farthest 1150/960/1000: 260 thousandths; 270 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0947 outside [2.1, 2.34]
+farthest 1200/950/1000: 230 thousandths; 240 ends with code 106, HYDROTREATER-1: oil over catalyst (1/h) 2.0954 outside [2.1, 2.34]
+808 runs, the splitter moved in 6: 40 at 850/1000/1000, 200 at 850/1000/1000, 20 at 1000/920/1000, 80 at 1000/920/1000, 40 at 1000/1030/1000, 20 at 1100/1000/1000
+# exit: 0

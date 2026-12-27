@@ -1,0 +1,7 @@
+at 75d00defc5ebcadc6349877cb0f0d551f4c1ccd2 on arm64; changed files: 0; 14:14:57Z
+build rc=0 14:15:16
+e2e rc=0 14:16:06
+figures rc=0 14:16:10
+day_and_year rc=0 14:22:01
+worst rc=0
+TRIAL_DONE 14:22:01Z

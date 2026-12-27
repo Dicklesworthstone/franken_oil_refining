@@ -1,0 +1,16 @@
+# command: cargo test -p forl-thermo-bridge --test boiling
+# revision: d4f8ca6fddc86f939ce9f08e4deb79f58accede9; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 3.45s
+     Running tests/boiling.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/b46dfb7f94a17c03/out/boiling-b46dfb7f94a17c03)
+
+running 7 tests
+test a_boiler_at_rest_stays_at_rest ... ok
+test a_boiler_that_runs_dry_or_full_says_so ... ok
+test fire_raises_the_pressure_and_steam_and_cold_water_lower_it ... ok
+test half_the_step_gives_the_same_pressure ... ok
+test steel_takes_its_own_heat_and_no_more ... ok
+test what_cannot_be_is_refused_by_name ... ok
+test what_is_held_is_what_came_less_what_went ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

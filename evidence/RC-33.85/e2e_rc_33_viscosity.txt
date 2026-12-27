@@ -1,0 +1,11 @@
+# command: scripts/e2e/rc_33_viscosity.sh OUT DAY
+# revision: ea9d0daef9abe032c8544dfe9f37338ccd813162; host: x86_64-unknown-linux-gnu
+1 test-assay        ok      14 tests in 3 programs
+2 mixtures          ok      1 fails, 2 holds, 3 fails, 4 fails, 5 fails, 6 undecided
+3 mixtures-fault    ok      the forecast is another one
+4 oils              ok      16 streams, 33 viscosities, largest difference 3.5e-09, 0 oils with too many or too few
+5 oils-fault        ok      16 streams, 33 viscosities, largest difference 1.0e-05, 0 oils with too many or too few
+6 day               ok      792 viscosities, largest difference 7.8e-08 of the value; 0 wrong []
+7 day-off           ok      792 viscosities, largest difference 1.0e-05 of the value; 0 wrong []
+7 day-missing       ok      789 viscosities, largest difference 7.8e-08 of the value; 1 wrong [(3600, 'TOWER.3', '333K', 'is silent')]
+# exit: 0

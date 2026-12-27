@@ -1,0 +1,20 @@
+# command: scripts/e2e/rc_33_drum.sh OUT RECORDS
+# revision: 75d00defc5ebcadc6349877cb0f0d551f4c1ccd2; host: x86_64-unknown-linux-gnu
+1 test-boiling        ok      7 tests
+1 test-drum           ok      9 tests
+1 test-boiler_moves   ok      8 tests
+2 again               ok      180 samples of 6 runs; largest difference from the table 4.4e-16
+3 table-fault         ok      180 samples of 6 runs; largest difference from the table 1.0e-05
+3 forecast-fault      ok      from the levels, miss of the stamped forecast in 100 of its movement: fuel-low 19.3, feed-low 3.2, valve-low 1.6, fuel-high 3.2, feed-high 3.2, valve-high 3.8
+4 trip                ok      a tenth of the pressure lost after 5.5 s (0.5), 10.9 s (1), 21.8 s (2)
+4 trip-again          ok      552 numbers of the refinery's steam main; largest difference 7.7e-11
+5 trip-fault          ok      552 numbers of the refinery's steam main; largest difference 1.0e-05
+6 runs                ok      1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 0.0e+00; the balances miss by 1.8e-14
+7 runs-fault          ok      1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 1.0e-05; the balances miss by 1.8e-14
+8 level-again         ok      180 rows of 6 runs; largest difference from the table 4.9e-11 mm, 2.4e-13 of the rest
+9 level-fault         ok      180 rows of 6 runs; largest difference from the table 1.0e-01 mm, 2.4e-13 of the rest
+10 level-runs          ok      1800 samples; largest difference 1.4e-03 mm, 6.1e-06 of the rest
+10 level-runs-fault    ok      1800 samples; largest difference 1.0e-01 mm, 6.1e-06 of the rest
+11 level-trip          ok      366 numbers of a boiler without its fire; largest difference 5.0e-02 mm, 9.0e-08 of the pressure
+11 level-trip-fault    ok      366 numbers of a boiler without its fire; largest difference 5.0e+00 mm, 9.0e-08 of the pressure
+# exit: 0

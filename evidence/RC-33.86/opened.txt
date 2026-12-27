@@ -1,0 +1,12 @@
+# When each part of the two reports was opened: pages, panels and lines. The figures stand in tests/fixtures/plant/figures.tsv.
+2026-12-27T02:57:25Z PDF pages 89, 90, 92, 93 of t87_datalogs_lup: fuel and feed water panels (settings); steam panels painted over. Pages 91 and 94 whole: fuel, steam, feed water of the two valve runs (settings).
+2026-12-27T02:58:15Z opened as settings: t87_datalogs_ocr.txt lines 841-855 (sizes of the plant), t87_drum1998_ocr.txt block 'Swedish Plant' and block 'Plant Parameters'
+2026-12-27T02:59:44Z opened as settings: sampling step and number of samples in the six header pages (PDF pages 83-88), dt of the PC macro (page 142)
+2026-12-27T03:07:35Z opened as settings: table 1 of the report (PDF page 26): control varied, starting pressure and load of the six runs
+2026-12-27T03:08:35Z opened by mistake: PDF page 26 lines 1-34 (constant Kz of the authors' level model); opened as settings: table 1 on PDF page 27, lines 1-30
+2026-12-27T03:10:04Z opened to learn the drawing: pressure panels (y 800-1175 at 200 dpi) of PDF pages 96, 102, 108, 114, 120: low-load feed water run
+2026-12-27T03:21:57Z opened: t87_industrial.txt lines 11-40, 345-415 (settings of an Algerian industrial boiler; its transients are the authors' simulation, no judge); t87_steamgen covered only
+2026-12-27T03:59:05Z opened after both stamps: the strips left of the upright axes of pages 95-124 (all runs but feed-low) and of the steam panels of pages 89 and 92
+2026-12-27T04:00:40Z read from the strips: TICKS.tsv. Doubt: the lower number of the steam axis on page 92 looks like 105 or 106. Decided for 106 before any curve was opened: the marks of all axes read so far are 1, 2 or 5 times a power of ten apart (0.01, 0.02, 0.5, 1, 5, 10, 20), never 2.5. Judgment 6 will be told for 105 too.
+2026-12-27T04:00:40Z opened: the pressure panels of pages 95-124 of the five judged runs and the steam panels of pages 89 and 92, by read_answers87.py
+2026-12-27T04:01:07Z the program found six marks on the steam axis of page 89 and TICKS.tsv named five: the sixth, without a number, stands at the top edge of the strip. Added. No value had been written yet.

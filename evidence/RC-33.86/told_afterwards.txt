@@ -1,0 +1,16 @@
+told: distance of the means, forecast less record, kg/cm2: fuel-low +1.30, valve-low +2.71, fuel-high -0.35, feed-high -0.87, valve-high +1.84
+told: with 89 m3: fuel-low 9.7 (size 0.95), fuel-high 30.7 (size 1.21), valve-low 31.0 (size 0.91), valve-high 28.7 (size 0.87)
+told: least miss in fuel-low with 270 t of steel: 8.7 in 100, size 0.99
+told: least miss in fuel-high with 510 t of steel: 18.7 in 100, size 0.98
+hindsight: least miss in fuel-low with feed water of 230 C: 8.5 in 100, size 0.99
+hindsight: least miss in fuel-high with feed water of 280 C: 21.3 in 100, size 1.01
+hindsight: least miss in valve-low with feed water of 200 C: 27.7 in 100, size 1.01
+hindsight: least miss in valve-high with feed water of 260 C: 27.3 in 100, size 0.85
+hindsight: fuel-low: the meter goes with the pressure to the power 0.413 (correlation 0.983); a meter that feels the root of the density and is not corrected hides 0.5: 0.91; steam 53.46 to 57.64 kg/s, mean feed water 55.07
+hindsight: fuel-high: the meter goes with the pressure to the power 0.510 (correlation 0.981); a meter that feels the root of the density and is not corrected hides 0.5: 1.01; steam 105.58 to 111.13 kg/s, mean feed water 108.36
+judgment 6 with 105 on the axis of page 92: fuel-high power 0.640, correlation 0.981
+fuel-high 0-600 s: forecast less record +0.72 kg/cm2 on average
+fuel-high 600-1200 s: forecast less record -0.56 kg/cm2 on average
+fuel-high 1200-1800 s: forecast less record -0.36 kg/cm2 on average
+fuel-high 1800-2400 s: forecast less record -1.24 kg/cm2 on average
+fuel-high 2400-3000 s: forecast less record -0.20 kg/cm2 on average

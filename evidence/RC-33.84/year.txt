@@ -1,0 +1,4 @@
+# command: cargo run --release --locked -p forl-flowsheet --example weather_year
+# revision: 3b645805f901c7aa1aa3287d76fc9ac26ecd05f4; host: x86_64-unknown-linux-gnu
+# exit: 0
+# sha256 of its output: 0b0006eb3fedbf5c07c8ed7348b65c1351a45236183af28859f4a7b661c0961e

@@ -1,0 +1,24 @@
+# When each part of the sources was read. The figures stand in tests/fixtures/plant/figures.tsv.
+# The last lines are the sha256 of the files into which settings and answers were parted.
+# sha256 of the whole log 23b9c5598dc460fe549c838f4f0bd598ce7c0f5e070c9d24336432464df7aa98
+law of the compressor, Müller and others (HPC paper, file 3008), lines 170-181 and 254-262, opened 19:08:35 UTC
+pictures of the two equations (page 4, 9 to 26 of its height; page 6, 77 to 87) looked at 19:09:00 UTC
+picture of equation 3 (page 5, 35 to 50 of its height) looked at 19:09:18 UTC
+ranges of the settings (pressures, inlet temperatures, flow, speed; no power, no efficiency, no heat, no outlet temperature of a machine) of all three sets, printed 19:12:48 UTC by ranges83.py, before the rule
+relative uncertainties of the Aachen meters (shares alone, also of power and heats), superheat and subcooling of Barcelona, printed 19:13:49 UTC by errors83.py, before the rule
+split84.py settings run 19:18:20 UTC into split_try84 to see that it reads the files; only counts and names of columns were shown
+once more 19:18:51 UTC into split_try84b, after its codes were mended; only counts and names shown
+source, compressor, bore, stroke and cylinders of the Buchs hydrocarbon rows and of Bock's two machines looked at 19:32:12 UTC (settings)
+19:37:18 UTC: FORL's law run on the real settings (shape84) for the range of the law and the test of its shape, as the website session asked; no answer read
+19:49:26 UTC: distinct set frequencies in Aachen's settings and the range of Barcelona's speeds looked at (settings); IIR's abstract of the law's own paper read openly
+19:50:54 UTC: rule stamped at 19:50:38; settings taken out of the three files into data/, no answer read
+19:51:56 UTC: rule (19:50:38) and forecast (19:51:43) stamped; the answers of all three sets taken out into data/ and judged
+2b0837b0f35453cbc8e8be86c1782a75f0382ccf78bde768d0eca577b90503cc  judged84.txt
+47be43b2f79c9de3e99b28d464d38fe21d9a7751ebe79da6916a76cd9644332f  data/aachen_answers.tsv
+00b43a0aca176df5f5734e528cf8d2db2911818514af9c0fea51095303e8adf0  data/aachen_settings.tsv
+34292dbbb56fe3217698c6316e362ee4b09d998e38bf752e64298f08e3183217  data/barcelona_answers.tsv
+9b73ed0e3e4bf86daeeef4882fc268972e2d0fb45d1d239ae7d5de7a6b6fb8fd  data/barcelona_settings.tsv
+7a05d19f967f39956d1cf3d990189e8242963dc980c5b3b0a690574eaf3c121d  data/buchs.tsv
+2639e1a0d3850f23e597b1b3b56ed627272431e0cfd7951ada12777d26b9410a  data/forecast.tsv
+588404df160b4ca4f08b59bf5cf618515e334eb432d5c504c79c20731dbed0ec  data/makers_answers.tsv
+124565cbe970871e9ca3d364f96814022681f8b9982aaf041ebd7b406aaff748  data/makers_settings.tsv

@@ -1,0 +1,26 @@
+1000/1000/1000 0 of 38 moved
+1000/1000/850 18 of 38 moved
+1000/1030/1000 18 of 38 moved
+1000/920/1000 18 of 38 moved
+1100/1000/1000 18 of 38 moved
+1150/960/1000 18 of 38 moved
+1200/950/1000 18 of 38 moved
+850/1000/1000 18 of 38 moved
+product.hydrogen: 7 settings, most at 1000/920/1000: 1.56082 -> 1.5762 t/h (+0.986 in 100)
+product.flue_gas: 7 settings, most at 1000/920/1000: 33.0353 -> 33.1961 t/h (+0.487 in 100)
+power_left: 7 settings, most at 1000/920/1000: 8.20531 -> 8.2337 MW (+0.346 in 100)
+product.acid_gas: 7 settings, most at 1200/950/1000: 0.70142 -> 0.702695 t/h (+0.182 in 100)
+gas_machines: 7 settings, most at 1000/920/1000: 13.2849 -> 13.2726 MW (-0.092 in 100)
+steam_left: 7 settings, most at 1000/920/1000: 73.0968 -> 73.1572 t/h (+0.083 in 100)
+turbine: 7 settings, most at 1000/920/1000: 28.1177 -> 28.1335 MW (+0.056 in 100)
+cooling_fans: 7 settings, most at 1000/920/1000: 0.894725 -> 0.894562 MW (-0.018 in 100)
+heat_into_the_tower: 7 settings, most at 1000/920/1000: 365.493 -> 365.466 MW (-0.007 in 100)
+propane_loop: 7 settings, most at 1200/950/1000: 0.447035 -> 0.447015 MW (-0.005 in 100)
+product.fuel_gas: 7 settings, most at 1200/950/1000: 1.32464 -> 1.32459 t/h (-0.004 in 100)
+product.LPG: 7 settings, most at 1200/950/1000: 8.71054 -> 8.71015 t/h (-0.004 in 100)
+product.tail_gas: 7 settings, most at 1200/950/1000: 2.04304 -> 2.04295 t/h (-0.004 in 100)
+pumps: 7 settings, most at 1000/920/1000: 5.28569 -> 5.28557 MW (-0.002 in 100)
+product.heavy_reformate: 7 settings, most at 1200/950/1000: 22.6152 -> 22.6155 t/h (+0.001 in 100)
+product.light_reformate: 7 settings, most at 1200/950/1000: 18.3173 -> 18.3175 t/h (+0.001 in 100)
+product.diesel: 7 settings, most at 1200/950/1000: 106.357 -> 106.356 t/h (-0.001 in 100)
+fuel_gas_burnt: 7 settings, most at 1200/950/1000: 362.949 -> 362.947 MW (-0.001 in 100)

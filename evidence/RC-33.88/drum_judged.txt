@@ -1,0 +1,9 @@
+from the levels, miss of the stamped forecast in 100 of its movement: fuel-low 2.6, feed-low 3.2, valve-low 1.6, fuel-high 3.2, feed-high 3.2, valve-high 3.8
+short 1 fails fuel-low 9.9 in 100 of 4.81 kg/cm2, fuel-high 32.1 in 100 of 3.19 kg/cm2 (25)
+short 2 holds fuel-low 0.936 times as large, fuel-high 1.219 times as large (0.8 to 1.25)
+short 3 holds fuel-low against stays 100.0, at once 445.1, without steel 53.6; fuel-high against stays 100.0, at once 329.1, without steel 94.7
+short 4 fails feed-high 85.6 in 100 of 0.55 kg/cm2 (60)
+short 5 holds valve-low 29.5 in 100 of 2.88 kg/cm2, valve-high 29.1 in 100 of 2.38 kg/cm2 (35)
+short 6 fails steam goes with the pressure to the power 0.400 in fuel-low, 0.508 in fuel-high (0.8 to 1.2)
+given up to set one number: feed-low misses 45.1 in 100 of 0.70 kg/cm2
+180 samples of 6 runs; largest difference from the table 4.4e-16

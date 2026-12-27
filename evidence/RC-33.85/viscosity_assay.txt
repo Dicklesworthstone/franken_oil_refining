@@ -1,0 +1,387 @@
+
+running 6 tests
+test a_crude_alone_stays_as_it_was ... ok
+test a_mixture_holds_what_its_crudes_held ... number worst 2.8e-16
+ok
+test a_mixture_runs_as_its_cuts_do ... ok
+test halves_of_one_crude_make_it_whole ... ok
+test what_cannot_be_mixed_is_refused ... ok
+test what_is_no_crude_is_refused ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+test the_mixtures_were_foretold_from_their_parts ... forecast 1 tema viscosity 1.549064
+forecast 10 tema viscosity 2.100411
+forecast 11 tema viscosity 2.176463
+forecast 12 tema viscosity 2.256099
+forecast 13 tema viscosity 2.339523
+forecast 14 tema viscosity 2.426954
+forecast 15 tema viscosity 2.518626
+forecast 16 tema viscosity 2.614790
+forecast 17 tema viscosity 2.715713
+forecast 18 tema viscosity 2.821681
+forecast 19 tema viscosity 2.933000
+forecast 2 tema viscosity 1.600239
+forecast 3 tema viscosity 1.653637
+forecast 4 tema viscosity 1.709373
+forecast 5 tema viscosity 1.767571
+forecast 6 tema viscosity 1.828363
+forecast 7 tema viscosity 1.891889
+forecast 8 tema viscosity 1.958298
+forecast 9 tema viscosity 2.027749
+forecast vtb-a-diesel-1 burgas viscosity (weight) 222.390284
+forecast vtb-a-diesel-1 burgas viscosity (volume) 277.190100
+forecast vtb-a-diesel-2 burgas viscosity (weight) 92.686552
+forecast vtb-a-diesel-2 burgas viscosity (volume) 118.862852
+forecast vtb-a-diesel-3 burgas viscosity (weight) 44.213714
+forecast vtb-a-diesel-3 burgas viscosity (volume) 56.491832
+forecast vtb-a-diesel-4 burgas viscosity (weight) 23.567860
+forecast vtb-a-diesel-4 burgas viscosity (volume) 29.390352
+forecast vtb-a-hco-1 burgas viscosity (weight) 283.636795
+forecast vtb-a-hco-1 burgas viscosity (volume) 279.784697
+forecast vtb-a-hco-2 burgas viscosity (weight) 126.375028
+forecast vtb-a-hco-2 burgas viscosity (volume) 124.440775
+forecast vtb-a-hco-3 burgas viscosity (weight) 62.970245
+forecast vtb-a-hco-3 burgas viscosity (volume) 62.020680
+forecast vtb-a-hco-4 burgas viscosity (weight) 34.480944
+forecast vtb-a-hco-4 burgas viscosity (volume) 34.011780
+forecast vtb-a-lco-1 burgas viscosity (weight) 131.404085
+forecast vtb-a-lco-1 burgas viscosity (volume) 154.705464
+forecast vtb-a-lco-2 burgas viscosity (weight) 48.361975
+forecast vtb-a-lco-2 burgas viscosity (volume) 57.608489
+forecast vtb-a-lco-3 burgas viscosity (weight) 21.505538
+forecast vtb-a-lco-3 burgas viscosity (volume) 25.349759
+forecast vtb-a-lco-4 burgas viscosity (weight) 11.087081
+forecast vtb-a-lco-4 burgas viscosity (volume) 12.784155
+forecast vtb-a-slo-1 burgas viscosity (weight) 717.640073
+forecast vtb-a-slo-1 burgas viscosity (volume) 670.898213
+forecast vtb-a-slo-2 burgas viscosity (weight) 438.432727
+forecast vtb-a-slo-2 burgas viscosity (volume) 404.300002
+forecast vtb-a-slo-3 burgas viscosity (weight) 277.925206
+forecast vtb-a-slo-3 burgas viscosity (volume) 255.272791
+forecast vtb-a-slo-4 burgas viscosity (weight) 182.038968
+forecast vtb-a-slo-4 burgas viscosity (volume) 167.811025
+forecast vtb-b-diesel-1 burgas viscosity (weight) 266.137107
+forecast vtb-b-diesel-1 burgas viscosity (volume) 340.914378
+forecast vtb-b-diesel-2 burgas viscosity (weight) 105.789175
+forecast vtb-b-diesel-2 burgas viscosity (volume) 139.802924
+forecast vtb-b-diesel-3 burgas viscosity (weight) 48.621985
+forecast vtb-b-diesel-3 burgas viscosity (volume) 63.930421
+forecast vtb-b-diesel-4 burgas viscosity (weight) 25.221303
+forecast vtb-b-diesel-4 burgas viscosity (volume) 32.247186
+forecast vtb-b-hco-1 burgas viscosity (weight) 342.129528
+forecast vtb-b-hco-1 burgas viscosity (volume) 342.080756
+forecast vtb-b-hco-2 burgas viscosity (weight) 145.491867
+forecast vtb-b-hco-2 burgas viscosity (volume) 145.468545
+forecast vtb-b-hco-3 burgas viscosity (weight) 69.869269
+forecast vtb-b-hco-3 burgas viscosity (volume) 69.858273
+forecast vtb-b-hco-4 burgas viscosity (weight) 37.162617
+forecast vtb-b-hco-4 burgas viscosity (volume) 37.157362
+forecast vtb-b-lco-1 burgas viscosity (weight) 154.600108
+forecast vtb-b-lco-1 burgas viscosity (volume) 186.813903
+forecast vtb-b-lco-2 burgas viscosity (weight) 54.169789
+forecast vtb-b-lco-2 burgas viscosity (volume) 66.306467
+forecast vtb-b-lco-3 burgas viscosity (weight) 23.285032
+forecast vtb-b-lco-3 burgas viscosity (volume) 28.138113
+forecast vtb-b-lco-4 burgas viscosity (weight) 11.707708
+forecast vtb-b-lco-4 burgas viscosity (volume) 13.784565
+forecast vtb-b-slo-1 burgas viscosity (weight) 892.357332
+forecast vtb-b-slo-1 burgas viscosity (volume) 836.830181
+forecast vtb-b-slo-2 burgas viscosity (weight) 522.884820
+forecast vtb-b-slo-2 burgas viscosity (volume) 484.095892
+forecast vtb-b-slo-3 burgas viscosity (weight) 319.405925
+forecast vtb-b-slo-3 burgas viscosity (volume) 294.671101
+forecast vtb-b-slo-4 burgas viscosity (weight) 202.704842
+forecast vtb-b-slo-4 burgas viscosity (volume) 187.698952
+forecast vtb-c-diesel-1 burgas viscosity (weight) 383.548241
+forecast vtb-c-diesel-1 burgas viscosity (volume) 514.271691
+forecast vtb-c-diesel-2 burgas viscosity (weight) 138.206008
+forecast vtb-c-diesel-2 burgas viscosity (volume) 191.843114
+forecast vtb-c-diesel-3 burgas viscosity (weight) 58.924743
+forecast vtb-c-diesel-3 burgas viscosity (volume) 81.113750
+forecast vtb-c-diesel-4 burgas viscosity (weight) 28.872868
+forecast vtb-c-diesel-4 burgas viscosity (volume) 38.382641
+forecast vtb-c-hco-1 burgas viscosity (weight) 501.102594
+forecast vtb-c-hco-1 burgas viscosity (volume) 509.820059
+forecast vtb-c-hco-2 burgas viscosity (weight) 193.441893
+forecast vtb-c-hco-2 burgas viscosity (volume) 197.203205
+forecast vtb-c-hco-3 burgas viscosity (weight) 86.096943
+forecast vtb-c-hco-3 burgas viscosity (volume) 87.728083
+forecast vtb-c-hco-4 burgas viscosity (weight) 43.153766
+forecast vtb-c-hco-4 burgas viscosity (volume) 43.882034
+forecast vtb-c-lco-1 burgas viscosity (weight) 215.191660
+forecast vtb-c-lco-1 burgas viscosity (volume) 270.715002
+forecast vtb-c-lco-2 burgas viscosity (weight) 68.235773
+forecast vtb-c-lco-2 burgas viscosity (volume) 87.033193
+forecast vtb-c-lco-3 burgas viscosity (weight) 27.307770
+forecast vtb-c-lco-3 burgas viscosity (volume) 34.231173
+forecast vtb-c-lco-4 burgas viscosity (weight) 13.048042
+forecast vtb-c-lco-4 burgas viscosity (volume) 15.829791
+forecast vtb-c-slo-1 burgas viscosity (weight) 1390.648762
+forecast vtb-c-slo-1 burgas viscosity (volume) 1304.854865
+forecast vtb-c-slo-2 burgas viscosity (weight) 746.830013
+forecast vtb-c-slo-2 burgas viscosity (volume) 692.260293
+forecast vtb-c-slo-3 burgas viscosity (weight) 422.901007
+forecast vtb-c-slo-3 burgas viscosity (volume) 390.856804
+forecast vtb-c-slo-4 burgas viscosity (weight) 251.314865
+forecast vtb-c-slo-4 burgas viscosity (volume) 233.233894
+forecast leona-650 residue viscosity 103.483051
+forecast leona-756 residue viscosity 316.881317
+forecast leona-862 residue viscosity 1413.497232
+forecast leona-5 line viscosity 2.030133
+forecast leona-6 line viscosity 3.736462
+forecast merey-650 residue viscosity 637.976017
+forecast merey-756 residue viscosity 3379.012314
+stamped 1 tema density
+stamped 1 tema viscosity
+stamped 10 tema density
+stamped 10 tema viscosity
+stamped 11 tema density
+stamped 11 tema viscosity
+stamped 12 tema density
+stamped 12 tema viscosity
+stamped 13 tema density
+stamped 13 tema viscosity
+stamped 14 tema density
+stamped 14 tema viscosity
+stamped 15 tema density
+stamped 15 tema viscosity
+stamped 16 tema density
+stamped 16 tema viscosity
+stamped 17 tema density
+stamped 17 tema viscosity
+stamped 18 tema density
+stamped 18 tema viscosity
+stamped 19 tema density
+stamped 19 tema viscosity
+stamped 2 tema density
+stamped 2 tema viscosity
+stamped 3 tema density
+stamped 3 tema viscosity
+stamped 4 tema density
+stamped 4 tema viscosity
+stamped 5 tema density
+stamped 5 tema viscosity
+stamped 6 tema density
+stamped 6 tema viscosity
+stamped 7 tema density
+stamped 7 tema viscosity
+stamped 8 tema density
+stamped 8 tema viscosity
+stamped 9 tema density
+stamped 9 tema viscosity
+stamped leona line viscosity
+stamped leona-5 line viscosity
+stamped leona-6 line viscosity
+stamped leona-650 residue viscosity
+stamped leona-756 residue viscosity
+stamped leona-862 residue viscosity
+stamped merey-650 residue viscosity
+stamped merey-756 residue viscosity
+stamped vtb-a-diesel burgas share
+stamped vtb-a-diesel-1 burgas density
+stamped vtb-a-diesel-1 burgas regular
+stamped vtb-a-diesel-1 burgas viscosity (volume)
+stamped vtb-a-diesel-1 burgas viscosity (weight)
+stamped vtb-a-diesel-2 burgas density
+stamped vtb-a-diesel-2 burgas regular
+stamped vtb-a-diesel-2 burgas viscosity (volume)
+stamped vtb-a-diesel-2 burgas viscosity (weight)
+stamped vtb-a-diesel-3 burgas density
+stamped vtb-a-diesel-3 burgas regular
+stamped vtb-a-diesel-3 burgas viscosity (volume)
+stamped vtb-a-diesel-3 burgas viscosity (weight)
+stamped vtb-a-diesel-4 burgas viscosity (volume)
+stamped vtb-a-diesel-4 burgas viscosity (weight)
+stamped vtb-a-hco burgas share
+stamped vtb-a-hco-1 burgas density
+stamped vtb-a-hco-1 burgas regular
+stamped vtb-a-hco-1 burgas viscosity (volume)
+stamped vtb-a-hco-1 burgas viscosity (weight)
+stamped vtb-a-hco-2 burgas density
+stamped vtb-a-hco-2 burgas regular
+stamped vtb-a-hco-2 burgas viscosity (volume)
+stamped vtb-a-hco-2 burgas viscosity (weight)
+stamped vtb-a-hco-3 burgas density
+stamped vtb-a-hco-3 burgas regular
+stamped vtb-a-hco-3 burgas viscosity (volume)
+stamped vtb-a-hco-3 burgas viscosity (weight)
+stamped vtb-a-hco-4 burgas viscosity (volume)
+stamped vtb-a-hco-4 burgas viscosity (weight)
+stamped vtb-a-lco burgas share
+stamped vtb-a-lco-1 burgas density
+stamped vtb-a-lco-1 burgas regular
+stamped vtb-a-lco-1 burgas viscosity (volume)
+stamped vtb-a-lco-1 burgas viscosity (weight)
+stamped vtb-a-lco-2 burgas density
+stamped vtb-a-lco-2 burgas regular
+stamped vtb-a-lco-2 burgas viscosity (volume)
+stamped vtb-a-lco-2 burgas viscosity (weight)
+stamped vtb-a-lco-3 burgas density
+stamped vtb-a-lco-3 burgas regular
+stamped vtb-a-lco-3 burgas viscosity (volume)
+stamped vtb-a-lco-3 burgas viscosity (weight)
+stamped vtb-a-lco-4 burgas viscosity (volume)
+stamped vtb-a-lco-4 burgas viscosity (weight)
+stamped vtb-a-slo burgas share
+stamped vtb-a-slo-1 burgas density
+stamped vtb-a-slo-1 burgas regular
+stamped vtb-a-slo-1 burgas viscosity (volume)
+stamped vtb-a-slo-1 burgas viscosity (weight)
+stamped vtb-a-slo-2 burgas density
+stamped vtb-a-slo-2 burgas regular
+stamped vtb-a-slo-2 burgas viscosity (volume)
+stamped vtb-a-slo-2 burgas viscosity (weight)
+stamped vtb-a-slo-3 burgas density
+stamped vtb-a-slo-3 burgas regular
+stamped vtb-a-slo-3 burgas viscosity (volume)
+stamped vtb-a-slo-3 burgas viscosity (weight)
+stamped vtb-a-slo-4 burgas viscosity (volume)
+stamped vtb-a-slo-4 burgas viscosity (weight)
+stamped vtb-b-diesel burgas share
+stamped vtb-b-diesel-1 burgas density
+stamped vtb-b-diesel-1 burgas regular
+stamped vtb-b-diesel-1 burgas viscosity (volume)
+stamped vtb-b-diesel-1 burgas viscosity (weight)
+stamped vtb-b-diesel-2 burgas density
+stamped vtb-b-diesel-2 burgas regular
+stamped vtb-b-diesel-2 burgas viscosity (volume)
+stamped vtb-b-diesel-2 burgas viscosity (weight)
+stamped vtb-b-diesel-3 burgas density
+stamped vtb-b-diesel-3 burgas regular
+stamped vtb-b-diesel-3 burgas viscosity (volume)
+stamped vtb-b-diesel-3 burgas viscosity (weight)
+stamped vtb-b-diesel-4 burgas density
+stamped vtb-b-diesel-4 burgas regular
+stamped vtb-b-diesel-4 burgas viscosity (volume)
+stamped vtb-b-diesel-4 burgas viscosity (weight)
+stamped vtb-b-hco burgas share
+stamped vtb-b-hco-1 burgas density
+stamped vtb-b-hco-1 burgas regular
+stamped vtb-b-hco-1 burgas viscosity (volume)
+stamped vtb-b-hco-1 burgas viscosity (weight)
+stamped vtb-b-hco-2 burgas density
+stamped vtb-b-hco-2 burgas regular
+stamped vtb-b-hco-2 burgas viscosity (volume)
+stamped vtb-b-hco-2 burgas viscosity (weight)
+stamped vtb-b-hco-3 burgas density
+stamped vtb-b-hco-3 burgas regular
+stamped vtb-b-hco-3 burgas viscosity (volume)
+stamped vtb-b-hco-3 burgas viscosity (weight)
+stamped vtb-b-hco-4 burgas density
+stamped vtb-b-hco-4 burgas regular
+stamped vtb-b-hco-4 burgas viscosity (volume)
+stamped vtb-b-hco-4 burgas viscosity (weight)
+stamped vtb-b-lco burgas share
+stamped vtb-b-lco-1 burgas density
+stamped vtb-b-lco-1 burgas regular
+stamped vtb-b-lco-1 burgas viscosity (volume)
+stamped vtb-b-lco-1 burgas viscosity (weight)
+stamped vtb-b-lco-2 burgas density
+stamped vtb-b-lco-2 burgas regular
+stamped vtb-b-lco-2 burgas viscosity (volume)
+stamped vtb-b-lco-2 burgas viscosity (weight)
+stamped vtb-b-lco-3 burgas density
+stamped vtb-b-lco-3 burgas regular
+stamped vtb-b-lco-3 burgas viscosity (volume)
+stamped vtb-b-lco-3 burgas viscosity (weight)
+stamped vtb-b-lco-4 burgas density
+stamped vtb-b-lco-4 burgas regular
+stamped vtb-b-lco-4 burgas viscosity (volume)
+stamped vtb-b-lco-4 burgas viscosity (weight)
+stamped vtb-b-slo burgas share
+stamped vtb-b-slo-1 burgas density
+stamped vtb-b-slo-1 burgas regular
+stamped vtb-b-slo-1 burgas viscosity (volume)
+stamped vtb-b-slo-1 burgas viscosity (weight)
+stamped vtb-b-slo-2 burgas density
+stamped vtb-b-slo-2 burgas regular
+stamped vtb-b-slo-2 burgas viscosity (volume)
+stamped vtb-b-slo-2 burgas viscosity (weight)
+stamped vtb-b-slo-3 burgas density
+stamped vtb-b-slo-3 burgas regular
+stamped vtb-b-slo-3 burgas viscosity (volume)
+stamped vtb-b-slo-3 burgas viscosity (weight)
+stamped vtb-b-slo-4 burgas density
+stamped vtb-b-slo-4 burgas regular
+stamped vtb-b-slo-4 burgas viscosity (volume)
+stamped vtb-b-slo-4 burgas viscosity (weight)
+stamped vtb-c-diesel burgas share
+stamped vtb-c-diesel-1 burgas density
+stamped vtb-c-diesel-1 burgas regular
+stamped vtb-c-diesel-1 burgas viscosity (volume)
+stamped vtb-c-diesel-1 burgas viscosity (weight)
+stamped vtb-c-diesel-2 burgas density
+stamped vtb-c-diesel-2 burgas regular
+stamped vtb-c-diesel-2 burgas viscosity (volume)
+stamped vtb-c-diesel-2 burgas viscosity (weight)
+stamped vtb-c-diesel-3 burgas density
+stamped vtb-c-diesel-3 burgas regular
+stamped vtb-c-diesel-3 burgas viscosity (volume)
+stamped vtb-c-diesel-3 burgas viscosity (weight)
+stamped vtb-c-diesel-4 burgas viscosity (volume)
+stamped vtb-c-diesel-4 burgas viscosity (weight)
+stamped vtb-c-hco burgas share
+stamped vtb-c-hco-1 burgas density
+stamped vtb-c-hco-1 burgas regular
+stamped vtb-c-hco-1 burgas viscosity (volume)
+stamped vtb-c-hco-1 burgas viscosity (weight)
+stamped vtb-c-hco-2 burgas density
+stamped vtb-c-hco-2 burgas regular
+stamped vtb-c-hco-2 burgas viscosity (volume)
+stamped vtb-c-hco-2 burgas viscosity (weight)
+stamped vtb-c-hco-3 burgas density
+stamped vtb-c-hco-3 burgas regular
+stamped vtb-c-hco-3 burgas viscosity (volume)
+stamped vtb-c-hco-3 burgas viscosity (weight)
+stamped vtb-c-hco-4 burgas viscosity (volume)
+stamped vtb-c-hco-4 burgas viscosity (weight)
+stamped vtb-c-lco burgas share
+stamped vtb-c-lco-1 burgas density
+stamped vtb-c-lco-1 burgas regular
+stamped vtb-c-lco-1 burgas viscosity (volume)
+stamped vtb-c-lco-1 burgas viscosity (weight)
+stamped vtb-c-lco-2 burgas density
+stamped vtb-c-lco-2 burgas regular
+stamped vtb-c-lco-2 burgas viscosity (volume)
+stamped vtb-c-lco-2 burgas viscosity (weight)
+stamped vtb-c-lco-3 burgas density
+stamped vtb-c-lco-3 burgas regular
+stamped vtb-c-lco-3 burgas viscosity (volume)
+stamped vtb-c-lco-3 burgas viscosity (weight)
+stamped vtb-c-lco-4 burgas viscosity (volume)
+stamped vtb-c-lco-4 burgas viscosity (weight)
+stamped vtb-c-slo burgas share
+stamped vtb-c-slo-1 burgas density
+stamped vtb-c-slo-1 burgas regular
+stamped vtb-c-slo-1 burgas viscosity (volume)
+stamped vtb-c-slo-1 burgas viscosity (weight)
+stamped vtb-c-slo-2 burgas density
+stamped vtb-c-slo-2 burgas regular
+stamped vtb-c-slo-2 burgas viscosity (volume)
+stamped vtb-c-slo-2 burgas viscosity (weight)
+stamped vtb-c-slo-3 burgas density
+stamped vtb-c-slo-3 burgas regular
+stamped vtb-c-slo-3 burgas viscosity (volume)
+stamped vtb-c-slo-3 burgas viscosity (weight)
+stamped vtb-c-slo-4 burgas viscosity (volume)
+stamped vtb-c-slo-4 burgas viscosity (weight)
+counted {"burgas viscosity (volume)": 48, "burgas viscosity (weight)": 48, "line viscosity": 2, "residue viscosity": 5, "tema viscosity": 19}
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+
+running 7 tests
+test a_mixture_is_its_oils_by_weight ... ok
+test a_part_that_nobody_measured_counts_at_both_ends ... ok
+test an_index_divided_among_the_pieces_of_a_residue_adds_up_again ... ok
+test an_oil_measured_once_thins_like_its_neighbor ... ok
+test an_oil_with_three_points_bends_at_the_middle_one ... ok
+test the_line_returns_what_was_measured_and_falls_between ... ok
+test what_nobody_measured_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

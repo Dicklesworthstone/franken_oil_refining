@@ -1,0 +1,82 @@
+# command: cargo test -p forl-flowsheet --test oil_viscosity
+# revision: ea9d0daef9abe032c8544dfe9f37338ccd813162; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.51s
+     Running tests/oil_viscosity.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/fc4d1d51d4bcc9c0/out/oil_viscosity-fc4d1d51d4bcc9c0)
+
+running 2 tests
+test no_molecule_is_thinner_than_what_the_refinery_takes_for_it ... n-butane at 333.15 K: 0.206 mm²/s, at least 0.300
+isopentane at 333.15 K: 0.258 mm²/s, at least 0.300
+n-pentane at 333.15 K: 0.264 mm²/s, at least 0.300
+cyclopentane at 333.15 K: 0.358 mm²/s, at least 0.300
+2,2-dimethylbutane at 333.15 K: 0.373 mm²/s, at least 0.300
+2,3-dimethylbutane at 333.15 K: 0.371 mm²/s, at least 0.300
+2-methylpentane at 333.15 K: 0.317 mm²/s, at least 0.300
+3-methylpentane at 333.15 K: 0.329 mm²/s, at least 0.300
+n-hexane at 333.15 K: 0.360 mm²/s, at least 0.300
+methylcyclopentane at 333.15 K: 0.441 mm²/s, at least 0.300
+benzene at 333.15 K: 0.459 mm²/s, at least 0.300
+cyclohexane at 333.15 K: 0.682 mm²/s, at least 0.300
+2-methylhexane at 333.15 K: 0.416 mm²/s, at least 0.300
+trans-1,2-dimethylcyclopentane at 333.15 K: 0.578 mm²/s, at least 0.300
+trans-1,3-dimethylcyclopentane at 333.15 K: 0.578 mm²/s, at least 0.300
+3-methylhexane at 333.15 K: 0.408 mm²/s, at least 0.300
+n-heptane at 333.15 K: 0.420 mm²/s, at least 0.300
+methylcyclohexane at 333.15 K: 0.587 mm²/s, at least 0.300
+toluene at 333.15 K: 0.449 mm²/s, at least 0.300
+2-methylheptane at 333.15 K: 0.535 mm²/s, at least 0.300
+3-methylheptane at 333.15 K: 0.525 mm²/s, at least 0.300
+n-octane at 333.15 K: 0.538 mm²/s, at least 0.300
+n-propylcyclopentane at 333.15 K: 0.592 mm²/s, at least 0.300
+ethylbenzene at 333.15 K: 0.525 mm²/s, at least 0.300
+p-xylene at 333.15 K: 0.512 mm²/s, at least 0.300
+m-xylene at 333.15 K: 0.496 mm²/s, at least 0.300
+o-xylene at 333.15 K: 0.596 mm²/s, at least 0.300
+1,2,4-trimethylbenzene at 333.15 K: 0.673 mm²/s, at least 0.568
+1,2,4,5-tetramethylbenzene at 333.15 K: 0.844 mm²/s, at least 0.568
+n-nonane at 333.15 K: 0.650 mm²/s, at least 0.568
+n-decane at 333.15 K: 0.862 mm²/s, at least 0.568
+n-undecane at 333.15 K: 1.026 mm²/s, at least 0.568
+ethylcyclohexane at 333.15 K: 0.707 mm²/s, at least 0.300
+n-propylcyclohexane at 333.15 K: 0.812 mm²/s, at least 0.568
+n-butylcyclohexane at 333.15 K: 1.015 mm²/s, at least 0.568
+n-butane at 372.04 K: 0.164 mm²/s, at least 0.300
+isopentane at 372.04 K: 0.211 mm²/s, at least 0.300
+n-pentane at 372.04 K: 0.205 mm²/s, at least 0.300
+cyclopentane at 372.04 K: 0.252 mm²/s, at least 0.300
+2,2-dimethylbutane at 372.04 K: 0.296 mm²/s, at least 0.300
+2,3-dimethylbutane at 372.04 K: 0.270 mm²/s, at least 0.300
+2-methylpentane at 372.04 K: 0.256 mm²/s, at least 0.300
+3-methylpentane at 372.04 K: 0.275 mm²/s, at least 0.300
+n-hexane at 372.04 K: 0.307 mm²/s, at least 0.300
+methylcyclopentane at 372.04 K: 0.329 mm²/s, at least 0.300
+benzene at 372.04 K: 0.322 mm²/s, at least 0.300
+cyclohexane at 372.04 K: 0.452 mm²/s, at least 0.300
+2-methylhexane at 372.04 K: 0.309 mm²/s, at least 0.300
+trans-1,2-dimethylcyclopentane at 372.04 K: 0.448 mm²/s, at least 0.300
+trans-1,3-dimethylcyclopentane at 372.04 K: 0.448 mm²/s, at least 0.300
+3-methylhexane at 372.04 K: 0.303 mm²/s, at least 0.300
+n-heptane at 372.04 K: 0.310 mm²/s, at least 0.300
+methylcyclohexane at 372.04 K: 0.454 mm²/s, at least 0.300
+toluene at 372.04 K: 0.332 mm²/s, at least 0.300
+2-methylheptane at 372.04 K: 0.392 mm²/s, at least 0.300
+3-methylheptane at 372.04 K: 0.384 mm²/s, at least 0.300
+n-octane at 372.04 K: 0.393 mm²/s, at least 0.300
+n-propylcyclopentane at 372.04 K: 0.455 mm²/s, at least 0.300
+ethylbenzene at 372.04 K: 0.384 mm²/s, at least 0.300
+p-xylene at 372.04 K: 0.378 mm²/s, at least 0.300
+m-xylene at 372.04 K: 0.371 mm²/s, at least 0.300
+o-xylene at 372.04 K: 0.427 mm²/s, at least 0.300
+1,2,4-trimethylbenzene at 372.04 K: 0.449 mm²/s, at least 0.380
+1,2,4,5-tetramethylbenzene at 372.04 K: 0.531 mm²/s, at least 0.380
+n-nonane at 372.04 K: 0.456 mm²/s, at least 0.380
+n-decane at 372.04 K: 0.596 mm²/s, at least 0.380
+n-undecane at 372.04 K: 0.687 mm²/s, at least 0.380
+ethylcyclohexane at 372.04 K: 0.515 mm²/s, at least 0.300
+n-propylcyclohexane at 372.04 K: 0.588 mm²/s, at least 0.380
+n-butylcyclohexane at 372.04 K: 0.718 mm²/s, at least 0.380
+ok
+test the_library_mixes_oils_as_the_card_for_stocks_does ... 16 mixtures, at most 8.9e-15 apart
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

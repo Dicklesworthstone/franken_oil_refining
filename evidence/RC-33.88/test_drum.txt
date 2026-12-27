@@ -1,0 +1,18 @@
+# command: cargo test -p forl-thermo-bridge --test drum
+# revision: 75d00defc5ebcadc6349877cb0f0d551f4c1ccd2; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.58s
+     Running tests/drum.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/d36b6e752e6569db/out/drum-d36b6e752e6569db)
+
+running 9 tests
+test a_boiler_at_rest_keeps_its_level ... ok
+test a_drum_that_cannot_be_is_refused ... ok
+test an_opened_valve_lifts_the_level_at_first_though_water_goes ... ok
+test at_rest_the_tubes_give_off_what_the_fire_makes ... ok
+test colder_water_holds_the_level_back ... ok
+test more_fire_lifts_the_water_and_less_lets_it_fall_though_none_came_or_went ... ok
+test shorter_steps_come_nearer_to_one_curve ... ok
+test what_the_law_cannot_say_it_refuses_by_name ... ok
+test without_fire_the_level_falls_faster_than_the_water_goes ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+

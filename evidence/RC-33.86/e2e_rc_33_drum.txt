@@ -1,0 +1,13 @@
+# command: scripts/e2e/rc_33_drum.sh OUT RECORDS
+# revision: d4f8ca6fddc86f939ce9f08e4deb79f58accede9; host: x86_64-unknown-linux-gnu
+1 test-boiling        ok      7 tests
+1 test-boiler_moves   ok      6 tests
+2 again               ok      180 samples of 6 runs; largest difference from the table 4.4e-16
+3 table-fault         ok      180 samples of 6 runs; largest difference from the table 1.0e-05
+3 forecast-fault      ok      from the levels, miss of the stamped forecast in 100 of its movement: fuel-low 19.3, feed-low 3.2, valve-low 1.6, fuel-high 3.2, feed-high 3.2, valve-high 3.8
+4 trip                ok      a tenth of the pressure lost after 5.5 s (0.5), 10.9 s (1), 21.8 s (2)
+4 trip-again          ok      552 numbers of the refinery's steam main; largest difference 7.7e-11
+5 trip-fault          ok      552 numbers of the refinery's steam main; largest difference 1.0e-05
+6 runs                ok      1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 0.0e+00; the balances miss by 1.8e-14
+7 runs-fault          ok      1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 1.0e-05; the balances miss by 1.8e-14
+# exit: 0

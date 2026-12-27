@@ -1,0 +1,12 @@
+# command: scripts/e2e/rc_33_crude_choice.sh OUT
+# revision: ea9d0daef9abe032c8544dfe9f37338ccd813162; host: x86_64-unknown-linux-gnu
+1 test-assay        ok      7 tests
+2 blends            ok      1 fails, 2 fails, 3 fails, 4 fails
+3 blends-fault      ok      the forecast is another one
+4 choice            ok      2789 rows
+5 choice-judged     ok      5 holds, 6 holds
+6 choice-faults     ok      exit codes [8, 8]
+7 test-choice       ok      6 tests; second_calculation holds 658 numbers; second_calculation holds 658 numbers
+8 second            ok      1317 rows, largest difference 8.8e-09 of the value
+9 second-fault      ok      the file differs
+# exit: 0

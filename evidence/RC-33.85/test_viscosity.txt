@@ -1,0 +1,16 @@
+# command: cargo test -p forl-assay --test viscosity
+# revision: ea9d0daef9abe032c8544dfe9f37338ccd813162; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.57s
+     Running tests/viscosity.rs ($CARGO_TARGET_DIR/debug/build/forl-assay/b8f427a97aaaeb22/out/viscosity-b8f427a97aaaeb22)
+
+running 7 tests
+test a_mixture_is_its_oils_by_weight ... ok
+test a_part_that_nobody_measured_counts_at_both_ends ... ok
+test an_index_divided_among_the_pieces_of_a_residue_adds_up_again ... ok
+test an_oil_measured_once_thins_like_its_neighbor ... ok
+test an_oil_with_three_points_bends_at_the_middle_one ... ok
+test the_line_returns_what_was_measured_and_falls_between ... ok
+test what_nobody_measured_is_refused ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

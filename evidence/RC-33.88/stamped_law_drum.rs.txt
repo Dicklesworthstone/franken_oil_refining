@@ -1,0 +1,319 @@
+// EVIDENCE, NOT CODE OF FORL. This is the law that RC-33.88 foretold and stamped, as it stood in the draft commit 8554baa5, which never went to main.
+// It FAILED all five judgments against the power station. FORL has another law in its place: crates/forl-thermo-bridge/src/drum.rs.
+//! Where the water stands in the drum of a boiler: its level, which rises when more steam stands under it, although no water came (RC-33.88).
+//!
+//! A drum, the riser tubes in the fire and the downcomers outside it are one closed vessel (`boiling`), so its pressure moves as that one's does.
+//! What is new is where the steam is.
+//! - **Riser tubes.** The cold of the feed water mixes into the water of the drum and the downcomers and goes down with it, so the lowest part of the
+//!   tubes only warms. Above it the fire makes steam evenly with height, and it moves with the water, without slip. The water goes round because the
+//!   tubes are lighter than the downcomers.
+//! - **Drum.** The steam rises through a wide pool of water by drift flux: I. Kataoka and M. Ishii, Prediction of pool void fraction by new drift flux
+//!   correlation, Argonne National Laboratory 1986, equations 16 and 40, from pools of steam and water at 0.11 to 18.2 MPa.
+//! - A falling pressure makes steam in both, from the heat of the water and of the steel.
+//!
+//! The pressure takes the cold of the feed water as mixed in at once, while the tubes feel it only when it has come round.
+
+use crate::boiling::{Boiling, Flows, Held, Vessel};
+use crate::gas::GasError;
+use crate::moist_air::within;
+use crate::tube::LiquidWater;
+use crate::water::{Saturation, surface_n_m};
+use forl_qty::det;
+
+const GRAVITY: f64 = 9.806_65;
+/// The bubble law's equation 40 holds up to this viscosity number.
+pub const VISCOSITY_NUMBER: f64 = 2.25e-3;
+/// Over no more than this share of their height may the tubes only warm. Without fire no part of them boils, and the law has nothing to say.
+pub const ONLY_WARMS: f64 = 0.5;
+/// The water's viscosity is taken at a pressure a little above that of the steam, where it is surely liquid.
+const ABOVE: f64 = 1.001;
+/// Halvings of a search between nothing and everything.
+const HALVINGS: usize = 50;
+const SHARE: [f64; 2] = [0.0, 1.0];
+
+/// What a drawing says of a boiler.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Sizes {
+    pub drum_m3: f64,
+    pub risers_m3: f64,
+    pub downcomers_m3: f64,
+    /// Of the water in the drum, when it stands in the middle.
+    pub surface_m2: f64,
+    /// The heat that warms the risers' steel by one kelvin, and all other steel that is as hot as the water.
+    pub riser_steel_j_k: f64,
+    pub other_steel_j_k: f64,
+    /// The square of the kilograms that go round in a second, for each kilogram that the risers are lighter than water would make them (kg/s²).
+    pub round_kg_s2: f64,
+}
+
+/// Where the steam is, and the cold that is on its way.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Inside {
+    /// Of the risers' volume.
+    pub tubes: f64,
+    /// Under the drum's surface.
+    pub steam_kg: f64,
+    /// What the water that goes into the risers lacks to boil.
+    pub cold_w: f64,
+}
+
+/// A boiler at one instant.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Standing {
+    pub held: Held,
+    pub now: Boiling,
+    pub inside: Inside,
+    /// Of the water with the steam in it, above the drum's middle.
+    pub level_m: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Drum {
+    sizes: Sizes,
+    vessel: Vessel,
+}
+
+/// How steam rises through a wide pool.
+struct Rises {
+    /// The distribution parameter: how much faster than the mean flow the steam goes with it.
+    spread: f64,
+    drift_m_s: f64,
+}
+
+impl Rises {
+    fn through(water: &Saturation) -> Result<Self, GasError> {
+        let (liquid, vapor) = (water.liquid_kg_m3, water.vapor_kg_m3);
+        let (lighter, tension) = (liquid - vapor, surface_n_m(water.temperature_k)?);
+        let pa_s = LiquidWater::at(water.temperature_k, ABOVE * water.pressure_pa)?.pa_s;
+        let bubble_m = (tension / (GRAVITY * lighter)).sqrt();
+        let number = pa_s / (liquid * tension * bubble_m).sqrt();
+        within("viscosity_number", number, [0.0, VISCOSITY_NUMBER])?;
+        let scale = (tension * GRAVITY * lighter / (liquid * liquid))
+            .sqrt()
+            .sqrt();
+        Ok(Self {
+            spread: 1.2 - 0.2 * (vapor / liquid).sqrt(),
+            drift_m_s: 0.030 * det::pow(vapor / liquid, -0.157) * det::pow(number, -0.562) * scale,
+        })
+    }
+}
+
+/// The mean share of steam in tubes that boil evenly from their foot, at whose head a kilogram holds `steam` kilograms of it.
+fn mean_share(steam: f64, water: &Saturation) -> f64 {
+    let (liquid, vapor) = (water.liquid_kg_m3, water.vapor_kg_m3);
+    let y = steam * (liquid - vapor) / vapor;
+    let hollow = if y < 1e-4 {
+        y / 2.0 - y * y / 3.0
+    } else {
+        1.0 - det::ln(1.0 + y) / y
+    };
+    liquid / (liquid - vapor) * hollow
+}
+
+/// The other way round: how much steam a kilogram holds at the head of tubes with this mean share.
+fn at_the_head(share: f64, water: &Saturation) -> Result<f64, GasError> {
+    within(
+        "steam_share_where_the_tubes_boil",
+        share,
+        [0.0, mean_share(1.0, water)],
+    )?;
+    let (mut low, mut high) = (0.0, 1.0);
+    for _ in 0..HALVINGS {
+        let middle = (low + high) / 2.0;
+        if mean_share(middle, water) < share {
+            low = middle;
+        } else {
+            high = middle;
+        }
+    }
+    Ok((low + high) / 2.0)
+}
+
+impl Drum {
+    pub fn new(sizes: Sizes) -> Result<Self, GasError> {
+        const SOME: [f64; 2] = [f64::MIN_POSITIVE, f64::MAX];
+        within("drum_m3", sizes.drum_m3, SOME)?;
+        within("risers_m3", sizes.risers_m3, SOME)?;
+        within("downcomers_m3", sizes.downcomers_m3, SOME)?;
+        within("surface_m2", sizes.surface_m2, SOME)?;
+        within("round_kg_s2", sizes.round_kg_s2, SOME)?;
+        within("riser_steel_j_k", sizes.riser_steel_j_k, [0.0, f64::MAX])?;
+        within("other_steel_j_k", sizes.other_steel_j_k, [0.0, f64::MAX])?;
+        Ok(Self {
+            sizes,
+            vessel: Vessel::new(
+                sizes.drum_m3 + sizes.risers_m3 + sizes.downcomers_m3,
+                sizes.riser_steel_j_k + sizes.other_steel_j_k,
+            )?,
+        })
+    }
+
+    pub fn sizes(&self) -> &Sizes {
+        &self.sizes
+    }
+
+    /// At rest at a pressure, with the water in the middle of the drum and as much feed water as steam; and the fire that this takes, in watts.
+    pub fn at_rest(
+        &self,
+        pascal: f64,
+        feed_kg_s: f64,
+        feed_j_kg: f64,
+    ) -> Result<(Standing, f64), GasError> {
+        let water = Saturation::at_pressure(pascal)?;
+        let feed = within("feed_kg_s", feed_kg_s, [f64::MIN_POSITIVE, f64::MAX])?;
+        let heat_w = feed * (water.vapor_j_kg - feed_j_kg);
+        let cold_w = feed * (water.liquid_j_kg - feed_j_kg);
+        let boils = 1.0 - warming(cold_w, heat_w)?;
+        let steam = (heat_w - cold_w) / water.latent_j_kg();
+        let (mut low, mut high) = (0.0, boils * mean_share(1.0, &water));
+        for _ in 0..HALVINGS {
+            let share = (low + high) / 2.0;
+            if at_the_head(share / boils, &water)? * self.round_kg_s(share, &water) < steam {
+                low = share;
+            } else {
+                high = share;
+            }
+        }
+        let tubes = (low + high) / 2.0;
+        // All the steam goes up through the surface, and the pool holds so much of it that it does.
+        let (rises, speed) = (
+            Rises::through(&water)?,
+            feed / water.vapor_kg_m3 / self.sizes.surface_m2,
+        );
+        let hollow = speed / (rises.spread * speed + rises.drift_m_s);
+        let pool_m3 = self.sizes.drum_m3 / 2.0;
+        let inside = Inside {
+            tubes,
+            steam_kg: water.vapor_kg_m3 * pool_m3 * hollow,
+            cold_w,
+        };
+        let water_m3 = pool_m3 * (1.0 - hollow)
+            + self.sizes.downcomers_m3
+            + (1.0 - tubes) * self.sizes.risers_m3;
+        let (held, now) = self.vessel.filled(pascal, water_m3 * water.liquid_kg_m3)?;
+        Ok((self.standing(held, now, inside)?, heat_w))
+    }
+
+    /// One step in time. The pressure takes the step by its middle, and the steam moves with what it was at the start.
+    ///
+    /// A step may be no longer than the steam needs to rise through the drum. That is two or three seconds, and less in a drum that runs dry, which
+    /// is refused for that reason before its last water is gone.
+    pub fn after(
+        &self,
+        at: &Standing,
+        seconds: f64,
+        flows: impl Fn(&Boiling) -> Flows,
+    ) -> Result<Standing, GasError> {
+        within("seconds", seconds, [f64::MIN_POSITIVE, f64::MAX])?;
+        let (sizes, was) = (&self.sizes, &at.now.water);
+        let moved = self.vessel.after(at.held, &at.now, seconds, &flows)?;
+        let Flows {
+            heat_w,
+            feed_kg_s,
+            feed_j_kg,
+            ..
+        } = flows(&moved.middle);
+        let now = &moved.end.water;
+        let each_second = |of: fn(&Saturation) -> f64| (of(now) - of(was)) / seconds;
+        let pressure = each_second(|w| w.pressure_pa);
+        let warms = each_second(|w| w.temperature_k);
+        let (liquid, vapor) = (
+            each_second(|w| w.liquid_kg_m3),
+            each_second(|w| w.vapor_kg_m3),
+        );
+        let (liquid_j, vapor_j) = (
+            each_second(|w| w.liquid_j_kg),
+            each_second(|w| w.vapor_j_kg),
+        );
+        let latent = now.latent_j_kg();
+
+        // The tubes: what the fire gives, less what warms the cold water and what the tubes store, makes steam.
+        let share = at.inside.tubes;
+        let stored = sizes.risers_m3
+            * ((1.0 - share) * now.liquid_kg_m3 * liquid_j + share * now.vapor_kg_m3 * vapor_j
+                - pressure)
+            + sizes.riser_steel_j_k * warms;
+        let goes = self.round_kg_s(share, now);
+        let mixes_kg = now.liquid_kg_m3 * (self.in_drum_m3(&at.now, share) + sizes.downcomers_m3);
+        let comes_w = feed_kg_s * (now.liquid_j_kg - feed_j_kg);
+        let cold_w = at.inside.cold_w + (comes_w - at.inside.cold_w) * seconds * goes / mixes_kg;
+        let boils = 1.0 - warming(cold_w, heat_w)?;
+        let made = (heat_w - cold_w - stored) / latent;
+        let head = at_the_head(share / boils, now)?;
+        let lighter = share * vapor + (1.0 - share) * liquid;
+        let denser = now.liquid_kg_m3 - now.vapor_kg_m3;
+        let grows = (made - head * goes + head * sizes.risers_m3 * lighter
+            - share * sizes.risers_m3 * vapor)
+            / (sizes.risers_m3 * (now.vapor_kg_m3 + head * denser));
+        let leaves = goes - sizes.risers_m3 * (lighter - denser * grows);
+        let tubes = within("steam_share_of_the_tubes", share + seconds * grows, SHARE)?;
+
+        // The pool, with the downcomers' water and the rest of the steel. A falling pressure makes steam in it, a rising one condenses some.
+        let in_drum = self.in_drum_m3(&moved.end, tubes);
+        let bubbles = at.inside.steam_kg / now.vapor_kg_m3;
+        let stored = in_drum * now.liquid_kg_m3 * liquid_j + at.inside.steam_kg * vapor_j
+            - (in_drum + bubbles) * pressure
+            + sizes.downcomers_m3 * (now.liquid_kg_m3 * liquid_j - pressure)
+            + sizes.other_steel_j_k * warms;
+        let rises = Rises::through(now)?;
+        let hollow = within(
+            "steam_share_of_the_drum",
+            bubbles / (bubbles + in_drum),
+            SHARE,
+        )?;
+        let passes = now.vapor_kg_m3 * sizes.surface_m2 * hollow * rises.drift_m_s
+            / (1.0 - rises.spread * hollow);
+        within(
+            "steam_that_leaves_the_drum_in_a_step",
+            passes * seconds,
+            [0.0, at.inside.steam_kg],
+        )?;
+        let steam_kg = at.inside.steam_kg + seconds * (head * leaves - stored / latent - passes);
+        let inside = Inside {
+            tubes,
+            steam_kg: steam_kg.max(0.0),
+            cold_w,
+        };
+        self.standing(moved.held, moved.end, inside)
+    }
+
+    /// Kilograms of water and steam that go round in a second.
+    pub fn round_kg_s(&self, tubes: f64, water: &Saturation) -> f64 {
+        let lighter = (water.liquid_kg_m3 - water.vapor_kg_m3) * self.sizes.risers_m3 * tubes;
+        (self.sizes.round_kg_s2 * lighter).sqrt()
+    }
+
+    /// What of the water is neither in the tubes nor in the downcomers.
+    fn in_drum_m3(&self, now: &Boiling, tubes: f64) -> f64 {
+        now.water_m3 - self.sizes.downcomers_m3 - (1.0 - tubes) * self.sizes.risers_m3
+    }
+
+    fn standing(&self, held: Held, now: Boiling, inside: Inside) -> Result<Standing, GasError> {
+        let drum = [0.0, self.sizes.drum_m3];
+        let water_m3 = within(
+            "water_in_the_drum_m3",
+            self.in_drum_m3(&now, inside.tubes),
+            drum,
+        )?;
+        let pool_m3 = within(
+            "water_and_steam_in_the_drum_m3",
+            water_m3 + inside.steam_kg / now.water.vapor_kg_m3,
+            drum,
+        )?;
+        Ok(Standing {
+            held,
+            now,
+            inside,
+            level_m: (pool_m3 - self.sizes.drum_m3 / 2.0) / self.sizes.surface_m2,
+        })
+    }
+}
+
+/// Over what share of their height the tubes only warm.
+fn warming(cold_w: f64, heat_w: f64) -> Result<f64, GasError> {
+    within(
+        "share_of_the_tubes_that_only_warms",
+        cold_w / heat_w,
+        [0.0, ONLY_WARMS],
+    )
+}

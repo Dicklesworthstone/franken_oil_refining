@@ -1,0 +1,15 @@
+# command: cargo test -p forl-assay --test crude
+# revision: 3b645805f901c7aa1aa3287d76fc9ac26ecd05f4; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.65s
+     Running tests/crude.rs ($CARGO_TARGET_DIR/debug/build/forl-assay/94865eca12eab753/out/crude-94865eca12eab753)
+
+running 5 tests
+test a_crude_alone_stays_as_it_was ... ok
+test a_mixture_holds_what_its_crudes_held ... number worst 2.8e-16
+ok
+test halves_of_one_crude_make_it_whole ... ok
+test what_cannot_be_mixed_is_refused ... ok
+test what_is_no_crude_is_refused ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

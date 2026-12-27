@@ -1,0 +1,28 @@
+{"ts": "2026-12-27T15:10:08+00:00", "step": 1, "check": "test-boiling", "ok": true, "seconds": 1.6, "counted": "7 tests"}
+{"ts": "2026-12-27T15:10:09+00:00", "step": 1, "check": "test-drum", "ok": true, "seconds": 0.7, "counted": "9 tests"}
+{"ts": "2026-12-27T15:10:32+00:00", "step": 1, "check": "test-boiler_moves", "ok": true, "seconds": 23.8, "counted": "8 tests"}
+{"ts": "2026-12-27T15:10:34+00:00", "step": 2, "check": "again", "ok": true, "seconds": 1.1, "counted": "180 samples of 6 runs; largest difference from the table 4.4e-16"}
+{"ts": "2026-12-27T15:10:35+00:00", "step": 3, "check": "table-fault", "ok": true, "seconds": 1.1, "counted": "180 samples of 6 runs; largest difference from the table 1.0e-05"}
+{"ts": "2026-12-27T15:10:36+00:00", "step": 3, "check": "forecast-fault", "ok": true, "seconds": 1.1, "counted": "from the levels, miss of the stamped forecast in 100 of its movement: fuel-low 19.3, feed-low 3.2, valve-low 1.6, fuel-high 3.2, feed-high 3.2, valve-high 3.8"}
+{"ts": "2026-12-27T15:10:57+00:00", "step": 4, "check": "trip", "ok": true, "seconds": 20.8, "counted": "a tenth of the pressure lost after 5.5 s (0.5), 10.9 s (1), 21.8 s (2)"}
+{"ts": "2026-12-27T15:10:57+00:00", "step": 4, "check": "trip-again", "ok": true, "seconds": 0.4, "counted": "552 numbers of the refinery's steam main; largest difference 7.7e-11"}
+{"ts": "2026-12-27T15:10:57+00:00", "step": 5, "check": "trip-fault", "ok": true, "seconds": 0.3, "counted": "552 numbers of the refinery's steam main; largest difference 1.0e-05"}
+{"ts": "2026-12-27T15:10:58+00:00", "step": 6, "check": "runs", "ok": true, "seconds": 0.8, "counted": "1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 0.0e+00; the balances miss by 1.8e-14"}
+{"ts": "2026-12-27T15:10:59+00:00", "step": 7, "check": "runs-fault", "ok": true, "seconds": 0.1, "counted": "1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 1.0e-05; the balances miss by 1.8e-14"}
+{"ts": "2026-12-27T15:11:01+00:00", "step": 8, "check": "level-again", "ok": true, "seconds": 3.0, "counted": "180 rows of 6 runs; largest difference from the table 4.9e-11 mm, 2.4e-13 of the rest"}
+{"ts": "2026-12-27T15:11:05+00:00", "step": 9, "check": "level-fault", "ok": true, "seconds": 3.4, "counted": "180 rows of 6 runs; largest difference from the table 1.0e-01 mm, 2.4e-13 of the rest"}
+{"ts": "2026-12-27T15:11:09+00:00", "step": 10, "check": "level-runs", "ok": true, "seconds": 1.1, "counted": "1800 samples; largest difference 1.4e-03 mm, 6.1e-06 of the rest"}
+{"ts": "2026-12-27T15:11:12+00:00", "step": 10, "check": "level-runs-fault", "ok": true, "seconds": 2.8, "counted": "1800 samples; largest difference 1.0e-01 mm, 6.1e-06 of the rest"}
+{"ts": "2026-12-27T15:11:12+00:00", "step": 11, "check": "level-trip", "ok": true, "seconds": 0.3, "counted": "366 numbers of a boiler without its fire; largest difference 5.0e-02 mm, 9.0e-08 of the pressure"}
+{"ts": "2026-12-27T15:11:12+00:00", "step": 11, "check": "level-trip-fault", "ok": true, "seconds": 0.3, "counted": "366 numbers of a boiler without its fire; largest difference 5.0e+00 mm, 9.0e-08 of the pressure"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "1", "words": "1 fails fuel-low 9.9 in 100 of 4.81 kg/cm2, fuel-high 32.1 in 100 of 3.19 kg/cm2 (25)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "2", "words": "2 holds fuel-low 0.936 times as large, fuel-high 1.219 times as large (0.8 to 1.25)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "3", "words": "3 holds fuel-low against stays 100.0, at once 445.1, without steel 53.6; fuel-high against stays 100.0, at once 329.1, without steel 94.7"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "4", "words": "4 fails feed-high 85.6 in 100 of 0.55 kg/cm2 (60)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "5", "words": "5 holds valve-low 29.5 in 100 of 2.88 kg/cm2, valve-high 29.1 in 100 of 2.38 kg/cm2 (35)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "6", "words": "6 fails steam goes with the pressure to the power 0.400 in fuel-low, 0.508 in fuel-high (0.8 to 1.2)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "7", "words": "7 holds 1800 samples; largest difference from the stamped forecast, beyond the rounding of its last decimal, 0.0e+00; the balances miss by 1.8e-14"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "L1", "words": "1 fails fuel-low 62.4 in 100 of 49.7 mm, fuel-high 105.8 in 100 of 69.0 mm (35)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "L2", "words": "2 fails fuel-low 1.430 times as large, fuel-high 1.430 times as large (0.75 to 1.33)"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "L3", "words": "3 fails fuel-low 62.4 against balance 53.4, warm water 26.8, warm water, slow gauge 38.9, stays 100.0; fuel-high 105.8 against balance 71.8, warm water 71.6, warm water, slow gauge 67.6, stays 100.0"}
+{"ts": "2026-12-27T15:11:12+00:00", "verdict": "L5", "words": "5 fails valve-low 64.7 in 100 of 52.7 mm, valve-high 59.1 in 100 of 47.3 mm (40); valve-low 64.7 against balance 80.4, warm water 82.0, warm water, slow gauge 57.1, stays 100.0; valve-high 59.1 against balance 37.2, warm water 48.3, warm water, slow gauge 30.9, stays 100.0"}

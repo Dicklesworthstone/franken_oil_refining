@@ -1,0 +1,16 @@
+at 3b645805f901c7aa1aa3287d76fc9ac26ecd05f4 on arm64; changed files: 0; 07:28:38Z
+build rc=0 07:29:12
+math rc=0 07:30:58
+assay rc=0 07:31:03
+year rc=0 07:35:22
+day rc=0 07:38:27
+choice rc=0 07:42:38
+cold rc=0 07:44:07
+36b81615c0c7cceaa91daa18a7635ebd43e3664d3c2bac3d8861244a7bc4bb2c  -
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 65.89s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.28s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.83s
+worst rc=0
+TRIAL_DONE 07:44:07Z
