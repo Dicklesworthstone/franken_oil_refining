@@ -1,0 +1,42 @@
+== first.jsonl
+the list earns more a month: 1,118,999 +- 17,644, 875,688 to 1,301,541
+its ceiling is higher by: 1,165,296 +- 27,111, 282,692 to 1,398,057
+earned with the menu: 19,705,126 +- 1,099,007, 4,651,873 to 37,249,635
+  of its ceiling: 0.8718, best month 0.9365, above it 0 times
+  mornings without a plan: 0; seconds for a month's plans: 39.7
+earned with the list: 20,824,126 +- 1,097,424, 5,736,931 to 38,336,277
+  of its ceiling: 0.8762, best month 0.9374, above it 0 times
+  mornings without a plan: 0; seconds for a month's plans: 23.7
+months with more: 100
+  1200/1000/1100: 71863 hours, 1.0000, in 100 months
+settings in one month: 1 to 1
+FORL says (1118999, 17644) (1165296, 27111) the same
+
+== second.jsonl
+the list earns more a month: 1,192,702 +- 25,627, 323,353 to 1,549,685
+its ceiling is higher by: 1,163,626 +- 30,019, 526,857 to 1,403,170
+earned with the menu: 18,518,276 +- 1,308,412, 2,462,095 to 36,637,931
+  of its ceiling: 0.8624, best month 0.9399, above it 0 times
+  mornings without a plan: 0; seconds for a month's plans: 27.1
+earned with the list: 19,710,978 +- 1,312,895, 3,548,593 to 37,782,521
+  of its ceiling: 0.8707, best month 0.9424, above it 0 times
+  mornings without a plan: 0; seconds for a month's plans: 17.6
+months with more: 100
+  1200/1100/800: 71384 hours, 0.9997, in 100 months
+  1200/1050/850: 24 hours, 0.0003, in 1 months
+settings in one month: 1 to 2
+FORL says (1192702, 25627) (1163626, 30019) the same
+
+== first_again.jsonl
+the list earns more a month: 1,183,917 +- 17,950, 927,365 to 1,372,751
+its ceiling is higher by: 1,165,296 +- 27,111, 282,692 to 1,398,057
+earned with the menu: 19,705,126 +- 1,099,007, 4,651,873 to 37,249,635
+  of its ceiling: 0.8718, best month 0.9365, above it 0 times
+  mornings without a plan: 0; seconds for a month's plans: 33.6
+earned with the list: 20,889,043 +- 1,097,466, 5,796,245 to 38,398,155
+  of its ceiling: 0.8789, best month 0.9392, above it 0 times
+  mornings without a plan: 0; seconds for a month's plans: 20.6
+months with more: 100
+  1200/1100/800: 71874 hours, 1.0000, in 100 months
+settings in one month: 1 to 1
+FORL says (1183917, 17950) (1165296, 27111) the same

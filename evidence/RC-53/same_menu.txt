@@ -1,0 +1,2 @@
+earned_usd: 100 of 100 months are the same to the dollar, the farthest is 0 dollars apart
+most_usd: 100 of 100 months are the same to the dollar, the farthest is 0 dollars apart

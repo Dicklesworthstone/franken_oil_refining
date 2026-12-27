@@ -1,0 +1,5 @@
+{"month":2101,"menu":{"earned_usd":24771756,"most_usd":27588433,"unplanned":0,"ms":11744},"list":{"earned_usd":25952623,"most_usd":28800805,"unplanned":0,"ms":9580},"list_ran_hours":{"1200/1100/800":719}}
+{"month":2102,"menu":{"earned_usd":14614882,"most_usd":18224542,"unplanned":0,"ms":14678},"list":{"earned_usd":15927441,"most_usd":19342425,"unplanned":0,"ms":9987},"list_ran_hours":{"1200/1100/800":720}}
+{"month":2103,"menu":{"earned_usd":20160213,"most_usd":23467779,"unplanned":0,"ms":10547},"list":{"earned_usd":21567392,"most_usd":24870949,"unplanned":0,"ms":9365},"list_ran_hours":{"1200/1100/800":720}}
+{"months":3,"menu":8,"list":172,"list_earns_more_usd":1300202,"give_or_take_usd":282349,"months_with_more":3,"ceiling_higher_usd":1244475,"ceiling_give_or_take_usd":361015}
+lane=synthetic gate_eligible=false

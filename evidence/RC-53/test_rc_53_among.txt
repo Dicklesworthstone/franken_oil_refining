@@ -1,0 +1,20 @@
+# command: cargo test -p forl-opt --test rc_53_among
+# revision: 28c61c46544b05f1b9b2f50c0603b29372aa3618; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+   Compiling forl-basis v0.0.0 (./crates/forl-basis)
+   Compiling forl-stream v0.0.0 (./crates/forl-stream)
+   Compiling forl-assay v0.0.0 (./crates/forl-assay)
+   Compiling forl-balance v0.0.0 (./crates/forl-balance)
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `test` profile [optimized] target(s) in 56.36s
+     Running tests/rc_53_among.rs ($CARGO_TARGET_DIR/debug/build/forl-opt/4f6c9d53923f1807/out/rc_53_among-4f6c9d53923f1807)
+
+running 3 tests
+test a_way_that_makes_it_possible_comes_in_too ... ok
+test plans_and_ceilings_agree_with_the_whole_table ... ok
+test a_few_columns_find_what_the_whole_table_finds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 12.62s
+

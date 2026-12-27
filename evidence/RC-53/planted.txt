@@ -1,0 +1,18 @@
+In the search:
+it stops after the first table: exit 101, 18 tests, red: a_few_columns_find_what_the_whole_table_finds, plans_and_ceilings_agree_with_the_whole_table
+a setting that is closed today comes in: exit 101, 18 tests, red: a_way_that_makes_it_possible_comes_in_too
+a table that cannot hold is the last word: exit 101, 18 tests, red: a_way_that_makes_it_possible_comes_in_too
+each table has a budget of its own: exit 101, 18 tests, red: a_few_columns_find_what_the_whole_table_finds
+what costs comes in, and not what pays: exit 101, 18 tests, red: a_few_columns_find_what_the_whole_table_finds, plans_and_ceilings_agree_with_the_whole_table
+only the first day may change its setting: exit 101, 18 tests, red: a_few_columns_find_what_the_whole_table_finds, plans_and_ceilings_agree_with_the_whole_table
+the answer is lost on its way to the whole problem: exit 101, 18 tests, red: a_way_that_makes_it_possible_comes_in_too, plans_and_ceilings_agree_with_the_whole_table, a_few_columns_find_what_the_whole_table_finds
+the last setting never joins: exit 101, 18 tests, red: a_way_that_makes_it_possible_comes_in_too
+a block's bound is rounded down: exit 101, 15 tests, red: hand_case, an_order_may_cross_a_cut, blocks_never_below_optimum
+plant53 done, 0 missed []
+
+In the choice between settings that look the same to the plan:
+it takes the one that is worth least: exit 101, 2 tests, red: settings_that_look_the_same_to_the_plan_are_told_apart_by_what_they_make, a_list_that_is_longer_than_the_table_is_read_to_its_end
+it looks at settings that the plan can tell apart: exit 101, 2 tests, red: settings_that_look_the_same_to_the_plan_are_told_apart_by_what_they_make
+each stock has its neighbour's price: exit 101, 2 tests, red: settings_that_look_the_same_to_the_plan_are_told_apart_by_what_they_make
+the plan's own choice stays: exit 101, 2 tests, red: a_list_that_is_longer_than_the_table_is_read_to_its_end
+plant53b done, 0 missed []

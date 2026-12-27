@@ -1,0 +1,19 @@
+# before RC-53: program with SHA-256 1b8e612dffde8479437fd1dcd7ec95e394ae2cd07aa80ff09457e16548ca7edb
+# after it: program with SHA-256 783f53489e0ab6967f86eb7c9bfbd919af237634cbed6ecb4157ec67f5678bfb
+month 1: the same, 246 lines, 27724 bytes, SHA-256 e1a157eee23bc6ffdb031c770ec28c6cfa3eaa1b11735853e205d650a3d08694
+month 2: the same, 246 lines, 27727 bytes, SHA-256 85cf29f2829b9aa24efd5d58ed0d615b34cad75f1af50e3cabacf1cedddfce3d
+month 3: the same, 246 lines, 27732 bytes, SHA-256 bf9271a81c0cfcc0e2e479a104a13287ccce8f18b1b47711a8073a983b21b109
+month 4: the same, 246 lines, 27741 bytes, SHA-256 c69676731782158cea4fc044de3ef840f35f774999ce56ec7e7effdbf074e9f0
+month 5: the same, 246 lines, 27727 bytes, SHA-256 7714d07171baaa4d5105755a926b34efdf4c0075099e7ed865f75c731ec0e974
+month 6: the same, 246 lines, 27732 bytes, SHA-256 830371d56327701c01803a64b14dc83710f403e94f34336a5844953c346f94d5
+month 7: the same, 246 lines, 27730 bytes, SHA-256 fc526e9e08519e0f9fa6644c4abbe68b68dc14c3ef2db096bccfd6593c910f5f
+month 8: the same, 246 lines, 27722 bytes, SHA-256 154dc76b98c71e752c5c19d923558cb4ce9f87110e379a74009238ab9aad8a60
+month 2001: the same, 246 lines, 27748 bytes, SHA-256 2de0b342764cbd44efdc4126f96d92dadcfd9536c6ffe04070d798281a5039b0
+month 2002: the same, 246 lines, 27746 bytes, SHA-256 99eee37e0cac7e616d617e74139cdebb11d0946d883f2d25d8163e0c50257a61
+month 2003: the same, 246 lines, 27741 bytes, SHA-256 cb138d8a4e9a87a2fa1092979b2a5c13597174989cb7fe511879fa435874134b
+month 2004: the same, 246 lines, 27745 bytes, SHA-256 4198ef5c081587b53ad574ae89b9ad89f68ef299df2c7d9d77be78526b05d445
+month 2005: the same, 246 lines, 27754 bytes, SHA-256 5a5c7b1f4bcad911a1095b6d6383e10a7050781fa24457f5c7c3d68316d5467b
+month 2006: the same, 246 lines, 27760 bytes, SHA-256 5f6304408b8ad5a7d4e7e920e770e7edcaf5a1d6c5dbf75dbaaa6cdbbd600cb5
+month 2007: the same, 246 lines, 27747 bytes, SHA-256 be4ea9d03bcd25940eab558777167c912bb6d7a0bed0f7d6a07916df754c0a08
+month 2008: the same, 246 lines, 27756 bytes, SHA-256 34420a6601f9ac912c081d963efdc4c6ccac26d5e57df1297a2522fe284757f0
+16 of 16 months the same in every line
