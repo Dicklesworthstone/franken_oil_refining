@@ -49,6 +49,7 @@
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 pub mod plant;
 
+use forl_assay::crude::Crude;
 use forl_balance::plant_energy::PlantEnergyBudget;
 use forl_flowsheet::drum::Drum;
 use forl_flowsheet::drum::kernel::DrumKernel;
@@ -196,6 +197,8 @@ pub struct Basis {
     pub caloric: CaloricPackage,
     /// From [`DIESEL`] on.
     pub oils: Vec<ComponentIx>,
+    /// What a site distils whose oils are the cuts of a crude.
+    pub crude: Option<Arc<Crude>>,
     /// The site's, for the cards of its units.
     name: &'static str,
     /// The columns take most of a run's time, and the same liquid comes to them in every hour of a day and in every week of a catalyst's
@@ -370,6 +373,7 @@ impl Basis {
             layout,
             caloric,
             oils: heavy,
+            crude: None,
             name,
             last_columns: Mutex::new(None),
         }
@@ -523,15 +527,15 @@ fn reformer_recycle(
     train: &ReformerTrain,
     drum: &DrumKernel<'_>,
     fresh: &Flows,
-) -> u64 {
+) -> Result<u64, ModelError> {
     let recycle = recycle_gas(fresh);
     let feed = std::array::from_fn(|i| fresh[i] + recycle[i]);
-    let outlets = train.beds(&feed).unwrap();
+    let outlets = train.beds(&feed)?;
     let last = outlets[outlets.len() - 1].flows;
     let arrives = basis.molecules((0..).map(ComponentIx).zip(last));
     let arrives = basis.stream(arrives, joints::COOLED_K, 1e6, CaloricPhase::Vapor);
     let parted = drum.evaluate(&basis.layout, &[arrives], &[]).unwrap();
-    (1e6 * recycle[0] / kmol(&parted.outlets[1], H2)).round() as u64
+    Ok((1e6 * recycle[0] / kmol(&parted.outlets[1], H2)).round() as u64)
 }
 
 /// The drum behind the reformer, the step that parts the rest of its gas at a higher pressure, and the one in which that gas meets the
@@ -865,6 +869,10 @@ pub struct Site {
     pub naphtha: Flows,
     /// The reformer's catalyst over its plant's.
     pub catalyst: f64,
+    /// How far the inlets of its beds stand below the plant's, K.
+    pub cooler_k: f64,
+    /// Millionths of the drum's gas that go back to the reformer beyond what the plant's ratio asks for: 0, unless the loop ran in a circle.
+    pub beside: u64,
     pub bed: BedOperation,
     /// What of the molecules comes with the hydrotreater's oil.
     pub with_oil: Vec<ComponentIx>,
@@ -882,6 +890,8 @@ impl Site {
         Self {
             naphtha: naphtha(),
             catalyst: 1.0,
+            cooler_k: 0.0,
+            beside: 0,
             bed: bed_operation(),
             with_oil: Vec::new(),
             sulfur_ppmw: SULFUR_PPMW,
@@ -895,6 +905,7 @@ impl Site {
         let mut train = reformer_train();
         for bed in &mut train.beds {
             bed.catalyst_kg *= self.catalyst;
+            bed.inlet_k -= self.cooler_k;
         }
         train
     }
@@ -955,7 +966,7 @@ pub fn port(name: &str, index: usize) -> Port {
 
 impl<'a> Units<'a> {
     pub fn new(basis: &'a Basis) -> Self {
-        Self::at(basis, Site::published())
+        Self::at(basis, Site::published()).expect("the plants as they stood")
     }
 
     /// The refinery with its hydrotreater at another temperature or with an older catalyst.
@@ -964,11 +975,11 @@ impl<'a> Units<'a> {
             bed,
             ..Site::published()
         };
-        Self::at(basis, site)
+        Self::at(basis, site).expect("the plants' own reformer")
     }
 
-    /// The same units on other feeds, and as large as those ask for.
-    pub fn at(basis: &'a Basis, site: Site) -> Self {
+    /// The same units on other feeds, and as large as those ask for. The reformer may refuse, because its recycle is set by a run of its beds.
+    pub fn at(basis: &'a Basis, site: Site) -> Result<Self, ModelError> {
         let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
         let model = ExampleError::Model as fn(ModelError) -> ExampleError;
         let train = site.train();
@@ -990,7 +1001,7 @@ impl<'a> Units<'a> {
             drum(1, "recontact1:l1", 1),
             drum(2, "recontact2:l1", 2),
         ];
-        let recycled = reformer_recycle(basis, &train, &drums[0], &site.naphtha);
+        let recycled = reformer_recycle(basis, &train, &drums[0], &site.naphtha)?;
         let lumps = (0..LUMPS.len() as u32).map(ComponentIx).collect();
         let reformer = ReactorKernel::new(
             layout,
@@ -1052,7 +1063,7 @@ impl<'a> Units<'a> {
         };
         let joining = BTreeMap::from([
             ("NAPHTHA", mix("naphtha:l0")),
-            ("REFSPLIT", split("refsplit:l0", recycled)),
+            ("REFSPLIT", split("refsplit:l0", recycled + site.beside)),
             ("REFOIL", mix("refoil:l0")),
             ("KNOCKOUT", separator(basis, "knockout:l1", 2.9e6)),
             ("PURIFIER", pressure_swing(basis, "purifier:l1")),
@@ -1065,7 +1076,7 @@ impl<'a> Units<'a> {
             ),
             ("PURGE", split("purge:l0", 1_000_000 - joints::PURGE)),
         ]);
-        Self {
+        Ok(Self {
             reformer: MapError::new(reformer.unwrap(), model),
             steam_reformer: MapError::new(steam_reformer.unwrap(), model),
             shift: MapError::new(shift.unwrap(), model),
@@ -1076,7 +1087,7 @@ impl<'a> Units<'a> {
             columns,
             joining,
             site,
-        }
+        })
     }
 
     /// The units that the loops need.

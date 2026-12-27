@@ -1031,13 +1031,31 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
     cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture
     scripts/e2e/rc_33_crude_refinery.sh OUT
 
+### On another crude (RC-33.84)
+
+`crudes::blend(thousandths)` in `tests/crudes/mod.rs` is a mixture of Leona and Merey by weight, `site::basis_of(crude)` a basis that feeds it, and `site::suited(&basis, &built, aromatics)` sets the refinery that stands
+for it. `run_in` then solves any hour.
+
+- **What stands:** the reformer's and the hydrotreater's catalyst, the solvent's trains, every cut point, temperature and pressure of the plants but one.
+- **What is set, once for a mixture:** all four inlets of the reformer go down by the same number of kelvin until its liquid holds the aromatics that are asked for, to 0.01 in 100. The month's settings do not
+  change the naphtha, so the usual hour finds it for all.
+- **`beside`:** the recycles are settled in whole micromoles and must repeat themselves exactly. Where they go round in a circle for ever, the reformer's splitter is moved by a millionth, up to three times,
+  before the hour is refused (107). Of the 24 hours of Leona's day six need it, one of them twice.
+- **It ends** where a law of a unit ends, and says which: the hydrotreater's oil over its catalyst first, then the density of the vacuum residue. Both are ends of
+  what was measured for a law and say nothing of what a plant could do.
+
+    cargo run --release --locked -p forl-flowsheet --example crude_choice -- 50
+    cargo test --locked -p forl-flowsheet --test crude_choice -- --nocapture
+    scripts/e2e/rc_33_crude_choice.sh OUT
+
 ### Its state over a day, for a 3D scene (RC-33.62)
 
 `examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `examples/state/rows.rs` writes the rows of both files, and
 `crates/forl-unitops/examples/state/tower.rs` the trays of this one and of `crude_tower_state`. The head of the example describes the three new header keys, `run`, `oil` and `unknown`.
 
 - **What changes from hour to hour:** a fifth of a percent less diesel from the crude tower each hour, which is invented, and the cracker, which follows one of 24 dated runs of a real plant in each hour. The runs lie 7 to
-  56 days apart, so their pace is invented too. `run_in` solves an hour with reactors and circuits that stand already, and `usual_size` says how large they are.
+  56 days apart, so their pace is invented too. `run_in` solves an hour with reactors that stand already, and `usual_size` says how large they are.
+  Both gas recycles and the hydrotreater's make-up follow the hour's oil at the plants' ratios (RC-33.84).
 - **The train and both heaters** stand in the inner layer. `heat_passed` is what an exchanger takes from its hot stream and gives to the crude. `heat_kept` of `TOWER/residue` is the heat above 38 °C that the residue
   takes along to the vacuum tower's heater, while the refinery's books charge it to the crude tower.
 - **Fires.** The eleven heaters and the boilers have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the

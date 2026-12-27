@@ -1918,14 +1918,21 @@ one, which runs, and the book's, which every manager and player asks.
   for the spread, and catalyst, oil and gauges may all have a part in it.
 - **Why it matters.** Diesel with more than 2,000 ppm of sulfur runs into the heavy-oil tank (Directive 93/12/EEC allowed 0.2% from 1 October 1994
   on). This rule holds in every month here; with the book's catalyst the planner's whole menu meets it. A weak catalyst does not, until its oil
-  comes in hotter. A strong one takes up so much hydrogen that less gas passes over the oil than in any of the plant's runs, and the refinery
-  refuses until it is colder. Under the usual flows the window between the two is about 9 K wide, and no inlet serves all nine.
+  comes in hotter. A strong one makes good diesel colder too, and that saves catalyst.
+- **What the refinery refuses, before RC-33.84 and since.** In RC-37's months the make-up hydrogen stayed what a new catalyst takes up in the usual
+  hour. A strong catalyst took up more, less gas passed over the oil than in any of the plant's runs, and the refinery refused until it was
+  colder: the window was about 9 K wide, and no inlet served all nine. That wall was the model's own. Since RC-33.84 the make-up follows what the
+  catalyst takes up, as a plant's pressure controller makes it do. At the usual flows eight of the nine catalysts were tried 11 K colder, at the
+  usual inlet and 11 K hotter; the ninth lies between two of them. None was refused, and 11 K hotter gave good diesel with all eight. What is left
+  is a corner: 1200/950/1000 at 11 K hotter is refused by the bed's own law, unless the catalyst is weak. So since then whoever knows the catalyst
+  saves its wear, and nobody needs to know it to make good diesel.
+  `evidence/RC-37/` and the numbers taken from it are of the months before.
 - **What heat costs.** The catalyst wears out faster: 65 dollars an hour at the usual inlet, five times as much 7.8 K hotter. The charge is Bandar
   Abbas's 52 t at 11.3 dollars a pound (PNNL-33622, table 4). The ageing is that of another diesel unit in 2011, once as it ran and once while it
   ran 14 °F more severely. That each kelvin adds the same share is this month's own reading of those two rates.
 - **What there is to learn.** A catalyst of another activity leaves as much sulfur as the book's does some kelvins hotter or colder, within 2% from
   75% to 135% (`evidence/RC-37/heat.tsv`). So one number is enough, and one reading of the lab gives it. `learns the catalyst` keeps the book's menu
-  and yields and shifts the inlet by it. `feels its way` has no model: 9 K hotter after a bad diesel, which is as far as the window is wide, and 3 K
+  and yields and shifts the inlet by it. `feels its way` has no model: 9 K hotter after a bad diesel, which is as wide as the window was, and 3 K
   colder after one below 1,700 ppm. After a refusal it stays as it is if that diesel is good, and else goes 3 K colder. `plans ahead` never doubts the book, and `is told the catalyst` has tried the real one before the month began. None of them
   asks twice for a setting that was refused. The inlet goes 11 K either way: one kelvin more, and the coldest is below what the bed's law covers.
 - **What the seal does.** `truth.rs` alone opens the seal, for the refinery that runs and for the line after the month. A player hears the book's answers, its gauges, the lab, and that the real refinery
@@ -1936,7 +1943,7 @@ one, which runs, and the book's, which every manager and player asks.
   measure how long that line takes.
 - **What is left out.** The lab makes no error, so one reading settles the matter, and the catalyst does not change within the month. One number is
   hidden, not several. The limit is asked of every hour's diesel and not of the tank, so no bad hour can be blended away. The ceiling knows the menu's
-  flows at one inlet, the one that suits the catalyst, and what the player ran. With the strongest catalyst the best of them is refused there, and a setting
+  flows at one inlet, the one that suits the catalyst, and what the player ran. In RC-37's months the best of them was refused there with the strongest catalyst. A setting
   between two of the menu's could earn more than a ceiling that does not know it. Whoever runs it raises their own. `lane=synthetic gate_eligible=false`.
 
 ### A set of months for a program from outside (RC-38)

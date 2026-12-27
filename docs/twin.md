@@ -71,6 +71,8 @@ digit, because examples and the test files they share took powers, logarithms an
 | Crude tower in the network | 1 | The crude column above, fed with components of the network instead of slices of a boiling curve. Leona crude: the reformer's lumps below 200 °C, six measured cuts above, and its residue in three pieces. Every element closes to the count, and a second calculation gives the same trays and products. Nothing is fitted. No plant was found that prints a crude's analysis together with the composition of its tower's products, so nothing here was held against a measurement (RC-33.50, below) | A plant that prints both |
 | Vacuum tower in the network | 1 | The vacuum column above, behind the crude tower, with Luján's temperatures, pressures and cut points and Leona's residue in three pieces. Every element, nickel and vanadium with them, closes to the count, and a second calculation gives the same trays and products. The pieces' sulfur and density follow from the last two cuts, which foretold the next cut of 36 and 37 crudes within 9 in 100 and 0.0063 g/cm³. The gas oil's yield is given by the cut points, and nobody ran this crude through this tower (RC-33.54, below) | A plant that prints its crude's assay and its vacuum tower's products |
 | Refinery from crude | 1 | One crude through both towers, coker, cracker, drum, dehexanizer, reformer, hydrotreater, amine unit and hydrogen plant, in one network, and since RC-33.70 the wash of its own gas. The units keep their own levels. Elements close to the count and heat to 0 J, and a second calculation from the assay to the reformer's products gives the same. No plant was found that prints a crude's analysis and what each of its units made of it (RC-33.51, below) | A plant that prints both |
+| Refinery on another crude than its own | 1 | Merey mixed into Leona, in the refinery that was built for Leona: 0 to 36 in 100 in the usual hour, less at other settings of the crude tower. The reformer's inlets go down until its liquid holds as many aromatics as before. A second calculation agrees. Nobody has measured such a refinery, and every end so far is the end of a law and not of a plant | A refinery's own numbers on two crudes |
+| Mixture of two crudes | 1 | Weights, volumes and contents add up. Twelve measured blends were foretold blind and missed: yields by 1.82 wt% where 0.9 was allowed, densities by 0.018 g/cm³ where 0.002, and equal parts do as well as the shares. Three of the twelve samples seem to hold hardly any of the crude that their label names. Yields and densities only: what the cuts hold was not tested | Measured blends from another laboratory |
 | Naphtha hydrotreater | 1 | Exchanger, charge heater, bed, drum with its hydrogen going round, and a stripper of 20 trays with a fired reboiler, in front of the reformer. FrankenSim's equation of state, the temperatures of a design in Kaduna, the reflux of a stripper in Balikpapan. Nothing is fitted, and a second calculation finds the same day. Of a forecast stamped before the heats were read, the charge heater holds: 1.0 in 100 from Kaduna's design, 7.9 and 19.4 below two tests in Detroit. The stripper's heater fails: 28 below Kaduna's, twice and three times what Detroit's burned. The bed removes nothing, because FORL's naphtha holds no sulfur (RC-33.72, below) | A unit that prints its stripper's reflux and feed temperature beside its heats |
 | Gas plant | 1 | A drum, an absorber, a desorber, a stabilizer and a second absorber, every balance on every stage, FrankenSim's equation of state, published constants. Nothing is fitted. A forecast for a plant in China, stamped before the answers were read, misses its eight temperatures by 24.0 K, where 5 were allowed and a rival without any column misses by 14.2. Most of it is the foot of one tower, for which the paper prints 56.3 °C in one table and 120.5 in another. The four products come within 1.5 t/h, where 3.1 were allowed and a sharp cut misses by 1.9 (RC-33.67, below). The same columns, foretold for ENAP's refinery at Bío Bío in Chile, hold on the design (seven temperatures within 2.2 K, two recycles within 8.1 in 100) and on four temperatures of a measured day (4.0 K). They fail on that day's fuel gas: 15.5 in 100 too much, where 5 were allowed (RC-33.69, below). Since RC-33.68 it stands in FORL's refinery, behind its cracker and its coker | Trays that weep, and water. A measured day whose flows close. A main fractionator that takes the wash oil back |
 | Sour water stripper | 2 | A published equilibrium (Wilson 1980) that returns the report's own results, in a column of trays; SciPy gives the same columns. Nothing is fitted but one tray efficiency. At the 11 towers of the 1972 survey without a condenser it is off by a typical factor of 6.5 in ammonia, where "every tower lets the same share through" is off by 5.0. One tower does that: without it the factors are 2.1 and 5.4. At the 9 with a condenser it is worse than that simple guess, 9.2 against 4.9. **Hydrogen sulfide is far worse**: typical factors of 970 without and 2,400 with a condenser, where the simple guess has 16. One tower in each group makes most of that, where the column leaves practically none and the plant left 5 and 0.1 ppm; four towers with a condenser come out 27 to 130 times too high. Without tower 47 the open ones stand at 4.9 against 16. (A typical factor weighs the large misses, by the root mean square of the logarithm. By the plain mean the open towers' ammonia is off by 3.0, like the guess.) So it does not predict yet | Towers whose steam and acids were measured, not worked out |
@@ -2306,7 +2308,8 @@ Each unit above was tested with the feed that its plant had measured. A refinery
 | Copy of the last measurement | 0.191 |
 | Sulfur of the whole blend times the first day's ratio | **0.160** |
 
-- **Neither way holds.** Both lose to the simple ratio and hardly beat the copy. So no unit of the twin gets its feed from a crude blend yet.
+- **Neither way holds.** Both lose to the simple ratio and hardly beat the copy. Nothing in FORL calculates a real refinery's feed from its blend for that reason. The mixtures of "The same refinery on another crude" are no
+  forecast of a plant: they add up two assays in the same way, and what this table says of a gas oil's sulfur holds for them too.
 - **The forecast is too high,** by 0.12 wt% on average, by 0.2 to 0.3 on the first three measured days, and by 0.2 to 0.4 while the crude turned sour from day 48 to 57. The authors' own calculation from the
   same paper misses by 0.174.
 - **Laboratory cuts gain nothing here** over the crude's total sulfur, 0.189 against 0.188. For single feeds the two differ by up to 0.8 wt%, but in the blend of the 24 days by 0.11 at most.
@@ -2703,6 +2706,95 @@ day, and the website's scene shows that one. `crude_refinery.rs` is the one to a
 
 `cargo run --locked -p forl-flowsheet --example crude_refinery` prints every unit and product, in 45 seconds on the build host. `cargo test --locked -p forl-flowsheet --test crude_refinery -- --nocapture` prints every
 comparison, and `scripts/e2e/rc_33_crude_refinery.sh OUT` runs all of it.
+
+### The same refinery on another crude
+
+The page that prints Leona's assay prints a second crude beside her, Merey: a gravity of 0.968 instead of 0.910, 2.74 instead of 1.52 wt% of sulfur, and hardly any naphtha. Since RC-33.84 the crude is a
+choice. The refinery that was built for Leona takes any mixture of the two, up to the share at which the first of its units refuses. The catalyst of the reformer and of the hydrotreater stays, and so do cut points,
+temperatures and pressures. Both gas recycles follow the oil that comes, as a controller would hold them.
+
+| 637.5 t/h of crude, usual hour, t/h | Leona | 10 in 100 Merey | 20 | 35 |
+|---|---|---|---|---|
+| Vacuum residue | 195.4 | 202.0 | 208.5 | 218.3 |
+| Coke | 54.1 | 57.2 | 60.3 | 65.0 |
+| Coker naphtha and gas oil | 123.9 | 126.5 | 129.1 | 133.1 |
+| Cracked gasoline | 97.5 | 98.8 | 100.1 | 102.1 |
+| Diesel | 109.6 | 107.1 | 104.7 | 101.0 |
+| Kerosene | 47.1 | 44.9 | 42.7 | 39.3 |
+| Light and heavy reformate | 40.9 | 38.1 | 35.3 | 31.0 |
+| Hydrogen for sale | 1.56 | 1.50 | 1.44 | 1.34 |
+| Sulfur in the diesel's feed and behind the reactor, ppm | 7,330 and 1,861 | 7,665 and 1,836 | 8,019 and 1,806 | 8,591 and 1,748 |
+| Heat for the cooling tower, MW | 364.2 | 368.2 | 372.2 | 378.2 |
+
+- **The reformer has to run colder.** Merey brings little naphtha, so the oil stays longer on the same catalyst. With Leona's inlet temperatures the last bed would leave the range of its law from about 30 in 100 Merey on.
+  FORL lowers all four inlets together until the liquid holds as much aromatics as Leona's, 73.39 in 100. That takes 1.9 K at 10 in 100, 3.9 K at 20 and 7.4 K at 35. Pashikanti, whose plant the reformer is,
+  says that refiners hold the octane number with the inlet temperatures when the feed changes. FORL has no octane number, so the aromatics stand in for it.
+- **The diesel gets cleaner although more sulfur comes in,** because there is less oil for the same catalyst.
+- **Where FORL ends, and not the refinery.** With 37 in 100 Merey the oil passes the hydrotreater's catalyst at 2.098 volumes an hour, and the bed that this law comes from was never measured below 2.1. A real bed has an
+  easier time with less oil. So this is no limit of the plant: FORL has no measurement beyond it. With less diesel or gas oil from the crude tower the law ends earlier, as the next table shows. The limit after that is
+  of the same kind: from 41 in 100 on the vacuum residue is denser than the towers' laws know, 1.0761 where they end at 1.076. Whether furnaces, coke drums or pumps would hold out was asked of nobody.
+- **The rule of mixing itself failed its test** (next section). With real crudes FORL's naphtha from a mixture may be too high and its residue too low, each by one or two in 100 of the crude.
+- **Nobody measured this refinery.** The table says what FORL's laws make of the mixture, each at its own level. A real refinery would change catalyst, cut points or the flow of crude for a heavier diet.
+- **What a mixture is worth** is no question for this layer: the choice carries no prices.
+
+| Setting of the crude tower: kerosene, diesel, gas oil, in thousandths of the usual | Most Merey, in steps of 1 in 100 |
+|---|---|
+| 1000, 1000, 1000 and 850, 1000, 1000 and 1000, 1030, 1000 | 36 |
+| 1100, 1000, 1000 | 35 |
+| 1000, 1000, 850 and 1150, 960, 1000 | 26 |
+| 1200, 950, 1000 | 23 |
+| 1000, 920, 1000 | 18 |
+
+| Check, with its limit from RC-33.51 | Largest difference, 20 and 35 in 100 | Allowed |
+|---|---|---|
+| Every element and the heat of the whole site, 0 to 35 in 100 at the month's eight settings | 0 | 0 |
+| A second calculation in Python: 109 stages and condensers | 0.027 and 0.032 K | 0.1 K |
+| The same: five reactor outlets | 0.038 and 0.041 K | 0.5 K |
+| The same: 535 flows of a component | 0.022 and 0.024% of the stream | 0.1% |
+| The same: sulfur left | 0.008 and 0.010% | 1% |
+
+- **Two calculations look for the inlets by themselves.** The second stops nearer to the aromatics asked for than FORL, which is satisfied within 0.01 in 100. That is where most of the differences come from.
+- **A circle in whole numbers.** FORL settles its recycles in whole micromoles and wants an answer that repeats itself exactly. With some mixtures the reformer's hydrogen came back 1 to 4 µmol different for ever, of
+  1.4 million mol. There the splitter of the recycle moves by one millionth, and the loop settles. Six of the 24 hours of
+  Leona's own day need that too, one of them twice.
+- **A day takes 1.15 times as long as before**, where the rule allowed 1.1. The circles do that. With the gas of the usual hour, two of Leona's 24 hours went round in one. With each hour's own gas nine do, and they
+  take 30 of the 43 seconds that the units behind the towers need. The other hours are as quick as before, and which hour falls into a circle is chance. A quicker way out of them is still to be found.
+- **What the first arrangement got wrong.** It kept the hydrotreater's gas and the oil's density as Leona had them. The second calculation did not, and stood 16 ppm of sulfur away from it. Now it is 0.14. Leona's own day
+  moves with that, because each of its hours makes a little less diesel: the machine for the recycle gas takes up to 4.9 in 100 less. Her usual hour and her year stay as they were.
+- **An old fault came to light.** A column whose whole distillate leaves as vapor was refused as empty when rounding put its share of reflux a hair above one, which happens to 8.5 in 100 of random flows. It hit the
+  naphtha hydrotreater's stripper at one setting. It is mended and has a test.
+
+`cargo run --release --locked -p forl-flowsheet --example crude_choice -- 50` prints every mixture at every setting of the month as a table, in about two minutes. `scripts/e2e/rc_33_crude_choice.sh OUT` judges it.
+
+### Do blends distill as their parts say?
+
+A mixture in FORL adds up: weights, volumes and what each cut holds. Stratiev and others measured whether crudes do that (Processes 2023, 11, 1879, CC BY 4.0). They distilled seven crudes, an imported residue and twelve
+blends of them, six cuts and a density each. RC-33.84 wrote its rule with every digit of the paper covered and had it stamped, then opened the parts and the shares, had the forecast for all twelve blends stamped, and then
+read what was measured. The abstract had already said that eight of the twelve do not follow the rule.
+
+| Judgment | Found | Allowed | |
+|---|---|---|---|
+| 72 yields, typical miss | 1.82 wt% of the crude | 0.9 | fails |
+| 12 densities, typical miss | 0.018 g/cm³ | 0.002 | fails |
+| Better than the larger part alone, unmixed | yields 1.82 against 3.68, densities 0.018 against 0.033 | 0.8 times | holds |
+| Better than equal parts, whatever the shares | yields 1.82 against 1.85, densities 0.0181 against 0.0165 | 0.8 times | fails |
+| The authors' own estimates with the same rule, ten blends | 67 of 70 agree; three densities lie 0.0005, 0.0006 and 0.0051 apart | 0.2 wt%, 0.0005 g/cm³ | fails |
+
+So "Mixture of two crudes" stands at level 1. The first limit is the number that the paper prints as repeatability under vacuum, which it takes as twice the standard deviation. Within that repeatability (0.6 or 0.9 wt%) lie 35 of
+the 72 yields.
+
+- **Which way it misses.** The rule gives too much light naphtha, 1.6 wt% on average, and too little residue, 1.6 wt%. In 10 of the 12 blends the density comes out too low.
+- **What was seen afterwards, and changes no verdict.** The three blends of Sirtica and Iranian-1 are printed with 33, 50 and 67 in 100 of the light Sirtica, and all three have the density of Iranian-1 alone, 0.877 to
+  0.878. That density would mean 0 to 2 in 100 of Sirtica. The six yields say nearly the same on their own, 3 to 6 in 100. Two measurements that know nothing of each other agree that these samples held hardly any of
+  the light crude. The paper explains its differences with the volume of mixing.
+- **Denser than both parts.** That is true of 7 of the 11 mixtures of two crudes, one of them outside the twelve. Lost light naphtha alone does not explain it: taking so much away that the lightest cut agrees brings the other
+  five cuts only from 1.70 to 1.58 wt%.
+- **Without the three Sirtica blends the rule fails too,** with 1.15 wt% and 0.011 g/cm³.
+- **What the density judges.** A wrong rule, which averages densities by weight and not by volume, misses by the same 0.018. This judge cannot tell the two apart.
+- **What it means for FORL.** Weight cannot get lost in a tank, so FORL keeps adding. How much light oil evaporates before a blend is distilled, or how far a printed share can be trusted, no law here says. A second set of measured blends
+  from another laboratory would have to tell whether the rule or these samples are at fault.
+
+`python3 scripts/plant/crude_blends_reference.py --check` finds the stamped forecast again and judges it. `cargo test --locked -p forl-assay --test crude_blends -- --nocapture` calculates it with FORL's library.
 
 ## 4. Physics from FrankenSim
 

@@ -9,7 +9,7 @@
 
 #[path = "../../forl-unitops/tests/crude/mod.rs"]
 mod crude;
-mod leona;
+mod crudes;
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 mod plant;
 #[path = "../../forl-unitops/tests/vacuum/mod.rs"]
@@ -231,20 +231,21 @@ impl Basis {
 
 /// The basis with Leona's heavy cuts, and an hour of the crude.
 fn leona_crude() -> (Basis, StreamInventory) {
-    let cuts = leona::cuts();
-    let records = leona::HEAVY.map(|number| {
+    let assay = crudes::leona();
+    let cuts = assay.cuts();
+    let records = crudes::HEAVY.map(|number| {
         let cut = cuts[number];
-        leona::heat_record(cut.gravity, (cut.from_c + cut.to_c) / 2.0)
+        crudes::heat_record(cut.gravity, (cut.from_c + cut.to_c) / 2.0)
     });
     let basis = basis(records.collect());
-    let rows = leona::amounts(lump, heavy);
+    let rows = crudes::amounts(crudes::leona(), lump, heavy);
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     (basis, inventory)
 }
 
 fn operation() -> CrudeOperation {
     CrudeOperation {
-        tower: leona::tower(),
+        tower: crudes::tower(crudes::leona()),
         cooled_k: COOLED_K,
         pascal: 1e5,
         water: WATER,
@@ -277,7 +278,7 @@ fn run(
 
 fn leona_run() -> (Basis, CrudeRun, [ProcessStream; 2]) {
     let (basis, oil) = leona_crude();
-    let crude = leona::crude(lump, heavy, Known::AsLiquid);
+    let crude = crudes::crude(crudes::leona(), lump, heavy, Known::AsLiquid);
     let (run, inputs) = run(&basis, crude, &operation(), oil);
     (basis, run, inputs)
 }
@@ -368,7 +369,7 @@ fn it_is_the_library_s_tower() {
     let slices = crude::crude(crude::CUT_K);
     let count = slices.kg_h.len();
     let records = (0..count)
-        .map(|s| leona::heat_record(slices.gravity[s], slices.boiling_k[s] - 273.15))
+        .map(|s| crudes::heat_record(slices.gravity[s], slices.boiling_k[s] - 273.15))
         .collect();
     let basis = basis(records);
     let ix = |s: usize| ComponentIx(22 + s as u32);
@@ -382,7 +383,7 @@ fn it_is_the_library_s_tower() {
     let rows = (0..count).map(|s| {
         (
             ix(s),
-            leona::attributed(slices.kg_h[s], [86.0, 14.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
+            crudes::attributed(slices.kg_h[s], [86.0, 14.0, 0.0, 0.0, 0.0, 0.0, 0.0]),
         )
     });
     let oil = StreamInventory::new(&basis.layout, rows, []).unwrap();
@@ -487,7 +488,7 @@ fn two_laws_price_the_same_crude() {
     let [cold, warm] = [303.15, 373.15];
     let priced = |kelvin| joules(&basis, &basis.priced(oil.clone(), kelvin)) as f64;
     let network = priced(warm) - priced(cold);
-    let slices = leona::slices();
+    let slices = crudes::slices(crudes::leona());
     let tower: f64 = slices
         .kg_h
         .iter()
@@ -510,7 +511,7 @@ fn the_lumps_hold_the_measured_hydrogen() {
     for number in 1..=3 {
         let ratio = plant::plant(&format!("naphtha/leona-{number}"), "carbon_to_hydrogen");
         let printed = 100.0 / (1.0 + ratio);
-        let own = leona::hydrogen_of_naphtha(number);
+        let own = crudes::hydrogen_of_naphtha(crudes::leona(), number);
         println!("also hydrogen naphtha {number} {own:.2} wt% printed {printed:.2}");
         worst = worst.max((own - printed).abs());
     }
@@ -525,7 +526,7 @@ fn it_refuses_what_it_cannot_run() {
     let card = basis.card();
     let kernel = CrudeTowerKernel::new(
         &card,
-        leona::crude(lump, heavy, Known::AsLiquid),
+        crudes::crude(crudes::leona(), lump, heavy, Known::AsLiquid),
         operation.clone(),
         &basis.weights,
         &basis.caloric,
@@ -561,7 +562,7 @@ fn it_refuses_what_it_cannot_run() {
             ..
         }
     ));
-    let slices = leona::slices();
+    let slices = crudes::slices(crudes::leona());
     let count = slices.kg_h.len();
     let part = |shares| Boils {
         component: lump(Lump::Hydrogen),

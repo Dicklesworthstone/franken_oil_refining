@@ -1,0 +1,325 @@
+blend	who	quantity	value
+sirtica-iranian-1-33	forl	density	0.857320
+sirtica-iranian-1-33	forl	yield_1	10.350499
+sirtica-iranian-1-33	forl	yield_2	13.858182
+sirtica-iranian-1-33	forl	yield_3	9.735237
+sirtica-iranian-1-33	forl	yield_4	19.837743
+sirtica-iranian-1-33	forl	yield_5	24.196035
+sirtica-iranian-1-33	forl	yield_6	22.022303
+sirtica-iranian-1-33	columns as printed	yield_1	10.345000
+sirtica-iranian-1-33	columns as printed	yield_2	13.850000
+sirtica-iranian-1-33	columns as printed	yield_3	9.729000
+sirtica-iranian-1-33	columns as printed	yield_4	19.825000
+sirtica-iranian-1-33	columns as printed	yield_5	24.179000
+sirtica-iranian-1-33	columns as printed	yield_6	22.005000
+sirtica-iranian-1-33	larger part	density	0.877600
+sirtica-iranian-1-33	larger part	yield_1	8.208208
+sirtica-iranian-1-33	larger part	yield_2	12.212212
+sirtica-iranian-1-33	larger part	yield_3	9.309309
+sirtica-iranian-1-33	larger part	yield_4	19.019019
+sirtica-iranian-1-33	larger part	yield_5	25.425425
+sirtica-iranian-1-33	larger part	yield_6	25.825826
+sirtica-iranian-1-33	equal parts	density	0.847234
+sirtica-iranian-1-33	equal parts	yield_1	11.454104
+sirtica-iranian-1-33	equal parts	yield_2	14.706106
+sirtica-iranian-1-33	equal parts	yield_3	9.954655
+sirtica-iranian-1-33	equal parts	yield_4	20.259510
+sirtica-iranian-1-33	equal parts	yield_5	23.562713
+sirtica-iranian-1-33	equal parts	yield_6	20.062913
+sirtica-iranian-1-50	forl	density	0.847234
+sirtica-iranian-1-50	forl	yield_1	11.454104
+sirtica-iranian-1-50	forl	yield_2	14.706106
+sirtica-iranian-1-50	forl	yield_3	9.954655
+sirtica-iranian-1-50	forl	yield_4	20.259510
+sirtica-iranian-1-50	forl	yield_5	23.562713
+sirtica-iranian-1-50	forl	yield_6	20.062913
+sirtica-iranian-1-50	columns as printed	yield_1	11.450000
+sirtica-iranian-1-50	columns as printed	yield_2	14.700000
+sirtica-iranian-1-50	columns as printed	yield_3	9.950000
+sirtica-iranian-1-50	columns as printed	yield_4	20.250000
+sirtica-iranian-1-50	columns as printed	yield_5	23.550000
+sirtica-iranian-1-50	columns as printed	yield_6	20.050000
+sirtica-iranian-1-50	larger part	density	0.818900
+sirtica-iranian-1-50	larger part	yield_1	14.700000
+sirtica-iranian-1-50	larger part	yield_2	17.200000
+sirtica-iranian-1-50	larger part	yield_3	10.600000
+sirtica-iranian-1-50	larger part	yield_4	21.500000
+sirtica-iranian-1-50	larger part	yield_5	21.700000
+sirtica-iranian-1-50	larger part	yield_6	14.300000
+sirtica-iranian-1-50	equal parts	density	0.847234
+sirtica-iranian-1-50	equal parts	yield_1	11.454104
+sirtica-iranian-1-50	equal parts	yield_2	14.706106
+sirtica-iranian-1-50	equal parts	yield_3	9.954655
+sirtica-iranian-1-50	equal parts	yield_4	20.259510
+sirtica-iranian-1-50	equal parts	yield_5	23.562713
+sirtica-iranian-1-50	equal parts	yield_6	20.062913
+sirtica-iranian-1-67	forl	density	0.837383
+sirtica-iranian-1-67	forl	yield_1	12.557709
+sirtica-iranian-1-67	forl	yield_2	15.554030
+sirtica-iranian-1-67	forl	yield_3	10.174072
+sirtica-iranian-1-67	forl	yield_4	20.681276
+sirtica-iranian-1-67	forl	yield_5	22.929390
+sirtica-iranian-1-67	forl	yield_6	18.103523
+sirtica-iranian-1-67	columns as printed	yield_1	12.555000
+sirtica-iranian-1-67	columns as printed	yield_2	15.550000
+sirtica-iranian-1-67	columns as printed	yield_3	10.171000
+sirtica-iranian-1-67	columns as printed	yield_4	20.675000
+sirtica-iranian-1-67	columns as printed	yield_5	22.921000
+sirtica-iranian-1-67	columns as printed	yield_6	18.095000
+sirtica-iranian-1-67	larger part	density	0.818900
+sirtica-iranian-1-67	larger part	yield_1	14.700000
+sirtica-iranian-1-67	larger part	yield_2	17.200000
+sirtica-iranian-1-67	larger part	yield_3	10.600000
+sirtica-iranian-1-67	larger part	yield_4	21.500000
+sirtica-iranian-1-67	larger part	yield_5	21.700000
+sirtica-iranian-1-67	larger part	yield_6	14.300000
+sirtica-iranian-1-67	equal parts	density	0.847234
+sirtica-iranian-1-67	equal parts	yield_1	11.454104
+sirtica-iranian-1-67	equal parts	yield_2	14.706106
+sirtica-iranian-1-67	equal parts	yield_3	9.954655
+sirtica-iranian-1-67	equal parts	yield_4	20.259510
+sirtica-iranian-1-67	equal parts	yield_5	23.562713
+sirtica-iranian-1-67	equal parts	yield_6	20.062913
+urals-arab-medium-33	forl	density	0.874036
+urals-arab-medium-33	forl	yield_1	8.803000
+urals-arab-medium-33	forl	yield_2	11.000000
+urals-arab-medium-33	forl	yield_3	8.604000
+urals-arab-medium-33	forl	yield_4	19.888000
+urals-arab-medium-33	forl	yield_5	27.697000
+urals-arab-medium-33	forl	yield_6	24.008000
+urals-arab-medium-33	columns as printed	yield_1	8.803000
+urals-arab-medium-33	columns as printed	yield_2	11.000000
+urals-arab-medium-33	columns as printed	yield_3	8.604000
+urals-arab-medium-33	columns as printed	yield_4	19.888000
+urals-arab-medium-33	columns as printed	yield_5	27.697000
+urals-arab-medium-33	columns as printed	yield_6	24.008000
+urals-arab-medium-33	larger part	density	0.874300
+urals-arab-medium-33	larger part	yield_1	9.100000
+urals-arab-medium-33	larger part	yield_2	11.000000
+urals-arab-medium-33	larger part	yield_3	9.000000
+urals-arab-medium-33	larger part	yield_4	18.700000
+urals-arab-medium-33	larger part	yield_5	27.400000
+urals-arab-medium-33	larger part	yield_6	24.800000
+urals-arab-medium-33	equal parts	density	0.873900
+urals-arab-medium-33	equal parts	yield_1	8.650000
+urals-arab-medium-33	equal parts	yield_2	11.000000
+urals-arab-medium-33	equal parts	yield_3	8.400000
+urals-arab-medium-33	equal parts	yield_4	20.500000
+urals-arab-medium-33	equal parts	yield_5	27.850000
+urals-arab-medium-33	equal parts	yield_6	23.600000
+urals-arab-medium-50	forl	density	0.873900
+urals-arab-medium-50	forl	yield_1	8.650000
+urals-arab-medium-50	forl	yield_2	11.000000
+urals-arab-medium-50	forl	yield_3	8.400000
+urals-arab-medium-50	forl	yield_4	20.500000
+urals-arab-medium-50	forl	yield_5	27.850000
+urals-arab-medium-50	forl	yield_6	23.600000
+urals-arab-medium-50	columns as printed	yield_1	8.650000
+urals-arab-medium-50	columns as printed	yield_2	11.000000
+urals-arab-medium-50	columns as printed	yield_3	8.400000
+urals-arab-medium-50	columns as printed	yield_4	20.500000
+urals-arab-medium-50	columns as printed	yield_5	27.850000
+urals-arab-medium-50	columns as printed	yield_6	23.600000
+urals-arab-medium-50	larger part	density	0.873500
+urals-arab-medium-50	larger part	yield_1	8.200000
+urals-arab-medium-50	larger part	yield_2	11.000000
+urals-arab-medium-50	larger part	yield_3	7.800000
+urals-arab-medium-50	larger part	yield_4	22.300000
+urals-arab-medium-50	larger part	yield_5	28.300000
+urals-arab-medium-50	larger part	yield_6	22.400000
+urals-arab-medium-50	equal parts	density	0.873900
+urals-arab-medium-50	equal parts	yield_1	8.650000
+urals-arab-medium-50	equal parts	yield_2	11.000000
+urals-arab-medium-50	equal parts	yield_3	8.400000
+urals-arab-medium-50	equal parts	yield_4	20.500000
+urals-arab-medium-50	equal parts	yield_5	27.850000
+urals-arab-medium-50	equal parts	yield_6	23.600000
+urals-arab-medium-67	forl	density	0.873764
+urals-arab-medium-67	forl	yield_1	8.497000
+urals-arab-medium-67	forl	yield_2	11.000000
+urals-arab-medium-67	forl	yield_3	8.196000
+urals-arab-medium-67	forl	yield_4	21.112000
+urals-arab-medium-67	forl	yield_5	28.003000
+urals-arab-medium-67	forl	yield_6	23.192000
+urals-arab-medium-67	columns as printed	yield_1	8.497000
+urals-arab-medium-67	columns as printed	yield_2	11.000000
+urals-arab-medium-67	columns as printed	yield_3	8.196000
+urals-arab-medium-67	columns as printed	yield_4	21.112000
+urals-arab-medium-67	columns as printed	yield_5	28.003000
+urals-arab-medium-67	columns as printed	yield_6	23.192000
+urals-arab-medium-67	larger part	density	0.873500
+urals-arab-medium-67	larger part	yield_1	8.200000
+urals-arab-medium-67	larger part	yield_2	11.000000
+urals-arab-medium-67	larger part	yield_3	7.800000
+urals-arab-medium-67	larger part	yield_4	22.300000
+urals-arab-medium-67	larger part	yield_5	28.300000
+urals-arab-medium-67	larger part	yield_6	22.400000
+urals-arab-medium-67	equal parts	density	0.873900
+urals-arab-medium-67	equal parts	yield_1	8.650000
+urals-arab-medium-67	equal parts	yield_2	11.000000
+urals-arab-medium-67	equal parts	yield_3	8.400000
+urals-arab-medium-67	equal parts	yield_4	20.500000
+urals-arab-medium-67	equal parts	yield_5	27.850000
+urals-arab-medium-67	equal parts	yield_6	23.600000
+urals-iranian-2-33	forl	density	0.865298
+urals-iranian-2-33	forl	yield_1	9.741000
+urals-iranian-2-33	forl	yield_2	11.268000
+urals-iranian-2-33	forl	yield_3	8.336000
+urals-iranian-2-33	forl	yield_4	20.089000
+urals-iranian-2-33	forl	yield_5	25.285000
+urals-iranian-2-33	forl	yield_6	25.281000
+urals-iranian-2-33	columns as printed	yield_1	9.741000
+urals-iranian-2-33	columns as printed	yield_2	11.268000
+urals-iranian-2-33	columns as printed	yield_3	8.336000
+urals-iranian-2-33	columns as printed	yield_4	20.089000
+urals-iranian-2-33	columns as printed	yield_5	25.285000
+urals-iranian-2-33	columns as printed	yield_6	25.281000
+urals-iranian-2-33	larger part	density	0.863000
+urals-iranian-2-33	larger part	yield_1	10.500000
+urals-iranian-2-33	larger part	yield_2	11.400000
+urals-iranian-2-33	larger part	yield_3	8.600000
+urals-iranian-2-33	larger part	yield_4	19.000000
+urals-iranian-2-33	larger part	yield_5	23.800000
+urals-iranian-2-33	larger part	yield_6	26.700000
+urals-iranian-2-33	equal parts	density	0.866486
+urals-iranian-2-33	equal parts	yield_1	9.350000
+urals-iranian-2-33	equal parts	yield_2	11.200000
+urals-iranian-2-33	equal parts	yield_3	8.200000
+urals-iranian-2-33	equal parts	yield_4	20.650000
+urals-iranian-2-33	equal parts	yield_5	26.050000
+urals-iranian-2-33	equal parts	yield_6	24.550000
+urals-iranian-2-50	forl	density	0.866486
+urals-iranian-2-50	forl	yield_1	9.350000
+urals-iranian-2-50	forl	yield_2	11.200000
+urals-iranian-2-50	forl	yield_3	8.200000
+urals-iranian-2-50	forl	yield_4	20.650000
+urals-iranian-2-50	forl	yield_5	26.050000
+urals-iranian-2-50	forl	yield_6	24.550000
+urals-iranian-2-50	columns as printed	yield_1	9.350000
+urals-iranian-2-50	columns as printed	yield_2	11.200000
+urals-iranian-2-50	columns as printed	yield_3	8.200000
+urals-iranian-2-50	columns as printed	yield_4	20.650000
+urals-iranian-2-50	columns as printed	yield_5	26.050000
+urals-iranian-2-50	columns as printed	yield_6	24.550000
+urals-iranian-2-50	larger part	density	0.870000
+urals-iranian-2-50	larger part	yield_1	8.200000
+urals-iranian-2-50	larger part	yield_2	11.000000
+urals-iranian-2-50	larger part	yield_3	7.800000
+urals-iranian-2-50	larger part	yield_4	22.300000
+urals-iranian-2-50	larger part	yield_5	28.300000
+urals-iranian-2-50	larger part	yield_6	22.400000
+urals-iranian-2-50	equal parts	density	0.866486
+urals-iranian-2-50	equal parts	yield_1	9.350000
+urals-iranian-2-50	equal parts	yield_2	11.200000
+urals-iranian-2-50	equal parts	yield_3	8.200000
+urals-iranian-2-50	equal parts	yield_4	20.650000
+urals-iranian-2-50	equal parts	yield_5	26.050000
+urals-iranian-2-50	equal parts	yield_6	24.550000
+urals-iranian-2-67	forl	density	0.867677
+urals-iranian-2-67	forl	yield_1	8.959000
+urals-iranian-2-67	forl	yield_2	11.132000
+urals-iranian-2-67	forl	yield_3	8.064000
+urals-iranian-2-67	forl	yield_4	21.211000
+urals-iranian-2-67	forl	yield_5	26.815000
+urals-iranian-2-67	forl	yield_6	23.819000
+urals-iranian-2-67	columns as printed	yield_1	8.959000
+urals-iranian-2-67	columns as printed	yield_2	11.132000
+urals-iranian-2-67	columns as printed	yield_3	8.064000
+urals-iranian-2-67	columns as printed	yield_4	21.211000
+urals-iranian-2-67	columns as printed	yield_5	26.815000
+urals-iranian-2-67	columns as printed	yield_6	23.819000
+urals-iranian-2-67	larger part	density	0.870000
+urals-iranian-2-67	larger part	yield_1	8.200000
+urals-iranian-2-67	larger part	yield_2	11.000000
+urals-iranian-2-67	larger part	yield_3	7.800000
+urals-iranian-2-67	larger part	yield_4	22.300000
+urals-iranian-2-67	larger part	yield_5	28.300000
+urals-iranian-2-67	larger part	yield_6	22.400000
+urals-iranian-2-67	equal parts	density	0.866486
+urals-iranian-2-67	equal parts	yield_1	9.350000
+urals-iranian-2-67	equal parts	yield_2	11.200000
+urals-iranian-2-67	equal parts	yield_3	8.200000
+urals-iranian-2-67	equal parts	yield_4	20.650000
+urals-iranian-2-67	equal parts	yield_5	26.050000
+urals-iranian-2-67	equal parts	yield_6	24.550000
+siberian-light-basrah-heavy-50	forl	density	0.876754
+siberian-light-basrah-heavy-50	forl	yield_1	8.641521
+siberian-light-basrah-heavy-50	forl	yield_2	9.955112
+siberian-light-basrah-heavy-50	forl	yield_3	8.843337
+siberian-light-basrah-heavy-50	forl	yield_4	20.718867
+siberian-light-basrah-heavy-50	forl	yield_5	25.973435
+siberian-light-basrah-heavy-50	forl	yield_6	25.867727
+siberian-light-basrah-heavy-50	columns as printed	yield_1	8.550000
+siberian-light-basrah-heavy-50	columns as printed	yield_2	9.850000
+siberian-light-basrah-heavy-50	columns as printed	yield_3	8.750000
+siberian-light-basrah-heavy-50	columns as printed	yield_4	20.500000
+siberian-light-basrah-heavy-50	columns as printed	yield_5	25.700000
+siberian-light-basrah-heavy-50	columns as printed	yield_6	25.600000
+siberian-light-basrah-heavy-50	larger part	density	0.847500
+siberian-light-basrah-heavy-50	larger part	yield_1	10.212336
+siberian-light-basrah-heavy-50	larger part	yield_2	11.122346
+siberian-light-basrah-heavy-50	larger part	yield_3	9.807887
+siberian-light-basrah-heavy-50	larger part	yield_4	23.356926
+siberian-light-basrah-heavy-50	larger part	yield_5	27.401416
+siberian-light-basrah-heavy-50	larger part	yield_6	18.099090
+siberian-light-basrah-heavy-50	equal parts	density	0.876754
+siberian-light-basrah-heavy-50	equal parts	yield_1	8.641521
+siberian-light-basrah-heavy-50	equal parts	yield_2	9.955112
+siberian-light-basrah-heavy-50	equal parts	yield_3	8.843337
+siberian-light-basrah-heavy-50	equal parts	yield_4	20.718867
+siberian-light-basrah-heavy-50	equal parts	yield_5	25.973435
+siberian-light-basrah-heavy-50	equal parts	yield_6	25.867727
+mixture-residue-50	forl	density	0.908976
+mixture-residue-50	forl	yield_1	4.330000
+mixture-residue-50	forl	yield_2	5.540000
+mixture-residue-50	forl	yield_3	3.980000
+mixture-residue-50	forl	yield_4	16.920000
+mixture-residue-50	forl	yield_5	35.600000
+mixture-residue-50	forl	yield_6	33.630000
+mixture-residue-50	columns as printed	yield_1	4.330000
+mixture-residue-50	columns as printed	yield_2	5.540000
+mixture-residue-50	columns as printed	yield_3	3.980000
+mixture-residue-50	columns as printed	yield_4	16.920000
+mixture-residue-50	columns as printed	yield_5	35.600000
+mixture-residue-50	columns as printed	yield_6	33.630000
+mixture-residue-50	larger part	density	0.953300
+mixture-residue-50	larger part	yield_1	0.000000
+mixture-residue-50	larger part	yield_2	0.000000
+mixture-residue-50	larger part	yield_3	0.000000
+mixture-residue-50	larger part	yield_4	12.200000
+mixture-residue-50	larger part	yield_5	43.800000
+mixture-residue-50	larger part	yield_6	44.000000
+mixture-residue-50	equal parts	density	0.893612
+mixture-residue-50	equal parts	yield_1	6.233333
+mixture-residue-50	equal parts	yield_2	7.466667
+mixture-residue-50	equal parts	yield_3	5.466667
+mixture-residue-50	equal parts	yield_4	17.833333
+mixture-residue-50	equal parts	yield_5	31.966667
+mixture-residue-50	equal parts	yield_6	31.033333
+mixture-residue-75	forl	density	0.888325
+mixture-residue-75	forl	yield_1	6.495000
+mixture-residue-75	forl	yield_2	8.310000
+mixture-residue-75	forl	yield_3	5.970000
+mixture-residue-75	forl	yield_4	19.280000
+mixture-residue-75	forl	yield_5	31.500000
+mixture-residue-75	forl	yield_6	28.445000
+mixture-residue-75	columns as printed	yield_1	6.495000
+mixture-residue-75	columns as printed	yield_2	8.310000
+mixture-residue-75	columns as printed	yield_3	5.970000
+mixture-residue-75	columns as printed	yield_4	19.280000
+mixture-residue-75	columns as printed	yield_5	31.500000
+mixture-residue-75	columns as printed	yield_6	28.445000
+mixture-residue-75	larger part	density	0.870000
+mixture-residue-75	larger part	yield_1	8.200000
+mixture-residue-75	larger part	yield_2	11.000000
+mixture-residue-75	larger part	yield_3	7.800000
+mixture-residue-75	larger part	yield_4	22.300000
+mixture-residue-75	larger part	yield_5	28.300000
+mixture-residue-75	larger part	yield_6	22.400000
+mixture-residue-75	equal parts	density	0.893612
+mixture-residue-75	equal parts	yield_1	6.233333
+mixture-residue-75	equal parts	yield_2	7.466667
+mixture-residue-75	equal parts	yield_3	5.466667
+mixture-residue-75	equal parts	yield_4	17.833333
+mixture-residue-75	equal parts	yield_5	31.966667
+mixture-residue-75	equal parts	yield_6	31.033333

@@ -239,13 +239,16 @@ impl<'a> Solver<'a> {
             Condenser::Leaves(_) => Cold::Boiling,
         };
         let (distillate, reflux) = (self.load.distillate_kg_s, self.load.reflux_kg_s);
+        let condensed = reflux + distillate - vapor;
+        // Where all the distillate leaves as vapor, rounding may put a hair more reflux into the sum than condenses.
+        let falls = (reflux / condensed).min(1.0); // numbers: exact
         Column {
             oils: self.oils,
             pascal: &self.pascal,
             feeds: vec![Feed::new(self.row, self.feed, &self.split)],
             part: parts,
-            condenser: Some((cold, reflux / (reflux + distillate - vapor))),
-            reboiler: Some(Limit::CondensedKg(reflux + distillate - vapor)),
+            condenser: Some((cold, falls)),
+            reboiler: Some(Limit::CondensedKg(condensed)),
             coolers: vec![],
             open: vec![],
         }

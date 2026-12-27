@@ -35,8 +35,8 @@ MORE = {"P": 2, "N": 0, "A": -6}  # atoms of hydrogen beyond two for each atom o
 class Refinery:
     """Both towers."""
 
-    def __init__(self, above="law"):
-        self.cuts = leona.leona(above)
+    def __init__(self, above="law", cuts=None):
+        self.cuts = cuts or leona.leona(above)
         self.crude, self.mass = leona.solved(self.cuts)
         w = self.crude
         residue = w.l[leona.tower.TRAYS] * w.molar

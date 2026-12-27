@@ -37,8 +37,8 @@ is nothing as a rule. Answer with any of these lines. Each gets one line back, e
 
 A setting is the kerosene, the diesel and the gas oil that the crude tower gives, in thousandths of the usual flows, from {least} to {most}. An
 hour takes the same crude under every setting. A new one takes up to half a minute to work out. The refinery refuses a setting when one of
-its units would leave what its model covers. As a rule less diesel raises the hydrotreater's gas over oil, and more kerosene lowers it. Much
-more diesel or gas oil than usual leaves what its reaction rates cover. Nobody buys the power left over.
+its units would leave what its model covers. As a rule that is the hydrotreater's oil over catalyst: less diesel or gas oil lowers it, much more of
+either takes it too high, and more kerosene lowers it a little. Nobody buys the power left over.
 
 A setting may end with the heat of the hydrotreater: 1100/1000/1000+3 sends the oil in 3 kelvins hotter than usual, and 1100/1000/1000-3 as many
 colder, up to {HEATED} either way. Heat takes out more sulfur. Diesel with more than {SULFUR_PPM} ppm of it runs into the heavy-oil tank and is sold as heavy

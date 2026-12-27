@@ -31,22 +31,53 @@ CUT_POINTS = [153.0, 216.4, 246.4, 308.9, 326.9]  # degC, the bead's rule
 DIVIDED = [550.0, 600.0]  # degC, where the residue is divided: the vacuum tower's cut point of 1,022 degF, and 600
 LAST, STEP = 700.0, 10.0  # degC, the end of the slices, and the distance of the curve's points above the last measured cut
 PIECES = 20_000  # of each measured naphtha
+GROUPS = ["paraffins", "naphthenes", "aromatics"]
 PRODUCTS = ["gas", "naphtha", *tower.SIDES, "residue"]
 
 
 def leona(above="law"):
-    """The cuts as printed: from and to in degC, wt%, gravity, and the totals of the three naphthas."""
-    out = {}
+    return measured("leona", above)
+
+
+def measured(crude, above="law"):
+    """The cuts as printed: from and to in degC, wt%, gravity, and the totals of the three naphthas. A cut begins where its neighbor ends: once Merey's
+    page prints 765 for 756 degF. What Leona holds below 68 degF is its gas, and Merey holds none."""
+    out = {0: {"yield": 0.0, "cut_to": 68.0}}
     with open(PLANT / "figures.tsv", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE):
-            kind, _, number = r["case"].partition("/leona-")
+            kind, _, number = r["case"].partition(f"/{crude}-")
             if kind in ("crude", "naphtha") and number:
                 out.setdefault(int(number), {})[r["quantity"]] = float(r["printed"].replace(",", "").lstrip("<"))
     c = lambda f: (f - 32) / 1.8
-    cuts = [dict(v, low=c(v["cut_from"]) if "cut_from" in v else 0.0, high=c(v["cut_to"]) if "cut_to" in v else None) for _, v in sorted(out.items())]
+    cuts = [dict(v, low=0.0, high=c(v["cut_to"]) if "cut_to" in v else None) for _, v in sorted(out.items())]
+    for before, cut in zip(cuts, cuts[1:]):
+        cut["low"] = before["high"]
     for cut in cuts[4:]:
         cut["held"] = held(cut)
-    return cuts[:-1] + divided(cuts, above)
+    return cuts[:-1] + divided(cuts, *heavy_end(crude, above))
+
+
+def mixed(parts):
+    """[(cuts, share of the weight)] in one tank: weights, volumes and what the cuts hold add up."""
+    if len(parts) == 1:
+        return parts[0][0]
+    out = []
+    for number, same in enumerate(zip(*(cuts for cuts, _ in parts), strict=True)):
+        weight = np.array([share * cut["yield"] for cut, (_, share) in zip(same, parts)])
+        whole = weight.sum()
+        high = max(cut["high"] for cut in same)
+        volume = sum(w / cut.get("specific_gravity", 0.63) for w, cut in zip(weight, same))
+        cut = {"low": same[0]["low"], "high": high, "yield": whole, "specific_gravity": whole / volume}
+        if 1 <= number <= 3:
+            for group in GROUPS:
+                cut[group] = sum(w * c[group] / sum(c[g] for g in GROUPS) for w, c in zip(weight, same)) / whole
+        if number > 3:
+            cut["held"] = sum(w * c["held"] for w, c in zip(weight, same)) / whole
+        if any("inside" in c for c in same):
+            t = np.unique(np.concatenate([c["inside"][0] for c in same]))
+            cut["inside"] = t, sum(w * np.interp(t, *c["inside"]) for w, c in zip(weight, same)) / whole
+        out.append(cut)
+    return out
 
 
 def held(cut):
@@ -58,12 +89,12 @@ def held(cut):
     return np.array([hydrogen, sulfur, nitrogen, cut.get("vanadium", 0.0) / 1e4, cut.get("carbon_residue", 0.0)])
 
 
-def heavy_end(above):
+def heavy_end(crude, above):
     """What boils above the last measured cut: the share of the residue's volume below a temperature in degC, and where the curve ends.
 
     `law`: Riazi's distribution, led through the end of the last cut. `line`: on with the slope of the last 100 K. `average`: up to 550 degC half of what
     other crudes have by weight between 490 and 550 degC, and the law from there on."""
-    points = volumes("leona", printed())
+    points = volumes(crude, printed())
     last, share = points[-1]
     law, *_ = Law.fit(points)
 
@@ -83,10 +114,9 @@ def heavy_end(above):
     return lambda t: (below(t) - share) / (1 - share), end
 
 
-def divided(cuts, above):
+def divided(cuts, over, end):
     """The residue in pieces. Volumes by the law, density by the last cut's Watson factor, contents on the line through the last two cuts."""
     before, last, whole = cuts[-3:]
-    over, end = heavy_end(above)
     middle = lambda cut: (cut["low"] + cut["high"]) / 2
     pieces, left = [], np.array([1.0, 1.0, *whole["held"]])
     for low, high in zip([whole["low"], *DIVIDED], DIVIDED):
@@ -135,7 +165,7 @@ def lumps(cuts, edges):
         elif number > 3:
             out[f"cut_{number}"] = 100 * np.diff(below(np.clip(edges, cut["low"], cut["high"])))
         else:
-            row = np.array([cut[k] for k in ("paraffins", "naphthenes", "aromatics")])
+            row = np.array([cut[k] for k in GROUPS])
             row *= cut["yield"] / row.sum()
             cells = np.array([(t >= carbon.OPEN[f]).astype(float) for f in "PNA"])
             for _ in range(5000):
@@ -216,8 +246,7 @@ def solved(cuts):
     return w, mass
 
 
-def table():
-    cuts = leona()
+def table(cuts):
     w, mass = solved(cuts)
     edges = np.append(w.edges[:-1], cuts[-1]["high"])
     parts = lumps(cuts, edges)
@@ -240,7 +269,7 @@ def table():
 
 
 def main():
-    text = table()
+    text = table(leona())
     if "--check" not in sys.argv[1:]:
         PATH.write_text(text, encoding="utf-8")
         return print(f"{PATH.name}: {text.count(chr(10)) - 1} rows")

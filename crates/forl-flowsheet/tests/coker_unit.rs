@@ -23,7 +23,7 @@ use forl_unitops::coker::{
 };
 use site::refinery::plant::{figures, plant};
 use site::refinery::{Basis, WATER};
-use site::{Towers, heavy, leona, tonnes};
+use site::{Towers, crudes, heavy, tonnes};
 use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
@@ -443,13 +443,13 @@ fn kernel(basis: &Basis, makes: Makes, carbon_residue: f64) -> Result<CokerKerne
 
 /// An hour of a residue with these elements, as Leona's last cut.
 fn residue(basis: &Basis, kilograms: f64, elements: Elements, ash_ug: i64) -> ProcessStream {
-    let amount = match leona::attributed(kilograms, elements) {
+    let amount = match crudes::attributed(kilograms, elements) {
         MaterialAmount::Attributed { bulk_umol, .. } => {
             MaterialAmount::Attributed { bulk_umol, ash_ug }
         }
         other => other,
     };
-    let rows = [(heavy(*leona::HEAVY.end()), amount)];
+    let rows = [(heavy(*crudes::HEAVY.end()), amount)];
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     basis.stream(inventory, 311.0, 1e5, CaloricPhase::Liquid)
 }
@@ -571,7 +571,7 @@ fn what_no_coker_was_measured_on_is_refused() {
     }
     // Ash, which the network lets stay with its component only.
     let refused = run(site::makes(), residue(basis, 1e5, good, 1));
-    let cut = heavy(*leona::HEAVY.end());
+    let cut = heavy(*crudes::HEAVY.end());
     assert_eq!(refused, Some(ModelError::UncharacterizedComponent(cut)));
     // Too little hydrogen for coke and gas alone.
     let dry = [97.0, 1.0, 1.5, 0.5, 0.0, 0.0, 0.0];

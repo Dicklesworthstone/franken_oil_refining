@@ -18,7 +18,7 @@ use forl_flowsheet::network::{
     StreamInventory, TotalEnthalpy, UnitCardId, UnitCardRef, UnitKernel,
 };
 use site::refinery::{Basis, ExampleError, Site};
-use site::{cooling, gas_machines, leona, own_gas, pumps};
+use site::{cooling, crudes, gas_machines, own_gas, pumps};
 use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -431,7 +431,7 @@ impl<'a> Refinery<'a> {
             id: UnitCardId::parse("card:refinery:l1:from-crude@0.1.0").unwrap(),
             digest: hour.digest,
         };
-        let through = site::heavy(*leona::HEAVY.end());
+        let through = site::heavy(*crudes::HEAVY.end());
         let reactions = reactions(works.layout(), &card, through).expect("an oil of this refinery");
         let spec = KernelSpec {
             card: EnergyCard::new(card, works.basis.caloric.reference(), 0).unwrap(),

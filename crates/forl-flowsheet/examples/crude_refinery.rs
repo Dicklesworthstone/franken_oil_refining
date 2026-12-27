@@ -32,7 +32,7 @@
 //!   lumps do not know. It runs behind the network, in `naphtha_treater/mod.rs` (RC-33.72), and the reformer gets the naphtha as it was.
 //! - **The vacuum tower** is Luján de Cuyo's (Hanson and Martin 2002) with its flash zone, its steam and its cut points: `forl_flowsheet::crude_tower` once
 //!   more, with what the crude tower leaves in each slice of its residue. Leona's assay ends below its last cut point. How the residue is divided stands in
-//!   `leona`. Oil that would leave with the gas goes to the light gas oil, and no oil cracks.
+//!   `crudes`. Oil that would leave with the gas goes to the light gas oil, and no oil cracks.
 //! - **The coker** runs like the first of the refineries that the University of Tulsa prints: 925 °F at the furnace's outlet and 20 psig in the drums. Its
 //!   yields, its coke and its gas are what the university measured, and its liquids get what is left: `forl_flowsheet::coker`.
 //! - **The cracker** stands at the middle of 35 dated runs of the one in Burgas (Stratiev and others 2023): preheat, riser, flue gas, gas and the gasoline's
@@ -60,12 +60,12 @@ pub mod condensing;
 pub mod cooling;
 #[path = "../../forl-unitops/tests/crude/mod.rs"]
 pub mod crude;
+#[path = "../tests/crudes/mod.rs"]
+pub mod crudes;
 #[path = "gas_machines/mod.rs"]
 pub mod gas_machines;
 #[path = "gas_plant/mod.rs"]
 pub mod gas_plant;
-#[path = "../tests/leona/mod.rs"]
-pub mod leona;
 #[path = "naphtha_treater/mod.rs"]
 pub mod naphtha_treater;
 #[path = "own_gas/mod.rs"]
@@ -80,6 +80,7 @@ pub mod refinery;
 #[path = "../../forl-unitops/tests/vacuum/mod.rs"]
 pub mod vacuum;
 
+use crudes::Assay;
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::coker::kernel::{CokerKernel, CokerOperation, CokerRun, Makes};
 use forl_flowsheet::cracker;
@@ -108,6 +109,7 @@ use forl_thermo_bridge::records::{
     GAS_CONSTANT, HeatRecord, cis_2_butene, graphite, isobutane, isobutene, pentene, propylene,
     trans_2_butene,
 };
+use forl_unitops::crude::CrudeError;
 use forl_unitops::crude::cuts::{self, Cuts, WATER_KG_M3};
 use forl_unitops::crude::tower::Tower;
 use refinery::{
@@ -116,6 +118,7 @@ use refinery::{
     settle,
 };
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::time::Instant;
 
 /// Amine circuits side by side. Less sulfur comes than in the other refinery.
@@ -187,13 +190,13 @@ pub fn lump(which: Lump) -> ComponentIx {
 
 /// Leona's heavy cuts stand where the other refinery has its diesel, and behind it.
 pub fn heavy(number: usize) -> ComponentIx {
-    ComponentIx(DIESEL.0 + (number - leona::HEAVY.start()) as u32)
+    ComponentIx(DIESEL.0 + (number - crudes::HEAVY.start()) as u32)
 }
 
 /// What stands behind Leona's cuts: coke, coker naphtha and coker gas oil, gasoline, cycle oils and metals of the cracker, of which only the elements are
 /// known, and then the gases of [`gases`].
 fn behind(number: u32) -> ComponentIx {
-    ComponentIx(heavy(leona::HEAVY.end() + 1).0 + number)
+    ComponentIx(heavy(crudes::HEAVY.end() + 1).0 + number)
 }
 
 /// How many of them come before the gases.
@@ -284,17 +287,23 @@ fn coke_heat() -> HeatRecord {
 /// Where the middle of the coker's naphtha boils, between the 113 and 400 °F of the University of Tulsa's cut, and that of the oil behind it, at 700 °F.
 const COKER_LIQUIDS_C: [f64; 2] = [125.0, 371.0];
 
+/// The site on Leona, the crude that it was built for.
 pub fn basis() -> Basis {
-    let cuts = leona::cuts();
-    let oils = leona::HEAVY.map(|number| {
-        let cut = cuts[number];
+    basis_of(crudes::leona().clone())
+}
+
+/// The site on any crude or mixture of [`crudes`].
+pub fn basis_of(crude: Arc<Assay>) -> Basis {
+    let name = crude.name().to_owned();
+    let oils = crudes::HEAVY.map(|number| {
+        let cut = crude.cuts()[number];
         let boils_c = (cut.from_c + cut.to_c) / 2.0;
         (
-            format!("leona-{number}"),
-            leona::heat_record(cut.gravity, boils_c),
+            format!("{name}-{number}"),
+            crudes::heat_record(cut.gravity, boils_c),
         )
     });
-    let [naphtha, gas_oil] = [0, 1].map(|i| leona::heat_record(GRAVITY[i], COKER_LIQUIDS_C[i]));
+    let [naphtha, gas_oil] = [0, 1].map(|i| crudes::heat_record(GRAVITY[i], COKER_LIQUIDS_C[i]));
     let [gasoline, cycle_oils] = cracker::heat::GRAVITY.map(cracked_oil);
     // The metals are as warm as the catalyst that they lie on.
     let catalyst = 1e3 * plant::plant("cracker/ali-rohani", "catalyst_heat_capacity");
@@ -312,7 +321,16 @@ pub fn basis() -> Basis {
         oils: oils_behind,
         gases: gases(),
     };
-    Basis::with_more("crude-refinery", b"leona-v3", oils.collect(), more)
+    let revision = format!("{name}-v3");
+    let oils = oils.collect();
+    let mut basis = Basis::with_more("crude-refinery", revision.as_bytes(), oils, more);
+    basis.crude = Some(crude);
+    basis
+}
+
+/// What the site distils.
+pub fn assay(basis: &Basis) -> &Assay {
+    basis.crude.as_ref().expect("a site with a crude")
 }
 
 /// Kilograms in a kilomole of water.
@@ -330,7 +348,7 @@ fn steam(basis: &Basis, tower: &CrudeOperation) -> ProcessStream {
 
 /// An hour of the crude.
 fn crude_oil(basis: &Basis, pascal: f64) -> ProcessStream {
-    let rows = leona::amounts(lump, heavy);
+    let rows = crudes::amounts(assay(basis), lump, heavy);
     let inventory = StreamInventory::new(&basis.layout, rows, []).unwrap();
     // The network knows no liquid butane.
     let phase = |ix: Option<ComponentIx>| match ix {
@@ -368,25 +386,25 @@ pub struct Towers<'a> {
     pub cracker: CrackerKernel<'a>,
 }
 
-/// Kilograms of each of Leona's heavy cuts in a stream.
-fn heavy_kg(basis: &Basis, stream: &StreamInventory) -> Vec<(&'static leona::Cut, f64)> {
+/// Kilograms of each of the crude's heavy cuts in a stream.
+fn heavy_kg<'a>(basis: &'a Basis, stream: &StreamInventory) -> Vec<(&'a crudes::Cut, f64)> {
     let masses = stream.cut_masses_fg(&basis.layout, &basis.weights).unwrap();
     let kilograms = |number| masses.get(&heavy(number)).copied().unwrap_or(0) as f64 / 1e18;
-    let cuts = leona::cuts().iter().enumerate();
-    let there = cuts.filter(|(number, _)| leona::HEAVY.contains(number));
+    let cuts = assay(basis).cuts().iter().enumerate();
+    let there = cuts.filter(|(number, _)| crudes::HEAVY.contains(number));
     there
         .map(|(number, cut)| (cut, kilograms(number)))
         .collect()
 }
 
-/// Carbon residue of a stream of Leona's cuts, wt%. It adds up by weight, and no stream tells it.
+/// Carbon residue of a stream of the crude's cuts, wt%. It adds up by weight, and no stream tells it.
 pub fn carbon_residue(basis: &Basis, stream: &ProcessStream) -> f64 {
     let cuts = heavy_kg(basis, &stream.inventory).into_iter();
     let there: f64 = cuts.map(|(cut, kg)| kg * cut.holds[4]).sum();
     there / 1e3 / tonnes(basis, stream)
 }
 
-/// Specific gravity of a stream of Leona's cuts. Their volumes add up, and what boils below them is left out: a few hundredths of a percent.
+/// Specific gravity of a stream of the crude's cuts. Their volumes add up, and what boils below them is left out: a few hundredths of a percent.
 pub fn gravity(basis: &Basis, stream: &StreamInventory) -> f64 {
     let cuts = heavy_kg(basis, stream);
     let volume: f64 = cuts.iter().map(|(cut, kg)| kg / cut.gravity).sum();
@@ -471,7 +489,7 @@ pub fn cracker_operation(feed_gravity: f64, run: Option<usize>) -> CrackerOperat
     }
 }
 
-/// A cracker for an oil of Leona, with an hour of its air and its steam.
+/// A cracker for an oil of the crude, with an hour of its air and its steam.
 pub fn cracker<'a>(
     basis: &'a Basis,
     oil: &StreamInventory,
@@ -506,7 +524,7 @@ pub fn cracker<'a>(
     Ok((kernel, streams))
 }
 
-/// A delayed coker for a residue of Leona, run like refinery 1 of the University of Tulsa's report.
+/// A delayed coker for a residue of the crude, run like refinery 1 of the University of Tulsa's report.
 pub fn coker<'a>(basis: &'a Basis, feed: &ProcessStream) -> Result<CokerKernel<'a>, ModelError> {
     let of = |quantity: &str| plant::plant("coker/tulsa-refinery-1", quantity);
     let operation = CokerOperation {
@@ -543,8 +561,21 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     let kernel = |card, crude, tower| {
         CrudeTowerKernel::new(&basis.card(card), crude, operation(tower), weights, caloric)
     };
-    let heavy = leona::crude(lump, heavy, Known::AsHeavy);
-    let mut tower = leona::tower();
+    let oil = assay(basis);
+    crudes::known(oil).map_err(|error| match error {
+        CrudeError::OutsideDomain {
+            variable,
+            value,
+            supported,
+        } => ModelError::OutsideRange {
+            variable,
+            value,
+            supported,
+        },
+        _ => ModelError::InvalidOperation,
+    })?;
+    let heavy = crudes::crude(oil, lump, heavy, Known::AsHeavy);
+    let mut tower = crudes::tower(oil);
     tower.sides[KEROSENE_SIDE].product_kg_h *= hour.kerosene;
     tower.sides[DIESEL_SIDE].product_kg_h *= hour.diesel;
     tower.sides[GAS_OIL_SIDE].product_kg_h *= hour.gas_oil;
@@ -555,7 +586,7 @@ pub fn towers_at(basis: &Basis, hour: Hour) -> Result<Towers<'_>, ModelError> {
     ];
     let run = first.evaluate_with_report(layout, &inlets, &[])?;
     let residue = first.residue(&run, Known::AsHeavy)?;
-    let tower = leona::vacuum_tower(residue.slices());
+    let tower = crudes::vacuum_tower(oil, residue.slices());
     let second = kernel("vacuum-tower:l1", residue, tower)?;
     let below = [
         run.output.outlets[6].clone(),
@@ -728,8 +759,14 @@ fn diesel_m3_h(slices: &Cuts, tower: &CrudeRun) -> f64 {
     each.map(|(kg, gravity)| kg / gravity).sum::<f64>() / WATER_KG_M3
 }
 
-/// How large the loops' units are for these two feeds.
-fn site(basis: &Basis, naphtha: &ProcessStream, oil: &ProcessStream, m3_h: f64) -> Site {
+/// How large the loops' units are for these two feeds. In a refinery that stands already, what was built or set stays: both beds of catalyst, the
+/// activity and the inlet of the hydrotreater's, and the amine trains. Both recycles follow their oil.
+fn site(
+    basis: &Basis,
+    [naphtha, oil]: [&ProcessStream; 2],
+    m3_h: f64,
+    stands: Option<&Site>,
+) -> Result<Site, RunError<ExampleError>> {
     let plant = |case: &str, quantity: &str| plant::plant(case, quantity);
     let bandar = |quantity: &str| plant("hydrotreater/bandar-abbas", quantity);
     let kg_h = 1e3 * tonnes(basis, oil);
@@ -738,18 +775,28 @@ fn site(basis: &Basis, naphtha: &ProcessStream, oil: &ProcessStream, m3_h: f64) 
     let lumps = oil.inventory.rows().keys().copied();
     let mut site = Site {
         naphtha: std::array::from_fn(|i| kmol(naphtha, ComponentIx(i as u32))),
-        catalyst: tonnes(basis, naphtha) / plant("reformer/pashikanti", "feed_rate"),
+        catalyst: stands.map_or(
+            tonnes(basis, naphtha) / plant("reformer/pashikanti", "feed_rate"),
+            |site| site.catalyst,
+        ),
+        cooler_k: stands.map_or(0.0, |site| site.cooler_k),
+        beside: stands.map_or(0, |site| site.beside),
         bed: BedOperation {
-            bed_m3: m3_h / bandar("lhsv"),
             oil_kg_m3: kg_h / m3_h,
-            ..bed_operation()
+            ..stands.map_or_else(
+                || BedOperation {
+                    bed_m3: m3_h / bandar("lhsv"),
+                    ..bed_operation()
+                },
+                |site| site.bed,
+            )
         },
         with_oil: lumps
             .filter(|ix| *ix < DIESEL && *ix > lump(Lump::Paraffin(4)))
             .collect(),
         sulfur_ppmw: [lowest, SULFUR_PPMW[1]],
         hydrotreater_gas: [gas, 0.0],
-        amine_trains: AMINE_TRAINS,
+        amine_trains: stands.map_or(AMINE_TRAINS, |site| site.amine_trains),
     };
     // Nobody prints what this oil takes, so the bed is asked once, with hydrogen alone.
     let gas = basis.molecules([(H2, gas)]);
@@ -757,9 +804,12 @@ fn site(basis: &Basis, naphtha: &ProcessStream, oil: &ProcessStream, m3_h: f64) 
     let gas = basis.stream(gas, joints::COOLED_K, pressure_pa, CaloricPhase::Vapor);
     let kernel = refinery::hydrotreater(basis, &site);
     let alone = kernel.evaluate_with_report(&basis.layout, &[oil.clone(), gas], &[]);
-    let taken = alone.unwrap().products.hydrogen_consumed_umol;
-    site.hydrotreater_gas[1] = taken as f64 / 1e9;
-    site
+    let alone = alone.map_err(|error| RunError::Kernel {
+        unit: id("HYDROTREATER"),
+        source: ExampleError::Model(error),
+    })?;
+    site.hydrotreater_gas[1] = alone.products.hydrogen_consumed_umol as f64 / 1e9;
+    Ok(site)
 }
 
 /// The whole refinery in one hour.
@@ -814,6 +864,23 @@ impl Whole<'_> {
         front.chain(rest).collect()
     }
 
+    /// Atoms by atomic number, nmol, and heat, J, of all that comes and of all that leaves.
+    pub fn books(&self, basis: &Basis) -> [([i128; 119], i128); 2] {
+        [self.comes(), self.leaves()].map(|streams| {
+            let mut atoms = [0; 119];
+            let mut joules = 0;
+            for (_, stream) in streams {
+                let found = stream.inventory.elements(&basis.layout).unwrap();
+                for (sum, found) in atoms.iter_mut().zip(found.atoms_nmol) {
+                    *sum += found;
+                }
+                let priced = stream.flow_enthalpy_on(basis.caloric.reference());
+                joules += i128::from(priced.unwrap());
+            }
+            (atoms, joules)
+        })
+    }
+
     /// Heat and work into every unit of the site, J.
     pub fn heat_j(&self) -> i128 {
         let rest = &self.rest;
@@ -829,22 +896,99 @@ pub fn run(basis: &Basis) -> Result<Whole<'_>, RunError<ExampleError>> {
 
 pub fn run_at(basis: &Basis, hour: Hour) -> Result<Whole<'_>, RunError<ExampleError>> {
     let ahead = ahead(basis, hour)?;
-    let site = built_for(basis, &ahead);
+    let site = built_for(basis, &ahead, None)?;
     behind_it(basis, ahead, site)
 }
 
 /// The units behind the towers in the size that the usual hour asks for.
 pub fn usual_size(basis: &Basis) -> Result<Site, RunError<ExampleError>> {
-    Ok(built_for(basis, &ahead(basis, Hour::default())?))
+    built_for(basis, &ahead(basis, Hour::default())?, None)
 }
 
-/// An hour of the refinery whose reactors and circuits stand already, whatever comes to them.
+/// An hour of the refinery whose reactors and circuits stand already, whatever comes to them. Both gas recycles and the make-up hydrogen follow the hour's
+/// oils at the plants' ratios, as controllers would hold them.
 pub fn run_in<'a>(
     basis: &'a Basis,
     hour: Hour,
     built: &Site,
 ) -> Result<Whole<'a>, RunError<ExampleError>> {
-    behind_it(basis, ahead(basis, hour)?, built.clone())
+    let ahead = ahead(basis, hour)?;
+    let site = built_for(basis, &ahead, Some(built))?;
+    behind_it(basis, ahead, site)
+}
+
+/// Aromatics in 100 of what leaves the reformer with five carbon atoms and more.
+pub fn aromatics(whole: &Whole<'_>) -> f64 {
+    let stream = whole.rest.outlet("REFORMER", 0);
+    let [mut rings, mut all] = [0.0; 2];
+    for (i, which) in LUMPS.into_iter().enumerate() {
+        let [carbon, hydrogen] = which.atoms().map(f64::from);
+        if carbon < 5.0 {
+            continue;
+        }
+        let weight = kmol(stream, ComponentIx(i as u32));
+        let weight = weight * (12.011 * carbon + 1.008 * hydrogen);
+        all += weight;
+        if matches!(which, Lump::Aromatic(_)) {
+            rings += weight;
+        }
+    }
+    100.0 * rings / all
+}
+
+/// How near the aromatics have to come to what was asked, in 100 of the liquid, and in how many runs.
+const AROMATICS_APART: f64 = 0.01;
+const RUNS: usize = 12;
+/// A colder reformer holds about 0.65 points of aromatics less for each kelvin. The search takes a little more, so that the answer soon lies between two
+/// runs, and this many kelvin where the law refuses a bed as too hot.
+const KELVIN_A_POINT: f64 = 1.7;
+const TOO_HOT_K: f64 = 2.0;
+
+/// The refinery that stands, set for another crude. Its beds and catalyst stay, the recycles follow the oil (`run_in`), and the reformer's inlets go so far
+/// down that its liquid holds as much aromatics as asked. Pashikanti, whose plant the reformer is, holds an octane number with the inlets when the feed
+/// changes (Virginia Tech 2011). FORL has no octane number, so the aromatics stand in for it. A crude with less naphtha leaves
+/// the oil longer on the catalyst, and at the old inlets the last bed would run away from its law. Where the law refuses a bed as too hot, the search goes
+/// on below. Any other refusal ends it. The setting is found in the usual hour and holds for all, because no hour changes the naphtha.
+pub fn suited(basis: &Basis, built: &Site, asked: f64) -> Result<Site, RunError<ExampleError>> {
+    let mut warm: Option<[f64; 2]> = None;
+    let mut cold: Option<[f64; 2]> = None;
+    let mut at = built.cooler_k;
+    let mut last = None;
+    for _ in 0..RUNS {
+        let site = Site {
+            cooler_k: at,
+            ..built.clone()
+        };
+        let run = run_in(basis, Hour::default(), &site);
+        match run.map(|whole| (aromatics(&whole) - asked, whole.units.site)) {
+            Ok((over, site)) if over.abs() <= AROMATICS_APART => return Ok(site),
+            Ok((over, _)) if over > 0.0 => warm = Some([at, over]),
+            Ok((over, _)) => cold = Some([at, over]),
+            Err(error) => {
+                let reformer = |source: &ExampleError| {
+                    matches!(source, ExampleError::Model(ModelError::Reformer(_)))
+                };
+                let hot = matches!(&error, RunError::Kernel { source, .. } if reformer(source));
+                if !hot || warm.is_some_and(|[_, over]| over.is_finite()) {
+                    return Err(error);
+                }
+                last = Some(error);
+                warm = Some([at, f64::NAN]);
+            }
+        }
+        at = match (warm, cold) {
+            (Some([a, x]), Some([b, y])) if x.is_finite() => a + (b - a) * x / (x - y),
+            (Some([a, _]), Some([b, _])) => (a + b) / 2.0,
+            (Some([a, x]), None) if x.is_finite() => a + KELVIN_A_POINT * x,
+            (Some([a, _]), None) => a + TOO_HOT_K,
+            (None, Some([b, y])) => b + KELVIN_A_POINT * y,
+            (None, None) => unreachable!("one of them was just set"),
+        };
+    }
+    Err(last.unwrap_or(RunError::Kernel {
+        unit: id("REFORMER"),
+        source: ExampleError::Model(ModelError::NoConvergence),
+    }))
 }
 
 /// What stands before the loops, in one hour.
@@ -882,20 +1026,27 @@ impl Ahead<'_> {
     }
 }
 
-fn built_for(basis: &Basis, ahead: &Ahead<'_>) -> Site {
-    let [naphtha, oil] = ahead.hands_on();
+fn built_for(
+    basis: &Basis,
+    ahead: &Ahead<'_>,
+    stands: Option<&Site>,
+) -> Result<Site, RunError<ExampleError>> {
     let volume = diesel_m3_h(&ahead.tower.slices, &ahead.tower);
-    site(basis, naphtha, oil, volume)
+    site(basis, ahead.hands_on(), volume, stands)
 }
 
+/// How often the splitter may move before a loop counts as not settled.
+const BESIDE: u64 = 3;
+
+/// The recycles count whole micromoles, and an answer has to repeat itself exactly. Close to it the two gas recycles can go round in a circle that no step
+/// aside leaves. Then the reformer's splitter moves by one millionth, which is finer than any valve.
 fn behind_it<'a>(
     basis: &'a Basis,
     ahead: Ahead<'a>,
-    site: Site,
+    mut site: Site,
 ) -> Result<Whole<'a>, RunError<ExampleError>> {
     let case = Case::default();
     let [naphtha, oil] = ahead.hands_on();
-    let units = Units::at(basis, site);
     let loops = BTreeMap::from([
         (port("NAPHTHA", 0), naphtha.clone()),
         (port("HYDROTREATER", 0), oil.clone()),
@@ -904,7 +1055,17 @@ fn behind_it<'a>(
             refinery::natural_gas_and_steam(basis, &case),
         ),
     ]);
-    let rest = run_on(basis, &units, loops, &case)?;
+    let last = site.beside + BESIDE;
+    let (units, rest) = loop {
+        let units = Units::at(basis, site.clone()).map_err(|error| RunError::Kernel {
+            unit: id("REFORMER"),
+            source: ExampleError::Model(error),
+        })?;
+        match run_on(basis, &units, loops.clone(), &case) {
+            Err(RunError::Nonconverged { .. }) if site.beside < last => site.beside += 1,
+            rest => break (units, rest?),
+        }
+    };
     let Ahead {
         front,
         first,

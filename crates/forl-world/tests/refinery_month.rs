@@ -244,7 +244,7 @@ fn less_diesel_makes_more_heavy_oil_and_too_little_or_too_much_is_refused() {
     let told = works.at(TOO_LITTLE).unwrap_err();
     assert_eq!(
         &*told,
-        "HYDROTREATER cannot run like this: its gas over oil (Nm3/m3) rises above 184, and its model holds from 156 to 184"
+        "HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"
     );
     let told = works.at(TOO_MUCH).unwrap_err();
     assert_eq!(
@@ -384,7 +384,7 @@ fn a_manager_is_told_why_the_refinery_or_the_jetty_refuses() {
     let [physics, jetty, bounds] = &played.refused[..] else {
         panic!("{:?}", played.refused)
     };
-    assert!(physics.contains("gas over oil"), "{physics}");
+    assert!(physics.contains("oil over catalyst"), "{physics}");
     assert!(
         jetty.contains("the jetty loads at most") && jetty.contains("diesel"),
         "{jetty}"
@@ -422,7 +422,7 @@ done
         lines[1].starts_with("{\"day\":0,\"tank_tons\":{\"crude\":76"),
         "{heard}"
     );
-    assert!(lines[2].contains("gas over oil"), "{heard}");
+    assert!(lines[2].contains("oil over catalyst"), "{heard}");
     assert!(lines[3].contains("\"tons_an_hour\":{\"lpg\":"), "{heard}");
     // Of two settings the last one counts, and two sales of a product add up. What goes beyond the jetty does not.
     assert_eq!(lines[5], lines[3]);
@@ -434,7 +434,7 @@ done
     assert!(
         lines[11].starts_with("{\"day\":1,")
             && lines[11].ends_with(
-                "\"hours_run\":24,\"set\":\"1000/950/1000\",\"diesel_sulfur_ppm\":1787,\"refused\":[]}"
+                "\"hours_run\":24,\"set\":\"1000/950/1000\",\"diesel_sulfur_ppm\":1788,\"refused\":[]}"
             ),
         "{heard}"
     );
@@ -834,14 +834,13 @@ fn a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks() {
     assert_eq!(first[3], "{\"runs\":\"1000/1000/1000\"}");
     assert!(first[4].contains("11 K hotter"), "{}", first[4]);
     assert!(first[5].contains("whole kelvins"), "{}", first[5]);
-    // The weak one did as it was told. The strong one takes up too much hydrogen for that, says so, and runs on as it did.
-    assert_ne!(first[7], second[7]);
-    assert!(
-        first[7].contains("\"set\":\"1000/1000/1000\"") && first[7].ends_with("\"refused\":[]}")
-    );
-    assert!(
-        second[7].contains("\"set\":\"1000/1000/1000-7\"") && second[7].contains("gas over oil")
-    );
+    // Both did as they were told, and the lab tells them apart.
+    let sulfur = [&first[7], &second[7]].map(|line| {
+        assert!(line.contains("\"set\":\"1000/1000/1000\""), "{line}");
+        assert!(line.ends_with("\"refused\":[]}"), "{line}");
+        behind(line, "diesel_sulfur_ppm").parse::<u32>().unwrap()
+    });
+    assert!(sulfur[0] > 2_000 && sulfur[1] < 1_500, "{sulfur:?}");
     // The weak one's diesel fills the heavy oil's tank, and the refinery stands.
     assert_eq!((strong.0.hours, weak.0.hours), (48, 41));
 }

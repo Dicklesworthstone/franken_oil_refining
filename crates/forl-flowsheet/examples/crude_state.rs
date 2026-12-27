@@ -824,11 +824,13 @@ fn told(hour: usize, error: &RunError<ExampleError>) -> String {
 }
 
 /// Density at 60 °F and the ends of the boiling range of every oil, empty where nobody says.
-fn oils(text: &mut String, parts: &Parts) {
+fn oils(text: &mut String, basis: &Basis, parts: &Parts) {
+    let crude = site::assay(basis);
     let known = |name: &str| -> [Option<f64>; 3] {
         let light = |gravity: f64| [Some(gravity * WATER_KG_M3), None, None];
-        if let Some(number) = name.strip_prefix("leona-") {
-            let cut = site::leona::cuts()[number.parse::<usize>().unwrap()];
+        let of_crude = name.strip_prefix(crude.name());
+        if let Some(number) = of_crude.and_then(|rest| rest.strip_prefix('-')) {
+            let cut = crude.cuts()[number.parse::<usize>().unwrap()];
             return [
                 Some(cut.gravity * WATER_KG_M3),
                 Some(cut.from_c + site::ZERO_K),
@@ -869,7 +871,7 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
     for (molecule, atoms) in parts.molecules.iter().zip(&parts.atoms) {
         writeln!(text, "# component\t{}\t{atoms}", molecule.name).unwrap();
     }
-    oils(&mut text, &parts);
+    oils(&mut text, &basis, &parts);
     let loops = STILL_FED.map(|which| LOOP_FEEDS[which]);
     for (name, to, _) in site::FEEDS.into_iter().chain(loops) {
         writeln!(text, "# connect\t{}\t-\t{to}", feed_name(name)).unwrap();
@@ -894,13 +896,16 @@ pub fn state(hours: &[usize]) -> Result<String, String> {
         writeln!(text, "# lifts\t{pump}\t{stream}").unwrap();
     }
     let vacuum = site::vacuum::TRAYS;
-    let trays = columns(&CRUDE_TOWER, &site::leona::tower());
+    let trays = columns(&CRUDE_TOWER, &site::crudes::tower(site::assay(&basis)));
     let trays = trays.into_iter().chain([("VACUUM/tray".into(), vacuum)]);
     for (name, trays) in trays.chain(parting::columns()) {
         writeln!(text, "# column\t{name}\t{trays}").unwrap();
     }
-    let stands = width::size(site::leona::kg_h() / 1e3, site::leona::tower().trays)
-        .map_err(|error| format!("the crude tower's size: {error}"))?;
+    let stands = width::size(
+        site::crudes::kg_h() / 1e3,
+        site::crudes::tower(site::assay(&basis)).trays,
+    )
+    .map_err(|error| format!("the crude tower's size: {error}"))?;
     for (place, quantity, metres) in [
         ("TOWER", "diameter", stands.diameter_m),
         ("TOWER", "height", stands.height_m),

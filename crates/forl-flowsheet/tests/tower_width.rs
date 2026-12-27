@@ -16,9 +16,9 @@
 mod crude;
 #[path = "../../forl-unitops/tests/crude_second/mod.rs"]
 mod crude_second;
+mod crudes;
 #[path = "../../forl-unitops/tests/flooding/mod.rs"]
 mod flooding;
-mod leona;
 #[path = "../../forl-unitops/tests/plant/mod.rs"]
 mod plant;
 #[path = "../../forl-unitops/tests/vacuum/mod.rs"]
@@ -83,7 +83,10 @@ static OURS: LazyLock<Vec<Load>> = LazyLock::new(|| {
 
 /// Those of the tower on Leona crude.
 static LEONA: LazyLock<Vec<Load>> = LazyLock::new(|| {
-    let (cuts, tower) = (leona::slices(), leona::tower());
+    let (cuts, tower) = (
+        crudes::slices(crudes::leona()),
+        crudes::tower(crudes::leona()),
+    );
     loads(&cuts, &tower, &tower.fractionate(&cuts).unwrap())
 });
 
@@ -257,7 +260,7 @@ fn the_tower_that_lends_its_load_decides_more_than_any_other_choice() {
         .map(|&load| Load { mn_m: 20.0, ..load })
         .collect();
 
-    let leona_t_h = leona::kg_h() / 1e3;
+    let leona_t_h = crudes::kg_h() / 1e3;
     let (cuts, tower, found) = crude_second::run(&crude_second::as_printed(), 1e-4).unwrap();
     let second = loads(&cuts, &tower, &found);
     let second_t_h = cuts.kg_h.iter().sum::<f64>() / 1e3;
@@ -326,7 +329,7 @@ fn the_second_calculation_gives_every_width_within_a_millimetre() {
     }
     let [nigeria, _] = by_law(&OURS, of_barrels("nigeria") / ours_t_h(), law());
     ours.insert("nigeria/law".into(), nigeria);
-    let own = size(leona::kg_h() / 1e3, leona::tower().trays).unwrap();
+    let own = size(crudes::kg_h() / 1e3, crudes::tower(crudes::leona()).trays).unwrap();
     ours.insert("forl/diameter".into(), own.diameter_m);
     ours.insert("forl/height".into(), own.height_m);
     ours.insert("forl/tray_distance".into(), own.tray_distance_m);
@@ -368,13 +371,13 @@ fn the_library_copies_the_three_towers_and_nothing_beyond_them() {
     assert!((rijeka.tray_distance_m - spacing(0.0, false) / 1e3).abs() < 1e-12);
     assert!((size(1_700.0, trays).unwrap().tray_distance_m - far).abs() < 1e-12);
 
-    let own = size(leona::kg_h() / 1e3, leona::tower().trays).unwrap();
+    let own = size(crudes::kg_h() / 1e3, crudes::tower(crudes::leona()).trays).unwrap();
     println!(
         "number forl:size width {:.2} m, height {:.1} m, trays {:.4} m apart, {:.1} t/h",
         own.diameter_m,
         own.height_m,
         own.tray_distance_m,
-        leona::kg_h() / 1e3
+        crudes::kg_h() / 1e3
     );
     let twice = size(1_200.0, 42).unwrap().diameter_m / size(600.0, 42).unwrap().diameter_m;
     assert!((twice * twice - 2.0).abs() < 1e-12, "{twice}");

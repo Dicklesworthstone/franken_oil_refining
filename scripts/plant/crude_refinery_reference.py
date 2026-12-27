@@ -61,10 +61,10 @@ def formula(lump):
 
 
 class Tower:
-    """The plant's crude tower on Leona, and what the network makes of its products."""
+    """The plant's crude tower on Leona or on other cuts, and what the network makes of its products."""
 
-    def __init__(self):
-        cuts = leona.leona()
+    def __init__(self, cuts=None):
+        cuts = cuts or leona.leona()
         self.tower, mass = leona.solved(cuts)
         w = self.tower
         self.parts = leona.lumps(cuts, np.append(w.edges[:-1], cuts[-1]["high"]))
@@ -144,15 +144,15 @@ class Naphtha:
 class Reformer:
     """The reactors with their recycle, three drums and two columns."""
 
-    def __init__(self, kilograms):
-        """`kilograms` of each lump in the fresh oil of an hour."""
+    def __init__(self, kilograms, size=None, cooler_k=0.0):
+        """`kilograms` of each lump in the fresh oil of an hour. The catalyst follows that oil, unless a `size` stands already."""
         self.net = behind.Network()
         self.order = [self.net.lumps.index(formula(k)) for k in LUMPS]
         self.fresh = np.array([kilograms.get(k, 0.0) / MOLAR[k] for k in LUMPS])  # kmol/h
         _, beds = reformer.UNITS["pashikanti"]
         at = lambda q: reformer.FIGURES["reformer/pashikanti", q]
-        self.size = sum(kilograms.values()) / (at("feed_rate") * 1000)
-        self.beds = [(catalyst * self.size, inlet, kpa) for catalyst, inlet, kpa in beds]
+        self.size = size or sum(kilograms.values()) / (at("feed_rate") * 1000)
+        self.beds = [(catalyst * self.size, inlet - cooler_k, kpa) for catalyst, inlet, kpa in beds]
         # What comes back is a fixed share of the drum's gas: the one that gives the plant's hydrogen with the plant's own recycle gas.
         hydrogen = at("hydrogen_to_oil") * self.fresh.sum()
         rows = (("h2",), ("c1",), ("c2",), ("c3", "propylene"), ("ic4", "nc4"), ("ic5", "nc5"))
@@ -223,13 +223,15 @@ def oil_heat(gravity, boils):
 class Bed:
     """The hydrotreater. The sulfur follows the pilot plant's law, and at every depth the temperature is that at which the heat of what came is kept."""
 
-    def __init__(self, tower):
+    def __init__(self, tower, stands=None):
+        """The gas follows the oil, and so does the bed, unless another `Bed` stands already."""
         plant, law = printed("hydrotreater/bandar-abbas"), printed("hydrotreater/shokri")
         rate, activity, middle = 0.7123, 0.170, 624.15  # fitted to 18 runs of a pilot plant, and to one of the refinery
         names = ("light_diesel", "diesel", "gas_oil")
         oil = {k: sum(tower.products[n].get(k, 0.0) for n in names) for k in tower.parts}
         self.m3 = sum(float(np.sum(tower.slices[n] / tower.tower.gravity)) for n in names) / WATER
-        self.volume, self.density = self.m3 / plant["lhsv"], sum(oil.values()) / self.m3
+        self.volume, self.density = stands.volume if stands else self.m3 / plant["lhsv"], sum(oil.values()) / self.m3
+        velocity = self.m3 / self.volume
         heavy = {k: kg for k, kg in oil.items() if k in tower.cuts and kg > 0}
         light = {k: kg for k, kg in oil.items() if k not in tower.cuts and kg > 0}
         self.kg = sum(heavy.values())
@@ -238,7 +240,7 @@ class Bed:
         self.ppmw = 1e6 * sulfur / self.kg
         atoms = {k: kg * elements[k][2] / 100 / 0.03206 for k, kg in heavy.items()}  # moles of sulfur in each cut
         moles = sum(atoms.values())
-        gas = plant["gas_to_oil"] * self.m3 / (8.314462618 * 273.15 / 101325)
+        gas = self.gas = plant["gas_to_oil"] * self.m3 / (8.314462618 * 273.15 / 101325)
         laws = {k: oil_heat(tower.cuts[k]["specific_gravity"], (tower.cuts[k]["low"] + tower.cuts[k]["high"]) / 2) for k in heavy}
         sour = sulfide()
         # What a cut's hydrogen and sulfur hold, by Channiwala and Parikh's heating value, over what they burn to.
@@ -263,7 +265,7 @@ class Bed:
         def down(_, state):
             left = max(state[0], 0.0)
             t = warm(1 - left)
-            speed = rate * activity * math.exp(activation * (1 / middle - 1 / t)) / plant["lhsv"]
+            speed = rate * activity * math.exp(activation * (1 / middle - 1 / t)) / velocity
             return [-speed * (self.ppmw * left) ** law["order"] / self.ppmw]
 
         found = solve_ivp(down, (0, 1), [1.0], method="LSODA", rtol=1e-10, atol=1e-13)
@@ -304,7 +306,7 @@ def table():
         rows.extend((f"{name}/stage.{i}", "temperature", "degC", t - ZERO) for i, t in enumerate(column.T, 1))
     bed = Bed(tower)
     rows += [("HYDROTREATER", "bed", "m3", bed.volume), ("HYDROTREATER", "density", "kg/m3", bed.density), ("HYDROTREATER", "sulfur_in", "ppmw", bed.ppmw),
-             ("HYDROTREATER", "sulfur_out", "ppmw", bed.ppmw * bed.left), ("HYDROTREATER", "outlet", "degC", bed.outlet - ZERO),
+             ("HYDROTREATER", "sulfur_left_per_feed", "ppmw", bed.ppmw * bed.left), ("HYDROTREATER", "outlet", "degC", bed.outlet - ZERO),
              ("HYDROTREATER", "hydrogen_taken", "kmol/h", bed.taken)]
     return "place\tname\tunit\tvalue\n" + "".join(f"{a}\t{b}\t{u}\t{v:.7f}\n" for a, b, u, v in rows)
 

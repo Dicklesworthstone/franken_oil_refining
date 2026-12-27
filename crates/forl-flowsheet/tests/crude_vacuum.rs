@@ -14,7 +14,7 @@ mod site;
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::{ComponentIx, FlowEnthalpyPort, ProcessStream};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump};
-use site::leona;
+use site::crudes;
 use site::refinery::{Basis, plant::plant, port};
 use site::vacuum::{HEAVY, LIGHT, TRAYS};
 use site::{Towers, heavy, tonnes};
@@ -22,7 +22,7 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 const SECOND: &str = include_str!("../../../tests/fixtures/plant/crude_vacuum_reference.tsv");
-/// What a piece of the residue holds, in the order of `leona::Cut::holds`.
+/// What a piece of the residue holds, in the order of `crudes::Cut::holds`. The nickel behind them only follows the vanadium.
 const HELD: [&str; 5] = [
     "hydrogen",
     "sulfur",
@@ -57,7 +57,7 @@ fn name(ix: ComponentIx) -> String {
         Some(Lump::Aromatic(n)) => format!("A{n}"),
         Some(Lump::Hydrogen) => "H2".into(),
         None => {
-            let number = leona::HEAVY.clone().find(|n| heavy(*n) == ix);
+            let number = crudes::HEAVY.clone().find(|n| heavy(*n) == ix);
             number.map_or("other".into(), |n| format!("cut_{n}"))
         }
     }
@@ -80,9 +80,9 @@ fn holds(basis: &Basis, stream: &ProcessStream) -> [f64; 5] {
     let whole = tonnes(basis, stream) * 1e3;
     let of = |z: usize, grams: f64| atoms[z] as f64 / 1e12 * grams / whole * 100.0;
     let there = kilograms(basis, stream);
-    let residue = leona::HEAVY.map(|n| {
+    let residue = crudes::HEAVY.map(|n| {
         let kg = there.get(&format!("cut_{n}")).copied().unwrap_or(0.0);
-        kg * leona::cuts()[n].holds[4] / whole
+        kg * crudes::leona().cuts()[n].holds[4] / whole
     });
     [
         of(1, 1.008),
@@ -114,10 +114,10 @@ impl Compared {
 fn the_pieces_are_leonas_residue() {
     let second = second();
     let residue = |quantity: &str| plant("crude/leona-10", quantity);
-    let pieces = &leona::cuts()[leona::DIVIDED..];
+    let pieces = &crudes::leona().cuts()[crudes::DIVIDED..];
     assert_eq!(pieces.len(), 3);
     let mut compared = Compared::default();
-    for (piece, number) in pieces.iter().zip(leona::DIVIDED..) {
+    for (piece, number) in pieces.iter().zip(crudes::DIVIDED..) {
         let case = format!("piece/cut_{number}");
         let mut number = |quantity: &str, found: f64| {
             let there = second[&(case.as_str(), quantity)];
@@ -130,7 +130,7 @@ fn the_pieces_are_leonas_residue() {
         }
     }
     // Together they are what the assay prints, by weight, by volume and by what they hold.
-    let sum = |of: &dyn Fn(&leona::Cut) -> f64| pieces.iter().map(of).sum::<f64>();
+    let sum = |of: &dyn Fn(&crudes::Cut) -> f64| pieces.iter().map(of).sum::<f64>();
     let whole = residue("yield");
     assert!((sum(&|p| p.weight) / whole - 1.0).abs() < 1e-12);
     let volume = whole / residue("specific_gravity");
@@ -145,7 +145,7 @@ fn the_pieces_are_leonas_residue() {
         assert!((held / printed - 1.0).abs() < 1e-12, "{}", HELD[what]);
     }
     // Each is heavier and holds more than the one before it, and the first more than the assay's last cut.
-    let rising = &leona::cuts()[leona::DIVIDED - 1..];
+    let rising = &crudes::leona().cuts()[crudes::DIVIDED - 1..];
     for two in rising.windows(2) {
         assert!(two[0].gravity < two[1].gravity);
         for what in [1, 2, 3, 4] {
@@ -289,7 +289,7 @@ fn what_the_products_are_worth_knowing_for() {
     // The assay prints three wider residues. They are not what their cuts add up to.
     for (start, from) in [(650, 7), (756, 8), (862, 9)] {
         let case = format!("residue/leona-{start}");
-        let cuts = &leona::cuts()[from..];
+        let cuts = &crudes::leona().cuts()[from..];
         let weight: f64 = cuts.iter().map(|cut| cut.weight).sum();
         let held = |what: usize| cuts.iter().map(|c| c.weight * c.holds[what]).sum::<f64>();
         let [sulfur, nitrogen, vanadium, carbon] = [1, 2, 3, 4].map(|what| held(what) / weight);

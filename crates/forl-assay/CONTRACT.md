@@ -188,12 +188,24 @@ itself.
 
     cargo test --locked -p forl-assay --test residue
 
+## Two crudes in one tank
+
+`crude::Crude` is a crude as a refinery takes it: cuts that boil one after another, each with weight, gravity, what it holds and, if it is a naphtha, its paraffins, naphthenes and aromatics, and a boiling curve by weight. `Crude::mixed` makes one crude of several by their shares of the weight.
+
+- Weights, volumes and everything the cuts hold add up. So the mixture is ideal: no volume is lost, and no asphaltenes fall out. `compat` screens for the second.
+- A crude with the share of one comes out to the last digit as it went in, and the order of the crudes does not matter.
+- Crudes that were cut at other temperatures, or of which other things are known, are refused (105, `Unlike`, with the number of the first such cut). So are cuts that overlap or do not add up to 100. Shares below zero or that do not add up to one are refused without a code.
+
+**No measurement supports this rule yet.** Twelve measured blends judge it in `tests/crude_blends.rs` (RC-33.84, `docs/twin.md`), for densities and yields only, and it missed them: yields by 1.8 wt% where 0.9 was allowed, densities by 0.018 g/cm³ where 0.002. The rule gives too much light naphtha and too little residue, 1.6 wt% each on average. Three of the samples seem not to hold what their label says, and the rule misses the others too.
+
+    cargo test --locked -p forl-assay --test crude --test crude_blends
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "compatibility", paths = ["src/compat.rs"] },
-  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs"] },
+  { name = "measured_assay", paths = ["src/revision.rs", "src/cut.rs", "src/d86.rs", "src/simdist.rs", "src/vacuum.rs", "src/d1160.rs", "src/heavy_end.rs", "src/residue.rs", "src/crude.rs"] },
 ]
 ```

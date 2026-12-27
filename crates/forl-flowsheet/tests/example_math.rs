@@ -66,7 +66,7 @@ fn no_example_uses_the_platforms_functions() {
     println!("number files: {}", examples.len());
     let shared = examples
         .iter()
-        .filter(|path| path.ends_with("tests/leona/mod.rs"));
+        .filter(|path| path.ends_with("tests/crudes/mod.rs"));
     assert_eq!(shared.count(), 1, "the refinery's crude is no longer read");
     for path in examples {
         let found = from_the_platform(&std::fs::read_to_string(&path).unwrap());

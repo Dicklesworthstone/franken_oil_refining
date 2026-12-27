@@ -267,6 +267,26 @@ fn a_condenser_may_leave_vapor() {
     );
 }
 
+/// Where all the distillate leaves as vapor, all that condenses is reflux. In doubles the share of these refluxes comes out a hair above one, and such a
+/// column was refused as if nothing flowed (found with RC-33.84).
+#[test]
+fn rounding_refuses_no_column() {
+    let oils = butanes();
+    for reflux in [6.2, 6.7] {
+        let (trays, load) = small(&oils, reflux);
+        let all = load.distillate_kg_s;
+        assert!(reflux / (reflux + all - all) > 1.0, "{reflux} rounds well");
+        let load = Load {
+            condenser: Condenser::Leaves(all),
+            ..load
+        };
+        let column = run(&oils, &trays, &load, Efficiency::Given(0.8)).unwrap();
+        let up: f64 = column.vapor_mol_s[0];
+        let leaves: f64 = column.distillate_mol_s.iter().sum();
+        assert!((column.reflux_mol_s + leaves - up).abs() < 1e-8 * up);
+    }
+}
+
 #[test]
 fn what_a_column_cannot_do_is_refused() {
     let oils = butanes();

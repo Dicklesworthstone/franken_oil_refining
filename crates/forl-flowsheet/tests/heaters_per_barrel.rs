@@ -231,7 +231,7 @@ struct Given {
 }
 
 static GIVEN: LazyLock<Given> = LazyLock::new(|| {
-    let kg_h = site::leona::kg_h();
+    let kg_h = site::crudes::kg_h();
     let crude = kg_h / (plant("crude/leona", "specific_gravity") * WATER) / BARREL_M3;
     let naphtha = DAY.naphtha();
     let heat = |place: &str| DAY.mean(place, "heat");

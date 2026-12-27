@@ -32,7 +32,7 @@ use forl_unitops::crude::cuts;
 use forl_unitops::fcc::{DH_C_TO_CO2_MJ_KG, DH_H_TO_H2O_MJ_KG, FccL1Card};
 use site::refinery::plant::figures;
 use site::refinery::{Basis, CO2, H2, N2, O2, SO2, WATER, kmol};
-use site::{Towers, heavy, leona, tonnes};
+use site::{Towers, crudes, heavy, tonnes};
 use std::collections::BTreeMap;
 use std::sync::{LazyLock, OnceLock};
 
@@ -916,9 +916,9 @@ fn what_no_cracker_can_do_is_refused() {
     assert_eq!(run(inlets), None);
 
     // An hour of a gas oil as one of Leona's cuts.
-    let cut = heavy(*leona::HEAVY.end());
+    let cut = heavy(*crudes::HEAVY.end());
     let oil = |elements: Elements, ash_ug: i64| {
-        let amount = match leona::attributed(1e5, elements) {
+        let amount = match crudes::attributed(1e5, elements) {
             MaterialAmount::Attributed { bulk_umol, .. } => {
                 MaterialAmount::Attributed { bulk_umol, ash_ug }
             }

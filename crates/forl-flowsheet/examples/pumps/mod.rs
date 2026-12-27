@@ -19,7 +19,7 @@
 use super::gas_machines::Pushed;
 use super::own_gas::{HOUR_S, OwnGas};
 use super::refinery::{Basis, id, joints, plant::plant, reformer_drums, regenerator_operation};
-use super::{Whole, ZERO_K, gravity, naphtha_treater, tonnes};
+use super::{Whole, ZERO_K, assay, gravity, naphtha_treater, tonnes};
 use forl_flowsheet::cracker::heat::GRAVITY as CRACKED;
 use forl_flowsheet::crude_tower::CrudeRun;
 use forl_flowsheet::network::ProcessStream;
@@ -207,7 +207,7 @@ fn asked(
     let of = |unit, index| whole.outlet(unit, index);
     let feed = whole.comes()[0].1;
     let (gasoil, diesel) = (of("GASOILS", 0), of("DIESELS", 0));
-    let whole_oil = plant("crude/leona", "specific_gravity") * WATER_KG_M3;
+    let whole_oil = assay(basis).gravity() * WATER_KG_M3;
     let liquid = whole.rest.outlet("REFSEP", 0);
     let lean = [
         whole.rest.outlet("REGENERATOR", 0),
