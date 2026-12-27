@@ -7,6 +7,7 @@ mod month;
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use month::ahead::{Ceiling, Heat, Planner, suited};
+use month::closes::{self, apart, cents, expected};
 use month::entrant::{Beside, Set, enter, student};
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
@@ -923,4 +924,93 @@ fn a_difference_comes_with_what_could_have_been_told() {
     assert_eq!(Beside::of(&[-1.0, 2.0]).unwrap().says(), "cannot tell");
     assert_eq!(Beside::of(&[-1.0, -1.1]).unwrap().says(), "less");
     assert_eq!(Beside::of(&[5.0]), None);
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// The month is closed
+// ---------------------------------------------------------------------------------------------------------------------------
+
+/// What each cause did, in cents, for a manager who does the same whatever comes. The account has to add up to the books.
+fn causes(works: &Works, planned: &Outside, came: &Outside) -> Vec<(&'static str, i128)> {
+    let book = &*WORKS;
+    let plan = play_as(book, book, planned, Manager::Usual).unwrap();
+    let month = play_as(book, works, came, Manager::Usual).unwrap();
+    let closed = apart((plan, book, planned), (month, works, came)).unwrap();
+    let account = &closed.account;
+    for (worth, played) in [
+        (account.planned, &closed.planned),
+        (account.realised, &closed.actual),
+    ] {
+        let off = cents(worth) - (played.earned() + played.wear);
+        assert!(off.abs() < 100, "{off} cents");
+    }
+    let parts: i128 = account.parts.iter().map(|part| cents(part.shapley)).sum();
+    assert!((parts - cents(account.gap().unwrap())).abs() <= 5);
+    let each = account.parts.iter();
+    each.map(|part| (part.cause, cents(part.shapley))).collect()
+}
+
+#[test]
+fn a_closed_month_names_the_cause_that_was_planted() {
+    let (book, days) = (&*WORKS, 6);
+    let mut plan = quiet(days);
+    plan.late = vec![0];
+    let only = |found: Vec<(&'static str, i128)>, cause: &str| {
+        for (name, cents) in &found {
+            assert_eq!(*cents != 0, *name == cause, "{found:?}");
+        }
+        found.iter().find(|(name, _)| *name == cause).unwrap().1
+    };
+    let same = causes(book, &plan, &plan);
+    assert!(same.iter().all(|(_, cents)| *cents == 0), "{same:?}");
+
+    // Gasoline is ten dollars dearer from the third morning on.
+    let mut dearer = plan.clone();
+    for day in &mut dearer.prices[2..] {
+        day[2] += 1000;
+    }
+    assert!(only(causes(book, &plan, &dearer), "price") > 0);
+
+    // The ship comes two days late, and crude is dearer by then. That was known.
+    let mut rising = plan.clone();
+    for (day, prices) in rising.prices.iter_mut().enumerate() {
+        prices[CRUDE] += 500 * day as i64;
+    }
+    let mut late = rising.clone();
+    late.late = vec![48];
+    assert!(only(causes(book, &rising, &late), "timing") < 0);
+
+    // The weak catalyst's diesel has too much sulfur and is sold as heavy oil.
+    let one = |days: usize| Outside {
+        late: Vec::new(),
+        ..quiet(days)
+    };
+    assert!(only(causes(&WEAK, &one(1), &one(1)), "yield") < 0);
+}
+
+/// The plan is a month that could be, at prices that drift back to the usual ones.
+#[test]
+fn a_month_is_planned_with_what_the_first_morning_shows() {
+    let outside = Outside::new(3, 9);
+    let plan = expected(&WORKS, &outside);
+    assert_eq!(plan.prices[0], outside.prices[0]);
+    assert_eq!((plan.prices.len(), plan.late.len()), (10, 2));
+    assert!(plan.late.iter().all(|&hours| hours == 24));
+    for (stock, usual) in STOCKS.iter().map(|stock| stock.dollars * 100).enumerate() {
+        let away = plan.prices.iter().map(|day| (day[stock] - usual).abs());
+        assert!(
+            away.collect::<Vec<_>>()
+                .is_sorted_by(|one, next| one >= next)
+        );
+    }
+    // Another month with the same first morning has the same plan.
+    let mut other = Outside::new(4, 9);
+    other.prices[0] = outside.prices[0];
+    assert_eq!(expected(&WORKS, &other).prices, plan.prices);
+    let line = closes::told(
+        3,
+        Manager::Usual,
+        &closes::close(&WORKS, &WORKS, &outside, Manager::Usual).unwrap(),
+    );
+    assert!(line.starts_with("{\"month\":3,\"closes\":\"usual\",\"planned_usd\":"));
 }

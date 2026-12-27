@@ -8,6 +8,9 @@
 //! only the refinery knows (`refinery_month/truth.rs`), and `refinery_month sealed check SECRET` draws a catalyst again when its secret is told.
 //! `refinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]` (or `sealed enter`) lets a program play a set of months that is fixed before it begins,
 //! and says how much more or less than a rival it earned, and how sure that is: `refinery_month/entrant.rs`.
+//! `refinery_month closes [MONTHS] [DAYS] [FIRST]` (or `sealed closes`) says for each month what the planner had expected to earn on the first morning, what it
+//! did earn, and how much of the difference prices, yields, amounts and days made: `refinery_month/closes.rs`.
+//! With `books` after the three numbers it also prints the trades and runs behind each line.
 //! `refinery_month settings A B C ...` settles one hour under each setting KEROSENE/DIESEL/GASOIL in thousandths of the usual flows, 1000/950/1000 for
 //! example, and prints what it makes or why the refinery refuses.
 //!
@@ -20,6 +23,8 @@ pub mod site;
 
 #[path = "refinery_month/ahead.rs"]
 pub mod ahead;
+#[path = "refinery_month/closes.rs"]
+pub mod closes;
 #[path = "refinery_month/entrant.rs"]
 pub mod entrant;
 #[path = "refinery_month/hours.rs"]
@@ -194,6 +199,26 @@ fn main() -> Result<(), String> {
                     setting,
                     hour.as_deref().map_err(|why| &**why),
                 ))?;
+            }
+        }
+        Some("closes") => {
+            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            works.prepare(&MENU);
+            for month in first..first + months {
+                let real = sealed.then(|| Hidden::new(month).works(&works));
+                let runs = real.as_ref().unwrap_or(&works);
+                let outside = Outside::new(month, days as usize);
+                // With the book's own catalyst there is nothing to learn.
+                let managers = [Manager::Plans, Manager::Learns];
+                for &manager in &managers[..1 + usize::from(sealed)] {
+                    let closed = closes::close(&works, runs, &outside, manager)?;
+                    say(&closes::told(month, manager, &closed))?;
+                    if args.get(4).is_some_and(|word| word == "books") {
+                        for line in closes::books(month, manager, &closed) {
+                            say(&line)?;
+                        }
+                    }
+                }
             }
         }
         Some("enter") => {

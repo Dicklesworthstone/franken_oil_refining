@@ -367,22 +367,38 @@ impl<'a> Planner<'a> {
         self.left
     }
 
+    /// The prices of so many mornings from one on, as they drift back to the usual ones.
+    fn drifts(
+        &self,
+        from: [i128; STOCKS.len()],
+        mornings: usize,
+    ) -> impl Iterator<Item = [i128; STOCKS.len()]> {
+        let (usual, left) = (usual_prices(), self.left);
+        let mut away: [i128; STOCKS.len()] =
+            std::array::from_fn(|stock| 1000 * (from[stock] - usual[stock]));
+        (0..mornings).map(move |_| {
+            let prices = std::array::from_fn(|stock| usual[stock] + away[stock] / 1000);
+            away.iter_mut().for_each(|away| *away = *away * left / 1000);
+            prices
+        })
+    }
+
+    /// The prices of the whole month as its first morning expects them, and of the morning after it.
+    pub fn foresees(&self, first: [i64; STOCKS.len()]) -> Vec<[i64; STOCKS.len()]> {
+        self.drifts(first.map(i128::from), self.days + 1)
+            .map(|day| day.map(|cents| cents as i64))
+            .collect()
+    }
+
     /// The next days as this morning expects them. A ship is taken to come a day late, and one that is overdue tomorrow.
     fn expects(&self, seen: &Morning) -> Vec<Ahead> {
-        let usual = usual_prices();
         let look = LOOK.min(self.days - seen.day);
         if let Some(days) = &self.knows {
             return days[seen.day..seen.day + look].to_vec();
         }
-        let mut away: [i128; STOCKS.len()] =
-            std::array::from_fn(|stock| 1000 * (seen.prices[stock] - usual[stock]));
-        let mut ahead: Vec<_> = (0..look)
-            .map(|_| {
-                let prices = std::array::from_fn(|stock| usual[stock] + away[stock] / 1000);
-                away.iter_mut()
-                    .for_each(|away| *away = *away * self.left / 1000);
-                Ahead { prices, ship: 0 }
-            })
+        let mut ahead: Vec<_> = self
+            .drifts(seen.prices, look)
+            .map(|prices| Ahead { prices, ship: 0 })
             .collect();
         let half = LATE_HOURS as usize / 2 / 24;
         for ship in self.came.. {

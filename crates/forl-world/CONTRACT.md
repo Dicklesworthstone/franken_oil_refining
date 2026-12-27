@@ -1951,3 +1951,19 @@ PROGRAM` plays a whole set with it, `refinery_month sealed enter` one with hidde
 - **What it does not prove.** The secret is told at the end, so a second program can play the same months, and so can the first one, which has seen them.
   Only a first try on a new secret says how good a program is. Whoever starts it chooses the secret and reads its result alone: nothing here is signed or
   counted. The program runs as the same user on the same machine, so a dishonest one could read what it should not. `lane=synthetic gate_eligible=false`.
+
+### The month is closed: plan against actual, by cause (RC-39)
+
+`refinery_month closes [MONTHS] [DAYS] [FIRST]` says for each month what the planner had expected to earn when it began, what it earned, and why the two are
+apart. `examples/refinery_month/closes.rs` does the work, and `refinery_month sealed closes` does it with a hidden catalyst.
+
+- **The plan is a month.** The same planner plays it at the refinery of the book, with the first morning's prices drifting back to the usual ones and with each
+  ship a day late. So the plan obeys every rule that the real month obeys: tanks fill up, the jetty is short, and settings are refused. It reads nothing but the
+  first morning.
+- **The account.** `forl_plan::gap` takes prices, yields, amounts and days once from the plan and once from what happened. That gives 16 contributions
+  (its fifth cause, quality, is not used here: a diesel with too much sulfur runs into the heavy oil, so it stands under the yields). The share of a cause depends on
+  what was changed before it. So each line prints the mean over all orders and the least and the most.
+- **What is outside of it.** The wear of the catalyst is no trade and stands beside the account. Masses are whole milligrams, and a month's rounding is worth
+  a few cents.
+- **What it does not show.** The causes are those of an account and not of the world: a planner that sells later because a price fell shows up under days as well as
+  under prices. Nobody's meters are in it: masses and yields are the simulator's own. `lane=synthetic gate_eligible=false`.

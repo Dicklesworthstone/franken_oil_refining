@@ -135,10 +135,11 @@ state = "gated"
 [[goal]]
 id = "NS-02"
 statement = "A planner closes the month and sees where plan and plant went apart"
-beads = ["BD-177", "BD-181", "BD-307"]
+beads = ["RC-39", "BD-177", "BD-181", "BD-307"]
 gates = ["G-M1-RECON", "G-SG-06"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile"
 
 [[goal]]
 id = "NS-03"

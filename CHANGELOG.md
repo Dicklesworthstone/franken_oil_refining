@@ -3331,6 +3331,13 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - The months, the rival and what FORL's own managers earned are fixed in the battery's name before the program plays. The secret behind the months is told at the end, so that another program can
   play the same ones. `refinery_month sealed enter` does all of it with hidden catalysts.
 
+## 70) The month is closed (RC-39)
+
+- **Why the month earned something else than planned.** `refinery_month closes` plays each month twice: as the first morning let the planner expect it, and as it came. One line says what was planned,
+  what was earned, and how much of the difference prices, yields, amounts and days made, each with its range over all orders in which these four can be counted. The wear of the catalyst stands beside them.
+- `refinery_month sealed closes` does it with a hidden catalyst. Then the diesel that was no good stands under the yields. With `books` as the last word the program also prints the trades and runs, so
+  that anybody can split the difference again.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
