@@ -51,13 +51,21 @@ export interface Game {
   /** The SHA-256 of all that the program printed in it, on a build host. */
   print: string;
 }
-/** `flips` are the days of one month on which the visitor does the other thing than the rule, as `1:diesel.12 coke.3`. `proof` names the play whose ceiling they want proved here. */
-type S = { month: number; set: string; over: number; wait: number; flips: string; proof: string };
+/** `flips` are the days of one month on which the visitor does the other thing than the rule, as `1:diesel.12 coke.3`. `proof` names the play whose ceiling they want proved here, and `check` asks for the check without FORL. */
+type S = { month: number; set: string; over: number; wait: number; flips: string; proof: string; check: boolean };
+/** What `src/second.ts` says of the planner's month and of its ceiling. */
+interface Second {
+  wrong: string[];
+  most_usd: number;
+  moves: number;
+  ms: number;
+}
 export interface D {
   mornings: Morning[];
   you: Ended;
   /** The other managers, once this browser has played them and proved the ceiling itself. */
   proof?: Checked | "proving" | "failed";
+  second?: Second | "failed";
 }
 
 const products = ["gasoline", "diesel", "heavy-oil", "kerosene", "lpg", "coker-naphtha", "coke"];
@@ -133,7 +141,7 @@ const ceiling = (others: Ended[]) => Math.max(...others.map((o) => o.most_usd!))
 const set = (state: Partial<S>) => `data-set="${html(JSON.stringify(state))}"`;
 
 const fig: Figure<S, D> = {
-  start: { month: 1, set: "1000/1000/1000", over: 0, wait: 2, flips: "", proof: "" },
+  start: { month: 1, set: "1000/1000/1000", over: 0, wait: 2, flips: "", proof: "", check: false },
   async load(s, call, _note, redo) {
     const [game, known] = [read<Game>("game"), ofMonth(s)];
     // The opening play comes with the page, so the program is only fetched when somebody wants another.
@@ -149,7 +157,12 @@ const fig: Figure<S, D> = {
         })
         .finally(redo);
     }
-    const beside = () => ({ proof: proofs.get(key) });
+    const failed = (error: unknown) => {
+      console.error("month:", error);
+      return "failed" as const;
+    };
+    const second = s.check ? await call("proof", { month: s.month }).then((reply) => (reply.ok ? (reply as unknown as Second) : failed(reply.error)), failed) : undefined;
+    const beside = () => ({ proof: proofs.get(key), second });
     if (key === played(fig.start)) return { ...game.first, ...beside() };
     const { mornings, you } = await play(call, s.month, commands);
     return { mornings, you, ...beside() };
@@ -172,7 +185,7 @@ const fig: Figure<S, D> = {
     if (you.earned_usd > planner) return `Your month earned ${money(you.earned_usd)}. That beats FORL’s planner and is <em class="g">${share}% of what anybody could earn</em>.`;
     return `Your month earned ${money(you.earned_usd)}. FORL’s planner earned <em class="g">${money(planner - you.earned_usd)} more</em>.`;
   },
-  view(s, { mornings, you, proof: state }) {
+  view(s, { mornings, you, proof: state, second }) {
     const game = read<Game>("game");
     const known = ofMonth(s);
     const checked = typeof state === "object" ? state : undefined;
@@ -221,12 +234,23 @@ const fig: Figure<S, D> = {
     const works = `<li class="k-works"><h5>Refinery<small>hours it ran each day</small></h5><div class="tank"><div class="days ran">${ran.map((hours, d) => `<i title="Day ${d + 1}: ran ${hours} of 24 hours"><u style="height:${((hours / 24) * 100).toFixed(0)}%"></u></i>`).join("")}</div></div><b>${Math.round((you.hours / (n * 24)) * 100)}%</b></li>`;
     const cell = (label: string, value: string) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
     const refused = why ? `<p class="verdict no">${icon("stop")}<span><b>Refused.</b> ${html(why)}.</span></p>` : "";
+    const ask = (name: string, state: Partial<S>) => `<button type="button" class="chip" ${set(state)}>${name}</button>`;
+    const asks = (state ? "" : ask("Prove it here", { proof: played(s) })) + (s.check ? "" : ask("Check it without FORL", { check: true }));
+    const below = asks && `<span class="asks">${asks}</span>`;
     const proof = checked
-      ? `<p class="proof wide">${icon("seal")}<span><b>Proved in this browser.</b>Nobody could have earned more than $${group(most)} with these settings, not even with every price known ahead. Playing the other managers and proving it took ${Math.round(checked.ms / 1000)} seconds here.</span></p>`
+      ? `<p class="proof wide">${icon("seal")}<span><b>Proved in this browser.</b>Nobody could have earned more than $${group(most)} with these settings, not even with every price known ahead. Playing the other managers and proving it took ${Math.round(checked.ms / 1000)} seconds here.${below}</span></p>`
       : state === "proving"
-        ? `<p class="proof wide">${icon("seal")}<span><b>Proving it here…</b>Six other managers play this month in your browser, and then the ceiling is proved. Play on meanwhile.</span></p>`
-        : `<p class="proof wide">${icon("seal")}<span><b>Nobody could have earned more than $${group(most)}.</b>That holds even for a manager who knows every price and every ship ahead.${state ? "" : ` <button type="button" class="chip" ${set({ proof: played(s) })}>Prove it here</button>`}</span></p>`;
-    return `<div class="duel four">${bar("You", you.earned_usd, "you")}${bar("Best simple rule", bestSimple(others), "rule")}${bar("FORL’s planner", by(others, "plans ahead").earned_usd, "best")}${bar("Proved ceiling", most, "roof")}</div>${refused}${stopped}<ul class="farm">${works}${["crude", ...products].map(row).join("")}</ul><p class="key"><span><i class="k-dear"></i>dearer than usual</span><span><i class="k-cheap"></i>cheaper than usual</span><span><i class="k-sold"></i>sold that morning</span>${mine(s) ? `<button type="button" class="chip" ${set({ flips: "" })}>Undo my days</button>` : ""}</p><dl class="counts four">${cell("Hours the refinery ran", `${you.hours} of ${n * 24}`)}${cell("Your luck with prices", `${signed(you.luck_usd)}<small>FORL’s planner ${signed(by(others, "plans ahead").luck_usd)}</small>`)}${cell("Atoms missing at the end", group(you.missing_nmol))}${cell("Joules missing at the end", group(you.missing_j))}</dl>${proof}`;
+        ? `<p class="proof wide">${icon("seal")}<span><b>Proving it here…</b>Six other managers play this month in your browser, and then the ceiling is proved. Play on meanwhile.${below}</span></p>`
+        : `<p class="proof wide">${icon("seal")}<span><b>Nobody could have earned more than $${group(most)}.</b>That holds even for a manager who knows every price and every ship ahead.${below}</span></p>`;
+    const time = (ms: number) => (ms < 1.5 ? "about a millisecond" : `${Math.round(ms)} milliseconds`);
+    const without = !second
+      ? ""
+      : second === "failed"
+        ? `<p class="verdict no">${icon("stop")}<span><b>The check without FORL did not run.</b> Reload the page and try again.</span></p>`
+        : second.wrong.length
+          ? `<p class="verdict no">${icon("stop")}<span><b>The check without FORL found a mistake.</b> ${html(second.wrong[0]!)}.</span></p>`
+          : `<p class="proof wide">${icon("seal")}<span><b>Checked without FORL.</b>This page has a second program that shares no code with FORL. It played the planner’s month again, all ${second.moves} moves, and every one was possible. Then it worked out for itself what nobody can pass: $${group(second.most_usd)}. That took ${time(second.ms)} here.</span></p>`;
+    return `<div class="duel four">${bar("You", you.earned_usd, "you")}${bar("Best simple rule", bestSimple(others), "rule")}${bar("FORL’s planner", by(others, "plans ahead").earned_usd, "best")}${bar("Proved ceiling", most, "roof")}</div>${refused}${stopped}<ul class="farm">${works}${["crude", ...products].map(row).join("")}</ul><p class="key"><span><i class="k-dear"></i>dearer than usual</span><span><i class="k-cheap"></i>cheaper than usual</span><span><i class="k-sold"></i>sold that morning</span>${mine(s) ? `<button type="button" class="chip" ${set({ flips: "" })}>Undo my days</button>` : ""}</p><dl class="counts four">${cell("Hours the refinery ran", `${you.hours} of ${n * 24}`)}${cell("Your luck with prices", `${signed(you.luck_usd)}<small>FORL’s planner ${signed(by(others, "plans ahead").luck_usd)}</small>`)}${cell("Atoms missing at the end", group(you.missing_nmol))}${cell("Joules missing at the end", group(you.missing_j))}</dl>${proof}${without}`;
   },
 };
 export default fig;

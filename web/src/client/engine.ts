@@ -9,6 +9,7 @@ import type { Done, Job } from "./worker";
 declare const WORKER_URL: string;
 declare const WASM: Record<string, string>;
 declare const HOURS_URL: string;
+declare const PROOFS_URL: string;
 
 /** The second worker is for the one long job, so that nothing else on the page waits for it. */
 const workers: (Worker | undefined)[] = [];
@@ -45,8 +46,16 @@ export function stopwatch() {
   return () => (runs === before ? undefined : spent - from);
 }
 
+/** The one answer that comes from no engine. The program that gives it and the lines that it reads are fetched when somebody asks. */
+async function second(month: number) {
+  const [{ answer }, lines] = await Promise.all([import("../second"), fetch(PROOFS_URL)]);
+  if (!lines.ok) throw Error(`${PROOFS_URL} answered ${lines.status}`);
+  return answer(await lines.text(), month);
+}
+
 const cache = new Map<string, Promise<Reply>>();
 export const call: Call = (op, request = {}) => {
+  if (op === "proof") return second(request.month as number);
   const stdin = JSON.stringify({ op, ...request });
   let reply = cache.get(stdin);
   if (!reply) {

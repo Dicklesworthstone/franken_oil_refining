@@ -14,7 +14,7 @@ bun run motion   # compile the 3D scenes' physics on an rch worker, into motion/
 bun run light    # retrace the plant's lamps after its geometry changes, into media/plant-light.gz (RAYS=10 for a quick draft)
 bun run twin     # refill the tables of TWIN.md from the scenes' physics
 bun run state FILE  # cut data/reformer.json, data/crude.json, data/riser.json, data/tubes.json, data/exchanger.json, data/turbine.json, or data/whole.json, data/gas.json, data/warm.json and data/power.json together, from a state that FORL wrote; on an rch worker, `cargo run --release -p forl-flowsheet --example plant_state` writes the first one's FILE, `-p forl-unitops --example crude_tower_state` the second one's, `--manifest-path web/engine/Cargo.toml --bin riser_state` the third one's, `--bin tubes_state` the fourth one's, `--bin exchanger_state` the fifth one's, `-p forl-flowsheet --example crude_state` the last one's, and `--bin turbine_state -- DAY` turns that last one into the sixth one's
-bun src/game.ts FOLDER  # put the months that the page offers into data/month.json and data/hours.tsv, from what refinery_month printed on a build host
+bun src/game.ts FOLDER  # put the months that the page offers into data/month.json, data/hours.tsv and data/proof.jsonl, from what refinery_month printed on a build host
 bun run same     # run that physics in WebKit, Firefox and Chromium, and compare the results bit by bit (about a minute)
 bun run build    # write out/, then check links, ids and text
 bun run serve    # http://localhost:8788
@@ -37,6 +37,7 @@ bun run deploy   # build and publish
 | `src/domains.ts` | The capability map: which crates, unit models and test files belong to each subject. The counts come from the source at build time. |
 | `src/figures/` | One module per figure. The build draws each from a real engine reply, and the browser redraws it with the same function. `whole.ts`, the sheet of the refinery from crude, draws `data/whole.json`. |
 | `src/client/` | The page runtime, the WASI shim and its worker, and the two 3D scenes: `plant.ts` behind the headline and `bench.ts` for the machines. `daylight.ts` lights the first one with the sky of an hour, `rain.ts` lets its rain fall, and `year.ts` runs the map of the year. `shop.ts` runs in two workers: one steps the scenes' physics, the other draws up their shapes. `fade.ts` dissolves one picture into the next, and spreads long work over frames so that nothing stands still. |
+| `src/second.ts` | Checks a month of the planner, move by move, and proves its ceiling again, without any of FORL's code. `scripts/verify/check_month.py` is the same check in Python. |
 | `src/stills.ts` | The photographs that stand in for the scenes until those are ready, one for each common shape of window. |
 | `src/cards.ts`, `src/cards.css` | The share cards, drawn from the same data. `share.ts` photographs them, and the build says when a photograph is out of date. |
 | `src/build.ts`, `src/check.ts` | Bundles, hashes and writes everything, then checks it. |
