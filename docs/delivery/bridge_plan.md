@@ -788,6 +788,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | The month for everybody (2026-12-26) | Added RC-40. Only somebody with a Rust toolchain could play the refinery's month. The same program now starts from kept hours, so the website can run it in a visitor's browser |
 | Luck beside skill (2026-12-26) | Added RC-41. The plan defines what of a result is luck (37.4a and b), and nothing computed it. The refinery's month knows its own prices' law, so there the split is exact |
 | An agent at the refinery (2026-12-26) | Added RC-49. No AI agent had ever played anything in FORL, because the game speaks over pipes and agents call tools. BD-200's server waits behind a dozen beads. A script of one file is enough for the refinery's month, and it goes when BD-200 can play one |
+| Holes in the rules (2026-12-26) | Added RC-50. The month paid for full tanks since RC-34, and it was found by chance. BD-209's search waits behind the planted cheats and the gym, and the refinery's month needs neither. A first slice looks for holes now |
 | The month's last day (2026-12-26) | Added RC-48, a first slice of BD-163. The tanks counted the usual prices when a month was over, and a planner that keeps what is cheap was paid for it as if it were not. BD-163 asks for prices that the market shows, and for a check that needs none |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 

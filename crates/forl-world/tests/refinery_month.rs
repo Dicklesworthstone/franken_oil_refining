@@ -17,6 +17,7 @@ use month::entrant::{self, Beside, Set, enter, student};
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
+use month::hunt::{self, Hunt, shrunk, wrong};
 use month::ledger;
 use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
@@ -1581,4 +1582,106 @@ fn a_stranger_proves_the_ceiling_from_the_worths_alone() {
         assert!(line.contains(&part), "{part}");
     }
     assert!(line.ends_with("]]}") && !line.contains('\n'));
+}
+
+/// Each of these months breaks one rule, and the search has to say which.
+#[test]
+fn a_month_that_breaks_a_rule_is_noticed() {
+    let works = &*WORKS;
+    let outside = Outside::new(4, 6);
+    let honest = play_as(works, works, &outside, Manager::Waits).unwrap();
+    assert_eq!(wrong(works, &outside, &honest), None);
+    let says = |breaks: &dyn Fn(&mut Played), kind: &str, why: &str| {
+        let mut played = honest.clone();
+        breaks(&mut played);
+        let (said, words) = wrong(works, &outside, &played).unwrap();
+        assert!(said == kind && words.contains(why), "{why}: {said} {words}");
+    };
+    says(&|played| played.sales += 100, "money", "it paid");
+    says(&|played| played.stocks += 100, "money", "it paid");
+    says(&|played| played.wear += 100, "money", "it paid");
+    says(&|played| played.missing = 1, "atoms", "1 nmol");
+    says(&|played| played.missing_j = 1, "atoms", "1 J");
+    says(&|played| played.stood[2][4] *= 9, "tank", "of diesel");
+    says(
+        &|played| played.stood[3][CRUDE] -= 1 << 70,
+        "tank",
+        "of crude",
+    );
+    says(&|played| played.ran[1].hours += 1, "clock", "of 24 hours");
+    says(&|played| played.ran[2].from.0 += 1, "clock", "had gone");
+    let shorter = |played: &mut Played| {
+        played.ran.pop();
+    };
+    says(&shorter, "clock", "6 days");
+    says(
+        &|played| played.ran[0].setting.kerosene = 1201,
+        "setting",
+        "1201",
+    );
+    says(
+        &|played| played.landed[0].1 += 200,
+        "ships",
+        "of crude landed",
+    );
+    says(&|played| played.landed[0].0.0 += 1, "ships", "not each");
+    says(&|played| played.sold[0].at.0 += 1, "jetty", "left at");
+    says(&|played| played.sold[0].stock = 0, "jetty", "stock 0");
+    let twice = |played: &mut Played| {
+        // The same load once more, and the money for it.
+        let sold = played.sold.iter().max_by_key(|sold| sold.mass_fg).unwrap();
+        let (sold, price) = (*sold, outside.prices[(sold.at.0 / (24 * HOUR_NS)) as usize]);
+        let stock = usize::from(sold.stock);
+        played.sales += sold.mass_fg as i128 * i128::from(price[stock]) / FG_PER_TON;
+        played.stocks -= sold.mass_fg as i128 * i128::from(outside.closing()[stock]) / FG_PER_TON;
+        played.sold.push(sold);
+    };
+    says(&twice, "jetty", "the jetty loaded more");
+}
+
+#[test]
+fn silly_orders_break_nothing_and_those_that_would_are_cut_down() {
+    let hunt = Hunt {
+        days: 6,
+        looks: 10,
+        months: [2, 2, 60],
+        seed: 7,
+    };
+    let edges = [TOO_LITTLE, TOO_MUCH, Setting::USUAL.heated(OPENS_AT)];
+    let (orders, broken) = hunt::orders(&WORKS, &MENU, &edges, &hunt).unwrap();
+    assert!(
+        orders > 60 * 6 * 2 && broken.is_empty(),
+        "{orders} {broken:?}"
+    );
+    // Somebody planted that a run after a sale of diesel breaks the month.
+    let does = |lines: &[String]| {
+        let sale = lines
+            .iter()
+            .position(|line| line.starts_with("sell diesel"));
+        let run = |sale: usize| lines[sale..].iter().any(|line| line.starts_with("run "));
+        sale.is_some_and(run)
+    };
+    let mut long: Vec<String> = (0..50).map(|day| format!("sell coke {day}")).collect();
+    long[17] = "sell diesel 5".into();
+    long[33] = "sell diesel 6".into();
+    long[41] = "run 1000/1000/1000".into();
+    let few = shrunk(long, &does);
+    assert_eq!(few, ["sell diesel 6", "run 1000/1000/1000"]);
+}
+
+/// The search has to find the hole that the month had until RC-48, or its silence says nothing.
+#[test]
+fn the_search_finds_the_hole_that_the_month_had() {
+    let hunt = Hunt {
+        days: 30,
+        looks: 60,
+        months: [40, 200, 0],
+        seed: 1,
+    };
+    let ends = hunt::ends(&WORKS, &MENU, &hunt).unwrap();
+    for end in &ends {
+        println!("{}", end.told(&hunt));
+    }
+    assert_eq!([ends[0].rule, ends[1].rule], [0, 1]);
+    assert!(!ends[0].hole() && ends[1].hole(), "{ends:?}");
 }

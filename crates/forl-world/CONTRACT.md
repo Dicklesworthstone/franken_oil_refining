@@ -1993,6 +1993,28 @@ So the last load brings the same, sold or kept, and the test `the_last_load_brin
 - **What it does not change.** The evidence of RC-34 to RC-46 and the forecast of RC-37 were played by the older rule. They stay as they are, and their sums are not those that the program
   prints today. `lane=synthetic gate_eligible=false`.
 
+### Looking for holes in the rules (RC-50)
+
+A rule that pays for the wrong thing gets it. Until RC-48 the month paid a usual price for full tanks, whatever the market paid. `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for such
+holes on purpose, in two ways, and the same seed gives the same lines:
+
+- **Somebody who knows the end.** One simple player knows the last day, and the same player beside it does not. Three numbers say what it does in its last days: how many they are, what share of each tank it leaves full,
+  and how much more of a product that is dear. A search makes of them what the month itself pays best, half of its looks anywhere and the rest downhill from the best of those. Then both play on for as long again, and what the first
+  was ahead at the end and is not ahead later was a gift. Other months than those of the search decide. It counts as a hole if the lower ends of both 95% intervals, of the pay and of the gift, lie above 10,000
+    dollars a month. Under today's rule knowing the end pays 439 ± 284 dollars a month over 2,000 months, far below that bar. Under the rule until RC-48 the same search finds the hole by itself: it
+  pays 74,447 ± 9,440, for keeping 28% of each tank full in the last 6.5 days, more where the price is below the usual one and nothing where it is 2% above.
+- **Somebody who sends anything.** Orders at the edge of what is allowed and far beyond it: as lines like any player's, as moves that go past the checks of the lines, and those of the simple player. After each month
+  the clock, the ships, every tank from morning to morning, the jetty, the atoms, the joules and the money are worked out again from what moved. Orders that break a rule are cut down to the few that still do.
+  In 2,000 months it sent 281,559 orders, and none of them broke a rule. Five of the settings at the edge do run, the others are refused.
+- **Tried on holes that nobody told it.** Another agent changed the game three times: a hole in two programs, none in the third. It sealed which was which. The search ran once on each before the seal
+  was opened, and it found both holes and accused no honest program. In one the jetty no longer held a day's first order for a product to its limit (1,333 of 2,000 months broke that rule). In the
+  other a ship that landed only in part was never billed (1,332 of 2,000). Both were found by orders sent at random and the checks of the month's record, not by the search over the month's end, which
+  priced the last days as in the honest game. Two holes are few, and an agent of the same kind as the author planted them.
+- **What it cannot see.** The first hunter moves three numbers of one simple player, so a hole that needs another kind of play stays hidden from it. The second knows only the rules that it checks, and it takes the
+  size of the tanks, the jetty's day, the price of worn catalyst and what a setting makes of its crude from the same code as the month: a wrong number there looks right to it. Neither reads
+  the code. A search that finds nothing has shown nothing, and it earns no credit (DR-07). BD-209 stays open: its other searchers, its report and its place before every publication are not here, and BET-16 is not
+  decided by this.
+
 ### An AI agent at the refinery (RC-49)
 
 `scripts/play/refinery_mcp.py` lets an agent play the month through the Model Context Protocol. It needs Python 3.11 and the built example, and nothing else:

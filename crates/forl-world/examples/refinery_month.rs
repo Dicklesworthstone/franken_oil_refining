@@ -20,6 +20,7 @@
 //! United States for YEAR (2026), and what that costs: `refinery_month/rins.rs`.
 //! `refinery_month marks [MONTHS] [DAYS] [FIRST]` empties the tanks on the mornings after each month and says how much the rule for its last day had counted that
 //! nobody paid, and how much an older rule had: `refinery_month/marks.rs`.
+//! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
 //! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
@@ -43,6 +44,8 @@ pub mod closes;
 pub mod entrant;
 #[path = "refinery_month/hours.rs"]
 pub mod hours;
+#[path = "refinery_month/hunt.rs"]
+pub mod hunt;
 #[path = "refinery_month/ledger.rs"]
 pub mod ledger;
 #[path = "refinery_month/luck.rs"]
@@ -359,6 +362,33 @@ pub fn run(
             }
             for line in marks::mean(&left) {
                 say(&line)?;
+            }
+        }
+        Some("hunt") => {
+            if sealed {
+                return Err("the search plays the refinery that everybody knows".into());
+            }
+            let hunt = hunt::Hunt {
+                looks: number(1, 300)?.max(10) as usize,
+                seed: number(2, 1)?,
+                days: length(3)? as usize,
+                months: [100, 2000, 2000],
+            };
+            // Kept hours do not know the edges, and there every one of them would only be refused.
+            works.prepare(&[&MENU[..], &hunt::EDGES].concat());
+            let runs = hunt::EDGES.iter().filter(|edge| works.at(**edge).is_ok());
+            let runs = runs.count();
+            let (orders, broken) = hunt::orders(&works, &MENU, &hunt::EDGES, &hunt)?;
+            for rule in &broken {
+                say(&rule.told())?;
+            }
+            say(&format!(
+                "{{\"hunter\":\"sends anything\",\"months\":{},\"orders\":{orders},\"edges_that_run\":{runs},\"rules_broken\":{}}}",
+                hunt.months[2],
+                broken.len()
+            ))?;
+            for end in hunt::ends(&works, &MENU, &hunt)? {
+                say(&end.told(&hunt))?;
             }
         }
         Some("proof") => {

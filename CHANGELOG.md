@@ -3426,6 +3426,20 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **The first agent in a declared set.** Claude Sonnet 5.6 had a declared set of ten months of ten days, with its words, its model and its rival written down before the first month. Beside `plans ahead` it earned 0.60 ± 2.16 million made-up dollars less a month, so this set cannot tell which of the two is better. One month decides that: the account of its agent had used up its week, nobody sat down, and a month without a player counts. In the nine months that it did play it was ahead each time, by 0.36 ± 0.16 million. That was worked out afterwards, so it is a hint and not the set's result. In all nine it had looked for a setting that is not among the managers' eight, and it ran that one for all ten days. What each agent said and ordered, and the months played again from its orders, stand in the bead's evidence.
 - This is not the project's own server. BD-200 stays open.
 
+## 79) A search for holes in the month's rules (RC-50)
+
+- **`refinery_month hunt` looks for holes on purpose.** One hunter knows when the month ends and searches for what pays then. What it is ahead at the end and not ahead later was a gift. The other sends orders at the
+  edge of what is allowed and beyond it, and after each month the money, the atoms, the tanks and the jetty are counted again.
+- It counts as a hole when knowing the end surely pays more than 10,000 dollars a month. Under today's rule knowing the end pays 439 ± 284 dollars a month over 2,000 months, far below that bar. Under
+  the rule until RC-48 the same search finds the hole by itself: it pays 74,447 ± 9,440, for keeping 28% of each tank full in the last 6.5 days, more where the price is below the usual one and nothing
+  where it is 2% above.
+- In 2,000 months it sent 281,559 orders, and none of them broke a rule. Five of the settings at the edge do run, the others are refused.
+- **Blind.** Another agent changed the game three times: a hole in two programs, none in the third. It sealed which was which. The search ran once on each before the seal was opened, and it found both
+  holes and accused no honest program. In one the jetty no longer held a day's first order for a product to its limit (1,333 of 2,000 months broke that rule). In the other a ship that landed only in
+  part was never billed (1,332 of 2,000). Both were found by orders sent at random and the checks of the month's record, not by the search over the month's end, which priced the last days as in the
+  honest game. Two holes are few, and an agent of the same kind as the author planted them.
+- A search that finds nothing has shown nothing. BD-209 stays open, and BET-16 is not decided by this.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
