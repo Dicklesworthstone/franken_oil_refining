@@ -59,7 +59,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:8c5243bf71cf8c072c2c79e3210185479e3fb202ded2ed9569f49221c73e38e5 -->
+<!-- status:begin blake3:79803c4591a6515b8e2fb362d73807f008315a05ce203b91a12d44d138c1eb2c -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -75,7 +75,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 124 | 11 | 26 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 130 | 5 | 26 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -98,21 +98,21 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-12 | Every level of physical detail designed, and each let in unit by unit on evidence | M1 | gated | 0 of 8 | 0 of 8 |
 | GOAL-13 | The same run gives the same bytes anywhere, and outsiders can check it | M0 | slice landed: the digests of three generated plants agree on two architectures, and a season's with 1 and 8 workers; no outsider can check them yet | 0 of 7 | 0 of 6 |
 | NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | gated | 0 of 2 | 0 of 2 |
-| NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | slice landed: a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile | 0 of 4 | 0 of 2 |
+| NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | slice landed: a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile | 1 of 4 | 0 of 2 |
 | NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown | 0 of 3 | 0 of 2 |
 | NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 0 of 4 | 0 of 3 |
-| NS-05 | A speculating agent earns nothing from luck | M1 | slice landed: the refinery's month says how much of each result was luck, by the law of its own prices, and names a player that had more than chance gives; no position limits and no board | 0 of 3 | 0 of 1 |
+| NS-05 | A speculating agent earns nothing from luck | M1 | slice landed: the refinery's month says how much of each result was luck, by the law of its own prices, and names a player that had more than chance gives; no position limits and no board | 1 of 3 | 0 of 1 |
 | NS-06 | A reliability engineer defers work knowing the hidden wear it risks | M4 | gated | 0 of 4 | 0 of 4; 1 without a predicate |
 | NS-07 | A turnaround manager plans scope, timing and execution as one plan | M4 | gated | 0 of 3 | 0 of 4; 1 without a predicate |
 | NS-08 | A public-data analyst gets an archive, an atlas and a ledger of scored forecasts | WK0 | gated | 0 of 5 | 0 of 5 |
-| NS-09 | A compliance manager has fuel-credit obligations in every netback, under dated rules | M1 | slice landed: the renewable fuel percentages of 2025 to 2027 are dated rules, and a made-up month at the refinery says what its gasoline owes and what that costs at the least; no netback charges it yet | 0 of 5 | 0 of 4 |
-| NS-10 | A controller closes the books from the same movements that operations recorded | M1 | slice landed: a month at the refinery is journaled from its ships, runs and sales alone, and every tank closes to what it holds; no tickets, no title and no accounting rules yet | 0 of 4 | 0 of 4 |
+| NS-09 | A compliance manager has fuel-credit obligations in every netback, under dated rules | M1 | slice landed: the renewable fuel percentages of 2025 to 2027 are dated rules, and a made-up month at the refinery says what its gasoline owes and what that costs at the least; no netback charges it yet | 1 of 5 | 0 of 4 |
+| NS-10 | A controller closes the books from the same movements that operations recorded | M1 | slice landed: a month at the refinery is journaled from its ships, runs and sales alone, and every tank closes to what it holds; no tickets, no title and no accounting rules yet | 1 of 4 | 0 of 4 |
 | NS-11 | A capital allocator weighs a renewable-diesel conversion over ten to twenty years | M2-PUBLIC | gated | 0 of 3 | 0 of 2 |
 | NS-12 | Agents run a whole synthetic refining company | M3 | gated | 0 of 2 | 0 of 1 |
 | NS-13 | A real refiner adopts agents, one step at a time | M2-PILOT | gated | 0 of 3 | 0 of 3 |
 | NS-14 | Specialty refiners get their own plants, customers and approvals | M2-PUBLIC | gated | 0 of 2 | 0 of 1 |
 | NS-15 | An agent prepares a management-of-change package, and a qualified person approves it | M2-PILOT | designed | 0 of 2 | no gate |
-| NS-16 | An outsider checks a result offline without trusting this project | M6 | slice landed: a page of plain Python replays a made-up month at the refinery and proves what nobody could have earned beyond, without any code of FORL; nothing is signed yet, and no outsider has tried it | 0 of 6 | 0 of 4 |
+| NS-16 | An outsider checks a result offline without trusting this project | M6 | slice landed: a page of plain Python replays a made-up month at the refinery and proves what nobody could have earned beyond, without any code of FORL; nothing is signed yet, and no outsider has tried it | 1 of 6 | 0 of 4 |
 | NS-17 | The owner sees how far each requested capability has come | WK0 | slice landed: one table of the plan's goals, scenarios, bets and anti-goals with their beads, gates and state; no view of single capabilities | 1 of 2 | no gate |
 | BET-01 | Cuts of 5 °C, with the naphtha resolved by molecule type, are fine enough for decisions | M1 | gated | 0 of 3 | 0 of 3 |
 | BET-02 | The simulator runs 300 refinery-years an hour on one core | M0 | slice landed: 144, on a generated plant of the size that the gate asks for | 1 of 6 | 0 of 3 |
