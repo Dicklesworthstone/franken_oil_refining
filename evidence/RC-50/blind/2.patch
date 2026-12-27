@@ -1,0 +1,90 @@
+diff --git a/crates/forl-world/examples/refinery_month/managers.rs b/crates/forl-world/examples/refinery_month/managers.rs
+index 0fa27f3..a24aeec 100644
+--- a/crates/forl-world/examples/refinery_month/managers.rs
++++ b/crates/forl-world/examples/refinery_month/managers.rs
+@@ -390,12 +390,13 @@ impl<'a> Game<'a> {
+                     * i128::from(outside.prices[day(sold.at)][usize::from(sold.stock)])
+             })
+             .sum();
+-        let ship_fg = works.mass_fg(&works.usual().crude().inventory) as i128;
++        let hour_fg = works.mass_fg(&works.usual().crude().inventory) as i128;
+         let crude: i128 = plant
+             .landed
+             .values()
+             .map(|landed| {
+-                ship_fg * i128::from(landed.1) * i128::from(outside.prices[day(landed.0)][CRUDE])
++                let bought_fg = hour_fg * i128::from(landed.1);
++                bought_fg * i128::from(outside.prices[day(landed.0)][CRUDE])
+             })
+             .sum();
+         let left = holds(&self.runner)?;
+diff --git a/crates/forl-world/examples/refinery_month/outside.rs b/crates/forl-world/examples/refinery_month/outside.rs
+index 0eb3ed6..1b29206 100644
+--- a/crates/forl-world/examples/refinery_month/outside.rs
++++ b/crates/forl-world/examples/refinery_month/outside.rs
+@@ -128,6 +128,11 @@ pub fn quoted(text: &str) -> String {
+     )
+ }
+ 
++/// The answer to a line that could not be taken.
++fn wrong(why: &str) -> String {
++    format!("{{\"error\":{}}}", quoted(why))
++}
++
+ /// What a setting makes of its crude, as one line.
+ pub fn told(works: &Works, setting: Setting, hour: Result<&Hour, &str>) -> String {
+     match hour {
+@@ -333,7 +338,7 @@ pub fn play_with(
+                 Ok(Said::Sell(stock, tons)) => {
+                     let (name, sum) = (STOCKS[stock].name, sells[stock] + tons);
+                     if u128::from(sum) * FG_PER_TON as u128 > jetty_fg(book, stock) {
+-                        player.hear(&format!("{{\"error\":{}}}", quoted(&loads(book, stock))));
++                        player.hear(&wrong(&loads(book, stock)));
+                     } else {
+                         sells[stock] = sum;
+                         player.hear(&format!("{{\"sells\":{{\"{name}\":{sum}}}}}"));
+@@ -344,7 +349,7 @@ pub fn play_with(
+                         run = Some(setting);
+                         player.hear(&format!("{{\"runs\":\"{setting}\"}}"));
+                     }
+-                    Err(why) => player.hear(&format!("{{\"error\":{}}}", quoted(&why))),
++                    Err(why) => player.hear(&wrong(&why)),
+                 },
+                 Ok(said @ (Said::Try(setting) | Said::Run(setting))) => {
+                     let hour = asked(book, setting);
+@@ -353,7 +358,7 @@ pub fn play_with(
+                         run = Some(setting);
+                     }
+                 }
+-                Err(why) => player.hear(&format!("{{\"error\":{}}}", quoted(&why))),
++                Err(why) => player.hear(&wrong(&why)),
+             }
+         }
+     };
+diff --git a/crates/forl-world/examples/refinery_month/plant.rs b/crates/forl-world/examples/refinery_month/plant.rs
+index 5e6ad95..b3254b9 100644
+--- a/crates/forl-world/examples/refinery_month/plant.rs
++++ b/crates/forl-world/examples/refinery_month/plant.rs
+@@ -606,6 +606,11 @@ pub fn askable(setting: Setting) -> Result<(), String> {
+     Ok(())
+ }
+ 
++/// The product tank that a stream of the refinery runs into, if any.
++fn tank_of(name: &str) -> Option<usize> {
++    (1..STOCKS.len()).find(|stock| STOCKS[*stock].from.contains(&name))
++}
++
+ /// The most of a product that the jetty loads in a day.
+ pub fn jetty_fg(works: &Works, stock: usize) -> u128 {
+     makes_fg(works, &works.usual(), stock) * u128::from(JETTY_HOURS)
+@@ -855,9 +860,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
+             .enumerate()
+             .map(|(index, (name, _))| ProductRoute {
+                 product: port(index),
+-                destination: match (1..STOCKS.len())
+-                    .find(|stock| STOCKS[*stock].from.contains(name))
+-                {
++                destination: match tank_of(name) {
+                     Some(stock) => ProductDestination::Tank {
+                         tank: tank(stock),
+                         segregation: class(stock),

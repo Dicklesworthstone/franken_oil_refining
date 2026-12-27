@@ -1,0 +1,49 @@
+diff --git a/crates/forl-world/examples/refinery_month/outside.rs b/crates/forl-world/examples/refinery_month/outside.rs
+index 0eb3ed6..0e0b3a1 100644
+--- a/crates/forl-world/examples/refinery_month/outside.rs
++++ b/crates/forl-world/examples/refinery_month/outside.rs
+@@ -7,7 +7,8 @@ use super::hours::{Hour, OPENS_AT, SULFUR_PPM, Setting, Works};
+ use super::managers::{Manager, Morning, Played, play};
+ use super::plant::{
+     ASKED, Action, CRUDE, CRUDE_ROOM_HOURS, FG_PER_TON, HEATED, JETTY_HOURS, LATE_HOURS, Outside,
+-    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, askable, asked, jetty_fg, loads, makes_fg, wear_cents,
++    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, askable, asked, jetty_fg, loads, makes_fg, over_jetty,
++    wear_cents,
+ };
+ use std::io::{BufRead, ErrorKind, Write};
+ 
+@@ -332,7 +333,8 @@ pub fn play_with(
+                 }
+                 Ok(Said::Sell(stock, tons)) => {
+                     let (name, sum) = (STOCKS[stock].name, sells[stock] + tons);
+-                    if u128::from(sum) * FG_PER_TON as u128 > jetty_fg(book, stock) {
++                    let before = u128::from(sells[stock]) * FG_PER_TON as u128;
++                    if over_jetty(book, stock, before) {
+                         player.hear(&format!("{{\"error\":{}}}", quoted(&loads(book, stock))));
+                     } else {
+                         sells[stock] = sum;
+diff --git a/crates/forl-world/examples/refinery_month/plant.rs b/crates/forl-world/examples/refinery_month/plant.rs
+index 5e6ad95..03e06b7 100644
+--- a/crates/forl-world/examples/refinery_month/plant.rs
++++ b/crates/forl-world/examples/refinery_month/plant.rs
+@@ -536,7 +536,7 @@ impl<'a> Control<'a> {
+             .map(|sold| sold.mass_fg)
+             .sum();
+         let asked = u128::from(tons) * FG_PER_TON as u128;
+-        if !(1..STOCKS.len()).contains(&place) || before + asked > jetty_fg(self.works, place) {
++        if !(1..STOCKS.len()).contains(&place) || over_jetty(self.works, place, before) {
+             return Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed));
+         }
+         let held = mass_fg(state, place);
+@@ -606,6 +606,11 @@ pub fn askable(setting: Setting) -> Result<(), String> {
+     Ok(())
+ }
+ 
++/// Whether so much of a product is more than the jetty loads in a day.
++pub fn over_jetty(works: &Works, stock: usize, fg: u128) -> bool {
++    fg > jetty_fg(works, stock)
++}
++
+ /// The most of a product that the jetty loads in a day.
+ pub fn jetty_fg(works: &Works, stock: usize) -> u128 {
+     makes_fg(works, &works.usual(), stock) * u128::from(JETTY_HOURS)
