@@ -50,6 +50,27 @@ fn textbook_crude_rates_and_opportunity_costs_are_exact() {
     assert_eq!(c, optimal(&p));
 }
 
+/// The second step takes z's price from 1/OLD to 1/NEW, and the difference of the two needs a denominator of 10^39, which no fraction here holds. z is worth more than
+/// the old price and less than the new one, so whoever keeps the old one takes z and loses.
+#[test]
+fn a_price_whose_move_does_not_fit_is_summed_up_again() {
+    const NEW: i128 = 10_i128.pow(19);
+    const OLD: i128 = 10_i128.pow(20) + 1;
+    let p = model(
+        vec![
+            col("x", n(1), 0, None),
+            col("y", q(OLD, NEW), 0, None),
+            col("z", q(1, 4 * NEW), 0, None),
+        ],
+        vec![(Sense::AtMost, vec![n(1), n(1), q(1, OLD)], 1)],
+    );
+    let gain = q(OLD, NEW).sub(n(1)).unwrap();
+    assert!(gain.mul(q(1, OLD)).is_err());
+    let c = optimal(&p);
+    assert_eq!(c.primal(), &[n(0), n(1), n(0)]);
+    assert_eq!(c.dual(), &[q(OLD, NEW)]);
+}
+
 #[test]
 fn a_signed_box_with_redundant_equalities_and_a_minimum_draw() {
     // x+y=3, y>=4, -3<=x<=2. Maximize 5x-y.

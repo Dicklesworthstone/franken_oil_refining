@@ -351,16 +351,20 @@ impl Works {
         u128::try_from(mass).expect("no stock weighs less than nothing")
     }
 
-    /// `hours` times a stream, to the last quantum.
+    /// `hours` times a stream, to the last quantum. It doubles for each binary digit of the hours, and adds the stream once more where the digit is a one.
     pub fn times(&self, stream: &ProcessStream, hours: u32) -> Result<ProcessStream, HourError> {
-        let copies = hours as usize;
-        let inventory = match hours {
-            0 => StreamInventory::new(&self.basis.layout, [], []),
-            _ => StreamInventory::mix(&self.basis.layout, &vec![stream.inventory.clone(); copies]),
-        };
+        let layout = &self.basis.layout;
+        let mut inventory = StreamInventory::new(layout, [], []);
+        for place in (0..u32::BITS - hours.leading_zeros()).rev() {
+            let once = ((hours >> place) & 1 == 1).then(|| stream.inventory.clone());
+            inventory = inventory.and_then(|half| {
+                let feeds: Vec<_> = [half.clone(), half].into_iter().chain(once).collect();
+                StreamInventory::mix(layout, &feeds)
+            });
+        }
         let enthalpy = TotalEnthalpy::sum(
             self.basis.caloric.reference(),
-            &vec![stream.enthalpy; copies],
+            &vec![stream.enthalpy; hours as usize],
         );
         match (inventory, enthalpy) {
             (Ok(inventory), Ok(enthalpy)) => Ok(ProcessStream {

@@ -137,7 +137,8 @@ impl Tableau {
 
     /// B⁻¹ pivots apply equally to the original identity columns. Keeping
     /// those columns lets us recover c_Bᵀ B⁻¹ without a floating inversion.
-    fn pivot(&mut self, i: usize, j: usize) -> Result<(), SolveError> {
+    /// Brings column `j` into the basis by row `i`, and gives that row as it stands then, without its zeros.
+    fn pivot(&mut self, i: usize, j: usize) -> Result<Vec<(usize, Q)>, SolveError> {
         let a = &mut self.data[i];
         let divisor = a[j];
         if divisor == Q::ZERO {
@@ -167,7 +168,7 @@ impl Tableau {
             }
         }
         self.basis[i] = j;
-        Ok(())
+        Ok(active)
     }
 
     fn price(&self, costs: &[Q], j: usize) -> Result<Q, Arithmetic> {
@@ -191,22 +192,33 @@ impl Tableau {
     }
 
     /// Returns the entering column of an improving ray, if one exists.
+    ///
+    /// The first column whose price is below what it brings enters. A step moves every price by one multiple of the row that it pivots on, and in exact
+    /// fractions that is the price that `price` finds from the whole basis. So a price is summed up only once, when somebody asks for it first, and again if
+    /// its move did not fit into a fraction.
     fn maximize(
         &mut self,
         costs: &[Q],
         columns: usize,
         meter: &mut dyn WorkMeter,
     ) -> Result<Option<usize>, SolveError> {
+        let mut prices: Vec<Option<Q>> = vec![None; columns];
         loop {
             work(meter)?;
             let mut entering = None;
-            for j in 0..columns {
-                if costs[j] > self.price(costs, j)? {
-                    entering = Some(j);
+            for (j, known) in prices.iter_mut().enumerate() {
+                let price = match *known {
+                    Some(price) => price,
+                    None => *known.insert(self.price(costs, j)?),
+                };
+                if costs[j] > price {
+                    entering = Some((j, price));
                     break;
                 }
             }
-            let Some(j) = entering else { return Ok(None) };
+            let Some((j, price)) = entering else {
+                return Ok(None);
+            };
             let mut leaving = None;
             for (i, a) in self.data.iter().enumerate() {
                 if a[j] > Q::ZERO {
@@ -219,7 +231,14 @@ impl Tableau {
             let Some((_, _, i)) = leaving else {
                 return Ok(Some(j));
             };
-            self.pivot(i, j)?;
+            let row = self.pivot(i, j)?;
+            let gain = costs[j].sub(price);
+            for (column, share) in row {
+                if let Some(known) = prices.get_mut(column) {
+                    let moved = |price: Q| price.add(gain.as_ref().ok()?.mul(share).ok()?).ok();
+                    *known = known.and_then(moved);
+                }
+            }
         }
     }
 

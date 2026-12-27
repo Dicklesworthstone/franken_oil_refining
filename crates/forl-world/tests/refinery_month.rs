@@ -129,6 +129,20 @@ fn the_whole_refinery_is_one_unit_for_as_many_hours_as_its_crude_makes() {
     );
 }
 
+/// The month multiplies an hour by doubling it. That is the hour added up as often, whatever its streams hold.
+#[test]
+fn many_hours_are_one_hour_added_up_as_often() {
+    let hour = WORKS.usual();
+    for (name, stream) in hour.comes.iter().chain(&hour.leaves) {
+        for hours in [0, 1, 2, 3, 7, 24, 60, 119] {
+            let copies = vec![stream.inventory.clone(); hours];
+            let added = StreamInventory::mix(WORKS.layout(), &copies).unwrap();
+            let times = WORKS.times(stream, hours as u32).unwrap();
+            assert_eq!(times.inventory, added, "{hours} hours of {name}");
+        }
+    }
+}
+
 /// `crude_refinery` settles its hour as its own program does, and the month's usual hour has each of its streams, to the last quantum and joule.
 #[test]
 fn the_usual_hour_is_the_example_s_own() {

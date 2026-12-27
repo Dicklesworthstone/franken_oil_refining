@@ -2,8 +2,10 @@
 //!
 //! `refinery_month [MONTHS] [DAYS] [FIRST]` plays MONTHS (3) made-up months of DAYS (30), from month FIRST (1) on, with four simple managers, one
 //! that plans ahead and one that cheats, and prints what each earned and, with a proof, what nobody could have passed (`most_usd`, `refinery_month/ahead.rs`).
-//! `refinery_month play [MONTH] [DAYS] [alone]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the words.
-//! At the end it prints what those managers earned in the same month, unless `alone` stands behind DAYS. `refinery_month help` says how to play,
+//! `refinery_month play [MONTH] [DAYS] [alone|ceiling]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the
+//! words. At the end it prints what those managers earned in the same month, unless `alone` stands behind DAYS, or `ceiling` for the proof without them.
+//! `refinery_month managers MONTH DAYS NAME...` plays the month with these managers and prints what each earned, without a ceiling, so that several programs
+//! can share the work. `refinery_month help` says how to play,
 //! and `refinery_month help enter` (or `sealed help enter`) what a program in a set has to know.
 //! `refinery_month sealed [MONTHS] [DAYS] [FIRST]` and `refinery_month sealed play [MONTH] [DAYS]` do the same with a catalyst in the hydrotreater that
 //! only the refinery knows (`refinery_month/truth.rs`), and `refinery_month sealed check SECRET` draws a catalyst again when its secret is told.
@@ -138,14 +140,14 @@ fn own(
     managers: &[Manager],
     month: u64,
     outside: &Outside,
-    ceiling: &Ceiling<'_>,
+    ceiling: Option<&Ceiling<'_>>,
     took: &mut [Duration],
 ) -> Result<Vec<String>, String> {
     let each = managers.iter().zip(took).map(|(&manager, took)| {
         let start = Instant::now();
         let played = play_as(book, works, outside, manager)?;
         *took += start.elapsed();
-        result(month, manager.name(), &played, Some(ceiling))
+        result(month, manager.name(), &played, ceiling)
     });
     each.collect()
 }
@@ -182,7 +184,7 @@ fn sealed_months(book: &Works, months: Range<u64>, days: usize) -> Result<(), St
                 &Manager::SEALED,
                 month,
                 &outside,
-                &ceiling,
+                Some(&ceiling),
                 took,
             )?);
             Ok((month, lines))
@@ -242,7 +244,7 @@ pub fn run(
             return say(&entrant::rules(sealed));
         }
         return say(&format!(
-            "refinery_month play [MONTH] [DAYS] [alone]\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
+            "refinery_month play [MONTH] [DAYS] [alone|ceiling]\nrefinery_month managers MONTH DAYS NAME...\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
              refinery_month sealed enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\n{}\n\n{}\n\n{}",
             help(),
             sealed_help(),
@@ -522,6 +524,24 @@ pub fn run(
             enter(&works, set, &args[dashes + 1..], &mut say)?;
             return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
         }
+        Some("managers") if !sealed => {
+            let (month, days) = (number(1, 1)?, length(2)?);
+            let named = |name: &String| {
+                let mut all = Manager::ALL.into_iter();
+                all.find(|manager| manager.name() == name)
+                    .ok_or_else(|| format!("nobody here is called {name}"))
+            };
+            let managers = args.get(3..).unwrap_or_default().iter().map(named);
+            let managers = managers.collect::<Result<Vec<_>, _>>()?;
+            let outside = Outside::new(month, days as usize);
+            works.prepare(&MENU);
+            let mut took = vec![Duration::ZERO; managers.len()];
+            let both = [&works, &works];
+            for line in own(both, &managers, month, &outside, None, &mut took)? {
+                say(&line)?;
+            }
+            return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+        }
         Some("play") => {
             let (month, days) = (number(1, 1)?, length(2)?);
             let outside = Outside::new(month, days as usize);
@@ -553,6 +573,9 @@ pub fn run(
             let menu = suited(&works, runs, &MENU);
             let ceiling = Ceiling::new(runs, &menu, &outside)?;
             say(&result(month, "you", &played, Some(&ceiling))?)?;
+            if args.get(3).is_some_and(|word| word == "ceiling") {
+                return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+            }
             let managers = if sealed {
                 Manager::SEALED
             } else {
@@ -564,7 +587,7 @@ pub fn run(
                 &managers,
                 month,
                 &outside,
-                &ceiling,
+                Some(&ceiling),
                 &mut took,
             )? {
                 say(&line)?;
@@ -597,7 +620,7 @@ pub fn run(
                     &Manager::ALL,
                     month,
                     &outside,
-                    &ceiling,
+                    Some(&ceiling),
                     &mut took,
                 )? {
                     say(&line)?;

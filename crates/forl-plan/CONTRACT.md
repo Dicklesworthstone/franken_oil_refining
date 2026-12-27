@@ -31,7 +31,10 @@ optimization gate, and no production schema is frozen.
 - `horizon::{Horizon, Window, Yields}`: some consecutive days of a small plant,
   as one problem. `Window::{moves, closing, values}` read an answer back.
   `Window::column` names the column of an activity on a day, or nothing if the
-  window has none.
+  window has none. `forl_opt::horizon::Among` needs it to choose from a list
+  that is too long for one table. It adds nothing to what a plan proves. What
+  such a list was worth, and what that does not show, stands in forl-world's
+  contract.
 - `gap::{Season, Prices, account}`: what a season earned at a frozen price table, and
   the difference to a plan by cause: price, yield, volume, timing and quality.
 - `terminal::{Policy, TerminalBridge, RawTerminalBridge, LandingTerminalBridge}`:

@@ -3478,6 +3478,18 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - `forl_opt::horizon::Among` plans with more columns than fit in the table: it brings in a setting only where the prices of its plan say that it pays, and `check` accepts the proof for the whole list. Among settings that lie closer together than the plan's thousandth, the planner runs the one that is worth most by its real yields.
 - The rival in declared sets keeps its menu of eight, and no rule of the month changes.
 
+## 84) The month answers sooner (RC-40)
+
+- **A play of the refinery's month takes 0.17 s where it took 0.81 s, and a month with its six managers and its proof 11 s where it took 57 s** (one thread of a
+  busy Threadripper, the month as the average of twelve; every line is the same as before).
+- Most of a play had been its start. The table with the published figures was read again for each of two hundred figures of a crude, and is read once now. The law by which the refinery's own
+  crude boils was fitted anew each time. Now its three numbers are kept, and a test fits them again and holds every bit.
+- Then came the material of many hours. It was added up from as many copies of one hour, and now one hour is doubled and doubled again.
+- Most of a proof had been the solver's search for the next column to enter: it added up each price from the whole basis at every step. It keeps them now. In exact fractions that is the
+  same price, so it takes the same steps.
+- `refinery_month play MONTH DAYS ceiling` proves the ceiling without the other managers, and `refinery_month managers MONTH DAYS NAME...` plays them alone. The website asks for these
+  parts side by side.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

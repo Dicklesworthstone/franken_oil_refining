@@ -45,6 +45,11 @@ not a production backend, and no optimization gate is qualified here.
   `check` from importing any solver or search module.
 - All arithmetic is exact. A tolerated balance error never yields a feasible
   lower witness, and rounding to money happens once, after summing.
+- `Reference` lets the first column enter whose price is below what it brings
+  (Bland's rule). It keeps the prices from step to step and moves them by the row
+  of the pivot. In exact fractions these are the prices that the whole basis adds
+  up to, so it takes the same steps as if it summed each one again. It does that
+  only for a price that is asked for the first time, or whose move did not fit.
 - An optimum is reported only when the recomputed gap is exactly zero, or when
   complete branch coverage proves it for the declared batch sizes.
 - A search stopped by its node cap returns a checked plan with an open bound. A
@@ -56,7 +61,10 @@ not a production backend, and no optimization gate is qualified here.
 - `Among` returns a certificate for the whole window, never for the columns that
   it happened to use. A window that is infeasible with a few columns is solved
   with all of them before it is called infeasible. All its tables share one
-  budget of pivots.
+  budget of pivots. In the refinery's month a list of 172 settings was worth
+  1.19 million made-up dollars a month more than a menu of eight, and all of it
+  came from one setting that the menu lacked. That does not show that choosing
+  often pays. forl-world's contract tells the rest.
 - A seed is checked and repriced against the current problem. An invalid seed is
   an error; it is never ignored, and it never proves a bound.
 - A purchase is `Profitable` or `NotProfitable` only when every value inside the

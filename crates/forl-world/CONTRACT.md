@@ -1870,7 +1870,9 @@ other settings as a text (`examples/refinery_month/kept.rs`), and `refinery_mont
 stands before it, and one in which any character is another is refused. It is no proof of who settled the hours: whoever changes a number can make the digests
 for it. A month from kept hours is the same month to the last digit, it knows no setting that the text lacks, and it cannot be sealed, because a hidden
 catalyst needs hours of its own. With `alone` behind DAYS a play ends with the player's own line, without the other managers and without `most_usd`, so an answer
-comes at once.
+comes at once. With `ceiling` there that line has its proved `most_usd` and the others are still left out. `refinery_month managers MONTH DAYS NAME...` plays
+the month with those managers alone, in the same words but without `most_usd`. So several programs can share one proof, as the website's month does with three
+workers. The ceiling counts the menu and what the player ran, and these managers run nothing but the menu, so it is over them as well.
 
 `scripts/e2e/rc_34_play.sh OUT` lets a Python program that is no part of FORL play three months over real pipes: once by itself, once with the same
 commands again, and once so that it hangs up halfway.

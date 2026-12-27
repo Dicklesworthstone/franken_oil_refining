@@ -202,6 +202,17 @@ fn five_days_solve() {
     }
 }
 
+/// The solver keeps the prices of its columns from one step to the next. The numbers are from the solver that summed each price from the whole basis.
+#[test]
+fn kept_prices_lead_through_the_same_steps() {
+    let steps = (2..11).map(|days| {
+        let horizon = exactly(season(days as u64, days, 0));
+        let window = horizon.compile(0..days, None, &horizon.closing, Yields::PLANNER);
+        horizon::solve(&window.unwrap(), PIVOTS).0.pivots
+    });
+    assert_eq!(steps.collect::<Vec<_>>(), [53, 109, 109, 182, 174, 324, 251, 359, 394]);
+}
+
 /// Two five-day blocks against one problem of ten days, with good prices, with random ones and with none.
 #[test]
 fn blocks_never_below_optimum() {

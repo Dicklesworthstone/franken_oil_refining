@@ -13,7 +13,7 @@
 //! - Trays, pressures, steam and pumparounds are the plants'. The products are given by cut points, because these are other crudes than theirs.
 #![allow(dead_code)]
 
-use super::plant::{figures, plant};
+use super::plant::{Figure, figures, plant};
 use super::{crude, vacuum};
 pub use forl_assay::crude::{Crude as Assay, Cut, RUNS_C};
 use forl_assay::heavy_end::HeavyEnd;
@@ -59,8 +59,9 @@ pub fn kg_h() -> f64 {
 }
 
 fn printed(case: &str, quantity: &str) -> Option<f64> {
-    let all = figures();
-    let found = all
+    // The table is read once: a crude asks it for two hundred figures.
+    static ALL: LazyLock<Vec<Figure>> = LazyLock::new(figures);
+    let found = ALL
         .iter()
         .find(|f| f.case == case && f.quantity == quantity);
     found.map(|figure| figure.value())
@@ -170,8 +171,21 @@ fn measured(crude: &str, law: &HeavyEnd) -> Vec<Printed> {
     cuts
 }
 
+/// Leona's `law`: T0 in K, A and B. Every program with this refinery begins with it, and to fit it anew took a fifth of a play of the refinery's month.
+/// numbers: fitted (Leona's cut ends and volume yields, `fitted`; held by tests/leona_law.rs)
+const LEONA_LAW: [f64; 3] = [245.3380967992725, 8.022696162785259, 1.9724614450478497];
+
+/// The law of a crude's boiling curve, kept for Leona and fitted for any other.
+pub fn law(crude: &str) -> HeavyEnd {
+    if crude != "leona" {
+        return fitted(crude);
+    }
+    let [start_k, a, b] = LEONA_LAW;
+    HeavyEnd::new(start_k, a, b).expect("a law")
+}
+
 /// Riazi's distribution by volume, fitted to the ends of the measured cuts and led through the last of them.
-fn law(crude: &str) -> HeavyEnd {
+pub fn fitted(crude: &str) -> HeavyEnd {
     let mut above = 0.0;
     let mut points = Vec::new();
     for number in (0..=DIVIDED).rev() {
