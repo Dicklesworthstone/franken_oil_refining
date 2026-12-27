@@ -211,7 +211,8 @@ impl<'a> Plant<'a> {
     }
 }
 
-fn usual_prices() -> [i128; STOCKS.len()] {
+/// Cents for a ton in a middling month.
+pub fn usual_prices() -> [i128; STOCKS.len()] {
     std::array::from_fn(|stock| i128::from(STOCKS[stock].dollars) * 100)
 }
 
@@ -455,11 +456,7 @@ impl<'a> Planner<'a> {
         let flows: Vec<_> = open.iter().map(|setting| setting.heated(0)).collect();
         let plant = Plant::new(self.works, &flows);
         let ahead = self.expects(seen);
-        let last = if seen.day + ahead.len() >= self.days {
-            usual_prices()
-        } else {
-            ahead.last()?.prices
-        };
+        let last = ahead.last()?.prices;
         // The refinery stands before a tank is quite full, because it runs whole hours.
         let room = std::array::from_fn(|stock| {
             let hour = match stock {
@@ -621,13 +618,13 @@ impl<'a> Ceiling<'a> {
         let multipliers = multipliers.map_err(|why| format!("{why:?}"))?;
         let certificate =
             check(window.problem(), &point, &multipliers).map_err(|why| format!("{why:?}"))?;
-        // Every ship is paid in full here, and what stays on it is paid back in the problem. The opening stocks count at the usual prices.
-        let usual = usual_prices();
+        // Every ship is paid in full here, and what stays on it is paid back in the problem. What stood in the tanks at first counts as it does at the end.
+        let closing = self.outside.closing().map(i128::from);
         let hour_fg = self.works.mass_fg(&self.works.usual().crude().inventory) as i128;
         let ships = ships(self.outside).map(|(day, _)| {
             i128::from(SHIP_HOURS) * hour_fg * i128::from(self.outside.prices[day][CRUDE])
         });
-        let stocks = (0..STOCKS.len()).map(|stock| played.opened[stock] as i128 * usual[stock]);
+        let stocks = (0..STOCKS.len()).map(|stock| played.opened[stock] as i128 * closing[stock]);
         let paid = ships.chain(stocks).sum::<i128>() / FG_IN_A_KG;
         let cents = |thousandths: Q| {
             thousandths
@@ -729,7 +726,7 @@ fn month(plant: &Plant<'_>, outside: &Outside) -> Result<Horizon, String> {
     let beyond = 1 + (days.len() as i128 * 24 * plant.hour) / GRID;
     let room = std::array::from_fn(|stock| plant.room(stock) + 1 + beyond);
     let opening = std::array::from_fn(|stock| opens(plant, stock));
-    plant.horizon(&days, opening, room, 0, usual_prices())
+    plant.horizon(&days, opening, room, 0, outside.closing().map(i128::from))
 }
 
 fn opens(plant: &Plant<'_>, stock: usize) -> i128 {

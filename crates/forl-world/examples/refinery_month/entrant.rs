@@ -108,7 +108,7 @@ impl Set {
             prices: PriceListRef(digest("forl.refinery-month.prices.v1", &usual)),
             mark_policy: MarkPolicyRef(digest(
                 "forl.refinery-month.marks.v1",
-                &[b"what the tanks hold, at the usual prices"],
+                &[b"what the tanks hold beyond the first morning's, at the last morning's prices"],
             )),
             casts: casts.map(CastRef).to_vec(),
             emulator_pin: EmulatorPin(digest("forl.refinery-month.refinery.v1", &hours)),
@@ -164,7 +164,7 @@ struct Month<'a> {
 }
 
 /// `of` each number below `count`, on as many threads as the machine has, in order.
-fn at_once<T: Send>(
+pub fn at_once<T: Send>(
     count: usize,
     of: impl Fn(usize) -> Result<T, String> + Sync,
 ) -> Result<Vec<T>, String> {

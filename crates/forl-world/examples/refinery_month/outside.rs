@@ -23,7 +23,8 @@ pub fn help() -> String {
     format!(
         "\
 You run a made-up refinery for a month. Earn as much as you can: your sales less the crude that comes by ship, both at their day's
-prices, and what the tanks hold at the end beyond what they held at first, at the usual prices, less the catalyst that you wear out by heat.
+prices, and what the tanks hold at the end beyond what they held at first, at the last morning's prices, less the catalyst that you wear out by
+heat. So a load brings the same on the last morning, sold or kept, as long as its tank has room for the day.
 
 The program writes lines of JSON. The first one has the usual hour, the room of the tanks and the jetty's limits, all in tons. It can take
 half a minute. Then each morning brings a line with the day (the first is 0), the tanks, the prices in dollars a ton, the hours that the
@@ -46,13 +47,14 @@ oil. Heat also wears the catalyst out: 3 kelvins cost {three} dollars an hour mo
 
 When a product's tank is full or the crude is gone, the refinery stands. A sale takes all that the tank holds if you ask for more than that. The
 jetty takes {JETTY_HOURS} usual hours of each product in a day at most, and a line that would go beyond is refused at once and does not count. A ship with {SHIP_HOURS} hours of crude is due every {every} days from day {first} on and comes up to {LATE_HOURS} hours late.
-It is paid when it lands, and only what the tank has room for is landed and paid.
+It is paid when it lands, and only what the tank has room for is landed and paid. No line announces one: the crude tank is fuller.
 Prices walk around the usual ones, in dollars a ton: {}.
 
 MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
 and {managers} more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
 price and ship ahead. In these lines wear_usd is that catalyst, and most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
-the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings while it ran.
+the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings
+after its first hour.
 Two parts of earned_usd come from products that stood in the tanks overnight: held_usd is what the maker of the prices expected that to bring, and
 luck_usd is the rest, which nobody could know. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
 unplanned counts the mornings on which a planner had no plan; and world is a fingerprint of all that the refinery did. The last line only says that all of it is synthetic.",

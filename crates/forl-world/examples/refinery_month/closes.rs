@@ -98,15 +98,12 @@ fn mg(fg: u128) -> i128 {
 
 fn prices(outside: &Outside) -> Prices {
     let flat = |cents: i64| Some(Line::flat(i128::from(cents)));
-    let usual: Vec<_> = STOCKS
-        .iter()
-        .map(|stock| flat(stock.dollars * 100))
-        .collect();
+    let closing = outside.closing().map(flat).to_vec();
     let days = outside.prices.iter();
     Prices {
         trade: days.map(|day| day.map(flat).to_vec()).collect(),
-        opening: usual.clone(),
-        closing: usual,
+        opening: closing.clone(),
+        closing,
     }
 }
 

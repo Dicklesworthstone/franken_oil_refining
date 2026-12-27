@@ -7,7 +7,8 @@ a list of worths: what a ton in each tank shall count at the end of each morning
 
 1. The month is played again from what was done, by the rules of the game. Every hour is told, each ship lands once and as much of it as finds room, a setting changes only
    in the morning, and the refinery runs as many hours as its crude and the room in its tanks allow. No tank may run dry or over, no morning may sell more than the jetty
-   loads, and the money has to be what the line says, to the cent.
+   loads, and the money has to be what the line says, to the cent. At the end a ton in a tank counts the last morning's price, and what the tanks held at first is taken off at
+   the same prices.
 
 2. The most that anybody could have earned. Take the worths as given, wherever they come from. Whatever a player does, each step moves oil at those worths:
 
@@ -96,7 +97,7 @@ def replay(m):
         wrong.append(f"ships that nobody saw: {sorted(lands)}")
     if free != end:
         wrong.append(f"the hours are told until {free}, and the month has {end}")
-    grew = sum((now - first) * tank["usual"] for now, first, tank in zip(held, opened, m["tanks"]))
+    grew = sum((now - first) * price for now, first, price in zip(held, opened, m["prices"][-1]))
     told = sales // TON - paid // TON + (grew // TON if grew >= 0 else -(-grew // TON)) - wear
     return wrong, sales - paid + grew - wear * TON, told
 
@@ -117,9 +118,9 @@ def bound(m):
             raise ValueError(f"the ship of hour {hour} could find the crude tank full although the refinery never stood: for such ships this proves nothing")
     # What the refinery can have stood at most, as crude that it did not take.
     room = [tank["room_fg"] for tank in m["tanks"]] + [24 * days * crude]
-    # What the tanks hold at first counts its first worth and was paid at the usual price. At the end it is sold at the usual price.
-    total = sum(tank["opens_fg"] * (first - tank["usual"]) for tank, first in zip(m["tanks"], worth[0]))
-    ends = [tank["usual"] for tank in m["tanks"]] + [0]
+    # What the tanks hold at first counts its first worth, and it is paid as what they hold at the end is sold: at the last morning's prices.
+    total = sum(tank["opens_fg"] * (first - price) for tank, first, price in zip(m["tanks"], worth[0], m["prices"][-1]))
+    ends = [*m["prices"][-1], 0]
     for day, prices in enumerate(m["prices"]):
         morning, evening = worth[2 * day], worth[2 * day + 1]
         for tank in range(1, tanks):

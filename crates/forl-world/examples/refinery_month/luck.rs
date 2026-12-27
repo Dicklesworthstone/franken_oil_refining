@@ -14,10 +14,11 @@ const RARE: f64 = 1000.0;
 /// long as it is fixed before the play.
 const KNOWN: f64 = 150_000.0;
 
-/// What the tanks brought from morning to morning, cents. Crude is no part of it, because nobody sells any.
+/// What the tanks brought from morning to morning with what they held beyond the first morning's, cents. What stood there at first is taken off at the end's
+/// prices (`Outside::closing`), so it brings nothing. Crude is no part of it, because nobody sells any.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Kept {
-    /// What it was expected to bring. After the last sales every product counts at its usual price, and that was known.
+    /// What it was expected to bring.
     pub held: i128,
     /// And what came beyond that, for better or worse.
     pub luck: i128,
@@ -28,14 +29,12 @@ pub fn kept(stood: &[[u128; STOCKS.len()]], outside: &Outside) -> Kept {
     let (prices, foreseen) = (&outside.prices, &outside.foreseen);
     let days = prices.len() - 1;
     let (mut held, mut luck) = (0, 0);
-    for (stock, sort) in STOCKS.iter().enumerate().filter(|(at, _)| *at != CRUDE) {
+    for stock in (0..STOCKS.len()).filter(|stock| *stock != CRUDE) {
         for day in 1..days {
-            let mass = stood[day][stock] as i128;
+            let mass = stood[day][stock] as i128 - stood[0][stock] as i128;
             held += mass * i128::from(foreseen[day][stock] - prices[day - 1][stock]);
             luck += mass * i128::from(prices[day][stock] - foreseen[day][stock]);
         }
-        let left = stood[days][stock] as i128;
-        held += left * i128::from(sort.dollars * 100 - prices[days - 1][stock]);
     }
     Kept {
         held: held / FG_PER_TON,

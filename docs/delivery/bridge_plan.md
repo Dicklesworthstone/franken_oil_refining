@@ -787,6 +787,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | The refinery behind the gym (2026-12-25) | Added RC-34. RC-09's runner and RC-33's refinery were both finished, and no bead joined them before BD-149.2. Then RC-35: RC-32's exact planner runs it, and each month gets a proved ceiling |
 | The month for everybody (2026-12-26) | Added RC-40. Only somebody with a Rust toolchain could play the refinery's month. The same program now starts from kept hours, so the website can run it in a visitor's browser |
 | Luck beside skill (2026-12-26) | Added RC-41. The plan defines what of a result is luck (37.4a and b), and nothing computed it. The refinery's month knows its own prices' law, so there the split is exact |
+| The month's last day (2026-12-26) | Added RC-48, a first slice of BD-163. The tanks counted the usual prices when a month was over, and a planner that keeps what is cheap was paid for it as if it were not. BD-163 asks for prices that the market shows, and for a check that needs none |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do

@@ -3406,6 +3406,15 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   gasoline holds some 1,000 ppm of sulfur and could not be sold there, where 10 are allowed on average, and the diesel is sourer still. The line prints the gasoline's sulfur.
 - It knows no other rule yet, no waiver credits, no exemption for small refineries and no market for certificates, and no lawyer has read it.
 
+## 77) The month's last day pays what the market pays (RC-48)
+
+- **The refinery's month paid for something that nobody had earned.** What the tanks held at the end counted the usual prices. A planner keeps what is cheap, so its tanks ended full of oil that
+  counted more than anybody paid for it, by 484,624 [435,344, 533,904] dollars a month. That is more than what lies between most of the managers.
+- Now a ton counts what it fetched on the last morning. The planner, the proved ceiling, the books, the month's close, the split of luck and the Python program that checks a month without FORL all follow
+  that rule. Over the hundred months of RC-44 the ceilings are lower by 297,000 dollars a month on average.
+- **`refinery_month marks` asks the market what a rule is worth.** It empties the tanks on the mornings after the month and compares. The new rule makes up −24,530 [−54,398, 5,338] dollars a month.
+- Every sum of the month in older sections of this file was played by the older rule.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

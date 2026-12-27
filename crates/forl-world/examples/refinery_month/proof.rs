@@ -1,7 +1,8 @@
 //! A month for somebody who does not trust FORL (RC-44, towards NS-16): its facts, what was done in it, and the worths that prove what nobody could have passed.
 //! `scripts/verify/check_month.py` checks a line of it with nothing but Python's own whole numbers and says why the proof holds.
 //!
-//! Prices are cents for a ton, masses femtograms, times hours of the month. The tanks stand in the order of `STOCKS`, crude first.
+//! Prices are cents for a ton, masses femtograms, times hours of the month. The tanks stand in the order of `STOCKS`, crude first. What they hold at the
+//! end counts at the last of the prices, and so does what they held at first.
 
 use super::ahead::{Ceiling, ships};
 use super::hours::{HOUR_NS, Works};
@@ -35,10 +36,9 @@ pub fn told(
             _ => makes_fg(works, &usual, stock) * u128::from(ROOM_HOURS),
         };
         format!(
-            "{{\"name\":{},\"room_fg\":{room},\"opens_fg\":{},\"usual\":{}}}",
+            "{{\"name\":{},\"room_fg\":{room},\"opens_fg\":{}}}",
             quoted(STOCKS[stock].name),
-            played.opened[stock],
-            STOCKS[stock].dollars * 100
+            played.opened[stock]
         )
     });
     let jetty = (0..STOCKS.len()).map(|stock| match stock {

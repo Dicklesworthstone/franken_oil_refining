@@ -22,12 +22,12 @@ def month(dice, days):
         first = crude * dice.randrange(30, 60) // 100
         settings.append({"setting": str(number), "wear_cents_h": dice.randrange(0, 40_000), "makes_fg_h": [first, crude * dice.randrange(80, 97) // 100 - first]})
     makes = [0, *settings[0]["makes_fg_h"]]
-    tanks = [{"name": "crude", "room_fg": 264 * crude, "opens_fg": SHIP * crude, "usual": usual[0]}]
-    tanks += [{"name": str(k), "room_fg": ROOM * makes[k], "opens_fg": 48 * makes[k], "usual": usual[k]} for k in (1, 2)]
+    tanks = [{"name": "crude", "room_fg": 264 * crude, "opens_fg": SHIP * crude}]
+    tanks += [{"name": str(k), "room_fg": ROOM * makes[k], "opens_fg": 48 * makes[k]} for k in (1, 2)]
     prices = [[price * dice.randrange(800, 1200) // 1000 for price in usual] for _ in range(days)]
     ships = [[(3 + 5 * k) * 24 + dice.randrange(49), SHIP] for k in range(days)]
     return {
-        "proof": 1, "manager": "dice", "crude_fg_h": crude, "tanks": tanks, "jetty_fg": [JETTY * fg for fg in makes], "settings": settings,
+        "proof": 1, "manager": "dice", "usual": usual, "crude_fg_h": crude, "tanks": tanks, "jetty_fg": [JETTY * fg for fg in makes], "settings": settings,
         "prices": prices, "ships": [ship for ship in ships if ship[0] < 24 * days], "ran": [], "sold": [], "landed": [],
         "worths": [[usual[0], usual[1], usual[2], 0] for _ in range(2 * days)], "most_cents": 0,
     }
@@ -46,7 +46,7 @@ def play(m, dice, eager):
         if hour % 24 == 0:
             setting = dice.randrange(3)
             for tank in (1, 2):
-                dear = m["prices"][hour // 24][tank] > m["tanks"][tank]["usual"]
+                dear = m["prices"][hour // 24][tank] > m["usual"][tank]
                 fg = min(held[tank], m["jetty_fg"][tank]) * (100 * dear if eager else dice.randrange(101)) // 100
                 if fg:
                     m["sold"].append([hour, tank, fg])
@@ -83,25 +83,27 @@ class CheckMonth(unittest.TestCase):
         self.assertGreater(nearest, 0.6)
 
     def test_the_bound_is_met_when_there_is_only_one_thing_to_do(self):
-        m = month(random.Random(5), 1)
-        m["settings"], m["prices"] = m["settings"][:1], [[48_000, 90_000, 70_000]]
+        m = month(random.Random(5), 2)
+        # Dear on the first morning, so all is sold that the jetty loads. What is made later counts the last morning's price, sold or not.
+        m["settings"], m["prices"] = m["settings"][:1], [[48_000, 90_000, 70_000], [47_000, 80_000, 65_000]]
         m["settings"][0]["wear_cents_h"] = 0
         for tank in (1, 2):
             m["tanks"][tank]["opens_fg"] = m["jetty_fg"][tank]
-        usual = [tank["usual"] for tank in m["tanks"]]
-        m["worths"] = [[*usual, 0], [*usual, 0]]
+        m["worths"] = [[*m["prices"][1], 0] for _ in range(4)]
         m["sold"] = [[0, tank, m["jetty_fg"][tank]] for tank in (1, 2)]
-        m["ran"] = [[0, 24, 0, 24]]
-        wrong, money, told = check_month.replay(m)
-        self.assertEqual(wrong, [])
-        self.assertEqual(money, check_month.bound(m))
-        self.assertEqual(told, money // TON)
+        m["ran"] = [[0, 24, 0, 24], [24, 24, 0, 24]]
+        for sold_on_the_last_morning in (0, 7, 24):
+            m["sold"][2:] = [[24, tank, m["settings"][0]["makes_fg_h"][tank - 1] * sold_on_the_last_morning] for tank in (1, 2)]
+            wrong, money, told = check_month.replay(m)
+            self.assertEqual(wrong, [])
+            self.assertEqual(money, check_month.bound(m))
+            self.assertLessEqual(abs(told - money // TON), 2)
 
     def test_ships_too_close_together_are_refused(self):
         # With a ship each day crude stays behind although the refinery never stands. These worths would then prove less than nothing for a month that earns well.
         m = month(random.Random(5), 30)
         m["ships"] = [[24 * day + 1, SHIP] for day in range(30)]
-        m["worths"] = [[0, *(tank["usual"] for tank in m["tanks"][1:]), 60_000] for _ in range(60)]
+        m["worths"] = [[0, *m["usual"][1:], 60_000] for _ in range(60)]
         with self.assertRaisesRegex(ValueError, "never stood"):
             check_month.bound(m)
         # As close as they may come: whoever runs all the time has just enough room for each.
@@ -151,10 +153,17 @@ class CheckMonth(unittest.TestCase):
             m["landed"].pop()
 
         def bought_cheap(m):
-            # A sale of less than nothing in the cheapest morning, given back at the end at the usual price.
-            day = min(range(12), key=lambda day: m["prices"][day][1] - m["tanks"][1]["usual"])
+            # A sale of less than nothing in the cheapest morning, given back at the end at the last one's price.
+            day = min(range(12), key=lambda day: m["prices"][day][1])
             m["sold"].append([24 * day, 1, -m["tanks"][1]["opens_fg"] // 100])
             m["earned_cents"] = check_month.replay(m)[2]
+
+        def the_tanks_count_the_usual_prices(m):
+            # The rule until RC-48, which paid whoever filled the tanks in a cheap last week.
+            last, m["prices"][-1] = m["prices"][-1], m["usual"]
+            sales = sum(fg * (last[tank] - m["usual"][tank]) for at, tank, fg in m["sold"] if at // 24 == 11)
+            m["earned_cents"] = check_month.replay(m)[2] + sales // TON
+            m["prices"][-1] = last
 
         def sold_before_the_month(m):
             m["tanks"][1]["room_fg"] *= 9
@@ -227,6 +236,7 @@ class CheckMonth(unittest.TestCase):
             a_ship_that_takes_crude_away: "cannot be", stood_by_choice: "fit", the_last_day_is_not_told: "told until",
             another_setting_at_noon: "it is no morning", a_setting_from_the_end_of_the_list: "no setting", a_day_that_the_month_has_not: "nobody can",
             a_lower_ceiling: "prove only", a_worth_too_few: "a list of worths", oil_from_nowhere: "fit", a_tank_too_small: "opens with",
+            the_tanks_count_the_usual_prices: "the moves earn",
         }
         for lie, words in lies.items():
             m = copy.deepcopy(honest)

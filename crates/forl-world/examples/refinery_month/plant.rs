@@ -258,6 +258,12 @@ impl Outside {
             late,
         }
     }
+
+    /// What a ton counts when the month is over, cents: what it fetched on the last morning. What stood in the tanks at first is taken off at the same prices.
+    pub fn closing(&self) -> [i64; STOCKS.len()] {
+        // The morning after the last day brings prices too, and nobody sells at them.
+        self.prices[self.prices.len() - 2]
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

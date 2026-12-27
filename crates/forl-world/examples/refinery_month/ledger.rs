@@ -18,15 +18,12 @@ pub struct Books {
     pub priced: i128,
 }
 
-/// Journal a played month: what the tanks held at first at the prices of a middling month, and then all that moved, in its order.
+/// Journal a played month: what the tanks held at first, and then all that moved, in its order. The books are made when the month is over, so a ton in a
+/// tank counts from the first entry on what it counts at the end.
 pub fn journal(works: &Works, outside: &Outside, played: &Played) -> Result<Books, String> {
-    let opening = (0..STOCKS.len()).map(|stock| {
-        (
-            tank(stock),
-            STOCKS[stock].dollars * 100,
-            played.opened[stock],
-        )
-    });
+    let closing = outside.closing();
+    let opening =
+        (0..STOCKS.len()).map(|stock| (tank(stock), closing[stock], played.opened[stock]));
     let mut journal = Journal::open(opening).map_err(|why| why.to_string())?;
     let crude = works.mass_fg(&works.usual().crude().inventory);
     let price = |at: SimTimeNs, stock: usize| outside.prices[(at.0 / DAY_NS) as usize][stock];

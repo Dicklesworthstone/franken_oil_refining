@@ -20,6 +20,7 @@ use month::hours::{
 use month::ledger;
 use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
+use month::marks::{Counts, goes_on, left, runs_out};
 use month::outside::{help, play_outside};
 use month::plant::{
     self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS,
@@ -158,7 +159,9 @@ fn a_month_from_kept_hours_is_the_same_month() {
 
     // It settles nothing, and it says so.
     let why = kept.at(Setting::new(1000, 990, 1000)).unwrap_err();
-    assert!(why.contains("beforehand"), "{why}");
+    assert!(why.contains("beforehand. There are "), "{why}");
+    assert!(why.contains("1000/950/1000"), "{why}");
+    assert!(!why.contains("1000/800/1000"), "no use to know of: {why}");
     let usual = text
         .lines()
         .find(|line| line.starts_with("1000/1000/1000\t"));
@@ -1043,14 +1046,90 @@ fn what_is_kept_overnight_brings_what_was_expected_and_luck() {
     let hour = makes_fg(works, &works.usual(), GASOLINE) as i128;
     let ten_dollars = |hours: i128| hours * hour * 1_000 / FG_PER_TON;
     let near = |cents: i128, by_hand: i128| assert!((cents - by_hand).abs() <= 1, "{cents}");
-    // Two days' make stood there at first, and a day's came to it. What is left at the end counts at the usual price.
+    // A day's make came to what stood there at first, and that is taken off at the end's prices.
     let idle = play_as(works, works, &outside, Manager::Idle).unwrap();
-    near(idle.kept.luck, ten_dollars(48 + 24));
-    near(idle.kept.held, -ten_dollars(48 + 72));
-    // Whoever sells it all every morning has only the day's make at stake.
+    near(idle.kept.luck, ten_dollars(24));
+    assert_eq!(idle.kept.held, 0);
+    // Whoever sold it all on the first morning holds a day's make where two days' stood.
     let usual = play_as(works, works, &outside, Manager::Usual).unwrap();
-    near(usual.kept.luck, ten_dollars(24));
-    near(usual.kept.held, -ten_dollars(24));
+    near(usual.kept.luck, -ten_dollars(24));
+    assert_eq!(usual.kept.held, 0);
+}
+
+/// Nobody can earn by keeping the last load, or by selling it. When the tanks counted the usual prices, somebody could.
+#[test]
+fn the_last_load_brings_the_same_sold_or_kept() {
+    let works = &*WORKS;
+    let outside = Outside::new(11, 4);
+    let played = [true, false].map(|sells| {
+        play(works, &outside, &mut |seen| {
+            let mut actions = Manager::Usual.acts(works, seen);
+            actions.retain(|_| sells || seen.day < 3);
+            actions
+        })
+        .unwrap()
+    });
+    let [sold, kept] = &played;
+    assert_eq!((sold.hours, kept.hours), (96, 96));
+    assert!(sold.sales > kept.sales + 100 * 1_000_000);
+    assert!((sold.earned() - kept.earned()).abs() <= 3);
+    let [sold, kept] = played.map(|played| {
+        let grown = |counts: Counts| counts.grown(&outside, 4, &played.stood[0], &played.stood[4]);
+        assert!((grown(Counts::Market) - played.stocks).abs() <= 3);
+        played.earned() - played.stocks + grown(Counts::Usual)
+    });
+    assert!((sold - kept).abs() > 100 * 10_000, "{sold} {kept}");
+}
+
+/// What is left goes over the jetty, a load each morning, and crude that is there is not bought from the next ships.
+#[test]
+fn what_is_left_runs_out_at_the_prices_of_the_mornings_after() {
+    let works = &*WORKS;
+    let mut after = quiet(20);
+    // The ships that are due on days 3, 8, 13 and 18. The second lands on the morning after ten days, and the third a day late.
+    after.late = vec![0, 48, 24, 0];
+    for (day, dollars) in [(9, 100), (10, 600), (11, 660), (12, 100)] {
+        after.prices[day][GASOLINE] = dollars * 100;
+    }
+    for (day, dollars) in [(9, 100), (10, 400), (13, 100), (14, 450)] {
+        after.prices[day][CRUDE] = dollars * 100;
+    }
+    let load = jetty_fg(works, GASOLINE);
+    let hour = works.mass_fg(&works.usual().crude().inventory);
+    let (mut opened, mut tanks) = ([0; STOCKS.len()], [0; STOCKS.len()]);
+    tanks[GASOLINE] = load + load / 2;
+    tanks[CRUDE] = 200 * hour;
+    opened[CRUDE] = 24 * hour;
+    let cents = |fg: u128, dollars: u128| (fg * dollars * 100 / FG_PER_TON as u128) as i128;
+    let by_hand =
+        cents(load, 600) + cents(load / 2, 660) + cents(96 * hour, 400) + cents(80 * hour, 450);
+    let brought = runs_out(works, &after, 10, &opened, &tanks).unwrap();
+    assert!((brought - by_hand).abs() <= 4, "{brought} {by_hand}");
+    // Nobody carries off eleven loads in ten mornings and the one before them.
+    tanks[GASOLINE] = 12 * load;
+    let told = runs_out(works, &after, 10, &opened, &tanks).unwrap_err();
+    assert_eq!(told, "10 more days are too few to empty the gasoline");
+}
+
+/// The tanks end full of what is cheap. The usual prices count it as if it were not, and nobody pays that on the mornings after.
+#[test]
+fn the_old_rule_made_up_more_than_the_last_morning_does() {
+    let months = (1..=6).map(|month| left(&WORKS, &MENU, month, 12).unwrap());
+    let made_up = months.fold([0, 0], |sum, left| {
+        let [market, usual] = Counts::ALL.map(|counts| left.made_up(counts));
+        [sum[0] + market, sum[1] + usual]
+    });
+    assert!(made_up[1] > 2 * made_up[0].abs(), "{made_up:?}");
+}
+
+/// What goes on is the month that everybody else plays, with its prices and its ships.
+#[test]
+fn a_month_that_goes_on_is_the_same_month_until_its_end() {
+    let (month, on) = (Outside::new(3, 30), goes_on(3, 30));
+    assert_eq!((on.prices.len(), on.late.len()), (61, 12));
+    assert_eq!(on.prices[..31], month.prices[..]);
+    assert_eq!(on.late[..6], month.late[..]);
+    assert_ne!(Outside::new(3, 60).late[..6], month.late[..]);
 }
 
 /// The generator knows what it expects: over many months it is wrong as often upwards as downwards, and as far as its dice say.
@@ -1408,9 +1487,7 @@ fn at_most(
     opened: [u128; STOCKS.len()],
     worths: &[Vec<i128>],
 ) -> i128 {
-    let usual = STOCKS
-        .each_ref()
-        .map(|stock| i128::from(stock.dollars) * 100);
+    let closing = outside.closing().map(i128::from);
     let crude = works.mass_fg(&works.usual().crude().inventory) as i128;
     let made = |hour: &month::hours::Hour, stock| makes_fg(works, hour, stock) as i128;
     let room = |stock| match stock {
@@ -1421,8 +1498,8 @@ fn at_most(
     let stood = STOCKS.len();
     let mut most = 0;
     for stock in 0..STOCKS.len() {
-        most += opened[stock] as i128 * (worths[0][stock] - usual[stock]);
-        let last = usual[stock] - worths[2 * days - 1][stock];
+        most += opened[stock] as i128 * (worths[0][stock] - closing[stock]);
+        let last = closing[stock] - worths[2 * days - 1][stock];
         most += last.max(0) * room(stock);
     }
     let idle = 24 * days as i128 * crude;

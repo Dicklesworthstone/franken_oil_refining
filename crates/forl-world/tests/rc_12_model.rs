@@ -183,15 +183,20 @@ fn a_millisecond_lost_in_one_unit_is_found_there() {
     let shape = PlantShape { components: 12, l0: 4, l1: 1, tanks: 8, month: 1 };
     let m = shape.materials();
     let plant = shape.plant(&m, true);
-    // In turns, and the least of many hours, so that a busy host does not look like a slow unit.
+    // In turns, and the least of many hours, so that a busy host does not look like a slow unit. A least only falls, and a millisecond that is
+    // really lost stays in every hour, so more hours take away the host's share and never the unit's.
     let mut watched = [None, Some(("DRUM-1", Duration::from_millis(1)))].map(|slow| (WatchedPlant::new(&plant, slow), shape.open(&plant)));
     let mut least = [BTreeMap::<String, f64>::new(), BTreeMap::new()];
-    for _ in 0..25 {
+    for turn in 1..=400 {
         for ((plant, state), least) in watched.iter_mut().zip(&mut least) {
             for (cause, us) in plant.hour(state).parts {
                 let known = least.entry(cause).or_insert(f64::INFINITY);
                 *known = known.min(us);
             }
+        }
+        let [quick, slow] = &least;
+        if turn >= 25 && slow.iter().all(|(cause, us)| cause == "unit DRUM-1" || us - quick[cause] < 300.0) {
+            break;
         }
     }
     let [quick, slow] = least;

@@ -242,7 +242,7 @@ pub fn card(at: SimTimeNs, action: Action) -> DecisionCardLite {
 pub struct Played {
     pub sales: i128,
     pub crude: i128,
-    /// What the tanks hold at the end less what they held at the start, both at the prices of a middling month.
+    /// What the tanks hold at the end less what they held at the start, both at the last morning's prices.
     pub stocks: i128,
     /// Catalyst that was worn out beyond what the usual inlet costs.
     pub wear: i128,
@@ -399,9 +399,9 @@ impl<'a> Game<'a> {
             })
             .sum();
         let left = holds(&self.runner)?;
-        let grew = (0..STOCKS.len()).map(|stock| {
-            (left[stock] as i128 - first[stock] as i128) * i128::from(STOCKS[stock].dollars * 100)
-        });
+        let closing = outside.closing();
+        let grew = (0..STOCKS.len())
+            .map(|stock| (left[stock] as i128 - first[stock] as i128) * i128::from(closing[stock]));
         let all: Vec<_> = plant.ran.values().copied().collect();
         let ran: Vec<_> = all.iter().filter(|ran| ran.hours > 0).collect();
         let power = ran

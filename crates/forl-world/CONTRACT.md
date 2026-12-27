@@ -1897,13 +1897,13 @@ hold, then the refinery runs and a ship may land.
   the crude. A sale draws on the morning's tank and on the jetty's limit. A tank may hold what it has room for and the few hundred
   kilograms that the rounding can add. Crude stays on a ship only if the refinery stood before for at least as many hours; the first ship
   finds room for all of it, and each later one as well, as long as the refinery runs.
-- **What it is worth.** Over 100 months of 30 days that had no part in building the planner, it earns 20.18 million a month, which is
-  0.75 [0.68, 0.83] million more than `waits for a price`, the best of the simple managers (19.43). It gets 88% of the ceilings' sum, they 85%, and
-  the planner that cheats 99.0%. So most of what the planner leaves is the worth of knowing prices and ships ahead. The ceiling was mended twice after
+- **What it is worth.** Over 100 months of 30 days that had no part in building the planner, it earns 19.71 million a month, which is
+  0.49 [0.41, 0.58] million more than `waits for a price`, the best of the simple managers (19.21). It gets 87% of the ceilings' sum, they 85%, and
+  the planner that cheats 99.1%. So most of what the planner leaves is the worth of knowing prices and ships ahead. The ceiling was mended twice after
   some of these months had been looked at, the second time by RC-44, so its share is not as fresh as the planner's lead.
-- **How close the ceiling lies.** In a middling month the manager that cheats gets 99.9% of it. In 5 of the 100 months it gets less than 90%, at worst
-  49% (month 2029: crude was dear, and a ton of it left 6 dollars at the prices of the day, where 40 are usual). There the ceiling stands at 10.75 million. SciPy's solver
-  finds 10.67 as the best that the problem allows, and 7.17 when no crude may stay on a ship. In the problem the refinery stands whenever that pays,
+- **How close the ceiling lies.** In a middling month the manager that cheats gets 99.9% of it. In 3 of the 100 months it gets less than 90%, at worst
+  45% (month 2029: crude was dear, and a ton of it left 6 dollars at the prices of the day, where 40 are usual). There the ceiling stands at 10.67 million. SciPy's solver
+  finds 10.58 as the best that the problem allows, and 7.08 when no crude may stay on a ship. In the problem the refinery stands whenever that pays,
   and the crude of a later ship goes unpaid; in the month it stands only when a tank is full. So the proof loses little there, and the problem
   is what is loose. A ceiling is never too low, but in such months it says little. `evidence/RC-44/` has every month.
 
@@ -1927,6 +1927,10 @@ one, which runs, and the book's, which every manager and player asks.
   is a corner: 1200/950/1000 at 11 K hotter is refused by the bed's own law, unless the catalyst is weak. So since then whoever knows the catalyst
   saves its wear, and nobody needs to know it to make good diesel.
   `evidence/RC-37/` and the numbers taken from it are of the months before.
+- **What it is worth to look, since then.** Twenty sealed months of 30 days by RC-48's rules (`evidence/RC-48/learning.txt`). In the five with a weak catalyst `plans ahead`, which never
+  reads the lab, sells its diesel as heavy oil and earns nothing. `feels its way` and `learns the catalyst` both get 85% of the ceiling, and `is told the catalyst` gets 89%: the
+  first day's diesel is lost to whoever has to find out. In the other fifteen months these four lie within 72,000 dollars of each other. Having a model of the catalyst earns no more
+  than feeling the way, −2,864 ± 15,984 dollars a month. What pays here is to read the lab.
 - **What heat costs.** The catalyst wears out faster: 65 dollars an hour at the usual inlet, five times as much 7.8 K hotter. The charge is Bandar
   Abbas's 52 t at 11.3 dollars a pound (PNNL-33622, table 4). The ageing is that of another diesel unit in 2011, once as it ran and once while it
   ran 14 °F more severely. That each kelvin adds the same share is this month's own reading of those two rates.
@@ -1966,14 +1970,37 @@ PROGRAM` plays a whole set with it, `refinery_month sealed enter` one with hidde
   Only a first try on a new secret says how good a program is. Whoever starts it chooses the secret and reads its result alone: nothing here is signed or
   counted. The program runs as the same user on the same machine, so a dishonest one could read what it should not. `lane=synthetic gate_eligible=false`.
 
+### What is left when the month is over (RC-48)
+
+A ton in a tank counts at the end what it fetched on the last morning, and what stood in the tanks at first is taken off at the same prices (`Outside::closing`).
+So the last load brings the same, sold or kept, and the test `the_last_load_brings_the_same_sold_or_kept` holds that to a few cents.
+
+- **What was wrong before.** Until RC-48 a ton counted the price of a middling month, whatever the market paid. A planner sells what is dear and keeps what is cheap, so in twenty
+  months its product tanks ended 95% full when a product was cheaper than usual and 24% full when it was dearer. The rule counted the cheap oil as if it were not.
+- **How a rule is judged.** `refinery_month marks [MONTHS] [DAYS] [FIRST]` sets no price. A planner that does not know of the end plays the month, and on the mornings after it the tanks
+  are emptied over the jetty at the prices of those mornings. What stood there at first is sold the same way and taken off, and crude counts what the next ships cost. What a rule
+  counted and nobody paid, the rule made up.
+- **What each rule makes up.** Over 400 months of 30 days the last morning's prices make up −24,530 [−54,398, 5,338] dollars a month, and the usual prices made up 484,624 [435,344, 533,904] (95% intervals).
+  A full tank is gone after two mornings, so the first number has to be small. The second is what the old rule was worth to this planner. `evidence/RC-48/` has every month.
+- **A first check could not tell, and was given up.** It let a planner that knows of the end play beside one that does not, and both play on. By the old rule FORL's planner earns the
+  same to the dollar with and without an end in 37 of 40 months, so the check could not tell: 59,358 [−44,677, 163,393] dollars a month for the old rule. The check above took its place before any of
+  the months that count had been played.
+- **A search finds the older rule's hole, and none in this one.** `evidence/RC-48/search_end.py` holds no part of FORL. It looks for the best way to leave the tanks in the last days, and other months
+  judge what it finds. By the usual prices that is paid 98,262 [83,483, 113,041] dollars a month, nearly all of it for nothing. By the last morning's prices nothing that it finds is paid. It knows one small
+  family of players, so it is no proof that there is no hole.
+- **What stays.** A tank counts in full although the jetty could not have loaded all of it on the last morning, and a price goes back a sixteenth of its way to the usual one each day. So a
+  full tank counts a little too much when prices are high and a little too little when they are low.
+- **What it does not change.** The evidence of RC-34 to RC-46 and the forecast of RC-37 were played by the older rule. They stay as they are, and their sums are not those that the program
+  prints today. `lane=synthetic gate_eligible=false`.
+
 ### What was luck (RC-41)
 
 Every month's line splits off two parts of `earned_usd`, and `enter` says whose luck was more than chance gives. `examples/refinery_month/luck.rs` does the work,
 after formulas 37.4a and 37.4b of the plan.
 
 - **The split.** What a product in a tank gains or loses from one morning to the next is what the maker of the prices expected (`held_usd`) and the rest
-  (`luck_usd`). The maker knows its own expectation to the cent, because each step of its walk is as likely up as down. After the last sales a product counts
-  at its usual price, and since that is in the rules it is no luck. The sum is over every tank but the crude's, on every morning, before anything is sold.
+  (`luck_usd`). The maker knows its own expectation to the cent, because each step of its walk is as likely up as down. What stood in
+  the tanks at first is taken off at the end's prices, so only what they hold beyond that brings anything. The sum is over every tank but the crude's, on every morning, before anything is sold.
 - **Both stay in the score.** Nobody's result is corrected for its luck. Whoever holds much has a wide interval, and that is the price of it.
 - **Who knew too much.** Without knowledge of prices to come the luck of any player has the mean zero, whatever it keeps. Its spread follows from the tanks
   and from the dice, so it does not have to be guessed from a few months. `enter` compares each player with the usual manager and calls it `knew prices ahead`
@@ -2053,14 +2080,14 @@ cost, and how much more a ton has to bring there than abroad. `examples/refinery
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,
-run and sale once, in the order in which they happened, and what the tanks held at first at the prices of a middling month. It never hands over what the tanks were found
+run and sale once, in the order in which they happened, and what the tanks held at first at the last morning's prices, because the books are made when the month is over. It never hands over what the tanks were found
 to hold later. With `entries` behind the numbers it prints each entry with its legs, in cents and femtograms.
 
 - **Two ways to the same sum.** A tank in the books holds what the movements leave in it, and the test holds that against the world's tank, to the femtogram. The money
   agrees with `earned_usd` to a cent for each priced movement and twelve more: the month adds up first and rounds once, books round every line and every tank.
 - **What that shows, and what it does not.** What the refinery took and made is reckoned from its hours, and a ship from the hours of crude that found room, so a tank that closes
   confirms them. A sale is booked with the mass that the world's tank lost to it. If the world gave a customer too much, the books would say so too and still close.
-- **By cause.** Crude bought below or above 480 dollars a ton, products at their standard prices less the crude that they took, sales above or below those prices, and
+- **By cause.** Crude bought below or above the last morning's price, products at the last morning's prices less the crude that they took, sales above or below those prices, and
   the catalyst's wear. The causes answer another question than `closes` does: there the plan is the yardstick, here a price list.
 - **What no tank got.** The refinery's own account keeps the crude that became no product: coke that was burned, flue gas and water, less the air and steam that came in.
 - **Not here:** tickets, title, barrels, taxes, wages and every cost but the crude and the catalyst's wear. So this is a margin and no profit.

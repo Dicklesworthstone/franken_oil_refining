@@ -307,7 +307,13 @@ impl Works {
             return known.clone();
         }
         let Some(mut built) = self.built.clone() else {
-            return Err("nobody worked this setting out beforehand".into());
+            let book = self.book.lock().unwrap();
+            let runs = book.iter().filter(|(_, hour)| hour.is_ok());
+            let runs: Vec<_> = runs.map(|(setting, _)| setting.to_string()).collect();
+            let runs = runs.join(", ");
+            return Err(
+                format!("nobody worked this setting out beforehand. There are {runs}").into(),
+            );
         };
         built.bed.inlet_k += f64::from(setting.inlet);
         let hour = Hour::settle(&self.basis, &built, setting);

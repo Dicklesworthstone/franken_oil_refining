@@ -17,6 +17,8 @@
 //! `refinery_month/air.rs`.
 //! `refinery_month rins [MONTHS] [DAYS] [FIRST] [YEAR]` (or `sealed rins`) says what the gasoline of a planned month owes under the renewable fuel law of the
 //! United States for YEAR (2026), and what that costs: `refinery_month/rins.rs`.
+//! `refinery_month marks [MONTHS] [DAYS] [FIRST]` empties the tanks on the mornings after each month and says how much the rule for its last day had counted that
+//! nobody paid, and how much an older rule had: `refinery_month/marks.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
 //! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
@@ -46,6 +48,8 @@ pub mod ledger;
 pub mod luck;
 #[path = "refinery_month/managers.rs"]
 pub mod managers;
+#[path = "refinery_month/marks.rs"]
+pub mod marks;
 #[path = "refinery_month/outside.rs"]
 pub mod outside;
 #[path = "refinery_month/plant.rs"]
@@ -58,7 +62,7 @@ pub mod rins;
 pub mod truth;
 
 use ahead::{Ceiling, suited};
-use entrant::{MINUTES_A_DAY, Set, enter};
+use entrant::{MINUTES_A_DAY, Set, at_once, enter};
 use hours::{OPENS_AT, Setting, Works};
 use managers::{MENU, Manager, Played, play_as};
 use outside::{help, play_outside, quoted, sealed_help, setting, told};
@@ -210,6 +214,12 @@ pub fn run(
             text.parse().map_err(|error| format!("{text}: {error}"))
         })
     };
+    let length = |place: usize| -> Result<u64, String> {
+        match number(place, DAYS as u64)? {
+            0 => Err("a month has at least one day".into()),
+            days => Ok(days),
+        }
+    };
     if let Some("help" | "--help" | "-h") = args.first().map(String::as_str) {
         return say(&format!(
             "refinery_month play [MONTH] [DAYS] [alone]\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
@@ -251,7 +261,7 @@ pub fn run(
             }
         }
         Some("closes") => {
-            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
             works.prepare(&MENU);
             for month in first..first + months {
                 let real = sealed.then(|| Hidden::new(month).works(&works));
@@ -271,7 +281,7 @@ pub fn run(
             }
         }
         Some("books") => {
-            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
             works.prepare(&MENU);
             let manager = if sealed {
                 Manager::Learns
@@ -293,7 +303,7 @@ pub fn run(
             }
         }
         Some("air") => {
-            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
             works.prepare(&MENU);
             let manager = if sealed {
                 Manager::Learns
@@ -312,7 +322,7 @@ pub fn run(
             }
         }
         Some("rins") => {
-            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
             let law = rins::law(number(4, 2026)?)?;
             works.prepare(&MENU);
             let manager = if sealed {
@@ -329,8 +339,26 @@ pub fn run(
                 say(&rins::told(month, manager.name(), &law, &owed))?;
             }
         }
+        Some("marks") => {
+            if sealed {
+                return Err(
+                    "the end of a month is judged on the refinery that everybody knows".into(),
+                );
+            }
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let left = at_once(months as usize, |month| {
+                marks::left(&works, &MENU, first + month as u64, days as usize)
+            })?;
+            for (month, left) in (first..).zip(&left) {
+                say(&marks::told(month, left))?;
+            }
+            for line in marks::mean(&left) {
+                say(&line)?;
+            }
+        }
         Some("proof") => {
-            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
             works.prepare(&MENU);
             let manager = if sealed {
                 Manager::Learns
@@ -371,6 +399,9 @@ pub fn run(
                 _ => RandomState::new().build_hasher().finish(),
             };
             let days = number(1)?;
+            if days == 0 {
+                return Err("a month has at least one day".into());
+            }
             let set = Set {
                 sealed,
                 months: number(0)? as usize,
@@ -386,7 +417,7 @@ pub fn run(
             return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
         }
         Some("play") => {
-            let (month, days) = (number(1, 1)?, number(2, DAYS as u64)?);
+            let (month, days) = (number(1, 1)?, length(2)?);
             let outside = Outside::new(month, days as usize);
             // Beside the lines that the player reads.
             eprintln!("{}\n", help());
@@ -436,7 +467,7 @@ pub fn run(
             return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
         }
         _ => {
-            let (months, days, first) = (number(0, 3)?, number(1, DAYS as u64)?, number(2, 1)?);
+            let (months, days, first) = (number(0, 3)?, length(1)?, number(2, 1)?);
             let start = Instant::now();
             works.prepare(&MENU);
             eprintln!(
