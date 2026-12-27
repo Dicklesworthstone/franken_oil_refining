@@ -556,12 +556,56 @@ impl<'a> Ceiling<'a> {
         })
     }
 
-    /// The most that anyone could have earned in this month with the menu's settings and those that this manager ran.
-    pub fn over(&self, played: &Played) -> Result<Bounded, String> {
+    /// The settings that a ceiling over this month counts with: the menu's and those that this manager ran.
+    pub fn settings(&self, played: &Played) -> Vec<Setting> {
         let mut settings = self.menu.to_vec();
         settings.extend(played.ran.iter().map(|ran| ran.setting));
         settings.sort();
         settings.dedup();
+        settings
+    }
+
+    /// What a ton in each tank is worth after a morning's sales and at the end of the day, day by day, in cents. Last what a ton of crude is worth that the
+    /// refinery could have taken while it stood.
+    pub fn worths(&self) -> impl Iterator<Item = Vec<i128>> {
+        // A step has one row for the refinery's hours, and then one for each stock.
+        let steps = self.multipliers.chunks(STOOD + 2);
+        steps.map(|step| step[1..].iter().map(|worth| worth.floor()).collect())
+    }
+
+    /// The multipliers with every day's hours priced anew: at what the best of this problem's settings makes of a ton of crude, by the worths of that day and
+    /// the exact yields. The solver works with yields on a grid of a thousandth. Its price for an hour can be too high, or so low that several settings
+    /// lie above it, and either makes the ceiling looser than the worths are. No other price for the hours proves less by more than their rounding.
+    fn with_exact_hours(&self, horizon: &Horizon) -> Result<Vec<Q>, forl_plan::Arithmetic> {
+        let mut multipliers = self.multipliers.clone();
+        let steps = multipliers.chunks_mut(horizon.stocks.len() + 1);
+        for (step, day) in steps.zip(&horizon.days) {
+            let (hours, worths) = step.split_first_mut().expect("a row for the hours");
+            let mut best = Q::ZERO;
+            for (activity, offer) in horizon.activities.iter().zip(&day.offers) {
+                // Whatever takes hours takes one for an hour's crude. In the morning nothing runs.
+                if activity.loads.is_empty() || offer.maximum == Some(0) {
+                    continue;
+                }
+                let mut makes = Q::integer(offer.profit);
+                if let Some(feed) = activity.feed {
+                    makes = makes.sub(worths[feed])?;
+                }
+                for made in &activity.yields {
+                    if let Some(stock) = made.stock {
+                        makes = makes.add(made.nominal.mul(worths[stock])?)?;
+                    }
+                }
+                best = best.max(makes);
+            }
+            *hours = Q::integer(best.ceil());
+        }
+        Ok(multipliers)
+    }
+
+    /// The most that anyone could have earned in this month with the menu's settings and those that this manager ran.
+    pub fn over(&self, played: &Played) -> Result<Bounded, String> {
+        let settings = self.settings(played);
         let plant = Plant::new(self.works, &settings);
         let horizon = month(&plant, self.outside)?;
         let window = horizon
@@ -573,8 +617,10 @@ impl<'a> Ceiling<'a> {
             )
             .map_err(|why| format!("{why:?}"))?;
         let point = point(&plant, &horizon, played).map_err(|why| format!("{why:?}"))?;
+        let multipliers = self.with_exact_hours(&horizon);
+        let multipliers = multipliers.map_err(|why| format!("{why:?}"))?;
         let certificate =
-            check(window.problem(), &point, &self.multipliers).map_err(|why| format!("{why:?}"))?;
+            check(window.problem(), &point, &multipliers).map_err(|why| format!("{why:?}"))?;
         // Every ship is paid in full here, and what stays on it is paid back in the problem. The opening stocks count at the usual prices.
         let usual = usual_prices();
         let hour_fg = self.works.mass_fg(&self.works.usual().crude().inventory) as i128;
@@ -652,7 +698,7 @@ fn worths(horizon: &Horizon) -> Vec<BTreeMap<usize, Vec<i128>>> {
 }
 
 /// The day and the hour of the month at which each ship lands.
-fn ships(outside: &Outside) -> impl Iterator<Item = (usize, i64)> {
+pub fn ships(outside: &Outside) -> impl Iterator<Item = (usize, i64)> {
     let days = outside.prices.len() - 1;
     let lands = |(number, late): (usize, &i64)| (SHIPS[0] + SHIPS[1] * number) as i64 * 24 + late;
     let hours = outside.late.iter().enumerate().map(lands);

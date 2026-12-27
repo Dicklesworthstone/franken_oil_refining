@@ -46,7 +46,7 @@ beads = ["RC-09", "RC-10", "RC-11", "RC-31", "RC-34", "RC-35", "BD-159", "BD-170
 gates = ["G-GYM-01", "G-GYM-02", "G-GYM-03", "G-GYM-04:M1", "G-GYM-05", "G-GYM-06", "G-GYM-07", "G-GYM-08", "G-SG-01:M1", "G-Q001"]
 phase = "M1"
 state = "slice_landed"
-so_far = "a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 87% of a proved ceiling"
+so_far = "a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 88% of a proved ceiling"
 
 [[goal]]
 id = "GOAL-05"
@@ -252,10 +252,11 @@ state = "designed"
 [[goal]]
 id = "NS-16"
 statement = "An outsider checks a result offline without trusting this project"
-beads = ["BD-207", "BD-326", "BD-330", "BD-333", "BD-279"]
+beads = ["RC-44", "BD-207", "BD-326", "BD-330", "BD-333", "BD-279"]
 gates = ["G-VV-RG5-03:M1", "G-VV-RG5-03:M2", "G-VV-RG5-03:M3", "G-M6-EXT"]
 phase = "M6"
-state = "gated"
+state = "slice_landed"
+so_far = "a page of plain Python replays a made-up month at the refinery and proves what nobody could have earned beyond, without any code of FORL; nothing is signed yet, and no outsider has tried it"
 
 [[goal]]
 id = "NS-17"

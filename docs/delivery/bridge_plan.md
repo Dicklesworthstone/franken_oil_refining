@@ -146,7 +146,7 @@ None can be performed today. "Parts" lists what exists towards it.
 | NS-13 A real refiner adopts agents | NOT_STARTED | Outreach packet in progress | BD-228 to 235, deferred to the owner |
 | NS-14 Specialty refiner with franchise state | NOT_STARTED | None | BD-236 (53), BD-374 (52) |
 | NS-15 Prepare an MOC package; a human approves | NOT_STARTED | Human-act registry | BD-225 (23), BD-306 (37) |
-| NS-16 Verify a claim offline | NOT_STARTED | Digest chains | BD-207 (22), BD-279 (106) |
+| NS-16 Verify a claim offline | PARTIAL | A page of plain Python replays a month at the refinery and proves its ceiling from whole numbers, without FORL (RC-44). No signatures, no chain over a whole season | BD-207 (22), BD-279 (106) |
 | NS-17 The owner asks how far each capability has come | NOT_STARTED | None | BD-196.1 (17), RC-14 |
 
 ### 3.3 Bets (L956–976)
@@ -345,7 +345,7 @@ are estimates, not measurements.
   235.28 cents where 235.70 were planned. With 2 points too much product in the table it misses its plan by 7.22 cents, and 6.55 of
   them are booked as yield.
   Since RC-35 the same exact solver plans the refinery from crude (RC-34) ten days ahead, without knowing prices or ships beforehand. Over
-  100 fresh months it earns 0.75 [0.68, 0.83] million made-up dollars more than the best simple manager and gets 87% of a ceiling that is proved
+  100 fresh months it earns 0.75 [0.68, 0.83] million made-up dollars more than the best simple manager and gets 88% of a ceiling that is proved
   for each month. That ceiling speaks about the eight settings of the planner's menu and those that a player ran, and about no other.
 - **Before:** plans knew prices but no plant; the plant knew physics but no money.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.

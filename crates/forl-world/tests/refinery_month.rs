@@ -19,9 +19,10 @@ use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::outside::{help, play_outside};
 use month::plant::{
-    self, Action, CRUDE, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS, SHIP_HOURS, STOCKS,
-    jetty_fg, makes_fg,
+    self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS,
+    SHIP_HOURS, STOCKS, jetty_fg, makes_fg,
 };
+use month::proof;
 use month::site::{self, own_gas};
 use month::truth::{CATALYSTS, Hidden};
 use std::sync::LazyLock;
@@ -1264,4 +1265,98 @@ fn a_sale_that_nobody_booked_is_missing_from_its_tank() {
     let holds = books.journal.balance(&Account::Stock(plant::tank(stock)));
     let left = played.stood.last().unwrap()[stock] as i128;
     assert_eq!(holds.mass_fg - left, forgotten.mass_fg as i128);
+}
+
+/// The most that anybody could have earned, as `scripts/verify/check_month.py` finds it: every hour, sale and ton in a tank taken at its best against the
+/// worths. Cents times femtograms in a ton.
+fn at_most(
+    works: &Works,
+    menu: &[Setting],
+    outside: &Outside,
+    opened: [u128; STOCKS.len()],
+    worths: &[Vec<i128>],
+) -> i128 {
+    let usual = STOCKS
+        .each_ref()
+        .map(|stock| i128::from(stock.dollars) * 100);
+    let crude = works.mass_fg(&works.usual().crude().inventory) as i128;
+    let made = |hour: &month::hours::Hour, stock| makes_fg(works, hour, stock) as i128;
+    let room = |stock| match stock {
+        CRUDE => crude * i128::from(CRUDE_ROOM_HOURS),
+        _ => made(&works.usual(), stock) * i128::from(ROOM_HOURS),
+    };
+    let days = outside.prices.len() - 1;
+    let stood = STOCKS.len();
+    let mut most = 0;
+    for stock in 0..STOCKS.len() {
+        most += opened[stock] as i128 * (worths[0][stock] - usual[stock]);
+        let last = usual[stock] - worths[2 * days - 1][stock];
+        most += last.max(0) * room(stock);
+    }
+    let idle = 24 * days as i128 * crude;
+    most += (-worths[2 * days - 1][stood]).max(0) * idle;
+    for pair in worths.windows(2) {
+        for stock in 0..STOCKS.len() {
+            most += (pair[1][stock] - pair[0][stock]).max(0) * room(stock);
+        }
+        most += (pair[1][stood] - pair[0][stood]).max(0) * idle;
+    }
+    for day in 0..days {
+        let price = |stock: usize| i128::from(outside.prices[day][stock]);
+        let (morning, evening) = (&worths[2 * day], &worths[2 * day + 1]);
+        for (stock, worth) in morning.iter().enumerate().take(stood).skip(1) {
+            most += (price(stock) - worth).max(0) * jetty_fg(works, stock) as i128;
+        }
+        let runs = menu.iter().map(|setting| {
+            let hour = works.at(*setting).unwrap();
+            let products = (1..STOCKS.len()).map(|stock| made(&hour, stock) * evening[stock]);
+            let wear = i128::from(plant::wear_cents(setting.inlet)) * FG_PER_TON;
+            products.sum::<i128>() - evening[CRUDE] * crude - wear
+        });
+        most += 24 * runs.max().unwrap().max(evening[stood] * crude);
+        let ships = month::ahead::ships(outside).filter(|(there, _)| *there == day);
+        let ship = ships.count() as i128 * i128::from(SHIP_HOURS) * crude;
+        most += ship * (evening[CRUDE] - price(CRUDE));
+        most += ship * (price(CRUDE) - evening[CRUDE] - evening[stood]).max(0);
+    }
+    most
+}
+
+#[test]
+fn a_stranger_proves_the_ceiling_from_the_worths_alone() {
+    let works = &*WORKS;
+    let outside = Outside::new(5, 12);
+    let ceiling = Ceiling::new(works, &MENU, &outside).unwrap();
+    let played = play_as(works, works, &outside, Manager::Waits).unwrap();
+    let worths: Vec<_> = ceiling.worths().collect();
+    assert_eq!(worths.len(), 24);
+    assert!(worths.iter().all(|step| step.len() == STOCKS.len() + 1));
+    let bound = ceiling.over(&played).unwrap().most;
+    // A ceiling counts with the menu that it was made for and with whatever else this manager ran.
+    let settings = ceiling.settings(&played);
+    let proved = at_most(works, &settings, &outside, played.opened, &worths);
+    // FORL rounds yields up and rooms up, so its own ceiling is a little higher, by less than one in a thousand.
+    assert!(
+        proved <= bound * FG_PER_TON,
+        "{} of {bound}",
+        proved / FG_PER_TON
+    );
+    assert!(
+        proved > (bound - bound / 1000) * FG_PER_TON,
+        "{} of {bound}",
+        proved / FG_PER_TON
+    );
+    assert!(played.earned() * FG_PER_TON <= proved);
+    // Bad worths prove a worse ceiling and never a wrong one.
+    let none = vec![vec![0; STOCKS.len() + 1]; 24];
+    assert!(at_most(works, &settings, &outside, played.opened, &none) > proved);
+
+    let line = proof::told(5, "waits", works, &outside, &ceiling, &played).unwrap();
+    for part in [
+        format!("\"earned_cents\":{},", played.earned()),
+        format!("\"most_cents\":{bound},"),
+    ] {
+        assert!(line.contains(&part), "{part}");
+    }
+    assert!(line.ends_with("]]}") && !line.contains('\n'));
 }

@@ -13,6 +13,7 @@
 //! With `books` after the three numbers it also prints the trades and runs behind each line.
 //! `refinery_month books [MONTHS] [DAYS] [FIRST] [entries]` (or `sealed books`) journals every ship, run and sale of a planned month once, in cents and
 //! femtograms, and closes the books beside what the month says: `refinery_month/ledger.rs`. With `entries` it prints each one with its legs.
+//! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
 //! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
 //! `refinery_month settings A B C ...` settles one hour under each setting KEROSENE/DIESEL/GASOIL in thousandths of the usual flows, 1000/950/1000 for
@@ -43,6 +44,8 @@ pub mod managers;
 pub mod outside;
 #[path = "refinery_month/plant.rs"]
 pub mod plant;
+#[path = "refinery_month/proof.rs"]
+pub mod proof;
 #[path = "refinery_month/truth.rs"]
 pub mod truth;
 
@@ -279,6 +282,31 @@ pub fn run(
                         say(&line)?;
                     }
                 }
+            }
+        }
+        Some("proof") => {
+            let (months, days, first) = (number(1, 3)?, number(2, DAYS as u64)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let manager = if sealed {
+                Manager::Learns
+            } else {
+                Manager::Plans
+            };
+            for month in first..first + months {
+                let real = sealed.then(|| Hidden::new(month).works(&works));
+                let runs = real.as_ref().unwrap_or(&works);
+                let menu = suited(&works, runs, &MENU);
+                let outside = Outside::new(month, days as usize);
+                let ceiling = Ceiling::new(runs, &menu, &outside)?;
+                let played = play_as(&works, runs, &outside, manager)?;
+                say(&proof::told(
+                    month,
+                    manager.name(),
+                    runs,
+                    &outside,
+                    &ceiling,
+                    &played,
+                )?)?;
             }
         }
         Some("enter") => {

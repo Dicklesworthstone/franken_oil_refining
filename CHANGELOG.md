@@ -3362,6 +3362,20 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   its own now, and it is empty again when everything is taken back.
 - It is the first slice of BD-125, and it shows a margin and no profit: no tickets, no title, no taxes, no wages.
 
+## 74) A month that a stranger can check (RC-44)
+
+- **Nobody has to believe FORL's ceiling.** `refinery_month proof` prints a month with its prices, ships, runs and sales and a list of worths, and `scripts/verify/check_month.py`, a page of
+  Python without any library, plays it again and proves from whole numbers what nobody could have earned beyond.
+- A wrong list of worths cannot fool it: every list proves a bound, and a bad one only proves a higher one. Six thousand made-up months played with dice found no player above it, and
+  twenty-five planted lies are all found. The first draft was wrong for ships that come every day: it would have proved less than nothing for a month that earns well. Such a line is
+  now refused.
+- An independent reader then found that the second draft accepted months that never were: crude given back to a ship that never came, for 2.8 million dollars, a ship listed twice, a day
+  left out. All of these are among the planted lies now, and the money has to agree to the cent.
+- **It found FORL's own ceiling too high**, by about one part in a hundred: 18.42 million dollars where 18.20 can be proved, in the first month that it read. FORL had priced an hour of the
+  refinery from yields rounded to a thousandth. Every ceiling is lower now, and every manager stands closer to it. Over the hundred months of RC-35 the planner gets 88% now, not 87%, and the one that
+  cheats 99.0%, not 97.7%.
+- It takes the refinery's hourly tons as given, and nothing is signed yet.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -1898,14 +1898,14 @@ hold, then the refinery runs and a ship may land.
   kilograms that the rounding can add. Crude stays on a ship only if the refinery stood before for at least as many hours; the first ship
   finds room for all of it, and each later one as well, as long as the refinery runs.
 - **What it is worth.** Over 100 months of 30 days that had no part in building the planner, it earns 20.18 million a month, which is
-  0.75 [0.68, 0.83] million more than `waits for a price`, the best of the simple managers (19.43). It gets 87% of the ceiling, they 84%, and the
-  planner that cheats 97.7%. So most of what the planner leaves is the worth of knowing prices and ships ahead. The ceiling's cuts were mended after
-  three of these months had been looked at, so its share is not as fresh as the planner's lead.
-- **How close the ceiling lies.** In a middling month the manager that cheats gets 98.5% of it. In 6 of the 100 months it gets less than 90%, at worst
-  48% (month 2029: crude was dear, and a ton of it left 6 dollars at the prices of the day, where 40 are usual). There the ceiling stands at 10.92 million. SciPy's solver
+  0.75 [0.68, 0.83] million more than `waits for a price`, the best of the simple managers (19.43). It gets 88% of the ceilings' sum, they 85%, and
+  the planner that cheats 99.0%. So most of what the planner leaves is the worth of knowing prices and ships ahead. The ceiling was mended twice after
+  some of these months had been looked at, the second time by RC-44, so its share is not as fresh as the planner's lead.
+- **How close the ceiling lies.** In a middling month the manager that cheats gets 99.9% of it. In 5 of the 100 months it gets less than 90%, at worst
+  49% (month 2029: crude was dear, and a ton of it left 6 dollars at the prices of the day, where 40 are usual). There the ceiling stands at 10.75 million. SciPy's solver
   finds 10.67 as the best that the problem allows, and 7.17 when no crude may stay on a ship. In the problem the refinery stands whenever that pays,
   and the crude of a later ship goes unpaid; in the month it stands only when a tank is full. So the proof loses little there, and the problem
-  is what is loose. A ceiling is never too low, but in such months it says little. `evidence/RC-35/` has every month.
+  is what is loose. A ceiling is never too low, but in such months it says little. `evidence/RC-44/` has every month.
 
 ### A month with a sealed catalyst (RC-37)
 
@@ -1995,6 +1995,24 @@ apart. `examples/refinery_month/closes.rs` does the work, and `refinery_month se
   a few cents.
 - **What it does not show.** The causes are those of an account and not of the world: a planner that sells later because a price fell shows up under days as well as
   under prices. Nobody's meters are in it: masses and yields are the simulator's own. `lane=synthetic gate_eligible=false`.
+
+### A month for somebody who does not trust FORL (RC-44)
+
+`refinery_month proof [MONTHS] [DAYS] [FIRST]` prints a planned month in one line: its prices, ships and tanks, what an hour under each setting makes, every run, sale and ship, and a list of
+worths, what a ton in each tank shall count after each morning's sales and at the end of each day. `scripts/verify/check_month.py` reads such a line. It needs Python and nothing else, no part of
+FORL and no solver, and every number in it is a whole one.
+
+- **It plays the month again** from its moves by the rules of the game, and adds up the money to the cent. Every hour is told, each ship lands once, a setting changes only in the morning, the
+  refinery runs as many hours as fit, and no tank and no jetty takes more than it can.
+- **It proves what nobody could have passed**, from any list of worths. An hour, a sale and a ton that waits in a tank are each taken at their best against the worths. Bad worths give a
+  high bound and never a wrong one, so nobody has to trust whoever wrote the list. Why that is so stands at its head. One step of it needs ships that leave enough time between them, as
+  the month's do, and a line on which they do not is refused.
+- **It mended FORL's own ceiling.** For the first month that it read, it proved 18.20 million where FORL proved 18.42. FORL's solver works with yields on a grid of a thousandth, and so it priced
+  an hour of the refinery up to 72 cents a ton of crude too high. `Ceiling::over` works that price out anew from the exact yields now.
+- FORL's own ceiling still rounds yields and rooms in the player's favour, so the stranger's bound is a little lower. `a_stranger_proves_the_ceiling_from_the_worths_alone` holds the two within
+  one part in a thousand.
+- **What it does not prove:** that these were the prices, ships and tanks of the month with this number, that an hour at a real refinery makes what the line says, or that a setting that is not on the line would not do better. It takes the hourly tons as given. No
+  signature says who made the line.
 
 ### The month's books (RC-42)
 

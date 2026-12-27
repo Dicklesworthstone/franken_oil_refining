@@ -47,7 +47,9 @@ five managers play behind the gym's contract. Your own program can play it too, 
 refinery from crude for a month: set three flows of the crude tower, ask what an hour would make, and sell from the tanks
 ([`refinery_month`](crates/forl-world/CONTRACT.md#a-month-at-the-refinery-from-crude-rc-34)). Its ships, tanks and prices
 are invented. At the end it reads what it earned, what FORL's own planner earned, and a proved ceiling: what nobody could
-have passed with the settings of the planner's menu and those that it ran itself. Several unit models are
+have passed with the settings of the planner's menu and those that it ran itself. A
+[short Python program](scripts/verify/check_month.py) that shares no code with FORL plays such a month again and proves
+its ceiling, so nobody has to take the solver's word for it. Several unit models are
 held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
 and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says how far each one misses, and which units are invented.
 
@@ -57,7 +59,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:1e2b0d2b076b1e7bce7bd429063bc405118e83963dfb55d3c46a38370594effd -->
+<!-- status:begin blake3:d5dc3622e4c47ad70b3a5e7b40b08edcf1106dbba4fa20a48d64febd5a88daf2 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -85,7 +87,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-01 | Every management domain has typed decisions, a data model and a gate | M1 | designed | 0 of 1 | no gate |
 | GOAL-02 | Every reported physical quantity adds up from whole amounts of each element | M0 | slice landed: 100,000 steps through cracker, reformer and coker close exactly in five elements; other units and tanks are not in that chain | 0 of 2 | 0 of 2 |
 | GOAL-03 | The truth stays sealed, and agents plan with a model fitted from what they can see | M1 | slice landed: the refinery's month can hide how active a catalyst is, behind a type that opens only with a reader's credential; a planner learns that one number from the lab, and a plain rule earns as much. Nobody fits a whole model yet | 1 of 4 | 0 of 1 |
-| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 87% of a proved ceiling | 6 of 17 | 0 of 10 |
+| GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 88% of a proved ceiling | 6 of 17 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
 | GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | gated | 0 of 6 | 0 of 5 |
@@ -110,7 +112,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | NS-13 | A real refiner adopts agents, one step at a time | M2-PILOT | gated | 0 of 3 | 0 of 3 |
 | NS-14 | Specialty refiners get their own plants, customers and approvals | M2-PUBLIC | gated | 0 of 2 | 0 of 1 |
 | NS-15 | An agent prepares a management-of-change package, and a qualified person approves it | M2-PILOT | designed | 0 of 2 | no gate |
-| NS-16 | An outsider checks a result offline without trusting this project | M6 | gated | 0 of 5 | 0 of 4 |
+| NS-16 | An outsider checks a result offline without trusting this project | M6 | slice landed: a page of plain Python replays a made-up month at the refinery and proves what nobody could have earned beyond, without any code of FORL; nothing is signed yet, and no outsider has tried it | 0 of 6 | 0 of 4 |
 | NS-17 | The owner sees how far each requested capability has come | WK0 | slice landed: one table of the plan's goals, scenarios, bets and anti-goals with their beads, gates and state; no view of single capabilities | 1 of 2 | no gate |
 | BET-01 | Cuts of 5 °C, with the naphtha resolved by molecule type, are fine enough for decisions | M1 | gated | 0 of 3 | 0 of 3 |
 | BET-02 | The simulator runs 300 refinery-years an hour on one core | M0 | slice landed: 144, on a generated plant of the size that the gate asks for | 1 of 6 | 0 of 3 |
@@ -143,7 +145,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 18 with a slice landed, 33 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 19 with a slice landed, 32 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->
