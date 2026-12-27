@@ -1865,6 +1865,13 @@ refuses at once what the jetty cannot load.
     cargo run --release --locked -p forl-world --example refinery_month -- play 1 30
     cargo test --release --locked -p forl-world --test refinery_month
 
+Settling the menu takes most of a minute, and no month changes a settled hour. So `refinery_month keep [A B C ...]` prints the hours of the menu and of any
+other settings as a text (`examples/refinery_month/kept.rs`), and `refinery_month --hours FILE play 1 30` begins from it. The text ends with a digest of all that
+stands before it, and one in which any character is another is refused. It is no proof of who settled the hours: whoever changes a number can make the digests
+for it. A month from kept hours is the same month to the last digit, it knows no setting that the text lacks, and it cannot be sealed, because a hidden
+catalyst needs hours of its own. With `alone` behind DAYS a play ends with the player's own line, without the other managers and without `most_usd`, so an answer
+comes at once.
+
 `scripts/e2e/rc_34_play.sh OUT` lets a Python program that is no part of FORL play three months over real pipes: once by itself, once with the same
 commands again, and once so that it hangs up halfway.
 
@@ -1937,8 +1944,8 @@ one, which runs, and the book's, which every manager and player asks.
 One month says little about a player: prices and ships make more of a difference than the player does. `refinery_month enter MONTHS DAYS [SECRET] --
 PROGRAM` plays a whole set with it, `refinery_month sealed enter` one with hidden catalysts, and `examples/refinery_month/entrant.rs` does the work.
 
-- **What is fixed first.** The design holds the rules as they are printed, the usual prices, the settled hours of the menu, FORL's own managers and what
-  will be compared. The design and a secret give the months. FORL's managers play all of them, and what they earned is committed to. All of it is in the
+- **What is fixed first.** The design holds the rules as they are printed, the usual prices, the settled hours of the menu, which other settings can be run,
+  FORL's own managers and what will be compared. The design and a secret give the months. FORL's managers play all of them, and what they earned is committed to. All of it is in the
   name of the battery (`BatteryManifest`, `BatteryId` of `forl-gym-contract`), and that name is printed before the program's first month.
 - **Whom it is compared with.** One rival is declared in the first line: `plans ahead`, and in a sealed set `learns the catalyst`. The other managers'
   lines are printed as well, but whoever picks the best of six afterwards picks luck too.

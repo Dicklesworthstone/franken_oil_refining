@@ -3338,6 +3338,13 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - `refinery_month sealed closes` does it with a hidden catalyst. Then the diesel that was no good stands under the yields. With `books` as the last word the program also prints the trades and runs, so
   that anybody can split the difference again.
 
+## 71) The month in a browser (RC-40)
+
+- **The month fits into a browser.** `refinery_month` compiles to WebAssembly and plays there from kept hours, so nothing of the refinery has to be settled first.
+- **Settled hours can be kept.** `refinery_month keep` writes them as a text, and `refinery_month --hours FILE` begins from it without settling any. The text ends with its own digest, so a changed
+  character is found.
+- `refinery_month play MONTH DAYS alone` leaves out the other managers and the ceiling.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -79,10 +79,9 @@ impl Set {
             hour.digest()
         });
         let hours: Vec<_> = hours.collect();
-        let hours: Vec<&[u8]> = hours
-            .iter()
-            .map(|hour| hour.as_bytes().as_slice())
-            .collect();
+        let knows = book.knows().expect("hours from a text go back into one");
+        let hours = hours.iter().map(|hour| hour.as_bytes().as_slice());
+        let hours: Vec<&[u8]> = hours.chain([knows.as_bytes()]).collect();
         let words = [
             outside::help(),
             help(),
@@ -472,7 +471,7 @@ pub fn enter(
     let mut earned = Vec::new();
     for (k, (month, (ceiling, _))) in months.iter().zip(&before).enumerate() {
         let (played, gone) = plays(command, set.patience, book, month)?;
-        say(&result(k as u64 + 1, "you", &played, ceiling)?)?;
+        say(&result(k as u64 + 1, "you", &played, Some(ceiling))?)?;
         if let Some(why) = gone {
             say(&format!(
                 "{{\"month\":{},\"gone\":{}}}",
@@ -485,7 +484,12 @@ pub fn enter(
     // Told only now, but fixed by the battery's name since the beginning.
     for (k, (ceiling, rivals)) in before.iter().enumerate() {
         for (manager, played) in set.managers().iter().zip(rivals) {
-            say(&result(k as u64 + 1, manager.name(), played, ceiling)?)?;
+            say(&result(
+                k as u64 + 1,
+                manager.name(),
+                played,
+                Some(ceiling),
+            )?)?;
         }
     }
     for (place, manager) in set.managers().into_iter().enumerate() {

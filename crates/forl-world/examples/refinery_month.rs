@@ -2,8 +2,8 @@
 //!
 //! `refinery_month [MONTHS] [DAYS] [FIRST]` plays MONTHS (3) made-up months of DAYS (30), from month FIRST (1) on, with four simple managers, one
 //! that plans ahead and one that cheats, and prints what each earned and, with a proof, what nobody could have passed (`most_usd`, `refinery_month/ahead.rs`).
-//! `refinery_month play [MONTH] [DAYS]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the words.
-//! At the end it prints what those managers earned in the same month. `refinery_month help` says how to play.
+//! `refinery_month play [MONTH] [DAYS] [alone]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the words.
+//! At the end it prints what those managers earned in the same month, unless `alone` stands behind DAYS. `refinery_month help` says how to play.
 //! `refinery_month sealed [MONTHS] [DAYS] [FIRST]` and `refinery_month sealed play [MONTH] [DAYS]` do the same with a catalyst in the hydrotreater that
 //! only the refinery knows (`refinery_month/truth.rs`), and `refinery_month sealed check SECRET` draws a catalyst again when its secret is told.
 //! `refinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]` (or `sealed enter`) lets a program play a set of months that is fixed before it begins,
@@ -11,6 +11,8 @@
 //! `refinery_month closes [MONTHS] [DAYS] [FIRST]` (or `sealed closes`) says for each month what the planner had expected to earn on the first morning, what it
 //! did earn, and how much of the difference prices, yields, amounts and days made: `refinery_month/closes.rs`.
 //! With `books` after the three numbers it also prints the trades and runs behind each line.
+//! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
+//! others from such a file, in a second and without settling any hour: `refinery_month/kept.rs`. Only a sealed month needs the refinery itself.
 //! `refinery_month settings A B C ...` settles one hour under each setting KEROSENE/DIESEL/GASOIL in thousandths of the usual flows, 1000/950/1000 for
 //! example, and prints what it makes or why the refinery refuses.
 //!
@@ -60,16 +62,21 @@ fn result(
     month: u64,
     manager: &str,
     played: &Played,
-    ceiling: &Ceiling<'_>,
+    ceiling: Option<&Ceiling<'_>>,
 ) -> Result<String, String> {
     let dollars = |cents: i128| cents / 100;
-    // A ceiling is told in whole dollars that nobody passed either.
-    let most = -(-ceiling.over(played)?.most).div_euclid(100);
+    let most = match ceiling {
+        Some(ceiling) => {
+            // A ceiling is told in whole dollars that nobody passed either.
+            let most = -(-ceiling.over(played)?.most).div_euclid(100);
+            format!("\"most_usd\":{most},")
+        }
+        None => String::new(),
+    };
     Ok([
         format!("{{\"month\":{month},\"manager\":{}", quoted(manager)),
         format!("\"earned_usd\":{}", dollars(played.earned())),
-        format!("\"most_usd\":{most}"),
-        format!("\"sales_usd\":{}", dollars(played.sales)),
+        format!("{most}\"sales_usd\":{}", dollars(played.sales)),
         format!("\"crude_usd\":{}", dollars(played.crude)),
         format!("\"stocks_usd\":{}", dollars(played.stocks)),
         format!("\"wear_usd\":{}", dollars(played.wear)),
@@ -98,7 +105,7 @@ fn own(
         let start = Instant::now();
         let played = play_as(book, works, outside, manager)?;
         *took += start.elapsed();
-        result(month, manager.name(), &played, ceiling)
+        result(month, manager.name(), &played, Some(ceiling))
     });
     each.collect()
 }
@@ -162,6 +169,19 @@ fn sealed_months(book: &Works, months: Range<u64>, days: usize) -> Result<(), St
 #[allow(dead_code)]
 fn main() -> Result<(), String> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
+    if args.first().is_none_or(|word| word != "--hours") {
+        return run(args, Works::new);
+    }
+    let file = args.get(1).ok_or("--hours FILE")?;
+    let text = std::fs::read_to_string(file).map_err(|error| format!("{file}: {error}"))?;
+    run(args.split_off(2), || Works::kept(&text))
+}
+
+/// The program, at a refinery that is asked for when there is something to play.
+pub fn run(
+    mut args: Vec<String>,
+    refinery: impl FnOnce() -> Result<Works, String>,
+) -> Result<(), String> {
     let sealed = args.first().is_some_and(|word| word == "sealed");
     if sealed {
         args.remove(0);
@@ -173,7 +193,7 @@ fn main() -> Result<(), String> {
     };
     if let Some("help" | "--help" | "-h") = args.first().map(String::as_str) {
         return say(&format!(
-            "refinery_month play [MONTH] [DAYS]\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
+            "refinery_month play [MONTH] [DAYS] [alone]\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
              refinery_month sealed enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\n{}\n\n{}\n\n{}",
             help(),
             sealed_help(),
@@ -184,8 +204,18 @@ fn main() -> Result<(), String> {
         let secret = number(1, 0)?;
         return say(&revealed(0, secret));
     }
-    let works = Works::new()?;
+    let works = refinery()?;
+    if sealed && !works.settles() {
+        return Err("a sealed month settles its own hours, so it needs the refinery".into());
+    }
     match args.first().map(String::as_str) {
+        Some("keep") => {
+            let asked = args[1..].iter().map(|text| setting(text));
+            let asked = asked.collect::<Result<Vec<_>, _>>()?;
+            works.prepare(&[&MENU[..], &asked].concat());
+            let text = works.keep()?;
+            return say(text.trim_end());
+        }
         Some("settings") => {
             let asked = args[1..]
                 .iter()
@@ -275,10 +305,14 @@ fn main() -> Result<(), String> {
             if sealed {
                 say(&revealed(month, secret))?;
             }
+            if args.get(3).is_some_and(|word| word == "alone") {
+                say(&result(month, "you", &played, None)?)?;
+                return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+            }
             works.prepare(&MENU);
             let menu = suited(&works, runs, &MENU);
             let ceiling = Ceiling::new(runs, &menu, &outside)?;
-            say(&result(month, "you", &played, &ceiling)?)?;
+            say(&result(month, "you", &played, Some(&ceiling))?)?;
             let managers = if sealed {
                 Manager::SEALED
             } else {

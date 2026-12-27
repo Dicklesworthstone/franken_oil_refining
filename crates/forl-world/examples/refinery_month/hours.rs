@@ -23,6 +23,9 @@ use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock};
 
+#[path = "kept.rs"]
+mod kept;
+
 pub const HOUR_NS: i64 = 3_600_000_000_000;
 /// The order of the seven elements in a [`MaterialAmount::Attributed`].
 const ELEMENTS: [u8; 7] = [6, 1, 16, 7, 8, 28, 23];
@@ -131,16 +134,10 @@ impl Hour {
         let comes: Vec<Named> = named(whole.comes()).chain(named(own.comes())).collect();
         // The refinery burns these itself.
         let burnt = |name: &str| own_gas::GASES.iter().any(|gas| gas.1 == name);
-        let mut leaves: Vec<Named> = named(whole.leaves())
+        let leaves: Vec<Named> = named(whole.leaves())
             .filter(|product| !burnt(product.0))
             .chain(named(own.leaves()))
             .collect();
-        let diesel = leaves.iter_mut().find(|product| product.0 == "diesel");
-        let diesel = diesel.expect("a refinery that makes diesel");
-        let sulfur_ppm = site::sulfur_ppmw(basis, &diesel.1);
-        if sulfur_ppm > SULFUR_PPM {
-            diesel.0 = OFF_SPEC;
-        }
         let heat_j = i64::try_from(whole.heat_j() + own.heat_j())
             .map_err(|_| RunError::ArithmeticOverflow)?;
         let lifted = pumps::cooled_w(&own, &machines)
@@ -159,6 +156,28 @@ impl Hour {
         let taken_w = machines.iter().map(|machine| machine.watt()).sum::<f64>()
             + lifted.iter().map(|pump| pump.wire_w()).sum::<f64>();
         let left_w = own.steam.mains.watt() - taken_w;
+        let hour = Self::of(basis, setting, comes, leaves, heat_j, left_w);
+        Ok(hour.expect("a refinery that makes diesel"))
+    }
+
+    /// What follows from the streams of an hour: the sulfur of its diesel, how that diesel is called, and the digest.
+    fn of(
+        basis: &Basis,
+        setting: Setting,
+        comes: Vec<Named>,
+        mut leaves: Vec<Named>,
+        heat_j: i64,
+        left_w: f64,
+    ) -> Result<Self, &'static str> {
+        let mut diesel = leaves.iter_mut();
+        let diesel = diesel.find(|product| ["diesel", OFF_SPEC].contains(&product.0));
+        let diesel = diesel.ok_or("no diesel leaves")?;
+        let sulfur_ppm = site::sulfur_ppmw(basis, &diesel.1);
+        diesel.0 = if sulfur_ppm > SULFUR_PPM {
+            OFF_SPEC
+        } else {
+            "diesel"
+        };
         let mut out = Encoder::new();
         out.field(&setting.bytes());
         for (name, stream) in comes.iter().chain(&leaves) {
@@ -238,7 +257,8 @@ pub type Answer = Result<Arc<Hour>, Arc<str>>;
 /// The refinery, and every setting that somebody has asked it for.
 pub struct Works {
     pub basis: Basis,
-    built: Site,
+    /// Nothing, if it knows no other hours than those that it was given.
+    built: Option<Site>,
     /// How it runs when a month opens.
     pub opens: Setting,
     /// The hour that gave the units, the tanks and the jetty their size.
@@ -253,7 +273,7 @@ impl Works {
         let built = site::usual_size(&basis).map_err(|error| told(&error))?;
         Ok(Self {
             basis,
-            built,
+            built: Some(built),
             opens: Setting::USUAL,
             usual: OnceLock::new(),
             book: Mutex::default(),
@@ -262,8 +282,10 @@ impl Works {
 
     /// The same refinery with a catalyst in its hydrotreater that is so many times as active. Everything else is as large as here.
     pub fn with_catalyst(&self, activity: f64) -> Self {
-        let mut built = self.built.clone();
-        built.bed.activity *= activity;
+        let built = self.built.clone().map(|mut built| {
+            built.bed.activity *= activity;
+            built
+        });
         Self {
             basis: site::basis(),
             built,
@@ -273,12 +295,19 @@ impl Works {
         }
     }
 
+    /// Whether it can work out an hour that nobody has asked for yet.
+    pub fn settles(&self) -> bool {
+        self.built.is_some()
+    }
+
     /// The hour under a setting. It is settled when somebody asks for it first, and a refusal is kept as well.
     pub fn at(&self, setting: Setting) -> Answer {
         if let Some(known) = self.book.lock().unwrap().get(&setting) {
             return known.clone();
         }
-        let mut built = self.built.clone();
+        let Some(mut built) = self.built.clone() else {
+            return Err("nobody worked this setting out beforehand".into());
+        };
         built.bed.inlet_k += f64::from(setting.inlet);
         let hour = Hour::settle(&self.basis, &built, setting);
         let answer = hour.map(Arc::new).map_err(|error| told(&error).into());
@@ -293,6 +322,9 @@ impl Works {
 
     /// Settle these at the same time, on one thread each.
     pub fn prepare(&self, settings: &[Setting]) {
+        if self.built.is_none() {
+            return;
+        }
         std::thread::scope(|scope| {
             for &setting in settings {
                 scope.spawn(move || self.at(setting));

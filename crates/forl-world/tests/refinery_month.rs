@@ -6,6 +6,7 @@ mod month;
 
 use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
 use forl_gym_contract::{WorkBudget, WorldRunner};
+use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, suited};
 use month::closes::{self, apart, cents, expected};
 use month::entrant::{Beside, Set, enter, student};
@@ -129,6 +130,94 @@ fn the_usual_hour_is_the_example_s_own() {
         assert!(example.into_iter().eq(month));
     }
     assert_eq!(i128::from(hour.heat_j), whole.heat_j() + own.heat_j());
+}
+
+/// Whoever has the settled hours in a text plays the same month, and a digit that is not theirs is found.
+#[test]
+fn a_month_from_kept_hours_is_the_same_month() {
+    let text = WORKS.keep().unwrap();
+    let kept = Works::kept(&text).unwrap();
+    assert_eq!(kept.keep().unwrap(), text);
+    let outside = Outside::new(2, 8);
+    let [here, there] = [&*WORKS, &kept].map(|works| {
+        let mut heard = Vec::new();
+        let words = "try 1000/800/1000\nrun 1000/950/1000\nsell diesel 900\ndone\n".as_bytes();
+        let played = play_outside(works, works, &outside, words, &mut heard).unwrap();
+        (played.world, played.earned(), heard)
+    });
+    assert_eq!(here, there);
+
+    // It settles nothing, and it says so.
+    let why = kept.at(Setting::new(1000, 990, 1000)).unwrap_err();
+    assert!(why.contains("beforehand"), "{why}");
+    let usual = text
+        .lines()
+        .find(|line| line.starts_with("1000/1000/1000\t"));
+    let usual = usual.unwrap();
+    let last = usual.rsplit(',').next().unwrap();
+    let changed = format!(
+        "{}{}",
+        usual.strip_suffix(last).unwrap(),
+        1 + last.parse::<i64>().unwrap()
+    );
+    let refused = |text: &str| Works::kept(text).err().unwrap();
+    // Whoever changes something and makes the last digest again still has the hour's own digest against him.
+    let signed = |text: &str| {
+        let end = text.rfind("digest\t").unwrap();
+        let digest = Digest32::of("forl.refinery-month.hours.v1", &text.as_bytes()[..end]);
+        format!("{}digest\t{digest}\n", &text[..end])
+    };
+    assert_eq!(signed(&text), text);
+    let why = refused(&signed(&text.replace(usual, &changed)));
+    assert!(why.contains("the hour is not the one"), "{why}");
+    let twice = text.replace(usual, &format!("{usual}\n{usual}"));
+    let why = refused(&signed(&twice));
+    assert!(why.contains("1000/1000/1000 stands there twice"), "{why}");
+    let why = refused(&signed(&text.replace(&format!("{usual}\n"), "")));
+    assert!(why.contains("the usual hour is missing"), "{why}");
+}
+
+/// One character for another anywhere in the text, or an end that is cut off: the text is refused, also where no hour's own digest looks, as in the reason of
+/// a refusal and in the side of a stream.
+#[test]
+fn a_changed_character_of_kept_hours_is_found() {
+    assert!(WORKS.at(TOO_LITTLE).is_err());
+    let text = WORKS.keep().unwrap();
+    let refusal = text.find("\trefused\t").unwrap() + 12;
+    let side = text.find("\tcomes|").unwrap() + 1;
+    let spread = (0..text.len()).step_by(text.len() / 200);
+    for at in spread.chain([refusal, side, text.len() - 2]) {
+        let mut bytes = text.clone().into_bytes();
+        bytes[at] = if bytes[at] == b'7' { b'8' } else { b'7' };
+        let changed = String::from_utf8(bytes).unwrap();
+        assert!(Works::kept(&changed).is_err(), "byte {at}");
+        assert!(Works::kept(&text[..at]).is_err(), "cut at {at}");
+    }
+    let moved = text.replacen("\tcomes|", "\tleaves|", 1);
+    assert!(Works::kept(&moved).is_err());
+}
+
+/// The battery's name says which settings a program can run, so it is another one at a refinery that knows only kept hours.
+#[test]
+fn a_battery_from_kept_hours_has_its_own_name() {
+    // This settles the whole menu, and the text has it afterwards.
+    let settled = entered(7, &["true"]);
+    let text = WORKS.keep().unwrap();
+    let kept = Works::kept(&text).unwrap();
+    let set = Set {
+        sealed: false,
+        months: 2,
+        days: 2,
+        secret: 7,
+        patience: Duration::from_secs(120),
+    };
+    let mut lines = Vec::new();
+    let mut say = |line: &str| {
+        lines.push(line.to_owned());
+        Ok(())
+    };
+    enter(&kept, set, &["true".into()], &mut say).unwrap();
+    assert_ne!(behind(&lines[0], "design"), behind(&settled[0], "design"));
 }
 
 #[test]
