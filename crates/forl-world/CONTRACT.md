@@ -2143,6 +2143,26 @@ covered draws. `examples/refinery_month/certify.rs` holds it.
   blends in the month, so nobody earns this money.
 - **Nobody releases anything here.** The decision in each release stands for the person who would have to take it. `product_release_authorized` stays false, and BD-341 and BD-340 stay open.
 
+### When a wash pays (RC-51)
+
+`examples/wash_day.rs` says from a heat exchanger's own thermometers when to wash it. `wash_day READINGS [WASH] [FUEL] [SHARE] [OUT]` reads a table of days with four temperatures, two flows and two gravities.
+`wash_day` alone judges three campaigns that a refinery recorded (`tests/fixtures/plant/preheat_fouling.tsv`).
+
+- **What the deposit costs.** The first reading after a wash says how much heat passes for each kelvin. `forl_unitops::fouling::preheat::PreheatExchanger` works out what that would pass at the inlets of each later day. What
+  is missing is burnt in a furnace that gives 85 in 100 of its gas, as FORL's crude heater does. So a cold week or a small flow is not taken for dirt.
+- **The rule.** A campaign costs the wash, the heat of the days without the exchanger, and what the deposit has cost so far. Divided by its days that is an average. As long as the day's loss lies below it, another day makes the
+  average smaller. On the first day on which it lies above, the exchanger should be washed. It needs no forecast. It is right where the cost grows and one campaign is like the
+  next, and with noisy readings it can speak a reading too early or too late.
+- **`right_for_usd`** is the price of a wash for which that day would be the right one. It needs no price of a wash, only that of the fuel.
+- **What it says of three real campaigns.** A wash costs 55,300 dollars if 17 cost 0.94 million, as in Coletti, Lozano, Diaz-Bejarano and Macchietto 2018, table 1. With gas at 4 dollars a gigajoule, which is chosen, the rule says day 172, 185
+  and 148. These are the best days that hindsight finds in the same readings. The records end on days 322, 310 and 273, and campaigns of that length cost 19, 17 and 15 in 100 more a day. With a wash of 150,000 dollars the
+  end of the records was the right day for two of the three. Over 126 pairs of price and campaign the rule's day is never more than one in a hundred dearer than the best.
+- **What a forecast would add.** Two were tried in Python: the deposit's law with the constant of the first campaign, and a deposit that grows as in the first. Asked on days 0, 50 and 100 of the two others, at four pairs of
+  prices, the days that they name cost 4.9 and 4.6 in 100 more than the best on average, and 13.7 at worst. The rule, on the same readings of the deposit, costs 1.0 more on average and 2.5 at worst. So no forecast is built in,
+  though one would tell the crew months ahead.
+- **What is not looked at.** Wear that can break something, the other exchangers of the train, hands and crane, a deposit that narrows the tubes. SHARE is what the user knows of the train: a neighbour takes up part of the heat
+  that this exchanger loses. The records do not say why each campaign ended, so nothing here judges the refinery.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

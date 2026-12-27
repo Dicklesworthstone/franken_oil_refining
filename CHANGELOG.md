@@ -3452,6 +3452,16 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   have passed the tests. All are mended.
 - Sulfur is the only quality that is looked at, the month's manager does not blend, and no person releases anything. BD-341, BD-340 and BD-178 stay open.
 
+## 81) When to wash a heat exchanger (RC-51)
+
+- **Four thermometers and two flow meters are enough.** `wash_day READINGS` reads a table of days and says for each what the dirt in a heat exchanger costs, whether a wash pays now, and what putting it off has cost so far. It
+  needs no forecast and no sample of the deposit: the first reading after a wash shows the clean exchanger, and FORL works out what that one would do on every later day.
+- **Tried on three campaigns of a real refinery.** With 55,300 dollars a wash and gas at 4 dollars a gigajoule the rule says day 172, 185 and 148, and those are the best days that hindsight finds. The records run to days 322, 310 and 273, which costs
+  19, 17 and 15 in 100 more a day. A wash of 150,000 dollars would have made the long campaigns right in two of the three.
+- For each day it also names the price of a wash for which that day would be the right one, so nobody has to believe a price.
+- A Python program that takes nothing from FORL finds the same days and the same costs.
+- It judges money and no danger, and one exchanger and not the train around it.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -589,6 +589,10 @@ bead = "RC-43"
 tests = ["forl-world/refinery_month"]
 
 [[target_override]]
+bead = "RC-51"
+tests = ["forl-world/wash_day"]
+
+[[target_override]]
 bead = "RC-09.2"
 tests = ["forl-world/rc_09_runner", "forl-world/decision_admission"]
 
