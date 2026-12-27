@@ -1,0 +1,9 @@
+# command, from evidence/RC-52: python3 -I ratios.py ../../tests/fixtures/eia_refiner_prices/prices.tsv
+466 months; made up, 5 in 100 lower, middle, 5 in 100 higher; spread of the monthly change of the ratio's logarithm
+lpg: 0.94; 0.82 1.45 2.26; 0.103
+gasoline: 1.46; 1.56 1.99 2.72; 0.063
+kerosene: 1.54; 1.42 1.69 2.22; 0.065
+diesel: 1.48; 1.35 1.59 2.04; 0.063
+heavy-oil: 0.90; 0.75 0.92 1.11; 0.068
+crude itself: 0.103
+# exit 0

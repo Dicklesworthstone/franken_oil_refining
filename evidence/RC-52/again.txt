@@ -1,0 +1,7 @@
+# command, from evidence/RC-52: python3 -I again.py ../../tests/fixtures/eia_refiner_prices/prices.tsv settings_wide.jsonl
+forecast.tsv: 27 years, 54 numbers made again, 0 differ
+FORL's refinery: correlation 0.558; 2.261 dollars off after a shift of -0.21; the direction right 19 times of 26
+3-2-1 crack spread: correlation 0.537; 3.528 dollars off after a shift of -4.22; the direction right 24 times of 26
+the companies' own margin strays 1.731 dollars from its mean
+A, B, C: holds holds fails -> FAILED
+# exit 0

@@ -1,0 +1,410 @@
+{"setting":"800/800/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/800/1150","tons_an_hour":{"lpg":59.839,"gasoline":148.809,"kerosene":37.712,"diesel":100.119,"coker-naphtha":32.642,"heavy-oil":163.942,"coke":55.745},"diesel_sulfur_ppm":1581,"power_left_mw":7.809}
+{"setting":"800/800/1200","tons_an_hour":{"lpg":59.810,"gasoline":148.794,"kerosene":37.712,"diesel":101.119,"coker-naphtha":32.449,"heavy-oil":163.275,"coke":55.661},"diesel_sulfur_ppm":1603,"power_left_mw":7.883}
+{"setting":"800/850/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/850/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/850/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"800/850/950","tons_an_hour":{"lpg":59.864,"gasoline":148.821,"kerosene":37.712,"diesel":99.252,"coker-naphtha":32.810,"heavy-oil":164.521,"coke":55.818},"diesel_sulfur_ppm":1560,"power_left_mw":7.772}
+{"setting":"800/850/1000","tons_an_hour":{"lpg":59.835,"gasoline":148.806,"kerosene":37.712,"diesel":100.252,"coker-naphtha":32.617,"heavy-oil":163.854,"coke":55.734},"diesel_sulfur_ppm":1583,"power_left_mw":7.846}
+{"setting":"800/850/1050","tons_an_hour":{"lpg":59.806,"gasoline":148.791,"kerosene":37.712,"diesel":101.252,"coker-naphtha":32.424,"heavy-oil":163.187,"coke":55.650},"diesel_sulfur_ppm":1606,"power_left_mw":7.919}
+{"setting":"800/850/1100","tons_an_hour":{"lpg":59.778,"gasoline":148.776,"kerosene":37.712,"diesel":102.251,"coker-naphtha":32.231,"heavy-oil":162.521,"coke":55.566},"diesel_sulfur_ppm":1628,"power_left_mw":7.990}
+{"setting":"800/850/1150","tons_an_hour":{"lpg":59.749,"gasoline":148.761,"kerosene":37.712,"diesel":103.251,"coker-naphtha":32.038,"heavy-oil":161.854,"coke":55.482},"diesel_sulfur_ppm":1651,"power_left_mw":8.060}
+{"setting":"800/850/1200","tons_an_hour":{"lpg":59.720,"gasoline":148.745,"kerosene":37.712,"diesel":104.251,"coker-naphtha":31.845,"heavy-oil":161.188,"coke":55.397},"diesel_sulfur_ppm":1674,"power_left_mw":8.129}
+{"setting":"800/900/800","tons_an_hour":{"lpg":59.860,"gasoline":148.818,"kerosene":37.712,"diesel":99.385,"coker-naphtha":32.785,"heavy-oil":164.433,"coke":55.807},"diesel_sulfur_ppm":1562,"power_left_mw":7.811}
+{"setting":"800/900/850","tons_an_hour":{"lpg":59.831,"gasoline":148.803,"kerosene":37.712,"diesel":100.385,"coker-naphtha":32.592,"heavy-oil":163.766,"coke":55.723},"diesel_sulfur_ppm":1585,"power_left_mw":7.884}
+{"setting":"800/900/900","tons_an_hour":{"lpg":59.803,"gasoline":148.788,"kerosene":37.712,"diesel":101.384,"coker-naphtha":32.398,"heavy-oil":163.100,"coke":55.639},"diesel_sulfur_ppm":1608,"power_left_mw":7.955}
+{"setting":"800/900/950","tons_an_hour":{"lpg":59.774,"gasoline":148.773,"kerosene":37.712,"diesel":102.384,"coker-naphtha":32.205,"heavy-oil":162.433,"coke":55.555},"diesel_sulfur_ppm":1631,"power_left_mw":8.025}
+{"setting":"800/900/1000","tons_an_hour":{"lpg":59.745,"gasoline":148.758,"kerosene":37.712,"diesel":103.384,"coker-naphtha":32.012,"heavy-oil":161.766,"coke":55.471},"diesel_sulfur_ppm":1654,"power_left_mw":8.095}
+{"setting":"800/900/1050","tons_an_hour":{"lpg":59.716,"gasoline":148.743,"kerosene":37.712,"diesel":104.383,"coker-naphtha":31.820,"heavy-oil":161.100,"coke":55.386},"diesel_sulfur_ppm":1676,"power_left_mw":8.163}
+{"setting":"800/900/1100","tons_an_hour":{"lpg":59.687,"gasoline":148.728,"kerosene":37.712,"diesel":105.383,"coker-naphtha":31.627,"heavy-oil":160.433,"coke":55.302},"diesel_sulfur_ppm":1699,"power_left_mw":8.229}
+{"setting":"800/900/1150","tons_an_hour":{"lpg":59.658,"gasoline":148.713,"kerosene":37.712,"diesel":106.383,"coker-naphtha":31.434,"heavy-oil":159.767,"coke":55.217},"diesel_sulfur_ppm":1722,"power_left_mw":8.295}
+{"setting":"800/900/1200","tons_an_hour":{"lpg":59.630,"gasoline":148.697,"kerosene":37.712,"diesel":107.382,"coker-naphtha":31.241,"heavy-oil":159.101,"coke":55.132},"diesel_sulfur_ppm":1745,"power_left_mw":8.359}
+{"setting":"800/950/800","tons_an_hour":{"lpg":59.770,"gasoline":148.770,"kerosene":37.712,"diesel":102.517,"coker-naphtha":32.180,"heavy-oil":162.345,"coke":55.544},"diesel_sulfur_ppm":1633,"power_left_mw":8.062}
+{"setting":"800/950/850","tons_an_hour":{"lpg":59.741,"gasoline":148.755,"kerosene":37.712,"diesel":103.516,"coker-naphtha":31.987,"heavy-oil":161.679,"coke":55.460},"diesel_sulfur_ppm":1656,"power_left_mw":8.130}
+{"setting":"800/950/900","tons_an_hour":{"lpg":59.712,"gasoline":148.740,"kerosene":37.712,"diesel":104.516,"coker-naphtha":31.794,"heavy-oil":161.012,"coke":55.375},"diesel_sulfur_ppm":1679,"power_left_mw":8.197}
+{"setting":"800/950/950","tons_an_hour":{"lpg":59.683,"gasoline":148.725,"kerosene":37.712,"diesel":105.515,"coker-naphtha":31.601,"heavy-oil":160.346,"coke":55.291},"diesel_sulfur_ppm":1702,"power_left_mw":8.262}
+{"setting":"800/950/1000","tons_an_hour":{"lpg":59.655,"gasoline":148.710,"kerosene":37.712,"diesel":106.515,"coker-naphtha":31.408,"heavy-oil":159.679,"coke":55.206},"diesel_sulfur_ppm":1725,"power_left_mw":8.327}
+{"setting":"800/950/1050","tons_an_hour":{"lpg":59.626,"gasoline":148.695,"kerosene":37.712,"diesel":107.515,"coker-naphtha":31.215,"heavy-oil":159.013,"coke":55.121},"diesel_sulfur_ppm":1748,"power_left_mw":8.390}
+{"setting":"800/950/1100","tons_an_hour":{"lpg":59.597,"gasoline":148.680,"kerosene":37.712,"diesel":108.514,"coker-naphtha":31.023,"heavy-oil":158.347,"coke":55.036},"diesel_sulfur_ppm":1771,"power_left_mw":8.452}
+{"setting":"800/950/1150","tons_an_hour":{"lpg":59.568,"gasoline":148.665,"kerosene":37.712,"diesel":109.514,"coker-naphtha":30.830,"heavy-oil":157.681,"coke":54.951},"diesel_sulfur_ppm":1794,"power_left_mw":8.512}
+{"setting":"800/950/1200","tons_an_hour":{"lpg":59.539,"gasoline":148.650,"kerosene":37.712,"diesel":110.513,"coker-naphtha":30.637,"heavy-oil":157.016,"coke":54.865},"diesel_sulfur_ppm":1817,"power_left_mw":8.571}
+{"setting":"800/1000/800","tons_an_hour":{"lpg":59.680,"gasoline":148.722,"kerosene":37.712,"diesel":105.648,"coker-naphtha":31.576,"heavy-oil":160.258,"coke":55.280},"diesel_sulfur_ppm":1704,"power_left_mw":8.297}
+{"setting":"800/1000/850","tons_an_hour":{"lpg":59.651,"gasoline":148.707,"kerosene":37.712,"diesel":106.648,"coker-naphtha":31.383,"heavy-oil":159.592,"coke":55.195},"diesel_sulfur_ppm":1727,"power_left_mw":8.360}
+{"setting":"800/1000/900","tons_an_hour":{"lpg":59.622,"gasoline":148.692,"kerosene":37.712,"diesel":107.647,"coker-naphtha":31.190,"heavy-oil":158.925,"coke":55.110},"diesel_sulfur_ppm":1750,"power_left_mw":8.422}
+{"setting":"800/1000/950","tons_an_hour":{"lpg":59.593,"gasoline":148.677,"kerosene":37.712,"diesel":108.647,"coker-naphtha":30.997,"heavy-oil":158.259,"coke":55.025},"diesel_sulfur_ppm":1773,"power_left_mw":8.483}
+{"setting":"800/1000/1000","tons_an_hour":{"lpg":59.564,"gasoline":148.662,"kerosene":37.712,"diesel":109.646,"coker-naphtha":30.805,"heavy-oil":157.593,"coke":54.940},"diesel_sulfur_ppm":1796,"power_left_mw":8.542}
+{"setting":"800/1000/1050","tons_an_hour":{"lpg":59.535,"gasoline":148.647,"kerosene":37.712,"diesel":110.646,"coker-naphtha":30.612,"heavy-oil":156.928,"coke":54.854},"diesel_sulfur_ppm":1819,"power_left_mw":8.601}
+{"setting":"800/1000/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1000/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1000/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1050/800","tons_an_hour":{"lpg":59.589,"gasoline":148.675,"kerosene":37.712,"diesel":108.779,"coker-naphtha":30.972,"heavy-oil":158.172,"coke":55.014},"diesel_sulfur_ppm":1776,"power_left_mw":8.515}
+{"setting":"800/1050/850","tons_an_hour":{"lpg":59.560,"gasoline":148.660,"kerosene":37.712,"diesel":109.779,"coker-naphtha":30.779,"heavy-oil":157.506,"coke":54.928},"diesel_sulfur_ppm":1799,"power_left_mw":8.574}
+{"setting":"800/1050/900","tons_an_hour":{"lpg":59.531,"gasoline":148.645,"kerosene":37.712,"diesel":110.778,"coker-naphtha":30.587,"heavy-oil":156.840,"coke":54.843},"diesel_sulfur_ppm":1822,"power_left_mw":8.631}
+{"setting":"800/1050/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1050/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1050/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1050/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1050/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1050/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1100/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1150/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"800/1200/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"850/1000/1000","tons_an_hour":{"lpg":59.496,"gasoline":148.631,"kerosene":40.069,"diesel":109.627,"coker-naphtha":30.353,"heavy-oil":156.033,"coke":54.738},"diesel_sulfur_ppm":1813,"power_left_mw":8.775}
+{"setting":"900/800/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/800/1150","tons_an_hour":{"lpg":59.703,"gasoline":148.743,"kerosene":42.426,"diesel":100.084,"coker-naphtha":31.737,"heavy-oil":160.816,"coke":55.350},"diesel_sulfur_ppm":1611,"power_left_mw":8.333}
+{"setting":"900/800/1200","tons_an_hour":{"lpg":59.674,"gasoline":148.728,"kerosene":42.426,"diesel":101.084,"coker-naphtha":31.544,"heavy-oil":160.149,"coke":55.266},"diesel_sulfur_ppm":1634,"power_left_mw":8.401}
+{"setting":"900/850/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/850/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/850/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/850/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/850/1000","tons_an_hour":{"lpg":59.699,"gasoline":148.741,"kerosene":42.426,"diesel":100.217,"coker-naphtha":31.712,"heavy-oil":160.728,"coke":55.339},"diesel_sulfur_ppm":1614,"power_left_mw":8.368}
+{"setting":"900/850/1050","tons_an_hour":{"lpg":59.670,"gasoline":148.726,"kerosene":42.426,"diesel":101.216,"coker-naphtha":31.519,"heavy-oil":160.061,"coke":55.255},"diesel_sulfur_ppm":1637,"power_left_mw":8.434}
+{"setting":"900/850/1100","tons_an_hour":{"lpg":59.641,"gasoline":148.711,"kerosene":42.426,"diesel":102.215,"coker-naphtha":31.326,"heavy-oil":159.395,"coke":55.170},"diesel_sulfur_ppm":1659,"power_left_mw":8.500}
+{"setting":"900/850/1150","tons_an_hour":{"lpg":59.612,"gasoline":148.696,"kerosene":42.426,"diesel":103.215,"coker-naphtha":31.133,"heavy-oil":158.729,"coke":55.085},"diesel_sulfur_ppm":1682,"power_left_mw":8.564}
+{"setting":"900/850/1200","tons_an_hour":{"lpg":59.584,"gasoline":148.681,"kerosene":42.426,"diesel":104.214,"coker-naphtha":30.940,"heavy-oil":158.063,"coke":55.000},"diesel_sulfur_ppm":1705,"power_left_mw":8.627}
+{"setting":"900/900/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"900/900/850","tons_an_hour":{"lpg":59.695,"gasoline":148.738,"kerosene":42.426,"diesel":100.349,"coker-naphtha":31.687,"heavy-oil":160.640,"coke":55.328},"diesel_sulfur_ppm":1616,"power_left_mw":8.403}
+{"setting":"900/900/900","tons_an_hour":{"lpg":59.666,"gasoline":148.723,"kerosene":42.426,"diesel":101.349,"coker-naphtha":31.494,"heavy-oil":159.974,"coke":55.244},"diesel_sulfur_ppm":1639,"power_left_mw":8.469}
+{"setting":"900/900/950","tons_an_hour":{"lpg":59.637,"gasoline":148.708,"kerosene":42.426,"diesel":102.348,"coker-naphtha":31.301,"heavy-oil":159.307,"coke":55.159},"diesel_sulfur_ppm":1662,"power_left_mw":8.533}
+{"setting":"900/900/1000","tons_an_hour":{"lpg":59.609,"gasoline":148.693,"kerosene":42.426,"diesel":103.347,"coker-naphtha":31.108,"heavy-oil":158.641,"coke":55.074},"diesel_sulfur_ppm":1685,"power_left_mw":8.597}
+{"setting":"900/900/1050","tons_an_hour":{"lpg":59.580,"gasoline":148.678,"kerosene":42.426,"diesel":104.347,"coker-naphtha":30.915,"heavy-oil":157.975,"coke":54.989},"diesel_sulfur_ppm":1708,"power_left_mw":8.658}
+{"setting":"900/900/1100","tons_an_hour":{"lpg":59.551,"gasoline":148.663,"kerosene":42.426,"diesel":105.346,"coker-naphtha":30.722,"heavy-oil":157.310,"coke":54.903},"diesel_sulfur_ppm":1731,"power_left_mw":8.719}
+{"setting":"900/900/1150","tons_an_hour":{"lpg":59.522,"gasoline":148.648,"kerosene":42.426,"diesel":106.345,"coker-naphtha":30.530,"heavy-oil":156.644,"coke":54.817},"diesel_sulfur_ppm":1754,"power_left_mw":8.778}
+{"setting":"900/900/1200","tons_an_hour":{"lpg":59.493,"gasoline":148.633,"kerosene":42.426,"diesel":107.345,"coker-naphtha":30.337,"heavy-oil":155.979,"coke":54.731},"diesel_sulfur_ppm":1777,"power_left_mw":8.835}
+{"setting":"900/950/800","tons_an_hour":{"lpg":59.634,"gasoline":148.705,"kerosene":42.426,"diesel":102.481,"coker-naphtha":31.275,"heavy-oil":159.220,"coke":55.148},"diesel_sulfur_ppm":1665,"power_left_mw":8.568}
+{"setting":"900/950/850","tons_an_hour":{"lpg":59.605,"gasoline":148.690,"kerosene":42.426,"diesel":103.480,"coker-naphtha":31.083,"heavy-oil":158.554,"coke":55.063},"diesel_sulfur_ppm":1688,"power_left_mw":8.630}
+{"setting":"900/950/900","tons_an_hour":{"lpg":59.576,"gasoline":148.675,"kerosene":42.426,"diesel":104.479,"coker-naphtha":30.890,"heavy-oil":157.888,"coke":54.977},"diesel_sulfur_ppm":1711,"power_left_mw":8.691}
+{"setting":"900/950/950","tons_an_hour":{"lpg":59.547,"gasoline":148.661,"kerosene":42.426,"diesel":105.479,"coker-naphtha":30.697,"heavy-oil":157.222,"coke":54.892},"diesel_sulfur_ppm":1734,"power_left_mw":8.750}
+{"setting":"900/950/1000","tons_an_hour":{"lpg":59.518,"gasoline":148.646,"kerosene":42.426,"diesel":106.478,"coker-naphtha":30.504,"heavy-oil":156.556,"coke":54.806},"diesel_sulfur_ppm":1757,"power_left_mw":8.808}
+{"setting":"900/950/1050","tons_an_hour":{"lpg":59.489,"gasoline":148.631,"kerosene":42.426,"diesel":107.477,"coker-naphtha":30.312,"heavy-oil":155.891,"coke":54.720},"diesel_sulfur_ppm":1780,"power_left_mw":8.864}
+{"setting":"900/950/1100","tons_an_hour":{"lpg":59.460,"gasoline":148.616,"kerosene":42.426,"diesel":108.476,"coker-naphtha":30.119,"heavy-oil":155.227,"coke":54.633},"diesel_sulfur_ppm":1803,"power_left_mw":8.918}
+{"setting":"900/950/1150","tons_an_hour":{"lpg":59.431,"gasoline":148.601,"kerosene":42.426,"diesel":109.476,"coker-naphtha":29.927,"heavy-oil":154.563,"coke":54.545},"diesel_sulfur_ppm":1826,"power_left_mw":8.971}
+{"setting":"900/950/1200","tons_an_hour":{"lpg":59.402,"gasoline":148.586,"kerosene":42.426,"diesel":110.475,"coker-naphtha":29.735,"heavy-oil":153.899,"coke":54.457},"diesel_sulfur_ppm":1850,"power_left_mw":9.022}
+{"setting":"900/1000/800","tons_an_hour":{"lpg":59.543,"gasoline":148.658,"kerosene":42.426,"diesel":105.611,"coker-naphtha":30.672,"heavy-oil":157.134,"coke":54.881},"diesel_sulfur_ppm":1736,"power_left_mw":8.782}
+{"setting":"900/1000/850","tons_an_hour":{"lpg":59.514,"gasoline":148.643,"kerosene":42.426,"diesel":106.610,"coker-naphtha":30.479,"heavy-oil":156.469,"coke":54.795},"diesel_sulfur_ppm":1759,"power_left_mw":8.838}
+{"setting":"900/1000/900","tons_an_hour":{"lpg":59.485,"gasoline":148.628,"kerosene":42.426,"diesel":107.610,"coker-naphtha":30.287,"heavy-oil":155.804,"coke":54.708},"diesel_sulfur_ppm":1783,"power_left_mw":8.893}
+{"setting":"900/1000/950","tons_an_hour":{"lpg":59.456,"gasoline":148.613,"kerosene":42.426,"diesel":108.609,"coker-naphtha":30.094,"heavy-oil":155.139,"coke":54.621},"diesel_sulfur_ppm":1806,"power_left_mw":8.946}
+{"setting":"900/1000/1000","tons_an_hour":{"lpg":59.427,"gasoline":148.599,"kerosene":42.426,"diesel":109.608,"coker-naphtha":29.902,"heavy-oil":154.475,"coke":54.534},"diesel_sulfur_ppm":1829,"power_left_mw":8.998}
+{"setting":"900/1000/1050","tons_an_hour":{"lpg":59.398,"gasoline":148.584,"kerosene":42.426,"diesel":110.607,"coker-naphtha":29.710,"heavy-oil":153.812,"coke":54.446},"diesel_sulfur_ppm":1852,"power_left_mw":9.049}
+{"setting":"900/1000/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1000/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1000/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1050/800","tons_an_hour":{"lpg":59.452,"gasoline":148.611,"kerosene":42.426,"diesel":108.742,"coker-naphtha":30.069,"heavy-oil":155.052,"coke":54.610},"diesel_sulfur_ppm":1808,"power_left_mw":8.975}
+{"setting":"900/1050/850","tons_an_hour":{"lpg":59.423,"gasoline":148.596,"kerosene":42.426,"diesel":109.741,"coker-naphtha":29.876,"heavy-oil":154.388,"coke":54.522},"diesel_sulfur_ppm":1832,"power_left_mw":9.026}
+{"setting":"900/1050/900","tons_an_hour":{"lpg":59.394,"gasoline":148.581,"kerosene":42.426,"diesel":110.740,"coker-naphtha":29.684,"heavy-oil":153.724,"coke":54.434},"diesel_sulfur_ppm":1855,"power_left_mw":9.075}
+{"setting":"900/1050/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1050/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1050/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1050/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1050/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1050/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1100/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1150/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"900/1200/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/800/1150","tons_an_hour":{"lpg":59.566,"gasoline":148.678,"kerosene":47.140,"diesel":100.047,"coker-naphtha":30.833,"heavy-oil":157.692,"coke":54.952},"diesel_sulfur_ppm":1641,"power_left_mw":8.816}
+{"setting":"1000/800/1200","tons_an_hour":{"lpg":59.538,"gasoline":148.663,"kerosene":47.140,"diesel":101.046,"coker-naphtha":30.640,"heavy-oil":157.026,"coke":54.867},"diesel_sulfur_ppm":1664,"power_left_mw":8.876}
+{"setting":"1000/850/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/850/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/850/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/850/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/850/1000","tons_an_hour":{"lpg":59.563,"gasoline":148.675,"kerosene":47.140,"diesel":100.180,"coker-naphtha":30.808,"heavy-oil":157.604,"coke":54.941},"diesel_sulfur_ppm":1644,"power_left_mw":8.847}
+{"setting":"1000/850/1050","tons_an_hour":{"lpg":59.534,"gasoline":148.661,"kerosene":47.140,"diesel":101.179,"coker-naphtha":30.615,"heavy-oil":156.939,"coke":54.855},"diesel_sulfur_ppm":1667,"power_left_mw":8.907}
+{"setting":"1000/850/1100","tons_an_hour":{"lpg":59.505,"gasoline":148.646,"kerosene":47.140,"diesel":102.178,"coker-naphtha":30.422,"heavy-oil":156.273,"coke":54.769},"diesel_sulfur_ppm":1690,"power_left_mw":8.965}
+{"setting":"1000/850/1150","tons_an_hour":{"lpg":59.476,"gasoline":148.631,"kerosene":47.140,"diesel":103.177,"coker-naphtha":30.230,"heavy-oil":155.608,"coke":54.683},"diesel_sulfur_ppm":1713,"power_left_mw":9.022}
+{"setting":"1000/850/1200","refused":"the refinery does not settle: Nonconverged { passes: 2000, unmatched: [Port { unit: UnitId(\"refinery/REGENERATOR-1\"), index: 0 }] }"}
+{"setting":"1000/900/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/900/850","tons_an_hour":{"lpg":59.559,"gasoline":148.673,"kerosene":47.140,"diesel":100.312,"coker-naphtha":30.782,"heavy-oil":157.516,"coke":54.930},"diesel_sulfur_ppm":1646,"power_left_mw":8.880}
+{"setting":"1000/900/900","tons_an_hour":{"lpg":59.530,"gasoline":148.658,"kerosene":47.140,"diesel":101.311,"coker-naphtha":30.590,"heavy-oil":156.851,"coke":54.844},"diesel_sulfur_ppm":1669,"power_left_mw":8.939}
+{"setting":"1000/900/950","tons_an_hour":{"lpg":59.501,"gasoline":148.643,"kerosene":47.140,"diesel":102.311,"coker-naphtha":30.397,"heavy-oil":156.186,"coke":54.758},"diesel_sulfur_ppm":1693,"power_left_mw":8.996}
+{"setting":"1000/900/1000","tons_an_hour":{"lpg":59.472,"gasoline":148.628,"kerosene":47.140,"diesel":103.310,"coker-naphtha":30.204,"heavy-oil":155.521,"coke":54.671},"diesel_sulfur_ppm":1716,"power_left_mw":9.052}
+{"setting":"1000/900/1050","tons_an_hour":{"lpg":59.443,"gasoline":148.613,"kerosene":47.140,"diesel":104.309,"coker-naphtha":30.012,"heavy-oil":154.856,"coke":54.584},"diesel_sulfur_ppm":1739,"power_left_mw":9.106}
+{"setting":"1000/900/1100","tons_an_hour":{"lpg":59.414,"gasoline":148.599,"kerosene":47.140,"diesel":105.308,"coker-naphtha":29.820,"heavy-oil":154.193,"coke":54.496},"diesel_sulfur_ppm":1762,"power_left_mw":9.159}
+{"setting":"1000/900/1150","tons_an_hour":{"lpg":59.384,"gasoline":148.584,"kerosene":47.140,"diesel":106.307,"coker-naphtha":29.628,"heavy-oil":153.530,"coke":54.408},"diesel_sulfur_ppm":1785,"power_left_mw":9.210}
+{"setting":"1000/900/1200","tons_an_hour":{"lpg":59.355,"gasoline":148.569,"kerosene":47.140,"diesel":107.306,"coker-naphtha":29.436,"heavy-oil":152.867,"coke":54.318},"diesel_sulfur_ppm":1809,"power_left_mw":9.260}
+{"setting":"1000/920/1000","tons_an_hour":{"lpg":59.435,"gasoline":148.609,"kerosene":47.140,"diesel":104.561,"coker-naphtha":29.964,"heavy-oil":154.689,"coke":54.562},"diesel_sulfur_ppm":1745,"power_left_mw":9.128}
+{"setting":"1000/950/800","tons_an_hour":{"lpg":59.497,"gasoline":148.640,"kerosene":47.140,"diesel":102.443,"coker-naphtha":30.372,"heavy-oil":156.098,"coke":54.747},"diesel_sulfur_ppm":1695,"power_left_mw":9.027}
+{"setting":"1000/950/850","tons_an_hour":{"lpg":59.468,"gasoline":148.626,"kerosene":47.140,"diesel":103.442,"coker-naphtha":30.179,"heavy-oil":155.433,"coke":54.660},"diesel_sulfur_ppm":1718,"power_left_mw":9.081}
+{"setting":"1000/950/900","tons_an_hour":{"lpg":59.439,"gasoline":148.611,"kerosene":47.140,"diesel":104.441,"coker-naphtha":29.987,"heavy-oil":154.769,"coke":54.573},"diesel_sulfur_ppm":1742,"power_left_mw":9.135}
+{"setting":"1000/950/950","tons_an_hour":{"lpg":59.410,"gasoline":148.596,"kerosene":47.140,"diesel":105.440,"coker-naphtha":29.795,"heavy-oil":154.105,"coke":54.485},"diesel_sulfur_ppm":1765,"power_left_mw":9.187}
+{"setting":"1000/950/1000","tons_an_hour":{"lpg":59.381,"gasoline":148.581,"kerosene":47.140,"diesel":106.439,"coker-naphtha":29.603,"heavy-oil":153.442,"coke":54.396},"diesel_sulfur_ppm":1788,"power_left_mw":9.237}
+{"setting":"1000/950/1050","tons_an_hour":{"lpg":59.351,"gasoline":148.567,"kerosene":47.140,"diesel":107.438,"coker-naphtha":29.411,"heavy-oil":152.780,"coke":54.306},"diesel_sulfur_ppm":1812,"power_left_mw":9.286}
+{"setting":"1000/950/1100","tons_an_hour":{"lpg":59.322,"gasoline":148.552,"kerosene":47.140,"diesel":108.437,"coker-naphtha":29.219,"heavy-oil":152.119,"coke":54.215},"diesel_sulfur_ppm":1835,"power_left_mw":9.333}
+{"setting":"1000/950/1150","tons_an_hour":{"lpg":59.292,"gasoline":148.537,"kerosene":47.140,"diesel":109.436,"coker-naphtha":29.028,"heavy-oil":151.460,"coke":54.123},"diesel_sulfur_ppm":1858,"power_left_mw":9.378}
+{"setting":"1000/950/1200","tons_an_hour":{"lpg":59.263,"gasoline":148.522,"kerosene":47.140,"diesel":110.435,"coker-naphtha":28.837,"heavy-oil":150.802,"coke":54.028},"diesel_sulfur_ppm":1882,"power_left_mw":9.404}
+{"setting":"1000/1000/800","tons_an_hour":{"lpg":59.406,"gasoline":148.594,"kerosene":47.140,"diesel":105.573,"coker-naphtha":29.769,"heavy-oil":154.018,"coke":54.473},"diesel_sulfur_ppm":1767,"power_left_mw":9.215}
+{"setting":"1000/1000/850","tons_an_hour":{"lpg":59.377,"gasoline":148.579,"kerosene":47.140,"diesel":106.572,"coker-naphtha":29.577,"heavy-oil":153.355,"coke":54.384},"diesel_sulfur_ppm":1791,"power_left_mw":9.264}
+{"setting":"1000/1000/900","tons_an_hour":{"lpg":59.347,"gasoline":148.564,"kerosene":47.140,"diesel":107.571,"coker-naphtha":29.386,"heavy-oil":152.693,"coke":54.295},"diesel_sulfur_ppm":1814,"power_left_mw":9.312}
+{"setting":"1000/1000/950","tons_an_hour":{"lpg":59.318,"gasoline":148.549,"kerosene":47.140,"diesel":108.570,"coker-naphtha":29.194,"heavy-oil":152.032,"coke":54.203},"diesel_sulfur_ppm":1838,"power_left_mw":9.358}
+{"setting":"1000/1000/1000","tons_an_hour":{"lpg":59.288,"gasoline":148.535,"kerosene":47.140,"diesel":109.568,"coker-naphtha":29.003,"heavy-oil":151.373,"coke":54.111},"diesel_sulfur_ppm":1861,"power_left_mw":9.402}
+{"setting":"1000/1000/1050","tons_an_hour":{"lpg":59.259,"gasoline":148.520,"kerosene":47.140,"diesel":110.567,"coker-naphtha":28.812,"heavy-oil":150.715,"coke":54.016},"diesel_sulfur_ppm":1885,"power_left_mw":9.405}
+{"setting":"1000/1000/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1000/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1000/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1030/1000","tons_an_hour":{"lpg":59.233,"gasoline":148.506,"kerosene":47.140,"diesel":111.446,"coker-naphtha":28.645,"heavy-oil":150.139,"coke":53.930},"diesel_sulfur_ppm":1905,"power_left_mw":9.407}
+{"setting":"1000/1050/800","tons_an_hour":{"lpg":59.314,"gasoline":148.547,"kerosene":47.140,"diesel":108.702,"coker-naphtha":29.169,"heavy-oil":151.945,"coke":54.191},"diesel_sulfur_ppm":1840,"power_left_mw":9.384}
+{"setting":"1000/1050/850","tons_an_hour":{"lpg":59.285,"gasoline":148.532,"kerosene":47.140,"diesel":109.701,"coker-naphtha":28.978,"heavy-oil":151.286,"coke":54.098},"diesel_sulfur_ppm":1864,"power_left_mw":9.403}
+{"setting":"1000/1050/900","tons_an_hour":{"lpg":59.255,"gasoline":148.517,"kerosene":47.140,"diesel":110.700,"coker-naphtha":28.787,"heavy-oil":150.629,"coke":54.003},"diesel_sulfur_ppm":1887,"power_left_mw":9.406}
+{"setting":"1000/1050/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1050/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1050/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1050/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1050/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1050/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1100/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1150/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1000/1200/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1000/1200/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/800/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/800/1200","tons_an_hour":{"lpg":59.400,"gasoline":148.598,"kerosene":51.854,"diesel":101.008,"coker-naphtha":29.738,"heavy-oil":153.910,"coke":54.459},"diesel_sulfur_ppm":1691,"power_left_mw":9.314}
+{"setting":"1100/850/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/850/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/850/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/850/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/850/1000","tons_an_hour":{"lpg":59.426,"gasoline":148.611,"kerosene":51.854,"diesel":100.141,"coker-naphtha":29.905,"heavy-oil":154.486,"coke":54.535},"diesel_sulfur_ppm":1670,"power_left_mw":9.290}
+{"setting":"1100/850/1050","tons_an_hour":{"lpg":59.396,"gasoline":148.596,"kerosene":51.854,"diesel":101.140,"coker-naphtha":29.713,"heavy-oil":153.823,"coke":54.447},"diesel_sulfur_ppm":1694,"power_left_mw":9.342}
+{"setting":"1100/850/1100","tons_an_hour":{"lpg":59.367,"gasoline":148.581,"kerosene":51.854,"diesel":102.139,"coker-naphtha":29.521,"heavy-oil":153.160,"coke":54.358},"diesel_sulfur_ppm":1717,"power_left_mw":9.391}
+{"setting":"1100/850/1150","tons_an_hour":{"lpg":59.338,"gasoline":148.566,"kerosene":51.854,"diesel":103.138,"coker-naphtha":29.329,"heavy-oil":152.499,"coke":54.268},"diesel_sulfur_ppm":1741,"power_left_mw":9.414}
+{"setting":"1100/850/1200","tons_an_hour":{"lpg":59.309,"gasoline":148.551,"kerosene":51.854,"diesel":104.136,"coker-naphtha":29.138,"heavy-oil":151.838,"coke":54.176},"diesel_sulfur_ppm":1764,"power_left_mw":9.417}
+{"setting":"1100/900/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/900/850","tons_an_hour":{"lpg":59.422,"gasoline":148.608,"kerosene":51.854,"diesel":100.274,"coker-naphtha":29.880,"heavy-oil":154.399,"coke":54.524},"diesel_sulfur_ppm":1673,"power_left_mw":9.319}
+{"setting":"1100/900/900","tons_an_hour":{"lpg":59.393,"gasoline":148.593,"kerosene":51.854,"diesel":101.272,"coker-naphtha":29.688,"heavy-oil":153.736,"coke":54.436},"diesel_sulfur_ppm":1697,"power_left_mw":9.370}
+{"setting":"1100/900/950","tons_an_hour":{"lpg":59.363,"gasoline":148.578,"kerosene":51.854,"diesel":102.271,"coker-naphtha":29.496,"heavy-oil":153.073,"coke":54.346},"diesel_sulfur_ppm":1720,"power_left_mw":9.411}
+{"setting":"1100/900/1000","tons_an_hour":{"lpg":59.334,"gasoline":148.564,"kerosene":51.854,"diesel":103.270,"coker-naphtha":29.304,"heavy-oil":152.412,"coke":54.256},"diesel_sulfur_ppm":1743,"power_left_mw":9.415}
+{"setting":"1100/900/1050","tons_an_hour":{"lpg":59.305,"gasoline":148.549,"kerosene":51.854,"diesel":104.269,"coker-naphtha":29.113,"heavy-oil":151.751,"coke":54.164},"diesel_sulfur_ppm":1767,"power_left_mw":9.417}
+{"setting":"1100/900/1100","tons_an_hour":{"lpg":59.275,"gasoline":148.534,"kerosene":51.854,"diesel":105.267,"coker-naphtha":28.922,"heavy-oil":151.093,"coke":54.070},"diesel_sulfur_ppm":1790,"power_left_mw":9.420}
+{"setting":"1100/900/1150","tons_an_hour":{"lpg":59.245,"gasoline":148.519,"kerosene":51.854,"diesel":106.266,"coker-naphtha":28.731,"heavy-oil":150.436,"coke":53.975},"diesel_sulfur_ppm":1814,"power_left_mw":9.422}
+{"setting":"1100/900/1200","tons_an_hour":{"lpg":59.215,"gasoline":148.504,"kerosene":51.854,"diesel":107.265,"coker-naphtha":28.541,"heavy-oil":149.782,"coke":53.876},"diesel_sulfur_ppm":1837,"power_left_mw":9.425}
+{"setting":"1100/950/800","tons_an_hour":{"lpg":59.359,"gasoline":148.576,"kerosene":51.854,"diesel":102.404,"coker-naphtha":29.470,"heavy-oil":152.986,"coke":54.334},"diesel_sulfur_ppm":1723,"power_left_mw":9.413}
+{"setting":"1100/950/850","tons_an_hour":{"lpg":59.330,"gasoline":148.561,"kerosene":51.854,"diesel":103.403,"coker-naphtha":29.279,"heavy-oil":152.324,"coke":54.244},"diesel_sulfur_ppm":1746,"power_left_mw":9.415}
+{"setting":"1100/950/900","tons_an_hour":{"lpg":59.301,"gasoline":148.546,"kerosene":51.854,"diesel":104.401,"coker-naphtha":29.088,"heavy-oil":151.664,"coke":54.152},"diesel_sulfur_ppm":1769,"power_left_mw":9.418}
+{"setting":"1100/950/950","tons_an_hour":{"lpg":59.271,"gasoline":148.532,"kerosene":51.854,"diesel":105.400,"coker-naphtha":28.897,"heavy-oil":151.006,"coke":54.058},"diesel_sulfur_ppm":1793,"power_left_mw":9.420}
+{"setting":"1100/950/1000","tons_an_hour":{"lpg":59.241,"gasoline":148.517,"kerosene":51.854,"diesel":106.398,"coker-naphtha":28.706,"heavy-oil":150.350,"coke":53.962},"diesel_sulfur_ppm":1817,"power_left_mw":9.423}
+{"setting":"1100/950/1050","tons_an_hour":{"lpg":59.211,"gasoline":148.502,"kerosene":51.854,"diesel":107.397,"coker-naphtha":28.517,"heavy-oil":149.696,"coke":53.863},"diesel_sulfur_ppm":1840,"power_left_mw":9.425}
+{"setting":"1100/950/1100","tons_an_hour":{"lpg":59.181,"gasoline":148.487,"kerosene":51.854,"diesel":108.396,"coker-naphtha":28.328,"heavy-oil":149.045,"coke":53.761},"diesel_sulfur_ppm":1864,"power_left_mw":9.428}
+{"setting":"1100/950/1150","tons_an_hour":{"lpg":59.150,"gasoline":148.472,"kerosene":51.854,"diesel":109.394,"coker-naphtha":28.140,"heavy-oil":148.398,"coke":53.655},"diesel_sulfur_ppm":1888,"power_left_mw":9.430}
+{"setting":"1100/950/1200","tons_an_hour":{"lpg":59.120,"gasoline":148.456,"kerosene":51.854,"diesel":110.392,"coker-naphtha":27.953,"heavy-oil":147.755,"coke":53.543},"diesel_sulfur_ppm":1911,"power_left_mw":9.432}
+{"setting":"1100/1000/800","tons_an_hour":{"lpg":59.267,"gasoline":148.529,"kerosene":51.854,"diesel":105.533,"coker-naphtha":28.872,"heavy-oil":150.919,"coke":54.046},"diesel_sulfur_ppm":1796,"power_left_mw":9.421}
+{"setting":"1100/1000/850","tons_an_hour":{"lpg":59.237,"gasoline":148.514,"kerosene":51.854,"diesel":106.531,"coker-naphtha":28.681,"heavy-oil":150.263,"coke":53.949},"diesel_sulfur_ppm":1819,"power_left_mw":9.424}
+{"setting":"1100/1000/900","tons_an_hour":{"lpg":59.207,"gasoline":148.499,"kerosene":51.854,"diesel":107.530,"coker-naphtha":28.492,"heavy-oil":149.610,"coke":53.850},"diesel_sulfur_ppm":1843,"power_left_mw":9.426}
+{"setting":"1100/1000/950","tons_an_hour":{"lpg":59.177,"gasoline":148.484,"kerosene":51.854,"diesel":108.528,"coker-naphtha":28.303,"heavy-oil":148.959,"coke":53.747},"diesel_sulfur_ppm":1867,"power_left_mw":9.428}
+{"setting":"1100/1000/1000","tons_an_hour":{"lpg":59.146,"gasoline":148.469,"kerosene":51.854,"diesel":109.526,"coker-naphtha":28.115,"heavy-oil":148.313,"coke":53.640},"diesel_sulfur_ppm":1890,"power_left_mw":9.431}
+{"setting":"1100/1000/1050","tons_an_hour":{"lpg":59.115,"gasoline":148.454,"kerosene":51.854,"diesel":110.525,"coker-naphtha":27.928,"heavy-oil":147.671,"coke":53.528},"diesel_sulfur_ppm":1914,"power_left_mw":9.433}
+{"setting":"1100/1000/1100","tons_an_hour":{"lpg":59.084,"gasoline":148.438,"kerosene":51.854,"diesel":111.523,"coker-naphtha":27.743,"heavy-oil":147.035,"coke":53.409},"diesel_sulfur_ppm":1938,"power_left_mw":9.435}
+{"setting":"1100/1000/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1000/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1050/800","tons_an_hour":{"lpg":59.173,"gasoline":148.482,"kerosene":51.854,"diesel":108.661,"coker-naphtha":28.278,"heavy-oil":148.874,"coke":53.733},"diesel_sulfur_ppm":1869,"power_left_mw":9.429}
+{"setting":"1100/1050/850","tons_an_hour":{"lpg":59.142,"gasoline":148.467,"kerosene":51.854,"diesel":109.659,"coker-naphtha":28.090,"heavy-oil":148.228,"coke":53.626},"diesel_sulfur_ppm":1893,"power_left_mw":9.431}
+{"setting":"1100/1050/900","tons_an_hour":{"lpg":59.111,"gasoline":148.451,"kerosene":51.854,"diesel":110.657,"coker-naphtha":27.904,"heavy-oil":147.587,"coke":53.513},"diesel_sulfur_ppm":1917,"power_left_mw":9.434}
+{"setting":"1100/1050/950","tons_an_hour":{"lpg":59.080,"gasoline":148.436,"kerosene":51.854,"diesel":111.656,"coker-naphtha":27.719,"heavy-oil":146.951,"coke":53.393},"diesel_sulfur_ppm":1941,"power_left_mw":9.436}
+{"setting":"1100/1050/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1050/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1050/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1050/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1050/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/800","tons_an_hour":{"lpg":59.075,"gasoline":148.433,"kerosene":51.854,"diesel":111.789,"coker-naphtha":27.695,"heavy-oil":146.868,"coke":53.377},"diesel_sulfur_ppm":1943,"power_left_mw":9.436}
+{"setting":"1100/1100/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1100/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1150/1100","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1150/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1150/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1200/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1200/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1200/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1100/1200/950","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1200/1000","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1200/1050","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1200/1100","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1200/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1100/1200/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1150/960/1000","tons_an_hour":{"lpg":59.151,"gasoline":148.474,"kerosene":54.211,"diesel":107.003,"coker-naphtha":28.145,"heavy-oil":148.417,"coke":53.658},"diesel_sulfur_ppm":1844,"power_left_mw":9.439}
+{"setting":"1200/800/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/800/1200","tons_an_hour":{"lpg":59.261,"gasoline":148.533,"kerosene":56.568,"diesel":100.967,"coker-naphtha":28.841,"heavy-oil":150.814,"coke":54.030},"diesel_sulfur_ppm":1714,"power_left_mw":9.437}
+{"setting":"1200/850/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/850/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/850/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/850/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/850/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/850/1050","tons_an_hour":{"lpg":59.258,"gasoline":148.531,"kerosene":56.568,"diesel":101.099,"coker-naphtha":28.816,"heavy-oil":150.727,"coke":54.017},"diesel_sulfur_ppm":1717,"power_left_mw":9.438}
+{"setting":"1200/850/1100","tons_an_hour":{"lpg":59.228,"gasoline":148.516,"kerosene":56.568,"diesel":102.098,"coker-naphtha":28.626,"heavy-oil":150.071,"coke":53.920},"diesel_sulfur_ppm":1740,"power_left_mw":9.440}
+{"setting":"1200/850/1150","tons_an_hour":{"lpg":59.198,"gasoline":148.501,"kerosene":56.568,"diesel":103.096,"coker-naphtha":28.436,"heavy-oil":149.419,"coke":53.820},"diesel_sulfur_ppm":1764,"power_left_mw":9.443}
+{"setting":"1200/850/1200","tons_an_hour":{"lpg":59.167,"gasoline":148.486,"kerosene":56.568,"diesel":104.094,"coker-naphtha":28.248,"heavy-oil":148.769,"coke":53.716},"diesel_sulfur_ppm":1788,"power_left_mw":9.445}
+{"setting":"1200/900/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/900/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) falls below 2.1, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/900/900","tons_an_hour":{"lpg":59.254,"gasoline":148.528,"kerosene":56.568,"diesel":101.232,"coker-naphtha":28.791,"heavy-oil":150.640,"coke":54.005},"diesel_sulfur_ppm":1720,"power_left_mw":9.438}
+{"setting":"1200/900/950","tons_an_hour":{"lpg":59.224,"gasoline":148.513,"kerosene":56.568,"diesel":102.230,"coker-naphtha":28.601,"heavy-oil":149.985,"coke":53.907},"diesel_sulfur_ppm":1743,"power_left_mw":9.441}
+{"setting":"1200/900/1000","tons_an_hour":{"lpg":59.194,"gasoline":148.498,"kerosene":56.568,"diesel":103.228,"coker-naphtha":28.411,"heavy-oil":149.333,"coke":53.807},"diesel_sulfur_ppm":1767,"power_left_mw":9.443}
+{"setting":"1200/900/1050","tons_an_hour":{"lpg":59.163,"gasoline":148.483,"kerosene":56.568,"diesel":104.227,"coker-naphtha":28.223,"heavy-oil":148.684,"coke":53.702},"diesel_sulfur_ppm":1791,"power_left_mw":9.446}
+{"setting":"1200/900/1100","tons_an_hour":{"lpg":59.132,"gasoline":148.468,"kerosene":56.568,"diesel":105.225,"coker-naphtha":28.035,"heavy-oil":148.039,"coke":53.593},"diesel_sulfur_ppm":1814,"power_left_mw":9.448}
+{"setting":"1200/900/1150","tons_an_hour":{"lpg":59.101,"gasoline":148.453,"kerosene":56.568,"diesel":106.223,"coker-naphtha":27.849,"heavy-oil":147.400,"coke":53.478},"diesel_sulfur_ppm":1838,"power_left_mw":9.450}
+{"setting":"1200/900/1200","tons_an_hour":{"lpg":59.069,"gasoline":148.437,"kerosene":56.568,"diesel":107.221,"coker-naphtha":27.665,"heavy-oil":146.767,"coke":53.357},"diesel_sulfur_ppm":1862,"power_left_mw":9.453}
+{"setting":"1200/950/800","tons_an_hour":{"lpg":59.220,"gasoline":148.511,"kerosene":56.568,"diesel":102.363,"coker-naphtha":28.576,"heavy-oil":149.899,"coke":53.894},"diesel_sulfur_ppm":1746,"power_left_mw":9.441}
+{"setting":"1200/950/850","tons_an_hour":{"lpg":59.190,"gasoline":148.496,"kerosene":56.568,"diesel":103.361,"coker-naphtha":28.386,"heavy-oil":149.247,"coke":53.793},"diesel_sulfur_ppm":1770,"power_left_mw":9.444}
+{"setting":"1200/950/900","tons_an_hour":{"lpg":59.159,"gasoline":148.481,"kerosene":56.568,"diesel":104.359,"coker-naphtha":28.198,"heavy-oil":148.599,"coke":53.688},"diesel_sulfur_ppm":1793,"power_left_mw":9.446}
+{"setting":"1200/950/950","tons_an_hour":{"lpg":59.128,"gasoline":148.466,"kerosene":56.568,"diesel":105.357,"coker-naphtha":28.011,"heavy-oil":147.955,"coke":53.578},"diesel_sulfur_ppm":1817,"power_left_mw":9.448}
+{"setting":"1200/950/1000","tons_an_hour":{"lpg":59.097,"gasoline":148.450,"kerosene":56.568,"diesel":106.356,"coker-naphtha":27.825,"heavy-oil":147.316,"coke":53.463},"diesel_sulfur_ppm":1841,"power_left_mw":9.451}
+{"setting":"1200/950/1050","tons_an_hour":{"lpg":59.065,"gasoline":148.434,"kerosene":56.568,"diesel":107.354,"coker-naphtha":27.641,"heavy-oil":146.684,"coke":53.340},"diesel_sulfur_ppm":1865,"power_left_mw":9.453}
+{"setting":"1200/950/1100","tons_an_hour":{"lpg":59.033,"gasoline":148.418,"kerosene":56.568,"diesel":108.352,"coker-naphtha":27.459,"heavy-oil":146.059,"coke":53.209},"diesel_sulfur_ppm":1889,"power_left_mw":9.455}
+{"setting":"1200/950/1150","tons_an_hour":{"lpg":59.000,"gasoline":148.402,"kerosene":56.568,"diesel":109.350,"coker-naphtha":27.279,"heavy-oil":145.444,"coke":53.068},"diesel_sulfur_ppm":1913,"power_left_mw":9.458}
+{"setting":"1200/950/1200","tons_an_hour":{"lpg":58.966,"gasoline":148.385,"kerosene":56.568,"diesel":110.348,"coker-naphtha":27.102,"heavy-oil":144.838,"coke":52.916},"diesel_sulfur_ppm":1937,"power_left_mw":9.460}
+{"setting":"1200/1000/800","tons_an_hour":{"lpg":59.124,"gasoline":148.463,"kerosene":56.568,"diesel":105.490,"coker-naphtha":27.986,"heavy-oil":147.870,"coke":53.564},"diesel_sulfur_ppm":1820,"power_left_mw":9.449}
+{"setting":"1200/1000/850","tons_an_hour":{"lpg":59.093,"gasoline":148.447,"kerosene":56.568,"diesel":106.488,"coker-naphtha":27.801,"heavy-oil":147.232,"coke":53.447},"diesel_sulfur_ppm":1844,"power_left_mw":9.451}
+{"setting":"1200/1000/900","tons_an_hour":{"lpg":59.061,"gasoline":148.432,"kerosene":56.568,"diesel":107.486,"coker-naphtha":27.617,"heavy-oil":146.601,"coke":53.323},"diesel_sulfur_ppm":1868,"power_left_mw":9.454}
+{"setting":"1200/1000/950","tons_an_hour":{"lpg":59.028,"gasoline":148.416,"kerosene":56.568,"diesel":108.485,"coker-naphtha":27.435,"heavy-oil":145.977,"coke":53.191},"diesel_sulfur_ppm":1892,"power_left_mw":9.456}
+{"setting":"1200/1000/1000","tons_an_hour":{"lpg":58.995,"gasoline":148.399,"kerosene":56.568,"diesel":109.483,"coker-naphtha":27.256,"heavy-oil":145.363,"coke":53.049},"diesel_sulfur_ppm":1916,"power_left_mw":9.458}
+{"setting":"1200/1000/1050","tons_an_hour":{"lpg":58.961,"gasoline":148.382,"kerosene":56.568,"diesel":110.481,"coker-naphtha":27.079,"heavy-oil":144.759,"coke":52.895},"diesel_sulfur_ppm":1940,"power_left_mw":9.460}
+{"setting":"1200/1000/1100","tons_an_hour":{"lpg":58.926,"gasoline":148.364,"kerosene":56.568,"diesel":111.479,"coker-naphtha":26.905,"heavy-oil":144.167,"coke":52.728},"diesel_sulfur_ppm":1964,"power_left_mw":9.463}
+{"setting":"1200/1000/1150","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1000/1200","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1050/800","tons_an_hour":{"lpg":59.024,"gasoline":148.413,"kerosene":56.568,"diesel":108.617,"coker-naphtha":27.411,"heavy-oil":145.896,"coke":53.173},"diesel_sulfur_ppm":1894,"power_left_mw":9.456}
+{"setting":"1200/1050/850","tons_an_hour":{"lpg":58.991,"gasoline":148.396,"kerosene":56.568,"diesel":109.615,"coker-naphtha":27.232,"heavy-oil":145.283,"coke":53.029},"diesel_sulfur_ppm":1918,"power_left_mw":9.459}
+{"setting":"1200/1050/900","tons_an_hour":{"lpg":58.957,"gasoline":148.379,"kerosene":56.568,"diesel":110.613,"coker-naphtha":27.056,"heavy-oil":144.680,"coke":52.873},"diesel_sulfur_ppm":1942,"power_left_mw":9.461}
+{"setting":"1200/1050/950","tons_an_hour":{"lpg":58.921,"gasoline":148.361,"kerosene":56.568,"diesel":111.611,"coker-naphtha":26.882,"heavy-oil":144.090,"coke":52.704},"diesel_sulfur_ppm":1966,"power_left_mw":9.463}
+{"setting":"1200/1050/1000","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1050/1050","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1050/1100","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1050/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1050/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1100/800","tons_an_hour":{"lpg":58.917,"gasoline":148.358,"kerosene":56.568,"diesel":111.744,"coker-naphtha":26.860,"heavy-oil":144.013,"coke":52.681},"diesel_sulfur_ppm":1969,"power_left_mw":9.464}
+{"setting":"1200/1100/850","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1100/900","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1100/950","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1100/1000","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1100/1050","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1100/1100","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1100/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1100/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/800","refused":"HYDROTREATER cannot run like this: its oil over catalyst (1/h) rises above 2.34, and its model holds from 2.1 to 2.34"}
+{"setting":"1200/1150/850","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/900","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/950","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/1000","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/1050","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/1100","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1150/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/800","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/850","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/900","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/950","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/1000","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/1050","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/1100","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/1150","refused":"TOWER cannot run like this: its model finds no answer"}
+{"setting":"1200/1200/1200","refused":"TOWER cannot run like this: its model finds no answer"}
+lane=synthetic gate_eligible=false

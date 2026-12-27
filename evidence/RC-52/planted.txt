@@ -1,0 +1,10 @@
+a withheld price counts as nothing: exit 101, 3 tests, red: a_month_of_the_past_has_all_its_prices_or_is_left_out
+a price with two decimals is read as one with three: exit 101, 3 tests, red: a_month_of_the_past_has_all_its_prices_or_is_left_out, the_past_pays_what_the_survey_says_for_what_an_hour_makes
+every month has the prices of January: exit 101, 3 tests, red: a_month_of_the_past_has_all_its_prices_or_is_left_out, the_past_pays_what_the_survey_says_for_what_an_hour_makes
+kerosene is sold as fuel oil: exit 101, 3 tests, red: a_month_of_the_past_has_all_its_prices_or_is_left_out, the_past_pays_what_the_survey_says_for_what_an_hour_makes
+coker naphtha is left unsold: exit 101, 3 tests, red: the_past_pays_what_the_survey_says_for_what_an_hour_makes
+the crude is a barrel of water: exit 101, 3 tests, red: the_past_pays_what_the_survey_says_for_what_an_hour_makes
+last month's prices are the month's own: exit 101, 3 tests, red: whoever_goes_by_last_months_prices_changes_a_month_too_late
+a gap between two months is bridged: exit 101, 3 tests, red: whoever_goes_by_last_months_prices_changes_a_month_too_late
+the worst setting is called the best: exit 101, 3 tests, red: whoever_goes_by_last_months_prices_changes_a_month_too_late
+plant52 done, 0 missed []

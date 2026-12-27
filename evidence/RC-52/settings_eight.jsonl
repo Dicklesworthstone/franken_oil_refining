@@ -1,0 +1,8 @@
+{"setting":"850/1000/1000","tons_an_hour":{"lpg":59.496,"gasoline":148.631,"kerosene":40.069,"diesel":109.627,"coker-naphtha":30.353,"heavy-oil":156.033,"coke":54.738},"diesel_sulfur_ppm":1813,"power_left_mw":8.775}
+{"setting":"1000/920/1000","tons_an_hour":{"lpg":59.435,"gasoline":148.609,"kerosene":47.140,"diesel":104.561,"coker-naphtha":29.964,"heavy-oil":154.689,"coke":54.562},"diesel_sulfur_ppm":1745,"power_left_mw":9.128}
+{"setting":"1000/1000/850","tons_an_hour":{"lpg":59.377,"gasoline":148.579,"kerosene":47.140,"diesel":106.572,"coker-naphtha":29.577,"heavy-oil":153.355,"coke":54.384},"diesel_sulfur_ppm":1791,"power_left_mw":9.264}
+{"setting":"1000/1000/1000","tons_an_hour":{"lpg":59.288,"gasoline":148.535,"kerosene":47.140,"diesel":109.568,"coker-naphtha":29.003,"heavy-oil":151.373,"coke":54.111},"diesel_sulfur_ppm":1861,"power_left_mw":9.402}
+{"setting":"1000/1030/1000","tons_an_hour":{"lpg":59.233,"gasoline":148.506,"kerosene":47.140,"diesel":111.446,"coker-naphtha":28.645,"heavy-oil":150.139,"coke":53.930},"diesel_sulfur_ppm":1905,"power_left_mw":9.407}
+{"setting":"1100/1000/1000","tons_an_hour":{"lpg":59.146,"gasoline":148.469,"kerosene":51.854,"diesel":109.526,"coker-naphtha":28.115,"heavy-oil":148.313,"coke":53.640},"diesel_sulfur_ppm":1890,"power_left_mw":9.431}
+{"setting":"1150/960/1000","tons_an_hour":{"lpg":59.151,"gasoline":148.474,"kerosene":54.211,"diesel":107.003,"coker-naphtha":28.145,"heavy-oil":148.417,"coke":53.658},"diesel_sulfur_ppm":1844,"power_left_mw":9.439}
+{"setting":"1200/950/1000","tons_an_hour":{"lpg":59.097,"gasoline":148.450,"kerosene":56.568,"diesel":106.356,"coker-naphtha":27.825,"heavy-oil":147.316,"coke":53.463},"diesel_sulfur_ppm":1841,"power_left_mw":9.451}

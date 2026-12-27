@@ -1,0 +1,12 @@
+# command, from evidence/RC-52: python3 -I second.py ../../tests/fixtures/eia_refiner_prices/prices.tsv settings_eight.jsonl eight.jsonl
+# settings_eight.jsonl holds the planner's eight settings out of settings_wide.jsonl
+8 settings run, 0 are refused; 466 months, 462 of them behind another; 169 numbers compared, 0 differ
+105853 barrels a day. 1200/950/1000 instead of 1000/1000/1000: 0.2425 USD a barrel, 9.37 million a year
+other readings of the prices: the setting that is best over all, in how many months it is the best, and what changing by the month's own prices adds to it
+  as told: 1200/950/1000 in 465 of 466, 2 different ones, 0.0000 USD a barrel
+  kerosene beyond the usual sold as fuel oil: 1200/950/1000 in 466 of 466, 1 different ones, 0.0000 USD a barrel
+  coker naphtha sold as residual oil: 1200/950/1000 in 465 of 466, 2 different ones, 0.0000 USD a barrel
+  heavy oil at 80 in 100 of fuel oil by the ton: 1200/950/1000 in 465 of 466, 2 different ones, 0.0000 USD a barrel
+  heavy oil at 90 in 100: 1200/950/1000 in 464 of 466, 3 different ones, 0.0001 USD a barrel
+  heavy oil at 100 in 100: 1200/950/1000 in 463 of 466, 3 different ones, 0.0001 USD a barrel
+# exit 0

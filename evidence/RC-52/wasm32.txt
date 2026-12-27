@@ -1,0 +1,6 @@
+# command: refinery_month --hours HOURS history, once by the program that the browser runs (wasm32-wasip1, under Node 26.8.1 on an Apple silicon Mac) and once by the native one (x86-64 Linux)
+# revision: 0470e864a7a39e60036b457ec565ee2250bd3771, a draft of the website on the landed RC-53 (28c61c46544b05f1b9b2f50c0603b29372aa3618); it changes files in web/ alone
+# HOURS: the 172 settings, SHA-256 29d150f327407bbe8b3b61b0e7ad8f56507abf17bd69206c7b2807ca72a2ecdf
+program: SHA-256 a096ef77c7f51d4a0558b1fc4fa432a5da978389253ebec3a6a47da1280a35f2
+wasm32:  SHA-256 9580cb2113bdba87544a8df45d450d0b793762cc81da64274101efbc16b08776
+native:  SHA-256 9580cb2113bdba87544a8df45d450d0b793762cc81da64274101efbc16b08776, history_wide.jsonl
