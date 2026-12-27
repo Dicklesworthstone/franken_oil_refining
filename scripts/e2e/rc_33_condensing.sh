@@ -157,7 +157,9 @@ with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecu
     (out / "year.txt").write_text(done.stdout)
     of_year = verdicts(done.stdout)
     judged |= of_year
-    good = done.returncode == 0 and {number: words.rsplit(" ", 1)[-1] for number, words in of_year.items()} == {"4": "holds", "5": "holds", "6": "holds", "7": "FAILS"}
+    # Judgment 7 fails in the fans' power by the limits of this rule, as it was judged. RC-33.83 allows the fans more, and by its limits, 83-7, the year holds.
+    stands = {"4": "holds", "5": "holds", "6": "holds", "7": "FAILS", "83-7": "holds"}
+    good = done.returncode == 0 and {number: words.rsplit(" ", 1)[-1] for number, words in of_year.items()} == stands
     counted = next((line.removeprefix("number ") for line in done.stdout.splitlines() if line.startswith("number hours of 2019")), "no hours")
     tell(7, "year", good, round(made + took, 1), f"{counted}; {last(done)}", done.stdout + done.stderr)
     done, took = less.result()

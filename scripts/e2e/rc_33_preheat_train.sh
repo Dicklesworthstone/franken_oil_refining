@@ -28,7 +28,7 @@ import datetime, gzip, json, os, pathlib, re, subprocess, sys, tempfile, time
 
 out, given = pathlib.Path(sys.argv[1]), sys.argv[2]
 out.mkdir(parents=True, exist_ok=True)
-script = [sys.executable, "-I", "scripts/plant/preheat_train_reference.py"]
+script = [sys.executable, "-B", "scripts/plant/preheat_train_reference.py"]
 cargo = lambda *words: ["cargo", *words]
 test = lambda crate, name: cargo("test", "--locked", "-p", crate, "--test", name, "--", "--nocapture", "--test-threads=1")
 now = lambda: datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")

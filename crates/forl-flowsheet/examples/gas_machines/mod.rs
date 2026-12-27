@@ -152,7 +152,7 @@ fn asked<'a>(
     ]
 }
 
-fn refused(error: ColumnError) -> ModelError {
+pub fn refused(error: ColumnError) -> ModelError {
     match error {
         ColumnError::Gas(error) => ModelError::Gas(error),
         _ => ModelError::InvalidOperation,

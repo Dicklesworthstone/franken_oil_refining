@@ -154,7 +154,8 @@ impl Hour {
                 }),
             })?;
         let taken_w = machines.iter().map(|machine| machine.watt()).sum::<f64>()
-            + lifted.iter().map(|pump| pump.wire_w()).sum::<f64>();
+            + lifted.iter().map(|pump| pump.wire_w()).sum::<f64>()
+            + own.steam.cold.watt;
         let left_w = own.steam.mains.watt() - taken_w;
         let hour = Self::of(basis, setting, comes, leaves, heat_j, left_w);
         Ok(hour.expect("a refinery that makes diesel"))

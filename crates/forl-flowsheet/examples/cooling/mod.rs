@@ -3,7 +3,8 @@
 //! - **The heat.** What fires and steam give a unit, less what its streams keep, goes to cooling water. So every condenser, cooler and drum is counted, and
 //!   also the coolers that no unit names: the main columns behind the coker and the cracker. Hot oil runs from the crude tower to the vacuum tower, the coker
 //!   and the cracker, so these stand together as `oils`. Water comes at 16 °C and leaves at 27 °C, a copy of a designed power plant's.
-//! - **No water** can cool the head of `STABILIZER`, which condenses at 285 K, and the drum `RECONTACT2` at 283 K. Refrigeration is missing.
+//! - **No water** can bring the head of `STABILIZER` to 285 K and the drum `RECONTACT2` to 283 K. A loop of propane does that (`cold/mod.rs`, RC-33.83).
+//!   `STABILIZER` is what water takes of the first, and `COLD` the condenser of the loop.
 //! - **The tower** is a number of the pilot towers whose fill FORL knows (`forl_flowsheet::cooling_tower`), all with the same water and air. In the hardest hour
 //!   of the day every fan runs at full speed. That is 18:53, not the hour with the most heat, whose air is colder. In the others all turn slower, so that
 //!   the water comes back at 16 °C.
@@ -28,12 +29,12 @@ use forl_flowsheet::network::water::Saturation;
 use std::sync::LazyLock;
 
 /// Pilot towers side by side: the least that are enough in every hour of the day.
-pub const CELLS: f64 = 3234.0;
+pub const CELLS: f64 = 3278.0;
 /// What the water takes in the hour that needs them all, W.
-pub const HARDEST_W: f64 = 380.34e6;
+pub const HARDEST_W: f64 = 385.53e6;
 
 /// Who gives heat to the water. `oils` are both towers with the first drum, the coker and the cracker.
-pub const TAKEN: [&str; 14] = [
+pub const TAKEN: [&str; 16] = [
     "oils",
     "DEHEXANIZER",
     "GASPLANT",
@@ -48,6 +49,8 @@ pub const TAKEN: [&str; 14] = [
     "NAPHTHATREATER",
     "TURBINE",
     "MACHINES",
+    "STABILIZER",
+    "COLD",
 ];
 
 const OILS: [&str; 5] = ["TOWER", "OVERHEAD", "VACUUM", "COKER", "CRACKER"];
@@ -84,7 +87,7 @@ pub struct Weather {
 #[derive(Clone, Debug)]
 pub struct Cooled {
     /// In the order of [`TAKEN`], W.
-    pub heats_w: [f64; 14],
+    pub heats_w: [f64; 16],
     pub water_kg_s: f64,
     pub weather: Weather,
     /// From 0 to 1.
@@ -127,7 +130,7 @@ pub fn weather(hour: usize) -> Weather {
 }
 
 /// `machines_w`: the condenser behind the turbine and the coolers behind the machines for gas, as in `pumps::cooled_w`.
-pub fn heats_w(whole: &Whole<'_>, own: &OwnGas, machines_w: [f64; 2]) -> [f64; 14] {
+pub fn heats_w(whole: &Whole<'_>, own: &OwnGas, machines_w: [f64; 2]) -> [f64; 16] {
     // What the streams of a unit lose.
     let first = |unit: &str| -(whole.first.units[&id(unit)].heat_into_unit_j as f64);
     let rest = |unit: &str| -(whole.rest.unit(unit).heat_into_unit_j as f64);
@@ -160,7 +163,9 @@ pub fn heats_w(whole: &Whole<'_>, own: &OwnGas, machines_w: [f64; 2]) -> [f64; 1
         fires("NAPHTHATREATER") - own.naphtha.heat_j() as f64,
     ];
     let hourly = hourly.into_iter().map(|joule| joule / HOUR_S);
-    let mut each = hourly.chain(machines_w);
+    let cold = &own.steam.cold;
+    let colder = [cold.head_w[0], cold.given_w()];
+    let mut each = hourly.chain(machines_w).chain(colder);
     std::array::from_fn(|_| each.next().unwrap())
 }
 
@@ -255,7 +260,7 @@ pub fn at_full_speed(
 }
 
 /// So many cells for these heats in this air.
-pub fn in_air(heats_w: [f64; 14], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
+pub fn in_air(heats_w: [f64; 16], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
     let water_kg_s = pumps::water_kg_s(heats_w.iter().sum())?;
     let (tower, inlet) = cell(water_kg_s, weather, cells)?;
     let relative_humidity = inlet.relative_humidity;

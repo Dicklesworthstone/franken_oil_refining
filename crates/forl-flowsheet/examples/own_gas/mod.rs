@@ -24,10 +24,12 @@
 //!   low one, and a reboiler from the lowest one that is warm enough: `forl_flowsheet::steam_turbine`. Three feeds are hotter than their main.
 //!   What that takes is told, and no fire pays for it.
 
+use super::cold::{self, Cold, Head};
 use super::condensing::{self, Condensed};
+use super::gas_machines;
 use super::naphtha_treater::{self, Treated};
 use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
-use super::refinery::{self, ExampleError, Kernels, id, joints, port, settle};
+use super::refinery::{self, ExampleError, Kernels, id, joints, port, reformer_drums, settle};
 use super::{Basis, WATER_KG, Whole, ZERO_K, coked, gravity, pumps, tonnes};
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::cracker::heat::GRAVITY as OIL_GRAVITY;
@@ -180,6 +182,8 @@ pub struct Steam {
     pub mains: Mains,
     /// The condenser behind the turbine, with water as the tower's fans hold it.
     pub shell: Condensed,
+    /// What takes the heat that this water cannot take.
+    pub cold: Cold,
 }
 
 impl Steam {
@@ -555,13 +559,22 @@ fn steam(
     reboilers.push(("DEHEXANIZER", settled.reboiler_w, last(&settled.kelvin)));
     let mut condensers = [settled.condenser_w, 0.0, 0.0];
     let two = ["STABILIZER", "SPLITTER"].into_iter();
+    let mut head = None;
     for ((name, column), taken) in two.zip(&whole.units.columns).zip(&mut condensers[1..]) {
         let inlets = whole.rest.inlets(name);
         let run = column.inner().evaluate_with_report(layout, &inlets, &[])?;
         let settled = &run.settled;
         reboilers.push((name, settled.reboiler_w, last(&settled.kelvin)));
         *taken = settled.condenser_w;
+        head.get_or_insert_with(|| {
+            let trays = &column.inner().duty().trays;
+            Head::of(&run, trays.condenser_pa.unwrap_or(trays.top_pa))
+        });
     }
+    let head = head.expect("the stabilizer comes first");
+    let drum_w = -(whole.rest.unit("RECONTACT2").heat_into_unit_j as f64) / HOUR_S;
+    let cold = cold::run(head, [drum_w, reformer_drums()[2].kelvin], 0.0);
+    let cold = cold.map_err(gas_machines::refused)?;
     for (name, settled) in [
         ("GASPLANT/desorber", &dry.run.desorber),
         ("GASPLANT/stabilizer", &dry.run.stabilizer),
@@ -614,6 +627,7 @@ fn steam(
         condensers,
         mains,
         shell,
+        cold,
     })
 }
 

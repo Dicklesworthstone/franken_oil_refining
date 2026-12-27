@@ -572,7 +572,7 @@ fn the_air_for_a_wanted_cold_water() {
     assert_eq!(refused.refusal_code(), Some(106));
 }
 
-type Settled = (&'static Basis, Whole<'static>, OwnGas, [f64; 14], Cooled);
+type Settled = (&'static Basis, Whole<'static>, OwnGas, [f64; 16], Cooled);
 
 /// The usual hour, in the air of the day's first.
 fn settled() -> &'static Settled {
@@ -646,18 +646,23 @@ fn every_joule_has_a_taker() {
         own.steam.condensers[i] - (steam - kept(name))
     });
     let nobody: f64 = nobody.iter().sum();
-    // This water is too warm for two places.
+    // This water is too warm for two places: it takes a part of the first, and a loop of propane the rest.
     let colder = own.steam.condensers[1] - kept("RECONTACT2");
+    let cold = &own.steam.cold;
+    let gap = HOUR_S * (cold.head_w[0] + cold.taken_w()) / colder - 1.0;
+    assert!(gap.abs() < 1e-12, "{gap:e}");
+    let gap = (heats[14] + heats[15]) * HOUR_S / (colder + HOUR_S * cold.watt) - 1.0;
+    assert!(gap.abs() < 1e-9, "{gap:e}");
     let process: f64 = heats[..12].iter().sum::<f64>() * HOUR_S;
     let gap = given + steam + nobody - units - behind - process - colder + kept("PSA");
     assert!(gap.abs() < 1e-6 * process, "{gap:e}");
     println!(
-        "told {:.2} MW have to go to something colder than this water, {:.2} MW of warming come from nobody, and the pressure-swing unit's gas takes {:.2}",
+        "told {:.2} MW come from two places that are colder than this water, and all of it has a taker. {:.2} MW of warming come from nobody, and the pressure-swing unit's gas takes {:.2}",
         colder / 1e6 / HOUR_S,
         nobody / 1e6 / HOUR_S,
         kept("PSA") / 1e6 / HOUR_S
     );
-    let machines: f64 = heats[12..].iter().sum();
+    let machines: f64 = heats[12..14].iter().sum();
     let crude = tonnes(basis, whole.comes()[0].1);
     println!(
         "told {:.1} MW go to {:.0} kg/s of water, {:.2} MW of it from the turbine's condenser and the machines' coolers. The tower takes {:.3} in 100 more or less by its own record",
@@ -680,7 +685,7 @@ fn every_joule_has_a_taker() {
 }
 
 /// The fewest cells that can cool this heat in this air. Each may get no more water than the fill's law covers, and no less.
-fn cells_for(heats: [f64; 14], weather: Weather) -> f64 {
+fn cells_for(heats: [f64; 16], weather: Weather) -> f64 {
     let water = water_kg_s(heats.iter().sum()).unwrap();
     let range = ALMERIA.water_kg_s.map(|each| water / each);
     zero([range[1] * 1.001, range[0] / 1.001], |cells| {
@@ -695,7 +700,7 @@ fn cells_for(heats: [f64; 14], weather: Weather) -> f64 {
 /// The hour that `HARDEST_W` stands for needs every cell. That no other hour needs more, a day shows: it would be refused.
 #[test]
 fn the_hardest_hour_needs_every_cell() {
-    let mut heats = [0.0; 14];
+    let mut heats = [0.0; 16];
     heats[0] = HARDEST_W;
     let least = cells_for(heats, weather(18));
     let tower = in_air(heats, weather(18), CELLS).unwrap();

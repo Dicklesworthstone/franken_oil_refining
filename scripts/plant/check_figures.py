@@ -77,10 +77,13 @@ def word(markup):
 
 def pages(path):
     data = path.read_bytes()
-    if data.startswith(b"PK"):  # a supplement: a Word document, one document in an archive, a dataset and its description, or tables alone
+    if data.startswith(b"PK"):  # a supplement: a Word document, a workbook, one document in an archive, a dataset and its description, or tables alone
         with zipfile.ZipFile(path) as archive:
             if "word/document.xml" in archive.namelist():
                 return [word(archive.read("word/document.xml").decode("utf-8"))]
+            if "xl/workbook.xml" in archive.namelist():
+                cells = [archive.read(n).decode("utf-8") for n in archive.namelist() if n.startswith(("xl/sharedStrings", "xl/worksheets/sheet"))]
+                return [html.unescape(re.sub(r"<[^>]*>", " ", markup)) for markup in cells]
             data = archive.read(next(n for end in (".pdf", "README.md", ".csv") for n in archive.namelist() if n.endswith(end)))
     if data.startswith(b"\x1f\x8b"):
         with tarfile.open(path) as archive:

@@ -6022,3 +6022,13 @@ condenser/indonesia-8-day-25	outlet	35.58	degC	measured	indonesia-condenser-2026
 condenser/indonesia-8-day-25	power	300.9	MW	measured	indonesia-condenser-2026	3
 condenser/indonesia-8-day-25	heat	582.03	MW	derived by the authors	indonesia-condenser-2026	3
 condenser/indonesia-8-day-25	steam_temperature	47.41	degC	measured	indonesia-condenser-2026	3
+compressor/doughty	best	0.6462	1	correlation	mueller-compressors-2026	4
+compressor/doughty	lost	0.5798	1	correlation	mueller-compressors-2026	4
+compressor/doughty	steep	0.0012	1	correlation	mueller-compressors-2026	4
+compressor/doughty	warm	0.0012	1/K	correlation	mueller-compressors-2026	4
+compressor/doughty	slower	0.0077	1/kPa	correlation	mueller-compressors-2026	4
+compressor/doughty	hydrocarbons	2.047	1	correlation	mueller-compressors-2026	4
+compressor/doughty	ratio_from	2	1	operating range	doughty-compressors	-
+compressor/doughty	ratio_to	18	1	operating range	doughty-compressors	-
+compressor/doughty	suction_from	50	kPa	operating range	doughty-compressors	-
+compressor/doughty	suction_to	750	kPa	operating range	doughty-compressors	-

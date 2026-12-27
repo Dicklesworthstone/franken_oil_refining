@@ -252,6 +252,35 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
     });
     assert_eq!(years, [742, 763, 716, 716, 739]);
     used.insert("uci-gas-turbine-2019");
+    // Propane machines, which `cold` in forl-flowsheet reads: two that were measured, a maker's list, and the points on which their law was set.
+    for (table, rows, source) in [
+        (
+            include_str!("../../../tests/fixtures/plant/cold_aachen_forecast.tsv"),
+            195,
+            "klebig-2026",
+        ),
+        (
+            include_str!("../../../tests/fixtures/plant/cold_barcelona_forecast.tsv"),
+            29,
+            "bellanco-2021",
+        ),
+        (
+            include_str!("../../../tests/fixtures/plant/cold_makers_forecast.tsv"),
+            906,
+            "widmaier-2025",
+        ),
+        (
+            include_str!("../../../tests/fixtures/plant/cold_set_on_reference.tsv"),
+            60,
+            "widmaier-2025",
+        ),
+    ] {
+        let mut lines = table.lines().filter(|line| !line.starts_with("# "));
+        let columns = lines.next().unwrap().split('\t').count();
+        let each: Vec<_> = lines.map(|line| line.split('\t').count()).collect();
+        assert_eq!(each, vec![columns; rows], "{source}");
+        used.insert(source);
+    }
     // The other way round, a figure or a solubility point without a recorded source fails here as well.
     assert_eq!(used, ids, "a source without figures");
 }

@@ -50,6 +50,7 @@
 //! - **Eight machines move the gas:** `state/gas_machines.rs` explains the rows (RC-33.74).
 //! - **Twenty-two pumps lift the liquids:** `state/pumps.rs` explains the rows (RC-33.75, RC-33.77).
 //! - **A cooling tower** takes the heat of every condenser and cooler that water can cool: `state/cooling.rs` explains the rows (RC-33.78).
+//! - **A loop of propane** cools the two places that water cannot: `state/cold.rs` explains the rows (RC-33.83).
 //! - **The crude's butane** lies in the liquid, though the books price it as a gas: they know no liquid butane.
 //! - **The catalyst's flow** follows from the heat that the riser takes up. For the plant in Burgas the same sum gives 8.78 kg for a kilogram of oil on
 //!   average where the plant says 8.57 (`tests/cracker_unit.rs`).
@@ -82,6 +83,9 @@ pub mod burning;
 
 #[path = "state/cooling.rs"]
 pub mod shedding;
+
+#[path = "state/cold.rs"]
+pub mod chilling;
 
 #[path = "state/pumps.rs"]
 pub mod lifting;
@@ -259,7 +263,7 @@ const VACUUM_TOWER: Names = Names {
 };
 
 /// What a scene may look for in vain.
-pub const UNKNOWN: [(&str, &str); 22] = [
+pub const UNKNOWN: [(&str, &str); 23] = [
     (
         "PREHEAT/exchanger",
         "the size, how many shells it has, and how dirty it is",
@@ -316,6 +320,10 @@ pub const UNKNOWN: [(&str, &str); 22] = [
     (
         "COOLING/fans",
         "how many cells stand there, their size, the basin, and what keeps the water clean",
+    ),
+    (
+        "COLD/machine",
+        "its kind and size, how many steps it has with drums between them, and what of the cold goes back to a feed",
     ),
     (
         "NAPHTHATREATER/bed",
@@ -804,7 +812,9 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let moved_w: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
     lifting::write(&mut rows, &lifted, cooled_w, turned_w - moved_w);
     let lifted_w: f64 = lifted.iter().map(pumps::Lifted::wire_w).sum();
-    shedding::write(&mut rows, &shed, turned_w - moved_w - lifted_w);
+    let left_w = turned_w - moved_w - lifted_w;
+    shedding::write(&mut rows, &shed, left_w);
+    chilling::write(&mut rows, &own.steam.cold, left_w - shed.fans_w);
     Ok((rows.text, streams))
 }
 

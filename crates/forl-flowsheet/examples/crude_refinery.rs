@@ -45,11 +45,15 @@
 //! - **Its own gas** goes to its heaters and boilers since RC-33.70, washed: the dry gas, the stabilizer's vapor and the tail gas of the hydrogen purifier.
 //!   That runs behind the network, in `own_gas/mod.rs`, so the network still lists the three among what leaves it.
 //! - **Eight machines** give the gas its pressure since RC-33.74 and fourteen pumps lift the liquids since RC-33.75. None of its streams
-//!   changes by that: `gas_machines/mod.rs`, `pumps/mod.rs`. Fans are not here.
+//!   changes by that: `gas_machines/mod.rs`, `pumps/mod.rs`.
+//! - **What is too warm** gives its heat to water since RC-33.78, and a tower with fans cools that: `cooling/mod.rs`. Two places are too cold for water. A loop
+//!   of propane cools them since RC-33.83: `cold/mod.rs`. The fans of heaters and boilers are not here.
 //! - The ejectors are not here, nor any unit for the coker's liquids. The LPG keeps its hydrogen sulfide, because no amine unit stands behind it.
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
+#[path = "cold/mod.rs"]
+pub mod cold;
 #[path = "condensing/mod.rs"]
 pub mod condensing;
 #[path = "cooling/mod.rs"]

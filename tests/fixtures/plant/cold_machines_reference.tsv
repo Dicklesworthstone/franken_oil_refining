@@ -1,0 +1,13 @@
+# The machines of cold_makers_forecast.tsv, of the same record: names with the same numbers, and their size.
+machine	names	bore_mm	stroke_mm	cylinders
+Bitzer 2CESP-3Z	Bitzer 2CESP-3Z	55.0	39.3	2
+Bitzer 2DESP-2Z	Bitzer 2DESP-2Z	50.0	39.3	2
+Bitzer 2EESP-2Z	Bitzer 2EESP-2Z	46.0	39.3	2
+Bitzer 2FESP-2Z	Bitzer 2FESP-2Z	46.0	33.0	2
+Bitzer 2GESP-2Z	Bitzer 2GESP-2Z	42.0	33.0	2
+Bitzer 2HESP-1Z	Bitzer 2HESP-1Z	38.0	33.0	2
+Bitzer 2KESP-05Z	Bitzer 2KESP-05Z	30.0	33.0	2
+Bitzer 4PEH-15Y	Bitzer 4PEH-15Y, Bitzer 4PESP-12Z, Bitzer 4PES-10Y	65.0	42.0	4
+Bitzer 4TEH-12Y	Bitzer 4TEH-12Y, Bitzer 4TESP-9Z, Bitzer 4TES-8Y	60.0	42.0	4
+Bitzer 4VESP-7Z	Bitzer 4VESP-7Z	55.0	42.0	4
+Bock HG22e	Bock HG22e, Bock HGX22e	50.0	40.0	2

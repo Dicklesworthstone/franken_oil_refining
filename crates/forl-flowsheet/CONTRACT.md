@@ -496,7 +496,7 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
   Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
 - **`examples/weather_year.rs`** runs the usual hour through the reports of an airport for every hour of 2019 (`tests/fixtures/plant/refinery_year_weather.tsv`). Tower, condenser and turbine are found together. An hour is answered, answered without the fans' power (frost, or less air than the pilot tower had), refused by name, or has no complete report. `Usual::hour` gives one, and the program prints all in about two minutes.
 - **What it does not promise.** Nothing measured stands beside the refinery's condenser. Products do not get warmer with the water, no other load is asked for over the year, and air and dirt are missing.
-- **What it refuses.** What tower, condenser and turbine refuse. With more than 3,609 cells the usual hour's water is too little for the fill's law in the warmest hours (106).
+- **What it refuses.** What tower, condenser and turbine refuse. With more than 3,662 cells the usual hour's water is too little for the fill's law (106).
 
 `tests/condensing.rs` holds the books, the size and the refusals, `tests/weather_year.rs` every 97th hour of the year. `scripts/plant/condensing_reference.py` calculates the day without FORL and `scripts/plant/weather_year_reference.py` judges the year and calculates 119 of its hours. By the letter of the rule the fans' power fails there, by up to 1.4 in 1,000 where 1 was allowed, because the two take the heat of air from different published records.
 
@@ -922,6 +922,26 @@ what leaves the last reactor.
 
     cargo test --locked -p forl-flowsheet --test gas_machines -- --nocapture
     scripts/e2e/rc_33_gas_machines.sh OUT [DAY]
+
+## A machine that makes cold (RC-33.83)
+
+`src/chiller.rs` gives the share of a small piston compressor's electricity that becomes work, for a hydrocarbon that boils and condenses. `examples/cold/mod.rs` runs a loop of propane with it, for the two places of the refinery from crude that are colder than its cooling water.
+
+- **The law** is that of Doughty and others, as Müller and others print it, over the ratio of both pressures, the pressure before the machine and the superheat. The motor is in it. Its source names no unit for the pressure. With kPa it returns the sixty points on which it was set, and a test holds that.
+- **The loop** boils `APPROACH_K`, an invented 5 K, below the colder place and condenses at the 311 K of every other cooler. `run` gives its four corners, flow, electricity and the heat for the water. `with` takes another distance. Water takes the stabilizer's head as far down as it can, propane the rest.
+- **What it promises.** Cold and electricity are the heat that the water gets, to one part in 10⁹. The machine never needs less than Carnot's.
+- **What it does not promise.** Two measured heat pumps are hit within 5 and 13 in 100, thirteen machines of a maker's list missed by 24: level 1. The refinery's machine is 43 times larger than any of them. Stages with a drum between them, cold given back to a feed, oil and leaks are not here. `RECONTACT2`'s heat is that of the refinery's books, which count the work of machines and pumps with it.
+
+| Refusal | Code | When |
+|---|---|---|
+| `GasError::OutsideDomain`, `ratio_of_pressures` | 106 | Below 2 or above 18 |
+| `GasError::OutsideDomain`, `suction_pa` | 106 | Below 50 or above 750 kPa |
+| `GasError::OutsideDomain`, `superheat_k` | 106 | Below zero, or no number |
+
+`tests/cold.rs` holds the judgment as it was stamped, the loop's books and the refusals. `scripts/plant/cold_reference.py` calculates machines and loop without FORL.
+
+    cargo test --locked -p forl-flowsheet --test cold -- --nocapture
+    scripts/e2e/rc_33_cold.sh OUT [DAY [YEAR]]
 
 ## Pumps and their motors (RC-33.75)
 
@@ -1887,6 +1907,7 @@ families = [
   { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "chiller", paths = ["src/chiller.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "coker", paths = ["src/coker.rs", "src/coker/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "cracker", paths = ["src/cracker.rs", "src/cracker/**/*.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "crude-tower", paths = ["src/crude_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

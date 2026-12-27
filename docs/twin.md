@@ -94,6 +94,8 @@ digit, because examples and the test files they share took powers, logarithms an
 | Pumps and their motors | 1 | Two laws of the European Union, each with a formula for the least efficiency of a new machine: [pumps](https://faolex.fao.org/docs/pdf/eur113548.pdf) over flow, head and speed, [motors](https://www.legislation.gov.uk/eur/2019/1781/annex/I/adopted) over power. Nothing is fitted. For 17 pumps of waterworks in Zambia the best efficiency was foretold before it was read. FORL misses it by 6.6 points where 5 were allowed, one flat number of the US Department of Energy by 7.5. The power on the meters of six groups is missed by 38 in 100, always too low, and the loads of 23 designed power plants 18 in 100 off where 10 were allowed. Fifteen pumps of a crude unit designed for Taranto are missed by 31 in 100 where 15 were allowed. The pressures behind FORL's own pumps are copies (RC-33.75, RC-33.77, below) | Pumps of a refinery that print flow, both pressures and current |
 | Fans of cooling tower and air cooler | 1 | At full speed a tower's fans take a fixed share of the heat, the one that the designers of 21 power plants gave theirs. At a lower speed they follow the meter of a pilot tower in Almería. Nothing has judged these two. The law that was foretold before any power was read did not survive: a fan as good as [an energy code](https://lawfilesext.leg.wa.gov/Law/WAC/WAC%20%2051%20%20TITLE/WAC%20%2051%20-%2011C%20CHAPTER/WAC%20%2051%20-%2011C-403327.htm) asks of a new tower, with the cube of its speed. It misses 23 measured states of two pilot fans by 123 in 100 where 20 were allowed, the tower's fan alone by 62, the designed plants by a factor of six, and the pumps and fans of a cooling water unit designed for Taranto by 76 in 100 where 15 were allowed. A fixed power for the heat does worse in Almería and better in the power plants (RC-33.78, below) | The power of a great tower's fans over a season, from a meter |
 | Cooling tower that draws its own air | 1 | The pull of warm damp air in a high shell against the shell's resistance finds the flow of air. Fill and equations are those of the row "Cooling tower". Two sizes are set on the formula that the designers of [two great towers in Opole](https://doi.org/10.3390/en15165969) made for the cooled water. A forecast for twelve classes of two measured years was posted before they were read. The cooled water is hit within 0.62 K where 2.0 were allowed. The lost water misses by 29 in 100 in calm air where 10 were allowed and by 20 over all classes where 15 were, always too high, and is no better than the authors' simple balance. The paper's own numbers contradict each other there (RC-33.79, below) | Wind. A tower whose lost water, heat and weather are measured together and fit together |
+| Propane machine, as large as a heat pump's | 1 | A published law for piston compressors with hydrocarbons, motor included, on FrankenSim's propane. Nothing is fitted. Two measured heat pumps and thirteen machines of a maker's list were foretold and stamped before they were read. The electricity of the two is hit within 5.4 and 13.0 in 100 where 15 were allowed, and in Aachen the law knows more than one fixed efficiency. The thirteen it misses by 23.8 in 100 where 10 were allowed, most at ratios above 8, and three simpler guesses do better. FrankenSim's propane agrees with REFPROP's within 1.4 in 100 in heat and 0.2 K in boiling (RC-33.83, below) | A law that holds at high ratios, and measured machines of several sizes |
+| Refrigeration of the refinery | 1 | A loop of propane takes the 1.94 MW that the cooling water is too warm for, with 447 kW of electricity in the usual hour and 982 in the warmest of 2019. How much colder the propane is than what it cools, 5 K, is invented. The machine's law is that of the row above, used at 43 times the size of the largest machine that judged it, and with 4.8 K less superheat than any point it was set on, which by its own formula is worth 0.006 of an efficiency of 0.62 (RC-33.83, below) | A measured refrigeration plant of a refinery, with pressures, flow and power |
 | Fired heaters, coolers | 1 | The heat balances close. What a heater loses up its stack follows from the fuel, the oxygen in the flue gas and the stack's temperature. Since RC-33.70 the refinery from crude burns its own washed gas in its heaters, eleven since RC-33.72, with measured chimneys, and raises steam with the rest, and a second calculation agrees. No refinery was found yet that prints all of that together ("The refinery burns its own gas", below). What a refinery's heaters give to a barrel is held against Detroit in the row "Heaters, heat for each barrel". At the one crude heater with measured fuel that was found, this foretold 13% too little fuel on one day and 5% on the other, where 10% was allowed on each (RC-33.26, below). Heat transfer in heaters and in coolers with water outside the tubes comes from the caller | A heater whose crude was distilled on the day that its fuel was measured. Heat transfer from FrankenSim |
 
 ### Plants for the units that have no model of their own yet
@@ -558,7 +560,7 @@ reads the charts from the paper's file, foretells and judges again. Its programs
 
 Until RC-33.82 only a number stood behind the refinery's turbine: 0.05 bar, copied from Taranto, in every hour and in every weather. Now there is a condenser with tubes. Its pressure follows from the steam and from the cooling water, and the water from the tower in the hour's own air. So FORL can say what a hot day costs the refinery in electricity.
 **The condenser's law was judged once more, at [Qinshan's third plant in China](https://doi.org/10.4236/epe.2013.54b108), by a forecast stamped before its tests were read. The coefficient is hit within 11.6 in 100, where 15 were allowed. The steam's pressure is missed by 0.205 kPa where 0.2 were allowed, and two guesses that know the design come nearer. The condenser stays on level 2.**
-**In Detroit's air of 2019 warm water costs the usual refinery 1.40 GWh over the year, 1.5 in 100 of what the turbine's last part would give. Nobody has measured that.**
+**In Detroit's air of 2019 warm water costs the usual refinery's turbine 1.41 GWh over the year, 1.5 in 100 of what the turbine's last part would give. Nobody has measured that.**
 
 **What was foretold.** Two outside authorities stamped the rule at 17:51:12 UTC on 26 December 2026 and FORL's numbers for Qinshan at 17:57:54. The results of the plant's two tests were read after that. FORL was told the titanium tubes, the heat, the water's speed and both its temperatures, and as much area as the design's own coefficient asks for.
 
@@ -593,20 +595,21 @@ Over this day the turbine gives 0.16 MW less on average than the fixed pressure 
 | 2019 | Hours answered | With water above 16 °C | Mean water, °C | Warmest | Lost, MWh | Of that with water at the wet bulb |
 |---|---|---|---|---|---|---|
 | January to March | 2,156 | 30 | 16.0 | 19.2 | 2 | 0 |
-| April | 720 | 154 | 16.3 | 20.5 | 16 | 0 |
-| May | 743 | 458 | 18.0 | 24.6 | 107 | 16 |
-| June | 720 | 689 | 20.3 | 26.3 | 228 | 59 |
-| July | 736 | 736 | 23.3 | 29.0 | 391 | 209 |
+| April | 720 | 156 | 16.3 | 20.5 | 17 | 0 |
+| May | 743 | 460 | 18.0 | 24.6 | 108 | 16 |
+| June | 720 | 689 | 20.3 | 26.3 | 229 | 59 |
+| July | 736 | 736 | 23.3 | 29.0 | 392 | 209 |
 | August | 740 | 740 | 21.9 | 26.9 | 321 | 125 |
-| September | 717 | 714 | 21.2 | 26.6 | 273 | 83 |
+| September | 717 | 714 | 21.2 | 26.6 | 274 | 83 |
 | October | 656 | 295 | 17.3 | 26.1 | 62 | 14 |
-| November and December | 1,456 | 35 | 16.0 | 18.0 | 3 | 0 |
+| November and December | 1,456 | 39 | 16.0 | 18.0 | 3 | 0 |
 
-- **The hardest hour** began at 17:00 UTC on 19 July. The wet bulb stood at 27.1 °C, the water came back at 29.0, the steam condensed at 9.5 kPa, and the last part gave 9.61 MW instead of 10.53.
+- **The hardest hour** began at 17:00 UTC on 19 July. The wet bulb stood at 27.1 °C, the water came back at 29.0, the steam condensed at 9.5 kPa, and the last part gave 9.60 MW instead of 10.53.
 - **About a third of the loss is the weather's.** No tower brings water below the air's wet bulb. With water as cold as that, though never under 16 °C, 0.51 GWh would still be lost. The rest is this tower's, which was sized on a day in February. One sized for summer would lose less.
-- **More cells help a little.** With 3,609 cells instead of 3,234 the year loses 1.24 GWh. More the fill's law does not allow, because no pilot tower ran with less water in a cell. The rule asked for twice the cells. FORL refuses that year, and the second calculation, stretched beyond what was measured, says 0.70 GWh.
-- **The refinery never runs short in its usual hour.** After pumps and fans 7.6 to 9.5 MW are left, in the 5,316 hours whose fans FORL can answer for. Running all fans at full speed whenever there is no frost would waste 0.66 GWh.
+- **More cells help a little.** With 3,662 cells instead of 3,278 the year loses 1.24 GWh. More the fill's law does not allow, because no pilot tower ran with less water in a cell. The rule asked for twice the cells. FORL refuses that year, and the second calculation, stretched beyond what was measured, says 0.70 GWh.
+- **The refinery never runs short in its usual hour.** After pumps, fans and the loop of propane 6.5 to 9.0 MW are left, in the 5,316 hours whose fans FORL can answer for. Running all fans at full speed whenever there is no frost would waste 0.67 GWh.
 - **Every hour is counted once:** 5,316 answered, 3,328 answered but for the fans' power, because in frost FORL's moist air ends, none refused, 106 with incomplete reports only, 10 without a report. The sums are not scaled up for the missing ones.
+- **Table and numbers are with the loop of propane** (RC-33.83, below), whose heat goes to the same water. Before it the tower had 3,234 cells and the year lost 1.40 GWh. The checks below are those of RC-33.82.
 - **Remember RC-33.81.** At a real unit FORL overstated the cost of warm water by 43 in 100.
 
 | Check | Found | Allowed |
@@ -625,7 +628,7 @@ Over this day the turbine gives 0.16 MW less on average than the fixed pressure 
 
 **The fans' power fails by the letter, and the reason is known.** FORL takes the heat of the gases in air from GRI-Mech's records and the script from NASA's. With GRI-Mech's in both, the fans agree within 6 in a million and the water within 0.00002 K. The rule allowed for no difference between two published tables, so the judgment stays a failure.
 
-**Not here:** products that get warmer when the water does, and with them drums, columns and yields. Refrigeration, air in the steam, dirt that grows, the turbine's leaving loss, and another crude or load over the year are missing too.
+**Not here:** products that get warmer when the water does, and with them drums, columns and yields. Air in the steam, dirt that grows, the turbine's leaving loss, and another crude or load over the year are missing too.
 
 `examples/condensing/mod.rs` has the condenser and `examples/weather_year.rs` prints the year, in about two minutes. `cargo test --locked -p forl-flowsheet --test condenser_qinshan --test condensing --test weather_year -- --nocapture` prints every number of the judgment, and `scripts/e2e/rc_33_condensing.sh OUT` repeats the second calculations, judges the whole year and plants faults that the checks must find.
 
@@ -1307,7 +1310,7 @@ A [master's thesis at KTH](https://kth.diva-portal.org/smash/get/diva2:680071/FU
 | Older numbers of the day that moved, of 293,448 | 0 | 0 |
 | Time for the 24 hours, beside the program before it | 1.02 times | 1.10 times |
 
-- **Over the day** all pumps need 5.05 to 5.66 MW since the cooling water's pump lifts the water for the whole refinery (RC-33.78). After them the turbine has 10.1 MW left in the best hour and lacks 0.9 in the last, in which the boilers raise the least steam.
+- **Over the day** all pumps need 5.09 to 5.70 MW since the cooling water's pump lifts the water for the whole refinery (RC-33.78, RC-33.83). After them the turbine has 10.0 MW left in the best hour and lacks 0.7 in the last, in which the boilers raise the least steam.
 - **Beside Taranto.** Pumps and machines for gas together need 25.2 kWh for a tonne of crude, where all of Taranto's refinery took 63.0 from its wires in 2005. Unit by unit the two cannot be compared yet. FORL's crude unit needs 1.8 kWh for a tonne and Taranto's took 6.0, and fans and desalter are missing in FORL. FORL's reformer needs 42.5 and Taranto's took 12.1. Whether Taranto's compressors turn on steam was not looked up.
 - **What the choices move.** With pumps that just pass the law's weaker limit of 2013 all of them would need 2.99 MW, with the rival's 70% 2.97, instead of 2.80. A quarter more or less lost in every exchanger moves it by 0.02.
 - **Odd pumps.** Nothing charges FORL for a stage or for a slow motor, so it picks odd ones: the cooling water's has three stages at 242 turns a minute. Speed and stages in the state file are what the formula likes best, and no real pump's.
@@ -1368,7 +1371,7 @@ The fourteen pumps above leave out the liquid that turns around inside the tower
 | Reflux of the vacuum tower | light vacuum gas oil | 38.6 | 829 | 0.01 to 22.5 | 277 | 79.8, 95.6 | 137.4 |
 | Its pumparound | heavy vacuum gas oil | 65.8 | 826 | 0.02 to 24.9 | 307 | 81.4, 96.0 | 253.5 |
 
-- **They need 0.84 MW together.** All twenty-two pumps took 2.80 with them, and since RC-33.78 they take 5.23, because the cooling water's pump now serves the whole refinery. Of the turbine's 28.4 MW 9.9 are left after pumps and machines for gas.
+- **They need 0.84 MW together.** All twenty-two pumps took 2.80 with them, and now they take 5.28, because the cooling water's pump serves the whole refinery (RC-33.78, RC-33.83). Of the turbine's 28.4 MW 9.8 are left after pumps and machines for gas.
 - **FORL's crude and vacuum unit now needs 1.8 kWh for a tonne of crude.** The design lists 9.0, and Taranto's older unit took 6.0 in 2005. FORL's crude unit has no fans, desalter and lights yet. In the design's list the air coolers take 303 kW, the fans of both furnaces 250 and the desalters 64 of 4,498. It also has pumps for a stabilizer and for splitting the naphtha, and lifts its crude twice.
 - **Not here:** desalter, the pumps inside the other units, the coker's recycle, spare pumps, part load and thick oils.
 
@@ -1376,7 +1379,7 @@ The fourteen pumps above leave out the liquid that turns around inside the tower
 
 ### One cooling tower for the refinery, and what its fans take
 
-FORL's refinery throws away 343 to 402 MW in condensers, coolers and cooled drums. Until RC-33.78 only the turbine's condenser and the coolers behind the machines for gas had water for that, and the water came from nowhere. Now a cooling tower takes all heat that its water can take. It is the tower of "The cold water of a cooling tower", 3,234 copies of Almería's pilot side by side, and it stands in the air that Detroit's airport measured on 4 February 2019, hour by hour. The water comes back at 16 °C, what evaporates is lost, and the fans turn as fast as the hour asks.
+FORL's refinery throws away 348 to 407 MW in condensers, coolers and cooled drums. Until RC-33.78 only the turbine's condenser and the coolers behind the machines for gas had water for that, and the water came from nowhere. Now a cooling tower takes all heat that its water can take. It is the tower of "The cold water of a cooling tower", 3,278 copies of Almería's pilot side by side, and it stands in the air that Detroit's airport measured on 4 February 2019, hour by hour. The water comes back at 16 °C, what evaporates is lost, and the fans turn as fast as the hour asks.
 **What fans take was foretold before any power was read, and the law failed in all three places. Beside 23 measured states of a pilot plant it misses by 123 in 100 where 20 were allowed. The fans stand at level 1.**
 
 **What was foretold.** The rule was stamped by two outside authorities at 02:48:51 UTC on 26 December 2026 and FORL's powers at 03:01:10 UTC. Only then the judges' powers were read. The law said: at full speed a fan is as good as [the energy code of Washington State](https://lawfilesext.leg.wa.gov/Law/WAC/WAC%20%2051%20%20TITLE/WAC%20%2051%20-%2011C%20CHAPTER/WAC%20%2051%20-%2011C-403327.htm) asks of a new cooling tower or dry cooler, at the code's own rating point. Its motor is as good as the European Union asks, and its power falls with the cube of the speed. The rival knows the same code and only the heat: so much heat for each horsepower.
@@ -1395,24 +1398,25 @@ FORL's refinery throws away 343 to 402 MW in condensers, coolers and cooled drum
 - **The first judgment was lost before the rule was stamped, and nobody noticed.** The powers of twelve states had been seen with every digit covered. How many digits they have was enough to know it. The rule says "about ten rows" and draws no conclusion.
 - **The forecast left the pilot tower's range in the power plants' air.** The law of the fill was fitted from 2.16 kg/s of water on, and there it was used at 1.9. The forecast doesn't say so.
 
-**What the refinery's fans do instead.** The law that failed is not used. At full speed the fans take the designers' share, 1.39 MW for the 380 MW of the hardest hour. At lower speed the power falls with the 1.69th power of the speed, as the pilot tower's does. That was fitted to the 23 states after they had been read, and misses them by 6 in 100 (two cubes: 35). Nothing has judged either number.
+**What the refinery's fans do instead.** The law that failed is not used. At full speed the fans take the designers' share, 1.41 MW for the 386 MW of the hardest hour. At lower speed the power falls with the 1.69th power of the speed, as the pilot tower's does. That was fitted to the 23 states after they had been read, and misses them by 6 in 100 (two cubes: 35). Nothing has judged either number.
 
-| 4 February 2019, hour of UTC | Heat, MW | Wet bulb, °C | Fans' speed, in 100 | Fans, MW | All pumps, MW | Left of the turbine's power, MW |
+| 4 February 2019, hour of UTC | Heat, MW | Wet bulb, °C | Fans' speed, in 100 | Fans, MW | All pumps, MW | Left of the turbine's power after the loop of propane too, MW |
 |---|---|---|---|---|---|---|
-| 0 | 361.8 | 7.2 | 77 | 0.89 | 5.26 | 7.9 |
-| 4 | 365.6 | 5.8 | 69 | 0.74 | 5.30 | 9.3 |
-| 10, coldest air | 352.0 | 3.7 | 57 | 0.54 | 5.16 | 7.0 |
-| 11, most heat | 401.4 | 4.0 | 69 | 0.74 | 5.65 | 8.6 |
-| 18, hardest for the tower | 380.3 | 8.5 | 100 | 1.39 | 5.44 | 8.2 |
-| 20 | 346.2 | 8.8 | 86 | 1.08 | 5.09 | 1.4 |
-| 23, dampest air | 342.8 | 9.7 | 97 | 1.33 | 5.05 | −2.0 |
+| 0 | 367.0 | 7.2 | 77 | 0.90 | 5.30 | 7.4 |
+| 4 | 370.8 | 5.8 | 69 | 0.75 | 5.34 | 8.8 |
+| 10, coldest air | 357.2 | 3.7 | 57 | 0.55 | 5.20 | 6.5 |
+| 11, most heat | 406.6 | 4.0 | 69 | 0.75 | 5.70 | 8.1 |
+| 18, hardest for the tower | 385.5 | 8.5 | 100 | 1.41 | 5.48 | 7.7 |
+| 20 | 351.4 | 8.8 | 86 | 1.09 | 5.13 | 0.9 |
+| 23, dampest air | 348.0 | 9.7 | 98 | 1.36 | 5.09 | −2.5 |
 
-- **In the last two hours the refinery has to buy electricity,** about 2 MW. The boilers raise the least steam then, and the turbine gives 17.7 MW. Over the day 6.9 MW are left on average. The table and these numbers are with the condenser of RC-33.82.
-- **The cooling water's pump is now the greatest of all.** It lifts 7,400 to 8,700 kg/s by 30 m and takes 2.7 to 3.2 MW. Before, with the heat of two places only, it took 0.39 MW. The fans take a third of that.
+- **In the last two hours the refinery has to buy electricity,** 2.3 and 2.5 MW. The boilers raise the least steam then, and in the last hour the turbine gives 17.7 MW. Over the day 6.4 MW are left on average. The table and these numbers are with the condenser of RC-33.82 and the loop of propane of RC-33.83.
+- **The cooling water's pump is now the greatest of all.** It lifts 7,600 to 8,800 kg/s by 30 m and takes 2.7 to 3.2 MW. Before, with the heat of two places only, it took 0.39 MW. The fans take a third of that.
 - **The heat is more than was thought.** The rule says "more than 200 MW". Earlier counts looked at the coolers that the day file names. The main columns of coker and cracker and the coolers of light products are hidden in the net heat of their units. Taken from each unit's own balance, both towers, coker and cracker give 212 MW together, the turbine's condenser 44 and the gas plant 40.
 - **The month that an agent plays (RC-34) counts these pumps and not the fans.** Its cooling water's pump lifts the water for all this heat too. Its power has no fans in it, because that month has no weather.
-- **Two places are too cold for this water,** the condenser of the reformate's stabilizer (12 °C) and the second recontactor (10 °C). They need 4.7 MW of cooling from something colder, and FORL has nothing there. The feeds of two columns and one smaller stream are warmed by nobody, 5.8 MW. Both reformates leave the refinery hot, at 93 and 169 °C, and nobody cools them.
-- **The tower loses 1.3 in 100 of its water to the air.** With drops and what is let go to keep the salt down, 436 to 510 t/h have to be made up, 0.72 t for a tonne of crude in the usual hour. NETL's rule of thumb would say 1.6 in 100: in this cold air more of the heat goes into warming the air.
+- **Two places are too cold for this water,** the condenser of the reformate's stabilizer (12 °C) and the second recontactor (10 °C). Since RC-33.83 a loop of propane serves them and gives its heat to this tower (next section).
+- **Some heat still has no other end.** The feeds of two columns and one smaller stream are warmed by nobody, 5.8 MW. Both reformates leave the refinery hot, at 93 and 169 °C, and nobody cools them.
+- **The tower loses 1.3 in 100 of its water to the air.** With drops and what is let go to keep the salt down, 443 to 516 t/h have to be made up, 0.73 t for a tonne of crude in the usual hour. NETL's rule of thumb would say 1.6 in 100: in this cold air more of the heat goes into warming the air.
 - **Why this day.** The rule asked for the middle day of 2019 by wet bulb, 27 November. In the cells that this day needs, each would get less water than the law of the fill covers. So the next colder day was taken, as the rule provides.
 - **What a summer day would do.** With a wet bulb of 23.0 °C no fan and no number of cells brings the water to 16 °C. RC-33.82 runs the tower and the turbine's condenser through every hour of 2019 (above).
 
@@ -1428,6 +1432,72 @@ FORL's refinery throws away 343 to 402 MW in condensers, coolers and cooled drum
 - **Not here:** air coolers (Taranto's design cools six services with air), the fans of heaters and boilers, plume, noise and chemicals, and how a real tower would be divided.
 
 `crates/forl-flowsheet/src/fans.rs` holds the fans, `cooling_tower.rs` finds the air for a wanted temperature, and `examples/cooling/mod.rs` sets the tower under the refinery. `cargo test --locked -p forl-flowsheet --test cooling -- --nocapture` prints every number, and `scripts/e2e/rc_33_cooling.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+
+### Cold that water cannot give: a loop of propane
+
+Two places in FORL's refinery are colder than its cooling water. The head of the reformate's stabilizer leaves its condenser at 12 °C, and the second recontacting drum stands at 10 °C. Until RC-33.83 the books took 4.74 MW away there and nobody did it. Now water cools the stabilizer's head to the 38 °C of every other cooler, which is 2.80 MW, and a loop of propane takes the other 0.92 MW and all 1.02 MW of the drum. Propane boils there, a compressor lifts its vapor, and the cooling water condenses it. In the usual hour that takes 447 kW of electricity.
+**The compressor's law was foretold and stamped for two measured heat pumps and thirteen machines from a maker's list. The two heat pumps it hits within 5 and 13 in 100, where 15 were allowed. The list it misses by 24 in 100, where 10 were allowed, and three simpler guesses do better there. Level 1.**
+
+**What was foretold.** Two outside authorities stamped the rule at 19:50:38 UTC on 26 December 2026 and the forecast at 19:51:43. The measured powers, heats and efficiencies were read after that. The law is that of Doughty and others for piston compressors with hydrocarbons, as [Müller and others](https://etkhpcorderapi.extweb.sp.se/api/file/3008) print it. It says which share of the electricity becomes work, from the two pressures and the vapor's superheat. FORL calculates the work from FrankenSim's propane. Nothing is fitted.
+
+| Judgment | FORL's miss, in 100 | Allowed | |
+|---|---|---|---|
+| Heat that the propane gives and the water takes, [Aachen](https://zenodo.org/records/22097811), 170 of 195 states | 7.4 | 5 | fails |
+| FrankenSim's propane beside REFPROP, 195 states: heat, work | 1.4 and 0.7 | 2 | holds |
+| Boiling temperature, the same states | 0.20 and 0.05 K | 0.5 K | holds |
+| Electricity of [thirteen Bitzer machines](https://zenodo.org/records/17599603), 669 to 757 points each | 23.8 | 10 | fails |
+| Electricity measured in Aachen, and in [Barcelona](https://zenodo.org/records/5155136), 29 states | 5.4 and 13.0 | 15 | holds |
+| Scatter in Aachen around the law's own mean, beside one fixed efficiency | 2.6 against 3.6 | smaller | holds |
+| Better than three guesses on the maker's list | 23.8 against 10.2, 21.2 and 10.1 | smaller | fails |
+
+- **On the list it goes wrong at high ratios of the pressures.** Between 2 and 8 the miss is 6 to 8 in 100, from 8 to 12 it is 17, and above 12 it is 65, on average with too much electricity. The refinery's loop has a ratio of 2.4.
+- **The guesses that win** are a newer law by Müller and others (10.2), and one fixed efficiency of 0.62, the mean of the points on which the older law was set (10.1). FORL's own 88% for pistons with its motor misses by 21.2.
+- **Size alone explains nothing.** The smallest machine is hit best, within 11 in 100, and two of middling size worst, with 39. The thirteen names are nine sizes, so the list is less than thirteen witnesses, and it holds a maker's polynomials and no measured points.
+- **The first judgment fails in the meters too.** The authors' own heats from REFPROP miss their water's by 7.9 in 100.
+- **Aachen's gauge could move its result.** The pressure before that compressor is known to 0.235 bar. With as much less, FORL is 9.5 in 100 too high on average, with as much more 1.8 too low, and as printed 3.6 too high.
+- **The forecast expected the first judgment to hold.** The maker's list it called open and rather lost, the measured machines and the three guesses open.
+
+**The refinery's loop.** Propane boils 5 K below the coldest of the two places. Nobody printed that distance for such a loop, so the 5 K are invented. The propane condenses at 38 °C.
+
+| The propane, 25.1 t/h | Temperature, °C | Pressure, MPa | Density, kg/m³ | Vapor in it |
+|---|---|---|---|---|
+| Before the compressor | 5.1 | 0.552 | 12.0 | all |
+| Behind it | 53.1 | 1.305 | 26.2 | all |
+| Behind the condenser | 37.9 | 1.305 | 483 | none |
+| Behind the valve | 5.1 | 0.552 | 45.8 | 24 in 100 |
+
+| What if | Electricity, kW |
+|---|---|
+| As it stands, 4.3 times as much cold as electricity | 447 |
+| 3 or 10 K instead of 5 | 413 or 539 |
+| 5 K of superheat before the compressor | 441 |
+| Cooling water 5 or 13 K warmer | 608 or 984 |
+| A turbo machine of 74 in 100 with FORL's motor, as for the gas machines | 402 |
+
+- **Over 4 February 2019** it takes the same in every hour, since the reformer runs alike in all of them. After it 6.4 MW of the turbine's power are left on average, and in the last two hours 2.3 and 2.5 MW have to be bought.
+- **Over the weather of 2019** warm water makes it dearer: 588 kW on average in June, 704 in July, and 982 in the hardest hour, in which the propane condenses at 50.8 °C. The 8,644 answered hours add up to 4.51 GWh, 0.64 of them because of warm water. That is nearly half as much again as the turbine loses to it.
+- **The machine is 43 times larger than any that judged the law.** It takes in 2,097 m³ of vapor an hour, and the largest one on the list sweeps 49. A refinery would use another kind of compressor. That is why the loop stands at level 1 whatever the law earns.
+- **The vapor comes without superheat,** because it boils off a pool. The law was set on points with 4.8 K or more. By its own formula that is worth 0.006 of an efficiency of 0.62.
+- **The liquid's density** is only as good as Peng and Robinson's equation, which was not judged here. The loop's electricity does not hang on it.
+- **The drum probably needs a little more cold.** FORL's books of a drum count heat and work together. The cooler behind the last compressor for net gas has taken 48 kW of this drum's heat already, and the pump behind the first drum adds 121 kW that no book of the drum knows. With both the propane would have to take 3.7 in 100 more. The rule said "all of `RECONTACT2`", so the loop keeps the book's number. The books of the refinery's other drums count the same way.
+- **The month that an agent plays (RC-34)** pays for this electricity too. Its seven other settings of the crude tower change it by less than 2 in 10,000.
+
+| Check | Found | Allowed |
+|---|---|---|
+| Books of the loop, 24 hours and 8,644 of the year | 2.6 × 10⁻¹² and 6.5 × 10⁻¹³ | 10⁻⁹ |
+| Electricity beside the least that any machine needs | 1.95 times, at least | 1 |
+| Second calculation without FORL's code, 720 numbers of the day: flows and powers, temperatures | 8 × 10⁻¹⁰, 6 × 10⁻¹⁰ K | 2 in 1,000, 0.05 K |
+| The same for 120 hours of the year, 480 numbers | 7 × 10⁻¹¹ | 2 in 1,000 |
+| Tower, condenser and loop together in 119 hours, 1,831 numbers; the fans' power among them | 0.4 and 1.4 in 1,000 | 2 and 3 in 1,000 |
+| FORL's library against the stamped forecast, 1,130 states | 3 × 10⁻⁹ | 2 in 1,000 |
+| Older numbers of the day that moved | 527 of 300,624, all of the cooling water, its tower and pump, or sums with them | only those |
+| Time for the 24 hours, over three pairs of runs | 0.97 times as long | 1.1 |
+
+**Not here:** several stages with a drum between them, as [two](https://patents.google.com/patent/US7591149B2/en) [patents](https://patents.google.com/patent/US6691531B1/en) on such loops have, which would need less electricity. Cold that the products give back to a feed, a compressor of the right size, oil in the propane, leaks and frost are missing too.
+
+A first timing gave 1.26. During it another calculation of mine ran on the same machine, so three new pairs were decided on before any of their numbers was seen.
+
+`crates/forl-flowsheet/src/chiller.rs` holds the law with its range and refuses beyond it, and `examples/cold/mod.rs` the loop. `cargo test --locked -p forl-flowsheet --test cold -- --nocapture` prints every number of the judgment, and `scripts/e2e/rc_33_cold.sh OUT` repeats the second calculation, checks a day and a year, and plants faults that the checks must find.
 
 ### A tower that draws its own air, and the water that two of them lose
 
@@ -2624,6 +2694,7 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
   end of that plant's bed. There the easy sulfur was gone already, so FORL probably leaves too much here.
 - **The crude is warmed** by what leaves both towers, since RC-33.63, as in "What warms the crude before its heater".
 - **The heaters burn** since RC-33.66, as in "What the heaters burn for each barrel", and since RC-33.70 the refinery's own gas, as in "The refinery burns its own gas". The outlets of the reformer and the hydrotreater warm their feeds.
+- **Two places are colder than its cooling water,** and a loop of propane serves them since RC-33.83, as in "Cold that water cannot give".
 - **No freezing point for the kerosene.** Two rules that would tell it were stamped and lost ([RC-36](../evidence/RC-36/result.md)). An equation over gravity and boiling point misses 65 real jet fuels by 6.05 K where 5 were allowed. With one measured cut of the same crude beside it, it misses five steps between cuts of two crudes by 6.6 K where 3.9 were allowed.
 - **What is not there:** the desalter's water, the vacuum tower's ejectors, the sulfur of the naphtha (up to 0.06%, which its hydrotreater would take out), and units for what the coker and the cracker make. The coker's naphtha is sold untreated.
 
@@ -2642,7 +2713,7 @@ crate and pinned to one revision.
 |---|---|---|
 | `fs-thermochem` | Enthalpy, reaction constants and Gibbs equilibrium of 53 gas species, for steam reforming, shift, the cracker's regenerator and the light gases of the catalytic reformer | Linked through `forl-thermo-bridge` and checked against the NIST-JANAF tables |
 | `fs-thermochem::water` | Steam and boiling water in the amine regenerator, and the water that air holds in a cooling tower (IAPWS SR1-86). Density, heats, viscosity and conductivity of the water in a condenser and in an air cooler (IF97, R12-08, R15-11) | Linked through `forl-thermo-bridge` and checked against the values IAPWS prints |
-| `fs-thermochem::eos::peng_robinson` | Light hydrocarbons as real fluids: which boils when, whether a feed is one phase or two, and with how much heat, for the column of a debutanizer or dehexanizer, for the drum and the recontactor behind a reformer, and for a gas plant with a cracker's gases and cuts of oil | Linked through `forl-thermo-bridge::hydrocarbons`. Checked against measured vapor pressures and heats of vaporization, and against a second calculation |
+| `fs-thermochem::eos::peng_robinson` | Light hydrocarbons as real fluids: which boils when, whether a feed is one phase or two, and with how much heat, for the column of a debutanizer or dehexanizer, for the drum and the recontactor behind a reformer, for a gas plant with a cracker's gases and cuts of oil, and for the propane of a refrigeration loop | Linked through `forl-thermo-bridge::hydrocarbons`. Checked against measured vapor pressures and heats of vaporization, against REFPROP's propane at 195 states, and against a second calculation |
 | `fs-thermochem::transport` | Viscosity, conductivity and diffusion of hot gas in the reforming tubes | Linked through `forl-thermo-bridge` and checked against published fits of measured values, NASA's and those of Marrero and Mason (1972). Steam is its weak point |
 | `fs-thermochem::kinetics::gri30` | The heat of the gases in a network of published units | Linked through `forl-thermo-bridge::records`, which puts them in one form with NASA's own records of hydrogen sulfide, liquid water and liquid oils |
 | `fs-math`, `fs-qty` | Deterministic arithmetic and physical units | Linked |
@@ -2744,7 +2815,7 @@ file twice, checks it, and plants 14 faults.
 
 ### A day of the refinery that starts from crude
 
-`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray, the gas plant stage by stage, the naphtha's hydrotreater, and the fires on its own gas: 24 hours, 12,051 rows for each, 713 streams and places.
+`crates/forl-flowsheet/examples/crude_state.rs` (RC-33.62) writes the refinery of section 3 that starts from crude, with both towers tray by tray, the gas plant stage by stage, the naphtha's hydrotreater, and the fires on its own gas: 24 hours, 12,557 rows for each, 793 streams, places and machines.
 It is the file for a scene of the whole refinery, and takes the place of the two above for that. The first one stays for the refinery whose units get their own plants' feeds, and the tower's own file stays because
 its first hour is the plant's crude, which has thermometers to compare with.
 
@@ -2764,7 +2835,8 @@ runs, with the riser between 544 and 550 °C and the dense bed between 681 and 7
 | The steam's three mains and the turbine between them (level 1, RC-33.73): pressure, temperature and wetness of each main and behind the last part, which main feeds whom, the steam through and around each part, its power, and what the machines for gas leave of it. Its condenser (level 2, RC-33.82): tubes in a pass, passes, length, both diameters and surface, pressure, coefficient and condensate, and its water with flow, speed and both temperatures | The turbine's size and speed, the condenser's shell and how its tubes are arranged |
 | Eight machines that move gas (level 1, RC-33.74), in 13 steps: how much gas, pressure, temperature and heat on both sides of each step, the power that it takes and the least that it could take, the heat for the cooler behind it, and in the header which streams each machine pushes | Their size, speed and casings, motors and gears, and the pipes between them and the units |
 | Twenty-two pumps (level 1, RC-33.75, RC-33.77): how much liquid and how dense, both pressures, the head, the efficiency of pump and motor, the power of the shaft and from the wires, in the header which stream each pump lifts, and what the turbine gives beyond all of them. For the cooling water also the heat that it takes up | Their size, the pipes, how high the liquid goes, and the pumps inside the other units. The speed and the stages are the law's favourites and no real pump's |
-| The cooling tower (level 1, RC-33.78): how much heat of each unit its water takes, water, air and weather of the hour, what evaporates, drops, is let go and is made up, the fans' speed and power, and what the turbine has left after them. The wet bulb and the air that leaves are at level 2 | How a real tower is divided into cells, its basin and pipes, its plume, air coolers, and who cools the two places that are too cold for this water |
+| The cooling tower (level 1, RC-33.78): how much heat of each unit its water takes, water, air and weather of the hour, what evaporates, drops, is let go and is made up, the fans' speed and power, and what the turbine has left after them. The wet bulb and the air that leaves are at level 2 | How a real tower is divided into cells, its basin and pipes, its plume, and air coolers |
+| The loop of propane (level 1, RC-33.83): how much it takes from each of the two cold places, flow, pressure, temperature, density, heat and share of vapor at its four corners, the machine's efficiency and electricity, the heat for the water, and what the turbine has left after it | The machine's kind, size and steps, drums between them, the exchangers' size, and what of the cold goes back to a feed |
 | The naphtha's hydrotreater (level 1, RC-33.72): both exchangers, the charge heater, the bed's two ends, the cooler, the drum, and the 20 trays of its stripper with their heater and condenser. It works on a copy of the naphtha that the reformer gets, and the file names the original | What the bed would change, any size, and what the reformer would make without the vapor that the stripper takes |
 | The exchangers in which the outlets of the reformer and the diesel's hydrotreater warm their feeds: four temperatures each, the heat that passes and how close the two come | Their size |
 | The cracker: how much catalyst goes round, how much coke burns, the riser's outlet, the dense bed and the gas above it, its flue gas with all it holds | The riser's and the regenerator's size and how much catalyst they hold. The runs do not print them |
@@ -2778,7 +2850,7 @@ tower lets it go, and `TOWER.4` as the refinery hands it on, cooled. Where the r
 say how many kilograms that is. With them both layers weigh the same. Their heats use different records and different zeros. Summed over a whole tower they differ by at most 0.14% of the heat that warms its feed from cold, where 1% was allowed.
 
 `scripts/plant/check_state.py` reads the file without FORL: 8,232 balances of elements and 1,176 of energy to the last unit, 10,056 over trays, stages, strippers, condensers, coolers, heaters and exchangers to 1 part in 10^9 of the smaller feed,
-4,488 of single substances inside the gas plant, 576 over the naphtha's hydrotreater and its trays, 22,080 over the fires and the wash and 456 of the steam, 5,016 printed figures, and the 120 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 27 faults that the checks must find.
+4,488 of single substances inside the gas plant, 576 over the naphtha's hydrotreater and its trays, 22,080 over the fires and the wash, 456 of the steam, 480 over the turbine and 144 over its condenser, 1,728 over the machines for gas, 3,240 over the pumps, 600 over the cooling tower and 336 over the loop of propane, 6,072 printed figures, and the 192 values that come from the plant's dated runs. `scripts/e2e/rc_33_crude_day.sh OUT` writes the file twice, checks it, and plants 33 faults that the checks must find.
 
 ### A whole refinery's year
 
@@ -2828,7 +2900,7 @@ those of `figures.tsv`. The e2e script plants nine faults that it must find.
 
 `python3 scripts/plant/check_labels.py` reads the label beside each number and fails when one is missing. The labels are
 `published (source)`, `fitted (to what)`, `invented`, `exact` (arithmetic and definitions) and `solver` (step sizes and
-tolerances). `--list invented` prints the places. On 2026-12-25 the unit models held 482 published numbers, 100 fitted (46 of
+tolerances). `--list invented` prints the places. On 2026-12-26 the unit models held 534 published numbers, 101 fitted (46 of
 them the shape of the cuts' densities from 37 crudes) and 80 invented. 28 published ones went with the laws of oil cuts into `forl-thermo-bridge`, whose
 modules name their sources in words:
 
@@ -2842,6 +2914,8 @@ modules name their sources in words:
 | `heaters.rs` in forl-flowsheet | 2 | What a heater loses through its walls, and how warm its air is |
 | `own_gas.rs` in forl-flowsheet | 1 | How much above a reboiler its steam condenses |
 | `carbon_numbers.rs` in forl-flowsheet | 1 | The end of the heaviest cut that the law accepts |
+
+The loop of propane stands in an example, and the 5 K between it and what it cools are invented too.
 
 The label says where a number came from. It does not say that the number was copied without error: for figures from papers
 `check_figures.py` looks at the page, and the tests compare the code with those figures.

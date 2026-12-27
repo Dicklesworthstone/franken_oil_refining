@@ -16,14 +16,15 @@ What differs from FORL's way:
   to the one at which that is the water that has to be cooled.
 - The heat of the condenser comes from a curve through sixteen temperatures of the water. Each pressure and power is worked out at the end for its own hour.
 - Tower, tubes, turbine and pumps are those of `cooling_reference.py`, `condensing_reference.py` and `pumps_reference.py`, with their own tables of water, steam and
-  gases.
+  gases. The loop of propane is that of `cold_reference.py` (RC-33.83).
 - Whether an hour is complete, incomplete or without a report is read from the table of the weather again.
 
 What is the same: the published laws, the figures they are fed with, and the rule for frost.
 
 **By the rule's own limits the second calculation fails in the fans' power.** It allows 1 in 1,000, and in 8 of the 71 hours the two lie up to 1.4 in 1,000 apart.
 The gases' heats make that: FORL has GRI-Mech's records and the script NASA's. With GRI-Mech's, read below 300 K as FORL reads them, the same equations here came
-within 6 in a million of the fans' power and 0.00002 K of the water (tried on 26 December 2026). The verdict stays a failure.
+within 6 in a million of the fans' power and 0.00002 K of the water (tried on 26 December 2026). The verdict stays a failure. The rule of RC-33.83, written with
+that in mind, allows 3 in 1,000 for the fans, 2 in 1,000 for all else and 0.05 K. Its verdict stands beside the other.
 
 Exits 1 if judgment 4, 5 or 6 fails, or if a number lies further away than it did when it was judged.
 """
@@ -39,6 +40,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cold_reference as propane  # noqa: E402
 import condensing_reference as condensing  # noqa: E402
 import cooling_reference as cooling  # noqa: E402
 import cooling_tower_reference as wet  # noqa: E402
@@ -51,9 +53,11 @@ PATH = wet.PLANT / "weather_year_reference.tsv"
 STEP, FROST = 73, 273.16  # 73 and 24 share no factor, so all hours of the day are met
 ANSWERED, UNSAID, INCOMPLETE, NONE = "answered", "fans unsaid", "incomplete report", "no report"
 # As the rule has it: of a pressure, of a power, which counts for heats and flows too, and K. What is left is measured against the last part's power.
-KELVINS = ("cold_water", "steam_temperature", "wet_bulb", "cold_water_at_full_speed")
+KELVINS = ("cold_water", "steam_temperature", "wet_bulb", "cold_water_at_full_speed", "propane_condenses")
 PRESSURE, POWER, KELVIN = 2e-3, 1e-3, 0.01
 RECORDS = {"fans": 2e-3}  # what two published sets of records make of the fans' power, beyond the rule
+# The rule of RC-33.83, for the same numbers: of every flow, power, heat and pressure, of the fans' power, and K.
+LATER, LATER_FANS, LATER_KELVIN = 2e-3, 3e-3, 0.05
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -100,13 +104,28 @@ class Usual:
         ends = np.linspace(COLD - 16, COLD + 16, 16)
         heats = [one["TURBINE/condenser", "heat_into_water"] for one in self.condenser(ends)]
         self.curve = np.polynomial.Polynomial.fit(ends, heats, 6)
+        # What the loop of propane and the head of the stabilizer give to the water. Below 16 °C they give what they give there.
+        moles = {name.removeprefix("head "): value for name, value in usual.items() if name.startswith("head ")}
+        self.place, self.known = propane.head_of(usual, moles), {}
+        warmer = np.linspace(0, 16, 9)
+        self.chilled = np.polynomial.Polynomial.fit(warmer, [self.into_water(self.loop(COLD + x)) for x in warmer], 5)
+
+    def loop(self, cold):
+        warmer = max(float(cold) - COLD, 0.0)
+        if warmer not in self.known:
+            self.known[warmer] = propane.loop(*self.place, warmer=warmer)
+        return self.known[warmer]
+
+    @staticmethod
+    def into_water(rows):
+        return rows["COOLING/STABILIZER", "cooled"] + rows["COOLING/COLD", "cooled"]
 
     def condenser(self, colds):
         return condensing.settle([(self.before, self.flow, float(cold)) for cold in colds])
 
     def water(self, cold):
         """In each cell, kg/s."""
-        return (self.others + self.curve(cold)) / self.joules / self.cells
+        return (self.others + self.curve(cold) + self.chilled(np.maximum(cold - COLD, 0.0))) / self.joules / self.cells
 
     def pumps(self, one, cold):
         """The pump for the condensate and that for the cooling water, W."""
@@ -115,7 +134,7 @@ class Usual:
         condensate = pumps.lifted(self.flow, pumps.water_kg_m3(pumps.boils(pascal)), pascal, tank)
         dense = pumps.water_kg_m3(cold)
         head = said("pumps/netl-b1a", "circulating_head") * dense * pumps.G
-        return condensate["power"] + pumps.lifted((self.others + heat) / self.joules, dense, pumps.AIR, pumps.AIR + head)["power"]
+        return condensate["power"] + pumps.lifted((self.others + heat + self.into_water(self.loop(cold))) / self.joules, dense, pumps.AIR, pumps.AIR + head)["power"]
 
 
 def swallows(cold, sky, start=None):
@@ -202,7 +221,11 @@ def work_out(usual, rows, sky_of):
         here, allowed, quick = (state[i] for state in states)
         heat, power = here["TURBINE/condenser", "heat_into_water"], here["TURBINE/part.3", "power"]
         two = usual.pumps(here, cold[i])
-        full = usual.power + quick["TURBINE/part.3", "power"] - usual.pumps(quick, fast[i]) - usual.fans if not frost[i] else None
+        cooled = usual.loop(cold[i])
+        machine = cooled["COLD/machine", "power"]
+        full = None
+        if not frost[i]:
+            full = usual.power + quick["TURBINE/part.3", "power"] - usual.pumps(quick, fast[i]) - usual.fans - usual.loop(fast[i])["COLD/machine", "power"]
         out.append({
             "kind": ANSWERED if said_too[i] else UNSAID,
             "cold_water": cold[i],
@@ -210,14 +233,15 @@ def work_out(usual, rows, sky_of):
             "steam_pressure": here["TURBINE/condenser", "pressure"],
             "last_part": power,
             "into_water": heat,
-            "cooling_water": (usual.others + heat) / usual.joules,
+            "cooling_water": (usual.others + heat + usual.into_water(cooled)) / usual.joules,
             "two_pumps": two,
             "fans": fans[i] if said_too[i] else None,
-            "left": usual.power + power - two - fans[i] if said_too[i] else None,
+            "left": usual.power + power - two - fans[i] - machine if said_too[i] else None,
             "wet_bulb": sky.bulb[i],
             "last_part_at_wet_bulb": allowed["TURBINE/part.3", "power"],
             "cold_water_at_full_speed": None if frost[i] else fast[i],
             "left_at_full_speed": full,
+            **{name: cooled[there] for name, there in propane.COLUMNS.items()},
         })
     return out
 
@@ -231,10 +255,14 @@ def allowed(name):
     return KELVIN if name in KELVINS else PRESSURE if name == "steam_pressure" else POWER
 
 
+def later(name):
+    return LATER_KELVIN if name in KELVINS else LATER_FANS if name == "fans" else LATER
+
+
 def second(usual, rows, sky_of):
     """Compares the answered ones of these hours. Gives the exit code."""
     rows = [row for row in rows if row["cold_water"] is not None]
-    worst, count, bad, over, empty = {}, 0, 0, Counter(), 0
+    worst, count, bad, over, empty, beyond_later = {}, 0, 0, Counter(), 0, 0
     for row, mine in zip(rows, work_out(Usual(usual), rows, sky_of)):
         if row["kind"] != mine["kind"]:
             bad += 1
@@ -253,6 +281,7 @@ def second(usual, rows, sky_of):
             count += 1
             worst[name] = max(worst.get(name, (-1.0, "")), (gap, row["hour"]))
             over[name] += not gap <= allowed(name)
+            beyond_later += not gap <= later(name)
             if not gap <= RECORDS.get(name, allowed(name)):
                 bad += 1
                 if bad <= 12:
@@ -262,6 +291,7 @@ def second(usual, rows, sky_of):
         print(f"{name}: at most {gap:.1e}{' K' if name in KELVINS else ' of a number'} in {hour} (allowed {allowed(name)}{beyond})")
     enough = len(rows) >= 100
     verdict("7 the year a second time, by the rule's limits", enough and not bad and not sum(over.values()))
+    verdict("83-7 the same by the limits of RC-33.83", enough and not bad and not beyond_later)
     good = enough and not bad
     print(f"{len(rows)} hours, {count} numbers and {empty} empty cells: {'as it was judged' if good else f'{bad} are not as they were judged' if enough else 'fewer than 100 hours'}")
     return int(not good)
@@ -303,6 +333,7 @@ def whole_year(path):
     print(f"told at 16 °C the last part gives {best / 1e6:.3f} MW against {told[0]['steam_pressure']:.0f} Pa")
     print(f"told {len(warm)} hours with warmer water. The warmest is {worst['cold_water'] - ZERO:.2f} °C in the hour {worst['hour']}: {worst['steam_pressure']:.0f} Pa, {worst['last_part'] / 1e6:.3f} MW")
     print(f"told lost to warm water: {lost(told):.3f} GWh in {len(told)} answered hours; {lost(told, 'last_part_at_wet_bulb'):.3f} of them no tower can win back")
+    print(f"told the loop of propane takes {min(row['propane_machine'] for row in told) / 1e3:.1f} to {max(row['propane_machine'] for row in told) / 1e3:.1f} kW, {sum(row['propane_machine'] for row in told) / 1e9:.3f} GWh in all answered hours")
     left = [row for row in rows if row["left"] is not None]
     short = [row for row in left if row["left"] < 0]
     print(f"told short of electricity in {len(short)} of {len(left)} hours; at least {min(row['left'] for row in left) / 1e6:.3f} MW are left, at most {max(row['left'] for row in left) / 1e6:.3f}")
