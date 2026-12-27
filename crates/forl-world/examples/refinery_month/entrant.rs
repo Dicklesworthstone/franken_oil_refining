@@ -532,6 +532,24 @@ pub fn enter(
 }
 
 /// And what about a set of months.
+/// What a program in a set has to know, without anything that holds only elsewhere.
+pub fn rules(sealed: bool) -> String {
+    let hidden = if sealed {
+        format!("{}\n\n", outside::sealed_rules())
+    } else {
+        String::new()
+    };
+    format!(
+        "\
+{}
+
+{hidden}This month is one of a set that was fixed before anybody played. No line tells its number, and none comes after the last day: what you earned is
+told when the whole set is over. If you stop early, the refinery runs on as it was set and sells nothing, and the month counts. For the month you
+have {MINUTES_A_DAY} minutes for each of its days.",
+        outside::rules()
+    )
+}
+
 pub fn help() -> String {
     format!(
         "\

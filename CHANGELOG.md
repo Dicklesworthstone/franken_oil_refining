@@ -3415,6 +3415,17 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **`refinery_month marks` asks the market what a rule is worth.** It empties the tanks on the mornings after the month and compares. The new rule makes up −24,530 [−54,398, 5,338] dollars a month.
 - Every sum of the month in older sections of this file was played by the older rule.
 
+## 78) An AI agent runs the refinery for a month (RC-49)
+
+- **`scripts/play/refinery_mcp.py` lets an AI agent play the refinery's month** through the Model Context Protocol, with three tools: begin a month, ask what a setting would make, give a morning's orders. It is
+  Python without a library, and every number comes from `refinery_month play`. The same orders over two pipes end in the same world.
+- **An agent cannot take a word back.** So if the game refuses one of a morning's orders, none of them counts, the day does not begin, and the answer says why. Orders name their day, and the same ones sent twice
+  do not run two days.
+- `scripts/play/agent_seat.py` seats an agent in a declared set of months (`refinery_month enter`). Each month has one seat, and nobody can sit down twice. `refinery_month help enter` prints the rules for such a
+  player, and a month's first line now says how many days it has.
+- **The first agent in a declared set.** Claude Sonnet 5.6 had a declared set of ten months of ten days, with its words, its model and its rival written down before the first month. Beside `plans ahead` it earned 0.60 ± 2.16 million made-up dollars less a month, so this set cannot tell which of the two is better. One month decides that: the account of its agent had used up its week, nobody sat down, and a month without a player counts. In the nine months that it did play it was ahead each time, by 0.36 ± 0.16 million. That was worked out afterwards, so it is a hint and not the set's result. In all nine it had looked for a setting that is not among the managers' eight, and it ran that one for all ten days. What each agent said and ordered, and the months played again from its orders, stand in the bead's evidence.
+- This is not the project's own server. BD-200 stays open.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

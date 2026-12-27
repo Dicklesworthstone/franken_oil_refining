@@ -1993,6 +1993,30 @@ So the last load brings the same, sold or kept, and the test `the_last_load_brin
 - **What it does not change.** The evidence of RC-34 to RC-46 and the forecast of RC-37 were played by the older rule. They stay as they are, and their sums are not those that the program
   prints today. `lane=synthetic gate_eligible=false`.
 
+### An AI agent at the refinery (RC-49)
+
+`scripts/play/refinery_mcp.py` lets an agent play the month through the Model Context Protocol. It needs Python 3.11 and the built example, and nothing else:
+
+    python3 scripts/play/refinery_mcp.py target/release/examples/refinery_month
+
+That command is what an agent's program wants to know of a server that it starts by itself. In front of it an hours file can stand, as everywhere (`refinery_month keep` writes one, and `--hours FILE` reads it). Then an
+answer comes at once, but only settings in the file can be run. Without one a month takes about half a minute to open, and so does each new setting.
+
+- **Three tools.** `refinery_begin` opens a month, tells its rules and gives it a handle. `refinery_try` asks what settings would make. `refinery_day` gives a morning's orders and brings the next morning, or
+  after the last day the result. The protocol has no session, so each call names its month by the handle.
+- **It adds two rules.** Every number comes from `refinery_month play`, and the same orders over two pipes end in the same world. What it adds is for a player that cannot take a word back. If the game refuses one of
+  a morning's orders, none of them counts, the day does not begin, and the answer says why. And orders name their day, so that the same ones sent twice do not run two days. In a sealed month the refinery itself can
+  still refuse a setting overnight. Then the sales count, and the next morning tells of the refusal.
+- **A month that breaks is lost.** If the game ends too early or answers something that nobody understands, the server says so, and the month's handle is gone. It never passes for a finished one.
+- **What it speaks.** The protocol's revision of 2026-07-28, which has no handshake, and those from 2024-11-05 on that begin with `initialize`. The official Python library plays a month with it in its three ways: with
+  the newest revision, with the older handshake, and by asking first.
+- **An agent in a declared set.** `refinery_month enter MONTHS DAYS -- scripts/play/agent_seat.py FOLDER AGENT` starts a new agent for each month (RC-38). `{seat}` in the agent's own words is the place where its server
+  finds the month: `refinery_mcp.py python3 agent_seat.py --join {seat}`. The agent is told the rules in `FOLDER/rules.txt`, which `refinery_month help enter` writes. A month has one seat, and nobody can sit down
+  twice. So an agent cannot play a month again and keep the better one, and a month that it leaves runs on and counts.
+- **The first one.** Claude Sonnet 5.6 had a declared set of ten months of ten days, with its words, its model and its rival written down before the first month. Beside `plans ahead` it earned 0.60 ± 2.16 million made-up dollars less a month, so this set cannot tell which of the two is better. One month decides that: the account of its agent had used up its week, nobody sat down, and a month without a player counts. In the nine months that it did play it was ahead each time, by 0.36 ± 0.16 million. That was worked out afterwards, so it is a hint and not the set's result. In all nine it had looked for a setting that is not among the managers' eight, and it ran that one for all ten days. What each agent said and ordered, and the months played again from its orders, stand in the bead's evidence.
+- **What it is not.** The project's own server is `forl-mcp` (BD-200): one registry for every surface, roles, tokens that the core checks again, and receipts. This one has none of them, and whoever can start it
+  can also read the game's files. It goes when that server can play a month.
+
 ### What was luck (RC-41)
 
 Every month's line splits off two parts of `earned_usd`, and `enter` says whose luck was more than chance gives. `examples/refinery_month/luck.rs` does the work,

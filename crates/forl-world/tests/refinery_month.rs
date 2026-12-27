@@ -13,7 +13,7 @@ use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, suited};
 use month::air;
 use month::closes::{self, apart, cents, expected};
-use month::entrant::{Beside, Set, enter, student};
+use month::entrant::{self, Beside, Set, enter, student};
 use month::hours::{
     HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
@@ -21,7 +21,7 @@ use month::ledger;
 use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::marks::{Counts, goes_on, left, runs_out};
-use month::outside::{help, play_outside};
+use month::outside::{self, help, play_outside};
 use month::plant::{
     self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS,
     SHIP_HOURS, STOCKS, jetty_fg, makes_fg,
@@ -418,7 +418,7 @@ done
     let heard = String::from_utf8(heard).unwrap();
     let lines: Vec<_> = heard.lines().collect();
     assert!(
-        lines[0].starts_with("{\"usual_hour_tons\":{\"crude\":63"),
+        lines[0].starts_with("{\"days\":3,\"usual_hour_tons\":{\"crude\":63"),
         "{heard}"
     );
     assert!(
@@ -473,6 +473,19 @@ fn the_help_shows_commands_that_work() {
     // The opening, the morning and three answers.
     assert_eq!(heard.lines().count(), 5, "{heard}");
     assert!(!heard.contains("error"), "{heard}");
+}
+
+/// A program in a set hears of no result, no commitment and, in an open set, of no hidden catalyst.
+#[test]
+fn a_program_in_a_set_is_told_the_rules_of_its_own_month() {
+    let (rules, ends) = (outside::rules(), "At the end one line says what you earned");
+    assert!(help().starts_with(&rules) && help().contains(ends));
+    for sealed in [false, true] {
+        let told = entrant::rules(sealed);
+        assert!(told.starts_with(&rules) && told.contains("told when the whole set is over"));
+        assert!(!told.contains(ends) && !told.contains("commitment"));
+        assert_eq!(told.contains("try answers from the book"), sealed);
+    }
 }
 
 #[test]

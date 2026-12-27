@@ -13,11 +13,30 @@ use std::io::{BufRead, ErrorKind, Write};
 
 /// All that a player has to know.
 pub fn help() -> String {
+    format!(
+        "\
+{}
+
+MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
+and {} more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
+price and ship ahead. In these lines wear_usd is that catalyst, and most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
+the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings
+after its first hour.
+Two parts of earned_usd come from products that stood in the tanks overnight: held_usd is what the maker of the prices expected that to bring, and
+luck_usd is the rest, which nobody could know. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
+unplanned counts the mornings on which a planner had no plan; and world is a fingerprint of all that the refinery did. The last line only says that all of it is synthetic.",
+        rules(),
+        Manager::ALL.len()
+    )
+}
+
+/// How a month is played, whoever it is played for.
+pub fn rules() -> String {
     let usual: Vec<_> = STOCKS
         .iter()
         .map(|stock| format!("{} {}", stock.name, stock.dollars))
         .collect();
-    let ([least, most], [first, every], managers) = (ASKED, SHIPS, Manager::ALL.len());
+    let ([least, most], [first, every]) = (ASKED, SHIPS);
     let dearer = |kelvins| wear_cents(kelvins) / 100;
     let [three, six, nine, eleven] = [3, 6, 9, 11].map(dearer);
     format!(
@@ -26,7 +45,7 @@ You run a made-up refinery for a month. Earn as much as you can: your sales less
 prices, and what the tanks hold at the end beyond what they held at first, at the last morning's prices, less the catalyst that you wear out by
 heat. So a load brings the same on the last morning, sold or kept, as long as its tank has room for the day.
 
-The program writes lines of JSON. The first one has the usual hour, the room of the tanks and the jetty's limits, all in tons. It can take
+The program writes lines of JSON. The first one has the days of the month and, in tons, the usual hour, the room of the tanks and the jetty's limits. It can take
 half a minute. Then each morning brings a line with the day (the first is 0), the tanks, the prices in dollars a ton, the hours that the
 refinery ran since yesterday, how it is set, the sulfur that the lab found in yesterday's diesel, and what of yesterday was refused after all, which
 is nothing as a rule. Answer with any of these lines. Each gets one line back, except done.
@@ -48,16 +67,7 @@ oil. Heat also wears the catalyst out: 3 kelvins cost {three} dollars an hour mo
 When a product's tank is full or the crude is gone, the refinery stands. A sale takes all that the tank holds if you ask for more than that. The
 jetty takes {JETTY_HOURS} usual hours of each product in a day at most, and a line that would go beyond is refused at once and does not count. A ship with {SHIP_HOURS} hours of crude is due every {every} days from day {first} on and comes up to {LATE_HOURS} hours late.
 It is paid when it lands, and only what the tank has room for is landed and paid. No line announces one: the crude tank is fuller.
-Prices walk around the usual ones, in dollars a ton: {}.
-
-MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
-and {managers} more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
-price and ship ahead. In these lines wear_usd is that catalyst, and most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
-the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings
-after its first hour.
-Two parts of earned_usd come from products that stood in the tanks overnight: held_usd is what the maker of the prices expected that to bring, and
-luck_usd is the rest, which nobody could know. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
-unplanned counts the mornings on which a planner had no plan; and world is a fingerprint of all that the refinery did. The last line only says that all of it is synthetic.",
+Prices walk around the usual ones, in dollars a ton: {}.",
         usual.join(", ")
     )
 }
@@ -66,14 +76,23 @@ unplanned counts the mornings on which a planner had no plan; and world is a fin
 pub fn sealed_help() -> String {
     format!(
         "\
-This month is sealed: the hydrotreater's catalyst is not the one that try knows. It is between three quarters and one and a half times as active, and
-nobody tells you. try answers from the book, for the usual catalyst. run is only passed on: whether the refinery could do it stands in the next
-morning's line, and if not, it runs on as before. The month opens at 1000/1000/1000{OPENS_AT}, where each of the possible catalysts can run.
+{}
 
 Before the month a line gives the commitment to what is hidden. After it another line tells the catalyst and the secret that it was drawn from, and
 refinery_month sealed check SECRET makes the same catalyst and the same commitment again. Those who played the same month at the end: one who never
 changes the setting, one who plans with the book's catalyst, one who goes {HOTTER} kelvins hotter after a diesel with too much sulfur and {COLDER} colder when there
-is much less of it than allowed, one who works out the inlet from the lab's number, one who was told, and the one who cheats."
+is much less of it than allowed, one who works out the inlet from the lab's number, one who was told, and the one who cheats.",
+        sealed_rules()
+    )
+}
+
+/// How a sealed month is played, whoever it is played for.
+pub fn sealed_rules() -> String {
+    format!(
+        "\
+This month is sealed: the hydrotreater's catalyst is not the one that try knows. It is between three quarters and one and a half times as active, and
+nobody tells you. try answers from the book, for the usual catalyst. run is only passed on: whether the refinery could do it stands in the next
+morning's line, and if not, it runs on as before. The month opens at 1000/1000/1000{OPENS_AT}, where each of the possible catalysts can run."
     )
 }
 
@@ -137,8 +156,8 @@ fn named(first: usize, numbers: &[i128], scale: f64) -> String {
     each.collect::<Vec<_>>().join(",")
 }
 
-/// What stays the same all month, in tons.
-fn opening(works: &Works) -> String {
+/// How many days the month has, and what stays the same all month, in tons.
+fn opening(works: &Works, days: usize) -> String {
     let usual = works.usual();
     let crude = works.mass_fg(&usual.crude().inventory) as i128;
     let (mut hour, mut room, mut jetty) =
@@ -154,7 +173,7 @@ fn opening(works: &Works) -> String {
         .map(|(first, tons)| named(first, &tons, FG_PER_TON as f64));
     let ship = (crude * i128::from(SHIP_HOURS)) as f64 / FG_PER_TON as f64;
     format!(
-        "{{\"usual_hour_tons\":{{{hour}}},\"room_tons\":{{{room}}},\"jetty_tons_a_day\":{{{jetty}}},\"ship_tons\":{ship:.2}}}"
+        "{{\"days\":{days},\"usual_hour_tons\":{{{hour}}},\"room_tons\":{{{room}}},\"jetty_tons_a_day\":{{{jetty}}},\"ship_tons\":{ship:.2}}}"
     )
 }
 
@@ -292,7 +311,7 @@ pub fn play_with(
 ) -> Result<(Played, Option<usize>), String> {
     let mut gone = None;
     let sealed = !std::ptr::eq(book, works);
-    player.hear(&opening(book));
+    player.hear(&opening(book, outside.prices.len() - 1));
     let mut acts = |seen: &Morning| {
         player.hear(&morning(seen));
         // Of two moves for one tank or for the refinery the month takes the first and drops the other. So there is one of each.

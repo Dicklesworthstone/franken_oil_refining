@@ -3,7 +3,8 @@
 //! `refinery_month [MONTHS] [DAYS] [FIRST]` plays MONTHS (3) made-up months of DAYS (30), from month FIRST (1) on, with four simple managers, one
 //! that plans ahead and one that cheats, and prints what each earned and, with a proof, what nobody could have passed (`most_usd`, `refinery_month/ahead.rs`).
 //! `refinery_month play [MONTH] [DAYS] [alone]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the words.
-//! At the end it prints what those managers earned in the same month, unless `alone` stands behind DAYS. `refinery_month help` says how to play.
+//! At the end it prints what those managers earned in the same month, unless `alone` stands behind DAYS. `refinery_month help` says how to play,
+//! and `refinery_month help enter` (or `sealed help enter`) what a program in a set has to know.
 //! `refinery_month sealed [MONTHS] [DAYS] [FIRST]` and `refinery_month sealed play [MONTH] [DAYS]` do the same with a catalyst in the hydrotreater that
 //! only the refinery knows (`refinery_month/truth.rs`), and `refinery_month sealed check SECRET` draws a catalyst again when its secret is told.
 //! `refinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]` (or `sealed enter`) lets a program play a set of months that is fixed before it begins,
@@ -221,6 +222,9 @@ pub fn run(
         }
     };
     if let Some("help" | "--help" | "-h") = args.first().map(String::as_str) {
+        if args.get(1).is_some_and(|word| word == "enter") {
+            return say(&entrant::rules(sealed));
+        }
         return say(&format!(
             "refinery_month play [MONTH] [DAYS] [alone]\nrefinery_month sealed play [MONTH] [DAYS]\nrefinery_month enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\
              refinery_month sealed enter MONTHS DAYS [SECRET] -- PROGRAM [ARGUMENTS]\n\n{}\n\n{}\n\n{}",

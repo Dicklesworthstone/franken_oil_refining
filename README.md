@@ -47,7 +47,9 @@ five managers play behind the gym's contract. Your own program can play it too, 
 refinery from crude for a month: set three flows of the crude tower, ask what an hour would make, and sell from the tanks
 ([`refinery_month`](crates/forl-world/CONTRACT.md#a-month-at-the-refinery-from-crude-rc-34)). Its ships, tanks and prices
 are invented. At the end it reads what it earned, what FORL's own planner earned, and a proved ceiling: what nobody could
-have passed with the settings of the planner's menu and those that it ran itself. A
+have passed with the settings of the planner's menu and those that it ran itself. An AI agent plays the same month through
+the Model Context Protocol, with three tools and nothing to install but Python
+([`refinery_mcp.py`](crates/forl-world/CONTRACT.md#an-ai-agent-at-the-refinery-rc-49)). A
 [short Python program](scripts/verify/check_month.py) that shares no code with FORL plays such a month again and proves
 its ceiling, so nobody has to take the solver's word for it. Several unit models are
 held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
@@ -59,7 +61,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:ccae8912518975a5d43d13b3e33d07fea4000aac2eead62f2676f3b755eb918d -->
+<!-- status:begin blake3:34b91eb9307503bd13a31fc72bce236a5b0023c78e825a1e153671d9150e6936 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -90,7 +92,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 87% of a proved ceiling and full tanks count what the market pays | 6 of 18 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
-| GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | gated | 0 of 6 | 0 of 5 |
+| GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | slice landed: an AI agent plays a month at the refinery from crude through three tools, and a morning with a wrong order does not begin and says why; one script for one game, no registry of commands and no other surface | 0 of 7 | 0 of 5 |
 | GOAL-08 | Every number says how well it is known, and forecasts are frozen before the outcome | M0 | gated | 0 of 4 | 0 of 1 |
 | GOAL-09 | The free public record of the United States and Canada, archived, matched up and used | WK0 | gated | 0 of 4 | 0 of 4 |
 | GOAL-10 | A catalogue of refining materials in FrankenSim's own format, without a fork | M0 | gated | 0 of 4 | 0 of 3 |
@@ -100,7 +102,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | gated | 0 of 2 | 0 of 2 |
 | NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | slice landed: a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile | 1 of 4 | 0 of 2 |
 | NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: a release covers an exact amount of one tank's product, and a stale or used-up one is refused; the quality given away is not shown | 0 of 3 | 0 of 2 |
-| NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 0 of 4 | 0 of 3 |
+| NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program, and since RC-49 an AI agent, can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 0 of 5 | 0 of 3 |
 | NS-05 | A speculating agent earns nothing from luck | M1 | slice landed: the refinery's month says how much of each result was luck, by the law of its own prices, and names a player that had more than chance gives; no position limits and no board | 1 of 3 | 0 of 1 |
 | NS-06 | A reliability engineer defers work knowing the hidden wear it risks | M4 | gated | 0 of 4 | 0 of 4; 1 without a predicate |
 | NS-07 | A turnaround manager plans scope, timing and execution as one plan | M4 | gated | 0 of 3 | 0 of 4; 1 without a predicate |
@@ -145,7 +147,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 20 with a slice landed, 31 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 21 with a slice landed, 30 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->
