@@ -30,6 +30,9 @@ not a production backend, and no optimization gate is qualified here.
 - `policy::{Policy, BoundedPolicy, Dispatch}` and `policy::LandingReplay`.
 - `horizon::{plan, ceiling, cut_prices}`: the next days of a small plant, and a
   ceiling for its season from separate blocks.
+- `horizon::Among`: the same `plan`, `ceiling` and `cut_prices` when many
+  activities stand in for one another, such as the settings of one tower. It
+  solves with a few of their columns and brings in the others where they pay.
 - `pooling::optimize` and `pooling::Study`: bounds on one mixing pool.
 - `report::{lp, batch, batch_bounded, attach_policy, read}`: the only
   constructors of the `Checked` proof inside a `forl-plan` certificate.
@@ -50,6 +53,10 @@ not a production backend, and no optimization gate is qualified here.
 - A season's ceiling adds up the checker's bounds of its blocks, each rounded up.
   It holds for any prices at the cuts. Without a bound for some single day there
   is no ceiling, and the day is named.
+- `Among` returns a certificate for the whole window, never for the columns that
+  it happened to use. A window that is infeasible with a few columns is solved
+  with all of them before it is called infeasible. All its tables share one
+  budget of pivots.
 - A seed is checked and repriced against the current problem. An invalid seed is
   an error; it is never ignored, and it never proves a bound.
 - A purchase is `Profitable` or `NotProfitable` only when every value inside the

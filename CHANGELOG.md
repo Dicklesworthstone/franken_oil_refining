@@ -3471,6 +3471,12 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **A blind test, lost.** Before anybody looked, a stamped rule said how the yearly margins should agree with what the large American refiners reported for 1983 to 2009. FORL's margin follows theirs more closely than the trade's
   usual rule of thumb does, but whoever had named the companies' average for every year would have come closer still. So it is no forecast of a refiner's earnings, and the bead's evidence says so.
 
+## 83) The planner chooses among every setting that was worked out (RC-53)
+
+- `refinery_month --hours FILE wide [MONTHS] [DAYS] [FIRST]` plays a month twice: FORL's planner with its menu of eight settings, and with every setting in the file. Over 100 months declared beforehand the longer list of 172 was worth 1,192,702 ± 25,627 made-up dollars a month, and it came from one setting that the menu lacked.
+- `forl_opt::horizon::Among` plans with more columns than fit in the table: it brings in a setting only where the prices of its plan say that it pays, and `check` accepts the proof for the whole list. Among settings that lie closer together than the plan's thousandth, the planner runs the one that is worth most by its real yields.
+- The rival in declared sets keeps its menu of eight, and no rule of the month changes.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

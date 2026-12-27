@@ -4,20 +4,24 @@
 #[path = "../examples/refinery_month.rs"]
 mod month;
 
+use forl_balance::IntegerApportioner;
 use forl_emissions::{ComponentKind, MaterialAmount, Pollutant};
-use forl_flowsheet::network::{MolecularModel, SimTimeNs, UnitKernel, WorkUnits};
+use forl_flowsheet::network::{
+    ComponentIx, FlowEnthalpyPort, MolecularModel, ProcessStream, RecipientWeight, SimTimeNs,
+    StreamInventory, TotalEnthalpy, UnitKernel, WorkUnits,
+};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use forl_ledger::{Account, Balance};
 use forl_rulebook::rfs::Use;
 use forl_types::Digest32;
-use month::ahead::{Ceiling, Heat, Planner, suited};
+use month::ahead::{Ceiling, Heat, Planner, finest, suited};
 use month::air;
 use month::certify;
 use month::closes::{self, apart, cents, expected};
 use month::entrant::{self, Beside, Set, enter, student};
 use month::history;
 use month::hours::{
-    HOUR_NS, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
+    HOUR_NS, Hour, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
 };
 use month::hunt::{self, Hunt, shrunk, wrong};
 use month::ledger;
@@ -33,6 +37,7 @@ use month::proof;
 use month::rins::{self, Made};
 use month::site::{self, own_gas};
 use month::truth::{CATALYSTS, Hidden};
+use month::wide;
 use std::sync::LazyLock;
 use std::time::Duration;
 
@@ -145,6 +150,13 @@ fn the_usual_hour_is_the_example_s_own() {
     assert_eq!(i128::from(hour.heat_j), whole.heat_j() + own.heat_j());
 }
 
+/// A text of kept hours with the digest at its end made again.
+fn signed(text: &str) -> String {
+    let end = text.rfind("digest\t").unwrap();
+    let digest = Digest32::of("forl.refinery-month.hours.v1", &text.as_bytes()[..end]);
+    format!("{}digest\t{digest}\n", &text[..end])
+}
+
 /// Whoever has the settled hours in a text plays the same month, and a digit that is not theirs is found.
 #[test]
 fn a_month_from_kept_hours_is_the_same_month() {
@@ -176,12 +188,7 @@ fn a_month_from_kept_hours_is_the_same_month() {
         1 + last.parse::<i64>().unwrap()
     );
     let refused = |text: &str| Works::kept(text).err().unwrap();
-    // Whoever changes something and makes the last digest again still has the hour's own digest against him.
-    let signed = |text: &str| {
-        let end = text.rfind("digest\t").unwrap();
-        let digest = Digest32::of("forl.refinery-month.hours.v1", &text.as_bytes()[..end]);
-        format!("{}digest\t{digest}\n", &text[..end])
-    };
+    // Whoever changes something and signs the text again still has the hour's own digest against him.
     assert_eq!(signed(&text), text);
     let why = refused(&signed(&text.replace(usual, &changed)));
     assert!(why.contains("the hour is not the one"), "{why}");
@@ -1903,4 +1910,153 @@ fn a_tank_takes_as_much_cycle_oil_as_its_sulfur_allows_and_not_a_ton_more() {
     let clean = times("kerosene", 5);
     let all = WORKS.mass_fg(&clean) / FG_PER_TON as u128;
     assert_eq!(certify::fits_t(&WORKS, &diesel, &clean).unwrap(), all);
+}
+
+/// Three stocks of a thousand tons of crude, so a step is one ton. By hand: from the first row the second brings 0.5 x 700 - 0.5 x 400 = 150 more and the
+/// third 0.9 x 700 - 0.9 x 400 = 270. The fourth would bring 600, but it makes two tons more of a stock, and that the plan can see for itself.
+#[test]
+fn settings_that_look_the_same_to_the_plan_are_told_apart_by_what_they_make() {
+    let makes = [
+        [100, 200, 300],
+        [105, 195, 300],
+        [109, 191, 300],
+        [120, 180, 300],
+    ];
+    let makes = makes.map(|row: [i128; 3]| row.to_vec());
+    let of = |like, worth: [i128; 4]| finest(&makes, 10_000, like, &worth);
+    assert_eq!(of(0, [0, 700, 400, 90]), 2);
+    // From the third the first is a step away or less, and it is worth more when the second stock is dearer.
+    assert_eq!(of(2, [0, 400, 700, 90]), 0);
+    // From the second the fourth is a step and a half away. What crude costs is the same for all.
+    assert_eq!(of(1, [9_999, 700, 400, 90]), 2);
+    // Equals stay as they are planned.
+    assert_eq!(
+        [0, 1, 2, 3].map(|like| of(like, [0, 500, 500, 90])),
+        [0, 1, 2, 3]
+    );
+}
+
+/// A name for the hour of one of the two settings. The gas oil in it says which name it is.
+fn also(setting: Setting, k: u16) -> Setting {
+    Setting::new(setting.kerosene, setting.diesel, 1000 + k)
+}
+
+/// The products of an hour in which a few kilograms of the cycle oils end up in the kerosene, which sells for more. The plan knows yields to 640 kg, so it
+/// cannot see that.
+fn a_little_better(hour: &Hour) -> Vec<(&'static str, ProcessStream)> {
+    let mut leaves = hour.leaves.clone();
+    let place = |name| leaves.iter().position(|(of, _)| *of == name).unwrap();
+    let (from, to) = (place("cycle oils"), place("kerosene"));
+    let reference = WORKS.basis.caloric.reference();
+    let parts = [(0, 1), (1, 3999)].map(|(component, weight)| RecipientWeight {
+        component: ComponentIx(component),
+        weight,
+    });
+    let ProcessStream {
+        inventory,
+        enthalpy,
+    } = &leaves[from].1;
+    let split = inventory.split(&IntegerApportioner, &parts).unwrap();
+    let [(_, little), (_, rest)] = &split.children[..] else {
+        panic!("two parts")
+    };
+    let joules = enthalpy.flow_enthalpy_on(reference).unwrap();
+    let shares = [joules / 4000, joules - joules / 4000];
+    let heats = enthalpy.partition(&shares).unwrap();
+    let more = ProcessStream {
+        inventory: StreamInventory::mix(
+            WORKS.layout(),
+            &[leaves[to].1.inventory.clone(), little.clone()],
+        )
+        .unwrap(),
+        enthalpy: TotalEnthalpy::sum(reference, &[leaves[to].1.enthalpy, heats[0]]).unwrap(),
+    };
+    let less = ProcessStream {
+        inventory: rest.clone(),
+        enthalpy: heats[1],
+    };
+    leaves[from].1 = less;
+    leaves[to].1 = more;
+    leaves
+}
+
+/// Which of the seventeen names makes a little more than the others.
+const BETTER: u16 = 11;
+
+/// A file that knows the hour of either setting under seventeen names, a hotter hydrotreater, and a setting that does not run.
+fn many_names() -> Works {
+    let text = WORKS.keep().unwrap();
+    let mut out = text.lines().next().unwrap().to_string() + "\n";
+    for other in [Setting::USUAL.heated(OPENS_AT), TOO_LITTLE] {
+        out += &WORKS.line(other, &WORKS.at(other)).unwrap();
+    }
+    for setting in MENU {
+        let hour = WORKS.at(setting).unwrap();
+        for k in 0..17 {
+            let leaves = match k {
+                BETTER => a_little_better(&hour),
+                _ => hour.leaves.clone(),
+            };
+            let (name, comes) = (also(setting, k), hour.comes.clone());
+            let named = Hour::of(&WORKS.basis, name, comes, leaves, hour.heat_j, hour.left_w);
+            out += &WORKS.line(name, &Ok(named.unwrap().into())).unwrap();
+        }
+    }
+    Works::kept(&signed(&(out + "digest\t"))).unwrap()
+}
+
+/// A list that is too long for the solver's table: one hour under seventeen names, and the other behind it. It says no more than the menu of two, so the ceiling
+/// is the same but for rounding. And it is worth more than the first hour alone, which only a planner that reaches the end of the list can show. One of the
+/// names makes some kilograms more kerosene. The plan cannot tell it from the others, and yet no other of them may run.
+#[test]
+fn a_list_that_is_longer_than_the_table_is_read_to_its_end() {
+    let works = &many_names();
+    let [mut better_ran, mut second_ran] = [0; 2];
+    for [first, second] in [[0, 1], [1, 0]].map(|order| order.map(|k: usize| MENU[k])) {
+        let mut list = (0..17).map(|k| also(first, k)).collect::<Vec<_>>();
+        list.push(second);
+        let long = wide::wide(works, &MENU, &list, 7, 12).unwrap();
+        let alone = wide::wide(works, &[first], &list, 7, 12).unwrap();
+        println!("{}\n{}", wide::told(&long), wide::told(&alone));
+        for month in [&long, &alone] {
+            assert_eq!(month.unplanned, [0, 0]);
+            assert!(
+                month
+                    .earned
+                    .iter()
+                    .zip(month.most)
+                    .all(|(earned, most)| *earned < most)
+            );
+        }
+        // A setting runs for no more hours than the month has.
+        let hours: u32 = long.ran.iter().map(|(_, hours)| hours).sum();
+        assert!((1..=12 * 24).contains(&hours), "{hours}");
+        // Seventeen names of one hour and the menu of two bound the same month.
+        let [menu, listed] = long.most;
+        assert!((menu - listed).abs() < menu / 1000, "{menu} {listed}");
+        // One hour fewer can only lower the most that anyone could have earned.
+        assert!(alone.most[0] <= alone.most[1] + menu / 1000);
+        let better = also(first, BETTER);
+        for (ran, _) in &long.ran {
+            assert!([better, second].contains(ran), "{ran}");
+        }
+        let ran = |which| long.ran.iter().filter(|(ran, _)| *ran == which).count();
+        better_ran += ran(better);
+        second_ran += ran(second);
+    }
+    assert!(second_ran > 0, "nobody read the list to its end");
+    assert!(better_ran > 0, "none of the seventeen names ran");
+    // What the file knows is on the list once, behind the menu, without the hotter one and the one that does not run.
+    let list = wide::list(works, &MENU);
+    assert_eq!(list[..2], MENU);
+    let mut names = MENU
+        .map(|setting| (0..17).map(move |k| also(setting, k)))
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>();
+    names.sort();
+    assert_eq!(list.len(), names.len());
+    let mut sorted = list;
+    sorted.sort();
+    assert_eq!(sorted, names);
 }

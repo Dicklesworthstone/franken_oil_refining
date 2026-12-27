@@ -89,10 +89,8 @@ put = "#[ignore]\nfn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passe
 # What is red today: `format FILE`, `clippy CRATE`, `lint NAME` with its count of findings.
 [allowed]
 "lint loc" = 2
-"format crates/forl-opt/src/horizon.rs" = 1
 "format crates/forl-opt/tests/rc_32_horizon.rs" = 1
 "format crates/forl-plan/src/gap.rs" = 1
-"format crates/forl-plan/src/horizon.rs" = 1
 "format crates/forl-world/examples/blend_recipe.rs" = 1
 "format crates/forl-world/examples/checkpoint_dispatch.rs" = 1
 "format crates/forl-world/examples/coker_campaign.rs" = 1

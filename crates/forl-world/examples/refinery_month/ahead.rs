@@ -24,7 +24,7 @@ use super::plant::{
 };
 use forl_flowsheet::network::Digest32;
 use forl_opt::check::{Certificate, check};
-use forl_opt::horizon::{ceiling, cut_prices, plan, solve};
+use forl_opt::horizon::Among;
 use forl_plan::Q;
 use forl_plan::horizon::{Activity, Day, Horizon, Offer, Stock, Yield, Yields};
 use std::collections::BTreeMap;
@@ -39,8 +39,40 @@ const LOOK: usize = 10;
 /// Steps in one block of the ceiling. A plan across the cut between two blocks is as long as the planner's.
 const BLOCK: usize = LOOK;
 const PIVOTS: u64 = 20_000;
+/// A longer list of settings than this comes into the solver's table one setting at a time, where it pays.
+const TABLE: usize = 16;
 /// The months from which the planner learned how prices move. Nobody plays them.
 const EARLIER: std::ops::Range<u64> = 900_000..900_020;
+
+/// The solver for a list of settings, by their places in it. A horizon's first activities are the runs.
+fn among(runs: &[usize]) -> Among<'_> {
+    let choices = if runs.len() > TABLE { runs } else { &[] };
+    Among {
+        choices,
+        pivots: PIVOTS,
+    }
+}
+
+/// The plan knows yields to a thousandth of the crude, and a long list has settings that lie closer together. Of those that make as much of every
+/// stock as `like`, to such a step, this is the one whose hour is worth most by what it really makes. `makes` has a row for each setting and `worth`
+/// a price for each stock, crude first. Among equals it is `like`, or the first.
+pub fn finest(makes: &[Vec<i128>], crude: i128, like: usize, worth: &[i128]) -> usize {
+    let near = |k: &usize| {
+        let apart = makes[*k].iter().zip(&makes[like]);
+        apart
+            .map(|(a, b)| (a - b).abs())
+            .all(|apart| 1000 * apart <= crude)
+    };
+    let brings = |k: usize| -> i128 {
+        let made = makes[k].iter().zip(&worth[1..]);
+        made.map(|(made, worth)| made * worth).sum()
+    };
+    let better = (0..makes.len()).filter(near);
+    better.fold(like, |best, k| match brings(k) > brings(best) {
+        true => k,
+        false => best,
+    })
+}
 
 fn up_to_a_kg(fg: u128) -> i128 {
     i128::try_from(fg.div_ceil(FG_IN_A_KG as u128)).expect("tanks are not that large")
@@ -71,6 +103,18 @@ impl<'a> Plant<'a> {
             settings,
             hour,
         }
+    }
+
+    /// What an hour of each setting makes of every stock but crude, fg.
+    fn makes(&self) -> Result<Vec<Vec<i128>>, String> {
+        let row = |setting: &Setting| {
+            let hour = self.works.at(*setting).map_err(|why| why.to_string())?;
+            let stocks = 1..STOCKS.len();
+            Ok(stocks
+                .map(|stock| makes_fg(self.works, &hour, stock) as i128)
+                .collect())
+        };
+        self.settings.iter().map(row).collect()
     }
 
     /// The columns of a step: a run under each setting, a sale of each product, standing still, and crude that stays on its ship.
@@ -467,14 +511,30 @@ impl<'a> Planner<'a> {
         });
         let stood = seen.day as i128 * 24 * plant.hour;
         let horizon = plant.horizon(&ahead, seen.tanks, room, stood, last).ok()?;
-        let (window, certificate) = plan(&horizon, horizon.days.len(), PIVOTS).ok()?.plan?;
+        // The search begins with what runs already.
+        let now = open.iter().position(|setting| *setting == seen.set);
+        let mut runs: Vec<_> = (0..open.len()).collect();
+        runs.swap(0, now.unwrap_or(0));
+        let planned = among(&runs).plan(&horizon, horizon.days.len()).ok()?;
+        let (window, certificate) = planned.plan?;
         let [morning, day] = [0, 1].map(|step| window.moves(certificate.primal(), step));
         let (morning, day) = (morning?, day?);
         let mut actions = Vec::new();
         // The refinery takes one setting a day: the one that the plan runs longest.
         let longest = (0..open.len()).max_by_key(|&k| (day[k], std::cmp::Reverse(k)))?;
         if day[longest] > Q::ZERO {
-            actions.push(Action::Run(open[longest]));
+            let run = if open.len() > TABLE {
+                let worth = window.values(certificate.dual(), 1)?;
+                finest(
+                    &plant.makes().ok()?,
+                    plant.hour * FG_IN_A_KG,
+                    longest,
+                    &worth,
+                )
+            } else {
+                longest
+            };
+            actions.push(Action::Run(open[run]));
         }
         for stock in 1..STOCKS.len() {
             let most = jetty_fg(plant.works, stock) as i128 / FG_IN_A_KG / 1000;
@@ -526,11 +586,13 @@ impl<'a> Ceiling<'a> {
         outside: &'a Outside,
     ) -> Result<Self, String> {
         let horizon = month(&Plant::new(works, menu), outside)?;
-        let rounds = worths(&horizon);
+        let runs: Vec<_> = (0..menu.len()).collect();
+        let among = among(&runs);
+        let rounds = worths(&horizon, among);
         let found = rounds.iter().map(|worth| {
-            ceiling(&horizon, BLOCK, PIVOTS, Yields::PLANNER, |cut| {
+            among.ceiling(&horizon, BLOCK, Yields::PLANNER, |cut| {
                 let known = worth.get(&cut).cloned();
-                known.map_or_else(|| cut_prices(&horizon, cut, PIVOTS), Ok)
+                known.map_or_else(|| among.cut_prices(&horizon, cut), Ok)
             })
         });
         let found = found
@@ -652,7 +714,7 @@ impl<'a> Ceiling<'a> {
 /// What the stocks are worth at each cut between two blocks, by the step that starts with them: one answer after each of two rounds. A plan
 /// across each cut tells it. On the way forward the plans hand on what the tanks hold, and on the way back what that is worth. A plan that
 /// fails ends the search, and `cut_prices` stands in for what is missing: the ceiling gets looser and stays one.
-fn worths(horizon: &Horizon) -> Vec<BTreeMap<usize, Vec<i128>>> {
+fn worths(horizon: &Horizon, among: Among<'_>) -> Vec<BTreeMap<usize, Vec<i128>>> {
     let steps = horizon.days.len();
     let cuts: Vec<_> = (BLOCK..steps).step_by(BLOCK).collect();
     let mut opening = BTreeMap::from([(0, horizon.opening.clone())]);
@@ -675,7 +737,7 @@ fn worths(horizon: &Horizon) -> Vec<BTreeMap<usize, Vec<i128>>> {
                 .compile(0..to - from, None, closing, Yields::PLANNER)
                 .ok()
                 .and_then(|window| {
-                    let certificate = solve(&window, PIVOTS).1?;
+                    let certificate = among.solve(&window).1?;
                     let held = window.closing(certificate.primal(), BLOCK - 1)?;
                     let held = held.iter().map(|kg| kg.floor()).collect::<Vec<_>>();
                     Some((held, window.values(certificate.dual(), BLOCK - 1)?))

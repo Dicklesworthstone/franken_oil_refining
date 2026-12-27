@@ -30,6 +30,8 @@ optimization gate, and no production schema is frozen.
   replay methods are `summarize`, `account`, `throughput` and `replay`.
 - `horizon::{Horizon, Window, Yields}`: some consecutive days of a small plant,
   as one problem. `Window::{moves, closing, values}` read an answer back.
+  `Window::column` names the column of an activity on a day, or nothing if the
+  window has none.
 - `gap::{Season, Prices, account}`: what a season earned at a frozen price table, and
   the difference to a plan by cause: price, yield, volume, timing and quality.
 - `terminal::{Policy, TerminalBridge, RawTerminalBridge, LandingTerminalBridge}`:

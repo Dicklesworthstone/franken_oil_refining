@@ -166,6 +166,12 @@ impl Window {
         self.days.clone()
     }
 
+    /// The column of an activity that is started on `day`.
+    pub fn column(&self, day: usize, activity: usize) -> Option<usize> {
+        let day = self.moves.get(day.checked_sub(self.days.start)?)?;
+        day.get(activity).copied().flatten()
+    }
+
     /// Amount of each activity started on `day`.
     pub fn moves(&self, primal: &[Q], day: usize) -> Option<Vec<Q>> {
         self.moves
@@ -193,7 +199,9 @@ impl Window {
 impl Activity {
     /// What one unit of feed draws in all.
     fn drawn(&self) -> Result<Q, Arithmetic> {
-        self.besides.iter().try_fold(Q::ONE, |sum, &(_, n)| sum.add(n))
+        self.besides
+            .iter()
+            .try_fold(Q::ONE, |sum, &(_, n)| sum.add(n))
     }
 }
 

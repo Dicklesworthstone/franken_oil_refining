@@ -115,7 +115,7 @@ pub struct Hour {
     pub left_w: f64,
     /// Sulfur in the diesel, ppm by weight.
     pub sulfur_ppm: f64,
-    digest: Digest32,
+    pub digest: Digest32,
 }
 
 impl Hour {
@@ -162,7 +162,7 @@ impl Hour {
     }
 
     /// What follows from the streams of an hour: the sulfur of its diesel, how that diesel is called, and the digest.
-    fn of(
+    pub fn of(
         basis: &Basis,
         setting: Setting,
         comes: Vec<Named>,

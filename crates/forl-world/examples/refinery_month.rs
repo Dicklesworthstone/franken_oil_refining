@@ -25,6 +25,8 @@
 //! nobody paid, and how much an older rule had: `refinery_month/marks.rs`.
 //! `refinery_month history [FIRST] [LAST] [A B C ...]` says what the refinery would have earned at the prices that American refiners got and paid from year FIRST
 //! (1983) to LAST (2022), at the planner's settings and at A B C, and what changing the setting with the prices was worth: `refinery_month/history.rs`.
+//! `refinery_month wide [MONTHS] [DAYS] [FIRST]` lets the planner play each month twice, with its menu of eight settings and with every setting that was worked
+//! out, such as those of a file behind `--hours`, and says what the longer list was worth: `refinery_month/wide.rs`.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
@@ -73,6 +75,8 @@ pub mod proof;
 pub mod rins;
 #[path = "refinery_month/truth.rs"]
 pub mod truth;
+#[path = "refinery_month/wide.rs"]
+pub mod wide;
 
 use ahead::{Ceiling, suited};
 use entrant::{MINUTES_A_DAY, Set, at_once, enter};
@@ -392,6 +396,23 @@ pub fn run(
                 say(&marks::told(month, left))?;
             }
             for line in marks::mean(&left) {
+                say(&line)?;
+            }
+        }
+        Some("wide") => {
+            if sealed {
+                return Err("the long list is of the refinery that everybody knows".into());
+            }
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let list = wide::list(&works, &MENU);
+            let wide = at_once(months as usize, |month| {
+                wide::wide(&works, &MENU, &list, first + month as u64, days as usize)
+            })?;
+            for month in &wide {
+                say(&wide::told(month))?;
+            }
+            if let Some(line) = wide::mean(&wide, MENU.len(), list.len()) {
                 say(&line)?;
             }
         }

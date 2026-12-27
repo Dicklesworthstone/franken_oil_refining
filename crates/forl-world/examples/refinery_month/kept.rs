@@ -25,23 +25,7 @@ impl Works {
     pub fn keep(&self) -> Result<String, String> {
         let mut out = format!("{FORMAT}\n");
         for (setting, answer) in &*self.book.lock().unwrap() {
-            let parts = match answer {
-                Err(why) => vec!["refused".into(), why.to_string()],
-                Ok(hour) => {
-                    let mut parts = vec![
-                        hour.heat_j.to_string(),
-                        hour.left_w.to_string(),
-                        hour.digest.to_string(),
-                    ];
-                    for (side, streams) in [("comes", &hour.comes), ("leaves", &hour.leaves)] {
-                        for named in streams {
-                            parts.push(format!("{side}|{}", self.line_of(named)?));
-                        }
-                    }
-                    parts
-                }
-            };
-            out += &format!("{setting}\t{}\n", parts.join("\t"));
+            out += &self.line(*setting, answer)?;
         }
         let digest = Digest32::of(FORMAT, out.as_bytes());
         Ok(out + &format!("{END}{digest}\n"))
@@ -53,6 +37,27 @@ impl Works {
             return Ok("settles any setting".into());
         }
         self.keep()
+    }
+
+    /// The line of one setting.
+    pub fn line(&self, setting: Setting, answer: &Answer) -> Result<String, String> {
+        let parts = match answer {
+            Err(why) => vec!["refused".into(), why.to_string()],
+            Ok(hour) => {
+                let mut parts = vec![
+                    hour.heat_j.to_string(),
+                    hour.left_w.to_string(),
+                    hour.digest.to_string(),
+                ];
+                for (side, streams) in [("comes", &hour.comes), ("leaves", &hour.leaves)] {
+                    for named in streams {
+                        parts.push(format!("{side}|{}", self.line_of(named)?));
+                    }
+                }
+                parts
+            }
+        };
+        Ok(format!("{setting}\t{}\n", parts.join("\t")))
     }
 
     fn line_of(&self, (name, stream): &Named) -> Result<String, String> {

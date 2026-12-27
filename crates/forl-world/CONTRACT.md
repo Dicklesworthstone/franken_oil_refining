@@ -2183,6 +2183,26 @@ Information Administration (`tests/fixtures/eia_refiner_prices`). It prints a li
 - **What it says of the month's made-up prices.** They swing about as much as real ones do. But they rank the fuels wrongly: in the middle month of these years a ton of gasoline brought 1.99 times what a ton of
   crude cost, and in only one month of twenty less than 1.56 times. The month's usual prices make that 1.46. LPG is too cheap as well (0.94; 1.45 in the middle month).
 
+### A planner that chooses among every setting (RC-53)
+
+FORL's planner picks each morning from a menu of eight settings, and a person drew that menu up. In RC-49 an AI agent looked at others first and ran one of those in every month that it played.
+`refinery_month --hours FILE wide [MONTHS] [DAYS] [FIRST]` plays each month twice: with the menu, and with every setting that the file knows.
+
+- **How a long list fits.** A column for each of 172 settings on each day is more than the solver's table holds. So a plan begins with the setting that runs. The prices of that answer say what each of the others would add on each
+  day, the best one joins, and the search ends when none adds anything (`forl_opt::horizon::Among`). The last prices then prove the plan for the whole list, and `forl_opt::check` holds them against the whole problem. A list of
+  at most sixteen goes into the table at once, as before, so every number that was played with the menu stays what it was.
+- **Settings that the plan cannot tell apart.** The plan knows yields to a thousandth of the crude, and in a long list some settings lie closer together than that. Of those that look to it like the one that it chose, the planner runs the one whose
+  hour is worth most by what it really makes (`finest`).
+- **What the longer list was worth.** 1,192,702 ± 25,627 made-up dollars a month (95%, months 2101 to 2200 of 30 days, declared beforehand, with the 172 settings that RC-52 worked out). That is 6.4% of what the planner earns with its menu, and it was
+  ahead in all 100 months. The ceiling rises by about as much, 1,163,626 ± 30,019, so the planner comes hardly nearer to it: 87.1% now and 86.2% before.
+- **The hundred months before that.** Months 2001 to 2100, also declared, were played first, by a planner that did not yet tell near settings apart. It ran 1200/1000/1100 throughout and earned 1,118,999 ± 17,644 more than with the menu. In the same
+  months the planner of today earns 1,183,917 ± 17,950 more. That comparison was made after the fact.
+- **Which settings ran.** One. 1200/1100/800 ran in all but 24 of the 71,408 hours. It is also the best one at real prices (RC-52). So the menu lacked one setting, and changing the setting with the prices was worth next to nothing.
+  It takes the widest kerosene and the least gas oil in the file, and with one step more of diesel the hydrotreater would get more oil than its model holds for.
+- **What it does not show.** The list is as good as the file: nobody looks for a setting that was not worked out. A refinery whose hydrotreater takes more would run elsewhere, and a finer grid may
+  hold something better still. The prices are made up. A ceiling holds for the settings that it counts with, so each list has its own.
+- **The rival in a declared set keeps the menu of eight.** Otherwise sets that were played before and after could not be compared.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,
