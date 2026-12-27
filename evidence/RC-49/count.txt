@@ -1,0 +1,16 @@
+{"month": 1, "agent": 2862841, "rival": 2791101, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 11, "answered with an error": 1, "ended": "success", "cost_usd": 0.14, "model": ["claude-sonnet-5-6"]}
+{"month": 2, "agent": 3685302, "rival": 3229227, "refinery_begin": 1, "refinery_try": 3, "refinery_day": 11, "answered with an error": 1, "ended": "success", "cost_usd": 0.124, "model": ["claude-sonnet-5-6"]}
+{"month": 3, "agent": 10859281, "rival": 10695321, "refinery_begin": 1, "refinery_try": 6, "refinery_day": 11, "answered with an error": 1, "ended": "success", "cost_usd": 0.14, "model": ["claude-sonnet-5-6"]}
+{"month": 4, "agent": 7739720, "rival": 7258473, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 10, "answered with an error": 0, "ended": "success", "cost_usd": 0.126, "model": ["claude-sonnet-5-6"]}
+{"month": 5, "agent": 11876105, "rival": 11817672, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 11, "answered with an error": 1, "ended": "success", "cost_usd": 0.135, "model": ["claude-sonnet-5-6"]}
+{"month": 6, "agent": 8391950, "rival": 7767192, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 10, "answered with an error": 0, "ended": "success", "cost_usd": 0.123, "model": ["claude-sonnet-5-6"]}
+{"month": 7, "agent": 7991603, "rival": 7601836, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 10, "answered with an error": 0, "ended": "success", "cost_usd": 0.113, "model": ["claude-sonnet-5-6"]}
+{"month": 8, "agent": 2119193, "rival": 11307857, "answered with an error": 0, "ended": "success", "cost_usd": 0, "model": []}
+{"month": 9, "agent": 9241803, "rival": 8746572, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 11, "answered with an error": 1, "ended": "success", "cost_usd": 0.137, "model": ["claude-sonnet-5-6"]}
+{"month": 10, "agent": 3710703, "rival": 3240160, "refinery_begin": 1, "refinery_try": 4, "refinery_day": 10, "answered with an error": 0, "ended": "success", "cost_usd": 0.129, "model": ["claude-sonnet-5-6"]}
+{"beside": "idle", "declared": false, "mean_lead_usd": 4755208, "give_or_take_usd": 2436295, "months_ahead": 9, "agrees_with_the_program": true}
+{"beside": "usual", "declared": false, "mean_lead_usd": 182379, "give_or_take_usd": 2153694, "months_ahead": 9, "agrees_with_the_program": true}
+{"beside": "follows the prices", "declared": false, "mean_lead_usd": -348767, "give_or_take_usd": 2157788, "months_ahead": 7, "agrees_with_the_program": true}
+{"beside": "waits for a price", "declared": false, "mean_lead_usd": -449152, "give_or_take_usd": 2184827, "months_ahead": 9, "agrees_with_the_program": true}
+{"beside": "plans ahead", "declared": true, "mean_lead_usd": -597691, "give_or_take_usd": 2163640, "months_ahead": 9, "agrees_with_the_program": true}
+{"beside": "cheats and knows all", "declared": false, "mean_lead_usd": -1470688, "give_or_take_usd": 2056544, "months_ahead": 0, "agrees_with_the_program": true}

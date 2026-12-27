@@ -1,0 +1,13 @@
+caught: a refused setting is no reason to stop (1)
+caught: sales go out before all of them were looked at (1)
+caught: a handle is never forgotten (1)
+caught: a second word in a setting (1)
+caught: the door stays open (none within 45 s)
+caught: the agent stays when its month is over (none within 45 s)
+caught: asking about a setting orders it (1)
+caught: orders for another day count (1)
+caught: a game that leaves early passes for a finished month (1)
+caught: a broken month can be played on (1)
+caught: a month that cannot begin leaves its game behind (1)
+caught: half a letter is written as it came (1)
+missed 0 of 12

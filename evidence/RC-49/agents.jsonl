@@ -1,0 +1,169 @@
+{"month": 1, "tool": "refinery_begin", "given": {}}
+{"month": 1, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1200/1100/1000", "1200/1000/1100"]}}
+{"month": 1, "tool": "refinery_try", "given": {"settings": ["1200/1050/1100", "1200/1000/1200", "1200/1050/1100+2", "1200/1100/1100+3"]}}
+{"month": 1, "tool": "refinery_try", "given": {"settings": ["1200/950/1150", "1200/900/1200", "1200/1050/1000", "1200/1000/1100+2"]}}
+{"month": 1, "tool": "refinery_try", "given": {"settings": ["1200/950/1200", "1200/1000/1150", "1200/1000/1150+1", "1200/1025/1100+1"]}}
+{"month": 1, "says": "Running the best setting I found (1200/1000/1100) and timing sales around the usual prices."}
+{"month": 1, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1000/1100", "sell": {"kerosene": 2262, "coker-naphtha": 1392}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 1}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 2, "sell": {"heavy-oil": 3000, "diesel": 200}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 3, "sell": {"lpg": 3557, "gasoline": 3600, "diesel": 3000, "coker-naphtha": 1937, "heavy-oil": 9082, "coke": 2500}}, "refused": "{\"error\": \"The day has not begun, and none of these orders counts. sell coker-naphtha 1937: the jetty loads at most 1740 tons of it in a day\"}"}
+{"month": 1, "tool": "refinery_day", "given": {"day": 3, "sell": {"lpg": 3557, "gasoline": 3600, "diesel": 3000, "coker-naphtha": 1740, "heavy-oil": 9082, "coke": 2500}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 4, "sell": {"lpg": 3557, "gasoline": 3600, "diesel": 2400, "kerosene": 1200, "coker-naphtha": 843, "heavy-oil": 9023}}}
+{"month": 1, "says": "Selling just enough to keep tanks from filling while prices are below usual; larger sales when they recover."}
+{"month": 1, "tool": "refinery_day", "given": {"day": 5, "sell": {"gasoline": 3500, "diesel": 2600, "kerosene": 1300, "coke": 1200}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 6, "sell": {"gasoline": 3550, "diesel": 2660, "kerosene": 1360, "coke": 1280, "coker-naphtha": 1291}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 7, "sell": {"gasoline": 3550, "diesel": 2660, "kerosene": 1350, "coke": 1250}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 8, "sell": {"gasoline": 3560, "diesel": 2670, "kerosene": 1360, "coke": 1270, "lpg": 1360}}}
+{"month": 1, "tool": "refinery_day", "given": {"day": 9, "sell": {"gasoline": 3430, "diesel": 2600, "kerosene": 1310, "coke": 1230, "lpg": 1360, "coker-naphtha": 1740, "heavy-oil": 9082}}}
+{"month": 1, "says": "I played the month through all 10 days, and it's now over. It belongs to a fixed set, so **I don't know my earnings or how they compare.** That's only told once the whole set is finished.\n\n**How I ran it**\n- **Setting:** from day 0 I ran 1200/1000/1100, the most profitable of the settings I tried that the refinery accepted. It gives more kerosene and a bit more diesel. The diesel had 1964 ppm sulfur, under the 2000 limit, so I added no heat and used no extra catalyst.\n- **Sales:** I sold more when a price was near or above usual. When prices were low, I mostly sold only enough to keep tanks from filling.\n\n**What went less well**\n- On day 8 the refinery ran 23 of 24 hours. The most likely cause is that I left the diesel tank about half a ton over its room, so I lost about an hour of production.\n- Gasoline fell from about $701 to about $650 a ton. The tank was nearly full from day 3 on, so I had to keep selling into that fall. Selling more of it in the first few days would have paid better, though I couldn't know that then.\n- My first set of orders on day 3 was rejected for exceeding the jetty limit on coker-naphtha. I corrected it and resent it, with no day or sales lost."}
+{"month": 2, "tool": "refinery_begin", "given": {}}
+{"month": 2, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1200/1000", "1000/1000/1200"]}}
+{"month": 2, "tool": "refinery_try", "given": {"settings": ["1200/1100/1000", "1200/1000/1100", "1200/900/1000", "1200/1050/1050+1"]}}
+{"month": 2, "tool": "refinery_try", "given": {"settings": ["1200/1050/1000", "1200/1000/1150", "1200/1050/1050"]}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1000/1100", "sell": {"coker-naphtha": 1392}}}
+{"month": 2, "says": "I'm running the kerosene-heavy setting and selling whatever is priced above its usual level, keeping the tanks from filling up."}
+{"month": 2, "tool": "refinery_day", "given": {"day": 1, "sell": {"kerosene": 2828, "heavy-oil": 7000}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 2, "sell": {"diesel": 400}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 3, "sell": {"kerosene": 2828, "lpg": 2800, "gasoline": 5000, "coke": 2600, "diesel": 3500}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 4, "sell": {"kerosene": 2037, "diesel": 3000, "gasoline": 3000, "lpg": 1000}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 5, "sell": {"kerosene": 1358, "diesel": 6574, "gasoline": 8912, "coker-naphtha": 1800, "heavy-oil": 5000, "coke": 2600, "lpg": 1500}}, "refused": "{\"error\": \"The day has not begun, and none of these orders counts. sell coker-naphtha 1800: the jetty loads at most 1740 tons of it in a day\"}"}
+{"month": 2, "tool": "refinery_day", "given": {"day": 5, "sell": {"kerosene": 1358, "diesel": 6574, "gasoline": 8912, "coker-naphtha": 1740, "heavy-oil": 5000, "coke": 2600, "lpg": 1500}}}
+{"month": 2, "says": "Prices peaked yesterday, so I sold heavily. Now I'm holding the cheaper products where there's tank room."}
+{"month": 2, "tool": "refinery_day", "given": {"day": 6, "sell": {"kerosene": 1358, "gasoline": 8912, "heavy-oil": 2800, "lpg": 1200}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 7, "sell": {"diesel": 5000, "heavy-oil": 2100, "lpg": 600, "coke": 1100}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 8, "sell": {"diesel": 6574, "heavy-oil": 3400, "lpg": 1400, "coke": 1250, "coker-naphtha": 600, "kerosene": 2000}}}
+{"month": 2, "tool": "refinery_day", "given": {"day": 9, "sell": {"diesel": 4291, "kerosene": 2073, "heavy-oil": 3450, "lpg": 1400, "coke": 1250, "coker-naphtha": 660}}}
+{"month": 2, "says": "The month is over after 10 days. It's one of a fixed set, so the tool says the earnings are only told once the whole set is finished. I don't know how I did against the refinery's own managers.\n\n**What I did**\n- **Setting:** I ran `1200/1000/1100` (more kerosene and a bit more gas oil) from day 0 to the end. By the tries on day 0, the extra kerosene was worth roughly $3,000 an hour more than the default, and the extra gas oil about $600 more. The hydrotreater stayed at its usual inlet temperature, so there was no extra catalyst wear.\n- **Sales:** I mostly sold when a product was priced at or above its usual level, and held it when it was cheap and there was tank room. Some cheap sales were forced, especially heavy oil and LPG near the end, to stop full tanks halting the refinery. The biggest sale was on day 5, when prices peaked.\n- **Problems:** No settings were refused during the run, and diesel sulfur stayed at 1964 ppm, under the 2000 limit. One batch of orders on day 5 was rejected for exceeding the jetty limit on coker naphtha. I corrected it and resubmitted before the day began."}
+{"month": 3, "tool": "refinery_begin", "given": {}}
+{"month": 3, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1150/1000", "1000/1000/1150"]}}
+{"month": 3, "tool": "refinery_try", "given": {"settings": ["1200/1150/900", "800/1000/1000", "1000/850/1000", "1000/1000/850"]}}
+{"month": 3, "tool": "refinery_try", "given": {"settings": ["1200/1050/1000", "1200/1000/1050", "1200/1100/900", "1200/1100/1000"]}}
+{"month": 3, "tool": "refinery_try", "given": {"settings": ["1200/1050/900", "1200/1000/1080", "1200/1030/1000", "1200/950/1150"]}}
+{"month": 3, "tool": "refinery_try", "given": {"settings": ["1200/1040/960", "1200/1030/1020+1", "1200/1040/1000", "1200/1070/900"]}}
+{"month": 3, "says": "I'm testing how far kerosene and diesel output can be pushed before the hydrotreater refuses the setting."}
+{"month": 3, "tool": "refinery_try", "given": {"settings": ["1200/1060/1000", "1200/1050/1030", "1200/1050/1000+2", "1200/1070/950"]}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1040/1000", "sell": {"kerosene": 1500, "heavy-oil": 4000}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 1}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 2, "sell": {"diesel": 6574, "kerosene": 1500}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 3, "sell": {"diesel": 6574, "kerosene": 2828, "lpg": 3557, "heavy-oil": 9082, "coker-naphtha": 1740, "coke": 3246, "gasoline": 3600}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 4, "sell": {"gasoline": 3600, "lpg": 3557, "kerosene": 1865, "diesel": 2861, "coker-naphtha": 1740, "heavy-oil": 5000}}}
+{"month": 3, "says": "Day 5 of 10: prices for most products are above usual, so I'm selling into them and keeping the tanks from filling."}
+{"month": 3, "tool": "refinery_day", "given": {"day": 5, "sell": {"gasoline": 3600, "kerosene": 1357, "diesel": 2688, "coke": 3246, "lpg": 2800, "coker-naphtha": 1130, "heavy-oil": 6448}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 6, "sell": {"gasoline": 3600, "kerosene": 1358, "diesel": 2687, "coke": 3685, "lpg": 1414, "coker-naphtha": 643, "heavy-oil": 3453}}, "refused": "{\"error\": \"The day has not begun, and none of these orders counts. sell coke 3685: the jetty loads at most 3246 tons of it in a day\"}"}
+{"month": 3, "tool": "refinery_day", "given": {"day": 6, "sell": {"gasoline": 3600, "kerosene": 1358, "diesel": 2687, "coke": 3246, "lpg": 1414, "coker-naphtha": 643, "heavy-oil": 3453}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 7, "sell": {"gasoline": 3400, "kerosene": 1358, "diesel": 2688, "coke": 1702, "lpg": 1414, "heavy-oil": 3453}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 8, "sell": {"gasoline": 3561, "kerosene": 1357, "lpg": 1414}}}
+{"month": 3, "tool": "refinery_day", "given": {"day": 9, "sell": {"gasoline": 3561, "kerosene": 1358, "lpg": 1413}}}
+{"month": 3, "says": "The month is over: I played all 10 days. It's one of a fixed set, so the refinery won't say what I earned until the whole set is finished. I can't tell you the profit or how it compares with the refinery's own managers.\n\n**Setting:** from the first morning I ran at 1200/1040/1000, which means more kerosene and slightly more diesel than usual.\n- At day 0 prices, raising kerosene alone was worth about $3,000 more an hour than the usual setting. The extra diesel should have added a little on top.\n- Diesel sulfur stayed at 1976 ppm, just under the 2000 limit, and no setting or order was refused after a day began.\n\n**Sales:** I mostly sold when a price was at or above its usual level, and otherwise only enough to keep the tanks from filling.\n- Gasoline was the exception. Its price was below usual from day 3 on (as low as $663 against $700), but the tank was nearly full, so I had to keep selling about 3,400–3,600 tons a day.\n- On the last morning I sold only gasoline, kerosene and LPG. The rest stays in the tanks and is valued at the final prices.\n\n**One slip:** on day 6 I asked to sell more coke than the jetty can load in a day. The whole order was rejected without the day starting, and I resubmitted it with the limit, so nothing was lost."}
+{"month": 4, "tool": "refinery_begin", "given": {}}
+{"month": 4, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "800/1000/1000", "1000/1100/1000"]}}
+{"month": 4, "tool": "refinery_try", "given": {"settings": ["1000/900/1000", "1000/1000/1100", "1000/1000/900", "1200/1100/1000"]}}
+{"month": 4, "tool": "refinery_try", "given": {"settings": ["1200/1030/1000", "1200/1050/1000+3", "1200/1000/1050+3", "1200/1060/1000+3"]}}
+{"month": 4, "tool": "refinery_try", "given": {"settings": ["1200/1040/1000", "1200/1030/1030+1", "1200/1045/1000", "1200/1020/1050+3"]}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1040/1000", "sell": {"kerosene": 2262, "gasoline": 5000, "coker-naphtha": 1000, "lpg": 1000, "heavy-oil": 2000, "coke": 2500}}}
+{"month": 4, "says": "The refinery is running on a better setting (1200/1040/1000). Each morning I'm selling what's priced high and holding what's cheap, without letting any tank fill."}
+{"month": 4, "tool": "refinery_day", "given": {"day": 1, "sell": {"kerosene": 1358, "gasoline": 4000, "coker-naphtha": 600, "heavy-oil": 2500}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 2, "sell": {"kerosene": 1358, "gasoline": 5250, "coker-naphtha": 1079, "diesel": 2000, "heavy-oil": 1000}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 3, "sell": {"kerosene": 1358, "gasoline": 3562, "coker-naphtha": 645, "diesel": 2400, "lpg": 1500, "coke": 2000}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 4, "sell": {"kerosene": 1358, "gasoline": 3561, "coker-naphtha": 644, "diesel": 2200, "lpg": 1400, "heavy-oil": 7000}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 5, "sell": {"kerosene": 1358, "gasoline": 3561, "coker-naphtha": 644, "diesel": 2700, "lpg": 1500}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 6, "sell": {"kerosene": 1358, "gasoline": 3561, "coker-naphtha": 644, "diesel": 3000, "lpg": 1500, "heavy-oil": 4000, "coke": 1500}}}
+{"month": 4, "says": "Day 7 of 10. Nothing has stalled so far. I'm now holding products priced at or below usual and selling the ones priced well or close to filling their tanks."}
+{"month": 4, "tool": "refinery_day", "given": {"day": 7, "sell": {"diesel": 3500, "heavy-oil": 7000, "lpg": 1400, "coke": 2000}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 8, "sell": {"diesel": 6574, "gasoline": 7122, "kerosene": 2716, "heavy-oil": 9082, "lpg": 1400, "coke": 1500}}}
+{"month": 4, "tool": "refinery_day", "given": {"day": 9, "sell": {"diesel": 6574, "gasoline": 3561, "lpg": 400}}}
+{"month": 4, "says": "The month is over. I played all 10 days, but the game won't say what I earned until the whole set of months has been played.\n\n**What I did**\n- **Setting:** on day 0 I changed the crude tower from 1000/1000/1000 to 1200/1040/1000, which gives more kerosene and diesel and less heavy oil. It ran that way all month.\n- **Diesel sulfur:** it stayed at 1976 ppm from the first full day on, under the 2000 limit. I used no extra hydrotreater heat, so there was no extra catalyst cost.\n- **Sales:** I sold mostly what was priced well or what would otherwise have filled a tank. I made the biggest sales on day 8 (diesel, heavy oil, gasoline and kerosene), then sold most of the remaining diesel on day 9 at the month's best price seen, $735.56 a ton.\n\nNo day reported a refused order, and the hours run show 24 on every day, so the refinery never stood idle.\n\n**Limits**\n- I picked the setting by comparing about a dozen options at usual prices, not by searching every combination. A better one may exist.\n- The timing of sales rested on my assumption that prices drift back toward their usual level. With only 10 days of prices, I couldn't test that."}
+{"month": 5, "tool": "refinery_begin", "given": {}}
+{"month": 5, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1100/1000", "1000/1000/1100"]}}
+{"month": 5, "tool": "refinery_try", "given": {"settings": ["1200/1050/1000", "1200/1000/1050+1", "1200/1100/900", "1200/900/1100+2"]}}
+{"month": 5, "tool": "refinery_try", "given": {"settings": ["1200/1000/1080+1", "1200/1020/1060+1", "1200/960/1100+1", "1200/1040/1000"]}}
+{"month": 5, "tool": "refinery_try", "given": {"settings": ["1200/1030/1070+2", "1200/1040/1080+2"]}}
+{"month": 5, "says": "Setting is chosen (more kerosene and diesel, hydrotreater +1 K). Now running the days, selling when prices are good and keeping tank room."}
+{"month": 5, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1020/1060+1", "sell": {"gasoline": 3000, "heavy-oil": 2500}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 1, "sell": {"kerosene": 2000}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 2, "sell": {"kerosene": 2828, "gasoline": 6000, "coker-naphtha": 1740, "lpg": 1500, "diesel": 2600}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 3, "sell": {"heavy-oil": 2500, "coke": 1500, "diesel": 2000}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 4, "sell": {"lpg": 1500, "diesel": 1800, "heavy-oil": 2000, "coke": 1100, "kerosene": 1500}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 5, "sell": {"gasoline": 6000, "kerosene": 2722, "diesel": 2500, "coker-naphtha": 1740, "heavy-oil": 3500, "coke": 1300, "lpg": 1500}}}
+{"month": 5, "says": "Days 0–5 are done and no tank has filled. Continuing with days 6–9, selling into the higher kerosene, diesel and naphtha prices."}
+{"month": 5, "tool": "refinery_day", "given": {"day": 6, "sell": {"kerosene": 1358, "diesel": 4500, "coker-naphtha": 1775, "heavy-oil": 3000, "coke": 1100, "lpg": 1300}}, "refused": "{\"error\": \"The day has not begun, and none of these orders counts. sell coker-naphtha 1775: the jetty loads at most 1740 tons of it in a day\"}"}
+{"month": 5, "tool": "refinery_day", "given": {"day": 6, "sell": {"kerosene": 1358, "diesel": 4500, "coker-naphtha": 1740, "heavy-oil": 3000, "coke": 1100, "lpg": 1300}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 7, "sell": {"gasoline": 3000, "lpg": 2000, "kerosene": 1358, "diesel": 500, "coker-naphtha": 679, "heavy-oil": 4000, "coke": 1300}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 8, "sell": {"gasoline": 4000, "kerosene": 1357, "diesel": 6574, "heavy-oil": 4000, "lpg": 1000, "coke": 1300}}}
+{"month": 5, "tool": "refinery_day", "given": {"day": 9, "sell": {"gasoline": 3000, "kerosene": 1358, "diesel": 6574, "heavy-oil": 2300, "lpg": 1200, "coke": 1200}}}
+{"month": 5, "says": "The month is over, and I don't know what it earned. It's one of a set fixed in advance, so the result is only told once the whole set has been played. I didn't compare my total with the managers' or the best possible.\n\n**How it ran**\n- **Uptime:** the refinery ran the full 24 hours every day reported (mornings 1–9), so no full tank or empty crude tank stopped it. The last day's hours weren't reported, but by my figures there was just enough crude and tank room for all 24.\n- **Setting:** from day 0 it ran at `1200/1020/1060+1`, meaning more kerosene, diesel and gas oil, with the hydrotreater 1 K hotter. Diesel sulfur held at 1,907 ppm, under the 2,000 ppm limit.\n- **Selling:** I sold more when prices were above usual, notably kerosene and diesel near the end. Some sales at weaker prices were forced, to keep tanks from filling.\n- **Errors:** one order was rejected on day 6 for exceeding the daily jetty limit on coker naphtha. No day was lost, and I resent it corrected."}
+{"month": 6, "tool": "refinery_begin", "given": {}}
+{"month": 6, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1100/1000", "1000/1000/1100"]}}
+{"month": 6, "tool": "refinery_try", "given": {"settings": ["1200/1030/1000", "1200/1000/1030", "1200/1050/950+1", "1200/1060/1000+2"]}}
+{"month": 6, "tool": "refinery_try", "given": {"settings": ["1200/1100/900+1", "1200/1150/850+2", "1200/1050/1000", "1200/1200/800+3"]}}
+{"month": 6, "tool": "refinery_try", "given": {"settings": ["1200/1100/900+2", "1200/1080/930+2", "1200/1060/950+1", "1200/1040/1000"]}}
+{"month": 6, "says": "Finding the most profitable refinery setting first, then selling day by day, holding stock when prices are low."}
+{"month": 6, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1050/950+1", "sell": {"gasoline": 3500, "diesel": 2600, "coker-naphtha": 700, "kerosene": 800}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 1, "sell": {"gasoline": 3000, "diesel": 5000, "coker-naphtha": 1337, "kerosene": 2800, "heavy-oil": 6000, "lpg": 2500}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 2}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 3, "sell": {"coke": 3246, "coker-naphtha": 1290, "kerosene": 1500}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 4, "sell": {"gasoline": 3000, "heavy-oil": 4000, "lpg": 2000, "kerosene": 2593, "coker-naphtha": 645}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 5, "sell": {"diesel": 6500, "kerosene": 1357, "gasoline": 2000, "coke": 3246, "coker-naphtha": 646}}}
+{"month": 6, "says": "Prices are up, so I'm selling diesel, kerosene, coke and naphtha, and clearing enough of the other tanks that none fills up."}
+{"month": 6, "tool": "refinery_day", "given": {"day": 6, "sell": {"diesel": 6574, "kerosene": 1358, "coke": 3246, "coker-naphtha": 645, "gasoline": 4500, "heavy-oil": 6000, "lpg": 3000}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 7, "sell": {"diesel": 3335, "kerosene": 1359, "coke": 1714, "coker-naphtha": 645, "gasoline": 5000, "heavy-oil": 9000, "lpg": 2500}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 8, "sell": {"diesel": 2678, "kerosene": 1357, "coke": 1264, "coker-naphtha": 645, "gasoline": 6000}}}
+{"month": 6, "tool": "refinery_day", "given": {"day": 9, "sell": {"diesel": 2679, "kerosene": 1358, "coker-naphtha": 645, "gasoline": 8912, "coke": 1265}}}
+{"month": 6, "says": "The month is over, but I can't tell you what it earned. It's one of a fixed set, and results are only announced once the whole set has been played.\n\n**How I ran it (10 days):**\n- **Setting:** from day 0 I ran `1200/1050/950+1`, which gives more kerosene and a bit more diesel than the default. The diesel's sulfur was 1899 ppm on every reading, under the 2000 ppm limit. Extrapolating from the settings I tried, it should earn a few thousand dollars an hour more than the default at usual prices, after the small extra catalyst wear.\n- **Selling:** I mostly sold when prices were above their usual level. The largest diesel and kerosene sales went out on days 6 and 7, when prices were about 6–10% high.\n- **Compromises:** some tanks were close to full at times, so I had to sell a few products, mainly gasoline, heavy oil and LPG, at or slightly below their usual prices.\n- **Left in the tanks:** mainly LPG and heavy oil, whose prices were at or below usual on the last morning, plus some gasoline, diesel and crude. These count at the final morning's prices, which I didn't see."}
+{"month": 7, "tool": "refinery_begin", "given": {}}
+{"month": 7, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1150/1000", "1000/1000/1150"]}}
+{"month": 7, "tool": "refinery_try", "given": {"settings": ["1200/1070/1000", "1200/1000/1080", "1200/1050/1050+2", "1200/1000/1000-3"]}}
+{"month": 7, "tool": "refinery_try", "given": {"settings": ["1200/1000/1120", "1200/1040/1080", "1200/1000/1160", "1200/1030/1100"]}}
+{"month": 7, "tool": "refinery_try", "given": {"settings": ["1200/1000/1140", "1200/1010/1120"]}}
+{"month": 7, "says": "I'm setting the crude tower to 1200/1000/1120, the best setting that passed my tests, and starting the daily sales."}
+{"month": 7, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1000/1120", "sell": {"lpg": 1800, "gasoline": 4500, "kerosene": 1500, "diesel": 3300, "coker-naphtha": 1100, "heavy-oil": 5000, "coke": 1000}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 1, "sell": {"lpg": 1500, "gasoline": 5000, "kerosene": 800, "diesel": 4000, "coker-naphtha": 600, "heavy-oil": 2000}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 2, "sell": {"lpg": 800, "gasoline": 3500, "kerosene": 2100, "diesel": 3000, "heavy-oil": 2000, "coke": 1500}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 3, "sell": {"gasoline": 4000, "kerosene": 1900, "diesel": 1500, "coke": 1500}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 4, "sell": {"gasoline": 4372, "kerosene": 1394, "lpg": 2000, "diesel": 1500, "heavy-oil": 2500, "coker-naphtha": 500, "coke": 1000}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 5, "sell": {"gasoline": 3560, "kerosene": 1357, "lpg": 3000, "heavy-oil": 1500, "coke": 1500}}}
+{"month": 7, "says": "The sales are going well. I'm now holding cheap diesel while it has tank room, and selling gasoline and kerosene into their price highs."}
+{"month": 7, "tool": "refinery_day", "given": {"day": 6, "sell": {"gasoline": 3562, "kerosene": 1359, "lpg": 2230, "heavy-oil": 3000, "coker-naphtha": 1200, "coke": 1000}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 7, "sell": {"gasoline": 3561, "kerosene": 1358, "lpg": 1414, "diesel": 4000, "heavy-oil": 5000, "coker-naphtha": 1000, "coke": 1500}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 8, "sell": {"gasoline": 3561, "kerosene": 1358, "lpg": 1414, "diesel": 6574, "coker-naphtha": 1740, "heavy-oil": 7000, "coke": 1000}}}
+{"month": 7, "tool": "refinery_day", "given": {"day": 9, "sell": {"gasoline": 3561, "kerosene": 1358, "lpg": 1414, "diesel": 5551, "coke": 3000}}}
+{"month": 7, "says": "The month is over. I don't know how much it earned, because this month is part of a fixed set and results are only given once the whole set is finished.\n\n- **Setting:** I ran 1200/1000/1120 (kerosene/diesel/gas oil) for all 10 days, at the usual hydrotreater temperature, so there was no extra catalyst cost.\n  - Against the starting setting, it gives more kerosene and a little more diesel, with less heavy oil.\n  - Diesel sulfur stayed at 1973 ppm, just under the 2000 limit.\n  - It was the best of the settings I tried, but I didn't search every combination, and I never retested it as prices moved.\n- **Running:** the refinery ran all 24 hours on each of the first nine days, with nothing refused. The last day returned no morning report, so I can't confirm its hours.\n- **Selling:** I judged by eye, selling into prices above the usual level and holding some products when they were low and the tanks had room.\n- **Left in the tanks:** some heavy oil and coker-naphtha, which were slightly below their usual prices on the last morning, plus whatever the last day produced. The rules count this at the last morning's prices."}
+{"month": 8, "nobody sat down": "the account of this agent had used up its seven day limit"}
+{"month": 9, "tool": "refinery_begin", "given": {}}
+{"month": 9, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1100/1000", "1000/1000/1100"]}}
+{"month": 9, "tool": "refinery_try", "given": {"settings": ["1200/1050/1000", "1200/1000/1050", "1200/1100/900", "1200/900/1100"]}}
+{"month": 9, "tool": "refinery_try", "given": {"settings": ["1200/1000/1100", "1200/1050/1050", "1200/1000/1100-2", "1200/950/1150"]}}
+{"month": 9, "tool": "refinery_try", "given": {"settings": ["1200/1000/1150", "1200/1000/1200-1", "1200/1020/1100", "1200/1000/1130"]}}
+{"month": 9, "says": "I found a setting that runs more kerosene and gas oil while staying inside the model (1200/1000/1130). Now I'm running the 10 days, selling when prices are high and keeping an eye on tank room."}
+{"month": 9, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1000/1130", "sell": {"coker-naphtha": 1392}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 1, "sell": {"coke": 3860, "coker-naphtha": 643}}, "refused": "{\"error\": \"The day has not begun, and none of these orders counts. sell coke 3860: the jetty loads at most 3246 tons of it in a day\"}"}
+{"month": 9, "tool": "refinery_day", "given": {"day": 1, "sell": {"coke": 3246, "coker-naphtha": 643}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 2, "sell": {"kerosene": 720, "diesel": 1000, "coker-naphtha": 644, "lpg": 100, "gasoline": 100}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 3, "sell": {"lpg": 1310, "gasoline": 3470, "kerosene": 1340, "diesel": 1900, "heavy-oil": 2940}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 4, "sell": {"lpg": 1410, "gasoline": 4200, "kerosene": 1380, "diesel": 2700, "heavy-oil": 3450, "coker-naphtha": 1286}}}
+{"month": 9, "says": "Good gasoline and diesel prices this morning (day 5 of 10), so I'm selling a large block of both and only the minimum of the rest."}
+{"month": 9, "tool": "refinery_day", "given": {"day": 5, "sell": {"gasoline": 8900, "diesel": 6570, "lpg": 1420, "kerosene": 1340, "heavy-oil": 3500, "coke": 3240, "coker-naphtha": 643}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 6, "sell": {"gasoline": 8900, "diesel": 6570, "lpg": 3557, "kerosene": 1340, "heavy-oil": 9082, "coke": 1500, "coker-naphtha": 644}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 7, "sell": {"gasoline": 6483, "diesel": 5349, "lpg": 3557, "kerosene": 1340, "coker-naphtha": 643}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 8, "sell": {"gasoline": 3412, "diesel": 2577, "heavy-oil": 9082, "coke": 3246, "kerosene": 1350, "coker-naphtha": 616}}}
+{"month": 9, "tool": "refinery_day", "given": {"day": 9, "sell": {"gasoline": 3560, "diesel": 2690, "heavy-oil": 9082, "coke": 2678, "lpg": 3557, "coker-naphtha": 643, "kerosene": 1380}}}
+{"month": 9, "says": "The month is over. I don't know what it earned: it's one of a declared set, and the result is only told once the whole set is finished.\n\n**What I did**\n- **Setting:** from day 0 I ran 1200/1000/1130, with more kerosene and gas oil than usual. Diesel sulfur stayed at 1978 ppm, under the 2000 ppm limit but not by much.\n- **Sales:** in the first days I mostly sold just enough to keep the tanks from filling. I sold in larger blocks when prices were good, especially gasoline and diesel on days 5–7. On the last morning I sold most of the stock.\n- **Crude:** neither ship left the refinery short.\n\n**One mistake:** the refinery ran 23 hours instead of 24 on day 7. I had sold slightly too little kerosene (1,340 t, when a full day makes about 1,358 t), so its tank filled and the refinery stood for an hour. Every other day ran the full 24 hours."}
+{"month": 10, "tool": "refinery_begin", "given": {}}
+{"month": 10, "tool": "refinery_try", "given": {"settings": ["1000/1000/1000", "1200/1000/1000", "1000/1100/1000", "1000/1000/1100"]}}
+{"month": 10, "tool": "refinery_try", "given": {"settings": ["1200/1050/1000", "1200/1100/900", "1200/900/1100", "1200/1200/800"]}}
+{"month": 10, "tool": "refinery_try", "given": {"settings": ["1200/1050/950", "1200/1020/1000", "1200/1100/850", "1200/1000/1000-3"]}}
+{"month": 10, "tool": "refinery_try", "given": {"settings": ["1200/1070/920", "1200/1080/900+3", "1200/1060/940", "1200/1100/880+3"]}}
+{"month": 10, "says": "I'm running the 10-day month now: I picked a high-kerosene setting and will sell when prices are above their usual levels."}
+{"month": 10, "tool": "refinery_day", "given": {"day": 0, "run": "1200/1060/940", "sell": {"diesel": 2600, "coker-naphtha": 700, "heavy-oil": 4500, "lpg": 1400, "coke": 1200}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 1, "sell": {"diesel": 3000, "heavy-oil": 3500, "kerosene": 1500, "coker-naphtha": 600, "lpg": 700}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 2, "sell": {"diesel": 5037, "heavy-oil": 6170, "coke": 2000, "lpg": 1000, "coker-naphtha": 500}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 3, "sell": {"gasoline": 3600, "kerosene": 600, "diesel": 2689, "heavy-oil": 3453, "coke": 3186}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 4, "sell": {"gasoline": 3560, "kerosene": 1320, "diesel": 2689, "heavy-oil": 3000, "coke": 1263}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 5, "sell": {"gasoline": 3560, "kerosene": 1360, "diesel": 2689, "lpg": 1400}}}
+{"month": 10, "says": "Day 6 of 10: the refinery hasn't stood so far, and I'm selling diesel and LPG into today's higher prices."}
+{"month": 10, "tool": "refinery_day", "given": {"day": 6, "sell": {"gasoline": 3560, "kerosene": 1360, "diesel": 2689, "lpg": 3557, "heavy-oil": 7356, "coker-naphtha": 800}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 7, "sell": {"gasoline": 3560, "kerosene": 1360, "diesel": 2689, "lpg": 1800, "heavy-oil": 3452, "coker-naphtha": 700, "coke": 3246}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 8, "sell": {"gasoline": 3565, "kerosene": 1330, "diesel": 2689, "lpg": 2000, "coker-naphtha": 420, "coke": 500}}}
+{"month": 10, "tool": "refinery_day", "given": {"day": 9, "sell": {"gasoline": 3560, "kerosene": 1355, "diesel": 2689, "heavy-oil": 6905, "coker-naphtha": 640, "coke": 2570}}}
+{"month": 10, "says": "The month is over, and I don't know what I earned. It's one of a fixed set, so the figure is only told once the whole set has been played.\n\n**What I did**\n- **Setting:** I ran at 1200/1060/940 for all 10 days, with more kerosene and slightly more diesel than usual. At day-0 prices, the extra kerosene alone added about $3,200 an hour, and the diesel shift about $700 more. Diesel sulfur stayed at 1977 ppm, just under the 2000 limit.\n- **Running time:** each of the nine mornings I saw reported a full 24 hours run, with nothing refused. The last day's hours weren't reported.\n- **Sales:** I sold diesel, heavy oil and the other products mostly when prices were at or above usual.\n\n**Where it could have gone better**\n- **Gasoline:** its price fell from 686 to as low as 615 (usual is 700). From day 3 the tank was nearly full, so I had to sell about 3,560 tons most days at those low prices to keep the refinery running. Selling more in the first two days, at 686–690, would have earned more.\n- **Kerosene:** the higher kerosene setting also filled that tank, which forced some sales below the usual 740."}

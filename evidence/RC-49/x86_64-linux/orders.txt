@@ -1,0 +1,84 @@
+sell lpg 2845
+sell gasoline 7129
+sell kerosene 2262
+sell diesel 5259
+sell coker-naphtha 1392
+sell heavy-oil 7265
+sell coke 2597
+done
+run 1150/960/1000
+sell lpg 1423
+sell gasoline 3565
+sell kerosene 1132
+sell diesel 2629
+sell coker-naphtha 696
+sell heavy-oil 3633
+sell coke 1298
+done
+run 1100/1000/1000
+sell lpg 1420
+sell gasoline 3563
+sell kerosene 1301
+sell diesel 2568
+sell coker-naphtha 675
+sell heavy-oil 3562
+sell coke 1288
+done
+sell lpg 1419
+sell gasoline 3564
+sell kerosene 1244
+sell diesel 2629
+sell coker-naphtha 675
+sell heavy-oil 3560
+sell coke 1288
+done
+sell lpg 1420
+sell gasoline 3563
+sell kerosene 1245
+sell diesel 2629
+sell coker-naphtha 675
+sell heavy-oil 3559
+sell coke 1287
+done
+sell lpg 1419
+sell gasoline 3563
+sell kerosene 1244
+sell diesel 2628
+sell coker-naphtha 674
+sell heavy-oil 3560
+sell coke 1287
+done
+sell lpg 1420
+sell gasoline 3563
+sell kerosene 1245
+sell diesel 2629
+sell coker-naphtha 675
+sell heavy-oil 3559
+sell coke 1288
+done
+sell lpg 1419
+sell gasoline 3564
+sell kerosene 1244
+sell diesel 2629
+sell coker-naphtha 675
+sell heavy-oil 3560
+sell coke 1287
+done
+run 1150/960/1000
+sell lpg 1420
+sell gasoline 3563
+sell kerosene 1245
+sell diesel 2628
+sell coker-naphtha 675
+sell heavy-oil 3559
+sell coke 1287
+done
+run 1100/1000/1000
+sell lpg 1420
+sell gasoline 3563
+sell kerosene 1301
+sell diesel 2568
+sell coker-naphtha 675
+sell heavy-oil 3562
+sell coke 1288
+done

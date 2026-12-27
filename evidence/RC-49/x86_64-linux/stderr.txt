@@ -1,0 +1,37 @@
+You run a made-up refinery for a month. Earn as much as you can: your sales less the crude that comes by ship, both at their day's
+prices, and what the tanks hold at the end beyond what they held at first, at the last morning's prices, less the catalyst that you wear out by
+heat. So a load brings the same on the last morning, sold or kept, as long as its tank has room for the day.
+
+The program writes lines of JSON. The first one has the days of the month and, in tons, the usual hour, the room of the tanks and the jetty's limits. It can take
+half a minute. Then each morning brings a line with the day (the first is 0), the tanks, the prices in dollars a ton, the hours that the
+refinery ran since yesterday, how it is set, the sulfur that the lab found in yesterday's diesel, and what of yesterday was refused after all, which
+is nothing as a rule. Answer with any of these lines. Each gets one line back, except done.
+
+  try 1100/1000/1000   what an hour under this setting makes and the power left over, or why the refinery refuses it. Nothing changes
+  run 1100/1000/1000   the same answer, and if the refinery can, it runs so until you give another setting. It begins at 1000/1000/1000
+  sell diesel 2400     whole tons to sell this morning. Lines for the same product add up, and the answer has the sum so far
+  done                 let the day begin
+
+A setting is the kerosene, the diesel and the gas oil that the crude tower gives, in thousandths of the usual flows, from 800 to 1200. An
+hour takes the same crude under every setting. A new one takes up to half a minute to work out. The refinery refuses a setting when one of
+its units would leave what its model covers. As a rule that is the hydrotreater's oil over catalyst: less diesel or gas oil lowers it, much more of
+either takes it too high, and more kerosene lowers it a little. Nobody buys the power left over.
+
+A setting may end with the heat of the hydrotreater: 1100/1000/1000+3 sends the oil in 3 kelvins hotter than usual, and 1100/1000/1000-3 as many
+colder, up to 11 either way. Heat takes out more sulfur. Diesel with more than 2000 ppm of it runs into the heavy-oil tank and is sold as heavy
+oil. Heat also wears the catalyst out: 3 kelvins cost 56 dollars an hour more than the usual inlet, 6 cost 163, 9 cost 362 and 11 cost 584.
+
+When a product's tank is full or the crude is gone, the refinery stands. A sale takes all that the tank holds if you ask for more than that. The
+jetty takes 60 usual hours of each product in a day at most, and a line that would go beyond is refused at once and does not count. A ship with 120 hours of crude is due every 5 days from day 3 on and comes up to 48 hours late.
+It is paid when it lands, and only what the tank has room for is landed and paid. No line announces one: the crude tank is fuller.
+Prices walk around the usual ones, in dollars a ton: crude 480, lpg 450, gasoline 700, kerosene 740, diesel 710, coker-naphtha 520, heavy-oil 430, coke 90.
+
+MONTH is a number that picks the prices and the ships. The same number brings the same month. At the end one line says what you earned,
+and 6 more what others earned in the same month: four simple managers, a planner, and the same planner when it cheats and knows every
+price and ship ahead. In these lines wear_usd is that catalyst, and most_usd is what nobody could have passed, not even with every price known ahead, under the settings that
+the planner chooses from and those that this line's player ran. earned_usd is sales_usd less crude_usd plus stocks_usd less wear_usd, and changes counts new settings
+after its first hour.
+Two parts of earned_usd come from products that stood in the tanks overnight: held_usd is what the maker of the prices expected that to bring, and
+luck_usd is the rest, which nobody could know. missing_nmol and missing_j are the atoms and the joules that the books cannot account for;
+unplanned counts the mornings on which a planner had no plan; and world is a fingerprint of all that the refinery did. The last line only says that all of it is synthetic.
+

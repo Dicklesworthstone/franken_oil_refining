@@ -1,0 +1,11 @@
+month 1: 10 mornings ordered, 2862841 dollars, world 44b84f2c3d038a4f, the same as in the set
+month 2: 10 mornings ordered, 3685302 dollars, world 4abbdeb519dd4642, the same as in the set
+month 3: 10 mornings ordered, 10859281 dollars, world 7d821bb2652e3499, the same as in the set
+month 4: 10 mornings ordered, 7739720 dollars, world 2b2bf54c350df86c, the same as in the set
+month 5: 10 mornings ordered, 11876105 dollars, world 690d99a1a1e82c59, the same as in the set
+month 6: 10 mornings ordered, 8391950 dollars, world 7bc797ebabd32144, the same as in the set
+month 7: 10 mornings ordered, 7991603 dollars, world 4915ac08fc534b1b, the same as in the set
+month 8: 0 mornings ordered, 2119193 dollars, world 61b2aa0de0ddf538, the same as in the set
+month 9: 10 mornings ordered, 9241803 dollars, world f4518b7f1c62d446, the same as in the set
+month 10: 10 mornings ordered, 3710703 dollars, world 80e89cc92f3ed076, the same as in the set
+10 months, 0 differ

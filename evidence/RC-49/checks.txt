@@ -1,0 +1,16 @@
+# command: python3 -B scripts/e2e/rc_49_mcp.py OUT 10 PROGRAM
+# revision: 64434a50068a060cfa9b378d02754114b0cfd3b0, a draft of the landed ea4d64ec: in forl-world, forl-opt, forl-plan and these scripts only forl-world's CONTRACT.md differs; host: x86_64-unknown-linux-gnu
+10 days, 84 orders, 15 refused: 8215709 dollars, world 409557657faf0e77
+the others: {"idle": 473070, "usual": 7914547, "follows the prices": 8372185, "waits for a price": 8563179, "plans ahead": 8623956, "cheats and knows all": 9417513}
+8 checks, problems: none
+
+# revision: be4977e2812f657f48984385efd6cf196d590847, a draft of the landed ea4d64ec: in forl-world, forl-opt, forl-plan and these scripts only one line of forl-world's CONTRACT.md differs; host: aarch64-apple-darwin
+# behind the month: python3 -B scripts/play/test_refinery_mcp.py
+10 days, 84 orders, 15 refused: 8215709 dollars, world 409557657faf0e77
+the others: {"idle": 473070, "usual": 7914547, "follows the prices": 8372185, "waits for a price": 8563179, "plans ahead": 8623956, "cheats and knows all": 9417513}
+8 checks, problems: none
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 0.970s
+
+OK

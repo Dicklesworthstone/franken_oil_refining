@@ -1,0 +1,29 @@
+mcp 2.3.0, mode 2026-07-28: speaks 2026-07-28, server None
+  instructions: 
+  tools: ['refinery_begin', 'refinery_day', 'refinery_try']
+  try: False [False, True]
+  wrong: True {"error": "The day has not begun, and none of these orders counts. No product is called petrol. There are lpg,
+  day: False 1 {'diesel': 100}
+  over: True 475b71127c5842ee
+  unknown tool: Unknown tool: drop_tables
+exit 0
+
+mcp 2.3.0, mode legacy: speaks 2025-11-25, server name='forl-refinery-month' title=None version='0.1.0' description=None website_url=None icons=None
+  instructions: You run a made-up oil refinery for a month and try to earn m
+  tools: ['refinery_begin', 'refinery_day', 'refinery_try']
+  try: False [False, True]
+  wrong: True {"error": "The day has not begun, and none of these orders counts. No product is called petrol. There are lpg,
+  day: False 1 {'diesel': 100}
+  over: True 475b71127c5842ee
+  unknown tool: Unknown tool: drop_tables
+exit 0
+
+mcp 2.3.0, mode auto: speaks 2026-07-28, server name='forl-refinery-month' title=None version='0.1.0' description=None website_url=None icons=None
+  instructions: You run a made-up oil refinery for a month and try to earn m
+  tools: ['refinery_begin', 'refinery_day', 'refinery_try']
+  try: False [False, True]
+  wrong: True {"error": "The day has not begun, and none of these orders counts. No product is called petrol. There are lpg,
+  day: False 1 {'diesel': 100}
+  over: True 475b71127c5842ee
+  unknown tool: Unknown tool: drop_tables
+exit 0

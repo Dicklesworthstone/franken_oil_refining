@@ -1,0 +1,18 @@
+# command: python3 -B scripts/play/test_refinery_mcp.py -v
+# revision: 6e60649cd24f8389d20fc02ddbc81753ab98b44d; host: x86_64-unknown-linux-gnu; Python 3.13.7
+test_a_day_with_a_wrong_order_does_not_begin_and_leaves_nothing_behind (__main__.Plays.test_a_day_with_a_wrong_order_does_not_begin_and_leaves_nothing_behind) ... ok
+test_a_game_that_dies_is_told_and_the_server_lives (__main__.Plays.test_a_game_that_dies_is_told_and_the_server_lives) ... ok
+test_a_month_that_breaks_is_lost_and_never_passes_for_a_finished_one (__main__.Plays.test_a_month_that_breaks_is_lost_and_never_passes_for_a_finished_one) ... ok
+test_a_month_through_the_tools_is_the_month_over_pipes (__main__.Plays.test_a_month_through_the_tools_is_the_month_over_pipes) ... ok
+test_a_sealed_month_passes_the_order_on_and_tells_the_secret_at_the_end (__main__.Plays.test_a_sealed_month_passes_the_order_on_and_tells_the_secret_at_the_end) ... ok
+test_an_older_client_begins_with_initialize (__main__.Plays.test_an_older_client_begins_with_initialize) ... ok
+test_half_a_letter_and_a_client_that_leaves_do_no_harm (__main__.Plays.test_half_a_letter_and_a_client_that_leaves_do_no_harm) ... ok
+test_months_do_not_mix_and_the_fifth_closes_the_one_that_waited_longest (__main__.Plays.test_months_do_not_mix_and_the_fifth_closes_the_one_that_waited_longest) ... ok
+test_noise_gets_an_error_and_a_notification_nothing (__main__.Plays.test_noise_gets_an_error_and_a_notification_nothing) ... ok
+test_the_newest_revision_needs_no_handshake (__main__.Plays.test_the_newest_revision_needs_no_handshake) ... ok
+test_the_server_reads_every_word_of_its_own_schemas (__main__.Plays.test_the_server_reads_every_word_of_its_own_schemas) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.835s
+
+OK

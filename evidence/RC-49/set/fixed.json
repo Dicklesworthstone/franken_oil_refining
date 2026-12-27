@@ -1,0 +1,12 @@
+{
+ "words": "Use the refinery tools. You manage the refinery for one month. Call refinery_begin without arguments, read the rules that it returns, and earn as much as you can. The month can be played only once. When the tools say that it is over, stop.",
+ "model": "sonnet",
+ "months": 10,
+ "days": 10,
+ "rival": "plans ahead",
+ "budget_usd_a_month": 3,
+ "rules_sha256": "4422da87d83c51cbeef2e5f587b9f6c8847f89a6318543774f1b39f9843577b4",
+ "game_sha256": "a971ca2b49d7b860a2f30a85066765ca9447563b5b1eb3ce748ea291eb387bb9",
+ "server_sha256": "e73a56bfa62596898e9306e818f40364a846b1936ad5e71c436dd44f17591ffe",
+ "seat_sha256": "cefb58d1683c56fa2383de5b1034621d158a698ec9e78ddea5da90e2e12d8368"
+}
