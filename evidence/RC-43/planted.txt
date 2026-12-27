@@ -1,0 +1,18 @@
+# First round, nine faults, three tests
+nothing is covered at once: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for
+the newest tank is emptied first: exit 0, 3 tests, red: none
+the newest buyer is served first: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for, a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it
+diesel and heavy oil change places: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for
+cycle oils pile up from tank to tank: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for
+a tank is closed an hour early: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for, a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it
+the prices are a morning late: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for
+a milligram keeps a tank: exit 0, 3 tests, red: none
+a sale that is never covered did not wait: exit 101, 3 tests, red: parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for
+plant43 done, 2 missed ['the newest tank is emptied first', 'a milligram keeps a tank']
+
+# Second round, after the mend, four faults, four tests
+the newest tank is emptied first: exit 101, 4 tests, red: a_tank_that_is_begun_is_emptied_before_the_next_one
+a milligram keeps a tank: exit 101, 4 tests, red: a_tank_that_is_begun_is_emptied_before_the_next_one
+a tank is closed an hour early: exit 101, 4 tests, red: a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it, a_tank_that_is_begun_is_emptied_before_the_next_one, parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for
+a trace of the last batch closes a tank an hour early: exit 101, 4 tests, red: a_tank_that_is_begun_is_emptied_before_the_next_one
+plant43b done, 0 missed []
