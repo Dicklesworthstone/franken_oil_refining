@@ -8,15 +8,18 @@
 `DAY` is what `crates/forl-flowsheet/examples/crude_state.rs` prints. From it come the three gases that the refinery has left (`GASPLANT.0`, `STABILIZER.2`,
 `PSA.1`), the heats of the six older fires and of the naphtha hydrotreater's two, the streams at the hydrotreater, the coker, the cracker and the hydrogen plant's furnace, and what the reboilers
 take. Everything behind that is worked out here: the amine wash, the mixed gas, the eleven fires and the boilers, the hydrotreater's exchanger, the heats of
-the three new fires, the steam, its three mains and the turbine between them (RC-33.73). The turbine's last part and its condenser stand in
-`condensing_reference.py`.
+the three new fires, the steam, its three mains and the turbine between them (RC-33.73). Since RC-33.89 also: what the crude heater and the hydrogen plant's
+furnace give to coils, what steam adds where hot products cannot warm a feed enough, and the deaerator. The turbine's last part and its condenser stand in
+`condensing_reference.py`, the exchangers for the feeds in `site_balance_reference.py`.
 
 What differs from FORL's way:
 - The equilibrium of the amine is a quadratic equation, where FORL bisects. All equations of a column go to a root finder together, where FORL sweeps.
 - What the regenerator and its coolers take together follows from the gases alone.
 - Sulfur dioxide has a heat of its own in the chimneys. FORL's fire takes that of carbon dioxide.
 - Superheated steam is IAPWS R7-97(2012), region 2, and boiling water IAPWS SR1-86(1992), both typed in from their prints. What is done otherwise with the
-  mains and the turbine stands in `steam_turbine_reference.py`.
+  mains and the turbine stands in `steam_turbine_reference.py`. The liquid that pumps lift is IF97, region 1, from `pumps_reference.py`.
+- Fires and mains hang on each other by the steam that the crude heater superheats. A root finder asks for that heat, where FORL goes round until it stands.
+  So it does for the deaerator's steam.
 
 What is the same: the tables. Hydrogen, methane, ethane, ethylene, propane and the gases of a chimney have GRI-Mech 3.0's records in both, all others NASA's.
 So are two conventions of the ledger, because streams come with their enthalpies: below 300 K a gas keeps the heat capacity of the first kelvin, and an
@@ -39,7 +42,7 @@ import crude_tower_reference as tower
 import reformer_reference as reformer
 import steam_turbine_reference as turbine
 from cracker_catalyst_reference import steam_kj_kg
-from cracker_chimney_reference import GRI as SMOKE
+from cracker_chimney_reference import GRI as SMOKE, enthalpy as smoke_mol
 from crude_refinery_reference import GRI, WATER as DENSE, oil_heat
 from heaters_reference import plain
 from gaps import sized  # noqa: E402
@@ -54,6 +57,7 @@ AIR_O2, AIR_K, WALLS = 0.209476, 293.15, 0.02
 COLD = 311.0  # K, at which the refinery's units pass their streams on
 LEAN_K, TRAINS, BOUND = 316.0, 5.02, 0.0272
 APPROACH, INLET_K, COOLS_K, WARMER = 80.0, 307.5 + ZERO, 100 / 1.8, 15.0
+FIRED, MAKE_UP_K, NEAREST = 301.0, 288.15, 15.0  # K: gas before the furnace, water from outside, and the least between two streams that exchange heat
 MORE = 440e3  # J/kg that the cracked oils hold beyond the law for their elements
 FIRES = (
     ("TOWERFIRE", "TOWER/heater"), ("VACUUMFIRE", "VACUUM/heater"), ("REFORMERFIRE1", "REFORMER/heater.1"), ("REFORMERFIRE2", "REFORMER/heater.2"),
@@ -61,7 +65,7 @@ FIRES = (
     ("CRACKERFIRE", "CRACKER/heater"), ("BOILERS", "BOILERS/tubes"), ("NAPHTHAFIRE", "NAPHTHATREATER/heater"), ("STRIPPERFIRE", "NAPHTHATREATER/reboiler"),
 )
 BOILERS = 9  # in this list. They get what all others leave
-FULL = (52.115226, 40.839945, 20.625008)  # kg/s, the size of the turbine's parts: what comes to each in the usual hour
+FULL = (52.115226, 40.839945, 20.625008)  # kg/s, the size of the turbine's parts: what came to each in the usual hour until RC-33.89
 
 
 def table(name):
@@ -381,51 +385,148 @@ def cracker(day):
     return sum(joules * (law(wanted, 0.9) / law(t, 0.9) - 1) for joules, t in warm)
 
 
-def steam(day, heat, boilers, reboiler):
-    pascal, hot = said("cracker/trecate", "steam_pressure") * 1e5 + ATMOSPHERE, said("cracker/trecate", "steam_temperature") + ZERO
-    fed_k = said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO
-    high = turbine.at(pascal, hot)
-    level = high.heat
-    liquid = lambda t: float(amine.water(t)[1])
-    boils = brentq(lambda t: float(amine.water(t)[0]) - pascal, 400, 600, xtol=1e-10)
-    out = said("cogeneration/trecate-frost", "blowdown") / said("cogeneration/trecate-frost", "feed_water")
-    takes = level - liquid(fed_k) + out / (1 - out) * (liquid(boils) - liquid(fed_k))
-
-    flue = day.some("CRACKER.3", "amount.")
-    given = heat.gas(flue, day("CRACKER.3", "temperature")) - heat.gas(flue, said("cracker/trecate", "boiler_outlet_temperature") + ZERO)
+def furnace(day, heat, pascal, main):
+    """J that the hydrogen plant's furnace leaves for its boiler, and the rows of the coil before that. The coil warms the furnace's own feed: steam from the
+    high main, and natural gas."""
     burned = {}
     for name in ("feed.furnace-gas", "PURIFIER.1", "PURGE.1"):
         for gas, mol in day.some(name, "amount.").items():
             burned[gas] = burned.get(gas, 0.0) + mol
-    left = -day("FURNACE/steam-and-walls", "heat") - WALLS * gross(heat, burned, {}, {})[0]
-    found = {("STEAM/from.cracker", "steam"): given / takes, ("STEAM/from.furnace", "steam"): left / takes, ("STEAM/from.boilers", "steam"): boilers / takes}
-    made = sum(found.values())
+    brings = -day("FURNACE/steam-and-walls", "heat") - WALLS * gross(heat, burned, {}, {})[0]
+    feed, hot = day.some("feed.natural-gas-and-steam", "amount."), day("feed.natural-gas-and-steam", "temperature")
+    kg = feed.pop("H2O") * STEAM / 1000
+    takes = kg * (1000 * steam_kj_kg(pascal, hot) - main.heat) + heat.gas(feed, hot) - heat.gas(feed, FIRED)
+    # What leaves the tubes is hotter than 1000 K, where the records have a second part. Traces that did not burn hold no heat worth a name.
+    flue = {gas: mol for gas, mol in day.some("FURNACE.0", "amount.").items() if mol > 1e-3}
+    chimney = day("FURNACE.0", "temperature")
+    above = lambda t: math.fsum(mol * (smoke_mol(gas, t) - smoke_mol(gas, chimney)) for gas, mol in flue.items())
+    before, behind = (brentq(lambda t: above(t) - joules, chimney, 2000, xtol=1e-9) for joules in (brings, brings - takes))
+    assert before >= hot + NEAREST and behind >= main.kelvin + NEAREST, (before, behind)
+    coil = {"heat_passed": takes, "flue_gas_before": before, "flue_gas_behind": behind, "temperature_before": main.kelvin, "temperature_warmed": hot}
+    return brings - takes, {("FURNACE/feed-coil", q): v for q, v in coil.items()}
+
+
+def crude_heater(day, above, joules, cold, hot):
+    """The rows of the coil for steam in the crude heater, and of the crude's last tubes behind it. `above`: J that its flue gas holds above its air."""
+    before = hot + NEAREST
+    left = above(before) - joules
+    behind = brentq(lambda t: above(t) - left, 300, before, xtol=1e-9)
+    # An oil's heat grows alike at every gravity.
+    comes, holds = day("PREHEAT/crude.11", "temperature"), day("PREHEAT/crude.11", "heat_content")
+    warms = left - above(comes + NEAREST)
+    leaves = brentq(lambda t: holds * (law(t, 0.9) / law(comes, 0.9) - 1) - warms, comes, 700, xtol=1e-9)
+    assert behind >= cold + NEAREST and behind >= leaves + NEAREST and warms > 0, (behind, leaves)
+    coil = {"heat_passed": joules, "flue_gas_before": before, "flue_gas_behind": behind, "temperature_before": cold, "temperature_warmed": hot}
+    tubes = {"heat_passed": warms, "flue_gas_before": behind, "flue_gas_behind": comes + NEAREST, "temperature_before": comes, "temperature_warmed": leaves}
+    return {("TOWER/steam-coil", q): v for q, v in coil.items()} | {("TOWER/last-tubes", q): v for q, v in tubes.items()}
+
+
+def liquid_j_kg(kelvin):
+    """Boiling water by IAPWS SR1-86."""
+    return float(amine.water(kelvin)[1])
+
+
+def tank_k(feed, pascal, fed_k):
+    """How hot the deaerator boils, K, when `feed` kg/s leave it for boilers at `pascal` that want them at `fed_k`: the pump warms the water by the rest."""
+    import pumps_reference as pumps  # that script reads a day with this one
+
+    behind = lambda t: pumps.lifted(feed, pumps.water_kg_m3(t), pumps.pressure(t), pascal)["shaft_power"] / feed
+    return brentq(lambda t: liquid_j_kg(t) + behind(t) - liquid_j_kg(fed_k), fed_k - 10, fed_k + 1, xtol=1e-10)
+
+
+def draws(feed, boils, left, make_up, returned_w, main_heat, shell):
+    """The steam that the deaerator takes, kg/s. `left`: what the turbine's last part would get without it, `shell`: the Pa behind that part."""
+    import pumps_reference as pumps
+
+    cool = turbine.boils(shell)
+    cold, dense, tank = pumps.water_j_kg(cool), pumps.water_kg_m3(cool), pumps.pressure(boils)
+    lifts = lambda kg: pumps.lifted(kg, dense, shell, tank)["shaft_power"]
+    comes = lambda kg: returned_w + make_up * liquid_j_kg(MAKE_UP_K) + (left - kg) * cold + lifts(left - kg) + kg * main_heat
+    # Without the work of the condensate's pump it would take a little more steam.
+    most = (feed * liquid_j_kg(boils) - returned_w - make_up * liquid_j_kg(MAKE_UP_K) - left * cold) / (main_heat - cold)
+    assert 0 < most < left, (most, left)
+    return brentq(lambda kg: comes(kg) / (feed * liquid_j_kg(boils)) - 1, 0.9 * most, most, xtol=1e-12)
+
+
+def deaerator(day, made, used, out, back, main, pascal, fed_k):
+    """The rows of the deaerator. Flows in kg/s, `back` the pairs of a reboiler's condensate and the K at which it condensed, `main` the low one."""
+    feed = made / (1 - out)
+    boils = tank_k(feed, pascal, fed_k)
+    returned = math.fsum(kg for kg, _ in back)
+    returned_w = math.fsum(kg * liquid_j_kg(t) for kg, t in back)
+    make_up, left = used + out * feed, made - used - returned
+    # The turbine's last part and its condenser hang on the steam that is left for them: condensing_reference.py finds their pressure.
+    takes = draws(feed, boils, left, make_up, returned_w, main.heat, day("TURBINE/condenser", "pressure"))
+    rows = {
+        "temperature": boils, "steam": takes * 3600, "mass_flow": feed, "condensate_of_the_reboilers": returned, "condensate_of_the_reboilers_heat": returned_w * 3600,
+        "condensate_of_the_turbine": left - takes, "make_up": make_up, "let_out_by_the_boilers": out * feed, "make_up_temperature": MAKE_UP_K,
+    }
+    return {("DEAERATOR", q): v for q, v in rows.items()} | {("STEAM", "left_over"): (left - takes) * 3600}
+
+
+# What hot products warm: the heat that it takes, how warm it gets, and who gives.
+WARMED = {
+    "STABILIZER-feed": (("STABILIZER/feed", "heat"), ("STABILIZER/feed", "temperature"), ("heavy-reformate", "diesel")),
+    "DEHEXANIZER-feed": (("DEHEXANIZER/feed", "heat"), ("DEHEXANIZER/feed", "temperature"), ("diesel",)),
+    "PSA-gas": (("PSA", "heat"), None, ("kerosene",)),
+}
+
+
+def steam(day, heat, boilers, reboiler):
+    """`boilers`: J that the boilers get when the crude heater gives so many to steam. Returns the rows, that heat, and between which K the steam takes it."""
+    pascal, hot = said("cracker/trecate", "steam_pressure") * 1e5 + ATMOSPHERE, said("cracker/trecate", "steam_temperature") + ZERO
+    fed_k = said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO
+    high = turbine.at(pascal, hot)
+    liquid = lambda t: float(amine.water(t)[1])
+    boils = brentq(lambda t: float(amine.water(t)[0]) - pascal, 400, 600, xtol=1e-10)
+    out = said("cogeneration/trecate-frost", "blowdown") / said("cogeneration/trecate-frost", "feed_water")
+    takes = high.heat - liquid(fed_k) + out / (1 - out) * (liquid(boils) - liquid(fed_k))
+
+    flue = day.some("CRACKER.3", "amount.")
+    given = heat.gas(flue, day("CRACKER.3", "temperature")) - heat.gas(flue, said("cracker/trecate", "boiler_outlet_temperature") + ZERO)
+    left, always = furnace(day, heat, pascal, high)
     blown = {"TOWER": "feed.tower-steam", "VACUUM": "feed.vacuum-steam", "CRACKER": "feed.cracker-steam", "SMR": "feed.natural-gas-and-steam"}
     fed = {unit: day(name, "amount.H2O") * STEAM / 1000 for unit, name in blown.items()}
     places = {name: f"{name}/reboiler" for name in ("DEHEXANIZER", "STABILIZER", "SPLITTER")}
     places |= {"GASPLANT-desorber": "GASPLANT/desorber.20", "GASPLANT-stabilizer": "GASPLANT/stabilizer.20", "REGENERATOR": "REGENERATOR/reboiler"}
-    takers = {name: (day(place, "heat"), day(place, "temperature")) for name, place in places.items()} | {"GASREGENERATOR": reboiler}
+    takers = {f"{name}-reboiler": (day(place, "heat"), day(place, "temperature")) for name, place in places.items()} | {"GASREGENERATOR-reboiler": reboiler}
+    for name, (wants, warm, givers) in WARMED.items():
+        wanted = day(*wants)
+        rest = wanted - math.fsum(day(f"WARMTH/{giver}-to-{name}", "heat_passed") for giver in givers)
+        assert rest > -1e-9 * wanted, (name, rest)
+        takers[name] = (rest if rest > 1e-9 * wanted else 0.0, day(*warm) if warm else COLD)
     # The hydrogen plant takes the high main and what strips the low one. A reboiler takes the lowest that is warm enough.
     behind = [said("steam/taranto", f"{name}_pressure") * 1e5 for name in ("middle", "low")] + [said("turbine/taranto-tap", "condenser_pressure") * 100]
     asked = (fed["SMR"] / 3600, 0.0, (fed["TOWER"] + fed["VACUUM"] + fed["CRACKER"]) / 3600)
-    levels, taken, parts = turbine.mains(high, behind, made / 3600, asked, [(joules / 3600, t) for joules, t in takers.values()], WARMER, FULL)
-    used = dict(fed)
-    for (name, (joules, t)), (main, flow) in zip(takers.items(), taken):
-        used[f"{name}-reboiler"] = flow * 3600
-        found |= {(f"STEAM/to.{name}-reboiler", q): v for q, v in (("heat", joules), ("reboiler_temperature", t), ("main_pressure", levels[main].pascal))}
-    for unit, main in (("TOWER", 2), ("VACUUM", 2), ("CRACKER", 2), ("SMR", 0)):
-        hotter = 1000 * steam_kj_kg(levels[main].pascal, day(blown[unit], "temperature")) - levels[main].heat
-        found |= {(f"STEAM/to.{unit}", "main_pressure"): levels[main].pascal, (f"STEAM/to.{unit}", "superheat"): fed[unit] * hotter}
-    found |= {(f"STEAM/to.{name}", "steam"): kg for name, kg in used.items()}
-    found |= {("STEAM", "pressure"): pascal, ("STEAM", "temperature"): hot, ("STEAM", "feed_water_temperature"): fed_k, ("STEAM", "left_over"): made - sum(used.values())}
-    found["STEAM", "specific_enthalpy"] = level
+    main_of = {"TOWER": 2, "VACUUM": 2, "CRACKER": 2, "SMR": 0}
+    unit_k = {unit: day(name, "temperature") for unit, name in blown.items()}
+
+    def hour(hotter):
+        """All rows when the crude heater gives so many joules to the low main's steam, and how many that steam then takes."""
+        found = {("STEAM/from.cracker", "steam"): given / takes, ("STEAM/from.furnace", "steam"): left / takes, ("STEAM/from.boilers", "steam"): boilers(hotter) / takes}
+        made = sum(found.values())
+        levels, taken, parts = turbine.mains(high, behind, made / 3600, asked, [(joules / 3600, t) for joules, t in takers.values()], WARMER, FULL)
+        for (name, (joules, t)), (main, flow) in zip(takers.items(), taken):
+            numbers = {"steam": flow * 3600, "heat": joules, "reboiler_temperature": t, "main_pressure": levels[main].pascal}
+            found |= {(f"STEAM/to.{name}", q): v for q, v in numbers.items()}
+        for unit, main in main_of.items():
+            superheat = fed[unit] * (1000 * steam_kj_kg(levels[main].pascal, unit_k[unit]) - levels[main].heat)
+            found |= {(f"STEAM/to.{unit}", q): v for q, v in (("steam", fed[unit]), ("main_pressure", levels[main].pascal), ("superheat", superheat))}
+        return found, sum(found[f"STEAM/to.{unit}", "superheat"] for unit, main in main_of.items() if main == 2), made, levels, taken, parts
+
+    first = hour(0.0)[1]
+    hotter = brentq(lambda joules: hour(joules)[1] / joules - 1, first / 2, 2 * first, xtol=1e-4)
+    found, _, made, levels, taken, parts = hour(hotter)
+    back = [(flow, t + WARMER) for (_, flow), (_, t) in zip(taken, takers.values())]
+    found |= always | deaerator(day, made / 3600, sum(fed.values()) / 3600, out, back, levels[2], pascal, fed_k)
+    found |= {("STEAM", "pressure"): pascal, ("STEAM", "temperature"): hot, ("STEAM", "feed_water_temperature"): fed_k, ("STEAM", "specific_enthalpy"): high.heat}
     # The last part and its condenser are the business of condensing_reference.py.
     for i, (place, part) in enumerate(zip(("STEAM/middle", "STEAM/low"), parts), 1):
         state = part.behind
         found |= {(place, q): v for q, v in (("pressure", state.pascal), ("temperature", state.kelvin), ("dryness", state.dry), ("specific_enthalpy", state.heat))}
         steam_kg = {"steam": part.through * 3600, "steam_around": part.around * 3600, "greatest_steam": part.full}
         found |= {(f"TURBINE/part.{i}", q): v for q, v in (steam_kg | {"power": part.watt, "ideal_power": part.ideal}).items()}
-    return found
+    return found, hotter, (levels[2].kelvin, max(unit_k[unit] for unit, main in main_of.items() if main == 2))
 
 
 def work_out(day, atoms, oils, wash, records=RECORDS):
@@ -490,15 +591,21 @@ def work_out(day, atoms, oils, wash, records=RECORDS):
     found |= {("HYDROTREATER/exchanger", q): v for q, v in passed.items()}
     wanted = [day(place, "heat") for _, place in FIRES[:6]] + [treated, coker(day, heat), cracker(day), None]
     wanted += [day(place, "heat") for _, place in FIRES[BOILERS + 1 :]]
+    each = [fire(heat, held_atoms, whole, oxygen, stack_k) for oxygen, stack_k in STACKS]
+    reaches = [1 - loss - WALLS for _, _, loss in each]
+    heaters = [i for i in range(len(FIRES)) if i != BOILERS]
+    boilers = lambda hotter: (whole - math.fsum((wanted[i] + (hotter if i == 0 else 0.0)) / reaches[i] for i in heaters)) * reaches[BOILERS]
+    of_steam, hotter, warmed_k = steam(day, heat, boilers, (boiled, hot[0]))
+    found |= of_steam
+    wanted[0] += hotter  # the crude's heater warms steam as well
     asked = 0.0
-    fires = list(enumerate(zip(FIRES, STACKS, strict=True)))
-    for i, ((unit, place), (oxygen, stack_k)) in fires[:BOILERS] + fires[BOILERS + 1 :] + fires[BOILERS : BOILERS + 1]:
-        smoke, air, loss = fire(heat, held_atoms, whole, oxygen, stack_k)
-        burns = whole - asked if i == BOILERS else wanted[i] / (1 - loss - WALLS)
+    for i in [*heaters, BOILERS]:
+        (unit, place), (_, stack_k), (smoke, air, loss) = FIRES[i], STACKS[i], each[i]
+        burns = whole - asked if i == BOILERS else wanted[i] / reaches[i]
         asked += burns
         given, part = burns * (1 - loss - WALLS), burns / whole
         found |= {(place, q): v for q, v in {
-            "heat": given, "gross_heat": burns, "stack_loss": burns * loss, "wall_loss": burns * WALLS, "stack_temperature": stack_k, "fuel_share": part,
+            "heat": given - (hotter if i == 0 else 0.0), "gross_heat": burns, "stack_loss": burns * loss, "wall_loss": burns * WALLS, "stack_temperature": stack_k, "fuel_share": part,
             "fuel": part * kg, "fuel_warmth": part * warmth, "air": burns * sum(air.values()),
         }.items()}
         smoke, air = ({k: burns * v for k, v in of.items()} for of in (smoke, air))
@@ -508,7 +615,9 @@ def work_out(day, atoms, oils, wash, records=RECORDS):
         stream(f"feed.{unit}-air", air, heat.gas(air, AIR_K), AIR_K)
         stream(f"BURNERS.{i}", {k: part * v for k, v in mixed.items()}, part * joules, mixed_k, part * sum(vapor.values()))
     assert asked <= whole * (1 + 1e-12) and wanted[8] > 0
-    return found | steam(day, heat, found["BOILERS/tubes", "heat"], (boiled, hot[0]))
+    burns = found["TOWER/heater", "gross_heat"]
+    above = lambda t: burns * fire(heat, held_atoms, whole, STACKS[0][0], t)[2]
+    return found | crude_heater(day, above, hotter, *warmed_k)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
@@ -546,8 +655,15 @@ def apart(name, mine, theirs):
     return "share", abs(mine - theirs) / abs(theirs) if theirs else math.inf if mine else 0.0
 
 
+def around(rows):
+    """The same numbers with the steam that goes around a part of the turbine as a share of all that comes to it: it is what two great flows leave."""
+    comes = {place: rows[place, "steam"] + n for (place, quantity), n in rows.items() if quantity == "steam_around"}
+    return {(place, q): 1 + n / comes[place] if q == "steam_around" else n for (place, q), n in rows.items()}
+
+
 def compare(found, rows):
     """The largest difference of each kind and where it is, and what the file does not have."""
+    found, rows = around(found), around(rows)
     most, missing, count = {"K": (0.0, None), "share": (0.0, None)}, [], 0
     for name, mine in found.items():
         if name not in rows:
@@ -570,7 +686,8 @@ def whole_day(path):
         total += count
         for kind, one in most.items():
             worst[kind] = max(worst[kind], (*one, i), key=lambda k: k[0])
-        beyond = [name for name, mine in found.items() if (lambda kind, gap: not gap <= (CLOSE_K if kind == "K" else CLOSE))(*apart(name, mine, rows[name]))]
+        mine_all, theirs_all = around(found), around(rows)
+        beyond = [name for name, mine in mine_all.items() if (lambda kind, gap: not gap <= (CLOSE_K if kind == "K" else CLOSE))(*apart(name, mine, theirs_all[name]))]
         bad += len(beyond)
         for name in beyond[:12]:
             print(f"hour {i}: {' '.join(name)}: here {found[name]:.9g}, FORL {rows[name]:.9g}")

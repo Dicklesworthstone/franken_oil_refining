@@ -129,7 +129,8 @@ static DAY: LazyLock<Day> = LazyLock::new(|| {
         };
         let units = ["REFORMER", "REFSEP", "COKER", "HYDROTREATER"];
         let streams = ["DEHEXANIZER.0", "NAPHTHA.0", "VACUUM.4", "DIESELS.0"];
-        let wanted = place.ends_with("/heater") || units.contains(&place);
+        let fire = place.ends_with("/heater") || place == "TOWER/steam-coil";
+        let wanted = fire || units.contains(&place);
         if (wanted || streams.contains(&place) || place.starts_with("REF")) && !value.is_empty() {
             let key = (place.to_owned(), quantity.to_owned());
             day.rows
@@ -711,7 +712,12 @@ fn the_books_of_the_exchanger_and_the_fires_close_every_hour() {
             .chain(["TOWER/heater", "VACUUM/heater"])
         {
             let at = |quantity: &str| of(place, quantity, hour);
-            let spent = at("heat") + at("stack_loss") + at("wall_loss");
+            // The crude's heater warms steam as well (RC-33.89).
+            let steam = match place {
+                "TOWER/heater" => of("TOWER/steam-coil", "heat_passed", hour),
+                _ => 0.0,
+            };
+            let spent = at("heat") + steam + at("stack_loss") + at("wall_loss");
             largest = largest.max((spent / at("gross_heat") - 1.0).abs());
         }
     }

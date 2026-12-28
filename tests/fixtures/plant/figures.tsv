@@ -6766,3 +6766,12 @@ boiler/oresund-feed-high	starting_pressure	125	kg/cm2	measured	bell-astrom-1987	
 boiler/oresund-feed-high	load	140	MW	measured	bell-astrom-1987	image 27
 boiler/oresund-valve-high	starting_pressure	135	kg/cm2	measured	bell-astrom-1987	image 27
 boiler/oresund-valve-high	load	135	MW	measured	bell-astrom-1987	image 27
+steam-system/idaho	feed_flow	16.455	kg/s	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	condensate_flow	11.428	kg/s	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	condensate_enthalpy	191.81	kJ/kg	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	reboilers_flow	3.751	kg/s	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	reboilers_enthalpy	418.98	kJ/kg	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	low_steam_flow	12.539	kg/s	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	low_steam_enthalpy	2725.41	kJ/kg	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	injected_flow	7.511	kg/s	simulated by the authors	inl-refinery-2024	image 34
+steam-system/idaho	deaerator_temperature	105	degC	simulated by the authors	inl-refinery-2024	34

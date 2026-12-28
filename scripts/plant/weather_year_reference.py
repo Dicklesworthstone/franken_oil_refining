@@ -6,9 +6,10 @@
     python3 scripts/plant/weather_year_reference.py --write YEAR.tsv[.gz]  write weather_year_reference.tsv: every 73rd hour of the year and the warmest water
     python3 scripts/plant/weather_year_reference.py [--check]              the second calculation for the hours of that table
 
-`YEAR` is what `crates/forl-flowsheet/examples/weather_year.rs` prints. Its first lines name what the usual hour brings: the steam before the turbine's last
-part, the heat of everybody else, and what the rest of the refinery leaves of the turbine's work. Those come out of the network and are checked by the scripts
-for its days.
+`YEAR` is what `crates/forl-flowsheet/examples/weather_year.rs` prints. Its first lines name what the usual hour brings: the steam that the boilers make, what
+the refinery takes of it and gives back, the heat of everybody else, and what the rest of the refinery leaves of the turbine's work. Those come out of the
+network and are checked by the scripts for its days. How much steam is left for the turbine's last part hangs on the deaerator, and that on the condenser's own
+water (RC-33.89).
 
 What differs from FORL's way:
 - FORL works out a circuit: it looks for the cold water at which the fill's transfer number is right, and searches the evaporated water anew for each. Here
@@ -44,6 +45,7 @@ import cold_reference as propane  # noqa: E402
 import condensing_reference as condensing  # noqa: E402
 import cooling_reference as cooling  # noqa: E402
 import cooling_tower_reference as wet  # noqa: E402
+import own_gas_reference as steam  # noqa: E402
 import pumps_reference as pumps  # noqa: E402
 import steam_turbine_reference as turbine  # noqa: E402
 from cooling_reference import COLD, FULL_AIR, WARM, ZERO, said  # noqa: E402
@@ -58,6 +60,8 @@ PRESSURE, POWER, KELVIN = 2e-3, 1e-3, 0.01
 RECORDS = {"fans": 2e-3}  # what two published sets of records make of the fans' power, beyond the rule
 # The rule of RC-33.83, for the same numbers: of every flow, power, heat and pressure, of the fans' power, and K.
 LATER, LATER_FANS, LATER_KELVIN = 2e-3, 3e-3, 0.05
+MAIN_PA, FED_K = said("cracker/trecate", "steam_pressure") * 1e5 + steam.ATMOSPHERE, said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO
+CONDENSER = "TURBINE/condenser"
 MONTHS = "January February March April May June July August September October November December".split()
 
 
@@ -97,12 +101,15 @@ class Usual:
 
     def __init__(self, usual):
         self.before = turbine.found(usual["steam_pressure"], heat=usual["steam_enthalpy"])
-        self.flow, self.others, self.power, self.cells = (usual[name] for name in ("steam_flow", "other_heats", "other_power", "cells"))
+        self.others, self.power, self.cells = (usual[name] for name in ("other_heats", "other_power", "cells"))
+        made, used, let_out, back, self.back_w = (usual[f"{name}"] for name in ("steam_made", "steam_used", "water_let_out", "reboilers_condensate", "reboilers_condensate_heat"))
+        self.feed, self.make_up, self.left = made + let_out, used + let_out, made - used - back
+        self.tank_k = steam.tank_k(self.feed, MAIN_PA, FED_K)
         share = said("pumps/netl-b1a", "tower_fans") * 1e3 / (said("pumps/netl-b1a", "tower_load") * 1e9 / cooling.HOUR)
         self.fans = share * usual["hardest_heat"]
         self.joules = pumps.water_j_kg(WARM) - pumps.water_j_kg(COLD)
         ends = np.linspace(COLD - 16, COLD + 16, 16)
-        heats = [one["TURBINE/condenser", "heat_into_water"] for one in self.condenser(ends)]
+        heats = [one[CONDENSER, "heat_into_water"] for one in self.condenser(ends)]
         self.curve = np.polynomial.Polynomial.fit(ends, heats, 6)
         # What the loop of propane and the head of the stabilizer give to the water. Below 16 °C they give what they give there.
         moles = {name.removeprefix("head "): value for name, value in usual.items() if name.startswith("head ")}
@@ -121,20 +128,39 @@ class Usual:
         return rows["COOLING/STABILIZER", "cooled"] + rows["COOLING/COLD", "cooled"]
 
     def condenser(self, colds):
-        return condensing.settle([(self.before, self.flow, float(cold)) for cold in colds])
+        """Deaerator and condenser for each cold water: steam that the one takes does not come to the other, and the other's water cools the one."""
+        flows = np.full(len(colds), 0.8 * self.left)
+        for _ in range(20):
+            states = condensing.settle([(self.before, float(flow), float(cold)) for flow, cold in zip(flows, colds)])
+            shells = [state[CONDENSER, "pressure"] for state in states]
+            new = np.array([self.left - steam.draws(self.feed, self.tank_k, self.left, self.make_up, self.back_w, self.before.heat, shell) for shell in shells])
+            if np.all(np.abs(new / flows - 1) < 1e-10):
+                return states
+            flows = new
+        raise ValueError("a deaerator that does not settle")
+
+    def lifts(self, others, cold):
+        """The pump for the cooling water, which also takes the pump's own work, and all heat that comes to the tower then, W."""
+        dense, own = pumps.water_kg_m3(cold), 0.0
+        head = said("pumps/netl-b1a", "circulating_head") * dense * pumps.G
+        for _ in range(40):
+            driven = pumps.lifted((others + own) / self.joules, dense, pumps.AIR, pumps.AIR + head)
+            if abs(driven["shaft_power"] - own) <= 1e-12 * others:
+                return driven, others + own
+            own = driven["shaft_power"]
+        raise ValueError("a pump that does not settle")
 
     def water(self, cold):
         """In each cell, kg/s."""
-        return (self.others + self.curve(cold) + self.chilled(np.maximum(cold - COLD, 0.0))) / self.joules / self.cells
+        others = self.others + self.curve(cold) + self.chilled(np.maximum(cold - COLD, 0.0))
+        each = [self.lifts(float(watt), float(kelvin))[1] for watt, kelvin in zip(np.atleast_1d(others), np.atleast_1d(cold))]
+        return (np.array(each) if np.ndim(cold) else each[0]) / self.joules / self.cells
 
     def pumps(self, one, cold):
         """The pump for the condensate and that for the cooling water, W."""
-        pascal, heat = one["TURBINE/condenser", "pressure"], one["TURBINE/condenser", "heat_into_water"]
-        tank = pumps.pressure(said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO)
-        condensate = pumps.lifted(self.flow, pumps.water_kg_m3(pumps.boils(pascal)), pascal, tank)
-        dense = pumps.water_kg_m3(cold)
-        head = said("pumps/netl-b1a", "circulating_head") * dense * pumps.G
-        return condensate["power"] + pumps.lifted((self.others + heat + self.into_water(self.loop(cold))) / self.joules, dense, pumps.AIR, pumps.AIR + head)["power"]
+        pascal = one[CONDENSER, "pressure"]
+        condensate = pumps.lifted(one[CONDENSER, "condensate"], pumps.water_kg_m3(pumps.boils(pascal)), pascal, pumps.pressure(self.tank_k))
+        return condensate["power"] + self.lifts(self.others + one[CONDENSER, "heat_into_water"] + self.into_water(self.loop(cold)), float(cold))[0]["power"]
 
 
 def swallows(cold, sky, start=None):
@@ -233,7 +259,8 @@ def work_out(usual, rows, sky_of):
             "steam_pressure": here["TURBINE/condenser", "pressure"],
             "last_part": power,
             "into_water": heat,
-            "cooling_water": (usual.others + heat + usual.into_water(cooled)) / usual.joules,
+            "last_part_steam": here["TURBINE/condenser", "condensate"],
+            "cooling_water": usual.lifts(usual.others + heat + usual.into_water(cooled), float(cold[i]))[1] / usual.joules,
             "two_pumps": two,
             "fans": fans[i] if said_too[i] else None,
             "left": usual.power + power - two - fans[i] - machine if said_too[i] else None,

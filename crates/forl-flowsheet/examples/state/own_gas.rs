@@ -8,7 +8,12 @@
 //! - **`OILVAPOR`** is no vessel. The wash knows molecules only, so the vapor of gasoline and cycle oil goes around it.
 //! - **`STEAM/from.…` and `STEAM/to.…`** are kg of steam in one step. The steam is counted and not piped: no stream carries it. `STEAM` is the high main,
 //!   `STEAM/middle` and `STEAM/low` are the other two, and `main_pressure` says which of them a unit takes its steam from. `left_over` goes to the condenser.
-//! - **`superheat`** is what steam takes from its main's temperature to the one at which its unit is fed. No fire gives it.
+//! - **`superheat`** is what steam takes from its main's temperature to the one at which its unit is fed. `TOWER/steam-coil` in the crude heater gives it to
+//!   the steam of both towers and of the cracker, `FURNACE/feed-coil` to that of the hydrogen plant together with its natural gas (RC-33.89).
+//! - **`WARMTH/diesel-to-STABILIZER-feed`** and its like are exchangers in which a hot product warms what goes into a unit. Where the product cannot give
+//!   enough, steam does: `STEAM/to.STABILIZER-feed`. It is 0 in an hour that needs none.
+//! - **`DEAERATOR`** mixes the water that comes back with make-up and boils it with steam from the low main, so that its pump hands it on as warm as the boilers
+//!   want it. `STEAM left_over` is what goes on to the condenser, less that steam.
 //! - **`TURBINE/part.1`** stands between the high main and the middle one, `.2` between that and the low one, `.3` before the condenser. `steam` goes through
 //!   and gives `power`, `steam_around` goes through a valve beside it, because no more than `greatest_steam` fits. `ideal_power` is what `steam` would give without friction.
 //! - **`TURBINE/condenser`** has the pressure at which its tubes take what the steam brings. `TURBINE/condenser-water` is its share of the cooling water,
@@ -17,7 +22,10 @@
 
 use super::rows::{Circuit, JOINTS, Origin, Phases, Rows, feed_name};
 use super::site::condensing::{self, Condensed};
+use super::site::deaerator::MAKE_UP_K;
+use super::site::own_gas::HOUR_S;
 use super::site::own_gas::{self, FIRES, GASES, LINKS, OwnGas, PRODUCTS};
+use super::site::warmth::{EXCHANGERS, TAKERS};
 use super::site::{Whole, refinery};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::hydrogen_plant::STACK_PA;
@@ -35,6 +43,16 @@ const BEHIND: [Origin<'static>; 3] = [
 ];
 /// No better than the steam that the turbine gives it.
 pub const CONDENSED: Origin<'static> = (Some(1), "model:forl_flowsheet::condenser");
+const WARMED: Origin<'static> = (
+    Some(1),
+    "model:crates/forl-flowsheet/examples/warmth/mod.rs",
+);
+const COILS: Origin<'static> = (Some(1), "model:crates/forl-flowsheet/examples/coils/mod.rs");
+const WATER: Origin<'static> = (
+    Some(1),
+    "model:crates/forl-flowsheet/examples/deaerator/mod.rs",
+);
+const COLD: Origin<'static> = (Some(0), "invented:15 °C");
 const WASHED: [Origin<'static>; 2] = [
     (Some(1), "model:forl_unitops::amine::contactor"),
     (Some(1), "model:forl_unitops::amine::stripper"),
@@ -149,6 +167,73 @@ pub fn write(rows: &mut Rows<'_>, whole: &Whole<'_>, dry: &GasPlantRun, own: &Ow
     fires(rows, own);
     rows.passes("HYDROTREATER/exchanger", &own.exchanged);
     steam(rows, own);
+    closed(rows, own);
+}
+
+/// Who warms what nobody warmed before RC-33.89, and the boilers' water on its way back.
+fn closed(rows: &mut Rows<'_>, own: &OwnGas) {
+    for ([giver, taker], one) in EXCHANGERS.iter().zip(&own.warmth.passed) {
+        let place = format!(
+            "WARMTH/{}-to-{}",
+            giver.replace('_', "-"),
+            taker.replace('/', "-")
+        );
+        rows.row(&place, "heat_passed", one.heat_w * HOUR_S, "J", WARMED);
+        for (quantity, kelvin) in [
+            ("giver_in_temperature", one.hot_k[0]),
+            ("giver_out_temperature", one.hot_k[1]),
+            ("taker_in_temperature", one.cold_k[0]),
+            ("taker_out_temperature", one.cold_k[1]),
+            ("closest_approach", one.closest_k),
+        ] {
+            rows.row(&place, quantity, kelvin, "K", WARMED);
+        }
+    }
+    let (before, furnace) = &own.coils;
+    for (place, coil) in [
+        ("TOWER/steam-coil", &before.coil),
+        ("FURNACE/feed-coil", furnace),
+    ] {
+        rows.row(place, "heat_passed", coil.heat_w * HOUR_S, "J", COILS);
+        for (quantity, kelvin) in [
+            ("flue_gas_before", coil.gas_k[0]),
+            ("flue_gas_behind", coil.gas_k[1]),
+            ("temperature_before", coil.warmed_k[0]),
+            ("temperature_warmed", coil.warmed_k[1]),
+        ] {
+            rows.row(place, quantity, kelvin, "K", COILS);
+        }
+    }
+    let place = "TOWER/last-tubes";
+    rows.row(place, "heat_passed", before.crude_w * HOUR_S, "J", COILS);
+    for (quantity, kelvin) in [
+        ("flue_gas_before", before.coil.gas_k[1]),
+        ("flue_gas_behind", before.gas_k),
+        ("temperature_before", before.crude_k[0]),
+        ("temperature_warmed", before.crude_k[1]),
+    ] {
+        rows.row(place, quantity, kelvin, "K", COILS);
+    }
+    let deaerated = &own.steam.deaerated;
+    let water = &deaerated.water;
+    let place = "DEAERATOR";
+    for (quantity, value, unit) in [
+        ("temperature", deaerated.kelvin, "K"),
+        ("steam", deaerated.steam_kg_s * HOUR_S, "kg"),
+        ("mass_flow", water.feed_kg_s(), "kg/s"),
+        ("condensate_of_the_reboilers", water.back_kg_s, "kg/s"),
+        (
+            "condensate_of_the_reboilers_heat",
+            water.back_w * HOUR_S,
+            "J",
+        ),
+        ("condensate_of_the_turbine", deaerated.turned_kg_s, "kg/s"),
+        ("make_up", water.make_up_kg_s(), "kg/s"),
+        ("let_out_by_the_boilers", water.let_out_kg_s, "kg/s"),
+    ] {
+        rows.row(place, quantity, value, unit, WATER);
+    }
+    rows.row(place, "make_up_temperature", MAKE_UP_K, "K", COLD);
 }
 
 /// The fires. Those of both towers and of the reformer have most of their rows where the file speaks of these units.
@@ -198,7 +283,11 @@ fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
     }
     let taken = own.steam.condensed.iter().zip(&mains.reboilers);
     for ((name, joule, kelvin, kilograms), (main, _)) in taken {
-        let place = format!("STEAM/to.{}-reboiler", name.replace('/', "-"));
+        let to = name.replace('/', "-");
+        let place = match TAKERS.contains(name) {
+            true => format!("STEAM/to.{to}"),
+            false => format!("STEAM/to.{to}-reboiler"),
+        };
         rows.row(&place, "steam", kilograms, "kg", OWN);
         rows.row(&place, "heat", joule, "J", OWN);
         rows.row(&place, "reboiler_temperature", kelvin, "K", OWN);

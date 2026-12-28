@@ -11,7 +11,7 @@
 #[path = "../examples/crude_state.rs"]
 mod crude_state;
 
-use crude_state::site::own_gas::{Choices, FULL_KG_S, HOUR_S, OwnGas, run_with};
+use crude_state::site::own_gas::{Choices, FULL_KG_S, HOUR_S, LOW, OwnGas, run_with};
 use crude_state::site::refinery::{Basis, plant::plant};
 use crude_state::site::{self, Whole, tonnes};
 use forl_flowsheet::network::gas::GasError;
@@ -404,7 +404,7 @@ fn the_second_calculation_finds_the_same_machines() {
     );
 }
 
-/// What the units ask of the mains in the usual hour, with the heat of the reboilers in `reboilers`.
+/// What units and deaerator ask of the mains in the usual hour, with the heat of the reboilers in `reboilers`.
 fn asked<'a>(own: &OwnGas, reboilers: &'a mut Vec<(f64, f64)>) -> Asked<'a> {
     let steam = &own.steam;
     let each = steam.condensed.iter().map(|one| (one.1 / HOUR_S, one.2));
@@ -413,6 +413,8 @@ fn asked<'a>(own: &OwnGas, reboilers: &'a mut Vec<(f64, f64)>) -> Asked<'a> {
     for one in &steam.fed {
         fed_kg_s[one.main] += one.kilograms / HOUR_S;
     }
+    // The deaerator draws from the low main before the last part of the turbine does (RC-33.89).
+    fed_kg_s[LOW] += steam.deaerated.steam_kg_s;
     Asked {
         made_kg_s: steam.made.iter().map(|one| one.1).sum::<f64>() / HOUR_S,
         fed_kg_s,
@@ -445,7 +447,14 @@ fn every_kilogram_and_every_joule_of_the_usual_hour_is_accounted_for() {
     for one in &steam.fed {
         taken[one.main] += one.kilograms;
     }
+    // The low main also warms the boilers' water (RC-33.89).
+    taken[LOW] += steam.deaerated.steam_kg_s * HOUR_S;
     for ((name, joule, kelvin, kilograms), (main, kg_s)) in steam.condensed.iter().zip(reboilers) {
+        // Hot products give all that this one needs.
+        if *joule == 0.0 {
+            assert_eq!([*kilograms, *kg_s], [0.0; 2], "{name}");
+            continue;
+        }
         assert!((kilograms / (kg_s * HOUR_S) - 1.0).abs() < 1e-12);
         taken[*main] += kilograms;
         // Steam gives what is above the boiling water at 15 K over the reboiler, and the next lower main would be too cold.
@@ -496,14 +505,14 @@ fn every_kilogram_and_every_joule_of_the_usual_hour_is_accounted_for() {
         steam.mains.watt() / 1e6
     );
 
-    // The parts are built for this hour.
+    // The parts were built for this hour as it was until RC-33.89, when nobody paid for the boilers' water and for superheat. They keep that size.
     let mut reboilers = Vec::new();
     let full = sized(&asked(own, &mut reboilers));
     for (ours, full) in FULL_KG_S.iter().zip(&full) {
-        println!("told a part for {ours} kg/s, the usual hour sends {full:.6}");
+        println!("told a part for {ours} kg/s, the usual hour would need one for {full:.6}");
     }
     for (ours, full) in FULL_KG_S.iter().zip(&full) {
-        assert!((ours / full - 1.0).abs() < 2e-6, "{ours} {full}");
+        assert!((0.8..1.0).contains(&(full / ours)), "{ours} {full}");
     }
 }
 
@@ -543,18 +552,18 @@ fn what_the_power_is_worth() {
         1e3 * mw / crude,
         1e3 * taranto("all_electricity") / taranto("crude")
     );
-    let shares = own
-        .steam
-        .mains
-        .parts
-        .map(|part| 100.0 * part.watt / part.ideal_w);
-    println!(
-        "told the parts give {:.1}, {:.1} and {:.1}% of their ideal power",
-        shares[0], shares[1], shares[2]
-    );
+    for (i, part) in own.steam.mains.parts.iter().enumerate() {
+        println!(
+            "told part {}: {:.1} t/h, {:.2} MW, {:.1}% of the ideal power",
+            i + 1,
+            (part.through_kg_s + part.around_kg_s) * HOUR_S / 1e3,
+            part.watt / 1e6,
+            100.0 * part.watt / part.ideal_w
+        );
+    }
     let superheat: f64 = own.steam.fed.iter().map(|one| one.superheat_j).sum();
     println!(
-        "told heat that no fire gives, to the steam that units are fed: {:.2} MW",
+        "told heat that the crude heater and the furnace give to the steam that units are fed: {:.2} MW",
         superheat / HOUR_S / 1e6
     );
 
@@ -573,7 +582,7 @@ fn what_the_power_is_worth() {
         "told with every part a quarter larger: {:.2} MW",
         larger.watt() / 1e6
     );
-    assert!(larger.watt() < usual_watt(own));
+    assert!(larger.watt() < again.watt());
 
     let high = Steam::at(STEAM_K, STEAM_PA).unwrap();
     let mut straight = Asked {
@@ -590,13 +599,9 @@ fn what_the_power_is_worth() {
         "told with the reboilers' steam straight from the boilers: {:.2} MW and {:.1} t/h to the condenser instead of {:.1}",
         without.watt() / 1e6,
         full[2] * HOUR_S / 1e3,
-        own.steam.left() / 1e3
+        (again.parts[2].through_kg_s + again.parts[2].around_kg_s) * HOUR_S / 1e3
     );
-    assert!(without.watt() < usual_watt(own));
-}
-
-fn usual_watt(own: &OwnGas) -> f64 {
-    own.steam.mains.watt()
+    assert!(without.watt() < again.watt());
 }
 
 #[test]

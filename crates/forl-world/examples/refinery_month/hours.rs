@@ -18,7 +18,7 @@ use forl_flowsheet::network::{
     StreamInventory, TotalEnthalpy, UnitCardId, UnitCardRef, UnitKernel,
 };
 use site::refinery::{Basis, ExampleError, Site};
-use site::{cooling, crudes, gas_machines, own_gas, pumps};
+use site::{cooling, crudes, own_gas, pumps};
 use std::collections::BTreeMap;
 use std::fmt;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -126,11 +126,6 @@ impl Hour {
     ) -> Result<Self, RunError<ExampleError>> {
         let whole = site::run_in(basis, setting.hour(), built)?;
         let own = own_gas::run(basis, &whole, &site::parted(basis, &whole))?;
-        let machines = gas_machines::run(basis, &whole);
-        let machines = machines.map_err(|source| RunError::Kernel {
-            unit: site::refinery::id("MACHINES"),
-            source,
-        })?;
         let comes: Vec<Named> = named(whole.comes()).chain(named(own.comes())).collect();
         // The refinery burns these itself.
         let burnt = |name: &str| own_gas::GASES.iter().any(|gas| gas.1 == name);
@@ -140,12 +135,9 @@ impl Hour {
             .collect();
         let heat_j = i64::try_from(whole.heat_j() + own.heat_j())
             .map_err(|_| RunError::ArithmeticOverflow)?;
-        let lifted = pumps::cooled_w(&own, &machines)
+        let lifted = cooling::others_w(&whole, &own)
             .map_err(pumps::Unlifted::Water)
-            .and_then(|machines_w| {
-                let heats_w = cooling::heats_w(&whole, &own, machines_w);
-                pumps::run(basis, &whole, &own, heats_w.iter().sum())
-            })
+            .and_then(|others_w| pumps::run(basis, &whole, &own, others_w.iter().sum()))
             .map_err(|error| RunError::Kernel {
                 unit: site::refinery::id("PUMPS"),
                 source: ExampleError::Model(match error {
@@ -153,7 +145,7 @@ impl Hour {
                     pumps::Unlifted::Pump(..) => ModelError::InvalidOperation,
                 }),
             })?;
-        let taken_w = machines.iter().map(|machine| machine.watt()).sum::<f64>()
+        let taken_w = own.pushed.iter().map(|machine| machine.watt()).sum::<f64>()
             + lifted.iter().map(|pump| pump.wire_w()).sum::<f64>()
             + own.steam.cold.watt;
         let left_w = own.steam.mains.watt() - taken_w;

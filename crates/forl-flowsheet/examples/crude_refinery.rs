@@ -52,6 +52,10 @@
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
+#[path = "border/mod.rs"]
+pub mod border;
+#[path = "coils/mod.rs"]
+pub mod coils;
 #[path = "cold/mod.rs"]
 pub mod cold;
 #[path = "condensing/mod.rs"]
@@ -62,6 +66,8 @@ pub mod cooling;
 pub mod crude;
 #[path = "../tests/crudes/mod.rs"]
 pub mod crudes;
+#[path = "deaerator/mod.rs"]
+pub mod deaerator;
 #[path = "gas_machines/mod.rs"]
 pub mod gas_machines;
 #[path = "gas_plant/mod.rs"]
@@ -79,6 +85,8 @@ pub mod pumps;
 pub mod refinery;
 #[path = "../../forl-unitops/tests/vacuum/mod.rs"]
 pub mod vacuum;
+#[path = "warmth/mod.rs"]
+pub mod warmth;
 
 use crudes::Assay;
 use forl_assay::viscosity::{self, Between};

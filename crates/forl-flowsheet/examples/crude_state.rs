@@ -81,6 +81,8 @@ pub mod treating;
 #[path = "state/own_gas.rs"]
 pub mod burning;
 
+#[path = "state/border.rs"]
+pub mod bordering;
 #[path = "state/cooling.rs"]
 pub mod shedding;
 
@@ -111,7 +113,7 @@ use forl_unitops::crude::cuts::{self, WATER_KG_M3};
 use refinery::{Basis, ExampleError, FEEDS as LOOP_FEEDS, Site, joints, plant};
 use rows::{JOINTS, Origin, Parts, Phases, Rows, feed_name, parts};
 use site::preheat::{self, BEFORE_THE_DESALTER, Leaves, Preheat, preheat};
-use site::{Hour, Whole, cooling, gas_machines, own_gas, pumps, tonnes};
+use site::{Hour, Whole, border, cooling, gas_machines, own_gas, pumps, tonnes};
 use std::fmt::Write;
 use tower::{Heats, Names, Stream, columns, heats_in, places, stage, streams, total};
 
@@ -462,13 +464,13 @@ fn preheated(
     all
 }
 
-/// All that a tower holds. `heater_j` is what its heater gives.
+/// All that a tower holds. `heater_j` is what its heater gives to the oil and to steam.
 fn inside(
     rows: &mut Rows<'_>,
     names: &Names,
     (kernel, run): (&CrudeTowerKernel<'_>, &CrudeRun),
     train: &Preheat,
-    heater_j: f64,
+    heater_j: [f64; 2],
 ) -> Vec<Stream> {
     let given = &kernel.operation().tower;
     let (found, unit) = (&run.tower, names.unit);
@@ -501,8 +503,8 @@ fn inside(
         inner(rows, stream);
     }
     let heater = format!("{unit}/heater");
-    rows.row(&heater, "heat", heater_j, "J", PARTING);
-    rows.burns(&heater, CRUDE_STACK, heater_j);
+    rows.row(&heater, "heat", heater_j[0], "J", PARTING);
+    rows.burns(&heater, CRUDE_STACK, heater_j[0] + heater_j[1]);
     for (place, joule, from) in heats_in(names, given, found) {
         let pump = place.replace("/cooler.", "/pump.");
         let warmed = preheat::ORDER
@@ -597,6 +599,7 @@ fn before(
     rows: &mut Rows<'_>,
     whole: &Whole<'_>,
     gas_plant: &GasPlantRun,
+    superheat_j: f64,
     hour: usize,
 ) -> Vec<Inside> {
     let layout = &rows.basis.layout;
@@ -686,14 +689,14 @@ fn before(
         &CRUDE_TOWER,
         (tower, &whole.tower),
         &train,
-        crude,
+        [crude, superheat_j],
     ));
     all.extend(inside(
         rows,
         &VACUUM_TOWER,
         (vacuum, &whole.vacuum),
         &train,
-        residue,
+        [residue, 0.0],
     ));
     // The source counts the tray of the feed from below, and the file from the top.
     let given = [(None, top), (None, bottom), front("DEHEXANIZER")];
@@ -807,15 +810,17 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let whole = site::run_in(basis, given, built).map_err(|error| told(hour, &error))?;
     let gas_plant = site::parted(basis, &whole);
     let own = own_gas::run(basis, &whole, &gas_plant).map_err(|error| told(hour, &error))?;
-    let pushed = gas_machines::run(basis, &whole);
-    let pushed = pushed.map_err(|error| format!("hour {hour}: the machines for gas: {error:?}"))?;
-    let shed = cooling::run(&whole, &own, &pushed, hour);
-    let shed = shed.map_err(|error| format!("hour {hour}: the cooling tower: {error:?}"))?;
-    let lifted = pumps::run(basis, &whole, &own, shed.heat_w());
+    let others = cooling::others_w(&whole, &own);
+    let others = others.map_err(|error| format!("hour {hour}: the cooling water: {error:?}"))?;
+    let lifted = pumps::run(basis, &whole, &own, others.iter().sum());
     let lifted = lifted.map_err(|error| format!("hour {hour}: the pumps: {error:?}"))?;
-    let cooled_w = pumps::cooled_w(&own, &pushed);
-    let cooled_w =
-        cooled_w.map_err(|error| format!("hour {hour}: the cooling water: {error:?}"))?;
+    let shed = cooling::run(&whole, &own, &lifted, hour);
+    let shed = shed.map_err(|error| format!("hour {hour}: the cooling tower: {error:?}"))?;
+    let taken = cooling::TAKEN.iter().zip(shed.heats_w);
+    let taken: Vec<f64> = taken
+        .filter(|(name, _)| ["TURBINE", "MACHINES"].contains(name))
+        .map(|one| one.1)
+        .collect();
     let mut rows = Rows {
         basis,
         parts,
@@ -823,7 +828,7 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
         time_s: hour * STEP_S,
         text: String::new(),
     };
-    let streams = before(&mut rows, &whole, &gas_plant, hour);
+    let streams = before(&mut rows, &whole, &gas_plant, own.steam.superheat_j(), hour);
     for which in STILL_FED {
         rows.feed(&whole.rest, which);
     }
@@ -833,13 +838,16 @@ fn hour(basis: &Basis, parts: &Parts, built: &Site, hour: usize) -> Result<Solve
     let last = reboilers.find(|one| one.0 == "DEHEXANIZER").unwrap().2;
     treating::write(&mut rows, &own.naphtha, last);
     let turned_w = own.steam.mains.watt();
-    pushing::write(&mut rows, &pushed, turned_w);
-    let moved_w: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
-    lifting::write(&mut rows, &lifted, cooled_w, turned_w - moved_w);
+    pushing::write(&mut rows, &own.pushed, turned_w);
+    let moved_w: f64 = own.pushed.iter().map(gas_machines::Pushed::watt).sum();
+    lifting::write(&mut rows, &lifted, [taken[0], taken[1]], turned_w - moved_w);
     let lifted_w: f64 = lifted.iter().map(pumps::Lifted::wire_w).sum();
     let left_w = turned_w - moved_w - lifted_w;
     shedding::write(&mut rows, &shed, left_w);
     chilling::write(&mut rows, &own.steam.cold, left_w - shed.fans_w);
+    let border = border::run(basis, &whole, &own, &lifted, &shed);
+    let border = border.map_err(|error| format!("hour {hour}: the border: {error:?}"))?;
+    bordering::write(&mut rows, &border);
     Ok((rows.text, streams))
 }
 

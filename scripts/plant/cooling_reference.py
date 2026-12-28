@@ -8,8 +8,8 @@
 What differs from FORL's way:
 - For a wanted cold water FORL tries one flow of air after another, and searches the evaporated water anew for each. Here Newton's method finds air and
   evaporated water together, for all hours at once. The foretold powers were first calculated by a search of one flow after another, and this way finds them again.
-- The number of cells and the full power of the fans stand in FORL's example as numbers. Here they come from the day: the hour that needs the most cells is
-  sought with every fan at full speed.
+- The number of cells and the full power of the fans stand in FORL's example as numbers. Here they come from the hour for which RC-33.83 built the tower,
+  with every fan at full speed. Since RC-33.89 the refinery leaves less heat, and the tower keeps its size. That it is enough in every hour is checked.
 - The water that has to be pumped is the heat over the warming by an IAPWS-IF97 written anew (`pumps_reference.py`).
 - Heats of the gases are NASA's nine-term records, and FORL has GRI-Mech's. Air comes out 4 in 10,000 apart by that, and the wet bulb 1.4 mK. With GRI's
   records and FORL's way below 300 K the same equations here gave FORL's air within 3 in a million (tried on 26 December 2026).
@@ -37,6 +37,7 @@ from pumps_reference import COLD, G, HOUR, WARM, ZERO, read, said  # noqa: E402
 
 PATH = wet.PLANT / "cooling_fans_foretold.tsv"
 CLOSE, CLOSE_K = 1e-3, 3e-3  # as the rule has it, of a number; and K, twice what the records of heat make at the wet bulb
+BUILT_W, BUILT_HOUR = 385.53e6, 18  # the heat and the hour of the day that needed the most cells when the tower got its size (RC-33.83)
 PRINTED, ROUND = 5e-5, 1e-8  # the foretold numbers have four decimals, and their search ended a little earlier
 GALLON_A_MINUTE = 231 * 0.0254**3 / 60  # m³/s: a US gallon is 231 cubic inches
 HORSEPOWER = 550 * 0.3048 * 0.45359237 * 9.80665  # W
@@ -199,16 +200,23 @@ def speed(air):
     return 2 * less / (-line - np.sqrt(line * line - 4 * square * less)) / FULL_HERTZ
 
 
-def whole_tower(heats, weather):
-    """The rows of the state file in all hours, by name, and the hour that needs the most cells."""
+def whole_tower(heats, weather, built=None):
+    """The rows of the state file in all hours, by name, and the hour that needs the most cells. `built`: the W and the air of the hour that gave the tower its
+    size. Without them it is as large as these heats need it."""
     water = heats / (pumps.water_j_kg(WARM) - pumps.water_j_kg(COLD))
     outside = weather.air_k, weather.w, weather.p
     needs = water / settle(*outside, air=FULL_AIR)["water"]
     hardest = int(needs.argmax())
-    cells = math.ceil(needs[hardest])
+    full_w, cells = heats[hardest], math.ceil(needs[hardest])
+    if built:
+        full_w, air = built
+        most = full_w / (pumps.water_j_kg(WARM) - pumps.water_j_kg(COLD))
+        size = math.ceil(most / settle(air.air_k, air.w, air.p, air=FULL_AIR)["water"][0])
+        assert cells <= size, f"the tower has {size} cells and needs {cells}"
+        cells = size
     cell = settle(*outside, flow=water / cells)
     turns = speed(cell["air"])
-    full = said("pumps/netl-b1a", "tower_fans") * 1e3 / (said("pumps/netl-b1a", "tower_load") * 1e9 / HOUR) * heats[hardest]
+    full = said("pumps/netl-b1a", "tower_fans") * 1e3 / (said("pumps/netl-b1a", "tower_load") * 1e9 / HOUR) * full_w
     site = lambda name: said("cooling-water/taranto-new-unit", name)
     evaporated = cells * cell["evaporated"]
     drift = water * site("drift") / 100
@@ -252,7 +260,8 @@ def whole_day(path):
     heats = np.array([day["COOLING", "cooled"] for day in hours])
     weather, _ = day_weather()
     some = Weather(weather.air_k[: len(hours)] - ZERO, weather.dew_k[: len(hours)] - ZERO, weather.p[: len(hours)])
-    found, hardest, needs = whole_tower(heats, some)
+    i = BUILT_HOUR
+    found, hardest, needs = whole_tower(heats, some, (BUILT_W, Weather(weather.air_k[i : i + 1] - ZERO, weather.dew_k[i : i + 1] - ZERO, weather.p[i : i + 1])))
     count, bad = 0, 0
     worst = {"K": (-1.0, None), "share": (-1.0, None)}
     for i, day in enumerate(hours):

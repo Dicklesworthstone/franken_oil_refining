@@ -16,10 +16,10 @@ use forl_flowsheet::network::hydrocarbons::{Hydrocarbons, RANGE_PA, Side};
 use site::cold::{self, APPROACH_K, Cold};
 use site::own_gas::{self, HOUR_S};
 use site::refinery::{Basis, plant::plant, reformer_drums};
-use site::{ZERO_K, gas_machines, pumps};
+use site::{ZERO_K, cooling, pumps};
 use std::sync::OnceLock;
 
-/// The loop in the usual hour, and what the stabilizer's condenser and the second drum give by the refinery's books, W.
+/// The loop in the usual hour, and what the stabilizer's condenser and the second drum give, W.
 fn settled() -> &'static (Cold, [f64; 2]) {
     static ALL: OnceLock<(Cold, [f64; 2])> = OnceLock::new();
     ALL.get_or_init(|| {
@@ -27,7 +27,7 @@ fn settled() -> &'static (Cold, [f64; 2]) {
         let whole = site::run(&basis).expect("the refinery settles");
         let dry = site::parted(&basis, &whole);
         let own = own_gas::run(&basis, &whole, &dry).expect("it burns");
-        let drum = -(whole.rest.unit("RECONTACT2").heat_into_unit_j as f64) / HOUR_S;
+        let drum = pumps::propane_w(&basis, &whole, &own.pushed).unwrap();
         (own.steam.cold, [own.steam.condensers[1] / HOUR_S, drum])
     })
 }
@@ -535,25 +535,31 @@ fn other_settings_of_the_crude_tower() {
     );
 }
 
-/// The books of `RECONTACT2` count heat and work together, as those of every drum in this refinery. So the propane takes a little less than it would have to.
+/// The books of `RECONTACT2` count heat and work together, as those of every drum in this refinery. So the propane takes away what the machine and the pump
+/// before the drum brought and the machine's own cooler left (RC-33.89). Until then it took a little less than it would have had to.
 #[test]
-fn work_that_the_second_drum_does_not_know() {
+fn the_propane_takes_the_work_that_comes_to_the_second_drum() {
     let basis = site::basis();
     let whole = site::run(&basis).expect("the refinery settles");
     let dry = site::parted(&basis, &whole);
     let own = own_gas::run(&basis, &whole, &dry).expect("it burns");
-    let pushed = gas_machines::run(&basis, &whole).expect("the machines turn");
-    let gas = pushed.iter().find(|one| one.name == "net-gas-2").unwrap();
-    let cooled = pumps::cooled_w(&own, &pushed).unwrap();
-    let lifted = pumps::run(&basis, &whole, &own, cooled.iter().sum()).expect("the pumps lift");
+    let others: f64 = cooling::others_w(&whole, &own).unwrap().iter().sum();
+    let lifted = pumps::run(&basis, &whole, &own, others).expect("the pumps lift");
+    let gas = own.pushed.iter().find(|one| one.name == "net-gas-2");
     let liquid = lifted.iter().find(|one| one.name == "reformer-liquid");
-    let [ahead, more] = [gas.cooled_w() - gas.watt(), liquid.unwrap().shaft_w()];
-    let taken = own.steam.cold.taken_w();
-    println!(
-        "\ntold the cooler behind the last machine for net gas has taken {:.1} kW of the second drum's heat already, and the pump gives its liquid {:.1}: the propane would have to take {:+.2} in 100 more",
-        ahead / 1e3,
-        more / 1e3,
-        100.0 * (more - ahead) / taken
+    let (gas, pump_w) = (gas.unwrap(), liquid.unwrap().shaft_w());
+    let book_w = -(whole.rest.unit("RECONTACT2").heat_into_unit_j as f64) / HOUR_S;
+    let cold = &own.steam.cold;
+    near(
+        cold.drum_w + gas.cooled_w(),
+        book_w + gas.watt() + pump_w,
+        1e-12,
     );
-    assert!(ahead > 0.0 && more > ahead && more - ahead < 0.05 * taken);
+    println!(
+        "\ntold the cooler behind the last machine for net gas takes {:.1} kW more than its work, and the pump gives its liquid {:.1}: the propane takes {:+.2} in 100 more than by the drum's book alone",
+        (gas.cooled_w() - gas.watt()) / 1e3,
+        pump_w / 1e3,
+        100.0 * (cold.drum_w - book_w) / (cold.taken_w() - cold.drum_w + book_w)
+    );
+    assert!(cold.drum_w > book_w);
 }

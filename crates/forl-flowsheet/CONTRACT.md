@@ -496,7 +496,7 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
   Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
 - **`examples/weather_year.rs`** runs the usual hour through the reports of an airport for every hour of 2019 (`tests/fixtures/plant/refinery_year_weather.tsv`). Tower, condenser and turbine are found together. An hour is answered, answered without the fans' power (frost, or less air than the pilot tower had), refused by name, or has no complete report. `Usual::hour` gives one, and the program prints all in about two minutes.
 - **What it does not promise.** Nothing measured stands beside the refinery's condenser. Products do not get warmer with the water, no other load is asked for over the year, and air and dirt are missing.
-- **What it refuses.** What tower, condenser and turbine refuse. With more than 3,662 cells the usual hour's water is too little for the fill's law (106).
+- **What it refuses.** What tower, condenser and turbine refuse. With 3,583 cells instead of 3,278 the water of one hour is too little for the fill's law (106).
 
 `tests/condensing.rs` holds the books, the size and the refusals, `tests/weather_year.rs` every 97th hour of the year. `scripts/plant/condensing_reference.py` calculates the day without FORL and `scripts/plant/weather_year_reference.py` judges the year and calculates 119 of its hours. By the letter of the rule the fans' power fails there, by up to 1.4 in 1,000 where 1 was allowed, because the two take the heat of air from different published records.
 
@@ -930,7 +930,7 @@ what leaves the last reactor.
 - **The law** is that of Doughty and others, as Müller and others print it, over the ratio of both pressures, the pressure before the machine and the superheat. The motor is in it. Its source names no unit for the pressure. With kPa it returns the sixty points on which it was set, and a test holds that.
 - **The loop** boils `APPROACH_K`, an invented 5 K, below the colder place and condenses at the 311 K of every other cooler. `run` gives its four corners, flow, electricity and the heat for the water. `with` takes another distance. Water takes the stabilizer's head as far down as it can, propane the rest.
 - **What it promises.** Cold and electricity are the heat that the water gets, to one part in 10⁹. The machine never needs less than Carnot's.
-- **What it does not promise.** Two measured heat pumps are hit within 5 and 13 in 100, thirteen machines of a maker's list missed by 24: level 1. The refinery's machine is 43 times larger than any of them. Stages with a drum between them, cold given back to a feed, oil and leaks are not here. `RECONTACT2`'s heat is that of the refinery's books, which count the work of machines and pumps with it.
+- **What it does not promise.** Two measured heat pumps are hit within 5 and 13 in 100, thirteen machines of a maker's list missed by 24: level 1. The refinery's machine is 45 times larger than any of them. Stages with a drum between them, cold given back to a feed, oil and leaks are not here. The books of `RECONTACT2` count heat and work together. The loop takes what they leave once the work of the machine and the pump before the drum is counted apart (RC-33.89).
 
 | Refusal | Code | When |
 |---|---|---|
@@ -1016,7 +1016,7 @@ output has not changed by a byte. `Basis::with_oils` gives the network its heavy
 
 - **What it promises.** Every element of the whole site leaves to the last count, and the heat of all units adds up to what the products carry less what the feeds brought, to the joule. Sizes follow the
   plants' own space velocities.
-- **The preheat train** (`examples/preheat/mod.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it.
+- **The preheat train** (`examples/preheat/mod.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it. Diesel and kerosene warm other feeds behind it (RC-33.89, below).
 - **What it does not promise.** Nothing has held the whole against a plant: level 1. The hydrotreater runs on an oil with less sulfur than its law was set on. `docs/twin.md` says what else is assumed.
 - **What an hour can change.** `Hour` has a factor on the flow of the kerosene, of the diesel and of the tower's gas oil, and a run of the cracker. The default is the usual hour. What is not drawn of a side
   product goes to the vacuum tower with the residue, so less of it means more for the coker and the cracker. Reactors and circuits keep the sizes of the usual hour. One factor at a time, the refinery ran with
@@ -1079,6 +1079,28 @@ for it. `run_in` then solves any hour.
     cargo test --locked -p forl-flowsheet --test boiler_moves
     scripts/e2e/rc_33_drum.sh OUT [RECORDS]
 
+### Where its heat comes from, and where it ends (RC-33.89)
+
+`examples/border/mod.rs` adds up everything that comes into the refinery from crude and everything that leaves it. Three modules beside it give the heat that used to be free.
+
+- **`deaerator`** warms the boilers' water. The condensate of the turbine and of the reboilers and `MAKE_UP_K` fresh water meet steam from the low main until all of it boils. The steam follows from the first law, and the pump behind it warms the water by the last degree.
+- **`warmth`** has four exchangers, `EXCHANGERS`, that stand alike in every hour. Heavy reformate, diesel and kerosene warm the feeds of two columns and the gas before the pressure-swing unit. A stream gives no more than its own cooler would take. Steam gives the rest, from the lowest main that is hot enough.
+- **`coils`** superheats steam in the crude heater, and steam and natural gas in the hydrogen furnace. The crude heater burns more for it, the furnace raises less steam.
+- **`APPROACH_K`**, 15 K, is the least between the two sides of each of them. It is invented.
+- **What `border` promises.** Each line comes from its own streams or its own law and none from what the others leave over. In 24 hours both sides differ by at most 3.2 × 10⁻⁸ of what burns, 1 × 10⁻⁷ is allowed. Where heat still comes from nowhere or is lost, a line `named` says so and how much: two records of steam, warmer air for two units, and the warmth of the fuel.
+- **What it does not promise.** A closed balance proves that every heat has a giver and a taker, and not that the amount is right. With both ends wrong alike it stays closed. `docs/twin.md` lists what holds each duty.
+- **Two coolers are units of the network now,** `LIGHTCOOLER` and `HEAVYCOOLER`, behind the splitter. The products `light reformate` and `heavy reformate` are their outlets, at 38 °C. `SPLITTER`'s own streams are as hot as they were.
+
+| Refusal | Code | When |
+|---|---|---|
+| `GasError::OutsideDomain`, the steam of the deaerator | 106 | The condensate brings so much heat that no steam is needed |
+| `GasError::OutsideDomain`, a coil's distance | 106 | The gas is less than 15 K hotter than what it warms, at one end of a coil or of the crude's last tubes |
+
+`tests/site_balance.rs` holds the balance of the usual hour, a kilowatt planted in each group of its lines, both ends of each transfer, the deaerator over random waters and the exchangers. `scripts/plant/site_balance_reference.py` works out every line, the exchangers, six reboilers and four condensers from a day file without FORL.
+
+    cargo test --locked -p forl-flowsheet --test site_balance -- --nocapture
+    scripts/e2e/rc_33_site_balance.sh OUT [DAY]
+
 ### Its state over a day, for a 3D scene (RC-33.62)
 
 `examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `examples/state/rows.rs` writes the rows of both files, and
@@ -1092,6 +1114,8 @@ for it. `run_in` then solves any hour.
 - **Fires.** The eleven heaters and the boilers have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the
   refinery's own gas that they burn. They are units of the refinery's layer too (`TOWERFIRE` and nine more), in whole counts and joules. `REFORMER/exchanger` takes heat from the reformer's
   outlet and gives it to the feed, so `REFORMER/heater.1` gives only the rest, and `REFSEP/cooler` finds that much less to take. The refinery's books, `REFORMER` and `REFSEP` with their `heat`, do not know the exchanger.
+- **Givers of heat (RC-33.89).** `DEAERATOR`, `WARMTH/GIVER-to-TAKER`, `TOWER/steam-coil`, `TOWER/last-tubes` and `FURNACE/feed-coil` have the heat that they pass and the temperatures of both sides. `TOWER/heater`'s `heat` is the crude's
+  part alone, the steam's comes on top. `BORDER/in.…`, `BORDER/out.…` and `BORDER/named.…` are the lines of the site's balance, counted from the elements, so most of them are below zero.
 - **Two layers.** The refinery's streams have an `enthalpy` in whole joules, in which its books close. The streams inside the two towers have a `heat_content` in J above the liquids at 0 °C. Never add one to the other.
 - **`table:FILE/COLUMN`** is a source like `figure:`. The header names the row for each hour.
 - **It refuses** what an hour of the refinery refuses, with the hour's number, and prints nothing then.

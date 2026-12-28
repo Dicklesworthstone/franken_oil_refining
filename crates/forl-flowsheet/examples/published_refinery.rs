@@ -953,6 +953,8 @@ pub struct Units<'a> {
     pub drums: [Published<DrumKernel<'a>>; 3],
     /// In the order of [`reformer_columns`].
     pub columns: [Published<ColumnKernel<'a>>; 2],
+    /// Behind the second column: of what leaves at its top, then of what leaves at its foot (RC-33.89).
+    pub coolers: [Kernel<'a>; 2],
     pub joining: BTreeMap<&'static str, Kernel<'a>>,
 }
 
@@ -1001,6 +1003,12 @@ impl<'a> Units<'a> {
             drum(1, "recontact1:l1", 1),
             drum(2, "recontact2:l1", 2),
         ];
+        let trays = columns[1].inner().duty().trays;
+        let coolers = [
+            ("lightcooler:l0", trays.condenser_pa.unwrap_or(trays.top_pa)),
+            ("heavycooler:l0", trays.bottom_pa),
+        ];
+        let coolers = coolers.map(|(name, pascal)| cooler(basis, name, books.clone(), pascal));
         let recycled = reformer_recycle(basis, &train, &drums[0], &site.naphtha)?;
         let lumps = (0..LUMPS.len() as u32).map(ComponentIx).collect();
         let reformer = ReactorKernel::new(
@@ -1085,6 +1093,7 @@ impl<'a> Units<'a> {
             regenerator: MapError::new(regenerator.unwrap(), model),
             drums: drums.map(|drum| MapError::new(drum, model)),
             columns,
+            coolers,
             joining,
             site,
         })
@@ -1179,6 +1188,51 @@ fn separator<'a>(basis: &'a Basis, name: &str, pressure_pa: f64) -> Kernel<'a> {
     Box::new(MapError::new(flash.unwrap(), ExampleError::Thermal))
 }
 
+/// A liquid product on its way to its tank: all of it stays together and leaves as warm as [`joints::COOLED_K`]. Water takes its heat.
+fn cooler<'a>(basis: &'a Basis, name: &str, books: Books<'a>, pascal: f64) -> Kernel<'a> {
+    let kelvin = joints::COOLED_K;
+    let mut parameters = Encoder::new();
+    parameters.field(basis.weights.digest().as_bytes());
+    parameters.field(&basis.caloric.identity_bytes());
+    for number in [kelvin, pascal] {
+        parameters.field(&number.to_bits().to_le_bytes());
+    }
+    for name in books.oils().substances().names() {
+        parameters.field(name.as_bytes());
+    }
+    let domain = "forl.published-refinery.cooler-card";
+    let spec = KernelSpec {
+        card: bind_card(&basis.card(name), domain, &parameters.into_bytes()).unwrap(),
+        rung: Rung::L0,
+        inlet_count: 1,
+        outlet_count: 1,
+        holdup_count: 0,
+        sink_count: 0,
+    };
+    let checked = spec.clone();
+    let run = move |layout: &ComponentLayout,
+                    inputs: &[ProcessStream],
+                    opening: &[ProcessHoldup]|
+          -> Result<KernelOutput, ModelError> {
+        check_inputs(&checked, layout, inputs, opening)?;
+        let reference = checked.card.reference();
+        check_flow_inlets(layout, inputs, reference)?;
+        let hot = &inputs[0];
+        let brought = hot.flow_enthalpy_on(reference)?;
+        let cold = books.at_rest(layout, &hot.inventory, kelvin, pascal)?;
+        let heat = cold.round_ties_even() as i64 - brought;
+        let outlet = ProcessStream {
+            inventory: hot.inventory.clone(),
+            enthalpy: hot.enthalpy.add_heat(heat)?,
+        };
+        let mut output = KernelOutput::transfer(vec![outlet]);
+        output.heat_into_unit_j = heat;
+        Ok(output)
+    };
+    let model = ExampleError::Model as fn(ModelError) -> ExampleError;
+    Box::new(MapError::new(FnKernel::new(spec, run).unwrap(), model))
+}
+
 fn liquid_lump(ix: ComponentIx) -> bool {
     LUMPS
         .get(ix.0 as usize)
@@ -1269,7 +1323,7 @@ fn header(basis: &Basis, [gas, taken]: [f64; 2]) -> Kernel<'_> {
 }
 
 /// Outlet, inlet, and whether the solver guesses it.
-pub const LINKS: [(&str, usize, &str, usize, bool); 27] = [
+pub const LINKS: [(&str, usize, &str, usize, bool); 29] = [
     ("NAPHTHA", 0, "REFORMER", 0, false),
     ("REFORMER", 0, "REFSEP", 0, false),
     ("REFSEP", 1, "REFSPLIT", 0, false),
@@ -1282,6 +1336,8 @@ pub const LINKS: [(&str, usize, &str, usize, bool); 27] = [
     ("RECONTACT2", 1, "PSA", 0, false),
     ("REFOIL", 0, "STABILIZER", 0, false),
     ("STABILIZER", 0, "SPLITTER", 0, false),
+    ("SPLITTER", 1, "LIGHTCOOLER", 0, false),
+    ("SPLITTER", 0, "HEAVYCOOLER", 0, false),
     ("PSA", 0, "HEADER", 0, false),
     ("SMR", 0, "SHIFT", 0, false),
     ("SHIFT", 0, "KNOCKOUT", 0, false),
@@ -1312,8 +1368,8 @@ pub const FEEDS: [(&str, &str, usize); 5] = [
 pub const PRODUCTS: [(&str, &str, usize); 12] = [
     ("fuel gas", "STABILIZER", 2),
     ("LPG", "STABILIZER", 1),
-    ("light reformate", "SPLITTER", 1),
-    ("heavy reformate", "SPLITTER", 0),
+    ("light reformate", "LIGHTCOOLER", 0),
+    ("heavy reformate", "HEAVYCOOLER", 0),
     ("condensate", "KNOCKOUT", 0),
     ("tail gas", "PSA", 1),
     ("hydrogen", "HEADER", 1),
@@ -1612,6 +1668,8 @@ fn columns(
     let kernels: Kernels<'_> = BTreeMap::from([
         (id("STABILIZER"), first as _),
         (id("SPLITTER"), second as _),
+        (id("LIGHTCOOLER"), &*units.coolers[0]),
+        (id("HEAVYCOOLER"), &*units.coolers[1]),
     ]);
     let feed = BTreeMap::from([(port("STABILIZER", 0), oil.clone())]);
     let result = Arc::new(settle(basis, WIRING, &kernels, &feed, nothing, case)?);

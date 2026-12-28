@@ -6,7 +6,7 @@
 use super::STEP_S;
 use super::refinery::{
     Basis, FEEDS, H2, LINKS, Outcome, PRODUCTS, REFORMING, Units, absorber_operation,
-    bed_operation, furnace_operation, hds_kinetics, id, kmol, plant::plant, reformer_drums,
+    bed_operation, furnace_operation, hds_kinetics, id, joints, kmol, plant::plant, reformer_drums,
     reformer_fires, reforming_tubes, regenerator_operation, shift_beds,
 };
 use forl_flowsheet::Port;
@@ -32,7 +32,7 @@ use std::fmt::{Display, Write};
 use std::sync::LazyLock;
 
 /// The units, their level in `docs/twin.md` and what computes them.
-pub const UNITS: [(&str, u8, &str); 22] = [
+pub const UNITS: [(&str, u8, &str); 24] = [
     ("NAPHTHA", 0, "invented:joints"),
     ("REFORMER", 3, "model:forl_unitops::reformer::train"),
     ("REFSEP", 1, "model:forl_flowsheet::drum"),
@@ -42,6 +42,8 @@ pub const UNITS: [(&str, u8, &str); 22] = [
     ("REFOIL", 0, "invented:joints"),
     ("STABILIZER", 2, "model:forl_flowsheet::light_column"),
     ("SPLITTER", 2, "model:forl_flowsheet::light_column"),
+    ("LIGHTCOOLER", 0, "invented:joints"),
+    ("HEAVYCOOLER", 0, "invented:joints"),
     ("SMR", 3, "model:forl_unitops::smr::tube"),
     ("SHIFT", 2, "model:forl_flowsheet::hydrogen_plant"),
     ("KNOCKOUT", 0, "invented:joints"),
@@ -818,6 +820,16 @@ impl Rows<'_> {
                         _ => (Phases::KnownGas(over), (trays.condenser_pa.unwrap(), cold)),
                     };
                     (phases, of, Some(pressure))
+                }
+                ("LIGHTCOOLER" | "HEAVYCOOLER", _) => {
+                    let [cold, hot, _] = TOWERS[1].1;
+                    let trays = units.columns[1].inner().duty().trays;
+                    let pressure = match from {
+                        "LIGHTCOOLER" => (trays.condenser_pa.unwrap(), cold),
+                        _ => (trays.bottom_pa, hot),
+                    };
+                    let phases = Phases::Known(joints::COOLED_K);
+                    (phases, JOINTS, Some(pressure))
                 }
                 _ => match DRUMS.iter().position(|drum| drum.0 == from) {
                     Some(i) => {

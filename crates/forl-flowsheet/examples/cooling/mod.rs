@@ -17,7 +17,6 @@
 //!
 //! numbers: published (tests/fixtures/plant; the number of cells and the hardest hour's heat follow from the day)
 
-use super::gas_machines::Pushed;
 use super::own_gas::{FIRES, HOUR_S, OwnGas};
 use super::refinery::{id, plant::plant};
 use super::{Whole, ZERO_K, pumps};
@@ -28,13 +27,14 @@ use forl_flowsheet::network::moist_air::MoistAir;
 use forl_flowsheet::network::water::Saturation;
 use std::sync::LazyLock;
 
-/// Pilot towers side by side: the least that are enough in every hour of the day.
+/// Pilot towers side by side: the least that were enough in every hour of the day before RC-33.89. Now about 3,200 would do, but the tower keeps its size.
 pub const CELLS: f64 = 3278.0;
-/// What the water takes in the hour that needs them all, W.
+/// What the water took in the hour that needed them all, W. The fans are as strong as that hour asked.
 pub const HARDEST_W: f64 = 385.53e6;
 
-/// Who gives heat to the water. `oils` are both towers with the first drum, the coker and the cracker.
-pub const TAKEN: [&str; 16] = [
+/// Who gives heat to the water. `oils` are both towers with the first drum, the coker and the cracker. `MACHINES` is what those for gas leave behind them, and
+/// `PUMPS` the work of all that lift a liquid which a cooler takes in (RC-33.89).
+pub const TAKEN: [&str; 19] = [
     "oils",
     "DEHEXANIZER",
     "GASPLANT",
@@ -51,6 +51,9 @@ pub const TAKEN: [&str; 16] = [
     "MACHINES",
     "STABILIZER",
     "COLD",
+    "LIGHTCOOLER",
+    "HEAVYCOOLER",
+    "PUMPS",
 ];
 
 const OILS: [&str; 5] = ["TOWER", "OVERHEAD", "VACUUM", "COKER", "CRACKER"];
@@ -87,7 +90,7 @@ pub struct Weather {
 #[derive(Clone, Debug)]
 pub struct Cooled {
     /// In the order of [`TAKEN`], W.
-    pub heats_w: [f64; 16],
+    pub heats_w: [f64; 19],
     pub water_kg_s: f64,
     pub weather: Weather,
     /// From 0 to 1.
@@ -129,8 +132,8 @@ pub fn weather(hour: usize) -> Weather {
     }
 }
 
-/// `machines_w`: the condenser behind the turbine and the coolers behind the machines for gas, as in `pumps::cooled_w`.
-pub fn heats_w(whole: &Whole<'_>, own: &OwnGas, machines_w: [f64; 2]) -> [f64; 16] {
+/// All of [`TAKEN`] but the pumps, whose own work hangs on it, W.
+pub fn others_w(whole: &Whole<'_>, own: &OwnGas) -> Result<[f64; 18], GasError> {
     // What the streams of a unit lose.
     let first = |unit: &str| -(whole.first.units[&id(unit)].heat_into_unit_j as f64);
     let rest = |unit: &str| -(whole.rest.unit(unit).heat_into_unit_j as f64);
@@ -145,10 +148,15 @@ pub fn heats_w(whole: &Whole<'_>, own: &OwnGas, machines_w: [f64; 2]) -> [f64; 1
         each.map(|one| one.1).sum()
     };
     let [dehexanizer, _, splitter] = own.steam.condensers;
+    // The heater of the crude tower warms steam too, and that steam brings the heat into a unit (RC-33.89). What kerosene and diesel give to other feeds
+    // never comes to their coolers.
     let oils = OILS.map(|unit| first(unit) + fires(unit));
+    let warmth = &own.warmth;
+    let elsewhere =
+        own.steam.superheat_j() + HOUR_S * (warmth.given_w("diesel") + warmth.given_w("kerosene"));
     let washed = &own.washed.units[&id("GASREGENERATOR")];
     let hourly = [
-        oils.iter().sum::<f64>(),
+        oils.iter().sum::<f64>() - elsewhere,
         dehexanizer,
         first("GASPLANT") + steam("GASPLANT"),
         // Its outlet warms the reformer's feed first.
@@ -163,9 +171,23 @@ pub fn heats_w(whole: &Whole<'_>, own: &OwnGas, machines_w: [f64; 2]) -> [f64; 1
         fires("NAPHTHATREATER") - own.naphtha.heat_j() as f64,
     ];
     let hourly = hourly.into_iter().map(|joule| joule / HOUR_S);
-    let cold = &own.steam.cold;
-    let colder = [cold.head_w[0], cold.given_w()];
-    let mut each = hourly.chain(machines_w).chain(colder);
+    let steam = &own.steam;
+    let machines_w = [
+        pumps::condensed_w(&steam.mains.parts[2])?,
+        pumps::machines_w(own),
+    ];
+    let colder = [steam.cold.head_w[0], steam.cold.given_w()];
+    let reformates = [
+        rest("LIGHTCOOLER") / HOUR_S,
+        rest("HEAVYCOOLER") / HOUR_S - warmth.given_w("heavy_reformate"),
+    ];
+    let mut each = hourly.chain(machines_w).chain(colder).chain(reformates);
+    Ok(std::array::from_fn(|_| each.next().unwrap()))
+}
+
+/// The same with what the pumps bring.
+pub fn heats_w(others_w: [f64; 18], pumped_w: f64) -> [f64; 19] {
+    let mut each = others_w.into_iter().chain([pumped_w]);
     std::array::from_fn(|_| each.next().unwrap())
 }
 
@@ -198,13 +220,14 @@ pub fn fans() -> Fans {
     }
 }
 
+/// `lifted`: all pumps of the hour, as `pumps::run` found them beside [`others_w`].
 pub fn run(
     whole: &Whole<'_>,
     own: &OwnGas,
-    pushed: &[Pushed],
+    lifted: &[pumps::Lifted],
     hour: usize,
 ) -> Result<Cooled, Uncooled> {
-    let heats_w = heats_w(whole, own, pumps::cooled_w(own, pushed)?);
+    let heats_w = heats_w(others_w(whole, own)?, pumps::in_the_tower_w(lifted));
     in_air(heats_w, weather(hour), CELLS)
 }
 
@@ -260,7 +283,7 @@ pub fn at_full_speed(
 }
 
 /// So many cells for these heats in this air.
-pub fn in_air(heats_w: [f64; 16], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
+pub fn in_air(heats_w: [f64; 19], weather: Weather, cells: f64) -> Result<Cooled, Uncooled> {
     let water_kg_s = pumps::water_kg_s(heats_w.iter().sum())?;
     let (tower, inlet) = cell(water_kg_s, weather, cells)?;
     let relative_humidity = inlet.relative_humidity;

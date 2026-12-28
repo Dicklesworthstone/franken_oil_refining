@@ -17,19 +17,25 @@
 //! - **The coker's heater** gives what the vapors and the coke hold as they leave the drum, and the heat that the books ask for the coking. For the drum's
 //!   vapors the Bureau of Standards' law is used at 714 K, and it ends at 672 K.
 //! - **The naphtha's hydrotreater** has two heaters, one before its bed and one under its stripper: `naphtha_treater/mod.rs`.
-//! - **The hydrogen plant's furnace** keeps its own waste gases and its natural gas. What it has left behind its walls raises steam.
-//! - **Steam is counted, not piped.** Its water is no stream of the network. The two feeds that are warmed before their columns take no steam here, and
-//!   neither does what the coolers of the cracker's products could raise count.
+//! - **The hydrogen plant's furnace** keeps its own waste gases and its natural gas. What leaves its tubes warms its own feed first and raises steam with the rest.
+//! - **Steam is counted, not piped.** Its water is no stream of the network, but it goes round: `deaerator/mod.rs` says who brings it back, who makes it up and
+//!   what warms it (RC-33.89). What the coolers of the cracker's products could raise does not count.
+//! - **Nobody is warmed for nothing** (RC-33.89). Hot products warm the feeds of two columns and one gas, and steam helps where they cannot: `warmth/mod.rs`. Steam
+//!   that a unit takes hotter than its main has a coil in the crude heater or in the furnace: `coils/mod.rs`.
 //! - **The turbine** stands between three mains, with a condenser behind it. The steam reformer takes steam from the high main, what strips takes it from the
-//!   low one, and a reboiler from the lowest one that is warm enough: `forl_flowsheet::steam_turbine`. Three feeds are hotter than their main.
-//!   What that takes is told, and no fire pays for it.
+//!   low one, and a reboiler from the lowest one that is warm enough: `forl_flowsheet::steam_turbine`. The deaerator takes its steam before the last part.
+//!
+//! numbers: published (tests/fixtures/plant)
 
+use super::coils::{self, Before, Coil};
 use super::cold::{self, Cold, Head};
-use super::condensing::{self, Condensed};
-use super::gas_machines;
+use super::condensing::Condensed;
+use super::deaerator::{Deaerated, Water};
+use super::gas_machines::{self, Pushed};
 use super::naphtha_treater::{self, Treated};
 use super::preheat::{self, Leaves, ORDER, Preheat, preheat};
 use super::refinery::{self, ExampleError, Kernels, id, joints, port, reformer_drums, settle};
+use super::warmth::{self, TAKERS, Warmth};
 use super::{Basis, WATER_KG, Whole, ZERO_K, coked, gravity, pumps, tonnes};
 use forl_flowsheet::coker::GRAVITY;
 use forl_flowsheet::cracker::heat::GRAVITY as OIL_GRAVITY;
@@ -39,7 +45,7 @@ use forl_flowsheet::heaters::{
     Stack, WALLS, exchange,
 };
 use forl_flowsheet::network::caloric::CaloricPhase;
-use forl_flowsheet::network::gas::GasData;
+use forl_flowsheet::network::gas::{GasData, GasError};
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::published::amine::{
     AbsorberKernel, AbsorberOperation, RegeneratorKernel,
@@ -50,8 +56,8 @@ use forl_flowsheet::network::{
 };
 use forl_flowsheet::own_gas::{
     BOILER_STACK, Burning, COKER_STACK, COOLED_FLUE_K, CRACKER_STACK, FireKernel,
-    HYDROTREATER_STACK, NAPHTHA_STACK, STRIPPER_STACK, SetAside, Smoke, WARMER_K, air, burning,
-    portions, steam_takes,
+    HYDROTREATER_STACK, NAPHTHA_STACK, STEAM_K, STEAM_PA, STRIPPER_STACK, SetAside, Smoke,
+    WARMER_K, air, burning, portions, steam_takes,
 };
 use forl_flowsheet::steam_turbine::{Asked, Mains, mains};
 use forl_flowsheet::{FlowsheetResult, FlowsheetState, Port, RunError};
@@ -184,14 +190,19 @@ pub struct Steam {
     pub shell: Condensed,
     /// What takes the heat that this water cannot take.
     pub cold: Cold,
+    /// The water on its way back to the boilers.
+    pub deaerated: Deaerated,
 }
 
 impl Steam {
-    /// What no unit takes from any main. It ends in the condenser.
+    /// What neither a unit nor the deaerator takes from any main. It ends in the condenser.
     pub fn left(&self) -> f64 {
-        let made: f64 = self.made.iter().map(|one| one.1).sum();
-        let fed: f64 = self.fed.iter().map(|one| one.kilograms).sum();
-        made - fed - self.condensed.iter().map(|one| one.3).sum::<f64>()
+        self.deaerated.turned_kg_s * HOUR_S
+    }
+
+    /// What the coil in the crude heater gives to the steam of the low main, J.
+    pub fn superheat_j(&self) -> f64 {
+        superheat_j(&self.fed)
     }
 }
 
@@ -202,18 +213,34 @@ pub struct Fed {
     /// [`HIGH`] or [`LOW`].
     pub main: usize,
     pub kilograms: f64,
+    /// How hot the unit takes it, K.
+    pub kelvin: f64,
     /// What it takes from the main's temperature to that of the feed, J.
     pub superheat_j: f64,
+}
+
+fn superheat_j(fed: &[Fed]) -> f64 {
+    let low = fed.iter().filter(|one| one.main == LOW);
+    low.map(|one| one.superheat_j).sum()
 }
 
 /// The first and the last of the three mains.
 pub const HIGH: usize = 0;
 pub const LOW: usize = 2;
 
-/// The most steam that each part of the turbine swallows, kg/s: what comes to it in the usual hour, so that it runs at full load there.
+/// The most steam that each part of the turbine swallows, kg/s: what came to it in the usual hour until RC-33.89, when nobody paid for the boilers' water and
+/// for superheat. A new size would hide a part of what these cost, so the turbine keeps this one and runs at part load.
 pub const FULL_KG_S: [f64; 3] = [52.115_226, 40.839_945, 20.625_008];
 
 pub const HOUR_S: f64 = 3600.0;
+
+/// Two turns of the steam's circle may differ by this share, and it may take so many.
+/// numbers: solver
+const STILL: f64 = 1e-12;
+const TURNS: usize = 60;
+/// Where the search for the temperature of the furnace's flue gas ends, K.
+/// numbers: solver
+const HOTTEST_FLUE_K: f64 = 2_000.0;
 
 pub struct OwnGas {
     /// The wash and the header.
@@ -229,7 +256,13 @@ pub struct OwnGas {
     pub exchanged: Exchanged,
     /// The hydrotreater of the naphtha, which asks for the last two fires.
     pub naphtha: Treated,
+    /// The machines for gas.
+    pub pushed: Vec<Pushed>,
+    /// Who warms two feeds and a gas.
+    pub warmth: Warmth,
     pub steam: Steam,
+    /// The coil for steam in the crude heater, and the one for steam and natural gas in the hydrogen plant's furnace.
+    pub coils: (Before, Coil),
 }
 
 type Refused = RunError<ExampleError>;
@@ -352,10 +385,10 @@ fn cracker(whole: &Whole<'_>, train: &Preheat) -> f64 {
 pub fn duties(
     basis: &Basis,
     whole: &Whole<'_>,
+    train: &Preheat,
     naphtha: &Treated,
     choices: &Choices,
 ) -> Result<([f64; 11], Exchanged), HeaterError> {
-    let train = preheat(whole).expect("a train between towers that have been solved");
     let inlets = whole.rest.inlets("REFORMER");
     let kernel = whole.units.reformer.inner();
     let reformed = kernel.evaluate_with_report(&basis.layout, &inlets, &[])?;
@@ -372,7 +405,7 @@ pub fn duties(
         given[3] as f64,
         treated,
         coker(basis, whole, choices),
-        cracker(whole, &train),
+        cracker(whole, train),
         naphtha.run.charge_j,
         naphtha.run.settled.reboiler_w,
     ];
@@ -507,72 +540,124 @@ fn burn(
     Ok((feeds, burnt))
 }
 
-/// Who makes steam, who uses it, and what it does on its way.
-fn steam(
-    basis: &Basis,
-    whole: &Whole<'_>,
-    dry: &GasPlantRun,
-    boilers_j: f64,
-    washed: &FlowsheetResult,
-    warmer_k: f64,
-) -> Result<Steam, ModelError> {
+/// All that the steam's circle needs to know and does not change.
+struct Needs {
+    /// What the cracker's flue gas and the hydrogen plant's furnace give to boilers, J.
+    given_j: [f64; 2],
+    furnace: Coil,
+    /// Unit, main, kilograms, and how hot the unit takes it, K.
+    fed: [(&'static str, usize, f64, f64); 4],
+    /// Heat, J, and temperature, K.
+    reboilers: Vec<(&'static str, f64, f64)>,
+    condensers: [f64; 3],
+    cold: Cold,
+    warmth: Warmth,
+}
+
+/// The gross heat of all that burns in the hydrogen plant's furnace, J.
+pub fn furnace_gross_j(basis: &Basis, whole: &Whole<'_>) -> Result<f64, ModelError> {
     let layout = &basis.layout;
-    let takes = steam_takes()?;
-    let flue = &whole.outlet("CRACKER", 3).inventory;
-    let hot = whole.front.cracker.inner().operation().flue_k;
-    let cracker_j = warm(basis, flue, hot) - warm(basis, flue, COOLED_FLUE_K);
-    // The furnace's walls lose as much of its gross heat as those of every heater here.
     let burned = whole.rest.inlets("FURNACE");
     let burned: Vec<_> = burned[..3].iter().map(|s| s.inventory.clone()).collect();
     let burned = StreamInventory::mix(layout, &burned)?;
     let burned = burning(layout, &basis.weights, &basis.caloric, &smoke(), &burned)?;
-    let furnace_j = whole.rest.furnace(basis).1.steam_and_walls_j as f64 - WALLS * burned.gross_j;
-    let made = [
-        ("cracker", cracker_j / takes),
-        ("furnace", furnace_j / takes),
-        ("boilers", boilers_j / takes),
+    Ok(burned.gross_j)
+}
+
+/// The heat of the furnace's flue gas, and what it warms before it raises steam: how much that leaves for the steam, J, and the coil.
+fn furnace(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    [steam_kg, steam_k]: [f64; 2],
+) -> Result<(f64, Coil), ModelError> {
+    let layout = &basis.layout;
+    // The furnace's walls lose as much of its gross heat as those of every heater here.
+    let walls_j = WALLS * furnace_gross_j(basis, whole)?;
+    let (_, report) = whole.rest.furnace(basis);
+    let brings_j = report.steam_and_walls_j as f64 - walls_j;
+
+    let high = steam_j_kg(STEAM_K, STEAM_PA)?;
+    let superheat_j = steam_kg * (steam_j_kg(steam_k, STEAM_PA)? - high);
+    let feed = &whole.rest.inlets("SMR")[0].inventory;
+    let rows = feed.rows().iter().filter(|row| *row.0 != WATER);
+    let rows: Vec<_> = rows.map(|(ix, amount)| (*ix, *amount)).collect();
+    let gas = StreamInventory::new(layout, rows, [])?;
+    let warmed_j = warm(basis, &gas, steam_k) - warm(basis, &gas, joints::FIRED_K);
+    let heat_j = superheat_j + warmed_j;
+
+    // A micromole of butane comes through the burners. It holds no heat worth a name, and its record ends at 1000 K.
+    let of = smoke();
+    let burnt = [
+        of.oxygen,
+        of.nitrogen,
+        of.water,
+        of.carbon_dioxide,
+        of.sulfur_dioxide,
     ];
+    let flue = whole.rest.outlet("FURNACE", 0).inventory.rows().iter();
+    let flue = flue.filter(|row| burnt.contains(row.0));
+    let flue: Vec<_> = flue.map(|(ix, amount)| (*ix, *amount)).collect();
+    let flue = &StreamInventory::new(layout, flue, [])?;
+    let chimney_k = refinery::furnace_operation(0).stack_k;
+    let chimney_j = warm(basis, flue, chimney_k);
+    let coil = coils::in_the_furnace(
+        |kelvin| Ok((warm(basis, flue, kelvin) - chimney_j) / HOUR_S),
+        brings_j / HOUR_S,
+        heat_j / HOUR_S,
+        [STEAM_K, steam_k],
+        [chimney_k, HOTTEST_FLUE_K],
+    )?;
+    Ok((brings_j - heat_j, coil))
+}
+
+fn needs(
+    basis: &Basis,
+    whole: &Whole<'_>,
+    dry: &GasPlantRun,
+    train: &Preheat,
+    pushed: &[Pushed],
+    washed: &FlowsheetResult,
+) -> Result<Needs, ModelError> {
+    let layout = &basis.layout;
+    let flue = &whole.outlet("CRACKER", 3).inventory;
+    let hot = whole.front.cracker.inner().operation().flue_k;
+    let cracker_j = warm(basis, flue, hot) - warm(basis, flue, COOLED_FLUE_K);
 
     let water = |stream: &ProcessStream| kmol(stream, WATER) * WATER_KG;
     let front = &whole.front;
     let towers = [&front.tower, &front.vacuum].map(|tower| tower.inner().operation().tower.steam_k);
     let cracker_k = plant("cracker/pashikanti", "steam_temperature") + ZERO_K;
     let reformer_k = plant("smr/petrokemija", "inlet_temperature");
-    // Unit, main, steam, and how hot the unit takes it.
-    let feeds = [
-        ("TOWER", LOW, water(&whole.inlets("TOWER")[1]), towers[0]),
-        ("VACUUM", LOW, water(&whole.inlets("VACUUM")[1]), towers[1]),
-        (
-            "CRACKER",
-            LOW,
-            water(&whole.inlets("CRACKER")[2]),
-            cracker_k,
-        ),
-        ("SMR", HIGH, water(&whole.rest.inlets("SMR")[0]), reformer_k),
+    let low = |unit, index: usize, kelvin| (unit, LOW, water(&whole.inlets(unit)[index]), kelvin);
+    let reformed = water(&whole.rest.inlets("SMR")[0]);
+    let fed = [
+        low("TOWER", 1, towers[0]),
+        low("VACUUM", 1, towers[1]),
+        low("CRACKER", 2, cracker_k),
+        ("SMR", HIGH, reformed, reformer_k),
     ];
+    let (furnace_j, coil) = furnace(basis, whole, [reformed, reformer_k])?;
 
-    let mut reboilers = Vec::new();
     let last = |of: &[f64]| of[of.len() - 1];
     let column = whole.front.dehexanizer.inner();
-    let run = column.evaluate_with_report(layout, &whole.inlets("DEHEXANIZER"), &[])?;
-    let settled = &run.settled;
-    reboilers.push(("DEHEXANIZER", settled.reboiler_w, last(&settled.kelvin)));
-    let mut condensers = [settled.condenser_w, 0.0, 0.0];
-    let two = ["STABILIZER", "SPLITTER"].into_iter();
-    let mut head = None;
-    for ((name, column), taken) in two.zip(&whole.units.columns).zip(&mut condensers[1..]) {
+    let first = column.evaluate_with_report(layout, &whole.inlets("DEHEXANIZER"), &[])?;
+    let run = |i: usize, name: &str| {
         let inlets = whole.rest.inlets(name);
-        let run = column.inner().evaluate_with_report(layout, &inlets, &[])?;
-        let settled = &run.settled;
-        reboilers.push((name, settled.reboiler_w, last(&settled.kelvin)));
-        *taken = settled.condenser_w;
-        head.get_or_insert_with(|| {
-            let trays = &column.inner().duty().trays;
-            Head::of(&run, trays.condenser_pa.unwrap_or(trays.top_pa))
-        });
-    }
-    let head = head.expect("the stabilizer comes first");
-    let drum_w = -(whole.rest.unit("RECONTACT2").heat_into_unit_j as f64) / HOUR_S;
+        whole.units.columns[i]
+            .inner()
+            .evaluate_with_report(layout, &inlets, &[])
+    };
+    let columns = [first, run(0, "STABILIZER")?, run(1, "SPLITTER")?];
+    let names = ["DEHEXANIZER", "STABILIZER", "SPLITTER"];
+    let reboiled = names.into_iter().zip(&columns);
+    let reboiled =
+        reboiled.map(|(name, run)| (name, run.settled.reboiler_w, last(&run.settled.kelvin)));
+    let mut reboilers: Vec<_> = reboiled.collect();
+    let condensers = columns.each_ref().map(|run| run.settled.condenser_w);
+
+    let trays = whole.units.columns[0].inner().duty().trays;
+    let head = Head::of(&columns[1], trays.condenser_pa.unwrap_or(trays.top_pa));
+    let drum_w = pumps::propane_w(basis, whole, pushed)?;
     let cold = cold::run(head, [drum_w, reformer_drums()[2].kelvin], 0.0);
     let cold = cold.map_err(gas_machines::refused)?;
     for (name, settled) in [
@@ -589,46 +674,107 @@ fn steam(
         let heat = run.evaluation.utilities.heating_j as f64;
         reboilers.push((name, heat, run.regeneration.reboiler_k));
     }
-    let ask: Vec<_> = reboilers.iter().map(|r| (r.1 / HOUR_S, r.2)).collect();
+    // Where hot products are not enough. An hour in which they are asks for no steam here.
+    let warmth = warmth::run(whole, train, columns.each_ref())?;
+    let helped = TAKERS.into_iter().zip(warmth.rest);
+    reboilers.extend(helped.map(|(name, (watt, kelvin))| (name, watt * HOUR_S, kelvin)));
+    Ok(Needs {
+        given_j: [cracker_j, furnace_j],
+        furnace: coil,
+        fed,
+        reboilers,
+        condensers,
+        cold,
+        warmth,
+    })
+}
+
+/// Who makes steam, who uses it, and what it does on its way. The superheat of the low main's steam comes from the crude heater, what that burns is missing under
+/// the boilers, and how warm the low main is hangs on their steam. So the fires and the mains are found in turns.
+fn circle(
+    gas: &GasData,
+    burning: &Burning,
+    duties: [f64; 11],
+    needs: &Needs,
+    warmer_k: f64,
+) -> Result<(Vec<Fired>, Steam), Refused> {
+    let gone = |error: GasError| model(error);
+    let takes = steam_takes().map_err(gone)?;
+    let ask: Vec<_> = needs
+        .reboilers
+        .iter()
+        .map(|r| (r.1 / HOUR_S, r.2))
+        .collect();
     let mut fed_kg_s = [0.0; 3];
-    for (_, main, kilograms, _) in feeds {
+    for (_, main, kilograms, _) in needs.fed {
         fed_kg_s[main] += kilograms / HOUR_S;
     }
-    let asked = Asked {
-        made_kg_s: made.iter().map(|one| one.1).sum::<f64>() / HOUR_S,
-        fed_kg_s,
-        reboilers: &ask,
-        warmer_k,
-    };
-    let mut mains = mains(&asked, FULL_KG_S)?;
-    // The mains take the condenser's design pressure for granted. What it really is follows from its steam and its water.
-    let last = &mains.parts[2];
-    let kg_s = last.through_kg_s + last.around_kg_s;
-    let shell = condensing::run(&mains.parts[1].behind, kg_s, pumps::tower_k()[0])?;
-    mains.parts[2] = shell.fall;
-    let taken = reboilers.into_iter().zip(&mains.reboilers);
-    let condensed = taken.map(|((name, joule, kelvin), one)| (name, joule, kelvin, one.1 * HOUR_S));
-    let condensed = condensed.collect();
-    let fed = feeds.into_iter().map(|(unit, main, kilograms, kelvin)| {
-        let from = &mains.steam[main];
-        let hotter = steam_j_kg(kelvin, from.pascal)? - from.j_kg;
-        Ok(Fed {
-            unit,
-            main,
-            kilograms,
-            superheat_j: kilograms * hotter,
-        })
-    });
-    let fed = fed.collect::<Result<_, ModelError>>()?;
-    Ok(Steam {
-        made,
-        fed,
-        condensed,
-        condensers,
-        mains,
-        shell,
-        cold,
-    })
+    let mut hotter_j = 0.0;
+    for _ in 0..TURNS {
+        let mut asks: Vec<_> = duties.into_iter().zip(stacks()).collect();
+        asks[0].0 += hotter_j;
+        let mut fired = portions(gas, burning, &asks, BOILER_STACK).map_err(heater)?;
+        // It names the boilers last.
+        fired[BOILERS..].rotate_right(1);
+        let [cracker_j, furnace_j] = needs.given_j;
+        let made = [
+            ("cracker", cracker_j / takes),
+            ("furnace", furnace_j / takes),
+            ("boilers", fired[BOILERS].given_j / takes),
+        ];
+        let asked = Asked {
+            made_kg_s: made.iter().map(|one| one.1).sum::<f64>() / HOUR_S,
+            fed_kg_s,
+            reboilers: &ask,
+            warmer_k,
+        };
+        let mut mains = mains(&asked, FULL_KG_S).map_err(gone)?;
+        let fed = needs.fed.map(|(unit, main, kilograms, kelvin)| {
+            let from = &mains.steam[main];
+            let hotter = steam_j_kg(kelvin, from.pascal)? - from.j_kg;
+            Ok(Fed {
+                unit,
+                main,
+                kilograms,
+                kelvin,
+                superheat_j: kilograms * hotter,
+            })
+        });
+        let fed: Vec<Fed> = fed.into_iter().collect::<Result<_, _>>().map_err(gone)?;
+        let next = superheat_j(&fed);
+        if (next - hotter_j).abs() > STILL * next.abs() {
+            hotter_j = next;
+            continue;
+        }
+        // The mains take the condenser's design pressure for granted. What it really is follows from its steam and its water.
+        let back = mains.reboilers.iter().zip(&needs.reboilers);
+        let back = back.map(|(one, asks)| (one.1, asks.2 + warmer_k));
+        let water = Water::new(
+            asked.made_kg_s,
+            fed_kg_s.iter().sum(),
+            back,
+            mains.steam[LOW],
+        );
+        let run = water.and_then(|water| water.run(pumps::tower_k()[0]));
+        let (deaerated, shell) = run.map_err(gone)?;
+        mains.parts[2] = shell.fall;
+        let taken = needs.reboilers.iter().zip(&mains.reboilers);
+        let condensed = taken
+            .map(|(&(name, joule, kelvin), one)| (name, joule, kelvin, one.1 * HOUR_S))
+            .collect();
+        let steam = Steam {
+            made,
+            fed,
+            condensed,
+            condensers: needs.condensers,
+            mains,
+            shell,
+            cold: needs.cold.clone(),
+            deaerated,
+        };
+        return Ok((fired, steam));
+    }
+    Err(gone(GasError::NoConvergence { iterations: TURNS }))
 }
 
 /// What the refinery does with its own gas in one hour. `dry` is the gas plant's run in that hour.
@@ -655,15 +801,25 @@ pub fn run_with(
     let (layout, weights, caloric) = (&basis.layout, &basis.weights, &basis.caloric);
     let gas = burning(layout, weights, caloric, &smoke(), &mixed.inventory).map_err(model)?;
     let naphtha = naphtha_treater::run(basis, whole)?;
-    let (duties, exchanged) = duties(basis, whole, &naphtha, choices).map_err(heater)?;
-    let asks: Vec<_> = duties.into_iter().zip(stacks()).collect();
-    let mut fired = portions(&GAS, &gas, &asks, BOILER_STACK).map_err(heater)?;
-    // It names the boilers last.
-    fired[BOILERS..].rotate_right(1);
+    let train = preheat(whole).expect("a train between towers that have been solved");
+    let found = duties(basis, whole, &train, &naphtha, choices);
+    let (duties, exchanged) = found.map_err(heater)?;
+    let pushed = gas_machines::run(basis, whole).map_err(|error| refused("FUELGAS", error))?;
+    let needs = needs(basis, whole, dry, &train, &pushed, &washed).map_err(model)?;
+    let (fired, steam) = circle(&GAS, &gas, duties, &needs, choices.warmer_k)?;
+    let hottest = steam.fed.iter().filter(|one| one.main == LOW);
+    let hottest = hottest.map(|one| one.kelvin).fold(0.0, f64::max);
+    let before = coils::in_the_crude_heater(
+        &GAS,
+        &fired[0],
+        steam.superheat_j() / HOUR_S,
+        [steam.mains.steam[LOW].kelvin, hottest],
+        train.crude,
+        train.warmed.kelvin,
+    );
+    let before = before.map_err(model)?;
     let (blown, burnt) = burn(basis, mixed, &fired)?;
     feeds.extend(blown);
-    let boilers_j = fired[BOILERS].given_j;
-    let steam = steam(basis, whole, dry, boilers_j, &washed, choices.warmer_k).map_err(model)?;
     Ok(OwnGas {
         washed,
         burnt,
@@ -672,7 +828,10 @@ pub fn run_with(
         fired,
         exchanged,
         naphtha,
+        pushed,
+        warmth: needs.warmth,
         steam,
+        coils: (before, needs.furnace),
     })
 }
 

@@ -281,11 +281,16 @@ fn what_is_foretold_and_what_two_plants_would_say() {
         ("coker without recycle", 4, bare),
     ] {
         let other = with(basis, whole, &choices);
+        // The crude's heater warms steam as well, and how hot that comes hangs on how much the turbine swallows (RC-33.89). The crude takes the same.
+        let [now, usual] = [&other, own].map(|own| own.fired[0].given_j - own.steam.superheat_j());
+        assert!((now / usual - 1.0).abs() < 1e-9, "{now} {usual}");
         let other = each_tonne(burned(&other, true), feeds);
         println!("told {name}: {:.4}", other[unit]);
         assert!(other[unit] < ours[unit]);
         for i in (0..5).filter(|i| *i != unit) {
-            assert!((other[i] / ours[i] - 1.0).abs() < 1e-9, "{}", UNITS[i]);
+            if i > 0 {
+                assert!((other[i] / ours[i] - 1.0).abs() < 1e-9, "{}", UNITS[i]);
+            }
         }
     }
     println!(

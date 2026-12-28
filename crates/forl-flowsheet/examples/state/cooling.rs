@@ -1,8 +1,8 @@
 //! The cooling tower in the rows of `crude_state.rs` (RC-33.78).
 //!
 //! - **`COOLING/GASPLANT`** and its like say with `cooled` how much heat of that unit the water takes. `COOLING/oils` has both towers, the coker and the
-//!   cracker together, because hot oil runs between them. `COOLING/TURBINE` is the condenser behind the turbine and `COOLING/MACHINES` the coolers behind
-//!   the machines for gas. `COOLING cooled` is the sum.
+//!   cracker together, because hot oil runs between them. `COOLING/TURBINE` is the condenser behind the turbine. `COOLING/MACHINES` and `COOLING/PUMPS` are
+//!   work that machines for gas and pumps gave to what they move, less what does not come to this water (RC-33.89). `COOLING cooled` is the sum.
 //! - **`COOLING/warm-water`** comes to the tower and `COOLING/cold-water` falls out of its fill. What is missing between them went away as
 //!   `COOLING/evaporated` and `COOLING/drift`. `COOLING/make-up` replaces it and also `COOLING/blowdown`, which keeps the salt down.
 //! - **`COOLING/air`** is the weather at Detroit's airport on 4 February 2019, in the same hour of UTC. Its `mass_flow` is that of dry air.

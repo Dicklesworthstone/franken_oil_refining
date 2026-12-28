@@ -74,7 +74,7 @@ fn every_unit_has_the_level_that_the_twin_document_gives_it() {
     let forgotten: Vec<_> = UNITS.into_iter().filter(|row| row.0 != "PSA").collect();
     assert_eq!(without_a_level(&forgotten), ["PSA"]);
     let proud = UNITS.map(|(unit, level, source)| (unit, level.max(1), source));
-    assert_eq!(without_a_level(&proud).len(), 10);
+    assert_eq!(without_a_level(&proud).len(), 12);
 
     let mut levels = BTreeMap::new();
     for [_, object, quantity, _, _, level, _] in rows(two_hours()) {
@@ -158,7 +158,7 @@ fn what_nobody_computed_is_empty() {
     let expected = ["HEADER.2", "HEADER.3", "NAPHTHA.0", "REFOIL.0"]
         .map(|stream| ["gas_share", "temperature"].map(|of| (stream, of)));
     assert_eq!(empty, BTreeSet::from_iter(expected.into_iter().flatten()));
-    // Known: one feed, and all that leaves the twelve units with a published model. The joints have no pressures.
+    // Known: one feed, and all that leaves the twelve units with a published model, and two products behind their coolers. The joints have no pressures.
     let joints = |stream: &&str| {
         stream
             .split_once('.')
@@ -167,6 +167,6 @@ fn what_nobody_computed_is_empty() {
     assert!(pressures.iter().all(joints), "{pressures:?}");
     assert_eq!(
         pressures.len(),
-        LINKS.len() + PRODUCTS.len() + FEEDS.len() - 21
+        LINKS.len() + PRODUCTS.len() + FEEDS.len() - 23
     );
 }

@@ -1,13 +1,14 @@
-//! The pumps that lift the refinery's liquids in the rows of `crude_state.rs` (RC-33.75, RC-33.77).
+//! The pumps that lift the refinery's liquids in the rows of `crude_state.rs` (RC-33.75, RC-33.77, RC-33.89).
 //!
 //! - **`PUMPS/amine`** and its like are one pump each. `shaft_power` is what the liquid's volume times its rise in pressure asks for over `efficiency`, and
 //!   `power` what the motor draws for it from the wires. `head` is the rise in metres of this liquid.
 //! - **`speed` and `stages`** are the choice with the best efficiency. FORL knows no real pump of a refinery with both.
 //! - **`# lifts`** in the header names the stream that a pump lifts. Feed water, condensate and cooling water are no streams of the refinery's books: they
-//!   know steam only as a heat. The pumps change no stream, because the books know no pressure.
+//!   know steam only as a heat. The pumps change no stream, because the books know no pressure. What a pump gives to its liquid ends in the cooling tower
+//!   (`COOLING/PUMPS`), but for three: the boilers' own water keeps the work of `feed-water` and `condensate`, and propane takes that of `reformer-liquid`.
 //! - **A pump stands still** in an hour in which nothing comes to it. Then its flow, powers, speed, stages and efficiencies are 0.
-//! - **`PUMPS/cooling-water`** has two more rows: the heat that its water takes from the steam behind the turbine and from the coolers behind the machines
-//!   for gas. What it takes from the coolers of the units stands under `COOLING`: `state/cooling.rs`.
+//! - **`PUMPS/cooling-water`** has two more rows: the heat that its water takes from the steam behind the turbine, and the work of the machines for gas that
+//!   ends in it. What it takes from the coolers of the units stands under `COOLING`: `state/cooling.rs`.
 //! - **`PUMPS power`** is the sum at the wires. `TURBINE power_after_pumps` is what the steam's turbine gives beyond it and beyond the machines for gas.
 //!   No generator's loss is counted.
 
@@ -29,7 +30,10 @@ const LINE: Origin<'static> = (
 );
 const COLUMN: Origin<'static> = (Some(2), "model:forl_flowsheet::light_column");
 const STRIPPER: Origin<'static> = (Some(1), "model:forl_flowsheet::naphtha_treater");
-const BOILING: Origin<'static> = (Some(0), "invented:water boils in the feed water's tank");
+const BOILING: Origin<'static> = (
+    Some(1),
+    "model:crates/forl-flowsheet/examples/deaerator/mod.rs",
+);
 
 const fn figure(source: &'static str) -> Origin<'static> {
     (None, source)
@@ -122,7 +126,7 @@ pub fn lifts() -> Vec<(String, &'static str)> {
         .collect()
 }
 
-/// `cooled_w` is the heat of the condenser and of the machines' coolers, `left_w` what the turbine gives beyond the machines for gas.
+/// `cooled_w` is the heat of the condenser and what the machines leave for the water, `left_w` what the turbine gives beyond the machines for gas.
 pub fn write(rows: &mut Rows<'_>, pumps: &[Lifted], cooled_w: [f64; 2], left_w: f64) {
     assert_eq!(pumps.len(), PUMPS.len());
     for (one, (name, _, [low, high])) in pumps.iter().zip(PUMPS) {

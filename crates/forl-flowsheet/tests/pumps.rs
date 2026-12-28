@@ -12,10 +12,10 @@
 #[path = "../examples/crude_state.rs"]
 mod crude_state;
 
-use crude_state::site::cooling::heats_w;
-use crude_state::site::gas_machines::{self, Pushed};
+use crude_state::site::cooling::others_w;
+use crude_state::site::gas_machines::Pushed;
 use crude_state::site::own_gas::{Choices, OwnGas, run_with};
-use crude_state::site::pumps::{Lifted, cooled_w, run};
+use crude_state::site::pumps::{Lifted, in_the_tower_w, run};
 use crude_state::site::refinery::{Basis, plant::figures, plant::plant};
 use crude_state::site::{self, Whole, ZERO_K, tonnes};
 use forl_flowsheet::network::tube::LiquidWater;
@@ -483,18 +483,11 @@ fn what_no_pump_does_is_refused() {
     assert_eq!(refused.refusal_code(), 106);
 }
 
-type Settled = (
-    &'static Basis,
-    Whole<'static>,
-    OwnGas,
-    Vec<Pushed>,
-    Vec<Lifted>,
-);
+type Settled = (&'static Basis, Whole<'static>, OwnGas, Vec<Lifted>);
 
-/// All heat that goes to cooling water.
-fn taken_w(whole: &Whole<'_>, own: &OwnGas, pushed: &[Pushed]) -> f64 {
-    let machines = cooled_w(own, pushed).unwrap();
-    heats_w(whole, own, machines).iter().sum()
+/// All heat that goes to cooling water but what the pumps themselves bring.
+fn others(whole: &Whole<'_>, own: &OwnGas) -> f64 {
+    others_w(whole, own).unwrap().iter().sum()
 }
 
 /// Some tests look at one run of the usual hour.
@@ -506,17 +499,15 @@ fn settled() -> &'static Settled {
         let whole = site::run(basis).expect("the refinery settles");
         let dry = site::parted(basis, &whole);
         let own = run_with(basis, &whole, &dry, &Choices::default()).expect("it burns");
-        let pushed = gas_machines::run(basis, &whole).expect("the machines turn");
-        let taken = taken_w(&whole, &own, &pushed);
-        let lifted = run(basis, &whole, &own, taken).expect("the pumps lift");
-        (basis, whole, own, pushed, lifted)
+        let lifted = run(basis, &whole, &own, others(&whole, &own)).expect("the pumps lift");
+        (basis, whole, own, lifted)
     })
 }
 
 /// Judgment 6 in the usual hour. `check_state.py` does the same for every hour of a day.
 #[test]
 fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
-    let (_, whole, own, pushed, lifted) = settled();
+    let (_, whole, own, lifted) = settled();
     assert_eq!(lifted.len(), 22);
     for one in lifted {
         let Lift {
@@ -536,7 +527,7 @@ fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
     // The cooling water takes what `cooling/mod.rs` says, and no more.
     let cooling = lifted.iter().find(|one| one.name == "cooling-water");
     let cooling = cooling.unwrap();
-    let taken = taken_w(whole, own, pushed);
+    let taken = others(whole, own) + in_the_tower_w(lifted);
     let ends = ["cold_water", "hot_water"].map(|end| {
         let kelvin = plant("pumps/netl-b1a", end) + ZERO_K;
         let boiling = Saturation::at_temperature(kelvin).unwrap();
@@ -555,7 +546,8 @@ fn every_joule_of_the_refinerys_pumps_is_accounted_for() {
 
 #[test]
 fn what_the_refinerys_pumps_need() {
-    let (basis, whole, own, pushed, lifted) = settled();
+    let (basis, whole, own, lifted) = settled();
+    let pushed = &own.pushed;
     for one in lifted {
         let driven = one.driven.unwrap();
         println!(

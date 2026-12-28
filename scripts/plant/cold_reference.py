@@ -11,7 +11,8 @@
 
 What differs from FORL's way:
 - For a day the vapor at the stabilizer's head is not read from FORL. It comes from the drums and the column of `reformer_drum_reference.py`, which start at the
-  reformer's outlet. For the year it stands in the head of the file.
+  reformer's outlet. For the year it stands in the head of the file. The work that comes to the second drum with its gas and its liquid (RC-33.89) is read from
+  the day, where `gas_machines_reference.py` and `pumps_reference.py` find it a second time.
 - Entropy is an integral of the ideal gas's heat capacity by Gauss's rule and the departures of the equation of state. FORL's library has a formula for it.
 - Boiling points are found with Newton's rule at the two fugacities.
 What is the same: Peng and Robinson's equation with the same constants of propane, and the published law of the machine.
@@ -284,7 +285,7 @@ def finite(text):
 def read_day(path):
     """For each hour the rows that this script needs, and the moles of two streams."""
     hours = {}
-    wanted = ("COLD", "COOLING/STABILIZER", "COOLING/COLD", "STABILIZER/condenser", "RECONTACT2", "TURBINE")
+    wanted = ("COLD", "COOLING/STABILIZER", "COOLING/COLD", "STABILIZER/condenser", "RECONTACT2", "TURBINE", "PUMPS/reformer-liquid")
     for line in lines(path):
         cells = line.split("\t")
         if len(cells) != 7 or not cells[0].isdigit():
@@ -293,7 +294,7 @@ def read_day(path):
         if place in ("REFORMER.0", "REFSPLIT.1"):
             if quantity.startswith("amount."):
                 hours.setdefault(time, ({}, {}))[1][place, quantity[7:]] = finite(value)
-        elif place in wanted or place.startswith("COLD/"):
+        elif place in wanted or place.startswith(("COLD/", "MACHINES/net-gas-2.")):
             hours.setdefault(time, ({}, {}))[0][place, quantity] = finite(value)
     if not hours:
         raise SystemExit(f"{path}: no hours")
@@ -311,6 +312,12 @@ def own_head(network, moles):
     kelvin, share, left, vapor = tower.cooled
     comes = tower.V[0] / HOUR * ((1 - share) * left + share * vapor)
     return Head(dict(zip(tower.mix.names, comes)), tower.condenser / HOUR, tower.p0, kelvin), -drum / HOUR, network.at[2][0]
+
+
+def work_w(rows):
+    """What the last machine for the net gas leaves in it behind its coolers, and what the pump for the separator's liquid gives to that, W."""
+    of = lambda what: math.fsum(value for (place, quantity), value in rows.items() if place.startswith("MACHINES/net-gas-2.") and quantity == what)
+    return of("power") - of("cooled") + rows["PUMPS/reformer-liquid", "shaft_power"]
 
 
 def books(rows):
@@ -334,15 +341,17 @@ def day(path):
     network, worst, hours = Network(), Worst(), read_day(path)
     open_most, least, powers, lefts, known = 0.0, math.inf, [], [], {}
     for time, (rows, moles) in hours.items():
-        key = tuple(moles.items())
+        work = work_w(rows)
+        key = (work, *moles.items())
         if key not in known:
-            known[key] = loop(*own_head(network, moles))
+            head, drum_w, drum_k = own_head(network, moles)
+            known[key] = loop(head, drum_w + work, drum_k)
         for name, here in known[key].items():
             worst.compare(f"hour {int(time) // 3600}", name, here, rows[name])
         gaps = books(rows)
         # Signs as the unit counts them: what leaves it is below zero.
         gaps["the stabilizer's condenser"] = -HOUR * (rows["COLD/STABILIZER", "cooled"] + rows["COOLING/STABILIZER", "cooled"]) / rows["STABILIZER/condenser", "heat"] - 1
-        gaps["the second drum"] = -HOUR * rows["COLD/RECONTACT2", "cooled"] / rows["RECONTACT2", "heat"] - 1
+        gaps["the second drum"] = HOUR * rows["COLD/RECONTACT2", "cooled"] / (HOUR * work - rows["RECONTACT2", "heat"]) - 1
         gaps["the turbine"] = (rows["TURBINE", "power_after_fans"] - rows["COLD/machine", "power"] - rows["TURBINE", "power_after_cold"]) / rows["COLD/machine", "power"]
         open_most = max(open_most, greatest(abs(gap) for gap in gaps.values()))
         least = min(least, carnot(rows))

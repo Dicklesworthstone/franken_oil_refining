@@ -530,11 +530,12 @@ fn what_the_choices_move() {
         for (name, run) in runs {
             let other = run.join().unwrap();
             told(name, &other);
-            // Every choice moves something, and none of them the wash or the older fires.
+            // Every choice moves something, and none of them the wash or the older fires. The crude heater warms the low main's steam, and how warm that
+            // comes hangs on the boilers (RC-33.89).
             let moved = |of: fn(&OwnGas) -> f64| of(&other) != of(own);
             assert!(moved(|own| own.steam.left()), "{name}");
             assert_eq!(sulfide_ppm(&other), sulfide_ppm(own), "{name}");
-            for place in ["TOWER/heater", "REFORMER/heater.1", "CRACKER/heater"] {
+            for place in ["VACUUM/heater", "REFORMER/heater.1", "CRACKER/heater"] {
                 assert_eq!(burned(&other, place), burned(own, place), "{name} {place}");
             }
         }

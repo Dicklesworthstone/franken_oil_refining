@@ -17,12 +17,13 @@
 mod crude_state;
 
 use crude_state::site::cooling::{
-    self, CELLS, Cooled, HARDEST_W, TAKEN, Uncooled, Weather, fans, heats_w, in_air, weather,
+    self, CELLS, Cooled, HARDEST_W, TAKEN, Uncooled, Weather, fans, heats_w, in_air, others_w,
+    weather,
 };
 use crude_state::site::own_gas::{FIRES, HOUR_S, OwnGas};
-use crude_state::site::pumps::{cooled_w, tower_k, water_kg_s};
+use crude_state::site::pumps::{self, in_the_tower_w, tower_k, water_kg_s};
 use crude_state::site::refinery::{Basis, id, plant::plant};
-use crude_state::site::{self, Whole, ZERO_K, gas_machines, own_gas, tonnes};
+use crude_state::site::{self, Whole, ZERO_K, own_gas, tonnes};
 use forl_flowsheet::air_cooler::{self, AirCooler, CoolerInlet};
 use forl_flowsheet::cooling_tower::{ALMERIA, CoolingTower, TowerError, TowerInlet};
 use forl_flowsheet::fans::{ALMERIA as SLOWER, Fans};
@@ -572,7 +573,7 @@ fn the_air_for_a_wanted_cold_water() {
     assert_eq!(refused.refusal_code(), Some(106));
 }
 
-type Settled = (&'static Basis, Whole<'static>, OwnGas, [f64; 16], Cooled);
+type Settled = (&'static Basis, Whole<'static>, OwnGas, [f64; 19], Cooled);
 
 /// The usual hour, in the air of the day's first.
 fn settled() -> &'static Settled {
@@ -583,9 +584,11 @@ fn settled() -> &'static Settled {
         let whole = site::run(basis).expect("the refinery settles");
         let dry = site::parted(basis, &whole);
         let own = own_gas::run(basis, &whole, &dry).expect("it burns");
-        let pushed = gas_machines::run(basis, &whole).expect("the machines turn");
-        let heats = heats_w(&whole, &own, cooled_w(&own, &pushed).unwrap());
-        let cooled = cooling::run(&whole, &own, &pushed, 0).expect("the tower cools");
+        let others = others_w(&whole, &own).unwrap();
+        let lifted = pumps::run(basis, &whole, &own, others.iter().sum());
+        let lifted = lifted.expect("the pumps lift");
+        let heats = heats_w(others, in_the_tower_w(&lifted));
+        let cooled = cooling::run(&whole, &own, &lifted, 0).expect("the tower cools");
         (basis, whole, own, heats, cooled)
     })
 }
@@ -596,7 +599,8 @@ fn every_joule_has_a_taker() {
     let (basis, whole, own, heats, cooled) = settled();
     assert_eq!(heats, &cooled.heats_w);
     let all = cooled.heat_w();
-    assert!(heats.iter().all(|heat| *heat > 0.0), "{heats:?}");
+    // The cooler of the heavy reformate has nothing left to do when its exchanger takes all.
+    assert!(heats.iter().all(|heat| *heat >= 0.0), "{heats:?}");
     // The warming of the water, by the record that the pump's flow goes by.
     let [cold_k, warm_k] = tower_k();
     let [cold, warm] = [cold_k, warm_k].map(|kelvin| {
@@ -631,7 +635,7 @@ fn every_joule_has_a_taker() {
         .map(|one| one.1)
         .sum();
     let steam: f64 = own.steam.condensed.iter().map(|one| one.1).sum();
-    let units = "TOWER OVERHEAD DEHEXANIZER VACUUM COKER CRACKER GASPLANT REFORMER REFSEP RECONTACT1 RECONTACT2 STABILIZER SPLITTER SHIFT KNOCKOUT PSA HYDROTREATER HTSEP REGENERATOR";
+    let units = "TOWER OVERHEAD DEHEXANIZER VACUUM COKER CRACKER GASPLANT REFORMER REFSEP RECONTACT1 RECONTACT2 STABILIZER SPLITTER LIGHTCOOLER HEAVYCOOLER SHIFT KNOCKOUT PSA HYDROTREATER HTSEP REGENERATOR";
     let units: f64 = units.split(' ').map(kept).sum();
     let behind = own
         .washed
@@ -640,35 +644,34 @@ fn every_joule_has_a_taker() {
         .map(|unit| unit.heat_into_unit_j as f64)
         .sum::<f64>()
         + own.naphtha.heat_j() as f64;
-    // Two feeds of columns get heat that nobody gives.
-    let nobody = std::array::from_fn::<f64, 3, _>(|i| {
-        let (name, steam) = (own.steam.condensed[i].0, own.steam.condensed[i].1);
-        own.steam.condensers[i] - (steam - kept(name))
-    });
-    let nobody: f64 = nobody.iter().sum();
-    // This water is too warm for two places: it takes a part of the first, and a loop of propane the rest.
+    // This water is too warm for two places: it takes a part of the first, and a loop of propane the rest, with the work that comes to the second.
     let colder = own.steam.condensers[1] - kept("RECONTACT2");
     let cold = &own.steam.cold;
-    let gap = HOUR_S * (cold.head_w[0] + cold.taken_w()) / colder - 1.0;
+    let work = HOUR_S * cold.drum_w + kept("RECONTACT2");
+    let gap = HOUR_S * (cold.head_w[0] + cold.taken_w()) / (colder + work) - 1.0;
     assert!(gap.abs() < 1e-12, "{gap:e}");
-    let gap = (heats[14] + heats[15]) * HOUR_S / (colder + HOUR_S * cold.watt) - 1.0;
+    let gap = (heats[14] + heats[15]) * HOUR_S / (colder + work + HOUR_S * cold.watt) - 1.0;
     assert!(gap.abs() < 1e-9, "{gap:e}");
-    let process: f64 = heats[..12].iter().sum::<f64>() * HOUR_S;
-    let gap = given + steam + nobody - units - behind - process - colder + kept("PSA");
+    // One fire warms steam as well. What hot products give to feeds stays inside (RC-33.89).
+    let process: f64 = heats[..12].iter().chain(&heats[16..18]).sum::<f64>() * HOUR_S;
+    let gap = given + steam - own.steam.superheat_j() - units - behind - process - colder;
     assert!(gap.abs() < 1e-6 * process, "{gap:e}");
+    let passed: f64 = own.warmth.passed.iter().map(|one| one.heat_w).sum();
+    let rest: f64 = own.warmth.rest.iter().map(|one| one.0).sum();
     println!(
-        "told {:.2} MW come from two places that are colder than this water, and all of it has a taker. {:.2} MW of warming come from nobody, and the pressure-swing unit's gas takes {:.2}",
+        "told {:.2} MW come from two places that are colder than this water, and all of it has a taker. Hot products warm two feeds and a gas with {:.2} MW, and steam gives {:.2}",
         colder / 1e6 / HOUR_S,
-        nobody / 1e6 / HOUR_S,
-        kept("PSA") / 1e6 / HOUR_S
+        passed / 1e6,
+        rest / 1e6
     );
     let machines: f64 = heats[12..14].iter().sum();
     let crude = tonnes(basis, whole.comes()[0].1);
     println!(
-        "told {:.1} MW go to {:.0} kg/s of water, {:.2} MW of it from the turbine's condenser and the machines' coolers. The tower takes {:.3} in 100 more or less by its own record",
+        "told {:.1} MW go to {:.0} kg/s of water, {:.2} MW of it from the turbine's condenser and the machines' coolers, and {:.2} are pumps' work. The tower takes {:.3} in 100 more or less by its own record",
         all / 1e6,
         cooled.water_kg_s,
         machines / 1e6,
+        heats[18] / 1e6,
         100.0 * records
     );
     println!(
@@ -685,7 +688,7 @@ fn every_joule_has_a_taker() {
 }
 
 /// The fewest cells that can cool this heat in this air. Each may get no more water than the fill's law covers, and no less.
-fn cells_for(heats: [f64; 16], weather: Weather) -> f64 {
+fn cells_for(heats: [f64; 19], weather: Weather) -> f64 {
     let water = water_kg_s(heats.iter().sum()).unwrap();
     let range = ALMERIA.water_kg_s.map(|each| water / each);
     zero([range[1] * 1.001, range[0] / 1.001], |cells| {
@@ -700,7 +703,7 @@ fn cells_for(heats: [f64; 16], weather: Weather) -> f64 {
 /// The hour that `HARDEST_W` stands for needs every cell. That no other hour needs more, a day shows: it would be refused.
 #[test]
 fn the_hardest_hour_needs_every_cell() {
-    let mut heats = [0.0; 16];
+    let mut heats = [0.0; 19];
     heats[0] = HARDEST_W;
     let least = cells_for(heats, weather(18));
     let tower = in_air(heats, weather(18), CELLS).unwrap();

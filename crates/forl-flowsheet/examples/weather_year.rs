@@ -30,10 +30,11 @@ use forl_flowsheet::cooling_tower::{TowerError, TowerOutlet};
 use forl_flowsheet::light_column::ColumnError;
 use forl_flowsheet::network::gas::GasError;
 use forl_flowsheet::network::tube::LiquidWater;
-use forl_flowsheet::network::water::Steam;
+use forl_flowsheet::pumps::Lift;
 use site::cold::{self, Cold, Head};
 use site::condensing::{self, Condensed};
 use site::cooling::{self, CELLS, HARDEST_W, TAKEN, Uncooled, Weather, fans};
+use site::deaerator::{Deaerated, Water};
 use site::own_gas::OwnGas;
 use site::pumps::{self, Lifted, condensate_j_kg, condensed_w, tower_k, water_kg_s};
 use site::refinery::{Basis, reformer_drums};
@@ -49,11 +50,10 @@ const TURNS: usize = 40;
 
 /// What the usual hour brings to condenser and tower in any weather.
 pub struct Usual {
-    /// The steam that comes to the last part of the turbine, and how much of it, kg/s.
-    pub before: Steam,
-    pub kg_s: f64,
-    /// In the order of [`TAKEN`], W. The turbine's own is that with water of 16 °C.
-    pub heats_w: [f64; 16],
+    /// The boilers' water. How much steam is left for the last part of the turbine hangs on it and on the condenser's water (RC-33.89).
+    pub water: Water,
+    /// In the order of [`TAKEN`], W, with water of 16 °C. The last one here has no part from the pump of the cooling water.
+    pub heats_w: [f64; 19],
     /// The first two parts of the turbine, less the machines for gas and all pumps that know nothing of the condenser, W.
     pub others_w: f64,
     /// What comes to the stabilizer's condenser, and the second drum's heat, W, and temperature, K.
@@ -109,22 +109,33 @@ pub struct Fast {
     pub air: Air,
 }
 
+/// What hangs on the condenser's water in one hour.
+pub struct Behind {
+    pub deaerated: Deaerated,
+    pub shell: Condensed,
+    pub cold: Cold,
+    pub heat_w: f64,
+    /// The pump of the cooling water.
+    pub pump: Lift,
+}
+
 impl Usual {
     pub fn new(basis: &Basis) -> Self {
         let whole = site::run(basis).expect("the refinery settles");
         let dry = site::parted(basis, &whole);
         let own: OwnGas = own_gas::run(basis, &whole, &dry).expect("it burns");
-        let pushed = gas_machines::run(basis, &whole).expect("the machines turn");
-        let cooled_w = pumps::cooled_w(&own, &pushed).expect("water takes it");
-        let heats_w = cooling::heats_w(&whole, &own, cooled_w);
-        let lifted = pumps::run(basis, &whole, &own, heats_w.iter().sum()).expect("they lift");
-        let others = |one: &&Lifted| !["condensate", "cooling-water"].contains(&one.name);
-        let pumps_w: f64 = lifted.iter().filter(others).map(Lifted::wire_w).sum();
-        let machines_w: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
-        let [first, second, last] = &own.steam.mains.parts;
+        let others_w = cooling::others_w(&whole, &own).expect("water takes it");
+        let lifted = pumps::run(basis, &whole, &own, others_w.iter().sum()).expect("they lift");
+        let (own_pumps, others): (Vec<Lifted>, Vec<Lifted>) = lifted
+            .into_iter()
+            .partition(|one| ["condensate", "cooling-water"].contains(&one.name));
+        assert_eq!(own_pumps.len(), 2);
+        let heats_w = cooling::heats_w(others_w, pumps::in_the_tower_w(&others));
+        let pumps_w: f64 = others.iter().map(Lifted::wire_w).sum();
+        let machines_w: f64 = own.pushed.iter().map(gas_machines::Pushed::watt).sum();
+        let [first, second, _] = &own.steam.mains.parts;
         Self {
-            before: second.behind,
-            kg_s: last.through_kg_s + last.around_kg_s,
+            water: own.steam.deaerated.water,
             heats_w,
             others_w: first.watt + second.watt - machines_w - pumps_w,
             head: own.steam.cold.head.clone(),
@@ -132,7 +143,7 @@ impl Usual {
         }
     }
 
-    /// What everybody gives to the water in any weather, W.
+    /// What everybody gives to the water in any weather but the pump that lifts it, W.
     pub fn others_heat_w(&self) -> f64 {
         let each = TAKEN.iter().zip(self.heats_w);
         each.filter(|(name, _)| !["TURBINE", "STABILIZER", "COLD"].contains(name))
@@ -150,20 +161,28 @@ impl Usual {
         })
     }
 
-    /// The condenser with water that comes at `cold_k`, the loop of propane, and all heat that the tower gets then, W.
-    pub fn behind(&self, cold_k: f64) -> Result<(Condensed, Cold, f64), GasError> {
-        let shell = condensing::run(&self.before, self.kg_s, cold_k)?;
+    /// The deaerator and the condenser with water that comes at `cold_k`, the loop of propane, the pump of the cooling water, and all heat that the tower
+    /// gets then, W.
+    pub fn behind(&self, cold_k: f64) -> Result<Behind, GasError> {
+        let (deaerated, shell) = self.water.run(cold_k)?;
         let cold = self.cold(cold_k)?;
-        let heat_w =
+        let others_w =
             self.others_heat_w() + condensed_w(&shell.fall)? + cold.head_w[0] + cold.given_w();
-        Ok((shell, cold, heat_w))
+        let pump = pumps::cooling_water(others_w, cold_k)?;
+        Ok(Behind {
+            deaerated,
+            shell,
+            cold,
+            heat_w: others_w + pumps::shaft_w(&pump)?,
+            pump: pump.1,
+        })
     }
 
     /// The turbine's heat hangs on the water and the water on the heat, so both are found in turns.
     pub fn at_full_speed(&self, weather: Weather, cells: f64) -> Result<Fast, Uncooled> {
         let mut cold_k = tower_k()[0];
         for _ in 0..TURNS {
-            let (shell, _, heat_w) = self.behind(cold_k)?;
+            let Behind { shell, heat_w, .. } = self.behind(cold_k)?;
             let (warm_k, leaves) = cooling::at_full_speed(heat_w, weather, cells)?;
             if (leaves.cold_k - cold_k).abs() < SAME_K {
                 let water_kg_s = water_kg_s(heat_w)?;
@@ -184,17 +203,17 @@ impl Usual {
         fans_w: Option<f64>,
         tower: Option<Air>,
     ) -> Result<Answer, Uncooled> {
-        let (_, cold, heat_w) = self.behind(shell.cold_k)?;
-        let [condensate, cooling] = pumps::behind_the_condenser(&shell.fall, heat_w, shell.cold_k)?;
-        let wire = |lift: pumps::Lift| {
+        let behind = self.behind(shell.cold_k)?;
+        let condensate = pumps::condensate(&shell.fall, behind.deaerated.kelvin)?;
+        let wire = |lift: Lift| {
             let driven = lift.lifted(pumps::INDEX_40).expect("a pump lifts it");
             driven.map_or(0.0, |driven| driven.wire_w)
         };
         Ok(Answer {
             shell,
-            water_kg_s: water_kg_s(heat_w)?,
-            pumps_w: wire(condensate.1) + wire(cooling.1),
-            cold_w: cold.watt,
+            water_kg_s: water_kg_s(behind.heat_w)?,
+            pumps_w: wire(condensate.1) + wire(behind.pump),
+            cold_w: behind.cold.watt,
             fans_w,
             tower,
         })
@@ -205,8 +224,9 @@ impl Usual {
     pub fn gap(&self, shell: &Condensed) -> Result<f64, GasError> {
         let j_kg = |kelvin| LiquidWater::at(kelvin, condensing::water_pa()).map(|at| at.j_kg);
         let water_w = shell.water_kg_s * (j_kg(shell.leaves.warm_k)? - j_kg(shell.cold_k)?);
-        let keeps_w = self.kg_s * condensate_j_kg(shell.fall.behind.pascal)?;
-        Ok((shell.fall.watt + water_w + keeps_w) / (self.kg_s * self.before.j_kg) - 1.0)
+        let kg_s = shell.fall.through_kg_s + shell.fall.around_kg_s;
+        let keeps_w = kg_s * condensate_j_kg(shell.fall.behind.pascal)?;
+        Ok((shell.fall.watt + water_w + keeps_w) / (kg_s * self.water.low.j_kg) - 1.0)
     }
 
     /// What is left of the turbine's work after machines, pumps and fans, W.
@@ -224,7 +244,7 @@ impl Usual {
             dew_k: weather.dew_k.max(FROST_K),
             pascal: weather.pascal,
         };
-        let (shell, _, heat_w) = self.behind(wanted_k)?;
+        let Behind { shell, heat_w, .. } = self.behind(wanted_k)?;
         let water = water_kg_s(heat_w)? / cells;
         let fast = match cooling::at_full_speed(heat_w, air, cells) {
             Ok(fast) => Some(fast),
@@ -248,7 +268,7 @@ impl Usual {
             Ok::<_, GasError>(Air { wet_bulb_k, gap })
         };
         if !frost {
-            let mut heats_w = [0.0; 16];
+            let mut heats_w = [0.0; 19];
             heats_w[0] = heat_w;
             match cooling::in_air(heats_w, air, cells) {
                 Ok(cooled) => {
@@ -327,9 +347,13 @@ fn main() {
     let usual = Usual::new(&site::basis());
     let hours = year();
     for (name, value) in [
-        ("steam_pressure", usual.before.pascal),
-        ("steam_enthalpy", usual.before.j_kg),
-        ("steam_flow", usual.kg_s),
+        ("steam_pressure", usual.water.low.pascal),
+        ("steam_enthalpy", usual.water.low.j_kg),
+        ("steam_made", usual.water.made_kg_s),
+        ("steam_used", usual.water.used_kg_s),
+        ("water_let_out", usual.water.let_out_kg_s),
+        ("reboilers_condensate", usual.water.back_kg_s),
+        ("reboilers_condensate_heat", usual.water.back_w),
         ("other_heats", usual.others_heat_w()),
         ("other_power", usual.others_w),
         ("cells", cells),
@@ -347,7 +371,7 @@ fn main() {
         println!("# head {name}\t{:?}", share * usual.head.mol_s);
     }
     println!(
-        "hour\tkind\tcold_water\tsteam_temperature\tsteam_pressure\tlast_part\tinto_water\tcooling_water\ttwo_pumps\tfans\tleft\twet_bulb\tcondenser_gap\ttower_gap\tlast_part_at_wet_bulb\tcold_water_at_full_speed\tleft_at_full_speed\tpropane_condenses\thead_into_water\tpropane_into_water\tpropane_machine\tpropane_gap"
+        "hour\tkind\tcold_water\tsteam_temperature\tsteam_pressure\tlast_part\tinto_water\tcooling_water\ttwo_pumps\tfans\tleft\twet_bulb\tcondenser_gap\ttower_gap\tlast_part_at_wet_bulb\tcold_water_at_full_speed\tleft_at_full_speed\tpropane_condenses\thead_into_water\tpropane_into_water\tpropane_machine\tpropane_gap\tlast_part_steam"
     );
     let rows = each(&hours, |(hour, weather)| {
         let told = match weather {
@@ -364,13 +388,13 @@ fn main() {
             Told::NoReport => "no report",
         };
         let (Some(answer), Ok(weather)) = (told.answer(), weather) else {
-            return format!("{hour}\t{kind}{}", "\t".repeat(20));
+            return format!("{hour}\t{kind}{}", "\t".repeat(21));
         };
         let shell = &answer.shell;
         let cold = usual.cold(shell.cold_k).expect("a loop of propane");
         let bulb_k = answer.tower.map(|air| air.wet_bulb_k);
         let allowed_k = bulb_k.map_or(tower_k()[0], |kelvin| kelvin.max(tower_k()[0]));
-        let allowed = usual.behind(allowed_k).expect("a condenser").0;
+        let allowed = usual.behind(allowed_k).expect("a condenser").shell;
         // With warm water the fans run at full speed anyway.
         let fast = if shell.cold_k > tower_k()[0] {
             Some(*answer)
@@ -398,6 +422,7 @@ fn main() {
             Some(cold.given_w()),
             Some(cold.watt),
             Some(cold.gap()),
+            Some(shell.fall.through_kg_s + shell.fall.around_kg_s),
         ];
         let numbers =
             numbers.map(|value| value.map_or(String::new(), |value| format!("{value:?}")));

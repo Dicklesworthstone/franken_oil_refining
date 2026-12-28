@@ -161,17 +161,15 @@ fn treated(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
 /// Steam and electricity.
 fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), Refusal> {
     let own = own_gas::run(basis, whole, &site::parted(basis, whole)).map_err(refusal)?;
-    let pushed = gas_machines::run(basis, whole);
-    let pushed = pushed.map_err(|error| (error.refusal_code(), format!("{error:?}")))?;
-    let shed = cooling::run(whole, &own, &pushed, 0);
-    let shed = shed.map_err(|error| {
+    let uncooled = |error: Uncooled| {
         let code = match &error {
             Uncooled::Water(error) => error.refusal_code(),
             Uncooled::Tower(error) => error.refusal_code(),
         };
         (code, format!("{error:?}"))
-    })?;
-    let lifted = pumps::run(basis, whole, &own, shed.heat_w());
+    };
+    let others = cooling::others_w(whole, &own).map_err(|error| uncooled(error.into()))?;
+    let lifted = pumps::run(basis, whole, &own, others.iter().sum());
     let lifted = lifted.map_err(|error| {
         let code = match &error {
             Unlifted::Water(error) => error.refusal_code(),
@@ -179,8 +177,9 @@ fn powered(basis: &Basis, whole: &Whole<'_>, rows: &mut Vec<Row>) -> Result<(), 
         };
         (code, format!("{error:?}"))
     })?;
+    let shed = cooling::run(whole, &own, &lifted, 0).map_err(uncooled)?;
     let turned = own.steam.mains.watt();
-    let pushed: f64 = pushed.iter().map(gas_machines::Pushed::watt).sum();
+    let pushed: f64 = own.pushed.iter().map(gas_machines::Pushed::watt).sum();
     let lifted: f64 = lifted.iter().map(pumps::Lifted::wire_w).sum();
     let left = turned - pushed - lifted - shed.fans_w - own.steam.cold.watt;
     for (name, watt) in [

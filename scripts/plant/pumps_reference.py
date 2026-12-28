@@ -2,7 +2,7 @@
 """The pumps that lift FORL's liquids, calculated a second time without FORL (RC-33.75).
 
     python3 scripts/plant/pumps_reference.py --check [--table TABLE]   the judges' pumps, as in tests/fixtures/plant/pumps_reference.tsv
-    python3 scripts/plant/pumps_reference.py --day DAY                 the refinery's fourteen pumps in every hour of a state file (.tsv or .tsv.gz)
+    python3 scripts/plant/pumps_reference.py --day DAY                 the refinery's 22 pumps in every hour of a state file (.tsv or .tsv.gz)
     python3 scripts/plant/pumps_reference.py --write                   makes the table again
 
 What differs from FORL's way:
@@ -13,7 +13,8 @@ What differs from FORL's way:
   where water boils. With the heats of SR1-86 the cooling water would differ by 1.6 in 10,000, more than the rule allows two calculations to be apart.
 - An oil's volume is summed up from the state file: its cuts by the densities of the header, naphtha by its molecules.
 
-What is the same: the laws themselves, and which unit's pressure stands at each end. Exits 1 if a number is too far away.
+What is the same: the laws themselves, and which unit's pressure stands at each end. How warm and how much the deaerator's water is stands in the day, and
+`own_gas_reference.py` finds that a second time. So does `gas_machines_reference.py` with the work of the machines. Exits 1 if a number is too far away.
 """
 import argparse
 import csv
@@ -207,6 +208,18 @@ def rise(service):
     return (said(f"unit-pump/{service}", "pressure_behind") - said(f"unit-pump/{service}", "pressure_before")) * 1e5
 
 
+# Two pumps for the boilers' own water, which keeps their work, and one whose work the propane takes behind it.
+ELSEWHERE = {"feed-water", "condensate", "reformer-liquid"}
+
+
+def machines_w(day):
+    """W that the cooling water takes behind the machines for gas. The unit that a machine blows into counts the gas as it came to the machine, so its coolers
+    have the machine's work to take away. The cracker keeps its blower's. Behind the last machine for the net gas the propane takes what its cooler leaves."""
+    left = {"air-blower": None, "net-gas-2": "cooled"}
+    each = [(place.split("/")[1].split(".")[0], quantity, value) for (place, quantity), value in day.items() if place.startswith("MACHINES/")]
+    return sum(value for name, quantity, value in each if quantity == left.get(name, "power"))
+
+
 class Pumps:
     """What each lifts, from which pressure to which."""
 
@@ -215,7 +228,6 @@ class Pumps:
         self.atoms, self.cuts, self.dense = atoms, {name: known[0] for name, known in oils.items()}, densities()
         loop, regenerator = said("hydrotreater/bandar-abbas", "pressure") * 1e6, said("amine-circuit/signalta-a", "reboiler_pressure") * 6894.757
         self.condenser = said("turbine/taranto-tap", "condenser_pressure")
-        self.tank = pressure(said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO)
         # Stream, the density's kind, before, behind, fires and exchangers on the way. A pressure given as a pair stands in the state file.
         self.all = {
             "crude": ("feed.crude", said("crude/leona", "specific_gravity") * WATER, AIR, AIR + said("crude-unit/dewania", "charge_pump") * 1e5, 0, 0),
@@ -279,20 +291,24 @@ class Pumps:
                 dense = day[kind]
             if flow:
                 found[name] = lifted(flow, dense, low, low + rise(service))
-        made = sum(value for (place, quantity), value in day.items() if place.startswith("STEAM/from.") and quantity == "steam") / HOUR
-        found["feed-water"] = lifted(made, water_kg_m3(said("cogeneration/trecate-frost", "feed_water_temperature") + ZERO), self.tank, said("cracker/trecate", "steam_pressure") * 1e5 + AIR)
+        # The deaerator is a tank of boiling water between two pumps.
+        warm = day["DEAERATOR", "temperature"]
+        tank = pressure(warm)
+        found["feed-water"] = lifted(day["DEAERATOR", "mass_flow"], water_kg_m3(warm), tank, said("cracker/trecate", "steam_pressure") * 1e5 + AIR)
         last = [day["TURBINE/part.3", name] / HOUR for name in ("steam", "steam_around")]
         pascal = day["TURBINE/condenser", "pressure"]
         cool = boils(pascal)
-        found["condensate"] = lifted(sum(last), water_kg_m3(cool), pascal, self.tank)
+        found["condensate"] = lifted(sum(last), water_kg_m3(cool), pascal, tank)
         steam = sum(last) * (day["TURBINE/condenser", "specific_enthalpy"] - water_j_kg(cool))
-        coolers = sum(value for (place, quantity), value in day.items() if place.startswith("MACHINES/") and quantity == "cooled")
+        coolers = machines_w(day)
         warmth = water_j_kg(WARM) - water_j_kg(COLD)
         kg_m3 = water_kg_m3(COLD)
         head = said("pumps/netl-b1a", "circulating_head") * kg_m3 * G
         cooling = lifted(day["COOLING", "cooled"] / warmth, kg_m3, AIR, AIR + head)
         found["cooling-water"] = cooling | {"temperature_before": COLD, "temperature_warmed": WARM, "from_condenser": steam, "from_coolers": coolers}
         rows = {(f"PUMPS/{name}", quantity): value for name, one in found.items() for quantity, value in one.items()}
+        # The work of the others ends in a liquid that a cooler takes in, and the cooling water keeps its own pump's.
+        rows["COOLING/PUMPS", "cooled"] = sum(one["shaft_power"] for name, one in found.items() if name not in ELSEWHERE)
         total = sum(one["power"] for one in found.values())
         return rows | {("PUMPS", "power"): total, ("TURBINE", "power_after_pumps"): day["TURBINE", "power_left"] - total}
 
@@ -303,7 +319,7 @@ def whole_day(path):
     worst = {"K": (-1.0, None), "share": (-1.0, None)}
     for i, day in enumerate(hours):
         found = every.hour(day)
-        theirs = {name for name in day if name[0].startswith("PUMPS") or name == ("TURBINE", "power_after_pumps")}
+        theirs = {name for name in day if name[0].startswith("PUMPS") or name in {("TURBINE", "power_after_pumps"), ("COOLING/PUMPS", "cooled")}}
         missing = theirs ^ found.keys()
         # A pump to which nothing comes stands still, and all its rows but these are zero.
         stands = {name for name in missing if day.get((name[0], "mass_flow")) == 0}

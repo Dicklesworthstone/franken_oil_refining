@@ -1,0 +1,729 @@
+role	place	quantity	value
+component	H2	H:2	
+component	CH4	C:1 H:4	
+component	C2H6	C:2 H:6	
+component	C3H8	C:3 H:8	
+component	C4H10	C:4 H:10	
+component	C5H12	C:5 H:12	
+component	C6H14	C:6 H:14	
+component	C7H16	C:7 H:16	
+component	C8H18	C:8 H:18	
+component	C9H20	C:9 H:20	
+component	C10H22	C:10 H:22	
+component	C6H12	C:6 H:12	
+component	C7H14	C:7 H:14	
+component	C8H16	C:8 H:16	
+component	C9H18	C:9 H:18	
+component	C10H20	C:10 H:20	
+component	C6H6	C:6 H:6	
+component	C7H8	C:7 H:8	
+component	C8H10	C:8 H:10	
+component	C9H12	C:9 H:12	
+component	C10H14	C:10 H:14	
+component	CO	C:1 O:1	
+component	CO2	C:1 O:2	
+component	H2O	H:2 O:1	
+component	N2	N:2	
+component	H2S	H:2 S:1	
+component	C5H13NO2	C:5 H:13 N:1 O:2	
+component	O2	O:2	
+component	SO2	O:2 S:1	
+component	propylene	C:3 H:6	
+component	ethylene	C:2 H:4	
+component	isobutane	C:4 H:10	
+component	isobutene	C:4 H:8	
+component	cis-2-butene	C:4 H:8	
+component	trans-2-butene	C:4 H:8	
+component	1-pentene	C:5 H:10	
+oil	leona-4	830.0848871 473.15 523.15	
+oil	leona-5	858.8566343 523.15 573.15	
+oil	leona-6	880.7351504000001 573.15 616.4833333333333	
+oil	leona-7	906.2101349000001 616.4833333333333 675.3722222222223	
+oil	leona-8	926.3903187 675.3722222222223 734.2611111111111	
+oil	leona-9	953.9632431 734.2611111111111 793.15	
+oil	leona-10	972.1209824745052 793.15 823.15	
+oil	leona-11	987.9020353325233 823.15 873.15	
+oil	leona-12	1052.1014363226632 873.15 1329.0832344367286	
+oil	coke	- - -	
+oil	coker-naphtha	737.276022 - -	
+oil	coker-gas-oil	908.1082710000001 - -	
+oil	cracked-gasoline	699.3132999999999 - -	
+oil	cycle-oils	999.019 - -	
+oil	catalyst-metals	- - -	
+in	feed.crude		
+in	feed.tower-steam		
+in	feed.vacuum-steam		
+in	feed.cracker-air		
+in	feed.cracker-steam		
+in	feed.natural-gas-and-steam		
+in	feed.furnace-gas		
+in	feed.air		
+in	feed.TOWERFIRE-air		
+in	feed.VACUUMFIRE-air		
+in	feed.REFORMERFIRE1-air		
+in	feed.REFORMERFIRE2-air		
+in	feed.REFORMERFIRE3-air		
+in	feed.REFORMERFIRE4-air		
+in	feed.TREATERFIRE-air		
+in	feed.COKERFIRE-air		
+in	feed.CRACKERFIRE-air		
+in	feed.BOILERS-air		
+in	feed.NAPHTHAFIRE-air		
+in	feed.STRIPPERFIRE-air		
+in	feed.NAPHTHATREATER-naphtha		
+out	TOWER.2		
+out	TOWER.7		
+out	OVERHEAD.1		
+out	DEHEXANIZER.1		
+out	VACUUM.0		
+out	VACUUM.1		
+out	VACUUM.5		
+out	COKER.0		
+out	COKER.2		
+out	COKER.3		
+out	CRACKER.3		
+out	CRACKER.4		
+out	CRACKER.5		
+out	GASPLANT.1		
+out	GASPLANT.2		
+out	GASPLANT.3		
+out	STABILIZER.1		
+out	LIGHTCOOLER.0		
+out	HEAVYCOOLER.0		
+out	KNOCKOUT.0		
+out	FURNACE.0		
+out	HEADER.2		
+out	HEADER.3		
+out	HTSEP.0		
+out	REGENERATOR.1		
+out	GASREGENERATOR.1		
+out	TOWERFIRE.0		
+out	VACUUMFIRE.0		
+out	REFORMERFIRE1.0		
+out	REFORMERFIRE2.0		
+out	REFORMERFIRE3.0		
+out	REFORMERFIRE4.0		
+out	TREATERFIRE.0		
+out	COKERFIRE.0		
+out	CRACKERFIRE.0		
+out	BOILERS.0		
+out	NAPHTHAFIRE.0		
+out	STRIPPERFIRE.0		
+out	NAPHTHATREATER.0		
+out	NAPHTHATREATER.1		
+out	NAPHTHATREATER.2		
+heaters	TOWER/heater		
+heaters	VACUUM/heater		
+heaters	REFORMER/heater.1		
+heaters	REFORMER/heater.2		
+heaters	REFORMER/heater.3		
+heaters	REFORMER/heater.4		
+heaters	HYDROTREATER/heater		
+heaters	COKER/heater		
+heaters	CRACKER/heater		
+heaters	BOILERS/tubes		
+heaters	NAPHTHATREATER/heater		
+heaters	NAPHTHATREATER/reboiler		
+fires	TOWERFIRE		
+fires	VACUUMFIRE		
+fires	REFORMERFIRE1		
+fires	REFORMERFIRE2		
+fires	REFORMERFIRE3		
+fires	REFORMERFIRE4		
+fires	TREATERFIRE		
+fires	COKERFIRE		
+fires	CRACKERFIRE		
+fires	BOILERS		
+fires	NAPHTHAFIRE		
+fires	STRIPPERFIRE		
+pumps	PUMPS/crude		
+pumps	PUMPS/crude-residue		
+pumps	PUMPS/vacuum-residue		
+pumps	PUMPS/gas-oils		
+pumps	PUMPS/diesels		
+pumps	PUMPS/naphtha		
+pumps	PUMPS/treated-naphtha		
+pumps	PUMPS/reformer-liquid		
+pumps	PUMPS/amine		
+pumps	PUMPS/fuel-gas-amine		
+pumps	PUMPS/cracked-gasoline		
+pumps	PUMPS/feed-water		
+pumps	PUMPS/condensate		
+pumps	PUMPS/cooling-water		
+pumps	PUMPS/tower-reflux		
+pumps	PUMPS/tower-top-pumparound		
+pumps	PUMPS/tower-middle-pumparound		
+pumps	PUMPS/tower-bottom-pumparound		
+pumps	PUMPS/unstabilized-naphtha		
+pumps	PUMPS/kerosene		
+pumps	PUMPS/vacuum-reflux		
+pumps	PUMPS/vacuum-pumparound		
+cooled	COOLING/oils		
+cooled	COOLING/DEHEXANIZER		
+cooled	COOLING/GASPLANT		
+cooled	COOLING/REFSEP		
+cooled	COOLING/RECONTACT1		
+cooled	COOLING/SPLITTER		
+cooled	COOLING/SHIFT		
+cooled	COOLING/KNOCKOUT		
+cooled	COOLING/HTSEP		
+cooled	COOLING/REGENERATOR		
+cooled	COOLING/GASREGENERATOR		
+cooled	COOLING/NAPHTHATREATER		
+cooled	COOLING/TURBINE		
+cooled	COOLING/MACHINES		
+cooled	COOLING/STABILIZER		
+cooled	COOLING/COLD		
+cooled	COOLING/LIGHTCOOLER		
+cooled	COOLING/HEAVYCOOLER		
+cooled	COOLING/PUMPS		
+came	feed.crude	enthalpy	-673060699815.0
+came	feed.tower-steam	enthalpy	-86238662367.0
+came	feed.tower-steam	temperature	613.15
+came	feed.tower-steam	amount.H2O	373577.574244
+came	STEAM/to.TOWER	main_pressure	450000.0
+came	feed.vacuum-steam	enthalpy	-26482716024.0
+came	feed.vacuum-steam	temperature	655.3722222222223
+came	feed.vacuum-steam	amount.H2O	115496.306579
+came	STEAM/to.VACUUM	main_pressure	450000.0
+came	feed.cracker-air	enthalpy	28083766214.0
+came	feed.cracker-air	amount.N2	4543842.125339
+came	feed.cracker-air	amount.O2	1204044.245396
+came	MACHINES/air-blower.1	power	7888387.47571996
+came	feed.cracker-air	temperature	464.15
+came	feed.cracker-steam	enthalpy	-233010695862.0
+came	feed.cracker-steam	temperature	473.15
+came	feed.cracker-steam	amount.H2O	987996.628331
+came	STEAM/to.CRACKER	main_pressure	450000.0
+came	feed.natural-gas-and-steam	enthalpy	-127812246710.0
+came	feed.natural-gas-and-steam	temperature	772.9999999885385
+came	feed.natural-gas-and-steam	amount.H2	2187.9
+came	feed.natural-gas-and-steam	amount.CH4	147889.8
+came	feed.natural-gas-and-steam	amount.CO2	1453.5
+came	feed.natural-gas-and-steam	amount.H2O	532403.28
+came	feed.natural-gas-and-steam	amount.N2	1468.8
+came	STEAM/to.SMR	main_pressure	3951325.0
+came	feed.furnace-gas	enthalpy	-842100636.0
+came	feed.air	enthalpy	-2175317340.0
+came	feed.air	amount.H2O	9323.713707
+came	feed.air	amount.N2	737136.396133
+came	feed.air	amount.O2	195329.153468
+came	feed.air	temperature	301.0000000075168
+came	feed.TOWERFIRE-air	enthalpy	-704498768.0
+came	feed.TOWERFIRE-air	amount.N2	3851740.524057
+came	feed.TOWERFIRE-air	amount.O2	1020648.579951
+came	feed.TOWERFIRE-air	temperature	293.15
+came	feed.VACUUMFIRE-air	enthalpy	-181764626.0
+came	feed.VACUUMFIRE-air	amount.N2	993770.617595
+came	feed.VACUUMFIRE-air	amount.O2	263333.04731
+came	feed.VACUUMFIRE-air	temperature	293.15
+came	feed.REFORMERFIRE1-air	enthalpy	-59341836.0
+came	feed.REFORMERFIRE1-air	amount.N2	324442.518267
+came	feed.REFORMERFIRE1-air	amount.O2	85971.98941
+came	feed.REFORMERFIRE1-air	temperature	293.15
+came	feed.REFORMERFIRE2-air	enthalpy	-59755084.0
+came	feed.REFORMERFIRE2-air	amount.N2	326701.889535
+came	feed.REFORMERFIRE2-air	amount.O2	86570.686041
+came	feed.REFORMERFIRE2-air	temperature	293.15
+came	feed.REFORMERFIRE3-air	enthalpy	-33665502.0
+came	feed.REFORMERFIRE3-air	amount.N2	184061.046117
+came	feed.REFORMERFIRE3-air	amount.O2	48773.182973
+came	feed.REFORMERFIRE3-air	temperature	293.15
+came	feed.REFORMERFIRE4-air	enthalpy	-22208391.0
+came	feed.REFORMERFIRE4-air	amount.N2	121421.021252
+came	feed.REFORMERFIRE4-air	amount.O2	32174.595392
+came	feed.REFORMERFIRE4-air	temperature	293.15
+came	feed.TREATERFIRE-air	enthalpy	-64742123.0
+came	feed.TREATERFIRE-air	amount.N2	353967.769501
+came	feed.TREATERFIRE-air	amount.O2	93795.70068
+came	feed.TREATERFIRE-air	temperature	293.15
+came	feed.COKERFIRE-air	enthalpy	-298423482.0
+came	feed.COKERFIRE-air	amount.N2	1631585.279453
+came	feed.COKERFIRE-air	amount.O2	432343.55693
+came	feed.COKERFIRE-air	temperature	293.15
+came	feed.CRACKERFIRE-air	enthalpy	-264277129.0
+came	feed.CRACKERFIRE-air	amount.N2	1444895.258229
+came	feed.CRACKERFIRE-air	amount.O2	382873.738321
+came	feed.CRACKERFIRE-air	temperature	293.15
+came	feed.BOILERS-air	enthalpy	-1083386372.0
+came	feed.BOILERS-air	amount.N2	5923251.237929
+came	feed.BOILERS-air	amount.O2	1569565.220431
+came	feed.BOILERS-air	temperature	293.15
+came	feed.NAPHTHAFIRE-air	enthalpy	-36672074.0
+came	feed.NAPHTHAFIRE-air	amount.N2	200499.018349
+came	feed.NAPHTHAFIRE-air	amount.O2	53128.978207
+came	feed.NAPHTHAFIRE-air	temperature	293.15
+came	feed.STRIPPERFIRE-air	enthalpy	-49616596.0
+came	feed.STRIPPERFIRE-air	amount.N2	271271.238385
+came	feed.STRIPPERFIRE-air	amount.O2	71882.465215
+came	feed.STRIPPERFIRE-air	temperature	293.15
+came	feed.NAPHTHATREATER-naphtha	enthalpy	-80435161505.0
+came	DEAERATOR	make_up	10.326514308491369
+came	DEAERATOR	make_up_temperature	288.15
+came	TOWER.2	enthalpy	-69619696776.0
+came	TOWER.7	enthalpy	-106417374088.0
+came	OVERHEAD.1	enthalpy	0.0
+came	DEHEXANIZER.1	enthalpy	-24359850850.0
+came	VACUUM.0	enthalpy	0.0
+came	VACUUM.1	enthalpy	0.0
+came	VACUUM.5	enthalpy	-32900298386.0
+came	COKER.0	enthalpy	64531416978.0
+came	COKER.2	enthalpy	-46248598408.0
+came	COKER.3	enthalpy	-94129317084.0
+came	CRACKER.3	amount.CO2	873643.101796
+came	CRACKER.3	amount.H2O	338132.51445
+came	CRACKER.3	amount.N2	4556927.00039
+came	CRACKER.3	amount.O2	156573.339679
+came	CRACKER.3	amount.SO2	4761.546696
+came	CRACKER.4	enthalpy	-281440894860.0
+came	CRACKER.5	enthalpy	25013.0
+came	GASPLANT.1	enthalpy	-72779668306.0
+came	GASPLANT.2	enthalpy	-40143710894.0
+came	GASPLANT.3	enthalpy	22108516550.0
+came	STABILIZER.1	enthalpy	-22880819442.0
+came	LIGHTCOOLER.0	enthalpy	-13036279485.0
+came	HEAVYCOOLER.0	enthalpy	-4203257761.0
+came	KNOCKOUT.0	enthalpy	-88128455441.0
+came	FURNACE.0	amount.H2	1e-06
+came	FURNACE.0	amount.C4H10	1e-06
+came	FURNACE.0	amount.CO	1e-06
+came	FURNACE.0	amount.CO2	160179.816943
+came	FURNACE.0	amount.H2O	240339.990015
+came	FURNACE.0	amount.N2	738710.542553
+came	FURNACE.0	amount.O2	32602.244107
+came	FURNACE.0	amount.SO2	0.084966
+came	FURNACE.0	temperature	394.1499999909932
+came	HEADER.2	enthalpy	0.0
+came	HEADER.3	enthalpy	0.0
+came	HTSEP.0	enthalpy	-139397466829.0
+came	REGENERATOR.1	enthalpy	-382144123.0
+came	GASREGENERATOR.1	enthalpy	-921550757.0
+came	TOWERFIRE.0	amount.CO2	360374.972116
+came	TOWERFIRE.0	amount.H2O	640719.280954
+came	TOWERFIRE.0	amount.N2	3851740.540169
+came	TOWERFIRE.0	amount.O2	339884.867796
+came	TOWERFIRE.0	amount.SO2	29.099562
+came	TOWERFIRE.0	temperature	421.5759259259259
+came	VACUUMFIRE.0	amount.CO2	92978.760221
+came	VACUUMFIRE.0	amount.H2O	165309.161296
+came	VACUUMFIRE.0	amount.N2	993770.621752
+came	VACUUMFIRE.0	amount.O2	87692.198591
+came	VACUUMFIRE.0	amount.SO2	7.50785
+came	VACUUMFIRE.0	temperature	421.5759259259259
+came	REFORMERFIRE1.0	amount.CO2	33142.134876
+came	REFORMERFIRE1.0	amount.H2O	58924.194172
+came	REFORMERFIRE1.0	amount.N2	324442.519749
+came	REFORMERFIRE1.0	amount.O2	23365.081286
+came	REFORMERFIRE1.0	amount.SO2	2.676162
+came	REFORMERFIRE1.0	temperature	458.9833333333333
+came	REFORMERFIRE2.0	amount.CO2	34785.552537
+came	REFORMERFIRE2.0	amount.H2O	61846.065708
+came	REFORMERFIRE2.0	amount.N2	326701.89109
+came	REFORMERFIRE2.0	amount.O2	20859.291786
+came	REFORMERFIRE2.0	amount.SO2	2.808864
+came	REFORMERFIRE2.0	temperature	579.3537037037037
+came	REFORMERFIRE3.0	amount.CO2	19597.882314
+came	REFORMERFIRE3.0	amount.H2O	34843.54364
+came	REFORMERFIRE3.0	amount.N2	184061.046993
+came	REFORMERFIRE3.0	amount.O2	11751.946349
+came	REFORMERFIRE3.0	amount.SO2	1.58249
+came	REFORMERFIRE3.0	temperature	579.3537037037037
+came	REFORMERFIRE4.0	amount.CO2	12928.291655
+came	REFORMERFIRE4.0	amount.H2O	22985.5189
+came	REFORMERFIRE4.0	amount.N2	121421.02183
+came	REFORMERFIRE4.0	amount.O2	7752.500353
+came	REFORMERFIRE4.0	amount.SO2	1.043934
+came	REFORMERFIRE4.0	temperature	579.3537037037037
+came	TREATERFIRE.0	amount.CO2	35893.705404
+came	TREATERFIRE.0	amount.H2O	63816.277204
+came	TREATERFIRE.0	amount.N2	353967.771106
+came	TREATERFIRE.0	amount.O2	25990.958328
+came	TREATERFIRE.0	amount.SO2	2.898346
+came	TREATERFIRE.0	temperature	415.65
+came	COKERFIRE.0	amount.CO2	161259.072945
+came	COKERFIRE.0	amount.H2O	286706.362154
+came	COKERFIRE.0	amount.N2	1631585.286662
+came	COKERFIRE.0	amount.O2	127718.281558
+came	COKERFIRE.0	amount.SO2	13.02135
+came	COKERFIRE.0	temperature	477.4555555555556
+came	CRACKERFIRE.0	amount.CO2	149752.95285
+came	CRACKERFIRE.0	amount.H2O	266249.356074
+came	CRACKERFIRE.0	amount.N2	1444895.264924
+came	CRACKERFIRE.0	amount.O2	99984.015182
+came	CRACKERFIRE.0	amount.SO2	12.092252
+came	CRACKERFIRE.0	temperature	508.7055555555556
+came	BOILERS.0	amount.CO2	580663.760114
+came	BOILERS.0	amount.H2O	1032375.985148
+came	BOILERS.0	amount.N2	5923251.263889
+came	BOILERS.0	amount.O2	472666.580299
+came	BOILERS.0	amount.SO2	46.887444
+came	BOILERS.0	temperature	442.0388888888889
+came	NAPHTHAFIRE.0	amount.CO2	21036.104219
+came	NAPHTHAFIRE.0	amount.H2O	37400.592758
+came	NAPHTHAFIRE.0	amount.N2	200499.019289
+came	NAPHTHAFIRE.0	amount.O2	13390.878986
+came	NAPHTHAFIRE.0	amount.SO2	1.698623
+came	NAPHTHAFIRE.0	temperature	741.4833333333333
+came	STRIPPERFIRE.0	amount.CO2	30695.081403
+came	STRIPPERFIRE.0	amount.H2O	54573.51928
+came	STRIPPERFIRE.0	amount.N2	271271.239757
+came	STRIPPERFIRE.0	amount.O2	13898.145605
+came	STRIPPERFIRE.0	amount.SO2	2.478567
+came	STRIPPERFIRE.0	temperature	592.5944444444444
+came	NAPHTHATREATER.0	enthalpy	-80082447464.0
+came	NAPHTHATREATER.1	enthalpy	-335808942.0
+came	NAPHTHATREATER.2	enthalpy	237104932.0
+came	STEAM	pressure	3951325.0
+came	DEAERATOR	let_out_by_the_boilers	0.2707725552665608
+came	TOWER/heater	gross_heat	312410729263.266
+came	VACUUM/heater	gross_heat	80603717053.19566
+came	REFORMER/heater.1	gross_heat	28731069942.665848
+came	REFORMER/heater.2	gross_heat	30155756290.129276
+came	REFORMER/heater.3	gross_heat	16989494787.163239
+came	REFORMER/heater.4	gross_heat	11207595801.101528
+came	HYDROTREATER/heater	gross_heat	31116419146.87435
+came	COKER/heater	gross_heat	139796235807.67236
+came	CRACKER/heater	gross_heat	129821527102.08159
+came	BOILERS/tubes	gross_heat	503380097934.8856
+came	NAPHTHATREATER/heater	gross_heat	18236296005.205765
+came	NAPHTHATREATER/reboiler	gross_heat	26609707972.993687
+came	feed.furnace-gas	amount.H2	158.767576
+came	feed.furnace-gas	amount.CH4	10608.560756
+came	feed.furnace-gas	amount.C2H6	123.239167
+came	feed.furnace-gas	amount.CO2	105.474963
+came	feed.furnace-gas	amount.N2	106.585226
+came	PURIFIER.1	amount.H2	49389.87757
+came	PURIFIER.1	amount.CH4	35962.732043
+came	PURIFIER.1	amount.CO	752.536618
+came	PURIFIER.1	amount.CO2	112478.688039
+came	PURIFIER.1	amount.N2	1467.3312
+came	PURGE.1	amount.H2	87914.739111
+came	PURGE.1	amount.CH4	10.432633
+came	PURGE.1	amount.C2H6	2.842751
+came	PURGE.1	amount.C3H8	2.093437
+came	PURGE.1	amount.C4H10	0.547345
+came	PURGE.1	amount.CO	0.117955
+came	PURGE.1	amount.CO2	0.640414
+came	PURGE.1	amount.N2	0.229994
+came	PURGE.1	amount.H2S	0.084966
+came	PUMPS/crude	power	289514.5578978787
+came	PUMPS/crude	shaft_power	277933.97558196355
+came	PUMPS/crude-residue	power	50642.84412062914
+came	PUMPS/crude-residue	shaft_power	47775.836450823546
+came	PUMPS/vacuum-residue	power	68598.16731541182
+came	PUMPS/vacuum-residue	shaft_power	65025.772951488034
+came	PUMPS/gas-oils	power	93328.44112571428
+came	PUMPS/gas-oils	shaft_power	88846.47009088658
+came	PUMPS/diesels	power	324273.1797764132
+came	PUMPS/diesels	shaft_power	311302.25258535665
+came	PUMPS/naphtha	power	124121.48581588533
+came	PUMPS/naphtha	shaft_power	118567.27561107294
+came	PUMPS/treated-naphtha	power	21319.885002137093
+came	PUMPS/treated-naphtha	shaft_power	19771.777740754424
+came	PUMPS/reformer-liquid	power	126567.90763067808
+came	PUMPS/reformer-liquid	shaft_power	120930.50991146258
+came	PUMPS/amine	power	98705.58941682335
+came	PUMPS/amine	shaft_power	94032.45236290291
+came	PUMPS/fuel-gas-amine	power	31863.433840897953
+came	PUMPS/fuel-gas-amine	shaft_power	29804.952201558168
+came	PUMPS/cracked-gasoline	power	46921.410977116735
+came	PUMPS/cracked-gasoline	shaft_power	44207.52595900871
+came	PUMPS/feed-water	power	291899.0258182583
+came	PUMPS/feed-water	shaft_power	280223.06478552794
+came	PUMPS/condensate	power	5020.112361182745
+came	PUMPS/condensate	shaft_power	4466.223064753641
+came	PUMPS/cooling-water	power	2825646.0952076716
+came	PUMPS/cooling-water	shaft_power	2712620.251399365
+came	PUMPS/tower-reflux	power	55089.41960323707
+came	PUMPS/tower-reflux	shaft_power	52042.97188883771
+came	PUMPS/tower-top-pumparound	power	114529.25367122523
+came	PUMPS/tower-top-pumparound	shaft_power	109303.71974444148
+came	PUMPS/tower-middle-pumparound	power	136836.97565400088
+came	PUMPS/tower-middle-pumparound	shaft_power	130852.90950687915
+came	PUMPS/tower-bottom-pumparound	power	67372.48707379328
+came	PUMPS/tower-bottom-pumparound	shaft_power	63846.788042901324
+came	PUMPS/unstabilized-naphtha	power	40472.13508533624
+came	PUMPS/unstabilized-naphtha	shaft_power	38031.04914892186
+came	PUMPS/kerosene	power	30699.879396430286
+came	PUMPS/kerosene	shaft_power	28695.1138721271
+came	PUMPS/vacuum-reflux	power	137362.5842657829
+came	PUMPS/vacuum-reflux	shaft_power	131360.8765766297
+came	PUMPS/vacuum-pumparound	power	253522.71540493093
+came	PUMPS/vacuum-pumparound	shaft_power	243381.8067887337
+came	MACHINES/rich-gas.1	power	1596082.5455343868
+came	MACHINES/rich-gas.2	power	1549660.7756444358
+came	MACHINES/reformer-recycle.1	power	921168.0661227569
+came	MACHINES/net-gas-1.1	power	248144.50127662878
+came	MACHINES/net-gas-1.2	power	247357.90865948886
+came	MACHINES/net-gas-1.3	power	246270.62387149365
+came	MACHINES/net-gas-2.1	power	244281.80887256694
+came	MACHINES/net-gas-2.2	power	242771.02265518522
+came	MACHINES/gas-oil-recycle.1	power	106566.17149976488
+came	MACHINES/gas-oil-hydrogen.1	power	37846.41123425761
+came	MACHINES/gas-oil-hydrogen.2	power	37995.927013445675
+came	MACHINES/naphtha-hydrogen.1	power	99936.35755093399
+came	TURBINE/part.1	power	9530249.768817633
+came	TURBINE/part.2	power	7643159.385664167
+came	TURBINE/part.3	power	7978096.924289282
+came	COOLING/fans	power	858935.7720810031
+came	COLD/machine	power	463799.6455461619
+came	COOLING/oils	cooled	209603298.8469015
+came	COOLING/DEHEXANIZER	cooled	2409132.7076807586
+came	COOLING/GASPLANT	cooled	43406578.49052012
+came	COOLING/REFSEP	cooled	9707690.622222222
+came	COOLING/RECONTACT1	cooled	93877.31555555556
+came	COOLING/SPLITTER	cooled	4282649.078300448
+came	COOLING/SHIFT	cooled	6278472.331666667
+came	COOLING/KNOCKOUT	cooled	5113436.635
+came	COOLING/HTSEP	cooled	7962676.829261831
+came	COOLING/REGENERATOR	cooled	3599529.273888889
+came	COOLING/GASREGENERATOR	cooled	9257292.356944444
+came	COOLING/NAPHTHATREATER	cooled	9040675.022770949
+came	COOLING/TURBINE	cooled	32791199.591565777
+came	COOLING/MACHINES	cooled	5626347.5947857145
+came	COOLING/STABILIZER	cooled	2797787.718728432
+came	COOLING/COLD	cooled	2480516.966896532
+came	COOLING/LIGHTCOOLER	cooled	555920.3894444444
+came	COOLING/HEAVYCOOLER	cooled	0.0
+came	COOLING/PUMPS	cooled	4607403.778504653
+came	FUELGAS.0	amount.H2	470595.638426
+came	FUELGAS.0	amount.CH4	524212.719624
+came	FUELGAS.0	amount.C2H6	195437.993653
+came	FUELGAS.0	amount.C3H8	27596.070937
+came	FUELGAS.0	amount.C4H10	8122.941295
+came	FUELGAS.0	amount.C5H12	2074.484569
+came	FUELGAS.0	amount.C6H14	317.412703
+came	FUELGAS.0	amount.C7H16	29.021437
+came	FUELGAS.0	amount.C8H18	4.427046
+came	FUELGAS.0	amount.C9H20	0.303865
+came	FUELGAS.0	amount.C10H22	1.5e-05
+came	FUELGAS.0	amount.C6H12	13.385987
+came	FUELGAS.0	amount.C7H14	1.141615
+came	FUELGAS.0	amount.C8H16	0.170794
+came	FUELGAS.0	amount.C9H18	0.019747
+came	FUELGAS.0	amount.C10H20	2e-06
+came	FUELGAS.0	amount.C6H6	106.333336
+came	FUELGAS.0	amount.C7H8	66.948994
+came	FUELGAS.0	amount.C8H10	32.38355
+came	FUELGAS.0	amount.C9H12	3.283731
+came	FUELGAS.0	amount.C10H14	0.056213
+came	FUELGAS.0	amount.H2S	5.281427
+came	FUELGAS.0	amount.propylene	20049.660722
+came	FUELGAS.0	amount.ethylene	134100.454127
+came	FUELGAS.0	amount.isobutane	428.117784
+came	FUELGAS.0	amount.isobutene	499.412342
+came	FUELGAS.0	amount.cis-2-butene	665.894153
+came	FUELGAS.0	amount.trans-2-butene	572.45609
+came	FUELGAS.0	amount.1-pentene	218.970951
+came	FUELGAS.0	oil_mass.cracked-gasoline	2032.293051899299
+came	FUELGAS.0	oil_mass.cycle-oils	12.679021792462999
+came	FUELGAS.0	oil.C	150627.440252
+came	FUELGAS.0	oil.H	230143.263171
+came	FUELGAS.0	oil.S	118.514017
+came	FUELGAS.0	oil.N	0.137086
+came	FUELGAS.0	enthalpy	-51752170152.0
+came	OVERHEAD.0	amount.C4H10	55936.446218
+came	OVERHEAD.0	amount.C5H12	97984.04607
+came	OVERHEAD.0	amount.C6H14	78891.597983
+came	OVERHEAD.0	amount.C7H16	50432.432046
+came	OVERHEAD.0	amount.C8H18	71746.276616
+came	OVERHEAD.0	amount.C9H20	50566.120611
+came	OVERHEAD.0	amount.C10H22	4548.389229
+came	OVERHEAD.0	amount.C6H12	44186.606409
+came	OVERHEAD.0	amount.C7H14	28604.401831
+came	OVERHEAD.0	amount.C8H16	57528.342257
+came	OVERHEAD.0	amount.C9H18	28535.763727
+came	OVERHEAD.0	amount.C10H20	1829.985292
+came	OVERHEAD.0	amount.C6H6	8904.766466
+came	OVERHEAD.0	amount.C7H8	31555.096986
+came	OVERHEAD.0	amount.C8H10	47487.674159
+came	OVERHEAD.0	amount.C9H12	9559.412383
+came	OVERHEAD.0	amount.C10H14	34.405616
+came	OVERHEAD.0	temperature	311.0
+came	OVERHEAD.0	pressure	185325.0
+came	REFORMER.0	amount.H2	2314248.117218
+came	REFORMER.0	amount.CH4	144490.274144
+came	REFORMER.0	amount.C2H6	164522.876395
+came	REFORMER.0	amount.C3H8	269963.384708
+came	REFORMER.0	amount.C4H10	138466.252236
+came	REFORMER.0	amount.C5H12	50677.172849
+came	REFORMER.0	amount.C6H14	62251.349661
+came	REFORMER.0	amount.C7H16	17457.601685
+came	REFORMER.0	amount.C8H18	7463.937071
+came	REFORMER.0	amount.C9H20	1831.111211
+came	REFORMER.0	amount.C10H22	0.262285
+came	REFORMER.0	amount.C6H12	4255.330942
+came	REFORMER.0	amount.C7H14	919.321631
+came	REFORMER.0	amount.C8H16	369.631656
+came	REFORMER.0	amount.C9H18	101.770639
+came	REFORMER.0	amount.C10H20	0.023419
+came	REFORMER.0	amount.C6H6	43323.869897
+came	REFORMER.0	amount.C7H8	87148.851903
+came	REFORMER.0	amount.C8H10	143264.12179
+came	REFORMER.0	amount.C9H12	58088.221687
+came	REFORMER.0	amount.C10H14	3576.022687
+came	REFSPLIT.1	amount.H2	597678.790378
+came	REFSPLIT.1	amount.CH4	37144.474523
+came	REFSPLIT.1	amount.C2H6	41149.044479
+came	REFSPLIT.1	amount.C3H8	62417.869704
+came	REFSPLIT.1	amount.C4H10	26855.571925
+came	REFSPLIT.1	amount.C5H12	6293.429803
+came	REFSPLIT.1	amount.C6H14	3666.818671
+came	REFSPLIT.1	amount.C7H16	418.239552
+came	REFSPLIT.1	amount.C8H18	66.777785
+came	REFSPLIT.1	amount.C9H20	4.838519
+came	REFSPLIT.1	amount.C10H22	0.00025
+came	REFSPLIT.1	amount.C6H12	186.32896
+came	REFSPLIT.1	amount.C7H14	16.507819
+came	REFSPLIT.1	amount.C8H16	2.487127
+came	REFSPLIT.1	amount.C9H18	0.29038
+came	REFSPLIT.1	amount.C10H20	2.9e-05
+came	REFSPLIT.1	amount.C6H6	1541.180309
+came	REFSPLIT.1	amount.C7H8	1031.582099
+came	REFSPLIT.1	amount.C8H10	524.516092
+came	REFSPLIT.1	amount.C9H12	56.497445
+came	REFSPLIT.1	amount.C10H14	1.008909
+came	GASPLANT/raw-gas	amount.H2	386258.64338200004
+came	GASPLANT/raw-gas	amount.CH4	487774.32573499996
+came	GASPLANT/raw-gas	amount.C2H6	187837.35782099998
+came	GASPLANT/raw-gas	amount.C3H8	158135.254845
+came	GASPLANT/raw-gas	amount.C4H10	88527.833201
+came	GASPLANT/raw-gas	amount.C5H12	14614.133971
+came	GASPLANT/raw-gas	amount.C6H14	18173.987118
+came	GASPLANT/raw-gas	amount.H2S	97236.309938
+came	GASPLANT/raw-gas	amount.propylene	419416.66570599994
+came	GASPLANT/raw-gas	amount.ethylene	134202.703318
+came	GASPLANT/raw-gas	amount.isobutane	212297.915516
+came	GASPLANT/raw-gas	amount.isobutene	148302.431383
+came	GASPLANT/raw-gas	amount.cis-2-butene	46542.170278
+came	GASPLANT/raw-gas	amount.trans-2-butene	66329.357496
+came	GASPLANT/raw-gas	amount.1-pentene	2858.149265
+came	GASPLANT/raw-gasoline	oil_mass.cracked-gasoline	99385.04947944911
+came	GASPLANT/cycle-oils	oil_mass.cycle-oils	46124.41000358866
+came	REGENERATOR.0	amount.H2O	1193027.650166
+came	REGENERATOR.0	amount.H2S	171.500667
+came	REGENERATOR.0	amount.C5H13NO2	102339.236576
+came	HEAVYCOOLER	heat	-5826947118.0
+came	TOWER/kerosene.warm	temperature	363.6297157604123
+came	TOWER/kerosene.warm	heat_content	8739900810.065569
+came	TOWER/diesel.warm	temperature	432.65388224477505
+came	TOWER/diesel.warm	heat_content	21202424818.668793
+came	PSA	heat	637267397.0
+came	RECONTACT2.1	temperature	283.26
+found	BORDER/in.crude	in.feed.crude	-673060699815
+found	BORDER/in.air-cracker	in.air-cracker	-831086921.82
+found	BORDER/in.natural-gas	in.natural-gas	-11588956062.2
+found	BORDER/in.furnace-gas	in.feed.furnace-gas	-842100636
+found	BORDER/in.air-furnace	in.air-furnace	-2391095189.83
+found	BORDER/in.air-TOWERFIRE	in.air-TOWERFIRE	-704498767.23
+found	BORDER/in.air-VACUUMFIRE	in.air-VACUUMFIRE	-181764625.793
+found	BORDER/in.air-REFORMERFIRE1	in.air-REFORMERFIRE1	-59341835.9124
+found	BORDER/in.air-REFORMERFIRE2	in.air-REFORMERFIRE2	-59755083.9656
+found	BORDER/in.air-REFORMERFIRE3	in.air-REFORMERFIRE3	-33665502.4591
+found	BORDER/in.air-REFORMERFIRE4	in.air-REFORMERFIRE4	-22208391.0516
+found	BORDER/in.air-TREATERFIRE	in.air-TREATERFIRE	-64742122.6054
+found	BORDER/in.air-COKERFIRE	in.air-COKERFIRE	-298423481.755
+found	BORDER/in.air-CRACKERFIRE	in.air-CRACKERFIRE	-264277129.22
+found	BORDER/in.air-BOILERS	in.air-BOILERS	-1083386372.74
+found	BORDER/in.air-NAPHTHAFIRE	in.air-NAPHTHAFIRE	-36672073.4109
+found	BORDER/in.air-STRIPPERFIRE	in.air-STRIPPERFIRE	-49616595.8826
+found	BORDER/in.naphtha-to-be-treated,-a-copy	in.feed.NAPHTHATREATER-naphtha	-80435161505
+found	BORDER/in.make-up-water	in.make-up-water	-591386433598
+found	BORDER/out.crude-unit-gas	out.OVERHEAD.1	0
+found	BORDER/out.light-naphtha	out.DEHEXANIZER.1	-24359850850
+found	BORDER/out.kerosene	out.TOWER.2	-69619696776
+found	BORDER/out.tower-water	out.TOWER.7	-106417374088
+found	BORDER/out.vacuum-gas	out.VACUUM.0	0
+found	BORDER/out.vacuum-naphtha	out.VACUUM.1	0
+found	BORDER/out.vacuum-water	out.VACUUM.5	-32900298386
+found	BORDER/out.coke	out.COKER.0	64531416978
+found	BORDER/out.coker-naphtha	out.COKER.2	-46248598408
+found	BORDER/out.coker-gas-oil	out.COKER.3	-94129317084
+found	BORDER/out.cracked-LPG	out.GASPLANT.1	-72779668306
+found	BORDER/out.cracked-gasoline	out.GASPLANT.2	-40143710894
+found	BORDER/out.cycle-oils	out.GASPLANT.3	22108516550
+found	BORDER/out.cracker-flue-gas	out.CRACKER.3	-386879269223
+found	BORDER/out.cracker-water	out.CRACKER.4	-281440894860
+found	BORDER/out.metals-on-the-catalyst	out.CRACKER.5	25013
+found	BORDER/out.LPG	out.STABILIZER.1	-22880819442
+found	BORDER/out.light-reformate	out.LIGHTCOOLER.0	-13036279485
+found	BORDER/out.heavy-reformate	out.HEAVYCOOLER.0	-4203257761
+found	BORDER/out.condensate	out.KNOCKOUT.0	-88128455441
+found	BORDER/out.unused-source	out.HEADER.2	0
+found	BORDER/out.second-unused-source	out.HEADER.3	0
+found	BORDER/out.diesel	out.HTSEP.0	-139397466829
+found	BORDER/out.acid-gas	out.REGENERATOR.1	-382144123
+found	BORDER/out.flue-gas	out.FURNACE.0	-117604633780
+found	BORDER/out.acid-gas-of-the-fuel-gas	out.GASREGENERATOR.1	-921550757
+found	BORDER/out.flue-gas-of-the-crude-heater	out.TOWERFIRE.0	-277160565158
+found	BORDER/out.flue-gas-of-the-vacuum-heater	out.VACUUMFIRE.0	-71508977383.4
+found	BORDER/out.flue-gas-of-the-reformers-heater-1	out.REFORMERFIRE1.0	-25112620736.9
+found	BORDER/out.flue-gas-of-the-reformers-heater-2	out.REFORMERFIRE2.0	-24740605318.1
+found	BORDER/out.flue-gas-of-the-reformers-heater-3	out.REFORMERFIRE3.0	-13938645101
+found	BORDER/out.flue-gas-of-the-reformers-heater-4	out.REFORMERFIRE4.0	-9195017412.5
+found	BORDER/out.flue-gas-of-the-hydrotreaters-heater	out.TREATERFIRE.0	-27829653186.5
+found	BORDER/out.flue-gas-of-the-cokers-heater	out.COKERFIRE.0	-120595902975
+found	BORDER/out.flue-gas-of-the-heater-of-the-crackers-feed	out.CRACKERFIRE.0	-110526601072
+found	BORDER/out.flue-gas-of-the-boilers	out.BOILERS.0	-442786661144
+found	BORDER/out.flue-gas-of-the-naphthas-heater	out.NAPHTHAFIRE.0	-13479318906.8
+found	BORDER/out.flue-gas-of-the-heater-of-its-stripper	out.STRIPPERFIRE.0	-21852092609.9
+found	BORDER/out.treated-naphtha	out.NAPHTHATREATER.0	-80082447464
+found	BORDER/out.vapor-of-the-naphthas-stripper	out.NAPHTHATREATER.1	-335808942
+found	BORDER/out.hydrogen	out.NAPHTHATREATER.2	237104932
+found	BORDER/out.water-let-out	out.water-let-out	-14511721248.1
+found	BORDER/out.walls-of-the-fires	out.walls-of-the-fires	26581172942.1
+found	BORDER/out.walls-of-the-furnace	out.walls-of-the-furnace	1623497322.47
+found	BORDER/out.cooling-tower	out.cooling-tower	1.29461214798e+12
+found	BORDER/out.motors	out.motors	796622436.702
+found	BORDER/out.fans	out.fans	3092168779.49
+found	BORDER/out.power-left	out.power-left	18460776524.5
+found	BORDER/named.steam-records-TOWER	named.steam-records-TOWER	57531160.7135
+found	BORDER/named.steam-records-VACUUM	named.steam-records-VACUUM	14568096.9924
+found	BORDER/named.steam-records-CRACKER	named.steam-records-CRACKER	375568438.132
+found	BORDER/named.steam-records-SMR	named.steam-records-SMR	412069262.143
+found	BORDER/named.warmer-air-cracker	named.warmer-air-cracker	516658223.521
+found	BORDER/named.warmer-air-furnace	named.warmer-air-furnace	215777849.827
+found	BORDER/named.warmth-of-the-fuel	named.warmth-of-the-fuel	-1284807110.18
+found	BORDER	burnt	1.41023351323e+12
+found	WARMTH/heavy-reformate-to-STABILIZER-feed	heat_passed	5826947118
+found	WARMTH/heavy-reformate-to-STABILIZER-feed	giver_in_temperature	442.108759647
+found	WARMTH/heavy-reformate-to-STABILIZER-feed	giver_out_temperature	311.099599693
+found	WARMTH/heavy-reformate-to-STABILIZER-feed	taker_in_temperature	285.413863105
+found	WARMTH/heavy-reformate-to-STABILIZER-feed	taker_out_temperature	341.701728583
+found	WARMTH/heavy-reformate-to-STABILIZER-feed	closest_approach	25.6857365889
+found	WARMTH/diesel-to-STABILIZER-feed	heat_passed	8592388029.73
+found	WARMTH/diesel-to-STABILIZER-feed	giver_in_temperature	432.653882245
+found	WARMTH/diesel-to-STABILIZER-feed	giver_out_temperature	373.173718942
+found	WARMTH/diesel-to-STABILIZER-feed	taker_in_temperature	341.701728583
+found	WARMTH/diesel-to-STABILIZER-feed	taker_out_temperature	405.033443013
+found	WARMTH/diesel-to-STABILIZER-feed	closest_approach	27.2387943978
+found	WARMTH/diesel-to-DEHEXANIZER-feed	heat_passed	6235628927.89
+found	WARMTH/diesel-to-DEHEXANIZER-feed	giver_in_temperature	373.173718942
+found	WARMTH/diesel-to-DEHEXANIZER-feed	giver_out_temperature	325.992041445
+found	WARMTH/diesel-to-DEHEXANIZER-feed	taker_in_temperature	310.992041444
+found	WARMTH/diesel-to-DEHEXANIZER-feed	taker_out_temperature	356.214045823
+found	WARMTH/diesel-to-DEHEXANIZER-feed	closest_approach	15.0000000014
+found	WARMTH/kerosene-to-PSA-gas	heat_passed	637267397
+found	WARMTH/kerosene-to-PSA-gas	giver_in_temperature	363.62971576
+found	WARMTH/kerosene-to-PSA-gas	giver_out_temperature	357.508731933
+found	WARMTH/kerosene-to-PSA-gas	taker_in_temperature	283.26
+found	WARMTH/kerosene-to-PSA-gas	taker_out_temperature	311
+found	WARMTH/kerosene-to-PSA-gas	closest_approach	52.6297157604
+found	STEAM/to.STABILIZER-feed	heat	0
+found	STEAM/to.STABILIZER-feed	reboiler_temperature	405.033443013
+found	STEAM/to.DEHEXANIZER-feed	heat	321765119.68
+found	STEAM/to.DEHEXANIZER-feed	reboiler_temperature	358.418527898
+found	STEAM/to.PSA-gas	heat	0
+found	STEAM/to.PSA-gas	reboiler_temperature	311
+found	STABILIZER/feed	heat	14419335147.7
+found	DEHEXANIZER/feed	heat	6557394047.57
+found	DEHEXANIZER/reboiler	heat	12787579741.5
+found	DEHEXANIZER/condenser	heat	-8672877741.02
+found	STABILIZER/reboiler	heat	18575710419.2
+found	STABILIZER/condenser	heat	-13383906440.3
+found	SPLITTER/reboiler	heat	5796258748.03
+found	SPLITTER/condenser	heat	-15417536682.1
+found	GASPLANT/desorber.20	heat	48095335868.6
+found	GASPLANT/stabilizer.1	heat	-57104561528.6
+found	GASPLANT/stabilizer.20	heat	89198129195.1
+found	REGENERATOR/reboiler	heat	13081455253.6
