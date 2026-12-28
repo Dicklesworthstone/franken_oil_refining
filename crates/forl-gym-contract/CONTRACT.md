@@ -65,6 +65,8 @@ This crate raises none; the registered raisers map its typed errors:
 - `ActorSnapshot` is an owned projection of visible channels and exact immutable `ObservationCitation`s.
   Its provisional encoding and digest bind the visible values, seat, world and both query cutoffs. They confer
   no authenticity, read authority or evidence qualification; the trusted producer enforces those checks.
+  It never changes: copies share its rows, and its bytes and digest are made once and remembered. Builds with
+  debug assertions make them again at each call and stop on a difference.
 - `FrozenObservationPages` partitions one already projected snapshot into complete channel/value/citation rows.
   Every provisional page envelope, including its supplied logical wake binding and continuation metadata,
   fits the immutable declared payload cap (at most 4096 bytes). Construction bounds channel and page counts;

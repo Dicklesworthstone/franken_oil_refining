@@ -545,3 +545,52 @@ fn ordering_is_canonical_and_identity_binds_wake_seat_cutoffs_and_budget() {
         assert!(identities[index + 1..].iter().all(|right| left != right));
     }
 }
+
+#[test]
+fn a_snapshot_says_the_same_whether_its_bytes_were_asked_for_or_not() {
+    let (asked, fresh) = (projection(7), projection(7));
+    let early = asked.clone();
+    let (bytes, digest) = (asked.encode(), asked.digest());
+    assert_eq!(
+        digest,
+        Digest32::of("forl.actor-snapshot.provisional.v1", &bytes)
+    );
+    // One of them knows its bytes and its digest by now, and the other has never been asked.
+    assert_eq!(asked, fresh);
+    assert_eq!(format!("{asked:?}"), format!("{fresh:?}"));
+    for copy in [early, asked.clone(), fresh] {
+        assert_eq!((copy.encoded(), copy.digest()), (&bytes[..], digest));
+    }
+    // A row, a seat's name or a cutoff more or less makes another snapshot.
+    let other = projection(6);
+    assert_ne!(other, asked);
+    assert_ne!((other.encode(), other.digest()), (bytes, digest));
+    let later = ActorSnapshot::from_projection(
+        world(),
+        asked.seat().clone(),
+        AsOf::new(TimeAxis::Sim(world()), SimTimeNs(10), SimTimeNs(13)).unwrap(),
+        asked.channels().to_vec(),
+        asked.citations().to_vec(),
+    );
+    assert_ne!(later, asked);
+    assert_ne!(later.digest(), digest);
+    // The same rows, and one of them no longer says which sample it is.
+    let cited = asked.citations();
+    let fewer = snapshot(asked.channels().to_vec(), cited[1..].to_vec());
+    assert_ne!(fewer, asked);
+    assert_ne!(fewer.digest(), digest);
+}
+
+#[test]
+fn a_projection_that_fits_on_one_page_is_that_page() {
+    let full = projection(5);
+    let frozen = FrozenObservationPages::new(full.clone(), binding(), limits(4096)).unwrap();
+    let page = frozen.page(0).unwrap();
+    assert_eq!((frozen.page_count(), page.next_cursor()), (1, None));
+    assert_eq!(page.channels(), full.channels());
+    assert_eq!(page.citations(), full.citations());
+    assert_eq!(
+        (page.world(), page.seat(), page.query()),
+        (full.world(), full.seat(), full.query())
+    );
+}

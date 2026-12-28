@@ -889,7 +889,7 @@ impl DecisionCoordinator {
                 Some(WakeState { context: WakeContext { id, role: _, snapshot }, submitted, remaining, singles }) => {
                     row.field(&[1]);
                     row.field(id.as_bytes());
-                    row.field(&snapshot.encode());
+                    row.field(snapshot.encoded());
                     row.field(&[u8::from(*submitted)]);
                     row.field(&remaining.to_le_bytes());
                     if *singles > 0 {

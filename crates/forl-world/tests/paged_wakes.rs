@@ -13,8 +13,9 @@ use fixture::{
 };
 use forl_clock::PriorityClass;
 use forl_flowsheet::network::{Stop, WorkMeter, WorkUnits};
+use forl_gym_contract::canon::Canon;
 use forl_gym_contract::observation_types::{
-    Digest32, KnowledgeState, ObservationCitation, SeatId, SimTimeNs,
+    Digest32, Encoder, KnowledgeState, ObservationCitation, SeatId, SimTimeNs,
 };
 use forl_gym_contract::{ObservationPage, ObservationPageLimits};
 use forl_tankage::TankAvailability;
@@ -338,4 +339,19 @@ fn declared_channel_and_page_limits_fail_before_publishing_the_wake() {
         assert!(world.driver().pending_actor_wake().is_none());
         assert!(world.driver().pending_wake().is_none());
     }
+}
+
+#[test]
+fn a_wakes_digest_is_that_of_what_the_actor_was_given() {
+    let materials = Materials::new();
+    let mut world = simulation(&materials, Scenario::External, vec![SimTimeNs(0)]);
+    let wake = advance_wake(&mut world, SimTimeNs(0));
+    let mut given = Encoder::new();
+    given.field(wake.id().as_bytes());
+    given.field(wake.role().as_bytes());
+    wake.first_page().delta().canon(&mut given);
+    let domain = "forl.native-command.actor-wake.provisional.v1";
+    let digest = Digest32::of(domain, &given.into_bytes());
+    assert_eq!(wake.digest(), digest);
+    assert_eq!(wake.clone(), wake);
 }

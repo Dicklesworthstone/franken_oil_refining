@@ -3492,6 +3492,8 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
   same price, so it takes the same steps.
 - `refinery_month play MONTH DAYS ceiling` proves the ceiling without the other managers, and `refinery_month managers MONTH DAYS NAME...` plays them alone. The website asks for these
   parts side by side.
+- What a seat is shown in the morning is shared now by all who hold it, and its bytes and digest are made once. The world had copied it for every order and digested it again each time. A month
+  with 210 sales takes a fifth fewer instructions, and about a sixth less time in WebAssembly on a laptop of 2017. Every line is the same as before.
 
 ## Representative commits
 

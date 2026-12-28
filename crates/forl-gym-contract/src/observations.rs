@@ -11,6 +11,7 @@ use forl_claim::KnowledgeState;
 use forl_types::{
     AsOf, Digest32, Encoder, Fields, HistoryEntry, SeatId, SimTimeNs, TimeAxis, WorldId,
 };
+use std::sync::{Arc, OnceLock};
 
 mod pages;
 
@@ -44,13 +45,46 @@ pub struct ObservationCitation {
 
 /// An owned, actor-visible transcript. Its types belong only to K/S0 crates;
 /// an actor need not link the trusted observation engine or physical world.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct ActorSnapshot {
+///
+/// It never changes. A copy shares its rows, and with them the bytes and the digest that are made the first time somebody asks:
+/// a host holds one snapshot in several places, copies all of them for every event and digests them again and again.
+#[derive(Clone)]
+pub struct ActorSnapshot(Arc<Projection>);
+
+struct Projection {
     world: WorldId,
     seat: SeatId,
     query: AsOf<SimTimeNs>,
     channels: Vec<(ChannelId, ChannelValue)>,
     citations: Vec<ObservationCitation>,
+    /// Filled the first time somebody asks. Two threads that race write the same values.
+    bytes: OnceLock<Vec<u8>>,
+    digest: OnceLock<Digest32>,
+}
+
+/// Equality and `Debug` look at what the actor sees only, never at whether its bytes are known yet.
+impl PartialEq for ActorSnapshot {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+            || (self.world() == other.world()
+                && self.seat() == other.seat()
+                && self.query() == other.query()
+                && self.channels() == other.channels()
+                && self.citations() == other.citations())
+    }
+}
+impl Eq for ActorSnapshot {}
+
+impl std::fmt::Debug for ActorSnapshot {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ActorSnapshot")
+            .field("world", self.world())
+            .field("seat", self.seat())
+            .field("query", self.query())
+            .field("channels", &self.channels())
+            .field("citations", &self.citations())
+            .finish()
+    }
 }
 
 impl ActorSnapshot {
@@ -71,50 +105,79 @@ impl ActorSnapshot {
                 .then_with(|| a.key.cmp(&b.key))
                 .then_with(|| a.digest.cmp(&b.digest))
         });
-        Self {
+        Self::shown(world, seat, query, channels, citations)
+    }
+
+    /// Rows that are in their order already.
+    fn shown(
+        world: WorldId,
+        seat: SeatId,
+        query: AsOf<SimTimeNs>,
+        channels: Vec<(ChannelId, ChannelValue)>,
+        citations: Vec<ObservationCitation>,
+    ) -> Self {
+        Self(Arc::new(Projection {
             world,
             seat,
             query,
             channels,
             citations,
-        }
+            bytes: OnceLock::new(),
+            digest: OnceLock::new(),
+        }))
     }
 
     pub fn world(&self) -> &WorldId {
-        &self.world
+        &self.0.world
     }
     pub fn seat(&self) -> &SeatId {
-        &self.seat
+        &self.0.seat
     }
     pub fn query(&self) -> &AsOf<SimTimeNs> {
-        &self.query
+        &self.0.query
     }
     pub fn channels(&self) -> &[(ChannelId, ChannelValue)] {
-        &self.channels
+        &self.0.channels
     }
     pub fn citations(&self) -> &[ObservationCitation] {
-        &self.citations
+        &self.0.citations
     }
 
     /// Content encoding for this provisional in-memory transport. It is not
     /// a frozen durable schema. Only visible values and public query metadata
     /// participate; the producer's world head and hidden queue never do.
     pub fn encode(&self) -> Vec<u8> {
+        self.encoded().to_vec()
+    }
+
+    /// The same bytes, made once and remembered. Builds with debug assertions, every test among them, make them again at each
+    /// call and stop on a difference.
+    pub fn encoded(&self) -> &[u8] {
+        let bytes = self.0.bytes.get_or_init(|| self.written());
+        #[cfg(debug_assertions)]
+        assert!(
+            *bytes == self.written(),
+            "a snapshot's remembered bytes no longer match its rows"
+        );
+        bytes
+    }
+
+    fn written(&self) -> Vec<u8> {
         let mut out = Encoder::new();
         out.field(b"forl.actor-snapshot.provisional.v1");
-        out.field(self.world.as_str().as_bytes());
-        out.field(self.seat.as_str().as_bytes());
-        match self.query.axis() {
+        out.field(self.world().as_str().as_bytes());
+        out.field(self.seat().as_str().as_bytes());
+        match self.query().axis() {
             TimeAxis::Sim(world) => {
                 out.field(b"Sim");
                 out.field(world.as_str().as_bytes());
             }
             TimeAxis::Utc => out.field(b"Utc"),
         }
-        out.field(&self.query.available_through().0.to_le_bytes());
-        out.field(&self.query.recorded_through().0.to_le_bytes());
+        out.field(&self.query().available_through().0.to_le_bytes());
+        out.field(&self.query().recorded_through().0.to_le_bytes());
         let mut channels = Encoder::new();
-        for (id, value) in &self.channels {
+        for (id, value) in self.channels() {
             let mut row = Encoder::new();
             row.field(id.as_str().as_bytes());
             encode_value(value, &mut row);
@@ -122,7 +185,7 @@ impl ActorSnapshot {
         }
         out.field(&channels.into_bytes());
         let mut citations = Encoder::new();
-        for citation in &self.citations {
+        for citation in self.citations() {
             let mut row = Encoder::new();
             row.field(citation.channel.as_str().as_bytes());
             row.field(&citation.key.sample.to_le_bytes());
@@ -135,7 +198,11 @@ impl ActorSnapshot {
     }
 
     pub fn digest(&self) -> Digest32 {
-        Digest32::of("forl.actor-snapshot.provisional.v1", &self.encode())
+        let bytes = self.encoded();
+        *self
+            .0
+            .digest
+            .get_or_init(|| Digest32::of("forl.actor-snapshot.provisional.v1", bytes))
     }
 }
 

@@ -22,9 +22,22 @@ pub struct ActorWake {
     id: Digest32,
     role: String,
     first_page: ObservationPage,
+    /// Made with the wake, whose fields nothing can change afterwards.
+    digest: Digest32,
 }
 
 impl ActorWake {
+    fn new(id: Digest32, role: String, first_page: ObservationPage) -> Self {
+        let mut out = Encoder::new();
+        out.field(id.as_bytes());
+        out.field(role.as_bytes());
+        first_page.delta().canon(&mut out);
+        let digest = Digest32::of(
+            "forl.native-command.actor-wake.provisional.v1",
+            &out.into_bytes(),
+        );
+        Self { id, role, first_page, digest }
+    }
     pub fn id(&self) -> Digest32 { self.id }
     pub fn seat(&self) -> &SeatId { self.first_page.seat() }
     pub fn role(&self) -> &str { &self.role }
@@ -33,13 +46,7 @@ impl ActorWake {
 
     /// Only the metadata and first page actually delivered to this actor.
     /// Unread pages and the evaluator's complete cache are not committed here.
-    pub fn digest(&self) -> Digest32 {
-        let mut out = Encoder::new();
-        out.field(self.id.as_bytes());
-        out.field(self.role.as_bytes());
-        self.first_page.delta().canon(&mut out);
-        Digest32::of("forl.native-command.actor-wake.provisional.v1", &out.into_bytes())
-    }
+    pub fn digest(&self) -> Digest32 { self.digest }
 }
 
 /// Native host errors, not an authority decision or a public refusal catalogue.
@@ -95,7 +102,7 @@ impl<C> NativeCommandRuntime<C> {
         meter.charge(WorkUnits(pages.page_count() as u64))
             .map_err(WakeObservationError::WorkStopped)?;
         let first_page = pages.page(0).map_err(WakeObservationError::Page)?;
-        let actor = ActorWake { id: context.id(), role: context.role().to_owned(), first_page };
+        let actor = ActorWake::new(context.id(), context.role().to_owned(), first_page);
         // No fallible operation remains. The registered seat was checked by
         // the staged coordinator, and this fixed map never adds a new owner.
         *self.access.get_mut(seat).expect("successfully issued wake has a registered seat") =

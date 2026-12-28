@@ -10,6 +10,7 @@ use super::{ActorSnapshot, ObservationCitation, encode_value};
 use crate::{ChannelId, ChannelValue, MAX_DELTA_BYTES, ObsDelta};
 use forl_claim::KnowledgeState;
 use forl_types::{AsOf, AxisStamp, Digest32, Encoder, SeatId, SimTimeNs, TimeAxis, WorldId};
+use std::sync::Arc;
 
 const PAGE_DOMAIN: &str = "forl.observation-page.provisional.v1";
 const PAGES_DOMAIN: &str = "forl.frozen-observation-pages.provisional.v1";
@@ -166,7 +167,7 @@ pub struct FrozenObservationPages {
     snapshot: ActorSnapshot,
     binding: Digest32,
     limits: ObservationPageLimits,
-    pages: Vec<PageSpan>,
+    pages: Arc<[PageSpan]>,
     digest: Digest32,
 }
 
@@ -177,31 +178,31 @@ impl FrozenObservationPages {
         limits: ObservationPageLimits,
     ) -> Result<Self, ObservationPageError> {
         let cap = limits.max_delta_bytes as usize;
-        if snapshot.channels.len() > limits.max_channels {
+        if snapshot.channels().len() > limits.max_channels {
             return Err(ObservationPageError::ChannelLimit {
-                actual: snapshot.channels.len(),
+                actual: snapshot.channels().len(),
                 limit: limits.max_channels,
             });
         }
-        if snapshot.citations.len() > limits.max_channels {
+        if snapshot.citations().len() > limits.max_channels {
             return Err(ObservationPageError::CitationLimit {
-                actual: snapshot.citations.len(),
+                actual: snapshot.citations().len(),
                 limit: limits.max_channels,
             });
         }
         // Check variable header text before allocating its encoded copy.
         if snapshot
-            .world
+            .world()
             .as_str()
             .len()
-            .saturating_add(snapshot.seat.as_str().len())
+            .saturating_add(snapshot.seat().as_str().len())
             > cap
         {
             return Err(ObservationPageError::HeaderTooLarge {
                 max_delta_bytes: limits.max_delta_bytes,
             });
         }
-        if !matches!(snapshot.query.axis(), TimeAxis::Sim(world) if world == &snapshot.world) {
+        if !matches!(snapshot.query().axis(), TimeAxis::Sim(world) if world == snapshot.world()) {
             return Err(ObservationPageError::ProjectionWorldMismatch);
         }
         let header_len = page_header(&snapshot, binding, limits, 0, 0, false)
@@ -216,9 +217,9 @@ impl FrozenObservationPages {
         let mut pages = Vec::new();
         let mut body = Vec::new();
         let mut start = 0;
-        for (row, (channel, value)) in snapshot.channels.iter().enumerate() {
+        for (row, (channel, value)) in snapshot.channels().iter().enumerate() {
             let citation =
-                snapshot.citations[citation_offsets[row]..citation_offsets[row + 1]].first();
+                snapshot.citations()[citation_offsets[row]..citation_offsets[row + 1]].first();
             let encoded = encode_row(channel, value, citation);
             if page_len(header_len, encoded.len())? > cap {
                 return Err(ObservationPageError::RowTooLarge {
@@ -255,7 +256,7 @@ impl FrozenObservationPages {
             limits,
             &citation_offsets,
             start,
-            snapshot.channels.len(),
+            snapshot.channels().len(),
             false,
             &body,
         )?;
@@ -272,7 +273,7 @@ impl FrozenObservationPages {
             snapshot,
             binding,
             limits,
-            pages,
+            pages: pages.into(),
             digest,
         })
     }
@@ -288,15 +289,24 @@ impl FrozenObservationPages {
         Ok(ObservationPage {
             binding: self.binding,
             cursor,
-            snapshot: ActorSnapshot {
-                world: self.snapshot.world.clone(),
-                seat: self.snapshot.seat.clone(),
-                query: self.snapshot.query.clone(),
-                channels: self.snapshot.channels[page.start..page.end].to_vec(),
-                citations: self.snapshot.citations[page.citation_start..page.citation_end].to_vec(),
-            },
+            snapshot: self.part(page),
             delta: page.delta.clone(),
         })
+    }
+
+    /// What one page shows. A projection that fits on one page is that page.
+    fn part(&self, page: &PageSpan) -> ActorSnapshot {
+        let whole = &self.snapshot;
+        if page.start == 0 && page.end == whole.channels().len() {
+            return whole.clone();
+        }
+        ActorSnapshot::shown(
+            whole.world().clone(),
+            whole.seat().clone(),
+            whole.query().clone(),
+            whole.channels()[page.start..page.end].to_vec(),
+            whole.citations()[page.citation_start..page.citation_end].to_vec(),
+        )
     }
 
     /// A host-side content digest of the visible frozen pages and limits. It
@@ -310,7 +320,7 @@ impl FrozenObservationPages {
     }
 
     pub fn channel_count(&self) -> usize {
-        self.snapshot.channels.len()
+        self.snapshot.channels().len()
     }
 
     pub fn page_count(&self) -> usize {
@@ -323,12 +333,12 @@ fn validate_projection(
     cap: usize,
     max_delta_bytes: u32,
 ) -> Result<Vec<usize>, ObservationPageError> {
-    for (row, pair) in snapshot.channels.windows(2).enumerate() {
+    for (row, pair) in snapshot.channels().windows(2).enumerate() {
         if pair[0].0 == pair[1].0 {
             return Err(ObservationPageError::DuplicateChannel { row: row + 1 });
         }
     }
-    for (citation, pair) in snapshot.citations.windows(2).enumerate() {
+    for (citation, pair) in snapshot.citations().windows(2).enumerate() {
         if pair[0].channel == pair[1].channel {
             return Err(ObservationPageError::DuplicateCitation {
                 citation: citation + 1,
@@ -336,27 +346,27 @@ fn validate_projection(
         }
     }
     let mut citation = 0;
-    let mut offsets = Vec::with_capacity(snapshot.channels.len().saturating_add(1));
+    let mut offsets = Vec::with_capacity(snapshot.channels().len().saturating_add(1));
     offsets.push(0);
-    for (row, (channel, value)) in snapshot.channels.iter().enumerate() {
-        if value.stamp.axis() != snapshot.query.axis() {
+    for (row, (channel, value)) in snapshot.channels().iter().enumerate() {
+        if value.stamp.axis() != snapshot.query().axis() {
             return Err(ObservationPageError::StampWorldMismatch { row });
         }
-        if value.stamp.available() > snapshot.query.available_through()
-            || value.stamp.recorded() > snapshot.query.recorded_through()
+        if value.stamp.available() > snapshot.query().available_through()
+            || value.stamp.recorded() > snapshot.query().recorded_through()
         {
             return Err(ObservationPageError::StampBeyondCutoff { row });
         }
         let mut text_len = channel
             .as_str()
             .len()
-            .saturating_add(snapshot.world.as_str().len())
+            .saturating_add(snapshot.world().as_str().len())
             .saturating_add(value.stamp.vintage().map_or(0, |id| id.as_str().len()));
         match &value.state {
             KnowledgeState::Pending {
                 expected_at: Some(at),
             } => {
-                if at.axis() != snapshot.query.axis() {
+                if at.axis() != snapshot.query().axis() {
                     return Err(ObservationPageError::PendingWorldMismatch { row });
                 }
                 // A published schedule may point into the future. Only its
@@ -364,7 +374,7 @@ fn validate_projection(
                 // availability cutoff.
                 if let AxisStamp::Sim(stamp) = at {
                     text_len = text_len
-                        .saturating_add(snapshot.world.as_str().len())
+                        .saturating_add(snapshot.world().as_str().len())
                         .saturating_add(stamp.vintage().map_or(0, |id| id.as_str().len()));
                 }
             }
@@ -379,7 +389,7 @@ fn validate_projection(
                 max_delta_bytes,
             });
         }
-        let next = snapshot.citations.get(citation);
+        let next = snapshot.citations().get(citation);
         if next.is_some_and(|item| &item.channel < channel) {
             return Err(ObservationPageError::OrphanCitation { citation });
         }
@@ -397,7 +407,7 @@ fn validate_projection(
         citation += usize::from(has_citation);
         offsets.push(citation);
     }
-    if citation != snapshot.citations.len() {
+    if citation != snapshot.citations().len() {
         return Err(ObservationPageError::OrphanCitation { citation });
     }
     Ok(offsets)
@@ -435,11 +445,11 @@ fn page_header(
     let mut out = Encoder::new();
     out.field(PAGE_DOMAIN.as_bytes());
     out.field(binding.as_bytes());
-    out.field(snapshot.world.as_str().as_bytes());
-    out.field(snapshot.seat.as_str().as_bytes());
+    out.field(snapshot.world().as_str().as_bytes());
+    out.field(snapshot.seat().as_str().as_bytes());
     out.field(b"Sim");
-    out.field(&snapshot.query.available_through().0.to_le_bytes());
-    out.field(&snapshot.query.recorded_through().0.to_le_bytes());
+    out.field(&snapshot.query().available_through().0.to_le_bytes());
+    out.field(&snapshot.query().recorded_through().0.to_le_bytes());
     out.field(&limits.max_delta_bytes.to_le_bytes());
     out.field(&start.to_le_bytes());
     out.field(&next.to_le_bytes());

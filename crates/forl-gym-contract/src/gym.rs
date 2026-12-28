@@ -362,7 +362,8 @@ record! {
 /// The ≤ 4 kB observation delta a wake delivers, with explicit truncation and a cursor (§34.7; IW-13, INV-SG-4).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ObsDelta {
-    payload: Vec<u8>,
+    /// Shared by every copy: a host holds the page that it delivered in several places.
+    payload: std::sync::Arc<[u8]>,
     truncated: bool,
     cursor: u64,
 }
@@ -376,8 +377,8 @@ impl ObsDelta {
         max_delta_bytes: u32,
     ) -> Option<Self> {
         let cap = max_delta_bytes.min(MAX_DELTA_BYTES) as usize;
-        (payload.len() <= cap).then_some(Self {
-            payload,
+        (payload.len() <= cap).then(|| Self {
+            payload: payload.into(),
             truncated,
             cursor,
         })
