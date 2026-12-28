@@ -564,7 +564,7 @@
   {
    "id": "SPLITTER.0",
    "from": "SPLITTER",
-   "to": "",
+   "to": "HEAVYCOOLER",
    "weight": 22611023,
    "C": 20402332,
    "H": 2208691,
@@ -574,10 +574,30 @@
   {
    "id": "SPLITTER.1",
    "from": "SPLITTER",
+   "to": "LIGHTCOOLER",
+   "weight": 18313906,
+   "C": 16195323,
+   "H": 2118582,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "LIGHTCOOLER.0",
+   "from": "LIGHTCOOLER",
    "to": "",
    "weight": 18313906,
    "C": 16195323,
    "H": 2118582,
+   "S": 0,
+   "metals": 0
+  },
+  {
+   "id": "HEAVYCOOLER.0",
+   "from": "HEAVYCOOLER",
+   "to": "",
+   "weight": 22611023,
+   "C": 20402332,
+   "H": 2208691,
    "S": 0,
    "metals": 0
   },
@@ -815,7 +835,7 @@
    "id": "feed.TOWERFIRE-air",
    "from": "",
    "to": "TOWERFIRE",
-   "weight": 137643855,
+   "weight": 140561372,
    "C": 0,
    "H": 0,
    "S": 0,
@@ -905,7 +925,7 @@
    "id": "feed.BOILERS-air",
    "from": "",
    "to": "BOILERS",
-   "weight": 218941403,
+   "weight": 216156908,
    "C": 0,
    "H": 0,
    "S": 0,
@@ -1005,10 +1025,10 @@
    "id": "BURNERS.0",
    "from": "BURNERS",
    "to": "TOWERFIRE",
-   "weight": 5504415,
-   "C": 4238621,
-   "H": 1264880,
-   "S": 914,
+   "weight": 5621087,
+   "C": 4328464,
+   "H": 1291690,
+   "S": 933,
    "metals": 0
   },
   {
@@ -1095,10 +1115,10 @@
    "id": "BURNERS.9",
    "from": "BURNERS",
    "to": "BOILERS",
-   "weight": 9173799,
-   "C": 7064195,
-   "H": 2108081,
-   "S": 1523,
+   "weight": 9057126,
+   "C": 6974352,
+   "H": 2081270,
+   "S": 1503,
    "metals": 0
   },
   {
@@ -1125,10 +1145,10 @@
    "id": "TOWERFIRE.0",
    "from": "TOWERFIRE",
    "to": "",
-   "weight": 143148270,
-   "C": 4238621,
-   "H": 1264880,
-   "S": 914,
+   "weight": 146182460,
+   "C": 4328464,
+   "H": 1291690,
+   "S": 933,
    "metals": 0
   },
   {
@@ -1215,10 +1235,10 @@
    "id": "BOILERS.0",
    "from": "BOILERS",
    "to": "",
-   "weight": 228115202,
-   "C": 7064195,
-   "H": 2108081,
-   "S": 1523,
+   "weight": 225214034,
+   "C": 6974352,
+   "H": 2081270,
+   "S": 1503,
    "metals": 0
   },
   {
@@ -1266,7 +1286,7 @@
   {
    "unit": "TOWER",
    "gives": 70108662,
-   "burns": 84979521
+   "burns": 86780758
   },
   {
    "unit": "VACUUM",
@@ -1295,8 +1315,8 @@
   },
   {
    "unit": "BOILERS",
-   "gives": 115791516,
-   "burns": 141629042
+   "gives": 114318880,
+   "burns": 139827805
   },
   {
    "unit": "NAPHTHATREATER",

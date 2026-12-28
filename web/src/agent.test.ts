@@ -22,9 +22,9 @@ const replay = async (words: string) => {
 const its = replay(orders(agent));
 
 describe("the month that an AI agent ran", () => {
-  test("ends here as it ended for the agent: the same dollars, the same fingerprint", async () => {
+  test("ends here with the agent's dollars, and with the fingerprint of its orders in today's refinery", async () => {
     const { mornings, you } = await its;
-    expect([you.earned_usd, you.world]).toEqual([agent.earned_usd, agent.world]);
+    expect([you.earned_usd, you.world]).toEqual([agent.earned_usd, agent.again]);
     expect([mornings.length, agent.days.length]).toEqual([DAYS, DAYS]);
     expect([you.missing_nmol, you.missing_j]).toEqual([0, 0]);
   }, 60_000);
@@ -33,7 +33,7 @@ describe("the month that an AI agent ran", () => {
     const sold = days.find((day) => (day.sell.diesel ?? 0) > 1000)!;
     sold.sell.diesel! -= 1;
     const other = await replay(orders({ ...agent, days }));
-    expect(other.you.world).not.toBe(agent.world);
+    expect(other.you.world).not.toBe(agent.again);
     expect(fig.view({ day: 1 }, other)).toContain("ended differently");
     expect(fig.view({ day: 1 }, await its)).toContain("to the same dollar");
   }, 60_000);

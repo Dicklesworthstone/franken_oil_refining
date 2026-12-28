@@ -19,9 +19,11 @@ export interface Agent {
   tried: number;
   refused: number;
   days: Day[];
-  /** What the month told the agent at its end. The replay has to end with the same. */
+  /** What the month told the agent at its end: its dollars, and the fingerprint over everything that moved. */
   earned_usd: number;
   world: string;
+  /** The fingerprint that the same orders give in the refinery as it is now. FORL has closed the refinery's heat since (RC-33.89), which moves no ton and no dollar of this month. */
+  again: string;
 }
 type S = { day: number };
 interface D {
@@ -92,9 +94,9 @@ const fig: Figure<S, D> = {
       .map((d, k) => `<button type="button" tabindex="-1" aria-pressed="${k === day - 1}" ${d.said ? 'data-said=""' : ""} title="Day ${k + 1}: ${money(takings[k]!)} sold" aria-label="Day ${k + 1}, ${money(takings[k]!)} sold" data-set='{"day":${k + 1}}'><u style="height:${((takings[k]! / top) * 100).toFixed(1)}%"></u></button>`)
       .join("");
     const bar = (name: string, usd: number, cls: string) => `<div class="earn ${cls}"><span>${name}</span><i><u style="width:${Math.max(0, (usd / most) * 100).toFixed(2)}%"></u></i><b>${money(usd)}</b></div>`;
-    const same = you.earned_usd === agent.earned_usd && you.world === agent.world;
+    const same = you.earned_usd === agent.earned_usd && you.world === agent.again;
     const proof = same
-      ? `<p class="proof wide">${icon("seal")}<span><b>Played again here, to the same dollar.</b>Your browser gave FORL the agent’s ${agent.days.length} days of orders and got $${group(you.earned_usd)}, with the same fingerprint over every ton that moved.</span></p>`
+      ? `<p class="proof wide">${icon("seal")}<span><b>Played again here, to the same dollar.</b>Your browser gave FORL the agent’s ${agent.days.length} days of orders and got $${group(you.earned_usd)}, with the fingerprint that these orders have to leave.</span></p>`
       : `<p class="verdict no">${icon("stop")}<span><b>This replay ended differently from the agent’s month.</b> Reload the page and try again.</span></p>`;
     return `<div class="shoulder">${card}<ul class="store">${tanks}</ul></div><div class="takings" role="group" aria-label="What each day’s sales brought">${strip}</div><div class="duel four">${bar("The agent", you.earned_usd, "you")}${bar("Best simple rule", bestSimple(others), "rule")}${bar("FORL’s planner", by(others, "plans ahead").earned_usd, "best")}${bar("Proved ceiling", most, "roof")}</div>${proof}`;
   },

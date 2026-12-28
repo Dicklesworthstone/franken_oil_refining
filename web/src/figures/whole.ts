@@ -40,7 +40,7 @@ export const plants: Plant[] = [
   { id: "coker", name: ["Coker"], holds: ["COKER"], does: "Cooks what is left of the barrel until it falls apart into gas, liquids and solid coke." },
   { id: "gasplant", name: ["Gas", "plant"], holds: ["GASPLANT"], cut: "gas", does: "Washes the gas of the cracker and the coker with oil, then boils the oil, until all of it has parted into dry gas, LPG and gasoline." },
   { id: "reformer", name: ["Reformer"], holds: ["NAPHTHA", "REFORMER", "REFSEP", "REFSPLIT", "RECONTACT1", "RECONTACT2", "REFOIL"], like: "reformer", does: "Four beds of platinum catalyst turn naphtha into high-octane gasoline. Hydrogen comes off, and most of its gas goes around again." },
-  { id: "columns", name: ["Reformate", "columns"], holds: ["STABILIZER", "SPLITTER"], does: "Two columns take the propane and butane out of the reformer’s oil, then split it into a light and a heavy half." },
+  { id: "columns", name: ["Reformate", "columns"], holds: ["STABILIZER", "SPLITTER", "LIGHTCOOLER", "HEAVYCOOLER"], does: "Two columns take the propane and butane out of the reformer’s oil, then split it into a light and a heavy half. Both leave cooled to 38 °C, and the heavy half’s heat warms the first column’s feed." },
   { id: "hydrogen", name: ["Hydrogen", "plant"], holds: ["SMR", "SHIFT", "KNOCKOUT", "PURIFIER", "FURNACE", "PSA", "HEADER", "NAPHTHATREATER"], like: "steam", does: "Makes hydrogen from natural gas and steam, and cleans what the reformer sends over. The naphtha’s treater takes its share before the rest is sold." },
   { id: "fuel", name: ["Fuel and", "steam"], holds: ["OILVAPOR", "GASABSORBER", "GASREGENERATOR", "FUELGAS", "BURNERS", "TOWERFIRE", "VACUUMFIRE", "REFORMERFIRE1", "REFORMERFIRE2", "REFORMERFIRE3", "REFORMERFIRE4", "TREATERFIRE", "COKERFIRE", "CRACKERFIRE", "NAPHTHAFIRE", "STRIPPERFIRE", "BOILERS"], also: ["turbine", "See the steam turbine cut open in 3D"], does: "Washes the sulfide out of the refinery’s own gas and burns it. Eleven heaters come first, and boilers raise steam with the rest." },
   { id: "treater", name: ["Hydrotreater"], holds: ["DIESELS", "HTGAS", "HYDROTREATER", "HTSEP", "ABSORBER", "REGENERATOR", "PURGE"], does: "Hydrogen pulls the sulfur out of the diesel. An amine wash takes it from the gas, and the hydrogen goes around again." },
@@ -91,8 +91,8 @@ const names: Record<string, [name: string, kind: string]> = {
   "RECONTACT2.1": ["Hydrogen-rich gas", "hydro"],
   "STABILIZER.1": ["LPG", "gas"],
   "STABILIZER.2": ["Reformer’s vapor", "gas"],
-  "SPLITTER.0": ["Heavy reformate", "naphtha"],
-  "SPLITTER.1": ["Light reformate", "naphtha"],
+  "HEAVYCOOLER.0": ["Heavy reformate", "naphtha"],
+  "LIGHTCOOLER.0": ["Light reformate", "naphtha"],
   "KNOCKOUT.0": ["Water", "water"],
   "FURNACE.0": ["flue gas", "stack"],
   "PSA.1": ["Tail gas", "gas"],
@@ -164,7 +164,7 @@ const BURNED = ["CRACKER.5"];
 const CRACKED = ["GASPLANT.2", "GASPLANT.1", "GASPLANT.3"];
 const COKED = ["COKER.2", "COKER.3", "COKER.0"];
 const DIESELS = ["TOWER.3", "TOWER.4", "TOWER.5"];
-const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "SPLITTER.1", "SPLITTER.0", "NAPHTHATREATER.2", "NAPHTHATREATER.taken", "KNOCKOUT.0", "TOWER.2"];
+const REFORMED = ["DEHEXANIZER.1", "STABILIZER.1", "LIGHTCOOLER.0", "HEAVYCOOLER.0", "NAPHTHATREATER.2", "NAPHTHATREATER.taken", "KNOCKOUT.0", "TOWER.2"];
 /** From top to bottom. What isn't a plant is a stream that passes this column. */
 const ORDER: string[][] = [
   [],

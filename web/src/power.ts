@@ -1,5 +1,5 @@
 /**
- * What the steam turbine gives over the day, and what the machines for the refinery's gas and the pumps for its liquids take, from a state file that
+ * What the steam turbine gives over the day, and what the machines for the refinery's gas, the pumps for its liquids and all that cools it take, from a state file that
  * `crude_state` of `forl-flowsheet` writes. `bun run state FILE` puts it into `data/power.json`.
  */
 import type { State } from "./state";
@@ -14,6 +14,13 @@ export interface Mover {
   steps: number;
   pascal: [number, number];
 }
+/** Something that carries heat away: what it takes [W], the heat [W], and what it moves for that, how much [kg/s] and how warm [K] when it comes. */
+export interface Cooler {
+  takes: number;
+  heat: number;
+  moves: number;
+  kelvin: number;
+}
 export interface PowerHour {
   /** What the turbine gives [W]. */
   turbine: number;
@@ -24,6 +31,9 @@ export interface PowerHour {
   fuel: number;
   /** What each pump's motor takes [W], in the order of the pumps. */
   lifts: number[];
+  /** The cooling tower's fans, which move air, and the refrigeration machine, which moves propane. */
+  fans: Cooler;
+  cold: Cooler;
 }
 export interface Power {
   about: string;
@@ -39,7 +49,7 @@ const PISTONS = 0.88;
 export function power({ head, rows }: State): Power {
   const times = [...new Set(rows.map((r) => r.time))];
   const table = new Map<string, number>();
-  for (const r of rows) if (/^(MACHINES|PUMPS|TURBINE|FUELGAS\.0$)/.test(r.object) && r.value !== undefined) table.set(`${r.time} ${r.object} ${r.quantity} ${r.unit}`, r.value);
+  for (const r of rows) if (/^(MACHINES|PUMPS|TURBINE|FUELGAS\.0$|COOLING$|COOLING\/(fans|air)$|COLD$|COLD\/(machine|propane|before)$)/.test(r.object) && r.value !== undefined) table.set(`${r.time} ${r.object} ${r.quantity} ${r.unit}`, r.value);
   const get = (time: number, object: string, quantity: string, unit: string) => {
     const value = table.get(`${time} ${object} ${quantity} ${unit}`);
     if (value === undefined) throw Error(`${object} has no ${quantity} in ${unit} at ${time} s`);
@@ -70,7 +80,16 @@ export function power({ head, rows }: State): Power {
     if (Math.abs(all - get(time, "MACHINES", "power", "W")) > 1 || Math.abs(turbine - all - get(time, "TURBINE", "power_left", "W")) > 1) throw Error(`The powers at ${time} s don't add up`);
     const lifts = pumps.map((name) => get(time, name, "power", "W"));
     if (Math.abs(lifts.reduce((n, w) => n + w, 0) - get(time, "PUMPS", "power", "W")) > 1) throw Error(`The pumps at ${time} s don't add up`);
-    return { turbine: Math.round(turbine), takes: takes.map(Math.round), gas: names.map((name) => Number(get(time, `${name}.1`, "mass_flow", "kg/s").toFixed(4))), fuel: Number(get(time, "FUELGAS.0", "mass_flow", "kg/s").toFixed(4)), lifts: lifts.map(Math.round) };
+    const cooler = (all: string, motor: string, moved: string, comes: string): Cooler => ({
+      takes: Math.round(get(time, motor, "power", "W")),
+      heat: Math.round(get(time, all, "cooled", "W")),
+      moves: Number(get(time, moved, "mass_flow", "kg/s").toFixed(3)),
+      kelvin: Number(get(time, comes, "temperature", "K").toFixed(2)),
+    });
+    const [fans, cold] = [cooler("COOLING", "COOLING/fans", "COOLING/air", "COOLING/air"), cooler("COLD", "COLD/machine", "COLD/propane", "COLD/before")];
+    const rest = turbine - all - lifts.reduce((n, w) => n + w, 0) - fans.takes - cold.takes;
+    if (Math.abs(rest - get(time, "TURBINE", "power_after_cold", "W")) > 3) throw Error(`What is left at ${time} s is not what the file says`);
+    return { turbine: Math.round(turbine), takes: takes.map(Math.round), gas: names.map((name) => Number(get(time, `${name}.1`, "mass_flow", "kg/s").toFixed(4))), fuel: Number(get(time, "FUELGAS.0", "mass_flow", "kg/s").toFixed(4)), lifts: lifts.map(Math.round), fans, cold };
   });
   return { about: "Written by `bun run state` from FORL's plant state: the day of the refinery from crude, hour by hour.", movers, pumps: pumps.map((name) => name.replace("PUMPS/", "")), hours };
 }

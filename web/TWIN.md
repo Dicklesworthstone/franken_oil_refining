@@ -462,7 +462,7 @@ machines that run elsewhere: two of four real machines within 1% and 8%, and two
 steam and the power in the scene are a calculation, and no plant has confirmed them.
 
 FORL solves the turbine for every hour of the refinery's day. The slider goes through those 24 hours. The turbine gives
-between 17.5 and 29.1 MW, 26.6 MW on average. What moves it is how much steam the boilers raise and how much the heaters take
+between 15.5 and 28.7 MW, 25.5 MW on average. What moves it is how much steam the boilers raise and how much the heaters take
 at the two taps.
 
 FORL knows three parts: from the high main to the middle one, on to the low one, on to the condenser. What stands inside, no
@@ -568,7 +568,7 @@ other.
 ### What the refinery's steam moves
 
 The chart after it goes through a day: what the steam turbine gives in each of 24 hours, and in layers under it what eight machines
-take to move the refinery's gas and what its pumps take to lift the liquids. `bun run state FILE` cuts `data/power.json` from the same file as the sheet, and
+take to move the refinery's gas, what its pumps take to lift the liquids, and what the cooling tower's fans and the refrigeration take. `bun run state FILE` cuts `data/power.json` from the same file as the sheet, and
 `src/power.test.ts` holds it to the turbine in 3D, hour for hour.
 
 - **It is "Machines that move gas" of `docs/twin.md`, at level 1.** The least work comes from FrankenSim's data of the real gas.
@@ -590,7 +590,10 @@ take to move the refinery's gas and what its pumps take to lift the liquids. `bu
 - **The hours follow each other by FORL's choice.** In each one the cracker runs another dated run of a working plant. The runs with
   little gas stand in the evening, and with less gas the boilers raise less steam: the six hours with the least gas to burn are
   the six with the least power.
-- **Power left over** is a sum and no sale. Fans, lights and the generator's losses are not taken off.
+- **The fans and the refrigeration** are "Fans of cooling tower and air cooler" and "Refrigeration of the refinery" of `docs/twin.md`, both at level 1. The air is
+  that of Detroit's airport on 4 February 2019. In summer both take more.
+- **Power is bought** in the hours in which all of these take more than the turbine gives. Lights and the generator's losses are not taken off,
+  and neither the power that is left over nor the power that is bought has a price here.
 - **The two hydrotreaters' hydrogen** comes to its machines with 28 bar, which FORL assumes.
 
 ### Forty years of prices

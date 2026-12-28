@@ -63,7 +63,7 @@ describe("the refinery from crude", () => {
     // 365 MW of gas in docs/twin.md's usual hour. This hour's cracker makes a little more, and what the fires give is less than what they burn.
     const [gives, burns] = [made.fires.reduce((n, f) => n + f.gives, 0) / 1e6, made.fires.reduce((n, f) => n + f.burns, 0) / 1e6];
     expect(burns).toBeCloseTo(369.2, 1);
-    expect(gives).toBeCloseTo(298.9, 1);
+    expect(gives).toBeCloseTo(297.5, 1);
     // The naphtha treater's two have the hottest chimneys, so they waste the most.
     for (const f of made.fires) expect([f.unit, f.gives / f.burns > (f.unit === "NAPHTHATREATER" ? 0.72 : 0.77), f.gives / f.burns < 0.84]).toEqual([f.unit, true, true]);
   });
