@@ -6,6 +6,7 @@ The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole 
     forl
     forl refinery hour --diesel 920
     forl refinery air
+    forl refinery crude --from 2012 --to 2021
     forl refusal 903
 
 `forl_cli::answer(&words)` gives what goes to standard output and standard error, and the exit code. It reads no file and no clock.

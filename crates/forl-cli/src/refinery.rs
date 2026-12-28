@@ -5,6 +5,7 @@ use forl_archetype::air::{Plume, plumes};
 use forl_archetype::choice::{Built, Refusal, Row, refusal, rows};
 use forl_archetype::site::cooling::CELLS;
 use forl_archetype::site::{Hour, basis, run_dates, told};
+use forl_archetype::worth::{Beside, YEARS, Yields};
 use forl_archetype::{Crew, state, year};
 use threads::Threads;
 
@@ -12,6 +13,17 @@ mod threads;
 
 /// What an hour takes, for `hour` and for `air`.
 const SETTING: [&str; 5] = ["--kerosene", "--diesel", "--gas-oil", "--merey", "--json"];
+
+/// The same, and the years of the prices, for `crude`.
+const CRUDE: [&str; 7] = [
+    "--kerosene",
+    "--diesel",
+    "--gas-oil",
+    "--merey",
+    "--from",
+    "--to",
+    "--json",
+];
 
 /// The words behind a verb: `--name NUMBER` pairs and `--json`.
 struct Asked<'a> {
@@ -67,6 +79,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
     let given = match words {
         ["hour", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| hour(&asked)),
         ["air", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| air(&asked)),
+        ["crude", rest @ ..] => Asked::read(rest, &CRUDE).and_then(|asked| crude(&asked)),
         ["units", rest @ ..] => {
             Asked::read(rest, &["--kerosene", "--diesel", "--gas-oil", "--run"])
                 .map(|asked| units(&asked))
@@ -74,7 +87,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["day", rest @ ..] => Asked::read(rest, &[]).map(|_| day()),
         ["year", rest @ ..] => Asked::read(rest, &["--cells"]).map(|asked| weather(&asked)),
         _ => Err(Answer::misused(
-            "ask the refinery for hour, air, units, day or year",
+            "ask the refinery for hour, air, crude, units, day or year",
             "forl refinery hour",
         )),
     };
@@ -178,11 +191,74 @@ fn air(asked: &Asked<'_>) -> Result<Answer, Answer> {
         let (co2, co, so2) = (one.co2_t_h, one.co_kg_h, one.so2_kg_h);
         told += &format!("{:46}{co2:>9.3}{co:>9.3}{so2:>9.3}\n", one.gas);
     }
-    told += &format!(
-        "\n{a_ton:.1} kg of CO2 for a ton of crude. There is no sulfur plant: the acid gases leave unburnt and are not in here.\n"
-    );
+    told += &format!("\n{a_ton:.1} kg of CO2 for a ton of crude. There is no flare in here.\n");
     Ok(as_page(setting, merey, &told))
 }
+
+/// What a barrel of Merey is worth here beside one of Leona, year by year.
+fn crude(asked: &Asked<'_>) -> Result<Answer, Answer> {
+    let instead = "forl refinery crude --merey 100 --from 2012 --to 2021";
+    let merey = asked.or("--merey", 100);
+    if !(1..=1000).contains(&merey) {
+        let what = "it takes 1 to 1000 thousandths of Merey in the mixture to say what it is worth";
+        return Err(Answer::misused(what, instead));
+    }
+    let [first, last] = YEARS.map(u32::from);
+    let [from, to] = [("--from", 2012), ("--to", 2021)].map(|(name, usual)| asked.or(name, usual));
+    if !(first <= from && from <= to && to <= last) {
+        let what = format!("the prices reach from {first} to {last}, and --from comes before --to");
+        return Err(Answer::misused(&what, instead));
+    }
+    let setting = asked.setting();
+    let found = Built::for_leona().and_then(|built| {
+        let ran = Threads.each(&[0, merey], |&merey| {
+            let (basis, site) = built.takes(merey)?;
+            Ok(Yields::of(&rows(&basis, &site, setting)?))
+        });
+        ran.into_iter().collect::<Result<Vec<_>, Refusal>>()
+    });
+    let ran = found.map_err(|refusal| refused(refusal, asked.json))?;
+    let beside = Beside {
+        usual: ran[0],
+        mixed: ran[1],
+        share: f64::from(merey) / 1e3,
+    };
+    let years = beside.years(from as u16, to as u16);
+    if asked.json {
+        let each = years.iter().map(|year| {
+            let ([leona, heavier], [leonas, mereys]) = (year.crude, year.brings);
+            let (of, months, may, less) = (year.year, year.months, year.may_cost, year.discount().0);
+            format!(
+                r#"{{"year":{of},"months":{months},"crude_20_to_25_api":{leona},"crude_20_api_or_less":{heavier},"products_of_leona":{leonas},"products_of_merey":{mereys},"merey_may_cost":{may},"discount":{less}}}"#
+            )
+        });
+        let each = each.collect::<Vec<_>>().join(",");
+        let rest = format!(r#""unit":"dollars of the day a barrel","years":[{each}]"#);
+        return Ok(as_json(setting, merey, &rest));
+    }
+    let mut told = String::from(CRUDE_HEAD);
+    for year in &years {
+        let ([leona, heavier], [leonas, mereys]) = (year.crude, year.brings);
+        let (of, may, less) = (year.year, year.may_cost, year.discount().0);
+        told += &format!(
+            "{of:<6}{leona:>10.2}{leonas:>10.2}{mereys:>10.2}{may:>11.2}{less:>10.2}{heavier:>14.2}\n"
+        );
+    }
+    told += CRUDE_NOTE;
+    Ok(as_page(setting, merey, &told))
+}
+
+const CRUDE_HEAD: &str = "         \
+      Leona's     Leona     Merey  Merey may               20 API or
+year       class    brings    brings       cost  discount     less cost
+";
+
+const CRUDE_NOTE: &str = "
+Dollars of the day a barrel, means of a year's months. The prices are real (EIA, refiners in the United States), the refinery is invented.
+Leona's class is imported crude of 20.1 to 25.0 degrees API. At what Merey may cost, the refinery earns as much with it as with Leona.
+Coke, energy, freight, sulfur and credits for renewable fuel are not in it.
+This is no forecast of a price: what real crude of 20 degrees or less cost, in the last column, does not follow it (docs/twin.md).
+";
 
 /// The rows of an hour under headings, in the order in which one asks for them.
 fn page(rows: &[Row]) -> String {

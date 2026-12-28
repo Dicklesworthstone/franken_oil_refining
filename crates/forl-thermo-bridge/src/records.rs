@@ -49,7 +49,7 @@ fn heat_capacity_over_r(terms: &Terms, kelvin: f64) -> f64 {
 }
 
 /// `∫ cp / (R T) dT`, without its constant.
-fn entropy_over_r(terms: &Terms, kelvin: f64) -> f64 {
+pub(crate) fn entropy_over_r(terms: &Terms, kelvin: f64) -> f64 {
     let [a1, a2, a3, a4, a5, a6, a7, _] = *terms;
     let t = kelvin;
     let series = a4 + t * (a5 / 2.0 + t * (a6 / 3.0 + t * a7 / 4.0));

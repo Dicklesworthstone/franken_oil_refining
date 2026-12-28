@@ -496,7 +496,7 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
   Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
 - **`examples/weather_year.rs`** runs the usual hour through the reports of an airport for every hour of 2019 (`tests/fixtures/plant/refinery_year_weather.tsv`). Tower, condenser and turbine are found together. An hour is answered, answered without the fans' power (frost, or less air than the pilot tower had), refused by name, or has no complete report. `Usual::hour` gives one, and the program prints all in about two minutes.
 - **What it does not promise.** Nothing measured stands beside the refinery's condenser. Products do not get warmer with the water, no other load is asked for over the year, and air and dirt are missing.
-- **What it refuses.** What tower, condenser and turbine refuse. With 3,583 cells instead of 3,278 the water of one hour is too little for the fill's law (106).
+- **What it refuses.** What tower, condenser and turbine refuse. With 3,604 cells instead of 3,278 every hour has too little water for the fill's law (106).
 
 `tests/condensing.rs` holds the books, the size and the refusals, `tests/weather_year.rs` every 97th hour of the year. `scripts/plant/condensing_reference.py` calculates the day without FORL and `scripts/plant/weather_year_reference.py` judges the year and calculates 119 of its hours. By the letter of the rule the fans' power fails there, by up to 1.4 in 1,000 where 1 was allowed, because the two take the heat of air from different published records.
 
@@ -1121,8 +1121,8 @@ for it. `run_in` then solves any hour.
   Both gas recycles and the hydrotreater's make-up follow the hour's oil at the plants' ratios (RC-33.84).
 - **The train and both heaters** stand in the inner layer. `heat_passed` is what an exchanger takes from its hot stream and gives to the crude. `heat_kept` of `TOWER/residue` is the heat above 38 °C that the residue
   takes along to the vacuum tower's heater, while the refinery's books charge it to the crude tower.
-- **Fires.** The eleven heaters and the boilers have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the
-  refinery's own gas that they burn. They are units of the refinery's layer too (`TOWERFIRE` and nine more), in whole counts and joules. `REFORMER/exchanger` takes heat from the reformer's
+- **Fires.** The eleven heaters, the boilers and the burner under the sulfur plant's tail gas have `gross_heat`, `stack_loss`, `wall_loss`, `stack_temperature`, `air` and `flue_gas.*` beside their `heat`, and the share of the
+  refinery's own gas that they burn. They are units of the refinery's layer too (`TOWERFIRE` and the others), in whole counts and joules. `SULFUR` is the burner together with the plant before it (RC-60): its `heat` is what steam gives before the beds, less what goes into steam and through the burner's walls. `REFORMER/exchanger` takes heat from the reformer's
   outlet and gives it to the feed, so `REFORMER/heater.1` gives only the rest, and `REFSEP/cooler` finds that much less to take. The refinery's books, `REFORMER` and `REFSEP` with their `heat`, do not know the exchanger.
 - **Givers of heat (RC-33.89).** `DEAERATOR`, `WARMTH/GIVER-to-TAKER`, `TOWER/steam-coil`, `TOWER/last-tubes` and `FURNACE/feed-coil` have the heat that they pass and the temperatures of both sides. `TOWER/heater`'s `heat` is the crude's
   part alone, the steam's comes on top. `BORDER/in.…`, `BORDER/out.…` and `BORDER/named.…` are the lines of the site's balance, counted from the elements, so most of them are below zero.

@@ -34,7 +34,7 @@ use site::refinery::plant::plant;
 /// numbers: invented
 pub const SIZES: [f64; 3] = [0.5, 1.0, 2.0];
 /// numbers: solver
-const STEP_S: f64 = 2.0;
+pub const STEP_S: f64 = 2.0;
 /// The run ends after half an hour.
 pub const SECONDS: usize = 1_800;
 /// How much of its fire is left to the boiler whose drum is told.
@@ -61,10 +61,14 @@ impl Main {
         let whole = site::run(&basis).expect("the refinery settles");
         let dry = site::parted(&basis, &whole);
         let steam = own_gas::run(&basis, &whole, &dry).expect("it burns").steam;
-        let [cracker, furnace, boilers] = steam.made.map(|(_, kilograms)| kilograms / HOUR_S);
-        let hottest = steam.condensed.iter().map(|one| one.2);
+        let made = steam.made.map(|(_, kilograms)| kilograms / HOUR_S);
+        let [cracker, furnace, boilers, sulfur] = made;
+        // The sulfur plant's heaters only get colder with their steam. No column stands on them.
+        let boil = steam.condensed.iter();
+        let boil = boil.filter(|one| !one.0.starts_with("SULFUR/"));
+        let hottest = boil.map(|one| one.2);
         Self {
-            others_kg_s: cracker + furnace,
+            others_kg_s: cracker + furnace + sulfur,
             boilers_kg_s: boilers,
             reboiler_k: hottest.fold(0.0, f64::max),
         }
@@ -139,8 +143,8 @@ pub fn water_alone_mm(drum: &Drum, first: &Standing, at: &Standing) -> f64 {
     1e3 * (at.held.kg - first.held.kg) / at.now.water.liquid_kg_m3 / drum.sizes().surface_m2
 }
 
-/// Pa at the end of each step of two seconds, from the moment when the fire goes out.
-pub fn falls(main: &Main, size: f64) -> Result<Vec<f64>, GasError> {
+/// Pa at the end of each step, from the moment when the fire goes out.
+pub fn falls(main: &Main, size: f64, step_s: f64) -> Result<Vec<f64>, GasError> {
     let kg_s = main.all_kg_s();
     let (vessel, water_kg) = borrowed(kg_s, size)?;
     let (mut held, mut now) = vessel.filled(STEAM_PA, water_kg)?;
@@ -157,8 +161,8 @@ pub fn falls(main: &Main, size: f64) -> Result<Vec<f64>, GasError> {
         }
     };
     let mut pascal = vec![STEAM_PA];
-    for _ in 0..(SECONDS as f64 / STEP_S) as usize {
-        let moved = vessel.after(held, &now, STEP_S, flows)?;
+    for _ in 0..(SECONDS as f64 / step_s) as usize {
+        let moved = vessel.after(held, &now, step_s, flows)?;
         (held, now) = (moved.held, moved.end);
         pascal.push(now.water.pressure_pa);
     }
@@ -166,10 +170,10 @@ pub fn falls(main: &Main, size: f64) -> Result<Vec<f64>, GasError> {
 }
 
 /// Seconds until the pressure has fallen to so much, straight between two steps. None if it does not within the run.
-pub fn seconds_until(pascal: &[f64], limit: f64) -> Option<f64> {
+pub fn seconds_until(pascal: &[f64], limit: f64, step_s: f64) -> Option<f64> {
     let step = pascal.windows(2).position(|two| two[1] <= limit)?;
     let [before, after] = [pascal[step], pascal[step + 1]];
-    Some(STEP_S * (step as f64 + (before - limit) / (before - after)))
+    Some(step_s * (step as f64 + (before - limit) / (before - after)))
 }
 
 fn main() {
@@ -179,9 +183,9 @@ fn main() {
     println!("# steam of the others\t{:?}\tkg/s", main.others_kg_s);
     println!("# hottest reboiler\t{:?}\tK", main.reboiler_k);
     println!("# it needs more than\t{:?}\tPa", needs.pressure_pa);
-    let runs = SIZES.map(|size| falls(&main, size).expect("the boilers boil"));
+    let runs = SIZES.map(|size| falls(&main, size, STEP_S).expect("the boilers boil"));
     for (size, pascal) in SIZES.iter().zip(&runs) {
-        let told = |limit: f64| seconds_until(pascal, limit);
+        let told = |limit: f64| seconds_until(pascal, limit, STEP_S);
         println!(
             "# {size} times the borrowed size: a tenth lost\t{:?}\ttoo cold for that reboiler\t{:?}\thalf lost\t{:?}\ts",
             told(0.9 * STEAM_PA),

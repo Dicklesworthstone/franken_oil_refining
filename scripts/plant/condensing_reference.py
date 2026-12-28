@@ -172,12 +172,17 @@ def judge(hours):
 def whole_day(path):
     _, _, hours = read(path)
     code = judge(list(enumerate(hours)))
-    tubes = fewest(comes(hours[0])[0])
-    print(f"{tubes} tubes in a pass are the fewest that keep {DESIGN:.0f} Pa with {FULL[2]} kg/s of steam (FORL has {TUBES})")
+    before = comes(hours[0])[0]
+    tubes = fewest(before)
+    # A tube more or less moves the pressure by 1 in 2,000, and the two calculations may be 1 in 500 apart. So FORL's number has to be the fewest within that.
+    # `the_tubes_are_the_fewest_that_keep_the_design_pressure` in FORL's own tests holds it to the tube.
+    built, fewer = (settle([(before, FULL[2], pumps.COLD)], n)[0]["TURBINE/condenser", "pressure"] / DESIGN - 1 for n in (TUBES, TUBES - 1))
+    fits = built <= CLOSE["pressure"] and fewer > -CLOSE["pressure"]
+    print(f"{tubes} tubes in a pass are the fewest that keep {DESIGN:.0f} Pa with {FULL[2]} kg/s of steam (FORL has {TUBES}, with {built:+.1e} of the pressure)")
     speeds = [day["TURBINE/condenser-water", "water_speed"] for day in hours]
     pascals = [day["TURBINE/condenser", "pressure"] for day in hours]
     print(f"told the steam stands under {min(pascals):.0f} to {max(pascals):.0f} Pa, and the water runs at {min(speeds):.2f} to {max(speeds):.2f} m/s")
-    return code or int(tubes != TUBES)
+    return code or int(not fits)
 
 
 def write(path):

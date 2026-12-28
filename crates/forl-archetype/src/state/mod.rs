@@ -45,7 +45,8 @@
 //! - **The heaters** of the towers and of the reformer have a fire: what their fuel holds, what goes up the stack and through the walls, and the flue gas.
 //!   `plant_state.rs` explains the rows. Both towers' heaters share the stack that a refinery in Detroit has for them. Held against the tests of that
 //!   stack they burn nearly twice as much for each barrel, and FORL does not know why (RC-33.66).
-//! - **The refinery burns its own gas** in eleven heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70).
+//! - **The refinery burns its own gas** in eleven heaters and raises steam with the rest: `state/own_gas.rs` explains the rows (RC-33.70). `SULFUR` makes liquid
+//!   sulfur of what the solvent washed out of its gases (RC-60).
 //! - **The naphtha's hydrotreater** works on a copy of what the reformer gets: `state/naphtha_treater.rs` explains the rows (RC-33.72).
 //! - **Eight machines move the gas:** `state/gas_machines.rs` explains the rows (RC-33.74).
 //! - **Twenty-two pumps lift the liquids:** `state/pumps.rs` explains the rows (RC-33.75, RC-33.77).

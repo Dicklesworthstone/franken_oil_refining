@@ -3,7 +3,7 @@
 //! - **Every fire is a unit of its own** with gas, air and flue gas: `TOWERFIRE` burns what `TOWER/heater` needs. The unit's `heat` is what the refinery's
 //!   books find, less than nothing because a fire gives heat. The rows of `TOWER/heater` say where that heat goes.
 //! - **`fuel_warmth`** is what the gas and the vapor of oils in it bring above 300 K. It is in the books, and in neither `heat` nor `gross_heat`.
-//! - **`fuel_share`** is a fire's part of the gas. The boilers take what the eleven heaters leave.
+//! - **`fuel_share`** is a fire's part of the gas. The boilers take what the eleven heaters and the sulfur plant's burner leave.
 //! - **`GASABSORBER` and `GASREGENERATOR`** have the rows of `ABSORBER` and `REGENERATOR`.
 //! - **`OILVAPOR`** is no vessel. The wash knows molecules only, so the vapor of gasoline and cycle oil goes around it.
 //! - **`STEAM/from.…` and `STEAM/to.…`** are kg of steam in one step. The steam is counted and not piped: no stream carries it. `STEAM` is the high main,
@@ -25,16 +25,20 @@ use super::site::condensing::{self, Condensed};
 use super::site::deaerator::MAKE_UP_K;
 use super::site::own_gas::HOUR_S;
 use super::site::own_gas::{self, FIRES, GASES, LINKS, OwnGas, PRODUCTS};
+use super::site::sulfur::{self, Plant};
 use super::site::warmth::{EXCHANGERS, TAKERS};
 use super::site::{Whole, refinery};
 use forl_flowsheet::gas_plant::kernel::GasPlantRun;
 use forl_flowsheet::hydrogen_plant::STACK_PA;
 use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_K, STEAM_PA};
 use forl_flowsheet::steam_turbine::{BEHIND_PA, Fall};
+use forl_thermo_bridge::sulfur::GASES as GASES_OF_SULFUR;
 use refinery::{amine_system, id};
 
 const OWN: Origin<'static> = (Some(1), "model:forl_flowsheet::own_gas");
 const FIRED: &str = "model:forl_flowsheet::own_gas";
+const CLAUS: Origin<'static> = (Some(2), "model:forl_thermo_bridge::sulfur");
+const CHOSEN: Origin<'static> = (Some(0), "invented:the sulfur plant's beds and condensers");
 const TURNED: Origin<'static> = (Some(1), "model:forl_flowsheet::steam_turbine");
 const BEHIND: [Origin<'static>; 3] = [
     (None, "figure:steam/taranto/middle_pressure"),
@@ -78,7 +82,10 @@ pub fn units() -> Vec<(&'static str, Origin<'static>)> {
         ("FUELGAS", JOINTS),
         ("BURNERS", JOINTS),
     ];
-    let fires = FIRES.iter().map(|fire| (fire.0, (Some(1), FIRED)));
+    let fires = FIRES.iter().map(|fire| match fire.0 {
+        sulfur::UNIT => (fire.0, CLAUS),
+        name => (name, (Some(1), FIRED)),
+    });
     wash.into_iter().chain(fires).collect()
 }
 
@@ -137,6 +144,7 @@ pub fn write(rows: &mut Rows<'_>, whole: &Whole<'_>, dry: &GasPlantRun, own: &Ow
             ("GASREGENERATOR", 0) => (Phases::Known(refinery::joints::LEAN_K), None),
             ("GASREGENERATOR", _) => (Phases::Gas, None),
             ("FUELGAS" | "BURNERS", _) => (Phases::KnownGas(mixed_k), None),
+            (sulfur::UNIT, 1) => (Phases::Known(own.sulfur.kept.kelvin), None),
             _ => {
                 let fire = FIRES.iter().find(|fire| fire.0 == from).unwrap();
                 (Phases::KnownGas(fire.2.kelvin), open)
@@ -165,6 +173,7 @@ pub fn write(rows: &mut Rows<'_>, whole: &Whole<'_>, dry: &GasPlantRun, own: &Ow
     rows.row("GASABSORBER", "loading.H2S", load, "mol/mol", WASHED[0]);
 
     fires(rows, own);
+    sulfur_plant(rows, &own.sulfur);
     rows.passes("HYDROTREATER/exchanger", &own.exchanged);
     steam(rows, own);
     closed(rows, own);
@@ -240,7 +249,7 @@ fn closed(rows: &mut Rows<'_>, own: &OwnGas) {
 fn fires(rows: &mut Rows<'_>, own: &OwnGas) {
     let all: f64 = own.fired.iter().map(|one| one.gross_j).sum();
     let gas_kg = 1e3 * super::site::tonnes(rows.basis, own.mixed());
-    for ((unit, place, stack), one) in FIRES.into_iter().zip(&own.fired) {
+    for (i, ((unit, place, stack), one)) in FIRES.into_iter().zip(&own.fired).enumerate() {
         let written = ["TOWER/", "VACUUM/", "REFORMER/"];
         if !written.iter().any(|start| place.starts_with(start)) {
             // A column's rows have the heat of its reboiler already.
@@ -253,8 +262,50 @@ fn fires(rows: &mut Rows<'_>, own: &OwnGas) {
         rows.row(place, "fuel_share", share, "1", OWN);
         rows.row(place, "fuel", share * gas_kg, "kg", OWN);
         let found = -own.burnt.units[&id(unit)].heat_into_unit_j as f64;
-        let warmth = found - one.given_j - one.walls_j;
+        let warmth = found - own.given_j(i) - one.walls_j;
         rows.row(place, "fuel_warmth", warmth, "J", OWN);
+    }
+}
+
+/// Its furnace, its beds and its condensers. What its burner takes stands among the fires.
+fn sulfur_plant(rows: &mut Rows<'_>, plant: &Plant) {
+    let train = &plant.train;
+    let kilograms = |atoms: f64| atoms * 32.06 / 1e3; // numbers: exact
+    for (place, quantity, value, unit) in [
+        ("SULFUR/furnace", "temperature", train.furnace_k, "K"),
+        ("SULFUR/furnace", "air", plant.air[0], "mol"),
+        ("SULFUR/burner", "air_for_the_tail_gas", plant.air[1], "mol"),
+        ("SULFUR", "recovered", train.recovered(), "1"),
+        ("SULFUR", "heat_into_steam", plant.gives_j, "J"),
+    ] {
+        rows.row(place, quantity, value, unit, CLAUS);
+    }
+    rows.row(
+        "SULFUR/furnace",
+        "pressure",
+        sulfur::PASCAL[0],
+        "Pa",
+        CHOSEN,
+    );
+    for (i, (inlet, outlet)) in sulfur::BEDS_K.into_iter().zip(train.beds_k).enumerate() {
+        let place = format!("SULFUR/bed.{}", i + 1);
+        rows.row(&place, "pressure", sulfur::PASCAL[2 + 2 * i], "Pa", CHOSEN);
+        rows.row(&place, "inlet_temperature", inlet, "K", CHOSEN);
+        rows.row(&place, "outlet_temperature", outlet, "K", CLAUS);
+    }
+    for (i, (joule, atoms)) in train.cooled_j.into_iter().zip(train.liquid).enumerate() {
+        let place = format!("SULFUR/condenser.{}", i + 1);
+        rows.row(&place, "pressure", sulfur::PASCAL[1 + 2 * i], "Pa", CHOSEN);
+        rows.row(&place, "temperature", sulfur::CONDENSER_K, "K", CHOSEN);
+        rows.row(&place, "heat", joule, "J", CLAUS);
+        rows.row(&place, "sulfur", kilograms(atoms), "kg", CLAUS);
+    }
+    // Atoms and halves of molecules are gone behind the boiler.
+    let gone = ["SO", "SH", "S", "H", "OH"];
+    let tail = GASES_OF_SULFUR.iter().zip(train.tail);
+    for (name, amount) in tail.filter(|(name, _)| !gone.contains(name)) {
+        let quantity = format!("tail_gas.{name}");
+        rows.row("SULFUR", &quantity, amount, "mol", CLAUS);
     }
 }
 
@@ -284,7 +335,7 @@ fn steam(rows: &mut Rows<'_>, own: &OwnGas) {
     let taken = own.steam.condensed.iter().zip(&mains.reboilers);
     for ((name, joule, kelvin, kilograms), (main, _)) in taken {
         let to = name.replace('/', "-");
-        let place = match TAKERS.contains(name) {
+        let place = match TAKERS.contains(name) || to.contains("heater") {
             true => format!("STEAM/to.{to}"),
             false => format!("STEAM/to.{to}-reboiler"),
         };

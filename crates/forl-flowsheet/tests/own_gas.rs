@@ -13,7 +13,7 @@
 mod crude_state;
 
 use crude_state::site::own_gas::{
-    self, BOILERS, Choices, FIRES, GASES, OwnGas, circuit, run_with, sulfide_ppm,
+    self, BOILERS, Choices, FIRES, GASES, OwnGas, SULFUR, circuit, run_with, sulfide_ppm,
 };
 use crude_state::site::refinery::{Basis, CO2, ExampleError, H2S, SO2, kmol, plant::plant};
 use crude_state::site::{self, Whole, gravity, tonnes};
@@ -73,12 +73,13 @@ fn burned<'a>(own: &'a OwnGas, place: &str) -> &'a Fired {
     &own.fired[FIRES.iter().position(|one| one.1 == place).unwrap()]
 }
 
-/// Every fire but the boilers'.
+/// Every fire but the boilers' and the one under the sulfur plant's tail gas.
 fn heaters(
     own: &OwnGas,
 ) -> impl Iterator<Item = (&Fired, &'static (&'static str, &'static str, Stack))> {
     let all = own.fired.iter().zip(&FIRES).enumerate();
-    all.filter(|(i, _)| *i != BOILERS).map(|(_, one)| one)
+    all.filter(|(i, _)| ![BOILERS, SULFUR].contains(i))
+        .map(|(_, one)| one)
 }
 
 #[test]
@@ -111,10 +112,10 @@ fn the_books_of_wash_header_fires_and_boilers_close() {
     assert_eq!(left.1 - came.1, own.heat_j());
 
     // Every fire by itself, with what its gas brings.
-    for (unit, place, _) in FIRES {
+    for (i, (unit, place, _)) in FIRES.into_iter().enumerate() {
         let one = burned(own, place);
         let given = -own.burnt.units[&site::refinery::id(unit)].heat_into_unit_j as f64;
-        let warmth = given - one.given_j - one.walls_j;
+        let warmth = given - own.given_j(i) - one.walls_j;
         assert!(
             warmth > 0.0 && warmth < 2e-3 * one.gross_j,
             "{unit} {warmth}"
@@ -216,7 +217,7 @@ fn the_washed_gas_keeps_the_law_and_is_enough() {
     assert!(own.fired.iter().all(|one| one.given_j > 0.0));
     let gas = tonnes(basis, own.mixed());
     println!(
-        "verdict enough eleven fires take {:.2} t/h of {gas:.2}, the boilers {:.2}",
+        "verdict enough twelve fires take {:.2} t/h of {gas:.2}, the boilers {:.2}",
         gas * (1.0 - boilers.gross_j / all),
         gas * boilers.gross_j / all
     );
@@ -513,9 +514,9 @@ fn what_the_choices_move() {
             },
         ),
         (
-            "steam 19 K above a reboiler",
+            "steam 15.5 K above a reboiler",
             Choices {
-                warmer_k: 19.0,
+                warmer_k: 15.5,
                 ..usual
             },
         ),
@@ -540,6 +541,15 @@ fn what_the_choices_move() {
             }
         }
     });
+    // Until RC-60 the steam could condense 19 K above a reboiler. The sulfur plant's first heater asks for 234 °C, and the high main boils at 250.
+    let further = Choices {
+        warmer_k: 19.0,
+        ..usual
+    };
+    let refused = with(basis, whole, &further).err();
+    let refused = format!("{:?}", refused.expect("no main is warm enough"));
+    println!("told steam 19 K above a reboiler: {refused}");
+    assert!(refused.contains("temperature at which steam condenses in a reboiler"));
 }
 
 /// Each fire beside a refinery's year (Taranto 2005) and beside tests of the same service (Detroit). Only told: other crudes, units and heat recovery.

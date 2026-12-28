@@ -5,6 +5,7 @@
 //! - [`year`] sends the usual hour through a year of weather.
 //! - [`choice`] sums an hour up in some fifty numbers, for Leona crude or a mixture with Merey.
 //! - [`air`] counts what an hour sends up the chimneys.
+//! - [`worth`] says what a barrel of Merey is worth here beside one of Leona, at forty years of real prices.
 //!
 //! Most units were held against a printed plant, and `docs/twin.md` says how well, and which were not. The whole is invented: no plant was found that prints its crude and
 //! what every one of its units made of it. The numbers of the plants come from `tests/fixtures/plant`, each with its source.
@@ -19,6 +20,7 @@ pub mod air;
 pub mod choice;
 pub mod site;
 pub mod state;
+pub mod worth;
 pub mod year;
 
 /// Asks the same of many at once, and gives the answers in the order of the questions.

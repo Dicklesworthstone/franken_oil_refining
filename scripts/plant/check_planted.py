@@ -4,6 +4,7 @@
 
 Each script `NAME_reference.py` gets a copy of the repository's scripts and tables of its own, with "nan" in the place of one number of each table that it keeps:
 once in the first row that has a number, once in the last. `NAME_reference.py --check` must then end with another code than 0. Nothing in the repository changes.
+A script that ends because a file or a module is missing in its copy has refused nothing: BROKEN.
 Prints a line for each planted table. Exit 0 only if every plant was refused.
 """
 
@@ -20,6 +21,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS, TABLES = "scripts/plant", "tests/fixtures/plant"
+# What the scripts read besides their tables.
+RECORDS = ["crates/forl-thermo-bridge/src/sulfur_records.tsv"]
+MISSING = ("FileNotFoundError", "ModuleNotFoundError", "ImportError")
 # A module that others import. It keeps no table.
 KEEPS_NONE = {"staged"}
 # Tables that a script keeps under a name that is not its own.
@@ -64,16 +68,27 @@ def plant(path, last):
     raise ValueError(f"{path.name} has no number")
 
 
+def copy_to(folder):
+    """All that the scripts need, in a folder of their own."""
+    for part in (SCRIPTS, TABLES):
+        shutil.copytree(ROOT / part, Path(folder) / part, ignore=shutil.ignore_patterns("__pycache__"))
+    for name in RECORDS:
+        (Path(folder) / name).parent.mkdir(parents=True)
+        shutil.copy(ROOT / name, Path(folder) / name)
+
+
 def refused(name, table, last):
     began = time.monotonic()
     with tempfile.TemporaryDirectory() as folder:
-        for part in (SCRIPTS, TABLES):
-            shutil.copytree(ROOT / part, Path(folder) / part, ignore=shutil.ignore_patterns("__pycache__"))
+        copy_to(folder)
         where = plant(Path(folder) / TABLES / table, last)
         alone = os.environ | {"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "VECLIB_MAXIMUM_THREADS": "1", "PYTHONDONTWRITEBYTECODE": "1"}
         done = subprocess.run([sys.executable, "-B", f"{SCRIPTS}/{name}_reference.py", "--check"], cwd=folder, env=alone, capture_output=True, text=True, check=False)
-    said = (done.stdout.strip().splitlines() or done.stderr.strip().splitlines() or ["nothing"])[-1]
-    return name, table, where, done.returncode, round(time.monotonic() - began, 1), said
+    printed, complained = done.stdout.strip().splitlines(), done.stderr.strip().splitlines()
+    broken = done.returncode != 0 and bool(complained) and complained[-1].startswith(MISSING)
+    verdict = "PASSED" if done.returncode == 0 else "BROKEN" if broken else "refused"
+    said = (complained if broken else printed or complained or ["nothing"])[-1]
+    return verdict, name, table, where, done.returncode, round(time.monotonic() - began, 1), said
 
 
 def main():
@@ -88,15 +103,16 @@ def main():
         if not tables and name not in KEEPS_NONE:
             without.append(name)
         asked += [(name, table, last) for table in tables for last in (False, True)]
-    passed = 0
+    verdicts = []
     with concurrent.futures.ThreadPoolExecutor(chosen.jobs) as pool:
-        for name, table, where, code, seconds, said in pool.map(lambda one: refused(*one), asked):
-            passed += code == 0
-            print(f"{'PASSED' if code == 0 else 'refused'}\t{name}\t{table}\t{where}\texit {code}\t{seconds} s\t{said[:120]}", flush=True)
+        for verdict, name, table, where, code, seconds, said in pool.map(lambda one: refused(*one), asked):
+            verdicts.append(verdict)
+            print(f"{verdict}\t{name}\t{table}\t{where}\texit {code}\t{seconds} s\t{said[:120]}", flush=True)
     for name in without:
         print(f"NO TABLE\t{name}")
-    print(f"{len(asked)} plants, {passed} of them passed a check that should have refused them, {len(without)} scripts without a table")
-    return int(passed > 0 or bool(without) or not asked)
+    passed, broken = verdicts.count("PASSED"), verdicts.count("BROKEN")
+    print(f"{len(asked)} plants, {passed} of them passed a check that should have refused them, {broken} broken, {len(without)} scripts without a table")
+    return int(set(verdicts) != {"refused"} or bool(without))
 
 
 if __name__ == "__main__":

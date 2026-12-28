@@ -15,7 +15,7 @@ set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 [ $# -eq 1 ] || [ $# -eq 2 ] || { echo "usage: rc_33_no_nan.sh OUT [JOBS]" >&2; exit 1; }
 exec "${PYTHON:-python3}" -B - "$1" "${2:-8}" <<'EOF'
-import concurrent.futures, datetime, hashlib, json, math, os, pathlib, shutil, subprocess, sys, tempfile, time
+import concurrent.futures, datetime, hashlib, json, math, os, pathlib, subprocess, sys, tempfile, time
 
 out, jobs = pathlib.Path(sys.argv[1]), int(sys.argv[2])
 out.mkdir(parents=True, exist_ok=True)
@@ -45,6 +45,7 @@ tables = lambda: {path.name: hashlib.sha256(path.read_bytes()).hexdigest() for p
 before = tables()
 
 sys.path.insert(0, str(SCRIPTS))
+from check_planted import copy_to
 from gaps import greatest, sized
 
 nan, inf = math.nan, math.inf
@@ -69,8 +70,7 @@ tell(3, "planted", done.returncode == 0, seconds, last(done), done.stdout + done
 # The way the pumps' check compared before RC-33.75 mended it.
 NOW, ONCE = "or not abs(now[name] / kept[name] - 1) <= 1e-8]", "or abs(now[name] / kept[name] - 1) > 1e-8]"
 with tempfile.TemporaryDirectory() as folder:
-    for part in (SCRIPTS, TABLES):
-        shutil.copytree(part, pathlib.Path(folder) / part, ignore=shutil.ignore_patterns("__pycache__"))
+    copy_to(folder)
     script = pathlib.Path(folder) / SCRIPTS / "pumps_reference.py"
     text = script.read_text(encoding="utf-8")
     once = text.count(NOW) == 1

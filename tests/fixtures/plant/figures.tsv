@@ -1151,12 +1151,14 @@ sour-water-stripper/al-dhafiri	nh3_out	22	ppm wt	measured	addington-2011	11
 sour-water-stripper/al-dhafiri	h2s_out	7	ppm wt	measured	addington-2011	11
 sulfur-plant/industrial	acid_gas	11,975	kg/h	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	acid_gas_temperature	55	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	acid_gas_pressure	0.75	kg/cm2 gauge	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	acid_gas_h2	0.003	1	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	acid_gas_h2o	0.083	1	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	acid_gas_h2s	0.912	1	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	acid_gas_ch4	0.001	1	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	stripper_gas	3674	kg/h	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	stripper_gas_temperature	92	degC	called industrial by the authors	sulfur-2023	-
+sulfur-plant/industrial	stripper_gas_pressure	0.77	kg/cm2 gauge	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	stripper_gas_h2o	0.339	1	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	stripper_gas_h2s	0.334	1	called industrial by the authors	sulfur-2023	-
 sulfur-plant/industrial	stripper_gas_nh3	0.327	1	called industrial by the authors	sulfur-2023	-

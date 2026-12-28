@@ -2,7 +2,7 @@
 //!
 //! A settled hour has every flue gas as a stream of molecules. So carbon dioxide and sulfur dioxide are counted here, and no factor for a ton of fuel is used.
 //!
-//! The refinery has no sulfur plant and no flare. Its acid gases leave as they are, and what a sulfur plant would let go is not in these numbers.
+//! The refinery has no flare.
 //!
 //! numbers: none (all come from the settled hour)
 
@@ -33,6 +33,7 @@ pub fn chimneys() -> Vec<(&'static str, OutletId, SourceClass)> {
             "CRACKER" => SourceClass::FccRegenerator,
             // The hydrogen plant burns there what its purifier leaves, so the carbon of its feed goes up here too.
             "FURNACE" => SourceClass::SmrProcess,
+            site::sulfur::UNIT => SourceClass::SruTailGas,
             _ => SourceClass::StationaryCombustion,
         };
         let outlet = OutletId {

@@ -115,7 +115,10 @@ def border(day, heat, ends):
 
     smoke_k = own.said("cracker/trecate", "boiler_outlet_temperature") + own.ZERO
     for name in ends["out"]:
-        if name == "CRACKER.3":  # its boiler stands behind the regenerator
+        if name == "SULFUR.1":  # a liquid
+            sulfur, melt = own.claus, day(name, "amount.S8")
+            out[name] = 8 * melt * sulfur.heat_of(sulfur.LIQUID, day(name, "temperature"))
+        elif name == "CRACKER.3":  # its boiler stands behind the regenerator
             out[name] = heat.gas(gas(name), smoke_k)
         elif name.split(".")[0] == "FURNACE" or name.split(".")[0] in ends["fires"]:
             out[name] = heat.gas(gas(name), day(name, "temperature"))
@@ -318,7 +321,7 @@ def read(path, last=math.inf):
     ends["fires"] = [name[5:-4] for name in ends["in"] if name.endswith("-air") and name != "feed.cracker-air"]
     ends["pumps"] = [place for place, quantity in hours[0] if quantity == "shaft_power"]
     ends["cooled"] = [place for place, quantity in hours[0] if quantity == "cooled" and place.startswith("COOLING/")]
-    assert len(ends["fires"]) == len(ends["heaters"]) == 12 and len(ends["pumps"]) == 22 and len(ends["cooled"]) == 19, ends
+    assert len(ends["fires"]) == len(ends["heaters"]) == 13 and len(ends["pumps"]) == 22 and len(ends["cooled"]) == 19, ends
     return atoms, oils, hours, ends
 
 

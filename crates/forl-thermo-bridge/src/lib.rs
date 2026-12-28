@@ -216,6 +216,7 @@ pub mod petroleum;
 
 pub mod records;
 pub mod reforming;
+pub mod sulfur;
 
 pub mod tube;
 

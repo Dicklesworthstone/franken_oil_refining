@@ -67,6 +67,7 @@ pub mod own_gas;
 pub mod preheat;
 pub mod pumps;
 pub mod refinery;
+pub mod sulfur;
 pub mod vacuum;
 pub mod warmth;
 
@@ -100,6 +101,7 @@ use forl_thermo_bridge::records::{
     GAS_CONSTANT, HeatRecord, cis_2_butene, graphite, isobutane, isobutene, pentene, propylene,
     trans_2_butene,
 };
+use forl_thermo_bridge::sulfur::liquid_record;
 use forl_unitops::crude::CrudeError;
 use forl_unitops::crude::cuts::{self, Cuts, WATER_KG_M3};
 use forl_unitops::crude::tower::Tower;
@@ -211,6 +213,11 @@ fn gases() -> Vec<refinery::Gas> {
     ]
 }
 
+/// Liquid sulfur, S8, behind all gases.
+pub fn sulfur_ix() -> ComponentIx {
+    behind(OILS_BEHIND + gases().len() as u32)
+}
+
 /// What the coker makes. Propylene stands for all its olefins.
 pub fn makes() -> Makes {
     let [coke, naphtha, gas_oil, propylene] = [0, 1, 2, OILS_BEHIND].map(behind);
@@ -311,6 +318,7 @@ pub fn basis_of(crude: Arc<Assay>) -> Basis {
     let more = More {
         oils: oils_behind,
         gases: gases(),
+        liquids: vec![("S8".into(), vec![(16, 8)], liquid_record(8.0))],
     };
     let revision = format!("{name}-v3");
     let oils = oils.collect();

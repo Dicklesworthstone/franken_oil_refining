@@ -5,6 +5,7 @@ accepted 57 of 117 on x86_64: RC-18.6: one digest for the receipts of a split
 accepted 3 of 117 on x86_64: RC-33.56: the coke of a delayed coker by published analyses instead of three numbers without a source
 accepted 1 of 118 on x86_64: README begins with three commands (RC-21)
 accepted 9 of 124 on x86_64: RC-47: README shows a month of the refinery from crude
+accepted 2 of 124 on x86_64: the refinery makes sulfur of its acid gases (RC-60)
 $ l0_conversion naphtha 0 2500000 225124
 exit 1
 > lane=synthetic gate_eligible=false
@@ -79,12 +80,12 @@ exit 0
 > Replay a month: `replay SEED CAST 30 weekly` prints its digest, as in seasons.csv (`all` writes it).             | gate_eligible=false
 $ refinery_month 1 30 1
 exit 0
-> {"month":1,"manager":"idle","earned_usd":6848632,"most_usd":17983908,"sales_usd":0,"crude_usd":64847519,"stocks_usd":71696152,"wear_usd":0,"held_usd":-108121,"luck_usd":516397,"hours":72,"changes":0,"least_power_left_mw":6.936,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"99766052a9992ad7952c66e163675fa5d19b6bf0a771074d3bc0d1a3409559ca"}
-> {"month":1,"manager":"usual","earned_usd":12386883,"most_usd":17983908,"sales_usd":245927425,"crude_usd":225534239,"stocks_usd":-8006301,"wear_usd":0,"held_usd":34188,"luck_usd":-181759,"hours":720,"changes":0,"least_power_left_mw":6.936,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"cf1254263493025d78bb45ae22a6a9b363a0efa8c5902ef6e52ab66d7311e1ce"}
-> {"month":1,"manager":"follows the prices","earned_usd":13740517,"most_usd":17983908,"sales_usd":247230943,"crude_usd":225534239,"stocks_usd":-7956185,"wear_usd":0,"held_usd":48845,"luck_usd":-195134,"hours":720,"changes":0,"least_power_left_mw":7.431,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"0e49fea14e31aac5c67359a79c025600f50425d7b41559784bc965be7805517a"}
-> {"month":1,"manager":"waits for a price","earned_usd":14529246,"most_usd":17983908,"sales_usd":243105425,"crude_usd":225534239,"stocks_usd":-3041939,"wear_usd":0,"held_usd":496195,"luck_usd":146243,"hours":720,"changes":0,"least_power_left_mw":7.431,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"e9be3c2d08981f82fcb7ec2af0e2d15dddf1e49d4e31fb70b34c1be7a87077ea"}
-> {"month":1,"manager":"plans ahead","earned_usd":15184147,"most_usd":17983908,"sales_usd":240419252,"crude_usd":225534239,"stocks_usd":299134,"wear_usd":0,"held_usd":840574,"luck_usd":456765,"hours":720,"changes":0,"least_power_left_mw":7.431,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"da4cb5923e60748480bb7029bd1291179484c1e30c1123fc5017fa41dfd85bb2"}
-> {"month":1,"manager":"cheats and knows all","earned_usd":17766998,"most_usd":17983908,"sales_usd":247617116,"crude_usd":225534239,"stocks_usd":-4315877,"wear_usd":0,"held_usd":93288,"luck_usd":3786902,"hours":720,"changes":0,"least_power_left_mw":7.431,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"f270f9789b34328b8b6e8c732bfeafa4d53910a51960a4736b87745cdcfd8b94"}
+> {"month":1,"manager":"idle","earned_usd":6848632,"most_usd":17983908,"sales_usd":0,"crude_usd":64847519,"stocks_usd":71696152,"wear_usd":0,"held_usd":-108121,"luck_usd":516397,"hours":72,"changes":0,"least_power_left_mw":7.813,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"2d39e8f4e0d4c936b117564a8f8e3c45366087d717b4711a08e567c03bf1c5b7"}
+> {"month":1,"manager":"usual","earned_usd":12386883,"most_usd":17983908,"sales_usd":245927425,"crude_usd":225534239,"stocks_usd":-8006301,"wear_usd":0,"held_usd":34188,"luck_usd":-181759,"hours":720,"changes":0,"least_power_left_mw":7.813,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"f9e7c2a27599e3cf56f13c8e9f9d83938859234445abd1f351cca1318f0d060f"}
+> {"month":1,"manager":"follows the prices","earned_usd":13740517,"most_usd":17983908,"sales_usd":247230943,"crude_usd":225534239,"stocks_usd":-7956185,"wear_usd":0,"held_usd":48845,"luck_usd":-195134,"hours":720,"changes":0,"least_power_left_mw":8.222,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"4d775063cdfe421119de4ddb0fbb5cadbc2f9076a306fb16991f623570a1545e"}
+> {"month":1,"manager":"waits for a price","earned_usd":14529246,"most_usd":17983908,"sales_usd":243105425,"crude_usd":225534239,"stocks_usd":-3041939,"wear_usd":0,"held_usd":496195,"luck_usd":146243,"hours":720,"changes":0,"least_power_left_mw":8.222,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"e7058ddcbd71188e5d886167b61cde2f261152256fb5a2c43a3177713741d717"}
+> {"month":1,"manager":"plans ahead","earned_usd":15184147,"most_usd":17983908,"sales_usd":240419252,"crude_usd":225534239,"stocks_usd":299134,"wear_usd":0,"held_usd":840574,"luck_usd":456765,"hours":720,"changes":0,"least_power_left_mw":8.222,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"56fb39db5a9d3a3b4d1fd1b2751b73a9a29fb1d4f4f8563516fdc760814fe05e"}
+> {"month":1,"manager":"cheats and knows all","earned_usd":17766998,"most_usd":17983908,"sales_usd":247617116,"crude_usd":225534239,"stocks_usd":-4315877,"wear_usd":0,"held_usd":93288,"luck_usd":3786902,"hours":720,"changes":0,"least_power_left_mw":8.222,"missing_nmol":0,"missing_j":0,"refused":0,"unplanned":0,"world":"1fd56cc66c74674188f13d806d374d96b61348375ea66e4e4d664769347bb8a3"}
 > lane=synthetic gate_eligible=false
 $ refinery_month closes 1 30 1
 exit 0
@@ -97,8 +98,8 @@ exit 0
 $ refinery_month air 1 30 1
 exit 0
 > {"month":1,"air":"plans ahead","chimney":"refinery/CRACKER-1","kind":"fcc-regenerator","co2_t":27750.182,"so2_t":222.476941}
-> {"month":1,"air":"plans ahead","chimney":"refinery/BOILERS-1","kind":"stationary-combustion","co2_t":18354.721,"so2_t":2.169991}
-> {"month":1,"air":"plans ahead","chimney":"refinery/TOWERFIRE-1","kind":"stationary-combustion","co2_t":11351.116,"so2_t":1.341988}
+> {"month":1,"air":"plans ahead","chimney":"refinery/BOILERS-1","kind":"stationary-combustion","co2_t":18284.719,"so2_t":2.161715}
+> {"month":1,"air":"plans ahead","chimney":"refinery/TOWERFIRE-1","kind":"stationary-combustion","co2_t":11349.311,"so2_t":1.341775}
 > {"month":1,"air":"plans ahead","chimney":"refinery/FURNACE-1","kind":"smr-process","co2_t":5112.245,"so2_t":0.003793}
 > {"month":1,"air":"plans ahead","chimney":"refinery/COKERFIRE-1","kind":"stationary-combustion","co2_t":4913.904,"so2_t":0.580947}
 > {"month":1,"air":"plans ahead","chimney":"refinery/CRACKERFIRE-1","kind":"stationary-combustion","co2_t":4374.994,"so2_t":0.517235}
@@ -110,7 +111,8 @@ exit 0
 > {"month":1,"air":"plans ahead","chimney":"refinery/NAPHTHAFIRE-1","kind":"stationary-combustion","co2_t":666.158,"so2_t":0.078757}
 > {"month":1,"air":"plans ahead","chimney":"refinery/REFORMERFIRE3-1","kind":"stationary-combustion","co2_t":620.657,"so2_t":0.073377}
 > {"month":1,"air":"plans ahead","chimney":"refinery/REFORMERFIRE4-1","kind":"stationary-combustion","co2_t":409.473,"so2_t":0.048410}
-> {"month":1,"air":"plans ahead","hours":720,"co2_t":80578.496,"so2_t":228.121977,"crude_t":459000.0,"co2_kg_a_ton_of_crude":175.55,"carbon_up_pct":5.550}
+> {"month":1,"air":"plans ahead","chimney":"refinery/SULFUR-1","kind":"sru-tail-gas","co2_t":72.357,"so2_t":92.154465}
+> {"month":1,"air":"plans ahead","hours":720,"co2_t":80579.045,"so2_t":320.267953,"crude_t":459000.0,"co2_kg_a_ton_of_crude":175.55,"carbon_up_pct":5.550}
 > lane=synthetic gate_eligible=false
 $ refinery_month rins 1 30 1
 exit 0

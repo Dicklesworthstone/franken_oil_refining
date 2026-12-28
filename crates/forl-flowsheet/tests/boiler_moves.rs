@@ -23,7 +23,9 @@ use forl_flowsheet::own_gas::{FEED_WATER_K, STEAM_PA};
 use runs::Sample;
 use std::sync::LazyLock;
 use trip::site::refinery::plant::plant;
-use trip::{Main, SIZES, borrowed, borrowed_drum, falls, seconds_until, sinks, water_alone_mm};
+use trip::{
+    Main, SIZES, STEP_S, borrowed, borrowed_drum, falls, seconds_until, sinks, water_alone_mm,
+};
 
 const LEVELS: &str = include_str!("../../../tests/fixtures/plant/drum_levels.tsv");
 const RECORD: &str = include_str!("../../../tests/fixtures/plant/drum_forecast.tsv");
@@ -203,12 +205,15 @@ fn the_one_number_was_set_on_the_run_that_was_given_up() {
 
 #[test]
 fn twice_the_boiler_takes_twice_the_time() {
-    let [half, one, double] = SIZES.map(|size| falls(&MAIN, size).unwrap());
+    // Between two steps the time is read off a straight line. With the example's two seconds the first of these ratios came out as 1.99.
+    let step_s = STEP_S / 4.0;
+    let [half, one, double] = SIZES.map(|size| falls(&MAIN, size, step_s).unwrap());
     for (small, large) in [(&half, &one), (&one, &double)] {
         for share in [0.95, 0.9, 0.8, 0.7] {
             let limit = share * STEAM_PA;
-            let [short, long] = [small, large].map(|run| seconds_until(run, limit).unwrap());
-            // Both runs take steps of two seconds, and between two of them the time is read off a straight line.
+            let [short, long] =
+                [small, large].map(|run| seconds_until(run, limit, step_s).unwrap());
+            println!("told {share} after {short:.3} and {long:.3} s");
             assert!((long / short - 2.0).abs() < 0.01, "{share}: {short} {long}");
         }
     }
@@ -221,7 +226,7 @@ fn the_pressure_only_falls_and_ends_where_the_others_make_what_is_taken() {
         .liquid_j_kg;
     let evaporates = |pascal: f64| Saturation::at_pressure(pascal).unwrap().vapor_j_kg - feed_j_kg;
     let heat_w = MAIN.others_kg_s * evaporates(STEAM_PA);
-    let run = falls(&MAIN, SIZES[0]).unwrap();
+    let run = falls(&MAIN, SIZES[0], STEP_S).unwrap();
     assert!(run.windows(2).all(|two| two[1] < two[0]));
     // Where it ends, the valves let through as much steam as the heat of the others makes at that pressure.
     let left = |pascal: f64| MAIN.all_kg_s() * pascal / STEAM_PA * evaporates(pascal) - heat_w;

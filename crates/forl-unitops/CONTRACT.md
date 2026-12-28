@@ -1614,7 +1614,7 @@ Places tried for Polley's paper: the conference archive (refuses automated reade
 repositories, and five articles that cite it.
 
 Units without a named model (desalter, Claus reactors, tail gas unit, pressure-swing unit, fired heaters,
-cooling tower) take their curves from the caller. No publication stands behind the numbers in their examples.
+cooling tower) take their curves from the caller. The refinery from crude has a sulfur plant that needs none (`forl_thermo_bridge::sulfur`, RC-60). No publication stands behind the numbers in their examples.
 
     cargo test --locked -p forl-unitops --test citations -- --nocapture
 

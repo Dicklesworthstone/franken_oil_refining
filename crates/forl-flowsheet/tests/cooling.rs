@@ -631,10 +631,12 @@ fn every_joule_has_a_taker() {
         .iter()
         .zip(&own.fired)
         .map(|(fire, fired)| (fire.0, fired.given_j))
-        .filter(|one| one.0 != "BOILERS")
+        .filter(|one| !["BOILERS", "SULFUR"].contains(&one.0))
         .map(|one| one.1)
         .sum();
+    // The sulfur plant gives its heat to the boilers' water, and what steam warms there comes back with it.
     let steam: f64 = own.steam.condensed.iter().map(|one| one.1).sum();
+    let steam = steam - own.sulfur.train.warmed_j.iter().sum::<f64>();
     let units = "TOWER OVERHEAD DEHEXANIZER VACUUM COKER CRACKER GASPLANT REFORMER REFSEP RECONTACT1 RECONTACT2 STABILIZER SPLITTER LIGHTCOOLER HEAVYCOOLER SHIFT KNOCKOUT PSA HYDROTREATER HTSEP REGENERATOR";
     let units: f64 = units.split(' ').map(kept).sum();
     let behind = own

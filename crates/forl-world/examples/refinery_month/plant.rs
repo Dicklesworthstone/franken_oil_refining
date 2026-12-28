@@ -94,7 +94,7 @@ pub struct Stock {
     pub dollars: i64,
 }
 
-/// The tanks, the crude first. What runs into none of them leaves unsold: water, flue gases, acid gases and the surplus hydrogen.
+/// The tanks, the crude first. What runs into none of them leaves unsold: water, flue gases, liquid sulfur and the surplus hydrogen.
 pub const STOCKS: [Stock; 8] = [
     Stock {
         name: "crude",

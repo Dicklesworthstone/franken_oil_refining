@@ -11,7 +11,10 @@ stood in example programs, which no command and no other crate could call.
   water, and the balance over its border.
 - `state::state(&hours)`: a day as the table that the 3D scene draws, format `forl.plant-state`, version 1.
 - `year::table(cells)`: the usual hour in every hour of the weather of 2019.
-- `air::up`: what an hour sends up each chimney, counted molecule by molecule by `forl-emissions`. There is no sulfur plant, so the acid gases leave unburnt.
+- `air::up`: what an hour sends up each chimney, counted molecule by molecule by `forl-emissions`. There is no flare in it.
+- `worth`: what a barrel of Merey may cost beside one of Leona, from the products of two hours and forty years of real prices (RC-61). It foretells no price: that was tried and failed.
+- `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
+  A bed that sulfur would wet and an acid gas without hydrogen sulfide are refused.
 - `choice`: an hour as some fifty numbers, for Leona crude or a mixture with Merey. `Built::takes` sets the refinery for the mixture first.
 
 ## What it promises
@@ -47,5 +50,6 @@ families = [
   { name = "year", paths = ["src/year.rs"], forbid_imports = ["state", "choice"] },
   { name = "air", paths = ["src/air.rs"], forbid_imports = ["state", "year"] },
   { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
+  { name = "worth", paths = ["src/worth.rs"], forbid_imports = ["state", "year", "air"] },
 ]
 ```

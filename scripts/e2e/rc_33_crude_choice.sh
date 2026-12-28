@@ -115,7 +115,7 @@ with tempfile.TemporaryDirectory() as folder, concurrent.futures.ThreadPoolExecu
     found = [words for _, words in verdicts(done.stdout)]
     both = len(found) == 2 and all(words.startswith("second_calculation holds") for words in found)
     judged.append(("7", f"7 {'holds' if both else 'fails'} {'; '.join(found)}"))
-    tell(7, "test-choice", done.returncode == 0 and passed(done.stdout) == 6 and both, seconds, f"{passed(done.stdout)} tests; {'; '.join(found)}", done.stderr)
+    tell(7, "test-choice", done.returncode == 0 and passed(done.stdout) == 7 and both, seconds, f"{passed(done.stdout)} tests; {'; '.join(found)}", done.stderr)
 
     done, seconds = second.result()
     (out / "second.txt").write_text(done.stdout)

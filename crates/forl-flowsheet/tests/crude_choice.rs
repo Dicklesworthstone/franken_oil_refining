@@ -67,6 +67,18 @@ fn a_worn_catalyst_and_a_colder_inlet_stay_in_the_refinery() {
     assert!(left[1] > left[0] && left[2] > left[0]);
 }
 
+/// Of the 808 mixtures and settings in steps of a hundredth, this is the one whose loop needs the most passes. A limit of 600 was tried, because no loop of
+/// Leona's day needs more than 446. It cut this one off, the splitter moved, and the reformate changed in its seventh digit without a word (RC-33.87).
+#[test]
+fn the_slowest_loop_that_settles_is_not_cut_off() {
+    let (basis, usual) = BUILT.takes(230).expect("a mixture within its range");
+    let whole = site::run_in(&basis, choice::hour([1000, 1000, 850]), &usual).expect("settles");
+    let passes = whole.rest.result.receipt.passes;
+    println!("told the loop settles after {passes} passes");
+    assert!(passes > 600);
+    assert_eq!(whole.units.site.beside, usual.beside);
+}
+
 #[test]
 fn a_fifth_of_merey_keeps_its_books_at_every_setting() {
     let (basis, site) = BUILT.takes(200).expect("a mixture within its range");

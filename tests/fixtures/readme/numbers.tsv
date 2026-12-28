@@ -22,6 +22,8 @@
 23.65	provisional_card card 20 30 8 weekly	[idle         +23.65]
 8	text	The setting in the command above: 920 of 1000 parts of the usual diesel.
 0	text	What the books of `forl refinery hour` have to show; crates/forl-cli/tests/forl.rs reads them.
+1983	text	The first year of the prices in tests/fixtures/eia_refiner_prices.
+2022	text	The last year of the prices in tests/fixtures/eia_refiner_prices.
 2026	text	The date.
 12	text	The date.
 28	text	The date.
@@ -34,7 +36,7 @@
 2	text	The number of a command.
 3	text	The number of a command.
 4	text	The number of a command.
-80,578	refinery_month air 1 30 1	["hours":720,"co2_t":80578.496]
+80,579	refinery_month air 1 30 1	["hours":720,"co2_t":80579.045]
 5	text	The number of a command.
 2026	refinery_month rins 1 30 1	["year":2026]
 12.43	refinery_month rins 1 30 1	["usd_a_barrel":12.432714]

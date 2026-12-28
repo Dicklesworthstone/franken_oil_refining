@@ -53,6 +53,9 @@ fn wrong_words_exit_2_and_name_a_call_that_works() {
             "refinery hour --run 1",
             "refinery hour --merey 1001",
             "refinery air --merey 1001",
+            "refinery crude --merey 0",
+            "refinery crude --from 1982",
+            "refinery crude --from 2015 --to 2010",
             "refinery units --run 36",
             "refinery day --cells 3",
             "refinery year --cells 0",
@@ -172,6 +175,34 @@ mod refinery {
         }
     }
 
+    /// The discount is what is left of the price of Leona's class, and the page tells the same years.
+    #[test]
+    fn a_barrel_of_merey_has_a_price_in_every_year() {
+        let told = ask("refinery crude --from 2010 --to 2012 --json");
+        assert_eq!((told.exit, told.err.as_str()), (0, ""));
+        let told = json(&told.out);
+        let JsonValue::Array(years) = member(&told, "years") else {
+            panic!("no years");
+        };
+        let page = ask("refinery crude --from 2010 --to 2012").out;
+        println!("told\n{page}");
+        assert_eq!(years.len(), 3);
+        for year in years {
+            let number = |name: &str| match member(year, name) {
+                JsonValue::Number(value) => value.parse::<f64>().expect("a number"),
+                other => panic!("{other:?}"),
+            };
+            let left = number("crude_20_to_25_api") - number("merey_may_cost");
+            assert!((left - number("discount")).abs() < 1e-9);
+            assert!(number("products_of_leona") > number("crude_20_to_25_api"));
+            let starts = number("year").to_string();
+            let row = page.lines().find(|line| line.starts_with(&starts));
+            let last = row.and_then(|row| row.split_whitespace().last());
+            let heavier = format!("{:.2}", number("crude_20_api_or_less"));
+            assert_eq!(last, Some(heavier.as_str()));
+        }
+    }
+
     /// The hydrotreater's law ends before this setting.
     #[test]
     fn a_law_of_the_plant_refuses_with_its_code() {
@@ -186,7 +217,7 @@ mod refinery {
         assert_eq!(code, &JsonValue::Number("106".into()));
     }
 
-    /// However far a setting is from the plant, it gets an answer or a refusal.
+    /// However far a setting is from the plant, it gets an answer or a registered refusal with that refusal's exit code. Pure Merey is refused with 902.
     #[test]
     fn no_number_makes_it_panic() {
         let mut asked = vec![
@@ -201,7 +232,14 @@ mod refinery {
             let told = ask(&format!("refinery {words}"));
             let said = told.err.lines().next().unwrap_or("an answer");
             println!("told {words}: exit {} {said}", told.exit);
-            assert!(matches!(told.exit, 0 | 3), "{words}: {}", told.exit);
+            let refused = said.strip_prefix("FORL-REF-");
+            let Some(code) = refused.and_then(|said| said.split(' ').next()) else {
+                assert_eq!((told.exit, told.err.as_str()), (0, ""), "{words}");
+                continue;
+            };
+            let row = json(&ask(&format!("refusal {code} --json")).out);
+            let exit = JsonValue::Number(told.exit.to_string());
+            assert_eq!(member(&row, "exit"), &exit, "{words}");
         }
     }
 }

@@ -223,6 +223,8 @@ pub struct More {
     /// Like the oils: only their elements and their heat are known, per 8.314 kg.
     pub oils: Vec<(String, HeatRecord)>,
     pub gases: Vec<Gas>,
+    /// The same with the heat of a liquid.
+    pub liquids: Vec<Gas>,
 }
 
 /// The diesel's liquid, per 8.314 kg, so that the record's terms are J/(kg K).
@@ -334,6 +336,9 @@ impl Basis {
         let behind = DIESEL.0 as usize + of_the_loops + more.oils.len();
         let gases = more.gases.into_iter();
         let gases = gases.map(|(name, atoms, vapor)| (name, atoms, None, Some(vapor)));
+        let liquids = more.liquids.into_iter();
+        let gases =
+            gases.chain(liquids.map(|(name, atoms, liquid)| (name, atoms, Some(liquid), None)));
         let species = species.into_iter().enumerate();
         for (i, (name, atoms, liquid, vapor)) in species.chain((behind..).zip(gases)) {
             let ix = ComponentIx(i as u32);

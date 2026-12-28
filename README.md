@@ -46,12 +46,15 @@ cargo run --release --locked -p forl-world --example provisional_card -- card 20
 cargo install --locked --path crates/forl-cli --features refinery
 forl refinery hour --diesel 920
 forl refinery air
+forl refinery crude
 ```
 
 The second line runs one hour of an invented refinery on Leona crude, with 8% less diesel drawn from the crude tower than
 usual. It prints what leaves the site, its steam and power, what the units do inside, and the books, where lost atoms and
-lost heat have to be 0. The third says what goes up each chimney. `forl` alone lists the rest. Ask for a setting that a
-unit's law does not cover, such as `--diesel 800`, and it refuses with a code; `forl refusal 106` says what that one means.
+lost heat have to be 0. The third says what goes up each chimney. The fourth says what a barrel of a heavier
+crude may cost there beside the usual one, at real prices of 1983 to 2022. `forl` alone lists the rest. Ask for a setting
+that a unit's law does not cover, such as `--diesel 800`, and it refuses with a code; `forl refusal 106` says what that
+one means.
 
 **What works today (2026-12-28):** small made-up plants with exact books, plans with proofs, and a made-up month that
 five managers play behind the gym's contract. Your own program can play it too, over standard input and output, with the
@@ -281,7 +284,7 @@ cargo run --release --locked -p forl-world --example refinery_month -- crude 1 0
 1. **Who runs it best, and how good could it be?** Six managers play the same month. The one that plans ahead earns 15.18 million dollars, and a proof says that with the settings at hand nobody could have earned more than 17.98 million.
 2. **Why did the month not go as planned?** `closes` takes the difference between plan and result apart: prices, yields, amounts and days.
 3. **Do the books close?** `books` journals every ship, run and sale once, in cents and femtograms, and closes each tank to what it holds.
-4. **What went up the chimneys?** 80,578 tons of carbon dioxide, by chimney.
+4. **What went up the chimneys?** 80,579 tons of carbon dioxide, by chimney.
 5. **What does the fuel law cost?** `rins` works out what the gasoline of the month owes under the renewable fuel percentages of 2026, with the regulation and its date, and the cheapest way to pay: 12.43 dollars a barrel.
 6. **What may a parcel of heavier crude cost?** `crude` lets Merey run through the whole refinery in mixtures with its own crude, plans the month with the parcel and without it, and answers 69.14 dollars a barrel. It says
    nothing for several minutes, because it proves both plans. For a parcel of 40 to 60 hours it adds a range for papers that are wrong, which takes longer still.

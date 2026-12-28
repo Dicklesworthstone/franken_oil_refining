@@ -1,0 +1,14 @@
+{
+  "source_ids": [
+    "SRC:EIA-11"
+  ],
+  "publisher": "U.S. Energy Information Administration",
+  "title": "U.S. Landed Costs of Crude with API Gravity 20.0 degrees or less (Dollars per Barrel)",
+  "attribution": "Source: U.S. Energy Information Administration, Petroleum & Other Liquids: landed costs of imported crude by API gravity.",
+  "read_on": "2026-12-28",
+  "how": "The table was copied from its public page by two readers who did not see each other's copy, four seconds apart and through the same tool, which may have handed both the same stored page. Each reader first gave the page's own title, as above. The copies agree in all 480 cells. They were read after the rule of RC-61 was stamped.",
+  "cells": "Dollars a barrel, monthly, 1983 to 2022.",
+  "series": {
+    "crude-20-api-or-less": "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=I000000208&f=M"
+  }
+}

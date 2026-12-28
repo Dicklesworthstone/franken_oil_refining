@@ -7,7 +7,7 @@ use super::hours::{HOUR_NS, Named, Works};
 use super::managers::Played;
 use super::outside::quoted;
 use super::plant::{DAY_NS, FG_PER_TON};
-use super::site::{own_gas, refinery::id};
+use super::site::{own_gas, refinery::id, sulfur};
 use forl_emissions::{
     AttributionPlan, EmissionInterval, EmissionPeriod, OutletDestination, OutletId, OutletRoute,
     PhysicalEmissions, Pollutant, SourceClass, SourceEmissions, SourceRef,
@@ -29,9 +29,10 @@ pub fn chimneys() -> Vec<(&'static str, OutletId, SourceClass)> {
         // The hydrogen plant burns there what its purifier leaves, so the carbon of its feed goes up here too.
         (("flue gas", "FURNACE", 0), SourceClass::SmrProcess),
     ];
-    let all = others
-        .into_iter()
-        .chain(fires.map(|&fire| (fire, SourceClass::StationaryCombustion)));
+    let all = others.into_iter().chain(fires.map(|&fire| match fire.1 {
+        sulfur::UNIT => (fire, SourceClass::SruTailGas),
+        _ => (fire, SourceClass::StationaryCombustion),
+    }));
     let all = all.map(|((name, unit, port), kind)| {
         let outlet = OutletId {
             unit: id(unit),

@@ -124,7 +124,7 @@ fn the_train_keeps_its_order_all_day() {
     }
 }
 
-/// What eleven heaters and the boilers burn, and what the outlets of three reactors and a stripper spare the heaters behind them (RC-33.66, RC-33.70,
+/// What eleven heaters, the boilers and the sulfur plant burn, and what the outlets of three reactors and a stripper spare the heaters behind them (RC-33.66, RC-33.70,
 /// RC-33.72).
 /// `check_state.py` adds up every fire again.
 #[test]
@@ -136,10 +136,10 @@ fn every_fire_has_the_level_that_the_twin_document_gives_it() {
     assert!(computed.clone().all(|row| row[5] == level));
     // At each fire the fuel's heat, the stack's heat and temperature, the air and five gases. At four exchangers the heat and five temperatures, then
     // what the reformer's leaves for the cooler behind it and for the heater.
-    assert_eq!(computed.count(), 12 * 9 + 4 * 6 + 2);
+    assert_eq!(computed.count(), 13 * 9 + 4 * 6 + 2);
     let walls = of("invented:2 in 100 of what the fuel holds");
     assert!(walls.clone().all(|row| row[2] == "wall_loss"));
-    assert_eq!(walls.count(), 12);
+    assert_eq!(walls.count(), 13);
 }
 
 #[test]
@@ -164,6 +164,7 @@ fn every_unit_has_the_level_that_the_twin_document_gives_it() {
         let known = match *unit {
             "OILVAPOR" | "FUELGAS" | "BURNERS" => 0,
             "GASABSORBER" | "GASREGENERATOR" => twin("Refinery from crude"),
+            "SULFUR" => twin("Sulfur plant"),
             _ => twin("Fired heaters, coolers"),
         };
         assert_eq!(*level, known, "{unit}");

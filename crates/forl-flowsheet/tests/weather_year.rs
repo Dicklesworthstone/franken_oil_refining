@@ -137,4 +137,10 @@ fn what_cannot_be_said_is_refused() {
         panic!("{error:?}");
     };
     assert_eq!(variable, "water_kg_s");
+    // With the most cells that it answers for, the hour is told. What fans at full speed would do is not: colder water leaves the tower less of it.
+    let mild = air(10.0, 5.0);
+    let most = usual().hour(mild, 3_603.0).unwrap();
+    assert!(most.answer().expect("an answer").fans_w.is_some());
+    assert_eq!(usual().never_slower(mild, 3_603.0).unwrap(), None);
+    assert!(usual().hour(mild, 3_604.0).is_err());
 }

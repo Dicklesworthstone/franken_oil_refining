@@ -344,7 +344,18 @@ impl UnitKernel for SetAside<'_> {
     }
 }
 
+/// Sulfur that a sulfur plant keeps out of its chimney.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Kept {
+    /// S8, which needs a record as a liquid.
+    pub ix: ComponentIx,
+    pub umol: i64,
+    pub kelvin: f64,
+}
+
 /// Inlets: gas and air. The outlet is the flue gas in the chimney. The heat that leaves the unit is that of the tubes and the walls together.
+///
+/// A sulfur plant ([`FireKernel::keeping`]) is such a fire too, with two more inlets for its acid gases and liquid sulfur as its second outlet.
 pub struct FireKernel<'a> {
     spec: KernelSpec,
     smoke: Smoke,
@@ -352,6 +363,7 @@ pub struct FireKernel<'a> {
     weights: &'a AtomicWeights,
     caloric: &'a CaloricPackage,
     stack_k: f64,
+    kept: Option<Kept>,
 }
 
 /// What passes a fire unburned: parts of a micromole.
@@ -366,7 +378,19 @@ impl<'a> FireKernel<'a> {
         caloric: &'a CaloricPackage,
         stack_k: f64,
     ) -> Result<Self, ModelError> {
-        if !(stack_k.is_finite() && stack_k >= START_K) {
+        Self::keeping(layout, source, smoke, weights, caloric, stack_k, None)
+    }
+
+    pub fn keeping(
+        layout: &ComponentLayout,
+        source: EnergyCard,
+        smoke: Smoke,
+        weights: &'a AtomicWeights,
+        caloric: &'a CaloricPackage,
+        stack_k: f64,
+        kept: Option<Kept>,
+    ) -> Result<Self, ModelError> {
+        if !(stack_k.is_finite() && stack_k >= START_K) || kept.is_some_and(|one| one.umol < 0) {
             return Err(ModelError::InvalidOperation);
         }
         let mut parameters = Encoder::new();
@@ -384,6 +408,12 @@ impl<'a> FireKernel<'a> {
             parameters.field(&ix.0.to_le_bytes());
         }
         parameters.field(&stack_k.to_bits().to_le_bytes());
+        if let Some(Kept { ix, umol, kelvin }) = kept {
+            parameters.field(&ix.0.to_le_bytes());
+            parameters.field(&umol.to_le_bytes());
+            parameters.field(&kelvin.to_bits().to_le_bytes());
+        }
+        let more = usize::from(kept.is_some());
         let spec = KernelSpec {
             card: bind_card(
                 &source,
@@ -391,8 +421,8 @@ impl<'a> FireKernel<'a> {
                 &parameters.into_bytes(),
             )?,
             rung: Rung::L1,
-            inlet_count: 2,
-            outlet_count: 1,
+            inlet_count: 2 + 2 * more,
+            outlet_count: 1 + more,
             holdup_count: 0,
             sink_count: 0,
         };
@@ -405,6 +435,7 @@ impl<'a> FireKernel<'a> {
             weights,
             caloric,
             stack_k,
+            kept,
         })
     }
 
@@ -459,6 +490,10 @@ impl<'a> FireKernel<'a> {
         inputs: &[ProcessStream],
     ) -> Result<StreamInventory, ModelError> {
         let ([c, h, s, n, o, ..], beside) = self.atoms(layout, inputs)?;
+        let s = s - self.kept.map_or(0, |one| 8 * one.umol); // numbers: exact
+        if s < 0 {
+            return Err(ModelError::InvalidOperation);
+        }
         let water = 2 * (h / 4);
         let left = o - 2 * (c + s) - water;
         if left < 0 {
@@ -540,14 +575,29 @@ impl UnitKernel for FireKernel<'_> {
         check_flow_inlets(layout, inputs, reference)?;
         let inventory = self.flue(layout, inputs)?;
         let priced = self.priced(layout, &inventory)?;
-        let mut heat = i128::from(priced.enthalpy.flow_enthalpy_on(reference)?);
-        for stream in inputs {
-            heat -= i128::from(stream.flow_enthalpy_on(reference)?);
-        }
-        let outlets = vec![ProcessStream {
+        let mut outlets = vec![ProcessStream {
             inventory,
             enthalpy: priced.enthalpy,
         }];
+        if let Some(Kept { ix, umol, kelvin }) = self.kept {
+            let carry_nmol = 0;
+            let row = (ix, MaterialAmount::Species { umol, carry_nmol });
+            let inventory = StreamInventory::new(layout, [row], [])?;
+            let (weights, liquid) = (self.weights, CaloricPhase::Liquid);
+            let priced =
+                (self.caloric).evaluate(layout, &inventory, weights, kelvin, STACK_PA, liquid)?;
+            outlets.push(ProcessStream {
+                inventory,
+                enthalpy: priced.enthalpy,
+            });
+        }
+        let mut heat = 0;
+        for stream in &outlets {
+            heat += i128::from(stream.flow_enthalpy_on(reference)?);
+        }
+        for stream in inputs {
+            heat -= i128::from(stream.flow_enthalpy_on(reference)?);
+        }
         let extents = extents(&self.reactions, inputs, &outlets);
         let mut output = KernelOutput::transfer(outlets);
         output.reaction_extents = extents;

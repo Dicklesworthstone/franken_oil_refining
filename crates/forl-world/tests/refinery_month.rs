@@ -1406,7 +1406,7 @@ fn what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone() {
         found.0
     };
     let chimneys = air::chimneys();
-    assert_eq!(chimneys.len(), 14);
+    assert_eq!(chimneys.len(), 15);
     let gases = [&[(8, 2)][..], &[(8, 2), (16, 1)], &[(6, 1), (8, 2)]];
     let gases = gases.map(of);
     let colder = Setting::USUAL.heated(OPENS_AT);
@@ -1432,7 +1432,7 @@ fn what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone() {
         // Some carbon dioxide was in the hydrogen plant's gas or was made in the reformer and leaves with what is sold.
         beside.sort_unstable();
         let names: Vec<_> = beside.iter().map(|one| one.0).collect();
-        assert_eq!(names, ["acid gas", "hydrogen"]);
+        assert_eq!(names, ["hydrogen"]);
         let sold = beside.iter().map(|one| one.1).sum::<i64>();
         assert!(sold * 10_000 < up, "{sold} of {up}");
     }
