@@ -1,4 +1,4 @@
-//! FORL's steam turns a turbine before it heats (`src/steam_turbine.rs`, `examples/own_gas/mod.rs`, RC-33.73).
+//! FORL's steam turns a turbine before it heats (`src/steam_turbine.rs`, `crates/forl-archetype/src/site/own_gas.rs`, RC-33.73).
 //!
 //! The rule was stamped by two outside authorities at 20:15:53 UTC on 2026-12-25, before the unit was built. The powers of four real machines were opened
 //! after FORL's own numbers for them had been stamped too, at 20:18:10 UTC. `scripts/plant/steam_turbine_reference.py` is the second calculation for the

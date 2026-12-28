@@ -182,7 +182,7 @@ class Head:
 
 
 def loop(head, drum_w, drum_k, warmer=0.0, approach=APPROACH, superheat=0.0, law=None):
-    """The rows that `examples/state/cold.rs` writes for one hour. `law` is another machine: the work, J/kg, for a state and two pressures."""
+    """The rows that `crates/forl-archetype/src/state/cold.rs` writes for one hour. `law` is another machine: the work, J/kg, for a state and two pressures."""
     water = COOLED + warmer
     colder = head.heat(water) - head.colder
     taken = colder + drum_w

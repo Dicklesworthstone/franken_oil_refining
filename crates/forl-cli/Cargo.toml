@@ -1,0 +1,23 @@
+[package]
+name = "forl-cli"
+description = "The `forl` command: FORL's finished parts, called by name"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "forl"
+path = "src/main.rs"
+
+[features]
+# The refinery's crate begins with milestone M1 and this one with M0, so the edge has to stand behind a feature that nobody gets unasked (plan section 60.4).
+refinery = ["dep:forl-archetype"]
+
+[dependencies]
+forl-archetype = { workspace = true, optional = true }
+forl-types.workspace = true
+
+[lints]
+workspace = true

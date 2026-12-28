@@ -1,4 +1,4 @@
-//! The loop of propane that cools what water cannot, and the law of its machine (`src/chiller.rs`, `examples/cold/mod.rs`, RC-33.83).
+//! The loop of propane that cools what water cannot, and the law of its machine (`src/chiller.rs`, `crates/forl-archetype/src/site/cold.rs`, RC-33.83).
 //!
 //! The rule was stamped by two outside authorities at 19:50:38 UTC on 2026-12-26 and the forecast at 19:51:43. Then the answers of three open sets of data were
 //! read: a heat pump in Aachen, one in Barcelona, and what a maker lists for thirteen machines.

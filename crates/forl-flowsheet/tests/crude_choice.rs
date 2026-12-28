@@ -9,7 +9,7 @@
 mod choice;
 mod second;
 
-use choice::{Built, MENU, at_once, rows, site};
+use choice::{Built, Crew, MENU, Threads, rows, site};
 use std::sync::LazyLock;
 
 const SECOND: &str = include_str!("../../../tests/fixtures/plant/crude_choice_reference.tsv");
@@ -53,7 +53,7 @@ fn leona_finds_the_refinery_as_it_was() {
 fn a_worn_catalyst_and_a_colder_inlet_stay_in_the_refinery() {
     let (basis, usual) = BUILT.takes(0).expect("Leona");
     let ways = [(1.0, 0.0), (0.9, 0.0), (1.0, -4.0)];
-    let left = at_once(&ways, |&(activity, warmer_k)| {
+    let left = Threads.each(&ways, |&(activity, warmer_k)| {
         let mut site = usual.clone();
         site.bed.activity *= activity;
         site.bed.inlet_k += warmer_k;
@@ -70,7 +70,7 @@ fn a_worn_catalyst_and_a_colder_inlet_stay_in_the_refinery() {
 #[test]
 fn a_fifth_of_merey_keeps_its_books_at_every_setting() {
     let (basis, site) = BUILT.takes(200).expect("a mixture within its range");
-    let told = at_once(&MENU, |setting| (*setting, rows(&basis, &site, *setting)));
+    let told = Threads.each(&MENU, |setting| (*setting, rows(&basis, &site, *setting)));
     let mut ran = 0;
     for (setting, found) in told {
         match found {

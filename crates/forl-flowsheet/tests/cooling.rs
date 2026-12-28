@@ -1,4 +1,4 @@
-//! Who cools FORL's refinery, and what the fans of a cooling tower need (`src/fans.rs`, `examples/cooling/mod.rs`, RC-33.78).
+//! Who cools FORL's refinery, and what the fans of a cooling tower need (`src/fans.rs`, `crates/forl-archetype/src/site/cooling.rs`, RC-33.78).
 //!
 //! The rule was stamped by two outside authorities at 02:48:51 UTC on 2026-12-26, before a line of this was written. FORL's powers for three judges were
 //! stamped at 03:01:10 UTC, before any of theirs was read: `cooling_fans_foretold.tsv` holds them, copied from the stamped file. The law behind them was a

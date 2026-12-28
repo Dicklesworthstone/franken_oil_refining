@@ -669,7 +669,9 @@ layer = "E"
 codename = "Shadow Refinery"
 first = "M1"
 kloc_m6 = "14-18"
-deps = ["forl-flowsheet", "forl-assay", "forl-opt", "forl-claim", "forl-qty"]
+# §60.3 erratum E-M1-02 (2026-12-28, LEAD_INTEGRATION_LOG): `unitops`, `thermo-bridge`, `balance` and `emissions` added; the refinery from crude names
+# their laws, records, heat ledger and chimneys itself (src/site, src/air.rs).
+deps = ["forl-flowsheet", "forl-assay", "forl-opt", "forl-claim", "forl-qty", "forl-unitops", "forl-thermo-bridge", "forl-balance", "forl-emissions"]
 same_layer = [{ to = "forl-opt", declared = "E->E" }]
 
 [[crate]]
@@ -1060,8 +1062,9 @@ codename = "Sightglass"
 first = "M0"
 kloc_m6 = "4-8"
 deps = ["forl-registry", "forl-store", "forl-types", "forl-wire", "forl-warrant", "forl-ingest", "forl-public"]
-late_deps = [{ to = "forl-surface", feature = "surface", phase = "M1" }]
-features = [{ name = "surface", phase = "M1" }]
+# §60.3 erratum E-M1-02 (2026-12-28, LEAD_INTEGRATION_LOG): the late edge to `archetype`, so that `forl` can run the refinery.
+late_deps = [{ to = "forl-surface", feature = "surface", phase = "M1" }, { to = "forl-archetype", feature = "refinery", phase = "M1" }]
+features = [{ name = "surface", phase = "M1" }, { name = "refinery", phase = "M1" }]
 
 [[crate]]
 name = "forl-tui"

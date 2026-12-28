@@ -60,13 +60,19 @@ fn taken_in(path: &Path, into: &mut BTreeSet<PathBuf>) {
 fn no_example_uses_the_platforms_functions() {
     let crates = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
     let mut examples = BTreeSet::new();
-    for name in ["forl-flowsheet", "forl-unitops"] {
-        sources(&crates.join(name).join("examples"), &mut examples);
+    // The refinery from crude is a library since RC-57, and `xtask check-libm` does not read that crate, because it is no kernel.
+    let folders = [
+        "forl-flowsheet/examples",
+        "forl-unitops/examples",
+        "forl-archetype/src",
+    ];
+    for folder in folders {
+        sources(&crates.join(folder), &mut examples);
     }
     println!("number files: {}", examples.len());
     let shared = examples
         .iter()
-        .filter(|path| path.ends_with("tests/crudes/mod.rs"));
+        .filter(|path| path.ends_with("forl-archetype/src/site/crudes.rs"));
     assert_eq!(shared.count(), 1, "the refinery's crude is no longer read");
     for path in examples {
         let found = from_the_platform(&std::fs::read_to_string(&path).unwrap());

@@ -88,7 +88,7 @@ put = "#[ignore]\nfn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passe
 
 # What is red today: `format FILE`, `clippy CRATE`, `lint NAME` with its count of findings.
 [allowed]
-"lint loc" = 2
+"lint loc" = 1
 "format crates/forl-opt/tests/rc_32_horizon.rs" = 1
 "format crates/forl-plan/src/gap.rs" = 1
 "format crates/forl-world/examples/blend_recipe.rs" = 1
@@ -215,3 +215,16 @@ put = "#[ignore]\nfn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passe
 "format crates/forl-world/tests/settlement.rs" = 1
 "format crates/forl-world/tests/tank_availability.rs" = 1
 "format crates/forl-world/tests/wake_runtime.rs" = 1
+
+# Only a build with the crate's feature has these two.
+[[defect]]
+step = "clippy"
+file = "crates/forl-cli/src/refinery.rs"
+find = "fn day() -> Answer {\n"
+put = "fn _planted(x: u64) -> bool {\n    x % 2 == 0\n}\n\nfn day() -> Answer {\n"
+
+[[defect]]
+step = "tests"
+file = "crates/forl-cli/tests/forl.rs"
+find = "#[cfg(feature = \"refinery\")]\nmod refinery {\n"
+put = "#[cfg(feature = \"refinery\")]\n#[test]\nfn planted() {\n    assert_eq!(1 + 1, 3);\n}\n\n#[cfg(feature = \"refinery\")]\nmod refinery {\n"

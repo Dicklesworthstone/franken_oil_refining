@@ -30,7 +30,7 @@
 pub mod crude;
 #[path = "../tests/plant/mod.rs"]
 pub mod plant;
-#[path = "state/tower.rs"]
+#[path = "../../forl-archetype/src/state/tower.rs"]
 mod tower;
 
 use crude::{CUT_K, SIDES, TRAYS, stripping};

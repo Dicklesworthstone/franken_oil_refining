@@ -17,7 +17,7 @@ line (a function, a table, a card) it holds to the closing bracket, and a label 
 
 Looked at: numbers with a decimal point or an exponent, in the code of the unit crates, without their tests. Free of a label:
 0, 1, 2, 0.5, powers of ten, 3600 and 273.15. Integers are not looked at, except in a constant that is declared as f64.
-Examples need one label in the text at their head, for all their inputs. There `numbers: none (WHY)` is a label too.
+Examples and the refinery in forl-archetype need one label in the text at their head, for all their inputs. There `numbers: none (WHY)` is a label too.
 
 Prints FILE:LINE: NUMBER for each one without a label. Exit: 0 none | 1 some | 2 a label that is no label. --json also writes
 the result as a record that a close can cite.
@@ -30,7 +30,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SOURCES = ["crates/forl-unitops/src", "crates/forl-flowsheet/src", "crates/forl-tankage/src"]
-EXAMPLES = ["crates/forl-unitops/examples", "crates/forl-flowsheet/examples"]
+ASSEMBLY = "crates/forl-archetype/src"  # FORL's refinery: a file for each program that it was
+EXAMPLES = ["crates/forl-unitops/examples/*.rs", "crates/forl-flowsheet/examples/*.rs", f"{ASSEMBLY}/*.rs", f"{ASSEMBLY}/**/mod.rs"]
 LABELS = {"published": True, "fitted": True, "invented": False, "exact": False, "solver": False}  # must it say more?
 LABEL = re.compile(r"numbers: *([a-z]+)(?: *\(([^)]*)\))?", re.I)
 NUMBER = re.compile(r"(?<![\w.\"])(\d[\d_]*(?:\.\d[\d_]*(?:e-?\d+)?|e-?\d+))(?:_?f64)?(?![\w.])")
@@ -199,8 +200,9 @@ def main(arguments):
     if listed is not None and listed not in LABELS:
         sys.exit(f"--list takes one of {', '.join(LABELS)}")
     named = [ROOT / a for a in arguments if a.endswith(".rs")]
-    models = [f for f in named if "examples" not in f.parts] if named else [f for d in SOURCES for f in sorted((ROOT / d).rglob("*.rs"))]
-    examples = [f for f in named if "examples" in f.parts] if named else [f for d in EXAMPLES for f in sorted((ROOT / d).glob("*.rs"))]
+    whole = lambda f: "examples" in f.parts or "forl-archetype" in f.parts
+    models = [f for f in named if not whole(f)] if named else [f for d in SOURCES for f in sorted((ROOT / d).rglob("*.rs"))]
+    examples = [f for f in named if whole(f)] if named else [f for pattern in EXAMPLES for f in sorted(ROOT.glob(pattern))]
     bad, bare, counts = [], [], {}
     for file in models:
         name = str(file.relative_to(ROOT))

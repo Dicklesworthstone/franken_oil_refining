@@ -490,7 +490,7 @@ FrankenSim's water. The water is followed in ten steps along each pass, each wit
 
 ### Behind the refinery's own turbine, and through a year of weather (RC-33.82)
 
-`examples/condensing/mod.rs` puts such a condenser behind the last part of the refinery's turbine, and `examples/own_gas/mod.rs` hands out its steam with it. No reader of that steam meets a fixed pressure any more.
+`crates/forl-archetype/src/site/condensing.rs` puts such a condenser behind the last part of the refinery's turbine, and `crates/forl-archetype/src/site/own_gas.rs` hands out its steam with it. No reader of that steam meets a fixed pressure any more.
 
 - **What it promises.** `run` finds the pressure at which the turbine's last part and the condenser agree: what the steam brings is power, heat for the water, and what the condensate keeps. `TUBES`, 888 in a pass, is the fewest that keep 5,000 Pa when the last part is full, and a test finds that number again.
   Each kilogram of water takes the heat that warms it from 16 to 27 °C, so the flow follows the heat.
@@ -839,7 +839,7 @@ crude's temperature changes by a given number of kelvin. A hot stream comes in a
 - **What it refuses:** a train without parts, a part without an exchanger, a hot stream that comes from nowhere or goes to two places, a stream that carries nothing, and a number of transfer units that is not
   above zero (110). An oil outside the range of its heat law (106). A train that does not settle (107).
 
-`examples/preheat/mod.rs` builds FORL's own train between its two towers. `scripts/plant/preheat_train_reference.py` calculates the three refineries and that train again.
+`crates/forl-archetype/src/site/preheat.rs` builds FORL's own train between its two towers. `scripts/plant/preheat_train_reference.py` calculates the three refineries and that train again.
 
     cargo test --locked -p forl-flowsheet --test preheat_train -- --nocapture
     scripts/e2e/rc_33_preheat_train.sh OUT [DAY]
@@ -880,7 +880,7 @@ what leaves the last reactor.
 
 ## A refinery that burns its own gas (RC-33.70)
 
-`src/own_gas.rs` weighs a gas, divides it among fires, burns every portion on the network's ledger, and turns heat into steam. `examples/own_gas/mod.rs` puts it behind the refinery from crude, with FORL's amine circuit once more in front of it.
+`src/own_gas.rs` weighs a gas, divides it among fires, burns every portion on the network's ledger, and turns heat into steam. `crates/forl-archetype/src/site/own_gas.rs` puts it behind the refinery from crude, with FORL's amine circuit once more in front of it.
 
 - **One gas, many fires.** `burning` gives the atoms of a gas for each joule of its gross heat, by the network's own records. `portions` lets every heater burn what its tubes, its chimney and its walls take (`heaters::fire`), and gives the boilers the rest. All portions together are the gas.
 - **The books.** `FireKernel` takes gas and air and leaves flue gas. Every element leaves to the last count and heat in whole joules. Hydrogen, nitrogen and oxygen that make no whole micromole of a gas, a few micromoles of atoms, leave as `Smoke::rest`. Parts of a micromole pass unburned.
@@ -905,7 +905,7 @@ what leaves the last reactor.
 
 ## Machines that move gas (RC-33.74)
 
-`src/gas_machines.rs` has the power of machines with pistons and of turbo machines. `examples/gas_machines/mod.rs` puts eight of them beside the refinery from crude.
+`src/gas_machines.rs` has the power of machines with pistons and of turbo machines. `crates/forl-archetype/src/site/gas_machines.rs` puts eight of them beside the refinery from crude.
 
 - **The law.** Pistons need the work of a machine without losses over `PISTONS`. A turbo machine loses the same part of its work in every small step of the pressure, `dh = v dp / TURBO`. Entropy, enthalpy and volume are those of FrankenSim's Peng-Robinson, through `forl_thermo_bridge::hydrocarbons::Vapor`. Both numbers are published, neither is fitted.
 - **Steps.** All steps of a machine raise the pressure by the same ratio. `steps` gives as many as keep each at or below the ratio of a real machine for hydrogen, `THREE_STEPS_PA`. Behind each step a cooler brings the gas back to the temperature with which it came. With `drum_k` it is cooled to a drum, out of which only vapor goes on.
@@ -925,7 +925,7 @@ what leaves the last reactor.
 
 ## A machine that makes cold (RC-33.83)
 
-`src/chiller.rs` gives the share of a small piston compressor's electricity that becomes work, for a hydrocarbon that boils and condenses. `examples/cold/mod.rs` runs a loop of propane with it, for the two places of the refinery from crude that are colder than its cooling water.
+`src/chiller.rs` gives the share of a small piston compressor's electricity that becomes work, for a hydrocarbon that boils and condenses. `crates/forl-archetype/src/site/cold.rs` runs a loop of propane with it, for the two places of the refinery from crude that are colder than its cooling water.
 
 - **The law** is that of Doughty and others, as Müller and others print it, over the ratio of both pressures, the pressure before the machine and the superheat. The motor is in it. Its source names no unit for the pressure. With kPa it returns the sixty points on which it was set, and a test holds that.
 - **The loop** boils `APPROACH_K`, an invented 5 K, below the colder place and condenses at the 311 K of every other cooler. `run` gives its four corners, flow, electricity and the heat for the water. `with` takes another distance. Water takes the stabilizer's head as far down as it can, propane the rest.
@@ -945,7 +945,7 @@ what leaves the last reactor.
 
 ## Pumps and their motors (RC-33.75)
 
-`src/pumps.rs` has the power that a pump and its motor take from the wires. `examples/pumps/mod.rs` puts twenty-two of them beside the refinery from crude, eight at its two towers (RC-33.77).
+`src/pumps.rs` has the power that a pump and its motor take from the wires. `crates/forl-archetype/src/site/pumps.rs` puts twenty-two of them beside the refinery from crude, eight at its two towers (RC-33.77).
 
 - **The law.** The shaft's power is volume times rise in pressure over the pump's efficiency. That is the least efficiency at the best point that Regulation (EU) No 547/2012 allows a water pump, over flow, head and speed. The motor has the least that Regulation (EU) 2019/1781 asks of class IE3 with four poles. Neither is fitted.
 - **Speed and stages.** `Pump::new` takes them as given. `Pump::choose` takes those with the best efficiency, from seven speeds and up to seven stages, among the pumps that the regulation covers. If none of them does it, the pump has seven stages, or the slowest speed and one stage, and `within` is false.
@@ -971,7 +971,7 @@ A pump without flow stands still, which is no refusal: `Lift::lifted` gives `Non
 
 ## A steam turbine between three mains (RC-33.73)
 
-`src/steam_turbine.rs` has the law of a turbine's part and the hour of three steam mains. `examples/own_gas/mod.rs` puts one turbine with two taps and a condenser behind the refinery's boilers.
+`src/steam_turbine.rs` has the law of a turbine's part and the hour of three steam mains. `crates/forl-archetype/src/site/own_gas.rs` puts one turbine with two taps and a condenser behind the refinery's boilers.
 
 - **The law.** `Part::turns` is the line of Sun and Smith (2014) with the table's coefficients, in bar. The most that steam can give is its fall at constant entropy, `forl_thermo_bridge::water::Steam::falls_to`. A part that ends in a main takes the coefficients for back-pressure turbines, one that ends in a condenser those for condensing ones.
 - **Beyond a part's greatest flow** the paper's line goes on, and so does `Part::turns`. In a refinery `turns_beside_a_valve` lets that steam pass around the part. It does no work and keeps its heat. The rule of the bead did not say this.
@@ -992,7 +992,7 @@ A pump without flow stands still, which is no refusal: `Lift::lifted` gives `Non
 
 ## The hydrotreater before the reformer (RC-33.72)
 
-`src/naphtha_treater.rs` warms a naphtha with hydrogen, passes it through a bed, parts it in a drum and strips it. `examples/naphtha_treater/mod.rs` puts it behind the refinery from crude, on a copy of the dehexanizer's naphtha, and `examples/own_gas/mod.rs` gives both of its heaters a fire.
+`src/naphtha_treater.rs` warms a naphtha with hydrogen, passes it through a bed, parts it in a drum and strips it. `crates/forl-archetype/src/site/naphtha_treater.rs` puts it behind the refinery from crude, on a copy of the dehexanizer's naphtha, and `crates/forl-archetype/src/site/own_gas.rs` gives both of its heaters a fire.
 
 - **What it promises.** `Duty` holds every setting, none has a default. Elements leave to the last count and heat closes to 0 J. The stripper's trays are those of `light_column`, with the reflux by the feed's weight and a top product that may leave as vapor.
 - **Its exchangers** are followed with `heaters::exchange_boiling`, whose steps are halved until a straight line fits within 0.002 K. A point for which FrankenSim's search finds no phase gives way to a neighbor. If no point inside 1.25 K has an answer, the heat runs straight between the two ends.
@@ -1016,7 +1016,7 @@ output has not changed by a byte. `Basis::with_oils` gives the network its heavy
 
 - **What it promises.** Every element of the whole site leaves to the last count, and the heat of all units adds up to what the products carry less what the feeds brought, to the joule. Sizes follow the
   plants' own space velocities.
-- **The preheat train** (`examples/preheat/mod.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it. Diesel and kerosene warm other feeds behind it (RC-33.89, below).
+- **The preheat train** (`crates/forl-archetype/src/site/preheat.rs`) works inside the heat of both towers. The network's books take in every product at 38 °C and know nothing of it. Diesel and kerosene warm other feeds behind it (RC-33.89, below).
 - **What it does not promise.** Nothing has held the whole against a plant: level 1. The hydrotreater runs on an oil with less sulfur than its law was set on. `docs/twin.md` says what else is assumed.
 - **What an hour can change.** `Hour` has a factor on the flow of the kerosene, of the diesel and of the tower's gas oil, and a run of the cracker. The default is the usual hour. What is not drawn of a side
   product goes to the vacuum tower with the residue, so less of it means more for the coker and the cracker. Reactors and circuits keep the sizes of the usual hour. One factor at a time, the refinery ran with
@@ -1033,7 +1033,7 @@ Both take the heats of hydrogen, methane, ethane and propane from GRI-Mech 3.0. 
 
 ### On another crude (RC-33.84)
 
-`crudes::blend(thousandths)` in `tests/crudes/mod.rs` is a mixture of Leona and Merey by weight, `site::basis_of(crude)` a basis that feeds it, and `site::suited(&basis, &built, aromatics)` sets the refinery that stands
+`crudes::blend(thousandths)` in `crates/forl-archetype/src/site/crudes.rs` is a mixture of Leona and Merey by weight, `site::basis_of(crude)` a basis that feeds it, and `site::suited(&basis, &built, aromatics)` sets the refinery that stands
 for it. `run_in` then solves any hour.
 
 - **What stands:** the reformer's and the hydrotreater's catalyst, the solvent's trains, every cut point, temperature and pressure of the plants but one.
@@ -1081,7 +1081,7 @@ for it. `run_in` then solves any hour.
 
 ### Where its heat comes from, and where it ends (RC-33.89)
 
-`examples/border/mod.rs` adds up everything that comes into the refinery from crude and everything that leaves it. Three modules beside it give the heat that used to be free.
+`crates/forl-archetype/src/site/border.rs` adds up everything that comes into the refinery from crude and everything that leaves it. Three modules beside it give the heat that used to be free.
 
 - **`deaerator`** warms the boilers' water. The condensate of the turbine and of the reboilers and `MAKE_UP_K` fresh water meet steam from the low main until all of it boils. The steam follows from the first law, and the pump behind it warms the water by the last degree.
 - **`warmth`** has four exchangers, `EXCHANGERS`, that stand alike in every hour. Heavy reformate, diesel and kerosene warm the feeds of two columns and the gas before the pressure-swing unit. A stream gives no more than its own cooler would take. Steam gives the rest, from the lowest main that is hot enough.
@@ -1113,8 +1113,8 @@ for it. `run_in` then solves any hour.
 
 ### Its state over a day, for a 3D scene (RC-33.62)
 
-`examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `examples/state/rows.rs` writes the rows of both files, and
-`crates/forl-unitops/examples/state/tower.rs` the trays of this one and of `crude_tower_state`. The head of the example describes the three new header keys, `run`, `oil` and `unknown`.
+`examples/crude_state.rs` prints 24 hours of that refinery in the format of `plant_state`, version 1. `crates/forl-archetype/src/state/rows.rs` writes the rows of both files, and
+`crates/forl-archetype/src/state/tower.rs` the trays of this one and of `crude_tower_state`. The head of the example describes the three new header keys, `run`, `oil` and `unknown`.
 
 - **What changes from hour to hour:** a fifth of a percent less diesel from the crude tower each hour, which is invented, and the cracker, which follows one of 24 dated runs of a real plant in each hour. The runs lie 7 to
   56 days apart, so their pace is invented too. `run_in` solves an hour with reactors that stand already, and `usual_size` says how large they are.

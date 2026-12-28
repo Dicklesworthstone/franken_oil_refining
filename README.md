@@ -40,7 +40,20 @@ cargo run --release --locked -p forl-world --example provisional_card -- card 20
    prices. The card says who earned the most, how much of it was luck, and what the best possible play would have
    brought. The planner earns 268.72 cents a month, a simple rule 263.22, and giving no orders 23.65.
 
-**What works today (2026-12-26):** small made-up plants with exact books, plans with proofs, and a made-up month that
+**The refinery from crude has a command of its own:**
+
+```sh
+cargo install --locked --path crates/forl-cli --features refinery
+forl refinery hour --diesel 920
+forl refinery air
+```
+
+The second line runs one hour of an invented refinery on Leona crude, with 8% less diesel drawn from the crude tower than
+usual. It prints what leaves the site, its steam and power, what the units do inside, and the books, where lost atoms and
+lost heat have to be 0. The third says what goes up each chimney. `forl` alone lists the rest. Ask for a setting that a
+unit's law does not cover, such as `--diesel 800`, and it refuses with a code; `forl refusal 106` says what that one means.
+
+**What works today (2026-12-28):** small made-up plants with exact books, plans with proofs, and a made-up month that
 five managers play behind the gym's contract. Your own program can play it too, over standard input and output, with the
 `provisional_play` example of `forl-world`
 ([how](crates/forl-world/CONTRACT.md#a-round-with-a-time-limit-and-a-player-from-outside-rc-134)). It can also run the
@@ -55,7 +68,8 @@ its ceiling, so nobody has to take the solver's word for it. Several unit models
 held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
 and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says how far each one misses, and which units are invented.
 
-**What does not work:** there is no `forl` command yet, no whole company to run and no scored season. The plants are
+**What does not work:** `forl` knows the refinery and the refusals and nothing else yet, and there is no whole company to
+run and no scored season. The plants are
 synthetic and nothing is calibrated, so take no number from here to a real plant. The largest gaps, and the order in which
 they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge_plan.md).
 

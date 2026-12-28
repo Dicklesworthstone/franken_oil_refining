@@ -1,0 +1,19 @@
+[package]
+name = "forl-archetype"
+description = "An invented refinery from crude to products, assembled from units that were each held against a real plant"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-assay.workspace = true
+forl-balance = { path = "../forl-balance" }
+forl-emissions.workspace = true
+forl-flowsheet = { path = "../forl-flowsheet" }
+forl-thermo-bridge.workspace = true
+forl-unitops = { path = "../forl-unitops" }
+
+[lints]
+workspace = true

@@ -1,4 +1,4 @@
-//! FORL's refinery from crude washes its own gas, burns it in eleven heaters and raises steam with the rest (`examples/own_gas/mod.rs`, RC-33.70).
+//! FORL's refinery from crude washes its own gas, burns it in eleven heaters and raises steam with the rest (`crates/forl-archetype/src/site/own_gas.rs`, RC-33.70).
 //!
 //! The rule was stamped by two outside authorities at 08:20:53 UTC on 2026-12-25, before the unit was built. No plant that prints its whole gas balance
 //! judges it. What is judged is that the books close, that a second calculation finds the same, that the washed gas keeps the law for refineries, and that

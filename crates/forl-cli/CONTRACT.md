@@ -1,0 +1,40 @@
+# forl-cli
+
+The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole command is BD-101.
+
+    cargo install --locked --path crates/forl-cli --features refinery
+    forl
+    forl refinery hour --diesel 920
+    forl refinery air
+    forl refusal 903
+
+`forl_cli::answer(&words)` gives what goes to standard output and standard error, and the exit code. It reads no file and no clock.
+
+## What it promises
+
+- `forl` alone lists every call. A wrong word exits 2 and names a call that works.
+- A refusal of the plant goes to standard error with its registered code, what helps, and the unit's own words. Standard output stays empty. With `--json` the
+  refusal is the answer on standard output. The exit code is the one of the code's row in `registries/refusals.toml`, or 3 where a refusal has none.
+- Exit codes are those of section 60.9. 1 is never used.
+- `forl refusals` and `forl refusal CODE` read the catalogue that is generated from the registry, so no second list can go stale.
+
+## What it does not do yet
+
+- No envelope `forl.envelope.v1`, no authority flags, no `robot-docs`, no `verbs.toml`, no store and no daemon: BD-101 and BD-196. The JSON of this slice is not a
+  frozen format.
+- It runs only the invented refinery of `forl-archetype`. No number of it belongs to a real plant.
+
+## The feature `refinery`
+
+This crate begins with milestone M0 and the refinery's with M1, so the edge stands behind a feature (section 60.4). A build without it answers `forl refinery` with
+exit 4 and the command that builds the other one. The push gate's clippy reads the crate both ways.
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
+  { name = "refinery", paths = ["src/refinery.rs", "src/refinery/**/*.rs"] },
+  { name = "refusals", paths = ["src/refusals.rs"], forbid_imports = ["refinery"] },
+]
+```

@@ -4,9 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use xtask::milestone::{DeclDep, WsPkg, members_from_metadata, metadata_no_deps};
 use xtask::prepush::{
-    GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, is_rule, listed,
-    lists_from_json, lists_to_json, lowered, mentions, passed_so_far, raised, ran, read_gate,
-    ruled, scope, silenced, touches_gate, vanished, verdict, weakened,
+    GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, is_rule, late_features,
+    listed, lists_from_json, lists_to_json, lowered, mentions, passed_so_far, raised, ran,
+    read_gate, ruled, scope, silenced, touches_gate, vanished, verdict, weakened,
 };
 
 fn root() -> &'static Path {
@@ -124,6 +124,30 @@ fn a_changed_file_is_looked_for_by_its_name_and_its_folders() {
         "{own:?}"
     );
     assert!(of("xtask/src/wip.rs").contains(&"xtask/src/wip.rs".to_owned()));
+}
+
+/// Nobody gets a late edge unasked, so a build without its feature says nothing about the code behind it.
+#[test]
+fn what_stands_behind_a_late_edge_is_tested_too() {
+    let mut members = members();
+    let on = |what: &str| vec![what.to_owned()];
+    members[1].features = [
+        ("default".to_owned(), Vec::new()),
+        ("late".to_owned(), on("dep:serde")),
+        ("plain".to_owned(), Vec::new()),
+        ("through".to_owned(), on("late")),
+    ]
+    .into();
+    members[3].features = [("late".to_owned(), on("dep:middle"))].into();
+    assert_eq!(late_features(&members, &words("base alone")), ["base/late"]);
+    assert_eq!(
+        late_features(&members, &words("base top")),
+        ["base/late", "top/late"]
+    );
+    let real = members_from_metadata(&metadata_no_deps(root()).unwrap()).unwrap();
+    let all = real.iter().map(|member| member.name.clone()).collect();
+    let found = late_features(&real, &all);
+    assert!(found.contains(&"forl-cli/refinery".to_owned()), "{found:?}");
 }
 
 #[test]

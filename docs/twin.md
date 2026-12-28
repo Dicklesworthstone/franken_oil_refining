@@ -636,7 +636,7 @@ Over this day the turbine gives 0.02 MW less on average than the fixed pressure 
 
 **Not here:** products that get warmer when the water does, and with them drums, columns and yields. Air in the steam, dirt that grows, the turbine's leaving loss, and another crude or load over the year are missing too.
 
-`examples/condensing/mod.rs` has the condenser and `examples/weather_year.rs` prints the year, in about two minutes. `cargo test --locked -p forl-flowsheet --test condenser_qinshan --test condensing --test weather_year -- --nocapture` prints every number of the judgment, and `scripts/e2e/rc_33_condensing.sh OUT` repeats the second calculations, judges the whole year and plants faults that the checks must find.
+`crates/forl-archetype/src/site/condensing.rs` has the condenser and `examples/weather_year.rs` prints the year, in about two minutes. `cargo test --locked -p forl-flowsheet --test condenser_qinshan --test condensing --test weather_year -- --nocapture` prints every number of the judgment, and `scripts/e2e/rc_33_condensing.sh OUT` repeats the second calculations, judges the whole year and plants faults that the checks must find.
 
 ### The water of an air cooler
 
@@ -1006,7 +1006,7 @@ FORL's cracker and coker make about 73 t/h of gas, and until RC-33.68 that gas l
   against what comes of that substance, and stops at 1 part in 10^10. And the second calculation missed one temperature by 0.063 K: it did not know that FORL gives a cut denser than water the heat of one as dense as water, because the oils behind that law end there.
   The rule was stamped at 05:47:32 UTC on 2026-12-25. The first day had been checked before that, and all that had been read of it was that not every check passed. Which ones failed, and the second calculation's miss, were seen after the stamp.
 
-`crates/forl-flowsheet/examples/gas_plant/mod.rs` holds the settings. `cargo test --locked -p forl-flowsheet --test gas_plant_unit -- --nocapture` prints every number, and `scripts/e2e/rc_33_gas_plant_unit.sh OUT` compares them with the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-archetype/src/site/gas_plant.rs` holds the settings. `cargo test --locked -p forl-flowsheet --test gas_plant_unit -- --nocapture` prints every number, and `scripts/e2e/rc_33_gas_plant_unit.sh OUT` compares them with the second calculation, checks a day and plants faults that the checks must find.
 
 ### The refinery burns its own gas
 
@@ -1085,7 +1085,7 @@ The two limits for hydrogen sulfide are the law's for a refinery's fuel gas in t
 **What this corrected.** The first second calculation missed 312 numbers. It let the heat capacity of air below 300 K follow its record's curve, where FORL's fires keep the first kelvin's, and it took the rounded heat of water for the zero of the oils. Both are choices of FORL's ledger and stand in the script now.
 FORL itself had priced the burners' air in two ways, which the day file's checker found, and had sized the wash on the day's first hour where the rule says the usual hour, which a test found. Both are mended. The rule let the older fires' fuel, flue gas and losses move and forgot to name their air, which moves with them.
 
-`crates/forl-flowsheet/examples/own_gas/mod.rs` holds the settings. `cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture` prints every number, and `scripts/e2e/rc_33_own_gas.sh OUT` adds the second calculation (`scripts/plant/own_gas_reference.py`) and the day, and plants faults that the checks must find.
+`crates/forl-archetype/src/site/own_gas.rs` holds the settings. `cargo test --locked -p forl-flowsheet --test own_gas -- --nocapture` prints every number, and `scripts/e2e/rc_33_own_gas.sh OUT` adds the second calculation (`scripts/plant/own_gas_reference.py`) and the day, and plants faults that the checks must find.
 
 ### FORL treats its naphtha before the reformer
 
@@ -1145,7 +1145,7 @@ Oxygen and temperature in the two chimneys are Detroit's of May 2017. With these
 - **The trays' efficiency came after the rule.** O'Connell's law needs a viscosity that hydrogen has not, and refused. So the stripper has the 90 in 100 that the paper on Balikpapan prints.
 - **Not here:** what the bed removes, the sour gas and water, a splitter behind the stripper, tubes and burners.
 
-`crates/forl-flowsheet/src/naphtha_treater.rs` is the unit, `examples/naphtha_treater/mod.rs` holds its settings. `cargo test --locked -p forl-flowsheet --test naphtha_treater -- --nocapture` prints every number, and `scripts/e2e/rc_33_naphtha_treater.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-flowsheet/src/naphtha_treater.rs` is the unit, `crates/forl-archetype/src/site/naphtha_treater.rs` holds its settings. `cargo test --locked -p forl-flowsheet --test naphtha_treater -- --nocapture` prints every number, and `scripts/e2e/rc_33_naphtha_treater.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### FORL's steam turns a turbine before it heats
 
@@ -1200,7 +1200,7 @@ FORL's boilers make more steam than the columns need, and it all came straight f
 - **A little too cold behind each part.** The law's power is that of the shaft, so what the bearings turn into heat counts as if the steam had lost it.
 - **Not here:** turbines that drive a pump or a compressor, a generator, pipes, start, stop and wear. The condenser has had a size and cooling water since RC-33.82.
 
-`crates/forl-flowsheet/src/steam_turbine.rs` holds the law and the mains, `examples/own_gas/mod.rs` the sizes. `cargo test --locked -p forl-flowsheet --test steam_turbine -- --nocapture` prints every number, and `scripts/e2e/rc_33_steam_turbine.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-flowsheet/src/steam_turbine.rs` holds the law and the mains, `crates/forl-archetype/src/site/own_gas.rs` the sizes. `cargo test --locked -p forl-flowsheet --test steam_turbine -- --nocapture` prints every number, and `scripts/e2e/rc_33_steam_turbine.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### Machines move FORL's gas
 
@@ -1261,7 +1261,7 @@ FORL's units have always taken their gas at the pressure that they need, and nob
 - **The drum between the two casings stays dry.** At 38 °C and 6.5 bar all of FORL's rich gas is still vapor, in every hour of the day. It holds little beyond four carbon atoms, and no water. The rule also made room for water and argon in the gases. None of the eight holds any.
 - **Not here:** motors, generators, gears and bearings, part load, surge, and the size and speed of a machine.
 
-`crates/forl-flowsheet/src/gas_machines.rs` holds the law, `examples/gas_machines/mod.rs` the eight machines. `cargo test --locked -p forl-flowsheet --test gas_machines -- --nocapture` prints every number, and `scripts/e2e/rc_33_gas_machines.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-flowsheet/src/gas_machines.rs` holds the law, `crates/forl-archetype/src/site/gas_machines.rs` the eight machines. `cargo test --locked -p forl-flowsheet --test gas_machines -- --nocapture` prints every number, and `scripts/e2e/rc_33_gas_machines.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### Pumps lift FORL's liquids
 
@@ -1325,7 +1325,7 @@ A [master's thesis at KTH](https://kth.diva-portal.org/smash/get/diva2:680071/FU
 - **What stretches the law.** It was made for clean cold water and for pumps up to 150 kW and 16 bar. FORL uses it for oil at 40 °C and warmer, and for up to 60 bar. Water has the density of FrankenSim's IAPWS-IF97 and so has the amine. An oil is counted with its density at 60 °F, however hot it is, and what a thick oil costs a pump is left out.
 - **Not here:** the pumps inside the other units, spare pumps, part load and wear, thick oil, and the height of a unit.
 
-`crates/forl-flowsheet/src/pumps.rs` holds both laws, `examples/pumps/mod.rs` all pumps of the refinery. `cargo test --locked -p forl-flowsheet --test pumps -- --nocapture` prints every number, and `scripts/e2e/rc_33_pumps.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-flowsheet/src/pumps.rs` holds both laws, `crates/forl-archetype/src/site/pumps.rs` all pumps of the refinery. `cargo test --locked -p forl-flowsheet --test pumps -- --nocapture` prints every number, and `scripts/e2e/rc_33_pumps.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### Pumps at both towers, and fifteen pumps of a real design
 
@@ -1438,7 +1438,7 @@ FORL's refinery throws away 342 to 393 MW in condensers, coolers and cooled drum
 - **The two calculations part by up to 5 in 10,000 of the air,** because they take the heat of gases from two published sets of records, GRI-Mech's in FORL and NASA's in the script. With GRI-Mech's, read as FORL reads them, the script agrees to 3 in a million.
 - **Not here:** air coolers (Taranto's design cools six services with air), the fans of heaters and boilers, plume, noise and chemicals, and how a real tower would be divided.
 
-`crates/forl-flowsheet/src/fans.rs` holds the fans, `cooling_tower.rs` finds the air for a wanted temperature, and `examples/cooling/mod.rs` sets the tower under the refinery. `cargo test --locked -p forl-flowsheet --test cooling -- --nocapture` prints every number, and `scripts/e2e/rc_33_cooling.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-flowsheet/src/fans.rs` holds the fans, `cooling_tower.rs` finds the air for a wanted temperature, and `crates/forl-archetype/src/site/cooling.rs` sets the tower under the refinery. `cargo test --locked -p forl-flowsheet --test cooling -- --nocapture` prints every number, and `scripts/e2e/rc_33_cooling.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### Cold that water cannot give: a loop of propane
 
@@ -1504,7 +1504,7 @@ Two places in FORL's refinery are colder than its cooling water. The head of the
 
 A first timing gave 1.26. During it another calculation of mine ran on the same machine, so three new pairs were decided on before any of their numbers was seen.
 
-`crates/forl-flowsheet/src/chiller.rs` holds the law with its range and refuses beyond it, and `examples/cold/mod.rs` the loop. `cargo test --locked -p forl-flowsheet --test cold -- --nocapture` prints every number of the judgment, and `scripts/e2e/rc_33_cold.sh OUT` repeats the second calculation, checks a day and a year, and plants faults that the checks must find.
+`crates/forl-flowsheet/src/chiller.rs` holds the law with its range and refuses beyond it, and `crates/forl-archetype/src/site/cold.rs` the loop. `cargo test --locked -p forl-flowsheet --test cold -- --nocapture` prints every number of the judgment, and `scripts/e2e/rc_33_cold.sh OUT` repeats the second calculation, checks a day and a year, and plants faults that the checks must find.
 
 ### Nothing for free: every kilowatt has a giver and a taker
 
@@ -1569,7 +1569,7 @@ All numbers here are those of that day, 4 February 2019, and "first hour" is its
 - **The turbine, its condenser, the tower and the propane's machine keep their sizes,** so the turbine now runs at part load in the first hour. New sizes would hide a part of what the heat costs. The tower would do with about 3,200 cells instead of 3,278.
 - **Not here:** steam that is vented, heat that pipes and tanks lose, leaks, the cold of the gas behind the second recontactor, and the size of the new exchangers and coils.
 
-`crates/forl-flowsheet/examples/border/mod.rs` draws the balance, `deaerator/mod.rs`, `warmth/mod.rs` and `coils/mod.rs` beside it are the new givers. `cargo test --locked -p forl-flowsheet --test site_balance -- --nocapture` prints every line, and `scripts/e2e/rc_33_site_balance.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
+`crates/forl-archetype/src/site/border.rs` draws the balance, `deaerator.rs`, `warmth.rs` and `coils.rs` beside it are the new givers. `cargo test --locked -p forl-flowsheet --test site_balance -- --nocapture` prints every line, and `scripts/e2e/rc_33_site_balance.sh OUT` repeats the second calculation, checks a day and plants faults that the checks must find.
 
 ### A tower that draws its own air, and the water that two of them lose
 

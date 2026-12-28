@@ -256,7 +256,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | G12 Strength of the tests unknown | Proof | Major | 5 and 59 deep | RC-17, 24 |
 | G13 No long run | Proof | Major | partial | RC-19 |
 | G14 No contact with real data | Proof | Major | 15 to 24 deep | RC-20 |
-| G15 No `forl` command, so nothing counts | Vision | Major | BD-101 | RC-22 shortens it |
+| G15 No `forl` command, so nothing counts | Vision | Major | BD-101 | RC-57, RC-58 first slice; RC-22 shortens the rest |
 | G16 The stall guard is blind | Process | Major | BD-037 waits for input | RC-13.1, 16 |
 | G17 One architecture only | Proof | Major | 21 deep | RC-04, 28 |
 | G18 Duplicate machinery (the round of all seats) | Design | Minor | none | RC-13.4 |
@@ -645,7 +645,9 @@ are estimates, not measurements.
 ### G15 No `forl` command
 - **Now:** condition 8 cannot be met by anything.
 - **Target:** BD-101's robot-mode slice. **Success:** as BD-101.1 states.
-- **Plan:** no new bead, because a second CLI would be a duplicate. The three edges in G3 take BD-101.1 from depth 16 to 10.
+- **Since 2026-12-28:** `forl` in `crates/forl-cli` runs the refinery from crude and explains every refusal (RC-58), on `forl-archetype`, which holds that
+  refinery as a library instead of as example programs (RC-57). It has no envelope, no authority flags, no table of verbs and no daemon.
+- **Plan:** BD-101 grows in the same crate, so there is no second CLI. The three edges in G3 take BD-101.1 from depth 16 to 10.
   RC-11.2 uses the planned JSON envelope so that its season can become a verb unchanged.
 - **Depends on:** G3. **Size:** L. **Serves:** GOAL-07. **Earlier beads?** Yes.
 

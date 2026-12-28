@@ -1,4 +1,4 @@
-//! The heat that crosses the border of FORL's refinery (`examples/border/mod.rs`, RC-33.89), and those who warm what nobody warmed until then: the
+//! The heat that crosses the border of FORL's refinery (`crates/forl-archetype/src/site/border.rs`, RC-33.89), and those who warm what nobody warmed until then: the
 //! deaerator, two coils in flue gas, and four exchangers.
 //!
 //! A balance that closes proves that each heat has a giver and a taker. It cannot see when both have the same wrong amount, and so

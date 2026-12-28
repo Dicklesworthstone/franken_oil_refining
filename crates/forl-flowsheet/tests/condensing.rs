@@ -1,4 +1,4 @@
-//! The condenser behind the refinery's own turbine (`examples/condensing/mod.rs`, RC-33.82).
+//! The condenser behind the refinery's own turbine (`crates/forl-archetype/src/site/condensing.rs`, RC-33.82).
 //!
 //! `scripts/plant/condensing_reference.py` is the second calculation for every hour of a day. Lines that begin with `number`, `verdict` or `told` go into the
 //! log of `scripts/e2e/rc_33_condensing.sh`.

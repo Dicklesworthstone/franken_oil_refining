@@ -12,7 +12,7 @@ use forl_flowsheet::network::gas::GasError;
 use std::sync::OnceLock;
 use weather_year::site::cooling::{self, CELLS, Uncooled, Weather, fans};
 use weather_year::site::{self, ZERO_K, pumps::tower_k};
-use weather_year::{Told, Usual, each, year};
+use weather_year::{Crew, Threads, Told, Usual, year};
 
 fn usual() -> &'static Usual {
     static USUAL: OnceLock<Usual> = OnceLock::new();
@@ -57,7 +57,7 @@ fn the_table_has_every_hour_of_the_year() {
 #[test]
 fn hours_of_all_seasons_keep_their_books() {
     let hours: Vec<_> = year().into_iter().step_by(97).collect();
-    let told = each(&hours, |(hour, weather)| match weather {
+    let told = Threads.each(&hours, |(hour, weather)| match weather {
         Ok(weather) => (*hour, usual().hour(*weather, CELLS).expect("an answer")),
         Err(told) => (*hour, told.clone()),
     });

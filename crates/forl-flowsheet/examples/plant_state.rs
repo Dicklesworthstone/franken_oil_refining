@@ -58,7 +58,7 @@
 #[path = "published_refinery.rs"]
 pub mod refinery;
 
-#[path = "state/rows.rs"]
+#[path = "../../forl-archetype/src/state/rows.rs"]
 pub mod rows;
 
 use refinery::{Basis, Case, ExampleError, FEEDS, Units, run};

@@ -1,4 +1,4 @@
-//! FORL treats its naphtha before the reformer (`src/naphtha_treater.rs`, `examples/naphtha_treater/mod.rs`, RC-33.72).
+//! FORL treats its naphtha before the reformer (`src/naphtha_treater.rs`, `crates/forl-archetype/src/site/naphtha_treater.rs`, RC-33.72).
 //!
 //! The rule was stamped by two outside authorities at 18:07:56 UTC on 2026-12-25, before the unit was built. The heats of the design in Kaduna and of
 //! Detroit's two heaters were opened after FORL's own numbers had been stamped too. `scripts/plant/naphtha_treater_reference.py` is the second calculation.

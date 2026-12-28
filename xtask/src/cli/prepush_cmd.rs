@@ -425,13 +425,23 @@ impl Run {
     fn clippy(&self) -> Fallible<Vec<String>> {
         let args = [
             "clippy",
-            "--workspace",
             "--all-targets",
             "--locked",
             "--keep-going",
             "--message-format=json",
         ];
-        let (exit, out, error) = said(&mut cargo(&self.root, &args))?;
+        let members = self.members()?;
+        let all = members.iter().map(|member| member.name.clone()).collect();
+        let late = prepush::late_features(&members, &all);
+        let (mut exit, mut out, mut error) = said(cargo(&self.root, &args).arg("--workspace"))?;
+        // Code behind a late feature is not in that build. Its crates are read once more with the feature.
+        for (name, feature) in late.iter().filter_map(|late| late.split_once('/')) {
+            let mut again = cargo(&self.root, &args);
+            let (code, rows, words) = said(again.args(["-p", name, "--features", feature]))?;
+            exit |= code;
+            out += &rows;
+            error += &words;
+        }
         let (mut found, mut seen, mut broken) = (BTreeMap::new(), BTreeSet::new(), Vec::new());
         for row in out
             .lines()
@@ -685,6 +695,8 @@ impl Run {
             &["test", "--no-run", "--locked", "--message-format=json"],
         );
         command.args(crates.iter().flat_map(|name| ["-p", name.as_str()]));
+        let late = prepush::late_features(&self.members()?, crates);
+        command.args(late.iter().flat_map(|name| ["--features", name.as_str()]));
         let rows = built(&mut command)?;
         let mut found = Vec::new();
         for row in rows.iter().filter(|row| row["profile"]["test"] == true) {

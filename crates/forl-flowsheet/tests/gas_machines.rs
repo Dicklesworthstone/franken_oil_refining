@@ -1,4 +1,4 @@
-//! Machines that push FORL's gas, and the power of real ones (`src/gas_machines.rs`, `examples/gas_machines/mod.rs`, RC-33.74).
+//! Machines that push FORL's gas, and the power of real ones (`src/gas_machines.rs`, `crates/forl-archetype/src/site/gas_machines.rs`, RC-33.74).
 //!
 //! The rule was stamped by two outside authorities at 21:42:15 UTC on 2026-12-25, before the machines were built. No power of the two hydrogen compressors
 //! had been read when FORL's own numbers for them were stamped too, at 21:47:26 UTC. `scripts/plant/gas_machines_reference.py` is the second calculation for

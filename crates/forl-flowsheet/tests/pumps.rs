@@ -1,4 +1,4 @@
-//! Pumps that lift FORL's liquids, their motors, and real ones (`src/pumps.rs`, `examples/pumps/mod.rs`, RC-33.75). The refinery's own include those
+//! Pumps that lift FORL's liquids, their motors, and real ones (`src/pumps.rs`, `crates/forl-archetype/src/site/pumps.rs`, RC-33.75). The refinery's own include those
 //! at its two towers (RC-33.77).
 //!
 //! The rule was stamped by two outside authorities at 22:54:21 UTC on 2026-12-25, before the pumps were built. No efficiency, current or load of the judges had

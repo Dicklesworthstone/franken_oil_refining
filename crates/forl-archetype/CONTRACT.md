@@ -1,0 +1,51 @@
+# forl-archetype
+
+FORL's refinery as a library (RC-57). Crude comes in; products, heat and power go out; every atom and every joule between them is counted. Until RC-57 it
+stood in example programs, which no command and no other crate could call.
+
+## What it holds
+
+- `site`: the refinery in one hour. `site::run(&basis)` settles its usual hour. `site::usual_size` gives the plant as it is built, and `site::run_in` runs another
+  hour of the same plant. `site::told` prints every quantity of every unit, for a refinery built for the hour that is asked. The modules below it are the parts of
+  the plant, one file to each: both towers, the gas plant, the preheat train, the naphtha's hydrotreater, its own fuel gas and steam, machines, pumps, cooling
+  water, and the balance over its border.
+- `state::state(&hours)`: a day as the table that the 3D scene draws, format `forl.plant-state`, version 1.
+- `year::table(cells)`: the usual hour in every hour of the weather of 2019.
+- `air::up`: what an hour sends up each chimney, counted molecule by molecule by `forl-emissions`. There is no sulfur plant, so the acid gases leave unburnt.
+- `choice`: an hour as some fifty numbers, for Leona crude or a mixture with Merey. `Built::takes` sets the refinery for the mixture first.
+
+## What it promises
+
+- Every element of the whole site leaves to the last count, and the heat closes to the joule (`atoms_lost` and `heat_lost` are 0 in every hour that settles).
+- The same call gives the same bytes on x86-64 and on aarch64.
+- Beyond the range of a unit's law it refuses, with the code and the words of that unit.
+
+## What it does not promise
+
+- **The refinery is invented.** Most units were held against a printed plant, and `docs/twin.md` says how far each missed, and which are invented. The whole has met none, so take no
+  number from here to a real plant.
+- **It is not the archetype of the plan's section 51.** That one is compiled from public records for a refinery that exists, with a passport of what is not known.
+  Nothing of it exists: no `CompiledArchetype`, no matched site, none of its gates, and no use of the lane `ArchetypeSimulated`. The refinery here runs in the
+  lane `synthetic`.
+- A setting is a factor on a flow. A caller has to keep `Hour::run` below the 35 runs of `site::run_dates`, or the call panics.
+
+## Why other crates take its files by path
+
+The tests of forl-flowsheet and forl-unitops use this refinery, and it depends on both. A dev-dependency back on it would close a circle (`dev_edge_cycle`).
+So their tests and examples mount these files with `#[path]`, a module here names another one with `super`, never with `crate`, and the examples keep their names
+and their output.
+
+    cargo test --locked -p forl-flowsheet --test crude_refinery --test crude_state --test crude_choice -- --nocapture
+
+## Module Charter (L-9)
+
+```charter
+families = [
+  { name = "root", paths = ["src/lib.rs"] },
+  { name = "site", paths = ["src/site/**/*.rs"], forbid_imports = ["state", "year", "choice"] },
+  { name = "state", paths = ["src/state/**/*.rs"], forbid_imports = ["year", "choice"] },
+  { name = "year", paths = ["src/year.rs"], forbid_imports = ["state", "choice"] },
+  { name = "air", paths = ["src/air.rs"], forbid_imports = ["state", "year"] },
+  { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
+]
+```

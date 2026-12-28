@@ -1,5 +1,5 @@
 //! The condenser of Qinshan's third plant, foretold before its tests were read (RC-33.82): sea water in titanium tubes, a design and two tests (Zhao and
-//! others, Energy and Power Engineering 2013). It judges the law that also stands behind the refinery's own turbine (`examples/condensing/mod.rs`).
+//! others, Energy and Power Engineering 2013). It judges the law that also stands behind the refinery's own turbine (`crates/forl-archetype/src/site/condensing.rs`).
 //!
 //! FORL gets the tubes, the heat, both temperatures and the speed of the water, and as much area as the design's own coefficient asks for. It passes 5.7 and
 //! 15.4 in 100 too much: 11.6 as a root mean square, where 15 were allowed. The steam's pressure is 0.205 kPa too low, where 0.2 were allowed, and the
