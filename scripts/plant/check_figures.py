@@ -153,6 +153,17 @@ def main():
         for column in ("temperature_k", "strength", "h2s", "co2", "h2s_pressure", "co2_pressure"):
             if p[column] != "-" and float(p[column]) not in numbers[key]:
                 wrong.append(f"solubility {p['source']} page {p['page']}: {column} {p[column]} is not there")
+    # Monoethanolamine's heats and its uptake on a wetted wall, compared as numbers too.
+    warm = table("mea_heat.tsv") + table("mea_uptake.tsv")
+    for p in warm:
+        if p["source"] not in text:
+            continue
+        there = text[p["source"]]
+        page = there[0] if p.get("page", "-") == "-" else there[int(p["page"]) - 1]
+        printed = numbers.setdefault((p["source"], "with powers"), {float(n) for n in re.findall(r"\d+(?:\.\d+)?(?:E[+-]\d+)?", page)})
+        for column, n in p.items():
+            if column not in ("role", "source", "page") and n != "-" and abs(float(n)) not in printed:
+                wrong.append(f"monoethanolamine {p['source']}: {column} {n} is not there")
     # A tank test's numbers stand in the line that names the tank, on its page or among the parameters two pages before.
     tanks = table("tank_losses.tsv")
     for t in tanks:
@@ -349,7 +360,7 @@ def main():
     surveyed, pressures = len(table("sour_water_strippers.tsv")), len(table("sour_water_equilibrium.tsv"))
     for line in wrong:
         print(line)
-    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons and gases, {points_read} numbers of measured critical points, {len(pairs)} pairs of them, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
+    print(f"{len(text)} of {len(sources)} sources read, {len(figures)} figures ({pictured} in pictures, not checked), {len(points)} solubility points, {len(warm)} of heat and uptake, {len(tanks)} tank tests, {cuts} numbers of crudes, {runs} of a cracker's runs, {cracked} of a hydrocracker's, {blended} of a blend's crudes, {towers} of the points of a cooling tower, a condenser and an air cooler, {turbine} of a gas turbine's hours, {constants} constants of hydrocarbons and gases, {points_read} numbers of measured critical points, {len(pairs)} pairs of them, {spread} of solvents, {surveyed} strippers and {pressures} sour waters (in pictures, not checked), {len(wrong)} failures")
     return bool(wrong)
 
 

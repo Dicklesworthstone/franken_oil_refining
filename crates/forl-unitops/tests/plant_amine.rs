@@ -1,6 +1,6 @@
 //! The amine units against laboratories and working plants.
 //!
-//! - `amine_solubility.tsv` holds 217 measured pressures of hydrogen sulfide and carbon dioxide over DEA and MDEA. The law is
+//! - `amine_solubility.tsv` holds measured pressures of hydrogen sulfide and carbon dioxide over DEA, MDEA and MEA. The law is
 //!   fitted on some of them and judged on other laboratories' points.
 //! - St1's Gothenburg refinery ran its DEA regenerator at five settings (Wikström 2025). The regenerator is set on one run and
 //!   judged on the other four, for every choice of that run.
@@ -254,6 +254,7 @@ fn laboratory() -> Vec<Point> {
             let (amine, kg_mol) = match amine {
                 "DEA" => (Amine::Diethanolamine, 0.105_14),
                 "MDEA" => (Amine::Methyldiethanolamine, 0.119_16),
+                "MEA" => (Amine::Monoethanolamine, 0.061_08),
                 other => panic!("{other}"),
             };
             let strength = number(strength).unwrap();
@@ -275,6 +276,7 @@ fn laboratory() -> Vec<Point> {
                 let x = number(cell).unwrap_or(0.0);
                 match loading_unit {
                     "mol/mol amine" => x,
+                    "mol/kg water" => x / strength,
                     // Moles of gas per mole of liquid, gas included.
                     "mole fraction" => x / (1.0 - x) / share,
                     // Kilograms of carbon dioxide per kilogram of liquid, gas included.
@@ -319,6 +321,7 @@ fn the_law_misses_other_laboratories_by_as_much_as_stated() {
         let name = match p.solvent.amine {
             Amine::Diethanolamine => "DEA",
             Amine::Methyldiethanolamine => "MDEA",
+            Amine::Monoethanolamine => "MEA",
         };
         let at = match p.solvent.equilibrium(p.kelvin, p.loading) {
             Ok(at) => at,
@@ -351,6 +354,9 @@ fn the_law_misses_other_laboratories_by_as_much_as_stated() {
         ("MDEA", true, "CO2", 30, 0.32),
         ("MDEA", false, "H2S", 6, 0.15),
         ("MDEA", false, "CO2", 10, 0.55),
+        // Near 393 K the law of MEA stands a fifth too low.
+        ("MEA", true, "CO2", 49, 0.24),
+        ("MEA", false, "CO2", 38, 0.30),
     ] {
         let found = &misses[&(name, fitted, gas)];
         let size = mean(found.iter().map(|m| m.abs()));
@@ -376,7 +382,7 @@ fn the_law_misses_other_laboratories_by_as_much_as_stated() {
         refused[1], refused[0]
     );
     // Loadings above 0.8, mostly from the study at high pressure, and ten points at 70 wt% MDEA.
-    assert_eq!(refused, [74, 4]);
+    assert_eq!(refused, [99, 4]);
 }
 
 /// For DEA the calorimeter's readings are part of the fit. For MDEA the heat was never fitted: it follows from how the sulfide

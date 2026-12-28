@@ -1100,6 +1100,16 @@ for it. `run_in` then solves any hour.
 
     cargo test --locked -p forl-flowsheet --test site_balance -- --nocapture
     scripts/e2e/rc_33_site_balance.sh OUT [DAY]
+### An amine plant that moves (RC-33.90)
+
+`examples/amine_moves.rs` runs `forl_unitops::amine::moving::Plant` with the sizes of the CO2 plant beside the refinery at Mongstad. It is not a unit of this refinery, and no byte of the refinery's day or year comes from it.
+
+- Without an argument it tells what the plant does when its gas, its reboiler's heat, its solvent or all three fall by a fifth.
+- With `tests` it runs the ten settings at rest and the three tests of the plant's record, in the format of `tests/fixtures/plant/amine_moves_forecast.tsv`.
+- **Level 2.** The forecast failed five of the six judgments that the plant could decide (docs/twin.md, section 6). A scene must not show the plant's timing as realistic.
+
+    cargo run --locked --release -p forl-flowsheet --example amine_moves
+    scripts/e2e/rc_33_amine_moves.sh OUT
 
 ### Its state over a day, for a 3D scene (RC-33.62)
 

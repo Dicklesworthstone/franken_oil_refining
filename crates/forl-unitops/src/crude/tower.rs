@@ -147,7 +147,7 @@ struct Flows {
 }
 
 /// Solves `a x = b` for `width` right-hand sides in place, rows first, with partial pivoting.
-fn solve(a: &mut [f64], b: &mut [f64], n: usize, width: usize) -> bool {
+pub(crate) fn solve(a: &mut [f64], b: &mut [f64], n: usize, width: usize) -> bool {
     for k in 0..n {
         let pivot = (k..n).fold(k, |p, i| {
             if a[i * n + k].abs() > a[p * n + k].abs() {

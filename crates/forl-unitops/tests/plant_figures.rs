@@ -149,6 +149,25 @@ fn every_figure_has_a_unit_a_kind_a_page_and_a_recorded_source() {
         used.insert(source);
     }
     assert_eq!(tests.len(), 23);
+    // What monoethanolamine gives off with carbon dioxide and how fast it takes it up, which `amine_moves_reference.py` and `plant_amine_moves` read.
+    let heats = include_str!("../../../tests/fixtures/plant/mea_heat.tsv");
+    let uptake = include_str!("../../../tests/fixtures/plant/mea_uptake.tsv");
+    assert_eq!(
+        [heats, uptake].map(|table| table.lines().count()),
+        [111, 51]
+    );
+    for (table, width, source) in [(heats, 7, 6), (uptake, 8, 6)] {
+        for line in table.lines().skip(1) {
+            let cells: Vec<_> = line.split('\t').collect();
+            assert_eq!(cells.len(), width, "{line}");
+            assert!(
+                cells[1..source]
+                    .iter()
+                    .all(|n| *n == "-" || n.parse::<f64>().is_ok())
+            );
+            used.insert(cells[source]);
+        }
+    }
     // The hours of one day at the same airport, in whose air the refinery's cooling tower stands.
     let weather = include_str!("../../../tests/fixtures/plant/refinery_weather.tsv");
     let mut hours = 0;

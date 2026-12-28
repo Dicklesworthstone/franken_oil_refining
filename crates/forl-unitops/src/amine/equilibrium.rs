@@ -102,6 +102,8 @@ pub enum Amine {
     Diethanolamine,
     /// MDEA, a tertiary amine.
     Methyldiethanolamine,
+    /// MEA, a primary amine. For carbon dioxide alone: hydrogen sulfide over it is refused.
+    Monoethanolamine,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -115,7 +117,8 @@ enum Bicarbonate {
 #[derive(Clone, Copy, Debug)]
 struct Law {
     kg_mol: f64,
-    sulfide: [f64; 2],
+    /// None where no point was fitted.
+    sulfide: Option<[f64; 2]>,
     carbamate: Option<[f64; 2]>,
     bicarbonate: Bicarbonate,
     /// Added to every ln K, per unit of total loading and per kmol/m³ of amine beyond 3.
@@ -131,6 +134,7 @@ impl Amine {
         match self {
             Self::Diethanolamine => &[(1, 11), (6, 4), (7, 1), (8, 2)],
             Self::Methyldiethanolamine => &[(1, 13), (6, 5), (7, 1), (8, 2)],
+            Self::Monoethanolamine => &[(1, 7), (6, 2), (7, 1), (8, 1)],
         }
     }
 
@@ -143,7 +147,7 @@ impl Amine {
         match self {
             Self::Diethanolamine => Law {
                 kg_mol: 0.105_14, // numbers: exact
-                sulfide: [3.554_1, 3_339.4],
+                sulfide: Some([3.554_1, 3_339.4]),
                 carbamate: Some([4.424_3, 7_261.4]),
                 bicarbonate: Bicarbonate::Fitted([4.394_3, 5_641.7]),
                 crowding: [0.0, 0.0],
@@ -152,12 +156,21 @@ impl Amine {
             },
             Self::Methyldiethanolamine => Law {
                 kg_mol: 0.119_16, // numbers: exact
-                sulfide: [2.971_8, 2_851.7],
+                sulfide: Some([2.971_8, 2_851.7]),
                 carbamate: None,
                 bicarbonate: Bicarbonate::FromAcidStrength(-0.715),
                 crowding: [1.267_6, -0.086_4],
                 heat_capacity: [279.0, 1.16],
                 mass_fraction: [0.10, 0.51],
+            },
+            Self::Monoethanolamine => Law {
+                kg_mol: 0.061_08, // numbers: exact
+                sulfide: None,
+                carbamate: Some([8.180_21, 9_152.06]),
+                bicarbonate: Bicarbonate::Fitted([6.106_51, 5_126.57]),
+                crowding: [0.0, 0.0],
+                heat_capacity: [168.0, 0.28],
+                mass_fraction: [0.14, 0.45],
             },
         }
     }
@@ -204,17 +217,17 @@ impl Law {
     /// ln K and heat over R of the three reactions, without crowding.
     fn constants(&self, kelvin: f64) -> [Option<[f64; 2]>; 3] {
         let at = |[a, b]: [f64; 2]| [a + b * (1.0 / kelvin - 1.0 / REFERENCE_K), b];
-        let sulfide = at(self.sulfide);
+        let sulfide = self.sulfide.map(at);
         let bicarbonate = match self.bicarbonate {
-            Bicarbonate::Fitted(law) => at(law),
+            Bicarbonate::Fitted(law) => Some(at(law)),
             Bicarbonate::FromAcidStrength(factor) => {
                 let [first, both, sulfide_acid] =
                     PROTONATION.map(|coefficients| protonation(&coefficients, kelvin));
                 let ratio = |i: usize| first[i] - both[i] + sulfide_acid[i];
-                [sulfide[0] + ratio(0) + factor, sulfide[1] + ratio(1)]
+                sulfide.map(|[ln_k, over_r]| [ln_k + ratio(0) + factor, over_r + ratio(1)])
             }
         };
-        [Some(sulfide), self.carbamate.map(at), Some(bicarbonate)]
+        [sulfide, self.carbamate.map(at), bicarbonate]
     }
 }
 
@@ -233,6 +246,11 @@ fn within(variable: &'static str, value: f64, supported: [f64; 2]) -> Result<(),
 /// Protonated amine at a given free amine: the root h of h = bound + Σ nᵢ qᵢ / (h + qᵢ). Each term alone gives a lower bound,
 /// and from below Newton's method cannot overshoot, because the right side is convex.
 fn protonated(bound: f64, acids: [[f64; 2]; 2]) -> f64 {
+    // A single acid's root is exact. This form of it subtracts no like numbers. At MEA's strong carbamate the other loses more digits than the search allows.
+    if let ([_, 0.0], true) = (acids[0], bound == 0.0) {
+        let [n, q] = acids[1];
+        return 2.0 * n * q / (q + (q * q + 4.0 * q * n).sqrt()); // numbers: exact
+    }
     let alone = |[n, q]: [f64; 2]| 0.5 * ((q * q + 4.0 * q * n).sqrt() - q); // numbers: exact
     let mut h = bound.max(alone(acids[0])).max(alone(acids[1]));
     for _ in 0..40 {
@@ -282,7 +300,12 @@ impl Solvent {
     /// Refuses a state that the fitted points do not reach.
     pub(super) fn check_state(&self, kelvin: f64, at: Loading) -> Result<(), AmineModelError> {
         within("temperature_k", kelvin, TEMPERATURE_K)?;
-        within("h2s_loading", at.h2s, LOADING)?;
+        let sour = if self.amine.law().sulfide.is_some() {
+            LOADING
+        } else {
+            [0.0, 0.0]
+        };
+        within("h2s_loading", at.h2s, sour)?;
         within("co2_loading", at.co2, LOADING)?;
         within("total_loading", at.h2s + at.co2, LOADING)
     }

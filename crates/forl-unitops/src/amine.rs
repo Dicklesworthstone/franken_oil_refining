@@ -21,6 +21,7 @@
 pub mod contactor;
 pub mod equilibrium;
 pub(crate) mod material;
+pub mod moving;
 pub mod stripper;
 
 use crate::cdu::CutError;

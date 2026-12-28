@@ -796,8 +796,8 @@ from `forl-thermo-bridge::water`. `amine::contactor` solves an absorber, in whic
 stage and carbon dioxide reacts at a finite rate, and closes the circuit with the regenerator.
 
 - **Constants.** Six for DEA and five for MDEA. `scripts/plant/amine_reference.py` fits them on the points marked `fit` in
-  `tests/fixtures/plant/amine_solubility.tsv` (338 points from an IUPAC compilation and seven papers in NIST's
-  ThermoML archive). Four
+  `tests/fixtures/plant/amine_solubility.tsv` (450 points from an IUPAC compilation and eight papers in NIST's
+  ThermoML archive; 112 of them are MEA's). Four
   calorimeter readings join the DEA fit. The dissociation constants are those of USGS PHREEQC, Henry's constants those of
   Sander (2015).
 - **Independent solution.** The same script solves two regenerators, an absorber and seven states with SciPy and writes
@@ -821,7 +821,29 @@ The absorber's stages are solved by an elimination that adds and never subtracts
 washed down to one part in a million keeps its last digits. In a tall column that gas ends in equilibrium with the lean solvent, and
 the solver meets that limit within 1e-9.
 
-These modules work in SI numbers; `network::published::amine` puts them in a network. `AmineCard` and
+- **Monoethanolamine** (RC-33.90). `Amine::Monoethanolamine` has four constants, fitted by `scripts/plant/amine_moves_reference.py --fit` on pressures
+  and on calorimeters' heats of carbon dioxide. It covers 14 to 45 wt% and refuses hydrogen sulfide (106), for which nothing was fitted. Over other
+  strengths of the same laboratory it is off by a factor of 1.19. Near 120 °C it gives a fifth too little pressure.
+
+### A plant that moves (RC-33.90)
+
+`amine::moving::Plant` is an absorber, a stripper with its reboiler, an exchanger, two sumps and the pipes between them, filled with monoethanolamine.
+`at_rest` lets it run until nothing changes, `step` moves it on by some seconds with new gas, solvent and heat, and `holds` says how much carbon dioxide
+and heat are in it.
+
+- **What moves.** The solvent in each cell of the packing, in the sumps (stirred) and in the pipes (nothing mixes). Gas and steam pass at once.
+- **How fast.** Carbon dioxide crosses at the rate measured on a wetted wall, over all of the packing's surface. `uptake_mol_s_pa_m2` is that rate.
+- **The exchanger** passes more heat when more solvent flows, to the power 0.64 as measured between plates.
+- **Kept.** Carbon dioxide and heat close within 1e-9 of what flows through in every step, also while everything jumps.
+- **Not in it.** The gas between the packing, the steel, water that comes or goes, the loss of heat to the air, and hydrogen sulfide.
+- **Refusals.** 902 for sizes or flows that cannot be, and for a step in which the solvent would run through a whole pipe. 106 outside the law's range.
+  107 where no solution is found.
+- **Second calculation.** `scripts/plant/amine_moves_reference.py` has the same equations, typed again, and FORL agrees within 1e-5 in ten steady
+  settings and 99 moments. That tests the program. What the plant did is the judge of the physics (`docs/twin.md`).
+
+    cargo test --locked -p forl-unitops --test plant_amine_moves -- --nocapture
+
+These modules work in SI numbers; `network::published::amine` puts the steady ones in a network. `AmineCard` and
 `AmineRegeneratorCard` are the older ones. They take their equilibrium line and steam demand from the caller.
 
     cargo test --locked -p forl-unitops --test plant_amine -- --nocapture

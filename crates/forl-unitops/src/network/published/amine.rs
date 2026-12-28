@@ -128,6 +128,7 @@ impl<'a> Circuit<'a> {
         record.field(match s.kind {
             Amine::Diethanolamine => b"DEA",
             Amine::Methyldiethanolamine => b"MDEA",
+            Amine::Monoethanolamine => b"MEA",
         });
         for ix in [s.amine, s.water, s.hydrogen_sulfide, s.carbon_dioxide] {
             record.field(&ix.0.to_le_bytes());
