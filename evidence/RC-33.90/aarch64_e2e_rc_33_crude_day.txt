@@ -1,0 +1,77 @@
+# command: scripts/e2e/rc_33_crude_day.sh OUT
+# revision: e014a381e3bbab925bbb29e417d6a3b8cf152426; host: aarch64-apple-darwin
+    Finished `release` profile [optimized] target(s) in 0.33s
+rows      ok      {'rows': 310128, 'quantities': 212}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 12922, 'empty_values': 184}
+origins   ok      {'figure': 302, 'invented': 2914, 'none': 184, 'model': 9514, 'table': 8}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 6192}
+runs      ok      {'compared': 192, 'runs': 24}
+sizes     ok      {'named': 3, 'metres': {'TOWER/diameter': 5.92326502425336, 'TOWER/height': 40.3424, 'TOWER/tray/distance': 0.6096}}
+fires     ok      {'fires': 288, 'largest_relative_gap': 2.220446049250313e-16, 'levels': ['1']}
+streams   ok      {'streams': 130}
+elements  ok      {'balances': 8568}
+energy    ok      {'balances': 1224}
+mass      ok      {'largest_relative_gap': 3.8697175625001034e-16}
+places    ok      {'ends': 144}
+trays     ok      {'balances': 8736, 'largest_gap': 4.284158968280868e-12}
+exchangersok      {'balances': 1320, 'largest_gap': 7.324328377157398e-16}
+density   ok      {'balances': 3312, 'largest_gap': 4.440892098500626e-16}
+layers    ok      {'balances': 1920, 'largest_gap': 9.770165925504153e-13}
+parted    ok      {'balances': 4488, 'largest_gap': 1.0934781262457146e-10}
+joined    ok      {'balances': 3240, 'largest_gap': 4.763180990678521e-10}
+heats     ok      {'balances': 48, 'largest_gap': 0.0013791674277052954}
+burnt     ok      {'balances': 22080, 'largest_gap': 2.7663490721036896e-10}
+steam     ok      {'balances': 792, 'largest_gap': 2.9241596474238047e-16}
+water     ok      {'balances': 144, 'largest_gap': 2.1087235308616153e-16}
+warmth    ok      {'balances': 288, 'largest_gap': 2.220446049250313e-16}
+turbine   ok      {'balances': 480, 'largest_gap': 3.9968028886505635e-15}
+condenser ok      {'balances': 144, 'largest_gap': 6.385780793038975e-12}
+machines  ok      {'balances': 1728, 'largest_gap': 7.771561172376096e-16}
+pumps     ok      {'balances': 3264, 'largest_gap': 4.814845885298224e-16}
+cooling   ok      {'balances': 648, 'largest_gap': 8.67294017008773e-13}
+cold      ok      {'balances': 336, 'largest_gap': 2.575051283315588e-12}
+border    ok      {'balances': 192, 'largest_gap': 3.222542593637195e-08}
+law       ok      {'hours': 24, 'most_ppm': 3.8975419472021393, 'mean_ppm': 3.828974995657058, 'allowed': [162.0, 60.0]}
+copies    ok      {'streams': 1}
+treated   ok      {'balances': 576, 'largest_gap': 3.6713437947639256e-11}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'elements', 'found': ['elements']}
+self-test ok      {'fault': 'energy', 'found': ['energy']}
+self-test ok      {'fault': 'mass', 'found': ['mass']}
+self-test ok      {'fault': 'places', 'found': ['places']}
+self-test ok      {'fault': 'fires', 'found': ['fires']}
+self-test ok      {'fault': 'trays', 'found': ['trays']}
+self-test ok      {'fault': 'exchangers', 'found': ['exchangers']}
+self-test ok      {'fault': 'density', 'found': ['density']}
+self-test ok      {'fault': 'layers', 'found': ['layers']}
+self-test ok      {'fault': 'parted', 'found': ['parted']}
+self-test ok      {'fault': 'joined', 'found': ['joined']}
+self-test ok      {'fault': 'heats', 'found': ['fires', 'trays', 'heats', 'burnt', 'cooling']}
+self-test ok      {'fault': 'burnt', 'found': ['fires', 'burnt']}
+self-test ok      {'fault': 'law', 'found': ['elements', 'mass', 'burnt', 'law']}
+self-test ok      {'fault': 'steam', 'found': ['steam', 'water', 'turbine']}
+self-test ok      {'fault': 'water', 'found': ['water']}
+self-test ok      {'fault': 'warmth', 'found': ['warmth']}
+self-test ok      {'fault': 'border', 'found': ['border']}
+self-test ok      {'fault': 'turbine', 'found': ['turbine']}
+self-test ok      {'fault': 'condenser', 'found': ['condenser']}
+self-test ok      {'fault': 'machines', 'found': ['machines', 'pumps']}
+self-test ok      {'fault': 'pumps', 'found': ['pumps', 'border']}
+self-test ok      {'fault': 'cooling', 'found': ['cooling']}
+self-test ok      {'fault': 'cold', 'found': ['cold']}
+self-test ok      {'fault': 'copies', 'found': ['copies']}
+self-test ok      {'fault': 'treated', 'found': ['treated']}
+self-test ok      {'fault': 'sizes', 'found': ['sizes']}
+self-test ok      {'fault': 'runs', 'found': ['runs']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+digest    ok      {'sha256': 'f1780db783ac647ea2725c51f4700cad969d46019108a395688d0f2ed7ba8658', 'bytes': 25518561}
+# exit: 0

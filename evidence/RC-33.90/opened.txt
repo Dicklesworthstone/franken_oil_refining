@@ -1,0 +1,21 @@
+What was opened of the plant's paper and of the laboratories' papers, and when. The headings of the log; the opened lines themselves are not repeated here.
+
+== 2026-12-27 17:02:16 UTC lines 175-212 numbers @all
+== 2026-12-27 17:02:17 UTC lines 477-494 numbers @all
+== 2026-12-27 17:02:28 UTC lines 3873-3912 numbers @all
+== 2026-12-27 17:02:49 UTC lines 620-628 numbers @all
+== 2026-12-27 17:02:49 UTC lines 634-634 numbers @all
+== 2026-12-27 17:05:05 UTC lines 125-125 numbers @all
+== 2026-12-27 17:05:05 UTC lines 127-133 numbers @all
+== 2026-12-27 17:05:05 UTC lines 1618-1620 numbers @all
+== 2026-12-27 17:05:58 UTC lines 546 numbers @all
+== 2026-12-27 17:06:12 UTC lines 3913-3916 numbers @all
+== 2026-12-27 17:10:32 UTC lines 5690-5706 numbers @all
+== 2026-12-27 17:20:15 UTC lines 435-435 numbers @all
+== 2026-12-27 17:20:26 UTC lines 629-633 numbers 1
+2026-12-27 17:23:25 UTC axis numbers, page 14, box ['100', '205', '500', '350']: 35 lines
+2026-12-27 17:23:39 UTC axis numbers, page 15, box ['95', '70', '500', '216']: 44 lines
+2026-12-27 17:23:40 UTC axis numbers, page 16, box ['90', '70', '505', '233']: 39 lines
+2026-12-27 17:24:12 UTC settings of the three transients read by curves92.py from the input panels alone (pages 14, 15, 16): input_gas_down.tsv, input_gas_up.tsv, input_solvent_down.tsv
+== 2026-12-27 20:27:49 UTC AFTER BOTH STAMPS (rule 20:27:09, forecast 20:27:36): read_amine_moves.py answers: the black curves of product and uptake on pages 14, 15 and 16, and Table 3's line of the product
+== 2026-12-27 20:29:21 UTC after the judgment: line 632 of Table 3 (CO2 product flow), to enter it as printed; lines 661 on (Table 4) and the text on Figures 5 to 7 may be read from here on

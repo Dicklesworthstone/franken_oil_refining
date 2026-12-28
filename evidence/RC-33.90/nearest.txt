@@ -1,0 +1,16 @@
+                                              gas_down                      gas_up                solvent_down   miss, size, late
+FORL itself                            81.2 x0.68  +34             61.9 x0.66   -6             26.1 x0.91   +0
+fixed exchanger                        81.4 x0.68  +34             57.3 x0.69   -6             28.7 x0.92   +0
+half the area                          75.4 x0.71  +30             60.5 x0.67  -11             26.8 x0.93   +0
+3.40 % CO2 in the gas                  80.6 x0.72  +36             47.2 x0.76   -3             26.4 x0.92   +0
+half the liquid                        97.2 x0.54  +43             31.8 x0.94   +4             27.0 x0.89   +0
+uptake a third as fast                 68.5 x0.76  +28             45.4 x0.77  -11             29.2 x0.97   +0
+29 wt% MEA                             81.1 x0.68  +33             49.5 x0.73   -6             25.8 x0.92   +0
+liquid x 1.25                          73.0 x0.73  +30             79.2 x0.58  -12             27.5 x0.92   +0
+liquid x 1.5                           64.9 x0.76  +25             93.5 x0.52  -16             29.0 x0.93   +0
+150 kW of heat lost                    80.5 x0.69  +33             70.7 x0.62   -7             27.6 x0.91   +0
+pipes that mix                         79.6 x0.70  +34             60.3 x0.67   -6             27.1 x0.91   +0
+liquid x 0.75                          89.5 x0.62  +38             43.4 x0.78   -1             25.7 x0.91   +0
+gas_down: the plant drives out more than it takes up by +0.025 kg/s in the first five minutes, -0.013 in the last hour
+gas_up: the plant drives out more than it takes up by -0.035 kg/s in the first five minutes, -0.006 in the last hour
+solvent_down: the plant drives out more than it takes up by +0.006 kg/s in the first five minutes, +0.000 in the last hour
