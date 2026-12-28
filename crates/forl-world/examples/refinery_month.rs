@@ -2,6 +2,7 @@
 //!
 //! `refinery_month [MONTHS] [DAYS] [FIRST]` plays MONTHS (3) made-up months of DAYS (30), from month FIRST (1) on, with four simple managers, one
 //! that plans ahead and one that cheats, and prints what each earned and, with a proof, what nobody could have passed (`most_usd`, `refinery_month/ahead.rs`).
+//! With `times` after the three numbers it also says on the error stream how long that took.
 //! `refinery_month play [MONTH] [DAYS] [alone|ceiling]` plays month MONTH (1) with whoever reads and writes at the other end: `refinery_month/outside.rs` has the
 //! words. At the end it prints what those managers earned in the same month, unless `alone` stands behind DAYS, or `ceiling` for the proof without them.
 //! `refinery_month managers MONTH DAYS NAME...` plays the month with these managers and prints what each earned, without a ceiling, so that several programs
@@ -29,6 +30,9 @@
 //! (1983) to LAST (2022), at the planner's settings and at A B C, and what changing the setting with the prices was worth: `refinery_month/history.rs`.
 //! `refinery_month wide [MONTHS] [DAYS] [FIRST]` lets the planner play each month twice, with its menu of eight settings and with every setting that was worked
 //! out, such as those of a file behind `--hours`, and says what the longer list was worth: `refinery_month/wide.rs`.
+//! `refinery_month crude [MONTH] [DAY] [HOURS]` says what a parcel of a heavier crude may cost that lands on day DAY (3, from 0) of month MONTH (1) and
+//! would last the refinery HOURS (60) if it ran on nothing else: `refinery_month/crude.rs`. `refinery_month crude trial [PARCELS] [SEED] [FIRST] [LAST]`
+//! draws PARCELS (3) cargos that are not what their papers say, and tells how many of those from FIRST to LAST (all) the range holds: `refinery_month/cargo.rs`.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
@@ -47,10 +51,14 @@ pub mod site;
 pub mod ahead;
 #[path = "refinery_month/air.rs"]
 pub mod air;
+#[path = "refinery_month/cargo.rs"]
+pub mod cargo;
 #[path = "refinery_month/certify.rs"]
 pub mod certify;
 #[path = "refinery_month/closes.rs"]
 pub mod closes;
+#[path = "refinery_month/crude.rs"]
+pub mod crude;
 #[path = "refinery_month/entrant.rs"]
 pub mod entrant;
 #[path = "refinery_month/history.rs"]
@@ -438,6 +446,22 @@ pub fn run(
                 say(&line)?;
             }
         }
+        Some("crude") => {
+            if sealed {
+                return Err("a parcel is priced on the refinery that everybody knows".into());
+            }
+            let lines = if args.get(1).is_some_and(|word| word == "trial") {
+                let parcels = number(2, 3)?;
+                let judged = [number(4, 1)?, number(5, parcels)?].map(|number| number as usize);
+                cargo::trial(&works, parcels as usize, number(3, 1)?, judged)?
+            } else {
+                let lands = [number(2, 3)?, number(3, 60)?].map(|number| number as usize);
+                cargo::month(&works, number(1, 1)?, lands)?
+            };
+            for line in lines {
+                say(&line)?;
+            }
+        }
         Some("hunt") => {
             if sealed {
                 return Err("the search plays the refinery that everybody knows".into());
@@ -597,13 +621,16 @@ pub fn run(
         }
         _ => {
             let (months, days, first) = (number(0, 3)?, length(1)?, number(2, 1)?);
+            let times = args.get(3).is_some_and(|word| word == "times");
             let start = Instant::now();
             works.prepare(&MENU);
-            eprintln!(
-                "{} settings of the refinery settled in {:.1} s",
-                MENU.len(),
-                start.elapsed().as_secs_f64()
-            );
+            if times {
+                eprintln!(
+                    "{} settings of the refinery settled in {:.1} s",
+                    MENU.len(),
+                    start.elapsed().as_secs_f64()
+                );
+            }
             if sealed {
                 works.prepare(&[Setting::USUAL.heated(OPENS_AT)]);
                 sealed_months(&works, first..first + months, days as usize)?;
@@ -626,13 +653,15 @@ pub fn run(
                     say(&line)?;
                 }
             }
-            let each = |all: Duration| 1000.0 * all.as_secs_f64() / months.max(1) as f64;
-            eprintln!(
-                "a ceiling took {:.0} ms, and a month that is played by",
-                each(proving)
-            );
-            for (manager, took) in Manager::ALL.into_iter().zip(took) {
-                eprintln!("  {}: {:.0} ms", manager.name(), each(took));
+            if times {
+                let each = |all: Duration| 1000.0 * all.as_secs_f64() / months.max(1) as f64;
+                eprintln!(
+                    "a ceiling took {:.0} ms, and a month that is played by",
+                    each(proving)
+                );
+                for (manager, took) in Manager::ALL.into_iter().zip(took) {
+                    eprintln!("  {}: {:.0} ms", manager.name(), each(took));
+                }
             }
         }
     }

@@ -10,14 +10,18 @@ use forl_flowsheet::network::{
     ComponentIx, FlowEnthalpyPort, MolecularModel, ProcessStream, RecipientWeight, SimTimeNs,
     StreamInventory, TotalEnthalpy, UnitKernel, WorkUnits,
 };
+use forl_flowsheet::slate::bid::{Choice, Terms, price_bounds, rank};
 use forl_gym_contract::{WorkBudget, WorldRunner};
 use forl_ledger::{Account, Balance};
+use forl_plan::{Arithmetic, Q};
 use forl_rulebook::rfs::Use;
 use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, finest, suited};
 use month::air;
+use month::cargo::{self, MISSES};
 use month::certify;
 use month::closes::{self, apart, cents, expected};
+use month::crude::{PARTS, Parcel, Planned, Unpriced, Way, Weeks, card};
 use month::entrant::{self, Beside, Set, enter, student};
 use month::history;
 use month::hours::{
@@ -1605,6 +1609,320 @@ fn a_stranger_proves_the_ceiling_from_the_worths_alone() {
         assert!(line.contains(&part), "{part}");
     }
     assert!(line.ends_with("]]}") && !line.contains('\n'));
+}
+
+/// A refinery small enough for paper: a ton of oil in an hour, and three products. A fifth of heavy crude turns 100 kg of gasoline into heavy oil.
+fn on_paper(days: usize) -> Weeks {
+    let way = |name: &str, heavy, gasoline, oil| {
+        let mut makes_kg = [0; STOCKS.len()];
+        makes_kg[2] = gasoline;
+        makes_kg[4] = 300;
+        makes_kg[6] = oil;
+        let name = name.into();
+        Way {
+            name,
+            heavy,
+            makes_kg,
+        }
+    };
+    let mut opening_kg = [0; STOCKS.len()];
+    opening_kg[CRUDE] = 24_000 * days as i128;
+    let prices = STOCKS
+        .each_ref()
+        .map(|stock| i128::from(stock.dollars) * 100);
+    Weeks {
+        ways: vec![way("light", 0, 500, 150), way("fifth", 200, 400, 250)],
+        hour_kg: 1000,
+        jetty_kg: [100_000; STOCKS.len()],
+        room_kg: [1_000_000; STOCKS.len()],
+        opening_kg,
+        prices: vec![prices; days],
+        ends: prices,
+        ships: vec![],
+        stands: vec![],
+        committed: vec![],
+    }
+}
+
+/// 48 hours take it in.
+const PARCEL: Parcel = Parcel { day: 0, kg: 9600 };
+/// Sixty barrels.
+const BARRELS: i128 = 60_000_000;
+
+fn dollars_a_barrel(weeks: &Weeks) -> f64 {
+    let card = card(weeks, PARCEL, BARRELS).unwrap();
+    let [low, high] = card.bid.p_star_bounds().map(|rate| {
+        let (above, below) = rate.as_ratio();
+        above as f64 / below as f64 / 1e6
+    });
+    assert!(high - low < 1e-4, "{low} to {high}");
+    let terms = card.terms().unwrap();
+    let sum = terms.iter().try_fold(Q::ZERO, |sum, term| sum.add(*term));
+    let [with, without] = [&card.with, &card.without].map(|plan| plan.certificate.lower());
+    assert_eq!(sum.unwrap(), with.sub(without).unwrap());
+    low
+}
+
+/// What the plan is told of a month of the game: whole kilograms, cents for a ton, and hours of the usual refinery for tanks and jetty.
+#[test]
+fn the_weeks_of_a_month_are_the_months_own() {
+    let (works, outside) = (&*WORKS, Outside::new(4, 12));
+    let weeks = Weeks::of(works, &outside, vec![Way::of(works, &works.usual(), 0)]);
+    let near = |kg: i128, tons: f64| (kg as f64 / 1000.0 - tons).abs() < 0.001 * tons;
+    assert!(near(weeks.hour_kg, 637.5));
+    let of = |hours: i128| hours * weeks.hour_kg;
+    assert_eq!(
+        (weeks.opening_kg[CRUDE], weeks.room_kg[CRUDE]),
+        (of(120), of(264))
+    );
+    // 109.6 tons of diesel in an hour: two days at first, five days of room, and 60 hours of it on the jetty in a day.
+    let diesel = [weeks.opening_kg[4], weeks.room_kg[4], weeks.jetty_kg[4]];
+    for (kg, hours) in diesel.into_iter().zip([48.0, 120.0, 60.0]) {
+        assert!(near(kg, 109.568 * hours), "{kg}");
+    }
+    assert_eq!(weeks.ships.len(), outside.late.len());
+    assert!(
+        weeks
+            .ships
+            .iter()
+            .all(|(day, kg)| *day >= 3 && *kg == of(120))
+    );
+    assert_eq!(weeks.prices.len(), 12);
+    let cents = |prices: &[i64; STOCKS.len()]| prices.map(i128::from);
+    assert!(
+        weeks
+            .prices
+            .iter()
+            .zip(&outside.prices)
+            .all(|(told, own)| *told == cents(own))
+    );
+    assert_eq!(weeks.ends, cents(&outside.prices[11]));
+    // A ton of gasoline that owes 105.27 dollars brings so much less on each day and at the end, and nothing else changes.
+    let less = weeks.less(2, 10_527);
+    let pairs = less
+        .prices
+        .iter()
+        .chain([&less.ends])
+        .zip(weeks.prices.iter().chain([&weeks.ends]));
+    for (owes, full) in pairs {
+        let gap: [i128; STOCKS.len()] = std::array::from_fn(|stock| full[stock] - owes[stock]);
+        assert_eq!(gap, [0, 0, 10_527, 0, 0, 0, 0, 0]);
+    }
+    assert_eq!((less.ships, less.room_kg), (weeks.ships, weeks.room_kg));
+}
+
+/// 48 hours with a fifth of it save 9,600 kg of the usual crude at 48 cents, lose 4,800 kg of gasoline at 70 and make as much more heavy oil at 43:
+/// 4,608 - 3,360 + 2,064 = 3,312 dollars, 55.20 for each of sixty barrels.
+#[test]
+fn a_parcel_on_paper_is_worth_what_it_saves_and_changes() {
+    let weeks = on_paper(4);
+    let card = card(&weeks, PARCEL, BARRELS).unwrap();
+    let terms = card.terms().unwrap();
+    let dollars = terms.map(|term| term.mul(Q::new(1, 100_000).unwrap()).unwrap());
+    let by_hand = [4608, 0, -3360, 0, 0, 0, 2064, 0].map(Q::integer);
+    assert_eq!(dollars, by_hand);
+    assert_eq!(
+        card.bid.p_star_bounds().map(|rate| rate.floor()),
+        [55_200_000; 2]
+    );
+    assert_eq!(card.with.left_kg, Q::ZERO);
+    assert_eq!(dollars_a_barrel(&weeks), 55.2);
+}
+
+/// Each of these is a plan that somebody forgot to tell the truth.
+#[test]
+fn what_is_left_out_of_a_plan_changes_what_a_parcel_is_worth() {
+    let honest = on_paper(4);
+    // A ton of gasoline that owes certificates brings 105.27 dollars less, and heavy crude makes less gasoline.
+    let owes = honest.less(2, 10_527);
+    assert!((dollars_a_barrel(&owes) - 63.6216).abs() < 1e-4);
+    // Two parcels that are bought take every hour in, so a third one stays in its tank.
+    let mut bought = honest.clone();
+    bought.committed = vec![PARCEL];
+    assert_eq!(dollars_a_barrel(&bought), 55.2);
+    bought.committed = vec![PARCEL; 2];
+    assert_eq!(dollars_a_barrel(&bought), 0.0);
+    let third = card(&bought, PARCEL, BARRELS).unwrap();
+    assert_eq!(third.with.left_kg, Q::integer(PARCEL.kg));
+    // A refinery that runs for one of the four days takes half of it in.
+    let mut stands = honest.clone();
+    stands.stands = vec![(0, 24), (1, 24), (3, 24)];
+    assert_eq!(dollars_a_barrel(&stands), 27.6);
+}
+
+/// The refinery stands on the third day. A parcel that was there on the first is run before that, and one that comes on the second waits for the fourth, where
+/// half of it finds hours. One that comes on the last day finds none.
+#[test]
+fn nobody_runs_a_parcel_that_is_still_at_sea() {
+    let mut weeks = on_paper(4);
+    weeks.stands = vec![(2, 24)];
+    let on = |day| card(&weeks, Parcel { day, ..PARCEL }, BARRELS);
+    let left = |day| on(day).unwrap().with.left_kg;
+    assert_eq!([0, 1, 2].map(left), [0, 4800, 4800].map(Q::integer));
+    assert_eq!(on(3).unwrap_err(), Unpriced::Weeks);
+}
+
+/// Where the jetty takes no more heavy oil than the usual crude makes and its tank has no room, every hour with the parcel costs two thirds of an hour in
+/// which the refinery stands. That is worth more than the parcel.
+#[test]
+fn a_tank_without_room_can_take_all_that_a_parcel_is_worth() {
+    let mut weeks = on_paper(4);
+    weeks.jetty_kg[6] = 24 * 150;
+    weeks.room_kg[6] = 0;
+    let card = card(&weeks, PARCEL, BARRELS).unwrap();
+    assert_eq!(card.bid.p_star_bounds().map(|rate| rate.floor()), [0; 2]);
+    assert_eq!(card.with.left_kg, Q::integer(PARCEL.kg));
+    assert_eq!((card.with.loaded[6], card.with.ran), (2, 2));
+}
+
+/// A dollar below its worth it pays, and a dollar above it does not: two plans that count the invoice say so.
+#[test]
+fn a_parcel_pays_one_step_below_its_worth_and_not_one_step_above() {
+    let weeks = on_paper(4);
+    let card = card(&weeks, PARCEL, BARRELS).unwrap();
+    let step = 10_000;
+    let at = |micro: i128| {
+        let terms = Terms {
+            quote_micro_usd_per_bbl: micro,
+            ..card.bid.terms()
+        };
+        let micro = |plan: &Planned| plan.certificate.lower().mul(Q::integer(10)).unwrap();
+        let [without, with] = [&card.without, &card.with].map(|plan| micro(plan).floor());
+        rank(&[price_bounds([without; 2], [with; 2], terms).unwrap()]).unwrap()
+    };
+    assert_eq!(at(55_200_000 - step).strict, Some(Choice::Cargo(0)));
+    assert_eq!(at(55_200_000).strict, None);
+    assert_eq!(at(55_200_000 + step).strict, Some(Choice::NoPurchase));
+    // The price that would settle it lies a quarter of a dollar lower, and one step.
+    assert_eq!(at(0).price_to_micro_usd_per_bbl, [54_940_000]);
+}
+
+#[test]
+fn a_parcel_that_does_not_fit_the_weeks_has_no_price() {
+    let weeks = on_paper(4);
+    let late = Parcel { day: 4, ..PARCEL };
+    assert_eq!(card(&weeks, late, BARRELS).unwrap_err(), Unpriced::Weeks);
+    let odd = Weeks {
+        prices: weeks.prices[..3].to_vec(),
+        ..weeks.clone()
+    };
+    assert_eq!(card(&odd, PARCEL, BARRELS).unwrap_err(), Unpriced::Weeks);
+    // A ship that finds no room for its crude leaves no plan at all.
+    let mut crowded = weeks;
+    crowded.room_kg[CRUDE] = 100_000;
+    crowded.ships = vec![(0, 200_000)];
+    let refused = card(&crowded, PARCEL, BARRELS).unwrap_err();
+    assert!(matches!(refused, Unpriced::Unplanned(_)), "{refused}");
+}
+
+/// Made-up weeks whose exact fractions outgrow 128 bits where a yield is told to a millionth. With coarser yields the parcel brings what the same simplex finds
+/// in Python, whose integers have no end.
+#[test]
+fn a_plan_whose_fractions_grow_too_large_is_made_with_coarser_yields() {
+    const HOUR: i128 = 637_499;
+    let mut x: u64 = 404;
+    let mut die = |sides: u64| {
+        x = x * 48_271 % 2_147_483_647;
+        i128::from(x % sides)
+    };
+    let ways = (0..4).map(|number: usize| {
+        let mut makes_kg = [0; STOCKS.len()];
+        for kg in &mut makes_kg[1..] {
+            *kg = HOUR * (40 + die(95)) / 1000;
+        }
+        Way {
+            name: format!("way-{number}"),
+            heavy: [0, 150, 300][number % 3],
+            makes_kg,
+        }
+    });
+    let ways = ways.collect();
+    let usual = [
+        48_000, 45_000, 70_000, 74_000, 71_000, 52_000, 43_000, 9_000,
+    ];
+    let mut prices: Vec<_> = (0..=10)
+        .map(|_| usual.map(|cents: i128| cents + die(6000)))
+        .collect();
+    let tanks = |crude: i128, others: i128| {
+        std::array::from_fn(|stock| HOUR * if stock == CRUDE { crude } else { others })
+    };
+    let weeks = Weeks {
+        ways,
+        hour_kg: HOUR,
+        jetty_kg: tanks(0, 5),
+        room_kg: tanks(264, 9),
+        opening_kg: tanks(120, 0),
+        ends: prices.pop().unwrap(),
+        prices,
+        ships: vec![(4, 120 * HOUR), (9, 120 * HOUR)],
+        stands: vec![],
+        committed: vec![],
+    };
+    let parcel = Parcel {
+        day: 0,
+        kg: 40 * HOUR,
+    };
+    let finest = weeks.plan(&[parcel], PARTS[0]).unwrap_err();
+    assert_eq!(finest, Unpriced::Arithmetic(Arithmetic::Overflow));
+    let card = card(&weeks, parcel, BARRELS).unwrap();
+    assert_eq!([card.without.parts, card.with.parts], [PARTS[1]; 2]);
+    let [with, without] = [&card.with, &card.without].map(|plan| plan.certificate.lower());
+    let cents = with.sub(without).unwrap().div(Q::integer(1000)).unwrap();
+    assert_eq!(cents.floor(), 836_327_107);
+}
+
+/// Merey's papers with a third more of what boils above 550 °C and with half its sulfur: every cut keeps its place, and the whole stays the whole.
+#[test]
+fn a_cargo_that_misses_its_papers_is_still_a_crude() {
+    let paper = month::site::crudes::merey();
+    let same = cargo::cargo(paper, [0.0; MISSES]).unwrap();
+    for (one, other) in same.cuts().iter().zip(paper.cuts()) {
+        assert!((one.weight - other.weight).abs() < 1e-9 && one.holds == other.holds);
+    }
+    let mut misses = [0.0; MISSES];
+    misses[5] = f64::ln(4.0 / 3.0);
+    misses[6] = f64::ln(0.5);
+    let other = cargo::cargo(paper, misses).unwrap();
+    let last = paper.cuts().len() - 1;
+    let more = other.cuts()[last].weight / paper.cuts()[last].weight;
+    let less = other.cuts()[5].weight / paper.cuts()[5].weight;
+    assert!((more / less - 4.0 / 3.0).abs() < 1e-9 && less < 1.0);
+    assert!((other.cuts()[last].holds[1] / paper.cuts()[last].holds[1] - 0.5).abs() < 1e-9);
+    let mut under = 0.0;
+    for cut in other.cuts() {
+        under += cut.weight / 100.0;
+        assert!(
+            (other.boiled(cut.to_c) - under).abs() < 1e-6,
+            "{}",
+            cut.to_c
+        );
+    }
+}
+
+/// The refinery with its own crude alone would make the worth of any parcel nothing.
+#[test]
+fn a_cargo_that_nobody_can_run_has_no_worth_and_not_one_of_nothing() {
+    let [usual, fifth] = &on_paper(4).ways[..] else {
+        panic!("two ways");
+    };
+    let refused = vec![("300-1000/1000/1000".into(), "oil over catalyst".into())];
+    let mut mixed = cargo::Mixed {
+        ways: vec![usual.clone()],
+        refused,
+    };
+    let why = "300-1000/1000/1000: oil over catalyst";
+    assert_eq!(mixed.runs(), Err(why.into()));
+    mixed.ways.push(fifth.clone());
+    assert_eq!(mixed.runs(), Ok(()));
+}
+
+/// Worth 60 on its papers. The first miss moves that by 3 to either side, the second by 4 up and by nothing down: the middle rises by 2, and half the way
+/// from one end to the other is 1.871 times the root of 3² and 2².
+#[test]
+fn the_range_adds_the_misses_up_by_their_squares() {
+    let [low, high] = cargo::range(&[60.0, 63.0, 57.0, 64.0, 60.0]);
+    let half = 1.871 * f64::sqrt(13.0);
+    assert!((low - (62.0 - half)).abs() < 1e-9 && (high - (62.0 + half)).abs() < 1e-9);
 }
 
 /// Each of these months breaks one rule, and the search has to say which.

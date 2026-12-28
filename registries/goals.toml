@@ -77,10 +77,11 @@ so_far = "an AI agent plays a month at the refinery from crude through three too
 [[goal]]
 id = "GOAL-08"
 statement = "Every number says how well it is known, and forecasts are frozen before the outcome"
-beads = ["BD-050", "RC-05", "RC-07", "BD-132"]
+beads = ["BD-014", "BD-015", "BD-050", "RC-05", "RC-07", "BD-132"]
 gates = ["G-M0-FORECAST"]
 phase = "M0"
-state = "gated"
+state = "slice_landed"
+so_far = "14 public forecasts stand under two independent time stamps each, and none is scored yet; each unit of the refinery says on which of five levels it stands, from invented to moving like a real one"
 
 [[goal]]
 id = "GOAL-09"
@@ -101,10 +102,11 @@ state = "gated"
 [[goal]]
 id = "GOAL-11"
 statement = "Value is measured, never asserted"
-beads = ["BD-164", "BD-168", "BD-169", "BD-187"]
+beads = ["RC-35", "RC-37", "BD-164", "BD-168", "BD-169", "BD-187"]
 gates = ["G-GYM-02", "G-GYM-03", "G-Q001"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "what planning is worth in the refinery's month, over a hundred paired months and with its error: reading the lab brings 4.38 million made-up dollars a month, as a forecast had said that was stamped before, and a model of the catalyst adds nothing to the best plain rule that reads the same lab"
 
 [[goal]]
 id = "GOAL-12"
@@ -128,10 +130,11 @@ so_far = "the digests of three generated plants agree on two architectures, and 
 [[goal]]
 id = "NS-01"
 statement = "A crude trader values an opportunity crude term by term, with its uncertainty"
-beads = ["BD-191", "BD-192"]
+beads = ["RC-47", "BD-191", "BD-192"]
 gates = ["G-CVC-02", "G-M1-REVEALED-SLATE"]
 phase = "M1"
-state = "gated"
+state = "slice_landed"
+so_far = "a parcel of a heavy crude is priced on the whole refinery, in terms that add up, between proven bounds and with a range for papers that are wrong; prices, freight and the market are made up or missing"
 
 [[goal]]
 id = "NS-02"

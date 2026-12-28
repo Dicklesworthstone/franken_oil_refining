@@ -3495,6 +3495,19 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - What a seat is shown in the morning is shared now by all who hold it, and its bytes and digest are made once. The world had copied it for every order and digested it again each time. A month
   with 210 sales takes a fifth fewer instructions, and about a sixth less time in WebAssembly on a laptop of 2017. Every line is the same as before.
 
+## 85) What a parcel of another crude may cost (RC-47)
+
+- **FORL prices an opportunity crude on the whole refinery.** `refinery_month crude` lets Merey, a heavy sour crude, run through every unit in mixtures with the refinery's own crude, plans the month twice in exact fractions,
+  with the parcel and without it, and says what a barrel of it may cost at most. The two proven bounds lie less than a millionth of a dollar apart.
+- The answer comes in terms that add up to the cent, one for each tank. The fuel certificates of RC-46 are taken off the price of gasoline first.
+- **It says how sure it is, and its first range failed.** 200 cargos were drawn that miss their papers, by a rule that two authorities had stamped before the first of them was run. 170 to 190 of them should have been worth something
+  inside the range, and 168 were. The range was too narrow. It is now 1.14 times as wide, by a factor taken from those cargos, and a second trial with a new stamped rule and 200 new cargos held 187 of them. Both are in the evidence.
+- `scripts/verify/check_card.py`, which shares no code with FORL, proves both bounds from the printed plans and finds each term in them.
+- An independent reader found ten faults in the first draft, before anything was tried: a cargo that nobody can run counted as one worth nothing, a parcel could be run on the day before it landed, and the check passed cards
+  without a price. All are mended and have their tests.
+- `refinery_month` says how long it took only when `times` stands behind its three numbers, so that README's commands print the same every time.
+- It knows no freight, no market for Merey and no plant that has tried it, and the rule by which the two crudes mix lost its blind test (RC-33.84).
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

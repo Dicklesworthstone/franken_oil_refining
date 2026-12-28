@@ -2205,6 +2205,40 @@ FORL's planner picks each morning from a menu of eight settings, and a person dr
   hold something better still. The prices are made up. A ceiling holds for the settings that it counts with, so each list has its own.
 - **The rival in a declared set keeps the menu of eight.** Otherwise sets that were played before and after could not be compared.
 
+### What a parcel of another crude may cost (RC-47)
+
+`refinery_month crude [MONTH] [DAY] [HOURS]` says what a barrel of Merey, a heavy sour crude, may cost at most when it lands on DAY and would last the refinery HOURS. It solves the month twice in exact
+fractions, once with the parcel at an invoice of nothing and once without it, and hands the four proven bounds to `forl_flowsheet::slate::bid::price_bounds`. `examples/refinery_month/crude.rs` holds the plan and
+the card, `cargo.rs` the parcel that is not what its papers say.
+
+- **The mixture runs through the whole refinery.** Merey is never burned alone. The planner may run the refinery's own crude, or 15 or 30 in 100 of Merey with it, at each of the menu's settings, and each of these is an
+  hour that the refinery really settled. A setting that FORL refuses for a mixture is not planned with, and the first line names it with its reason. Such a refusal means that FORL has no measurement there. It does not
+  mean that a refinery could not do it. A parcel that no mixture can use has no price, and that is no price of nothing.
+- **Yields are rounded down**, to a millionth of the crude. In about one month of five the exact fractions then outgrow the 128 bits that FORL has for them. Both plans are made again with yields rounded to a
+  hundred-thousandth, and if need be to a ten-thousandth, and never with two different ones. In 43 months that were planned with Python's integers, which have no end, the coarsest took 0.1 to 2.9 cents off the price of a barrel,
+  and for the month's own planner it always sufficed. It does not always suffice for the fourteen other refineries that make the range: 2 of the first 200 cargos of the trials and 5 of the second 200 had none for that reason. `parts` on each line says which it was.
+- **What was bought before stays bought.** The month without the parcel holds every ship that the month had. The parcel comes on top of them.
+- **The plan goes in steps of two days.** A parcel that lands on the second day of a step counts from the next one, so nobody runs a parcel that is still at sea. The month's own ships count from the step in which they land, with the parcel
+  and without it.
+- **The terms add up to the value to the cent**, one for each tank: what is sold of it more or less at the prices of the days on which the two plans sell, and what is left of it at the month's end at the last morning's price (RC-48). The
+  crude that the parcel saves is left at the end too, so it counts at that morning's price of crude; the first line says what that makes for a barrel. Where two plans are equally good, another
+  solver may split the same value into other terms.
+- **Two cards, and the first decides.** It takes the fuel certificates of 2026 (RC-46) off the price of gasoline, because a sale at home does not bring what is printed. The second is at the printed prices and is named so.
+- **The range is about the parcel and nothing else.** 90 in 100 parcels should be worth something inside it if their cuts miss the papers with a spread of 0.094 in the logarithm.
+  Six cuts and the sulfur miss, each for itself. For each of the seven the parcel is priced with one spread more and one less. The middle of the range moves with the mean of the two, and it reaches 1.871 times the root of the sum of squares of the seven half differences to each side. That number comes from two laboratories'
+  analyses of three crudes with the same names. It is printed only for parcels like those of the trial, which land on day 0 to 11 and last 40 to 60 hours. A later or larger one needs every hour that takes much of it, and
+  for some cargos FORL refuses these hours.
+- **The first range failed its test.** With the factor of a normal distribution, 1.645, 168 of 200 cargos lay inside, where a rule that was stamped before asked for 170 to 190. The range was too narrow. The 1.871 is the 181st smallest distance of those 200
+  cargos, and a second stamped trial with 200 new cargos held 187 of them. Nearly all that moves the price is one cut: a cargo with a tenth more of what boils above 550 °C is worth about 0.78 dollars a barrel less.
+- **Nobody plans like this in the game.** The card knows every price of the month beforehand, so it says what the parcel is worth to somebody who will be right about them. Nothing of it is in the managers of the month.
+- **What makes the value too high:** the parcel has a tank of its own that costs nothing, more gas and power bought or sold count for nothing, the sourer heavy oil and coke bring the price of the usual ones, and freight, corrosion,
+  fouling, the sulfur that nobody buys and the cleaning that the gasoline still needs before it may be sold are left out.
+- **What makes it too low:** what is left of the parcel at the month's end is worth nothing. For a parcel that is far too large that is most of it.
+- **What can go either way:** whether the prices of gasoline already hold its certificates (the first card says that they do not), a hydrotreater that runs hotter or colder than usual, whether the two crudes mix without dropping asphaltenes, a market for Merey, and the rule by which the two crudes mix. That rule lost its
+  blind test on twelve laboratory blends by 1.8 in 100 of the weight (RC-33.84), which can be a few dollars a barrel here. The refinery is at level 1, and the prices are made up.
+- `refinery_month crude trial [PARCELS] [SEED] [FIRST] [LAST]` draws cargos that miss their papers and counts how many are worth something inside the range. `scripts/verify/check_card.py` reads what `crude` prints and proves both
+  bounds without FORL.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

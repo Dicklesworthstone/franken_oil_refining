@@ -288,6 +288,25 @@ impl Works {
         }
     }
 
+    /// The same refinery on another crude: its reformer's inlets are set so that its liquid holds as many aromatics as before (`site::suited`), and
+    /// everything else stays as large as here. Nobody has measured such a refinery.
+    pub fn with_crude(&self, crude: Arc<crudes::Assay>) -> Result<Self, String> {
+        let known =
+            "only the refinery itself can try another crude, and a file of kept hours is none";
+        let built = self.built.as_ref().ok_or(known)?;
+        let usual = site::run_in(&self.basis, Setting::USUAL.hour(), built);
+        let aromatics = site::aromatics(&usual.map_err(|error| told(&error))?);
+        let basis = site::basis_of(crude);
+        let built = site::suited(&basis, built, aromatics).map_err(|error| told(&error))?;
+        Ok(Self {
+            basis,
+            built: Some(built),
+            opens: Setting::USUAL,
+            usual: OnceLock::new(),
+            book: Mutex::default(),
+        })
+    }
+
     /// Whether it can work out an hour that nobody has asked for yet.
     pub fn settles(&self) -> bool {
         self.built.is_some()

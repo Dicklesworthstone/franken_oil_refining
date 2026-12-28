@@ -61,7 +61,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:4ac46d222a39e16975c8802acabe5ddf88b3b9c1e2d38e009630f4ecbe97982b -->
+<!-- status:begin blake3:60ec59321db13b064c7f962c5bc36d7a675d7c131474f0308e831a7d0c714fc5 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -93,13 +93,13 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
 | GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | slice landed: an AI agent plays a month at the refinery from crude through three tools, and a morning with a wrong order does not begin and says why; one script for one game, no registry of commands and no other surface | 0 of 7 | 0 of 5 |
-| GOAL-08 | Every number says how well it is known, and forecasts are frozen before the outcome | M0 | gated | 0 of 4 | 0 of 1 |
+| GOAL-08 | Every number says how well it is known, and forecasts are frozen before the outcome | M0 | slice landed: 14 public forecasts stand under two independent time stamps each, and none is scored yet; each unit of the refinery says on which of five levels it stands, from invented to moving like a real one | 2 of 6 | 0 of 1 |
 | GOAL-09 | The free public record of the United States and Canada, archived, matched up and used | WK0 | gated | 0 of 4 | 0 of 4 |
 | GOAL-10 | A catalogue of refining materials in FrankenSim's own format, without a fork | M0 | gated | 0 of 4 | 0 of 3 |
-| GOAL-11 | Value is measured, never asserted | M1 | gated | 0 of 4 | 0 of 3 |
+| GOAL-11 | Value is measured, never asserted | M1 | slice landed: what planning is worth in the refinery's month, over a hundred paired months and with its error: reading the lab brings 4.38 million made-up dollars a month, as a forecast had said that was stamped before, and a model of the catalyst adds nothing to the best plain rule that reads the same lab | 2 of 6 | 0 of 3 |
 | GOAL-12 | Every level of physical detail designed, and each let in unit by unit on evidence | M1 | gated | 0 of 8 | 0 of 8 |
 | GOAL-13 | The same run gives the same bytes anywhere, and outsiders can check it | M0 | slice landed: the digests of three generated plants agree on two architectures, and a season's with 1 and 8 workers; no outsider can check them yet | 0 of 7 | 0 of 6 |
-| NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | gated | 0 of 2 | 0 of 2 |
+| NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | slice landed: a parcel of a heavy crude is priced on the whole refinery, in terms that add up, between proven bounds and with a range for papers that are wrong; prices, freight and the market are made up or missing | 0 of 3 | 0 of 2 |
 | NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | slice landed: a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile | 1 of 4 | 0 of 2 |
 | NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: the diesel of a month is sampled and released tank by tank, a stale or used-up release is refused, and the sulfur given away is shown with what it was worth; no person releases, and nobody blends | 0 of 4 | 0 of 2 |
 | NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program, and since RC-49 an AI agent, can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 0 of 5 | 0 of 3 |
@@ -147,7 +147,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 21 with a slice landed, 30 with a gate but no slice, 9 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 24 with a slice landed, 27 with a gate but no slice, 9 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->
@@ -249,6 +249,36 @@ The Rust substrate is under construction. The plan's phase exits and qualificati
 
 The plan also cites a Brenner-style hypothesis session under `planning/brenner/`. That workspace keeps its own nested
 git repository and is not included here.
+
+## Run a refinery from crude for a month
+
+[`refinery_month`](crates/forl-world/examples/refinery_month.rs) is the largest world in this repository. A whole refinery, settled hour by hour with its two towers, coker, cracker, gas plant,
+reformer, hydrotreater, hydrogen plant and its own fuel gas, runs for 30 days between crude ships, tanks, a jetty and prices that move every morning. A manager reads the tanks and says how it shall run.
+
+```sh
+cargo run --release --locked -p forl-world --example refinery_month -- 1 30 1
+cargo run --release --locked -p forl-world --example refinery_month -- closes 1 30 1
+cargo run --release --locked -p forl-world --example refinery_month -- books 1 30 1
+cargo run --release --locked -p forl-world --example refinery_month -- air 1 30 1
+cargo run --release --locked -p forl-world --example refinery_month -- rins 1 30 1
+cargo run --release --locked -p forl-world --example refinery_month -- crude 1 0 20
+```
+
+1. **Who runs it best, and how good could it be?** Six managers play the same month. The one that plans ahead earns 15.18 million dollars, and a proof says that with the settings at hand nobody could have earned more than 17.98 million.
+2. **Why did the month not go as planned?** `closes` takes the difference between plan and result apart: prices, yields, amounts and days.
+3. **Do the books close?** `books` journals every ship, run and sale once, in cents and femtograms, and closes each tank to what it holds.
+4. **What went up the chimneys?** 80,578 tons of carbon dioxide, by chimney.
+5. **What does the fuel law cost?** `rins` works out what the gasoline of the month owes under the renewable fuel percentages of 2026, with the regulation and its date, and the cheapest way to pay: 12.43 dollars a barrel.
+6. **What may a parcel of heavier crude cost?** `crude` lets Merey run through the whole refinery in mixtures with its own crude, plans the month with the parcel and without it, and answers 69.14 dollars a barrel. It says
+   nothing for several minutes, because it proves both plans. For a parcel of 40 to 60 hours it adds a range for papers that are wrong, which takes longer still.
+
+Your own program can play too: `play 1` tells it every morning what the tanks hold and what the prices are, and waits for its orders, as text over standard input and output. `help` says how, and `enter` plays a whole set of
+months and says how sure the result is. `sealed play 1` hides how active a catalyst is, and only the laboratory's numbers give it away.
+
+Nobody has to believe any of this. `proof 1 30 1 > month.jsonl` writes a month down in whole numbers, and `python3 scripts/verify/check_month.py month.jsonl` plays it again and proves its ceiling without a line of FORL.
+
+Ships, tanks and prices are invented, no plant has checked the whole refinery (it is at level 1 of [`docs/twin.md`](docs/twin.md)), and every sum of money is made up. The
+[contract](crates/forl-world/CONTRACT.md#a-month-at-the-refinery-from-crude-rc-34) says what each command leaves out.
 
 ## About the examples below
 

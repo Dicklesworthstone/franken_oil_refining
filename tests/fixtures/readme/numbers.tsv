@@ -24,6 +24,24 @@
 12	text	The date.
 26	text	The date.
 
+## Run a refinery from crude for a month
+30	refinery_month 1 30 1	[1 30]
+1	text	The number of a command.
+15.18	refinery_month 1 30 1	["manager":"plans ahead","earned_usd":15184147]/1000000
+17.98	refinery_month 1 30 1	["manager":"plans ahead","earned_usd":15184147,"most_usd":17983908]/1000000
+2	text	The number of a command.
+3	text	The number of a command.
+4	text	The number of a command.
+80,578	refinery_month air 1 30 1	["hours":720,"co2_t":80578.496]
+5	text	The number of a command.
+2026	refinery_month rins 1 30 1	["year":2026]
+12.43	refinery_month rins 1 30 1	["usd_a_barrel":12.432714]
+6	text	The number of a command.
+69.14	refinery_month crude 1 0 20	["usd_a_barrel":[69.139366]
+40	refinery_month crude 1 0 20	[and last 40]
+60	refinery_month crude 1 0 20	[and last 40 to 60]
+1	text	The level in docs/twin.md.
+
 ## Choose hydrotreater severity under competing sulfur and nitrogen limits
 1.6	hydroprocessing 1600000 600	[1600000]/1e6
 600	hydroprocessing 1600000 600	[1600000 600]
