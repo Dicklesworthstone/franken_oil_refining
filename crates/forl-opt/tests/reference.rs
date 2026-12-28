@@ -50,24 +50,24 @@ fn textbook_crude_rates_and_opportunity_costs_are_exact() {
     assert_eq!(c, optimal(&p));
 }
 
-/// The second step takes z's price from 1/OLD to 1/NEW, and the difference of the two needs a denominator of 10^39, which no fraction here holds. z is worth more than
-/// the old price and less than the new one, so whoever keeps the old one takes z and loses.
+/// z comes first, so the solver knows its price before the second step. That step takes it from -1/OLD to -1/NEW, and the difference of the two needs a denominator of
+/// 10^39, which no fraction here holds. z costs more than the old price brings and less than the new one, so whoever keeps the old one leaves z out and stops too early.
 #[test]
 fn a_price_whose_move_does_not_fit_is_summed_up_again() {
     const NEW: i128 = 10_i128.pow(19);
     const OLD: i128 = 10_i128.pow(20) + 1;
     let p = model(
         vec![
+            col("z", q(-1, 4 * NEW), 0, Some(1)),
             col("x", n(1), 0, None),
             col("y", q(OLD, NEW), 0, None),
-            col("z", q(1, 4 * NEW), 0, None),
         ],
-        vec![(Sense::AtMost, vec![n(1), n(1), q(1, OLD)], 1)],
+        vec![(Sense::AtMost, vec![q(-1, OLD), n(1), n(1)], 1)],
     );
     let gain = q(OLD, NEW).sub(n(1)).unwrap();
-    assert!(gain.mul(q(1, OLD)).is_err());
+    assert!(gain.mul(q(-1, OLD)).is_err());
     let c = optimal(&p);
-    assert_eq!(c.primal(), &[n(0), n(1), n(0)]);
+    assert_eq!(c.primal(), &[n(1), n(0), q(OLD + 1, OLD)]);
     assert_eq!(c.dual(), &[q(OLD, NEW)]);
 }
 
