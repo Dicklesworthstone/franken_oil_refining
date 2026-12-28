@@ -410,7 +410,8 @@ statement = "An automatic search finds loopholes that the planted cheats miss"
 beads = ["BD-209"]
 no_gate = "BD-209's blinded comparison, which KILL-VV-EXPLOIT reads; G-VV-RGX-02 measures it and does not block on it (DR-07)"
 phase = "M1"
-state = "designed"
+state = "slice_landed"
+so_far = "a search found both holes that another agent had planted in the refinery's month; the bet's own comparison, beside the planted cheats, has not been run"
 
 [[goal]]
 id = "BET-17"
