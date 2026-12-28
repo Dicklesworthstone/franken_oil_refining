@@ -35,6 +35,8 @@
 //! draws PARCELS (3) cargos that are not what their papers say, and tells how many of those from FIRST to LAST (all) the range holds: `refinery_month/cargo.rs`.
 //! `refinery_month tanks [MONTHS] [DAYS] [FIRST] [HOURS]` lets the planner play each month again with each tank larger by what the usual refinery makes
 //! in so many HOURS (48), and with a faster jetty, and says what that was worth: `refinery_month/tanks.rs`.
+//! `refinery_month wakes [MONTHS] [DAYS] [FIRST]` lets the planner play each month again while it looks up from its plan only every other morning, once a week,
+//! or when something has happened, and says what that cost: `refinery_month/wakes.rs`.
 //! `refinery_month [--hours FILE] --tanks gasoline=168,jetty=90 ...` begins any of these at a refinery whose tanks hold, and whose jetty loads in a day, what the
 //! usual refinery makes in so many hours. The rules in words name the usual sizes, and the first line of a month names those that it has.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
@@ -91,6 +93,8 @@ pub mod rins;
 pub mod tanks;
 #[path = "refinery_month/truth.rs"]
 pub mod truth;
+#[path = "refinery_month/wakes.rs"]
+pub mod wakes;
 #[path = "refinery_month/wide.rs"]
 pub mod wide;
 
@@ -462,6 +466,20 @@ pub fn run(
                 tanks::month(&sites, &MENU, first + month as u64, days as usize)
             })?;
             for line in tanks::told(&works, &sites, &plays, first, days) {
+                say(&line)?;
+            }
+        }
+        Some("wakes") => {
+            if sealed {
+                return Err("this planner takes the book's catalyst for the real one".into());
+            }
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let habits = wakes::habits();
+            let plays = at_once(months as usize, |month| {
+                wakes::month(&works, &MENU, &habits, first + month as u64, days as usize)
+            })?;
+            for line in wakes::told(&habits, &plays, first, days) {
                 say(&line)?;
             }
         }

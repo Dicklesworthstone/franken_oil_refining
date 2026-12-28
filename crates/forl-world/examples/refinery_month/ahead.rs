@@ -279,11 +279,42 @@ pub const HOTTER: i8 = 9;
 pub const COLDER: i8 = 3;
 const MUCH_LESS_PPM: i128 = 1700;
 
+/// When a planner looks up. In between it does what its last plan said for the day. It also looks up after a refusal and where a plan ends.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Watch {
+    /// So many mornings after its last look at the latest,
+    pub every: usize,
+    /// sooner if a price is further from what the plan expected than so many thousandths of that,
+    pub price: Option<i128>,
+    /// and sooner if a ship has come before or after the day that the plan took it to come.
+    pub ships: bool,
+}
+
+impl Watch {
+    pub const DAILY: Self = Self {
+        every: 1,
+        price: None,
+        ships: false,
+    };
+}
+
+/// What a plan says of one of its days.
+struct Later {
+    /// The morning's prices as it expects them, cents for a ton.
+    prices: [i128; STOCKS.len()],
+    /// The ships that have come by then.
+    came: usize,
+    actions: Vec<Action>,
+}
+
 pub struct Planner<'a> {
     works: &'a Works,
     menu: &'a [Setting],
     days: usize,
     heat: Heat,
+    watch: Watch,
+    /// The morning of the last plan and what it said, from that morning on.
+    plan: (usize, Vec<Later>),
     /// Today's inlet over the usual one, K.
     inlet: i8,
     /// What it asked for last, and all that the refinery has refused. It does not ask twice.
@@ -298,6 +329,8 @@ pub struct Planner<'a> {
     knows: Option<Vec<Ahead>>,
     /// Mornings without a plan. It sold like the usual manager then.
     pub unplanned: usize,
+    /// Mornings on which it made a plan or tried to.
+    pub looked: usize,
 }
 
 impl<'a> Planner<'a> {
@@ -321,6 +354,8 @@ impl<'a> Planner<'a> {
             menu,
             days,
             heat: Heat::Book,
+            watch: Watch::DAILY,
+            plan: (0, Vec::new()),
             inlet: 0,
             asked: None,
             barred: Vec::new(),
@@ -329,7 +364,13 @@ impl<'a> Planner<'a> {
             before: None,
             knows: None,
             unplanned: 0,
+            looked: 0,
         }
+    }
+
+    /// The same planner, looking up only as often as this.
+    pub fn watching(self, watch: Watch) -> Self {
+        Self { watch, ..self }
     }
 
     /// The same planner, minding the hydrotreater like this.
@@ -482,9 +523,16 @@ impl<'a> Planner<'a> {
         if open.is_empty() || (good && open.iter().all(|setting| setting.heated(0) != flows)) {
             open.push(seen.set);
         }
-        let actions = self.planned(&open, seen).unwrap_or_else(|| {
-            self.unplanned += 1;
-            Manager::Usual.acts(self.works, seen)
+        let actions = self.sleeps(seen).unwrap_or_else(|| {
+            self.looked += 1;
+            self.plan = (seen.day, self.planned(&open, seen));
+            self.plan.1.first().map_or_else(
+                || {
+                    self.unplanned += 1;
+                    Manager::Usual.acts(self.works, seen)
+                },
+                |today| today.actions.clone(),
+            )
         });
         self.asked = actions.iter().find_map(|action| match action {
             Action::Run(setting) => Some(*setting),
@@ -493,19 +541,46 @@ impl<'a> Planner<'a> {
         actions
     }
 
-    fn planned(&self, open: &[Setting], seen: &Morning) -> Option<Vec<Action>> {
+    /// What the last plan said for this morning, if it reaches that far and nothing makes the planner look up.
+    fn sleeps(&self, seen: &Morning) -> Option<Vec<Action>> {
+        let (made, days) = &self.plan;
+        let since = seen.day - made;
+        let today = days.get(since)?;
+        let far = |most: i128| {
+            seen.prices
+                .iter()
+                .zip(&today.prices)
+                .any(|(is, was)| (is - was).abs() * 1000 > most * was)
+        };
+        let looks = !seen.refused.is_empty()
+            || self.watch.price.is_some_and(far)
+            || (self.watch.ships && self.came != today.came);
+        (!looks).then(|| today.actions.clone())
+    }
+
+    /// The plan from this morning on, for as many days as this planner may follow it. Without a plan it is empty.
+    fn planned(&self, open: &[Setting], seen: &Morning) -> Vec<Later> {
+        self.solved(open, seen).unwrap_or_default()
+    }
+
+    fn solved(&self, open: &[Setting], seen: &Morning) -> Option<Vec<Later>> {
         // It counts on the book's yields, which are those of the usual inlet.
         let flows: Vec<_> = open.iter().map(|setting| setting.heated(0)).collect();
         let plant = Plant::new(self.works, &flows);
         let ahead = self.expects(seen);
         let last = ahead.last()?.prices;
         // The refinery stands before a tank is quite full, because it runs whole hours.
+        // And the plan counts yields to the nearest thousandth of the crude. Whoever sleeps does not see what that adds up to in a tank, and leaves room for it.
+        let asleep = 24 * (self.watch.every.min(ahead.len()) as i128 - 1);
         let room = std::array::from_fn(|stock| {
-            let hour = match stock {
+            let free = match stock {
                 CRUDE => 0,
-                _ => plant.room(stock) / i128::from(self.works.size.room[stock]),
+                _ => {
+                    let hour = plant.room(stock) / i128::from(self.works.size.room[stock]);
+                    hour + asleep * plant.hour / 2000
+                }
             };
-            (plant.room(stock) - hour).max(seen.tanks[stock])
+            (plant.room(stock) - free).max(seen.tanks[stock])
         });
         let stood = seen.day as i128 * 24 * plant.hour;
         let horizon = plant.horizon(&ahead, seen.tanks, room, stood, last).ok()?;
@@ -515,36 +590,49 @@ impl<'a> Planner<'a> {
         runs.swap(0, now.unwrap_or(0));
         let planned = among(&runs).plan(&horizon, horizon.days.len()).ok()?;
         let (window, certificate) = planned.plan?;
-        let [morning, day] = [0, 1].map(|step| window.moves(certificate.primal(), step));
-        let (morning, day) = (morning?, day?);
-        let mut actions = Vec::new();
-        // The refinery takes one setting a day: the one that the plan runs longest.
-        let longest = (0..open.len()).max_by_key(|&k| (day[k], std::cmp::Reverse(k)))?;
-        if day[longest] > Q::ZERO {
-            let run = if open.len() > TABLE {
-                let worth = window.values(certificate.dual(), 1)?;
-                finest(
-                    &plant.makes().ok()?,
-                    plant.hour * FG_IN_A_KG,
-                    longest,
-                    &worth,
-                )
-            } else {
-                longest
+        let mut plan: Vec<Later> = Vec::new();
+        for (since, then) in ahead.iter().enumerate().take(self.watch.every) {
+            let steps = [2 * since, 2 * since + 1];
+            let [Some(morning), Some(day)] =
+                steps.map(|step| window.moves(certificate.primal(), step))
+            else {
+                break;
             };
-            actions.push(Action::Run(open[run]));
-        }
-        for stock in 1..STOCKS.len() {
-            let most = jetty_fg(plant.works, stock) as i128 / FG_IN_A_KG / 1000;
-            let tons = (morning[open.len() + stock - 1].ceil() + 999) / 1000;
-            if tons > 0 {
-                actions.push(Action::Sell {
-                    stock: stock as u8,
-                    tons: tons.min(most) as u32,
-                });
+            let mut actions = Vec::new();
+            // The refinery takes one setting a day: the one that the plan runs longest.
+            let longest = (0..open.len()).max_by_key(|&k| (day[k], std::cmp::Reverse(k)))?;
+            if day[longest] > Q::ZERO {
+                let run = if open.len() > TABLE {
+                    let worth = window.values(certificate.dual(), steps[1])?;
+                    finest(
+                        &plant.makes().ok()?,
+                        plant.hour * FG_IN_A_KG,
+                        longest,
+                        &worth,
+                    )
+                } else {
+                    longest
+                };
+                actions.push(Action::Run(open[run]));
             }
+            for stock in 1..STOCKS.len() {
+                let most = jetty_fg(plant.works, stock) as i128 / FG_IN_A_KG / 1000;
+                let tons = (morning[open.len() + stock - 1].ceil() + 999) / 1000;
+                if tons > 0 {
+                    actions.push(Action::Sell {
+                        stock: stock as u8,
+                        tons: tons.min(most) as u32,
+                    });
+                }
+            }
+            let landed: u32 = ahead[..since].iter().map(|day| day.ship).sum();
+            plan.push(Later {
+                prices: then.prices,
+                came: self.came + (landed / SHIP_HOURS) as usize,
+                actions,
+            });
         }
-        Some(actions)
+        Some(plan)
     }
 }
 

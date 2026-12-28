@@ -2260,6 +2260,35 @@ that loads half as much again, and with all of that. The planner, its menu, the 
   of thumb for refineries (W. L. Nelson, 1973, in the [Oil & Gas Journal](https://www.ogj.com/home/article/17215046/statistical-method-used-to-estimate-refining-tankage)) asks for several times as much. Nothing is taken off for building or keeping a tank. A real
   tank also covers for units that fail, and no unit fails here.
 
+### What it costs to look less often (RC-55)
+
+`refinery_month --hours FILE wakes [MONTHS] [DAYS] [FIRST]` plays each month with the planner that makes a new plan every morning, and again with the same planner when it sleeps between its plans and does each morning what the last one said.
+It comes back after so many days, or sooner: when a ship comes before the plan has it, when a price is so far off what the plan expected, or when a move was refused. A ship cannot be later than the plan has it: the plan takes each one to be there on the last morning on which it can come.
+
+While it sleeps it does not see its tanks. Its plan counts yields to the nearest thousandth of the crude, so it leaves room for what that can add up to until it looks again.
+
+Months 8101 to 8200 of 30 days, declared beforehand. Planning every morning earns 17,735,489 ± 1,230,952 made-up dollars there, 2,530,579 ± 141,168 more than the usual manager.
+
+| A new plan | plans a month | earns less, USD a month | of what planning is worth |
+|---|---:|---:|---:|
+| every 2 days | 15.0 | 12,103 ± 45,964 | 0.5% |
+| every 3 days | 10.0 | 83,515 ± 65,139 | 3.3% |
+| every 5 days | 6.0 | 161,597 ± 90,670 | 6.4% |
+| every 7 days | 5.0 | 242,032 ± 100,653 | 9.6% |
+| every 10 days | 3.0 | 374,327 ± 103,065 | 14.8% |
+| for a ship, or after 10 days | 5.1 | 248,639 ± 103,191 | 9.8% |
+| the same, or for a price 8% off | 5.9 | 235,524 ± 100,706 | 9.3% |
+| the same, 6% off | 8.0 | 153,904 ± 95,692 | 6.1% |
+| the same, 4% off | 13.0 | 45,402 ± 63,403 | 1.8% |
+| the same, 3% off | 18.8 | 33,780 ± 40,194 | 1.3% |
+| the same, 2% off | 28.1 | 7,109 ± 11,368 | 0.3% |
+
+- **Three plans a month keep 85% of what thirty are worth**, and ten keep 97%. Most of planning's worth is in the plan and not in how fresh it is.
+- **To be woken by a price shows no gain here over looking by the calendar.** Six plans by the calendar lose less than 5.9 that prices asked for, and fifteen lose less than thirteen. These pairs have no interval of their own.
+- **A hundred months before these count for nothing.** In months 8001 to 8100 the sleeper left no room for what its plan rounds, and after four days its refinery could stand for an hour because the coker naphtha's tank was full. A test found that. The picture was the
+  same there: three plans a month gave up 16.1%. The expectation written down before them said "a few percent", and that was wrong.
+- **What it does not show.** The planner is a program, and to plan costs it nothing. Whether an AI agent does as well with fewer looks, and how many words that saves it, is another question (bet BET-10), and this is no test of it.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

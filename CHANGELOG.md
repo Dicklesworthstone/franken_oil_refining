@@ -3513,6 +3513,10 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - `refinery_month --hours FILE tanks [MONTHS] [DAYS] [FIRST] [HOURS]` plays each month at the refinery as it is and again with each tank larger, with all of them larger and with a faster jetty. Two more days of room for gasoline are worth 154,338 ± 39,587 made-up dollars a month to FORL's planner, the most of the eight tanks. What a larger crude tank and a faster jetty are worth to it cannot be told from nothing.
 - `refinery_month --tanks gasoline=168,jetty=90 ...` plays, proves or enters any month at a refinery with other tanks or another jetty. With the usual sizes every month stays what it was.
 
+## 87) What it costs to look less often (RC-55)
+
+- `refinery_month --hours FILE wakes [MONTHS] [DAYS] [FIRST]` plays the planner that makes a new plan every morning beside the same planner when it sleeps between its plans. It wakes after so many days, for a ship that comes before the plan has it, or for a price that is off. In a hundred declared months three plans a month keep 85% of what thirty are worth over the usual manager, and to be woken by a price shows no gain there over looking by the calendar.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

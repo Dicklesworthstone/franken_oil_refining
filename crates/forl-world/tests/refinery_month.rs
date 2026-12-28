@@ -16,7 +16,7 @@ use forl_ledger::{Account, Balance};
 use forl_plan::{Arithmetic, Q};
 use forl_rulebook::rfs::Use;
 use forl_types::Digest32;
-use month::ahead::{Ceiling, Heat, Planner, finest, suited};
+use month::ahead::{Ceiling, Heat, Planner, Watch, finest, suited};
 use month::air;
 use month::cargo::{self, MISSES};
 use month::certify;
@@ -34,14 +34,15 @@ use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::marks::{Counts, goes_on, left, runs_out};
 use month::outside::{self, help, play_outside};
 use month::plant::{
-    self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS,
-    SHIP_HOURS, STOCKS, Size, jetty_fg, makes_fg, room_fg,
+    self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Landed, Outside, ROOM_HOURS,
+    SHIP_HOURS, SHIPS, STOCKS, Size, jetty_fg, makes_fg, room_fg,
 };
 use month::proof;
 use month::rins::{self, Made};
 use month::site::{self, own_gas};
 use month::tanks;
 use month::truth::{CATALYSTS, Hidden};
+use month::wakes;
 use month::wide;
 use std::sync::LazyLock;
 use std::time::Duration;
@@ -2554,4 +2555,184 @@ fn what_a_tank_is_worth_is_what_the_planner_earns_more_with_it() {
         lines[3]
             .contains("\"room_tons_more\":0,\"jetty_tons_a_day_more\":0,\"ran_hours_more\":0.00,")
     );
+}
+
+/// The planner with a habit in a month, on which mornings it looked up, and what it did on all of them.
+fn watched(outside: &Outside, watch: Watch, knows: bool) -> (Played, Vec<usize>, Vec<Vec<Action>>) {
+    let days = outside.prices.len() - 1;
+    let mut planner = Planner::new(&WORKS, &MENU, days).watching(watch);
+    if knows {
+        planner = planner.knowing(outside);
+    }
+    let (mut looked, mut did) = (Vec::new(), Vec::new());
+    let played = play(&WORKS, outside, &mut |seen| {
+        let before = planner.looked;
+        let actions = planner.acts(seen);
+        if planner.looked > before {
+            looked.push(seen.day);
+        }
+        did.push(actions.clone());
+        actions
+    });
+    assert_eq!(planner.unplanned, 0);
+    (played.unwrap(), looked, did)
+}
+
+#[test]
+fn a_planner_looks_up_when_its_habit_says_so_and_not_before() {
+    let outside = Outside::new(4, 12);
+    let every = |every| Watch {
+        every,
+        ..Watch::DAILY
+    };
+    let (daily, all, orders) = watched(&outside, Watch::DAILY, false);
+    assert_eq!(all, (0..12).collect::<Vec<_>>());
+    // That is the planner that nobody told when to look.
+    let mut untold = Planner::new(&WORKS, &MENU, 12);
+    let plain = play(&WORKS, &outside, &mut |seen| untold.acts(seen)).unwrap();
+    assert_eq!(daily.world, plain.world);
+    let (_, looked, did) = watched(&outside, every(5), false);
+    assert_eq!(looked, [0, 5, 10]);
+    // The first plan is the same, and so is what it does on the first day. Later the sleeper knows less.
+    assert_eq!(did[0], orders[0]);
+    assert_ne!(did, orders);
+    // A plan is ten days long at most, however long the planner would sleep.
+    assert_eq!(watched(&outside, every(30), false).1, [0, 10]);
+    // Every price moves a little every morning. Whoever minds that looks up every morning, and whoever minds nothing sleeps on.
+    let price = |price| Watch {
+        price: Some(price),
+        ..every(30)
+    };
+    assert_eq!(watched(&outside, price(0), false).1, all);
+    assert_eq!(watched(&outside, price(1_000_000), false).1, [0, 10]);
+}
+
+/// A planner that sleeps five days, and what it reads on its third morning. A refused sale wakes it, and so does one price of eight that is off by more than a fifth. The
+/// morning after that the price is back, which is far from the new plan's again.
+#[test]
+fn a_planner_looks_up_when_something_was_refused_or_one_price_is_off() {
+    let outside = Outside::new(4, 12);
+    let watch = Watch {
+        every: 5,
+        price: Some(200),
+        ..Watch::DAILY
+    };
+    let looked = |news: fn(&mut Morning)| {
+        let mut planner = Planner::new(&WORKS, &MENU, 12).watching(watch);
+        let mut looked = Vec::new();
+        play(&WORKS, &outside, &mut |seen| {
+            let mut told = seen.clone();
+            if seen.day == 2 {
+                news(&mut told);
+            }
+            let before = planner.looked;
+            let actions = planner.acts(&told);
+            if planner.looked > before {
+                looked.push(seen.day);
+            }
+            actions
+        })
+        .unwrap();
+        looked
+    };
+    assert_eq!(looked(|_| ()), [0, 5, 10]);
+    let refused = |told: &mut Morning| told.refused.push("a sale of diesel".into());
+    assert_eq!(looked(refused), [0, 2, 7]);
+    let off = |told: &mut Morning| told.prices[GASOLINE] *= 2;
+    assert_eq!(looked(off), [0, 2, 3, 8]);
+}
+
+#[test]
+fn a_planner_wakes_for_a_ship_that_the_plan_did_not_expect_and_for_no_other() {
+    let ships = Watch {
+        every: 10,
+        price: None,
+        ships: true,
+    };
+    let (mut early, mut on_time) = (0, 0);
+    for month in 1..=8 {
+        // One ship is due on the third day and one on the eighth, and each comes up to two days late. The plan takes each to come a day late, so that it is there on
+        // the morning after that. So none can be later than the plan has it.
+        let outside = Outside::new(month, 10);
+        let (played, looked, _) = watched(&outside, ships, false);
+        // The first morning on which the tank shows a ship.
+        let there = |landed: &Landed| landed.0.0.div_euclid(DAY_NS) as usize + 1;
+        let there: Vec<_> = played.landed.iter().map(there).collect();
+        println!("month {month}: ships there on mornings {there:?}, looked on {looked:?}");
+        let mut wakes = vec![0];
+        for (ship, &morning) in there.iter().enumerate() {
+            let planned = SHIPS[0] + SHIPS[1] * ship + 2;
+            assert!(morning <= planned);
+            if morning < planned {
+                early += 1;
+                wakes.push(morning);
+            } else {
+                on_time += 1;
+            }
+        }
+        // A ship that is there on the last morning is not looked at any more.
+        wakes.retain(|day| *day < 10);
+        assert_eq!(looked, wakes);
+    }
+    println!("{early} early, {on_time} as the plan had it");
+    assert!(early > 0 && on_time > 0);
+}
+
+#[test]
+fn whoever_knows_the_days_ahead_loses_next_to_nothing_by_sleeping() {
+    // Ten days are as long as a plan. So a planner that knows every price and ship has nothing to learn on the way, and what it loses is only what a plan rounds. Its
+    // refinery must not stand for that: the coker naphtha is so little that its tank is an hour fuller than planned after four days. The same planner without that
+    // knowledge has to be worse off by much more in some month, or this test says nothing.
+    let mut most = 0;
+    for month in 1..=6 {
+        let outside = Outside::new(month, 10);
+        let asleep = Watch {
+            every: 10,
+            ..Watch::DAILY
+        };
+        let lost = |knows| {
+            let [daily, asleep] =
+                [Watch::DAILY, asleep].map(|watch| watched(&outside, watch, knows).0);
+            (
+                daily.earned() - asleep.earned(),
+                i64::from(daily.hours) - i64::from(asleep.hours),
+            )
+        };
+        let ((knows, stands), (guesses, _)) = (lost(true), lost(false));
+        assert_eq!(stands, 0, "month {month}");
+        println!(
+            "month {month}: sleeping costs {knows} cents who knows all and {guesses} who does not"
+        );
+        assert!(knows.abs() < 1_000_000, "{knows}");
+        most = most.max(guesses);
+    }
+    assert!(most > 5_000_000, "{most}");
+}
+
+#[test]
+fn what_it_costs_to_look_less_often_is_told_beside_the_planner_that_looks_every_morning() {
+    let habits = wakes::habits();
+    let plays: Vec<_> = (5..8)
+        .map(|month| wakes::month(&WORKS, &MENU, &habits, month, 10).unwrap())
+        .collect();
+    let lines = wakes::told(&habits, &plays, 5, 10);
+    assert_eq!(lines.len(), 3 + habits.len());
+    assert!(
+        lines[3].contains(
+            "\"looks\":\"every morning\",\"months\":3,\"days\":10,\"looked_a_month\":10.0,"
+        )
+    );
+    assert!(lines[3].contains("\"earns_more_usd\":0,\"give_or_take_usd\":0}"));
+    for (k, line) in lines[3..].iter().enumerate() {
+        println!("{line}");
+        let more = plays.iter().map(|month| month[k].earned - month[0].earned);
+        let mean = more.sum::<i128>() as f64 / 300.0;
+        assert!(
+            line.contains(&format!("\"earns_more_usd\":{mean:.0},")),
+            "{line} {mean}"
+        );
+    }
+    // Who minds smaller moves of a price looks up at least as often.
+    let looked = |k: usize| plays.iter().map(|month| month[k].looked).sum::<usize>();
+    assert!((6..habits.len() - 1).all(|k| looked(k) <= looked(k + 1)));
 }
