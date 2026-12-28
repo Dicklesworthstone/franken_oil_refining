@@ -1978,7 +1978,7 @@ A ton in a tank counts at the end what it fetched on the last morning, and what 
 So the last load brings the same, sold or kept, and the test `the_last_load_brings_the_same_sold_or_kept` holds that to a few cents.
 
 - **What was wrong before.** Until RC-48 a ton counted the price of a middling month, whatever the market paid. A planner sells what is dear and keeps what is cheap, so in twenty
-  months its product tanks ended 95% full when a product was cheaper than usual and 24% full when it was dearer. The rule counted the cheap oil as if it were not.
+  months its product tanks ended 95% full when a product was cheaper than usual and 24% full when it was dearer (`evidence/RC-48/month_ends.txt`). The rule counted the cheap oil as if it were not.
 - **How a rule is judged.** `refinery_month marks [MONTHS] [DAYS] [FIRST]` sets no price. A planner that does not know of the end plays the month, and on the mornings after it the tanks
   are emptied over the jetty at the prices of those mornings. What stood there at first is sold the same way and taken off, and crude counts what the next ships cost. What a rule
   counted and nobody paid, the rule made up.
@@ -2182,7 +2182,8 @@ Information Administration (`tests/fixtures/eia_refiner_prices`). It prints a li
   1983 to 2009. Two of its three conditions hold: the correlation is higher than that of the 3-2-1 crack spread (0.558 and 0.537), and after a shift it misses by less (2.26 dollars a barrel and 3.53). The third fails: the
   companies' own margin strays only 1.73 dollars from its mean, so "every year like the average" would have been the better forecast. FORL's margin swings too much. It is 2.3 to 5.9 dollars too low in 1984, 1985, 1987 and 1989 and 2.5 to 6.2 dollars too high in 2001 and from 2004 to 2007. Do not
   call it a forecast of what a refiner earns. The crack spread also had the direction of the yearly change right more often, 24 times of 26 against 19.
-- **What it says of the month's made-up prices.** They swing about as much as real ones do. But they rank the fuels wrongly: in the middle month of these years a ton of gasoline brought 1.99 times what a ton of
+- **What it says of the month's made-up prices.** They swing a little less than real ones do. From the first morning of a month to its last the price of a fuel over that of crude moves by 5 to 6 in 100 (one standard
+  deviation, `evidence/RC-48/month_ends.txt`), and the real monthly averages moved by 6 to 10 in 100 from one month to the next (`evidence/RC-52/ratios.txt`). And they rank the fuels wrongly: in the middle month of these years a ton of gasoline brought 1.99 times what a ton of
   crude cost, and in only one month of twenty less than 1.56 times. The month's usual prices make that 1.46. LPG is too cheap as well (0.94; 1.45 in the middle month).
 
 ### A planner that chooses among every setting (RC-53)
@@ -2216,7 +2217,7 @@ the card, `cargo.rs` the parcel that is not what its papers say.
   mean that a refinery could not do it. A parcel that no mixture can use has no price, and that is no price of nothing.
 - **Yields are rounded down**, to a millionth of the crude. In about one month of five the exact fractions then outgrow the 128 bits that FORL has for them. Both plans are made again with yields rounded to a
   hundred-thousandth, and if need be to a ten-thousandth, and never with two different ones. In 43 months that were planned with Python's integers, which have no end, the coarsest took 0.1 to 2.9 cents off the price of a barrel,
-  and for the month's own planner it always sufficed. It does not always suffice for the fourteen other refineries that make the range: 2 of the first 200 cargos of the trials and 5 of the second 200 had none for that reason. `parts` on each line says which it was.
+  and for the month's own planner it always sufficed. It does not always suffice for the fourteen other refineries that make the range: 2 of the first 200 cargos of the trials and 5 of the second 200 had none for that reason, and for two of these five the cargo's own price did not come out either. `parts` on each line says which it was.
 - **What was bought before stays bought.** The month without the parcel holds every ship that the month had. The parcel comes on top of them.
 - **The plan goes in steps of two days.** A parcel that lands on the second day of a step counts from the next one, so nobody runs a parcel that is still at sea. The month's own ships count from the step in which they land, with the parcel
   and without it.
@@ -2225,11 +2226,14 @@ the card, `cargo.rs` the parcel that is not what its papers say.
   solver may split the same value into other terms.
 - **Two cards, and the first decides.** It takes the fuel certificates of 2026 (RC-46) off the price of gasoline, because a sale at home does not bring what is printed. The second is at the printed prices and is named so.
 - **The range is about the parcel and nothing else.** 90 in 100 parcels should be worth something inside it if their cuts miss the papers with a spread of 0.094 in the logarithm.
-  Six cuts and the sulfur miss, each for itself. For each of the seven the parcel is priced with one spread more and one less. The middle of the range moves with the mean of the two, and it reaches 1.871 times the root of the sum of squares of the seven half differences to each side. That number comes from two laboratories'
-  analyses of three crudes with the same names. It is printed only for parcels like those of the trial, which land on day 0 to 11 and last 40 to 60 hours. A later or larger one needs every hour that takes much of it, and
+  Six cuts and the sulfur miss, each for itself. For each of the seven the parcel is priced with one spread more and one less. The middle of the range moves with the mean of the two, and it reaches 1.871 times the root of the sum of squares of the seven half differences to each side. The spread of 0.094 comes from two laboratories'
+  analyses of three crudes with the same names, and none of them is Merey. It is printed only for parcels like those of the trial, which land on day 0 to 11 and last 40 to 60 hours. A later or larger one needs every hour that takes much of it, and
   for some cargos FORL refuses these hours.
 - **The first range failed its test.** With the factor of a normal distribution, 1.645, 168 of 200 cargos lay inside, where a rule that was stamped before asked for 170 to 190. The range was too narrow. The 1.871 is the 181st smallest distance of those 200
-  cargos, and a second stamped trial with 200 new cargos held 187 of them. Nearly all that moves the price is one cut: a cargo with a tenth more of what boils above 550 °C is worth about 0.78 dollars a barrel less.
+  cargos, and a second stamped trial with 200 new cargos held 187 of them.
+  Such a pass does not prove 90: a range that holds 85 or 95 in 100 passes this trial 55 times in 100. The cargos were drawn with the spread that the range is made with.
+- **What moves the price most is one cut.** What boils above 550 °C accounts for 73 and 65 in 100 of what the prices of the two trials' cargos differ by, and a tenth more of it takes about 0.78 dollars off a barrel. The diesel cut, 240 to 360 °C, accounts
+  for 27 and 23 in 100 the other way (`evidence/RC-47/cuts.txt`).
 - **Nobody plans like this in the game.** The card knows every price of the month beforehand, so it says what the parcel is worth to somebody who will be right about them. Nothing of it is in the managers of the month.
 - **What makes the value too high:** the parcel has a tank of its own that costs nothing, more gas and power bought or sold count for nothing, the sourer heavy oil and coke bring the price of the usual ones, and freight, corrosion,
   fouling, the sulfur that nobody buys and the cleaning that the gasoline still needs before it may be sold are left out.

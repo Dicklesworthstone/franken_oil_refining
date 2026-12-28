@@ -1,0 +1,25 @@
+$ python3 count.py first_trial.jsonl 608344029339971612
+parcel 193 has no worth or no range: the fractions grew too large: Overflow
+parcel 196 has no worth or no range: the fractions grew too large: Overflow
+168 of 200 inside their range; 17 below, 13 above, 2 without a worth or a range
+a width of 1.645 holds 168, a width of 1.871 holds 181
+half widths: 1.29 to 1.60 USD a barrel, median 1.44
+worth less what the papers say: mean +0.01, spread 0.98, -3.02 to +2.72
+ways that a cargo leaves: 14 in 5, 15 in 27, 16 in 5, 19 in 9, 20 in 88, 21 in 1, 22 in 25, 23 in 21, 24 in 19
+yields in parts of: 1000000 in 155, 100000 in 26, 10000 in 19
+FORL counted the same
+the rule asks for 170 to 190: FAILED
+$ python3 count.py second_trial.jsonl 956346111013128033
+parcel 9 has no worth or no range: the fractions grew too large: Overflow
+parcel 109 has no worth or no range: the fractions grew too large: Overflow
+parcel 135 has no worth or no range: the fractions grew too large: Overflow
+parcel 143 has no worth or no range: the fractions grew too large: Overflow
+parcel 144 has no worth or no range: the fractions grew too large: Overflow
+187 of 200 inside their range; 3 below, 5 above, 5 without a worth or a range
+a width of 1.645 holds 176, a width of 1.871 holds 187
+half widths: 1.40 to 1.80 USD a barrel, median 1.62
+worth less what the papers say: mean +0.08, spread 0.81, -2.20 to +2.31
+ways that a cargo leaves: 14 in 1, 15 in 31, 16 in 2, 19 in 14, 20 in 77, 21 in 1, 22 in 29, 23 in 33, 24 in 12
+yields in parts of: 1000000 in 157, 100000 in 20, 10000 in 23
+FORL counted the same
+the rule asks for 170 to 190: PASSED

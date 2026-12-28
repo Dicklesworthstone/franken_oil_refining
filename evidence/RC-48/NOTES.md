@@ -11,7 +11,7 @@ x86-64 Linux, 128 threads shared with other work, release build. The Python runs
 | What the tanks brought afterwards, what each rule had counted, and the mean of what each made up; the emptying by hand | `marks.jsonl`; `test_refinery_month.txt`: `what_is_left_runs_out_at_the_prices_of_the_mornings_after` |
 | Months 3001 to 3400: the new rule makes up less than the lower end of the older rule's interval | `marks.jsonl`: −24,530 ± 29,868 dollars a month against 484,624 ± 49,280. The bar was 435,344 |
 | The check that was given up, with its pilot | `given_up.jsonl`, and below |
-| Contract, GOAL-04, bridge plan, CHANGELOG | in the commit named above |
+| Contract, GOAL-04, bridge plan, CHANGELOG | in the commit named above. The bridge plan got the sentences on what the rule leaves over and on the older evidence later, with the commit that brought `month_ends.txt` |
 
 ## The check that was given up
 
@@ -42,6 +42,8 @@ for a hole in the end, and it knows one small family of players. So it is no pro
 
 `sealed.jsonl` is what `refinery_month sealed 20 30` printed with the same program, months 1 to 20, and `learning.txt` is what `learning.py` makes of it. RC-37's numbers are of a refinery that refused to run a
 strong catalyst at the usual inlet, and RC-33.84 took that wall away. These months were played once and there was no forecast for them, so they describe the new refinery and test nothing.
+
+`month_ends.txt` is what `python3 month_ends.py ../RC-44/proof.jsonl` prints: how full the product tanks were at the end of twenty months under the older rule, and how far the made-up prices move in a month.
 
 ## What this does not show
 

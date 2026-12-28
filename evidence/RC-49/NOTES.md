@@ -6,12 +6,12 @@ x86-64 Linux with 128 threads shared with other work, and an Apple M4 Pro. Relea
 | Criterion | Where it is shown |
 |---|---|
 | A month through the server and the same orders over two pipes end in the same world, on x86-64 and on aarch64 | `x86_64-linux/`, `arm64-darwin/`: what `scripts/e2e/rc_49_mcp.py` wrote, and `checks.txt`: what it said, eight checks without a problem on each. `orders.txt` is the same file on both, and so is every number of the month (world `409557657faf0e77`, 8,215,709 dollars). What differs are the handles and the sealed month, which are drawn anew each time |
-| A morning with a refused order does not begin and leaves no trace; orders for another day do not count | the same two folders, and `test_refinery_mcp.txt` |
+| A morning with a refused order does not begin and leaves no trace; orders for another day do not count | the same two folders, and `test_refinery_mcp.txt`. In a sealed month the refinery itself can still refuse a setting overnight. The day has begun then and its sales count, as the contract says |
 | A game that ends early or answers nonsense never passes for a finished month | `test_refinery_mcp.txt` |
 | The official Python library plays a month in its three ways | `official49.txt`, by `official.py`, with `mcp` 2.3.0: the newest revision, the older handshake, and asking first. One world, `475b71127c5842ee` |
 | A sealed month shows its commitment first, and its secret makes it again | the last two lines of each `said.jsonl`: commitment `a32db948…` and secret on x86-64, `7cc914c1…` on aarch64. `refinery_month sealed check SECRET` makes the commitment from the secret, which is one of the eight checks |
 | One seat for each month, its own rules, a second beginning refused, a month without a player counts | `test_agent_seat.txt`, and month 8 below |
-| One AI agent plays a declared set once | `set/fixed.json` was written before the first month (SHA-256 `96e680b6…`), `set/set.jsonl` is what the set said, `agents.jsonl` what each agent said and ordered, `count.txt` a second count |
+| One AI agent plays a declared set once | `set/fixed.json` was written before the first month (SHA-256 `96e680b6…`). It has no stamp: only its date on the author's machine says so, 09:14:18 EST on December 27, 2026, and the digests of the programs in it. It calls the model `sonnet`, and `tools.jsonl` has the full name that each agent's program told. `set/set.jsonl` is what the set said, `agents.jsonl` what each agent said and ordered, `count.txt` a second count |
 | Contract, GOAL-07, NS-04, bridge plan | in the commit named above |
 
 `planted.txt`: twelve faults were planted in the server and the seat, one after another. The tests noticed all twelve.

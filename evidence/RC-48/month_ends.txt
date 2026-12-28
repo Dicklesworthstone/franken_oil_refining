@@ -1,0 +1,13 @@
+# command, from evidence/RC-48: python3 -I month_ends.py ../RC-44/proof.jsonl
+20 months, 1 to 20
+product tanks at the end, where the last price is more than 1 in 100 off the usual one:
+  cheaper than usual: 95% full (56 tanks); dearer: 24% full (63 tanks)
+price over that of crude, change of its logarithm from the first morning of a month to its last, standard deviation:
+  lpg: 0.048
+  gasoline: 0.055
+  kerosene: 0.049
+  diesel: 0.059
+  coker-naphtha: 0.071
+  heavy-oil: 0.052
+  coke: 0.058
+# exit 0

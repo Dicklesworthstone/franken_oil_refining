@@ -346,7 +346,7 @@ are estimates, not measurements.
   them are booked as yield.
   Since RC-35 the same exact solver plans the refinery from crude (RC-34) ten days ahead, without knowing prices or ships beforehand. Over
   100 fresh months it earns 0.75 [0.68, 0.83] million made-up dollars more than the best simple manager and gets 88% of a ceiling that is proved
-  for each month. That ceiling speaks about the eight settings of the planner's menu and those that a player ran, and about no other.
+  for each month (both by the rule until RC-48; by today's rule the hundred months of RC-44 give 0.49 million and 87%). That ceiling speaks about the eight settings of the planner's menu and those that a player ran, and about no other.
 - **Before:** plans knew prices but no plant; the plant knew physics but no money.
 - **Target:** observe, plan, act, settle and compare, for ten days, with an exact gap by cause.
 - **Success:** five causes add up to the gap exactly; a declared yield error is recovered exactly; emptying the tanks earns
@@ -791,7 +791,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Luck beside skill (2026-12-26) | Added RC-41. The plan defines what of a result is luck (37.4a and b), and nothing computed it. The refinery's month knows its own prices' law, so there the split is exact |
 | An agent at the refinery (2026-12-26) | Added RC-49. No AI agent had ever played anything in FORL, because the game speaks over pipes and agents call tools. BD-200's server waits behind a dozen beads. A script of one file is enough for the refinery's month, and it goes when BD-200 can play one |
 | Holes in the rules (2026-12-26) | Added RC-50. The month paid for full tanks since RC-34, and it was found by chance. BD-209's search waits behind the planted cheats and the gym, and the refinery's month needs neither. A first slice looks for holes now |
-| The month's last day (2026-12-26) | Added RC-48, a first slice of BD-163. The tanks counted the usual prices when a month was over, and a planner that keeps what is cheap was paid for it as if it were not. BD-163 asks for prices that the market shows, and for a check that needs none |
+| The month's last day (2026-12-26) | Added RC-48, a first slice of BD-163. The tanks counted the usual prices when a month was over, and a planner that keeps what is cheap was paid for it as if it were not. BD-163 asks for prices that the market shows, and for a check that needs none. A ton counts now what it fetched on the last morning. A full tank still counts a little too much when prices are high, and a little too little when they are low. The evidence of RC-34 to RC-46 was played by the older rule |
 | Corrections made on the way | The failing tests' causes were found to be older than the tests. An early count that no example states its lane came from a faulty search and was withdrawn: 90 of 113 outputs do |
 
 ## 9. What only the owner can do

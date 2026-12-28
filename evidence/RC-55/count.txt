@@ -1,0 +1,27 @@
+the hundred that counts: months 8101 to 8200. Mornings without a plan 0, refused moves 0
+  a plan every morning earns 17,735,489 +- 1,230,952, and 2,530,579 +- 141,168 more than the usual manager
+  every 2 days             15.0 plans a month     12,103 +-  45,964 less    0.5% of planning's worth  less in  54, more in  46  cannot tell
+  every 3 days             10.0 plans a month     83,515 +-  65,139 less    3.3% of planning's worth  less in  61, more in  39  earns less
+  every 5 days              6.0 plans a month    161,597 +-  90,670 less    6.4% of planning's worth  less in  67, more in  33  earns less
+  every 7 days              5.0 plans a month    242,032 +- 100,653 less    9.6% of planning's worth  less in  73, more in  27  earns less
+  every 10 days             3.0 plans a month    374,327 +- 103,065 less   14.8% of planning's worth  less in  78, more in  22  earns less
+  for a ship, or 10 days    5.1 plans a month    248,639 +- 103,191 less    9.8% of planning's worth  less in  74, more in  26  earns less
+  or a price 8% off         5.9 plans a month    235,524 +- 100,706 less    9.3% of planning's worth  less in  70, more in  30  earns less
+  or a price 6% off         8.0 plans a month    153,904 +-  95,692 less    6.1% of planning's worth  less in  66, more in  34  earns less
+  or a price 4% off        13.0 plans a month     45,402 +-  63,403 less    1.8% of planning's worth  less in  57, more in  43  cannot tell
+  or a price 3% off        18.8 plans a month     33,780 +-  40,194 less    1.3% of planning's worth  less in  57, more in  43  cannot tell
+  or a price 2% off        28.1 plans a month      7,109 +-  11,368 less    0.3% of planning's worth  less in  63, more in  37  cannot tell
+
+the first hundred, by the planner with the fault: months 8001 to 8100. Mornings without a plan 0, refused moves 0
+  a plan every morning earns 18,468,773 +- 1,252,270, and 2,567,473 +- 153,359 more than the usual manager
+  every 2 days             15.0 plans a month     39,503 +-  45,661 less    1.5% of planning's worth  less in  59, more in  41  cannot tell
+  every 3 days             10.0 plans a month    117,122 +-  65,504 less    4.6% of planning's worth  less in  65, more in  35  earns less
+  every 5 days              6.0 plans a month    179,635 +-  97,576 less    7.0% of planning's worth  less in  59, more in  41  earns less
+  every 7 days              5.0 plans a month    298,189 +- 105,365 less   11.6% of planning's worth  less in  65, more in  35  earns less
+  every 10 days             3.0 plans a month    412,125 +- 114,012 less   16.1% of planning's worth  less in  74, more in  26  earns less
+  for a ship, or 10 days    5.2 plans a month    278,135 +- 104,810 less   10.8% of planning's worth  less in  67, more in  33  earns less
+  or a price 8% off         5.9 plans a month    267,098 +-  99,823 less   10.4% of planning's worth  less in  72, more in  28  earns less
+  or a price 6% off         7.9 plans a month    141,753 +-  85,829 less    5.5% of planning's worth  less in  62, more in  38  earns less
+  or a price 4% off        13.0 plans a month     78,649 +-  63,300 less    3.1% of planning's worth  less in  60, more in  40  earns less
+  or a price 3% off        19.0 plans a month     47,413 +-  40,097 less    1.8% of planning's worth  less in  65, more in  35  earns less
+  or a price 2% off        28.0 plans a month      4,470 +-  15,982 less    0.2% of planning's worth  less in  50, more in  36  cannot tell

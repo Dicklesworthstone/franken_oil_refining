@@ -1,0 +1,36 @@
+the hundred that counts: months 9101 to 9200. Mornings without a plan 0, refused moves 0
+  a plan every morning earns 18,062,663 +- 1,228,138, and 2,549,131 +- 185,945 more than the usual manager
+  3 days, its plan         10.0 plans a month    109,440 +-  63,518 less    4.3% of planning's worth  less in  61, more in  39  earns less
+  5 days, its plan          6.0 plans a month    290,119 +- 106,470 less   11.4% of planning's worth  less in  72, more in  28  earns less
+  7 days, its plan          5.0 plans a month    393,465 +- 126,901 less   15.4% of planning's worth  less in  76, more in  24  earns less
+  10 days, its plan         3.0 plans a month    483,235 +- 147,537 less   19.0% of planning's worth  less in  79, more in  21  earns less
+  3 days, orders           10.0 plans a month    264,586 +- 121,056 less   10.4% of planning's worth  less in  77, more in  23  earns less
+  5 days, orders            6.0 plans a month    296,228 +- 143,380 less   11.6% of planning's worth  less in  72, more in  28  earns less
+  7 days, orders            5.0 plans a month    259,799 +- 142,287 less   10.2% of planning's worth  less in  72, more in  28  earns less
+  10 days, orders           3.0 plans a month    334,859 +- 158,106 less   13.1% of planning's worth  less in  76, more in  24  earns less
+  15 days, orders           2.0 plans a month    283,989 +- 164,640 less   11.1% of planning's worth  less in  73, more in  27  earns less
+  30 days, orders           1.0 plans a month    198,609 +- 158,891 less    7.8% of planning's worth  less in  70, more in  30  earns less
+  orders beside the plan with the same sleep:
+  3 days                   -155,146 +- 127,171 more  more in  38, less in  62  orders earn less
+  5 days                     -6,109 +- 162,666 more  more in  50, less in  50  cannot tell
+  7 days                    133,665 +- 157,434 more  more in  66, less in  34  cannot tell
+  10 days                   148,376 +- 153,734 more  more in  59, less in  41  cannot tell
+
+the first hundred, by the planner with the fault: months 9001 to 9100. Mornings without a plan 0, refused moves 0
+  a plan every morning earns 18,362,015 +- 1,364,608, and 2,536,955 +- 150,998 more than the usual manager
+  3 days, its plan         10.0 plans a month    159,248 +-  67,756 less    6.3% of planning's worth  less in  73, more in  27  earns less
+  5 days, its plan          6.0 plans a month    184,558 +-  93,989 less    7.3% of planning's worth  less in  64, more in  36  earns less
+  7 days, its plan          5.0 plans a month    346,126 +- 114,198 less   13.6% of planning's worth  less in  72, more in  28  earns less
+  10 days, its plan         3.0 plans a month    502,033 +- 153,066 less   19.8% of planning's worth  less in  78, more in  22  earns less
+  3 days, orders           10.0 plans a month    222,664 +- 103,729 less    8.8% of planning's worth  less in  69, more in  31  earns less
+  5 days, orders            6.0 plans a month    276,553 +- 113,215 less   10.9% of planning's worth  less in  70, more in  30  earns less
+  7 days, orders            5.0 plans a month    332,104 +- 107,085 less   13.1% of planning's worth  less in  76, more in  24  earns less
+  10 days, orders           3.0 plans a month    241,997 +- 108,508 less    9.5% of planning's worth  less in  69, more in  31  earns less
+  15 days, orders           2.0 plans a month    211,137 +- 113,292 less    8.3% of planning's worth  less in  70, more in  30  earns less
+  30 days, orders           1.0 plans a month    145,072 +-  93,075 less    5.7% of planning's worth  less in  67, more in  33  earns less
+  orders beside the plan with the same sleep:
+  3 days                    -63,415 +- 112,982 more  more in  48, less in  52  cannot tell
+  5 days                    -91,996 +- 123,166 more  more in  42, less in  58  cannot tell
+  7 days                     14,022 +- 152,775 more  more in  51, less in  49  cannot tell
+  10 days                   260,036 +- 155,207 more  more in  66, less in  34  orders earn more
+

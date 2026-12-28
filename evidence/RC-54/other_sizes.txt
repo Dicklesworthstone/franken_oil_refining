@@ -1,0 +1,9 @@
+# command, from the repository: python3 -I evidence/RC-54/other_sizes.py scripts/verify/check_month.py evidence/RC-54/proof_tanks.jsonl
+# proof_tanks.jsonl: refinery_month --tanks gasoline=168,jetty=90 proof 1 30 2, at 035e892f142bdb55f85ff1d723c11ecc6c37d95e
+as it was printed: exit 0: month 2, plans ahead: earned 20872628.68 of at most 23582014.59 USD (88.5%): holds
+1 months, 0 do not hold
+with the usual gasoline tank written into it: exit 1: month 2, plans ahead: earned 20872628.68 of at most 23442273.28 USD (89.0%): hour 432: the refinery runs 15 hours of 15, and 0 fit; hour 447: tank 2 holds 20040760120417233435000000 fg; hour 447: tank 2 holds 20040760120417233435000000 fg
+1 months, 1 do not hold
+with the usual jetty written into it: exit 1: month 2, plans ahead: earned 20872628.68 of at most 23251215.46 USD (89.8%): hour 24: 4264174123609702704000000 fg sold from tank 1, which nobody can; hour 24: 10801475080603279656000000 fg sold from tank 6, which nobody can; hour 120: 4869000000000205408000000 fg sold from tank 7, which nobody can
+1 months, 1 do not hold
+# exit 0

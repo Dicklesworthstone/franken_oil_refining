@@ -1,0 +1,26 @@
+months 7001 to 7100, as the refinery is: earned 19,700,285 +- 1,385,467, ceiling 22,658,101 +- 1,334,007
+  crude              2,252 +-   4,469  more in   1, less in   0   ceiling     22,932 +-  31,942   10%  cannot tell
+  lpg               32,014 +-   9,873  more in  57, less in  15   ceiling     57,689 +-   7,807   55%  earns more
+  gasoline         100,753 +-  36,328  more in  61, less in  17   ceiling    210,326 +-  28,977   48%  earns more
+  kerosene          38,126 +-  12,930  more in  57, less in  21   ceiling     77,090 +-   9,960   49%  earns more
+  diesel            82,509 +-  33,100  more in  58, less in  15   ceiling    153,686 +-  23,260   54%  earns more
+  coker-naphtha     11,633 +-   5,128  more in  49, less in  18   ceiling     24,322 +-   4,427   48%  earns more
+  heavy-oil         78,002 +-  24,425  more in  56, less in  17   ceiling    137,998 +-  18,926   57%  earns more
+  coke               4,421 +-   1,704  more in  56, less in  20   ceiling     10,038 +-   1,545   44%  earns more
+  all eight        350,295 +-  62,791  more in  85, less in  15   ceiling    693,514 +-  67,399   51%  earns more
+  jetty             -1,116 +-  23,144  more in  48, less in  52   ceiling    373,445 +-  16,829   -0%  cannot tell
+  all and jetty    363,923 +-  64,276  more in  91, less in   9   ceiling  1,221,498 +-  62,306   30%  earns more
+  the eight tanks one by one add up to 349,710
+months 7101 to 7200, as the refinery is: earned 19,010,163 +- 1,204,007, ceiling 21,923,818 +- 1,196,664
+  crude                -86 +-     170  more in   0, less in   1   ceiling     10,366 +-  13,057   -1%  cannot tell
+  lpg               34,248 +-   9,313  more in  69, less in  15   ceiling     56,063 +-   9,215   61%  earns more
+  gasoline         154,338 +-  39,587  more in  70, less in   9   ceiling    233,846 +-  28,146   66%  earns more
+  kerosene          43,202 +-  12,793  more in  65, less in  21   ceiling     73,021 +-  10,641   59%  earns more
+  diesel            97,296 +-  30,136  more in  65, less in  16   ceiling    157,968 +-  22,336   62%  earns more
+  coker-naphtha      9,560 +-   6,043  more in  49, less in  25   ceiling     27,628 +-   4,410   35%  earns more
+  heavy-oil         56,067 +-  23,139  more in  56, less in  19   ceiling    106,603 +-  15,180   53%  earns more
+  coke               4,990 +-   1,639  more in  59, less in  21   ceiling      9,449 +-   1,380   53%  earns more
+  all eight        398,750 +-  65,576  more in  93, less in   5   ceiling    680,568 +-  49,858   59%  earns more
+  jetty              4,184 +-  23,912  more in  54, less in  46   ceiling    358,273 +-  14,775    1%  cannot tell
+  all and jetty    394,094 +-  67,333  more in  87, less in  13   ceiling  1,169,110 +-  48,984   34%  earns more
+  the eight tanks one by one add up to 399,616

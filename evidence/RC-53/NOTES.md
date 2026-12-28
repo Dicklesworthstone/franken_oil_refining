@@ -18,14 +18,14 @@ Those of `first.jsonl` come from an earlier draft, `e9c224f8730fa83e1f9ad8db1e66
 
 ## What came out
 
-**First hundred.** Months 2001 to 2100, declared in the bead before the first of them was played. With the long list the planner earned 1,118,999 ± 17,644 made-up dollars a month more than with its menu, and more in every month. It ran one
+**First hundred.** Months 2001 to 2100, declared in the bead's text before the first of them was played (written at 11:47:16 EST, played by 12:40:02). With the long list the planner earned 1,118,999 ± 17,644 made-up dollars a month more than with its menu, and more in every month. It ran one
 setting, 1200/1000/1100, in every hour.
 
 **A fault that this showed.** By its real yields 1200/1100/800 is worth more an hour at the usual prices than 1200/1000/1100, by about 86 dollars. The planner never ran it. Its plan rounds yields to a thousandth of the crude (0.64 t an hour).
 These two lie closer together than that in every product, so the plan cannot tell which is better. The search had nothing to do with it: with ten settings, all in the table at once, the planner made the same choice. Now it looks at the real
 yields when it chooses between settings that its plan cannot tell apart.
 
-**Second hundred.** Months 2101 to 2200. They were written into the bead's criteria at 12:45:20 EST on December 27, 2026, before the mended program was built. The list earns 1,192,702 ± 25,627 more a month, and more in every month.
+**Second hundred.** Months 2101 to 2200. They were written into the bead's criteria at 12:45:20 EST on December 27, 2026, before the mended program was built, and were played by 12:56:33. The tracker got both texts only at 12:50. So for both hundreds the order rests on the dates of files on the author's machine, and no stranger can check it. The list earns 1,192,702 ± 25,627 more a month, and more in every month.
 1200/1100/800 ran in all but 24 of the 71,408 hours.
 
 **The first hundred again.** With the mended planner the list earns 1,183,917 ± 17,950 more than the menu in months 2001 to 2100, 64,918 ± 2,283 more than before the mend. This was done after the first result was known, so it only says

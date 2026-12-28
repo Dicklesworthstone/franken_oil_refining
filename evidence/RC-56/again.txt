@@ -1,0 +1,3 @@
+# The first three months of months.jsonl, played again on December 28, 2026 with the program of commit 035e892f142bdb55f85ff1d723c11ecc6c37d95e (RC-56),
+# SHA-256 b9bbe1cb3a0b7072958748aa9b0ca94a6e1088c472a1382a0d11fe541b8fab2f, release build, aarch64 macOS, with the hours file of the first time. Every line is compared as text.
+orders trial 3 30 9101: 3 months again, 0 different

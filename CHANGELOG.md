@@ -3412,7 +3412,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 ## 77) The month's last day pays what the market pays (RC-48)
 
 - **The refinery's month paid for something that nobody had earned.** What the tanks held at the end counted the usual prices. A planner keeps what is cheap, so its tanks ended full of oil that
-  counted more than anybody paid for it, by 484,624 [435,344, 533,904] dollars a month. That is more than what lies between most of the managers.
+  counted more than anybody paid for it, by 484,624 [435,344, 533,904] dollars a month. That is about what lies between a good manager and the next better one.
 - Now a ton counts what it fetched on the last morning. The planner, the proved ceiling, the books, the month's close, the split of luck and the Python program that checks a month without FORL all follow
   that rule. Over the hundred months of RC-44 the ceilings are lower by 297,000 dollars a month on average.
 - **`refinery_month marks` asks the market what a rule is worth.** It empties the tanks on the mornings after the month and compares. The new rule makes up −24,530 [−54,398, 5,338] dollars a month.
@@ -3423,7 +3423,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - **`scripts/play/refinery_mcp.py` lets an AI agent play the refinery's month** through the Model Context Protocol, with three tools: begin a month, ask what a setting would make, give a morning's orders. It is
   Python without a library, and every number comes from `refinery_month play`. The same orders over two pipes end in the same world.
 - **An agent cannot take a word back.** So if the game refuses one of a morning's orders, none of them counts, the day does not begin, and the answer says why. Orders name their day, and the same ones sent twice
-  do not run two days.
+  do not run two days. Only in a sealed month the refinery can still refuse a setting overnight. Then the sales count, and the next morning tells of it.
 - `scripts/play/agent_seat.py` seats an agent in a declared set of months (`refinery_month enter`). Each month has one seat, and nobody can sit down twice. `refinery_month help enter` prints the rules for such a
   player, and a month's first line now says how many days it has.
 - **The first agent in a declared set.** Claude Sonnet 5.6 had a declared set of ten months of ten days, with its words, its model and its rival written down before the first month. Beside `plans ahead` it earned 0.60 ± 2.16 million made-up dollars less a month, so this set cannot tell which of the two is better. One month decides that: the account of its agent had used up its week, nobody sat down, and a month without a player counts. In the nine months that it did play it was ahead each time, by 0.36 ± 0.16 million. That was worked out afterwards, so it is a hint and not the set's result. In all nine it had looked for a setting that is not among the managers' eight, and it ran that one for all ten days. What each agent said and ordered, and the months played again from its orders, stand in the bead's evidence.
@@ -3457,7 +3457,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 ## 81) When to wash a heat exchanger (RC-51)
 
-- **Four thermometers and two flow meters are enough.** `wash_day READINGS` reads a table of days and says for each what the dirt in a heat exchanger costs, whether a wash pays now, and what putting it off has cost so far. It
+- **Four thermometers, two flow meters and the gravities of the two oils are enough.** `wash_day READINGS` reads a table of days and says for each what the dirt in a heat exchanger costs, whether a wash pays now, and what putting it off has cost so far. It
   needs no forecast and no sample of the deposit: the first reading after a wash shows the clean exchanger, and FORL works out what that one would do on every later day.
 - **Tried on three campaigns of a real refinery.** With 55,300 dollars a wash and gas at 4 dollars a gigajoule the rule says day 172, 185 and 148, and those are the best days that hindsight finds. The records run to days 322, 310 and 273, which costs
   19, 17 and 15 in 100 more a day. A wash of 150,000 dollars would have made the long campaigns right in two of the three.
@@ -3479,6 +3479,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 - `refinery_month --hours FILE wide [MONTHS] [DAYS] [FIRST]` plays a month twice: FORL's planner with its menu of eight settings, and with every setting in the file. Over 100 months declared beforehand the longer list of 172 was worth 1,192,702 ± 25,627 made-up dollars a month, and it came from one setting that the menu lacked.
 - `forl_opt::horizon::Among` plans with more columns than fit in the table: it brings in a setting only where the prices of its plan say that it pays, and `check` accepts the proof for the whole list. Among settings that lie closer together than the plan's thousandth, the planner runs the one that is worth most by its real yields.
+- It does not show that changing the setting often pays: one setting ran in nearly every hour. The prices are made up, and the refinery is FORL's own.
 - The rival in declared sets keeps its menu of eight, and no rule of the month changes.
 
 ## 84) The month answers sooner (RC-40)

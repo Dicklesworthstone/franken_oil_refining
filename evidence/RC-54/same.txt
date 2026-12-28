@@ -1,0 +1,25 @@
+# Twenty commands with two programs, December 28, 2026: before, commit 9689b0e4aadee6da927a18878272bde8959c5736 (RC-47), SHA-256 c523cb0b06de3c936ac2cd35d3d85932e1182dbc5eee94bb42fdc5229317040b;
+# after, commit 035e892f142bdb55f85ff1d723c11ecc6c37d95e (RC-56), SHA-256 b9bbe1cb3a0b7072958748aa9b0ca94a6e1088c472a1382a0d11fe541b8fab2f. Release builds, aarch64 macOS. Compared are
+# what is printed, both streams, and the exit code; the milliseconds in the lines of `wide` are left out. Not among them: `enter`, a sealed month that is
+# played (it draws a secret), and a parcel of crude that gets a price.
+the same  code 0, 6906 bytes, SHA-256 85f298936af592d5  help
+the same  code 0, 3306 bytes, SHA-256 4422da87d83c51cb  help enter
+the same  code 0, 3734 bytes, SHA-256 3ce4347f14b78215  sealed help enter
+the same  code 0, 684 bytes, SHA-256 87a73e022ba6c8e7  settings 1000/1000/1000 1200/950/1000 850/1000/1000
+the same  code 0, 8579 bytes, SHA-256 ef697270d4ac9a13  play 5 12
+the same  code 0, 6309 bytes, SHA-256 fb940e1e8515faf2  play 5 12 alone
+the same  code 0, 6328 bytes, SHA-256 79f5130a4e372f87  play 5 12 ceiling
+the same  code 1, 0 bytes, SHA-256 e3b0c44298fc1c14  sealed play 5 12 alone
+the same  code 0, 2189 bytes, SHA-256 85f41f88851fc09a  managers 3 30 idle usual follows the prices waits for a price plans ahead cheats and knows all
+the same  code 0, 21673 bytes, SHA-256 4d6af260c62867e5  proof 3 12
+the same  code 0, 14160 bytes, SHA-256 c59ccdc6dcf12035  proof 1 30 2
+the same  code 0, 11000 bytes, SHA-256 b88210ea325fd472  closes 2 12 1 books
+the same  code 0, 3977 bytes, SHA-256 3b47076694546979  air 2 12
+the same  code 0, 985 bytes, SHA-256 a5c1b177c358e840  rins 2 12
+the same  code 0, 632 bytes, SHA-256 c168ab21407d42de  marks 2 12
+the same  code 0, 881 bytes, SHA-256 57ffb9fd284c884a  certify 2 12 1 24
+the same  code 0, 568 bytes, SHA-256 986a2dc4767fde71  wide 2 12
+the same  code 0, 688 bytes, SHA-256 f7ae5ecab927ff7c  hunt 40 1 12
+the same  code 1, 0 bytes, SHA-256 e3b0c44298fc1c14  crude 1 0 1
+the same  code 0, 63165 bytes, SHA-256 b5712a0a73d2b04d  keep 1000/1000/1000 850/1000/1000
+20 commands, 0 different

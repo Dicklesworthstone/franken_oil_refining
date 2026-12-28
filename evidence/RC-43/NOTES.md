@@ -6,9 +6,9 @@ x86-64 Linux, 128 threads shared with other work, release build. `lane=synthetic
 | Criterion | Where it is shown |
 |---|---|
 | Every kilogram is in one sampled tank, and the sums close to a tenth of a gram | `test_refinery_month.txt`: `a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it` |
-| Each later sale waits as long as the laboratory takes; two, two and four tanks; parts of tanks and waits that overlap, by hand | the same, and `parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for` |
+| Each later sale waits as long as the laboratory takes; two, two and four tanks; parts of tanks and waits that overlap, by hand | the same, and `parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for`. That one tank fewer is too few is played for the four. For the two it follows from the opening stock: the month begins with two days of diesel, and a tank holds one |
 | The most whole tons of cycle oils that keep the limit: that many pass, one more fails | `test_refinery_month.txt`: `a_tank_takes_as_much_cycle_oil_as_its_sulfur_allows_and_not_a_ton_more` |
-| Releases and draws go through `forl-tankage`'s own checks | `examples/refinery_month/certify.rs` calls `sample_modeled_quality`, `release_modeled_quality` and `withdraw_covered`; `forl-tankage`'s tests hold what these refuse |
+| Releases and draws go through `forl-tankage`'s own checks | `examples/refinery_month/certify.rs` calls `sample_modeled_quality`, `release_modeled_quality` and `withdraw_covered`; `forl-tankage`'s tests hold what these refuse, and `tankage_tests.txt` names them as the push gate saw them pass on the landed commit |
 | Ten months of 30 days: tanks, waits, sulfur, worth; a program without FORL | `certify-24.jsonl`, `certify-48.jsonl`, `certify-72.jsonl` (the laboratory's hours); `second.txt`: 360 of 360 numbers of `second.py` agree |
 | Contract, NS-03, bridge plan, CHANGELOG | in the commit named above |
 

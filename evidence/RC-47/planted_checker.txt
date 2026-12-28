@@ -1,0 +1,8 @@
+noticed rounds to the nearest
+noticed does not round
+noticed takes any parts
+noticed believes what a card says of its yields
+noticed does not compare the yields
+noticed compares at the finer parts
+noticed lets every fact differ
+7 faults, 0 missed

@@ -1,0 +1,15 @@
+# Month 2029, 30 days, twice from the same program: once from the refinery settled anew, once from kept hours.
+# revision: 84a6af407b4246a05a2804a29aa62419741fccf9; host: x86_64-unknown-linux-gnu; release build, --locked
+# The code of the page (2a7952d940757dd6c843ff22ac2477e1da8c9205) is the same: since then only a comment in forl-rulebook/src/rfs.rs, two test files, two contracts and a registry row changed.
+refinery_month 1 30 2029 > 2029.jsonl
+refinery_month keep > hours.tsv
+refinery_month --hours hours.tsv 1 30 2029 > 2029-kept.jsonl
+cmp 2029.jsonl 2029-kept.jsonl    no difference, 2,320 bytes each
+
+sha256
+71b68d5040258360d6f7fba203f11f96311d08cff892a4349ac140ee8e9692c0  2029.jsonl
+71b68d5040258360d6f7fba203f11f96311d08cff892a4349ac140ee8e9692c0  2029-kept.jsonl
+9458b2674a64cefd2c4dcec575142d40dc0248aa9792e02d13fd7ea7800402bb  refinery_month
+8b8e813e5b4ebcdcc593e50d6ab100ca995496a17ed843d78e4b5df4dc88bf7e  hours.tsv
+
+The page's file, web/data/hours.tsv, has every line of this hours.tsv but two: it leaves out 1000/800/1000, which the refinery refuses, and so its own digest in the last line is another.

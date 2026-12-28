@@ -1,0 +1,48 @@
+RC-40: how long the page took to answer, in milliseconds from the press, for eight mornings on which the visitor begins or stops selling one product.
+laptop: Intel i7-8650U (2017), Windows, headless Chrome 159 and Firefox 147; Mac mini: Apple M4 Pro, headless Chrome 159 and Playwright's Firefox 159 and WebKit 27.2, load 11 to 15 on 14 cores.
+after and before: the page with and without the second speed change, in turn, from the laptop itself on 28 December, 00:37 to 01:01. live: https://franken-refining.com at commit e99034a37b98eda52f1a19c39408ba5761ed01b5, the same day.
+hot: right after other runs; the first two rows overlapped with another round of the same kind, which ended at 00:39. cool: with pauses between them. busy: eight ssh servers and a virus scanner held all processors, and the proof was not asked for.
+
+machine	page	began	browser	milliseconds of eight changed mornings	proof, s	longest gap, ms
+laptop, hot	after	00:37:51	chrome	2190 2182 895 1061 822 1273 716 748	19.8	140
+laptop, hot	before	00:38:44	chrome	1056 925 780 801 909 760 906 747	16.7	221
+laptop, hot	after	00:39:30	firefox	867 809 795 785 700 626 744 663	13.7	36
+laptop, hot	after	00:40:11	chrome	1797 1032 1269 671 799 740 892 684	16.3	59
+laptop, hot	before	00:40:59	firefox	705 812 521 425 374 482 547 601	12.8	33
+laptop, hot	before	00:41:37	chrome	866 864 603 474 563 604 510 597	10.4	42
+laptop, hot	after	00:42:15	firefox	499 499 450 460 448 416 436 443	11.2	39
+laptop, hot	after	00:42:49	chrome	770 800 574 344 336 360 342 336	10.5	45
+laptop, hot	before	00:43:26	firefox	590 361 465 420 421 372 509 548	10.5	36
+laptop, hot	before	00:43:59	chrome	981 990 631 424 518 442 498 413	11.1	45
+laptop, cool	after	00:45:06	chrome	605 887 660 639 623 642 447 413	9.6	66
+laptop, cool	before	00:46:07	chrome	904 1140 906 637 723 474 434 455	10.2	45
+laptop, cool	after	00:47:09	chrome	646 637 544 526 481 422 401 432	12.9	123
+laptop, cool	before	00:48:16	chrome	734 753 441 372 444 386 443 425	8.8	43
+laptop, cool	after	00:49:15	chrome	600 580 375 312 306 291 379 327	8.7	51
+laptop, cool	before	00:50:14	chrome	1279 1238 830 758 739 724 719 623	14.1	100
+laptop, cool	after	00:51:23	chrome	772 694 479 328 314 343 311 346	8.9	55
+laptop, cool	before	00:52:23	chrome	828 857 518 447 374 460 343 492	9.0	77
+laptop, cool	after	00:53:23	chrome	732 749 648 625 462 455 451 608	9.3	62
+laptop, cool	before	00:54:24	chrome	885 1098 640 694 819 835 734 617	10.9	46
+laptop, cool	after	00:55:29	firefox	345 362 421 545 413 343 312 336	10.1	33
+laptop, cool	before	00:56:28	firefox	480 367 393 599 689 372 354 408	10.4	38
+laptop, cool	after	00:57:28	firefox	349 406 331 344 513 537 360 307	9.4	33
+laptop, cool	before	00:58:26	firefox	508 356 426 434 323 345 370 418	9.3	39
+laptop, cool	after	00:59:24	firefox	496 440 463 330 272 280 342 277	9.1	36
+laptop, cool	before	01:00:22	firefox	476 468 552 445 389 348 293 356	9.2	34
+laptop, busy	live	13:47-13:55	chrome	1763 4998 2675 1432 2030 2535 1877 1747		
+laptop, busy	live	13:47-13:55	firefox	1070 1750 1639 1295 1401 1703 1916 1371		
+laptop, busy	live	13:47-13:55	chrome	839 920 895 887 877 997 1039 931		
+laptop, busy	live	13:47-13:55	firefox	739 1011 1063 913 979 1037 1026 983		
+laptop, busy	live	13:47-13:55	chrome	1509 714 857 1050 764 978 875 918		
+laptop, busy	live	13:47-13:55	firefox	2896 1005 1367 1325 1790 1793 1101 1759		
+Mac mini M4 Pro	live	13:47-13:49	chromium 159.0.8154.113	86 78 81 75 85 75 83 82	2.1	23
+Mac mini M4 Pro	live	13:47-13:49	firefox 159.0	128 114 102 112 107 109 113 121	2.0	37
+Mac mini M4 Pro	live	13:47-13:49	webkit 27.2	99 96 81 81 80 73 83 74	2.2	19
+Mac mini M4 Pro	live	13:47-13:49	chromium 159.0.8154.113	100 94 92 84 87 83 90 82	2.1	23
+Mac mini M4 Pro	live	13:47-13:49	firefox 159.0	110 98 95 97 93 111 111 116	1.9	34
+Mac mini M4 Pro	live	13:47-13:49	webkit 27.2	86 82 79 79 81 80 80 75	2.0	22
+Mac mini M4 Pro	live	13:47-13:49	chromium 159.0.8154.113	82 77 80 75 80 74 85 77	2.0	24
+Mac mini M4 Pro	live	13:47-13:49	firefox 159.0	117 94 94 101 93 107 123 111	1.8	31
+Mac mini M4 Pro	live	13:47-13:49	webkit 27.2	85 80 83 80 86 80 81 86	2.0	20
+runs without an answer: lap126b.log round 1 after 00:37:50; lap126b.log round 1 before 00:38:43

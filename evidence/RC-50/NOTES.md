@@ -30,7 +30,7 @@ In the same 2,000 months 281,559 orders at the edge of the rules and beyond it w
 ## The blind test
 
 Another agent, of the same kind as the author, had not seen the search. It changed the program three times: two changes open a hole of its own choice, one changes nothing that a player could notice. So it was known that two of the three
-have a hole, but not which two, nor what they are. That stands in `KEY.md`, and its SHA-256 stood in the bead before the search ran. The search ran once on each program, and the verdicts were written down before the key was opened
+have a hole, but not which two, nor what they are. That stands in `KEY.md`. Its SHA-256 was written into the bead's text at 00:45:56 EST on December 27, 2026, and the search ran at 10:33. The tracker got that text only at 11:10, so the date of a file on the author's machine is all that shows this order. No stranger can check it. The search ran once on each program, and the verdicts were written down before the key was opened
 (`blind/verdicts.md`).
 
 After the holes were planted, and before the search ran on them, a reader who could not see them named four weak places in the search, and they were mended. One of them was that no order went past the checks of the lines or asked for

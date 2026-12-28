@@ -1,0 +1,115 @@
+# command: cargo test -p forl-world --test refinery_month
+# revision: 035e892f142bdb55f85ff1d723c11ecc6c37d95e; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+    Finished `test` profile [optimized] target(s) in 0.50s
+     Running tests/refinery_month.rs ($CARGO_TARGET_DIR/debug/build/forl-world/8ac1165ed7e71660/out/refinery_month-8ac1165ed7e71660)
+
+running 90 tests
+test a_cargo_that_nobody_can_run_has_no_worth_and_not_one_of_nothing ... ok
+test a_month_that_goes_on_is_the_same_month_until_its_end ... ok
+test a_parcel_that_does_not_fit_the_weeks_has_no_price ... ok
+test a_parcel_pays_one_step_below_its_worth_and_not_one_step_above ... ok
+test a_month_of_the_past_has_all_its_prices_or_is_left_out ... ok
+test a_parcel_on_paper_is_worth_what_it_saves_and_changes ... ok
+test a_size_is_read_from_its_words_and_from_no_others ... ok
+test a_difference_comes_with_what_could_have_been_told ... ok
+test an_order_is_read_from_its_words_and_from_no_others ... ok
+test a_tank_without_room_can_take_all_that_a_parcel_is_worth ... ok
+test hours_are_counted_the_same_however_an_interval_is_cut ... ok
+test heat_wears_the_catalyst_and_cold_spares_it ... ok
+test a_program_in_a_set_is_told_the_rules_of_its_own_month ... ok
+test settings_that_look_the_same_to_the_plan_are_told_apart_by_what_they_make ... ok
+test the_same_seed_brings_the_same_ships_and_prices ... ok
+test the_range_adds_the_misses_up_by_their_squares ... ok
+test the_expected_price_is_right_on_the_mean ... ok
+test nobody_runs_a_parcel_that_is_still_at_sea ... ok
+test what_is_left_out_of_a_plan_changes_what_a_parcel_is_worth ... ok
+test a_cargo_that_misses_its_papers_is_still_a_crude ... ok
+test a_plan_whose_fractions_grow_too_large_is_made_with_coarser_yields ... ok
+test the_nine_catalysts_are_those_of_the_printed_runs ... ok
+test a_secret_brings_back_its_catalyst_and_its_commitment ... ok
+test the_planner_learns_how_prices_drift_back ... ok
+test the_weeks_of_a_month_are_the_months_own ... ok
+test what_is_left_runs_out_at_the_prices_of_the_mornings_after ... ok
+test the_past_pays_what_the_survey_says_for_what_an_hour_makes ... ok
+test what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone ... ok
+test whoever_goes_by_last_months_prices_changes_a_month_too_late ... ok
+test a_tank_takes_as_much_cycle_oil_as_its_sulfur_allows_and_not_a_ton_more ... ok
+test less_diesel_makes_more_heavy_oil_and_too_little_or_too_much_is_refused ... ok
+test the_whole_refinery_is_one_unit_for_as_many_hours_as_its_crude_makes ... ok
+test many_hours_are_one_hour_added_up_as_often ... ok
+test a_changed_character_of_kept_hours_is_found ... ok
+test a_line_that_is_no_line_is_answered ... ok
+test a_player_from_outside_asks_first_and_hears_the_refusal ... ok
+test a_manager_is_told_why_the_refinery_or_the_jetty_refuses ... ok
+test what_is_kept_overnight_brings_what_was_expected_and_luck ... ok
+test a_sleeper_is_back_when_it_said_or_when_something_woke_it ... ok
+test a_player_from_outside_sleeps_and_hears_what_its_orders_did ... ok
+test full_tanks_and_empty_ones_stop_the_refinery ... ok
+test a_tank_that_is_begun_is_emptied_before_the_next_one ... ok
+test the_last_load_brings_the_same_sold_or_kept ... ok
+test a_month_s_gasoline_owes_and_its_diesel_is_too_sour_to ... ok
+test orders_end_when_the_manager_is_back ... ok
+test a_month_tells_every_chimney_and_every_hour ... ok
+test parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for ... ok
+test a_ship_leaves_with_what_the_tank_has_no_room_for ... ok
+test a_month_from_kept_hours_is_the_same_month ... ok
+test whoever_leaves_no_orders_plays_the_same_month ... ok
+test a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it ... ok
+test a_planner_does_not_ask_twice_for_what_was_refused ... ok
+test a_larger_tank_fills_up_later_and_only_the_first_full_one_counts ... ok
+test a_month_is_planned_with_what_the_first_morning_shows ... ok
+test silly_orders_break_nothing_and_those_that_would_are_cut_down ... ok
+test a_month_that_is_restored_halfway_ends_the_same ... ok
+test a_planner_without_a_model_goes_colder_only_from_what_is_no_good ... ok
+test a_play_that_cannot_be_is_no_point_of_the_problem ... ok
+test an_order_sells_what_a_manager_who_stands_there_sells_by_the_same_rule ... ok
+test a_month_closes_to_the_last_atom_and_joule_and_plays_the_same_twice ... ok
+test a_planner_looks_up_when_something_was_refused_or_one_price_is_off ... ok
+test a_stop_for_want_of_work_leaves_the_books_right ... ok
+test every_play_is_a_point_under_the_ceiling ... ok
+test a_planner_can_leave_orders_and_sleep ... ok
+test a_planner_wakes_for_a_ship_that_the_plan_did_not_expect_and_for_no_other ... ok
+test a_planner_looks_up_when_its_habit_says_so_and_not_before ... ok
+test the_old_rule_made_up_more_than_the_last_morning_does ... ok
+test whoever_knows_the_days_ahead_loses_next_to_nothing_by_sleeping ... ok
+test a_list_that_is_longer_than_the_table_is_read_to_its_end ... ok
+test a_small_crude_tank_lowers_the_ceiling ... ok
+test players_with_dice_find_no_play_without_a_place_under_the_ceiling ... ok
+test what_it_costs_to_look_less_often_is_told_beside_the_planner_that_looks_every_morning ... ok
+test what_a_tank_is_worth_is_what_the_planner_earns_more_with_it ... ok
+test the_planner_uses_the_tanks_and_the_jetty_that_it_has ... ok
+test a_battery_from_kept_hours_has_its_own_name has been running for over 60 seconds
+test a_battery_is_named_before_anybody_plays_it has been running for over 60 seconds
+test a_closed_month_names_the_cause_that_was_planted has been running for over 60 seconds
+test a_month_that_breaks_a_rule_is_noticed has been running for over 60 seconds
+test a_planner_that_reads_the_lab_finds_the_inlet_of_a_weak_catalyst has been running for over 60 seconds
+test a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks has been running for over 60 seconds
+test a_program_that_dies_has_played_its_months has been running for over 60 seconds
+test a_sale_that_nobody_booked_is_missing_from_its_tank has been running for over 60 seconds
+test a_stranger_proves_the_ceiling_from_the_worths_alone has been running for over 60 seconds
+test every_early_end_is_told has been running for over 60 seconds
+test nobody_holds_the_game_up has been running for over 60 seconds
+test the_books_know_every_tank_from_the_movements_alone has been running for over 60 seconds
+test the_help_shows_commands_that_work has been running for over 60 seconds
+test the_search_finds_the_hole_that_the_month_had has been running for over 60 seconds
+test the_usual_hour_is_the_example_s_own has been running for over 60 seconds
+test whoever_sees_prices_ahead_is_found_out_in_four_months has been running for over 60 seconds
+test a_closed_month_names_the_cause_that_was_planted ... ok
+test the_usual_hour_is_the_example_s_own ... ok
+test the_help_shows_commands_that_work ... ok
+test a_planner_that_reads_the_lab_finds_the_inlet_of_a_weak_catalyst ... ok
+test a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks ... ok
+test a_stranger_proves_the_ceiling_from_the_worths_alone ... ok
+test a_month_that_breaks_a_rule_is_noticed ... ok
+test a_sale_that_nobody_booked_is_missing_from_its_tank ... ok
+test a_program_that_dies_has_played_its_months ... ok
+test a_battery_from_kept_hours_has_its_own_name ... ok
+test whoever_sees_prices_ahead_is_found_out_in_four_months ... ok
+test the_books_know_every_tank_from_the_movements_alone ... ok
+test every_early_end_is_told ... ok
+test a_battery_is_named_before_anybody_plays_it ... ok
+test nobody_holds_the_game_up ... ok
+test the_search_finds_the_hole_that_the_month_had ... ok
+
+test result: ok. 90 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 285.50s
+

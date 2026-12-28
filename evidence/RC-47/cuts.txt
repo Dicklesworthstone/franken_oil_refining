@@ -1,0 +1,18 @@
+# command: python3 cuts.py
+first_trial.jsonl: 198 cargos of 200 have both prices
+  below 100 C   accounts for  1.1 in 100, a tenth more brings +0.015 dollars a barrel
+  100 to 180 C  accounts for  0.0 in 100, a tenth more brings +0.146 dollars a barrel
+  180 to 240 C  accounts for  2.8 in 100, a tenth more brings +0.215 dollars a barrel
+  240 to 360 C  accounts for 26.8 in 100, a tenth more brings +0.427 dollars a barrel
+  360 to 540 C  accounts for  0.1 in 100, a tenth more brings -0.000 dollars a barrel
+  above 540 C   accounts for 73.1 in 100, a tenth more brings -0.786 dollars a barrel
+  sulfur        accounts for  1.7 in 100, a tenth more brings -0.051 dollars a barrel
+second_trial.jsonl: 195 cargos of 200 have both prices
+  below 100 C   accounts for  0.3 in 100, a tenth more brings +0.018 dollars a barrel
+  100 to 180 C  accounts for  5.7 in 100, a tenth more brings +0.140 dollars a barrel
+  180 to 240 C  accounts for  2.3 in 100, a tenth more brings +0.198 dollars a barrel
+  240 to 360 C  accounts for 22.7 in 100, a tenth more brings +0.391 dollars a barrel
+  360 to 540 C  accounts for  0.0 in 100, a tenth more brings +0.019 dollars a barrel
+  above 540 C   accounts for 64.9 in 100, a tenth more brings -0.768 dollars a barrel
+  sulfur        accounts for  0.3 in 100, a tenth more brings -0.042 dollars a barrel
+# exit 0

@@ -1,0 +1,5 @@
+card 1: 69.139366 USD a barrel by HiGHS, 69.139366 to 69.139366 on the line
+card 2: 72.079532 USD a barrel by HiGHS, 72.079532 to 72.079532 on the line
+card 3: 69.024003 USD a barrel by HiGHS, 69.024003 to 69.024003 on the line
+card 4: 72.046124 USD a barrel by HiGHS, 72.046124 to 72.046124 on the line
+4 cards, at most 4.62e-07 USD a barrel apart
