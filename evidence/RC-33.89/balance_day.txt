@@ -1,0 +1,59 @@
+== site_balance
+told hour 0: open by 12.25 W of 391.732 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0040, warmer-air-cracker +0.1435, steam-records-CRACKER +0.1043, steam-records-SMR +0.1145, warmer-air-furnace +0.0599, warmth-of-the-fuel -0.3569
+told hour 1: open by 12.79 W of 397.014 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0040, warmer-air-cracker +0.1426, steam-records-CRACKER +0.0792, steam-records-SMR +0.1145, warmer-air-furnace +0.0599, warmth-of-the-fuel -0.3623
+told hour 2: open by 12.36 W of 387.643 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0040, warmer-air-cracker +0.1415, steam-records-CRACKER +0.0770, steam-records-SMR +0.1145, warmer-air-furnace +0.0599, warmth-of-the-fuel -0.3518
+told hour 3: open by 12.80 W of 407.691 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1421, steam-records-CRACKER +0.0771, steam-records-SMR +0.1145, warmer-air-furnace +0.0599, warmth-of-the-fuel -0.3744
+told hour 4: open by 12.47 W of 399.855 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1394, steam-records-CRACKER +0.0788, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3652
+told hour 5: open by 12.09 W of 385.993 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1393, steam-records-CRACKER +0.0772, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3495
+told hour 6: open by 13.69 W of 426.913 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1432, steam-records-CRACKER +0.0747, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3961
+told hour 7: open by 12.76 W of 408.484 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1428, steam-records-CRACKER +0.0784, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3752
+told hour 8: open by 12.93 W of 413.332 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1440, steam-records-CRACKER +0.0791, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3807
+told hour 9: open by 13.05 W of 411.234 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1459, steam-records-CRACKER +0.0860, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3782
+told hour 10: open by 11.54 W of 379.584 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1415, steam-records-CRACKER +0.0860, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3422
+told hour 11: open by 13.27 W of 433.705 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1461, steam-records-CRACKER +0.0745, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.4034
+told hour 12: open by 12.56 W of 414.337 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1436, steam-records-CRACKER +0.0764, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3814
+told hour 13: open by 12.49 W of 413.163 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1446, steam-records-CRACKER +0.0787, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3799
+told hour 14: open by 13.53 W of 429.144 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1466, steam-records-CRACKER +0.0997, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3982
+told hour 15: open by 12.41 W of 400.083 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1465, steam-records-CRACKER +0.1150, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3649
+told hour 16: open by 12.18 W of 392.593 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1447, steam-records-CRACKER +0.1020, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3567
+told hour 17: open by 12.60 W of 403.430 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1466, steam-records-CRACKER +0.1087, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3694
+told hour 18: open by 13.00 W of 409.643 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1462, steam-records-CRACKER +0.1027, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3763
+told hour 19: open by 11.26 W of 364.500 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1434, steam-records-CRACKER +0.1181, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3247
+told hour 20: open by 11.52 W of 360.580 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1480, steam-records-CRACKER +0.1370, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3210
+told hour 21: open by 11.18 W of 365.709 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1485, steam-records-CRACKER +0.1404, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3261
+told hour 22: open by 10.86 W of 358.082 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1451, steam-records-CRACKER +0.1595, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3173
+told hour 23: open by 10.88 W of 352.822 MW that burn; MW: steam-records-TOWER +0.0160, steam-records-VACUUM +0.0041, warmer-air-cracker +0.1482, steam-records-CRACKER +0.1676, steam-records-SMR +0.1145, warmer-air-furnace +0.0600, warmth-of-the-fuel -0.3115
+number line: at most 9.37e-10 at in.make-up-water in hour 23 (allowed 1e-06)
+number sum: at most 3.22e-08 at all lines in hour 1 (allowed 1e-07)
+number fires: at most 1.50e-14 at burnt in hour 5 (allowed 1e-06)
+number steam-records: at most 8.56e-04 at its kind of line in hour 23 (allowed 1e-03)
+number warmer-air: at most 5.90e-04 at its kind of line in hour 23 (allowed 1e-03)
+number warmth-of-the-fuel: at most 9.30e-04 at its kind of line in hour 11 (allowed 1e-03)
+number heat: at most 2.68e-09 at WARMTH/diesel-to-DEHEXANIZER-feed heat_passed in hour 3 (allowed 1e-06)
+number K: at most 1.37e-08 at WARMTH/heavy-reformate-to-STABILIZER-feed closest_approach in hour 9 (allowed 1e-04)
+number duty: at most 7.93e-09 at GASPLANT/desorber.20 in hour 0 (allowed 1e-06)
+number the balance is open by 10.86 to 13.69 W
+24 hours, 2784 numbers: second calculation holds
+
+== own_gas
+with NASA's records in place of GRI-Mech's the first hour moves by at most 1.8e-02, at HYDROTREATER/heater fuel_warmth
+with NASA's records in place of GRI-Mech's the first hour moves by at most 3.8e-01 K, at FUELGAS.0 temperature
+24 hours, 23592 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20
+and at most 3.7e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23
+second calculation: holds
+
+== cooling
+at most 7.2e-04 of a number (allowed 0.001), at COOLING/fans power in hour 17
+at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17
+hour 23 needs the most cells: 3195.49 for 342.388 MW. The most heat has hour 11, 392.923 MW
+24 hours, 528 numbers: second calculation holds
+
+== gas_machines
+at most 2.2e-08 of a number (allowed 0.0001), at MACHINES/air-blower.1 power in hour 10
+at most 3.6e-06 K (allowed 0.01), at MACHINES/air-blower.1 temperature_behind in hour 10
+24 hours, 1920 numbers: second calculation holds
+
+== naphtha_treater
+24 hours, 3312 numbers: at most 3.0e-06 of a number (allowed 1e-04), at ('NAPHTHATREATER/drum', 'gas_amount') in hour 23
+and at most 2.5e-03 K (allowed 0.01), at ('NAPHTHATREATER/exchanger', 'closest_approach') in hour 10
+second calculation: holds

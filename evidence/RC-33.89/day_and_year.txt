@@ -1,0 +1,5 @@
+# command: cargo run --release --locked -p forl-flowsheet --example weather_year
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+# exit: 0
+# sha256 of its output: 12d891b57ec10306a1de34558b77ca33437585a318ab7f19291f1a938df60a0a
+# sha256 of the day that rc_33_crude_day.sh wrote: f1780db783ac647ea2725c51f4700cad969d46019108a395688d0f2ed7ba8658

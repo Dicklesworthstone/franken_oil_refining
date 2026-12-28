@@ -1,0 +1,135 @@
+# command: cargo test -p forl-flowsheet --test site_balance
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: aarch64-apple-darwin; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-plan v0.0.0 (./crates/forl-plan)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-opt v0.0.0 (./crates/forl-opt)
+    Finished `test` profile [optimized + debuginfo] target(s) in 14.45s
+     Running tests/site_balance.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/4db07b355dd7080c/out/site_balance-4db07b355dd7080c)
+
+running 7 tests
+test a_drawing_asks_for_the_same_steam ... verdict drawing 1.2773 kg/s where 1.277 are drawn; of the feed 7.76 in 100, FORL's 4.81
+ok
+test a_kilowatt_too_much_shows ... number a kilowatt more in the turbine moves the sum by 1000.000 W
+number a kilowatt more in a machine for gas moves the sum by -1000.000 W
+number a kilowatt more in the propane's machine moves the sum by -1000.000 W
+number a kilowatt more in the walls of a fire moves the sum by 1000.000 W
+number a kilowatt more in oils moves the sum by 1000.000 W
+number a kilowatt more in DEHEXANIZER moves the sum by 1000.000 W
+number a kilowatt more in GASPLANT moves the sum by 1000.000 W
+number a kilowatt more in REFSEP moves the sum by 1000.000 W
+number a kilowatt more in RECONTACT1 moves the sum by 1000.000 W
+number a kilowatt more in SPLITTER moves the sum by 1000.000 W
+number a kilowatt more in SHIFT moves the sum by 1000.000 W
+number a kilowatt more in KNOCKOUT moves the sum by 1000.000 W
+number a kilowatt more in HTSEP moves the sum by 1000.000 W
+number a kilowatt more in REGENERATOR moves the sum by 1000.000 W
+number a kilowatt more in GASREGENERATOR moves the sum by 1000.000 W
+number a kilowatt more in NAPHTHATREATER moves the sum by 1000.000 W
+number a kilowatt more in TURBINE moves the sum by 1000.000 W
+number a kilowatt more in MACHINES moves the sum by 1000.000 W
+number a kilowatt more in STABILIZER moves the sum by 1000.000 W
+number a kilowatt more in COLD moves the sum by 1000.000 W
+number a kilowatt more in LIGHTCOOLER moves the sum by 1000.000 W
+number a kilowatt more in HEAVYCOOLER moves the sum by 1000.000 W
+number a kilowatt more in PUMPS moves the sum by 1000.000 W
+number a kilowatt more in a pump's shaft moves the sum by -1000.000 W
+number a kilowatt more in the fans, at both ends moves the sum by 0.000 W
+ok
+test a_second_calculation_finds_the_same ... verdict second 117 numbers: lines at most 6.6e-10 of what burns (1e-6), exchangers 7.6e-9 K (0.0001) and 6.3e-7 of a heat (1e-6)
+ok
+test hot_products_warm_two_feeds_and_a_gas ... number heavy_reformate for STABILIZER/feed: 1.6186 MW, 25.69 K at its nearer end, 25.69 K where they come nearest
+number diesel for STABILIZER/feed: 2.3868 MW, 27.62 K at its nearer end, 27.24 K where they come nearest
+number diesel for DEHEXANIZER/feed: 1.7321 MW, 15.00 K at its nearer end, 15.00 K where they come nearest
+number kerosene for PSA/gas: 0.1770 MW, 52.63 K at its nearer end, 52.63 K where they come nearest
+ok
+test no_transfer_can_lose_an_end ... number condensate that lost heat on its way: the sum opens by -1000.0000 kW of -1000.0000
+number superheat that nobody gave: the sum opens by -1447.3685 kW of -1447.3685
+number a coil that takes nothing from its fire: the sum opens by 1447.3685 kW of 1447.3685
+number heavy_reformate for STABILIZER/feed: the sum opens by 1618.5964 kW of 1618.5964
+number diesel for STABILIZER/feed: the sum opens by 2386.7745 kW of 2386.7745
+number diesel for DEHEXANIZER/feed: the sum opens by 1732.1191 kW of 1732.1191
+number kerosene for PSA/gas: the sum opens by 177.0187 kW of 177.0187
+number work into the second drum: the sum opens by -72.6650 kW of -72.6650
+ok
+test the_deaerator_keeps_heat_and_water ... verdict deaerator 200 of 200 waters ran and kept heat and mass
+ok
+test what_comes_in_goes_out ... number crude -186.961306 MW
+number air cracker -0.231362 MW
+number natural gas -3.219154 MW
+number furnace gas -0.233917 MW
+number air furnace -0.664193 MW
+number air TOWERFIRE -0.195630 MW
+number air VACUUMFIRE -0.050501 MW
+number air REFORMERFIRE1 -0.016488 MW
+number air REFORMERFIRE2 -0.016603 MW
+number air REFORMERFIRE3 -0.009354 MW
+number air REFORMERFIRE4 -0.006171 MW
+number air TREATERFIRE -0.017988 MW
+number air COKERFIRE -0.082914 MW
+number air CRACKERFIRE -0.068458 MW
+number air BOILERS -0.297282 MW
+number air NAPHTHAFIRE -0.010190 MW
+number air STRIPPERFIRE -0.013786 MW
+number naphtha to be treated, a copy -22.343100 MW
+number make-up water -157.337478 MW
+number crude unit gas 0.000000 MW
+number light naphtha -6.766625 MW
+number kerosene -19.338805 MW
+number tower water -29.560382 MW
+number vacuum gas 0.000000 MW
+number vacuum naphtha 0.000000 MW
+number vacuum water -9.138972 MW
+number coke 17.925394 MW
+number coker naphtha -12.846833 MW
+number coker gas oil -26.147033 MW
+number cracked LPG -17.625541 MW
+number cracked gasoline -14.221285 MW
+number cycle oils 5.719514 MW
+number cracker flue gas -107.701714 MW
+number cracker water -71.299970 MW
+number metals on the catalyst 0.000007 MW
+number LPG -6.355783 MW
+number light reformate -3.621189 MW
+number heavy reformate -1.167572 MW
+number condensate -24.480127 MW
+number unused source 0.000000 MW
+number second unused source 0.000000 MW
+number diesel -38.721519 MW
+number acid gas -0.106151 MW
+number flue gas -32.667954 MW
+number acid gas of the fuel gas -0.261666 MW
+number flue gas of the crude heater -76.977593 MW
+number flue gas of the vacuum heater -19.871381 MW
+number flue gas of the reformer's heater 1 -6.978503 MW
+number flue gas of the reformer's heater 2 -6.875314 MW
+number flue gas of the reformer's heater 3 -3.873493 MW
+number flue gas of the reformer's heater 4 -2.555258 MW
+number flue gas of the hydrotreater's heater -7.733460 MW
+number flue gas of the coker's heater -33.512372 MW
+number flue gas of the heater of the cracker's feed -28.635663 MW
+number flue gas of the boilers -121.522570 MW
+number flue gas of the naphtha's heater -3.746036 MW
+number flue gas of the heater of its stripper -6.072606 MW
+number treated naphtha -22.245124 MW
+number vapor of the naphtha's stripper -0.093280 MW
+number hydrogen 0.065862 MW
+number water let out -4.015225 MW
+number walls of the fires 7.300544 MW
+number walls of the furnace 0.450971 MW
+number cooling tower 356.424883 MW
+number motors 0.220198 MW
+number fans 0.840293 MW
+number power left 6.095457 MW
+number steam records TOWER 0.015981 MW
+number steam records VACUUM 0.004047 MW
+number steam records CRACKER 0.095146 MW
+number steam records SMR 0.114464 MW
+number warmer air cracker 0.143830 MW
+number warmer air furnace 0.059938 MW
+number warmth of the fuel -0.351418 MW
+verdict open 12.01 W, 3.1e-8 of what burns (1e-7)
+ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 63.37s
+

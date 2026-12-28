@@ -1,0 +1,20 @@
+# command: cargo test -p forl-flowsheet --test weather_year
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 7.81s
+     Running tests/weather_year.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/45abac904fdc2aa9/out/weather_year-45abac904fdc2aa9)
+
+running 4 tests
+test a_mild_day_with_all_fans_at_full_speed ... 
+told at 10 °C with a dew point of 5: slow fans leave 6.060 MW, fast ones 5.592 MW with water of 14.7 °C
+ok
+test hours_of_all_seasons_keep_their_books ... 
+number 90 hours of the year: 38 with water above 16 °C, 35 with the fans' power unsaid; books of condenser 3.2e-12 and tower 2.2e-16
+ok
+test the_table_has_every_hour_of_the_year ... 
+number hours complete, incomplete and without a report [8644, 106, 10]
+ok
+test what_cannot_be_said_is_refused ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 44.77s
+

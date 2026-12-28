@@ -1,0 +1,969 @@
+# command: scripts/e2e/rc_33_published_refinery.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 0.69s
+REFORMER     hydrogen_to_oil                3.42507
+REFORMER     outlet_c                        496.82
+REFORMER     hydrogen_made_kmol_h           2797.68
+REFORMER     heat_mw                        161.921
+REFSEP       outlet_c                         30.86
+REFSEP       pressure_bar                     8.213
+REFSEP       gas_kmol_h                     9439.89
+REFSEP       gas_hydrogen_percent           87.9759
+REFSEP       gas_pentane_and_heavier_percent       1.50917
+REFSEP       liquid_t_h                     154.131
+REFSEP       heat_and_work_mw              -107.093
+RECONTACT1   outlet_c                            30
+RECONTACT1   pressure_bar                     26.12
+RECONTACT1   gas_kmol_h                     3154.46
+RECONTACT1   gas_hydrogen_percent           88.4275
+RECONTACT1   gas_pentane_and_heavier_percent       1.11306
+RECONTACT1   liquid_t_h                     1.31767
+RECONTACT1   heat_and_work_mw             -0.210852
+RECONTACT2   outlet_c                         10.11
+RECONTACT2   pressure_bar                     56.81
+RECONTACT2   gas_kmol_h                     2893.31
+RECONTACT2   gas_hydrogen_percent           94.5167
+RECONTACT2   gas_pentane_and_heavier_percent      0.151499
+RECONTACT2   liquid_t_h                     164.295
+RECONTACT2   heat_and_work_mw               -2.9074
+STABILIZER   bottoms_t_h                    145.842
+STABILIZER   distillate_t_h                 17.1614
+STABILIZER   condenser_c                    12.9622
+STABILIZER   top_c                          81.6432
+STABILIZER   reboiler_c                     238.908
+STABILIZER   condenser_mw                   7.82958
+STABILIZER   reboiler_mw                    11.5897
+STABILIZER   warming_mw                     16.3776
+STABILIZER   vapor_t_h                      2.60979
+SPLITTER     bottoms_t_h                    80.5775
+SPLITTER     distillate_t_h                 65.2642
+SPLITTER     condenser_c                    99.3323
+SPLITTER     top_c                          117.094
+SPLITTER     reboiler_c                     177.014
+SPLITTER     condenser_mw                   15.0824
+SPLITTER     reboiler_mw                     5.3481
+SPLITTER     warming_mw                           0
+SMR          outlet_c                       824.025
+SMR          methane_dry_percent            6.63852
+SMR          hydrogen_made_kmol_h            389.27
+SMR          heat_mw                        9.40517
+SHIFT        outlet_c                       204.052
+SHIFT        converted_percent              98.7078
+SHIFT        steam_to_dry_gas              0.515787
+SHIFT        hydrogen_made_kmol_h           57.5407
+SHIFT        heat_mw                       -6.27847
+FURNACE      off_gas_mw                     11.3942
+FURNACE      purge_gas_mw                     7.399
+FURNACE      natural_gas_mw                0.936573
+FURNACE      tubes_mw                       9.40517
+FURNACE      steam_and_walls_mw             9.40941
+FURNACE      dry_flue_gas_kmol_h            913.113
+FURNACE      water_percent                  21.4262
+FURNACE      carbon_dioxide_dry_percent       16.8062
+FURNACE      oxygen_dry_percent                 3.5
+FURNACE      sulfur_dioxide_dry_ppm        0.124285
+HYDROTREATER lhsv_per_h                         2.3
+HYDROTREATER gas_to_oil_nm3_m3              165.084
+HYDROTREATER outlet_c                        363.66
+HYDROTREATER sulfur_left_ppmw               2013.49
+HYDROTREATER hydrogen_taken_kmol_h          157.748
+HYDROTREATER heat_mw                        35.8325
+ABSORBER     sour_h2s_percent               4.55966
+ABSORBER     treated_h2s_ppm                 1.0311
+ABSORBER     rich_h2s_mol_mol               0.34432
+ABSORBER     rich_c                         53.8144
+ABSORBER     rich_gap_k                   -0.109283
+REGENERATOR  lean_h2s_mol_mol            0.00178308
+REGENERATOR  reflux_kg_kg                  0.107929
+REGENERATOR  acid_gas_h2s_kmol_h            52.5824
+REGENERATOR  reboiler_mw                    5.45061
+362.501188 t/h in and out, 0 J left over, 209 passes in 6.43 s, receipt dcb7b6bb4b131d50
+# exit: 0
+# command: scripts/e2e/rc_33_drum.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test-boiling        ok      7 tests
+1 test-drum           ok      9 tests
+1 test-boiler_moves   ok      8 tests
+2 again               ok      180 samples of 6 runs; largest difference from the table 4.4e-16
+3 table-fault         ok      180 samples of 6 runs; largest difference from the table 1.0e-05
+3 forecast-fault      ok      from the levels, miss of the stamped forecast in 100 of its movement: fuel-low 19.3, feed-low 3.2, valve-low 1.6, fuel-high 3.2, feed-high 3.2, valve-high 3.8
+4 trip                ok      a tenth of the pressure lost after 5.4 s (0.5), 10.8 s (1), 21.6 s (2)
+4 trip-again          ok      552 numbers of the refinery's steam main; largest difference 7.8e-11
+5 trip-fault          ok      552 numbers of the refinery's steam main; largest difference 1.0e-05
+8 level-again         ok      180 rows of 6 runs; largest difference from the table 4.9e-11 mm, 2.4e-13 of the rest
+9 level-fault         ok      180 rows of 6 runs; largest difference from the table 1.0e-01 mm, 2.4e-13 of the rest
+10 level-runs          ok      1800 samples; largest difference 1.4e-03 mm, 6.1e-06 of the rest
+10 level-runs-fault    ok      1800 samples; largest difference 1.0e-01 mm, 6.1e-06 of the rest
+11 level-trip          ok      366 numbers of a boiler without its fire; largest difference 5.0e-02 mm, 9.0e-08 of the pressure
+11 level-trip-fault    ok      366 numbers of a boiler without its fire; largest difference 5.0e+00 mm, 9.0e-08 of the pressure
+# exit: 0
+# command: scripts/e2e/rc_33_coker_unit.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 second  ok
+    94 numbers, at most 0.0e+00 apart
+2 test    ok
+    running 8 tests
+    test a_copy_of_the_patent_knows_chevron_better ... verdict rivals fails: the unit misses by -0.85 wt%, the feed's own hydrogen by -2.42, and 1.22 times the feed's, as in the patent, by -0.21
+    ok
+    also second_calculation chevron foretold_ethylene 11.545982 wt% of hydrogen
+    also second_calculation chevron foretold_butene 11.633660 wt% of hydrogen
+    verdict second_calculation holds: 92 numbers, at most 1.0e-3 apart; allowed 0.01
+    ok
+    test chevrons_liquids_hold_more_hydrogen_than_was_foretold ... verdict chevron fails: 11.59 wt% of hydrogen in the liquids foretold, 12.45 by their densities, -0.85; allowed 0.5
+    also chevron_to_100 with the feed's analysis brought to 100: 11.91, and the copy 12.49
+    also chevron_coke 92.8 wt% of carbon in the unit's coke, 88.3 measured
+    ok
+    test every_atom_and_every_joule_is_accounted_for ... verdict books holds: Leona's residue and Chevron's give up every atom and every joule
+    ok
+    test so_do_the_liquids_of_four_runs_in_another_pilot_plant ... verdict patent fails: 12.79 for 12.96, 12.41 for 12.79, 11.54 for 12.93, 12.64 for 12.72, 0.73 wt% together; allowed 0.5. Not blind
+    ok
+    test the_library_holds_the_measured_averages ... ok
+    test what_no_coker_was_measured_on_is_refused ... ok
+    test what_the_coker_makes_of_leona ... also coke 54.11 t/h, 27.69 wt% of the residue: carbon 92.28, hydrogen 3.37, sulfur 3.087, nitrogen 1.070 wt%, vanadium 1478 ppm
+    also gas 17.43 t/h, 8.92 wt% of the residue: carbon 72.30, hydrogen 18.12, sulfur 9.580, nitrogen 0.000 wt%, vanadium 0 ppm
+    also naphtha 29.00 t/h, 14.84 wt% of the residue: carbon 85.22, hydrogen 14.42, sulfur 0.238, nitrogen 0.126 wt%, vanadium 0 ppm
+    also gas_oil 94.90 t/h, 48.56 wt% of the residue: carbon 84.87, hydrogen 11.85, sulfur 2.145, nitrogen 1.135 wt%, vanadium 0 ppm
+    also liquids 12.45 wt% of hydrogen, -0.51 beside oils of their densities
+    also duty 3.55 MW to coke 195.4 t/h and to cool what comes of it, 65 kJ/kg
+    also older_kernel coke 53.38 t/h: hydrogen 3.37, sulfur 3.132 wt%
+    also older_kernel gas 18.07 t/h: hydrogen 18.73, sulfur 5.220 wt%
+    also older_kernel naphtha 28.92 t/h: hydrogen 13.99, sulfur 1.958 wt%
+    also older_kernel gas_oil 94.97 t/h: hydrogen 11.77, sulfur 2.384 wt%
+    ok
+    test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.93s
+    chevron coke: 25.458363, second calculation 25.458363
+    chevron coke_S: 2.603027, second calculation 2.602178
+    chevron coke_N: 1.168732, second calculation 1.168732
+    chevron coke_H: 3.389231, second calculation 3.389261
+    chevron coke_C: 92.839011, second calculation 92.839829
+    chevron gas: 7.854709, second calculation 7.854709
+    chevron gas_S: 8.431324, second calculation 8.431324
+    chevron gas_N: 0.000000, second calculation 0.000000
+    chevron gas_H: 18.281225, second calculation 18.281225
+    chevron gas_C: 73.287450, second calculation 73.287450
+    chevron liquid: 66.686928, second calculation 66.686928
+    chevron liquid_H: 11.593307, measured 12.447234, second calculation 11.593296
+    chevron liquid_S: 1.252203, second calculation 1.252527
+    chevron liquid_N: 0.858429, second calculation 0.858429
+    chevron liquid_C: 86.296060, second calculation 86.295748
+    chevron foretold: 11.593307, measured 12.447234, second calculation 11.593296
+    chevron foretold_low: 11.722927, second calculation 11.722915
+    chevron foretold_high: 11.465985, second calculation 11.465974
+    chevron foretold_to_100: 11.912793, second calculation 11.912782
+    patent-a measured: 12.958250, second calculation 12.958250
+    patent-a unit: 12.787688, measured 12.958250, second calculation 12.787664
+    patent-a gas_H: 17.267152, second calculation 17.267152
+    patent-a unit_own_yields: 12.300959, measured 12.958250, second calculation 12.300936
+    patent-b measured: 12.788783, second calculation 12.788783
+    patent-b unit: 12.409815, measured 12.788783, second calculation 12.409797
+    patent-b gas_H: 17.955506, second calculation 17.955506
+    patent-b unit_own_yields: 11.928119, measured 12.788783, second calculation 11.928102
+    patent-oil-a measured: 12.930307, second calculation 12.930307
+    patent-oil-a unit: 11.539283, measured 12.930307, second calculation 11.539267
+    patent-oil-a gas_H: 17.141515, second calculation 17.141515
+    patent-oil-b measured: 12.724183, second calculation 12.724183
+    patent-oil-b unit: 12.642205, measured 12.724183, second calculation 12.642192
+    patent-oil-b gas_H: 17.698885, second calculation 17.698885
+    patent miss: 0.727045, second calculation 0.727057
+    patent ratio: 1.219751, second calculation 1.219751
+    chevron rival_feed: 10.030000, measured 12.447234, second calculation 10.030000
+    chevron rival_copy: 12.234104, measured 12.447234, second calculation 12.234104
+    chevron rival_copy_to_100: 12.493979, second calculation 12.493979
+    chevron-650+ weight: 32.331667, second calculation 32.331667
+    chevron-650+ gravity: 14.633333, second calculation 14.633333
+    chevron-650+ hydrogen: 11.475593, second calculation 11.475593
+    chevron-430-650 weight: 15.538333, second calculation 15.538333
+    chevron-430-650 gravity: 28.050000, second calculation 28.050000
+    chevron-430-650 hydrogen: 12.696960, second calculation 12.696960
+    chevron-400-430 weight: 2.771667, second calculation 2.771667
+    chevron-400-430 gravity: 33.083333, second calculation 33.083333
+    chevron-400-430 hydrogen: 13.103797, second calculation 13.103797
+    chevron-113-400 weight: 12.231667, second calculation 12.231667
+    chevron-113-400 gravity: 52.150000, second calculation 52.150000
+    chevron-113-400 hydrogen: 14.442690, second calculation 14.442690
+    chevron-ibp-113 weight: 0.490000, second calculation 0.490000
+    chevron-ibp-113 gravity: 63.483333, second calculation 63.483333
+    chevron-ibp-113 hydrogen: 15.114454, second calculation 15.114454
+    chevron measured: 12.447234, second calculation 12.447234
+    chevron measured_liquid: 63.363333, second calculation 63.363333
+    chevron-run-1 measured: 12.251740, second calculation 12.251740
+    chevron-run-2a measured: 12.232425, second calculation 12.232425
+    chevron-run-4 measured: 12.404439, second calculation 12.404439
+    chevron-run-5 measured: 12.233723, second calculation 12.233723
+    chevron-run-13 measured: 12.706606, second calculation 12.706606
+    chevron-run-14 measured: 12.854170, second calculation 12.854170
+    miss foretold: -0.853927, second calculation -0.853939
+    miss rival_feed: -2.417234, second calculation -2.417234
+    miss rival_copy: -0.213130, second calculation -0.213130
+    patent naphtha_gravity: 0.738000, second calculation 0.738000
+    patent behind_gravity: 0.909000, second calculation 0.909000
+    patent naphtha_sulfur: 0.111000, second calculation 0.111000
+    leona carbon_residue: 22.687509, second calculation 22.687509
+    leona shift: -0.514844, second calculation -0.514860
+    leona duty: 0.065472, second calculation 0.065484
+    leona coke: 27.686466, second calculation 27.686466
+    leona coke_S: 3.087351, second calculation 3.086345
+    leona coke_N: 1.069855, second calculation 1.069855
+    leona coke_Ni: 0.041066, second calculation 0.041066
+    leona coke_V: 0.147756, second calculation 0.147756
+    leona coke_H: 3.369004, second calculation 3.369040
+    leona coke_C: 92.284967, second calculation 92.285938
+    leona gas: 8.916400, second calculation 8.916400
+    leona gas_S: 9.580337, second calculation 9.580337
+    leona gas_N: 0.000000, second calculation 0.000000
+    leona gas_H: 18.115351, second calculation 18.115351
+    leona gas_C: 72.304313, second calculation 72.304313
+    leona naphtha: 14.839764, second calculation 14.839764
+    leona naphtha_H: 14.415156, second calculation 14.415140
+    leona naphtha_S: 0.238144, second calculation 0.238206
+    leona naphtha_N: 0.126000, second calculation 0.126000
+    leona naphtha_C: 85.220700, second calculation 85.220654
+    leona gas_oil: 48.557370, second calculation 48.557370
+    leona gas_oil_H: 11.850156, second calculation 11.850140
+    leona gas_oil_S: 2.145441, second calculation 2.145996
+    leona gas_oil_N: 1.135138, second calculation 1.135138
+    leona gas_oil_C: 84.869265, second calculation 84.868725
+# exit: 0
+# command: scripts/e2e/rc_33_cracker_unit.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 second  ok
+    261 numbers, the same as in the table
+2 test    ok
+    running 11 tests
+    test a_hotter_feed_burns_less_and_a_hotter_riser_more ... ok
+    verdict second_calculation fails: 261 numbers, two of them too far apart with NASA's propane: flue_gas by 0.0125, air by 0.0117 in 100 of the oil, allowed 0.01; the worst of the others, if-gas-as-paraffins more, uses 0.8246 of what is allowed
+    ok
+    test and_for_too_little_coke ... verdict coke fails: off by 15.6 in 100, allowed 10; 4.28 wt% on average where the plant has 5.06; a copy of the other runs off by 4.1
+    ok
+    ok
+    test every_atom_and_every_joule_is_accounted_for ... verdict books holds: Leona's gas oils, air and steam give up every atom and every joule
+    ok
+    test heats_of_formation_alone_ask_for_too_little_heat ... verdict heat_of_cracking fails: off by 37.1 in 100, allowed 15; 334 kJ/kg on average where the plant says 531; four published lumps off by 45.5
+    ok
+    test the_library_holds_the_fitted_number_and_the_measured_shares ... ok
+    test the_unit_answers_as_the_library_does ... also open +0.391 kJ/kg between the network's streams and the balance
+    ok
+    test what_no_cracker_can_do_is_refused ... ok
+    test what_the_number_may_be_and_what_the_cracker_makes_of_leona ... also beyond_the_law Paraffin(5): -164 kJ/kg
+    also beyond_the_law Paraffin(6): -177 kJ/kg
+    also beyond_the_law Paraffin(7): -186 kJ/kg
+    also beyond_the_law Paraffin(8): -193 kJ/kg
+    also beyond_the_law Paraffin(9): -199 kJ/kg
+    also beyond_the_law Paraffin(10): -203 kJ/kg
+    also beyond_the_law Naphthene(6): -263 kJ/kg
+    also beyond_the_law Naphthene(7): -372 kJ/kg
+    also beyond_the_law Naphthene(8): -356 kJ/kg
+    also beyond_the_law Naphthene(9): -344 kJ/kg
+    also beyond_the_law Naphthene(10): -334 kJ/kg
+    also beyond_the_law Aromatic(6): +501 kJ/kg
+    also beyond_the_law Aromatic(7): +269 kJ/kg
+    also beyond_the_law Aromatic(8): +201 kJ/kg
+    also beyond_the_law Aromatic(9): +149 kJ/kg
+    also beyond_the_law Aromatic(10): +108 kJ/kg
+    also second_plant day 1: 5.9 wt% printed, 5.43 foretold, -7.9 in 100
+    also second_plant day 2: 6.0 wt% printed, 5.43 foretold, -9.5 in 100
+    also second_plant day 3: 6.3 wt% printed, 5.43 foretold, -13.8 in 100
+    also second_plant day 4: 4.8 wt% printed, 5.43 foretold, +13.2 in 100
+    also second_plant day 5: 6.2 wt% printed, 5.43 foretold, -12.4 in 100
+    also second_plant day 6: 5.6 wt% printed, 5.43 foretold, -3.0 in 100
+    also other_constants warming and boiling a kilogram of oil takes 822 kJ here and 895 by the older card, its coke gives 1959 here and 1932 by the older card
+    also catalyst_to_oil in Burgas: 8.78 on average where the plant says 8.57, 3.9 in 100 apart run by run
+    also leona 8.66 kg of catalyst for a kilogram of oil with a bed of 698 °C
+    also leona 220.69 t/h of both gas oils, gravity 0.9273: coke 5.31 wt%, 11.72 t/h; 4.25 wt% without the number; heat of cracking 642 kJ/kg
+    also leona gas 55.2114 t/h, 25.02 wt% of the oil: hydrogen 17.30, sulfur 2.622, nitrogen 0.0000 wt%
+    also leona gasoline 97.2764 t/h, 44.08 wt% of the oil: hydrogen 11.84, sulfur 0.167, nitrogen 0.0000 wt%
+    also leona cycle_oils 56.4845 t/h, 25.59 wt% of the oil: hydrogen 8.45, sulfur 3.106, nitrogen 0.0124 wt%
+    also leona flue_gas 177.8992 t/h, 80.61 wt% of the oil: hydrogen 0.38, sulfur 0.086, nitrogen 71.9148 wt%
+    also leona condensed_steam 16.2328 t/h, 7.36 wt% of the oil: hydrogen 11.19, sulfur 0.000, nitrogen 0.0000 wt%
+    also leona metals 0.0017 t/h, 0.00 wt% of the oil: hydrogen 0.00, sulfur 0.000, nitrogen 0.0000 wt%
+    also leona chimney 305 kg/h of sulfur dioxide, 39 t/h of carbon dioxide, 166 t/h of air
+    also leona gives 64.3 MW when its products are cooled, liquids hold -2.55 wt% of hydrogen beside oils of their densities
+    ok
+    ok
+    test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+    run-1 heat_of_cracking: 376.552537, printed 598.000000, second calculation 376.177399
+    run-1 coke: 4.198451, printed 5.020000, second calculation 4.197675
+    run-1 more: 473.200743, second calculation 473.644517
+    run-1 coke_with_others: 4.957453, printed 5.020000, second calculation 4.957309
+    run-1 heat_of_cracking_with_more: 670.608885, printed 598.000000, second calculation 670.443984
+    run-2 heat_of_cracking: 328.210001, printed 526.000000, second calculation 327.917799
+    run-2 coke: 4.053530, printed 4.800000, second calculation 4.052921
+    run-2 more: 401.530128, second calculation 401.855124
+    run-2 coke_with_others: 4.880036, printed 4.800000, second calculation 4.880033
+    run-2 heat_of_cracking_with_more: 642.007872, printed 526.000000, second calculation 641.940021
+    run-3 heat_of_cracking: 336.495710, printed 567.000000, second calculation 336.178101
+    run-3 coke: 4.075623, printed 4.930000, second calculation 4.074953
+    run-3 more: 461.605201, second calculation 461.963662
+    run-3 coke_with_others: 4.884781, printed 4.930000, second calculation 4.884786
+    run-3 heat_of_cracking_with_more: 645.413160, printed 567.000000, second calculation 645.316412
+    run-4 heat_of_cracking: 350.838434, printed 565.000000, second calculation 350.532008
+    run-4 coke: 4.121046, printed 4.950000, second calculation 4.120428
+    run-4 more: 449.486331, second calculation 449.818325
+    run-4 coke_with_others: 4.927294, printed 4.950000, second calculation 4.927348
+    run-4 heat_of_cracking_with_more: 657.865271, printed 565.000000, second calculation 657.778353
+    run-5 heat_of_cracking: 342.064063, printed 607.000000, second calculation 341.770121
+    run-5 coke: 4.095830, printed 5.050000, second calculation 4.095256
+    run-5 more: 511.425901, second calculation 511.729966
+    run-5 coke_with_others: 4.911469, printed 5.050000, second calculation 4.911574
+    run-5 heat_of_cracking_with_more: 648.695190, printed 607.000000, second calculation 648.620474
+    run-6 heat_of_cracking: 326.273425, printed 560.000000, second calculation 325.983746
+    run-6 coke: 3.996274, printed 4.850000, second calculation 3.995710
+    run-6 more: 457.354964, second calculation 457.654244
+    run-6 coke_with_others: 4.812330, printed 4.850000, second calculation 4.812445
+    run-6 heat_of_cracking_with_more: 639.763522, printed 560.000000, second calculation 639.697973
+    run-7 heat_of_cracking: 352.332868, printed 578.000000, second calculation 352.040387
+    run-7 coke: 4.108325, printed 4.940000, second calculation 4.107733
+    run-7 more: 455.016410, second calculation 455.337601
+    run-7 coke_with_others: 4.907389, printed 4.940000, second calculation 4.907461
+    run-7 heat_of_cracking_with_more: 659.623511, printed 578.000000, second calculation 659.550728
+    run-8 heat_of_cracking: 342.618373, printed 561.000000, second calculation 342.323833
+    run-8 coke: 4.074176, printed 4.870000, second calculation 4.073586
+    run-8 more: 430.608813, second calculation 430.925202
+    run-8 coke_with_others: 4.895824, printed 4.870000, second calculation 4.895837
+    run-8 heat_of_cracking_with_more: 654.261824, printed 561.000000, second calculation 654.190094
+    run-9 heat_of_cracking: 341.619576, printed 566.000000, second calculation 341.330140
+    run-9 coke: 4.113432, printed 4.930000, second calculation 4.112843
+    run-9 more: 439.677555, second calculation 439.991903
+    run-9 coke_with_others: 4.934460, printed 4.930000, second calculation 4.934563
+    run-9 heat_of_cracking_with_more: 653.834607, printed 566.000000, second calculation 653.768390
+    run-10 heat_of_cracking: 331.402482, printed 517.000000, second calculation 331.125858
+    run-10 coke: 4.254955, printed 4.980000, second calculation 4.254364
+    run-10 more: 378.644648, second calculation 378.950870
+    run-10 coke_with_others: 5.106259, printed 4.980000, second calculation 5.106293
+    run-10 heat_of_cracking_with_more: 646.255579, printed 517.000000, second calculation 646.204060
+    run-11 heat_of_cracking: 336.082886, printed 470.000000, second calculation 335.770026
+    run-11 coke: 4.090450, printed 4.720000, second calculation 4.089743
+    run-11 more: 337.537284, second calculation 337.914127
+    run-11 coke_with_others: 4.919652, printed 4.720000, second calculation 4.919553
+    run-11 heat_of_cracking_with_more: 647.990144, printed 470.000000, second calculation 647.900282
+    run-12 heat_of_cracking: 347.549470, printed 484.000000, second calculation 347.287876
+    run-12 coke: 4.201871, printed 4.840000, second calculation 4.201287
+    run-12 more: 337.912857, second calculation 338.219952
+    run-12 coke_with_others: 5.041438, printed 4.840000, second calculation 5.041470
+    run-12 heat_of_cracking_with_more: 662.842244, printed 484.000000, second calculation 662.806069
+    run-13 heat_of_cracking: 341.700266, printed 469.000000, second calculation 341.427819
+    run-13 coke: 4.122217, printed 4.720000, second calculation 4.121617
+    run-13 more: 315.439020, second calculation 315.753491
+    run-13 coke_with_others: 4.964737, printed 4.720000, second calculation 4.964755
+    run-13 heat_of_cracking_with_more: 658.180170, printed 469.000000, second calculation 658.133990
+    run-14 heat_of_cracking: 340.077260, printed 471.000000, second calculation 339.809781
+    run-14 coke: 4.229399, printed 4.870000, second calculation 4.228804
+    run-14 more: 333.006127, second calculation 333.313085
+    run-14 coke_with_others: 5.084637, printed 4.870000, second calculation 5.084670
+    run-14 heat_of_cracking_with_more: 655.326067, printed 471.000000, second calculation 655.283976
+    run-15 heat_of_cracking: 341.459596, printed 471.000000, second calculation 341.197425
+    run-15 coke: 4.337944, printed 4.950000, second calculation 4.337357
+    run-15 more: 321.422648, second calculation 321.728833
+    run-15 coke_with_others: 5.184521, printed 4.950000, second calculation 5.184555
+    run-15 heat_of_cracking_with_more: 654.817789, printed 471.000000, second calculation 654.779654
+    run-16 heat_of_cracking: 319.978193, printed 468.000000, second calculation 319.724070
+    run-16 coke: 4.369787, printed 5.000000, second calculation 4.369214
+    run-16 more: 325.094913, second calculation 325.388449
+    run-16 coke_with_others: 5.231632, printed 5.000000, second calculation 5.231691
+    run-16 heat_of_cracking_with_more: 636.633968, printed 468.000000, second calculation 636.606239
+    run-17 heat_of_cracking: 333.887351, printed 488.000000, second calculation 333.603638
+    run-17 coke: 4.265815, printed 4.950000, second calculation 4.265187
+    run-17 more: 362.189032, second calculation 362.518711
+    run-17 coke_with_others: 5.105643, printed 4.950000, second calculation 5.105631
+    run-17 heat_of_cracking_with_more: 643.947963, printed 488.000000, second calculation 643.885928
+    run-18 heat_of_cracking: 348.367900, printed 519.000000, second calculation 348.064774
+    run-18 coke: 4.418158, printed 5.150000, second calculation 4.417479
+    run-18 more: 391.850554, second calculation 392.211137
+    run-18 coke_with_others: 5.248484, printed 5.150000, second calculation 5.248415
+    run-18 heat_of_cracking_with_more: 652.668736, printed 519.000000, second calculation 652.583170
+    run-19 heat_of_cracking: 341.595111, printed 473.000000, second calculation 341.306243
+    run-19 coke: 4.472992, printed 5.120000, second calculation 4.472326
+    run-19 more: 337.951440, second calculation 338.297084
+    run-19 coke_with_others: 5.324144, printed 5.120000, second calculation 5.324102
+    run-19 heat_of_cracking_with_more: 648.841786, printed 473.000000, second calculation 648.772585
+    run-20 heat_of_cracking: 309.616997, printed 471.000000, second calculation 309.332033
+    run-20 coke: 4.285310, printed 4.970000, second calculation 4.284678
+    run-20 more: 353.872213, second calculation 354.196551
+    run-20 coke_with_others: 5.145510, printed 4.970000, second calculation 5.145509
+    run-20 heat_of_cracking_with_more: 624.865804, printed 471.000000, second calculation 624.806227
+    run-21 heat_of_cracking: 307.925842, printed 451.000000, second calculation 307.611424
+    run-21 coke: 4.612559, printed 5.280000, second calculation 4.611816
+    run-21 more: 347.913101, second calculation 348.298211
+    run-21 coke_with_others: 5.465451, printed 5.280000, second calculation 5.465333
+    run-21 heat_of_cracking_with_more: 619.833099, printed 451.000000, second calculation 619.741680
+    run-22 heat_of_cracking: 323.261357, printed 551.000000, second calculation 322.952805
+    run-22 coke: 4.624146, printed 5.520000, second calculation 4.623470
+    run-22 more: 474.663654, second calculation 475.018337
+    run-22 coke_with_others: 5.449245, printed 5.520000, second calculation 5.449257
+    run-22 heat_of_cracking_with_more: 628.529484, printed 551.000000, second calculation 628.439184
+    run-23 heat_of_cracking: 328.022156, printed 548.000000, second calculation 327.703880
+    run-23 coke: 4.430183, printed 5.290000, second calculation 4.429505
+    run-23 more: 462.006141, second calculation 462.367592
+    run-23 coke_with_others: 5.243787, printed 5.290000, second calculation 5.243786
+    run-23 heat_of_cracking_with_more: 632.718701, printed 548.000000, second calculation 632.618269
+    run-24 heat_of_cracking: 299.688982, printed 532.000000, second calculation 299.393630
+    run-24 coke: 4.487680, printed 5.380000, second calculation 4.487028
+    run-24 more: 461.130632, second calculation 461.464384
+    run-24 coke_with_others: 5.333643, printed 5.380000, second calculation 5.333696
+    run-24 heat_of_cracking_with_more: 614.058434, printed 532.000000, second calculation 613.987840
+    run-25 heat_of_cracking: 298.437560, printed 513.000000, second calculation 298.151834
+    run-25 coke: 4.370061, printed 5.220000, second calculation 4.369405
+    run-25 more: 426.282505, second calculation 426.608659
+    run-25 coke_with_others: 5.256486, printed 5.220000, second calculation 5.256480
+    run-25 heat_of_cracking_with_more: 618.434884, printed 513.000000, second calculation 618.377941
+    run-26 heat_of_cracking: 330.931558, printed 546.000000, second calculation 330.612457
+    run-26 coke: 4.305546, printed 5.150000, second calculation 4.304864
+    run-26 more: 452.707172, second calculation 453.069295
+    run-26 coke_with_others: 5.121026, printed 5.150000, second calculation 5.121024
+    run-26 heat_of_cracking_with_more: 640.816299, printed 546.000000, second calculation 640.718750
+    run-27 heat_of_cracking: 336.136232, printed 558.000000, second calculation 335.820734
+    run-27 coke: 4.333089, printed 5.180000, second calculation 4.332393
+    run-27 more: 453.726594, second calculation 454.096402
+    run-27 coke_with_others: 5.149104, printed 5.180000, second calculation 5.149088
+    run-27 heat_of_cracking_with_more: 645.229554, printed 558.000000, second calculation 645.135041
+    run-28 heat_of_cracking: 342.988563, printed 560.000000, second calculation 342.656757
+    run-28 coke: 4.571649, printed 5.440000, second calculation 4.570895
+    run-28 more: 460.972015, second calculation 461.369483
+    run-28 coke_with_others: 5.395171, printed 5.440000, second calculation 5.395103
+    run-28 heat_of_cracking_with_more: 647.201464, printed 560.000000, second calculation 647.087155
+    run-29 heat_of_cracking: 319.950765, printed 566.000000, second calculation 319.620956
+    run-29 coke: 4.437804, printed 5.340000, second calculation 4.437055
+    run-29 more: 473.992813, second calculation 474.382938
+    run-29 coke_with_others: 5.269920, printed 5.340000, second calculation 5.269864
+    run-29 heat_of_cracking_with_more: 629.615667, printed 566.000000, second calculation 629.507253
+    run-30 heat_of_cracking: 321.157430, printed 562.000000, second calculation 320.822148
+    run-30 coke: 4.322025, printed 5.240000, second calculation 4.321276
+    run-30 more: 480.716578, second calculation 481.105551
+    run-30 coke_with_others: 5.156852, printed 5.240000, second calculation 5.156798
+    run-30 heat_of_cracking_with_more: 631.921526, printed 562.000000, second calculation 631.808425
+    run-31 heat_of_cracking: 336.106635, printed 555.000000, second calculation 335.761920
+    run-31 coke: 4.221360, printed 5.070000, second calculation 4.220617
+    run-31 more: 457.228337, second calculation 457.625502
+    run-31 coke_with_others: 5.032779, printed 5.070000, second calculation 5.032712
+    run-31 heat_of_cracking_with_more: 643.177440, printed 555.000000, second calculation 643.052265
+    run-32 heat_of_cracking: 348.196916, printed 549.000000, second calculation 347.847086
+    run-32 coke: 4.268279, printed 5.070000, second calculation 4.267521
+    run-32 more: 434.671204, second calculation 435.079166
+    run-32 coke_with_others: 5.088280, printed 5.070000, second calculation 5.088123
+    run-32 heat_of_cracking_with_more: 652.453784, printed 549.000000, second calculation 652.321483
+    run-33 heat_of_cracking: 330.610722, printed 560.000000, second calculation 330.272989
+    run-33 coke: 4.308204, printed 5.200000, second calculation 4.307442
+    run-33 more: 472.931862, second calculation 473.332455
+    run-33 coke_with_others: 5.132573, printed 5.200000, second calculation 5.132498
+    run-33 heat_of_cracking_with_more: 637.901365, printed 560.000000, second calculation 637.783330
+    run-34 heat_of_cracking: 350.454815, printed 570.000000, second calculation 350.108759
+    run-34 coke: 4.416880, printed 5.300000, second calculation 4.416103
+    run-34 more: 473.023739, second calculation 473.436465
+    run-34 coke_with_others: 5.233070, printed 5.300000, second calculation 5.232974
+    run-34 heat_of_cracking_with_more: 650.710617, printed 570.000000, second calculation 650.579229
+    run-35 heat_of_cracking: 335.019342, printed 533.000000, second calculation 334.691775
+    run-35 coke: 4.124552, printed 4.930000, second calculation 4.123838
+    run-35 more: 430.946425, second calculation 431.325799
+    run-35 coke_with_others: 4.955485, printed 4.930000, second calculation 4.955380
+    run-35 heat_of_cracking_with_more: 643.277276, printed 533.000000, second calculation 643.170098
+    miss heat_of_cracking: 37.069772, second calculation 37.126619
+    miss heat_of_cracking_lumps: 45.510669, second calculation 45.510669
+    miss coke: 15.596037, printed 5.800000, second calculation 15.609058
+    miss coke_copy: 4.127256, second calculation 4.127256
+    miss coke_with_others: 2.471478, second calculation 2.471425
+    miss heat_of_cracking_with_more: 24.259451, second calculation 24.246312
+    mean heat_of_cracking_with_more: 644.009248, second calculation 643.925616
+    mean heat_of_cracking: 334.217468, second calculation 333.912350
+    mean heat_of_cracking_printed: 530.942857, second calculation 530.942857
+    mean heat_of_cracking_lumps: 288.650014, second calculation 288.650014
+    mean coke: 4.277703, printed 5.063429, second calculation 4.277040
+    mean coke_printed: 5.063429, second calculation 5.063429
+    number more: 439.677555, second calculation 439.991903
+    number more_low: 315.439020, second calculation 315.753491
+    number more_high: 511.425901, second calculation 511.729966
+    second coke_printed: 5.800000, second calculation 5.800000
+    second coke_copy: 5.020000, second calculation 5.020000
+    second coke: 4.412157, printed 5.800000, second calculation 4.411134
+    second coke_with_more: 5.432716, printed 5.800000, second calculation 5.432493
+    second more: 597.911128, second calculation 598.310251
+    second heat_of_cracking: 185.665754, second calculation 185.264041
+    second heat_of_cracking_with_more: 496.046149, second calculation 495.866723
+    if-as-judged more: 439.677555, second calculation 439.991903
+    if-as-judged miss: 2.471478, second calculation 2.471425
+    if-as-judged second_coke: 5.432716, printed 5.800000, second calculation 5.432493
+    if-1.5-mw-lost more: 409.137142, second calculation 409.451490
+    if-1.5-mw-lost miss: 2.431680, second calculation 2.432189
+    if-1.5-mw-lost second_coke: 5.361827, printed 5.800000, second calculation 5.361600
+    if-air-50-k-hotter more: 490.759213, second calculation 490.995182
+    if-air-50-k-hotter miss: 2.453396, second calculation 2.453408
+    if-air-50-k-hotter second_coke: 5.551284, printed 5.800000, second calculation 5.550888
+    if-steam-50-k-hotter more: 448.085178, second calculation 448.401979
+    if-steam-50-k-hotter miss: 2.446619, second calculation 2.446579
+    if-steam-50-k-hotter second_coke: 5.452231, printed 5.800000, second calculation 5.452016
+    if-products-0.05-denser more: 477.734823, second calculation 478.049171
+    if-products-0.05-denser miss: 2.476042, second calculation 2.476002
+    if-products-0.05-denser second_coke: 5.521052, printed 5.800000, second calculation 5.520836
+    if-oxygen-instead-of-air more: 424.550985, second calculation 424.929568
+    if-oxygen-instead-of-air miss: 2.754652, second calculation 2.756854
+    if-oxygen-instead-of-air second_coke: 5.397605, printed 5.800000, second calculation 5.397529
+    if-butenes-as-isobutene more: 443.241834, second calculation 443.556049
+    if-butenes-as-isobutene miss: 2.475568, second calculation 2.475519
+    if-butenes-as-isobutene second_coke: 5.433578, printed 5.800000, second calculation 5.433355
+    if-gas-as-paraffins more: 711.709885, second calculation 713.358988
+    if-gas-as-paraffins miss: 2.808176, second calculation 2.810208
+    if-gas-as-paraffins second_coke: 5.474263, printed 5.800000, second calculation 5.473020
+    if-gas-as-olefins more: 232.327714, second calculation 232.184975
+    if-gas-as-olefins miss: 2.262169, second calculation 2.261626
+    if-gas-as-olefins second_coke: 5.327751, printed 5.800000, second calculation 5.327859
+    leona feed: 220.692784, second calculation 220.692784
+    leona feed_gravity: 0.927334, second calculation 0.927334
+    leona coke: 5.309984, second calculation 5.309190
+    leona shift: -2.553374, second calculation -2.553488
+    leona duty: -1049.075595, second calculation -1049.104430
+    leona heat_of_cracking: 641.585823, second calculation 641.293056
+    leona gas: 25.017327, second calculation 25.017327
+    leona gasoline: 44.077751, second calculation 44.078254
+    leona cycle_oils: 25.594171, second calculation 25.594463
+    leona flue_gas: 80.609441, second calculation 80.596915
+    leona steam: 7.355399, second calculation 7.355399
+    leona metals: 0.000767, second calculation 0.000767
+    leona air: 75.299457, second calculation 75.287725
+    leona flue_gas_CO2: 21.659776, second calculation 21.659751
+    leona flue_gas_H2O: 3.431623, second calculation 3.431619
+    leona flue_gas_SO2: 0.171454, second calculation 0.171481
+    leona flue_gas_N2: 71.914789, second calculation 71.914792
+    leona flue_gas_O2: 2.822358, second calculation 2.822357
+    leona gas_C: 80.073921, second calculation 80.073831
+    leona gas_H: 17.303610, second calculation 17.303700
+    leona gas_S: 2.622469, second calculation 2.622469
+    leona gasoline_H: 11.841876, second calculation 11.841810
+    leona gasoline_S: 0.166764, second calculation 0.166763
+    leona gasoline_N: 0.000000, second calculation 0.000000
+    leona gasoline_C: 87.991360, second calculation 87.991428
+    leona cycle_oils_C: 88.434632, second calculation 88.434782
+    leona cycle_oils_H: 8.446626, second calculation 8.446512
+    leona cycle_oils_S: 3.106375, second calculation 3.106340
+    leona cycle_oils_N: 0.012367, second calculation 0.012367
+    leona-gri coke: 5.309984, second calculation 5.310257
+    leona-gri duty: -1049.075595, second calculation -1049.090330
+    leona-gri heat_of_cracking: 641.585823, second calculation 641.609008
+    leona-gri gas: 25.017327, second calculation 25.017327
+    leona-gri gasoline: 44.077751, second calculation 44.077579
+    leona-gri cycle_oils: 25.594171, second calculation 25.594071
+    leona-gri flue_gas: 80.609441, second calculation 80.613739
+    leona-gri air: 75.299457, second calculation 75.303482
+# exit: 0
+# command: scripts/e2e/rc_33_design_house.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      5 numbers compared, verdicts on alone, copies, near, second
+2 again         ok      near fails 30.3 without coker; copies holds 48.9 30.3 31.5; alone Detroit 0.1665 0.1339 0.0703
+3 again-fault   ok      near fails 32.1 without coker; copies fails 49.5 32.1 30.0; alone Detroit 0.1665 0.1339 0.0703
+4 second        ok      5 numbers, at most 3.9e-10 of a number from the table's
+5 second-fault  ok      5 numbers, at most 1.0e-05 of a number from the table's
+# exit: 0
+# command: scripts/e2e/rc_33_hydrogen_plant.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 second ok
+    104 numbers, largest difference 4.6e-10
+2 score  ok
+    NETL's gas: 98.47% converted, 97.2 printed; 0.247 steam for each dry gas, 0.25 printed
+    2014-03-18       dry_flow           104000   93611.2   -9.99%  -26.61%
+    2014-03-18       water                15.4   16.7424   +8.72%  +13.84%
+    2014-03-18       carbon_dioxide       17.9   18.4955   +3.33%  +16.32%
+    2015-03-17       dry_flow            85200   78839.9   -7.46%  -24.55%
+    2015-03-17       water                15.3   16.9997  +11.11%  +16.50%
+    2015-03-17       carbon_dioxide       18.9   19.2419   +1.81%  +14.61%
+    2016-03-15       dry_flow           127000    104775  -17.50%  -32.73%
+    2016-03-15       water                14.8   16.7884  +13.44%  +18.80%
+    2016-03-15       carbon_dioxide       18.2   18.6022   +2.21%  +15.06%
+    2017-03-15       dry_flow           127000    102527  -19.27%  -34.18%
+    2017-03-15       water                14.7   16.3909  +11.50%  +16.99%
+    2017-03-15       carbon_dioxide         18   18.4955   +2.75%  +15.67%
+    2018-03-07       dry_flow           106000   98713.8   -6.87%  -24.07%
+    2018-03-07       water                15.7   16.7935   +6.96%  +12.06%
+    2018-03-07       carbon_dioxide       18.2   18.7088   +2.80%  +15.72%
+    2019-03-06       dry_flow           111000   98647.1  -11.13%  -27.54%
+    2019-03-06       water                14.7   16.6925  +13.55%  +19.13%
+    2019-03-06       carbon_dioxide         19    18.922   -0.41%  +12.11%
+    2019-11-06       dry_flow           113000    105632   -6.52%  -23.78%
+    2019-11-06       water                15.4   16.5049   +7.17%  +12.33%
+    2019-11-06       carbon_dioxide       17.7   18.3889   +3.89%  +16.96%
+    2020-10-07       dry_flow           107000    101866   -4.80%  -22.38%
+    2020-10-07       water                15.9   16.8727   +6.12%  +11.00%
+    2020-10-07       carbon_dioxide       18.5   18.3889   -0.60%  +11.90%
+    2021-09-08       dry_flow           116000    103865  -10.46%  -27.00%
+    2021-09-08       water                  15   16.7605  +11.74%  +16.67%
+    2021-09-08       carbon_dioxide       17.7   17.7492   +0.28%  +12.89%
+    2023-07-19       dry_flow           101000    102820   +1.80%  -17.00%
+    2023-07-19       water                21.1   17.2638  -18.18%  -14.63%
+    2023-07-19       carbon_dioxide       18.3   18.2823   -0.10%  +12.47%
+    acid-2014-03-18  dry_flow            84084   71198.3  -15.32%  -30.96%
+    acid-2014-03-18  water                15.6   16.4712   +5.58%  +10.68%
+    acid-2014-03-18  carbon_dioxide       17.8   18.3889   +3.31%  +16.30%
+    acid-2015-03-17  dry_flow            77754   77555.7   -0.26%  -18.67%
+    acid-2015-03-17  water                16.6   16.9298   +1.99%   +6.93%
+    acid-2015-03-17  carbon_dioxide       18.8   19.1353   +1.78%  +14.58%
+    acid-2016-03-15  dry_flow           119000    103953  -12.64%  -28.78%
+    acid-2016-03-15  water               15.88   16.6182   +4.65%   +9.66%
+    acid-2016-03-15  carbon_dioxide       18.2   18.4955   +1.62%  +14.40%
+    acid-2017-03-15  dry_flow           117000    100258  -14.31%  -30.13%
+    acid-2017-03-15  water               15.02   16.6866  +11.10%  +16.51%
+    acid-2017-03-15  carbon_dioxide       18.4   18.8154   +2.26%  +15.12%
+    acid-2018-03-07  dry_flow           102000    101017   -0.96%  -19.25%
+    acid-2018-03-07  water                15.9   16.4768   +3.63%   +8.59%
+    acid-2018-03-07  carbon_dioxide       17.7   18.2823   +3.29%  +16.28%
+    acid-2019-03-06  dry_flow           115000    101561  -11.69%  -27.99%
+    acid-2019-03-06  water                14.1   16.7691  +18.93%  +24.76%
+    acid-2019-03-06  carbon_dioxide       18.6   19.0286   +2.30%  +15.17%
+    acid-2019-11-06  dry_flow           131000    100778  -23.07%  -37.28%
+    acid-2019-11-06  water                15.9   17.0499   +7.23%  +12.40%
+    acid-2019-11-06  carbon_dioxide       18.8   19.2419   +2.35%  +15.22%
+    acid-2021-09-08  dry_flow           118000    102026  -13.54%  -29.50%
+    acid-2021-09-08  water               14.68    16.898  +15.11%  +20.25%
+    acid-2021-09-08  carbon_dioxide       18.6   18.0691   -2.85%   +9.36%
+    dry_flow        network  12.10%, NETL  27.32%
+    water           network  10.89%, NETL  15.20%
+    carbon_dioxide  network   2.38%, NETL  14.58%
+    verdict: shift holds; stack 9.50% of at most 10, NETL's scaled stack 19.91%: holds
+    the chain of RC-33.31                           tubes  92.2 kJ (+0.0%), dry flue gas 2.721 mol (+0.0%)
+    the same with its feed as hot as the network's  tubes  85.4 kJ (-7.4%), dry flue gas 2.540 mol (-6.7%)
+    the network                                     tubes  84.7 kJ (-8.1%), dry flue gas 2.524 mol (-7.2%)
+3 test   ok
+    running 5 tests
+    test a_hot_bed_ends_where_frankensims_solver_does ... CO: 0.5796091227120604 at 1336.9589269287717 K, +8.7e-6
+    CO2: 0.5203908772879395 at 1336.9589269287717 K, -7.7e-6
+    H2: 0.9203908772879396 at 1336.9589269287717 K, +1.9e-5
+    H2O: 1.5796091227120606 at 1336.9589269287717 K, +2.1e-6
+    N2: 0.2 at 1336.9589269287717 K, +2.8e-5
+    ok
+    test the_beds_convert_what_netl_prints ... netl converted_percent: 98.4692 here, 98.4668 there
+    netl steam_to_dry_gas: 0.2474 here, 0.2474 there
+    verdict shift_converted 98.47
+    verdict shift 1.27
+    network converted_percent: 98.7078 here, 98.7076 there
+    network steam_to_dry_gas: 0.5158 here, 0.5165 there
+    ok
+    test the_furnace_keeps_every_atom_and_joule ... ok
+    test the_furnace_refuses_what_it_cannot_do ... ok
+    verdict network 9.50
+    verdict network:dry_flow 12.11
+    verdict network:water 10.89
+    verdict network:carbon_dioxide 2.39
+    verdict netl 19.91
+    verdict netl:dry_flow 27.32
+    verdict netl:water 15.20
+    verdict netl:carbon_dioxide 14.58
+    verdict with_purge_gas 24.89
+    verdict with_purge_gas:dry_flow 19.32
+    verdict with_purge_gas:water 37.63
+    verdict with_purge_gas:carbon_dioxide 8.29
+    ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.92s
+# exit: 0
+# command: scripts/e2e/rc_33_reformer_drum.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 second ok
+    102 numbers, at most 5.0e-07 from reformer_drum.tsv
+2 score  ok
+    recycle_gas drums            1.1911 mol in 100 (1.0)   0.5315 (0.20)  calculated/measured propane 1.117 isobutane 1.055 n-butane 0.919 isopentane 0.523 n-pentane 0.373
+    recycle_gas perfect          3.7123 mol in 100 (1.0)      inf (0.20)  calculated/measured propane 1.406 isobutane 1.735 n-butane 1.817 isopentane 0.000 n-pentane 0.000
+    rich_gas    drums            0.1575 mol in 100 (1.0)   0.4053 (0.20)  calculated/measured propane 1.095 isobutane 1.070 n-butane 0.981 isopentane 0.606 n-pentane 0.474
+    rich_gas    perfect          9.3323 mol in 100 (1.0)      inf (0.20)  calculated/measured propane 4.270 isobutane 8.732 n-butane 11.859 isopentane 0.000 n-pentane 0.000
+    rich_gas    no recontactor   6.6730 mol in 100 (1.0)   1.5726 (0.20)  calculated/measured propane 3.392 isobutane 5.310 n-butane 5.997 isopentane 5.138 n-pentane 4.405
+    rich gas 12.5792 t/h, 12.4 printed: +1.44% (5)
+3 state  ok
+4 networkok
+    RECONTACT1 takes -0.2109 MW of heat and work
+    RECONTACT2 takes -2.9074 MW of heat and work
+    STABILIZER: condenser 12.96 °C, reboiler 238.91 °C, 20.1377 MW into the unit
+    SPLITTER: condenser 99.33 °C, reboiler 177.01 °C, -9.7343 MW into the unit
+    both columns, 312 numbers: at most apart by moles 3.7e-11, K 2.8e-08, flows 4.1e-10, heat 2.5e-10
+    24 hours, 3072 numbers: at most 3.0e-11 of a stream's moles and 2.4e-10 of a step's heat apart
+5 test   ok
+    running 7 tests
+    verdict most_apart 5.0e-7
+    ok
+    test gas_and_liquid_are_in_balance ... ok
+    test nothing_is_lost ... ok
+    test one_phase_and_what_cannot_be ... ok
+    test the_pentanes_break_the_rule ... verdict recycle_gas_mol_in_100 1.1911
+    verdict recycle_gas_heavy_rms 0.5315
+    verdict recycle_gas_perfect_mol_in_100 3.7123
+    verdict rich_gas_mol_in_100 0.1575
+    verdict rich_gas_heavy_rms 0.4053
+    verdict rich_gas_perfect_mol_in_100 9.3323
+    verdict rich_gas_no_recontactor_mol_in_100 6.6730
+    verdict rich_gas_weight_ratio 1.0144
+    ok
+    test the_printed_recycle_gas_is_not_used ... ok
+    test what_is_heavier_than_pentane_fills_the_gap ... verdict recycle_gas_pentane_and_heavier_mol_percent 1.6616
+    verdict recycle_gas_lumped_mol_in_100 0.4509
+    verdict recycle_gas_lumped_heavy_rms 0.0727
+    verdict rich_gas_pentane_and_heavier_mol_percent 0.1652
+    verdict rich_gas_lumped_mol_in_100 0.1602
+    verdict rich_gas_lumped_heavy_rms 0.0591
+    ok
+    test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
+# exit: 0
+# command: scripts/e2e/rc_33_crude_vacuum.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+3 residue ok
+    running 3 tests
+    test a_division_that_leaves_less_than_nothing_is_refused ... ok
+    test pieces_add_up_to_the_residue ... ok
+    verdict next_sulfur holds: 8.9486 % of the measured sulfur, 10 allowed; as in the last cut 15.6986, all above as one 53.6500; on average -6.6759
+    verdict next_density holds: 0.0063 g/cm³, 0.01 allowed; as in the last cut 0.0183, all above as one 0.0654; on average +0.0046
+    also residue numbers: at most 8.2e-3 of what is allowed apart
+    ok
+    test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+4 tower   ok
+    running 5 tests
+    verdict second_tower holds: 104 numbers, at most 5.7e-5 of what is allowed apart
+    ok
+    test every_element_and_every_joule_closes ... verdict tower_books hold every element to the count, heat to 0 J
+    also oil_with_the_gas 1233.9 kg/h counts as light gas oil
+    ok
+    verdict pieces hold: they add up to the printed residue, and the second calculation is at most 2.0e-5 of what is allowed apart
+    ok
+    test the_residue_keeps_its_slices ... also joined 8 slices up to 119 degC, 0.5 kg/h together
+    also slice_gap 1.6e-9 of the residue
+    ok
+    test what_the_products_are_worth_knowing_for ... also light_gas_oil 122.28 t/h, 29.38 wt% of the residue: hydrogen 12.28, sulfur 1.451, carbon residue 0.016 wt%, nitrogen 1087, vanadium 2.49 ppm
+    also heavy_gas_oil 98.42 t/h, 23.65 wt% of the residue: hydrogen 11.70, sulfur 1.771, carbon residue 0.184 wt%, nitrogen 2445, vanadium 10.37 ppm
+    also residue 195.44 t/h, 46.97 wt% of the residue: hydrogen 10.44, sulfur 2.786, carbon residue 22.688 wt%, nitrogen 8661, vanadium 409.09 ppm
+    also overflash 8.60 vol% of the feed, typical 2
+    also light_section 32.6 t/h of liquid at its driest tray, with 0.7 of the heat that the tower of 1992 took out
+    also residue_above_650_F printed and as the sum of its cuts: sulfur 2.32 2.222, nitrogen 4959 5238, vanadium 223 206.2, carbon residue 11.59 11.30
+    also residue_above_756_F printed and as the sum of its cuts: sulfur 2.49 2.358, nitrogen 5245 6062, vanadium 267 247.3, carbon residue 13.74 13.55
+    also residue_above_862_F printed and as the sum of its cuts: sulfur 2.65 2.520, nitrogen 7298 7008, vanadium 319 298.4, carbon residue 16.3 16.44
+    ok
+    test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+1 second  ok
+    208 rows, largest difference 5.3e-09
+2 told    ok
+    law      gas oil 52.74 wt% of the residue (219.5 t/h), overflash 8.60 vol%, wash oil 30.54 vol%, lowest stage 379.3 C; heavy gas oil: sulfur 1.771 wt%, vanadium 10.37 ppm, carbon residue 0.184 wt%
+    line     gas oil 53.43 wt% of the residue (222.3 t/h), overflash 10.69 vol%, wash oil 30.65 vol%, lowest stage 379.0 C; heavy gas oil: sulfur 1.777 wt%, vanadium 10.72 ppm, carbon residue 0.203 wt%
+    average  gas oil 52.85 wt% of the residue (219.9 t/h), overflash 8.57 vol%, wash oil 30.42 vol%, lowest stage 379.3 C; heavy gas oil: sulfur 1.772 wt%, vanadium 10.40 ppm, carbon residue 0.185 wt%
+    residue above 650 F, printed and as the sum of its cuts: sulfur 2.32 2.222, nitrogen 4959 5238, vanadium 223 206.2, nickel 63 58.02, carbon_residue 11.59 11.3; weight 61.84 61.84
+    residue above 756 F, printed and as the sum of its cuts: sulfur 2.49 2.358, nitrogen 5245 6062, vanadium 267 247.3, nickel 76 69.59, carbon_residue 13.74 13.55; weight 51.56 51.56
+    residue above 862 F, printed and as the sum of its cuts: sulfur 2.65 2.52, nitrogen 7298 7008, vanadium 319 298.4, nickel 87 83.39, carbon_residue 16.3 16.44; weight 42.48 42.48
+# exit: 0
+# command: scripts/e2e/rc_33_slow_state.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 0.80s
+PREHEAT-E05   deposit              first     0.0000  last     1.7315  lowest     0.0000  highest     1.7315 m2 K/kW  halved 0.001294
+PREHEAT-E05   duty                 first     9.5343  last     8.9503  lowest     8.9503  highest    12.4221 MW       halved 0.001266
+PREHEAT-E05   lost_duty            first     0.0000  last     1.9770  lowest     0.0000  highest     1.9770 MW       halved 0.001266
+PREHEAT-E05   crude_out            first   233.2328  last   243.1565  lowest   232.3353  highest   246.9974 degC     halved 0.005700
+PREHEAT-E02   deposit              first     0.0000  last     2.4601  lowest     0.0000  highest     2.4601 m2 K/kW  halved 0.001788
+PREHEAT-E02   duty                 first     9.1527  last     5.8824  lowest     5.8824  highest     9.1527 MW       halved 0.001389
+PREHEAT-E02   lost_duty            first     0.0000  last     1.7900  lowest     0.0000  highest     1.8281 MW       halved 0.001388
+PREHEAT-E02   crude_out            first   240.7652  last   218.3467  lowest   217.6708  highest   240.7652 degC     halved 0.006674
+COKE-DRUM-A   wall_lowest          first    54.1544  last   143.0124  lowest    42.6037  highest   143.0124 degC     halved 0.719656
+COKE-DRUM-A   wall_highest         first   395.8462  last   395.8462  lowest   229.8214  highest   395.8462 degC     halved 0.302519
+COKE-DRUM-A   fastest_cooling      first     6.7681  last     0.7535  lowest     0.7535  highest     6.7681 K/min    halved 0.566113
+COKE-DRUM-A   heat_to_air          first    95.5392  last   104.6442  lowest    52.5115  highest   104.6442 MJ/m2    halved 0.010300
+COKE-DRUM-A   coke_heat_to_quench  first   468.6902  last     0.0000  lowest     0.0000  highest   468.6902 MJ/m2    halved 0.002184
+COKE-DRUM-B   wall_lowest          first    42.6037  last    42.6037  lowest    42.6037  highest    98.7288 degC     halved 0.503727
+COKE-DRUM-B   wall_highest         first   395.8462  last   395.3576  lowest   245.4870  highest   395.8462 degC     halved 0.223041
+COKE-DRUM-B   fastest_cooling      first    12.0758  last     6.7681  lowest     0.7535  highest    12.0758 K/min    halved 1.027662
+COKE-DRUM-B   heat_to_air          first    78.2767  last    55.3831  lowest    54.1309  highest   103.9473 MJ/m2    halved 0.010046
+COKE-DRUM-B   coke_heat_to_quench  first   487.4313  last   468.6902  lowest     0.0000  highest   487.4313 MJ/m2    halved 0.008447
+HYDROTREATER  activity             first     1.0000  last     0.9507  lowest     0.9507  highest     1.0000 new      halved 0.000000
+HYDROTREATER  inlet                first   345.0000  last   346.8167  lowest   345.0000  highest   346.8167 degC     halved 0.000000
+HYDROTREATER  bed_average          first   357.4400  last   359.2474  lowest   357.4400  highest   359.2474 degC     halved 0.000000
+HYDROTREATER  sulfur_left          first  2013.4890  last  2013.4890  lowest  2013.4890  highest  2013.4890 ppmw     halved 0.000000
+1992 lines; balances closed: 259927 in whole steps, 519578 in half steps
+169 rows, largest difference 9.2e-07 of the value
+# exit: 0
+# command: scripts/e2e/rc_33_state.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 0.58s
+rows      ok      {'rows': 65760, 'quantities': 89}
+time      ok      {'hours': 24, 'step_s': 3600}
+order     ok      {'rows_per_hour': 2740, 'empty_values': 31}
+origins   ok      {'figure': 102, 'invented': 978, 'none': 31, 'model': 1629}
+levels    ok      {'compared': True}
+figures   ok      {'compared': 1608}
+fires     ok      {'fires': 96, 'largest_relative_gap': 0.0, 'levels': ['1']}
+streams   ok      {'streams': 46}
+elements  ok      {'balances': 2880}
+energy    ok      {'balances': 576}
+mass      ok      {'largest_relative_gap': 3.5617699886947067e-16}
+places    ok      {'ends': 144}
+changes   ok      {'different': 24}
+self-test ok      {'fault': 'rows', 'found': ['rows']}
+self-test ok      {'fault': 'time', 'found': ['time', 'order']}
+self-test ok      {'fault': 'order', 'found': ['order']}
+self-test ok      {'fault': 'origins', 'found': ['origins']}
+self-test ok      {'fault': 'levels', 'found': ['levels']}
+self-test ok      {'fault': 'figures', 'found': ['figures']}
+self-test ok      {'fault': 'streams', 'found': ['streams']}
+self-test ok      {'fault': 'elements', 'found': ['elements']}
+self-test ok      {'fault': 'energy', 'found': ['energy']}
+self-test ok      {'fault': 'mass', 'found': ['mass']}
+self-test ok      {'fault': 'places', 'found': ['places']}
+self-test ok      {'fault': 'fires', 'found': ['fires']}
+self-test ok      {'fault': 'changes', 'found': ['changes']}
+digest    ok      {'blake3': 'db47b82187bc1e6241e9829442cdefee1e4e8330df0a19d38e5d78c05cfd0155', 'bytes': 5262254}
+# exit: 0
+# command: scripts/e2e/rc_33_crude_refinery.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 example ok
+    {"feed":"crude","t_h":637.4999999997132,"hydrogen_kmol_h":0}
+    {"feed":"tower steam","t_h":6.73000000000566,"hydrogen_kmol_h":0}
+    {"feed":"vacuum steam","t_h":2.0806659630206847,"hydrogen_kmol_h":0}
+    {"feed":"cracker air","t_h":166.1804676896052,"hydrogen_kmol_h":0}
+    {"feed":"cracker steam","t_h":16.232834952024152,"hydrogen_kmol_h":0}
+    {"feed":"natural gas and steam","t_h":12.0733660017,"hydrogen_kmol_h":2.1879}
+    {"feed":"furnace gas","t_h":0.181846743561245,"hydrogen_kmol_h":0.158767576}
+    {"feed":"air","t_h":27.06824795637053,"hydrogen_kmol_h":0}
+    {"feed":"TOWERFIRE","t_h":140.51500455840656,"hydrogen_kmol_h":0}
+    {"feed":"VACUUMFIRE","t_h":36.273246821790025,"hydrogen_kmol_h":0}
+    {"feed":"REFORMERFIRE1","t_h":11.842526747579976,"hydrogen_kmol_h":0}
+    {"feed":"REFORMERFIRE2","t_h":11.925315347008038,"hydrogen_kmol_h":0}
+    {"feed":"REFORMERFIRE3","t_h":6.71862051721623,"hydrogen_kmol_h":0}
+    {"feed":"REFORMERFIRE4","t_h":4.432126089758058,"hydrogen_kmol_h":0}
+    {"feed":"TREATERFIRE","t_h":12.920125933821828,"hydrogen_kmol_h":0}
+    {"feed":"COKERFIRE","t_h":59.55476977594551,"hydrogen_kmol_h":0}
+    {"feed":"CRACKERFIRE","t_h":49.17143241449642,"hydrogen_kmol_h":0}
+    {"feed":"BOILERS","t_h":213.52915646484126,"hydrogen_kmol_h":0}
+    {"feed":"NAPHTHAFIRE","t_h":7.31891095734183,"hydrogen_kmol_h":0}
+    {"feed":"STRIPPERFIRE","t_h":9.902059048356895,"hydrogen_kmol_h":0}
+    {"feed":"naphtha to be treated, a copy","t_h":54.0437066241408,"hydrogen_kmol_h":0}
+    {"product":"crude unit gas","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"light naphtha","t_h":10.098536874638487,"hydrogen_kmol_h":0}
+    {"product":"kerosene","t_h":47.140120780434565,"hydrogen_kmol_h":0}
+    {"product":"tower water","t_h":6.73000000000566,"hydrogen_kmol_h":0}
+    {"product":"vacuum gas","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"vacuum naphtha","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"vacuum water","t_h":2.0806659630206847,"hydrogen_kmol_h":0}
+    {"product":"coke","t_h":54.110542417538134,"hydrogen_kmol_h":0}
+    {"product":"coker naphtha","t_h":29.002894382128876,"hydrogen_kmol_h":0}
+    {"product":"coker gas oil","t_h":94.90072233600108,"hydrogen_kmol_h":0}
+    {"product":"cracked LPG","t_h":50.57695239926874,"hydrogen_kmol_h":0}
+    {"product":"cracked gasoline","t_h":97.5110889381418,"hydrogen_kmol_h":0}
+    {"product":"cycle oils","t_h":56.47199130638309,"hydrogen_kmol_h":0}
+    {"product":"cracker flue gas","t_h":177.89921989588157,"hydrogen_kmol_h":0}
+    {"product":"cracker water","t_h":16.232834952024152,"hydrogen_kmol_h":0}
+    {"product":"metals on the catalyst","t_h":0.00169267255204,"hydrogen_kmol_h":0}
+    {"product":"LPG","t_h":8.711492700973686,"hydrogen_kmol_h":1.004345149}
+    {"product":"light reformate","t_h":18.3139055269049,"hydrogen_kmol_h":0}
+    {"product":"heavy reformate","t_h":22.61102302504651,"hydrogen_kmol_h":0}
+    {"product":"condensate","t_h":5.573380382679839,"hydrogen_kmol_h":0}
+    {"product":"unused source","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"second unused source","t_h":0,"hydrogen_kmol_h":0}
+    {"product":"diesel","t_h":109.56834075287135,"hydrogen_kmol_h":0}
+    {"product":"acid gas","t_h":0.628214731441472,"hydrogen_kmol_h":0}
+    {"product":"flue gas","t_h":33.11652767282042,"hydrogen_kmol_h":0.000000001}
+    {"product":"acid gas of the fuel gas","t_h":1.5742503236008358,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the crude heater","t_h":146.13116816664245,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the vacuum heater","t_h":37.72303141532291,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the reformer's heater 1","t_h":12.35930323965866,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the reformer's heater 2","t_h":12.467729335387206,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the reformer's heater 3","t_h":7.024211912091111,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the reformer's heater 4","t_h":4.633718007257678,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the hydrotreater's heater","t_h":13.479802740443771,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the coker's heater","t_h":62.06924900429396,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the heater of the cracker's feed","t_h":51.34847481976511,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the boilers","t_h":222.47125043854456,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the naphtha's heater","t_h":7.646941258952948,"hydrogen_kmol_h":0}
+    {"product":"flue gas of the heater of its stripper","t_h":10.380690631548266,"hydrogen_kmol_h":0}
+    {"product":"treated naphtha","t_h":53.86844352993554,"hydrogen_kmol_h":0}
+    {"product":"vapor of the naphtha's stripper","t_h":0.20100504497181598,"hydrogen_kmol_h":12.768824785}
+    {"product":"hydrogen","t_h":1.5350130275301108,"hydrogen_kmol_h":758.308963047}
+    lane=synthetic gate_eligible=false
+2 second  ok
+    581 rows, largest difference 5.0e-09 of the value
+3 test    ok
+    running 9 tests
+    also apart reactors: at most 2.89e-4 degC at HYDROTREATER outlet, 5.8e-4 of what is allowed, 5 numbers
+    also apart sizes: at most 2.88e-6 1 at REFORMER catalyst, 9.4e-3 of what is allowed, 5 numbers
+    also apart stages: at most 4.34e-4 degC at SPLITTER/stage.37 temperature, 4.3e-3 of what is allowed, 109 numbers
+    also apart streams: at most 3.54e-1 kg/h at SPLITTER.0 A9, 1.6e-2 of what is allowed, 460 numbers
+    also apart sulfur left: at most 1.05e-1 ppmw at HYDROTREATER sulfur_left_per_feed, 5.7e-3 of what is allowed, 2 numbers
+    verdict second_calculation holds 581 numbers
+    ok
+    test every_element_and_every_joule_of_the_whole_site_closes ... also atoms C 45818887287908000 nmol in, as many out
+    also atoms H 81021638465512000 nmol in, as many out
+    also atoms S 305043948846000 nmol in, as many out
+    also atoms N 10733499570310000 nmol in, as many out
+    also atoms O 4738999895034000 nmol in, as many out
+    also atoms Ni 384869273000 nmol in, as many out
+    also atoms V 1595472959000 nmol in, as many out
+    verdict books hold every element to the count, heat to 0 J
+    also in crude: 637.50 t/h
+    also in tower steam: 6.73 t/h
+    also in vacuum steam: 2.08 t/h
+    also in cracker air: 166.18 t/h
+    also in cracker steam: 16.23 t/h
+    also in natural gas and steam: 12.07 t/h
+    also in furnace gas: 0.18 t/h
+    also in air: 27.07 t/h
+    also out crude unit gas: 0.00 t/h
+    also out light naphtha: 10.10 t/h
+    also out kerosene: 47.14 t/h
+    also out tower water: 6.73 t/h
+    also out vacuum gas: 0.00 t/h
+    also out vacuum naphtha: 0.00 t/h
+    also out vacuum water: 2.08 t/h
+    also out coke: 54.11 t/h
+    also out coker naphtha: 29.00 t/h
+    also out coker gas oil: 94.90 t/h
+    also out dry gas: 21.84 t/h
+    also out cracked LPG: 50.58 t/h
+    also out cracked gasoline: 97.51 t/h
+    also out cycle oils: 56.47 t/h
+    also out cracker flue gas: 177.90 t/h
+    also out cracker water: 16.23 t/h
+    also out metals on the catalyst: 0.00 t/h
+    also out fuel gas: 1.32 t/h
+    also out LPG: 8.71 t/h
+    also out light reformate: 18.31 t/h
+    also out heavy reformate: 22.61 t/h
+    also out condensate: 5.57 t/h
+    also out tail gas: 2.04 t/h
+    also out hydrogen: 1.56 t/h
+    also out unused source: 0.00 t/h
+    also out second unused source: 0.00 t/h
+    also out diesel: 109.57 t/h
+    also out acid gas: 0.63 t/h
+    also out flue gas: 33.12 t/h
+    ok
+    test naphtha_in_the_oil_passes_the_bed ... ok
+    test sizes_follow_the_plants_space_velocities ... also gas_to_oil 163.0 Nm3/m3, 163 at the plant
+    also bed inlet 345.0 C, outlet 353.8 C, 1852.2 ppm of sulfur left
+    ok
+    test the_bed_takes_hydrogen_without_steps ... the bed's hydrogen moves by at most 9 µmol when 10 mmol less come in, and the share 1.5e-14 off a line
+    ok
+    test the_crude_meets_the_coldest_stream_first ... told TOWER/pump.naphtha: 143.6 to 80.6 °C, crude 30.0 to 67.8 °C, 13.06 MW
+    told TOWER/kerosene: 146.1 to 90.5 °C, crude 67.8 to 72.5 °C, 1.69 MW
+    told VACUUM/light_gas_oil: 176.9 to 104.8 °C, crude 72.5 to 87.6 °C, 5.51 MW
+    told TOWER/pump.kerosene: 186.3 to 121.3 °C, crude 87.6 to 112.7 °C, 9.47 MW
+    told TOWER/light_diesel: 239.7 to 148.6 °C, crude 112.7 to 117.2 °C, 1.75 MW
+    told TOWER/diesel: 261.7 to 159.5 °C, crude 117.2 to 129.0 °C, 4.63 MW
+    told TOWER/pump.diesel: 275.1 to 230.1 °C, crude 129.0 to 144.7 °C, 6.28 MW
+    told VACUUM/heavy_gas_oil: 292.7 to 189.3 °C, crude 144.7 to 162.3 °C, 7.24 MW
+    told VACUUM/pump.heavy_gas_oil: 292.7 to 206.6 °C, crude 162.3 to 196.6 °C, 14.67 MW
+    told TOWER/gas_oil: 310.5 to 228.6 °C, crude 196.6 to 199.5 °C, 1.26 MW
+    told VACUUM/residue: 379.3 to 258.4 °C, crude 199.5 to 239.6 °C, 18.19 MW
+    ok
+    test the_plants_own_sulfur_range_refuses_leona ... verdict refusal holds code Some(106) at 7330 ppm where the plant's runs began with 12600 to 14400
+    ok
+    test too_little_catalyst_for_the_oil_is_refused_by_name ... ok
+    test traces_of_the_heavy_cuts_go_with_the_kerosene ... also heavy_cuts_in_the_naphtha 55.8 g/h go with the kerosene
+    ok
+    test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 26.42s
+# exit: 0
+# command: scripts/e2e/rc_33_crude_choice.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test-assay        ok      7 tests
+2 blends            ok      1 fails, 2 fails, 3 fails, 4 fails
+3 blends-fault      ok      the forecast is another one
+4 choice            ok      2789 rows
+5 choice-judged     ok      5 holds, 6 holds
+6 choice-faults     ok      exit codes [8, 8]
+7 test-choice       ok      6 tests; second_calculation holds 658 numbers; second_calculation holds 658 numbers
+8 second            ok      1317 rows, largest difference 8.8e-09 of the value
+9 second-fault      ok      the file differs
+# exit: 0
+# command: scripts/e2e/rc_33_no_nan.sh OUT
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 helper    ok      13 cases, 0 wrong
+2 true      ok      74 scripts against their true tables, 0 refuse
+3 planted   ok      174 plants, 0 of them passed a check that should have refused them, 0 scripts without a table
+4 unmended  ok      2 plants, 2 of them passed a check that should have refused them, 0 scripts without a table
+5 tables    ok      139 tables, 0 changed
+# exit: 0

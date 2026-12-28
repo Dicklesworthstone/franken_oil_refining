@@ -1,0 +1,5 @@
+told as it is: 9033.9 kg/h of steam into the deaerator, the turbine's last part gives 7.9784 MW
+told make-up at 278 K: 9640.9 kg/h, -0.0857 MW
+told make-up at 298 K: 8446.2 kg/h, +0.0829 MW
+told four fifths of the reboilers' condensate back: 14025.8 kg/h, -0.7075 MW
+told make-up warmed by hot products to 20 K below the deaerator: 3702.8 kg/h, +0.7495 MW, for 3.858 MW from hot products

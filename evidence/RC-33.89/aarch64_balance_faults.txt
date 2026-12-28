@@ -1,0 +1,18 @@
+fault hour 0, feed.crude enthalpy: a kilowatt more moves the sum by -1000.000 W: seen
+fault hour 0, HEAVYCOOLER.0 enthalpy: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, COOLING/PUMPS cooled: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, COOLING/oils cooled: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, TURBINE/part.2 power: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, MACHINES/rich-gas.1 power: a kilowatt more moves the sum by -1000.000 W: seen
+fault hour 0, PUMPS/feed-water shaft_power: a kilowatt more moves the sum by -1000.000 W: seen
+fault hour 0, COLD/machine power: a kilowatt more moves the sum by -1000.000 W: seen
+fault hour 0, COOLING/COLD cooled: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, FUELGAS.0 enthalpy: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, feed.tower-steam enthalpy: a kilowatt more moves the sum by -1000.000 W: seen
+fault hour 0, BOILERS/tubes gross_heat: a kilowatt more moves the sum by +1000.000 W: seen
+fault hour 0, heavy reformate warms a feed, one end only: the sum opens by +1618.596 kW of +1618.596: seen
+fault hour 0, diesel warms two feeds, one end only: the sum opens by +4118.894 kW of +4118.894: seen
+fault hour 0, kerosene warms a gas, one end only: the sum opens by +177.019 kW of +177.019: seen
+fault hour 0, pumps warm what they lift, one end only: the sum opens by -4607.404 kW of -4607.404: seen
+fault hour 0, propane takes the drum's work, one end only: the sum opens by -72.665 kW of -72.665: seen
+17 faults, 0 not seen as they should be

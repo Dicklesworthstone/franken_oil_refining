@@ -1,0 +1,251 @@
+# command: scripts/e2e/rc_33_cold.sh OUT DAY YEAR
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test              ok      9 tests; judgment 1 FAILS, 2 holds, 3 FAILS, 4 holds
+2 second            ok      the refinery's loop, 82 numbers of cold_reference.tsv: they agree
+3 fault             ok      the refinery's loop, 82 numbers of table.tsv: 1 do not agree
+4 state             ok      cold: 336 balances, 2.6e-12; cooling: 648 balances, 8.7e-13
+5 day-cold          ok      the day's books, 9 in each of 24 hours: at most 2.6e-12 open; the machine takes at least 1.955 times what Carnot's would
+5 day-cooling       ok      24 hours, 528 numbers: second calculation holds
+5 day-pumps         ok      24 hours, 5976 numbers: second calculation holds
+6 state-fault       ok      refused by ['cold']
+6 day-fault         ok      verdict 7 the day a second time, 720 numbers: FAILS
+7 year              ok      the loop's books in 8644 hours: at most 6.4e-13 open; the machine takes at least 1.955 times what Carnot's would
+7 year-weather      ok      119 hours, 1950 numbers and 192 empty cells: as it was judged
+8 year-fault        ok      3 in 1,000 more power in one hour
+    1: FAILS
+    2: holds
+    3: FAILS
+    4: holds
+    5 of the stamped rule: FAILS
+    6 the day and the year: holds
+    7 the day and the year: holds
+# exit: 0
+# command: scripts/e2e/rc_33_condensing.sh OUT DAY YEAR
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test              ok      11 tests; judgment 1 holds, 2 FAILS, 3 FAILS
+2 second-qinshan    ok      110 rows calculated again and 63 only read: the forecast comes out again
+2 second-condensing ok      2 hours, 46 numbers: second calculation holds
+2 second-year       ok      119 hours, 1950 numbers and 192 empty cells: as it was judged
+3 fault-qinshan     ok      110 rows calculated again and 63 only read: the forecast does not come out again
+3 fault-condensing  ok      2 hours, 46 numbers: second calculation fails in 1 numbers
+3 fault-year        ok      119 hours, 1950 numbers and 192 empty cells: 1 are not as they were judged
+4 state             ok      condenser: 144 balances, 6.4e-12; cooling: 648 balances, 8.7e-13
+5 day-condensing    ok      24 hours, 552 numbers: second calculation holds
+5 day-cooling       ok      24 hours, 528 numbers: second calculation holds
+5 day-pumps         ok      24 hours, 5976 numbers: second calculation holds
+6 state-fault       ok      refused by ['condenser']
+6 day-fault         ok      told the steam stands under 3823 to 6744 Pa, and the water runs at 0.46 to 2.86 m/s
+7 year              ok      hours of 2019: 5316 answered, 3328 with the fans' power unsaid, 0 refused, 106 with incomplete reports only, 10 without a report; 119 hours, 1950 numbers and 192 empty cells: as it was judged
+8 year-less         ok      an hour is missing
+8 year-cold         ok      water under the wet bulb
+    1 coefficient 11.61 in 100, 15 allowed: holds
+    2 pressure 0.2050 kPa, 0.2 allowed: FAILS
+    3 against 0.1995 and 0.1360 kPa: FAILS
+    4 the books of the year: holds
+    5 every hour counted once: holds
+    6 the year behaves: holds
+    7 the year a second time, by the rule's limits: FAILS
+    83-7 the same by the limits of RC-33.83: holds
+# exit: 0
+# command: scripts/e2e/rc_33_own_gas.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      983 numbers compared, verdicts on books, enough, law, second
+2 second        ok      983 numbers, at most 4.7e-10 of a number and 4.7e-08 K from the table's
+3 second-fault  ok      983 numbers, at most 4.7e-10 of a number and 1.0e-03 K from the table's
+4 state         ok      burnt 22080 balances, 2.8e-10; steam 792, 2.9e-16; law at most 3.898 and 3.829 ppm on average
+5 day           ok      24 hours, 23592 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20; and at most 3.7e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23
+6 state-fault   ok      burnt: refused by ['burnt']; law: refused by ['elements', 'mass', 'burnt', 'law']; steam: refused by ['steam', 'water', 'turbine']
+7 day-fault     ok      second calculation: fails in 1 numbers
+    law 3.814 ppm where 162 and 60 are allowed, 37630 before the wash
+    enough eleven fires take 14.69 t/h of 23.63, the boilers 8.94
+    books hold every element to the count, heat to 0 J
+    second 983 numbers, at most 3.5e-3 K (0.01) at HYDROTREATER/exchanger feed_in_temperature, 7.8e-5 of a number (1e-4) at NAPHTHATREATER/heater fuel_warmth
+# exit: 0
+# command: scripts/e2e/rc_33_pumps.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      200 numbers compared, verdicts on beside_the_rival, best_efficiency, loads_as_printed, loads_mended, power_at_the_wires, second, seven_stages
+2 second        ok      230 numbers, 0 are not as in the table
+3 second-fault  ok      pump/kasompe-1 best_efficiency forl 77.19317952860604 77.19325672177952
+4 state         ok      pumps: 3264 balances, 4.8e-16
+5 day           ok      at most 4.3e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 5; at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0; 24 hours, 5976 numbers: second calculation holds
+6 state-fault   ok      pumps: refused by ['pumps', 'border']
+7 day-fault     ok      1 hours, 249 numbers: second calculation fails in 1 numbers
+    best_efficiency fails: 6.57 points over 17 pumps where 5
+    beside_the_rival holds: 6.57 points, the rival 7.54
+    power_at_the_wires fails: 37.91 in 100 over 6 groups where 15, the rival 30.07
+    loads_as_printed fails: 593.4 in 100 over 76 loads where 10, the rival 679.4
+    loads_mended fails: 18.43 in 100 where 10, the rival 13.36
+    seven_stages holds: 60.32 in 100, there 63.5, 3.18 points where 5
+    second holds: 200 numbers, at most 4.6e-12 apart where 1e-4
+# exit: 0
+# command: scripts/e2e/rc_33_cooling.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      23 measured states, verdicts on beside_the_rival, both_fans, power_plants, taranto, towers_fan
+2 second        ok      120 numbers, 0 are not as they were foretold
+3 second-fault  ok      netl-b1a tower_fans_kw forl 12169.34729014948 12169.359469347299
+4 state         ok      cooling: 648 balances, 8.7e-13
+5 day           ok      at most 7.2e-04 of a number (allowed 0.001), at COOLING/fans power in hour 17; at most 1.4e-03 K (allowed 0.003), at COOLING/air wet_bulb in hour 17; hour 23 needs the most cells: 3195.49 for 342.388 MW. The most heat has hour 11, 392.923 MW; 24 hours, 528 numbers: second calculation holds
+6 state-fault   ok      heat: refused by ['cooling']; water: refused by ['cooling']
+7 day-fault     ok      24 hours, 528 numbers: second calculation fails in 1 numbers
+    both_fans fails: 123.36 in 100 over 23 states where 20
+    towers_fan fails: 61.84 in 100 over 5 states where 20, the rival 452.10
+    beside_the_rival holds: 123.36 against 247.06
+    power_plants fails: 490.68 in 100 over 21 plants where 20, the rival 262.20
+    taranto fails: +76.29 in 100 of 650 kW where 15, the rival +79.37, with one pump +28.13
+# exit: 0
+# command: scripts/e2e/rc_33_steam_turbine.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      37 numbers compared, verdicts on books, machines, mill, refinery, rival
+2 second        ok      37 numbers, 0 are not as in the table
+3 second-fault  ok      turbine/taranto-tap/2 power 13236358.494470239 13236371.72635849
+4 state         ok      mains and turbine: 480 balances, 4.0e-15
+5 day           ok      24 hours, 23592 numbers: at most 8.1e-05 of a number (allowed 1e-04), at NAPHTHATREATER/heater fuel_warmth in hour 20; and at most 3.7e-03 K (allowed 0.01), at HYDROTREATER/exchanger feed_in_temperature in hour 23
+6 state-fault   ok      turbine: refused by ['turbine']
+7 day-fault     ok      second calculation: fails in 1 numbers
+    refinery fails: 71.46 in 100 where 10, the rival 65.41
+    mill fails: 62.88 in 100 where 10, the rival 51.07
+    rival fails: 67.31 in 100 over all four, 58.68 for 73.9% everywhere
+    machines holds: 37 numbers, at most 5.2e-6 apart where 1e-4
+    books holds: 201.7 t made, 60.0 to the condenser, 25.88 MW
+# exit: 0
+# command: scripts/e2e/rc_33_gas_machines.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      40 numbers compared, verdicts on rival, second, suction, table, turbine
+2 second        ok      42 numbers, 0 are not as in the table
+3 second-fault  ok      compressor/ogj-midwest power 2191861.065428652 2191863.257291065
+4 state         ok      machines: 1728 balances, 7.8e-16
+5 day           ok      at most 2.2e-08 of a number (allowed 0.0001), at MACHINES/air-blower.1 power in hour 10; at most 3.6e-06 K (allowed 0.01), at MACHINES/air-blower.1 temperature_behind in hour 10; 24 hours, 1920 numbers: second calculation holds
+6 state-fault   ok      machines: refused by ['machines', 'pumps']
+7 day-fault     ok      1 hours, 80 numbers: second calculation fails in 1 numbers
+    turbine fails: +62.9 and +66.1 in 100 where 10
+    table fails: 15.95 in 100 over 11 powers where 10
+    rival holds: 15.95 in 100, 42.04 with the efficiency of a turbo machine
+    suction fails: 13.97 in 100 where 10, and the power rises with the pressure in both
+    second holds: 40 numbers, at most 1.4e-6 apart where 1e-4, and 9.2e-6 K where 0.01
+# exit: 0
+# command: scripts/e2e/rc_33_heaters.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 day           ok      310512 lines
+2 second        ok      57 numbers, 13 of them from the day, the largest gap 3.6e-07 in 100 at VACUUM/heater/stack_loss; closest approach in the first hour: 0.28 K beside the day's
+3 second-fault  ok      57 numbers, 13 of them from the day, the largest gap 2.0e-01 in 100 at inter-2018/fired
+4 day-fault     ok      57 numbers, 13 of them from the day, the largest gap 4.2e-01 in 100 at TOWER/heater/heat
+5 state         ok      36 checks, 288 fires
+6 state-fault   ok      refused ['fires']
+7 test          ok      12 stacks, 6 verdicts
+8 test-fault    ok      refused ['crude-2019-01']
+9 figures       ok      5 passed
+    crude-2017-08: foretold 525.2, again 525.164 million Btu an hour
+    crude-2018-06: foretold 505.5, again 505.497 million Btu an hour
+    crude-2019-01: foretold 451.5, again 451.512 million Btu an hour
+    crude-2019-06: foretold 522.9, again 522.912 million Btu an hour
+    crude-2019-08: foretold 522.3, again 522.29 million Btu an hour
+    crude-2019-10: foretold 507.0, again 506.98 million Btu an hour
+    charge-2015: foretold 45.65, again 45.646 million Btu an hour
+    inter-2015: foretold 100.22, again 100.201 million Btu an hour
+    charge-2018: foretold 54.85, again 54.843 million Btu an hour
+    inter-2018: foretold 112.34, again 112.318 million Btu an hour
+    charge-2020: foretold 50.02, again 50.02 million Btu an hour
+    inter-2020: foretold 103.6, again 103.586 million Btu an hour
+    books gap 2.2e-16 allowed 1e-9 hours 24
+    crude-unit miss 94.0 allowed 15
+    crude-unit-rivals forl 94.0 tosco 93.6 trecate 150.9
+    reformer miss 30.1 allowed 15
+    reformer-rivals forl 30.1 semi 13.3 cyclic 7.1
+    second-calculation gap 0.0668 in 100 at REFORMER/heater.4/stack_loss numbers 57 allowed 0.1
+# exit: 0
+# command: scripts/e2e/rc_33_naphtha_treater.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      145 numbers compared, verdicts on copies, design, detroit, second
+2 second        ok      138 numbers, at most 3.9e-10 of a number and 4.6e-08 K from the table's
+3 second-fault  ok      138 numbers, at most 3.9e-10 of a number and 1.0e-03 K from the table's
+4 state         ok      1 stream is a copy; the unit's balances 576, 3.7e-11
+5 day           ok      24 hours, 3312 numbers: at most 3.0e-06 of a number (allowed 1e-04), at ('NAPHTHATREATER/drum', 'gas_amount') in hour 23; and at most 2.5e-03 K (allowed 0.01), at ('NAPHTHATREATER/exchanger', 'closest_approach') in hour 10
+6 state-fault   ok      copies: refused by ['copies']; treated: refused by ['treated']
+7 day-fault     ok      second calculation: fails in 79 numbers
+    design fails +1.0 -28.2 allowed 15
+    detroit fails 117.0 allowed 25
+    copies holds 117.0 and Kaduna's 189.4; the sum 68.9, FORL +36.7, Taranto -38.7
+    second 138 numbers, at most 2.1e-3 K (0.01) and 3.0e-6 of a number (1e-4)
+# exit: 0
+# command: scripts/e2e/rc_33_preheat_train.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 second          ok      140 numbers, largest gap 5.0e-10 at gothenburg E-107AB/hot_out
+2 second-fault    ok      140 numbers, largest gap 2.0e-02 at south-africa heater_inlet
+3 test            ok      6 numbers, 9 verdicts
+4 test-fault      ok      refused ['south-africa:second_law']
+5 figures         ok      5 passed
+6 day             ok      11 exchangers, 24 hours, 528 temperatures, largest gap 3.4e-03 K at TOWER/diesel.warm in hour 0, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC
+7 day-fault       ok      11 exchangers, 24 hours, 528 temperatures, largest gap 1.8e-02 K at PREHEAT/crude.11 in hour 1, 0.01 allowed; the heater's inlet 239.17 to 239.60 degC
+    gothenburg units: forecast 0.552819, plant None, second 0.552819
+    suez heater_inlet: forecast 165.43, plant 253.0, second 165.43
+    suez-stabilizer heater_inlet: forecast 165.63, plant 253.0, second 165.63
+    south-africa first_law: forecast 204.59, plant 223.9, second 204.586
+    suez units: forecast 1.27388, plant None, second 1.27388
+    south-africa second_law: forecast 242.82, plant 223.9, second 242.823
+    second-calculation gap 1.3e-8 numbers 140 allowed 0.01
+    suez miss -87.6 rivals -62.0 -55.5 -87.3 allowed 15
+    suez-heats 38.3 equal 44.7 allowed 40
+    suez-stabilizer miss -87.4 rivals -62.0 -55.5 -87.1 allowed 15
+    suez-stabilizer-heats 38.2 equal 44.7 allowed 40
+    south-africa miss -19.3 rivals -32.9 21.6 -31.8 allowed 15
+    south-africa-heats 49.2 equal 62.4 allowed 40
+    south-africa-second miss 18.9 rivals 29.1 77.1 22.8 -19.3 allowed 15
+    south-africa-second-heats 44.1 equal 63.2 allowed 40
+# exit: 0
+# command: scripts/e2e/rc_33_viscosity.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test-assay        ok      14 tests in 3 programs
+2 mixtures          ok      1 fails, 2 holds, 3 fails, 4 fails, 5 fails, 6 undecided
+3 mixtures-fault    ok      the forecast is another one
+4 oils              ok      16 streams, 33 viscosities, largest difference 3.5e-09, 0 oils with too many or too few
+5 oils-fault        ok      16 streams, 33 viscosities, largest difference 1.0e-05, 0 oils with too many or too few
+6 day               ok      792 viscosities, largest difference 7.8e-08 of the value; 0 wrong []
+7 day-off           ok      792 viscosities, largest difference 1.0e-05 of the value; 0 wrong []
+7 day-missing       ok      789 viscosities, largest difference 7.8e-08 of the value; 1 wrong [(3600, 'TOWER.3', '333K', 'is silent')]
+# exit: 0
+# command: scripts/e2e/rc_33_unit_pumps.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      15 numbers compared, verdicts on beside_the_rival, enough, pump_by_pump, second, sum
+2 second        ok      230 numbers, 0 are not as in the table
+3 second-fault  ok      unit-pump/crude power forl 596.6459033467445 596.6464999929033
+4 state         ok      pumps: 3264 balances, 4.8e-16
+5 day           ok      at most 4.3e-05 of a number (allowed 0.0001), at PUMPS/condensate shaft_power in hour 5; at most 0.0e+00 K (allowed 1e-06), at PUMPS/cooling-water temperature_before in hour 0; 24 hours, 5976 numbers: second calculation holds
+6 state-fault   ok      pumps: refused by ['pumps', 'border']
+7 day-fault     ok      1 hours, 249 numbers: second calculation fails in 1 numbers
+    pump_by_pump fails: 31.10 in 100 over 15 pumps where 15
+    beside_the_rival holds: 31.10 against 32.65
+    sum fails: -17.37 in 100 where 10, the rival -6.15
+    enough holds: 15 pumps of 16 where 12
+    second holds: 30 numbers, at most 2.8e-12 apart where 1e-4
+# exit: 0
+# command: scripts/e2e/rc_33_gas_plant_unit.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 test          ok      24 feeds, 3 verdicts
+2 second        ok      281 numbers, largest difference 5.0e-07 at heat side cooler 2 heat
+3 second-fault  ok      281 numbers, largest difference 1.0e-02 at stage desorber.20 temperature
+4 cuts          ok      51 hydrocarbons
+5 state         ok      trays 8736 balances, 4.3e-12; density 3312 balances, 4.4e-16; parted 4488 balances, 1.1e-10; joined 3240 balances, 4.8e-10
+6 state-fault   ok      parted: refused by ['parted']; joined: refused by ['joined']
+    second_calculation holds 281 numbers
+    limits holds
+    books hold every molecule, heat to 0 J
+# exit: 0
+# command: scripts/e2e/rc_33_tower_width.sh OUT DAY
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu
+1 day           ok      310512 lines
+2 second        ok      94 widths, the largest gap 2.2e-06 m at pengerang/law; 0 rows need the day; 3 sizes in the day's header, the largest gap 7.1e-15 m
+3 second-fault  ok      94 widths, the largest gap 2.0e-03 m at rijeka/law; 0 rows need the day
+4 day-fault     ok      3 sizes in the day's header, the largest gap 2.0e-03 m
+5 test          ok      3 towers, 5 verdicts
+6 test-fault    ok      refused ['pengerang']
+7 older         ok      3 passed
+8 figures       ok      5 passed
+    rijeka: law 6.92, copy 5.821, real 5.6 m
+    pengerang: law 11.65, copy 9.515, real 10.0 m
+    whitegate: law 4.852, copy 4.044, real 4.0 m
+    width law +23.6 +16.5 allowed 15
+    nigeria law 17.15 wanted 11.00 to 13.752
+    whitegate law 5660 at 30 carried 7080 t/day, miss -20.1 allowed -15
+    copy law 20.7 copy 3.7
+    second-calculation gap 2.2e-6 m numbers 94 allowed 0.001
+# exit: 0

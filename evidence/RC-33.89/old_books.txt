@@ -1,0 +1,19 @@
+hour 0: misses 11.998768; named {'water': 7.2808, 'superheat': 2.2992, 'feeds': 6.0039, 'gas': 0.9706, 'air': 0.1435, 'shafts': -5.076, 'fuel': -0.3569, 'machines': 0.4947, 'records TOWER': 0.016, 'records VACUUM': 0.004, 'records CRACKER': 0.1043, 'records SMR': 0.1145} together 11.998763; rest 0.000005
+hour 11: misses 15.535714; named {'water': 12.0142, 'superheat': 1.6389, 'feeds': 6.0039, 'gas': 0.9706, 'air': 0.1461, 'shafts': -5.4574, 'fuel': -0.4034, 'machines': 0.4138, 'records TOWER': 0.016, 'records VACUUM': 0.0041, 'records CRACKER': 0.0745, 'records SMR': 0.1145} together 15.535707; rest 0.000007
+hour 23: misses 10.050513; named {'water': 4.943, 'superheat': 2.4295, 'feeds': 6.004, 'gas': 0.9706, 'air': 0.1482, 'shafts': -4.8756, 'fuel': -0.3115, 'machines': 0.4403, 'records TOWER': 0.016, 'records VACUUM': 0.0041, 'records CRACKER': 0.1676, 'records SMR': 0.1145} together 10.050509; rest 0.000004
+records of steam, share of the fires' heat: 0.00051 to 0.00091
+heat from nowhere, MW: hour 0 16.698, over the day 14.128 to 20.774, mean 17.663
+shafts of feed water's and condensate's pumps, MW: 0.2900, 0.2391 to 0.3611
+   water 7.281 (4.611 to 12.014)
+   superheat 2.299 (1.639 to 2.429)
+   feeds 6.004 (6.004 to 6.004)
+   gas 0.971 (0.971 to 0.971)
+   air 0.144 (0.139 to 0.148)
+   shafts -5.076 (-5.457 to -4.876)
+   fuel -0.357 (-0.403 to -0.311)
+   machines 0.495 (0.414 to 0.495)
+   records TOWER 0.016 (0.016 to 0.016)
+   records VACUUM 0.004 (0.004 to 0.004)
+   records CRACKER 0.104 (0.074 to 0.168)
+   records SMR 0.114 (0.114 to 0.114)
+largest rest 6.724479177933063e-06 MW; 21 feeds 41 products

@@ -1,0 +1,77 @@
+# command: cargo test -p forl-world --test refinery_month
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.87s
+     Running tests/refinery_month.rs ($CARGO_TARGET_DIR/debug/build/forl-world/6d5d347c401e7a2f/out/refinery_month-6d5d347c401e7a2f)
+
+running 61 tests
+test a_battery_from_kept_hours_has_its_own_name ... ok
+test a_battery_is_named_before_anybody_plays_it ... ok
+test a_certificate_costs_a_wait_and_the_tanks_that_stand_in_it ... ok
+test a_changed_character_of_kept_hours_is_found ... ok
+test a_closed_month_names_the_cause_that_was_planted ... ok
+test a_difference_comes_with_what_could_have_been_told ... ok
+test a_line_that_is_no_line_is_answered ... ok
+test a_list_that_is_longer_than_the_table_is_read_to_its_end ... {"month":7,"menu":{"earned_usd":9506419,"most_usd":10201297,"unplanned":0,"ms":405},"list":{"earned_usd":9507741,"most_usd":10202674,"unplanned":0,"ms":431},"list_ran_hours":{"1000/1000/1011":286}}
+{"month":7,"menu":{"earned_usd":9506419,"most_usd":10201297,"unplanned":0,"ms":423},"list":{"earned_usd":9507741,"most_usd":10202674,"unplanned":0,"ms":453},"list_ran_hours":{"1000/1000/1011":286}}
+{"month":7,"menu":{"earned_usd":9506419,"most_usd":10201297,"unplanned":0,"ms":416},"list":{"earned_usd":9506419,"most_usd":10201297,"unplanned":0,"ms":451},"list_ran_hours":{"1000/1000/1000":286}}
+{"month":7,"menu":{"earned_usd":9506419,"most_usd":10201313,"unplanned":0,"ms":448},"list":{"earned_usd":9506419,"most_usd":10201297,"unplanned":0,"ms":452},"list_ran_hours":{"1000/1000/1000":286}}
+ok
+test a_manager_is_told_why_the_refinery_or_the_jetty_refuses ... ok
+test a_month_closes_to_the_last_atom_and_joule_and_plays_the_same_twice ... ok
+test a_month_from_kept_hours_is_the_same_month ... ok
+test a_month_is_planned_with_what_the_first_morning_shows ... ok
+test a_month_of_the_past_has_all_its_prices_or_is_left_out ... ok
+test a_month_s_gasoline_owes_and_its_diesel_is_too_sour_to ... ok
+test a_month_tells_every_chimney_and_every_hour ... ok
+test a_month_that_breaks_a_rule_is_noticed ... ok
+test a_month_that_goes_on_is_the_same_month_until_its_end ... ok
+test a_month_that_is_restored_halfway_ends_the_same ... ok
+test a_planner_does_not_ask_twice_for_what_was_refused ... ok
+test a_planner_that_reads_the_lab_finds_the_inlet_of_a_weak_catalyst ... ok
+test a_planner_without_a_model_goes_colder_only_from_what_is_no_good ... ok
+test a_play_that_cannot_be_is_no_point_of_the_problem ... ok
+test a_player_from_outside_asks_first_and_hears_the_refusal ... ok
+test a_player_of_a_sealed_month_hears_the_book_until_the_lab_speaks ... ok
+test a_program_in_a_set_is_told_the_rules_of_its_own_month ... ok
+test a_program_that_dies_has_played_its_months ... ok
+test a_sale_that_nobody_booked_is_missing_from_its_tank ... ok
+test a_secret_brings_back_its_catalyst_and_its_commitment ... ok
+test a_stop_for_want_of_work_leaves_the_books_right ... ok
+test a_stranger_proves_the_ceiling_from_the_worths_alone ... ok
+test a_tank_takes_as_much_cycle_oil_as_its_sulfur_allows_and_not_a_ton_more ... ok
+test a_tank_that_is_begun_is_emptied_before_the_next_one ... ok
+test every_early_end_is_told ... ok
+test every_play_is_a_point_under_the_ceiling ... shares 0.9318834737400905 0.9995563142512555
+ok
+test full_tanks_and_empty_ones_stop_the_refinery ... ok
+test heat_wears_the_catalyst_and_cold_spares_it ... ok
+test hours_are_counted_the_same_however_an_interval_is_cut ... ok
+test less_diesel_makes_more_heavy_oil_and_too_little_or_too_much_is_refused ... ok
+test many_hours_are_one_hour_added_up_as_often ... ok
+test nobody_holds_the_game_up ... ok
+test parts_of_tanks_are_sold_in_the_order_in_which_they_were_asked_for ... ok
+test players_with_dice_find_no_play_without_a_place_under_the_ceiling ... ok
+test settings_that_look_the_same_to_the_plan_are_told_apart_by_what_they_make ... ok
+test silly_orders_break_nothing_and_those_that_would_are_cut_down ... ok
+test the_books_know_every_tank_from_the_movements_alone ... ok
+test the_expected_price_is_right_on_the_mean ... ok
+test the_help_shows_commands_that_work ... ok
+test the_last_load_brings_the_same_sold_or_kept ... ok
+test the_nine_catalysts_are_those_of_the_printed_runs ... ok
+test the_old_rule_made_up_more_than_the_last_morning_does ... ok
+test the_past_pays_what_the_survey_says_for_what_an_hour_makes ... ok
+test the_planner_learns_how_prices_drift_back ... ok
+test the_same_seed_brings_the_same_ships_and_prices ... ok
+test the_search_finds_the_hole_that_the_month_had ... {"hunter":"knows the end","rule":"the month's own","looks":60,"searched_months":40,"judged_months":200,"last_days":8.21,"leaves":0.702,"more_when_5_percent_dear":-1.055,"pays_usd":100408,"pays_give_or_take_usd":39507,"gift_usd":-54043,"gift_give_or_take_usd":26874,"hole":false}
+{"hunter":"knows the end","rule":"the usual prices, until RC-48","looks":60,"searched_months":40,"judged_months":200,"last_days":8.11,"leaves":0.702,"more_when_5_percent_dear":-1.067,"pays_usd":258520,"pays_give_or_take_usd":39990,"gift_usd":104137,"gift_give_or_take_usd":38423,"hole":true}
+ok
+test the_usual_hour_is_the_example_s_own ... ok
+test the_whole_refinery_is_one_unit_for_as_many_hours_as_its_crude_makes ... ok
+test what_is_kept_overnight_brings_what_was_expected_and_luck ... ok
+test what_is_left_runs_out_at_the_prices_of_the_mornings_after ... ok
+test what_nobody_burned_and_what_burned_leave_by_the_chimneys_alone ... ok
+test whoever_goes_by_last_months_prices_changes_a_month_too_late ... ok
+test whoever_sees_prices_ahead_is_found_out_in_four_months ... ok
+
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 605.41s
+

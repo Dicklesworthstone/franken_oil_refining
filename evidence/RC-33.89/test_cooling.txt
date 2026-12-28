@@ -1,0 +1,79 @@
+# command: cargo test -p forl-flowsheet --test cooling
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+    Finished `test` profile [optimized + debuginfo] target(s) in 13.44s
+     Running tests/cooling.rs ($CARGO_TARGET_DIR/debug/build/forl-flowsheet/f28e68cbd4a42442/out/cooling-f28e68cbd4a42442)
+
+running 9 tests
+test a_fan_stands_still_or_turns ... ok
+test every_joule_has_a_taker ... told 4.74 MW come from two places that are colder than this water, and all of it has a taker. Hot products warm two feeds and a gas with 5.91 MW, and steam gives 0.09
+told 356.4 MW go to 7743 kg/s of water, 40.64 MW of it from the turbine's condenser and the machines' coolers, and 4.58 are pumps' work. The tower takes -0.059 in 100 more or less by its own record
+told make-up 454.9 t/h, 0.714 for a tonne of crude: 364.0 evaporate, 13.94 are drops, 77.1 are let go
+told oils 207.512 MW
+told DEHEXANIZER 2.409 MW
+told GASPLANT 40.110 MW
+told REFSEP 9.708 MW
+told RECONTACT1 0.094 MW
+told SPLITTER 4.283 MW
+told SHIFT 6.278 MW
+told KNOCKOUT 5.113 MW
+told HTSEP 7.963 MW
+told REGENERATOR 3.600 MW
+told GASREGENERATOR 9.255 MW
+told NAPHTHATREATER 9.041 MW
+told TURBINE 35.232 MW
+told MACHINES 5.412 MW
+told STABILIZER 2.798 MW
+told COLD 2.481 MW
+told LIGHTCOOLER 0.556 MW
+told HEAVYCOOLER 0.000 MW
+told PUMPS 4.582 MW
+ok
+test forls_code_gives_what_was_stamped ... told 73 numbers, at most 3.0e-4 apart from the stamped ones where 1e-3
+ok
+test how_the_pilots_fans_slow_down ... told the pilot's fans take 1.92 kW of the tower's speed to the power 1.6905 and 6.32 of the cooler's to 2.6116: 6.04 in 100 where two cubes miss by 34.7. The tower's fan never turned faster than 86.9 in 100
+ok
+test the_air_for_a_wanted_cold_water ... ok
+test the_hardest_hour_needs_every_cell ... told 3277.35 cells are the fewest for 385.53 MW in hour 18. With 3278 the fans turn at 99.949 in 100, and a cell gets 2.555 kg/s of water
+ok
+test the_judgments ... number almeria-01 tower's fan at 22.5 and cooler's at 32.0 in 100: 0.542 kW, measured 0.450 (+20 in 100), the rival 10.83
+number almeria-02 tower's fan at 23.8 and cooler's at 30.6 in 100: 0.484 kW, measured 0.432 (+12 in 100), the rival 12.82
+number almeria-03 tower's fan at 39.8 and cooler's at 0.0 in 100: 0.133 kW, measured 0.382 (-65 in 100), the rival 2.22
+number almeria-04 tower's fan at 50.8 and cooler's at 0.0 in 100: 0.279 kW, measured 0.667 (-58 in 100), the rival 2.75
+number almeria-05 tower's fan at 66.4 and cooler's at 100.0 in 100: 16.468 kW, measured 7.108 (+132 in 100), the rival 10.11
+number almeria-06 tower's fan at 81.7 and cooler's at 100.0 in 100: 17.004 kW, measured 7.863 (+116 in 100), the rival 10.09
+number almeria-07 tower's fan at 39.8 and cooler's at 0.0 in 100: 0.134 kW, measured 0.383 (-65 in 100), the rival 2.13
+number almeria-08 tower's fan at 86.9 and cooler's at 100.0 in 100: 17.239 kW, measured 8.164 (+111 in 100), the rival 6.44
+number almeria-09 tower's fan at 0.0 and cooler's at 30.0 in 100: 0.428 kW, measured 0.272 (+57 in 100), the rival 17.30
+number almeria-10 tower's fan at 24.7 and cooler's at 59.5 in 100: 3.371 kW, measured 1.947 (+73 in 100), the rival 17.23
+number almeria-11 tower's fan at 22.4 and cooler's at 11.0 in 100: 0.045 kW, measured 0.171 (-74 in 100), the rival 6.14
+number almeria-12 tower's fan at 30.1 and cooler's at 34.7 in 100: 0.720 kW, measured 0.595 (+21 in 100), the rival 11.75
+number almeria-13 tower's fan at 30.0 and cooler's at 100.0 in 100: 15.903 kW, measured 6.081 (+162 in 100), the rival 8.26
+number almeria-14 tower's fan at 43.1 and cooler's at 78.7 in 100: 7.904 kW, measured 4.247 (+86 in 100), the rival 10.85
+number almeria-16 tower's fan at 28.6 and cooler's at 20.0 in 100: 0.177 kW, measured 0.336 (-47 in 100), the rival 8.00
+number almeria-17 tower's fan at 43.4 and cooler's at 0.0 in 100: 0.173 kW, measured 0.463 (-63 in 100), the rival 2.44
+number almeria-18 tower's fan at 21.0 and cooler's at 14.6 in 100: 0.069 kW, measured 0.212 (-67 in 100), the rival 8.46
+number almeria-19 tower's fan at 37.5 and cooler's at 21.0 in 100: 0.259 kW, measured 0.485 (-47 in 100), the rival 8.51
+number almeria-20 tower's fan at 38.3 and cooler's at 25.0 in 100: 0.366 kW, measured 0.545 (-33 in 100), the rival 8.77
+number almeria-21 tower's fan at 21.0 and cooler's at 11.0 in 100: 0.041 kW, measured 0.162 (-75 in 100), the rival 4.72
+number almeria-22 tower's fan at 21.0 and cooler's at 26.4 in 100: 0.313 kW, measured 0.342 (-9 in 100), the rival 11.12
+number almeria-23 tower's fan at 21.0 and cooler's at 0.0 in 100: 0.020 kW, measured 0.129 (-85 in 100), the rival 2.40
+number almeria-24 tower's fan at 21.0 and cooler's at 11.0 in 100: 0.041 kW, measured 0.162 (-75 in 100), the rival 6.65
+verdict both_fans fails: 123.36 in 100 over 23 states where 20
+verdict towers_fan fails: 61.84 in 100 over 5 states where 20, the rival 452.10
+verdict beside_the_rival holds: 123.36 against 247.06
+verdict power_plants fails: 490.68 in 100 over 21 plants where 20, the rival 262.20
+verdict taranto fails: +76.29 in 100 of 650 kW where 15, the rival +79.37, with one pump +28.13
+ok
+test the_tower_follows_heat_and_weather ... told the wet bulb is highest at 9.66 °C, and the fans turn fastest at 9.66
+told NETL's fans take 3.6525 to 3.6704 W for a kW of heat, plant B1A's 3.6604
+told at full speed the refinery's fans take 1.411 MW, in this hour 0.840 at 73.6 in 100 of the speed, where the cube would say 0.562
+told in a summer hour of 29 °C with a wet bulb of 23.0 no fan and no number of cells brings the water to 16 °C
+ok
+test told_beside_the_judgments ... told beside the fans 1.31 to 4.85 kW are left of Almería's total, for the pump and all else
+told of the water evaporate, in 100: in NETL's plants 1.51 where its rule says 1.60, in Taranto's 1.69 where the document says 1.80, in FORL's in its first hour 1.31 where NETL's rule says 1.58
+told the tower's rating point is 1825 W at the shaft, 1847 in air of the same wet bulb that holds a fifth of the water it can, 1808 where it holds 95 in 100, and 1938 in the thinner air of Almería, 954 hPa
+ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 35.63s
+

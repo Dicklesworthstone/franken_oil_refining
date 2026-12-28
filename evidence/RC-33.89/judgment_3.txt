@@ -1,0 +1,9 @@
+# command: python3 judge3_89.py OLD_DAY DAY (the script lies beside this file)
+# revision: 4d7d5d5c9b60d7edb07653ee59eeb0c0d5869efa; OLD_DAY is the parent's day, 6109d543166550187b9c5c1ee6da5db857b1c8a749a45801fa69bb2ea475566c
+compare_runs.py ended with 0, 0 numbers refused
+
+{"ts": "2026-12-28T03:37:03+00:00", "quantity": "all that both files hold", "numbers": 284064, "left_out": 19608, "by_a_hair": 1597, "moved": 0, "ok": true}
+24 hours, 12 fires: BOILERS/tubes, COKER/heater, CRACKER/heater, HYDROTREATER/heater, NAPHTHATREATER/heater, NAPHTHATREATER/reboiler, REFORMER/heater.1, REFORMER/heater.2, REFORMER/heater.3, REFORMER/heater.4, TOWER/heater, VACUUM/heater
+gross heat of all fires: at most 4.66e-15 of itself apart, 1e-9 allowed
+{"judgment": 3, "holds": true}
+# exit: 0

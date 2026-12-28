@@ -1,0 +1,4 @@
+2001.jsonl, 2026.jsonl, 2051.jsonl, 2076.jsonl: 604 lines, 100 months, managers: cheats and knows all, follows the prices, idle, plans ahead, usual, waits for a price; 10804 fields, 4800 of them money; moved: {'least_power_left_mw': 600, 'world': 600}
+hundred_proofs.jsonl: 100 lines, 100 months, managers: plans ahead; 189838 fields, 200 of them money; moved: {}
+
+{"judgment": "5, months", "holds": true, "wrong": 0}
