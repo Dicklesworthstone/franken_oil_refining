@@ -16,10 +16,7 @@
 use super::ahead::ships;
 use super::hours::{Hour, Works};
 use super::outside::quoted;
-use super::plant::{
-    CRUDE, CRUDE_ROOM_HOURS, FG_PER_TON, FIRST_HOURS, JETTY_HOURS, Outside, ROOM_HOURS, SHIP_HOURS,
-    STOCKS, makes_fg,
-};
+use super::plant::{CRUDE, FG_PER_TON, FIRST_HOURS, Outside, SHIP_HOURS, STOCKS, makes_fg};
 use forl_flowsheet::network::Digest32;
 use forl_flowsheet::slate::bid::{Bid, BidError, Freight, Terms, price_bounds};
 use forl_opt::SolveError;
@@ -185,11 +182,14 @@ impl Weeks {
     pub fn of(works: &Works, outside: &Outside, ways: Vec<Way>) -> Self {
         let usual = works.usual();
         let hour_kg = kg(works.mass_fg(&usual.crude().inventory));
-        let sized = |crude: u32, others: u32| {
+        let sized = |hours: [u32; STOCKS.len()]| {
             std::array::from_fn(|stock| match stock {
-                CRUDE => hour_kg * i128::from(crude),
-                _ => kg(makes_fg(works, &usual, stock) * u128::from(others)),
+                CRUDE => hour_kg * i128::from(hours[CRUDE]),
+                _ => kg(makes_fg(works, &usual, stock) * u128::from(hours[stock])),
             })
+        };
+        let first = |crude: u32, others: u32| {
+            std::array::from_fn(|stock| if stock == CRUDE { crude } else { others })
         };
         let days = outside.prices.len() - 1;
         let prices = outside.prices[..days].iter();
@@ -197,9 +197,9 @@ impl Weeks {
         Self {
             ways,
             hour_kg,
-            jetty_kg: sized(0, JETTY_HOURS),
-            room_kg: sized(CRUDE_ROOM_HOURS, ROOM_HOURS),
-            opening_kg: sized(SHIP_HOURS, FIRST_HOURS),
+            jetty_kg: sized(first(0, works.size.jetty)),
+            room_kg: sized(works.size.room),
+            opening_kg: sized(first(SHIP_HOURS, FIRST_HOURS)),
             prices: prices.map(|day| day.map(i128::from)).collect(),
             ends: outside.closing().map(i128::from),
             ships: late.collect(),

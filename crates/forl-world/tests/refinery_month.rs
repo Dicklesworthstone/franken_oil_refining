@@ -35,11 +35,12 @@ use month::marks::{Counts, goes_on, left, runs_out};
 use month::outside::{self, help, play_outside};
 use month::plant::{
     self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Outside, ROOM_HOURS,
-    SHIP_HOURS, STOCKS, jetty_fg, makes_fg,
+    SHIP_HOURS, STOCKS, Size, jetty_fg, makes_fg, room_fg,
 };
 use month::proof;
 use month::rins::{self, Made};
 use month::site::{self, own_gas};
+use month::tanks;
 use month::truth::{CATALYSTS, Hidden};
 use month::wide;
 use std::sync::LazyLock;
@@ -2391,4 +2392,166 @@ fn a_list_that_is_longer_than_the_table_is_read_to_its_end() {
     let mut sorted = list;
     sorted.sort();
     assert_eq!(sorted, names);
+}
+
+/// The refinery of these tests with rooms of so many hours more, and the usual jetty.
+fn with_room(more: [u32; STOCKS.len()]) -> Works {
+    let mut size = Size::USUAL;
+    size.room
+        .iter_mut()
+        .zip(more)
+        .for_each(|(room, more)| *room += more);
+    WORKS.with_size(size)
+}
+
+/// Nobody sells, so the first full tank stops the refinery. Each opens with 48 hours in it and has room for 120.
+#[test]
+fn a_larger_tank_fills_up_later_and_only_the_first_full_one_counts() {
+    let hours = |works: &Works| {
+        let idle = play_as(works, works, &quiet(6), Manager::Idle).unwrap();
+        assert_eq!([idle.missing, idle.missing_j], [0, 0]);
+        (idle.hours, idle.world)
+    };
+    let (as_it_is, world) = hours(&WORKS);
+    assert_eq!(as_it_is, 72);
+    assert_eq!(hours(&WORKS.with_size(Size::USUAL)), (as_it_is, world));
+    // A larger tank of gasoline is of no use while the others are full. It is another refinery all the same.
+    let one = hours(&with_room(std::array::from_fn(|stock| {
+        48 * u32::from(stock == GASOLINE)
+    })));
+    assert_eq!(one.0, 72);
+    assert_ne!(one.1, world);
+    let six_hours = hours(&with_room([0, 48, 48, 48, 48, 48, 6, 48]));
+    assert_eq!(six_hours.0, 78);
+    // With 48 hours more for all of them the crude is gone first.
+    assert_eq!(hours(&with_room([48; STOCKS.len()])).0, 120);
+}
+
+/// The refinery has burned 72 hours of crude when it stands, so the second ship finds 168 hours in a tank for 264.
+#[test]
+fn a_ship_leaves_with_what_the_tank_has_no_room_for() {
+    let outside = Outside {
+        late: vec![0, 0],
+        ..quiet(10)
+    };
+    let landed = |more: u32| -> Vec<u32> {
+        let works = with_room(std::array::from_fn(|stock| {
+            more * u32::from(stock == CRUDE)
+        }));
+        let idle = play_as(&works, &works, &outside, Manager::Idle).unwrap();
+        idle.landed.iter().map(|landed| landed.1).collect()
+    };
+    assert_eq!(landed(0), [120, 96]);
+    assert_eq!(landed(10), [120, 106]);
+    assert_eq!(landed(48), [120, 120]);
+}
+
+/// What stands in the words is what the refinery gets, and words that name no such refinery are refused.
+#[test]
+fn a_size_is_read_from_its_words_and_from_no_others() {
+    let mut size = Size::USUAL;
+    size.room[GASOLINE] = 168;
+    size.jetty = 90;
+    assert_eq!(tanks::size("gasoline=168,jetty=90"), Ok(size));
+    assert_eq!(tanks::size("crude=264,coke=120,jetty=60"), Ok(Size::USUAL));
+    assert_eq!(
+        tanks::size("crude=168,lpg=48").unwrap().room[..2],
+        [168, 48]
+    );
+    for (words, why) in [
+        ("", "NAME=HOURS"),
+        ("gasoline", "NAME=HOURS"),
+        ("gasoline=", "gasoline="),
+        ("gasoline=-1", "gasoline=-1"),
+        ("gasoline=47", "from 48"),
+        ("crude=167", "from 168"),
+        ("jetty=0", "from 1 "),
+        ("diesel=2001", "to 2000"),
+        ("petrol=120", "the tanks are crude, lpg, gasoline"),
+        ("diesel=130,diesel=130", "twice"),
+    ] {
+        let refused = tanks::size(words).unwrap_err();
+        assert!(refused.contains(why), "{words}: {refused}");
+    }
+}
+
+/// The planner fills a larger tank further than the usual one could be filled, and loads more in a day at a faster jetty. Its month and its ceiling are
+/// those of the larger refinery, and the ceiling holds.
+#[test]
+fn the_planner_uses_the_tanks_and_the_jetty_that_it_has() {
+    let sites = tanks::sites(&WORKS, 48);
+    assert_eq!(sites.len(), STOCKS.len() + 4);
+    let usual = &sites[0].works;
+    assert_eq!(usual.size, Size::USUAL);
+    let (mut fuller, mut faster) = (0, 0);
+    for month in 1..=3 {
+        let outside = Outside::new(month, 15);
+        for site in &sites[1..] {
+            let works = &site.works;
+            let mut planner = Planner::new(works, &MENU, 15);
+            let played = play(works, &outside, &mut |seen| planner.acts(seen)).unwrap();
+            assert_eq!(planner.unplanned, 0, "{}", site.built);
+            for stock in 0..STOCKS.len() {
+                let most = played.stood.iter().map(|stood| stood[stock]).max().unwrap();
+                assert!(most <= room_fg(works, stock), "{}", site.built);
+                let grown = room_fg(works, stock) > room_fg(usual, stock);
+                fuller += usize::from(grown && most > room_fg(usual, stock));
+            }
+            for sold in &played.sold {
+                let stock = usize::from(sold.stock);
+                assert!(sold.mass_fg <= jetty_fg(works, stock), "{}", site.built);
+                faster += usize::from(sold.mass_fg > jetty_fg(usual, stock));
+            }
+        }
+    }
+    println!(
+        "{fuller} tanks stood fuller than the usual ones hold, {faster} loads were larger than the usual jetty's"
+    );
+    assert!(fuller > 0 && faster > 0);
+}
+
+/// With less room for crude, less of it can wait for a dearer morning, and the ceiling has to count on that.
+#[test]
+fn a_small_crude_tank_lowers_the_ceiling() {
+    let site = |words: &str| tanks::Site {
+        built: words.into(),
+        works: WORKS.with_size(tanks::size(words).unwrap()),
+    };
+    let sites = [site("crude=264"), site("crude=168")];
+    let plays = tanks::month(&sites, &MENU, 1, 30).unwrap();
+    assert!(plays[1].most < plays[0].most);
+    assert_eq!(plays[1].unplanned, 0);
+}
+
+/// What is told of each thing built is the mean over the months of what the planner earned more there, and nothing built earns nothing more.
+#[test]
+fn what_a_tank_is_worth_is_what_the_planner_earns_more_with_it() {
+    let sites = tanks::sites(&WORKS, 48);
+    let few = [0, 3, STOCKS.len() + 1];
+    let plays: Vec<_> = (5..8)
+        .map(|month| {
+            let plays = tanks::month(&sites, &MENU, month, 10).unwrap();
+            assert!(plays.iter().all(|play| play.earned < play.most));
+            plays
+        })
+        .collect();
+    let lines = tanks::told(&WORKS, &sites, &plays, 5, 10);
+    assert_eq!(lines.len(), 3 + sites.len());
+    for site in few {
+        let more = plays
+            .iter()
+            .map(|month| month[site].earned - month[0].earned);
+        let mean = more.sum::<i128>() as f64 / 300.0;
+        let line = &lines[3 + site];
+        println!("{line}");
+        assert!(
+            line.contains(&format!("\"earns_more_usd\":{mean:.0},")),
+            "{line} {mean}"
+        );
+    }
+    assert!(lines[3].contains("\"earns_more_usd\":0,\"earns_give_or_take_usd\":0,"));
+    assert!(
+        lines[3]
+            .contains("\"room_tons_more\":0,\"jetty_tons_a_day_more\":0,\"ran_hours_more\":0.00,")
+    );
 }

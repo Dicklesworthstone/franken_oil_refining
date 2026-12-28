@@ -7,8 +7,8 @@ use super::ahead::{Heat, Planner};
 use super::hours::{Setting, Works};
 use super::luck::{Kept, kept};
 use super::plant::{
-    self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, ROOM_HOURS, Ran, Runner, STOCKS,
-    Sold, asked, jetty_fg, makes_fg, manager, wear_cents,
+    self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, Ran, Runner, STOCKS, Sold, asked,
+    jetty_fg, makes_fg, manager, wear_cents,
 };
 use forl_flowsheet::network::{Digest32, SimTimeNs, WorkUnits};
 use forl_gym_contract::canon::Opaque;
@@ -166,7 +166,7 @@ impl Manager {
             let usual_kg =
                 (makes_fg(works, &works.usual(), stock) * 1000 / FG_PER_TON as u128) as i128;
             let cheap = seen.prices[stock] < i128::from(STOCKS[stock].dollars * 100);
-            let room = usual_kg * i128::from(ROOM_HOURS) - seen.tanks[stock];
+            let room = usual_kg * i128::from(works.size.room[stock]) - seen.tanks[stock];
             if self != Self::Usual && self != Self::Prices && cheap && room > 48 * usual_kg {
                 continue;
             }

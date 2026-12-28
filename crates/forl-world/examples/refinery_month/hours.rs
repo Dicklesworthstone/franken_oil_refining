@@ -7,6 +7,7 @@
 //! The hour is the refinery with its own gas: what burns in its heaters and boilers is its own, and the flue gases leave here. The hydrotreater of the
 //! naphtha works on a copy of a stream, so only its two fires are in the books. Its hydrogen, a fiftieth of a ton an hour, is not.
 
+use super::plant::Size;
 use super::site;
 use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordinate};
 use forl_flowsheet::RunError;
@@ -256,6 +257,8 @@ pub struct Works {
     pub opens: Setting,
     /// The hour that gave the units, the tanks and the jetty their size.
     usual: OnceLock<Arc<Hour>>,
+    /// How many such hours the tanks hold and the jetty loads.
+    pub size: Size,
     book: Mutex<BTreeMap<Setting, Answer>>,
 }
 
@@ -269,8 +272,21 @@ impl Works {
             built: Some(built),
             opens: Setting::USUAL,
             usual: OnceLock::new(),
+            size: Size::USUAL,
             book: Mutex::default(),
         })
+    }
+
+    /// The same refinery with other tanks and another jetty. It knows every hour that this one knows, because no unit changes.
+    pub fn with_size(&self, size: Size) -> Self {
+        Self {
+            basis: site::basis(),
+            built: self.built.clone(),
+            opens: self.opens,
+            usual: OnceLock::from(self.usual()),
+            size,
+            book: Mutex::new(self.book.lock().unwrap().clone()),
+        }
     }
 
     /// The same refinery with a catalyst in its hydrotreater that is so many times as active. Everything else is as large as here.
@@ -284,6 +300,7 @@ impl Works {
             built,
             opens: Setting::USUAL.heated(OPENS_AT),
             usual: OnceLock::from(self.usual()),
+            size: self.size,
             book: Mutex::default(),
         }
     }
@@ -303,6 +320,7 @@ impl Works {
             built: Some(built),
             opens: Setting::USUAL,
             usual: OnceLock::new(),
+            size: self.size,
             book: Mutex::default(),
         })
     }

@@ -163,7 +163,7 @@ struct Month<'a> {
     hidden: Option<Hidden>,
 }
 
-/// `of` each number below `count`, on as many threads as the machine has, in order.
+/// `of` each number below `count`, on as many threads as the machine has, in order. Where it has one, nothing is started.
 pub fn at_once<T: Send>(
     count: usize,
     of: impl Fn(usize) -> Result<T, String> + Sync,
@@ -182,13 +182,21 @@ pub fn at_once<T: Send>(
             done.push((k, of(k)));
         }
     };
-    let mut all = std::thread::scope(|scope| {
-        let threads: Vec<_> = (0..threads).map(|_| scope.spawn(works)).collect();
-        let ended = threads
-            .into_iter()
-            .map(|thread| thread.join().expect("a month that ends"));
-        ended.flatten().collect::<Vec<_>>()
-    });
+    let at_the_same_time = || {
+        std::thread::scope(|scope| {
+            let threads: Vec<_> = (0..threads).map(|_| scope.spawn(works)).collect();
+            let ended = threads
+                .into_iter()
+                .map(|thread| thread.join().expect("a month that ends"));
+            ended.flatten().collect::<Vec<_>>()
+        })
+    };
+    // A browser gives a program no threads.
+    let mut all = if threads > 1 {
+        at_the_same_time()
+    } else {
+        works()
+    };
     all.sort_by_key(|(k, _)| *k);
     all.into_iter().map(|(_, one)| one).collect()
 }

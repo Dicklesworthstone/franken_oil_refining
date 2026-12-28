@@ -3508,6 +3508,11 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 - `refinery_month` says how long it took only when `times` stands behind its three numbers, so that README's commands print the same every time.
 - It knows no freight, no market for Merey and no plant that has tried it, and the rule by which the two crudes mix lost its blind test (RC-33.84).
 
+## 86) What another tank is worth (RC-54)
+
+- `refinery_month --hours FILE tanks [MONTHS] [DAYS] [FIRST] [HOURS]` plays each month at the refinery as it is and again with each tank larger, with all of them larger and with a faster jetty. Two more days of room for gasoline are worth 154,338 ± 39,587 made-up dollars a month to FORL's planner, the most of the eight tanks. What a larger crude tank and a faster jetty are worth to it cannot be told from nothing.
+- `refinery_month --tanks gasoline=168,jetty=90 ...` plays, proves or enters any month at a refinery with other tanks or another jetty. With the usual sizes every month stays what it was.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

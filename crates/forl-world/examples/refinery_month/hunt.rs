@@ -20,8 +20,8 @@ use super::managers::{Morning, Played, play};
 use super::marks::{Counts, goes_on};
 use super::outside::{Player, play_with, quoted};
 use super::plant::{
-    ASKED, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, HEATED, Outside, ROOM_HOURS,
-    SHIP_HOURS, STOCKS, asked, jetty_fg, makes_fg, wear_cents,
+    ASKED, Action, CRUDE, DAY_NS, Dice, FG_PER_TON, HEATED, Outside, SHIP_HOURS, STOCKS, asked,
+    jetty_fg, makes_fg, room_fg, wear_cents,
 };
 use std::cell::{Cell, RefCell};
 use std::fmt;
@@ -68,10 +68,9 @@ impl<'a> Steady<'a> {
             CRUDE => 0.0,
             _ => tons(fg(stock)),
         };
-        let room = |stock| makes_fg(works, &works.usual(), stock) * u128::from(ROOM_HOURS);
         Ok(Self {
             ways: ways.collect::<Result<_, String>>()?,
-            room: std::array::from_fn(|stock| of(stock, &room)),
+            room: std::array::from_fn(|stock| of(stock, &|stock| room_fg(works, stock))),
             jetty: std::array::from_fn(|stock| of(stock, &|stock| jetty_fg(works, stock)).floor()),
             works,
         })
@@ -305,7 +304,7 @@ pub fn wrong(works: &Works, outside: &Outside, played: &Played) -> Option<Wrong>
         let burned: u128 = before.map(|ran| u128::from(ran.hours) * crude).sum();
         // Who lands at the hour of the morning is in the tank when the gauges are read.
         let day = day(landed.0.0 - 1);
-        if landed.1 > SHIP_HOURS || landed_fg > burned + u128::from(CRUDE_ROOM_HOURS) * crude {
+        if landed.1 > SHIP_HOURS || landed_fg > burned + room_fg(works, CRUDE) {
             let why = format!("on day {day} {} hours of crude landed", landed.1);
             return Some(("ships", why));
         }
@@ -413,7 +412,7 @@ fn tank(
         }
         holds = stood(day) + came[stock] - left[stock];
     }
-    let room = makes_fg(works, &works.usual(), stock.max(1)) * u128::from(ROOM_HOURS);
+    let room = room_fg(works, stock.max(1));
     let full = (0..=came.len()).find(|day| stock != CRUDE && stood(*day) > room)?;
     let why = format!("on day {full} the tank of {name} held more than its room");
     Some(("room", why))

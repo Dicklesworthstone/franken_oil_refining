@@ -6,8 +6,8 @@ use super::ahead::{COLDER, HOTTER};
 use super::hours::{Hour, OPENS_AT, SULFUR_PPM, Setting, Works};
 use super::managers::{Manager, Morning, Played, play};
 use super::plant::{
-    ASKED, Action, CRUDE, CRUDE_ROOM_HOURS, FG_PER_TON, HEATED, JETTY_HOURS, LATE_HOURS, Outside,
-    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, askable, asked, jetty_fg, loads, makes_fg, wear_cents,
+    ASKED, Action, CRUDE, FG_PER_TON, HEATED, JETTY_HOURS, LATE_HOURS, Outside, SHIP_HOURS, SHIPS,
+    STOCKS, askable, asked, jetty_fg, loads, makes_fg, wear_cents,
 };
 use std::io::{BufRead, ErrorKind, Write};
 
@@ -164,10 +164,10 @@ fn opening(works: &Works, days: usize) -> String {
         ([crude; STOCKS.len()], [0; STOCKS.len()], [0; STOCKS.len()]);
     for stock in 1..STOCKS.len() {
         hour[stock] = makes_fg(works, &usual, stock) as i128;
-        room[stock] = hour[stock] * i128::from(ROOM_HOURS);
+        room[stock] = hour[stock] * i128::from(works.size.room[stock]);
         jetty[stock] = jetty_fg(works, stock) as i128 / FG_PER_TON * FG_PER_TON;
     }
-    room[CRUDE] = crude * i128::from(CRUDE_ROOM_HOURS);
+    room[CRUDE] = crude * i128::from(works.size.room[CRUDE]);
     // No crude goes over the jetty.
     let [hour, room, jetty] = [(0, hour), (0, room), (1, jetty)]
         .map(|(first, tons)| named(first, &tons, FG_PER_TON as f64));

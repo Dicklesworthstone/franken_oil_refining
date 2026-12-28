@@ -33,6 +33,10 @@
 //! `refinery_month crude [MONTH] [DAY] [HOURS]` says what a parcel of a heavier crude may cost that lands on day DAY (3, from 0) of month MONTH (1) and
 //! would last the refinery HOURS (60) if it ran on nothing else: `refinery_month/crude.rs`. `refinery_month crude trial [PARCELS] [SEED] [FIRST] [LAST]`
 //! draws PARCELS (3) cargos that are not what their papers say, and tells how many of those from FIRST to LAST (all) the range holds: `refinery_month/cargo.rs`.
+//! `refinery_month tanks [MONTHS] [DAYS] [FIRST] [HOURS]` lets the planner play each month again with each tank larger by what the usual refinery makes
+//! in so many HOURS (48), and with a faster jetty, and says what that was worth: `refinery_month/tanks.rs`.
+//! `refinery_month [--hours FILE] --tanks gasoline=168,jetty=90 ...` begins any of these at a refinery whose tanks hold, and whose jetty loads in a day, what the
+//! usual refinery makes in so many hours. The rules in words name the usual sizes, and the first line of a month names those that it has.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
 //! `refinery_month proof [MONTHS] [DAYS] [FIRST]` (or `sealed proof`) prints a planned month for somebody who does not trust FORL: `refinery_month/proof.rs`.
 //! `refinery_month keep [A B C ...]` prints the settled hours of the planner's menu and of these settings, and `refinery_month --hours FILE ...` begins any of the
@@ -83,6 +87,8 @@ pub mod plant;
 pub mod proof;
 #[path = "refinery_month/rins.rs"]
 pub mod rins;
+#[path = "refinery_month/tanks.rs"]
+pub mod tanks;
 #[path = "refinery_month/truth.rs"]
 pub mod truth;
 #[path = "refinery_month/wide.rs"]
@@ -219,12 +225,30 @@ fn sealed_months(book: &Works, months: Range<u64>, days: usize) -> Result<(), St
 #[allow(dead_code)]
 fn main() -> Result<(), String> {
     let mut args: Vec<String> = std::env::args().skip(1).collect();
-    if args.first().is_none_or(|word| word != "--hours") {
-        return run(args, Works::new);
-    }
-    let file = args.get(1).ok_or("--hours FILE")?;
-    let text = std::fs::read_to_string(file).map_err(|error| format!("{file}: {error}"))?;
-    run(args.split_off(2), || Works::kept(&text))
+    let mut option = |name: &str| -> Result<Option<String>, String> {
+        if args.first().is_none_or(|word| word != name) {
+            return Ok(None);
+        }
+        let rest = args.split_off(2.min(args.len()));
+        let value = args.pop().filter(|_| args.len() == 1);
+        args = rest;
+        value
+            .map(Some)
+            .ok_or(format!("{name} needs a word behind it"))
+    };
+    let file = option("--hours")?;
+    let size = option("--tanks")?.map(|words| tanks::size(&words));
+    let size = size.transpose()?.unwrap_or(plant::Size::USUAL);
+    let text =
+        file.map(|file| std::fs::read_to_string(&file).map_err(|error| format!("{file}: {error}")));
+    let text = text.transpose()?;
+    run(args, || {
+        let works = text.map_or_else(Works::new, |text| Works::kept(&text))?;
+        Ok(match size == works.size {
+            true => works,
+            false => works.with_size(size),
+        })
+    })
 }
 
 /// The program, at a refinery that is asked for when there is something to play.
@@ -423,6 +447,21 @@ pub fn run(
                 say(&wide::told(month))?;
             }
             if let Some(line) = wide::mean(&wide, MENU.len(), list.len()) {
+                say(&line)?;
+            }
+        }
+        Some("tanks") => {
+            if sealed {
+                return Err("tanks are built at the refinery that everybody knows".into());
+            }
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            let hours = u32::try_from(number(4, 48)?).map_err(|error| error.to_string())?;
+            works.prepare(&MENU);
+            let sites = tanks::sites(&works, hours);
+            let plays = at_once(months as usize, |month| {
+                tanks::month(&sites, &MENU, first + month as u64, days as usize)
+            })?;
+            for line in tanks::told(&works, &sites, &plays, first, days) {
                 say(&line)?;
             }
         }

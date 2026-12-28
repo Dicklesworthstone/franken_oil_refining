@@ -19,8 +19,8 @@
 use super::hours::{OPENS_AT, SULFUR_PPM, Setting, Works};
 use super::managers::{Manager, Morning, Played};
 use super::plant::{
-    Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, DAYS, FIRST_HOURS, HEATED, LATE_HOURS, Outside,
-    ROOM_HOURS, SHIP_HOURS, SHIPS, STOCKS, jetty_fg, makes_fg, wear_cents,
+    Action, CRUDE, DAY_NS, DAYS, FIRST_HOURS, HEATED, LATE_HOURS, Outside, SHIP_HOURS, SHIPS,
+    STOCKS, jetty_fg, makes_fg, room_fg, wear_cents,
 };
 use forl_flowsheet::network::Digest32;
 use forl_opt::check::{Certificate, check};
@@ -247,10 +247,8 @@ impl<'a> Plant<'a> {
     /// Kilograms that a tank has room for, rounded up.
     fn room(&self, stock: usize) -> i128 {
         match stock {
-            CRUDE => i128::from(CRUDE_ROOM_HOURS) * self.hour,
-            _ => up_to_a_kg(
-                makes_fg(self.works, &self.works.usual(), stock) * u128::from(ROOM_HOURS),
-            ),
+            CRUDE => i128::from(self.works.size.room[CRUDE]) * self.hour,
+            _ => up_to_a_kg(room_fg(self.works, stock)),
         }
     }
 }
@@ -505,7 +503,7 @@ impl<'a> Planner<'a> {
         let room = std::array::from_fn(|stock| {
             let hour = match stock {
                 CRUDE => 0,
-                _ => plant.room(stock) / i128::from(ROOM_HOURS),
+                _ => plant.room(stock) / i128::from(self.works.size.room[stock]),
             };
             (plant.room(stock) - hour).max(seen.tanks[stock])
         });

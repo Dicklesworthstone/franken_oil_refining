@@ -8,10 +8,7 @@ use super::ahead::{Ceiling, ships};
 use super::hours::{HOUR_NS, Works};
 use super::managers::Played;
 use super::outside::quoted;
-use super::plant::{
-    CRUDE, CRUDE_ROOM_HOURS, Outside, ROOM_HOURS, SHIP_HOURS, STOCKS, jetty_fg, makes_fg,
-    wear_cents,
-};
+use super::plant::{CRUDE, Outside, SHIP_HOURS, STOCKS, jetty_fg, makes_fg, room_fg, wear_cents};
 
 fn list(items: impl IntoIterator<Item = impl ToString>) -> String {
     let items: Vec<_> = items.into_iter().map(|item| item.to_string()).collect();
@@ -31,10 +28,7 @@ pub fn told(
     let crude = works.mass_fg(&usual.crude().inventory);
     let settings = ceiling.settings(played);
     let tanks = (0..STOCKS.len()).map(|stock| {
-        let room = match stock {
-            CRUDE => crude * u128::from(CRUDE_ROOM_HOURS),
-            _ => makes_fg(works, &usual, stock) * u128::from(ROOM_HOURS),
-        };
+        let room = room_fg(works, stock);
         format!(
             "{{\"name\":{},\"room_fg\":{room},\"opens_fg\":{}}}",
             quoted(STOCKS[stock].name),

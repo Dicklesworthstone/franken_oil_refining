@@ -110,6 +110,7 @@ impl Works {
             built: None,
             opens: Setting::USUAL,
             usual: OnceLock::new(),
+            size: Size::USUAL,
             book: Mutex::new(book),
         })
     }

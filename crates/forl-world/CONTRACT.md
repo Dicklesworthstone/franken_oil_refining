@@ -2239,6 +2239,27 @@ the card, `cargo.rs` the parcel that is not what its papers say.
 - `refinery_month crude trial [PARCELS] [SEED] [FIRST] [LAST]` draws cargos that miss their papers and counts how many are worth something inside the range. `scripts/verify/check_card.py` reads what `crude` prints and proves both
   bounds without FORL.
 
+### What another tank is worth (RC-54)
+
+`refinery_month --hours FILE tanks [MONTHS] [DAYS] [FIRST] [HOURS]` plays each month at the refinery as it is, and again with each tank larger by what the usual refinery makes in 48 hours, with all of them larger, with a jetty
+that loads half as much again, and with all of that. The planner, its menu, the ships and the prices are the same every time, and every tank opens the month with what it holds today. So the difference is what the new steel earned.
+
+- **The best one is gasoline's: 154,338 ± 39,587 made-up dollars a month** (95%, months 7101 to 7200 of 30 days, declared beforehand). It holds 7,130 tons more. It had been the best of eight in the hundred months before, also declared, with
+  100,753 ± 36,328, and because the best of eight is partly the luckiest, the second hundred is the number to quote. There it was the best of the eight again.
+- **The others**, in months 7001 to 7100: diesel 82,509 ± 33,100, heavy oil 78,002 ± 24,425, kerosene 38,126 ± 12,930, LPG 32,014 ± 9,873, coker naphtha 11,633 ± 5,128, coke 4,421 ± 1,704. A larger crude tank brought 2,252 ± 4,469, which is
+  not to be told from nothing, and it changed one month of the hundred. The second hundred says the same of it, -86 ± 170.
+- **How much that is.** Two more days of room earn in a month about what an hour or so of that product sells for at its usual price: 0.77 to 1.22 hours for each of the seven in the first hundred, 0.63 to 1.48 in the second, where gasoline has the 1.48. In this game prices of all products swing by the same rule.
+  The tanks do not help each other either. All eight together earn 350,295 ± 62,791, and the eight numbers above add up to 349,710.
+- **The crude tank can be made larger, or smaller down to 168 hours.** Below that a ship can find it full although the refinery never stood, and neither the ceiling nor `scripts/verify/check_month.py` counts on that. So such a size is refused.
+- **What a faster jetty is worth to this planner cannot be told from nothing**, -1,116 ± 23,144 and then 4,184 ± 23,912, although the ceiling rises by 373,445 ± 16,829. It helps whoever knows which morning is the dearest, and the planner only knows that a high price drifts back.
+- **What there was to win.** With gasoline's tank the ceiling rises by 233,846 ± 28,146 in the second hundred. A ceiling knows every price and ship beforehand. The planner got 66% of that,
+  and in the first hundred between 44 and 57% of what each of the seven product tanks had to give.
+- **Any size.** `--tanks gasoline=168,jetty=90` in front of a command gives it a refinery whose tanks hold, and whose jetty loads in a day, what the usual refinery makes in so many hours. So an agent can play there, and
+  `scripts/verify/check_month.py` can check such a month's proof without FORL. With the usual sizes every month stays what it was, to the byte.
+- **What it does not show.** Prices are made up, and what a tank earns hangs on how much they move, which was not tried. The refinery is short of tanks. It has room for five days of each product and eleven of crude, where an old rule
+  of thumb for refineries (W. L. Nelson, 1973, in the [Oil & Gas Journal](https://www.ogj.com/home/article/17215046/statistical-method-used-to-estimate-refining-tankage)) asks for several times as much. Nothing is taken off for building or keeping a tank. A real
+  tank also covers for units that fail, and no unit fails here.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

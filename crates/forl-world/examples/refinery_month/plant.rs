@@ -59,6 +59,26 @@ pub const ROOM_HOURS: u32 = 120;
 pub const FIRST_HOURS: u32 = 48;
 /// The jetty loads as much of each product in a day as the usual refinery makes in so many hours.
 pub const JETTY_HOURS: u32 = 60;
+/// How large the tanks and the jetty are, in hours of what the usual refinery takes and makes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Size {
+    /// What each tank holds at most. In every size a month opens with the same in them.
+    pub room: [u32; STOCKS.len()],
+    /// What the jetty loads of each product in a day.
+    pub jetty: u32,
+}
+impl Size {
+    /// The size that every month has, unless somebody asks what another one were worth.
+    pub const USUAL: Self = {
+        let mut room = [ROOM_HOURS; STOCKS.len()];
+        room[CRUDE] = CRUDE_ROOM_HOURS;
+        Self {
+            room,
+            jetty: JETTY_HOURS,
+        }
+    };
+}
+
 /// The side products can be asked for within these bounds, in thousandths of the usual flow. The refinery itself may refuse sooner.
 pub const ASKED: [u16; 2] = [800, 1200];
 /// The hydrotreater's oil can come in so many kelvins colder or hotter than usual. One kelvin more, and the coldest is below what the law of its
@@ -443,7 +463,7 @@ impl<'a> Standing<'a> {
         let kernel = Refinery::new(works, hour);
         let site = UnitCardRef {
             id: UnitCardId::parse("card:site:l0:refinery-month@0.1.0").unwrap(),
-            digest: Digest32::of("forl.refinery-month.site.v1", b"tanks around one unit"),
+            digest: Digest32::of("forl.refinery-month.site.v1", &around(works.size)),
         };
         let spec = kernel.spec().clone();
         let graph = FlowsheetGraph::new(GraphSpec {
@@ -464,6 +484,16 @@ impl<'a> Standing<'a> {
             kernel,
         }
     }
+}
+
+/// The site's card in words. Another size is another site.
+fn around(size: Size) -> Vec<u8> {
+    let mut words = b"tanks around one unit".to_vec();
+    if size != Size::USUAL {
+        let hours = size.room.iter().chain([&size.jetty]);
+        words.extend(hours.flat_map(|hours| hours.to_le_bytes()));
+    }
+    words
 }
 
 /// What the manager may change, and what came of it.
@@ -608,7 +638,17 @@ pub fn askable(setting: Setting) -> Result<(), String> {
 
 /// The most of a product that the jetty loads in a day.
 pub fn jetty_fg(works: &Works, stock: usize) -> u128 {
-    makes_fg(works, &works.usual(), stock) * u128::from(JETTY_HOURS)
+    makes_fg(works, &works.usual(), stock) * u128::from(works.size.jetty)
+}
+
+/// The most that a tank holds.
+pub fn room_fg(works: &Works, stock: usize) -> u128 {
+    let usual = works.usual();
+    let hour = match stock {
+        CRUDE => works.mass_fg(&usual.crude().inventory),
+        _ => makes_fg(works, &usual, stock),
+    };
+    hour * u128::from(works.size.room[stock])
 }
 
 pub fn mass_fg(state: &OperationalState<'_>, stock: usize) -> u128 {
@@ -711,11 +751,9 @@ impl<'a> Plant<'a> {
             .works
             .hours_of(crude.inventory())
             .ok_or(PlantError::Stock(CRUDE))?;
-        let usual = self.works.usual();
         let mut hours = most.min(there);
         for stock in 1..STOCKS.len() {
-            let room = makes_fg(self.works, &usual, stock) * u128::from(ROOM_HOURS);
-            let free = room.saturating_sub(mass_fg(state, stock));
+            let free = room_fg(self.works, stock).saturating_sub(mass_fg(state, stock));
             let fits = free / makes_fg(self.works, control.hour(), stock).max(1);
             hours = hours.min(u32::try_from(fits).unwrap_or(u32::MAX));
         }
@@ -977,7 +1015,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
                     .works
                     .hours_of(crude.inventory())
                     .ok_or(PlantError::Stock(CRUDE))?;
-                let hours = hours.min(CRUDE_ROOM_HOURS - there.min(CRUDE_ROOM_HOURS));
+                let hours = hours.min(self.works.size.room[CRUDE].saturating_sub(there));
                 if hours == 0 {
                     self.landed.push(Landed(now, 0));
                     return Ok(EventOutcome {
@@ -1032,20 +1070,14 @@ fn clock(name: &str, hours: i64) -> ClockSchedule {
 fn farm(works: &Works) -> TankFarm<'_> {
     let usual = works.usual();
     let seeds = (0..STOCKS.len()).map(|stock| {
-        let (holds, room_fg) = match stock {
-            CRUDE => (
-                vec![(usual.crude(), SHIP_HOURS)],
-                works.mass_fg(&usual.crude().inventory) * u128::from(CRUDE_ROOM_HOURS),
-            ),
+        let holds = match stock {
+            CRUDE => vec![(usual.crude(), SHIP_HOURS)],
             _ => {
                 let runs_in = usual
                     .leaves
                     .iter()
                     .filter(|(name, _)| STOCKS[stock].from.contains(name));
-                (
-                    runs_in.map(|(_, stream)| (stream, FIRST_HOURS)).collect(),
-                    makes_fg(works, &usual, stock) * u128::from(ROOM_HOURS),
-                )
+                runs_in.map(|(_, stream)| (stream, FIRST_HOURS)).collect()
             }
         };
         let parts: Vec<_> = holds
@@ -1060,7 +1092,7 @@ fn farm(works: &Works) -> TankFarm<'_> {
                 envelope: MassEnvelope {
                     heel_fg: 0,
                     minimum_stock_fg: 0,
-                    maximum_fg: room_fg,
+                    maximum_fg: room_fg(works, stock),
                 },
             },
             contents: TankContents::plain(StreamInventory::mix(works.layout(), &parts).unwrap()),
