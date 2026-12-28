@@ -9,6 +9,7 @@
 use super::hours::{
     Answer, HOUR_NS, Hour, HourError, OFF_SPEC, Refinery, Setting, Works, hours_between,
 };
+use super::orders;
 use super::site::refinery::plant::plant;
 use forl_clock::{
     ClockDecl, ClockName, ClockSchedule, ClockSet, EventKey, PriorityClass, ScheduledEvent,
@@ -374,6 +375,11 @@ pub enum PlantError {
     Stock(usize),
 }
 
+/// Whole kilograms, as a gauge shows them.
+pub fn kilograms(fg: u128) -> i128 {
+    (fg / 1_000_000_000_000_000_000) as i128
+}
+
 /// One load of a product.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Sold {
@@ -698,16 +704,19 @@ impl<'a> OrderAdapter<'a> for Control<'a> {
     fn digest(&self) -> Digest32 {
         self.identity()
     }
-    /// This month knows no standing orders.
+    /// An order sells like a manager who stands there, and by the same rules.
     fn apply(
         &mut self,
-        _: &mut OperationalState<'a>,
+        state: &mut OperationalState<'a>,
         _: &StandingOrder,
-        _: &BoundedAction,
+        action: &BoundedAction,
         _: OrderActionKind,
-        _: &mut dyn WorkMeter,
+        meter: &mut dyn WorkMeter,
     ) -> Result<OperationalEffect, MoveFailure<PlantError>> {
-        Err(MoveFailure::Refused(DecisionRefusal::PrecheckFailed))
+        meter.charge(WorkUnits(1)).map_err(MoveFailure::Stopped)?;
+        let (stock, tons) =
+            orders::loaded(action).ok_or(MoveFailure::Refused(DecisionRefusal::PrecheckFailed))?;
+        self.sell(state, stock, tons)
     }
 }
 
@@ -977,12 +986,8 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
         let effect = match *event.payload() {
             Event::Morning { day, prices } => {
                 // Whole kilograms and whole cents.
-                let levels = (0..STOCKS.len()).map(|stock| {
-                    (
-                        level(stock),
-                        (mass_fg(state, stock) / 1_000_000_000_000_000_000) as i128,
-                    )
-                });
+                let levels =
+                    (0..STOCKS.len()).map(|stock| (level(stock), kilograms(mass_fg(state, stock))));
                 let prices = prices
                     .iter()
                     .enumerate()
@@ -1057,7 +1062,7 @@ impl<'a> SyntheticPlant<'a> for Plant<'a> {
 // The opening
 // ---------------------------------------------------------------------------------------------------------------------------
 
-fn clock(name: &str, hours: i64) -> ClockSchedule {
+pub fn clock(name: &str, hours: i64) -> ClockSchedule {
     let declared = ClockDecl::fixed(
         ClockName::parse(name).unwrap(),
         hours * HOUR_NS,
@@ -1119,10 +1124,12 @@ fn farm(works: &Works) -> TankFarm<'_> {
     .unwrap()
 }
 
+/// With `sleeps` the manager may also leave standing orders (`orders.rs`).
 pub fn opening<'a>(
     works: &'a Works,
     id: &SeasonId,
     outside: &Outside,
+    sleeps: bool,
 ) -> Option<Opening<'a, Plant<'a>>> {
     if id != &season() {
         return None;
@@ -1205,13 +1212,17 @@ pub fn opening<'a>(
         seats: vec![SeatPlan {
             seat: manager(),
             role: "Manager".into(),
-            // A setting, and one load of each product.
-            max_moves_per_wake: STOCKS.len() as u8,
+            // A setting, and one load of each product. An order for each of them comes on top.
+            max_moves_per_wake: STOCKS.len() as u8 * if sleeps { 2 } else { 1 },
             wakes_per_season: days as u32 + 1,
             routine: vec![clock("day", 24)],
             on_request: Vec::new(),
         }],
-        scopes: Vec::new(),
+        scopes: if sleeps {
+            orders::scopes(works)
+        } else {
+            Vec::new()
+        },
         clocks: ClockSet::new(vec![clock("ops", 24)]).unwrap(),
         events,
         closes: (1..=days)
@@ -1230,7 +1241,12 @@ pub fn opening<'a>(
 pub type Runner<'a> = ProvisionalRunner<'a, Plant<'a>>;
 
 pub fn runner(works: &Works, outside: Outside) -> Runner<'_> {
-    ProvisionalRunner::new(move |id| opening(works, id, &outside))
+    ProvisionalRunner::new(move |id| opening(works, id, &outside, false))
+}
+
+/// The same month for a manager who may leave standing orders.
+pub fn runner_with_orders(works: &Works, outside: Outside) -> Runner<'_> {
+    ProvisionalRunner::new(move |id| opening(works, id, &outside, true))
 }
 
 /// The largest difference of any element (nmol) or of ash (µg) between what the tanks hold and what came, left and was sold, by the plant's own list.

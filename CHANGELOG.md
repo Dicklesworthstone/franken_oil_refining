@@ -3517,6 +3517,10 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 - `refinery_month --hours FILE wakes [MONTHS] [DAYS] [FIRST]` plays the planner that makes a new plan every morning beside the same planner when it sleeps between its plans. It wakes after so many days, for a ship that comes before the plan has it, or for a price that is off. In a hundred declared months three plans a month keep 85% of what thirty are worth over the usual manager, and to be woken by a price shows no gain there over looking by the calendar.
 
+## 88) Standing orders in the refinery's month (RC-56)
+
+- `refinery_month --hours FILE orders [MONTH] [DAYS] [alone]` is the month for a player who need not come back every morning: it leaves orders that sell at a price or when a tank is full, says what should wake it, and sleeps. The gym's order runtime carries them out. `orders trial [MONTHS] [DAYS] [FIRST]` lets the planner leave such orders. In a hundred declared months one look a month with standing orders keeps 92% of what thirty looks are worth over the usual manager. For a sleep of three days it is better to follow the plan; for five, seven and ten days the two cannot be told apart.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

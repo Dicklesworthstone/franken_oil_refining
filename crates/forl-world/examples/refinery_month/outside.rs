@@ -4,7 +4,8 @@
 
 use super::ahead::{COLDER, HOTTER};
 use super::hours::{Hour, OPENS_AT, SULFUR_PPM, Setting, Works};
-use super::managers::{Manager, Morning, Played, play};
+use super::managers::{Game, Manager, Morning, Played};
+use super::orders::{Orders, Rest, Slept, Word};
 use super::plant::{
     ASKED, Action, CRUDE, FG_PER_TON, HEATED, JETTY_HOURS, LATE_HOURS, Outside, SHIP_HOURS, SHIPS,
     STOCKS, askable, asked, jetty_fg, loads, makes_fg, wear_cents,
@@ -301,6 +302,25 @@ pub fn play_outside(
     }
 }
 
+/// The month for a player who may leave standing orders and sleep.
+pub fn sleep_outside(
+    works: &Works,
+    outside: &Outside,
+    hears: impl BufRead,
+    says: impl Write,
+) -> Result<Played, String> {
+    let mut pipes = Pipes {
+        hears,
+        says,
+        broken: None,
+    };
+    let (played, _) = plays([works, works], outside, &mut pipes, true)?;
+    match pipes.broken {
+        Some(error) => Err(format!("the player is gone: {error}")),
+        None => Ok(played),
+    }
+}
+
 /// The same with any player. If no more lines come, the refinery runs on as it was set and sells nothing more, and the number is the day on which that
 /// began.
 pub fn play_with(
@@ -309,11 +329,45 @@ pub fn play_with(
     outside: &Outside,
     player: &mut dyn Player,
 ) -> Result<(Played, Option<usize>), String> {
+    plays([book, works], outside, player, false)
+}
+
+/// What the morning's line says beside the rest to a player who slept.
+fn since(slept: &Slept) -> String {
+    let woken = slept.woken.iter().map(|when| quoted(&when.to_string()));
+    let sold = slept.sold.map(|fg| fg as i128);
+    format!(
+        ",\"slept\":{},\"woken_by\":[{}],\"orders_sold_tons\":{{{}}}}}",
+        slept.mornings.unwrap_or(0),
+        woken.collect::<Vec<_>>().join(","),
+        named(1, &sold, FG_PER_TON as f64)
+    )
+}
+
+fn plays(
+    [book, works]: [&Works; 2],
+    outside: &Outside,
+    player: &mut dyn Player,
+    sleeps: bool,
+) -> Result<(Played, Option<usize>), String> {
     let mut gone = None;
+    let mut orders = Orders::default();
     let sealed = !std::ptr::eq(book, works);
     player.hear(&opening(book, outside.prices.len() - 1));
-    let mut acts = |seen: &Morning| {
-        player.hear(&morning(seen));
+    let mut acts = |seen: &Morning, slept: &Slept| {
+        let line = morning(seen);
+        player.hear(&match line.strip_suffix('}') {
+            Some(line) if slept.mornings.is_some() => format!("{line}{}", since(slept)),
+            _ => line,
+        });
+        // What the orders of this morning have already sent over the jetty, in tons.
+        let gone_out = slept.today.map(|fg| fg.div_ceil(FG_PER_TON as u128) as u64);
+        let rests = |mornings: usize, orders: &Orders| {
+            sleeps.then(|| Rest {
+                mornings,
+                orders: orders.clone(),
+            })
+        };
         // Of two moves for one tank or for the refinery the month takes the first and drops the other. So there is one of each.
         let (mut run, mut sells) = (None, [0; STOCKS.len()]);
         loop {
@@ -321,6 +375,24 @@ pub fn play_with(
             if said.is_none() {
                 gone.get_or_insert(seen.day);
             }
+            let word = match &said {
+                Some(Ok(line)) if sleeps => orders.hears(line),
+                _ => None,
+            };
+            let mornings = match word {
+                None => None,
+                Some(Ok(Word::Sleep(mornings))) => Some(mornings),
+                Some(Ok(Word::Noted(line))) => {
+                    player.hear(&line);
+                    continue;
+                }
+                Some(Err(why)) => {
+                    player.hear(&format!("{{\"error\":{}}}", quoted(&why)));
+                    continue;
+                }
+            };
+            // A sleep ends the morning like done.
+            let said = said.filter(|_| mornings.is_none());
             match said.map_or(Ok(Said::Done), |line| command(&line?)) {
                 Ok(Said::Done) => {
                     let sold = sells.iter().enumerate().filter(|(_, tons)| **tons > 0);
@@ -328,11 +400,13 @@ pub fn play_with(
                         stock: stock as u8,
                         tons: *tons as u32,
                     });
-                    return run.map(Action::Run).into_iter().chain(sold).collect();
+                    let moves = run.map(Action::Run).into_iter().chain(sold).collect();
+                    return (moves, rests(mornings.unwrap_or(1), &orders));
                 }
                 Ok(Said::Sell(stock, tons)) => {
                     let (name, sum) = (STOCKS[stock].name, sells[stock] + tons);
-                    if u128::from(sum) * FG_PER_TON as u128 > jetty_fg(book, stock) {
+                    let all = u128::from(sum + gone_out[stock]);
+                    if all * FG_PER_TON as u128 > jetty_fg(book, stock) {
                         player.hear(&format!("{{\"error\":{}}}", quoted(&loads(book, stock))));
                     } else {
                         sells[stock] = sum;
@@ -357,6 +431,11 @@ pub fn play_with(
             }
         }
     };
-    let played = play(works, outside, &mut acts)?;
-    Ok((played, gone))
+    let mut game = if sleeps {
+        Game::with_orders(works, outside.clone())?
+    } else {
+        Game::new(works, outside.clone())?
+    };
+    while game.attends(&mut acts)? {}
+    Ok((game.played()?, gone))
 }

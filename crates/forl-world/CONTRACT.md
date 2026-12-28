@@ -2289,6 +2289,32 @@ Months 8101 to 8200 of 30 days, declared beforehand. Planning every morning earn
   same there: three plans a month gave up 16.1%. The expectation written down before them said "a few percent", and that was wrong.
 - **What it does not show.** The planner is a program, and to plan costs it nothing. Whether an AI agent does as well with fewer looks, and how many words that saves it, is another question (bet BET-10), and this is no test of it.
 
+### Standing orders (RC-56)
+
+`refinery_month --hours FILE orders [MONTH] [DAYS] [alone]` is the month for a player who need not come back every morning. Such a player leaves orders for each product, like `order diesel 100% if price >= 730`, says what should wake it, like
+`wake if crude price <= 400`, and then `sleep 7`. The gym's own order runtime carries the orders out while the player is away (`forl_world::orders`), at each morning's own prices. When the player is back, they end. The morning's line then also says how
+many mornings it slept, what woke it, and what its orders sold. Whoever never sleeps plays the same month as before, to the byte. The commands of the other lanes, their rules and their help text do not know orders.
+
+`refinery_month --hours FILE orders trial [MONTHS] [DAYS] [FIRST]` lets the planner leave such orders. For each product it leaves two: sell all that the jetty takes when the price is no less than the most that a ton is worth to its plan on any later day, and
+sell a day's make when the tank has no room for it. The refinery keeps its setting while the planner sleeps.
+
+Months 9101 to 9200 of 30 days, declared beforehand. Planning every morning earns 18,062,663 ± 1,228,138 made-up dollars there, 2,549,131 ± 185,945 more than the usual manager. This much less is earned with fewer plans:
+
+| A new plan | plans a month | following the plan in between, USD a month | of what planning is worth | with standing orders in between, USD a month | of what planning is worth |
+|---|---:|---:|---:|---:|---:|
+| every 3 days | 10 | 109,440 ± 63,518 | 4.3% | 264,586 ± 121,056 | 10.4% |
+| every 5 days | 6 | 290,119 ± 106,470 | 11.4% | 296,228 ± 143,380 | 11.6% |
+| every 7 days | 5 | 393,465 ± 126,901 | 15.4% | 259,799 ± 142,287 | 10.2% |
+| every 10 days | 3 | 483,235 ± 147,537 | 19.0% | 334,859 ± 158,106 | 13.1% |
+| every 15 days | 2 | | | 283,989 ± 164,640 | 11.1% |
+| once, on the first morning | 1 | | | 198,609 ± 158,891 | 7.8% |
+
+- **One look a month with standing orders keeps 92% of what thirty looks are worth.** By its interval that is between 86 and 98%.
+- **For three days the plan is better than orders**, by 155,146 ± 127,171 a month. For five, seven and ten days the two cannot be told apart. The longer the sleep, the more the means lean to the orders: −6,109 ± 162,666, +133,665 ± 157,434 and +148,376 ± 153,734.
+- **To look more often did not help the planner that leaves orders.** With ten looks a month it gives up 65,977 ± 87,035 more than with one, which cannot be told from nothing. One would expect it to give up less. Why it does not has not been looked into.
+- **A hundred months before these count for nothing.** In months 9001 to 9100 the planner that follows its plan had a fault (RC-55), and there orders beat it after ten days, by 260,036 ± 155,207. With the mended planner and new months that cannot be told any more.
+- **What it does not show.** The planner is a program, and it writes its orders from its own prices. How well an AI agent does with orders, and how many words they save it, is bet BET-10, and this is no test of it.
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

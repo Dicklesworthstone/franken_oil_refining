@@ -18,9 +18,10 @@
 
 use super::hours::{OPENS_AT, SULFUR_PPM, Setting, Works};
 use super::managers::{Manager, Morning, Played};
+use super::orders::{Gauge, Orders, Rest, Rule, When};
 use super::plant::{
-    Action, CRUDE, DAY_NS, DAYS, FIRST_HOURS, HEATED, LATE_HOURS, Outside, SHIP_HOURS, SHIPS,
-    STOCKS, jetty_fg, makes_fg, room_fg, wear_cents,
+    Action, CRUDE, DAY_NS, DAYS, FG_PER_TON, FIRST_HOURS, HEATED, LATE_HOURS, Outside, SHIP_HOURS,
+    SHIPS, STOCKS, jetty_fg, kilograms, makes_fg, room_fg, wear_cents,
 };
 use forl_flowsheet::network::Digest32;
 use forl_opt::check::{Certificate, check};
@@ -305,6 +306,8 @@ struct Later {
     /// The ships that have come by then.
     came: usize,
     actions: Vec<Action>,
+    /// What a ton of each stock is worth to it if it stays in its tank this morning, cents.
+    worth: Vec<i128>,
 }
 
 pub struct Planner<'a> {
@@ -499,11 +502,13 @@ impl<'a> Planner<'a> {
 
     pub fn acts(&mut self, seen: &Morning) -> Vec<Action> {
         let hour = Plant::new(self.works, self.menu).hour;
-        if self
+        let landed = self
             .before
-            .is_some_and(|before| seen.tanks[CRUDE] > before - seen.ran * hour + hour)
-        {
-            self.came += 1;
+            .map_or(0, |before| seen.tanks[CRUDE] - before + seen.ran * hour);
+        if landed > hour {
+            // More than one ship can come while it sleeps, and a ship that finds no room lands less.
+            let ship = i128::from(SHIP_HOURS) * hour;
+            self.came += ((landed + ship / 2) / ship).max(1) as usize;
         }
         self.before = Some(seen.tanks[CRUDE]);
         if !seen.refused.is_empty() {
@@ -539,6 +544,57 @@ impl<'a> Planner<'a> {
             Action::Sell { .. } => None,
         });
         actions
+    }
+
+    /// A planner that is awake: what it does this morning, and the orders that it leaves until it looks again. `gone` is what this morning's orders have
+    /// already sent over the jetty, fg.
+    pub fn leaves(&mut self, seen: &Morning, gone: &[u128; STOCKS.len()]) -> (Vec<Action>, Rest) {
+        self.plan.1.clear();
+        let mut actions = self.acts(seen);
+        for action in &mut actions {
+            if let Action::Sell { stock, tons } = action {
+                let stock = usize::from(*stock);
+                let most = jetty_fg(self.works, stock).saturating_sub(gone[stock]);
+                *tons = (*tons).min((most / FG_PER_TON as u128) as u32);
+            }
+        }
+        actions.retain(|action| !matches!(action, Action::Sell { tons: 0, .. }));
+        let set = self.asked.unwrap_or(seen.set);
+        let rest = Rest {
+            mornings: self.watch.every,
+            orders: self.orders(set),
+        };
+        (actions, rest)
+    }
+
+    /// Sell all that the jetty takes at a price that is no less than what a ton is worth to the last plan if it stays. And sell a day's make when the tank has no
+    /// room for it, so that the refinery need not stop.
+    fn orders(&self, set: Setting) -> Orders {
+        let mut orders = Orders::default();
+        let hour = self.works.at(set).ok();
+        for stock in 1..STOCKS.len() {
+            let later = self.plan.1.iter().skip(1);
+            let rule = |tenths, gauge, number| Rule {
+                tenths,
+                when: vec![When {
+                    gauge,
+                    stock,
+                    at_least: true,
+                    number,
+                }],
+            };
+            let rules = &mut orders.rules[stock];
+            if let Some(worth) = later.map(|day| day.worth[stock]).max() {
+                rules.push(rule(10, Gauge::Price, worth.max(0)));
+            }
+            if let Some(hour) = &hour {
+                let made = 24 * makes_fg(self.works, hour, stock);
+                let room = room_fg(self.works, stock).saturating_sub(made + made / 24);
+                let tenths = (10 * made).div_ceil(jetty_fg(self.works, stock)).min(10) as u8;
+                rules.push(rule(tenths, Gauge::Tank, kilograms(room)));
+            }
+        }
+        orders
     }
 
     /// What the last plan said for this morning, if it reaches that far and nothing makes the planner look up.
@@ -630,6 +686,7 @@ impl<'a> Planner<'a> {
                 prices: then.prices,
                 came: self.came + (landed / SHIP_HOURS) as usize,
                 actions,
+                worth: window.values(certificate.dual(), steps[0])?,
             });
         }
         Some(plan)

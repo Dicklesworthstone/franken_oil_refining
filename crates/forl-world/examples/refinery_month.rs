@@ -81,12 +81,16 @@ pub mod luck;
 pub mod managers;
 #[path = "refinery_month/marks.rs"]
 pub mod marks;
+#[path = "refinery_month/orders.rs"]
+pub mod orders;
 #[path = "refinery_month/outside.rs"]
 pub mod outside;
 #[path = "refinery_month/plant.rs"]
 pub mod plant;
 #[path = "refinery_month/proof.rs"]
 pub mod proof;
+#[path = "refinery_month/rests.rs"]
+pub mod rests;
 #[path = "refinery_month/rins.rs"]
 pub mod rins;
 #[path = "refinery_month/tanks.rs"]
@@ -102,7 +106,7 @@ use ahead::{Ceiling, suited};
 use entrant::{MINUTES_A_DAY, Set, at_once, enter};
 use hours::{OPENS_AT, Setting, Works};
 use managers::{MENU, Manager, Played, play_as};
-use outside::{help, play_outside, quoted, sealed_help, setting, told};
+use outside::{help, play_outside, quoted, sealed_help, setting, sleep_outside, told};
 use plant::{DAYS, Outside};
 use std::collections::BTreeMap;
 use std::hash::{BuildHasher, Hasher, RandomState};
@@ -622,6 +626,36 @@ pub fn run(
                 say(&line)?;
             }
             return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+        }
+        Some("orders") if args.get(1).is_some_and(|word| word == "trial") => {
+            let (months, days, first) = (number(2, 3)?, length(3)?, number(4, 1)?);
+            works.prepare(&MENU);
+            let rests = rests::rests();
+            let plays = at_once(months as usize, |month| {
+                rests::month(&works, &MENU, &rests, first + month as u64, days as usize)
+            })?;
+            let habits: Vec<_> = rests.into_iter().map(|rests| rests.habit).collect();
+            for line in wakes::told(&habits, &plays, first, days) {
+                say(&line)?;
+            }
+        }
+        Some("orders") => {
+            let (month, days) = (number(1, 1)?, length(2)?);
+            if sealed {
+                return Err("a sealed month knows no standing orders yet".into());
+            }
+            let outside = Outside::new(month, days as usize);
+            // Beside the lines that the player reads.
+            eprintln!("{}\n\n{}\n", help(), orders::rules());
+            let (hears, says) = (std::io::stdin().lock(), std::io::stdout());
+            let played = sleep_outside(&works, &outside, hears, says)?;
+            if args.get(3).is_some_and(|word| word == "alone") {
+                say(&result(month, "you", &played, None)?)?;
+            } else {
+                works.prepare(&MENU);
+                let ceiling = Ceiling::new(&works, &MENU, &outside)?;
+                say(&result(month, "you", &played, Some(&ceiling))?)?;
+            }
         }
         Some("play") => {
             let (month, days) = (number(1, 1)?, length(2)?);

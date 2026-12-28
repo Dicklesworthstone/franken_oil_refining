@@ -32,7 +32,8 @@ use month::ledger;
 use month::luck::Luck;
 use month::managers::{Game, Manager, Morning, Played, missing_j, play, play_as};
 use month::marks::{Counts, goes_on, left, runs_out};
-use month::outside::{self, help, play_outside};
+use month::orders::{Gauge, Orders, Rest, Rule, Slept, Word};
+use month::outside::{self, help, play_outside, sleep_outside};
 use month::plant::{
     self, Action, CRUDE, CRUDE_ROOM_HOURS, DAY_NS, Dice, FG_PER_TON, Landed, Outside, ROOM_HOURS,
     SHIP_HOURS, SHIPS, STOCKS, Size, jetty_fg, makes_fg, room_fg,
@@ -2735,4 +2736,383 @@ fn what_it_costs_to_look_less_often_is_told_beside_the_planner_that_looks_every_
     // Who minds smaller moves of a price looks up at least as often.
     let looked = |k: usize| plays.iter().map(|month| month[k].looked).sum::<usize>();
     assert!((6..habits.len() - 1).all(|k| looked(k) <= looked(k + 1)));
+}
+
+/// What a manager answers when it is asked: moves, and how long it rests.
+type Answer = (Vec<Action>, Option<Rest>);
+
+/// A month of a manager who may leave orders, and beside it on which mornings it was asked and what it heard about its sleep.
+fn rested(
+    outside: &Outside,
+    answers: &mut dyn FnMut(&Morning, &Slept) -> Answer,
+) -> (Played, Vec<(usize, Slept)>) {
+    let mut asked = Vec::new();
+    let mut game = Game::with_orders(&WORKS, outside.clone()).unwrap();
+    let mut acts = |seen: &Morning, slept: &Slept| {
+        asked.push((seen.day, slept.clone()));
+        answers(seen, slept)
+    };
+    while game.attends(&mut acts).unwrap() {}
+    (game.played().unwrap(), asked)
+}
+
+/// A player's lines as orders.
+fn left_behind(words: &str) -> Orders {
+    let mut orders = Orders::default();
+    for line in words.lines() {
+        let heard = orders.hears(line);
+        assert!(matches!(heard, Some(Ok(Word::Noted(_)))), "{line}");
+    }
+    orders
+}
+
+fn place(name: &str) -> usize {
+    STOCKS.iter().position(|stock| stock.name == name).unwrap()
+}
+
+/// Every load of a month: when, of what and how much.
+fn loads(played: &Played) -> Vec<(i64, u8, u128)> {
+    let each = played.sold.iter();
+    let mut all: Vec<_> = each
+        .map(|sold| (sold.at.0, sold.stock, sold.mass_fg))
+        .collect();
+    all.sort_unstable();
+    all
+}
+
+#[test]
+fn an_order_sells_what_a_manager_who_stands_there_sells_by_the_same_rule() {
+    let orders = left_behind(
+        "order diesel 100% if price >= 715\norder diesel 30% if tank >= 6000\norder gasoline 50% if price >= 690 and diesel price <= 720\norder coke 40%",
+    );
+    let (mut sold, mut could) = (0, 0);
+    for month in 1..=4 {
+        let outside = Outside::new(month, 10);
+        let by_hand = play(&WORKS, &outside, &mut |seen| {
+            // On the first morning the sleeper only leaves its orders.
+            if seen.day == 0 {
+                return Vec::new();
+            }
+            let sells = (1..STOCKS.len()).filter_map(|stock| {
+                let fits = |rule: &&Rule| rule.when.iter().all(|when| when.holds(seen));
+                let rule = orders.rules[stock].iter().find(fits)?;
+                let most = jetty_fg(&WORKS, stock) / FG_PER_TON as u128;
+                Some(Action::Sell {
+                    stock: stock as u8,
+                    tons: (most * u128::from(rule.tenths) / 10) as u32,
+                })
+            });
+            sells.collect()
+        });
+        let by_hand = by_hand.unwrap();
+        let (asleep, asked) = rested(&outside, &mut |_, _| {
+            let rest = Rest {
+                mornings: 30,
+                orders: orders.clone(),
+            };
+            (Vec::new(), Some(rest))
+        });
+        // Nothing woke it all month.
+        assert_eq!(asked, [(0, Slept::default())]);
+        assert_eq!(loads(&asleep), loads(&by_hand));
+        assert_eq!(asleep.stood, by_hand.stood);
+        assert_eq!(
+            (asleep.earned(), asleep.hours, asleep.missing),
+            (by_hand.earned(), by_hand.hours, 0)
+        );
+        assert_eq!(asleep.refused, Vec::<String>::new());
+        let on = |name| {
+            loads(&by_hand)
+                .iter()
+                .any(|load| load.1 == place(name) as u8)
+        };
+        assert!(on("coke"));
+        sold += by_hand.sold.len();
+        could += 9 * 3;
+    }
+    println!("{sold} loads of {could}");
+    // The rules let some mornings pass, or this would say nothing of what they read.
+    assert!(sold < could);
+}
+
+#[test]
+fn a_sleeper_is_back_when_it_said_or_when_something_woke_it() {
+    let diesel = place("diesel");
+    let mut outside = quiet(9);
+    for prices in &mut outside.prices[5..] {
+        prices[diesel] = 80_000;
+    }
+    let orders = left_behind(
+        "order diesel 10% if price >= 790\nwake if diesel price >= 800\nwake if diesel price <= 600",
+    );
+    let mut read = Vec::new();
+    let (played, asked) = rested(&outside, &mut |seen, _| {
+        read.push(seen.tanks[diesel]);
+        let rest = Rest {
+            mornings: 3,
+            orders: orders.clone(),
+        };
+        (Vec::new(), Some(rest))
+    });
+    let mornings: Vec<_> = asked.iter().map(|(day, _)| *day).collect();
+    // Back on the third day as it said, and on the fifth because of the price, which stays so.
+    assert_eq!(mornings, [0, 3, 5, 6, 7, 8]);
+    let quietly = Slept {
+        mornings: Some(3),
+        ..Slept::default()
+    };
+    assert_eq!(asked[1].1, quietly);
+    // The order had sold already when it woke up.
+    let mut one_load = [0; STOCKS.len()];
+    let tons = jetty_fg(&WORKS, diesel) / FG_PER_TON as u128 / 10;
+    one_load[diesel] = tons * FG_PER_TON as u128;
+    let woken = &asked[2].1;
+    assert_eq!(woken.mornings, Some(2));
+    assert_eq!(woken.woken, orders.wakes[..1]);
+    for stock in 0..STOCKS.len() {
+        // A load is measured in milligrams.
+        let off = woken.today[stock].abs_diff(one_load[stock]);
+        assert!(off <= 1_000_000_000_000, "{off}");
+    }
+    assert_eq!(woken.sold, woken.today);
+    // What it reads in the tank is what the order has left in it.
+    let left = played.stood[5][diesel] - woken.today[diesel];
+    assert_eq!(read[2], plant::kilograms(left));
+    assert_eq!(asked[3].1.mornings, Some(1));
+}
+
+#[test]
+fn orders_end_when_the_manager_is_back() {
+    let coke = place("coke");
+    let days_with = |words: &str| {
+        let orders = left_behind(words);
+        let (played, asked) = rested(&quiet(6), &mut |seen, _| {
+            let rest = Rest {
+                mornings: 3,
+                orders: orders.clone(),
+            };
+            (Vec::new(), (seen.day == 0).then_some(rest))
+        });
+        let days: Vec<_> = loads(&played)
+            .into_iter()
+            .inspect(|(_, stock, _)| assert_eq!(usize::from(*stock), coke))
+            .map(|(at, _, _)| at / DAY_NS)
+            .collect();
+        let asked: Vec<_> = asked.into_iter().map(|(day, _)| day).collect();
+        (days, asked)
+    };
+    // It sleeps through two mornings, and on the third it stands there itself and sells nothing.
+    let slept = days_with("order coke 10%");
+    assert_eq!(slept, (vec![1, 2], vec![0, 3, 4, 5]));
+    // Woken on the first, it takes its orders back.
+    let woken = days_with("order coke 10%\nwake if coke price >= 1");
+    assert_eq!(woken, (vec![1], vec![0, 1, 2, 3, 4, 5]));
+    // Something that wakes it needs no order to sell.
+    let only_wakes = days_with("wake if coke price >= 1");
+    assert_eq!(only_wakes, (vec![], vec![0, 1, 2, 3, 4, 5]));
+}
+
+#[test]
+fn whoever_leaves_no_orders_plays_the_same_month() {
+    let outside = Outside::new(2, 6);
+    let usual = |seen: &Morning| Manager::Usual.acts(&WORKS, seen);
+    let plain = play(&WORKS, &outside, &mut |seen| usual(seen)).unwrap();
+    let (may, asked) = rested(&outside, &mut |seen, _| (usual(seen), None));
+    assert_eq!(asked.len(), 6);
+    assert!(asked.iter().all(|(_, slept)| *slept == Slept::default()));
+    assert_eq!(loads(&may), loads(&plain));
+    assert_eq!((may.earned(), may.stood), (plain.earned(), plain.stood));
+}
+
+#[test]
+fn an_order_is_read_from_its_words_and_from_no_others() {
+    let mut orders = Orders::default();
+    let mut hears = |line: &str| orders.hears(line);
+    let noted = |line: &str| Some(Ok(Word::Noted(line.into())));
+    assert_eq!(
+        hears("order diesel 100% if price >= 730"),
+        noted("{\"diesel\":[\"100% if diesel price >= 730\"]}")
+    );
+    assert_eq!(
+        hears("order diesel 0 if tank <= 900 and crude tank >= 5"),
+        noted(
+            "{\"diesel\":[\"100% if diesel price >= 730\",\"0% if diesel tank <= 900 and crude tank >= 5\"]}"
+        )
+    );
+    assert_eq!(
+        hears("wake if crude tank <= 9000"),
+        noted("{\"wake\":[\"crude tank <= 9000\"]}")
+    );
+    assert_eq!(hears("sleep 7"), Some(Ok(Word::Sleep(7))));
+    // These are for the refinery and not for the orders.
+    for line in ["done", "sell diesel 400", "try 1000/1000/1000", ""] {
+        assert_eq!(hears(line), None, "{line}");
+    }
+    for (line, why) in [
+        ("order wine 10%", "no tank is called wine"),
+        ("order crude 10%", "nobody sells crude"),
+        ("order diesel 15%", "15%: 0%, 10%"),
+        ("order diesel 110%", "110%: 0%, 10%"),
+        ("order diesel", "a rule is like"),
+        ("order diesel 10% when price >= 1", "a rule is like"),
+        ("order diesel 10% if price = 1", "=: >= or <="),
+        ("order diesel 10% if weight >= 1", "weight: price or tank"),
+        ("order diesel 10% if price >= -1", "-1: whole dollars"),
+        ("order diesel 10% if", "a condition is like"),
+        ("order diesel 10% if price >= 1 and", "a condition is like"),
+        (
+            "order diesel 10% if price >= 1 and price >= 1 and price >= 1 and price >= 1 and price >= 1",
+            "at most 4",
+        ),
+        ("wake if price >= 1", "say which"),
+        ("wake diesel", "say what for"),
+        ("sleep", "say how long"),
+        ("sleep 0", "0: so many mornings"),
+        ("sleep long", "long: so many mornings"),
+    ] {
+        let Some(Err(heard)) = hears(line) else {
+            panic!("{line}");
+        };
+        assert!(heard.starts_with(why), "{line}: {heard}");
+    }
+    assert_eq!(hears("forget"), noted("{\"orders\":[],\"wake\":[]}"));
+    for _ in 0..8 {
+        assert!(hears("order coke 10%").unwrap().is_ok());
+    }
+    let one_more = hears("order coke 10%").unwrap().unwrap_err();
+    assert!(one_more.starts_with("at most 8"), "{one_more}");
+    for _ in 0..16 {
+        assert!(hears("wake if coke price >= 1").unwrap().is_ok());
+    }
+    let one_more = hears("wake if coke price >= 1").unwrap().unwrap_err();
+    assert!(one_more.starts_with("at most 16"), "{one_more}");
+}
+
+#[test]
+fn a_player_from_outside_sleeps_and_hears_what_its_orders_did() {
+    let words = "order diesel 10% if price >= 700
+wake if diesel price >= 800
+sell diesel 100
+sleep 3
+sell diesel 100
+done
+done
+";
+    let mut heard = Vec::new();
+    let played = sleep_outside(&WORKS, &quiet(5), words.as_bytes(), &mut heard).unwrap();
+    let heard = String::from_utf8(heard).unwrap();
+    let lines: Vec<_> = heard.lines().collect();
+    assert_eq!(lines[2], "{\"diesel\":[\"10% if diesel price >= 700\"]}");
+    assert_eq!(lines[3], "{\"wake\":[\"diesel price >= 800\"]}");
+    assert_eq!(lines[4], "{\"sells\":{\"diesel\":100}}");
+    let (back, slept) = (lines[5], lines[5].split("\"refused\":[],").nth(1).unwrap());
+    assert!(back.starts_with("{\"day\":3,"), "{back}");
+    // It hears the hours of all three days.
+    assert!(back.contains("\"hours_run\":72,"), "{back}");
+    let load = jetty_fg(&WORKS, place("diesel")) / FG_PER_TON as u128 / 10;
+    let sold = format!("\"diesel\":{}.00,", 2 * load);
+    assert!(
+        slept.starts_with("\"slept\":3,\"woken_by\":[],\"orders_sold_tons\":{\"lpg\":0.00,"),
+        "{slept}"
+    );
+    assert!(slept.contains(&sold), "{slept}");
+    // A night after an ordinary day is no sleep.
+    assert!(lines[7].starts_with("{\"day\":4,"), "{heard}");
+    assert!(!lines[7].contains("slept"), "{heard}");
+    assert_eq!(lines.len(), 8);
+    let days: Vec<_> = loads(&played).iter().map(|load| load.0 / DAY_NS).collect();
+    assert_eq!(days, [0, 1, 2, 3]);
+
+    // Woken on the next morning, it finds a jetty that its order has loaded for all of the day.
+    let words = "order diesel 100%\nwake if diesel price >= 1\nsleep 3\nsell diesel 100\nsell coke 100\ndone\n";
+    let mut heard = Vec::new();
+    sleep_outside(&WORKS, &quiet(3), words.as_bytes(), &mut heard).unwrap();
+    let heard = String::from_utf8(heard).unwrap();
+    let lines: Vec<_> = heard.lines().collect();
+    let slept = "\"slept\":1,\"woken_by\":[\"diesel price >= 1\"],";
+    assert!(lines[4].contains(slept), "{heard}");
+    assert!(lines[5].contains("the jetty loads at most"), "{heard}");
+    assert_eq!(lines[6], "{\"sells\":{\"coke\":100}}");
+}
+
+#[test]
+fn a_planner_can_leave_orders_and_sleep() {
+    let outside = Outside::new(4, 12);
+    let leaves = |every| {
+        let watch = Watch {
+            every,
+            ..Watch::DAILY
+        };
+        let mut planner = Planner::new(&WORKS, &MENU, 12).watching(watch);
+        let (played, asked) = rested(&outside, &mut |seen, slept| {
+            let (actions, rest) = planner.leaves(seen, &slept.today);
+            (actions, Some(rest))
+        });
+        assert_eq!(planner.unplanned, 0);
+        assert_eq!(played.refused, Vec::<String>::new());
+        (
+            played,
+            asked.iter().map(|(day, _)| *day).collect::<Vec<_>>(),
+        )
+    };
+    // Whoever is back every morning leaves nothing behind, and is the planner that plans every morning.
+    let (daily, asked) = leaves(1);
+    let (plain, _, _) = watched(&outside, Watch::DAILY, false);
+    assert_eq!(asked.len(), 12);
+    assert_eq!(loads(&daily), loads(&plain));
+    assert_eq!(daily.earned(), plain.earned());
+    // In five days' sleep its orders sell, on mornings on which it is not there.
+    let (sleeper, asked) = leaves(5);
+    assert_eq!(asked, [0, 5, 10]);
+    let days = |played: &Played| loads(played).iter().map(|load| load.0 / DAY_NS).collect();
+    let days: Vec<i64> = days(&sleeper);
+    assert!(days.iter().any(|day| ![0, 5, 10].contains(day)), "{days:?}");
+    // It stands no longer than the planner that is always there.
+    assert_eq!((sleeper.hours, sleeper.missing), (plain.hours, 0));
+
+    // At prices that never move a ton is worth its price, now and later. So that is what each order asks for, and beside it stands the one for a full tank.
+    let mut seen = None;
+    play(&WORKS, &quiet(1), &mut |morning| {
+        seen = Some(morning.clone());
+        Vec::new()
+    })
+    .unwrap();
+    let seen = seen.unwrap();
+    let mut planner = Planner::new(&WORKS, &MENU, 12).watching(Watch {
+        every: 5,
+        ..Watch::DAILY
+    });
+    let used_up: [u128; STOCKS.len()] = std::array::from_fn(|stock| jetty_fg(&WORKS, stock.max(1)));
+    let (actions, rest) = planner.leaves(&seen, &used_up);
+    // This morning the jetty has no room for anything more.
+    assert!(
+        !actions
+            .iter()
+            .any(|action| matches!(action, Action::Sell { .. }))
+    );
+    assert_eq!(rest.mornings, 5);
+    let runs = actions.iter().find_map(|action| match action {
+        Action::Run(setting) => Some(*setting),
+        Action::Sell { .. } => None,
+    });
+    let hour = WORKS.at(runs.unwrap_or(seen.set)).unwrap();
+    for stock in 1..STOCKS.len() {
+        let rules = &rest.orders.rules[stock];
+        let reads: Vec<_> = rules
+            .iter()
+            .map(|rule| (rule.tenths, rule.when[0].gauge))
+            .collect();
+        assert_eq!(reads[0], (10, Gauge::Price));
+        assert_eq!(reads[1].1, Gauge::Tank);
+        let price = i128::from(STOCKS[stock].dollars * 100);
+        assert!(
+            (rules[0].when[0].number - price).abs() <= 1,
+            "{stock}: {rules:?}"
+        );
+        // There is still room for what the refinery makes in a day, and in one hour more.
+        let full = plant::kilograms(room_fg(&WORKS, stock));
+        let off = full - rules[1].when[0].number;
+        let day = plant::kilograms(25 * makes_fg(&WORKS, &hour, stock));
+        assert!((off - day).abs() <= 1, "{stock}: {off} and {day}");
+    }
 }

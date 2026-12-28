@@ -6,6 +6,7 @@
 use super::ahead::{Heat, Planner};
 use super::hours::{Setting, Works};
 use super::luck::{Kept, kept};
+use super::orders::{Nap, Orders, Rest, Slept};
 use super::plant::{
     self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, Ran, Runner, STOCKS, Sold, asked,
     jetty_fg, makes_fg, manager, wear_cents,
@@ -19,6 +20,7 @@ use forl_gym_contract::{
     VerbId, WorkBudget, WorldRunner,
 };
 use forl_world::OperationalState;
+use forl_world::orders::OrderNoticeKind;
 use forl_world::provisional::{MoveAnswer, Verdict, WakeMessage};
 
 /// The settings that the managers choose from: as usual, less of one oil, more of one oil, and three along the edge where the hydrotreater begins
@@ -299,6 +301,9 @@ fn holds(runner: &Runner<'_>) -> Result<[u128; STOCKS.len()], String> {
     Ok(std::array::from_fn(|stock| plant::mass_fg(state, stock)))
 }
 
+/// What a manager answers in the morning: its moves, and how long it rests, if it does.
+pub type Answer = (Vec<Action>, Option<Rest>);
+
 /// A month that somebody plays.
 pub struct Game<'a> {
     works: &'a Works,
@@ -311,11 +316,27 @@ pub struct Game<'a> {
     refused: Vec<String>,
     /// What the port itself did not take this morning, such as one move too many.
     unfit: Vec<String>,
+    /// How the manager sleeps, if it may.
+    nap: Option<Nap>,
 }
 
 impl<'a> Game<'a> {
     pub fn new(works: &'a Works, outside: Outside) -> Result<Self, String> {
-        let mut runner = plant::runner(works, outside.clone());
+        Self::begin(works, plant::runner(works, outside.clone()), outside, None)
+    }
+
+    /// The same month for a manager who may leave standing orders and sleep.
+    pub fn with_orders(works: &'a Works, outside: Outside) -> Result<Self, String> {
+        let runner = plant::runner_with_orders(works, outside.clone());
+        Self::begin(works, runner, outside, Some(Nap::default()))
+    }
+
+    fn begin(
+        works: &'a Works,
+        mut runner: Runner<'a>,
+        outside: Outside,
+        nap: Option<Nap>,
+    ) -> Result<Self, String> {
         runner.open(&plant::season(), BranchId(0)).map_err(say)?;
         let first = holds(&runner)?;
         Ok(Self {
@@ -326,6 +347,7 @@ impl<'a> Game<'a> {
             stood: Vec::new(),
             refused: Vec::new(),
             unfit: Vec::new(),
+            nap,
         })
     }
 
@@ -338,8 +360,40 @@ impl<'a> Game<'a> {
         &mut self,
         acts: &mut dyn FnMut(&Morning) -> Vec<Action>,
     ) -> Result<bool, String> {
+        self.attends(&mut |seen, _| (acts(seen), None))
+    }
+
+    /// What this month's orders sold since `looked`, and on this morning. Nobody else has sold anything yet on a morning that begins.
+    fn slept(&self, looked: usize) -> Result<Slept, String> {
+        let world = self.runner.world().ok_or("no open month")?;
+        let now = world.state().now();
+        let mut slept = Slept::default();
+        let since = |sold: &&Sold| sold.at.0 > looked as i64 * DAY_NS;
+        for sold in world.driver().control().sold.values().filter(since) {
+            let stock = usize::from(sold.stock);
+            slept.sold[stock] += sold.mass_fg;
+            if sold.at == now {
+                slept.today[stock] += sold.mass_fg;
+            }
+        }
+        Ok(slept)
+    }
+
+    /// Go to the next morning. A manager who sleeps is asked only when it is back, and hears what happened meanwhile. It answers with moves and with how long
+    /// it rests, or with moves alone. A manager who may not leave orders has to come back every morning.
+    pub fn attends(
+        &mut self,
+        answers: &mut dyn FnMut(&Morning, &Slept) -> Answer,
+    ) -> Result<bool, String> {
         self.runner.advance_to_next_wake(&BUDGET).map_err(say)?;
-        let tanks = holds(&self.runner)?;
+        let mut tanks = holds(&self.runner)?;
+        let left = tanks;
+        let looked = self.nap.as_ref().map(|nap| nap.looked);
+        let mut slept = looked.map_or(Ok(Slept::default()), |looked| self.slept(looked))?;
+        // What stood there before the orders of this morning.
+        for (tank, sold) in tanks.iter_mut().zip(&slept.today) {
+            *tank += sold;
+        }
         let mut ports = self.runner.ports().map_err(say)?;
         let Some(port) = ports.first_mut() else {
             return Ok(false);
@@ -354,10 +408,51 @@ impl<'a> Game<'a> {
         self.stood.truncate(seen.day);
         self.stood.push(tanks);
         let at = port.message().wake.at();
-        let mut moves: Vec<_> = acts(&seen)
+        let mut operations = Vec::new();
+        let actions = match &mut self.nap {
+            None => answers(&seen, &slept).0,
+            Some(nap) => {
+                let notices = &port.message().notices;
+                let woken = notices
+                    .iter()
+                    .any(|notice| notice.kind() == OrderNoticeKind::Escalated);
+                if seen.day < nap.back && !woken && seen.refused.is_empty() {
+                    nap.ran += seen.ran;
+                    Vec::new()
+                } else {
+                    seen.ran += std::mem::take(&mut nap.ran);
+                    if nap.back > nap.looked + 1 {
+                        slept.mornings = Some(seen.day - nap.looked);
+                    }
+                    if woken {
+                        let holds = nap.wakes.iter().filter(|when| when.holds(&seen));
+                        slept.woken = holds.copied().collect();
+                    }
+                    for (tank, left) in seen.tanks.iter_mut().zip(left) {
+                        *tank = plant::kilograms(left);
+                    }
+                    let (actions, rest) = answers(&seen, &slept);
+                    if seen.day >= nap.back {
+                        // They ended this morning, before anybody was asked.
+                        nap.standing.clear();
+                    }
+                    nap.looked = seen.day;
+                    let days = self.outside.prices.len() - 1;
+                    let mornings = rest.as_ref().map_or(1, |rest| rest.mornings.max(1));
+                    nap.back = (seen.day + mornings).min(days);
+                    let orders = rest.map_or_else(Orders::default, |rest| rest.orders);
+                    let span = [seen.day, nap.back];
+                    operations = orders.operations(self.works, span, &mut nap.standing);
+                    nap.wakes = orders.wakes;
+                    actions
+                }
+            }
+        };
+        let mut moves: Vec<_> = actions
             .into_iter()
             .map(|action| AgentMove::Decide(card(at, action)))
             .collect();
+        moves.extend(operations.into_iter().map(AgentMove::Order));
         if moves.is_empty() {
             moves.push(AgentMove::Abstain {
                 reason: AbstainReason::parse("nothing-to-change").unwrap(),
