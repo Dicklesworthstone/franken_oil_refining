@@ -90,12 +90,28 @@ volume of the Mac that runs the rounds.
 Each fault in the programs has a test in `test_rc_07_round.py` or `test_monthly_change.py` that fails on the programs before, except the one
 about two editions, which can no longer differ because both are read from one place.
 
+## January's round of renewable fuel credits
+
+Registered and stamped by both authorities on 29 December 2026 between 03:38:16 and 03:39:30 UTC, with the programs of commit
+`d3551004979cd4414c1159f64b6ff9ff0305b0dd` and EPA's edition of November. Millions of credits for January 2027, median and 5% to 95%:
+
+| | FORL | seasonal naive |
+|---|---:|---:|
+| D4 | 597.3 (505.6 to 700.2) | 530.1 (238.5 to 668.9) |
+| D5 | 24.4 (10.1 to 40.7) | 23.1 (7.6 to 37.2) |
+| D6 | 1,259.0 (1,155.0 to 1,353.7) | 1,236.6 (1,142.3 to 1,297.5) |
+
+The first start stopped before anything was registered: `terms` refused with 514, because the page with Canada's open licence had changed
+since 30 November. The two archived snapshots of 22 and 29 December were compared word by word. The licence is the same. The page has a new notice
+that older browsers may lose access from January 2027. It was classified again, and the round began anew. `terms` compares the whole visible page, so it will stop again
+when that notice goes.
+
 ## Not yet shown
 
-- No standing round is registered yet, and no rule is stamped.
+- No weekly round is registered yet, and no rule is stamped.
 - EIA's page with its terms answered our client with 403 on 22 and 28 December. `open` refuses until the terms have been read
   within the last seven days.
-- No monthly round is registered yet either. No claim rule covers it.
+- No monthly round is scored yet. No claim rule covers it.
 - A rehearsal went too far. On 28 December 2026, between 21:14 and 21:16 UTC, a faulty script registered January's three questions in two
   private copies of the ledger and had both authorities stamp them. The copies are not used. Both hold the same numbers, made by this
-  program from EPA's edition of November, and the real round will hold them too unless EPA publishes another edition first.
+  program from EPA's edition of November, and the real round holds the same.

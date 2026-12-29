@@ -1,0 +1,73 @@
+{
+ "anchor_month": "2026-11",
+ "history": "2016-10 to 2026-11",
+ "horizon_months": 2,
+ "inputs": [
+  {
+   "availability_basis": "FirstFetch",
+   "blake3": "blake3:2f892364ae9ba35388f92ca2a0c32c84cb6058c9fe1c4682fc5d955f6c3cd829",
+   "bytes": 23879,
+   "catalogue": {
+    "blake3": "blake3:1a2251e9155fa5309041950b7ef25a19180f6fb435ac9f34c8772022c10d3480",
+    "bytes": 135653,
+    "http_status": 200,
+    "url": "https://www.epa.gov/fuels-registration-reporting-and-compliance-help/spreadsheet-rin-generation-and-renewable-fuel"
+   },
+   "edition": "2026-11",
+   "format": "epa-rins-csv",
+   "http_status": 200,
+   "inputs_as_of": "2026-12-29T03:38:14.533471Z",
+   "parser": "forl.epa-rins@1",
+   "payload_kind": "ObservedPayload",
+   "rows": 824,
+   "source_id": "SRC:EPA-23",
+   "source_policy": {
+    "attribution": "Source: U.S. EPA, EPA Moderated Transaction System, monthly RIN generation and renewable fuel volume production.",
+    "dataset": "Monthly RIN generation and renewable fuel volume production",
+    "obligations": [],
+    "publisher": "U.S. Environmental Protection Agency",
+    "redistribution": "RA",
+    "rights_basis": "SRC:EPA-23 source catalogue: US federal work; public domain (17 USC 105); no key",
+    "source_id": "SRC:EPA-23",
+    "source_url": "https://www.epa.gov/fuels-registration-reporting-and-compliance-help/spreadsheet-rin-generation-and-renewable-fuel",
+    "terms_url": "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers",
+    "tier": "A"
+   },
+   "store": "FORL_FORECAST_INPUTS (outside git)",
+   "time_basis": "response_complete",
+   "url": "https://www.epa.gov/system/files/other-files/2026-12/rindata-nov2026.csv",
+   "utc": "2026-12-29T03:38:10.012301Z"
+  }
+ ],
+ "method": "last month plus a ridge line in last year's change, the mean change of two years, the distance from the last twelve months' mean and from the same month last year, and the last change, fitted on the last 120 months; quantiles of its own errors; integer RIN counts, half-even rounding",
+ "minimum_errors": 36,
+ "n": 120,
+ "point": "590643598",
+ "preregistration": "blake3:b90ae475d80ce8ecbe514709a9d5edcec26b71bce088eb520e21082de2506d90",
+ "questions": "blake3:5b618de5ffa8af9eb2eaa996a8dd404e1a7fb5354a5575b3c693885e0bf3ec9f",
+ "seasonal_lag_months": 12,
+ "target_month": "2027-01",
+ "training_months": 120,
+ "values": [
+  "505625827",
+  "521950623",
+  "534335424",
+  "546710903",
+  "555805345",
+  "564990247",
+  "571247442",
+  "584224833",
+  "589944699",
+  "597257945",
+  "602450075",
+  "609526482",
+  "613504026",
+  "620255878",
+  "626085396",
+  "634879420",
+  "646895255",
+  "656668509",
+  "700241167"
+ ],
+ "version": "forl.monthly-change@1"
+}

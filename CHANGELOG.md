@@ -3534,7 +3534,7 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 [`scripts/forecast/standing_round.py`](scripts/forecast/standing_round.py) answers eleven numbers of EIA's weekly report two weeks
 ahead, has two authorities stamp each answer, and scores it when EIA has spoken
-([how](docs/forecast/standing_round.md)). No round is registered yet; the first weekly one can be on 30 December 2026.
+([how](docs/forecast/standing_round.md)). January's monthly round is registered (29 December 2026); the first weekly one can be on 30 December.
 
 Its model is new. Round 1's was worse than persistence on ten of the eleven questions since 2020. The new one was chosen on
 weeks up to 2019, frozen, and judged once on those since: its loss is 0.912 of persistence's, and lower on each of the eleven.

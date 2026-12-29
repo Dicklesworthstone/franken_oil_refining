@@ -1,0 +1,11 @@
+{
+  "certs": 2,
+  "chain_blake3": "blake3:59adb21bc5e7439bf3f4d19ef81ee883849874ad999758a672d12c6c481440de",
+  "gen_time": "2026-12-29T03:38:36.888Z",
+  "received_utc": "2026-12-29T03:38:36.926406Z",
+  "requested_utc": "2026-12-29T03:38:36.667598Z",
+  "tsa": "freetsa",
+  "tsq_blake3": "blake3:d52059fcdef59fffebb4fb2136c9df5811d28509f3e1ce38eac9edfaed8d664d",
+  "tsr_blake3": "blake3:446a3b3cc08c92ba9b87a73334d64dc660aee40251e82292783ceb71ff4a5f5e",
+  "url": "https://freetsa.org/tsr"
+}
