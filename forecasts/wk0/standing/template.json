@@ -1,0 +1,414 @@
+{
+ "ledger": "forecasts/wk0",
+ "note": "Template of the standing weekly round (RC-07): never registered itself. Every round advances its week and pins its own cutoff.",
+ "questions": [
+  {
+   "aggregation": "weekly",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 1,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F1",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly East Coast (PADD 1) percent utilization of refinery operable capacity",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "refinery_utilization_pct",
+   "qid": "F1-PADD1-utilization-weekly",
+   "quantity": "refinery utilization of operable capacity",
+   "region": "PADD 1",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.W_NA_YUP_R10_PER.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 1, one report week",
+   "target_week": "2026-12-11",
+   "unit": "percent",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "weekly",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 1,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F1",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Midwest (PADD 2) percent utilization of refinery operable capacity",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "refinery_utilization_pct",
+   "qid": "F1-PADD2-utilization-weekly",
+   "quantity": "refinery utilization of operable capacity",
+   "region": "PADD 2",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.W_NA_YUP_R20_PER.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 2, one report week",
+   "target_week": "2026-12-11",
+   "unit": "percent",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "weekly",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 1,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F1",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Gulf Coast (PADD 3) percent utilization of refinery operable capacity",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "refinery_utilization_pct",
+   "qid": "F1-PADD3-utilization-weekly",
+   "quantity": "refinery utilization of operable capacity",
+   "region": "PADD 3",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.W_NA_YUP_R30_PER.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 3, one report week",
+   "target_week": "2026-12-11",
+   "unit": "percent",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "weekly",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 1,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F1",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Rocky Mountain (PADD 4) percent utilization of refinery operable capacity",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "refinery_utilization_pct",
+   "qid": "F1-PADD4-utilization-weekly",
+   "quantity": "refinery utilization of operable capacity",
+   "region": "PADD 4",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.W_NA_YUP_R40_PER.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 4, one report week",
+   "target_week": "2026-12-11",
+   "unit": "percent",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "weekly",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 1,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F1",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly West Coast (PADD 5) percent utilization of refinery operable capacity",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "refinery_utilization_pct",
+   "qid": "F1-PADD5-utilization-weekly",
+   "quantity": "refinery utilization of operable capacity",
+   "region": "PADD 5",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.W_NA_YUP_R50_PER.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 5, one report week",
+   "target_week": "2026-12-11",
+   "unit": "percent",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "end of week",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 0,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F2",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Midwest (PADD 2) ending stocks excluding SPR of crude oil",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "crude_stocks_ex_spr_kbbl",
+   "qid": "F2-PADD2-crude-stocks-weekly",
+   "quantity": "ending stocks excluding SPR of crude oil",
+   "region": "PADD 2",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.WCESTP21.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 2, end of one report week",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "end of week",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 0,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F2",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Midwest (PADD 2) ending stocks of total gasoline",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "gasoline_stocks_kbbl",
+   "qid": "F2-PADD2-gasoline-stocks-weekly",
+   "quantity": "ending stocks of total gasoline",
+   "region": "PADD 2",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.WGTSTP21.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 2, end of one report week",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "end of week",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 0,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F2",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Midwest (PADD 2) ending stocks of distillate fuel oil",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "distillate_stocks_kbbl",
+   "qid": "F2-PADD2-distillate-stocks-weekly",
+   "quantity": "ending stocks of distillate fuel oil",
+   "region": "PADD 2",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.WDISTP21.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 2, end of one report week",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "end of week",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 0,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F2",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Gulf Coast (PADD 3) ending stocks excluding SPR of crude oil",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "crude_stocks_ex_spr_kbbl",
+   "qid": "F2-PADD3-crude-stocks-weekly",
+   "quantity": "ending stocks excluding SPR of crude oil",
+   "region": "PADD 3",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.WCESTP31.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 3, end of one report week",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "end of week",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 0,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F2",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Gulf Coast (PADD 3) ending stocks of total gasoline",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "gasoline_stocks_kbbl",
+   "qid": "F2-PADD3-gasoline-stocks-weekly",
+   "quantity": "ending stocks of total gasoline",
+   "region": "PADD 3",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.WGTSTP31.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 3, end of one report week",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "end of week",
+   "baselines": [
+    "SeasonalNaive",
+    "Persistence"
+   ],
+   "cutoff_note": "EIA's WPSR schedule: Wednesday 10:30 a.m. eastern; the week ending 2026-12-11 is not an exception",
+   "cutoff_source": "published_schedule",
+   "decimals": 0,
+   "entrant": "forl-weekly-change:v1",
+   "family": "F2",
+   "horizon": {
+    "end": "2026-12-12T05:00:00Z",
+    "start": "2026-12-05T05:00:00Z"
+   },
+   "input_format": "wpsr-history-workbook",
+   "input_urls": [
+    "https://ir.eia.gov/wpsr/wpsr_legacy.zip"
+   ],
+   "instance": "week ending 2026-12-11",
+   "observable": "Weekly Gulf Coast (PADD 3) ending stocks of distillate fuel oil",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "distillate_stocks_kbbl",
+   "qid": "F2-PADD3-distillate-stocks-weekly",
+   "quantity": "ending stocks of distillate fuel oil",
+   "region": "PADD 3",
+   "region_kind": "PADD",
+   "release": "WPSR for the week ending 2026-12-11, first release",
+   "release_due": "2026-12-16T15:30:00Z",
+   "series": "PET.WDISTP31.W",
+   "source_id": "SRC:EIA-03",
+   "support": "PADD 3, end of one report week",
+   "target_week": "2026-12-11",
+   "unit": "thousand barrels",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  }
+ ],
+ "schema": "forl.forecast.questions.v1"
+}

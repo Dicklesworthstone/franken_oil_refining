@@ -12,6 +12,9 @@ aggregation, region, rounding, baseline set, primary baseline and other question
 policy remain those of the template. In particular, an F2 stock keeps its
 end-of-week aggregation; it is not turned into a weekly flow or average.
 
+The weekly round on EIA's report has a command that does all of it: see
+[the standing weekly round](standing_round.md).
+
 This workflow generates questions. The normal WK0 commands still perform model
 fitting, registration, timestamp verification, admission and scoring. A generated
 document or successful freeze makes no qualification or counted forecast claim.

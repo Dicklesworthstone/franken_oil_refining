@@ -1,0 +1,45 @@
+{
+ "alternate": {
+  "2027-01-15": {
+   "date": "2027-01-21",
+   "time": "12:00"
+  },
+  "2027-02-12": {
+   "date": "2027-02-18",
+   "time": "12:00"
+  },
+  "2027-05-28": {
+   "date": "2027-06-03",
+   "time": "12:00"
+  },
+  "2027-07-02": {
+   "date": "2027-07-08",
+   "time": "12:00"
+  },
+  "2027-09-03": {
+   "date": "2027-09-09",
+   "time": "12:00"
+  },
+  "2027-10-08": {
+   "date": "2027-10-14",
+   "time": "12:00"
+  },
+  "2028-01-14": {
+   "date": "2028-01-20",
+   "time": "12:00"
+  }
+ },
+ "first_week": "2026-11-27",
+ "last_week": "2028-01-14",
+ "schema": "forl.forecast.release-calendar.v1",
+ "source": {
+  "blake3": "blake3:8d52d3eb7b83b48243eb3bda895f2b8316ba450d3d97f0e16165d4a0c4a0d031",
+  "captured_utc": "2026-11-30T10:22:23Z",
+  "url": "https://www.eia.gov/petroleum/supply/weekly/schedule.php"
+ },
+ "standard": {
+  "time": "10:30",
+  "weekday": "Wednesday"
+ },
+ "time_zone": "America/New_York"
+}

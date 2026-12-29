@@ -1,0 +1,118 @@
+{
+ "ledger": "forecasts/wk0",
+ "note": "Template of the monthly RIN round (RC-07): never registered itself. Every round advances its month and pins its own cutoff.",
+ "questions": [
+  {
+   "aggregation": "monthly",
+   "baselines": [
+    "SeasonalNaive"
+   ],
+   "cutoff_note": "EPA names no dates of publication; this is the day after which the question stays open no longer",
+   "cutoff_source": "declared",
+   "d_code": "4",
+   "decimals": 0,
+   "entrant": "forl-monthly-change:v1",
+   "family": "F6",
+   "horizon": {
+    "end": "2027-01-01T00:00:00Z",
+    "start": "2026-12-01T00:00:00Z"
+   },
+   "input_format": "epa-rins-csv",
+   "input_urls": [
+    "https://www.epa.gov/fuels-registration-reporting-and-compliance-help/spreadsheet-rin-generation-and-renewable-fuel"
+   ],
+   "instance": "month 2026-12",
+   "observable": "Reported monthly RIN generation, biomass-based diesel",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "rin_generation",
+   "qid": "F6-D4-monthly",
+   "quantity": "Count",
+   "region": "US",
+   "region_kind": "national",
+   "release": "EPA's monthly production file, first edition with the month",
+   "release_due": "2027-04-01T00:00:00Z",
+   "series": "D4",
+   "source_id": "SRC:EPA-23",
+   "support": "US D4 reported generation during one calendar month",
+   "target_month": "2026-12",
+   "unit": "RINs",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "monthly",
+   "baselines": [
+    "SeasonalNaive"
+   ],
+   "cutoff_note": "EPA names no dates of publication; this is the day after which the question stays open no longer",
+   "cutoff_source": "declared",
+   "d_code": "5",
+   "decimals": 0,
+   "entrant": "forl-monthly-change:v1",
+   "family": "F6",
+   "horizon": {
+    "end": "2027-01-01T00:00:00Z",
+    "start": "2026-12-01T00:00:00Z"
+   },
+   "input_format": "epa-rins-csv",
+   "input_urls": [
+    "https://www.epa.gov/fuels-registration-reporting-and-compliance-help/spreadsheet-rin-generation-and-renewable-fuel"
+   ],
+   "instance": "month 2026-12",
+   "observable": "Reported monthly RIN generation, advanced",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "rin_generation",
+   "qid": "F6-D5-monthly",
+   "quantity": "Count",
+   "region": "US",
+   "region_kind": "national",
+   "release": "EPA's monthly production file, first edition with the month",
+   "release_due": "2027-04-01T00:00:00Z",
+   "series": "D5",
+   "source_id": "SRC:EPA-23",
+   "support": "US D5 reported generation during one calendar month",
+   "target_month": "2026-12",
+   "unit": "RINs",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  },
+  {
+   "aggregation": "monthly",
+   "baselines": [
+    "SeasonalNaive"
+   ],
+   "cutoff_note": "EPA names no dates of publication; this is the day after which the question stays open no longer",
+   "cutoff_source": "declared",
+   "d_code": "6",
+   "decimals": 0,
+   "entrant": "forl-monthly-change:v1",
+   "family": "F6",
+   "horizon": {
+    "end": "2027-01-01T00:00:00Z",
+    "start": "2026-12-01T00:00:00Z"
+   },
+   "input_format": "epa-rins-csv",
+   "input_urls": [
+    "https://www.epa.gov/fuels-registration-reporting-and-compliance-help/spreadsheet-rin-generation-and-renewable-fuel"
+   ],
+   "instance": "month 2026-12",
+   "observable": "Reported monthly RIN generation, conventional",
+   "primary_baseline": "SeasonalNaive",
+   "propkey": "rin_generation",
+   "qid": "F6-D6-monthly",
+   "quantity": "Count",
+   "region": "US",
+   "region_kind": "national",
+   "release": "EPA's monthly production file, first edition with the month",
+   "release_due": "2027-04-01T00:00:00Z",
+   "series": "D6",
+   "source_id": "SRC:EPA-23",
+   "support": "US D6 reported generation during one calendar month",
+   "target_month": "2026-12",
+   "unit": "RINs",
+   "vintage_rule": "FirstRelease",
+   "visibility": "Public"
+  }
+ ],
+ "schema": "forl.forecast.questions.v1"
+}

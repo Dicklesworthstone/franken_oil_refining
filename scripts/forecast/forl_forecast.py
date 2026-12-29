@@ -28,6 +28,8 @@ A git commit time is never used as evidence, and no clock other than the ledger'
 import argparse
 import contextlib
 import datetime as dt
+import errno
+import functools
 import hashlib
 import json
 import os
@@ -117,8 +119,16 @@ def canonical(obj):
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
+_DIGESTS = {}
+
+
 def b3(data):
-    return "blake3:" + fa.b3_bytes(data)
+    """BLAKE3 of these bytes. `b3sum` is asked once for the same content: a round wants a few dozen digests hundreds of times, and
+    on a busy machine every start of a program takes seconds."""
+    content = hashlib.sha256(data).digest()
+    if content not in _DIGESTS:
+        _DIGESTS[content] = "blake3:" + fa.b3_bytes(data)
+    return _DIGESTS[content]
 
 
 def commitment_id(body_bytes):
@@ -163,19 +173,35 @@ def dec(s, path):
 
 
 def write_once(path, data):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    """Under its name the file is whole or not there, whenever the program is killed or the disk is full."""
+    folder = os.path.dirname(path)
+    os.makedirs(folder, exist_ok=True)
+    fd, stage = tempfile.mkstemp(prefix=".pending-", dir=folder)
     try:
-        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o644)
+        with os.fdopen(fd, "wb") as fh:
+            os.chmod(stage, 0o644)
+            fh.write(data)
+        os.link(stage, path)
     except FileExistsError:
-        raise Refused(902, "write_once_exists", 2, path=path, hint="no edit path exists: a change is a new record")
-    with os.fdopen(fd, "wb") as fh:
-        fh.write(data)
+        raise Refused(902, "write_once_exists", 2, path=path, hint="no edit path exists: a change is a new record") from None
+    finally:
+        os.unlink(stage)
 
 
 def append_line(path, obj):
+    """The whole line or nothing: half a line would make the file unreadable for good."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(obj, sort_keys=True) + "\n")
+    line = (json.dumps(obj, sort_keys=True) + "\n").encode()
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o666)
+    try:
+        before = os.fstat(fd).st_size
+        written = os.write(fd, line)
+        if written != len(line):
+            if os.fstat(fd).st_size == before + written:
+                os.ftruncate(fd, before)
+            raise OSError(errno.ENOSPC, "only a part of the line could be written, and it was taken back", path)
+    finally:
+        os.close(fd)
 
 
 def read_jsonl(path):
@@ -248,8 +274,14 @@ def openssl_bin():
 
 
 def openssl_version():
+    return version_of(openssl_bin())
+
+
+@functools.lru_cache
+def version_of(program):
+    """Asked once in a process; a program that does not answer is asked again."""
     try:
-        return subprocess.run([openssl_bin(), "version"], capture_output=True, text=True, check=True).stdout.strip()
+        return subprocess.run([program, "version"], capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError) as e:
         raise Refused(506, "input_missing_or_unreadable", 5, detail=f"openssl: {e}")
 
@@ -517,20 +549,60 @@ def registration_lock(L, exclusive):
 
 def cmd_register(a, L):
     draft = json.loads(read_bytes(a.draft))
+    finish_interrupted(L)
     with registration_lock(L, exclusive=True):
         return append_registration(L, draft)
 
 
-def append_registration(L, draft):
+def unlisted(L, entries):
+    """The registration files that the chain does not list."""
+    folder = L.p("registrations")
+    files = os.listdir(folder) if os.path.isdir(folder) else []
+    return sorted({"blake3:" + name[:-5] for name in files if name.endswith(".json")} - {entry["id"] for entry in entries})
+
+
+def finish_interrupted(L):
+    """A program killed between a body and its line in the chain leaves a file that the chain does not list. If it is the next link, the
+    line is written now, and its id is returned. Anything else is refused, because nobody can tell what it was."""
+    if not unlisted(L, L.entries()):
+        return None
+    with registration_lock(L, exclusive=True):
+        entries = L.entries()
+        loose = unlisted(L, entries)
+        if not loose:
+            return None
+        data = read_bytes(L.body_path(loose[0]))
+        head = entries[-1]["id"] if entries else L.format()["genesis"]
+        if len(loose) > 1 or commitment_id(data) != loose[0] or json.loads(data).get("chain_prev") != head:
+            raise Refused(505, "digest_mismatch", 8, files=loose, detail="registration files that the chain does not list and that are not its next link")
+        enter_chain(L, loose[0], data, len(entries) + 1)
+        return loose[0]
+
+
+def enter_chain(L, rid, data, seq):
+    body, sha256 = json.loads(data), hashlib.sha256(data).hexdigest()
+    append_line(L.p("ledger.jsonl"), {"seq": seq, "id": rid, "sha256": sha256})
+    L.event(event="registered", id=rid, seq=seq, chain_prev=body["chain_prev"], recorded=body["recorded"],
+            imprint_alg=body["imprint_alg"], body_sha256=sha256)
+
+
+def append_registration(L, draft, before=None):
+    """`before`: the moment by which it must be recorded, for a caller that takes nothing once the period has begun."""
     fmt = L.format()
     assigned = sorted(set(draft) & LEDGER_ASSIGNED)
     if assigned:
         raise Refused(902, "input_schema_unsupported", 5, fields=assigned, detail="the ledger assigns these fields")
     ents = L.entries()
+    loose = unlisted(L, ents)
+    if loose:  # Past it the chain would go on, and it could never be entered.
+        raise Refused(505, "digest_mismatch", 8, files=loose, detail="an entry was cut off: register again, which finishes it first")
     seq = len(ents) + 1
     body = dict(draft, schema=SCHEMA, axis="Utc", calibration="uncalibrated", imprint_alg=L.imprint_alg_at(seq),
                 chain_prev=ents[-1]["id"] if ents else fmt["genesis"], recorded=iso(now()))
     validate_body(body, fmt)
+    if before is not None and epoch(body["recorded"]) >= epoch(before):
+        raise Refused(510, "lookahead_violation", 3, subcase="registration", recorded=body["recorded"], begins=before,
+                      detail="the period has begun: nothing more is registered for it")
     if epoch(body["recorded"]) >= cutoff_of(body):
         raise Refused(510, "lookahead_violation", 3, subcase="registration", recorded=body["recorded"],
                       cutoff=min(body["release_due"], body.get("first_availability", body["release_due"])))
@@ -539,9 +611,7 @@ def append_registration(L, draft):
     data = canonical(body)
     rid = commitment_id(data)
     write_once(L.body_path(rid), data)
-    append_line(L.p("ledger.jsonl"), {"seq": seq, "id": rid, "sha256": hashlib.sha256(data).hexdigest()})
-    L.event(event="registered", id=rid, seq=seq, chain_prev=body["chain_prev"], recorded=body["recorded"],
-            imprint_alg=body["imprint_alg"], body_sha256=hashlib.sha256(data).hexdigest())
+    enter_chain(L, rid, data, seq)
     return {"id": rid, "seq": seq, "recorded": body["recorded"], "path": os.path.relpath(L.body_path(rid))}
 
 
@@ -555,14 +625,21 @@ def cmd_timestamp(a, L):
     d = L.receipt_dir(a.id)
     tsq, tsr = os.path.join(d, f"{a.tsa}.tsq"), os.path.join(d, f"{a.tsa}.tsr")
     os.makedirs(d, exist_ok=True)
+
+    def not_yet_sealed():
+        if os.path.exists(tsr):
+            raise Refused(902, "write_once_exists", 2, path=tsr)
+        if os.path.exists(L.envelope_path(a.id)):
+            raise Refused(902, "write_once_exists", 2, path=L.envelope_path(a.id),
+                          hint="it is admitted with the stamps that it had; another one would contradict its envelope")
+
     with tempfile.TemporaryDirectory(prefix=".pending-tsa-", dir=L.root) as stage:
         candidate = os.path.join(stage, f"{a.tsa}.tsr")
         query = os.path.join(stage, f"{a.tsa}.tsq")
         chain_path = os.path.join(stage, f"{a.tsa}.chain.pem")
         # All retries (including concurrent ones) must use the original request nonce.
         with registration_lock(L, exclusive=True):
-            if os.path.exists(tsr):
-                raise Refused(902, "write_once_exists", 2, path=tsr)
+            not_yet_sealed()
             if not os.path.exists(tsq):
                 subprocess.run([openssl_bin(), "ts", "-query", "-data", bpath, f"-{body['imprint_alg']}",
                                 "-cert", "-out", query], check=True, capture_output=True)
@@ -605,8 +682,7 @@ def cmd_timestamp(a, L):
         meta = os.path.join(stage, f"{a.tsa}.json")
         write_once(meta, (json.dumps(rec, indent=2, sort_keys=True) + "\n").encode())
         with registration_lock(L, exclusive=True):
-            if os.path.exists(tsr):
-                raise Refused(902, "write_once_exists", 2, path=tsr)
+            not_yet_sealed()  # It may have been admitted while the authority answered.
             # The .tsr is the publication point. Recover unfinished sidecars only while it is absent.
             os.replace(chain_path, os.path.join(d, f"{a.tsa}.chain.pem"))
             os.replace(meta, os.path.join(d, f"{a.tsa}.json"))
@@ -780,12 +856,13 @@ def compute_admission(L, rid, remote, branch):
 
 def cmd_admit(a, L):
     require_pinned_oracle(L.format())
-    if os.path.exists(L.envelope_path(a.id)):
-        raise Refused(902, "write_once_exists", 2, path=L.envelope_path(a.id), hint="an envelope is written once")
-    env, late = compute_admission(L, a.id, a.remote, a.branch)
-    env["admitted_utc"] = iso(now())
-    data = canonical(env)
-    write_once(L.envelope_path(a.id), data)
+    with registration_lock(L, exclusive=True):  # No stamp arrives between the reading of the stamps and the envelope.
+        if os.path.exists(L.envelope_path(a.id)):
+            raise Refused(902, "write_once_exists", 2, path=L.envelope_path(a.id), hint="an envelope is written once")
+        env, late = compute_admission(L, a.id, a.remote, a.branch)
+        env["admitted_utc"] = iso(now())
+        data = canonical(env)
+        write_once(L.envelope_path(a.id), data)
     L.event(event="admitted", id=a.id, envelope=envelope_id(data), timestamp_policy=env["timestamp_policy"],
             counted=env["counted"], lead=env["lead"], proven_commit_time=env["proven_commit_time"],
             reasons=env["reasons"], receipts=[{k: r[k] for k in ("tsa", "verified", "reason", "agree")}

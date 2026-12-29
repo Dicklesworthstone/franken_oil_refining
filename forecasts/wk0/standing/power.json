@@ -1,0 +1,98 @@
+{
+ "runs": 10000,
+ "weeks": 416,
+ "seed": 20261228,
+ "without_skill": {
+  "weeks": 104,
+  "all_questions_win_and_lose_together": true,
+  "claimed_with_two_open_rounds_and_two_accounts": "0.0105"
+ },
+ "with_skill": {
+  "questions_a_week": 11,
+  "correlation_within_a_week": "0.5",
+  "errors": "normal",
+  "rows": [
+   {
+    "crps_lower_by": "0.05",
+    "rounds_open_at_once": 1,
+    "median_weeks_to_the_claim": "81",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.071",
+    "claimed_within_104_weeks": "0.787",
+    "claimed_within_208_weeks": "0.998"
+   },
+   {
+    "crps_lower_by": "0.05",
+    "rounds_open_at_once": 2,
+    "median_weeks_to_the_claim": "168",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.000",
+    "claimed_within_104_weeks": "0.020",
+    "claimed_within_208_weeks": "0.824"
+   },
+   {
+    "crps_lower_by": "0.05",
+    "rounds_open_at_once": 3,
+    "median_weeks_to_the_claim": "259",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.000",
+    "claimed_within_104_weeks": "0.000",
+    "claimed_within_208_weeks": "0.144"
+   },
+   {
+    "crps_lower_by": "0.10",
+    "rounds_open_at_once": 1,
+    "median_weeks_to_the_claim": "55",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.419",
+    "claimed_within_104_weeks": "0.996",
+    "claimed_within_208_weeks": "1.000"
+   },
+   {
+    "crps_lower_by": "0.10",
+    "rounds_open_at_once": 2,
+    "median_weeks_to_the_claim": "117",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.000",
+    "claimed_within_104_weeks": "0.266",
+    "claimed_within_208_weeks": "0.999"
+   },
+   {
+    "crps_lower_by": "0.10",
+    "rounds_open_at_once": 3,
+    "median_weeks_to_the_claim": "184",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.000",
+    "claimed_within_104_weeks": "0.000",
+    "claimed_within_208_weeks": "0.790"
+   },
+   {
+    "crps_lower_by": "0.20",
+    "rounds_open_at_once": 1,
+    "median_weeks_to_the_claim": "38",
+    "claimed_within_26_weeks": "0.015",
+    "claimed_within_52_weeks": "0.965",
+    "claimed_within_104_weeks": "1.000",
+    "claimed_within_208_weeks": "1.000"
+   },
+   {
+    "crps_lower_by": "0.20",
+    "rounds_open_at_once": 2,
+    "median_weeks_to_the_claim": "83",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.000",
+    "claimed_within_104_weeks": "0.955",
+    "claimed_within_208_weeks": "1.000"
+   },
+   {
+    "crps_lower_by": "0.20",
+    "rounds_open_at_once": 3,
+    "median_weeks_to_the_claim": "130",
+    "claimed_within_26_weeks": "0.000",
+    "claimed_within_52_weeks": "0.000",
+    "claimed_within_104_weeks": "0.025",
+    "claimed_within_208_weeks": "1.000"
+   }
+  ]
+ }
+}

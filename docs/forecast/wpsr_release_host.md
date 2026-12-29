@@ -49,6 +49,13 @@ draws on both kinds of edition names both provenances. No qualification is asser
 
 EIA's link carries a signature. It is not stored; only the decoded interval is.
 
+## The history in it
+
+`wpsr_legacy.zip` also holds EIA's weekly history workbook. `scripts/forecast/wpsr_history_workbook.py` reads the twenty
+PADD series from the archived bytes, stocks from January 1990 and utilization from June 2010, without a key and without a
+request. It refuses a workbook whose sheet, heading, unit or region is not the expected one, a week that is missing, and a
+history that does not end in the edition's week. [The standing weekly round](standing_round.md) forecasts from it.
+
 ## Checks
 
 ```sh

@@ -79,7 +79,7 @@ def edition_from_url(url):
         unsupported("EPA monthly snapshot requires a concrete official URL")
     parsed = urllib.parse.urlsplit(url)
     match = re.fullmatch(r"/(?:system/files/other-files|sites/default/files)/[0-9]{4}-[0-9]{2}/"
-                         r"rindata_([A-Za-z]+)([0-9]{4})(?:_0)?\.csv", parsed.path)
+                         r"rindata[_-]([A-Za-z]+)([0-9]{4})(?:_0)?\.csv", parsed.path)
     if (parsed.scheme != "https" or parsed.netloc != "www.epa.gov" or parsed.query or parsed.fragment
             or not match or match[1].lower() not in MONTHS):
         unsupported("expected an official monthly rindata CSV path")
@@ -117,11 +117,13 @@ def parse_catalogue(data):
     editions = {}
     for href, label in parser.links:
         url = urllib.parse.urljoin(CATALOGUE_URL, href)
-        if not urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1].startswith("rindata_"):
-            continue
-        edition = edition_from_url(url)
         match = re.search(r"RIN generation and renewable fuel volume production by month from "
                           r"([A-Za-z]+) ([0-9]{4})(?:\b|$)", label, re.IGNORECASE)
+        # Either the name or the label makes it an edition. If the other one does not fit, the page is refused: skipping the link
+        # would pass an older edition off as the newest.
+        if not match and not urllib.parse.urlsplit(url).path.rsplit("/", 1)[-1].startswith("rindata"):
+            continue
+        edition = edition_from_url(url)
         if (not match or match[1].lower() not in MONTHS
                 or edition != f"{match[2]}-{MONTHS[match[1].lower()]:02d}"):
             unsupported("EPA catalogue label does not identify the linked monthly edition")

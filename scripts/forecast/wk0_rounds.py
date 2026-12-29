@@ -125,10 +125,13 @@ def template_document(raw):
         if q.get("input_format") == wk.wpsr_inputs.FORMAT:
             wk.pinned_input_manifest(q)
         else:
-            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT, wk.epa.FORMAT, wk.imports.FORMAT):
+            if q.get("input_format") not in (None, eia.FORMAT, wk.cer.FORMAT, wk.epa.FORMAT, wk.imports.FORMAT,
+                                             wk.workbook.FORMAT):
                 unsupported("unsupported template input format", question=q["qid"])
             if q.get("input_format") == wk.cer.FORMAT:
                 wk.validate_cer_question(q)
+            if q.get("input_format") == wk.workbook.FORMAT:
+                wk.workbook.validate(q)
             urls = q.get("input_urls")
             if (not isinstance(urls, list) or not urls
                     or any(not isinstance(url, str) or not url for url in urls) or len(set(urls)) != len(urls)):
@@ -208,7 +211,7 @@ def describe(template):
 
 
 def verify_inputs(q, ledger, store, frozen_utc, grants, terms, cache):
-    resolved = wk.resolve_inputs(q, ledger)
+    resolved = wk.resolve_inputs(q, ledger, store=store)
     if q.get("input_format") == wk.wpsr_inputs.FORMAT:
         if instant(q["input_manifest"]["utc"], "input_manifest.utc") > instant(frozen_utc, "frozen_utc"):
             raise ff.Refused(510, "lookahead_violation", 3, subcase="vintage_not_observed",

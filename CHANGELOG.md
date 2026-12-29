@@ -3530,6 +3530,25 @@ The site runs the crates of this repository in the browser as WebAssembly. Its 3
 
 - `refinery_month --hours FILE orders [MONTH] [DAYS] [alone]` is the month for a player who need not come back every morning: it leaves orders that sell at a price or when a tank is full, says what should wake it, and sleeps. The gym's order runtime carries them out. `orders trial [MONTHS] [DAYS] [FIRST]` lets the planner leave such orders. In a hundred declared months one look a month with standing orders keeps 92% of what thirty looks are worth over the usual manager. For a sleep of three days it is better to follow the plan; for five, seven and ten days the two cannot be told apart.
 
+## 89) A forecast round every week (RC-07)
+
+[`scripts/forecast/standing_round.py`](scripts/forecast/standing_round.py) answers eleven numbers of EIA's weekly report two weeks
+ahead, has two authorities stamp each answer, and scores it when EIA has spoken
+([how](docs/forecast/standing_round.md)). No round is registered yet; the first weekly one can be on 30 December 2026.
+
+Its model is new. Round 1's was worse than persistence on ten of the eleven questions since 2020. The new one was chosen on
+weeks up to 2019, frozen, and judged once on those since: its loss is 0.912 of persistence's, and lower on each of the eleven.
+Its ranges are somewhat too narrow: 84% to 91% of the outcomes lay where 90% should.
+
+Once a month `open-month` asks for EPA's count of renewable fuel credits, with a new model too: 0.701 of the seasonal naive's
+loss on the first counts of the 59 months since 2022, where the first one has 0.860. FORL's reader of
+EPA's page no longer skips an edition whose file name has a hyphen.
+
+A rule fixed beforehand says when FORL may claim to be better, however often anyone looks. Without skill, 1.05% of 10,000
+simulated runs claim within two years. With a loss 10% lower than the baseline's, half of them need 117 weeks. A missed week
+counts as lost. Before a claim every number is computed again from the archive.
+The forecast ledger finishes an entry that was cut off, and takes no further stamp for a registration that is already admitted.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

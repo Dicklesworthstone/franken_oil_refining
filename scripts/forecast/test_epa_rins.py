@@ -264,8 +264,14 @@ class EPAMonthlyRins(RinsFixture):
         for old, new in ((b"www.epa.gov", b"example.com"), (b"October 2026", b"September 2026"),
                          (b"rindata_oct2026.csv", b"rindata_oct2026.csv?download=1")):
             self.assert_refused(902, epa.parse_catalogue, CATALOGUE.replace(old, new))
+        # EPA named November 2026 with a hyphen, and the reader once skipped it and called October the newest edition.
+        hyphen = "https://www.epa.gov/system/files/other-files/2026-12/rindata-nov2026.csv"
+        self.assertEqual(max(epa.parse_catalogue(CATALOGUE + catalogue({"2026-11": hyphen})).items()), ("2026-11", hyphen))
         wrong = CATALOGUE.replace(b"rindata_", b"generationbreakout_")
-        self.assert_refused(506, epa.parse_catalogue, wrong)
+        self.assert_refused(902, epa.parse_catalogue, wrong)  # The label says that it is an edition.
+        self.assert_refused(902, epa.parse_catalogue, CATALOGUE + catalogue({"2026-11": hyphen.replace("rindata-", "rins_")}))
+        annual = wrong.replace(b"RIN generation and renewable fuel volume production by month from", b"Annual breakout of")
+        self.assert_refused(506, epa.parse_catalogue, annual)
         alternate = edition_url("2026-10").replace("/2026-11/", "/2026-12/")
         self.assert_refused(902, epa.parse_catalogue, CATALOGUE + catalogue({"2026-10": alternate}))
 

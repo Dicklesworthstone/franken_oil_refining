@@ -1,0 +1,122 @@
+{
+ "weeks": [
+  "2020-01-03",
+  "2026-12-18"
+ ],
+ "horizon_weeks": 2,
+ "series": {
+  "PET.W_NA_YUP_R10_PER.W": {
+   "weeks": 364,
+   "FORL's old model": 1.5051,
+   "Persistence": 1.0,
+   "SeasonalNaive": 2.9529,
+   "FORL's model": 0.9674,
+   "inside_5_to_95": 0.909
+  },
+  "PET.W_NA_YUP_R20_PER.W": {
+   "weeks": 364,
+   "FORL's old model": 1.3871,
+   "Persistence": 1.0,
+   "SeasonalNaive": 1.6892,
+   "FORL's model": 0.9172,
+   "inside_5_to_95": 0.882
+  },
+  "PET.W_NA_YUP_R30_PER.W": {
+   "weeks": 364,
+   "FORL's old model": 1.3925,
+   "Persistence": 1.0,
+   "SeasonalNaive": 2.435,
+   "FORL's model": 0.9713,
+   "inside_5_to_95": 0.882
+  },
+  "PET.W_NA_YUP_R40_PER.W": {
+   "weeks": 364,
+   "FORL's old model": 1.3414,
+   "Persistence": 1.0,
+   "SeasonalNaive": 1.6619,
+   "FORL's model": 0.927,
+   "inside_5_to_95": 0.879
+  },
+  "PET.W_NA_YUP_R50_PER.W": {
+   "weeks": 364,
+   "FORL's old model": 1.3731,
+   "Persistence": 1.0,
+   "SeasonalNaive": 3.0222,
+   "FORL's model": 0.9839,
+   "inside_5_to_95": 0.885
+  },
+  "PET.WCESTP21.W": {
+   "weeks": 364,
+   "FORL's old model": 1.5159,
+   "Persistence": 1.0,
+   "SeasonalNaive": 4.7819,
+   "FORL's model": 0.9107,
+   "inside_5_to_95": 0.912
+  },
+  "PET.WCESTP31.W": {
+   "weeks": 364,
+   "FORL's old model": 1.3395,
+   "Persistence": 1.0,
+   "SeasonalNaive": 3.3941,
+   "FORL's model": 0.9717,
+   "inside_5_to_95": 0.849
+  },
+  "PET.WGTSTP21.W": {
+   "weeks": 364,
+   "FORL's old model": 1.0422,
+   "Persistence": 1.0,
+   "SeasonalNaive": 2.2117,
+   "FORL's model": 0.7285,
+   "inside_5_to_95": 0.882
+  },
+  "PET.WGTSTP31.W": {
+   "weeks": 364,
+   "FORL's old model": 1.2898,
+   "Persistence": 1.0,
+   "SeasonalNaive": 1.7353,
+   "FORL's model": 0.9053,
+   "inside_5_to_95": 0.841
+  },
+  "PET.WDISTP21.W": {
+   "weeks": 364,
+   "FORL's old model": 0.9818,
+   "Persistence": 1.0,
+   "SeasonalNaive": 2.0972,
+   "FORL's model": 0.7556,
+   "inside_5_to_95": 0.882
+  },
+  "PET.WDISTP31.W": {
+   "weeks": 364,
+   "FORL's old model": 1.3361,
+   "Persistence": 1.0,
+   "SeasonalNaive": 3.4179,
+   "FORL's model": 0.9897,
+   "inside_5_to_95": 0.854
+  }
+ },
+ "mean": {
+  "FORL's old model": 1.3186,
+  "Persistence": 1.0,
+  "SeasonalNaive": 2.6727,
+  "FORL's model": 0.9117
+ },
+ "claim": {
+  "weeks": 364,
+  "FORL's old model against SeasonalNaive": {
+   "mean_score_of_a_round": 0.1886,
+   "claims_after_weeks": 45
+  },
+  "FORL's old model against Persistence": {
+   "mean_score_of_a_round": -0.2142,
+   "claims_after_weeks": null
+  },
+  "FORL's model against SeasonalNaive": {
+   "mean_score_of_a_round": 0.2654,
+   "claims_after_weeks": 35
+  },
+  "FORL's model against Persistence": {
+   "mean_score_of_a_round": 0.075,
+   "claims_after_weeks": 230
+  }
+ }
+}
