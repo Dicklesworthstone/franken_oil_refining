@@ -1,0 +1,156 @@
+# command: cargo install --locked --path crates/forl-cli --features refinery
+# revision: 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684; host: x86_64-unknown-linux-gnu
+# exit: 0
+
+$ forl 
+forl: a refinery from crude to products, computed
+
+  forl refinery hour     one hour: what comes and leaves, sulfur, steam and power
+  forl refinery air      what goes up each chimney in that hour: CO2, CO and SO2
+  forl refinery crude    what a barrel of Merey crude is worth here beside Leona, at real prices of 1983 to 2022
+  forl refinery units    the same hour, unit by unit, a line of JSON for each quantity
+  forl refinery day      24 hours, every stream and every tray, as a table (28 MB)
+  forl refinery year     the cooling tower, condenser and turbine in every hour of 2019's weather
+  forl refusals          the codes with which FORL says no
+  forl refusal 903       what one of them means, and what helps
+
+For hour, air, crude and units, in thousandths of the usual flow:
+  --kerosene N --diesel N --gas-oil N
+Hour, air, crude:  --merey N   thousandths of Merey crude in the Leona crude
+Only crude: --from YEAR --to YEAR
+Only units: --run N     run 1 to 35 of the cracker in Burgas, instead of its middle one
+Only year:  --cells N   cells of the cooling tower
+Hour, air, crude and refusal:  --json
+
+The refinery is invented. Most of its units were held against a real plant. docs/twin.md says how well, and which were not.
+# exit: 0
+
+$ forl refinery hour --diesel 920
+One hour at 1000, 920 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 0 thousandths of Merey.
+
+leaves the site, before it burns its own gas
+  crude_unit_gas                         0.000 t/h
+  light_naphtha                         10.099 t/h
+  kerosene                              47.140 t/h
+  tower_water                            6.730 t/h
+  vacuum_gas                             0.000 t/h
+  vacuum_naphtha                         0.000 t/h
+  vacuum_water                           2.106 t/h
+  coke                                  54.562 t/h
+  coker_naphtha                         29.964 t/h
+  coker_gas_oil                         98.191 t/h
+  dry_gas                               21.949 t/h
+  cracked_LPG                           50.724 t/h
+  cracked_gasoline                      97.585 t/h
+  cycle_oils                            56.498 t/h
+  cracker_flue_gas                     177.842 t/h
+  cracker_water                         16.236 t/h
+  metals_on_the_catalyst                 0.002 t/h
+  fuel_gas                               1.325 t/h
+  LPG                                    8.711 t/h
+  light_reformate                       18.314 t/h
+  heavy_reformate                       22.612 t/h
+  condensate                             5.573 t/h
+  tail_gas                               2.043 t/h
+  hydrogen                               1.576 t/h
+  unused_source                          0.000 t/h
+  second_unused_source                   0.000 t/h
+  diesel                               104.561 t/h
+  acid_gas                               0.585 t/h
+  flue_gas                              33.196 t/h
+steam and power
+  fuel_gas_burnt                       366.632 MW
+  turbine                               26.448 MW
+  gas_machines                          13.273 MW
+  pumps                                  5.239 MW
+  propane_loop                           0.464 MW
+  cooling_fans                           0.860 MW
+  heat_into_the_tower                  359.726 MW
+  power_left                             6.613 MW
+  steam_left                            61.696 t/h
+inside the units
+  cooler                                 0.000 K
+  aromatics                             73.387 %
+  carbon_residue                        22.145 %
+  vacuum_residue                       200.434 t/h
+  diesel_sulfur_in                    7081.403 ppmw
+  diesel_sulfur_out                   1744.625 ppmw
+  oil_over_catalyst                      2.198 1/h
+  gas_over_oil                         163.032 Nm3/m3
+  viscosity_333K.diesel                  1.999 mm2/s
+  viscosity_372K.gas_oil                 6.234 mm2/s
+  viscosity_372K.heavy_gas_oil          15.153 mm2/s
+  viscosity_372K.vacuum_residue      16869.628 mm2/s
+the books (atoms and heat have to be 0)
+  beside                                 0.000 1e-6
+  atoms_lost                             0.000 nmol
+  heat_lost                              0.000 J
+# exit: 0
+
+$ forl refinery air
+One hour at 1000, 1000 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 0 thousandths of Merey.
+
+                                                CO2 t/h  CO kg/h SO2 kg/h
+cracker flue gas                                 38.533    0.000  305.015
+flue gas of the boilers                          25.116    0.000    2.934
+flue gas of the crude heater                     15.839    0.000    1.850
+flue gas of the coker's heater                    7.091    0.000    0.828
+flue gas                                          7.049    0.000    0.005
+flue gas of the heater of the cracker's feed      6.139    0.000    0.717
+flue gas of the vacuum heater                     4.088    0.000    0.478
+flue gas of the hydrotreater's heater             1.578    0.000    0.184
+flue gas of the reformer's heater 2               1.530    0.000    0.179
+flue gas of the reformer's heater 1               1.457    0.000    0.170
+flue gas of the heater of its stripper            1.350    0.000    0.158
+flue gas of the naphtha's heater                  0.925    0.000    0.108
+flue gas of the reformer's heater 3               0.862    0.000    0.101
+flue gas of the reformer's heater 4               0.568    0.000    0.066
+flue gas of the sulfur plant                      0.098    0.000  124.370
+all chimneys                                    112.223    0.000  437.164
+
+176.0 kg of CO2 for a ton of crude. There is no flare in here.
+# exit: 0
+
+$ forl refinery crude --from 2012 --to 2021
+One hour at 1000, 1000 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 100 thousandths of Merey.
+
+         Leona's     Leona     Merey  Merey may               20 API or
+year       class    brings    brings       cost  discount     less cost
+2012       91.27    106.77    102.94      86.45      4.82         97.52
+2013       88.39    102.25     98.36      83.62      4.77         95.73
+2014       81.75     96.00     92.26      77.10      4.64         85.67
+2015       41.62     56.18     53.44      37.95      3.67         42.95
+2016       34.82     46.03     43.76      31.84      2.98         35.52
+2017       44.84     58.14     55.86      41.72      3.13         46.58
+2018       51.20     71.63     68.76      47.02      4.18         58.33
+2019       52.31     65.67     62.91      48.71      3.61         55.59
+2020       35.18     47.17     45.91      33.16      2.03         36.02
+2021       61.20     76.14     74.21      58.32      2.88         62.63
+
+Dollars of the day a barrel, means of a year's months. The prices are real (EIA, refiners in the United States), the refinery is invented.
+Leona's class is imported crude of 20.1 to 25.0 degrees API. At what Merey may cost, the refinery earns as much with it as with Leona.
+Coke, energy, freight, sulfur and credits for renewable fuel are not in it.
+This is no forecast of a price: what real crude of 20 degrees or less cost, in the last column, does not follow it (docs/twin.md).
+# exit: 0
+
+$ forl refinery hour --diesel 800
+FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung
+Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0447715548314718, supported: [2.1, 2.34] }) }
+# exit: 3
+
+$ forl refinery hour --diesel 800 --json
+{"refused":{"code":106,"exit":3,"helps":"FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung","what":"Kernel { unit: UnitId(\"refinery/HYDROTREATER-1\"), source: Model(OutsideRange { variable: \"oil over catalyst (1/h)\", value: 2.0447715548314718, supported: [2.1, 2.34] }) }"}}
+# exit: 3
+
+$ forl refusal 106
+FORL-REF-106 outside_validity_box
+exit       3
+raised by  forl-thermo-bridge, forl-unitops, forl-flowsheet, forl-stream
+helps      no single call helps: tier up, or use an admitted rung
+  credit_price_outside_domain: supply price
+# exit: 0
+
+$ forl refinery month
+forl: ask the refinery for hour, air, crude, units, day or year
+try: forl refinery hour
+# exit: 2

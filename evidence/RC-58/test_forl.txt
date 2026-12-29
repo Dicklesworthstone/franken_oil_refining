@@ -1,0 +1,156 @@
+# command: cargo test -p forl-cli --test forl
+# revision: 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-cli v0.0.0 (./crates/forl-cli)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.60s
+     Running tests/forl.rs ($CARGO_TARGET_DIR/debug/build/forl-cli/1a7bf2ab63bfed82/out/forl-1a7bf2ab63bfed82)
+
+running 4 tests
+test a_build_without_the_refinery_says_how_to_get_it ... ok
+test every_registered_refusal_answers_by_code_and_by_key ... ok
+test the_program_prints_and_exits_as_the_library_says ... ok
+test wrong_words_exit_2_and_name_a_call_that_works ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+# command: cargo test -p forl-cli --features refinery --test forl
+# revision: 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-archetype v0.0.0 (./crates/forl-archetype)
+   Compiling forl-cli v0.0.0 (./crates/forl-cli)
+    Finished `test` profile [optimized + debuginfo] target(s) in 27.56s
+     Running tests/forl.rs ($CARGO_TARGET_DIR/debug/build/forl-cli/b88c588e9e788db5/out/forl-b88c588e9e788db5)
+
+running 9 tests
+test every_registered_refusal_answers_by_code_and_by_key ... ok
+test refinery::a_barrel_of_merey_has_a_price_in_every_year ... told
+One hour at 1000, 1000 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 100 thousandths of Merey.
+
+         Leona's     Leona     Merey  Merey may               20 API or
+year       class    brings    brings       cost  discount     less cost
+2010       71.11     79.71     77.14      67.99      3.12         71.60
+2011       93.35    106.98    103.41      88.91      4.44         96.99
+2012       91.27    106.77    102.94      86.45      4.82         97.52
+
+Dollars of the day a barrel, means of a year's months. The prices are real (EIA, refiners in the United States), the refinery is invented.
+Leona's class is imported crude of 20.1 to 25.0 degrees API. At what Merey may cost, the refinery earns as much with it as with Leona.
+Coke, energy, freight, sulfur and credits for renewable fuel are not in it.
+This is no forecast of a price: what real crude of 20 degrees or less cost, in the last column, does not follow it (docs/twin.md).
+
+ok
+test refinery::a_law_of_the_plant_refuses_with_its_code ... told FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung
+Kernel { unit: UnitId("refinery/HYDROTREATER-1"), source: Model(OutsideRange { variable: "oil over catalyst (1/h)", value: 2.0447715548314718, supported: [2.1, 2.34] }) }
+
+ok
+test refinery::an_hour_with_less_diesel_makes_less_of_it_and_closes_its_books ... told residue 195.44040807071573 and 200.43367847554558 t/h
+told rows ["aromatics", "atoms_lost", "beside", "carbon_residue", "cooler", "cooling_fans", "diesel_sulfur_in", "diesel_sulfur_out", "fuel_gas_burnt", "gas_machines", "gas_over_oil", "heat_into_the_tower", "heat_lost", "oil_over_catalyst", "power_left", "product.LPG", "product.acid_gas", "product.coke", "product.coker_gas_oil", "product.coker_naphtha", "product.condensate", "product.cracked_LPG", "product.cracked_gasoline", "product.cracker_flue_gas", "product.cracker_water", "product.crude_unit_gas", "product.cycle_oils", "product.diesel", "product.dry_gas", "product.flue_gas", "product.fuel_gas", "product.heavy_reformate", "product.hydrogen", "product.kerosene", "product.light_naphtha", "product.light_reformate", "product.metals_on_the_catalyst", "product.second_unused_source", "product.tail_gas", "product.tower_water", "product.unused_source", "product.vacuum_gas", "product.vacuum_naphtha", "product.vacuum_water", "propane_loop", "pumps", "steam_left", "turbine", "vacuum_residue", "viscosity_333K.diesel", "viscosity_372K.gas_oil", "viscosity_372K.heavy_gas_oil", "viscosity_372K.vacuum_residue"]
+told diesel 109.56834075287135 and 104.56149373285122 t/h
+ok
+test refinery::no_number_makes_it_panic ... told hour --merey 1000: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+told units --run 1: exit 0 an answer
+told units --run 35: exit 0 an answer
+told hour --kerosene 0: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+told hour --kerosene 1: exit 3 FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung
+told hour --kerosene 4294967295: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+told hour --diesel 0: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+told hour --diesel 1: exit 3 FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung
+told hour --diesel 4294967295: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+told hour --gas-oil 0: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+told hour --gas-oil 1: exit 3 FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung
+told hour --gas-oil 4294967295: exit 5 FORL-REF-902 input_schema_unsupported (exit 5): supply input
+ok
+test refinery::the_chimneys_add_up ... told co2_t_h: 112.22280722292156 from 15 chimneys
+told co_kg_h: 0.00000002801 from 15 chimneys
+told so2_kg_h: 437.16380210289 from 15 chimneys
+told
+One hour at 1000, 1000 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 0 thousandths of Merey.
+
+                                                CO2 t/h  CO kg/h SO2 kg/h
+cracker flue gas                                 38.533    0.000  305.015
+flue gas of the boilers                          25.116    0.000    2.934
+flue gas of the crude heater                     15.839    0.000    1.850
+flue gas of the coker's heater                    7.091    0.000    0.828
+flue gas                                          7.049    0.000    0.005
+flue gas of the heater of the cracker's feed      6.139    0.000    0.717
+flue gas of the vacuum heater                     4.088    0.000    0.478
+flue gas of the hydrotreater's heater             1.578    0.000    0.184
+flue gas of the reformer's heater 2               1.530    0.000    0.179
+flue gas of the reformer's heater 1               1.457    0.000    0.170
+flue gas of the heater of its stripper            1.350    0.000    0.158
+flue gas of the naphtha's heater                  0.925    0.000    0.108
+flue gas of the reformer's heater 3               0.862    0.000    0.101
+flue gas of the reformer's heater 4               0.568    0.000    0.066
+flue gas of the sulfur plant                      0.098    0.000  124.370
+all chimneys                                    112.223    0.000  437.164
+
+176.0 kg of CO2 for a ton of crude. There is no flare in here.
+
+ok
+test refinery::the_page_shows_every_row ... told
+One hour at 1000, 1000 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 0 thousandths of Merey.
+
+leaves the site, before it burns its own gas
+  crude_unit_gas                         0.000 t/h
+  light_naphtha                         10.099 t/h
+  kerosene                              47.140 t/h
+  tower_water                            6.730 t/h
+  vacuum_gas                             0.000 t/h
+  vacuum_naphtha                         0.000 t/h
+  vacuum_water                           2.081 t/h
+  coke                                  54.111 t/h
+  coker_naphtha                         29.003 t/h
+  coker_gas_oil                         94.901 t/h
+  dry_gas                               21.839 t/h
+  cracked_LPG                           50.577 t/h
+  cracked_gasoline                      97.511 t/h
+  cycle_oils                            56.472 t/h
+  cracker_flue_gas                     177.899 t/h
+  cracker_water                         16.233 t/h
+  metals_on_the_catalyst                 0.002 t/h
+  fuel_gas                               1.325 t/h
+  LPG                                    8.711 t/h
+  light_reformate                       18.314 t/h
+  heavy_reformate                       22.611 t/h
+  condensate                             5.573 t/h
+  tail_gas                               2.043 t/h
+  hydrogen                               1.561 t/h
+  unused_source                          0.000 t/h
+  second_unused_source                   0.000 t/h
+  diesel                               109.568 t/h
+  acid_gas                               0.628 t/h
+  flue_gas                              33.117 t/h
+steam and power
+  fuel_gas_burnt                       365.027 MW
+  turbine                               26.773 MW
+  gas_machines                          13.269 MW
+  pumps                                  5.227 MW
+  propane_loop                           0.464 MW
+  cooling_fans                           0.851 MW
+  heat_into_the_tower                  358.274 MW
+  power_left                             6.962 MW
+  steam_left                            63.184 t/h
+inside the units
+  cooler                                 0.000 K
+  aromatics                             73.387 %
+  carbon_residue                        22.688 %
+  vacuum_residue                       195.440 t/h
+  diesel_sulfur_in                    7329.644 ppmw
+  diesel_sulfur_out                   1861.127 ppmw
+  oil_over_catalyst                      2.300 1/h
+  gas_over_oil                         163.033 Nm3/m3
+  viscosity_333K.diesel                  2.068 mm2/s
+  viscosity_372K.gas_oil                 6.664 mm2/s
+  viscosity_372K.heavy_gas_oil          16.689 mm2/s
+  viscosity_372K.vacuum_residue      21019.035 mm2/s
+the books (atoms and heat have to be 0)
+  beside                                 0.000 1e-6
+  atoms_lost                             0.000 nmol
+  heat_lost                              0.000 J
+
+ok
+test the_program_prints_and_exits_as_the_library_says ... ok
+test wrong_words_exit_2_and_name_a_call_that_works ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1025.30s
+

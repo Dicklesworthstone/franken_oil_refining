@@ -1,0 +1,24 @@
+# What the push gate says of faults, and of a harmless change, behind forl-cli's feature.
+# revision: 4981966d847d564ca4039275cbb17f31344ad620; host: x86_64-unknown-linux-gnu; lane=synthetic gate_eligible=false
+# The gate of this commit, asked about each fault that xtask/push_gate.toml lists, planted into it. 13 and 14 stand behind the feature. 8 is a refusal.
+planted 1: exit 8
+planted 2: exit 8
+planted 3: exit 8
+planted 4: exit 8
+planted 5: exit 8
+planted 6: exit 8
+planted 7: exit 8
+planted 8: exit 8
+planted 9: exit 8
+planted 10: exit 8
+planted 11: exit 8
+planted 12: exit 8
+planted 13: exit 8
+planted 14: exit 8
+# The same gate, asked about one comment line more in crates/forl-cli/src/lib.rs (--only tests).
+tests: 0 findings in 408.3 s
+{"base":"8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684","commit":"fdbd729ae28e406cc410d975d3e364683e2d0ac4","verdict":"pass","waiting":[]}
+pass: fdbd729ae28e406cc410d975d3e364683e2d0ac4 on 8e7f7a8e2ce8
+# exit: 0
+# The gate of 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684, before the repair, asked about fault 14, gave the fault and this besides, which is no fault:
+  forl-cli/forl::a_build_without_the_refinery_says_how_to_get_it ran on origin/main and does not run here

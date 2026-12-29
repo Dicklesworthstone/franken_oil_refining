@@ -1,0 +1,5 @@
+# The refinery's day and its year of weather, with the sulfur plant.
+# revision: 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684; host: x86_64-unknown-linux-gnu
+75fa1fb7b21bf875d6c2e54162cf2dacc03363d937c0fdbd93c2cbb2c29caf23  day
+7cab3da4d3cdd767c048adfd63c0ef3e8b863a893e686382684340af2d6d647e  year
+# bytes on standard error: 0

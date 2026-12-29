@@ -1,0 +1,18 @@
+# command: cargo test -p forl-thermo-bridge --test sulfur
+# revision: 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.13s
+     Running tests/sulfur.rs ($CARGO_TARGET_DIR/debug/build/forl-thermo-bridge/e3444b0d48079bdc/out/sulfur-e3444b0d48079bdc)
+
+running 6 tests
+test a_condenser_leaves_what_the_liquid_lets_go ... ok
+test a_flame_without_losses_keeps_its_heat ... 1293.5 °C
+ok
+test no_reaction_could_still_gain_and_no_atom_is_lost ... ok
+test sulfur_boils_where_it_should ... 0.9098 atm at 717 K
+ok
+test the_records_agree_with_those_of_the_network ... ok
+test what_the_records_do_not_cover_is_refused ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

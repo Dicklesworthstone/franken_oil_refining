@@ -1,0 +1,14 @@
+# command: cargo test -p forl-archetype --test worth
+# revision: 8e7f7a8e2ce8bf93d8a21133d1bf2a6083793684; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-archetype v0.0.0 (./crates/forl-archetype)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.34s
+     Running tests/worth.rs ($CARGO_TARGET_DIR/debug/build/forl-archetype/bffe80b7111dcc94/out/worth-bffe80b7111dcc94)
+
+running 3 tests
+test a_barrel_may_cost_what_its_products_bring_more ... ok
+test a_month_has_the_survey_s_prices_and_a_month_without_one_is_left_out ... ok
+test the_stamped_forecast_comes_out_again_and_the_market_does_not_follow_it ... told apart at most [4.987104536258169e-5, 0.007841968160095192] dollars, FORL says 2.521 and the market paid -0.376
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 109.16s
+

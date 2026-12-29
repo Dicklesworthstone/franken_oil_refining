@@ -1,0 +1,28 @@
+# command: cargo test -p forl-archetype --test air
+# revision: c25a7026917d8d6b71a044c8a16be266b8d50ac5; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-thermo-bridge v0.0.0 (./crates/forl-thermo-bridge)
+   Compiling forl-unitops v0.0.0 (./crates/forl-unitops)
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-archetype v0.0.0 (./crates/forl-archetype)
+    Finished `test` profile [optimized + debuginfo] target(s) in 29.70s
+     Running tests/air.rs ($CARGO_TARGET_DIR/debug/build/forl-archetype/de7e8850afaa92a8/out/air-de7e8850afaa92a8)
+
+running 1 test
+test everything_that_burned_goes_up_a_chimney_and_every_atom_is_counted ... told cracker flue gas: 38.533 t/h CO2, 305.015 kg/h SO2
+told flue gas: 7.049 t/h CO2, 0.005 kg/h SO2
+told flue gas of the crude heater: 15.837 t/h CO2, 1.850 kg/h SO2
+told flue gas of the vacuum heater: 4.088 t/h CO2, 0.478 kg/h SO2
+told flue gas of the reformer's heater 1: 1.457 t/h CO2, 0.170 kg/h SO2
+told flue gas of the reformer's heater 2: 1.530 t/h CO2, 0.179 kg/h SO2
+told flue gas of the reformer's heater 3: 0.862 t/h CO2, 0.101 kg/h SO2
+told flue gas of the reformer's heater 4: 0.568 t/h CO2, 0.066 kg/h SO2
+told flue gas of the hydrotreater's heater: 1.578 t/h CO2, 0.184 kg/h SO2
+told flue gas of the coker's heater: 7.091 t/h CO2, 0.828 kg/h SO2
+told flue gas of the heater of the cracker's feed: 6.139 t/h CO2, 0.717 kg/h SO2
+told flue gas of the boilers: 25.216 t/h CO2, 2.945 kg/h SO2
+told flue gas of the naphtha's heater: 0.925 t/h CO2, 0.108 kg/h SO2
+told flue gas of the heater of its stripper: 1.350 t/h CO2, 0.158 kg/h SO2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.65s
+

@@ -1,0 +1,23 @@
+$ forl refinery air
+One hour at 1000, 1000 and 1000 thousandths of the usual kerosene, diesel and gas oil, from Leona crude with 0 thousandths of Merey.
+
+                                                CO2 t/h  CO kg/h SO2 kg/h
+cracker flue gas                                 38.533    0.000  305.015
+flue gas of the boilers                          25.116    0.000    2.934
+flue gas of the crude heater                     15.839    0.000    1.850
+flue gas of the coker's heater                    7.091    0.000    0.828
+flue gas                                          7.049    0.000    0.005
+flue gas of the heater of the cracker's feed      6.139    0.000    0.717
+flue gas of the vacuum heater                     4.088    0.000    0.478
+flue gas of the hydrotreater's heater             1.578    0.000    0.184
+flue gas of the reformer's heater 2               1.530    0.000    0.179
+flue gas of the reformer's heater 1               1.457    0.000    0.170
+flue gas of the heater of its stripper            1.350    0.000    0.158
+flue gas of the naphtha's heater                  0.925    0.000    0.108
+flue gas of the reformer's heater 3               0.862    0.000    0.101
+flue gas of the reformer's heater 4               0.568    0.000    0.066
+flue gas of the sulfur plant                      0.098    0.000  124.370
+all chimneys                                    112.223    0.000  437.164
+
+176.0 kg of CO2 for a ton of crude. There is no flare in here.
+# exit: 0
