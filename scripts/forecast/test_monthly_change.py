@@ -8,6 +8,7 @@ from decimal import Decimal
 from fractions import Fraction
 import io
 import json
+import os
 from pathlib import Path
 import random
 import sys
@@ -157,6 +158,41 @@ class Terms(unittest.TestCase):
         self.assertEqual([answer.get("never_classified") for _, answer in answers],
                          [["SRC:CA-13", "SRC:EIA-03", "SRC:EIA-08", "SRC:EPA-23"], [], ["SRC:CA-13", "SRC:EIA-03", "SRC:EIA-08"], None])
         self.assertEqual(answers[3][1]["code"], 902)
+
+    def test_a_person_may_hand_in_the_page_that_a_site_refuses_to_programs(self):
+        ledger, store, page = Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp()), Path(tempfile.mkdtemp(), "page.html")
+        eia, now, day = "SRC:EIA-03", ff.now(), dt.timedelta(days=1)
+        free, other = b"<html><p>Free to use</p></html>", b"<html><p>Ask us first</p></html>"
+
+        def terms(text, age, *more):
+            page.write_bytes(text)
+            saved = (now - age).timestamp()
+            os.utime(page, (saved, saved))
+            with mock.patch.object(wk, "fetch_input", side_effect=AssertionError("no site may be asked")), \
+                    mock.patch.object(wk.time, "sleep"), contextlib.redirect_stdout(io.StringIO()) as out:
+                code = wk.main(["terms", "--page", str(page), *more, "--ledger", str(ledger), "--store", str(store),
+                                "--cores", "1", "--mem-gb", "1", "--wall-min", "1"])
+            return code, json.loads(out.getvalue()).get("code")
+
+        def refused_round():
+            try:
+                standing.terms_checked(ff.Ledger(str(ledger)), now, eia)
+            except ff.Refused as refusal:
+                return refusal.code
+        self.assertEqual(terms(free, 30 * day, "--source", eia, "--classify"), (0, None))
+        self.assertEqual(terms(free, 8 * day, "--source", eia), (0, None))
+        self.assertEqual(refused_round(), 506)  # Handing in an old page today makes it no newer.
+        self.assertEqual(terms(free, 1 * day, "--source", eia), (0, None))
+        self.assertIsNone(refused_round())
+        for name, text, age, more in (("older than the last look", free, 2 * day, ("--source", eia)), ("from the future", free, -day, ("--source", eia)),
+                                      ("Safari's archive", b"bplist00 <html>", 0 * day, ("--source", eia)), ("whose page?", free, 0 * day, ())):
+            with self.subTest(name):
+                self.assertEqual(terms(text, age, *more), (5, 902))
+        self.assertEqual(terms(other, 0 * day, "--source", eia), (7, 514))
+        rows = ff.read_jsonl(str(ledger / wk.TERMS_FILE))
+        self.assertEqual([row["kind"] for row in rows], ["classification", "check", "check", "check"])
+        self.assertTrue(all("a person's browser" in row["read_by"] for row in rows))
+        self.assertEqual(wk.load_input(rows[-1]["blake3"], str(store)), other)
 
 
 class Round(unittest.TestCase):

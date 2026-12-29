@@ -1102,25 +1102,50 @@ def terms_text_digest(data):
     return ff.b3(re.sub(r"\s+", " ", t).strip().encode())
 
 
+def saved_page(path, source_id, a):
+    """A terms page that a person opened and saved, for a source whose site answers people but not this program.
+
+    It counts from the time of the file, so a page that was saved long ago does not pass for a new reading."""
+    data, seen = ff.read_bytes(path), dt.datetime.fromtimestamp(os.stat(path).st_mtime, dt.timezone.utc)
+    if data.lstrip(b"\xef\xbb\xbf \t\r\n")[:1] != b"<":
+        raise ff.Refused(902, "input_schema_unsupported", 5, source_id=source_id,
+                         detail="the file is not an HTML page: save the page as HTML only (in Safari: Page Source)")
+    earlier = [row["utc"] for row in run_inputs(a.ledger)[1] if row["source_id"] == source_id]
+    if seen > ff.now() or any(seen <= dt.datetime.fromisoformat(utc) for utc in earlier):
+        raise ff.Refused(902, "input_schema_unsupported", 5, source_id=source_id, saved=ff.iso(seen),
+                         detail="the page has to be newer than the last recorded look at it, and not from the future")
+    digest = ff.b3(data)
+    kept = os.path.join(a.store, digest.split(":", 1)[1])
+    if not os.path.exists(kept):
+        ff.write_once(kept, data)
+    return {"utc": ff.iso(seen), "blake3": digest, "read_by": "a person's browser; the time is that of the saved file"}
+
+
 def cmd_terms(a):
     """Snapshot each resolver's terms page: `--classify` records the classification, otherwise a check row.
 
-    `--source` asks for one page only, so that a new source is classified without classifying the others anew. A page that cannot be read
-    keeps nobody from reading the next one. It is named at the end, and the command is refused."""
+    `--source` asks for one page only, so that a new source is classified without classifying the others anew. With `--page` that page
+    comes from a file that a person saved. A page that cannot be read keeps nobody from reading the next one. It is named at the end, and
+    the command is refused."""
     if a.source is not None and a.source not in TERMS:
         raise ff.Refused(902, "input_schema_unsupported", 5, source_id=a.source, detail="no terms page is known for this source")
+    if a.page is not None and a.source is None:
+        raise ff.Refused(902, "input_schema_unsupported", 5, detail="--page needs --source: whose terms does the page hold?")
     rows, unread = [], {}
     for src, url in sorted(TERMS.items()):
         if a.source not in (None, src):
             continue
         try:
-            loc = fetch_input(url, src, a.store, os.path.join(a.ledger, "inputs.jsonl"))
+            loc = (saved_page(a.page, src, a) if a.page is not None
+                   else fetch_input(url, src, a.store, os.path.join(a.ledger, "inputs.jsonl")))
         except (OSError, http.client.HTTPException) as exc:
             unread[src] = f"{url}: {exc}"
             continue
         row = {"source_id": src, "url": url, "utc": loc["utc"], "kind": "classification" if a.classify else "check",
                "blake3": loc["blake3"], "text_blake3": terms_text_digest(load_input(loc["blake3"], a.store)),
                "rights": RIGHTS.get(src)}
+        if "read_by" in loc:
+            row["read_by"] = loc["read_by"]
         ff.append_line(os.path.join(a.ledger, TERMS_FILE), row)
         rows.append(row)
         time.sleep(1)
@@ -2479,6 +2504,7 @@ def main(argv=None):
                                     "record-observed", "score-history", "retain-questions", "compare-entrants"])
     ap.add_argument("--classify", action="store_true", help="terms: record the classification snapshot")
     ap.add_argument("--source", help="terms: this source's page only")
+    ap.add_argument("--page", help="terms: take the page of --source from this file, saved with a browser as HTML only")
     ap.add_argument("--before-start", action="store_true", help="register: refuse each answer whose period has begun")
     ap.add_argument("--question", help="first-availability: the question id")
     ap.add_argument("--utc", help="first-availability: the instant the outcome was first available")
@@ -2507,6 +2533,8 @@ def main(argv=None):
     try:
         if a.authors and a.cmd != "compare-entrants":
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--authors applies to compare-entrants")
+        if a.page is not None and a.cmd != "terms":
+            raise ff.Refused(902, "input_schema_unsupported", 5, detail="--page applies to terms")
         if a.submission and a.cmd != "submit":
             raise ff.Refused(902, "input_schema_unsupported", 5, detail="--submission applies to submit")
         if not (a.cores and a.mem_gb and a.wall_min):

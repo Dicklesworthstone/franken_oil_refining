@@ -110,6 +110,15 @@ $RUN scripts/forecast/standing_round.py open-month $WHERE        # an hour befor
 snapshot from the day when somebody read and classified it. `terms --classify --source SRC:EPA-23` records that snapshot for one
 source; `never_classified` in the answer names the sources without one.
 
+EIA's site answered this program with 403 on 22 and 28 December 2026. A person can open
+<https://www.eia.gov/about/copyrights_reuse.php>, save the page as HTML only (in Safari: Page Source) and hand it in:
+
+```sh
+$RUN scripts/forecast/wk0_registrations.py terms --source SRC:EIA-03 --page FILE $WHERE
+```
+
+The page counts from the time of the file, and the ledger says that a person's browser read it.
+
 The model is `scripts/forecast/monthly_change.py`: the weekly one's idea with two years of season and ten years of months. The
 ledger's first monthly model lost 30% more than the seasonal naive on target months up to 2021. The new one was chosen on those
 months, frozen, and then judged on the 59 months from January 2022 to November 2026, two months ahead. Each forecast saw only the
