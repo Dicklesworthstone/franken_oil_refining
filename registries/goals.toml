@@ -68,11 +68,11 @@ state = "gated"
 [[goal]]
 id = "GOAL-07"
 statement = "Agents can read it: one set of commands on every surface, and refusals that teach"
-beads = ["RC-49", "BD-101", "BD-200", "BD-202", "BD-203", "BD-204", "BD-201"]
+beads = ["RC-49", "RC-58", "BD-101", "BD-200", "BD-202", "BD-203", "BD-204", "BD-201"]
 gates = ["G-SG-01:M1", "G-SG-02", "G-SG-03", "G-SG-04", "G-SG-05:M1"]
 phase = "M1"
 state = "slice_landed"
-so_far = "an AI agent plays a month at the refinery from crude through three tools, and a morning with a wrong order does not begin and says why; one script for one game, no registry of commands and no other surface"
+so_far = "an AI agent plays a month at the refinery from crude through three tools, and a morning with a wrong order does not begin and says why; the `forl` command runs an hour, a day or a year of that refinery and says of every refusal code what helps; one script for one game and one command, no registry of commands that both share"
 
 [[goal]]
 id = "GOAL-08"
@@ -81,7 +81,7 @@ beads = ["BD-014", "BD-015", "BD-050", "RC-05", "RC-07", "BD-132"]
 gates = ["G-M0-FORECAST"]
 phase = "M0"
 state = "slice_landed"
-so_far = "14 public forecasts stand under two independent time stamps each, and none is scored yet; each unit of the refinery says on which of five levels it stands, from invented to moving like a real one"
+so_far = "14 public forecasts stand under two independent time stamps each, and eleven of them are scored, misses included: better than the season's guess on 6 and than persistence on 2, which is one week and no proof; each unit of the refinery says on which of five levels it stands, from invented to moving like a real one"
 
 [[goal]]
 id = "GOAL-09"
@@ -130,11 +130,11 @@ so_far = "the digests of three generated plants agree on two architectures, and 
 [[goal]]
 id = "NS-01"
 statement = "A crude trader values an opportunity crude term by term, with its uncertainty"
-beads = ["RC-47", "BD-191", "BD-192"]
+beads = ["RC-47", "RC-61", "BD-191", "BD-192"]
 gates = ["G-CVC-02", "G-M1-REVEALED-SLATE"]
 phase = "M1"
 state = "slice_landed"
-so_far = "a parcel of a heavy crude is priced on the whole refinery, in terms that add up, between proven bounds and with a range for papers that are wrong; prices, freight and the market are made up or missing"
+so_far = "a parcel of a heavy crude is priced on the whole refinery, in terms that add up, between proven bounds and with a range for papers that are wrong, at made-up prices; at real prices a command says what a barrel of it may cost, and the market did not follow that in a blind test; freight is missing"
 
 [[goal]]
 id = "NS-02"

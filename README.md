@@ -78,7 +78,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:a70dfed5cca7f499d95985df7f470f28dbcb4929711dad9c8dfd5dc5b091fed5 -->
+<!-- status:begin blake3:cac4ad0e46b858f134d0a7249dd385489cd2c59e27c42b7a9e7c5cc888f42322 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -94,7 +94,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 148 | 5 | 27 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 153 | 9 | 25 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -109,14 +109,14 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | GOAL-04 | An honest gym: paired seasons, baselines, planted cheats, and requirements before value | M1 | slice landed: a made-up month of one small plant, played by five managers through the gym's contract, where the planner beats a simple rule by 1.6% if prices and barges are told a week ahead; and a month of the refinery from crude, which any program can play over two pipes, where a planner reaches 87% of a proved ceiling and full tanks count what the market pays | 7 of 18 | 0 of 10 |
 | GOAL-05 | A whole company run by agents in the gym, every seat, from one site to many | M1 | slice landed: one manager of one made-up plant; no company | 1 of 4 | 0 of 2 |
 | GOAL-06 | A staged path into a real company, where certain acts always stay with people | M0 | gated | 0 of 8 | 0 of 6 |
-| GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | slice landed: an AI agent plays a month at the refinery from crude through three tools, and a morning with a wrong order does not begin and says why; one script for one game, no registry of commands and no other surface | 1 of 7 | 0 of 5 |
-| GOAL-08 | Every number says how well it is known, and forecasts are frozen before the outcome | M0 | slice landed: 14 public forecasts stand under two independent time stamps each, and none is scored yet; each unit of the refinery says on which of five levels it stands, from invented to moving like a real one | 2 of 6 | 0 of 1 |
+| GOAL-07 | Agents can read it: one set of commands on every surface, and refusals that teach | M1 | slice landed: an AI agent plays a month at the refinery from crude through three tools, and a morning with a wrong order does not begin and says why; the `forl` command runs an hour, a day or a year of that refinery and says of every refusal code what helps; one script for one game and one command, no registry of commands that both share | 2 of 8 | 0 of 5 |
+| GOAL-08 | Every number says how well it is known, and forecasts are frozen before the outcome | M0 | slice landed: 14 public forecasts stand under two independent time stamps each, and eleven of them are scored, misses included: better than the season's guess on 6 and than persistence on 2, which is one week and no proof; each unit of the refinery says on which of five levels it stands, from invented to moving like a real one | 2 of 6 | 0 of 1 |
 | GOAL-09 | The free public record of the United States and Canada, archived, matched up and used | WK0 | gated | 0 of 4 | 0 of 4 |
 | GOAL-10 | A catalogue of refining materials in FrankenSim's own format, without a fork | M0 | gated | 0 of 4 | 0 of 3 |
 | GOAL-11 | Value is measured, never asserted | M1 | slice landed: what planning is worth in the refinery's month, over a hundred paired months and with its error: reading the lab brings 4.38 million made-up dollars a month, as a forecast had said that was stamped before, and a model of the catalyst adds nothing to the best plain rule that reads the same lab | 2 of 6 | 0 of 3 |
 | GOAL-12 | Every level of physical detail designed, and each let in unit by unit on evidence | M1 | gated | 0 of 8 | 0 of 8 |
 | GOAL-13 | The same run gives the same bytes anywhere, and outsiders can check it | M0 | slice landed: the digests of three generated plants agree on two architectures, and a season's with 1 and 8 workers; no outsider can check them yet | 0 of 7 | 0 of 6 |
-| NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | slice landed: a parcel of a heavy crude is priced on the whole refinery, in terms that add up, between proven bounds and with a range for papers that are wrong; prices, freight and the market are made up or missing | 1 of 3 | 0 of 2 |
+| NS-01 | A crude trader values an opportunity crude term by term, with its uncertainty | M1 | slice landed: a parcel of a heavy crude is priced on the whole refinery, in terms that add up, between proven bounds and with a range for papers that are wrong, at made-up prices; at real prices a command says what a barrel of it may cost, and the market did not follow that in a blind test; freight is missing | 2 of 4 | 0 of 2 |
 | NS-02 | A planner closes the month and sees where plan and plant went apart | M1 | slice landed: a made-up month at the refinery from crude is closed: what its planner had expected on the first morning, what it earned, and what prices, yields, amounts and days did; no meters and nothing to reconcile | 1 of 4 | 0 of 2 |
 | NS-03 | A blender sees the quality given away, and a person releases each certificate | M1 | slice landed: the diesel of a month is sampled and released tank by tank, a stale or used-up release is refused, and the sulfur given away is shown with what it was worth; no person releases, and nobody blends | 1 of 4 | 0 of 2 |
 | NS-04 | A researcher tests an agent on a declared battery and gets a result with its error | M1 | slice landed: any program, and since RC-49 an AI agent, can play a declared set of months at the refinery from crude and gets the difference to a declared rival with its 95% interval; one machine, nothing signed, no seeds held back by a server | 1 of 5 | 0 of 3 |
