@@ -687,19 +687,19 @@ impl Run {
 
     /// Builds the tests of these crates, the documentation's among them.
     fn programs(&self, crates: &BTreeSet<String>) -> Fallible<Vec<Program>> {
-        if crates.is_empty() {
-            return Ok(Vec::new());
-        }
-        let mut command = cargo(
-            &self.root,
-            &["test", "--no-run", "--locked", "--message-format=json"],
-        );
-        command.args(crates.iter().flat_map(|name| ["-p", name.as_str()]));
         let late = prepush::late_features(&self.members()?, crates);
-        command.args(late.iter().flat_map(|name| ["--features", name.as_str()]));
-        let rows = built(&mut command)?;
-        let mut found = Vec::new();
-        for row in rows.iter().filter(|row| row["profile"]["test"] == true) {
+        let (mut rows, mut found) = (Vec::new(), Vec::new());
+        for (words, mark) in prepush::builds(crates, &late) {
+            if !words.is_empty() {
+                let args = ["test", "--no-run", "--locked", "--message-format=json"];
+                let made = built(cargo(&self.root, &args).args(words))?;
+                rows.extend(made.into_iter().map(|row| (row, mark)));
+            }
+        }
+        let tests = rows
+            .iter()
+            .filter(|(row, _)| row["profile"]["test"] == true);
+        for (row, mark) in tests {
             let word = |value: &Value| value.as_str().unwrap_or("").to_owned();
             let Some(exe) = row["executable"].as_str() else {
                 continue;
@@ -712,7 +712,7 @@ impl Run {
             };
             let folder = PathBuf::from(word(&row["manifest_path"]));
             found.push(Program {
-                key: format!("{krate}/{name}"),
+                key: format!("{krate}/{name}{mark}"),
                 exe: exe.into(),
                 folder: folder.parent().unwrap_or(&self.root).to_owned(),
             });

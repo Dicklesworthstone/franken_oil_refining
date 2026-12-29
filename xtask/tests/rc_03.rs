@@ -4,9 +4,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use xtask::milestone::{DeclDep, WsPkg, members_from_metadata, metadata_no_deps};
 use xtask::prepush::{
-    GATE_REL, Gate, Lists, Names, Step, compare, documented, errors, is_rule, late_features,
-    listed, lists_from_json, lists_to_json, lowered, mentions, passed_so_far, raised, ran,
-    read_gate, ruled, scope, silenced, touches_gate, vanished, verdict, weakened,
+    GATE_REL, Gate, Lists, Names, Step, builds, compare, documented, errors, is_rule,
+    late_features, listed, lists_from_json, lists_to_json, lowered, mentions, passed_so_far,
+    raised, ran, read_gate, ruled, scope, silenced, touches_gate, vanished, verdict, weakened,
 };
 
 fn root() -> &'static Path {
@@ -148,6 +148,23 @@ fn what_stands_behind_a_late_edge_is_tested_too() {
     let all = real.iter().map(|member| member.name.clone()).collect();
     let found = late_features(&real, &all);
     assert!(found.contains(&"forl-cli/refinery".to_owned()), "{found:?}");
+}
+
+/// With the feature alone, `forl`'s test of a build without it would have vanished, and no commit that touches the crate could be pushed.
+#[test]
+fn a_crate_with_a_late_feature_is_built_both_ways() {
+    let crates = words("base top");
+    let late = ["base/late".to_owned(), "base/later".to_owned()];
+    let [(plain, unmarked), (behind, mark)] = builds(&crates, &late);
+    assert_eq!((plain.join(" ").as_str(), unmarked), ("-p base -p top", ""));
+    assert_eq!(
+        behind.join(" "),
+        "-p base --features base/late -p base --features base/later"
+    );
+    // The two programs of one name are told apart, and both still belong to their crate.
+    assert!(!mark.is_empty() && !mark.contains('/') && !mark.contains("::"));
+    let [_, (nothing, _)] = builds(&crates, &[]);
+    assert!(nothing.is_empty());
 }
 
 #[test]

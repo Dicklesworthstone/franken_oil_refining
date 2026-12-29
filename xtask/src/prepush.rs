@@ -11,7 +11,8 @@
 //!   row of the owner, and an attribute that lets a lint of clippy pass names that lint and says why.
 //! - **Which tests run:** those of the crates that the commit changes, of the crates that read a changed file, and of all their dependents. A change
 //!   to a manifest, the lock file or the toolchain runs all.
-//! - **What only a feature compiles** is read by clippy and tested too, if the feature switches on a dependency ([`late_features`]).
+//! - **What only a feature compiles** is read by clippy and tested too, if the feature switches on a dependency ([`late_features`]). What only the
+//!   build without it holds is tested as before ([`builds`]).
 //! - **A test cannot vanish.** Each test that runs on `origin/main` runs in the commit too, unless a line of the message names the one that takes its
 //!   place: `replaces-test: CRATE/PROGRAM::NAME => CRATE/PROGRAM::NAME`, or two programs without their tests' names.
 //! - **A slow program** of the list may end after the push. Until then the receipt says `open`, which is no pass.
@@ -310,6 +311,21 @@ pub fn late_features(members: &[WsPkg], crates: &BTreeSet<String>) -> Vec<String
         }
     }
     found
+}
+
+/// How the tests of these crates are built: cargo's words, and a mark for the programs' names. First all of them without a feature, then those with a
+/// late one once more with it, because some tests are only in the one build and some only in the other. A program that a test starts is the same file
+/// for both, and the later build's: a test of the plain build must not expect it to lack the feature.
+pub fn builds<'a>(
+    crates: &'a BTreeSet<String>,
+    late: &'a [String],
+) -> [(Vec<&'a str>, &'static str); 2] {
+    let plain = crates.iter().flat_map(|name| ["-p", name]);
+    let krate = |name: &'a String| name.split('/').next().unwrap_or(name);
+    let behind = late
+        .iter()
+        .flat_map(|name| ["-p", krate(name), "--features", name]);
+    [(plain.collect(), ""), (behind.collect(), "+features")]
 }
 
 /// The crate that a path of the repository belongs to, by its folder.
