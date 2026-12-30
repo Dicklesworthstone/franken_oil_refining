@@ -9,6 +9,7 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask lint unsafe`: L-11 (`#![forbid(unsafe_code)]`, no `allow(unsafe_code)`, no `unsafe` in main workspace and islands; BD-021).
 - `xtask lint deps` and `xtask lint deps-transcription`: L-1 layer direction / declared same-layer edges / feature-gated late edges / §60.3 table parity, L-2 durable formats & S0 no-IO, L-4 sole-importer confinement (BD-023).
 - `xtask check-deps`: L-5 crate/feature bans and `chrono`/`time` isolation, L-10 one package id per closure, FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`; BD-025).
+- `xtask check-deps --write-lock FILE | --lock FILE | --inventory | --int-as-001`: L-11 admission (BD-039). The stack lock (§60.7) names every package that FORL links and did not write, by §59.6's admission identity, and every way to `fs-qty`; a tree that differs from an admitted lock is refused 901, which `forl-runtime` raises and this command relays. A `franken-stack.lock` at the root is always compared. The lock says what the manifests declare: a toolchain or a profile that the environment sets for a build stands in that build's receipt alone. The inventory counts the `unsafe` and foreign code in the Rust files of each `[[upstream]]` row's packages, without their tests, examples and benches; code that a build script writes, and C, are not read. The record of INT-AS-001 reads PASS only over a `Cargo.lock` with the pin, the output of `cargo deny` and one package id at every target; that git tracks the file, `scripts/e2e/bd_039_resolve_candidate.sh` asks.
 - `xtask lint close-reasons`: typed bead close reasons, evidence triple resolution at close commit, close-time receipts, open-blocker refusal (BD-022).
 - `xtask lint milestone`: per-milestone closure against `registries/milestones.toml` and `registries/crates.toml`, optional `--build` isolated WK0 build (BD-024).
 - `xtask lint refusals`: INV-OWN-07 code, subcase, raiser, alias/tombstone, and generated-catalogue freshness verification (BD-031).
@@ -29,12 +30,12 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 
 ## API
 
-The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `docs_lint`, `gate_lint`, `goal_lint`, `wip`, `commits`, `prepush`, `archive_verify`, `one_id`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
+The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`, `check_deps`, `close_lint`, `milestone`, `refusal_lint`, `fix_routes`, `docs_lint`, `gate_lint`, `goal_lint`, `wip`, `commits`, `prepush`, `archive_verify`, `one_id`, `stack_lock`, `target_dir`, `digest`, `tree`, `receipt`, `fsleaf`) and the `xtask` binary. Exits follow §69.7: `0` clean, `2` refused / bad usage / unparseable input, `5` unreadable input, `6` ambiguous match, `8` a finding.
 
 ## Invariants
 
 - `#![forbid(unsafe_code)]` at library and binary roots (L-11).
-- No network access; filesystem writes limited to explicit output paths (`--out`, `--output`, `--ref-out`, `--append-to`). `prepush` is the exception: it checks commits out in the clone that `--root` names, plants faults there and takes them back, and writes git notes.
+- No network access; filesystem writes limited to explicit output paths (`--out`, `--output`, `--ref-out`, `--append-to`, `--write-lock`). `prepush` is the exception: it checks commits out in the clone that `--root` names, plants faults there and takes them back, and writes git notes.
 - `xtask` LOC is subject to `KILL-VV-CEREMONY` (15% cap of workspace Rust source LOC); registries are read through the parsers of `forl-registry` and `forl-store`. `deps_allowlist.toml` is the exception: a row without a reason is a finding (FE-17), so the lint has to read what the typed schema refuses.
 
 ## Budget
@@ -47,7 +48,7 @@ Capped (§60.3 "cap"). Lints, checks, and tests declare cores, memory, and wall 
 families = [
   { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
   { name = "cli", paths = ["src/cli.rs", "src/cli/**/*.rs"] },
-  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/commits.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/docs_lint.rs", "src/gate_lint.rs", "src/goal_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/prepush.rs", "src/readme_examples.rs", "src/refusal_lint.rs", "src/roster.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
+  { name = "lints", paths = ["src/budget_parity.rs", "src/check_caps.rs", "src/check_claims.rs", "src/check_deps.rs", "src/check_libm.rs", "src/check_scope.rs", "src/close_lint.rs", "src/commits.rs", "src/deps_lint.rs", "src/deps_source.rs", "src/det_tags.rs", "src/fix_routes.rs", "src/docs_lint.rs", "src/gate_lint.rs", "src/goal_lint.rs", "src/lexer.rs", "src/loc.rs", "src/milestone.rs", "src/one_id.rs", "src/prepush.rs", "src/readme_examples.rs", "src/refusal_lint.rs", "src/roster.rs", "src/stack_lock.rs", "src/unsafe_lint.rs", "src/wip.rs"], forbid_imports = ["cli"] },
   { name = "infra", paths = ["src/archive_verify.rs", "src/fsleaf.rs", "src/receipt.rs", "src/target_dir.rs", "src/tree.rs"], forbid_imports = ["cli"] },
 ]
 ```

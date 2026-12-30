@@ -1,0 +1,97 @@
+{
+  "schema": "forl.stack-lock-preflight.v1",
+  "about": "Section 62.7's preflight on a locked M0 receipt (BD-039). `admitted` is what the receipt was made under, `presented` what a replay brings. `stack_lock` stands for the file franken-stack.lock and `lock_set` for all locks of the run, that one among them (Cargo.lock, franken-stack.lock and the islands' locks); the BLAKE3 of each text is the digest that is compared. A receipt and a framed request carry the digest of the lock set. `refused` is FORL-REF-901 stack_lock_mismatch with exit 8, before anything is allocated. BD-099 reads the same cases at its framed boundary.",
+  "cases": [
+    {
+      "name": "the same candidate lock",
+      "state": "candidate",
+      "verdict": "proceeds",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.7.0, frankensim 3a08c110"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.7.0, frankensim 3a08c110"
+      }
+    },
+    {
+      "name": "the same committed lock",
+      "state": "committed",
+      "verdict": "proceeds",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock committed: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "committed: asupersync 0.7.0, frankensim 3a08c110"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock committed: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "committed: asupersync 0.7.0, frankensim 3a08c110"
+      }
+    },
+    {
+      "name": "another package",
+      "state": "candidate",
+      "verdict": "refused",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.7.0, frankensim 3a08c110"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.6.2, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.6.2, frankensim 3a08c110"
+      }
+    },
+    {
+      "name": "another Cargo.lock beside the same stack lock",
+      "state": "candidate",
+      "verdict": "refused",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.7.0, frankensim 3a08c110"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 2; franken-stack.lock candidate: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.7.0, frankensim 3a08c110"
+      }
+    },
+    {
+      "name": "the same packages under another toolchain",
+      "state": "candidate",
+      "verdict": "refused",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, nightly-2026-08-31",
+        "stack_lock": "candidate: asupersync 0.7.0, nightly-2026-08-31"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, nightly-2026-07-06",
+        "stack_lock": "candidate: asupersync 0.7.0, nightly-2026-07-06"
+      }
+    },
+    {
+      "name": "a candidate where the committed lock is admitted",
+      "state": "committed",
+      "verdict": "refused",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock committed: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "committed: asupersync 0.7.0, frankensim 3a08c110"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock candidate: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "candidate: asupersync 0.7.0, frankensim 3a08c110"
+      }
+    },
+    {
+      "name": "no stack lock at all",
+      "state": "committed",
+      "verdict": "refused",
+      "admitted": {
+        "lock_set": "Cargo.lock 1; franken-stack.lock committed: asupersync 0.7.0, frankensim 3a08c110",
+        "stack_lock": "committed: asupersync 0.7.0, frankensim 3a08c110"
+      },
+      "presented": {
+        "lock_set": "Cargo.lock 1",
+        "stack_lock": ""
+      }
+    }
+  ]
+}

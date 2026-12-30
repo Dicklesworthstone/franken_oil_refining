@@ -3713,6 +3713,20 @@ BD-034.1 and for evidence from both build hosts.
   for one feature of a crate. A date with a letter outside ASCII in the wrong place made the registry parser panic, and is refused now.
 - Two rows for one crate are told apart as before. The same row twice is malformed, and two rows that differ are ambiguous.
 
+## 102) The stack lock: what FORL links and did not write, line by line (BD-039)
+
+- **`xtask check-deps --write-lock FILE` writes the candidate stack lock.** Each package has a line with its source, its commit or registry
+  checksum, its features and the closures that hold it, for the production and the dev set apart. FrankenSim's revision, each closure's
+  toolchain and profiles, the pin of every foundation and every way to `fs-qty` have lines too. The same tree gives the same bytes on every host.
+- **`--lock FILE` compares a tree with an admitted lock.** Another source, commit, checksum, feature, toolchain or profile is refused with
+  `FORL-REF-901`, which `forl-runtime` raises, and each changed line is a finding. A new way to `fs-qty` says that it reopens the gate. A
+  stack lock at the root is compared on every run, so BD-281 only has to commit one.
+- **`--inventory` counts the `unsafe` and foreign code in each foundation's Rust files**, and says which ones nothing links yet. A package
+  without source, or with source that cannot be read, is a finding and no zero.
+- **`--int-as-001` writes the record of one asupersync id.** It reads PASS only with a `Cargo.lock` that holds the pin, the output of
+  `cargo deny` and one package id at every target. A stored PASS that the tree does not bear out is a finding.
+- `registries/crates.toml` names the commit that a foundation is pinned to, where it said "FS pin" or "pin" before.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

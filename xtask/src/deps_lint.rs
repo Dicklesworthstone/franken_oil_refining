@@ -51,6 +51,7 @@ pub struct CrateRow {
 pub struct Upstream {
     pub name: String,
     pub crates: Vec<String>,
+    pub pin: String,
     pub io: bool,
     pub link: bool,
     pub sole_importer: Option<String>,
@@ -200,6 +201,7 @@ pub fn parse_registry(text: &str) -> Result<Registry, RegistryError> {
             .map(|u| Upstream {
                 name: u.name,
                 crates: u.crates,
+                pin: u.pin,
                 io: u.io,
                 link: u.link.unwrap_or(true),
                 sole_importer: u.sole_importer,
@@ -1097,10 +1099,6 @@ fn check_l2_closure(
 // Driver
 // ---------------------------------------------------------------------------------------------------------------------
 
-fn cargo() -> String {
-    std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string())
-}
-
 /// Run `cargo metadata` for the workspace at `root`. `--locked` when a lockfile exists (the lint never rewrites it);
 /// `--offline` otherwise (fixture workspaces hold path dependencies only).
 pub fn cargo_metadata(root: &Path) -> Result<Value, (i32, String)> {
@@ -1113,7 +1111,7 @@ pub fn cargo_metadata(root: &Path) -> Result<Value, (i32, String)> {
     } else {
         "--offline"
     };
-    let out = Command::new(cargo())
+    let out = Command::new(crate::check_deps::cargo())
         .args(["metadata", "--format-version", "1", lock, "--manifest-path"])
         .arg(&manifest)
         .output()
@@ -1167,7 +1165,7 @@ pub fn lint_with(
     let mut snapshot: Vec<(String, String)> = Vec::new();
     for (name, m) in &ws.members {
         let row = &reg.crates[name];
-        let files = crate::unsafe_lint::rust_files(&ws.root.join(&m.dir));
+        let files = crate::unsafe_lint::files(&ws.root.join(&m.dir), ".rs");
         for f in files {
             let rel = rel_path(&ws.root, &f.to_string_lossy());
             let src =

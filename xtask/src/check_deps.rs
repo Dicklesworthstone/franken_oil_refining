@@ -47,6 +47,7 @@
 //! depend on the checkout root or the host.
 
 use crate::deps_lint::{self, Registry};
+use crate::unsafe_lint::files;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::{Path, PathBuf};
@@ -343,6 +344,9 @@ pub struct Pkg {
     pub member: bool,
     /// Its manifest names `forl-signer` as a normal or build dependency.
     pub names_signer: bool,
+    /// The native library that it says it links, and whether it runs a build script.
+    pub links: Option<String>,
+    pub build: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -435,6 +439,8 @@ pub fn graph_from_metadata(meta: &Value, root: &Path) -> Result<Graph, String> {
                 dir,
                 member: members.contains(id),
                 names_signer: declared.any(|d| d["name"] == SIGNER && d["kind"] != "dev"),
+                links: p["links"].as_str().map(str::to_string),
+                build: p["targets"].to_string().contains("[\"custom-build\"]"),
             },
         );
     }
@@ -558,7 +564,7 @@ impl Graph {
 // Findings and the report
 // ---------------------------------------------------------------------------------------------------------------------
 
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
     pub rule: String,
     pub closure: String,
@@ -596,6 +602,8 @@ pub struct Report {
     pub dev: BTreeSet<(String, String, String, String)>,
     pub allow_rows: Vec<String>,
     pub allow_rows_used: BTreeSet<String>,
+    /// What BD-039's options print before the summary.
+    pub more: Vec<Value>,
 }
 
 impl Report {
@@ -616,6 +624,9 @@ impl Report {
         for f in &fs {
             out.push_str(&f.to_json().to_string());
             out.push('\n');
+        }
+        for v in &self.more {
+            out.push_str(&format!("{v}\n"));
         }
         let unused: Vec<&String> = self
             .allow_rows
@@ -1060,21 +1071,6 @@ pub fn foundation_reexports(
     })
 }
 
-fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else {
-        return;
-    };
-    let mut entries: Vec<PathBuf> = rd.filter_map(|e| e.ok().map(|e| e.path())).collect();
-    entries.sort();
-    for p in entries {
-        if p.is_dir() {
-            rust_files(&p, out);
-        } else if p.extension().is_some_and(|e| e == "rs") {
-            out.push(p);
-        }
-    }
-}
-
 fn read_source(f: &Path) -> Result<String, (i32, String)> {
     std::fs::read_to_string(f).map_err(|e| (5, format!("unreadable source {}: {e}", f.display())))
 }
@@ -1433,9 +1429,7 @@ fn public_api_pass(
             continue;
         }
         let externs = time_externs(g, id);
-        let mut files = Vec::new();
-        rust_files(&g.pkgs[id].dir.join("src"), &mut files);
-        for f in files {
+        for f in files(&g.pkgs[id].dir.join("src"), ".rs") {
             let re = foundation_reexports(&read_source(&f)?, &externs)
                 .map_err(|e| (2, format!("foundation source {}: {e}", f.display())))?;
             let Some(re) = re else {
@@ -1470,9 +1464,7 @@ fn public_api_pass(
         if externs.is_empty() {
             continue;
         }
-        let mut files = Vec::new();
-        rust_files(&p.dir.join("src"), &mut files);
-        for f in files {
+        for f in files(&p.dir.join("src"), ".rs") {
             let hits = scan_public_api(&read_source(&f)?, &externs)
                 .map_err(|e| (2, format!("source {}: {e}", f.display())))?;
             for (line, h) in hits {
@@ -1498,7 +1490,8 @@ fn public_api_pass(
 // Driver
 // ---------------------------------------------------------------------------------------------------------------------
 
-fn cargo() -> String {
+/// The `cargo` that runs this process, or else the one on the path.
+pub(crate) fn cargo() -> String {
     std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string())
 }
 
@@ -1508,7 +1501,11 @@ pub fn metadata_for(root: &Path, target: &str) -> Result<Value, (i32, String)> {
     metadata_with(root, target, &[])
 }
 
-fn metadata_with(root: &Path, target: &str, more: &[&str]) -> Result<Value, (i32, String)> {
+pub(crate) fn metadata_with(
+    root: &Path,
+    target: &str,
+    more: &[&str],
+) -> Result<Value, (i32, String)> {
     let manifest = root.join("Cargo.toml");
     std::fs::read(&manifest).map_err(|e| {
         (
@@ -1555,7 +1552,7 @@ fn metadata_with(root: &Path, target: &str, more: &[&str]) -> Result<Value, (i32
         .map_err(|e| (2, format!("cargo metadata output is not JSON: {e}")))
 }
 
-fn read_text(path: &Path, what: &str) -> Result<String, (i32, String)> {
+pub(crate) fn read_text(path: &Path, what: &str) -> Result<String, (i32, String)> {
     let bytes = std::fs::read(path)
         .map_err(|e| (5, format!("unreadable {what} {}: {e}", path.display())))?;
     String::from_utf8(bytes).map_err(|_| (2, format!("{what} {} is not UTF-8", path.display())))
@@ -1574,6 +1571,20 @@ fn empty_reason(krate: &str, version: &str, detail: String) -> Finding {
         inverted_path: Vec::new(),
         detail,
     }
+}
+
+/// The islands of the registry (§60.6), whether they are on disk or not.
+fn islands(reg: &Registry) -> BTreeSet<&String> {
+    let named = reg.crates.values().filter_map(|c| c.island.as_ref());
+    named.collect()
+}
+
+/// The closures of the workspace at `root`: its own, and each island that is on disk.
+pub fn closures(root: &Path, reg: &Registry) -> Vec<(String, PathBuf)> {
+    let islands = islands(reg).into_iter().map(|d| (d.clone(), root.join(d)));
+    let present = islands.filter(|(_, dir)| dir.join("Cargo.toml").is_file());
+    let main = ("main".to_string(), root.to_path_buf());
+    std::iter::once(main).chain(present).collect()
 }
 
 /// The whole check: read the inputs, resolve every closure at every target, run the checks.
@@ -1611,20 +1622,12 @@ pub fn check(
         );
         report.findings.push(empty_reason(&t.krate, "", detail));
     }
-    let mut closures = vec![("main".to_string(), root.to_path_buf())];
-    let islands: BTreeSet<String> = reg
-        .crates
-        .values()
-        .filter_map(|c| c.island.clone())
-        .collect();
-    for dir in &islands {
-        let present = root.join(dir).join("Cargo.toml").is_file();
+    let closures = closures(root, &reg);
+    for dir in islands(&reg) {
+        let present = closures.iter().any(|(label, _)| label == dir);
         report
             .islands
             .push(json!({"island": dir, "present": present}));
-        if present {
-            closures.push((dir.clone(), root.join(dir)));
-        }
     }
     for (label, dir) in &closures {
         for t in &pol.targets {
@@ -1815,6 +1818,7 @@ mod tests {
         reg.upstreams.push(deps_lint::Upstream {
             name: "clarabel".into(),
             crates: vec!["clarabel".into()],
+            pin: "=1".into(),
             io: false,
             link: false,
             sole_importer: None,

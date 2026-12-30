@@ -73,10 +73,6 @@ pub struct CrateSpec {
     pub roots: Vec<PathBuf>,
 }
 
-fn cargo() -> String {
-    std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string())
-}
-
 /// The workspace manifests to lint under `root`: the main one and each island present.
 pub fn workspace_manifests(root: &Path) -> Vec<PathBuf> {
     let mut out = vec![root.join("Cargo.toml")];
@@ -101,7 +97,7 @@ pub fn workspace_manifests(root: &Path) -> Vec<PathBuf> {
 
 /// The `forl-*` and `xtask` packages of one workspace, from `cargo metadata --no-deps`.
 pub fn crates_of(manifest: &Path) -> Result<Vec<CrateSpec>, String> {
-    let out = Command::new(cargo())
+    let out = Command::new(crate::check_deps::cargo())
         .args([
             "metadata",
             "--no-deps",
@@ -158,8 +154,9 @@ pub fn crates_of(manifest: &Path) -> Result<Vec<CrateSpec>, String> {
     Ok(specs)
 }
 
-/// Every `.rs` file of a crate: its directory tree, minus `target/` and nested packages (fixtures included).
-pub fn rust_files(dir: &Path) -> Vec<PathBuf> {
+/// Every file of a crate whose name ends so: its directory tree, minus `target/`, folders with a leading dot and nested
+/// packages (fixtures included).
+pub fn files(dir: &Path, end: &str) -> Vec<PathBuf> {
     let mut out = Vec::new();
     let mut todo = vec![dir.to_path_buf()];
     while let Some(d) = todo.pop() {
@@ -174,7 +171,7 @@ pub fn rust_files(dir: &Path) -> Vec<PathBuf> {
                     continue;
                 }
                 todo.push(p);
-            } else if name.ends_with(".rs") {
+            } else if name.ends_with(end) {
                 out.push(p);
             }
         }
@@ -385,7 +382,7 @@ pub fn lint(root: &Path) -> Report {
         report.workspaces.push(ws);
         for spec in specs {
             report.crates.push(spec.name.clone());
-            let mut files = rust_files(&spec.dir);
+            let mut files = files(&spec.dir, ".rs");
             for r in &spec.roots {
                 if !files.contains(r) {
                     files.push(r.clone());

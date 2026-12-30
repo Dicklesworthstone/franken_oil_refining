@@ -7,7 +7,7 @@
 //!
 //! The derived digests are each defined by a single rule, so any reader can recompute them:
 //! - `stack_lock`: BLAKE3 of `forl.stack_lock.v1\n`, then `<lock name> <blake3>\n` for each lock present, sorted by
-//!   name. At WK0 only `Cargo.lock` exists; `franken-stack.lock` arrives with BD-039.
+//!   name. `Cargo.lock` always is. `franken-stack.lock` and an island's `<island>/Cargo.lock` are if they are inputs.
 //! - `run.dependency_closure`: BLAKE3 of `forl.dependency_closure.v1\n`, then one sorted line
 //!   `name version source checksum` per `[[package]]` of `Cargo.lock`. It is host-neutral.
 //! - `run.toolchain`: BLAKE3 of `forl.toolchain.v1\n`, then the `release`, `commit-hash` and `LLVM version` lines of
@@ -198,7 +198,8 @@ pub fn build(spec: &ReceiptSpec) -> Result<Value, String> {
     let toolchain = toolchain_digest(&spec.rustc_vv)
         .ok_or("rustc -Vv lacks release, commit-hash or LLVM version")?;
     let lock_digest = blake3_hex(spec.cargo_lock.as_bytes());
-    let mut parts = BTreeMap::new();
+    let mut parts = spec.inputs.clone();
+    parts.retain(|name, _| name == crate::stack_lock::FILE || name.ends_with("/Cargo.lock"));
     parts.insert("Cargo.lock".to_string(), lock_digest.clone());
     let budget = json!({"cores": spec.cores, "mem_gb": spec.mem_gb, "wall_min": spec.wall_min});
     let artifacts: Vec<Value> = spec.artifacts.iter().map(|(k, v)| json!([k, v])).collect();

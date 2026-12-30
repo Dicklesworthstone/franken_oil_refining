@@ -83,12 +83,14 @@ text = "no planner-side crate, test target included, depends on forl-truth, forl
 # Upstream crates. `crates` lists the package names that identify the upstream. `io = true` marks an upstream that performs
 # IO (L-2 (a)). `sole_importer` is the L-4 confinement row (INV-OWN-01, INV-RT-02). `link = false` means no FORL crate may
 # take a crate edge on it at all (FA is out of process).
+# `pin` is §59.3's pin. `xtask check-deps --lock` holds what is linked to the version (`=0.7.0`) or the commit (ten
+# hexadecimal digits or more) that it names; FS is FrankenSim, at one revision for every fs crate (BD-039).
 # ---------------------------------------------------------------------------------------------------------------------
 
 [[upstream]]
 name = "asupersync"
 crates = ["asupersync"]
-pin = "=0.7.0"
+pin = "=0.7.0 (tag d6364ac476)"
 io = true
 sole_importer = "forl-runtime"
 confinement = "asupersync -> runtime (INV-OWN-01, INV-RT-02)"
@@ -104,7 +106,7 @@ confinement = "fsqlite -> store (INV-OWN-01)"
 [[upstream]]
 name = "fs-qty"
 crates = ["fs-qty", "fs_qty"]
-pin = "FS pin"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 io = false
 sole_importer = "forl-qty"
 confinement = "fs-qty -> qty (INV-OWN-01)"
@@ -112,7 +114,7 @@ confinement = "fs-qty -> qty (INV-OWN-01)"
 [[upstream]]
 name = "fs-thermochem"
 crates = ["fs-thermochem", "fs_thermochem"]
-pin = "FS pin"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 io = false
 sole_importer = "forl-thermo-bridge"
 confinement = "thermochem -> thermo-bridge (INV-OWN-01)"
@@ -120,7 +122,7 @@ confinement = "thermochem -> thermo-bridge (INV-OWN-01)"
 [[upstream]]
 name = "franken_accounting"
 crates = ["fa", "fad", "fa-verify", "franken-accounting", "franken_accounting"]
-pin = "=0.5.0 (git 78b64636), out of process"
+pin = "@47a8b993e9, out of process; its asupersync is 0.5.0 at git 78b64636"
 io = true
 link = false
 sole_importer = "forl-fa-bridge"
@@ -129,7 +131,7 @@ confinement = "FA -> fa-bridge (subprocess only; INV-OWN-01)"
 [[upstream]]
 name = "fs-matdb"
 crates = ["fs-matdb", "fs_matdb"]
-pin = "FS pin"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 io = false
 sole_importer = "forl-matdb"
 confinement = "packs -> matdb (INV-OWN-01)"
@@ -137,7 +139,7 @@ confinement = "packs -> matdb (INV-OWN-01)"
 [[upstream]]
 name = "fastmcp"
 crates = ["fastmcp"]
-pin = "AS 0.6.2 island"
+pin = "@83e9186372, an island on asupersync 0.6.2"
 io = true
 sole_importer = "forl-mcp"
 confinement = "fastmcp only in the MCP island (INV-OWN-01)"
@@ -145,7 +147,7 @@ confinement = "fastmcp only in the MCP island (INV-OWN-01)"
 [[upstream]]
 name = "ftui"
 crates = ["ftui"]
-pin = "pin"
+pin = "@50f141494b"
 io = true
 sole_importer = "forl-tui"
 confinement = "ftui only in tui (INV-OWN-01)"
@@ -153,7 +155,7 @@ confinement = "ftui only in tui (INV-OWN-01)"
 [[upstream]]
 name = "frankensearch"
 crates = ["frankensearch"]
-pin = "0.8.0 island"
+pin = "@b2793dd22b, an island (0.8.0)"
 io = true
 sole_importer = "forl-search-worker"
 confinement = "frankensearch only in the search worker (INV-OWN-01)"
@@ -161,49 +163,49 @@ confinement = "frankensearch only in the search worker (INV-OWN-01)"
 [[upstream]]
 name = "fs-blake3"
 crates = ["fs-blake3", "fs_blake3"]
-pin = "FS pin"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 io = false
 
 [[upstream]]
 name = "fs-math"
 crates = ["fs-math", "fs_math"]
-pin = "FS pin"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 io = false
 
 [[upstream]]
 name = "fs-evidence"
 crates = ["fs-evidence", "fs_evidence"]
-pin = "FS pin (converted)"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22 (converted)"
 io = false
 
 [[upstream]]
 name = "fsci"
 crates = ["fsci"]
-pin = "pin"
+pin = "@f2545c6b0f"
 io = false
 
 [[upstream]]
 name = "fsci-sparse"
 crates = ["fsci-sparse"]
-pin = "pin"
+pin = "@f2545c6b0f"
 io = false
 
 [[upstream]]
 name = "fsci-opt"
 crates = ["fsci-opt"]
-pin = "pin"
+pin = "@f2545c6b0f"
 io = false
 
 [[upstream]]
 name = "fnx"
 crates = ["fnx", "fnx-classes"]
-pin = "pin"
+pin = "@16d42659c9"
 io = false
 
 [[upstream]]
 name = "fs-ivl"
 crates = ["fs-ivl", "fs_ivl"]
-pin = "FS pin"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22"
 io = false
 
 [[upstream]]
@@ -221,7 +223,7 @@ io = false
 [[upstream]]
 name = "fs-eproc"
 crates = ["fs-eproc", "fs_eproc"]
-pin = "FD-22"
+pin = "FS @3a08c110133de5a4a1ea29dd11e98ae9df349c22 (FD-22)"
 io = false
 
 [[upstream]]

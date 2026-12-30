@@ -26,6 +26,9 @@
 //!
 //! BD-028 adds the FrankenSim leaf-closure receipt (`receipt fsleaf-*`, `receipt verify-fsleaf`): see [`fsleaf`].
 //!
+//! BD-039 adds the stack lock to `check-deps`: every package that FORL links and did not write, with its source and
+//! features, and the count of their unsafe and foreign code: see [`stack_lock`].
+//!
 //! BD-038 adds `archive verify`: the independent second-machine re-hash of the WK0 archive's durable copies
 //! (G-DATA-SNAP-00 arm 00b): see [`archive_verify`].
 //!
@@ -70,6 +73,7 @@ pub mod readme_examples;
 pub mod receipt;
 pub mod refusal_lint;
 pub mod roster;
+pub mod stack_lock;
 pub mod target_dir;
 pub mod tree;
 pub mod unsafe_lint;

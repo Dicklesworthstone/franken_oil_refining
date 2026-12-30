@@ -692,10 +692,6 @@ pub fn unknown_members(ms: &Milestones, members: &[WsPkg]) -> Vec<Finding> {
 // Driver
 // ---------------------------------------------------------------------------------------------------------------------
 
-fn cargo() -> String {
-    std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string())
-}
-
 /// `cargo metadata --no-deps` for the workspace at `root`: the declared manifests, nothing resolved.
 pub fn metadata_no_deps(root: &Path) -> Result<Value, (i32, String)> {
     let manifest = root.join("Cargo.toml");
@@ -705,7 +701,7 @@ pub fn metadata_no_deps(root: &Path) -> Result<Value, (i32, String)> {
             format!("unreadable manifest {}: {e}", manifest.display()),
         )
     })?;
-    let out = Command::new(cargo())
+    let out = Command::new(crate::check_deps::cargo())
         .args([
             "metadata",
             "--format-version",
@@ -762,7 +758,7 @@ pub fn wk0_build(ms: &Milestones, root: &Path, members: &[WsPkg]) -> (Value, Vec
         );
         return (receipt, vec![f]);
     }
-    let mut cmd = Command::new(cargo());
+    let mut cmd = Command::new(crate::check_deps::cargo());
     cmd.args([
         "build",
         "--locked",

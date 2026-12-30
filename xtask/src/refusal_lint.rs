@@ -43,7 +43,7 @@
 //! 5 on an unreadable one.
 
 use crate::deps_source::attrs_mark_test;
-use crate::unsafe_lint::rust_files;
+use crate::unsafe_lint::files;
 use forl_registry::RegistrySchema;
 use forl_registry::schemas::{Aliases, Fix, Refusals};
 use proc_macro2::{TokenStream, TokenTree};
@@ -1675,11 +1675,9 @@ pub fn lint(o: &Options) -> Report {
     let mut parsed: Vec<(String, String, syn::File)> = Vec::new();
     for (krate, dir) in crates(&o.root, &mut report) {
         report.crates.push(krate.clone());
-        let mut files = rust_files(&dir.join("src"));
-        files.sort();
         let mut asts = Vec::new();
         let mut declared = Vec::new();
-        for f in files {
+        for f in files(&dir.join("src"), ".rs") {
             if f.file_name()
                 .is_some_and(|n| n == "refusal_catalogue_generated.rs")
             {

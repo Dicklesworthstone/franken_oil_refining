@@ -88,7 +88,7 @@ fn git(root: &Path, args: &[&str]) -> Fallible<String> {
 }
 
 fn cargo(root: &Path, args: &[&str]) -> Command {
-    let mut command = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()));
+    let mut command = Command::new(crate::check_deps::cargo());
     command.current_dir(root).args(args).envs(SEEN);
     command
 }

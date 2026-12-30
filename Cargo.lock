@@ -2742,9 +2742,11 @@ version = "0.0.0"
 dependencies = [
  "blake3",
  "forl-registry",
+ "forl-runtime",
  "forl-src",
  "forl-store",
  "forl-types",
+ "forl-wire",
  "proc-macro2",
  "serde_json",
  "syn 2.0.119",

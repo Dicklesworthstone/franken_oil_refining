@@ -258,8 +258,8 @@ pub const ROSTER: &[Row] = &[
     row(
         "L-11 admission",
         "unsafe/FFI inventory per FD row; §59.6 tuple",
-        "xtask check-deps (extension)",
-        CHECK_DEPS,
+        "xtask check-deps --inventory",
+        Some(&["check-deps", "--inventory"]),
         &["L-11"],
         "BD-039",
         "",

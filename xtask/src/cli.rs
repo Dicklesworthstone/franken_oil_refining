@@ -8,7 +8,7 @@ mod prepush_cmd;
 use crate::{
     budget_parity, check_caps, check_claims, check_deps, check_libm, check_scope, close_lint,
     deps_lint, fix_routes, loc, milestone, one_id, readme_examples, receipt, refusal_lint, roster,
-    target_dir, tree, unsafe_lint, wip,
+    stack_lock, target_dir, tree, unsafe_lint, wip,
 };
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -36,6 +36,12 @@ xtask: FORL workspace lints and tools (plan §60.5; WK0 subcommands from BD-021)
                                                       L-5 crate and feature bans, chrono/time (direct, transitive,
                                                       public API), L-10 one package id per closure, FE-17 allow-list
                                                       (deny.toml, registries/deps_allowlist.toml; BD-025)
+             [--write-lock FILE] [--lock FILE] [--inventory]
+             [--int-as-001 [--deny-output FILE] [--int-record FILE]]
+                                                      L-11 admission (BD-039): writes the candidate franken-stack.lock;
+                                                      compares one with the tree (901 when they differ; the one at the
+                                                      root is always compared); counts the unsafe and foreign code of
+                                                      each foundation; INT-AS-001's record, and a stored one held to it
   xtask check-caps [--root DIR] [--registry FILE] [--tags FILE] [--metadata FILE] [--target TRIPLE]...
                    [--only L-3|L-3-E|INV-TIME-06]... [--crate NAME] [--json]
                                                       L-3 (INV-RT-03: K closures have no asupersync or Cx),
@@ -160,7 +166,8 @@ xtask receipt write --out FILE --root DIR --bead ID --ts-utc UTC --rustc-vv FILE
                     --host-label LABEL --result pass|fail [--failed-step STEP] --verified-by ORIGIN
                     --input NAME=FILE... --artifact NAME=FILE... [--note TEXT]...
 The job budget is read from FORL_JOB_CORES, FORL_JOB_MEM_GB and FORL_JOB_WALL_MIN; a missing value refuses
-(919 job_budget_undeclared, exit 2). Cargo.lock is read from --input Cargo.lock=FILE.
+(919 job_budget_undeclared, exit 2). Cargo.lock is read from --input Cargo.lock=FILE. Inputs named franken-stack.lock
+or ISLAND/Cargo.lock are bound into `stack_lock` with it.
 ";
 
 /// The roster rules this binary implements, as (argv, roster id). `xtask lint all` runs a roster row only when its rule
@@ -171,6 +178,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "deps"], "L-4"),
     (&["check-deps"], "L-5"),
     (&["check-deps"], "L-10"),
+    (&["check-deps", "--inventory"], "L-11 admission"),
     (&["lint", "unsafe"], "L-11 unsafe"),
     (&["lint", "milestone"], "milestone"),
     (&["lint", "close-reasons"], "close reasons"),
@@ -478,7 +486,15 @@ fn check_deps_cmd(args: &[String]) -> i32 {
         at("--policy", "deny.toml"),
         at("--allowlist", "registries/deps_allowlist.toml"),
     );
-    match check_deps::check(&root, &registry, &policy, &allowlist) {
+    // Read first: `cargo metadata` writes a lockfile where there is none.
+    let lock = std::fs::read_to_string(root.join("Cargo.lock")).ok();
+    let mut checked = check_deps::check(&root, &registry, &policy, &allowlist);
+    if let Ok(report) = &mut checked
+        && let Err(e) = admission(&root, [&registry, &policy], lock, args, report)
+    {
+        checked = Err(e);
+    }
+    match checked {
         Ok(report) => {
             let text = report.to_jsonl();
             for f in report.sorted_findings() {
@@ -514,6 +530,77 @@ fn check_deps_cmd(args: &[String]) -> i32 {
             code
         }
     }
+}
+
+/// BD-039's part of `check-deps`: the inventory, the record of INT-AS-001 and the stack lock, each when it is asked for.
+/// A stack lock at the root is always held against the tree, and forl-runtime says whether the two agree.
+fn admission(
+    root: &Path,
+    [registry, policy]: [&Path; 2],
+    lock: Option<String>,
+    args: &[String],
+    report: &mut check_deps::Report,
+) -> Result<(), (i32, String)> {
+    let has = |flag: &str| args.iter().any(|a| a == flag);
+    let given = |flag: &str| match opt(args, flag) {
+        None if has(flag) => Err((2, format!("{flag} needs a file"))),
+        file => Ok(file.map(PathBuf::from)),
+    };
+    let reg = deps_lint::parse_registry(&check_deps::read_text(registry, "registry")?)
+        .map_err(|e| (e.exit_code(), e.message().to_string()))?;
+    let policy = check_deps::read_text(policy, "policy")?;
+    let policy = check_deps::parse_policy(&policy, &reg).map_err(|e| (2, e))?;
+    let targets = policy.targets;
+    if has("--inventory") {
+        let (rows, findings) = stack_lock::inventory(root, &reg, &targets)?;
+        report.more.extend(rows);
+        report.findings.extend(findings);
+    }
+    if has("--int-as-001") {
+        let deny = given("--deny-output")?.map(|p| check_deps::read_text(&p, "cargo deny output"));
+        let deny = deny.transpose()?;
+        let ids = stack_lock::one_ids(root, &targets)?;
+        let now = stack_lock::int_as_001(lock.as_deref(), deny.as_deref(), &ids);
+        if let Some(record) = given("--int-record")? {
+            let record = check_deps::read_text(&record, "INT record")?;
+            report
+                .findings
+                .extend(stack_lock::early_pass(&record, &now));
+        }
+        report.more.push(now);
+    }
+    // Read before anything is written: the new lock may take the admitted one's place.
+    let at_root = Some(root.join(stack_lock::FILE)).filter(|f| f.is_file());
+    let mut admitted = Vec::new();
+    for file in given("--lock")?.into_iter().chain(at_root) {
+        admitted.push(check_deps::read_text(&file, "stack lock")?);
+    }
+    admitted.dedup();
+    let write = given("--write-lock")?;
+    if admitted.is_empty() && write.is_none() {
+        return Ok(());
+    }
+    let stack = stack_lock::probe(root, &reg, &targets)?;
+    report.findings.extend(stack.pins());
+    if let Some(file) = write {
+        std::fs::write(&file, stack.render("candidate"))
+            .map_err(|e| (5, format!("cannot write {}: {e}", file.display())))?;
+    }
+    for admitted in admitted {
+        let mode = stack_lock::state_of(&admitted).map_err(|e| (2, e))?;
+        let present = stack.render(mode.as_str());
+        if let Some(r) = stack_lock::compare(mode, &admitted, &present) {
+            eprintln!("check-deps: {}", r.what());
+            let refusal = refusal_record(&r);
+            report
+                .more
+                .push(json!({"kind": "refusal", "refusal": refusal}));
+            report
+                .findings
+                .extend(stack_lock::differences(&admitted, &present));
+        }
+    }
+    Ok(())
 }
 
 fn lint_close_reasons(args: &[String]) -> i32 {
@@ -1523,8 +1610,7 @@ fn check_one(args: &[String]) -> i32 {
         }
     } else {
         let manifest = opt(args, "--manifest-path").unwrap_or_else(|| "Cargo.toml".to_string());
-        let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
-        match Command::new(cargo)
+        match Command::new(check_deps::cargo())
             .args([
                 "metadata",
                 "--format-version",
