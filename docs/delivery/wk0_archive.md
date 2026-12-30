@@ -21,7 +21,7 @@ The capture writes content-addressed files to the archive intake (`intake/blake3
 corpus's row in `registries/archive_snapshots.toml`, with its files, parts, manifest and status. The intake is the
 `[designation].intake` locator, and every row repeats it in its own `intake` field.
 
-- **The manifest.** It is the BLAKE3 over the canonical file list, which has one line per object sorted by path, then digest:
+- **The manifest.** The list itself is written to `intake/manifests/`. Its digest is the BLAKE3 over the canonical file list, which has one line per object sorted by path, then digest:
   `<blake3>  <byte_len>  <part>  <path>`.
 - **Row rules.** There is one row per WK0 number, and each source or sub-manifest is a `part`. A row is `Captured`
   only when every part is `Captured`. A second row for the same WK0 number, a file whose `part` is not listed, or a
@@ -55,7 +55,7 @@ The stores are listed in the registry's `[designation].stores`, one inline table
 | `media` | `hdd`, `ssd`, `tape`, `optical` or `cloud-object`, for example. Compared case-insensitively. |
 | `offsite` | `true` for the copy kept away from the site. |
 | `owner_role` | `operator`. |
-| `sentinel_blake3` | Optional. The BLAKE3 of a file `.forl-store-sentinel` at the store's root. Whenever the store is mounted, the check proves the mounted path is the designated device. |
+| `sentinel_blake3` | Optional for `stores`, needed for the dry run. The BLAKE3 of a file `.forl-store-sentinel` at the store's root. Whenever the store is mounted, the check proves the mounted path is the designated device. |
 
 ```toml
 stores = [
@@ -93,6 +93,8 @@ python3 scripts/archive/forl_archive.py dryrun --registry registries/archive_sna
 
 - **Before copying.** Every store must be mounted, the off-site one included, and the designation must pass `stores`.
   An unmounted store refuses with 506 `store_unreachable`.
+- **The marker.** So does a store without its `.forl-store-sentinel`. When a mount is gone its empty folder stays, and a copy
+  into that folder would read back equal from the wrong disk.
 - **The copy.** Each copy goes to `<store>/forl-dryrun/<blake3>` by exclusive create. An existing copy is re-hashed and
   never overwritten. A copy that differs refuses with 505 `digest_mismatch` (exit 8).
 - **Budget.** The job declares its cores, memory and wall time. Without them it refuses with 919
@@ -153,8 +155,8 @@ locators are data that the operator writes into the registry. They are never har
 
 ## 5. When OPEN-DATA-03 is ruled
 
-Until the archive owner rules, which is due by 2026-12-15, `open_data_03 = { status = "default", decide_by =
-"2026-12-15", adr = "" }`. The fail-closed default above governs, and the plan records that a default governs, not a
+The day to decide was 2026-12-15. The default still governs: `open_data_03 = { status = "default", decide_by =
+"2026-12-15", adr = "" }`. ADR-031 A names stores that meet it. The fail-closed default above governs, and the plan records that a default governs, not a
 decision.
 
 A ruling changes only which stores are used:
@@ -165,11 +167,16 @@ A ruling changes only which stores are used:
 4. BD-289 copies the snapshots into the new stores and re-hashes them.
 5. The M0 report records the move.
 
-## Status on 2026-12-01
+## Status on 2026-12-29
 
 - **Intake.** `file:///Users/Shared/forl-archive/intake` is designated. It is operator-owned, it is not scratch
-  storage, and every WK0 capture so far wrote to it.
-- **Stores.** None is designated, so `stores` refuses with 506 `store_designation_insufficient`. The report is in
-  `evidence/BD-002/stores_check.json`.
-- **What the owner needs to do.** Name two stores that meet the default, or rule otherwise, before 2026-12-15, and
-  mount both stores for the dry run.
+  storage, and every WK0 capture so far wrote to it. Restricted files lie beside it, in a folder of their own.
+- **Stores.** Two are designated (ADR-031 A) and meet the default: S1 on hard disks in the owner's workstation, and S2
+  on an SSD in a server that the owner rents, which is the off-site one. Their locators are the paths at which the x86-64
+  build host mounts them with `sshfs`.
+- **The checks.** The designation is sound: `stores` passes wherever the two are not mounted. On the build host it still
+  refuses, and so does the dry run, because the disks of S1 had no room for its marker on that day.
+- **What they hold.** Every file that the register lists: 9,281 files, 33 of them restricted. Each was hashed in each
+  store and carries its own BLAKE3 as its name (`evidence/BD-002/stores_hashed.txt`).
+- **What is missing.** BD-289's recorded copy run needs all ten corpora, and WK0-05 is not captured yet. BD-038 then
+  hashes both stores again from a second machine.

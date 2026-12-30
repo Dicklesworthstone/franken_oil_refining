@@ -10,6 +10,8 @@
 open_data_03 = { status = "default", decide_by = "2026-12-15", adr = "" }
 intake = "file:///Users/Shared/forl-archive/intake"
 stores = [
+  { store_id = "S1", locator = "file:///home/ubuntu/forl-archive-mounts/S1", device_id = "workstation-hard-disk-mirror", media = "hdd", offsite = false, owner_role = "operator", sentinel_blake3 = "blake3:5ab4a5e4c984355e0c6d8822814c9f5131c21d799afe835737aa0a0ffb6f5c3a" },
+  { store_id = "S2", locator = "file:///home/ubuntu/forl-archive-mounts/S2", device_id = "rented-server-ssd", media = "ssd", offsite = true, owner_role = "operator", sentinel_blake3 = "blake3:026176289e282f703fc2a5d1b2e4366f134b88842503f47e45a54ba3f0655ac1" },
 ]
 
 [[snapshot]]

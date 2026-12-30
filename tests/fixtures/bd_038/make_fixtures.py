@@ -12,6 +12,7 @@ Writes, under this directory:
 - registries_nine/: WK0-05 dropped, so nine of ten are accounted for;
 - registries_source_gone_substitute/: WK0-10 SourceGone with no mirror, yet listing a file (refused by the parser);
 - registries_quarantine/: WK0-08 marked `quarantine` on the row and WK0-09 on its part (BD-289's `tu` rows and parts);
+- undesignated/registries/: the ten honest rows under a designation that names no store yet;
 - stores/a_q, stores/b_q: stores a and b with WK0-08's and WK0-09's files under `quarantine/blake3/<hh>/<hex>`, the
   owner-only subtree BD-289's copy writes them to;
 - machine-id.txt: a machine identifier for the CLI tests' declared `file:` source.
@@ -104,10 +105,10 @@ stores = [
 """
 
 
-def write_registry(name, texts):
+def write_registry(name, texts, header=HEADER):
     d = HERE / name
     d.mkdir(parents=True, exist_ok=True)
-    (d / "archive_snapshots.toml").write_text(HEADER + "".join(texts))
+    (d / "archive_snapshots.toml").write_text(header + "".join(texts))
     shutil.copyfile(REPO / "registries" / "milestones.toml", d / "milestones.toml")
 
 
@@ -147,6 +148,10 @@ def main():
                    [row_text(r, status="SourceGone", mirror=False) if r["sid"] == "WK0-10" else row_text(r) for r in rs])
     q = {"WK0-08": "row", "WK0-09": "part"}
     write_registry("registries_quarantine", [row_text(r, quarantine=q.get(r["sid"])) for r in rs])
+    before, _, after = HEADER.partition("stores = [\n")
+    no_stores = before + "stores = []\n" + after.partition("]\n")[2]
+    texts = [row_text(r).replace('stores = ["S-A", "S-B"]', "stores = []") for r in rs]
+    write_registry("undesignated/registries", texts, no_stores)
     write_store("a_q", rs, quarantine=set(q))
     write_store("b_q", rs, quarantine=set(q))
     write_store("a", rs)

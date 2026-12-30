@@ -617,7 +617,7 @@ by_phase = { WK0 = 14.0, M0 = 6.0 }
 charter = "xtask/CONTRACT.md"
 justification = "Ceremony-capped crate (§60.3 cap); measured WK0 workspace lint suite (~17.7 kLOC) subject to the binding 15% combined vv+xtask workspace cap (G-VV-RGR-09)."
 
-# Owner-approved amendments (§60.8 item 3; ADR-030). The 15% ceremony cap is unchanged.
+# Owner-approved amendments (§60.8 item 3; 001 and 002 in ADR-030, 003 to 005 in ADR-031). The 15% ceremony cap is unchanged.
 [[amendment]]
 id = "BUDGET-AMEND-001"
 crate = "forl-registry"
@@ -632,4 +632,28 @@ crate = "xtask"
 new_scope = "refusal, scope, close-reason and remedy-route lints, archive verification and the push gate (RC-03)"
 gate_served = "G-WS-01"
 new_planned_kloc = 24.0
+owner_approval_role = "owner"
+
+[[amendment]]
+id = "BUDGET-AMEND-003"
+crate = "forl-unitops"
+new_scope = "unit models with a published plant behind them (RC-33): towers, sulfur, amine and sour water units, fouling"
+gate_served = "G-WS-01"
+new_planned_kloc = 40.0
+owner_approval_role = "owner"
+
+[[amendment]]
+id = "BUDGET-AMEND-004"
+crate = "forl-flowsheet"
+new_scope = "the whole refinery solved as one network, with its power, steam, fuel gas and cooling water (RC-33)"
+gate_served = "G-WS-01"
+new_planned_kloc = 18.0
+owner_approval_role = "owner"
+
+[[amendment]]
+id = "BUDGET-AMEND-005"
+crate = "forl-world"
+new_scope = "the event runtime with its orders, wakes, observations, checkpoints and settlement (RC-09, RC-34 to RC-56)"
+gate_served = "G-WS-01"
+new_planned_kloc = 14.0
 owner_approval_role = "owner"

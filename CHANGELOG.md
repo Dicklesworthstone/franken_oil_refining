@@ -3576,6 +3576,20 @@ The forecast ledger finishes an entry that was cut off, and takes no further sta
 - The tables are made from those lines and from the usual prices, which the rules name too, so a person learns nothing that a program does not. `scripts/e2e/rc_65_terminal.py` plays the same days at a real terminal and into a pipe
   and compares them. No rule of the month changed.
 
+## 94) Four owner rulings (29 December 2026)
+
+[ADR-031](docs/adr/ADR-031-owner-rulings.md) holds them.
+
+- **The archive has an off-site copy (BD-002).** All 9,281 files that the register lists lie on hard disks in the owner's
+  workstation and on an SSD in a server that the owner rents in another building. Every file was hashed in both places. The register names a
+  marker for each store, so an empty folder left by a lost mount can no longer pass for one. The 33
+  restricted ones lie in a folder that only the owner's account can open.
+- **Three crates may grow (BD-027):** `forl-unitops` to 40,000 lines, `forl-flowsheet` to 18,000, `forl-world` to 14,000, the ends of
+  the plan's own ranges. `xtask loc` finds nothing any more, so the push gate no longer lets a finding of it pass.
+- **`dsr` is the one build system (BD-026).** The bead stays open until its lanes run.
+- **The push gate's speed is accepted as it is (RC-03.1).** 18 of 27 commits were judged in under three minutes, and 90% were asked. Its
+  page keeps that as a miss.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

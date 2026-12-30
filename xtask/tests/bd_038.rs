@@ -4,8 +4,8 @@
 //! - The fixtures under `tests/fixtures/bd_038/` are made by its `make_fixtures.py`: two content-addressed stores
 //!   with real bytes for ten Captured rows, a store with one flipped byte, a store missing one object, and planted
 //!   registries (an edited file list, nine rows, a file substituted for a gone source), plus a register with a
-//!   quarantine row and part and two stores holding those under `quarantine/` (BD-289's subtree). They are never
-//!   modified here.
+//!   quarantine row and part and two stores holding those under `quarantine/` (BD-289's subtree), and a register
+//!   that names no store. They are never modified here.
 //! - The re-hash is tested through the library with the fixture stores mounted, because both fixture stores live on
 //!   one filesystem, which the designation check rightly refuses (two stores on one device are one store). The CLI
 //!   tests run the real binary for that refusal and for the job-input and same-machine refusals.
@@ -274,8 +274,8 @@ fn the_designation_refuses_one_filesystem_scratch_and_too_few_stores() {
             .any(|p| p.subcase == Some("scratch_store_designated") && p.detail.contains("S-A")),
         "{problems:?}"
     );
-    let live = register(&repo().join("registries"));
-    let (_, problems) = av::check_designation(&live, &BTreeMap::new(), &[]);
+    let none = register(&fx("undesignated/registries"));
+    let (_, problems) = av::check_designation(&none, &BTreeMap::new(), &[]);
     assert!(
         problems
             .iter()
@@ -465,7 +465,8 @@ fn the_cli_refuses_a_same_machine_run() {
 }
 
 /// A failing designation stops the run before a byte is re-hashed: the fixture's two stores share this filesystem,
-/// and the live register designates none yet.
+/// and the register of the second run names no store. The live one names two, which a build host may have mounted: a
+/// test must not start on 9.3 GB.
 #[test]
 fn the_cli_stops_before_any_rehash_when_the_designation_fails() {
     let other = format!("blake3:{}", av::machine_digest("the copy machine"));
@@ -499,7 +500,7 @@ fn the_cli_stops_before_any_rehash_when_the_designation_fails() {
     );
     let (exit, lines, stderr) = xtask(&[
         "--root",
-        &repo().display().to_string(),
+        &fx("undesignated").display().to_string(),
         "--machine-id-source",
         &id,
         "--copy-machine",

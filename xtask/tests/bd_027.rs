@@ -1084,3 +1084,88 @@ fn round4_hardening_char_literals_amend_warn_by_phase_block_scope_path_attr_and_
         String::from_utf8_lossy(&o_blk.stderr)
     );
 }
+
+/// An amendment raises a crate's number and leaves its phases as they are. With its extra lines put into a phase, the plan's other rules have to hold
+/// too: the range of §60.3, the sum of the phases, and at most 3 kLOC for each bead.
+#[test]
+fn amended_lines_keep_to_the_range_and_to_the_size_of_a_bead() {
+    let repo = repo_root();
+    let folder = work_dir("amended");
+    let live: toml::Table = std::fs::read_to_string(repo.join("registries/loc_budget.toml"))
+        .unwrap()
+        .parse()
+        .unwrap();
+    // The rules that `loc` finds broken once each amendment stands in its crate's row, its extra lines in the phase that `place` gives.
+    let folded = |tag: &str, leave: &[&str], place: &dyn Fn(&str, &toml::Table) -> String| {
+        let mut budget = live.clone();
+        let all = budget["amendment"].as_array().unwrap().clone();
+        let (kept, moved): (Vec<_>, Vec<_>) = all
+            .into_iter()
+            .partition(|a| leave.contains(&a["crate"].as_str().unwrap()));
+        assert!(!moved.is_empty());
+        for amendment in &moved {
+            let rows = budget["crate"].as_array_mut().unwrap();
+            let row = rows
+                .iter_mut()
+                .find(|row| row["name"] == amendment["crate"])
+                .and_then(toml::Value::as_table_mut)
+                .unwrap();
+            let new = amendment["new_planned_kloc"].as_float().unwrap();
+            let extra = new - row["planned_kloc"].as_float().unwrap();
+            assert!(extra > 0.0);
+            let phases = row["by_phase"].as_table_mut().unwrap();
+            let phase = place(amendment["crate"].as_str().unwrap(), phases);
+            let before = phases.get(&phase).map_or(0.0, |v| v.as_float().unwrap());
+            phases.insert(phase, (before + extra).into());
+            row.insert("planned_kloc".into(), new.into());
+            row.insert("ceiling_kloc".into(), (new * 1.15).into());
+        }
+        budget.insert("amendment".into(), kept.into());
+        let file = folder.join(format!("{tag}.toml"));
+        std::fs::write(&file, toml::to_string(&budget).unwrap()).unwrap();
+        let out = run_xtask(&[
+            "loc",
+            "--root",
+            repo.to_str().unwrap(),
+            "--budget",
+            file.to_str().unwrap(),
+        ]);
+        assert!(
+            matches!(out.status.code(), Some(0 | 8)),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        parse_jsonl(&out)
+            .iter()
+            .filter(|row| row["kind"] == "finding")
+            .map(|row| format!("{} {}", row["rule"].as_str().unwrap(), row["crate"]))
+            .filter(|found| !found.starts_with("loc/over-100") && !found.starts_with("loc/ceiling"))
+            .collect::<Vec<_>>()
+    };
+    let largest = |_: &str, phases: &toml::Table| {
+        let size = |phase: &&String| phases[*phase].as_float().unwrap();
+        let first = phases.keys().max_by(|a, b| size(a).total_cmp(&size(b)));
+        first.unwrap().clone()
+    };
+    // The owner let forl-registry go past its range (ADR-030 F). Every other amendment stays inside.
+    assert_eq!(
+        folded("kept", &["forl-registry"], &largest),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        folded("range", &[], &largest),
+        ["loc/planned-out-of-range \"forl-registry\""]
+    );
+    // Planted: xtask's extra lines in a phase in which no bead, or too few, would write them.
+    let late = |name: &str, phases: &toml::Table| match name {
+        "xtask" => "M6".to_owned(),
+        _ => largest(name, phases),
+    };
+    let found = folded("late", &["forl-registry"], &late);
+    assert!(
+        found.len() == 1
+            && found[0].starts_with("loc/bead-size-")
+            && found[0].ends_with("\"xtask\""),
+        "{found:?}"
+    );
+}

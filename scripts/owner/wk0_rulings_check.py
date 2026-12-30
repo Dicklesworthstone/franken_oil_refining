@@ -4,8 +4,8 @@
 Usage: wk0_rulings_check.py [--root DIR] [--self-test]
 
 - The owner table of `docs/owner/wk0_rulings.md` equals section 9 of `docs/delivery/bridge_plan.md`.
-- Each decision's state starts with `Ruled: ADR-030 <letters>`, `Allowed` or `Default`. Every letter is a row of ADR-030's
-  table, and no two decisions cite one letter.
+- Each decision's state starts with `Ruled: ADR-030 <letters>` or `Ruled: ADR-031 <letters>`, `Allowed` or `Default`. Every
+  letter is a row of that record's table, and no two decisions cite one letter.
 - An `OPEN-*` item named in a `Default` row has status `Default` in `registries/owner_rulings.toml`; in a `Ruled` row it
   has status `Ruled` and names the ADR.
 - Every bead count in the packet is stated once, with the deferred part no larger than the count.
@@ -23,6 +23,7 @@ import tomllib
 PACKET = "docs/owner/wk0_rulings.md"
 PLAN = "docs/delivery/bridge_plan.md"
 ADR = "docs/adr/ADR-030-wk0-owner-rulings.md"
+ADRS = {"030": ADR, "031": "docs/adr/ADR-031-owner-rulings.md"}
 REGISTRY = "registries/owner_rulings.toml"
 HEAD = "| By | Decision or action | State"
 
@@ -43,28 +44,28 @@ def rows(text: str, head: str) -> list[list[str]]:
 
 def check(root: pathlib.Path) -> tuple[list[dict], list[str]]:
     read = lambda rel: (root / rel).read_text(encoding="utf-8")
-    packet, adr = read(PACKET), read(ADR)
+    packet = read(PACKET)
     status = {r["id"]: r for r in tomllib.loads(read(REGISTRY))["ruling"]}
-    letters = {r[0] for r in rows(adr, "| # | Question |")}
+    letters = {(n, r[0]) for n, rel in ADRS.items() for r in rows(read(rel), "| # | Question |")}
     table, bad, seen, log = rows(packet, HEAD), [], {}, []
     if table != rows(read(PLAN), HEAD):
         bad.append(f"the owner tables of {PACKET} and {PLAN} differ")
     for by, decision, state, _ in table:
-        m = re.match(r"(Default|Allowed|Ruled: ADR-030 ([A-Z](?:, [A-Z])*))(?=\.| |$)", state)
+        m = re.match(r"(Default|Allowed|Ruled: ADR-(030|031) ([A-Z](?:, [A-Z])*))(?=\.| |$)", state)
         if not m:
             bad.append(f"{decision}: state {state[:60]!r} is neither Default, Allowed nor a ruling")
             continue
-        cited = m.group(2).split(", ") if m.group(2) else []
+        record, cited = m.group(2), m.group(3).split(", ") if m.group(3) else []
         for x in cited:
-            if x not in letters:
-                bad.append(f"{decision}: ADR-030 has no row {x}")
-            if x in seen:
-                bad.append(f"{decision}: ADR-030 {x} is already cited by {seen[x]!r}")
-            seen[x] = decision
+            if (record, x) not in letters:
+                bad.append(f"{decision}: ADR-{record} has no row {x}")
+            if (record, x) in seen:
+                bad.append(f"{decision}: ADR-{record} {x} is already cited by {seen[record, x]!r}")
+            seen[record, x] = decision
         for item in re.findall(r"OPEN-[A-Z0-9]+-\d{2}", decision):
             want = "Ruled" if cited else "Default"
             row = status.get(item)
-            if row is None or row["status"] != want or (cited and pathlib.Path(row.get("adr", "")).name != pathlib.Path(ADR).name):
+            if row is None or row["status"] != want or (cited and pathlib.Path(row.get("adr", "")).name != pathlib.Path(ADRS[record]).name):
                 bad.append(f"{decision}: {item} should be {want} in {REGISTRY}")
         log.append({"kind": "decision", "by": by, "decision": decision, "state": m.group(1), "adr_rows": cited})
     beads = []
@@ -79,12 +80,13 @@ def check(root: pathlib.Path) -> tuple[list[dict], list[str]]:
 
 def self_test(root: pathlib.Path) -> None:
     """Each planted change to a copy of the live files must be found, and the honest copy must pass."""
-    files = {rel: (root / rel).read_text(encoding="utf-8") for rel in (PACKET, PLAN, ADR, REGISTRY)}
+    files = {rel: (root / rel).read_text(encoding="utf-8") for rel in (PACKET, PLAN, *ADRS.values(), REGISTRY)}
     plants = [
         ("honest", None, "", "", 0),
         ("plan table drifts", PLAN, "| 2026-12-31 | Allow", "| 2026-12-30 | Allow", 1),
         ("state without a ruling", PACKET, "Ruled: ADR-030 F.", "Agreed.", 1),
         ("letter that the ADR lacks", ADR, "\n| F | ", "\n| Z | ", 1),
+        ("letter that the second ADR lacks", ADRS["031"], "\n| C | ", "\n| Z | ", 1),
         ("open item recorded as ruled", REGISTRY, 'id = "OPEN-DATA-03"', 'id = "OPEN-DATA-09"', 1),
         ("deferred above the count", PACKET, "| BD-026 | 506 | 22 |", "| BD-026 | 506 | 522 |", 1),
     ]

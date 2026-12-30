@@ -14,6 +14,7 @@ import os
 import subprocess
 import sys
 import time
+import tomllib
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -39,6 +40,14 @@ def run(*args, **envx):
 
 def url(path):
     return "file://" + os.path.realpath(path)
+
+
+def marked(root, sid):
+    """Puts a marker into a store and gives what the registry records about it."""
+    path = os.path.join(root, fa.STORE_SENTINEL)
+    with open(path, "x", encoding="utf-8") as fh:
+        fh.write(f"store {sid} of this case\n")
+    return {"sentinel_blake3": "blake3:" + fa.b3_files([path])[path]}
 
 
 def store(sid, path, device, media, offsite, owner="operator", **extra):
@@ -247,8 +256,17 @@ class DryRun(unittest.TestCase):
         self.assertNotEqual(os.stat(remote).st_dev, os.stat(c.dir).st_dev, "FORL_TEST_SECOND_FS is on this filesystem")
         stores = [store("S1", c.path("onsite"), "dev-onsite-01", "hdd", False),
                   store("S2", remote, "dev-offsite-01", "ssd", True)]
-        reg = c.registry(c.designation(stores))
         src = self.small(c)
+
+        # Two folders on two disks prove nothing yet: one may be left over from a mount that is gone.
+        stores[0].update(marked(os.path.join(c.dir, "onsite"), "S1"))
+        for extra in ({}, {"sentinel_blake3": "0" * 64}):
+            rc, out, _ = run("dryrun", "--registry", c.registry(c.designation([stores[0], {**stores[1], **extra}])), "--file", src, *BUDGET)
+            res = json.loads(out)
+            self.assertEqual((rc, res["name"]), (8, "digest_mismatch") if extra else (5, "store_unreachable"), out)
+            self.assertFalse(os.path.exists(os.path.join(remote, "forl-dryrun")))
+        stores[1].update(marked(remote, "S2"))
+        reg = c.registry(c.designation(stores))
         rc, out, err = run("dryrun", "--registry", reg, "--file", src, *BUDGET)
         res = json.loads(out)
         self.assertEqual(rc, 0, out + err)
@@ -269,13 +287,36 @@ class DryRun(unittest.TestCase):
         with open(planted, "x", encoding="utf-8") as fh:
             fh.write("not the dry-run file\n")
         stores2 = [store("S1", c2.path("onsite"), "dev-onsite-01", "hdd", False),
-                   store("S2", remote2, "dev-offsite-01", "ssd", True)]
+                   store("S2", remote2, "dev-offsite-01", "ssd", True, **marked(remote2, "S2"))]
+        stores2[0].update(marked(os.path.join(c2.dir, "onsite"), "S1"))
         rc, out, _ = run("dryrun", "--registry", c2.registry(c2.designation(stores2)), "--file", src, *BUDGET)
         res = json.loads(out)
         self.assertEqual((rc, res["code"], res["name"]), (8, 505, "digest_mismatch"))
         self.assertEqual([s["equal"] for s in res["stores"]], [True, False])
         with open(planted, encoding="utf-8") as fh:
             self.assertEqual(fh.read(), "not the dry-run file\n")
+
+
+class RowRules(unittest.TestCase):
+    """The rows that `forl-registry`'s parser is held to as well (xtask/tests/bd_032.rs, archive_row_rules): one record names the bytes
+    and the verdict, and each side judges the same bytes."""
+
+    def test_published_rows_have_the_recorded_verdict(self):
+        with open(os.path.join(ROOT, "tests", "fixtures", "bd_032", "bd002_crosscheck.jsonl"), encoding="utf-8") as fh:
+            head, *records = [json.loads(line) for line in fh]
+        self.assertEqual(head["checker_blake3"], "blake3:" + fa.b3_files([TOOL])[TOOL])
+        self.assertEqual(len(records), 5)
+        for record in records:
+            path = os.path.join(ROOT, record["fixture"])
+            self.assertEqual(record["fixture_blake3"], "blake3:" + fa.b3_files([path])[path])
+            with open(path, "rb") as fh:
+                rows = tomllib.load(fh)["snapshot"]
+            ids = [row["snapshot_id"] for row in rows]
+            seen = []
+            for row in rows:
+                found = fa.inspect_snapshot(row, Case("rows").intake, duplicate=ids.count(row["snapshot_id"]) > 1)["problems"]
+                seen.append({"snapshot_id": row["snapshot_id"], "problems_902": [p for p in found if p.startswith("902 ")]})
+            self.assertEqual(seen, record["rows"], record["fixture"])
 
 
 if __name__ == "__main__":

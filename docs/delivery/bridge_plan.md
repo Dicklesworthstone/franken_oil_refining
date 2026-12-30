@@ -399,11 +399,11 @@ are estimates, not measurements.
   at depth 8. None addressed digests.
 
 ### G8 The archive has one designated copy
-- **Now:** about 9 GB on one disk; the owner's store decision was due 2026-12-15.
+- **Now:** 9.9 GB, also in two stores that the owner named, one of them off-site (2026-12-29, ADR-031 A).
 - **Target:** two durable copies, re-hashed from a second machine.
 - **Success:** BD-002 and BD-038 close. **Plan:** existing beads. RC-08's packet carries the question beside the other blocking
   ones.
-- **Depends on:** the owner. **Size:** S after the ruling. **Serves:** GOAL-09, fallback deliverable 2. **Earlier beads?** Yes.
+- **Depends on:** BD-289 and BD-038. **Size:** S. **Serves:** GOAL-09, fallback deliverable 2. **Earlier beads?** Yes.
 
 ### G9 Tracker and code disagree · G16 The stall guard is blind · G18 Duplicate machinery
 - **Now:** 80 open beads carry `slice:landed` and a comment with the criteria that tests assert, from two tables in `evidence/RC-13.2/` and
@@ -659,8 +659,8 @@ are estimates, not measurements.
   beads?** Yes, 21 deep.
 
 ### G19 Budgets · G20 Missing crates
-- G19 needs one `BUDGET-AMEND` from the owner (BD-027). It also holds a root of the critical chain, so it matters more than its
-  size suggests.
+- G19 had needed `BUDGET-AMEND` records from the owner (BD-027). All five are signed (ADR-030 F, ADR-031 B), and `xtask loc` finds
+  nothing.
 - G20 is ordinary unbuilt scope with good beads. The advice was about order, and its condition is met: RC-18.5 has landed and
   RC-12.1's benchmark has read the full-size speed again.
 
@@ -798,17 +798,17 @@ someone who did not build the thing, check across beads, and one closes the epic
 
 ## 9. What only the owner can do
 
-| By | Decision or action | State on 2026-12-22 | If nothing more happens |
+| By | Decision or action | State on 2026-12-22, or on the day it names | If nothing more happens |
 |---|---|---|---|
-| Overdue since 2026-12-15 | Name an off-site store for the archive (BD-002, OPEN-DATA-03) | Default. Two more copies are made and verified, on an external drive and on the operator's workstation. Both are on the same local network as the original, so neither counts as off-site | One accident could take every copy. BD-002 stays open, and it is a root of the critical chain |
+| Done on 2026-12-29 | Name an off-site store for the archive (BD-002, OPEN-DATA-03) | Default. Met since 2026-12-29: the owner's workstation and a server that the owner rents each hold every registered file (ADR-031 A) | BD-289's recorded copy run and the check from a second machine (BD-038) are still to come |
 | 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | Ruled: ADR-030 E. Applied: a second client confirmed all 26 files gone, and 9 have an Internet Archive copy | Nothing is lost. Four NEI files are gone in the same way, but the ruling did not name them |
 | 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | Allowed. It runs on 30 or 31 December | The final 2026 state of that docket is not recorded |
 | 2027-01-04 | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions may become unresolvable |
 | Now | Allow the weekly forecast round, and choose its host (RC-07) | Ruled: ADR-030 H. It waits for the EIA key | One more round is lost every week |
 | Now | Rule A to D (RC-08) | Ruled: ADR-030 A, B, C, D | - |
-| Now | Sign `BUDGET-AMEND` (BD-027) | Ruled: ADR-030 F. The share of checking code is still above its 15% cap, which stays | - |
+| Now | Sign `BUDGET-AMEND` (BD-027) | Ruled: ADR-030 F. Three more limits rose on 2026-12-29 (ADR-031 B). The share of checking code is under its 15% cap now, and the cap stays | - |
 | Soon | Choose the remedy for five refusals whose verb comes later than the refusal (ADR-030, limits of B) | Default | `xtask lint fix-routes` keeps five findings, and BD-196.3 cannot close |
-| Soon | Name the build orchestrator (BD-026) | Default | 506 unfinished tasks stay behind BD-026 |
+| Done on 2026-12-29 | Name the build orchestrator (BD-026) | Ruled: ADR-031 C. It is `dsr` | BD-026 stays open until its lanes run |
 | Soon | Confirm the reading of plan §49.3, and rule on errata E-WK0-01 and E-WK0-02 | Default | One RC-01 test and two dependency cells rest on the lead's reading |
 | Soon | Register `forl-world` as a raiser of 903 `work_budget_exhausted` (RC-09.1, `docs/delivery/gym_contract_map.md` R1) | Default | The first world runner passes on the 903 of `forl-flowsheet`, also when the work ran out between two intervals |
 | After an off-site store is named | Allow the first seal on archive data (RC-20.1) | Default | No comparison with real crudes or official statistics |

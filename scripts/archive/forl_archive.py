@@ -966,6 +966,10 @@ def cmd_dryrun(a):
     if absent:
         refuse(506, "store_unreachable", 5, stores=absent, hint="mount every counted store, the off-site one "
                "included, and designate it by its mount path as a file:// locator")
+    unproved = [e["store_id"] for e in out["stores"] if e.get("sentinel") != "match"]
+    if unproved:  # the folder of a mount that is gone is a folder too, on the wrong disk
+        refuse(506, "store_unreachable", 5, stores=unproved, hint=f"put a {STORE_SENTINEL} into each store and record its BLAKE3 "
+               "as sentinel_blake3; without it nothing shows that the folder is the store")
     if not os.path.isfile(a.file):
         refuse(506, "dryrun_input_missing", 5, file=a.file)
     if os.path.getsize(a.file) > DRYRUN_MAX_BYTES:
@@ -1001,7 +1005,8 @@ def cmd_dryrun(a):
         results.append({"store_id": e["store_id"], "locator": e["locator"], "object": f"forl-dryrun/{want}",
                         "action": action, "bytes": os.path.getsize(dest), "blake3": got, "equal": got == want})
     res = {"dryrun_ok": all(r["equal"] for r in results), "file_blake3": want, "file_bytes": len(data),
-           "stores": results, "designation": out, "budget": budget, "tools": tool_versions()}
+           "stores": results, "designation": out, "budget": budget, "tools": tool_versions(), "utc": utcnow(),
+           "registry_blake3": b3_files([a.registry]).get(a.registry), "tool_blake3": b3_files([__file__]).get(__file__)}
     if not res["dryrun_ok"]:
         res.update(refused=True, code=505, name="digest_mismatch")
     emit(res, a.output)

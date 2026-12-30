@@ -77,18 +77,12 @@ begins at BD-002.
 **Recommended: B1.** It needs no ruling to be reversed and no guess about code that is not written. B2 and B3 can follow when BD-052's maps exist
 and show whether they need `forl-qty`.
 
-## Four more questions for the owner
+## One more question for the owner
 
-1. **May `forl-unitops` grow past its signed 32,000 lines, and what becomes of the 15% cap on checking code?** BD-027 waits for both, and the
-   longest chain to each of the four ends above begins there. At 8a88aa95 `xtask loc` counts 34,375 lines in that crate, 7.4% over its plan, and
-   no `BUDGET-AMEND` covers them. The check fails for it, but it is not among the lints that run before a push. Checking code is 15.29% of all
-   code (21,664 of 141,666 lines). ADR-030 F kept the cap, so either about 490 lines of `xtask` go, or the other crates grow by about 2,800.
-2. **Which build orchestrator is the official one?** BD-026 cannot close until `AGENTS.md` names it. ADR-030 lists the question as not decided.
-   The name alone does not close it: its two lanes, their budgets and its test are not written. Builds run on `rch` workers and `dsr` hosts now. The longest chain that begins at BD-026 is one bead shorter than the longest of all, and so is
-   the longest that begins at BD-002.
-3. **Where are the two durable archive stores?** BD-002 waits for their names (OPEN-DATA-03, due 2026-12-15). Under B it is the first bead on the
-   longest chain to M0's exit.
-4. **What counts as a source of agent-hours?** None exists, so the 15% and 25% lines of the same rule have never been measured. Lines changed
+Three others stood here: the limits of `forl-unitops` and of the checking code, the build orchestrator, and the archive's two stores. The owner
+answered them on 2026-12-29 (ADR-031).
+
+1. **What counts as a source of agent-hours?** None exists, so the 15% and 25% lines of the same rule have never been measured. Lines changed
    per phase, which `xtask lint commits` counts, are not hours.
 
 ## Not decided

@@ -6,7 +6,7 @@ Code: `scripts/gate/prepush.sh`, `scripts/gate/on_host.sh`, `xtask/src/prepush.r
 | Criterion | Where it is shown | Met |
 |---|---|---|
 | Fails on `4dc6365` with E0283 at line 338; `0afab5d` compiles | `e2e-1.txt`, part `history` | yes, on x86-64 |
-| At least 90% of the code commits since 2026-11-28 in under 3 min on an idle 14-core host | "Speed" below, `replay.tsv` | **no** |
+| At least 90% of the code commits since 2026-11-28 in under 3 min on an idle 14-core host | "Speed" below, `replay.tsv` | **no**; the owner accepts the miss (ADR-031 D) |
 | An unfinished slow test is never a pass; the nightly lists receipts left open for a day | `xtask/rc_03`; `scripts/gate/test_nightly.py` | yes |
 | The optimised build gives the same verdicts as the unoptimised one | "Optimised and not" below | yes |
 | A raised count or a failing test is refused, with old and new value | `e2e-1.txt`, part `refused` | yes |
@@ -21,7 +21,7 @@ Code: `scripts/gate/prepush.sh`, `scripts/gate/on_host.sh`, `xtask/src/prepush.r
 ## Speed
 
 The 90% are missed. 27 of the 272 code commits were timed, in blocks of about five taken in random order, on a 14-core Mac that other builds kept busy (load 11 to 54). 18 of 27
-ended in under three minutes. The nine others took 196 to 539 s, and all nine are from December 23 and 24. None of the 16 commits from before December 22 took longer than 136 s.
+ended in under three minutes. Four of the 18 ran no test, because the commit or its parent does not compile; of the 23 that did, it was 14. The nine others took 196 to 539 s, and all nine are from December 23 and 24. None of the 16 commits from before December 22 took longer than 136 s.
 
 The host was not idle, so this is no measurement of the criterion itself. But the nine used 1,089 to 4,280 s of processor time, and three of them more than the 2,520 s that
 14 cores have in three minutes.
@@ -35,7 +35,7 @@ host it took 130 to 310 s in the last eight receipts that have it, which was nea
 Each receipt holds the time of every step (`steps`) and of every test program (`took`), so a slow one says where its time went. Whoever reads that has to add it up: no receipt
 says in words that it was slow.
 
-Nothing was dropped to get faster. What would help is the owner's to say: a row for that one program on the slow list, or fewer and larger test programs, whose names closed beads cite.
+Nothing was dropped to get faster. The owner accepted the miss on 2026-12-29 (ADR-031 D). What would still help: a row for that one program on the slow list, or fewer and larger test programs, whose names closed beads cite.
 
 ## Optimised and not
 
