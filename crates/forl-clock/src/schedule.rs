@@ -1,4 +1,7 @@
-use forl_types::{ClockDecl, ClockName, ClockPeriod, Digest32, Encoder, SimTimeNs, TimeRefusal};
+use forl_types::{
+    CalendarId, CalendarRuleId, ClockDecl, ClockName, ClockPeriod, Digest32, Encoder, SimTimeNs,
+    TimeRefusal,
+};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -10,6 +13,19 @@ pub enum ClockError {
     UnorderedCalendar,
     CalendarBeforeCoverage,
     DuplicateClock(ClockName),
+    DuplicateCalendar(CalendarId),
+    /// No row of this calendar has this period.
+    CalendarRowMissing {
+        calendar: CalendarId,
+        period: String,
+    },
+    /// A clock's rule that names no calendar's division.
+    UnknownRule(CalendarRuleId),
+    /// A clock that would decide more often than the physics below it moves (§13.11).
+    FinerThanPhysics {
+        clock: ClockName,
+        physics: ClockName,
+    },
     BeforeCalendarCoverage {
         clock: ClockName,
         at: SimTimeNs,
@@ -30,8 +46,11 @@ pub enum ClockError {
 impl ClockError {
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::Time(_) => Some(109),
-            Self::BeforeCalendarCoverage { .. } | Self::CalendarExhausted { .. } => Some(506),
+            Self::Time(_) | Self::FinerThanPhysics { .. } => Some(109),
+            Self::BeforeCalendarCoverage { .. }
+            | Self::CalendarExhausted { .. }
+            | Self::CalendarRowMissing { .. }
+            | Self::UnknownRule(_) => Some(506),
             Self::ReversedWindow { .. } => None,
             // Local constructors are not the registry loader and cannot raise
             // its schema-owned 902. Keep their typed errors without a new code.

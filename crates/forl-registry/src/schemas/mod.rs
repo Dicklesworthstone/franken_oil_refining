@@ -2,6 +2,7 @@
 
 mod archive;
 mod authority;
+mod clock;
 mod data;
 mod gates;
 mod owner_rulings;
@@ -11,6 +12,7 @@ mod workspace;
 
 pub use archive::*;
 pub use authority::*;
+pub use clock::*;
 pub use data::*;
 pub use gates::*;
 pub use owner_rulings::*;

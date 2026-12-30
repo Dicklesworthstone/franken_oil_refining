@@ -25,7 +25,7 @@ pub struct IdError {
 }
 
 impl IdError {
-    fn strict(kind: &'static str, value: IdCell<'_>) -> Self {
+    pub(crate) fn strict(kind: &'static str, value: IdCell<'_>) -> Self {
         let input = match value {
             IdCell::Text(text) => text.to_owned(),
             IdCell::Integer(n) => format!("integer({n})"),
@@ -176,6 +176,9 @@ text_id!(WorldId, registry_token);
 text_id!(VintageId, registry_token);
 text_id!(ClockName, registry_token);
 text_id!(CalendarRuleId, registry_token);
+// The calendars of section 57.4 that M0 has rows for; a reporting or tax calendar joins with its own bead.
+text_id!(CalendarId, |s: &str| matches!(s, "utc" | "rfs")
+    || s.strip_prefix("site-local:").is_some_and(registry_token));
 text_id!(SchemaId, registry_token);
 text_id!(MocTriggerId, registry_token);
 text_id!(ValuationPolicyRef, registry_token);

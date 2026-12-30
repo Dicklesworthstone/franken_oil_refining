@@ -1,6 +1,9 @@
 use forl_clock::*;
 use forl_types::{CalendarRuleId, DecodeErrorKind, Encoder, FixKind, Refusal};
 
+#[path = "bd_060/registries.rs"]
+mod registries;
+
 fn id(byte: u8) -> StableId {
     StableId(Digest32::from_bytes([byte; 32]))
 }

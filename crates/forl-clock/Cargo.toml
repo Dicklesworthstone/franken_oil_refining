@@ -10,5 +10,9 @@ repository.workspace = true
 [dependencies]
 forl-types.workspace = true
 
+[dev-dependencies]
+# Test-only: bd_060 reads the two shipped registries through their parser.
+forl-registry.workspace = true
+
 [lints]
 workspace = true

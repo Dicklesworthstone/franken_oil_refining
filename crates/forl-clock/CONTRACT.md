@@ -81,8 +81,7 @@ effective absolute boundary through the last supplied boundary. The table must
 be nonempty and strictly increasing, with its first boundary after coverage
 start. All table bytes, the declared civil rule and the source identity enter
 the digest. Nonzero civil phase refuses because the supplied instants are
-already effective. This does not derive civil dates, DST transitions or monthly
-periods; those remain the future calendar parser's responsibility.
+already effective. `Calendars` makes such a table from the registry's rows.
 
 Civil queries before coverage or after its final boundary refuse. Asking for
 another boundary at the final instant also refuses, unless the requested run
@@ -98,6 +97,25 @@ when the known next boundary lies beyond stop. A fixed recurrence beyond the
 i64 range cannot prevent stopping at an earlier representable time. Reversed
 windows refuse. Reaching the final supplied civil boundary is permitted;
 attempting to advance beyond exhausted civil coverage refuses.
+
+## Calendars, and which physics a clock decides over
+
+`Calendars` holds the rows of `registries/calendars.toml`, which the caller has loaded; forl-registry parses them
+into forl-types' `CalendarRow`, and this crate never imports the parser. `period` gives the half-open interval of a
+`PeriodCode` on the simulated clock, `period_at` the period that an instant lies in, and `schedule` every boundary
+of a clock over a window. The days are counted in integers from the row's own midnight. A calendar, a division or a
+period that no row covers refuses 506, so a month is never thirty days because nobody said otherwise.
+
+A civil day has 86,400 s at one offset the whole year (OPEN-CLK-02). `wall_at` reads an instant as the clocks on the
+wall show it, daylight seasons included, from both instants of each season's row. It is a label: the hour that comes
+twice in autumn has two instants and one reading, so nothing is scheduled by it. A row with seasons knows the wall in
+the years from its first season to its last. An instant in another year refuses 506, while its day and its periods stand.
+
+`ClockBinding` is a role's clock bound to the physics that it decides over. A clock whose shortest period is shorter
+than the longest step of that physics refuses 109 `clock_finer_than_physics`, raised here; the remedy is a finer
+physics clock. `ClockSet::bound` takes the bindings of a run to its next boundary.
+
+`PriorityOrder::try_from` takes the row of `registries/priority.toml`, or the other order that a study declares.
 
 ## Exact integer rate integration
 
@@ -138,15 +156,18 @@ local constructor errors remain explicit typed variants without invented
 refusal assignments. In particular, this crate does not raise the registry
 loader's schema-owned 902 for its local constructor validation.
 
-This slice does not implement registry parsing, civil-date conversion, a
-ClockRole catalogue, DST resolution, the complete Gym WorldRunner/ActorPort,
-authority checks, observation delivery, score eligibility, durable snapshots
+This slice does not implement registry parsing, local time as a rule for
+boundaries, the complete Gym WorldRunner/ActorPort, authority checks, observation delivery, score eligibility, durable snapshots
 or the 702 same-tick resource-conflict decision. It supplies ordering on which
 those owners can build without relying on insertion order.
 
 ## Regression coverage and validation status
 
-Seventeen scheduling regression sources exercise canonical event codecs and
+`tests/bd_060.rs` reads the two shipped registries through forl-registry, a
+test-only dependency, and holds the calendars against an independent count of
+days, the premise-7 trace of §25.4 and its twin one nanosecond later, the
+binding refusal and the planted rows that the loader must refuse. The older
+scheduling regression sources exercise canonical event codecs and
 identity framing; insertion permutations; all ten declared class ranks; safety
 role, seat and move-index ordering with opposing event hashes; semantic tie
 refusal; invalid priority declarations; head/payload acknowledgement checks;
@@ -182,6 +203,6 @@ queue has to write everything into it that the event brings.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "des_clock", paths = ["src/order.rs", "src/queue.rs", "src/rate.rs", "src/schedule.rs"] },
+  { name = "des_clock", paths = ["src/calendars.rs", "src/order.rs", "src/queue.rs", "src/rate.rs", "src/schedule.rs"] },
 ]
 ```

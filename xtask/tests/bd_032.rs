@@ -18,9 +18,9 @@
 
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
-    Aliases, ArchiveSnapshots, ClosePolicy, Crates, DecisionClasses, DepsAllowlist, Gates, Goals,
-    HumanActs, HumanBudget, LocBudget, Milestones, OpenData02Rows, OwnerRulings,
-    PremiseAttribution, Refusals, SnapshotStatus, Sources, Tenants,
+    Aliases, ArchiveSnapshots, Calendars, ClosePolicy, Crates, DecisionClasses, DepsAllowlist,
+    Gates, Goals, HumanActs, HumanBudget, LocBudget, Milestones, OpenData02Rows, OwnerRulings,
+    PremiseAttribution, Priority, Refusals, SnapshotStatus, Sources, Tenants,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -228,6 +228,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
         match name.as_str() {
             "aliases" => same_rows::<Aliases>(bytes, rev.as_bytes()),
             "archive_snapshots" => same_rows::<ArchiveSnapshots>(bytes, rev.as_bytes()),
+            "calendars" => same_rows::<Calendars>(bytes, rev.as_bytes()),
             "close_policy" => same_rows::<ClosePolicy>(bytes, rev.as_bytes()),
             "crates" => same_rows::<Crates>(bytes, rev.as_bytes()),
             "decision_classes" => same_rows::<DecisionClasses>(bytes, rev.as_bytes()),
@@ -241,6 +242,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "open_data_02_rows" => same_rows::<OpenData02Rows>(bytes, rev.as_bytes()),
             "owner_rulings" => same_rows::<OwnerRulings>(bytes, rev.as_bytes()),
             "premise_attribution" => same_rows::<PremiseAttribution>(bytes, rev.as_bytes()),
+            "priority" => same_rows::<Priority>(bytes, rev.as_bytes()),
             "refusals" => same_rows::<Refusals>(bytes, rev.as_bytes()),
             "sources" => same_rows::<Sources>(bytes, rev.as_bytes()),
             other => panic!("no typed comparison for {other}"),

@@ -10,7 +10,7 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 ## API
 
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
-  schemas live in `schemas`: aliases, archive_snapshots, close_policy, crates, decision_classes and
+  schemas live in `schemas`: aliases, archive_snapshots, calendars and priority (M0; schema owner BD-060), close_policy, crates, decision_classes and
   human_acts (M0; schema owner BD-079), deps_allowlist, gates (BD-086), goals (RC-14), human_budget, loc_budget, milestones,
   open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035) and tenants. `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
@@ -36,6 +36,14 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   everywhere, P1 S2 G03-I24). INV-WAR-12 and the Band A verb sets are forl-warrant's check (BD-080); the rows carry
   `verbs_real`/`verbs_gym` for it. The plan's cells stay verbatim beside their typed reading;
   `scripts/registry/import_authority.py` writes both files and `plant_authority.py` the BD-079 fixtures.
+- `calendars` and `priority` (BD-060; §25.2, §25.4, §57.4) are parsed into forl-types' row types. A civil day is
+  86,400 s at a fixed offset: a row with another day or with boundaries on the clock on the wall is
+  `calendars/dst-dependent-day` until OPEN-CLK-02 is ruled, while seasons with both instants in UTC load as labels,
+  one after the other without a year between them and within two hours of the calendar's offset; `utc` has neither
+  (`calendars/utc`). The control clock runs at 1 to 60 s (`calendars/control-period`).
+  A month or a year with a fixed period is `calendars/month-is-civil`, a deciding clock less than four times as slow
+  as the next faster one `calendars/hierarchy`, and a role order that does not begin with Hse and Reliability
+  `priority/role-order`. `src/schemas/clock.rs` lists every rule.
 - `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
   compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
   passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.

@@ -36,6 +36,11 @@ pub mod time;
 pub use time::*;
 
 #[cfg(feature = "domain-types")]
+mod civil;
+#[cfg(feature = "domain-types")]
+pub use civil::*;
+
+#[cfg(feature = "domain-types")]
 mod event;
 #[cfg(feature = "domain-types")]
 pub use event::*;

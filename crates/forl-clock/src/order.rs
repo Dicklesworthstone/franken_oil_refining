@@ -1,4 +1,7 @@
-use forl_types::{Digest32, Encoder, EventKey, PriorityClass, SeatId, SimTimeNs, StableId};
+use forl_types::{
+    Digest32, Encoder, EventKey, PriorityClass, PriorityOrderRow, SeatId, SimTimeNs, StableId,
+    is_role_name,
+};
 use std::collections::BTreeMap;
 
 /// Explicit fine order for the two seat-facing classes. Other classes use the
@@ -96,7 +99,7 @@ impl PriorityOrder {
         }
         let mut role_ranks = BTreeMap::new();
         for (rank, role) in roles.iter().enumerate() {
-            if !valid_role(role) {
+            if !is_role_name(role) {
                 return Err(PriorityError::InvalidRole(role.clone()));
             }
             let rank = u32::try_from(rank).map_err(|_| PriorityError::TooManyRoles)?;
@@ -178,12 +181,13 @@ impl PriorityOrder {
     }
 }
 
-fn valid_role(role: &str) -> bool {
-    role.starts_with(|c: char| c.is_ascii_alphanumeric())
-        && role.ends_with(|c: char| c.is_ascii_alphanumeric())
-        && role
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b"-_.:".contains(&b))
+/// The registered order of `registries/priority.toml`, or the one that a study declares in its place.
+impl TryFrom<PriorityOrderRow> for PriorityOrder {
+    type Error = PriorityError;
+
+    fn try_from(row: PriorityOrderRow) -> Result<Self, PriorityError> {
+        Self::new(row.classes, row.roles)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]

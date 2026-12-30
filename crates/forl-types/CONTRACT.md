@@ -181,6 +181,21 @@ route, such as 511's `SupplyInput`, is refused until the caller supplies it thro
 remedy. The `Fix::None` JSON spelling, the verb and role grammars and the schema
 name are provisional.
 
+## Civil dates and the rows of two registries (BD-060)
+
+`CivilDate` is a checked day of the proleptic Gregorian calendar in the years 1 to 9999, written `YYYY-MM-DD` and
+nothing else. `PeriodCode` is one named period, `M:2027-03`, `Q:2027Q1` or `RFS-CY:2027`; its text is its
+identity and its canonical bytes. The two other forms that the plan names (`GHGRP-RY:`, `FA:`) refuse until the
+bead that brings their calendar. A text that is neither refuses 511 `strict_string_parse`.
+
+`CalendarRow`, `TzTransition`, `ClockRole`, `ClockRow` and `PriorityOrderRow` are what forl-registry reads
+`registries/calendars.toml` and `registries/priority.toml` into, so that forl-clock can use the rows without
+importing the parser. They carry no rule of their own: what a row may say is the registry's schema to refuse.
+All arithmetic is in integers; the lengths of `ClockPeriod::lengths` are bounds, never a boundary.
+`CalendarRow::season_years` gives the civil years that a row's daylight seasons cover, `civil_year` the year of an
+instant at a fixed offset, and `is_role_name` the one spelling rule for a decision role, which the registry's schema
+and forl-clock both ask.
+
 ## Invariants and qualification
 
 Byte and integer operations target C0ExactCrossIsa. Goldens are provisional
@@ -199,7 +214,7 @@ families = [
   { name = "codec_digest", paths = ["src/codec.rs", "src/digest.rs", "src/digest_probe.rs", "src/envelope.rs"], forbid_imports = ["refusals", "time"] },
   { name = "history", paths = ["src/history.rs"], forbid_imports = ["refusals", "time"] },
   { name = "ids_descriptors", paths = ["src/ids.rs", "src/descriptors.rs", "src/rights.rs", "src/event.rs"] },
-  { name = "time", paths = ["src/time.rs"], forbid_imports = ["refusals"] },
+  { name = "time", paths = ["src/civil.rs", "src/time.rs"], forbid_imports = ["refusals"] },
   { name = "ingest_capture", paths = ["src/ingest_capture.rs"], forbid_imports = ["refusals"] },
   { name = "refusals", paths = ["src/refusal.rs", "src/refusal_adapters.rs", "src/refusal_catalogue_generated.rs", "src/refusal_payload.rs"] },
 ]

@@ -1,0 +1,128 @@
+# BD-060: the calendars and clocks of simulated time (plan §25.1, §25.2, §57.4). Schema owner: BD-060.
+# `epoch` is the instant that SimTimeNs(0) stands for: midnight at the site as 2027 begins. A civil day is 86,400 s at
+# a fixed offset the whole year round (OPEN-CLK-02), so no boundary moves with daylight saving; the seasons below only
+# label an instant with what the clocks on the wall show.
+schema_version = 1
+source = "plan §25.1, §25.2 (decision clocks), §57.4 (calendars)"
+epoch = "2027-01-01T06:00:00Z"
+
+[[calendar]]
+id = "utc"
+day_s = 86400
+boundaries = "fixed-offset"
+offset_s = 0
+periods = ["M", "Q"]
+first_day = "1877-01-01"
+end_day = "2177-01-01"
+
+[[calendar]]
+id = "site-local:refinery-month"
+day_s = 86400
+boundaries = "fixed-offset"
+offset_s = -21600
+periods = ["M", "Q"]
+first_day = "1877-01-01"
+end_day = "2177-01-01"
+zone_table = "us-central-2027-2036.v1"
+zone_table_basis = "15 U.S.C. 260a(a): second Sunday of March to first Sunday of November, each at 2 o'clock"
+note = "United States Central Time, the invented refinery's own"
+
+[[calendar.transition]]
+from = "2027-03-14T08:00:00Z"
+to = "2027-11-07T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2028-03-12T08:00:00Z"
+to = "2028-11-05T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2029-03-11T08:00:00Z"
+to = "2029-11-04T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2030-03-10T08:00:00Z"
+to = "2030-11-03T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2031-03-09T08:00:00Z"
+to = "2031-11-02T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2032-03-14T08:00:00Z"
+to = "2032-11-07T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2033-03-13T08:00:00Z"
+to = "2033-11-06T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2034-03-12T08:00:00Z"
+to = "2034-11-05T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2035-03-11T08:00:00Z"
+to = "2035-11-04T07:00:00Z"
+offset_s = -18000
+
+[[calendar.transition]]
+from = "2036-03-09T08:00:00Z"
+to = "2036-11-02T07:00:00Z"
+offset_s = -18000
+
+[[calendar]]
+id = "rfs"
+day_s = 86400
+boundaries = "fixed-offset"
+offset_s = -21600
+periods = ["RFS-CY"]
+first_day = "1877-01-01"
+end_day = "2177-01-01"
+note = "the calendar year (40 CFR 80.1407); the rule names no time zone, so the site's stands here"
+
+# §25.2. The period of the control clock lies anywhere from 1 to 60 s; this is its slow end, and a run may declare a
+# faster one. Shift observes (laboratory returns, gauges), so it is left out of the rule that a slower clock is at
+# least four times as slow as the next faster one.
+[[clock]]
+role = "Control"
+name = "control"
+period_ns = 60000000000
+phase_ns = 0
+
+[[clock]]
+role = "Ops"
+name = "ops"
+period_ns = 3600000000000
+phase_ns = 0
+
+[[clock]]
+role = "Shift"
+name = "shift"
+period_ns = 28800000000000
+phase_ns = 0
+
+[[clock]]
+role = "Day"
+name = "day"
+period_ns = 86400000000000
+phase_ns = 0
+
+[[clock]]
+role = "Month"
+name = "month"
+rule = "site-local:refinery-month:M"
+phase_ns = 0
+
+[[clock]]
+role = "Capital"
+name = "capital"
+rule = "rfs:RFS-CY"
+phase_ns = 0
+note = "the one yearly division that a calendar has at M0"

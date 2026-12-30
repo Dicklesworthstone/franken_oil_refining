@@ -1,0 +1,60 @@
+# BD-060: what comes first when several things happen at one instant (plan §25.4). Schema owner: BD-060.
+# A run binds the digest of the order it uses, and a study may declare another one to see what the order is worth
+# (OPEN-CLK-01).
+schema_version = 1
+source = "plan §25.4 (the ten classes; the order of the roles in classes 8 and 9), OPEN-CLK-01"
+
+# The lead's ruling fixes the first two, safety before everything else. The plan leaves the others open; what stands
+# here is a declared default: who runs the plant today, then who plans it, then who trades for it, then who pays.
+roles = [
+    "Hse",
+    "Reliability",
+    "UnitEngineer",
+    "Scheduler",
+    "Logistics",
+    "Planner",
+    "CrudeTrader",
+    "ProductMarketer",
+    "Controller",
+    "CapitalAllocator",
+]
+
+[[class]]
+name = "Close"
+items = "closes of periods that end now, after their last interval is settled"
+
+[[class]]
+name = "Expire"
+items = "standing orders, tokens and quotes that expire now"
+
+[[class]]
+name = "Exogenous"
+items = "failures, trips and weather; the day's market update"
+
+[[class]]
+name = "Commit"
+items = "discrete effects of movements, trips and lifts that take effect now"
+
+[[class]]
+name = "Collect"
+items = "samples taken now"
+
+[[class]]
+name = "Release"
+items = "observations that become available now"
+
+[[class]]
+name = "Authority"
+items = "approvals and refusals that take effect now"
+
+[[class]]
+name = "Execute"
+items = "standing orders that the environment runs"
+
+[[class]]
+name = "Wake"
+items = "wakes of the seats, by role and seat"
+
+[[class]]
+name = "ApplyMove"
+items = "the moves that the woken seats returned, one at a time by role, seat and move"

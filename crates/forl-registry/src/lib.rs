@@ -97,6 +97,7 @@ macro_rules! registries {
 registries!(
     schemas::Aliases,
     schemas::ArchiveSnapshots,
+    schemas::Calendars,
     schemas::ClosePolicy,
     schemas::Crates,
     schemas::DecisionClasses,
@@ -110,6 +111,7 @@ registries!(
     schemas::OpenData02Rows,
     schemas::OwnerRulings,
     schemas::PremiseAttribution,
+    schemas::Priority,
     schemas::Refusals,
     schemas::Sources,
     schemas::Tenants,

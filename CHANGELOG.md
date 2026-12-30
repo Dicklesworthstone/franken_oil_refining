@@ -3661,6 +3661,23 @@ New too: a checkpoint is published and checked whenever the log opens. A byte th
 with SIGKILL, looks for every record that they were told was safe, and sweeps up after them. The bead stays open until that has run on
 both kinds of processor.
 
+## 99) Calendars and the order of one instant's events are registries (BD-060)
+
+- **[`registries/calendars.toml`](registries/calendars.toml)** has three calendars, UTC, the invented refinery's own and the
+  renewable-fuel year, and six decision clocks from every minute to once a year. A month is a civil month: `forl-clock` turns
+  `M:2028-02` into its first and last instant in whole nanoseconds, and no float is on the way.
+- **[`registries/priority.toml`](registries/priority.toml)** says in which order things happen that happen at the same instant: ten
+  classes, and within the moves safety first and reliability second. The plan names only those two. The order of the other eight roles
+  is a declared default.
+- **The clock change moves no boundary.** The site's day has 24 hours all year. Daylight saving is a label on an instant, so the hour
+  that a wall clock shows twice is two different hours. A calendar whose day would be 23 hours long is refused when it loads,
+  with the file, the row and the rule. The seasons cover 2027 to 2036. For any other year the wall's reading is refused and
+  not guessed, and a table that leaves a year out does not load.
+- Tests play the plan's own example: a release at 06:00 is seen by the planner whom the same instant wakes, and one a nanosecond later is
+  not. The order is the same however the events arrive and with 1, 2, 4 or 8 threads.
+
+The refinery's month does not read these registries yet. The bead stays open: it waits for evidence from both build hosts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
