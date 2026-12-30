@@ -24,9 +24,10 @@ use crate::boundary::{classify_target_tag, derive_moc_triggers, is_valid_moc_app
 use crate::classify::{ClassificationError, classify_effect};
 use crate::invariants::WarrantRegistry;
 use crate::types::{
-    AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, EffectIntent, EffectKind,
-    EpochBindings, GymApproval, KillState, PublicKeyVerifier, Rev, SevLevel, StepFailure,
-    StepRecord, StopWorkState, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
+    AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, DecisionClass,
+    DelegationGrant, EffectIntent, EffectKind, EpochBindings, GymApproval, KillState,
+    PublicKeyVerifier, ReleasedBy, Rev, SevLevel, StepFailure, StepRecord, StopWorkState,
+    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule, after,
 };
 use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
 
@@ -53,7 +54,20 @@ pub fn is_advisory_draft_verb(verb: &str) -> bool {
     )
 }
 
-/// Pure §44.3 real-universe checker using structural & key-binding verification (no cryptographic callback).
+/// How long a person has for a veto once the effect is reserved: at A3 always, above it where the class asks for one.
+fn veto_secs(level: AutonomyLevel, class: Option<&DecisionClass>, grant: &DelegationGrant) -> u64 {
+    let by_class =
+        class.is_some_and(|row| matches!(row.witness, WitnessRule::VetoBeforeBinding { .. }));
+    if level == AutonomyLevel::A3 || by_class {
+        grant.veto_window_secs.unwrap_or(0)
+    } else {
+        0
+    }
+}
+
+/// Pure §44.3 real-universe checker. `verifier` checks every signature with public keys only (`INV-WAR-7`).
+/// Every step runs in fixed fundamental-reason order; the first failing step sets `WarrantRefusal::primary`,
+/// and every receipt or refusal carries `forl_types::NoAuthorityFlags` (five hard-false fields).
 #[allow(clippy::too_many_arguments)]
 pub fn check(
     intent: &EffectIntent,
@@ -64,24 +78,7 @@ pub fn check(
     reg: &WarrantRegistry,
     kill: &KillState,
     stop: &StopWorkState,
-) -> Result<WarrantCheckReceipt, Box<WarrantRefusal>> {
-    check_with_verifier(intent, effect, root, cumulative, now, reg, kill, stop, None)
-}
-
-/// Pure §44.3 real-universe checker with an optional public-key-only cryptographic verifier (`INV-WAR-7`).
-/// Every step runs in fixed fundamental-reason order; the first failing step sets `WarrantRefusal::primary`,
-/// and every receipt or refusal carries `forl_types::NoAuthorityFlags` (five hard-false fields).
-#[allow(clippy::too_many_arguments)]
-pub fn check_with_verifier(
-    intent: &EffectIntent,
-    effect: &VerifiedEffect<UtcInstant>,
-    root: AuthorityRoot<'_>,
-    cumulative: &CumulativeState,
-    now: UtcInstant,
-    reg: &WarrantRegistry,
-    kill: &KillState,
-    stop: &StopWorkState,
-    verifier: Option<&dyn PublicKeyVerifier>,
+    verifier: &dyn PublicKeyVerifier,
 ) -> Result<WarrantCheckReceipt, Box<WarrantRefusal>> {
     let mut steps: Vec<StepRecord> = Vec::with_capacity(16);
     let mut failures: Vec<StepFailure> = Vec::new();
@@ -158,7 +155,10 @@ pub fn check_with_verifier(
     );
 
     // Step 3: Active stop-work or shutdown on target (411 — INV-WAR-13).
-    let stop_ok = !stop.site_shutdown && !stop.halted_targets.contains(&intent.target);
+    // Step 4 reads a target without regard to case and outer blanks, so a halted one has no other spelling here either.
+    let target = intent.target.trim();
+    let halted = |t: &String| t.trim().eq_ignore_ascii_case(target);
+    let stop_ok = !stop.site_shutdown && !stop.halted_targets.iter().any(halted);
     record(
         "stop_work",
         411,
@@ -404,11 +404,11 @@ pub fn check_with_verifier(
                 };
                 let valid_grant = !g.id.trim().is_empty()
                     && g.id == g.id.trim()
-                    && !g.sig.is_empty()
+                    && verifier.verify_grant(g)
                     && !g.doa_ref.trim().is_empty()
                     && !signer.is_empty()
                     && !witness.is_empty()
-                    && g.expires > now
+                    && g.expires > after(now, veto_secs(intent.requested_level, class_row, g))
                     && g.expires.0.saturating_sub(now.0) <= MAX_GRANT_TTL_NS
                     && signer != witness
                     && signer != op
@@ -424,7 +424,7 @@ pub fn check_with_verifier(
                         304,
                         false,
                         format!(
-                            "DelegationGrant `{}` expired, runs for more than 90 days, unsigned, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
+                            "DelegationGrant `{}` ends before the effect could go out, runs for more than 90 days, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
                             g.id
                         ),
                     )
@@ -643,6 +643,25 @@ pub fn check_with_verifier(
         }));
     }
 
+    let released_by = match root {
+        _ if is_advisory_draft_verb(&intent.verb) => ReleasedBy::Draft,
+        AuthorityRoot::HumanToken(tok) if intent.requested_level == AutonomyLevel::A2 => {
+            ReleasedBy::Token {
+                id: tok.id.clone(),
+                expires: tok.expires_utc,
+            }
+        }
+        AuthorityRoot::Grant(g) if intent.requested_level > AutonomyLevel::A2 => {
+            ReleasedBy::Grant {
+                id: g.id.clone(),
+                expires: g.expires,
+                veto_window_secs: veto_secs(intent.requested_level, class_row, g),
+                cumulative_cents: g.envelope.cumulative_cents,
+                window_secs: g.envelope.window_secs,
+            }
+        }
+        _ => ReleasedBy::Draft,
+    };
     let mut enc = Encoder::new();
     enc.field(WarrantCheckReceipt::SCHEMA.as_bytes());
     enc.field(intent.card.as_bytes());
@@ -651,6 +670,29 @@ pub fn check_with_verifier(
     enc.field(intent.target.as_bytes());
     enc.field(&[intent.requested_level as u8, effective_level as u8]);
     enc.field(sized.as_bytes());
+    match &released_by {
+        ReleasedBy::Draft => enc.field(b"draft"),
+        ReleasedBy::Token { id, expires } => {
+            enc.field(b"token");
+            enc.field(id.as_bytes());
+            enc.field(&expires.0.to_le_bytes());
+        }
+        ReleasedBy::Grant {
+            id,
+            expires,
+            veto_window_secs,
+            cumulative_cents,
+            window_secs,
+        } => {
+            enc.field(b"grant");
+            enc.field(id.as_bytes());
+            enc.field(&expires.0.to_le_bytes());
+            enc.field(&veto_window_secs.to_le_bytes());
+            enc.field(&cumulative_cents.to_le_bytes());
+            enc.field(&window_secs.to_le_bytes());
+        }
+    }
+    enc.field(&effect.per_action_loss_cents.to_le_bytes());
     enc.field(effect.payload_digest.as_bytes());
     enc.field(intent.prepared_by.version_digest.as_bytes());
     enc.field(intent.prepared_by.harness_digest.as_bytes());
@@ -663,18 +705,19 @@ pub fn check_with_verifier(
     enc.field(&cumulative.epochs.stop_work_epoch.to_le_bytes());
     enc.field(&cumulative.epochs.moc_epoch.to_le_bytes());
     enc.field(&cumulative.epochs.cumulative_rev.to_le_bytes());
-    let receipt_digest = Digest32::of(WarrantCheckReceipt::SCHEMA, &enc.into_bytes());
+    let digest = Digest32::of(WarrantCheckReceipt::SCHEMA, &enc.into_bytes());
 
     Ok(WarrantCheckReceipt {
-        schema: WarrantCheckReceipt::SCHEMA,
         card: intent.card.clone(),
         class: intent.class.clone(),
         effective_level,
         payload_digest: effect.payload_digest,
+        released_by,
+        loss_cents: effect.per_action_loss_cents,
         epochs: cumulative.epochs,
         evaluated_steps: steps,
         no_authority: NoAuthorityFlags::new(),
-        receipt_digest,
+        digest,
     })
 }
 
@@ -684,7 +727,7 @@ fn verify_a2_token(
     effect: &VerifiedEffect<UtcInstant>,
     cumulative: &CumulativeState,
     now: UtcInstant,
-    verifier: Option<&dyn PublicKeyVerifier>,
+    verifier: &dyn PublicKeyVerifier,
 ) -> (u16, bool, String) {
     if tok.id.trim().is_empty()
         || tok.id != tok.id.trim()
@@ -823,9 +866,7 @@ fn verify_a2_token(
                 ),
             );
         }
-        if let Some(v) = verifier
-            && (!v.verify_session_cert(cert) || !v.verify_token(cert, tok))
-        {
+        if !verifier.verify_session_cert(cert) || !verifier.verify_token(cert, tok) {
             return (
                 303,
                 false,
@@ -845,28 +886,14 @@ fn verify_a2_token(
         );
     }
 
-    // Fallback: if verifier was explicitly supplied, full session cert object is mandatory.
-    if verifier.is_some() {
-        return (
-            303,
-            false,
-            format!(
-                "session cert `{}` missing from CumulativeState::session_certs for cryptographic verification",
-                tok.session_cert
-            ),
-        );
-    }
-    if !cumulative.valid_session_certs.contains(&tok.session_cert) {
-        return (
-            303,
-            false,
-            format!(
-                "session cert `{}` is not registered as a valid session cert",
-                tok.session_cert
-            ),
-        );
-    }
-    (303, true, format!("valid single-use A2 token `{}`", tok.id))
+    (
+        303,
+        false,
+        format!(
+            "session cert `{}` is not in CumulativeState::session_certs, so nothing vouches for the token",
+            tok.session_cert
+        ),
+    )
 }
 
 /// INC0 boundary refusal when a `GymApproval` is presented to any real-universe dispatcher (`BD-081`).

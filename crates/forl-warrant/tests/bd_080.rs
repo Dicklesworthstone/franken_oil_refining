@@ -18,13 +18,13 @@ use forl_warrant::{
     Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
     JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, Rev, RevRange, SevLevel, SevRule,
     StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
-    WarrantRegistry, WitnessRule, check, check_flag_literal_source, check_sod_at_commit,
+    WarrantRegistry, WitnessRule, check_flag_literal_source, check_sod_at_commit,
     refuse_reservation_conflict, validate_inv_war_12, verify_commit_epochs,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 mod common;
-use common::shipped;
+use common::{check, session_cert, shipped};
 
 fn shipped_classes() -> Vec<DecisionClass> {
     let registry = shipped(DeploymentOption::A, Milestone::M0);
@@ -95,13 +95,11 @@ fn base_now() -> UtcInstant {
 }
 
 fn base_cumulative() -> CumulativeState {
-    let mut valid_session_certs = BTreeSet::new();
-    valid_session_certs.insert("cert-ops-01".into());
+    let cert = session_cert("cert-ops-01", scope(), d("approver-key-1"), base_now());
     CumulativeState {
         used_cents: 25_000,
         spent_tokens: BTreeSet::new(),
-        valid_session_certs,
-        session_certs: BTreeMap::new(),
+        session_certs: BTreeMap::from([(cert.id.clone(), cert)]),
         epochs: base_epochs(),
     }
 }
@@ -636,7 +634,7 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         &StopWorkState::default(),
     )
     .expect("honest DC-OPS A2 must pass against shipped TOML registry");
-    assert_all_no_authority_false(&receipt.no_authority);
+    assert_all_no_authority_false(receipt.no_authority());
 
     let intent_fa = base_intent("DC-FIN-CLOSE", "journal_draft", AutonomyLevel::A1, payload);
     let mut effect_fa = base_effect(payload);
@@ -849,10 +847,10 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     )
     .unwrap();
     assert_eq!(r1, r2, "C0 check() must be bit-for-bit deterministic");
-    assert_eq!(r1.evaluated_steps.len(), 16);
-    assert!(r1.evaluated_steps.iter().all(|s| s.passed));
-    assert_eq!(r1.epochs, base_epochs());
-    assert_all_no_authority_false(&r1.no_authority);
+    assert_eq!(r1.evaluated_steps().len(), 16);
+    assert!(r1.evaluated_steps().iter().all(|s| s.passed));
+    assert_eq!(*r1.epochs(), base_epochs());
+    assert_all_no_authority_false(r1.no_authority());
 
     // 0b. Honest A3 grant receipt under DeploymentOption::C at M5.
     let intent_a3 = base_intent("DC-SCHED", "schedule_release", AutonomyLevel::A3, payload);
@@ -870,7 +868,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         &stop,
     )
     .expect("honest A3 grant intent must pass under Option C M5");
-    assert_all_no_authority_false(&r_grant.no_authority);
+    assert_all_no_authority_false(r_grant.no_authority());
 
     let assert_refusal = |res: Result<WarrantCheckReceipt, Box<WarrantRefusal>>,
                           code: u16,
@@ -924,20 +922,25 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     // Step 3: 411 active stop-work / shutdown (INV-WAR-13).
     let mut s = StopWorkState::default();
     s.halted_targets.insert(intent_a2.target.clone());
-    assert_refusal(
-        check(
-            &intent_a2,
-            &effect_a2,
-            AuthorityRoot::HumanToken(&tok),
-            &cum,
-            now,
-            &reg_a,
-            &kill,
-            &s,
-        ),
-        411,
-        None,
-    );
+    let mut respelled = intent_a2.clone();
+    respelled.target = format!(" {}", intent_a2.target.to_ascii_lowercase());
+    assert_ne!(respelled.target.trim(), intent_a2.target);
+    for intent in [&intent_a2, &respelled] {
+        assert_refusal(
+            check(
+                intent,
+                &effect_a2,
+                AuthorityRoot::HumanToken(&tok),
+                &cum,
+                now,
+                &reg_a,
+                &kill,
+                &s,
+            ),
+            411,
+            None,
+        );
+    }
 
     // Step 4: 401 OT / ISA L0-L2 / SIS target (and real-lane DC-REG).
     let mut e = effect_a2.clone();
@@ -1676,7 +1679,7 @@ fn what_the_plan_bars_above_a2_is_refused() {
 
     retest(&|_, _| {}).expect("an honest retest may go out at A4");
     let receipt = release(&|_, _| {}).expect("an honest schedule may go out at A3");
-    let sized = &receipt.evaluated_steps[7];
+    let sized = &receipt.evaluated_steps()[7];
     assert_eq!(sized.code, 312);
     assert!(
         sized
@@ -1724,6 +1727,27 @@ fn what_the_plan_bars_above_a2_is_refused() {
         ),
         302,
     );
+    for kind in [EffectKind::OperatingChange, EffectKind::PolicyDraft] {
+        let result = decide(
+            "DC-SCHED",
+            "schedule_release",
+            AutonomyLevel::A3,
+            kind,
+            &|_, _| {},
+        );
+        refused("a rate change or a policy called a schedule", result, 302);
+    }
+    let kind = EffectKind::LedgerEntry;
+    let result = decide(
+        "DC-WO",
+        "wo_reprioritize",
+        AutonomyLevel::A4,
+        kind,
+        &|_, e| {
+            e.criticality = Some(WoCriticality::Routine);
+        },
+    );
+    refused("a work order called a ledger entry", result, 302);
     for (class, verb) in [("DC-DQ", "quarantine_tag"), ("DC-FCST", "forecast_publish")] {
         decide(
             class,
@@ -1761,6 +1785,7 @@ fn what_the_plan_bars_above_a2_is_refused() {
     let operator = principal().operator;
     for (signer, witness) in [
         ("vp.ops", "vp.ops"),
+        ("vp.ops", " vp.ops"),
         (operator.as_str(), "risk.officer"),
         (agent.as_str(), "risk.officer"),
         ("vp.ops", operator.as_str()),
@@ -1777,8 +1802,14 @@ fn what_the_plan_bars_above_a2_is_refused() {
         );
     }
 
+    refused(
+        "a grant that ends within its veto window",
+        release(&|g, _| g.expires = UtcInstant(now.0 + 3_600_000_000_000)),
+        304,
+    );
+
     // The receipt holds every step once, in the order of §44.3.
-    let codes: Vec<u16> = receipt.evaluated_steps.iter().map(|s| s.code).collect();
+    let codes: Vec<u16> = receipt.evaluated_steps().iter().map(|s| s.code).collect();
     assert_eq!(
         codes,
         [

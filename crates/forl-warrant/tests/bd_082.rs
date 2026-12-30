@@ -14,13 +14,13 @@ use forl_warrant::{
     AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CoveredChangeKind,
     CumulativeState, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
     HumanAuthorityToken, Jurisdiction, KillState, M0_401_FIX_WHY, MocApprovalRef, StopWorkState,
-    TargetKind, VerifiedEffect, build_401_payload, build_402_payload, check, classify_target_tag,
+    TargetKind, VerifiedEffect, build_401_payload, build_402_payload, classify_target_tag,
     derive_moc_triggers,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
 mod common;
-use common::shipped;
+use common::{check, session_cert, shipped};
 
 fn d(label: &str) -> Digest32 {
     Digest32::of("forl.test.bd082", label.as_bytes())
@@ -53,13 +53,11 @@ fn principal() -> AgentPrincipal {
 }
 
 fn base_cum() -> CumulativeState {
-    let mut valid_session_certs = BTreeSet::new();
-    valid_session_certs.insert("cert-1".into());
+    let cert = session_cert("cert-1", scope(), d("dev-key"), now());
     CumulativeState {
         used_cents: 0,
         spent_tokens: BTreeSet::new(),
-        valid_session_certs,
-        session_certs: BTreeMap::new(),
+        session_certs: BTreeMap::from([(cert.id.clone(), cert)]),
         epochs: EpochBindings::default(),
     }
 }
@@ -232,7 +230,7 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
             &StopWorkState::default(),
         )
         .unwrap_or_else(|e| panic!("honest target {target} should pass: {}", e.primary.what()));
-        assert_flags_false(&receipt.no_authority);
+        assert_flags_false(receipt.no_authority());
     }
 }
 
@@ -412,7 +410,7 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
             &StopWorkState::default(),
         )
         .expect("recorded human HA-MOC-APPROVE must pass Step 14");
-        assert_flags_false(&receipt.no_authority);
+        assert_flags_false(receipt.no_authority());
     }
 }
 

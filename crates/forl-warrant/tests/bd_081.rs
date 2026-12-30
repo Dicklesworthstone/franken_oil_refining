@@ -11,17 +11,18 @@ use forl_types::{
 };
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityProof, AuthorityRoot, AuthorityUniverse,
-    AutonomyLevel, CumulativeState, DeploymentOption, EffectIntent, EffectKind, EpochSet,
-    GymApproval, HumanAuthorityToken, Jurisdiction, KillState, LimitId, LimitQuota,
-    MAX_SESSION_CERT_TTL_NS, PublicKeyVerifier, ReleaseBasis, ReservationLedger, ReservationState,
-    ReserveRequest, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt,
-    build_303_payload, build_epoch_stale_payload, build_reservation_conflict_payload, check,
-    check_with_verifier, reject_gym_approval_on_real_dispatcher,
+    AutonomyLevel, CumulativeState, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
+    Envelope, EpochSet, GymApproval, HumanAuthorityToken, Jurisdiction, KillState, LimitId,
+    LimitQuota, MAX_SESSION_CERT_TTL_NS, PublicKeyVerifier, ReleaseBasis, ReleasedBy,
+    ReservationLedger, ReservationState, ReserveRequest, StopWorkState, TargetKind, VerifiedEffect,
+    WarrantCheckReceipt, WarrantRegistry, build_303_payload, build_epoch_stale_payload,
+    build_reservation_conflict_payload, reject_gym_approval_on_real_dispatcher,
 };
 use std::collections::{BTreeMap, BTreeSet};
+use std::sync::LazyLock;
 
 mod common;
-use common::shipped;
+use common::{check, session_cert, shipped};
 
 fn d(label: &str) -> Digest32 {
     Digest32::of("forl.test.bd081", label.as_bytes())
@@ -72,21 +73,30 @@ struct DevMacVerifier {
 }
 
 impl DevMacVerifier {
+    // Each signature covers every field but itself.
+    fn sign(&self, unsigned: impl std::fmt::Debug) -> Vec<u8> {
+        let msg = format!("{:?} {unsigned:?}", self.root_pub);
+        Digest32::of("forl.dev.sig", msg.as_bytes())
+            .as_bytes()
+            .to_vec()
+    }
+
     fn expected_cert_sig(&self, cert: &ApproverSessionCert) -> Vec<u8> {
-        let mut msg = Vec::new();
-        msg.extend_from_slice(self.root_pub.as_bytes());
-        msg.extend_from_slice(cert.id.as_bytes());
-        msg.extend_from_slice(cert.device_key.as_bytes());
-        Digest32::of("forl.dev.cert_sig", &msg).as_bytes().to_vec()
+        let mut unsigned = cert.clone();
+        unsigned.root_sig.clear();
+        self.sign(unsigned)
     }
 
     fn expected_tok_sig(&self, cert: &ApproverSessionCert, tok: &HumanAuthorityToken) -> Vec<u8> {
-        let mut msg = Vec::new();
-        msg.extend_from_slice(cert.device_key.as_bytes());
-        msg.extend_from_slice(tok.id.as_bytes());
-        msg.extend_from_slice(tok.effect.as_bytes());
-        msg.extend_from_slice(&tok.nonce);
-        Digest32::of("forl.dev.tok_sig", &msg).as_bytes().to_vec()
+        let mut unsigned = tok.clone();
+        unsigned.sig.clear();
+        self.sign((cert.device_key, unsigned))
+    }
+
+    fn expected_grant_sig(&self, grant: &DelegationGrant) -> Vec<u8> {
+        let mut unsigned = grant.clone();
+        unsigned.sig.clear();
+        self.sign(unsigned)
     }
 }
 
@@ -98,6 +108,12 @@ impl PublicKeyVerifier for DevMacVerifier {
     fn verify_token(&self, cert: &ApproverSessionCert, token: &HumanAuthorityToken) -> bool {
         token.sig == self.expected_tok_sig(cert, token)
     }
+
+    fn verify_grant(&self, grant: &DelegationGrant) -> bool {
+        // The one signer whose device this verifier knows.
+        (grant.signer.as_str(), grant.key) == ("vp.ops", d("vp-device"))
+            && grant.sig == self.expected_grant_sig(grant)
+    }
 }
 
 fn fixture_chain(
@@ -107,15 +123,7 @@ fn fixture_chain(
     t: UtcInstant,
 ) -> (ApproverSessionCert, HumanAuthorityToken, CumulativeState) {
     let device_key = d("dev-key-ops-1");
-    let mut cert = ApproverSessionCert {
-        id: "cert-shift-1".into(),
-        role: "OpsManager".into(),
-        scope: scope(),
-        device_key,
-        issued_utc: UtcInstant(t.0 - 3_600_000_000_000),
-        expires_utc: UtcInstant(t.0 + 7 * 3_600_000_000_000),
-        root_sig: Vec::new(),
-    };
+    let mut cert = session_cert("cert-shift-1", scope(), device_key, t);
     cert.root_sig = verifier.expected_cert_sig(&cert);
 
     let mut tok = HumanAuthorityToken {
@@ -139,7 +147,6 @@ fn fixture_chain(
     let cum = CumulativeState {
         used_cents: 0,
         spent_tokens: BTreeSet::new(),
-        valid_session_certs: BTreeSet::new(),
         session_certs,
         epochs: base_epochs(),
     };
@@ -201,7 +208,7 @@ fn double_spend_and_digest_swap_refuse_303() {
     let (intent_a, effect_a) = ops_intent_effect(d1);
 
     // Honest control: valid token for its own digest passes check() and converts into AuthorityProof.
-    let receipt = check_with_verifier(
+    let receipt = forl_warrant::check(
         &intent_a,
         &effect_a,
         AuthorityRoot::HumanToken(&tok),
@@ -210,15 +217,15 @@ fn double_spend_and_digest_swap_refuse_303() {
         &reg,
         &KillState::default(),
         &StopWorkState::default(),
-        Some(&v),
+        &v,
     )
     .expect("honest A2 token must pass");
-    assert_flags_false(&receipt.no_authority);
+    assert_flags_false(receipt.no_authority());
     let _proof: AuthorityProof = tok.clone().into();
 
     // Double spend: once spent in ledger/view, second presentation refuses FORL-REF-303 (exit 7).
     cum.spent_tokens.insert(tok.id.clone());
-    let err = check_with_verifier(
+    let err = forl_warrant::check(
         &intent_a,
         &effect_a,
         AuthorityRoot::HumanToken(&tok),
@@ -227,7 +234,7 @@ fn double_spend_and_digest_swap_refuse_303() {
         &reg,
         &KillState::default(),
         &StopWorkState::default(),
-        Some(&v),
+        &v,
     )
     .unwrap_err();
     assert_eq!(err.code(), 303);
@@ -237,7 +244,7 @@ fn double_spend_and_digest_swap_refuse_303() {
     // Digest swap: token bound to digest A presented for digest B refuses FORL-REF-303 naming BOTH digests.
     cum.spent_tokens.clear();
     let (intent_b, effect_b) = ops_intent_effect(d2);
-    let swap_err = check_with_verifier(
+    let swap_err = forl_warrant::check(
         &intent_b,
         &effect_b,
         AuthorityRoot::HumanToken(&tok),
@@ -246,7 +253,7 @@ fn double_spend_and_digest_swap_refuse_303() {
         &reg,
         &KillState::default(),
         &StopWorkState::default(),
-        Some(&v),
+        &v,
     )
     .unwrap_err();
     assert_eq!(swap_err.code(), 303);
@@ -270,7 +277,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     // 1. Wrong device key -> 303.
     let mut tok_wrong_key = tok.clone();
     tok_wrong_key.key = d("rogue-device-key");
-    let err = check_with_verifier(
+    let err = forl_warrant::check(
         &intent,
         &effect,
         AuthorityRoot::HumanToken(&tok_wrong_key),
@@ -279,7 +286,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
         &reg,
         &KillState::default(),
         &StopWorkState::default(),
-        Some(&v),
+        &v,
     )
     .unwrap_err();
     assert_eq!(err.code(), 303);
@@ -294,7 +301,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
         .session_certs
         .insert(bad_cert.id.clone(), bad_cert);
     assert_eq!(
-        check_with_verifier(
+        forl_warrant::check(
             &intent,
             &effect,
             AuthorityRoot::HumanToken(&tok),
@@ -303,7 +310,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
             &reg,
             &KillState::default(),
             &StopWorkState::default(),
-            Some(&v),
+            &v,
         )
         .unwrap_err()
         .code(),
@@ -318,7 +325,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
         .session_certs
         .insert(long_cert.id.clone(), long_cert);
     assert_eq!(
-        check_with_verifier(
+        forl_warrant::check(
             &intent,
             &effect,
             AuthorityRoot::HumanToken(&tok),
@@ -327,7 +334,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
             &reg,
             &KillState::default(),
             &StopWorkState::default(),
-            Some(&v),
+            &v,
         )
         .unwrap_err()
         .code(),
@@ -339,7 +346,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     tok_exp.expires_utc = UtcInstant(t.0 - 1);
     tok_exp.sig = v.expected_tok_sig(&cert, &tok_exp);
     assert_eq!(
-        check_with_verifier(
+        forl_warrant::check(
             &intent,
             &effect,
             AuthorityRoot::HumanToken(&tok_exp),
@@ -348,7 +355,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
             &reg,
             &KillState::default(),
             &StopWorkState::default(),
-            Some(&v),
+            &v,
         )
         .unwrap_err()
         .code(),
@@ -359,7 +366,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     tok_zero_nonce.nonce = [0u8; 32];
     tok_zero_nonce.sig = v.expected_tok_sig(&cert, &tok_zero_nonce);
     assert_eq!(
-        check_with_verifier(
+        forl_warrant::check(
             &intent,
             &effect,
             AuthorityRoot::HumanToken(&tok_zero_nonce),
@@ -368,7 +375,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
             &reg,
             &KillState::default(),
             &StopWorkState::default(),
-            Some(&v),
+            &v,
         )
         .unwrap_err()
         .code(),
@@ -378,7 +385,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     let mut tok_bad_sig = tok.clone();
     tok_bad_sig.sig[0] ^= 0xFF;
     assert_eq!(
-        check_with_verifier(
+        forl_warrant::check(
             &intent,
             &effect,
             AuthorityRoot::HumanToken(&tok_bad_sig),
@@ -387,7 +394,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
             &reg,
             &KillState::default(),
             &StopWorkState::default(),
-            Some(&v),
+            &v,
         )
         .unwrap_err()
         .code(),
@@ -399,7 +406,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     tok_padded.id = format!("{} ", tok.id);
     tok_padded.sig = v.expected_tok_sig(&cert, &tok_padded);
     assert_eq!(
-        check_with_verifier(
+        forl_warrant::check(
             &intent,
             &effect,
             AuthorityRoot::HumanToken(&tok_padded),
@@ -408,7 +415,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
             &reg,
             &KillState::default(),
             &StopWorkState::default(),
-            Some(&v),
+            &v,
         )
         .unwrap_err()
         .code(),
@@ -419,7 +426,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     let mut kill = KillState::default();
     kill.revoked_devices.insert(cert.device_key);
     kill.reason = Some("lost hardware token".into());
-    let err_307 = check_with_verifier(
+    let err_307 = forl_warrant::check(
         &intent,
         &effect,
         AuthorityRoot::HumanToken(&tok),
@@ -428,7 +435,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
         &reg,
         &kill,
         &StopWorkState::default(),
-        Some(&v),
+        &v,
     )
     .unwrap_err();
     assert_eq!(err_307.code(), 307);
@@ -450,8 +457,10 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     assert_flags_false(&err_309.no_authority);
 }
 
-fn make_receipt(card: &str, epochs: EpochSet) -> WarrantCheckReceipt {
-    let reg = shipped(DeploymentOption::A, Milestone::M0);
+/// The receipt of one released effect that can lose `cents`. Its token is `tok-` and the card.
+fn make_receipt(card: &str, cents: i128, epochs: EpochSet) -> WarrantCheckReceipt {
+    static REGISTRY: LazyLock<WarrantRegistry> =
+        LazyLock::new(|| shipped(DeploymentOption::A, Milestone::M0));
     let v = DevMacVerifier {
         root_pub: d("z-signer-dev-root"),
     };
@@ -459,15 +468,16 @@ fn make_receipt(card: &str, epochs: EpochSet) -> WarrantCheckReceipt {
     let payload = d(card);
     let (_cert, tok, mut cum) = fixture_chain(&v, &format!("tok-{card}"), payload, t);
     cum.epochs = epochs;
-    let (mut intent, effect) = ops_intent_effect(payload);
+    let (mut intent, mut effect) = ops_intent_effect(payload);
     intent.card = card.into();
+    effect.per_action_loss_cents = cents;
     check(
         &intent,
         &effect,
         AuthorityRoot::HumanToken(&tok),
         &cum,
         t,
-        &reg,
+        &REGISTRY,
         &KillState::default(),
         &StopWorkState::default(),
     )
@@ -488,25 +498,19 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
     // Both R1 and R2 read cumulative_rev r = 10 against quota 100.
     let r1 = ReserveRequest {
         request_id: "R1".into(),
-        receipt: make_receipt("card-R1", epochs),
-        token_id: Some("tok-card-R1".into()),
-        limit_id: limit.clone(),
-        requested_cents: 60,
-        now: t1,
+        receipt: make_receipt("card-R1", 60, epochs),
+        limits: [limit.clone()].into(),
     };
     let r2 = ReserveRequest {
         request_id: "R2".into(),
-        receipt: make_receipt("card-R2", epochs),
-        token_id: Some("tok-card-R2".into()),
-        limit_id: limit.clone(),
-        requested_cents: 60,
-        now: t2,
+        receipt: make_receipt("card-R2", 60, epochs),
+        limits: [limit.clone()].into(),
     };
 
     // Planted check-then-commit anti-pattern: reading stale ledger snapshot outside CAS reserves BOTH (120 > 100)!
     let stale_snapshot = ledger.clone();
-    let planted_r1 = stale_snapshot.decide_reservation(&r1).unwrap();
-    let planted_r2 = stale_snapshot.decide_reservation(&r2).unwrap();
+    let planted_r1 = stale_snapshot.decide_reservation(&r1, t1).unwrap();
+    let planted_r2 = stale_snapshot.decide_reservation(&r2, t2).unwrap();
     assert_eq!(
         planted_r1.reservation.amount_cents + planted_r2.reservation.amount_cents,
         120,
@@ -515,7 +519,7 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
 
     // Honest atomic AuthorizeAndReserve: R1 commits, advancing cumulative_rev to 11.
     let p1 = ledger
-        .authorize_and_reserve(&r1)
+        .authorize_and_reserve(&r1, t1)
         .expect("R1=60 must commit");
     assert_eq!(p1.next_cumulative_rev, 11);
     assert_eq!(ledger.quota(&limit).unwrap().held_cents, 60);
@@ -523,7 +527,7 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
 
     // R2's CAS sees cumulative_rev moved (10 -> 11): re-evaluates (60 + 60 = 120 > 100), refuses
     // 306 reservation_conflict (exit 6, FixKind::ReplanAfter), NEVER epoch_stale!
-    let err_r2 = ledger.authorize_and_reserve(&r2).unwrap_err();
+    let err_r2 = ledger.authorize_and_reserve(&r2, t2).unwrap_err();
     assert_eq!(err_r2.code(), 306);
     assert_eq!(err_r2.subcase(), Some("reservation_conflict"));
     assert_eq!(err_r2.exit_code(), 6);
@@ -538,14 +542,11 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
     // Cumulative rev moved (10 -> 11) with request that FITS (30 + 60 = 90 <= 100): commits cleanly, NEVER epoch_stale!
     let r_small = ReserveRequest {
         request_id: "R-FIT".into(),
-        receipt: make_receipt("card-R-FIT", epochs),
-        token_id: Some("tok-card-R-FIT".into()),
-        limit_id: limit.clone(),
-        requested_cents: 30,
-        now: t2,
+        receipt: make_receipt("card-R-FIT", 30, epochs),
+        limits: [limit.clone()].into(),
     };
     ledger
-        .authorize_and_reserve(&r_small)
+        .authorize_and_reserve(&r_small, t2)
         .expect("cumulative_rev bump under limit must commit, never epoch_stale");
     assert_eq!(ledger.quota(&limit).unwrap().held_cents, 90);
     ledger
@@ -575,13 +576,10 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
     // Now re-reserve R1b=60, definitively NACK it, and verify R3=60 reserves (FX-EDR-08 liveness).
     let r1b = ReserveRequest {
         request_id: "R1b".into(),
-        receipt: make_receipt("card-R1b", ledger.epochs),
-        token_id: Some("tok-card-R1b".into()),
-        limit_id: limit.clone(),
-        requested_cents: 60,
-        now: t2,
+        receipt: make_receipt("card-R1b", 60, ledger.epochs),
+        limits: [limit.clone()].into(),
     };
-    ledger.authorize_and_reserve(&r1b).unwrap();
+    ledger.authorize_and_reserve(&r1b, t2).unwrap();
     ledger
         .release_reservation("R1b", ReleaseBasis::DefinitiveNack)
         .unwrap();
@@ -592,54 +590,36 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
 
     let r3 = ReserveRequest {
         request_id: "R3".into(),
-        receipt: make_receipt("card-R3", ledger.epochs),
-        token_id: Some("tok-card-R3".into()),
-        limit_id: limit.clone(),
-        requested_cents: 60,
-        now: t3,
+        receipt: make_receipt("card-R3", 60, ledger.epochs),
+        limits: [limit.clone()].into(),
     };
     ledger
-        .authorize_and_reserve(&r3)
+        .authorize_and_reserve(&r3, t3)
         .expect("R3=60 must reserve after definitive NACK of R1b");
     assert_eq!(ledger.quota(&limit).unwrap().held_cents, 60);
 
     // Double spend of already-spent token in AuthorizeAndReserve refuses 303 without mutating quota.
     let r_dup_tok = ReserveRequest {
         request_id: "R-DUP-TOK".into(),
-        receipt: make_receipt("card-R-DUP", ledger.epochs),
-        token_id: Some("tok-card-R3".into()),
-        limit_id: limit.clone(),
-        requested_cents: 10,
-        now: t3,
+        receipt: make_receipt("card-R3", 10, ledger.epochs),
+        limits: [limit.clone()].into(),
     };
-    let err_dup = ledger.authorize_and_reserve(&r_dup_tok).unwrap_err();
+    let err_dup = ledger.authorize_and_reserve(&r_dup_tok, t3).unwrap_err();
     assert_eq!(err_dup.code(), 303);
     assert_eq!(err_dup.exit_code(), 7);
     assert_eq!(ledger.quota(&limit).unwrap().held_cents, 60);
 
-    // Whitespace-padded token_id or request_id cannot evade single-use or duplicate checks.
-    let r_pad_tok = ReserveRequest {
-        request_id: "R-PAD-TOK".into(),
-        receipt: make_receipt("card-R-PAD-TOK", ledger.epochs),
-        token_id: Some("tok-card-R3 ".into()),
-        limit_id: limit.clone(),
-        requested_cents: 10,
-        now: t3,
-    };
-    assert_eq!(
-        ledger.authorize_and_reserve(&r_pad_tok).unwrap_err().code(),
-        303
-    );
+    // Blanks around a request_id do not make another request of it. (A padded token never passes `check()`.)
     let r_pad_id = ReserveRequest {
         request_id: " R3 ".into(),
-        receipt: make_receipt("card-R-PAD-ID", ledger.epochs),
-        token_id: Some("tok-fresh-pad".into()),
-        limit_id: limit.clone(),
-        requested_cents: 10,
-        now: t3,
+        receipt: make_receipt("card-R-PAD-ID", 10, ledger.epochs),
+        limits: [limit.clone()].into(),
     };
     assert_eq!(
-        ledger.authorize_and_reserve(&r_pad_id).unwrap_err().code(),
+        ledger
+            .authorize_and_reserve(&r_pad_id, t3)
+            .unwrap_err()
+            .code(),
         306
     );
 
@@ -649,22 +629,16 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
     let epochs_before_b = ledger.epochs;
     let r_other = ReserveRequest {
         request_id: "WIN-OTHER-B".into(),
-        receipt: make_receipt("card-other-b", epochs_before_b),
-        token_id: Some("tok-other-b".into()),
-        limit_id: limit_b,
-        requested_cents: 50,
-        now: t3,
+        receipt: make_receipt("card-other-b", 50, epochs_before_b),
+        limits: [limit_b].into(),
     };
-    ledger.authorize_and_reserve(&r_other).unwrap();
+    ledger.authorize_and_reserve(&r_other, t3).unwrap();
     let r_over_a = ReserveRequest {
         request_id: "LOSE-ON-A".into(),
-        receipt: make_receipt("card-lose-a", epochs_before_b),
-        token_id: Some("tok-lose-a".into()),
-        limit_id: limit.clone(),
-        requested_cents: 50,
-        now: t3,
+        receipt: make_receipt("card-lose-a", 50, epochs_before_b),
+        limits: [limit.clone()].into(),
     };
-    let conflict_a = ledger.authorize_and_reserve(&r_over_a).unwrap_err();
+    let conflict_a = ledger.authorize_and_reserve(&r_over_a, t3).unwrap_err();
     assert_eq!(conflict_a.code(), 306);
     assert_eq!(conflict_a.subcase(), Some("reservation_conflict"));
     assert!(
@@ -684,20 +658,17 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
     ledger.insert_quota(ovf_q);
     let r_ovf = ReserveRequest {
         request_id: "R-OVF".into(),
-        receipt: make_receipt("card-ovf", ledger.epochs),
-        token_id: None,
-        limit_id: limit_ovf,
-        requested_cents: 1,
-        now: t3,
+        receipt: make_receipt("card-ovf", 1, ledger.epochs),
+        limits: [limit_ovf].into(),
     };
     assert_eq!(
-        ledger.decide_reservation(&r_ovf).unwrap_err().code(),
+        ledger.decide_reservation(&r_ovf, t3).unwrap_err().code(),
         306,
         "i128::MAX overflow must refuse 306, never saturate"
     );
 
     // Every one of the seven bound epochs moving refuses 304 epoch_stale (exit 7, FixKind::Reanchor).
-    let receipt_fresh = make_receipt("card-epoch", ledger.epochs);
+    let receipt_fresh = make_receipt("card-epoch", 10, ledger.epochs);
     type EpochMutator = (&'static str, fn(&mut EpochSet));
     let epoch_mutators: [EpochMutator; 7] = [
         ("grant_epoch", |e| e.grant_epoch += 1),
@@ -714,12 +685,9 @@ fn fx_edr_08_known_answer_epochs_and_planted_check_then_commit() {
         let req = ReserveRequest {
             request_id: format!("req-{name}"),
             receipt: receipt_fresh.clone(),
-            token_id: None,
-            limit_id: limit.clone(),
-            requested_cents: 10,
-            now: t3,
+            limits: [limit.clone()].into(),
         };
-        let err = stale_ledger.decide_reservation(&req).unwrap_err();
+        let err = stale_ledger.decide_reservation(&req, t3).unwrap_err();
         assert_eq!(err.code(), 304, "{name}");
         assert_eq!(err.subcase(), Some("epoch_stale"), "{name}");
         assert_eq!(err.exit_code(), 7, "{name}");
@@ -740,22 +708,16 @@ fn subcase_payload_goldens_validate_against_catalogue_with_exact_exit_6() {
     // 1. 306 reservation_conflict golden -> exit 6, registry_row refusals.toml#306/reservation_conflict.
     let r1 = ReserveRequest {
         request_id: "WIN-1".into(),
-        receipt: make_receipt("card-w1", epochs),
-        token_id: None,
-        limit_id: limit.clone(),
-        requested_cents: 60,
-        now: t,
+        receipt: make_receipt("card-w1", 60, epochs),
+        limits: [limit.clone()].into(),
     };
     let r2 = ReserveRequest {
         request_id: "LOSE-2".into(),
-        receipt: make_receipt("card-w2", epochs),
-        token_id: None,
-        limit_id: limit,
-        requested_cents: 60,
-        now: t,
+        receipt: make_receipt("card-w2", 60, epochs),
+        limits: [limit].into(),
     };
-    ledger.authorize_and_reserve(&r1).unwrap();
-    let conflict = ledger.authorize_and_reserve(&r2).unwrap_err();
+    ledger.authorize_and_reserve(&r1, t).unwrap();
+    let conflict = ledger.authorize_and_reserve(&r2, t).unwrap_err();
     let payload_306 = build_reservation_conflict_payload(&conflict.primary, "WIN-1", t).unwrap();
     payload_306.check_registered(cat).unwrap();
     assert_eq!(payload_306.exit().value(), 6);
@@ -787,14 +749,14 @@ fn subcase_payload_goldens_validate_against_catalogue_with_exact_exit_6() {
     let mut stale = ledger.clone();
     stale.epochs.policy_epoch += 1;
     let err_304 = stale
-        .decide_reservation(&ReserveRequest {
-            request_id: "STALE-1".into(),
-            receipt: make_receipt("card-stale", epochs),
-            token_id: None,
-            limit_id: LimitId("LIM-1".into()),
-            requested_cents: 10,
-            now: t,
-        })
+        .decide_reservation(
+            &ReserveRequest {
+                request_id: "STALE-1".into(),
+                receipt: make_receipt("card-stale", 10, epochs),
+                limits: [LimitId("LIM-1".into())].into(),
+            },
+            t,
+        )
         .unwrap_err();
     let payload_304 = build_epoch_stale_payload(&err_304.primary, "card-stale").unwrap();
     payload_304.check_registered(cat).unwrap();
@@ -805,16 +767,16 @@ fn subcase_payload_goldens_validate_against_catalogue_with_exact_exit_6() {
         "refusals.toml#304/epoch_stale"
     );
 
-    // 3. 303 human_token_invalid golden -> exit 7.
+    // 3. 303 human_token_invalid golden -> exit 7: the token of WIN-1 a second time.
     let r_dup = ledger
-        .decide_reservation(&ReserveRequest {
-            request_id: "BAD-TOK".into(),
-            receipt: make_receipt("card-badtok", ledger.epochs),
-            token_id: Some("".into()),
-            limit_id: LimitId("LIM-1".into()),
-            requested_cents: 10,
-            now: t,
-        })
+        .decide_reservation(
+            &ReserveRequest {
+                request_id: "BAD-TOK".into(),
+                receipt: make_receipt("card-w1", 10, ledger.epochs),
+                limits: [LimitId("LIM-1".into())].into(),
+            },
+            t,
+        )
         .unwrap_err();
     let payload_303 = build_303_payload(&r_dup.primary, "OpsManager").unwrap();
     payload_303.check_registered(cat).unwrap();
@@ -835,30 +797,37 @@ fn property_10k_single_use_tokens_and_cumulative_reservations() {
     let cap: i128 = 1_000;
     let mut ledger = ReservationLedger::new(base_epochs());
     ledger.insert_quota(LimitQuota::new("LIM-PROP", cap));
-    let base_receipt = make_receipt("card-prop", base_epochs());
+    let pool: Vec<WarrantCheckReceipt> = (0..200)
+        .map(|i| {
+            let cents = i128::from((next_u64() % 250) + 1);
+            make_receipt(&format!("pool-{i}"), cents, base_epochs())
+        })
+        .collect();
     let mut token_accept_counts: BTreeMap<String, usize> = BTreeMap::new();
+    let mut spent_twice = 0;
     let mut pending_ids: Vec<String> = Vec::new();
     let t0 = now();
 
     for step in 0..10_000u64 {
         let roll = next_u64() % 10;
         if roll < 7 {
-            let tok_idx = next_u64() % 200;
-            let tok_id = format!("tok-pool-{tok_idx}");
-            let amt = i128::from((next_u64() % 250) + 1);
+            let receipt = &pool[(next_u64() % 200) as usize];
             let req = ReserveRequest {
                 request_id: format!("req-{step}"),
-                receipt: base_receipt.clone(),
-                token_id: Some(tok_id.clone()),
-                limit_id: limit.clone(),
-                requested_cents: amt,
-                now: UtcInstant(t0.0 + (step as i64) * 1_000),
+                receipt: receipt.clone(),
+                limits: [limit.clone()].into(),
             };
-            if ledger.authorize_and_reserve(&req).is_ok() {
-                let c = token_accept_counts.entry(tok_id).or_insert(0);
-                *c += 1;
-                assert_eq!(*c, 1, "each token may be accepted at most once");
-                pending_ids.push(req.request_id);
+            match ledger.authorize_and_reserve(&req, UtcInstant(t0.0 + (step as i64) * 1_000)) {
+                Ok(plan) => {
+                    assert_eq!(plan.reservation.amount_cents, receipt.loss_cents());
+                    let c = token_accept_counts
+                        .entry(plan.spent_token.expect("an A2 effect spends its token"))
+                        .or_insert(0);
+                    *c += 1;
+                    assert_eq!(*c, 1, "each token may be accepted at most once");
+                    pending_ids.push(req.request_id);
+                }
+                Err(refusal) => spent_twice += usize::from(refusal.code() == 303),
             }
         } else if !pending_ids.is_empty() {
             let idx = (next_u64() as usize) % pending_ids.len();
@@ -880,4 +849,348 @@ fn property_10k_single_use_tokens_and_cumulative_reservations() {
             q.consumed_cents
         );
     }
+    assert!(token_accept_counts.len() > 4 && spent_twice > 0);
+}
+
+/// Whoever asks for a reservation chooses neither the amount nor the token: both stand in the receipt.
+#[test]
+fn a_reservation_spends_exactly_what_was_checked() {
+    let limit = LimitId("LIM-1".into());
+    let t = now();
+    let mut ledger = ReservationLedger::new(base_epochs());
+    ledger.insert_quota(LimitQuota::new("LIM-1", 1_000));
+    let receipt = make_receipt("card-once", 70, base_epochs());
+    assert_ne!(
+        receipt.digest(),
+        make_receipt("card-once", 71, base_epochs()).digest()
+    );
+    let ask = |id: &str, receipt: &WarrantCheckReceipt| ReserveRequest {
+        request_id: id.into(),
+        receipt: receipt.clone(),
+        limits: [limit.clone()].into(),
+    };
+
+    // The token lives for 300 seconds after `t`. Checked in time and reserved too late is too late.
+    for secs in [300, 86_400] {
+        let late = UtcInstant(t.0 + secs * 1_000_000_000);
+        let refusal = ledger
+            .authorize_and_reserve(&ask("LATE", &receipt), late)
+            .unwrap_err();
+        assert_eq!(refusal.code(), 303, "{secs} s later");
+    }
+
+    let plan = ledger
+        .authorize_and_reserve(&ask("FIRST", &receipt), t)
+        .unwrap();
+    assert_eq!(plan.spent_token.as_deref(), Some("tok-card-once"));
+    assert_eq!(plan.reservation.amount_cents, 70);
+    assert_eq!(plan.outbox.not_before, t);
+
+    // The same receipt under another name, before and after the other side has refused the first.
+    let refusal = ledger
+        .authorize_and_reserve(&ask("SECOND", &receipt), t)
+        .unwrap_err();
+    assert_eq!(refusal.code(), 303);
+    ledger
+        .release_reservation("FIRST", ReleaseBasis::DefinitiveNack)
+        .unwrap();
+    let refusal = ledger
+        .authorize_and_reserve(&ask("THIRD", &receipt), t)
+        .unwrap_err();
+    assert_eq!(refusal.code(), 303);
+    assert_eq!(ledger.quota(&limit).unwrap().held_cents, 0);
+}
+
+/// §44.4: a person performs what a draft prepares. Neither an A1 draft nor one with a token reserves anything.
+#[test]
+fn a_draft_reserves_nothing() {
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let v = DevMacVerifier {
+        root_pub: d("z-signer-dev-root"),
+    };
+    let t = now();
+    let payload = d("journal");
+    let (cert, mut tok, cum) = fixture_chain(&v, "tok-journal", payload, t);
+    tok.class = "DC-FIN-CLOSE".into();
+    tok.sig = v.expected_tok_sig(&cert, &tok);
+    let (mut intent, mut effect) = ops_intent_effect(payload);
+    intent.class = "DC-FIN-CLOSE".into();
+    intent.verb = "journal_draft".into();
+    effect.dry_run_digest = Some(d("dry-run"));
+    let mut ledger = ReservationLedger::new(base_epochs());
+    ledger.insert_quota(LimitQuota::new("LIM-1", 1_000));
+    for (level, root) in [
+        (AutonomyLevel::A1, AuthorityRoot::None),
+        (AutonomyLevel::A2, AuthorityRoot::HumanToken(&tok)),
+    ] {
+        intent.requested_level = level;
+        let receipt = forl_warrant::check(
+            &intent,
+            &effect,
+            root,
+            &cum,
+            t,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+            &v,
+        )
+        .expect("a draft with its dry run passes");
+        assert_eq!(receipt.released_by(), &ReleasedBy::Draft);
+        let request = ReserveRequest {
+            request_id: "DRAFT".into(),
+            receipt,
+            limits: [LimitId("LIM-1".into())].into(),
+        };
+        let refusal = ledger.authorize_and_reserve(&request, t).unwrap_err();
+        assert_eq!(refusal.code(), 303, "{level:?}");
+    }
+}
+
+/// §44.11: an effect stays within each of its limits, or reserves nothing at all.
+#[test]
+fn a_reservation_counts_against_every_limit_or_none() {
+    let t = now();
+    let wide = LimitId("LIM-DAY".into());
+    let narrow = LimitId("LIM-HOUR".into());
+    let mut ledger = ReservationLedger::new(base_epochs());
+    ledger.insert_quota(LimitQuota::new("LIM-DAY", 1_000));
+    ledger.insert_quota(LimitQuota::new("LIM-HOUR", 100));
+    let request = |card: &str, limits: &[&LimitId]| ReserveRequest {
+        request_id: card.into(),
+        receipt: make_receipt(card, 70, base_epochs()),
+        limits: limits.iter().map(|&l| l.clone()).collect(),
+    };
+    let amounts = |ledger: &ReservationLedger| {
+        [&wide, &narrow].map(|l| {
+            let quota = ledger.quota(l).unwrap();
+            (quota.held_cents, quota.consumed_cents)
+        })
+    };
+
+    ledger
+        .authorize_and_reserve(&request("card-1", &[&wide, &narrow]), t)
+        .unwrap();
+    assert_eq!(amounts(&ledger), [(70, 0), (70, 0)]);
+
+    let unknown = LimitId("LIM-YEAR".into());
+    for limits in [&[&wide, &narrow][..], &[&wide, &unknown], &[]] {
+        let refusal = ledger
+            .authorize_and_reserve(&request("card-2", limits), t)
+            .unwrap_err();
+        assert_eq!(refusal.code(), 306, "{limits:?}");
+        assert_eq!(amounts(&ledger), [(70, 0), (70, 0)], "{limits:?}");
+    }
+
+    // The answer comes after all: the money is spent, not free again.
+    assert!(ledger.mark_indeterminate("card-1"));
+    assert!(ledger.settle_committed("card-1"));
+    assert_eq!(amounts(&ledger), [(0, 70), (0, 70)]);
+}
+
+/// A key that its owner made cannot stand in for the root: the token is in order, the certificate is not.
+#[test]
+fn a_certificate_needs_the_signature_of_the_root() {
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let v = DevMacVerifier {
+        root_pub: d("z-signer-dev-root"),
+    };
+    let t = now();
+    let payload = d("own-key");
+    let (mut cert, mut tok, mut cum) = fixture_chain(&v, "tok-own-key", payload, t);
+    let (intent, effect) = ops_intent_effect(payload);
+    cert.device_key = d("own-key");
+    tok.key = cert.device_key;
+    tok.sig = v.expected_tok_sig(&cert, &tok);
+    let mut decide = |cert: &ApproverSessionCert| {
+        cum.session_certs.insert(cert.id.clone(), cert.clone());
+        forl_warrant::check(
+            &intent,
+            &effect,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            t,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+            &v,
+        )
+    };
+    assert_eq!(decide(&cert).unwrap_err().code(), 303);
+    cert.root_sig = v.expected_cert_sig(&cert);
+    decide(&cert).expect("with the root's signature the same token passes");
+}
+
+/// §44.3 and §44.11 at A3: only a grant with its signer's signature releases, its own limit holds over several effects, and one
+/// effect is reserved once.
+#[test]
+fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
+    type Change = (&'static str, fn(&mut DelegationGrant));
+    type Ending = (&'static str, fn(&mut ReservationLedger), bool);
+    const HOUR_NS: i64 = 3_600_000_000_000;
+    let reg = shipped(DeploymentOption::C, Milestone::M5);
+    let v = DevMacVerifier {
+        root_pub: d("z-signer-dev-root"),
+    };
+    let t = now();
+    let mut grant = DelegationGrant {
+        id: "grant-sched".into(),
+        class: "DC-SCHED".into(),
+        level: AutonomyLevel::A3,
+        principal: principal(),
+        envelope: Envelope {
+            per_action_cents: 500_000,
+            cumulative_cents: 1_000_000,
+            window_secs: 3_600,
+            detection_secs: 3_600,
+            counterparties: BTreeSet::new(),
+            regime_ok: true,
+            walls: BTreeSet::new(),
+            post_detection_obligation_cents: 0,
+            reversal_cost_cents: 0,
+            margin_call_cents: 0,
+            correlation_bps: 10_000,
+        },
+        doa_ref: "DOA-2026-01".into(),
+        veto_window_secs: Some(3_600),
+        expires: UtcInstant(t.0 + 24 * HOUR_NS),
+        signer: "vp.ops".into(),
+        sod_witness: "risk.officer".into(),
+        key: d("vp-device"),
+        sig: Vec::new(),
+    };
+    grant.sig = v.expected_grant_sig(&grant);
+    let cumulative = CumulativeState {
+        epochs: base_epochs(),
+        ..CumulativeState::default()
+    };
+    let decide = |card: &str, grant: &DelegationGrant| {
+        let (mut intent, mut effect) = ops_intent_effect(d(card));
+        intent.card = card.into();
+        intent.class = "DC-SCHED".into();
+        intent.verb = "schedule_release".into();
+        intent.requested_level = AutonomyLevel::A3;
+        intent.witness_ref = Some(d("witness"));
+        effect.kind = EffectKind::ScheduleRelease;
+        effect.has_verified_witness = true;
+        effect.per_action_loss_cents = 400_000;
+        forl_warrant::check(
+            &intent,
+            &effect,
+            AuthorityRoot::Grant(grant),
+            &cumulative,
+            t,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+            &v,
+        )
+    };
+    let receipt = decide("card-1", &grant).expect("a signed grant releases a schedule");
+
+    let refused = |what: &str, forged: &DelegationGrant| {
+        let refusal = decide("card-1", forged).expect_err(what);
+        assert_eq!(refusal.code(), 304, "{what}");
+        assert!(refusal.primary.what().contains("signature"), "{what}");
+    };
+    let changes: [Change; 5] = [
+        ("any bytes for a signature", |g| g.sig = vec![9, 8, 7]),
+        ("more money for one action", |g| {
+            g.envelope.per_action_cents += 1;
+        }),
+        ("a later end", |g| g.expires.0 += 1),
+        ("a shorter veto window", |g| g.veto_window_secs = Some(1)),
+        ("another signer", |g| g.signer = "vp.sales".into()),
+    ];
+    for (what, change) in changes {
+        let mut forged = grant.clone();
+        change(&mut forged);
+        refused(what, &forged);
+    }
+    let mut stranger = grant.clone();
+    stranger.key = d("a key of my own");
+    stranger.sig = v.expected_grant_sig(&stranger);
+    refused("signed with a key that nobody knows", &stranger);
+
+    let mut ledger = ReservationLedger::new(base_epochs());
+    ledger.insert_quota(LimitQuota::new("LIM-SCHED", 10_000_000));
+    let ask = |id: &str, receipt: &WarrantCheckReceipt| ReserveRequest {
+        request_id: id.into(),
+        receipt: receipt.clone(),
+        limits: [LimitId("LIM-SCHED".into())].into(),
+    };
+    // Half an hour before the grant ends there is no time left for a veto of one hour.
+    let too_late = UtcInstant(t.0 + 24 * HOUR_NS - HOUR_NS / 2);
+    let refusal = ledger
+        .decide_reservation(&ask("LATE", &receipt), too_late)
+        .unwrap_err();
+    assert_eq!((refusal.code(), refusal.subcase()), (304, None));
+
+    let plan = ledger
+        .authorize_and_reserve(&ask("FIRST", &receipt), t)
+        .unwrap();
+    assert_eq!(plan.spent_token, None);
+    assert_eq!(plan.outbox.not_before, UtcInstant(t.0 + HOUR_NS));
+
+    // The same receipt again, after each end that the first reservation can have.
+    let endings: [Ending; 6] = [
+        ("on its way", |_| (), false),
+        (
+            "nobody knows",
+            |l| assert!(l.mark_indeterminate("FIRST")),
+            false,
+        ),
+        ("done", |l| assert!(l.settle_committed("FIRST")), false),
+        (
+            "stopped before it was sent",
+            |l| {
+                l.release_reservation("FIRST", ReleaseBasis::CancelledBeforeSend)
+                    .unwrap();
+            },
+            false,
+        ),
+        (
+            "a person has settled it",
+            |l| {
+                let actor = "ops.director".into();
+                l.release_reservation("FIRST", ReleaseBasis::HumanReconciliation { actor })
+                    .unwrap();
+            },
+            false,
+        ),
+        (
+            "the other side has refused it",
+            |l| {
+                l.release_reservation("FIRST", ReleaseBasis::DefinitiveNack)
+                    .unwrap();
+            },
+            true,
+        ),
+    ];
+    for (what, end, may_try_again) in endings {
+        let mut ledger = ledger.clone();
+        end(&mut ledger);
+        match ledger.decide_reservation(&ask("AGAIN", &receipt), t) {
+            Ok(_) => assert!(may_try_again, "{what}"),
+            Err(refusal) => {
+                assert!(!may_try_again, "{what}");
+                assert_eq!(refusal.code(), 306, "{what}");
+                assert!(refusal.primary.what().contains("`FIRST`"), "{what}");
+            }
+        }
+    }
+
+    // All three were checked against the same state, and together they are more than the grant allows in an hour.
+    let [second, third] = ["card-2", "card-3"].map(|card| decide(card, &grant).unwrap());
+    ledger
+        .authorize_and_reserve(&ask("SECOND", &second), t)
+        .unwrap();
+    let refusal = ledger
+        .decide_reservation(&ask("THIRD", &third), t)
+        .unwrap_err();
+    assert_eq!(refusal.code(), 306);
+    assert!(refusal.primary.what().contains("`grant-sched`"));
+    ledger
+        .decide_reservation(&ask("THIRD", &third), UtcInstant(t.0 + HOUR_NS))
+        .expect("an hour later the window is free again");
 }

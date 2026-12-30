@@ -252,12 +252,19 @@ pub struct ApproverSessionCert {
 }
 
 /// Public-key-only verification hook (`INV-WAR-7`: no mint/sign/ratify/approve APIs exist in `forl-warrant`).
+/// Every method answers for all fields of what it is given: a field that the signature does not cover has to make it say no.
 pub trait PublicKeyVerifier {
+    /// `root_sig` is the signature of Z-SIGNER's root key.
     fn verify_session_cert(&self, cert: &ApproverSessionCert) -> bool;
+    /// `sig` is the signature of the certificate's `device_key`.
     fn verify_token(&self, cert: &ApproverSessionCert, token: &HumanAuthorityToken) -> bool;
+    /// `sig` is the signature of `key`, **and** Z-SIGNER knows `key` as a device of the named `signer`. Whoever makes a key can sign
+    /// a grant with it, so the signature alone says nothing.
+    fn verify_grant(&self, grant: &DelegationGrant) -> bool;
 }
 
-/// §44.3 single-use A2 human release token bound to one frozen `EffectIntent` digest (`INV-WAR-14`).
+/// §44.3 single-use A2 human release token (`INV-WAR-14`). `effect` is the digest of the payload; the plan wants the whole frozen
+/// intent there, with its card, verb and target.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HumanAuthorityToken {
     pub id: String,
@@ -534,7 +541,6 @@ pub type EpochSet = EpochBindings;
 pub struct CumulativeState {
     pub used_cents: i128,
     pub spent_tokens: BTreeSet<String>,
-    pub valid_session_certs: BTreeSet<String>,
     /// Full session certificates keyed by `cert.id` for chain verification (`BD-081`).
     pub session_certs: BTreeMap<String, ApproverSessionCert>,
     pub epochs: EpochBindings,
@@ -584,18 +590,49 @@ pub struct StepFailure {
     pub detail: String,
 }
 
+/// What released the effect that a receipt names. A reservation spends exactly this.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ReleasedBy {
+    /// Nothing: a draft at any level. A person performs the act, and FORL dispatches nothing (§44.4).
+    Draft,
+    Token {
+        id: String,
+        expires: UtcInstant,
+    },
+    /// `veto_window_secs` is 0 where nobody has to be given the time for a veto.
+    Grant {
+        id: String,
+        expires: UtcInstant,
+        veto_window_secs: u64,
+        cumulative_cents: i128,
+        window_secs: u64,
+    },
+}
+
+/// `now` plus a span; a moment that no clock can reach never comes.
+pub(crate) fn after(now: UtcInstant, secs: u64) -> UtcInstant {
+    let nanos = i64::try_from(secs)
+        .ok()
+        .and_then(|s| s.checked_mul(1_000_000_000));
+    UtcInstant(nanos.and_then(|n| now.0.checked_add(n)).unwrap_or(i64::MAX))
+}
+
 /// Output of a passing `check()` call. Always carries `NoAuthorityFlags` (five hard-false fields).
+///
+/// Only `check()` can make one, and nobody can change it: its fields are private to this crate. One that was stored or sent is a
+/// record and releases nothing.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WarrantCheckReceipt {
-    pub schema: &'static str,
-    pub card: String,
-    pub class: String,
-    pub effective_level: AutonomyLevel,
-    pub payload_digest: Digest32,
-    pub epochs: EpochBindings,
-    pub evaluated_steps: Vec<StepRecord>,
-    pub no_authority: NoAuthorityFlags,
-    pub receipt_digest: Digest32,
+    pub(crate) card: String,
+    pub(crate) class: String,
+    pub(crate) effective_level: AutonomyLevel,
+    pub(crate) payload_digest: Digest32,
+    pub(crate) released_by: ReleasedBy,
+    pub(crate) loss_cents: i128,
+    pub(crate) epochs: EpochBindings,
+    pub(crate) evaluated_steps: Vec<StepRecord>,
+    pub(crate) no_authority: NoAuthorityFlags,
+    pub(crate) digest: Digest32,
 }
 
 /// Output of a refusing `check()` or epoch/reservation guard. Always carries `NoAuthorityFlags`.
@@ -627,4 +664,46 @@ impl WarrantRefusal {
 
 impl WarrantCheckReceipt {
     pub const SCHEMA: &'static str = "forl.warrant.check_receipt.v1";
+
+    pub fn card(&self) -> &str {
+        &self.card
+    }
+
+    pub fn class(&self) -> &str {
+        &self.class
+    }
+
+    pub fn effective_level(&self) -> AutonomyLevel {
+        self.effective_level
+    }
+
+    pub fn payload_digest(&self) -> Digest32 {
+        self.payload_digest
+    }
+
+    pub fn released_by(&self) -> &ReleasedBy {
+        &self.released_by
+    }
+
+    /// The loss of this one action that the envelopes were checked with.
+    pub fn loss_cents(&self) -> i128 {
+        self.loss_cents
+    }
+
+    pub fn epochs(&self) -> &EpochBindings {
+        &self.epochs
+    }
+
+    pub fn evaluated_steps(&self) -> &[StepRecord] {
+        &self.evaluated_steps
+    }
+
+    pub fn no_authority(&self) -> &NoAuthorityFlags {
+        &self.no_authority
+    }
+
+    /// Names the decision in a log. It is no signature.
+    pub fn digest(&self) -> Digest32 {
+        self.digest
+    }
 }

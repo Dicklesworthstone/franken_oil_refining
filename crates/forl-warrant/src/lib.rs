@@ -65,11 +65,16 @@
 //! ```compile_fail,E0308
 //! use forl_types::{SimTimeNs, UtcInstant};
 //! use forl_warrant::{
-//!     AuthorityRoot, CumulativeState, EffectIntent, KillState, StopWorkState,
+//!     AuthorityRoot, CumulativeState, EffectIntent, KillState, PublicKeyVerifier, StopWorkState,
 //!     VerifiedEffect, WarrantRegistry, check,
 //! };
 //!
-//! fn mix(intent: &EffectIntent, effect: &VerifiedEffect<SimTimeNs>, reg: &WarrantRegistry) {
+//! fn mix(
+//!     intent: &EffectIntent,
+//!     effect: &VerifiedEffect<SimTimeNs>,
+//!     reg: &WarrantRegistry,
+//!     keys: &dyn PublicKeyVerifier,
+//! ) {
 //!     let _ = check(
 //!         intent,
 //!         effect,
@@ -79,7 +84,24 @@
 //!         reg,
 //!         &KillState::default(),
 //!         &StopWorkState::default(),
+//!         keys,
 //!     );
+//! }
+//! ```
+//!
+//! Nobody but `check()` can make a receipt, or change one:
+//!
+//! ```compile_fail,E0451
+//! use forl_warrant::{ReleasedBy, WarrantCheckReceipt};
+//!
+//! fn forge(honest: WarrantCheckReceipt) -> WarrantCheckReceipt {
+//!     WarrantCheckReceipt { released_by: ReleasedBy::Draft, loss_cents: 0, ..honest }
+//! }
+//! ```
+//!
+//! ```compile_fail,E0616
+//! fn forge(receipt: &mut forl_warrant::WarrantCheckReceipt) {
+//!     receipt.loss_cents = 0;
 //! }
 //! ```
 #![forbid(unsafe_code)]
@@ -98,8 +120,8 @@ pub use boundary::{
 };
 pub use check::{
     EpochCheckOutcome, MAX_A2_TOKEN_TTL_NS, MAX_GRANT_TTL_NS, MAX_SESSION_CERT_TTL_NS, check,
-    check_with_verifier, is_advisory_draft_verb, refuse_reservation_conflict,
-    reject_gym_approval_on_real_dispatcher, verify_commit_epochs,
+    is_advisory_draft_verb, refuse_reservation_conflict, reject_gym_approval_on_real_dispatcher,
+    verify_commit_epochs,
 };
 pub use classify::{ClassificationError, classify_effect};
 pub use envelope::Envelope;
@@ -117,7 +139,7 @@ pub use types::{
     AutonomyLevel, CoveredChangeKind, CumulativeState, DecisionClass, DecisiveClaimRef,
     DelegationGrant, DemotionAction, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
     EpochSet, GymApproval, HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, Lane,
-    LegalBand, MocApprovalRef, PublicKeyVerifier, Ratification, Rev, RevRange, ReviewCapacity,
-    SevLevel, SevRule, StepFailure, StepRecord, StopWorkState, TargetKind, VerifiedEffect,
-    WarrantCheckReceipt, WarrantRefusal, WitnessRule,
+    LegalBand, MocApprovalRef, PublicKeyVerifier, Ratification, ReleasedBy, Rev, RevRange,
+    ReviewCapacity, SevLevel, SevRule, StepFailure, StepRecord, StopWorkState, TargetKind,
+    VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
 };

@@ -6,7 +6,7 @@
 //! [`ReservationLedger::decide_reservation`] under one atomic CAS.
 
 use crate::check::{refuse_reservation_conflict, verify_commit_epochs};
-use crate::types::{EpochSet, StepFailure, WarrantCheckReceipt, WarrantRefusal};
+use crate::types::{EpochSet, ReleasedBy, StepFailure, WarrantCheckReceipt, WarrantRefusal, after};
 use forl_types::{
     ActionCall, Digest32, Fix, JsonValue, NoAuthorityFlags, PayloadError, Refusal, RefusalPayload,
     UtcInstant,
@@ -70,10 +70,35 @@ pub enum ReservationState {
 pub struct Reservation {
     pub id: String,
     pub card: String,
-    pub limit_id: LimitId,
+    pub payload_digest: Digest32,
+    /// The grant that released the effect; `None` for a token.
+    pub grant: Option<String>,
+    /// The whole amount counts against each of them.
+    pub limits: BTreeSet<LimitId>,
     pub amount_cents: i128,
     pub state: ReservationState,
     pub committed_at: UtcInstant,
+}
+
+impl Reservation {
+    /// The money is held or spent.
+    fn holds_money(&self) -> bool {
+        !matches!(
+            self.state,
+            ReservationState::Released(_) | ReservationState::CancelledBeforeSend
+        )
+    }
+
+    /// The same card with the same payload may not be reserved again. Only a definite no from the other side changes that. After a
+    /// kill, a veto or a person's reconciliation a new try needs a new card (our reading; §44.11 speaks only of the money).
+    fn blocks(&self) -> bool {
+        !matches!(
+            self.state,
+            ReservationState::Released(
+                ReleaseBasis::DefinitiveNack | ReleaseBasis::CounterpartyAckCancel
+            )
+        )
+    }
 }
 
 /// Durable outbox dispatch record planned atomically alongside token spend + reservation.
@@ -83,17 +108,18 @@ pub struct OutboxPlan {
     pub card: String,
     pub adapter: String,
     pub payload_digest: Digest32,
+    /// The end of the veto window. The dispatcher has to wait for it; nothing in this crate holds an effect back.
+    pub not_before: UtcInstant,
 }
 
-/// Input to pure K-side `decide_reservation` / `authorize_and_reserve`.
+/// Input to pure K-side `decide_reservation` / `authorize_and_reserve`. The amount, the token and the grant stand in the receipt, which
+/// only `check()` can make.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ReserveRequest {
     pub request_id: String,
     pub receipt: WarrantCheckReceipt,
-    pub token_id: Option<String>,
-    pub limit_id: LimitId,
-    pub requested_cents: i128,
-    pub now: UtcInstant,
+    /// Every limit that the effect counts against. The caller names them; which ones belong to an effect is not checked yet.
+    pub limits: BTreeSet<LimitId>,
 }
 
 /// Exact rows the S1 store transaction writes atomically on a passing `AuthorizeAndReserve`.
@@ -137,180 +163,185 @@ impl ReservationLedger {
         self.quotas.get(limit_id)
     }
 
+    fn refuse(&self, step: &'static str, code: u16, detail: String) -> Box<WarrantRefusal> {
+        let primary = Refusal::new(code, None, "forl-warrant", detail.clone())
+            .expect("303, 304 and 306 are registered for forl-warrant");
+        Box::new(WarrantRefusal {
+            schema: WarrantRefusal::SCHEMA,
+            primary,
+            all_failures: vec![StepFailure {
+                step,
+                code,
+                subcase: None,
+                detail,
+            }],
+            epochs: self.epochs,
+            no_authority: NoAuthorityFlags::new(),
+            alternatives: Vec::new(),
+        })
+    }
+
     /// Pure `AuthorizeAndReserve` decision (§44.11, FE-39, FX-EDR-08, P2R R3 T7_2-PE1):
     /// 1. Checks all seven bound epochs -> any mismatch refuses `304 epoch_stale` (exit 7, `Reanchor`).
     /// 2. If only `cumulative_rev` moved, NEVER refuses `epoch_stale` — re-evaluates against current
-    ///    `held + consumed + requested <= limit` and refuses `306 reservation_conflict` (exit 6) if over limit.
-    /// 3. Checks single-use A2 token -> second use refuses `303 human_token_invalid` (exit 7).
-    /// 4. Returns the exact atomic [`ReservationPlan`] with `NoAuthorityFlags` all false.
+    ///    `held + consumed + loss <= limit` and refuses `306 reservation_conflict` (exit 6) if over limit.
+    /// 3. Spends what the receipt says released the effect: a token once and before it ends (`303`), a grant as long as it
+    ///    outlives its veto window (`304`) and within its own cumulative limit (`306`), a draft never (`303`).
+    /// 4. Refuses an effect that has a reservation already (`306`), see `Reservation::blocks`.
+    /// 5. Returns the exact atomic [`ReservationPlan`] with `NoAuthorityFlags` all false.
+    ///
+    /// `now` is the store's clock, not the requester's.
     pub fn decide_reservation(
         &self,
         req: &ReserveRequest,
+        now: UtcInstant,
     ) -> Result<ReservationPlan, Box<WarrantRefusal>> {
+        let receipt = &req.receipt;
+        let loss_cents = receipt.loss_cents;
         // 1. Seven bound epochs (never cumulative_rev).
-        let epoch_outcome = verify_commit_epochs(&req.receipt, &self.epochs)?;
+        let epoch_outcome = verify_commit_epochs(receipt, &self.epochs)?;
         let cas_moved = matches!(
             epoch_outcome,
             crate::check::EpochCheckOutcome::ReevaluateCumulative
         );
+        let over = |detail: String| self.refuse("reserve_exposure", 306, detail);
 
         if req.request_id.trim().is_empty()
             || req.request_id != req.request_id.trim()
             || self.reservations.contains_key(&req.request_id)
         {
-            let detail = format!(
+            return Err(over(format!(
                 "reservation request_id `{}` is empty, whitespace-padded, or already exists",
                 req.request_id
-            );
-            let primary = Refusal::new(306, None, "forl-warrant", detail.clone())
-                .expect("306 cumulative_envelope is registered for forl-warrant");
-            return Err(Box::new(WarrantRefusal {
-                schema: WarrantRefusal::SCHEMA,
-                primary,
-                all_failures: vec![StepFailure {
-                    step: "reserve_exposure",
-                    code: 306,
-                    subcase: None,
-                    detail,
-                }],
-                epochs: self.epochs,
-                no_authority: NoAuthorityFlags::new(),
-                alternatives: Vec::new(),
-            }));
+            )));
         }
 
-        // 2. Single-use token check (INV-WAR-14).
-        if let Some(tid) = &req.token_id
-            && (tid.trim().is_empty() || tid != tid.trim() || self.spent_tokens.contains(tid))
-        {
-            let detail = format!(
-                "A2 token `{tid}` already spent, empty, or whitespace-padded at AuthorizeAndReserve (INV-WAR-14)"
-            );
-            let primary = Refusal::new(303, None, "forl-warrant", detail.clone())
-                .expect("303 human_token_invalid is registered for forl-warrant");
-            return Err(Box::new(WarrantRefusal {
-                schema: WarrantRefusal::SCHEMA,
-                primary,
-                all_failures: vec![StepFailure {
-                    step: "spend_token",
-                    code: 303,
-                    subcase: None,
-                    detail,
-                }],
-                epochs: self.epochs,
-                no_authority: NoAuthorityFlags::new(),
-                alternatives: Vec::new(),
-            }));
-        }
-
-        // 3. Cumulative exposure check (exact integer cents; negative requested refused).
-        let Some(quota) = self.quotas.get(&req.limit_id) else {
-            let detail = format!(
-                "unknown cumulative limit `{}` at AuthorizeAndReserve",
-                req.limit_id.0
-            );
-            let primary = Refusal::new(306, None, "forl-warrant", detail.clone())
-                .expect("306 cumulative_envelope is registered for forl-warrant");
-            return Err(Box::new(WarrantRefusal {
-                schema: WarrantRefusal::SCHEMA,
-                primary,
-                all_failures: vec![StepFailure {
-                    step: "reserve_exposure",
-                    code: 306,
-                    subcase: None,
-                    detail,
-                }],
-                epochs: self.epochs,
-                no_authority: NoAuthorityFlags::new(),
-                alternatives: Vec::new(),
-            }));
+        // 2. What released the effect (INV-WAR-14).
+        let (spent_token, grant, not_before) = match &receipt.released_by {
+            ReleasedBy::Draft => {
+                return Err(self.refuse(
+                    "spend_token",
+                    303,
+                    "the receipt is for a draft; nobody released an effect".into(),
+                ));
+            }
+            ReleasedBy::Token { id, expires } => {
+                if self.spent_tokens.contains(id) || *expires <= now {
+                    return Err(self.refuse(
+                        "spend_token",
+                        303,
+                        format!(
+                            "A2 token `{id}` already spent or expired at AuthorizeAndReserve (INV-WAR-14)"
+                        ),
+                    ));
+                }
+                (Some(id.clone()), None, now)
+            }
+            ReleasedBy::Grant {
+                id,
+                expires,
+                veto_window_secs,
+                cumulative_cents,
+                window_secs,
+            } => {
+                let not_before = after(now, *veto_window_secs);
+                if *expires <= not_before {
+                    return Err(self.refuse(
+                        "grant_alive",
+                        304,
+                        format!(
+                            "DelegationGrant `{id}` ends before the effect may go out ({veto_window_secs} s to veto)"
+                        ),
+                    ));
+                }
+                let under_grant = self
+                    .reservations
+                    .values()
+                    .filter(|r| {
+                        r.grant.as_ref() == Some(id)
+                            && r.holds_money()
+                            && after(r.committed_at, *window_secs) > now
+                    })
+                    .map(|r| r.amount_cents)
+                    .try_fold(loss_cents, i128::checked_add);
+                if under_grant.is_none_or(|cents| cents > *cumulative_cents) {
+                    return Err(over(format!(
+                        "with this effect the reservations under DelegationGrant `{id}` exceed its own {cumulative_cents}c in {window_secs} s"
+                    )));
+                }
+                (None, Some(id.clone()), not_before)
+            }
         };
-
-        if req.requested_cents < 0 || quota.held_cents < 0 || quota.consumed_cents < 0 {
-            let detail = format!(
-                "negative reservation exposure requested ({}c) or negative ledger state",
-                req.requested_cents
-            );
-            let primary = Refusal::new(306, None, "forl-warrant", detail.clone())
-                .expect("306 cumulative_envelope is registered for forl-warrant");
-            return Err(Box::new(WarrantRefusal {
-                schema: WarrantRefusal::SCHEMA,
-                primary,
-                all_failures: vec![StepFailure {
-                    step: "reserve_exposure",
-                    code: 306,
-                    subcase: None,
-                    detail,
-                }],
-                epochs: self.epochs,
-                no_authority: NoAuthorityFlags::new(),
-                alternatives: Vec::new(),
-            }));
+        if let Some(held) = self.reservations.values().find(|r| {
+            r.card == receipt.card && r.payload_digest == receipt.payload_digest && r.blocks()
+        }) {
+            return Err(over(format!(
+                "this effect of card `{}` already has the reservation `{}`",
+                held.card, held.id
+            )));
         }
 
-        let projected = quota
-            .held_cents
-            .checked_add(quota.consumed_cents)
-            .and_then(|s| s.checked_add(req.requested_cents));
-        let over_limit = projected.is_none_or(|p| p > quota.limit_cents);
-        if over_limit {
+        // 3. Cumulative exposure within each limit (exact integer cents; a negative loss is refused).
+        if req.limits.is_empty() {
+            return Err(over("the request names no cumulative limit".into()));
+        }
+        for limit_id in &req.limits {
+            let Some(quota) = self.quotas.get(limit_id) else {
+                return Err(over(format!(
+                    "unknown cumulative limit `{}` at AuthorizeAndReserve",
+                    limit_id.0
+                )));
+            };
+            if loss_cents < 0 || quota.held_cents < 0 || quota.consumed_cents < 0 {
+                return Err(over(format!(
+                    "negative reservation exposure ({loss_cents}c) or negative ledger state"
+                )));
+            }
+            let projected = quota
+                .held_cents
+                .checked_add(quota.consumed_cents)
+                .and_then(|s| s.checked_add(loss_cents));
+            if projected.is_some_and(|p| p <= quota.limit_cents) {
+                continue;
+            }
             if cas_moved {
                 let (winner, at) = self
                     .last_winner
-                    .get(&req.limit_id)
+                    .get(limit_id)
                     .cloned()
-                    .unwrap_or_else(|| ("unknown-winner".into(), req.now));
+                    .unwrap_or_else(|| ("unknown-winner".into(), now));
                 return Err(Box::new(refuse_reservation_conflict(
                     &winner,
                     at,
                     self.epochs,
                 )));
             }
-            let detail = match projected {
-                Some(p) => format!(
-                    "cumulative exposure {p}c (held={}c + consumed={}c + requested={}c) exceeds limit {}c",
-                    quota.held_cents, quota.consumed_cents, req.requested_cents, quota.limit_cents
-                ),
-                None => format!(
-                    "cumulative exposure arithmetic overflow (held={}c + consumed={}c + requested={}c)",
-                    quota.held_cents, quota.consumed_cents, req.requested_cents
-                ),
-            };
-            let primary = Refusal::new(306, None, "forl-warrant", detail.clone())
-                .expect("306 cumulative_envelope is registered for forl-warrant");
-            return Err(Box::new(WarrantRefusal {
-                schema: WarrantRefusal::SCHEMA,
-                primary,
-                all_failures: vec![StepFailure {
-                    step: "reserve_exposure",
-                    code: 306,
-                    subcase: None,
-                    detail,
-                }],
-                epochs: self.epochs,
-                no_authority: NoAuthorityFlags::new(),
-                alternatives: Vec::new(),
-            }));
+            let sum = projected.map_or("arithmetic overflow".into(), |p| format!("{p}c"));
+            return Err(over(format!(
+                "cumulative exposure {sum} (held={}c + consumed={}c + loss={loss_cents}c) exceeds the {}c of `{}`",
+                quota.held_cents, quota.consumed_cents, quota.limit_cents, limit_id.0
+            )));
         }
 
-        let reservation = Reservation {
-            id: req.request_id.clone(),
-            card: req.receipt.card.clone(),
-            limit_id: req.limit_id.clone(),
-            amount_cents: req.requested_cents,
-            state: ReservationState::Pending,
-            committed_at: req.now,
-        };
-        let outbox = OutboxPlan {
-            dispatch_id: format!("disp-{}", req.request_id),
-            card: req.receipt.card.clone(),
-            adapter: "null".into(),
-            payload_digest: req.receipt.payload_digest,
-        };
         Ok(ReservationPlan {
-            spent_token: req.token_id.clone(),
-            reservation,
-            outbox,
+            spent_token,
+            reservation: Reservation {
+                id: req.request_id.clone(),
+                card: receipt.card.clone(),
+                payload_digest: receipt.payload_digest,
+                grant,
+                limits: req.limits.clone(),
+                amount_cents: loss_cents,
+                state: ReservationState::Pending,
+                committed_at: now,
+            },
+            outbox: OutboxPlan {
+                dispatch_id: format!("disp-{}", req.request_id),
+                card: receipt.card.clone(),
+                adapter: "null".into(),
+                payload_digest: receipt.payload_digest,
+                not_before,
+            },
             next_cumulative_rev: self.epochs.cumulative_rev.saturating_add(1),
             no_authority: NoAuthorityFlags::new(),
         })
@@ -320,21 +351,23 @@ impl ReservationLedger {
     pub fn authorize_and_reserve(
         &mut self,
         req: &ReserveRequest,
+        now: UtcInstant,
     ) -> Result<ReservationPlan, Box<WarrantRefusal>> {
-        let plan = self.decide_reservation(req)?;
-        if let Some(tid) = &plan.spent_token {
-            self.spent_tokens.insert(tid.clone());
-        }
-        if let Some(q) = self.quotas.get_mut(&plan.reservation.limit_id) {
-            q.held_cents = q.held_cents.saturating_add(plan.reservation.amount_cents);
+        let plan = self.decide_reservation(req, now)?;
+        let reservation = &plan.reservation;
+        self.spent_tokens.extend(plan.spent_token.clone());
+        for limit_id in &reservation.limits {
+            if let Some(q) = self.quotas.get_mut(limit_id) {
+                q.held_cents = q.held_cents.saturating_add(reservation.amount_cents);
+            }
+            self.last_winner.insert(
+                limit_id.clone(),
+                (reservation.id.clone(), reservation.committed_at),
+            );
         }
         self.epochs.cumulative_rev = plan.next_cumulative_rev;
-        self.last_winner.insert(
-            plan.reservation.limit_id.clone(),
-            (plan.reservation.id.clone(), plan.reservation.committed_at),
-        );
         self.reservations
-            .insert(plan.reservation.id.clone(), plan.reservation.clone());
+            .insert(reservation.id.clone(), reservation.clone());
         Ok(plan)
     }
 
@@ -350,20 +383,23 @@ impl ReservationLedger {
         false
     }
 
-    /// Settle a `Pending` reservation as `Committed` (moves exposure from `held` to `consumed`).
+    /// Settle a reservation as `Committed` once the other side has confirmed the effect, late or not (`held` becomes `consumed`).
     pub fn settle_committed(&mut self, reservation_id: &str) -> bool {
         let Some(res) = self.reservations.get_mut(reservation_id) else {
             return false;
         };
-        if res.state != ReservationState::Pending {
+        if !matches!(
+            res.state,
+            ReservationState::Pending | ReservationState::Indeterminate
+        ) {
             return false;
         }
         res.state = ReservationState::Committed;
-        let limit_id = res.limit_id.clone();
-        let amount = res.amount_cents;
-        if let Some(q) = self.quotas.get_mut(&limit_id) {
-            q.held_cents = q.held_cents.saturating_sub(amount);
-            q.consumed_cents = q.consumed_cents.saturating_add(amount);
+        for limit_id in &res.limits {
+            if let Some(q) = self.quotas.get_mut(limit_id) {
+                q.held_cents = q.held_cents.saturating_sub(res.amount_cents);
+                q.consumed_cents = q.consumed_cents.saturating_add(res.amount_cents);
+            }
         }
         self.epochs.cumulative_rev = self.epochs.cumulative_rev.saturating_add(1);
         true
@@ -398,14 +434,14 @@ impl ReservationLedger {
             }
             _ => return Err("reservation is not in a releasable held state"),
         }
-        let limit_id = res.limit_id.clone();
-        let amount = res.amount_cents;
         res.state = match &basis {
             ReleaseBasis::CancelledBeforeSend => ReservationState::CancelledBeforeSend,
             _ => ReservationState::Released(basis),
         };
-        if let Some(q) = self.quotas.get_mut(&limit_id) {
-            q.held_cents = q.held_cents.saturating_sub(amount);
+        for limit_id in &res.limits {
+            if let Some(q) = self.quotas.get_mut(limit_id) {
+                q.held_cents = q.held_cents.saturating_sub(res.amount_cents);
+            }
         }
         self.epochs.cumulative_rev = self.epochs.cumulative_rev.saturating_add(1);
         Ok(())
