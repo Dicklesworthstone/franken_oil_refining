@@ -115,9 +115,21 @@ impl SevLevel {
 pub enum SevRule {
     Fixed(SevLevel),
     WorstCase {
-        consequence_horizon_secs: u64,
+        /// The worst severity the row declares.
+        worst: SevLevel,
+        /// Which consequences count, in the registry's words.
+        consequence_horizon: String,
         reversal_model: String,
     },
+}
+
+impl SevRule {
+    /// The worst severity that the row declares for its class.
+    pub const fn worst(&self) -> SevLevel {
+        match self {
+            Self::Fixed(worst) | Self::WorstCase { worst, .. } => *worst,
+        }
+    }
 }
 
 /// §44.4 / §44.6 witness requirement governing `A3`/`A4` admissibility under `INV-WAR-12`.
@@ -189,6 +201,8 @@ pub struct DecisionClass {
     pub rev: RevRange,
     pub sev: SevRule,
     pub ceiling: AutonomyLevel,
+    /// The ceiling of a SEV2 instance, for a row that gives it one of its own (DC-SCHED: A3 for SEV1, A2 for SEV2).
+    pub ceiling_sev2: Option<AutonomyLevel>,
     pub allow_a2_draft: bool,
     pub real_lane_verbs: BTreeSet<String>,
     pub gym_lane_verbs: BTreeSet<String>,
@@ -197,6 +211,22 @@ pub struct DecisionClass {
     pub on_demotion: DemotionAction,
     pub witness: WitnessRule,
     pub refusals: Vec<u16>,
+}
+
+impl DecisionClass {
+    /// The ceiling of one instance whose worst case is `sev` (§44.5, §44.6). An instance worse than the row declares stays at A2.
+    /// For SEV3 the plan says so ("never promotable"). For a SEV2 instance of a SEV1 class it is our reading, the strict one.
+    pub fn ceiling_at(&self, sev: SevLevel) -> AutonomyLevel {
+        let ceiling = match self.ceiling_sev2 {
+            Some(level) if sev >= SevLevel::Sev2 => level,
+            _ => self.ceiling,
+        };
+        if sev > self.sev.worst() {
+            ceiling.min(AutonomyLevel::A2)
+        } else {
+            ceiling
+        }
+    }
 }
 
 /// §44.3 agent principal identity (`INV-WAR-8`: any digest change voids grants).
@@ -289,10 +319,14 @@ pub enum EffectKind {
     RoutineWorkOrder,
     MaintenanceDeferral,
     MocPackage,
-    RegulatedAttestation { human_act: String },
+    RegulatedAttestation {
+        human_act: String,
+    },
     CommercialOrder,
     LabRequest,
     ScheduleRelease,
+    /// A quarantine tag, a forecast or a Claim in FORL's own ledger.
+    LedgerEntry,
     OperatingChange,
     PolicyDraft,
 }
@@ -396,6 +430,18 @@ pub struct VerifiedEffect<T: AxisInstant> {
     pub has_unadjudicated_import: bool,
     pub decisive_claims: Vec<DecisiveClaimRef>,
     pub has_verified_witness: bool,
+}
+
+impl<T: AxisInstant> VerifiedEffect<T> {
+    /// True for an effect on safety equipment. §44.5 makes it SEV3 at any amount of money. No fact here tells of a regulatory
+    /// consequence; only an attestation is known, and step 5 refuses that.
+    pub fn is_safety_or_regulatory(&self) -> bool {
+        !self.sce_flags.flags().is_empty()
+            || self
+                .criticality
+                .is_some_and(|c| c != WoCriticality::Routine)
+            || matches!(self.kind, EffectKind::RegulatedAttestation { .. })
+    }
 }
 
 /// §44.3 agent-prepared effect intent submitted to `check()`.

@@ -83,6 +83,14 @@ pub fn classify_target_tag(target: &str) -> TargetKind {
         return TargetKind::IsaL2;
     }
 
+    // The plan's five adapters by their own names (§46.4).
+    match t {
+        "null" => return TargetKind::NullAdapter,
+        "etrm-file" | "nomination-file" => return TargetKind::FileExport,
+        "lims-req" | "cmms-req" => return TargetKind::ExternalAdapter,
+        _ => {}
+    }
+
     // Explicit non-OT / L3–L4 / ledger / null / CD5 human-carried file targets.
     if upper.starts_with("FORL-LEDGER:") || upper.starts_with("LEDGER/") {
         return TargetKind::ForlLedger;

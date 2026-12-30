@@ -97,16 +97,15 @@ pub use boundary::{
     is_valid_moc_approval,
 };
 pub use check::{
-    EpochCheckOutcome, MAX_A2_TOKEN_TTL_NS, MAX_SESSION_CERT_TTL_NS, check, check_with_verifier,
-    is_advisory_draft_verb, refuse_reservation_conflict, reject_gym_approval_on_real_dispatcher,
-    verify_commit_epochs,
+    EpochCheckOutcome, MAX_A2_TOKEN_TTL_NS, MAX_GRANT_TTL_NS, MAX_SESSION_CERT_TTL_NS, check,
+    check_with_verifier, is_advisory_draft_verb, refuse_reservation_conflict,
+    reject_gym_approval_on_real_dispatcher, verify_commit_epochs,
 };
 pub use classify::{ClassificationError, classify_effect};
 pub use envelope::Envelope;
 pub use invariants::{
     FlagLintPhase, FlagLiteralFinding, InvWar12Error, InvWar12Violation, WarrantRegistry,
-    b4_unamended_fixture_classes, check_flag_literal_source, check_sod_at_commit,
-    open_own_11_default_classes, validate_inv_war_12,
+    check_flag_literal_source, check_sod_at_commit, validate_inv_war_12,
 };
 pub use reserve::{
     LimitId, LimitQuota, OutboxPlan, ReleaseBasis, Reservation, ReservationLedger, ReservationPlan,

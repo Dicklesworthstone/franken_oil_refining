@@ -12,8 +12,9 @@ run_with_budget() {
     shift
     echo "[bd_082] $label"
     if command -v timeout >/dev/null 2>&1; then
-        if ! timeout "${TIMEOUT_SECS}s" "$@"; then
-            local rc=$?
+        local rc=0
+        timeout "${TIMEOUT_SECS}s" "$@" || rc=$?
+        if [ "$rc" -ne 0 ]; then
             if [ "$rc" -eq 124 ]; then
                 echo "FORL-REF-919 budget_exceeded: $label exceeded ${TIMEOUT_SECS}s" >&2
                 exit 4

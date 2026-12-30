@@ -14,15 +14,42 @@ use forl_types::{
 };
 use forl_warrant::{
     AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState,
-    DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind, Envelope,
-    EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
+    DecisionClass, DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
+    Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
     JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, Rev, RevRange, SevLevel, SevRule,
     StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
-    WarrantRegistry, WitnessRule, b4_unamended_fixture_classes, check, check_flag_literal_source,
-    check_sod_at_commit, open_own_11_default_classes, refuse_reservation_conflict,
-    validate_inv_war_12, verify_commit_epochs,
+    WarrantRegistry, WitnessRule, check, check_flag_literal_source, check_sod_at_commit,
+    refuse_reservation_conflict, validate_inv_war_12, verify_commit_epochs,
 };
 use std::collections::{BTreeMap, BTreeSet};
+
+mod common;
+use common::shipped;
+
+fn shipped_classes() -> Vec<DecisionClass> {
+    let registry = shipped(DeploymentOption::A, Milestone::M0);
+    registry.classes().values().cloned().collect()
+}
+
+/// B4's ceilings before DR-X5-2 and OPEN-OWN-11 lowered them (§44.6, FE-17).
+fn b4_unamended() -> Vec<DecisionClass> {
+    let mut rows = shipped_classes();
+    for (id, ceiling, witness) in [
+        ("DC-NOM", AutonomyLevel::A3, WitnessRule::FeasibilityWitness),
+        (
+            "DC-SPOT",
+            AutonomyLevel::A4,
+            WitnessRule::FeasibilityWitness,
+        ),
+        ("DC-HEDGE", AutonomyLevel::A3, WitnessRule::None),
+        ("DC-RIN-TRADE", AutonomyLevel::A3, WitnessRule::None),
+    ] {
+        let row = rows.iter_mut().find(|r| r.id == id).unwrap();
+        row.ceiling = ceiling;
+        row.witness = witness;
+    }
+    rows
+}
 
 fn assert_all_no_authority_false(flags: &NoAuthorityFlags) {
     assert!(!flags.execution_authorized());
@@ -103,6 +130,7 @@ fn base_envelope() -> Envelope {
         per_action_cents: 500_000,
         cumulative_cents: 1_000_000,
         window_secs: 3600,
+        detection_secs: 3600,
         counterparties,
         regime_ok: true,
         walls: BTreeSet::new(),
@@ -121,7 +149,7 @@ fn valid_grant(class: &str, level: AutonomyLevel, now: UtcInstant) -> Delegation
         principal: principal(),
         envelope: base_envelope(),
         doa_ref: "DOA-2026-01".into(),
-        veto_window_secs: None,
+        veto_window_secs: Some(3600),
         expires: UtcInstant(now.0 + 86_400_000_000_000),
         signer: "vp.ops".into(),
         sod_witness: "risk.officer".into(),
@@ -295,7 +323,7 @@ fn inv_war_1_flags_hard_false_schema_golden_and_phase_keyed_literal_lint() {
 #[test]
 fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     // Honest control: OPEN-OWN-11 default loads cleanly (all 27 classes) and includes DC-REG gym setpoint verbs.
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     assert_eq!(reg.len(), 27);
     assert!(reg.get("DC-CAT-TA-TIME").is_some());
     assert!(reg.get("DC-CAT-TA").is_some());
@@ -311,7 +339,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
 
     // Liveness: B4 unamended ceiling table fails INV-WAR-12 with 902 raised_by = forl-registry (exit 5).
     let b4_err = validate_inv_war_12(
-        &b4_unamended_fixture_classes(),
+        &b4_unamended(),
         "registries/decision_classes.toml",
         DeploymentOption::A,
         Milestone::M0,
@@ -338,7 +366,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     assert!(r902.what().contains("DC-RIN-TRADE"));
 
     // Three verb fixtures: DC-SIS gym verb, DC-SIS real verb, DC-REG real verb -> all 902 forl-registry.
-    let mut sis_gym = open_own_11_default_classes();
+    let mut sis_gym = shipped_classes();
     sis_gym
         .iter_mut()
         .find(|r| r.id == "DC-SIS")
@@ -359,7 +387,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     assert_eq!(r.raised_by(), "forl-registry");
     assert_eq!(err.violating_class_ids(), vec!["DC-SIS"]);
 
-    let mut sis_real = open_own_11_default_classes();
+    let mut sis_real = shipped_classes();
     sis_real
         .iter_mut()
         .find(|r| r.id == "DC-SIS")
@@ -377,7 +405,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     assert_eq!(err.refusal().unwrap().raised_by(), "forl-registry");
     assert_eq!(err.violating_class_ids(), vec!["DC-SIS"]);
 
-    let mut reg_real = open_own_11_default_classes();
+    let mut reg_real = shipped_classes();
     reg_real
         .iter_mut()
         .find(|r| r.id == "DC-REG")
@@ -396,7 +424,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     assert_eq!(err.violating_class_ids(), vec!["DC-REG"]);
 
     // DR-X5-2 repair (b): A3 on REV1 admissible ONLY with positive VetoBeforeBinding window.
-    let mut rev1_veto = open_own_11_default_classes();
+    let mut rev1_veto = shipped_classes();
     let spot = rev1_veto.iter_mut().find(|r| r.id == "DC-SPOT").unwrap();
     spot.ceiling = AutonomyLevel::A3;
     spot.witness = WitnessRule::VetoBeforeBinding {
@@ -431,9 +459,10 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     );
 
     // SevRule::WorstCase missing horizon or empty reversal_model fails 902.
-    let mut bad_sev = open_own_11_default_classes();
+    let mut bad_sev = shipped_classes();
     bad_sev.iter_mut().find(|r| r.id == "DC-NOM").unwrap().sev = SevRule::WorstCase {
-        consequence_horizon_secs: 0,
+        worst: SevLevel::Sev2,
+        consequence_horizon: " ".into(),
         reversal_model: "carrier-renom".into(),
     };
     assert!(
@@ -448,7 +477,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     );
 
     // Inverted RevRange (worst > best) must be rejected by INV-WAR-12 even if worst == Rev3.
-    let mut inv_rev = open_own_11_default_classes();
+    let mut inv_rev = shipped_classes();
     inv_rev.iter_mut().find(|r| r.id == "DC-SPOT").unwrap().rev = RevRange {
         worst: Rev::Rev3,
         best: Rev::Rev1,
@@ -465,7 +494,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     );
 
     // Canadian jurisdiction row > A2 refuses until OPEN-OWN-21 is ruled.
-    let mut ca_above_a2 = open_own_11_default_classes();
+    let mut ca_above_a2 = shipped_classes();
     ca_above_a2
         .iter_mut()
         .find(|r| r.id == "DC-SCHED")
@@ -498,7 +527,7 @@ fn inv_war_12_b4_unamended_fails_and_open_own_11_and_verb_rules_enforce() {
     );
 
     // Whitespace-padded verb entry must be rejected by INV-WAR-12.
-    let mut pad_verb = open_own_11_default_classes();
+    let mut pad_verb = shipped_classes();
     pad_verb
         .iter_mut()
         .find(|r| r.id == "DC-OPS")
@@ -785,15 +814,8 @@ fn inv_war_7_sod_commit_refuses_self_approval_and_overlap() {
 
 #[test]
 fn check_all_16_steps_fundamental_order_and_honest_receipts() {
-    let reg_a = WarrantRegistry::open_own_11_default();
-    let reg_c_m5 = validate_inv_war_12(
-        &open_own_11_default_classes(),
-        "registries/decision_classes.toml",
-        DeploymentOption::C,
-        Milestone::M5,
-        false,
-    )
-    .unwrap();
+    let reg_a = shipped(DeploymentOption::A, Milestone::M0);
+    let reg_c_m5 = shipped(DeploymentOption::C, Milestone::M5);
     let now = base_now();
     let cum = base_cumulative();
     let kill = KillState::default();
@@ -1339,7 +1361,8 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         None,
     );
 
-    // Step 11b: 306 cumulative arithmetic overflow (i128::MAX + 1) must refuse, never saturate and pass!
+    // Step 11b: 306 cumulative arithmetic overflow (i128::MAX + 1) must refuse, never saturate and pass. So large a
+    // grant already fails step 8 (SEV3), and step 11 has to fail beside it.
     let mut grant_max = grant.clone();
     grant_max.envelope.cumulative_cents = i128::MAX;
     grant_max.envelope.per_action_cents = i128::MAX;
@@ -1347,7 +1370,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     cum_max.used_cents = i128::MAX;
     let mut eff_one = effect_a3.clone();
     eff_one.per_action_loss_cents = 1;
-    assert_refusal(
+    let overflow = assert_refusal(
         check(
             &intent_a3,
             &eff_one,
@@ -1358,9 +1381,11 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
             &kill,
             &stop,
         ),
-        306,
+        312,
         None,
     );
+    let codes: Vec<u16> = overflow.all_failures.iter().map(|f| f.code).collect();
+    assert_eq!(codes, [312, 306]);
 
     // Step 12: 301 information walls.
     let wall = WallId::parse("WALL-CLEAN-TEAM").unwrap();
@@ -1543,12 +1568,248 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     assert_eq!(codes, vec![401, 304, 402]);
 }
 
+/// §44.5 and §44.6: a grant is as severe as the worst that its envelope admits, and a class's ceiling holds for the severity
+/// that its row declares.
+#[test]
+fn a_grant_is_sized_by_its_worst_case() {
+    use AutonomyLevel::{A1, A2, A3, A4};
+    let reg = shipped(DeploymentOption::C, Milestone::M5);
+    for (id, at_sev1, at_sev2, at_sev3) in [
+        ("DC-SCHED", A3, A2, A2),
+        ("DC-LAB", A4, A2, A2),
+        ("DC-WO", A4, A2, A2),
+        ("DC-SPOT", A2, A2, A2),
+        ("DC-APC", A1, A1, A1),
+    ] {
+        let row = reg.get(id).unwrap();
+        assert_eq!(
+            [SevLevel::Sev1, SevLevel::Sev2, SevLevel::Sev3].map(|sev| row.ceiling_at(sev)),
+            [at_sev1, at_sev2, at_sev3],
+            "{id}"
+        );
+    }
+
+    let now = base_now();
+    let payload = d("schedule-1");
+    let intent = base_intent("DC-SCHED", "schedule_release", A3, payload);
+    let mut effect = base_effect(payload);
+    effect.kind = EffectKind::ScheduleRelease;
+    type Change<'a> = &'a dyn Fn(&mut Envelope);
+    let decide = |change: Change| {
+        let mut grant = valid_grant("DC-SCHED", A3, now);
+        change(&mut grant.envelope);
+        check(
+            &intent,
+            &effect,
+            AuthorityRoot::Grant(&grant),
+            &base_cumulative(),
+            now,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+    };
+    // $10,000 before an error is noticed is still SEV1.
+    decide(&|_| {}).expect("a SEV1 schedule may go out at A3");
+    let too_large: [(&str, Change); 4] = [
+        ("one cent above $10,000", &|e| {
+            e.cumulative_cents = 1_000_001
+        }),
+        ("two windows before anybody notices", &|e| {
+            e.detection_secs = 7200
+        }),
+        ("a loss that binds after detection", &|e| {
+            e.post_detection_obligation_cents = 1
+        }),
+        ("no detection time stated", &|e| e.detection_secs = 0),
+    ];
+    for (what, change) in too_large {
+        let refusal = decide(change).expect_err(what);
+        assert_eq!(refusal.code(), 312, "{what}");
+        assert_eq!(
+            refusal.all_failures.len(),
+            1,
+            "{what}: {:?}",
+            refusal.all_failures
+        );
+    }
+}
+
+/// What the plan bars above A2 (§44.4 to §44.6, §45.2), one fault at a time, beside the honest request.
+#[test]
+fn what_the_plan_bars_above_a2_is_refused() {
+    type Fault<'a> = &'a dyn Fn(&mut DelegationGrant, &mut VerifiedEffect<UtcInstant>);
+    const DAY_NS: i64 = 86_400_000_000_000;
+    let reg = shipped(DeploymentOption::C, Milestone::M5);
+    let now = base_now();
+    let payload = d("above-a2");
+    let decide = |class: &str, verb: &str, level: AutonomyLevel, kind: EffectKind, fault: Fault| {
+        let mut grant = valid_grant(class, level, now);
+        let mut effect = base_effect(payload);
+        effect.kind = kind;
+        fault(&mut grant, &mut effect);
+        check(
+            &base_intent(class, verb, level, payload),
+            &effect,
+            AuthorityRoot::Grant(&grant),
+            &base_cumulative(),
+            now,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+    };
+    let retest = |fault: Fault| {
+        let kind = EffectKind::LabRequest;
+        decide("DC-LAB", "lab_retest", AutonomyLevel::A4, kind, fault)
+    };
+    let release = |fault: Fault| {
+        let kind = EffectKind::ScheduleRelease;
+        decide(
+            "DC-SCHED",
+            "schedule_release",
+            AutonomyLevel::A3,
+            kind,
+            fault,
+        )
+    };
+
+    retest(&|_, _| {}).expect("an honest retest may go out at A4");
+    let receipt = release(&|_, _| {}).expect("an honest schedule may go out at A3");
+    let sized = &receipt.evaluated_steps[7];
+    assert_eq!(sized.code, 312);
+    assert!(
+        sized
+            .detail
+            .contains("sized Sev1 (at most 1000000 cents until an error is noticed after 3600 s)"),
+        "{}",
+        sized.detail
+    );
+
+    let refused =
+        |what: &str, result: Result<WarrantCheckReceipt, Box<WarrantRefusal>>, code: u16| {
+            let refusal = result.expect_err(what);
+            assert_eq!(refusal.code(), code, "{what}: {:?}", refusal.all_failures);
+        };
+    refused(
+        "a negative cost",
+        retest(&|g, _| g.envelope.reversal_cost_cents = -1),
+        312,
+    );
+    refused(
+        "a retest on safety equipment",
+        retest(&|_, e| {
+            e.sce_flags = SceFlags::new([SceFlagId::parse("SCE-PSV-101").unwrap()].into());
+        }),
+        312,
+    );
+    refused(
+        "a purchase called a retest",
+        retest(&|_, e| e.kind = EffectKind::CommercialOrder),
+        302,
+    );
+    refused(
+        "a rate change called a retest",
+        retest(&|_, e| e.kind = EffectKind::OperatingChange),
+        302,
+    );
+    refused(
+        "a retest called a ledger entry",
+        decide(
+            "DC-LAB",
+            "lab_retest",
+            AutonomyLevel::A4,
+            EffectKind::LedgerEntry,
+            &|_, _| {},
+        ),
+        302,
+    );
+    for (class, verb) in [("DC-DQ", "quarantine_tag"), ("DC-FCST", "forecast_publish")] {
+        decide(
+            class,
+            verb,
+            AutonomyLevel::A4,
+            EffectKind::LedgerEntry,
+            &|_, _| {},
+        )
+        .expect("an entry in FORL's own ledger may go out at A4");
+    }
+    let reprioritize = |fault: Fault| {
+        let kind = EffectKind::RoutineWorkOrder;
+        decide("DC-WO", "wo_reprioritize", AutonomyLevel::A4, kind, fault)
+    };
+    // §21.9: past its due date only a safety item becomes a deferral.
+    reprioritize(&|_, e| {
+        e.criticality = Some(WoCriticality::Routine);
+        e.due = Some(now);
+        e.proposed_at = Some(UtcInstant(now.0 + DAY_NS));
+    })
+    .expect("a routine work order may move past its due date");
+    refused(
+        "nobody knows how critical it is",
+        reprioritize(&|_, _| {}),
+        302,
+    );
+    refused(
+        "a safety item",
+        reprioritize(&|_, e| e.criticality = Some(WoCriticality::PsmMi)),
+        302,
+    );
+
+    // Whoever signs or witnesses a grant is somebody else than who prepared the effect, and than each other.
+    let agent = principal().agent;
+    let operator = principal().operator;
+    for (signer, witness) in [
+        ("vp.ops", "vp.ops"),
+        (operator.as_str(), "risk.officer"),
+        (agent.as_str(), "risk.officer"),
+        ("vp.ops", operator.as_str()),
+        ("vp.ops", agent.as_str()),
+    ] {
+        let result = release(&|g, _| {
+            g.signer = signer.into();
+            g.sod_witness = witness.into();
+        });
+        refused(
+            &format!("signed by {signer}, witnessed by {witness}"),
+            result,
+            304,
+        );
+    }
+
+    // The receipt holds every step once, in the order of §44.3.
+    let codes: Vec<u16> = receipt.evaluated_steps.iter().map(|s| s.code).collect();
+    assert_eq!(
+        codes,
+        [
+            309, 307, 411, 401, 408, 310, 302, 312, 304, 305, 306, 301, 313, 402, 405, 406
+        ]
+    );
+    refused(
+        "91 days",
+        retest(&|g, _| g.expires = UtcInstant(now.0 + 91 * DAY_NS)),
+        304,
+    );
+    retest(&|g, _| g.expires = UtcInstant(now.0 + 90 * DAY_NS)).expect("90 days are allowed");
+    refused(
+        "no veto window",
+        release(&|g, _| g.veto_window_secs = None),
+        304,
+    );
+    refused(
+        "a veto window of nothing",
+        release(&|g, _| g.veto_window_secs = Some(0)),
+        304,
+    );
+}
+
 #[test]
 fn envelope_worst_case_bound_edr_ga_19_exact_cents() {
     let env = Envelope {
         per_action_cents: 40_000,
         cumulative_cents: 100_000,
         window_secs: 3600,
+        detection_secs: 3600,
         counterparties: BTreeSet::new(),
         regime_ok: true,
         walls: BTreeSet::new(),
@@ -1576,6 +1837,7 @@ fn envelope_worst_case_bound_edr_ga_19_exact_cents() {
         per_action_cents: 1,
         cumulative_cents: 1,
         window_secs: 60,
+        detection_secs: 60,
         counterparties: BTreeSet::new(),
         regime_ok: true,
         walls: BTreeSet::new(),
@@ -1589,7 +1851,7 @@ fn envelope_worst_case_bound_edr_ga_19_exact_cents() {
 
 #[test]
 fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     let now = base_now();
     let payload = d("payload-epoch-1");
     let intent = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);

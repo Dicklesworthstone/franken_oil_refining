@@ -13,6 +13,8 @@ pub struct Envelope {
     pub cumulative_cents: i128,
     /// Rolling cumulative window length in seconds.
     pub window_secs: u64,
+    /// How long an error can go on before somebody notices (§44.5's `T_detect`), stated and signed with the grant. 0 is "not stated".
+    pub detection_secs: u64,
     /// Counterparty allowlist; empty means no counterparty filter applied.
     pub counterparties: BTreeSet<String>,
     /// Observable-statistics regime gate (FE-15).
@@ -71,6 +73,23 @@ impl Envelope {
         SevLevel::from_worst_case_cents(
             self.worst_case_bound_cents(t_detect_secs, actions_per_window),
         )
+    }
+
+    /// The severity, in money, of everything this envelope admits until an error is noticed (§44.5). It assumes that every window is
+    /// used up. An envelope without a detection time, or with an amount below zero, counts as SEV3.
+    pub fn severity(&self) -> SevLevel {
+        let amounts = [
+            self.per_action_cents,
+            self.cumulative_cents,
+            self.post_detection_obligation_cents,
+            self.reversal_cost_cents,
+            self.margin_call_cents,
+        ];
+        if self.detection_secs == 0 || amounts.iter().any(|cents| *cents < 0) {
+            SevLevel::Sev3
+        } else {
+            self.severity_at(self.detection_secs, 0)
+        }
     }
 
     pub fn allows_counterparty(&self, counterparty: Option<&str>) -> bool {

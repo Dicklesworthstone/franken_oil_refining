@@ -25,13 +25,16 @@ use crate::classify::{ClassificationError, classify_effect};
 use crate::invariants::WarrantRegistry;
 use crate::types::{
     AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, EffectIntent, EffectKind,
-    EpochBindings, GymApproval, KillState, PublicKeyVerifier, Rev, StepFailure, StepRecord,
-    StopWorkState, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
+    EpochBindings, GymApproval, KillState, PublicKeyVerifier, Rev, SevLevel, StepFailure,
+    StepRecord, StopWorkState, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WitnessRule,
 };
 use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
 
 /// Maximum A2 human token lifetime (§44.3: <= 15 minutes = 900_000_000_000 ns).
 pub const MAX_A2_TOKEN_TTL_NS: i64 = 15 * 60 * 1_000_000_000;
+
+/// Maximum `DelegationGrant` lifetime left (§45.2: <= 90 days, TARGET).
+pub const MAX_GRANT_TTL_NS: i64 = 90 * 24 * 3600 * 1_000_000_000;
 
 /// Maximum `ApproverSessionCert` lifetime (§44.3: <= 12 hours = 43_200_000_000_000 ns; OPEN-OWN-19 [U]).
 pub const MAX_SESSION_CERT_TTL_NS: i64 = 12 * 3600 * 1_000_000_000;
@@ -40,7 +43,13 @@ pub const MAX_SESSION_CERT_TTL_NS: i64 = 12 * 3600 * 1_000_000_000;
 pub fn is_advisory_draft_verb(verb: &str) -> bool {
     matches!(
         verb,
-        "card_draft" | "policy_draft" | "journal_draft" | "capex_memo" | "roster_draft"
+        "card_draft"
+            | "policy_draft"
+            | "journal_draft"
+            | "capex_memo"
+            | "roster_draft"
+            | "ta_window_draft"
+            | "ta_scope_draft"
     )
 }
 
@@ -240,7 +249,11 @@ pub fn check_with_verifier(
             "intent.payload_digest ({}) differs from verified effect.payload_digest ({})",
             intent.payload_digest, effect.payload_digest
         );
-    } else if let Err(cls_err) = classify_effect(effect, &intent.class) {
+    } else if let Err(cls_err) = classify_effect(
+        effect,
+        &intent.class,
+        class_row.map_or(AutonomyLevel::A0, |row| row.ceiling),
+    ) {
         step7_ok = false;
         match cls_err {
             ClassificationError::UnverifiableFacts { declared } => {
@@ -296,10 +309,21 @@ pub fn check_with_verifier(
     let mut effective_level = class_row
         .map(|row| reg.effective_cap_for(row, &intent.jurisdiction))
         .unwrap_or(AutonomyLevel::A0);
-    if let AuthorityRoot::Grant(g) = root
-        && g.level < effective_level
-    {
-        effective_level = g.level;
+    let mut sized = String::new();
+    if let AuthorityRoot::Grant(g) = root {
+        let (sev, why) = if effect.is_safety_or_regulatory() {
+            (SevLevel::Sev3, " for safety equipment")
+        } else {
+            (g.envelope.severity(), "")
+        };
+        let ceiling = class_row.map_or(AutonomyLevel::A0, |row| row.ceiling_at(sev));
+        effective_level = effective_level.min(ceiling).min(g.level);
+        sized = format!(
+            " under a grant sized {sev:?}{why} (at most {} cents until an error is noticed after {} s)",
+            g.envelope
+                .worst_case_bound_cents(g.envelope.detection_secs, 0),
+            g.envelope.detection_secs
+        );
     }
     let level_ok = intent.requested_level <= effective_level;
     record(
@@ -309,13 +333,13 @@ pub fn check_with_verifier(
         level_ok,
         if level_ok {
             format!(
-                "requested {} <= effective {}",
+                "requested {} <= effective {}{sized}",
                 intent.requested_level.as_str(),
                 effective_level.as_str()
             )
         } else {
             format!(
-                "requested {} exceeds effective level {} for `{}` in {:?} (never clamped)",
+                "requested {} exceeds effective level {} for `{}` in {:?}{sized} (never clamped)",
                 intent.requested_level.as_str(),
                 effective_level.as_str(),
                 intent.class,
@@ -372,7 +396,11 @@ pub fn check_with_verifier(
                     Some(WitnessRule::VetoBeforeBinding { veto_window_secs }) => {
                         g.veto_window_secs.is_some_and(|w| w >= veto_window_secs)
                     }
-                    _ => true,
+                    // A3 is "act with veto": without a window nobody can veto.
+                    _ => {
+                        intent.requested_level != AutonomyLevel::A3
+                            || g.veto_window_secs.is_some_and(|w| w > 0)
+                    }
                 };
                 let valid_grant = !g.id.trim().is_empty()
                     && g.id == g.id.trim()
@@ -381,6 +409,7 @@ pub fn check_with_verifier(
                     && !signer.is_empty()
                     && !witness.is_empty()
                     && g.expires > now
+                    && g.expires.0.saturating_sub(now.0) <= MAX_GRANT_TTL_NS
                     && signer != witness
                     && signer != op
                     && witness != op
@@ -395,7 +424,7 @@ pub fn check_with_verifier(
                         304,
                         false,
                         format!(
-                            "DelegationGrant `{}` expired, unsigned, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
+                            "DelegationGrant `{}` expired, runs for more than 90 days, unsigned, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
                             g.id
                         ),
                     )
@@ -621,6 +650,7 @@ pub fn check_with_verifier(
     enc.field(intent.verb.as_bytes());
     enc.field(intent.target.as_bytes());
     enc.field(&[intent.requested_level as u8, effective_level as u8]);
+    enc.field(sized.as_bytes());
     enc.field(effect.payload_digest.as_bytes());
     enc.field(intent.prepared_by.version_digest.as_bytes());
     enc.field(intent.prepared_by.harness_digest.as_bytes());

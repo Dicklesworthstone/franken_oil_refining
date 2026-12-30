@@ -14,10 +14,13 @@ use forl_warrant::{
     AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CoveredChangeKind,
     CumulativeState, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
     HumanAuthorityToken, Jurisdiction, KillState, M0_401_FIX_WHY, MocApprovalRef, StopWorkState,
-    TargetKind, VerifiedEffect, WarrantRegistry, build_401_payload, build_402_payload, check,
-    classify_target_tag, derive_moc_triggers, open_own_11_default_classes, validate_inv_war_12,
+    TargetKind, VerifiedEffect, build_401_payload, build_402_payload, check, classify_target_tag,
+    derive_moc_triggers,
 };
 use std::collections::{BTreeMap, BTreeSet};
+
+mod common;
+use common::shipped;
 
 fn d(label: &str) -> Digest32 {
     Digest32::of("forl.test.bd082", label.as_bytes())
@@ -126,7 +129,7 @@ fn ops_fixture(
 
 #[test]
 fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     let t = now();
     let cum = base_cum();
     let payload = d("ot-payload");
@@ -165,6 +168,17 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
         classify_target_tag("FORL-LEDGER:DC-DQ"),
         TargetKind::ForlLedger
     );
+    for (adapter, kind) in [
+        ("null", TargetKind::NullAdapter),
+        ("etrm-file", TargetKind::FileExport),
+        ("nomination-file", TargetKind::FileExport),
+        ("lims-req", TargetKind::ExternalAdapter),
+        ("cmms-req", TargetKind::ExternalAdapter),
+        ("cmms-req-2", TargetKind::Unresolvable),
+        ("cmms-req/L2/TIC-2101.SP", TargetKind::IsaL2),
+    ] {
+        assert_eq!(classify_target_tag(adapter), kind, "{adapter}");
+    }
 
     // Every forbidden target class refuses 401 (exit 7, owner forl-warrant, no subcase at M0, no alternatives).
     for (target, kind) in [
@@ -225,14 +239,7 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
 #[test]
 fn four01_precedes_grant_steps_and_phase_keyed_payloads_match_rulings() {
     let cat = refusal_catalogue().unwrap();
-    let reg_c_m5 = validate_inv_war_12(
-        &open_own_11_default_classes(),
-        "registries/decision_classes.toml",
-        DeploymentOption::C,
-        Milestone::M5,
-        false,
-    )
-    .unwrap();
+    let reg_c_m5 = shipped(DeploymentOption::C, Milestone::M5);
     let t = now();
     let cum = base_cum();
     let payload = d("fcc-setpoint");
@@ -289,7 +296,7 @@ fn four01_precedes_grant_steps_and_phase_keyed_payloads_match_rulings() {
 #[test]
 fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
     let cat = refusal_catalogue().unwrap();
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     let t = now();
     let cum = base_cum();
     let payload = d("moc-change");
@@ -419,14 +426,7 @@ fn property_10k_ot_boundary_targets() {
         seed
     };
 
-    let reg = validate_inv_war_12(
-        &open_own_11_default_classes(),
-        "registries/decision_classes.toml",
-        DeploymentOption::C,
-        Milestone::M5,
-        false,
-    )
-    .unwrap();
+    let reg = shipped(DeploymentOption::C, Milestone::M5);
     let t = now();
     let cum = base_cum();
     let payload = d("prop-otb");

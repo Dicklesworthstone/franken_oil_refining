@@ -1,4 +1,4 @@
-//! `INV-WAR-12` decision-class load validation, `OPEN-OWN-11` / B4 fixtures, `INV-WAR-7` SoD
+//! `INV-WAR-12` decision-class load validation, `INV-WAR-7` SoD
 //! commit check, and `INV-WAR-1` phase-keyed flag-name literal lint (`BD-080`).
 
 use crate::types::{
@@ -223,20 +223,6 @@ impl WarrantRegistry {
         }
         cap
     }
-
-    /// Honest OPEN-OWN-11 default registry (§44.6: one level lower for SEV2 classes above A2;
-    /// REV1 classes at A2; DC-SIS empty real & gym verb sets; DC-REG empty real verbs with gym
-    /// setpoint verbs; DC-PRA at A0).
-    pub fn open_own_11_default() -> Self {
-        validate_inv_war_12(
-            &open_own_11_default_classes(),
-            "registries/decision_classes.toml",
-            DeploymentOption::A,
-            Milestone::M0,
-            false,
-        )
-        .expect("shipped OPEN-OWN-11 default classes must satisfy INV-WAR-12")
-    }
 }
 
 /// Validate every decision-class row against `INV-WAR-12` (§44.4, §44.5, §44.6, §46.2).
@@ -406,16 +392,19 @@ pub fn validate_inv_war_12(
             AutonomyLevel::A0 | AutonomyLevel::A1 | AutonomyLevel::A2 => {}
         }
 
-        // 6. SevRule::WorstCase requires consequence horizon > 0 and non-empty reversal model (§44.5).
+        // 6. SevRule::WorstCase requires a consequence horizon and a reversal model (§44.5).
         if let SevRule::WorstCase {
-            consequence_horizon_secs,
+            consequence_horizon,
             reversal_model,
+            ..
         } = &row.sev
-            && (*consequence_horizon_secs == 0 || reversal_model.trim().is_empty())
+            && (consequence_horizon.trim().is_empty() || reversal_model.trim().is_empty())
         {
             violations.push(InvWar12Violation {
                 class_id: row.id.clone(),
-                detail: "SevRule::WorstCase requires positive consequence_horizon_secs and non-empty reversal_model (§44.5)".into(),
+                detail:
+                    "SevRule::WorstCase requires a consequence_horizon and a reversal_model (§44.5)"
+                        .into(),
             });
         }
 
@@ -480,6 +469,8 @@ pub fn validate_inv_war_12(
                 LegalBand::C => 2u8,
             },
             row.ceiling as u8,
+            row.ceiling_sev2.map_or(u8::MAX, |level| level as u8),
+            row.sev.worst() as u8,
             row.rev.worst as u8,
             row.rev.best as u8,
             u8::from(row.allow_a2_draft),
@@ -576,25 +567,27 @@ fn convert_registry_class(c: &reg_auth::DecisionClass) -> DecisionClass {
         reg_auth::Rev::Rev2 => Rev::Rev2,
         reg_auth::Rev::Rev3 => Rev::Rev3,
     };
+    let worst = match c.sev {
+        reg_auth::Sev::Sev1 => SevLevel::Sev1,
+        reg_auth::Sev::Sev2 => SevLevel::Sev2,
+        reg_auth::Sev::Sev3 => SevLevel::Sev3,
+    };
     let sev = match &c.sev_rule {
-        reg_auth::SevRule::Fixed => SevRule::Fixed(match c.sev {
-            reg_auth::Sev::Sev1 => SevLevel::Sev1,
-            reg_auth::Sev::Sev2 => SevLevel::Sev2,
-            reg_auth::Sev::Sev3 => SevLevel::Sev3,
-        }),
+        reg_auth::SevRule::Fixed => SevRule::Fixed(worst),
         reg_auth::SevRule::WorstCase {
             consequence_horizon,
             reversal_model,
         } => SevRule::WorstCase {
-            consequence_horizon_secs: if consequence_horizon.trim().is_empty() {
-                0
-            } else {
-                86_400
-            },
+            worst,
+            consequence_horizon: consequence_horizon.clone(),
             reversal_model: reversal_model.clone(),
         },
     };
     let ceiling = map_from_registry_level(c.ceiling.max_level());
+    let ceiling_sev2 = match &c.ceiling {
+        reg_auth::Ceiling::BySev { sev2, .. } => Some(map_from_registry_level(*sev2)),
+        _ => None,
+    };
     let allow_a2_draft = matches!(
         c.ceiling,
         reg_auth::Ceiling::Draft | reg_auth::Ceiling::FaProfile
@@ -650,6 +643,7 @@ fn convert_registry_class(c: &reg_auth::DecisionClass) -> DecisionClass {
         rev: RevRange::fixed(worst_rev),
         sev,
         ceiling,
+        ceiling_sev2,
         allow_a2_draft,
         real_lane_verbs,
         gym_lane_verbs,
@@ -776,430 +770,4 @@ pub fn check_flag_literal_source(
 
 fn verbs(list: &[&str]) -> BTreeSet<String> {
     list.iter().map(|s| (*s).to_string()).collect()
-}
-
-fn default_jurisdictions(us_max: AutonomyLevel) -> Vec<JurisdictionRow> {
-    let ca_max = us_max.min(AutonomyLevel::A2);
-    vec![
-        JurisdictionRow {
-            jurisdiction: Jurisdiction::UsFederal,
-            max_level: us_max,
-            note: "US-federal default".into(),
-        },
-        JurisdictionRow {
-            jurisdiction: Jurisdiction::UsCa,
-            max_level: us_max,
-            note: "US-CA default".into(),
-        },
-        JurisdictionRow {
-            jurisdiction: Jurisdiction::CaFederal,
-            max_level: ca_max,
-            note: "CA capped at A2+P until OPEN-OWN-21".into(),
-        },
-    ]
-}
-
-#[allow(clippy::too_many_arguments)]
-fn mk_class(
-    id: &str,
-    band: LegalBand,
-    rev: RevRange,
-    sev: SevRule,
-    ceiling: AutonomyLevel,
-    allow_a2_draft: bool,
-    real_lane_verbs: &[&str],
-    gym_lane_verbs: &[&str],
-    witness: WitnessRule,
-    on_demotion: DemotionAction,
-) -> DecisionClass {
-    DecisionClass {
-        id: id.into(),
-        band,
-        rev,
-        sev,
-        ceiling,
-        allow_a2_draft,
-        real_lane_verbs: verbs(real_lane_verbs),
-        gym_lane_verbs: verbs(gym_lane_verbs),
-        jurisdictions: default_jurisdictions(ceiling),
-        human_acts: Vec::new(),
-        on_demotion,
-        witness,
-        refusals: Vec::new(),
-    }
-}
-
-/// Canonical OPEN-OWN-11 default decision-class table (§44.6).
-pub fn open_own_11_default_classes() -> Vec<DecisionClass> {
-    vec![
-        mk_class(
-            "DC-SIS",
-            LegalBand::A,
-            RevRange::fixed(Rev::Rev0),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A0,
-            false,
-            &[],
-            &[],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-REG",
-            LegalBand::A,
-            RevRange::fixed(Rev::Rev2),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A0,
-            false,
-            &[],
-            &["gym_setpoint_step", "gym_valve_bias"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-APC",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev2),
-            SevRule::Fixed(SevLevel::Sev2),
-            AutonomyLevel::A1,
-            false,
-            &["policy_draft"],
-            &["policy_draft"],
-            WitnessRule::None,
-            DemotionAction::RevertToPriorPolicy,
-        ),
-        mk_class(
-            "DC-OPS",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev2),
-            SevRule::Fixed(SevLevel::Sev2),
-            AutonomyLevel::A2,
-            false,
-            &["ops_target"],
-            &["ops_target"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-BLEND",
-            LegalBand::C,
-            RevRange::range(Rev::Rev2, Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev2),
-            AutonomyLevel::A2,
-            false,
-            &["blend_recipe"],
-            &["blend_recipe"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-TANK",
-            LegalBand::C,
-            RevRange::range(Rev::Rev2, Rev::Rev0),
-            SevRule::Fixed(SevLevel::Sev2),
-            AutonomyLevel::A2,
-            false,
-            &["tank_lineup"],
-            &["tank_lineup"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-SCHED",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev3),
-            SevRule::Fixed(SevLevel::Sev1),
-            AutonomyLevel::A3,
-            false,
-            &["schedule_release"],
-            &["schedule_release"],
-            WitnessRule::None,
-            DemotionAction::StandLastRatified,
-        ),
-        mk_class(
-            "DC-LAB",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev3),
-            SevRule::Fixed(SevLevel::Sev1),
-            AutonomyLevel::A4,
-            false,
-            &["lab_retest"],
-            &["lab_retest"],
-            WitnessRule::None,
-            DemotionAction::CancelQueued,
-        ),
-        mk_class(
-            "DC-DQ",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev3),
-            SevRule::Fixed(SevLevel::Sev1),
-            AutonomyLevel::A4,
-            false,
-            &["quarantine_tag"],
-            &["quarantine_tag"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-FCST",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev3),
-            SevRule::Fixed(SevLevel::Sev1),
-            AutonomyLevel::A4,
-            false,
-            &["forecast_publish"],
-            &["forecast_publish"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-NOM",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev2),
-            SevRule::WorstCase {
-                consequence_horizon_secs: 86_400,
-                reversal_model: "carrier-renom-cycle".into(),
-            },
-            AutonomyLevel::A2,
-            false,
-            &["nomination_revise"],
-            &["nomination_revise"],
-            WitnessRule::FeasibilityWitness,
-            DemotionAction::StandLastRatified,
-        ),
-        mk_class(
-            "DC-NOM-AFFIDAVIT",
-            LegalBand::B,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            true,
-            &["card_draft"],
-            &["card_draft"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-SPOT",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::WorstCase {
-                consequence_horizon_secs: 86_400,
-                reversal_model: "spot-offset-desk".into(),
-            },
-            AutonomyLevel::A2,
-            false,
-            &["spot_order"],
-            &["spot_order"],
-            WitnessRule::None,
-            DemotionAction::WithdrawOpenOrders,
-        ),
-        mk_class(
-            "DC-HEDGE",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::WorstCase {
-                consequence_horizon_secs: 86_400,
-                reversal_model: "exchange-unwind".into(),
-            },
-            AutonomyLevel::A2,
-            false,
-            &["hedge_order"],
-            &["hedge_order"],
-            WitnessRule::None,
-            DemotionAction::WithdrawOpenOrders,
-        ),
-        mk_class(
-            "DC-RIN-TRADE",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::WorstCase {
-                consequence_horizon_secs: 86_400,
-                reversal_model: "rin-market-offset".into(),
-            },
-            AutonomyLevel::A2,
-            false,
-            &["rin_trade"],
-            &["rin_trade"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-RIN-RETIRE",
-            LegalBand::B,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            true,
-            &["card_draft"],
-            &["card_draft"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-WO",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev3),
-            SevRule::Fixed(SevLevel::Sev1),
-            AutonomyLevel::A4,
-            false,
-            &["wo_reprioritize"],
-            &["wo_reprioritize"],
-            WitnessRule::None,
-            DemotionAction::FreezePriorities,
-        ),
-        mk_class(
-            "DC-DEFER",
-            LegalBand::B,
-            RevRange::range(Rev::Rev1, Rev::Rev0),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A1,
-            true,
-            &["card_draft"],
-            &["card_draft"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-CRUDE",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            false,
-            &["crude_cargo"],
-            &["crude_cargo"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-CAT-TA-TIME",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            false,
-            &["ta_window_draft", "ta_window_adjust"],
-            &["ta_window_draft", "ta_window_adjust"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-CAT-TA",
-            LegalBand::C,
-            RevRange::range(Rev::Rev0, Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            false,
-            &["ta_scope_draft", "ta_scope_adjust"],
-            &["ta_scope_draft", "ta_scope_adjust"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-MOC",
-            LegalBand::B,
-            RevRange::fixed(Rev::Rev0),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A1,
-            true,
-            &["card_draft"],
-            &["card_draft"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-ENV-REPORT",
-            LegalBand::B,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            true,
-            &["card_draft"],
-            &["card_draft"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-FIN-CLOSE",
-            LegalBand::B,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A2,
-            true,
-            &["journal_draft"],
-            &["journal_draft"],
-            WitnessRule::None,
-            DemotionAction::FreezeBranch,
-        ),
-        mk_class(
-            "DC-CAPEX",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev0),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A1,
-            false,
-            &["capex_memo"],
-            &["capex_memo"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-ROSTER",
-            LegalBand::B,
-            RevRange::fixed(Rev::Rev2),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A1,
-            true,
-            &["roster_draft"],
-            &["roster_draft"],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-        mk_class(
-            "DC-PRA",
-            LegalBand::C,
-            RevRange::fixed(Rev::Rev1),
-            SevRule::Fixed(SevLevel::Sev3),
-            AutonomyLevel::A0,
-            false,
-            &[],
-            &[],
-            WitnessRule::None,
-            DemotionAction::None,
-        ),
-    ]
-}
-
-/// Planted B4 unamended ceiling table (§44.6, FE-17):
-/// `DC-NOM` (A3+witness, REV2) is admissible, while `DC-SPOT` (A4+witness, REV1),
-/// `DC-HEDGE` (A3, REV1), and `DC-RIN-TRADE` (A3, REV1) MUST fail `INV-WAR-12`.
-pub fn b4_unamended_fixture_classes() -> Vec<DecisionClass> {
-    let mut rows = open_own_11_default_classes();
-    for r in &mut rows {
-        match r.id.as_str() {
-            "DC-NOM" => {
-                r.ceiling = AutonomyLevel::A3;
-                r.witness = WitnessRule::FeasibilityWitness;
-                r.jurisdictions = default_jurisdictions(AutonomyLevel::A3);
-            }
-            "DC-SPOT" => {
-                r.ceiling = AutonomyLevel::A4;
-                r.witness = WitnessRule::FeasibilityWitness;
-                r.jurisdictions = default_jurisdictions(AutonomyLevel::A4);
-            }
-            "DC-HEDGE" => {
-                r.ceiling = AutonomyLevel::A3;
-                r.witness = WitnessRule::None;
-                r.jurisdictions = default_jurisdictions(AutonomyLevel::A3);
-            }
-            "DC-RIN-TRADE" => {
-                r.ceiling = AutonomyLevel::A3;
-                r.witness = WitnessRule::None;
-                r.jurisdictions = default_jurisdictions(AutonomyLevel::A3);
-            }
-            _ => {}
-        }
-    }
-    rows
 }

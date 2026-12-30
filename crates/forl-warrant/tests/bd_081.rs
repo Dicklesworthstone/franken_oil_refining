@@ -4,20 +4,24 @@
 //! `GymApproval` real-dispatcher `309` (INC0), K-side `AuthorizeAndReserve` (`§44.11`, `FE-39`,
 //! `P2R R3 T7_2-PE1`, `FX-EDR-08`), §60.9 subcase golden payloads, and 10,000-trial property check.
 
+use forl_registry::Milestone;
 use forl_types::{
     Digest32, FixKind, NoAuthorityFlags, PayloadParts, RefusalPayload, SceFlags, SeatId, SeatScope,
     SiteUid, SubcaseKey, UtcInstant, refusal_catalogue,
 };
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityProof, AuthorityRoot, AuthorityUniverse,
-    AutonomyLevel, CumulativeState, EffectIntent, EffectKind, EpochSet, GymApproval,
-    HumanAuthorityToken, Jurisdiction, KillState, LimitId, LimitQuota, MAX_SESSION_CERT_TTL_NS,
-    PublicKeyVerifier, ReleaseBasis, ReservationLedger, ReservationState, ReserveRequest,
-    StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRegistry,
+    AutonomyLevel, CumulativeState, DeploymentOption, EffectIntent, EffectKind, EpochSet,
+    GymApproval, HumanAuthorityToken, Jurisdiction, KillState, LimitId, LimitQuota,
+    MAX_SESSION_CERT_TTL_NS, PublicKeyVerifier, ReleaseBasis, ReservationLedger, ReservationState,
+    ReserveRequest, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt,
     build_303_payload, build_epoch_stale_payload, build_reservation_conflict_payload, check,
     check_with_verifier, reject_gym_approval_on_real_dispatcher,
 };
 use std::collections::{BTreeMap, BTreeSet};
+
+mod common;
+use common::shipped;
 
 fn d(label: &str) -> Digest32 {
     Digest32::of("forl.test.bd081", label.as_bytes())
@@ -186,7 +190,7 @@ fn ops_intent_effect(payload: Digest32) -> (EffectIntent, VerifiedEffect<UtcInst
 
 #[test]
 fn double_spend_and_digest_swap_refuse_303() {
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     let v = DevMacVerifier {
         root_pub: d("z-signer-dev-root"),
     };
@@ -254,7 +258,7 @@ fn double_spend_and_digest_swap_refuse_303() {
 
 #[test]
 fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     let v = DevMacVerifier {
         root_pub: d("z-signer-dev-root"),
     };
@@ -447,7 +451,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
 }
 
 fn make_receipt(card: &str, epochs: EpochSet) -> WarrantCheckReceipt {
-    let reg = WarrantRegistry::open_own_11_default();
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
     let v = DevMacVerifier {
         root_pub: d("z-signer-dev-root"),
     };
