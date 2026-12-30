@@ -1,46 +1,67 @@
 use crate::{
-    Anchor, BlobStore, Body, Entry, INLINE_LIMIT, LogRecord, Metadata, StoreError,
+    Anchor, BlobStore, Body, Entry, INLINE_LIMIT, LogRecord, Metadata, StoreError, bodies,
     frame::{self, Frame, HEADER, MAX_RECORD},
     record::{self, LOG_DOMAIN},
-    repair::{Repair, sync_dir},
+    repair::Repair,
+    steps::{Step, Steps},
 };
 use forl_types::Digest32;
 use std::{
     fs::{File, OpenOptions},
-    io::{Seek, SeekFrom},
+    io::{Read, Seek, SeekFrom, Write},
     path::{Path, PathBuf},
 };
 
 pub(crate) const SEGMENT: &str = "journal.provisional";
 
 #[derive(Clone, Copy)]
-struct Position {
+pub(crate) struct Position {
     start: u64,
     end: u64,
-    digest: Digest32,
+    pub(crate) digest: Digest32,
 }
 
 /// A single-segment provisional log. The OS holds the writer lock until drop.
+///
+/// Nothing outside this crate can change a committed record: a read hands out a copy, and the positions of the
+/// records are private (INV-STORE-01). A correction is a new record.
+///
+/// ```compile_fail,E0616
+/// fn rewrite(journal: &mut forl_store::Journal) {
+///     journal.records.pop();
+/// }
+/// ```
 pub struct Journal {
-    root: PathBuf,
+    pub(crate) root: PathBuf,
     path: PathBuf,
     file: File,
     blobs: BlobStore,
-    records: Vec<Position>,
+    pub(crate) records: Vec<Position>,
     poisoned: bool,
+    pub(crate) steps: Steps,
 }
 
 impl Journal {
     pub fn create(root: &Path) -> Result<Self, StoreError> {
-        Self::acquire(root, true)
+        Self::acquire(root, true, Steps::default())
     }
 
     /// Requires an existing journal. An absent authority cannot silently become an empty one.
     pub fn open(root: &Path) -> Result<Self, StoreError> {
-        Self::acquire(root, false)
+        Self::acquire(root, false, Steps::default())
     }
 
-    fn acquire(root: &Path, create: bool) -> Result<Self, StoreError> {
+    /// [`Self::create`] or [`Self::open`], with the watcher of [`Self::watch_steps`] told from the first step on.
+    #[doc(hidden)]
+    pub fn watched(
+        root: &Path,
+        create: bool,
+        watcher: impl FnMut(Step) + Send + 'static,
+    ) -> Result<Self, StoreError> {
+        Self::acquire(root, create, Steps::told_to(watcher))
+    }
+
+    fn acquire(root: &Path, create: bool, steps: Steps) -> Result<Self, StoreError> {
         let path = root.join(SEGMENT);
         let file = OpenOptions::new()
             .read(true)
@@ -59,17 +80,27 @@ impl Journal {
             })?;
         file.try_lock()
             .map_err(|e| StoreError::io(&path, e.into()))?;
-        sync_dir(root)?;
+        // This syncs `root`, and with it the name of a segment that was created just now.
+        let blobs = BlobStore::open_with(root, steps.clone())?;
         let mut journal = Self {
             root: root.to_owned(),
             path,
             file,
-            blobs: BlobStore::open(root)?,
+            blobs,
             records: Vec::new(),
             poisoned: false,
+            steps,
         };
         journal.replay()?;
         Ok(journal)
+    }
+
+    /// Tell `watcher` of every step of the durability order (§62.3) that this journal and its blobs take from now on,
+    /// each when it has returned. For tests that stop a commit between two steps.
+    #[doc(hidden)]
+    pub fn watch_steps(&mut self, watcher: impl FnMut(Step) + Send + 'static) {
+        self.steps = Steps::told_to(watcher);
+        self.blobs.steps = self.steps.clone();
     }
 
     pub fn head(&self) -> Anchor {
@@ -96,7 +127,7 @@ impl Journal {
             return Err(StoreError::ReopenRequired);
         }
         let expected = self.head();
-        crate::snapshot::copy_snapshot(&mut self.file, &self.root, expected, dest)?;
+        crate::snapshot::copy_snapshot(&mut self.file, &self.root, expected, dest, &self.steps)?;
         Ok(expected)
     }
 
@@ -162,10 +193,9 @@ impl Journal {
         {
             return Err(StoreError::Invalid("correction target is outside the log"));
         }
-        if crate::contains_secret_marker(bytes) {
-            return Err(StoreError::Invalid(
-                "INV-STORE-03: payload contains a forbidden secret/key marker",
-            ));
+        // Whatever cites a blob waits here until that blob is durable, whichever call the record comes from.
+        if let Some(blob) = bodies::cited(&meta.schema, bytes) {
+            self.blobs.confirm(blob)?;
         }
         let body = if bytes.len() <= INLINE_LIMIT {
             Body::Inline(bytes.to_vec())
@@ -187,6 +217,12 @@ impl Journal {
         if bytes.len() > MAX_RECORD {
             return Err(StoreError::Invalid("record metadata too large"));
         }
+        // The whole record, its metadata too. The blob store scans what a record only names.
+        if crate::contains_secret_marker(&bytes) {
+            return Err(StoreError::Invalid(
+                "INV-STORE-03: a record may not hold a private key or a secret",
+            ));
+        }
         let digest = Digest32::of(LOG_DOMAIN, &bytes);
         let start = self.end();
         let end = start
@@ -195,15 +231,20 @@ impl Journal {
         self.poisoned = true;
         self.file
             .seek(SeekFrom::Start(start))
-            .and_then(|_| frame::write(&mut self.file, &bytes, digest))
-            .and_then(|()| self.file.sync_all())
+            .and_then(|_| {
+                self.steps.after(Step::RecordWritten, || {
+                    frame::write(&mut self.file, &bytes, digest)
+                })
+            })
+            .and_then(|()| self.steps.sync(Step::LogSynced, &self.file))
             .map_err(|e| StoreError::io(&self.path, e))?;
         self.records.push(Position { start, end, digest });
         self.poisoned = false;
         Ok(Anchor { seq, head: digest })
     }
 
-    /// Verify both the record and its referenced blob on every read.
+    /// Verify the record on every read, and the blobs that it rests on: the one that holds its body, and the one that a
+    /// vintage or a migration cites.
     pub fn read(&mut self, seq: u64) -> Result<Option<LogRecord>, StoreError> {
         let Some(i) = seq.checked_sub(1).and_then(|n| usize::try_from(n).ok()) else {
             return Ok(None);
@@ -213,12 +254,8 @@ impl Journal {
         };
         let size = self.file_size()?;
         let record = self.read_position(seq, pos, size)?;
-        if let Entry::Data {
-            body: Body::Cas(blob),
-            ..
-        } = &record.entry
-        {
-            self.blobs.read(*blob)?;
+        if let Entry::Data { meta, body } = &record.entry {
+            bodies::verified(&self.blobs, &meta.schema, body)?;
         }
         Ok(Some(record))
     }
@@ -348,6 +385,29 @@ impl Journal {
         Ok(())
     }
 
+    /// Put the log's last record on the disk for certain. The writer before this one may have written it and then
+    /// failed to sync it. A system may count such pages as written, and a second sync would then succeed and do
+    /// nothing, so the same bytes are written once more. Every earlier record was synced before its successor.
+    fn settle(&mut self) -> Result<(), StoreError> {
+        let written = match self.records.last() {
+            None => Ok(()),
+            Some(&Position { start, end, .. }) => {
+                let mut frame = vec![0; (end - start) as usize];
+                self.file
+                    .seek(SeekFrom::Start(start))
+                    .and_then(|_| self.file.read_exact(&mut frame))
+                    .and_then(|()| self.file.seek(SeekFrom::Start(start)))
+                    .and_then(|_| {
+                        self.steps
+                            .after(Step::RecordWritten, || self.file.write_all(&frame))
+                    })
+            }
+        };
+        written
+            .and_then(|()| self.steps.sync(Step::LogSynced, &self.file))
+            .map_err(|e| StoreError::io(&self.path, e))
+    }
+
     fn replay(&mut self) -> Result<(), StoreError> {
         let size = self
             .file
@@ -376,6 +436,8 @@ impl Journal {
             }
         }
 
+        // Nothing has been written yet: a log that ends before its checkpoint is refused as it stands.
+        self.check_checkpoint()?;
         let start = self.end();
         let repair = match pending {
             Some(r) if self.head() == r.prev && start == r.start => r,
@@ -396,10 +458,8 @@ impl Journal {
                 {
                     return Err(StoreError::Corrupt { offset: r.start });
                 }
-                self.file
-                    .sync_all()
-                    .map_err(|e| StoreError::io(&self.path, e))?;
-                return Repair::clear(&self.root);
+                self.settle()?;
+                return Repair::clear(&self.root, &self.steps);
             }
             None if size > start => {
                 let r = Repair {
@@ -407,24 +467,18 @@ impl Journal {
                     prev: self.head(),
                     lost: size - start,
                 };
-                r.persist(&self.root)?;
+                r.persist(&self.root, &self.steps)?;
                 r
             }
-            // A previous writer may have completed the frame but failed its fsync.
-            None => {
-                return self
-                    .file
-                    .sync_all()
-                    .map_err(|e| StoreError::io(&self.path, e));
-            }
+            None => return self.settle(),
         };
         self.file
             .set_len(start)
-            .and_then(|_| self.file.sync_all())
+            .and_then(|()| self.steps.sync(Step::LogSynced, &self.file))
             .map_err(|e| StoreError::io(&self.path, e))?;
         self.append_entry(&Entry::RecoveredTail {
             discarded_bytes: repair.lost,
         })?;
-        Repair::clear(&self.root)
+        Repair::clear(&self.root, &self.steps)
     }
 }

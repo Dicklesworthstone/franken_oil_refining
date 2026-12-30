@@ -1,4 +1,7 @@
-use crate::{Anchor, StoreError};
+use crate::{
+    Anchor, StoreError,
+    steps::{Step, Steps},
+};
 use forl_types::Digest32;
 use std::{
     fs::{self, File},
@@ -9,12 +12,6 @@ use std::{
 const NAME: &str = "tail-repair";
 const DOMAIN: &str = "forl.tail-repair.v1";
 
-pub(crate) fn sync_dir(dir: &Path) -> Result<(), StoreError> {
-    File::open(dir)
-        .and_then(|file| file.sync_all())
-        .map_err(|e| StoreError::io(dir, e))
-}
-
 // The intent survives a crash after truncation and before the recovery event's fsync.
 pub(crate) struct Repair {
     pub(crate) start: u64,
@@ -23,7 +20,7 @@ pub(crate) struct Repair {
 }
 
 impl Repair {
-    pub(crate) fn persist(&self, root: &Path) -> Result<(), StoreError> {
+    pub(crate) fn persist(&self, root: &Path, steps: &Steps) -> Result<(), StoreError> {
         let mut bytes = Vec::with_capacity(88);
         bytes.extend(self.start.to_le_bytes());
         bytes.extend(self.prev.seq.to_le_bytes());
@@ -35,10 +32,12 @@ impl Repair {
         let dest = root.join(NAME);
         let mut file = File::create(&tmp).map_err(|e| StoreError::io(&tmp, e))?;
         file.write_all(&bytes)
-            .and_then(|()| file.sync_all())
+            .and_then(|()| steps.sync(Step::FileSynced, &file))
             .map_err(|e| StoreError::io(&tmp, e))?;
         fs::rename(&tmp, &dest).map_err(|e| StoreError::io(&dest, e))?;
-        sync_dir(root)
+        steps
+            .sync_folder(Step::FolderSynced, root)
+            .map_err(|e| StoreError::io(root, e))
     }
 
     pub(crate) fn load(root: &Path) -> Result<Option<Self>, StoreError> {
@@ -68,9 +67,11 @@ impl Repair {
         Ok(Some(Self { start, prev, lost }))
     }
 
-    pub(crate) fn clear(root: &Path) -> Result<(), StoreError> {
+    pub(crate) fn clear(root: &Path, steps: &Steps) -> Result<(), StoreError> {
         let path = root.join(NAME);
         fs::remove_file(&path).map_err(|e| StoreError::io(&path, e))?;
-        sync_dir(root)
+        steps
+            .sync_folder(Step::FolderSynced, root)
+            .map_err(|e| StoreError::io(root, e))
     }
 }

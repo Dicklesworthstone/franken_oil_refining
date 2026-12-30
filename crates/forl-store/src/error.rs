@@ -36,6 +36,11 @@ pub enum StoreError {
         asserted: forl_types::Digest32,
         computed: forl_types::Digest32,
     },
+    /// The published checkpoint is not borne out by the log as it stands: nothing is truncated (§62.3).
+    CheckpointMismatch {
+        seq: u64,
+        reason: &'static str,
+    },
     ReopenRequired,
     /// A schema freeze before every registry-lock ruling is `Ruled` with its ADR (§62.1; 304 `freeze_without_ruling`).
     FreezeWithoutRuling {
@@ -72,7 +77,8 @@ impl StoreError {
         match self {
             Self::RecordMismatch { .. }
             | Self::Corrupt { .. }
-            | Self::CutClosureMismatch { .. } => Some(505),
+            | Self::CutClosureMismatch { .. }
+            | Self::CheckpointMismatch { .. } => Some(505),
             Self::StaleAnchor { .. }
             | Self::InconsistentCut(_)
             | Self::SchemaChangeWithoutMigration { .. } => Some(502),
@@ -144,6 +150,9 @@ impl fmt::Display for StoreError {
             Self::InconsistentCut(reason) => write!(f, "502 inconsistent journal cut: {reason}"),
             Self::CutClosureMismatch { asserted, computed } => {
                 write!(f, "505 cut closure {asserted} does not match {computed}")
+            }
+            Self::CheckpointMismatch { seq, reason } => {
+                write!(f, "505 checkpoint at sequence {seq}: {reason}")
             }
             Self::ReopenRequired => {
                 write!(f, "indeterminate append, reopen and verify the journal")

@@ -427,19 +427,3 @@ impl CanonicalRecord for SegmentHeader {
         Self::decode(bytes)
     }
 }
-
-/// INV-STORE-03 helper: detect well-known secret/key/seed-root markers before persisting bytes.
-#[must_use]
-pub fn contains_secret_marker(bytes: &[u8]) -> bool {
-    const MARKERS: &[&[u8]] = &[
-        b"-----BEGIN PRIVATE KEY-----",
-        b"-----BEGIN OPENSSH PRIVATE KEY-----",
-        b"-----BEGIN RSA PRIVATE KEY-----",
-        b"-----BEGIN EC PRIVATE KEY-----",
-        b"forl.secret.arena-root",
-        b"forl.secret.signing-key",
-    ];
-    MARKERS
-        .iter()
-        .any(|marker| bytes.windows(marker.len()).any(|w| w == *marker))
-}

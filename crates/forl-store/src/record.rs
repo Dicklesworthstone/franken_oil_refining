@@ -1,5 +1,6 @@
 use crate::{CasRef, StoreError};
 use forl_types::{AxisStamp, DecodeErrorKind, Decoder, Digest32, Encoder, RightsLabel, SchemaId};
+use std::ops::Range;
 
 pub const INLINE_LIMIT: usize = 4096;
 pub(crate) const LOG_DOMAIN: &str = "forl.log.v1";
@@ -149,4 +150,32 @@ pub(crate) fn decode(bytes: &[u8], digest: Digest32) -> Result<LogRecord, StoreE
         prev,
         entry,
     })
+}
+
+/// Where the inline body of a record lies in the front part of its encoding, by the record's own lengths. The part may
+/// end before the body does. `None` when the record has no inline body, or the part does not reach it.
+pub(crate) fn inline_body(part: &[u8]) -> Option<Range<usize>> {
+    let mut at = 0;
+    // The fields before the body: sequence, previous digest, kind, schema, stamp, rights, correction, form.
+    for field in 0..8 {
+        let content = span(part, at)?;
+        if matches!(field, 2 | 7) && part.get(content.clone())? != [0] {
+            return None;
+        }
+        at = content.end;
+    }
+    span(part, at).filter(|body| body.len() <= INLINE_LIMIT)
+}
+
+// The content of the length-prefixed field that begins at `at`, whether or not the bytes go on that far.
+fn span(bytes: &[u8], at: usize) -> Option<Range<usize>> {
+    let mut length = 0;
+    for (i, &byte) in bytes.get(at..)?.iter().take(4).enumerate() {
+        length |= usize::from(byte & 0x7f) << (7 * i);
+        if byte < 0x80 {
+            let start = at + i + 1;
+            return Some(start..start + length);
+        }
+    }
+    None
 }

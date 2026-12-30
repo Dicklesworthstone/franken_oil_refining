@@ -3631,6 +3631,36 @@ registers what an effect touches; and nothing compares the payload with the targ
 - The id is an id and never a name. No other kind of artifact has one.
 - Tokens from before are refused, because they lack the field. They were development tokens and lasted fifteen minutes at most.
 
+## 98) What the store acknowledges is on the disk, and a backup holds what it cites (BD-034.1)
+
+Two fresh readers, one after the other, found faults in `forl-store`'s log core. The first four:
+
+- **A backup left files out.** A small record of the store may name larger files, as a source vintage names the raw page that it came
+  from. `backup` copied the record and not the page. Now a snapshot follows every such name, and a missing or damaged file refuses
+  it with 506 or 505.
+- **A record could be confirmed before its file was safe.** The log now reads the named file back and syncs it and its folder before it
+  writes the record.
+- **A secret could get in as a file.** The store refuses text that looks like a key wherever bytes enter, before it writes any. No
+  record may have a field for one either.
+- **A torn last record could lock the log for good**, if its text held a piece of another log. It is cut off like any other torn
+  record, and the cut is recorded.
+
+The second reader found no way to lose a confirmed record, and these:
+
+- **A log could refuse to open after a power cut** when the file had grown and the last record's bytes had not arrived. Zeros at the
+  end now count as a torn record. Any other wrong byte still refuses.
+- **A failed sync could be forgotten.** The next `open` synced the file again, which a system may answer without writing. Now it
+  writes the last record's bytes again first.
+- **Reading a small record did not look at the file that it names**, and neither did a consistent cut. Both now refuse with 505 or 506.
+- **A backup could go into a folder with another log's checkpoint**, and would not have opened there.
+- **Files of interrupted writes stayed for ever.** `Journal::sweep_blobs` removes them, and writes down first that it does.
+- **Nobody would have noticed a sync left out** beside the log itself. Tests now hold every operation to the order of its syncs.
+
+New too: a checkpoint is published and checked whenever the log opens. A byte that flips in the middle of the log refuses with 505
+`mid_log_corruption` and nothing is cut. [`scripts/e2e/bd_034_1_log_core.sh`](scripts/e2e/bd_034_1_log_core.sh) kills eight writers
+with SIGKILL, looks for every record that they were told was safe, and sweeps up after them. The bead stays open until that has run on
+both kinds of processor.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

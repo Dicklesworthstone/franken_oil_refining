@@ -313,7 +313,9 @@ impl Journal {
         self.visit_range(after, through, |_, record| projection.apply(&record))
     }
 
-    /// Step 6 of the durability order: bring the projection up to the log's head. Returns the new watermark.
+    /// Step 6 of the durability order: bring the projection up to the log's head. Returns the new watermark. The
+    /// step's other half, the checkpoint, is [`Journal::publish_checkpoint`]: it syncs a file, so its caller decides how
+    /// often.
     pub fn publish<P: Projection>(&mut self, projection: &mut P) -> Result<Anchor, StoreError> {
         let head = self.head();
         self.catch_up(projection, head)?;

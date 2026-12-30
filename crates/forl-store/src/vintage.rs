@@ -7,31 +7,9 @@
 //! Which vintage a reader means (`ObservedPayload` against `ReconstructedLatest`, `as_known_at`) is BD-062's and
 //! BD-035's to decide; this module only stores and replays.
 
-use crate::{Anchor, CasRef, Journal, Metadata, StoreError};
-use forl_types::{
-    AxisAsOf, AxisStamp, Decoder, Digest32, Encoder, RightsLabel, SchemaId, SourceId, VintageId,
-};
+use crate::{Anchor, Journal, Metadata, StoreError, VINTAGE_SCHEMA, Vintage};
+use forl_types::{AxisAsOf, AxisStamp, RightsLabel, SchemaId, SourceId, VintageId};
 use std::collections::BTreeMap;
-
-/// The schema id of a vintage record. Provisional: the migration lock that freezes durable schemas is not built yet.
-pub const VINTAGE_SCHEMA: &str = "forl.store.vintage.v1";
-
-/// What a vintage record says: one vintage of one source, and the CAS blob that holds its bytes.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub struct Vintage {
-    pub source: SourceId,
-    pub vintage: VintageId,
-    pub payload: CasRef,
-}
-
-impl Vintage {
-    /// Decode the existing provisional source-vintage body. This permits a
-    /// higher-layer provenance record to check its exact admission anchor
-    /// without duplicating this format or reading a whole as-of projection.
-    pub fn decode(bytes: &[u8]) -> Result<Self, StoreError> {
-        decode(bytes)
-    }
-}
 
 /// A vintage as the log recorded it.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -91,33 +69,11 @@ fn schema() -> SchemaId {
     SchemaId::parse(VINTAGE_SCHEMA).expect("VINTAGE_SCHEMA is a registry token")
 }
 
-fn encode(v: &Vintage) -> Vec<u8> {
-    let mut e = Encoder::new();
-    e.field(v.source.as_str().as_bytes());
-    e.field(v.vintage.as_str().as_bytes());
-    e.field(v.payload.digest.as_bytes());
-    e.field(&v.payload.len.to_le_bytes());
-    e.into_bytes()
-}
-
-fn decode(bytes: &[u8]) -> Result<Vintage, StoreError> {
-    let mut d = Decoder::new(VINTAGE_SCHEMA, bytes);
-    let source = SourceId::parse(d.text()?).map_err(StoreError::Id)?;
-    let vintage = VintageId::parse(d.text()?).map_err(StoreError::Id)?;
-    let digest = Digest32::from_bytes(d.fixed()?);
-    let len = u64::from_le_bytes(d.fixed()?);
-    d.finish()?;
-    Ok(Vintage {
-        source,
-        vintage,
-        payload: CasRef { digest, len },
-    })
-}
-
 impl Journal {
     /// Append `vintage` as a new record at `expected`, stamped and labelled by the caller. It never replaces an earlier
-    /// record: a second vintage of the same period, or the same vintage again, is another record. The payload blob is
-    /// read back first, so a missing blob refuses 506 and a damaged one 505, and nothing is appended.
+    /// record: a second vintage of the same period, or the same vintage again, is another record. [`Self::append`] reads
+    /// the payload blob back and syncs it first, so a missing blob refuses 506 and a damaged one 505, nothing is appended, and an
+    /// acknowledged vintage never names bytes that a power cut can still take.
     pub fn append_vintage(
         &mut self,
         expected: Anchor,
@@ -125,14 +81,13 @@ impl Journal {
         stamp: AxisStamp,
         rights: RightsLabel,
     ) -> Result<Anchor, StoreError> {
-        self.blobs().read(vintage.payload)?;
         let meta = Metadata {
             schema: schema(),
             stamp,
             rights,
             corrects: None,
         };
-        self.append(expected, meta, &encode(vintage))
+        self.append(expected, meta, &vintage.encode())
     }
 
     /// The vintage records visible at `query` in the log's prefix through `through`, replayed from the log. Records of
@@ -151,7 +106,7 @@ impl Journal {
                 if meta.schema.as_str() != VINTAGE_SCHEMA {
                     return Ok(());
                 }
-                let vintage = decode(&bytes)?;
+                let vintage = Vintage::decode(&bytes)?;
                 index
                     .records
                     .entry((vintage.source.clone(), vintage.vintage.clone()))

@@ -1,10 +1,10 @@
 //! Causal closure of retained prefixes of coupled authority journals (§62.3).
-use crate::{Anchor, Body, Entry, Journal, Metadata, StoreError};
+use crate::{Anchor, Entry, Journal, Metadata, SWEEP_SCHEMA, StoreError, bodies, sweep};
 use forl_types::{DecodeErrorKind, Decoder, Digest32, Encoder, IdError, SchemaId};
 use std::collections::BTreeMap;
 
-const EVENT: &str = "forl.store.coupled-event.v1";
-const CUT: &str = "forl.store.consistent-cut.v1";
+pub(crate) const EVENT: &str = "forl.store.coupled-event.v1";
+pub(crate) const CUT: &str = "forl.store.consistent-cut.v1";
 
 /// Stable logical journal name embedded in its coupled records.
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -153,6 +153,11 @@ impl ConsistentCutWitness {
                 let Entry::Data { meta, body } = record.entry else {
                     return Ok(());
                 };
+                let bytes = bodies::verified(blobs, &meta.schema, &body)?;
+                if meta.schema.as_str() == SWEEP_SCHEMA {
+                    // The store's own housekeeping: three numbers, and no effect.
+                    return sweep::check(&bytes);
+                }
                 if meta.schema.as_str() != EVENT {
                     return Err(StoreError::InconsistentCut(format!(
                         "unclassified schema {} in log {} at {}",
@@ -161,10 +166,6 @@ impl ConsistentCutWitness {
                         record.anchor.seq
                     )));
                 }
-                let bytes = match body {
-                    Body::Inline(bytes) => bytes,
-                    Body::Cas(reference) => blobs.read(reference)?,
-                };
                 let (source, operation, event, _, _) = CoupledEvent::decode(&bytes)?;
                 if source != id {
                     return Err(StoreError::InconsistentCut(format!(

@@ -8,6 +8,9 @@ use std::{
     sync::atomic::{AtomicUsize, Ordering},
 };
 
+#[path = "bd_034_1/durability.rs"]
+mod durability;
+
 struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Self {

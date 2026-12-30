@@ -558,17 +558,13 @@ fn backup_retains_provenance_and_payload_without_orphan_source_cas_objects() {
     let mut ledger = h.ledger();
     let payload = vec![b'a'; 16_384];
     let (anchor, _, stored) = h.capture(&mut ledger, "large", &payload, 200, 100, None);
+    let orphan = h.journal.blobs().put(b"cited by no record").unwrap();
     let backup = scratch("backup-copy");
     assert_eq!(h.journal.backup_to(&backup).unwrap(), anchor);
-    // The old source-vintage record nests a raw-blob reference. Its orphan raw
-    // CAS file is not copied, so only a self-contained capture can reopen here.
-    assert!(
-        !backup
-            .join("cas")
-            .join(stored.blob().digest.to_string())
-            .exists()
-    );
+    assert!(!backup.join("cas").join(orphan.digest.to_string()).exists());
     let mut reopened = Journal::open(&backup).unwrap();
+    // The source-vintage record cites the raw blob, so a backup holds it too.
+    assert_eq!(reopened.blobs().read(stored.blob()).unwrap(), payload);
     let rebuilt = DurableVintageLedger::rebuild(&mut reopened, anchor, PARSERS).unwrap();
     assert_eq!(rebuilt, ledger);
     assert_eq!(

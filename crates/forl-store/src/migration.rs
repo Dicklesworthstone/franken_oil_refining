@@ -11,51 +11,16 @@
 //! as a new version. No version is ever dropped from the lock, so the decoder for every version stays named while a
 //! record may cite it.
 
-use crate::{Anchor, Body, CasRef, Entry, Journal, Metadata, StoreError};
+use crate::{
+    Anchor, Body, CasRef, Entry, Journal, LockEvent, MIGRATION_SCHEMA, Metadata, StoreError,
+};
 use forl_registry::schemas::{OwnerRulingsRows, RulingStatus};
-use forl_types::{AxisStamp, Decoder, Digest32, Encoder, RightsLabel, SchemaId};
+use forl_types::{AxisStamp, Digest32, RightsLabel, SchemaId};
 use std::collections::BTreeMap;
-
-/// The schema id of a lock record. Provisional itself: the lock cannot freeze its own schema before the rulings.
-pub const MIGRATION_SCHEMA: &str = "forl.store.migration.v1";
 
 /// The rulings §62.1's registry lock waits on: OPEN-OWN-18 (ADR-003, ADR-004, ADR-005, INT-cc2-1..6 and
 /// OPEN-C0BASIS-01) and OPEN-R1-04 (the refusal registry). §69.4 cites the same condition.
 pub const REGISTRY_LOCK_RULINGS: [&str; 2] = ["OPEN-OWN-18", "OPEN-R1-04"];
-
-/// One lock record.
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub enum LockEvent {
-    /// A version of `domain` enters the lock, provisional: its first layout, or a layout changed before the freeze.
-    Declare {
-        domain: SchemaId,
-        version: u32,
-        layout: Digest32,
-    },
-    /// `domain` freezes at `version`, citing each registry-lock ruling and its ADR.
-    Freeze {
-        domain: SchemaId,
-        version: u32,
-        rulings: Vec<(String, String)>,
-    },
-    /// After the freeze, a changed layout admitted as `version` by its migration record.
-    Migrate {
-        domain: SchemaId,
-        version: u32,
-        layout: Digest32,
-        migration: CasRef,
-    },
-}
-
-impl LockEvent {
-    pub fn domain(&self) -> &SchemaId {
-        match self {
-            Self::Declare { domain, .. }
-            | Self::Freeze { domain, .. }
-            | Self::Migrate { domain, .. } => domain,
-        }
-    }
-}
 
 /// Where a schema stands in the lock.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -194,93 +159,6 @@ fn schema() -> SchemaId {
     SchemaId::parse(MIGRATION_SCHEMA).expect("MIGRATION_SCHEMA is a registry token")
 }
 
-fn encode(event: &LockEvent) -> Vec<u8> {
-    let mut e = Encoder::new();
-    match event {
-        LockEvent::Declare {
-            domain,
-            version,
-            layout,
-        } => {
-            e.field(b"declare");
-            e.field(domain.as_str().as_bytes());
-            e.field(&version.to_le_bytes());
-            e.field(layout.as_bytes());
-        }
-        LockEvent::Freeze {
-            domain,
-            version,
-            rulings,
-        } => {
-            e.field(b"freeze");
-            e.field(domain.as_str().as_bytes());
-            e.field(&version.to_le_bytes());
-            let count = u32::try_from(rulings.len()).expect("a handful of rulings");
-            e.field(&count.to_le_bytes());
-            for (id, adr) in rulings {
-                e.field(id.as_bytes());
-                e.field(adr.as_bytes());
-            }
-        }
-        LockEvent::Migrate {
-            domain,
-            version,
-            layout,
-            migration,
-        } => {
-            e.field(b"migrate");
-            e.field(domain.as_str().as_bytes());
-            e.field(&version.to_le_bytes());
-            e.field(layout.as_bytes());
-            e.field(migration.digest.as_bytes());
-            e.field(&migration.len.to_le_bytes());
-        }
-    }
-    e.into_bytes()
-}
-
-fn decode(bytes: &[u8]) -> Result<LockEvent, StoreError> {
-    let mut d = Decoder::new(MIGRATION_SCHEMA, bytes);
-    let kind = d.field()?;
-    let domain = SchemaId::parse(d.text()?).map_err(StoreError::Id)?;
-    let version = u32::from_le_bytes(d.fixed()?);
-    let event = match kind {
-        b"declare" => LockEvent::Declare {
-            domain,
-            version,
-            layout: Digest32::from_bytes(d.fixed()?),
-        },
-        b"freeze" => {
-            let count = u32::from_le_bytes(d.fixed()?);
-            let mut rulings = Vec::new();
-            for _ in 0..count {
-                rulings.push((d.text()?.to_owned(), d.text()?.to_owned()));
-            }
-            LockEvent::Freeze {
-                domain,
-                version,
-                rulings,
-            }
-        }
-        b"migrate" => LockEvent::Migrate {
-            domain,
-            version,
-            layout: Digest32::from_bytes(d.fixed()?),
-            migration: CasRef {
-                digest: Digest32::from_bytes(d.fixed()?),
-                len: u64::from_le_bytes(d.fixed()?),
-            },
-        },
-        _ => {
-            return Err(StoreError::Codec(
-                d.error(forl_types::DecodeErrorKind::InvalidValue),
-            ));
-        }
-    };
-    d.finish()?;
-    Ok(event)
-}
-
 /// The registry-lock rulings `rulings` does not yet show `Ruled` with an ADR, in [`REGISTRY_LOCK_RULINGS`] order; and
 /// the citations of those it does.
 fn citations(rulings: &OwnerRulingsRows) -> (Vec<String>, Vec<(String, String)>) {
@@ -311,7 +189,7 @@ impl Journal {
                     Body::Inline(bytes) => bytes,
                     Body::Cas(blob) => blobs.read(blob)?,
                 };
-                lock.apply(record.anchor, decode(&bytes)?)?;
+                lock.apply(record.anchor, LockEvent::decode(&bytes)?)?;
             }
             Ok(())
         })?;
@@ -363,15 +241,12 @@ impl Journal {
                             current,
                         });
                     }
-                    (SchemaStatus::Frozen { .. }, Some(migration)) => {
-                        self.blobs().read(migration)?;
-                        LockEvent::Migrate {
-                            domain: domain.clone(),
-                            version,
-                            layout,
-                            migration,
-                        }
-                    }
+                    (SchemaStatus::Frozen { .. }, Some(migration)) => LockEvent::Migrate {
+                        domain: domain.clone(),
+                        version,
+                        layout,
+                        migration,
+                    },
                 }
             }
         };
@@ -436,6 +311,6 @@ impl Journal {
             rights,
             corrects: None,
         };
-        self.append(expected, meta, &encode(event))
+        self.append(expected, meta, &event.encode())
     }
 }
