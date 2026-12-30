@@ -233,6 +233,7 @@ fn verify_ed25519_independent(
     )
     .try_into()
     .unwrap();
+    let human = artifact.get("human").and_then(JsonValue::as_str);
     let role = artifact.get("role").and_then(JsonValue::as_str).unwrap();
     let scope = artifact.get("scope").and_then(JsonValue::as_str).unwrap();
     let class_id = artifact
@@ -286,6 +287,7 @@ fn verify_ed25519_independent(
     enc.field(artifact_id.as_bytes());
     enc.field(signer_key_id.as_bytes());
     enc.field(&pub_bytes);
+    enc.field(human.unwrap_or("").as_bytes());
     enc.field(role.as_bytes());
     enc.field(scope.as_bytes());
     enc.field(class_id.as_bytes());
@@ -696,6 +698,8 @@ fn mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid() {
             dev_key.to_str().unwrap(),
             "--id",
             "tok-a2-001",
+            "--human",
+            "H-0007",
             "--role",
             "OpsManager",
             "--scope",
@@ -720,7 +724,20 @@ fn mint_with_presence_dev_key_tag_bound_and_wire_receipt_valid() {
     assert_eq!(rc, 0, "mint-a2-token failed:\n{tok_out}");
     let tok_json = extract_last_json_line(&tok_out);
     verify_wire_receipt_json(tok_json.get("wire_receipt").unwrap());
-    verify_ed25519_independent(tok_json.get("artifact").unwrap(), KeyClass::NonDurableDev).unwrap();
+    let token = tok_json.get("artifact").unwrap();
+    verify_ed25519_independent(token, KeyClass::NonDurableDev).unwrap();
+    // The separation of duties compares this id with the preparer's, so the signature has to cover it.
+    assert_eq!(
+        token.get("human").and_then(JsonValue::as_str),
+        Some("H-0007")
+    );
+    let JsonValue::Object(mut another) = token.clone() else {
+        panic!("an artifact is an object");
+    };
+    let at = another.iter().position(|(name, _)| name == "human");
+    another[at.unwrap()].1 = JsonValue::String("H-0008".into());
+    let another = JsonValue::Object(another);
+    assert!(verify_ed25519_independent(&another, KeyClass::NonDurableDev).is_err());
 
     // Dev DelegationGrant & Ratification also bind NonDurableDev and emit valid wire receipts.
     let (rc, g_out) = run_in_pty(

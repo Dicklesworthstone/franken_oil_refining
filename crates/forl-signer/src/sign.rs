@@ -37,6 +37,7 @@ impl SignedArtifact {
         enc.field(asked.artifact_id.as_bytes());
         enc.field(self.signer_key_id.as_bytes());
         enc.field(&self.signer_public_key);
+        enc.field(asked.human.as_deref().unwrap_or("").as_bytes());
         enc.field(asked.role.as_bytes());
         enc.field(asked.scope.as_bytes());
         enc.field(asked.class_id.as_deref().unwrap_or("").as_bytes());
@@ -133,6 +134,9 @@ impl SignedArtifact {
             ("signature_hex", text(&hex_encode(&self.signature))),
             ("artifact_digest", text(&self.artifact_digest().to_string())),
         ];
+        if let Some(human) = &asked.human {
+            fields.push(("human", text(human)));
+        }
         if let Some(class) = &asked.class_id {
             fields.push(("class_id", text(class)));
         }
@@ -159,6 +163,7 @@ impl SignedArtifact {
             asked: SignParams {
                 kind: ArtifactKind::parse(req_str(&val, "kind")?)?,
                 artifact_id: own("artifact_id")?,
+                human: maybe("human").map(str::to_owned),
                 role: own("role")?,
                 scope: own("scope")?,
                 class_id: maybe("class_id").map(str::to_owned),
@@ -283,6 +288,7 @@ mod tests {
             }
             // An empty field is signed with the same bytes as none.
             for (name, value) in [
+                ("human", ""),
                 ("approved_by", "nobody"),
                 ("class_id", ""),
                 ("session_cert_id", ""),
@@ -301,7 +307,7 @@ mod tests {
     #[test]
     fn a_changed_artifact_does_not_verify() {
         type Change = fn(&mut SignedArtifact);
-        let changes: [(&str, Change); 16] = [
+        let changes: [(&str, Change); 18] = [
             ("kind", |a| a.asked.kind = ArtifactKind::DelegationGrant),
             ("artifact_id", |a| a.asked.artifact_id.push('x')),
             ("algorithm", |a| a.algorithm = "Ed448".into()),
@@ -311,6 +317,8 @@ mod tests {
             ("signer_fingerprint", |a| {
                 a.signer_fingerprint = Digest32::of("test", b"another");
             }),
+            ("human", |a| a.asked.human = Some("H-0008".into())),
+            ("no human", |a| a.asked.human = None),
             ("role", |a| a.asked.role.push('x')),
             ("scope", |a| a.asked.scope.push('x')),
             ("class_id", |a| a.asked.class_id = None),

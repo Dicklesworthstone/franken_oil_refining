@@ -23,21 +23,24 @@ Three things it does not see. The website's two workspaces (`web/engine`, `web/m
 
 1. `SignParams::check` (`src/asked.rs`) says what may be asked for, and gives an `Asked`. Each kind has its own fields and no others:
 
-   | Kind | Class | Session certificate | Device key | Lasts at most |
-   |---|---|---|---|---|
-   | `dev_key_attestation` | | | the key itself | no limit |
-   | `session_cert` | | | yes | 12 hours |
-   | `a2_token` | yes | yes | | 15 minutes |
-   | `delegation_grant` | yes | | | 90 days |
-   | `ratification` | | | | no limit |
+   | Kind | Human | Class | Session certificate | Device key | Lasts at most |
+   |---|---|---|---|---|---|
+   | `dev_key_attestation` | | | | the key itself | no limit |
+   | `session_cert` | | | | yes | 12 hours |
+   | `a2_token` | yes | yes | yes | | 15 minutes |
+   | `delegation_grant` | | yes | | | 90 days |
+   | `ratification` | | | | | no limit |
 
+   The human is an id and never a name (INV-STORE-03). Whoever checks the separation of duties compares it, so it is signed.
    Ids, roles, scopes and classes are 1 to 128 printable ASCII signs without outer spaces: such a text cannot paint over the screen. Times lie between 1970 and 9999.
 2. Everything else that can go wrong is tried: no two flags name one file, there is a terminal, no output is there already, the key reads, the log opens and is a log.
-3. The person sees all that will be signed (`Asked::shown`): kind, id, role, scope, class, session certificate, device key, subject, both times as dates, and the signing key with its fingerprint, its id and the role and scope it was made for. Below stands the challenge. Typing it back gives a `Confirmed`, which holds what was shown and the key that was shown. Only `src/presence.rs` can make one.
+3. The person sees all that will be signed (`Asked::shown`): kind, id, human, role, scope, class, session certificate, device key, subject, both times as dates, and the signing key with its fingerprint, its id and the role and scope it was made for. Below stands the challenge. Typing it back gives a `Confirmed`, which holds what was shown and the key that was shown. Only `src/presence.rs` can make one.
 4. `sign_dev_artifact` takes a `Confirmed` and nothing else, and refuses another key than the one that was shown.
 5. If a log is given, its line is on the disk before the first file is made. If a file then cannot be written, a second line says `not_written`. So the log may name an artifact that is in no file, and never the other way round. A new key is written before its attestation: it can be there without one, and an attestation is never there without its key. A file that could not be written to its end is taken away again.
 
 A key's role and scope need not be the artifact's: a site's security lead signs the certificates of others. The program shows both and judges neither. Whether a key may sign for a role is for the verifiers to say (BD-081, BD-101).
+
+A grant's envelope, principal, level and second signer are not fields here. They are under the signature only through the subject digest. The person sees that digest and not what is behind it, and `forl-warrant` has to work it out again from the grant's own fields before it believes any of them (BD-080, BD-081).
 
 ## What it says and writes
 

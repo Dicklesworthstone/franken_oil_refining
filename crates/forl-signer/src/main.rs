@@ -89,7 +89,7 @@ const COMMANDS: [(&str, &str); 10] = [
     ),
     (
         "mint-a2-token",
-        "--key PATH --id ID --role ROLE --scope SCOPE --class CLASS --effect-digest B3 --session-cert ID --issued SECS --expires SECS --out PATH",
+        "--key PATH --id ID --human ID --role ROLE --scope SCOPE --class CLASS --effect-digest B3 --session-cert ID --issued SECS --expires SECS --out PATH",
     ),
     (
         "mint-grant",
@@ -161,11 +161,12 @@ fn flags_of(command: &str) -> Vec<(&'static str, Option<&'static str>, bool)> {
 }
 
 /// The flags that say what is asked for. A receipt's request digest covers them.
-const ASKED: [&str; 11] = [
+const ASKED: [&str; 12] = [
     "--class",
     "--device-pub",
     "--effect-digest",
     "--expires",
+    "--human",
     "--id",
     "--issued",
     "--key-id",
@@ -288,6 +289,7 @@ fn cmd_mint_dev_key(args: &[String]) -> Result<u8, Failure> {
     let asked = SignParams {
         kind: ArtifactKind::DevKeyAttestation,
         artifact_id: format!("attest-{key_id}"),
+        human: None,
         role,
         scope,
         class_id: None,
@@ -316,6 +318,7 @@ fn cmd_mint_artifact(command: &str, kind: ArtifactKind, args: &[String]) -> Resu
     let asked = SignParams {
         kind,
         artifact_id: value(&flags, "--id")?,
+        human: flags.get("--human").cloned(),
         role: value(&flags, "--role")?,
         scope: value(&flags, "--scope")?,
         class_id: flags.get("--class").cloned(),
@@ -561,7 +564,7 @@ mod tests {
             .flat_map(|(name, _)| flags_of(name))
             .map(|(flag, _, _)| flag)
             .collect();
-        assert_eq!(all.len(), 26);
+        assert_eq!(all.len(), 27);
         for (command, line) in COMMANDS {
             let own = flags_of(command);
             let given = |left_out: &str| -> Vec<String> {

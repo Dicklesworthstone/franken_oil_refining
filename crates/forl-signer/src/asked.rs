@@ -71,7 +71,8 @@ impl ArtifactKind {
         }
     }
 
-    /// Whether one of this kind names a decision class, a session certificate and a device's key.
+    /// Whether one of this kind names a decision class, a session certificate and a device's key. The kind that names a
+    /// certificate, the A2 token, names its human too.
     const fn names(self) -> [bool; 3] {
         match self {
             Self::DevKeyAttestation | Self::SessionCert => [false, false, true],
@@ -95,6 +96,8 @@ impl ArtifactKind {
 pub struct SignParams {
     pub kind: ArtifactKind,
     pub artifact_id: String,
+    /// The id of the person who releases, never their name (INV-STORE-03).
+    pub human: Option<String>,
     pub role: String,
     pub scope: String,
     pub class_id: Option<String>,
@@ -119,10 +122,12 @@ impl SignParams {
         plain("scope", &self.scope)?;
         let class = self.class_id.as_deref();
         let cert = self.session_cert_id.as_deref();
+        let human = self.human.as_deref();
         let [needs_class, needs_cert, needs_device] = self.kind.names();
         for (name, there, needed) in [
             ("class_id", class.is_some(), needs_class),
             ("session_cert_id", cert.is_some(), needs_cert),
+            ("human", human.is_some(), needs_cert),
             (
                 "device_public_key",
                 self.device_public_key.is_some(),
@@ -134,7 +139,11 @@ impl SignParams {
                 return Err(format!("a {kind} {verb} {name}"));
             }
         }
-        for (name, text) in [("class_id", class), ("session_cert_id", cert)] {
+        for (name, text) in [
+            ("class_id", class),
+            ("session_cert_id", cert),
+            ("human", human),
+        ] {
             if let Some(text) = text {
                 plain(name, text)?;
             }
@@ -180,6 +189,7 @@ impl Asked {
         for (name, value) in [
             ("kind", Some(asked.kind.as_str().to_owned())),
             ("id", Some(asked.artifact_id.clone())),
+            ("human", asked.human.clone()),
             ("role", Some(asked.role.clone())),
             ("scope", Some(asked.scope.clone())),
             ("class", asked.class_id.clone()),
@@ -252,6 +262,7 @@ pub mod tests {
         SignParams {
             kind,
             artifact_id: "a-1".into(),
+            human: cert.then(|| "H-0007".into()),
             role: "OpsManager".into(),
             scope: "SITE-1".into(),
             class_id: class.then(|| "DC-OPS".into()),
@@ -281,6 +292,9 @@ pub mod tests {
         };
         let cert = |text: Option<&'static str>| -> Change {
             Box::new(move |p| p.session_cert_id = text.map(str::to_owned))
+        };
+        let human = |id: Option<&'static str>| -> Change {
+            Box::new(move |p| p.human = id.map(str::to_owned))
         };
         let device = |key: Option<[u8; 32]>| -> Change {
             Box::new(move |p| {
@@ -351,6 +365,18 @@ pub mod tests {
             (cert(Some("cert-2")), vec![A2Token]),
             (cert(Some("")), vec![]),
             (cert(Some("cert-2 ")), vec![]),
+            (
+                human(None),
+                vec![
+                    DevKeyAttestation,
+                    SessionCert,
+                    DelegationGrant,
+                    Ratification,
+                ],
+            ),
+            (human(Some("H-0008")), vec![A2Token]),
+            (human(Some("")), vec![]),
+            (human(Some("H-0008\n")), vec![]),
             (device(None), vec![A2Token, DelegationGrant, Ratification]),
             (device(Some([8; 32])), vec![DevKeyAttestation, SessionCert]),
             (
@@ -396,6 +422,7 @@ pub mod tests {
                 ("its id", "dev-1".into()),
                 ("made for", "Role at Site".into()),
             ];
+            wanted.extend(asked.human.map(|text| ("human", text)));
             wanted.extend(asked.class_id.map(|text| ("class", text)));
             wanted.extend(asked.session_cert_id.map(|text| ("session cert", text)));
             let device = asked.device_public_key;

@@ -3624,6 +3624,13 @@ An independent reader found ways around it, seven times over. Nothing outside it
 Still open: no verifier with real signatures exists, because the custody of the signing keys is not ruled (OPEN-OWN-19); nothing fills in from the
 registers what an effect touches; and nothing compares the payload with the target that the agent names.
 
+## 97) A release token is signed together with the person who gives it (BD-083)
+
+- **Whoever prepares an action may not release it, and that check compares two ids. One of them stood outside the signature.** The id of the person who releases was in no signed
+  field, so anybody who held a token could have put another id beside it. `forl-signer mint-a2-token` now needs `--human ID`, shows it before the person confirms, and signs it.
+- The id is an id and never a name. No other kind of artifact has one.
+- Tokens from before are refused, because they lack the field. They were development tokens and lasted fifteen minutes at most.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
