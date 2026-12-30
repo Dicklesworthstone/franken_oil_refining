@@ -9,8 +9,9 @@
 use forl_claim::{ClaimId, EvidenceClass, EvidenceFloor};
 use forl_registry::Milestone;
 use forl_types::{
-    Digest32, FixKind, NoAuthorityFlags, Refusal, SceFlagId, SceFlags, SeatScope, SiteUid,
-    UtcInstant, WallId, WoCriticality, refusal_catalogue,
+    ActionCall, Digest32, Fix, FixKind, JsonValue, NoAuthorityFlags, Refusal, RefusalClass,
+    RefusalPayload, SceFlagId, SceFlags, SeatScope, SiteUid, UtcInstant, WallId, WoCriticality,
+    refusal_catalogue,
 };
 use forl_warrant::{
     AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState,
@@ -57,6 +58,42 @@ fn assert_all_no_authority_false(flags: &NoAuthorityFlags) {
     assert!(!flags.product_release_authorized());
     assert!(!flags.mechanical_integrity_signoff());
     assert!(!flags.moc_approved());
+}
+
+/// The typed payload (§41.8) of a refusal, read back from its JSON. The role and the verb are made up. Which kind of remedy belongs to
+/// the refusal is the registry's word: a payload with another kind, or with none where the registry asks for a route, is refused.
+fn payload_of(refusal: &Refusal) -> RefusalPayload {
+    let code = refusal.code().value();
+    let call = || ActionCall::new("some_verb", JsonValue::Object(Vec::new()), "forl some verb");
+    let verb = || Fix::Verb(call().expect("a well-formed call"));
+    let person = |act: &str| Fix::HumanAct {
+        act: act.into(),
+        role: "OpsManager".into(),
+    };
+    let (fix, wrong) = match *refusal.fix() {
+        FixKind::None { .. } => (None, verb()),
+        FixKind::HumanAct { act } => (Some(person(act)), person("some other act")),
+        _ => (Some(verb()), person("some act")),
+    };
+    let make = |fix| RefusalPayload::from_refusal(refusal, fix, Vec::new(), Vec::new());
+    assert!(make(Some(wrong)).is_err(), "{code}: another remedy");
+    assert_eq!(make(None).is_err(), fix.is_some(), "{code}: no remedy");
+    let payload = make(fix).unwrap_or_else(|e| panic!("{code}: {e}"));
+    payload
+        .check_registered(refusal_catalogue().expect("catalogue must validate"))
+        .unwrap_or_else(|e| panic!("{code}: {e}"));
+    let read = RefusalPayload::from_json(&payload.to_json());
+    assert_eq!(
+        read.unwrap_or_else(|e| panic!("{code}: {e}")),
+        payload,
+        "{code}"
+    );
+    assert_eq!(
+        (payload.key(), payload.subcase(), payload.what()),
+        (refusal.key(), refusal.subcase(), refusal.what()),
+        "{code}"
+    );
+    payload
 }
 
 fn d(label: &str) -> Digest32 {
@@ -886,6 +923,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         assert_eq!(err.subcase(), subcase);
         assert_eq!(err.exit_code(), 7);
         assert_eq!(err.primary.raised_by(), "forl-warrant");
+        payload_of(&err.primary);
         assert_all_no_authority_false(&err.no_authority);
         err
     };
@@ -2001,7 +2039,7 @@ fn envelope_worst_case_bound_edr_ga_19_exact_cents() {
 }
 
 #[test]
-fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
+fn fe39_epochs_and_reservation_conflict() {
     let reg = shipped(DeploymentOption::A, Milestone::M0);
     let now = base_now();
     let payload = d("payload-epoch-1");
@@ -2083,59 +2121,225 @@ fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
     assert_eq!(loser.subcase(), Some("reservation_conflict"));
     assert_eq!(loser.exit_code(), 6);
     assert_eq!(loser.primary.fix(), &FixKind::ReplanAfter);
+    assert_eq!(payload_of(&loser.primary).exit().value(), 6);
     assert_all_no_authority_false(&loser.no_authority);
+}
 
-    // Every §60.9 Warrant row registered at M0 (206, 215, 301..=313, 401..=408, 411) resolves cleanly.
-    let _cat = refusal_catalogue().expect("catalogue must validate");
-    for (code, expected_exit) in [
-        (206u16, 3u8),
-        (215, 3),
-        (301, 7),
-        (302, 7),
-        (303, 7),
-        (304, 7),
-        (305, 7),
-        (306, 7),
-        (307, 7),
-        (308, 7),
-        (309, 7),
-        (310, 7),
-        (311, 7),
-        (312, 7),
-        (313, 7),
-        (401, 7),
-        (402, 7),
-        (403, 7),
-        (404, 7),
-        (405, 7),
-        (406, 7),
-        (407, 7),
-        (408, 7),
-        (411, 7),
-    ] {
-        let r = Refusal::new(code, None, "forl-warrant", format!("test row {code}"))
-            .unwrap_or_else(|e| panic!("row {code} failed to resolve: {e}"));
-        assert_eq!(r.exit().value(), expected_exit, "exit for row {code}");
+/// Criterion 11. Codes, keys, classes and exits are §60.9's. The remedies are the registry's as they stood on 2026-12-30, and who
+/// changes one changes it here too: §60.9 words one for 215 and 403 only, and the plan's examples for 304 (§44.8) and 405 (§43.6) offer
+/// other ones than the registry does.
+///
+/// The rows that `check()` raises have their payload tested where it raises them; six of these rows have no raiser in this crate yet.
+#[test]
+fn every_warrant_row_has_its_owner_remedy_exit_and_payload() {
+    let act = |act| FixKind::HumanAct { act };
+    let none = |why| FixKind::None { why };
+    let field = "feasibility_witness";
+    let rows = [
+        (206, "promotion_underpowered", FixKind::RegisterStudy),
+        (
+            215,
+            "pack_unacknowledged_gap",
+            FixKind::ResolveOrAcknowledgeGap,
+        ),
+        (
+            301,
+            "info_wall",
+            none("a wall is never crossed by a retry; remove the walled input"),
+        ),
+        (302, "scope_lacks_class", FixKind::ObtainGrant),
+        (
+            303,
+            "human_token_invalid",
+            act("present a valid human token"),
+        ),
+        (304, "no_grant", FixKind::ObtainGrant),
+        (305, "per_action_envelope", FixKind::NarrowDomain),
+        (306, "cumulative_envelope", FixKind::NarrowDomain),
+        (
+            307,
+            "grant_suspended",
+            act("lift kill or suspension or obtain human release"),
+        ),
+        (
+            308,
+            "sod_violation",
+            act("present an independent SoD witness"),
+        ),
+        (
+            309,
+            "gym_authority_on_real_dispatcher",
+            none("gym authority never crosses into the real universe (INC0)"),
+        ),
+        (310, "principal_digest_mismatch", FixKind::ObtainGrant),
+        (311, "approver_budget_exhausted", act("HA-APPROVER-BUDGET")),
+        (312, "grant_exceeds_doa", FixKind::NarrowDomain),
+        (313, "unadjudicated_imported_text", FixKind::OpenReconCase),
+        (401, "isa_l0_l2_or_sis_write", FixKind::NarrowDomain),
+        (402, "moc_required", act("HA-MOC-APPROVE")),
+        (403, "release_without_coa", FixKind::AddMeasurement),
+        (404, "stale_mi_evidence", FixKind::AddMeasurement),
+        (
+            405,
+            "feasibility_witness_missing",
+            FixKind::SupplyInput { field },
+        ),
+        (406, "irreversible_without_dry_run", FixKind::RunSimulation),
+        (407, "whatif_outside_validity", FixKind::NarrowDomain),
+        (
+            408,
+            "regulated_attestation",
+            act("named human signatory performs the regulated act"),
+        ),
+        (
+            411,
+            "stop_work_active",
+            none("stop-work or shutdown is never countermanded (INV-WAR-13)"),
+        ),
+    ];
+    for (code, key, fix) in rows {
+        let (class, exit) = match code {
+            200..300 => (RefusalClass::Evidence, 3),
+            300..400 => (RefusalClass::Authority, 7),
+            _ => (RefusalClass::Safety, 7),
+        };
+        let what = format!("the reason for {code}");
+        let refusal = Refusal::new(code, None, "forl-warrant", what.clone())
+            .unwrap_or_else(|e| panic!("{code}: {e}"));
+        assert_eq!((refusal.key(), refusal.class()), (key, class), "{code}");
+        assert_eq!(refusal.exit().value(), exit, "{code}");
+        assert_eq!(refusal.owner(), "forl-warrant", "{code}");
+        assert_eq!(refusal.raised_by(), "forl-warrant", "{code}");
+        assert_eq!(refusal.fix(), &fix, "{code}");
+        payload_of(&refusal);
+        // A crate that is no raiser of the row cannot raise it.
+        assert!(
+            Refusal::new(code, None, "forl-signer", what).is_err(),
+            "{code}"
+        );
     }
+    let catalogue = refusal_catalogue().expect("catalogue must validate");
+    let registered: BTreeSet<u16> = catalogue
+        .rows()
+        .filter(|row| row.raised_by.contains(&"forl-warrant"))
+        .map(|row| row.code)
+        .collect();
+    let listed = BTreeSet::from(rows.map(|(code, _, _)| code));
+    assert_eq!(listed, registered, "no row of this crate is missing here");
+}
 
-    // Every M0 Warrant subcase resolves with its own raiser, exit, and fix override.
-    for (code, subcase, raiser, expected_exit) in [
-        (302u16, "class_misdeclared", "forl-warrant", 7u8),
-        (303, "presence_step_missing", "forl-signer", 7),
-        (304, "epoch_stale", "forl-warrant", 7),
-        (304, "custody_adr_missing", "forl-signer", 7),
-        (304, "key_class_not_durable", "forl-store", 7),
-        (304, "freeze_without_ruling", "forl-store", 7),
-        (306, "reservation_conflict", "forl-warrant", 6),
-        (311, "planned_card_rate_over_budget", "forl-cli", 7),
+/// Criterion 12, first half: raiser, exit and remedy are the subcase's own.
+#[test]
+fn every_warrant_subcase_due_at_m0_resolves_with_its_own_raiser_exit_and_remedy() {
+    let act = |act| FixKind::HumanAct { act };
+    let none = |why| FixKind::None { why };
+    let durable = "a dev-key record never becomes durable; durable keys await OPEN-OWN-19";
+    for (code, subcase, raiser, exit, fix) in [
+        (
+            302,
+            "class_misdeclared",
+            "forl-warrant",
+            7,
+            FixKind::SupplyInput { field: "class" },
+        ),
+        (
+            303,
+            "presence_step_missing",
+            "forl-signer",
+            7,
+            none("perform the presence step on Z-SIGNER"),
+        ),
+        (304, "epoch_stale", "forl-warrant", 7, FixKind::Reanchor),
+        (
+            304,
+            "custody_adr_missing",
+            "forl-signer",
+            7,
+            act("owner ruling OPEN-OWN-19"),
+        ),
+        (304, "key_class_not_durable", "forl-store", 7, none(durable)),
+        (
+            304,
+            "freeze_without_ruling",
+            "forl-store",
+            7,
+            act("owner ruling"),
+        ),
+        (
+            306,
+            "reservation_conflict",
+            "forl-warrant",
+            6,
+            FixKind::ReplanAfter,
+        ),
+        (
+            311,
+            "planned_card_rate_over_budget",
+            "forl-cli",
+            7,
+            act("HA-APPROVER-BUDGET"),
+        ),
     ] {
-        let r = Refusal::new(
-            code,
-            Some(subcase),
-            raiser,
-            format!("test subcase {code}/{subcase}"),
-        )
-        .unwrap_or_else(|e| panic!("subcase {code}/{subcase} ({raiser}) failed: {e}"));
-        assert_eq!(r.exit().value(), expected_exit, "{code}/{subcase}");
+        let raise = |raiser| Refusal::new(code, Some(subcase), raiser, "why".to_owned());
+        let refusal = raise(raiser).unwrap_or_else(|e| panic!("{code}/{subcase}: {e}"));
+        assert_eq!(refusal.subcase(), Some(subcase));
+        assert_eq!(refusal.exit().value(), exit, "{subcase}");
+        assert_eq!(refusal.fix(), &fix, "{subcase}");
+        payload_of(&refusal);
+        if raiser != "forl-warrant" {
+            assert!(raise("forl-warrant").is_err(), "{subcase} is {raiser}'s");
+        }
     }
+}
+
+/// Criterion 12, second half: this crate runs at M0, so its source names no subcase of a later phase.
+#[test]
+fn no_source_file_names_a_subcase_of_a_later_phase() {
+    const LATER: [&str; 11] = [
+        "diagnostic_visibility_denied",
+        "gym_sis_move",
+        "probe_effect_to_live_sink",
+        "obligation_queue_overflow",
+        "simulate_skipped_with_effect",
+        "loss_matrix_unsimulated",
+        "board_not_public",
+        "policy_not_deployed",
+        "class_served_by_other_verifier",
+        "competing_tenant_shared_digest",
+        "authority_row_not_current",
+    ];
+    let named = |source: &str| LATER.iter().filter(|key| source.contains(**key)).count();
+    let root = include_str!("../src/lib.rs");
+    let modules = [
+        ("boundary", include_str!("../src/boundary.rs")),
+        ("check", include_str!("../src/check.rs")),
+        ("classify", include_str!("../src/classify.rs")),
+        ("envelope", include_str!("../src/envelope.rs")),
+        ("invariants", include_str!("../src/invariants.rs")),
+        ("reserve", include_str!("../src/reserve.rs")),
+        ("types", include_str!("../src/types.rs")),
+    ];
+    let declared = |source: &'static str| -> BTreeSet<&'static str> {
+        let module = |line: &'static str| {
+            let (before, name) = line.trim().split_once("mod ")?;
+            let visible = before.is_empty() || before.starts_with("pub");
+            name.strip_suffix(';').filter(|_| visible)
+        };
+        source.lines().filter_map(module).collect()
+    };
+    let read = BTreeSet::from(modules.map(|(name, _)| name));
+    assert_eq!(declared(root), read, "each module is read here");
+    for (name, source) in modules {
+        assert!(declared(source).is_empty(), "{name} has a file of its own");
+        assert_eq!(named(source), 0, "{name}");
+    }
+    assert_eq!(named(root), 0);
+    // The question can be answered with yes, and each key is a real one.
+    assert_eq!(named("Some(\"gym_sis_move\")"), 1);
+    let catalogue = refusal_catalogue().expect("catalogue must validate");
+    let registered: BTreeSet<&str> = catalogue
+        .rows()
+        .flat_map(|row| row.subcases.iter().map(|subcase| subcase.key))
+        .collect();
+    assert!(LATER.iter().all(|key| registered.contains(key)));
 }
