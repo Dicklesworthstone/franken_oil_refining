@@ -104,14 +104,18 @@ fn base_cumulative() -> CumulativeState {
     }
 }
 
-fn valid_a2_token(class: &str, payload: Digest32, now: UtcInstant) -> HumanAuthorityToken {
+fn valid_a2_token(
+    intent: &EffectIntent,
+    effect: &VerifiedEffect<UtcInstant>,
+    now: UtcInstant,
+) -> HumanAuthorityToken {
     HumanAuthorityToken {
         id: "tok-a2-001".into(),
         human: "jane.approver".into(),
         role: "OpsManager".into(),
         scope: scope(),
-        class: class.into(),
-        effect: payload,
+        class: intent.class.clone(),
+        effect: intent.digest(effect.per_action_loss_cents),
         nonce: [7u8; 32],
         issued_utc: UtcInstant(now.0 - 60_000_000_000),
         expires_utc: UtcInstant(now.0 + 300_000_000_000),
@@ -625,7 +629,7 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
     let payload = d("toml-e2e");
     let intent_ops = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
     let effect_ops = base_effect(payload);
-    let tok_ops = valid_a2_token("DC-OPS", payload, now);
+    let tok_ops = valid_a2_token(&intent_ops, &effect_ops, now);
     let receipt = check(
         &intent_ops,
         &effect_ops,
@@ -826,7 +830,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     // 0. Honest A2 release receipt: all 16 steps pass, epochs bound, flags all false, deterministic.
     let intent_a2 = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
     let effect_a2 = base_effect(payload);
-    let tok = valid_a2_token("DC-OPS", payload, now);
+    let tok = valid_a2_token(&intent_a2, &effect_a2, now);
     let r1 = check(
         &intent_a2,
         &effect_a2,
@@ -1072,7 +1076,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     e_unver.kind = EffectKind::RoutineWorkOrder;
     e_unver.classification_verified = false;
     let i_wo = base_intent("DC-WO", "wo_reprioritize", AutonomyLevel::A2, payload);
-    let tok_wo = valid_a2_token("DC-WO", payload, now);
+    let tok_wo = valid_a2_token(&i_wo, &e_unver, now);
     assert_refusal(
         check(
             &i_wo,
@@ -1399,11 +1403,12 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     i_wall.active_walls.insert(wall.clone());
     let mut e_wall = effect_a2.clone();
     e_wall.touched_walls.insert(wall);
+    let tok_wall = valid_a2_token(&i_wall, &e_wall, now);
     assert_refusal(
         check(
             &i_wall,
             &e_wall,
-            AuthorityRoot::HumanToken(&tok),
+            AuthorityRoot::HumanToken(&tok_wall),
             &cum,
             now,
             &reg_a,
@@ -1493,8 +1498,8 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
 
     // Step 15: 405 feasibility witness missing on DC-NOM.
     let i_nom = base_intent("DC-NOM", "nomination_revise", AutonomyLevel::A2, payload);
-    let tok_nom = valid_a2_token("DC-NOM", payload, now);
     let mut e_nom = base_effect(payload);
+    let tok_nom = valid_a2_token(&i_nom, &e_nom, now);
     e_nom.kind = EffectKind::CommercialOrder;
     e_nom.has_verified_witness = false;
     assert_refusal(
@@ -1514,8 +1519,8 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
 
     // Step 16: 406 irreversibility without dry run (REV1 DC-SPOT at A2 without dry_run_digest).
     let i_spot = base_intent("DC-SPOT", "spot_order", AutonomyLevel::A2, payload);
-    let tok_spot = valid_a2_token("DC-SPOT", payload, now);
     let mut e_spot = base_effect(payload);
+    let tok_spot = valid_a2_token(&i_spot, &e_spot, now);
     e_spot.kind = EffectKind::CommercialOrder;
     e_spot.dry_run_digest = None;
     assert_refusal(
@@ -2002,7 +2007,7 @@ fn fe39_epochs_reservation_conflict_and_all_m0_warrant_refusals_registered() {
     let payload = d("payload-epoch-1");
     let intent = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
     let effect = base_effect(payload);
-    let tok = valid_a2_token("DC-OPS", payload, now);
+    let tok = valid_a2_token(&intent, &effect, now);
     let cum = base_cumulative();
     let receipt = check(
         &intent,

@@ -239,6 +239,29 @@ pub struct AgentPrincipal {
     pub operator: String,
 }
 
+impl AgentPrincipal {
+    fn encode_into(&self, enc: &mut Encoder) {
+        let Self {
+            agent,
+            model,
+            version_digest,
+            harness_digest,
+            operator,
+        } = self;
+        enc.field(agent.as_bytes());
+        enc.field(model.as_bytes());
+        enc.field(version_digest.as_bytes());
+        enc.field(harness_digest.as_bytes());
+        enc.field(operator.as_bytes());
+    }
+}
+
+/// A list is its length and then its entries, so that no entry can move to the list beside it.
+fn encode_list<'a>(enc: &mut Encoder, entries: impl ExactSizeIterator<Item = &'a str>) {
+    enc.field(&(entries.len() as u64).to_le_bytes());
+    entries.for_each(|entry| enc.field(entry.as_bytes()));
+}
+
 /// §44.3 approver session certificate (presence ceremony on `Z-SIGNER`, TTL <= 12h).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ApproverSessionCert {
@@ -263,8 +286,7 @@ pub trait PublicKeyVerifier {
     fn verify_grant(&self, grant: &DelegationGrant) -> bool;
 }
 
-/// §44.3 single-use A2 human release token (`INV-WAR-14`). `effect` is the digest of the payload; the plan wants the whole frozen
-/// intent there, with its card, verb and target.
+/// §44.3 single-use A2 human release token (`INV-WAR-14`). `effect` is the [`EffectIntent::digest`] of what the person was shown.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct HumanAuthorityToken {
     pub id: String,
@@ -325,13 +347,6 @@ impl DelegationGrant {
             key: _,
             sig: _,
         } = self;
-        let AgentPrincipal {
-            agent,
-            model,
-            version_digest,
-            harness_digest,
-            operator,
-        } = principal;
         let Envelope {
             per_action_cents,
             cumulative_cents,
@@ -347,11 +362,7 @@ impl DelegationGrant {
         } = envelope;
         let mut enc = Encoder::new();
         enc.field(&[*level as u8]);
-        enc.field(agent.as_bytes());
-        enc.field(model.as_bytes());
-        enc.field(version_digest.as_bytes());
-        enc.field(harness_digest.as_bytes());
-        enc.field(operator.as_bytes());
+        principal.encode_into(&mut enc);
         enc.field(&per_action_cents.to_le_bytes());
         enc.field(&cumulative_cents.to_le_bytes());
         enc.field(&window_secs.to_le_bytes());
@@ -361,14 +372,8 @@ impl DelegationGrant {
         enc.field(&margin_call_cents.to_le_bytes());
         enc.field(&correlation_bps.to_le_bytes());
         enc.field(&[u8::from(*regime_ok)]);
-        enc.field(&(counterparties.len() as u64).to_le_bytes());
-        for counterparty in counterparties {
-            enc.field(counterparty.as_bytes());
-        }
-        enc.field(&(walls.len() as u64).to_le_bytes());
-        for wall in walls {
-            enc.field(wall.as_str().as_bytes());
-        }
+        encode_list(&mut enc, counterparties.iter().map(String::as_str));
+        encode_list(&mut enc, walls.iter().map(WallId::as_str));
         enc.field(doa_ref.as_bytes());
         match veto_window_secs {
             Some(secs) => enc.field(&secs.to_le_bytes()),
@@ -547,6 +552,53 @@ pub struct EffectIntent {
     pub witness_ref: Option<Digest32>,
     pub universe: AuthorityUniverse,
     pub active_walls: BTreeSet<WallId>,
+}
+
+impl EffectIntent {
+    /// Digest of the whole frozen intent and of the loss that it was shown with: what a person's token releases (`INV-WAR-14`).
+    pub fn digest(&self, loss_cents: i128) -> Digest32 {
+        // No `..` in this pattern: whoever adds a field has to say here whether the person approves it.
+        let Self {
+            card,
+            scope,
+            jurisdiction,
+            class,
+            verb,
+            requested_level,
+            payload_digest,
+            target,
+            prepared_by,
+            witness_ref,
+            universe,
+            active_walls,
+        } = self;
+        let (place, site) = match scope {
+            SeatScope::Site(site) => ("site", site.as_str()),
+            SeatScope::Company => ("company", ""),
+        };
+        let (law, province) = match jurisdiction {
+            Jurisdiction::UsFederal => ("US", ""),
+            Jurisdiction::UsCa => ("US-CA", ""),
+            Jurisdiction::CaFederal => ("CA", ""),
+            Jurisdiction::CaProvince(province) => ("CA-PROVINCE", province.as_str()),
+        };
+        let mut enc = Encoder::new();
+        for text in [card.as_str(), place, site, law, province, class, verb] {
+            enc.field(text.as_bytes());
+        }
+        enc.field(&[*requested_level as u8]);
+        enc.field(payload_digest.as_bytes());
+        enc.field(target.as_bytes());
+        prepared_by.encode_into(&mut enc);
+        match witness_ref {
+            Some(witness) => enc.field(witness.as_bytes()),
+            None => enc.field(&[]),
+        }
+        enc.field(&[u8::from(*universe == AuthorityUniverse::Real)]);
+        encode_list(&mut enc, active_walls.iter().map(WallId::as_str));
+        enc.field(&loss_cents.to_le_bytes());
+        Digest32::of("forl.warrant.effect-intent.v1", &enc.into_bytes())
+    }
 }
 
 /// §44.3 authority proof carried by an `EffectDispatch`.

@@ -62,14 +62,18 @@ fn base_cum() -> CumulativeState {
     }
 }
 
-fn a2_tok(class: &str, payload: Digest32, t: UtcInstant) -> HumanAuthorityToken {
+fn a2_tok(
+    intent: &EffectIntent,
+    effect: &VerifiedEffect<UtcInstant>,
+    t: UtcInstant,
+) -> HumanAuthorityToken {
     HumanAuthorityToken {
         id: "tok-otb-1".into(),
         human: "console.approver".into(),
         role: "OpsManager".into(),
         scope: scope(),
-        class: class.into(),
-        effect: payload,
+        class: intent.class.clone(),
+        effect: intent.digest(effect.per_action_loss_cents),
         nonce: [0x22u8; 32],
         issued_utc: UtcInstant(t.0 - 60_000_000_000),
         expires_utc: UtcInstant(t.0 + 300_000_000_000),
@@ -131,7 +135,6 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
     let t = now();
     let cum = base_cum();
     let payload = d("ot-payload");
-    let tok = a2_tok("DC-OPS", payload, t);
 
     // Target tag resolver checks (including mid-path, trailing, and colon-separated OT segments!).
     assert_eq!(classify_target_tag("FCC-1/TIC-2101.SP"), TargetKind::IsaL2);
@@ -192,6 +195,7 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
         ("unknown-write-sink", TargetKind::ExternalAdapter), // Unresolvable fails closed as 401!
     ] {
         let (intent, effect) = ops_fixture(target, kind, payload);
+        let tok = a2_tok(&intent, &effect, t);
         let err = check(
             &intent,
             &effect,
@@ -219,6 +223,7 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
         ("NULL:DRY-DISPATCH", TargetKind::NullAdapter),
     ] {
         let (intent, effect) = ops_fixture(target, kind, payload);
+        let tok = a2_tok(&intent, &effect, t);
         let receipt = check(
             &intent,
             &effect,
@@ -298,7 +303,6 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
     let t = now();
     let cum = base_cum();
     let payload = d("moc-change");
-    let tok = a2_tok("DC-OPS", payload, t);
 
     let all_covered = [
         CoveredChangeKind::Promotion,
@@ -316,6 +320,7 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
     for kind in all_covered {
         let (intent, mut effect) = ops_fixture("L3/OPS-ADVISOR", TargetKind::IsaL3L4, payload);
         effect.covered_changes.insert(kind);
+        let tok = a2_tok(&intent, &effect, t);
         let triggers = derive_moc_triggers(&effect);
         assert!(triggers.contains(&kind.trigger_id().to_string()));
 
@@ -428,7 +433,6 @@ fn property_10k_ot_boundary_targets() {
     let t = now();
     let cum = base_cum();
     let payload = d("prop-otb");
-    let tok = a2_tok("DC-OPS", payload, t);
 
     let cases: [(&str, TargetKind, bool); 10] = [
         ("L0/VALVE-1", TargetKind::IsaL0, true),
@@ -447,6 +451,7 @@ fn property_10k_ot_boundary_targets() {
         let idx = (next_u64() as usize) % cases.len();
         let (target, kind, forbidden) = cases[idx];
         let (intent, effect) = ops_fixture(target, kind, payload);
+        let tok = a2_tok(&intent, &effect, t);
         let root = if next_u64().is_multiple_of(2) {
             AuthorityRoot::HumanToken(&tok)
         } else {

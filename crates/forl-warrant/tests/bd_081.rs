@@ -7,16 +7,17 @@
 use forl_registry::Milestone;
 use forl_types::{
     Digest32, FixKind, NoAuthorityFlags, PayloadParts, RefusalPayload, SceFlags, SeatId, SeatScope,
-    SiteUid, SubcaseKey, UtcInstant, refusal_catalogue,
+    SiteUid, SubcaseKey, UtcInstant, WallId, refusal_catalogue,
 };
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityProof, AuthorityRoot, AuthorityUniverse,
     AutonomyLevel, CumulativeState, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
     Envelope, EpochSet, GymApproval, HumanAuthorityToken, Jurisdiction, KillState, LimitId,
-    LimitQuota, MAX_SESSION_CERT_TTL_NS, PublicKeyVerifier, ReleaseBasis, ReleasedBy,
-    ReservationLedger, ReservationState, ReserveRequest, StopWorkState, TargetKind, VerifiedEffect,
-    WarrantCheckReceipt, WarrantRegistry, build_303_payload, build_epoch_stale_payload,
-    build_reservation_conflict_payload, reject_gym_approval_on_real_dispatcher,
+    LimitQuota, MAX_A2_TOKEN_TTL_NS, MAX_SESSION_CERT_TTL_NS, PublicKeyVerifier, ReleaseBasis,
+    ReleasedBy, ReservationLedger, ReservationState, ReserveRequest, StopWorkState, TargetKind,
+    VerifiedEffect, WarrantCheckReceipt, WarrantRegistry, build_303_payload,
+    build_epoch_stale_payload, build_reservation_conflict_payload,
+    reject_gym_approval_on_real_dispatcher,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
@@ -126,13 +127,14 @@ fn fixture_chain(
     let mut cert = session_cert("cert-shift-1", scope(), device_key, t);
     cert.root_sig = verifier.expected_cert_sig(&cert);
 
+    let (intent, effect) = ops_intent_effect(payload);
     let mut tok = HumanAuthorityToken {
         id: token_id.into(),
         human: "jane.approver".into(),
         role: "OpsManager".into(),
         scope: scope(),
         class: "DC-OPS".into(),
-        effect: payload,
+        effect: intent.digest(effect.per_action_loss_cents),
         nonce: [0x5Au8; 32],
         issued_utc: UtcInstant(t.0 - 30_000_000_000),
         expires_utc: UtcInstant(t.0 + 300_000_000_000),
@@ -258,8 +260,9 @@ fn double_spend_and_digest_swap_refuse_303() {
     .unwrap_err();
     assert_eq!(swap_err.code(), 303);
     assert_eq!(swap_err.exit_code(), 7);
-    assert!(swap_err.primary.what().contains(&d1.to_string()));
-    assert!(swap_err.primary.what().contains(&d2.to_string()));
+    let asked = intent_b.digest(effect_b.per_action_loss_cents);
+    assert!(swap_err.primary.what().contains(&tok.effect.to_string()));
+    assert!(swap_err.primary.what().contains(&asked.to_string()));
     assert_flags_false(&swap_err.no_authority);
 }
 
@@ -295,7 +298,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
     // 2. Expired session cert -> 303; >12h session cert -> 303.
     let mut cum_exp_cert = cum.clone();
     let mut bad_cert = cert.clone();
-    bad_cert.expires_utc = UtcInstant(t.0 - 1);
+    bad_cert.expires_utc = UtcInstant(t.0 - 1_000_000_000);
     bad_cert.root_sig = v.expected_cert_sig(&bad_cert);
     cum_exp_cert
         .session_certs
@@ -319,7 +322,8 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
 
     let mut cum_long_cert = cum.clone();
     let mut long_cert = cert.clone();
-    long_cert.expires_utc = UtcInstant(long_cert.issued_utc.0 + MAX_SESSION_CERT_TTL_NS + 1);
+    long_cert.expires_utc =
+        UtcInstant(long_cert.issued_utc.0 + MAX_SESSION_CERT_TTL_NS + 1_000_000_000);
     long_cert.root_sig = v.expected_cert_sig(&long_cert);
     cum_long_cert
         .session_certs
@@ -343,7 +347,7 @@ fn chain_breaks_303_revoked_device_307_and_gym_to_real_309() {
 
     // 3. Expired token -> 303; missing/zero nonce -> 303; forged signature -> 303.
     let mut tok_exp = tok.clone();
-    tok_exp.expires_utc = UtcInstant(t.0 - 1);
+    tok_exp.expires_utc = UtcInstant(t.0 - 1_000_000_000);
     tok_exp.sig = v.expected_tok_sig(&cert, &tok_exp);
     assert_eq!(
         forl_warrant::check(
@@ -466,11 +470,12 @@ fn make_receipt(card: &str, cents: i128, epochs: EpochSet) -> WarrantCheckReceip
     };
     let t = now();
     let payload = d(card);
-    let (_cert, tok, mut cum) = fixture_chain(&v, &format!("tok-{card}"), payload, t);
+    let (_cert, mut tok, mut cum) = fixture_chain(&v, &format!("tok-{card}"), payload, t);
     cum.epochs = epochs;
     let (mut intent, mut effect) = ops_intent_effect(payload);
     intent.card = card.into();
     effect.per_action_loss_cents = cents;
+    tok.effect = intent.digest(cents);
     check(
         &intent,
         &effect,
@@ -911,11 +916,12 @@ fn a_draft_reserves_nothing() {
     let t = now();
     let payload = d("journal");
     let (cert, mut tok, cum) = fixture_chain(&v, "tok-journal", payload, t);
-    tok.class = "DC-FIN-CLOSE".into();
-    tok.sig = v.expected_tok_sig(&cert, &tok);
     let (mut intent, mut effect) = ops_intent_effect(payload);
     intent.class = "DC-FIN-CLOSE".into();
     intent.verb = "journal_draft".into();
+    tok.class = intent.class.clone();
+    tok.effect = intent.digest(effect.per_action_loss_cents);
+    tok.sig = v.expected_tok_sig(&cert, &tok);
     effect.dry_run_digest = Some(d("dry-run"));
     let mut ledger = ReservationLedger::new(base_epochs());
     ledger.insert_quota(LimitQuota::new("LIM-1", 1_000));
@@ -944,6 +950,157 @@ fn a_draft_reserves_nothing() {
         };
         let refusal = ledger.authorize_and_reserve(&request, t).unwrap_err();
         assert_eq!(refusal.code(), 303, "{level:?}");
+    }
+}
+
+/// A signature covers whole seconds, so a token or a session certificate that states a fraction is not the one that was signed.
+#[test]
+fn a_time_with_a_fraction_of_a_second_is_refused() {
+    type Change = fn(&mut ApproverSessionCert, &mut HumanAuthorityToken);
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let v = DevMacVerifier {
+        root_pub: d("z-signer-dev-root"),
+    };
+    let t = now();
+    let payload = d("whole-seconds");
+    let (intent, effect) = ops_intent_effect(payload);
+    let release = |change: Change| {
+        let (mut cert, mut tok, mut cum) = fixture_chain(&v, "tok-seconds", payload, t);
+        change(&mut cert, &mut tok);
+        cert.root_sig = v.expected_cert_sig(&cert);
+        tok.sig = v.expected_tok_sig(&cert, &tok);
+        cum.session_certs.insert(cert.id.clone(), cert);
+        forl_warrant::check(
+            &intent,
+            &effect,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            t,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+            &v,
+        )
+    };
+    release(|_, tok| tok.expires_utc.0 = tok.issued_utc.0 + MAX_A2_TOKEN_TTL_NS)
+        .expect("a token may run for 15 minutes");
+    release(|cert, _| cert.expires_utc.0 = cert.issued_utc.0 + MAX_SESSION_CERT_TTL_NS)
+        .expect("a session certificate may run for 12 hours");
+    let faults: [(&str, Change); 6] = [
+        ("token's start", |_, tok| tok.issued_utc.0 -= 1),
+        ("token's end", |_, tok| tok.expires_utc.0 -= 1),
+        ("a second over 15 minutes", |_, tok| {
+            tok.expires_utc.0 = tok.issued_utc.0 + MAX_A2_TOKEN_TTL_NS + 1_000_000_000;
+        }),
+        ("certificate's start", |cert, _| cert.issued_utc.0 -= 1),
+        ("certificate's end", |cert, _| cert.expires_utc.0 -= 1),
+        ("a second over 12 hours", |cert, _| {
+            cert.expires_utc.0 = cert.issued_utc.0 + MAX_SESSION_CERT_TTL_NS + 1_000_000_000;
+        }),
+    ];
+    for (what, change) in faults {
+        let refusal = release(change).expect_err(what);
+        assert_eq!(refusal.code(), 303, "{what}");
+        assert!(refusal.primary.what().contains("TTL"), "{what}");
+    }
+}
+
+/// INV-WAR-14: a token releases what its approver was shown and nothing else. Every change to the intent or to its loss needs another
+/// token. The digest's value was calculated without this crate (every field by hand, BLAKE3 by `b3sum`).
+#[test]
+fn a_token_releases_only_what_its_approver_saw() {
+    type Change = (&'static str, fn(&mut EffectIntent, &mut i128));
+    let (mut intent, effect) = ops_intent_effect(Digest32::from_bytes([0x33; 32]));
+    intent.prepared_by.version_digest = Digest32::from_bytes([0x11; 32]);
+    intent.prepared_by.harness_digest = Digest32::from_bytes([0x22; 32]);
+    intent.witness_ref = Some(Digest32::from_bytes([0x44; 32]));
+    intent.active_walls = [WallId::parse("WALL-TRADE").unwrap()].into();
+    assert_eq!(
+        intent.digest(effect.per_action_loss_cents).to_string(),
+        "2fb89651c08e3cff1c338f579e5235a94b1a3103cf0588ba87abcd43fe2c022c"
+    );
+
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let v = DevMacVerifier {
+        root_pub: d("z-signer-dev-root"),
+    };
+    let t = now();
+    let (cert, mut tok, cum) = fixture_chain(&v, "tok-seen", intent.payload_digest, t);
+    tok.effect = intent.digest(effect.per_action_loss_cents);
+    tok.sig = v.expected_tok_sig(&cert, &tok);
+    let release = |intent: &EffectIntent, loss_cents: i128| {
+        let mut effect = effect.clone();
+        effect.payload_digest = intent.payload_digest;
+        effect.per_action_loss_cents = loss_cents;
+        forl_warrant::check(
+            intent,
+            &effect,
+            AuthorityRoot::HumanToken(&tok),
+            &cum,
+            t,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+            &v,
+        )
+    };
+    release(&intent, effect.per_action_loss_cents).expect("what the approver saw goes out");
+
+    let changes: [Change; 18] = [
+        ("another card", |i, _| i.card = "card-a2-2".into()),
+        ("another site", |i, _| {
+            i.scope = SeatScope::Site(SiteUid::parse("SITE-000413").unwrap());
+        }),
+        ("the company", |i, _| i.scope = SeatScope::Company),
+        ("another law", |i, _| i.jurisdiction = Jurisdiction::UsCa),
+        ("a province", |i, _| {
+            i.jurisdiction = Jurisdiction::CaProvince("AB".into());
+        }),
+        ("another class", |i, _| i.class = "DC-WO".into()),
+        ("another verb", |i, _| i.verb = "card_draft".into()),
+        ("another payload", |i, _| i.payload_digest = d("other")),
+        ("another target", |i, _| {
+            i.target = "UNIT-CDU-1/OPTIMIZER".into();
+        }),
+        ("another agent", |i, _| i.prepared_by.agent.push('2')),
+        ("another model", |i, _| i.prepared_by.model.push('2')),
+        ("another version", |i, _| {
+            i.prepared_by.version_digest = d("v2");
+        }),
+        ("another harness", |i, _| {
+            i.prepared_by.harness_digest = d("h2");
+        }),
+        ("another operator", |i, _| i.prepared_by.operator.push('2')),
+        ("no witness", |i, _| i.witness_ref = None),
+        ("a wall taken down", |i, _| i.active_walls.clear()),
+        ("one cent more to lose", |_, loss| *loss += 1),
+        ("one cent less to lose", |_, loss| *loss -= 1),
+    ];
+    for (what, change) in changes {
+        let (mut other, mut loss) = (intent.clone(), effect.per_action_loss_cents);
+        change(&mut other, &mut loss);
+        let refusal = release(&other, loss).expect_err(what);
+        let step = refusal
+            .all_failures
+            .iter()
+            .find(|f| f.step == "authority_root")
+            .unwrap_or_else(|| panic!("{what}: {:?}", refusal.all_failures));
+        assert_eq!(step.code, 303, "{what}");
+        assert!(
+            step.detail.contains("digest swap"),
+            "{what}: {}",
+            step.detail
+        );
+    }
+    // The level and the universe decide earlier which root is asked for at all, so only the digest can tell here.
+    let seen = intent.digest(effect.per_action_loss_cents);
+    for (level, universe) in [
+        (AutonomyLevel::A1, AuthorityUniverse::Real),
+        (AutonomyLevel::A2, AuthorityUniverse::Gym),
+    ] {
+        intent.requested_level = level;
+        intent.universe = universe;
+        assert_ne!(intent.digest(effect.per_action_loss_cents), seen);
     }
 }
 

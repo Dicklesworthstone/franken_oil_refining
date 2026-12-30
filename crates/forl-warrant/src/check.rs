@@ -55,6 +55,11 @@ pub fn is_advisory_draft_verb(verb: &str) -> bool {
     )
 }
 
+/// A signature covers whole seconds, so a time with a fraction is not the one that was signed.
+fn whole_seconds(times: [UtcInstant; 2]) -> bool {
+    times.iter().all(|t| t.0 % SECOND_NS == 0)
+}
+
 /// How long a person has for a veto once the effect is reserved: at A3 always, above it where the class asks for one.
 fn veto_secs(level: AutonomyLevel, class: Option<&DecisionClass>, grant: &DelegationGrant) -> u64 {
     let by_class =
@@ -414,7 +419,7 @@ pub fn check(
                     && g.nonce != [0u8; 32]
                     && g.issued <= now
                     && g.expires.0.saturating_sub(g.issued.0) <= MAX_GRANT_TTL_NS
-                    && [g.issued, g.expires].iter().all(|t| t.0 % SECOND_NS == 0)
+                    && whole_seconds([g.issued, g.expires])
                     && signer != witness
                     && signer != op
                     && witness != op
@@ -786,13 +791,14 @@ fn verify_a2_token(
             ),
         );
     }
-    if tok.effect != effect.payload_digest {
+    let asked = intent.digest(effect.per_action_loss_cents);
+    if tok.effect != asked {
         return (
             303,
             false,
             format!(
-                "A2 human token `{}` digest swap: token bound to {} but effect digest is {} (INV-WAR-14)",
-                tok.id, tok.effect, effect.payload_digest
+                "A2 human token `{}` digest swap: token bound to {} but the digest of this intent and its loss is {} (INV-WAR-14)",
+                tok.id, tok.effect, asked
             ),
         );
     }
@@ -810,12 +816,13 @@ fn verify_a2_token(
         .expires_utc
         .checked_duration_since(tok.issued_utc)
         .is_ok_and(|d| d.0 > 0 && d.0 <= MAX_A2_TOKEN_TTL_NS);
-    if !(tok.issued_utc <= now && tok.expires_utc > now && ttl_ok) {
+    let whole = whole_seconds([tok.issued_utc, tok.expires_utc]);
+    if !(tok.issued_utc <= now && tok.expires_utc > now && ttl_ok && whole) {
         return (
             303,
             false,
             format!(
-                "A2 human token `{}` expired, post-dated, or exceeds 15m TTL",
+                "A2 human token `{}` expired, post-dated, or exceeds 15m TTL, or states a fraction of a second",
                 tok.id
             ),
         );
@@ -861,12 +868,13 @@ fn verify_a2_token(
                 ),
             );
         }
-        if !(cert.issued_utc <= now && cert.expires_utc > now && cert_ttl_ok) {
+        let whole = whole_seconds([cert.issued_utc, cert.expires_utc]);
+        if !(cert.issued_utc <= now && cert.expires_utc > now && cert_ttl_ok && whole) {
             return (
                 303,
                 false,
                 format!(
-                    "session cert `{}` expired, post-dated, or exceeds 12h TTL",
+                    "session cert `{}` expired, post-dated, or exceeds 12h TTL, or states a fraction of a second",
                     cert.id
                 ),
             );
