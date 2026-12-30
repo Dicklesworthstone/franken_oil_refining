@@ -2821,7 +2821,7 @@ aromatics, which takes heat, and more paraffins crack, which gives some back.
 - **The heaters burn** since RC-33.66, as in "What the heaters burn for each barrel", and since RC-33.70 the refinery's own gas, as in "The refinery burns its own gas". The outlets of the reformer and the hydrotreater warm their feeds.
 - **Two places are colder than its cooling water,** and a loop of propane serves them since RC-33.83, as in "Cold that water cannot give".
 - **Its heat closes** from crude to cooling tower since RC-33.89, as in "Nothing for free".
-- **No freezing point for the kerosene.** Two rules that would tell it were stamped and lost ([RC-36](../evidence/RC-36/result.md)). An equation over gravity and boiling point misses 65 real jet fuels by 6.05 K where 5 were allowed. With one measured cut of the same crude beside it, it misses five steps between cuts of two crudes by 6.6 K where 3.9 were allowed.
+- **No freezing point for the kerosene.** Three rules that would tell it were stamped and lost ([RC-36](../evidence/RC-36/result.md)). An equation over gravity and boiling point misses 65 real jet fuels by 6.05 K where 5 were allowed. With one measured cut of the same crude beside it, it misses five steps between cuts of two crudes by 6.6 K where 3.9 were allowed. A plain slope from one measured cut of the same crude misses nine others by 4.6 K where 4.4 were allowed, and one of them by 8 K. It would put FORL's kerosene 8 K below the limit of Jet A, so the limit lies inside the error.
 - **What is not there:** the desalter's water, the vacuum tower's ejectors, the sulfur of the naphtha (up to 0.06%, which its hydrotreater would take out), and units for what the coker and the cracker make. The coker's naphtha is sold untreated.
 
 **Which refinery is for what.** `published_refinery.rs` is the one to hold units against their plants, because it gives them their plants' feeds. `plant_state.rs` writes its
@@ -2940,7 +2940,7 @@ for each barrel of crude, and in how many months it was the best. The crude cost
 - **The usual setting is not the best one.** The prices of 466 months nearly always ask for the same thing: draw more from the tower and leave less for the units behind it, kerosene above all. Whoever knew every month's prices beforehand would
   gain nothing worth telling over H.
 - **The answer is too simple, because no quality is looked at.** Kerosene is dearer than what the units behind the tower make of the same oil, so more of it always pays. A real refinery stops where its kerosene would freeze too early for an aeroplane.
-  FORL has no law for that: two were stamped, tried on real fuels and lost (RC-36). Until one holds, the winner is the setting that draws the most.
+  FORL has no law for that: three were stamped, tried on real fuels and crudes, and lost (RC-36). Until one holds, the winner is the setting that draws the most.
 - **H stands at the edge of what was tried.** The plant's laws let it go further: with 1300 thousandths of kerosene, 1000 of diesel and 1060 of gas oil the refinery still runs. At 1400 the calculation of the tower finds no end, and at 1050 of diesel
   the hydrotreater gets more oil than its law covers. Nothing searches there, for the reason above.
 - **With Merey the menu gets shorter.** With 200 thousandths of her, setting C sends the diesel hydrotreater a little less oil than its law covers, so the command names it with its refusal code. H stays the best of the others.

@@ -61,4 +61,36 @@ Told as promised: Doba's two lighter cuts freeze at −122 (10 to 80 °C) and �
 - One measured cut takes away most of that miss (32 K become 7), but not enough to say whether a kerosene meets a limit that others meet by one or two kelvins.
 - What is left to try is a crude's own table with several measured cuts, read between its lines, or a law that knows how much long paraffin a cut holds. Any new attempt needs crudes that are not named in these files.
 
-`python3 judge.py` beside this file gives every number above again, except the misses over slices, with the index and of FORL's own kerosene, which were made with drafts that are not in the repository.
+## Third rule: a plain slope from the crude's own measured cut loses by a little
+
+`rule3.md` was stamped on 30 December 2026 at 05:57:27 (DigiCert) and 05:57:28 UTC (FreeTSA). After that `judge3.py` opened the freezing points of ten assays that a helper had copied into covered files. Nobody but the helper had read them.
+
+| | Judgment | Asked | Found | |
+|---|---|---|---|---|
+| 1 | Root mean square over the lightest cut of nine crudes | at most 4.4 K | 4.59 K | lost |
+| 2 | Smaller than a flat number that knows the answers | below 8.99 K | 4.59 K | won |
+| 3 | The width, two steps of Kutubu | at most 4.4 K | 5.69 K (−3.9, −7.0) | lost |
+
+Level 1. As the rule says, FORL tells no freezing point.
+
+Printed less foretold, in K:
+
+| Crude | Lightest cut from the middle one | Told only: middle one from the heaviest | Told only: with the crude's own slope |
+|---|---|---|---|
+| Liza | +4.1 | +0.8 | +3.3 |
+| Grane | +4.0 | +2.0 | +2.0 |
+| Medanito | 0.0 | −1.0 | +1.0 |
+| Oseberg | +7.0 | 0.0 | +7.0 |
+| Hebron | +5.0 | −2.0 | +7.0 |
+| Mondo | +8.0 | +1.0 | +7.0 |
+| Peregrino | −1.1 | −4.4 | +2.7 |
+| Troll | +4.0 | +1.0 | +3.0 |
+| Njord | 0.0 | −3.0 | +3.0 |
+| Mariner (simulated, not judged) | +13.0 | +6.0 | +7.0 |
+
+- **The misses lean one way.** Their mean is +3.5 K. From 225 down to 175 °C the freezing point falls less than the slope says. One cut higher the same slope misses by 2.1 K with no lean to speak of.
+- **The largest miss to the warm side is 8.0 K.** The rule gives FORL's kerosene −47.8 °C in the usual hour. Jet A must stay liquid down to −40 °C. So the limit lies inside the error already at the usual setting, and nobody can say from this rule which setting keeps it.
+- **No new slope is taken from these nine.** Most of them are Equinor's or ExxonMobil's, whose assays may be judged with but not fitted to or passed on. The freezing points stay out of the repository, and `sources.md` tells the pages.
+- **A real refinery measures it.** FORL's crude has no measured cut below 200 °C. With one, a rule would have to bridge a few degrees and not fifty.
+
+`python3 judge.py` beside this file gives every number of the first two rules again, except the misses over slices, with the index and of FORL's own kerosene, which were made with drafts that are not in the repository. `judge3.py` gives those of the third from the pages' numbers.
