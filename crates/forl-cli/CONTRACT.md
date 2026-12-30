@@ -7,6 +7,7 @@ The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole 
     forl refinery hour --diesel 920
     forl refinery air
     forl refinery crude --from 2012 --to 2021
+    forl refinery best --merey 200
     forl refusal 903
     forl month play
 
@@ -18,6 +19,8 @@ The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole 
 - `forl` alone lists every call. A wrong word exits 2 and names a call that works.
 - A refusal of the plant goes to standard error with its registered code, what helps, and the unit's own words. Standard output stays empty. With `--json` the
   refusal is the answer on standard output. The exit code is the one of the code's row in `registries/refusals.toml`, or 3 where a refusal has none.
+- `forl refinery best` ranks the settings that the plant's laws allow, and names each of the others with its code (RC-66). It ends with a refusal only if the crude
+  itself or the usual setting is refused.
 - Exit codes are those of section 60.9. 1 is never used.
 - `forl refusals` and `forl refusal CODE` read the catalogue that is generated from the registry, so no second list can go stale.
 

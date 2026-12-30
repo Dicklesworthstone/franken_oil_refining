@@ -56,6 +56,9 @@ fn wrong_words_exit_2_and_name_a_call_that_works() {
             "refinery crude --merey 0",
             "refinery crude --from 1982",
             "refinery crude --from 2015 --to 2010",
+            "refinery best --diesel 920",
+            "refinery best --merey 1001",
+            "refinery best --to 2023",
             "refinery units --run 36",
             "refinery day --cells 3",
             "refinery year --cells 0",
@@ -203,6 +206,93 @@ mod refinery {
         }
     }
 
+    /// With 200 thousandths of Merey the plant's laws refuse some settings. They are named with their codes, and the best of the others is told.
+    #[test]
+    fn the_best_setting_is_told_and_a_refused_one_is_named() {
+        let words = "refinery best --merey 200 --from 2019 --to 2020";
+        let told = ask(&format!("{words} --json"));
+        assert_eq!((told.exit, told.err.as_str()), (0, ""));
+        let told = json(&told.out);
+        let page = ask(words).out;
+        println!("told\n{page}");
+        let list = |of: &JsonValue, name: &str| match member(of, name) {
+            JsonValue::Array(all) => all.clone(),
+            other => panic!("{other:?}"),
+        };
+        let pairs = |of: &JsonValue, name: &str| -> Vec<(String, f64)> {
+            let JsonValue::Object(pairs) = member(of, name) else {
+                panic!("no {name}");
+            };
+            let number = |value: &JsonValue| match value {
+                JsonValue::Number(value) => value.parse().expect("a number"),
+                other => panic!("{other:?}"),
+            };
+            let pairs = pairs
+                .iter()
+                .map(|(key, value)| (key.clone(), number(value)));
+            pairs.collect()
+        };
+        let (mut stay, mut refused) = (Vec::new(), 0);
+        for setting in list(&told, "settings") {
+            let JsonValue::String(name) = member(&setting, "setting") else {
+                panic!("no name");
+            };
+            let JsonValue::Object(members) = &setting else {
+                panic!("no object");
+            };
+            let line = page
+                .lines()
+                .find(|line| line.starts_with(&format!("{name}  ")));
+            let line = line.expect("a line for each setting");
+            match members.iter().find(|(known, _)| known == "refused") {
+                None => stay.push(name.clone()),
+                Some((_, why)) => {
+                    let JsonValue::Number(code) = member(why, "code") else {
+                        panic!("{name} is refused without a code: {why:?}");
+                    };
+                    assert!(
+                        line.contains(&format!("refused: FORL-REF-{code} ")),
+                        "{line}"
+                    );
+                    refused += 1;
+                }
+            }
+        }
+        println!("told {refused} refused, {stay:?} stay");
+        assert!(refused > 0 && stay.len() > 1 && stay[0] == "A");
+        let mut years = list(&told, "years");
+        assert_eq!(years.len(), 2);
+        years.push(member(&told, "all").clone());
+        for year in &years {
+            let (more, won) = (pairs(year, "more"), pairs(year, "months_won"));
+            assert_eq!(
+                more.iter().map(|(name, _)| name).collect::<Vec<_>>(),
+                stay.iter().collect::<Vec<_>>()
+            );
+            let JsonValue::String(best) = member(year, "best") else {
+                panic!("no best");
+            };
+            let most = more.iter().map(|(_, more)| *more).fold(0.0, f64::max);
+            let of_best = more
+                .iter()
+                .find(|(name, _)| name == best)
+                .expect("it takes part");
+            assert_eq!(of_best.1, most);
+            let months: f64 = won.iter().map(|(_, won)| won).sum();
+            assert_eq!(
+                member(year, "months"),
+                &JsonValue::Number(months.to_string())
+            );
+        }
+        // Pure Merey is refused before any setting is tried.
+        let told = ask("refinery best --merey 1000");
+        println!("told {}", told.err);
+        assert_eq!(told.out, "");
+        assert!(told.err.starts_with("FORL-REF-902 "));
+        let why = "\nrefinery/TOWER-1 has no answer for this hour: ";
+        assert!(told.err.contains(why), "{}", told.err);
+    }
+
     /// The hydrotreater's law ends before this setting.
     #[test]
     fn a_law_of_the_plant_refuses_with_its_code() {
@@ -210,6 +300,8 @@ mod refinery {
         println!("told {}", told.err);
         assert_eq!((told.exit, told.out.as_str()), (3, ""));
         assert!(told.err.starts_with("FORL-REF-106 "));
+        let why = "\nrefinery/HYDROTREATER-1 has no answer for this hour: ";
+        assert!(told.err.contains(why), "{}", told.err);
         let told = ask("refinery hour --diesel 800 --json");
         assert_eq!((told.exit, told.err.as_str()), (3, ""));
         let refused = json(&told.out);

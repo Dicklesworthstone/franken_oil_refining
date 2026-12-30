@@ -118,7 +118,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | PARTIAL | Refusals teach and JSON types exist. An agent plays the refinery's month through three MCP tools (RC-49). No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
-| GOAL-08 Evidence lane on every number; forecasts frozen | Core | PARTIAL | 39 registrations, two timestamps each. 11 fell due 2026-12-16, none scored | BD-050 (16), BD-132 (38) | **Not in time.** RC-05 to RC-07 |
+| GOAL-08 Evidence lane on every number; forecasts frozen | Core | PARTIAL | 39 registrations, two timestamps each. The 11 that fell due 2026-12-16 are scored since 2026-12-22, misses included (RC-05, RC-06); three Canadian ones resolve by 2027-01-04 | BD-050 (16), BD-132 (38) | **Not in time.** RC-07 for a round every week |
 | GOAL-09 The public record archived and used | Core, dated | PARTIAL | 5 of 10 captures complete, one designated copy | BD-013 (4), BD-072 (19), BD-193 (50) | Needs the owner |
 | GOAL-10 A materials catalogue | Nice to have now | NOT_STARTED | No `forl-matdb` | BD-098 (8), BD-248.3 (67) | Yes |
 | GOAL-11 Value measured, never asserted | Core | NOT_STARTED | `OwnerValue` is a name in contract types | BD-164 (38), BD-168 (43) | Yes, late |
@@ -220,7 +220,7 @@ All seven non-goals (L1017–1023) are respected: no plant write path, no fork, 
 | Design rule 1: exact physical accounting | PARTIAL | Holds wherever it was run, on synthetic plants |
 | Design rule 2: sealed truth | PARTIAL | §3.1 GOAL-03 |
 | Design rule 3: evidence on every number | PARTIAL | §2.2 row 6 |
-| Design rule 4: frozen forecasts | PARTIAL | Frozen and stamped; not scored |
+| Design rule 4: frozen forecasts | PARTIAL | Frozen and stamped; 11 of 14 scored, the rest not yet due |
 | About 40 worked capability sections | WORKING as example programs, except the linefill section (REGRESSED) | 113 of 117 commands run as described: 97 succeed and 16 end in the refusal README shows |
 | Fallback deliverables if the thesis fails (§1): forecast ledger, archive and atlas, exact ledgers, catalogue | PARTIAL, PARTIAL, PARTIAL, NOT_STARTED | §3.1 |
 | Ten phase exits, WK0 to M6 | None passed | WK0 exit is 9 beads deep (BD-280), M0 26 (BD-104), M1 61 (BD-213) |
@@ -243,7 +243,7 @@ the digest half of G7. Most of the others had a bead too deep to act on in time.
 | Gap | Kind | Severity | Bead before | Bead now |
 |---|---|---|---|---|
 | G1 `main` does not stay true | Regression | Critical | none | RC-01, 02, 03 |
-| G2 Frozen forecasts go unscored | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
+| G2 Frozen forecasts go unscored (closed for the 11 that fell due; RC-07 keeps it closed) | Vision, dated | Critical | 38 deep | RC-05, 06, 07 |
 | G3 The path cannot move | Design of the plan | Critical | circular | RC-08, 16, 22 |
 | G4 The gym contract runs made-up months only | Integration | Critical | 29 deep | RC-09, 34 |
 | G5 Planner, plant and money are joined on made-up months only | Integration | Critical | 41 deep | RC-10, 32, 35 |

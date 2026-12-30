@@ -2,10 +2,10 @@
 
 use crate::{Answer, quoted, refusals};
 use forl_archetype::air::{Plume, plumes};
-use forl_archetype::choice::{Built, Refusal, Row, refusal, rows};
+use forl_archetype::choice::{Built, MENU, Refusal, Row, refusal, rows};
 use forl_archetype::site::cooling::CELLS;
 use forl_archetype::site::{Hour, basis, run_dates, told};
-use forl_archetype::worth::{Beside, YEARS, Yields};
+use forl_archetype::worth::{Beside, Earned, Settings, YEARS, Yields, months};
 use forl_archetype::{Crew, state, year};
 use threads::Threads;
 
@@ -24,6 +24,8 @@ const CRUDE: [&str; 7] = [
     "--to",
     "--json",
 ];
+
+const BEST: [&str; 4] = ["--merey", "--from", "--to", "--json"];
 
 /// The words behind a verb: `--name NUMBER` pairs and `--json`.
 struct Asked<'a> {
@@ -80,6 +82,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["hour", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| hour(&asked)),
         ["air", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| air(&asked)),
         ["crude", rest @ ..] => Asked::read(rest, &CRUDE).and_then(|asked| crude(&asked)),
+        ["best", rest @ ..] => Asked::read(rest, &BEST).and_then(|asked| best(&asked)),
         ["units", rest @ ..] => {
             Asked::read(rest, &["--kerosene", "--diesel", "--gas-oil", "--run"])
                 .map(|asked| units(&asked))
@@ -87,7 +90,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["day", rest @ ..] => Asked::read(rest, &[]).map(|_| day()),
         ["year", rest @ ..] => Asked::read(rest, &["--cells"]).map(|asked| weather(&asked)),
         _ => Err(Answer::misused(
-            "ask the refinery for hour, air, crude, units, day or year",
+            "ask the refinery for hour, air, crude, best, units, day or year",
             "forl refinery hour",
         )),
     };
@@ -195,6 +198,17 @@ fn air(asked: &Asked<'_>) -> Result<Answer, Answer> {
     Ok(as_page(setting, merey, &told))
 }
 
+/// The years of the prices that are asked for.
+fn years(asked: &Asked<'_>, instead: &str) -> Result<[u16; 2], Answer> {
+    let [first, last] = YEARS.map(u32::from);
+    let [from, to] = [("--from", 2012), ("--to", 2021)].map(|(name, usual)| asked.or(name, usual));
+    if first <= from && from <= to && to <= last {
+        return Ok([from as u16, to as u16]);
+    }
+    let what = format!("the prices reach from {first} to {last}, and --from comes before --to");
+    Err(Answer::misused(&what, instead))
+}
+
 /// What a barrel of Merey is worth here beside one of Leona, year by year.
 fn crude(asked: &Asked<'_>) -> Result<Answer, Answer> {
     let instead = "forl refinery crude --merey 100 --from 2012 --to 2021";
@@ -203,12 +217,7 @@ fn crude(asked: &Asked<'_>) -> Result<Answer, Answer> {
         let what = "it takes 1 to 1000 thousandths of Merey in the mixture to say what it is worth";
         return Err(Answer::misused(what, instead));
     }
-    let [first, last] = YEARS.map(u32::from);
-    let [from, to] = [("--from", 2012), ("--to", 2021)].map(|(name, usual)| asked.or(name, usual));
-    if !(first <= from && from <= to && to <= last) {
-        let what = format!("the prices reach from {first} to {last}, and --from comes before --to");
-        return Err(Answer::misused(&what, instead));
-    }
+    let [from, to] = years(asked, instead)?;
     let setting = asked.setting();
     let found = Built::for_leona().and_then(|built| {
         let ran = Threads.each(&[0, merey], |&merey| {
@@ -223,7 +232,7 @@ fn crude(asked: &Asked<'_>) -> Result<Answer, Answer> {
         mixed: ran[1],
         share: f64::from(merey) / 1e3,
     };
-    let years = beside.years(from as u16, to as u16);
+    let years = beside.years(from, to);
     if asked.json {
         let each = years.iter().map(|year| {
             let ([leona, heavier], [leonas, mereys]) = (year.crude, year.brings);
@@ -258,6 +267,146 @@ Dollars of the day a barrel, means of a year's months. The prices are real (EIA,
 Leona's class is imported crude of 20.1 to 25.0 degrees API. At what Merey may cost, the refinery earns as much with it as with Leona.
 Coke, energy, freight, sulfur and credits for renewable fuel are not in it.
 This is no forecast of a price: what real crude of 20 degrees or less cost, in the last column, does not follow it (docs/twin.md).
+";
+
+/// The names of the settings in `MENU`. A is the usual one.
+const LETTERS: [char; MENU.len()] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+
+/// Which setting of the crude tower earns the most, year by year. One that a law refuses is named and takes no part.
+fn best(asked: &Asked<'_>) -> Result<Answer, Answer> {
+    let (_, merey) = mixture(asked)?;
+    let [from, to] = years(asked, "forl refinery best --from 2012 --to 2021")?;
+    let found = Built::for_leona().and_then(|built| {
+        let (basis, site) = built.takes(merey)?;
+        Ok(Threads.each(&MENU, |&setting| rows(&basis, &site, setting)))
+    });
+    let ran = found.map_err(|refusal| refused(refusal, asked.json))?;
+    // Everything is told beside the usual setting. Without it there is nothing to tell.
+    if let Err(refusal) = &ran[0] {
+        return Err(refused(refusal.clone(), asked.json));
+    }
+    let (names, yields) = LETTERS
+        .iter()
+        .zip(&ran)
+        .filter_map(|(name, ran)| Some((*name, Yields::of(ran.as_ref().ok()?))))
+        .unzip();
+    let share = f64::from(merey) / 1e3;
+    let settings = Settings { yields, share };
+    let all = months(from, to);
+    let each = all.chunk_by(|one, next| one.year == next.year);
+    let ranking = Ranking {
+        merey,
+        names,
+        years: each.map(|of| (of[0].year, settings.over(of))).collect(),
+        all: settings.over(&all),
+        ran,
+    };
+    Ok(Answer::told(if asked.json {
+        ranking.json()
+    } else {
+        ranking.page()
+    }))
+}
+
+/// What `best` found.
+struct Ranking {
+    merey: u32,
+    /// Those that take part, in the order of the numbers in `Earned`.
+    names: Vec<char>,
+    years: Vec<(u16, Earned)>,
+    all: Earned,
+    /// An hour at each setting of `MENU`, or why there is none.
+    ran: Vec<Result<Vec<Row>, Refusal>>,
+}
+
+/// The electricity that a setting leaves, MW.
+fn power(rows: &[Row]) -> f64 {
+    let left = rows.iter().find(|row| row.0 == "power_left");
+    left.map_or(f64::NAN, |row| row.1)
+}
+
+impl Ranking {
+    fn json(&self) -> String {
+        let set = LETTERS.iter().zip(MENU).zip(&self.ran);
+        let set = set.map(|((name, [kerosene, diesel, gas_oil]), ran)| {
+            let rest = match ran {
+                Ok(rows) => format!(r#""power_left_mw":{}"#, power(rows)),
+                Err((code, words)) => {
+                    let code = code.map_or("null".into(), |code| code.to_string());
+                    format!(r#""refused":{{"code":{code},"what":{}}}"#, quoted(words))
+                }
+            };
+            format!(
+                r#"{{"setting":"{name}","kerosene":{kerosene},"diesel":{diesel},"gas_oil":{gas_oil},{rest}}}"#
+            )
+        });
+        let set = set.collect::<Vec<_>>().join(",");
+        let years = self.years.iter();
+        let years = years.map(|(year, of)| format!(r#"{{"year":{year},{}}}"#, self.earned(of)));
+        let years = years.collect::<Vec<_>>().join(",");
+        let (merey, all) = (self.merey, self.earned(&self.all));
+        let unit = "dollars of the day a barrel of crude, more than setting A";
+        format!(
+            r#"{{"merey":{merey},"lane":"synthetic","unit":"{unit}","settings":[{set}],"years":[{years}],"all":{{{all}}}}}"#
+        ) + "\n"
+    }
+
+    fn earned(&self, of: &Earned) -> String {
+        let named = |values: Vec<String>| {
+            let pairs = self.names.iter().zip(values);
+            let pairs = pairs.map(|(name, value)| format!(r#""{name}":{value}"#));
+            pairs.collect::<Vec<_>>().join(",")
+        };
+        let more = named(of.more.iter().map(f64::to_string).collect());
+        let won = named(of.won.iter().map(usize::to_string).collect());
+        let (months, best, knowing) = (of.months, self.names[of.best()], of.knowing);
+        format!(
+            r#""months":{months},"best":"{best}","more":{{{more}}},"months_won":{{{won}}},"knowing_the_prices":{knowing}"#
+        )
+    }
+
+    fn page(&self) -> String {
+        let mut told = format!(
+            "Eight settings of the crude tower, on Leona crude with {} thousandths of Merey. A is the usual one.\n\n{:9}{:>9}{:>8}{:>9}{:>16}\n",
+            self.merey, "setting", "kerosene", "diesel", "gas oil", "power left, MW"
+        );
+        for ((name, [kerosene, diesel, gas_oil]), ran) in LETTERS.iter().zip(MENU).zip(&self.ran) {
+            told += &format!("{name:<9}{kerosene:>9}{diesel:>8}{gas_oil:>9}");
+            told += &match ran {
+                Ok(rows) => format!("{:>16.1}\n", power(rows)),
+                Err((code, _)) => {
+                    let named = code.and_then(refusals::line);
+                    let named = named.unwrap_or_else(|| "without a registered code".into());
+                    format!("  refused: {}\n", named.trim_end())
+                }
+            };
+        }
+        told += "\nWhat a setting brings more than A\n      ";
+        for name in &self.names[1..] {
+            told += &format!("{name:>8}");
+        }
+        told += "    best  in months\n";
+        let years = self.years.iter().map(|(year, of)| (year.to_string(), of));
+        for (head, of) in years.chain([("all".into(), &self.all)]) {
+            let more = of.more[1..].iter().map(|more| format!("{more:>8.2}"));
+            let (best, more) = (of.best(), more.collect::<String>());
+            let (name, won, months) = (self.names[best], of.won[best], of.months);
+            told += &format!("{head:<6}{more}{name:>8}{won:>5} of {months}\n");
+        }
+        let (all, best) = (&self.all, self.all.best());
+        told += &format!(
+            "\nOver all {} months {} brings {:.2} more than A. Whoever knew the prices of every month beforehand would bring {:.2} more.\n",
+            all.months, self.names[best], all.more[best], all.knowing
+        );
+        told + BEST_NOTE
+    }
+}
+
+const BEST_NOTE: &str = "
+Dollars of the day a barrel of crude. The prices are real (EIA, refiners in the United States), the refinery is invented.
+The survey has no price for electricity, coke and sulfur, so they bring nothing here. The power that a setting leaves stands beside it.
+Freight, catalysts, wages and credits for renewable fuel are not in it. A year's best setting is known when the year is over: this is no plan.
+Nothing here looks at the quality of the products. A real refinery draws no more kerosene than may stay liquid in a cold aeroplane, and FORL does not know that limit yet.
 ";
 
 /// The rows of an hour under headings, in the order in which one asks for them.

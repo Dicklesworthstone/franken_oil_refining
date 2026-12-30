@@ -54,7 +54,13 @@ pub type Refusal = (Option<u16>, String);
 
 pub fn refusal(error: RunError<ExampleError>) -> Refusal {
     let code = error.refusal_code_with(ExampleError::refusal_code);
-    (code, format!("{error:?}"))
+    let words = match error {
+        RunError::Kernel { unit, source } => {
+            format!("{unit} has no answer for this hour: {source:?}")
+        }
+        other => format!("{other:?}"),
+    };
+    (code, words)
 }
 
 /// The refinery as it was built for Leona, and the aromatics that its reformer makes of her.

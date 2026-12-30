@@ -45,6 +45,7 @@ forl: a refinery from crude to products, computed
   forl refinery hour     one hour: what comes and leaves, sulfur, steam and power
   forl refinery air      what goes up each chimney in that hour: CO2, CO and SO2
   forl refinery crude    what a barrel of Merey crude is worth here beside Leona, at real prices of 1983 to 2022
+  forl refinery best     which of eight settings of the crude tower earns the most, at the same prices
   forl refinery units    the same hour, unit by unit, a line of JSON for each quantity
   forl refinery day      24 hours, every stream and every tray, as a table (28 MB)
   forl refinery year     the cooling tower, condenser and turbine in every hour of 2019's weather
@@ -57,11 +58,11 @@ forl: a refinery from crude to products, computed
 
 For hour, air, crude and units, in thousandths of the usual flow:
   --kerosene N --diesel N --gas-oil N
-Hour, air, crude:  --merey N   thousandths of Merey crude in the Leona crude
-Only crude: --from YEAR --to YEAR
+Hour, air, crude, best:  --merey N   thousandths of Merey crude in the Leona crude
+Crude and best:  --from YEAR --to YEAR
 Only units: --run N     run 1 to 35 of the cracker in Burgas, instead of its middle one
 Only year:  --cells N   cells of the cooling tower
-Hour, air, crude and refusal:  --json
+Hour, air, crude, best and refusal:  --json
 
 The refinery is invented. Most of its units were held against a real plant. docs/twin.md says how well, and which were not.
 ";

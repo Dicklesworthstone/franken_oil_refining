@@ -2921,6 +2921,34 @@ fuel are not in it.
 
 `crates/forl-archetype/src/worth.rs` holds the reckoning, `evidence/RC-61/` the rule with both stamps and the verdict.
 
+### Which setting of the crude tower earns the most?
+
+`forl refinery best` runs the refinery at each of the eight settings of its crude tower that FORL has tried, and sells the products at the same surveyed prices, month by month (RC-66). It says what a setting brings more than the usual one
+for each barrel of crude, and in how many months it was the best. The crude costs the same at every setting, so only the products count.
+
+| Setting | Kerosene, diesel, gas oil in thousandths of the usual flow | More a barrel, 1983 to March 2022 | 2008, when it counted most | Best in months |
+|---|---|---|---|---|
+| A | 1000, 1000, 1000 | | | 0 |
+| B | 850, 1000, 1000 | −0.25 | −0.68 | 0 |
+| C | 1000, 920, 1000 | −0.15 | −0.41 | 0 |
+| D | 1000, 1000, 850 | −0.09 | −0.25 | 0 |
+| E | 1000, 1030, 1000 | 0.06 | 0.16 | 0 |
+| F | 1100, 1000, 1000 | 0.17 | 0.46 | 1 |
+| G | 1150, 960, 1000 | 0.18 | 0.49 | 0 |
+| H | 1200, 950, 1000 | 0.24 | 0.67 | 465 |
+
+- **The usual setting is not the best one.** The prices of 466 months nearly always ask for the same thing: draw more from the tower and leave less for the units behind it, kerosene above all. Whoever knew every month's prices beforehand would
+  gain nothing worth telling over H.
+- **The answer is too simple, because no quality is looked at.** Kerosene is dearer than what the units behind the tower make of the same oil, so more of it always pays. A real refinery stops where its kerosene would freeze too early for an aeroplane.
+  FORL has no law for that: two were stamped, tried on real fuels and lost (RC-36). Until one holds, the winner is the setting that draws the most.
+- **H stands at the edge of what was tried.** The plant's laws let it go further: with 1300 thousandths of kerosene, 1000 of diesel and 1060 of gas oil the refinery still runs. At 1400 the calculation of the tower finds no end, and at 1050 of diesel
+  the hydrotreater gets more oil than its law covers. Nothing searches there, for the reason above.
+- **With Merey the menu gets shorter.** With 200 thousandths of her, setting C sends the diesel hydrotreater a little less oil than its law covers, so the command names it with its refusal code. H stays the best of the others.
+- **What is not in it:** power, coke, sulfur, freight, catalysts, wages, and credits for renewable fuel. The survey has no price for the first three. The power that each setting leaves stands beside it, 7.4 MW at H and 7.0 at A. Whether a
+  buyer takes more kerosene is not asked either.
+
+No level rises: the prices are real, and the refinery is invented. `Settings` in `crates/forl-archetype/src/worth.rs` holds the reckoning, and its test finds the same dollars and winners for ten years without it.
+
 ### Do blends distill as their parts say?
 
 A mixture in FORL adds up: weights, volumes and what each cut holds. Stratiev and others measured whether crudes do that (Processes 2023, 11, 1879, CC BY 4.0). They distilled seven crudes, an imported residue and twelve

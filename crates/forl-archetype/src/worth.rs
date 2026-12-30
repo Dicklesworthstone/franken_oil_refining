@@ -1,4 +1,5 @@
-//! What a barrel of Merey is worth to the refinery beside a barrel of its own crude, Leona, at the prices that American refiners paid and got (RC-61).
+//! What a barrel of Merey is worth to the refinery beside a barrel of its own crude, Leona, at the prices that American refiners paid and got (RC-61),
+//! and which setting of the crude tower earns the most at them ([`Settings`], RC-66).
 //!
 //! The refinery runs one hour on Leona alone and one on a mixture. What the second makes more or less of each product is Merey's doing, so a barrel of her
 //! is worth what a barrel of Leona costs, plus or less what her products bring more or less. The difference between the two crudes is the discount at which
@@ -226,6 +227,65 @@ impl Beside {
             }
         })
         .collect()
+    }
+}
+
+/// The refinery on one crude at several settings of its crude tower, the usual one first.
+#[derive(Clone, Debug)]
+pub struct Settings {
+    pub yields: Vec<Yields>,
+    /// The share of Merey in the weight of the crude.
+    pub share: f64,
+}
+
+/// What the prices of some months say of [`Settings`], in their order. Dollars of the day for a barrel of crude.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Earned {
+    pub months: usize,
+    /// What a setting brings more than the usual one, mean of the months.
+    pub more: Vec<f64>,
+    /// The months in which it brings the most. Among equals the first counts.
+    pub won: Vec<usize>,
+    /// What the best setting of every single month brings more than the usual one: only somebody who knows the prices beforehand gets that.
+    pub knowing: f64,
+}
+
+/// The place of the greatest number, the first among equals.
+fn greatest(all: &[f64]) -> usize {
+    (1..all.len()).fold(0, |best, of| if all[of] > all[best] { of } else { best })
+}
+
+impl Settings {
+    /// The crude costs the same at every setting, so only the products count. The volumes of the two crudes are added.
+    pub fn over(&self, months: &[Month]) -> Earned {
+        let [leona_t, merey_t] = barrels_t();
+        let barrels = (1.0 - self.share) / leona_t + self.share / merey_t;
+        let count = self.yields.len();
+        let mut earned = Earned {
+            months: months.len(),
+            more: vec![0.0; count],
+            won: vec![0; count],
+            knowing: 0.0,
+        };
+        let part = 1.0 / months.len().max(1) as f64;
+        for month in months {
+            let brings = self.yields.iter().map(|of| of.brings(month).0 / barrels);
+            let brings: Vec<_> = brings.collect();
+            let best = greatest(&brings);
+            earned.won[best] += 1;
+            earned.knowing += part * (brings[best] - brings[0]);
+            for (more, brought) in earned.more.iter_mut().zip(&brings) {
+                *more += part * (brought - brings[0]);
+            }
+        }
+        earned
+    }
+}
+
+impl Earned {
+    /// The setting that brings the most over all these months.
+    pub fn best(&self) -> usize {
+        greatest(&self.more)
     }
 }
 
