@@ -1,7 +1,7 @@
 # The books of a site
 
 `forl-ledger` keeps a journal of what oil moved and what money it moved. This is the first slice of BD-125 (plan sections 20.5 and 31.2). Its first user is the
-refinery's month (`forl-world`, `examples/refinery_month/ledger.rs`).
+refinery's month (`forl-arena`, `src/month/ledger.rs`).
 
 ## What it promises
 

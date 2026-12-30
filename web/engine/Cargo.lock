@@ -3,6 +3,18 @@
 version = 4
 
 [[package]]
+name = "forl-archetype"
+version = "0.0.0"
+dependencies = [
+ "forl-assay",
+ "forl-balance",
+ "forl-emissions",
+ "forl-flowsheet",
+ "forl-thermo-bridge",
+ "forl-unitops",
+]
+
+[[package]]
 name = "forl-assay"
 version = "0.0.0"
 dependencies = [
@@ -181,6 +193,7 @@ dependencies = [
 name = "forl-web"
 version = "0.0.0"
 dependencies = [
+ "forl-archetype",
  "forl-assay",
  "forl-balance",
  "forl-baselines",

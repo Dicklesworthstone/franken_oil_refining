@@ -1,0 +1,31 @@
+[package]
+name = "forl-arena"
+description = "The refinery's month: a game with a proven ceiling for people, programs and AI agents"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-archetype.workspace = true
+forl-balance = { path = "../forl-balance" }
+forl-baselines.workspace = true
+forl-clock.workspace = true
+forl-emissions.workspace = true
+forl-flowsheet = { path = "../forl-flowsheet" }
+forl-gym-contract.workspace = true
+forl-ledger.workspace = true
+forl-observe.workspace = true
+forl-opt.workspace = true
+forl-plan.workspace = true
+forl-rulebook.workspace = true
+forl-tankage.workspace = true
+# The month with a sealed catalyst: its runner may open the seal.
+forl-truth = { workspace = true, features = ["trusted-reader"] }
+forl-types.workspace = true
+forl-unitops = { path = "../forl-unitops" }
+forl-world.workspace = true
+
+[lints]
+workspace = true

@@ -14,9 +14,12 @@ path = "src/main.rs"
 [features]
 # The refinery's crate begins with milestone M1 and this one with M0, so the edge has to stand behind a feature that nobody gets unasked (plan section 60.4).
 refinery = ["dep:forl-archetype"]
+# The month too, for the same reason.
+month = ["dep:forl-arena"]
 
 [dependencies]
 forl-archetype = { workspace = true, optional = true }
+forl-arena = { workspace = true, optional = true }
 forl-types.workspace = true
 
 [lints]

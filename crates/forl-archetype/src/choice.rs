@@ -1,5 +1,5 @@
 //! What the refinery makes of another crude than its own (RC-33.84): mixtures of Leona and Merey at the eight settings of the month in
-//! `crates/forl-world/examples/refinery_month`.
+//! `crates/forl-arena/src/month`.
 //!
 //! The refinery stands as it was built for Leona. For each mixture its reformer's inlets are set once, in the usual hour, and hold for all settings.
 //!

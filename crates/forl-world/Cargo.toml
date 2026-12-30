@@ -15,6 +15,8 @@ forl-observe.workspace = true
 forl-tankage.workspace = true
 
 [dev-dependencies]
+# The refinery of `refinery_month`.
+forl-archetype.workspace = true
 forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
 # The managers, the planner and the ceiling of `refinery_month`.

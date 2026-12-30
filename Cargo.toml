@@ -13,6 +13,7 @@
 resolver = "3"
 members = [
     "crates/forl-archetype",
+    "crates/forl-arena",
     "crates/forl-assay",
     "crates/forl-balance",
     "crates/forl-baselines",
@@ -57,6 +58,7 @@ repository = "https://github.com/Dicklesworthstone/franken_oil_refining"
 
 [workspace.dependencies]
 forl-archetype = { path = "crates/forl-archetype" }
+forl-arena = { path = "crates/forl-arena" }
 forl-assay = { path = "crates/forl-assay" }
 asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }

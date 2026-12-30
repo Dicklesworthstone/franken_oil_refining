@@ -2,14 +2,16 @@
 
 The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole command is BD-101.
 
-    cargo install --locked --path crates/forl-cli --features refinery
+    cargo install --locked --path crates/forl-cli --features refinery,month
     forl
     forl refinery hour --diesel 920
     forl refinery air
     forl refinery crude --from 2012 --to 2021
     forl refusal 903
+    forl month play
 
 `forl_cli::answer(&words)` gives what goes to standard output and standard error, and the exit code. It reads no file and no clock.
+`forl_cli::run(&words)` also plays `forl month` (RC-64), which hears and tells its player over standard input and output while it runs.
 
 ## What it promises
 
@@ -25,10 +27,12 @@ The `forl` command (RC-58), a first slice of the plan's section 41.6. The whole 
   frozen format.
 - It runs only the invented refinery of `forl-archetype`. No number of it belongs to a real plant.
 
-## The feature `refinery`
+## The features `refinery` and `month`
 
 This crate begins with milestone M0 and the refinery's with M1, so the edge stands behind a feature (section 60.4). A build without it answers `forl refinery` with
 exit 4 and the command that builds the other one. The push gate's clippy reads the crate both ways.
+
+`month` is the same for `forl-arena`: ships, tanks, prices and FORL's own managers around that refinery. What it promises stands in that crate's contract.
 
 ## Module Charter (L-9)
 

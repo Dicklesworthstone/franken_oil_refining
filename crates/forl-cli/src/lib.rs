@@ -1,7 +1,7 @@
 //! What the `forl` command answers (RC-58, a first slice of the plan's section 41.6; the whole is BD-101).
 //!
 //! [`answer`] takes the words behind `forl` and gives back what goes to standard output and standard error, and the exit code. It reads no file and no
-//! clock, so the same words always get the same answer.
+//! clock, so the same words always get the same answer. [`run`] also knows `forl month`, which speaks with a player while it runs (RC-64).
 //!
 //! Exit codes are those of the plan's section 60.9: 0 answered, 2 the words were wrong, 3 a law of the plant refused, 4 this build lacks a part. A refusal
 //! with a registered code exits as its row says. 1 is never used.
@@ -46,6 +46,9 @@ forl: a refinery from crude to products, computed
   forl refinery units    the same hour, unit by unit, a line of JSON for each quantity
   forl refinery day      24 hours, every stream and every tray, as a table (28 MB)
   forl refinery year     the cooling tower, condenser and turbine in every hour of 2019's weather
+  forl month             three made-up months at this refinery: what each manager earned, and what nobody could have passed
+  forl month play        run it yourself for a month: ships, eight tanks, one jetty, new prices every morning
+  forl month help        the rules, and how a program or an AI agent plays
   forl refusals          the codes with which FORL says no
   forl refusal 903       what one of them means, and what helps
 
@@ -60,7 +63,36 @@ Hour, air, crude and refusal:  --json
 The refinery is invented. Most of its units were held against a real plant. docs/twin.md says how well, and which were not.
 ";
 
-/// The answer to `forl WORDS`.
+/// Does what `forl WORDS` asks for. A month reads standard input and writes to standard output while it is played, so only what is left to say comes back.
+pub fn run(words: &[String]) -> Answer {
+    match words {
+        [first, rest @ ..] if first == "month" => month_or_why_not(rest),
+        _ => answer(words),
+    }
+}
+
+#[cfg(feature = "month")]
+const INVENTED: &str = "The refinery is invented, and so are its ships, its tanks and, but for `history`, its prices. No number of it belongs to a real plant.";
+
+#[cfg(feature = "month")]
+fn month_or_why_not(words: &[String]) -> Answer {
+    // Before anything else, and beside the lines that a program reads.
+    eprintln!("{INVENTED}");
+    match forl_arena::month::call("forl month", words.to_vec()) {
+        // Whoever reads may stop early, as `head` does.
+        Err(why) if !why.to_lowercase().starts_with("broken pipe") => {
+            Answer::misused(&why, "forl month help")
+        }
+        _ => Answer::default(),
+    }
+}
+
+#[cfg(not(feature = "month"))]
+fn month_or_why_not(_: &[String]) -> Answer {
+    lacks("month")
+}
+
+/// The answer to `forl WORDS`, for every call but `forl month`.
 pub fn answer(words: &[String]) -> Answer {
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     match words.as_slice() {
@@ -79,8 +111,16 @@ fn refinery_or_why_not(words: &[&str]) -> Answer {
 
 #[cfg(not(feature = "refinery"))]
 fn refinery_or_why_not(_: &[&str]) -> Answer {
+    lacks("refinery")
+}
+
+/// This build was made without a part.
+#[cfg(not(all(feature = "month", feature = "refinery")))]
+fn lacks(part: &str) -> Answer {
     Answer {
-        err: "forl: this build has no refinery\ntry: cargo install --locked --path crates/forl-cli --features refinery\n".into(),
+        err: format!(
+            "forl: this build has no {part}\ntry: cargo install --locked --path crates/forl-cli --features refinery,month\n"
+        ),
         exit: 4,
         ..Answer::default()
     }

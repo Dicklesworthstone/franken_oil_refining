@@ -2,7 +2,7 @@
 
 `forl-truth` holds the hidden part of a world, sealed from whoever plays in it. This is the first slice of BD-142 (plan section 24.2): the seal, the
 credential that opens it, and the names of hidden numbers. Its first user is the refinery's month with a sealed catalyst
-(`forl-world`, `examples/refinery_month/truth.rs`, RC-37). Damage, instruments, model forms, crude lots and draws from the seed tree come later.
+(`forl-arena`, `src/month/truth.rs`, RC-37). Damage, instruments, model forms, crude lots and draws from the seed tree come later.
 
 ## The seal
 

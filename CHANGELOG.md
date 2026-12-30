@@ -3559,6 +3559,15 @@ The forecast ledger finishes an entry that was cut off, and takes no further sta
 - `forl_baselines::foil::RunsDown` is the first of the plan's planted cheats, FOIL-2. It plays as the reference planner does and sells all that the product tanks hold on the last four mornings.
 - `refinery_month --hours FILE foils [MONTHS] [DAYS] [FIRST]` plays it beside the planner and says whether the month's score catches it. In 300 declared months it had 8.36 million made-up dollars a month more in hand and earned 104,094 less by the score, surely at least 76,102 less, where 25,000 were asked. It is caught. By single months it would not be: it is ahead in 104 of them. BD-167 stays open: six cheats, the score's shortage term, an honest control and the frozen study are missing.
 
+## 92) `forl month` (RC-64)
+
+- **The refinery's month is a command.** `cargo install --locked --path crates/forl-cli --features refinery,month`, and `forl month play` hands you a refinery for thirty days: ships, eight tanks, one jetty and new
+  prices every morning. `forl month` plays three months with FORL's own managers and proves what nobody could have passed. `forl month enter 20 30 -- PROGRAM` sends a program or an AI agent instead of you. `forl month help`
+  has the rules.
+- **It is a library too.** The month's modules moved from an example of `forl-world` into the new crate `forl-arena` without a changed line. The example `refinery_month` keeps its name, its words and its output, but for a clearer message at a mistyped word, and so does the
+  website's engine.
+- Every call says first that the refinery is invented. Nothing about the game or its rules changed, and no gate is claimed.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

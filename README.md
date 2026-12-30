@@ -43,16 +43,18 @@ cargo run --release --locked -p forl-world --example provisional_card -- card 20
 **The refinery from crude has a command of its own:**
 
 ```sh
-cargo install --locked --path crates/forl-cli --features refinery
+cargo install --locked --path crates/forl-cli --features refinery,month
 forl refinery hour --diesel 920
 forl refinery air
 forl refinery crude
+forl month play
 ```
 
 The second line runs one hour of an invented refinery on Leona crude, with 8% less diesel drawn from the crude tower than
 usual. It prints what leaves the site, its steam and power, what the units do inside, and the books, where lost atoms and
 lost heat have to be 0. The third says what goes up each chimney. The fourth says what a barrel of a heavier
-crude may cost there beside the usual one, at real prices of 1983 to 2022. `forl` alone lists the rest. Ask for a setting
+crude may cost there beside the usual one, at real prices of 1983 to 2022. The last hands you that refinery for a
+made-up month of ships, tanks and prices, and `forl month help` has the rules. `forl` alone lists the rest. Ask for a setting
 that a unit's law does not cover, such as `--diesel 800`, and it refuses with a code; `forl refusal 106` says what that
 one means.
 
@@ -71,14 +73,14 @@ its ceiling, so nobody has to take the solver's word for it. Several unit models
 held against records of real plants, among them a crude tower, a cracker's riser, a catalytic reformer, a hydrotreater
 and a steam reformer's tubes. [`docs/twin.md`](docs/twin.md) says how far each one misses, and which units are invented.
 
-**What does not work:** `forl` knows the refinery and the refusals and nothing else yet, and there is no whole company to
+**What does not work:** `forl` knows the refinery, its month and the refusals and nothing else yet, and there is no whole company to
 run and no scored season. The plants are
 synthetic and nothing is calibrated, so take no number from here to a real plant. The largest gaps, and the order in which
 they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge_plan.md).
 
 ## Where the project stands
 
-<!-- status:begin blake3:86ee78f424d16f4a97d5f1023ead29d81c5ddf80e99195c2f3d1b880a5a1857b -->
+<!-- status:begin blake3:c0a6cdcf44196593ecf1ca2ad20b959fdd0435881c982f1d5ef224f94b758e7e -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -94,7 +96,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 153 | 11 | 25 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 153 | 12 | 25 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 

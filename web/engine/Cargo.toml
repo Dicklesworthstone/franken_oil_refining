@@ -54,6 +54,7 @@ name = "refinery_month"
 path = "../../crates/forl-world/examples/refinery_month.rs"
 
 [dependencies]
+forl-archetype = { path = "../../crates/forl-archetype" }
 forl-assay = { path = "../../crates/forl-assay" }
 forl-balance = { path = "../../crates/forl-balance" }
 forl-baselines = { path = "../../crates/forl-baselines" }

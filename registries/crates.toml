@@ -1006,9 +1006,13 @@ layer = "V"
 codename = "Shakedown"
 first = "M1"
 kloc_m6 = "8-12"
+# §60.3 erratum E-M1-03 (2026-12-28, LEAD_INTEGRATION_LOG): the refinery's month moved here from an example. It names the refinery, its tanks, books,
+# chimneys and fuel law, the planner's solver and the sealed catalyst itself.
 deps = [
     "forl-gym", "forl-world", "forl-marks", "forl-baselines", "forl-calib", "forl-store", "forl-runtime", "forl-wire",
     "forl-ingest",
+    "forl-archetype", "forl-flowsheet", "forl-unitops", "forl-balance", "forl-tankage", "forl-emissions", "forl-rulebook",
+    "forl-ledger", "forl-gym-contract", "forl-observe", "forl-truth", "forl-clock", "forl-plan", "forl-opt", "forl-types",
 ]
 features = [{ name = "confirmation", phase = "M2" }, { name = "coordination", phase = "M4" }]
 
@@ -1063,8 +1067,8 @@ first = "M0"
 kloc_m6 = "4-8"
 deps = ["forl-registry", "forl-store", "forl-types", "forl-wire", "forl-warrant", "forl-ingest", "forl-public"]
 # §60.3 erratum E-M1-02 (2026-12-28, LEAD_INTEGRATION_LOG): the late edge to `archetype`, so that `forl` can run the refinery.
-late_deps = [{ to = "forl-surface", feature = "surface", phase = "M1" }, { to = "forl-archetype", feature = "refinery", phase = "M1" }]
-features = [{ name = "surface", phase = "M1" }, { name = "refinery", phase = "M1" }]
+late_deps = [{ to = "forl-surface", feature = "surface", phase = "M1" }, { to = "forl-archetype", feature = "refinery", phase = "M1" }, { to = "forl-arena", feature = "month", phase = "M1" }]
+features = [{ name = "surface", phase = "M1" }, { name = "refinery", phase = "M1" }, { name = "month", phase = "M1" }]
 
 [[crate]]
 name = "forl-tui"

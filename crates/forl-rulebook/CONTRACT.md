@@ -2,7 +2,7 @@
 
 `forl-rulebook` holds what a law asks of a refinery, with the day on which it was published and the days that it governs. This is the first slice of BD-139 (plan sections 30.2
 and 30.4): the renewable fuel obligation of the United States, 40 CFR part 80, subpart M. Its first user is the refinery's month (`forl-world`,
-`examples/refinery_month/rins.rs`).
+`src/month/rins.rs`).
 
 ## What it promises
 

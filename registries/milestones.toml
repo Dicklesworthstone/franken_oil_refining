@@ -57,7 +57,7 @@ creates = [
 # `forl-opt/clarabel` is §60.4's late edge opt → clarabel, blocked by OPEN-OWN-17: its phase is M1, and BD-025's
 # allow-list decides whether it may be enabled at all.
 features = [
-    "forl-warrant/full", "forl-matdb/assay", "forl-public/archetype", "forl-public/recon", "forl-cli/surface", "forl-cli/refinery",
+    "forl-warrant/full", "forl-matdb/assay", "forl-public/archetype", "forl-public/recon", "forl-cli/surface", "forl-cli/refinery", "forl-cli/month",
     "forl-vv/vv-m1", "forl-emissions/co2-so2", "forl-mcp/minimal", "forl-opt/clarabel",
     "forl-truth/trusted-reader",
 ]
