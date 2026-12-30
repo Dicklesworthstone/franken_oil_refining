@@ -34,8 +34,9 @@ use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
 /// Maximum A2 human token lifetime (§44.3: <= 15 minutes = 900_000_000_000 ns).
 pub const MAX_A2_TOKEN_TTL_NS: i64 = 15 * 60 * 1_000_000_000;
 
-/// Maximum `DelegationGrant` lifetime left (§45.2: <= 90 days, TARGET).
-pub const MAX_GRANT_TTL_NS: i64 = 90 * 24 * 3600 * 1_000_000_000;
+/// Maximum `DelegationGrant` lifetime (§45.2: <= 90 days, TARGET).
+pub const MAX_GRANT_TTL_NS: i64 = 90 * 24 * 3600 * SECOND_NS;
+const SECOND_NS: i64 = 1_000_000_000;
 
 /// Maximum `ApproverSessionCert` lifetime (§44.3: <= 12 hours = 43_200_000_000_000 ns; OPEN-OWN-19 [U]).
 pub const MAX_SESSION_CERT_TTL_NS: i64 = 12 * 3600 * 1_000_000_000;
@@ -409,7 +410,11 @@ pub fn check(
                     && !signer.is_empty()
                     && !witness.is_empty()
                     && g.expires > after(now, veto_secs(intent.requested_level, class_row, g))
-                    && g.expires.0.saturating_sub(now.0) <= MAX_GRANT_TTL_NS
+                    && g.scope == intent.scope
+                    && g.nonce != [0u8; 32]
+                    && g.issued <= now
+                    && g.expires.0.saturating_sub(g.issued.0) <= MAX_GRANT_TTL_NS
+                    && [g.issued, g.expires].iter().all(|t| t.0 % SECOND_NS == 0)
                     && signer != witness
                     && signer != op
                     && witness != op
@@ -424,7 +429,7 @@ pub fn check(
                         304,
                         false,
                         format!(
-                            "DelegationGrant `{}` ends before the effect could go out, runs for more than 90 days, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
+                            "DelegationGrant `{}` is for another scope, is not issued yet or ends before the effect could go out, runs for more than 90 days, states a fraction of a second, has no nonce, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
                             g.id
                         ),
                     )

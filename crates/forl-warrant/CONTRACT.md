@@ -8,7 +8,8 @@ Pure authority verification kernel enforcing human-root doctrine (§44.2):
 - Canonical §44.3 authority types (`AutonomyLevel`, `Lane`, `DecisionClass`, `AgentPrincipal`, `Envelope`, `EffectIntent`, `VerifiedEffect<T: AxisInstant>`, `AuthorityProof`, `AuthorityRoot`, `HumanAuthorityToken`, `ApproverSessionCert`, `DelegationGrant`, `Ratification`, `GymApproval`, `WarrantCheckReceipt`, `WarrantRefusal`).
 - Pure 16-step `check()` in §44.3 fundamental-reason order (FE-06), evaluating every step and binding all seven epochs plus cumulative revision (FE-39 / P2R R3 T7_2-PE1).
 - Severity of a grant (§44.5): `Envelope::severity` sizes the money that the grant admits until an error is noticed, and `DecisionClass::ceiling_at` gives the class's ceiling for that severity (`DC-SCHED`: A3 for SEV1, A2 for SEV2). Step 8 refuses 312 above it, and the receipt names the severity, the amount and the detection time. A grant without a detection time or with an amount below zero counts as SEV3, and so does every effect on safety equipment.
-- A3 needs a veto window, and a grant may have at most 90 days left (step 9, 304).
+- A3 needs a veto window. A grant holds for the one scope that it names and for at most 90 days from its issue; its times are whole seconds, and it has a nonce (step 9, 304).
+- `DelegationGrant::subject` is the digest that a grant's signature covers beside the fields that the signer's message names itself. `bd_080` holds it to a value that was calculated without this crate.
 - Severity, reversibility and ceilings come only from `registries/decision_classes.toml`. The verbs of a class for which the registry names none are still a table in `invariants.rs`.
 - An instance worse than its class declares stays at A2. For SEV3 the plan says so; for a SEV2 instance of a SEV1 class it is the strict reading, which the owner has not confirmed.
 - `DC-DQ`'s requests to the maintenance system (BET-14b, option (c)) have no kind of effect yet and are refused 302.

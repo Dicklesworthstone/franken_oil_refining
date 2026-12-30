@@ -6,8 +6,8 @@
 use crate::envelope::Envelope;
 use forl_claim::{ClaimId, EvidenceFloor};
 use forl_types::{
-    AxisInstant, Digest32, NoAuthorityFlags, Refusal, SceFlags, SeatId, SeatScope, UtcInstant,
-    WallId, WoCriticality,
+    AxisInstant, Digest32, Encoder, NoAuthorityFlags, Refusal, SceFlags, SeatId, SeatScope,
+    UtcInstant, WallId, WoCriticality,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -258,7 +258,7 @@ pub trait PublicKeyVerifier {
     fn verify_session_cert(&self, cert: &ApproverSessionCert) -> bool;
     /// `sig` is the signature of the certificate's `device_key`.
     fn verify_token(&self, cert: &ApproverSessionCert, token: &HumanAuthorityToken) -> bool;
-    /// `sig` is the signature of `key`, **and** Z-SIGNER knows `key` as a device of the named `signer`. Whoever makes a key can sign
+    /// `sig` is the signature of `key` over the grant's own fields and its [`DelegationGrant::subject`], **and** Z-SIGNER knows `key` as a device of the named `signer`. Whoever makes a key can sign
     /// a grant with it, so the signature alone says nothing.
     fn verify_grant(&self, grant: &DelegationGrant) -> bool;
 }
@@ -286,16 +286,97 @@ pub struct HumanAuthorityToken {
 pub struct DelegationGrant {
     pub id: String,
     pub class: String,
+    /// The one site, or the company, that the grant is for.
+    pub scope: SeatScope,
     pub level: AutonomyLevel,
     pub principal: AgentPrincipal,
     pub envelope: Envelope,
     pub doa_ref: String,
     pub veto_window_secs: Option<u64>,
+    /// Whole seconds, like `expires`: the signature holds no fraction.
+    pub issued: UtcInstant,
     pub expires: UtcInstant,
+    pub nonce: [u8; 32],
     pub signer: String,
     pub sod_witness: String,
     pub key: Digest32,
     pub sig: Vec<u8>,
+}
+
+impl DelegationGrant {
+    /// Digest of what the signer's own message has no field for. That message names the id, class, scope, signer, key, nonce and both
+    /// times itself and holds this digest as its subject. Numbers are little endian, a list is its length and then its entries.
+    pub fn subject(&self) -> Digest32 {
+        // No `..` in these patterns: whoever adds a field has to say here whether it is signed.
+        let Self {
+            level,
+            principal,
+            envelope,
+            doa_ref,
+            veto_window_secs,
+            sod_witness,
+            id: _,
+            class: _,
+            scope: _,
+            issued: _,
+            expires: _,
+            nonce: _,
+            signer: _,
+            key: _,
+            sig: _,
+        } = self;
+        let AgentPrincipal {
+            agent,
+            model,
+            version_digest,
+            harness_digest,
+            operator,
+        } = principal;
+        let Envelope {
+            per_action_cents,
+            cumulative_cents,
+            window_secs,
+            detection_secs,
+            counterparties,
+            regime_ok,
+            walls,
+            post_detection_obligation_cents,
+            reversal_cost_cents,
+            margin_call_cents,
+            correlation_bps,
+        } = envelope;
+        let mut enc = Encoder::new();
+        enc.field(&[*level as u8]);
+        enc.field(agent.as_bytes());
+        enc.field(model.as_bytes());
+        enc.field(version_digest.as_bytes());
+        enc.field(harness_digest.as_bytes());
+        enc.field(operator.as_bytes());
+        enc.field(&per_action_cents.to_le_bytes());
+        enc.field(&cumulative_cents.to_le_bytes());
+        enc.field(&window_secs.to_le_bytes());
+        enc.field(&detection_secs.to_le_bytes());
+        enc.field(&post_detection_obligation_cents.to_le_bytes());
+        enc.field(&reversal_cost_cents.to_le_bytes());
+        enc.field(&margin_call_cents.to_le_bytes());
+        enc.field(&correlation_bps.to_le_bytes());
+        enc.field(&[u8::from(*regime_ok)]);
+        enc.field(&(counterparties.len() as u64).to_le_bytes());
+        for counterparty in counterparties {
+            enc.field(counterparty.as_bytes());
+        }
+        enc.field(&(walls.len() as u64).to_le_bytes());
+        for wall in walls {
+            enc.field(wall.as_str().as_bytes());
+        }
+        enc.field(doa_ref.as_bytes());
+        match veto_window_secs {
+            Some(secs) => enc.field(&secs.to_le_bytes()),
+            None => enc.field(&[]),
+        }
+        enc.field(sod_witness.as_bytes());
+        Digest32::of("forl.warrant.grant-subject.v1", &enc.into_bytes())
+    }
 }
 
 /// §44.3 policy ratification proving human approval of a policy artifact digest.

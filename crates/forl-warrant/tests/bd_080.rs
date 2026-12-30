@@ -143,12 +143,15 @@ fn valid_grant(class: &str, level: AutonomyLevel, now: UtcInstant) -> Delegation
     DelegationGrant {
         id: "grant-001".into(),
         class: class.into(),
+        scope: scope(),
         level,
         principal: principal(),
         envelope: base_envelope(),
         doa_ref: "DOA-2026-01".into(),
         veto_window_secs: Some(3600),
+        issued: UtcInstant(now.0 - 3_600_000_000_000),
         expires: UtcInstant(now.0 + 86_400_000_000_000),
+        nonce: [3u8; 32],
         signer: "vp.ops".into(),
         sod_witness: "risk.officer".into(),
         key: d("grant-key-1"),
@@ -1816,12 +1819,47 @@ fn what_the_plan_bars_above_a2_is_refused() {
             309, 307, 411, 401, 408, 310, 302, 312, 304, 305, 306, 301, 313, 402, 405, 406
         ]
     );
+    let days = |days: i64| retest(&move |g, _| g.expires = UtcInstant(g.issued.0 + days * DAY_NS));
+    days(90).expect("90 days are allowed");
+    refused("91 days", days(91), 304);
     refused(
-        "91 days",
-        retest(&|g, _| g.expires = UtcInstant(now.0 + 91 * DAY_NS)),
+        "91 days, of which one is left",
+        retest(&|g, _| {
+            g.issued = UtcInstant(now.0 - 90 * DAY_NS);
+            g.expires = UtcInstant(now.0 + DAY_NS);
+        }),
         304,
     );
-    retest(&|g, _| g.expires = UtcInstant(now.0 + 90 * DAY_NS)).expect("90 days are allowed");
+    refused(
+        "issued a second from now",
+        retest(&|g, _| g.issued = UtcInstant(now.0 + 1_000_000_000)),
+        304,
+    );
+    retest(&|g, _| g.issued = now).expect("a grant holds from the moment of its issue");
+    refused(
+        "a fraction of a second at its start",
+        retest(&|g, _| g.issued.0 -= 1),
+        304,
+    );
+    refused(
+        "a fraction of a second at its end",
+        retest(&|g, _| g.expires.0 += 1),
+        304,
+    );
+    refused("no nonce", retest(&|g, _| g.nonce = [0u8; 32]), 304);
+    for (what, scope) in [
+        (
+            "a grant for the company, used at a site",
+            SeatScope::Company,
+        ),
+        (
+            "a grant for another site",
+            SeatScope::Site(SiteUid::parse("SITE-000413").unwrap()),
+        ),
+    ] {
+        let result = retest(&|g, _| g.scope = scope.clone());
+        refused(what, result, 304);
+    }
     refused(
         "no veto window",
         release(&|g, _| g.veto_window_secs = None),
@@ -1832,6 +1870,83 @@ fn what_the_plan_bars_above_a2_is_refused() {
         release(&|g, _| g.veto_window_secs = Some(0)),
         304,
     );
+}
+
+/// The digest under a grant's signature: its value was calculated without this crate (every field by hand, BLAKE3 by `b3sum`), and each
+/// change to what a grant allows gives another one.
+#[test]
+fn the_subject_of_a_grant_covers_all_that_it_allows() {
+    type Change = (&'static str, fn(&mut DelegationGrant));
+    let mut grant = valid_grant("DC-SCHED", AutonomyLevel::A3, base_now());
+    grant.principal.version_digest = Digest32::from_bytes([0x11; 32]);
+    grant.principal.harness_digest = Digest32::from_bytes([0x22; 32]);
+    grant.envelope.detection_secs = 7_200;
+    grant.envelope.post_detection_obligation_cents = 1;
+    grant.envelope.reversal_cost_cents = -2;
+    grant.envelope.margin_call_cents = 3;
+    grant.envelope.correlation_bps = 12_500;
+    grant.envelope.counterparties = ["CP-BETA".into(), "CP-ALPHA".into()].into();
+    grant.envelope.walls = [WallId::parse("WALL-TRADE").unwrap()].into();
+    let subject = grant.subject();
+    assert_eq!(
+        subject.to_string(),
+        "356325c96b1ab47a48111d820e306affee2ad92ff6931765f035d8394e655825"
+    );
+
+    let changes: [Change; 23] = [
+        ("level", |g| g.level = AutonomyLevel::A4),
+        ("agent", |g| g.principal.agent.push('2')),
+        ("model", |g| g.principal.model.push('2')),
+        ("version", |g| g.principal.version_digest = d("v2")),
+        ("harness", |g| g.principal.harness_digest = d("h2")),
+        ("operator", |g| g.principal.operator.push('2')),
+        ("a letter moved from one name to the next", |g| {
+            let last = g.principal.agent.pop().unwrap();
+            g.principal.model.insert(0, last);
+        }),
+        ("per action", |g| g.envelope.per_action_cents += 1),
+        ("cumulative", |g| g.envelope.cumulative_cents += 1),
+        ("window", |g| g.envelope.window_secs += 1),
+        ("detection", |g| g.envelope.detection_secs += 1),
+        ("obligation", |g| {
+            g.envelope.post_detection_obligation_cents += 1;
+        }),
+        ("reversal", |g| g.envelope.reversal_cost_cents = 2),
+        ("margin", |g| g.envelope.margin_call_cents += 1),
+        ("correlation", |g| g.envelope.correlation_bps += 1),
+        ("regime", |g| g.envelope.regime_ok = false),
+        ("one counterparty more", |g| {
+            g.envelope.counterparties.insert("CP-GAMMA".into());
+        }),
+        ("a wall as a counterparty", |g| {
+            g.envelope.walls.clear();
+            g.envelope.counterparties.insert("WALL-TRADE".into());
+        }),
+        ("no wall", |g| g.envelope.walls.clear()),
+        ("DoA", |g| g.doa_ref.push('2')),
+        ("veto window", |g| g.veto_window_secs = Some(3_601)),
+        ("witness", |g| g.sod_witness.push('2')),
+        ("two costs swapped", |g| {
+            let e = &mut g.envelope;
+            std::mem::swap(&mut e.reversal_cost_cents, &mut e.margin_call_cents);
+        }),
+    ];
+    let mut seen = BTreeSet::from([subject]);
+    for (what, change) in changes {
+        let mut other = grant.clone();
+        change(&mut other);
+        assert!(seen.insert(other.subject()), "{what}");
+    }
+    // No window and a window of nothing are two statements, and so are no list and a list of one empty name.
+    for window in [None, Some(0)] {
+        grant.veto_window_secs = window;
+        assert!(seen.insert(grant.subject()), "{window:?}");
+    }
+    grant.envelope.walls.clear();
+    grant.envelope.counterparties.clear();
+    assert!(seen.insert(grant.subject()), "no list");
+    grant.envelope.counterparties.insert(String::new());
+    assert!(seen.insert(grant.subject()), "a list of an empty name");
 }
 
 #[test]

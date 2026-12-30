@@ -1036,6 +1036,7 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
     let mut grant = DelegationGrant {
         id: "grant-sched".into(),
         class: "DC-SCHED".into(),
+        scope: scope(),
         level: AutonomyLevel::A3,
         principal: principal(),
         envelope: Envelope {
@@ -1053,7 +1054,9 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
         },
         doa_ref: "DOA-2026-01".into(),
         veto_window_secs: Some(3_600),
+        issued: t,
         expires: UtcInstant(t.0 + 24 * HOUR_NS),
+        nonce: [0x5Au8; 32],
         signer: "vp.ops".into(),
         sod_witness: "risk.officer".into(),
         key: d("vp-device"),
@@ -1098,7 +1101,7 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
         ("more money for one action", |g| {
             g.envelope.per_action_cents += 1;
         }),
-        ("a later end", |g| g.expires.0 += 1),
+        ("a later end", |g| g.expires.0 += 1_000_000_000),
         ("a shorter veto window", |g| g.veto_window_secs = Some(1)),
         ("another signer", |g| g.signer = "vp.sales".into()),
     ];
