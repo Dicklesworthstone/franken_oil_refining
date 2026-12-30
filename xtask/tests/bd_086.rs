@@ -12,7 +12,9 @@
 //! summarises (its row says `predicate_authority = "summary"`). The forl-vv types, `gate_runs.toml`, L-GATE and
 //! L-PRED are still BD-086's open scope.
 
-use forl_registry::schemas::{GatePhase, GatePredicate, Gates};
+use forl_registry::schemas::{
+    CountedRule, GatePhase, GatePredicate, Gates, OperatingCharacteristic,
+};
 use forl_registry::{Milestone, REGISTRY_LOAD_REJECTED, RegistrySchema, load};
 use forl_types::Digest32;
 use std::path::{Path, PathBuf};
@@ -240,6 +242,51 @@ fn a_hand_edited_digest_or_text_refuses() {
     refuses(
         &edit("G-WS-01", &d, &d.to_uppercase()),
         "registry/bad-value",
+    );
+}
+
+/// §66.1: a gate that decides by chance says how often it is wrong, or that its study says so.
+#[test]
+fn a_statistical_row_says_how_often_it_is_wrong() {
+    let with = |members: &str| {
+        let kind = "kind = \"I\"\n";
+        edit("G-WS-01", kind, &format!("{kind}{members}"))
+    };
+    let oc = |members: &str| {
+        let rows = Gates::parse(with(members).as_bytes()).unwrap_or_else(|e| panic!("{e}"));
+        rows.gates["G-WS-01"].oc
+    };
+    assert_eq!(oc(""), None, "a row that is not marked has none");
+    assert_eq!(
+        oc("statistical = true\noc = { study_decl = true }\n"),
+        Some(OperatingCharacteristic::InStudyDecl)
+    );
+    // §64.10's example: 1,000 trials with at most 38 alarms.
+    let rule = "statistical = true\noc = { trials = 1000, at_most = 38, p_good = 0.025, pass_at_good = 0.9949, \
+                p_bad = 0.05, pass_at_bad = 0.0433 }\n";
+    assert_eq!(
+        oc(rule),
+        Some(OperatingCharacteristic::Counted(CountedRule {
+            trials: 1000,
+            at_least: 0,
+            at_most: 38,
+            good: (250, 9949),
+            bad: Some((500, 433)),
+        }))
+    );
+    refuses(&with("statistical = true\n"), "gates/oc-undeclared");
+    refuses(
+        &with(&rule.replace("at_most = 38", "at_most = 1001")),
+        "gates/oc",
+    );
+    refuses(
+        &with(&rule.replace("0.0433", "1.0433")),
+        "registry/bad-value",
+    );
+    // Chances on a row that is not marked would be read by nobody.
+    refuses(
+        &with(&rule.replace("statistical = true\n", "")),
+        "registry/unknown-field",
     );
 }
 

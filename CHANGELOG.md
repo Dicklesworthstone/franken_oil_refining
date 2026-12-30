@@ -3755,6 +3755,12 @@ The bead stays open: it closes after BD-034.1 and BD-034.2, with evidence from b
 
 The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 
+## 105) The gate register can say how often a gate is wrong (BD-086)
+
+- **A gate that decides by chance passes a bad subject now and then, and refuses a good one.** A row of `registries/gates.toml` that is marked as statistical has to give both chances, or to say that
+  the study declares them. A marked row without either is refused.
+- No row is marked yet. The push gate reads a commit with the program of `main`, so the program learns the new members first, and the rows get them in the next push.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

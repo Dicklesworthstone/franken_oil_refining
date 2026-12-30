@@ -46,6 +46,9 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   A month or a year with a fixed period is `calendars/month-is-civil`, a deciding clock less than four times as slow
   as the next faster one `calendars/hierarchy`, and a role order that does not begin with Hse and Reliability
   `priority/role-order`. `src/schemas/clock.rs` lists every rule.
+- `gates` (BD-086; §66, §70.17) holds each gate's phase, kind, arms, predicate text and digest. A row with `statistical = true` says how
+  often the gate passes a good and a bad subject: a counting rule with both chances, or that the study declares them. Without either it is
+  `gates/oc-undeclared`, and a rule that nothing could pass is `gates/oc`.
 - `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
   compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
   passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.

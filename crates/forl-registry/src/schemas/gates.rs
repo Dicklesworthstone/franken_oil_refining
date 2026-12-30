@@ -13,6 +13,8 @@
 //!   §64.2: one claim kind per gate, none for a control gate);
 //! - a row that both registers a predicate and is cited only, or does neither (`gates/predicate`); a summary row
 //!   without its home (`gates/summary-home`); an index-only key with a kind (`gates/index-only`);
+//! - a statistical gate without its operating characteristic (`gates/oc-undeclared`), or one whose rule or rates cannot be
+//!   (`gates/oc`);
 //! - a `predicate_digest` that is not the BLAKE3 of its `predicate_text` (`gates/predicate-digest`). A hand edit to
 //!   either is refused at load, so a GateRunRef can only bind the digest of the text the register holds.
 //!
@@ -101,6 +103,27 @@ pub struct GateBinding {
     pub source: Option<String>,
 }
 
+/// How often a statistical gate passes a subject that deserves it, and one that does not (§66.1; EDR GA-14).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OperatingCharacteristic {
+    /// The plan leaves it open: the run's `StudyDecl` declares it before the run, or the run is refused (715).
+    InStudyDecl,
+    /// The gate counts hits in independent trials and passes when their number lies in a range.
+    Counted(CountedRule),
+}
+
+/// Rates and probabilities are whole parts of ten thousand: 2.5% is 250.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CountedRule {
+    pub trials: u32,
+    pub at_least: u32,
+    pub at_most: u32,
+    /// The hit rate that the gate should pass, and P(pass) there.
+    pub good: (u16, u16),
+    /// The hit rate that it must fail, and P(pass) there. `None` leaves both to the `StudyDecl`.
+    pub bad: Option<(u16, u16)>,
+}
+
 /// One gate row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GateRow {
@@ -120,6 +143,8 @@ pub struct GateRow {
     pub owner: Option<String>,
     pub planted_honest: Option<String>,
     pub subject: Option<String>,
+    /// `None` for a gate that is not statistical.
+    pub oc: Option<OperatingCharacteristic>,
     pub aliases: Vec<String>,
     /// Bindings of the key without an arm.
     pub index: Vec<GateBinding>,
@@ -261,6 +286,58 @@ fn binding(mut b: Obj) -> R<(Option<String>, GateBinding)> {
     ))
 }
 
+fn rate(o: &mut Obj, k: &str) -> R<u16> {
+    let parts = o.float(k)? * 10_000.0;
+    if (0.0..=10_000.0).contains(&parts) && (parts - parts.round()).abs() < 1e-6 {
+        Ok(parts.round() as u16)
+    } else {
+        o.fail(
+            ErrorKind::BadValue,
+            k,
+            "not a probability in whole parts of ten thousand",
+        )
+    }
+}
+
+fn oc(g: &mut Obj) -> R<Option<OperatingCharacteristic>> {
+    if g.opt_bool("statistical")? != Some(true) {
+        return Ok(None);
+    }
+    if !g.has("oc") {
+        return Err(g.invariant(
+            "gates/oc-undeclared",
+            "oc",
+            "a statistical gate declares its operating characteristic (§66.1); none is ever assumed",
+        ));
+    }
+    let mut o = g.table("oc")?;
+    if o.opt_bool("study_decl")? == Some(true) {
+        o.finish()?;
+        return Ok(Some(OperatingCharacteristic::InStudyDecl));
+    }
+    let good = (rate(&mut o, "p_good")?, rate(&mut o, "pass_at_good")?);
+    let bad = if o.has("p_bad") {
+        Some((rate(&mut o, "p_bad")?, rate(&mut o, "pass_at_bad")?))
+    } else {
+        None
+    };
+    let rule = CountedRule {
+        trials: o.uint("trials")?,
+        at_least: o.opt_uint("at_least")?.unwrap_or(0),
+        at_most: match o.opt_uint("at_most")? {
+            Some(n) => n,
+            None => o.uint("trials")?,
+        },
+        good,
+        bad,
+    };
+    if rule.trials == 0 || rule.at_least > rule.at_most || rule.at_most > rule.trials {
+        return Err(o.invariant("gates/oc", "trials", "no number of hits could pass"));
+    }
+    o.finish()?;
+    Ok(Some(OperatingCharacteristic::Counted(rule)))
+}
+
 fn gate_row(mut g: Obj) -> R<GateRow> {
     let id = key(&mut g, "id")?;
     g.set_row(id.clone());
@@ -300,6 +377,7 @@ fn gate_row(mut g: Obj) -> R<GateRow> {
     let owner = opt_text(&mut g, "owner")?;
     let planted_honest = opt_text(&mut g, "planted_honest")?;
     let subject = opt_text(&mut g, "subject")?;
+    let oc = oc(&mut g)?;
     let aliases = match g.opt_strs("aliases")? {
         Some(a) => {
             if let Some(bad) = a.iter().find(|x| !is_gate_key(x)) {
@@ -440,6 +518,7 @@ fn gate_row(mut g: Obj) -> R<GateRow> {
         owner,
         planted_honest,
         subject,
+        oc,
         aliases,
         index,
         arms,
