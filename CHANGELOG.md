@@ -3739,6 +3739,22 @@ BD-034.1 and for evidence from both build hosts.
 
 The bead stays open: it closes after BD-034.1 and BD-034.2, with evidence from both build hosts.
 
+## 104) The runtime clauses run on the real runtime (BD-281.1)
+
+- **Models give way to asupersync.** `forl-runtime` had its own small imitations of a reply, a finalizer list, a cancellation batch and a supervisor, and the clauses of `G-SUB-RESOLVE`
+  were tried on those. They are gone. [`crates/forl-runtime/examples/bd_281_1/scenarios.rs`](crates/forl-runtime/examples/bd_281_1/scenarios.rs) runs asupersync's own servers, finalizers,
+  races and supervisors instead.
+- **Six scenarios, each on 1,000 schedules.** A lost answer ends with a typed reason inside the job's budget. A drain that finds two obligations open runs every finalizer once, in order,
+  and leaves nothing. All 11 reasons for a cancellation give the outcome of §58.6, a race waits for its loser, and the root's children stop from the last to the first. A worker of an earlier
+  generation publishes nothing, and neither does one whose task was cancelled and that has not looked up yet.
+- **Six planted faults**, among them the unpublished cancellation batch of `asupersync-wcc1f5` and an obligation that nobody settles. The same checks that pass the honest runs have to find
+  each one and name it.
+- **`ask`** puts a question to a server and comes back by the job's deadline, answered or not. **`RestForOne`** is the supervisor of the root region: a child that fails restarts with every later one.
+- [`scripts/e2e/bd_281_1_runtime_clauses.sh`](scripts/e2e/bd_281_1_runtime_clauses.sh) binds a run to a whole lock set: `Cargo.lock`, the stack lock and the islands' locks. On any other it refuses with 901
+  before any clause runs. A candidate counts only with BD-039's receipt that says pass for the same set on the same host.
+
+The bead stays open: it waits for BD-039 and for evidence from both build hosts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -30,7 +30,9 @@ use crate::deps_lint::Registry;
 use crate::lexer::{Tok, lex};
 use crate::one_id::{ASUPERSYNC_VERSION, OneIdReport, check_metadata};
 use crate::unsafe_lint::files;
-use forl_runtime::{ExpectedLockClosure, LockClosureMode, verify_lock_closure_preflight};
+use forl_runtime::{
+    ExpectedLockClosure, LockClosureMode, lock_digests, verify_lock_closure_preflight,
+};
 use forl_types::{Digest32, Refusal};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
@@ -430,9 +432,7 @@ fn package(p: &Pkg, features: &str, sums: &BTreeMap<(String, String), String>) -
 
 /// The digest of a lock set that holds this stack lock alone, in the form of a receipt's `stack_lock`, and of the file.
 pub fn digests(text: &str) -> (Digest32, Digest32) {
-    let file = Digest32::of_content(text.as_bytes());
-    let set = format!("forl.stack_lock.v1\n{FILE} {file}\n");
-    (Digest32::of_content(set.as_bytes()), file)
+    lock_digests(&[(FILE, text)])
 }
 
 /// The state that an admitted lock names. A file that is no stack lock is an error.

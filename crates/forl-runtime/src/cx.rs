@@ -7,7 +7,7 @@ use asupersync::cx::{ChildRegionSpec, CpuCx, Cx, ScopedCpuError};
 use asupersync::error::Error;
 use asupersync::record::{ObligationAbortReason, ObligationKind};
 use asupersync::runtime::obligation_mailbox::ObligationToken;
-use asupersync::runtime::{JoinError, RootDrainOutcome, Runtime, RuntimeBuilder};
+use asupersync::runtime::{JoinError, RootDrainOutcome, RootDrainReport, Runtime, RuntimeBuilder};
 use asupersync::types::{Budget, CancelKind, Time};
 use asupersync::util::{DetEntropy, EntropySource, OsEntropy, StrictEntropyGuard};
 use forl_types::{Digest32, Refusal, RegistryError, Stop, WorkMeter, WorkUnits};
@@ -474,6 +474,12 @@ impl ForlRuntime {
     #[must_use]
     pub fn drain_root_region(&self, bound: Duration) -> RootDrainOutcome {
         self.runtime.drain_root_region(bound)
+    }
+
+    /// The same drain, with what was left at its end.
+    #[must_use]
+    pub fn shutdown_drained(&self, bound: Duration) -> RootDrainReport {
+        self.runtime.shutdown_drained(bound)
     }
 }
 

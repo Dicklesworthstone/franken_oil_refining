@@ -1,460 +1,285 @@
-//! BD-281.1 (`G-SUB-RESOLVE` runtime clauses) two-directional `LabRuntime` test suite:
+//! The runtime clauses of `G-SUB-RESOLVE` (BD-281.1): what asupersync 0.7.0 does with a lost response, a drain, a cancellation and a
+//! late write, each on a thousand schedules, and that the same checks find a fault when one is planted. Then the runner's refusals.
 //!
-//! 1. **Lock & stack-digest preflight** (`Candidate` and `Committed` modes, 901 exit 8 before
-//!    allocation on wrong digest; X1 codex #3).
-//! 2. **Clause 1 — Lost response**: dropped reply resolves to typed `Cancelled` or `Refused(903)`
-//!    within budget; planted deadline-free waiter caught via `LabRuntime` non-quiescence.
-//! 3. **Clause 2 — Drain with finalizers**: every finalizer runs once in LIFO order, every
-//!    `LabRuntime` obligation closes, `is_quiescent()` holds at teardown; planted skipped
-//!    finalizer and planted `asupersync-wcc1f5` unpublished cancel batch each caught.
-//! 4. **Clause 3 — Cancellation**: all 11 `CancelKind`s map to §58.6 outcomes, raced losers drain,
-//!    root cancellation drains in strict `rest_for_one` reverse order with zero orphan tasks;
-//!    planted cancellation-ignoring task caught.
-//! 5. **Clause 4 — No stale publication**: cancelled or superseded generation never publishes and
-//!    late write refuses **904** `worker_generation_stale` (exit 6); planted stale publisher caught.
+//! The scenarios are those of the sweep in `scripts/e2e/bd_281_1_runtime_clauses.sh`, which binds them to the locks of the tree.
+
+#[path = "../examples/bd_281_1/runner.rs"]
+mod runner;
+#[path = "../examples/bd_281_1/scenarios.rs"]
+mod scenarios;
 
 use forl_runtime::{
-    AsupersyncBudget, CancelBatchGate, CancelKind, Cx, DrainAuditError, ExpectedLockClosure,
-    FinalizerRegistry, ForlLabConfig, GenerationFence, JobBudget, JobBudgetDecl, LockClosureMode,
-    ObligationKind, ReplyOutcome, ReplyPoll, RestForOneSupervisor, RetryPolicy, RuntimeOutcome,
-    ScratchQuota, UnresponsiveChildError, await_reply_bounded, map_cancel_kind, run_lab_scenario,
-    verify_lock_closure_preflight,
+    ExpectedLockClosure, ForlLabConfig, LockClosureMode, lock_digests, run_lab_scenario,
 };
-use forl_types::{Digest32, FixKind, WorkUnits};
-use std::future::Future;
-use std::pin::Pin;
-use std::sync::{Arc, Mutex};
-use std::task::{Context, Poll};
+use forl_types::{Digest32, FixKind, Refusal};
+use runner::{PLANTED_SEEDS, Request, declared, run};
+use scenarios::{CLAUSES, Clause, Fault, finds, judge, lost_response_for_real, publish};
 
-fn test_budget(work: u64, poll_quota: u32) -> JobBudget {
-    JobBudget::new(JobBudgetDecl {
-        cores: 2,
-        mem_bytes: 32 * 1024 * 1024,
-        wall_ns: 2_000_000_000,
-        work: WorkUnits(work),
-        poll_quota,
-        priority: 128,
-        retries: RetryPolicy::new(2).unwrap(),
-        scratch: ScratchQuota::new(1024 * 1024, 1024 * 1024),
-    })
-    .unwrap()
+fn clause(name: &str) -> &'static Clause {
+    let clause = CLAUSES.iter().find(|clause| clause.name == name);
+    clause.expect("a clause of that name")
 }
 
-fn d(label: &str) -> Digest32 {
-    Digest32::of("forl.bd281_1.test.v1", label.as_bytes())
-}
-
-/// Planted deadline-free waiter future that reschedules itself forever without checking `Cx`.
-struct UnboundedWaiter;
-
-impl Future for UnboundedWaiter {
-    type Output = ();
-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        cx.waker().wake_by_ref();
-        Poll::Pending
+fn holds_on_a_thousand_seeds(name: &str) {
+    for seed in 0..1_000 {
+        let found = judge(clause(name), seed, None);
+        assert!(found.is_empty(), "{name}, seed {seed}: {found:?}");
     }
 }
 
-/// Yields to the LabRuntime scheduler until `signal` flips true.
-struct YieldUntil(Arc<Mutex<bool>>);
-
-impl Future for YieldUntil {
-    type Output = ();
-    fn poll(self: Pin<&mut Self>, cx: &mut Context<'_>) -> Poll<()> {
-        if *self.0.lock().unwrap() {
-            Poll::Ready(())
-        } else {
-            cx.waker().wake_by_ref();
-            Poll::Pending
-        }
-    }
-}
-
-#[test]
-fn lock_closure_preflight_enforces_901_in_candidate_and_committed_modes() {
-    let lock_cand = d("candidate-lock-set");
-    let stack_cand = d("candidate-stack");
-    let lock_comm = d("committed-lock-set");
-    let stack_comm = d("committed-stack");
-    let wrong = d("tampered-lock");
-
-    // 1. Candidate mode: matching digests succeed; wrong digest refuses 901 (exit 8) before allocation.
-    let exp_cand = ExpectedLockClosure {
-        mode: LockClosureMode::Candidate,
-        lock_set_digest: lock_cand,
-        stack_digest: stack_cand,
-    };
-    let ok_cand = verify_lock_closure_preflight(&exp_cand, lock_cand, stack_cand).unwrap();
-    assert_eq!(ok_cand.mode, LockClosureMode::Candidate);
-
-    let err_cand = verify_lock_closure_preflight(&exp_cand, wrong, stack_cand).unwrap_err();
-    assert_eq!(err_cand.code().value(), 901);
-    assert_eq!(err_cand.key(), "stack_lock_mismatch");
-    assert_eq!(err_cand.exit().value(), 8);
-    assert_eq!(err_cand.raised_by(), "forl-runtime");
-    assert_eq!(err_cand.fix(), &FixKind::UseAdmittedPin);
-
-    // 2. Committed mode (X1 codex #3): when closure changed between candidate and committed,
-    //    committed mode succeeds on the committed lock and refuses 901 on the stale candidate lock;
-    //    both receipts remain distinct and retained.
-    let exp_comm = ExpectedLockClosure {
-        mode: LockClosureMode::Committed,
-        lock_set_digest: lock_comm,
-        stack_digest: stack_comm,
-    };
-    let ok_comm = verify_lock_closure_preflight(&exp_comm, lock_comm, stack_comm).unwrap();
-    assert_eq!(ok_comm.mode, LockClosureMode::Committed);
-    assert_ne!(ok_cand.receipt_digest, ok_comm.receipt_digest);
-
-    let err_stale_in_comm =
-        verify_lock_closure_preflight(&exp_comm, lock_cand, stack_cand).unwrap_err();
-    assert_eq!(err_stale_in_comm.code().value(), 901);
-    assert_eq!(err_stale_in_comm.exit().value(), 8);
-
-    // 3. All-zero placeholder digest is refused 901 before allocation.
-    let err_zero =
-        verify_lock_closure_preflight(&exp_cand, Digest32::from_bytes([0u8; 32]), stack_cand)
-            .unwrap_err();
-    assert_eq!(err_zero.code().value(), 901);
-}
-
-#[test]
-fn clause_1_lost_response_resolves_within_budget_and_catches_unbounded_waiter() {
-    // Honest control across pinned seeds: dropped reply -> Refused(903); missing reply -> Cancelled(Deadline);
-    // exhausted work quota -> Refused(903); live reply -> Received.
-    for seed in 0..32u64 {
-        let outcomes = Arc::new(Mutex::new(Vec::new()));
-        let cap = Arc::clone(&outcomes);
-        let report = run_lab_scenario(ForlLabConfig::new(seed), move |lab| {
-            let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
-            let (task, _) = lab
-                .state
-                .create_task(root, AsupersyncBudget::INFINITE, async move {
-                    let cx = Cx::current().expect("lab task Cx");
-                    let b = test_budget(20, 50);
-
-                    // Dropped reply -> Refused(903).
-                    let dropped = await_reply_bounded::<_, u64, _>(&cx, b, 10, |step| {
-                        if step == 3 {
-                            ReplyPoll::Dropped
-                        } else {
-                            ReplyPoll::Pending
-                        }
-                    });
-                    // Missing reply until deadline -> Cancelled(Deadline).
-                    let timed_out =
-                        await_reply_bounded::<_, u64, _>(&cx, b, 5, |_| ReplyPoll::Pending);
-                    // Budget exhaustion -> Refused(903).
-                    let small = test_budget(2, 50);
-                    let exhausted =
-                        await_reply_bounded::<_, u64, _>(&cx, small, 10, |_| ReplyPoll::Pending);
-                    // Honest reply arrives at step 2.
-                    let ready = await_reply_bounded(&cx, b, 10, |step| {
-                        if step == 2 {
-                            ReplyPoll::Ready(42u64)
-                        } else {
-                            ReplyPoll::Pending
-                        }
-                    });
-                    // Pre-cancelled Cx with max_wait_steps == 0 resolves to Cancelled(User), not Deadline.
-                    cx.set_cancel_requested(true);
-                    let pre_cancelled =
-                        await_reply_bounded::<_, u64, _>(&cx, b, 0, |_| ReplyPoll::Pending);
-                    *cap.lock().unwrap() =
-                        vec![dropped, timed_out, exhausted, ready, pre_cancelled];
-                })
-                .expect("spawn lost-response task");
-            lab.scheduler.lock().schedule(task, 0);
-        });
-        assert!(report.is_clean(), "seed {seed} not clean: {report:?}");
-        let res = outcomes.lock().unwrap();
-        assert!(matches!(
-            &res[0],
-            ReplyOutcome::Resolved(RuntimeOutcome::Refused(r)) if r.code().value() == 903
-        ));
-        assert!(matches!(
-            &res[1],
-            ReplyOutcome::Resolved(RuntimeOutcome::Cancelled {
-                kind: CancelKind::Deadline,
-                ..
-            })
-        ));
-        assert!(matches!(
-            &res[2],
-            ReplyOutcome::Resolved(RuntimeOutcome::Refused(r)) if r.code().value() == 903
-        ));
-        assert_eq!(
-            res[3],
-            ReplyOutcome::Received {
-                value: 42,
-                polls: 2
-            }
+fn is_caught_on_every_seed(name: &str, fault: &str) {
+    let clause = clause(name);
+    let plant = clause.plants.iter().find(|plant| plant.name == fault);
+    let plant = plant.expect("a planted fault of that name");
+    for seed in 0..PLANTED_SEEDS {
+        let found = judge(clause, seed, Some(plant.fault));
+        assert!(
+            finds(clause, seed, plant),
+            "{fault}, seed {seed}: {found:?}"
         );
-        assert!(matches!(
-            &res[4],
-            ReplyOutcome::Resolved(RuntimeOutcome::Cancelled {
-                kind: CancelKind::User,
-                ..
-            })
-        ));
     }
+}
 
-    // Planted defect: a deadline-free waiter never terminates and is caught as non-quiescent.
-    let planted = run_lab_scenario(ForlLabConfig::new(7).with_max_steps(64), |lab| {
-        let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
-        let (task, _) = lab
-            .state
-            .create_task(root, AsupersyncBudget::INFINITE, UnboundedWaiter)
-            .expect("spawn unbounded waiter");
-        lab.scheduler.lock().schedule(task, 0);
+#[test]
+fn lost_response_resolves_typed_within_budget() {
+    holds_on_a_thousand_seeds("lost_response");
+    let wall_ns = 50_000_000;
+    let (found, took_ns) = lost_response_for_real(wall_ns);
+    assert!(found.is_empty(), "{found:?}");
+    // The clock of the job started a little before the question.
+    assert!(took_ns > wall_ns / 2, "{took_ns}");
+}
+
+#[test]
+fn lost_response_deadline_free_waiter_caught() {
+    is_caught_on_every_seed("lost_response", "deadline_free_waiter");
+}
+
+#[test]
+fn drain_runs_every_finalizer_once_and_quiesces() {
+    holds_on_a_thousand_seeds("drain");
+}
+
+#[test]
+fn drain_skipped_finalizer_caught() {
+    is_caught_on_every_seed("drain", "skipped_finalizer");
+}
+
+#[test]
+fn drain_unpublished_cancel_batch_wcc1f5_caught() {
+    is_caught_on_every_seed("drain", "unpublished_cancel_batch");
+}
+
+#[test]
+fn drain_forgotten_obligation_caught() {
+    is_caught_on_every_seed("drain", "forgotten_obligation");
+}
+
+#[test]
+fn cancel_kind_mapping_all_11() {
+    holds_on_a_thousand_seeds("cancel_kinds");
+}
+
+#[test]
+fn race_lost_loser_drains() {
+    holds_on_a_thousand_seeds("race");
+}
+
+#[test]
+fn root_cancel_rest_for_one_no_orphan() {
+    holds_on_a_thousand_seeds("rest_for_one");
+}
+
+#[test]
+fn cancel_ignoring_task_caught() {
+    is_caught_on_every_seed("rest_for_one", "deaf_child");
+}
+
+/// The planted publisher is found on exactly the schedules on which an honest one is refused.
+#[test]
+fn stale_generation_never_published() {
+    holds_on_a_thousand_seeds("publication");
+    let clause = clause("publication");
+    let mut late = 0;
+    for seed in 0..PLANTED_SEEDS {
+        let refused = !published_on(seed).refused.is_empty();
+        late += u64::from(refused);
+        let found = finds(clause, seed, &clause.plants[0]);
+        assert_eq!(found, refused, "seed {seed}");
+    }
+    assert!(late > 0, "no schedule has a late write");
+}
+
+fn published_on(seed: u64) -> scenarios::Publication {
+    let mut end = scenarios::Publication::default();
+    run_lab_scenario(ForlLabConfig::new(seed), |lab| {
+        end = publish(lab, None::<Fault>);
     });
-    assert!(
-        !planted.quiescent,
-        "planted deadline-free waiter MUST fail quiescence"
-    );
+    end
 }
 
 #[test]
-fn clause_2_drain_with_finalizers_and_wcc1f5_cancel_batch_audit() {
-    // Honest control across pinned seeds: every finalizer runs once in LIFO order, every
-    // LabRuntime obligation commits cleanly, cancel batches flush before teardown, and lab is quiescent.
-    for seed in 0..32u64 {
-        let log = Arc::new(Mutex::new(Vec::<String>::new()));
-        let log_a = Arc::clone(&log);
-        let log_b = Arc::clone(&log);
-        let log_c = Arc::clone(&log);
-
-        let report = run_lab_scenario(ForlLabConfig::new(seed), move |lab| {
-            let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
-            let (task, _) = lab
-                .state
-                .create_task(root, AsupersyncBudget::INFINITE, async {})
-                .expect("create task");
-            let ob = lab
-                .state
-                .create_obligation(
-                    ObligationKind::SendPermit,
-                    task,
-                    root,
-                    Some("bd_281_1_clean_obligation".into()),
-                )
-                .expect("create obligation");
-            lab.state
-                .commit_obligation(ob)
-                .expect("commit obligation before drain");
-
-            let mut finalizers = FinalizerRegistry::new();
-            finalizers.register("fin_a", move || log_a.lock().unwrap().push("fin_a".into()));
-            finalizers.register("fin_b", move || log_b.lock().unwrap().push("fin_b".into()));
-            finalizers.register("fin_c", move || log_c.lock().unwrap().push("fin_c".into()));
-
-            let mut cancel_gate = CancelBatchGate::new();
-            cancel_gate.park_cancel_batch(101);
-            cancel_gate.park_cancel_batch(102);
-
-            // Drain finalizers and publish parked cancel batches before closing region.
-            finalizers.drain_all();
-            assert_eq!(finalizers.run_order(), &["fin_c", "fin_b", "fin_a"]);
-            finalizers.verify_all_ran_once().unwrap();
-            assert_eq!(cancel_gate.flush_and_publish(), 2);
-            cancel_gate.verify_no_unpublished_batches().unwrap();
-
-            lab.scheduler.lock().schedule(task, 0);
-        });
-        assert!(report.is_clean(), "seed {seed} must be quiescent and clean");
-        assert_eq!(*log.lock().unwrap(), vec!["fin_c", "fin_b", "fin_a"]);
+fn stale_late_write_refuses_904_exit6() {
+    let ends: Vec<_> = (0..PLANTED_SEEDS).map(published_on).collect();
+    // Some of the late writes come from a worker whose task asupersync had cancelled.
+    let by_a_cancelled_task = |end: &&scenarios::Publication| {
+        let own = end.seen.iter().filter(|(of, _)| *of == 2).count();
+        own < 3 && end.told == Some(true)
+    };
+    assert!(ends.iter().filter(by_a_cancelled_task).count() > 0);
+    let refused: Vec<_> = ends.into_iter().flat_map(|end| end.refused).collect();
+    assert!(!refused.is_empty());
+    for (code, exit, by) in refused {
+        assert_eq!((code, exit, by.as_str()), (904, 6, "forl-runtime"));
     }
-
-    // Planted defect 1: skipped finalizer MUST be caught.
-    let mut bad_fin = FinalizerRegistry::new();
-    bad_fin.register("fin_keep", || {});
-    bad_fin.register("fin_skipped", || {});
-    bad_fin.drain_skipping("fin_skipped");
-    assert_eq!(
-        bad_fin.verify_all_ran_once(),
-        Err(DrainAuditError::SkippedFinalizers(vec![
-            "fin_skipped".into()
-        ]))
-    );
-
-    // Planted defect 2: `asupersync-wcc1f5` parked cancel batch unpublished at drain MUST be caught.
-    let mut bad_gate = CancelBatchGate::new();
-    bad_gate.park_cancel_batch(999);
-    assert_eq!(
-        bad_gate.verify_no_unpublished_batches(),
-        Err(DrainAuditError::UnpublishedCancelBatches { pending: 1 })
-    );
 }
 
+type Locks<'a> = [(&'a str, &'a str)];
+const CARGO: (&str, &str) = ("Cargo.lock", "name = \"asupersync\"\nversion = \"0.7.0\"\n");
+const CANDIDATE: [(&str, &str); 2] = [
+    CARGO,
+    (
+        "franken-stack.lock",
+        "state = \"candidate\"\n  { name = \"asupersync\" },\n",
+    ),
+];
+const COMMITTED: [(&str, &str); 2] = [
+    CARGO,
+    (
+        "franken-stack.lock",
+        "state = \"committed\"\n  { name = \"asupersync\" },\n",
+    ),
+];
+
+fn expected(mode: LockClosureMode, locks: &Locks) -> ExpectedLockClosure {
+    let (lock_set_digest, stack_digest) = lock_digests(locks);
+    ExpectedLockClosure {
+        mode,
+        lock_set_digest,
+        stack_digest,
+    }
+}
+
+fn request<'a>(mode: LockClosureMode, admitted: &Locks, present: &'a Locks<'a>) -> Request<'a> {
+    Request {
+        budget: declared(|_| Some("4".into())),
+        expected: expected(mode, admitted),
+        present,
+        commit: "0000000000000000000000000000000000000000",
+        fixed_seeds: 5,
+        rotating_seeds: 2,
+    }
+}
+
+fn refusal_of(request: &Request) -> Refusal {
+    let mut out = Vec::new();
+    let Ok(Err(refusal)) = run(request, &mut out) else {
+        panic!("the runner went on");
+    };
+    assert!(out.is_empty(), "something ran before the refusal");
+    *refusal
+}
+
+/// With this many seeds a run would never end, so the refusal comes before the first lab.
+const FOR_EVER: usize = usize::MAX;
+
 #[test]
-fn clause_3_cancellation_maps_all_11_kinds_drains_losers_and_enforces_rest_for_one() {
-    let b = test_budget(50, 100);
-    let all_11 = [
-        CancelKind::User,
-        CancelKind::Timeout,
-        CancelKind::Deadline,
-        CancelKind::PollQuota,
-        CancelKind::CostBudget,
-        CancelKind::FailFast,
-        CancelKind::RaceLost,
-        CancelKind::ParentCancelled,
-        CancelKind::ResourceUnavailable,
-        CancelKind::Shutdown,
-        CancelKind::LinkedExit,
+fn run_on_other_lock_refuses_901_exit8_before_allocation() {
+    let refuses = |mut request: Request, what: &str| {
+        request.fixed_seeds = FOR_EVER;
+        let refusal = refusal_of(&request);
+        let ends = (refusal.code().value(), refusal.exit().value());
+        assert_eq!(ends, (901, 8), "{what}");
+        assert_eq!(refusal.key(), "stack_lock_mismatch");
+        assert_eq!(refusal.raised_by(), "forl-runtime");
+        assert_eq!(refusal.fix(), &FixKind::UseAdmittedPin);
+    };
+    // Every lock of the set counts: a changed one, one more, and one that is gone.
+    let other_cargo = [
+        ("Cargo.lock", "name = \"asupersync\"\nversion = \"0.6.2\"\n"),
+        CANDIDATE[1],
     ];
-    for kind in all_11 {
-        assert!(map_cancel_kind(kind, false, false, b, None).is_ok());
-        assert!(matches!(
-            map_cancel_kind(kind, true, false, b, None).unwrap(),
-            RuntimeOutcome::Indeterminate { refusal, .. } if refusal.code().value() == 905
-        ));
-    }
-
-    // Honest control across pinned seeds: raced winner cancels loser; loser observes cancel and
-    // drains cleanly; root drains children in strict reverse `rest_for_one` order with zero orphans.
-    for seed in 0..32u64 {
-        let loser_observed_cancel = Arc::new(Mutex::new(false));
-        let loser_flag = Arc::clone(&loser_observed_cancel);
-        let winner_done = Arc::new(Mutex::new(false));
-        let win_flag = Arc::clone(&winner_done);
-        let cancel_signal = Arc::new(Mutex::new(false));
-        let sig_w = Arc::clone(&cancel_signal);
-        let sig_l = Arc::clone(&cancel_signal);
-
-        let report = run_lab_scenario(ForlLabConfig::new(seed), move |lab| {
-            let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
-            let (winner, _) = lab
-                .state
-                .create_task(root, AsupersyncBudget::INFINITE, async move {
-                    *sig_w.lock().unwrap() = true;
-                    *win_flag.lock().unwrap() = true;
-                })
-                .expect("spawn winner");
-            let (loser, _) = lab
-                .state
-                .create_task(root, AsupersyncBudget::INFINITE, async move {
-                    YieldUntil(sig_l).await;
-                    let cx = Cx::current().expect("loser Cx");
-                    cx.set_cancel_requested(true);
-                    if cx.checkpoint().is_err() {
-                        *loser_flag.lock().unwrap() = true;
-                    }
-                })
-                .expect("spawn loser");
-            lab.scheduler.lock().schedule(winner, 0);
-            lab.scheduler.lock().schedule(loser, 1);
-        });
-        assert!(
-            report.is_clean(),
-            "seed {seed} raced-loser drain not clean: {report:?}"
+    let island = [
+        CANDIDATE[0],
+        CANDIDATE[1],
+        ("surfaces/mcp/Cargo.lock", CARGO.1),
+    ];
+    for mode in [LockClosureMode::Candidate, LockClosureMode::Committed] {
+        for (what, present) in [
+            ("another stack lock", &COMMITTED[..]),
+            ("another Cargo.lock", &other_cargo[..]),
+            ("an island's lock", &island[..]),
+            ("no Cargo.lock", &CANDIDATE[1..]),
+            ("no stack lock", &CANDIDATE[..1]),
+        ] {
+            refuses(request(mode, &CANDIDATE, present), what);
+            refuses(request(mode, present, &CANDIDATE), what);
+        }
+        // A set without a stack lock is not even its own.
+        refuses(
+            request(mode, &CANDIDATE[..1], &CANDIDATE[..1]),
+            "no stack lock at all",
         );
-        assert!(*winner_done.lock().unwrap());
-        assert!(
-            *loser_observed_cancel.lock().unwrap(),
-            "seed {seed} loser must genuinely observe cancellation at checkpoint"
-        );
+        // The caller names both digests, and both have to be right.
+        let mut one_wrong = request(mode, &CANDIDATE, &CANDIDATE);
+        one_wrong.expected.stack_digest = lock_digests(&COMMITTED).1;
+        refuses(one_wrong, "the digest of another stack lock");
     }
+}
 
-    // Strict `rest_for_one` reverse drain order (honest vs planted cancellation-ignoring child).
-    let mut sup = RestForOneSupervisor::new();
-    sup.add_child("storage_log", true);
-    sup.add_child("clock_coord", true);
-    sup.add_child("plant_step", true);
-    sup.add_child("solver_worker", true);
-    // Failure at index 1 (`clock_coord`) drains 3, 2, 1 in reverse order without touching 0.
-    assert_eq!(
-        sup.drain_rest_for_one(1).unwrap(),
-        vec!["solver_worker", "plant_step", "clock_coord"]
+/// The digest of a lock set is the `stack_lock` of a receipt, whose recipe `xtask/src/receipt.rs` has.
+#[test]
+fn a_lock_set_has_the_digest_of_the_receipts() {
+    let of = |text: &str| Digest32::of_content(text.as_bytes());
+    let [cargo, stack] = CANDIDATE;
+    let recipe = format!(
+        "forl.stack_lock.v1\nCargo.lock {}\nfranken-stack.lock {}\n",
+        of(cargo.1),
+        of(stack.1)
     );
-    // Root cancel (index 0) drains all four in reverse order.
-    assert_eq!(
-        sup.drain_rest_for_one(0).unwrap(),
-        vec!["solver_worker", "plant_step", "clock_coord", "storage_log"]
-    );
-
-    // Planted defect 1: cancellation-ignoring child in RestForOneSupervisor MUST be caught.
-    let mut bad_sup = RestForOneSupervisor::new();
-    bad_sup.add_child("storage_log", true);
-    bad_sup.add_child("rogue_ignorer", false);
-    bad_sup.add_child("solver_worker", true);
-    assert_eq!(
-        bad_sup.drain_rest_for_one(0),
-        Err(UnresponsiveChildError {
-            child: "rogue_ignorer".into()
-        })
-    );
-
-    // Planted defect 2: cancellation-ignoring async task under LabRuntime fails quiescence.
-    let planted_lab = run_lab_scenario(ForlLabConfig::new(19).with_max_steps(64), |lab| {
-        let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
-        let (task, _) = lab
-            .state
-            .create_task(root, AsupersyncBudget::INFINITE, async {
-                let cx = Cx::current().expect("lab task Cx");
-                cx.set_cancel_requested(true);
-                // Buggy task ignores pending cancel and awaits unboundedly.
-                UnboundedWaiter.await;
-            })
-            .expect("spawn cancellation-ignoring task");
-        lab.scheduler.lock().schedule(task, 0);
-    });
-    assert!(
-        !planted_lab.quiescent,
-        "planted cancellation-ignoring task MUST fail LabRuntime quiescence"
-    );
+    let digests = (of(&recipe), of(stack.1));
+    assert_eq!(lock_digests(&[cargo, stack]), digests);
+    assert_eq!(lock_digests(&[stack, cargo]), digests, "in any order");
 }
 
 #[test]
-fn clause_4_no_stale_publication_refuses_904_on_superseded_and_cancelled_generations() {
-    // Honest control + planted stale publishers under LabRuntime across pinned seeds.
-    for seed in 0..32u64 {
-        let fence = Arc::new(Mutex::new(GenerationFence::<String>::new()));
-        let f_ref = Arc::clone(&fence);
-
-        let report = run_lab_scenario(ForlLabConfig::new(seed), move |lab| {
-            let root = lab.state.create_root_region(AsupersyncBudget::INFINITE);
-            let (task, _) = lab
-                .state
-                .create_task(root, AsupersyncBudget::INFINITE, async move {
-                    let mut guard = f_ref.lock().unwrap();
-                    let gen1 = guard.issue_generation();
-                    assert_eq!(gen1.generation(), 1);
-                    assert_eq!(guard.publish(gen1, "gen1-ok".into()).unwrap(), 1);
-
-                    // Generation 2 supersedes generation 1.
-                    let gen2 = guard.issue_generation();
-                    assert_eq!(gen2.generation(), 2);
-
-                    // Planted stale publisher #1: superseded gen1 attempts a late write -> 904 (exit 6).
-                    let r_stale = guard.publish(gen1, "stale-gen1-leak".into()).unwrap_err();
-                    assert_eq!(r_stale.code().value(), 904);
-                    assert_eq!(r_stale.key(), "worker_generation_stale");
-                    assert_eq!(r_stale.exit().value(), 6);
-                    assert_eq!(r_stale.raised_by(), "forl-runtime");
-                    assert_eq!(r_stale.fix(), &FixKind::Reanchor);
-
-                    // Cancel active gen2; cancelled gen2 attempts a late write -> 904 (exit 6).
-                    guard.cancel_generation(gen2);
-                    let r_cancel = guard
-                        .publish(gen2, "cancelled-gen2-leak".into())
-                        .unwrap_err();
-                    assert_eq!(r_cancel.code().value(), 904);
-                    assert_eq!(r_cancel.exit().value(), 6);
-
-                    // Honest recovery: fresh gen3 publishes cleanly.
-                    let gen3 = guard.issue_generation();
-                    assert_eq!(guard.publish(gen3, "gen3-ok".into()).unwrap(), 3);
-                })
-                .expect("spawn generation-fence task");
-            lab.scheduler.lock().schedule(task, 0);
-        });
-
-        assert!(report.is_clean(), "seed {seed} generation fence not clean");
-        let guard = fence.lock().unwrap();
-        // Neither stale gen1 nor cancelled gen2 ever mutated published output!
-        assert_eq!(
-            guard.published(),
-            &[(1, "gen1-ok".to_string()), (3, "gen3-ok".to_string())]
-        );
+fn undeclared_budget_refuses_919_exit2() {
+    let declares =
+        |left_out: &'static str| move |name: &str| (name != left_out).then(|| "4".to_string());
+    assert!(declared(declares("")).is_some());
+    for name in ["FORL_JOB_CORES", "FORL_JOB_MEM_GB", "FORL_JOB_WALL_MIN"] {
+        // The lock is another one too: a job without a budget is not even compared.
+        let mut request = request(LockClosureMode::Candidate, &CANDIDATE, &COMMITTED);
+        request.budget = declared(declares(name));
+        request.fixed_seeds = FOR_EVER;
+        let refusal = refusal_of(&request);
+        assert_eq!((refusal.code().value(), refusal.exit().value()), (919, 2));
+        assert_eq!(refusal.key(), "job_budget_undeclared");
     }
+}
+
+/// The lock that BD-281 commits may differ from the candidate. The clauses then run in the committed mode, and each run says which
+/// lock set it is bound to.
+#[test]
+fn runner_modes_expected_lock_set() {
+    let runs = [
+        (LockClosureMode::Candidate, CANDIDATE),
+        (LockClosureMode::Committed, COMMITTED),
+    ];
+    let heads = runs.map(|(mode, locks)| {
+        let mut out = Vec::new();
+        let end = run(&request(mode, &locks, &locks), &mut out).expect("a vector takes every line");
+        let problems = end.expect("the lock is the expected one");
+        let text = String::from_utf8(out).expect("text");
+        assert_eq!(problems, 0, "{text}");
+        let lines: Vec<&str> = text.lines().collect();
+        let planted: usize = CLAUSES.iter().map(|clause| clause.plants.len()).sum();
+        assert_eq!(lines.len(), 1 + CLAUSES.len() + planted + 1);
+        let named = format!("\"mode\":\"{}\"", mode.as_str());
+        assert!(lines.iter().all(|line| line.contains(&named)));
+        let (lock_set, stack) = lock_digests(&locks);
+        assert!(lines[0].contains(&lock_set.to_string()) && lines[0].contains(&stack.to_string()));
+        lines[0].to_string()
+    });
+    assert_ne!(heads[0], heads[1]);
 }

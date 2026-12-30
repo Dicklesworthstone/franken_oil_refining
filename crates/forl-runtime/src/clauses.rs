@@ -1,28 +1,28 @@
-//! BD-281.1 (`G-SUB-RESOLVE` runtime clauses) primitives for `forl-runtime`:
+//! What the runtime clauses of `G-SUB-RESOLVE` need from this crate (BD-281.1):
 //!
-//! 1. **Lock & stack-digest preflight** ([`ExpectedLockClosure`], [`verify_lock_closure_preflight`]):
-//!    validates expected lock-set and stack digests in `Candidate` or `Committed` mode before any
-//!    allocation, refusing registered **901** `stack_lock_mismatch` (exit 8) on any mismatch
-//!    (X1 codex #3).
-//! 2. **Lost response** ([`await_reply_bounded`], [`ReplyOutcome`]): bounded reply wait that resolves
-//!    dropped or missing replies to a typed [`RuntimeOutcome::Cancelled`] or
-//!    [`RuntimeOutcome::Refused`] (`903`) within the declared [`JobBudget`].
-//! 3. **Drain with finalizers** ([`FinalizerRegistry`], [`CancelBatchGate`]): guarantees every
-//!    finalizer executes exactly once in LIFO order and detects unpublished parked cancel batches
-//!    (`asupersync-wcc1f5`) before teardown.
-//! 4. **Cancellation & `rest_for_one` drain** ([`RestForOneSupervisor`]): reverse-order child
-//!    drain on failure or root cancel with explicit detection of cancellation-ignoring tasks.
-//! 5. **No stale publication** ([`GenerationFence`], [`GenerationToken`]): enforces monotonic
-//!    worker generations; cancelled or superseded generations can never publish and refuse
-//!    registered **904** `worker_generation_stale` (exit 6).
+//! 1. the preflight that binds a run to one set of locks ([`lock_digests`], [`verify_lock_closure_preflight`]): another
+//!    `Cargo.lock` or `franken-stack.lock` refuses **901** `stack_lock_mismatch` (exit 8) before anything is allocated;
+//! 2. a question to a server that cannot wait for ever ([`ask`]);
+//! 3. the supervisor of the root region, which restarts `rest_for_one` ([`RestForOne`]);
+//! 4. the fence that keeps a worker of an earlier generation from publishing ([`GenerationFence`]): **904**
+//!    `worker_generation_stale` (exit 6).
+//!
+//! Finalizers, cancellation, races and the drain are asupersync's own. The scenarios in `examples/bd_281_1` try them as they are.
 
-use crate::budget::{BudgetError, BudgetLedger, JobBudget};
-use crate::cx::{CxMeter, RAISED_BY, RuntimeOutcome, map_cancel_kind, stopped_by};
-use asupersync::cx::Cx;
-use asupersync::types::CancelKind;
-use forl_types::{Digest32, Encoder, Refusal, WorkMeter, WorkUnits};
-use std::collections::BTreeSet;
-use std::fmt;
+use crate::budget::JobBudget;
+use crate::cx::{RAISED_BY, RuntimeOutcome, map_cancel_kind};
+use asupersync::cx::{Cx, Scope};
+use asupersync::gen_server::{CallError, GenServer, GenServerRef};
+use asupersync::runtime::{RuntimeState, SpawnError};
+use asupersync::supervision::{
+    BackoffStrategy, ChildSpec, ManagedChildBinding, ManagedChildFactory, ManagedRestartMode,
+    ManagedSupervisor, ManagedSupervisorBindError, RestartPolicy, SupervisionConfig,
+    SupervisorBuilder,
+};
+use asupersync::types::{CancelKind, TaskId, policy::FailFast};
+use forl_types::{Digest32, Encoder, Refusal};
+use std::collections::{BTreeMap, BTreeSet};
+use std::time::Duration;
 
 /// Domain tag for canonical lock-closure preflight receipts (BD-281.1 / BD-281).
 pub const LOCK_PREFLIGHT_DOMAIN: &str = "forl.runtime.lock-preflight.v1";
@@ -67,6 +67,22 @@ pub struct LockPreflightReceipt {
 
 fn is_zero_digest(d: Digest32) -> bool {
     d.as_bytes() == &[0u8; 32]
+}
+
+/// The two digests that bind a run (plan §62.6), from each lock's path in the repository and its text, in any order.
+///
+/// The first is that of the lock set: `Cargo.lock`, `franken-stack.lock` and the locks of the islands. A receipt that names
+/// the same locks has the same digest as its `stack_lock`. The second is that of `franken-stack.lock` (BD-039) alone. If the
+/// set has none, it is all zeros, which [`verify_lock_closure_preflight`] never admits.
+#[must_use]
+pub fn lock_digests(locks: &[(&str, &str)]) -> (Digest32, Digest32) {
+    let of = |text: &str| Digest32::of_content(text.as_bytes());
+    let sorted: BTreeMap<&str, Digest32> =
+        locks.iter().map(|(path, text)| (*path, of(text))).collect();
+    let lines = sorted.iter().map(|(path, lock)| format!("{path} {lock}\n"));
+    let set = format!("forl.stack_lock.v1\n{}", lines.collect::<String>());
+    let stack = sorted.get("franken-stack.lock").copied();
+    (of(&set), stack.unwrap_or(Digest32::from_bytes([0; 32])))
 }
 
 /// Verify `actual_lock_set` and `actual_stack` against `expected` BEFORE allocating worker state.
@@ -128,308 +144,96 @@ pub fn verify_lock_closure_preflight(
 }
 
 // -------------------------------------------------------------------------------------------------
-// 2. Clause 1: Lost response (bounded reply wait within declared budget)
+// 2. A question to a server
 // -------------------------------------------------------------------------------------------------
 
-/// Poll state of a reply slot consulted by [`await_reply_bounded`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum ReplyPoll<T> {
-    Ready(T),
-    Pending,
-    Dropped,
-}
-
-/// Typed resolution of a bounded reply wait (BD-281.1 clause 1).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum ReplyOutcome<T> {
-    Received { value: T, polls: u32 },
-    Resolved(RuntimeOutcome),
-}
-
-/// Poll a reply channel up to `max_wait_steps` under a declared [`JobBudget`] and [`Cx`].
+/// Ask a server and wait for its answer no longer than the job may. `cx` is the context of the task that asks. The runtime wakes a
+/// waiting task at the deadline of its budget, so a job's question ends with the job's wall limit, also if the server keeps it for
+/// ever. A task without a deadline would wait as long as the server lives.
 ///
-/// Guarantees a lost or dropped reply NEVER hangs unbounded:
-/// - `ReplyPoll::Dropped` -> `RuntimeOutcome::Refused(903)` (via `CancelKind::ResourceUnavailable`,
-///   no external effect);
-/// - `Cx` cancellation -> the §58.6 outcome of its own `CancelKind`;
-/// - `WorkUnits` / `poll_quota` exhaustion -> `RuntimeOutcome::Refused(903)`;
-/// - `max_wait_steps` exhausted -> `RuntimeOutcome::Cancelled { kind: CancelKind::Deadline, .. }`.
-pub fn await_reply_bounded<Caps, T, F>(
-    cx: &Cx<Caps>,
+/// Every end without an answer is the outcome that §58.6 gives to its reason. A server that stopped or hung up counts as a resource
+/// that is gone: 903, or 905 if `effect_possible`, because the server may have done something outside before its answer was lost.
+///
+/// The task must live in a region below the root. asupersync gives an open answer to the region of whoever asked.
+pub async fn ask<S: GenServer>(
+    cx: &Cx,
+    server: &GenServerRef<S>,
+    question: S::Call,
     budget: JobBudget,
-    max_wait_steps: u32,
-    mut poll_reply: F,
-) -> ReplyOutcome<T>
-where
-    F: FnMut(u32) -> ReplyPoll<T>,
-{
-    let resolved = |kind| {
-        let outcome = map_cancel_kind(kind, false, false, budget, None);
-        ReplyOutcome::Resolved(outcome.expect("903 is registered"))
+    effect_possible: bool,
+) -> Result<S::Reply, RuntimeOutcome> {
+    let kind = match server.call(cx, question).await {
+        Ok(answer) => return Ok(answer),
+        Err(CallError::Cancelled(reason)) => reason.kind,
+        Err(CallError::NoReply | CallError::ServerStopped) => CancelKind::ResourceUnavailable,
     };
-    if let Some(kind) = stopped_by(cx) {
-        return resolved(kind);
-    }
-    let Ok(mut ledger) = BudgetLedger::new(Some(budget), 1) else {
-        return resolved(CancelKind::CostBudget);
-    };
-    let Ok(mut attempt) = CxMeter::begin(&mut ledger, cx) else {
-        return resolved(CancelKind::CostBudget);
-    };
-    for step in 1..=max_wait_steps {
-        if attempt.charge(WorkUnits(1)).is_err() {
-            let stopped = attempt.terminal_error().and_then(BudgetError::cancel_kind);
-            let _ = attempt.finish(0);
-            return resolved(stopped.unwrap_or(CancelKind::FailFast));
-        }
-        match poll_reply(step) {
-            ReplyPoll::Ready(value) => {
-                let _ = attempt.finish(0);
-                return ReplyOutcome::Received { value, polls: step };
-            }
-            ReplyPoll::Dropped => {
-                let _ = attempt.finish(0);
-                return resolved(CancelKind::ResourceUnavailable);
-            }
-            ReplyPoll::Pending => {}
-        }
-    }
-    let _ = attempt.finish(0);
-    resolved(CancelKind::Deadline)
+    let outcome = map_cancel_kind(kind, false, effect_possible, budget, None);
+    Err(outcome.expect("903 and 905 are registered for forl-runtime"))
 }
 
 // -------------------------------------------------------------------------------------------------
-// 3. Clause 2: Drain with finalizers + asupersync-wcc1f5 cancel-batch gate
+// 3. The supervisor of the root region
 // -------------------------------------------------------------------------------------------------
 
-/// Failure detected when auditing region finalizer drain or cancel-batch publication.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DrainAuditError {
-    SkippedFinalizers(Vec<String>),
-    DuplicateFinalizerRun { name: String, count: usize },
-    UnpublishedCancelBatches { pending: usize },
-}
-
-impl fmt::Display for DrainAuditError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::SkippedFinalizers(names) => {
-                write!(f, "finalizers skipped at drain: {}", names.join(", "))
-            }
-            Self::DuplicateFinalizerRun { name, count } => {
-                write!(f, "finalizer `{name}` ran {count} times (expected 1)")
-            }
-            Self::UnpublishedCancelBatches { pending } => {
-                write!(
-                    f,
-                    "{pending} parked cancel batch(es) remain unpublished at drain (asupersync-wcc1f5)"
-                )
-            }
-        }
-    }
-}
-
-impl std::error::Error for DrainAuditError {}
-
-struct FinalizerEntry {
-    name: String,
-    runs: usize,
-    action: Option<Box<dyn FnOnce() + Send>>,
-}
-
-/// LIFO finalizer registry verifying every registered finalizer runs exactly once at teardown.
-#[derive(Default)]
-pub struct FinalizerRegistry {
-    entries: Vec<FinalizerEntry>,
-    run_order: Vec<String>,
-}
-
-impl FinalizerRegistry {
-    #[must_use]
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn register<F>(&mut self, name: impl Into<String>, action: F)
-    where
-        F: FnOnce() + Send + 'static,
-    {
-        self.entries.push(FinalizerEntry {
-            name: name.into(),
-            runs: 0,
-            action: Some(Box::new(action)),
-        });
-    }
-
-    /// Execute all pending finalizers in LIFO (reverse registration) order.
-    pub fn drain_all(&mut self) {
-        for entry in self.entries.iter_mut().rev() {
-            if let Some(f) = entry.action.take() {
-                f();
-                entry.runs += 1;
-                self.run_order.push(entry.name.clone());
-            }
-        }
-    }
-
-    /// Planted-defect helper: drain all finalizers EXCEPT `skip_name` (used to prove
-    /// [`Self::verify_all_ran_once`] catches a skipped finalizer).
-    pub fn drain_skipping(&mut self, skip_name: &str) {
-        for entry in self.entries.iter_mut().rev() {
-            if entry.name == skip_name {
-                continue;
-            }
-            if let Some(f) = entry.action.take() {
-                f();
-                entry.runs += 1;
-                self.run_order.push(entry.name.clone());
-            }
-        }
-    }
-
-    #[must_use]
-    pub fn run_order(&self) -> &[String] {
-        &self.run_order
-    }
-
-    /// Verify every registered finalizer executed exactly once.
-    pub fn verify_all_ran_once(&self) -> Result<(), DrainAuditError> {
-        let mut skipped = Vec::new();
-        for entry in &self.entries {
-            if entry.runs == 0 {
-                skipped.push(entry.name.clone());
-            } else if entry.runs > 1 {
-                return Err(DrainAuditError::DuplicateFinalizerRun {
-                    name: entry.name.clone(),
-                    count: entry.runs,
-                });
-            }
-        }
-        if !skipped.is_empty() {
-            return Err(DrainAuditError::SkippedFinalizers(skipped));
-        }
-        Ok(())
-    }
-}
-
-/// Gate tracking parked cancel batches to catch `asupersync-wcc1f5` (unpublished cancel batch at
-/// region drain; §58.8).
-#[derive(Clone, Debug, Default)]
-pub struct CancelBatchGate {
-    parked_batches: Vec<u64>,
-    published_batches: Vec<u64>,
-}
-
-impl CancelBatchGate {
-    #[must_use]
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn park_cancel_batch(&mut self, batch_id: u64) {
-        self.parked_batches.push(batch_id);
-    }
-
-    /// Flush all parked cancel batches into the published set before quiescence check.
-    pub fn flush_and_publish(&mut self) -> usize {
-        let n = self.parked_batches.len();
-        self.published_batches.append(&mut self.parked_batches);
-        n
-    }
-
-    #[must_use]
-    pub fn published(&self) -> &[u64] {
-        &self.published_batches
-    }
-
-    /// Assert zero parked cancel batches remain unpublished at drain (`asupersync-wcc1f5`).
-    pub fn verify_no_unpublished_batches(&self) -> Result<(), DrainAuditError> {
-        if !self.parked_batches.is_empty() {
-            return Err(DrainAuditError::UnpublishedCancelBatches {
-                pending: self.parked_batches.len(),
-            });
-        }
-        Ok(())
-    }
-}
-
-// -------------------------------------------------------------------------------------------------
-// 4. Clause 3: Cancellation & rest_for_one drain order
-// -------------------------------------------------------------------------------------------------
-
-/// Child descriptor registered with [`RestForOneSupervisor`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct SupervisedChild {
-    pub name: String,
-    /// When false, simulates a planted cancellation-ignoring task that refuses to drain.
-    pub honors_cancel: bool,
-}
-
-/// Failure when a supervised child ignores cancellation during drain.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct UnresponsiveChildError {
-    pub child: String,
-}
-
-impl fmt::Display for UnresponsiveChildError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "supervised child `{}` ignored cancellation and failed to drain",
-            self.child
-        )
-    }
-}
-
-impl std::error::Error for UnresponsiveChildError {}
-
-/// Ordered `rest_for_one` child supervisor (§58.4, BD-281.1 clause 3).
+/// The children of a region in the order in which they start (§58.4), each with what starts it. When one fails, it and every later
+/// one are cancelled, drained and started again in that order. At the end all are cancelled, and the last one is joined first.
 ///
-/// When child at `failed_index` fails (or the root region cancels from index `0`), all children
-/// from the newest down to `failed_index` are drained in strict reverse order.
-#[derive(Clone, Debug, Default)]
-pub struct RestForOneSupervisor {
-    children: Vec<SupervisedChild>,
+/// Each child runs in a region of its own, with everything that it starts.
+pub struct RestForOne<E> {
+    tree: SupervisorBuilder,
+    children: Vec<ManagedChildBinding<E>>,
 }
 
-impl RestForOneSupervisor {
+impl<E: Send + 'static> RestForOne<E> {
     #[must_use]
-    pub fn new() -> Self {
-        Self::default()
+    pub fn new(name: &str) -> Self {
+        Self {
+            tree: SupervisorBuilder::new(name).with_restart_policy(RestartPolicy::RestForOne),
+            children: Vec::new(),
+        }
     }
 
-    pub fn add_child(&mut self, name: impl Into<String>, honors_cancel: bool) {
-        self.children.push(SupervisedChild {
-            name: name.into(),
-            honors_cancel,
-        });
+    /// Add the next child. `mode` says after which end it starts again.
+    #[must_use]
+    pub fn child(
+        mut self,
+        name: &str,
+        mode: ManagedRestartMode,
+        start: impl ManagedChildFactory<E>,
+    ) -> Self {
+        self.tree = self.tree.child(ChildSpec::new(name, never_started));
+        self.children
+            .push(ManagedChildBinding::new(name, mode, start));
+        self
     }
 
-    /// Drain children from the tail down to `from_index` (inclusive) in strict `rest_for_one`
-    /// reverse order. Returns the exact drain sequence, or [`UnresponsiveChildError`] if a child
-    /// ignores cancellation.
-    pub fn drain_rest_for_one(
-        &self,
-        from_index: usize,
-    ) -> Result<Vec<String>, UnresponsiveChildError> {
-        let mut drained = Vec::new();
-        if from_index >= self.children.len() {
-            return Ok(drained);
-        }
-        for child in self.children[from_index..].iter().rev() {
-            if !child.honors_cancel {
-                return Err(UnresponsiveChildError {
-                    child: child.name.clone(),
-                });
-            }
-            drained.push(child.name.clone());
-        }
-        Ok(drained)
+    /// The supervisor, which allows `restarts` restarts within `window`. It runs when its `run` or `spawn` is called.
+    pub fn supervisor(
+        self,
+        restarts: u32,
+        window: Duration,
+    ) -> Result<ManagedSupervisor<E>, ManagedSupervisorBindError> {
+        let tree = self
+            .tree
+            .compile()
+            .map_err(ManagedSupervisorBindError::Topology)?;
+        let config =
+            SupervisionConfig::rest_for_one(restarts, window).with_backoff(BackoffStrategy::None);
+        tree.bind_managed(self.children, config)
     }
+}
+
+/// asupersync asks each child for the start function of its older supervisors too. A managed one never calls it.
+fn never_started(
+    _: &Scope<'static, FailFast>,
+    _: &mut RuntimeState,
+    _: &Cx,
+) -> Result<TaskId, SpawnError> {
+    unreachable!("a managed child starts through its factory")
 }
 
 // -------------------------------------------------------------------------------------------------
-// 5. Clause 4: No stale publication (904 worker_generation_stale, exit 6)
+// 4. No stale publication (904 worker_generation_stale, exit 6)
 // -------------------------------------------------------------------------------------------------
 
 /// Monotonic worker generation handle issued by [`GenerationFence`].

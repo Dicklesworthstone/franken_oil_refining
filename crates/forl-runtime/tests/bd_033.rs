@@ -9,13 +9,13 @@ use forl_runtime::{
     EntropyReceipt, EntropySource, FinanceBridgeRegion, ForlLabConfig, ForlRuntime, JobBudget,
     JobBudgetDecl, JobRegion, LabCoverageReceipt, LabRuntime, ObligationError, ObligationKind,
     OperationsCaps, OperationsRegion, OsEntropy, PlantStepRegion, REGION_ROWS, RatchetVerdict,
-    RegionCaps, RegionRow, RegionSpec, RegionState, ReplyOutcome, ReplyPoll, RetryPolicy, RootSeed,
-    RuntimeOutcome, RuntimeProfile, ScenarioVaultRegion, ScoringRegion, ScratchError, ScratchFile,
-    ScratchFolders, ScratchQuota, ScratchRoot, SeedKeyPath, SeedTree, SolverRegion, StoreRegion,
-    SupervisionPolicy, TwoPhaseCommitBuffer, WorkerBridgeRegion, attest_production_entropy,
-    await_reply_bounded, cancel_region, check_coverage_ratchet, enter,
-    enter_world_step_strict_entropy, map_cancel_kind, philox4x32_10, run_dpor_campaign,
-    run_lab_scenario, strict_entropy_enabled, under_obligation, validate_region_rows,
+    RegionCaps, RegionRow, RegionSpec, RegionState, RetryPolicy, RootSeed, RuntimeOutcome,
+    RuntimeProfile, ScenarioVaultRegion, ScoringRegion, ScratchError, ScratchFile, ScratchFolders,
+    ScratchQuota, ScratchRoot, SeedKeyPath, SeedTree, SolverRegion, StoreRegion, SupervisionPolicy,
+    TwoPhaseCommitBuffer, WorkerBridgeRegion, attest_production_entropy, cancel_region,
+    check_coverage_ratchet, enter, enter_world_step_strict_entropy, map_cancel_kind, philox4x32_10,
+    run_dpor_campaign, run_lab_scenario, strict_entropy_enabled, under_obligation,
+    validate_region_rows,
 };
 use forl_types::{DesignId, Digest32, FixKind, Stop, WorkMeter, WorkUnits};
 use std::collections::BTreeSet;
@@ -789,7 +789,7 @@ const ALL_KINDS: [CancelKind; 11] = [
     CancelKind::LinkedExit,
 ];
 
-/// A real cancellation of each kind reaches a meter and a wait for a reply. Both keep the kind, so §58.6 gives its own outcome.
+/// A real cancellation of each kind reaches a meter, which keeps the kind. What §58.6 makes of it is tried in `bd_281_1`.
 #[test]
 fn every_kind_of_cancellation_keeps_its_name() {
     for kind in ALL_KINDS {
@@ -803,22 +803,16 @@ fn every_kind_of_cancellation_keeps_its_name() {
                 let mut ledger = BudgetLedger::new(Some(default_budget()), 1).unwrap();
                 let mut meter = CxMeter::begin(&mut ledger, &cx).unwrap();
                 assert!(meter.charge(WorkUnits(1)).is_err());
-                let error = meter.finish(1).unwrap_err();
-                let reply = await_reply_bounded::<_, u64, _>(&cx, default_budget(), 5, |_| {
-                    ReplyPoll::Pending
-                });
-                *out.lock().unwrap() = Some((error, reply));
+                *out.lock().unwrap() = Some(meter.finish(1).unwrap_err());
             });
             lab.run_until_idle();
             cancel_region(lab, root, &CancelReason::new(kind));
         });
         assert!(report.is_clean(), "{kind:?}: {report:?}");
-        let (error, reply) = seen.lock().unwrap().take().unwrap();
+        let error = seen.lock().unwrap().take().unwrap();
         assert_eq!(error.cancel_kind(), Some(kind), "{error:?}");
         let quota = [CancelKind::PollQuota, CancelKind::CostBudget].contains(&kind);
         assert_eq!(error.refusal().is_some(), quota, "{error:?}");
-        let outcome = map_cancel_kind(kind, false, false, default_budget(), None).unwrap();
-        assert_eq!(reply, ReplyOutcome::Resolved(outcome), "{kind:?}");
     }
 }
 
