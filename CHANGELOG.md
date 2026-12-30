@@ -3678,6 +3678,29 @@ both kinds of processor.
 
 The refinery's month does not read these registries yet. The bead stays open: it waits for evidence from both build hosts.
 
+## 100) The log's index can stand in a database file (BD-034.2)
+
+- **`SqlProjection`** in `forl-store` keeps what the in-memory index keeps, in a database file, through FrankenSQLite at 9433883bb3. It is
+  built only with the crate's new feature `fsqlite`, and nothing turns that on by itself. SQL stays absent from FORL until
+  BD-294 has tried the candidate, and the in-memory index serves the reads until then.
+- **The log stays the authority.** The file is held against a replay of the log each time it is opened. One that is damaged, of another
+  layout or of another log is thrown away and written again, and the caller is told what was wrong. The engine checks every page first,
+  because a file can give all its rows in order and still lead a search for one of them astray.
+- **A run of records is kept whole or not at all**, and one that fails ends its handle. Only one handle at a time has the file.
+- **One digest for both.** Every backend hands out its content in one form, and the digest and the parity check are taken over that. The same
+  10,000 records give the same digest and the same answers from the database, from a second one written at one go, and from memory.
+- A key encrypts the file's pages. It changes no content, and no file, error or debug print of the store holds it. An encrypted file that is
+  opened without its key is refused and left alone, so a forgotten key writes no body in plain.
+- **A rebuild can have a budget.** `catch_up_within` charges a job's meter for each record. A run that is stopped keeps what it paid for, and
+  the next one goes on from there.
+- **The store's own record schemas can stand in its migration lock**, each with a digest of its layout. A build that writes one of them
+  differently from the log it opens gets a new version, or a refusal once the schema is frozen.
+- [`scripts/e2e/bd_034_2_projection.sh`](scripts/e2e/bd_034_2_projection.sh) runs all of this on a real disk. Python's own SQLite reads the same
+  file, and publishers are killed in the middle of their work.
+
+The feature brings 49 crates into `Cargo.lock`, all in the versions that FrankenSQLite's own lock names. The bead stays open: it waits for
+BD-034.1 and for evidence from both build hosts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -7,10 +7,19 @@ license-file.workspace = true
 publish.workspace = true
 repository.workspace = true
 
+[features]
+# The database behind the log's index. SQL stays absent until G-STORE-01 has admitted this candidate (BD-294), so nobody gets it unasked.
+fsqlite = ["dep:fsqlite"]
+
 [dependencies]
+fsqlite = { git = "https://github.com/Dicklesworthstone/frankensqlite.git", rev = "9433883bb38c2c7290326eb85f8bfc111b4717d4", default-features = false, features = ["native"], optional = true }
 forl-types = { workspace = true }
 forl-registry = { workspace = true }
 forl-runtime = { workspace = true }
 
 [lints]
 workspace = true
+
+[[example]]
+name = "projection_db"
+required-features = ["fsqlite"]

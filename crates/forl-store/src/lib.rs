@@ -16,6 +16,8 @@ mod refusal;
 mod registry;
 mod repair;
 mod snapshot;
+#[cfg(feature = "fsqlite")]
+mod sql;
 mod steps;
 mod sweep;
 mod taint;
@@ -26,7 +28,9 @@ pub use cas::{BlobStore, CasError, CasRef};
 pub use cut::{ConsistentCutWitness, CoupledEvent, CutRecordRef, LogId};
 pub use error::StoreError;
 pub use journal::Journal;
-pub use migration::{LockedSchema, MigrationLock, REGISTRY_LOCK_RULINGS, SchemaStatus};
+pub use migration::{
+    LockedSchema, MigrationLock, REGISTRY_LOCK_RULINGS, SchemaStatus, record_layouts,
+};
 pub use mmr::{
     CHECKPOINT_DOMAIN, Checkpoint, MMR_LEAF_DOMAIN, MMR_NODE_DOMAIN, MMR_ROOT_DOMAIN,
     MmrAccumulator, MmrProof, ProofStep, SEGMENT_HEADER_DOMAIN, SegmentHeader, SiblingSide,
@@ -37,6 +41,8 @@ pub use registry::{
     LoadedRegistry, RegistryLoad, RegistryLoadError, installed_phase, load_all, load_named,
     load_registry, read_registry_file,
 };
+#[cfg(feature = "fsqlite")]
+pub use sql::{ProjectionKey, SqlProjection};
 #[doc(hidden)]
 pub use steps::Step;
 pub use sweep::{SWEEP_SCHEMA, Sweep};

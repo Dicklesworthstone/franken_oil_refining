@@ -299,6 +299,9 @@ first = "WK0"
 kloc_m6 = "8-12"
 deps = ["forl-types", "forl-registry", "forl-runtime"]
 upstream = ["fsqlite"]
+features = [
+    { name = "fsqlite", phase = "M0", note = "Not in §60.4. BD-034.2: the projection in a database file. SQL stays absent until G-STORE-01 has admitted the candidate (BD-294, M0; KILL-STORE-01), so the edge to fsqlite stands behind a feature that nobody gets unasked" },
+]
 
 [[crate]]
 name = "forl-src"

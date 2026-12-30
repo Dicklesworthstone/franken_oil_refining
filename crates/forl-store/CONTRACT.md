@@ -53,7 +53,7 @@ A registry whose phase is not installed is `RegistryLoad::NotInstalled`, decided
 
 ## Source vintages (BD-034.2, partial)
 
-`Journal::append_vintage(expected, &Vintage { source, vintage, payload }, stamp, rights)` appends one record of schema `VINTAGE_SCHEMA` (`forl.store.vintage.v1`, a provisional name: the vintage schema is not yet declared in the migration lock) naming a source, a vintage id and the CAS blob that holds the vintage's bytes. It reads the blob back first: a missing blob refuses 506, a damaged one 505, a stale anchor 502, and in each case nothing is appended. A vintage never overwrites another: a second vintage of the same period, or the same vintage with identical bytes, is a new record (§49.6, §49.9, §62.3).
+`Journal::append_vintage(expected, &Vintage { source, vintage, payload }, stamp, rights)` appends one record of schema `VINTAGE_SCHEMA` (`forl.store.vintage.v1`, a provisional name) naming a source, a vintage id and the CAS blob that holds the vintage's bytes. It reads the blob back first: a missing blob refuses 506, a damaged one 505, a stale anchor 502, and in each case nothing is appended. A vintage never overwrites another: a second vintage of the same period, or the same vintage with identical bytes, is a new record (§49.6, §49.9, §62.3).
 
 `Journal::vintages_as_of(through, query)` replays the log's prefix through `through` with `project_as_of` and folds the vintage records visible at `query` (available and recorded cut-offs) into a `VintageIndex`, keyed by source and vintage with each key's records in log order. Records of other schemas are skipped. A vintage record whose body does not decode refuses 902; a malformed id in it refuses with the id's code. Each `VintageRecord` keeps its anchor, stamp, rights label and any correction target. Which vintage a reader means (`ObservedPayload` against `ReconstructedLatest`, `as_known_at`) belongs to BD-062 and BD-035.
 
@@ -76,6 +76,11 @@ layout digest, and the migration record that admitted each post-freeze version.
   - with `migration` it is admitted as the next version, and the schema stays frozen. The migration record is a CAS
     blob that is read back first, so a missing blob refuses 506 and a damaged one 505;
   - the current layout again appends nothing.
+- **The store's own schemas.** `Journal::declare_record_schemas(expected, stamp, rights)` declares every schema of `RECORD_SCHEMAS`,
+  the vintage and the lock record among them. `record_layouts` makes each layout digest from the variants and their fields, in
+  the order in which the codec writes them. A build whose codec has changed so gets a new version while the schema is
+  provisional and a refusal 502 once it is frozen. Nothing declares them by itself yet: that is for the first journal that has
+  to last.
 - **Freezing.** `Journal::freeze_schema(expected, domain, rulings, stamp, rights)` freezes the current version. It
   requires every ruling in `REGISTRY_LOCK_RULINGS` (OPEN-OWN-18 and OPEN-R1-04, §62.1 and §69.4) to be `Ruled` with
   its ADR in the owner-ruling rows given. Otherwise it refuses 304 `freeze_without_ruling` (exit 7, fix
@@ -93,14 +98,16 @@ Tests: `cargo test -p forl-store --test bd_034_2_migration`. They run against th
 where both rulings are `Default`, and against a fixture copy of its rows that marks them `Ruled`. The file is never
 changed.
 
-## Projections (BD-034.2, partial)
+## Projections (BD-034.2)
 
-A projection is a cache of the log, never an authority (§62.1, §62.5, INV-STORE-02). The `Projection` trait has four methods:
+A projection is a cache of the log, never an authority (§62.1, §62.5, INV-STORE-02). The `Projection` trait:
 
 - `watermark`: the anchor of the last record applied.
 - `apply`: applies the record after the watermark. A record whose predecessor is not the watermark refuses with 502, so a projection never skips a record or mixes two logs.
-- `digest`: a canonical digest over the projection's content.
-- `first_difference`: the first table and key at which two projections differ.
+- `settle`: called after each run of `apply`. A backend that writes a file commits there, one transaction for each run.
+- `content`: everything the projection holds, as a `MemIndex` of the same anchor.
+
+The digest and the parity check are taken over that content, so two backends at one anchor compare by what they hold and never by how they lay it out. `MemIndex::digest` is the canonical digest, and `MemIndex::first_difference` names the first table and key at which two projections differ.
 
 `MemIndex` is the in-memory index. It is the KILL-STORE-01 fallback, and it is the read path while no fsqlite candidate is admitted (BD-294: "Without a candidate keep SQL absent and record Pending"). Its tables, in canonical order:
 
@@ -114,11 +121,11 @@ Its reads are `get`, `of_schema`, `corrections_of`, `schemas`, `recovered_tails`
 The projection operations on `Journal`:
 
 - `rebuild(upto)` replays the log into a fresh projection.
-- `catch_up(projection, through)` applies the records after the projection's watermark. A watermark the log does not hold, or one past `through`, refuses with 502.
+- `catch_up(projection, through)` applies the records after the projection's watermark. A watermark the log does not hold, or one past `through`, refuses with 502. `catch_up_within` does the same for a job with a declared budget: a `WorkMeter` is charged one unit for each record before it is applied. A run that the meter stops ends with `StoreError::Stopped` at a true watermark, which a database file keeps, and the next job goes on from there. If the file could not keep it, the error is the file's and not `Stopped`.
 - `publish(projection)` is step 6 of the durability order: it catches the projection up to the head.
-- `check_projection(live)` rebuilds through the live watermark and returns the first table and key that differ, or `None` when the two agree.
+- `check_projection(live)` rebuilds an index through the live watermark, holds the content of any backend against it, and returns the first table and key that differ, or `None` when the two agree.
 - `index_as_of(through, query)` replays the data records visible at the available and recorded cut-offs into a fresh index whose watermark is `through`. Recovery events carry no stamp, so the view leaves them out.
-- `read_at(projection, required)` serves the projection when its watermark is at or past `required`. Otherwise it replays the acknowledged tail through `required` onto a copy and serves that. A record acknowledged at step 5 is therefore visible to every later read while publication is pending, and the live watermark does not move. A required anchor the log does not hold refuses with 502. Waiting for publication within a job's wall budget is not built, so tail replay is the only path.
+- `read_at(projection, required)` serves the projection's content when its watermark is at or past `required`. Otherwise it replays the acknowledged tail through `required` onto a copy and serves that. A record acknowledged at step 5 is therefore visible to every later read while publication is pending, and the live watermark does not move. A required anchor the log does not hold refuses with 502. Waiting for publication within a job's wall budget is not built, so tail replay is the only path.
 
 `cargo test -p forl-store --test bd_034_2_projection` covers these cases:
 
@@ -127,18 +134,28 @@ The projection operations on `Journal`:
 - **As-of:** reads by sequence, and by the recorded and available cut-offs.
 - **Read after ACK, before publication:** the read returns the record by tail replay, the watermark is unchanged, and the same read after publication returns identical bytes.
 - **Crash rebuild:** after a crash with two unpublished records and a torn tail, the rebuild agrees with a replay from the last published state.
+- **Budget:** a rebuild of 100 records in jobs of 40 stops at 40 and 80 and ends equal to one done at one go.
 - **Refusals:** out-of-order, repeated and foreign records are refused.
 
-Not built:
+### The projection in a database file (feature `fsqlite`)
 
-- the fsqlite backend (FD-02 at 9433883bb3) and its compile-fail `Connection` test;
-- projection encryption hooks;
-- the job budget for rebuilds;
-- the e2e script.
+`SqlProjection` holds the same content in a database file, through fsqlite at 9433883bb3 (FD-02) with its feature `native` alone. It is built only with this crate's feature `fsqlite`. Nothing turns that on by itself: SQL stays absent until G-STORE-01 has admitted the candidate (BD-294), and `MemIndex` serves the reads until then.
+
+- `Journal::sql_projection(key)` opens the file below the journal's folder and brings it up to the head. The engine first checks every page, and at the head the file is held against a replay of the log. One that is missing, damaged, cannot be written, has another layout, is of another log or differs in any row is thrown away and written again from the log, and the caller is told why. The log is never changed on the projection's account. Only files whose names begin with `index.` are removed from the folder, and what else lies there stays.
+- One handle at a time has the file, by a lock that lasts as long as the handle. A second one is refused with `StoreError::Invalid`, and the file is left as it is.
+- A run of records is one transaction, and the watermark goes with it. A run that fails leaves nothing behind and ends the handle: it answers nothing more, and the next opening writes the file again if it cannot be written.
+- Its reads are those of the index (`get`, `of_schema`, `corrections_of`, `schemas`, `recovered_tails`, `count`, `payload`). They can fail, with `StoreError::Projection`, which has no refusal code: the remedy is to write the file again, not to ask anybody.
+- A `ProjectionKey` encrypts the pages. It goes to the engine and nowhere else: no file of the store holds it, and no error or debug print shows it. The content and its digest are the same with and without a key. An encrypted file that is opened without a key is refused and left as it is, so a forgotten key writes no body in plain. Under another key the file is written again, encrypted with that one, and this is also how a key is changed. Files that are thrown away are unlinked, not wiped.
+- The engine's connection can neither be sent to another thread nor shared with one, so a `SqlProjection` stays with the task that opened it. The compiler holds this.
+- No as-of read is asked of the database. `index_as_of` replays the log.
+
+`cargo test -p forl-store --features fsqlite --test bd_034_2_projection` covers rebuild parity at 10⁴ records against a second database and the index, every read of both backends side by side, damage done by hand (rows, tables, layout, whole files, a page that leads a search astray), each named and written again, a file of another log, a second handle, a run that the engine refuses in its middle and at its end, somebody's own file in the folder, a read between ACK and publication, a stop before the commit, a rebuild stopped by its budget, the empty log and the empty record, and the key, given, wrong and forgotten.
+
+`scripts/e2e/bd_034_2_projection.sh` runs it on a real disk with 10⁴ records, one process a command. Python's own SQLite reads the same file, checks it and changes a field, publishers are killed with SIGKILL, and the digests of three as-of replays are held against `tests/fixtures/bd_034_2/as_of.json` on every host.
 
 ## Budget and remaining scope
 
-This is a partial BD-034.1 delivery. Segment rotation, signed checkpoints, the collection of whole blobs that no record names, the `kind` of a record and the media type of a blob (§62.3) and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope registry file loading, the vintage records with their as-of replay, the migration lock and the projection layer's in-memory index (with rebuild parity, as-of replay and the read-after-commit watermark) are delivered, while the fsqlite backend and projection encryption are not, and the vintage schema is not yet declared in the lock. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
+This is a partial BD-034.1 delivery. Segment rotation, signed checkpoints, the collection of whole blobs that no record names, the `kind` of a record and the media type of a blob (§62.3) and runtime-region admission remain open. BD-034.2 owns vintages, schema migration locking and fsqlite projections; of its scope the evidence from both build hosts is open. Registry qualification remains open under ADR-017. The §60.3 budget is 8–12 kLOC.
 
 ## Module Charter (L-9)
 
@@ -146,6 +163,6 @@ This is a partial BD-034.1 delivery. Segment rotation, signed checkpoints, the c
 families = [
   { name = "root", paths = ["src/lib.rs"] },
   { name = "log_core", paths = ["src/bodies.rs", "src/cas.rs", "src/checkpoint.rs", "src/cut.rs", "src/error.rs", "src/frame.rs", "src/journal.rs", "src/mmr.rs", "src/record.rs", "src/refusal.rs", "src/repair.rs", "src/snapshot.rs", "src/steps.rs", "src/sweep.rs", "src/taint.rs"], forbid_imports = ["projection"] },
-  { name = "projection", paths = ["src/migration.rs", "src/projection.rs", "src/registry.rs", "src/vintage.rs"] },
+  { name = "projection", paths = ["src/migration.rs", "src/projection.rs", "src/registry.rs", "src/sql.rs", "src/vintage.rs"] },
 ]
 ```

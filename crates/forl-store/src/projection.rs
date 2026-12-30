@@ -3,7 +3,11 @@
 //! content, so a projection published record by record and one rebuilt from the log at the same anchor compare equal.
 //!
 //! [`MemIndex`] is the in-memory index: the KILL-STORE-01 fallback and the read path while no fsqlite candidate is
-//! admitted ("SQL stays absent; log plus in-memory index serve reads"). The fsqlite backend is not built.
+//! admitted ("SQL stays absent; log plus in-memory index serve reads"). `SqlProjection`, the fsqlite backend, exists only
+//! in a build with this crate's feature `fsqlite`, which nothing turns on by itself.
+//!
+//! Every backend can hand out its content as a [`MemIndex`]. The digest is taken over that, so two backends at one
+//! anchor compare by what they hold and never by how they lay it out.
 //!
 //! Each projection publishes its watermark, the anchor of the last record it applied. A read names the anchor it
 //! requires (by default the log's head, or the anchor an append returned). [`Journal::read_at`] serves the projection
@@ -11,7 +15,10 @@
 //! acknowledged at step 5 is visible to every later read even while step 6 is pending.
 
 use crate::{Anchor, BlobStore, Body, Entry, Journal, LogRecord, StoreError};
-use forl_types::{AxisAsOf, AxisStamp, Digest32, Encoder, RightsLabel, SchemaId, TimeDecodeError};
+use forl_types::{
+    AxisAsOf, AxisStamp, Digest32, Encoder, RightsLabel, SchemaId, Stop, TimeDecodeError,
+    WorkMeter, WorkUnits,
+};
 use std::{
     borrow::Cow,
     collections::{BTreeMap, BTreeSet},
@@ -30,13 +37,30 @@ pub trait Projection {
     /// [`StoreError::StaleAnchor`], so a projection never mixes two logs or skips a record.
     fn apply(&mut self, record: &LogRecord) -> Result<(), StoreError>;
 
-    /// The canonical digest of the content, independent of the order in which it was built.
-    fn digest(&self) -> Digest32;
+    /// Called after each run of [`Self::apply`], whether the run ended well or not. A backend that writes a file commits
+    /// here, so that a thousand records are one transaction.
+    fn settle(&mut self) -> Result<(), StoreError> {
+        Ok(())
+    }
 
-    /// The first table and key at which two projections differ, if any; what a parity check reports.
-    fn first_difference(&self, other: &Self) -> Option<ProjectionMismatch>
-    where
-        Self: Sized;
+    /// Everything the projection holds, as the in-memory index of the same anchor. A backend that keeps its content
+    /// elsewhere reads all of it back, each table from where its own reads take it.
+    fn content(&self) -> Result<Cow<'_, MemIndex>, StoreError>;
+}
+
+/// Refuse a record that does not follow the watermark: the check every backend's [`Projection::apply`] begins with.
+pub(crate) fn check_follows(watermark: Anchor, record: &LogRecord) -> Result<(), StoreError> {
+    let predecessor = Anchor {
+        seq: record.anchor.seq.wrapping_sub(1),
+        head: record.prev,
+    };
+    if predecessor != watermark || record.anchor.seq == 0 {
+        return Err(StoreError::StaleAnchor {
+            expected: watermark,
+            actual: predecessor,
+        });
+    }
+    Ok(())
 }
 
 /// Where two projections differ: the table, and the key within it, in the canonical order.
@@ -62,11 +86,11 @@ pub struct IndexedRecord {
 /// sequence, the data records of each schema, and the corrections of each corrected sequence.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MemIndex {
-    watermark: Anchor,
-    records: BTreeMap<u64, IndexedRecord>,
-    recovered: BTreeMap<u64, u64>,
-    by_schema: BTreeMap<SchemaId, BTreeSet<u64>>,
-    corrections: BTreeMap<u64, BTreeSet<u64>>,
+    pub(crate) watermark: Anchor,
+    pub(crate) records: BTreeMap<u64, IndexedRecord>,
+    pub(crate) recovered: BTreeMap<u64, u64>,
+    pub(crate) by_schema: BTreeMap<SchemaId, BTreeSet<u64>>,
+    pub(crate) corrections: BTreeMap<u64, BTreeSet<u64>>,
 }
 
 impl Default for MemIndex {
@@ -167,30 +191,9 @@ impl MemIndex {
             }
         }
     }
-}
 
-impl Projection for MemIndex {
-    fn watermark(&self) -> Anchor {
-        self.watermark
-    }
-
-    fn apply(&mut self, record: &LogRecord) -> Result<(), StoreError> {
-        let predecessor = Anchor {
-            seq: record.anchor.seq.wrapping_sub(1),
-            head: record.prev,
-        };
-        if predecessor != self.watermark || record.anchor.seq == 0 {
-            return Err(StoreError::StaleAnchor {
-                expected: self.watermark,
-                actual: predecessor,
-            });
-        }
-        self.insert(record);
-        self.watermark = record.anchor;
-        Ok(())
-    }
-
-    fn digest(&self) -> Digest32 {
+    /// The canonical digest of the content, independent of the order in which it was built.
+    pub fn digest(&self) -> Digest32 {
         let mut e = Encoder::new();
         e.field(&self.watermark.seq.to_le_bytes());
         e.field(self.watermark.head.as_bytes());
@@ -216,7 +219,8 @@ impl Projection for MemIndex {
         Digest32::of(MEMINDEX_DIGEST, &e.into_bytes())
     }
 
-    fn first_difference(&self, other: &Self) -> Option<ProjectionMismatch> {
+    /// The first table and key at which two projections differ, if any; what a parity check reports.
+    pub fn first_difference(&self, other: &Self) -> Option<ProjectionMismatch> {
         if self.watermark != other.watermark {
             return Some(ProjectionMismatch {
                 table: "watermark",
@@ -237,6 +241,23 @@ impl Projection for MemIndex {
             return mismatch("corrections", seq.to_string());
         }
         None
+    }
+}
+
+impl Projection for MemIndex {
+    fn watermark(&self) -> Anchor {
+        self.watermark
+    }
+
+    fn apply(&mut self, record: &LogRecord) -> Result<(), StoreError> {
+        check_follows(self.watermark, record)?;
+        self.insert(record);
+        self.watermark = record.anchor;
+        Ok(())
+    }
+
+    fn content(&self) -> Result<Cow<'_, MemIndex>, StoreError> {
+        Ok(Cow::Borrowed(self))
     }
 }
 
@@ -294,6 +315,18 @@ fn first_key_differing<'a, K: Ord, V: Eq>(
     }
 }
 
+/// The meter of a run that nobody limits: a reader's tail, or a publication after each append.
+struct Unmetered;
+
+impl WorkMeter for Unmetered {
+    fn charge(&mut self, _: WorkUnits) -> Result<(), Stop> {
+        Ok(())
+    }
+    fn remaining(&self) -> WorkUnits {
+        WorkUnits(u64::MAX)
+    }
+}
+
 impl Journal {
     /// A projection rebuilt from the log through `upto`, which the log must hold.
     pub fn rebuild<P: Projection + Default>(&mut self, upto: Anchor) -> Result<P, StoreError> {
@@ -303,14 +336,36 @@ impl Journal {
     }
 
     /// Apply the records after the projection's watermark through `through`. The watermark must be a record of this
-    /// log (a projection of another log, or one past `through`, refuses with [`StoreError::StaleAnchor`]).
+    /// log (a projection of another log, or one past `through`, refuses with [`StoreError::StaleAnchor`]). A run that the
+    /// log or the meter ends part of the way keeps the records before that. A backend that fails says for itself what it kept.
     pub fn catch_up<P: Projection>(
         &mut self,
         projection: &mut P,
         through: Anchor,
     ) -> Result<(), StoreError> {
+        self.catch_up_within(projection, through, &mut Unmetered)
+    }
+
+    /// [`Self::catch_up`] for a job with a declared budget: one unit of work for each record, charged before it is
+    /// applied. A run that the meter stops ends with [`StoreError::Stopped`] at a true watermark, and the next run goes
+    /// on from there. That error says that the records paid for are kept: if they could not be, it is the backend's instead.
+    pub fn catch_up_within<P: Projection>(
+        &mut self,
+        projection: &mut P,
+        through: Anchor,
+        meter: &mut impl WorkMeter,
+    ) -> Result<(), StoreError> {
         let after = projection.watermark();
-        self.visit_range(after, through, |_, record| projection.apply(&record))
+        let applied = self.visit_range(after, through, |_, record| {
+            meter.charge(WorkUnits(1)).map_err(StoreError::Stopped)?;
+            projection.apply(&record)
+        });
+        let settled = projection.settle();
+        if let Err(StoreError::Stopped(_)) = applied {
+            settled?;
+            return applied;
+        }
+        applied.and(settled)
     }
 
     /// Step 6 of the durability order: bring the projection up to the log's head. Returns the new watermark. The
@@ -322,36 +377,41 @@ impl Journal {
         Ok(projection.watermark())
     }
 
-    /// A read that requires `required`: the projection itself when its watermark is at or past it, otherwise a copy
+    /// A read that requires `required`: the projection's content when its watermark is at or past it, otherwise a copy
     /// with the acknowledged tail through `required` replayed onto it. The live projection is never advanced here, so
     /// its watermark stays where publication left it. Both anchors must be records of this log.
-    pub fn read_at<'p, P: Projection + Clone>(
+    ///
+    /// A backend on disk reads its whole content back for this. Who can publish first asks the backend itself instead.
+    pub fn read_at<'p, P: Projection>(
         &mut self,
         projection: &'p P,
         required: Anchor,
-    ) -> Result<Cow<'p, P>, StoreError> {
+    ) -> Result<Cow<'p, MemIndex>, StoreError> {
         self.check_member(required)?;
         let watermark = projection.watermark();
         self.check_member(watermark)?;
+        let content = projection.content()?;
         if watermark.seq >= required.seq {
-            return Ok(Cow::Borrowed(projection));
+            return Ok(content);
         }
-        let mut copy = projection.clone();
+        let mut copy = content.into_owned();
         self.catch_up(&mut copy, required)?;
         Ok(Cow::Owned(copy))
     }
 
-    /// The rebuild-parity check (INV-STORE-02): rebuild from the log through the live projection's watermark and
-    /// compare. `Ok(None)` when the two agree; otherwise the first table and key at which they differ.
-    pub fn check_projection<P: Projection + Default>(
+    /// The rebuild-parity check (INV-STORE-02): rebuild an index from the log through the live projection's watermark
+    /// and hold the projection's content against it, whichever backend keeps it. `Ok(None)` when the two agree;
+    /// otherwise the first table and key at which they differ.
+    pub fn check_projection<P: Projection>(
         &mut self,
         live: &P,
     ) -> Result<Option<ProjectionMismatch>, StoreError> {
-        let rebuilt: P = self.rebuild(live.watermark())?;
+        let rebuilt: MemIndex = self.rebuild(live.watermark())?;
+        let live = live.content()?;
         if rebuilt.digest() == live.digest() {
             return Ok(None);
         }
-        Ok(Some(rebuilt.first_difference(live).unwrap_or(
+        Ok(Some(rebuilt.first_difference(&live).unwrap_or(
             ProjectionMismatch {
                 table: "digest",
                 key: String::new(),

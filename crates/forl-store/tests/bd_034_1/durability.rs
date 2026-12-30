@@ -777,7 +777,7 @@ fn checkpoint_binding_mismatch_refuses_open() {
     let (mut j, ends) = grow(&s.0, 4);
     let mut live = MemIndex::default();
     j.publish(&mut live).unwrap();
-    let projection = forl_store::Projection::digest(&live);
+    let projection = live.digest();
     let published = j.publish_checkpoint(Some(projection)).unwrap();
     assert_eq!((published.seq, published.projection), (4, Some(projection)));
     drop(j);

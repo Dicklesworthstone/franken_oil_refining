@@ -1,18 +1,23 @@
 //! BD-034.2's projection layer: the in-memory index rebuilt from the log, the rebuild-parity check, as-of by replay
 //! and the read-after-commit watermark (§62.3 step 6, §62.5, INV-STORE-02; X2 #37). Each test works in its own
-//! scratch journal. The fsqlite backend is not built, so its half of each test is absent.
+//! scratch journal. The fsqlite backend's half is in `bd_034_2_projection/sql.rs`, in a build with the feature `fsqlite`.
 
 use forl_store::{
     Anchor, Body, INLINE_LIMIT, Journal, MemIndex, Metadata, Projection, ProjectionMismatch,
     StoreError,
 };
 use forl_types::{
-    AsOf, AxisAsOf, AxisStamp, QuadTemporalStamp, RightsLabel, SchemaId, TimeAxis, UtcInstant,
+    AsOf, AxisAsOf, AxisStamp, QuadTemporalStamp, RightsLabel, SchemaId, Stop, TimeAxis,
+    UtcInstant, WorkMeter, WorkUnits,
 };
 use std::borrow::Cow;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
+
+#[cfg(feature = "fsqlite")]
+#[path = "bd_034_2_projection/sql.rs"]
+mod sql;
 
 struct Scratch(PathBuf);
 impl Scratch {
@@ -435,4 +440,50 @@ fn apply_refuses_out_of_order_and_foreign_records() {
         }),
         Err(StoreError::StaleAnchor { .. })
     ));
+}
+
+/// A job's meter that allows so many records and then stops.
+struct Allowed(u64);
+impl WorkMeter for Allowed {
+    fn charge(&mut self, units: WorkUnits) -> Result<(), Stop> {
+        self.0 = self.0.checked_sub(units.0).ok_or(Stop::Budget)?;
+        Ok(())
+    }
+    fn remaining(&self) -> WorkUnits {
+        WorkUnits(self.0)
+    }
+}
+
+/// Rebuild `projection` in jobs of 40 records each: every one but the last is stopped, at the record it paid for.
+fn in_jobs_of_forty<P: Projection>(j: &mut Journal, projection: &mut P) {
+    let head = j.head();
+    for stopped_at in [40, 80] {
+        let error = j
+            .catch_up_within(projection, head, &mut Allowed(40))
+            .unwrap_err();
+        assert!(
+            matches!(error, StoreError::Stopped(Stop::Budget)),
+            "{error}"
+        );
+        assert_eq!(
+            (error.refusal_code(), projection.watermark().seq),
+            (None, stopped_at)
+        );
+    }
+    let mut last = Allowed(40);
+    j.catch_up_within(projection, head, &mut last).unwrap();
+    assert_eq!((last.0, projection.watermark()), (20, head));
+}
+
+#[test]
+fn a_rebuild_stops_with_its_budget_and_goes_on_from_there() {
+    let s = Scratch::new();
+    let mut j = Journal::create(&s.0).unwrap();
+    for i in 1..=100 {
+        let (m, bytes) = mixed(i);
+        append(&mut j, m, &bytes);
+    }
+    let mut index = MemIndex::default();
+    in_jobs_of_forty(&mut j, &mut index);
+    assert_eq!(index, j.rebuild::<MemIndex>(j.head()).unwrap());
 }

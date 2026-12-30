@@ -5,14 +5,15 @@
 
 use forl_registry::schemas::{OwnerRulings, OwnerRulingsRows, RulingStatus};
 use forl_store::{
-    Anchor, CasRef, Journal, MIGRATION_SCHEMA, Metadata, REGISTRY_LOCK_RULINGS, RegistryLoad,
-    SchemaStatus, StoreError, installed_phase, load_registry,
+    Anchor, CasRef, FieldKind, Journal, MIGRATION_SCHEMA, Metadata, RECORD_SCHEMAS,
+    REGISTRY_LOCK_RULINGS, RegistryLoad, SchemaStatus, StoreError, installed_phase, load_registry,
+    record_layouts,
 };
 use forl_types::{
     AxisStamp, Decoder, Digest32, Encoder, FixKind, QuadTemporalStamp, RightsLabel, SchemaId,
     TimeAxis, UtcInstant, refusal_catalogue,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -435,4 +436,81 @@ fn planted_lock_records_refuse() {
         None,
         "a contradiction, not a decode failure"
     );
+}
+
+#[test]
+fn the_stores_own_schemas_stand_in_its_lock() {
+    let s = Scratch::new();
+    let mut j = Journal::create(&s.0).unwrap();
+    let ids: BTreeSet<&str> = RECORD_SCHEMAS.iter().map(|row| row.id).collect();
+    let layouts = record_layouts(RECORD_SCHEMAS);
+    assert!(layouts.keys().eq(ids.iter()));
+    let head = j.head();
+    let head = j
+        .declare_record_schemas(head, &stamp(), &RightsLabel::default())
+        .unwrap();
+    assert_eq!(head.seq, ids.len() as u64);
+    let lock = j.migration_lock(head).unwrap();
+    assert!(
+        lock.iter()
+            .map(|(id, _)| id.as_str())
+            .eq(ids.iter().copied())
+    );
+    for (id, schema) in lock.iter() {
+        assert_eq!(schema.status, SchemaStatus::Provisional, "{id}");
+        assert_eq!(schema.current(), (1, layouts[id.as_str()]), "{id}");
+    }
+    // The same build again appends nothing, frozen or not.
+    let own = SchemaId::parse(MIGRATION_SCHEMA).unwrap();
+    let head = j
+        .freeze_schema(head, &own, &all_ruled(), stamp(), RightsLabel::default())
+        .unwrap();
+    let again = j.declare_record_schemas(head, &stamp(), &RightsLabel::default());
+    assert_eq!(again.unwrap(), head);
+
+    // One field of the frozen schema renamed, retyped, moved or left out, or one variant left out, is another layout; it
+    // is refused under a log that froze this one, and it leaves every other schema's layout alone.
+    let at = RECORD_SCHEMAS
+        .iter()
+        .position(|row| row.id == MIGRATION_SCHEMA)
+        .unwrap();
+    let changed = |fields: &'static [(&'static str, FieldKind)]| {
+        let mut rows = RECORD_SCHEMAS.to_vec();
+        rows[at].fields = fields;
+        rows
+    };
+    let held = RECORD_SCHEMAS[at].fields;
+    let with = |change: fn(&mut Vec<(&'static str, FieldKind)>)| {
+        let mut fields = held.to_vec();
+        change(&mut fields);
+        changed(fields.leak())
+    };
+    let mut one_variant_less = RECORD_SCHEMAS.to_vec();
+    one_variant_less.remove(at);
+    for rows in [
+        with(|fields| fields[1].0 = "schema"),
+        with(|fields| fields[2].1 = FieldKind::U64),
+        with(|fields| fields.swap(1, 0)),
+        with(|fields| fields.truncate(3)),
+        one_variant_less,
+    ] {
+        let other = record_layouts(&rows);
+        let differing: Vec<&str> = other
+            .iter()
+            .filter(|(id, layout)| layouts[**id] != **layout)
+            .map(|(id, _)| *id)
+            .collect();
+        assert_eq!(differing, [MIGRATION_SCHEMA]);
+        let error = j
+            .declare_schema(
+                head,
+                &own,
+                other[MIGRATION_SCHEMA],
+                None,
+                stamp(),
+                RightsLabel::default(),
+            )
+            .unwrap_err();
+        assert_eq!(error.refusal_code(), Some(502), "{error}");
+    }
 }

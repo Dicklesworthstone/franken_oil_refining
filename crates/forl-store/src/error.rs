@@ -1,5 +1,7 @@
 use crate::{Anchor, CasError};
-use forl_types::{DecodeError, IdError, RightsDecodeError, SchemaId, TimeDecodeError, TimeRefusal};
+use forl_types::{
+    DecodeError, IdError, RightsDecodeError, SchemaId, Stop, TimeDecodeError, TimeRefusal,
+};
 use std::{
     fmt, io,
     path::{Path, PathBuf},
@@ -63,6 +65,10 @@ pub enum StoreError {
         seq: u64,
         reason: String,
     },
+    /// The projection's own file cannot serve. The log is untouched, and the projection is written again from it: no code.
+    Projection(String),
+    /// The job's meter stopped a rebuild. What was applied stays, and whoever declared the budget has the refusal: no code.
+    Stopped(Stop),
 }
 
 impl StoreError {
@@ -95,7 +101,9 @@ impl StoreError {
             | Self::Stamp(TimeDecodeError::Stamp(_))
             | Self::ReopenRequired
             | Self::UndeclaredSchema { .. }
-            | Self::LockRecordRejected { .. } => None,
+            | Self::LockRecordRejected { .. }
+            | Self::Projection(_)
+            | Self::Stopped(_) => None,
         }
     }
 
@@ -176,6 +184,8 @@ impl fmt::Display for StoreError {
             Self::LockRecordRejected { seq, reason } => {
                 write!(f, "lock record at sequence {seq} rejected: {reason}")
             }
+            Self::Projection(reason) => write!(f, "the projection cannot serve: {reason}"),
+            Self::Stopped(stop) => write!(f, "the job's meter stopped the rebuild: {stop:?}"),
         }
     }
 }

@@ -12,15 +12,42 @@
 //! record may cite it.
 
 use crate::{
-    Anchor, Body, CasRef, Entry, Journal, LockEvent, MIGRATION_SCHEMA, Metadata, StoreError,
+    Anchor, Body, CasRef, Entry, FieldKind, Journal, LockEvent, MIGRATION_SCHEMA, Metadata,
+    RECORD_SCHEMAS, RecordSchema, StoreError,
 };
 use forl_registry::schemas::{OwnerRulingsRows, RulingStatus};
-use forl_types::{AxisStamp, Digest32, RightsLabel, SchemaId};
+use forl_types::{AxisStamp, Digest32, Encoder, RightsLabel, SchemaId};
 use std::collections::BTreeMap;
 
 /// The rulings §62.1's registry lock waits on: OPEN-OWN-18 (ADR-003, ADR-004, ADR-005, INT-cc2-1..6 and
 /// OPEN-C0BASIS-01) and OPEN-R1-04 (the refusal registry). §69.4 cites the same condition.
 pub const REGISTRY_LOCK_RULINGS: [&str; 2] = ["OPEN-OWN-18", "OPEN-R1-04"];
+
+/// The layout digest of each schema in `rows`: its variants in their order, each with the names and kinds of its fields in
+/// the order in which the codec writes them. Any change of these is another layout.
+#[must_use]
+pub fn record_layouts(rows: &[RecordSchema]) -> BTreeMap<&'static str, Digest32> {
+    let mut layouts: BTreeMap<&'static str, Encoder> = BTreeMap::new();
+    for row in rows {
+        let e = layouts.entry(row.id).or_default();
+        e.field(row.variant.as_bytes());
+        e.field(&(row.fields.len() as u64).to_le_bytes());
+        for (name, kind) in row.fields {
+            e.field(name.as_bytes());
+            e.field(match kind {
+                FieldKind::U32 => b"u32",
+                FieldKind::U64 => b"u64",
+                FieldKind::Digest => b"digest",
+                FieldKind::Text => b"text",
+                FieldKind::Bytes => b"bytes",
+            });
+        }
+    }
+    layouts
+        .into_iter()
+        .map(|(id, e)| (id, Digest32::of("forl.store.layout.v1", &e.into_bytes())))
+        .collect()
+}
 
 /// Where a schema stands in the lock.
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -286,6 +313,23 @@ impl Journal {
             rulings: cited,
         };
         self.append_lock(expected, &event, stamp, rights)
+    }
+
+    /// Declare every record schema that this store writes ([`RECORD_SCHEMAS`]) at `expected`, as [`Self::declare_schema`]
+    /// does, and return the new head. A build whose codec has another layout than the log's own says so here: with a new
+    /// version while the schema is provisional, and with a refusal 502 once it is frozen.
+    pub fn declare_record_schemas(
+        &mut self,
+        expected: Anchor,
+        stamp: &AxisStamp,
+        rights: &RightsLabel,
+    ) -> Result<Anchor, StoreError> {
+        let mut at = expected;
+        for (id, layout) in record_layouts(RECORD_SCHEMAS) {
+            let domain = SchemaId::parse(id).map_err(StoreError::Id)?;
+            at = self.declare_schema(at, &domain, layout, None, stamp.clone(), rights.clone())?;
+        }
+        Ok(at)
     }
 
     /// The lock at `expected`, which must be the head: a lock decision taken on a stale view refuses 502, even when it

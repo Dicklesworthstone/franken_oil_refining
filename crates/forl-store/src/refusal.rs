@@ -102,7 +102,9 @@ impl StoreError {
             | Self::Invalid(_)
             | Self::ReopenRequired
             | Self::UndeclaredSchema { .. }
-            | Self::LockRecordRejected { .. } => return Ok(None),
+            | Self::LockRecordRejected { .. }
+            | Self::Projection(_)
+            | Self::Stopped(_) => return Ok(None),
         };
         Ok(Some(refusal))
     }
