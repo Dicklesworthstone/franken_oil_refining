@@ -1,0 +1,15 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-079",
+ "blockers": [
+  {
+   "bead": "BD-032",
+   "issue": "forl-registry-lrm",
+   "status": "closed"
+  }
+ ],
+ "head": "9c64cf67f91d6fcc4f346a28c8a4967b057d44bb",
+ "issue": "forl-dcreg-j6e",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-30T18:22:54.445637Z"
+}

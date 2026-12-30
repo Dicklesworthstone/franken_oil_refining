@@ -80,13 +80,13 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:6f440b9fba502a1bcd479432840db41986ab87a420d048463e29f8c0722d66e5 -->
+<!-- status:begin blake3:5e81f48793d65c0aaadfbd9c10f6688a4653030a0e4e6e9f48b2b8b954df2112 -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
 |---|---|---|---|---|
 | Plan, phase WK0 | 25 | 13 | 12 | 0 |
-| Plan, phase M0 | 3 | 6 | 101 | 1 |
+| Plan, phase M0 | 4 | 6 | 100 | 1 |
 | Plan, phase M1 | 0 | 1 | 215 | 1 |
 | Plan, phase M2 | 0 | 0 | 33 | 2 |
 | Plan, phase M2-PUBLIC | 0 | 0 | 8 | 0 |
@@ -95,8 +95,8 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M4 | 0 | 0 | 41 | 0 |
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
-| Plan, all phases | 28 | 20 | 500 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 153 | 14 | 25 | 0 |
+| Plan, all phases | 29 | 20 | 499 | 23 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 154 | 13 | 25 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 
@@ -132,7 +132,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | NS-12 | Agents run a whole synthetic refining company | M3 | gated | 0 of 2 | 0 of 1 |
 | NS-13 | A real refiner adopts agents, one step at a time | M2-PILOT | gated | 0 of 3 | 0 of 3 |
 | NS-14 | Specialty refiners get their own plants, customers and approvals | M2-PUBLIC | gated | 0 of 2 | 0 of 1 |
-| NS-15 | An agent prepares a management-of-change package, and a qualified person approves it | M2-PILOT | designed | 0 of 2 | no gate |
+| NS-15 | An agent prepares a management-of-change package, and a qualified person approves it | M2-PILOT | slice landed, not described yet | 1 of 2 | no gate |
 | NS-16 | An outsider checks a result offline without trusting this project | M6 | slice landed: a page of plain Python replays a made-up month at the refinery and proves what nobody could have earned beyond, without any code of FORL; nothing is signed yet, and no outsider has tried it | 1 of 6 | 0 of 4 |
 | NS-17 | The owner sees how far each requested capability has come | WK0 | slice landed: one table of the plan's goals, scenarios, bets and anti-goals with their beads, gates and state; no view of single capabilities | 1 of 2 | no gate |
 | BET-01 | Cuts of 5 °C, with the naphtha resolved by molecule type, are fine enough for decisions | M1 | gated | 0 of 3 | 0 of 3 |
@@ -166,7 +166,7 @@ Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No oth
 | ANTIGOAL-08 | Never: confidential or licensed data leaving its walls | M0 | gated | 0 of 4 | 0 of 2 |
 | ANTIGOAL-09 | Never: a requested capability dropped without a word | WK0 | slice landed: a goal, scenario, bet or anti-goal of the plan without a row is a finding; a capability below them is not looked for | 1 of 2 | no gate |
 
-60 rows: 0 scored, 25 with a slice landed, 27 with a gate but no slice, 8 with neither. No gate decides 11 of them.
+60 rows: 0 scored, 26 with a slice landed, 27 with a gate but no slice, 7 with neither. No gate decides 11 of them.
 
 </details>
 <!-- status:end -->
