@@ -205,7 +205,7 @@ pub fn check(
     let att_ok = !matches!(effect.kind, EffectKind::RegulatedAttestation { .. });
     if let EffectKind::RegulatedAttestation { human_act } = &effect.kind {
         alternatives.push(format!(
-            "card_draft --class {} (A2-draft for human signatory {human_act})",
+            "forl prepare card-draft --class {} (a draft for {human_act} to sign)",
             intent.class
         ));
     }
@@ -435,7 +435,10 @@ pub fn check(
                 if valid_grant {
                     (304, true, format!("active DelegationGrant `{}`", g.id))
                 } else {
-                    alternatives.push(format!("effect_prepare --card {} --level A2", intent.card));
+                    alternatives.push(format!(
+                        "forl prepare effect-prepare --card {} --level A2",
+                        intent.card
+                    ));
                     (
                         304,
                         false,
@@ -447,7 +450,10 @@ pub fn check(
                 }
             }
             AuthorityRoot::HumanToken(_) | AuthorityRoot::None => {
-                alternatives.push(format!("effect_prepare --card {} --level A2", intent.card));
+                alternatives.push(format!(
+                    "forl prepare effect-prepare --card {} --level A2",
+                    intent.card
+                ));
                 (
                     304,
                     false,

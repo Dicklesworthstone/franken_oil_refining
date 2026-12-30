@@ -299,6 +299,20 @@ fn inv_war_1_flags_hard_false_schema_golden_and_phase_keyed_literal_lint() {
             check_flag_literal_source(path, src, FlagLintPhase::M1).is_empty(),
             "{path} must pass M1 INV-WAR-1 flag-literal lint"
         );
+        // INV-WAR-7: this crate checks what a person has signed. It can neither sign, mint, ratify nor approve.
+        for line in src.lines().map(str::trim_start) {
+            let Some((_, rest)) = line
+                .split_once("fn ")
+                .filter(|(pre, _)| pre.starts_with("pub"))
+            else {
+                continue;
+            };
+            let name = rest.split(['(', '<']).next().unwrap_or_default();
+            let gives = name
+                .split('_')
+                .any(|word| ["mint", "sign", "ratify", "approve", "issue"].contains(&word));
+            assert!(!gives, "{path}: {name}");
+        }
     }
 
     // Planted flag literal assembled dynamically so this test file stays lint-clean too.
@@ -1042,7 +1056,11 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
         408,
         None,
     );
-    assert!(r408.alternatives.iter().any(|a| a.contains("card_draft")));
+    assert!(
+        r408.alternatives
+            .iter()
+            .any(|a| a.starts_with("forl prepare card-draft --class "))
+    );
 
     // Step 6: 310 principal digest mismatch (INV-WAR-8).
     let mut bad_grant = grant.clone();
@@ -2470,6 +2488,117 @@ fn a_token_fits_its_certificate_and_its_intent() {
         assert_eq!(refusal.code(), 303, "{what}");
         assert!(refusal.primary.what().contains(says), "{what}");
     }
+}
+
+/// Nothing vouches for a token but the certificate that it names, while that one is in force. And an approver releases the whole intent,
+/// not a payload alone.
+#[test]
+fn a_token_needs_its_own_certificate_in_force() {
+    type Change = fn(&mut HumanAuthorityToken, &mut CumulativeState);
+    const CERT: &str = "cert-ops-01";
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let now = base_now();
+    let effect = base_effect(d("payload-vouched"));
+    let intent = base_intent(
+        "DC-OPS",
+        "ops_target",
+        AutonomyLevel::A2,
+        effect.payload_digest,
+    );
+    let release = |change: Change| {
+        let mut token = valid_a2_token(&intent, &effect, now);
+        let mut cumulative = base_cumulative();
+        change(&mut token, &mut cumulative);
+        check(
+            &intent,
+            &effect,
+            AuthorityRoot::HumanToken(&token),
+            &cumulative,
+            now,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+    };
+    release(|_, _| ()).expect("the honest token");
+    release(|_, c| c.session_certs.get_mut(CERT).unwrap().issued_utc = base_now())
+        .expect("a certificate holds from the moment of its issue");
+
+    let changes: [(&str, Change, &str); 4] = [
+        (
+            "a certificate that starts a second from now",
+            |_, c| c.session_certs.get_mut(CERT).unwrap().issued_utc.0 += 3_601_000_000_000,
+            "post-dated",
+        ),
+        (
+            "a certificate kept under another one's name",
+            |_, c| c.session_certs.get_mut(CERT).unwrap().id = "cert-ops-02".into(),
+            "canonical id mismatch",
+        ),
+        (
+            "a certificate that nobody has",
+            |_, c| c.session_certs.clear(),
+            "nothing vouches for the token",
+        ),
+        (
+            "a token for the payload alone",
+            |t, _| t.effect = d("payload-vouched"),
+            "digest swap",
+        ),
+    ];
+    for (what, change, says) in changes {
+        let refusal = release(change).expect_err(what);
+        assert_eq!(refusal.code(), 303, "{what}");
+        assert!(
+            refusal.primary.what().contains(says),
+            "{what}: {}",
+            refusal.primary.what()
+        );
+    }
+}
+
+/// Where a class asks for more time to veto than a grant gives, the grant releases nothing (§44.4, DR-X5-2 repair (b)).
+#[test]
+fn a_class_sets_the_shortest_veto_window() {
+    let shipped = shipped(DeploymentOption::C, Milestone::M5);
+    let mut rows: Vec<DecisionClass> = shipped.classes().values().cloned().collect();
+    rows.iter_mut()
+        .find(|row| row.id == "DC-SCHED")
+        .unwrap()
+        .witness = WitnessRule::VetoBeforeBinding {
+        veto_window_secs: 7_200,
+    };
+    let asks_for_more = validate_inv_war_12(
+        &rows,
+        "registries/decision_classes.toml",
+        DeploymentOption::C,
+        Milestone::M5,
+        false,
+    )
+    .unwrap();
+    let now = base_now();
+    let payload = d("payload-veto");
+    let mut effect = base_effect(payload);
+    effect.kind = EffectKind::ScheduleRelease;
+    let codes = |reg: &WarrantRegistry| {
+        [3_600, 7_199, 7_200].map(|window| {
+            let mut grant = valid_grant("DC-SCHED", AutonomyLevel::A3, now);
+            grant.veto_window_secs = Some(window);
+            check(
+                &base_intent("DC-SCHED", "schedule_release", AutonomyLevel::A3, payload),
+                &effect,
+                AuthorityRoot::Grant(&grant),
+                &base_cumulative(),
+                now,
+                reg,
+                &KillState::default(),
+                &StopWorkState::default(),
+            )
+            .map_or_else(|refusal| refusal.code(), |_| 0)
+        })
+    };
+    assert_eq!(codes(&shipped), [0, 0, 0]);
+    assert_eq!(codes(&asks_for_more), [304, 304, 0]);
 }
 
 /// The digest that names a decision in a log tells what released it, at which level and under which registry, though the intent is the same.

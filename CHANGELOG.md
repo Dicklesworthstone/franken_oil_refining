@@ -3607,6 +3607,23 @@ project's own receipt (`forl.receipt.v1`).
 
 The push gate goes through it from the next commit on. The bead stays open until both hosts have had a green night.
 
+## 96) The permission checker holds a grant to its worst case, its site and its signature (BD-080, BD-081)
+
+`forl-warrant` decides whether an effect may leave the program: as a draft, with a one-time token from a person, or under a standing grant.
+An independent reader found ways around it, seven times over. Nothing outside its own tests uses it yet, so none of them was ever open in use.
+
+- A grant is sized by the worst that its limits admit until an error is noticed. Above its class's ceiling for that size it is refused (312).
+- The signature of every token and grant goes to a verifier that the caller must name. Before, nobody checked a grant's signature.
+- A token releases the one intent that its approver saw: card, target, verb, level, payload, agent, walls and loss, not the payload alone.
+- Site and law come from the registers. A grant for one site releases nothing at another, whatever the agent says.
+- A stop-work is held against what the registers say that an effect touches. An effect for which nobody looked that up is stopped by every one.
+- Only `check()` can make a receipt. A reservation takes its amount from the receipt and counts against every limit, the grant's own included,
+  and money counts from the reservation until a whole window after it was spent.
+- The end-to-end scripts of BD-080, BD-081 and BD-082 said success when a test failed. They now pass the failure on.
+
+Still open: no verifier with real signatures exists, because the custody of the signing keys is not ruled (OPEN-OWN-19); nothing fills in from the
+registers what an effect touches; and nothing compares the payload with the target that the agent names.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

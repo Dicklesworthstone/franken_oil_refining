@@ -249,7 +249,7 @@ pub fn build_401_payload(
             ("kind".into(), JsonValue::String("LimitSet".into())),
             ("unit".into(), JsonValue::String(unit.into())),
         ]),
-        &format!("forl policy draft --class DC-APC --kind LimitSet --unit {unit}"),
+        &format!("forl prepare policy-draft --class DC-APC --kind LimitSet --unit {unit}"),
     )?;
     let alt_call = ActionCall::new(
         "card_draft",
@@ -257,7 +257,7 @@ pub fn build_401_payload(
             ("class".into(), JsonValue::String("DC-OPS".into())),
             ("unit".into(), JsonValue::String(unit.into())),
         ]),
-        &format!("forl card draft --class DC-OPS --unit {unit}"),
+        &format!("forl prepare card-draft --class DC-OPS --unit {unit}"),
     )?;
     let alt = NextAction::new(alt_call, "advise the console operator (A2)")?;
     RefusalPayload::from_refusal(refusal, Some(Fix::Verb(fix_call)), vec![alt], Vec::new())
@@ -281,7 +281,7 @@ pub fn build_402_payload(
         let draft_call = ActionCall::new(
             "moc_draft",
             JsonValue::Object(vec![("for".into(), JsonValue::String(effect_draft.into()))]),
-            &format!("forl moc draft --for {effect_draft}"),
+            &format!("forl prepare moc-draft --for {effect_draft}"),
         )?;
         vec![NextAction::new(
             draft_call,

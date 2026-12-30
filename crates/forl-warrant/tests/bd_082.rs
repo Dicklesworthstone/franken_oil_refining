@@ -7,8 +7,8 @@
 
 use forl_registry::Milestone;
 use forl_types::{
-    Digest32, Fix, FixKind, NoAuthorityFlags, SceFlags, SeatScope, SiteUid, UtcInstant,
-    refusal_catalogue,
+    Digest32, Fix, FixKind, JsonValue, NoAuthorityFlags, RefusalPayload, SceFlags, SeatScope,
+    SiteUid, UtcInstant, refusal_catalogue,
 };
 use forl_warrant::{
     AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CoveredChangeKind,
@@ -242,6 +242,14 @@ fn l2_l0_l1_sis_and_unresolvable_refuse_401_and_honest_l3_file_pass() {
     }
 }
 
+/// The plan's example of a refused write to a controller, §41.8 (`planning/plan_parts/09_partVI.md`), verbatim.
+const GOLDEN_401: &str = r#"{"code":"FORL-REF-401","key":"isa_l0_l2_or_sis_write","exit":7,
+ "what":"FCC-1/TIC-2101.SP is an ISA-L2 controller setpoint; FORL has no write path to ISA-L0..L2 or any SIS",
+ "fix":{"verb":"policy_draft","args":{"class":"DC-APC","kind":"LimitSet","unit":"FCC-1"},
+        "cli":"forl prepare policy-draft --class DC-APC --kind LimitSet --unit FCC-1"},
+ "alternatives":[{"verb":"card_draft","args":{"class":"DC-OPS","unit":"FCC-1"},
+                  "cli":"forl prepare card-draft --class DC-OPS --unit FCC-1","why":"advise the console operator (A2)"}]}"#;
+
 #[test]
 fn four01_precedes_grant_steps_and_phase_keyed_payloads_match_rulings() {
     let cat = refusal_catalogue().unwrap();
@@ -287,16 +295,19 @@ fn four01_precedes_grant_steps_and_phase_keyed_payloads_match_rulings() {
     // M1 payload (§41.8 golden): policy_draft DC-APC LimitSet + alternative card_draft DC-OPS.
     let m1_payload = build_401_payload(&err.primary, "FCC-1", Milestone::M1).unwrap();
     m1_payload.check_registered(cat).unwrap();
-    match m1_payload.fix() {
-        Fix::Verb(call) => {
-            assert_eq!(call.verb(), "policy_draft");
-            assert!(call.cli().contains("DC-APC"));
-            assert!(call.cli().contains("LimitSet"));
-        }
-        other => panic!("expected M1 policy_draft fix, got {other:?}"),
-    }
-    assert_eq!(m1_payload.alternatives().len(), 1);
-    assert_eq!(m1_payload.alternatives()[0].call().verb(), "card_draft");
+    // Word for word §41.8's example of this very target, but for `what`, where the crate says more: how it read the target, and the class.
+    let golden = RefusalPayload::from_json(GOLDEN_401).unwrap();
+    assert!(
+        m1_payload.what().contains("FCC-1/TIC-2101.SP")
+            && golden.what().contains("FCC-1/TIC-2101.SP")
+    );
+    let but_for_what = |payload: &RefusalPayload| {
+        let what = JsonValue::String(payload.what().into()).render();
+        let json = payload.to_json();
+        assert_eq!(json.matches(what.as_str()).count(), 1, "{json}");
+        json.replace(&what, "\"\"")
+    };
+    assert_eq!(but_for_what(&m1_payload), but_for_what(&golden));
 }
 
 #[test]
@@ -360,6 +371,10 @@ fn moc_402_all_covered_changes_refuse_and_ha_moc_approve_passes() {
         p_m1.check_registered(cat).unwrap();
         assert_eq!(p_m1.next_actions().len(), 1);
         assert_eq!(p_m1.next_actions()[0].call().verb(), "moc_draft");
+        assert_eq!(
+            p_m1.next_actions()[0].call().cli(),
+            "forl prepare moc-draft --for draft-1"
+        );
 
         // Self-attested agent MOC ref, operator self-approval, and spoofed act prefix are all rejected (402).
         for bad_ref in [
@@ -450,10 +465,22 @@ fn property_10k_ot_boundary_targets() {
         ("CD5-FILE:pkg.bin", TargetKind::FileExport, false),
     ];
 
+    let classes: Vec<&str> = reg.classes().keys().map(String::as_str).collect();
+    let levels = [
+        AutonomyLevel::A0,
+        AutonomyLevel::A1,
+        AutonomyLevel::A2,
+        AutonomyLevel::A3,
+        AutonomyLevel::A4,
+    ];
     for _ in 0..10_000 {
         let idx = (next_u64() as usize) % cases.len();
         let (target, kind, forbidden) = cases[idx];
-        let (intent, effect) = ops_fixture(target, kind, payload);
+        let (mut intent, effect) = ops_fixture(target, kind, payload);
+        intent.class = classes[(next_u64() as usize) % classes.len()].into();
+        intent.requested_level = levels[(next_u64() as usize) % levels.len()];
+        // No target makes these two writable: they belong to the safety system and to the regulator.
+        let forbidden = forbidden || ["DC-SIS", "DC-REG"].contains(&intent.class.as_str());
         let tok = a2_tok(&intent, &effect, t);
         let root = if next_u64().is_multiple_of(2) {
             AuthorityRoot::HumanToken(&tok)
@@ -478,7 +505,8 @@ fn property_10k_ot_boundary_targets() {
             assert_ne!(
                 err.code(),
                 401,
-                "honest non-OT target {target} must not receive 401"
+                "honest non-OT target {target} of {} must not receive 401",
+                intent.class
             );
         }
     }

@@ -6,8 +6,8 @@
 
 use forl_registry::Milestone;
 use forl_types::{
-    Digest32, FixKind, NoAuthorityFlags, PayloadParts, RefusalPayload, SceFlags, SeatId, SeatScope,
-    SiteUid, SubcaseKey, UtcInstant, WallId, refusal_catalogue,
+    Digest32, Fix, FixKind, NoAuthorityFlags, PayloadParts, RefusalPayload, SceFlags, SeatId,
+    SeatScope, SiteUid, SubcaseKey, UtcInstant, WallId, refusal_catalogue,
 };
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityProof, AuthorityRoot, AuthorityUniverse,
@@ -726,10 +726,28 @@ fn subcase_payload_goldens_validate_against_catalogue_with_exact_exit_6() {
     };
     ledger.authorize_and_reserve(&r1, t).unwrap();
     let conflict = ledger.authorize_and_reserve(&r2, t).unwrap_err();
-    let payload_306 = build_reservation_conflict_payload(&conflict.primary, "WIN-1", t).unwrap();
+    let payload_306 = build_reservation_conflict_payload(&conflict.primary, "WIN-1").unwrap();
+    let when = format!("winner `WIN-1` committed at utc_ns={}", t.0);
+    assert!(payload_306.what().contains(&when), "{}", payload_306.what());
     payload_306.check_registered(cat).unwrap();
     assert_eq!(payload_306.exit().value(), 6);
     assert_eq!(payload_306.subcase(), Some("reservation_conflict"));
+    let command = |payload: &RefusalPayload| match payload.fix() {
+        Fix::Verb(call) => [
+            call.verb().to_owned(),
+            call.args().render(),
+            call.cli().to_owned(),
+        ],
+        other => panic!("a command, not {other:?}"),
+    };
+    assert_eq!(
+        command(&payload_306),
+        [
+            "state_query",
+            r#"{"kind":"reservation","filter":"WIN-1"}"#,
+            "forl observe state-query --kind reservation --filter WIN-1",
+        ]
+    );
     assert_eq!(
         payload_306.registry_row().to_string(),
         "refusals.toml#306/reservation_conflict"
@@ -756,20 +774,32 @@ fn subcase_payload_goldens_validate_against_catalogue_with_exact_exit_6() {
     // 2. 304 epoch_stale golden -> exit 7, registry_row refusals.toml#304/epoch_stale.
     let mut stale = ledger.clone();
     stale.epochs.policy_epoch += 1;
+    let stale_receipt = make_receipt("card-stale", 10, epochs);
     let err_304 = stale
         .decide_reservation(
             &ReserveRequest {
                 request_id: "STALE-1".into(),
-                receipt: make_receipt("card-stale", 10, epochs),
+                receipt: stale_receipt.clone(),
                 limits: [LimitId("LIM-1".into())].into(),
             },
             t,
         )
         .unwrap_err();
-    let payload_304 = build_epoch_stale_payload(&err_304.primary, "card-stale").unwrap();
+    let payload_304 = build_epoch_stale_payload(&err_304.primary, stale_receipt.intent()).unwrap();
     payload_304.check_registered(cat).unwrap();
     assert_eq!(payload_304.exit().value(), 7);
     assert_eq!(payload_304.subcase(), Some("epoch_stale"));
+    assert_eq!(
+        command(&payload_304),
+        [
+            "warrant_release".to_owned(),
+            format!(r#"{{"intent":"b3:{}"}}"#, stale_receipt.intent()),
+            format!(
+                "forl warrant release --intent b3:{}",
+                stale_receipt.intent()
+            ),
+        ]
+    );
     assert_eq!(
         payload_304.registry_row().to_string(),
         "refusals.toml#304/epoch_stale"

@@ -478,33 +478,36 @@ pub fn build_303_payload(refusal: &Refusal, role: &str) -> Result<RefusalPayload
     )
 }
 
-/// Build the §60.9 golden `RefusalPayload` for `304 epoch_stale` (exit 7, `Reanchor`).
+/// Build the §60.9 golden `RefusalPayload` for `304 epoch_stale` (exit 7, `Reanchor`): the same release once more, which runs `check()`
+/// again. Nothing was spent, so a token that has not run out still holds; the person adds it with `--token`. Under a grant no person
+/// releases, and the dispatcher that would try again does not exist yet.
 pub fn build_epoch_stale_payload(
     refusal: &Refusal,
-    card: &str,
+    intent: Digest32,
 ) -> Result<RefusalPayload, PayloadError> {
+    let intent = format!("b3:{intent}");
+    let cli = format!("forl warrant release --intent {intent}");
     let call = ActionCall::new(
-        "warrant_check",
-        JsonValue::Object(vec![("card".into(), JsonValue::String(card.into()))]),
-        &format!("forl warrant check --card {card}"),
+        "warrant_release",
+        JsonValue::Object(vec![("intent".into(), JsonValue::String(intent))]),
+        &cli,
     )?;
     RefusalPayload::from_refusal(refusal, Some(Fix::Verb(call)), Vec::new(), Vec::new())
 }
 
 /// Build the §60.9 golden `RefusalPayload` for `306 reservation_conflict` (exit **6**,
-/// `ReplanAfter { winner, at }`, `registry_row = refusals.toml#306/reservation_conflict`).
+/// `ReplanAfter { winner, at }`, `registry_row = refusals.toml#306/reservation_conflict`). The refusal itself says when the winner came.
 pub fn build_reservation_conflict_payload(
     refusal: &Refusal,
     winner: &str,
-    at: UtcInstant,
 ) -> Result<RefusalPayload, PayloadError> {
     let call = ActionCall::new(
-        "replan_after",
+        "state_query",
         JsonValue::Object(vec![
-            ("winner".into(), JsonValue::String(winner.into())),
-            ("at".into(), JsonValue::Number(at.0.to_string())),
+            ("kind".into(), JsonValue::String("reservation".into())),
+            ("filter".into(), JsonValue::String(winner.into())),
         ]),
-        &format!("forl plan replan --after {winner} --at {}", at.0),
+        &format!("forl observe state-query --kind reservation --filter {winner}"),
     )?;
     RefusalPayload::from_refusal(refusal, Some(Fix::Verb(call)), Vec::new(), Vec::new())
 }
