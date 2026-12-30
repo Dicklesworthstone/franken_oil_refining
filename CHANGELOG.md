@@ -3727,6 +3727,18 @@ BD-034.1 and for evidence from both build hosts.
   `cargo deny` and one package id at every target. A stored PASS that the tree does not bear out is a finding.
 - `registries/crates.toml` names the commit that a foundation is pinned to, where it said "FS pin" or "pin" before.
 
+## 103) The store's two halves on one store (BD-034)
+
+- **One acceptance test over the whole of `forl-store`**, `crates/forl-store/tests/bd_034.rs`. A flipped byte refuses 505 with exit 8, a missing blob 506 with exit 5 and
+  a head that has moved 502 with exit 6. Each refusal is held against its row in [`registries/refusals.toml`](registries/refusals.toml), its remedy
+  included.
+- **A projection never leads the log.** One that has seen a record whose tail was then torn off is refused, and written again from what the log kept.
+- [`scripts/e2e/bd_034_store.sh`](scripts/e2e/bd_034_store.sh) runs both halves' own scripts and then puts them on the same 10,000 records: the log
+  written by one program, the database by the other, with the damage done to the files in between.
+- The crate's contract opens with what it takes, gives back, refuses and promises, on one screen.
+
+The bead stays open: it closes after BD-034.1 and BD-034.2, with evidence from both build hosts.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

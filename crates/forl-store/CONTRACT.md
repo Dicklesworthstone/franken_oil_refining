@@ -4,6 +4,27 @@
 
 The provisional §62.3 journal accepts a typed schema identifier, time stamp, rights label, optional correction sequence and body bytes. The caller supplies an existing durable local directory on a filesystem supporting file locks, hard links and directory fsync. The store holds an exclusive OS lock on the segment until the handle is dropped.
 
+## At a glance (BD-034)
+
+- **Inputs.** A folder on a local disk, a record's schema id, stamp, rights label, correction target and body, the anchor its writer last read, and for a registry the folder of its file.
+- **Outputs.** Anchors, verified records and bytes, the MMR root with its proofs, checkpoints, projections and their digests, verified copies. A read returns verified bytes or refuses.
+- **Determinism class C0.** Equal records in equal order give equal record digests, MMR roots and projection digests on aarch64 and x86-64. The files of the database are not covered, only what they hold.
+
+| Refusal | Raised when | Exit | Remedy |
+|---|---|---|---|
+| 502 `stale_anchor` | the head moved after the writer read it, a projection or a copy is of another log, a coupled cut lacks a record it depends on | 6 | read the anchor again |
+| 505 `digest_mismatch` | a record, a blob or the checkpoint is not what its digest says; subcase `mid_log_corruption` when a log is opened | 8 | supply the bytes; for the log, restore a verified backup |
+| 506 `input_missing_or_unreadable` | the log, a blob or an installed registry's file is not there or cannot be read | 5 | supply it |
+
+| Invariant | Held by |
+|---|---|
+| INV-STORE-01, the log is append-only | no function takes a record to change or remove. Opening truncates one thing, a final frame that was never complete, and records that it did |
+| INV-STORE-02, projections are rebuilt from the log | `rebuild` and `check_projection`; a checkpoint carries the projection's digest |
+| INV-STORE-03, no secret enters a record or a blob | the scan before each write, and `taint_lint` over the field names |
+| INV-STORE-04, no wall time, trace or host in an identity | `taint_lint` over the field names |
+
+`cargo test -p forl-store --features fsqlite --test bd_034` and `scripts/e2e/bd_034_store.sh` hold the two halves of the crate against each other: one half's log under the other's projection, whole, damaged, torn and moved.
+
 ## API
 
 `Journal::create` creates a new journal. `Journal::open` requires an existing segment and verifies the chain from genesis. `append` checks the expected head and returns the next sequence and digest after log fsync. It stores up to 4 KiB inline. Larger bodies go to a domain-separated BLAKE3 CAS. Publication uses a synced temporary file, an atomic no-replace hard link to the digest name and a directory fsync. A record that cites a blob from inside its body (a vintage, a migration) is written only after the store has read that blob back and synced it and its directory itself. A failed log write or fsync requires reopening to resolve its outcome. Corrections append new records citing an earlier sequence.
