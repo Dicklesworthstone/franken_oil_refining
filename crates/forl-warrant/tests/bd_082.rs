@@ -104,6 +104,9 @@ fn ops_fixture(
     };
     let effect = VerifiedEffect {
         payload_digest: payload,
+        scope: scope(),
+        jurisdiction: Jurisdiction::UsFederal,
+        reaches: BTreeSet::new(),
         register_rev: d("equip-reg"),
         kind: EffectKind::OperatingChange,
         criticality: None,

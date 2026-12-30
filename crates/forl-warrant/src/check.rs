@@ -20,7 +20,9 @@
 //! 15. feasibility witness (405)
 //! 16. irreversibility without dry run (406)
 
-use crate::boundary::{classify_target_tag, derive_moc_triggers, is_valid_moc_approval};
+use crate::boundary::{
+    classify_target_tag, derive_moc_triggers, is_valid_moc_approval, stop_work_reaches,
+};
 use crate::classify::{ClassificationError, classify_effect};
 use crate::invariants::WarrantRegistry;
 use crate::types::{
@@ -161,9 +163,7 @@ pub fn check(
     );
 
     // Step 3: Active stop-work or shutdown on target (411 — INV-WAR-13).
-    // Step 4 reads a target without regard to case and outer blanks, so a halted one has no other spelling here either.
-    let target = intent.target.trim();
-    let halted = |t: &String| t.trim().eq_ignore_ascii_case(target);
+    let halted = |t: &String| stop_work_reaches(t, &intent.target, effect);
     let stop_ok = !stop.site_shutdown && !stop.halted_targets.iter().any(halted);
     record(
         "stop_work",
@@ -254,6 +254,12 @@ pub fn check(
         step7_detail = format!(
             "intent.payload_digest ({}) differs from verified effect.payload_digest ({})",
             intent.payload_digest, effect.payload_digest
+        );
+    } else if (&intent.scope, &intent.jurisdiction) != (&effect.scope, &effect.jurisdiction) {
+        step7_ok = false;
+        step7_detail = format!(
+            "the intent names {:?} under {:?}, but the effect takes place at {:?} under {:?}",
+            intent.scope, intent.jurisdiction, effect.scope, effect.jurisdiction
         );
     } else if let Err(cls_err) = classify_effect(
         effect,
@@ -672,13 +678,11 @@ pub fn check(
         }
         _ => ReleasedBy::Draft,
     };
+    let checked = intent.digest(effect.per_action_loss_cents);
     let mut enc = Encoder::new();
     enc.field(WarrantCheckReceipt::SCHEMA.as_bytes());
-    enc.field(intent.card.as_bytes());
-    enc.field(intent.class.as_bytes());
-    enc.field(intent.verb.as_bytes());
-    enc.field(intent.target.as_bytes());
-    enc.field(&[intent.requested_level as u8, effective_level as u8]);
+    enc.field(checked.as_bytes());
+    enc.field(&[effective_level as u8]);
     enc.field(sized.as_bytes());
     match &released_by {
         ReleasedBy::Draft => enc.field(b"draft"),
@@ -702,10 +706,6 @@ pub fn check(
             enc.field(&window_secs.to_le_bytes());
         }
     }
-    enc.field(&effect.per_action_loss_cents.to_le_bytes());
-    enc.field(effect.payload_digest.as_bytes());
-    enc.field(intent.prepared_by.version_digest.as_bytes());
-    enc.field(intent.prepared_by.harness_digest.as_bytes());
     enc.field(reg.digest.as_bytes());
     enc.field(&cumulative.epochs.grant_epoch.to_le_bytes());
     enc.field(&cumulative.epochs.policy_epoch.to_le_bytes());
@@ -718,6 +718,7 @@ pub fn check(
     let digest = Digest32::of(WarrantCheckReceipt::SCHEMA, &enc.into_bytes());
 
     Ok(WarrantCheckReceipt {
+        intent: checked,
         card: intent.card.clone(),
         class: intent.class.clone(),
         effective_level,
@@ -797,7 +798,7 @@ fn verify_a2_token(
             303,
             false,
             format!(
-                "A2 human token `{}` digest swap: token bound to {} but the digest of this intent and its loss is {} (INV-WAR-14)",
+                "A2 human token `{}` was given for {}, but this intent with its loss and its information walls is {}: a digest swap, or something changed after the approval (INV-WAR-14)",
                 tok.id, tok.effect, asked
             ),
         );

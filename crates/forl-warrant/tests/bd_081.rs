@@ -172,6 +172,9 @@ fn ops_intent_effect(payload: Digest32) -> (EffectIntent, VerifiedEffect<UtcInst
     };
     let effect = VerifiedEffect {
         payload_digest: payload,
+        scope: scope(),
+        jurisdiction: Jurisdiction::UsFederal,
+        reaches: BTreeSet::new(),
         register_rev: d("reg-1"),
         kind: EffectKind::OperatingChange,
         criticality: None,
@@ -840,7 +843,7 @@ fn property_10k_single_use_tokens_and_cumulative_reservations() {
             if roll == 7 {
                 let _ = ledger.release_reservation(&id, ReleaseBasis::DefinitiveNack);
             } else if roll == 8 {
-                let _ = ledger.settle_committed(&id);
+                let _ = ledger.settle_committed(&id, t0);
             } else {
                 ledger.mark_indeterminate(&id);
             }
@@ -865,10 +868,29 @@ fn a_reservation_spends_exactly_what_was_checked() {
     let mut ledger = ReservationLedger::new(base_epochs());
     ledger.insert_quota(LimitQuota::new("LIM-1", 1_000));
     let receipt = make_receipt("card-once", 70, base_epochs());
-    assert_ne!(
+    // The digest that names a decision in a log differs with the loss, the card and each epoch. `bd_080` has the rest of it.
+    let mut digests = vec![
         receipt.digest(),
-        make_receipt("card-once", 71, base_epochs()).digest()
-    );
+        make_receipt("card-once", 71, base_epochs()).digest(),
+        make_receipt("card-other", 70, base_epochs()).digest(),
+    ];
+    let later: [fn(&mut EpochSet); 8] = [
+        |e| e.grant_epoch += 1,
+        |e| e.policy_epoch += 1,
+        |e| e.deployment_epoch += 1,
+        |e| e.registry_epoch += 1,
+        |e| e.kill_epoch += 1,
+        |e| e.stop_work_epoch += 1,
+        |e| e.moc_epoch += 1,
+        |e| e.cumulative_rev += 1,
+    ];
+    for change in later {
+        let mut epochs = base_epochs();
+        change(&mut epochs);
+        digests.push(make_receipt("card-once", 70, epochs).digest());
+    }
+    let different: BTreeSet<Digest32> = digests.iter().copied().collect();
+    assert_eq!(different.len(), digests.len());
     let ask = |id: &str, receipt: &WarrantCheckReceipt| ReserveRequest {
         request_id: id.into(),
         receipt: receipt.clone(),
@@ -890,6 +912,12 @@ fn a_reservation_spends_exactly_what_was_checked() {
     assert_eq!(plan.spent_token.as_deref(), Some("tok-card-once"));
     assert_eq!(plan.reservation.amount_cents, 70);
     assert_eq!(plan.outbox.not_before, t);
+    // Reservation and outbox name the very intent that was checked (§44.11), not only its payload.
+    let (mut intent, _) = ops_intent_effect(d("card-once"));
+    intent.card = "card-once".into();
+    assert_eq!(receipt.intent(), intent.digest(70));
+    assert_eq!(plan.reservation.intent, receipt.intent());
+    assert_eq!(plan.outbox.intent, receipt.intent());
 
     // The same receipt under another name, before and after the other side has refused the first.
     let refusal = ledger
@@ -1141,7 +1169,7 @@ fn a_reservation_counts_against_every_limit_or_none() {
 
     // The answer comes after all: the money is spent, not free again.
     assert!(ledger.mark_indeterminate("card-1"));
-    assert!(ledger.settle_committed("card-1"));
+    assert!(ledger.settle_committed("card-1", now()));
     assert_eq!(amounts(&ledger), [(0, 70), (0, 70)]);
 }
 
@@ -1224,8 +1252,8 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
         epochs: base_epochs(),
         ..CumulativeState::default()
     };
-    let decide = |card: &str, grant: &DelegationGrant| {
-        let (mut intent, mut effect) = ops_intent_effect(d(card));
+    let decide_with = |card: &str, payload: &str, grant: &DelegationGrant| {
+        let (mut intent, mut effect) = ops_intent_effect(d(payload));
         intent.card = card.into();
         intent.class = "DC-SCHED".into();
         intent.verb = "schedule_release".into();
@@ -1246,6 +1274,7 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
             &v,
         )
     };
+    let decide = |card: &str, grant: &DelegationGrant| decide_with(card, card, grant);
     let receipt = decide("card-1", &grant).expect("a signed grant releases a schedule");
 
     let refused = |what: &str, forged: &DelegationGrant| {
@@ -1292,6 +1321,14 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
     assert_eq!(plan.spent_token, None);
     assert_eq!(plan.outbox.not_before, UtcInstant(t.0 + HOUR_NS));
 
+    // Another payload under the card, or the payload under another card, is another effect.
+    for (card, payload) in [("card-1", "card-9"), ("card-9", "card-1")] {
+        let other = decide_with(card, payload, &grant).unwrap();
+        ledger
+            .decide_reservation(&ask("OTHER", &other), t)
+            .unwrap_or_else(|e| panic!("{card}, {payload}: {}", e.primary.what()));
+    }
+
     // The same receipt again, after each end that the first reservation can have.
     let endings: [Ending; 6] = [
         ("on its way", |_| (), false),
@@ -1300,7 +1337,11 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
             |l| assert!(l.mark_indeterminate("FIRST")),
             false,
         ),
-        ("done", |l| assert!(l.settle_committed("FIRST")), false),
+        (
+            "done",
+            |l| assert!(l.settle_committed("FIRST", now())),
+            false,
+        ),
         (
             "stopped before it was sent",
             |l| {
@@ -1350,7 +1391,37 @@ fn a_grant_needs_its_signature_and_keeps_its_own_limit() {
         .unwrap_err();
     assert_eq!(refusal.code(), 306);
     assert!(refusal.primary.what().contains("`grant-sched`"));
+    let mut freed = ledger.clone();
+    freed
+        .release_reservation("FIRST", ReleaseBasis::DefinitiveNack)
+        .unwrap();
+    freed
+        .decide_reservation(&ask("THIRD", &third), t)
+        .expect("money that the other side refused counts no more");
+    // Money on its way stays held, however long it takes. Once it is spent it counts for a whole window more, not a moment less.
+    let hour_later = UtcInstant(t.0 + HOUR_NS);
+    let too_much = |ledger: &ReservationLedger, at: UtcInstant| {
+        ledger
+            .decide_reservation(&ask("THIRD", &third), at)
+            .is_err_and(|refusal| refusal.code() == 306)
+    };
+    assert!(too_much(&ledger, hour_later), "both are pending");
+    assert!(ledger.mark_indeterminate("FIRST") && ledger.mark_indeterminate("SECOND"));
+    assert!(too_much(&ledger, hour_later), "nobody knows how they ended");
+    let mut dated_back = ledger.clone();
+    for id in ["FIRST", "SECOND"] {
+        assert!(dated_back.settle_committed(id, UtcInstant(t.0 - HOUR_NS)));
+        assert!(!dated_back.settle_committed(id, hour_later), "{id} twice");
+    }
+    assert!(too_much(&dated_back, UtcInstant(hour_later.0 - 1)));
+    assert!(!too_much(&dated_back, hour_later));
+    for id in ["FIRST", "SECOND"] {
+        assert!(ledger.settle_committed(id, hour_later));
+    }
+    assert!(too_much(&ledger, hour_later), "both were just spent");
+    let two_hours_later = UtcInstant(hour_later.0 + HOUR_NS);
+    assert!(too_much(&ledger, UtcInstant(two_hours_later.0 - 1)));
     ledger
-        .decide_reservation(&ask("THIRD", &third), UtcInstant(t.0 + HOUR_NS))
-        .expect("an hour later the window is free again");
+        .decide_reservation(&ask("THIRD", &third), two_hours_later)
+        .expect("an hour after the money was spent the window is free again");
 }

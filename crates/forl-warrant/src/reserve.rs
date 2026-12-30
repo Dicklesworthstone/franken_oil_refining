@@ -58,7 +58,10 @@ pub enum ReleaseBasis {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ReservationState {
     Pending,
-    Committed,
+    /// The other side confirmed the effect at `at`; from then on the money is spent.
+    Committed {
+        at: UtcInstant,
+    },
     /// Kill or failure after `Sending` — stays HELD until explicit `HumanReconciliation`.
     Indeterminate,
     CancelledBeforeSend,
@@ -69,6 +72,8 @@ pub enum ReservationState {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Reservation {
     pub id: String,
+    /// `EffectIntent::digest` of the effect that was checked.
+    pub intent: Digest32,
     pub card: String,
     pub payload_digest: Digest32,
     /// The grant that released the effect; `None` for a token.
@@ -77,6 +82,7 @@ pub struct Reservation {
     pub limits: BTreeSet<LimitId>,
     pub amount_cents: i128,
     pub state: ReservationState,
+    /// When the money was reserved.
     pub committed_at: UtcInstant,
 }
 
@@ -105,6 +111,8 @@ impl Reservation {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct OutboxPlan {
     pub dispatch_id: String,
+    /// The same digest as in the reservation. Whoever sends has to compare it with what goes out.
+    pub intent: Digest32,
     pub card: String,
     pub adapter: String,
     pub payload_digest: Digest32,
@@ -254,13 +262,17 @@ impl ReservationLedger {
                         ),
                     ));
                 }
+                // Money that is on its way stays held however long that takes; spent money leaves a whole window after it was spent (§44.11).
                 let under_grant = self
                     .reservations
                     .values()
                     .filter(|r| {
                         r.grant.as_ref() == Some(id)
                             && r.holds_money()
-                            && after(r.committed_at, *window_secs) > now
+                            && match r.state {
+                                ReservationState::Committed { at } => after(at, *window_secs) > now,
+                                _ => true,
+                            }
                     })
                     .map(|r| r.amount_cents)
                     .try_fold(loss_cents, i128::checked_add);
@@ -327,6 +339,7 @@ impl ReservationLedger {
             spent_token,
             reservation: Reservation {
                 id: req.request_id.clone(),
+                intent: receipt.intent,
                 card: receipt.card.clone(),
                 payload_digest: receipt.payload_digest,
                 grant,
@@ -337,6 +350,7 @@ impl ReservationLedger {
             },
             outbox: OutboxPlan {
                 dispatch_id: format!("disp-{}", req.request_id),
+                intent: receipt.intent,
                 card: receipt.card.clone(),
                 adapter: "null".into(),
                 payload_digest: receipt.payload_digest,
@@ -384,7 +398,7 @@ impl ReservationLedger {
     }
 
     /// Settle a reservation as `Committed` once the other side has confirmed the effect, late or not (`held` becomes `consumed`).
-    pub fn settle_committed(&mut self, reservation_id: &str) -> bool {
+    pub fn settle_committed(&mut self, reservation_id: &str, now: UtcInstant) -> bool {
         let Some(res) = self.reservations.get_mut(reservation_id) else {
             return false;
         };
@@ -394,7 +408,10 @@ impl ReservationLedger {
         ) {
             return false;
         }
-        res.state = ReservationState::Committed;
+        // A confirmation dated before the reservation must not shorten the time for which the money counts.
+        res.state = ReservationState::Committed {
+            at: now.max(res.committed_at),
+        };
         for limit_id in &res.limits {
             if let Some(q) = self.quotas.get_mut(limit_id) {
                 q.held_cents = q.held_cents.saturating_sub(res.amount_cents);

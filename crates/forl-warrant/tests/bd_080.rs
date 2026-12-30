@@ -14,12 +14,12 @@ use forl_types::{
     refusal_catalogue,
 };
 use forl_warrant::{
-    AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState,
-    DecisionClass, DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
-    Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase, HumanAuthorityToken, Jurisdiction,
-    JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, Rev, RevRange, SevLevel, SevRule,
-    StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
-    WarrantRegistry, WitnessRule, check_flag_literal_source, check_sod_at_commit,
+    AgentPrincipal, ApproverSessionCert, AuthorityRoot, AuthorityUniverse, AutonomyLevel,
+    CumulativeState, DecisionClass, DecisiveClaimRef, DelegationGrant, DeploymentOption,
+    EffectIntent, EffectKind, Envelope, EpochBindings, EpochCheckOutcome, FlagLintPhase,
+    HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, MAX_A2_TOKEN_TTL_NS, Rev,
+    RevRange, SevLevel, SevRule, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt,
+    WarrantRefusal, WarrantRegistry, WitnessRule, check_flag_literal_source, check_sod_at_commit,
     refuse_reservation_conflict, validate_inv_war_12, verify_commit_epochs,
 };
 use std::collections::{BTreeMap, BTreeSet};
@@ -203,6 +203,9 @@ fn valid_grant(class: &str, level: AutonomyLevel, now: UtcInstant) -> Delegation
 fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
     VerifiedEffect {
         payload_digest: payload,
+        scope: scope(),
+        jurisdiction: Jurisdiction::UsFederal,
+        reaches: BTreeSet::new(),
         register_rev: d("equip-reg-1"),
         kind: EffectKind::OperatingChange,
         criticality: None,
@@ -1227,10 +1230,12 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     );
     let mut i_ca = intent_a3.clone();
     i_ca.jurisdiction = Jurisdiction::CaFederal;
+    let mut effect_ca = effect_a3.clone();
+    effect_ca.jurisdiction = Jurisdiction::CaFederal;
     assert_refusal(
         check(
             &i_ca,
-            &effect_a3,
+            &effect_ca,
             AuthorityRoot::Grant(&grant),
             &cum,
             now,
@@ -1746,6 +1751,40 @@ fn what_the_plan_bars_above_a2_is_refused() {
         312,
     );
     refused(
+        "a level above the grant's own",
+        retest(&|g, _| g.level = AutonomyLevel::A3),
+        312,
+    );
+    refused(
+        "a grant that names no delegation of authority",
+        retest(&|g, _| g.doa_ref = " ".into()),
+        304,
+    );
+    for counterparty in [Some("CP-GAMMA".to_string()), None] {
+        let what = format!("{counterparty:?} is not on the grant's list");
+        let result = retest(&|_, e| e.counterparty = counterparty.clone());
+        refused(&what, result, 305);
+    }
+    refused(
+        "a grant outside its regime",
+        retest(&|g, _| g.envelope.regime_ok = false),
+        305,
+    );
+    refused(
+        "an effect outside its regime",
+        retest(&|_, e| e.regime_ok = false),
+        305,
+    );
+    refused(
+        "an effect that touches a wall of the grant",
+        retest(&|g, e| {
+            let wall = WallId::parse("WALL-TRADE").unwrap();
+            g.envelope.walls.insert(wall.clone());
+            e.touched_walls.insert(wall);
+        }),
+        301,
+    );
+    refused(
         "a retest on safety equipment",
         retest(&|_, e| {
             e.sce_flags = SceFlags::new([SceFlagId::parse("SCE-PSV-101").unwrap()].into());
@@ -1825,6 +1864,29 @@ fn what_the_plan_bars_above_a2_is_refused() {
         reprioritize(&|_, e| e.criticality = Some(WoCriticality::PsmMi)),
         302,
     );
+    refused(
+        "a safety item that says it is a deferral",
+        reprioritize(&|_, e| {
+            e.kind = EffectKind::MaintenanceDeferral;
+            e.criticality = Some(WoCriticality::PsmMi);
+        }),
+        302,
+    );
+    type Elsewhere = (&'static str, fn(&mut VerifiedEffect<UtcInstant>));
+    let elsewhere: [Elsewhere; 2] = [
+        ("a grant for one site, used at another", |e| {
+            e.scope = SeatScope::Site(SiteUid::parse("SITE-000413").unwrap());
+        }),
+        ("a Canadian site that calls itself American", |e| {
+            e.jurisdiction = Jurisdiction::CaFederal;
+        }),
+    ];
+    for (what, change) in elsewhere {
+        let result = release(&move |_, e| change(e));
+        let refusal = result.as_ref().expect_err(what);
+        assert!(refusal.primary.what().contains("takes place"), "{what}");
+        refused(what, result, 302);
+    }
 
     // Whoever signs or witnesses a grant is somebody else than who prepared the effect, and than each other.
     let agent = principal().agent;
@@ -1832,6 +1894,7 @@ fn what_the_plan_bars_above_a2_is_refused() {
     for (signer, witness) in [
         ("vp.ops", "vp.ops"),
         ("vp.ops", " vp.ops"),
+        ("vp.ops ", "vp.ops"),
         (operator.as_str(), "risk.officer"),
         (agent.as_str(), "risk.officer"),
         ("vp.ops", operator.as_str()),
@@ -2123,6 +2186,364 @@ fn fe39_epochs_and_reservation_conflict() {
     assert_eq!(loser.primary.fix(), &FixKind::ReplanAfter);
     assert_eq!(payload_of(&loser.primary).exit().value(), 6);
     assert_all_no_authority_false(&loser.no_authority);
+}
+
+/// INV-WAR-13: what the registers say that an effect touches decides, whatever name the agent gives its target.
+#[test]
+fn a_stop_work_reaches_what_the_registers_say() {
+    let unit = &["SITE-000412/AREA-3/UNIT-CDU-1"][..];
+    let two_sites = &["SITE-000412/UNIT-CDU-1", "SITE-000413/UNIT-FCC-2"][..];
+    let site = SeatScope::Site(SiteUid::parse("SITE-000412").unwrap());
+    let company = SeatScope::Company;
+    for (halted, place, reaches, target, expected) in [
+        ("UNIT-CDU-1", &site, unit, "cmms-req", 411),
+        ("AREA-3", &site, unit, "lims-req", 411),
+        (
+            "SITE-000412/UNIT-CDU-1",
+            &site,
+            unit,
+            "L3/X/UNIT-CDU-1",
+            411,
+        ),
+        // The target ends with a small L.
+        ("AREA-3/UNIT-CDU-1", &site, unit, "UNIT-CDU-l", 411),
+        ("isa-l3:unit-cdu-1", &site, unit, "null", 411),
+        ("AREA-4", &site, unit, "cmms-req", 0),
+        ("SITE-000413/UNIT-CDU-1", &site, unit, "cmms-req", 0),
+        ("UNIT-CDU-1", &site, &["UNIT-FCC-2"][..], "cmms-req", 0),
+        ("SITE-000412", &site, &["UNIT-FCC-2"][..], "cmms-req", 411),
+        ("SITE-000413", &company, two_sites, "SCHED/WEEK-12", 411),
+        ("SITE-000413/UNIT-FCC-2", &company, two_sites, "null", 411),
+        ("SITE-000413/UNIT-CDU-1", &company, two_sites, "null", 0),
+        // Nobody looked up what it touches.
+        ("UNIT-CDU-1", &site, &[][..], "UNIT-FCC-2", 411),
+        ("SITE-000413", &company, &[][..], "SCHED/WEEK-12", 411),
+    ] {
+        let code = code_under_a_stop_work(halted, place, reaches, target);
+        assert_eq!(code, expected, "{halted} stops {target} on {reaches:?}");
+    }
+}
+
+/// INV-WAR-13: a target that names the halted thing, a part of it or a whole that it belongs to is stopped even where the registers know
+/// nothing of it, and an entry that nothing can match stops everything.
+#[test]
+fn a_stop_work_reaches_the_whole_and_its_parts() {
+    for (halted, target, expected) in [
+        ("UNIT-CDU-1", "UNIT-CDU-1/OPTIMIZER", 411),
+        ("UNIT-CDU-1", "UNIT-CDU-1.OPTIMIZER", 411),
+        ("UNIT-CDU-1", "ISA-L3:unit-cdu-1/PLAN", 411),
+        ("UNIT-CDU-1/OPTIMIZER", "UNIT-CDU-1//OPTIMIZER", 411),
+        ("UNIT-CDU-1/OPTIMIZER", "UNIT-CDU-1:OPTIMIZER/", 411),
+        ("UNIT-CDU-1/OPTIMIZER", "UNIT-CDU-1/X/OPTIMIZER", 411),
+        ("UNIT-CDU-1/OPTIMIZER", "UNIT-CDU-1", 411),
+        ("ISA-L3:UNIT-CDU-1", "UNIT-CDU-1/OPTIMIZER", 411),
+        ("ISA-L3:UNIT-CDU-1", "sched/UNIT-CDU-1", 411),
+        ("PUMP-7", "UNIT-CDU-1/PUMP-7", 411),
+        (" ", "UNIT-FCC-2", 411),
+        ("SCHED", "UNIT-FCC-2", 411),
+        ("L3.5/", "UNIT-FCC-2", 411),
+        ("UNIT\u{2013}CDU\u{2013}1", "UNIT-FCC-2", 411),
+        ("UNIT CDU 1", "UNIT-FCC-2", 411),
+        ("UNIT-CDU-1,UNIT-CDU-2", "UNIT-FCC-2", 411),
+        ("UNIT-CDU-1", "UNIT-CDU-11/OPTIMIZER", 0),
+        ("UNIT-CDU-1/OPTIMIZER", "UNIT-CDU-1/PUMP-7", 0),
+        ("UNIT-CDU-1/OPTIMIZER", "UNIT-CDU-2/OPTIMIZER", 0),
+        ("SCHED/UNIT-CDU-1", "SCHED/UNIT-CDU-2", 0),
+        // The C is a letter of the Cyrillic alphabet.
+        ("UNIT-CDU-1", "UNIT-\u{421}DU-1", 401),
+        ("UNIT-CDU-1", "UNIT-CDU\u{7f}-1", 401),
+        ("UNIT-CDU-1", "UNIT-CDU -1", 401),
+    ] {
+        let code = code_under_a_stop_work(halted, &scope(), &["UNIT-VDU-9"], target);
+        assert_eq!(code, expected, "{halted} stops {target}");
+    }
+    // What stands in front of a name says only which system or level is meant, however often it is written.
+    for prefix in [
+        "ISA-L3:",
+        "ISA-L4:",
+        "L3/",
+        "L3.5/",
+        "L4/",
+        "PLAN/",
+        "SCHED/",
+        "ERP/",
+        "FORL-LEDGER:",
+        "LEDGER/",
+        "NULL:",
+        "NULL/",
+        "CD5-FILE:",
+        "FILE/",
+    ] {
+        for halted in [
+            format!("{prefix}UNIT-CDU-1"),
+            format!("{prefix}L3/UNIT-CDU-1"),
+        ] {
+            let code = code_under_a_stop_work(&halted, &scope(), &["UNIT-CDU-1"], "null");
+            assert_eq!(code, 411, "{halted}");
+        }
+    }
+}
+
+/// What `check()` says to an A2 effect at `place` on the things `reaches`, with one stop-work.
+fn code_under_a_stop_work(halted: &str, place: &SeatScope, reaches: &[&str], target: &str) -> u16 {
+    let mut stop = StopWorkState::default();
+    stop.halted_targets.insert(halted.into());
+    let mut effect = base_effect(d("payload-stop-work"));
+    effect.scope = place.clone();
+    effect.reaches = reaches.iter().map(|name| name.to_string()).collect();
+    code_of_an_act_by(place, effect, target, &stop)
+}
+
+/// What `check()` says when a seat releases an effect with a token and a certificate of its own scope.
+fn code_of_an_act_by(
+    seat: &SeatScope,
+    effect: VerifiedEffect<UtcInstant>,
+    target: &str,
+    stop: &StopWorkState,
+) -> u16 {
+    let now = base_now();
+    let mut intent = base_intent(
+        "DC-OPS",
+        "ops_target",
+        AutonomyLevel::A2,
+        effect.payload_digest,
+    );
+    intent.scope = seat.clone();
+    intent.target = target.into();
+    let mut token = valid_a2_token(&intent, &effect, now);
+    token.scope = seat.clone();
+    let cert = session_cert("cert-ops-01", seat.clone(), d("approver-key-1"), now);
+    let mut cumulative = base_cumulative();
+    cumulative.session_certs.insert(cert.id.clone(), cert);
+    check(
+        &intent,
+        &effect,
+        AuthorityRoot::HumanToken(&token),
+        &cumulative,
+        now,
+        &shipped(DeploymentOption::A, Milestone::M0),
+        &KillState::default(),
+        stop,
+    )
+    .map_or_else(|refusal| refusal.code(), |_| 0)
+}
+
+/// A seat acts for its own scope: one at a site neither at another site nor for the company, and one for the company not at a single site.
+#[test]
+fn a_seat_acts_for_its_own_scope_only() {
+    let site = |name| SeatScope::Site(SiteUid::parse(name).unwrap());
+    let (here, there) = (site("SITE-000412"), site("SITE-000413"));
+    let company = SeatScope::Company;
+    for (seat, place, expected) in [
+        (&here, &here, 0),
+        (&company, &company, 0),
+        (&here, &there, 302),
+        (&here, &company, 302),
+        (&company, &here, 302),
+    ] {
+        let mut effect = base_effect(d("payload-seat"));
+        effect.scope = place.clone();
+        let code = code_of_an_act_by(seat, effect, "UNIT-CDU-1", &StopWorkState::default());
+        assert_eq!(code, expected, "{seat:?} acts at {place:?}");
+    }
+}
+
+/// A shutdown (411), a suspension of everything, of a class or of a key (307): each stops the token and the grant that it names.
+#[test]
+fn a_suspension_stops_every_root_that_it_names() {
+    type Change = fn(&mut KillState, &mut StopWorkState);
+    let reg = shipped(DeploymentOption::C, Milestone::M5);
+    let now = base_now();
+    let payload = d("payload-suspension");
+    let rates = base_effect(payload);
+    let by_person = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
+    let token = valid_a2_token(&by_person, &rates, now);
+    let mut retest = base_effect(payload);
+    retest.kind = EffectKind::LabRequest;
+    let by_grant = base_intent("DC-LAB", "lab_retest", AutonomyLevel::A4, payload);
+    let grant = valid_grant("DC-LAB", AutonomyLevel::A4, now);
+    let cases: [(&str, Change, [u16; 2]); 7] = [
+        ("nothing", |_, _| (), [0, 0]),
+        ("the site", |_, s| s.site_shutdown = true, [411, 411]),
+        ("everything", |k, _| k.global_kill = true, [307, 307]),
+        (
+            "the class of the token",
+            |k, _| k.suspended_classes.extend(["DC-OPS".into()]),
+            [307, 0],
+        ),
+        (
+            "the class of the grant",
+            |k, _| k.suspended_classes.extend(["DC-LAB".into()]),
+            [0, 307],
+        ),
+        (
+            "the approver's key",
+            |k, _| k.revoked_devices.extend([d("approver-key-1")]),
+            [307, 0],
+        ),
+        (
+            "the key under the grant",
+            |k, _| k.revoked_devices.extend([d("grant-key-1")]),
+            [0, 307],
+        ),
+    ];
+    for (what, change, expected) in cases {
+        let mut suspended = KillState::default();
+        let mut stop = StopWorkState::default();
+        change(&mut suspended, &mut stop);
+        let codes = [
+            (&by_person, &rates, AuthorityRoot::HumanToken(&token)),
+            (&by_grant, &retest, AuthorityRoot::Grant(&grant)),
+        ]
+        .map(|(intent, effect, root)| {
+            check(
+                intent,
+                effect,
+                root,
+                &base_cumulative(),
+                now,
+                &reg,
+                &suspended,
+                &stop,
+            )
+            .map_or_else(|refusal| refusal.code(), |_| 0)
+        });
+        assert_eq!(codes, expected, "{what}");
+    }
+}
+
+/// A token, the certificate behind it and the intent speak of one place, one role and one device (303), whatever the signatures say.
+#[test]
+fn a_token_fits_its_certificate_and_its_intent() {
+    type Change = fn(&mut HumanAuthorityToken, &mut ApproverSessionCert);
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let now = base_now();
+    let effect = base_effect(d("payload-chain"));
+    let intent = base_intent(
+        "DC-OPS",
+        "ops_target",
+        AutonomyLevel::A2,
+        effect.payload_digest,
+    );
+    let changes: [(&str, Change, &str); 4] = [
+        (
+            "token and certificate of another place",
+            |t, c| {
+                t.scope = SeatScope::Company;
+                c.scope = SeatScope::Company;
+            },
+            "does not match intent scope",
+        ),
+        (
+            "a certificate of another place",
+            |_, c| c.scope = SeatScope::Company,
+            "role/scope disagrees",
+        ),
+        (
+            "a certificate of another role",
+            |_, c| c.role = "ShiftLead".into(),
+            "role/scope disagrees",
+        ),
+        (
+            "a token of another device",
+            |t, _| t.key = d("another-key"),
+            "does not match session cert",
+        ),
+    ];
+    for (what, change, says) in changes {
+        let mut token = valid_a2_token(&intent, &effect, now);
+        let mut cert = session_cert("cert-ops-01", scope(), d("approver-key-1"), now);
+        change(&mut token, &mut cert);
+        let mut cumulative = base_cumulative();
+        cumulative.session_certs.insert(cert.id.clone(), cert);
+        let refusal = check(
+            &intent,
+            &effect,
+            AuthorityRoot::HumanToken(&token),
+            &cumulative,
+            now,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+        .expect_err(what);
+        assert_eq!(refusal.code(), 303, "{what}");
+        assert!(refusal.primary.what().contains(says), "{what}");
+    }
+}
+
+/// The digest that names a decision in a log tells what released it, at which level and under which registry, though the intent is the same.
+#[test]
+fn the_digest_of_a_receipt_covers_its_release_level_and_registry() {
+    type ByGrant = fn(&mut DelegationGrant);
+    type ByToken = (fn(&mut HumanAuthorityToken), Milestone);
+    let now = base_now();
+    let payload = d("payload-digest");
+    let mut effect = base_effect(payload);
+    effect.kind = EffectKind::LabRequest;
+    let intent = base_intent("DC-LAB", "lab_retest", AutonomyLevel::A3, payload);
+    let reg = shipped(DeploymentOption::C, Milestone::M5);
+    // Each one after the first changes one thing. The fifth admits the same worst case, so step 8 says the same about its size.
+    let grants: [ByGrant; 8] = [
+        |_| (),
+        |g| g.level = AutonomyLevel::A4,
+        |g| g.id = "grant-002".into(),
+        |g| g.expires.0 -= 1_000_000_000,
+        |g| {
+            g.envelope.cumulative_cents = 900_000;
+            g.envelope.post_detection_obligation_cents = 100_000;
+        },
+        |g| g.veto_window_secs = Some(7_200),
+        |g| g.envelope.window_secs = 7_200,
+        |g| g.envelope.detection_secs = 3_599,
+    ];
+    let granted = grants.map(|change| {
+        let mut grant = valid_grant("DC-LAB", AutonomyLevel::A3, now);
+        change(&mut grant);
+        check(
+            &intent,
+            &effect,
+            AuthorityRoot::Grant(&grant),
+            &base_cumulative(),
+            now,
+            &reg,
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+        .unwrap_or_else(|refusal| panic!("{:?}", refusal.all_failures))
+    });
+    let size = |at: usize| &granted[at].evaluated_steps()[7].detail;
+    assert_eq!(size(0), size(4));
+
+    let effect = base_effect(payload);
+    let intent = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
+    let tokens: [ByToken; 4] = [
+        (|_| (), Milestone::M0),
+        (|t| t.id = "tok-a2-002".into(), Milestone::M0),
+        (|t| t.expires_utc.0 -= 1_000_000_000, Milestone::M0),
+        (|_| (), Milestone::M1),
+    ];
+    let released = tokens.map(|(change, phase)| {
+        let mut token = valid_a2_token(&intent, &effect, now);
+        change(&mut token);
+        check(
+            &intent,
+            &effect,
+            AuthorityRoot::HumanToken(&token),
+            &base_cumulative(),
+            now,
+            &shipped(DeploymentOption::A, phase),
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+        .unwrap_or_else(|refusal| panic!("{:?}", refusal.all_failures))
+    });
+    assert_eq!(released[0].effective_level(), released[3].effective_level());
+
+    for receipts in [&granted[..], &released[..]] {
+        let different: BTreeSet<Digest32> = receipts.iter().map(|r| r.digest()).collect();
+        assert_eq!(different.len(), receipts.len());
+    }
 }
 
 /// Criterion 11. Codes, keys, classes and exits are §60.9's. The remedies are the registry's as they stood on 2026-12-30, and who

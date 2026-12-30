@@ -502,6 +502,14 @@ pub struct DecisiveClaimRef {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct VerifiedEffect<T: AxisInstant> {
     pub payload_digest: Digest32,
+    /// Where the effect takes place and whose law holds there, as the registers have it. `check()` refuses an intent for another scope or
+    /// under another law, so a grant for one site releases nothing at another, and no site declares itself out of its cap.
+    pub scope: SeatScope,
+    pub jurisdiction: Jurisdiction,
+    /// Each thing whose state the effect changes, with all that it belongs to, as the registers have it: `SITE-000412/AREA-3/UNIT-CDU-1`.
+    /// Whatever acts on a whole unit or site lists each part that it changes. A stop-work is held against these names; left empty, the
+    /// effect is stopped by every one.
+    pub reaches: BTreeSet<String>,
     pub register_rev: Digest32,
     pub kind: EffectKind,
     pub criticality: Option<WoCriticality>,
@@ -756,6 +764,7 @@ pub(crate) fn after(now: UtcInstant, secs: u64) -> UtcInstant {
 /// record and releases nothing.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WarrantCheckReceipt {
+    pub(crate) intent: Digest32,
     pub(crate) card: String,
     pub(crate) class: String,
     pub(crate) effective_level: AutonomyLevel,
@@ -797,6 +806,11 @@ impl WarrantRefusal {
 
 impl WarrantCheckReceipt {
     pub const SCHEMA: &'static str = "forl.warrant.check_receipt.v1";
+
+    /// [`EffectIntent::digest`] of what was checked, with its loss.
+    pub fn intent(&self) -> Digest32 {
+        self.intent
+    }
 
     pub fn card(&self) -> &str {
         &self.card

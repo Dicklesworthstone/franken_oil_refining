@@ -12,7 +12,7 @@ use crate::types::{AgentPrincipal, CoveredChangeKind, MocApprovalRef, TargetKind
 use forl_registry::Milestone;
 use forl_types::{
     ActionCall, AxisInstant, Digest32, Fix, JsonValue, NextAction, PayloadError, PayloadParts,
-    Refusal, RefusalCode, RefusalPayload,
+    Refusal, RefusalCode, RefusalPayload, SeatScope,
 };
 use std::collections::BTreeSet;
 
@@ -24,7 +24,8 @@ pub const M0_401_FIX_WHY: &str = "no write path to ISA-L0..L2 or any SIS; the dr
 /// Any unknown, empty, or ambiguous write target fails closed as [`TargetKind::Unresolvable`] (`401`).
 pub fn classify_target_tag(target: &str) -> TargetKind {
     let t = target.trim();
-    if t.is_empty() {
+    // What looks like another name could get past a stop-work and past the person who approves it.
+    if t.is_empty() || !is_plain(t) {
         return TargetKind::Unresolvable;
     }
     let upper = t.to_ascii_uppercase();
@@ -101,21 +102,86 @@ pub fn classify_target_tag(target: &str) -> TargetKind {
     if upper.starts_with("CD5-FILE:") || upper.starts_with("FILE/") {
         return TargetKind::FileExport;
     }
-    if upper.starts_with("ISA-L3:")
-        || upper.starts_with("ISA-L4:")
-        || upper.starts_with("L3/")
-        || upper.starts_with("L3.5/")
-        || upper.starts_with("L4/")
-        || upper.starts_with("UNIT-")
-        || upper.starts_with("PLAN/")
-        || upper.starts_with("SCHED/")
-        || upper.starts_with("ERP/")
-    {
+    if upper.starts_with("UNIT-") || PLANNING_PREFIXES.iter().any(|p| upper.starts_with(p)) {
         return TargetKind::IsaL3L4;
     }
 
     // Fail closed: any target not proven outside ISA-L0..L2 / SIS is rejected as 401.
     TargetKind::Unresolvable
+}
+
+/// What may stand before the name of a planning-level target. It names a level or a system, not a thing.
+const PLANNING_PREFIXES: [&str; 8] = [
+    "ISA-L3:", "ISA-L4:", "L3/", "L3.5/", "L4/", "PLAN/", "SCHED/", "ERP/",
+];
+
+/// The same for the other targets that [`classify_target_tag`] knows.
+const ADAPTER_PREFIXES: [&str; 6] = [
+    "FORL-LEDGER:",
+    "LEDGER/",
+    "NULL:",
+    "NULL/",
+    "CD5-FILE:",
+    "FILE/",
+];
+
+/// No blank, no control character and no letter of another alphabet.
+fn is_plain(tag: &str) -> bool {
+    tag.bytes().all(|b| b.is_ascii_graphic())
+}
+
+/// Whether a stop-work on `halted` reaches `effect` (INV-WAR-13).
+///
+/// The registers say what an effect touches ([`VerifiedEffect::reaches`] and its site). An effect that nobody looked up there is stopped by
+/// every entry, and an entry that nothing could match stops every effect: one without a name, or with a sign that no name has.
+///
+/// `target` is the agent's word. It can add a reason to stop and never take one away: a target that names the halted thing, a part of it or
+/// a whole that it belongs to is stopped, whatever the registers say.
+///
+/// Case does not count, nor does a level or a system in front of a name; every sign but a letter, a digit, `-` and `_` ends a name.
+pub(crate) fn stop_work_reaches<T: AxisInstant>(
+    halted: &str,
+    target: &str,
+    effect: &VerifiedEffect<T>,
+) -> bool {
+    let names = |tag: &str| -> BTreeSet<String> {
+        let upper = format!("{}/", tag.trim().to_ascii_uppercase());
+        let mut name = upper.as_str();
+        let ends = ['/', ':'];
+        while let Some(rest) = PLANNING_PREFIXES
+            .iter()
+            .chain(&ADAPTER_PREFIXES)
+            .find_map(|p| {
+                name.strip_prefix(p.trim_end_matches(ends))?
+                    .strip_prefix(ends)
+            })
+        {
+            name = rest;
+        }
+        name.split(|c: char| !(c.is_ascii_alphanumeric() || "-_".contains(c)))
+            .filter(|part| !part.is_empty())
+            .map(String::from)
+            .collect()
+    };
+    let has_only_signs_of_names = halted
+        .trim()
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b"-_/:.".contains(&b));
+    let (stopped, acted_on) = (names(halted), names(target));
+    let site = match &effect.scope {
+        SeatScope::Site(site) => names(site.as_str()),
+        SeatScope::Company => BTreeSet::new(),
+    };
+    let touches = |thing: &String| {
+        let mut with_site = names(thing);
+        with_site.extend(site.iter().cloned());
+        stopped.is_subset(&with_site)
+    };
+    !has_only_signs_of_names
+        || effect.reaches.is_empty()
+        || effect.reaches.iter().any(touches)
+        || stopped.is_subset(&acted_on)
+        || (!acted_on.is_empty() && acted_on.is_subset(&stopped))
 }
 
 /// Derive all required MOC triggers independently from verified effect facts & register (`§22.3`, `X2 finding 108`).
