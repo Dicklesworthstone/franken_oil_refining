@@ -1,0 +1,30 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-032",
+ "blockers": [
+  {
+   "bead": "BD-002",
+   "issue": "forl-arcstore-bua",
+   "status": "closed"
+  },
+  {
+   "bead": "BD-023",
+   "issue": "forl-cratesreg-e50",
+   "status": "closed"
+  },
+  {
+   "bead": "BD-001",
+   "issue": "forl-own-qh0",
+   "status": "closed"
+  },
+  {
+   "bead": "BD-031",
+   "issue": "forl-types-ref-dvd",
+   "status": "closed"
+  }
+ ],
+ "head": "935751d14e6d05239503265d77a3cc7504b83b34",
+ "issue": "forl-registry-lrm",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-30T15:18:08.975809Z"
+}

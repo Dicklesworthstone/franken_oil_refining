@@ -1,0 +1,9 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-002",
+ "blockers": [],
+ "head": "935751d14e6d05239503265d77a3cc7504b83b34",
+ "issue": "forl-arcstore-bua",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-30T15:17:50.603816Z"
+}
