@@ -3568,6 +3568,14 @@ The forecast ledger finishes an entry that was cut off, and takes no further sta
   website's engine.
 - Every call says first that the refinery is invented. Nothing about the game or its rules changed, and no gate is claimed.
 
+## 93) Tables for `forl month play` (RC-65)
+
+- **At a terminal `forl month play` shows tables.** Every morning: what each tank holds and how full it is, in how many days it is full, or the crude gone, as the refinery runs now, what the jetty can load in a day, and
+  today's price beside yesterday's and the usual one. `try` says what an hour would make and what that is worth beside the usual hour. The end ranks you beside FORL's own managers.
+- **A program sees what it saw before.** Into a pipe or a file the lines are the same, byte for byte. `--table` or `--json` before `play` picks one.
+- The tables are made from those lines and from the usual prices, which the rules name too, so a person learns nothing that a program does not. `scripts/e2e/rc_65_terminal.py` plays the same days at a real terminal and into a pipe
+  and compares them. No rule of the month changed.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

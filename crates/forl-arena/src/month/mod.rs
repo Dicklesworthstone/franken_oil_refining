@@ -217,7 +217,16 @@ fn sealed_months(book: &Works, months: Range<u64>, days: usize) -> Result<(), St
 
 /// The program `name` with these words behind it. It reads the file behind `--hours` and standard input, writes to standard output as it goes, and starts
 /// the player that `enter` names.
-pub fn call(name: &str, mut args: Vec<String>) -> Result<(), String> {
+pub fn call(name: &str, args: Vec<String>) -> Result<(), String> {
+    call_on(name, args, None)
+}
+
+/// The same. If there is a `screen`, the lines of `play` go there, and whoever brought it says the rules.
+pub fn call_on(
+    name: &str,
+    mut args: Vec<String>,
+    screen: Option<&mut dyn Write>,
+) -> Result<(), String> {
     let mut option = |name: &str| -> Result<Option<String>, String> {
         if args.first().is_none_or(|word| word != name) {
             return Ok(None);
@@ -235,7 +244,7 @@ pub fn call(name: &str, mut args: Vec<String>) -> Result<(), String> {
     let text =
         file.map(|file| std::fs::read_to_string(&file).map_err(|error| format!("{file}: {error}")));
     let text = text.transpose()?;
-    run(name, args, || {
+    run(name, args, screen, || {
         let works = text.map_or_else(Works::new, |text| Works::kept(&text))?;
         Ok(match size == works.size {
             true => works,
@@ -248,6 +257,7 @@ pub fn call(name: &str, mut args: Vec<String>) -> Result<(), String> {
 pub fn run(
     name: &str,
     mut args: Vec<String>,
+    screen: Option<&mut dyn Write>,
     refinery: impl FnOnce() -> Result<Works, String>,
 ) -> Result<(), String> {
     let sealed = args.first().is_some_and(|word| word == "sealed");
@@ -676,36 +686,48 @@ pub fn run(
         Some("play") => {
             let (month, days) = (number(1, 1)?, length(2)?);
             let outside = Outside::new(month, days as usize);
+            let (mut out, brought) = (std::io::stdout(), screen.is_some());
+            let says = screen.unwrap_or(&mut out);
+            let say = |says: &mut dyn Write, line: &str| {
+                writeln!(says, "{line}").map_err(|error| error.to_string())
+            };
             // Beside the lines that the player reads.
-            eprintln!("{}\n", help());
+            if !brought {
+                eprintln!("{}\n", help());
+            }
             // The system's own source of chance, so that the secret is nobody's before the end.
             let secret = RandomState::new().build_hasher().finish();
             let hidden = sealed.then(|| Hidden::new(secret));
             let real = hidden.as_ref().map(|hidden| hidden.works(&works));
             if let Some(hidden) = &hidden {
-                eprintln!("{}\n", named(name, &sealed_help()));
+                if !brought {
+                    eprintln!("{}\n", named(name, &sealed_help()));
+                }
                 // Settled before the first line, so that no pause between two lines depends on what is hidden.
                 if let Some(real) = &real {
                     real.prepare(&[real.opens]);
                 }
-                say(&format!("{{\"commitment\":\"{}\"}}", hidden.commitment()))?;
+                say(
+                    says,
+                    &format!("{{\"commitment\":\"{}\"}}", hidden.commitment()),
+                )?;
             }
             let runs = real.as_ref().unwrap_or(&works);
-            let (hears, says) = (std::io::stdin().lock(), std::io::stdout());
-            let played = play_outside(&works, runs, &outside, hears, says)?;
+            let hears = std::io::stdin().lock();
+            let played = play_outside(&works, runs, &outside, hears, &mut *says)?;
             if sealed {
-                say(&revealed(month, secret))?;
+                say(says, &revealed(month, secret))?;
             }
             if args.get(3).is_some_and(|word| word == "alone") {
-                say(&result(month, "you", &played, None)?)?;
-                return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+                say(says, &result(month, "you", &played, None)?)?;
+                return say(says, "{\"lane\":\"synthetic\",\"gate_eligible\":false}");
             }
             works.prepare(&MENU);
             let menu = suited(&works, runs, &MENU);
             let ceiling = Ceiling::new(runs, &menu, &outside)?;
-            say(&result(month, "you", &played, Some(&ceiling))?)?;
+            say(says, &result(month, "you", &played, Some(&ceiling))?)?;
             if args.get(3).is_some_and(|word| word == "ceiling") {
-                return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+                return say(says, "{\"lane\":\"synthetic\",\"gate_eligible\":false}");
             }
             let managers = if sealed {
                 Manager::SEALED
@@ -721,10 +743,10 @@ pub fn run(
                 Some(&ceiling),
                 &mut took,
             )? {
-                say(&line)?;
+                say(says, &line)?;
             }
             // Whoever plays reads JSON to the end.
-            return say("{\"lane\":\"synthetic\",\"gate_eligible\":false}");
+            return say(says, "{\"lane\":\"synthetic\",\"gate_eligible\":false}");
         }
         _ => {
             let (months, days, first) = (number(0, 3)?, length(1)?, number(2, 1)?);

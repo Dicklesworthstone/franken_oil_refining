@@ -54,7 +54,7 @@ The second line runs one hour of an invented refinery on Leona crude, with 8% le
 usual. It prints what leaves the site, its steam and power, what the units do inside, and the books, where lost atoms and
 lost heat have to be 0. The third says what goes up each chimney. The fourth says what a barrel of a heavier
 crude may cost there beside the usual one, at real prices of 1983 to 2022. The last hands you that refinery for a
-made-up month of ships, tanks and prices, and `forl month help` has the rules. `forl` alone lists the rest. Ask for a setting
+made-up month of ships, tanks and prices, in tables at a terminal and in lines of JSON for a program, and `forl month help` has the rules. `forl` alone lists the rest. Ask for a setting
 that a unit's law does not cover, such as `--diesel 800`, and it refuses with a code; `forl refusal 106` says what that
 one means.
 
@@ -80,7 +80,7 @@ they are worked on, are in [`docs/delivery/bridge_plan.md`](docs/delivery/bridge
 
 ## Where the project stands
 
-<!-- status:begin blake3:c0a6cdcf44196593ecf1ca2ad20b959fdd0435881c982f1d5ef224f94b758e7e -->
+<!-- status:begin blake3:6f3e64a527d12ead2d7f1ceadf96bae69fdd3a9a8123bbe34e2a0da306f42b2f -->
 Worked out from the tracker, `registries/goals.toml` and the gate runs on record by `xtask lint docs --write`. Do not edit it by hand.
 
 | Work items (beads) | Closed | In progress | Open | Deferred |
@@ -96,7 +96,7 @@ Worked out from the tracker, `registries/goals.toml` and the gate runs on record
 | Plan, phase M5 | 0 | 0 | 19 | 5 |
 | Plan, phase M6 | 0 | 0 | 18 | 0 |
 | Plan, all phases | 25 | 22 | 501 | 23 |
-| [Bridge plan](docs/delivery/bridge_plan.md) | 153 | 12 | 25 | 0 |
+| [Bridge plan](docs/delivery/bridge_plan.md) | 153 | 13 | 25 | 0 |
 
 Newest run on record of each gate: G-WS-01 `pass` (2026-12-03T21:41:50Z). No other gate has a run on record.
 

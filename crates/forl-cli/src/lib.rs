@@ -7,6 +7,8 @@
 //! with a registered code exits as its row says. 1 is never used.
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "month")]
+mod month;
 #[cfg(feature = "refinery")]
 mod refinery;
 mod refusals;
@@ -47,7 +49,8 @@ forl: a refinery from crude to products, computed
   forl refinery day      24 hours, every stream and every tray, as a table (28 MB)
   forl refinery year     the cooling tower, condenser and turbine in every hour of 2019's weather
   forl month             three made-up months at this refinery: what each manager earned, and what nobody could have passed
-  forl month play        run it yourself for a month: ships, eight tanks, one jetty, new prices every morning
+  forl month play        run it yourself for a month: ships, eight tanks, one jetty, new prices every morning.
+                         Tables at a terminal, lines of JSON for a program; --table or --json before `play` picks one
   forl month help        the rules, and how a program or an AI agent plays
   forl refusals          the codes with which FORL says no
   forl refusal 903       what one of them means, and what helps
@@ -72,19 +75,8 @@ pub fn run(words: &[String]) -> Answer {
 }
 
 #[cfg(feature = "month")]
-const INVENTED: &str = "The refinery is invented, and so are its ships, its tanks and, but for `history`, its prices. No number of it belongs to a real plant.";
-
-#[cfg(feature = "month")]
 fn month_or_why_not(words: &[String]) -> Answer {
-    // Before anything else, and beside the lines that a program reads.
-    eprintln!("{INVENTED}");
-    match forl_arena::month::call("forl month", words.to_vec()) {
-        // Whoever reads may stop early, as `head` does.
-        Err(why) if !why.to_lowercase().starts_with("broken pipe") => {
-            Answer::misused(&why, "forl month help")
-        }
-        _ => Answer::default(),
-    }
+    month::answer(words)
 }
 
 #[cfg(not(feature = "month"))]

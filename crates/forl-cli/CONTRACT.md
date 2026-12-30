@@ -34,11 +34,15 @@ exit 4 and the command that builds the other one. The push gate's clippy reads t
 
 `month` is the same for `forl-arena`: ships, tanks, prices and FORL's own managers around that refinery. What it promises stands in that crate's contract.
 
+At a terminal `forl month play` writes tables (RC-65), and into a pipe or a file it writes the lines of JSON that a program reads. `--table` or `--json` before
+`play` picks one. The tables are made from those lines and from the usual prices, which the rules name too, so a person sees no more than a program.
+
 ## Module Charter (L-9)
 
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs", "src/main.rs"] },
+  { name = "month", paths = ["src/month.rs"], forbid_imports = ["refinery", "refusals"] },
   { name = "refinery", paths = ["src/refinery.rs", "src/refinery/**/*.rs"] },
   { name = "refusals", paths = ["src/refusals.rs"], forbid_imports = ["refinery"] },
 ]

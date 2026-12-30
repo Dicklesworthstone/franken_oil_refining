@@ -645,6 +645,10 @@ bead = "RC-64"
 tests = ["forl-cli/month", "forl-world/refinery_month"]
 
 [[target_override]]
+bead = "RC-65"
+tests = ["forl-cli/month"]
+
+[[target_override]]
 bead = "RC-57"
 tests = ["forl-archetype/air", "forl-flowsheet/crude_state", "forl-flowsheet/weather_year"]
 

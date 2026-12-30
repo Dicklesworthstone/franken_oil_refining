@@ -105,6 +105,44 @@ mod month {
         assert_eq!(told(&words, "done\ndone\ndone\n").1, out);
     }
 
+    /// The same three mornings as tables. A pipe gets them only if it asks, and both ways tell the same dollars.
+    #[test]
+    fn a_person_gets_tables_and_a_program_never_unasked() {
+        let moves = "sell coke 100\ndone\n";
+        let play = ["play", "1", "3", "alone"];
+        let said = |look: &[&str]| told(&[&["month"][..], look, &play[..]].concat(), moves);
+        let (code, page, err) = said(&["--table"]);
+        assert_eq!((code, err.lines().count()), (Some(0), 1), "{err}");
+        for part in [
+            "You run this refinery.",
+            "Day 0, the last is 2.",
+            "tons in the tank",
+            "100 t of coke go out today",
+            "All of it is invented.",
+        ] {
+            assert!(page.contains(part), "{part}: {page}");
+        }
+        // Nobody types, so nobody is asked.
+        assert!(!page.contains('{') && !page.contains("\n> "), "{page}");
+        let (_, lines, _) = said(&[]);
+        assert_eq!(said(&["--json"]).1, lines);
+        let ends: Vec<_> = lines.lines().map(json).collect();
+        let JsonValue::Number(earned) = member(&ends[ends.len() - 2], "earned_usd") else {
+            panic!("{lines}");
+        };
+        let row = page.lines().find(|line| line.starts_with("  you "));
+        let shown = row
+            .and_then(|row| row.split_whitespace().nth(1))
+            .expect("a row");
+        assert_eq!(shown.replace(',', ""), *earned);
+        let (code, out, err) = told(&["month", "--table", "help"], "");
+        assert_eq!((code, out.as_str()), (Some(2), ""), "{err}");
+        assert!(
+            err.ends_with("forl: only `play` has tables\ntry: forl month --table play\n"),
+            "{err}"
+        );
+    }
+
     /// `forl month help | head -1` is no mistake.
     #[test]
     fn whoever_reads_may_stop_early() {
