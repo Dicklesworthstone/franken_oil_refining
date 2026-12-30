@@ -25,7 +25,7 @@ export const chapters: Chapter[] = [
   { id: "plant", name: "Plant", hue: "#ff6d96", title: "Follow every atom through eleven units", description: "Oil goes in with a billion nanomoles of sulfur. Change the hydrogen, steam or air and see where each one ends up, solved live in your browser." },
   { id: "limits", name: "Limits", hue: "#e57bdf", title: "A simulator that says no, and says why", description: "One joule short is short. FORL stops a plan that can\u2019t run, names the limit it broke, and says how to fix it." },
   { id: "agents", name: "Agents", hue: "#b08bff", title: "Put an AI agent on shift at a refinery", description: "Follow an agent through a morning at the plant: real prices, a compressor trip, a new plan in milliseconds and a record nobody can argue with." },
-  { id: "forecasts", name: "Forecasts", hue: "#7aa8ff", title: "Fourteen forecasts, on the record first", description: "Refinery use and fuel stocks across the US and Canada, forecast and timestamped before the numbers came out." },
+  { id: "forecasts", name: "Forecasts", hue: "#7aa8ff", title: "Forecasts on the record, before the answer", description: "Refinery use, fuel stocks and renewable fuel credits across the US and Canada, forecast and timestamped before the numbers came out." },
   { id: "engine", name: "Engine", hue: "#47dcc6", title: "Pure Rust, all the way down", description: "One memory-safe codebase from the crude assay to the agent\u2019s shift. Run its programs in the page, then on your own machine." },
 ];
 

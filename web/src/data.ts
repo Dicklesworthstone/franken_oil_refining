@@ -179,9 +179,19 @@ const regions: Record<string, [string, string]> = {
   Ontario: ["Ontario", "in Ontario"],
   "Quebec & Eastern Canada": ["Eastern Canada", "in Quebec and eastern Canada"],
   "Western Canada": ["Western Canada", "in western Canada"],
+  US: ["US", "in the US"],
 };
+/** The kinds of renewable fuel credit (RIN) by the fuels that earn them. */
+const credits: Record<string, string> = { D4: "biomass-based diesel", D5: "other advanced biofuels", D6: "ethanol and other conventional renewable fuels" };
 const baselines: Record<string, string> = { SeasonalNaive: "same week last year", Persistence: "same as the last reading" };
-function measure(q: { quantity: string; region: string }, when: string) {
+function measure(q: { quantity: string; region: string }, series: { instance: string; propkey: string; series: string }) {
+  const when = series.instance;
+  if (series.propkey === "rin_generation") {
+    const fuel = credits[series.series];
+    if (!fuel) throw Error(`The page has no words for credits of the kind ${series.series}`);
+    const month = new Date(`${when.replace("month ", "")}-01T00:00Z`).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+    return { short: `${series.series} fuel credits`, long: `How many US renewable fuel credits go to ${fuel} in ${month}?` };
+  }
   const where = regions[q.region]![1];
   const week = when.match(/week ending (\S+)/)?.[1];
   const dated = week ? `on ${new Date(week).toLocaleDateString("en-US", { day: "numeric", month: "long", timeZone: "UTC" })}` : when;
@@ -190,13 +200,28 @@ function measure(q: { quantity: string; region: string }, when: string) {
   return { short: "refinery use", long: `How hard did refineries ${where} run in the week to ${week ? dated.slice(3) : when}, as a share of capacity?` };
 }
 const levels = Array.from({ length: 19 }, (_, i) => (0.05 * (i + 1)).toFixed(2)).join();
-export const questions: Question[] = [...registered]
-  .filter(([, d]) => d.segment.role === "forecast")
+const filed = [...registered].filter(([, d]) => d.segment.role === "forecast");
+/** Every forecast on record, older rounds included. */
+export const forecasts = filed.length;
+/** How many forecasts and baselines were registered on a day, such as 2026-11-30. */
+export const filedOn = (date: string) => {
+  const all = [...registered.values()].filter((d) => d.recorded.startsWith(date));
+  const ours = all.filter((d) => d.segment.role === "forecast").length;
+  return { forecasts: ours, baselines: all.length - ours };
+};
+/** A question comes back every week or month; the board shows its newest forecast. */
+const newest = new Map<string, [string, any]>();
+for (const [digest, d] of filed) {
+  const key = `${d.target_series.family}|${d.target_series.series}`;
+  const known = newest.get(key);
+  if (!known || known[1].recorded < d.recorded) newest.set(key, [digest, d]);
+}
+export const questions: Question[] = [...newest.values()]
   .map(([digest, d]) => {
     const base = registered.get(d.baseline.registrations[d.baseline.primary]);
     if (!base) throw Error(`${digest} names a baseline that is not registered`);
     if (d.dist.levels.join() !== levels || base.dist.levels.join() !== levels) throw Error(`${digest} or its baseline uses other quantiles`);
-    const words = measure(d.quantity, d.target_series.instance);
+    const words = measure(d.quantity, d.target_series);
     return {
       name: words.short,
       region: regions[d.quantity.region]![0],
@@ -206,7 +231,7 @@ export const questions: Question[] = [...registered]
       recorded: d.recorded,
       digest,
       forecast: d.dist.values.map(Number),
-      baseline: { kind: baselines[d.baseline.primary]!, values: base.dist.values.map(Number) },
+      baseline: { kind: baselines[d.baseline.primary]!.replace("week", d.quantity.aggregation === "monthly" ? "month" : "week"), values: base.dist.values.map(Number) },
     };
   })
   .sort((a, b) => b.unit.localeCompare(a.unit) || a.name.localeCompare(b.name) || a.region.localeCompare(b.region));

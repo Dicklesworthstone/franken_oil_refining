@@ -180,9 +180,7 @@ export async function home() {
   const gallons = fuels.products.slice(1, 4).reduce((n: number, p: any) => n + (p.microbarrels * 42) / 1e6, 0);
   const sour = crudes.filter((c) => c.kind === "sour");
   const dates = [...new Set(data.questions.map((q) => q.due))].sort();
-  const recorded = new Set(data.questions.map((q) => day(q.recorded)));
-  if (recorded.size !== 1 || dates.length !== 2) throw Error("The forecasts no longer share one registration day and two answer days");
-  const [on] = recorded;
+  const rounds = [...new Set(data.questions.map((q) => q.recorded.slice(0, 10)))].sort();
   const first = await program(commands[0]!.name, commands[0]!.args ? commands[0]!.args.split(" ") : []);
   const spr = "US Energy Department assays";
   const lately = nice(data.market.month);
@@ -197,7 +195,7 @@ export async function home() {
     ["plant", "Sulfur missing", "0 nmol", `of ${group(usual.charged)}`],
     ["limits", "Ways to say no", String(data.refusals.length), "each with a number and a fix"],
     ["agents", "Kinds of decision", String(data.decisions.length), "each with a ceiling for agents"],
-    ["forecasts", "Forecasts on record", String(data.questions.length), "timestamped before the answer"],
+    ["forecasts", "Forecasts on record", String(data.forecasts), "timestamped before the answer"],
     ["engine", "Tests in the source", group(data.source.tests), `in ${group(Math.floor(data.source.lines / 1000))}k lines of Rust`],
   ];
   const [was, is] = [sourShare(best), sourShare(tripped)];
@@ -298,12 +296,12 @@ export async function home() {
         await show("season", season, { label: "The best plan’s daily margin, month by month since 1994", hint: "Drag through the years, or solve them all yourself.", tag: "runs", source: "EIA surveys, 1994 to 2022", note: "Margin before fixed costs, at the unit sizes in the planner above. Five months lack a price and are left out." }),
       ) +
       section(
-        { id: "past", kicker: "Forty years of prices", heading: "Oil crashed, spiked and crashed again. *How would you have done?*", lede: "Take FORL’s whole refinery back to 1983 and run it for as long as you like. These are the prices that American refiners really paid for crude and got for their fuel, month by month, through the crash of 1986, the peak of 2008 and the lockdowns of 2020.", code: "crates/forl-world/examples/refinery_month/history.rs" },
+        { id: "past", kicker: "Forty years of prices", heading: "Oil crashed, spiked and crashed again. *How would you have done?*", lede: "Take FORL’s whole refinery back to 1983 and run it for as long as you like. These are the prices that American refiners really paid for crude and got for their fuel, month by month, through the crash of 1986, the peak of 2008 and the lockdowns of 2020.", code: "crates/forl-arena/src/month/history.rs" },
         await show("past", past, { label: "What a barrel left over the price of its crude, year by year", hint: "Pick the year you take over and the year you leave.", tag: "runs", source: "EIA surveys, 1983 to 2022", note: "Before wages, energy and freight.", how: "A build host worked out what an hour of the refinery makes under each of eight settings of the crude tower. The program sells those tons at each month’s prices from EIA’s surveys of refiners, which ended in March 2022, and pays what imported crude of the same weight cost on landing. Tons become barrels by the table in the Environmental Protection Agency’s greenhouse gas rule. Coke has no price in the surveys and brings nothing. Five months lack a price and are left out. FORL’s pick is the best of the eight settings at each month’s own prices, and one setting, the widest cut of kerosene, wins nearly every month." }),
       ) +
       section(
-        { id: "month", kicker: "A month in charge", heading: "Thirty days, eight tanks, *one jetty.*", lede: "Ships bring crude when they please. Seven products fill their tanks and prices move every morning. Pick how the crude tower runs and what to sell on which day. When a tank is full, the whole refinery stands still.", code: "crates/forl-world/examples/refinery_month.rs" },
-        await show("month", month, { label: "A month at the refinery, day by day", hint: "Click a day to sell or keep. FORL’s planner saw each morning’s prices only. You see all thirty days.", tag: "runs", note: "Ships, tanks and prices are invented for the game.", how: "A build host worked out what one hour of the refinery makes under each setting of the crude tower, unit by unit, from Leona crude’s published assay. The program checks each of those hours by its digest and plays the month with them, counting atoms and joules in whole numbers. Earnings are sales, less the crude, plus what the tanks gained, at the last morning’s prices. FORL’s planner solves the rest of the month again every morning. The best simple rule is the best of four that never look ahead, such as selling only at the usual price or better. The ceiling is an exact linear program that knows every price ahead, and a separate checker confirms it from the prices of its limits. Luck is what the prices did to full tanks overnight beyond what the maker of those prices expected. Over many months it brings nothing to anybody who cannot see ahead. You can." }),
+        { id: "month", kicker: "A month in charge", heading: "Thirty days, eight tanks, *one jetty.*", lede: "Ships bring crude when they please. Seven products fill their tanks and prices move every morning. Pick how the crude tower runs and what to sell on which day. When a tank is full, the whole refinery stands still.", code: "crates/forl-arena/src/month/mod.rs" },
+        await show("month", month, { label: "A month at the refinery, day by day", hint: "Click a day to sell or keep. FORL’s planner saw each morning’s prices only. You see all thirty days.", tag: "runs", note: "Ships, tanks and prices are invented for the game. To run it in your own terminal, <a href=\"https://github.com/Dicklesworthstone/franken_oil_refining#readme\">install <code>forl</code></a> with <code>--features month</code> and type <code>forl month play</code>.", how: "A build host worked out what one hour of the refinery makes under each setting of the crude tower, unit by unit, from Leona crude’s published assay. The program checks each of those hours by its digest and plays the month with them, counting atoms and joules in whole numbers. Earnings are sales, less the crude, plus what the tanks gained, at the last morning’s prices. FORL’s planner solves the rest of the month again every morning. The best simple rule is the best of four that never look ahead, such as selling only at the usual price or better. The ceiling is an exact linear program that knows every price ahead, and a separate checker confirms it from the prices of its limits. Luck is what the prices did to full tanks overnight beyond what the maker of those prices expected. Over many months it brings nothing to anybody who cannot see ahead. You can." }),
       ) +
       section(
         { id: "pool", kicker: "Pooling", heading: "The puzzle that *fools a search.*", lede: "Two stocks have to share one tank. In 1978 Haverly showed that a planner who improves one step at a time can stop on a false peak and never know. FORL finds the true one and builds a ceiling over every other recipe.", code: "crates/forl-opt/src/pooling.rs" },
@@ -424,7 +422,7 @@ export async function home() {
     ) +
       section(
         { id: "agent", kicker: "An AI agent in charge", heading: "Thirty days, *run by an AI agent.*", lede: "We gave a language model three tools: begin a month, look into a setting, run a day. Nobody told it how to win. Look over its shoulder on any morning, at the tanks and prices it saw and the orders it gave.", code: "scripts/play/refinery_mcp.py" },
-        await show("agent", agent, { label: "A month at the refinery, run by an AI agent", hint: "Drag through the month. A dot marks a day on which the agent said something.", tag: "runs", note: "Ships, tanks and prices are invented for the game. To seat your own agent, build the example refinery_month and run <code class=\"long\">claude mcp add refinery -- python3 scripts/play/refinery_mcp.py target/release/examples/refinery_month</code>", how: "The tools are an MCP server, so any agent that speaks the Model Context Protocol can take the same seat. The words and orders are the agent’s own, copied from its run. FORL checked each order before the day began, and the agent saw a morning’s prices only when that morning came. Your browser now plays the same orders again. It has to reach the agent’s dollars and the fingerprint that these orders leave in today’s refinery. The agent’s own fingerprint was another one, because FORL has worked out the refinery’s heat more closely since. That moved no ton and no dollar of this month." }),
+        await show("agent", agent, { label: "A month at the refinery, run by an AI agent", hint: "Drag through the month. A dot marks a day on which the agent said something.", tag: "runs", note: "Ships, tanks and prices are invented for the game. To seat your own agent, <a href=\"https://github.com/Dicklesworthstone/franken_oil_refining#readme\">install <code>forl</code></a> with <code>--features month</code> and run <code class=\"long\">claude mcp add refinery -- python3 scripts/play/refinery_mcp.py forl month</code>", how: "The tools are an MCP server, so any agent that speaks the Model Context Protocol can take the same seat. The words and orders are the agent’s own, copied from its run. FORL checked each order before the day began, and the agent saw a morning’s prices only when that morning came. Your browser now plays the same orders again. It has to reach the agent’s dollars and the fingerprint that these orders leave in today’s refinery. The agent’s own fingerprint was another one, because FORL has worked out the refinery’s heat more closely since. That moved no ton and no dollar of this month." }),
       ) +
       section(
         { id: "crew", kicker: "Several agents at once", heading: "Any order in, *one history out.*", lede: "Three agents answer over a network that drops calls and shuffles replies. FORL collects the round first and applies it in one fixed order, so a slow connection can’t change who gets the tank.", code: "crates/forl-world/examples/concurrent_dispatch.rs" },
@@ -441,35 +439,39 @@ export async function home() {
   );
 
   /* ---------- 6. Forecasts ---------- */
-  const dueOn = (iso: string) => data.questions.filter((q) => q.due === iso).length;
+  const dueOn = (iso: string) => {
+    const due = data.questions.filter((q) => q.due === iso);
+    const kind = due.every((q) => q.unit === "RINs") ? "fuel credit" : due.every((q) => /Canada|Ontario/.test(q.region)) ? "Canadian" : due.some((q) => /Canada|Ontario/.test(q.region)) ? "" : "US";
+    return `${due.length} ${kind} ${due.length === 1 ? "answer" : "answers"} due`.replace("  ", " ");
+  };
+  const many = ["Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"][data.questions.length - 10] ?? String(data.questions.length);
   const six = chapter(
     {
       id: "forecasts",
       kicker: "Forecasts",
       heading: "On the record / *before the answer.*",
-      lede: "FORL keeps score against the real world. It forecast how hard refineries would run and how much oil and fuel would be in storage, then filed every number before the answer was due.",
+      lede: "FORL keeps score against the real world. It forecast how hard refineries would run, how much oil and fuel would be in storage and how many renewable fuel credits would be earned, then filed every number before the answer was due.",
       card: {
         name: "From question to answer",
         from: "forecasts/wk0",
         body: `<ol class="track">${[
-          [on!, `${data.questions.length} forecasts registered, with ${data.registered.size - data.questions.length} baselines`, "done"],
-          ["Same day", "DigiCert and freeTSA each timestamp every file, so a later edit would show", "done"],
-          [day(dates[0]!), `${dueOn(dates[0]!)} US answers due`, "due"],
-          [day(dates[1]!), `${dueOn(dates[1]!)} Canadian answers due`, "due"],
+          ...rounds.map((on) => [day(on), `${data.filedOn(on).forecasts} forecasts registered, with ${data.filedOn(on).baselines} baselines`, "done"]),
+          ["Each time", "DigiCert and freeTSA both timestamp every file, so a later edit would show", "done"],
+          ...dates.map((iso) => [day(iso), dueOn(iso), "due"]),
         ]
           .map(([when, what, cls]) => `<li class="${cls}"><b>${when}</b><span>${what}</span></li>`)
           .join("")}</ol>`,
         foot: "Nobody can revise one now, including us",
       },
       stats: [
-        [`${data.questions.length} forecasts`, "across eight regions of the US and Canada", "board"],
+        [`${data.forecasts} forecasts`, "for the US, its regions and Canada", "board"],
         ["2 timestamps", "on each one, from separate authorities", "board"],
         ["19 levels", "in each forecast, from a 5% chance to a 95% one", "board"],
       ],
     },
     section(
-      { id: "board", kicker: "The ledger", heading: "Fourteen forecasts, *one axis.*", lede: "Each row shows FORL’s range against the range of a simple baseline, such as the same week last year. Beating that baseline is the test.", link: [`${repo}/tree/main/forecasts/wk0`, "Open the ledger"] },
-      await show("forecast", forecast, { label: "Fourteen registered forecasts against their baselines", hint: "Pick a row to see its shape.", tag: "real", note: "Built from public US and Canadian government statistics.", how: "Wide bars cover 90% of the forecast and thick bars the middle half. The curve smooths over the 19 registered levels, so read its shape and take the numbers from the table." }),
+      { id: "board", kicker: "The ledger", heading: `${many} forecasts, *one axis.*`, lede: "Each row shows FORL’s range against the range of a simple baseline, such as the same week or month last year. Beating that baseline is the test.", link: [`${repo}/tree/main/forecasts/wk0`, "Open the ledger"] },
+      await show("forecast", forecast, { label: `${many} registered forecasts against their baselines`, hint: "Pick a row to see its shape.", tag: "real", note: "Built from public US and Canadian government statistics.", how: "Wide bars cover 90% of the forecast and thick bars the middle half. A bar that fades out at the edge runs past it. The curve smooths over the 19 registered levels, so read its shape and take the numbers from the table." }),
     ),
   );
 

@@ -9,7 +9,7 @@ import type { Question } from "./data";
 import { domains } from "./domains";
 import { gallons, standard, streams, type Crude } from "./figures/barrel";
 import { ledger } from "./figures/fates";
-import { bump, day } from "./figures/forecast";
+import { bump } from "./figures/forecast";
 import { normal } from "./figures/plant";
 import { money, unitName, type Plan } from "./figures/refinery";
 import { need } from "./figures/refuse";
@@ -132,9 +132,8 @@ export async function cards(): Promise<Card[]> {
   const { charged, out, gap } = ledger(r);
   if (gap !== 0n) throw Error("The plant card says nothing is missing, and something is");
   const part = (n: bigint) => percent(n, charged);
-  const [refusals, asked] = [data.refusals.length, data.questions.length];
+  const [refusals, asked] = [data.refusals.length, data.forecasts];
   const short = data.refusals.find((x) => x.code === 111)!;
-  const on = day(data.questions[0]!.recorded);
   const sour = crudes.find((c) => c.id === "bh-sour")!;
   const barrel = await data.ask("barrel", { crude: sour.id, ...standard });
   const months = (await planned(data.ask, data.market.count)).months;
@@ -209,9 +208,9 @@ export async function cards(): Promise<Card[]> {
     chapter("forecasts", {
       eye: "Forecasts",
       head: "On the record / *before the / answer.*",
-      num: count(String(asked), "Forecasts", `filed ${on.replace("November", "Nov")}`),
+      num: count(String(asked), "Forecasts", "filed before the answers"),
       art: ridges(data.questions),
-      alt: `${asked} forecast curves for refinery use and fuel stocks in the US and Canada, each drawn over the simple baseline it has to beat. All were registered on ${on}, before the answers were published.`,
+      alt: `${data.questions.length} forecast curves for refinery use, fuel stocks and renewable fuel credits in the US and Canada, each drawn over the simple baseline it has to beat. All were registered before the answers were published.`,
     }),
     chapter("engine", {
       eye: "The engine",
