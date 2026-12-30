@@ -1,5 +1,5 @@
 //! The workspace registries: `crates.toml` (BD-023), `milestones.toml` (BD-024), `deps_allowlist.toml` (BD-025) and
-//! `close_policy.toml` (BD-022).
+//! `close_policy.toml` (BD-022). `xtask lint deps`, `lint milestone` and `lint close-reasons` read their rows from here.
 
 use crate::ids::IdKind;
 use crate::read::{Obj, R, document, invariant, is_utc_instant};
@@ -31,7 +31,31 @@ pub enum Layer {
     V,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+impl Layer {
+    pub const ALL: [Layer; 7] = [
+        Layer::S0,
+        Layer::S1,
+        Layer::K,
+        Layer::E,
+        Layer::V,
+        Layer::U,
+        Layer::T,
+    ];
+
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Layer::S0 => "S0",
+            Layer::S1 => "S1",
+            Layer::K => "K",
+            Layer::E => "E",
+            Layer::V => "V",
+            Layer::U => "U",
+            Layer::T => "T",
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Formats {
     pub codec_home: String,
     pub codec_trait_patterns: Vec<String>,
@@ -131,6 +155,99 @@ pub struct CratesRows {
 
 const CRATES: &str = "crates";
 
+/// What a same-layer edge is declared between: K rows by their tiers, E rows by their layer.
+fn rung(row: &CrateRow) -> &str {
+    row.tier.as_deref().unwrap_or(row.layer.as_str())
+}
+
+/// The rules that take more than one row: every name has a row, and every same-layer edge of K and E is declared.
+fn check_rows(rows: &CratesRows) -> R<()> {
+    let bad = |rule, row: &str, path: &str, detail: String| {
+        Err(invariant(CRATES, rule, row, path, detail))
+    };
+    for l in Layer::ALL {
+        if rows.layers.get(l.as_str()).is_none_or(Vec::is_empty) {
+            let why = "the layers that this one may depend on are missing";
+            return bad("crates/layers", l.as_str(), "layers", why.into());
+        }
+    }
+    let mut named = rows
+        .layers
+        .iter()
+        .flat_map(|(l, may)| may.iter().chain([l]));
+    if let Some(l) = named.find(|l| Layer::ALL.iter().all(|k| k.as_str() != l.as_str())) {
+        return bad(
+            "crates/layers",
+            l,
+            "layers",
+            format!("{l:?} is not a layer"),
+        );
+    }
+    for (branch, base) in &rows.phase_branches {
+        if !rows.phase_order.contains(base) {
+            let why = format!("{base:?} is not in phases.order");
+            return bad("crates/branch-unknown", branch, "phases.branches", why);
+        }
+    }
+    let unknown = |name: &String| !rows.crates.contains_key(name);
+    for row in rows.crates.values() {
+        let edges = || row.deps.iter().chain(row.late_deps.iter().map(|l| &l.to));
+        let mut all = edges().chain(row.same_layer.iter().map(|s| &s.to));
+        if let Some(to) = all.find(|to| unknown(to)) {
+            let why = format!("{to} is not a crate in the table");
+            return bad("crates/edge-unknown", &row.name, "deps", why);
+        }
+        if let Some(u) = row
+            .upstream
+            .iter()
+            .find(|u| !rows.upstream.contains_key(*u))
+        {
+            let why = format!("{u} is not an upstream in the table");
+            return bad("crates/upstream-unknown", &row.name, "upstream", why);
+        }
+        let want: BTreeSet<(&str, String)> = edges()
+            .map(|to| &rows.crates[to])
+            .filter(|to| to.layer == row.layer && matches!(row.layer, Layer::K | Layer::E))
+            .map(|to| (to.name.as_str(), format!("{}->{}", rung(row), rung(to))))
+            .collect();
+        let declared: BTreeSet<(&str, String)> = row
+            .same_layer
+            .iter()
+            .map(|s| (s.to.as_str(), s.declared.clone()))
+            .collect();
+        if want != declared {
+            let why = format!("declared {declared:?}, but the rows say {want:?} (§60.2)");
+            return bad("crates/same-layer", &row.name, "same_layer", why);
+        }
+    }
+    // Whose package it is decides who may import it (L-4), so no package may have two owners.
+    let mut owner = BTreeMap::new();
+    for u in rows.upstream.values() {
+        for package in &u.crates {
+            if let Some(other) = owner.insert(package, &u.name) {
+                let why = format!("{package} is a package of {other} already");
+                return bad("crates/package-twice", &u.name, "crates", why);
+            }
+        }
+        if let Some(c) = u.sole_importer.as_ref().filter(|c| unknown(c)) {
+            let why = format!("{c} is not a crate in the table");
+            return bad("crates/importer-unknown", &u.name, "sole_importer", why);
+        }
+    }
+    if unknown(&rows.planner_root) {
+        let why = format!("{} is not a crate in the table", rows.planner_root);
+        return bad("crates/rule-unknown", "-", "dev_rules.planner_root", why);
+    }
+    for r in &rows.dev_rules {
+        let lists = r.targets.iter().chain(&r.allowed_from).flatten();
+        if let Some(c) = r.target.iter().chain(lists).find(|c| unknown(c)) {
+            let why = format!("{c} is not a crate in the table");
+            return bad("crates/rule-unknown", &r.id, "dev_rules.rule", why);
+        }
+    }
+    Ok(())
+}
+
 impl RegistrySchema for Crates {
     const NAME: &'static str = CRATES;
     const SCHEMA_VERSION: u32 = 1;
@@ -154,6 +271,9 @@ impl RegistrySchema for Crates {
         ph.finish()?;
         let mut ti = root.table("tiers")?;
         let tier_order = ti.strs("order")?;
+        if tier_order.is_empty() {
+            return ti.fail(ErrorKind::BadValue, "order", "it names no tier");
+        }
         ti.finish()?;
         let mut f = root.table("formats")?;
         let formats = Formats {
@@ -195,14 +315,20 @@ impl RegistrySchema for Crates {
                 allowed_layers: r.opt_strs("allowed_layers")?,
                 forbidden_from: r.opt_str("forbidden_from")?,
             });
+            if let Some(from) = dev_rules.last().and_then(|r| r.forbidden_from.as_deref())
+                && from != "planner_side"
+            {
+                let why = format!("{from:?} is not a side of the crate graph");
+                return r.fail(ErrorKind::BadValue, "forbidden_from", why);
+            }
             r.finish()?;
         }
         dr.finish()?;
-        let phases: BTreeSet<&str> = phase_order
-            .iter()
-            .map(String::as_str)
-            .chain(phase_branches.keys().map(String::as_str))
-            .collect();
+        // A phase's place in the order; an M2 branch stands where M2 does.
+        let place = |phase: &str| {
+            let base = phase_branches.get(phase).map_or(phase, String::as_str);
+            phase_order.iter().position(|p| p == base)
+        };
         let tiers: BTreeSet<&str> = tier_order.iter().map(String::as_str).collect();
         let mut crates = BTreeMap::new();
         for mut o in root.tables("crate")? {
@@ -215,21 +341,10 @@ impl RegistrySchema for Crates {
                     format!("{name:?} is not a crate name"),
                 );
             }
-            let layer = o.pick(
-                "layer",
-                &[
-                    ("S0", Layer::S0),
-                    ("S1", Layer::S1),
-                    ("K", Layer::K),
-                    ("E", Layer::E),
-                    ("T", Layer::T),
-                    ("U", Layer::U),
-                    ("V", Layer::V),
-                ],
-            )?;
+            let layer = o.pick("layer", &Layer::ALL.map(|l| (l.as_str(), l)))?;
             let codename = o.text("codename")?;
             let first = o.str("first")?;
-            if !phases.contains(first.as_str()) {
+            if place(&first).is_none() {
                 return o.fail(
                     ErrorKind::BadValue,
                     "first",
@@ -248,12 +363,26 @@ impl RegistrySchema for Crates {
                     note: fo.opt_str("note")?,
                     spelling: fo.opt_str("spelling")?,
                 };
-                if !phases.contains(feat.phase.as_str()) {
+                if place(&feat.phase).is_none() {
                     return fo.fail(
                         ErrorKind::BadValue,
                         "phase",
                         format!("{:?} is not a phase", feat.phase),
                     );
+                }
+                if place(&feat.phase) < place(&first) {
+                    return Err(fo.invariant(
+                        "crates/feature-early",
+                        "phase",
+                        format!(
+                            "{} is of {}, but its crate begins at {first}",
+                            feat.name, feat.phase
+                        ),
+                    ));
+                }
+                if features.iter().any(|f: &Feature| f.name == feat.name) {
+                    let why = format!("a second row for {}", feat.name);
+                    return Err(fo.invariant("crates/duplicate-feature", "name", why));
                 }
                 fo.finish()?;
                 features.push(feat);
@@ -265,12 +394,15 @@ impl RegistrySchema for Crates {
                     feature: lo.text("feature")?,
                     phase: lo.str("phase")?,
                 };
-                if !phases.contains(l.phase.as_str()) {
-                    return lo.fail(
-                        ErrorKind::BadValue,
-                        "phase",
-                        format!("{:?} is not a phase", l.phase),
-                    );
+                if !features
+                    .iter()
+                    .any(|f| f.name == l.feature && f.phase == l.phase)
+                {
+                    return Err(lo.invariant(
+                        "crates/late-feature",
+                        "feature",
+                        format!("the row has no feature {} of {}", l.feature, l.phase),
+                    ));
                 }
                 lo.finish()?;
                 late_deps.push(l);
@@ -293,6 +425,13 @@ impl RegistrySchema for Crates {
                     format!("{tr:?} is not in tiers.order"),
                 );
             }
+            if tier.is_some() != (layer == Layer::K) {
+                return Err(o.invariant(
+                    "crates/tier",
+                    "tier",
+                    "a K row has a tier, and no other row has one",
+                ));
+            }
             let row = CrateRow {
                 name: name.clone(),
                 layer,
@@ -312,33 +451,16 @@ impl RegistrySchema for Crates {
                 upstream: o.opt_strs("upstream")?.unwrap_or_default(),
             };
             o.finish()?;
-            if crates.insert(name.clone(), row).is_some() {
-                return Err(invariant(
-                    CRATES,
-                    "crates/duplicate-crate",
-                    &name,
-                    "name",
-                    "a second row for this crate",
-                ));
+            // The same row twice is a slip. Two rows that differ leave open which one holds.
+            if let Some(other) = crates.get(&name) {
+                let (rule, why) = if *other == row {
+                    ("crates/duplicate-crate", "the same row again")
+                } else {
+                    ("crates/ambiguous-crate", "another row for this crate")
+                };
+                return Err(invariant(CRATES, rule, &name, "name", why));
             }
-        }
-        for row in crates.values() {
-            let edges = row
-                .deps
-                .iter()
-                .chain(row.late_deps.iter().map(|l| &l.to))
-                .chain(row.same_layer.iter().map(|s| &s.to));
-            for to in edges {
-                if !crates.contains_key(to) {
-                    return Err(invariant(
-                        CRATES,
-                        "crates/edge-unknown",
-                        &row.name,
-                        "deps",
-                        format!("{to} is not a crate in the table"),
-                    ));
-                }
-            }
+            crates.insert(name, row);
         }
         let mut upstream = BTreeMap::new();
         for mut o in root.tables("upstream")? {
@@ -365,7 +487,7 @@ impl RegistrySchema for Crates {
             }
         }
         root.finish()?;
-        Ok(CratesRows {
+        let rows = CratesRows {
             plan_sections,
             layers,
             phase_order,
@@ -377,7 +499,9 @@ impl RegistrySchema for Crates {
             dev_rules,
             crates,
             upstream,
-        })
+        };
+        check_rows(&rows)?;
+        Ok(rows)
     }
 }
 
@@ -400,8 +524,9 @@ pub struct MilestoneRow {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Coupling {
-    pub when: String,
-    pub requires: Vec<String>,
+    /// The `(crate, feature)` pair that asks for the others.
+    pub when: (String, String),
+    pub requires: Vec<(String, String)>,
     pub source: String,
 }
 
@@ -424,8 +549,11 @@ fn milestone(o: &mut Obj<'_>, k: &str) -> R<Milestone> {
 }
 
 fn crate_feature(o: &Obj<'_>, k: &str, s: &str) -> R<(String, String)> {
+    let stray = |c: char| c == '/' || c.is_whitespace();
     match s.split_once('/') {
-        Some((c, f)) if crate_name(c) && !f.is_empty() => Ok((c.to_string(), f.to_string())),
+        Some((c, f)) if crate_name(c) && !f.is_empty() && !f.contains(stray) => {
+            Ok((c.to_string(), f.to_string()))
+        }
         _ => o.fail(
             ErrorKind::BadValue,
             k,
@@ -477,6 +605,14 @@ impl RegistrySchema for Milestones {
                 .map(|s| crate_feature(&o, "features", s))
                 .collect::<R<Vec<_>>>()?;
             let branch_of = o.opt_str("branch_of")?;
+            let want = matches!(id, Milestone::M2Pilot | Milestone::M2Public).then_some("M2");
+            if branch_of.as_deref() != want {
+                return Err(o.invariant(
+                    "milestones/branch",
+                    "branch_of",
+                    "the two M2 milestones are branches of M2, and no other milestone is a branch",
+                ));
+            }
             o.finish()?;
             if milestones
                 .insert(
@@ -511,15 +647,19 @@ impl RegistrySchema for Milestones {
         }
         let mut couplings = Vec::new();
         for mut o in root.opt_tables("coupling")? {
+            let when = o.text("when")?;
+            let requires = o.strs("requires")?;
+            if requires.is_empty() {
+                return o.fail(ErrorKind::BadValue, "requires", "it asks for nothing");
+            }
             let c = Coupling {
-                when: o.text("when")?,
-                requires: o.strs("requires")?,
+                when: crate_feature(&o, "when", &when)?,
+                requires: requires
+                    .iter()
+                    .map(|s| crate_feature(&o, "requires", s))
+                    .collect::<R<Vec<_>>>()?,
                 source: o.text("source")?,
             };
-            crate_feature(&o, "when", &c.when)?;
-            for r in &c.requires {
-                crate_feature(&o, "requires", r)?;
-            }
             o.finish()?;
             couplings.push(c);
         }
@@ -756,6 +896,14 @@ impl RegistrySchema for ClosePolicy {
             reference_prefixes: r.strs("reference_prefixes")?,
             reference_regex: r.text("reference_regex")?,
         };
+        let derived = format!(r"\b({}):\S+", reason.reference_prefixes.join("|"));
+        if reason.reference_regex != derived {
+            return Err(r.invariant(
+                "close_policy/regex-prefixes",
+                "reference_regex",
+                format!("the prefixes make {derived}"),
+            ));
+        }
         r.finish()?;
         let mut checks = BTreeMap::new();
         for mut o in root.tables("check")? {
@@ -765,7 +913,9 @@ impl RegistrySchema for ClosePolicy {
                 name: name.clone(),
                 labels: o.strs("labels")?,
                 record_check: o.text("record_check")?,
-                route: o.text("route")?,
+                route: o
+                    .pick("route", &["archive", "human", "receipt"].map(|r| (r, r)))?
+                    .to_string(),
             };
             o.finish()?;
             if checks.insert(name.clone(), c).is_some() {
@@ -834,6 +984,9 @@ impl RegistrySchema for ClosePolicy {
                 rows: o.opt_uint("rows")?,
                 volatile: o.opt_strs("volatile")?.unwrap_or_default(),
             };
+            if p.commands.is_empty() {
+                return o.fail(ErrorKind::BadValue, "commands", "the row runs nothing");
+            }
             if p.commands.len() != p.expect_exit.len() {
                 return Err(o.invariant(
                     "close_policy/expect-exit-count",

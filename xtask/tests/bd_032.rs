@@ -910,6 +910,291 @@ fn close_policy_target_overrides_are_typed() {
     assert_eq!(e.row, "BD-040", "{e}");
 }
 
+/// The workspace lints read these three registries through this crate, so a rule that is broken in one of them is refused
+/// here, by name. Each case is one edit of the live file; a file that needed no edit would test nothing.
+#[test]
+fn workspace_registry_rules_are_typed() {
+    let live = |name: &str| {
+        let text = String::from_utf8(read(&format!("registries/{name}.toml"))).expect("utf-8");
+        load(name, Milestone::M3, text.as_bytes()).expect("the live file loads");
+        text
+    };
+    let crates = live("crates");
+    let wire = "[[crate]]\nname = \"forl-wire\"\nlayer = \"S0\"\ncodename = \"Flange\"\nfirst = \"M0\"\nkloc_m6 = \"2-4\"\ndeps = [\"forl-types\"]\n";
+    let twice = format!("{wire}{wire}");
+    let other = format!("{wire}{}", wire.replace("2-4", "3-5"));
+    let edits = [
+        // (registry, the live text, what stands there instead, the lint id, the row)
+        (
+            "crates",
+            "S0 = [\"S0\"]\n",
+            "S0 = []\n",
+            "crates/layers",
+            "S0",
+        ),
+        (
+            "crates",
+            "S0 = [\"S0\"]\n",
+            "S0 = [\"S0\", \"S9\"]\n",
+            "crates/layers",
+            "S9",
+        ),
+        (
+            "crates",
+            "branches = { ",
+            "branches = { M7 = \"M9\", ",
+            "crates/branch-unknown",
+            "M7",
+        ),
+        (
+            "crates",
+            "{ name = \"data-fitness\", phase = \"M2\" }",
+            "{ name = \"data-fitness\", phase = \"WK0\" }",
+            "crates/feature-early",
+            "forl-claim",
+        ),
+        (
+            "crates",
+            "late_deps = [{ to = \"forl-calib\", feature = \"assurance\", phase = \"M2\" }]",
+            "late_deps = [{ to = \"forl-calib\", feature = \"assurance\", phase = \"M3\" }]",
+            "crates/late-feature",
+            "",
+        ),
+        (
+            "crates",
+            "layer = \"K\"\ntier = \"K0\"\n",
+            "layer = \"K\"\n",
+            "crates/tier",
+            "",
+        ),
+        (
+            "crates",
+            "same_layer = [{ to = \"forl-opt\", declared = \"E->E\" }]\n",
+            "",
+            "crates/same-layer",
+            "",
+        ),
+        (
+            "crates",
+            "same_layer = [{ to = \"forl-opt\", declared = \"E->E\" }]\n",
+            "same_layer = [{ to = \"forl-opt\", declared = \"E->K\" }]\n",
+            "crates/same-layer",
+            "",
+        ),
+        (
+            "crates",
+            wire,
+            twice.as_str(),
+            "crates/duplicate-crate",
+            "forl-wire",
+        ),
+        (
+            "crates",
+            wire,
+            other.as_str(),
+            "crates/ambiguous-crate",
+            "forl-wire",
+        ),
+        (
+            "crates",
+            "upstream = [\"fs-blake3\"]\n",
+            "upstream = [\"fs-blake4\"]\n",
+            "crates/upstream-unknown",
+            "forl-types",
+        ),
+        (
+            "crates",
+            "sole_importer = \"forl-qty\"\n",
+            "sole_importer = \"forl-nowhere\"\n",
+            "crates/importer-unknown",
+            "fs-qty",
+        ),
+        (
+            "crates",
+            "planner_root = \"forl-plannermodel\"\n",
+            "planner_root = \"forl-nowhere\"\n",
+            "crates/rule-unknown",
+            "-",
+        ),
+        (
+            "crates",
+            "forbidden_from = \"planner_side\"\n",
+            "forbidden_from = \"truth_side\"\n",
+            "registry/bad-value",
+            "",
+        ),
+        (
+            "milestones",
+            "branch_of = \"M2\"\n",
+            "",
+            "milestones/branch",
+            "M2-PILOT",
+        ),
+        (
+            "milestones",
+            "\"forl-vv/vv-m0\"",
+            "\"forl-vv/vv-m0/again\"",
+            "registry/bad-value",
+            "M0",
+        ),
+        (
+            "milestones",
+            "\"forl-vv/vv-m0\"",
+            "\"forl-vv/vv-m0 \"",
+            "registry/bad-value",
+            "M0",
+        ),
+        (
+            "crates",
+            "order = [\"K0\", \"K1\", \"K2\", \"K3\", \"K4\"]\n",
+            "order = []\n",
+            "registry/bad-value",
+            "-",
+        ),
+        (
+            "milestones",
+            "requires = [\"forl-market/regional-market\"]\n",
+            "requires = []\n",
+            "registry/bad-value",
+            "",
+        ),
+        (
+            "close_policy",
+            "reference_prefixes = [\"test\", ",
+            "reference_prefixes = [",
+            "close_policy/regex-prefixes",
+            "-",
+        ),
+        (
+            "close_policy",
+            "route = \"receipt\"\n",
+            "route = \"hearsay\"\n",
+            "registry/bad-value",
+            "",
+        ),
+        (
+            "crates",
+            "S0 = [\"S0\"]\n",
+            "S0 = [\"S0\"]\nS9 = [\"S0\"]\n",
+            "crates/layers",
+            "S9",
+        ),
+        (
+            "crates",
+            "layer = \"K\"\ntier = \"K0\"\n",
+            "layer = \"K\"\ntier = \"K9\"\n",
+            "registry/bad-value",
+            "",
+        ),
+        (
+            "crates",
+            "layer = \"S0\"\n",
+            "layer = \"S0\"\ntier = \"K0\"\n",
+            "crates/tier",
+            "",
+        ),
+        (
+            "crates",
+            "{ name = \"data-fitness\", phase = \"M2\" }",
+            "{ name = \"data-fitness\", phase = \"M9\" }",
+            "registry/bad-value",
+            "",
+        ),
+        (
+            "crates",
+            "{ name = \"data-fitness\", phase = \"M2\" }",
+            "{ name = \"data-fitness\", phase = \"M2\" }, { name = \"data-fitness\", phase = \"M3\" }",
+            "crates/duplicate-feature",
+            "",
+        ),
+        (
+            "crates",
+            "deps = [\"forl-types\"]\n",
+            "deps = [\"forl-nowhere\"]\n",
+            "crates/edge-unknown",
+            "",
+        ),
+        (
+            "crates",
+            "name = \"fsqlite\"\ncrates",
+            "name = \"asupersync\"\ncrates",
+            "crates/duplicate-upstream",
+            "asupersync",
+        ),
+        (
+            "crates",
+            "crates = [\"fsqlite\"]\n",
+            "crates = [\"fsqlite\", \"asupersync\"]\n",
+            "crates/package-twice",
+            "fsqlite",
+        ),
+        (
+            "milestones",
+            "id = \"M0\"\nordinal = 1\n",
+            "id = \"WK0\"\nordinal = 0\n",
+            "milestones/duplicate",
+            "WK0",
+        ),
+        (
+            "close_policy",
+            "name = \"mirror-eligibility\"\n",
+            "name = \"archive-manifest\"\n",
+            "close_policy/duplicate-check",
+            "archive-manifest",
+        ),
+        (
+            "close_policy",
+            "expect_exit = [",
+            "expect_exit = [7, ",
+            "close_policy/expect-exit-count",
+            "",
+        ),
+        (
+            "close_policy",
+            "lint_epoch_utc = \"2026-11-30T18:15:00Z\"",
+            "lint_epoch_utc = \"2026-11-30 18:15:00Z\"",
+            "registry/bad-value",
+            "-",
+        ),
+        (
+            "close_policy",
+            "lint_epoch_utc = \"2026-11-30T18:15:00Z\"",
+            "lint_epoch_utc = \"2026-11-3é18:15:00Z\"",
+            "registry/bad-value",
+            "-",
+        ),
+    ];
+    for (name, old, new, lint, row) in edits {
+        let text = live(name);
+        let planted = text.replacen(old, new, 1);
+        assert_ne!(planted, text, "{lint}: the live file has no {old:?}");
+        let e = err_of(name, planted.as_bytes());
+        assert_eq!(e.lint_id(), lint, "{new:?}: {e}");
+        assert!(row.is_empty() || e.row == row, "{new:?}: {e}");
+    }
+    // Every milestone has its row.
+    let text = live("milestones");
+    let last = text.find("[[milestone]]\nid = \"M6\"").expect("M6's row");
+    let after = text[last + 2..].find("[[").expect("the couplings");
+    let planted = format!("{}{}", &text[..last], &text[last + 2 + after..]);
+    let e = err_of("milestones", planted.as_bytes());
+    assert_eq!((e.lint_id(), e.row.as_str()), ("milestones/missing", "M6"));
+    // A dev rule names crates of the table, too.
+    let at = crates.find("[[dev_rules.rule]]").expect("a dev rule");
+    let (head, rules) = crates.split_at(at);
+    let planted = format!(
+        "{head}{}",
+        rules.replacen("\"forl-truth\"", "\"forl-nowhere\"", 1)
+    );
+    assert_ne!(planted, crates);
+    let e = err_of("crates", planted.as_bytes());
+    assert_eq!(
+        (e.lint_id(), e.row.as_str()),
+        ("crates/rule-unknown", "INV-OWN-03"),
+        "{e}"
+    );
+}
+
 #[test]
 fn fix_arguments_follow_their_kind() {
     // The pairs forl-types' generator reads: SupplyInput `field`, HumanAct `act`, NarrowClaim `class`, None `why`, and

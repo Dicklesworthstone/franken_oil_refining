@@ -60,7 +60,8 @@ fn rust_lines(n: usize) -> String {
     s
 }
 
-/// Write a minimal synthetic crates.toml covering the supplied `(name, layer, first, kloc_m6)` rows.
+/// Write a minimal synthetic crates.toml covering the supplied `(name, layer, first, kloc_m6)` rows. The first of them
+/// stands in for the planner's root.
 fn write_min_crates_toml(path: &Path, rows: &[(&str, &str, &str, &str)]) {
     let mut s = String::from(
         r#"schema = "forl.crates.v1"
@@ -87,13 +88,14 @@ codec_home = "forl-types"
 codec_trait_patterns = ["Canonical*"]
 receipt_schema_home = "forl-wire"
 [dev_rules]
-planner_root = "forl-plannermodel"
 rule = []
 "#,
     );
+    s.push_str(&format!("planner_root = \"{}\"\n", rows[0].0));
     for (name, layer, first, kloc) in rows {
+        let tier = if *layer == "K" { "tier = \"K0\"\n" } else { "" };
         s.push_str(&format!(
-            "\n[[crate]]\nname = \"{name}\"\nlayer = \"{layer}\"\ncodename = \"Test\"\nfirst = \"{first}\"\nkloc_m6 = \"{kloc}\"\ndeps = []\n"
+            "\n[[crate]]\nname = \"{name}\"\nlayer = \"{layer}\"\n{tier}codename = \"Test\"\nfirst = \"{first}\"\nkloc_m6 = \"{kloc}\"\ndeps = []\n"
         ));
     }
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();

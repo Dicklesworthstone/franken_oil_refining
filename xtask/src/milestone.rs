@@ -25,25 +25,12 @@
 
 use crate::deps_lint::Registry;
 use crate::receipt::blake3_hex;
+use forl_registry::RegistrySchema;
+pub use forl_registry::schemas::Coupling;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 use std::process::Command;
-
-pub const SCHEMA: &str = "forl.milestones.v1";
-
-/// §70.2 rule 1: the milestones and their ordinals. The file must list exactly these.
-pub const ORDINALS: [(&str, u32); 9] = [
-    ("WK0", 0),
-    ("M0", 1),
-    ("M1", 2),
-    ("M2-PILOT", 3),
-    ("M2-PUBLIC", 3),
-    ("M3", 4),
-    ("M4", 5),
-    ("M5", 6),
-    ("M6", 7),
-];
 
 /// A `crate/feature` pair.
 pub type Feat = (String, String);
@@ -65,186 +52,31 @@ impl Milestone {
 }
 
 #[derive(Debug, Clone)]
-pub struct Coupling {
-    pub when: Feat,
-    pub requires: Vec<Feat>,
-    pub source: String,
-}
-
-#[derive(Debug, Clone)]
 pub struct Milestones {
     pub current: String,
     pub milestones: Vec<Milestone>,
     pub couplings: Vec<Coupling>,
 }
 
-fn feat_of(s: &str, ctx: &str) -> Result<Feat, String> {
-    match s.split_once('/') {
-        Some((c, f)) if !c.is_empty() && !f.is_empty() && !f.contains('/') => {
-            Ok((c.to_string(), f.to_string()))
-        }
-        _ => Err(format!("{ctx}: `{s}` is not a `crate/feature` pair")),
-    }
-}
-
-fn strs(t: &toml::Value, k: &str, ctx: &str) -> Result<Vec<String>, String> {
-    t.get(k)
-        .and_then(|v| v.as_array())
-        .ok_or_else(|| format!("{ctx}: `{k}` must be a list of strings"))?
-        .iter()
-        .map(|x| {
-            x.as_str()
-                .filter(|s| !s.trim().is_empty())
-                .map(|s| s.trim().to_string())
-                .ok_or_else(|| format!("{ctx}: `{k}` must hold non-empty strings"))
-        })
-        .collect()
-}
-
-fn keys_in(t: &toml::Value, allowed: &[&str], ctx: &str) -> Result<(), String> {
-    let tb = t.as_table().ok_or(format!("{ctx} must be a table"))?;
-    for k in tb.keys() {
-        if !allowed.contains(&k.as_str()) {
-            return Err(format!("{ctx}: unknown key `{k}`"));
-        }
-    }
-    Ok(())
-}
-
-/// Parse `registries/milestones.toml`. Every error is malformed input (exit 2).
+/// Parse `registries/milestones.toml`. `forl-registry` reads and checks it; every error is malformed input (exit 2).
+/// The rows come in §70.2's order, with M2-PILOT before M2-PUBLIC.
 pub fn parse(text: &str) -> Result<Milestones, String> {
-    let doc: toml::Value =
-        toml::from_str(text).map_err(|e| format!("milestones.toml does not parse: {e}"))?;
-    keys_in(
-        &doc,
-        &[
-            "schema",
-            "plan_sections",
-            "current",
-            "milestone",
-            "coupling",
-        ],
-        "milestones.toml",
-    )?;
-    if doc.get("schema").and_then(|v| v.as_str()) != Some(SCHEMA) {
-        return Err(format!("milestones.toml: `schema` must be \"{SCHEMA}\""));
-    }
-    let current = doc
-        .get("current")
-        .and_then(|v| v.as_str())
-        .ok_or("milestones.toml: `current` must be a milestone id")?
-        .to_string();
-    let rows = doc
-        .get("milestone")
-        .and_then(|v| v.as_array())
-        .ok_or("milestones.toml: `[[milestone]]` rows are missing")?;
-    let mut milestones = Vec::new();
-    for (i, r) in rows.iter().enumerate() {
-        let ctx = format!("milestones.toml [[milestone]] #{}", i + 1);
-        keys_in(
-            r,
-            &["id", "ordinal", "branch_of", "creates", "features"],
-            &ctx,
-        )?;
-        let id = r
-            .get("id")
-            .and_then(|v| v.as_str())
-            .ok_or(format!("{ctx}: `id` must be a string"))?
-            .to_string();
-        let ordinal = r
-            .get("ordinal")
-            .and_then(|v| v.as_integer())
-            .and_then(|n| u32::try_from(n).ok())
-            .ok_or(format!("{ctx}: `ordinal` must be a non-negative integer"))?;
-        let branch_of = match r.get("branch_of") {
-            None => None,
-            Some(v) => Some(
-                v.as_str()
-                    .filter(|s| !s.is_empty())
-                    .ok_or(format!("{ctx}: `branch_of` must be a string"))?
-                    .to_string(),
-            ),
-        };
-        let features = strs(r, "features", &ctx)?
-            .iter()
-            .map(|s| feat_of(s, &ctx))
-            .collect::<Result<Vec<_>, _>>()?;
-        milestones.push(Milestone {
-            id,
-            ordinal,
-            branch_of,
-            creates: strs(r, "creates", &ctx)?,
-            features,
-        });
-    }
-    // §70.2 rule 1: exactly the nine milestones, each at its ordinal.
-    let got: BTreeMap<&str, u32> = milestones
-        .iter()
-        .map(|m| (m.id.as_str(), m.ordinal))
-        .collect();
-    if got.len() != milestones.len() {
-        return Err("milestones.toml: a milestone id is listed twice".into());
-    }
-    let want: BTreeMap<&str, u32> = ORDINALS.iter().copied().collect();
-    if got != want {
-        return Err(format!(
-            "milestones.toml: the milestones and ordinals must be exactly §70.2 rule 1's {want:?}, not {got:?}"
-        ));
-    }
-    for m in &milestones {
-        let branch = m.id.starts_with("M2-");
-        if branch != (m.branch_of.as_deref() == Some("M2")) {
-            return Err(format!(
-                "milestones.toml: `{}` must {}carry `branch_of = \"M2\"`",
-                m.id,
-                if branch { "" } else { "not " }
-            ));
-        }
-    }
-    if !got.contains_key(current.as_str()) {
-        return Err(format!(
-            "milestones.toml: `current = \"{current}\"` is not a milestone"
-        ));
-    }
-    let mut couplings = Vec::new();
-    if let Some(cs) = doc.get("coupling") {
-        let cs = cs
-            .as_array()
-            .ok_or("milestones.toml: `coupling` must be an array of tables")?;
-        for (i, c) in cs.iter().enumerate() {
-            let ctx = format!("milestones.toml [[coupling]] #{}", i + 1);
-            keys_in(c, &["when", "requires", "source"], &ctx)?;
-            let when = feat_of(
-                c.get("when")
-                    .and_then(|v| v.as_str())
-                    .ok_or(format!("{ctx}: `when` must be a string"))?,
-                &ctx,
-            )?;
-            let requires = strs(c, "requires", &ctx)?
-                .iter()
-                .map(|s| feat_of(s, &ctx))
-                .collect::<Result<Vec<_>, _>>()?;
-            if requires.is_empty() {
-                return Err(format!("{ctx}: `requires` is empty"));
-            }
-            let source = c
-                .get("source")
-                .and_then(|v| v.as_str())
-                .filter(|s| !s.trim().is_empty())
-                .ok_or(format!("{ctx}: `source` must be a non-empty string"))?
-                .to_string();
-            couplings.push(Coupling {
-                when,
-                requires,
-                source,
-            });
-        }
-    }
-    milestones.sort_by(|a, b| a.ordinal.cmp(&b.ordinal).then(a.id.cmp(&b.id)));
+    let rows =
+        forl_registry::schemas::Milestones::parse(text.as_bytes()).map_err(|e| e.to_string())?;
     Ok(Milestones {
-        current,
-        milestones,
-        couplings,
+        current: rows.current.as_str().into(),
+        milestones: rows
+            .milestones
+            .into_values()
+            .map(|m| Milestone {
+                id: m.id.as_str().into(),
+                ordinal: m.ordinal.into(),
+                branch_of: m.branch_of,
+                creates: m.creates,
+                features: m.features,
+            })
+            .collect(),
+        couplings: rows.couplings,
     })
 }
 

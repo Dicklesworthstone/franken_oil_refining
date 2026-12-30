@@ -533,6 +533,7 @@ pub(crate) fn is_iso_date(s: &str) -> bool {
 pub(crate) fn is_utc_instant(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 20
+        && s.is_ascii()
         && is_iso_date(&s[..10])
         && b[10] == b'T'
         && b[13] == b':'

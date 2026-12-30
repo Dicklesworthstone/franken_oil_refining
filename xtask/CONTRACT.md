@@ -35,7 +35,7 @@ The `xtask` library (`cli`, `roster`, `unsafe_lint`, `deps_lint`, `deps_source`,
 
 - `#![forbid(unsafe_code)]` at library and binary roots (L-11).
 - No network access; filesystem writes limited to explicit output paths (`--out`, `--output`, `--ref-out`, `--append-to`). `prepush` is the exception: it checks commits out in the clone that `--root` names, plants faults there and takes them back, and writes git notes.
-- `xtask` LOC is subject to `KILL-VV-CEREMONY` (15% cap of workspace Rust source LOC); avoid duplicating registry parsers already owned by `forl-registry` and `forl-store`.
+- `xtask` LOC is subject to `KILL-VV-CEREMONY` (15% cap of workspace Rust source LOC); registries are read through the parsers of `forl-registry` and `forl-store`. `deps_allowlist.toml` is the exception: a row without a reason is a finding (FE-17), so the lint has to read what the typed schema refuses.
 
 ## Budget
 

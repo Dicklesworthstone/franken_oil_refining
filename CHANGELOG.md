@@ -3701,6 +3701,18 @@ The refinery's month does not read these registries yet. The bead stays open: it
 The feature brings 49 crates into `Cargo.lock`, all in the versions that FrankenSQLite's own lock names. The bead stays open: it waits for
 BD-034.1 and for evidence from both build hosts.
 
+## 101) Each workspace registry has one parser (BD-032)
+
+- **`xtask lint deps`, `lint milestone` and `lint close-reasons` read their registries through `forl-registry`.** Each had a TOML
+  reader of its own for `crates.toml`, `milestones.toml` or `close_policy.toml`, beside the typed one, and each side made checks that the other
+  did not. The lints now take the typed rows, and `xtask` is 581 lines shorter.
+- **The checks that only `xtask` made are rules of the registry now**, each with a name: a feature that is older than its crate, a late edge without
+  its feature, a K crate without a tier, a same-layer edge that nobody declared, a name without a row. Every loader applies them, so a file with
+  one of these faults no longer loads anywhere.
+- **Three gaps are closed.** A package that two upstream rows name is refused, because whose it is decides who may import it. So is a second row
+  for one feature of a crate. A date with a letter outside ASCII in the wrong place made the registry parser panic, and is refused now.
+- Two rows for one crate are told apart as before. The same row twice is malformed, and two rows that differ are ambiguous.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

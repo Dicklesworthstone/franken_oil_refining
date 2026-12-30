@@ -23,6 +23,8 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   `registry/bad-value`, `registry/bad-id`, `registry/schema-version`, or a registry's own invariant such as
   `archive/part-unlisted` or `owner_rulings/<rule>`) and `refusal()`: 902 `input_schema_unsupported`, subcase `registry_load_rejected`, exit 5,
   raised by forl-registry, its text naming the file, row and lint id. `NotInstalled` is not a 902.
+- `crates`, `milestones` and `close_policy` are parsed here and nowhere else: `xtask lint deps`, `lint milestone` and
+  `lint close-reasons` take these rows. A cycle in the declared same-layer graph loads, because it is a lint's finding.
 - `schemas::load_authority(classes, acts)` (BD-079; §44.5–§44.8, FE-14) parses `decision_classes.toml` and
   `human_acts.toml`, runs the rules that need both (`human_acts/unknown-class`, `decision_classes/unknown-act`,
   `decision_classes/act-outside-jurisdiction`) and returns `Authority { classes, acts, classes_epoch, acts_epoch }`.

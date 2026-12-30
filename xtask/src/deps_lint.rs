@@ -16,34 +16,20 @@
 //! - 6: a crate name that matches two registry rows, or a name that resolves to two workspace packages.
 
 use crate::deps_source;
+use forl_registry::RegistrySchema;
+use forl_registry::schemas::Crates;
+pub use forl_registry::schemas::{Feature, Formats, LateDep};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The seven layers of §60.2, in order.
-pub const LAYERS: &[&str] = &["S0", "S1", "K", "E", "V", "U", "T"];
-/// The registry schema this lint reads.
-pub const SCHEMA: &str = "forl.crates.v1";
 /// The lint ids this module owns (BD-024 enters them in the workspace-lint roster).
 pub const LINT_IDS: &[&str] = &["L-1", "L-2", "L-4"];
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Registry
 // ---------------------------------------------------------------------------------------------------------------------
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LateDep {
-    pub to: String,
-    pub feature: String,
-    pub phase: String,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Feature {
-    pub name: String,
-    pub phase: String,
-}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CrateRow {
@@ -82,15 +68,6 @@ pub struct DevRule {
 }
 
 #[derive(Debug, Clone, Default)]
-pub struct Formats {
-    pub digest_type: String,
-    pub digest_home: String,
-    pub codec_home: String,
-    pub codec_trait_patterns: Vec<String>,
-    pub receipt_schema_home: String,
-}
-
-#[derive(Debug, Clone, Default)]
 pub struct Registry {
     pub phases: Vec<String>,
     pub branches: BTreeMap<String, String>,
@@ -122,50 +99,6 @@ impl RegistryError {
         match self {
             RegistryError::Malformed(m) | RegistryError::Ambiguous(m) => m,
         }
-    }
-}
-
-fn bad(msg: impl Into<String>) -> RegistryError {
-    RegistryError::Malformed(msg.into())
-}
-
-fn s_list(v: Option<&toml::Value>, at: &str) -> Result<Vec<String>, RegistryError> {
-    match v {
-        None => Ok(Vec::new()),
-        Some(toml::Value::Array(a)) => a
-            .iter()
-            .map(|x| {
-                x.as_str()
-                    .map(str::to_string)
-                    .ok_or_else(|| bad(format!("{at}: expected a list of strings")))
-            })
-            .collect(),
-        Some(_) => Err(bad(format!("{at}: expected a list of strings"))),
-    }
-}
-
-fn s_req(t: &toml::Table, key: &str, at: &str) -> Result<String, RegistryError> {
-    t.get(key)
-        .and_then(toml::Value::as_str)
-        .map(str::to_string)
-        .ok_or_else(|| bad(format!("{at}: missing string `{key}`")))
-}
-
-fn s_opt(t: &toml::Table, key: &str) -> Option<String> {
-    t.get(key).and_then(toml::Value::as_str).map(str::to_string)
-}
-
-fn tables<'a>(v: Option<&'a toml::Value>, at: &str) -> Result<Vec<&'a toml::Table>, RegistryError> {
-    match v {
-        None => Ok(Vec::new()),
-        Some(toml::Value::Array(a)) => a
-            .iter()
-            .map(|x| {
-                x.as_table()
-                    .ok_or_else(|| bad(format!("{at}: expected tables")))
-            })
-            .collect(),
-        Some(_) => Err(bad(format!("{at}: expected an array of tables"))),
     }
 }
 
@@ -216,335 +149,83 @@ impl Registry {
     }
 }
 
-/// Parse and validate `registries/crates.toml`.
+/// Parse `registries/crates.toml`. `forl-registry` reads and checks it; this is the lint's view of its rows. A cycle in
+/// the declared same-layer graph is a finding (exit 8, `check_graph`), not a malformed registry.
 pub fn parse_registry(text: &str) -> Result<Registry, RegistryError> {
-    let doc: toml::Table = text
-        .parse()
-        .map_err(|e: toml::de::Error| bad(format!("not TOML: {}", e.message())))?;
-    let schema = s_req(&doc, "schema", "registry")?;
-    if schema != SCHEMA {
-        return Err(bad(format!("schema `{schema}`, expected `{SCHEMA}`")));
-    }
-    let mut reg = Registry::default();
-
-    let phases = doc
-        .get("phases")
-        .and_then(toml::Value::as_table)
-        .ok_or_else(|| bad("missing [phases]"))?;
-    reg.phases = s_list(phases.get("order"), "phases.order")?;
-    if reg.phases.is_empty() {
-        return Err(bad("phases.order is empty"));
-    }
-    if let Some(b) = phases.get("branches").and_then(toml::Value::as_table) {
-        for (k, v) in b {
-            let base = v
-                .as_str()
-                .ok_or_else(|| bad("phases.branches: expected strings"))?;
-            if !reg.phases.iter().any(|p| p == base) {
-                return Err(bad(format!(
-                    "phases.branches: `{k}` names unknown phase `{base}`"
-                )));
-            }
-            reg.branches.insert(k.clone(), base.to_string());
+    let rows = Crates::parse(text.as_bytes()).map_err(|e| match e.lint_id() {
+        "crates/ambiguous-crate" | "crates/duplicate-upstream" => {
+            RegistryError::Ambiguous(e.to_string())
         }
-    }
-
-    let layers = doc
-        .get("layers")
-        .and_then(toml::Value::as_table)
-        .ok_or_else(|| bad("missing [layers]"))?;
-    for l in LAYERS {
-        let may = s_list(layers.get(*l), &format!("layers.{l}"))?;
-        if may.is_empty() {
-            return Err(bad(format!("layers.{l}: missing or empty")));
-        }
-        for m in &may {
-            if !LAYERS.contains(&m.as_str()) {
-                return Err(bad(format!("layers.{l}: unknown layer `{m}`")));
-            }
-        }
-        reg.layers.insert((*l).to_string(), may);
-    }
-    for k in layers.keys() {
-        if !LAYERS.contains(&k.as_str()) {
-            return Err(bad(format!("[layers]: unknown layer `{k}`")));
-        }
-    }
-    reg.tiers = s_list(
-        doc.get("tiers")
-            .and_then(toml::Value::as_table)
-            .and_then(|t| t.get("order")),
-        "tiers.order",
-    )?;
-    if reg.tiers.is_empty() {
-        return Err(bad("tiers.order is empty"));
-    }
-
-    if let Some(p) = doc
-        .get("policy")
-        .and_then(toml::Value::as_table)
-        .and_then(|t| t.get("open_own_09"))
-        .and_then(toml::Value::as_table)
-    {
-        reg.open_own_09 = s_list(p.get("crates"), "policy.open_own_09.crates")?;
-    }
-
-    let f = doc
-        .get("formats")
-        .and_then(toml::Value::as_table)
-        .ok_or_else(|| bad("missing [formats]"))?;
-    reg.formats = Formats {
-        digest_type: s_req(f, "digest_type", "formats")?,
-        digest_home: s_req(f, "digest_home", "formats")?,
-        codec_home: s_req(f, "codec_home", "formats")?,
-        codec_trait_patterns: s_list(
-            f.get("codec_trait_patterns"),
-            "formats.codec_trait_patterns",
-        )?,
-        receipt_schema_home: s_req(f, "receipt_schema_home", "formats")?,
+        _ => RegistryError::Malformed(e.to_string()),
+    })?;
+    let known = |island: &str| {
+        let mut parents = crate::unsafe_lint::ISLAND_PARENTS.iter();
+        crate::unsafe_lint::ISLANDS.contains(&island)
+            || parents.any(|p| island.starts_with(&format!("{p}/")))
     };
-
-    for (i, u) in tables(doc.get("upstream"), "upstream")?
-        .into_iter()
-        .enumerate()
-    {
-        let at = format!("upstream[{i}]");
-        let name = s_req(u, "name", &at)?;
-        if reg.upstreams.iter().any(|x| x.name == name) {
-            return Err(RegistryError::Ambiguous(format!(
-                "upstream `{name}` has two rows"
-            )));
+    let mut crates = BTreeMap::new();
+    for (name, c) in rows.crates {
+        if let Some(island) = c.island.as_deref().filter(|i| !known(i)) {
+            let why = format!("crate `{name}`: unknown island `{island}`");
+            return Err(RegistryError::Malformed(why));
         }
-        reg.upstreams.push(Upstream {
-            crates: s_list(u.get("crates"), &format!("{at}.crates"))?,
-            io: u
-                .get("io")
-                .and_then(toml::Value::as_bool)
-                .ok_or_else(|| bad(format!("{at}: missing bool `io`")))?,
-            link: u.get("link").and_then(toml::Value::as_bool).unwrap_or(true),
-            sole_importer: s_opt(u, "sole_importer"),
-            confinement: s_opt(u, "confinement"),
-            name,
-        });
+        let row = CrateRow {
+            layer: c.layer.as_str().into(),
+            tier: c.tier,
+            first: c.first,
+            deps: c.deps,
+            late_deps: c.late_deps,
+            same_layer: c
+                .same_layer
+                .into_iter()
+                .map(|s| (s.to, s.declared))
+                .collect(),
+            features: c.features,
+            upstream: c.upstream,
+            island: c.island,
+            any_deps: c.any_deps,
+            name: c.name,
+        };
+        crates.insert(name, row);
     }
-
-    let mut seen_rows: BTreeMap<String, String> = BTreeMap::new();
-    for (i, c) in tables(doc.get("crate"), "crate")?.into_iter().enumerate() {
-        let at = format!("crate[{i}]");
-        let name = s_req(c, "name", &at)?;
-        let at = format!("crate `{name}`");
-        let canon = toml::to_string(c).unwrap_or_default();
-        if let Some(prev) = seen_rows.get(&name) {
-            return Err(if *prev == canon {
-                bad(format!("duplicate row for `{name}`"))
-            } else {
-                RegistryError::Ambiguous(format!("crate name `{name}` matches two rows"))
-            });
-        }
-        seen_rows.insert(name.clone(), canon);
-        let layer = s_req(c, "layer", &at)?;
-        if !LAYERS.contains(&layer.as_str()) {
-            return Err(bad(format!("{at}: unknown layer `{layer}`")));
-        }
-        let tier = s_opt(c, "tier");
-        match (&tier, layer.as_str()) {
-            (None, "K") => return Err(bad(format!("{at}: a K row needs a tier"))),
-            (Some(t), "K") if reg.tier_rank(t).is_none() => {
-                return Err(bad(format!("{at}: unknown tier `{t}`")));
-            }
-            (Some(t), l) if l != "K" => return Err(bad(format!("{at}: tier `{t}` on a {l} row"))),
-            _ => {}
-        }
-        let first = s_req(c, "first", &at)?;
-        let first_rank = reg
-            .rank(&first)
-            .ok_or_else(|| bad(format!("{at}: unknown phase `{first}`")))?;
-        let mut features = Vec::new();
-        for (j, ft) in tables(c.get("features"), &format!("{at}.features"))?
-            .into_iter()
-            .enumerate()
-        {
-            let fat = format!("{at}.features[{j}]");
-            let fname = s_req(ft, "name", &fat)?;
-            let phase = s_req(ft, "phase", &fat)?;
-            let r = reg
-                .rank(&phase)
-                .ok_or_else(|| bad(format!("{fat}: unknown phase `{phase}`")))?;
-            if r < first_rank {
-                return Err(bad(format!(
-                    "{at}: first phase {first} is later than feature `{fname}`'s phase {phase}"
-                )));
-            }
-            features.push(Feature { name: fname, phase });
-        }
-        let mut late_deps = Vec::new();
-        for (j, ld) in tables(c.get("late_deps"), &format!("{at}.late_deps"))?
-            .into_iter()
-            .enumerate()
-        {
-            let lat = format!("{at}.late_deps[{j}]");
-            let to = s_req(ld, "to", &lat)?;
-            let feature = s_req(ld, "feature", &lat)?;
-            let phase = s_req(ld, "phase", &lat)?;
-            match features.iter().find(|f| f.name == feature) {
-                None => {
-                    return Err(bad(format!(
-                        "{lat}: feature `{feature}` is not in the row's features"
-                    )));
-                }
-                Some(f) if f.phase != phase => {
-                    return Err(bad(format!(
-                        "{lat}: phase {phase} differs from feature `{feature}`'s {}",
-                        f.phase
-                    )));
-                }
-                _ => {}
-            }
-            late_deps.push(LateDep { to, feature, phase });
-        }
-        let mut same_layer = Vec::new();
-        for (j, sl) in tables(c.get("same_layer"), &format!("{at}.same_layer"))?
-            .into_iter()
-            .enumerate()
-        {
-            let sat = format!("{at}.same_layer[{j}]");
-            same_layer.push((s_req(sl, "to", &sat)?, s_req(sl, "declared", &sat)?));
-        }
-        let island = s_opt(c, "island");
-        if let Some(isl) = &island
-            && !crate::unsafe_lint::ISLANDS.contains(&isl.as_str())
-            && !crate::unsafe_lint::ISLAND_PARENTS
-                .iter()
-                .any(|p| isl.starts_with(&format!("{p}/")))
-        {
-            return Err(bad(format!("{at}: unknown island `{isl}`")));
-        }
-        reg.crates.insert(
-            name.clone(),
-            CrateRow {
-                deps: s_list(c.get("deps"), &format!("{at}.deps"))?,
-                upstream: s_list(c.get("upstream"), &format!("{at}.upstream"))?,
-                any_deps: c
-                    .get("any_deps")
-                    .and_then(toml::Value::as_bool)
-                    .unwrap_or(false),
-                name,
-                layer,
-                tier,
-                first,
-                late_deps,
-                same_layer,
-                features,
-                island,
-            },
-        );
-    }
-    if reg.crates.is_empty() {
-        return Err(bad("no [[crate]] rows"));
-    }
-
-    // Cross-row checks: every name resolves; same-layer declarations match the deps exactly.
-    for row in reg.crates.values() {
-        let at = format!("crate `{}`", row.name);
-        let mut all: Vec<&str> = row.deps.iter().map(String::as_str).collect();
-        all.extend(row.late_deps.iter().map(|l| l.to.as_str()));
-        for d in &all {
-            if !reg.crates.contains_key(*d) {
-                return Err(bad(format!("{at}: dependency `{d}` has no row")));
-            }
-        }
-        for u in &row.upstream {
-            if !reg.upstreams.iter().any(|x| &x.name == u) {
-                return Err(bad(format!("{at}: upstream `{u}` has no [[upstream]] row")));
-            }
-        }
-        let same: BTreeSet<&str> = all
-            .iter()
-            .copied()
-            .filter(|d| {
-                (row.layer == "K" || row.layer == "E")
-                    && reg.crates.get(*d).is_some_and(|r| r.layer == row.layer)
+    Ok(Registry {
+        phases: rows.phase_order,
+        branches: rows.phase_branches,
+        layers: rows.layers,
+        tiers: rows.tier_order,
+        crates,
+        upstreams: rows
+            .upstream
+            .into_values()
+            .map(|u| Upstream {
+                name: u.name,
+                crates: u.crates,
+                io: u.io,
+                link: u.link.unwrap_or(true),
+                sole_importer: u.sole_importer,
+                confinement: u.confinement,
             })
-            .collect();
-        let declared: BTreeSet<&str> = row.same_layer.iter().map(|(t, _)| t.as_str()).collect();
-        if same != declared {
-            return Err(bad(format!(
-                "{at}: same_layer {declared:?} differs from its same-layer deps {same:?} (§60.2: every K and E \
-                 same-layer edge is declared)"
-            )));
-        }
-        for (to, label) in &row.same_layer {
-            let want = if row.layer == "K" {
-                format!(
-                    "{}->{}",
-                    row.tier.as_deref().unwrap_or("?"),
-                    reg.crates[to].tier.as_deref().unwrap_or("?")
-                )
-            } else {
-                format!("{0}->{0}", row.layer)
-            };
-            if *label != want {
-                return Err(bad(format!(
-                    "{at}: same_layer `{to}` declared `{label}`, the rows say `{want}`"
-                )));
-            }
-        }
-    }
-    for u in &reg.upstreams {
-        if let Some(s) = &u.sole_importer
-            && !reg.crates.contains_key(s)
-        {
-            return Err(bad(format!(
-                "upstream `{}`: sole_importer `{s}` has no row",
-                u.name
-            )));
-        }
-    }
-
-    if let Some(d) = doc.get("dev_rules").and_then(toml::Value::as_table) {
-        reg.planner_root = s_opt(d, "planner_root");
-        if let Some(r) = &reg.planner_root
-            && !reg.crates.contains_key(r)
-        {
-            return Err(bad(format!("dev_rules.planner_root `{r}` has no row")));
-        }
-        for (i, r) in tables(d.get("rule"), "dev_rules.rule")?
+            .collect(),
+        dev_rules: rows
+            .dev_rules
             .into_iter()
-            .enumerate()
-        {
-            let at = format!("dev_rules.rule[{i}]");
-            let mut targets = s_list(r.get("targets"), &format!("{at}.targets"))?;
-            if let Some(t) = s_opt(r, "target") {
-                targets.push(t);
-            }
-            let planner_side = match s_opt(r, "forbidden_from").as_deref() {
-                None => false,
-                Some("planner_side") => true,
-                Some(x) => return Err(bad(format!("{at}: unknown forbidden_from `{x}`"))),
-            };
-            if planner_side && reg.planner_root.is_none() {
-                return Err(bad(format!(
-                    "{at}: planner_side needs dev_rules.planner_root"
-                )));
-            }
-            let rule = DevRule {
-                id: s_req(r, "id", &at)?,
-                allowed_from: s_list(r.get("allowed_from"), &format!("{at}.allowed_from"))?,
-                allowed_layers: s_list(r.get("allowed_layers"), &format!("{at}.allowed_layers"))?,
-                text: s_opt(r, "text").unwrap_or_default(),
-                targets,
-                planner_side,
-            };
-            for n in rule.targets.iter().chain(&rule.allowed_from) {
-                if !reg.crates.contains_key(n) {
-                    return Err(bad(format!("{at}: `{n}` has no row")));
-                }
-            }
-            reg.dev_rules.push(rule);
-        }
-    }
-    // A cycle in the declared same-layer graph is a finding (exit 8, `check_graph`), not a malformed registry.
-    Ok(reg)
+            .map(|r| DevRule {
+                id: r.id,
+                targets: r.targets.into_iter().flatten().chain(r.target).collect(),
+                allowed_from: r.allowed_from.unwrap_or_default(),
+                allowed_layers: r.allowed_layers.unwrap_or_default(),
+                planner_side: r.forbidden_from.is_some(),
+                text: r.text,
+            })
+            .collect(),
+        planner_root: Some(rows.planner_root),
+        formats: rows.formats,
+        open_own_09: rows
+            .policies
+            .get("open_own_09")
+            .map(|p| p.crates.clone())
+            .unwrap_or_default(),
+    })
 }
 
 /// Cycles in the declared same-layer graph (each as a closed path), sorted.

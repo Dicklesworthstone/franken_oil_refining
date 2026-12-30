@@ -59,8 +59,11 @@ STUBS = {"asupersync": "0.7.0", "fs-qty": "0.0.0"}
 
 # Minimal local registry for the cycle case: the real registry is acyclic, so the planted cycle needs its own rows.
 LOCAL_HEAD = """schema = "forl.crates.v1"
+plan_sections = "§60.2"
+upstream = []
 [phases]
 order = ["WK0", "M0", "M1", "M2", "M3", "M4", "M5", "M6"]
+branches = { "M2-PILOT" = "M2", "M2-PUBLIC" = "M2" }
 [layers]
 S0 = ["S0"]
 S1 = ["S0", "S1"]
@@ -77,10 +80,16 @@ digest_home = "forl-types"
 codec_home = "forl-types"
 codec_trait_patterns = ["Canonical*", "*Codec"]
 receipt_schema_home = "forl-wire"
+[policy]
+[dev_rules]
+planner_root = "forl-types"
+rule = []
 [[crate]]
 name = "forl-types"
 layer = "S0"
+codename = "Planted"
 first = "WK0"
+kloc_m6 = "1-2"
 deps = []
 """
 
@@ -88,14 +97,18 @@ CYCLE_REGISTRY = LOCAL_HEAD + """[[crate]]
 name = "forl-ka"
 layer = "K"
 tier = "K1"
+codename = "Planted"
 first = "M0"
+kloc_m6 = "1-2"
 deps = ["forl-kb"]
 same_layer = [{ to = "forl-kb", declared = "K1->K1" }]
 [[crate]]
 name = "forl-kb"
 layer = "K"
 tier = "K1"
+codename = "Planted"
 first = "M0"
+kloc_m6 = "1-2"
 deps = ["forl-ka"]
 same_layer = [{ to = "forl-ka", declared = "K1->K1" }]
 """

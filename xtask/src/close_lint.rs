@@ -29,13 +29,14 @@
 //! two different rows, or one bead ref on two closed issues). No `FORL-REF` code is printed.
 
 use crate::receipt::blake3_hex;
+use forl_registry::RegistrySchema;
+use forl_registry::schemas::{CloseCheck, ClosePolicy, PreLint};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::process::Command;
 
 pub const SCHEMA: &str = "forl.lint_close_reasons.v1";
-pub const POLICY_SCHEMA: &str = "forl.close_policy.v1";
 pub const REVERIFY_SCHEMA: &str = "forl.pre_lint_reverify.v1";
 
 /// Every finding key the lint can raise (the rule table BD-325.2 shares).
@@ -63,21 +64,7 @@ pub const RULE_KEYS: &[&str] = &[
 // Policy
 // ---------------------------------------------------------------------------------------------------------------------
 
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct CheckRoute {
-    pub name: String,
-    pub route: String,
-    pub record_check: String,
-    pub labels: Vec<String>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct PreLint {
-    pub bead: String,
-    pub record: String,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Policy {
     pub epoch: String,
     pub min_chars: usize,
@@ -91,144 +78,33 @@ pub struct Policy {
     pub test_header: String,
     pub crate_dirs: Vec<String>,
     pub roles: Vec<String>,
-    pub checks: Vec<CheckRoute>,
+    pub checks: BTreeMap<String, CloseCheck>,
     pub overrides: BTreeMap<String, Vec<String>>,
     pub refusal_specified: Vec<String>,
     pub pre_lint: Vec<PreLint>,
 }
 
-fn strs(v: Option<&toml::Value>, what: &str) -> Result<Vec<String>, String> {
-    let a = v
-        .and_then(toml::Value::as_array)
-        .ok_or(format!("`{what}` is not an array"))?;
-    a.iter()
-        .map(|x| {
-            x.as_str()
-                .map(str::to_string)
-                .ok_or(format!("`{what}` holds a non-string"))
-        })
-        .collect()
-}
-
-fn s(v: Option<&toml::Value>, what: &str) -> Result<String, String> {
-    v.and_then(toml::Value::as_str)
-        .map(str::to_string)
-        .ok_or(format!("`{what}` is missing or not a string"))
-}
-
-/// Parse the policy. Any schema error is malformed input (exit 2).
+/// Parse the policy. `forl-registry` reads and checks it; every error is malformed input (exit 2).
 pub fn parse_policy(text: &str) -> Result<Policy, String> {
-    let doc: toml::Table = text
-        .parse()
-        .map_err(|e: toml::de::Error| format!("not TOML: {}", e.message()))?;
-    if doc.get("schema").and_then(toml::Value::as_str) != Some(POLICY_SCHEMA) {
-        return Err(format!("schema is not {POLICY_SCHEMA}"));
-    }
-    let epoch = s(doc.get("lint_epoch_utc"), "lint_epoch_utc")?;
-    utc_key(&epoch).ok_or(format!(
-        "lint_epoch_utc `{epoch}` is not an RFC 3339 UTC time"
-    ))?;
-    let reason = doc
-        .get("reason")
-        .and_then(toml::Value::as_table)
-        .ok_or("no [reason] table")?;
-    let min_chars = reason
-        .get("min_chars")
-        .and_then(toml::Value::as_integer)
-        .and_then(|n| usize::try_from(n).ok())
-        .ok_or("reason.min_chars is not a non-negative integer")?;
-    let prefixes = strs(
-        reason.get("reference_prefixes"),
-        "reason.reference_prefixes",
-    )?;
-    let reference_regex = s(reason.get("reference_regex"), "reason.reference_regex")?;
-    let derived = format!(r"\b({}):\S+", prefixes.join("|"));
-    if reference_regex != derived {
-        return Err(format!(
-            "reason.reference_regex `{reference_regex}` does not match reference_prefixes (`{derived}`)"
-        ));
-    }
-    let ev = doc
-        .get("evidence")
-        .and_then(toml::Value::as_table)
-        .ok_or("no [evidence] table")?;
-    let mut checks = Vec::new();
-    for c in doc
-        .get("check")
-        .and_then(toml::Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-    {
-        let t = c.as_table().ok_or("a [[check]] row is not a table")?;
-        let route = s(t.get("route"), "check.route")?;
-        if !["archive", "human", "receipt"].contains(&route.as_str()) {
-            return Err(format!(
-                "check route `{route}` is not archive, human or receipt"
-            ));
-        }
-        checks.push(CheckRoute {
-            name: s(t.get("name"), "check.name")?,
-            route,
-            record_check: s(t.get("record_check"), "check.record_check")?,
-            labels: strs(t.get("labels"), "check.labels")?,
-        });
-    }
-    let names: BTreeSet<&String> = checks.iter().map(|c| &c.name).collect();
-    if names.len() != checks.len() {
-        return Err("two [[check]] rows share a name".into());
-    }
-    let mut overrides = BTreeMap::new();
-    for o in doc
-        .get("target_override")
-        .and_then(toml::Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-    {
-        let t = o
-            .as_table()
-            .ok_or("a [[target_override]] row is not a table")?;
-        overrides.insert(
-            s(t.get("bead"), "target_override.bead")?,
-            strs(t.get("tests"), "target_override.tests")?,
-        );
-    }
-    let mut pre_lint = Vec::new();
-    for p in doc
-        .get("pre_lint")
-        .and_then(toml::Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[])
-    {
-        let t = p.as_table().ok_or("a [[pre_lint]] row is not a table")?;
-        let commands = t
-            .get("commands")
-            .and_then(toml::Value::as_array)
-            .ok_or("pre_lint.commands missing")?;
-        if commands.is_empty() {
-            return Err("a [[pre_lint]] row has no commands".into());
-        }
-        pre_lint.push(PreLint {
-            bead: s(t.get("bead"), "pre_lint.bead")?,
-            record: s(t.get("record"), "pre_lint.record")?,
-        });
-    }
+    let rows = ClosePolicy::parse(text.as_bytes()).map_err(|e| e.to_string())?;
+    let (reason, ev) = (rows.reason, rows.evidence);
     Ok(Policy {
-        epoch,
-        min_chars,
-        reference_regex,
-        prefixes,
-        generic: strs(reason.get("generic_words"), "reason.generic_words")?,
-        filler: strs(reason.get("filler_words"), "reason.filler_words")?,
-        receipt_file: s(ev.get("receipt_file"), "evidence.receipt_file")?,
-        receipt_schema: s(ev.get("receipt_schema"), "evidence.receipt_schema")?,
-        ledger: s(ev.get("receipt_ledger"), "evidence.receipt_ledger")?,
-        test_header: s(ev.get("test_record_header"), "evidence.test_record_header")?,
-        crate_dirs: strs(ev.get("crate_dirs"), "evidence.crate_dirs")?,
-        roles: strs(ev.get("roles"), "evidence.roles")?,
-        checks,
-        overrides,
-        refusal_specified: strs(doc.get("refusal_specified"), "refusal_specified")?,
-        pre_lint,
+        epoch: rows.lint_epoch_utc,
+        min_chars: usize::try_from(reason.min_chars).map_err(|e| e.to_string())?,
+        reference_regex: reason.reference_regex,
+        prefixes: reason.reference_prefixes,
+        generic: reason.generic_words,
+        filler: reason.filler_words,
+        receipt_file: ev.receipt_file,
+        receipt_schema: ev.receipt_schema,
+        ledger: ev.receipt_ledger,
+        test_header: ev.test_record_header,
+        crate_dirs: ev.crate_dirs,
+        roles: ev.roles,
+        checks: rows.checks,
+        overrides: rows.target_overrides,
+        refusal_specified: rows.refusal_specified,
+        pre_lint: rows.pre_lint,
     })
 }
 
@@ -899,7 +775,7 @@ fn check_post_epoch(
         }
     } else {
         let name = &r.checks[0];
-        match p.checks.iter().find(|c| &c.name == name) {
+        match p.checks.get(name) {
             None => find(
                 f,
                 i,
