@@ -1,0 +1,15 @@
+[package]
+name = "forl-baselines"
+description = "Reference players for a plant's month, and a proven ceiling over what the listed settings could have earned"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-opt.workspace = true
+forl-plan.workspace = true
+
+[lints]
+workspace = true

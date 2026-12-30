@@ -56,6 +56,7 @@ path = "../../crates/forl-world/examples/refinery_month.rs"
 [dependencies]
 forl-assay = { path = "../../crates/forl-assay" }
 forl-balance = { path = "../../crates/forl-balance" }
+forl-baselines = { path = "../../crates/forl-baselines" }
 forl-basis = { path = "../../crates/forl-basis" }
 forl-clock = { path = "../../crates/forl-clock" }
 forl-emissions = { path = "../../crates/forl-emissions" }

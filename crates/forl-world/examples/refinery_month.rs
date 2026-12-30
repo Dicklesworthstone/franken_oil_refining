@@ -37,6 +37,8 @@
 //! in so many HOURS (48), and with a faster jetty, and says what that was worth: `refinery_month/tanks.rs`.
 //! `refinery_month wakes [MONTHS] [DAYS] [FIRST]` lets the planner play each month again while it looks up from its plan only every other morning, once a week,
 //! or when something has happened, and says what that cost: `refinery_month/wakes.rs`.
+//! `refinery_month casts [MONTHS] [DAYS] [FIRST]` plays each month with the five players that the plan measures every other one against, puts all of them
+//! under one certificate, and says how much there is between the reference planner and one that knows everything: `refinery_month/casts.rs`.
 //! `refinery_month [--hours FILE] --tanks gasoline=168,jetty=90 ...` begins any of these at a refinery whose tanks hold, and whose jetty loads in a day, what the
 //! usual refinery makes in so many hours. The rules in words name the usual sizes, and the first line of a month names those that it has.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
@@ -59,6 +61,8 @@ pub mod ahead;
 pub mod air;
 #[path = "refinery_month/cargo.rs"]
 pub mod cargo;
+#[path = "refinery_month/casts.rs"]
+pub mod casts;
 #[path = "refinery_month/certify.rs"]
 pub mod certify;
 #[path = "refinery_month/closes.rs"]
@@ -484,6 +488,19 @@ pub fn run(
                 wakes::month(&works, &MENU, &habits, first + month as u64, days as usize)
             })?;
             for line in wakes::told(&habits, &plays, first, days) {
+                say(&line)?;
+            }
+        }
+        Some("casts") => {
+            if sealed {
+                return Err("these players take the book's catalyst for the real one".into());
+            }
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let played = at_once(months as usize, |month| {
+                casts::month(&works, &MENU, first + month as u64, days as usize)
+            })?;
+            for line in casts::told(&played, first, days)? {
                 say(&line)?;
             }
         }

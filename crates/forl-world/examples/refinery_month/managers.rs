@@ -3,14 +3,16 @@
 //! They reach the refinery only through the port that the gym contract gives their seat: they read the gauges and the prices of the morning and send
 //! moves. None of them knows the prices to come.
 
-use super::ahead::{Heat, Planner};
+use super::ahead::{Heat, Planner, moves};
 use super::hours::{Setting, Works};
 use super::luck::{Kept, kept};
 use super::orders::{Nap, Orders, Rest, Slept};
 use super::plant::{
-    self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, Ran, Runner, STOCKS, Sold, asked,
-    jetty_fg, makes_fg, manager, wear_cents,
+    self, Action, CRUDE, DAY_NS, FG_PER_TON, Landed, Outside, Ran, Runner, STOCKS, Sold, manager,
+    wear_cents,
 };
+use forl_baselines::cast::Rule;
+use forl_baselines::terms;
 use forl_flowsheet::network::{Digest32, SimTimeNs, WorkUnits};
 use forl_gym_contract::canon::Opaque;
 use forl_gym_contract::observation_types::KnowledgeState;
@@ -37,65 +39,49 @@ pub const MENU: [Setting; 8] = [
 ];
 
 /// What the manager reads in the morning.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Morning {
-    pub day: usize,
-    /// Kilograms.
-    pub tanks: [i128; STOCKS.len()],
-    /// Cents for a ton.
-    pub prices: [i128; STOCKS.len()],
-    /// Hours that the refinery ran since the morning before.
-    pub ran: i128,
-    /// How the refinery is set.
-    pub set: Setting,
-    /// What the lab found in the diesel that was made since the morning before, whole ppm of sulfur.
-    pub sulfur: Option<i128>,
-    /// What of yesterday's moves was refused, in words.
-    pub refused: Vec<String>,
-}
+pub type Morning = terms::Morning<Setting, { STOCKS.len() }>;
 
-impl Morning {
-    pub fn read(seen: &WakeMessage) -> Option<Self> {
-        let number = |channel| {
-            let (_, value) = seen
-                .observations
-                .channels()
-                .iter()
-                .find(|(id, _)| *id == channel)?;
-            let KnowledgeState::Known { value, .. } = &value.state else {
-                return None;
-            };
-            Some(value.num() / i128::try_from(value.den().get()).ok()?)
+/// The morning as the port of the gym contract shows it.
+pub fn reads(seen: &WakeMessage) -> Option<Morning> {
+    let number = |channel| {
+        let (_, value) = seen
+            .observations
+            .channels()
+            .iter()
+            .find(|(id, _)| *id == channel)?;
+        let KnowledgeState::Known { value, .. } = &value.state else {
+            return None;
         };
-        let (mut tanks, mut prices) = ([0; STOCKS.len()], [0; STOCKS.len()]);
-        for stock in 0..STOCKS.len() {
-            tanks[stock] = number(plant::level(stock))?;
-            prices[stock] = number(plant::price(stock))?;
-        }
-        let flow = |place| u16::try_from(number(plant::set(place))?).ok();
-        let set = Setting {
-            kerosene: flow(0)?,
-            diesel: flow(1)?,
-            gas_oil: flow(2)?,
-            inlet: i8::try_from(number(plant::set(3))?).ok()?,
-        };
-        let ran = number(plant::ran())?;
-        let words = |answer: &MoveAnswer| match &answer.verdict {
-            Verdict::Refused { reason, .. } => Some(reason.clone()),
-            Verdict::LostTo(_) => Some("another order of the same morning came first".into()),
-            Verdict::Applied(_) | Verdict::TooLate => None,
-        };
-        Some(Self {
-            day: usize::try_from(seen.wake.at().0 / DAY_NS).ok()?,
-            tanks,
-            prices,
-            ran,
-            set,
-            // The channel keeps its last number while the refinery stands.
-            sulfur: number(plant::sulfur()).filter(|_| ran > 0),
-            refused: seen.answers.iter().filter_map(words).collect(),
-        })
+        Some(value.num() / i128::try_from(value.den().get()).ok()?)
+    };
+    let (mut tanks, mut prices) = ([0; STOCKS.len()], [0; STOCKS.len()]);
+    for stock in 0..STOCKS.len() {
+        tanks[stock] = number(plant::level(stock))?;
+        prices[stock] = number(plant::price(stock))?;
     }
+    let flow = |place| u16::try_from(number(plant::set(place))?).ok();
+    let set = Setting {
+        kerosene: flow(0)?,
+        diesel: flow(1)?,
+        gas_oil: flow(2)?,
+        inlet: i8::try_from(number(plant::set(3))?).ok()?,
+    };
+    let ran = number(plant::ran())?;
+    let words = |answer: &MoveAnswer| match &answer.verdict {
+        Verdict::Refused { reason, .. } => Some(reason.clone()),
+        Verdict::LostTo(_) => Some("another order of the same morning came first".into()),
+        Verdict::Applied(_) | Verdict::TooLate => None,
+    };
+    Some(Morning {
+        day: usize::try_from(seen.wake.at().0 / DAY_NS).ok()?,
+        tanks,
+        prices,
+        ran,
+        set,
+        // The channel keeps its last number while the refinery stands.
+        sulfur: number(plant::sulfur()).filter(|_| ran > 0),
+        refused: seen.answers.iter().filter_map(words).collect(),
+    })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -157,50 +143,14 @@ impl Manager {
 
     /// The moves of a manager without a memory. The planners have one, and here they only wait for a price like the manager before them.
     pub fn acts(self, works: &Works, seen: &Morning) -> Vec<Action> {
-        if self == Self::Idle {
-            return Vec::new();
-        }
-        let mut actions = Vec::new();
-        if self != Self::Usual {
-            actions.push(Action::Run(dearest(works, &seen.prices)));
-        }
-        for stock in 1..STOCKS.len() {
-            let usual_kg =
-                (makes_fg(works, &works.usual(), stock) * 1000 / FG_PER_TON as u128) as i128;
-            let cheap = seen.prices[stock] < i128::from(STOCKS[stock].dollars * 100);
-            let room = usual_kg * i128::from(works.size.room[stock]) - seen.tanks[stock];
-            if self != Self::Usual && self != Self::Prices && cheap && room > 48 * usual_kg {
-                continue;
-            }
-            let most = i128::try_from(jetty_fg(works, stock)).unwrap() / FG_PER_TON;
-            let tons = (seen.tanks[stock] / 1000 + 1).min(most);
-            actions.push(Action::Sell {
-                stock: stock as u8,
-                tons: tons as u32,
-            });
-        }
-        actions
+        let rule = match self {
+            Self::Idle => Rule::Idle,
+            Self::Usual => Rule::Usual,
+            Self::Prices => Rule::Follows,
+            _ => Rule::Waits,
+        };
+        moves(rule.acts(works, &MENU, seen))
     }
-}
-
-/// What an hour under a setting is worth at these prices, in cents. The crude is the same in all.
-pub fn worth(works: &Works, setting: Setting, prices: &[i128; STOCKS.len()]) -> Option<i128> {
-    let hour = asked(works, setting).ok()?;
-    Some(
-        (1..STOCKS.len())
-            .map(|stock| makes_fg(works, &hour, stock) as i128 * prices[stock])
-            .sum::<i128>()
-            / FG_PER_TON,
-    )
-}
-
-fn dearest(works: &Works, prices: &[i128; STOCKS.len()]) -> Setting {
-    // Of two that are worth the same, the first.
-    let best = MENU
-        .iter()
-        .rev()
-        .max_by_key(|setting| worth(works, **setting, prices));
-    *best.expect("a menu")
 }
 
 pub fn card(at: SimTimeNs, action: Action) -> DecisionCardLite {
@@ -398,7 +348,7 @@ impl<'a> Game<'a> {
         let Some(port) = ports.first_mut() else {
             return Ok(false);
         };
-        let mut seen = Morning::read(port.message()).ok_or("a morning without readings")?;
+        let mut seen = reads(port.message()).ok_or("a morning without readings")?;
         seen.refused.append(&mut self.unfit);
         self.refused.extend_from_slice(&seen.refused);
         if seen.day >= self.days() {

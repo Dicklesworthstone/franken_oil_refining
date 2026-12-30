@@ -1880,7 +1880,7 @@ commands again, and once so that it hangs up halfway.
 ### The days ahead as a linear problem, and the most that a month had to give (RC-35)
 
 An hour's yields under a setting are fixed numbers, so some days of running and selling are a linear problem, and
-`examples/refinery_month/ahead.rs` writes it down for `forl-plan`'s `Horizon`. A day has two steps: in the morning the jetty loads what the tanks
+`forl-baselines` writes it down for `forl-plan`'s `Horizon` (RC-59). `examples/refinery_month/ahead.rs` tells it what this refinery is. A day has two steps: in the morning the jetty loads what the tanks
 hold, then the refinery runs and a ship may land.
 
 - **The planner** (`plans ahead`) solves the next ten days exactly every morning and does today's part. It reads what any player reads. How
@@ -2318,6 +2318,30 @@ Months 9101 to 9200 of 30 days, declared beforehand. Planning every morning earn
 - **To look more often did not help the planner that leaves orders.** With ten looks a month it gives up 65,977 ± 87,035 more than with one, which cannot be told from nothing. One would expect it to give up less. Why it does not has not been looked into.
 - **A hundred months before these count for nothing.** In months 9001 to 9100 the planner that follows its plan had a fault (RC-55), and there orders beat it after ten days, by 260,036 ± 155,207. With the mended planner and new months that cannot be told any more.
 - **What it does not show.** The planner is a program, and it writes its orders from its own prices. How well an AI agent does with orders, and how many words they save it, is bet BET-10, and this is no test of it.
+
+### Five players that every other one is measured against (RC-59)
+
+The plan names five players for every battery (§36.3), and the month's own managers are four of them. The managers, the planner and the proof of the ceiling are the library `forl-baselines` now, and the month plays with them from there. Thirty-five calls of the
+other commands print what they printed before, byte for byte.
+
+`refinery_month --hours FILE casts [MONTHS] [DAYS] [FIRST]` plays each month with all five. One certificate a month says what nobody could have passed with the menu's settings.
+
+Months 10001 to 10100 of 30 days, declared beforehand, in made-up dollars a month:
+
+| Player | here | earns | of what anybody could | beside BL-LP | headroom |
+|---|---|---:|---:|---:|---:|
+| BL-NULL | does nothing | 1,715,034 | 7.9% | −16,946,573 ± 1,389,445 | −6.117 |
+| BL-SQ | runs as usual, sells what it makes | 16,172,653 | 74.6% | −2,488,955 ± 163,180 | −0.898 |
+| BL-LP | plans ahead | 18,661,607 | 86.1% | | 0 |
+| BL-ORACLE | plans ahead and is told the real prices and ships of those days | 21,432,214 | 98.9% | +2,770,607 ± 113,809 | 1 |
+| BL-RAND | draws lots | 14,689,463 | 67.8% | −3,972,145 ± 351,220 | −1.434 |
+
+- **Headroom** is how far a player went from BL-LP, the reference, towards BL-ORACLE, which is told the real prices and ships of the ten days that it plans: 0 is as good as the reference and 1 as good as that player. BL-ORACLE looks no further ahead than BL-LP does, so 1 is not the most that can be had. The ceiling says that. Headroom is a ratio of two means. It stands there only because every month
+  has a ceiling and BL-ORACLE is surely better than BL-LP.
+- **Two orders are asked for** (§36.5): BL-ORACLE is no worse than BL-LP and no worse than BL-RAND. Both held in all 100 months, by at least 1,171,374 and 2,364,945 dollars. That is what the months showed. Nothing in the code makes them hold, and the certificate bounds every player from above and proves no order.
+- **BL-RAND draws from a finite list that is written down**: every morning one of the menu's eight settings, and of each product nothing, half, or all of what the jetty loads in a day. It earns 1,483,190 ± 324,411 a month less than the usual manager, and yet it was ahead of that manager in 15 of the 100 months. So an order between these two is told and never asked for, as the plan says (§36.5).
+- **What it does not show.** This is no battery, and it qualifies no gate: G-GYM-02 also asks for foils, a placebo and a contrast that has to be found. In these months the refinery does what its book
+  says. Where its catalyst is sealed, BL-ORACLE has to learn it as BL-LP does: it knows the market and not the plant. BL-LP plans ten days every morning and lets a price drift back to its usual level, where the plan document asks for a month, a scheduler and prices that stay as they are.
 
 ### The month's books (RC-42)
 

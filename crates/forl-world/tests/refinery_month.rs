@@ -5,6 +5,7 @@
 mod month;
 
 use forl_balance::IntegerApportioner;
+use forl_baselines::terms::Site;
 use forl_emissions::{ComponentKind, MaterialAmount, Pollutant};
 use forl_flowsheet::network::{
     ComponentIx, FlowEnthalpyPort, MolecularModel, ProcessStream, RecipientWeight, SimTimeNs,
@@ -19,6 +20,7 @@ use forl_types::Digest32;
 use month::ahead::{Ceiling, Heat, Planner, Watch, finest, suited};
 use month::air;
 use month::cargo::{self, MISSES};
+use month::casts;
 use month::certify;
 use month::closes::{self, apart, cents, expected};
 use month::crude::{PARTS, Parcel, Planned, Unpriced, Way, Weeks, card};
@@ -601,7 +603,7 @@ fn a_play_that_cannot_be_is_no_point_of_the_problem() {
 #[test]
 fn the_planner_learns_how_prices_drift_back() {
     // Each day a price keeps 15 parts in 16 of its distance from the usual one, and a new step is added.
-    let left = Planner::new(&WORKS, &MENU, 12).left();
+    let left = WORKS.terms().left;
     assert!((900..960).contains(&left), "{left}");
 }
 
@@ -2736,6 +2738,59 @@ fn what_it_costs_to_look_less_often_is_told_beside_the_planner_that_looks_every_
     // Who minds smaller moves of a price looks up at least as often.
     let looked = |k: usize| plays.iter().map(|month| month[k].looked).sum::<usize>();
     assert!((6..habits.len() - 1).all(|k| looked(k) <= looked(k + 1)));
+}
+
+#[test]
+fn the_five_casts_stand_under_one_certificate_beside_the_planner() {
+    let months: Vec<_> = (1..5)
+        .map(|month| casts::month(&WORKS, &MENU, month, 10).unwrap())
+        .collect();
+    for (month, one) in (1..).zip(&months) {
+        let outside = Outside::new(month, 10);
+        let by = |manager| {
+            let played = play_as(&WORKS, &WORKS, &outside, manager).unwrap();
+            played.earned()
+        };
+        assert_eq!(one.earned[..2], [by(Manager::Idle), by(Manager::Usual)]);
+        let mut plans = Planner::new(&WORKS, &MENU, 10);
+        let played = play(&WORKS, &outside, &mut |seen| plans.acts(seen)).unwrap();
+        assert_eq!(one.earned[2], played.earned());
+        assert!(one.earned.iter().all(|cents| *cents <= one.most));
+        // Whoever knows everything comes within a twentieth of what anybody could earn, and nobody else beats it.
+        assert_eq!(one.earned.iter().max(), Some(&one.earned[3]));
+        assert!(20 * one.earned[3] > 19 * one.most, "{:?}", one.earned);
+    }
+    let lines = casts::told(&months, 1, 10).unwrap();
+    assert_eq!(lines.len(), 4 + casts::CASTS.len() + 2);
+    let sum = |k: usize| months.iter().map(|one| one.earned[k]).sum::<i128>() as f64;
+    let most = months.iter().map(|one| one.most).sum::<i128>() as f64;
+    for (k, line) in lines[4..9].iter().enumerate() {
+        println!("{line}");
+        assert!(line.contains(&format!("\"cast\":\"{}\"", casts::CASTS[k].0)));
+        let share = format!("\"of_what_anybody_could\":{:.3}", sum(k) / most);
+        assert!(line.contains(&share), "{line} {share}");
+        // From the reference planner at 0 to the one that knows everything at 1.
+        let headroom = (sum(k) - sum(2)) / (sum(3) - sum(2));
+        assert!(
+            line.ends_with(&format!("\"headroom\":{headroom:.3}}}")),
+            "{line} {headroom}"
+        );
+    }
+    for (line, k) in lines[9..].iter().zip([2, 4]) {
+        let least = months.iter().map(|one| one.earned[3] - one.earned[k]).min();
+        let least = format!(
+            "\"months\":4,\"held\":4,\"least_usd\":{}}}",
+            least.unwrap() / 100
+        );
+        assert!(line.ends_with(&least), "{line} {least}");
+    }
+    // One month tells no spread, so there is no headroom to speak of.
+    let one = casts::told(&months[..1], 1, 10).unwrap();
+    assert!(
+        one[1..6]
+            .iter()
+            .all(|line| line.ends_with("\"undefined\"}"))
+    );
 }
 
 /// What a manager answers when it is asked: moves, and how long it rests.

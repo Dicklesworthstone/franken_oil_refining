@@ -553,6 +553,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-baselines"
+version = "0.0.0"
+dependencies = [
+ "forl-opt",
+ "forl-plan",
+]
+
+[[package]]
 name = "forl-basis"
 version = "0.0.0"
 dependencies = [
@@ -795,6 +803,7 @@ version = "0.0.0"
 dependencies = [
  "forl-assay",
  "forl-balance",
+ "forl-baselines",
  "forl-clock",
  "forl-emissions",
  "forl-flowsheet",

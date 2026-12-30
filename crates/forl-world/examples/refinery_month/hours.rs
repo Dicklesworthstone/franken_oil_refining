@@ -7,9 +7,10 @@
 //! The hour is the refinery with its own gas: what burns in its heaters and boilers is its own, and the flue gases leave here. The hydrotreater of the
 //! naphtha works on a copy of a stream, so only its two fires are in the books. Its hydrogen, a fiftieth of a ton an hour, is not.
 
-use super::plant::Size;
+use super::plant::{STOCKS, Size};
 use super::site;
 use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordinate};
+use forl_baselines::terms::Terms;
 use forl_flowsheet::RunError;
 use forl_flowsheet::coker::kernel::reactions;
 use forl_flowsheet::network::published::ModelError;
@@ -259,6 +260,8 @@ pub struct Works {
     usual: OnceLock<Arc<Hour>>,
     /// How many such hours the tanks hold and the jetty loads.
     pub size: Size,
+    /// What a player is told of all this (`ahead.rs`).
+    pub terms: OnceLock<Terms<{ STOCKS.len() }>>,
     book: Mutex<BTreeMap<Setting, Answer>>,
 }
 
@@ -273,6 +276,7 @@ impl Works {
             opens: Setting::USUAL,
             usual: OnceLock::new(),
             size: Size::USUAL,
+            terms: OnceLock::new(),
             book: Mutex::default(),
         })
     }
@@ -285,6 +289,7 @@ impl Works {
             opens: self.opens,
             usual: OnceLock::from(self.usual()),
             size,
+            terms: OnceLock::new(),
             book: Mutex::new(self.book.lock().unwrap().clone()),
         }
     }
@@ -301,6 +306,7 @@ impl Works {
             opens: Setting::USUAL.heated(OPENS_AT),
             usual: OnceLock::from(self.usual()),
             size: self.size,
+            terms: OnceLock::new(),
             book: Mutex::default(),
         }
     }
@@ -321,6 +327,7 @@ impl Works {
             opens: Setting::USUAL,
             usual: OnceLock::new(),
             size: self.size,
+            terms: OnceLock::new(),
             book: Mutex::default(),
         })
     }

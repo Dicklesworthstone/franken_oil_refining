@@ -17,6 +17,8 @@ forl-tankage.workspace = true
 [dev-dependencies]
 forl-unitops = { path = "../forl-unitops" }
 forl-balance = { path = "../forl-balance" }
+# The managers, the planner and the ceiling of `refinery_month`.
+forl-baselines.workspace = true
 # `refinery_month` includes `crude_refinery` of forl-flowsheet, whose oils come from an assay.
 forl-assay.workspace = true
 # The chimneys of `refinery_month`.

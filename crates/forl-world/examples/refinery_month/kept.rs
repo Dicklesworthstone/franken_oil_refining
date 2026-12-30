@@ -111,6 +111,7 @@ impl Works {
             opens: Setting::USUAL,
             usual: OnceLock::new(),
             size: Size::USUAL,
+            terms: OnceLock::new(),
             book: Mutex::new(book),
         })
     }
