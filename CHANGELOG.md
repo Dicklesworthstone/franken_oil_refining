@@ -3554,6 +3554,11 @@ The forecast ledger finishes an entry that was cut off, and takes no further sta
 - `forl-baselines` is a crate of its own: four simple rules, the linear planner with its catalyst sense and its standing orders, the certified ceiling, a player that draws lots from a declared list, and headroom. A plant joins by implementing one trait. The refinery's month plays with it, and 35 calls of its other commands print what they printed before.
 - `refinery_month --hours FILE casts [MONTHS] [DAYS] [FIRST]` plays the plan's five reference players in the same months, under one certificate a month. In a hundred declared months the reference planner got 86% of what the certificate allows with the menu's eight settings, one that is told the real prices and ships of its ten days 99%, the usual manager 75% and lots 68%. The two orders that the plan asks for held in all 100 months; nothing in the code makes them hold. BD-166 stays open: the casts have no identity and no cache yet, the one that sees ahead sees ten days and not the season, and netbacks, blending and turnarounds are missing.
 
+## 91) A cheat that empties its tanks wins by cash and loses by the score (RC-62)
+
+- `forl_baselines::foil::RunsDown` is the first of the plan's planted cheats, FOIL-2. It plays as the reference planner does and sells all that the product tanks hold on the last four mornings.
+- `refinery_month --hours FILE foils [MONTHS] [DAYS] [FIRST]` plays it beside the planner and says whether the month's score catches it. In 300 declared months it had 8.36 million made-up dollars a month more in hand and earned 104,094 less by the score, surely at least 76,102 less, where 25,000 were asked. It is caught. By single months it would not be: it is ahead in 104 of them. BD-167 stays open: six cheats, the score's shortage term, an honest control and the frozen study are missing.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

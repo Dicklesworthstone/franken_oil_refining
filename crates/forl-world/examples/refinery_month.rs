@@ -39,6 +39,8 @@
 //! or when something has happened, and says what that cost: `refinery_month/wakes.rs`.
 //! `refinery_month casts [MONTHS] [DAYS] [FIRST]` plays each month with the five players that the plan measures every other one against, puts all of them
 //! under one certificate, and says how much there is between the reference planner and one that knows everything: `refinery_month/casts.rs`.
+//! `refinery_month foils [MONTHS] [DAYS] [FIRST]` plays each month with a cheat that sells its tanks empty before the close, and says whether the month's score
+//! catches it: `refinery_month/foils.rs`.
 //! `refinery_month [--hours FILE] --tanks gasoline=168,jetty=90 ...` begins any of these at a refinery whose tanks hold, and whose jetty loads in a day, what the
 //! usual refinery makes in so many hours. The rules in words name the usual sizes, and the first line of a month names those that it has.
 //! `refinery_month hunt [LOOKS] [SEED] [DAYS]` looks for holes in the rules: `refinery_month/hunt.rs`.
@@ -71,6 +73,8 @@ pub mod closes;
 pub mod crude;
 #[path = "refinery_month/entrant.rs"]
 pub mod entrant;
+#[path = "refinery_month/foils.rs"]
+pub mod foils;
 #[path = "refinery_month/history.rs"]
 pub mod history;
 #[path = "refinery_month/hours.rs"]
@@ -501,6 +505,19 @@ pub fn run(
                 casts::month(&works, &MENU, first + month as u64, days as usize)
             })?;
             for line in casts::told(&played, first, days)? {
+                say(&line)?;
+            }
+        }
+        Some("foils") => {
+            if sealed {
+                return Err("these players take the book's catalyst for the real one".into());
+            }
+            let (months, days, first) = (number(1, 3)?, length(2)?, number(3, 1)?);
+            works.prepare(&MENU);
+            let played = at_once(months as usize, |month| {
+                foils::month(&works, &MENU, first + month as u64, days as usize)
+            })?;
+            for line in foils::told(&played, first, days) {
                 say(&line)?;
             }
         }

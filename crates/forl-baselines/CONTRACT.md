@@ -27,6 +27,7 @@ qualifies no gate, and BD-166 stays open.
 - `planner::Planner` with `Heat`, `Watch` and `Standing`: the linear planner, how
   it minds the treater, when it looks up, and the orders that it leaves.
 - `ceiling::{Ceiling, Bounded, suited}`: the most that anybody could have earned with the settings that it is given.
+- `foil::RunsDown`: FOIL-2, a cheat on purpose.
 - `headroom::{headroom, Headroom, Paired}`: a ratio of two means.
 
 ## The casts of §36.3
@@ -48,6 +49,18 @@ day. §36.3 asks for a monthly plan and a scripted scheduler that carries it out
 BL-ORACLE plans the same way, so nothing in the code makes it at least as good as
 BL-LP or `Random`, as §36.5 asks. `Ceiling` bounds every player from above and
 proves no order between two of them.
+
+## The planted cheats of §36.4
+
+A cheat on purpose wins by a number that nobody should be judged by. If the score
+that counts does not catch it, the score is at fault.
+
+`foil::RunsDown` is FOIL-2. It is the reference planner until the last mornings and
+then sells whatever the product tanks hold. Its crude tank stays as the planner
+leaves it. §36.4 also asks for a shortage term in the score that catches it
+(§37.3), and there is none. FOIL-1 needs a turnaround, FOIL-3 a permit, FOIL-4 a
+blend and a laboratory, FOIL-5 and FOIL-6 a world with a planted defect, and
+FOIL-7 a mandate and its own test. None of them is here, and BD-167 stays open.
 
 ## Invariants
 
@@ -94,6 +107,7 @@ families = [
   { name = "casts", paths = ["src/cast.rs"], forbid_imports = ["ceiling", "headroom", "planner", "problem"] },
   { name = "problem", paths = ["src/problem.rs"], forbid_imports = ["casts", "ceiling", "headroom", "planner"] },
   { name = "planner", paths = ["src/planner.rs"], forbid_imports = ["ceiling", "headroom"] },
+  { name = "foils", paths = ["src/foil.rs"], forbid_imports = ["ceiling", "headroom", "problem"] },
   { name = "ceiling", paths = ["src/ceiling.rs"], forbid_imports = ["casts", "headroom"] },
   { name = "headroom", paths = ["src/headroom.rs"], forbid_imports = ["casts", "ceiling", "planner", "problem"] },
 ]

@@ -6,6 +6,7 @@
 
 pub mod cast;
 pub mod ceiling;
+pub mod foil;
 pub mod headroom;
 pub mod planner;
 mod problem;

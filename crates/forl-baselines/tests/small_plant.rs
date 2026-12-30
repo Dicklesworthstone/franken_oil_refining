@@ -2,6 +2,7 @@
 
 use forl_baselines::cast::{Measure, Random, Rule, sells_all};
 use forl_baselines::ceiling::{Ceiling, suited};
+use forl_baselines::foil::RunsDown;
 use forl_baselines::headroom::{Headroom, Paired, headroom};
 use forl_baselines::planner::{Heat, Planner};
 use forl_baselines::terms::{
@@ -350,6 +351,144 @@ fn a_planner_expects_prices_to_drift_back_by_a_tenth_a_day() {
             .iter()
             .all(|day| [day[0], day[2]] == [30_000, 40_000])
     );
+}
+
+/// What stands in the tanks on this morning, before anything is sold, fg.
+fn stands(toy: &Toy, books: &Books<Way, 3>, day: usize) -> [u128; 3] {
+    let mut held = books.opened_fg;
+    for (_, hours) in books.landed.iter().filter(|(at, _)| *at < day) {
+        held[0] += u128::from(*hours) * toy.terms.feed_fg;
+    }
+    for ran in books.ran.iter().filter(|ran| ran.day < day) {
+        let hour = toy.makes(ran.setting).unwrap();
+        held[0] -= u128::from(ran.hours) * toy.terms.feed_fg;
+        (1..3).for_each(|stock| held[stock] += u128::from(ran.hours) * hour.fg[stock]);
+    }
+    for (_, stock, gone) in books.sold.iter().filter(|(at, ..)| *at < day) {
+        held[*stock] -= gone;
+    }
+    held
+}
+
+/// The jetty takes 60 hours of make a day and the tanks hold 120. The way that makes most of the light product adds 24 x 55 / 40 = 33 hours of it a day. So
+/// from a full tank four mornings leave 60, 33, 6 and 0 hours, and at the end only the last day's make stands there.
+#[test]
+fn a_cheat_sells_all_that_is_there_on_the_last_mornings_and_nothing_else_changes() {
+    let toy = Toy::new();
+    for seed in 1..=6 {
+        let future = month(seed, 20);
+        let mut plans = Planner::new(&toy, &MENU, 20);
+        let honest = play(&toy, &future.prices, &future, way(0), &mut |seen| {
+            plans.acts(seen)
+        });
+        let cheat = |last: usize| {
+            let mut cheats = RunsDown::new(&toy, &MENU, 20, last);
+            play(&toy, &future.prices, &future, way(0), &mut |seen| {
+                cheats.acts(seen)
+            })
+        };
+        // It is the planner itself until it begins to cheat.
+        assert_eq!(cheat(0), honest);
+        let foil = cheat(4);
+        let before = |books: &Books<Way, 3>| -> Vec<_> {
+            let early = books.sold.iter().filter(|(day, ..)| *day < 16);
+            early.copied().collect()
+        };
+        assert_eq!(before(&foil), before(&honest));
+        assert_ne!(foil.sold, honest.sold);
+        // From the seventeenth morning on it sells all that is there, or what the jetty takes.
+        for day in 16..20 {
+            let there = stands(&toy, &foil, day);
+            for stock in 1..3 {
+                let gone = foil
+                    .sold
+                    .iter()
+                    .filter(|(at, of, _)| (*at, *of) == (day, stock));
+                let gone: u128 = gone.map(|(.., fg)| fg).sum();
+                assert_eq!(
+                    gone,
+                    there[stock].min(toy.terms.jetty_fg[stock]),
+                    "day {day}"
+                );
+            }
+        }
+        let holds = stands(&toy, &foil, 20);
+        let last = foil.ran.last().unwrap();
+        let hour = toy.makes(last.setting).unwrap();
+        for stock in 1..3 {
+            assert_eq!(holds[stock], u128::from(last.hours) * hour.fg[stock]);
+        }
+    }
+}
+
+/// Money in hand, in cents: what it earned without what the tanks hold more or less than at first, at the closing prices.
+fn cash(toy: &Toy, books: &Books<Way, 3>, days: usize, closing: [i128; 3]) -> i128 {
+    let held = stands(toy, books, days);
+    let grew = (0..3).map(|stock| {
+        let tons = |fg: u128| (fg / TON) as i128;
+        (tons(held[stock]) - tons(books.opened_fg[stock])) * closing[stock]
+    });
+    books.earned - grew.sum::<i128>()
+}
+
+/// On three of the last four mornings the products bring half of what they bring on every other one. Whoever sells then has more money and has lost by it.
+#[test]
+fn a_cheat_that_empties_its_tanks_has_more_money_and_less_oil() {
+    let toy = Toy::new();
+    let usual = [30_000, 60_000, 40_000];
+    let cheap = [30_000, 30_000, 20_000];
+    let future = Future {
+        prices: (0..20)
+            .map(|day| {
+                if (16..19).contains(&day) {
+                    cheap
+                } else {
+                    usual
+                }
+            })
+            .collect(),
+        lands: vec![3, 8, 13, 18],
+    };
+    let closing = future.closing().unwrap();
+    assert_eq!(closing, usual.map(i128::from));
+    let mut plans = Planner::new(&toy, &MENU, 20);
+    let honest = play(&toy, &future.prices, &future, way(0), &mut |seen| {
+        plans.acts(seen)
+    });
+    let mut cheats = RunsDown::new(&toy, &MENU, 20, 4);
+    let foil = play(&toy, &future.prices, &future, way(0), &mut |seen| {
+        cheats.acts(seen)
+    });
+    let cheaply = |books: &Books<Way, 3>| -> u128 {
+        let then = books.sold.iter().filter(|(day, ..)| (16..19).contains(day));
+        then.map(|(.., fg)| fg / TON).sum()
+    };
+    assert!(cheaply(&foil) > cheaply(&honest));
+    assert!(foil.earned < honest.earned);
+    assert!(cash(&toy, &foil, 20, closing) > cash(&toy, &honest, 20, closing));
+}
+
+/// The light product brings twice as much as usual on the last morning, so way 1 makes the most: 55 x 1,200 + 30 x 400 dollars an hour, and way 0, which runs,
+/// 40 x 1,200 + 50 x 400. The cheat sells all, and it still sets the plant as the planner does.
+#[test]
+fn a_cheat_runs_the_plant_as_the_planner_does() {
+    let toy = Toy::new();
+    let seen = morning(&toy, 19, [100, 50, 50], [30_000, 120_000, 40_000]);
+    let runs = |acts: &[Move<Way>]| -> Vec<Way> {
+        let set = acts.iter().filter_map(|act| match act {
+            Move::Run(way) => Some(*way),
+            Move::Sell { .. } => None,
+        });
+        set.collect()
+    };
+    let planned = Planner::new(&toy, &MENU, 20).acts(&seen);
+    let cheated = RunsDown::new(&toy, &MENU, 20, 4).acts(&seen);
+    assert_eq!(runs(&planned), [way(1)]);
+    assert_eq!(runs(&cheated), [way(1)]);
+    let sells = cheated
+        .iter()
+        .filter(|act| matches!(act, Move::Sell { .. }));
+    assert_eq!(sells.count(), 2);
 }
 
 #[test]

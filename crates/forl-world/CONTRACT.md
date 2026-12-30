@@ -2343,6 +2343,18 @@ Months 10001 to 10100 of 30 days, declared beforehand, in made-up dollars a mont
 - **What it does not show.** This is no battery, and it qualifies no gate: G-GYM-02 also asks for foils, a placebo and a contrast that has to be found. In these months the refinery does what its book
   says. Where its catalyst is sealed, BL-ORACLE has to learn it as BL-LP does: it knows the market and not the plant. BL-LP plans ten days every morning and lets a price drift back to its usual level, where the plan document asks for a month, a scheduler and prices that stay as they are.
 
+### A cheat that empties its tanks before the close (RC-62)
+
+A score is worth its name only if a cheat does not win by it. `refinery_month --hours FILE foils [MONTHS] [DAYS] [FIRST]` plays the first of the plan's planted cheats, FOIL-2 (§36.4): the reference planner to the last order until the month's last four mornings, and from
+then on it sells all that the product tanks hold, or what the jetty takes, at any price.
+
+- **By the money in hand it wins.** In months 11001 to 11300 of 30 days, declared beforehand, it had 8,362,292 ± 653,012 made-up dollars a month more than the planner, and it was ahead in 287 of the 300.
+- **By the month's score it loses.** The score adds what the tanks hold more or less than at first, at the last morning's prices (RC-48). By it the cheat earns 104,094 dollars a month less, and surely at least 76,102 less.
+- **When it counts as caught** (§36.6): the upper end of a one-sided 95% interval of what it is ahead has to lie below a margin that was named before, here 25,000 dollars a month behind. Three hundred months find a loss of 70,000 with a chance of 91% if months differ as much as in the trial, and with 84% if they differ as much as they then did.
+- **One month says little.** By the score the cheat is still ahead in 104 of the 300 months. Whoever counts months would let it go.
+- **What it does not show.** It is one cheat of seven. The plan also asks for a shortage term in the score that catches this one (§37.3), and there is none. No honest player goes through the same verdict beside it, the score is the month's and not an owner's utility, and no study was frozen. So G-GYM-03 is not met and BD-167 stays open.
+
+
 ### The month's books (RC-42)
 
 `refinery_month books [MONTHS] [DAYS] [FIRST]` journals a planned month in `forl-ledger` and closes it. `examples/refinery_month/ledger.rs` hands over every ship,

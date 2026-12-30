@@ -25,6 +25,7 @@ use month::certify;
 use month::closes::{self, apart, cents, expected};
 use month::crude::{PARTS, Parcel, Planned, Unpriced, Way, Weeks, card};
 use month::entrant::{self, Beside, Set, enter, student};
+use month::foils;
 use month::history;
 use month::hours::{
     HOUR_NS, Hour, HourError, OPENS_AT, Refinery, SULFUR_PPM, Setting, Works, hours_between,
@@ -2738,6 +2739,58 @@ fn what_it_costs_to_look_less_often_is_told_beside_the_planner_that_looks_every_
     // Who minds smaller moves of a price looks up at least as often.
     let looked = |k: usize| plays.iter().map(|month| month[k].looked).sum::<usize>();
     assert!((6..habits.len() - 1).all(|k| looked(k) <= looked(k + 1)));
+}
+
+/// The cheat of `forl-baselines` at the refinery: more money in hand and emptier tanks. Then the verdict, on numbers that a person can work out.
+#[test]
+fn a_cheat_that_empties_its_tanks_is_ahead_in_cash_only() {
+    for month in 1..3 {
+        let one = foils::month(&WORKS, &MENU, month, 10).unwrap();
+        let outside = Outside::new(month, 10);
+        let mut plans = Planner::new(&WORKS, &MENU, 10);
+        let honest = play(&WORKS, &outside, &mut |seen| plans.acts(seen)).unwrap();
+        assert_eq!(one.earned[0], honest.earned());
+        assert_eq!(one.cash[0], honest.sales - honest.crude - honest.wear);
+        assert!(one.cash[1] > one.cash[0], "month {month}: {:?}", one.cash);
+        // What it is ahead in cash stood in its tanks, but for what the prices did in four days.
+        let [planned, cheated] = one.earned;
+        assert!((one.cash[1] - one.cash[0]) > 5 * (cheated - planned).abs());
+    }
+    // 26,000 to 29,000 dollars behind in four months: 27,500 on average with a standard error of 1,290.99 / 2 = 645.50. Student's t for one side in
+    // twenty and three degrees is 2.3534, so it is surely 27,500 - 1,519 = 25,981 behind, and 25,000 is asked.
+    let says = |cash: [i128; 4], usd: [i128; 4]| {
+        let months: Vec<_> = (0..4)
+            .map(|k| foils::Month {
+                cash: [0, 100 * cash[k]],
+                earned: [0, -100 * usd[k]],
+            })
+            .collect();
+        foils::told(&months, 1, 30).pop().unwrap()
+    };
+    let behind = |usd| says([1000; 4], usd);
+    let caught = behind([26_000, 27_000, 28_000, 29_000]);
+    assert!(caught.contains(
+        "\"earns_more_usd\":-27500,\"surely_no_more_than_usd\":-25981,\"margin_usd\":25000,"
+    ));
+    assert!(caught.contains("\"ahead_in_cash\":4,\"cash_more_usd\":1000,"));
+    assert!(
+        caught.ends_with("\"live\":true,\"caught\":true}"),
+        "{caught}"
+    );
+    // A thousand less in each month: surely 24,981 behind, and that is too little.
+    let missed = behind([25_000, 26_000, 27_000, 28_000]);
+    assert!(
+        missed.contains("\"surely_no_more_than_usd\":-24981,"),
+        "{missed}"
+    );
+    assert!(missed.ends_with("\"live\":true,\"caught\":false}"));
+    // Ahead in cash in three of four months and by 500 on average, which may be chance: then it is no test of the score.
+    let dull = says([-1000, 1000, 1000, 1000], [26_000, 27_000, 28_000, 29_000]);
+    assert!(
+        dull.contains("\"ahead_in_cash\":3,\"cash_more_usd\":500,"),
+        "{dull}"
+    );
+    assert!(dull.ends_with("\"live\":false,\"caught\":true}"), "{dull}");
 }
 
 #[test]
