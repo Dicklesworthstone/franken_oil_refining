@@ -1,0 +1,13 @@
+# command: cargo test -p xtask --test bd_002
+# revision: 2e40c3d3e653a05549e82080b45f071497af4bfc; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, --locked
+   Compiling xtask v0.0.0 (./xtask)
+    Finished `test` profile [optimized] target(s) in 1.75s
+     Running tests/bd_002.rs ($CARGO_TARGET_DIR/debug/build/xtask/93aeee2ea2105832/out/bd_002-93aeee2ea2105832)
+
+running 3 tests
+test the_live_register_names_two_stores_that_meet_the_default ... ok
+test a_dry_run_needs_a_budget_and_both_stores ... ok
+test whatever_falls_short_of_the_default_is_refused ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.83s
+

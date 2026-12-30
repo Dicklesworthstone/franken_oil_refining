@@ -1,0 +1,42 @@
+{"cap_hits_in_milestone":0,"ceremony_cap_pct":15.0,"ceremony_loc":23993,"ceremony_share":0.1354,"counting_rule":"rust-nonblank-noncomment-v1","fixture_bytes":6858713,"fixture_bytes_budget":26214400,"kind":"header","program_ceiling_kloc":754.9750000000001,"program_freeze":false,"schema":"forl.loc.v1","total_loc":177244}
+{"amendment_id":null,"ceiling_kloc":18.4,"counted_loc":11532,"crate":"forl-archetype","delta":null,"effective_planned_kloc":16.0,"kind":"crate_loc","planned_kloc":16.0,"state":"ok","usage":0.7208}
+{"amendment_id":null,"ceiling_kloc":11.5,"counted_loc":8144,"crate":"forl-arena","delta":null,"effective_planned_kloc":10.0,"kind":"crate_loc","planned_kloc":10.0,"state":"warn_80","usage":0.8144}
+{"amendment_id":null,"ceiling_kloc":11.5,"counted_loc":2450,"crate":"forl-assay","delta":null,"effective_planned_kloc":10.0,"kind":"crate_loc","planned_kloc":10.0,"state":"ok","usage":0.245}
+{"amendment_id":null,"ceiling_kloc":5.75,"counted_loc":2843,"crate":"forl-balance","delta":null,"effective_planned_kloc":5.0,"kind":"crate_loc","planned_kloc":5.0,"state":"ok","usage":0.5686}
+{"amendment_id":null,"ceiling_kloc":6.9,"counted_loc":1136,"crate":"forl-baselines","delta":null,"effective_planned_kloc":6.0,"kind":"crate_loc","planned_kloc":6.0,"state":"ok","usage":0.1893}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":1763,"crate":"forl-basis","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.2204}
+{"amendment_id":null,"ceiling_kloc":14.95,"counted_loc":1594,"crate":"forl-claim","delta":null,"effective_planned_kloc":13.0,"kind":"crate_loc","planned_kloc":13.0,"state":"ok","usage":0.1226}
+{"amendment_id":null,"ceiling_kloc":6.9,"counted_loc":1070,"crate":"forl-cli","delta":null,"effective_planned_kloc":6.0,"kind":"crate_loc","planned_kloc":6.0,"state":"ok","usage":0.1783}
+{"amendment_id":null,"ceiling_kloc":5.175,"counted_loc":826,"crate":"forl-clock","delta":null,"effective_planned_kloc":4.5,"kind":"crate_loc","planned_kloc":4.5,"state":"ok","usage":0.1836}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":845,"crate":"forl-emissions","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.1056}
+{"amendment_id":"BUDGET-AMEND-004","ceiling_kloc":20.7,"counted_loc":14979,"crate":"forl-flowsheet","delta":null,"effective_planned_kloc":18.0,"kind":"crate_loc","planned_kloc":15.0,"state":"warn_80","usage":0.8322}
+{"amendment_id":null,"ceiling_kloc":7.475,"counted_loc":2714,"crate":"forl-gym-contract","delta":null,"effective_planned_kloc":6.5,"kind":"crate_loc","planned_kloc":6.5,"state":"ok","usage":0.4175}
+{"amendment_id":null,"ceiling_kloc":21.85,"counted_loc":3067,"crate":"forl-ingest","delta":null,"effective_planned_kloc":19.0,"kind":"crate_loc","planned_kloc":19.0,"state":"ok","usage":0.1614}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":421,"crate":"forl-ledger","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.0526}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":660,"crate":"forl-observe","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.0825}
+{"amendment_id":null,"ceiling_kloc":12.65,"counted_loc":2865,"crate":"forl-opt","delta":null,"effective_planned_kloc":11.0,"kind":"crate_loc","planned_kloc":11.0,"state":"ok","usage":0.2605}
+{"amendment_id":null,"ceiling_kloc":14.95,"counted_loc":4032,"crate":"forl-plan","delta":null,"effective_planned_kloc":13.0,"kind":"crate_loc","planned_kloc":13.0,"state":"ok","usage":0.3102}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":1733,"crate":"forl-qty","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.2166}
+{"amendment_id":"BUDGET-AMEND-001","ceiling_kloc":12.65,"counted_loc":9079,"crate":"forl-registry","delta":null,"effective_planned_kloc":11.0,"kind":"crate_loc","planned_kloc":8.0,"state":"amended","usage":0.8254}
+{"amendment_id":null,"ceiling_kloc":11.5,"counted_loc":392,"crate":"forl-rulebook","delta":null,"effective_planned_kloc":10.0,"kind":"crate_loc","planned_kloc":10.0,"state":"ok","usage":0.0392}
+{"amendment_id":null,"ceiling_kloc":6.9,"counted_loc":2654,"crate":"forl-runtime","delta":null,"effective_planned_kloc":6.0,"kind":"crate_loc","planned_kloc":6.0,"state":"ok","usage":0.4423}
+{"amendment_id":null,"ceiling_kloc":3.45,"counted_loc":2905,"crate":"forl-signer","delta":null,"effective_planned_kloc":3.0,"kind":"crate_loc","planned_kloc":3.0,"state":"warn_80","usage":0.9683}
+{"amendment_id":null,"ceiling_kloc":13.8,"counted_loc":2589,"crate":"forl-src","delta":null,"effective_planned_kloc":12.0,"kind":"crate_loc","planned_kloc":12.0,"state":"ok","usage":0.2158}
+{"amendment_id":null,"ceiling_kloc":11.5,"counted_loc":2944,"crate":"forl-store","delta":null,"effective_planned_kloc":10.0,"kind":"crate_loc","planned_kloc":10.0,"state":"ok","usage":0.2944}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":2087,"crate":"forl-stream","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.2609}
+{"amendment_id":null,"ceiling_kloc":11.5,"counted_loc":3940,"crate":"forl-tankage","delta":null,"effective_planned_kloc":10.0,"kind":"crate_loc","planned_kloc":10.0,"state":"ok","usage":0.394}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":5381,"crate":"forl-thermo-bridge","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.6726}
+{"amendment_id":null,"ceiling_kloc":9.2,"counted_loc":171,"crate":"forl-truth","delta":null,"effective_planned_kloc":8.0,"kind":"crate_loc","planned_kloc":8.0,"state":"ok","usage":0.0214}
+{"amendment_id":null,"ceiling_kloc":11.5,"counted_loc":7713,"crate":"forl-types","delta":null,"effective_planned_kloc":10.0,"kind":"crate_loc","planned_kloc":10.0,"state":"ok","usage":0.7713}
+{"amendment_id":"BUDGET-AMEND-003","ceiling_kloc":46.0,"counted_loc":34865,"crate":"forl-unitops","delta":null,"effective_planned_kloc":40.0,"kind":"crate_loc","planned_kloc":32.0,"state":"amended","usage":0.8716}
+{"amendment_id":null,"ceiling_kloc":5.75,"counted_loc":3181,"crate":"forl-warrant","delta":null,"effective_planned_kloc":5.0,"kind":"crate_loc","planned_kloc":5.0,"state":"ok","usage":0.6362}
+{"amendment_id":null,"ceiling_kloc":3.45,"counted_loc":1696,"crate":"forl-wire","delta":null,"effective_planned_kloc":3.0,"kind":"crate_loc","planned_kloc":3.0,"state":"ok","usage":0.5653}
+{"amendment_id":"BUDGET-AMEND-005","ceiling_kloc":16.1,"counted_loc":10980,"crate":"forl-world","delta":null,"effective_planned_kloc":14.0,"kind":"crate_loc","planned_kloc":11.0,"state":"ok","usage":0.7843}
+{"amendment_id":"BUDGET-AMEND-002","ceiling_kloc":27.6,"counted_loc":23993,"crate":"xtask","delta":null,"effective_planned_kloc":24.0,"kind":"crate_loc","planned_kloc":20.0,"state":"amended_above_original_ceiling","usage":0.9997}
+{"detail":"crate `forl-arena` at 81.4% of planned LOC (8144/10000)","kind":"warning","rule":"loc/warn-80"}
+{"detail":"crate `forl-flowsheet` at 83.2% of planned LOC (14979/18000)","kind":"warning","rule":"loc/warn-80"}
+{"detail":"crate `forl-registry` at 82.5% of planned LOC (9079/11000)","kind":"warning","rule":"loc/warn-80"}
+{"detail":"crate `forl-signer` at 96.8% of planned LOC (2905/3000)","kind":"warning","rule":"loc/warn-80"}
+{"detail":"crate `forl-unitops` at 87.2% of planned LOC (34865/40000)","kind":"warning","rule":"loc/warn-80"}
+{"detail":"crate `xtask` at 100.0% of planned LOC (23993/24000)","kind":"warning","rule":"loc/warn-80"}
+{"exit":0,"findings":0,"kind":"summary","warnings":6}

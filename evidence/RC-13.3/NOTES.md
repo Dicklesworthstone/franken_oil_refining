@@ -15,16 +15,19 @@ The table describes commit `037d017af7de4492c48965b3a798ac139b6fd534`. The tests
 
 | Verdict | Criteria |
 |---|---:|
-| Met | 14 |
+| Met | 15 |
 | Partly met | 53 |
-| No test asserts any of it | 909 |
+| No test asserts any of it | 908 |
 | Waiting for evidence only | 2 |
 | *Open beads together* | 978 |
 | Of closed beads, not read again | 122 |
 
-151 beads, 1100 criteria, 71 tests named.
+151 beads, 1100 criteria, 73 tests named.
 
 How a verdict was reached, what "missing" means, who read the rows and how the labels were set is in `evidence/RC-13.2/NOTES.md`; it is the same here.
+
+Three rows were put right on 2026-12-29, after a second reader had looked at a sample: BD-152 [5] is met, BD-263.2 [1] partly, and BD-171 [3] has doctests that assert part of it. `check.json` and
+`rows.jsonl` were made anew at the same commit, without the log of the test run, so they show that the two added tests are there and not that they passed in that run.
 
 ## What is there twice
 

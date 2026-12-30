@@ -161,7 +161,7 @@
 {"bead": "BD-152", "criterion": 2, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-152", "criterion": 3, "verdict": "partly", "tests": {"forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries": "402408102ad8f946cb5984112bdff25adba383c0"}, "note": "Signed carries are split and joined exactly; the prolongation with refractory sulfur is not a fixture here."}
 {"bead": "BD-152", "criterion": 4, "verdict": "missing", "tests": {}, "note": ""}
-{"bead": "BD-152", "criterion": 5, "verdict": "partly", "tests": {"forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not": "a2f1274c9dfd935216741ddbe168ebab46ab079b", "forl-balance/bd_057_reactions::combustion_and_reforming_have_the_same_atoms_on_both_sides": "a2f1274c9dfd935216741ddbe168ebab46ab079b", "forl-basis/bd_053::a_lump_asked_for_its_molecule_exits_with_five": "a2f1274c9dfd935216741ddbe168ebab46ab079b"}, "note": "The float quota, the lump and the honest controls are there; the card CH4 + H2O to CO + 2 H2 is not planted by these numbers."}
+{"bead": "BD-152", "criterion": 5, "verdict": "met", "tests": {"forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not": "a2f1274c9dfd935216741ddbe168ebab46ab079b", "forl-balance/bd_057_reactions::combustion_and_reforming_have_the_same_atoms_on_both_sides": "a2f1274c9dfd935216741ddbe168ebab46ab079b", "forl-basis/bd_053::a_lump_asked_for_its_molecule_exits_with_five": "a2f1274c9dfd935216741ddbe168ebab46ab079b", "forl-balance/bd_057_reactions::a_desulfurization_card_without_its_sulfide_is_refused_on_load": "a2f1274c9dfd935216741ddbe168ebab46ab079b"}, "note": ""}
 {"bead": "BD-152", "criterion": 6, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-152", "criterion": 7, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-152", "criterion": 8, "verdict": "missing", "tests": {}, "note": ""}
@@ -209,7 +209,7 @@
 {"bead": "BD-157", "criterion": 9, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-171", "criterion": 1, "verdict": "partly", "tests": {"forl-world/rc_09_port::twin_worlds_same_bytes": "388f280f730a30eee539c5d073a4e08bb632ac6f", "forl-world/rc_27_cheats::nothing_can_be_used_before_it_arrives": "a00c68b4fd824bdb8169950620d2683975c1d723"}, "note": "Twins that differ in what is hidden read the same bytes; future prices are not changed one at a time."}
 {"bead": "BD-171", "criterion": 2, "verdict": "met", "tests": {"forl-world/rc_09_port::lookahead_510": "388f280f730a30eee539c5d073a4e08bb632ac6f", "forl-world/decision_admission::citations_are_pinned_to_wake_time_for_both_availability_and_recording": "3582362e3ae2aaffa6717d9a4fda099a6ea06752"}, "note": ""}
-{"bead": "BD-171", "criterion": 3, "verdict": "missing", "tests": {}, "note": ""}
+{"bead": "BD-171", "criterion": 3, "verdict": "missing", "tests": {}, "note": "Four doctests that must not compile (forl-world, provisional/port.rs) and three (forl-observe, lib.rs) assert part of it. This table can only name tests, so the row stays here. GateRunRef has none."}
 {"bead": "BD-171", "criterion": 4, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-171", "criterion": 5, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-171", "criterion": 6, "verdict": "missing", "tests": {}, "note": ""}
@@ -474,7 +474,7 @@
 {"bead": "BD-263.1", "criterion": 6, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-263.1", "criterion": 7, "verdict": "missing", "tests": {}, "note": ""}
 {"bead": "BD-263.1", "criterion": 8, "verdict": "missing", "tests": {}, "note": ""}
-{"bead": "BD-263.2", "criterion": 1, "verdict": "missing", "tests": {}, "note": ""}
+{"bead": "BD-263.2", "criterion": 1, "verdict": "partly", "tests": {"forl-qty/bd_043::w_qty_1_api_gravity_non_additive_blends_via_sg": "2b918b8a1b90e459de9ae76b4a26019f846a9530"}, "note": "A linear average of API gravity is refused. No blend schedule takes its rules from registered cards."}
 {"bead": "BD-263.2", "criterion": 2, "verdict": "partly", "tests": {"forl-opt/bounded::reports_separate_executability_search_gap_and_unavoidable_batch_cost": "a2ce2ca30a4a1a70a382840eed2523f53ff2178a", "forl-opt/lattice::tank_cap_is_rechecked_before_any_later_draw": "119e1962f007ae129a3c0f2a54167c196512a308"}, "note": "The bounded search and the exact recheck are there; the backend and the default of 2,048 nodes are not."}
 {"bead": "BD-263.2", "criterion": 3, "verdict": "partly", "tests": {"forl-opt/report::a_loss_improving_from_minus_100_to_minus_99_has_a_positive_one_percent_gap": "9cf4348e81d060f6cc1c5f0a99be071f34eacd88", "forl-opt/report::projection_loss_is_not_the_batch_optimality_gap": "9cf4348e81d060f6cc1c5f0a99be071f34eacd88", "forl-opt/report::release_replay_and_optimization_refer_to_the_same_policy": "9cf4348e81d060f6cc1c5f0a99be071f34eacd88"}, "note": "Gap form, frame, policy, projection and bridge each have their field; no plan carries all, and there is no colour."}
 {"bead": "BD-263.2", "criterion": 4, "verdict": "partly", "tests": {"forl-opt/bounded::reports_separate_executability_search_gap_and_unavoidable_batch_cost": "a2ce2ca30a4a1a70a382840eed2523f53ff2178a"}, "note": "An open gap stays a state and gives 211 on demand; neither the colour nor `mip_gap_open` is seen."}

@@ -30,7 +30,9 @@ At the first reading 113 criteria were met and 186 partly. 71 small tests, on ma
 ## How a verdict was reached
 
 - Tests were read before source. A criterion is met only if a test asserts it, and the row names that test. Behaviour without a test is at most "partly".
-- I read all rows. **No independent reader has sampled them.** RC-13 asks for such a sample of 20 rows and stays open until there is one.
+- I read all rows. **A second reader sampled 20 of both tables' open rows on 2026-12-29 and disagreed with 3**, so the sample that RC-13 asks for failed and the bead stays open. Each time the table had
+  said too little: tests assert more than it knew. One was a doctest, which it cannot name, and one stood in a crate outside the bead's labels. All three were in RC-13.3's table and are put right there.
+  In ten more rows the reader disagreed with one, BD-118.2 [1]: partly, where the table says met. Of the 18 sampled rows that say "no test asserts any of it", 2 were wrong, so read that verdict as "I found none".
 - The check proves that each named test is there and passed. It cannot prove that the test asserts what the row says.
 
 ## Labels and comments

@@ -15,7 +15,7 @@ What was red, and why:
 | Criterion | State |
 |---|---|
 | One run covers every test program, doc test, lint, Python suite and README command | yes: 432 programs, 74 suites, and `lint`, `gate` and `readme` in the first file |
-| All Python suites pass on Linux and macOS, or say that they skip | macOS **yes**, on two Macs, see below. Linux **no**: the two above |
+| All Python suites pass on Linux and macOS, or say that they skip | macOS **yes**, on two Macs. Linux **no**: one of the two above is left. Both below |
 | A missing or open receipt, and what the owner's records gained, stand in the summary | yes: the seven commits, and the new rows of `xtask/push_gate.toml` |
 | The run without optimisation covers every test program and names each other verdict | yes: there was none |
 | It stays inside its core-hours and says what it used | yes |
@@ -24,5 +24,8 @@ What was red, and why:
 OpenSSL 4.1.0, in a clean clone at the same commit: `test_bd_289.py` passed its 21 tests in 27 minutes and left no image mounted, and `test_bd_015.py` passed its 47. So each suite has passed on macOS,
 but no single Mac has run all 74, and the lints, the tests and README's commands have not run there as a night.
 
-Nothing starts it at night yet: on which host, and when, is the owner's to say. `check_figures.py`, which compares the plant's fixtures with the papers they come from, never runs in it,
+**The two suites on Linux.** `test_bd_289.py` passes on the x86-64 host since 2026-12-29: 20 tests, and one that says by name that it needs macOS. `FORL_BD289_SECOND_FS` names a folder on that host's
+second filesystem. It ran on the same `scripts/archive` as this commit holds. `test_bd_015.py` stays red there until that host has OpenSSL 4.1.0.
+
+The night now runs under a declared budget, as the job `night` of `scripts/gate/lane.py` (BD-026). Nothing starts it at night yet: on which host, and when, is the owner's to say. `check_figures.py`, which compares the plant's fixtures with the papers they come from, never runs in it,
 because the papers are not in the repository.

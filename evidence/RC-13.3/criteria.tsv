@@ -162,7 +162,7 @@ BD-152	1	missing
 BD-152	2	missing		
 BD-152	3	partly	forl-balance/bd_376_apportionment::exact_card_known_answers_and_signed_trace_carries	Signed carries are split and joined exactly; the prolongation with refractory sulfur is not a fixture here.
 BD-152	4	missing		
-BD-152	5	partly	forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not forl-balance/bd_057_reactions::combustion_and_reforming_have_the_same_atoms_on_both_sides forl-basis/bd_053::a_lump_asked_for_its_molecule_exits_with_five	The float quota, the lump and the honest controls are there; the card CH4 + H2O to CO + 2 H2 is not planted by these numbers.
+BD-152	5	met	forl-balance/bd_376_apportionment::a_float_quota_makes_a_unit_at_two_to_the_54_and_the_integer_rule_does_not forl-balance/bd_057_reactions::combustion_and_reforming_have_the_same_atoms_on_both_sides forl-basis/bd_053::a_lump_asked_for_its_molecule_exits_with_five forl-balance/bd_057_reactions::a_desulfurization_card_without_its_sulfide_is_refused_on_load	
 BD-152	6	missing		
 BD-152	7	missing		
 BD-152	8	missing		
@@ -210,7 +210,7 @@ BD-157	8	missing
 BD-157	9	missing		
 BD-171	1	partly	forl-world/rc_09_port::twin_worlds_same_bytes forl-world/rc_27_cheats::nothing_can_be_used_before_it_arrives	Twins that differ in what is hidden read the same bytes; future prices are not changed one at a time.
 BD-171	2	met	forl-world/rc_09_port::lookahead_510 forl-world/decision_admission::citations_are_pinned_to_wake_time_for_both_availability_and_recording	
-BD-171	3	missing		
+BD-171	3	missing		Four doctests that must not compile (forl-world, provisional/port.rs) and three (forl-observe, lib.rs) assert part of it. This table can only name tests, so the row stays here. GateRunRef has none.
 BD-171	4	missing		
 BD-171	5	missing		
 BD-171	6	missing		
@@ -475,7 +475,7 @@ BD-263.1	5	partly	forl-opt/lattice::tank_cap_is_rechecked_before_any_later_draw 
 BD-263.1	6	missing		
 BD-263.1	7	missing		
 BD-263.1	8	missing		
-BD-263.2	1	missing		
+BD-263.2	1	partly	forl-qty/bd_043::w_qty_1_api_gravity_non_additive_blends_via_sg	A linear average of API gravity is refused. No blend schedule takes its rules from registered cards.
 BD-263.2	2	partly	forl-opt/bounded::reports_separate_executability_search_gap_and_unavoidable_batch_cost forl-opt/lattice::tank_cap_is_rechecked_before_any_later_draw	The bounded search and the exact recheck are there; the backend and the default of 2,048 nodes are not.
 BD-263.2	3	partly	forl-opt/report::a_loss_improving_from_minus_100_to_minus_99_has_a_positive_one_percent_gap forl-opt/report::projection_loss_is_not_the_batch_optimality_gap forl-opt/report::release_replay_and_optimization_refer_to_the_same_policy	Gap form, frame, policy, projection and bridge each have their field; no plan carries all, and there is no colour.
 BD-263.2	4	partly	forl-opt/bounded::reports_separate_executability_search_gap_and_unavoidable_batch_cost	An open gap stays a state and gives 211 on demand; neither the colour nor `mip_gap_open` is seen.

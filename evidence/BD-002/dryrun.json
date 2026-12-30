@@ -1,0 +1,74 @@
+{
+ "budget": {
+  "cores": 1,
+  "mem_gb": 0.1,
+  "wall_min": 5.0
+ },
+ "designation": {
+  "designation_ok": true,
+  "intake": {
+   "locator": "file:///Users/Shared/forl-archive/intake",
+   "reachable": false
+  },
+  "open_data_03": {
+   "adr": "",
+   "decide_by": "2026-12-15",
+   "status": "default"
+  },
+  "problems": [],
+  "stores": [
+   {
+    "device_id": "workstation-hard-disk-mirror",
+    "locator": "file:///home/ubuntu/forl-archive-mounts/S1",
+    "media": "hdd",
+    "offsite": false,
+    "owner_role": "operator",
+    "reachable": true,
+    "sentinel": "match",
+    "store_id": "S1"
+   },
+   {
+    "device_id": "rented-server-ssd",
+    "locator": "file:///home/ubuntu/forl-archive-mounts/S2",
+    "media": "ssd",
+    "offsite": true,
+    "owner_role": "operator",
+    "reachable": true,
+    "sentinel": "match",
+    "store_id": "S2"
+   }
+  ]
+ },
+ "dryrun_ok": true,
+ "file_blake3": "509c66822522272573fdaf2f47ceb04e23f0699112b6789ff5c7513f8ab031d4",
+ "file_bytes": 3172,
+ "registry_blake3": "aba1fd25bbe01aa6f87f6f47dcd913f0344815bf74c814ffa9ca62e3bb1f9777",
+ "stores": [
+  {
+   "action": "written",
+   "blake3": "509c66822522272573fdaf2f47ceb04e23f0699112b6789ff5c7513f8ab031d4",
+   "bytes": 3172,
+   "equal": true,
+   "locator": "file:///home/ubuntu/forl-archive-mounts/S1",
+   "object": "forl-dryrun/509c66822522272573fdaf2f47ceb04e23f0699112b6789ff5c7513f8ab031d4",
+   "store_id": "S1"
+  },
+  {
+   "action": "written",
+   "blake3": "509c66822522272573fdaf2f47ceb04e23f0699112b6789ff5c7513f8ab031d4",
+   "bytes": 3172,
+   "equal": true,
+   "locator": "file:///home/ubuntu/forl-archive-mounts/S2",
+   "object": "forl-dryrun/509c66822522272573fdaf2f47ceb04e23f0699112b6789ff5c7513f8ab031d4",
+   "store_id": "S2"
+  }
+ ],
+ "tool_blake3": "fac4f1ab56abc2affb23afcb4ce104b748b4fc2da9413da8f95f2b796900f094",
+ "tools": {
+  "b3sum": "b3sum 1.8.1",
+  "python": "3.13.7",
+  "tool": "scripts/archive/forl_archive.py",
+  "tool_blake3": "fac4f1ab56abc2affb23afcb4ce104b748b4fc2da9413da8f95f2b796900f094"
+ },
+ "utc": "2026-12-30T08:27:52Z"
+}

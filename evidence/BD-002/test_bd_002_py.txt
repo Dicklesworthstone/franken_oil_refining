@@ -1,0 +1,24 @@
+# command: python3 -B scripts/archive/test_bd_002.py, with FORL_TEST_SECOND_FS on a second disk
+# host: aarch64 macOS; 2026-12-30
+test_budget_undeclared (__main__.DryRun.test_budget_undeclared) ... ok
+test_refuses_before_copying_when_designation_fails (__main__.DryRun.test_refuses_before_copying_when_designation_fails) ... ok
+test_two_filesystems_copy_and_rehash_equal (__main__.DryRun.test_two_filesystems_copy_and_rehash_equal) ... ok
+test_unmounted_store_refused (__main__.DryRun.test_unmounted_store_refused) ... ok
+test_published_rows_have_the_recorded_verdict (__main__.RowRules.test_published_rows_have_the_recorded_verdict) ... ok
+test_designation_survives_a_registry_rewrite (__main__.StoreDesignation.test_designation_survives_a_registry_rewrite)
+A capture or merge rewrites the registry from its rows; the [designation] table must come through as is. ... ok
+test_honest_designation_passes (__main__.StoreDesignation.test_honest_designation_passes) ... ok
+test_insufficient_designations_refused (__main__.StoreDesignation.test_insufficient_designations_refused) ... ok
+test_malformed_designation_rejected (__main__.StoreDesignation.test_malformed_designation_rejected) ... ok
+test_output_is_reproducible (__main__.StoreDesignation.test_output_is_reproducible) ... ok
+test_scratch_intake_refused (__main__.StoreDesignation.test_scratch_intake_refused) ... ok
+test_scratch_store_refused (__main__.StoreDesignation.test_scratch_store_refused) ... ok
+test_sentinel_checked_when_mounted (__main__.StoreDesignation.test_sentinel_checked_when_mounted) ... ok
+test_temporary_intake_refused (__main__.StoreDesignation.test_temporary_intake_refused) ... ok
+test_two_folders_on_one_filesystem_are_one_device (__main__.StoreDesignation.test_two_folders_on_one_filesystem_are_one_device) ... ok
+test_unparseable_registry_rejected (__main__.StoreDesignation.test_unparseable_registry_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 32.308s
+
+OK

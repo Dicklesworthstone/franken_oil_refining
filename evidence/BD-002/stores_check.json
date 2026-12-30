@@ -1,27 +1,35 @@
 {
- "code": 506,
- "designation_ok": false,
- "fix": {
-  "field": "store_locator",
-  "kind": "SupplyInput"
- },
+ "designation_ok": true,
  "intake": {
   "locator": "file:///Users/Shared/forl-archive/intake",
-  "reachable": true
+  "reachable": false
  },
- "name": "store_designation_insufficient",
  "open_data_03": {
   "adr": "",
   "decide_by": "2026-12-15",
   "status": "default"
  },
- "problems": [
+ "problems": [],
+ "stores": [
   {
-   "code": 506,
-   "detail": "0 counted store(s) designated; at least two independent stores are needed",
-   "subcase": "store_designation_insufficient"
+   "device_id": "workstation-hard-disk-mirror",
+   "locator": "file:///home/ubuntu/forl-archive-mounts/S1",
+   "media": "hdd",
+   "offsite": false,
+   "owner_role": "operator",
+   "reachable": true,
+   "sentinel": "match",
+   "store_id": "S1"
+  },
+  {
+   "device_id": "rented-server-ssd",
+   "locator": "file:///home/ubuntu/forl-archive-mounts/S2",
+   "media": "ssd",
+   "offsite": true,
+   "owner_role": "operator",
+   "reachable": true,
+   "sentinel": "match",
+   "store_id": "S2"
   }
- ],
- "refused": true,
- "stores": []
+ ]
 }
