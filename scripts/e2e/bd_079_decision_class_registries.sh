@@ -2,17 +2,19 @@
 # BD-079 end to end: registries/decision_classes.toml and registries/human_acts.toml load as typed rows, and every
 # planted fixture refuses 902 `registry_load_rejected` (exit 5) under its declared lint id. No mocks: the real
 # registries, the generated fixtures, xtask's S1 loader (`xtask lint registries`, which reads the files through
-# forl-store) and the forl-registry test binary.
+# forl-store) and the forl-registry test binary. It needs a full clone: step 1 compares the registries with the plan's text
+# under planning/, which an rch worker does not receive.
 #
 # Steps (bead BD-079, "End-to-end scripts"):
 #   1  the job budget is declared (FORL_JOB_CORES, FORL_JOB_MEM_GB, FORL_JOB_WALL_MIN); absent -> exit 2. The
-#      toolchain and the Cargo.lock digest are recorded; the fixtures are what scripts/registry/plant_authority.py writes
-#   2  both shipped registries load at M0 through the loader, alone and as a pair: zero errors, 27 rows each, epochs
+#      toolchain and the Cargo.lock digest are recorded; the fixtures are what scripts/registry/plant_authority.py writes,
+#      and both registries what scripts/registry/import_authority.py reads in the plan's tables
+#   2  both shipped registries load at M0 through the loader, alone and as a pair: zero errors, epochs
 #   3  every fixture the manifest declares `registry_load_refusal`, loaded beside the other shipped registry, is
 #      rejected with refusal 902 subcase registry_load_rejected, exit 5, and the declared lint id and row; any load, or
 #      any other code, exit or lint, fails the step
-#   4  every `typed_parse_ok` fixture (the Band A verb fixtures and the B4-unamended table, which BD-080's INV-WAR-12
-#      rejects, and the honest fixtures) loads
+#   4  every `typed_parse_ok` fixture (the Band A verb fixtures, DC-PRA above A0 and the B4-unamended table, which BD-080's
+#      INV-WAR-12 rejects, and the honest fixtures) loads
 #   5  `cargo test -p forl-registry --test bd_079`: the plan-named tests, 10^4 mutations per registry (no panic, every
 #      error a 902) and 10^4 round trips; its BD079-* lines become authority.jsonl, refusal.jsonl and the fuzz counts
 # Output: $OUT/<host triple>/ (default evidence/BD-079/<triple>/): one log per step, authority.jsonl, refusal.jsonl,
@@ -63,6 +65,11 @@ if run 1 plant_check.txt python3 scripts/registry/plant_authority.py --check; th
   echo "step 1: the fixtures are what plant_authority.py writes"
 else
   fail 1 "the fixtures drifted from the shipped registries (see $OUT/plant_check.txt)"
+fi
+if run 1 import_check.txt python3 scripts/registry/import_authority.py --check; then
+  echo "step 1: both registries are what import_authority.py reads in the plan"
+else
+  fail 1 "a registry drifted from the plan's tables (see $OUT/import_check.txt)"
 fi
 # Build xtask once, so later steps time the loads, not the build.
 run 1 build_xtask.txt cargo build -q --locked -j "$JOBS" -p xtask || fail 1 "cargo build -p xtask failed (see $OUT/build_xtask.txt)"
@@ -158,6 +165,10 @@ LOGS+=("$OUT/authority.jsonl" "$OUT/refusal.jsonl" "$OUT/fuzz.jsonl" "$OUT/loade
 python3 -I - "$OUT" "$TRIPLE" "$REVISION" "$NREF" "$NOK" "$FAILED" <<'PY' || fail 5 "the evidence lines are incomplete (see $OUT/summary.json)"
 import json, sys
 out, triple, rev, nref, nok, failed = sys.argv[1:7]
+def ids(name, table):
+    after_head = open(f"registries/{name}.toml", encoding="utf-8").read().split(f"\n[[{table}]]\nid = \"")[1:]
+    return {part.split('"', 1)[0] for part in after_head}
+shipped = ids("decision_classes", "class") | ids("human_acts", "act")
 def lines(name):
     return [json.loads(l) for l in open(f"{out}/{name}", encoding="utf-8") if l.strip()]
 pair = [r for r in lines("loader.jsonl") if r.get("kind") == "registry_pair" and r.get("verdict") == "loaded"]
@@ -174,8 +185,8 @@ rows = {r["row"] for r in lines("authority.jsonl") if "row" in r}
 problems = []
 if len(refused) != int(nref):
     problems.append(f"refusal.jsonl names {len(refused)} fixtures, the loader refused {nref}")
-if len(rows) != 54:
-    problems.append(f"authority.jsonl has {len(rows)} row lines, not 27 classes + 27 acts")
+if not shipped or rows != shipped:
+    problems.append(f"authority.jsonl and the {len(shipped)} rows of both registries differ in {sorted(rows ^ shipped)}")
 if sorted(f["registry"] for f in summary["fuzz"]) != ["decision_classes", "human_acts"] or any(
         f["panics"] or sum(f["outcomes"].values()) != f["inputs"] for f in summary["fuzz"]):
     problems.append(f"fuzz.jsonl: {summary['fuzz']}")

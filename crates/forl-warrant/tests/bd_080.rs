@@ -643,7 +643,7 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         .is_ok()
     );
 
-    // 2. All 4 real BD-079 planted INV-WAR-12 TOML fixtures fail with 902 raised_by = forl-registry (exit 5).
+    // 2. All 5 real BD-079 planted INV-WAR-12 TOML fixtures fail with 902 raised_by = forl-registry (exit 5).
     const B4_UNAMENDED: &[u8] =
         include_bytes!("../../../tests/fixtures/bd_079/planted/b4_unamended_ceilings.toml");
     const SIS_GYM_VERB: &[u8] =
@@ -652,6 +652,8 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         include_bytes!("../../../tests/fixtures/bd_079/planted/sis_real_verb.toml");
     const REG_REAL_VERB: &[u8] =
         include_bytes!("../../../tests/fixtures/bd_079/planted/reg_real_verb.toml");
+    const PRA_ABOVE_A0: &[u8] =
+        include_bytes!("../../../tests/fixtures/bd_079/planted/pra_above_a0.toml");
 
     let b4_err = WarrantRegistry::load_from_toml(
         B4_UNAMENDED,
@@ -678,6 +680,7 @@ fn bd_079_shipped_toml_and_planted_fixtures_wire_end_to_end() {
         ("sis_gym_verb.toml", SIS_GYM_VERB, "DC-SIS"),
         ("sis_real_verb.toml", SIS_REAL_VERB, "DC-SIS"),
         ("reg_real_verb.toml", REG_REAL_VERB, "DC-REG"),
+        ("pra_above_a0.toml", PRA_ABOVE_A0, "DC-PRA"),
     ] {
         let err = WarrantRegistry::load_from_toml(
             bytes,

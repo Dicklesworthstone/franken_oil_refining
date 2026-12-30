@@ -193,6 +193,13 @@ row = "DC-REG"
 what = "DC-REG with a real-lane verb (BD-080's INV-WAR-12 refuses it)"
 
 [[fixture]]
+file = "planted/pra_above_a0.toml"
+registry = "decision_classes"
+expect = "typed_parse_ok"
+row = "DC-PRA"
+what = "DC-PRA with an A1 ceiling (BD-080's INV-WAR-12 refuses it; the class is barred at A0)"
+
+[[fixture]]
 file = "planted/b4_unamended_ceilings.toml"
 registry = "decision_classes"
 expect = "typed_parse_ok"

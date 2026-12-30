@@ -9,7 +9,7 @@ fixture and the manifest and exits 1 on any difference.
 refusal, the lint id and row the 902 payload must name. `expect` is one of:
 - `registry_load_refusal`: `load_authority` (the fixture paired with the other shipped registry) refuses 902
   `registry_load_rejected`;
-- `typed_parse_ok`: it loads. The Band A verb fixtures and the B4-unamended ceiling table are `typed_parse_ok` here
+- `typed_parse_ok`: it loads. The Band A verb fixtures, DC-PRA above A0 and the B4-unamended ceiling table are `typed_parse_ok` here
   and get their INV-WAR-12 rejection in forl-warrant (BD-080; X2 finding 106). The honest fixtures load too.
 
 Python 3.11+ and the standard library suffice.
@@ -94,6 +94,9 @@ FIXTURES = [
     ("planted/reg_real_verb.toml", "decision_classes", OK, "", "DC-REG",
      "DC-REG with a real-lane verb (BD-080's INV-WAR-12 refuses it)",
      [("DC-REG", "head", r'verbs_real = \[\]', 'verbs_real = ["reg.setpoint_move"]')]),
+    ("planted/pra_above_a0.toml", "decision_classes", OK, "", "DC-PRA",
+     "DC-PRA with an A1 ceiling (BD-080's INV-WAR-12 refuses it; the class is barred at A0)",
+     [("DC-PRA", "head", r'(ceiling = \{ text = "[^"]*", )kind = "barred" \}', r'\1kind = "level", level = "A1" }')]),
     ("planted/b4_unamended_ceilings.toml", "decision_classes", OK, "", "DC-NOM",
      "the B4 §6.3 ceilings without DR-X5-2 or OPEN-OWN-11: DC-NOM A3, DC-SPOT A4, DC-HEDGE A3, DC-RIN-TRADE A3 "
      "(BD-080's INV-WAR-12 refuses them)",

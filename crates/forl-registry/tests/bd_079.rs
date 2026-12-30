@@ -57,6 +57,7 @@ const FIXTURES: &[(&str, &[u8])] = fixtures![
     "planted/sis_gym_verb.toml",
     "planted/sis_real_verb.toml",
     "planted/reg_real_verb.toml",
+    "planted/pra_above_a0.toml",
     "planted/b4_unamended_ceilings.toml",
     "honest/ca_federal_a2_p.toml",
     "honest/act_promotions.toml",
@@ -432,6 +433,108 @@ fn loads_shipped_decision_classes() {
     }
 }
 
+/// Each class row keeps the plan's cell as `text` beside the value that the loader uses. The rows whose typed value says something else than the cell.
+fn typed_unlike_the_cell(classes: &str) -> Vec<String> {
+    let table = toml::parse(classes.as_bytes()).expect("it parses");
+    let Some(Value::Array(rows)) = table.get("class") else {
+        panic!("[[class]] rows")
+    };
+    let mut unlike = Vec::new();
+    for row in rows {
+        let Value::Table(row) = row else {
+            panic!("a class row is a table")
+        };
+        let said = |field: &str, key: &str| {
+            let Some(Value::Table(field)) = row.get(field) else {
+                panic!("{field}")
+            };
+            match field.get(key) {
+                Some(Value::String(said)) => said.clone(),
+                _ => String::new(),
+            }
+        };
+        let digits = |field: &str| {
+            let cell = said(field, "text");
+            cell.chars()
+                .filter_map(|c| c.to_digit(10))
+                .collect::<Vec<_>>()
+        };
+        let mut check = |field: &str, holds: bool| {
+            if !holds {
+                let Some(Value::String(id)) = row.get("id") else {
+                    panic!("a class has an id")
+                };
+                unlike.push(format!("{id} {field}"));
+            }
+        };
+        // The worst case: the least reversible of the cell, and the most severe.
+        let rev = match digits("rev").iter().min() {
+            Some(least) => format!("REV{least}"),
+            None => said("rev", "text").to_lowercase().replace(' ', "_"),
+        };
+        check("rev", said("rev", "worst") == rev);
+        let sev = digits("sev").into_iter().max().expect("a severity");
+        check("sev", said("sev", "worst") == format!("SEV{sev}"));
+        let cell = said("band", "text");
+        let letters = cell
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|word| ["A", "B", "C"].contains(word));
+        let Some(Value::Array(bands)) = row.get("bands") else {
+            panic!("bands")
+        };
+        let bands = bands.iter().map(|band| match band {
+            Value::String(band) => band.as_str(),
+            _ => "",
+        });
+        check("band", letters.eq(bands));
+        let (cell, lane) = (said("lane", "text"), said("lane", "lane"));
+        let none = cell.starts_with('—') && lane == "none";
+        check("lane", none || cell == lane);
+        let of = |key: &str| said("ceiling", key);
+        let words = match of("kind").as_str() {
+            "none" => "none — ".into(),
+            "barred" => "**A0 (barred)**".into(),
+            "draft" => "A2-draft".into(),
+            "fa_profile" => "FA agent profile".into(),
+            "level" => of("level"),
+            "range" => format!("{}–{}", of("low"), of("high")),
+            "by_sev" => format!("{} for SEV1 instances, {} for SEV2", of("sev1"), of("sev2")),
+            other => panic!("a ceiling of kind {other}"),
+        };
+        let cell = of("text");
+        let rest = cell.strip_prefix(&words);
+        check(
+            "ceiling",
+            rest.is_some_and(|rest| words.ends_with(' ') || !rest.starts_with(['–', '-'])),
+        );
+    }
+    unlike
+}
+
+#[test]
+fn typed_values_say_what_the_plans_cells_say() {
+    let shipped = std::str::from_utf8(CLASSES).unwrap();
+    assert_eq!(typed_unlike_the_cell(shipped), Vec::<String>::new());
+    // One wrong value of each kind, which the loader takes and only this test finds.
+    let planted = [
+        ("DC-ROSTER ceiling", r#"level = "A1""#, r#"level = "A2""#),
+        ("DC-ROSTER rev", r#"worst = "REV2""#, r#"worst = "REV3""#),
+        ("DC-ROSTER sev", r#"worst = "SEV3""#, r#"worst = "SEV1""#),
+        ("DC-ROSTER band", r#"["B", "C"]"#, r#"["C"]"#),
+        ("DC-APC lane", r#"lane = "P""#, r#"lane = "E""#),
+        ("DC-CAT-TA ceiling", r#"high = "A2""#, r#"high = "A3""#),
+    ];
+    for (unlike, right, wrong) in planted {
+        let id = unlike.split(' ').next().unwrap();
+        let at = shipped.find(&format!("\nid = \"{id}\"\n")).unwrap();
+        let (before, row) = shipped.split_at(at);
+        assert!(row.contains(right), "{unlike}");
+        let changed = format!("{before}{}", row.replacen(right, wrong, 1));
+        assert_eq!(typed_unlike_the_cell(&changed), [unlike]);
+        println!("told {unlike}: found");
+    }
+}
+
 #[test]
 fn loads_shipped_human_acts() {
     let rows = HumanActs::parse(ACTS).expect("human_acts.toml parses");
@@ -540,6 +643,17 @@ fn band_a_planted_fixtures_shipped() {
         );
         print_loaded(file, &a);
     }
+    let e = entry("planted/pra_above_a0.toml");
+    let a = load_entry(&e).expect("a DC-PRA above A0 is well-formed");
+    assert_eq!(
+        shipped.classes.get("DC-PRA").unwrap().ceiling,
+        Ceiling::Barred
+    );
+    assert_eq!(
+        a.classes.get("DC-PRA").unwrap().ceiling.max_level(),
+        AutonomyLevel::A1
+    );
+    print_loaded(&e.file, &a);
     let e = entry("planted/b4_unamended_ceilings.toml");
     let a = load_entry(&e).expect("the B4-unamended table is well-formed");
     for (id, lv) in [
@@ -612,8 +726,8 @@ fn load_failure_code_uniform() {
     }
     assert_eq!(
         (refused, loaded),
-        (21, 6),
-        "21 planted refusals; 4 typed_parse_ok planted and 2 honest fixtures"
+        (21, 7),
+        "21 planted refusals; 5 typed_parse_ok planted and 2 honest fixtures"
     );
 }
 
