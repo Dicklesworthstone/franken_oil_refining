@@ -1,0 +1,38 @@
+# What runs on every commit before its push, and what runs once a night (BD-026; read by lane.py). One orchestrator starts all of it: `dsr`, on the
+# owner's x86-64 Linux host and the owner's aarch64 Mac (ADR-031 C).
+#
+# Every job declares cores, memory and wall time. One that does not is refused with 919 `job_budget_undeclared`, exit 2, and nothing runs.
+# In `command`, {xtask} is the xtask that writes the receipt, {folder} the job's folder, {commit} the commit and {base} what it is judged against.
+
+schema = "forl.lanes.v1"
+
+# Core-hours of all nightly jobs of one night, over all hosts (OPEN-OWN-16's default, ADR-031 C).
+cap_core_hours = 32
+
+# What every commit gets, whatever happens to the cap. The second list is what KILL-VV-COST falls back to (§67.2).
+[every_commit]
+usual = ["RG0", "RGR", "RG2", "RG3"]
+fallback = ["RG0", "RGR", "RG2", "RG3"]
+
+# The push gate: format, clippy, every lint, and the tests of the changed crates and of all that depend on them.
+[[job]]
+name = "push"
+lane = "every-commit"
+tiers = ["RG0", "RGR", "RG2", "RG3"]
+command = ["{xtask}", "prepush", "{commit}", "--base", "{base}", "--root", "."]
+# The clock stops nothing: a run past its budget keeps its own verdict, and runs.jsonl names what it went over. 150 minutes hold a commit that
+# touches the gate itself in an empty build folder. The compiler takes its number of jobs from the host (`CARGO_BUILD_JOBS`).
+cores = 12
+mem_gb = 40
+wall_min = 150
+
+# The whole workspace, on each of the two architectures.
+[[job]]
+name = "night"
+lane = "nightly"
+tiers = ["RG0", "RGR", "RG1", "RG2", "RG3", "RG4", "RG5"]
+command = ["python3", "-B", "scripts/gate/nightly.py", "{folder}", "--jobs", "8", "--core-hours", "16"]
+cores = 8
+mem_gb = 48
+wall_min = 480
+verdict = "last.json"

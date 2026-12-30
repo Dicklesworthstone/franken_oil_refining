@@ -77,9 +77,6 @@ for part in "$@"; do
       raise='edit("xtask/push_gate.toml", "[allowed]\n", "[allowed]\n\"lint docs\" = 3\n")'
       c=$(commit_of "a raised count" "$raise")
       expect 8 '`lint docs` rises from 0 to 3' "a raised count" "$c" --base "$head" --only rules
-      c=$(commit_of "a raised count with its own ruling" "$raise
-file = pathlib.Path('registries/owner_rulings.toml'); file.write_text(file.read_text() + '\n# push-gate: lint docs\"\n')")
-      expect 8 '`lint docs` rises from 0 to 3' "a raised count that brings its own ruling" "$c" --base "$head" --only rules
       c=$(commit_of "a slow program" 'edit("xtask/push_gate.toml", "[slow]\n", "[slow]\n\"forl-warrant/bd_082\" = \"it is slow\"\n")')
       expect 8 '`forl-warrant/bd_082` becomes a slow program' "a slow program without the owner" "$c" --base "$head" --only rules
       for check in overflow-checks debug-assertions; do
@@ -99,6 +96,11 @@ file = pathlib.Path('registries/owner_rulings.toml'); file.write_text(file.read_
       # What the owner has decided stands on origin/main, so here on the commit that the next one is held against.
       ruling="file = pathlib.Path('registries/loc_budget.toml'); file.write_text(file.read_text() + '\n[[amendment]]\nid = \"PLANTED-1\"\nnew_scope = \"push-gate: lint docs\"\n')"
       record="pathlib.Path('docs/adr/ADR-999-planted.md').write_text('# ADR-999\n\n- **Status:** accepted\n\nPLANTED-1.\n')"
+      # The same row and record count for nothing in the commit that they would let pass.
+      c=$(commit_of "a raised count with its own ruling" "$raise
+$ruling
+$record")
+      expect 8 '`lint docs` rises from 0 to 3' "a raised count that brings its own ruling" "$c" --base "$head" --only rules
       real=$head
       for said in "8 without its decision record" "0 with it"; do
         head=$real
@@ -218,7 +220,8 @@ exec sh -c "$*"
 STAND_IN
       cat > "$place/gate" << 'STAND_IN'
 #!/bin/sh
-# Called as the gate is: prepush COMMIT --base BASE --root .
+# Called as the gate is: prepush COMMIT --base BASE --root . The lane runner also asks it for a receipt of its own.
+[ "$1" = prepush ] || exit 0
 sleep 3
 git -c user.name=rc-03 -c user.email=rc-03@localhost notes --ref=forl-gate add -f -m '{"verdict":"pass"}' "$2" 2> /dev/null
 STAND_IN

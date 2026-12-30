@@ -3590,6 +3590,21 @@ The forecast ledger finishes an entry that was cut off, and takes no further sta
 - **The push gate's speed is accepted as it is (RC-03.1).** 18 of 27 commits were judged in under three minutes, and 90% were asked. Its
   page keeps that as a miss.
 
+## 95) The two lanes have budgets and receipts (BD-026)
+
+[`scripts/gate/lanes.toml`](scripts/gate/lanes.toml) lists what runs on every commit and what runs once a night, each with its cores,
+memory and wall time. [`scripts/gate/lane.py`](scripts/gate/lane.py) runs a job from it, measures what it used, and writes the
+project's own receipt (`forl.receipt.v1`).
+
+- A job without a budget is refused with 919 before anything runs.
+- Two runners that ran the same job with the same result claim the same. `lane.py same` names what differs otherwise.
+- `lane.py night` adds up the core-hours of a night over all hosts and compares them with the owner's 32. Until milestone M1 an
+  excess is written down and changes nothing (KILL-VV-COST).
+- The two tiers RG0 and RGR cannot leave the lane of every commit, not even in the fallback.
+- No job sees a credential that could publish something.
+
+The push gate goes through it from the next commit on. The bead stays open until both hosts have had a green night.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

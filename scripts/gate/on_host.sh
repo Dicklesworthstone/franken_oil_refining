@@ -29,7 +29,13 @@ if [ "$(cat "$folder/gate.of" 2>/dev/null)" != "$from" ]; then
   git checkout -q --detach "$from" && cargo build -q --locked -p xtask && cp "$CARGO_TARGET_DIR/debug/xtask" "$folder/gate.new" \
     && mv "$folder/gate.new" "$folder/gate" && echo "$from" > "$folder/gate.of" || exit 5
 fi
-"$folder/gate" prepush "$commit" --base "$base" --root .
+# The gate is the job `push` of lanes.toml: it runs within a declared budget and leaves a receipt in $folder/lane. The runner is BASE's too.
+if git cat-file -e "$base:scripts/gate/lane.py" 2>/dev/null; then
+  mkdir -p "$folder/lane" && git archive "$base" scripts/gate/lane.py scripts/gate/lanes.toml | tar -x -C "$folder/lane" || exit 5
+  python3 -B "$folder/lane/scripts/gate/lane.py" run push "$folder/lane" --xtask "$folder/gate" --commit "$commit" --base "$base" --runner "${FORL_RUNNER:-dsr}"
+else
+  "$folder/gate" prepush "$commit" --base "$base" --root .
+fi
 code=$?
 # What may end later goes on without the caller, who may push. A red end shows in the receipt and in the nightly run.
 if [ $code = 0 ] && git notes --ref=forl-gate show "$commit" | grep -q '"verdict":"open"'; then
