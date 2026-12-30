@@ -1,0 +1,115 @@
+# revision: 7cdd6c01bf64ded88c43aac7eb08c07560007952; host: x86_64-unknown-linux-gnu; lane=synthetic gate_eligible=false
+
+$ forl refinery best --from 1983 --to 2022
+Eight settings of the crude tower, on Leona crude with 0 thousandths of Merey. A is the usual one.
+
+setting   kerosene  diesel  gas oil  power left, MW
+A             1000    1000     1000             7.0
+B              850    1000     1000             6.3
+C             1000     920     1000             6.6
+D             1000    1000      850             6.8
+E             1000    1030     1000             7.1
+F             1100    1000     1000             7.3
+G             1150     960     1000             7.3
+H             1200     950     1000             7.4
+
+What a setting brings more than A
+             B       C       D       E       F       G       H    best  in months
+1983     -0.15   -0.08   -0.05    0.03    0.10    0.11    0.16       H   12 of 12
+1984     -0.13   -0.08   -0.05    0.03    0.09    0.10    0.13       H   12 of 12
+1985     -0.14   -0.08   -0.05    0.03    0.10    0.10    0.14       H   12 of 12
+1986     -0.11   -0.06   -0.03    0.02    0.07    0.08    0.11       H   12 of 12
+1987     -0.09   -0.06   -0.03    0.02    0.06    0.07    0.09       H   12 of 12
+1988     -0.10   -0.06   -0.03    0.02    0.07    0.07    0.10       H   12 of 12
+1989     -0.12   -0.07   -0.04    0.03    0.08    0.09    0.12       H   12 of 12
+1990     -0.18   -0.09   -0.06    0.04    0.12    0.13    0.18       H   12 of 12
+1991     -0.16   -0.09   -0.06    0.04    0.11    0.11    0.16       H   12 of 12
+1992     -0.14   -0.08   -0.05    0.03    0.09    0.10    0.14       H   12 of 12
+1993     -0.14   -0.08   -0.05    0.03    0.10    0.10    0.14       H   12 of 12
+1994     -0.11   -0.06   -0.04    0.02    0.08    0.08    0.11       H   12 of 12
+1995     -0.10   -0.05   -0.03    0.02    0.07    0.07    0.10       H   12 of 12
+1996     -0.13   -0.08   -0.05    0.03    0.09    0.09    0.12       H   12 of 12
+1997     -0.12   -0.06   -0.04    0.02    0.08    0.09    0.12       H   12 of 12
+1998     -0.09   -0.04   -0.03    0.02    0.06    0.07    0.09       H   12 of 12
+1999     -0.09   -0.05   -0.03    0.02    0.06    0.07    0.09       H   12 of 12
+2000     -0.18   -0.12   -0.07    0.04    0.12    0.13    0.18       H   12 of 12
+2001     -0.16   -0.10   -0.06    0.04    0.11    0.11    0.15       H   12 of 12
+2002     -0.11   -0.07   -0.04    0.03    0.08    0.08    0.11       H   12 of 12
+2003     -0.14   -0.09   -0.05    0.03    0.10    0.10    0.14       H   11 of 11
+2004     -0.27   -0.15   -0.09    0.06    0.18    0.20    0.27       H   12 of 12
+2005     -0.43   -0.25   -0.15    0.10    0.29    0.31    0.43       H    9 of 9
+2006     -0.44   -0.25   -0.15    0.09    0.30    0.32    0.44       H   12 of 12
+2007     -0.45   -0.26   -0.16    0.10    0.31    0.33    0.45       H   12 of 12
+2008     -0.68   -0.41   -0.25    0.16    0.46    0.49    0.67       H   12 of 12
+2009     -0.26   -0.16   -0.10    0.06    0.18    0.18    0.25       H   12 of 12
+2010     -0.35   -0.21   -0.12    0.08    0.24    0.26    0.35       H   12 of 12
+2011     -0.51   -0.30   -0.18    0.11    0.35    0.37    0.51       H   12 of 12
+2012     -0.51   -0.30   -0.18    0.12    0.35    0.37    0.51       H   12 of 12
+2013     -0.51   -0.32   -0.19    0.12    0.35    0.36    0.50       H   12 of 12
+2014     -0.50   -0.32   -0.19    0.12    0.34    0.35    0.49       H   12 of 12
+2015     -0.31   -0.21   -0.12    0.08    0.21    0.22    0.30       H   12 of 12
+2016     -0.26   -0.16   -0.09    0.06    0.18    0.18    0.25       H   12 of 12
+2017     -0.28   -0.17   -0.10    0.06    0.19    0.20    0.28       H   12 of 12
+2018     -0.39   -0.24   -0.14    0.09    0.26    0.27    0.37       H   12 of 12
+2019     -0.36   -0.22   -0.13    0.08    0.24    0.25    0.35       H   12 of 12
+2020     -0.14   -0.09   -0.05    0.04    0.10    0.10    0.14       H   10 of 11
+2021     -0.21   -0.13   -0.08    0.05    0.15    0.15    0.21       H   12 of 12
+2022     -0.45   -0.32   -0.19    0.12    0.31    0.30    0.41       H    3 of 3
+all      -0.25   -0.15   -0.09    0.06    0.17    0.18    0.24       H  465 of 466
+
+Over all 466 months H brings 0.24 more than A. Whoever knew the prices of every month beforehand would bring 0.24 more.
+
+Dollars of the day a barrel of crude. The prices are real (EIA, refiners in the United States), the refinery is invented.
+The survey has no price for electricity, coke and sulfur, so they bring nothing here. The power that a setting leaves stands beside it.
+Freight, catalysts, wages and credits for renewable fuel are not in it. A year's best setting is known when the year is over: this is no plan.
+Nothing here looks at the quality of the products. A real refinery draws no more kerosene than may stay liquid in a cold aeroplane, and FORL does not know that limit yet.
+# exit: 0
+
+$ forl refinery best --merey 200
+Eight settings of the crude tower, on Leona crude with 200 thousandths of Merey. A is the usual one.
+
+setting   kerosene  diesel  gas oil  power left, MW
+A             1000    1000     1000             8.8
+B              850    1000     1000             8.6
+C             1000     920     1000  refused: FORL-REF-106 outside_validity_box (exit 3): no single call helps: tier up, or use an admitted rung
+D             1000    1000      850             8.8
+E             1000    1030     1000             8.8
+F             1100    1000     1000             8.8
+G             1150     960     1000             8.8
+H             1200     950     1000             8.9
+
+What a setting brings more than A
+             B       D       E       F       G       H    best  in months
+2012     -0.47   -0.18    0.11    0.32    0.33    0.46       H   12 of 12
+2013     -0.47   -0.19    0.12    0.32    0.32    0.45       H   12 of 12
+2014     -0.46   -0.19    0.12    0.31    0.31    0.43       H   12 of 12
+2015     -0.29   -0.12    0.08    0.20    0.19    0.26       H   12 of 12
+2016     -0.24   -0.09    0.06    0.16    0.16    0.23       H   12 of 12
+2017     -0.26   -0.10    0.06    0.18    0.18    0.25       H   12 of 12
+2018     -0.36   -0.14    0.09    0.24    0.24    0.33       H   12 of 12
+2019     -0.33   -0.13    0.08    0.22    0.23    0.31       H   12 of 12
+2020     -0.13   -0.05    0.03    0.09    0.09    0.12       H   10 of 11
+2021     -0.19   -0.08    0.05    0.13    0.13    0.19       H   12 of 12
+all      -0.32   -0.13    0.08    0.22    0.22    0.30       H  118 of 119
+
+Over all 119 months H brings 0.30 more than A. Whoever knew the prices of every month beforehand would bring 0.30 more.
+
+Dollars of the day a barrel of crude. The prices are real (EIA, refiners in the United States), the refinery is invented.
+The survey has no price for electricity, coke and sulfur, so they bring nothing here. The power that a setting leaves stands beside it.
+Freight, catalysts, wages and credits for renewable fuel are not in it. A year's best setting is known when the year is over: this is no plan.
+Nothing here looks at the quality of the products. A real refinery draws no more kerosene than may stay liquid in a cold aeroplane, and FORL does not know that limit yet.
+# exit: 0
+
+$ forl refinery best --merey 200 --from 2020 --to 2020 --json
+{"merey":200,"lane":"synthetic","unit":"dollars of the day a barrel of crude, more than setting A","settings":[{"setting":"A","kerosene":1000,"diesel":1000,"gas_oil":1000,"power_left_mw":8.804325564360477},{"setting":"B","kerosene":850,"diesel":1000,"gas_oil":1000,"power_left_mw":8.61962485096628},{"setting":"C","kerosene":1000,"diesel":920,"gas_oil":1000,"refused":{"code":106,"what":"refinery/HYDROTREATER-1 has no answer for this hour: Model(OutsideRange { variable: \"oil over catalyst (1/h)\", value: 2.0933089812720165, supported: [2.1, 2.34] })"}},{"setting":"D","kerosene":1000,"diesel":1000,"gas_oil":850,"power_left_mw":8.792632467555366},{"setting":"E","kerosene":1000,"diesel":1030,"gas_oil":1000,"power_left_mw":8.811669383283013},{"setting":"F","kerosene":1100,"diesel":1000,"gas_oil":1000,"power_left_mw":8.836734295698738},{"setting":"G","kerosene":1150,"diesel":960,"gas_oil":1000,"power_left_mw":8.84317889018994},{"setting":"H","kerosene":1200,"diesel":950,"gas_oil":1000,"power_left_mw":8.85668131142172}],"years":[{"year":2020,"months":11,"best":"H","more":{"A":0,"B":-0.13021489780818385,"D":-0.05384569179242311,"E":0.034495046515324965,"F":0.09036997778522218,"G":0.0886329562511321,"H":0.1234011770177917},"months_won":{"A":0,"B":0,"D":0,"E":0,"F":1,"G":0,"H":10},"knowing_the_prices":0.12469045087022095}],"all":{"months":11,"best":"H","more":{"A":0,"B":-0.13021489780818385,"D":-0.05384569179242311,"E":0.034495046515324965,"F":0.09036997778522218,"G":0.0886329562511321,"H":0.1234011770177917},"months_won":{"A":0,"B":0,"D":0,"E":0,"F":1,"G":0,"H":10},"knowing_the_prices":0.12469045087022095}}
+# exit: 0
+
+$ forl refinery best --merey 1000
+FORL-REF-902 input_schema_unsupported (exit 5): supply input
+refinery/TOWER-1 has no answer for this hour: Model(InvalidOperation)
+# exit: 5
+
+$ forl refinery best --diesel 920
+forl: `--diesel` has no place here; it takes --merey, --from, --to, --json
+try: forl refinery hour --diesel 920
+# exit: 2

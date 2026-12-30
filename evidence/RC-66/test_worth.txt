@@ -1,0 +1,19 @@
+# command: cargo test -p forl-archetype --test worth
+# revision: 7cdd6c01bf64ded88c43aac7eb08c07560007952; host: x86_64-unknown-linux-gnu; CARGO_PROFILE_DEV_OPT_LEVEL=1, RUST_TEST_NOCAPTURE=1, RUST_TEST_THREADS=1
+   Compiling forl-flowsheet v0.0.0 (./crates/forl-flowsheet)
+   Compiling forl-archetype v0.0.0 (./crates/forl-archetype)
+    Finished `test` profile [optimized + debuginfo] target(s) in 18.84s
+     Running tests/worth.rs ($CARGO_TARGET_DIR/debug/build/forl-archetype/bffe80b7111dcc94/out/worth-bffe80b7111dcc94)
+
+running 5 tests
+test a_barrel_may_cost_what_its_products_bring_more ... ok
+test a_month_has_the_survey_s_prices_and_a_month_without_one_is_left_out ... ok
+test a_second_calculation_finds_the_same_winner_in_every_month ... told won [0, 0, 0, 0, 0, 1, 0, 118] of 119 months, apart at most 5.7e-14
+told more [0.0, -0.3498141910352467, -0.21629217804226433, -0.12984088725701512, 0.08229452938875188, 0.23873280920369983, 0.24698121055082248, 0.3410581780416714], knowing 0.34114720564461326
+ok
+test the_setting_that_earns_the_most_is_found_by_hand ... ok
+test the_stamped_forecast_comes_out_again_and_the_market_does_not_follow_it ... told apart at most [4.987104536258169e-5, 0.007841968160095192] dollars, FORL says 2.521 and the market paid -0.376
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 176.33s
+

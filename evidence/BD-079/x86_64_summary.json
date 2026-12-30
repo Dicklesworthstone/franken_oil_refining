@@ -1,0 +1,60 @@
+{
+ "authority_lines": 72,
+ "bead": "BD-079",
+ "exit_failed_step": 0,
+ "fixtures": {
+  "registry_load_refusal": 21,
+  "typed_parse_ok": 7
+ },
+ "fuzz": [
+  {
+   "inputs": 10000,
+   "outcomes": {
+    "decision_classes/act-outside-jurisdiction": 4,
+    "decision_classes/band-a-ceiling": 3,
+    "decision_classes/canadian-above-a2p": 2,
+    "decision_classes/jurisdiction-out-of-grammar": 31,
+    "decision_classes/jurisdiction-rows": 43,
+    "decision_classes/unknown-act": 21,
+    "decision_classes/worst-case-unspecified": 1,
+    "ok": 608,
+    "registry/bad-id": 41,
+    "registry/bad-value": 174,
+    "registry/missing-field": 766,
+    "registry/syntax": 8171,
+    "registry/unknown-field": 127,
+    "registry/wrong-type": 8
+   },
+   "panics": 0,
+   "registry": "decision_classes"
+  },
+  {
+   "inputs": 10000,
+   "outcomes": {
+    "decision_classes/act-outside-jurisdiction": 6,
+    "decision_classes/unknown-act": 5,
+    "human_acts/delegation-forbidden": 2,
+    "human_acts/jurisdiction-out-of-grammar": 11,
+    "human_acts/unknown-class": 7,
+    "human_acts/unknown-selector": 38,
+    "ok": 809,
+    "registry/bad-id": 50,
+    "registry/bad-value": 22,
+    "registry/missing-field": 437,
+    "registry/syntax": 8590,
+    "registry/unknown-field": 21,
+    "registry/wrong-type": 2
+   },
+   "panics": 0,
+   "registry": "human_acts"
+  }
+ ],
+ "host": "x86_64-unknown-linux-gnu",
+ "problems": [],
+ "refusal_lines": 21,
+ "registry_epochs": {
+  "decision_classes": "bd4aaaecac7003e2b52e441ba6d746010bc1eb9633cc1e7f1272457eeb512051",
+  "human_acts": "11a63ae736ba2c0e77c4fa48227dc6f63d8d7e56742bb49b13434c5a7d1e42c4"
+ },
+ "revision": "7cdd6c01bf64ded88c43aac7eb08c07560007952"
+}

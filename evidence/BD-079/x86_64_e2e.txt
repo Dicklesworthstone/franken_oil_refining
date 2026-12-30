@@ -1,0 +1,9 @@
+# command: scripts/e2e/bd_079_decision_class_registries.sh
+# revision: 7cdd6c01bf64ded88c43aac7eb08c07560007952; host: x86_64-unknown-linux-gnu
+step 1: the fixtures are what plant_authority.py writes
+step 1: both registries are what import_authority.py reads in the plan
+step 2: both shipped registries load at M0, alone and as a pair
+step 3: 21 planted fixtures refuse 902 registry_load_rejected with their declared lint id and row
+step 4: 7 typed_parse_ok fixtures load
+step 5: forl-registry bd_079 passed 20 test(s)
+bd_079: all five steps pass on x86_64-unknown-linux-gnu; evidence in $BUILD_SSD/logs/e66/e2e079/x86_64-unknown-linux-gnu
