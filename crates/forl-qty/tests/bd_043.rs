@@ -1,15 +1,11 @@
-//! BD-043.1, BD-043.2, and BD-044 acceptance tests for `forl-qty`: W-QTY-1 through W-QTY-3, and planted defect / honest
-//! control pairs for their laws. Money, ledgers and hazards are in `bd_043_3.rs`.
+//! BD-043 over the whole of `forl-qty`: W-QTY-1 to W-QTY-3 with planted defects and honest controls for their laws, a sale
+//! from the tank to its invoice, and whatever takes two amounts against every pair of bases. What belongs to one part is
+//! in `bd_043_1.rs` to `bd_043_3.rs`, and `scripts/e2e/bd_043_qty.py` says which test shows what the bead asks for.
 
-use forl_qty::{
-    Additivity, BasisVolumeAmount, BlendRuleCardId, CapacityBasis, CapacityDenominator,
-    CapacityStatus, ExtBy, HeatingValueBasis, HeatingValueDim, Ideality, MassDim, MassMedium,
-    MeasureUnitId, NoBasis, ObservedTemp, QtyError, QtyLaw, Quantity, ReportingConvention,
-    RoundingMode, RoundingPoint, RoundingRule, ShrinkageCard, ShrinkageCardId, StdTemp,
-    VcfCardGrade, VcfRuleCard, VolumeBasis, VolumeStage, WeightBasis, blend_api_by_ideal_volume,
-    combine_by_additivity, mass_in_air_to_vacuum,
-};
-use forl_types::SimTimeNs;
+use forl_qty::*;
+use forl_types::{CanonicalRecord, Refusal, SimTimeNs};
+use std::collections::BTreeMap;
+use std::num::{NonZeroU64, NonZeroU128};
 
 const TICKET: RoundingRule = RoundingRule {
     mode: RoundingMode::HalfEven,
@@ -293,4 +289,230 @@ fn audit_regressions_of_temperatures_and_cards() {
         coeff: 1.0,
     };
     assert!(absurd.shrinkage_fraction(50.0, 70.0, 50.0, 20.0).is_err());
+}
+
+fn code(error: &QtyError) -> u16 {
+    Refusal::try_from(error).unwrap().code().value()
+}
+
+fn unit(id: &str) -> MeasureUnitId {
+    MeasureUnitId::parse(id).unwrap()
+}
+
+fn over(num: i128, den: u128) -> Rational {
+    Rational::new(num, NonZeroU128::new(den).unwrap())
+}
+
+fn dollars_a_barrel(tenths_of_a_cent: i128, basis: &VolumeBasis) -> UnitPrice {
+    let usd = CurrencyId::parse("USD").unwrap();
+    let ten = NonZeroU64::new(10).unwrap();
+    UnitPrice::new(tenths_of_a_cent, ten, usd, unit("bbl"), Some(basis.clone())).unwrap()
+}
+
+/// W-QTY-2 as a ticket and as the sale that it settles. The numbers were worked out in exact fractions outside this crate.
+#[test]
+fn a_ticket_rounds_each_volume_once_and_its_invoice_is_exact_until_the_cent() {
+    let t_obs = ObservedTemp::from_fahrenheit(90.0).unwrap();
+    let measured = |stage| VolumeBasis::new(stage, Ideality::Measured);
+    let gov = BasisVolumeAmount::new(99_800_000_000, measured(VolumeStage::Gov { t_obs }));
+    let card = |grade| VcfRuleCard::new("vcf:site:11-1", grade, StdTemp::Std60F, 0.000_48, 0.0);
+    let table = card(VcfCardGrade::LicensedCustodyTable).unwrap();
+    // To a hundredth of a barrel.
+    let rule = RoundingRule {
+        granularity_minor: 10_000,
+        ..TICKET
+    };
+    let water = over(3, 1_000);
+    let std = StdTemp::Std60F;
+    let volumes = |ctpl| {
+        let ticket = table.custody_ticket(&gov, ctpl, water, rule).unwrap();
+        let stages = [VolumeStage::Gsv { std }, VolumeStage::Nsv { std }];
+        for (event, stage) in [&ticket.gsv, &ticket.nsv].into_iter().zip(stages) {
+            assert_eq!(event.rounded().basis, measured(stage));
+            assert_eq!(event.rule(), rule);
+            let read = RoundingEvent::<BasisVolumeAmount>::decode(&event.encode());
+            assert_eq!(read.as_ref(), Ok(event));
+        }
+        ticket
+    };
+    let shown = |e: &RoundingEvent<BasisVolumeAmount>| (e.rounded().amount.value(), e.residual());
+
+    let ticket = volumes(over(9_850, 10_000));
+    assert_eq!(shown(&ticket.gsv), (98_303_000_000, over(0, 1)));
+    assert_eq!(shown(&ticket.nsv), (98_008_090_000, over(1_000, 1)));
+    let longer = volumes(over(98_487, 100_000));
+    assert_eq!(shown(&longer.gsv), (98_290_030_000, over(-4_000, 1)));
+    assert_eq!(shown(&longer.nsv), (97_995_160_000, over(-90, 1)));
+
+    // At $71.235 a net barrel. The gross barrels of the same ticket have no cost.
+    let (gross, net) = (ticket.gsv.rounded(), ticket.nsv.rounded());
+    let price = dollars_a_barrel(71_235, &net.basis);
+    let cost = price.cost(net.amount, Some(&net.basis)).unwrap();
+    let cent = RoundingRule {
+        at: RoundingPoint::Invoice,
+        ..TICKET
+    };
+    let (money, event) = round_money(cent, &cost).unwrap();
+    assert_eq!(money.minor, 698_160_629);
+    assert_eq!(event.residual(), over(23, 200));
+    let wrong = price.cost(gross.amount, Some(&gross.basis)).unwrap_err();
+    assert_eq!(code(&wrong), 105);
+
+    // A record that leaves out something else than the rounding did.
+    let bytes = ticket.nsv.encode();
+    let mut less = bytes.clone();
+    let at = less.windows(16).rposition(|w| w == 1_000i128.to_le_bytes());
+    less[at.unwrap()] ^= 1;
+    let read = RoundingEvent::<BasisVolumeAmount>::decode(&less);
+    assert_eq!(code(&read.unwrap_err()), 902);
+
+    let factor = over(9_850, 10_000);
+    let open = card(VcfCardGrade::OpenEquation).unwrap();
+    let refused = open.custody_ticket(&gov, factor, water, rule).unwrap_err();
+    assert_eq!(code(&refused), 209);
+    // The factors apply once: the ticket's own gross volume is no observed one.
+    let again = table.custody_ticket(gross, factor, water, rule);
+    let from_gsv = QtyError::StageTransitionIllegal {
+        from: "GSV",
+        to: "GSV",
+    };
+    assert_eq!(again, Err(from_gsv));
+    let ideal = VolumeBasis::new(VolumeStage::Gov { t_obs }, Ideality::IdealVol60);
+    let ideal = BasisVolumeAmount::new(1, ideal);
+    let refused = table.custody_ticket(&ideal, factor, water, rule);
+    assert_eq!(refused, Err(QtyError::IdealVolumeNotConserved));
+    let debt = BasisVolumeAmount::new(-1, gov.basis.clone());
+    let (none, all) = (over(0, 1), over(1, 1));
+    for (gov, ctpl, sw, rule) in [
+        (&gov, factor, water, cent),
+        (&gov, none, water, rule),
+        (&gov, factor, all, rule),
+        (&gov, factor, over(-1, 9), rule),
+        (&debt, factor, water, rule),
+    ] {
+        let refused = table.custody_ticket(gov, ctpl, sw, rule).unwrap_err();
+        assert!(matches!(refused, QtyError::InvalidDomain { .. }));
+    }
+}
+
+/// Every stage at two temperatures of its kind, and each with every ideality.
+fn volume_bases() -> Vec<VolumeBasis> {
+    let warm = [41.0, 90.0].map(|f| ObservedTemp::from_fahrenheit(f).unwrap());
+    let card = ShrinkageCardId::parse("shrink:mpms-12-3").unwrap();
+    let ideal = [
+        Ideality::Measured,
+        Ideality::IdealVol60,
+        Ideality::ShrinkageCorrected { card },
+    ];
+    let observed = warm.map(|t_obs| [VolumeStage::Tov { t_obs }, VolumeStage::Gov { t_obs }]);
+    let standard = [StdTemp::Std60F, StdTemp::Std15C]
+        .map(|std| [VolumeStage::Gsv { std }, VolumeStage::Nsv { std }]);
+    let stages = observed.into_iter().chain(standard).flatten();
+    stages
+        .flat_map(|stage| ideal.clone().map(|ideal| VolumeBasis::new(stage, ideal)))
+        .collect()
+}
+
+/// Each of `all` against each: `tried` gives the outcome of everything that takes two amounts, and it has to be a refusal by
+/// 105 exactly where the two bases differ. Gives back how many were refused, by name.
+fn pairs<B: PartialEq + std::fmt::Debug>(
+    all: &[B],
+    mut tried: impl FnMut(&B, &B) -> Vec<(&'static str, Option<QtyError>)>,
+) -> BTreeMap<&'static str, usize> {
+    let mut refused = BTreeMap::new();
+    for one in all {
+        for two in all {
+            for (what, error) in tried(one, two) {
+                let found = error.as_ref().map(code);
+                let wanted = (one != two).then_some(105);
+                assert_eq!(found, wanted, "{what} of {one:?} and {two:?}: {error:?}");
+                *refused.entry(what).or_default() += usize::from(one != two);
+            }
+        }
+    }
+    refused
+}
+
+#[test]
+fn whatever_takes_two_amounts_refuses_two_bases() {
+    // Amounts from 1 to 2^40, the same in every run.
+    let mut state = 0x9e37_79b9_7f4a_7c15_u64;
+    let mut amount = move || {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        i128::from(state >> 24) + 1
+    };
+    let read = |value, basis: &VolumeBasis| {
+        let method = MeasurementMethod {
+            meter: MeterClass::Ultrasonic,
+            calibration: None,
+            bias_group: None,
+        };
+        let error = MeterError {
+            random: Amount::new(1_000),
+            bias: Amount::new(500),
+            source: UncertaintyRef::parse("prover:2026-12").unwrap(),
+        };
+        VolumeReading::new(Amount::new(value), basis.clone(), method, error)
+    };
+    let volumes = pairs(&volume_bases(), |one, two| {
+        let (x, y) = (amount(), amount());
+        let whole = |v, basis: &VolumeBasis| BasisVolumeAmount::new(v, basis.clone());
+        let float = |v: i128, basis: &VolumeBasis| {
+            Quantity::<VolumeDim, _>::new(v as f64, unit("bbl"), basis.clone()).unwrap()
+        };
+        let price = dollars_a_barrel(x, one);
+        let mut tried = vec![
+            ("sum", whole(x, one).checked_add(&whole(y, two)).err()),
+            ("float", float(x, one).checked_add(&float(y, two)).err()),
+            (
+                "cost",
+                price.cost(Amount::<MicroBblUnit>::new(y), Some(two)).err(),
+            ),
+        ];
+        // No meter reads an ideal volume.
+        if let (Ok(a), Ok(b)) = (read(x, one), read(y, two)) {
+            tried.push(("settle", reconcile(&a, &b).err()));
+            tried.push(("total", metered_total(&[a, b]).err()));
+        }
+        tried
+    });
+    let (all, metered) = (24 * 23, 16 * 15);
+    let wanted = [
+        ("cost", all),
+        ("float", all),
+        ("settle", metered),
+        ("sum", all),
+        ("total", metered),
+    ];
+    assert_eq!(volumes, BTreeMap::from(wanted));
+
+    fn blends<D: Dim, B: BasisTag>(all: &[B], tag: Additivity, id: &str) -> usize {
+        let made =
+            |value, basis: &B| Quantity::<D, B>::new(value, unit(id), basis.clone()).unwrap();
+        let refused = pairs(all, |one, two| {
+            let (a, b) = (made(2.0, one), made(3.0, two));
+            vec![("blend", combine(&tag, &[(a, 1.0), (b, 2.0)], None).err())]
+        });
+        refused["blend"]
+    }
+    let air = |rho_air_kg_m3| MassMedium::InAir {
+        rho_air_kg_m3,
+        rho_weights_kg_m3: 8_000.0,
+    };
+    let media = [MassMedium::Vacuum, air(1.2), air(1.1)];
+    let weighed = pairs(&media, |one, two| {
+        let tons =
+            |basis: &MassMedium| Quantity::<MassDim, _>::new(2.0, unit("t"), *basis).unwrap();
+        vec![("sum", tons(one).checked_add(&tons(two)).err())]
+    });
+    assert_eq!(weighed["sum"], 6);
+    let by_mass = Additivity::Extensive { by: ExtBy::Mass };
+    assert_eq!(blends::<MassDim, _>(&media, by_mass, "t"), 6);
+    let mean = Additivity::IntensiveWeighted {
+        basis: WeightBasis::MassFraction,
+    };
+    let heats = [HeatingValueBasis::Hhv, HeatingValueBasis::Lhv];
+    assert_eq!(blends::<HeatingValueDim, _>(&heats, mean, "MJ/kg"), 2);
 }

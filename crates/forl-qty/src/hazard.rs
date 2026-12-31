@@ -93,11 +93,19 @@ impl IntegratedHazard {
 /// let two = forl_qty::Probability(2.0);
 /// ```
 ///
-/// and a rate does not compare with one:
+/// a rate does not compare with one:
 ///
 /// ```compile_fail,E0308
 /// fn same(rate: forl_qty::FailureFrequency, p: forl_qty::Probability) -> bool {
 ///     p == rate
+/// }
+/// ```
+///
+/// and without a horizon it does not become one:
+///
+/// ```compile_fail,E0277
+/// fn some_day(rate: forl_qty::FailureFrequency) -> forl_qty::Probability {
+///     rate.into()
 /// }
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]

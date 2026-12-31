@@ -1,7 +1,8 @@
 //! §57.4 volume stages, `VolumeBasis`, `MassMedium` and `HeatingValueBasis`,
 //! and BD-044 `VcfRuleCard` / `ShrinkageCard` / `IdealVol60` non-conserved accounting (BD-043.2, BD-044).
 
-use crate::money::RoundingRule;
+use crate::exact::{BasisVolumeAmount, Rational};
+use crate::money::{RoundingEvent, RoundingPoint, RoundingRule, round_volume};
 use crate::unit::{
     BasisTag, FormId, MeasureUnitId, NoBasis, QtyError, QtyLaw, Quantity, ShrinkageCardId,
     canonical_f64,
@@ -98,7 +99,13 @@ pub enum TempBasis {
 /// The ONLY four legal volume states (§57.4, EDR C07).
 ///
 /// Contradictory combinations (e.g., standard-temperature TOV or observed-temperature GSV)
-/// are unrepresentable by construction.
+/// are unrepresentable by construction:
+///
+/// ```compile_fail,E0559
+/// fn net_at_the_tank(t_obs: forl_qty::ObservedTemp) -> forl_qty::VolumeStage {
+///     forl_qty::VolumeStage::Nsv { t_obs }
+/// }
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum VolumeStage {
     /// Total Observed Volume at observed temperature (includes free water and S&W).
@@ -237,7 +244,8 @@ impl BasisTag for VolumeBasis {
     }
 }
 
-/// Reporting convention governing custody/regulatory rounding (§57.4).
+/// Reporting convention governing custody/regulatory rounding (§57.4). A function that gives an `f64` only checks by it
+/// whether a ticket may be written. [`VcfRuleCard::custody_ticket`] works the ticket out and rounds it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReportingConvention {
     CustodyTicket { rounding: RoundingRule },
@@ -562,15 +570,7 @@ impl VcfRuleCard {
             });
         };
         if matches!(convention, ReportingConvention::CustodyTicket { .. }) {
-            basis.require_conserved_account()?;
-            if self.grade != VcfCardGrade::LicensedCustodyTable {
-                return Err(QtyError::CustodyCardRequired {
-                    detail: format!(
-                        "card {:?} is OpenEquation; custody ticket requires LicensedCustodyTable",
-                        self.card_id
-                    ),
-                });
-            }
+            self.require_custody(basis)?;
         }
         let gov = canonical_f64(gov_bbl, "gov_bbl")?;
         let ctl = canonical_f64(ctl, "ctl")?;
@@ -586,6 +586,61 @@ impl VcfRuleCard {
             gsv,
             VolumeBasis::new(VolumeStage::Gsv { std: self.std_temp }, basis.ideal.clone()),
         ))
+    }
+
+    /// Whether this card may settle a sale (INV-QTY-04), and of a volume that a tank holds (INV-QTY-02).
+    fn require_custody(&self, basis: &VolumeBasis) -> Result<(), QtyError> {
+        basis.require_conserved_account()?;
+        if self.grade != VcfCardGrade::LicensedCustodyTable {
+            return Err(QtyError::CustodyCardRequired {
+                detail: format!(
+                    "card {:?} is OpenEquation; custody ticket requires LicensedCustodyTable",
+                    self.card_id
+                ),
+            });
+        }
+        Ok(())
+    }
+
+    /// The standard volumes of a custody ticket, in whole micro-barrels (W-QTY-2). `ctpl` is the licensed table's factor
+    /// for temperature and pressure, and `sw` the fraction of sediment and water. The net volume is taken from the gross
+    /// one that the ticket shows. `rule` rounds both, and has to be a rule for a ticket.
+    pub fn custody_ticket(
+        &self,
+        gov: &BasisVolumeAmount,
+        ctpl: Rational,
+        sw: Rational,
+        rule: RoundingRule,
+    ) -> Result<CustodyTicket, QtyError> {
+        let VolumeStage::Gov { .. } = gov.basis.stage else {
+            return Err(QtyError::StageTransitionIllegal {
+                from: gov.basis.stage.name(),
+                to: "GSV",
+            });
+        };
+        self.require_custody(&gov.basis)?;
+        let wrong = |field, detail| Err(QtyError::InvalidDomain { field, detail });
+        if rule.at != RoundingPoint::CustodyTicket {
+            return wrong(
+                "RoundingRule.at",
+                "a ticket is rounded at the custody ticket",
+            );
+        }
+        if gov.amount.value() < 0 || ctpl.num() <= 0 {
+            return wrong("gov_to_gsv", "GOV must be >= 0 and CTPL must be > 0");
+        }
+        if sw.num() < 0 || sw.num().unsigned_abs() >= sw.den().get() {
+            return wrong("sw", "S&W fraction must lie in [0, 1)");
+        }
+        let std = self.std_temp;
+        let volume = |of: i128, factor: Rational, stage| {
+            let basis = VolumeBasis::new(stage, gov.basis.ideal.clone());
+            round_volume(rule, Rational::from_int(of).checked_mul(factor)?, &basis)
+        };
+        let (shown, gsv) = volume(gov.amount.value(), ctpl, VolumeStage::Gsv { std })?;
+        let dry = Rational::from_int(1).checked_sub(sw)?;
+        let (_, nsv) = volume(shown.amount.value(), dry, VolumeStage::Nsv { std })?;
+        Ok(CustodyTicket { gsv, nsv })
     }
 
     /// Advance `GSV -> NSV` by deducting sediment & water fraction (`sw_fraction` in `[0, 1)`).
@@ -614,6 +669,13 @@ impl VcfRuleCard {
             VolumeBasis::new(VolumeStage::Nsv { std }, basis.ideal.clone()),
         ))
     }
+}
+
+/// The gross and the net standard volume of one custody ticket, each with what its rounding left out.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CustodyTicket {
+    pub gsv: RoundingEvent<BasisVolumeAmount>,
+    pub nsv: RoundingEvent<BasisVolumeAmount>,
 }
 
 /// Shrinkage rule card for light/heavy hydrocarbon blending (BD-044, API MPMS Ch. 12.3 form).

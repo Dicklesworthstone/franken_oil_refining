@@ -3823,6 +3823,16 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 - An exchange rate on another time axis or from another game is refused with `FORL-REF-109`, not with an error without a code.
 - A probability comes only from a hazard with its horizon, and keeps its digits when the hazard is small.
 
+## 111) A custody ticket in whole micro-barrels, and the parts of forl-qty proven together (BD-043)
+
+- **A ticket is rounded by its rule.** The functions that lead from observed to net volume took the rounding rule of a custody ticket and never used it.
+  `VcfRuleCard::custody_ticket` works out the gross and the net standard volume exactly, rounds each once, and keeps what each rounding left out. A price for
+  net barrels then gives the cost of the ticket, which stays exact until the invoice's cent.
+- **Whatever takes two volumes with their bases was tried on every pair of the 24:** sums, costs, settling two meters and totals of readings. Each
+  refuses two different bases (105) and takes two alike. So do sums of weighed masses, and blends of masses and of heating values.
+- `scripts/e2e/bd_043_qty.sh` runs the three parts' own scripts on one tree, checks what shows each case of the bead, and writes the arm `qty` of
+  G-SUB-RESOLVE for each host. The arm reads Pending until both native hosts have shown their part with the same digests.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -12,11 +12,11 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 - `units`: the one table of dimensions (`Dim`, `DIMENSIONS`) and units (`UNITS`, `UnitRow`), with `registry_toml` and `contract_table`, which render it.
 - `unit`: `QtyLaw` (`INV-QTY-01..08`, `refusals`), `QtyError`, `MeasureUnitId`, `BasisTag`, `Quantity<D, B>`, `Additivity`, `BlendRuleCardId`, `ShrinkageCardId`, `BiasGroupId`, `ClaimRef`, `UncertaintyRef`, `PermitRef`, `FormId`, `BlendRule`, `combine`, `combine_by_additivity`, `sg_from_api`, `api_from_sg`, `blend_api_by_ideal_volume` (W-QTY-1).
 - `fs_boundary`: `Si` (FrankenSim's `Qty`), `to_fs` and `from_fs` for temperature, pressure, density and molar mass.
-- `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` and `Quantity::in_vacuum` (W-QTY-3), `HeatingValueBasis`, `VcfCardGrade`, `VcfRuleCard` (W-QTY-2), `ShrinkageCard`.
+- `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` and `Quantity::in_vacuum` (W-QTY-3), `HeatingValueBasis`, `VcfCardGrade`, `VcfRuleCard` and `CustodyTicket` (W-QTY-2), `ShrinkageCard`.
 - `reading`: `MeterClass`, `MeasurementMethod`, `MeterError`, `VolumeReading`, `reconcile`, `metered_total`.
 - `capacity`: `CapacityDenominator`, `CapacityStatus`, `CapacityBasis`, `Capacity`, `DatedCapacityTuple`.
 - `exact`: `ExactUnit`, `WholeUnit`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `MicroBblPerDay`, `Amount<U>`, `BasisVolumeAmount`, `ELEMENT_COLUMNS`, `ElementVec`, `StepDelta` (W-QTY-4), `Rational`.
-- `money`: `CurrencyId`, `Currency` (`Usd`, `Cad`) and `MinorUnit<C>`, `Money`, `ExactMoney`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5).
+- `money`: `CurrencyId`, `Currency` (`Usd`, `Cad`) and `MinorUnit<C>`, `Money`, `ExactMoney`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5), `round_volume`.
 - `hazard`: `FailureFrequency` (`HazardRate`), `IntegratedHazard`, `Probability` (FX-EDR-10).
 
 ## Invariants
@@ -32,6 +32,7 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 - A capacity has one encoding. Its unit is always `ubbl/d`, and `CapacityDenominator` alone says which day is meant. `DatedCapacityTuple` has a column for each day, and an empty one is refused (105) and never filled from the other.
 - Two masses add up only if they were weighed in the same medium (`INV-QTY-08`).
 - `UnitPrice::cost` and `FxRate::convert` give an `ExactMoney`, a fraction of minor units with its currency, and `round_money` is the only function that makes `Money` of it. It needs a rule with a `RoundingPoint`, and its `RoundingEvent` keeps exactly what the rounding left out (`INV-QTY-07`). Every mode rounds a debt as it rounds a claim, so `Down` goes towards zero and `Up` away from it.
+- `VcfRuleCard::custody_ticket` works out the gross and the net standard volume of a ticket in whole micro-barrels, and `round_volume` rounds each by the ticket's rule, with a `RoundingEvent` that keeps what was left out. The net volume follows from the gross one that the ticket shows. A card without a licensed table writes no ticket (209), and the functions that give an `f64` round nothing.
 - A price by volume says on which `VolumeBasis`, and a volume on another one has no cost (105). A price by the barrel a day is refused (105), because it could not say which day it means. The amount may be counted in another unit of the price's dimension, and the ratio is exact.
 - An exchange rate applies only to money of its own time axis and world (109, by `TimeAxis::check_as_of` of forl-types).
 - `ElementVec` refuses an overflow (102) and names the column. It has no encoding yet: the basis of the element ledgers waits for the owner (`OPEN-OWN-18`).

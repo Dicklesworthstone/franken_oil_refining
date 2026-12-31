@@ -1,7 +1,11 @@
 //! Money (plan §57.4, C0; INV-QTY-05 and -07; BD-043.3). Prices and exchange rates are exact fractions. What they give is
-//! an [`ExactMoney`], and only a rounding at a declared [`RoundingPoint`] turns that into whole minor units.
+//! an [`ExactMoney`], and only a rounding at a declared [`RoundingPoint`] turns that into whole minor units. The volumes of
+//! a custody ticket are rounded by the same rule ([`round_volume`]).
 
-use crate::exact::{Amount, ExactUnit, Rational, WholeUnit, canonical, decoder, encoder, overflow};
+use crate::exact::{
+    Amount, BasisVolumeAmount, ExactUnit, Rational, WholeUnit, canonical, decoder, encoder,
+    overflow,
+};
 use crate::unit::{BasisTag, MeasureUnitId, QtyError, QtyLaw};
 use crate::units::{Dim, VolumeDim, VolumeFlowDim};
 use crate::volume::VolumeBasis;
@@ -525,17 +529,18 @@ impl RoundingRule {
     }
 }
 
-/// The record of one rounding (INV-QTY-07). Only [`round_money`] makes one, so its residual is always
-/// `exact - rounded`, and the roundings of a book add up to what they left out.
+/// The record of one rounding (INV-QTY-07). Only [`round_money`] and [`round_volume`] make one, so its residual is always
+/// `exact - rounded`, and the roundings of a book add up to what they left out. The fractions count minor units of the
+/// money, or micro-barrels.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct RoundingEvent {
+pub struct RoundingEvent<T = Money> {
     rule: RoundingRule,
     exact: Rational,
-    rounded: Money,
+    rounded: T,
     residual: Rational,
 }
 
-impl RoundingEvent {
+impl<T> RoundingEvent<T> {
     #[must_use]
     pub const fn rule(&self) -> RoundingRule {
         self.rule
@@ -547,7 +552,7 @@ impl RoundingEvent {
     }
 
     #[must_use]
-    pub const fn rounded(&self) -> &Money {
+    pub const fn rounded(&self) -> &T {
         &self.rounded
     }
 
@@ -586,19 +591,66 @@ impl CanonicalRecord for RoundingEvent {
     }
 }
 
+impl CanonicalRecord for RoundingEvent<BasisVolumeAmount> {
+    type Error = QtyError;
+    const SCHEMA: &'static str = "forl.qty.volume_rounding_event.v1";
+
+    fn encode(&self) -> Vec<u8> {
+        let mut enc = encoder::<Self>();
+        self.rule.put(&mut enc);
+        self.exact.put(&mut enc);
+        enc.field(&self.rounded.encode());
+        self.residual.put(&mut enc);
+        enc.into_bytes()
+    }
+
+    /// Rounds again, and refuses a record that says something else.
+    fn decode(bytes: &[u8]) -> Result<Self, QtyError> {
+        let mut d = decoder::<Self>(bytes)?;
+        let rule = RoundingRule::take(&mut d)?;
+        let exact = Rational::take(&mut d)?;
+        let rounded = BasisVolumeAmount::decode(d.field()?)?;
+        Rational::take(&mut d)?;
+        let bad = d.error(DecodeErrorKind::InvalidValue);
+        d.finish()?;
+        let again = round_volume(rule, exact, &rounded.basis);
+        canonical(again.map(|(_, event)| event), bytes, bad)
+    }
+}
+
 /// Round at the rule's [`RoundingPoint`], and keep what that leaves out (INV-QTY-07).
 pub fn round_money(
     rule: RoundingRule,
     exact: &ExactMoney,
 ) -> Result<(Money, RoundingEvent), QtyError> {
+    let money = |minor| Money::new(minor, exact.ccy.clone());
+    round(rule, exact.minor, "round_money", money)
+}
+
+/// Round micro-barrels to multiples of `rule.granularity_minor` of them: a hundredth of a barrel is 10,000.
+pub fn round_volume(
+    rule: RoundingRule,
+    exact: Rational,
+    basis: &VolumeBasis,
+) -> Result<(BasisVolumeAmount, RoundingEvent<BasisVolumeAmount>), QtyError> {
+    let volume = |micro_bbl| BasisVolumeAmount::new(micro_bbl, basis.clone());
+    round(rule, exact, "round_volume", volume)
+}
+
+fn round<T: Clone>(
+    rule: RoundingRule,
+    exact: Rational,
+    what: &'static str,
+    made: impl Fn(i128) -> T,
+) -> Result<(T, RoundingEvent<T>), QtyError> {
     let step = u128::from(rule.granularity_minor);
     if step == 0 {
         return Err(QtyError::InvalidDomain {
             field: "RoundingRule.granularity_minor",
-            detail: "a multiple of nothing is no money",
+            detail: "nothing is a multiple of zero",
         });
     }
-    let (den, negative) = (exact.minor.den(), exact.minor.num() < 0);
+    let (den, negative) = (exact.den(), exact.num() < 0);
     let signed = |size: u128, negative: bool| {
         if negative {
             0i128.checked_sub_unsigned(size)
@@ -609,7 +661,7 @@ pub fn round_money(
     let rounded = || {
         let whole = den.get().checked_mul(step)?;
         // The size alone, so that both signs round alike.
-        let size = exact.minor.num().unsigned_abs();
+        let size = exact.num().unsigned_abs();
         let (steps, rest) = (size / whole, size % whole);
         let up = match rule.mode {
             RoundingMode::Down => false,
@@ -620,17 +672,17 @@ pub fn round_money(
             }
         };
         let minor = (steps + u128::from(up)).checked_mul(step)?;
-        // What was cut off has the sign of the money, and what was put on has the other.
+        // What was cut off has the sign of the amount, and what was put on has the other.
         let residual = if up { whole - rest } else { rest };
         Some((signed(minor, negative)?, signed(residual, negative != up)?))
     };
-    let (minor, residual) = rounded().ok_or(overflow("round_money"))?;
-    let money = Money::new(minor, exact.ccy.clone());
+    let (count, residual) = rounded().ok_or(overflow(what))?;
+    let there = made(count);
     let event = RoundingEvent {
         rule,
-        exact: exact.minor,
-        rounded: money.clone(),
+        exact,
+        rounded: there.clone(),
         residual: Rational::new(residual, den),
     };
-    Ok((money, event))
+    Ok((there, event))
 }

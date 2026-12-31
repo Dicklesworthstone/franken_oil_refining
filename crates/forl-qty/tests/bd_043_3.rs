@@ -653,7 +653,7 @@ fn a_record_that_says_what_cannot_be_is_refused() {
     let up = changed(&half, b"\x09half_even", b"\x07half_up");
     let nowhere = changed(&half, b"fa_slot", b"fa_slab");
     for wrong in [cent, up, nowhere] {
-        let read = RoundingEvent::decode(&wrong);
+        let read = RoundingEvent::<Money>::decode(&wrong);
         assert_eq!(refused("a rounding", read), (902, 5));
     }
     // Moles are no gallons.
