@@ -1,0 +1,138 @@
+{"question": "all", "score_a": ["F1-PADD1-utilization-2026-12-11", "F1-PADD2-utilization-2026-12-11", "F1-PADD3-utilization-2026-12-11", "F1-PADD4-utilization-2026-12-11", "F1-PADD5-utilization-2026-12-11", "F2-PADD2-crude-stocks-2026-12-11", "F2-PADD2-distillate-stocks-2026-12-11", "F2-PADD2-gasoline-stocks-2026-12-11", "F2-PADD3-crude-stocks-2026-12-11", "F2-PADD3-distillate-stocks-2026-12-11", "F2-PADD3-gasoline-stocks-2026-12-11", "F3-ontario-utilization-2026-12-15", "F3-quebec-eastern-utilization-2026-12-15", "F3-western-utilization-2026-12-15"], "score_b": ["F1-PADD1-utilization-2026-12-11", "F1-PADD2-utilization-2026-12-11", "F1-PADD3-utilization-2026-12-11", "F1-PADD4-utilization-2026-12-11", "F1-PADD5-utilization-2026-12-11", "F2-PADD2-crude-stocks-2026-12-11", "F2-PADD2-distillate-stocks-2026-12-11", "F2-PADD2-gasoline-stocks-2026-12-11", "F2-PADD3-crude-stocks-2026-12-11", "F2-PADD3-distillate-stocks-2026-12-11", "F2-PADD3-gasoline-stocks-2026-12-11", "F3-ontario-utilization-2026-12-15", "F3-quebec-eastern-utilization-2026-12-15", "F3-western-utilization-2026-12-15"], "verdict": "equal", "what": "questions"}
+{"question": "all", "score_a": ["F1-PADD1-utilization-2026-12-11", "F1-PADD2-utilization-2026-12-11", "F1-PADD3-utilization-2026-12-11", "F1-PADD4-utilization-2026-12-11", "F1-PADD5-utilization-2026-12-11", "F2-PADD2-crude-stocks-2026-12-11", "F2-PADD2-distillate-stocks-2026-12-11", "F2-PADD2-gasoline-stocks-2026-12-11", "F2-PADD3-crude-stocks-2026-12-11", "F2-PADD3-distillate-stocks-2026-12-11", "F2-PADD3-gasoline-stocks-2026-12-11"], "score_b": ["F1-PADD1-utilization-2026-12-11", "F1-PADD2-utilization-2026-12-11", "F1-PADD3-utilization-2026-12-11", "F1-PADD4-utilization-2026-12-11", "F1-PADD5-utilization-2026-12-11", "F2-PADD2-crude-stocks-2026-12-11", "F2-PADD2-distillate-stocks-2026-12-11", "F2-PADD2-gasoline-stocks-2026-12-11", "F2-PADD3-crude-stocks-2026-12-11", "F2-PADD3-distillate-stocks-2026-12-11", "F2-PADD3-gasoline-stocks-2026-12-11"], "verdict": "equal", "what": "scored"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "93.8", "score_b": "93.8", "verdict": "equal", "what": "outcome"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "blake3:be8d53e53f16373b4ca18a4fd650c5faf836d5b8db533062f9de7acf6098f4f5", "score_b": "blake3:be8d53e53f16373b4ca18a4fd650c5faf836d5b8db533062f9de7acf6098f4f5", "verdict": "equal", "what": "registration"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "2.389333333333333333333333333", "score_b": "896/375", "verdict": "equal", "what": "forecast"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "blake3:080112048e4855ce80a54cf8ef943f7c0e2cfa188d9156ce9a18b6fed7852921", "score_b": "blake3:080112048e4855ce80a54cf8ef943f7c0e2cfa188d9156ce9a18b6fed7852921", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "1.300095238095238095238095238", "score_b": "13651/10500", "verdict": "equal", "what": "Persistence"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "blake3:c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f", "score_b": "blake3:c39bd72bbb7566d98bbd0e82a842124e9892738553e03a726c0306ddba50588f", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "2.724166666666666666666666667", "score_b": "3269/1200", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F1-PADD1-utilization-2026-12-11", "score_a": "-0.3348333333333333333333333333", "score_b": "-2009/6000", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "98.5", "score_b": "98.5", "verdict": "equal", "what": "outcome"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "blake3:bde56487bfe0e89783d0570a06401c1a6a2dc0a11c6ba12761fd3d738dd2383e", "score_b": "blake3:bde56487bfe0e89783d0570a06401c1a6a2dc0a11c6ba12761fd3d738dd2383e", "verdict": "equal", "what": "registration"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "2.694708333333333333333333333", "score_b": "64673/24000", "verdict": "equal", "what": "forecast"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "blake3:53c2c3ee5417c2f98adfd69a885b8f5092a9c53504d0404eccc7e43d5fc67592", "score_b": "blake3:53c2c3ee5417c2f98adfd69a885b8f5092a9c53504d0404eccc7e43d5fc67592", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "1.133416666666666666666666667", "score_b": "13601/12000", "verdict": "equal", "what": "Persistence"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "blake3:a7b2ef055c17878b71d88eaf8cbbe830acc6953760b7754a778c6592588ac150", "score_b": "blake3:a7b2ef055c17878b71d88eaf8cbbe830acc6953760b7754a778c6592588ac150", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "1.298083333333333333333333333", "score_b": "15577/12000", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F1-PADD2-utilization-2026-12-11", "score_a": "1.396625", "score_b": "11173/8000", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "99.4", "score_b": "99.4", "verdict": "equal", "what": "outcome"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "blake3:61cecd04bf21403261e0b85dd422ff0e80616f23a34d371009a843ebdc02824d", "score_b": "blake3:61cecd04bf21403261e0b85dd422ff0e80616f23a34d371009a843ebdc02824d", "verdict": "equal", "what": "registration"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "0.9840416666666666666666666667", "score_b": "23617/24000", "verdict": "equal", "what": "forecast"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "blake3:2d08f06bd2a9783707d0e48c1495514a3c69edba710eb6585c8fe7aeb6f53dae", "score_b": "blake3:2d08f06bd2a9783707d0e48c1495514a3c69edba710eb6585c8fe7aeb6f53dae", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "0.6208333333333333333333333333", "score_b": "149/240", "verdict": "equal", "what": "Persistence"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "blake3:31702f164d71dd8c683cd48a3afd6623704ee2b93811601aa85545a40d32186d", "score_b": "blake3:31702f164d71dd8c683cd48a3afd6623704ee2b93811601aa85545a40d32186d", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "1.121166666666666666666666667", "score_b": "6727/6000", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F1-PADD3-utilization-2026-12-11", "score_a": "-0.137125", "score_b": "-1097/8000", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "92.5", "score_b": "92.5", "verdict": "equal", "what": "outcome"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "blake3:f02fc1926c93658d07e6f3c15598b9eaef2a124b68947eca61be986f80f4421e", "score_b": "blake3:f02fc1926c93658d07e6f3c15598b9eaef2a124b68947eca61be986f80f4421e", "verdict": "equal", "what": "registration"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "2.39175", "score_b": "9567/4000", "verdict": "equal", "what": "forecast"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "blake3:468bfe3a604b862f569aa5d2c41e94a6565abbdd1639b86f7bd5809feced1305", "score_b": "blake3:468bfe3a604b862f569aa5d2c41e94a6565abbdd1639b86f7bd5809feced1305", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "1.605916666666666666666666667", "score_b": "19271/12000", "verdict": "equal", "what": "Persistence"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "blake3:9b9b090d489422cb04e44bf1eb92280147742c34103e61ac38b38082e70c198e", "score_b": "blake3:9b9b090d489422cb04e44bf1eb92280147742c34103e61ac38b38082e70c198e", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "1.996416666666666666666666667", "score_b": "23957/12000", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F1-PADD4-utilization-2026-12-11", "score_a": "0.3953333333333333333333333333", "score_b": "593/1500", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "85.8", "score_b": "85.8", "verdict": "equal", "what": "outcome"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "blake3:7f490b855a9222a48734477275cae933256de39ef2995bc1a9fd7d39356b06b5", "score_b": "blake3:7f490b855a9222a48734477275cae933256de39ef2995bc1a9fd7d39356b06b5", "verdict": "equal", "what": "registration"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "8.482333333333333333333333333", "score_b": "25447/3000", "verdict": "equal", "what": "forecast"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "blake3:69b7d3c44f8c5e31e7107abf9fd83195e2622e8fdd58a7b6fb7f728201b0ac39", "score_b": "blake3:69b7d3c44f8c5e31e7107abf9fd83195e2622e8fdd58a7b6fb7f728201b0ac39", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "4.631219298245614035087719298", "score_b": "527959/114000", "verdict": "equal", "what": "Persistence"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "blake3:95bf8aced6d9d594a08a847f8f973d03031ec64b38f05257a995581b946f5523", "score_b": "blake3:95bf8aced6d9d594a08a847f8f973d03031ec64b38f05257a995581b946f5523", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "1.940916666666666666666666667", "score_b": "23291/12000", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F1-PADD5-utilization-2026-12-11", "score_a": "6.541416666666666666666666667", "score_b": "78497/12000", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "104030.0", "score_b": "104030.0", "verdict": "equal", "what": "outcome"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "blake3:87145287cf2ac32bbc6a4ed1764661e099db22a785d0bcc49565cf359c94c6da", "score_b": "blake3:87145287cf2ac32bbc6a4ed1764661e099db22a785d0bcc49565cf359c94c6da", "verdict": "equal", "what": "registration"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "3048.105347652790079716563330", "score_b": "55060975/18064", "verdict": "equal", "what": "forecast"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "blake3:146a5e015da0c511d5491a170195c2d7b16315141084a7fa62009bfb4dfc099b", "score_b": "blake3:146a5e015da0c511d5491a170195c2d7b16315141084a7fa62009bfb4dfc099b", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "2001.344713349713349713349713", "score_b": "488728379/244200", "verdict": "equal", "what": "Persistence"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "blake3:bf77e2677fc46526d0007a6bcb656d21200cd67798ceef02a29880f0e1346873", "score_b": "blake3:bf77e2677fc46526d0007a6bcb656d21200cd67798ceef02a29880f0e1346873", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "3800.125373831775700934579439", "score_b": "81322683/21400", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F2-PADD2-crude-stocks-2026-12-11", "score_a": "-752.0200261789856212180161089", "score_b": "-36338510089/48321200", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "49424.0", "score_b": "49424.0", "verdict": "equal", "what": "outcome"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "blake3:02eb491b78a7843b46e7fdc149dbdf33cd69c9a9bf9b31af455e44d467719005", "score_b": "blake3:02eb491b78a7843b46e7fdc149dbdf33cd69c9a9bf9b31af455e44d467719005", "verdict": "equal", "what": "registration"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "657.5195045045045045045045045", "score_b": "14596933/22200", "verdict": "equal", "what": "forecast"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "blake3:d6b07590769103a2a2281f007b2df1f39cdce4a3685ac78d5943995295e55ce8", "score_b": "blake3:d6b07590769103a2a2281f007b2df1f39cdce4a3685ac78d5943995295e55ce8", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "2286.507158469945355191256831", "score_b": "41843081/18300", "verdict": "equal", "what": "Persistence"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "blake3:9f125d207c0c15374771a704cbb63e3fe43bf4e9b04463b224ffb6d299c269c3", "score_b": "blake3:9f125d207c0c15374771a704cbb63e3fe43bf4e9b04463b224ffb6d299c269c3", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "909.5158905852417302798982188", "score_b": "71487949/78600", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F2-PADD2-gasoline-stocks-2026-12-11", "score_a": "-251.9963860807372257753937143", "score_b": "-73285589/290820", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "26756.0", "score_b": "26756.0", "verdict": "equal", "what": "outcome"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "blake3:c0962b6be2163e53d3621ddf0eb32b078ac9b469ac952a443c847bd4d8ae2937", "score_b": "blake3:c0962b6be2163e53d3621ddf0eb32b078ac9b469ac952a443c847bd4d8ae2937", "verdict": "equal", "what": "registration"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "573.7835565476190476190476190", "score_b": "7711651/13440", "verdict": "equal", "what": "forecast"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "blake3:94e17e1e7ed5a8bc478c0c4cbbf09de8996eb4a396ae34e172f61d97b32103d5", "score_b": "blake3:94e17e1e7ed5a8bc478c0c4cbbf09de8996eb4a396ae34e172f61d97b32103d5", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "2485.5725", "score_b": "994229/400", "verdict": "equal", "what": "Persistence"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "blake3:04c16798424432f2481a0f4f593fa826adbb6549036eec4652bee81723d8383c", "score_b": "blake3:04c16798424432f2481a0f4f593fa826adbb6549036eec4652bee81723d8383c", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "904.5785301837270341207349081", "score_b": "17232221/19050", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F2-PADD2-distillate-stocks-2026-12-11", "score_a": "-330.7949736361079865016872891", "score_b": "-941045541/2844800", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "244075.0", "score_b": "244075.0", "verdict": "equal", "what": "outcome"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "blake3:b7ec146d0e740b01ba872c384cc5477e9468f57996c255de4454ff84a649c79a", "score_b": "blake3:b7ec146d0e740b01ba872c384cc5477e9468f57996c255de4454ff84a649c79a", "verdict": "equal", "what": "registration"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "9305.614626436781609195402299", "score_b": "323835389/34800", "verdict": "equal", "what": "forecast"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "blake3:5b51a4f9639204acacb28f1892f6ea92c5bb84c892039ade7b74607b337828ab", "score_b": "blake3:5b51a4f9639204acacb28f1892f6ea92c5bb84c892039ade7b74607b337828ab", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "6038.405604982206405693950178", "score_b": "67871679/11240", "verdict": "equal", "what": "Persistence"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "blake3:2725c40cfd6c2b88a76e0a36fe7239a4182d47e4f064cd9683c1ce94cef3bcd3", "score_b": "blake3:2725c40cfd6c2b88a76e0a36fe7239a4182d47e4f064cd9683c1ce94cef3bcd3", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "3641.592810410697230181470869", "score_b": "1525099069/418800", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F2-PADD3-crude-stocks-2026-12-11", "score_a": "5664.021816026084379013931430", "score_b": "286627824/50605", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "87028.0", "score_b": "87028.0", "verdict": "equal", "what": "outcome"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "blake3:66133b9eb7d650d89a838bd83cae03023559c645b9d82e6850bd9a8f668b8771", "score_b": "blake3:66133b9eb7d650d89a838bd83cae03023559c645b9d82e6850bd9a8f668b8771", "verdict": "equal", "what": "registration"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "1906.436251868460388639760837", "score_b": "510162341/267600", "verdict": "equal", "what": "forecast"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "blake3:b29bdf76bccd2b9d4809a28ce0c91bf7db1f78acfa508830c8e3196f9437175c", "score_b": "blake3:b29bdf76bccd2b9d4809a28ce0c91bf7db1f78acfa508830c8e3196f9437175c", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "1461.255526315789473684210526", "score_b": "5552771/3800", "verdict": "equal", "what": "Persistence"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "blake3:b7e402054916e60a509c17861107448a8043f00b8f469330846f24934218f0ce", "score_b": "blake3:b7e402054916e60a509c17861107448a8043f00b8f469330846f24934218f0ce", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "1077.609617834394904458598726", "score_b": "16918471/15700", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F2-PADD3-gasoline-stocks-2026-12-11", "score_a": "828.8266340340654841811621110", "score_b": "34821659141/42013200", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": false, "score_b": false, "verdict": "equal", "what": "pending"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "44433.0", "score_b": "44433.0", "verdict": "equal", "what": "outcome"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "blake3:7912fceb7f41ed85b4e670c6907666687ea16308db8d7508365c1860ee8c4afd", "score_b": "blake3:7912fceb7f41ed85b4e670c6907666687ea16308db8d7508365c1860ee8c4afd", "verdict": "equal", "what": "registration"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "764.0446648385131017672151127", "score_b": "250759459/328200", "verdict": "equal", "what": "forecast"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": ["Persistence", "SeasonalNaive"], "score_b": ["Persistence", "SeasonalNaive"], "verdict": "equal", "what": "baselines"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "blake3:333f2da4c6321179ad162616b1d6d6962fb73288bc9a08e7141fda1a73c14584", "score_b": "blake3:333f2da4c6321179ad162616b1d6d6962fb73288bc9a08e7141fda1a73c14584", "verdict": "equal", "what": "Persistence registration"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "567.0314622641509433962264151", "score_b": "12021067/21200", "verdict": "equal", "what": "Persistence"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "blake3:311b6eb3dbaf06b72f0aa40336b5eb13160bfb76c5f63e03e61572e22bbe79a7", "score_b": "blake3:311b6eb3dbaf06b72f0aa40336b5eb13160bfb76c5f63e03e61572e22bbe79a7", "verdict": "equal", "what": "SeasonalNaive registration"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "1251.734654088050314465408805", "score_b": "19902581/15900", "verdict": "equal", "what": "SeasonalNaive"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "SeasonalNaive", "score_b": "SeasonalNaive", "verdict": "equal", "what": "primary baseline"}
+{"question": "F2-PADD3-distillate-stocks-2026-12-11", "score_a": "-487.6899892495372126981936923", "score_b": "-8483172287/17394600", "verdict": "equal", "what": "forecast minus SeasonalNaive"}
+{"question": "F3-ontario-utilization-2026-12-15", "score_a": true, "score_b": true, "verdict": "equal", "what": "pending"}
+{"question": "F3-quebec-eastern-utilization-2026-12-15", "score_a": true, "score_b": true, "verdict": "equal", "what": "pending"}
+{"question": "F3-western-utilization-2026-12-15", "score_a": true, "score_b": true, "verdict": "equal", "what": "pending"}
+{"question": "F1", "score_a": 5, "score_b": 5, "verdict": "equal", "what": "questions"}
+{"question": "F1", "score_a": "3.388433333333333333333333333", "score_b": "101653/30000", "verdict": "equal", "what": "forecast, mean of 5 questions"}
+{"question": "F1", "score_a": "1.858296240601503759398496241", "score_b": "1235767/665000", "verdict": "equal", "what": "Persistence, mean of 5 questions"}
+{"question": "F1", "score_a": 5, "score_b": 5, "verdict": "equal", "what": "questions"}
+{"question": "F1", "score_a": "3.388433333333333333333333333", "score_b": "101653/30000", "verdict": "equal", "what": "forecast, mean of 5 questions"}
+{"question": "F1", "score_a": "1.81615", "score_b": "36323/20000", "verdict": "equal", "what": "SeasonalNaive, mean of 5 questions"}
+{"question": "F2", "score_a": 6, "score_b": 6, "verdict": "equal", "what": "questions"}
+{"question": "F2", "score_a": "2709.250658641444788573748950", "score_b": "6456773556385922027/2383232254937856", "verdict": "equal", "what": "forecast, mean of 6 questions"}
+{"question": "F2", "score_a": "2473.352827563634254613165611", "score_b": "62553067121579677/25290798152400", "verdict": "equal", "what": "Persistence, mean of 6 questions"}
+{"question": "F2", "score_a": 6, "score_b": 6, "verdict": "equal", "what": "questions"}
+{"question": "F2", "score_a": "2709.250658641444788573748950", "score_b": "6456773556385922027/2383232254937856", "verdict": "equal", "what": "forecast, mean of 6 questions"}
+{"question": "F2", "score_a": "1930.859479488981152406781828", "score_b": "71869216174691240591/37221360196399200", "verdict": "equal", "what": "SeasonalNaive, mean of 6 questions"}

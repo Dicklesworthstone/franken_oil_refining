@@ -3761,6 +3761,17 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
   the study declares them. A marked row without either is refused.
 - No row is marked yet. The push gate reads a commit with the program of `main`, so the program learns the new members first, and the rows get them in the next push.
 
+## 106) Two programs give the first forecasts the same scores (RC-25)
+
+- [`independent_scores.py`](scripts/forecast/independent_scores.py) scores the public forecasts again. An AI agent wrote it from the preregistered
+  rules and the files that EIA served, and was told not to open the first scorer. It is the same kind of author, so a mistake that both make alike
+  is not excluded.
+- All 138 numbers that both programs give are equal as exact fractions: 11 forecasts, 22 baselines, their differences and the means of the two families.
+- It also checks every id and link of the ledger, all 90 time stamps offline, and four changed copies. Each change is noticed. A ledger that is
+  forged throughout is given away by its time stamps alone.
+- What no program here notices: a forged outcome whose file, bundle and line are all changed together. Only the public git history shows that.
+- The three Canadian questions are still open, and RC-06 and RC-25 with them. How they will be read was written down before their week was published.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
