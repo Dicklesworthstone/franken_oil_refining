@@ -8,6 +8,8 @@ release, and gives the reporting week it found, when the bytes were captured, an
   PubliclyAvailableAtTime  a late capture: the publisher's own statements bound when the bytes were first public
   RecordedBySystem         the bytes were in this archive at captured_utc, and nothing earlier is claimed
 Status per question: Captured, Pending (its due time has not passed) or Missing (its due time has passed).
+Canada's regulator names no release time. Its three questions have none here either: they are Pending until a file with the
+week is captured, and `last_checked_utc` says when somebody last looked. Their `release_due` is the last moment to register.
 
 Exit 0: nothing due is missing. Exit 8: something due is missing. Exit 5: a stored object is absent or does not verify.
 """
@@ -51,8 +53,9 @@ def cer_rows(questions, ledger, store, as_of):
     out = []
     for q in questions:
         week, region = q["target_week"], q["cer_region"]
-        row = {"qid": q["qid"], "source_id": cer.SOURCE, "week": week, "due_utc": q["release_due"],
-               "captures_checked": len(read),
+        row = {"qid": q["qid"], "source_id": cer.SOURCE, "week": week, "due_utc": None,
+               "registration_cutoff_utc": q["release_due"], "captures_checked": len(read),
+               "last_checked_utc": read[-1][0]["utc"] if read else None,
                "latest_week_captured": max((p for _, rows in read for r, p in rows if r == region), default=None)}
         for c, rows in read:
             hit = rows.get((region, week))
@@ -69,7 +72,8 @@ def check(questions, ledger, store, as_of):
     rows = (wpsr_rows([q for q in questions if q["family"] in ("F1", "F2")], ledger, store, as_of)
             + cer_rows([q for q in questions if q["family"] == "F3"], ledger, store, as_of))
     for row in rows:
-        row.setdefault("status", "Missing" if ff.epoch(row["due_utc"]) <= ff.epoch(as_of) else "Pending")
+        passed = row["due_utc"] is not None and ff.epoch(row["due_utc"]) <= ff.epoch(as_of)
+        row.setdefault("status", "Missing" if passed else "Pending")
     count = {s: sum(r["status"] == s for r in rows) for s in ("Captured", "Pending", "Missing")}
     return {"check": "forecast round-1 capture check", "round": ROUND, "as_of": as_of, "questions": len(rows),
             "count": count, "rows": rows, "qualification_asserted": False}
@@ -99,7 +103,7 @@ def main(argv=None):
             fh.write(text)
     for row in report["rows"]:
         print(f"{row['status']:9} {row['qid']:46} {row.get('observed', '-'):>9} {row.get('unit', '')}"
-              + (f" (latest week captured {row['latest_week_captured']})" if row["status"] != "Captured" and "latest_week_captured" in row else ""))
+              + (f" (latest week captured {row['latest_week_captured']}, last looked {row['last_checked_utc']})" if row["status"] != "Captured" and "latest_week_captured" in row else ""))
     print(json.dumps(report["count"]))
     return 8 if report["count"]["Missing"] else 0
 

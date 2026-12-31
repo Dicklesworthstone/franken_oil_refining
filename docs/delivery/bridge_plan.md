@@ -118,7 +118,7 @@ itself included. "Closes?" asks whether finishing the listed beads would meet th
 | GOAL-05 Agents run a whole company | Core | NOT_STARTED | One planner's month is settled at made-up prices (RC-10.2). No seat decides about money; no company | BD-269.5 (94) | Yes, very late |
 | GOAL-06 A staged path to a real company | Important | PARTIAL | Authority checks, single-use tokens, dev signer, all tested. No daemon, no pilot | BD-084 (17), BD-222 (22), BD-223 (25), BD-228 to 235 (deferred) | Needs the owner |
 | GOAL-07 Legible to agents: CLI, MCP, TUI | Core | PARTIAL | Refusals teach and JSON types exist. An agent plays the refinery's month through three MCP tools (RC-49). No command surface | BD-101 (18), BD-200 (39), BD-202 (56) | Yes, late |
-| GOAL-08 Evidence lane on every number; forecasts frozen | Core | PARTIAL | 39 registrations, two timestamps each. The 11 that fell due 2026-12-16 are scored since 2026-12-22, misses included (RC-05, RC-06); three Canadian ones resolve by 2027-01-04 | BD-050 (16), BD-132 (38) | **Not in time.** RC-07 for a round every week |
+| GOAL-08 Evidence lane on every number; forecasts frozen | Core | PARTIAL | 39 registrations, two timestamps each. The 11 that fell due 2026-12-16 are scored since 2026-12-22, misses included (RC-05, RC-06); three Canadian ones wait for the regulator's file with their week, probably in January | BD-050 (16), BD-132 (38) | **Not in time.** RC-07 for a round every week |
 | GOAL-09 The public record archived and used | Core, dated | PARTIAL | 5 of 10 captures complete, one designated copy | BD-013 (4), BD-072 (19), BD-193 (50) | Needs the owner |
 | GOAL-10 A materials catalogue | Nice to have now | NOT_STARTED | No `forl-matdb` | BD-098 (8), BD-248.3 (67) | Yes |
 | GOAL-11 Value measured, never asserted | Core | NOT_STARTED | `OwnerValue` is a name in contract types | BD-164 (38), BD-168 (43) | Yes, late |
@@ -272,7 +272,9 @@ content. Five things that are not features were not.
 2. **The critical path cannot move.** BD-031's open criterion needs BD-196's verb registry, and BD-196 waits on BD-031. Every
    other root waits on the owner.
 3. **The forecasts cannot be scored in time.** The releases that resolve them are being published now. EIA keeps dated editions,
-   so a late capture proves less but is possible. The CER file (three questions, cutoff 2027-01-04) is overwritten in place.
+   so a late capture proves less but is possible. The CER file (three questions) is overwritten in place.
+   *Corrected on 2026-12-30: 2027-01-04 was the last moment to register those three, and not a deadline for the capture. The
+   file keeps every week since 1990, so a late capture loses the proof of what was published first, and not the week.*
 4. **Code and tracker have separated.** The physics exists while its beads read `open` and blocked.
 5. **Integration comes last.** The riskiest facts (speed, contracts, plan against actual) would be learned last.
 
@@ -803,7 +805,7 @@ someone who did not build the thing, check across beads, and one closes the epic
 | Done on 2026-12-29 | Name an off-site store for the archive (BD-002, OPEN-DATA-03) | Default. Met since 2026-12-29: the owner's workstation and a server that the owner rents each hold every registered file (ADR-031 A) | BD-289's recorded copy run and the check from a second machine (BD-038) are still to come |
 | 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | Ruled: ADR-030 E. Applied: a second client confirmed all 26 files gone, and 9 have an Internet Archive copy | Nothing is lost. Four NEI files are gone in the same way, but the ruling did not name them |
 | 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | Allowed. It runs on 30 or 31 December | The final 2026 state of that docket is not recorded |
-| 2027-01-04 | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions may become unresolvable |
+| Now | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions stay open until the file with their week is fetched. The later that is, the weaker the proof of what was published first |
 | Now | Allow the weekly forecast round, and choose its host (RC-07) | Ruled: ADR-030 H. It waits for the EIA key | One more round is lost every week |
 | Now | Rule A to D (RC-08) | Ruled: ADR-030 A, B, C, D | - |
 | Now | Sign `BUDGET-AMEND` (BD-027) | Ruled: ADR-030 F. Three more limits rose on 2026-12-29 (ADR-031 B). The share of checking code is under its 15% cap now, and the cap stays | - |

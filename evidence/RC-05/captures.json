@@ -1,5 +1,5 @@
 {
- "as_of": "2026-12-23T17:03:53.643965Z",
+ "as_of": "2026-12-31T01:31:46Z",
  "check": "forecast round-1 capture check",
  "count": {
   "Captured": 11,
@@ -253,28 +253,34 @@
    "week": "2026-12-11"
   },
   {
-   "captures_checked": 2,
-   "due_utc": "2027-01-04T05:00:00Z",
+   "captures_checked": 3,
+   "due_utc": null,
+   "last_checked_utc": "2026-12-31T01:31:23.113517Z",
    "latest_week_captured": "2026-11-17",
    "qid": "F3-ontario-utilization-2026-12-15",
+   "registration_cutoff_utc": "2027-01-04T05:00:00Z",
    "source_id": "SRC:CA-13",
    "status": "Pending",
    "week": "2026-12-15"
   },
   {
-   "captures_checked": 2,
-   "due_utc": "2027-01-04T05:00:00Z",
+   "captures_checked": 3,
+   "due_utc": null,
+   "last_checked_utc": "2026-12-31T01:31:23.113517Z",
    "latest_week_captured": "2026-11-17",
    "qid": "F3-quebec-eastern-utilization-2026-12-15",
+   "registration_cutoff_utc": "2027-01-04T05:00:00Z",
    "source_id": "SRC:CA-13",
    "status": "Pending",
    "week": "2026-12-15"
   },
   {
-   "captures_checked": 2,
-   "due_utc": "2027-01-04T05:00:00Z",
+   "captures_checked": 3,
+   "due_utc": null,
+   "last_checked_utc": "2026-12-31T01:31:23.113517Z",
    "latest_week_captured": "2026-11-17",
    "qid": "F3-western-utilization-2026-12-15",
+   "registration_cutoff_utc": "2027-01-04T05:00:00Z",
    "source_id": "SRC:CA-13",
    "status": "Pending",
    "week": "2026-12-15"

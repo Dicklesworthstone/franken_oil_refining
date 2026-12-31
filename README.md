@@ -181,7 +181,8 @@ Phase WK0 (week 0). This repository holds:
   the Cargo workspace skeleton (Commit 1, BD-021), the registry-lock ADR drafts (BD-020) and the first public
   forecast registrations (BD-015): 14 counted, uncalibrated entries across three families, each with two RFC 3161
   receipts. Eleven of them resolve on EIA's weekly report of 2026-12-16, which was captured on 2026-12-22. The
-  three Canadian ones resolve by 2027-01-04. The eleven are scored, misses included, in
+  three Canadian ones wait for the regulator's file, which runs five to six weeks behind. The eleven are
+  scored, misses included, in
   [`docs/forecast/round_1_results.md`](docs/forecast/round_1_results.md): the forecast beat its seasonal baseline
   on 6 and simple persistence on 2. One week is one observation, so this shows no skill either way;
 - the delivery documents: the watch list (BD-019), the human budget (BD-018), the counsel packet (BD-342) and the

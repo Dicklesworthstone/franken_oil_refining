@@ -8,7 +8,7 @@ build orchestrator, BD-026, sits three levels further on.
 | Done on 2026-12-29 | Name an off-site store for the archive (BD-002, OPEN-DATA-03) | Default. Met since 2026-12-29: the owner's workstation and a server that the owner rents each hold every registered file (ADR-031 A) | BD-289's recorded copy run and the check from a second machine (BD-038) are still to come |
 | 2026-12-24 | Rule on files the publisher cannot serve (WK0 gap rule) | Ruled: ADR-030 E. Applied: a second client confirmed all 26 files gone, and 9 have an Internet Archive copy | Nothing is lost. Four NEI files are gone in the same way, but the ruling did not name them |
 | 2026-12-31 | Allow the last EP 724 sweep (`scripts/e2e/bd_003_ep724.sh`) | Allowed. It runs on 30 or 31 December | The final 2026 state of that docket is not recorded |
-| 2027-01-04 | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions may become unresolvable |
+| Now | Allow the round-1 captures (RC-05) | Allowed and under way. 11 of 14 questions are scored | Three CER questions stay open until the file with their week is fetched. The later that is, the weaker the proof of what was published first |
 | Now | Allow the weekly forecast round, and choose its host (RC-07) | Ruled: ADR-030 H. It waits for the EIA key | One more round is lost every week |
 | Now | Rule A to D (RC-08) | Ruled: ADR-030 A, B, C, D | - |
 | Now | Sign `BUDGET-AMEND` (BD-027) | Ruled: ADR-030 F. Three more limits rose on 2026-12-29 (ADR-031 B). The share of checking code is under its 15% cap now, and the cap stays | - |

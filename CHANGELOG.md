@@ -3772,6 +3772,15 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 - What no program here notices: a forged outcome whose file, bundle and line are all changed together. Only the public git history shows that.
 - The three Canadian questions are still open, and RC-06 and RC-25 with them. How they will be read was written down before their week was published.
 
+## 107) Canada's three questions wait for the regulator's file, and not for a date (RC-05)
+
+- **Correction.** README, the bridge plan, the owner's table and the notes of RC-05 said that the outcome of the three Canadian questions had to be
+  captured before 2027-01-04. That instant is the last moment to register them. The question is settled by the first file that holds its week, and no
+  last day is named. That file can be expected in the second half of January.
+- [`round1_captures.py`](scripts/forecast/round1_captures.py) would have called the three missing from 4 January on. Now they stay pending, and the
+  report says when somebody last looked.
+- EIA's report of 2026-12-30 is captured. The Canadian file was fetched again and has not changed since 22 December.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
