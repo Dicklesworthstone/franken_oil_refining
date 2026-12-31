@@ -6,7 +6,7 @@
 //! [`to_fs`] and [`from_fs`] carry a [`Quantity`] across (BD-043.1). In the base unit of its dimension the number stays the
 //! same bit for bit. FrankenSim's types know no basis, so a quantity that has one is refused and never stripped of it.
 
-use crate::unit::{BasisTag, MeasureUnitId, NoBasis, QtyError, QtyLaw, Quantity, canonical_f64};
+use crate::unit::{BasisTag, MeasureUnitId, NoBasis, QtyError, Quantity, canonical_f64};
 use crate::units::{DensityDim, Dim, MolarMassDim, PressureDim, TemperatureDim};
 
 pub use fs_qty::{Amount, Density, Length, MolarMass, Pressure, Temperature};
@@ -51,7 +51,7 @@ crosses! {
 pub fn to_fs<D: Crosses, B: BasisTag>(quantity: &Quantity<D, B>) -> Result<D::Fs, QtyError> {
     if !quantity.basis().encode_basis().is_empty() {
         return Err(QtyError::BasisMismatch {
-            law: QtyLaw::InvQty01,
+            law: B::LAW,
             detail: format!("FrankenSim's {} has no place for a basis", D::NAME),
         });
     }

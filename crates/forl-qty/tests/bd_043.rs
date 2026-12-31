@@ -14,6 +14,12 @@ use forl_qty::{
 use forl_types::{AxisStamp, QuadTemporalStamp, SimTimeNs, TimeAxis, UtcInstant, WorldId};
 use std::num::{NonZeroU64, NonZeroU128};
 
+const TICKET: RoundingRule = RoundingRule {
+    mode: RoundingMode::HalfEven,
+    granularity_minor: 1,
+    at: RoundingPoint::CustodyTicket,
+};
+
 fn utc_stamp(t: i64) -> AxisStamp {
     AxisStamp::Utc(
         QuadTemporalStamp::new(
@@ -93,9 +99,7 @@ fn w_qty_2_and_bd_044_volume_stages_vcf_and_custody_gate() {
         0.0,
     )
     .unwrap();
-    let custody = ReportingConvention::CustodyTicket {
-        rule_name: "mpms-11-1".into(),
-    };
+    let custody = ReportingConvention::CustodyTicket { rounding: TICKET };
     let err = open_card
         .gov_to_gsv_with_factors(gov, &gov_basis, 0.9850, 1.0000, &custody)
         .unwrap_err();
@@ -375,7 +379,7 @@ fn fx_edr_10_hazard_frequency_distinct_from_probability_and_capacity_window() {
     let q_pos_zero = Quantity::<MassDim, NoBasis>::new(0.0, kg, NoBasis).unwrap();
     assert_eq!(q_neg_zero, q_pos_zero);
     assert_eq!(q_neg_zero.encode(), q_pos_zero.encode());
-    let decoded = Quantity::<MassDim, NoBasis>::decode_no_basis(&q_neg_zero.encode()).unwrap();
+    let decoded = Quantity::<MassDim, NoBasis>::decode(&q_neg_zero.encode()).unwrap();
     assert_eq!(decoded, q_pos_zero);
 
     // Extensive & intensive weighted additivity smoke check.

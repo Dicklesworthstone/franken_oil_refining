@@ -50,7 +50,7 @@ fn encoded(value: f64, id: &str) -> Vec<u8> {
             }
         };
     }
-    by_dimension!(MassDim VolumeDim MolesDim TemperatureDim PressureDim DensityDim MolarMassDim EnergyDim
+    by_dimension!(MassDim VolumeDim VolumeFlowDim MolesDim TemperatureDim PressureDim DensityDim MolarMassDim EnergyDim
         HeatingValueDim SpecificGravityDim ApiGravityDim DimensionlessDim RinDim)
 }
 
@@ -185,6 +185,7 @@ fn every_counted_unit_is_the_one_its_amount_names() {
         ("MilliKgVac", MilliKgVac::UNIT_NAME),
         ("RinGal", RinGal::UNIT_NAME),
         ("MicroBblUnit", MicroBblUnit::UNIT_NAME),
+        ("MicroBblPerDay", MicroBblPerDay::UNIT_NAME),
     ];
     let mut counted: Vec<_> = UNITS
         .iter()
@@ -248,23 +249,20 @@ fn a_unit_measures_its_own_dimension_and_counted_ones_no_float() {
     );
     // Bytes that name such a unit, or one that is not there, do not decode either.
     let kg = quantity::<MassDim>(1.0, "kg").encode();
-    assert_eq!(
-        Quantity::<MassDim>::decode_no_basis(&kg),
-        Ok(quantity(1.0, "kg"))
-    );
+    assert_eq!(Quantity::<MassDim>::decode(&kg), Ok(quantity(1.0, "kg")));
     for other in [b"m3", b"zz", b" k"] {
         let mut foreign = kg.clone();
         let at = foreign.len() - 3;
         foreign[at..at + 2].copy_from_slice(other);
         assert_eq!(
-            refused(Quantity::<MassDim>::decode_no_basis(&foreign)),
+            refused(Quantity::<MassDim>::decode(&foreign)),
             (902, 5, "forl-types".into())
         );
     }
     let mut longer = kg;
     longer.push(0);
     assert_eq!(
-        refused(Quantity::<MassDim>::decode_no_basis(&longer)),
+        refused(Quantity::<MassDim>::decode(&longer)),
         (902, 5, "forl-types".into())
     );
 }
@@ -438,10 +436,10 @@ fn every_law_names_registered_refusals() {
         .filter(|row| row.raised_by.contains(&"forl-qty"))
         .map(|row| row.code)
         .collect();
-    assert_eq!(mine, [113, 209]);
-    let foreign = QtyError::BasisMismatch {
-        law: QtyLaw::InvQty01,
-        detail: "planted".into(),
+    assert_eq!(mine, [101, 102, 105, 113, 209]);
+    // An error behind which no law stands has no code of its own.
+    let foreign = QtyError::UndeclaredUnit {
+        input: "furlong".into(),
     };
     assert!(Refusal::try_from(&foreign).is_err());
 }
@@ -535,6 +533,9 @@ fn a_basis_without_bytes_is_refused() {
         fn encode_basis(&self) -> Vec<u8> {
             Vec::new()
         }
+        fn decode_basis(bytes: &[u8]) -> Result<Self, QtyError> {
+            NoBasis::decode_basis(bytes).map(|_| Self)
+        }
     }
     assert!(matches!(
         Quantity::<DensityDim, _>::new(850.3, unit("kg/m3"), Dry),
@@ -554,11 +555,6 @@ fn a_basis_does_not_cross() {
         Ideality::Measured,
     );
     let crude = Quantity::<DensityDim, _>::new(850.3, unit("kg/m3"), basis).unwrap();
-    assert!(matches!(
-        to_fs(&crude),
-        Err(QtyError::BasisMismatch {
-            law: QtyLaw::InvQty01,
-            ..
-        })
-    ));
+    let across = to_fs(&crude).map(|density| density.value());
+    assert_eq!(refused(across), (105, 3, "forl-qty".into()));
 }

@@ -1,8 +1,13 @@
-//! §57.4 volume stages, `VolumeBasis`, `MassMedium`, `CapacityBasis`, `HeatingValueBasis`,
+//! §57.4 volume stages, `VolumeBasis`, `MassMedium` and `HeatingValueBasis`,
 //! and BD-044 `VcfRuleCard` / `ShrinkageCard` / `IdealVol60` non-conserved accounting (BD-043.2, BD-044).
 
-use crate::unit::{BasisTag, QtyError, QtyLaw, ShrinkageCardId, canonical_f64};
-use forl_types::{Digest32, Encoder, Refusal, SimTimeNs};
+use crate::exact::RoundingRule;
+use crate::unit::{
+    BasisTag, FormId, MeasureUnitId, NoBasis, QtyError, QtyLaw, Quantity, ShrinkageCardId,
+    canonical_f64,
+};
+use crate::units::{DensityDim, MassDim};
+use forl_types::{DecodeErrorKind, Decoder, Digest32, Encoder, Refusal};
 
 /// Observed liquid temperature in millikelvin (`t_mk > 0`); unit enters digest (DR-X2-11).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -19,6 +24,18 @@ impl ObservedTemp {
             });
         }
         Ok(Self { t_mk })
+    }
+
+    /// To the nearest millikelvin. The digest holds the kelvin, so 20 °C and 20 °F never look alike (DR-X2-11).
+    pub fn from_celsius(temp_c: f64) -> Result<Self, QtyError> {
+        let scaled = ((canonical_f64(temp_c, "temp_c")? + 273.15) * 1000.0).round();
+        if scaled <= 0.0 || scaled >= (i64::MAX as f64) {
+            return Err(QtyError::InvalidDomain {
+                field: "ObservedTemp.temp_c",
+                detail: "temperature out of representable positive millikelvin range",
+            });
+        }
+        Self::from_millikelvin(scaled as i64)
     }
 
     pub fn from_fahrenheit(temp_f: f64) -> Result<Self, QtyError> {
@@ -178,44 +195,157 @@ impl BasisTag for VolumeBasis {
         }
         enc.into_bytes()
     }
-}
 
-/// Meter class — a measurement method, NEVER a unit (§57.4, §57.7).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum MeterClass {
-    Strapped,
-    Atg,
-    Coriolis,
-    Turbine,
-    Ultrasonic,
-    Orifice,
-    Inferred,
-}
-
-/// Measurement metadata paired with a volume reading (§57.4).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct MeasurementMethod {
-    pub meter: MeterClass,
-    pub calibration_ref: Option<String>,
-    pub bias_group: Option<String>,
+    fn decode_basis(bytes: &[u8]) -> Result<Self, QtyError> {
+        let mut d = Decoder::new("forl.qty.volume_basis", bytes);
+        let stage = d.text()?;
+        let stage_unknown = d.error(DecodeErrorKind::InvalidValue);
+        let temp = match d.text()? {
+            "obs_mk" => {
+                let t_obs = ObservedTemp::from_millikelvin(i64::from_le_bytes(d.fixed()?));
+                TempBasis::Observed(t_obs.map_err(|_| d.error(DecodeErrorKind::InvalidValue))?)
+            }
+            "std60f" => TempBasis::Standard(StdTemp::Std60F),
+            "std15c" => TempBasis::Standard(StdTemp::Std15C),
+            _ => return Err(d.error(DecodeErrorKind::InvalidValue).into()),
+        };
+        let ideal = match d.text()? {
+            "ideal_vol_60" => Ideality::IdealVol60,
+            "measured" => Ideality::Measured,
+            "shrinkage_corrected" => Ideality::ShrinkageCorrected {
+                card: ShrinkageCardId::parse(d.text()?)
+                    .map_err(|_| d.error(DecodeErrorKind::InvalidValue))?,
+            },
+            _ => return Err(d.error(DecodeErrorKind::InvalidValue).into()),
+        };
+        d.finish()?;
+        let stage = match (stage, temp) {
+            ("TOV", TempBasis::Observed(t_obs)) => VolumeStage::Tov { t_obs },
+            ("GOV", TempBasis::Observed(t_obs)) => VolumeStage::Gov { t_obs },
+            ("GSV", TempBasis::Standard(std)) => VolumeStage::Gsv { std },
+            ("NSV", TempBasis::Standard(std)) => VolumeStage::Nsv { std },
+            // Whole and readable, but no volume can be in that state (EDR C07).
+            ("TOV" | "GOV" | "GSV" | "NSV", temp) => {
+                return Err(QtyError::BasisMismatch {
+                    law: QtyLaw::InvQty01,
+                    detail: format!("a {stage} contradicts the temperature {temp:?}"),
+                });
+            }
+            _ => return Err(stage_unknown.into()),
+        };
+        Ok(Self { stage, ideal })
+    }
 }
 
 /// Reporting convention governing custody/regulatory rounding (§57.4).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ReportingConvention {
-    CustodyTicket { rule_name: String },
-    Regulatory { form_id: String },
+    CustodyTicket { rounding: RoundingRule },
+    Regulatory { form: FormId },
     Internal,
 }
 
-/// Mass buoyancy medium (§57.4, INV-QTY-08). Vacuum and InAir masses never mix implicitly.
-#[derive(Clone, Copy, Debug, PartialEq)]
+/// Mass buoyancy medium (§57.4, INV-QTY-08): the basis of a mass that was weighed. Vacuum and InAir masses never mix
+/// implicitly, nor do two that were weighed in different air.
+#[derive(Clone, Copy, Debug)]
 pub enum MassMedium {
     Vacuum,
     InAir {
         rho_air_kg_m3: f64,
         rho_weights_kg_m3: f64,
     },
+}
+
+impl MassMedium {
+    /// The densities of the air and of the weights, bit for bit, or none in vacuum. Adding zero makes -0.0 the plain zero.
+    fn densities(&self) -> Option<[u64; 2]> {
+        match self {
+            Self::Vacuum => None,
+            Self::InAir {
+                rho_air_kg_m3,
+                rho_weights_kg_m3,
+            } => Some([rho_air_kg_m3, rho_weights_kg_m3].map(|rho| (rho + 0.0).to_bits())),
+        }
+    }
+}
+
+impl PartialEq for MassMedium {
+    fn eq(&self, other: &Self) -> bool {
+        self.densities() == other.densities()
+    }
+}
+
+impl Eq for MassMedium {}
+
+impl BasisTag for MassMedium {
+    const LAW: QtyLaw = QtyLaw::InvQty08;
+
+    fn check(&self) -> Result<(), QtyError> {
+        let Self::InAir {
+            rho_air_kg_m3,
+            rho_weights_kg_m3,
+        } = *self
+        else {
+            return Ok(());
+        };
+        let rho_air = canonical_f64(rho_air_kg_m3, "rho_air_kg_m3")?;
+        let rho_weights = canonical_f64(rho_weights_kg_m3, "rho_weights_kg_m3")?;
+        if rho_air < 0.0 || rho_weights <= rho_air {
+            return Err(QtyError::InvalidDomain {
+                field: "MassMedium",
+                detail: "densities must satisfy 0 <= rho_air < rho_weights",
+            });
+        }
+        Ok(())
+    }
+
+    fn encode_basis(&self) -> Vec<u8> {
+        let mut enc = Encoder::new();
+        match self.densities() {
+            None => enc.field(b"vacuum"),
+            Some(densities) => {
+                enc.field(b"in_air");
+                for density in densities {
+                    enc.field(&density.to_le_bytes());
+                }
+            }
+        }
+        enc.into_bytes()
+    }
+
+    fn decode_basis(bytes: &[u8]) -> Result<Self, QtyError> {
+        let mut d = Decoder::new("forl.qty.mass_medium", bytes);
+        let medium = match d.text()? {
+            "vacuum" => Self::Vacuum,
+            "in_air" => {
+                let [rho_air_kg_m3, rho_weights_kg_m3] =
+                    [d.fixed()?, d.fixed()?].map(|b| f64::from_bits(u64::from_le_bytes(b)));
+                Self::InAir {
+                    rho_air_kg_m3,
+                    rho_weights_kg_m3,
+                }
+            }
+            _ => return Err(d.error(DecodeErrorKind::InvalidValue).into()),
+        };
+        let bad = d.error(DecodeErrorKind::InvalidValue);
+        d.finish()?;
+        // The bytes have to be those that it encodes to, so a minus zero is no air.
+        if medium.check().is_err() || medium.encode_basis() != bytes {
+            return Err(bad.into());
+        }
+        Ok(medium)
+    }
+}
+
+impl Quantity<MassDim, MassMedium> {
+    /// The mass in vacuum of a liquid that was weighed in air (INV-QTY-08). A mass in vacuum is refused (105): its buoyancy
+    /// is out already.
+    pub fn in_vacuum(&self, liquid: &Quantity<DensityDim, NoBasis>) -> Result<Self, QtyError> {
+        let density = liquid.unit().row().to_base(liquid.value());
+        let mass = mass_in_air_to_vacuum(self.value(), *self.basis(), density)?;
+        let unit: MeasureUnitId = self.unit().clone();
+        Self::new(mass, unit, MassMedium::Vacuum)
+    }
 }
 
 /// Convert apparent mass in air to mass in vacuum (INV-QTY-08, W-QTY-3).
@@ -235,6 +365,7 @@ pub fn mass_in_air_to_vacuum(
             detail: "liquid density must be positive",
         });
     }
+    medium.check()?;
     match medium {
         MassMedium::Vacuum => Err(QtyError::BasisMismatch {
             law: QtyLaw::InvQty08,
@@ -247,67 +378,15 @@ pub fn mass_in_air_to_vacuum(
         } => {
             let rho_air = canonical_f64(rho_air_kg_m3, "rho_air_kg_m3")?;
             let rho_w = canonical_f64(rho_weights_kg_m3, "rho_weights_kg_m3")?;
-            if rho_air < 0.0 || rho_w <= rho_air || rho_liq <= rho_air {
+            if rho_liq <= rho_air {
                 return Err(QtyError::InvalidDomain {
                     field: "MassMedium",
-                    detail: "densities must satisfy 0 <= rho_air < min(rho_weights, rho_liq)",
+                    detail: "the liquid must be heavier than the air",
                 });
             }
             let ratio = (1.0 - rho_air / rho_w) / (1.0 - rho_air / rho_liq);
             canonical_f64(mass_air * ratio, "mass_vac")
         }
-    }
-}
-
-/// Capacity denominator (§57.4): stream-day vs calendar-day.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum CapacityDenominator {
-    StreamDay,
-    CalendarDay,
-}
-
-/// Capacity status (§57.4).
-#[derive(Clone, Debug, PartialEq, Eq, Hash)]
-pub enum CapacityStatus {
-    Nameplate,
-    Permitted { permit: String },
-    Operable,
-    Demonstrated,
-}
-
-/// Unit capacity basis (§57.4). `Demonstrated` requires an explicit valid `(start, end)` window.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CapacityBasis {
-    pub per: CapacityDenominator,
-    pub status: CapacityStatus,
-    pub window: Option<(SimTimeNs, SimTimeNs)>,
-}
-
-impl CapacityBasis {
-    pub fn new(
-        per: CapacityDenominator,
-        status: CapacityStatus,
-        window: Option<(SimTimeNs, SimTimeNs)>,
-    ) -> Result<Self, QtyError> {
-        if matches!(status, CapacityStatus::Demonstrated) && window.is_none() {
-            return Err(QtyError::InvalidDomain {
-                field: "CapacityBasis.window",
-                detail: "Demonstrated capacity must carry an explicit time window",
-            });
-        }
-        if let Some((start, end)) = window
-            && end <= start
-        {
-            return Err(QtyError::InvalidDomain {
-                field: "CapacityBasis.window",
-                detail: "window end must be strictly after start",
-            });
-        }
-        Ok(Self {
-            per,
-            status,
-            window,
-        })
     }
 }
 
@@ -323,6 +402,16 @@ impl BasisTag for HeatingValueBasis {
         match self {
             Self::Hhv => b"hhv".to_vec(),
             Self::Lhv => b"lhv".to_vec(),
+        }
+    }
+
+    fn decode_basis(bytes: &[u8]) -> Result<Self, QtyError> {
+        match bytes {
+            b"hhv" => Ok(Self::Hhv),
+            b"lhv" => Ok(Self::Lhv),
+            _ => Err(Decoder::new("forl.qty.heating_value_basis", bytes)
+                .error(DecodeErrorKind::InvalidValue)
+                .into()),
         }
     }
 }

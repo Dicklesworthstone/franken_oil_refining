@@ -4,10 +4,16 @@
 
 use forl_qty::{
     CustodyStatus, IdealVol60Account, Ideality, LicensedTableHook, LicensedTableSource,
-    ObservedTemp, QtyError, ReportingConvention, ShrinkageCard, ShrinkageCardId, StdTemp,
-    VcfCardGrade, VcfRuleCard, VolumeBasis, VolumeStage,
+    ObservedTemp, QtyError, ReportingConvention, RoundingMode, RoundingPoint, RoundingRule,
+    ShrinkageCard, ShrinkageCardId, StdTemp, VcfCardGrade, VcfRuleCard, VolumeBasis, VolumeStage,
 };
 use forl_types::Digest32;
+
+const TICKET: RoundingRule = RoundingRule {
+    mode: RoundingMode::HalfEven,
+    granularity_minor: 1,
+    at: RoundingPoint::CustodyTicket,
+};
 
 #[test]
 fn ideal_vol_60_is_additive_under_mixing_but_refused_as_conserved_closure() {
@@ -90,9 +96,7 @@ fn missing_licensed_table_delivers_non_custody_and_custody_request_refuses_209()
 
     // 2. Custody-grade request without licensed hook -> registered 209 refusal (exit 3),
     //    AND the result is STILL delivered labelled NonCustody (§60.9, BD-044).
-    let custody_req = ReportingConvention::CustodyTicket {
-        rule_name: "API-MPMS-11.1-TKT-2026-001".into(),
-    };
+    let custody_req = ReportingConvention::CustodyTicket { rounding: TICKET };
     let custody_missing = open
         .gov_to_gsv_with_hook(100_000.0, &gov_basis, 50.0, &custody_req, None)
         .unwrap();
@@ -126,9 +130,7 @@ fn bundled_default_table_is_refused_and_user_supplied_hook_resolves_custody_grad
         },
         Ideality::Measured,
     );
-    let custody_req = ReportingConvention::CustodyTicket {
-        rule_name: "API-MPMS-11.1-CA-2026-009".into(),
-    };
+    let custody_req = ReportingConvention::CustodyTicket { rounding: TICKET };
 
     // Planted defect: a bundled default table offered as custody grade MUST be refused.
     let bundled = LicensedTableHook {
@@ -221,9 +223,7 @@ fn vcf_hook_and_shrinkage_edge_cases_refuse_invalid_domain_and_ideal_custody() {
         },
         Ideality::IdealVol60,
     );
-    let custody = ReportingConvention::CustodyTicket {
-        rule_name: "TKT-EDGE-01".into(),
-    };
+    let custody = ReportingConvention::CustodyTicket { rounding: TICKET };
 
     // 2. Negative / NaN gauge pressure is rejected even when a licensed hook is supplied.
     assert!(matches!(

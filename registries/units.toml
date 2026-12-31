@@ -19,6 +19,12 @@ base = "m3"
 exponents = [3, 0, 0, 0, 0, 0]
 
 [[dimension]]
+name = "volume_flow"
+marker = "VolumeFlowDim"
+base = "m3/d"
+exponents = [3, 0, -1, 0, 0, 0]
+
+[[dimension]]
 name = "amount_of_substance"
 marker = "MolesDim"
 base = "mol"
@@ -147,6 +153,30 @@ held_as = "Amount<MicroBblUnit>"
 counted = true
 scale = [9936705933, 62500000000000000]
 example = "1 ubbl = 0.000000158987294928 m3"
+
+[[unit]]
+id = "m3/d"
+dimension = "volume_flow"
+held_as = "Quantity<VolumeFlowDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 m3/d = 1 m3/d"
+
+[[unit]]
+id = "bbl/d"
+dimension = "volume_flow"
+held_as = "Quantity<VolumeFlowDim, _>"
+counted = false
+scale = [9936705933, 62500000000]
+example = "1 bbl/d = 0.158987294928 m3/d"
+
+[[unit]]
+id = "ubbl/d"
+dimension = "volume_flow"
+held_as = "Amount<MicroBblPerDay>"
+counted = true
+scale = [9936705933, 62500000000000000]
+example = "1 ubbl/d = 0.000000158987294928 m3/d"
 
 [[unit]]
 id = "mol"

@@ -3797,6 +3797,20 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 - `xtask lint deps` also finds a path that names `fs_qty`, or any other confined dependency, outside its one importer (`L-4`), through a re-export
   too. Until now it read only the manifests.
 
+## 109) Volumes, meters and capacities that cannot be mixed up (BD-043.2)
+
+- **A volume's stage reads back only with the temperature that it can have.** A net volume at the temperature of the tank, or a gross one at 60 °F
+  under the name of an observed one, is refused with `FORL-REF-105` (EDR C07). Until now no basis could be read back at all.
+- **Two readings of one volume settle by their errors.** `reconcile` takes a turbine's and a Coriolis meter's barrels as they are, weighs each by
+  its declared random error and bias, and says how far they lie apart. Two readings of the same meter share its bias, and that part does not
+  average out. The settled volume never lies outside its readings. `metered_total` adds up a month in the same way: thirty days of one meter are
+  uncertain by 3,607 barrels, and the same days on thirty meters by 693.
+- **A capacity has one encoding.** The unit is always the barrel a day, and only the basis says whether a stream day or a calendar day is meant.
+  The published form has a column for each, and an empty one is refused, never filled from the other.
+- A mass knows whether it was weighed in air. `in_vacuum` corrects it once, and refuses to do so again.
+- **`forl-qty` raises 101, 102 and 105 itself** (erratum E-M0-01 of plan §60.9). The plan's own laws give it these codes, but its table of
+  raisers did not name the crate, so the caller got an error without a code. The owner's ratification is open.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

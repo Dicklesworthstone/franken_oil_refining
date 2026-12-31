@@ -47,6 +47,7 @@ macro_rules! dimensions {
 dimensions! {
     MassDim "mass" "kg" [0, 1, 0, 0, 0, 0];
     VolumeDim "volume" "m3" [3, 0, 0, 0, 0, 0];
+    VolumeFlowDim "volume_flow" "m3/d" [3, 0, -1, 0, 0, 0];
     MolesDim "amount_of_substance" "mol" [0, 0, 0, 0, 0, 1];
     TemperatureDim "temperature" "K" [0, 0, 0, 1, 0, 0];
     PressureDim "pressure" "Pa" [-1, 1, -2, 0, 0, 0];
@@ -112,7 +113,8 @@ const fn thermometer(
 }
 
 /// Every measurement unit, by dimension. Pressures are absolute: a gauge reading needs the pressure of the air around
-/// it, which is no unit. `sg60` and `api60` are the gravities at 60 °F; no ratio leads from one to the other.
+/// it, which is no unit. A volume flow is measured by the day, and which day is meant (stream or calendar) is no matter of
+/// the unit: [`CapacityDenominator`](crate::CapacityDenominator) says it. `sg60` and `api60` are the gravities at 60 °F; no ratio leads from one to the other.
 pub const UNITS: &[UnitRow] = &[
     unit("kg", MassDim::NAME, (1, 1)),
     unit("t", MassDim::NAME, (1_000, 1)),
@@ -125,6 +127,18 @@ pub const UNITS: &[UnitRow] = &[
         "ubbl",
         VolumeDim::NAME,
         "MicroBblUnit",
+        (9_936_705_933, 62_500_000_000_000_000),
+    ),
+    unit("m3/d", VolumeFlowDim::NAME, (1, 1)),
+    unit(
+        "bbl/d",
+        VolumeFlowDim::NAME,
+        (9_936_705_933, 62_500_000_000),
+    ),
+    counted(
+        "ubbl/d",
+        VolumeFlowDim::NAME,
+        "MicroBblPerDay",
         (9_936_705_933, 62_500_000_000_000_000),
     ),
     unit("mol", MolesDim::NAME, (1, 1)),

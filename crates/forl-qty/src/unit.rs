@@ -59,8 +59,8 @@ impl QtyLaw {
         }
     }
 
-    /// The codes by which §57.5 says that a breach is refused. This crate raises 113 and 209 itself. Whoever finds a
-    /// breach of another law raises its code, if `registries/refusals.toml` names that crate.
+    /// The codes by which §57.5 says that a breach is refused. This crate raises 101, 102, 105, 113 and 209 itself
+    /// (erratum E-M0-01). It has no basis map, no books and no licensed bytes, so 104, 112, 508 and 832 belong to others.
     pub const fn refusals(self) -> &'static [u16] {
         match self {
             Self::InvQty01 => &[104, 105],
@@ -154,6 +154,11 @@ impl TryFrom<&QtyError> for Refusal {
         Ok(match error {
             QtyError::Id(error) => Refusal::try_from(error)?,
             QtyError::Decode(error) => Refusal::try_from(error)?,
+            QtyError::IdealVolumeNotConserved => Refusal::new(101, None, "forl-qty", what)?,
+            QtyError::Overflow { .. } => Refusal::new(102, None, "forl-qty", what)?,
+            QtyError::BasisMismatch { .. } | QtyError::StageTransitionIllegal { .. } => {
+                Refusal::new(105, None, "forl-qty", what)?
+            }
             QtyError::AdditivityRefused { .. } => Refusal::new(113, None, "forl-qty", what)?,
             QtyError::CustodyCardRequired { .. } => Refusal::new(209, None, "forl-qty", what)?,
             _ => {
@@ -302,11 +307,52 @@ card_id! {
     ShrinkageCardId
 }
 
-/// Basis tag marker trait for [`Quantity`].
-pub trait BasisTag: Clone + PartialEq + Eq {
+card_id! {
+    /// The group of readings that share one meter's bias ([`VolumeReading`](crate::VolumeReading)).
+    BiasGroupId
+}
+card_id! {
+    /// The claim behind a calibration. Claims belong to forl-claim; here the id is opaque.
+    ClaimRef
+}
+card_id! {
+    /// The record that an uncertainty comes from.
+    UncertaintyRef
+}
+card_id! {
+    /// The permit behind a permitted capacity.
+    PermitRef
+}
+card_id! {
+    /// The regulator's form that a value is reported on.
+    FormId
+}
+
+/// Basis tag marker trait for [`Quantity`]. A refusal shows both bases, so a basis can be printed.
+pub trait BasisTag: Clone + fmt::Debug + PartialEq + Eq {
     /// True for [`NoBasis`] alone. Every other basis encodes to bytes, or [`Quantity::new`] refuses it.
     const NONE: bool = false;
+    /// The law that keeps two of these bases apart.
+    const LAW: QtyLaw = QtyLaw::InvQty01;
+    /// Refuses a state that cannot be, if the type can hold one. [`Quantity::new`] asks.
+    fn check(&self) -> Result<(), QtyError> {
+        Ok(())
+    }
     fn encode_basis(&self) -> Vec<u8>;
+    /// The basis with exactly these bytes. A state that contradicts itself is refused (105), and other bytes that are no
+    /// basis are too (902).
+    fn decode_basis(bytes: &[u8]) -> Result<Self, QtyError>;
+
+    /// Refuse another basis (105). The refusal names the law and shows both.
+    fn require_same(&self, other: &Self, what: &str) -> Result<(), QtyError> {
+        if self == other {
+            return Ok(());
+        }
+        Err(QtyError::BasisMismatch {
+            law: Self::LAW,
+            detail: format!("differing bases of {what}: {self:?} and {other:?}"),
+        })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -316,6 +362,10 @@ impl BasisTag for NoBasis {
     const NONE: bool = true;
     fn encode_basis(&self) -> Vec<u8> {
         Vec::new()
+    }
+    fn decode_basis(bytes: &[u8]) -> Result<Self, QtyError> {
+        Decoder::new("forl.qty.no_basis", bytes).finish()?;
+        Ok(Self)
     }
 }
 
@@ -347,8 +397,8 @@ impl<D: Dim, B: BasisTag> PartialEq for Quantity<D, B> {
 impl<D: Dim, B: BasisTag> Eq for Quantity<D, B> {}
 
 impl<D: Dim, B: BasisTag> Quantity<D, B> {
-    /// Refuses a unit of another dimension, one that is counted in integers, and a basis without bytes, which would
-    /// read back as none.
+    /// Refuses a unit of another dimension, one that is counted in integers, a basis that cannot be, and one without
+    /// bytes, which would read back as none.
     pub fn new(value: f64, unit: MeasureUnitId, basis: B) -> Result<Self, QtyError> {
         let row = unit.row();
         if row.dimension != D::NAME {
@@ -361,6 +411,7 @@ impl<D: Dim, B: BasisTag> Quantity<D, B> {
         if row.counted_by.is_some() {
             return Err(QtyError::CountedUnit { unit: row.id });
         }
+        basis.check()?;
         if B::NONE != basis.encode_basis().is_empty() {
             return Err(QtyError::InvalidDomain {
                 field: "Quantity.basis",
@@ -399,13 +450,7 @@ impl<D: Dim, B: BasisTag> Quantity<D, B> {
                 right: rhs.unit.clone(),
             });
         }
-        if self.basis != rhs.basis {
-            return Err(QtyError::BasisMismatch {
-                law: QtyLaw::InvQty01,
-                detail: format!("differing basis on dimension {}", D::NAME),
-            });
-        }
-        Ok(())
+        self.basis.require_same(&rhs.basis, D::NAME)
     }
 
     /// Add two quantities only when both `unit` and `basis` match. Two temperatures, pressures or gravities have no sum.
@@ -435,10 +480,9 @@ impl<D: Dim, B: BasisTag> Quantity<D, B> {
         enc.field(&self.basis.encode_basis());
         enc.into_bytes()
     }
-}
 
-impl<D: Dim> Quantity<D, NoBasis> {
-    pub fn decode_no_basis(bytes: &[u8]) -> Result<Self, QtyError> {
+    /// The quantity with exactly these bytes: 902 for bytes that are none, 105 for a basis that contradicts itself.
+    pub fn decode(bytes: &[u8]) -> Result<Self, QtyError> {
         let mut d = Decoder::new(QUANTITY_DOMAIN, bytes);
         if d.text()? != QUANTITY_DOMAIN {
             return Err(d.error(DecodeErrorKind::UnknownVersion).into());
@@ -453,13 +497,10 @@ impl<D: Dim> Quantity<D, NoBasis> {
         // A unit that is unknown, counted or of another dimension makes the bytes no quantity (902).
         let unit = MeasureUnitId::parse(d.text()?);
         let foreign = d.error(DecodeErrorKind::InvalidValue);
-        let quantity = unit.and_then(|unit| Self::new(value, unit, NoBasis));
-        let quantity = quantity.map_err(|_| foreign)?;
-        if !d.field()?.is_empty() {
-            return Err(d.error(DecodeErrorKind::InvalidValue).into());
-        }
+        let basis = B::decode_basis(d.field()?)?;
         d.finish()?;
-        Ok(quantity)
+        unit.and_then(|unit| Self::new(value, unit, basis))
+            .map_err(|_| foreign.into())
     }
 }
 

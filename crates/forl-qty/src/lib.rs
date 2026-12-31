@@ -4,13 +4,17 @@
 
 pub use fs_math::det;
 
+mod capacity;
 mod exact;
 pub mod fs_boundary;
+mod reading;
 mod unit;
 mod units;
 mod volume;
 
+pub use capacity::*;
 pub use exact::*;
+pub use reading::*;
 pub use unit::*;
 pub use units::*;
 pub use volume::*;

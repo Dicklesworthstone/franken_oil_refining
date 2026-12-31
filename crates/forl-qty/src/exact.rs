@@ -1,7 +1,7 @@
 //! §57.4 C0 exact amounts, `ElementVec`/`StepDelta`, `Money`/`UnitPrice`/`FxRate`,
 //! `RoundingEvent`, `RinGal`, and distinct `FailureFrequency`/`Probability` types (BD-043.3).
 
-use crate::unit::{MeasureUnitId, QtyError, QtyLaw, canonical_f64};
+use crate::unit::{BasisTag, MeasureUnitId, QtyError, QtyLaw, canonical_f64};
 use crate::volume::VolumeBasis;
 use forl_types::{AxisStamp, SimTimeNs};
 use std::fmt;
@@ -29,6 +29,7 @@ exact_unit!(NanoMol, "nmol");
 exact_unit!(MilliKgVac, "mkg_vac");
 exact_unit!(RinGal, "rin_gal");
 exact_unit!(MicroBblUnit, "ubbl");
+exact_unit!(MicroBblPerDay, "ubbl/d");
 
 /// Exact signed integer inventory amount (`i128`, C0; never wraps — INV-QTY-06).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -105,15 +106,7 @@ impl BasisVolumeAmount {
 
     /// Combine two volume amounts only when their [`VolumeBasis`] matches identically (INV-QTY-01).
     pub fn checked_add(&self, rhs: &Self) -> Result<Self, QtyError> {
-        if self.basis != rhs.basis {
-            return Err(QtyError::BasisMismatch {
-                law: QtyLaw::InvQty01,
-                detail: format!(
-                    "cannot add volumes with differing bases: {:?} vs {:?}",
-                    self.basis, rhs.basis
-                ),
-            });
-        }
+        self.basis.require_same(&rhs.basis, "two volumes")?;
         Ok(Self {
             amount: self.amount.checked_add(rhs.amount)?,
             basis: self.basis.clone(),

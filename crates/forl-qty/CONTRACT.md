@@ -10,19 +10,25 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 
 - `det`: deterministic elementary math re-exported from `fs-math`.
 - `units`: the one table of dimensions (`Dim`, `DIMENSIONS`) and units (`UNITS`, `UnitRow`), with `registry_toml` and `contract_table`, which render it.
-- `unit`: `QtyLaw` (`INV-QTY-01..08`, `refusals`), `QtyError`, `MeasureUnitId`, `BasisTag`, `Quantity<D, B>`, `Additivity`, `BlendRuleCardId`, `ShrinkageCardId`, `BlendRule`, `combine`, `combine_by_additivity`, `sg_from_api`, `api_from_sg`, `blend_api_by_ideal_volume` (W-QTY-1).
+- `unit`: `QtyLaw` (`INV-QTY-01..08`, `refusals`), `QtyError`, `MeasureUnitId`, `BasisTag`, `Quantity<D, B>`, `Additivity`, `BlendRuleCardId`, `ShrinkageCardId`, `BiasGroupId`, `ClaimRef`, `UncertaintyRef`, `PermitRef`, `FormId`, `BlendRule`, `combine`, `combine_by_additivity`, `sg_from_api`, `api_from_sg`, `blend_api_by_ideal_volume` (W-QTY-1).
 - `fs_boundary`: `Si` (FrankenSim's `Qty`), `to_fs` and `from_fs` for temperature, pressure, density and molar mass.
-- `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `MeterClass`, `MeasurementMethod`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` (W-QTY-3), `CapacityBasis`, `HeatingValueBasis`, `VcfCardGrade`, `VcfRuleCard` (W-QTY-2), `ShrinkageCard`.
-- `exact`: `ExactUnit`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `Amount<U>`, `BasisVolumeAmount`, `ElementVec`, `StepDelta` (W-QTY-4), `CurrencyId`, `Rational`, `Money`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5), `FailureFrequency` (`HazardRate`), `IntegratedHazard`, `Probability` (FX-EDR-10).
+- `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` and `Quantity::in_vacuum` (W-QTY-3), `HeatingValueBasis`, `VcfCardGrade`, `VcfRuleCard` (W-QTY-2), `ShrinkageCard`.
+- `reading`: `MeterClass`, `MeasurementMethod`, `MeterError`, `VolumeReading`, `reconcile`, `metered_total`.
+- `capacity`: `CapacityDenominator`, `CapacityStatus`, `CapacityBasis`, `Capacity`, `DatedCapacityTuple`.
+- `exact`: `ExactUnit`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `MicroBblPerDay`, `Amount<U>`, `BasisVolumeAmount`, `ElementVec`, `StepDelta` (W-QTY-4), `CurrencyId`, `Rational`, `Money`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5), `FailureFrequency` (`HazardRate`), `IntegratedHazard`, `Probability` (FX-EDR-10).
 
 ## Invariants
 
 - `#![forbid(unsafe_code)]` at crate root (L-11).
 - S0 no-IO rule (L-2): pure types and deterministic arithmetic only; no filesystem, network, clock, or RNG access.
 - Sole importer of `fs-qty` (`xtask lint deps` L-4), linked at the FrankenSim revision whose closure passed on both architectures (`evidence/BD-028`). `fs_boundary` re-exports `Density` and the five types `forl-thermo-bridge` hands to `fs-thermochem` (`Amount`, `Length`, `MolarMass`, `Pressure`, `Temperature`). The same lint finds a path that names `fs_qty` in any other crate, through a re-export too.
-- A quantity whose basis FrankenSim's type has no place for does not cross: `to_fs` gives `BasisMismatch`. A basis is never dropped (`INV-QTY-01`), so `Quantity::new` refuses one that encodes to no bytes: it would read back as `NoBasis`.
-- A unit measures one dimension, and `Quantity::new` and `decode_no_basis` (902) refuse it for another. A unit that `Amount<U>` counts is refused in a float (`INV-QTY-05`).
+- A quantity whose basis FrankenSim's type has no place for does not cross: `to_fs` refuses it (105). A basis is never dropped (`INV-QTY-01`), so `Quantity::new` refuses one that encodes to no bytes: it would read back as `NoBasis`.
+- A unit measures one dimension, and `Quantity::new` and `decode` (902) refuse it for another. A unit that `Amount<U>` counts is refused in a float (`INV-QTY-05`).
 - No basis type implements `Default`: whoever makes a quantity says its basis.
+- Only four volume stages exist, each with one kind of temperature. Bytes that say otherwise, such as a net volume at the tank's temperature, are refused by `VolumeBasis::decode_basis` (105, EDR C07). Other bytes that are no basis give 902.
+- A meter is a method and never a part of the basis. `reconcile` settles two readings of one volume by the weights with the least variance, neither of them negative, and `metered_total` adds readings of several. Neither converts anything. The biases of one `BiasGroupId` are fully correlated, and all others are independent; that is the declared composition of `INV-QTY-01`. The result shows how far the readings lie apart.
+- A capacity has one encoding. Its unit is always `ubbl/d`, and `CapacityDenominator` alone says which day is meant. `DatedCapacityTuple` has a column for each day, and an empty one is refused (105) and never filled from the other.
+- Two masses add up only if they were weighed in the same medium (`INV-QTY-08`).
 - FORL dependencies: `forl-types` only (§60.3). The tests also read `registries/units.toml` through `forl-registry`.
 
 ## Units
@@ -40,6 +46,9 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 | `bbl` | volume | `Quantity<VolumeDim, _>` | 1 bbl = 0.158987294928 m3 |
 | `gal` | volume | `Quantity<VolumeDim, _>` | 1 gal = 0.003785411784 m3 |
 | `ubbl` | volume | `Amount<MicroBblUnit>` | 1 ubbl = 0.000000158987294928 m3 |
+| `m3/d` | volume_flow | `Quantity<VolumeFlowDim, _>` | 1 m3/d = 1 m3/d |
+| `bbl/d` | volume_flow | `Quantity<VolumeFlowDim, _>` | 1 bbl/d = 0.158987294928 m3/d |
+| `ubbl/d` | volume_flow | `Amount<MicroBblPerDay>` | 1 ubbl/d = 0.000000158987294928 m3/d |
 | `mol` | amount_of_substance | `Quantity<MolesDim, _>` | 1 mol = 1 mol |
 | `kmol` | amount_of_substance | `Quantity<MolesDim, _>` | 1 kmol = 1000 mol |
 | `umol` | amount_of_substance | `Amount<MicroMol>` | 1 umol = 0.000001 mol |
@@ -77,16 +86,16 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 
 | Law | Codes (§57.5) | Raised by this crate |
 |---|---|---|
-| `INV-QTY-01` | 104, 105 | no |
-| `INV-QTY-02` | 101 | no |
+| `INV-QTY-01` | 104, 105 | 105 |
+| `INV-QTY-02` | 101 | 101 |
 | `INV-QTY-03` | 113, 112 | 113 |
 | `INV-QTY-04` | 209, 508 | 209 |
 | `INV-QTY-05` | none: lint L-6 fails the build | no |
-| `INV-QTY-06` | 102 | no |
+| `INV-QTY-06` | 102 | 102 |
 | `INV-QTY-07` | 832 | no |
-| `INV-QTY-08` | 105 | no |
+| `INV-QTY-08` | 105 | 105 |
 
-`registries/refusals.toml` names `forl-qty` for 113 and 209 only. For the other laws it gives a typed `QtyError`, and the crate that meets it raises the code. A malformed key (511) and undecodable bytes (902) are relayed from `forl-types`.
+`registries/refusals.toml` names `forl-qty` for these five codes (101, 102 and 105 by erratum E-M0-01 of §60.9, whose ratification by the owner is open). 104 belongs to the crates that have a basis map, 112 to forl-assay, 508 and 832 to those that hold licensed bytes and books. An error behind which no law stands, such as an undeclared unit, has no code. A malformed key (511) and undecodable bytes (902) are relayed from `forl-types`.
 
 ## Budget
 
@@ -97,7 +106,9 @@ M6 target: 6–10 kLOC (§60.3).
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "unit_core", paths = ["src/unit.rs", "src/units.rs"], forbid_imports = ["volume", "exact"] },
+  { name = "unit_core", paths = ["src/unit.rs", "src/units.rs"], forbid_imports = ["volume", "exact", "reading", "capacity"] },
+  { name = "reading", paths = ["src/reading.rs"] },
+  { name = "capacity", paths = ["src/capacity.rs"] },
   { name = "volume", paths = ["src/volume.rs"] },
   { name = "exact", paths = ["src/exact.rs"] },
   { name = "fs_boundary", paths = ["src/fs_boundary.rs"] },

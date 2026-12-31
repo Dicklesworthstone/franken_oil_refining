@@ -31,6 +31,7 @@ def ran(path):
 def refusals(path):
     seen = {(r["code"], r["subcase"], r["exit"], r["raised_by"]) for r in records(path)}
     wanted = {
+        (105, "", 3, "forl-qty"),
         (113, "", 3, "forl-qty"),
         (511, "strict_string_parse", 5, "forl-types"),
         (902, "canonical_decode_rejected", 5, "forl-types"),

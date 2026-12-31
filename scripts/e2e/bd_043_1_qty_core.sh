@@ -7,7 +7,7 @@
 #      registries/units.toml loads at M0
 #   2  `cargo test -p forl-qty --test bd_043_1` passes, and ran more than no tests; its digests are those of every
 #      other host whose evidence lies beside this one's
-#   3  the refusals came with their code, exit and raiser: 113 from forl-qty, 511 and 902 from forl-types
+#   3  the refusals came with their code, exit and raiser: 105 and 113 from forl-qty, 511 and 902 from forl-types
 #   4  the registry and the table in CONTRACT.md are what the definition gives
 #   5  a copy of both files with one factor edited by hand is found out (exit 8), and only the edited file is named
 #   6  `xtask lint deps` passes on the tree; it refuses a second crate that depends on fs-qty, a dev-dependency on it and

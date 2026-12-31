@@ -18,10 +18,10 @@ key = "mass_closure"
 class = "Law"
 exit = 3
 owner = "forl-balance"
-raised_by = [{ crate = "forl-balance", phase = "M0" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-world", phase = "M1" }]
+raised_by = [{ crate = "forl-balance", phase = "M0" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-world", phase = "M1" }, { crate = "forl-qty", phase = "M0" }]
 status = "Active"
 fix = { kind = "None", why = "inspect the weight table and the other/ash column" }
-plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102) | B1 |\n§13.11: | 101 | mass_closure | 3 | derived mass does not close | inspect the weight table and the other/ash column; the cause is never \"clamp\" |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102), forl-qty (101, 102; E-M0-01) | B1 |\n§13.11: | 101 | mass_closure | 3 | derived mass does not close | inspect the weight table and the other/ash column; the cause is never \"clamp\" |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 102
@@ -29,10 +29,10 @@ key = "element_closure"
 class = "Law"
 exit = 3
 owner = "forl-balance"
-raised_by = [{ crate = "forl-balance", phase = "M0" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-world", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-tankage", phase = "M1" }]
+raised_by = [{ crate = "forl-balance", phase = "M0" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-world", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-thermo-bridge", phase = "M1" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-tankage", phase = "M1" }, { crate = "forl-qty", phase = "M0" }]
 status = "Active"
 fix = { kind = "None", why = "fix the kernel's apportionment or closing-species step; repair the card's stoichiometry" }
-plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102) | B1 |\n§13.11: | 102 | element_closure | 3 | an element or trace residual ≠ 0; subcase `reaction_matrix_not_conserving` (FE-35): a card's N fails A·N = 0, or a species residual n_out − n_in − ΔHold − Nξ ≠ 0 | fix the kernel's apportionment or closing-species step; repair the card's stoichiometry |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102), forl-qty (101, 102; E-M0-01) | B1 |\n§13.11: | 102 | element_closure | 3 | an element or trace residual ≠ 0; subcase `reaction_matrix_not_conserving` (FE-35): a card's N fails A·N = 0, or a species residual n_out − n_in − ΔHold − Nξ ≠ 0 | fix the kernel's apportionment or closing-species step; repair the card's stoichiometry |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 103
@@ -43,7 +43,7 @@ owner = "forl-balance"
 raised_by = [{ crate = "forl-balance", phase = "M0" }, { crate = "forl-flowsheet", phase = "M1" }, { crate = "forl-world", phase = "M1" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-thermo-bridge", phase = "M1" }]
 status = "Active"
 fix = { kind = "None", why = "widen only through a new card version with evidence" }
-plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102) | B1 |\n§13.11: | 103 | energy_residual | 3 | energy residual outside the card band | widen only through a new card version with evidence |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+plan_text = "§60.9: | 101–103 | mass_closure, element_closure, energy_residual | Law | 3 | forl-balance; also raised by the models that detect the failure (E-WK0-03): forl-flowsheet and forl-world (101–103), forl-unitops and forl-thermo-bridge (102, 103), forl-stream and forl-tankage (102), forl-qty (101, 102; E-M0-01) | B1 |\n§13.11: | 103 | energy_residual | 3 | energy residual outside the card band | widen only through a new card version with evidence |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 104
@@ -62,10 +62,10 @@ key = "attribute_inconsistency"
 class = "Law"
 exit = 3
 owner = "forl-basis"
-raised_by = [{ crate = "forl-basis", phase = "M0" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-assay", phase = "M1" }]
+raised_by = [{ crate = "forl-basis", phase = "M0" }, { crate = "forl-stream", phase = "M0" }, { crate = "forl-unitops", phase = "M1" }, { crate = "forl-assay", phase = "M1" }, { crate = "forl-qty", phase = "M0" }]
 status = "Active"
 fix = { kind = "None", why = "fix the synthetic assay or the kernel" }
-plan_text = "§60.9: | 105 | attribute_inconsistency | Law | 3 | forl-basis; also forl-stream, forl-unitops and forl-assay (E-WK0-03) | B1 (DR-I-C2) |\n§13.11: | 105 | attribute_inconsistency | 3 | product H/C, sub-account bounds or acid/O bound violated | fix the synthetic assay or the kernel |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
+plan_text = "§60.9: | 105 | attribute_inconsistency | Law | 3 | forl-basis; also forl-stream, forl-unitops and forl-assay (E-WK0-03), forl-qty (E-M0-01) | B1 (DR-I-C2) |\n§13.11: | 105 | attribute_inconsistency | 3 | product H/C, sub-account bounds or acid/O bound violated | fix the synthetic assay or the kernel |\nImplementation mapping (provisional): §13.11's fix is a host remedy, so `Fix::None` carries its text."
 
 [[refusal]]
 code = 106
