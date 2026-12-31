@@ -7,6 +7,8 @@ pub use fs_math::det;
 mod capacity;
 mod exact;
 pub mod fs_boundary;
+mod hazard;
+mod money;
 mod reading;
 mod unit;
 mod units;
@@ -14,6 +16,8 @@ mod volume;
 
 pub use capacity::*;
 pub use exact::*;
+pub use hazard::*;
+pub use money::*;
 pub use reading::*;
 pub use unit::*;
 pub use units::*;

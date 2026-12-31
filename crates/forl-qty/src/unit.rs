@@ -4,7 +4,8 @@ use crate::units::{
     ApiGravityDim, Dim, DimensionlessDim, EnergyDim, MassDim, MolesDim, UNITS, UnitRow, VolumeDim,
 };
 use forl_types::{
-    DecodeError, DecodeErrorKind, Decoder, Encoder, IdError, KeyToken, Refusal, RefusalAdapterError,
+    DecodeError, DecodeErrorKind, Decoder, Encoder, IdError, KeyToken, Refusal,
+    RefusalAdapterError, TimeRefusal,
 };
 use std::fmt;
 use std::marker::PhantomData;
@@ -124,19 +125,30 @@ pub enum QtyError {
         law: QtyLaw,
         detail: &'static str,
     },
+    /// A column of an element ledger that has no room for what is added (INV-QTY-06).
+    ColumnOverflow {
+        column: &'static str,
+        held: i128,
+        added: i128,
+    },
     CurrencyMismatch {
         left: String,
         right: String,
     },
-    AxisMismatch {
-        detail: &'static str,
-    },
+    /// Two time axes, or two worlds (109, raised by forl-types).
+    Time(TimeRefusal),
     InvalidDomain {
         field: &'static str,
         detail: &'static str,
     },
     /// Bytes that are no canonical quantity (902, raised by forl-types).
     Decode(DecodeError),
+}
+
+impl From<TimeRefusal> for QtyError {
+    fn from(error: TimeRefusal) -> Self {
+        Self::Time(error)
+    }
 }
 
 impl From<DecodeError> for QtyError {
@@ -155,7 +167,10 @@ impl TryFrom<&QtyError> for Refusal {
             QtyError::Id(error) => Refusal::try_from(error)?,
             QtyError::Decode(error) => Refusal::try_from(error)?,
             QtyError::IdealVolumeNotConserved => Refusal::new(101, None, "forl-qty", what)?,
-            QtyError::Overflow { .. } => Refusal::new(102, None, "forl-qty", what)?,
+            QtyError::Time(error) => Refusal::try_from(error)?,
+            QtyError::Overflow { .. } | QtyError::ColumnOverflow { .. } => {
+                Refusal::new(102, None, "forl-qty", what)?
+            }
             QtyError::BasisMismatch { .. } | QtyError::StageTransitionIllegal { .. } => {
                 Refusal::new(105, None, "forl-qty", what)?
             }
@@ -218,7 +233,15 @@ impl fmt::Display for QtyError {
             Self::CurrencyMismatch { left, right } => {
                 write!(f, "currency mismatch: {left} != {right}")
             }
-            Self::AxisMismatch { detail } => write!(f, "time axis mismatch: {detail}"),
+            Self::ColumnOverflow {
+                column,
+                held,
+                added,
+            } => write!(
+                f,
+                "INV-QTY-06: the {column} column holds {held} and has no room for {added}"
+            ),
+            Self::Time(error) => error.fmt(f),
             Self::InvalidDomain { field, detail } => write!(f, "invalid {field}: {detail}"),
             Self::Decode(error) => error.fmt(f),
         }

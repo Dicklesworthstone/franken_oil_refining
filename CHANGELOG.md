@@ -3811,6 +3811,18 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 - **`forl-qty` raises 101, 102 and 105 itself** (erratum E-M0-01 of plan §60.9). The plan's own laws give it these codes, but its table of
   raisers did not name the crate, so the caller got an error without a code. The owner's ratification is open.
 
+## 110) Money that knows its currency, its barrel and its rounding (BD-043.3)
+
+- **A price says which barrel it is for.** `UnitPrice::cost` refuses the gross barrels of a net price (105), and works out the exact cost in
+  whatever unit was counted: a price by the gallon goes with micro-barrels. Until now a price was multiplied by a bare integer.
+- **A buyer and a seller round alike.** "Down" rounded a debt of 1.5 cents to 2 and a claim of 1.5 cents to 1. Every mode now rounds both signs
+  the same way, as Python's decimal module does, and 444 roundings are checked against it.
+- **Only a rounding makes money of a fraction.** A cost and an exchanged sum keep their currency and stay exact until `round_money` rounds them at
+  a declared point. Its record keeps what was left out, and one that says something else is refused when it is read.
+- **An element ledger names the column that is full** (102). A hundred thousand random steps next to the limits are the exact sum or refused.
+- An exchange rate on another time axis or from another game is refused with `FORL-REF-109`, not with an error without a code.
+- A probability comes only from a hazard with its horizon, and keeps its digits when the hazard is small.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -15,7 +15,9 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 - `volume`: `ObservedTemp`, `StdTemp`, `WaterBasis`, `TempBasis`, `VolumeStage`, `Ideality`, `VolumeBasis`, `ReportingConvention`, `MassMedium`, `mass_in_air_to_vacuum` and `Quantity::in_vacuum` (W-QTY-3), `HeatingValueBasis`, `VcfCardGrade`, `VcfRuleCard` (W-QTY-2), `ShrinkageCard`.
 - `reading`: `MeterClass`, `MeasurementMethod`, `MeterError`, `VolumeReading`, `reconcile`, `metered_total`.
 - `capacity`: `CapacityDenominator`, `CapacityStatus`, `CapacityBasis`, `Capacity`, `DatedCapacityTuple`.
-- `exact`: `ExactUnit`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `MicroBblPerDay`, `Amount<U>`, `BasisVolumeAmount`, `ElementVec`, `StepDelta` (W-QTY-4), `CurrencyId`, `Rational`, `Money`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5), `FailureFrequency` (`HazardRate`), `IntegratedHazard`, `Probability` (FX-EDR-10).
+- `exact`: `ExactUnit`, `WholeUnit`, `MicroMol`, `NanoMol`, `MilliKgVac`, `RinGal`, `MicroBblUnit`, `MicroBblPerDay`, `Amount<U>`, `BasisVolumeAmount`, `ELEMENT_COLUMNS`, `ElementVec`, `StepDelta` (W-QTY-4), `Rational`.
+- `money`: `CurrencyId`, `Currency` (`Usd`, `Cad`) and `MinorUnit<C>`, `Money`, `ExactMoney`, `UnitPrice`, `FxRate`, `RoundingMode`, `RoundingPoint`, `RoundingRule`, `RoundingEvent`, `round_money` (W-QTY-5).
+- `hazard`: `FailureFrequency` (`HazardRate`), `IntegratedHazard`, `Probability` (FX-EDR-10).
 
 ## Invariants
 
@@ -29,6 +31,12 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 - A meter is a method and never a part of the basis. `reconcile` settles two readings of one volume by the weights with the least variance, neither of them negative, and `metered_total` adds readings of several. Neither converts anything. The biases of one `BiasGroupId` are fully correlated, and all others are independent; that is the declared composition of `INV-QTY-01`. The result shows how far the readings lie apart.
 - A capacity has one encoding. Its unit is always `ubbl/d`, and `CapacityDenominator` alone says which day is meant. `DatedCapacityTuple` has a column for each day, and an empty one is refused (105) and never filled from the other.
 - Two masses add up only if they were weighed in the same medium (`INV-QTY-08`).
+- `UnitPrice::cost` and `FxRate::convert` give an `ExactMoney`, a fraction of minor units with its currency, and `round_money` is the only function that makes `Money` of it. It needs a rule with a `RoundingPoint`, and its `RoundingEvent` keeps exactly what the rounding left out (`INV-QTY-07`). Every mode rounds a debt as it rounds a claim, so `Down` goes towards zero and `Up` away from it.
+- A price by volume says on which `VolumeBasis`, and a volume on another one has no cost (105). A price by the barrel a day is refused (105), because it could not say which day it means. The amount may be counted in another unit of the price's dimension, and the ratio is exact.
+- An exchange rate applies only to money of its own time axis and world (109, by `TimeAxis::check_as_of` of forl-types).
+- `ElementVec` refuses an overflow (102) and names the column. It has no encoding yet: the basis of the element ledgers waits for the owner (`OPEN-OWN-18`).
+- `Amount` of a `WholeUnit`, `BasisVolumeAmount`, `Money`, `UnitPrice`, `FxRate` and `RoundingEvent` have one encoding each. A fraction that is not in lowest terms, and a rounding that says something else than its rule gives, are refused (902).
+- A `Probability` comes only from an `IntegratedHazard`, which states its horizon and what is at risk.
 - FORL dependencies: `forl-types` only (§60.3). The tests also read `registries/units.toml` through `forl-registry`.
 
 ## Units
@@ -95,7 +103,7 @@ Typed physical quantities (`Quantity<D, B>`, `MeasureUnitId`, `Additivity`), leg
 | `INV-QTY-07` | 832 | no |
 | `INV-QTY-08` | 105 | 105 |
 
-`registries/refusals.toml` names `forl-qty` for these five codes (101, 102 and 105 by erratum E-M0-01 of §60.9, whose ratification by the owner is open). 104 belongs to the crates that have a basis map, 112 to forl-assay, 508 and 832 to those that hold licensed bytes and books. An error behind which no law stands, such as an undeclared unit, has no code. A malformed key (511) and undecodable bytes (902) are relayed from `forl-types`.
+`registries/refusals.toml` names `forl-qty` for these five codes (101, 102 and 105 by erratum E-M0-01 of §60.9, whose ratification by the owner is open). 104 belongs to the crates that have a basis map, 112 to forl-assay, 508 and 832 to those that hold licensed bytes and books. An error behind which no law stands, such as an undeclared unit, has no code. A malformed key (511), mixed time axes (109) and undecodable bytes (902) are relayed from `forl-types`.
 
 ## Budget
 
@@ -106,11 +114,13 @@ M6 target: 6–10 kLOC (§60.3).
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "unit_core", paths = ["src/unit.rs", "src/units.rs"], forbid_imports = ["volume", "exact", "reading", "capacity"] },
+  { name = "unit_core", paths = ["src/unit.rs", "src/units.rs"], forbid_imports = ["volume", "exact", "money", "hazard", "reading", "capacity"] },
   { name = "reading", paths = ["src/reading.rs"] },
   { name = "capacity", paths = ["src/capacity.rs"] },
   { name = "volume", paths = ["src/volume.rs"] },
   { name = "exact", paths = ["src/exact.rs"] },
+  { name = "money", paths = ["src/money.rs"] },
+  { name = "hazard", paths = ["src/hazard.rs"] },
   { name = "fs_boundary", paths = ["src/fs_boundary.rs"] },
 ]
 ```

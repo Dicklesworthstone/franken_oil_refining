@@ -1,7 +1,7 @@
 //! §57.4 volume stages, `VolumeBasis`, `MassMedium` and `HeatingValueBasis`,
 //! and BD-044 `VcfRuleCard` / `ShrinkageCard` / `IdealVol60` non-conserved accounting (BD-043.2, BD-044).
 
-use crate::exact::RoundingRule;
+use crate::money::RoundingRule;
 use crate::unit::{
     BasisTag, FormId, MeasureUnitId, NoBasis, QtyError, QtyLaw, Quantity, ShrinkageCardId,
     canonical_f64,
