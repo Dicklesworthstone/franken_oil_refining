@@ -43,11 +43,21 @@ HTTP 404 to both clients, and 7 have an Internet Archive copy with content.
 - `gap_rule/check_output.json` is the named check over the whole intake after that: every object re-hashed, exit 0.
 - `scripts/archive/second_client.py` wrote the record. A refusal (HTTP 401, 403, 429) or a timeout never counts as gone.
 
-## Still to do before 2026-12-31
+## The sweeps of late December
 
-- **Supplementary sweep:** Run `scripts/e2e/bd_003_ep724.sh --supplementary` in the last days of December to
-  capture the dated consolidated workbooks advertised by STB, along with the current index and terms. Each sweep
-  writes a separate receipt and manifest. WK0-10 keeps its original vintage.
+Each sweep (`scripts/archive/ep724_edition.py`) stores the current index, the terms and the consolidated workbook, and writes its own receipt and
+manifest. WK0-10 keeps its original vintage.
+
+| Swept (UTC) | Workbook with data through | Bytes | Receipt |
+|---|---|---|---|
+| 2026-12-22 12:43 | 2026-12-16 | 7,903,796 | `supplementary/edition-2026-12-22T124335Z-o04ge3os/` |
+| 2026-12-30 21:16 | 2026-12-23 | 7,916,335 | `supplementary/edition-2026-12-30T211636Z-td4vbpxp/` |
+| 2026-12-31 23:50 | 2026-12-30 | 7,927,066 | `supplementary/edition-2026-12-31T235014Z-mcsju8dj/` |
+
+- The edition through 2026-12-30 was put up on 2026-12-31 at 13:37 UTC. The page says that this workbook will be discontinued after that day. If one
+  more edition appears all the same, another sweep adds its receipt here.
+- After the last sweep the named check ran over the whole intake again. Every object was re-hashed, it exited 0, and its output is byte for byte
+  `gap_rule/check_output.json`.
 - **Owner decision:** made on 2026-12-22; see the gap rule above.
 
 ## Rights observation (for BD-035 and BD-375)

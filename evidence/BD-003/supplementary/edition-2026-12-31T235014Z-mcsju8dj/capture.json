@@ -1,0 +1,55 @@
+{
+  "budget": {
+    "cores": 4,
+    "mem_gb": 2.0,
+    "wall_min": 180.0
+  },
+  "editions": [
+    {
+      "attempts": 1,
+      "blake3": "dc6ac29b1068ea233db6f6e55229de59639ab7f849ef47e795d520947d33ad60",
+      "byte_len": 7927066,
+      "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "etag": "\"a7cffacf417b1bfd\"",
+      "final_url": "https://www.stb.gov/wp-content/uploads/files/rsir/All%20Class%201%20Railroads/EP724%20Consolidated%20Data%20through%202026-12-30.xlsx",
+      "http_status": 200,
+      "last_modified": "Thu, 31 Dec 2026 13:37:59 GMT",
+      "retrieved_utc": "2026-12-31T23:50:28Z",
+      "through_date": "2026-12-30",
+      "url": "https://www.stb.gov/wp-content/uploads/files/rsir/All%20Class%201%20Railroads/EP724%20Consolidated%20Data%20through%202026-12-30.xlsx"
+    }
+  ],
+  "index": {
+    "attempts": 1,
+    "blake3": "17c42d4bc54b192a3c6184deacaab33f8dcdd192dc60d631f86d968c3bcb668a",
+    "byte_len": 1860216,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "final_url": "https://www.stb.gov/reports-data/rail-service-data/",
+    "http_status": 200,
+    "last_modified": null,
+    "retrieved_utc": "2026-12-31T23:50:27Z",
+    "url": "https://www.stb.gov/reports-data/rail-service-data/"
+  },
+  "intake": "file:///Users/Shared/forl-archive/intake",
+  "manifest": "blake3:dd5dca6e88de0815346bee25efa5f3ec44ee1558385af64ea6a770bdc59797ad",
+  "missing": [],
+  "prior_manifest": "blake3:6f775c38328c7f380bc30100ddf57c4a7ae1cb8ad5bfab95f213bc1d4fa20597",
+  "retrieved_utc": "2026-12-31T23:50:14Z",
+  "rights_link": "Appendix I SRC:FED-25, D10-v2 Rights A/RA (TierA, RedistributableWithAttribution); sources.toml row pending BD-035/BD-375",
+  "snapshot_id": "WK0-10",
+  "source_id": "FED-25",
+  "status": "Captured",
+  "terms": {
+    "attempts": 1,
+    "blake3": "d57f3658eeeec72689649ec1c88ebbf9cca3aa5fd1295b8c12ae03e2290623fc",
+    "byte_len": 99899,
+    "content_type": "text/html; charset=UTF-8",
+    "etag": null,
+    "final_url": "https://www.stb.gov/policies-and-notices/",
+    "http_status": 200,
+    "last_modified": null,
+    "retrieved_utc": "2026-12-31T23:50:27Z",
+    "url": "https://www.stb.gov/policies-and-notices/"
+  }
+}
