@@ -97,8 +97,8 @@ def statement_rows(root, texts):
     arm = sorted(p.name for p in (root / "evidence/BD-028").glob("**/*aarch64*"))
     yield row("README.md", "BD-028 has aarch64 receipts", "find evidence/BD-028 -name '*aarch64*'",
               bool(arm) and beads.get("BD-028") == "closed" and "No aarch64 receipt exists yet" not in readme, arm[:4])
-    yield row("README.md", "says there is no forl command, results are synthetic and nothing is calibrated", "grep README.md",
-              all(s in readme for s in ("no `forl` command yet", "synthetic", "nothing is calibrated")), "")
+    yield row("README.md", "says what does not work, and that the numbers are synthetic and not calibrated", "grep README.md",
+              all(s in readme for s in ("**What does not work:**", "synthetic and nothing is calibrated")), "")
     yield row("AGENTS.md", "names the generator that exists", "test -e planning/plan_parts/gen_partXI/gen.py",
               "planning/plan_parts/gen_partXI/gen.py" in agents and "planning/plan_parts/gen.py" not in agents, "")
     for script in ("check_beads.py", "check_gates.py"):

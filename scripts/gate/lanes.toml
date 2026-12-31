@@ -21,8 +21,9 @@ lane = "every-commit"
 tiers = ["RG0", "RGR", "RG2", "RG3"]
 command = ["{xtask}", "prepush", "{commit}", "--base", "{base}", "--root", "."]
 # The clock stops nothing: a run past its budget keeps its own verdict, and runs.jsonl names what it went over. 150 minutes hold a commit that
-# touches the gate itself in an empty build folder. The compiler takes its number of jobs from the host (`CARGO_BUILD_JOBS`).
-cores = 12
+# touches the gate itself in an empty build folder. The compiler takes its number of jobs from the host (`CARGO_BUILD_JOBS`),
+# and each test program starts threads of its own: two gate runs on a host with 128 threads used 34 and 35 cores on average.
+cores = 36
 mem_gb = 40
 wall_min = 150
 
