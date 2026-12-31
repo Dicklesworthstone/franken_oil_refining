@@ -1,0 +1,9 @@
+{
+ "all_blockers_closed": true,
+ "bead": "BD-003",
+ "blockers": [],
+ "head": "8efaaa0e5d6f90909244e08fa44a4ae88f01edea",
+ "issue": "forl-a-ep724-9kk",
+ "schema": "forl.close_receipt.v1",
+ "utc": "2026-12-31T23:57:30.337391Z"
+}
