@@ -2,13 +2,14 @@
 //! W-QTY-1 through W-QTY-5, FX-EDR-10, and planted defect / honest control pairs for INV-QTY-01..08.
 
 use forl_qty::{
-    Additivity, Amount, BasisVolumeAmount, CapacityBasis, CapacityDenominator, CapacityStatus,
-    CurrencyId, ElementVec, ExtBy, FailureFrequency, FxRate, HeatingValueBasis, HeatingValueDim,
-    Ideality, IntegratedHazard, MassDim, MassMedium, MeasureUnitId, MicroMol, Money, NoBasis,
-    ObservedTemp, Probability, QtyError, QtyLaw, Quantity, Rational, ReportingConvention, RinGal,
-    RoundingMode, RoundingPoint, RoundingRule, ShrinkageCard, StdTemp, StepDelta, UnitPrice,
-    VcfCardGrade, VcfRuleCard, VolumeBasis, VolumeStage, WeightBasis, blend_api_by_ideal_volume,
-    combine_by_additivity, mass_in_air_to_vacuum, round_money,
+    Additivity, Amount, BasisVolumeAmount, BlendRuleCardId, CapacityBasis, CapacityDenominator,
+    CapacityStatus, CurrencyId, ElementVec, ExtBy, FailureFrequency, FxRate, HeatingValueBasis,
+    HeatingValueDim, Ideality, IntegratedHazard, MassDim, MassMedium, MeasureUnitId, MicroMol,
+    Money, NoBasis, ObservedTemp, Probability, QtyError, QtyLaw, Quantity, Rational,
+    ReportingConvention, RinGal, RoundingMode, RoundingPoint, RoundingRule, ShrinkageCard,
+    ShrinkageCardId, StdTemp, StepDelta, UnitPrice, VcfCardGrade, VcfRuleCard, VolumeBasis,
+    VolumeStage, WeightBasis, blend_api_by_ideal_volume, combine_by_additivity,
+    mass_in_air_to_vacuum, round_money,
 };
 use forl_types::{AxisStamp, QuadTemporalStamp, SimTimeNs, TimeAxis, UtcInstant, WorldId};
 use std::num::{NonZeroU64, NonZeroU128};
@@ -45,7 +46,9 @@ fn sim_stamp(t: i64) -> AxisStamp {
 fn w_qty_1_api_gravity_non_additive_blends_via_sg() {
     // Planted linear blend of NonAdditive API gravity refuses INV-QTY-03.
     let err = combine_by_additivity(
-        &Additivity::NonAdditive { rule: None },
+        &Additivity::NonAdditive {
+            rule: BlendRuleCardId::parse("blend:api-from-sg").unwrap(),
+        },
         &[(20.0, 0.5), (40.0, 0.5)],
     )
     .unwrap_err();
@@ -154,7 +157,7 @@ fn w_qty_2_and_bd_044_volume_stages_vcf_and_custody_gate() {
     );
 
     // ShrinkageCard blends light/heavy streams and produces positive shrinkage loss.
-    let shrink = ShrinkageCard::open_default("shrink:mpms-12-3");
+    let shrink = ShrinkageCard::open_default(ShrinkageCardId::parse("shrink:mpms-12-3").unwrap());
     let (actual, loss, shrink_basis) = shrink
         .blend(StdTemp::Std60F, 20_000.0, 70.0, 80_000.0, 22.0)
         .unwrap();
@@ -487,7 +490,7 @@ fn audit_regressions_rational_i128_min_rounding_fx_and_temp_bounds() {
 
     // Regression 7: ShrinkageCard refuses negative coeff or unphysical shrinkage >= 1.0.
     let absurd = ShrinkageCard {
-        card_id: "bad".into(),
+        card_id: ShrinkageCardId::parse("bad").unwrap(),
         coeff: 1.0,
     };
     assert!(absurd.shrinkage_fraction(50.0, 70.0, 50.0, 20.0).is_err());

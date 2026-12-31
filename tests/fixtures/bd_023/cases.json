@@ -170,6 +170,21 @@
    "registry": null
   },
   {
+   "case": "fs_qty_path_planted",
+   "dir": "planted/fs_qty_path_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-stream",
+     "file": "crates/forl-stream/src/lib.rs",
+     "lint": "L-4",
+     "subcase": "confined_path"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
    "case": "island_member_planted",
    "dir": "planted/island_member_planted",
    "exit": 8,

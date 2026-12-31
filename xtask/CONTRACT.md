@@ -7,7 +7,7 @@ Layer T (verification and tools), codename Crosscheck. Created at WK0 by BD-021 
 Workspace lints, registry checks, archive verification, and receipt tooling for FORL (plan §60.3, §60.5):
 
 - `xtask lint unsafe`: L-11 (`#![forbid(unsafe_code)]`, no `allow(unsafe_code)`, no `unsafe` in main workspace and islands; BD-021).
-- `xtask lint deps` and `xtask lint deps-transcription`: L-1 layer direction / declared same-layer edges / feature-gated late edges / §60.3 table parity, L-2 durable formats & S0 no-IO, L-4 sole-importer confinement (BD-023).
+- `xtask lint deps` and `xtask lint deps-transcription`: L-1 layer direction / declared same-layer edges / feature-gated late edges / §60.3 table parity, L-2 durable formats & S0 no-IO, L-4 sole-importer confinement, of a dependency (BD-023) and of a path in the source (BD-043.1).
 - `xtask check-deps`: L-5 crate/feature bans and `chrono`/`time` isolation, L-10 one package id per closure, FE-17 allow-list (`deny.toml`, `registries/deps_allowlist.toml`; BD-025).
 - `xtask check-deps --write-lock FILE | --lock FILE | --inventory | --int-as-001`: L-11 admission (BD-039). The stack lock (§60.7) names every package that FORL links and did not write, by §59.6's admission identity, and every way to `fs-qty`; a tree that differs from an admitted lock is refused 901, which `forl-runtime` raises and this command relays. A `franken-stack.lock` at the root is always compared. The lock says what the manifests declare: a toolchain or a profile that the environment sets for a build stands in that build's receipt alone. The inventory counts the `unsafe` and foreign code in the Rust files of each `[[upstream]]` row's packages, without their tests, examples and benches; code that a build script writes, and C, are not read. The record of INT-AS-001 reads PASS only over a `Cargo.lock` with the pin, the output of `cargo deny` and one package id at every target; that git tracks the file, `scripts/e2e/bd_039_resolve_candidate.sh` asks.
 - `xtask lint close-reasons`: typed bead close reasons, evidence triple resolution at close commit, close-time receipts, open-blocker refusal (BD-022).
@@ -27,6 +27,8 @@ Workspace lints, registry checks, archive verification, and receipt tooling for 
 - `xtask check one-asupersync`: INV-RT-01 / L-4 / L-5 one `asupersync =0.7.0` package id check (BD-021).
 - `xtask target-dir`, `xtask digest`, `xtask source-digest`, `xtask scan volume-paths`: `$BUILD_SSD` target derivation and source/path integrity tools (BD-021).
 - `xtask receipt write|validate` and `xtask receipt fsleaf-checkout|fsleaf-row|fsleaf-write|fsleaf-combine|verify-fsleaf`: `forl.receipt.v1` and FrankenSim leaf-closure receipts (BD-021, BD-028).
+
+`cargo run -p xtask --example units` writes `registries/units.toml` and the table of units in `crates/forl-qty/CONTRACT.md` from the one table in `forl-qty`; with `--check` it writes nothing and ends with 8 if either differs (BD-043.1). It is an example, so that the lints do not depend on `forl-qty`.
 
 ## API
 

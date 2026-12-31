@@ -12,7 +12,7 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
   schemas live in `schemas`: aliases, archive_snapshots, calendars and priority (M0; schema owner BD-060), close_policy, crates, decision_classes and
   human_acts (M0; schema owner BD-079), deps_allowlist, gates (BD-086), goals (RC-14), human_budget, loc_budget, milestones,
-  open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035) and tenants. `SCHEMAS` lists them; adding
+  open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035), tenants and units (M0; schema owner BD-043). `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
 - `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
   the bytes (no placeholder rows, no empty set).
@@ -49,6 +49,10 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 - `gates` (BD-086; §66, §70.17) holds each gate's phase, kind, arms, predicate text and digest. A row with `statistical = true` says how
   often the gate passes a good and a bad subject: a counting rule with both chances, or that the study declares them. Without either it is
   `gates/oc-undeclared`, and a rule that nothing could pass is `gates/oc`.
+- `units` (BD-043.1; §57.4) is rendered from forl-qty's table and is not written by hand; that crate's
+  `tests/bd_043_1.rs` compares the bytes. The parser takes no row for granted: a unit twice is `units/duplicate-id`, a
+  unit of no dimension or a dimension without its base unit `units/dimension`, and a factor that is not a positive
+  ratio in lowest terms `units/ratio`.
 - `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
   compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
   passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.

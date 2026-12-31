@@ -136,13 +136,9 @@ fn encode_additivity(additivity: &Additivity, enc: &mut Encoder) {
         }
         Additivity::StdVolume { shrinkage } => {
             enc.field(b"StdVolume");
-            match shrinkage {
-                None => enc.field(&[0]),
-                Some(card) => {
-                    enc.field(&[1]);
-                    enc.field(card.as_bytes());
-                }
-            }
+            // The byte stood for "a card is named" when a tag could lack one. It stays, so that no digest moves.
+            enc.field(&[1]);
+            enc.field(shrinkage.as_str().as_bytes());
         }
         Additivity::IntensiveWeighted { basis } => {
             enc.field(b"IntensiveWeighted");
@@ -154,13 +150,8 @@ fn encode_additivity(additivity: &Additivity, enc: &mut Encoder) {
         }
         Additivity::NonAdditive { rule } => {
             enc.field(b"NonAdditive");
-            match rule {
-                None => enc.field(&[0]),
-                Some(r) => {
-                    enc.field(&[1]);
-                    enc.field(r.as_bytes());
-                }
-            }
+            enc.field(&[1]);
+            enc.field(rule.as_str().as_bytes());
         }
         Additivity::Refuse => {
             enc.field(b"Refuse");

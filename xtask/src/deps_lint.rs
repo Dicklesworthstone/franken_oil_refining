@@ -4,7 +4,7 @@
 //! The lint is a pure function of three inputs, all digested in the report header:
 //! - the registry bytes;
 //! - the canonicalized `cargo metadata` JSON, with every path made repository-relative;
-//! - the source snapshot: sorted (relative path, BLAKE3) pairs for every file the L-2 source pass reads.
+//! - the source snapshot: sorted (relative path, BLAKE3) pairs for every file the source pass of L-2 and L-4 reads.
 //!
 //! The same inputs give the same report on both ISAs and from any checkout root.
 //!
@@ -1161,8 +1161,13 @@ pub fn lint_with(
     }
     check_graph(reg, ws, opts, &mut report)?;
 
-    // L-2 source halves: (b) IO paths in S0 sources; (c) format declarations outside S0. Advisories: domain tags.
+    // The source half of L-4: a path into a crate that another crate alone may name. L-2's: (b) IO paths in S0 sources;
+    // (c) format declarations outside S0. Advisories: domain tags.
     let mut snapshot: Vec<(String, String)> = Vec::new();
+    let mut named: BTreeMap<String, &Upstream> = BTreeMap::new();
+    for u in &reg.upstreams {
+        named.extend(u.crates.iter().map(|c| (c.replace('-', "_"), u)));
+    }
     for (name, m) in &ws.members {
         let row = &reg.crates[name];
         let files = crate::unsafe_lint::files(&ws.root.join(&m.dir), ".rs");
@@ -1171,7 +1176,7 @@ pub fn lint_with(
             let src =
                 std::fs::read(&f).map_err(|e| (5, format!("unreadable source {rel}: {e}")))?;
             snapshot.push((rel.clone(), crate::receipt::blake3_hex(&src)));
-            if !opts.runs("L-2") || !opts.covers(name) {
+            if !(opts.runs("L-2") || opts.runs("L-4")) || !opts.covers(name) {
                 continue;
             }
             let text =
@@ -1182,6 +1187,26 @@ pub fn lint_with(
             };
             let scan = deps_source::scan(&text, in_test_dir, &reg.formats)
                 .map_err(|e| (2, format!("source {rel} does not parse: {e}")))?;
+            for (used, line) in scan.names.iter().filter(|_| opts.runs("L-4")) {
+                if let Some(u) = named.get(used)
+                    && let Some(only) = u.sole_importer.as_deref().filter(|only| only != name)
+                {
+                    report.findings.push(Finding {
+                        lint: "L-4".into(),
+                        subcase: "confined_path".into(),
+                        krate: name.clone(),
+                        target: u.name.clone(),
+                        file: rel.clone(),
+                        line: *line,
+                        detail: format!(
+                            "`{name}` has a path into `{used}`, which only `{only}` may name"
+                        ),
+                    });
+                }
+            }
+            if !opts.runs("L-2") {
+                continue;
+            }
             if row.layer == "S0" {
                 for hit in scan.io {
                     report.findings.push(Finding {

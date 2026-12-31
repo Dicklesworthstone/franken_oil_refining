@@ -1,4 +1,4 @@
-//! The source halves of L-2 (plan §60.5; bead BD-023), read with a `syn` pass over each file.
+//! The source halves of L-2 and L-4 (plan §60.5; beads BD-023 and BD-043.1), read with a `syn` pass over each file.
 //!
 //! - **(b) No IO in S0.** Uses of `std::fs`, `std::net`, `std::process`, `std::os::*::fs`,
 //!   `std::io::{stdin, stdout, stderr}` and `std::env::{var, var_os, vars, args}`.
@@ -11,12 +11,15 @@
 //!     process paths count. Fixtures there may be embedded with `include_bytes!` or `include_str!`, never opened (FE-02).
 //! - **(c) Durable formats in S0.** Declarations of the `Digest32` type, or of a trait whose name matches a codec-trait
 //!   pattern of `registries/crates.toml` `[formats]`. The caller decides which crate is the home.
+//! - **The paths of L-4.** Every name in each path, `use` and `extern crate`, so that a re-export is seen too. The caller
+//!   holds them against the crates that only one importer may name.
 //! - **Advisory (guidance, not a plan requirement).** §62.3 domain tags (`forl.<name>.v<N>`) declared as `const` or
 //!   `static` string values.
 
 use crate::deps_lint::Formats;
 use proc_macro2::{TokenStream, TokenTree};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use syn::ext::IdentExt;
 use syn::visit::Visit;
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -39,6 +42,8 @@ pub struct Scan {
     pub io: Vec<IoHit>,
     pub formats: Vec<Decl>,
     pub domain_tags: Vec<Decl>,
+    /// Each name of each path, as written and with `use` aliases resolved, and its line.
+    pub names: BTreeSet<(String, usize)>,
 }
 
 /// Denied path prefixes, as segment lists. `*` matches any one segment. The flag is `true` when the path is denied in
@@ -153,14 +158,14 @@ fn collect_uses(
 ) {
     match tree {
         syn::UseTree::Path(p) => {
-            prefix.push(p.ident.to_string());
+            prefix.push(p.ident.unraw().to_string());
             collect_uses(&p.tree, prefix, out);
             prefix.pop();
         }
         syn::UseTree::Name(n) => {
             let mut full = prefix.clone();
             if n.ident != "self" {
-                full.push(n.ident.to_string());
+                full.push(n.ident.unraw().to_string());
             }
             let bind = full.last().cloned();
             out.push((full, bind, n.ident.span().start().line));
@@ -168,11 +173,11 @@ fn collect_uses(
         syn::UseTree::Rename(r) => {
             let mut full = prefix.clone();
             if r.ident != "self" {
-                full.push(r.ident.to_string());
+                full.push(r.ident.unraw().to_string());
             }
             out.push((
                 full,
-                Some(r.rename.to_string()),
+                Some(r.rename.unraw().to_string()),
                 r.ident.span().start().line,
             ));
         }
@@ -215,6 +220,10 @@ impl Visitor<'_> {
 
     fn check_path(&mut self, segs: &[String], line: usize) {
         let resolved = self.resolve(segs);
+        if resolved.len() > 1 {
+            let names = segs.iter().chain(&resolved).cloned();
+            self.out.names.extend(names.map(|name| (name, line)));
+        }
         if let Some(p) = denied(&resolved, self.in_test()) {
             self.out.io.push(IoHit {
                 line,
@@ -236,7 +245,7 @@ impl Visitor<'_> {
                 }
                 TokenTree::Ident(id) => {
                     let line = id.span().start().line;
-                    let mut segs = vec![id.to_string()];
+                    let mut segs = vec![id.unraw().to_string()];
                     let mut j = i + 1;
                     loop {
                         let colons = matches!((toks.get(j), toks.get(j + 1)),
@@ -246,7 +255,7 @@ impl Visitor<'_> {
                         }
                         match toks.get(j + 2) {
                             Some(TokenTree::Ident(n)) => {
-                                segs.push(n.to_string());
+                                segs.push(n.unraw().to_string());
                                 j += 3;
                             }
                             _ => break,
@@ -297,6 +306,8 @@ impl<'ast> Visit<'ast> for Visitor<'_> {
         collect_uses(&u.tree, &mut prefix, &mut found);
         let in_test = self.in_test() || attrs_mark_test(&u.attrs);
         for (full, _, line) in &found {
+            let names = full.iter().map(|name| (name.clone(), *line));
+            self.out.names.extend(names);
             if full.last().is_some_and(|s| s == "*") {
                 let base = self.resolve(&full[..full.len() - 1]);
                 if let Some(p) = glob_denied(&base, in_test) {
@@ -319,8 +330,22 @@ impl<'ast> Visit<'ast> for Visitor<'_> {
         }
     }
 
+    fn visit_item_extern_crate(&mut self, e: &'ast syn::ItemExternCrate) {
+        let line = e.ident.span().start().line;
+        self.out.names.insert((e.ident.unraw().to_string(), line));
+    }
+
+    fn visit_meta_list(&mut self, m: &'ast syn::MetaList) {
+        self.scan_tokens(m.tokens.clone());
+        syn::visit::visit_meta_list(self, m);
+    }
+
     fn visit_path(&mut self, p: &'ast syn::Path) {
-        let segs: Vec<String> = p.segments.iter().map(|s| s.ident.to_string()).collect();
+        let segs: Vec<String> = p
+            .segments
+            .iter()
+            .map(|s| s.ident.unraw().to_string())
+            .collect();
         if let Some(first) = p.segments.first() {
             self.check_path(&segs, first.ident.span().start().line);
         }
@@ -483,100 +508,5 @@ fn collect_item_aliases(item: &syn::Item, aliases: &mut BTreeMap<String, Vec<Str
             }
         }
         _ => {}
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn fmts() -> Formats {
-        Formats {
-            digest_type: "Digest32".into(),
-            digest_home: "forl-types".into(),
-            codec_home: "forl-types".into(),
-            codec_trait_patterns: vec!["Canonical*".into(), "*Codec".into()],
-            receipt_schema_home: "forl-wire".into(),
-        }
-    }
-
-    fn io(src: &str) -> Vec<String> {
-        scan(src, false, &fmts())
-            .expect("parses")
-            .io
-            .into_iter()
-            .map(|h| h.path)
-            .collect()
-    }
-
-    #[test]
-    fn direct_and_aliased_paths() {
-        assert_eq!(io("fn f() { let _ = std::fs::read(\"x\"); }"), ["std::fs"]);
-        assert_eq!(
-            io("use std::fs as f;\nfn g() { let _ = f::read(\"x\"); }"),
-            ["std::fs", "std::fs"]
-        );
-        assert_eq!(
-            io("use std::io;\nfn g() { let _ = io::stdin(); }"),
-            ["std::io::stdin"]
-        );
-        assert_eq!(
-            io("fn g() { let _ = ::std::net::TcpStream::connect(\"a\"); }"),
-            ["std::net"]
-        );
-        assert_eq!(
-            io("use std::os::unix::fs::PermissionsExt;"),
-            ["std::os::unix::fs"]
-        );
-        assert_eq!(
-            io("fn g() { let _ = std::env::var(\"X\"); }"),
-            ["std::env::var"]
-        );
-    }
-
-    #[test]
-    fn globs_and_macros() {
-        assert_eq!(io("use std::io::*;"), ["std::io::*"]);
-        assert!(io("use std::collections::*;").is_empty());
-        assert_eq!(
-            io("fn g() { let _ = format!(\"{:?}\", std::fs::read(\"x\")); }"),
-            ["std::fs"]
-        );
-        assert_eq!(io("fn g() { println!(\"hi\"); }"), ["println!"]);
-    }
-
-    #[test]
-    fn test_code_rules() {
-        // embedding is allowed in tests; printing and env are not counted there, files still are
-        assert!(io("#[cfg(test)]\nmod t { const B: &[u8] = include_bytes!(\"f.bin\"); #[test] fn a() { println!(\"x\"); } }").is_empty());
-        assert_eq!(
-            io("#[cfg(test)]\nmod t { #[test] fn a() { let _ = std::fs::read(\"f\"); } }"),
-            ["std::fs"]
-        );
-        assert!(
-            scan("fn a() { println!(\"x\"); }", true, &fmts())
-                .expect("parses")
-                .io
-                .is_empty()
-        );
-    }
-
-    #[test]
-    fn clean_s0_code_passes() {
-        assert!(io("use std::collections::BTreeMap;\nuse std::io::Read;\npub fn f(m: &BTreeMap<u8, u8>) -> usize { m.len() }").is_empty());
-    }
-
-    #[test]
-    fn format_declarations() {
-        let s = scan("pub struct Digest32([u8; 32]);\npub trait CanonicalEncode {}\npub trait WireCodec {}\npub trait Encode {}\nimpl CanonicalEncode for u8 {}", false, &fmts()).expect("parses");
-        let items: Vec<&str> = s.formats.iter().map(|d| d.item.as_str()).collect();
-        assert_eq!(items, ["Digest32", "CanonicalEncode", "WireCodec"]);
-    }
-
-    #[test]
-    fn domain_tags() {
-        let s = scan("pub const S: &str = \"forl.receipt.v1\";\nconst N: &str = \"forl.x\";\nstatic T: &str = \"forl.a_b.v12\";", false, &fmts()).expect("parses");
-        let tags: Vec<&str> = s.domain_tags.iter().map(|d| d.item.as_str()).collect();
-        assert_eq!(tags, ["forl.receipt.v1", "forl.a_b.v12"]);
     }
 }

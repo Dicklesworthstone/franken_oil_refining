@@ -1,6 +1,11 @@
 //! §57.4 core quantity types, `MeasureUnitId`, `Additivity`, INV-QTY law table, and W-QTY-1 blending (BD-043.1).
 
-use forl_types::{DecodeErrorKind, Decoder, Encoder};
+use crate::units::{
+    ApiGravityDim, Dim, DimensionlessDim, EnergyDim, MassDim, MolesDim, UNITS, UnitRow, VolumeDim,
+};
+use forl_types::{
+    DecodeError, DecodeErrorKind, Decoder, Encoder, IdError, KeyToken, Refusal, RefusalAdapterError,
+};
 use std::fmt;
 use std::marker::PhantomData;
 use std::str::FromStr;
@@ -53,13 +58,44 @@ impl QtyLaw {
             Self::InvQty08 => "INV-QTY-08",
         }
     }
+
+    /// The codes by which §57.5 says that a breach is refused. This crate raises 113 and 209 itself. Whoever finds a
+    /// breach of another law raises its code, if `registries/refusals.toml` names that crate.
+    pub const fn refusals(self) -> &'static [u16] {
+        match self {
+            Self::InvQty01 => &[104, 105],
+            Self::InvQty02 => &[101],
+            // 112 comes from forl-assay, for an operand that is a bare grade name.
+            Self::InvQty03 => &[113, 112],
+            // 508 when licensed bytes would leave their scope.
+            Self::InvQty04 => &[209, 508],
+            // Lint L-6 stops the build.
+            Self::InvQty05 => &[],
+            Self::InvQty06 => &[102],
+            // At the books, as the residual of a waterfall.
+            Self::InvQty07 => &[832],
+            Self::InvQty08 => &[105],
+        }
+    }
 }
 
 /// Errors raised by `forl-qty` domain laws (S0 pure errors; never silently clamp).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum QtyError {
-    InvalidMeasureUnit {
+    /// A key that is no strict string (511, raised by forl-types).
+    Id(IdError),
+    /// A proper key that the table of units does not have.
+    UndeclaredUnit {
         input: String,
+    },
+    WrongDimension {
+        unit: &'static str,
+        measures: &'static str,
+        wanted: &'static str,
+    },
+    /// A unit that an integer `Amount` counts, asked to hold a float (INV-QTY-05).
+    CountedUnit {
+        unit: &'static str,
     },
     NonFiniteFloat {
         field: &'static str,
@@ -99,14 +135,54 @@ pub enum QtyError {
         field: &'static str,
         detail: &'static str,
     },
-    Decode(String),
+    /// Bytes that are no canonical quantity (902, raised by forl-types).
+    Decode(DecodeError),
+}
+
+impl From<DecodeError> for QtyError {
+    fn from(error: DecodeError) -> Self {
+        Self::Decode(error)
+    }
+}
+
+/// The refusals that this crate may raise, and those of forl-types that it relays.
+impl TryFrom<&QtyError> for Refusal {
+    type Error = RefusalAdapterError;
+
+    fn try_from(error: &QtyError) -> Result<Self, Self::Error> {
+        let what = error.to_string();
+        Ok(match error {
+            QtyError::Id(error) => Refusal::try_from(error)?,
+            QtyError::Decode(error) => Refusal::try_from(error)?,
+            QtyError::AdditivityRefused { .. } => Refusal::new(113, None, "forl-qty", what)?,
+            QtyError::CustodyCardRequired { .. } => Refusal::new(209, None, "forl-qty", what)?,
+            _ => {
+                return Err(RefusalAdapterError::Unregistered {
+                    kind: "QtyError",
+                    what,
+                });
+            }
+        })
+    }
 }
 
 impl fmt::Display for QtyError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::InvalidMeasureUnit { input } => {
-                write!(f, "invalid MeasureUnitId {input:?}")
+            Self::Id(error) => error.fmt(f),
+            Self::UndeclaredUnit { input } => {
+                write!(f, "registries/units.toml has no unit {input:?}")
+            }
+            Self::WrongDimension {
+                unit,
+                measures,
+                wanted,
+            } => write!(f, "{unit} measures {measures}, not {wanted}"),
+            Self::CountedUnit { unit } => {
+                write!(
+                    f,
+                    "INV-QTY-05: {unit} is counted in integers, never held in a float"
+                )
             }
             Self::NonFiniteFloat { field } => {
                 write!(f, "non-finite float rejected in {field}")
@@ -139,37 +215,42 @@ impl fmt::Display for QtyError {
             }
             Self::AxisMismatch { detail } => write!(f, "time axis mismatch: {detail}"),
             Self::InvalidDomain { field, detail } => write!(f, "invalid {field}: {detail}"),
-            Self::Decode(msg) => write!(f, "canonical decode rejected: {msg}"),
+            Self::Decode(error) => error.fmt(f),
         }
     }
 }
 
 impl std::error::Error for QtyError {}
 
-/// Strict measurement-unit identifier (P2R ruling R2-15: distinct from `forl_types::UnitId`).
+fn key(kind: &'static str, raw: &str) -> Result<KeyToken, QtyError> {
+    KeyToken::parse(raw).map_err(|mut error| {
+        error.kind = kind;
+        QtyError::Id(error)
+    })
+}
+
+/// A unit of the table [`UNITS`] (P2R ruling R2-15: never `forl_types::UnitId`, which names a unit of a refinery).
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct MeasureUnitId(String);
+pub struct MeasureUnitId(&'static UnitRow);
 
 impl MeasureUnitId {
+    /// The unit with exactly this id. Nothing is trimmed, folded or guessed.
     pub fn parse(raw: &str) -> Result<Self, QtyError> {
-        let valid = !raw.is_empty()
-            && raw.len() <= 64
-            && raw.as_bytes()[0].is_ascii_alphabetic()
-            && raw
-                .bytes()
-                .all(|b| b.is_ascii_alphanumeric() || b"_-/.^".contains(&b));
-        if valid {
-            Ok(Self(raw.to_owned()))
-        } else {
-            Err(QtyError::InvalidMeasureUnit {
-                input: raw.to_owned(),
-            })
+        let id = key("MeasureUnitId", raw)?;
+        match UNITS.iter().find(|row| row.id == id.as_str()) {
+            Some(row) => Ok(Self(row)),
+            None => Err(QtyError::UndeclaredUnit { input: raw.into() }),
         }
     }
 
     #[must_use]
-    pub fn as_str(&self) -> &str {
-        &self.0
+    pub const fn as_str(&self) -> &'static str {
+        self.0.id
+    }
+
+    #[must_use]
+    pub const fn row(&self) -> &'static UnitRow {
+        self.0
     }
 }
 
@@ -182,17 +263,49 @@ impl FromStr for MeasureUnitId {
 
 impl fmt::Display for MeasureUnitId {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(self.as_str())
     }
 }
 
-/// Dimension marker trait for [`Quantity`].
-pub trait Dim {
-    const NAME: &'static str;
+macro_rules! card_id {
+    ($(#[$doc:meta])* $name:ident) => {
+        $(#[$doc])*
+        #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+        pub struct $name(KeyToken);
+
+        impl $name {
+            pub fn parse(raw: &str) -> Result<Self, QtyError> {
+                key(stringify!($name), raw).map(Self)
+            }
+
+            #[must_use]
+            pub fn as_str(&self) -> &str {
+                self.0.as_str()
+            }
+        }
+
+        impl fmt::Display for $name {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                f.write_str(self.as_str())
+            }
+        }
+    };
+}
+
+card_id! {
+    /// The card of a blend rule. The cards belong to the crate that owns the rule (plan §60.3: forl-stream); here the id
+    /// is opaque and nothing looks it up.
+    BlendRuleCardId
+}
+card_id! {
+    /// The card by which light and heavy volumes shrink when they mix ([`ShrinkageCard`](crate::ShrinkageCard)).
+    ShrinkageCardId
 }
 
 /// Basis tag marker trait for [`Quantity`].
 pub trait BasisTag: Clone + PartialEq + Eq {
+    /// True for [`NoBasis`] alone. Every other basis encodes to bytes, or [`Quantity::new`] refuses it.
+    const NONE: bool = false;
     fn encode_basis(&self) -> Vec<u8>;
 }
 
@@ -200,32 +313,11 @@ pub trait BasisTag: Clone + PartialEq + Eq {
 pub struct NoBasis;
 
 impl BasisTag for NoBasis {
+    const NONE: bool = true;
     fn encode_basis(&self) -> Vec<u8> {
         Vec::new()
     }
 }
-
-macro_rules! dim_marker {
-    ($name:ident, $label:literal) => {
-        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-        pub struct $name;
-        impl Dim for $name {
-            const NAME: &'static str = $label;
-        }
-    };
-}
-
-dim_marker!(MassDim, "mass");
-dim_marker!(VolumeDim, "volume");
-dim_marker!(MolesDim, "amount_of_substance");
-dim_marker!(TemperatureDim, "temperature");
-dim_marker!(PressureDim, "pressure");
-dim_marker!(DensityDim, "density");
-dim_marker!(EnergyDim, "energy");
-dim_marker!(SpecificGravityDim, "specific_gravity");
-dim_marker!(ApiGravityDim, "api_gravity");
-dim_marker!(HeatingValueDim, "heating_value");
-dim_marker!(DimensionlessDim, "dimensionless");
 
 /// Canonicalize a finite `f64` for C1 records (`-0.0 -> +0.0`; NaN/Inf rejected).
 pub fn canonical_f64(value: f64, field: &'static str) -> Result<f64, QtyError> {
@@ -255,7 +347,26 @@ impl<D: Dim, B: BasisTag> PartialEq for Quantity<D, B> {
 impl<D: Dim, B: BasisTag> Eq for Quantity<D, B> {}
 
 impl<D: Dim, B: BasisTag> Quantity<D, B> {
+    /// Refuses a unit of another dimension, one that is counted in integers, and a basis without bytes, which would
+    /// read back as none.
     pub fn new(value: f64, unit: MeasureUnitId, basis: B) -> Result<Self, QtyError> {
+        let row = unit.row();
+        if row.dimension != D::NAME {
+            return Err(QtyError::WrongDimension {
+                unit: row.id,
+                measures: row.dimension,
+                wanted: D::NAME,
+            });
+        }
+        if row.counted_by.is_some() {
+            return Err(QtyError::CountedUnit { unit: row.id });
+        }
+        if B::NONE != basis.encode_basis().is_empty() {
+            return Err(QtyError::InvalidDomain {
+                field: "Quantity.basis",
+                detail: "a basis has bytes, and NoBasis has none",
+            });
+        }
         let value = canonical_f64(value, "Quantity.value")?;
         Ok(Self {
             value,
@@ -280,8 +391,8 @@ impl<D: Dim, B: BasisTag> Quantity<D, B> {
         &self.basis
     }
 
-    /// Add two quantities only when both `unit` and `basis` match.
-    pub fn checked_add(&self, rhs: &Self) -> Result<Self, QtyError> {
+    /// Whether both have one unit and one basis, without which nothing combines them.
+    fn like(&self, rhs: &Self) -> Result<(), QtyError> {
         if self.unit != rhs.unit {
             return Err(QtyError::UnitMismatch {
                 left: self.unit.clone(),
@@ -293,6 +404,18 @@ impl<D: Dim, B: BasisTag> Quantity<D, B> {
                 law: QtyLaw::InvQty01,
                 detail: format!("differing basis on dimension {}", D::NAME),
             });
+        }
+        Ok(())
+    }
+
+    /// Add two quantities only when both `unit` and `basis` match. Two temperatures, pressures or gravities have no sum.
+    pub fn checked_add(&self, rhs: &Self) -> Result<Self, QtyError> {
+        self.like(rhs)?;
+        if !SUMS.contains(&D::NAME) {
+            return Err(additivity_refused(format!(
+                "two values of {} have no sum",
+                D::NAME
+            )));
         }
         Self::new(
             self.value + rhs.value,
@@ -317,36 +440,26 @@ impl<D: Dim, B: BasisTag> Quantity<D, B> {
 impl<D: Dim> Quantity<D, NoBasis> {
     pub fn decode_no_basis(bytes: &[u8]) -> Result<Self, QtyError> {
         let mut d = Decoder::new(QUANTITY_DOMAIN, bytes);
-        let schema = d.text().map_err(|e| QtyError::Decode(e.to_string()))?;
-        if schema != QUANTITY_DOMAIN {
-            return Err(QtyError::Decode(
-                d.error(DecodeErrorKind::UnknownVersion).to_string(),
-            ));
+        if d.text()? != QUANTITY_DOMAIN {
+            return Err(d.error(DecodeErrorKind::UnknownVersion).into());
         }
-        let dim = d.text().map_err(|e| QtyError::Decode(e.to_string()))?;
-        if dim != D::NAME {
-            return Err(QtyError::Decode(format!(
-                "dimension mismatch: expected {}, got {dim}",
-                D::NAME
-            )));
+        if d.text()? != D::NAME {
+            return Err(d.error(DecodeErrorKind::InvalidValue).into());
         }
-        let bits = u64::from_le_bytes(d.fixed().map_err(|e| QtyError::Decode(e.to_string()))?);
-        let value = f64::from_bits(bits);
+        let value = f64::from_bits(u64::from_le_bytes(d.fixed()?));
         if !value.is_finite() || (value == 0.0 && value.is_sign_negative()) {
-            return Err(QtyError::Decode("non-canonical f64 bits".into()));
+            return Err(d.error(DecodeErrorKind::InvalidValue).into());
         }
-        let unit = MeasureUnitId::parse(d.text().map_err(|e| QtyError::Decode(e.to_string()))?)?;
-        let basis_bytes = d.field().map_err(|e| QtyError::Decode(e.to_string()))?;
-        if !basis_bytes.is_empty() {
-            return Err(QtyError::Decode("unexpected non-empty basis".into()));
+        // A unit that is unknown, counted or of another dimension makes the bytes no quantity (902).
+        let unit = MeasureUnitId::parse(d.text()?);
+        let foreign = d.error(DecodeErrorKind::InvalidValue);
+        let quantity = unit.and_then(|unit| Self::new(value, unit, NoBasis));
+        let quantity = quantity.map_err(|_| foreign)?;
+        if !d.field()?.is_empty() {
+            return Err(d.error(DecodeErrorKind::InvalidValue).into());
         }
-        d.finish().map_err(|e| QtyError::Decode(e.to_string()))?;
-        Ok(Self {
-            value,
-            unit,
-            basis: NoBasis,
-            _d: PhantomData,
-        })
+        d.finish()?;
+        Ok(quantity)
     }
 }
 
@@ -370,27 +483,121 @@ pub enum WeightBasis {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Additivity {
     Extensive { by: ExtBy },
-    StdVolume { shrinkage: Option<String> },
+    StdVolume { shrinkage: ShrinkageCardId },
     IntensiveWeighted { basis: WeightBasis },
-    NonAdditive { rule: Option<String> },
+    NonAdditive { rule: BlendRuleCardId },
     Refuse,
 }
 
-/// Combine `(value, weight)` pairs strictly according to `Additivity` (INV-QTY-03).
+/// A blend rule that its owner has resolved: a pure function and the id of the card that it came from.
+pub trait BlendRule<D: Dim, B: BasisTag> {
+    fn card(&self) -> &BlendRuleCardId;
+    /// The blend of `(part, weight)` pairs, which have one unit and one basis.
+    fn blend(&self, parts: &[(Quantity<D, B>, f64)]) -> Result<Quantity<D, B>, QtyError>;
+}
+
+/// The dimensions in which two values have a sum.
+const SUMS: [&str; 5] = [
+    MassDim::NAME,
+    VolumeDim::NAME,
+    MolesDim::NAME,
+    EnergyDim::NAME,
+    DimensionlessDim::NAME,
+];
+
+/// Whether a property of this dimension may blend as `tag` says. A mass, an amount and an energy sum, each by its own
+/// axis; they and the volume have no weighted mean, and neither has °API (W-QTY-1).
+fn admits(tag: &Additivity, dimension: &str) -> bool {
+    match tag {
+        Additivity::Extensive { by } => {
+            dimension
+                == match by {
+                    ExtBy::Mass => MassDim::NAME,
+                    ExtBy::Moles => MolesDim::NAME,
+                    ExtBy::Energy => EnergyDim::NAME,
+                }
+        }
+        Additivity::IntensiveWeighted { .. } => ![
+            MassDim::NAME,
+            VolumeDim::NAME,
+            MolesDim::NAME,
+            EnergyDim::NAME,
+            ApiGravityDim::NAME,
+        ]
+        .contains(&dimension),
+        _ => true,
+    }
+}
+
+fn additivity_refused(detail: impl Into<String>) -> QtyError {
+    QtyError::AdditivityRefused {
+        law: QtyLaw::InvQty03,
+        detail: detail.into(),
+    }
+}
+
+/// Combine `(part, weight)` pairs as `tag` says (INV-QTY-03): the parts must have one unit and one basis, and the result
+/// has them too.
 ///
-/// - `Extensive`: sums `value` directly.
-/// - `IntensiveWeighted`: computes `sum(w_i * v_i) / sum(w_i)`.
-/// - `StdVolume { shrinkage: None }`: refuses (shrinkage card required for non-ideal std volume blends).
-/// - `NonAdditive { rule: None }` or `Refuse`: refuses (`INV-QTY-03`).
-pub fn combine_by_additivity(
-    additivity: &Additivity,
-    terms: &[(f64, f64)],
-) -> Result<f64, QtyError> {
+/// A tag that the dimension does not admit is refused (113): °API has no mean, whatever the tag says.
+///
+/// A `NonAdditive` property needs `rule`, the evaluator of the very card that the tag names. Without one, or with that of
+/// another card, the blend is refused (113).
+pub fn combine<D: Dim, B: BasisTag>(
+    tag: &Additivity,
+    parts: &[(Quantity<D, B>, f64)],
+    rule: Option<&dyn BlendRule<D, B>>,
+) -> Result<Quantity<D, B>, QtyError> {
+    if !admits(tag, D::NAME) {
+        return Err(additivity_refused(format!(
+            "{} does not blend by the tag {tag:?}",
+            D::NAME
+        )));
+    }
+    let terms: Vec<(f64, f64)> = parts.iter().map(|(part, w)| (part.value(), *w)).collect();
+    let Additivity::NonAdditive { rule: card } = tag else {
+        let value = combine_by_additivity(tag, &terms)?;
+        let first = one_kind(parts)?;
+        return Quantity::new(value, first.unit.clone(), first.basis.clone());
+    };
+    check_terms(&terms)?;
+    let first = one_kind(parts)?;
+    match rule {
+        Some(rule) if rule.card() == card => {
+            let blend = rule.blend(parts)?;
+            first.like(&blend)?;
+            Ok(blend)
+        }
+        Some(rule) => Err(additivity_refused(format!(
+            "the property blends by the rule {card}, and the one at hand is {}",
+            rule.card()
+        ))),
+        None => Err(additivity_refused(format!(
+            "the property blends by the rule {card} alone, and it is not at hand"
+        ))),
+    }
+}
+
+fn one_kind<D: Dim, B: BasisTag>(
+    parts: &[(Quantity<D, B>, f64)],
+) -> Result<&Quantity<D, B>, QtyError> {
+    let Some(((first, _), others)) = parts.split_first() else {
+        return Err(NOTHING);
+    };
+    for (part, _) in others {
+        first.like(part)?;
+    }
+    Ok(first)
+}
+
+const NOTHING: QtyError = QtyError::InvalidDomain {
+    field: "terms",
+    detail: "cannot combine empty term list",
+};
+
+fn check_terms(terms: &[(f64, f64)]) -> Result<(), QtyError> {
     if terms.is_empty() {
-        return Err(QtyError::InvalidDomain {
-            field: "terms",
-            detail: "cannot combine empty term list",
-        });
+        return Err(NOTHING);
     }
     for &(v, w) in terms {
         canonical_f64(v, "term.value")?;
@@ -402,6 +609,24 @@ pub fn combine_by_additivity(
             });
         }
     }
+    Ok(())
+}
+
+/// Combine `(value, weight)` pairs strictly according to `Additivity` (INV-QTY-03).
+///
+/// - `Extensive`: sums `value` directly.
+/// - `IntensiveWeighted`: computes `sum(w_i * v_i) / sum(w_i)`.
+/// - `StdVolume`: refuses, because the volumes shrink: use [`ShrinkageCard::blend`](crate::ShrinkageCard::blend).
+/// - `NonAdditive`: refuses, because plain numbers carry no rule: use [`combine`].
+/// - `Refuse`: refuses whatever the terms are.
+pub fn combine_by_additivity(
+    additivity: &Additivity,
+    terms: &[(f64, f64)],
+) -> Result<f64, QtyError> {
+    if *additivity == Additivity::Refuse {
+        return Err(additivity_refused("property additivity is Refuse"));
+    }
+    check_terms(terms)?;
     match additivity {
         Additivity::Extensive { .. } => {
             let sum: f64 = terms.iter().map(|(v, _)| *v).sum();
@@ -409,39 +634,23 @@ pub fn combine_by_additivity(
         }
         Additivity::IntensiveWeighted { .. } => {
             let total_w: f64 = terms.iter().map(|(_, w)| *w).sum();
-            if total_w <= 0.0 {
+            // Infinite or below the smallest full-precision number, it would give a mean that is none of the parts.
+            if !total_w.is_normal() {
                 return Err(QtyError::InvalidDomain {
                     field: "term.weight",
-                    detail: "total weight must be positive",
+                    detail: "total weight must be positive and in range",
                 });
             }
             let weighted: f64 = terms.iter().map(|(v, w)| v * w).sum();
             canonical_f64(weighted / total_w, "intensive_weighted")
         }
-        Additivity::StdVolume { shrinkage: None } => Err(QtyError::AdditivityRefused {
-            law: QtyLaw::InvQty03,
-            detail: "StdVolume blend requires a declared ShrinkageCardId".into(),
-        }),
-        Additivity::StdVolume { shrinkage: Some(_) } => Err(QtyError::AdditivityRefused {
-            law: QtyLaw::InvQty03,
-            detail: "apply ShrinkageCard::blend_std_volumes explicitly instead of raw summation"
-                .into(),
-        }),
-        Additivity::NonAdditive { rule } => Err(QtyError::AdditivityRefused {
-            law: QtyLaw::InvQty03,
-            detail: match rule {
-                Some(r) => {
-                    format!("NonAdditive property must be blended via named rule card {r:?}")
-                }
-                None => {
-                    "NonAdditive property has no blend rule card; linear blending refused".into()
-                }
-            },
-        }),
-        Additivity::Refuse => Err(QtyError::AdditivityRefused {
-            law: QtyLaw::InvQty03,
-            detail: "property additivity is Refuse".into(),
-        }),
+        Additivity::StdVolume { shrinkage } => Err(additivity_refused(format!(
+            "standard volumes shrink when they mix: blend them by the shrinkage card {shrinkage}"
+        ))),
+        Additivity::NonAdditive { rule } => Err(additivity_refused(format!(
+            "the property blends by the rule {rule} alone"
+        ))),
+        Additivity::Refuse => Err(additivity_refused("property additivity is Refuse")),
     }
 }
 

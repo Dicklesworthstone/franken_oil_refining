@@ -7,8 +7,10 @@ pub use fs_math::det;
 mod exact;
 pub mod fs_boundary;
 mod unit;
+mod units;
 mod volume;
 
 pub use exact::*;
 pub use unit::*;
+pub use units::*;
 pub use volume::*;

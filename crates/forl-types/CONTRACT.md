@@ -63,7 +63,8 @@ A build with debug assertions makes the head again from all entries at each use,
 
 ## Domain identities and rights
 
-Validated ID types keep the original string. External-system parsers take
+Validated ID types keep the original string. `KeyToken` is the strict text of a key
+that another S0 crate defines (forl-qty's units and card ids wrap it). External-system parsers take
 a text cell or reject coercion (511). Grade tokens require a `grade:` prefix
 and a lowercase slug (112). A rights label unions tenants, walls, licence
 obligations and source IDs independently. Its `forl.rights.v1` schema has

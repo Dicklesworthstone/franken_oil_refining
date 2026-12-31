@@ -1,0 +1,367 @@
+# BD-043.1: the dimensions and units that FORL measures in (plan §57.4, §57.9). Schema owner: BD-043.
+# Generated, do not edit. The definition is crates/forl-qty/src/units.rs; this writes the file again:
+#   cargo run -q --locked -p xtask --example units
+# A value in a unit is value * scale + offset in the base unit of its dimension. Both are exact ratios.
+# A counted unit is held in an integer and never in a float (INV-QTY-05).
+schema_version = 1
+source = "plan §57.4; NIST SP 811, Appendix B"
+
+[[dimension]]
+name = "mass"
+marker = "MassDim"
+base = "kg"
+exponents = [0, 1, 0, 0, 0, 0]
+
+[[dimension]]
+name = "volume"
+marker = "VolumeDim"
+base = "m3"
+exponents = [3, 0, 0, 0, 0, 0]
+
+[[dimension]]
+name = "amount_of_substance"
+marker = "MolesDim"
+base = "mol"
+exponents = [0, 0, 0, 0, 0, 1]
+
+[[dimension]]
+name = "temperature"
+marker = "TemperatureDim"
+base = "K"
+exponents = [0, 0, 0, 1, 0, 0]
+
+[[dimension]]
+name = "pressure"
+marker = "PressureDim"
+base = "Pa"
+exponents = [-1, 1, -2, 0, 0, 0]
+
+[[dimension]]
+name = "density"
+marker = "DensityDim"
+base = "kg/m3"
+exponents = [-3, 1, 0, 0, 0, 0]
+
+[[dimension]]
+name = "molar_mass"
+marker = "MolarMassDim"
+base = "kg/mol"
+exponents = [0, 1, 0, 0, 0, -1]
+
+[[dimension]]
+name = "energy"
+marker = "EnergyDim"
+base = "J"
+exponents = [2, 1, -2, 0, 0, 0]
+
+[[dimension]]
+name = "heating_value"
+marker = "HeatingValueDim"
+base = "J/kg"
+exponents = [2, 0, -2, 0, 0, 0]
+
+[[dimension]]
+name = "specific_gravity"
+marker = "SpecificGravityDim"
+base = "sg60"
+exponents = [0, 0, 0, 0, 0, 0]
+
+[[dimension]]
+name = "api_gravity"
+marker = "ApiGravityDim"
+base = "api60"
+exponents = [0, 0, 0, 0, 0, 0]
+
+[[dimension]]
+name = "dimensionless"
+marker = "DimensionlessDim"
+base = "frac"
+exponents = [0, 0, 0, 0, 0, 0]
+
+[[dimension]]
+name = "rin"
+marker = "RinDim"
+base = "rin_gal"
+exponents = [0, 0, 0, 0, 0, 0]
+
+[[unit]]
+id = "kg"
+dimension = "mass"
+held_as = "Quantity<MassDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 kg = 1 kg"
+
+[[unit]]
+id = "t"
+dimension = "mass"
+held_as = "Quantity<MassDim, _>"
+counted = false
+scale = [1000, 1]
+example = "1 t = 1000 kg"
+
+[[unit]]
+id = "lb"
+dimension = "mass"
+held_as = "Quantity<MassDim, _>"
+counted = false
+scale = [45359237, 100000000]
+example = "1 lb = 0.45359237 kg"
+
+[[unit]]
+id = "mkg_vac"
+dimension = "mass"
+held_as = "Amount<MilliKgVac>"
+counted = true
+scale = [1, 1000]
+example = "1 mkg_vac = 0.001 kg"
+
+[[unit]]
+id = "m3"
+dimension = "volume"
+held_as = "Quantity<VolumeDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 m3 = 1 m3"
+
+[[unit]]
+id = "bbl"
+dimension = "volume"
+held_as = "Quantity<VolumeDim, _>"
+counted = false
+scale = [9936705933, 62500000000]
+example = "1 bbl = 0.158987294928 m3"
+
+[[unit]]
+id = "gal"
+dimension = "volume"
+held_as = "Quantity<VolumeDim, _>"
+counted = false
+scale = [473176473, 125000000000]
+example = "1 gal = 0.003785411784 m3"
+
+[[unit]]
+id = "ubbl"
+dimension = "volume"
+held_as = "Amount<MicroBblUnit>"
+counted = true
+scale = [9936705933, 62500000000000000]
+example = "1 ubbl = 0.000000158987294928 m3"
+
+[[unit]]
+id = "mol"
+dimension = "amount_of_substance"
+held_as = "Quantity<MolesDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 mol = 1 mol"
+
+[[unit]]
+id = "kmol"
+dimension = "amount_of_substance"
+held_as = "Quantity<MolesDim, _>"
+counted = false
+scale = [1000, 1]
+example = "1 kmol = 1000 mol"
+
+[[unit]]
+id = "umol"
+dimension = "amount_of_substance"
+held_as = "Amount<MicroMol>"
+counted = true
+scale = [1, 1000000]
+example = "1 umol = 0.000001 mol"
+
+[[unit]]
+id = "nmol"
+dimension = "amount_of_substance"
+held_as = "Amount<NanoMol>"
+counted = true
+scale = [1, 1000000000]
+example = "1 nmol = 0.000000001 mol"
+
+[[unit]]
+id = "K"
+dimension = "temperature"
+held_as = "Quantity<TemperatureDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 K = 1 K"
+
+[[unit]]
+id = "degC"
+dimension = "temperature"
+held_as = "Quantity<TemperatureDim, _>"
+counted = false
+scale = [1, 1]
+offset = [5463, 20]
+example = "15 degC = 288.15 K"
+
+[[unit]]
+id = "degF"
+dimension = "temperature"
+held_as = "Quantity<TemperatureDim, _>"
+counted = false
+scale = [5, 9]
+offset = [45967, 180]
+example = "59 degF = 288.15 K"
+
+[[unit]]
+id = "Pa"
+dimension = "pressure"
+held_as = "Quantity<PressureDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 Pa = 1 Pa"
+
+[[unit]]
+id = "kPa"
+dimension = "pressure"
+held_as = "Quantity<PressureDim, _>"
+counted = false
+scale = [1000, 1]
+example = "1 kPa = 1000 Pa"
+
+[[unit]]
+id = "bar"
+dimension = "pressure"
+held_as = "Quantity<PressureDim, _>"
+counted = false
+scale = [100000, 1]
+example = "1 bar = 100000 Pa"
+
+[[unit]]
+id = "psia"
+dimension = "pressure"
+held_as = "Quantity<PressureDim, _>"
+counted = false
+scale = [8896443230521, 1290320000]
+example = "1 psia = 8896443230521/1290320000 Pa"
+
+[[unit]]
+id = "kg/m3"
+dimension = "density"
+held_as = "Quantity<DensityDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 kg/m3 = 1 kg/m3"
+
+[[unit]]
+id = "g/cm3"
+dimension = "density"
+held_as = "Quantity<DensityDim, _>"
+counted = false
+scale = [1000, 1]
+example = "1 g/cm3 = 1000 kg/m3"
+
+[[unit]]
+id = "kg/mol"
+dimension = "molar_mass"
+held_as = "Quantity<MolarMassDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 kg/mol = 1 kg/mol"
+
+[[unit]]
+id = "g/mol"
+dimension = "molar_mass"
+held_as = "Quantity<MolarMassDim, _>"
+counted = false
+scale = [1, 1000]
+example = "1 g/mol = 0.001 kg/mol"
+
+[[unit]]
+id = "J"
+dimension = "energy"
+held_as = "Quantity<EnergyDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 J = 1 J"
+
+[[unit]]
+id = "MJ"
+dimension = "energy"
+held_as = "Quantity<EnergyDim, _>"
+counted = false
+scale = [1000000, 1]
+example = "1 MJ = 1000000 J"
+
+[[unit]]
+id = "GJ"
+dimension = "energy"
+held_as = "Quantity<EnergyDim, _>"
+counted = false
+scale = [1000000000, 1]
+example = "1 GJ = 1000000000 J"
+
+[[unit]]
+id = "MMBtu"
+dimension = "energy"
+held_as = "Quantity<EnergyDim, _>"
+counted = false
+scale = [52752792631, 50]
+example = "1 MMBtu = 1055055852.62 J"
+
+[[unit]]
+id = "J/kg"
+dimension = "heating_value"
+held_as = "Quantity<HeatingValueDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 J/kg = 1 J/kg"
+
+[[unit]]
+id = "MJ/kg"
+dimension = "heating_value"
+held_as = "Quantity<HeatingValueDim, _>"
+counted = false
+scale = [1000000, 1]
+example = "1 MJ/kg = 1000000 J/kg"
+
+[[unit]]
+id = "Btu/lb"
+dimension = "heating_value"
+held_as = "Quantity<HeatingValueDim, _>"
+counted = false
+scale = [2326, 1]
+example = "1 Btu/lb = 2326 J/kg"
+
+[[unit]]
+id = "sg60"
+dimension = "specific_gravity"
+held_as = "Quantity<SpecificGravityDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 sg60 = 1 sg60"
+
+[[unit]]
+id = "api60"
+dimension = "api_gravity"
+held_as = "Quantity<ApiGravityDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 api60 = 1 api60"
+
+[[unit]]
+id = "frac"
+dimension = "dimensionless"
+held_as = "Quantity<DimensionlessDim, _>"
+counted = false
+scale = [1, 1]
+example = "1 frac = 1 frac"
+
+[[unit]]
+id = "pct"
+dimension = "dimensionless"
+held_as = "Quantity<DimensionlessDim, _>"
+counted = false
+scale = [1, 100]
+example = "1 pct = 0.01 frac"
+
+[[unit]]
+id = "rin_gal"
+dimension = "rin"
+held_as = "Amount<RinGal>"
+counted = true
+scale = [1, 1]
+example = "1 rin_gal = 1 rin_gal"

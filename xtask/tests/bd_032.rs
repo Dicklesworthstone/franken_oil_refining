@@ -20,7 +20,7 @@ use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
     Aliases, ArchiveSnapshots, Calendars, ClosePolicy, Crates, DecisionClasses, DepsAllowlist,
     Gates, Goals, HumanActs, HumanBudget, LocBudget, Milestones, OpenData02Rows, OwnerRulings,
-    PremiseAttribution, Priority, Refusals, SnapshotStatus, Sources, Tenants,
+    PremiseAttribution, Priority, Refusals, SnapshotStatus, Sources, Tenants, Units,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -245,6 +245,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
             "priority" => same_rows::<Priority>(bytes, rev.as_bytes()),
             "refusals" => same_rows::<Refusals>(bytes, rev.as_bytes()),
             "sources" => same_rows::<Sources>(bytes, rev.as_bytes()),
+            "units" => same_rows::<Units>(bytes, rev.as_bytes()),
             other => panic!("no typed comparison for {other}"),
         }
         same_rows_any(name, bytes);

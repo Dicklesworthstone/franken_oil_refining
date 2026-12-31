@@ -8,6 +8,7 @@ mod gates;
 mod owner_rulings;
 mod refusals;
 mod sources;
+mod units;
 mod workspace;
 
 pub use archive::*;
@@ -18,4 +19,5 @@ pub use gates::*;
 pub use owner_rulings::*;
 pub use refusals::*;
 pub use sources::*;
+pub use units::*;
 pub use workspace::*;

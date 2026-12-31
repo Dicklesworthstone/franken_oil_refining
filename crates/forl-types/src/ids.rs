@@ -103,6 +103,15 @@ fn unit_id(s: &str) -> bool {
         && digits(number)
 }
 
+// The key of a row in a table that another S0 crate defines: a unit (`MJ/kg`), a rule card (`shrink:mpms-12-3`).
+fn key_token(s: &str) -> bool {
+    s.len() <= 64
+        && s.starts_with(|c: char| c.is_ascii_alphabetic())
+        && s.ends_with(|c: char| c.is_ascii_alphanumeric())
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"-_.:/^".contains(&b))
+}
+
 macro_rules! text_id {
     ($name:ident, $validator:expr) => {
         #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Hash)]
@@ -169,6 +178,9 @@ macro_rules! text_id {
     };
 }
 
+// Not an identity by itself: a crate that defines such keys wraps this one, so that forl-types stays the only raiser
+// of 511 (forl-qty's `MeasureUnitId` and card ids).
+text_id!(KeyToken, key_token);
 text_id!(SiteUid, registry_token);
 text_id!(RegionId, registry_token);
 text_id!(TenantId, registry_token);

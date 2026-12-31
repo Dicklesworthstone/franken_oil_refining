@@ -1,7 +1,7 @@
 //! §57.4 volume stages, `VolumeBasis`, `MassMedium`, `CapacityBasis`, `HeatingValueBasis`,
 //! and BD-044 `VcfRuleCard` / `ShrinkageCard` / `IdealVol60` non-conserved accounting (BD-043.2, BD-044).
 
-use crate::unit::{BasisTag, QtyError, QtyLaw, canonical_f64};
+use crate::unit::{BasisTag, QtyError, QtyLaw, ShrinkageCardId, canonical_f64};
 use forl_types::{Digest32, Encoder, Refusal, SimTimeNs};
 
 /// Observed liquid temperature in millikelvin (`t_mk > 0`); unit enters digest (DR-X2-11).
@@ -131,7 +131,7 @@ pub enum Ideality {
     /// Directly metered or tank-gauged physical volume.
     Measured,
     /// Blend volume adjusted by an explicit shrinkage card.
-    ShrinkageCorrected { card: String },
+    ShrinkageCorrected { card: ShrinkageCardId },
 }
 
 /// Complete basis tag for a liquid volume (§57.4).
@@ -173,7 +173,7 @@ impl BasisTag for VolumeBasis {
             Ideality::Measured => enc.field(b"measured"),
             Ideality::ShrinkageCorrected { card } => {
                 enc.field(b"shrinkage_corrected");
-                enc.field(card.as_bytes());
+                enc.field(card.as_str().as_bytes());
             }
         }
         enc.into_bytes()
@@ -530,7 +530,8 @@ impl VcfRuleCard {
 /// Shrinkage rule card for light/heavy hydrocarbon blending (BD-044, API MPMS Ch. 12.3 form).
 #[derive(Clone, Debug, PartialEq)]
 pub struct ShrinkageCard {
-    pub card_id: String,
+    /// The id that an `Additivity::StdVolume` tag names.
+    pub card_id: ShrinkageCardId,
     /// Open correlation coefficients `S_pct = coeff * c * (100 - c)^0.819 * (delta_api)^2.28`
     /// where `c` is light-component volume percent (`0..=100`).
     pub coeff: f64,
@@ -538,9 +539,9 @@ pub struct ShrinkageCard {
 
 impl ShrinkageCard {
     /// Standard open API MPMS Ch. 12.3 correlation coefficient (`4.86e-8` for percent shrinkage).
-    pub fn open_default(card_id: impl Into<String>) -> Self {
+    pub const fn open_default(card_id: ShrinkageCardId) -> Self {
         Self {
-            card_id: card_id.into(),
+            card_id,
             coeff: 4.86e-8,
         }
     }
@@ -610,12 +611,6 @@ impl ShrinkageCard {
         heavy_vol_bbl: f64,
         heavy_api: f64,
     ) -> Result<(f64, f64, VolumeBasis), QtyError> {
-        if self.card_id.trim().is_empty() {
-            return Err(QtyError::InvalidDomain {
-                field: "ShrinkageCard.card_id",
-                detail: "card_id must be non-empty",
-            });
-        }
         let frac = self.shrinkage_fraction(light_vol_bbl, light_api, heavy_vol_bbl, heavy_api)?;
         let ideal_sum = canonical_f64(light_vol_bbl + heavy_vol_bbl, "ideal_sum")?;
         let loss = canonical_f64(ideal_sum * frac, "shrinkage_loss")?;

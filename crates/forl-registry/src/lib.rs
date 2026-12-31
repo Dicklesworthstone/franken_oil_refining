@@ -115,6 +115,7 @@ registries!(
     schemas::Refusals,
     schemas::Sources,
     schemas::Tenants,
+    schemas::Units,
 );
 
 /// The schema named `name`, if this crate has one.

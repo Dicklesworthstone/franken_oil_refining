@@ -49,14 +49,19 @@ fn every_live_registry_loads_through_the_store() {
                 assert!(
                     matches!(
                         name,
-                        "tenants" | "decision_classes" | "human_acts" | "calendars" | "priority"
+                        "tenants"
+                            | "decision_classes"
+                            | "human_acts"
+                            | "calendars"
+                            | "priority"
+                            | "units"
                     ),
-                    "only the M2-PILOT tenant rows and the M0 registries of BD-079 and BD-060 wait at WK0, not {name}"
+                    "only the M2-PILOT tenant rows and the M0 registries of BD-043, BD-060 and BD-079 wait at WK0, not {name}"
                 );
             }
         }
     }
-    assert_eq!(loaded, forl_registry::SCHEMAS.len() - 5);
+    assert_eq!(loaded, forl_registry::SCHEMAS.len() - 6);
 }
 
 #[test]

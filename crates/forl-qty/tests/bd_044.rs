@@ -4,8 +4,8 @@
 
 use forl_qty::{
     CustodyStatus, IdealVol60Account, Ideality, LicensedTableHook, LicensedTableSource,
-    ObservedTemp, QtyError, ReportingConvention, ShrinkageCard, StdTemp, VcfCardGrade, VcfRuleCard,
-    VolumeBasis, VolumeStage,
+    ObservedTemp, QtyError, ReportingConvention, ShrinkageCard, ShrinkageCardId, StdTemp,
+    VcfCardGrade, VcfRuleCard, VolumeBasis, VolumeStage,
 };
 use forl_types::Digest32;
 
@@ -31,7 +31,8 @@ fn ideal_vol_60_is_additive_under_mixing_but_refused_as_conserved_closure() {
 fn standard_volume_blend_reproduces_orc_07_shrinkage_loss() {
     // §14.9 / ORC-07 (Jechura [V]): 5,000 bbl of 86.5 °API into 95,000 bbl of 30.7 °API.
     // Expected: S ≈ 0.0972%, V_mix ≈ 99,903 bbl (ideal sum overstates by ~97 bbl).
-    let card = ShrinkageCard::open_default("shrink:mpms-12-3:jechura");
+    let id = ShrinkageCardId::parse("shrink:mpms-12-3:jechura").unwrap();
+    let card = ShrinkageCard::open_default(id.clone());
     let frac = card
         .shrinkage_fraction(5_000.0, 86.5, 95_000.0, 30.7)
         .unwrap();
@@ -52,12 +53,7 @@ fn standard_volume_blend_reproduces_orc_07_shrinkage_loss() {
         (loss_bbl - 97.2).abs() < 2.0,
         "expected ~97.2 bbl shrinkage loss, got {loss_bbl:.3}"
     );
-    assert_eq!(
-        basis.ideal,
-        Ideality::ShrinkageCorrected {
-            card: "shrink:mpms-12-3:jechura".into()
-        }
-    );
+    assert_eq!(basis.ideal, Ideality::ShrinkageCorrected { card: id });
     assert!(basis.require_conserved_account().is_ok());
 }
 
@@ -277,7 +273,7 @@ fn vcf_hook_and_shrinkage_edge_cases_refuse_invalid_domain_and_ideal_custody() {
     );
 
     // 4. ShrinkageCard rejects negative volumes and f64::MAX sum overflow cleanly.
-    let shrink = ShrinkageCard::open_default("shrink:edge");
+    let shrink = ShrinkageCard::open_default(ShrinkageCardId::parse("shrink:edge").unwrap());
     assert!(matches!(
         shrink.blend(StdTemp::Std60F, -10.0, 80.0, 100.0, 30.0),
         Err(QtyError::InvalidDomain {

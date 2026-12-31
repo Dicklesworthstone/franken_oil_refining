@@ -147,6 +147,9 @@ CASES = {
                             [F("L-4", "confinement", "forl-store", "asupersync")], {}),
     "fs_qty_confinement_planted": ("planted", {"forl-stream": {"deps": ["fs-qty"]}}, 8,
                                    [F("L-4", "confinement", "forl-stream", "fs-qty")], {}),
+    "fs_qty_path_planted": ("planted", {"forl-stream": {
+        "src": LIB + "pub fn kelvin(t: fs_qty::Temperature) -> f64 {\n    t.value()\n}\n"}}, 8,
+        [FF("L-4", "confined_path", "forl-stream", "crates/forl-stream/src/lib.rs")], {}),
     "dev_only_asupersync_planted": ("planted", {"forl-stream": {"dev": ["asupersync"]}}, 8,
                                     [F("L-4", "confinement", "forl-stream", "asupersync")], {}),
     "dev_only_fs_qty_planted": ("planted", {"forl-stream": {"dev": ["fs-qty"]}}, 8,

@@ -3781,6 +3781,22 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
   report says when somebody last looked.
 - EIA's report of 2026-12-30 is captured. The Canadian file was fetched again and has not changed since 22 December.
 
+## 108) One table of units, and blends that need their rule (BD-043.1)
+
+- **`registries/units.toml` lists every unit that FORL measures in**: 35 units of 13 dimensions, each with its exact ratio to the base unit and
+  one worked example. `crates/forl-qty/src/units.rs` defines them, and `cargo run -q --locked -p xtask --example units` writes the file and the
+  table in the crate's contract. An edit by hand fails a test (EDR C14).
+- **A quantity takes only a unit of its own dimension.** Until now `Quantity<MassDim>` could be made in barrels. A unit that is counted in
+  integers, such as a micro-barrel or a RIN-gallon, is refused in a float.
+- **`combine` blends typed quantities by the property's tag** (`INV-QTY-03`). For a property that does not add up, such as °API, the caller hands
+  over the resolved rule, and the rule's card must be the one that the tag names. Otherwise the blend is refused with `FORL-REF-113`. 20 and 40
+  °API in equal volumes give 29.38, not 30. The tag is held against the dimension: nothing can call °API linear, sum two temperatures or average
+  two masses.
+- **`to_fs` and `from_fs` carry temperature, pressure, density and molar mass to FrankenSim's types and back.** A quantity whose basis has no
+  place there does not cross, so no basis is lost on the way.
+- `xtask lint deps` also finds a path that names `fs_qty`, or any other confined dependency, outside its one importer (`L-4`), through a re-export
+  too. Until now it read only the manifests.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

@@ -14,5 +14,9 @@ forl-types = { workspace = true }
 fs-math = { git = "https://github.com/Dicklesworthstone/frankensim.git", rev = "3a08c110133de5a4a1ea29dd11e98ae9df349c22" }
 fs-qty = { git = "https://github.com/Dicklesworthstone/frankensim.git", rev = "3a08c110133de5a4a1ea29dd11e98ae9df349c22" }
 
+[dev-dependencies]
+# Test-only: bd_043_1 reads registries/units.toml through its parser.
+forl-registry.workspace = true
+
 [lints]
 workspace = true
