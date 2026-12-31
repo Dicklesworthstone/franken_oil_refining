@@ -3833,6 +3833,14 @@ The bead stays open: it waits for BD-039 and for evidence from both build hosts.
 - `scripts/e2e/bd_043_qty.sh` runs the three parts' own scripts on one tree, checks what shows each case of the bead, and writes the arm `qty` of
   G-SUB-RESOLVE for each host. The arm reads Pending until both native hosts have shown their part with the same digests.
 
+## 112) The store's examples write JSON, and a replay has pinned digests (BD-034.2)
+
+- The first run of the whole store script was red in two steps of the projections' part, and the store was right in both.
+- The examples `log_core` and `projection_db` escaped an apostrophe in a way that JSON does not know. Both now take their strings from
+  [`examples/shared/json.rs`](crates/forl-store/examples/shared/json.rs).
+- [`as_of.json`](tests/fixtures/bd_034_2/as_of.json) has the digests of the log cut at the records 1000, 5000 and 9999, as x86-64 gave them, in place
+  of zeros. The run on aarch64 is still to come.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

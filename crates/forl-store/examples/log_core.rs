@@ -22,6 +22,9 @@ use std::{
     process::ExitCode,
 };
 
+#[path = "shared/json.rs"]
+mod json;
+
 type Failure = Box<dyn std::error::Error>;
 
 /// The body at a place in the log: its length and bytes follow from the sequence alone. The limit itself, one byte
@@ -192,7 +195,7 @@ fn main() -> ExitCode {
     };
     let exit = refusal.exit().value();
     println!(
-        r#"{{"refused":{},"key":"{}","class":"{}","exit":{exit},"owner":"{}","raised_by":"{}","fix":"{}","subcase":"{}","why":"{}"}}"#,
+        r#"{{"refused":{},"key":"{}","class":"{}","exit":{exit},"owner":"{}","raised_by":"{}","fix":"{}","subcase":"{}","why":{}}}"#,
         refusal.code().value(),
         refusal.key(),
         refusal.class().key(),
@@ -200,7 +203,7 @@ fn main() -> ExitCode {
         refusal.raised_by(),
         refusal.fix().key(),
         refusal.subcase().unwrap_or_default(),
-        failure.to_string().escape_default()
+        json::quoted(&failure.to_string())
     );
     ExitCode::from(exit)
 }

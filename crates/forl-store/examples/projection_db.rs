@@ -23,6 +23,10 @@ use forl_types::{
 };
 use std::{fmt::Debug, fs, path::Path, process::ExitCode};
 
+#[path = "shared/json.rs"]
+mod json;
+use json::quoted;
+
 type Failure = Box<dyn std::error::Error>;
 
 /// Two answers, or two tables, that should be equal and are not: exit 8.
@@ -87,10 +91,7 @@ fn say(projection: &impl Projection, rewritten: Option<&str>) -> Result<(), Fail
         content.digest(),
         content.len(),
         content.recovered_tails().count(),
-        rewritten.map_or("null".to_owned(), |why| format!(
-            "\"{}\"",
-            why.escape_default()
-        ))
+        rewritten.map_or("null".to_owned(), quoted)
     );
     Ok(())
 }
@@ -296,7 +297,7 @@ fn main() -> ExitCode {
     };
     eprintln!("projection_db: {failure}");
     if let Some(differs) = failure.downcast_ref::<Differs>() {
-        println!(r#"{{"differs":"{}"}}"#, differs.0.escape_default());
+        println!(r#"{{"differs":{}}}"#, quoted(&differs.0));
         return ExitCode::from(8);
     }
     let refusal = failure
@@ -307,10 +308,10 @@ fn main() -> ExitCode {
     };
     let exit = refusal.exit().value();
     println!(
-        r#"{{"refused":{},"exit":{exit},"subcase":"{}","why":"{}"}}"#,
+        r#"{{"refused":{},"exit":{exit},"subcase":"{}","why":{}}}"#,
         refusal.code().value(),
         refusal.subcase().unwrap_or_default(),
-        failure.to_string().escape_default()
+        quoted(&failure.to_string())
     );
     ExitCode::from(exit)
 }
