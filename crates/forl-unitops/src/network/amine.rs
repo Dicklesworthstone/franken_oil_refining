@@ -5,6 +5,7 @@
 //! regenerator steam and heats of chemical absorption are not inferred. The columns tested against plants are
 //! [`super::published::amine`].
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     InventoryError, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -224,12 +225,13 @@ impl<'a> AmineKernel<'a> {
         .ok_or(Overflow)?;
         let required_j =
             i64::try_from(outlet_j.checked_sub(inlet_j).ok_or(Overflow)?).map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&required_j) {
-            return Err(DutyOutsideRange {
-                required_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(required_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                DutyOutsideRange {
+                    required_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(vec![
             ProcessStream {
                 inventory: products.sweet_gas.clone(),
@@ -241,6 +243,7 @@ impl<'a> AmineKernel<'a> {
             },
         ]);
         output.heat_into_unit_j = required_j;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts.clone();
         Ok(AmineKernelRun { output, products })
     }

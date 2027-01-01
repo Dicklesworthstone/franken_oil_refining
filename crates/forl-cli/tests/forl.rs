@@ -53,6 +53,7 @@ fn wrong_words_exit_2_and_name_a_call_that_works() {
             "refinery hour --run 1",
             "refinery hour --merey 1001",
             "refinery air --merey 1001",
+            "refinery limits --merey 1001",
             "refinery crude --merey 0",
             "refinery crude --from 1982",
             "refinery crude --from 2015 --to 2010",
@@ -176,6 +177,32 @@ mod refinery {
             };
             assert!(page.out.contains(gas.as_str()), "{gas}");
         }
+    }
+
+    /// The page shows the near ones of the limits that `--json` shows, and a limit says the same in both.
+    #[test]
+    fn the_limits_stand_in_order_and_the_page_shows_the_near_ones() {
+        let told = ask("refinery limits --json");
+        assert_eq!((told.exit, told.err.as_str()), (0, ""));
+        let told = json(&told.out);
+        let JsonValue::Array(each) = member(&told, "limits") else {
+            panic!("no limits");
+        };
+        let room = |one: &JsonValue| match member(one, "room") {
+            JsonValue::Number(value) => value.parse::<f64>().expect("a number"),
+            other => panic!("{other:?}"),
+        };
+        let rooms: Vec<_> = each.iter().map(room).collect();
+        assert!(rooms.is_sorted(), "{rooms:?}");
+        assert!(rooms[0] >= 0.0, "a limit is broken, and the hour stands");
+        let page = ask("refinery limits");
+        assert_eq!(page.exit, 0, "{}", page.err);
+        println!("told\n{}", page.out);
+        let shown = page.out.lines().filter(|line| line.contains("%  "));
+        assert_eq!(
+            shown.count(),
+            rooms.iter().filter(|room| **room < 0.5).count()
+        );
     }
 
     /// The discount is what is left of the price of Leona's class, and the page tells the same years.

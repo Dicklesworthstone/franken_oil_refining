@@ -4,6 +4,7 @@
 //! Pressure screening creates no compression work. Admitted supplies mix
 //! adiabatically; actual draws partition their existing signed enthalpy.
 
+use super::limits::{LimitUse, Origin};
 use super::{
     ApportionmentReceipt, ComponentIx, ComponentLayout, Digest32, Encoder, EnergyCard,
     FlowEnthalpyPort, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -249,6 +250,20 @@ impl HydrogenHeaderKernel {
                 enthalpy,
             });
         }
+        let sources = self.header.specification().sources.iter();
+        output.limits = sources
+            .zip(&products.sources)
+            .map(|(source, came)| {
+                LimitUse::new(
+                    Origin::Physical,
+                    "source-capacity",
+                    "hydrogen of a source (nmol)",
+                    came.composition.hydrogen_nmol as f64,
+                    [0.0, source.maximum_hydrogen_nmol as f64],
+                )
+                .with_passport(source.capacity_passport.clone())
+            })
+            .collect();
         Ok(HydrogenHeaderRun { output, products })
     }
 }

@@ -4,7 +4,7 @@
 //! the rest, so nothing gets lost.
 
 use super::{Drum, Parted, Stream};
-use crate::oils::{Books, Oils, UMOL, refusal};
+use crate::oils::{Books, Oils, UMOL, refusal, rests};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
     ComponentLayout, EnergyCard, KernelOutput, KernelSpec, MaterialAmount, ProcessHoldup,
@@ -123,6 +123,7 @@ impl<'a> DrumKernel<'a> {
         }
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        output.limits = rests(self.drum.kelvin, self.drum.pascal);
         Ok(DrumRun { output, parted })
     }
 }

@@ -7,6 +7,7 @@
 //! reactions, and derives signed duty from characterized exhaust enthalpy.
 //! Supplied cards are provisional physical models, not permit qualification.
 
+use super::limits::LimitUse;
 use super::{
     ApportionmentReceipt, AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder,
     EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec,
@@ -412,17 +413,19 @@ impl<'a> CombustionKernel<'a> {
                 - i128::from(inputs[1].flow_enthalpy_on(reference).map_err(Reference)?),
         )
         .map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&required_j) {
-            return Err(DutyOutsideRange {
-                required_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(required_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                DutyOutsideRange {
+                    required_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(vec![ProcessStream {
             inventory: products.effluent.clone(),
             enthalpy,
         }]);
         output.heat_into_unit_j = required_j;
+        output.limits.extend(used);
         output.reaction_extents = products.extents.clone();
         Ok(CombustionKernelRun { output, products })
     }

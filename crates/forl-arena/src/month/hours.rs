@@ -13,6 +13,7 @@ use forl_balance::attributed_reaction::{AttributedReactionCard, ReactionCoordina
 use forl_baselines::terms::Terms;
 use forl_flowsheet::RunError;
 use forl_flowsheet::coker::kernel::reactions;
+use forl_flowsheet::network::limits::LimitUse;
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::{
     ComponentLayout, Digest32, Encoder, EnergyCard, FlowEnthalpyPort, KernelOutput, KernelSpec,
@@ -600,6 +601,9 @@ impl UnitKernel for Refinery<'_> {
             .heat_j
             .checked_mul(i64::from(hours))
             .ok_or(HourError::Overflow)?;
+        let (ran, most) = (f64::from(hours), f64::from(most));
+        let whole = LimitUse::at_most("hours-run", "hours that it ran", ran, most);
+        output.limits = vec![whole];
         output.reaction_extents = self.extents(inputs, &output.outlets)?;
         Ok(output)
     }

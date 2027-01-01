@@ -445,7 +445,8 @@ impl<'a> AbsorberKernel<'a> {
             temperature_k: lean_k,
             kg_s: solution.unloaded_kg * per_second,
         };
-        let absorption = o.contactor.absorb(&gas, &lean_solvent)?;
+        let stages = o.contactor.absorb_by_stage(&gas, &lean_solvent)?;
+        let absorption = Absorption::of(&stages);
 
         let carrier = gas_mol - brought[0] - brought[1];
         let passed = carrier / (1.0 - absorption.h2s - absorption.co2);
@@ -476,6 +477,10 @@ impl<'a> AbsorberKernel<'a> {
             },
         ]);
         output.apportionment_receipts = receipts;
+        output.limits = solution.solvent.limits(
+            stages.iter().map(|stage| stage.kelvin).chain([lean_k]),
+            stages.iter().map(|stage| stage.loading),
+        );
         Ok(AbsorberRun {
             output,
             gas,
@@ -636,6 +641,15 @@ impl<'a> RegeneratorKernel<'a> {
         let mut output = KernelOutput::transfer(vec![lean, acid]);
         output.heat_into_unit_j = i64::try_from(net).map_err(|_| ModelError::Overflow)?;
         output.apportionment_receipts = receipts;
+        output.limits = rich.solvent.limits(
+            [
+                o.feed_k,
+                regeneration.top_k,
+                regeneration.reboiler_k,
+                o.lean_k,
+            ],
+            [rich.loading, regeneration.lean],
+        );
         let utilities = UnitUtilityDemand {
             heating_j: u64::try_from(reboiler).map_err(|_| ModelError::Overflow)?,
             // Negative when the reboiler gives less than the products carry off. Such a column would need no cooling water.

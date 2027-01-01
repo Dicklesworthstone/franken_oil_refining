@@ -213,6 +213,13 @@ fn actual_supplies_mix_and_serve_priority_with_independent_energy_witness() {
     );
     assert!(run.sources.iter().all(|s| s.admitted_to_header));
     assert_eq!(run.consumers[0].pressure_pa, 1_000_000);
+    let told = run.output.limits.iter();
+    let told = told.map(|one| (one.given().cloned(), one.value(), one.supported()));
+    let expected = [0, 1].map(|i| {
+        let (id, most) = (passport(&format!("source-{i}-capacity")), 2e9);
+        (Some(id), nmol(&inputs[i]) as f64, [0.0, most])
+    });
+    assert!(told.eq(expected));
     f.audit(&kernel, &inputs, &run.output);
 }
 

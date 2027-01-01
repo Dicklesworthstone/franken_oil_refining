@@ -5,6 +5,7 @@
 //! continuously. Coke stays in physical holdup until Cut finishes. This L0
 //! adapter supplies no empirical yields, steam, quench water, or emissions.
 
+use super::limits::LimitUse;
 use super::*;
 use crate::coker::DrumPhase;
 use crate::coker::cycle::{CycleError, DrumBankCycle};
@@ -247,7 +248,7 @@ where
         layout: &ComponentLayout,
         drum: usize,
         inventory: &StreamInventory,
-    ) -> Result<(), DrumBankError<E>> {
+    ) -> Result<LimitUse, DrumBankError<E>> {
         let elements = inventory
             .elements(layout)
             .map_err(|error| DrumBankError::Network(NetworkKernelError::Inventory(error)))?;
@@ -263,7 +264,13 @@ where
                 maximum_fg,
             });
         }
-        Ok(())
+        let [coke, most] = [mass_fg, maximum_fg].map(|fg| fg as f64 / 1e18);
+        Ok(LimitUse::at_most(
+            "drum-coke",
+            "coke in a drum (kg)",
+            coke,
+            most,
+        ))
     }
 }
 
@@ -386,6 +393,7 @@ where
         let mut inlet_h = 0i128;
         let mut outlet_h = 0i128;
         let mut pair_heat = Vec::with_capacity(inputs.len());
+        let mut limits = Vec::with_capacity(inputs.len() + 1);
         for (pair, feed) in inputs.iter().enumerate() {
             let filling = interval.drums[pair * 2..pair * 2 + 2]
                 .iter()
@@ -399,7 +407,7 @@ where
                 closing[drum.drum] =
                     StreamInventory::mix(layout, &[closing[drum.drum].clone(), coke])
                         .map_err(|error| Network(NetworkKernelError::Inventory(error)))?;
-                self.check_capacity(layout, drum.drum, &closing[drum.drum])?;
+                limits.push(self.check_capacity(layout, drum.drum, &closing[drum.drum])?);
             }
             let energy = self.energy(&fluid)?;
             outlet_h += i128::from(energy.h_j);
@@ -476,15 +484,17 @@ where
             &mut utilities.cooling_j,
             mixing_heat,
         )?;
-        if heat < self.limits.heat_duty_j[0] || heat > self.limits.heat_duty_j[1] {
-            return Err(DutyOutsideRange {
+        let used = LimitUse::heat_duty(heat, self.limits.heat_duty_j).map_err(|allowed_j| {
+            DutyOutsideRange {
                 required_j: heat,
-                allowed_j: self.limits.heat_duty_j,
-            });
-        }
+                allowed_j,
+            }
+        })?;
         let mut output = KernelOutput::transfer(outlets);
         output.closing_holdup = closing_holdup;
         output.heat_into_unit_j = heat;
+        limits.extend(used);
+        output.limits = limits;
         output.shaft_work_by_unit_j = work;
         Ok(KernelEvaluation { output, utilities })
     }

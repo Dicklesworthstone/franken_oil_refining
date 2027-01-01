@@ -12,6 +12,8 @@ stood in example programs, which no command and no other crate could call.
 - `state::state(&hours)`: a day as the table that the 3D scene draws, format `forl.plant-state`, version 1.
 - `year::table(cells)`: the usual hour in every hour of the weather of 2019.
 - `air::up`: what an hour sends up each chimney, counted molecule by molecule by `forl-emissions`. There is no flare in it.
+- `limits::nearest`: how near every unit came to what would stop it in an hour, the nearest first (BD-111). It keeps the plant's own limits apart from the ranges
+  in which a model was set or tested.
 - `worth`: what a barrel of Merey may cost beside one of Leona, from the products of two hours and forty years of real prices (RC-61). It foretells no price: that was tried and failed.
   `Settings` says which setting of the crude tower earns the most at the same prices (RC-66).
 - `site::sulfur`: the plant that makes liquid sulfur of both acid gases (RC-60). `balanced` runs one with the caller's gases, beds and pressures, and finds the air.
@@ -51,6 +53,7 @@ families = [
   { name = "year", paths = ["src/year.rs"], forbid_imports = ["state", "choice"] },
   { name = "air", paths = ["src/air.rs"], forbid_imports = ["state", "year"] },
   { name = "choice", paths = ["src/choice.rs"], forbid_imports = ["state", "year", "air"] },
+  { name = "limits", paths = ["src/limits.rs"], forbid_imports = ["state", "year", "air"] },
   { name = "worth", paths = ["src/worth.rs"], forbid_imports = ["state", "year", "air"] },
 ]
 ```

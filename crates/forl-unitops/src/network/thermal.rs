@@ -3,6 +3,7 @@
 //! The fixed-temperature mode reports required utility duty inside declared limits;
 //! the fixed-duty mode retains its solver residual for independent energy audits.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentIx, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
     FlowEnthalpyPort, InventoryError, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup,
@@ -399,14 +400,17 @@ impl UnitKernel for ThermalFlashKernel<'_> {
                 let heat = flash
                     .required_heat_from(feed)
                     .map_err(ThermalKernelError::Thermal)?;
-                if !(c.minimum_heat_into_unit_j..=c.maximum_heat_into_unit_j).contains(&heat) {
-                    return Err(ThermalKernelError::DutyOutsideLimits {
+                let range = [c.minimum_heat_into_unit_j, c.maximum_heat_into_unit_j];
+                let used = LimitUse::heat_duty(heat, range).map_err(|[minimum_j, maximum_j]| {
+                    ThermalKernelError::DutyOutsideLimits {
                         required_j: heat,
-                        minimum_j: c.minimum_heat_into_unit_j,
-                        maximum_j: c.maximum_heat_into_unit_j,
-                    });
-                }
-                self.output(flash, feed, heat)
+                        minimum_j,
+                        maximum_j,
+                    }
+                })?;
+                let mut output = self.output(flash, feed, heat)?;
+                output.limits.extend(used);
+                Ok(output)
             }
             Mode::Ph(c) => {
                 if empty && c.heat_into_unit_j != 0 {

@@ -44,6 +44,7 @@ forl: a refinery from crude to products, computed
 
   forl refinery hour     one hour: what comes and leaves, sulfur, steam and power
   forl refinery air      what goes up each chimney in that hour: CO2, CO and SO2
+  forl refinery limits   what holds the refinery back in that hour: each unit's limits, the nearest first
   forl refinery crude    what a barrel of Merey crude is worth here beside Leona, at real prices of 1983 to 2022
   forl refinery best     which of eight settings of the crude tower earns the most, at the same prices
   forl refinery units    the same hour, unit by unit, a line of JSON for each quantity
@@ -56,13 +57,13 @@ forl: a refinery from crude to products, computed
   forl refusals          the codes with which FORL says no
   forl refusal 903       what one of them means, and what helps
 
-For hour, air, crude and units, in thousandths of the usual flow:
+For hour, air, limits, crude and units, in thousandths of the usual flow:
   --kerosene N --diesel N --gas-oil N
-Hour, air, crude, best:  --merey N   thousandths of Merey crude in the Leona crude
+Hour, air, limits, crude, best:  --merey N   thousandths of Merey crude in the Leona crude
 Crude and best:  --from YEAR --to YEAR
 Only units: --run N     run 1 to 35 of the cracker in Burgas, instead of its middle one
 Only year:  --cells N   cells of the cooling tower
-Hour, air, crude, best and refusal:  --json
+Hour, air, limits, crude, best and refusal:  --json
 
 The refinery is invented. Most of its units were held against a real plant. docs/twin.md says how well, and which were not.
 ";

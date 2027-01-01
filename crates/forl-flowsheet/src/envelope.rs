@@ -5,6 +5,8 @@
 //! the process inlets that count, so wash water, air or another utility cannot
 //! satisfy a crude-charge minimum. A failed floor publishes no trial state.
 
+use crate::limits::{PlantLimit, kilograms};
+use crate::network::limits::{LimitUse, Origin};
 use crate::network::{
     AtomicWeights, ComponentLayout, Digest32, Encoder, PassportId, ProcessStream, UnitId,
 };
@@ -120,7 +122,8 @@ impl FlowsheetGraph {
         weights: &AtomicWeights,
         inputs: &BTreeMap<UnitId, Vec<ProcessStream>>,
         rate_floors: &[FeedFloor],
-    ) -> Result<(), RunError<E>> {
+    ) -> Result<Vec<PlantLimit>, RunError<E>> {
+        let mut limits = Vec::new();
         for floor in self.feed_floors.iter().chain(rate_floors) {
             let mut mass_fg = 0i128;
             for &index in &floor.inlets {
@@ -149,7 +152,16 @@ impl FlowsheetGraph {
                     minimum_fg: floor.minimum_mass_fg,
                 });
             }
+            let used = LimitUse::new(
+                Origin::Physical,
+                "least-feed",
+                "feed of the interval (kg)",
+                kilograms(mass_fg),
+                [kilograms(floor.minimum_mass_fg), f64::INFINITY],
+            );
+            let used = used.with_passport(floor.passport.clone());
+            limits.push(PlantLimit::at(&floor.unit, used));
         }
-        Ok(())
+        Ok(limits)
     }
 }

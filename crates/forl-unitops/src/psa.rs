@@ -6,6 +6,7 @@
 //! that purity after the existing exact apportioner has routed every species.
 
 use crate::cdu::{CutCard, CutError, Draw, FeedAccount};
+use crate::network::limits::{LimitUse, Origin};
 use forl_balance::{ApportionmentError, ApportionmentReceipt};
 use forl_stream::{
     ComponentIx, ComponentLayout, InventoryError, MaterialAmount, SplitError, StreamInventory,
@@ -405,6 +406,35 @@ impl PsaCard {
     }
     pub fn hydrogen(&self) -> ComponentIx {
         self.hydrogen
+    }
+
+    /// How near these conditions and this feed come to the ends of the card.
+    pub fn limits(&self, conditions: PsaConditions, feed_total_nmol: u128) -> Vec<LimitUse> {
+        let (pressure, purity) = (&self.curve.pressure_knots_pa, &self.curve.purity_knots);
+        let mut all = vec![
+            LimitUse::of_model(
+                "feed-pressure",
+                "feed (Pa)",
+                conditions.feed_pressure_pa,
+                [pressure[0], pressure[pressure.len() - 1]],
+            ),
+            LimitUse::of_model(
+                "product-purity",
+                "hydrogen in the product (mol/mol)",
+                conditions.requested_purity.fraction(),
+                [purity[0], purity[purity.len() - 1]].map(|share| share.fraction()),
+            ),
+        ];
+        all.extend(self.maximum_feed_nmol.map(|most| {
+            LimitUse::new(
+                Origin::Physical,
+                "feed-capacity",
+                "feed of the interval (nmol)",
+                feed_total_nmol as f64,
+                [0.0, most as f64],
+            )
+        }));
+        all
     }
 
     pub fn configuration_digest(&self) -> Digest32 {

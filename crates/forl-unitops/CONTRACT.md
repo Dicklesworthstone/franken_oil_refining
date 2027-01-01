@@ -265,6 +265,27 @@ them unchanged. Its complete service model and operating parameters belong in
 the derived card identity. Net-only convenience calls remain available for
 consumers that only need physical products and first-law terms.
 
+## What can stop a unit, and how near it came (BD-111, partial)
+
+`KernelOutput::limits` holds one `limits::LimitUse` for each limit that the evaluation met: its name, the value in words,
+its origin (`Physical`, `Contract`, `Permit` or `ModelAssumption`, §42.4), the value and the range. Where a kernel checks a
+value itself, it checks and reports with the same `LimitUse`, so a run is refused exactly where an accepted run says that
+the limit is. Where a model below it checks, the report takes the model's own constant.
+
+`room()` is 1 in the middle of a range, 0 at an end and less than 0 beyond it. With one end it is the distance from that
+end as a share of it, at most 1. A low end of zero says only that a quantity cannot be negative, and counts as none.
+Of many trays, beds or stations, the one with the least room is told.
+
+- `passport(unit)` gives the id `PP-<site>-<unit>-<name>`, or the id that the site gave the limit. A plant without a site
+  number has none, and none is made up for it.
+- No digest binds the limits. They follow from the inlets and the card, which are bound.
+- What a unit finds only by solving, such as a tray that runs dry, is no range of a value. It refuses and is not told of.
+- Every kernel here tells of what it checks between two ends: a heat duty, a blower, a drum's coke, a source's capacity, a
+  law's range. Mixers, splitters, the dispatch of fuel gas, the Claus furnace's air and the batch store check no such value
+  and tell of none. A heat duty whose two ends are one is prescribed and is no limit, and neither is
+  one between the smallest and the largest `i64`, which mean that there is no end.
+- Not here yet: `ConstraintPassport` with its owner, evidence and dual range, and `registries/unit_cards.toml`.
+
 ## Reacting L0 conversion vectors (BD-119, partial)
 
 `l0::L0ConversionCard` evaluates supplied, named operating modes with bounded

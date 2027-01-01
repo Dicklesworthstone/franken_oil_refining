@@ -10,10 +10,11 @@
 //! pumps, and what the fractionator would do.
 
 use super::{Absorber, Desorber, Plant, Run, Stabilizer, Wash};
-use crate::oils::{Books, Oil, Oils, refusal};
+use crate::oils::{Books, Oil, Oils, refusal, tested};
 use crate::staged::{Settled, dot};
 use forl_unitops::network::caloric::CaloricPackage;
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side};
+use forl_unitops::network::limits::{LimitUse, Origin};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
     AtomicWeights, ComponentIx, ComponentLayout, EnergyCard, KernelOutput, KernelSpec,
@@ -203,13 +204,14 @@ impl<'a> GasPlantKernel<'a> {
         };
         let (run, washed) = plant.run_washed(&second).map_err(refusal)?;
         let washes = dot(&run.gas, self.inside.kg_mol()) * wash.oil_kg_kg;
-        if washes > oil_kg {
-            return Err(ModelError::OutsideRange {
-                variable: "oil that washes a gas plant's gas, kg",
-                value: washes,
-                supported: [0.0, oil_kg],
-            });
-        }
+        let wash_oil = LimitUse::new(
+            Origin::Physical,
+            "wash-oil",
+            "oil that washes a gas plant's gas, kg",
+            washes,
+            [0.0, oil_kg],
+        )
+        .check()?;
 
         // What leaves, in moles of every substance.
         let dry = washed.vapor[0].clone();
@@ -297,6 +299,12 @@ impl<'a> GasPlantKernel<'a> {
         }
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        let towers = [&run.absorber, &run.desorber, &run.stabilizer, &washed];
+        output.limits = tested(
+            towers.iter().flat_map(|tower| &tower.kelvin).copied(),
+            [duty.drum_pa, duty.stabilizer.pascal, wash.pascal],
+        );
+        output.limits.push(wash_oil);
         let part = washes / oil_kg;
         Ok(GasPlantRun {
             output,

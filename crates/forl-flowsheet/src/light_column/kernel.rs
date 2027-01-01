@@ -8,7 +8,7 @@
 //! rounding leaves goes to the largest of the three, so nothing gets lost.
 
 use super::{ColumnError, Condenser, Efficiency, Load, Settled, Trays, dot, run, run_from};
-use crate::oils::{Books, UMOL, refusal};
+use crate::oils::{Books, UMOL, refusal, tested};
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
@@ -327,6 +327,10 @@ impl<'a> ColumnKernel<'a> {
         }
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        output.limits = tested(
+            settled.kelvin.iter().copied().chain([over.kelvin, feed_k]),
+            settled.pascal.iter().copied().chain([condenser_pa]),
+        );
         Ok(ColumnRun {
             output,
             names: names.into_iter().map(str::to_owned).collect(),

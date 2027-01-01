@@ -73,7 +73,7 @@ use forl_flowsheet::network::thermal::{
     PtFlashSettings, ThermalFlashKernel, ThermalFlashModel, ThermalKernelError,
 };
 use forl_flowsheet::network::*;
-use forl_flowsheet::oils::{Books, Oils};
+use forl_flowsheet::oils::{Books, Oils, rests};
 use forl_flowsheet::{
     FlowsheetGraph, FlowsheetResult, FlowsheetState, GraphSpec, Link, Port, RunError, StepContext,
     UnitNode,
@@ -1188,8 +1188,8 @@ fn separator<'a>(basis: &'a Basis, name: &str, pressure_pa: f64) -> Kernel<'a> {
                 iterations: 48,
                 recovery_denominator: 1_000_000,
             },
-            minimum_heat_into_unit_j: -NO_LIMIT_J,
-            maximum_heat_into_unit_j: NO_LIMIT_J,
+            minimum_heat_into_unit_j: i64::MIN,
+            maximum_heat_into_unit_j: i64::MAX,
         },
     );
     Box::new(MapError::new(flash.unwrap(), ExampleError::Thermal))
@@ -1234,6 +1234,7 @@ fn cooler<'a>(basis: &'a Basis, name: &str, books: Books<'a>, pascal: f64) -> Ke
         };
         let mut output = KernelOutput::transfer(vec![outlet]);
         output.heat_into_unit_j = heat;
+        output.limits = rests(kelvin, pascal);
         Ok(output)
     };
     let model = ExampleError::Model as fn(ModelError) -> ExampleError;
@@ -1245,9 +1246,6 @@ fn liquid_lump(ix: ComponentIx) -> bool {
         .get(ix.0 as usize)
         .is_some_and(|&lump| liquid(lump).is_some())
 }
-
-/// Ten terajoules in an hour, more than any unit here takes up.
-const NO_LIMIT_J: i64 = 10_000_000_000_000;
 
 /// Its recovery is IEAGHG's for the shifted gas of a steam reformer. No source was found for a catalytic reformer's gas. What the drums leave
 /// of pentanes and heavier in that gas is taken to stay in the beds, and so it leaves with the tail gas.
@@ -1280,7 +1278,7 @@ fn pressure_swing<'a>(basis: &'a Basis, name: &str) -> Kernel<'a> {
             temperature_k: joints::COOLED_K,
             product_pressure_pa: 2.8e6,
             tail_gas_pressure_pa: 1.5e5,
-            heat_duty_j: [-NO_LIMIT_J, NO_LIMIT_J],
+            heat_duty_j: [i64::MIN, i64::MAX],
         },
     );
     Box::new(MapError::new(kernel.unwrap(), ExampleError::Psa))
@@ -1303,7 +1301,7 @@ fn header(basis: &Basis, [gas, taken]: [f64; 2]) -> Kernel<'_> {
                 unit: id(unit),
                 maximum_hydrogen_nmol: 10_000_000_000_000_000,
                 pressure_pa,
-                capacity_passport: passport("capacity"),
+                capacity_passport: passport(&format!("{unit}-capacity")),
                 pressure_passport: passport("source-pressure"),
             })
             .into(),

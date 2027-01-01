@@ -17,6 +17,7 @@
 
 pub mod absorber;
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, InventoryError, KernelEvaluation, KernelOutput,
@@ -456,6 +457,23 @@ impl<'a> FractionatorKernel<'a> {
             },
         ]);
         output.heat_into_unit_j = required_heat_j;
+        let most = self.operation;
+        output.limits = [
+            (
+                "condenser-duty",
+                "heat out of the condenser (J)",
+                condenser_j,
+                most.maximum_condenser_j,
+            ),
+            (
+                "reboiler-duty",
+                "heat into the reboiler (J)",
+                reboiler_j,
+                most.maximum_reboiler_j,
+            ),
+        ]
+        .map(|(name, what, joules, most)| LimitUse::at_most(name, what, joules as f64, most as f64))
+        .into();
         output.apportionment_receipts = products.receipts;
         let utilities = UnitUtilityDemand {
             heating_j: reboiler_j,

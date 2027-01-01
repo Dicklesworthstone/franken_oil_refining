@@ -590,6 +590,10 @@ fn inclusive_capacity_is_checked_for_opening_and_collected_coke() {
         .evaluate_interval(SimTimeNs(1), SimTimeNs(3), &f.layout, &[feed], &opening)
         .unwrap();
     assert_eq!(output.closing_holdup[0], f.stock(f.material(4, 0, 0)));
+    // The drum is full.
+    let coke = output.limits.iter().find(|one| one.name == "drum-coke");
+    let coke = coke.expect("the filling drum tells of its coke");
+    assert_eq!((coke.value(), coke.room()), (capacity as f64 / 1e18, 0.0));
 }
 
 #[test]

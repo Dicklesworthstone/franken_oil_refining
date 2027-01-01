@@ -11,6 +11,7 @@
 //! for [`ReformerTrain`] the work of all its heaters, for [`ReformingTubes`] what the tubes and the preheater take up.
 
 use super::{ModelError, check_interval, put};
+use crate::network::limits::{LimitUse, Origin};
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
     FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount, MolecularModel, ProcessHoldup,
@@ -18,14 +19,18 @@ use crate::network::{
     check_flow_inlets, check_inputs,
 };
 use crate::reformer::severity::ReformerError;
-use crate::reformer::train::{BASE_K, Bed, BedOutlet, Flows, RateLaw, run_train};
-use crate::smr::tube::{Packing, Station, Stream, Tubes, run_tubes};
+use crate::reformer::train::{
+    BASE_K, Bed, BedOutlet, Flows, INLET_RANGE_K, PRESSURE_RANGE_KPA, RateLaw, run_train,
+};
+use crate::smr::tube::{
+    DIAMETER_RATIO_RANGE, Packing, REYNOLDS_RANGE, Station, Stream, Tubes, run_tubes,
+};
 use forl_balance::closure::StreamReactionError;
 use forl_balance::{ReactionColumn, StoichMatrix};
 use forl_thermo_bridge::caloric::{CaloricPackage, CaloricPhase};
 use forl_thermo_bridge::gas::GasError;
 use forl_thermo_bridge::naphtha::{LUMPS, NaphthaGas};
-use forl_thermo_bridge::reforming::ReformingGas;
+use forl_thermo_bridge::reforming::{PRESSURE_RANGE_PA, ReformingGas, TEMPERATURE_RANGE_K};
 
 /// Atomic number and count, in the order of the atomic numbers.
 pub type Atoms = Vec<(u8, u16)>;
@@ -37,6 +42,8 @@ pub struct ReactorOutlet {
     pub kmol_h: Vec<f64>,
     pub kelvin: f64,
     pub pascal: f64,
+    /// Those that the model checked.
+    pub limits: Vec<LimitUse>,
 }
 
 /// Must be a pure function of the flows and of what `identity_bytes` covers.
@@ -284,6 +291,7 @@ impl<'a, M: ReactorModel> ReactorKernel<'a, M> {
         }]);
         output.heat_into_unit_j = left.checked_sub(came).ok_or(Overflow)?;
         output.reaction_extents = extents;
+        output.limits = outlet.limits.clone();
         Ok(ReactorRun { output, outlet })
     }
 }
@@ -391,10 +399,34 @@ impl ReactorModel for ReformerTrain {
         let (Some(outlet), Some(bed)) = (outlets.last(), self.beds.last()) else {
             return Err(refused("a reformer needs a bed"));
         };
+        let of_beds = |name, variable, of: fn(&Bed) -> f64, range| {
+            LimitUse::nearest(
+                Origin::ModelAssumption,
+                name,
+                variable,
+                self.beds.iter().map(of),
+                range,
+            )
+        };
+        let limits = [
+            of_beds(
+                "bed-inlet-temperature",
+                "bed inlet temperature (K)",
+                |bed| bed.inlet_k,
+                INLET_RANGE_K,
+            ),
+            of_beds(
+                "bed-pressure",
+                "bed pressure (kPa)",
+                |bed| bed.pressure_kpa,
+                PRESSURE_RANGE_KPA,
+            ),
+        ];
         Ok(ReactorOutlet {
             kmol_h: outlet.flows.to_vec(),
             kelvin: outlet.kelvin,
             pascal: 1e3 * bed.pressure_kpa, // numbers: exact
+            limits: limits.into_iter().flatten().collect(),
         })
     }
 }
@@ -482,10 +514,46 @@ impl ReactorModel for ReformingTubes {
         })?;
         let stations = self.stations(feed)?;
         let last = stations[stations.len() - 1].stream;
+        let along = |name, variable, of: fn(&Station) -> f64, range| {
+            LimitUse::nearest(
+                Origin::ModelAssumption,
+                name,
+                variable,
+                stations.iter().map(of),
+                range,
+            )
+        };
+        let limits = [
+            along(
+                "gas-temperature",
+                "gas in the tubes (K)",
+                |at| at.stream.kelvin,
+                TEMPERATURE_RANGE_K,
+            ),
+            along(
+                "gas-pressure",
+                "gas in the tubes (Pa)",
+                |at| at.stream.pascal,
+                PRESSURE_RANGE_PA,
+            ),
+            along(
+                "reynolds-number",
+                "Reynolds number",
+                |at| at.reynolds,
+                REYNOLDS_RANGE,
+            ),
+            Some(LimitUse::of_model(
+                "ring-over-tube",
+                "ring over tube diameter",
+                self.packing.outer_m / self.tubes.inner_m,
+                DIAMETER_RATIO_RANGE,
+            )),
+        ];
         Ok(ReactorOutlet {
             kmol_h: last.kmol_h.to_vec(),
             kelvin: last.kelvin,
             pascal: last.pascal,
+            limits: limits.into_iter().flatten().collect(),
         })
     }
 }

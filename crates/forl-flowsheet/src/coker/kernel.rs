@@ -21,6 +21,7 @@ use forl_unitops::coker::{
     volk_2002_yields,
 };
 use forl_unitops::network::caloric::{CaloricPackage, CaloricPhase};
+use forl_unitops::network::limits::{LimitUse, check_all};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, ElementInventory, Encoder,
@@ -77,25 +78,32 @@ pub struct CokerKernel<'a> {
     caloric: &'a CaloricPackage,
 }
 
-/// The yields' law, with its limits in the network's words.
-fn yields(o: &CokerOperation) -> Result<CokerYieldsWtPct, ModelError> {
-    for (variable, value, supported) in [
-        (
+/// Where the yields' law was measured.
+fn limits(o: &CokerOperation) -> [LimitUse; 3] {
+    [
+        LimitUse::of_model(
+            "carbon-residue",
             "coker feed, wt% of carbon residue",
             o.carbon_residue,
             VOLK_2002_CCR_WT_PCT,
         ),
-        ("coker outlet_k", o.outlet_k, VOLK_2002_OUTLET_K),
-        ("coker drum_barg", o.drum_barg, VOLK_2002_DRUM_BARG),
-    ] {
-        if !(supported[0]..=supported[1]).contains(&value) {
-            return Err(ModelError::OutsideRange {
-                variable,
-                value,
-                supported,
-            });
-        }
-    }
+        LimitUse::of_model(
+            "outlet-temperature",
+            "coker outlet_k",
+            o.outlet_k,
+            VOLK_2002_OUTLET_K,
+        ),
+        LimitUse::of_model(
+            "drum-pressure",
+            "coker drum_barg",
+            o.drum_barg,
+            VOLK_2002_DRUM_BARG,
+        ),
+    ]
+}
+
+fn yields(o: &CokerOperation) -> Result<CokerYieldsWtPct, ModelError> {
+    check_all(limits(o))?;
     volk_2002_yields(o.carbon_residue, o.outlet_k, o.drum_barg)
         .map_err(|_| ModelError::InvalidOperation)
 }
@@ -426,6 +434,7 @@ impl<'a> CokerKernel<'a> {
         let mut output = KernelOutput::transfer(streams);
         output.reaction_extents = extents;
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        output.limits = limits(o).into();
         Ok(CokerRun { output, products })
     }
 }

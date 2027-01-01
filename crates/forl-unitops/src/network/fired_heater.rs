@@ -10,6 +10,7 @@
 //! single-phase process heater, not a flame-temperature, steam/IF97, burner
 //! stability, radiation, emissions-permit or startup/ignition model.
 
+use super::limits::{LimitUse, Origin};
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     KernelOutput, KernelSpec, MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -427,6 +428,28 @@ impl<'a> FiredHeaterKernel<'a> {
             },
         ]);
         output.heat_into_unit_j = -(rejected as i64);
+        let heat = |joules: u64| joules as f64;
+        output.limits = vec![
+            LimitUse::at_most(
+                "absorbed-heat",
+                "heat into the process (J)",
+                heat(absorbed),
+                heat(op.maximum_absorbed_heat_j),
+            ),
+            LimitUse::at_most(
+                "rejected-heat",
+                "heat that is lost (J)",
+                heat(rejected),
+                heat(op.maximum_rejected_heat_j),
+            ),
+            LimitUse::new(
+                Origin::Physical,
+                "process-temperature",
+                "process after the fire (K)",
+                temperature_k,
+                op.process_temperature_k,
+            ),
+        ];
         output.apportionment_receipts = material.receipts;
         output.reaction_extents = combustion.extents.clone();
         Ok(FiredHeaterRun {

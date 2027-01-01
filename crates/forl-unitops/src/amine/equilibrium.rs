@@ -16,6 +16,7 @@
 //! `tests/plant_amine.rs` states how far each law misses other laboratories' points. Below a hydrogen sulfide loading of 0.02
 //! the DEA law gives about six tenths of the measured pressure.
 
+use crate::network::limits::{LimitUse, Origin};
 use forl_qty::det;
 use forl_thermo_bridge::gas::GasError;
 use forl_thermo_bridge::water::Saturation;
@@ -295,6 +296,40 @@ impl Solvent {
             self.amine.law().mass_fraction,
         )?;
         within("bound_acid", self.bound_acid, [0.0, 0.2]) // numbers: invented (inside the range of the points)
+    }
+
+    /// How near this solvent came to the end of the fitted points, if it was as warm and as loaded as this on its way.
+    pub fn limits(
+        &self,
+        kelvin: impl IntoIterator<Item = f64>,
+        loadings: impl IntoIterator<Item = Loading>,
+    ) -> Vec<LimitUse> {
+        let origin = Origin::ModelAssumption;
+        let loadings = loadings.into_iter().map(|at| at.h2s + at.co2);
+        let strength = self.amine.law().mass_fraction;
+        let all = [
+            LimitUse::nearest(
+                origin,
+                "solvent-temperature",
+                "solvent (K)",
+                kelvin,
+                TEMPERATURE_K,
+            ),
+            LimitUse::nearest(
+                origin,
+                "solvent-loading",
+                "acid gas on the amine (mol/mol)",
+                loadings,
+                LOADING,
+            ),
+            Some(LimitUse::of_model(
+                "amine-strength",
+                "amine in the solvent (kg/kg)",
+                self.mass_fraction,
+                strength,
+            )),
+        ];
+        all.into_iter().flatten().collect()
     }
 
     /// Refuses a state that the fitted points do not reach.

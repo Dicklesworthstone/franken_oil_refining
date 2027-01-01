@@ -254,6 +254,20 @@ fn actual_water_receives_exact_process_heat_with_formation_offsets_preserved() {
     assert_eq!(run.report.water_heat_capacity_j_per_k, 2556.0);
     assert_eq!(run.report.transferred_heat_j, 255_600);
     assert_eq!(run.report.unserved_heat_j, 44_400);
+    // The exchanger holds it back, and nothing else does.
+    let can = &run.report.capacity;
+    let expected = [
+        ("exchanger-duty", 255_600),
+        ("water-return", can.water_return_limit_j),
+        ("process-outlet", can.process_temperature_limit_j),
+        ("rated-duty", can.rated_limit_j),
+    ];
+    for (told, (name, most)) in run.output.limits.iter().zip(expected) {
+        assert_eq!((told.name, told.value()), (name, 255_600.0));
+        assert_eq!(told.supported(), [0.0, most as f64]);
+        assert_eq!(told.room() > 0.0, name != "exchanger-duty", "{told:?}");
+    }
+    assert_eq!(run.output.limits.len(), 4);
     assert_eq!(run.report.process_outlet_temperature_k, 400.0);
     assert_eq!(run.report.water_return_temperature_k, 400.0);
     assert_eq!(joules(&inputs[0]), 509_922);

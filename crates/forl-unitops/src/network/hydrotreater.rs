@@ -13,6 +13,7 @@
 //! not a composition-sensitive formation law. The resulting bounded isothermal
 //! duty is an accounting result, not qualified reaction-heat evidence.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount,
@@ -490,17 +491,19 @@ impl<'a> HydrotreaterKernel<'a> {
         let outlet_j = i128::from(enthalpy.flow_enthalpy_on(reference).map_err(Reference)?);
         let duty_j =
             i64::try_from(outlet_j.checked_sub(inlet_j).ok_or(Overflow)?).map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty_j) {
-            return Err(DutyOutsideRange {
-                required_j: duty_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(duty_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                DutyOutsideRange {
+                    required_j: duty_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(vec![ProcessStream {
             inventory: products.effluent.clone(),
             enthalpy,
         }]);
         output.heat_into_unit_j = duty_j;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts.clone();
         output.reaction_extents = products
             .extents

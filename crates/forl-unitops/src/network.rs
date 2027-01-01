@@ -19,6 +19,7 @@ pub mod hdn;
 pub mod hydrogen;
 pub mod hydrotreater;
 pub mod l0;
+pub mod limits;
 pub mod psa;
 pub mod published;
 pub mod reformer;
@@ -63,6 +64,7 @@ use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::ExactApportioner;
 use forl_stream::SplitError;
 use forl_thermo_bridge::{EnthalpyError, EnthalpyPartitionError};
+use limits::LimitUse;
 
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ProcessStream {
@@ -137,6 +139,8 @@ pub struct KernelOutput {
     /// A reacting adapter's molecular_model borrows these actual step extents.
     pub reaction_extents: Vec<(u32, ReactionExtent)>,
     pub trace_extents_nmol: Vec<(TraceReaction, i64)>,
+    /// How near the unit came to what can stop it. All of it follows from the inlets and the card, so no digest binds it.
+    pub limits: Vec<LimitUse>,
 }
 
 impl KernelOutput {
@@ -151,6 +155,7 @@ impl KernelOutput {
             apportionment_receipts: Vec::new(),
             reaction_extents: Vec::new(),
             trace_extents_nmol: Vec::new(),
+            limits: Vec::new(),
         }
     }
 }

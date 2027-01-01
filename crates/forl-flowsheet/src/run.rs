@@ -1,3 +1,5 @@
+use crate::limits::{PlantLimit, kilograms};
+use crate::network::limits::{LimitUse, Origin};
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentLayout, Digest32, DigestEncoder, EnergyReferenceMismatch,
     EnthalpyReferenceId, FlowEnthalpyPort, HostScope, InventoryError, KernelEvaluation,
@@ -205,6 +207,9 @@ pub struct FlowsheetReceipt {
     pub material: MaterialClosure,
     pub energy: PlantEnergyReceipt,
     pub utilities: Vec<UtilityUsage>,
+    /// The least and the most feed that the graph allows, and what came. The digest does not bind them twice: it has the graph's
+    /// limits and every unit's material.
+    pub feed_limits: Vec<PlantLimit>,
     /// Every accepted unit's actual gross demands, including services without
     /// a capacity passport. They are reconciled against its first-law terms.
     pub unit_utilities: BTreeMap<UnitId, UnitUtilityDemand>,
@@ -232,6 +237,8 @@ struct Done {
     output: KernelOutput,
     receipt: UnitStepReceipt,
     utilities: UnitUtilityDemand,
+    /// The most feed that the unit may get, if the graph says so.
+    capacity: Option<LimitUse>,
     /// A later pass brought the same inlets and did not ask again.
     kept: bool,
 }
@@ -545,6 +552,10 @@ impl FlowsheetGraph {
                         return Err(KernelPinMismatch(id.clone()));
                     }
                 }
+                let capacities: Vec<_> = done
+                    .iter()
+                    .filter_map(|(id, unit)| Some(PlantLimit::at(id, unit.capacity.clone()?)))
+                    .collect();
                 let Trial {
                     inputs: all_inputs,
                     outputs,
@@ -553,7 +564,7 @@ impl FlowsheetGraph {
                 } = Trial::of(done);
                 // Recycle guesses are numerical trials, not physical operating
                 // points. Apply floors only to the converged inlet inventories.
-                self.check_feed_floors(
+                let mut feed_limits = self.check_feed_floors(
                     context.layout,
                     context.weights,
                     &all_inputs,
@@ -562,6 +573,7 @@ impl FlowsheetGraph {
                         .map(|rates| rates.feed_floors.as_slice())
                         .unwrap_or(&[]),
                 )?;
+                feed_limits.extend(capacities);
                 return self.finish(
                     &context,
                     state,
@@ -574,6 +586,7 @@ impl FlowsheetGraph {
                     next_tears,
                     interval,
                     rate_envelopes,
+                    feed_limits,
                 );
             }
             if pass == context.max_passes {
@@ -682,6 +695,7 @@ impl FlowsheetGraph {
                 (Some(absolute), Some(rate)) => Some(absolute.min(rate)),
                 (absolute, rate) => absolute.or(rate),
             };
+            let mut capacity = None;
             if let Some(maximum_fg) = maximum_fg {
                 let mut mass_fg = 0i128;
                 for stream in &inputs {
@@ -708,6 +722,13 @@ impl FlowsheetGraph {
                         maximum_fg,
                     });
                 }
+                capacity = Some(LimitUse::new(
+                    Origin::Physical,
+                    "most-feed",
+                    "feed of the interval (kg)",
+                    kilograms(mass_fg),
+                    [0.0, kilograms(maximum_fg)],
+                ));
             }
             let opening = state.holdups.get(id).map(Vec::as_slice).unwrap_or(&[]);
             context.meter.charge(WorkUnits(1)).map_err(Stopped)?;
@@ -726,6 +747,12 @@ impl FlowsheetGraph {
                     source,
                 })?;
             let output = evaluation.output;
+            // A unit refuses beyond a limit that it tells of. Builds with debug assertions see to that.
+            debug_assert!(
+                output.limits.iter().all(LimitUse::holds),
+                "{id:?} went beyond its own limit: {:?}",
+                output.limits
+            );
             if kernel.spec() != &node.spec {
                 return Err(KernelPinMismatch(id.clone()));
             }
@@ -762,6 +789,7 @@ impl FlowsheetGraph {
                 output,
                 receipt,
                 utilities: evaluation.utilities,
+                capacity,
                 kept: false,
             };
             done.insert(id.clone(), unit);
@@ -843,6 +871,7 @@ impl FlowsheetGraph {
         tears: BTreeMap<Port, ProcessStream>,
         interval: Option<PhysicalInterval>,
         rate_envelopes: Option<EvaluatedRateEnvelopes>,
+        feed_limits: Vec<PlantLimit>,
     ) -> Result<FlowsheetResult, RunError<E>> {
         // Only a converged pass is a physical operating point. Trial duties
         // can exceed the service while an initial recycle guess warms up.
@@ -1056,6 +1085,7 @@ impl FlowsheetGraph {
                 material,
                 energy,
                 utilities,
+                feed_limits,
                 unit_utilities,
                 digest,
             },

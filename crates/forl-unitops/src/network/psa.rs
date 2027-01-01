@@ -4,6 +4,7 @@
 //! approximation supplies neither compression work nor an adsorption-cycle
 //! thermodynamic or kinetic model.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream, Rung, UnitKernel,
@@ -227,15 +228,19 @@ impl<'a> PsaKernel<'a> {
         let total_out = i128::from(product.flow_enthalpy_on(reference).map_err(Reference)?)
             + i128::from(tail_gas.flow_enthalpy_on(reference).map_err(Reference)?);
         let duty = i64::try_from(total_out - i128::from(inlet_j)).map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty) {
-            return Err(DutyOutsideRange {
+        let used = LimitUse::heat_duty(duty, self.operation.heat_duty_j).map_err(|allowed_j| {
+            DutyOutsideRange {
                 required_j: duty,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+                allowed_j,
+            }
+        })?;
         let mut output = KernelOutput::transfer(vec![product, tail_gas]);
         output.heat_into_unit_j = duty;
         output.apportionment_receipts = products.receipts.clone();
+        output.limits = self
+            .card
+            .limits(self.operation.conditions, products.feed_total_nmol);
+        output.limits.extend(used);
         Ok(PsaKernelRun { output, products })
     }
 }

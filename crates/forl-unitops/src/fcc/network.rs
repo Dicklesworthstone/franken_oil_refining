@@ -17,6 +17,7 @@
 //! steam phase equilibrium, branch continuity, or catalyst dynamics.
 
 use super::{FccError, FccL1Card, FccStepInput, FccStepOutput, RegeneratorMode, RiserContact};
+use crate::network::limits::{LimitUse, Origin};
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Digest32, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, KernelEvaluation, KernelOutput, KernelSpec,
@@ -516,7 +517,7 @@ impl<'a> FccKernel<'a> {
                 maximum_kg_s: effective.air_blower_max_kg_s,
             });
         }
-        self.finish_run(
+        let mut run = self.finish_run(
             layout,
             inputs,
             model,
@@ -530,7 +531,11 @@ impl<'a> FccKernel<'a> {
             actual_air_kg_s,
             steam_mass_fg,
             steam_kg_s,
-        )
+        )?;
+        let (air, most) = (actual_air_kg_s, effective.air_blower_max_kg_s);
+        let blower = LimitUse::at_most("air-blower", "air of the blower (kg/s)", air, most);
+        run.output.limits.push(blower);
+        Ok(run)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -640,12 +645,11 @@ impl<'a> FccKernel<'a> {
             .checked_sub(sum_energy(inputs)?)
             .ok_or(Overflow)?;
         let duty_j = i64::try_from(duty).map_err(|_| Overflow)?;
-        if !(op.heat_duty_j[0]..=op.heat_duty_j[1]).contains(&duty_j) {
-            return Err(DutyOutsideRange {
+        let used =
+            LimitUse::heat_duty(duty_j, op.heat_duty_j).map_err(|allowed_j| DutyOutsideRange {
                 required_j: duty_j,
-                allowed_j: op.heat_duty_j,
-            });
-        }
+                allowed_j,
+            })?;
         let seconds = duration_ns as f64 / 1_000_000_000.0;
         let model_cooling = (self.model.regen_heat_loss_kw + op.cat_cooler_kw) * seconds * 1_000.0;
         let rounded = model_cooling.ceil();
@@ -676,6 +680,15 @@ impl<'a> FccKernel<'a> {
         let consumed_oxygen_umol = model.flue_gas.air_o2_in;
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = duty_j;
+        output.limits.extend(used);
+        // The coke's law and the stream's heats are two models. So far they may differ.
+        output.limits.push(LimitUse::new(
+            Origin::ModelAssumption,
+            "caloric-correction",
+            "heat between two models (J)",
+            caloric_correction_j.abs() as f64,
+            [0.0, caloric_correction_limit_j as f64],
+        ));
         output.reaction_extents = extents;
         output.apportionment_receipts = receipts;
         Ok(FccKernelRun {

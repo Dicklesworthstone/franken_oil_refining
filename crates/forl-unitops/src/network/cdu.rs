@@ -6,6 +6,7 @@
 //! evaluated after native integer apportionment. The required signed utility
 //! duty is bounded explicitly and must pass the caller's independent audit.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     InventoryError, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -262,16 +263,15 @@ impl<'a> CduKernel<'a> {
                 .ok_or(CduKernelError::Overflow)?,
         )
         .map_err(|_| CduKernelError::Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1])
-            .contains(&required_heat_j)
-        {
-            return Err(CduKernelError::DutyOutsideRange {
+        let used = LimitUse::heat_duty(required_heat_j, self.operation.heat_duty_j).map_err(
+            |allowed_j| CduKernelError::DutyOutsideRange {
                 required_j: required_heat_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+                allowed_j,
+            },
+        )?;
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = required_heat_j;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts;
         Ok(CduKernelRun {
             output,

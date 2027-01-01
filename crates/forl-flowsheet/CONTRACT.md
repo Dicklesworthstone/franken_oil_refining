@@ -1448,6 +1448,13 @@ independently bound their internal work and be pure functions of their pinned
 data, inputs and opening holdups. The interface's shared receiver alone cannot
 prove purity or stop an unbounded custom callback.
 
+## What can stop the plant (BD-111, partial)
+
+`FlowsheetResult::limits` lists every limit of an accepted step with the least room first: what each unit told of itself,
+the least and the most feed that the graph allows a unit, and the capacities of shared services, each with its passport.
+`limits::nearest_first` orders the lists of several flowsheets. The receipt's digest does not bind the list a second time,
+because it binds the graph's limits and every unit's material.
+
 ## Independent accounting
 
 Each evaluation is checked by forl-balance's audit_unit_step. The supplied
@@ -1987,7 +1994,7 @@ domain. They run in the whole suite (`scripts/e2e/rc_01_main_builds.sh`):
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
+  { name = "flowsheet", paths = ["src/audit.rs", "src/boundary.rs", "src/envelope.rs", "src/limits.rs", "src/rate.rs", "src/rate_envelopes.rs", "src/run.rs", "src/sequence.rs", "src/sequence/**/*.rs", "src/settlement.rs", "src/tears.rs", "src/utilities.rs"], forbid_imports = ["campaign", "slate"] },
   { name = "air-cooler", paths = ["src/air_cooler.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "carbon-numbers", paths = ["src/carbon_numbers.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "chiller", paths = ["src/chiller.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },

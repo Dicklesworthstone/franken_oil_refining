@@ -459,6 +459,7 @@ impl<'a> CrudeTowerKernel<'a> {
         }
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        output.limits = found.limits.clone();
         Ok(CrudeRun {
             output,
             tower: found,

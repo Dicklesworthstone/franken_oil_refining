@@ -18,9 +18,10 @@
 
 use crate::heaters::{Exchanged, HeaterError, exchange_boiling};
 use crate::light_column::{Condenser, Efficiency, Load, Settled, Trays, run};
-use crate::oils::{Books, UMOL, refusal};
+use crate::oils::{Books, UMOL, refusal, tested};
 use crate::staged::dot;
 use forl_unitops::network::hydrocarbons::{Hydrocarbons, RANGE_K, Side};
+use forl_unitops::network::limits::{LimitUse, Origin};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
     ComponentIx, ComponentLayout, EnergyCard, KernelOutput, KernelSpec, MaterialAmount,
@@ -298,13 +299,16 @@ impl<'a> TreaterKernel<'a> {
         let boiled_kg = liquid.iter().sum::<f64>() * feed.vapor;
         let boiled_kg = boiled_kg * dot(&feed.vapor_shares, oils.kg_mol());
         let rises_kg = (duty.reflux + duty.vapor) * fed_kg;
+        let boiled_feed = LimitUse::new(
+            Origin::Physical,
+            "stripper-feed-boiled",
+            "stripper_feed_that_has_boiled_kg",
+            boiled_kg,
+            [0.0, rises_kg], // numbers: exact
+        );
         if boiled_kg >= rises_kg {
             // The feed alone brings all that rises to the condenser, and the reboiler has nothing to do.
-            return Err(ModelError::OutsideRange {
-                variable: "stripper_feed_that_has_boiled_kg",
-                value: boiled_kg,
-                supported: [0.0, rises_kg], // numbers: exact
-            });
+            return Err(boiled_feed.refusal());
         }
         let load = Load {
             feed_kg_s: fed_kg,
@@ -382,6 +386,20 @@ impl<'a> TreaterKernel<'a> {
         }
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = i64::try_from(heat_j).map_err(|_| ModelError::Overflow)?;
+        output.limits = tested(
+            settled.kelvin.iter().copied().chain([
+                settled.overhead.kelvin,
+                duty.feed_k,
+                duty.stripped_k,
+                came_k,
+            ]),
+            settled
+                .pascal
+                .iter()
+                .copied()
+                .chain([top_pa, duty.bed_pa, duty.came_pa]),
+        );
+        output.limits.push(boiled_feed);
         Ok(TreaterRun {
             output,
             names: names.into_iter().map(str::to_owned).collect(),

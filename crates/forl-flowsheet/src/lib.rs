@@ -43,6 +43,7 @@ pub mod heaters;
 pub mod hydrogen_plant;
 pub mod hydroprocessing;
 pub mod light_column;
+pub mod limits;
 pub mod mixing;
 pub mod naphtha_treater;
 pub mod oils;

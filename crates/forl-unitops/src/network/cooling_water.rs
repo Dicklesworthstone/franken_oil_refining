@@ -11,6 +11,7 @@
 //! It does not supply IF97, phase equilibrium, condenser latent duty, cooling
 //! tower evaporation, hydraulic/pump power, permit or rung qualification.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Digest32, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, InventoryError, KernelOutput, KernelSpec,
@@ -460,6 +461,18 @@ impl<'a> CoolingWaterKernel<'a> {
                 )?;
                 (process_k, process_used, water_k, water_used)
             };
+        let limits = [
+            ("exchanger-duty", capacity.exchanger_limit_j),
+            (
+                "water-return",
+                capacity.water_return_limit_j.min(water_limit),
+            ),
+            (
+                "process-outlet",
+                capacity.process_temperature_limit_j.min(process_limit),
+            ),
+            ("rated-duty", capacity.rated_limit_j),
+        ];
         let report = CoolingWaterReport {
             requested_heat_j: s.requested_heat_j,
             maximum_heat_j: available,
@@ -482,19 +495,26 @@ impl<'a> CoolingWaterKernel<'a> {
                 + u32::from(water_iterations),
             capacity,
         };
-        Ok(CoolingWaterRun {
-            output: KernelOutput::transfer(vec![
-                ProcessStream {
-                    inventory: process.inventory.clone(),
-                    enthalpy: process_target,
-                },
-                ProcessStream {
-                    inventory: water.inventory.clone(),
-                    enthalpy: water_target,
-                },
-            ]),
-            report,
-        })
+        let mut output = KernelOutput::transfer(vec![
+            ProcessStream {
+                inventory: process.inventory.clone(),
+                enthalpy: process_target,
+            },
+            ProcessStream {
+                inventory: water.inventory.clone(),
+                enthalpy: water_target,
+            },
+        ]);
+        let told = |(name, most)| {
+            LimitUse::at_most(
+                name,
+                "heat to the water (J)",
+                transferred as f64,
+                most as f64,
+            )
+        };
+        output.limits = limits.map(told).into();
+        Ok(CoolingWaterRun { output, report })
     }
 }
 

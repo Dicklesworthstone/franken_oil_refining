@@ -5,6 +5,7 @@
 //! hydraulic pressure solve. A supplied specific-enthalpy envelope is required
 //! before a consumer receives steam; missing quality data remains unresolved.
 
+use super::limits::LimitUse;
 use super::{
     ApportionmentReceipt, AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder,
     EnergyCard, FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount, NetworkKernelError,
@@ -519,6 +520,7 @@ impl SteamHeaderKernel {
         let mut unused = Vec::with_capacity(inputs.len());
         let mut admitted_material = Vec::new();
         let mut admitted_energy = Vec::new();
+        let mut limits = Vec::with_capacity(inputs.len());
         for (input, source) in inputs.iter().zip(&self.header.sources) {
             let amount = water_amount(&input.inventory, self.header.water)?;
             if amount > source.maximum_water_nmol {
@@ -529,6 +531,14 @@ impl SteamHeaderKernel {
                     maximum_nmol: source.maximum_water_nmol,
                 });
             }
+            let most = source.maximum_water_nmol as f64;
+            let used = LimitUse::at_most(
+                "source-capacity",
+                "steam of a source (nmol)",
+                amount as f64,
+                most,
+            );
+            limits.push(used.with_passport(source.capacity_passport.clone()));
             let joules = input
                 .flow_enthalpy_on(reference)
                 .map_err(|e| Network(NetworkKernelError::Enthalpy(EnthalpyError::Reference(e))))?;
@@ -563,6 +573,7 @@ impl SteamHeaderKernel {
             .flow_enthalpy_on(reference)
             .map_err(|e| Network(NetworkKernelError::Enthalpy(EnthalpyError::Reference(e))))?;
         let mut output = KernelOutput::transfer(Vec::with_capacity(self.spec.outlet_count));
+        output.limits = limits;
         let mut consumers = Vec::with_capacity(self.header.consumers.len());
         for (index, (consumer, &requested)) in self
             .header

@@ -6,6 +6,7 @@
 //! The single mixed effluent still requires a downstream separator.
 
 pub use super::hydrotreater::HydrotreaterOperation as HdnOperation;
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount,
@@ -308,18 +309,18 @@ impl<'a> HdnKernel<'a> {
             .map_err(Reference)?
             .checked_sub(inlet.flow_enthalpy_on(reference).map_err(Reference)?)
             .ok_or(Overflow)?;
-        let [low, high] = self.operation.heat_duty_j;
-        if !(low..=high).contains(&duty) {
-            return Err(DutyOutsideRange {
+        let used = LimitUse::heat_duty(duty, self.operation.heat_duty_j).map_err(|allowed_j| {
+            DutyOutsideRange {
                 required_j: duty,
-                allowed_j: [low, high],
-            });
-        }
+                allowed_j,
+            }
+        })?;
         let mut output = KernelOutput::transfer(vec![ProcessStream {
             inventory: products.effluent.clone(),
             enthalpy,
         }]);
         output.heat_into_unit_j = duty;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts.clone();
         output.reaction_extents = products.reaction_extents.clone();
         Ok(HdnKernelRun {

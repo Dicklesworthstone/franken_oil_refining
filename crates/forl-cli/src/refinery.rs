@@ -3,6 +3,7 @@
 use crate::{Answer, quoted, refusals};
 use forl_archetype::air::{Plume, plumes};
 use forl_archetype::choice::{Built, MENU, Refusal, Row, refusal, rows};
+use forl_archetype::limits::{End, Origin, PlantLimit, nearest};
 use forl_archetype::site::cooling::CELLS;
 use forl_archetype::site::{Hour, basis, run_dates, told};
 use forl_archetype::worth::{Beside, Earned, Settings, YEARS, Yields, months};
@@ -11,7 +12,7 @@ use threads::Threads;
 
 mod threads;
 
-/// What an hour takes, for `hour` and for `air`.
+/// What an hour takes, for `hour`, `air` and `limits`.
 const SETTING: [&str; 5] = ["--kerosene", "--diesel", "--gas-oil", "--merey", "--json"];
 
 /// The same, and the years of the prices, for `crude`.
@@ -81,6 +82,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
     let given = match words {
         ["hour", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| hour(&asked)),
         ["air", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| air(&asked)),
+        ["limits", rest @ ..] => Asked::read(rest, &SETTING).and_then(|asked| limits(&asked)),
         ["crude", rest @ ..] => Asked::read(rest, &CRUDE).and_then(|asked| crude(&asked)),
         ["best", rest @ ..] => Asked::read(rest, &BEST).and_then(|asked| best(&asked)),
         ["units", rest @ ..] => {
@@ -90,7 +92,7 @@ pub(crate) fn answer(words: &[&str]) -> Answer {
         ["day", rest @ ..] => Asked::read(rest, &[]).map(|_| day()),
         ["year", rest @ ..] => Asked::read(rest, &["--cells"]).map(|asked| weather(&asked)),
         _ => Err(Answer::misused(
-            "ask the refinery for hour, air, crude, best, units, day or year",
+            "ask the refinery for hour, air, limits, crude, best, units, day or year",
             "forl refinery hour",
         )),
     };
@@ -400,6 +402,80 @@ impl Ranking {
         );
         told + BEST_NOTE
     }
+}
+
+/// The page shows what has less room than this, as a share of all that it could have. `--json` shows the rest too.
+const NEAR: f64 = 0.5;
+
+fn limits(asked: &Asked<'_>) -> Result<Answer, Answer> {
+    let (setting, merey) = mixture(asked)?;
+    let found = Built::for_leona().and_then(|built| {
+        let (basis, site) = built.takes(merey)?;
+        nearest(&basis, &site, setting)
+    });
+    let all = found.map_err(|refusal| refused(refusal, asked.json))?;
+    let unit = |one: &PlantLimit| {
+        let unit = one.unit.as_ref().map_or("shared", |unit| unit.as_str());
+        unit.strip_prefix("refinery/").unwrap_or(unit).to_owned()
+    };
+    if asked.json {
+        let end = |value: f64| match value.is_finite() {
+            true => value.to_string(),
+            false => "null".into(),
+        };
+        let json = |one: &PlantLimit| {
+            let used = &one.used;
+            let passport = one.passport();
+            let passport = passport.map_or("null".into(), |id| quoted(id.as_str()));
+            format!(
+                r#"{{"unit":{},"limit":{},"passport":{passport},"origin":{},"what":{},"value":{},"least":{},"most":{},"room":{}}}"#,
+                quoted(&unit(one)),
+                quoted(used.name),
+                quoted(used.origin.as_str()),
+                quoted(used.variable),
+                used.value(),
+                end(used.supported()[0]),
+                end(used.supported()[1]),
+                used.room()
+            )
+        };
+        let all = all.iter().map(json).collect::<Vec<_>>().join(",");
+        return Ok(as_json(setting, merey, &format!(r#""limits":[{all}]"#)));
+    }
+    let short = |value: f64| match value.abs() {
+        size if size != 0.0 && !(1e-2..1e6).contains(&size) => format!("{value:.3e}"),
+        _ => format!("{value:.3}"),
+    };
+    let headings = [
+        "what the plant itself allows",
+        "where a model was not set or tested, though the unit might go on",
+    ];
+    let mut told = String::from("Room: 0% is at the limit, 100% is far from it.\n");
+    for (of_model, title) in headings.into_iter().enumerate() {
+        told += &format!("\n{title}\n");
+        let (near, far): (Vec<_>, Vec<_>) = all
+            .iter()
+            .filter(|one| usize::from(one.used.origin == Origin::ModelAssumption) == of_model)
+            .partition(|one| one.used.room() < NEAR);
+        for one in near {
+            let used = &one.used;
+            let [low, high] = used.supported().map(short);
+            let bound = match used.end() {
+                Some(End::Low) => format!("at least {low}"),
+                Some(End::High) => format!("at most {high}"),
+                None => "no end".into(),
+            };
+            told += &format!(
+                "  {:>3.0}%  {:16}{}: {}, {bound}\n",
+                100.0 * used.room(),
+                unit(one),
+                used.variable.replace('_', " "),
+                short(used.value())
+            );
+        }
+        told += &format!("  {} more with at least half of their room\n", far.len());
+    }
+    Ok(as_page(setting, merey, &told))
 }
 
 const BEST_NOTE: &str = "

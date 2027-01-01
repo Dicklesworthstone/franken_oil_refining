@@ -12,6 +12,7 @@
 //! kinetic residence time and octane FOPDT dynamics are outside this quasi-steady
 //! development model. Neither its response surfaces nor calorics are qualified.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentIx, ComponentKind, ComponentLayout, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec, MolecularModel,
@@ -397,18 +398,20 @@ impl<'a> ReformerKernel<'a> {
             .and_then(|value| value.checked_sub(i128::from(opening_j)))
             .ok_or(Overflow)?;
         let duty_j = i64::try_from(duty).map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty_j) {
-            return Err(DutyOutsideRange {
-                required_j: duty_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(duty_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                DutyOutsideRange {
+                    required_j: duty_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(outlets);
         output.closing_holdup.push(ProcessHoldup {
             inventory: products.closing_coke.clone(),
             energy: closing.internal_energy,
         });
         output.heat_into_unit_j = duty_j;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts.clone();
         output.reaction_extents = products.extents.clone();
         Ok(ReformerKernelRun { output, products })

@@ -6,14 +6,14 @@ use std::collections::BTreeSet;
 
 // Supplied synthetic duties isolate shared service accounting from any fitted
 // thermochemical model. Each unit independently closes H_in + Q - W = H_out.
-struct Duty {
+pub(super) struct Duty {
     spec: KernelSpec,
     heat: i64,
     work: i64,
 }
 
 impl Duty {
-    fn new(f: &Fixture, name: &str, heat: i64, work: i64) -> Self {
+    pub(super) fn new(f: &Fixture, name: &str, heat: i64, work: i64) -> Self {
         Self {
             spec: f.spec(name, 1, 1, 0),
             heat,
@@ -47,7 +47,12 @@ impl UnitKernel for Duty {
     }
 }
 
-fn service(name: &str, kind: UtilityKind, units: &[&str], maximum_j: i128) -> UtilityCapacity {
+pub(super) fn service(
+    name: &str,
+    kind: UtilityKind,
+    units: &[&str],
+    maximum_j: i128,
+) -> UtilityCapacity {
     UtilityCapacity {
         passport: PassportId::parse(&format!("PP-SITE-000001-UTIL-1-{name}")).unwrap(),
         kind,

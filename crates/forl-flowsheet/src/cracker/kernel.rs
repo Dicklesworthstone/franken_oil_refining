@@ -18,6 +18,7 @@ use crate::coker::{Elements, hydrogen};
 use forl_balance::attributed_reaction::AttributedReactionCard;
 use forl_unitops::network::caloric::{CaloricPackage, CaloricPhase};
 use forl_unitops::network::gas::GasData;
+use forl_unitops::network::limits::{LimitUse, Origin};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
     AtomicWeights, ComponentIx, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
@@ -475,6 +476,14 @@ impl<'a> CrackerKernel<'a> {
         let mut output = KernelOutput::transfer(streams);
         output.reaction_extents = extents;
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        let burns = air - flue.oxygen / OXYGEN_IN_AIR;
+        output.limits = vec![LimitUse::new(
+            Origin::Physical,
+            "combustion-air",
+            "air of a regenerator, kmol",
+            air,
+            [burns, f64::INFINITY],
+        )];
         Ok(CrackerRun {
             output,
             coke,

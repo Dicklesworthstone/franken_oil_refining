@@ -22,6 +22,7 @@ use forl_unitops::network::caloric::{
     CaloricError, CaloricEvaluation, CaloricPackage, CaloricPhase,
 };
 use forl_unitops::network::gas::{GasData, GasError};
+use forl_unitops::network::limits::{LimitUse, Origin};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::water::{Saturation, Steam, steam_j_kg};
 use forl_unitops::network::{
@@ -484,11 +485,12 @@ impl<'a> FireKernel<'a> {
         Ok((found, beside))
     }
 
+    /// What comes out of the fire, and how near it was to too little air.
     fn flue(
         &self,
         layout: &ComponentLayout,
         inputs: &[ProcessStream],
-    ) -> Result<StreamInventory, ModelError> {
+    ) -> Result<(StreamInventory, LimitUse), ModelError> {
         let ([c, h, s, n, o, ..], beside) = self.atoms(layout, inputs)?;
         let s = s - self.kept.map_or(0, |one| 8 * one.umol); // numbers: exact
         if s < 0 {
@@ -503,6 +505,13 @@ impl<'a> FireKernel<'a> {
                 supported: [0.0, f64::MAX],
             });
         }
+        let air = LimitUse::new(
+            Origin::Physical,
+            "combustion-air",
+            "oxygen that comes to a fire, µmol of atoms",
+            o as f64,
+            [(o - left) as f64, f64::INFINITY],
+        );
         let smoke = &self.smoke;
         let species = |ix, umol| {
             let carry_nmol = 0;
@@ -526,7 +535,7 @@ impl<'a> FireKernel<'a> {
             .into_iter()
             .map(|rows| StreamInventory::new(layout, rows, []))
             .collect();
-        Ok(StreamInventory::mix(layout, &parts?)?)
+        Ok((StreamInventory::mix(layout, &parts?)?, air))
     }
 
     /// The flue gas as warm as the chimney. The last atoms, a few micromoles, are booked on an oil, and the oils' lines end below some chimneys. There
@@ -573,7 +582,7 @@ impl UnitKernel for FireKernel<'_> {
         check_inputs(&self.spec, layout, inputs, opening_holdup)?;
         let reference = self.spec.card.reference();
         check_flow_inlets(layout, inputs, reference)?;
-        let inventory = self.flue(layout, inputs)?;
+        let (inventory, air) = self.flue(layout, inputs)?;
         let priced = self.priced(layout, &inventory)?;
         let mut outlets = vec![ProcessStream {
             inventory,
@@ -602,6 +611,7 @@ impl UnitKernel for FireKernel<'_> {
         let mut output = KernelOutput::transfer(outlets);
         output.reaction_extents = extents;
         output.heat_into_unit_j = i64::try_from(heat).map_err(|_| ModelError::Overflow)?;
+        output.limits = vec![air];
         Ok(output)
     }
 

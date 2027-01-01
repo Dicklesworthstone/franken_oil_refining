@@ -6,6 +6,7 @@
 //! steam transfers existing water and pays its actual enthalpy increase from
 //! real fuel/air combustion. No heating-value metadata becomes extra energy.
 
+use super::limits::LimitUse;
 use super::{
     ApportionmentReceipt, AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder,
     EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort, KernelOutput, KernelSpec,
@@ -644,6 +645,34 @@ impl<'a> FiredBoilerKernel<'a> {
             },
         ]);
         output.heat_into_unit_j = -(rejected as i64);
+        let most = LimitUse::at_most;
+        let heat = |joules: u64| joules as f64;
+        output.limits = vec![
+            most(
+                "feedwater",
+                "feedwater (nmol)",
+                available as f64,
+                op.maximum_feedwater_nmol as f64,
+            ),
+            most(
+                "steam",
+                "steam (nmol)",
+                draw.amount_nmol as f64,
+                op.maximum_steam_nmol as f64,
+            ),
+            most(
+                "absorbed-heat",
+                "heat into the water (J)",
+                heat(draw.duty_j),
+                heat(op.maximum_absorbed_heat_j),
+            ),
+            most(
+                "rejected-heat",
+                "heat that is lost (J)",
+                heat(rejected),
+                heat(op.maximum_rejected_heat_j),
+            ),
+        ];
         output.apportionment_receipts = draw.receipts;
         output.reaction_extents = combustion.extents.clone();
         Ok(FiredBoilerRun {

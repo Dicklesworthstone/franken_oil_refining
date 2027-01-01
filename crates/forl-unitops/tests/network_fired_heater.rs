@@ -399,6 +399,21 @@ fn capacity_temperature_and_empty_process_limits_reject_heat_explicitly() {
             .unwrap();
         assert_eq!(run.report.absorbed_heat_j, absorbed);
         assert_eq!(run.report.rejected_heat_j, 800_000 - absorbed);
+        let heat = |joules: u64, most: u64| (joules as f64, [0.0, most as f64]);
+        let (kelvin, range) = (run.report.outlet_temperature_k, op.process_temperature_k);
+        let expected = [
+            ("absorbed-heat", heat(absorbed, op.maximum_absorbed_heat_j)),
+            (
+                "rejected-heat",
+                heat(800_000 - absorbed, op.maximum_rejected_heat_j),
+            ),
+            ("process-temperature", (kelvin, range)),
+        ];
+        let told = run.output.limits.iter();
+        assert!(
+            told.map(|one| (one.name, (one.value(), one.supported())))
+                .eq(expected)
+        );
         f.audit(&kernel, &inputs, &run.output).unwrap();
     }
     let kernel = f.kernel(operation());

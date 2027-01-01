@@ -370,6 +370,21 @@ fn the_same_rates_over_two_seconds_preserve_the_operating_point() {
         2 * a.caloric_correction_limit_j
     );
     assert_eq!(b.model_cooling_j, 2 * a.model_cooling_j);
+    let blower = FccL1Card::default().air_blower_max_kg_s;
+    let expected = [
+        ("heat-duty", a.output.heat_into_unit_j as f64, [-3e8, 3e8]),
+        (
+            "caloric-correction",
+            a.caloric_correction_j.abs() as f64,
+            [0.0, a.caloric_correction_limit_j as f64],
+        ),
+        ("air-blower", a.actual_air_kg_s, [0.0, blower]),
+    ];
+    let told = a.output.limits.iter();
+    let told: Vec<_> = told
+        .map(|one| (one.name, one.value(), one.supported()))
+        .collect();
+    assert_eq!(told, expected);
     for (one, two) in [
         (a.model.regen_temp_k, b.model.regen_temp_k),
         (a.model.yields.coke, b.model.yields.coke),

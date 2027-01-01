@@ -5,6 +5,7 @@
 //! actual caloric states determine signed utility heat on one common reference.
 //! This adapter supplies no unrecorded steam, acid sink or latent-heat credit.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Digest32, Encoder, EnergyCard, EnergyReferenceMismatch,
     FlowEnthalpyPort, KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -204,14 +205,16 @@ impl<'a> StrippingThermal<'a> {
             );
         }
         let required_j = i64::try_from(duty).map_err(|_| StrippingKernelError::Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&required_j) {
-            return Err(StrippingKernelError::DutyOutsideRange {
-                required_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(required_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                StrippingKernelError::DutyOutsideRange {
+                    required_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = required_j;
+        output.limits.extend(used);
         Ok(output)
     }
 }

@@ -10,10 +10,11 @@
 //! both ends of the bed; nothing boils or dissolves. What comes with the oil and does not react, such as the last of a naphtha, counts
 //! in the oil's volume but passes as a gas, and the sulfur is counted by the weight of the rest.
 
-use super::{ModelError, check_interval, put, within};
+use super::{ModelError, check_interval, put};
 use crate::hydrotreater::{
     HydrotreaterCard, HydrotreaterComponent, HydrotreaterConditions, HydrotreaterProducts,
 };
+use crate::network::limits::{LimitUse, Origin, check_all};
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch,
     FlowEnthalpyPort, KernelOutput, KernelSpec, MaterialAmount, MolecularModel, ProcessHoldup,
@@ -189,15 +190,28 @@ impl<'a> HydrotreaterBedKernel<'a> {
         let oil_m3 = oil_kg / o.oil_kg_m3;
         let lhsv_per_hour = oil_m3 / hours / o.bed_m3;
         let gas_to_oil = gas_mol * NORMAL_M3_MOL / oil_m3;
-        within("gas over oil (Nm3/m3)", gas_to_oil, o.gas_to_oil)?;
-        within(
-            "hydrogen in the gas",
-            hydrogen_mol / gas_mol,
-            o.hydrogen_share,
-        )?;
-        // The law refuses this too, but does not say which of its limits it was.
         let law = self.reactor.kinetics().domain();
-        within("oil over catalyst (1/h)", lhsv_per_hour, law.lhsv_per_hour)?;
+        let mut limits = check_all([
+            LimitUse::of_model(
+                "gas-over-oil",
+                "gas over oil (Nm3/m3)",
+                gas_to_oil,
+                o.gas_to_oil,
+            ),
+            LimitUse::of_model(
+                "hydrogen-share",
+                "hydrogen in the gas",
+                hydrogen_mol / gas_mol,
+                o.hydrogen_share,
+            ),
+            // The law refuses this too, but does not say which of its limits it was.
+            LimitUse::of_model(
+                "space-velocity",
+                "oil over catalyst (1/h)",
+                lhsv_per_hour,
+                law.lhsv_per_hour,
+            ),
+        ])?;
 
         let feed = StreamInventory::mix(
             layout,
@@ -226,7 +240,7 @@ impl<'a> HydrotreaterBedKernel<'a> {
             lhsv_per_hour,
             activity: o.activity,
         };
-        let [_, hottest] = self.reactor.kinetics().domain().temperature_k;
+        let [_, hottest] = law.temperature_k;
 
         // The warming decides how much sulfur leaves, and that decides the warming. The heat of a mole of sulfur hardly
         // depends on how many have gone, so a few rounds settle it.
@@ -274,6 +288,28 @@ impl<'a> HydrotreaterBedKernel<'a> {
                 .iter()
                 .map(|extent| (extent.component.0, extent.sulfur_removed))
                 .collect();
+            limits.extend(LimitUse::nearest(
+                Origin::ModelAssumption,
+                "bed-temperature",
+                "oil in the bed (K)",
+                [o.inlet_k, outlet_k],
+                law.temperature_k,
+            ));
+            limits.extend([
+                LimitUse::of_model(
+                    "bed-pressure",
+                    "gas in the bed (Pa)",
+                    o.pressure_pa,
+                    law.hydrogen_partial_pressure_pa,
+                ),
+                LimitUse::of_model(
+                    "feed-sulfur",
+                    "sulfur in the oil (ppmw)",
+                    products.kinetics.inlet_sulfur_ppmw,
+                    law.inlet_sulfur_ppmw,
+                ),
+            ]);
+            output.limits = limits;
             return Ok(BedRun {
                 output,
                 products,

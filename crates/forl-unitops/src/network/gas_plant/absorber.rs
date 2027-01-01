@@ -11,6 +11,7 @@ use crate::gas_plant::{
     AbsorberBinding, AbsorberOperation as ContactOperation, AbsorberRecovery, GasPlantError,
     MolarBasis, Outlet, absorb_inventory, check_gas_capacity,
 };
+use crate::network::limits::LimitUse;
 use crate::network::{
     AtomicWeights, ComponentIx, ComponentLayout, Digest32, Encoder, EnergyCard,
     EnergyReferenceMismatch, FlowEnthalpyPort, InventoryError, KernelEvaluation, KernelOutput,
@@ -336,14 +337,12 @@ impl<'a> AbsorberKernel<'a> {
                 .ok_or(Physical::Overflow)?,
         )
         .map_err(|_| Physical::Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1])
-            .contains(&required_heat_j)
-        {
-            return Err(AbsorberKernelError::DutyOutsideRange {
+        let used = LimitUse::heat_duty(required_heat_j, self.operation.heat_duty_j).map_err(
+            |allowed_j| AbsorberKernelError::DutyOutsideRange {
                 required_j: required_heat_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+                allowed_j,
+            },
+        )?;
         let mut output = KernelOutput::transfer(vec![
             ProcessStream {
                 inventory: products.residue_gas,
@@ -355,6 +354,7 @@ impl<'a> AbsorberKernel<'a> {
             },
         ]);
         output.heat_into_unit_j = required_heat_j;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts;
         Ok(AbsorberKernelRun {
             output,

@@ -11,6 +11,7 @@
 
 use super::CrudeError;
 use super::cuts::{Cuts, HEAT_RANGE_K, Heat, heat, vapor_pressure};
+use crate::network::limits::{LimitUse, Origin};
 use forl_qty::det;
 use forl_thermo_bridge::gas::GasData;
 use forl_thermo_bridge::water::Saturation;
@@ -101,6 +102,8 @@ pub struct Fractionated {
     pub feed_j_h: f64,
     /// Heat taken out in the condenser, J/h.
     pub condenser_j_h: f64,
+    /// How near a tray came to the end of the oils' heat data, and to steam that turns to water.
+    pub limits: Vec<LimitUse>,
 }
 
 /// A liquid stream's way: from a stage to a stage, the whole of it or the share that a split gives or takes.
@@ -800,8 +803,9 @@ impl<'a> Stages<'a> {
         }
     }
 
-    /// Refuses a tower with a tray on which its steam would turn to water.
-    fn stays_dry(&self, state: &State, flows: &Flows) -> Result<(), CrudeError> {
+    /// Refuses a tower with a tray on which its steam would turn to water, and says how near the nearest came to it.
+    fn stays_dry(&self, state: &State, flows: &Flows) -> Result<Option<LimitUse>, CrudeError> {
+        let mut nearest: Option<LimitUse> = None;
         for i in 1..self.count {
             let oil: f64 = flows.vapor[i]
                 .iter()
@@ -813,14 +817,32 @@ impl<'a> Stages<'a> {
             // numbers: solver
             if state.kelvin[i] < 600.0 {
                 let most = Saturation::at_temperature(state.kelvin[i])?.pressure_pa;
-                super::within("steam's pressure on a tray", steam_pa, [0.0, most])?;
+                let (variable, supported) = ("steam's pressure on a tray", [0.0, most]);
+                super::within(variable, steam_pa, supported)?;
+                let here = LimitUse::new(
+                    Origin::Physical,
+                    "steam-on-a-tray",
+                    variable,
+                    steam_pa,
+                    supported,
+                );
+                if nearest.as_ref().is_none_or(|one| here.room() < one.room()) {
+                    nearest = Some(here);
+                }
             }
         }
-        Ok(())
+        Ok(nearest)
     }
 
     fn accept(&self, state: &State, flows: Flows) -> Result<Fractionated, CrudeError> {
-        self.stays_dry(state, &flows)?;
+        let wettest = self.stays_dry(state, &flows)?;
+        let trays = LimitUse::nearest(
+            Origin::ModelAssumption,
+            "tray-temperature",
+            "oil on a tray (K)",
+            state.kelvin.iter().copied(),
+            HEAT_RANGE_K,
+        );
         let (tower, n) = (self.tower, self.count);
         let share = |s: usize| 1.0 / (1.0 + det::exp(-state.splits[s]));
         let part = |stage: usize, share: f64| Product {
@@ -877,6 +899,7 @@ impl<'a> Stages<'a> {
             flashed_kg_h: self.flashed_kg_h,
             feed_j_h: self.fed_j,
             condenser_j_h,
+            limits: wettest.into_iter().chain(trays).collect(),
             stages: (0..n)
                 .map(|i| Stage {
                     kelvin: state.kelvin[i],

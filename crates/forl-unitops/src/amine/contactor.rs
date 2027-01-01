@@ -71,6 +71,20 @@ pub struct StageOutlet {
     pub loading: Loading,
 }
 
+impl Absorption {
+    /// What leaves at the two ends of these stages, which stand from the top downward.
+    pub(crate) fn of(stages: &[StageOutlet]) -> Self {
+        let (top, bottom) = (stages[0], stages[stages.len() - 1]);
+        Self {
+            h2s: top.h2s,
+            co2: top.co2,
+            rich: bottom.loading,
+            gas_out_k: top.kelvin,
+            rich_k: bottom.kelvin,
+        }
+    }
+}
+
 impl Contactor {
     fn check(&self, gas: &SourGas, lean: &LeanSolvent) -> Result<(), AmineModelError> {
         let positive = |v: f64| v.is_finite() && v > 0.0;
@@ -104,15 +118,7 @@ impl Contactor {
     }
 
     pub fn absorb(&self, gas: &SourGas, lean: &LeanSolvent) -> Result<Absorption, AmineModelError> {
-        let stages = self.absorb_by_stage(gas, lean)?;
-        let (top, bottom) = (stages[0], stages[stages.len() - 1]);
-        Ok(Absorption {
-            h2s: top.h2s,
-            co2: top.co2,
-            rich: bottom.loading,
-            gas_out_k: top.kelvin,
-            rich_k: bottom.kelvin,
-        })
+        Ok(Absorption::of(&self.absorb_by_stage(gas, lean)?))
     }
 
     /// The same answer on every stage, from the top downward.

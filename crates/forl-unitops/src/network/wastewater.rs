@@ -5,6 +5,7 @@
 //! Their outlet-minus-inlet total enthalpy is the signed utility duty; a missing
 //! caloric account, foreign datum or duty outside the declared band refuses.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     KernelOutput, KernelSpec, NetworkKernelError, ProcessHoldup, ProcessStream, Rung, UnitKernel,
@@ -230,14 +231,16 @@ impl<'a> WastewaterKernel<'a> {
                 .ok_or(Overflow)?;
         }
         let required_j = i64::try_from(duty).map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&required_j) {
-            return Err(DutyOutsideRange {
-                required_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(required_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                DutyOutsideRange {
+                    required_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(outlets);
         output.heat_into_unit_j = required_j;
+        output.limits.extend(used);
         output.apportionment_receipts = products.receipts.clone();
         Ok(WastewaterKernelRun { output, products })
     }

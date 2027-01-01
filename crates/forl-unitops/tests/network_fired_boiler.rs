@@ -443,6 +443,7 @@ fn absorbed_duty_limit_and_zero_recovery_constrain_real_generation() {
     for op in [
         FiredBoilerOperation {
             maximum_absorbed_heat_j: 100_000,
+            maximum_feedwater_nmol: 11_000_000_000,
             ..operation()
         },
         FiredBoilerOperation {
@@ -470,6 +471,29 @@ fn absorbed_duty_limit_and_zero_recovery_constrain_real_generation() {
         }
         assert!(run.report.absorbed_heat_j <= op.maximum_absorbed_heat_j);
         assert!(run.report.absorbed_heat_j <= run.report.recoverable_heat_j);
+        let (report, most) = (&run.report, op);
+        let steam = report.generated_steam_nmol;
+        let water = steam + report.unused_feedwater_nmol;
+        let expected = [
+            ("feedwater", water, most.maximum_feedwater_nmol),
+            ("steam", steam, most.maximum_steam_nmol),
+            (
+                "absorbed-heat",
+                report.absorbed_heat_j,
+                most.maximum_absorbed_heat_j,
+            ),
+            (
+                "rejected-heat",
+                report.rejected_heat_j,
+                most.maximum_rejected_heat_j,
+            ),
+        ];
+        let expected = expected.map(|(name, value, most)| (name, value as f64, [0.0, most as f64]));
+        let told = run.output.limits.iter();
+        assert!(
+            told.map(|one| (one.name, one.value(), one.supported()))
+                .eq(expected)
+        );
         f.audit(&kernel, &inputs, &run.output).unwrap();
     }
 }

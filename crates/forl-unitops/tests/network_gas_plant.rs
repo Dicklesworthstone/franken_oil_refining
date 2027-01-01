@@ -357,7 +357,13 @@ fn reflux_consumes_gross_services_without_changing_the_requested_separation() {
         .kernel(op)
         .evaluate_with_utilities(&f.layout, &[feed], &[])
         .unwrap();
-    assert_eq!(low.output, high.output);
+    // Only the two services come nearer to their most.
+    let parted = KernelOutput {
+        limits: low.output.limits.clone(),
+        ..high.output.clone()
+    };
+    assert_eq!(low.output, parted);
+    assert_ne!(low.output.limits, high.output.limits);
     assert_eq!(high.utilities.heating_j, 89_400);
     assert_eq!(high.utilities.cooling_j, 89_400);
     assert!(high.utilities.cooling_j > low.utilities.cooling_j);
@@ -403,9 +409,12 @@ fn gross_limits_are_inclusive_and_cannot_be_cancelled_by_the_opposite_service() 
     let mut exact = operation();
     exact.maximum_reboiler_j = 59_228;
     exact.maximum_condenser_j = 59_228;
-    f.kernel(exact)
+    let both = f
+        .kernel(exact)
         .evaluate_with_utilities(&f.layout, std::slice::from_ref(&feed), &[])
         .unwrap();
+    let told = both.output.limits.iter().map(|one| (one.name, one.room()));
+    assert!(told.eq([("condenser-duty", 0.0), ("reboiler-duty", 0.0)]));
     let mut heating_short = exact;
     heating_short.maximum_reboiler_j -= 1;
     let err = f

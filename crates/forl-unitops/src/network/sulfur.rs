@@ -6,6 +6,7 @@
 //! Their prescribed outlet states determine signed utility heat from total
 //! enthalpy; no extra reaction heat, furnace fuel or oxidant is invented here.
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     KernelOutput, KernelSpec, MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -194,13 +195,14 @@ fn finish_duty(
         );
     }
     let required_j = i64::try_from(duty).map_err(|_| SulfurKernelError::Overflow)?;
-    if !(allowed_j[0]..=allowed_j[1]).contains(&required_j) {
-        return Err(SulfurKernelError::DutyOutsideRange {
+    let used = LimitUse::heat_duty(required_j, allowed_j).map_err(|allowed_j| {
+        SulfurKernelError::DutyOutsideRange {
             required_j,
             allowed_j,
-        });
-    }
+        }
+    })?;
     output.heat_into_unit_j = required_j;
+    output.limits.extend(used);
     Ok(())
 }
 

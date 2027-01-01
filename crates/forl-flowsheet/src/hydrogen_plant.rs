@@ -16,6 +16,7 @@ use forl_unitops::combustion::{
 use forl_unitops::heater::flue::{AIR_OXYGEN, FlueError, FlueGas, Fuel};
 use forl_unitops::network::caloric::{CaloricError, CaloricPackage, CaloricPhase};
 use forl_unitops::network::gas::{GasData, GasError};
+use forl_unitops::network::limits::{LimitUse, Origin};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::published::reactors::{Atoms, ReactorModel, ReactorOutlet};
 use forl_unitops::network::{
@@ -34,6 +35,17 @@ const OUTLET_K: [f64; 2] = [300.0, 1_500.0]; // numbers: solver
 /// Methane, carbon monoxide, carbon dioxide, hydrogen, water and nitrogen, kmol/h.
 pub type Gas = [f64; 6];
 const NAMES: [&str; 6] = ["CH4", "CO", "CO2", "H2", "H2O", "N2"];
+
+fn steam(gas: &Gas) -> LimitUse {
+    let [_, monoxide, _, _, water, _] = gas;
+    LimitUse::new(
+        Origin::Physical,
+        "steam-to-monoxide",
+        "steam_to_monoxide",
+        water / monoxide,
+        [1.0, f64::INFINITY],
+    )
+}
 
 /// Adiabatic beds in a row, with a cooler or a heater before each. The heat of the unit is that of all these.
 #[derive(Clone, Debug)]
@@ -66,11 +78,7 @@ impl ShiftBeds {
         let [methane, monoxide, dioxide, hydrogen, water, nitrogen] = gas;
         // A molecule of carbon monoxide takes one of steam. numbers: exact
         if water < monoxide {
-            return Err(ModelError::OutsideRange {
-                variable: "steam_to_monoxide",
-                value: water / monoxide,
-                supported: [1.0, f64::MAX],
-            });
+            return Err(steam(&gas).refusal());
         }
         let came = self.heat(&gas, inlet_k)?;
         let rest = |kelvin: f64| -> Result<Gas, GasError> {
@@ -149,11 +157,17 @@ impl ReactorModel for ShiftBeds {
         let feed = kmol_h
             .try_into()
             .map_err(|_| ModelError::InvalidOperation)?;
-        let (gas, kelvin) = self.beds(feed)?.pop().ok_or(ModelError::InvalidOperation)?;
+        let beds = self.beds(feed)?;
+        let &(gas, kelvin) = beds.last().ok_or(ModelError::InvalidOperation)?;
+        // Nothing shifts without monoxide, and then no steam is missing.
+        let fed = [&feed].into_iter().chain(beds.iter().map(|bed| &bed.0));
+        let fed = fed.take(beds.len()).filter(|gas| gas[1] > 0.0);
+        let nearest = fed.map(steam).min_by(|a, b| a.room().total_cmp(&b.room()));
         Ok(ReactorOutlet {
             kmol_h: gas.to_vec(),
             kelvin,
             pascal: self.pascal,
+            limits: nearest.into_iter().collect(),
         })
     }
 }
@@ -523,6 +537,13 @@ impl<'a> FurnaceKernel<'a> {
         }]);
         output.heat_into_unit_j = -heat;
         output.reaction_extents = burned.extents;
+        output.limits = vec![LimitUse::new(
+            Origin::Physical,
+            "heat-fired",
+            "heat that a fire gives (J)",
+            released_j as f64,
+            [o.tubes_j as f64, f64::INFINITY],
+        )];
         Ok(FurnaceRun {
             output,
             report: FurnaceReport {

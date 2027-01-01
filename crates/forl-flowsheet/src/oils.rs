@@ -13,7 +13,8 @@
 use crate::coker::kernel::grams;
 use crate::staged::{ColumnError, dot};
 use forl_unitops::network::caloric::{CaloricPackage, CaloricPhase};
-use forl_unitops::network::hydrocarbons::{Hydrocarbons, Side};
+use forl_unitops::network::hydrocarbons::{Hydrocarbons, PHASES_PA, RANGE_K, RANGE_PA, Side};
+use forl_unitops::network::limits::{LimitUse, Origin};
 use forl_unitops::network::petroleum::Cut;
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{
@@ -420,6 +421,32 @@ impl<'a> Books<'a> {
         let [ideal, formed] = self.datum_j(layout, &stream.inventory, moles)?;
         Ok(self.joules(stream)? as f64 - formed + ideal)
     }
+}
+
+/// How near the trays of a column came to where the equation of state was held against no vapor pressure, and refuses.
+pub(crate) fn tested(
+    kelvin: impl IntoIterator<Item = f64>,
+    pascal: impl IntoIterator<Item = f64>,
+) -> Vec<LimitUse> {
+    inside(kelvin, pascal, RANGE_PA)
+}
+
+/// The same for a mixture at rest, as in a drum, which is calculated up to a higher pressure.
+pub fn rests(kelvin: f64, pascal: f64) -> Vec<LimitUse> {
+    inside([kelvin], [pascal], PHASES_PA)
+}
+
+fn inside(
+    kelvin: impl IntoIterator<Item = f64>,
+    pascal: impl IntoIterator<Item = f64>,
+    range_pa: [f64; 2],
+) -> Vec<LimitUse> {
+    let origin = Origin::ModelAssumption;
+    let all = [
+        LimitUse::nearest(origin, "temperature", "inside (K)", kelvin, RANGE_K),
+        LimitUse::nearest(origin, "pressure", "inside (Pa)", pascal, range_pa),
+    ];
+    all.into_iter().flatten().collect()
 }
 
 /// A unit's failure in the network's words.

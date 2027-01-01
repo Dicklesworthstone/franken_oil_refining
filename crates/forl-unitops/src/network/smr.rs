@@ -8,6 +8,7 @@
 //! furnace fuel, combustion products, tail-gas firing or steam export. The tubes tested against a plant are
 //! [`super::published::reactors`].
 
+use super::limits::LimitUse;
 use super::{
     AtomicWeights, ComponentLayout, Encoder, EnergyCard, EnergyReferenceMismatch, FlowEnthalpyPort,
     KernelOutput, KernelSpec, MolecularModel, NetworkKernelError, ProcessHoldup, ProcessStream,
@@ -199,17 +200,19 @@ impl<'a> SmrKernel<'a> {
         let outlet_j = enthalpy.flow_enthalpy_on(reference).map_err(Reference)?;
         let duty_j =
             i64::try_from(i128::from(outlet_j) - i128::from(inlet_j)).map_err(|_| Overflow)?;
-        if !(self.operation.heat_duty_j[0]..=self.operation.heat_duty_j[1]).contains(&duty_j) {
-            return Err(DutyOutsideRange {
-                required_j: duty_j,
-                allowed_j: self.operation.heat_duty_j,
-            });
-        }
+        let used =
+            LimitUse::heat_duty(duty_j, self.operation.heat_duty_j).map_err(|allowed_j| {
+                DutyOutsideRange {
+                    required_j: duty_j,
+                    allowed_j,
+                }
+            })?;
         let mut output = KernelOutput::transfer(vec![ProcessStream {
             inventory: products.effluent.clone(),
             enthalpy,
         }]);
         output.heat_into_unit_j = duty_j;
+        output.limits.extend(used);
         output.reaction_extents = products.extents.to_vec();
         Ok(SmrKernelRun { output, products })
     }
