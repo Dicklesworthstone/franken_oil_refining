@@ -2435,10 +2435,211 @@ fn the_digest_of_a_receipt_covers_its_release_level_and_registry() {
     });
     assert_eq!(released[0].effective_level(), released[3].effective_level());
 
-    for receipts in [&granted[..], &released[..]] {
+    // A draft needs nobody's release, so none of its steps reads the time. Only the digest tells two of them apart.
+    let intent = base_intent("DC-FIN-CLOSE", "journal_draft", AutonomyLevel::A1, payload);
+    let mut effect = base_effect(payload);
+    effect.dry_run_digest = Some(d("fa-dry-run"));
+    let drafted = [now, UtcInstant(now.0 + 1)].map(|at| {
+        check(
+            &intent,
+            &effect,
+            AuthorityRoot::None,
+            &base_cumulative(),
+            at,
+            &shipped(DeploymentOption::A, Milestone::M1),
+            &KillState::default(),
+            &StopWorkState::default(),
+        )
+        .unwrap_or_else(|refusal| panic!("{:?}", refusal.all_failures))
+    });
+    assert_eq!(drafted[0].evaluated_steps(), drafted[1].evaluated_steps());
+
+    for receipts in [&granted[..], &released[..], &drafted[..]] {
         let different: BTreeSet<Digest32> = receipts.iter().map(|r| r.digest()).collect();
         assert_eq!(different.len(), receipts.len());
     }
+}
+
+/// Criterion 10. One fact changes at a time, and with it exactly the steps that read it.
+#[test]
+fn a_receipt_names_what_each_check_read() {
+    struct Facts {
+        intent: EffectIntent,
+        effect: VerifiedEffect<UtcInstant>,
+        cumulative: CumulativeState,
+        kill: KillState,
+        stop: StopWorkState,
+        now: UtcInstant,
+    }
+    let issued = base_now();
+    let payload = d("payload-digest");
+    let reg = shipped(DeploymentOption::A, Milestone::M0);
+    let receipt = |change: &dyn Fn(&mut Facts)| {
+        let mut effect = base_effect(payload);
+        effect.reaches = ["SITE-000412/AREA-3/UNIT-CDU-1".to_string()].into();
+        let mut facts = Facts {
+            intent: base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload),
+            effect,
+            cumulative: base_cumulative(),
+            kill: KillState::default(),
+            stop: StopWorkState::default(),
+            now: issued,
+        };
+        change(&mut facts);
+        let token = valid_a2_token(&facts.intent, &facts.effect, issued);
+        check(
+            &facts.intent,
+            &facts.effect,
+            AuthorityRoot::HumanToken(&token),
+            &facts.cumulative,
+            facts.now,
+            &reg,
+            &facts.kill,
+            &facts.stop,
+        )
+        .unwrap_or_else(|refusal| panic!("{:?}", refusal.all_failures))
+    };
+    let plain = receipt(&|_| ());
+    let read = |code: u16| {
+        let mut steps = plain.evaluated_steps().iter();
+        &steps.find(|s| s.code == code).unwrap().detail
+    };
+    let key = d("approver-key-1").to_string();
+    let (digest, register) = (payload.to_string(), d("equip-reg-1").to_string());
+    let harness = d("harness-v1").to_string();
+    let until = (issued.0 + 300_000_000_000).to_string();
+    let expected: [(u16, &[&str]); 16] = [
+        (309, &["Real"]),
+        (307, &["`DC-OPS`", &key]),
+        (
+            411,
+            &["`UNIT-CDU-1/OPTIMIZER`", "SITE-000412/AREA-3/UNIT-CDU-1"],
+        ),
+        (401, &["`UNIT-CDU-1/OPTIMIZER`", "NullAdapter"]),
+        (408, &["OperatingChange"]),
+        (
+            310,
+            &[
+                "`agent-ops-1`",
+                "`forl-model-v1`",
+                &harness,
+                "`op-shift-lead`",
+            ],
+        ),
+        (
+            302,
+            &[
+                "`ops_target`",
+                "`DC-OPS`",
+                "SITE-000412",
+                "UsFederal",
+                &digest,
+            ],
+        ),
+        (312, &["A2 <= effective A2"]),
+        (
+            303,
+            &["`tok-a2-001`", "`OpsManager`", "`cert-ops-01`", &until],
+        ),
+        (305, &["100000c", "CP-ALPHA"]),
+        (306, &["25000c used + 100000c"]),
+        (301, &["none of 0", "0 active"]),
+        (313, &["none of 1 decisive"]),
+        (402, &["no covered change", &register]),
+        (405, &["no feasibility witness is asked for"]),
+        (406, &["no dry run is asked for"]),
+    ];
+    for (code, parts) in expected {
+        for part in parts {
+            assert!(
+                read(code).contains(part),
+                "{code}: {} lacks {part}",
+                read(code)
+            );
+        }
+    }
+
+    type Case = (&'static str, fn(&mut Facts), &'static [u16]);
+    let cases: [Case; 13] = [
+        (
+            "another device is revoked",
+            |f| f.kill.revoked_devices = [d("another-device")].into(),
+            &[307],
+        ),
+        (
+            "work stops in another area",
+            |f| f.stop.halted_targets = ["SITE-000412/AREA-9/UNIT-FCC-2".to_string()].into(),
+            &[411],
+        ),
+        (
+            "the effect goes to a file",
+            |f| f.effect.target_kind = TargetKind::FileExport,
+            &[401],
+        ),
+        (
+            "another harness prepared it",
+            |f| f.intent.prepared_by.harness_digest = d("harness-v2"),
+            &[310],
+        ),
+        (
+            "it can cost more",
+            |f| f.effect.per_action_loss_cents = 200_000,
+            &[305, 306],
+        ),
+        (
+            "somebody else is on the other side",
+            |f| f.effect.counterparty = Some("CP-BETA".into()),
+            &[305],
+        ),
+        (
+            "more is spent already",
+            |f| f.cumulative.used_cents = 30_000,
+            &[306],
+        ),
+        (
+            "it touches a wall that is not active",
+            |f| f.effect.touched_walls = [WallId::parse("WALL-TRADE").unwrap()].into(),
+            &[301],
+        ),
+        (
+            "it rests on one claim more",
+            |f| {
+                let first = f.effect.decisive_claims[0].clone();
+                f.effect.decisive_claims.push(first);
+            },
+            &[313],
+        ),
+        (
+            "the register has moved on",
+            |f| f.effect.register_rev = d("equip-reg-2"),
+            &[402],
+        ),
+        (
+            "a dry run was made",
+            |f| f.effect.dry_run_digest = Some(d("dry-run-1")),
+            &[406],
+        ),
+        ("a second later", |f| f.now.0 += 1_000_000_000, &[303]),
+        ("nothing", |_| (), &[]),
+    ];
+    for (what, change, codes) in cases {
+        let changed = receipt(&change);
+        let steps = plain
+            .evaluated_steps()
+            .iter()
+            .zip(changed.evaluated_steps());
+        let differ: Vec<u16> = steps.filter(|(a, b)| a != b).map(|(a, _)| a.code).collect();
+        assert_eq!(differ, codes, "{what}");
+        assert_eq!(
+            changed.digest() == plain.digest(),
+            codes.is_empty(),
+            "{what}"
+        );
+    }
+    // A wall is counted and never named: its name can be what one side must not learn.
+    let touched =
+        receipt(&|f| f.effect.touched_walls = [WallId::parse("WALL-TRADE").unwrap()].into());
+    assert!(!format!("{:?}", touched.evaluated_steps()).contains("WALL-TRADE"));
 }
 
 /// Criterion 11. Codes, keys, classes and exits are §60.9's. The remedies are the registry's as they stood on 2026-12-30, and who

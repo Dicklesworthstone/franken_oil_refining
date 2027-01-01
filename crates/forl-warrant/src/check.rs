@@ -137,6 +137,11 @@ pub fn check(
         AuthorityRoot::Grant(g) => kill.revoked_devices.contains(&g.key),
         AuthorityRoot::None => false,
     };
+    let device = match root {
+        AuthorityRoot::HumanToken(tok) => tok.key.to_string(),
+        AuthorityRoot::Grant(g) => g.key.to_string(),
+        AuthorityRoot::None => "none".into(),
+    };
     let kill_ok =
         !kill.global_kill && !kill.suspended_classes.contains(&intent.class) && !device_revoked;
     record(
@@ -145,7 +150,12 @@ pub fn check(
         None,
         kill_ok,
         if kill_ok {
-            "no active kill, class suspension, or revoked signing device".into()
+            format!(
+                "no global kill; class `{}` is none of {} suspended, signing device {device} none of {} revoked",
+                intent.class,
+                kill.suspended_classes.len(),
+                kill.revoked_devices.len()
+            )
         } else if device_revoked {
             format!(
                 "signing device key is revoked on kill list ({})",
@@ -169,7 +179,12 @@ pub fn check(
         None,
         stop_ok,
         if stop_ok {
-            "no active stop-work on target".into()
+            format!(
+                "none of {} stop-works reaches target `{}` or what the effect changes: {:?}",
+                stop.halted_targets.len(),
+                intent.target,
+                effect.reaches
+            )
         } else {
             format!(
                 "target `{}` has active stop-work or shutdown (INV-WAR-13)",
@@ -190,7 +205,10 @@ pub fn check(
         None,
         ot_ok,
         if ot_ok {
-            "target is outside ISA-L0..L2 and SIS".into()
+            format!(
+                "target `{}` (effect={:?}, resolved={:?}) is outside ISA-L0..L2 and SIS",
+                intent.target, effect.target_kind, resolved_target
+            )
         } else {
             format!(
                 "target `{}` (effect={:?}, resolved={:?}) or class `{}` is forbidden; FORL has no write path to ISA-L0..L2 or any SIS",
@@ -216,7 +234,7 @@ pub fn check(
             EffectKind::RegulatedAttestation { human_act } => format!(
                 "software never attests; human act `{human_act}` must be performed by named signatory"
             ),
-            _ => "not a regulated attestation".into(),
+            kind => format!("{kind:?} is not a regulated attestation"),
         },
     );
 
@@ -234,7 +252,19 @@ pub fn check(
         None,
         principal_ok,
         if principal_ok {
-            "principal digests match".into()
+            let by = &intent.prepared_by;
+            format!(
+                "prepared by agent `{}` (model `{}`, version {}, harness {}) for `{}`{}",
+                by.agent,
+                by.model,
+                by.version_digest,
+                by.harness_digest,
+                by.operator,
+                match root {
+                    AuthorityRoot::Grant(_) => ", as the grant names them",
+                    AuthorityRoot::HumanToken(_) | AuthorityRoot::None => "",
+                }
+            )
         } else if !principal_named {
             "intent.prepared_by requires non-empty agent and operator names (INV-WAR-8)".into()
         } else {
@@ -246,7 +276,10 @@ pub fn check(
     let class_row = reg.get(&intent.class);
     let mut step7_ok = true;
     let mut step7_subcase: Option<&'static str> = None;
-    let mut step7_detail = format!("class `{}` in scope", intent.class);
+    let mut step7_detail = format!(
+        "verb `{}` of class `{}` at {:?} under {:?}, payload {}",
+        intent.verb, intent.class, effect.scope, effect.jurisdiction, effect.payload_digest
+    );
     if intent.payload_digest != effect.payload_digest {
         step7_ok = false;
         step7_detail = format!(
@@ -424,7 +457,14 @@ pub fn check(
                     && witness != agent
                     && veto_ok;
                 if valid_grant {
-                    (304, true, format!("active DelegationGrant `{}`", g.id))
+                    (
+                        304,
+                        true,
+                        format!(
+                            "DelegationGrant `{}` under `{}`, {} to {}, read at {}",
+                            g.id, g.doa_ref, g.issued.0, g.expires.0, now.0
+                        ),
+                    )
                 } else {
                     alternatives.push(format!(
                         "forl prepare effect-prepare --card {} --level A2",
@@ -477,7 +517,17 @@ pub fn check(
         None,
         per_action_ok,
         if per_action_ok {
-            "per-action envelope satisfied".into()
+            format!(
+                "loss {}c with counterparty {:?} in allowed regimes, {}",
+                effect.per_action_loss_cents,
+                effect.counterparty,
+                match root {
+                    AuthorityRoot::Grant(g) =>
+                        format!("at most {}c an action", g.envelope.per_action_cents),
+                    AuthorityRoot::HumanToken(_) | AuthorityRoot::None =>
+                        "no grant to limit it".into(),
+                }
+            )
         } else {
             format!(
                 "action loss {}c, counterparty, or regime outside per-action envelope",
@@ -505,7 +555,19 @@ pub fn check(
         None,
         cumulative_ok,
         if cumulative_ok {
-            "cumulative envelope satisfied".into()
+            format!(
+                "{}c used + {}c, {}",
+                cumulative.used_cents,
+                effect.per_action_loss_cents,
+                match root {
+                    AuthorityRoot::Grant(g) => format!(
+                        "at most {}c in {} s",
+                        g.envelope.cumulative_cents, g.envelope.window_secs
+                    ),
+                    AuthorityRoot::HumanToken(_) | AuthorityRoot::None =>
+                        "no grant to limit it".into(),
+                }
+            )
         } else {
             format!(
                 "cumulative exposure {}c + {}c exceeds grant window limit or window_secs is 0",
@@ -533,7 +595,11 @@ pub fn check(
         None,
         walls_ok,
         if walls_ok {
-            "no information wall crossed".into()
+            format!(
+                "none of {} touched information walls is among the {} active ones or the grant's",
+                effect.touched_walls.len(),
+                intent.active_walls.len()
+            )
         } else {
             "effect input crosses an active information wall".into()
         },
@@ -551,7 +617,10 @@ pub fn check(
         None,
         import_ok,
         if import_ok {
-            "no unadjudicated imported text or Assertion claim".into()
+            format!(
+                "no unadjudicated imported text, and none of {} decisive claims is an Assertion",
+                effect.decisive_claims.len()
+            )
         } else if let Some(c) = assertion_claim {
             format!(
                 "decisive claim {} carries EvidenceClass::Assertion (unadjudicated imported text)",
@@ -580,7 +649,23 @@ pub fn check(
         None,
         moc_ok,
         if moc_ok {
-            "within operating window, MOC draft, or HA-MOC-APPROVE verified".into()
+            format!(
+                "{} by register {}",
+                if derived_triggers.is_empty() {
+                    "no covered change".into()
+                } else {
+                    format!(
+                        "[{}] {}",
+                        derived_triggers.join(", "),
+                        if moc_verified {
+                            "approved by HA-MOC-APPROVE"
+                        } else {
+                            "in a draft of the MOC package"
+                        }
+                    )
+                },
+                effect.register_rev
+            )
         } else {
             format!(
                 "MOC required for derived trigger(s) [{}] without recorded human HA-MOC-APPROVE",
@@ -602,7 +687,12 @@ pub fn check(
         None,
         witness_ok,
         if witness_ok {
-            "feasibility witness verified or not required".into()
+            match &intent.witness_ref {
+                Some(witness) if witness_required => {
+                    format!("feasibility witness {witness} verified")
+                }
+                _ => "no feasibility witness is asked for".into(),
+            }
         } else {
             "verified feasibility witness missing".into()
         },
@@ -624,7 +714,10 @@ pub fn check(
         None,
         dry_run_ok,
         if dry_run_ok {
-            "dry run verified or not required".into()
+            match &effect.dry_run_digest {
+                Some(run) => format!("dry run {run}"),
+                None => "no dry run is asked for".into(),
+            }
         } else {
             "irreversible action lacks a verified dry run".into()
         },
@@ -677,8 +770,12 @@ pub fn check(
     let mut enc = Encoder::new();
     enc.field(WarrantCheckReceipt::SCHEMA.as_bytes());
     enc.field(checked.as_bytes());
+    enc.field(&now.0.to_le_bytes());
     enc.field(&[effective_level as u8]);
-    enc.field(sized.as_bytes());
+    for step in &steps {
+        enc.field(step.step.as_bytes());
+        enc.field(step.detail.as_bytes());
+    }
     match &released_by {
         ReleasedBy::Draft => enc.field(b"draft"),
         ReleasedBy::Token { id, expires } => {
@@ -889,8 +986,8 @@ fn verify_a2_token(
             303,
             true,
             format!(
-                "valid single-use A2 token `{}` verified against session cert `{}`",
-                tok.id, cert.id
+                "single-use A2 token `{}` of role `{}`, {} to {}, verified against session cert `{}`, read at {}",
+                tok.id, tok.role, tok.issued_utc.0, tok.expires_utc.0, cert.id, now.0
             ),
         );
     }
