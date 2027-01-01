@@ -389,6 +389,17 @@ pub struct WsPkg {
     pub name: String,
     pub deps: Vec<DeclDep>,
     pub features: BTreeMap<String, Vec<String>>,
+    /// Those that one of its own programs asks for (`required-features`).
+    pub asked: Vec<String>,
+}
+
+/// The strings of a list, and none of anything else.
+fn texts(list: &Value) -> Vec<String> {
+    let items = list.as_array().into_iter().flatten();
+    items
+        .filter_map(Value::as_str)
+        .map(str::to_string)
+        .collect()
 }
 
 /// The workspace members from `cargo metadata --no-deps` output. Malformed output is exit 2.
@@ -428,37 +439,24 @@ pub fn members_from_metadata(meta: &Value) -> Result<Vec<WsPkg>, String> {
                 key,
                 kind: d["kind"].as_str().unwrap_or("normal").to_string(),
                 optional: d["optional"].as_bool().unwrap_or(false),
-                features: d["features"]
-                    .as_array()
-                    .map(|a| {
-                        a.iter()
-                            .filter_map(Value::as_str)
-                            .map(str::to_string)
-                            .collect()
-                    })
-                    .unwrap_or_default(),
+                features: texts(&d["features"]),
                 default_features: d["uses_default_features"].as_bool().unwrap_or(true),
             });
         }
         let mut features = BTreeMap::new();
         if let Some(fs) = p["features"].as_object() {
             for (k, v) in fs {
-                let list: Vec<String> = v
-                    .as_array()
-                    .map(|a| {
-                        a.iter()
-                            .filter_map(Value::as_str)
-                            .map(str::to_string)
-                            .collect()
-                    })
-                    .unwrap_or_default();
-                features.insert(k.clone(), list);
+                features.insert(k.clone(), texts(v));
             }
         }
+        let programs = p["targets"].as_array().into_iter().flatten();
         out.push(WsPkg {
             name,
             deps,
             features,
+            asked: programs
+                .flat_map(|one| texts(&one["required-features"]))
+                .collect(),
         });
     }
     out.sort_by(|a, b| a.name.cmp(&b.name));

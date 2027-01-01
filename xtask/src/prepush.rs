@@ -11,8 +11,8 @@
 //!   row of the owner, and an attribute that lets a lint of clippy pass names that lint and says why.
 //! - **Which tests run:** those of the crates that the commit changes, of the crates that read a changed file, and of all their dependents. A change
 //!   to a manifest, the lock file or the toolchain runs all.
-//! - **What only a feature compiles** is read by clippy and tested too, if the feature switches on a dependency ([`late_features`]). What only the
-//!   build without it holds is tested as before ([`builds`]).
+//! - **What only a feature compiles** is read by clippy and tested too, if the feature switches on a dependency or a program of the crate asks for it
+//!   ([`late_features`]). What only the build without it holds is tested as before ([`builds`]).
 //! - **A test cannot vanish.** Each test that runs on `origin/main` runs in the commit too, unless a line of the message names the one that takes its
 //!   place: `replaces-test: CRATE/PROGRAM::NAME => CRATE/PROGRAM::NAME`, or two programs without their tests' names.
 //! - **A slow program** of the list may end after the push. Until then the receipt says `open`, which is no pass.
@@ -300,13 +300,14 @@ pub fn weakened(path: &str, text: &str) -> Vec<String> {
     found
 }
 
-/// The features of these crates that switch on a dependency, as `CRATE/FEATURE`. An edge to a crate of a later milestone stands behind one, and the
-/// plain build of the workspace leaves out what it hides.
+/// The features of these crates that switch on a dependency or that one of their own programs asks for, as `CRATE/FEATURE`. An edge to a crate of a
+/// later milestone stands behind one, and the plain build of the workspace leaves out what it hides.
 pub fn late_features(members: &[WsPkg], crates: &BTreeSet<String>) -> Vec<String> {
     let late = |on: &Vec<String>| on.iter().any(|one| one.starts_with("dep:"));
     let mut found = Vec::new();
     for member in members.iter().filter(|one| crates.contains(&one.name)) {
-        for (feature, _) in member.features.iter().filter(|(_, on)| late(on)) {
+        let wanted = |name: &String, on| late(on) || member.asked.contains(name);
+        for (feature, _) in member.features.iter().filter(|(name, on)| wanted(name, on)) {
             found.push(format!("{}/{feature}", member.name));
         }
     }

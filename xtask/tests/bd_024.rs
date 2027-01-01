@@ -1319,6 +1319,7 @@ fn pkg(name: &str, deps: &[(&str, bool)]) -> WsPkg {
         name: name.to_string(),
         deps: deps.iter().map(|(d, optional)| dep(d, *optional)).collect(),
         features: BTreeMap::new(),
+        asked: Vec::new(),
     }
 }
 

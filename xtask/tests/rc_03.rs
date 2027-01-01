@@ -55,6 +55,7 @@ fn members() -> Vec<WsPkg> {
             })
             .collect(),
         features: BTreeMap::new(),
+        asked: Vec::new(),
     };
     vec![
         member("alone", &[]),
@@ -144,10 +145,19 @@ fn what_stands_behind_a_late_edge_is_tested_too() {
         late_features(&members, &words("base top")),
         ["base/late", "top/late"]
     );
+    // A test program that asks for a feature is skipped without it, and nobody would hear of it.
+    members[1].asked = on("plain");
+    assert_eq!(
+        late_features(&members, &words("base")),
+        ["base/late", "base/plain"]
+    );
     let real = members_from_metadata(&metadata_no_deps(root()).unwrap()).unwrap();
     let all = real.iter().map(|member| member.name.clone()).collect();
     let found = late_features(&real, &all);
-    assert!(found.contains(&"forl-cli/refinery".to_owned()), "{found:?}");
+    // The first opens an edge, and the second only a constructor that a test of its own crate asks for.
+    for late in ["forl-cli/refinery", "forl-claim/c0-exact"] {
+        assert!(found.contains(&late.to_owned()), "{late}: {found:?}");
+    }
 }
 
 /// With the feature alone, `forl`'s test of a build without it would have vanished, and no commit that touches the crate could be pushed.
