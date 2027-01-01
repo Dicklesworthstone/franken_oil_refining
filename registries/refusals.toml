@@ -1826,7 +1826,7 @@ plan_text = "§60.9: | `board_not_public` | 301 info_wall | Authority | 7 | forl
 [[subcase]]
 code = 301
 key = "diagnostic_visibility_denied"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "ObtainGrant" }
 plan_text = "§60.9 (EDR keys): | `diagnostic_visibility_denied` | 301 info_wall | Authority | 7 | forl-warrant | §44.3 (EDR GA-21): one fixed-length refusal before any protected check is rendered | `ObtainGrant` (inspection scope) |"
 
@@ -1839,7 +1839,7 @@ plan_text = "§60.9: | 301–313 | R1 §3.5 keys in order: 301 info_wall, 302 sc
 [[subcase]]
 code = 302
 key = "class_served_by_other_verifier"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-warrantd", phase = "M2" }]
+raised_by = [{ crate = "forl-warrant", phase = "M2" }, { crate = "forl-warrantd", phase = "M2" }]
 fix = { kind = "None", why = "release on the verifier that serves the action's class; the payload names it" }
 plan_text = "§60.9: | `class_served_by_other_verifier` | 302 scope_lacks_class | Authority | 7 | forl-warrant (CLI path); forl-warrantd | §44.9: a release on a verifier that does not serve the action's class once another verifier serves it (one verifier per class); the payload names the serving verifier | `Fix::None { why }` (declared host remedy) |\nImplementation mapping (provisional): §60.9 declares a host remedy without its text; the text is this registry's, from the row's own words."
 
@@ -1881,7 +1881,7 @@ plan_text = "§60.9: | `custody_adr_missing` | 304 no_grant | Authority | 7 | fo
 [[subcase]]
 code = 304
 key = "authority_row_not_current"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M5" }]
 fix = { kind = "HumanAct", act = "re-attest the HA row" }
 plan_text = "§60.9: | `authority_row_not_current` | 304 no_grant | Authority | 7 | forl-warrant (`check()`) | §44.7, §44.8 (DC-PRA: §44.6): an effect relying on an `HA-ATS-OPERATOR` (or other HA) row that is not current at the check instant; a DC-PRA submission, A0-barred, refuses plain 304 because no grant can name an A0 class (P2R R2-44) | `HumanAct(re-attest the HA row)` |"
 
@@ -1924,7 +1924,7 @@ plan_text = "§60.9: | `planner_fitted_at_truth_theta` | 314 sealed_truth_access
 [[subcase]]
 code = 401
 key = "gym_sis_move"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }, { crate = "forl-gym", phase = "M1" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }, { crate = "forl-gym", phase = "M1" }]
 fix = { kind = "None", why = "never retried: no agent path to an SIS exists in either universe; a bypass review is a DC-MOC A1 draft" }
 plan_text = "§60.9: | `gym_sis_move` | 401 isa_l0_l2_or_sis_write | Safety | 7 | forl-warrant (`check()`); the forl-gym precheck mirrors it and logs its refusals in `check()`'s gym-lane log (`raised_by = forl-gym precheck`; §41.11 G-SG-04) | §34.7, §44.3: a gym move of class DC-SIS; no agent path exists in either universe, and a bypass review is a DC-MOC A1 draft (P1 F1-I10) | `Fix::None { why }`: never retried |\nImplementation mapping (provisional): §60.9 declares a host remedy that is never retried, without its text; the text is this registry's, from the row's own words. forl-gym is the precheck that mirrors the refusal (§41.11 G-SG-04)."
 
@@ -1962,7 +1962,7 @@ plan_text = "§60.9: | 401–408 | R1 §3.5 keys in order: 401 isa_l0_l2_or_sis_
 [[subcase]]
 code = 411
 key = "obligation_queue_overflow"
-raised_by = [{ crate = "forl-warrant", phase = "M0" }]
+raised_by = [{ crate = "forl-warrant", phase = "M1" }]
 fix = { kind = "ResolveEffectFirst" }
 plan_text = "§60.9 (EDR keys): | `obligation_queue_overflow` | 411 stop_work_active | Safety | 7 | forl-warrant | §44.11, §42.8 (EDR GA-15): ordinary moves in the affected scope wait while the `ObligationQueue` exceeds its bound | `ResolveEffectFirst` |"
 
