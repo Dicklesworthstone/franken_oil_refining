@@ -129,6 +129,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-registry"
+version = "0.0.0"
+dependencies = [
+ "forl-types",
+]
+
+[[package]]
 name = "forl-rulebook"
 version = "0.0.0"
 dependencies = [
@@ -157,8 +164,10 @@ dependencies = [
 name = "forl-thermo-bridge"
 version = "0.0.0"
 dependencies = [
+ "forl-basis",
  "forl-qty",
  "forl-stream",
+ "forl-types",
  "fs-thermochem",
 ]
 
@@ -183,7 +192,9 @@ dependencies = [
  "forl-assay",
  "forl-balance",
  "forl-basis",
+ "forl-gym-contract",
  "forl-qty",
+ "forl-registry",
  "forl-stream",
  "forl-thermo-bridge",
  "forl-types",
