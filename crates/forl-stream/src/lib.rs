@@ -10,11 +10,14 @@ pub use quality::{
     ElementMassFractionCheck, ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec,
     QualityError,
 };
+mod structure;
+pub use structure::{StructureError, acid_umol};
 mod tbp;
 pub use tbp::{TbpProjection, TbpProjectionError};
 mod transfer;
 pub use transfer::{SplitError, StreamSplit};
 
+use forl_basis::cut::ElementWeights;
 pub use forl_basis::{
     ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, RecipientWeight,
 };
@@ -97,6 +100,13 @@ pub enum InventoryError {
     MissingWeight(u8),
     InvalidWeight(u8),
     Overflow,
+}
+
+impl InventoryError {
+    /// An amount that leaves its range is never cut off: 102 `element_closure`. The others are mistakes of the caller.
+    pub fn refusal_code(&self) -> Option<u16> {
+        matches!(self, Self::Overflow).then_some(102)
+    }
 }
 
 /// All present chemical elements are counted in nmol of atoms. Ash remains in µg.
@@ -188,6 +198,18 @@ impl AtomicWeights {
     /// Binds the edition and its actual weights, including omitted entries.
     pub fn digest(&self) -> Digest32 {
         self.digest
+    }
+
+    /// The weights of the elements that a cut is made of.
+    fn of_a_cut(&self) -> Result<ElementWeights, InventoryError> {
+        let mut weights = [0; 7];
+        for (weight, z) in weights.iter_mut().zip(BULK_ELEMENTS) {
+            *weight = self.weights[usize::from(z)];
+            if *weight == 0 {
+                return Err(InventoryError::MissingWeight(z));
+            }
+        }
+        Ok(ElementWeights(weights))
     }
 
     pub fn mass_fg(&self, elements: &ElementInventory) -> Result<i128, InventoryError> {

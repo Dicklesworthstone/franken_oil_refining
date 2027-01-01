@@ -1,4 +1,5 @@
 //! Exact transfer of a material inventory between the §14.3 TBP grids.
+use super::structure::{Structure, share_of, split_error};
 use super::*;
 use forl_basis::{TbpBasisPair, TbpGrid};
 use forl_types::{Refusal, RegistryError};
@@ -57,7 +58,14 @@ impl StreamInventory {
             let sum = traces.entry(target).or_default();
             *sum = sum.checked_add(amount).ok_or(InventoryError::Overflow)?;
         }
-        Self::new(pair.coarse(), rows, traces)
+        let restricted = Self::new(pair.coarse(), rows, traces)?;
+        // An account of a coarse cut is known if each of its filled children knows it.
+        let Some(structure) = self.structure() else {
+            return Ok(restricted);
+        };
+        let children = self.bound().map(|(fine, known)| (coarse_slot(fine), known));
+        let structure = Structure::gathered(structure.weights, children)?;
+        Ok(restricted.knowing(structure))
     }
 }
 
@@ -116,6 +124,7 @@ impl StreamInventory {
         let mut rows = BTreeMap::new();
         let mut traces = BTreeMap::new();
         let mut receipts = Vec::new();
+        let mut cuts = BTreeMap::new();
         let coarse_bins = u32::from(TbpGrid::FiveDegrees.bins());
         let fine_bins = u32::from(TbpGrid::OneDegree.bins());
         for (&ix, &row) in self.rows().range(ComponentIx(coarse_bins)..) {
@@ -135,7 +144,10 @@ impl StreamInventory {
                 None => ([0; 7], 0),
             };
             let chlorine = self.traces().get(&trace).copied().unwrap_or(0);
-            if ash == 0 && chlorine == 0 && bulk == [0; 7] {
+            let known = self
+                .structure()
+                .and_then(|s| Some((&s.weights, s.cuts.get(&ix)?)));
+            if ash == 0 && chlorine == 0 && bulk == [0; 7] && known.is_none() {
                 continue;
             }
             if weights.iter().all(|&w| w == 0) {
@@ -146,16 +158,35 @@ impl StreamInventory {
                 weight: weights[child],
             });
             let mut children = [[0_i64; 9]; 5];
-            for (account, total) in bulk.into_iter().chain([ash, chlorine]).enumerate() {
-                if total == 0 {
-                    continue;
-                }
+            let name = |account: &[u8]| {
                 let mut key = Encoder::new();
                 key.field(self.layout_digest().as_bytes());
                 key.field(pair.fine().digest().as_bytes());
                 key.field(&ix.0.to_le_bytes());
-                key.field(&[account as u8]);
-                let column = Digest32::of("forl.tbp-prolong.provisional.v1", &key.into_bytes());
+                key.field(account);
+                Digest32::of("forl.tbp-prolong.provisional.v1", &key.into_bytes())
+            };
+            // The elements of a known cut follow its structure. Its chlorine is an account of its own either way.
+            if let Some((weights, whole)) = known {
+                let split = self
+                    .cut_with(ix, whole)
+                    .split(kernel, weights, |c| name(&c.key()), &recipients)
+                    .map_err(|error| TbpProjectionError::Split(split_error(ix, error)))?;
+                receipts.extend(split.receipts);
+                for ((recipient, child), part) in
+                    recipients.iter().zip(&mut children).zip(&split.children)
+                {
+                    child[..8].copy_from_slice(&part.0[..8]);
+                    cuts.insert(recipient.component, share_of(whole, part));
+                }
+            }
+            let bulk = if known.is_some() { [0; 7] } else { bulk };
+            let ash = if known.is_some() { 0 } else { ash };
+            for (account, total) in bulk.into_iter().chain([ash, chlorine]).enumerate() {
+                if total == 0 {
+                    continue;
+                }
+                let column = name(&[account as u8]);
                 let split = allocate_checked(kernel, column, i128::from(total), &recipients)
                     .map_err(TbpProjectionError::Split)?;
                 for (child, &amount) in children.iter_mut().zip(split.amounts.iter()) {
@@ -165,16 +196,10 @@ impl StreamInventory {
                 receipts.push(split.receipt);
             }
             for (recipient, child) in recipients.iter().zip(children) {
-                let mut bulk_umol = [0; 7];
-                bulk_umol.copy_from_slice(&child[..7]);
-                if bulk_umol != [0; 7] || child[7] != 0 {
-                    rows.insert(
-                        recipient.component,
-                        MaterialAmount::Attributed {
-                            bulk_umol,
-                            ash_ug: child[7],
-                        },
-                    );
+                if child[..8] != [0; 8] {
+                    let [bulk_umol @ .., ash_ug, _] = child;
+                    let row = MaterialAmount::Attributed { bulk_umol, ash_ug };
+                    rows.insert(recipient.component, row);
                 }
                 if child[8] != 0 {
                     traces.insert(TraceAccount::OrganicChlorine(recipient.component), child[8]);
@@ -182,7 +207,15 @@ impl StreamInventory {
             }
         }
         Ok(TbpProjection {
-            inventory: Self::assembled(pair.fine().split_columns(), rows, traces),
+            inventory: Self::assembled(
+                pair.fine().split_columns(),
+                rows,
+                traces,
+                self.structure().map(|s| Structure {
+                    weights: s.weights,
+                    cuts,
+                }),
+            ),
             receipts,
         })
     }

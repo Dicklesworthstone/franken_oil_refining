@@ -2,8 +2,8 @@
 pub mod assay;
 use forl_balance::{ApportionmentError, ApportionmentReceipt, IntegerApportioner};
 use forl_stream::{
-    ComponentIx, ComponentLayout, InventoryError, MaterialAmount, RecipientWeight, SplitError,
-    StreamInventory, TraceAccount,
+    ComponentIx, ComponentLayout, InventoryError, RecipientWeight, SplitError, StreamInventory,
+    TraceAccount,
 };
 use forl_types::{Digest32, Encoder};
 use std::collections::BTreeMap;
@@ -81,8 +81,8 @@ impl CutProducts {
 
 #[derive(Default)]
 struct FeedGroup {
-    rows: Vec<(ComponentIx, MaterialAmount)>,
-    traces: Vec<(TraceAccount, i64)>,
+    slots: Vec<ComponentIx>,
+    traces: Vec<TraceAccount>,
 }
 
 impl CutCard {
@@ -176,29 +176,25 @@ impl CutCard {
                 .ok_or(CutError::MissingRecovery(key))
         };
         let mut groups = BTreeMap::<Recoveries, FeedGroup>::new();
-        for (&ix, &row) in feed.rows() {
+        for &ix in feed.rows().keys() {
             groups
                 .entry(weights(FeedAccount::Component(ix))?)
                 .or_default()
-                .rows
-                .push((ix, row));
+                .slots
+                .push(ix);
         }
-        for (&trace, &amount) in feed.traces() {
+        for &trace in feed.traces().keys() {
             let key = match trace {
                 TraceAccount::OrganicChlorine(ix) => FeedAccount::Component(ix),
                 _ => FeedAccount::FreeTrace(trace),
             };
-            groups
-                .entry(weights(key)?)
-                .or_default()
-                .traces
-                .push((trace, amount));
+            groups.entry(weights(key)?).or_default().traces.push(trace);
         }
         let mut outlets: [Vec<StreamInventory>; 7] = std::array::from_fn(|_| Vec::new());
         let mut receipts = Vec::new();
         for (weights, group) in groups {
-            let material = StreamInventory::new(layout, group.rows, group.traces)
-                .map_err(CutError::Inventory)?;
+            // With what is known of these cuts: distillation moves it with them.
+            let material = feed.part(group.slots, group.traces);
             let recipients = Draw::ALL.map(|port| RecipientWeight {
                 component: ComponentIx(port as u32),
                 weight: weights[port as usize],

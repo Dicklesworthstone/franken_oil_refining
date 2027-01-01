@@ -1,5 +1,27 @@
 # forl-stream
 
+## What a stream holds (§14.4, §14.8, BD-054)
+
+- Conserved, in whole units: seven elements of each cut in µmol, its ash in µg, and traces and salts of the whole stream in nmol. A defined species
+  has µmol and a signed rest in nmol. Its atoms are derived from its formula.
+- Mass is derived with pinned atomic weights in `i128` fg and never stored (INV-SP-13).
+- `with_structure` adds what is known of a cut: refractory sulfur, basic nitrogen, four kinds of carbon, coke residue, asphaltenes, acid and ideal
+  volume. Each account is known or not by itself, and `account` says so with `None`. What nobody measured is never zero.
+- Accounts that contradict each other or the elements are refused with 105. For acids and oxygen that holds only of declared (synthetic) assays; for
+  others the missing oxygen comes back beside the stream.
+- `split` and `prolong_tbp` share out a cut of known structure by `forl_basis::cut::CutAmounts::split`, so every child keeps the bounds. What has no
+  such children in whole units is `SplitError::NoChildren`.
+- `mix` and `restrict_tbp` keep an account only if every part with that cut knows it. Feeds whose structure was checked by different atomic weights
+  know nothing together.
+- `part` takes slots and traces out of a stream with all that is known of them. The crude unit and the column use it, so acid moves with its cut.
+  A unit that builds its products with `StreamInventory::new` hands on no structure: its products do not know it.
+- `acid_number` is the acid by the mass, in mg KOH/g (§14.4). Whether real oils mix like that is not known (OPEN-SP-10).
+- A stream of which no structure is known has the digest that it had before these accounts existed.
+- No row can be written from outside. A species changes by a new inventory, which forl-balance admits only with its extents.
+- An amount that leaves `i64` is `InventoryError::Overflow`, code 102, and never wraps.
+
+Rows are stored sparse. The dense width of the plan (26,720 B for 209 components) is not what a stream takes.
+
 ## Exact element composition limits (§20.6, development slice)
 
 `ElementQualitySpec` evaluates explicitly supplied maximum element mass
@@ -106,6 +128,6 @@ observations, certificates or lifting authority.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/inventory.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/tbp.rs", "src/transfer.rs"] },
+  { name = "stream_state", paths = ["src/blend.rs", "src/blend/**/*.rs", "src/energy.rs", "src/inventory.rs", "src/origin.rs", "src/origin/**/*.rs", "src/quality.rs", "src/structure.rs", "src/tbp.rs", "src/transfer.rs"] },
 ]
 ```

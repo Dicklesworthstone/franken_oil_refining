@@ -1,4 +1,6 @@
+use super::structure::{Structure, row_of, share_of, split_error};
 use super::*;
+use forl_basis::cut::CutAccount;
 use forl_basis::{ExactApportioner, RecipientWeight};
 
 #[derive(Debug, Eq, PartialEq)]
@@ -7,11 +9,13 @@ pub enum SplitError<E> {
     Apportionment(E),
     InvalidAllocation,
     Overflow,
+    /// This account of a cut cannot be shared out in whole units without breaking a bound.
+    NoChildren(ComponentIx, CutAccount),
 }
 
 pub struct StreamSplit<R> {
     pub children: Vec<(ComponentIx, StreamInventory)>,
-    /// One receipt per nonzero physical column, in canonical account order.
+    /// One receipt per nonzero physical column, in canonical account order: the slots, the cuts of known structure, the traces.
     pub receipts: Vec<R>,
 }
 
@@ -168,7 +172,22 @@ impl StreamInventory {
             .into_iter()
             .map(|(ix, sum)| Ok((ix, sum.settle()?)))
             .collect::<Result<_, InventoryError>>()?;
-        Ok(Self::assembled(layout.split_columns(), rows, traces))
+        // An account of a cut stays known if every feed with that cut knows it. Feeds that were checked by different weights know
+        // nothing together, in whatever order they come.
+        let mut weights = feeds
+            .iter()
+            .filter_map(|feed| Some(feed.structure()?.weights));
+        let first = weights.next();
+        let structure = first
+            .filter(|first| weights.all(|other| other == *first))
+            .map(|weights| Structure::gathered(weights, feeds.iter().flat_map(Self::bound)))
+            .transpose()?;
+        Ok(Self::assembled(
+            layout.split_columns(),
+            rows,
+            traces,
+            structure,
+        ))
     }
 
     /// How many columns a split shares out.
@@ -188,6 +207,9 @@ impl StreamInventory {
     /// molecular inventories split at µmol grain. A species with a trace carry
     /// splits at nmol grain. Both stored column totals are preserved, including
     /// their signs in aggregate, and every child has nonnegative physical stock.
+    ///
+    /// Where the structure of a cut is known, its elements follow it ([`forl_basis::cut::CutAmounts::split`]): no child gets
+    /// refractory sulfur without the sulfur.
     pub fn split<A: ExactApportioner>(
         &self,
         kernel: &A,
@@ -202,18 +224,19 @@ impl StreamInventory {
         {
             return Err(InvalidRecipients);
         }
-        // A child becomes an inventory only when all its rows are in. They come in the order of the slots.
+        // A child becomes an inventory only when all its rows are in. The cuts of known structure come after the other slots.
         let mut children: Vec<_> = recipients
             .iter()
             .map(|r| {
                 let rows = if r.weight == 0 { 0 } else { self.rows().len() };
-                (Vec::with_capacity(rows), BTreeMap::new())
+                (Vec::with_capacity(rows), BTreeMap::new(), BTreeMap::new())
             })
             .collect();
         let mut parts = vec![[0; 8]; recipients.len()];
         let mut receipts = Vec::with_capacity(self.nonzero_columns());
         let columns = self.split_columns();
-        let mut allocate = |column, total| {
+        let known = self.structure();
+        let allocate = |receipts: &mut Vec<_>, column, total| {
             let split = allocate_checked(kernel, column, total, recipients)?;
             receipts.push(split.receipt);
             Ok(split.amounts)
@@ -224,8 +247,8 @@ impl StreamInventory {
             match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
                     if carry_nmol == 0 {
-                        let amounts = allocate(names[0], i128::from(umol))?;
-                        for ((rows, _), &value) in children.iter_mut().zip(amounts.iter()) {
+                        let amounts = allocate(&mut receipts, names[0], i128::from(umol))?;
+                        for ((rows, ..), &value) in children.iter_mut().zip(amounts.iter()) {
                             if value != 0 {
                                 let umol = i64::try_from(value).map_err(|_| Overflow)?;
                                 let carry_nmol = 0;
@@ -242,28 +265,30 @@ impl StreamInventory {
                         grain_key.field(&carry_nmol.to_le_bytes());
                         let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
                         let name = columns.named(b"species-grains-v2", &grain_key.into_bytes(), 1);
-                        let amounts = allocate(name, nmol)?;
+                        let amounts = allocate(&mut receipts, name, nmol)?;
                         let grains =
                             settle_split_grains(umol, &amounts).ok_or(InvalidAllocation)?;
-                        for ((rows, _), (umol, carry_nmol)) in children.iter_mut().zip(grains) {
+                        for ((rows, ..), (umol, carry_nmol)) in children.iter_mut().zip(grains) {
                             if umol != 0 || carry_nmol != 0 {
                                 rows.push((ix, MaterialAmount::Species { umol, carry_nmol }));
                             }
                         }
                     }
                 }
+                MaterialAmount::Attributed { .. }
+                    if known.is_some_and(|s| s.cuts.contains_key(&ix)) => {}
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {
                     parts.fill([0; 8]);
                     for (col, total) in bulk_umol.into_iter().chain([ash_ug]).enumerate() {
                         if total == 0 {
                             continue;
                         }
-                        let values = allocate(names[col], i128::from(total))?;
+                        let values = allocate(&mut receipts, names[col], i128::from(total))?;
                         for (part, &value) in parts.iter_mut().zip(values.iter()) {
                             part[col] = i64::try_from(value).map_err(|_| Overflow)?;
                         }
                     }
-                    for ((rows, _), part) in children.iter_mut().zip(&parts) {
+                    for ((rows, ..), part) in children.iter_mut().zip(&parts) {
                         if *part != [0; 8] {
                             let [bulk_umol @ .., ash_ug] = *part;
                             rows.push((ix, MaterialAmount::Attributed { bulk_umol, ash_ug }));
@@ -272,10 +297,29 @@ impl StreamInventory {
                 }
             }
         }
+        let cuts = known
+            .into_iter()
+            .flat_map(|s| s.cuts.iter().map(|cut| (&s.weights, cut)));
+        for (weights, (&ix, whole)) in cuts {
+            let name = |column: forl_basis::cut::SplitColumn| {
+                let [kind, account] = column.key();
+                let key = [ix.0.to_le_bytes().as_slice(), &[kind]].concat();
+                columns.named(b"cut", &key, account)
+            };
+            let split = self
+                .cut_with(ix, whole)
+                .split(kernel, weights, name, recipients)
+                .map_err(|error| split_error(ix, error))?;
+            receipts.extend(split.receipts);
+            for ((rows, _, cuts), part) in children.iter_mut().zip(split.children) {
+                rows.extend(row_of(&part).map(|row| (ix, row)));
+                cuts.insert(ix, share_of(whole, &part));
+            }
+        }
         for (&account, &total) in self.traces() {
             let name = columns.named(b"trace", &account.identity_fields().into_bytes(), 0);
-            let values = allocate(name, i128::from(total))?;
-            for ((_, traces), &v) in children.iter_mut().zip(values.iter()) {
+            let values = allocate(&mut receipts, name, i128::from(total))?;
+            for ((_, traces, _), &v) in children.iter_mut().zip(values.iter()) {
                 if v != 0 {
                     traces.insert(account, i64::try_from(v).map_err(|_| Overflow)?);
                 }
@@ -284,8 +328,13 @@ impl StreamInventory {
         let children = recipients
             .iter()
             .zip(children)
-            .map(|(r, (rows, traces))| {
-                let child = Self::assembled(columns, rows.into_iter().collect(), traces);
+            .map(|(r, (rows, traces, cuts))| {
+                let structure = known.map(|s| Structure {
+                    weights: s.weights,
+                    cuts,
+                });
+                let rows = rows.into_iter().collect();
+                let child = Self::assembled(columns, rows, traces, structure);
                 (r.component, child)
             })
             .collect();

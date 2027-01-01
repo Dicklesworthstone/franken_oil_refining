@@ -1,12 +1,13 @@
 use std::cell::RefCell;
 
+use forl_basis::cut::{AttributeError, CutAccount, CutAccount::*, OxygenEvidence, OxygenShort};
 use forl_basis::{ColumnSplit, ComponentIx, ComponentKind, ComponentLayout};
 use forl_stream::origin::{
     OriginBudget, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
 };
 use forl_stream::{
     AtomicWeights, ExactApportioner, InventoryError, MaterialAmount, RecipientWeight, SplitError,
-    StreamInventory, TraceAccount,
+    StreamInventory, StructureError, TraceAccount, acid_umol,
 };
 use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
 
@@ -317,4 +318,191 @@ fn every_edition_of_the_weights_has_its_own_digest() {
         AtomicWeights::new(one, &values[..1]).unwrap().digest(),
         first
     );
+}
+
+fn oil_weights(carbon: i64) -> AtomicWeights {
+    let others = [
+        (1, 1_007_940),
+        (7, 14_006_700),
+        (8, 15_999_400),
+        (16, 32_060_000),
+        (23, 50_941_500),
+        (28, 58_693_400),
+    ];
+    let values: Vec<_> = others.into_iter().chain([(6, carbon)]).collect();
+    AtomicWeights::new(Digest32::of("test.weights", b"oil"), &values).unwrap()
+}
+
+fn oil(bulk_umol: [i64; 7]) -> StreamInventory {
+    let row = MaterialAmount::Attributed {
+        bulk_umol,
+        ash_ug: 0,
+    };
+    StreamInventory::new(&layout(), [(ComponentIx(4), row)], []).unwrap()
+}
+
+/// §14.4: 5,630.79 kg at an acid number of 2.0 hold 200,721,125 µmol, and carboxylic acids then need twice as much oxygen.
+#[test]
+fn the_worked_acid_number_needs_its_oxygen() {
+    let layout = layout();
+    let weights = oil_weights(12_010_700);
+    let cut = ComponentIx(4);
+    // The plan prints the mass to 10 g. This one lies inside that.
+    let mass_fg = 5_630_789_575_400_000_000_000;
+    assert_eq!(acid_umol(2.0, mass_fg), Some(200_721_125));
+    // 1.6 µmol of potassium hydroxide are nearer to two than to one.
+    assert_eq!(acid_umol(1.0, 89_768_960_000_000), Some(2));
+    for no_amount in [-1e-9, f64::NAN, f64::INFINITY, 1e15] {
+        assert_eq!(acid_umol(no_amount, mass_fg), None, "{no_amount}");
+    }
+
+    let acid = 200_721_125;
+    let needed = 2 * acid;
+    println!(
+        "case {{\"case\": \"acid\", \"mass_fg\": \"{mass_fg}\", \"umol\": {acid}, \"oxygen_umol\": {needed}}}"
+    );
+    let stream = |oxygen| oil([400_000_000_000, 800_000_000_000, 0, 0, oxygen, 0, 0]);
+    let say = |oxygen, evidence| {
+        stream(oxygen).with_structure(&layout, &weights, [(cut, [(Acid, acid)], evidence)])
+    };
+    let (known, short) = say(needed, OxygenEvidence::Declared).unwrap();
+    assert!(short.is_empty());
+    // 400,000 mol of carbon and 800,000 mol of hydrogen weigh 5,610.632 kg, the oxygen 6.42283513465 kg.
+    let expected = 2.004_890_370_7;
+    let found = known.acid_number(&layout, &weights, cut..=cut).unwrap();
+    assert!((found.unwrap() - expected).abs() < 1e-9, "{found:?}");
+    assert_eq!(known.account(cut, Acid), Some(acid));
+
+    // One atom less: a made-up assay is refused, a measured one gets a note, and an unmeasured one learns what is missing.
+    let lacking = OxygenShort {
+        found: needed - 1,
+        needed: needed.into(),
+    };
+    let refused = say(needed - 1, OxygenEvidence::Declared).unwrap_err();
+    assert_eq!(
+        refused,
+        StructureError::Inconsistent {
+            component: cut,
+            error: AttributeError::OxygenBelowAcid(lacking)
+        }
+    );
+    assert_eq!(refused.to_refusal().unwrap().unwrap().code().value(), 105);
+    for evidence in [OxygenEvidence::Measured, OxygenEvidence::Unmeasured] {
+        let (known, short) = say(needed - 1, evidence).unwrap();
+        assert_eq!(short.get(&cut), Some(&lacking));
+        assert_eq!(known.account(cut, Acid), Some(acid));
+    }
+}
+
+#[test]
+fn what_nobody_said_of_a_cut_stays_unknown() {
+    let layout = layout();
+    let weights = oil_weights(12_010_700);
+    let (water, cut) = (ComponentIx(2), ComponentIx(4));
+    let plain = oil([50, 90, 4, 2, 6, 0, 0]);
+    let say = |ix, said: &[(CutAccount, i64)]| {
+        let said = said.to_vec();
+        plain.with_structure(&layout, &weights, [(ix, said, OxygenEvidence::Declared)])
+    };
+    let (known, _) = say(cut, &[(Acid, 0), (RefractorySulfur, 4)]).unwrap();
+    // The elements are the row's. Of the rest only what was said is known, a zero too.
+    assert_eq!(known.account(cut, Sulfur), Some(4));
+    assert_eq!(known.account(cut, Acid), Some(0));
+    assert_eq!(known.account(cut, RefractorySulfur), Some(4));
+    assert_eq!(known.account(cut, Asphaltenes), None);
+    assert_eq!(plain.account(cut, Acid), None);
+    let number = |stream: &StreamInventory| stream.acid_number(&layout, &weights, cut..=cut);
+    assert_eq!(number(&known), Ok(Some(0.0)));
+    assert_eq!(number(&plain), Ok(None));
+    // An empty slot holds no acid, and an empty stream has no acid number.
+    let empty = StreamInventory::new(&layout, [], []).unwrap();
+    assert_eq!(empty.account(cut, Acid), Some(0));
+    assert_eq!(number(&empty), Ok(None));
+
+    // What is known belongs to what a stream is. A stream of which nothing is known is the one that it was before this account.
+    assert_ne!(known, plain);
+    assert_ne!(known.digest(), plain.digest());
+    let less = say(cut, &[(RefractorySulfur, 4)]).unwrap().0;
+    assert_ne!(less.digest(), known.digest());
+    assert_eq!(say(cut, &[]).unwrap().0.digest(), plain.digest());
+    // It is said anew, not added.
+    let again = known.with_structure(&layout, &weights, [(cut, [], OxygenEvidence::Declared)]);
+    assert_eq!(again.unwrap().0, plain);
+    let other = oil_weights(12_011_000);
+    let said = [(Acid, 0), (RefractorySulfur, 4)];
+    let by_others = plain.with_structure(&layout, &other, [(cut, said, OxygenEvidence::Declared)]);
+    assert_ne!(by_others.unwrap().0.digest(), known.digest());
+
+    use StructureError::*;
+    let sulfur = AttributeError::PartsAboveWhole {
+        whole: Sulfur,
+        parts: 5,
+        held: 4,
+    };
+    for (ix, said, expected) in [
+        (water, vec![(Acid, 0)], NotACut(water)),
+        (cut, vec![(Sulfur, 4)], OfTheRow(cut, Sulfur)),
+        (cut, vec![(Ash, 0)], OfTheRow(cut, Ash)),
+        (cut, vec![(Acid, 1), (Acid, 1)], Twice(cut, Acid)),
+        (
+            cut,
+            vec![(RefractorySulfur, 5)],
+            Inconsistent {
+                component: cut,
+                error: sulfur,
+            },
+        ),
+    ] {
+        let error = say(ix, &said).unwrap_err();
+        assert_eq!(error, expected);
+        assert_eq!(error.to_refusal().unwrap().unwrap().code().value(), 105);
+    }
+    // Said in two parts, it is still one cut.
+    let kinds = [AromaticCarbon, ParaffinicCarbon];
+    let in_two = kinds.map(|kind| (cut, [(kind, 26)], OxygenEvidence::Declared));
+    let error = plain.with_structure(&layout, &weights, in_two).unwrap_err();
+    assert!(matches!(error, Inconsistent { .. }), "{error:?}");
+    let unweighed = AtomicWeights::new(Digest32::of("test.weights", b"none"), &[(1, 1)]).unwrap();
+    let said = [(cut, [(Acid, 1)], OxygenEvidence::Declared)];
+    let error = plain.with_structure(&layout, &unweighed, said).unwrap_err();
+    assert_eq!(error, Inventory(InventoryError::MissingWeight(6)));
+    assert_eq!(error.to_refusal().unwrap(), None);
+}
+
+/// A stream that kept its mass would keep it when a new edition of the weights comes out.
+#[test]
+fn no_mass_is_stored() {
+    let layout = layout();
+    let stream = oil([1_000, 2_000, 3, 0, 5, 0, 0]);
+    let editions = [12_010_700, 12_011_000].map(oil_weights);
+    let digest = stream.digest();
+    let derived = |weights: &AtomicWeights| {
+        let atoms = stream.elements(&layout).unwrap();
+        weights.mass_fg(&atoms).unwrap()
+    };
+    // 1,000 µmol of carbon are 300 fg/nmol heavier in the second edition.
+    let follows = |mass: &dyn Fn(&AtomicWeights) -> i128| {
+        mass(&editions[1]) - mass(&editions[0]) == 1_000_000 * 300
+    };
+    assert!(follows(&derived));
+    assert!(follows(&|weights| {
+        stream
+            .cut_mass_fg(&layout, weights, ComponentIx(4))
+            .unwrap()
+    }));
+    assert_eq!(stream.digest(), digest);
+    // The planted one weighs itself once.
+    let stored = derived(&editions[0]);
+    assert!(!follows(&|_| stored));
+    assert_eq!(stored, 14_202_757_000_000);
+}
+
+#[test]
+fn an_amount_that_leaves_its_range_is_a_102() {
+    let most = oil([i64::MAX, 0, 0, 0, 0, 0, 0]);
+    let more = oil([1, 0, 0, 0, 0, 0, 0]);
+    let error = StreamInventory::mix(&layout(), &[most, more]).unwrap_err();
+    assert_eq!(error, InventoryError::Overflow);
+    assert_eq!(error.refusal_code(), Some(102));
+    assert_eq!(InventoryError::LayoutMismatch.refusal_code(), None);
 }

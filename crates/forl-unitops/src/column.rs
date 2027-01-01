@@ -156,7 +156,7 @@ pub fn run_column(
     let mut bound = Vec::new();
     let mut water = Vec::new();
     let mut residue = Vec::new();
-    for (&trace, &amount) in feed.traces() {
+    for &trace in feed.traces().keys() {
         let target = if matches!(trace, TraceAccount::OrganicChlorine(_)) {
             &mut bound
         } else {
@@ -168,14 +168,9 @@ pub fn run_column(
                 TraceOutlet::SourWater => &mut water,
             }
         };
-        target.push((trace, amount));
+        target.push(trace);
     }
-    let mut remaining = StreamInventory::new(
-        layout,
-        feed.rows().iter().map(|(&ix, &row)| (ix, row)),
-        bound,
-    )
-    .map_err(ColumnError::Inventory)?;
+    let mut remaining = feed.part(feed.rows().keys().copied(), bound);
     let empty = StreamInventory::new(layout, [], []).map_err(ColumnError::Inventory)?;
     let mut products = CutProducts {
         streams: std::array::from_fn(|_| empty.clone()),
@@ -202,9 +197,8 @@ pub fn run_column(
         );
         runs.push(run);
     }
-    products.streams[Draw::SourWater as usize] =
-        StreamInventory::new(layout, [], water).map_err(ColumnError::Inventory)?;
-    let bypass = StreamInventory::new(layout, [], residue).map_err(ColumnError::Inventory)?;
+    products.streams[Draw::SourWater as usize] = feed.part([], water);
+    let bypass = feed.part([], residue);
     products.streams[Draw::AtmosphericResidue as usize] =
         StreamInventory::mix(layout, &[remaining, bypass]).map_err(ColumnError::Inventory)?;
     Ok(ColumnRun {

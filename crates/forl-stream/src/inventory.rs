@@ -3,6 +3,7 @@
 //! The material is private to this module and shared by every copy, so nothing can change a row once an inventory exists.
 //! That is what makes it safe to remember the digest.
 
+use super::structure::Structure;
 use super::*;
 use forl_basis::SplitColumns;
 use std::sync::{Arc, OnceLock};
@@ -10,6 +11,15 @@ use std::sync::{Arc, OnceLock};
 const SCHEMA: &str = "forl.stream-inventory.provisional.v1";
 
 /// An exact stock of material. It never changes; a copy shares its rows and its digest.
+///
+/// Nobody outside this crate can write a row. A species changes by a new inventory, and forl-balance admits that only with the
+/// extents that explain it:
+///
+/// ```compile_fail,E0616
+/// fn more(stream: &mut forl_stream::StreamInventory) {
+///     stream.0.rows.clear();
+/// }
+/// ```
 #[derive(Clone)]
 pub struct StreamInventory(Arc<Material>);
 
@@ -18,6 +28,8 @@ struct Material {
     layout: Arc<SplitColumns>,
     rows: BTreeMap<ComponentIx, MaterialAmount>,
     traces: BTreeMap<TraceAccount, i64>,
+    /// What is known of the cuts beside their rows, in its one form.
+    structure: Option<Structure>,
     /// Filled the first time somebody asks. Two threads that race write the same value.
     digest: OnceLock<Digest32>,
 }
@@ -29,7 +41,8 @@ impl PartialEq for StreamInventory {
         Arc::ptr_eq(a, b)
             || (self.layout_digest() == other.layout_digest()
                 && a.rows == b.rows
-                && a.traces == b.traces)
+                && a.traces == b.traces
+                && a.structure == b.structure)
     }
 }
 impl Eq for StreamInventory {}
@@ -40,6 +53,7 @@ impl std::fmt::Debug for StreamInventory {
             .field("layout", &self.layout_digest())
             .field("rows", &self.0.rows)
             .field("traces", &self.0.traces)
+            .field("structure", &self.0.structure)
             .finish()
     }
 }
@@ -50,9 +64,11 @@ impl StreamInventory {
         layout: &Arc<SplitColumns>,
         rows: BTreeMap<ComponentIx, MaterialAmount>,
         traces: BTreeMap<TraceAccount, i64>,
+        structure: Option<Structure>,
     ) -> Self {
         Self(Arc::new(Material {
             layout: Arc::clone(layout),
+            structure: structure.and_then(|s| s.settled(&rows)),
             rows,
             traces,
             digest: OnceLock::new(),
@@ -115,7 +131,34 @@ impl StreamInventory {
             layout.split_columns(),
             admitted,
             admitted_traces,
+            None,
         ))
+    }
+
+    /// The same material, of which this is known and nothing else.
+    pub(crate) fn knowing(&self, structure: Structure) -> Self {
+        let (rows, traces) = (self.0.rows.clone(), self.0.traces.clone());
+        Self::assembled(&self.0.layout, rows, traces, Some(structure))
+    }
+
+    /// These slots and traces of the stream, with all that is known of them. What it does not have is left out.
+    pub fn part(
+        &self,
+        slots: impl IntoIterator<Item = ComponentIx>,
+        traces: impl IntoIterator<Item = TraceAccount>,
+    ) -> Self {
+        let mut rows = BTreeMap::new();
+        let mut structure = self.0.structure.clone();
+        let cuts = structure.as_mut().map(|s| std::mem::take(&mut s.cuts));
+        for ix in slots {
+            rows.extend(self.0.rows.get(&ix).map(|row| (ix, *row)));
+            if let (Some(part), Some(cuts)) = (&mut structure, &cuts) {
+                part.cuts.extend(cuts.get(&ix).map(|known| (ix, *known)));
+            }
+        }
+        let amount = |trace| Some((trace, *self.0.traces.get(&trace)?));
+        let traces = traces.into_iter().filter_map(amount).collect();
+        Self::assembled(&self.0.layout, rows, traces, structure)
     }
 
     /// The digest is computed once and remembered. Builds with debug assertions, every test among them, hash the rows again
@@ -164,6 +207,18 @@ impl StreamInventory {
             trace.field(&nmol.to_le_bytes());
             e.field(&trace.into_bytes());
         }
+        // Nothing where nothing is known. The first byte of a trace is the length of its slot, 0 or 4, so no trace reads like this.
+        if let Some(structure) = &self.0.structure {
+            e.field(b"structure");
+            e.fields(structure.weights.0.map(i64::to_le_bytes));
+            for (ix, known) in &structure.cuts {
+                e.fields([ix.0.to_le_bytes()]);
+                // An empty field where the account is not known.
+                for n in known {
+                    e.field(n.map(i64::to_le_bytes).as_ref().map_or(&[], |n| n));
+                }
+            }
+        }
     }
 
     pub fn layout_digest(&self) -> Digest32 {
@@ -171,6 +226,9 @@ impl StreamInventory {
     }
     pub(crate) fn split_columns(&self) -> &Arc<SplitColumns> {
         &self.0.layout
+    }
+    pub(crate) fn structure(&self) -> Option<&Structure> {
+        self.0.structure.as_ref()
     }
     pub fn rows(&self) -> &BTreeMap<ComponentIx, MaterialAmount> {
         &self.0.rows
@@ -297,12 +355,13 @@ mod tests {
         let layout = ComponentLayout::new(revision, vec![(ComponentIx(0), nothing)]).unwrap();
         let layout = layout.split_columns();
         let traces = |nmol| BTreeMap::from([(TraceAccount::Mercury, nmol)]);
-        let parent = StreamInventory::assembled(layout, BTreeMap::new(), traces(2));
+        let parent = StreamInventory::assembled(layout, BTreeMap::new(), traces(2), None);
         parent.digest();
         let child = StreamInventory(Arc::new(Material {
             layout: Arc::clone(layout),
             rows: BTreeMap::new(),
             traces: traces(1),
+            structure: None,
             digest: parent.0.digest.clone(),
         }));
         child.digest();

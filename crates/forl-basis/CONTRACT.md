@@ -35,7 +35,7 @@ Versioned refinery component layouts (`ComponentLayout`, `ComponentKind`, `Compo
 
 ## Not yet
 
-- `forl-stream` keeps elements, ash and organic chlorine of a cut, and no accounts of its structure. So a stream's sulfur is split by itself, while a `CutTable` splits it behind its refractory part. A stream that gets those accounts (BD-054) has to take them from `CutAmounts::split`.
+- A stream of `forl-stream` splits a cut like a `CutTable` does where the structure of the cut is known, and each element by itself where it is not.
 - No record of a map or a table is durable (OPEN-OWN-18): their digests have `provisional` tags.
 
 ## Determinism

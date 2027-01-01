@@ -161,7 +161,7 @@ impl AttributeError {
 
 /// The amounts of one cut, one for each [`CutAccount`].
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
-pub struct CutAmounts(pub [i64; CutAccount::ALL.len()]);
+pub struct CutAmounts(pub [i64; Self::LEN]);
 
 impl Index<CutAccount> for CutAmounts {
     type Output = i64;
@@ -177,6 +177,8 @@ impl IndexMut<CutAccount> for CutAmounts {
 }
 
 impl CutAmounts {
+    pub const LEN: usize = CutAccount::ALL.len();
+
     /// Both together, or nothing if an amount leaves its range. The order of mixing never matters.
     pub fn mixed(mut self, other: &Self) -> Option<Self> {
         for (sum, more) in self.0.iter_mut().zip(other.0) {

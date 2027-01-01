@@ -360,7 +360,8 @@ fn split_code(source: &SplitError<ApportionmentError>) -> Option<u16> {
         SplitError::Apportionment(_) | SplitError::InvalidAllocation | SplitError::Overflow => {
             Some(102)
         }
-        SplitError::InvalidRecipients => None,
+        // Whole units that cannot be shared out break no law: nothing was moved.
+        SplitError::InvalidRecipients | SplitError::NoChildren(..) => None,
     }
 }
 
