@@ -97,7 +97,7 @@ impl Structure {
 
     /// The one form in which a stream keeps it: a slot without a row holds nothing that is not said, and what says no more than
     /// the rows do is left out. Nothing comes back if nothing is known.
-    pub fn settled(mut self, rows: &BTreeMap<ComponentIx, MaterialAmount>) -> Option<Self> {
+    pub fn settled(mut self, rows: &StreamRows) -> Option<Self> {
         self.cuts.retain(|ix, known| {
             if rows.contains_key(ix) {
                 return *known != UNKNOWN;

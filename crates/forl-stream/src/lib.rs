@@ -12,6 +12,8 @@ pub use quality::{
     ElementMassFractionCheck, ElementMassFractionLimit, ElementQualityReport, ElementQualitySpec,
     QualityError,
 };
+mod rows;
+pub use rows::{StreamRows, StreamRowsIter};
 mod structure;
 pub use structure::{StructureError, acid_umol};
 mod tbp;

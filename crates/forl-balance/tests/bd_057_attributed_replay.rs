@@ -15,7 +15,7 @@ use forl_stream::{MaterialAmount, StreamInventory, TraceAccount};
 use forl_types::{Digest32, Rung, SimTimeNs};
 
 fn shift(f: &Fixture, input: &StreamInventory, column: Option<usize>) -> StreamInventory {
-    let mut rows = input.rows().clone();
+    let mut rows = input.rows().to_map();
     for (ix, delta) in [(OIL, -1), (OTHER, 1)] {
         let MaterialAmount::Attributed { bulk_umol, ash_ug } = rows.get_mut(&ix).unwrap() else {
             panic!("attributed fixture stock");
@@ -70,7 +70,7 @@ fn replay_rejects_unlisted_cut_transfers_even_when_global_elements_and_extents_a
     *traces
         .get_mut(&TraceAccount::OrganicChlorine(OTHER))
         .unwrap() += 1;
-    let chlorine_moved = StreamInventory::new(&f.layout, feed.rows().clone(), traces).unwrap();
+    let chlorine_moved = StreamInventory::new(&f.layout, feed.rows().to_map(), traces).unwrap();
     // 101 is the refusal for ash, 102 the one for atoms and traces.
     for (output, code, expected) in [
         (
@@ -345,7 +345,7 @@ fn of_several_residuals_the_refusal_names_the_first() {
     for _ in 0..6_000 {
         let extents = [(7, ReactionExtent(random.below(40) as i64))];
         let product = card.apply_to_stream(&f.layout, &feed, &extents).unwrap();
-        let (mut rows, mut traces) = (product.rows().clone(), product.traces().clone());
+        let (mut rows, mut traces) = (product.rows().to_map(), product.traces().clone());
         let mut gained = Vec::new();
         // In most rounds the early accounts stay as they are, because they would hide the late ones.
         let early = random.below(4);
@@ -417,7 +417,7 @@ fn a_stream_on_another_layout_is_refused_before_any_residual() {
     };
     let other = forl_basis::ComponentLayout::new(revision, f.layout.slots().to_vec()).unwrap();
     let foreign =
-        [StreamInventory::new(&other, feed.rows().clone(), feed.traces().clone()).unwrap()];
+        [StreamInventory::new(&other, feed.rows().to_map(), feed.traces().clone()).unwrap()];
     let (inflows, feeds) = ([feed.clone()], [feed.clone(), foreign[0].clone()]);
     let with = StepMaterials {
         inflows: &inflows,

@@ -4,6 +4,7 @@ use forl_balance::{ApportionmentReceipt, IntegerApportioner};
 use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
 use forl_types::{Digest32, Encoder};
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
 fn recipients(weights: &[u64]) -> Vec<RecipientWeight> {
     let pair = |(k, &weight)| RecipientWeight {
@@ -39,7 +40,7 @@ fn the_digest_is_that_of_the_written_record() {
     for (split, denominator) in [(&all[..3], 7u64), (&all[3..], 9)] {
         record.field(&denominator.to_le_bytes());
         let mut named = Vec::new();
-        for r in &split[0].recipients {
+        for r in split[0].recipients.iter() {
             named.extend(r.component.0.to_le_bytes());
             named.extend(r.weight.to_le_bytes());
         }
@@ -69,8 +70,8 @@ fn every_field_of_every_receipt_counts() {
         |r| r.total = -r.total,
         |r| r.denominator += 1,
         |r| r.remainder_units += 1,
-        |r| r.recipients[0].component.0 -= 1,
-        |r| r.recipients[1].weight += 1,
+        |r| Arc::make_mut(&mut r.recipients)[0].component.0 -= 1,
+        |r| Arc::make_mut(&mut r.recipients)[1].weight += 1,
     ];
     let all = receipts();
     let mut seen = BTreeSet::from([ApportionmentReceipt::digest_all(&all)]);

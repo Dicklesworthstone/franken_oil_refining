@@ -120,8 +120,8 @@ fn every_trace_account_holds_the_atoms_of_its_formula() {
 }
 
 /// Hands out these amounts, whatever was asked for.
-struct Fixed([i128; 2]);
-impl ExactApportioner for Fixed {
+struct Fixed<'a>(&'a [i128]);
+impl ExactApportioner for Fixed<'_> {
     type Receipt = ();
     type Error = ();
     fn apportion(
@@ -137,11 +137,11 @@ impl ExactApportioner for Fixed {
     }
 }
 
-/// No share is negative, none goes to a recipient without a claim, and together they are the stock.
+/// No share is negative, none goes to a recipient without a claim, together they are the stock, and each recipient has one.
 #[test]
 fn a_split_takes_only_shares_of_the_stock() {
     let stock = StreamInventory::new(&layout(), [], [(TraceAccount::Mercury, 10)]).unwrap();
-    let split = |weights: [u64; 2], amounts| {
+    let split = |weights: [u64; 2], amounts: &[i128]| {
         let recipients = [0, 1].map(|k| RecipientWeight {
             component: ComponentIx(k),
             weight: weights[k as usize],
@@ -149,15 +149,18 @@ fn a_split_takes_only_shares_of_the_stock() {
         let split = stock.split(&Fixed(amounts), &recipients);
         split.map(|split| split.children.len())
     };
-    assert_eq!(split([1, 1], [4, 6]), Ok(2));
-    assert_eq!(split([1, 0], [10, 0]), Ok(2));
-    for (weights, amounts) in [
-        ([1, 1], [-1, 11]),
-        ([1, 1], [11, -1]),
-        ([1, 1], [4, 5]),
-        ([1, 1], [4, 7]),
-        ([1, 0], [9, 1]),
-    ] {
+    assert_eq!(split([1, 1], &[4, 6]), Ok(2));
+    assert_eq!(split([1, 0], &[10, 0]), Ok(2));
+    let wrong: [(_, &[i128]); 7] = [
+        ([1, 1], &[-1, 11]),
+        ([1, 1], &[11, -1]),
+        ([1, 1], &[4, 5]),
+        ([1, 1], &[4, 7]),
+        ([1, 0], &[9, 1]),
+        ([1, 0], &[10]),
+        ([1, 1], &[4, 6, 0]),
+    ];
+    for (weights, amounts) in wrong {
         assert_eq!(split(weights, amounts), Err(SplitError::InvalidAllocation));
     }
 }

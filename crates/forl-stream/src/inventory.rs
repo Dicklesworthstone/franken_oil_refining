@@ -26,7 +26,7 @@ pub struct StreamInventory(Arc<Material>);
 struct Material {
     /// Which layout, with the names that its splits need.
     layout: Arc<SplitColumns>,
-    rows: BTreeMap<ComponentIx, MaterialAmount>,
+    rows: StreamRows,
     traces: BTreeMap<TraceAccount, i64>,
     /// What is known of the cuts beside their rows, in its one form.
     structure: Option<Structure>,
@@ -62,7 +62,7 @@ impl StreamInventory {
     /// Finished rows that the crate has already checked: whole amounts, zero stocks left out.
     pub(crate) fn assembled(
         layout: &Arc<SplitColumns>,
-        rows: BTreeMap<ComponentIx, MaterialAmount>,
+        rows: StreamRows,
         traces: BTreeMap<TraceAccount, i64>,
         structure: Option<Structure>,
     ) -> Self {
@@ -81,7 +81,10 @@ impl StreamInventory {
         rows: impl IntoIterator<Item = (ComponentIx, MaterialAmount)>,
         traces: impl IntoIterator<Item = (TraceAccount, i64)>,
     ) -> Result<Self, InventoryError> {
-        let mut admitted = BTreeMap::new();
+        let rows = rows.into_iter();
+        // What an iterator says of its length is a hint, so it does not get to ask for any amount of memory.
+        let room = rows.size_hint().0.min(1 << 12);
+        let mut admitted = Vec::<(ComponentIx, MaterialAmount)>::with_capacity(room);
         let mut admitted_traces = BTreeMap::new();
         for (ix, amount) in rows {
             let kind = slot(layout, ix)?;
@@ -106,8 +109,14 @@ impl StreamInventory {
                     }
                 }
             }
-            if admitted.insert(ix, amount).is_some() {
-                return Err(InventoryError::DuplicateComponent(ix));
+            // Most callers bring the slots in order.
+            if admitted.last().is_none_or(|last| last.0 < ix) {
+                admitted.push((ix, amount));
+            } else {
+                match admitted.binary_search_by_key(&ix, |row| row.0) {
+                    Ok(_) => return Err(InventoryError::DuplicateComponent(ix)),
+                    Err(place) => admitted.insert(place, (ix, amount)),
+                }
             }
         }
         for (account, amount) in traces {
@@ -121,7 +130,7 @@ impl StreamInventory {
             }
         }
         admitted_traces.retain(|_, v| *v != 0);
-        admitted.retain(|_, row| match row {
+        admitted.retain(|(_, row)| match row {
             MaterialAmount::Species { umol, carry_nmol } => *umol != 0 || *carry_nmol != 0,
             MaterialAmount::Attributed { bulk_umol, ash_ug } => {
                 *ash_ug != 0 || bulk_umol.iter().any(|&n| n != 0)
@@ -129,7 +138,7 @@ impl StreamInventory {
         });
         Ok(Self::assembled(
             layout.split_columns(),
-            admitted,
+            StreamRows::in_order(admitted),
             admitted_traces,
             None,
         ))
@@ -147,7 +156,7 @@ impl StreamInventory {
         slots: impl IntoIterator<Item = ComponentIx>,
         traces: impl IntoIterator<Item = TraceAccount>,
     ) -> Self {
-        let mut rows = BTreeMap::new();
+        let mut rows = Vec::new();
         let mut structure = self.0.structure.clone();
         let cuts = structure.as_mut().map(|s| std::mem::take(&mut s.cuts));
         for ix in slots {
@@ -156,9 +165,17 @@ impl StreamInventory {
                 part.cuts.extend(cuts.get(&ix).map(|known| (ix, *known)));
             }
         }
+        // A slot that is asked for twice is there once.
+        rows.sort_unstable_by_key(|row: &(ComponentIx, _)| row.0);
+        rows.dedup_by_key(|row| row.0);
         let amount = |trace| Some((trace, *self.0.traces.get(&trace)?));
         let traces = traces.into_iter().filter_map(amount).collect();
-        Self::assembled(&self.0.layout, rows, traces, structure)
+        Self::assembled(
+            &self.0.layout,
+            StreamRows::in_order(rows),
+            traces,
+            structure,
+        )
     }
 
     /// The same stream over another layout. `place` says where each slot goes, and what is known of a cut goes with it.
@@ -263,7 +280,7 @@ impl StreamInventory {
     pub(crate) fn structure(&self) -> Option<&Structure> {
         self.0.structure.as_ref()
     }
-    pub fn rows(&self) -> &BTreeMap<ComponentIx, MaterialAmount> {
+    pub fn rows(&self) -> &StreamRows {
         &self.0.rows
     }
     pub fn traces(&self) -> &BTreeMap<TraceAccount, i64> {
@@ -388,11 +405,12 @@ mod tests {
         let layout = ComponentLayout::new(revision, vec![(ComponentIx(0), nothing)]).unwrap();
         let layout = layout.split_columns();
         let traces = |nmol| BTreeMap::from([(TraceAccount::Mercury, nmol)]);
-        let parent = StreamInventory::assembled(layout, BTreeMap::new(), traces(2), None);
+        let nothing = StreamRows::in_order(Vec::new());
+        let parent = StreamInventory::assembled(layout, nothing.clone(), traces(2), None);
         parent.digest();
         let child = StreamInventory(Arc::new(Material {
             layout: Arc::clone(layout),
-            rows: BTreeMap::new(),
+            rows: nothing,
             traces: traces(1),
             structure: None,
             digest: parent.0.digest.clone(),

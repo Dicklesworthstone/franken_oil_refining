@@ -77,7 +77,7 @@ impl StreamInventory {
         }
         let others = self.rows().keys().copied().filter(|ix| *ix != lump);
         let others = self.part(others, self.traces().keys().copied());
-        let mut rows = others.rows().clone();
+        let mut rows = others.rows().to_map();
         for (&ix, &more) in candidates
             .iter()
             .zip(amounts)
@@ -95,7 +95,7 @@ impl StreamInventory {
         }
         let written = Self::assembled(
             self.split_columns(),
-            rows,
+            rows.into(),
             others.traces().clone(),
             others.structure().cloned(),
         );

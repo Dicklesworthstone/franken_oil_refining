@@ -20,6 +20,7 @@ use forl_basis::{ColumnSplit, ExactApportioner, RecipientWeight};
 use forl_types::{Digest32, DigestEncoder};
 use std::cmp::Reverse;
 use std::fmt;
+use std::sync::Arc;
 
 /// Exact card weights are consumed verbatim. No floating-point model weight
 /// conversion enters this implementation or the verification of its receipt.
@@ -71,7 +72,8 @@ pub enum ApportionmentDomain {
 pub struct ApportionmentReceipt {
     pub column: Digest32,
     pub total: i128,
-    pub recipients: Box<[RecipientWeight]>,
+    /// All the receipts of one split share this list.
+    pub recipients: Arc<[RecipientWeight]>,
     pub denominator: u64,
     /// How far the integer weights may be from the shares that a model computed, in parts of 2^64: no share is further off.
     /// A card's weights are what the card says, so nothing.
@@ -103,7 +105,7 @@ impl ApportionmentReceipt {
         body.field(&self.total.to_le_bytes());
         body.field(&self.denominator.to_le_bytes());
         body.field(&self.remainder_units.to_le_bytes());
-        for recipient in &self.recipients {
+        for recipient in self.recipients.iter() {
             body.field(&recipient.component.0.to_le_bytes());
             body.field(&recipient.weight.to_le_bytes());
         }
@@ -131,7 +133,7 @@ impl ApportionmentReceipt {
                 body.field(&split[0].weight_deviation.to_le_bytes());
             }
             packed.clear();
-            for recipient in &split[0].recipients {
+            for recipient in split[0].recipients.iter() {
                 packed.extend_from_slice(&recipient.component.0.to_le_bytes());
                 packed.extend_from_slice(&recipient.weight.to_le_bytes());
             }
@@ -176,6 +178,21 @@ impl ExactApportioner for IntegerApportioner {
         total: i128,
         recipients: &[RecipientWeight],
     ) -> Result<ColumnSplit<Self::Receipt>, Self::Error> {
+        let mut amounts = Vec::new();
+        let receipt = self.apportion_into(column, total, &recipients.into(), &mut amounts)?;
+        Ok(ColumnSplit {
+            amounts: amounts.into_boxed_slice(),
+            receipt,
+        })
+    }
+
+    fn apportion_into(
+        &self,
+        column: Digest32,
+        total: i128,
+        recipients: &Arc<[RecipientWeight]>,
+        amounts: &mut Vec<i128>,
+    ) -> Result<Self::Receipt, Self::Error> {
         use ApportionmentError::*;
 
         u32::try_from(recipients.len()).map_err(|_| TooManyRecipients)?;
@@ -193,7 +210,8 @@ impl ExactApportioner for IntegerApportioner {
             return Err(ZeroDenominator);
         }
 
-        let mut amounts = vec![0; recipients.len()];
+        amounts.clear();
+        amounts.resize(recipients.len(), 0);
         let mut remaining = magnitude;
         if magnitude != 0 {
             let (mut few, mut many) = ([(Reverse(0), 0); FEW], Vec::new());
@@ -230,23 +248,20 @@ impl ExactApportioner for IntegerApportioner {
                 }
             }
             if total < 0 {
-                for amount in &mut amounts {
+                for amount in amounts.iter_mut() {
                     *amount = -*amount;
                 }
             }
         }
-        Ok(ColumnSplit {
-            amounts: amounts.into_boxed_slice(),
-            receipt: ApportionmentReceipt {
-                column,
-                total,
-                recipients: recipients.into(),
-                denominator,
-                weight_deviation: 0,
-                remainder_units: u32::try_from(remaining).map_err(|_| TooManyRecipients)?,
-                tie_order: TieOrder::StableComponentIx,
-                domain: ApportionmentDomain::CheckedI128Product,
-            },
+        Ok(ApportionmentReceipt {
+            column,
+            total,
+            recipients: Arc::clone(recipients),
+            denominator,
+            weight_deviation: 0,
+            remainder_units: u32::try_from(remaining).map_err(|_| TooManyRecipients)?,
+            tie_order: TieOrder::StableComponentIx,
+            domain: ApportionmentDomain::CheckedI128Product,
         })
     }
 }

@@ -2,6 +2,7 @@ use super::structure::{Structure, row_of, share_of, split_error};
 use super::*;
 use forl_basis::cut::CutAccount;
 use forl_basis::{ExactApportioner, RecipientWeight};
+use std::sync::Arc;
 
 #[derive(Debug, Eq, PartialEq)]
 pub enum SplitError<E> {
@@ -19,22 +20,24 @@ pub struct StreamSplit<R> {
     pub receipts: Vec<R>,
 }
 
-/// Check the contract of an injected allocator before using its output as material.
+/// Check the contract of an injected allocator before using its output as material. The amounts go into `amounts`, and nobody reads them if it
+/// fails.
 pub(super) fn allocate_checked<A: ExactApportioner>(
     kernel: &A,
     column: Digest32,
     total: i128,
-    recipients: &[RecipientWeight],
-) -> Result<forl_basis::ColumnSplit<A::Receipt>, SplitError<A::Error>> {
+    recipients: &Arc<[RecipientWeight]>,
+    amounts: &mut Vec<i128>,
+) -> Result<A::Receipt, SplitError<A::Error>> {
     use SplitError::*;
-    let split = kernel
-        .apportion(column, total, recipients)
+    let receipt = kernel
+        .apportion_into(column, total, recipients, amounts)
         .map_err(Apportionment)?;
-    if split.amounts.len() != recipients.len() {
+    if amounts.len() != recipients.len() {
         return Err(InvalidAllocation);
     }
     let mut left = total;
-    for (&value, r) in split.amounts.iter().zip(recipients) {
+    for (&value, r) in amounts.iter().zip(recipients.iter()) {
         if value < 0 || value > left || (r.weight == 0 && value != 0) {
             return Err(InvalidAllocation);
         }
@@ -43,7 +46,7 @@ pub(super) fn allocate_checked<A: ExactApportioner>(
     if left != 0 {
         return Err(InvalidAllocation);
     }
-    Ok(split)
+    Ok(receipt)
 }
 
 fn i64_amount(n: i128) -> Result<i64, InventoryError> {
@@ -184,7 +187,7 @@ impl StreamInventory {
             .transpose()?;
         Ok(Self::assembled(
             layout.split_columns(),
-            rows,
+            StreamRows::in_order(rows),
             traces,
             structure,
         ))
@@ -236,10 +239,16 @@ impl StreamInventory {
         let mut receipts = Vec::with_capacity(self.nonzero_columns());
         let columns = self.split_columns();
         let known = self.structure();
-        let allocate = |receipts: &mut Vec<_>, column, total| {
-            let split = allocate_checked(kernel, column, total, recipients)?;
-            receipts.push(split.receipt);
-            Ok(split.amounts)
+        // One list for all the receipts, and one buffer for the amounts of each column in turn.
+        let to: Arc<[RecipientWeight]> = recipients.into();
+        let mut amounts = Vec::with_capacity(recipients.len());
+        let allocate = |receipts: &mut Vec<_>,
+                        amounts: &mut Vec<i128>,
+                        column,
+                        total|
+         -> Result<(), SplitError<A::Error>> {
+            receipts.push(allocate_checked(kernel, column, total, &to, amounts)?);
+            Ok(())
         };
         for (&ix, &row) in self.rows() {
             // An admitted row has the columns of its slot.
@@ -247,8 +256,8 @@ impl StreamInventory {
             match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
                     if carry_nmol == 0 {
-                        let amounts = allocate(&mut receipts, names[0], i128::from(umol))?;
-                        for ((rows, ..), &value) in children.iter_mut().zip(amounts.iter()) {
+                        allocate(&mut receipts, &mut amounts, names[0], i128::from(umol))?;
+                        for ((rows, ..), &value) in children.iter_mut().zip(&amounts) {
                             if value != 0 {
                                 let umol = i64::try_from(value).map_err(|_| Overflow)?;
                                 let carry_nmol = 0;
@@ -265,7 +274,7 @@ impl StreamInventory {
                         grain_key.field(&carry_nmol.to_le_bytes());
                         let nmol = i128::from(umol) * 1000 + i128::from(carry_nmol);
                         let name = columns.named(b"species-grains-v2", &grain_key.into_bytes(), 1);
-                        let amounts = allocate(&mut receipts, name, nmol)?;
+                        allocate(&mut receipts, &mut amounts, name, nmol)?;
                         let grains =
                             settle_split_grains(umol, &amounts).ok_or(InvalidAllocation)?;
                         for ((rows, ..), (umol, carry_nmol)) in children.iter_mut().zip(grains) {
@@ -283,8 +292,8 @@ impl StreamInventory {
                         if total == 0 {
                             continue;
                         }
-                        let values = allocate(&mut receipts, names[col], i128::from(total))?;
-                        for (part, &value) in parts.iter_mut().zip(values.iter()) {
+                        allocate(&mut receipts, &mut amounts, names[col], i128::from(total))?;
+                        for (part, &value) in parts.iter_mut().zip(&amounts) {
                             part[col] = i64::try_from(value).map_err(|_| Overflow)?;
                         }
                     }
@@ -318,8 +327,8 @@ impl StreamInventory {
         }
         for (&account, &total) in self.traces() {
             let name = columns.named(b"trace", &account.identity_fields().into_bytes(), 0);
-            let values = allocate(&mut receipts, name, i128::from(total))?;
-            for ((_, traces, _), &v) in children.iter_mut().zip(values.iter()) {
+            allocate(&mut receipts, &mut amounts, name, i128::from(total))?;
+            for ((_, traces, _), &v) in children.iter_mut().zip(&amounts) {
                 if v != 0 {
                     traces.insert(account, i64::try_from(v).map_err(|_| Overflow)?);
                 }
@@ -328,12 +337,15 @@ impl StreamInventory {
         let children = recipients
             .iter()
             .zip(children)
-            .map(|(r, (rows, traces, cuts))| {
+            .map(|(r, (mut rows, traces, cuts))| {
                 let structure = known.map(|s| Structure {
                     weights: s.weights,
                     cuts,
                 });
-                let rows = rows.into_iter().collect();
+                if known.is_some() {
+                    rows.sort_unstable_by_key(|row| row.0);
+                }
+                let rows = StreamRows::in_order(rows);
                 let child = Self::assembled(columns, rows, traces, structure);
                 (r.component, child)
             })

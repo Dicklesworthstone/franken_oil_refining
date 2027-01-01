@@ -157,7 +157,7 @@ pub fn apply_trace_extents(
         }
         traces.insert(account, i64::try_from(next).map_err(|_| Overflow)?);
     }
-    let mut rows = feed.rows().clone();
+    let mut rows = feed.rows().to_map();
     for (ix, delta) in bulk_delta {
         let (whole, remainder) = match rows.get(&ix) {
             Some(MaterialAmount::Species { umol, carry_nmol }) => (*umol, *carry_nmol),

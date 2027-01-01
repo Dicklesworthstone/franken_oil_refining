@@ -212,48 +212,84 @@ fn a_drum_sends_what_is_asked_within_its_allowance() {
     assert_eq!(DrumError::OffItsStock.refusal_code(), Some(106));
 }
 
+/// A cut with this ash in µg, a species in µmol and nmol, and a salt in nmol.
+fn mixed(f: &Fixture, [umol, carry_nmol, ash_ug, salt]: [i64; 4]) -> StreamInventory {
+    let rows = [
+        (
+            ComponentIx(0),
+            MaterialAmount::Attributed {
+                bulk_umol: [70, 140, 1, 2, 3, 4, 5],
+                ash_ug,
+            },
+        ),
+        (
+            ComponentIx(1),
+            MaterialAmount::Species {
+                umol,
+                carry_nmol: i16::try_from(carry_nmol).unwrap(),
+            },
+        ),
+    ];
+    let traces = [(TraceAccount::SodiumChloride, salt)];
+    StreamInventory::new(&f.layout, rows, traces).unwrap()
+}
+
+fn mixed_stock(f: &Fixture, counts: [i64; 4], joules: i64) -> ProcessHoldup {
+    let energy = StoredInternalEnergy::from_total_enthalpy(total(f.reference, joules), 0).unwrap();
+    ProcessHoldup {
+        inventory: mixed(f, counts),
+        energy,
+    }
+}
+
+const MIXED: [i64; 4] = [9, 0, 20, 30];
+
 #[test]
 fn a_drum_keeps_every_kind_of_amount() {
     let f = Fixture::new();
-    let of = |counts: [i64; 4]| {
-        let [umol, carry_nmol, ash_ug, salt] = counts;
-        let rows = [
-            (
-                ComponentIx(0),
-                MaterialAmount::Attributed {
-                    bulk_umol: [70, 140, 1, 2, 3, 4, 5],
-                    ash_ug,
-                },
-            ),
-            (
-                ComponentIx(1),
-                MaterialAmount::Species {
-                    umol,
-                    carry_nmol: i16::try_from(carry_nmol).unwrap(),
-                },
-            ),
-        ];
-        let traces = [(TraceAccount::SodiumChloride, salt)];
-        StreamInventory::new(&f.layout, rows, traces).unwrap()
-    };
-    let energy =
-        |joules| StoredInternalEnergy::from_total_enthalpy(total(f.reference, joules), 0).unwrap();
-    let stock = ProcessHoldup {
-        inventory: of([9, 0, 20, 30]),
-        energy: energy(0),
-    };
+    let stock = mixed_stock(&f, MIXED, 0);
     let drum = RecycleDrum::new(f.card("drum"), stock.clone(), SMALL).unwrap();
     let inputs = [ProcessStream {
-        inventory: of([40, 0, 50, 60]),
+        inventory: mixed(&f, [40, 0, 50, 60]),
         enthalpy: total(f.reference, 7),
     }];
-    let opening = [ProcessHoldup {
-        inventory: of([10, 600, 15, 37]),
-        energy: energy(3),
-    }];
+    let opening = [mixed_stock(&f, [10, 600, 15, 37], 3)];
     let output = drum.evaluate(&f.layout, &inputs, &opening).unwrap();
     assert_eq!(output.closing_holdup, [stock]);
     let left = &output.outlets[0];
-    assert_eq!(left.inventory, of([41, 600, 45, 67]));
+    assert_eq!(left.inventory, mixed(&f, [41, 600, 45, 67]));
     assert_eq!(left.flow_enthalpy_on(f.reference), Ok(10));
+}
+
+/// Ten micromoles of a species, ten micrograms of ash and ten nanomoles of a salt, and not a grain more.
+#[test]
+fn a_drum_holds_every_kind_of_amount_to_its_allowance() {
+    let f = Fixture::new();
+    let drum = RecycleDrum::new(f.card("drum"), mixed_stock(&f, MIXED, 0), SMALL).unwrap();
+    let inputs = [ProcessStream {
+        inventory: mixed(&f, [40, 0, 50, 60]),
+        enthalpy: total(f.reference, 7),
+    }];
+    let answers = |opening| {
+        let output = drum.evaluate(&f.layout, &inputs, &[mixed_stock(&f, opening, 0)]);
+        output.map(|_| ())
+    };
+    for near in [
+        [19, 0, 20, 30],
+        [9, 0, 30, 30],
+        [9, 0, 10, 30],
+        [9, 0, 20, 40],
+        [9, 0, 20, 20],
+    ] {
+        assert_eq!(answers(near), Ok(()), "{near:?}");
+    }
+    for far in [
+        [19, 1, 20, 30],
+        [9, 0, 31, 30],
+        [9, 0, 9, 30],
+        [9, 0, 20, 41],
+        [9, 0, 20, 19],
+    ] {
+        assert_eq!(answers(far), Err(DrumError::OffItsStock), "{far:?}");
+    }
 }

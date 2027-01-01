@@ -155,7 +155,7 @@ impl StoichMatrix {
         let product = self
             .apply_in_layout(layout, &active, extents)
             .map_err(Reaction)?;
-        let mut rows = feed.rows().clone();
+        let mut rows = feed.rows().to_map();
         for (ix, umol) in product {
             let carry_nmol = match rows.get(&ix) {
                 Some(MaterialAmount::Species { carry_nmol, .. }) => *carry_nmol,

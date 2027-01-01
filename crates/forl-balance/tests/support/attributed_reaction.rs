@@ -162,7 +162,7 @@ impl Fixture {
         component: ComponentIx,
         amount: MaterialAmount,
     ) -> StreamInventory {
-        let mut rows = stream.rows().clone();
+        let mut rows = stream.rows().to_map();
         rows.insert(component, amount);
         StreamInventory::new(
             &self.layout,

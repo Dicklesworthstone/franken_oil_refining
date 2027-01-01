@@ -118,12 +118,14 @@ impl StreamInventory {
     ) -> Result<TbpProjection<A::Receipt>, TbpProjectionError<A::Error>> {
         use crate::transfer::allocate_checked;
         use forl_basis::RecipientWeight;
+        use std::sync::Arc;
         if self.layout_digest() != pair.coarse().digest() {
             return Err(TbpProjectionError::LayoutMismatch);
         }
         let mut rows = BTreeMap::new();
         let mut traces = BTreeMap::new();
         let mut receipts = Vec::new();
+        let mut amounts = Vec::with_capacity(5);
         let mut cuts = BTreeMap::new();
         let coarse_bins = u32::from(TbpGrid::FiveDegrees.bins());
         let fine_bins = u32::from(TbpGrid::OneDegree.bins());
@@ -180,6 +182,7 @@ impl StreamInventory {
                     cuts.insert(recipient.component, share_of(whole, part));
                 }
             }
+            let to: Arc<[RecipientWeight]> = recipients.into();
             let bulk = if known.is_some() { [0; 7] } else { bulk };
             let ash = if known.is_some() { 0 } else { ash };
             for (account, total) in bulk.into_iter().chain([ash, chlorine]).enumerate() {
@@ -187,13 +190,14 @@ impl StreamInventory {
                     continue;
                 }
                 let column = name(&[account as u8]);
-                let split = allocate_checked(kernel, column, i128::from(total), &recipients)
-                    .map_err(TbpProjectionError::Split)?;
-                for (child, &amount) in children.iter_mut().zip(split.amounts.iter()) {
+                let receipt =
+                    allocate_checked(kernel, column, i128::from(total), &to, &mut amounts)
+                        .map_err(TbpProjectionError::Split)?;
+                for (child, &amount) in children.iter_mut().zip(&amounts) {
                     // The checked allocation bounds every amount by the input i64.
                     child[account] = amount as i64;
                 }
-                receipts.push(split.receipt);
+                receipts.push(receipt);
             }
             for (recipient, child) in recipients.iter().zip(children) {
                 if child[..8] != [0; 8] {
@@ -209,7 +213,7 @@ impl StreamInventory {
         Ok(TbpProjection {
             inventory: Self::assembled(
                 pair.fine().split_columns(),
-                rows,
+                rows.into(),
                 traces,
                 self.structure().map(|s| Structure {
                     weights: s.weights,

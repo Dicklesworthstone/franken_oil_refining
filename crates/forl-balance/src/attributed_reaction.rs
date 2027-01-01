@@ -275,7 +275,7 @@ impl AttributedReactionCard {
             return Err(LayoutMismatch);
         }
         let changes = self.changes(extents)?;
-        let mut rows = feed.rows().clone();
+        let mut rows = feed.rows().to_map();
         for (&coordinate, change) in self.coordinates.iter().zip(changes) {
             match coordinate {
                 ReactionCoordinate::Species(ix) => {

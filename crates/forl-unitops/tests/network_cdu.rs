@@ -1023,7 +1023,7 @@ fn cdu_audit_rejects_cut_relabeling_even_when_atoms_and_caloric_energy_are_uncha
     let mut output = kernel.evaluate(&f.layout, &inputs, &[]).unwrap();
     let draw = Draw::Diesel as usize;
     let original = &output.outlets[draw];
-    let mut rows = original.inventory.rows().clone();
+    let mut rows = original.inventory.rows().to_map();
     for (component, delta) in [(LIGHT, -1), (HEAVY, 1)] {
         let MaterialAmount::Attributed { bulk_umol, .. } = rows.get_mut(&component).unwrap() else {
             panic!("attributed CDU product");

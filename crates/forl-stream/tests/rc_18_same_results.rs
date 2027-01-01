@@ -6,7 +6,7 @@ use forl_stream::{
     InventoryError, MaterialAmount, StreamInventory, TraceAccount,
 };
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SpeciesToken, probe_digests};
-use std::{cell::RefCell, collections::BTreeMap, rc::Rc};
+use std::{cell::RefCell, collections::BTreeMap, ops::Bound, rc::Rc};
 
 fn kind(name: &str) -> ReferenceKind {
     ReferenceKind::parse(name).unwrap()
@@ -207,7 +207,7 @@ fn element_sums_and_cut_masses_follow_the_plain_rule() {
 
         let mut masses = Ok(BTreeMap::new());
         for (ix, slot) in layout.slots() {
-            let row = stream.rows().get_key_value(ix);
+            let row = stream.rows().range(ix..=ix).next();
             let chlorine = TraceAccount::OrganicChlorine(*ix);
             let chlorine = stream.traces().get_key_value(&chlorine);
             let expected = mass_of(&atoms_of(&layout, row, chlorine), &weights);
@@ -246,6 +246,74 @@ fn element_sums_and_cut_masses_follow_the_plain_rule() {
     for z in [1, 6, 7, 8, 16, 17, 23, 28] {
         assert!(missing[z] > 20, "element {z}: {}", missing[z]);
     }
+}
+
+/// The rows of a stream lie in one block. Whoever reads them sees what a map of them would show, in whatever order they came.
+#[test]
+fn rows_read_like_a_map() {
+    let layout = layout(b"one");
+    let mut random = Random(18_187);
+    let (mut twice, mut backwards) = (0, 0);
+    for _ in 0..2_000 {
+        let stream = random.stream(&layout, 0);
+        let (rows, map) = (stream.rows(), stream.rows().to_map());
+        assert!(rows.iter().eq(&map) && rows.into_iter().rev().eq(map.iter().rev()));
+        assert!(rows.keys().eq(map.keys()) && rows.values().eq(map.values()));
+        assert_eq!((rows.len(), rows.is_empty()), (map.len(), map.is_empty()));
+        assert_eq!(rows.iter().len(), map.len());
+        assert_eq!(format!("{rows:?} {rows:#?}"), format!("{map:?} {map:#?}"));
+        for ix in (0..26).map(ComponentIx) {
+            assert_eq!(rows.get(&ix), map.get(&ix));
+            assert_eq!(rows.contains_key(&ix), map.contains_key(&ix));
+            if map.contains_key(&ix) {
+                assert_eq!(rows[&ix], map[&ix]);
+            }
+        }
+        let mut end = || {
+            let ix = ComponentIx(random.below(26) as u32);
+            match random.below(3) {
+                0 => Bound::Included(ix),
+                1 => Bound::Excluded(ix),
+                _ => Bound::Unbounded,
+            }
+        };
+        let (from, to) = (end(), end());
+        let within = |ix: &ComponentIx| {
+            (match from {
+                Bound::Included(from) => from <= *ix,
+                Bound::Excluded(from) => from < *ix,
+                Bound::Unbounded => true,
+            }) && match to {
+                Bound::Included(to) => *ix <= to,
+                Bound::Excluded(to) => *ix < to,
+                Bound::Unbounded => true,
+            }
+        };
+        let expected = map.iter().filter(|(ix, _)| within(ix));
+        assert!(rows.range((from, to)).eq(expected), "{from:?} to {to:?}");
+
+        // The same rows in another order, and with one of them a second time.
+        let mut mixed: Vec<_> = map.iter().map(|(&ix, &row)| (ix, row)).collect();
+        for k in (1..mixed.len()).rev() {
+            mixed.swap(k, random.below(k as u64 + 1) as usize);
+        }
+        backwards += u32::from(!mixed.is_sorted_by_key(|row| row.0));
+        let traces = || stream.traces().iter().map(|(&trace, &nmol)| (trace, nmol));
+        let again = StreamInventory::new(&layout, mixed.clone(), traces()).unwrap();
+        assert_eq!((&again, again.digest()), (&stream, stream.digest()));
+        let Some(&(ix, row)) = mixed.first() else {
+            continue;
+        };
+        let asked: Vec<_> = mixed.iter().take(5).map(|row| row.0).collect();
+        let part = stream.part(asked.iter().chain(&asked).copied(), []);
+        let expected = map.iter().filter(|(ix, _)| asked.contains(ix));
+        assert!(part.rows().iter().eq(expected));
+        mixed.insert(random.below(mixed.len() as u64 + 1) as usize, (ix, row));
+        let refused = StreamInventory::new(&layout, mixed, traces());
+        assert_eq!(refused, Err(InventoryError::DuplicateComponent(ix)));
+        twice += 1;
+    }
+    assert!(twice > 1_900 && backwards > 1_500, "{twice}, {backwards}");
 }
 
 /// Of any elements: amounts below nothing, sums that leave 128 bits, and atoms that no stream has.

@@ -275,7 +275,7 @@ fn traces_ash_heteroatoms_and_signed_recycle_carries_are_preserved() {
     let (layout, weights) = context();
     let card = card(&layout, &weights, configuration());
     let normal = feed(&layout, 1000, 1000, 500);
-    let mut rows = normal.rows().clone();
+    let mut rows = normal.rows().to_map();
     rows.insert(
         P,
         MaterialAmount::Attributed {

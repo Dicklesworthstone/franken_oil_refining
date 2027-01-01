@@ -497,7 +497,7 @@ impl<'a> YieldKernel<'a> {
         let mut rows: BTreeMap<ComponentIx, MaterialAmount> = BTreeMap::new();
         let mut traces = BTreeMap::new();
         if let [_, came] = inputs {
-            rows.clone_from(came.inventory.rows());
+            rows = came.inventory.rows().to_map();
             traces.clone_from(came.inventory.traces());
         }
         for (ix, umol) in gas {

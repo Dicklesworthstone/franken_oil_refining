@@ -4,6 +4,7 @@ use forl_balance::{ApportionmentError, IntegerApportioner};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, RecipientWeight};
 use forl_stream::{MaterialAmount, SplitError, StreamInventory, TraceAccount};
 use forl_types::{DependencyRef, Digest32, Encoder, ReferenceKind, SpeciesToken};
+use std::sync::Arc;
 
 /// SplitMix64: a fixed seed gives the same cases on every machine.
 struct Random(u64);
@@ -85,6 +86,7 @@ fn every_share_follows_the_plain_rule() {
     let mut random = Random(187);
     let column = Digest32::of("test.column", b"a");
     let (mut refused, mut left_over, mut many) = ([0; 3], [0; 17], 0);
+    let mut buffer = vec![7; 40];
     for round in 0..60_000 {
         // Nearly every split of a plant has a few recipients. More than eight take another path.
         let recipients = random.recipients(if round % 4 == 0 { 16 } else { 5 });
@@ -92,6 +94,16 @@ fn every_share_follows_the_plain_rule() {
         let size = size + i128::from(random.below(3));
         let total = if random.below(4) == 0 { -size } else { size };
         let split = IntegerApportioner.apportion(column, total, &recipients);
+        // With a list that others hold too and a buffer that still has the amounts of the last column.
+        let list: Arc<[_]> = recipients.clone().into();
+        let shared = IntegerApportioner.apportion_into(column, total, &list, &mut buffer);
+        match (&split, &shared) {
+            (Ok(split), Ok(receipt)) => {
+                assert_eq!((&*split.amounts, &split.receipt), (&*buffer, receipt));
+                assert!(Arc::ptr_eq(&receipt.recipients, &list));
+            }
+            _ => assert_eq!(split.as_ref().err(), shared.as_ref().err()),
+        }
         let (amounts, left) = match shares(total, &recipients) {
             Ok(shared) => shared,
             Err(refusal) => {

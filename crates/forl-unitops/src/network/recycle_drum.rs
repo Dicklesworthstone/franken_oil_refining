@@ -101,17 +101,21 @@ impl RecycleDrum {
 
     fn is_near(&self, held: &ProcessHoldup) -> Result<bool, DrumError> {
         let mut apart = Columns::default();
-        apart.add(&held.inventory, 1);
-        apart.add(&self.stock.inventory, -1);
+        if held.inventory != self.stock.inventory {
+            apart.add(&held.inventory, 1);
+            apart.add(&self.stock.inventory, -1);
+        }
         let reference = self.spec.card.reference();
         let [held, stock] = [held, &self.stock].map(|stock| stock.stored_energy_on(reference));
         let joules = i128::from(held?) - i128::from(stock?);
-        let most = |column: &Column| match column {
-            Column::Species(_) => 1_000 * i128::from(self.allowance.each),
-            Column::Part(..) | Column::Trace(_) => i128::from(self.allowance.each),
+        let each = i128::from(self.allowance.each);
+        let near = |row: &Row| {
+            let most = if row.is_cut { each } else { 1_000 * each };
+            row.counts.iter().all(|n| n.abs() <= most)
         };
         Ok(joules.abs() <= self.allowance.joules.into()
-            && apart.0.iter().all(|(column, n)| n.abs() <= most(column)))
+            && apart.rows.iter().all(near)
+            && apart.traces.values().all(|n| n.abs() <= each))
     }
 
     /// What is in the drum when `came` came and `left` left.
@@ -122,19 +126,24 @@ impl RecycleDrum {
         held: &ProcessHoldup,
         left: &ProcessStream,
     ) -> Result<ProcessHoldup, DrumError> {
-        let mut stays = Columns::default();
-        stays.add(&held.inventory, 1);
-        stays.add(&came.inventory, 1);
-        stays.add(&left.inventory, -1);
-        if stays.0.values().any(|&n| n < 0) {
-            return Err(DrumError::OffItsStock);
-        }
+        let inventory = if left.inventory == came.inventory {
+            held.inventory.clone()
+        } else {
+            let mut stays = Columns::default();
+            stays.add(&held.inventory, 1);
+            stays.add(&came.inventory, 1);
+            stays.add(&left.inventory, -1);
+            if stays.counts().any(|n| *n < 0) {
+                return Err(DrumError::OffItsStock);
+            }
+            stays.inventory(layout)?
+        };
         let reference = self.spec.card.reference();
         let held_j = held.stored_energy_on(reference)?;
         let left_j = left.flow_enthalpy_on(reference)?;
         let more = held_j.checked_sub(left_j).ok_or(EnthalpyError::Overflow)?;
         let closing = ProcessHoldup {
-            inventory: stays.inventory(layout)?,
+            inventory,
             energy: StoredInternalEnergy::from_total_enthalpy(came.enthalpy.add_heat(more)?, 0)?,
         };
         if self.is_near(&closing)? {
@@ -197,9 +206,7 @@ impl UnitKernel for RecycleDrum {
         leaves.add(&came.inventory, 1);
         leaves.add(&held.inventory, 1);
         leaves.add(&self.stock.inventory, -1);
-        for n in leaves.0.values_mut() {
-            *n = (*n).max(0);
-        }
+        leaves.counts().for_each(|n| *n = (*n).max(0));
         let inventory = leaves.inventory(layout)?;
         let reference = self.spec.card.reference();
         let more = if inventory.rows().is_empty() && inventory.traces().is_empty() {
@@ -230,68 +237,97 @@ impl UnitKernel for RecycleDrum {
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Column {
-    /// In nmol.
-    Species(ComponentIx),
-    /// An element of a cut, and its ash as the last.
-    Part(ComponentIx, usize),
-    Trace(TraceAccount),
+/// What there is of one component.
+struct Row {
+    ix: ComponentIx,
+    is_cut: bool,
+    /// The elements of a cut with its ash as the last, or a species in nmol as the first.
+    counts: [i128; 8],
 }
-
-const ASH: usize = 7;
 
 /// The accounts of material one by one, so that they can be subtracted.
 #[derive(Default)]
-struct Columns(BTreeMap<Column, i128>);
+struct Columns {
+    /// In the order of the components.
+    rows: Vec<Row>,
+    traces: BTreeMap<TraceAccount, i128>,
+}
 
 impl Columns {
     fn add(&mut self, inventory: &StreamInventory, sign: i128) {
-        let mut add = |column, n: i128| *self.0.entry(column).or_default() += sign * n;
+        let room = self.rows.len().max(inventory.rows().len());
+        let before = std::mem::replace(&mut self.rows, Vec::with_capacity(room));
+        let mut before = before.into_iter().peekable();
         for (&ix, &row) in inventory.rows() {
-            match row {
+            let (is_cut, counts) = match row {
                 MaterialAmount::Species { umol, carry_nmol } => {
                     let nmol = i128::from(umol) * 1_000 + i128::from(carry_nmol);
-                    add(Column::Species(ix), nmol);
+                    (false, [nmol, 0, 0, 0, 0, 0, 0, 0])
                 }
                 MaterialAmount::Attributed { bulk_umol, ash_ug } => {
-                    for (k, n) in bulk_umol.into_iter().chain([ash_ug]).enumerate() {
-                        add(Column::Part(ix, k), n.into());
-                    }
+                    let [c, h, s, n, o, ni, v] = bulk_umol.map(i128::from);
+                    (true, [c, h, s, n, o, ni, v, ash_ug.into()])
                 }
+            };
+            let mut counts = counts.map(|n| sign * n);
+            while let Some(row) = before.next_if(|row| (row.ix, row.is_cut) < (ix, is_cut)) {
+                self.rows.push(row);
             }
+            if let Some(same) = before.next_if(|row| (row.ix, row.is_cut) == (ix, is_cut)) {
+                counts
+                    .iter_mut()
+                    .zip(same.counts)
+                    .for_each(|(n, m)| *n += m);
+            }
+            self.rows.push(Row { ix, is_cut, counts });
         }
+        self.rows.extend(before);
         for (&trace, &n) in inventory.traces() {
-            add(Column::Trace(trace), n.into());
+            *self.traces.entry(trace).or_default() += sign * i128::from(n);
         }
+    }
+
+    fn counts(&mut self) -> impl Iterator<Item = &mut i128> {
+        let rows = self.rows.iter_mut().flat_map(|row| &mut row.counts);
+        rows.chain(self.traces.values_mut())
     }
 
     /// None of them is below zero.
     fn inventory(&self, layout: &ComponentLayout) -> Result<StreamInventory, InventoryError> {
-        let counts = |n: i128| i64::try_from(n).map_err(|_| InventoryError::Overflow);
-        let mut rows = BTreeMap::<ComponentIx, MaterialAmount>::new();
-        let mut traces = Vec::new();
-        for (&column, &n) in &self.0 {
-            match column {
-                Column::Species(ix) => {
-                    let umol = counts(n / 1_000)?;
-                    let carry_nmol = (n % 1_000) as i16;
-                    rows.insert(ix, MaterialAmount::Species { umol, carry_nmol });
+        let count = |n: i128| i64::try_from(n).map_err(|_| InventoryError::Overflow);
+        let mut rows = Vec::with_capacity(self.rows.len());
+        for row in &self.rows {
+            let [first, ..] = row.counts;
+            let amount = if row.is_cut {
+                let [c, h, s, n, o, ni, v, ash] = row.counts;
+                MaterialAmount::Attributed {
+                    bulk_umol: [
+                        count(c)?,
+                        count(h)?,
+                        count(s)?,
+                        count(n)?,
+                        count(o)?,
+                        count(ni)?,
+                        count(v)?,
+                    ],
+                    ash_ug: count(ash)?,
                 }
-                Column::Part(ix, k) => {
-                    let empty = MaterialAmount::Attributed {
-                        bulk_umol: [0; ASH],
-                        ash_ug: 0,
-                    };
-                    if let MaterialAmount::Attributed { bulk_umol, ash_ug } =
-                        rows.entry(ix).or_insert(empty)
-                    {
-                        *bulk_umol.get_mut(k).unwrap_or(ash_ug) = counts(n)?;
-                    }
+            } else {
+                MaterialAmount::Species {
+                    umol: count(first / 1_000)?,
+                    carry_nmol: (first % 1_000) as i16,
                 }
-                Column::Trace(trace) => traces.push((trace, counts(n)?)),
-            }
+            };
+            rows.push((row.ix, amount));
         }
-        StreamInventory::new(layout, rows, traces)
+        let traces = self
+            .traces
+            .iter()
+            .map(|(&trace, &n)| Ok((trace, count(n)?)));
+        StreamInventory::new(
+            layout,
+            rows,
+            traces.collect::<Result<Vec<_>, InventoryError>>()?,
+        )
     }
 }

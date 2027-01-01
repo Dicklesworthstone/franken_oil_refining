@@ -12,6 +12,7 @@ use forl_basis::{
 };
 use forl_stream::{MaterialAmount, StreamInventory, TraceAccount};
 use forl_types::{DependencyRef, Digest32, ReferenceKind, SpeciesToken};
+use std::sync::Arc;
 
 fn column() -> Digest32 {
     Digest32::of("test.column", b"layout-a/element-s/nmol")
@@ -148,8 +149,8 @@ fn a_receipt_replays_its_split_from_integers_alone() {
         |r| r.total += 1,
         |r| r.denominator += 1,
         |r| r.remainder_units += 1,
-        |r| r.recipients[0].weight += 40,
-        |r| r.recipients.swap(0, 1),
+        |r| Arc::make_mut(&mut r.recipients)[0].weight += 40,
+        |r| Arc::make_mut(&mut r.recipients).swap(0, 1),
     ];
     for (n, change) in changes.iter().enumerate() {
         let mut other = receipt.clone();

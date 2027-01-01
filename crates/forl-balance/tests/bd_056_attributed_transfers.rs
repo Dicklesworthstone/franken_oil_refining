@@ -130,7 +130,7 @@ impl Fixture {
         to: ComponentIx,
         column: Option<usize>,
     ) -> StreamInventory {
-        let mut rows = input.rows().clone();
+        let mut rows = input.rows().to_map();
         for (component, delta) in [(from, -1), (to, 1)] {
             let MaterialAmount::Attributed { bulk_umol, ash_ug } =
                 rows.get_mut(&component).unwrap()
@@ -476,7 +476,7 @@ fn every_residual_is_a_law_with_exit_three_and_its_own_remedy() {
     let f = Fixture::new();
     let feed = [f.feed()];
     let lose = |column: Option<usize>| {
-        let mut rows = feed[0].rows().clone();
+        let mut rows = feed[0].rows().to_map();
         let MaterialAmount::Attributed { bulk_umol, ash_ug } = rows.get_mut(&CUT_A).unwrap() else {
             panic!("a cut holds atoms and ash");
         };

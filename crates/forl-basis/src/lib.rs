@@ -33,6 +33,7 @@ pub use isomer::{
 };
 
 use forl_types::Digest32;
+use std::sync::Arc;
 
 /// Stable index in the caller's versioned component layout.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -66,6 +67,25 @@ pub trait ExactApportioner {
         total: i128,
         recipients: &[RecipientWeight],
     ) -> Result<ColumnSplit<Self::Receipt>, Self::Error>;
+
+    /// The same split for a caller with many columns for the same recipients. The amounts replace what `amounts` held, and the receipt may share
+    /// the list instead of copying it. It says what [`Self::apportion`] says.
+    ///
+    /// # Errors
+    ///
+    /// Those of [`Self::apportion`]. What `amounts` holds then means nothing.
+    fn apportion_into(
+        &self,
+        column: Digest32,
+        total: i128,
+        recipients: &Arc<[RecipientWeight]>,
+        amounts: &mut Vec<i128>,
+    ) -> Result<Self::Receipt, Self::Error> {
+        let split = self.apportion(column, total, recipients)?;
+        amounts.clear();
+        amounts.extend_from_slice(&split.amounts);
+        Ok(split.receipt)
+    }
 }
 
 pub mod realizability;
