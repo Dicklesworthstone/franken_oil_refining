@@ -13,7 +13,7 @@ use forl_claim::ClaimId;
 pub use forl_claim::{ActionCondition, ForecastRegistrationId};
 use forl_qty::Rational;
 use forl_types::{
-    AccessClass, ClockDecl, ClockName, Digest32, Encoder, PassportId, SeatId, SeatScope,
+    AccessClass, C1Float, ClockDecl, ClockName, Digest32, Encoder, PassportId, SeatId, SeatScope,
     SimDurationNs, SimTimeNs, TagId, UnitId,
 };
 
@@ -60,6 +60,10 @@ digest_ref!(
     BaselineForecastRef,
     /// Of a [`forl_claim::ScoringContract`] (§10.5).
     ScoringContractRef,
+    /// The entry that last confirmed what a passport says (§42.4).
+    KnowledgeRef,
+    /// A model that takes a passport's value: a planner's program, a scheduler, a blend (§42.4).
+    ModelRef,
 );
 
 opaque!(
@@ -105,6 +109,53 @@ impl Role {
         Role::Controller,
         Role::CapitalAllocator,
     ];
+}
+
+/// What one more unit of a limit would be worth (§42.4; E084). A degenerate program has many such prices. It names the
+/// lowest and the highest, and never one that stands for all.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DualRange {
+    lo: C1Float,
+    hi: C1Float,
+    degenerate: bool,
+}
+
+impl DualRange {
+    /// `None` if an end is no finite number, if they stand the wrong way round, or if a degenerate range is a point.
+    pub fn new(lo: f64, hi: f64, degenerate: bool) -> Option<Self> {
+        let range = lo.is_finite() && hi.is_finite() && lo <= hi;
+        (range && !(degenerate && lo == hi)).then(|| Self {
+            lo: C1Float::new(lo),
+            hi: C1Float::new(hi),
+            degenerate,
+        })
+    }
+
+    pub fn lo(self) -> f64 {
+        self.lo.value()
+    }
+
+    pub fn hi(self) -> f64 {
+        self.hi.value()
+    }
+
+    pub fn degenerate(self) -> bool {
+        self.degenerate
+    }
+}
+
+impl Canon for DualRange {
+    fn canon(&self, e: &mut Encoder) {
+        nested(e, |inner| {
+            inner.field(b"DualRange");
+            inner.field(b"lo");
+            self.lo.canon(inner);
+            inner.field(b"hi");
+            self.hi.canon(inner);
+            inner.field(b"degenerate");
+            self.degenerate.canon(inner);
+        });
+    }
 }
 
 impl Canon for Role {

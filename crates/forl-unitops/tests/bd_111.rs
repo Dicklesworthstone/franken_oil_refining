@@ -1,8 +1,17 @@
 //! BD-111: a limit that a unit checks is the one that it tells of.
 
+use forl_gym_contract::canon::Canon;
+use forl_gym_contract::{DualRange, KnowledgeRef, ModelRef, SeatRole};
+use forl_qty::{
+    Amount, Capacity, CapacityBasis, CapacityDenominator, CapacityStatus, MeasureUnitId, NoBasis,
+    Quantity, TemperatureDim,
+};
+use forl_types::{Digest32, SimDurationNs, SimTimeNs, UnitCardId};
+use forl_unitops::kind::{HeaderKind, HtService, LubeService, ServiceTag, UnitKind};
 use forl_unitops::network::limits::{End, LimitUse, Origin, check_all};
 use forl_unitops::network::published::ModelError;
 use forl_unitops::network::{PassportId, UnitId};
+use forl_unitops::passport::{ConstraintPassport, HorizonSegment, Value};
 
 fn limit(value: f64, supported: [f64; 2]) -> LimitUse {
     LimitUse::new(
@@ -159,4 +168,187 @@ fn a_passport_names_site_unit_and_limit() {
 fn an_origin_has_the_plans_name() {
     let names = Origin::ALL.map(Origin::as_str);
     assert_eq!(names, ["Physical", "Contract", "Permit", "ModelAssumption"]);
+}
+
+/// The plan's own list (§16.2.1), in its order and with its words.
+#[test]
+fn there_are_exactly_the_25_kinds_of_the_plan() {
+    let plan = "Cdu Vdu Desalter GasPlant Fcc Hcu Ht Reformer Isom Alky Poly Coker Visb Sda Smr Psa Sru Tgtu Amine Sws \
+                Lube AsphaltBlow Tank Header Flare";
+    let named: Vec<_> = UnitKind::ALL
+        .iter()
+        .map(|kind| format!("{kind:?}"))
+        .collect();
+    assert_eq!(named.join(" "), plan);
+    assert_eq!(named.len(), 25);
+    for &kind in UnitKind::ALL {
+        assert_eq!(kind.as_str(), format!("{kind:?}").to_ascii_lowercase());
+        assert_eq!(UnitKind::parse(kind.as_str()), Some(kind));
+        let card = UnitCardId::parse(&format!("card:{}:l1:some-law@1.0.0", kind.as_str())).unwrap();
+        assert_eq!(UnitKind::of_card(&card), Some(kind));
+        let id = format!("SITE-000227/{}-1", kind.as_str().to_ascii_uppercase());
+        assert_eq!(
+            UnitKind::of_unit(&UnitId::parse(&id).unwrap()),
+            Some(kind),
+            "{id}"
+        );
+    }
+    let splitter = UnitCardId::parse("card:splitter:l0:fixed@1.0.0").unwrap();
+    assert_eq!(UnitKind::of_card(&splitter), None);
+    let plant = UnitId::parse("SITE-000227/HYDROTREATER-1").unwrap();
+    assert_eq!(UnitKind::of_unit(&plant), None, "the id says HT");
+}
+
+#[test]
+fn a_service_is_a_tag_beside_one_kind() {
+    let words = |all: Vec<String>| all.join(" ");
+    let ht = HtService::ALL.iter().map(|one| format!("{one:?}"));
+    assert_eq!(
+        words(ht.collect()),
+        "Naphtha FccGasoline Kero Diesel Vgo Resid"
+    );
+    let lube = LubeService::ALL.iter().map(|one| format!("{one:?}"));
+    assert_eq!(
+        words(lube.collect()),
+        "Extraction SolventDewax HydroDewax Hydrofinish"
+    );
+    let header = HeaderKind::ALL.iter().map(|one| format!("{one:?}"));
+    assert_eq!(
+        words(header.collect()),
+        "H2 FuelGas SteamHp SteamMp SteamLp Bfw Condensate CoolingWater Power Wastewater"
+    );
+    assert_eq!(ServiceTag::Ht(HtService::Vgo).kind(), UnitKind::Ht);
+    assert_eq!(
+        ServiceTag::Lube(LubeService::Extraction).kind(),
+        UnitKind::Lube
+    );
+    assert_eq!(ServiceTag::Header(HeaderKind::H2).kind(), UnitKind::Header);
+}
+
+const DAY_NS: i64 = 86_400_000_000_000;
+
+fn day(n: i64) -> SimTimeNs {
+    SimTimeNs(n * DAY_NS)
+}
+
+fn evidence(n: u8) -> KnowledgeRef {
+    KnowledgeRef(Digest32::from_bytes([n; 32]))
+}
+
+/// So many thousand barrels on a day on which the unit runs, as its builder wrote.
+fn nameplate(thousand_barrels: i128) -> Value {
+    let stream_day = CapacityDenominator::StreamDay;
+    let basis = CapacityBasis::new(stream_day, CapacityStatus::Nameplate, None).unwrap();
+    let per_day = Amount::new(thousand_barrels * 1_000_000_000);
+    Value::from(&Capacity::new(per_day, basis).unwrap())
+}
+
+fn crude_tower() -> ConstraintPassport {
+    let ahead = |start, end, thousand_barrels, by| HorizonSegment {
+        start: day(start),
+        end: day(end),
+        value: nameplate(thousand_barrels),
+        evidence: evidence(by),
+    };
+    ConstraintPassport {
+        id: PassportId::parse("PP-SITE-000227-CDU-1-nameplate").unwrap(),
+        origin: Origin::Physical,
+        owner: SeatRole::UnitEngineer,
+        value: nameplate(100),
+        schedule: Some(vec![ahead(45, 81, 0, 2), ahead(81, 90, 60, 3)]),
+        evidence: evidence(1),
+        verified_at: day(10),
+        staleness_budget_ns: SimDurationNs(7 * DAY_NS),
+        consumers: vec![ModelRef(Digest32::from_bytes([9; 32]))],
+        dual: DualRange::new(0.8, 2.3, true),
+    }
+}
+
+/// §42.4's list, and every field is in the bytes: a passport that differs in one of them has other bytes.
+#[test]
+fn a_passport_has_the_plans_fields_and_each_is_in_its_bytes() {
+    assert_eq!(
+        ConstraintPassport::FIELDS.join(" "),
+        "id origin owner value schedule evidence verified_at staleness_budget_ns consumers dual"
+    );
+    let base = crude_tower();
+    let changes: [fn(&mut ConstraintPassport); 14] = [
+        |p| p.id = PassportId::parse("PP-SITE-000227-CDU-2-nameplate").unwrap(),
+        |p| p.origin = Origin::Permit,
+        |p| p.owner = SeatRole::Hse,
+        |p| p.value = nameplate(99),
+        |p| p.schedule = None,
+        |p| p.schedule.as_mut().unwrap()[0].start = day(44),
+        |p| p.schedule.as_mut().unwrap()[0].end = day(80),
+        |p| p.schedule.as_mut().unwrap()[1].value = nameplate(61),
+        |p| p.schedule.as_mut().unwrap()[1].evidence = evidence(4),
+        |p| p.evidence = evidence(4),
+        |p| p.verified_at = day(11),
+        |p| p.staleness_budget_ns = SimDurationNs(DAY_NS),
+        |p| p.consumers.clear(),
+        |p| p.dual = DualRange::new(0.8, 2.3, false),
+    ];
+    let mut seen = vec![base.canonical_bytes()];
+    for change in changes {
+        let mut other = base.clone();
+        change(&mut other);
+        seen.push(other.canonical_bytes());
+    }
+    let all = seen.len();
+    seen.sort();
+    seen.dedup();
+    assert_eq!(seen.len(), all);
+    assert_eq!(base.canonical_bytes(), crude_tower().canonical_bytes());
+}
+
+/// E084: the prices of a degenerate program are a range and never a point.
+#[test]
+fn a_degenerate_dual_is_never_a_point() {
+    assert_eq!(DualRange::new(1.5, 1.5, true), None);
+    let one = DualRange::new(1.5, 1.5, false).unwrap();
+    assert_eq!((one.lo(), one.hi(), one.degenerate()), (1.5, 1.5, false));
+    let range = DualRange::new(0.8, 2.3, true).unwrap();
+    assert_eq!(
+        (range.lo(), range.hi(), range.degenerate()),
+        (0.8, 2.3, true)
+    );
+    for (lo, hi) in [(2.3, 0.8), (f64::NAN, 1.0), (0.0, f64::INFINITY)] {
+        assert_eq!(DualRange::new(lo, hi, false), None, "{lo} to {hi}");
+    }
+}
+
+#[test]
+fn a_value_keeps_its_unit_and_its_basis() {
+    let capacity = nameplate(100).capacity().unwrap();
+    assert_eq!(capacity.basis().per(), CapacityDenominator::StreamDay);
+    assert_eq!(Value::from(&capacity), nameplate(100));
+
+    let unit = MeasureUnitId::parse("K").unwrap();
+    let kelvin = |value| Quantity::<TemperatureDim>::new(value, unit.clone(), NoBasis).unwrap();
+    let value = Value::from(&kelvin(672.04));
+    assert_eq!(value, Value::from(&kelvin(672.04)));
+    assert_ne!(value, Value::from(&kelvin(672.03)));
+    assert!(value.capacity().is_err());
+}
+
+#[test]
+fn a_confirmation_grows_old_and_a_schedule_says_what_comes() {
+    let passport = crude_tower();
+    for (now, stale) in [(9, true), (10, false), (17, false), (18, true)] {
+        assert_eq!(passport.is_stale(day(now)), stale, "day {now}");
+    }
+    assert!(passport.is_stale(SimTimeNs(i64::MAX)) && passport.is_stale(SimTimeNs(i64::MIN)));
+    for (now, barrels, by) in [
+        (44, 100, 1),
+        (45, 0, 2),
+        (80, 0, 2),
+        (81, 60, 3),
+        (90, 100, 1),
+    ] {
+        assert_eq!(
+            passport.at(day(now)),
+            (&nameplate(barrels), evidence(by)),
+            "day {now}"
+        );
+    }
 }

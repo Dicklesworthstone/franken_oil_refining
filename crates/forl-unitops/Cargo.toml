@@ -10,6 +10,7 @@ repository.workspace = true
 [dependencies]
 forl-assay.workspace = true
 forl-basis.workspace = true
+forl-gym-contract.workspace = true
 forl-qty.workspace = true
 forl-thermo-bridge.workspace = true
 forl-balance = { path = "../forl-balance" }

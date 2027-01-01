@@ -25,6 +25,9 @@ Canonical values only: manifests, seat specs, orders and the seat's declared cha
 - Canonical bytes (`canon::Canon`) for every type; each record writes its type name and field names, so a reordered
   field changes every digest over it.
 
+- `KnowledgeRef`, `ModelRef` and `DualRange`, which forl-unitops' `ConstraintPassport` holds (§42.4). A degenerate dual range
+  with two equal ends cannot be made.
+
 ## Refusals
 
 This crate raises none; the registered raisers map its typed errors:

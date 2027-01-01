@@ -284,7 +284,21 @@ Of many trays, beds or stations, the one with the least room is told.
   law's range. Mixers, splitters, the dispatch of fuel gas, the Claus furnace's air and the batch store check no such value
   and tell of none. A heat duty whose two ends are one is prescribed and is no limit, and neither is
   one between the smallest and the largest `i64`, which mean that there is no end.
-- Not here yet: `ConstraintPassport` with its owner, evidence and dual range, and `registries/unit_cards.toml`.
+
+`passport::ConstraintPassport` is what a plan, a card or a handoff cites of a limit (§42.4): its id, origin, owner, value,
+schedule, evidence, age and dual range. It has canonical bytes, and no schema is frozen.
+
+- Its value is a `Quantity` with its basis, or a `Capacity` that says which day is meant. Whoever reads it names the
+  dimension, and another one is refused.
+- `is_stale` holds once the confirmation is older than the passport allows, and for one that lies ahead. Who is then woken
+  is not decided here (BD-180).
+- `at` takes the value of the schedule's segment that holds the instant. An end belongs to what follows.
+- Nothing makes passports of the limits yet. That takes an owner and evidence, which a card has to name
+  (`registries/unit_cards.toml`, not written).
+
+`kind::UnitKind` has the 25 kinds of §16.2.1. What a hydrotreater, a lube plant or a header works on is a `ServiceTag`.
+`of_card` and `of_unit` read the kind from an id. Cards of splitters, sites and the like name no kind, and nothing refuses
+them yet.
 
 ## Reacting L0 conversion vectors (BD-119, partial)
 
@@ -1888,6 +1902,7 @@ and `scripts/plant/cracker_runs_reference.py` and `cracker_follows_reference.py`
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
+  { name = "identity", paths = ["src/kind.rs", "src/passport.rs"] },
   { name = "network", paths = ["src/network.rs", "src/network/**/*.rs"] },
   { name = "units", paths = ["src/amine.rs", "src/amine/**/*.rs", "src/amine_regenerator.rs", "src/cdu.rs", "src/cdu/**/*.rs", "src/coker.rs", "src/coker/**/*.rs", "src/column.rs", "src/column/**/*.rs", "src/combustion.rs", "src/cooling_water.rs", "src/crude.rs", "src/crude/**/*.rs", "src/desalter.rs", "src/draw.rs", "src/fcc.rs", "src/fcc/**/*.rs", "src/fouling.rs", "src/fouling/**/*.rs", "src/fuel_gas.rs", "src/fug.rs", "src/fug/**/*.rs", "src/gas_plant.rs", "src/gas_plant/**/*.rs", "src/heater.rs", "src/heater/**/*.rs", "src/hydrodenitrogenation.rs", "src/hydrogen_header.rs", "src/hydrotreater.rs", "src/hydrotreater/**/*.rs", "src/kremser.rs", "src/l0.rs", "src/l0/**/*.rs", "src/oxidation.rs", "src/psa.rs", "src/pumparound.rs", "src/recovery.rs", "src/reformer.rs", "src/reformer/**/*.rs", "src/response.rs", "src/separation.rs", "src/slate.rs", "src/smr.rs", "src/smr/**/*.rs", "src/sru.rs", "src/sws.rs", "src/sws/**/*.rs", "src/tgtu.rs", "src/thermal_flash.rs", "src/thermal_flash/**/*.rs", "src/vacuum.rs", "src/wash.rs", "src/wastewater.rs"] },
 ]

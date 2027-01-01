@@ -917,6 +917,7 @@ dependencies = [
  "forl-assay",
  "forl-balance",
  "forl-basis",
+ "forl-gym-contract",
  "forl-qty",
  "forl-stream",
  "forl-tankage",
