@@ -29,6 +29,8 @@ pub const LINT_IDS: &[&str] = &["L-1", "L-2", "L-4"];
 
 /// Who may make exact integers (INV-RET-14, BD-046): the crates that keep a ledger that closes, and the crate that defines them.
 const LEDGERS: [&str; 4] = ["forl-stream", "forl-balance", "forl-ledger", "forl-claim"];
+/// The traits that `forl-balance` alone implements, outside of tests (FE-35, BD-376.2). The others get them handed in.
+const SOLE_IMPLS: [&str; 2] = ["ExactApportioner", "RealizabilityOracle"];
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Registry
@@ -1214,30 +1216,34 @@ pub fn lint_with(
                 .map_err(|e| (2, format!("source {rel} does not parse: {e}")))?;
             // Cargo lends a feature to the whole build, so the constructor is looked for in every other crate's source too.
             let at = |word: &str| scan.names.iter().find(|(name, _)| name == word);
-            if opts.runs("L-4")
-                && !LEDGERS.contains(&name.as_str())
+            let found_at = |line: usize, lint, subcase, target: &str, detail| Finding {
+                file: rel.clone(),
+                line,
+                ..finding(lint, subcase, name, target, detail)
+            };
+            let mut confined = |subcase, target: &str, line: usize, detail| {
+                let found = found_at(line, "L-4", subcase, target, detail);
+                report.findings.extend(opts.runs("L-4").then_some(found));
+            };
+            if !LEDGERS.contains(&name.as_str())
                 && let (Some(_), Some((_, line))) = (at("ExactValue"), at("from_int"))
             {
                 let detail = format!("`{name}` makes an exact integer; only a ledger may");
-                let mut found = finding("L-4", "c0_exact", name, "forl-claim", detail);
-                (found.file, found.line) = (rel.clone(), *line);
-                report.findings.push(found);
+                confined("c0_exact", "forl-claim", *line, detail);
             }
-            for (used, line) in scan.names.iter().filter(|_| opts.runs("L-4")) {
+            for (used, line) in &scan.names {
                 if let Some(u) = named.get(used)
                     && let Some(only) = u.sole_importer.as_deref().filter(|only| only != name)
                 {
-                    report.findings.push(Finding {
-                        lint: "L-4".into(),
-                        subcase: "confined_path".into(),
-                        krate: name.clone(),
-                        target: u.name.clone(),
-                        file: rel.clone(),
-                        line: *line,
-                        detail: format!(
-                            "`{name}` has a path into `{used}`, which only `{only}` may name"
-                        ),
-                    });
+                    let detail =
+                        format!("`{name}` has a path into `{used}`, which only `{only}` may name");
+                    confined("confined_path", &u.name, *line, detail);
+                }
+            }
+            for (what, line) in scan.impls.iter().filter(|_| name != "forl-balance") {
+                if SOLE_IMPLS.contains(&what.as_str()) {
+                    let detail = format!("`{name}` implements `{what}`; only `forl-balance` may");
+                    confined("sole_impl", "forl-balance", *line, detail);
                 }
             }
             if !opts.runs("L-2") {
@@ -1245,19 +1251,13 @@ pub fn lint_with(
             }
             if row.layer == "S0" {
                 for hit in scan.io {
-                    report.findings.push(Finding {
-                        lint: "L-2".into(),
-                        subcase: "source_io_path".into(),
-                        krate: name.clone(),
-                        target: String::new(),
-                        file: rel.clone(),
-                        line: hit.line,
-                        detail: format!(
-                            "(b) S0 `{name}` uses `{}`{}; S0 performs no IO, file loading lives in S1/V (FE-02)",
-                            hit.path,
-                            if hit.in_test { " in test code" } else { "" }
-                        ),
-                    });
+                    let detail = format!(
+                        "(b) S0 `{name}` uses `{}`{}; S0 performs no IO, file loading lives in S1/V (FE-02)",
+                        hit.path,
+                        if hit.in_test { " in test code" } else { "" }
+                    );
+                    let found = found_at(hit.line, "L-2", "source_io_path", "", detail);
+                    report.findings.push(found);
                 }
             }
             for decl in scan.formats {
@@ -1267,19 +1267,15 @@ pub fn lint_with(
                     &reg.formats.digest_home
                 };
                 if name != home {
-                    report.findings.push(Finding {
-                        lint: "L-2".into(),
-                        subcase: "format_declared_outside_s0".into(),
-                        krate: name.clone(),
-                        target: String::new(),
-                        file: rel.clone(),
-                        line: decl.line,
-                        detail: format!(
-                            "(c) {} crate `{name}` declares {} `{}`; durable formats live in S0 (`{home}`). Implement \
-                             or use the S0 item instead",
-                            row.layer, decl.kind, decl.item
-                        ),
-                    });
+                    let detail = format!(
+                        "(c) {} crate `{name}` declares {} `{}`; durable formats live in S0 (`{home}`). Implement \
+                         or use the S0 item instead",
+                        row.layer, decl.kind, decl.item
+                    );
+                    let what = "format_declared_outside_s0";
+                    report
+                        .findings
+                        .push(found_at(decl.line, "L-2", what, "", detail));
                 }
             }
             if row.layer != "S0" {

@@ -6,8 +6,7 @@
 //! pressure moves its light gas and its coke but not its hydrogen. Carbon and hydrogen close exactly in whole micromoles, and
 //! coke stays on the catalyst as a holdup. [`super::train`] computes the reactors from published kinetics.
 
-use forl_balance::{ApportionmentError, IntegerApportioner};
-use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
+use forl_balance::{ApportionmentError, ModelWeights};
 use forl_types::Digest32;
 use std::fmt;
 
@@ -351,36 +350,16 @@ impl ReformerL1Card {
         let c5_plus_mass_frac = (1.0 - lpg_gas_mass_frac - h2_mass_frac - coke_mass_frac).max(0.65); // numbers: invented
 
         // Exact integer carbon apportionment across reformate, LPG/gas, and catalyst coke holdup (INV-PS-05).
-        let scale = 1_000_000_000u64;
-        let coke_c_w = ((coke_mass_frac * (scale as f64)).round() as u64).max(1);
-        let lpg_c_w = ((lpg_gas_mass_frac * (scale as f64)).round() as u64).max(1);
-        let ref_c_w = scale.saturating_sub(coke_c_w + lpg_c_w).max(1);
-        let apportioner = IntegerApportioner;
-        let col_c = Digest32::of(
+        let gas_and_coke = lpg_gas_mass_frac + coke_mass_frac;
+        let shares = [1.0 - gas_and_coke, lpg_gas_mass_frac, coke_mass_frac];
+        let column = Digest32::of(
             "forl.reformer.apportion.c.v1",
             REFORMER_L1_CARD_ID.as_bytes(),
         );
-        let split_c = apportioner
-            .apportion(
-                col_c,
-                input.feed_c_umol,
-                &[
-                    RecipientWeight {
-                        component: ComponentIx(0),
-                        weight: ref_c_w,
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(1),
-                        weight: lpg_c_w,
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(2),
-                        weight: coke_c_w,
-                    },
-                ],
-            )
+        let split = ModelWeights::new(&shares, 1_000_000_000)
+            .and_then(|weights| weights.apportion(column, input.feed_c_umol))
             .map_err(ReformerError::Apportionment)?;
-        let (ref_c, lpg_c, coke_c) = (split_c.amounts[0], split_c.amounts[1], split_c.amounts[2]);
+        let (ref_c, lpg_c, coke_c) = (split.amounts[0], split.amounts[1], split.amounts[2]);
 
         // Check CCR regeneration capacity (FORL-REF-111).
         let coke_rate_umol_c_s = ((coke_c as f64) / input.step_seconds).ceil() as i128;

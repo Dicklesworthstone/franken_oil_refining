@@ -282,8 +282,8 @@ pub const ROSTER: &[Row] = &[
     row(
         "FE-35 sole impl",
         "ExactApportioner/RealizabilityOracle implemented only in forl-balance",
-        "xtask (unnamed)",
-        None,
+        "xtask lint deps",
+        DEPS,
         &[],
         "BD-376.2",
         "applied P3R-R1, request row 20",

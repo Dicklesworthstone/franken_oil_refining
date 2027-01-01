@@ -8,8 +8,7 @@ pub mod decoking;
 pub mod parcel;
 pub mod wall;
 
-use forl_balance::{ApportionmentError, IntegerApportioner};
-use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
+use forl_balance::{ApportionmentError, ModelWeights};
 use forl_qty::det;
 use forl_types::{ClockDecl, ClockName, Digest32, SimDurationNs, TimeRefusal};
 use std::fmt;
@@ -456,6 +455,22 @@ enum CokeRateBasis {
     WeighedParcel,
 }
 
+/// Split a column by shares that this card computed, in billionths.
+fn shared<const N: usize>(
+    tag: &'static str,
+    total: i128,
+    shares: &[f64; N],
+) -> Result<[i128; N], CokerError> {
+    if total == 0 {
+        return Ok([0; N]);
+    }
+    let column = Digest32::of(tag, COKER_L1_VOLK_CARD_ID.as_bytes());
+    let split = ModelWeights::new(shares, 1_000_000_000)
+        .and_then(|weights| weights.apportion(column, total))
+        .map_err(CokerError::Apportionment)?;
+    Ok(std::array::from_fn(|product| split.amounts[product]))
+}
+
 impl DelayedCokerL1Card {
     /// Solve delayed coker step using Volk et al. (2002) yields + exact `i128` element closure.
     pub fn solve(&self, input: &CokerStepInput) -> Result<CokerStepOutput, CokerError> {
@@ -538,48 +553,14 @@ impl DelayedCokerL1Card {
         // Step 5 (§13.3): exact integer carbon apportionment across coke, gas, naphtha, gas oil.
         // Coke is carbon-rich (~92 wt% C vs ~85 wt% C average feed), so weight carbon accordingly.
         // The four shares of carbon are chosen, not measured.
-        let scale = 1_000_000_000u64;
-        let raw_c_coke = yields.coke * 0.92; // numbers: invented
-        let raw_c_gas = yields.gas * 0.78; // numbers: invented
-        let raw_c_naph = yields.naphtha * 0.84; // numbers: invented
-        let raw_c_go = yields.gas_oil * 0.86; // numbers: invented
-        let raw_c_sum = raw_c_coke + raw_c_gas + raw_c_naph + raw_c_go;
-        let w = |x: f64| -> u64 { ((x / raw_c_sum) * (scale as f64)).round().max(1.0) as u64 };
-        let apportioner = IntegerApportioner;
-        let col_c = Digest32::of(
-            "forl.coker.apportion.c.v1",
-            COKER_L1_VOLK_CARD_ID.as_bytes(),
-        );
-        let split_c = apportioner
-            .apportion(
-                col_c,
-                input.feed_c_umol,
-                &[
-                    RecipientWeight {
-                        component: ComponentIx(0),
-                        weight: w(raw_c_coke),
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(1),
-                        weight: w(raw_c_gas),
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(2),
-                        weight: w(raw_c_naph),
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(3),
-                        weight: w(raw_c_go),
-                    },
-                ],
-            )
-            .map_err(CokerError::Apportionment)?;
-        let (coke_c, gas_c, naph_c, go_c) = (
-            split_c.amounts[0],
-            split_c.amounts[1],
-            split_c.amounts[2],
-            split_c.amounts[3],
-        );
+        let carbon = [
+            yields.coke * 0.92,    // numbers: invented
+            yields.gas * 0.78,     // numbers: invented
+            yields.naphtha * 0.84, // numbers: invented
+            yields.gas_oil * 0.86, // numbers: invented
+        ];
+        let [coke_c, gas_c, naph_c, go_c] =
+            shared("forl.coker.apportion.c.v1", input.feed_c_umol, &carbon)?;
 
         // Exact integer hydrogen apportionment: coke H from composition card,
         // remaining H apportioned across gas (H/C ~ 3.0), naphtha (H/C ~ 2.0), gas oil (H/C ~ 1.65).
@@ -587,107 +568,20 @@ impl DelayedCokerL1Card {
             .round()
             .min((input.feed_h_umol as f64) * 0.45) as i128; // numbers: invented
         let rem_h = input.feed_h_umol - coke_h;
-        let h_gas_raw = (gas_c as f64) * 3.0; // numbers: invented
-        let h_naph_raw = (naph_c as f64) * 2.0;
-        let h_go_raw = (go_c as f64) * 1.65; // numbers: invented
-        let h_sum = h_gas_raw + h_naph_raw + h_go_raw;
-        let wh = |x: f64| -> u64 {
-            if h_sum > 0.0 {
-                ((x / h_sum) * (scale as f64)).round().max(1.0) as u64
-            } else {
-                1
-            }
-        };
-        let col_h = Digest32::of(
-            "forl.coker.apportion.h.v1",
-            COKER_L1_VOLK_CARD_ID.as_bytes(),
-        );
-        let split_h = apportioner
-            .apportion(
-                col_h,
-                rem_h,
-                &[
-                    RecipientWeight {
-                        component: ComponentIx(0),
-                        weight: wh(h_gas_raw),
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(1),
-                        weight: wh(h_naph_raw),
-                    },
-                    RecipientWeight {
-                        component: ComponentIx(2),
-                        weight: wh(h_go_raw),
-                    },
-                ],
-            )
-            .map_err(CokerError::Apportionment)?;
-        let (gas_h, naph_h, go_h) = (split_h.amounts[0], split_h.amounts[1], split_h.amounts[2]);
+        let hydrogen = [
+            gas_c as f64 * 3.0, // numbers: invented
+            naph_c as f64 * 2.0,
+            go_c as f64 * 1.65, // numbers: invented
+        ];
+        let [gas_h, naph_h, go_h] = shared("forl.coker.apportion.h.v1", rem_h, &hydrogen)?;
 
         // Exact integer S and N partitioning into coke + liquid/gas products.
-        let apportion_heteroatom =
-            |total: i128, coke_frac: f64, tag: &'static str| -> Result<[i128; 4], CokerError> {
-                if total == 0 {
-                    return Ok([0; 4]);
-                }
-                if coke_frac >= 1.0 {
-                    return Ok([total, 0, 0, 0]);
-                }
-                let rem = 1.0 - coke_frac;
-                let w0 = (coke_frac * (scale as f64)).round() as u64;
-                let w1 = ((rem * 0.25 * (scale as f64)).round() as u64).max(1); // numbers: invented
-                let w2 = ((rem * 0.15 * (scale as f64)).round() as u64).max(1); // numbers: invented
-                let w3 = ((rem * 0.60 * (scale as f64)).round() as u64).max(1); // numbers: invented
-                let col = Digest32::of(tag, COKER_L1_VOLK_CARD_ID.as_bytes());
-                if w0 == 0 {
-                    let s = apportioner
-                        .apportion(
-                            col,
-                            total,
-                            &[
-                                RecipientWeight {
-                                    component: ComponentIx(1),
-                                    weight: w1,
-                                },
-                                RecipientWeight {
-                                    component: ComponentIx(2),
-                                    weight: w2,
-                                },
-                                RecipientWeight {
-                                    component: ComponentIx(3),
-                                    weight: w3,
-                                },
-                            ],
-                        )
-                        .map_err(CokerError::Apportionment)?;
-                    return Ok([0, s.amounts[0], s.amounts[1], s.amounts[2]]);
-                }
-                let s = apportioner
-                    .apportion(
-                        col,
-                        total,
-                        &[
-                            RecipientWeight {
-                                component: ComponentIx(0),
-                                weight: w0,
-                            },
-                            RecipientWeight {
-                                component: ComponentIx(1),
-                                weight: w1,
-                            },
-                            RecipientWeight {
-                                component: ComponentIx(2),
-                                weight: w2,
-                            },
-                            RecipientWeight {
-                                component: ComponentIx(3),
-                                weight: w3,
-                            },
-                        ],
-                    )
-                    .map_err(CokerError::Apportionment)?;
-                Ok([s.amounts[0], s.amounts[1], s.amounts[2], s.amounts[3]])
-            };
+        let apportion_heteroatom = |total: i128, coke_frac: f64, tag: &'static str| {
+            let coke = coke_frac.min(1.0);
+            let rest = 1.0 - coke;
+            // numbers: invented
+            shared(tag, total, &[coke, rest * 0.25, rest * 0.15, rest * 0.60])
+        };
         let [coke_s, gas_s, naph_s, go_s] = apportion_heteroatom(
             input.feed_s_umol,
             self.coke_composition.sulfur_to_coke_frac,

@@ -175,6 +175,8 @@ fixture_tests!(
     fs_qty_path_planted,
     c0_exact_planted,
     c0_exact_honest,
+    sole_impl_planted,
+    sole_impl_honest,
     dev_only_asupersync_planted,
     dev_only_fs_qty_planted,
     edge_not_in_crate_table_planted,

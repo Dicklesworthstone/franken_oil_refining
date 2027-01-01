@@ -13,6 +13,7 @@
 //!   pattern of `registries/crates.toml` `[formats]`. The caller decides which crate is the home.
 //! - **The paths of L-4.** Every name in each path, `use` and `extern crate`, so that a re-export is seen too. The caller
 //!   holds them against the crates that only one importer may name.
+//! - **Implemented traits.** The caller knows which of them one crate alone may implement (FE-35).
 //! - **Advisory (guidance, not a plan requirement).** §62.3 domain tags (`forl.<name>.v<N>`) declared as `const` or
 //!   `static` string values.
 
@@ -44,6 +45,8 @@ pub struct Scan {
     pub domain_tags: Vec<Decl>,
     /// Each name of each path, as written and with `use` aliases resolved, and its line.
     pub names: BTreeSet<(String, usize)>,
+    /// The traits that code outside the tests implements, by their own names, and the line.
+    pub impls: Vec<(String, usize)>,
 }
 
 /// Denied path prefixes, as segment lists. `*` matches any one segment. The flag is `true` when the path is denied in
@@ -194,6 +197,11 @@ fn collect_uses(
     }
 }
 
+fn segments(path: &syn::Path) -> Vec<String> {
+    let name = |s: &syn::PathSegment| s.ident.unraw().to_string();
+    path.segments.iter().map(name).collect()
+}
+
 struct Visitor<'a> {
     aliases: BTreeMap<String, Vec<String>>,
     test_depth: usize,
@@ -289,6 +297,11 @@ impl<'ast> Visit<'ast> for Visitor<'_> {
     fn visit_item_impl(&mut self, i: &'ast syn::ItemImpl) {
         let t = attrs_mark_test(&i.attrs);
         self.test_depth += usize::from(t);
+        if let (false, Some((_, path, _))) = (self.in_test(), &i.trait_) {
+            let line = i.impl_token.span.start().line;
+            let name = self.resolve(&segments(path)).pop();
+            self.out.impls.extend(name.map(|name| (name, line)));
+        }
         syn::visit::visit_item_impl(self, i);
         self.test_depth -= usize::from(t);
     }
@@ -341,13 +354,8 @@ impl<'ast> Visit<'ast> for Visitor<'_> {
     }
 
     fn visit_path(&mut self, p: &'ast syn::Path) {
-        let segs: Vec<String> = p
-            .segments
-            .iter()
-            .map(|s| s.ident.unraw().to_string())
-            .collect();
         if let Some(first) = p.segments.first() {
-            self.check_path(&segs, first.ident.span().start().line);
+            self.check_path(&segments(p), first.ident.span().start().line);
         }
         syn::visit::visit_path(self, p);
     }

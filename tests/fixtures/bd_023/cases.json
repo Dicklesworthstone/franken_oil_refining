@@ -450,6 +450,35 @@
    "registry": "planted/same_layer_cycle_planted/crates.toml"
   },
   {
+   "case": "sole_impl_honest",
+   "dir": "honest/sole_impl_honest",
+   "exit": 0,
+   "findings": [],
+   "kind": "honest",
+   "registry": null
+  },
+  {
+   "case": "sole_impl_planted",
+   "dir": "planted/sole_impl_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-thermo-bridge",
+     "file": "crates/forl-thermo-bridge/src/lib.rs",
+     "lint": "L-4",
+     "subcase": "sole_impl"
+    },
+    {
+     "crate": "forl-assay",
+     "file": "crates/forl-assay/src/lib.rs",
+     "lint": "L-4",
+     "subcase": "sole_impl"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
    "case": "source_only_mutation_planted",
    "dir": "planted/source_only_mutation_planted",
    "exit": 8,

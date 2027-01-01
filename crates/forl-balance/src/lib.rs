@@ -10,9 +10,11 @@ pub mod molecular_balance;
 pub mod plant_energy;
 mod reaction;
 pub mod realizability;
+mod shares;
 pub mod trace;
 pub mod unit_step;
 pub use reaction::{FormulaColumn, ReactionColumn, ReactionError, ReactionExtent, StoichMatrix};
+pub use shares::ModelWeights;
 
 use forl_basis::{ColumnSplit, ExactApportioner, RecipientWeight};
 use forl_types::{Digest32, DigestEncoder};
@@ -21,6 +23,7 @@ use std::fmt;
 
 /// Exact card weights are consumed verbatim. No floating-point model weight
 /// conversion enters this implementation or the verification of its receipt.
+/// A model's floating shares become integer weights in [`ModelWeights`].
 #[derive(Clone, Copy, Debug, Default)]
 pub struct IntegerApportioner;
 
@@ -31,6 +34,8 @@ pub enum ApportionmentError {
     ZeroDenominator,
     DenominatorOverflow,
     ProductOutOfRange,
+    /// A model's shares are negative, no numbers or all nothing, or are asked for in parts finer than a float has.
+    InvalidShares,
 }
 
 impl ApportionmentError {
@@ -47,19 +52,51 @@ impl fmt::Display for ApportionmentError {
 
 impl std::error::Error for ApportionmentError {}
 
-/// Replay inputs for exact card weights (zero quantization deviation).
-/// Version 1 fixes the checked i128 product domain and lowest-index tie rule.
+/// Who gets the units left over among recipients whose remainders tie. There is one rule.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TieOrder {
+    /// The one with the lower [`ComponentIx`](forl_basis::ComponentIx), which a layout never moves.
+    StableComponentIx,
+}
+
+/// What a split may be asked. There is one domain.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ApportionmentDomain {
+    /// The total times each weight fits into an i128, and the sum of the weights into a u64.
+    CheckedI128Product,
+}
+
+/// Everything that a split followed from, so that integers alone replay it.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ApportionmentReceipt {
     pub column: Digest32,
     pub total: i128,
     pub recipients: Box<[RecipientWeight]>,
     pub denominator: u64,
+    /// How far the integer weights may be from the shares that a model computed, in parts of 2^64: no share is further off.
+    /// A card's weights are what the card says, so nothing.
+    pub weight_deviation: u64,
     pub remainder_units: u32,
+    pub tie_order: TieOrder,
+    pub domain: ApportionmentDomain,
 }
 
 impl ApportionmentReceipt {
-    /// Provisional identity of the inputs and the replay rule.
+    /// Are these the amounts that the receipt gives?
+    pub fn verify(&self, amounts: &[i128]) -> bool {
+        let replay = IntegerApportioner.apportion(self.column, self.total, &self.recipients);
+        replay.is_ok_and(|split| {
+            let weight_deviation = self.weight_deviation;
+            let receipt = Self {
+                weight_deviation,
+                ..split.receipt
+            };
+            *split.amounts == *amounts && receipt == *self
+        })
+    }
+
+    /// Provisional identity of the inputs and the replay rule. The name fixes the tie order and the domain, and a deviation is
+    /// told only where there is one.
     pub fn digest(&self) -> Digest32 {
         let mut body = DigestEncoder::new("forl.balance.exact-card-apportionment.provisional.v1");
         body.field(self.column.as_bytes());
@@ -69,6 +106,10 @@ impl ApportionmentReceipt {
         for recipient in &self.recipients {
             body.field(&recipient.component.0.to_le_bytes());
             body.field(&recipient.weight.to_le_bytes());
+        }
+        if self.weight_deviation != 0 {
+            body.field(b"weight-deviation");
+            body.field(&self.weight_deviation.to_le_bytes());
         }
         body.digest()
     }
@@ -80,10 +121,15 @@ impl ApportionmentReceipt {
         let mut body = DigestEncoder::new("forl.balance.exact-card-apportionments.provisional.v1");
         body.field(&(receipts.len() as u64).to_le_bytes());
         let mut packed = Vec::new();
+        let weights = |r: &Self| (r.denominator, r.weight_deviation);
         for split in
-            receipts.chunk_by(|a, b| a.recipients == b.recipients && a.denominator == b.denominator)
+            receipts.chunk_by(|a, b| a.recipients == b.recipients && weights(a) == weights(b))
         {
             body.field(&split[0].denominator.to_le_bytes());
+            if split[0].weight_deviation != 0 {
+                body.field(b"weight-deviation");
+                body.field(&split[0].weight_deviation.to_le_bytes());
+            }
             packed.clear();
             for recipient in &split[0].recipients {
                 packed.extend_from_slice(&recipient.component.0.to_le_bytes());
@@ -196,7 +242,10 @@ impl ExactApportioner for IntegerApportioner {
                 total,
                 recipients: recipients.into(),
                 denominator,
+                weight_deviation: 0,
                 remainder_units: u32::try_from(remaining).map_err(|_| TooManyRecipients)?,
+                tie_order: TieOrder::StableComponentIx,
+                domain: ApportionmentDomain::CheckedI128Product,
             },
         })
     }

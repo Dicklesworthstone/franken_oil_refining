@@ -196,6 +196,7 @@ pub const IMPLEMENTED: &[(&[&str], &str)] = &[
     (&["lint", "deps"], "L-1"),
     (&["lint", "deps"], "L-2"),
     (&["lint", "deps"], "L-4"),
+    (&["lint", "deps"], "FE-35 sole impl"),
     (&["check-deps"], "L-5"),
     (&["check-deps"], "L-10"),
     (&["check-deps", "--inventory"], "L-11 admission"),

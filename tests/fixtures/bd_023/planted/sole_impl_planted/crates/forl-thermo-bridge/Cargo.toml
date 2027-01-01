@@ -1,0 +1,11 @@
+[package]
+name = "forl-thermo-bridge"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+forl-basis = { path = "../forl-basis" }
