@@ -1,0 +1,75 @@
+# BD-056: the atomic weights that turn counted atoms into mass (plan §13.3, §14.5; OPEN-SP-11). Schema owner: BD-056.
+# Hydrogen and sulfur are pinned by the lead decision LC-1. Every other weight comes from the one edition that is named here.
+# A changed weight is a new basis revision: it changes every mass that was ever derived.
+schema_version = 1
+edition = "IUPAC/CIAAW, Standard atomic weights of the elements 2021, abridged to five digits"
+doi = "10.1515/pac-2019-0603"
+# CIAAW's table of 2024 changed gadolinium, lutetium and zirconium only.
+page = "https://www.ciaaw.org/abridged-atomic-weights.htm"
+read_on = "2026-12-30"
+
+[[element]]
+z = 1
+symbol = "H"
+weight = "1.00794"
+from = "LC-1"
+
+[[element]]
+z = 6
+symbol = "C"
+weight = "12.011"
+from = "edition"
+
+[[element]]
+z = 7
+symbol = "N"
+weight = "14.007"
+from = "edition"
+
+[[element]]
+z = 8
+symbol = "O"
+weight = "15.999"
+from = "edition"
+
+[[element]]
+z = 11
+symbol = "Na"
+weight = "22.990"
+from = "edition"
+
+[[element]]
+z = 12
+symbol = "Mg"
+weight = "24.305"
+from = "edition"
+
+[[element]]
+z = 16
+symbol = "S"
+weight = "32.06"
+from = "LC-1"
+
+[[element]]
+z = 17
+symbol = "Cl"
+weight = "35.45"
+from = "edition"
+
+[[element]]
+z = 20
+symbol = "Ca"
+weight = "40.078"
+from = "edition"
+
+[[element]]
+z = 23
+symbol = "V"
+weight = "50.942"
+from = "edition"
+
+[[element]]
+z = 28
+symbol = "Ni"
+weight = "58.693"
+from = "edition"

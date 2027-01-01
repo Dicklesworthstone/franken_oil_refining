@@ -1,6 +1,7 @@
 //! The typed schema of every registry, one [`crate::RegistrySchema`] each.
 
 mod archive;
+mod atomic_weights;
 mod authority;
 mod ceilings;
 mod claims;
@@ -16,6 +17,7 @@ mod units;
 mod workspace;
 
 pub use archive::*;
+pub use atomic_weights::*;
 pub use authority::*;
 pub use ceilings::*;
 pub use claims::*;

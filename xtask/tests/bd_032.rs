@@ -18,9 +18,10 @@
 
 use forl_registry::owner_lint::{self, Inputs, Kind};
 use forl_registry::schemas::{
-    Aliases, ArchiveSnapshots, Calendars, ClosePolicy, Crates, DecisionClasses, DepsAllowlist,
-    GateRuns, Gates, Goals, HumanActs, HumanBudget, LocBudget, Milestones, OpenData02Rows, Oracles,
-    OwnerRulings, PremiseAttribution, Priority, Refusals, SnapshotStatus, Sources, Tenants, Units,
+    Aliases, ArchiveSnapshots, AtomicWeightTable, Calendars, ClosePolicy, Crates, DecisionClasses,
+    DepsAllowlist, GateRuns, Gates, Goals, HumanActs, HumanBudget, LocBudget, Milestones,
+    OpenData02Rows, Oracles, OwnerRulings, PremiseAttribution, Priority, Refusals, SnapshotStatus,
+    Sources, Tenants, Units,
 };
 use forl_registry::toml::{self as ftoml, Table, Value};
 use forl_registry::{
@@ -228,6 +229,7 @@ fn canonical_rendering_round_trips_and_key_order_does_not_matter() {
         match name.as_str() {
             "aliases" => same_rows::<Aliases>(bytes, rev.as_bytes()),
             "archive_snapshots" => same_rows::<ArchiveSnapshots>(bytes, rev.as_bytes()),
+            "atomic_weights" => same_rows::<AtomicWeightTable>(bytes, rev.as_bytes()),
             "calendars" => same_rows::<Calendars>(bytes, rev.as_bytes()),
             "close_policy" => same_rows::<ClosePolicy>(bytes, rev.as_bytes()),
             "crates" => same_rows::<Crates>(bytes, rev.as_bytes()),

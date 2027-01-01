@@ -15,5 +15,9 @@ forl-flowsheet = { path = "../forl-flowsheet" }
 forl-thermo-bridge.workspace = true
 forl-unitops = { path = "../forl-unitops" }
 
+[dev-dependencies]
+# `bd_056_weights` compares the refinery's atomic weights with the registry's.
+forl-registry.workspace = true
+
 [lints]
 workspace = true

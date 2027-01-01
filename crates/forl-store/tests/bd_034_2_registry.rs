@@ -54,15 +54,16 @@ fn every_live_registry_loads_through_the_store() {
                             | "human_acts"
                             | "oracles"
                             | "calendars"
+                            | "atomic_weights"
                             | "priority"
                             | "units"
                     ),
-                    "only the M2-PILOT tenant rows and the M0 registries of BD-043, BD-060, BD-079 and BD-093 wait at WK0, not {name}"
+                    "only the M2-PILOT tenant rows and the M0 registries of BD-043, BD-056, BD-060, BD-079 and BD-093 wait at WK0, not {name}"
                 );
             }
         }
     }
-    assert_eq!(loaded, forl_registry::SCHEMAS.len() - 7);
+    assert_eq!(loaded, forl_registry::SCHEMAS.len() - 8);
 }
 
 #[test]

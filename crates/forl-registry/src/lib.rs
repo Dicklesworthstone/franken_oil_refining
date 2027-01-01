@@ -99,6 +99,7 @@ macro_rules! registries {
 registries!(
     schemas::Aliases,
     schemas::ArchiveSnapshots,
+    schemas::AtomicWeightTable,
     schemas::Calendars,
     schemas::ClosePolicy,
     schemas::Crates,

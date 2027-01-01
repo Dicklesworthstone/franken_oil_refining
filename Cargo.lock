@@ -640,6 +640,7 @@ dependencies = [
  "forl-balance",
  "forl-emissions",
  "forl-flowsheet",
+ "forl-registry",
  "forl-thermo-bridge",
  "forl-unitops",
 ]
