@@ -10,7 +10,7 @@
 
 use crate::types::{
     AgentPrincipal, AutonomyLevel, CoveredChangeKind, MocApprovalRef, MocScreen, SiteChange,
-    SiteRegister, TargetKind, VerifiedEffect,
+    SiteRegister, StopWorkState, TargetKind, VerifiedEffect,
 };
 use forl_registry::Milestone;
 use forl_types::{
@@ -185,6 +185,19 @@ pub(crate) fn stop_work_reaches<T: AxisInstant>(
         || effect.reaches.iter().any(touches)
         || stopped.is_subset(&acted_on)
         || (!acted_on.is_empty() && acted_on.is_subset(&stopped))
+}
+
+/// What halts this effect: the shutdown of the site, or the first stop-work that reaches it.
+pub(crate) fn halted_by<'a, T: AxisInstant>(
+    stop: &'a StopWorkState,
+    target: &str,
+    effect: &VerifiedEffect<T>,
+) -> Option<&'a str> {
+    let reaches = |halted: &&String| stop_work_reaches(halted, target, effect);
+    match stop.site_shutdown {
+        true => Some("the whole site"),
+        false => stop.halted_targets.iter().find(reaches).map(String::as_str),
+    }
 }
 
 impl CoveredChangeKind {

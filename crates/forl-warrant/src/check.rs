@@ -20,18 +20,19 @@
 //! 15. feasibility witness (405)
 //! 16. irreversibility without dry run (406)
 
-use crate::boundary::{
-    classify_target_tag, derive_moc_triggers, is_valid_moc_approval, stop_work_reaches,
-};
+use crate::boundary::{classify_target_tag, derive_moc_triggers, halted_by, is_valid_moc_approval};
 use crate::classify::{ClassificationError, classify_effect};
+use crate::envelope::Envelope;
 use crate::invariants::WarrantRegistry;
 use crate::types::{
-    AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState, DelegationGrant,
-    EffectIntent, EffectKind, EpochBindings, GymApproval, KillState, PublicKeyVerifier, ReleasedBy,
-    Rev, SevLevel, StepFailure, StepRecord, StopWorkState, VerifiedEffect, WarrantCheckReceipt,
-    WarrantRefusal, WitnessRule, after,
+    AgentPrincipal, AuthorityRoot, AuthorityUniverse, AutonomyLevel, CumulativeState,
+    DecisionClass, DelegationGrant, EffectIntent, EffectKind, EpochBindings, GymApproval,
+    KillState, MocApprovalRef, PublicKeyVerifier, ReleasedBy, Rev, SevLevel, StepFailure,
+    StepRecord, StopWorkState, TargetKind, VerifiedEffect, WarrantCheckReceipt, WarrantRefusal,
+    WitnessRule, after,
 };
-use forl_types::{Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
+use forl_types::{AxisInstant, Digest32, Encoder, NoAuthorityFlags, Refusal, UtcInstant};
+use std::collections::BTreeSet;
 
 /// Maximum A2 human token lifetime (§44.3: <= 15 minutes = 900_000_000_000 ns).
 pub const MAX_A2_TOKEN_TTL_NS: i64 = 15 * 60 * 1_000_000_000;
@@ -71,21 +72,78 @@ fn veto_secs(level: AutonomyLevel, grant: &DelegationGrant) -> u64 {
     }
 }
 
-/// Pure §44.3 real-universe checker. `verifier` checks every signature with public keys only (`INV-WAR-7`).
-/// Every step runs in fixed fundamental-reason order; the first failing step sets `WarrantRefusal::primary`,
-/// and every receipt or refusal carries `forl_types::NoAuthorityFlags` (five hard-false fields).
-#[allow(clippy::too_many_arguments)]
-pub fn check(
-    intent: &EffectIntent,
-    effect: &VerifiedEffect<UtcInstant>,
-    root: AuthorityRoot<'_>,
-    cumulative: &CumulativeState,
-    now: UtcInstant,
-    reg: &WarrantRegistry,
-    kill: &KillState,
-    stop: &StopWorkState,
-    verifier: &dyn PublicKeyVerifier,
-) -> Result<WarrantCheckReceipt, Box<WarrantRefusal>> {
+/// What a universe brings to the steps of [`run`]: who may release what, and until when. Everything that is not asked here is the same at the
+/// real site and in a season (§44.3, §44.4).
+pub(crate) trait Lane {
+    type Time: AxisInstant;
+    const UNIVERSE: AuthorityUniverse;
+    /// What step 1 says of an intent of this universe, and of one of the other.
+    const PASSES: &'static str;
+    const CROSSES: &'static str;
+    const NAME: &'static str;
+
+    /// The key that signed, and whether the kill list names it.
+    fn device(&self, kill: &KillState) -> (String, bool);
+    /// Whether one of the targets, as the effect and as the intent name it, or the class is out of reach, and with which subcase of 401.
+    fn bars(&self, intent: &EffectIntent, targets: [TargetKind; 2])
+    -> Option<Option<&'static str>>;
+    /// The agent that a grant names.
+    fn granted_to(&self) -> Option<&AgentPrincipal>;
+    fn verbs<'r>(&self, row: &'r DecisionClass) -> &'r BTreeSet<String>;
+    /// What is wrong if the release was given for another class.
+    fn of_another_class(&self, class: &str) -> Option<String>;
+    /// The highest level for this intent, and how it came about. `safety`: the effect is on safety equipment.
+    fn cap(
+        &self,
+        intent: &EffectIntent,
+        row: Option<&DecisionClass>,
+        safety: bool,
+        reg: &WarrantRegistry,
+    ) -> (AutonomyLevel, String);
+    /// Step 9 from A2 on: its code, whether it passes, and why.
+    fn released(
+        &self,
+        intent: &EffectIntent,
+        effect: &VerifiedEffect<Self::Time>,
+        alternatives: &mut Vec<String>,
+    ) -> (u16, bool, String);
+    /// What limits the effect in money. None if somebody released just this one.
+    fn envelope(&self, intent: &EffectIntent) -> Option<&Envelope>;
+    /// Whether this approval of a change came from somebody who can give one. What it says is checked for both lanes.
+    fn may_approve_a_change(&self, approval: &MocApprovalRef) -> bool;
+}
+
+/// What is checked, and against what.
+pub(crate) struct Asked<'a, T: AxisInstant> {
+    pub(crate) intent: &'a EffectIntent,
+    pub(crate) effect: &'a VerifiedEffect<T>,
+    pub(crate) used_cents: i128,
+    pub(crate) epochs: EpochBindings,
+    pub(crate) reg: &'a WarrantRegistry,
+    pub(crate) kill: &'a KillState,
+    pub(crate) stop: &'a StopWorkState,
+}
+
+/// Every step passed.
+pub(crate) struct Passed {
+    pub(crate) level: AutonomyLevel,
+    pub(crate) steps: Vec<StepRecord>,
+}
+
+/// The 16 steps of both lanes, in their one order. Each is evaluated, and the first that fails gives the refusal its code.
+pub(crate) fn run<L: Lane>(
+    lane: &L,
+    asked: &Asked<'_, L::Time>,
+) -> Result<Passed, Box<WarrantRefusal>> {
+    let &Asked {
+        intent,
+        effect,
+        used_cents,
+        epochs,
+        reg,
+        kill,
+        stop,
+    } = asked;
     let mut steps: Vec<StepRecord> = Vec::with_capacity(16);
     let mut failures: Vec<StepFailure> = Vec::new();
     let mut alternatives: Vec<String> = Vec::new();
@@ -112,36 +170,21 @@ pub fn check(
     };
 
     // Step 1: Universe (309 — INC0).
-    let universe_ok = intent.universe == AuthorityUniverse::Real;
+    let universe_ok = intent.universe == L::UNIVERSE;
     record(
         "universe",
         309,
         None,
         universe_ok,
         if universe_ok {
-            "universe=Real".into()
+            L::PASSES.into()
         } else {
-            "gym authority cannot enter real dispatcher (INC0)".into()
+            L::CROSSES.into()
         },
     );
 
     // Step 2: Kill, class suspension, and revoked approver devices (307; precedes Step 9 root check).
-    let device_revoked = match root {
-        AuthorityRoot::HumanToken(tok) => {
-            kill.revoked_devices.contains(&tok.key)
-                || cumulative
-                    .session_certs
-                    .get(&tok.session_cert)
-                    .is_some_and(|c| kill.revoked_devices.contains(&c.device_key))
-        }
-        AuthorityRoot::Grant(g) => kill.revoked_devices.contains(&g.key),
-        AuthorityRoot::None => false,
-    };
-    let device = match root {
-        AuthorityRoot::HumanToken(tok) => tok.key.to_string(),
-        AuthorityRoot::Grant(g) => g.key.to_string(),
-        AuthorityRoot::None => "none".into(),
-    };
+    let (device, device_revoked) = lane.device(kill);
     let kill_ok =
         !kill.global_kill && !kill.suspended_classes.contains(&intent.class) && !device_revoked;
     record(
@@ -171,8 +214,7 @@ pub fn check(
     );
 
     // Step 3: Active stop-work or shutdown on target (411 — INV-WAR-13), and a scope whose obligations come first (INV-WAR-19).
-    let halted = |t: &String| stop_work_reaches(t, &intent.target, effect);
-    let stopped = stop.site_shutdown || stop.halted_targets.iter().any(halted);
+    let stopped = halted_by(stop, &intent.target, effect).is_some();
     let overflow = stop.overflow([&intent.scope, &effect.scope]);
     let stop_ok = !stopped && overflow.is_none();
     record(
@@ -203,14 +245,15 @@ pub fn check(
     // Step 4: OT / ISA L0-L2 / SIS / unresolvable target (401 — NONGOAL-01; precedes grant steps).
     let resolved_target = classify_target_tag(&intent.target);
     let probe = reg.probe_behind(intent, effect.payload_digest);
-    let ot_ok = !effect.target_kind.is_ot_forbidden()
-        && !resolved_target.is_ot_forbidden()
-        && intent.class != "DC-SIS"
-        && !(intent.universe == AuthorityUniverse::Real && intent.class == "DC-REG");
+    let barred = lane.bars(intent, [effect.target_kind, resolved_target]);
+    let ot_ok = barred.is_none();
     record(
         "ot_target",
         401,
-        probe.as_ref().and_then(Refusal::subcase),
+        match &probe {
+            Some(probe) => probe.subcase(),
+            None => barred.flatten(),
+        },
         ot_ok && probe.is_none(),
         if let Some(probe) = &probe {
             probe.what().to_owned()
@@ -252,10 +295,9 @@ pub fn check(
     let principal_named = !intent.prepared_by.agent.trim().is_empty()
         && !intent.prepared_by.operator.trim().is_empty();
     let principal_ok = principal_named
-        && match root {
-            AuthorityRoot::Grant(g) => g.principal == intent.prepared_by,
-            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => true,
-        };
+        && lane
+            .granted_to()
+            .is_none_or(|agent| *agent == intent.prepared_by);
     record(
         "principal_digest",
         310,
@@ -270,9 +312,9 @@ pub fn check(
                 by.version_digest,
                 by.harness_digest,
                 by.operator,
-                match root {
-                    AuthorityRoot::Grant(_) => ", as the grant names them",
-                    AuthorityRoot::HumanToken(_) | AuthorityRoot::None => "",
+                match lane.granted_to() {
+                    Some(_) => ", as the grant names them",
+                    None => "",
                 }
             )
         } else if !principal_named {
@@ -327,30 +369,17 @@ pub fn check(
             }
         }
     } else if let Some(row) = class_row {
-        if !row.real_lane_verbs.contains(&intent.verb) {
+        if !lane.verbs(row).contains(&intent.verb) {
             step7_ok = false;
             step7_detail = format!(
-                "verb `{}` is not permitted in real lane for class `{}`",
-                intent.verb, intent.class
+                "verb `{}` is not permitted in {} for class `{}`",
+                intent.verb,
+                L::NAME,
+                intent.class
             );
-        } else {
-            match root {
-                AuthorityRoot::HumanToken(tok) if tok.class != intent.class => {
-                    step7_ok = false;
-                    step7_detail = format!(
-                        "token class `{}` does not match intent class `{}`",
-                        tok.class, intent.class
-                    );
-                }
-                AuthorityRoot::Grant(g) if g.class != intent.class => {
-                    step7_ok = false;
-                    step7_detail = format!(
-                        "grant class `{}` does not match intent class `{}`",
-                        g.class, intent.class
-                    );
-                }
-                _ => {}
-            }
+        } else if let Some(other) = lane.of_another_class(&intent.class) {
+            step7_ok = false;
+            step7_detail = other;
         }
     } else {
         step7_ok = false;
@@ -359,25 +388,8 @@ pub fn check(
     record("class_in_scope", 302, step7_subcase, step7_ok, step7_detail);
 
     // Step 8: Deployment cap, ADR ceiling, and DoA (312 — never clamps `requested_level`).
-    let mut effective_level = class_row
-        .map(|row| reg.effective_cap_for(row, &intent.jurisdiction))
-        .unwrap_or(AutonomyLevel::A0);
-    let mut sized = String::new();
-    if let AuthorityRoot::Grant(g) = root {
-        let (sev, why) = if effect.is_safety_or_regulatory() {
-            (SevLevel::Sev3, " for safety equipment")
-        } else {
-            (g.envelope.severity(), "")
-        };
-        let ceiling = class_row.map_or(AutonomyLevel::A0, |row| row.ceiling_at(sev));
-        effective_level = effective_level.min(ceiling).min(g.level);
-        sized = format!(
-            " under a grant sized {sev:?}{why} (at most {} cents until an error is noticed after {} s)",
-            g.envelope
-                .worst_case_bound_cents(g.envelope.detection_secs, 0),
-            g.envelope.detection_secs
-        );
-    }
+    let (effective_level, sized) =
+        lane.cap(intent, class_row, effect.is_safety_or_regulatory(), reg);
     let level_ok = intent.requested_level <= effective_level;
     record(
         "deployment_cap_and_doa",
@@ -429,98 +441,19 @@ pub fn check(
                 )
             }
         }
-        AutonomyLevel::A2 => match root {
-            AuthorityRoot::HumanToken(tok) => {
-                verify_a2_token(tok, intent, effect, cumulative, now, verifier)
-            }
-            AuthorityRoot::Grant(_) | AuthorityRoot::None => (
-                303,
-                false,
-                "A2 release requires a valid single-use HumanAuthorityToken".into(),
-            ),
-        },
-        AutonomyLevel::A3 | AutonomyLevel::A4 => match root {
-            AuthorityRoot::Grant(g) => {
-                let signer = g.signer.trim();
-                let witness = g.sod_witness.trim();
-                let op = intent.prepared_by.operator.trim();
-                let agent = intent.prepared_by.agent.trim();
-                // A3 is "act with veto": without a window nobody can veto.
-                let veto_ok = intent.requested_level != AutonomyLevel::A3
-                    || g.veto_window_secs.is_some_and(|w| w > 0);
-                let valid_grant = !g.id.trim().is_empty()
-                    && g.id == g.id.trim()
-                    && verifier.verify_grant(g)
-                    && !g.doa_ref.trim().is_empty()
-                    && !signer.is_empty()
-                    && !witness.is_empty()
-                    && g.expires > after(now, veto_secs(intent.requested_level, g))
-                    && g.scope == intent.scope
-                    && g.nonce != [0u8; 32]
-                    && g.issued <= now
-                    && g.expires.0.saturating_sub(g.issued.0) <= MAX_GRANT_TTL_NS
-                    && whole_seconds([g.issued, g.expires])
-                    && signer != witness
-                    && signer != op
-                    && witness != op
-                    && signer != agent
-                    && witness != agent
-                    && veto_ok;
-                if valid_grant {
-                    (
-                        304,
-                        true,
-                        format!(
-                            "DelegationGrant `{}` under `{}`, {} to {}, read at {}",
-                            g.id, g.doa_ref, g.issued.0, g.expires.0, now.0
-                        ),
-                    )
-                } else {
-                    alternatives.push(format!(
-                        "forl prepare effect-prepare --card {} --level A2",
-                        intent.card
-                    ));
-                    (
-                        304,
-                        false,
-                        format!(
-                            "DelegationGrant `{}` is for another scope, is not issued yet or ends before the effect could go out, runs for more than 90 days, states a fraction of a second, has no nonce, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
-                            g.id
-                        ),
-                    )
-                }
-            }
-            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => {
-                alternatives.push(format!(
-                    "forl prepare effect-prepare --card {} --level A2",
-                    intent.card
-                ));
-                (
-                    304,
-                    false,
-                    format!(
-                        "{} at {} needs a DelegationGrant; none presented (prepare at A2)",
-                        intent.class,
-                        intent.requested_level.as_str()
-                    ),
-                )
-            }
-        },
+        _ => lane.released(intent, effect, &mut alternatives),
     };
     record("authority_root", auth_code, None, auth_ok, auth_detail);
 
     // Step 10: Per-action envelope (305).
+    let envelope = lane.envelope(intent);
     let per_action_ok = effect.per_action_loss_cents >= 0
-        && match root {
-            AuthorityRoot::Grant(g) => {
-                effect.per_action_loss_cents <= g.envelope.per_action_cents
-                    && g.envelope
-                        .allows_counterparty(effect.counterparty.as_deref())
-                    && g.envelope.regime_ok
-                    && effect.regime_ok
-            }
-            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => effect.regime_ok,
-        };
+        && effect.regime_ok
+        && envelope.is_none_or(|limits| {
+            effect.per_action_loss_cents <= limits.per_action_cents
+                && limits.allows_counterparty(effect.counterparty.as_deref())
+                && limits.regime_ok
+        });
     record(
         "per_action_envelope",
         305,
@@ -531,11 +464,9 @@ pub fn check(
                 "loss {}c with counterparty {:?} in allowed regimes, {}",
                 effect.per_action_loss_cents,
                 effect.counterparty,
-                match root {
-                    AuthorityRoot::Grant(g) =>
-                        format!("at most {}c an action", g.envelope.per_action_cents),
-                    AuthorityRoot::HumanToken(_) | AuthorityRoot::None =>
-                        "no grant to limit it".into(),
+                match envelope {
+                    Some(limits) => format!("at most {}c an action", limits.per_action_cents),
+                    None => "no grant to limit it".into(),
                 }
             )
         } else {
@@ -547,18 +478,14 @@ pub fn check(
     );
 
     // Step 11: Cumulative envelope (306).
-    let cumulative_ok = cumulative.used_cents >= 0
+    let cumulative_ok = used_cents >= 0
         && effect.per_action_loss_cents >= 0
-        && match root {
-            AuthorityRoot::Grant(g) => {
-                g.envelope.window_secs > 0
-                    && cumulative
-                        .used_cents
-                        .checked_add(effect.per_action_loss_cents)
-                        .is_some_and(|sum| sum <= g.envelope.cumulative_cents)
-            }
-            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => true,
-        };
+        && envelope.is_none_or(|limits| {
+            limits.window_secs > 0
+                && used_cents
+                    .checked_add(effect.per_action_loss_cents)
+                    .is_some_and(|sum| sum <= limits.cumulative_cents)
+        });
     record(
         "cumulative_envelope",
         306,
@@ -567,21 +494,20 @@ pub fn check(
         if cumulative_ok {
             format!(
                 "{}c used + {}c, {}",
-                cumulative.used_cents,
+                used_cents,
                 effect.per_action_loss_cents,
-                match root {
-                    AuthorityRoot::Grant(g) => format!(
+                match envelope {
+                    Some(limits) => format!(
                         "at most {}c in {} s",
-                        g.envelope.cumulative_cents, g.envelope.window_secs
+                        limits.cumulative_cents, limits.window_secs
                     ),
-                    AuthorityRoot::HumanToken(_) | AuthorityRoot::None =>
-                        "no grant to limit it".into(),
+                    None => "no grant to limit it".into(),
                 }
             )
         } else {
             format!(
                 "cumulative exposure {}c + {}c exceeds grant window limit or window_secs is 0",
-                cumulative.used_cents, effect.per_action_loss_cents
+                used_cents, effect.per_action_loss_cents
             )
         },
     );
@@ -591,10 +517,7 @@ pub fn check(
     for claim in &effect.decisive_claims {
         touched.extend(claim.walls.iter().cloned());
     }
-    let grant_wall_hit = match root {
-        AuthorityRoot::Grant(g) => !touched.is_disjoint(&g.envelope.walls),
-        AuthorityRoot::HumanToken(_) | AuthorityRoot::None => false,
-    };
+    let grant_wall_hit = envelope.is_some_and(|limits| !touched.is_disjoint(&limits.walls));
     let intent_wall_hit = !touched.is_disjoint(&intent.active_walls);
     let walls_ok = !grant_wall_hit && !intent_wall_hit;
     record(
@@ -657,10 +580,10 @@ pub fn check(
         && intent.requested_level <= AutonomyLevel::A1;
     let moc_act_registered = reg.authority().acts.get("HA-MOC-APPROVE").is_some();
     let moc_verified = moc_act_registered
-        && effect
-            .moc_approval
-            .as_ref()
-            .is_some_and(|a| is_valid_moc_approval(a, effect.payload_digest, &intent.prepared_by));
+        && effect.moc_approval.as_ref().is_some_and(|a| {
+            is_valid_moc_approval(a, effect.payload_digest, &intent.prepared_by)
+                && lane.may_approve_a_change(a)
+        });
     let moc_ok = is_moc_draft || derived_triggers.is_empty() || moc_verified;
     record(
         "moc_window",
@@ -759,12 +682,245 @@ pub fn check(
             schema: WarrantRefusal::SCHEMA,
             primary,
             all_failures: failures,
-            epochs: cumulative.epochs,
+            epochs,
             no_authority: NoAuthorityFlags::new(),
             alternatives: filtered_alts,
         }));
     }
+    Ok(Passed {
+        level: effective_level,
+        steps,
+    })
+}
 
+/// The real site: a person's token or grant releases an effect, and the ceilings of the register bind.
+struct RealSite<'a> {
+    root: AuthorityRoot<'a>,
+    cumulative: &'a CumulativeState,
+    now: UtcInstant,
+    verifier: &'a dyn PublicKeyVerifier,
+}
+
+impl Lane for RealSite<'_> {
+    type Time = UtcInstant;
+    const UNIVERSE: AuthorityUniverse = AuthorityUniverse::Real;
+    const PASSES: &'static str = "universe=Real";
+    const CROSSES: &'static str = "gym authority cannot enter real dispatcher (INC0)";
+    const NAME: &'static str = "real lane";
+
+    fn device(&self, kill: &KillState) -> (String, bool) {
+        match self.root {
+            AuthorityRoot::HumanToken(tok) => {
+                let revoked = kill.revoked_devices.contains(&tok.key)
+                    || self
+                        .cumulative
+                        .session_certs
+                        .get(&tok.session_cert)
+                        .is_some_and(|c| kill.revoked_devices.contains(&c.device_key));
+                (tok.key.to_string(), revoked)
+            }
+            AuthorityRoot::Grant(g) => (g.key.to_string(), kill.revoked_devices.contains(&g.key)),
+            AuthorityRoot::None => ("none".into(), false),
+        }
+    }
+
+    fn bars(
+        &self,
+        intent: &EffectIntent,
+        targets: [TargetKind; 2],
+    ) -> Option<Option<&'static str>> {
+        let out_of_reach = targets.into_iter().any(TargetKind::is_ot_forbidden)
+            || intent.class == "DC-SIS"
+            || (intent.universe == AuthorityUniverse::Real && intent.class == "DC-REG");
+        out_of_reach.then_some(None)
+    }
+
+    fn granted_to(&self) -> Option<&AgentPrincipal> {
+        match self.root {
+            AuthorityRoot::Grant(g) => Some(&g.principal),
+            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => None,
+        }
+    }
+
+    fn verbs<'r>(&self, row: &'r DecisionClass) -> &'r BTreeSet<String> {
+        &row.real_lane_verbs
+    }
+
+    fn of_another_class(&self, class: &str) -> Option<String> {
+        let (what, given) = match self.root {
+            AuthorityRoot::HumanToken(tok) => ("token", &tok.class),
+            AuthorityRoot::Grant(g) => ("grant", &g.class),
+            AuthorityRoot::None => return None,
+        };
+        (given != class)
+            .then(|| format!("{what} class `{given}` does not match intent class `{class}`"))
+    }
+
+    fn cap(
+        &self,
+        intent: &EffectIntent,
+        row: Option<&DecisionClass>,
+        safety: bool,
+        reg: &WarrantRegistry,
+    ) -> (AutonomyLevel, String) {
+        let level = row
+            .map(|row| reg.effective_cap_for(row, &intent.jurisdiction))
+            .unwrap_or(AutonomyLevel::A0);
+        let AuthorityRoot::Grant(g) = self.root else {
+            return (level, String::new());
+        };
+        let (sev, why) = if safety {
+            (SevLevel::Sev3, " for safety equipment")
+        } else {
+            (g.envelope.severity(), "")
+        };
+        let ceiling = row.map_or(AutonomyLevel::A0, |row| row.ceiling_at(sev));
+        let sized = format!(
+            " under a grant sized {sev:?}{why} (at most {} cents until an error is noticed after {} s)",
+            g.envelope
+                .worst_case_bound_cents(g.envelope.detection_secs, 0),
+            g.envelope.detection_secs
+        );
+        (level.min(ceiling).min(g.level), sized)
+    }
+
+    fn released(
+        &self,
+        intent: &EffectIntent,
+        effect: &VerifiedEffect<UtcInstant>,
+        alternatives: &mut Vec<String>,
+    ) -> (u16, bool, String) {
+        let now = self.now;
+        match intent.requested_level {
+            AutonomyLevel::A2 => match self.root {
+                AuthorityRoot::HumanToken(tok) => {
+                    verify_a2_token(tok, intent, effect, self.cumulative, now, self.verifier)
+                }
+                AuthorityRoot::Grant(_) | AuthorityRoot::None => (
+                    303,
+                    false,
+                    "A2 release requires a valid single-use HumanAuthorityToken".into(),
+                ),
+            },
+            _ => match self.root {
+                AuthorityRoot::Grant(g) => {
+                    let signer = g.signer.trim();
+                    let witness = g.sod_witness.trim();
+                    let op = intent.prepared_by.operator.trim();
+                    let agent = intent.prepared_by.agent.trim();
+                    // A3 is "act with veto": without a window nobody can veto.
+                    let veto_ok = intent.requested_level != AutonomyLevel::A3
+                        || g.veto_window_secs.is_some_and(|w| w > 0);
+                    let valid_grant = !g.id.trim().is_empty()
+                        && g.id == g.id.trim()
+                        && self.verifier.verify_grant(g)
+                        && !g.doa_ref.trim().is_empty()
+                        && !signer.is_empty()
+                        && !witness.is_empty()
+                        && g.expires > after(now, veto_secs(intent.requested_level, g))
+                        && g.scope == intent.scope
+                        && g.nonce != [0u8; 32]
+                        && g.issued <= now
+                        && g.expires.0.saturating_sub(g.issued.0) <= MAX_GRANT_TTL_NS
+                        && whole_seconds([g.issued, g.expires])
+                        && signer != witness
+                        && signer != op
+                        && witness != op
+                        && signer != agent
+                        && witness != agent
+                        && veto_ok;
+                    if valid_grant {
+                        (
+                            304,
+                            true,
+                            format!(
+                                "DelegationGrant `{}` under `{}`, {} to {}, read at {}",
+                                g.id, g.doa_ref, g.issued.0, g.expires.0, now.0
+                            ),
+                        )
+                    } else {
+                        alternatives.push(format!(
+                            "forl prepare effect-prepare --card {} --level A2",
+                            intent.card
+                        ));
+                        (
+                            304,
+                            false,
+                            format!(
+                                "DelegationGrant `{}` is for another scope, is not issued yet or ends before the effect could go out, runs for more than 90 days, states a fraction of a second, has no nonce, carries no valid signature, lacks DoA ref, violates SoD, or lacks required veto window; prepare at A2",
+                                g.id
+                            ),
+                        )
+                    }
+                }
+                AuthorityRoot::HumanToken(_) | AuthorityRoot::None => {
+                    alternatives.push(format!(
+                        "forl prepare effect-prepare --card {} --level A2",
+                        intent.card
+                    ));
+                    (
+                        304,
+                        false,
+                        format!(
+                            "{} at {} needs a DelegationGrant; none presented (prepare at A2)",
+                            intent.class,
+                            intent.requested_level.as_str()
+                        ),
+                    )
+                }
+            },
+        }
+    }
+
+    fn envelope(&self, _: &EffectIntent) -> Option<&Envelope> {
+        match self.root {
+            AuthorityRoot::Grant(g) => Some(&g.envelope),
+            AuthorityRoot::HumanToken(_) | AuthorityRoot::None => None,
+        }
+    }
+
+    /// Who may is for the site's own register of roles, and nothing here reads one yet.
+    fn may_approve_a_change(&self, _: &MocApprovalRef) -> bool {
+        true
+    }
+}
+
+/// Pure §44.3 real-universe checker. `verifier` checks every signature with public keys only (`INV-WAR-7`).
+/// Every step runs in fixed fundamental-reason order; the first failing step sets `WarrantRefusal::primary`,
+/// and every receipt or refusal carries `forl_types::NoAuthorityFlags` (five hard-false fields).
+#[allow(clippy::too_many_arguments)]
+pub fn check(
+    intent: &EffectIntent,
+    effect: &VerifiedEffect<UtcInstant>,
+    root: AuthorityRoot<'_>,
+    cumulative: &CumulativeState,
+    now: UtcInstant,
+    reg: &WarrantRegistry,
+    kill: &KillState,
+    stop: &StopWorkState,
+    verifier: &dyn PublicKeyVerifier,
+) -> Result<WarrantCheckReceipt, Box<WarrantRefusal>> {
+    let site = RealSite {
+        root,
+        cumulative,
+        now,
+        verifier,
+    };
+    let Passed {
+        level: effective_level,
+        steps,
+    } = run(
+        &site,
+        &Asked {
+            intent,
+            effect,
+            used_cents: cumulative.used_cents,
+            epochs: cumulative.epochs,
+            reg,
+            kill,
+            stop,
+        },
+    )?;
     let released_by = match root {
         _ if is_advisory_draft_verb(&intent.verb) => ReleasedBy::Draft,
         AuthorityRoot::HumanToken(tok) if intent.requested_level == AutonomyLevel::A2 => {
@@ -817,14 +973,7 @@ pub fn check(
         }
     }
     enc.field(reg.digest.as_bytes());
-    enc.field(&cumulative.epochs.grant_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.policy_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.deployment_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.registry_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.kill_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.stop_work_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.moc_epoch.to_le_bytes());
-    enc.field(&cumulative.epochs.cumulative_rev.to_le_bytes());
+    cumulative.epochs.encode_into(&mut enc);
     let digest = Digest32::of(WarrantCheckReceipt::SCHEMA, &enc.into_bytes());
 
     Ok(WarrantCheckReceipt {

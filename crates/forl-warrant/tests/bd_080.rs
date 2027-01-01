@@ -2929,9 +2929,9 @@ fn no_source_file_names_a_subcase_of_a_later_phase() {
         };
         source.lines().filter_map(module).collect()
     };
-    // The modules of M1 (BD-158.2, BD-158.3) are not in that build.
+    // The modules of M1 (BD-158.1 to BD-158.3) are not in that build.
     let mut read = BTreeSet::from(modules.map(|(name, _)| name));
-    for later in ["obligation", "probe"] {
+    for later in ["gym", "obligation", "probe"] {
         assert!(root.contains(&format!("#[cfg(feature = \"full\")]\npub mod {later};\n")));
         read.insert(later);
     }

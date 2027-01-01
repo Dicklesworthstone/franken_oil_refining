@@ -1,8 +1,8 @@
 //! `forl-warrant` (K1, pure, C0): §44 authority checker, decision-class `INV-WAR-12` validation,
 //! `NoAuthorityFlags` enforcement (`BD-080`), single-use A2 tokens & K-side `AuthorizeAndReserve`
 //! (`BD-081`), and OT boundary / derived MOC triggers (`BD-082`, `invariants` feature). The feature `full` adds the
-//! probes that reviewers are tested with (`BD-158.2`, module `probe`) and the queue of obligations that nothing may
-//! outrank (`BD-158.3`, module `obligation`).
+//! probes that reviewers are tested with (`BD-158.2`, module `probe`), the queue of obligations that nothing may
+//! outrank (`BD-158.3`, module `obligation`) and the same steps for the moves of a season (`BD-158.1`, module `gym`).
 //!
 //! # Compile-Time Authority & Time-Axis Isolation (`INV-WAR-3`, `INV-TIME-04`)
 //!
@@ -118,6 +118,8 @@ pub mod boundary;
 pub mod check;
 pub mod classify;
 pub mod envelope;
+#[cfg(feature = "full")]
+pub mod gym;
 pub mod invariants;
 #[cfg(feature = "full")]
 pub mod obligation;
@@ -137,6 +139,11 @@ pub use check::{
 };
 pub use classify::{ClassificationError, classify_effect};
 pub use envelope::Envelope;
+#[cfg(feature = "full")]
+pub use gym::{
+    Countermand, GYM_SIS_MOVE, GymCheckReceipt, GymLimit, GymMandate, GymRelease, GymUse,
+    RELEASE_ACT, SeasonDesk, SeasonMove, SimPrincipal, StopSpan, check_gym, countermands,
+};
 pub use invariants::{WarrantRegistry, check_sod_at_commit};
 #[cfg(feature = "full")]
 pub use obligation::{

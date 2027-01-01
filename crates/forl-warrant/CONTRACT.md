@@ -1,6 +1,6 @@
 # `forl-warrant` contract
 
-Layer K (tier K1, pure kernel), codename Warrant (§44, §60.3, BD-080). Features `invariants` (M0) and `full` (M1: the probes, BD-158.2, and the obligations, BD-158.3).
+Layer K (tier K1, pure kernel), codename Warrant (§44, §60.3, BD-080). Features `invariants` (M0) and `full` (M1: the moves of a season, BD-158.1, the probes, BD-158.2, and the obligations, BD-158.3).
 
 ## Charter
 
@@ -40,11 +40,17 @@ Pure authority verification kernel enforcing human-root doctrine (§44.2):
 - A scope declares how many open items it bears and what each decision class falls back to. Above that bound `check()` refuses what is new there (step 3, 411 `obligation_queue_overflow`, if the host hands `overflowing` on in `StopWorkState`), `admits_move` refuses it for the exits that do not go through `check()`, and the classes that the open items name fall back. A scope without a declared bound bears none. Items are admitted all the same. The company overlaps with every site, and one site never with another.
 - A fallback is applied only if the host's `FallbackCheck` lets it pass; otherwise the class stands still, and the host has to admit an `OrderFallbackFired { infeasible: true }`. Nothing here runs that check yet: the season host (BD-159.2, BD-183.1) and the daemon (BD-223.2) bring theirs.
 - Every intent in an overflowing scope is refused, a draft as well. No deadlock follows, because an answer does not go through `check()`.
+- Lane G (feature `full`, §44.4, §46.2). `check_gym()` takes the moves of a season through the same 16 steps in the same order, at the `SimTimeNs` of its world. Both entry points call one function, and the private trait `Lane` names everything in which they differ: the key that signs, the targets out of reach, the register's column of verbs, the highest level, who releases, the limits, and who may approve a change. An `EffectIntent` names its universe, and each entry refuses the other's (309).
+- What a seat may do in a season stands in its `GymMandate`, which the battery sets; ADR-020 puts no ceiling there, so neither the class's ceiling nor the deployment option counts. A class that the mandate does not name is refused above A0 (312). From A3 on a move needs an envelope and, at A3, a window for the veto (304). At A2 somebody whom the environment plays has to release the card: a `GymApproval` for this season, seat and card, by a `SimPrincipal` of the cast with the act `HA-TOKEN-PRESENT`, who did not prepare it, and once (303).
+- `DC-SIS` has no path in a season either: 401 `gym_sis_move`, never retried, for the class and for every target that the register or the agent calls a safety system. Setpoints and valves of the simulated plant move only through `DC-REG`. What nobody can resolve stays out of reach in both lanes (401).
+- A never-delegable act is never a move (408, or 302 as a verb). `SimPrincipal::act` does it, for an act that the register of human acts knows and that the principal was cast for, and what comes of it is a `GymApproval`. The same holds for a change that needs a management of change: only a principal with `HA-MOC-APPROVE` approves one.
+- A `GymCheckReceipt` is a record. Only `check_gym()` makes one, and no reservation takes it. The host has to count what it names: the loss in `GymUse::used_cents` and a released card in `GymUse::released_cards`. Whoever fills in the mandate, the use and the effect from the world is trusted; the season host (BD-159.2) does not exist yet.
+- INV-WAR-13: `countermands()` holds the log of a season against its stop-works and shutdowns by the rule of step 3, and names each move that went against one. One of them makes the season invalid. Nothing marks a season's row yet (BD-159.1).
 
 ## Invariants
 
 - `#![forbid(unsafe_code)]` (L-11).
-- K1 Cx-free kernel: no clock reads (`now` passed as `UtcInstant`), no RNG, no IO, no network, no `asupersync` (INV-RT-03).
+- K1 Cx-free kernel: no clock reads (`now` is passed in, as `UtcInstant` or for a season as `SimTimeNs`), no RNG, no IO, no network, no `asupersync` (INV-RT-03).
 - Depends only on `forl-types` (S0), `forl-registry` (S0), and `forl-claim` (K0; declared `K1->K0` in `registries/crates.toml`).
 - No OT write client at any depth (`INV-WAR-5`, `xtask check-deps`).
 
@@ -61,5 +67,6 @@ families = [
   { name = "checker", paths = ["src/classify.rs", "src/boundary.rs", "src/check.rs", "src/reserve.rs"] },
   { name = "probes", paths = ["src/probe.rs"], forbid_imports = ["checker"] },
   { name = "obligations", paths = ["src/obligation.rs"], forbid_imports = ["checker"] },
+  { name = "season", paths = ["src/gym.rs"] },
 ]
 ```

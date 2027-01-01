@@ -710,6 +710,31 @@ pub struct EpochBindings {
 }
 
 impl EpochBindings {
+    pub(crate) fn encode_into(&self, enc: &mut Encoder) {
+        let Self {
+            grant_epoch,
+            policy_epoch,
+            deployment_epoch,
+            registry_epoch,
+            kill_epoch,
+            stop_work_epoch,
+            moc_epoch,
+            cumulative_rev,
+        } = self;
+        for count in [
+            grant_epoch,
+            policy_epoch,
+            deployment_epoch,
+            registry_epoch,
+            kill_epoch,
+            stop_work_epoch,
+            moc_epoch,
+            cumulative_rev,
+        ] {
+            enc.field(&count.to_le_bytes());
+        }
+    }
+
     /// Returns the name of the first changed epoch among the seven bound epochs, ignoring `cumulative_rev`.
     pub fn first_stale_epoch(&self, current: &Self) -> Option<&'static str> {
         if self.grant_epoch != current.grant_epoch {

@@ -10,13 +10,17 @@ repository.workspace = true
 [features]
 default = ["invariants"]
 invariants = []
-# M1 (BD-158): the probes that reviewers are tested with, and the queue of obligations.
+# M1 (BD-158): the probes that reviewers are tested with, the queue of obligations, and the checks for a season's moves.
 full = []
 
 [dependencies]
 forl-types.workspace = true
 forl-registry.workspace = true
 forl-claim.workspace = true
+
+[[test]]
+name = "bd_158_1"
+required-features = ["full"]
 
 [[test]]
 name = "bd_158_2"
