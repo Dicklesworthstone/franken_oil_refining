@@ -242,8 +242,8 @@ fn every_linefill_refusal_carries_its_registered_code() {
         (Moved::Split(SplitError::Overflow), Some(102)),
         (Moved::Split(SplitError::InvalidAllocation), None),
         (
-            Moved::OriginSplit(OriginSplitError::WeightDomain),
-            Some(102),
+            Moved::OriginSplit(OriginSplitError::InvalidAllocation),
+            None,
         ),
         (
             Moved::OriginSplit(OriginSplitError::Origin(budget())),

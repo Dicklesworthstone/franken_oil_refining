@@ -372,9 +372,7 @@ fn movement_code(source: &MovementError<ApportionmentError>) -> Option<u16> {
         MovementError::OriginSplit(error) => match error {
             OriginSplitError::Material(error) => split_code(error),
             OriginSplitError::Origin(error) => error.refusal_code(),
-            OriginSplitError::WeightDomain
-            | OriginSplitError::Apportionment(_)
-            | OriginSplitError::InvalidAllocation => Some(102),
+            OriginSplitError::Apportionment(_) | OriginSplitError::InvalidAllocation => Some(102),
         },
     }
 }

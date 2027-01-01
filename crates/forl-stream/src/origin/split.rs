@@ -7,16 +7,13 @@ use forl_basis::{ComponentIx, ExactApportioner, RecipientWeight};
 pub enum OriginSplitError<E> {
     Material(SplitError<E>),
     Origin(OriginError),
-    WeightDomain,
     Apportionment(E),
     InvalidAllocation,
 }
 
 impl<E> OriginSplitError<E> {
-    /// Integer weight outside §14.13's u64 apportionment domain.
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
-            Self::WeightDomain => Some(102),
             Self::Origin(error) => error.refusal_code(),
             _ => None,
         }
@@ -34,6 +31,21 @@ fn gcd(mut a: i128, mut b: i128) -> i128 {
         (a, b) = (b, a % b);
     }
     a
+}
+
+/// The finest unit in which the room of the outlets gives weights that §14.13's kernel takes: together below 2^64, and none whose product with `mass`
+/// goes beyond an i128. Up to a few kilograms it divides every room, and the second value says so. For 100,000 t it is less than a tenth of a gram.
+/// `None` if there is no room.
+fn unit(mass: i128, rooms: impl Iterator<Item = i128> + Clone) -> Option<(i128, bool)> {
+    let exact = rooms.clone().fold(0, gcd);
+    if exact == 0 {
+        return None;
+    }
+    let largest = rooms.clone().max()? / exact;
+    let sum = rooms.sum::<i128>() / exact;
+    let coarser = |held: i128, most: i128| (held - 1) / most + 1;
+    let coarser = coarser(largest, i128::MAX / mass).max(coarser(sum, u64::MAX.into()));
+    Some((exact * coarser, coarser == 1))
 }
 
 impl OriginInflow<'_> {
@@ -87,27 +99,14 @@ impl OriginInflow<'_> {
         let weight_edition = weights.digest();
         // Allocate one row at a time against the unfilled material mass.
         // Row <= sum(capacities), so integral largest-remainder allocations
-        // fit every capacity. The last row exactly fills all outlets.
+        // fit every capacity while the unit divides them all. In a coarser one
+        // an outlet can be given more than it holds: it is filled, and what
+        // is over goes to the others. The last row exactly fills all outlets.
         for (id, mass) in rows
             .into_iter()
             .map(|(id, mass)| (Some(id), mass))
             .chain((residual > 0).then_some((None, residual)))
         {
-            let divisor = remaining.iter().copied().fold(0, gcd);
-            if divisor == 0 {
-                return Err(InvalidAllocation);
-            }
-            let quotas: Vec<_> = recipients
-                .iter()
-                .zip(&remaining)
-                .map(|(recipient, &capacity)| {
-                    let weight = u64::try_from(capacity / divisor).map_err(|_| WeightDomain)?;
-                    Ok(RecipientWeight {
-                        component: recipient.component,
-                        weight,
-                    })
-                })
-                .collect::<Result<_, OriginSplitError<A::Error>>>()?;
             let mut column = Encoder::new();
             column.field(parent_origin.as_bytes());
             column.field(parent_material.as_bytes());
@@ -117,40 +116,54 @@ impl OriginInflow<'_> {
                 column.field(origin.card.as_bytes());
             }
             let key = Digest32::of("forl.origin-split.provisional.v1", &column.into_bytes());
-            let allocation = kernel
-                .apportion(key, mass, &quotas)
-                .map_err(Apportionment)?;
-            if allocation.amounts.len() != children.len() {
-                return Err(InvalidAllocation);
-            }
+            let mut given = vec![0; children.len()];
             let mut left = mass;
-            for ((&amount, (_, _, child)), capacity) in allocation
-                .amounts
-                .iter()
-                .zip(children.iter_mut())
-                .zip(&mut remaining)
-            {
-                if amount < 0 || amount > *capacity || amount > left {
+            // Every round but the last fills an outlet.
+            for _ in 0..children.len() {
+                let (unit, exact) =
+                    unit(left, remaining.iter().copied()).ok_or(InvalidAllocation)?;
+                let quota = |(to, &room): (&RecipientWeight, &i128)| RecipientWeight {
+                    component: to.component,
+                    weight: (room / unit) as u64,
+                };
+                let quotas: Vec<_> = recipients.iter().zip(&remaining).map(quota).collect();
+                let allocation = kernel
+                    .apportion(key, left, &quotas)
+                    .map_err(Apportionment)?;
+                let amounts = &allocation.amounts;
+                let sum = amounts.iter().try_fold(0i128, |sum, &amount| {
+                    sum.checked_add(amount).filter(|_| amount >= 0)
+                });
+                let overfull = amounts
+                    .iter()
+                    .zip(&remaining)
+                    .any(|(amount, room)| amount > room);
+                if amounts.len() != children.len() || sum != Some(left) || exact && overfull {
                     return Err(InvalidAllocation);
                 }
-                if amount > 0 {
-                    match id {
-                        Some(origin) => child.entries.push((origin, amount)),
-                        None => {
-                            child.residual_fg = amount;
-                            child
-                                .residual_cards
-                                .clone_from(&self.origins.residual_cards);
-                        }
-                    }
+                for ((&amount, given), room) in amounts.iter().zip(&mut given).zip(&mut remaining) {
+                    let amount = amount.min(*room);
+                    *given += amount;
+                    *room -= amount;
                     left -= amount;
-                    *capacity -= amount;
+                }
+                receipts.push(allocation.receipt);
+                if left == 0 {
+                    break;
                 }
             }
-            if left != 0 {
-                return Err(InvalidAllocation);
+            for (amount, (_, _, child)) in given.into_iter().zip(&mut children) {
+                match id {
+                    _ if amount == 0 => {}
+                    Some(origin) => child.entries.push((origin, amount)),
+                    None => {
+                        child.residual_fg = amount;
+                        child
+                            .residual_cards
+                            .clone_from(&self.origins.residual_cards);
+                    }
+                }
             }
-            receipts.push(allocation.receipt);
         }
         if remaining.iter().any(|&mass| mass != 0) {
             return Err(InvalidAllocation);

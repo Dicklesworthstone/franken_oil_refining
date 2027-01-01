@@ -1,10 +1,13 @@
 use forl_balance::IntegerApportioner;
-use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, RecipientWeight};
+use forl_basis::{
+    ColumnSplit, ComponentIx, ComponentKind, ComponentLayout, ExactApportioner, RecipientWeight,
+};
 use forl_stream::origin::{
     OriginBudget, OriginError, OriginId, OriginInflow, OriginSplitError, OriginVec, TauRet,
 };
-use forl_stream::{AtomicWeights, MaterialAmount, StreamInventory, TraceAccount};
+use forl_stream::{AtomicWeights, BULK_ELEMENTS, MaterialAmount, StreamInventory, TraceAccount};
 use forl_types::{DependencyRef, Digest32, ReferenceKind};
+use std::cell::Cell;
 
 fn id(tag: u8) -> OriginId {
     OriginId {
@@ -177,6 +180,184 @@ fn an_opaque_daughter_can_rehydrate_a_subset_of_parent_cards() {
     .unwrap();
     assert_eq!(restored.entries(), &[(id(1), 499), (id(2), 6)]);
     assert!(restored.residual_cards().is_empty());
+}
+
+/// A tank of 600,000 barrels holds some 80,000 t, which is 8e25 fg and far more than 64 bits. Of 500 such tanks every outlet has origins that add up to
+/// its mass to the femtogram, no origin gains or loses one, and each has its share of each outlet to a hundredth of a gram. In every other tank the first
+/// crude weighs no more than two kilograms, and the threshold is so low that it counts.
+#[test]
+fn a_full_tank_can_be_split() {
+    let (_, budget) = policy();
+    let layout = layout();
+    let aw = AtomicWeights::new(layout.digest(), &[(1, 1_007_940), (6, 12_011_000)]).unwrap();
+    let mut seed = 11u64;
+    let mut draw = |below: u64| {
+        // Knuth's numbers (MMIX).
+        seed = seed
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        ((u128::from(seed) * u128::from(below)) >> 64) as u64
+    };
+    let (mut heaviest, mut farthest, mut filled) = (0, 0.0_f64, 0);
+    for _ in 0..500 {
+        let crudes = 2 + draw(11) as u8;
+        let little = draw(2) == 0;
+        let tau = TauRet::new(1, if little { u32::MAX } else { 100 }).unwrap();
+        let (mut parcels, mut singles) = (Vec::new(), Vec::new());
+        for crude in 0..crudes {
+            // Each of the others has at least 2 of 100 parts, so that none falls below the threshold.
+            let carbon = match little && crude == 0 {
+                true => 20_000_000 + draw(60_000_000) as i64,
+                false => (1 + draw(4)) as i64 * 300_000_000_000_000 + draw(1 << 40) as i64,
+            };
+            let hydrogen = carbon / 1_000 * (1_200 + draw(900) as i64) + draw(1_000) as i64;
+            let bulk_umol = BULK_ELEMENTS.map(|z| match z {
+                1 => hydrogen,
+                6 => carbon,
+                _ => 0,
+            });
+            let ash_ug = draw(1 << 30) as i64;
+            let row = MaterialAmount::Attributed { bulk_umol, ash_ug };
+            let parcel = StreamInventory::new(&layout, [(ComponentIx(0), row)], []).unwrap();
+            let mass = aw.mass_fg(&parcel.elements(&layout).unwrap()).unwrap();
+            singles.push(OriginVec::single(id(crude), mass).unwrap());
+            parcels.push(parcel);
+        }
+        let inflow = |origins| OriginInflow {
+            origins,
+            residual_history: None,
+        };
+        let inflows: Vec<_> = singles.iter().map(inflow).collect();
+        let (tank, origins) =
+            OriginVec::mix_streams(&layout, &aw, &parcels, &inflows, tau, budget).unwrap();
+        let widest = [10, 1_000, 1_000_000][draw(3) as usize];
+        let outlets: Vec<_> = (1..=2 + draw(4))
+            .map(|ix| RecipientWeight {
+                component: ComponentIx(ix as _),
+                weight: 1 + draw(widest),
+            })
+            .collect();
+        let split = inflow(&origins)
+            .split_stream(
+                &tank,
+                &layout,
+                &aw,
+                &IntegerApportioner,
+                &outlets,
+                tau,
+                budget,
+            )
+            .unwrap();
+        // One receipt for each origin, and one more whenever an outlet was full.
+        filled += split.origin_receipts.len() - origins.entries().len();
+        let whole = origins.total_fg();
+        heaviest = whole.max(heaviest);
+        let mut left: Vec<_> = origins.entries().to_vec();
+        for (_, stream, child) in &split.children {
+            child.check_mass(stream, &layout, &aw).unwrap();
+            assert_eq!(
+                (child.entries().len(), child.residual_fg()),
+                (left.len(), 0)
+            );
+            let part = child.total_fg() as f64 / whole as f64;
+            for ((origin, rest), (of, amount)) in left.iter_mut().zip(child.entries()) {
+                assert_eq!(origin, of);
+                *rest -= amount;
+                let all = origins.bound_fg(*of) as f64;
+                farthest = farthest.max((*amount as f64 - all * part).abs());
+            }
+        }
+        assert!(left.iter().all(|(_, rest)| *rest == 0), "{left:?}");
+    }
+    assert!(
+        heaviest > 80_000_000_000 * 1_000_000_000_000_000,
+        "{heaviest} fg"
+    );
+    assert!(farthest < 1e13, "{farthest} fg from its share");
+    println!(
+        "{heaviest} fg at most, {farthest} fg from the share at most, {filled} times an outlet was full"
+    );
+    assert!(filled > 100, "{filled} times an outlet was full");
+}
+
+/// Shares out the matter as it should, and then the origins with something wrong. It is told how often it was asked before.
+struct Crooked(Cell<usize>, fn(usize, &mut [i128]));
+
+impl ExactApportioner for Crooked {
+    type Receipt = ();
+    type Error = ();
+
+    fn apportion(
+        &self,
+        column: Digest32,
+        total: i128,
+        to: &[RecipientWeight],
+    ) -> Result<ColumnSplit<()>, ()> {
+        let mut amounts = IntegerApportioner
+            .apportion(column, total, to)
+            .unwrap()
+            .amounts;
+        self.1(self.0.replace(self.0.get() + 1), &mut amounts);
+        Ok(ColumnSplit {
+            amounts,
+            receipt: (),
+        })
+    }
+}
+
+/// One splitter gives every origin to the outlet that can hold nothing. It is not asked for ever. The other owes that outlet one femtogram of the first
+/// origin, which the second could make good.
+#[test]
+fn a_crooked_splitter_of_a_full_tank_is_refused() {
+    let (tau, budget) = policy();
+    let layout = layout();
+    let aw = AtomicWeights::new(layout.digest(), &[(6, 12_011_000)]).unwrap();
+    let carbon = 1_000_000_000_000_007;
+    let bulk_umol = BULK_ELEMENTS.map(|z| if z == 6 { carbon } else { 0 });
+    let row = MaterialAmount::Attributed {
+        bulk_umol,
+        ash_ug: 0,
+    };
+    let tank = StreamInventory::new(&layout, [(ComponentIx(0), row)], []).unwrap();
+    let whole = aw.mass_fg(&tank.elements(&layout).unwrap()).unwrap();
+    let parts = [whole / 3, whole - whole / 3];
+    let single = |(crude, mass)| OriginVec::single(id(crude), mass).unwrap();
+    let singles: Vec<_> = (1..).zip(parts).map(single).collect();
+    let origins = OriginVec::merge_n_ary(&[&singles[0], &singles[1]], tau, budget).unwrap();
+    let inflow = OriginInflow {
+        origins: &origins,
+        residual_history: None,
+    };
+    let outlet = |(ix, weight)| RecipientWeight {
+        component: ComponentIx(ix),
+        weight,
+    };
+    let outlets = [(1, 1), (2, 1), (3, 0)].map(outlet);
+    let stubborn = |asked: usize, amounts: &mut [i128]| {
+        if asked > 0 {
+            let all = amounts.iter().sum();
+            amounts.fill(0);
+            amounts[2] = all;
+        }
+    };
+    let owing = |asked: usize, amounts: &mut [i128]| {
+        if asked == 1 {
+            amounts[0] += 1;
+            amounts[2] -= 1;
+        }
+    };
+    for (crooked, fair) in [
+        (stubborn as fn(_, &mut _), false),
+        (owing, false),
+        (|_, _| {}, true),
+    ] {
+        let kernel = Crooked(Cell::new(0), crooked);
+        let split = inflow.split_stream(&tank, &layout, &aw, &kernel, &outlets, tau, budget);
+        match split {
+            Ok(_) => assert!(fair),
+            Err(error) => assert!(!fair && matches!(error, OriginSplitError::InvalidAllocation)),
+        }
+    }
 }
 
 /// After each of 10,000 generated splits the entries and the residual of every outlet add up to its mass exactly, and the outlets to the parent.
