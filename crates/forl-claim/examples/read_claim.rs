@@ -67,7 +67,7 @@ fn statement() -> Statement<Value> {
 fn sent(body: Vec<u8>) -> ClaimWire {
     ClaimWire {
         id: ClaimId(Digest32::of("forl.claim.v1", &body)),
-        evidence_class: None,
+        asserted: None,
         body,
     }
 }
@@ -124,7 +124,7 @@ fn files() -> Result<Vec<(&'static str, Vec<u8>)>, ClaimError> {
         (
             "named_class",
             ClaimWire {
-                evidence_class: Some("Measured".into()),
+                asserted: Some("Measured".into()),
                 ..import.to_wire()
             }
             .encode(),

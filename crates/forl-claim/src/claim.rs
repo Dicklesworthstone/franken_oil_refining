@@ -2,7 +2,7 @@
 //! and computed `gate_eligible_for_site_claim` (§7, §8; BD-046).
 
 use crate::evidence::{
-    ClaimColor, ClaimKind, EventObservationClass, EvidenceFloor, LaneSet, SubjectWorld,
+    ClaimColor, ClaimError, ClaimKind, EventObservationClass, EvidenceFloor, LaneSet, SubjectWorld,
     project_color,
 };
 use crate::no_launder::EdgeKind;
@@ -180,26 +180,47 @@ impl<T: ClaimPayload> Claim<T> {
         &self.body
     }
 
-    /// Computed, NEVER caller-set (§7.3, LN-1, LN-2a):
-    /// - `false` whenever `subject_world` is an archetype or synthetic world;
-    /// - `false` whenever `lanes` contains a world lane unless `kind` is `Forecast` or
-    ///   `Counterfactual` about a real target with an admitted `TransferValidation` id;
-    /// - `false` when the claim's evidence floor contains `Assertion`.
+    /// Why this claim says nothing about a real site that a gate could use, if that is so (§7.3, LN-1, LN-2a).
+    fn barred(&self) -> Option<ClaimError> {
+        let body = &self.body;
+        let forecast = matches!(body.kind, ClaimKind::Forecast | ClaimKind::Counterfactual);
+        if let Some(refusal) = body.value.refusal() {
+            return Some(ClaimError::RefusalAbsorbing(refusal.clone()));
+        }
+        if body.evidence.contains_assertion() {
+            let detail = "an assertion that nobody reviewed is part of the evidence";
+            return Some(ClaimError::CallerSetEvidenceRefused { detail });
+        }
+        if !body.subject_world.is_real() || (body.lanes.contains_world_lane() && !forecast) {
+            let detail = "this claim is about an archetype or a synthetic world, or comes from one";
+            return Some(ClaimError::WorldOriginPromotionRefused { detail });
+        }
+        if body.lanes.contains_world_lane() && body.scope.transfer.is_none() {
+            return Some(ClaimError::TransferValidationMissing);
+        }
+        None
+    }
+
+    /// Computed, never set by a caller.
     #[must_use]
     pub fn gate_eligible_for_site_claim(&self) -> bool {
-        if !self.body.subject_world.is_real() {
-            return false;
+        self.barred().is_none()
+    }
+
+    /// May this claim be the decisive input of an A3 or A4 effect (§8.3)? It has to count for the site, and a forecast needs
+    /// a calibration of its own (NL-4). Whether the effect itself is allowed, the warrant check says.
+    pub fn may_decide(&self) -> Result<(), ClaimError> {
+        if let Some(why) = self.barred() {
+            return Err(why);
         }
-        if self.body.evidence.contains_assertion() || self.body.value.is_refused() {
-            return false;
+        let forecast = matches!(
+            self.body.kind,
+            ClaimKind::Forecast | ClaimKind::Counterfactual
+        );
+        if forecast && self.body.scope.calibration.is_none() {
+            return Err(ClaimError::CalibrationRequired);
         }
-        if self.body.lanes.contains_world_lane() {
-            return matches!(
-                self.body.kind,
-                ClaimKind::Forecast | ClaimKind::Counterfactual
-            ) && self.body.scope.transfer.is_some();
-        }
-        true
+        Ok(())
     }
 
     /// Computed colour view (§8.2).

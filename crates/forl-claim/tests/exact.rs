@@ -99,7 +99,7 @@ fn a_ledger_closes_with_an_exact_value_and_the_class_of_what_it_adds_up() {
     import.evidence = EvidenceFloor::singleton(EvidenceClass::Assertion);
     let import = ClaimWire {
         id: import.derived_id(),
-        evidence_class: None,
+        asserted: None,
         body: import.canonical_bytes(),
     };
     let what = "the evidence of this claim";

@@ -8,7 +8,7 @@ use crate::evidence::{
     ClaimError, ClaimKind, ClaimOrigin, EventObservationClass, EvidenceClass, EvidenceFloor,
     EvidenceLane, LaneSet, SubjectWorld,
 };
-use crate::no_launder::{DerivedParent, EdgeKind, Parent, derive_epistemic};
+use crate::no_launder::{EdgeKind, Parent};
 use crate::state::{EpistemicTag, conjoin_epistemic};
 use crate::transfer::TransferCitation;
 use crate::value::ClaimPayload;
@@ -93,10 +93,7 @@ const fn refused(detail: &'static str) -> ClaimError {
 }
 
 fn of_a_model(p: &Parent) -> bool {
-    matches!(
-        p.hands_on.edge,
-        EdgeKind::ModelTraining | EdgeKind::Calibration
-    )
+    matches!(p.edge, EdgeKind::ModelTraining | EdgeKind::Calibration)
 }
 
 /// Only an instrument, a laboratory or a channel observes.
@@ -130,39 +127,15 @@ fn enter(origin: ClaimOrigin, on: &str, vouch: &dyn Vouch) -> Result<Entry, Clai
                 ..entry
             })
         }
+        // NL-2: a transform hands on the lowest classes of its inputs and is itself no better than `Derived`. A ledger adds
+        // up entries and takes nothing away from them.
         ClaimOrigin::DeterministicTransform { parents, subject } => {
-            if parents.iter().any(of_a_model) {
-                return Err(refused("a transform trains and calibrates no model"));
-            }
-            let handed_on: Vec<DerivedParent> =
-                parents.iter().map(|p| p.hands_on.clone()).collect();
-            let derived = derive_epistemic(&handed_on, false)?;
             let kind = computed_kind(&parents);
-            let entry = Entry::new(EvidenceClass::Derived, subject, kind, derived.lanes, None);
-            Ok(Entry {
-                evidence: derived.floor,
-                parents,
-                ..entry
-            })
+            from_inputs(parents, subject, kind, EvidenceFloor::derive_transform)
         }
         ClaimOrigin::LedgerClosure { parents, subject } => {
-            if parents.iter().any(of_a_model) {
-                return Err(refused("a ledger trains and calibrates no model"));
-            }
-            let floors: Vec<EvidenceFloor> = with_evidence(&parents)
-                .map(|p| p.hands_on.floor.clone())
-                .collect();
             let kind = ClaimKind::ArithmeticIdentity;
-            let Some(first) = with_evidence(&parents).next() else {
-                return Err(ClaimError::WireMalformed { field: "parents" });
-            };
-            let lanes = first.hands_on.lanes;
-            let entry = Entry::new(EvidenceClass::Assertion, subject, kind, lanes, None);
-            Ok(Entry {
-                evidence: EvidenceFloor::meet(&floors)?,
-                parents,
-                ..entry
-            })
+            from_inputs(parents, subject, kind, EvidenceFloor::meet)
         }
         ClaimOrigin::ModelKernel {
             inputs,
@@ -176,7 +149,7 @@ fn enter(origin: ClaimOrigin, on: &str, vouch: &dyn Vouch) -> Result<Entry, Clai
             }
             let class = EvidenceClass::ModelledUncalibrated;
             let mut floors = vec![EvidenceFloor::singleton(class.clone())];
-            floors.extend(with_evidence(&inputs).map(|p| p.hands_on.floor.clone()));
+            floors.extend(with_evidence(&inputs).map(|p| p.floor.clone()));
             Ok(Entry {
                 evidence: EvidenceFloor::meet(&floors)?,
                 parents: inputs,
@@ -229,9 +202,35 @@ fn enter(origin: ClaimOrigin, on: &str, vouch: &dyn Vouch) -> Result<Entry, Clai
     }
 }
 
+/// What is computed has no evidence and no lanes but those of its inputs.
+fn from_inputs(
+    parents: Vec<Parent>,
+    subject: SubjectWorld,
+    kind: ClaimKind,
+    floor: fn(&[EvidenceFloor]) -> Result<EvidenceFloor, ClaimError>,
+) -> Result<Entry, ClaimError> {
+    if parents.iter().any(of_a_model) {
+        return Err(refused("only a model is trained and calibrated"));
+    }
+    let Some(first) = with_evidence(&parents).next() else {
+        return Err(ClaimError::WireMalformed { field: "parents" });
+    };
+    let floors: Vec<EvidenceFloor> = with_evidence(&parents).map(|p| p.floor.clone()).collect();
+    Ok(Entry {
+        evidence: floor(&floors)?,
+        world: subject,
+        kind,
+        lanes: first.lanes,
+        tenant: None,
+        observation: None,
+        record: None,
+        parents,
+    })
+}
+
 /// The inputs whose evidence limits that of the claim.
 fn with_evidence(parents: &[Parent]) -> impl Iterator<Item = &Parent> {
-    let passes = |p: &&Parent| p.hands_on.edge.propagates_epistemic_floor();
+    let passes = |p: &&Parent| p.edge.propagates_epistemic_floor();
     parents.iter().filter(passes)
 }
 
@@ -299,8 +298,9 @@ impl<T: ClaimPayload> Claim<T> {
         }
         let mut entry = enter(origin, &says.subject, vouch)?;
         // NL-6: what is computed with a refused value is refused.
-        if with_evidence(&entry.parents).any(|p| p.hands_on.refused) {
-            return Err(ClaimError::RefusalAbsorbing);
+        let refusal = with_evidence(&entry.parents).find_map(|p| p.refusal.clone());
+        if let Some(refusal) = refusal {
+            return Err(ClaimError::RefusalAbsorbing(refusal));
         }
         // LN-1: a claim about an archetype or a synthetic world comes from there, whatever its author says.
         let own = match entry.world {
@@ -315,7 +315,7 @@ impl<T: ClaimPayload> Claim<T> {
         let number_of_a_world = |p: &Parent| {
             !p.world.is_real()
                 && matches!(
-                    p.hands_on.edge,
+                    p.edge,
                     EdgeKind::NumericDependency | EdgeKind::ObservationSupport
                 )
         };
@@ -325,8 +325,8 @@ impl<T: ClaimPayload> Claim<T> {
             });
         }
         for parent in &entry.parents {
-            if parent.hands_on.edge.propagates_lanes() {
-                entry.lanes = entry.lanes.union(parent.hands_on.lanes);
+            if parent.edge.propagates_lanes() {
+                entry.lanes = entry.lanes.union(parent.lanes);
             }
         }
         let tenant = one_tenant(entry.tenant, &entry.parents)?;
@@ -345,16 +345,13 @@ impl<T: ClaimPayload> Claim<T> {
         }
 
         let mut states = vec![says.epistemic];
-        states.extend(with_evidence(&entry.parents).map(|p| p.hands_on.epistemic));
-        let handed_on = entry.parents.iter().map(|p| &p.hands_on.rights);
+        states.extend(with_evidence(&entry.parents).map(|p| p.epistemic));
+        let handed_on = entry.parents.iter().map(|p| &p.rights);
         let mut rights = RightsLabel::union(handed_on.chain([&says.rights]));
         // Readers are held against the label (§7.6), so the pilot stands there whatever the author says.
         rights.tenants.extend(tenant.clone());
-        let mut inputs: Vec<(EdgeKind, ClaimId)> = entry
-            .parents
-            .iter()
-            .map(|p| (p.hands_on.edge, p.id))
-            .collect();
+        let mut inputs: Vec<(EdgeKind, ClaimId)> =
+            entry.parents.iter().map(|p| (p.edge, p.id)).collect();
         inputs.sort_unstable();
         inputs.dedup();
         Ok(Self::new(ClaimBody {
@@ -389,7 +386,7 @@ impl<T: ClaimPayload> Claim<T> {
     pub fn to_wire(&self) -> ClaimWire {
         ClaimWire {
             id: self.id(),
-            evidence_class: None,
+            asserted: None,
             body: self.body().canonical_bytes(),
         }
     }
@@ -398,8 +395,8 @@ impl<T: ClaimPayload> Claim<T> {
     /// whole, and anyone can compute it. So evidence, a calibration, a validation or an exact integer counts only if
     /// `vouch` issued this very claim. Of a stranger's claim nothing is taken but an unreviewed `Assertion`.
     pub fn from_wire(wire: &ClaimWire, vouch: &dyn Vouch) -> Result<Self, ClaimError> {
-        if wire.evidence_class.is_some() {
-            return Err(refused("the sender named an evidence class"));
+        if wire.asserted.is_some() {
+            return Err(refused("the sender graded the claim"));
         }
         wire.id.0.verify(CLAIM_DOMAIN, &wire.body)?;
         let body: ClaimBody<T> = ClaimBody::decode(&wire.body)?;
@@ -433,15 +430,12 @@ impl<T: ClaimPayload> Claim<T> {
             kind: body.kind,
             world: body.subject_world.clone(),
             tenant: body.pilot_tenant.clone(),
-            hands_on: DerivedParent {
-                edge,
-                color: self.color(),
-                floor: body.evidence.clone(),
-                lanes: body.lanes,
-                epistemic: body.epistemic,
-                rights: body.rights.clone(),
-                refused: body.value.is_refused(),
-            },
+            edge,
+            floor: body.evidence.clone(),
+            lanes: body.lanes,
+            epistemic: body.epistemic,
+            rights: body.rights.clone(),
+            refusal: body.value.refusal().cloned(),
         }
     }
 }

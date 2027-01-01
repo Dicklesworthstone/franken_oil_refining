@@ -1,20 +1,18 @@
-//! BD-046 and BD-047 acceptance tests for `forl-claim`:
+//! BD-046 acceptance tests for `forl-claim` (those of BD-047 stand in `bd_047`):
 //! - Distinct FE-23 `EvidenceLane` and `EventObservationClass` enums;
 //! - Non-promotable world lanes default `gate_eligible_for_site_claim = false` (LN-1..5, LN-2a);
 //! - `ClaimState` (all 10 variants) -> `KnowledgeState` (5 channel variants) projection (§11.1);
 //! - Derived `ClaimId`, tamper rejection (505), caller-set class rejection (PO-RET-07);
 //! - `ExactValue` integer-only sealed trait (INV-RET-14);
 //! - `EvidenceFloor` partial-order minimal antichains (incomparable middle classes);
-//! - `TransferValidation` TV-1..5 admission (missing, expired, trigger, holdout overlap, scope);
-//! - NL-1..8 no-laundering rules with planted defects and honest twins.
+//! - `TransferValidation` TV-1..5 admission (missing, expired, trigger, holdout overlap, scope).
 
 use forl_claim::{
-    Claim, ClaimBody, ClaimColor, ClaimError, ClaimId, ClaimKind, ClaimOrigin, ClaimPayload,
-    ClaimState, ClaimWire, DerivedParent, EdgeKind, EpistemicTag, EventObservationClass,
-    EvidenceClass, EvidenceFloor, EvidenceLane, IntervalKind, KnowledgeState, LaneSet, Nobody,
-    Parent, Representation, RevalidationTrigger, Statement, SubjectWorld, TransferRequest,
-    TransferValidation, Vouch, admit_optional_transfer, compute_calibration_score,
-    derive_epistemic,
+    Claim, ClaimBody, ClaimError, ClaimId, ClaimKind, ClaimOrigin, ClaimPayload, ClaimState,
+    ClaimWire, EdgeKind, EpistemicTag, EventObservationClass, EvidenceClass, EvidenceFloor,
+    EvidenceLane, IntervalKind, KnowledgeState, LaneSet, Nobody, Parent, Representation,
+    RevalidationTrigger, Statement, SubjectWorld, TransferRequest, TransferValidation, Vouch,
+    admit_optional_transfer,
 };
 use forl_qty::{Additivity, ExtBy};
 use forl_types::{
@@ -317,7 +315,7 @@ fn wire_decode_checks_derived_id_and_refuses_caller_set_class() {
     };
     let wire = |body: &ClaimBody<i64>, class: Option<&str>| ClaimWire {
         id: honest.id(),
-        evidence_class: class.map(str::to_owned),
+        asserted: class.map(str::to_owned),
         body: body.canonical_bytes(),
     };
 
@@ -469,7 +467,7 @@ fn transfer_validation_enforces_tv_1_to_tv_5_and_enables_gate_eligibility() {
 }
 
 #[test]
-fn evidence_floor_antichains_and_nl_1_to_nl_8_no_laundering_rules() {
+fn evidence_floors_are_antichains_and_empty_records_are_refused() {
     // §7.4 incomparable middle classes form a 2-member antichain!
     let floor = EvidenceFloor::from_classes([
         EvidenceClass::Measured,
@@ -493,92 +491,6 @@ fn evidence_floor_antichains_and_nl_1_to_nl_8_no_laundering_rules() {
         EvidenceFloor::from_classes([EvidenceClass::Measured, EvidenceClass::Assertion]).unwrap();
     assert_eq!(with_assert.members().len(), 1);
     assert!(with_assert.contains_assertion());
-
-    // NL-1, NL-2, NL-4, NL-5, NL-6, NL-7 together in derive_epistemic.
-    let mut mnpi_rights = RightsLabel::default();
-    mnpi_rights
-        .walls
-        .insert(WallId::parse("wall-mnpi").unwrap());
-
-    let p_val = DerivedParent {
-        edge: EdgeKind::NumericDependency,
-        color: ClaimColor::Validated,
-        floor: EvidenceFloor::singleton(EvidenceClass::Measured),
-        lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
-        epistemic: EpistemicTag::Known,
-        rights: RightsLabel::default(),
-        refused: false,
-    };
-    let p_est = DerivedParent {
-        edge: EdgeKind::NumericDependency,
-        color: ClaimColor::Estimated,
-        floor: EvidenceFloor::singleton(EvidenceClass::ModelledUncalibrated),
-        lanes: LaneSet::singleton(EvidenceLane::ArchetypeSimulated),
-        epistemic: EpistemicTag::Pending,
-        rights: mnpi_rights.clone(),
-        refused: false,
-    };
-    let derived = derive_epistemic(&[p_val.clone(), p_est.clone()], false).unwrap();
-    assert_eq!(derived.color, ClaimColor::Estimated); // NL-1
-    assert_eq!(
-        derived.floor,
-        EvidenceFloor::singleton(EvidenceClass::ModelledUncalibrated)
-    ); // NL-2
-    assert!(!derived.calibrated); // NL-4: never inherited
-    assert_eq!(derived.epistemic, EpistemicTag::Pending); // NL-5: Pending ∧ Known = Pending
-    assert!(
-        derived
-            .rights
-            .walls
-            .contains(&WallId::parse("wall-mnpi").unwrap())
-    ); // NL-7: monotone
-    assert!(derived.lanes.contains_world_lane()); // LN-1: monotone union
-
-    // NL-6: refused parent is absorbing without a declared fallback.
-    let mut p_refused = p_val;
-    p_refused.refused = true;
-    assert_eq!(
-        derive_epistemic(&[p_refused.clone(), p_est.clone()], false).unwrap_err(),
-        ClaimError::RefusalAbsorbing
-    );
-    assert!(derive_epistemic(&[p_refused, p_est], true).is_ok());
-
-    // NL-8: calibration_score formula and fixed-slot enforcement.
-    assert_eq!(
-        compute_calibration_score(false, true, 0.8, 0.0).unwrap(),
-        0.0
-    );
-    assert!(compute_calibration_score(true, false, 0.8, 0.05).is_err());
-    let score = compute_calibration_score(true, true, 0.84, 0.10).unwrap();
-    // |0.84 - 0.80| / 0.2 = 0.20, max(0.20, 0.10) = 0.20 -> score = 0.80.
-    assert!((score - 0.80).abs() < 1e-12);
-
-    // Regression: Assertion floor forces Uncolored even if caller supplies higher parent color;
-    // uncalibrated derivation never exceeds Estimated (NL-1 + NL-4).
-    let bad_assert_parent = DerivedParent {
-        edge: EdgeKind::NumericDependency,
-        color: ClaimColor::Verified,
-        floor: EvidenceFloor::singleton(EvidenceClass::Assertion),
-        lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
-        epistemic: EpistemicTag::Known,
-        rights: RightsLabel::default(),
-        refused: false,
-    };
-    let d_assert = derive_epistemic(&[bad_assert_parent], false).unwrap();
-    assert_eq!(d_assert.color, ClaimColor::Uncolored);
-
-    let verified_measured = DerivedParent {
-        edge: EdgeKind::NumericDependency,
-        color: ClaimColor::Verified,
-        floor: EvidenceFloor::singleton(EvidenceClass::Measured),
-        lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
-        epistemic: EpistemicTag::Known,
-        rights: RightsLabel::default(),
-        refused: false,
-    };
-    let d_uncal = derive_epistemic(&[verified_measured], false).unwrap();
-    assert_eq!(d_uncal.color, ClaimColor::Estimated);
-    assert!(!d_uncal.calibrated);
 
     // Regression: empty holdout / zero horizon / empty aoa are refused at construction.
     let model = Digest32::of("forl.test.model.v1", b"m");
@@ -727,7 +639,7 @@ fn computed(parents: Vec<Parent>, subject: SubjectWorld) -> ClaimOrigin {
 fn sent<T: ClaimPayload>(body: &ClaimBody<T>) -> ClaimWire {
     ClaimWire {
         id: body.derived_id(),
-        evidence_class: None,
+        asserted: None,
         body: body.canonical_bytes(),
     }
 }
@@ -1243,7 +1155,7 @@ fn what_is_computed_with_a_refused_value_is_refused() {
     let public = || measured(EvidenceLane::PublicObserved, None);
     let what = "no assay of this crude".to_owned();
     let refusal = Refusal::new(212, Some("assay_missing"), "forl-claim", what).unwrap();
-    let refused: Representation<i64> = Representation::Refused(refusal);
+    let refused: Representation<i64> = Representation::Refused(refusal.clone());
     let refused = Claim::from_origin(public(), stated(refused), None, &shop).unwrap();
     // Measured by a held record, and still no evidence for a gate.
     assert!(!refused.gate_eligible_for_site_claim());
@@ -1264,7 +1176,10 @@ fn what_is_computed_with_a_refused_value_is_refused() {
         ),
     ] {
         let absorbed = Claim::from_origin(origin, reading(1), None, &shop);
-        assert_eq!(absorbed.unwrap_err(), ClaimError::RefusalAbsorbing);
+        assert_eq!(
+            absorbed.unwrap_err(),
+            ClaimError::RefusalAbsorbing(refusal.clone())
+        );
     }
     // A document that was refused takes nothing away from the value that it stands beside.
     let noted = computed(with(EdgeKind::OriginDocumentation), real());

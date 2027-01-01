@@ -146,7 +146,7 @@ fn every_value_and_every_tag_survives_the_way() {
 fn sent(body: Vec<u8>) -> ClaimWire {
     ClaimWire {
         id: ClaimId(Digest32::of("forl.claim.v1", &body)),
-        evidence_class: None,
+        asserted: None,
         body,
     }
 }
@@ -203,7 +203,7 @@ fn bytes_that_are_no_claim_are_refused_even_with_the_right_digest() {
     longer.push(0);
     assert!(ClaimWire::decode(&longer).is_err());
     let named = ClaimWire {
-        evidence_class: Some("Measured".into()),
+        asserted: Some("Measured".into()),
         ..claim.to_wire()
     };
     let named = ClaimWire::decode(&named.encode()).unwrap();

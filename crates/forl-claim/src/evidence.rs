@@ -37,9 +37,11 @@ pub enum ClaimError {
     NotChannelRepresentable { state: &'static str },
     /// `Sim` and `Utc` time axes never mix (INV-RET-10).
     TimeAxisMismatch,
-    /// NL-6: refused input is absorbing unless an explicit fallback is declared.
-    RefusalAbsorbing,
-    /// NL-8: hand-entered or non-fixed-slot calibration score refused.
+    /// NL-6: an input was refused, and for this reason the result is too.
+    RefusalAbsorbing(Refusal),
+    /// NL-4: nothing has calibrated this forecast, and what it calibrated of its inputs does not count.
+    CalibrationRequired,
+    /// NL-8: a score of other forecasts than those of the fixed slots.
     CalibrationScoreInvalid { detail: &'static str },
     /// A field holds what its type does not allow.
     WireMalformed { field: &'static str },
@@ -58,13 +60,14 @@ impl ClaimError {
             Self::TransferValidationExpired { .. } => (212, Some("transfer_validation_expired")),
             Self::OutsideValidationScope { .. } => (212, Some("outside_validation_scope")),
             Self::HoldoutNotIndependent { .. } => (212, Some("holdout_not_independent")),
+            Self::CalibrationScoreInvalid { .. } => (208, None),
+            Self::CalibrationRequired => (213, None),
+            Self::RefusalAbsorbing(refusal) => return Ok(refusal.clone()),
             Self::DerivedIdMismatch(error) => return Refusal::try_from(error),
             Self::Undecodable(error) => return Refusal::try_from(error),
             Self::PilotTenantRequired
             | Self::NotChannelRepresentable { .. }
             | Self::TimeAxisMismatch
-            | Self::RefusalAbsorbing
-            | Self::CalibrationScoreInvalid { .. }
             | Self::WireMalformed { .. } => {
                 return Err(RefusalAdapterError::Unregistered {
                     kind: "ClaimError",
@@ -134,8 +137,11 @@ impl fmt::Display for ClaimError {
             Self::TimeAxisMismatch => {
                 write!(f, "INV-RET-10: cannot compare Sim and Utc AxisStamps")
             }
-            Self::RefusalAbsorbing => {
-                write!(f, "NL-6: refusal is absorbing without a declared fallback")
+            Self::RefusalAbsorbing(refusal) => {
+                write!(f, "NL-6: an input was refused: {}", refusal.what())
+            }
+            Self::CalibrationRequired => {
+                write!(f, "NL-4: this forecast has no calibration of its own")
             }
             Self::CalibrationScoreInvalid { detail } => {
                 write!(f, "NL-8 calibration_score invalid: {detail}")
@@ -489,16 +495,6 @@ pub enum ClaimColor {
     Estimated = 1,
     Validated = 2,
     Verified = 3,
-}
-
-/// NL-1: composed colour is strictly the weakest colour across all inputs.
-#[must_use]
-pub fn compose_color(inputs: &[ClaimColor]) -> ClaimColor {
-    inputs
-        .iter()
-        .copied()
-        .min()
-        .unwrap_or(ClaimColor::Uncolored)
 }
 
 /// §8.2: project colour from `EvidenceFloor` and admission state.

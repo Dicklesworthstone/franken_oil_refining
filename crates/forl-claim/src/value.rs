@@ -81,9 +81,9 @@ pub trait ClaimPayload: Clone + Eq {
         false
     }
 
-    /// A value that was refused. What is computed with it is refused too (NL-6).
-    fn is_refused(&self) -> bool {
-        false
+    /// Why there is no value. What is computed with it is refused for the same reason (NL-6).
+    fn refusal(&self) -> Option<&Refusal> {
+        None
     }
 
     /// An exact integer, which only a ledger can hold.
@@ -377,8 +377,11 @@ impl<T: ClaimPayload> ClaimPayload for Representation<T> {
         }
     }
 
-    fn is_refused(&self) -> bool {
-        matches!(self, Self::Refused(_))
+    fn refusal(&self) -> Option<&Refusal> {
+        match self {
+            Self::Refused(refusal) => Some(refusal),
+            _ => None,
+        }
     }
 
     fn is_exact(&self) -> bool {

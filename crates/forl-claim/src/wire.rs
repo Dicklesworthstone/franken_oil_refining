@@ -24,8 +24,9 @@ pub const CLAIM_WIRE_SCHEMA: &str = "forl.claim_wire.v1";
 pub struct ClaimWire {
     /// The id that the sender gives it.
     pub id: ClaimId,
-    /// An evidence class that the sender asks for. A claim that names one is refused (PO-RET-07).
-    pub evidence_class: Option<String>,
+    /// What the sender says of the claim's worth: a class, a colour, a calibration score. All three are computed, so a
+    /// claim that comes with any of them is refused (PO-RET-07, NL-8).
+    pub asserted: Option<String>,
     /// [`ClaimBody::canonical_bytes`].
     pub body: Vec<u8>,
 }
@@ -36,7 +37,7 @@ impl ClaimWire {
         let mut enc = Encoder::new();
         enc.field(CLAIM_WIRE_SCHEMA.as_bytes());
         enc.field(self.id.0.as_bytes());
-        enc.field(self.evidence_class.as_deref().unwrap_or("").as_bytes());
+        enc.field(self.asserted.as_deref().unwrap_or("").as_bytes());
         enc.field(&self.body);
         enc.into_bytes()
     }
@@ -46,7 +47,7 @@ impl ClaimWire {
         schema(&mut dec, CLAIM_WIRE_SCHEMA)?;
         let wire = Self {
             id: ClaimId(Digest32::from_bytes(dec.fixed()?)),
-            evidence_class: some(dec.text()?).map(str::to_owned),
+            asserted: some(dec.text()?).map(str::to_owned),
             body: dec.field()?.to_vec(),
         };
         dec.finish()?;

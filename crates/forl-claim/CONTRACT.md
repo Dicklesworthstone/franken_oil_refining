@@ -8,15 +8,15 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 
 ## API
 
-- `evidence`: `EvidenceClass`, `EvidenceFloor`, `EvidenceLane`, `LaneSet`, `EventObservationClass`, `SubjectWorld`, `ClaimKind`, `ClaimColor`, `ClaimOrigin`, `ClaimError`, `compose_color`, `project_color`.
-- `state`: `ClaimState<T>` (10 variants), `KnowledgeState<T>` (5 channel variants), `conjoin_states` (NL-5).
+- `evidence`: `EvidenceClass`, `EvidenceFloor`, `EvidenceLane`, `LaneSet`, `EventObservationClass`, `SubjectWorld`, `ClaimKind`, `ClaimColor`, `ClaimOrigin`, `ClaimError`, `project_color`.
+- `state`: `ClaimState<T>` (10 variants), `KnowledgeState<T>` (5 channel variants), `EpistemicTag`, `conjoin_epistemic` (NL-5).
 - `transfer`: `TransferValidation`, `TransferRequest`, `TransferCitation`, `RevalidationTrigger`.
-- `claim`: `ClaimId`, `ValidationScope`, `ClaimBody<T>`, `Claim<T>`.
+- `claim`: `ClaimId`, `ValidationScope`, `ClaimBody<T>`, `Claim<T>`, `Claim::gate_eligible_for_site_claim`, `Claim::may_decide`.
 - `value`: `ClaimPayload`, `Representation<T>`, `IntervalKind`, `ExactInt` (sealed integer-only trait), `ExactValue`.
 - `wire`: `ClaimWire`.
 - `filtration`: `InfoKey`, `History`, `InfoFiltrationId`, `partition`. A history's decision key at an instant covers only what was released by then. A later correction, a scenario label or a private run id cannot change it.
 - `entry`: `Statement<T>`, `Vouch`, `Nobody`, `Claim::from_origin`, `Claim::to_wire`, `Claim::from_wire`, `Claim::parent`.
-- `no_launder`: `EdgeKind` (the seven edges of §7.3), `Parent`, `DerivedParent`, `derive_epistemic`, `compute_calibration_score` (NL-8).
+- `no_launder`: `EdgeKind` (the seven edges of §7.3), `Parent`, `FixedSlots`, `CalibrationScore` (NL-8).
 
 ## Invariants
 
@@ -29,10 +29,14 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - A `TransferCitation` comes only from `TransferValidation::admits` and counts for the site, unit, kind and time that it was asked about.
 - A claim about an archetype or a synthetic world always carries that lane. It may train or calibrate a model of a real site and never enters the numbers of one.
 - Decided here because the plan leaves it open: a computed claim has the least settled kind of its inputs, and the data of two pilots do not enter one claim.
-- A claim travels as `ClaimWire` (`forl.claim_wire.v1`): the sender's id and the canonical body. Each body has one spelling, and any other bytes refuse 902 `canonical_decode_rejected`. A wrong id refuses 505 `derived_id_mismatch`, a named evidence class 208.
+- A claim travels as `ClaimWire` (`forl.claim_wire.v1`): the sender's id and the canonical body. Each body has one spelling, and any other bytes refuse 902 `canonical_decode_rejected`. A wrong id refuses 505 `derived_id_mismatch`, and a class, colour or score that the sender names refuses 208.
 - `ExactValue::from_int` stands behind the feature `c0-exact`. `xtask lint deps` refuses the feature and the constructor to every crate but `forl-stream`, `forl-balance` and `forl-ledger`. The bytes of an exact integer give one back only inside a claim that `Vouch::issued` knows. Whoever reads such a claim can copy its value into another one.
-- `ClaimError::refusal` gives the registered refusal (202, 208, 212, 505, 902). No row fits a missing pilot tenant, an axis mix, an absorbed refusal, a state that no channel has, a calibration score or a malformed value at construction. These say so instead of taking a code.
+- NL-4: no calibration passes to what is made with a calibrated claim. `may_decide` refuses a forecast without one of its own (213). A measurement needs none.
+- NL-6: what is computed with a refused value is refused, with the refusal of that input. There is no switch for a fallback: a fallback is another claim with evidence of its own, and it is the input.
+- NL-8: a `CalibrationScore` is computed from the outcomes of all fixed slots. A slot too few or too many refuses 208.
+- `ClaimError::refusal` gives the registered refusal (202, 208, 212, 213, 505, 902, or that of a refused input). No row fits a missing pilot tenant, an axis mix, a state that no channel has or a malformed value at construction. These say so instead of taking a code.
 - Not done yet (BD-046): no store implements `Vouch`, so which records and issued claims exist is still the caller's word. `Representation` has no closed distribution, because no crate defines one.
+- Not done here (BD-047): LN-3 is a law about answers, so `forl-public` refuses a question for unobserved operations. Nothing resolves forecasts yet, so no claim built here has a calibration, and nothing calls `may_decide` before the warrant check does.
 - Empty `LaneSet` refuses at construction.
 - `ClaimId = BLAKE3("forl.claim.v1" || canonical(ClaimBody))`; wrong asserted id refuses on wire decode.
 - `ExactValue` holds only sealed integer types (`i64`, `i128`; INV-RET-14).
