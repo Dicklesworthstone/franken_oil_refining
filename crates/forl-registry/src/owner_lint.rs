@@ -17,7 +17,7 @@
 //!   carry, so the lint fails closed.
 
 use crate::nfc::{self, QuickCheck};
-use crate::nfc_tables::{PY_DECIMAL, PY_SPACE};
+use crate::nfc_tables::tables;
 use crate::toml::{self, Table, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -148,28 +148,13 @@ pub struct Inputs<'a> {
 // Python semantics.
 // ---------------------------------------------------------------------------------------------------------------------
 
-fn in_ranges(c: char, ranges: &[(u32, u32)]) -> bool {
-    let cp = c as u32;
-    ranges
-        .binary_search_by(|&(a, b)| {
-            if b < cp {
-                std::cmp::Ordering::Less
-            } else if a > cp {
-                std::cmp::Ordering::Greater
-            } else {
-                std::cmp::Ordering::Equal
-            }
-        })
-        .is_ok()
-}
-
 fn py_space(c: char) -> bool {
-    in_ranges(c, PY_SPACE)
+    tables().space.hold(c)
 }
 
 /// `\d` in a Python `str` pattern.
 fn py_digit(c: char) -> bool {
-    in_ranges(c, PY_DECIMAL)
+    tables().digit.hold(c)
 }
 
 fn py_strip(s: &str) -> &str {
@@ -253,11 +238,8 @@ fn adr_re(name: &str) -> Option<u32> {
 
 /// The decimal value of an Nd character: Nd digits come in contiguous runs of ten, zero first.
 fn decimal_value(c: char) -> Option<u32> {
-    let cp = c as u32;
-    PY_DECIMAL
-        .iter()
-        .find(|&&(a, b)| a <= cp && cp <= b)
-        .map(|&(a, _)| (cp - a) % 10)
+    let (zero, _) = tables().digit.find(c)?;
+    Some((c as u32 - zero) % 10)
 }
 
 /// `^\d{3} [a-z_]+$`.

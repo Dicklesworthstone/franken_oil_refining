@@ -1,7 +1,7 @@
-//! UAX #15's NFC quick check, over the tables in `nfc_tables.rs` (generated from Python's `unicodedata`, the source of
+//! UAX #15's NFC quick check, over the tables in `nfc_tables.txt` (generated from Python's `unicodedata`, the source of
 //! BD-001's checker's verdicts).
 
-use crate::nfc_tables::{CCC, NFC_QC_MAYBE, NFC_QC_NO};
+use crate::nfc_tables::tables;
 
 /// The quick check's answer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -15,39 +15,9 @@ pub enum QuickCheck {
     Maybe,
 }
 
-fn ccc(c: char) -> u8 {
-    let cp = c as u32;
-    match CCC.binary_search_by(|&(a, b, _)| {
-        if b < cp {
-            std::cmp::Ordering::Less
-        } else if a > cp {
-            std::cmp::Ordering::Greater
-        } else {
-            std::cmp::Ordering::Equal
-        }
-    }) {
-        Ok(i) => CCC[i].2,
-        Err(_) => 0,
-    }
-}
-
-fn in_ranges(c: char, ranges: &[(u32, u32)]) -> bool {
-    let cp = c as u32;
-    ranges
-        .binary_search_by(|&(a, b)| {
-            if b < cp {
-                std::cmp::Ordering::Less
-            } else if a > cp {
-                std::cmp::Ordering::Greater
-            } else {
-                std::cmp::Ordering::Equal
-            }
-        })
-        .is_ok()
-}
-
 /// The NFC quick check of `s` (UAX #15 §9).
 pub fn quick_check(s: &str) -> QuickCheck {
+    let tables = tables();
     let mut last = 0u8;
     let mut result = QuickCheck::Yes;
     for c in s.chars() {
@@ -55,14 +25,14 @@ pub fn quick_check(s: &str) -> QuickCheck {
             last = 0;
             continue;
         }
-        let k = ccc(c);
+        let k = tables.class.find(c).map_or(0, |(_, class)| class);
         if k != 0 && last > k {
             return QuickCheck::No;
         }
-        if in_ranges(c, NFC_QC_NO) {
+        if tables.never.hold(c) {
             return QuickCheck::No;
         }
-        if in_ranges(c, NFC_QC_MAYBE) {
+        if tables.maybe.hold(c) {
             result = QuickCheck::Maybe;
         }
         last = k;
@@ -72,7 +42,7 @@ pub fn quick_check(s: &str) -> QuickCheck {
 
 /// The Unicode version of the tables.
 pub fn unicode_version() -> &'static str {
-    crate::nfc_tables::UNICODE_VERSION
+    tables().unicode
 }
 
 #[cfg(test)]
