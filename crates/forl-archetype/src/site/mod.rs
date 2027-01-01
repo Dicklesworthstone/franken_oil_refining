@@ -52,6 +52,7 @@
 //!
 //! numbers: published (tests/fixtures/plant/figures.tsv; the assumptions in this file and in `joints` are invented)
 
+pub mod alkylation;
 pub mod border;
 pub mod coils;
 pub mod cold;

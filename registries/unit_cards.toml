@@ -144,3 +144,13 @@ model = "The extraction of a lubricating oil with furfural: how much raffinate e
 energy_ref = "elements-298k15"
 rests_on = ["us-4085036", "lube/us-4085036-light-virgin", "lube/us-4085036-medium-virgin", "lube/us-4085036-heavy-virgin", "lube/us-4085036-residuum-virgin"]
 assumed = "Nitrogen and oxygen part like the sulfur, and the range of gravity in which the vector still holds. Where the metals go was not printed, so an oil with metals is refused"
+
+[[card]]
+id = "card:alky:l0:one-isobutane-for-each-olefin@1.0.0"
+model = "Alkylation: each light olefin joins one isobutane to a branched paraffin, and the part of the propylene that the licensor's balance shows as propane takes two"
+energy_ref = "elements-298k15"
+rests_on = ["jechura-2019-gasoline", "alkylation/phillips", "nasa-cea"]
+assumed = "2-Methylhexane and isooctane stand for all alkylate, isobutene and both 2-butenes share the butenes evenly, every olefin reacts, and all streams are priced as gases. The acid and the oil that it dissolves are left out"
+species = { cis-2-butene = "C4H8", isobutane = "C4H10", isobutene = "C4H8", isooctane = "C8H18", methylhexane = "C7H16", propane = "C3H8", propylene = "C3H6", trans-2-butene = "C4H8" }
+reactions = { cis-2-butene = "cis-2-butene + isobutane -> isooctane", isobutene = "isobutene + isobutane -> isooctane", propylene = "propylene + isobutane -> methylhexane", propylene-to-propane = "propylene + 2 isobutane -> propane + isooctane", trans-2-butene = "trans-2-butene + isobutane -> isooctane" }
+proof = "blake3:e7a0155e5179e27c26315190fc32e9bdebf23e79cc589ed4c5c89099ab176e9b"

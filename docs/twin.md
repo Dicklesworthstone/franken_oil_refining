@@ -84,6 +84,7 @@ unit names that row (BD-111).
 | Tail gas unit | 1 | A bed at equilibrium that turns what the sulfur plant leaves into hydrogen sulfide, a quench, and one of FORL's amine circuits that sends it back. SciPy gives the same numbers. Nothing is fitted, and the solvent's flow and every temperature are chosen. EPA had such units tested in 1974 and 1982. The forecast for them held on hydrogen sulfide and on the chimney, where a factor of 3 was allowed and FORL's own range is ten times wider than that. It failed on carbonyl sulfide: 1.4 ppm, where three plants show 15 (RC-68, below) | A unit that prints its solvent, steam and temperatures beside its gas |
 | Desalter, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
 | Gas-oil hydrocracker, deasphalter, extraction of lubricating oil | 0 | A vector of yields for each, as one plant or pilot plant printed them, and the atoms close what the vector leaves open. The hydrocracker's hydrogen was not told to it and comes out 6.9% below the plant's. The split of sulfur from one run puts the sulfur of another oil's better half within 4 to 14%. No yield is foretold: another oil is refused | Runs of one plant on several oils, so that a yield has a slope |
+| Alkylation | 0 | One isobutane for each olefin, and two for the 4.8% of the propylene that becomes propane. The isobutane comes out 2.0% and the alkylate 1.2% above the licensor's balance, and neither was told | A plant's own day, and the heats of the liquids |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
@@ -123,6 +124,7 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Gas-oil hydrocracker | One day of a unit for 92 t/h in Asia (Chang 2011, figures 2.92 to 2.96) | Feed, eleven products with their sulfur and nitrogen, gas analyses, make-up hydrogen | They are what the authors typed into their simulator, already reconciled to 0.16%. The hydrogen in the oils is round (17, 15, 14, 13 wt%) and is not used. The gases show 1,146 of 1,950 kg/h of hydrogen sulfide |
 | Deasphalter | Two pilot runs with butane and pentane (US 6,673,234, tables 1 to 3) | Yield, density, carbon residue and sulfur of residue, oil and asphalt | Both products of the first run hold 17% less sulfur than its residue. The printed hydrogen of both runs leaves the asphalt an impossible amount, so it is not used. No metals |
 | Extraction of lubricating oil | Eight fractions of Kuwait crude with furfural (US 4,085,036, tables I and II) | Yield, gravity and sulfur of feed, raffinate and extract | Two of the eight miss their sulfur by 5 and 9.5%, the others by 2.2% at most. No gravity of the extract, no metals |
+| Alkylation | Phillips's own balance and a planning model's vector (Jechura 2019, two lectures), a pilot plant's ranges (Albright 1993, abstract) | Two feeds and four products, substance by substance, and the alkylate's density and octane numbers | The balance names no plant and no unit of weight, so it counts as design. The vector doesn't say whether it counts weights or volumes |
 | A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
@@ -2509,6 +2511,30 @@ were refused 448 times.
 
 `cargo test --locked -p forl-archetype --test bd_119 -- --nocapture` prints every number of this section. `scripts/plant/hydrocracker_reference.py` works the hydrocracker out a second time, in moles.
 `scripts/e2e/bd_119_l0_skeleton.sh` runs the tests that carry the bead's criteria.
+
+### An alkylation unit told by its atoms
+
+An alkylation unit joins the cracker's propylene and butenes to isobutane, beside a strong acid, and makes a gasoline of branched paraffins. FORL's refinery has none. This one stands at level 0 (BD-119)
+and runs on reactions where the units above run on yields: each olefin takes one isobutane. A little of the propylene takes two and leaves as propane. How much does, 4.8%, is the one number that was told.
+
+It is held against the licensor's own balance, Phillips's, which a university lecture prints. That balance also says how much isobutane goes in and how much alkylate comes out.
+
+| By weight | Foretold | Printed | Off |
+|---|---|---|---|
+| Isobutane used | 205.62 | 201.63 | +2.0% |
+| Alkylate made | 394.71 | 390.17 | +1.2% |
+
+- **A pilot plant agrees.** The unit makes 208 kg of alkylate from 100 kg of olefins and uses 108 kg of isobutane. Albright's runs with sulfuric acid gave about 201 to 220 and 101 to 120.
+- **The printed alkylate holds as much hydrogen as an octane.** The printed weights leave it 15.89 wt%, and an octane has 15.88. Isooctane and 2-methylhexane stand for the whole mixture.
+- **It is a balance on paper.** It shows that the chemistry is counted rightly. It doesn't show how a plant runs.
+- **77.4 kJ of heat leave for each mole of olefin,** if everything is a gas. Real units work with liquids. No measured heat was held against that.
+- **The printed feed falls short by a hair.** It holds 205.29 parts of isobutane, and the unit wants 205.62. Every such plant sends a large excess of isobutane round, so the unit has that loop as a stream.
+  Without it the unit is refused (105), though a real one would go on and make a worse gasoline.
+- **The plan's vector counts volumes.** One butylene and 1.2 isobutane give 1.511 alkylate, says the slide that it comes from, and names no basis. As weights a sixth of the feed would be gone. As volumes it
+  closes within 2%, with wide guesses for the densities that aren't printed.
+- **Left out:** the acid, the oil that it dissolves (0.1% of the feed), and every octane number.
+
+`cargo test --locked -p forl-archetype --test bd_119_alkylation -- --nocapture` prints these numbers, and `scripts/plant/alkylation_reference.py` works them out again without FORL's code.
 
 ### From the crude blend to a unit's feed
 

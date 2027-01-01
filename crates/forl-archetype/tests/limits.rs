@@ -3,7 +3,7 @@
 use forl_archetype::choice::{Built, refusal};
 use forl_archetype::limits::{Origin, PlantLimit, nearest};
 use forl_archetype::site::refinery::{self, Basis, Site};
-use forl_archetype::site::{self, own_gas, vectors};
+use forl_archetype::site::{self, alkylation, own_gas, vectors};
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::{UnitCardRef, UnitId};
 use forl_unitops::kind::UnitKind;
@@ -123,7 +123,8 @@ fn every_unit_of_a_kind_runs_on_a_card_of_the_table() {
     }
     let all = refinery::cards().all().iter();
     let all: BTreeSet<_> = all.map(|one| one.card().id.as_str()).collect();
-    let alone = BTreeSet::from(vectors::CARDS);
+    let mut alone = BTreeSet::from(vectors::CARDS);
+    alone.insert(alkylation::CARD);
     assert!(used.is_disjoint(&alone));
     assert_eq!(&used | &alone, all);
 }

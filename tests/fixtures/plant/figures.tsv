@@ -7004,3 +7004,38 @@ lube/us-4085036-residuum-treated	raffinate	70.0	vol% feed	measured	us-4085036	-
 lube/us-4085036-residuum-treated	raffinate_gravity	27.0	degAPI	measured	us-4085036	-
 lube/us-4085036-residuum-treated	raffinate_sulfur	0.23	wt%	measured	us-4085036	-
 lube/us-4085036-residuum-treated	extract_sulfur	0.86	wt%	measured	us-4085036	-
+alkylation/phillips	olefins_ethane	0.49	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	olefins_propylene	21.04	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	olefins_propane	17.42	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	olefins_isobutane	191.81	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	olefins_butenes	169.10	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	olefins_butane	63.17	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	olefins_pentanes	4.90	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butanes_propane	0.30	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butanes_isobutane	13.48	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butanes_butane	10.11	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butanes_pentanes	0.42	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	propane_yield_ethane	0.49	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	propane_yield_propane	18.77	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	propane_yield_isobutane	0.34	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butane_yield_isobutane	3.13	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butane_yield_butane	63.35	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	butane_yield_pentanes	3.67	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	alkylate_yield_isobutane	0.19	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	alkylate_yield_butane	9.93	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	alkylate_yield_pentanes	1.65	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	alkylate_yield_alkylate	390.17	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	acid_oils	0.55	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	total	492.24	parts by weight	design	jechura-2019-gasoline	52
+alkylation/phillips	alkylate_gravity	0.70	1	design	jechura-2019-gasoline	52
+alkylation/jechura	butylene	1.0000	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/jechura	isobutane	1.2000	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/jechura	butane	0.1271	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/jechura	pentane	0.0680	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/jechura	alkylate	1.5110	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/jechura	bottoms	0.1190	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/jechura	tar	0.0096	parts of butylene, basis not printed	correlation	jechura-2019-blending	16
+alkylation/albright	alkylate_least	201	kg per 100 kg of olefin	measured	albright-1993	-
+alkylation/albright	alkylate_most	220	kg per 100 kg of olefin	measured	albright-1993	-
+alkylation/albright	isobutane_least	101	kg per 100 kg of olefin	measured	albright-1993	-
+alkylation/albright	isobutane_most	120	kg per 100 kg of olefin	measured	albright-1993	-

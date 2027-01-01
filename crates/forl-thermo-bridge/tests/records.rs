@@ -11,8 +11,8 @@ use forl_thermo_bridge::gas::{GasData, GasError};
 use forl_thermo_bridge::naphtha::{LUMPS, Lump, NaphthaGas, vapor};
 use forl_thermo_bridge::records::{
     HEATING_VALUE, HeatRecord, Span, bound_in_fuel, butane, cis_2_butene, graphite,
-    hydrogen_sulfide, isobutane, isobutene, liquid, liquid_water, pentene, propylene,
-    sulfur_dioxide, trans_2_butene,
+    hydrogen_sulfide, isobutane, isobutene, isooctane, liquid, liquid_water, methylhexane, pentene,
+    propylene, sulfur_dioxide, trans_2_butene,
 };
 use forl_thermo_bridge::reforming::ReformingGas;
 use forl_thermo_bridge::water::Saturation;
@@ -59,6 +59,8 @@ fn the_records_are_nasas() {
         ("C4H8,cis2-buten", cis_2_butene()),
         ("C4H8,tr2-butene", trans_2_butene()),
         ("C5H10,1-pentene", pentene()),
+        ("C7H16,2-methylh", methylhexane()),
+        ("C8H18,isooctane", isooctane()),
         ("H2O(L)", liquid_water()),
         ("C6H6(L)", liquid(Lump::Aromatic(6)).unwrap()),
         ("C7H8(L)", liquid(Lump::Aromatic(7)).unwrap()),

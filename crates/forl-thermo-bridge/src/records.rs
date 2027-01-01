@@ -360,6 +360,40 @@ pub fn pentene() -> HeatRecord {
     )
 }
 
+/// 2-Methylhexane gas, 300 to 1000 K (TRC 1985).
+pub fn methylhexane() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -7.104777770e5,
+            1.191251120e4,
+            -7.345339440e1,
+            2.902952369e-1,
+            -3.462767680e-4,
+            2.260184498e-7,
+            -6.128813920e-11,
+            -8.202147700e4,
+        ],
+    )
+}
+
+/// Isooctane gas, 2,2,4-trimethylpentane, 300 to 1000 K (TRC 1985).
+pub fn isooctane() -> HeatRecord {
+    single(
+        [300.0, 1000.0],
+        [
+            -1.688758565e5,
+            3.126903227e3,
+            -2.123502828e1,
+            1.489151508e-1,
+            -1.151180135e-4,
+            4.473216170e-8,
+            -5.554882070e-12,
+            -4.468060620e4,
+        ],
+    )
+}
+
 /// Graphite, 300 to 2000 K. The nearest published record to a coke's.
 pub fn graphite() -> HeatRecord {
     HeatRecord {
