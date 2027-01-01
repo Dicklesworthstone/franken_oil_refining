@@ -30,13 +30,7 @@ use forl_types::{Digest32, Encoder, HostScope};
 use std::collections::BTreeMap;
 
 /// Water-product convention of the caller's supplied heating values.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum HeatingValueConvention {
-    /// Lower heating value: combustion water is vapor at the reference state.
-    Lower,
-    /// Higher heating value: combustion water is liquid at the reference state.
-    Higher,
-}
+pub use forl_thermo_bridge::reference::HeatingValueConvention;
 
 /// Chemical heating value for one accounting interval, not stream enthalpy.
 /// nmol * integer J/mol is exactly nJ; no float or energy rounding is used.

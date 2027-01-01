@@ -4,6 +4,7 @@
 //! FrankenSim. Everything here is an ideal gas: no solid carbon, no liquid water, no sulfur species, no real-gas
 //! departure. A caller near any of those needs another model.
 
+use forl_basis::{ComponentIx, ComponentLayout, LayoutError};
 use forl_qty::det;
 use forl_qty::fs_boundary::{Amount, Pressure, Temperature};
 use fs_thermochem::equilibrium::IdealGasReactionEquilibriumV1;
@@ -16,6 +17,8 @@ use fs_thermochem::kinetics::gri30::{
 use fs_thermochem::{ReactionId, SpeciesId, StoichiometricMatrix, verify_conservation};
 use std::fmt;
 
+/// The elements of GRI-Mech 3.0 and their atomic numbers.
+const GRI_ELEMENTS: [(&str, u8); 5] = [("H", 1), ("C", 6), ("N", 7), ("O", 8), ("Ar", 18)];
 /// Pressure of the standard state behind every constant this module returns: one atmosphere.
 pub const REFERENCE_PRESSURE_PA: f64 = 101_325.0;
 
@@ -28,6 +31,10 @@ pub enum GasError {
         supported: [f64; 2],
     },
     UnknownSpecies(String),
+    /// A cut or a lump was to be a molecule.
+    Layout(LayoutError),
+    /// The layout has a molecule there with other atoms than this gas.
+    OtherAtoms(String),
     NoConvergence {
         iterations: usize,
     },
@@ -40,7 +47,8 @@ impl GasError {
         match self {
             Self::OutsideDomain { .. } => Some(106),
             Self::NoConvergence { .. } => Some(107),
-            Self::UnknownSpecies(_) | Self::Refused(_) => None,
+            Self::Layout(error) => error.refusal_code(),
+            Self::UnknownSpecies(_) | Self::OtherAtoms(_) | Self::Refused(_) => None,
         }
     }
 }
@@ -54,6 +62,8 @@ impl fmt::Display for GasError {
                 supported: [low, high],
             } => write!(f, "{variable} {value} outside [{low}, {high}]"),
             Self::UnknownSpecies(name) => write!(f, "no gas data for {name}"),
+            Self::Layout(error) => write!(f, "no molecule: {error:?}"),
+            Self::OtherAtoms(name) => write!(f, "the slot has other atoms than {name}"),
             Self::NoConvergence { iterations } => {
                 write!(
                     f,
@@ -145,6 +155,37 @@ impl GasData {
 
     pub(crate) fn bank(&self) -> &IdealGasEquilibriumV1 {
         &self.0
+    }
+
+    /// [`Self::equilibrium`] of the material in some slots of a layout, each with the name of its gas here. A cut or a lump has no formula that a reactor
+    /// could take apart, so it is refused with 917, and a gas with other atoms than its slot is refused too.
+    pub fn equilibrium_of(
+        &self,
+        temperature_k: f64,
+        pressure_pa: f64,
+        layout: &ComponentLayout,
+        feed: &[(ComponentIx, &str, f64)],
+    ) -> Result<GasState, GasError> {
+        let matrix = self.0.elemental_matrix();
+        for &(slot, name, _) in feed {
+            let atoms = layout.bind_species(slot).map_err(GasError::Layout)?.atoms;
+            let species = SpeciesId::new(name).map_err(refused)?;
+            if !matrix.species().contains(&species) {
+                return Err(GasError::UnknownSpecies(name.to_owned()));
+            }
+            let here = |z: u8| atoms.iter().find(|row| row.0 == z).map_or(0, |row| row.1);
+            let same = matrix.elements().iter().all(|element| {
+                let there = matrix.count(element, &species);
+                let z = GRI_ELEMENTS.iter().find(|row| row.0 == element.as_str());
+                z.is_some_and(|row| there == Some(i128::from(here(row.1))))
+            });
+            let known = |z: u8| GRI_ELEMENTS.iter().any(|row| row.1 == z);
+            if !same || !atoms.iter().all(|row| known(row.0)) {
+                return Err(GasError::OtherAtoms(name.to_owned()));
+            }
+        }
+        let feed: Vec<_> = feed.iter().map(|&(_, name, mol)| (name, mol)).collect();
+        self.equilibrium(temperature_k, pressure_pa, &feed)
     }
 
     /// The gas of least Gibbs energy that `feed` (species, mol) can become at this temperature and pressure.

@@ -245,6 +245,22 @@ impl PhaseWeights {
         }
     }
 
+    /// The same split for other slots, each of which parts as one of these does.
+    pub(super) fn shared_out(
+        &self,
+        slots: impl Iterator<Item = (ComponentIx, ComponentIx)>,
+    ) -> Result<Self, ThermoError> {
+        let vapor = slots.map(|(slot, of)| {
+            let found = self.vapor.binary_search_by_key(&of, |row| row.0);
+            found.map(|place| (slot, self.vapor[place].1))
+        });
+        let vapor: Result<Vec<_>, usize> = vapor.collect();
+        Ok(Self {
+            vapor: vapor.map_err(|_| ThermoError::Malformed("a lump without a split"))?,
+            ..*self
+        })
+    }
+
     pub fn digest(&self) -> Digest32 {
         let mut body = DigestEncoder::new("forl.thermo.phase-weights.provisional.v1");
         body.field(&self.encode());

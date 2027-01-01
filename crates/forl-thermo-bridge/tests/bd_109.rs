@@ -624,7 +624,9 @@ fn a_package_counts_heat_from_one_reference() {
         let mut two = rows(&[METHANE, PROPANE]);
         two[1].datum = datum;
         let (code, subcase, error) = refused(PrPackage::new(REFERENCE, two, vec![]), 5);
-        assert!(matches!(error, ThermoError::ForeignDatum { slot, .. } if slot.0 == 12));
+        assert!(
+            matches!(error, ThermoError::ForeignDatum { slot: Some(slot), .. } if slot.0 == 12)
+        );
         (code, subcase)
     };
     let foreign = EnthalpyReferenceId(Digest32::from_bytes([8; 32]));

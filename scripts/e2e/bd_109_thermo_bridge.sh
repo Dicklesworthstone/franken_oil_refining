@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# BD-109 end to end: flashes from sourced rows against a second equation of state, every refusal with its code and exit, and a recorded replay.
+# BD-109 end to end: flashes from sourced rows against a second equation of state, every refusal with its code and exit, a recorded replay, one zero for
+# all energies of a network, and a stack lock that names something else.
 # The tests that carry the bead's criteria pass, each by its name.
 #
 # Usage: scripts/e2e/bd_109_thermo_bridge.sh [OUT]. OUT is evidence/BD-109 if nothing is said. For budget, exit codes and files see named_tests.py.
@@ -7,5 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 exec python3 -I scripts/e2e/named_tests.py BD-109 bd_109_thermo_bridge "${1:-evidence/BD-109}" <<'TABLE'
 forl-thermo-bridge bd_109 a_split_and_its_heat_are_those_of_a_second_equation a_mixture_is_found_again_by_its_heat a_pure_substance_boils_at_one_temperature_with_any_part_of_it_vapor a_shift_of_the_volume_is_taken_off_once a_heavy_cut_follows_the_law_of_1978_and_nobody_vouches_for_it hydrogen_and_water_are_told_and_a_third_phase_is_refused a_gas_needs_a_measured_coefficient_and_a_hydrocarbon_does_not a_coefficient_that_changes_with_temperature_splits_and_knows_no_heat outside_of_a_row_the_variable_the_model_and_the_range_are_named a_package_counts_heat_from_one_reference a_decision_wants_to_know_how_sure_every_number_is near_a_critical_point_and_out_of_work_there_is_no_answer a_receipt_names_what_it_came_from whole_numbers_part_an_inventory_and_a_replay_asks_no_equation a_hundred_thousand_splits_lose_nothing
+forl-thermo-bridge bd_109_reference water_counts_from_its_elements_through_the_steam_tables a_loop_of_water_and_steam_closes_and_the_offset_goes_out methane_gives_off_what_the_table_says_and_two_conventions_are_not_compared a_number_from_elsewhere_is_refused_and_none_goes_through_twice a_record_is_raised_or_checked_or_refused_by_what_it_says_of_its_zero what_reacts_moves_the_offsets_by_its_heats_of_formation_and_no_more cards_that_make_heat_on_a_round_trip_are_found many_cuts_part_as_their_lumps_do a_cut_or_a_lump_is_no_feed_for_a_gibbs_reactor a_reference_is_named_by_everything_in_it
 forl-thermo-bridge bd_056_energy a_bare_steam_table_enthalpy_is_refused_at_a_formation_port
+forl-runtime bd_281_1 run_on_other_lock_refuses_901_exit8_before_allocation
 TABLE

@@ -14,11 +14,13 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 mod receipt;
+mod reduction;
 mod state;
 pub use receipt::{
     FlashReceipt, Parted, PhaseWeights, ThermoReplayMode, ThermoScope, TransferError,
     quantize_fraction,
 };
+pub use reduction::{Lump, Reduction};
 pub use state::{FlashCondition, FlashSpec, Phases, Purpose, Standing};
 pub(crate) use state::{Settled, settled};
 
@@ -66,6 +68,8 @@ pub enum Datum {
     SensibleOnly { zero_k: f64 },
     /// By a label of its source that nobody has declared equal to a reference.
     Named(String),
+    /// From liquid water at its triple point, as the steam tables do.
+    If97,
 }
 
 /// The critical point of a component and what else the equation wants to know, with the heat of its ideal gas.
@@ -156,9 +160,15 @@ pub enum ThermoError {
         supported: [f64; 2],
     },
     ForeignDatum {
-        slot: ComponentIx,
+        /// The component of a package.
+        slot: Option<ComponentIx>,
         datum: Datum,
         expected: EnthalpyReferenceId,
+    },
+    /// A lump boils on average where another lump's cuts do, so it does not stand for its own.
+    Reduction {
+        lump: usize,
+        boils_k: f64,
     },
     Uncertified(Vec<Uncertified>),
     PairUnsourced([ComponentIx; 2]),
@@ -177,6 +187,7 @@ impl ThermoError {
             Self::Ambiguous(_) => Some(922),
             Self::NotBracketed { .. } => Some(923),
             Self::ForeignDatum { .. } => Some(EnergyReferenceMismatch::CODE),
+            Self::Reduction { .. } => Some(925),
             Self::Uncertified(_) => Some(926),
             Self::PairUnsourced(_) => Some(927),
             Self::Malformed(_) | Self::Kernel(_) => None,
@@ -186,7 +197,7 @@ impl ThermoError {
     pub fn subcase(&self) -> Option<&'static str> {
         match self {
             Self::ForeignDatum {
-                datum: Datum::Formation(_),
+                datum: Datum::Formation(_) | Datum::If97,
                 ..
             } => Some(EnergyReferenceMismatch::SUBCASE),
             _ => None,
@@ -212,7 +223,7 @@ impl fmt::Display for ThermoError {
                 target,
                 supported: [low, high],
             } => write!(f, "{MODEL}: {target} J/mol outside [{low}, {high}]"),
-            other => write!(f, "{MODEL}: {other:?}"),
+            other => write!(f, "{other:?}"),
         }
     }
 }
@@ -274,7 +285,7 @@ impl PrPackage {
             row.sound()?;
             if row.datum != Datum::Formation(reference) {
                 return Err(ThermoError::ForeignDatum {
-                    slot: row.slot,
+                    slot: Some(row.slot),
                     datum: row.datum.clone(),
                     expected: reference,
                 });
@@ -325,6 +336,14 @@ impl PrPackage {
     /// Of every row, with its source.
     pub fn digest(&self) -> Digest32 {
         self.digest
+    }
+}
+
+impl Source {
+    pub(crate) fn encode(&self, body: &mut DigestEncoder) {
+        body.field(self.entry.as_bytes());
+        let uncertainty = self.uncertainty.as_ref();
+        body.field(uncertainty.map_or(&[][..], |digest| &digest.as_bytes()[..]));
     }
 }
 
@@ -422,15 +441,6 @@ fn digest(
             body.field(&x.to_bits().to_le_bytes());
         }
     };
-    let source = |body: &mut DigestEncoder, source: &Source| {
-        body.field(source.entry.as_bytes());
-        body.field(
-            source
-                .uncertainty
-                .as_ref()
-                .map_or(&[][..], |u| &u.as_bytes()[..]),
-        );
-    };
     body.field(&(components.len() as u64).to_le_bytes());
     for row in components {
         body.field(&row.slot.0.to_le_bytes());
@@ -446,7 +456,7 @@ fn digest(
         numbers(&mut body, &own);
         numbers(&mut body, &row.gas.numbers().collect::<Vec<_>>());
         numbers(&mut body, &[kelvin[0], kelvin[1], pascal[0], pascal[1]]);
-        source(&mut body, &row.source);
+        row.source.encode(&mut body);
     }
     for row in pairs.values() {
         let Validity { kelvin, pascal } = row.validity;
@@ -459,7 +469,7 @@ fn digest(
             }
         }
         numbers(&mut body, &[kelvin[0], kelvin[1], pascal[0], pascal[1]]);
-        source(&mut body, &row.source);
+        row.source.encode(&mut body);
     }
     body.digest()
 }

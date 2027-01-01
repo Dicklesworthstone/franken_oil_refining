@@ -216,6 +216,7 @@ pub mod package;
 pub mod petroleum;
 
 pub mod records;
+pub mod reference;
 pub mod reforming;
 pub mod sulfur;
 

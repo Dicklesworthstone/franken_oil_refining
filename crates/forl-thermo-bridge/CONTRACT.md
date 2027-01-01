@@ -59,9 +59,13 @@ A receipt is what one host found (`ThermoScope`). Only `PhaseWeights` go on from
 
 `Hydrocarbons::with_cuts` is not so strict: it still takes zero for the pairs of hydrogen sulfide with ethylene, propylene, the butenes, methane and n-butane, for which ChemSep prints no coefficient.
 
-BD-109 stays open. Still to come are the change from one enthalpy reference to another (ER-1 to ER-6) with water's offset, the check of a reduction (925), the guard before a Gibbs reactor (917) and the comparison with the stack lock (901). The trait `PropertyPackage` comes with its second implementation, the table rung of BD-111.
+`reference` is the one zero of a network's energies (§55.3). An `EnthalpyReference` is a table of heats of formation at 298.15 K and 1 bar, with the convention for the water that burning makes. A `Heat` says what it counts from. An `EnthalpyTransform` is the constant between two zeros for one substance: `steam_tables` makes the one of IAPWS-IF97, whose liquid at the reference state FrankenSim calculates. `EnergyPort::takes` refuses with 924 a number that counts from elsewhere or came by another transform than the registered one, and `apply` refuses one that has been through it. `record` raises a record that counts from a temperature of its own, and compares one that says it counts from the elements with the table. `gains` looks for a round trip through units' heat cards that gives off heat for nothing. `forl_archetype::site::border` takes the boilers' steam into the refinery's ledger with such a transform.
 
-    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records --test hydrocarbons --test gases --test machines --test bd_109
+`package::Reduction` puts an oil's cuts into at most 64 lumps, and gives each cut the split of its lump. A lump whose mean boiling point lies among another lump's cuts is refused with 925. `GasData::equilibrium_of` takes a layout's material and refuses a cut or a lump with 917.
+
+BD-109 stays open. The kitchen's own cards for propane and butane (§53.6) are not compared yet, the partial molar heats of §53.8 wait for a consumer and their readmission, and the evidence of both machines is missing. A stack lock that names another FrankenSim is refused by `forl-runtime` (901); here a test holds `FRANKENSIM` to `Cargo.toml`. The trait `PropertyPackage` comes with its second implementation, the table rung of BD-111. The kind of an energy (sensible, formation, residual, total) is its type here and no field of a port.
+
+    cargo test --locked -p forl-thermo-bridge --test gas --test water --test naphtha --test reforming --test records --test hydrocarbons --test gases --test machines --test bd_109 --test bd_109_reference
 
 ## Invariants
 
@@ -78,6 +82,6 @@ C0 exact integer Joules for extensive enthalpy accounting on declared references
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "thermo", paths = ["src/boiling.rs", "src/caloric.rs", "src/drum.rs", "src/expansion.rs", "src/flash.rs", "src/gas.rs", "src/hydrocarbons.rs", "src/hydrocarbons/**/*.rs", "src/moist_air.rs", "src/naphtha.rs", "src/package.rs", "src/package/**/*.rs", "src/petroleum.rs", "src/records.rs", "src/reforming.rs", "src/sulfur.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
+  { name = "thermo", paths = ["src/boiling.rs", "src/caloric.rs", "src/drum.rs", "src/expansion.rs", "src/flash.rs", "src/gas.rs", "src/hydrocarbons.rs", "src/hydrocarbons/**/*.rs", "src/moist_air.rs", "src/naphtha.rs", "src/package.rs", "src/package/**/*.rs", "src/petroleum.rs", "src/records.rs", "src/reference.rs", "src/reforming.rs", "src/sulfur.rs", "src/solid.rs", "src/tube.rs", "src/vapor_pressure.rs", "src/water.rs"] },
 ]
 ```

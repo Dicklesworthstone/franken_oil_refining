@@ -20,6 +20,7 @@ use super::{Basis, WATER_KG, Whole};
 use forl_flowsheet::heaters::{AIR_K, WALLS};
 use forl_flowsheet::network::caloric::CaloricPhase;
 use forl_flowsheet::network::gas::GasError;
+use forl_flowsheet::network::reference::{Datum, EnthalpyTransform, Heat};
 use forl_flowsheet::network::water::{Saturation, steam_j_kg};
 use forl_flowsheet::network::{
     ComponentIx, FlowEnthalpyPort, MaterialAmount, ProcessStream, StreamInventory,
@@ -78,11 +79,19 @@ fn dry(basis: &Basis, stream: &ProcessStream) -> StreamInventory {
     StreamInventory::new(&basis.layout, rows, []).unwrap()
 }
 
-/// By how much a kilogram of liquid water holds more in the network's ledger than in the boilers' law, J. It cancels between the lines.
-fn zero_j_kg(basis: &Basis) -> Result<f64, GasError> {
+/// From the boilers' law to the network's ledger, by liquid water that both know. The constant cancels between the lines.
+fn from_the_law(basis: &Basis) -> Result<EnthalpyTransform, GasError> {
     let kilomole = basis.molecules([(WATER, 1.0)]);
     let liquid = basis.stream(kilomole, START_K, 1e5, CaloricPhase::Liquid);
-    Ok(joules(basis, &liquid) / WATER_KG - Saturation::at_temperature(START_K)?.liquid_j_kg)
+    let here_j_kg = joules(basis, &liquid) / WATER_KG;
+    let there_j_kg = Saturation::at_temperature(START_K)?.liquid_j_kg;
+    let reference = basis.caloric.reference();
+    Ok(EnthalpyTransform::between(
+        Datum::If97,
+        there_j_kg,
+        reference,
+        here_j_kg,
+    ))
 }
 
 /// `lifted` and `cooled` are the pumps and the tower of the same hour.
@@ -93,7 +102,12 @@ pub fn run(
     lifted: &[Lifted],
     cooled: &Cooled,
 ) -> Result<Border, GasError> {
-    let zero = zero_j_kg(basis)?;
+    let transform = from_the_law(basis)?;
+    let counted = |law_j_kg: f64| {
+        let heat = transform.apply(&Heat::of_steam_tables(law_j_kg));
+        heat.map(|heat| heat.j_kg)
+            .map_err(|error| GasError::Refused(error.to_string()))
+    };
     let steam = &own.steam;
     let line = |name: &str, joule: f64| (name.to_owned(), joule / HOUR_S);
     let mut into = Vec::new();
@@ -106,7 +120,7 @@ pub fn run(
             HIGH => STEAM_PA,
             main => steam.mains.steam[main].pascal,
         };
-        let law = one.kilograms * (zero + steam_j_kg(one.kelvin, pascal)?);
+        let law = one.kilograms * counted(steam_j_kg(one.kelvin, pascal)?)?;
         named.push(line(&format!("steam records {unit}"), ledger_j - law));
         Ok(())
     };
@@ -150,7 +164,7 @@ pub fn run(
     }
     let water = &steam.deaerated.water;
     let make_up_j_kg = Saturation::at_temperature(super::deaerator::MAKE_UP_K)?.liquid_j_kg;
-    let make_up_w = water.make_up_kg_s() * (zero + make_up_j_kg);
+    let make_up_w = water.make_up_kg_s() * counted(make_up_j_kg)?;
     into.push(("make-up water".to_owned(), make_up_w));
 
     let mut out = Vec::new();
@@ -174,7 +188,7 @@ pub fn run(
         out.push(line(name, joules(basis, stream)));
     }
     let let_out_j_kg = Saturation::at_pressure(STEAM_PA)?.liquid_j_kg;
-    let let_out_w = water.let_out_kg_s * (zero + let_out_j_kg);
+    let let_out_w = water.let_out_kg_s * counted(let_out_j_kg)?;
     let fires_j: f64 = own.fired.iter().map(|one| one.walls_j).sum();
     let furnace_j = own_gas::furnace_gross_j(basis, whole)
         .map_err(|error| GasError::Refused(format!("{error:?}")))?;
