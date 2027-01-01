@@ -27,7 +27,7 @@ The rows are `forl-registry`'s: `Gates` (`registries/gates.toml`), `GateRuns` (`
 
 - `#![forbid(unsafe_code)]` at the crate root (L-11).
 - No file, network, process or clock in the library. The tests read the repository's own registers as constants; `bd_158_3_store` writes a log into a folder of its own and asks `cargo tree`.
-- Crates that may not know each other meet here, in tests behind the feature of their phase. Under `vv-m1`, `bd_141_draws` has `forl-gym-contract` and `forl-runtime`, and `bd_158_3_store` keeps the obligations of `forl-warrant` in the journal of `forl-store` (INV-WAR-19).
+- Crates that may not know each other meet here, in tests behind the feature of their phase. Under `vv-m1`, `bd_141_draws` has `forl-gym-contract` and `forl-runtime`, and `bd_158_3_store` keeps the obligations of `forl-warrant` in the journal of `forl-store` (INV-WAR-19). `bd_158_season` takes a card of `forl-gym-contract` through the checker and keeps its record in that journal. In `inv_war_3`, which has nothing but documentation tests, 14 types of a season turn into neither an `AuthorityProof` nor an `EffectIntent` (INV-WAR-3).
 - An `Indeterminate`, `Pending` or `NotApplicable` run is never a pass.
 - `forl-claims.json` holds no state. `GateState` is worked out from what is on record.
 
@@ -79,5 +79,6 @@ families = [
   { name = "plan", paths = ["src/plan.rs"], forbid_imports = ["claims", "lints", "runs", "selection", "oracles", "import"] },
   { name = "import", paths = ["src/import.rs"], forbid_imports = ["claims", "lints", "runs", "selection", "oracles"] },
   { name = "claims", paths = ["src/claims.rs"] },
+  { name = "season", paths = ["src/inv_war_3.rs"], forbid_imports = ["claims", "lints", "runs", "selection", "oracles", "plan", "import"] },
 ]
 ```

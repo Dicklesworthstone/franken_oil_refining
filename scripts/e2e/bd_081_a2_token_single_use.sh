@@ -1,37 +1,11 @@
 #!/usr/bin/env bash
-# BD-081 end-to-end verification harness (A2 single-use tokens, gym type separation, K-side AuthorizeAndReserve).
-# Budget-guarded (exit 4 / FORL-REF-919 on timeout). Runs via rch fail-closed shim.
+# BD-081 end to end: a token releases one action once, and what it reserves counts against every limit or against none. The tests that carry the
+# bead's criteria pass, each by its name.
+#
+# Usage: scripts/e2e/bd_081_a2_token_single_use.sh [OUT]. OUT is evidence/BD-081 if nothing is said. For budget, exit codes and files see named_tests.py.
 set -euo pipefail
-
-TIMEOUT_SECS="${FORL_E2E_TIMEOUT_SECS:-300}"
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-cd "$ROOT"
-
-run_with_budget() {
-    local label="$1"
-    shift
-    echo "[bd_081] $label"
-    if command -v timeout >/dev/null 2>&1; then
-        local rc=0
-        timeout "${TIMEOUT_SECS}s" "$@" || rc=$?
-        if [ "$rc" -ne 0 ]; then
-            if [ "$rc" -eq 124 ]; then
-                echo "FORL-REF-919 budget_exceeded: $label exceeded ${TIMEOUT_SECS}s" >&2
-                exit 4
-            fi
-            exit "$rc"
-        fi
-    else
-        "$@"
-    fi
-}
-
-run_with_budget "forl-warrant bd_081 acceptance & 10k property tests" \
-    env RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary \
-    rch exec -- cargo test -j 1 --locked -p forl-warrant --test bd_081
-
-run_with_budget "forl-warrant compile_fail & positive companion doctests" \
-    env RCH_REQUIRE_REMOTE=1 RCH_VISIBILITY=summary \
-    rch exec -- cargo test -j 1 --locked -p forl-warrant --doc
-
-echo "[bd_081] PASS"
+cd "$(dirname "$0")/../.."
+exec python3 -I scripts/e2e/named_tests.py BD-081 bd_081_a2_token_single_use "${1:-evidence/BD-081}" <<'TABLE'
+forl-warrant bd_081 double_spend_and_digest_swap_refuse_303 chain_breaks_303_revoked_device_307_and_gym_to_real_309 fx_edr_08_known_answer_epochs_and_planted_check_then_commit subcase_payload_goldens_validate_against_catalogue_with_exact_exit_6 property_10k_single_use_tokens_and_cumulative_reservations a_reservation_spends_exactly_what_was_checked a_token_releases_only_what_its_approver_saw a_reservation_counts_against_every_limit_or_none a_certificate_needs_the_signature_of_the_root a_grant_needs_its_signature_and_keeps_its_own_limit
+forl-warrant --doc
+TABLE

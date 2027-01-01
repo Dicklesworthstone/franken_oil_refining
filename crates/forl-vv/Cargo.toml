@@ -35,5 +35,9 @@ required-features = ["vv-m1"]
 name = "bd_158_3_store"
 required-features = ["vv-m1"]
 
+[[test]]
+name = "bd_158_season"
+required-features = ["vv-m1"]
+
 [lints]
 workspace = true
