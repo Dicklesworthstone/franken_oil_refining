@@ -12,6 +12,7 @@ use crate::{
 use forl_balance::{
     ApportionmentReceipt, IntegerApportioner,
     closure::{AuditError, MaterialClosure, StepMaterials, audit_material_step},
+    integrity::IntegrityFault,
     plant_energy::{
         EnergyBoundary, EnergyLink, EnergyPort, PlantEnergyBudget, PlantEnergyError,
         PlantEnergyReceipt, PlantEnergyStep, PlantEnergyUnit, audit_plant_energy,
@@ -140,6 +141,22 @@ impl<E> RunError<E> {
         }
     }
 
+    /// What the network found not to add up, if that is what went wrong. What a unit refuses by itself is its answer to
+    /// these inlets, and no fault: [`Self::refusal_code`] knows no code for it.
+    pub fn integrity_fault(&self) -> Option<IntegrityFault>
+    where
+        E: std::fmt::Debug,
+    {
+        let unit = match self {
+            Self::UnitAudit { unit, .. }
+            | Self::UtilityBalance { unit, .. }
+            | Self::EmptyMaterialEnergy { unit, .. }
+            | Self::Inventory { unit, .. } => Some(unit),
+            _ => None,
+        };
+        IntegrityFault::new(self.refusal_code(), unit, self)
+    }
+
     /// Native kernel errors remain available in Kernel::source without coercion.
     pub fn refusal_code(&self) -> Option<u16> {
         match self {
@@ -155,6 +172,10 @@ impl<E> RunError<E> {
             Self::UnitAudit { source, .. } => source.refusal_code(),
             Self::SiteMaterial(source) => source.refusal_code(),
             Self::PlantEnergy(source) => source.refusal_code(),
+            Self::Inventory {
+                source: InventoryError::MissingWeight(_),
+                ..
+            } => Some(101),
             Self::ArithmeticOverflow
             | Self::CapacityRate(CapacityRateError::AmountOverflow)
             | Self::Inventory {

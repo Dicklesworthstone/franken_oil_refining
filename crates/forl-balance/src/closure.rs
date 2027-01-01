@@ -29,7 +29,10 @@ impl AuditError {
             Self::ElementResidual { .. }
             | Self::Overflow
             | Self::Inventory(InventoryError::Overflow) => Some(102),
-            Self::AshResidual { .. } => Some(101),
+            // A table without a weight that a stream needs is as wrong as an ash column that does not close.
+            Self::AshResidual { .. } | Self::Inventory(InventoryError::MissingWeight(_)) => {
+                Some(101)
+            }
             Self::Inventory(_) => None,
         }
     }

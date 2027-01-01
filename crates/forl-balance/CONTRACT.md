@@ -10,7 +10,7 @@ Checked physical-accounting arithmetic: exact integer apportionment (`IntegerApp
 
 - `IntegerApportioner`, `ApportionmentError` (`FORL-REF-102`), `ApportionmentReceipt`
 - `StoichMatrix`, `FormulaColumn`, `ReactionColumn`, `ReactionExtent`, `ReactionError`
-- Modules: `attributed_reaction`, `closure`, `energy`, `guard`, `molecular_balance`, `plant_energy`, `realizability`, `trace`, `unit_step`
+- Modules: `attributed_reaction`, `closure`, `energy`, `guard`, `integrity`, `molecular_balance`, `plant_energy`, `realizability`, `trace`, `unit_step`
 
 ## Invariants
 
@@ -18,6 +18,9 @@ Checked physical-accounting arithmetic: exact integer apportionment (`IntegerApp
 - K1 Cx-free kernel: no IO, clock, RNG, or `asupersync`.
 - Exact integer arithmetic only for conservation and apportionment; no silent float clamping.
 - Molecular audits conserve each attributed component's bulk elements and ash across inflows, outflows, holdups, and declared sinks unless an `AttributedReactionCard` explicitly accounts for the transformation. Defined-species and trace reaction models cannot reassign attributed rows.
+
+- An audit that fails with 101, 102 or 103 is an `IntegrityFault`: a defect of FORL or of a card (§16.2). It is no refusal of a decision and nobody's score. The run guard stops at the first one, and an audit that could not be made is no pass either.
+- A weight table without an element that a stream holds refuses 101.
 
 ## Determinism
 
@@ -28,6 +31,6 @@ C0 exact cross-ISA integer conservation and stoichiometry checks.
 ```charter
 families = [
   { name = "root", paths = ["src/lib.rs"] },
-  { name = "closure_and_audit", paths = ["src/attributed_reaction.rs", "src/attributed_reaction/**/*.rs", "src/closure.rs", "src/energy.rs", "src/guard.rs", "src/molecular_balance.rs", "src/plant_energy.rs", "src/reaction.rs", "src/realizability.rs", "src/realizability/**/*.rs", "src/trace.rs", "src/unit_step.rs"] },
+  { name = "closure_and_audit", paths = ["src/attributed_reaction.rs", "src/attributed_reaction/**/*.rs", "src/closure.rs", "src/energy.rs", "src/guard.rs", "src/integrity.rs", "src/molecular_balance.rs", "src/plant_energy.rs", "src/reaction.rs", "src/realizability.rs", "src/realizability/**/*.rs", "src/trace.rs", "src/unit_step.rs"] },
 ]
 ```

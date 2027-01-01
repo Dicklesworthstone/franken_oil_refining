@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# BD-056 end to end: a step that loses or makes matter or energy is found, named and ends the run. The tests that carry the bead's criteria pass, each by
+# its name.
+#
+# Usage: scripts/e2e/bd_056_closure_audit.sh [OUT]. OUT is evidence/BD-056 if nothing is said. For budget, exit codes and files see named_tests.py.
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+exec python3 -I scripts/e2e/named_tests.py BD-056 bd_056_closure_audit "${1:-evidence/BD-056}" <<'TABLE'
+forl-balance bd_056 closure_includes_opening_and_closing_holdup_and_declared_sinks a_mass_beyond_an_i128_is_refused_and_never_wraps hydrolysis_settles_water_carry_on_the_second_step_and_neutralization_closes a_change_of_stock_counts_once
+forl-balance bd_056_integrity a_refinery_that_gains_volume_gains_no_mass a_table_without_a_weight_is_a_101 one_lost_micromole_ends_the_run_and_names_the_step an_audit_that_could_not_be_made_is_neither_a_fault_nor_a_pass
+forl-balance bd_056_run complete_short_run_and_missing_final_close_are_distinct first_bad_unit_stops_replay_and_an_unpaired_material_sink_is_refused
+forl-balance bd_056_molecules a_split_nanomole_and_carries_of_opposite_sign_close_in_femtograms two_nanomoles_of_hydrogen_weigh_the_same_whole_and_split
+forl-balance bd_056_trace_closure one_nmol_of_cut_specific_chlorine_cannot_move_unreported
+forl-balance bd_056_attributed_transfers every_residual_is_a_law_with_exit_three_and_its_own_remedy attributed_totals_use_i128_across_multiple_valid_large_ports
+forl-thermo-bridge bd_056_energy band_is_inclusive_signed_and_checked_before_narrowing
+forl-flowsheet bd_120_graph unit_audit_catches_material_created_by_a_kernel
+forl-arena bd_056_fault what_a_unit_cannot_do_is_told_to_the_manager a_fault_names_its_law_and_its_unit a_unit_that_loses_sulfur_ends_the_month so_does_a_site_that_loses_it
+TABLE

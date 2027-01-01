@@ -46,6 +46,8 @@ has six made-up units; here every hour comes from the network of published units
 - **What stops it.** The crude is gone, or a product has no room. Then it stands for whole hours. A setting that a unit's model does not
   cover is refused, and the manager is told which unit, which variable and the range. A model that finds no answer inside its range is named
   without one. Those ranges are open to this seat: it runs the refinery.
+- **What ends it.** An hour in which an audit finds that matter or energy got lost or came from nowhere is a defect of FORL and no answer of the
+  refinery. `Works::answer` panics with the `IntegrityFault`, so no manager is scored by it (§16.2, BD-056). None has been found yet.
 - **What is left out.** Of the products' qualities only the diesel's sulfur counts (RC-37): a kerosene that is drawn heavier sells at the same price. So more
   kerosene always pays, until the hydrotreater refuses. Of 23 settings that were tried 17 ran, and the best at the usual prices is 1200/950/1000, at the
   edge of what may be asked, and no manager here has a reason to leave it. The hydrotreater of the naphtha works on a copy of a stream, so

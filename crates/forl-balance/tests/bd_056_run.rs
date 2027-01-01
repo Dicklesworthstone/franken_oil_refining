@@ -178,7 +178,7 @@ fn first_bad_unit_stops_replay_and_an_unpaired_material_sink_is_refused() {
         b.audit(key, StepMaterials::default(), 1, 0)
     });
     assert!(matches!(verify_closure_run(&keys, end, audits),
-        Err(RunFault::FailedAudit { expected: Some(key), error: UnitStepError::Energy(_) }) if key == keys[0]));
+        Err(RunFault::Integrity { expected: Some(key), fault }) if key == keys[0] && fault.code() == 103));
     let sink = [StreamInventory::new(
         &b.layout,
         [(

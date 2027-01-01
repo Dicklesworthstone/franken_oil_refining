@@ -1,4 +1,5 @@
 //! Check a complete ordered run against the schedule supplied by its caller (BD-056).
+use crate::integrity::IntegrityFault;
 use crate::unit_step::{UnitStepError, UnitStepReceipt};
 use forl_types::{Digest32, Encoder, SimTimeNs, UnitId};
 use std::collections::BTreeSet;
@@ -25,6 +26,12 @@ pub enum RunFault {
         expected: Option<ScheduledStep>,
         actual: ScheduledStep,
     },
+    /// The step broke a law of conservation.
+    Integrity {
+        expected: Option<ScheduledStep>,
+        fault: IntegrityFault,
+    },
+    /// The step could not be audited, which is no pass either.
     FailedAudit {
         expected: Option<ScheduledStep>,
         error: UnitStepError,
@@ -106,9 +113,13 @@ pub fn verify_closure_run(
 ) -> Result<(), RunFault> {
     let mut run = ClosureRun::start(schedule)?;
     for item in audits {
-        let receipt = item.map_err(|error| RunFault::FailedAudit {
-            expected: schedule.get(run.count).cloned(),
-            error,
+        let receipt = item.map_err(|error| {
+            let expected = schedule.get(run.count).cloned();
+            let unit = expected.as_ref().map(|step| &step.unit);
+            match IntegrityFault::new(error.refusal_code(), unit, &error) {
+                Some(fault) => RunFault::Integrity { expected, fault },
+                None => RunFault::FailedAudit { expected, error },
+            }
         })?;
         run = run.record(&receipt)?;
     }

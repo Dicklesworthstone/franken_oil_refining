@@ -352,10 +352,23 @@ impl Works {
             );
         };
         built.bed.inlet_k += f64::from(setting.inlet);
-        let hour = Hour::settle(&self.basis, &built, setting);
-        let answer = hour.map(Arc::new).map_err(|error| told(&error).into());
+        let answer = Self::answer(Hour::settle(&self.basis, &built, setting));
         self.book.lock().unwrap().insert(setting, answer.clone());
         answer
+    }
+
+    /// What the refinery makes of a setting, as a player hears it.
+    ///
+    /// # Panics
+    ///
+    /// The hour broke a law of conservation. That is a defect of this program and no answer of a refinery, so no month may go on with it.
+    pub fn answer(settled: Result<Hour, RunError<ExampleError>>) -> Answer {
+        settled
+            .map(Arc::new)
+            .map_err(|error| match error.integrity_fault() {
+                Some(fault) => panic!("{fault}"),
+                None => told(&error).into(),
+            })
     }
 
     pub fn usual(&self) -> Arc<Hour> {
