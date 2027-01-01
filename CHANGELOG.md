@@ -3921,6 +3921,146 @@ No comparison is run here: that is BD-325 at M0 and BD-206 at M1.
 
 The rules are `forl-vv`'s (`plan`, `import`), behind a trait, and `xtask` runs `br`. 18 unit tests of `xtask` moved out of `src` to `xtask/tests/small_units.rs` to make room under its limit.
 
+## 118) A claim's evidence comes from somewhere (BD-046, BD-047)
+
+- **Nobody is taken at their word any more.** `Claim::from_wire` accepted every body whose digest fitted, and anyone can compute that digest. An invented measurement passed the gate for a real site.
+  A claim now comes from its origin or from the store that issued it, and a computed one takes its floor, kind, rights and pilot from its inputs.
+- **Each law against laundering has a planted claim that is refused and an honest one that passes.** 100,000 random histories are reckoned a second time from the roots of each claim, and every planted
+  break is named.
+
+## 119) Permission is decided by what a change does (BD-080, BD-082)
+
+- **The register says which changes need an approval.** The caller used to hand over that list, and an empty one passed. What the register does not know counts as a change that needs one.
+- **A deciding claim speaks for itself.** An effect used to name an id and, beside it, an evidence class that nobody checked.
+- A receipt names what each of its 16 checks read. The rule that caps a class by how reversible it is stands in `forl-registry`, where the table is loaded, and the names of the five authority flags are looked
+  for in the whole workspace.
+
+## 120) The registered forecasts are typed, and their time stamps are checked in Rust (BD-049, BD-014, BD-345, RC-20.1)
+
+- **All 45 real registrations can be read into a typed record and a journal.** They come out as the Python ledger admitted them, and come back unchanged from the journal and from a backup of it.
+- **`forl-ingest` has its own verifier of RFC 3161 tokens.** It can only take a verdict away: a token counts if `openssl ts`, the Python verifier and this one accept it. 51 tokens of made-up authorities showed
+  six things that the Python verifier let through. They are refused now. No forecast was affected.
+- **A fifth of a real table can be sealed before anyone writes its reader,** and two outside authorities stamp the seal. No real table is sealed yet.
+
+## 121) A cut keeps what is known of it, on its way through the plant (BD-052, BD-054)
+
+- **A stream carries acid, refractory sulfur, basic nitrogen, four kinds of carbon, coke residue and asphaltenes** beside its elements. What was not measured comes back as unknown, never as zero. A split shares
+  a cut out so that no part is ever larger than its whole.
+- **Maps between the boiling grids can be put together** and refuse what would lose a unit (104). 10,000 chains, each bracketed in two ways, give the same table and the same digest.
+
+## 122) Missing matter or energy ends the run (BD-055, BD-056)
+
+- **An audit that finds atoms or heat missing is a fault of FORL.** In the month's game it was one more refused setting, and it counted against whoever played. The run stops now.
+- **Every atomic weight names its edition** in `registries/atomic_weights.toml`, and a table that leaves one out is refused. The refinery's hydrogen differs from the plan's in the fourth digit; a test holds that
+  difference, because taking the plan's would move every recorded mass.
+- **The origins of a full tank can be split.** With two crudes in it, an outlet of more than 18 kg was refused.
+
+## 123) The exact kernel is one, and was run for 100,000 steps (BD-376, BD-057, BD-058)
+
+- **One balance judges every reaction card,** of molecules or of cuts, and names all that is off. 14 reactions of the refinery close at 1,000 random extents each, and 10,000 cards with one wrong coefficient
+  are refused.
+- **A lump is written as molecules only with a proof** that such a mixture exists (105 otherwise), and one crate alone shares out matter.
+- **A small made-up refinery ran for 100,000 steps** with a million audits. No element, molecule, trace or femtogram was left over. ADR-026 asks for this before a stream's schema may freeze. So far only x86-64 has run
+  it.
+
+## 124) An assay answers for its methods and its contaminants (BD-105, BD-107)
+
+- **The assay's methods are held to the register's known answers,** and refuse outside of their range (106). Each property law says by how much it misses 51 measured hydrocarbons.
+- **Salts, sodium, mercury, arsenic, silicon, water and sediment go from the laboratory's page to the products.** The desalter's oil and brine together hold each salt to the nanomole. What nobody measured is refused
+  (203), never zero.
+- **A tank that has forgotten its smallest grades can take crude again** if the fill is safe whatever those grades were. If that depends on the grade, the refusal says so.
+- Two errata of plan §60.9 wait for the owner: `forl-assay` raises 106 and 509 (E-M1-07) and 203 (E-M1-11).
+
+## 125) A flash comes from sourced rows, and every energy counts from one zero (BD-109)
+
+- **Each component and each pair of the equation of state has a row with its source and its range.** A flash ends in a receipt or in a refusal. A pair with a gas in it and no measured coefficient is refused.
+- **A heat says what it counts from.** A steam table's number at a port that counts from the elements is refused (924) until it has gone through the one registered transform. A loop of units whose heat cards together
+  give off heat for nothing is found, even if each card alone is within its band.
+- Erratum E-M1-09: `forl-thermo-bridge` raises 903. It waits for the owner.
+
+## 126) Every draw of a sealed world has one key (BD-140, BD-141)
+
+- **A draw is named by its axis, its period and its item or life.** The key says neither who asks nor when, so two arms of a comparison get the same weather. 1,000 changed seeds each move one axis alone.
+- **A hazard law is data,** with the time that its numbers are for, and a certificate says what an agent can have learned in a world. Erratum E-M1-08 lets a period be one day.
+
+No crate draws through these keys yet.
+
+## 127) Every unit tells what can stop it (BD-111)
+
+- **`forl refinery limits` lists how near each unit runs to what would stop it,** the nearest first. In the usual hour it is the burner air of the sulfur plant, with a tenth of its room left.
+- **The plant's own limits stand apart from a model's.** A blower is a limit of the plant. The range in which a law was tested is not, and the unit could run on beyond it.
+- **What refuses a run and what an accepted run reports come from one call,** so the two cannot drift apart. Twelve units have no limit, because they only mix or divide by a fixed rule, and a test holds them to
+  that list.
+- **A table says what model stands behind each unit** (`registries/unit_cards.toml`): what it is, which published cases it rests on, and what it assumes. A receipt names the row, and
+  the reactions of a row are balanced again whenever the table loads. The shift beds book the shift, and no reactor can do something that its card does not say.
+- **`forl refinery sulfur` stops one of the two sulfur trains.** The crude has to come down to 79.9% of the usual until the other train can take all hydrogen sulfide, and until then a flare burns the rest.
+- **An hour can run on less crude, and the crude tower says how little is too little:** below 57% of the usual its trays weep, by a published law and a measured pressure drop, and the hour is refused (108).
+- `UnitKind` has the plan's 25 kinds, and a `ConstraintPassport` gives a limit its owner, its evidence and an age. Nothing cites a passport yet.
+
+## 128) A stressed set of seasons says when it tells nothing of natural ones (BD-148)
+
+- **The new crate `forl-scenario` weighs a path exactly** under each of six kinds of hazard law, with repairs, gaps, censoring and planned replacements. 22 paths agree with a second program to 12 digits.
+- **A set tilts one hazard family.** Two are refused (715), because two harmless tilts together leave next to no effective sample.
+- **Every weighted estimate has its receipt,** and below a fifth of effective sample it speaks for the stressed law alone. Forty quiet seasons look like a perfect sample; their mean weight of 3.16 gives them away.
+- **Two arms with different times at risk each need their own weights.** One weight for both is refused.
+
+Erratum E-M1-14 lets the crate raise 715. It waits for the owner. No season runs on this yet.
+
+## 129) A planted defect cannot become a real effect (BD-158.2)
+
+- **Reviewers will be tested with planted defects,** and one of them that somebody approves must not reach a plant. `ProbeEffect` turns into nothing that could, and every one ends in an inert sink, approved or not.
+- **`check()` knows a copy by its content,** whatever its card is called, whoever prepared it and whoever released it, and refuses it (401). From M1 on it releases nothing until it was given the register of all probes.
+- **The push gate also tests a feature that only a test program asks for.** Until now it skipped such a program without a word.
+
+The feature `full` of `forl-warrant` holds it. The daemon's exits, the export of policies and the study that counts the misses are still to come.
+
+## 130) Three units told by their yields (BD-119)
+
+- **A vector of yields closes to the last atom.** What one plant printed never adds up, so the atoms decide, and each run says how far every product came out from its yield.
+- **A hydrocracker for gas oil foretells its hydrogen** 6.9% below what the plant took. Nobody told it.
+- **A deasphalter and the extraction of lubricating oil** stand on ten printed runs. One run's split of the sulfur puts another oil's better half within 4 to 14%.
+- **No yield is foretold.** Each vector is one run, and another oil is refused (106). None of the three is in FORL's refinery yet.
+
+## 131) An alkylation unit told by its atoms (BD-119)
+
+- **Each light olefin takes one isobutane.** With one number from the licensor's balance, the part of the propylene that leaves as propane, the unit foretells the isobutane it needs within 2.0% and the alkylate it makes within 1.2%.
+- **A pilot plant agrees:** 208 kg of alkylate and 108 kg of isobutane for 100 kg of olefins, inside its printed ranges.
+- **The plan's own vector for this unit counts volumes.** The plan doesn't say so. As weights a sixth of the feed would be gone.
+- **The printed feed is 0.2% short of isobutane.** The unit has the loop that real ones have, and without it it is refused (105).
+
+## 132) A visbreaker, and a misprint that the balance finds (BD-119)
+
+- **The yields of one run in Cartagena foretell what gathers in the residue:** vanadium 2.1% above the page, nitrogen 0.8% and sulfur 0.2% below. Nickel is 18% off, and the page itself has lost 15% of it.
+- **The page gives one oil 22,715 wt% of sulfur.** A tenth of that closes the balance, so FORL reads the tenth and keeps what was printed beside it.
+- **The gas is assumed.** Its amount is printed and its make-up is not, so it is that of a laboratory's coker.
+
+## 133) An isomerization unit that sits at equilibrium (BD-119)
+
+- **Ten printed points of Sisak's refinery are the whole unit:** a straight line over the outlet temperature for each product of each reactor.
+- **NASA's data find equilibrium in them.** The first reactor has come 96 to 97% of the way at every point. One point and that equilibrium foretell the other four within 0.3 points.
+- **The heat fits too.** Pure normal pentane would warm the first reactor by 33 to 34 °C, and the page has 25 to 29 °C with a feed that held isomers already.
+- **The methylpentanes are missing,** because the page doesn't part them from normal hexane.
+
+## 134) An asphalt still that counts oxygen and not air (BD-119)
+
+- **A run at 200 °C foretells one at 250 °C** once both are read by the oxygen that they used: within 1.7 °C of where the asphalt softens. By the air they are 9.7 °C apart.
+- **A third still agrees and two don't.** Without a stirrer the asphalt hardens by 44% of what its oxygen says, and in a jet pump with a dip tube by 75%.
+- **The yield kernel takes oxygen from air.** All oxygen of the water comes from it, and the asphalt gives the hydrogen.
+- **The oil that the air carries off is left out,** so the asphalt loses 0.29 kg from 100 where stirred stills lost 0.5 to 1.
+
+## 135) A polymerization unit that nobody has verified (BD-119)
+
+- **The last of the eight kinds of unit that the plan keeps at level 0.** The plan has no number for it, so its card says that everything is unverified, and nothing of it can be turned.
+- **How much it makes depends on one number:** polymer weighs what its olefins weighed, however long the chains get. 89% reacts, as in a pilot plant that made a heavier product.
+- **The same olefins give 208 kg of gasoline from 100 kg by alkylation and 89 here,** because isobutane makes the rest.
+
+## 136) What a planner knows of this refinery (BD-119)
+
+- **FORL now has the table that a crude buyer works with:** every stream in two hours of the refinery, on Leona and with a fifth of Merey. It tells a crude between the two without running a tower.
+- **Halfway between, it is at most 0.25% off,** and 8.23% with Leona's yields alone. What comes of the naphtha is the exception.
+- **It can't see a lever.** With 15% less kerosene drawn, the planner counts on 7.07 t/h that aren't there. That gap is what a good manager can earn something with.
+- **Each row of the unit cards says by what the unit really runs,** so it can be told where such a gap exists and where the vector is the unit itself.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):
