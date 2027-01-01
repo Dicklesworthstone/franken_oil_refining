@@ -22,6 +22,14 @@ pub fn cite(run: &RunRecord) -> Option<GateRunRef> {
     })
 }
 
+/// 601 `gate_run_scope_mismatch`: the run is about something else.
+pub(crate) fn mismatch(what: String) -> Box<Refusal> {
+    Box::new(
+        Refusal::new(601, Some("gate_run_scope_mismatch"), "forl-vv", what)
+            .expect("601 gate_run_scope_mismatch is registered for forl-vv"),
+    )
+}
+
 /// What a claim needs its run to be about.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Wanted {
@@ -54,15 +62,11 @@ impl Wanted {
         if off.is_empty() {
             return Ok(());
         }
-        let what = format!(
+        Err(mismatch(format!(
             "the run of {} does not cover the claim: {} differ",
             run.gate,
             off.join(", ")
-        );
-        Err(Box::new(
-            Refusal::new(601, Some("gate_run_scope_mismatch"), "forl-vv", what)
-                .expect("601 gate_run_scope_mismatch is registered for forl-vv"),
-        ))
+        )))
     }
 }
 

@@ -6,7 +6,8 @@ use super::{multi, opt, print_json, validate_flags};
 use crate::gate_lint::{check, finding_json};
 use forl_registry::RegistrySchema;
 use forl_registry::schemas::{
-    Crates, GateRunRows, GateRuns, GateVerdict, GatesRows, RunRecord, read_claims,
+    Crates, GateRunRows, GateRuns, GateVerdict, GatesRows, Oracles, RunRecord, admit_oracles,
+    read_claims,
 };
 use forl_types::Digest32;
 use forl_vv::claims::{self, GateState, Registers};
@@ -84,7 +85,14 @@ fn import(
 /// L-GATE, L-PRED and the claim rows: the claims, the runs on file and the beads against the registers. Exit 8 on any finding.
 pub(super) fn check_forl_claims(args: &[String]) -> i32 {
     let known = [
-        "--root", "--gates", "--claims", "--runs", "--issues", "--before", "--import",
+        "--root",
+        "--gates",
+        "--claims",
+        "--runs",
+        "--issues",
+        "--before",
+        "--import",
+        "--oracles",
     ];
     if let Err(code) = validate_flags("check-forl-claims", args, &known, &["--json"]) {
         return code;
@@ -100,16 +108,20 @@ pub(super) fn check_forl_claims(args: &[String]) -> i32 {
         let rows = bytes("forl-claims", &files.at("--claims", "forl-claims.json"))?;
         let rows = read_claims(&rows).map_err(|e| refused(&e))?;
         let crates = load::<Crates>(&files.root.join("registries/crates.toml"))?;
+        let oracles = load::<Oracles>(&files.at("--oracles", "registries/oracles.toml"))?;
+        admit_oracles(&oracles, &milestones).map_err(|e| refused(&e))?;
         let on = Registers {
             gates: &gates,
             runs: &on_file,
             crates: &crates,
             milestones: &milestones,
+            oracles: &oracles,
             ceilings: &BTreeMap::new(),
         };
         let mut faults = claims::check(&rows, on);
         faults.extend(odds::check(&gates));
         faults.extend(lpred::runs(&gates, &on_file));
+        faults.extend(lpred::oracles(&gates, &oracles));
         if let Some(before) = opt(args, "--before") {
             let before = load::<GateRuns>(Path::new(&before))?;
             faults.extend(runs::lost(&before, &on_file).into_iter().map(|row| Fault {
@@ -131,6 +143,8 @@ pub(super) fn check_forl_claims(args: &[String]) -> i32 {
         let beads = lpred::beads(&issues).map_err(|e| (2, e))?;
         let copies = lpred::acceptance(&gates, &beads);
         faults.extend(copies.faults);
+        let schedules = lpred::schedules(&oracles, &beads);
+        faults.extend(schedules.faults);
         if args.iter().any(|a| a == "--json") {
             for row in &rows {
                 let bound: Vec<String> = row
@@ -157,6 +171,7 @@ pub(super) fn check_forl_claims(args: &[String]) -> i32 {
             &json!({"kind": "summary", "rule": "G-VV-RGR-01", "rows": rows.len(), "runs": on_file.runs.len(),
                     "green": rows.iter().filter(|r| claims::state(r, on) == GateState::Green).count(),
                     "copies_judged": copies.judged, "own_words": copies.unjudged.len(),
+                    "oracles": oracles.oracles.len(), "schedules_judged": schedules.judged, "schedules_passed_over": schedules.passed_over,
                     "findings": findings, "exit": code}),
         );
         Ok(code)

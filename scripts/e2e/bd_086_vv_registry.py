@@ -14,7 +14,7 @@ import tomllib
 
 XTASK, SCRATCH, OUT, REVISION = sys.argv[1], pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4]
 CLAIMS, GATES, RUNS, ISSUES = "forl-claims.json", "registries/gates.toml", "registries/gate_runs.toml", ".beads/issues.jsonl"
-FILES = [CLAIMS, GATES, RUNS, ISSUES, "registries/crates.toml", "registries/milestones.toml"]
+FILES = [CLAIMS, GATES, RUNS, ISSUES, "registries/crates.toml", "registries/milestones.toml", "registries/oracles.toml"]
 FIXTURES = pathlib.Path("tests/fixtures/bd_086")
 cases, failed = [], 0
 

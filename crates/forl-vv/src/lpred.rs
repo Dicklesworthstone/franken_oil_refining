@@ -4,13 +4,15 @@
 //!   its scope or configuration.
 //! - A bead that carries a gate's label and copies a clause of its predicate copies the numbers too ([`acceptance`]): the
 //!   clause's words with other numbers are a threshold of the bead's own.
+//! - An oracle is used at a registered gate and arm, at its phase ([`oracles`]), and a bead that says when an oracle is
+//!   `SourceVerified` or `Executable` says what the oracle's row says ([`schedules`]; EDR DL-07).
 //!
 //! A bead that says the same in its own words cannot be compared this way. [`Copies::unjudged`] names those, so a clean run
 //! claims nothing about them.
 
 use crate::Fault;
 use forl_registry::lgate::{self, Labelled};
-use forl_registry::schemas::{GatePredicate, GateRunRows, GatesRows};
+use forl_registry::schemas::{GatePredicate, GateRunRows, GatesRows, OracleScope, OraclesRows};
 use forl_types::JsonValue;
 
 /// A bead, its labels, and the text that states what it must do.
@@ -81,6 +83,174 @@ pub fn runs(gates: &GatesRows, on_file: &GateRunRows) -> Vec<Fault> {
                 known.join(", ")
             );
             out.push(Fault::new("lpred/unregistered-arm", &row.source, what));
+        }
+    }
+    out
+}
+
+/// Every use of an oracle at a gate or an arm that the register does not have, or at another phase than the register's.
+pub fn oracles(gates: &GatesRows, oracles: &OraclesRows) -> Vec<Fault> {
+    let mut out = Vec::new();
+    for row in oracles.oracles.values() {
+        for a in &row.admissions {
+            let Some(gate) = gates.gates.get(&a.gate) else {
+                let what = format!("{} is no row of the register", a.gate);
+                out.push(Fault::new("lpred/unregistered-gate", &row.id, what));
+                continue;
+            };
+            let phase = match &a.arm {
+                Some(arm) => gate.arms.get(arm).map(|b| b.phase),
+                None if gate.arms.is_empty() || !gate.index.is_empty() => Some(gate.phase),
+                None => None,
+            };
+            let at = a.arm.as_deref().unwrap_or("none");
+            match phase {
+                None => {
+                    let known: Vec<&str> = gate.arms.keys().map(String::as_str).collect();
+                    let what = format!("{} has the arms [{}], not {at}", gate.id, known.join(", "));
+                    out.push(Fault::new("lpred/unregistered-arm", &row.id, what));
+                }
+                Some(due) if due.ordinal() != a.phase.ordinal() => {
+                    let (due, said) = (due.as_str(), a.phase.as_str());
+                    let what = format!("{} (arm {at}) is due at {due}, not at {said}", gate.id);
+                    out.push(Fault::new("lpred/other-phase", &row.id, what));
+                }
+                Some(_) => {}
+            }
+        }
+    }
+    out
+}
+
+/// What the beads say of the phases at which an oracle is `SourceVerified` or `Executable`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Schedules {
+    /// How often a bead names one oracle, one of the two words and a phase.
+    pub judged: usize,
+    /// Sentences with an oracle and one of the two words that nobody compares: they name no phase or several oracles, or speak of what must not
+    /// be or of what another bead replaces.
+    pub passed_over: usize,
+    pub faults: Vec<Fault>,
+}
+
+/// Words of a sentence that states no schedule.
+const OTHERWISE: [&str; 10] = [
+    "if",
+    "fail",
+    "fails",
+    "refuse",
+    "refuses",
+    "refused",
+    "supersede",
+    "supersedes",
+    "superseded",
+    "planted",
+];
+
+/// The sentences of a text. A list item, a heading, a quotation and an empty line each begin a new one.
+fn sentences(text: &str) -> Vec<String> {
+    let mut parts = vec![String::new()];
+    for line in text.lines().map(str::trim) {
+        let mark = ["- ", "* ", "> ", "#"].iter().any(|m| line.starts_with(m));
+        if line.is_empty() || mark {
+            parts.push(String::new());
+        }
+        if let Some(last) = parts.last_mut() {
+            last.push_str(line);
+            last.push(' ');
+        }
+    }
+    let cut = parts.iter().flat_map(|p| p.split(';'));
+    cut.flat_map(|p| p.split(". "))
+        .map(str::to_string)
+        .collect()
+}
+
+/// The number of the oracle that a word names: 18 for `ORC-18`, `O-18` and, in a list, `-18`.
+fn oracle_number(word: &str) -> Option<&str> {
+    let number = ["ORC-", "O-", "-"]
+        .iter()
+        .find_map(|p| word.strip_prefix(p));
+    number.filter(|n| n.len() == 2 && n.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// `M2` for `M2` and for `M2-PILOT`.
+fn phase_word(word: &str) -> Option<&str> {
+    let (head, tail) = word.split_at_checked(2)?;
+    let sound = matches!(head.as_bytes(), [b'M', b'0'..=b'6']);
+    (sound && (tail.is_empty() || tail.starts_with('-'))).then_some(head)
+}
+
+/// Compare each sentence that names one oracle, `Executable` or `SourceVerified`, and a phase with the oracle's row. The first phase after the word
+/// counts, and a gate between the two has to be one of the row's at that phase.
+pub fn schedules(oracles: &OraclesRows, beads: &[Bead]) -> Schedules {
+    let mut out = Schedules::default();
+    let status = |w: &str| match w {
+        "Executable" => Some(OracleScope::Executable),
+        "SourceVerified" => Some(OracleScope::SourceOnly),
+        _ => None,
+    };
+    for bead in beads {
+        for sentence in sentences(&bead.text) {
+            let words = sentence.split(|c: char| !(c.is_ascii_alphanumeric() || c == '-'));
+            let words: Vec<&str> = words.filter(|w| !w.is_empty()).collect();
+            let named: Vec<(usize, &str)> = words
+                .iter()
+                .enumerate()
+                .filter_map(|(at, w)| Some((at, oracle_number(w)?)))
+                .collect();
+            let Some((first, number)) = named.first().copied() else {
+                continue;
+            };
+            if !words.iter().any(|w| status(w).is_some()) {
+                continue;
+            }
+            if named.iter().any(|(_, n)| *n != number)
+                || words.iter().any(|w| OTHERWISE.contains(w))
+            {
+                out.passed_over += 1;
+                continue;
+            }
+            let before = out.judged;
+            let id = format!("ORC-{number}");
+            let uses = || {
+                let rows = oracles.oracles.values().filter(|r| r.whole() == id);
+                rows.flat_map(|r| &r.admissions)
+            };
+            for at in first + 1..words.len() {
+                let Some(scope) = status(words[at]) else {
+                    continue;
+                };
+                let rest = &words[at + 1..];
+                let end = rest.iter().position(|w| status(w).is_some());
+                let rest = &rest[..end.unwrap_or(rest.len())];
+                let Some(there) = rest.iter().position(|w| phase_word(w).is_some()) else {
+                    continue;
+                };
+                let phase = phase_word(rest[there]).unwrap_or_default();
+                // `before` turns the sense round: `not to Executable before M2` means `Executable at M2`.
+                let lead = &rest[..there];
+                let mut two = words[at.saturating_sub(2)..at].iter();
+                let not = two.any(|w| matches!(*w, "not" | "never"));
+                let denied = not != lead.contains(&"before");
+                let gate = lead.iter().rev().find(|w| w.starts_with("G-"));
+                let on_file = uses().any(|a| {
+                    a.scope == scope
+                        && phase_word(a.phase.as_str()) == Some(phase)
+                        && gate.is_none_or(|g| *g == a.gate)
+                });
+                out.judged += 1;
+                if on_file == denied {
+                    let what = format!(
+                        "{} at {phase} is not what the row of {id} says: {}",
+                        words[at],
+                        sentence.trim()
+                    );
+                    out.faults
+                        .push(Fault::new("lpred/other-schedule", &bead.bead, what));
+                }
+            }
+            out.passed_over += usize::from(out.judged == before);
         }
     }
     out

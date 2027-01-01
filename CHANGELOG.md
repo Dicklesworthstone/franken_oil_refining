@@ -3870,6 +3870,21 @@ The bead stays open: it waits for evidence from both build hosts.
 
 No verdict is recorded yet. The lock is committed, and the gate judged, once BD-039 and BD-281.1 have their evidence from both hosts.
 
+## 115) The known answers have a register, and a claim has to reach them (BD-093)
+
+- **`registries/oracles.toml` holds the 39 oracles of §64.7 in 42 rows.** Each says where its answer comes from, who looked it up or worked it out again, whose code it is about, and at which gate and
+  arm it is used. 21 rows can be run against today, two have a checked source, and 19 are estimates and say what is missing. A test reads every gate's predicate: a gate that names an oracle stands in its row.
+- **72 of the answers are worked out again from the inputs that stand in the register, without FORL's code**, in 40 digits or in exact fractions, by `tests/fixtures/bd_093/recompute.py`. An input that no equation reads is a finding. That corrected some of them: RR6 asks for 1e-9 where it prints
+  seven digits (ORC-16), and it gives ORC-08 and ORC-11 without their inputs.
+- **A tolerance may not be narrower than the printed digits.** The loader refuses it, and also an answer without inputs, a promotion without two texts read by two people, and a gate's arm that would use an
+  oracle in two ways (902 `registry_load_rejected`).
+- **A check of a source settles no comparison.** A receipt in the register has to be a passed run of that very gate and arm; one of an arm that only checks the source is 601 `gate_run_scope_mismatch`. A claim row
+  that names an oracle in `corpus_refs` stays `Ungated` as long as code cannot be compared with it at one of the gates that must pass, so a row that names ORC-18 (PR78) is withheld through M1. No row of
+  M0 names an oracle yet.
+- **The beads are held to the register.** `xtask check-forl-claims` compares what each bead says of an oracle's schedule with its row, and prints how many sentences nobody can compare.
+
+No comparison is run here: that is BD-325 at M0 and BD-206 at M1.
+
 ## Representative commits
 
 - [`d9b2636`](https://github.com/Dicklesworthstone/franken_oil_refining/commit/d9b2636f20dd5d55b7abd3f12fab70e5593848a0):

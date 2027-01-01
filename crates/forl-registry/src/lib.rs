@@ -112,6 +112,7 @@ registries!(
     schemas::LocBudget,
     schemas::Milestones,
     schemas::OpenData02Rows,
+    schemas::Oracles,
     schemas::OwnerRulings,
     schemas::PremiseAttribution,
     schemas::Priority,

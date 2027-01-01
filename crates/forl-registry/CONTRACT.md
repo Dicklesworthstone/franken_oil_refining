@@ -12,7 +12,7 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
   schemas live in `schemas`: aliases, archive_snapshots, calendars and priority (M0; schema owner BD-060), close_policy, crates, decision_classes and
   human_acts (M0; schema owner BD-079), deps_allowlist, gates and gate_runs (BD-086), goals (RC-14), human_budget, loc_budget, milestones,
-  open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035), tenants and units (M0; schema owner BD-043). `SCHEMAS` lists them; adding
+  open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035), oracles (M0; schema owner BD-093), tenants and units (M0; schema owner BD-043). `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
 - `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
   the bytes (no placeholder rows, no empty set).
@@ -63,6 +63,11 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   `tests/bd_043_1.rs` compares the bytes. The parser takes no row for granted: a unit twice is `units/duplicate-id`, a
   unit of no dimension or a dimension without its base unit `units/dimension`, and a factor that is not a positive
   ratio in lowest terms `units/ratio`.
+- `oracles` (BD-093; §54.7, §64.7) holds the known answers that code is compared with. A row above `Estimated` needs the
+  checks of its bucket (`oracles/unchecked`), an answer needs its inputs (`oracles/no-input`), and no tolerance is
+  narrower than the digits of the answer allow (`oracles/tolerance`). A gate's arm uses an oracle in one way only
+  (`oracles/dual-scope`). `schemas::admit_oracles(oracles, milestones)` refuses a comparison at a phase before its crate
+  exists (`oracles/before-its-crate`). The source has the other rules.
 - `owner_lint::check(registry, &Inputs)` is BD-001's Day-1 owner-ruling checker (`scripts/owner/owner_rulings.py`)
   compiled: the same rows, fields, rules, details and exit code (0, 3, 5, 8) on the recorded fixtures. The caller
   passes the plan text, a repository-file reader (ADRs, evidence links) and the bead map, so the crate does no IO.

@@ -11,12 +11,13 @@ use serde_json::Value;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-const FILES: [&str; 7] = [
+const FILES: [&str; 8] = [
     "forl-claims.json",
     "registries/crates.toml",
     "registries/gate_runs.toml",
     "registries/gates.toml",
     "registries/milestones.toml",
+    "registries/oracles.toml",
     "evidence/BD-024/gate_run_ref.json",
     "evidence/BD-024/gate_run_ref-25f1337.json",
 ];
@@ -212,6 +213,48 @@ fn a_file_that_does_not_load_is_902_and_exit_5() {
     );
 
     assert_eq!(copy.run(&["--no-such-flag"]).0, 2);
+}
+
+/// BD-093: the oracle register is held to the milestones and to the gates, and the beads are held to it. The rules have their
+/// tests in `crates/forl-vv/tests/bd_093.rs`; here the command has to ask for each of them.
+#[test]
+fn the_oracles_go_through_the_command() {
+    const ORACLES: &str = "registries/oracles.toml";
+    let (_, lines) = Copy::new("oracles").run(&[]);
+    let last = lines.last().expect("a summary");
+    assert_eq!(last["oracles"].as_u64(), Some(42), "{last}");
+    assert!(last["schedules_judged"].as_u64() > Some(20), "{last}");
+    assert!(last["schedules_passed_over"].as_u64().is_some(), "{last}");
+    // The command has the register at hand when it reads the claims: ORC-07 is known, ORC-40 is not.
+    let named = |id: &str| {
+        let copy = Copy::new(id);
+        let refs = format!("\"corpus_refs\": [\"{id}\"], \"wording\":");
+        copy.edit("forl-claims.json", |t| t.replacen("\"wording\":", &refs, 1));
+        copy.finds(&[])
+    };
+    assert_eq!(named("ORC-07"), (0, vec![]));
+    assert_eq!(named("ORC-40"), (8, vec!["claims/unknown-oracle".into()]));
+    let finds = |name: &str, file: &str, old: &str, new: &str| {
+        let copy = Copy::new(name);
+        copy.edit(file, |t| t.replacen(old, new, 1));
+        copy.finds(&[])
+    };
+    let one = |code: i32, id: &str| (code, vec![id.to_string()]);
+    let m1 = "{ gate = \"G-SUB-THERMO\", arm = \"M1\", phase = \"M1\", scope = \"SourceOnly\" },";
+    let both = format!("{m1}\n  {}", m1.replace("SourceOnly", "Executable"));
+    let found = finds("dual-scope", ORACLES, m1, &both);
+    assert_eq!(found, one(5, "oracles/dual-scope"));
+    let (own, early) = ("crates = [\"forl-qty\"]", "crates = [\"forl-assay\"]");
+    let found = finds("early-crate", ORACLES, own, early);
+    assert_eq!(found, one(5, "oracles/before-its-crate"));
+    let m9 = m1.replace("arm = \"M1\"", "arm = \"M9\"");
+    let found = finds("strange-arm", ORACLES, m1, &m9);
+    assert_eq!(found, one(8, "lpred/unregistered-arm"));
+    // BD-326 gives ORC-18 another schedule than its row does.
+    let said = "ORC-18 is `SourceVerified`, not `Executable` before G-SUB-THERMO's M2 arm";
+    let other = said.replace("M2", "M1");
+    let found = finds("other-schedule", ".beads/issues.jsonl", said, &other);
+    assert_eq!(found, one(8, "lpred/other-schedule"));
 }
 
 #[test]

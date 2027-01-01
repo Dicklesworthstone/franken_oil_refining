@@ -14,6 +14,8 @@ The rows are `forl-registry`'s: `Gates` (`registries/gates.toml`), `GateRuns` (`
 - `claims::state(row, registers)`: what a row may be cited as today, by §65.3's table (`GateState::derive`) from the runs that it cites. A cited run that failed makes the row `Refused`. A row that is not implemented in full is never `Green`, whatever its gates say.
 - `claims::before_the_run`: an arm whose crate comes in a later phase is `NotApplicable`; one whose crate is due and missing is `Pending`.
 - `lpred::beads` reads the tracker's export. `lpred::runs` and `lpred::acceptance` (L-PRED): a run on file names a registered gate and arm, and a bead that copies a clause of a predicate copies its numbers too.
+- `lpred::oracles` and `lpred::schedules` (L-PRED for `registries/oracles.toml`; BD-093): an oracle is used at a registered gate, arm and phase, and a bead that says at which phase an oracle is `SourceVerified` or `Executable` agrees with its row. A sentence counts with the first phase after the word, and with the gate between the two if it names one.
+- `oracles::settles(row, wanted, run)`: a run settles a comparison with an oracle only at an arm where the row lets code run against it. The run of an arm that only checks the source is refused with 601 `gate_run_scope_mismatch`. `oracles::receipts` finds a receipt in the register that no passed run of that gate and arm backs; `claims::check` asks it. `claims::state` keeps a row `Ungated` as long as an oracle that it names in `corpus_refs` cannot be compared at one of the gates that must pass.
 - `odds::check`: for a gate that counts hits, both chances that the register states follow from its rule, and they keep §66.1's limits: 0.80 or more at `p_good`, 0.10 or less at `p_bad`. `odds::may_run` refuses a run of a statistical gate whose chances nobody has declared: 715 `operating_characteristic_undeclared`, exit 3. `check-forl-claims --import` asks it for every record. A record declares them by naming its study in `study_decl`.
 - `readiness::ReceiptPredicate`: which runs have to be on record before something may start (`AllOf`, `AnyOf`, `Observe`, `When`). A closed bead is no run. `readiness::OnRecord::verdict` says what a gate reads now: every scope and configuration in which it was ever run counts with the run that ended last, and one that failed fails the gate. A setting that is no longer used is let go by a later run on file that reads `NotApplicable`.
 - `runs::GateRunRef` is `forl-wire`'s frame. `Wanted::covered_by` refuses a run that differs from the claim in gate, predicate, arm, scope, configuration, revision or window: 601 `gate_run_scope_mismatch`, exit 8, naming the fields. `runs::additions` writes the rows for records that the file lacks, and `runs::lost` finds a run that is gone or changed.
@@ -34,6 +36,8 @@ The rows are `forl-registry`'s: `Gates` (`registries/gates.toml`), `GateRuns` (`
 - That every gate that rests on chance is marked. `gen_gates.py` finds them by words in their predicates and fails when one is in none of its lists. A gate that samples and uses none of those words is not found.
 - That every host was asked. `OnRecord::verdict` knows only the settings that are on file; which ones a gate needs is for its predicate to say.
 - That no run was taken away between two commits. `check-forl-claims --before FILE` compares, and no lint calls it with the parent's file yet (BD-088).
+- That a bead's words about an oracle agree where a sentence names several oracles or no phase, or says what must not be. `lpred::Schedules::passed_over` counts them, and `check-forl-claims` prints their number.
+- That a claim names every oracle that it rests on. No row of M0 names one, so nothing is held back by the rule yet.
 - That kill rules declare their chances. They are not in this register.
 
 ## Differences from the bead
@@ -43,6 +47,7 @@ The rows are `forl-registry`'s: `Gates` (`registries/gates.toml`), `GateRuns` (`
 - **Nothing has shown a determinism class yet.** Until BD-090 brings the measured ones, every crate counts as `C4Uncontrolled` on one host, and every row claims just that.
 - **The rows `INV-RT-03`, `PD-01` and `PD-08`** are due at M0 and have no predicate in the plan. They are held, without a claim row.
 - **L-GATE is not here.** `xtask lint gates` runs from week 0 on, and this crate begins with M0, so the rules are `forl_registry::lgate`.
+- **The plan's table of oracles (§64.7) and the beads' words are compared with the register, not generated from it** (BD-093). BD-093's manifest of a phase names crates and features, and a row names only crates.
 - **BD-036.2's snapshot form** of L-GATE and L-PRED does not exist, so nothing here is compared with it.
 
 ## Determinism
@@ -61,6 +66,7 @@ families = [
   { name = "lints", paths = ["src/lpred.rs", "src/odds.rs"], forbid_imports = ["claims", "runs"] },
   { name = "runs", paths = ["src/runs.rs", "src/readiness.rs"], forbid_imports = ["claims", "lints"] },
   { name = "selection", paths = ["src/selection.rs"], forbid_imports = ["claims", "lints", "runs"] },
+  { name = "oracles", paths = ["src/oracles.rs"], forbid_imports = ["claims", "lints"] },
   { name = "claims", paths = ["src/claims.rs"] },
 ]
 ```

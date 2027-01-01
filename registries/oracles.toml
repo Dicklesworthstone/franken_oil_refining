@@ -1,0 +1,791 @@
+# The oracles that FORL's code is held to (BD-093; plan §64.7, §54.7): 39 ids, of which ORC-23, ORC-26 and ORC-38 have two parts each.
+#
+# A row says where its answer comes from, who looked it up or worked it out again, which crates it is about, and at which gate and arm it is
+# used: `Executable` lets code run against it there, `SourceOnly` only says that its source is checked there. `phase` is the first gate's.
+# `status` is `Estimated` until the checks that its bucket asks for are here. Buckets m0-m1, m2-m4 and m4-m6 ask for two texts, read by two
+# people. An answer that is exact follows from the problem, so there one text is enough if somebody else works the answer out.
+#
+# A quantity is its numbers and then its unit: "300 K", "91 128 174 degF", "24948000/29". A number is written as its source prints it, because
+# `within = "as printed"` means half a unit of its last digit. No tolerance may be narrower than that; a ratio is exact.
+# `tests/fixtures/bd_093/recompute.py --check` works the answers out again from the inputs that stand here, all but those of ORC-01 to -04.
+schema_version = 1
+source = "planning/research/R6_refining_methods_sota.md, section 13b"
+
+[[oracle]]
+id = "ORC-01"
+name = "Water and steam, IF97 region 1"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "IAPWS R7-97(2012), Table 5"
+crates = ["forl-thermo-bridge"]
+checks = [{ how = "looked up", against = "IAPWS R7-97(2012), Table 5", by = "RR6" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-EMS-01", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M2", phase = "M2", scope = "Executable" },
+]
+note = "G-EMS-01 asks for 1e-9. The table prints nine digits, and half a unit of the last one is up to 5e-9 of the number, so nobody can ask more of it than its digits."
+[[oracle.case]]
+inputs = { t = "300 K", p = "3 MPa" }
+answers = { v = "0.100215168e-2 m3/kg", h = "115.331273 kJ/kg", s = "0.392294792 kJ/kg/K", c_p = "4.17301218 kJ/kg/K", w = "1507.73921 m/s" }
+within = "as printed"
+
+[[oracle]]
+id = "ORC-02"
+name = "Water and steam, IF97 region 2"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "IAPWS R7-97(2012), Table 15"
+crates = ["forl-thermo-bridge"]
+checks = [{ how = "looked up", against = "IAPWS R7-97(2012), Table 15", by = "RR6" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-EMS-01", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M2", phase = "M2", scope = "Executable" },
+]
+note = "G-EMS-01 asks for 1e-9. The table prints nine digits, and half a unit of the last one is up to 5e-9 of the number, so nobody can ask more of it than its digits."
+[[oracle.case]]
+inputs = { t = "300 700 700 K", p = "0.0035 0.0035 30 MPa" }
+answers = { v = "39.4913866 92.3015898 0.542946619e-2 m3/kg", h = "2549.91145 3335.68375 2631.49474 kJ/kg" }
+within = "as printed"
+
+[[oracle]]
+id = "ORC-03"
+name = "Water and steam, IF97 region 3"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "IAPWS R7-97(2012), Table 33"
+crates = ["forl-thermo-bridge"]
+checks = [{ how = "looked up", against = "IAPWS R7-97(2012), Table 33", by = "RR6" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-EMS-01", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M2", phase = "M2", scope = "Executable" },
+]
+note = "G-EMS-01 asks for 1e-9. The table prints nine digits, and half a unit of the last one is up to 5e-9 of the number, so nobody can ask more of it than its digits."
+[[oracle.case]]
+inputs = { t = "650 K", rho = "500 kg/m3" }
+answers = { p = "25.5837018 MPa", h = "1863.43019 kJ/kg" }
+within = "as printed"
+
+[[oracle]]
+id = "ORC-04"
+name = "Water and steam, IF97 saturation pressure"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "IAPWS R7-97(2012), Table 35"
+crates = ["forl-thermo-bridge"]
+checks = [{ how = "looked up", against = "IAPWS R7-97(2012), Table 35", by = "RR6" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-EMS-01", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-SUB-THERMO", arm = "M2", phase = "M2", scope = "Executable" },
+]
+note = "G-EMS-01 asks for 1e-9. The table prints nine digits, and half a unit of the last one is up to 5e-9 of the number, so nobody can ask more of it than its digits."
+[[oracle.case]]
+inputs = { t = "300 500 600 K" }
+answers = { p_sat = "0.00353658941 2.63889776 12.3443146 MPa" }
+within = "as printed"
+
+[[oracle]]
+id = "ORC-05"
+name = "ASTM D86 to true boiling point, API method of 1994"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Jechura, CBEN409 Feedstocks & Products (2019), PDF page 98"
+crates = ["forl-assay"]
+checks = [
+  { how = "looked up", against = "Jechura, CBEN409 Feedstocks & Products (2019), PDF page 98", by = "BD-093" },
+  { how = "worked out", against = "the method's equations in 40 digits", by = "BD-093" },
+]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-CRUDE-01", phase = "M1", scope = "Executable" },
+  { gate = "G-PS-02", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { distilled = "0 10 30 50 70 90 100 vol%", d86 = "91 128 174 218 267 330 415 degF" }
+answers = { tbp = "14.3 79.5 155.6 218.4 279.9 349.3 538.0 degF" }
+within = "0.1"
+
+[[oracle]]
+id = "ORC-06"
+name = "Boiling point at one atmosphere from one under vacuum, Maxwell and Bonnell"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Jechura, CBEN409 Feedstocks & Products (2019), PDF pages 90 and 91"
+crates = ["forl-assay"]
+checks = [
+  { how = "looked up", against = "Jechura, CBEN409 Feedstocks & Products (2019), PDF pages 90 and 91", by = "BD-093" },
+  { how = "worked out", against = "the printed equation in 40 digits", by = "BD-093" },
+]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-CRUDE-01", phase = "M1", scope = "Executable" },
+  { gate = "G-PS-02", phase = "M1", scope = "Executable" },
+]
+note = "RR6 multiplies the equation out and rounds a constant, which gives 1094.94. Both are within the tolerance."
+[[oracle.case]]
+inputs = { t = "437 degF", p = "40 mmHg", k_w = "12" }
+answers = { t_b = "1094.98 degR" }
+within = "0.1"
+
+[[oracle]]
+id = "ORC-07"
+name = "Shrinkage when a light oil goes into a heavy one, API MPMS 12.3"
+bucket = "ready"
+phase = "M0"
+status = "Executable"
+source = "Jechura, CBEN409 Feedstocks & Products (2019), PDF page 87"
+crates = ["forl-qty"]
+checks = [
+  { how = "looked up", against = "Jechura, CBEN409 Feedstocks & Products (2019), PDF page 87", by = "BD-093" },
+  { how = "worked out", against = "the printed equation in 40 digits", by = "BD-093" },
+]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M0", phase = "M0", scope = "Executable" },
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-CRUDE-01", phase = "M1", scope = "Executable" },
+  { gate = "G-TANK-02", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { light = "5000 bbl", light_gravity = "86.5 degAPI", heavy = "95000 bbl", heavy_gravity = "30.7 degAPI" }
+answers = { shrinkage = "0.0972 vol%", volume = "99903 bbl", gravity = "32.6 degAPI" }
+within = "as printed"
+
+[[oracle]]
+id = "ORC-08"
+name = "Gasoline of 87 octane from three stocks, at two vapour pressures"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Jechura, CBEN409 Blending & Optimization (2019), PDF pages 7 and 9 (stocks of Gary & Handwerk, Table 12.1)"
+crates = ["forl-stream"]
+checks = [
+  { how = "looked up", against = "Jechura, CBEN409 Blending & Optimization (2019), PDF pages 7 and 9", by = "BD-093" },
+  { how = "worked out", against = "Cramer's rule in 40 digits", by = "BD-093" },
+]
+note = "RR6 prints the fractions without the stocks. The order is n-butane, light straight-run gasoline, reformate of 100 RON. Octane is (R+M)/2 and blends by volume; so does the vapour pressure to the power 1.25."
+admissions = [{ gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" }]
+[[oracle.case]]
+inputs = { rvp = "52.0 11.1 3.2 psi", octane = "92.5 64.0 94.1", blend_octane = "87", blend_rvp = "9 psi" }
+answers = { fractions = "0.0560 0.2329 0.7111" }
+within = "1e-4"
+[[oracle.case]]
+inputs = { rvp = "52.0 11.1 3.2 psi", octane = "92.5 64.0 94.1", blend_octane = "87", blend_rvp = "15 psi" }
+answers = { fractions = "0.1596 0.2274 0.6130" }
+within = "1e-4"
+
+[[oracle]]
+id = "ORC-09"
+name = "Calculated cetane index, ASTM D4737 procedure A"
+bucket = "m0-m1"
+phase = "M1"
+status = "Estimated"
+source = "the equation as RR6 prints it from memory, section 1.5"
+crates = ["forl-assay"]
+checks = [{ how = "worked out", against = "the equation in 40 digits", by = "BD-093" }]
+open = "The coefficients have to be read in the text of ASTM D4737."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-XT-03", arm = "M1", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { density = "0.85 g/mL", t10 = "215 degC", t50 = "260 degC", t90 = "310 degC" }
+answers = { cci = "45.200" }
+within = "1e-3"
+[[oracle.case]]
+inputs = { density = "0.84 g/mL", t10 = "220 degC", t50 = "270 degC", t90 = "330 degC" }
+answers = { cci = "51.727" }
+within = "1e-3"
+
+[[oracle]]
+id = "ORC-10"
+name = "Delta-base correction of a cracker's yield"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Jechura, CBEN409 Blending & Optimization (2019), PDF page 15"
+crates = ["forl-unitops"]
+checks = [
+  { how = "looked up", against = "Jechura, CBEN409 Blending & Optimization (2019), PDF page 15", by = "BD-093" },
+  { how = "worked out", against = "exact fractions", by = "BD-093" },
+]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-PS-06", arm = "M1", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { base = "8.1", delta = "1.0 3.6", activity = "1 1 0.5" }
+answers = { yield = "10.9" }
+within = "exact"
+
+[[oracle]]
+id = "ORC-11"
+name = "Molar mass and critical point of n-alkanes, Riazi and Daubert 1987, Kesler and Lee 1976"
+bucket = "m0-m1"
+phase = "M1"
+status = "Estimated"
+source = "the coefficients as RR6 prints them, section 1.4 (Riazi, ASTM MNL50, Table 2.5)"
+crates = ["forl-assay"]
+checks = [{ how = "worked out", against = "the correlations in 40 digits", by = "BD-093" }]
+open = "The coefficients of T_c and P_c have to be read in Riazi's Table 2.5. RR6 does not say which boiling points and gravities it used: these four numbers were found by looking for the ones that give its answers."
+note = "What the correlations give, and not what the substances have: n-octane has 114.23 g/mol, 568.7 K and 24.9 bar, n-hexadecane 226.45 g/mol, 723.0 K and 14.0 bar."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-CRUDE-01", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+about = "Riazi and Daubert"
+inputs = { t_b = "398.8 K", sg = "0.7068" }
+answers = { m = "114.9 g/mol", t_c = "571.6 K", p_c = "24.33 bar" }
+within = "1e-3 relative"
+[[oracle.case]]
+about = "Riazi and Daubert"
+inputs = { t_b = "560 K", sg = "0.7765" }
+answers = { m = "232.9 g/mol", t_c = "724.3 K", p_c = "13.26 bar" }
+within = "1e-3 relative"
+[[oracle.case]]
+about = "Kesler and Lee"
+inputs = { t_b = "398.8 K", sg = "0.7068" }
+answers = { t_c = "568.3 K" }
+within = "1e-3 relative"
+
+[[oracle]]
+id = "ORC-12"
+name = "Penetration index of bitumen, Pfeiffer and Van Doormaal"
+bucket = "m2-m4"
+phase = "M1"
+status = "Estimated"
+source = "the equation as RR6 prints it from memory, section 4.13"
+crates = ["forl-unitops"]
+checks = [{ how = "worked out", against = "the equation in 40 digits", by = "BD-093" }]
+open = "The equation has to be read in a primary text."
+admissions = [
+  { gate = "G-PS-06", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-M2PUB-SPEC", phase = "M2-PUBLIC", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { penetration = "100 dmm", softening_point = "45 degC" }
+answers = { pi = "-0.791" }
+within = "1e-3"
+
+[[oracle]]
+id = "ORC-13"
+name = "Haverly's pooling problems 1, 2 and 3"
+bucket = "m0-m1"
+phase = "M1"
+status = "Estimated"
+source = "MINLPLib, haverly (problem 1); the plan's sections 64.5 and 64.7 (problems 2 and 3)"
+crates = ["forl-opt"]
+checks = [
+  { how = "looked up", against = "MINLPLib, haverly (problem 1 only)", by = "RR6" },
+  { how = "worked out", against = "each problem in exact fractions, one pool recipe after another", by = "BD-093" },
+]
+open = "The data of problems 2 and 3 have to be read in a second source. RR6 calls the larger demand of problem 2 that of product B, and it is X's: with Y's at 600 the profit is 1,200."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-VV-RG2-02", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-VV-RG2-02", arm = "M2", phase = "M2", scope = "Executable" },
+  { gate = "G-PLAN-SURR", arm = "M1", phase = "M1", scope = "Executable" },
+]
+note = "The three answers are due at M1; pooling with a certificate comes at M2."
+[[oracle.case]]
+inputs = { sulfur = "3 1 2 %", cost = "6 16 10", demand = "100 200", price = "9 15", most_sulfur = "2.5 1.5 %" }
+answers = { profit = "400", pool_sulfur = "1 %" }
+within = "exact"
+[[oracle.case]]
+inputs = { sulfur = "3 1 2 %", cost = "6 16 10", demand = "600 200", price = "9 15", most_sulfur = "2.5 1.5 %" }
+answers = { profit = "600", pool_sulfur = "3 %" }
+within = "exact"
+[[oracle.case]]
+inputs = { sulfur = "3 1 2 %", cost = "6 13 10", demand = "100 200", price = "9 15", most_sulfur = "2.5 1.5 %" }
+answers = { profit = "750", pool_sulfur = "3/2 %" }
+within = "exact"
+[[oracle.case]]
+property = "Recursion from a bad starting guess can stop at a point that is not the best one."
+
+[[oracle]]
+id = "ORC-14"
+name = "The refinery plan of the MO-book"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Postek, Zocca, Gromicho, Kantor, Hands-On Mathematical Optimization with Python (2025), after Seborg et al., Example 19.3"
+crates = ["forl-opt"]
+checks = [
+  { how = "looked up", against = "the MO-book's refinery example", by = "RR6" },
+  { how = "worked out", against = "the two binding rows in exact fractions", by = "BD-093" },
+]
+note = "The book prints 860,275.86, 26,206.9 and 6,896.6. The last two have too few digits for a tolerance of 1e-6, so the exact numbers stand here."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-VV-RG2-02", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-PLAN-SURR", arm = "M1", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { available = "28000 15000 bbl", cost = "73.5 48 USD/bbl", yields_1 = "80 5 10 5 %", yields_2 = "44 10 36 10 %", capacity = "24000 2000 6000 2500 bbl", price = "108 72 63 30 USD/bbl" }
+answers = { profit = "24948000/29 USD", crude = "760000/29 200000/29 bbl", duals = "405/29 7614/29 USD/bbl" }
+within = "1e-6 relative"
+[[oracle.case]]
+about = "the two products whose capacity is not used up"
+inputs = { available = "28000 15000 bbl", cost = "73.5 48 USD/bbl", yields_1 = "80 5 10 5 %", yields_2 = "44 10 36 10 %", capacity = "24000 2000 6000 2500 bbl", price = "108 72 63 30 USD/bbl" }
+answers = { duals = "0/1 0/1 USD/bbl" }
+within = "1e-6"
+
+[[oracle]]
+id = "ORC-15"
+name = "Crude scheduling, Lee and others 1996, examples 1 to 4"
+bucket = "ready"
+phase = "M4"
+status = "SourceVerified"
+source = "Lee, Pinto, Grossmann, Park, Ind. Eng. Chem. Res. 35 (1996) 1630"
+crates = ["forl-plan"]
+checks = [{ how = "looked up", against = "the paper's record, and Li, Misener, Floudas, AIChE J. 58 (2012) 205", by = "RR6" }]
+open = "The four examples' data and costs are not written down yet."
+admissions = [
+  { gate = "G-M4-SCHED", phase = "M4", scope = "Executable" },
+  { gate = "G-VV-RG2-02", arm = "M4", phase = "M4", scope = "Executable" },
+]
+
+[[oracle]]
+id = "ORC-16"
+name = "Two-phase split of a mixture with constant K, Rachford and Rice"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "the equation of Rachford and Rice (1952), solved in 40 digits"
+crates = ["forl-thermo-bridge"]
+checks = [{ how = "worked out", against = "bisection in 40 digits", by = "BD-093" }]
+note = "RR6 prints 0.2038419 and asks for 1e-9. Those digits are too few for that, so the case stands here in full."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-PS-02", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { z = "0.5 0.5", k = "2 0.5" }
+answers = { vapour = "1/2", x = "1/3 2/3", y = "2/3 1/3" }
+within = "1e-9"
+[[oracle.case]]
+inputs = { z = "0.2 0.3 0.5", k = "3 1.2 0.4" }
+answers = { vapour = "0.203841896106", x = "0.142077362193 0.288248572871 0.569674064935", y = "0.426232086580 0.345898287445 0.227869625974" }
+within = "1e-9"
+
+[[oracle]]
+id = "ORC-17"
+name = "Stages of a binary column, Fenske, Underwood, Gilliland (Molokanov)"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "the four equations as RR6 prints them, section 4.1, solved in 40 digits"
+crates = ["forl-unitops"]
+checks = [{ how = "worked out", against = "the equations in 40 digits", by = "BD-093" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-PS-02", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { alpha = "2.5", x_d = "0.95", x_b = "0.05", z = "0.5", q = "1", r = "1.65" }
+answers = { n_min = "6.4268662265", r_min = "11/10", y = "0.4540436082", n = "12.6034055786" }
+within = "1e-5"
+
+[[oracle]]
+id = "ORC-18"
+name = "Vapour pressure of n-alkanes and of propane with n-butane, Peng and Robinson 1978"
+bucket = "m0-m1"
+phase = "M0"
+status = "Estimated"
+source = "NIST Chemistry WebBook"
+crates = ["forl-thermo-bridge"]
+checks = []
+open = "Nobody has looked the NIST values up yet. At T_r = 0.7 the pressures have to agree within 2%, and the bubble pressures of the mixture within 3%."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M0", phase = "M0", scope = "SourceOnly" },
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "SourceOnly" },
+  { gate = "G-SUB-THERMO", arm = "M1", phase = "M1", scope = "SourceOnly" },
+  { gate = "G-SUB-THERMO", arm = "M2", phase = "M2", scope = "Executable" },
+]
+
+[[oracle]]
+id = "ORC-19"
+name = "Whether a mixture is stable, Michelsen 1982"
+bucket = "m2-m4"
+phase = "M2"
+status = "Estimated"
+source = "Michelsen, Fluid Phase Equilib. 9 (1982) 1"
+crates = ["forl-thermo-bridge"]
+checks = []
+open = "The feeds of the paper's examples and the signs that they give."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M2", phase = "M2", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-20"
+name = "Equilibrium of steam reforming"
+bucket = "m2-m4"
+phase = "M2"
+status = "Estimated"
+source = "Cantera, with NASA polynomials"
+crates = ["forl-unitops"]
+checks = []
+open = "A captured run of Cantera at 1,123 K, 25 bar and three moles of steam for one of methane, with its standard pressure."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M2", phase = "M2", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-21"
+name = "Steam reforming on nickel, Xu and Froment 1989"
+bucket = "m4-m6"
+phase = "M4"
+status = "Estimated"
+source = "Xu, Froment, AIChE J. 35 (1989) 88"
+crates = ["forl-unitops"]
+checks = []
+open = "The reactor data of part I. The rate has to be zero at equilibrium."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M4", phase = "M4", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-22"
+name = "Equilibrium of the Claus reaction"
+bucket = "m2-m4"
+phase = "M2"
+status = "Estimated"
+source = "GPSA Engineering Data Book, section 22, and Cantera"
+crates = ["forl-unitops"]
+checks = []
+open = "A captured curve: the conversion is lowest between about 500 and 700 degC and rises on both sides."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M2", phase = "M2", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-23.1"
+name = "Catalytic reforming, Smith 1959: two constants"
+bucket = "m2-m4"
+phase = "M1"
+status = "Estimated"
+source = "Smith, Chem. Eng. Prog. 55 (1959) 76, as RR6 prints it in section 4.4"
+crates = ["forl-unitops"]
+checks = [{ how = "worked out", against = "the two exponentials in 40 digits", by = "BD-093" }]
+open = "A second source for the constants."
+admissions = [{ gate = "G-PS-06", arm = "M1", phase = "M1", scope = "Executable" }]
+[[oracle.case]]
+inputs = { t = "1359.67 degR" }
+answers = { k_p1 = "2.1646e5 atm3", k_f1 = "0.095591" }
+within = "1e-4 relative"
+
+[[oracle]]
+id = "ORC-23.2"
+name = "Catalytic reforming, Smith 1959: the profile of Rase's case study 108"
+bucket = "m2-m4"
+phase = "M2"
+status = "Estimated"
+source = "Rase, Chemical Reactor Design for Process Plants (1977), case study 108"
+crates = ["forl-unitops"]
+checks = []
+open = "The feed, the beds and the printed profile."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M2", phase = "M2", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-24"
+name = "Reconciling the three flows of one splitter"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "the closed form of Kuehn and Davidson (1961), in exact fractions"
+crates = ["forl-recon"]
+checks = [{ how = "worked out", against = "exact fractions", by = "BD-093" }]
+note = "With one constraint every flow has the same test value, so the error cannot be placed."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-M1-RECON", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { measured = "100 60 35", sigma = "2 1 1" }
+answers = { x = "290/3 365/6 215/6", gamma = "25/6", z = "2.041241" }
+within = "1e-3"
+
+[[oracle]]
+id = "ORC-25"
+name = "Reconciling the worked networks of Narasimhan and Jordache"
+bucket = "m2-m4"
+phase = "M2"
+status = "Estimated"
+source = "Narasimhan, Jordache, Data Reconciliation and Gross Error Detection (2000)"
+crates = ["forl-recon"]
+checks = []
+open = "The networks and the printed answers."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M2", phase = "M2", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-26.1"
+name = "Thermal expansion of oil: what holds without the licensed tables"
+bucket = "licensed"
+phase = "M0"
+status = "Executable"
+source = "API MPMS 11.1 (2004), by its published constants"
+crates = ["forl-qty"]
+checks = [{ how = "looked up", against = "the constants K0, K1 and K2, RR6 section 8.4", by = "RR6" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M0", phase = "M0", scope = "Executable" },
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-TANK-02", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { t = "60 degF" }
+answers = { c_tl = "1.00000" }
+within = "as printed"
+[[oracle.case]]
+property = "C_TL falls as the temperature rises, in every group of products."
+
+[[oracle]]
+id = "ORC-26.2"
+name = "Thermal expansion of oil: the rounding for custody"
+bucket = "licensed"
+phase = "M2-PILOT"
+status = "Estimated"
+source = "API MPMS 11.1 (2004), the licensed tables"
+crates = ["forl-qty"]
+checks = []
+open = "The owner has to supply the licensed tables (OPEN-OWN-04). No gate uses this part yet."
+admissions = []
+
+[[oracle]]
+id = "ORC-27"
+name = "Carbon dioxide of a cracker's regenerator, 40 CFR 98 Eq. Y-8"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "40 CFR 98.253, Eq. Y-8 with its default factors"
+crates = ["forl-emissions", "forl-unitops"]
+checks = [
+  { how = "looked up", against = "40 CFR 98.253", by = "RR6" },
+  { how = "worked out", against = "exact fractions", by = "BD-093" },
+]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-EMS-01", phase = "M1", scope = "Executable" },
+  { gate = "G-PS-06", arm = "M1", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { feed = "10000000 bbl/yr", burned = "7.3 kg/bbl", carbon = "0.94" }
+answers = { co2 = "754820/3 t/yr" }
+within = "1"
+
+[[oracle]]
+id = "ORC-28"
+name = "Weighted tonnes of a refinery, EU benchmark (CWT)"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Commission Decision 2011/278/EU, and the CARB/Ecofys report, Appendix A"
+crates = ["forl-emissions"]
+checks = [
+  { how = "looked up", against = "the CARB/Ecofys report, Appendix A", by = "RR6" },
+  { how = "worked out", against = "exact fractions", by = "BD-093" },
+]
+note = "The order is crude unit, vacuum unit, cracker, reformer, naphtha hydrotreater, diesel hydrotreater, hydrogen, alkylation, sulfur recovery."
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-EMS-01", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { throughput = "10000 4000 3000 1500 2000 3000 50 400 100 kt/yr", factor = "1 0.85 5.5 4.95 1.1 0.9 300 7.25 18.6" }
+answers = { sum = "61985/1 kt/yr", cwt = "66567.3255 kt/yr" }
+within = "0.1"
+
+[[oracle]]
+id = "ORC-29"
+name = "Nelson complexity of three units"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Nelson's factors as RR6 prints them, section 11"
+crates = ["forl-archetype"]
+checks = [
+  { how = "looked up", against = "RR6, section 11", by = "RR6" },
+  { how = "worked out", against = "exact fractions", by = "BD-093" },
+]
+admissions = [{ gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" }]
+[[oracle.case]]
+inputs = { capacity = "100 60 30", factor = "1 2 5" }
+answers = { nci = "3.7" }
+within = "exact"
+
+[[oracle]]
+id = "ORC-30"
+name = "Dynamics of a catalytic cracker, Model IV"
+bucket = "m4-m6"
+phase = "M6"
+status = "Estimated"
+source = "McFarlane, Reineman, Bartee, Georgakis, Comput. Chem. Eng. 17 (1993) 275"
+crates = ["forl-unitops"]
+checks = []
+open = "The steady state and the step responses of the paper."
+admissions = [{ gate = "G-PS-06", arm = "M6", phase = "M6", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-31"
+name = "The Tennessee Eastman process at its base case"
+bucket = "m4-m6"
+phase = "M4"
+status = "Estimated"
+source = "Downs, Vogel, Comput. Chem. Eng. 17 (1993) 245, and the revised code of Bathelt, Ricker, Jelali (2015)"
+crates = ["forl-gym"]
+checks = []
+open = "A captured base case and the responses to the disturbances."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M4", phase = "M4", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-32"
+name = "Scores of PC-Gym's stirred tank"
+bucket = "ready"
+phase = "M3"
+status = "SourceVerified"
+source = "arXiv 2410.22093"
+crates = ["forl-arena"]
+checks = [{ how = "looked up", against = "arXiv 2410.22093", by = "RR6" }]
+open = "The environment, the seeds and the printed scores are not written down yet."
+admissions = [{ gate = "G-VV-RG2-05", arm = "M3", phase = "M3", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-33"
+name = "Mean and variance of a price that returns to its mean, Ornstein and Uhlenbeck"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "the closed form: mean 10 - 6/e, variance 9(1 - 1/e^2)/4"
+crates = ["forl-market"]
+checks = [{ how = "worked out", against = "the closed form in 40 digits", by = "BD-093" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-VV-RG2-03", arm = "M1", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+inputs = { kappa = "2", theta = "10", sigma = "3", x_0 = "4", t = "0.5" }
+answers = { mean = "7.7927233530", variance = "1.9454956127" }
+within = "1e-5"
+[[oracle.case]]
+property = "The mean of a million seeded paths lies within three standard errors of the closed form."
+
+[[oracle]]
+id = "ORC-34"
+name = "Mean time to failure of a Weibull law"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "the closed form: 1000 h times the gamma function of 3/2"
+crates = ["forl-events"]
+checks = [{ how = "worked out", against = "the closed form in 40 digits", by = "BD-093" }]
+note = "RR6 prints 886.227 and asks for 1e-6 without saying of what. Relative it would just fit the digits; the number stands here in more of them."
+admissions = [{ gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" }]
+[[oracle.case]]
+inputs = { eta = "1000 h", beta = "2" }
+answers = { mttf = "886.2269254528 h" }
+within = "1e-6 relative"
+[[oracle.case]]
+property = "With minimal repairs the expected number of failures up to t is lambda times t to the power beta."
+
+[[oracle]]
+id = "ORC-35"
+name = "Conversion in a bubbling bed, Kunii and Levenspiel"
+bucket = "m4-m6"
+phase = "M6"
+status = "Estimated"
+source = "Levenspiel, Chemical Reaction Engineering, 3rd edition, chapter 20"
+crates = ["forl-unitops"]
+checks = []
+open = "The worked example's inputs and answer."
+admissions = [{ gate = "G-PS-06", arm = "M6", phase = "M6", scope = "Executable" }]
+
+[[oracle]]
+id = "ORC-36"
+name = "Viscosity index, ASTM D2270"
+bucket = "m4-m6"
+phase = "M2-PUBLIC"
+status = "Estimated"
+source = "ASTM D2270 (licensed)"
+crates = ["forl-unitops"]
+checks = []
+open = "The standard's worked examples, below and above 100. Without its tables only the equations and their continuity can be tested."
+note = "The plan's table has it at M4 to M6, and G-M2PUB-SPEC already asks for it with the user's own copy of the tables."
+admissions = [
+  { gate = "G-M2PUB-SPEC", phase = "M2-PUBLIC", scope = "Executable" },
+  { gate = "G-VV-RG2-05", arm = "M4", phase = "M4", scope = "Executable" },
+]
+
+[[oracle]]
+id = "ORC-37"
+name = "Blending viscosity (Refutas) and octane"
+bucket = "m0-m1"
+phase = "M1"
+status = "Estimated"
+source = "the Refutas equation as RR6 prints it, section 1.5"
+crates = ["forl-stream"]
+checks = [
+  { how = "looked up", against = "Jechura, CBEN409 Feedstocks & Products (2019), PDF page 135", by = "BD-093" },
+  { how = "worked out", against = "the equation in 40 digits", by = "BD-093" },
+]
+open = "The constants 14.534 and 10.975 have been read in one text. The octane equation (Ethyl RT-70) has to be read too."
+admissions = [{ gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" }]
+[[oracle.case]]
+inputs = { viscosity = "10 380 cSt", mass_fraction = "0.5 0.5" }
+answers = { blend = "42.16 cSt" }
+within = "1e-2"
+[[oracle.case]]
+property = "A blend of one component has the octane and the viscosity of that component."
+[[oracle.case]]
+property = "Where olefins and aromatics do not differ between the components, the octane equation has no interaction."
+
+[[oracle]]
+id = "ORC-38.1"
+name = "Wall temperature at which fouling begins, Ebert and Panchal"
+bucket = "ready"
+phase = "M1"
+status = "Executable"
+source = "Ebert, Panchal (1997), as given in Wilson, Ishiyama, Polley, Heat Transfer Eng. 38 (2017) 669"
+crates = ["forl-unitops"]
+checks = [{ how = "looked up", against = "Wilson, Ishiyama, Polley (2017)", by = "RR6" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-INTEG-02", arm = "M1", phase = "M1", scope = "Executable" },
+  { gate = "G-INTEG-02", arm = "M4", phase = "M4", scope = "Executable" },
+]
+[[oracle.case]]
+property = "Deposit and removal are equal at E / (R ln(alpha Re^beta / (gamma tau))), within 1e-6 of it. Below it the deposit does not grow, and above it it does."
+
+[[oracle]]
+id = "ORC-38.2"
+name = "The fouling thresholds of Polley and others 2002"
+bucket = "ready"
+phase = "M4"
+status = "Estimated"
+source = "Polley, Wilson, Yeap, Pugh, Appl. Therm. Eng. 22 (2002) 777"
+crates = ["forl-unitops"]
+checks = []
+open = "Three reviews print two different laws, and nobody here has seen the paper. No gate uses this part yet."
+admissions = []
+
+[[oracle]]
+id = "ORC-39"
+name = "Mass is conserved, and volume follows from density"
+bucket = "ready"
+phase = "M0"
+status = "Executable"
+source = "conservation of mass"
+crates = ["forl-balance"]
+checks = [{ how = "worked out", against = "nothing: it is a law", by = "BD-093" }]
+admissions = [
+  { gate = "G-VV-RG2-01", arm = "M0", phase = "M0", scope = "Executable" },
+  { gate = "G-VV-RG2-01", arm = "M1", phase = "M1", scope = "Executable" },
+]
+[[oracle.case]]
+property = "In every run the mass that goes in is the mass that comes out plus the reconciled losses, within 1e-9 of it."
+[[oracle.case]]
+property = "The gain in volume is the one that the densities give."

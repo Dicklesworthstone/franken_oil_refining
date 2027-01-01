@@ -2,15 +2,16 @@
 //!
 //! [`check`] holds that every gate due by [`ROWS_PHASE`] has a row, and that no row speaks of a crate or a gate of a later
 //! phase (§65.4 lint 6). It also holds that a row binds registered gates of its own kind, each with a planted defect and an
-//! honest control, that a run it cites is a run of that gate, and that it claims no more than its weakest crate allows.
-//! [`state`] says what a row may be cited as today, by §65.3's table. The lints over changes between two commits are BD-088's.
+//! honest control, that a run it cites is a run of that gate, that an oracle it names is registered, and that it claims no more
+//! than its weakest crate allows.
+//! [`state`] says what a row may be cited as today, by §65.3's table and by the oracles that it rests on. The lints over changes between two commits are BD-088's.
 
-use crate::Fault;
+use crate::{Fault, oracles};
 use forl_registry::Milestone;
 use forl_registry::lgate;
 use forl_registry::schemas::{
     ClaimGate, ClaimRow, CratesRows, GatePhase, GatePredicate, GateRow, GateRunRows, GateVerdict,
-    GatesRows, ImplStatus, MilestonesRows, RunRecord,
+    GatesRows, ImplStatus, MilestonesRows, OraclesRows, RunRecord,
 };
 use forl_types::{DeterminismClass, HostScope};
 use std::collections::{BTreeMap, BTreeSet};
@@ -31,6 +32,7 @@ pub struct Registers<'a> {
     pub runs: &'a GateRunRows,
     pub crates: &'a CratesRows,
     pub milestones: &'a MilestonesRows,
+    pub oracles: &'a OraclesRows,
     /// What has been shown, by crate or by foundation (an `[[upstream]]` row). One that is missing here has shown nothing.
     pub ceilings: &'a BTreeMap<String, Ceiling>,
 }
@@ -152,9 +154,14 @@ impl Registers<'_> {
     }
 }
 
-/// Every fault of the rows, and every gate due by [`ROWS_PHASE`] that has a predicate and no row.
+/// The oracles among a row's references: `ORC-07`, or `ORC-23.1` for a part.
+fn named(row: &ClaimRow) -> impl Iterator<Item = &String> {
+    row.corpus_refs.iter().filter(|r| r.starts_with("ORC-"))
+}
+
+/// Every fault of the rows and of the oracles' receipts, and every gate due by [`ROWS_PHASE`] that has a predicate and no row.
 pub fn check(rows: &[ClaimRow], on: Registers<'_>) -> Vec<Fault> {
-    let mut out = Vec::new();
+    let mut out = oracles::receipts(on.oracles, on.gates, on.runs);
     let created = created(on.milestones);
     let mut bound: BTreeSet<(&str, Option<&str>)> = BTreeSet::new();
     for row in rows {
@@ -183,6 +190,10 @@ pub fn check(rows: &[ClaimRow], on: Registers<'_>) -> Vec<Fault> {
         if let Some(by) = replaced.filter(|d| rows.iter().all(|r| r.digest != *d)) {
             let what = format!("is superseded by blake3:{by}, which is no row of the file");
             out.push(Fault::new("claims/superseded", &key, what));
+        }
+        for id in named(row).filter(|id| !on.oracles.oracles.contains_key(*id)) {
+            let what = format!("rests on {id}, which is no row of the oracle register");
+            out.push(Fault::new("claims/unknown-oracle", &key, what));
         }
         let mut of_claims: BTreeSet<&str> = BTreeSet::new();
         let mut evidence = false;
@@ -257,7 +268,8 @@ pub fn check(rows: &[ClaimRow], on: Registers<'_>) -> Vec<Fault> {
 }
 
 /// What a row may be cited as today. Each arm of each mandatory gate counts with the runs that the row cites: the gate's own,
-/// and the one in which its planted defect was tried. A row that cites none is `Ungated`.
+/// and the one in which its planted defect was tried. A row that cites none is `Ungated`, and so is one that rests on an oracle
+/// against which no code runs at any gate that must pass. A gate that may be missing shows nothing.
 pub fn state(row: &ClaimRow, on: Registers<'_>) -> GateState {
     let aliases = lgate::aliases(on.gates);
     let shown = |g: &ClaimGate| {
@@ -270,10 +282,26 @@ pub fn state(row: &ClaimRow, on: Registers<'_>) -> GateState {
             escaped: false,
         }
     };
-    let mandatory = row.gates.iter();
-    let mandatory = mandatory.filter(|g| row.mandatory_gates.contains(&g.gate));
-    let shown: Vec<Shown> = mandatory.map(shown).collect();
-    GateState::derive(row.implementation, &shown)
+    let mandatory = || {
+        let gates = row.gates.iter();
+        gates.filter(|g| row.mandatory_gates.contains(&g.gate))
+    };
+    let shown: Vec<Shown> = mandatory().map(shown).collect();
+    let compared = |id: &String| {
+        let Some(oracle) = on.oracles.oracles.get(id) else {
+            return false;
+        };
+        mandatory().any(|g| {
+            let gate = lgate::resolve(on.gates, &aliases, &g.gate);
+            gate.is_some_and(|gate| oracles::runs_at(oracle, &gate, g.arm.as_deref()).is_ok())
+        })
+    };
+    match GateState::derive(row.implementation, &shown) {
+        GateState::Green | GateState::Indeterminate if !named(row).all(compared) => {
+            GateState::Ungated
+        }
+        found => found,
+    }
 }
 
 /// What is on record for one mandatory gate of a row.

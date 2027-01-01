@@ -7,7 +7,8 @@
 
 use forl_registry::schemas::{
     ClaimRow, Crates, CratesRows, GateRunRow, GateRunRows, GateRuns, GateVerdict, Gates, GatesRows,
-    ImplStatus, Milestones, MilestonesRows, OperatingCharacteristic, admit_gates, read_claims,
+    ImplStatus, Milestones, MilestonesRows, OperatingCharacteristic, OraclesRows, admit_gates,
+    read_claims,
 };
 use forl_registry::{Milestone, RegistrySchema};
 use forl_types::{DeterminismClass, Digest32, HostScope, UtcInstant};
@@ -59,6 +60,8 @@ struct Live {
     runs: GateRunRows,
     crates: CratesRows,
     milestones: MilestonesRows,
+    /// No row names an oracle yet, so none is needed here. `bd_093.rs` has the rules.
+    oracles: OraclesRows,
     ceilings: BTreeMap<String, Ceiling>,
 }
 
@@ -69,6 +72,7 @@ impl Live {
             runs: gate_runs(RUNS),
             crates: Crates::parse(CRATES.as_bytes()).expect("the crate register"),
             milestones: Milestones::parse(MILESTONES.as_bytes()).expect("the milestones"),
+            oracles: OraclesRows::default(),
             ceilings: BTreeMap::new(),
         }
     }
@@ -79,6 +83,7 @@ impl Live {
             runs: &self.runs,
             crates: &self.crates,
             milestones: &self.milestones,
+            oracles: &self.oracles,
             ceilings: &self.ceilings,
         }
     }
