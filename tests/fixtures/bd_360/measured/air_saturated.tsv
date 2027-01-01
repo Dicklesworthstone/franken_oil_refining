@@ -1,0 +1,9 @@
+# The total pressure of pure liquids at 100 F that had taken up air, psia: the limits within which a laboratory's check has to come out.
+# EPA, NVFEL test procedure 125A, section 14.10, https://webarchive.library.unt.edu/web/20090508094152/http://epa.gov/nvfel/testproc/125a.pdf
+# The liquids' own pressure is by Antoine's equation, log10(p/bar) = a - b/(T/K + c), constants of the NIST Chemistry WebBook: one set for 0 C and
+# one for 37.8 C. That of 3-methylpentane begins at 288 K, so its 0 C is extrapolated. Both read 2027-01-01.
+liquid	carbon	hydrogen	low_psia	high_psia	cold_a	cold_b	cold_c	warm_a	warm_b	warm_c
+n-pentane	5	12	16.20	16.40	3.9892	1070.617	-40.454	3.9892	1070.617	-40.454
+2,2,4-trimethylpentane	8	18	2.39	3.03	3.94736	1282.332	-48.444	3.93679	1257.84	-52.415
+2,2-dimethylbutane	6	14	10.64	10.93	3.87973	1081.176	-43.807	3.87973	1081.176	-43.807
+3-methylpentane	6	14	6.86	7.26	3.97377	1152.368	-46.021	3.97377	1152.368	-46.021

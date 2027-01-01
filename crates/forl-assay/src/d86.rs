@@ -15,6 +15,21 @@ use forl_types::{ComputationDeterminism, DeterminismClass, Encoder, TimeRefusal}
 /// mass percentages nor volume recoveries are interpreted as elemental amounts.
 pub const D86_VOLUME_PERCENT: [u8; 7] = [0, 10, 30, 50, 70, 90, 100];
 
+/// The procedure's constants, each a factor and an exponent: for the median, and for the gap over each interval.
+const MEDIAN: (f64, f64) = (0.87180, 1.0258);
+const INTERVALS: [(f64, f64); 6] = [
+    (7.4012, 0.60244),
+    (4.9004, 0.71644),
+    (3.0305, 0.80076),
+    (2.5282, 0.82002),
+    (3.0419, 0.75497),
+    (0.11798, 1.6606),
+];
+
+fn power(base: f64, exponent: f64) -> f64 {
+    det::exp(exponent * det::ln(base))
+}
+
 /// A point's source temperature is in °F. Curve elements follow the fixed
 /// recovery grid in `D86_VOLUME_PERCENT`, including its IBP/FBP endpoints.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -93,6 +108,34 @@ impl D86VolumeTemperaturesF {
         &self.0
     }
 
+    /// The way back: the D86 curve that the procedure turns into this TBP curve, both in °F. Each step of it is a power law, so
+    /// nothing has to be searched for. It holds where the way there does.
+    pub fn from_tbp(tbp_f: [f64; 7]) -> Result<Self, D86Error> {
+        if let Some(point) = tbp_f.iter().position(|value| !value.is_finite()) {
+            return Err(D86Error::NonfiniteTemperature { point });
+        }
+        if let Some(point) = tbp_f.windows(2).position(|edge| edge[0] >= edge[1]) {
+            return Err(D86Error::UnorderedTbp { point: point + 1 });
+        }
+        if tbp_f[3] <= 0.0 {
+            return Err(D86Error::NonpositiveMedian);
+        }
+        let back =
+            |value: f64, (factor, exponent): (f64, f64)| power(value / factor, 1.0 / exponent);
+        let mut f = [0.0; 7];
+        f[3] = back(tbp_f[3], MEDIAN);
+        let gap = |i: usize| back(tbp_f[i + 1] - tbp_f[i], INTERVALS[i]);
+        for i in (0..3).rev() {
+            f[i] = f[i + 1] - gap(i);
+        }
+        for i in 3..6 {
+            f[i + 1] = f[i] + gap(i);
+        }
+        let curve = Self::new(f)?;
+        curve.to_tbp()?;
+        Ok(curve)
+    }
+
     /// Transform temperatures and preserve both the unrounded correlation
     /// result and the exact whole-degree coordinates used for material cutting.
     pub fn to_tbp(self) -> Result<D86ToTbp, D86Error> {
@@ -107,17 +150,8 @@ impl D86VolumeTemperaturesF {
         if let Some(lower_point) = (0..6).find(|&i| self.0[i + 1] - self.0[i] > MAX_GAP_F[i]) {
             return Err(D86Error::GapOutsideCalibration { lower_point });
         }
-        const INTERVALS: [(f64, f64); 6] = [
-            (7.4012, 0.60244),
-            (4.9004, 0.71644),
-            (3.0305, 0.80076),
-            (2.5282, 0.82002),
-            (3.0419, 0.75497),
-            (0.11798, 1.6606),
-        ];
-        let power = |base, exponent| det::exp(exponent * det::ln(base));
         let mut tbp_f = [0.0; 7];
-        tbp_f[3] = 0.87180 * power(self.0[3], 1.0258);
+        tbp_f[3] = MEDIAN.0 * power(self.0[3], MEDIAN.1);
         let gap = |i: usize| {
             let (a, b) = INTERVALS[i];
             a * power(self.0[i + 1] - self.0[i], b)

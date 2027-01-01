@@ -1,6 +1,6 @@
 //! BD-354: a laboratory reports under the method that was asked for, for samples that the method is for, and says nothing else.
 //!
-//! No protocol is modelled yet (BD-360 brings the first two). The models here report what the test tells them.
+//! The models here report what the test tells them. Those of the protocols are in `bd_360`.
 
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout};
 use forl_claim::{
@@ -11,7 +11,7 @@ use forl_claim::{
 };
 use forl_lab::{
     Estimate, Inputs, LabError, LabModelCard, Laboratory, Method, MethodRow, Methods,
-    PredictionReceipt, ProtocolModel, Sample, VirtualLab,
+    ProtocolModel, Sample, SealBook, VirtualLab,
 };
 use forl_qty::{ValidRange, ValidityBox};
 use forl_registry::schemas::{TEST_METHODS, TestMethodRows, TestMethodTable};
@@ -75,7 +75,7 @@ impl ProtocolModel for Told {
         &self.card
     }
 
-    fn read(&self, _: &StreamInventory) -> Result<Inputs, LabError> {
+    fn read(&self, _: &Sample<'_>) -> Result<Inputs, LabError> {
         Ok(self.reads.clone())
     }
 
@@ -145,6 +145,8 @@ fn sample(material: &StreamInventory) -> Sample<'_> {
             air_saturated: true,
             ..SampleConditioning::default()
         },
+        known: BTreeMap::new(),
+        parts: Vec::new(),
         subject: "REF-1/TK-104".into(),
         world: SubjectWorld::Archetype("REF-1".into()),
         lanes: LaneSet::singleton(EvidenceLane::ArchetypeSimulated),
@@ -620,14 +622,20 @@ fn a_measurement_is_no_prediction() {
         pilot_tenant: None,
     };
     let measured = Claim::from_origin(origin, statement(body, value), None, &Sheets).unwrap();
-    let error = PredictionReceipt::seal(&measured, SimTimeNs(100)).unwrap_err();
-    assert_eq!(error, LabError::Measured);
+    let mut book = SealBook::default();
+    let error = book.seal(&measured, SimTimeNs(100)).unwrap_err();
+    assert_eq!((error, book.head()), (LabError::Measured, None));
 }
 
 #[test]
 fn a_prediction_counts_only_if_it_was_sealed_before_its_result() {
     let claim = says(told(), |_| ()).unwrap();
-    let sealed = PredictionReceipt::seal(&claim, SimTimeNs(100)).unwrap();
+    let mut book = SealBook::default();
+    let sealed = book.seal(&claim, SimTimeNs(100)).unwrap();
+    let held = |measured: &MethodObservable, there| {
+        let sides = book.against(&sealed, measured, SimTimeNs(there));
+        sides.map(|(said, came)| (said.clone(), came.clone()))
+    };
     let result = |key, sample: &str| {
         let lab = LabId::parse("LAB-1").unwrap();
         MethodObservable::new(
@@ -649,29 +657,29 @@ fn a_prediction_counts_only_if_it_was_sealed_before_its_result() {
         MethodResult::InDomain { value, .. } => value.value(),
         MethodResult::OutOfDomain { reason } => panic!("{reason}"),
     };
-    let (said, came) = sealed.against(&measured, SimTimeNs(101)).unwrap();
-    assert_eq!((number(said), number(came)), (47.3, 46.1));
+    let (said, came) = held(&measured, 101).unwrap();
+    assert_eq!((number(&said), number(&came)), (47.3, 46.1));
     let late = (510, Some("prediction_receipt_late"), 3, "forl-lab");
     for there in [100, 99] {
-        let error = sealed.against(&measured, SimTimeNs(there)).unwrap_err();
+        let error = held(&measured, there).unwrap_err();
         assert_eq!(refused(&error), late);
     }
     // Of another method, or of another sample, for which nothing was sealed.
     let engine = result(engine(), "TK-104.S1");
-    let other = sealed.against(&engine, SimTimeNs(101)).unwrap_err();
+    let other = held(&engine, 101).unwrap_err();
     assert_eq!(refused(&other).0, 113);
     let other = result(index(), "TK-104.S2");
-    let other = sealed.against(&other, SimTimeNs(101)).unwrap_err();
+    let other = held(&other, 101).unwrap_err();
     assert!(other.to_string().contains("TK-104.S2"), "{other}");
     assert_eq!(refused(&other), late);
 
     // The seal binds the prediction and the moment.
-    let again = PredictionReceipt::seal(&claim, SimTimeNs(100)).unwrap();
-    let later = PredictionReceipt::seal(&claim, SimTimeNs(101)).unwrap();
+    let seal = |claim, at| SealBook::default().seal(claim, SimTimeNs(at)).unwrap();
+    let (again, later) = (seal(&claim, 100), seal(&claim, 101));
     let mut model = told();
     model.says.value = 47.4;
     let changed = says(model, |_| ()).unwrap();
-    let changed = PredictionReceipt::seal(&changed, SimTimeNs(100)).unwrap();
+    let changed = seal(&changed, 100);
     assert_eq!(again.digest(), sealed.digest());
     assert!(later.digest() != sealed.digest() && changed.digest() != sealed.digest());
 }

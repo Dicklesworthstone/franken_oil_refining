@@ -193,7 +193,7 @@ bucket = "m0-m1"
 phase = "M1"
 status = "Estimated"
 source = "the equation as RR6 prints it from memory, section 1.5"
-crates = ["forl-assay"]
+crates = ["forl-lab"]
 checks = [{ how = "worked out", against = "the equation in 40 digits", by = "BD-093" }]
 open = "The coefficients have to be read in the text of ASTM D4737."
 admissions = [

@@ -778,6 +778,7 @@ dependencies = [
 name = "forl-lab"
 version = "0.0.0"
 dependencies = [
+ "forl-assay",
  "forl-basis",
  "forl-claim",
  "forl-qty",

@@ -14,6 +14,8 @@ pub enum LabError {
         asked: MethodObservableKey,
         lacks: &'static str,
     },
+    /// The model needs a number that nobody brought along. None is put in its place.
+    Missing { of: String, input: &'static str },
     /// The model's card does not hold for what the sample is made of.
     OutsideCard(QtyError),
     /// A prediction that was not sealed before its result was there.
@@ -21,8 +23,11 @@ pub enum LabError {
         sealed_at: SimTimeNs,
         available: SimTimeNs,
     },
-    /// A result of a sample for which this receipt predicts nothing. Its own prediction was never sealed, which is as good as late.
+    /// A result of a sample for which this receipt predicts nothing, or whose receipt is not in the book. Its own prediction was never
+    /// sealed, which is as good as late.
     Unsealed { sample: SampleId },
+    /// A seal with a time before that of the last one.
+    Backdated { now: SimTimeNs, last: SimTimeNs },
     /// The claim could not be built.
     Claim(ClaimError),
     /// A crate below refused, and its refusal goes on as it is.
@@ -43,8 +48,10 @@ impl LabError {
             Self::Mismatch(_) => {
                 Refusal::new(113, Some("method_observable_mismatch"), "forl-lab", what)
             }
-            Self::Pending { .. } => Refusal::new(506, None, "forl-lab", what),
-            Self::Late { .. } | Self::Unsealed { .. } => {
+            Self::Pending { .. } | Self::Missing { .. } => {
+                Refusal::new(506, None, "forl-lab", what)
+            }
+            Self::Late { .. } | Self::Unsealed { .. } | Self::Backdated { .. } => {
                 Refusal::new(510, Some("prediction_receipt_late"), "forl-lab", what)
             }
             Self::OutsideCard(error) => return Refusal::try_from(error),
@@ -78,6 +85,7 @@ impl fmt::Display for LabError {
             Self::Pending { asked, lacks } => {
                 write!(f, "test_method_id: {asked} is Pending, it has no {lacks}")
             }
+            Self::Missing { of, input } => write!(f, "{input}: nobody says it of {of}"),
             Self::OutsideCard(error) => error.fmt(f),
             Self::Late {
                 sealed_at: SimTimeNs(sealed),
@@ -93,6 +101,10 @@ impl fmt::Display for LabError {
                     "nothing was sealed for sample {sample} before its result"
                 )
             }
+            Self::Backdated {
+                now: SimTimeNs(now),
+                last: SimTimeNs(last),
+            } => write!(f, "a seal at {now} ns after one at {last} ns"),
             Self::Claim(error) => error.fmt(f),
             Self::Relayed(refusal) => f.write_str(refusal.what()),
             Self::Row { edition, what } => write!(f, "test method {edition}: {what}"),

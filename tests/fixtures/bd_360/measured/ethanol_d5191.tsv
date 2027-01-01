@@ -1,0 +1,19 @@
+# What D5191 reported of gasoline before and after ethanol was splashed into it. Printed in psi, ethanol in % of the volume.
+# nrel-43543: NREL/TP-540-43543 (= ORNL/TM-2008/117), table 2.2, https://www.nlr.gov/docs/fy09osti/43543.pdf, read 2027-01-01. One
+# certification gasoline, three sets of samples.
+# nrel-47819: NREL/SR-540-47819, appendix B, https://www.nlr.gov/docs/fy10osti/47819.pdf, read 2027-01-01.
+source	set	gasoline_psi	ethanol_vol_pct	blend_psi
+nrel-43543	nrel	8.96	9.9	9.81
+nrel-43543	nrel	8.96	13.9	9.63
+nrel-43543	nrel	8.96	18.6	9.65
+nrel-43543	ornl	8.40	9.1	9.48
+nrel-43543	ornl	8.40	14.4	9.33
+nrel-43543	ornl	8.40	19.8	9.23
+nrel-43543	anl	8.49	9.9	9.34
+nrel-43543	anl	8.49	14.3	9.39
+nrel-43543	anl	8.49	19.6	9.15
+nrel-47819	marathon	12.94	56.49	10.49
+nrel-47819	marathon	12.94	59.57	10.12
+nrel-47819	marathon	12.94	68.38	9.02
+nrel-47819	marathon	12.94	75.49	7.81
+nrel-47819	marathon	12.94	83.81	6.14

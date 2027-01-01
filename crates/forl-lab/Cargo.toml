@@ -8,14 +8,15 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+forl-assay.workspace = true
+forl-basis.workspace = true
 forl-claim.workspace = true
 forl-qty.workspace = true
 forl-stream.workspace = true
 forl-types.workspace = true
 
 [dev-dependencies]
-# Test-only: a sample's components, and the table of methods, which a composition root hands over.
-forl-basis.workspace = true
+# Test-only: the table of methods, which a composition root hands over, and the registered answers.
 forl-registry.workspace = true
 
 [lints]
