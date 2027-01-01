@@ -120,3 +120,27 @@ id = "card:gasplant:l2:absorber-desorber-stabilizer@1.0.0"
 model = "A drum, an absorber, a desorber, a stabilizer and a second absorber with light oil, each of them a column of stages, run to what its products may still hold"
 energy_ref = "elements-298k15"
 rests_on = ["gas-plant/sun-2023", "sun-2023", "cracker/pashikanti"]
+
+# Level 0: a vector of yields. Such a card tells what one plant made and foretells nothing of another, so nobody earns credit for learning its form.
+
+[[card]]
+id = "card:hcu:l0:yields-of-a-gas-oil@1.0.0"
+model = "A hydrocracker for vacuum gas oil: what one plant made of its oil, with the sulfur and the nitrogen gone into gas. The atoms decide how much hydrogen goes in"
+energy_ref = "elements-298k15"
+rests_on = ["chang-2011", "hydrocracker/chang"]
+assumed = "Hydrogen in each oil by the Bureau of Standards' law of 1929 for the part that is no sulfur, and the range of gravity in which the vector still holds"
+
+[[card]]
+id = "card:sda:l0:yields-of-a-pilot-plant@1.0.0"
+model = "A solvent deasphalter: what a pilot plant made of a vacuum residue with butane and pentane. Nothing reacts"
+energy_ref = "elements-298k15"
+rests_on = ["us-6673234", "deasphalter/us-6673234-a", "deasphalter/us-6673234-b"]
+assumed = "Nitrogen and oxygen part like the sulfur, and the range of gravity in which the vector still holds. Where the metals go was not printed, so an oil with metals is refused"
+
+[[card]]
+id = "card:lube:l0:furfural-raffinates-of-kuwait@1.0.0"
+service = "extraction"
+model = "The extraction of a lubricating oil with furfural: how much raffinate each of eight fractions gave, and how the sulfur parted. Nothing reacts"
+energy_ref = "elements-298k15"
+rests_on = ["us-4085036", "lube/us-4085036-light-virgin", "lube/us-4085036-medium-virgin", "lube/us-4085036-heavy-virgin", "lube/us-4085036-residuum-virgin"]
+assumed = "Nitrogen and oxygen part like the sulfur, and the range of gravity in which the vector still holds. Where the metals go was not printed, so an oil with metals is refused"

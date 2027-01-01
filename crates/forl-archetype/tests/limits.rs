@@ -3,7 +3,7 @@
 use forl_archetype::choice::{Built, refusal};
 use forl_archetype::limits::{Origin, PlantLimit, nearest};
 use forl_archetype::site::refinery::{self, Basis, Site};
-use forl_archetype::site::{self, own_gas};
+use forl_archetype::site::{self, own_gas, vectors};
 use forl_flowsheet::network::published::ModelError;
 use forl_flowsheet::network::{UnitCardRef, UnitId};
 use forl_unitops::kind::UnitKind;
@@ -104,7 +104,8 @@ const SILENT: [&str; 12] = [
     "REFSPLIT-1",
 ];
 
-/// The receipts name `registries/unit_cards.toml`, for every unit that is one of the plan's 25 kinds, and no row there is without a unit.
+/// The receipts name `registries/unit_cards.toml`, for every unit that is one of the plan's 25 kinds, and no row there is without a unit. Some units stand
+/// alone and not in the refinery, and `tests/bd_119.rs` runs each of them.
 #[test]
 fn every_unit_of_a_kind_runs_on_a_card_of_the_table() {
     let mut used = BTreeSet::new();
@@ -122,7 +123,9 @@ fn every_unit_of_a_kind_runs_on_a_card_of_the_table() {
     }
     let all = refinery::cards().all().iter();
     let all: BTreeSet<_> = all.map(|one| one.card().id.as_str()).collect();
-    assert_eq!(used, all);
+    let alone = BTreeSet::from(vectors::CARDS);
+    assert!(used.is_disjoint(&alone));
+    assert_eq!(&used | &alone, all);
 }
 
 #[test]

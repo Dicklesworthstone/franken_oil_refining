@@ -6885,3 +6885,122 @@ trays/summers	largest_usual_weir	50	mm	operating range	summers-2010	611
 sulfur-plants/us-2018	capacity	41,419	short tons/day	design	eia-capacity-2018	1
 sulfur-plants/us-2018	recovered	8,380	1,000 t	measured	usgs-sulfur-2018	8
 sulfur-plants/port-arthur-total	cut_without_one_unit	40	% of capacity	measured	reuters-2018-port-arthur	-
+hydrocracker/chang	feed	92171.0	kg/h	entered by the authors in a simulator	chang-2011	image 112
+hydrocracker/chang	feed_volume	101.25343	m3/h	entered by the authors in a simulator	chang-2011	image 112
+hydrocracker/chang	feed_gravity	0.9103	60/60 degF	entered by the authors in a simulator	chang-2011	image 111
+hydrocracker/chang	feed_sulfur	1.99	wt%	entered by the authors in a simulator	chang-2011	image 111
+hydrocracker/chang	feed_nitrogen	861.0	ppm by weight	entered by the authors in a simulator	chang-2011	image 111
+hydrocracker/chang	feed_boiling_point_50_percent	418.0	degC	entered by the authors in a simulator	chang-2011	image 111
+hydrocracker/chang	fuel_gas_1	715.900	kg/h	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_nitrogen	7.40000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_hydrogen_sulfide	4.30000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_hydrogen	67.9000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_methane	12.8000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_ethane	2.50000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_propane	2.70000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_butane	2.40000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_1_pentane	0.000000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2	781.100	kg/h	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_nitrogen	2.10000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_hydrogen_sulfide	8.20000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_hydrogen	14.3000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_methane	25.0000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_ethane	11.6000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_propane	17.7000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_butane	16.8000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	fuel_gas_2_pentane	4.30000	mol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg	4388.90	kg/h	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_nitrogen	0.000000	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_hydrogen_sulfide	2.76917	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_hydrogen	0.000000	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_methane	0.000000	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_ethane	3.75887	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_propane	19.6941	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_butane	50.0850	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	lpg_pentane	23.6929	vol%	entered by the authors in a simulator	chang-2011	image 118
+hydrocracker/chang	light_naphtha	2305.6	kg/h	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	light_naphtha_boiling_point_50_percent	58.60	degC	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	light_naphtha_gravity	0.6651	60/60 degF	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	light_naphtha_hydrogen	17.00	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	light_naphtha_sulfur	1.000e-004	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	light_naphtha_nitrogen	1.000e-004	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	heavy_naphtha	21222.2	kg/h	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	heavy_naphtha_boiling_point_50_percent	125.0	degC	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	heavy_naphtha_gravity	0.7562	60/60 degF	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	heavy_naphtha_hydrogen	15.00	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	heavy_naphtha_sulfur	1.000e-004	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	heavy_naphtha_nitrogen	1.000e-004	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	diesel	32902.8	kg/h	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	diesel_boiling_point_50_percent	247.0	degC	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	diesel_gravity	0.8202	60/60 degF	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	diesel_hydrogen	14.00	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	diesel_sulfur	1.700e-003	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	diesel_nitrogen	5.000e-005	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	bottom	30472.2	kg/h	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	bottom_boiling_point_50_percent	407.0	degC	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	bottom_gravity	0.8367	60/60 degF	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	bottom_hydrogen	13.00	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	bottom_sulfur	1.300e-003	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	bottom_nitrogen	5.000e-005	wt%	entered by the authors in a simulator	chang-2011	image 119
+hydrocracker/chang	hydrogen_make_up	29430	m3/h at 15 degC and 1 atm	entered by the authors in a simulator	chang-2011	image 117
+hydrocracker/chang	hydrogen_consumption	249.1	m3/m3 at 15 degC and 1 atm	entered by the authors in a simulator	chang-2011	image 117
+hydrocracker/chang	ammonia_removed	96.40	kg/h	entered by the authors in a simulator	chang-2011	image 117
+hydrocracker/chang	hydrogen_sulfide_removed	808.2	kg/h	entered by the authors in a simulator	chang-2011	image 117
+deasphalter/us-6673234-a	oil	89.0	wt% feed	measured	us-6673234	-
+deasphalter/us-6673234-a	asphalt	11.0	wt% feed	measured	us-6673234	-
+deasphalter/us-6673234-a	asphalt_sulfur	5.2	wt%	measured	us-6673234	-
+deasphalter/us-6673234-a	asphalt_carbon_residue	53.9	wt%	measured	us-6673234	-
+deasphalter/us-6673234-a	solvent_to_oil	6.0	m3/m3	measured	us-6673234	-
+deasphalter/us-6673234-b	oil	85.2	wt% feed	measured	us-6673234	-
+deasphalter/us-6673234-b	asphalt	14.8	wt% feed	measured	us-6673234	-
+deasphalter/us-6673234-b	asphalt_sulfur	4.3	wt%	measured	us-6673234	-
+deasphalter/us-6673234-b	asphalt_carbon_residue	62.8	wt%	measured	us-6673234	-
+deasphalter/us-6673234-b	solvent_to_oil	4.0	m3/m3	measured	us-6673234	-
+lube/us-4085036-light-virgin	feed_gravity	25.5	degAPI	measured	us-4085036	-
+lube/us-4085036-light-virgin	feed_sulfur	2.58	wt%	measured	us-4085036	-
+lube/us-4085036-light-virgin	raffinate	71.0	vol% feed	measured	us-4085036	-
+lube/us-4085036-light-virgin	raffinate_gravity	33.3	degAPI	measured	us-4085036	-
+lube/us-4085036-light-virgin	raffinate_sulfur	1.00	wt%	measured	us-4085036	-
+lube/us-4085036-light-virgin	extract_sulfur	5.90	wt%	measured	us-4085036	-
+lube/us-4085036-light-treated	feed_gravity	28.4	degAPI	measured	us-4085036	-
+lube/us-4085036-light-treated	feed_sulfur	0.21	wt%	measured	us-4085036	-
+lube/us-4085036-light-treated	raffinate	71.5	vol% feed	measured	us-4085036	-
+lube/us-4085036-light-treated	raffinate_gravity	33.8	degAPI	measured	us-4085036	-
+lube/us-4085036-light-treated	raffinate_sulfur	0.05	wt%	measured	us-4085036	-
+lube/us-4085036-light-treated	extract_sulfur	0.56	wt%	measured	us-4085036	-
+lube/us-4085036-medium-virgin	feed_gravity	21.5	degAPI	measured	us-4085036	-
+lube/us-4085036-medium-virgin	feed_sulfur	2.88	wt%	measured	us-4085036	-
+lube/us-4085036-medium-virgin	raffinate	65.0	vol% feed	measured	us-4085036	-
+lube/us-4085036-medium-virgin	raffinate_gravity	29.3	degAPI	measured	us-4085036	-
+lube/us-4085036-medium-virgin	raffinate_sulfur	1.10	wt%	measured	us-4085036	-
+lube/us-4085036-medium-virgin	extract_sulfur	5.60	wt%	measured	us-4085036	-
+lube/us-4085036-medium-treated	feed_gravity	25.6	degAPI	measured	us-4085036	-
+lube/us-4085036-medium-treated	feed_sulfur	0.28	wt%	measured	us-4085036	-
+lube/us-4085036-medium-treated	raffinate	74.5	vol% feed	measured	us-4085036	-
+lube/us-4085036-medium-treated	raffinate_gravity	30.6	degAPI	measured	us-4085036	-
+lube/us-4085036-medium-treated	raffinate_sulfur	0.10	wt%	measured	us-4085036	-
+lube/us-4085036-medium-treated	extract_sulfur	0.73	wt%	measured	us-4085036	-
+lube/us-4085036-heavy-virgin	feed_gravity	17.5	degAPI	measured	us-4085036	-
+lube/us-4085036-heavy-virgin	feed_sulfur	3.40	wt%	measured	us-4085036	-
+lube/us-4085036-heavy-virgin	raffinate	55.0	vol% feed	measured	us-4085036	-
+lube/us-4085036-heavy-virgin	raffinate_gravity	27.0	degAPI	measured	us-4085036	-
+lube/us-4085036-heavy-virgin	raffinate_sulfur	1.20	wt%	measured	us-4085036	-
+lube/us-4085036-heavy-virgin	extract_sulfur	5.40	wt%	measured	us-4085036	-
+lube/us-4085036-heavy-treated	feed_gravity	22.8	degAPI	measured	us-4085036	-
+lube/us-4085036-heavy-treated	feed_sulfur	0.35	wt%	measured	us-4085036	-
+lube/us-4085036-heavy-treated	raffinate	67.0	vol% feed	measured	us-4085036	-
+lube/us-4085036-heavy-treated	raffinate_gravity	29.1	degAPI	measured	us-4085036	-
+lube/us-4085036-heavy-treated	raffinate_sulfur	0.12	wt%	measured	us-4085036	-
+lube/us-4085036-heavy-treated	extract_sulfur	0.76	wt%	measured	us-4085036	-
+lube/us-4085036-residuum-virgin	feed_gravity	20.5	degAPI	measured	us-4085036	-
+lube/us-4085036-residuum-virgin	feed_sulfur	2.80	wt%	measured	us-4085036	-
+lube/us-4085036-residuum-virgin	raffinate	68.0	vol% feed	measured	us-4085036	-
+lube/us-4085036-residuum-virgin	raffinate_gravity	25.9	degAPI	measured	us-4085036	-
+lube/us-4085036-residuum-virgin	raffinate_sulfur	1.35	wt%	measured	us-4085036	-
+lube/us-4085036-residuum-virgin	extract_sulfur	4.80	wt%	measured	us-4085036	-
+lube/us-4085036-residuum-treated	feed_gravity	23.6	degAPI	measured	us-4085036	-
+lube/us-4085036-residuum-treated	feed_sulfur	0.43	wt%	measured	us-4085036	-
+lube/us-4085036-residuum-treated	raffinate	70.0	vol% feed	measured	us-4085036	-
+lube/us-4085036-residuum-treated	raffinate_gravity	27.0	degAPI	measured	us-4085036	-
+lube/us-4085036-residuum-treated	raffinate_sulfur	0.23	wt%	measured	us-4085036	-
+lube/us-4085036-residuum-treated	extract_sulfur	0.86	wt%	measured	us-4085036	-

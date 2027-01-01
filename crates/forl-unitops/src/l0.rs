@@ -195,6 +195,40 @@ pub struct L0ConversionProducts {
     pub request_digest: Digest32,
 }
 
+/// The value of each line of a mode: `base + sum(slope * (input - reference))`. What was not measured is refused and never extrapolated or clipped (106).
+pub fn delta_base(
+    variables: &BTreeMap<String, L0Variable>,
+    mode: &L0Mode,
+    inputs: &BTreeMap<String, f64>,
+) -> Result<BTreeMap<u32, f64>, L0ConversionError> {
+    use L0ConversionError::*;
+    if let Some(name) = inputs.keys().find(|name| !variables.contains_key(*name)) {
+        return Err(UnexpectedInput(name.clone()));
+    }
+    for (name, variable) in variables {
+        let value = *inputs.get(name).ok_or_else(|| MissingInput(name.clone()))?;
+        if !(variable.bounds[0]..=variable.bounds[1]).contains(&value) {
+            return Err(OutsideDomain {
+                variable: name.clone(),
+                value,
+                bounds: variable.bounds,
+            });
+        }
+    }
+    let mut lines = BTreeMap::new();
+    for (&line, row) in &mode.conversions {
+        let mut value = row.base;
+        // The order of the names is part of the C1 evaluation contract.
+        for (name, &slope) in &row.slopes {
+            let variable = variables.get(name);
+            let variable = variable.ok_or_else(|| UnknownVariable(name.clone()))?;
+            value += slope * (inputs[name] - variable.reference);
+        }
+        lines.insert(line, value);
+    }
+    Ok(lines)
+}
+
 impl L0ConversionCard {
     pub fn evaluate_mode(
         &self,
@@ -206,35 +240,11 @@ impl L0ConversionCard {
             .modes
             .get(mode)
             .ok_or_else(|| UnknownMode(mode.to_owned()))?;
-        for name in inputs.keys() {
-            if !self.variables.contains_key(name) {
-                return Err(UnexpectedInput(name.clone()));
-            }
+        let fractions = delta_base(&self.variables, mode, inputs)?;
+        match fractions.iter().find(|row| !(0.0..=1.0).contains(row.1)) {
+            Some((&reaction, &fraction)) => Err(InvalidFraction { reaction, fraction }),
+            None => Ok(fractions),
         }
-        for (name, variable) in &self.variables {
-            let value = *inputs.get(name).ok_or_else(|| MissingInput(name.clone()))?;
-            if !value.is_finite() || value < variable.bounds[0] || value > variable.bounds[1] {
-                return Err(OutsideDomain {
-                    variable: name.clone(),
-                    value,
-                    bounds: variable.bounds,
-                });
-            }
-        }
-        let mut fractions = BTreeMap::new();
-        for (&reaction, row) in &mode.conversions {
-            let mut fraction = row.base;
-            // BTreeMap order is part of the C1 evaluation contract. Never
-            // extrapolate, clip a negative yield or change the declared rung.
-            for (name, &slope) in &row.slopes {
-                fraction += slope * (inputs[name] - self.variables[name].reference);
-            }
-            if !fraction.is_finite() || !(0.0..=1.0).contains(&fraction) {
-                return Err(InvalidFraction { reaction, fraction });
-            }
-            fractions.insert(reaction, fraction);
-        }
-        Ok(fractions)
     }
 
     /// Compute all requests from the immutable opening feed, then apply their

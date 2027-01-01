@@ -747,6 +747,25 @@ It has no fitted number and no platform mathematics. `scripts/plant/leona_refere
     cargo test --locked -p forl-flowsheet --test crude_vacuum -- --nocapture
     scripts/e2e/rc_33_crude_vacuum.sh OUT
 
+## A vector of yields that closes (BD-119)
+
+`yields::YieldKernel` runs a unit that is known only by what a plant made of its oil: kilograms of each product from 100 kg of oil, as straight lines in what was
+measured with them, and one set of lines for each way in which the unit is run. Level 0.
+
+- **What it promises.** Every element and every joule leaves, on any oil. Gases come by their yields, hydrogen sulfide and ammonia by the part of the sulfur and the
+  nitrogen that is taken out, and the oils share the rest. A stream of hydrogen gives what they miss or takes what is over. Each split has its receipt
+  (`forl-balance::ModelWeights`), and the network replays the whole as reactions.
+- **What it tells beside the products.** `YieldRun::made` says for each product how far it came out from the vector, and `YieldRun::hydrogen` how much hydrogen went
+  in. Both are limits of the unit too: `off-balance` and `hydrogen-uptake`. `YieldRun::credit` is `DecisionOnly`: planner and truth read the same vector.
+- **What it refuses (106).** An oil outside what was measured, one with which a product would miss its yield by more than the card bears, and a hydrogen uptake
+  outside the card's bounds, an element in the feed of which the vector does not say where it goes, or less hydrogen than the unit takes up.
+- **What it does not know.** Why a yield is what it is. Another temperature or another catalyst is another vector. Ash is refused.
+
+`forl_unitops::l0::delta_base` is the law of the lines, the one that `L0ConversionCard` had for itself. 8.1 with the columns 1.0 and 3.6 at the activities 1 and 0.5
+gives 10.9 (O-10 of the plan).
+
+    cargo test --locked -p forl-flowsheet --test bd_119_yields -- --nocapture
+
 ## The sulfur of a delayed coker (RC-33.56)
 
 `coker::SULFUR` says where the sulfur of a coker's feed goes, in coke, liquid and gas: the average of eight residues in the pilot plant of the University of Tulsa. `coker::SCATTER` says how far the eight lie from it, and
@@ -2012,6 +2031,7 @@ families = [
   { name = "cooling-tower", paths = ["src/cooling_tower.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "train", paths = ["src/train.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "width", paths = ["src/width.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
+  { name = "yields", paths = ["src/yields.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "heaters", paths = ["src/heaters.rs"], forbid_imports = ["flowsheet", "hydrogen-plant", "campaign", "slate"] },
   { name = "hydrogen-plant", paths = ["src/hydrogen_plant.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },
   { name = "own-gas", paths = ["src/own_gas.rs"], forbid_imports = ["flowsheet", "campaign", "slate"] },

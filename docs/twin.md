@@ -83,6 +83,7 @@ unit names that row (BD-111).
 | Sulfur plant | 2 | A furnace, two beds and three condensers. What the gases become follows from free energies, with NASA's records, and SciPy finds the same. Nothing is fitted. Beside a refinery's plant in the Middle East it is 2 °C too cold behind the first bed and 59 °C in the furnace. That was no forecast (RC-60, below) | A plant whose temperatures and sulfur were not known here before |
 | Tail gas unit | 1 | A bed at equilibrium that turns what the sulfur plant leaves into hydrogen sulfide, a quench, and one of FORL's amine circuits that sends it back. SciPy gives the same numbers. Nothing is fitted, and the solvent's flow and every temperature are chosen. EPA had such units tested in 1974 and 1982. The forecast for them held on hydrogen sulfide and on the chimney, where a factor of 3 was allowed and FORL's own range is ten times wider than that. It failed on carbonyl sulfide: 1.4 ppm, where three plants show 15 (RC-68, below) | A unit that prints its solvent, steam and temperatures beside its gas |
 | Desalter, pressure-swing unit | 0 | Supplied removal curves. The two pressure-swing units of the refinery below recover 89% of the hydrogen, as IEAGHG prints for a steam reformer's gas. How they split the other gases is assumed | Set the curves on the plants below, and say what stays unknown |
+| Gas-oil hydrocracker, deasphalter, extraction of lubricating oil | 0 | A vector of yields for each, as one plant or pilot plant printed them, and the atoms close what the vector leaves open. The hydrocracker's hydrogen was not told to it and comes out 6.9% below the plant's. The split of sulfur from one run puts the sulfur of another oil's better half within 4 to 14%. No yield is foretold: another oil is refused | Runs of one plant on several oils, so that a yield has a slope |
 | Tanks | 0 | Stocks balance exactly. No loss to the air is computed | The EPA's loss equations, against the tanks below |
 | Hydrotreater, ageing | 2 | The catalyst's activity falls and the heater follows. A closed form gives the same temperatures. Set on the first 216 days of a diesel unit it misses what came next: the unit's ageing rose from 1.1 to 5.6 °F a month when it made cleaner diesel, the model's did not | A record that prints temperature, sulfur and hydrogen day by day |
 | Preheat train | 1 | Counterflow exchangers with one number of transfer units for all, in the arrangement that each plant prints. Set on Gothenburg, it put the crude before Suez's heater at 165 °C, where the plant has 253 and 15 K were allowed. Set on Suez after that, it put a South African design at 243 °C, where its table has 224: closer than all four rivals, and still a miss. One exchanger there is far smaller than the rest, and one number cannot know that. FORL's refinery uses the second number, in an arrangement of its own (RC-33.63, below) | A train whose temperatures were measured on both sides of every exchanger on one day, and the size of each exchanger |
@@ -119,6 +120,9 @@ A plant to compare with does not raise a unit's level. These wait in `tests/fixt
 | Sulfur plant with tail gas unit | 12.4 t/h of sulfur (Ibrahim 2023) | Both sour gases, the reactors' temperatures, sulfur, stack gas. The sulfur closes within 0.2% | The authors say "industrial" and do not say how it was measured. The stack gas is printed without sulfur, so the tail gas unit cannot be scored |
 | Pressure-swing unit | 65,000 Nm3/h of steam reformer gas, ten beds (UOP 2023) | Pressure, carbon monoxide left, a measured hydrogen recovery of 91.5% after new adsorbent, over 87% before | One figure, from the maker. Another unit has design figures only |
 | Residue hydrocracker | Two ebullated beds in Burgas, 69 dated runs from April 2022 to August 2023 (Georgiev 2023, Stratiev 2023) | Both temperatures and their rises, space velocity, conversion, metals removal, and for 40 runs yields and feed | Conversion is calculated from balances, and two tables of one paper differ by up to 9 wt%. The two papers disagree about the metals removal of two runs, 39.4 or 50.0% and 97.9 or 90.0%. No hydrogen flow is printed. A first law did not pass its rule (below) |
+| Gas-oil hydrocracker | One day of a unit for 92 t/h in Asia (Chang 2011, figures 2.92 to 2.96) | Feed, eleven products with their sulfur and nitrogen, gas analyses, make-up hydrogen | They are what the authors typed into their simulator, already reconciled to 0.16%. The hydrogen in the oils is round (17, 15, 14, 13 wt%) and is not used. The gases show 1,146 of 1,950 kg/h of hydrogen sulfide |
+| Deasphalter | Two pilot runs with butane and pentane (US 6,673,234, tables 1 to 3) | Yield, density, carbon residue and sulfur of residue, oil and asphalt | Both products of the first run hold 17% less sulfur than its residue. The printed hydrogen of both runs leaves the asphalt an impossible amount, so it is not used. No metals |
+| Extraction of lubricating oil | Eight fractions of Kuwait crude with furfural (US 4,085,036, tables I and II) | Yield, gravity and sulfur of feed, raffinate and extract | Two of the eight miss their sulfur by 5 and 9.5%, the others by 2.2% at most. No gravity of the extract, no metals |
 | A whole refinery | Taranto in 2005, Falconara and Rome in 2004, Sarroch in 2003 (permit files of 2007 to 2010) | Taranto: every flow that its block diagram prints, the fuel, power, steam and water of each unit, and the chimneys. The others: crude and the charges of their towers | Yearly sums without temperatures. Of all flows, the files call only those of the chimneys measured. Some of Taranto's numbers contradict each other (below) |
 | Tanks | 42 measured losses: 30 fixed roofs, 11 external floating roofs, one internal (EPA 1997) | Product, vapor pressure, diameter, deck, seal, loss a day, and the EPA's own prediction | For the external floating roofs, the EPA's equations give 0.43 to 3.15 times the loss that was measured |
 
@@ -2461,6 +2465,50 @@ written before the calculation, but after the tables had been read.
 
 `cargo test --locked -p forl-unitops --test plant_hydrocracker_runs -- --nocapture` fits both and prints each run. `scripts/e2e/rc_33_hydrocracker_runs.sh OUT` compares it with a second fit in Python, which
 prints the variants, the products and the metals.
+
+### A hydrocracker, a deasphalter and an extraction, told by their yields
+
+The plan keeps eight kinds of unit at level 0 for now: a vector says how much of each product 100 kg of oil give. FORL had no such unit for oils. Three stand now (BD-119): a hydrocracker for gas oil, a unit that
+takes the asphaltenes out of a vacuum residue, and one that takes the aromatic part out of a lubricating oil. They are not in FORL's refinery.
+
+A printed vector never adds up to the last atom, and a network has to. So the atoms decide. The gases come first, as whole molecules. Hydrogen sulfide and ammonia follow from the sulfur and nitrogen that
+leave the oil. What remains of carbon, sulfur, nitrogen and metals is shared among the oils in the proportions of the vector. Each oil then holds as much hydrogen as its gravity says, and a stream of hydrogen
+gives what is missing. Nothing is a sink: each run says how far every product came out from its yield, and a card says how far that may be. Two thousand random vectors lost no atom. They closed 1,552 times and
+were refused 448 times.
+
+**The hydrocracker foretells its hydrogen.** Nobody told it how much the plant took.
+
+| From 100 kg of gas oil | Foretold | The plant |
+|---|---|---|
+| Hydrogen taken up, kg | 2.17 | 2.33 |
+| Ammonia, kg/h | 96.43 | 96.4 |
+
+- **The miss is 6.9%.** The plant's own products weigh 2.24 kg more than its oil, which is 4.1% below its own hydrogen. So more than half of the miss is in the plant's numbers.
+- **The choice that matters most was made elsewhere, and late.** The Bureau of Standards' law of 1929 says how much hydrogen an oil of a given gravity holds. It doesn't say whether that means the whole oil or what is
+  left without its sulfur. The first reading misses this hydrogen by 19.2% and the second by 6.9%, and both were known before one was chosen. Twelve cuts of Leona and Merey crude decided, whose hydrogen was
+  measured: there the law misses by 0.15 wt% without the sulfur and by 0.22 with it. The crudes and the coker of FORL's refinery still read it the first way.
+- **47 GJ/h of heat leave the unit,** 47 kJ for each mole of hydrogen. No measured heat was held against that.
+- **It is one day of one plant.** All yields are that day's, so they prove nothing. An oil whose gravity is more than 0.01 away is refused (106).
+
+**The two others part an oil and change no molecule.** Their sulfur was measured on both sides, and the feed's decides between them.
+
+| Run | Better oil, wt% | Its sulfur, wt% | Printed |
+|---|---|---|---|
+| Deasphalter, residue A | 89.0 | 4.06 | 3.36 |
+| Deasphalter, residue B | 85.2 | 2.98 | 2.85 |
+| Extraction, light fraction | 67.6 | 1.00 | 1.00 |
+| Extraction, medium fraction | 61.8 | 1.12 | 1.10 |
+| Extraction, heavy fraction | 51.7 | 1.26 | 1.20 |
+| Extraction, residual oil | 65.7 | 1.49 | 1.35 |
+
+- **Where a line is off, the print is.** In residue A's run both products together hold 17% less sulfur than the residue. FORL loses none, so both come out 21% higher. The four fractions that hydrogen had treated
+  before are within 1.8%.
+- **One run's split on another oil is the only forecast here.** Residue A's split puts the sulfur of B's oil 3.9% too high. The medium fraction's puts the light one's raffinate 11% too high, the heavy one's 4.8% and the
+  residual oil's 13.7% too low. The heavier the oil, the more of its sulfur stays in the raffinate, and one split can't know that.
+- **Where the metals go was not printed.** An oil that brings any is refused.
+
+`cargo test --locked -p forl-archetype --test bd_119 -- --nocapture` prints every number of this section. `scripts/plant/hydrocracker_reference.py` works the hydrocracker out a second time, in moles.
+`scripts/e2e/bd_119_l0_skeleton.sh` runs the tests that carry the bead's criteria.
 
 ### From the crude blend to a unit's feed
 

@@ -70,6 +70,7 @@ pub mod refinery;
 pub mod sulfur;
 pub mod tail_gas;
 pub mod vacuum;
+pub mod vectors;
 pub mod warmth;
 pub mod weeping;
 
