@@ -21,3 +21,6 @@ pub use state::*;
 pub use transfer::*;
 pub use value::*;
 pub use wire::*;
+
+/// A [`Statement`] says how its value adds up, so whoever writes one needs this.
+pub use forl_qty::Additivity;

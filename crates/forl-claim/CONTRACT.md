@@ -36,7 +36,7 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - NL-8: a `CalibrationScore` is computed from the outcomes of all fixed slots. A slot too few or too many refuses 208.
 - `ClaimError::refusal` gives the registered refusal (202, 208, 212, 213, 505, 902, or that of a refused input). No row fits a missing pilot tenant, an axis mix, a state that no channel has or a malformed value at construction. These say so instead of taking a code.
 - Not done yet (BD-046): no store implements `Vouch`, so which records and issued claims exist is still the caller's word. `Representation` has no closed distribution, because no crate defines one.
-- Not done here (BD-047): LN-3 is a law about answers, so `forl-public` refuses a question for unobserved operations. Nothing resolves forecasts yet, so no claim built here has a calibration, and nothing calls `may_decide` before the warrant check does.
+- Not done here (BD-047): LN-3 is a law about answers, so `forl-public` refuses a question for unobserved operations. Nothing resolves forecasts yet, so no claim built here has a calibration.
 - Empty `LaneSet` refuses at construction.
 - `ClaimId = BLAKE3("forl.claim.v1" || canonical(ClaimBody))`; wrong asserted id refuses on wire decode.
 - `ExactValue` holds only sealed integer types (`i64`, `i128`; INV-RET-14).

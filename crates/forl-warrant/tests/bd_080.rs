@@ -6,20 +6,24 @@
 //! order, EDR GA-19 envelope bounds, FE-39 epoch & reservation guards, and every M0 Warrant §60.9
 //! refusal row and subcase.
 
-use forl_claim::{ClaimId, EvidenceClass, EvidenceFloor};
+use forl_claim::{
+    Additivity, Claim, ClaimId, ClaimKind, ClaimOrigin, ClaimWire, EpistemicTag, EvidenceClass,
+    EvidenceFloor, EvidenceLane, IntervalKind, LaneSet, Representation, Statement, SubjectWorld,
+    Vouch,
+};
 use forl_registry::schemas::{
     Authority, AutonomyLevel as RegistryLevel, Ceiling, DecisionClass as RegistryClass, INV_WAR_12,
     LegalBand as RegistryBand,
 };
 use forl_registry::{Milestone, RegistryError};
 use forl_types::{
-    ActionCall, Digest32, Fix, FixKind, JsonValue, NoAuthorityFlags, Refusal, RefusalClass,
-    RefusalPayload, SceFlagId, SceFlags, SeatScope, SiteUid, UtcInstant, WallId, WoCriticality,
-    refusal_catalogue,
+    ActionCall, AxisStamp, Digest32, Fix, FixKind, JsonValue, NoAuthorityFlags, QuadTemporalStamp,
+    Refusal, RefusalClass, RefusalPayload, RightsLabel, SceFlagId, SceFlags, SeatScope, SiteUid,
+    TimeAxis, UtcInstant, WallId, WoCriticality, refusal_catalogue,
 };
 use forl_warrant::{
     AgentPrincipal, ApproverSessionCert, AuthorityRoot, AuthorityUniverse, AutonomyLevel,
-    CumulativeState, DecisiveClaimRef, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
+    CumulativeState, DecisiveClaim, DelegationGrant, DeploymentOption, EffectIntent, EffectKind,
     Envelope, EpochBindings, EpochCheckOutcome, HumanAuthorityToken, Jurisdiction, KillState,
     MAX_A2_TOKEN_TTL_NS, MocScreen, SevLevel, SiteChange, StopWorkState, TargetKind,
     VerifiedEffect, WarrantCheckReceipt, WarrantRefusal, WarrantRegistry, check_sod_at_commit,
@@ -208,6 +212,90 @@ fn valid_grant(class: &str, level: AutonomyLevel, now: UtcInstant) -> Delegation
     }
 }
 
+/// The store of the test: it holds every record and issued every claim.
+struct Everything;
+
+impl Vouch for Everything {
+    fn has_record(&self, _record: Digest32, _subject: &str) -> bool {
+        true
+    }
+
+    fn issued(&self, _claim: ClaimId) -> bool {
+        true
+    }
+}
+
+type Number = Representation<i64>;
+
+fn says(value: Number) -> Statement<Number> {
+    let (axis, now) = (TimeAxis::Utc, base_now());
+    let hour = (UtcInstant(now.0 - 3_600_000_000_000), now);
+    Statement {
+        subject: "SITE-000412/UNIT-CDU-1".into(),
+        prop_key: "feed_rate".into(),
+        support: "hour".into(),
+        additivity: Additivity::Refuse,
+        value,
+        epistemic: EpistemicTag::Known,
+        validity_box: "none".into(),
+        rights: RightsLabel::default(),
+        authority: "none".into(),
+        time: AxisStamp::Utc(QuadTemporalStamp::new(axis, hour, None, now, now, None).unwrap()),
+        supersedes: None,
+    }
+}
+
+const fn number(value: i64) -> Number {
+    Representation::Interval {
+        lo: value,
+        hi: value,
+        kind: IntervalKind::Enclosure,
+    }
+}
+
+fn site() -> SubjectWorld {
+    SubjectWorld::Real("SITE-000412".into())
+}
+
+fn claim(origin: ClaimOrigin, says: Statement<Number>) -> Claim<Number> {
+    Claim::from_origin(origin, says, None, &Everything).unwrap()
+}
+
+fn instrument() -> ClaimOrigin {
+    ClaimOrigin::InstrumentOrLabQa {
+        record: d("meter-1"),
+        lane: EvidenceLane::PublicObserved,
+        subject: site(),
+        observation_class: None,
+        pilot_tenant: None,
+    }
+}
+
+fn measured() -> Claim<Number> {
+    claim(instrument(), says(number(100)))
+}
+
+fn quoted() -> Claim<Number> {
+    let origin = ClaimOrigin::UnreviewedAssertion {
+        subject: site(),
+        lanes: LaneSet::singleton(EvidenceLane::PublicObserved),
+        kind: ClaimKind::Observation,
+        pilot_tenant: None,
+    };
+    claim(origin, says(number(100)))
+}
+
+fn forecast(subject: SubjectWorld, lane: EvidenceLane) -> Claim<Number> {
+    let origin = ClaimOrigin::ModelKernel {
+        inputs: Vec::new(),
+        subject,
+        lanes: LaneSet::singleton(lane),
+        kind: ClaimKind::Forecast,
+        pilot_tenant: None,
+    };
+    claim(origin, says(number(100)))
+}
+
 fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
     VerifiedEffect {
         payload_digest: payload,
@@ -231,10 +319,7 @@ fn base_effect(payload: Digest32) -> VerifiedEffect<UtcInstant> {
         regime_ok: true,
         touched_walls: BTreeSet::new(),
         has_unadjudicated_import: false,
-        decisive_claims: vec![DecisiveClaimRef {
-            claim_id: ClaimId(d("claim-measured-1")),
-            floor: EvidenceFloor::singleton(EvidenceClass::Measured),
-        }],
+        decisive_claims: vec![DecisiveClaim::of(&measured())],
         has_verified_witness: true,
     }
 }
@@ -1225,10 +1310,7 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
 
     // Step 13b: 313 via `forl-claim` K1->K0 `EvidenceClass::Assertion` decisive input.
     let mut e_assert = effect_a2.clone();
-    e_assert.decisive_claims.push(DecisiveClaimRef {
-        claim_id: ClaimId(d("claim-assertion-raw")),
-        floor: EvidenceFloor::singleton(EvidenceClass::Assertion),
-    });
+    e_assert.decisive_claims.push(DecisiveClaim::of(&quoted()));
     let r313 = assert_refusal(
         check(
             &intent_a2,
@@ -1363,6 +1445,94 @@ fn check_all_16_steps_fundamental_order_and_honest_receipts() {
     assert!(r_multi.alternatives.is_empty());
     let codes: Vec<u16> = r_multi.all_failures.iter().map(|f| f.code).collect();
     assert_eq!(codes, vec![401, 304, 402]);
+}
+
+/// §8.3: what a person releases, the person has seen. What an agent does alone, the claims behind it have to carry.
+#[test]
+fn the_claims_that_decide_speak_for_themselves() {
+    let payload = d("payload-ops-1");
+    let (now, cum) = (base_now(), base_cumulative());
+    let (kill, stop) = (KillState::default(), StopWorkState::default());
+    let by_person = shipped(DeploymentOption::A, Milestone::M0);
+    let alone = shipped(DeploymentOption::C, Milestone::M5);
+    let released = |effect: &VerifiedEffect<UtcInstant>, walls: &[WallId]| {
+        let mut intent = base_intent("DC-OPS", "ops_target", AutonomyLevel::A2, payload);
+        intent.active_walls = walls.iter().cloned().collect();
+        let token = valid_a2_token(&intent, effect, now);
+        let root = AuthorityRoot::HumanToken(&token);
+        check(&intent, effect, root, &cum, now, &by_person, &kill, &stop)
+    };
+    let granted = |effect: &VerifiedEffect<UtcInstant>| {
+        let intent = base_intent("DC-SCHED", "schedule_release", AutonomyLevel::A3, payload);
+        let mut effect = effect.clone();
+        effect.kind = EffectKind::ScheduleRelease;
+        let grant = valid_grant("DC-SCHED", AutonomyLevel::A3, now);
+        let root = AuthorityRoot::Grant(&grant);
+        check(&intent, &effect, root, &cum, now, &alone, &kill, &stop)
+    };
+    let deciding = |claims: &[&Claim<Number>]| {
+        let mut effect = base_effect(payload);
+        effect.decisive_claims = claims
+            .iter()
+            .map(|claim| DecisiveClaim::of(claim))
+            .collect();
+        effect
+    };
+
+    let plain = forecast(site(), EvidenceLane::PublicObserved);
+    // The same forecast with a record that resolved its family, as the store took it over.
+    let mut body = plain.body().clone();
+    body.scope.calibration = Some(d("calibration-1"));
+    body.evidence = EvidenceFloor::singleton(EvidenceClass::ModelledCalibrated);
+    let wire = ClaimWire {
+        id: body.derived_id(),
+        asserted: None,
+        body: body.canonical_bytes(),
+    };
+    let calibrated = Claim::from_wire(&wire, &Everything).unwrap();
+    let coker = SubjectWorld::Archetype("PADD3-COKER".into());
+    let archetype = forecast(coker, EvidenceLane::ArchetypeSimulated);
+    let simulated = forecast(site(), EvidenceLane::SyntheticTruth);
+    let outside = Refusal::new(106, None, "forl-thermo-bridge", "outside its box".into()).unwrap();
+    let refused = claim(instrument(), says(Representation::Refused(outside)));
+
+    let missing = Some("transfer_validation_missing");
+    let cases = [
+        (&plain, 213, None, "forl-claim"),
+        (&archetype, 202, None, "forl-claim"),
+        (&simulated, 212, missing, "forl-claim"),
+        (&refused, 106, None, "forl-thermo-bridge"),
+    ];
+    for (claim, code, subcase, raised_by) in cases {
+        let effect = deciding(&[&measured(), claim]);
+        let error = granted(&effect).unwrap_err();
+        assert_eq!((error.code(), error.subcase()), (code, subcase));
+        assert_eq!(error.primary.raised_by(), raised_by, "{code}");
+        assert!(error.primary.what().contains(&claim.id().0.to_string()));
+        assert_eq!(error.all_failures.len(), 1, "{code}");
+        payload_of(&error.primary);
+        // A person may act on it, because the card shows what it is worth. Where a value was refused, there is nothing to show.
+        let by_person = released(&effect, &[]).map_err(|error| error.code());
+        assert_eq!(by_person.err(), (code == 106).then_some(106));
+        // A quote is refused before that, and at every level.
+        let quote = deciding(&[claim, &quoted()]);
+        assert_eq!(granted(&quote).unwrap_err().code(), 313);
+        assert_eq!(released(&quote, &[]).unwrap_err().code(), 313);
+    }
+    let receipt = granted(&deciding(&[&measured(), &calibrated])).unwrap();
+    let steps = receipt.evaluated_steps();
+    let step = steps.iter().find(|step| step.code == 313).unwrap();
+    assert!(step.detail.contains("none of 2 decisive claims"));
+    assert!(step.detail.ends_with("each may decide without a person"));
+
+    // The wall comes with the claim, even if the effect does not name it.
+    let wall = WallId::parse("WALL-TRADE").unwrap();
+    let mut behind = says(number(100));
+    behind.rights.walls.insert(wall.clone());
+    let effect = deciding(&[&claim(instrument(), behind)]);
+    assert!(effect.touched_walls.is_empty());
+    assert!(released(&effect, &[]).is_ok());
+    assert_eq!(released(&effect, &[wall]).unwrap_err().code(), 301);
 }
 
 /// §44.5 and §44.6: a grant is as severe as the worst that its envelope admits, and a class's ceiling holds for the severity

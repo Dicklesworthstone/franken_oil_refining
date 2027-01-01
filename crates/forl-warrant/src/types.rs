@@ -4,7 +4,7 @@
 //! Every checker output carries `forl_types::NoAuthorityFlags` (all five fields hard false).
 
 use crate::envelope::Envelope;
-use forl_claim::{ClaimId, EvidenceFloor};
+use forl_claim::{Claim, ClaimError, ClaimId, ClaimPayload};
 use forl_types::{
     AxisInstant, Digest32, Encoder, NoAuthorityFlags, Refusal, SceFlags, SeatId, SeatScope,
     UtcInstant, WallId, WoCriticality,
@@ -525,11 +525,35 @@ pub struct MocApprovalRef {
     pub package_digest: Digest32,
 }
 
-/// A decisive claim feeding an effect, carrying its `forl-claim` `EvidenceFloor` (`K1->K0`).
+/// A claim that decides an effect. Only [`DecisiveClaim::of`] makes one, and it asks the claim itself. So nobody can say here that a
+/// quote was measured, or leave out the wall that the number stands behind.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub struct DecisiveClaimRef {
-    pub claim_id: ClaimId,
-    pub floor: EvidenceFloor,
+pub struct DecisiveClaim {
+    pub(crate) id: ClaimId,
+    /// Its evidence contains a statement that nobody reviewed.
+    pub(crate) asserted: bool,
+    /// It has no value, because that was refused.
+    pub(crate) empty: bool,
+    /// Why it may decide no A3 or A4 effect (§8.3), if that is so.
+    pub(crate) barred: Option<Refusal>,
+    pub(crate) walls: BTreeSet<WallId>,
+}
+
+impl DecisiveClaim {
+    #[must_use]
+    pub fn of<T: ClaimPayload>(claim: &Claim<T>) -> Self {
+        let registered = |why: ClaimError| {
+            why.refusal()
+                .expect("each reason of `Claim::may_decide` has a row in §60.9")
+        };
+        Self {
+            id: claim.id(),
+            asserted: claim.body().evidence.contains_assertion(),
+            empty: claim.body().value.refusal().is_some(),
+            barred: claim.may_decide().err().map(registered),
+            walls: claim.body().rights.walls.clone(),
+        }
+    }
 }
 
 /// §44.3 `VerifiedEffect<T: AxisInstant>`: `due` and `proposed_at` are locked to one sealed time
@@ -560,9 +584,10 @@ pub struct VerifiedEffect<T: AxisInstant> {
     pub per_action_loss_cents: i128,
     pub counterparty: Option<String>,
     pub regime_ok: bool,
+    /// The walls that the effect touches beside those of its deciding claims.
     pub touched_walls: BTreeSet<WallId>,
     pub has_unadjudicated_import: bool,
-    pub decisive_claims: Vec<DecisiveClaimRef>,
+    pub decisive_claims: Vec<DecisiveClaim>,
     pub has_verified_witness: bool,
 }
 

@@ -139,7 +139,7 @@ pub use reserve::{
 };
 pub use types::{
     AgentPrincipal, ApproverSessionCert, AuthorityProof, AuthorityRoot, AuthorityUniverse,
-    AutonomyLevel, CoveredChangeKind, CumulativeState, DecisionClass, DecisiveClaimRef,
+    AutonomyLevel, CoveredChangeKind, CumulativeState, DecisionClass, DecisiveClaim,
     DelegationGrant, DemotionAction, DeploymentOption, EffectIntent, EffectKind, EpochBindings,
     EpochSet, GymApproval, HumanAuthorityToken, Jurisdiction, JurisdictionRow, KillState, Lane,
     LegalBand, MocApprovalRef, MocScreen, PublicKeyVerifier, Ratification, ReleasedBy, Rev,

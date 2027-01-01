@@ -15,7 +15,7 @@
 //! 10. per-action envelope (305)
 //! 11. cumulative envelope (306)
 //! 12. information walls (301)
-//! 13. unadjudicated imported text / `Assertion` claim (313)
+//! 13. what decides the effect: imported text or an `Assertion` (313); from A3 on also the claim's own refusal (202, 212, 213)
 //! 14. MOC window & covered-process changes (402)
 //! 15. feasibility witness (405)
 //! 16. irreversibility without dry run (406)
@@ -576,18 +576,16 @@ pub fn check(
         },
     );
 
-    // Step 12: Walls (301).
+    // Step 12: Walls (301). A deciding claim brings its own.
+    let mut touched = effect.touched_walls.clone();
+    for claim in &effect.decisive_claims {
+        touched.extend(claim.walls.iter().cloned());
+    }
     let grant_wall_hit = match root {
-        AuthorityRoot::Grant(g) => effect
-            .touched_walls
-            .iter()
-            .any(|w| g.envelope.walls.contains(w)),
+        AuthorityRoot::Grant(g) => !touched.is_disjoint(&g.envelope.walls),
         AuthorityRoot::HumanToken(_) | AuthorityRoot::None => false,
     };
-    let intent_wall_hit = effect
-        .touched_walls
-        .iter()
-        .any(|w| intent.active_walls.contains(w));
+    let intent_wall_hit = !touched.is_disjoint(&intent.active_walls);
     let walls_ok = !grant_wall_hit && !intent_wall_hit;
     record(
         "walls",
@@ -597,7 +595,7 @@ pub fn check(
         if walls_ok {
             format!(
                 "none of {} touched information walls is among the {} active ones or the grant's",
-                effect.touched_walls.len(),
+                touched.len(),
                 intent.active_walls.len()
             )
         } else {
@@ -605,31 +603,42 @@ pub fn check(
         },
     );
 
-    // Step 13: Imported text / unadjudicated Assertion as decisive input (313, K1->K0 forl-claim).
-    let assertion_claim = effect
+    // Step 13: what decides the effect (§8.3). A quote or an imported text that nobody reviewed decides nothing at any level (313),
+    // and neither does a value that was refused (NL-6). Without a person, from A3 on, a claim also has to count for the real site, and
+    // a forecast needs a calibration of its own. Except for 313 the refusal is the claim's.
+    let quoted = effect.decisive_claims.iter().find(|c| c.asserted);
+    let alone = intent.requested_level >= AutonomyLevel::A3;
+    let barred = effect
         .decisive_claims
         .iter()
-        .find(|c| c.floor.contains_assertion());
-    let import_ok = !effect.has_unadjudicated_import && assertion_claim.is_none();
-    record(
-        "imported_text",
-        313,
-        None,
-        import_ok,
-        if import_ok {
-            format!(
-                "no unadjudicated imported text, and none of {} decisive claims is an Assertion",
-                effect.decisive_claims.len()
-            )
-        } else if let Some(c) = assertion_claim {
-            format!(
-                "decisive claim {} carries EvidenceClass::Assertion (unadjudicated imported text)",
-                c.claim_id.0
-            )
+        .filter(|c| alone || c.empty)
+        .find_map(|c| c.barred.as_ref().map(|why| (c.id, why)));
+    let (code, subcase, passed, detail) = if let Some(c) = quoted {
+        let what = "rests on a statement that nobody reviewed (EvidenceClass::Assertion)";
+        (
+            313,
+            None,
+            false,
+            format!("decisive claim {} {what}", c.id.0),
+        )
+    } else if effect.has_unadjudicated_import {
+        let what = "decisive input rests on unadjudicated imported text";
+        (313, None, false, what.into())
+    } else if let Some((id, why)) = barred {
+        let detail = format!("decisive claim {}: {}", id.0, why.what());
+        (why.code().value(), why.subcase(), false, detail)
+    } else {
+        let n = effect.decisive_claims.len();
+        let alone = if alone {
+            ", and each may decide without a person"
         } else {
-            "decisive input rests on unadjudicated imported text".into()
-        },
-    );
+            ""
+        };
+        let what = "no unadjudicated imported text, and none of";
+        let detail = format!("{what} {n} decisive claims is an Assertion{alone}");
+        (313, None, true, detail)
+    };
+    record("imported_text", code, subcase, passed, detail);
 
     // Step 14: MOC window & §22.3 covered-process changes (402; BD-082).
     let derived_triggers = derive_moc_triggers(effect);
@@ -724,13 +733,12 @@ pub fn check(
     );
 
     if let Some(first) = failures.first() {
-        let primary = Refusal::new(
-            first.code,
-            first.subcase,
-            "forl-warrant",
-            first.detail.clone(),
-        )
-        .expect("every check() step code/subcase is registered for forl-warrant");
+        let raised_by = match barred {
+            Some((_, why)) if first.step == "imported_text" && first.code != 313 => why.raised_by(),
+            _ => "forl-warrant",
+        };
+        let primary = Refusal::new(first.code, first.subcase, raised_by, first.detail.clone())
+            .expect("every check() step code/subcase is registered for whoever raises it");
         // Never leak downstream grant/A2 alternatives when an inviolable boundary (309/411/401) failed first.
         let filtered_alts = if matches!(first.code, 309 | 411 | 401) {
             Vec::new()
