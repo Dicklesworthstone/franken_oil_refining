@@ -23,7 +23,8 @@ Checks:
      present, is digitalSignature and/or nonRepudiation.
   8. A path runs from the signer through CA certificates, each signature verified, to an archived trust anchor.
      Every certificate is valid at genTime, so a certificate that expires after issuance does not break an old
-     token.
+     token. A CA certificate may sign certificates, and at most as many stand below it as it allows. A critical
+     extension that is not checked here makes the path unsupported.
 """
 import datetime as dt
 import hashlib
@@ -355,6 +356,8 @@ class Cert:
         for x in f[i + 6:]:
             if x.tag == 0xA3:
                 for e in x.kids[0].kids:
+                    if oid(e.kids[0]) in self.ext:
+                        raise DerError(f"extension {oid(e.kids[0])} twice")
                     crit = len(e.kids) == 3 and e.kids[1].tag == 0x01 and e.kids[1].body != b"\x00"
                     self.ext[oid(e.kids[0])] = (crit, octets(e.kids[-1]))
 
@@ -364,11 +367,22 @@ class Cert:
         crit, val = self.ext[EKU]
         return crit, [oid(n) for n in parse(val).kids]
 
-    def is_ca(self):
+    def is_ca(self, below):
+        """May it sign the certificate under it, with `below` others between that one and the signer's?"""
         if BC not in self.ext:
             return False
         kids = parse(self.ext[BC][1]).kids
-        return bool(kids) and kids[0].tag == 0x01 and kids[0].body != b"\x00"
+        if not kids or kids[0].tag != 0x01 or kids[0].body == b"\x00":
+            return False
+        if len(kids) > 1 and integer(kids[1]) < below:
+            return False
+        if KU not in self.ext:
+            return True
+        bits = parse(self.ext[KU][1])
+        return bits.tag == 0x03 and len(bits.body) > 1 and bool(bits.body[1] & 0x04)  # bit 5, keyCertSign
+
+    def unknown_critical(self):
+        return sorted(name for name, (critical, _) in self.ext.items() if critical and name not in (EKU, KU, BC))
 
     def key_usage_ok_for_tsa(self):
         if KU not in self.ext:
@@ -456,9 +470,13 @@ class Token:
             raise DerError("no signed attributes")
         self.signed_attrs_der = b"\x31" + si[j].raw[1:]
         self.attrs = {oid(a.kids[0]): a.kids[1].kids for a in si[j].kids}
+        if len(self.attrs) != len(si[j].kids):
+            raise DerError("a signed attribute twice")
         self.sig_alg = oid(si[j + 1].kids[0])
         self.signature = octets(si[j + 2])
         t = parse(self.econtent).kids
+        if integer(t[0]) != 1:
+            raise Unsupported(f"TSTInfo version {integer(t[0])}")
         self.policy = oid(t[1])
         mi = t[2].kids
         self.imprint_alg = HASHES.get(oid(mi[0].kids[0]), oid(mi[0].kids[0]))
@@ -529,6 +547,8 @@ def _path(signer, pool, anchors, at):
     for _ in range(10):
         if not (cur.not_before <= at <= cur.not_after):
             return False, "certificate not valid at genTime", path
+        if cur.unknown_critical():
+            raise Unsupported(f"critical extension {cur.unknown_critical()[0]}")
         path.append(cur)
         if (cur.subject, cur.spki.raw) in anchor_keys:
             return True, "", path
@@ -546,8 +566,8 @@ def _path(signer, pool, anchors, at):
                 continue
         if nxt is None:
             return False, "no issuer certificate verifies the chain", path
-        if (nxt.subject, nxt.spki.raw) not in anchor_keys and not nxt.is_ca():
-            return False, "an issuing certificate is not a CA", path
+        if (nxt.subject, nxt.spki.raw) not in anchor_keys and not nxt.is_ca(len(path) - 1):
+            return False, "an issuing certificate may not sign this one", path
         cur = nxt
     return False, "chain too long", path
 

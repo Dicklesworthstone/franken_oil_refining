@@ -808,6 +808,31 @@ class Ledger(unittest.TestCase):
         self.assertEqual((code, out["name"]), (2, "oracle_version_mismatch"))
 
 
+class MadeUp(unittest.TestCase):
+    """Tokens of made-up authorities, almost all with one thing wrong (make_time_stamp_cases.py). forl-ingest's verifier is held to the same ones."""
+
+    def test_one_thing_wrong_is_enough(self):
+        folder = os.path.join(ROOT, "crates", "forl-ingest", "tests", "fixtures", "time_stamps")
+
+        def read(name):
+            with open(os.path.join(folder, name), "rb") as fh:
+                return fh.read()
+
+        body, held = read("body.txt"), []
+        for line in read("cases.tsv").decode().splitlines():
+            name, root, verdict, why = line.split("\t")
+            token = read(f"{name}.tsr")
+            try:
+                anchors = [c for c in tv.Token(token).certs if c.spki_digest() == root]
+            except (ValueError, IndexError):
+                anchors = []
+            got = tv.verify(token, body, anchors)
+            # P-256 is a curve that only this verifier knows.
+            self.assertEqual(got["verified"], verdict == "holds" or name == "other_curve", f"{name}: {why}: {got['reason']}")
+            held.append(got["verified"])
+        self.assertEqual((sum(held), len(held)), (13, 51))
+
+
 class RealTokens(unittest.TestCase):
     """The DigiCert and FreeTSA tokens archived by the live e2e run, with their chains, and planted variants."""
 
