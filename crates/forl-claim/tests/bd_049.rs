@@ -426,6 +426,18 @@ fn a_contract_says_which_outcomes_there_are() {
     assert!(!with(Some("60000"), Some("40000"), &[]));
 
     let mut forecast = stocks();
+    forecast.contract.support = OutcomeSupport {
+        least: Some(n("60000")),
+        most: Some(n("40000")),
+        atoms: BTreeSet::new(),
+    };
+    let error = admit(&forecast, &two(200)).unwrap_err();
+    assert!(
+        format!("{error:?}").contains("the support holds no outcome"),
+        "{error:?}"
+    );
+
+    let mut forecast = stocks();
     forecast.contract.version = " ".into();
     let missing = (213, Some("scoring_contract_missing".to_owned()));
     assert_eq!(refused(admit(&forecast, &two(200))), missing);

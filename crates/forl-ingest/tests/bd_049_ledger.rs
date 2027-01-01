@@ -243,6 +243,46 @@ fn the_typed_record_says_what_the_bytes_say() {
     assert_eq!(forecast.first_available, None);
 }
 
+/// Every field at every depth, also those that no rule looks at. Only what a segment says of the model may be missing, and one of two baselines.
+#[test]
+fn a_registration_without_one_of_its_fields_is_refused() {
+    fn fields(value: &JsonValue, at: &str, found: &mut Vec<String>) {
+        if let JsonValue::Object(members) = value {
+            for (name, value) in members {
+                let path = format!("{at}/{name}");
+                fields(value, &path, found);
+                found.push(path);
+            }
+        }
+    }
+    fn without(value: &JsonValue, at: &str, path: &str) -> JsonValue {
+        let JsonValue::Object(members) = value else {
+            return value.clone();
+        };
+        let kept = members.iter().filter_map(|(name, value)| {
+            let here = format!("{at}/{name}");
+            (here != path).then(|| (name.clone(), without(value, &here, path)))
+        });
+        JsonValue::Object(kept.collect())
+    }
+    let body = json(&text(&format!("registrations/{GASOLINE}.json")));
+    let mut all = Vec::new();
+    fields(&body, "", &mut all);
+    let count = all.len();
+    all.retain(|path| read(&without(&body, "", path).render()).is_ok());
+    let (told, spare): (Vec<_>, Vec<_>) =
+        all.iter().partition(|path| path.starts_with("/segment/"));
+    let baselines = [
+        "/baseline/primary",
+        "/baseline/registrations/Persistence",
+        "/baseline/registrations/SeasonalNaive",
+    ];
+    assert_eq!(spare, baselines, "of {count}");
+    for needed in ["family", "question", "questions"] {
+        assert!(!told.contains(&&format!("/segment/{needed}")), "{needed}");
+    }
+}
+
 #[test]
 fn a_changed_body_is_refused_or_is_another_registration() {
     let body = text(&format!("registrations/{GASOLINE}.json"));

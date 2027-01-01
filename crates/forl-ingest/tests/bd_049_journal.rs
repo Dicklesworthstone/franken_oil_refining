@@ -486,6 +486,9 @@ fn a_forged_record_is_refused_when_the_journal_is_read() {
     let read = kept.rebuild().unwrap();
     assert_eq!(read.forecasts(), kept.ledger.forecasts());
     assert_eq!(read.watermark(), head);
+    // A writer that has not seen that record is told so, even if there is nothing to write.
+    let seen = kept.ledger.watermark();
+    refused(kept.register_at(seen, &Real::load(&ids[0])), 502, "");
     other.schema = SchemaId::parse(&FORECAST_LEDGER_SCHEMA.replace(".v1", ".v2")).unwrap();
     kept.journal.append(head, other, &bytes).unwrap();
     refused(kept.rebuild(), 902, "an entry of forl.forecast.ledger.v2");
