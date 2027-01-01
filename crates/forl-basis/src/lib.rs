@@ -16,6 +16,9 @@ pub use tbp::{TbpBasisPair, TbpGrid, TbpLayoutError};
 mod structural;
 pub use structural::{StructuralInventory, StructuralMapError, StructuralProjection};
 
+pub mod cut;
+pub mod map;
+
 pub mod isomer;
 pub use isomer::{
     BANNED_PREFIX_STEMS, CatalogueEntry, CollisionSource, FS_CORPUS_SPECIES_IDS, FS_REV_PINNED,

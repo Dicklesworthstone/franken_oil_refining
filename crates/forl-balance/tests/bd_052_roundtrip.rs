@@ -144,11 +144,25 @@ fn trace_only_bins_need_a_valid_shape_and_a_valid_allocation() {
             .unwrap_err(),
         TbpProjectionError::InvalidShape(ComponentIx(179))
     );
+    let refusal = |error: TbpProjectionError<_>| error.to_refusal().unwrap().unwrap();
+    let error = feed.prolong_tbp(&pair, &shapes, &IntegerApportioner);
+    let empty = refusal(error.unwrap_err());
+    assert_eq!(empty.subcase(), Some("apportionment_domain_exceeded"));
+    assert_eq!(
+        (empty.code().value(), empty.raised_by()),
+        (102, "forl-stream")
+    );
     shapes[179] = [0, 0, 0, 0, 1];
     assert_eq!(
         feed.prolong_tbp(&pair, &shapes, &Misroute).unwrap_err(),
         TbpProjectionError::Split(SplitError::InvalidAllocation)
     );
+    let lossy = refusal(TbpProjectionError::Split(SplitError::InvalidAllocation));
+    assert_eq!(lossy.key(), "nonconservative_basis_map");
+    assert_eq!((lossy.exit().value(), lossy.raised_by()), (3, "forl-basis"));
+    let kernels_own = ApportionmentError::ProductOutOfRange;
+    let kernels_own = TbpProjectionError::Split(SplitError::Apportionment(kernels_own));
+    assert_eq!(kernels_own.to_refusal().unwrap(), None);
     let fine = feed
         .prolong_tbp(&pair, &shapes, &IntegerApportioner)
         .unwrap()

@@ -1,0 +1,7 @@
+# A cut on each line: its name, what is known of its oxygen, its amounts (µmol, µg or µL), and what the check finds.
+everything_fits	Declared	Carbon=6000 Hydrogen=10500 Sulfur=30 Nitrogen=8 Oxygen=9 Nickel=1 Vanadium=2 Ash=7 RefractorySulfur=11 BasicNitrogen=3 AromaticCarbon=1500 OlefinicCarbon=20 NaphthenicCarbon=1700 ParaffinicCarbon=900 ConradsonCarbon=4000 Asphaltenes=1500 Acid=4 IdealVolume=95000	None
+nothing_at_all	Declared		None
+parts_that_are_the_whole	Declared	Carbon=10 Sulfur=3 Nitrogen=2 Oxygen=8 RefractorySulfur=3 BasicNitrogen=2 AromaticCarbon=1 OlefinicCarbon=2 NaphthenicCarbon=3 ParaffinicCarbon=4 Acid=4	None
+tests_that_weigh_the_whole_cut	Declared	Carbon=1 ConradsonCarbon=12 Asphaltenes=12	None
+real_assay_short_of_oxygen	Measured	Oxygen=5 Acid=4	Some(OxygenShort { found: 5, needed: 8 })
+oxygen_that_nobody_measured	Unmeasured	Acid=4	Some(OxygenShort { found: 0, needed: 8 })

@@ -1,6 +1,7 @@
 //! Exact transfer of a material inventory between the §14.3 TBP grids.
 use super::*;
 use forl_basis::{TbpBasisPair, TbpGrid};
+use forl_types::{Refusal, RegistryError};
 
 fn coarse_slot(fine: ComponentIx) -> ComponentIx {
     let fine_bins = u32::from(TbpGrid::OneDegree.bins());
@@ -65,6 +66,28 @@ pub enum TbpProjectionError<E> {
     LayoutMismatch,
     InvalidShape(ComponentIx),
     Split(SplitError<E>),
+}
+
+impl<E: std::fmt::Debug> TbpProjectionError<E> {
+    /// 102 for a cut whose shape has no weights, else 104. Nothing for the kernel's own refusal, which keeps its code and its
+    /// raise site.
+    ///
+    /// # Errors
+    ///
+    /// The catalogue does not know the code.
+    pub fn to_refusal(&self) -> Result<Option<Refusal>, RegistryError> {
+        match self {
+            Self::Split(SplitError::Apportionment(_)) => Ok(None),
+            Self::InvalidShape(_) => Refusal::new(
+                102,
+                Some("apportionment_domain_exceeded"),
+                "forl-stream",
+                format!("{self:?}"),
+            )
+            .map(Some),
+            _ => forl_basis::map::not_conservative(self).map(Some),
+        }
+    }
 }
 
 #[derive(Debug)]

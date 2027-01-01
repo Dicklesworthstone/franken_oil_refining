@@ -1,0 +1,10 @@
+# A cut on each line that contradicts itself: its name, what is known of its oxygen, its amounts (µmol or µg), and the 105.
+less_than_no_nickel	Declared	Nickel=-1	Negative(Nickel)
+less_than_no_acid	Declared	Oxygen=9 Acid=-1	Negative(Acid)
+more_refractory_sulfur_than_sulfur	Declared	Sulfur=30 RefractorySulfur=31	PartsAboveWhole { whole: Sulfur, parts: 31, held: 30 }
+more_basic_nitrogen_than_nitrogen	Measured	Nitrogen=8 BasicNitrogen=9	PartsAboveWhole { whole: Nitrogen, parts: 9, held: 8 }
+aromatic_olefinic_and_naphthenic_carbon	Declared	Carbon=6000 AromaticCarbon=4281 OlefinicCarbon=20 NaphthenicCarbon=1700	PartsAboveWhole { whole: Carbon, parts: 6001, held: 6000 }
+with_the_paraffins	Declared	Carbon=6000 AromaticCarbon=4280 OlefinicCarbon=20 NaphthenicCarbon=1700 ParaffinicCarbon=1	PartsAboveWhole { whole: Carbon, parts: 6001, held: 6000 }
+coke_heavier_than_the_cut	Declared	Carbon=1 ConradsonCarbon=13	AboveMass { account: ConradsonCarbon, fg: 13000000000, cut_fg: 12010700000 }
+asphaltenes_heavier_than_the_cut	Unmeasured	Ash=5 Asphaltenes=6	AboveMass { account: Asphaltenes, fg: 6000000000, cut_fg: 5000000000 }
+declared_acids_without_their_oxygen	Declared	Oxygen=7 Acid=4	OxygenBelowAcid(OxygenShort { found: 7, needed: 8 })

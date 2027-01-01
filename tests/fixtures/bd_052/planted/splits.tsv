@@ -1,0 +1,8 @@
+# A cut on each line that no map may share out like this: its name, the shares, the arithmetic, its amounts, and the 104.
+refractory_sulfur_that_does_not_fit	1,1	Integer	Sulfur=2 RefractorySulfur=3	NoChildren(Sulfur)
+basic_nitrogen_that_does_not_fit	1,1	Integer	Nitrogen=2 BasicNitrogen=3	NoChildren(Nitrogen)
+paraffins_that_do_not_fit	1,1	Integer	Carbon=2 ParaffinicCarbon=3	NoChildren(Carbon)
+# Two atoms of oxygen weigh 31.9988 µg, and each of them 15.9994. So the cut holds 31 whole µg of coke, and its children 15 each.
+coke_that_the_cut_holds_and_no_children_do	1,1	Integer	Oxygen=2 ConradsonCarbon=31	NoChildren(ConradsonCarbon)
+# 2^54 - 1 is 2^54 as a float, and its halves are one atom more than there were.
+an_atom_from_nothing	1,1	Float	Carbon=18014398509481983	NotConserved { column: Unclassified(Carbon), total: 18014398509481983, given: [9007199254740992, 9007199254740992] }

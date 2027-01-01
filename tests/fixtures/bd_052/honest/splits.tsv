@@ -1,0 +1,16 @@
+# A cut on each line that is shared out: its name, the shares, the arithmetic, its amounts (µmol or µg), and its children.
+# Alone, sulfur would go 0, 2, 2 and its refractory part 1, 1, 1. The part goes first, so the first child has the sulfur for it.
+refractory_sulfur	1,3,3,0,0	Integer	Sulfur=4 RefractorySulfur=3	Sulfur=1 RefractorySulfur=1 | Sulfur=2 RefractorySulfur=1 | Sulfur=1 RefractorySulfur=1 | |
+# The acid takes two atoms of oxygen along. The other three go 2, 1.
+an_acid_and_its_oxygen	1,1	Integer	Oxygen=5 Acid=1	Oxygen=4 Acid=1 | Oxygen=1
+# 3, 1, 3 and 1 go 2 1, 1 0, 2 1 and 1 0. The two that nobody classified go 1 1.
+four_kinds_of_carbon	1,1	Integer	Carbon=10 AromaticCarbon=3 OlefinicCarbon=1 NaphthenicCarbon=3 ParaffinicCarbon=1	Carbon=7 AromaticCarbon=2 OlefinicCarbon=1 NaphthenicCarbon=2 ParaffinicCarbon=1 | Carbon=3 AromaticCarbon=1 NaphthenicCarbon=1
+coke_that_weighs_as_much_as_the_cut	1,1,0	Integer	Ash=10 ConradsonCarbon=10 Asphaltenes=9	Ash=5 ConradsonCarbon=5 Asphaltenes=5 | Ash=5 ConradsonCarbon=5 Asphaltenes=4 |
+# The only atom and the only µg go to the first child. The other weighs nothing, so all the coke belongs to the first.
+a_child_that_weighs_nothing_has_no_coke	1,1	Integer	Carbon=1 Ash=1 ConradsonCarbon=12	Carbon=1 Ash=1 ConradsonCarbon=12 |
+# Coke would go 9, 5, 5. The small children hold 2 each, and the 15 that are left just fit into the first: it weighs 15.01 µg.
+two_full_children	2,1,1	Integer	Carbon=1 Ash=7 ConradsonCarbon=19	Carbon=1 Ash=3 ConradsonCarbon=15 | Ash=2 ConradsonCarbon=2 | Ash=2 ConradsonCarbon=2
+# A real assay may show less oxygen than its acids need. Then the two go by themselves.
+short_of_oxygen	1,3,3,0,2	Integer	Oxygen=5 Acid=4	Acid=1 | Oxygen=2 Acid=1 | Oxygen=2 Acid=1 | | Oxygen=1 Acid=1
+# Floating point gets small numbers right.
+a_small_number_as_a_float	1,1	Float	Carbon=8	Carbon=4 | Carbon=4
