@@ -108,7 +108,7 @@ fn delayed_modeled_analysis_releases_actual_product_then_spends_exact_coverage()
     assert_eq!(release.after_farm_digest(), farm.digest());
     assert_eq!(release.sample_digest(), completed.digest());
     assert_eq!(release.covered_fg(), 126_000_000_000);
-    assert!(!release.product_release_authorized());
+    assert!(!release.no_authority().product_release_authorized());
     assert_eq!(farm.tank(&tank(1)).unwrap().contents().digest(), material);
     let first = farm
         .withdraw_covered(

@@ -600,7 +600,8 @@ fn main() -> Result<(), String> {
             value.parse().map_err(|e| format!("sour-water mg: {e}"))?;
     }
     eprintln!(
-        "lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none product_release_authorized=false"
+        "lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none {}",
+        forl_types::NoAuthorityFlags::new()
     );
     let (layout, weights) = context();
     let scenario = run(&layout, &weights, control).map_err(|error| match error.refusal_code() {

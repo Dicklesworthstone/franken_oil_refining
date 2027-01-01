@@ -604,8 +604,9 @@ or obsolete coverage. All actions retain the scheduler's whole-boundary atomicit
 The `product_release` example produces from actual stored synthetic feed, waits
 for results, releases and lifts Product inventory, then repeats after a top-up
 invalidates the first generation. The supplied model checks sulfur mass fraction
-only; it is not an industrial fuel specification. Every output states
-`lane=synthetic gate_eligible=false product_release_authorized=false`. Full CoA
+only; it is not an industrial fuel specification. Every line states
+`lane=synthetic gate_eligible=false`, and the first one that all five authority
+flags are false. Full CoA
 typestate, method-qualified tests, human/gym authority and sealed observations
 remain separate plan work. BD-341.1 and BD-149.2 remain open.
 

@@ -1025,7 +1025,8 @@ through an audited L0 mixer. It first lifts one batch, produces into the remaini
 stock, rejects the stale release, then takes a new delayed sample and lifts the
 last two batches. The independent known answer is **14,000,032 µg per batch**,
 **42,000,096 µg total lifted**, and zero final feed and product stocks. Every line
-prints `lane=synthetic gate_eligible=false product_release_authorized=false`.
+prints `lane=synthetic gate_eligible=false`, and the first one that all five
+authority flags are false.
 
 The example checks a supplied sulfur mass-fraction limit. It does not represent
 an industrial product specification, a qualified laboratory CoA or human release

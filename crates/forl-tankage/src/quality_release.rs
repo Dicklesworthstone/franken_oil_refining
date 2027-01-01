@@ -3,13 +3,13 @@
 //! This is a physical development slice of BD-341.1, not a laboratory CoA,
 //! method observable or human authority proof. The caller supplies the complete
 //! modeled element specification and a decision identity. Every receipt keeps
-//! `product_release_authorized` false. No 403 is constructed in tankage.
+//! every authority flag false. No 403 is constructed in tankage.
 
 use crate::{
     CoverageError, Digest32, ElementQualityReport, ElementQualitySpec, QualityError, ReferenceKind,
     ReleaseCoverage, SimTimeNs, TankError, TankFarm, TankId, TankService,
 };
-use forl_types::DigestEncoder;
+use forl_types::{DigestEncoder, NoAuthorityFlags};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum QualityReleaseError {
@@ -230,8 +230,8 @@ impl ModeledQualityReleaseReceipt {
     pub fn digest(&self) -> Digest32 {
         self.digest
     }
-    pub fn product_release_authorized(&self) -> bool {
-        false
+    pub const fn no_authority(&self) -> NoAuthorityFlags {
+        NoAuthorityFlags::new()
     }
 }
 

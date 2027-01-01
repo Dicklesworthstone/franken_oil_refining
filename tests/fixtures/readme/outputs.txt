@@ -6,6 +6,7 @@ accepted 3 of 117 on x86_64: RC-33.56: the coke of a delayed coker by published 
 accepted 1 of 118 on x86_64: README begins with three commands (RC-21)
 accepted 9 of 124 on x86_64: RC-47: README shows a month of the refinery from crude
 accepted 2 of 124 on x86_64: the refinery makes sulfur of its acid gases (RC-60)
+accepted 6 of 124 on x86_64: BD-080: the authority flags are named in one place
 $ l0_conversion naphtha 0 2500000 225124
 exit 1
 > lane=synthetic gate_eligible=false
@@ -672,14 +673,14 @@ exit 0
 > lane=synthetic gate_eligible=false at_ns=7200000000000 channel=tank-product-mass-fg state=Unknown
 $ product_release
 exit 0
-> lane=synthetic gate_eligible=false product_release_authorized=false scope=modeled_element_quality_lifecycle sulfur_limit_ppm=10 lab_coa=false
-> lane=synthetic gate_eligible=false product_release_authorized=false at_minutes=60 produced_ug=28000064
-> lane=synthetic gate_eligible=false product_release_authorized=false premature_lift=refused reason=missing_modeled_release
-> lane=synthetic gate_eligible=false product_release_authorized=false early_analysis=refused reason=results_pending
-> lane=synthetic gate_eligible=false product_release_authorized=false at_minutes=90 modeled_release=accepted covered_ug=28000064
-> lane=synthetic gate_eligible=false product_release_authorized=false first_lift_ug=14000032 remaining_coverage_ug=14000032
-> lane=synthetic gate_eligible=false product_release_authorized=false at_minutes=150 topup_ug=14000032 stale_lift=refused reason=stale_quality_generation
-> lane=synthetic gate_eligible=false product_release_authorized=false at_minutes=180 final_lift_ug=28000064 total_lifted_ug=42000096 feed_remaining_ug=0 product_remaining_ug=0 energy_residual_j=0
+> lane=synthetic gate_eligible=false scope=modeled_element_quality_lifecycle sulfur_limit_ppm=10 lab_coa=false execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false
+> lane=synthetic gate_eligible=false at_minutes=60 produced_ug=28000064
+> lane=synthetic gate_eligible=false premature_lift=refused reason=missing_modeled_release
+> lane=synthetic gate_eligible=false early_analysis=refused reason=results_pending
+> lane=synthetic gate_eligible=false at_minutes=90 modeled_release=accepted covered_ug=28000064
+> lane=synthetic gate_eligible=false first_lift_ug=14000032 remaining_coverage_ug=14000032
+> lane=synthetic gate_eligible=false at_minutes=150 topup_ug=14000032 stale_lift=refused reason=stale_quality_generation
+> lane=synthetic gate_eligible=false at_minutes=180 final_lift_ug=28000064 total_lifted_ug=42000096 feed_remaining_ug=0 product_remaining_ug=0 energy_residual_j=0
 $ scheduled_dispatch lift
 exit 0
 > lane=synthetic gate_eligible=false scope=scheduled-physical-operations
@@ -750,7 +751,7 @@ exit 0
 > product_mass_fg,sulfur_mass_fg,estimated_viscosity_cst,remaining_clean_stock_fg
 > 900000004000000000,40000000000000000,34.855373514142,99999996000000000
 ! lane=synthetic gate_eligible=false completeness=Exhaustive examined=7 total=7 feasible=2 report=0dd4f5c419efee0d1f4169a509d3675968103c88e7d601d4ad42bb88c79a1eaf
-! proposal=3821ca6b5aa23b579d3a30032c0f444ea1153113a8356500f061990a20d52452 execution=9e9082ae23bdd8aa6ddd228f559fef8517aa851e4b05ab74a990908c95a2ce48 final_farm=d0722a68bc1f02c1105c87cf2861d4c93b4831420e6a2d076372cccd0327b909 world_head=3c3b17d5a67716e26a1c8c5757b559e0f136824cd91174ce6a5e90b4d82ed308 boundary=56801a4c251f1ac12562ec5ef07e6c84eeda5e9fbbc4bdf22757e20d6ecd97f7 process_time_ns=1 product_release_authorized=false
+! proposal=3821ca6b5aa23b579d3a30032c0f444ea1153113a8356500f061990a20d52452 execution=9e9082ae23bdd8aa6ddd228f559fef8517aa851e4b05ab74a990908c95a2ce48 final_farm=d0722a68bc1f02c1105c87cf2861d4c93b4831420e6a2d076372cccd0327b909 world_head=3c3b17d5a67716e26a1c8c5757b559e0f136824cd91174ce6a5e90b4d82ed308 boundary=56801a4c251f1ac12562ec5ef07e6c84eeda5e9fbbc4bdf22757e20d6ecd97f7 process_time_ns=1 execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false
 $ blend_recipe 32 7
 exit 0
 > tank,draw_weight,retained_weight,moved_mass_fg
@@ -758,7 +759,7 @@ exit 0
 > product_mass_fg,sulfur_mass_fg,estimated_viscosity_cst,remaining_clean_stock_fg
 > 1000000000000000000,40000000000000000,30.121417188931,0
 ! lane=synthetic gate_eligible=false completeness=Exhaustive examined=7 total=7 feasible=1 report=8d002747c32d8866416f1e8a9185fbae4d5ee8b117c4b171f044a4ac39550f0a
-! proposal=e4fc7700da4ed5b6137ff322cc4ef5828ebd5c6726413de4837705c3575a53b0 execution=65d1a910a9d3f56d09622800457d60bde9705474a92f55e8a40e35a9ca406289 final_farm=9d7a83befc20d936b89101e2292a49c2e6c247c5ded305b6e796729e23500798 world_head=c31b36d1ee43c7fd19d43048f5911cbe19ed88869c38013de3529b7f6a239cef boundary=685b49e3df0fb91f30db198c6f5e1d714d30938f09dd1cb92ec4ee1b16de4756 process_time_ns=1 product_release_authorized=false
+! proposal=e4fc7700da4ed5b6137ff322cc4ef5828ebd5c6726413de4837705c3575a53b0 execution=65d1a910a9d3f56d09622800457d60bde9705474a92f55e8a40e35a9ca406289 final_farm=9d7a83befc20d936b89101e2292a49c2e6c247c5ded305b6e796729e23500798 world_head=c31b36d1ee43c7fd19d43048f5911cbe19ed88869c38013de3529b7f6a239cef boundary=685b49e3df0fb91f30db198c6f5e1d714d30938f09dd1cb92ec4ee1b16de4756 process_time_ns=1 execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false
 $ l0_conversion naphtha 0 2500000 300000
 exit 0
 > lane=synthetic gate_eligible=false
@@ -877,14 +878,14 @@ exit 0
 > at_ns=14400000000000 boundary_receipt=395e92e7ae24482390665bd592dbea53a57f5f5a9ea4ba62abe37a73333f2b0b
 > at_ns=18000000000000 boundary_receipt=2800d62df7ad4ec3ba326af7c3c44e201b15fa9e8018ff949163de35a1c8467b
 > movement_count=18 final_farm=e05871f8be689850d1a56ab0c78f1e3b431e61938d51533029a83e0532bc72d5
-! lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none product_release_authorized=false
+! lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false
 $ tank_dispatch 1 5000
 exit 1
-! lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none product_release_authorized=false
+! lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false
 ! Error: "FORL-REF-111: Tank(MaximumMassExceeded { tank: TankId(\"tank-dispatch/TK-3\"), actual_fg: 5920958135000000, maximum_fg: 1000000000000 })"
 $ tank_dispatch 20000 1
 exit 1
-! lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none product_release_authorized=false
+! lane=synthetic gate_eligible=false scope=material-only; supplied cut recoveries; custody_grade=none execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false
 ! Error: "FORL-REF-111: Tank(MaximumMassExceeded { tank: TankId(\"tank-dispatch/TK-6\"), actual_fg: 900035520000000, maximum_fg: 1000000000000 })"
 $ assay_fired_distillation 20
 exit 0

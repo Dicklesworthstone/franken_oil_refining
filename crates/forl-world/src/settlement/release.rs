@@ -39,7 +39,6 @@ impl ModeledReleaseReceipt {
     pub fn after_state(&self) -> Digest32 { self.after_state }
     pub fn native(&self) -> &ModeledQualityReleaseReceipt { &self.native }
     pub fn digest(&self) -> Digest32 { self.digest }
-    pub fn product_release_authorized(&self) -> bool { false }
 }
 
 #[derive(Debug, PartialEq, Eq)]

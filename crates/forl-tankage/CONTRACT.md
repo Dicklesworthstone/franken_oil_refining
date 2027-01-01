@@ -137,8 +137,8 @@ quality-generation change cannot refill its allowance. A genuinely new sample
 may replace coverage; quantities are never added. Release stamps the tank's
 state-change time, preventing later consumption backdated before release.
 The receipt binds both quality reports, quantity, decision, time and before/after
-farm identities. Every refusal is atomic. `product_release_authorized()` is
-always false; this is neither a method-qualified CoA nor `HA-COA-RELEASE`, and
+farm identities. Every refusal is atomic. `no_authority()` says false to every
+flag; this is neither a method-qualified CoA nor `HA-COA-RELEASE`, and
 does not close BD-341.1 or G-TANK-05.
 
 `tests/quality_release.rs` includes independent integer water and sulfur

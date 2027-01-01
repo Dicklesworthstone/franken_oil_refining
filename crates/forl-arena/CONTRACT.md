@@ -341,7 +341,7 @@ covered draws. `src/month/certify.rs` holds it.
   were allowed and not used. By that alone 432 to 480 t of the 36,558 to 40,620 t of cycle oils a month would have fitted, worth 121,929 to 145,534 made-up dollars a month.
 - **What is not looked at.** Sulfur is the only quality. Cycle oils burn badly in an engine, and nothing here says how much of them a diesel can take before its cetane number is too low, so the tons are an upper limit. Nobody
   blends in the month, so nobody earns this money.
-- **Nobody releases anything here.** The decision in each release stands for the person who would have to take it. `product_release_authorized` stays false, and BD-341 and BD-340 stay open.
+- **Nobody releases anything here.** The decision in each release stands for the person who would have to take it. The receipt's `no_authority()` says false to every flag, and BD-341 and BD-340 stay open.
 
 ### Forty years of real prices (RC-52)
 

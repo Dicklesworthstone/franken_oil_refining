@@ -105,8 +105,7 @@ fn production_sample_release_and_lift_continue_one_native_world() {
     assert_eq!(receipt.after_state(), state.digest());
     assert_eq!(receipt.digest(), state.head());
     assert_eq!(receipt.native().sample_digest(), sample.digest());
-    assert!(!receipt.product_release_authorized());
-    assert!(!receipt.native().product_release_authorized());
+    assert!(!receipt.native().no_authority().product_release_authorized());
     assert_eq!(state.process_sequence(), &before.2);
     assert_eq!(state.now(), SimTimeNs(10));
     for (id, tank_before) in &before.3 {

@@ -27,6 +27,10 @@ fn no_authority_is_hard_false_in_memory_and_on_every_wire_field() {
     assert!(!flags.execution_authorized());
     assert!(!flags.regulatory_compliance_claim());
     assert!(!flags.product_release_authorized());
+    assert_eq!(
+        flags.to_string(),
+        "execution_authorized=false regulatory_compliance_claim=false product_release_authorized=false mechanical_integrity_signoff=false moc_approved=false"
+    );
     assert!(!flags.mechanical_integrity_signoff());
     assert!(!flags.moc_approved());
     assert_eq!(flags, NoAuthorityFlags::default());

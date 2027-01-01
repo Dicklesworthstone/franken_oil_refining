@@ -39,7 +39,7 @@ fn port() -> Port { Port::new(unit(), 0) }
 fn class() -> SegClassId { SegClassId::parse("modeled-oil").unwrap() }
 fn fraction(take: u64, keep: u64) -> DrawFraction { DrawFraction::new(take, keep).unwrap() }
 fn emit(message: &str) {
-    println!("lane=synthetic gate_eligible=false product_release_authorized=false {message}");
+    println!("lane=synthetic gate_eligible=false {message}");
 }
 
 struct Meter(u64);
@@ -189,7 +189,7 @@ fn main() -> Result<(), String> {
         passport: PassportId::parse("PP-SITE-000001-MIX-1-sulfur").unwrap(),
         element: 16, maximum_numerator: 10, maximum_denominator: 1_000_000,
     }]).map_err(|error| error.to_string())?;
-    emit("scope=modeled_element_quality_lifecycle sulfur_limit_ppm=10 lab_coa=false");
+    emit(&format!("scope=modeled_element_quality_lifecycle sulfur_limit_ppm=10 lab_coa=false {}", forl_types::NoAuthorityFlags::new()));
 
     // Two of three exact feed batches reach real Product storage.
     model.advance(&mut state, SimTimeNs(HOUR_NS), Some(fraction(2, 1)), &mut meter)?;
@@ -222,7 +222,7 @@ fn main() -> Result<(), String> {
     };
     let release = state.release_modeled_product(operation, &completed, &specification)
         .map_err(|error| error.to_string())?;
-    assert!(!release.product_release_authorized());
+    assert!(!release.native().no_authority().product_release_authorized());
     emit(&format!("at_minutes=90 modeled_release=accepted covered_ug={}", 2 * BATCH_MASS_UG));
     let first = model.lift(&mut state, &specification, "first-lift", fraction(1, 1))
         .map_err(|error| error.to_string())?;

@@ -199,8 +199,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("{},{},{:.12},{}", proposal.final_mass_fg(),
         proposal.element_quality().checks()[0].element_mass_fg,
         proposal.viscosity_quality().unwrap().viscosity_cst(), world.farm().tank(&tank(1)).unwrap().mass_fg());
-    eprintln!("proposal={} execution={} final_farm={} world_head={} boundary={} process_time_ns={} product_release_authorized=false",
+    eprintln!("proposal={} execution={} final_farm={} world_head={} boundary={} process_time_ns={} {}",
         proposal.digest(), execution.digest(), world.farm().digest(), world.head(),
-        settled.boundary.digest, world.now().0);
+        settled.boundary.digest, world.now().0, forl_types::NoAuthorityFlags::new());
     Ok(())
 }

@@ -386,6 +386,29 @@ impl NoAuthorityFlags {
 }
 record_adapter!(NoAuthorityFlags, "forl.no-authority.v1");
 
+/// `name=false` for each flag, for programs that print text. Nobody else writes the names (INV-WAR-1).
+impl fmt::Display for NoAuthorityFlags {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "execution_authorized={} ", self.execution_authorized())?;
+        write!(
+            f,
+            "regulatory_compliance_claim={} ",
+            self.regulatory_compliance_claim()
+        )?;
+        write!(
+            f,
+            "product_release_authorized={} ",
+            self.product_release_authorized()
+        )?;
+        write!(
+            f,
+            "mechanical_integrity_signoff={} ",
+            self.mechanical_integrity_signoff()
+        )?;
+        write!(f, "moc_approved={}", self.moc_approved())
+    }
+}
+
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct WorkerCountError;
 impl fmt::Display for WorkerCountError {
