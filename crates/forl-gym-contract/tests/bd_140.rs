@@ -14,9 +14,12 @@ use forl_types::{
 use std::collections::BTreeMap;
 use std::num::NonZeroU128;
 
+#[path = "bd_140/laws.rs"]
+mod laws;
+
 const M0: &[u8] = include_bytes!("../../../tests/fixtures/bd_140/m0.toml");
 const M0_RESEED: &[u8] = include_bytes!("../../../tests/fixtures/bd_140/m0_reseed.toml");
-const SOURCES: [(&str, &str); 7] = [
+const SOURCES: [(&str, &str); 9] = [
     ("lib.rs", include_str!("../src/lib.rs")),
     ("canon.rs", include_str!("../src/canon.rs")),
     ("contract.rs", include_str!("../src/contract.rs")),
@@ -24,6 +27,8 @@ const SOURCES: [(&str, &str); 7] = [
     ("battery.rs", include_str!("../src/battery.rs")),
     ("policy.rs", include_str!("../src/policy.rs")),
     ("feasible.rs", include_str!("../src/feasible.rs")),
+    ("hazard.rs", include_str!("../src/hazard.rs")),
+    ("ident.rs", include_str!("../src/ident.rs")),
 ];
 
 fn d(label: &str) -> Digest32 {
@@ -1000,6 +1005,7 @@ fn single_home_in_this_crate() {
     for (file, src) in SOURCES {
         for banned in [
             "enum KnowledgeState",
+            "enum ActionCondition",
             "struct SeatId",
             "enum SeatScope",
             "enum AccessClass",

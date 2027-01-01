@@ -42,7 +42,7 @@ This crate raises none; the registered raisers map its typed errors:
 - `#![forbid(unsafe_code)]`; Cx-free: no clock, RNG, IO or `asupersync`.
 - FORL dependencies are exactly `forl-types`, `forl-qty`, `forl-claim` (§60.3); `forl-registry` is a dev-dependency
   for the test fixtures only. No `forl-truth` or E-layer edge.
-- `KnowledgeState` is forl-claim's; `SeatId`, `SeatScope`, `AccessClass`, `ClockDecl`, `SimTimeNs` and `DesignId` are
+- `KnowledgeState`, `ActionCondition` and `ForecastRegistrationId` are forl-claim's; `SeatId`, `SeatScope`, `AccessClass`, `ClockDecl`, `SimTimeNs` and `DesignId` are
   forl-types'. None is re-declared here.
 - `DesignId` never depends on a commitment; `BatteryId` changes with each commitment; a change to prices, mark
   policy, casts, emulator pin, scenario or the study declaration changes both (INV-GYM-07). An empty coordination slot
@@ -74,9 +74,21 @@ This crate raises none; the registered raisers map its typed errors:
   timeline. The trusted host must authenticate the seat and current issued wake before every cursor lookup.
   These are pages of a full frozen projection, not a claim to compute changes since a preceding wake.
 
+## A hazard law as data, and what can be identified
+
+- `HazardLawDecl` (§25.6) says how a failure process draws: its kind, its numbers and the time that they are for, what a repair does to the clock, and which time
+  counts as exposure. Only `new` makes one, and it refuses numbers that are no rate, no table or no chance, and a kind that they do not fit. `LawRef` is its digest.
+  How a path is weighed stands in §25.6 and belongs to whoever weighs it.
+- `IdentCert` (§24.7) says for one world which differences from the planner the agent's channels show, and when. The trusted side computes it. `check` refuses one
+  that contradicts itself: local identification without full rank or with a pair that moves together more than 0.80, global identification while two values still
+  look the same, a test that was not delivered whole.
+- `IdentCert::teaches` says whether an agent may claim to have learned a parameter: its difference shows within the horizon, and every run of one design is done.
+  `recovers` says whether anybody may claim the value itself. Full local rank is not enough for that (FX-EDR-09).
+
 ## Determinism
 
-C0: canonical bytes and BLAKE3 digests, exact rationals, sorted maps and sets.
+C0: canonical bytes and BLAKE3 digests, exact rationals, sorted maps and sets. A hazard law and a certificate hold floats that others computed (C1). Their bytes
+are the floats' own, with one zero and one NaN.
 
 ## Budget
 
@@ -100,5 +112,6 @@ families = [
   { name = "contract", paths = ["src/contract.rs", "src/gym.rs", "src/observation_types.rs", "src/observations.rs", "src/observations/**/*.rs"] },
   { name = "identity", paths = ["src/battery.rs"] },
   { name = "admission", paths = ["src/policy.rs", "src/feasible.rs"] },
+  { name = "world_facts", paths = ["src/hazard.rs", "src/ident.rs"] },
 ]
 ```

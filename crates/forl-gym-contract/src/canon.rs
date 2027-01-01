@@ -6,8 +6,8 @@
 
 use forl_qty::Rational;
 use forl_types::{
-    AccessClass, CanonicalRecord, ClockDecl, ClockName, DesignId, Digest32, Encoder, PassportId,
-    SeatId, SeatScope, SimDurationNs, SimTimeNs, UnitId, WorkUnits,
+    AccessClass, C1Float, CanonicalRecord, ClockDecl, ClockName, DesignId, Digest32, Encoder,
+    PassportId, SeatId, SeatScope, SimDurationNs, SimTimeNs, UnitId, WorkUnits, WorldId,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -68,6 +68,12 @@ impl Canon for Rational {
             self.num().canon(inner);
             self.den().get().canon(inner);
         });
+    }
+}
+
+impl Canon for C1Float {
+    fn canon(&self, e: &mut Encoder) {
+        self.encode(e);
     }
 }
 
@@ -156,7 +162,7 @@ macro_rules! canon_text_id {
         }
     )*};
 }
-canon_text_id!(SeatId, ClockName, UnitId, PassportId, DesignId);
+canon_text_id!(SeatId, ClockName, UnitId, PassportId, DesignId, WorldId);
 
 impl Canon for ClockDecl {
     fn canon(&self, e: &mut Encoder) {

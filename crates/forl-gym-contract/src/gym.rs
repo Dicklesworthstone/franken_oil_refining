@@ -9,6 +9,8 @@
 use crate::canon::{Canon, Opaque, digest_ref, nested, opaque, record, token, variant};
 use crate::policy::{Band, StandingOrderOp};
 use forl_claim::ClaimId;
+/// A fixed slot asks for a forecast, and those are `forl-claim`'s (§10.2).
+pub use forl_claim::{ActionCondition, ForecastRegistrationId};
 use forl_qty::Rational;
 use forl_types::{
     AccessClass, ClockDecl, ClockName, Digest32, Encoder, PassportId, SeatId, SeatScope,
@@ -41,7 +43,6 @@ token!(
     TaskId,
     SlotFamilyId,
     ObservableId,
-    ForecastRegistrationId,
     /// A channel of the seat's observation schema; guards and declared ranges are keyed by it.
     ChannelRef,
     ActuatorRef,
@@ -55,11 +56,11 @@ digest_ref!(
     /// The seat's observation schema (declared channel ranges and ages live in it).
     ObsSchemaRef,
     ScopeRef,
-    ScoringRule,
-    ResolutionRule,
-    BaselineForecast,
-    /// §10.5's scoring contract.
-    ScoringContract,
+    ScoringRuleRef,
+    ResolutionRuleRef,
+    BaselineForecastRef,
+    /// Of a [`forl_claim::ScoringContract`] (§10.5).
+    ScoringContractRef,
 );
 
 opaque!(
@@ -165,12 +166,10 @@ record! {
     }
 }
 
-/// §10.4: what a slot's outcome is conditioned on.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum ActionCondition {
-    ReferencePolicy(CastId),
-    OwnPolicy,
-    Exogenous,
+impl Canon for ForecastRegistrationId {
+    fn canon(&self, e: &mut Encoder) {
+        self.0.canon(e);
+    }
 }
 
 impl Canon for ActionCondition {
@@ -205,10 +204,10 @@ record! {
         pub family: SlotFamilyId,
         pub observable: ObservableId,
         pub horizon: SimDurationNs,
-        pub rule: ScoringRule,
-        pub resolution: ResolutionRule,
-        pub baseline: BaselineForecast,
-        pub contract: ScoringContract,
+        pub rule: ScoringRuleRef,
+        pub resolution: ResolutionRuleRef,
+        pub baseline: BaselineForecastRef,
+        pub contract: ScoringContractRef,
         pub condition: ActionCondition,
         pub track: ForecastTrack,
     }

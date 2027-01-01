@@ -9,6 +9,8 @@
 //! - [`battery`]: the `BatteryManifest` and its identity keys (FE-05): `DesignId` hashes the manifest without seed
 //!   commitments, `BatteryId = H(DesignId ‖ commitments)`.
 //! - [`gym`]: the gym types inventory (seats, moves, cards, authority, wakes, handoffs, slots, decision service).
+//! - [`hazard`]: the law that a failure process draws by, as data (§25.6).
+//! - [`ident`]: what an agent can find out about the world, and what it may claim to have learned (§24.7).
 //!
 //! Layering (§60.2, §60.3): FORL deps are exactly `forl-types`, `forl-qty` and `forl-claim`; no clock, RNG or IO.
 //! This crate raises no refusal itself: admission and batch checks return typed reasons that `forl-gym` and
@@ -20,6 +22,8 @@ pub mod canon;
 pub mod contract;
 mod feasible;
 pub mod gym;
+pub mod hazard;
+pub mod ident;
 pub mod observation_types;
 pub mod observations;
 pub mod policy;
@@ -33,6 +37,8 @@ pub use forl_types::{CanonicalRecord, DecodeError, Decoder, Digest32, Encoder};
 /// For the records that the layers above keep for as long as an episode runs.
 pub use forl_types::{Fields, History, HistoryEntry, SharedMap};
 pub use gym::*;
+pub use hazard::*;
+pub use ident::*;
 pub use observations::{
     ActorSnapshot, FrozenObservationPages, ObservationCitation, ObservationKey, ObservationPage,
     ObservationPageError, ObservationPageLimits,
