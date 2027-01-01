@@ -1,0 +1,24 @@
+# Spike B (BD-096): how long does one planning problem take on each solver that FORL may use? Not a member of the workspace, and
+# nothing in production links it.
+[workspace]
+
+[package]
+name = "spike-b-lp"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+blake3 = "=1.8.7"
+# FD-07, at the revision of plan section 59.3.
+fsci-opt = { git = "https://github.com/Dicklesworthstone/frankenscipy.git", rev = "f2545c6b0f" }
+# FD-16, always by revision.
+fmine-lp = { git = "https://github.com/Dicklesworthstone/franken_mining.git", rev = "7141eb4685338c4a9fd993c6d33b85af3a047578" }
+fmine-numerics = { git = "https://github.com/Dicklesworthstone/franken_mining.git", rev = "7141eb4685338c4a9fd993c6d33b85af3a047578" }
+fmine-units = { git = "https://github.com/Dicklesworthstone/franken_mining.git", rev = "7141eb4685338c4a9fd993c6d33b85af3a047578" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+debug = 1
