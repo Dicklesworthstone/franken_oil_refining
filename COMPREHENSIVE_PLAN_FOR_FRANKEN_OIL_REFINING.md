@@ -20614,7 +20614,7 @@ an untyped retry, or a workflow refusal mapped to `Fix::None` when an installed 
 | 503 | *unassigned* (mining: sibling_unavailable) | — | — | — | — |
 | 504 | *reserved* (aligns numbering with mining) | — | — | — | — |
 | 505 | digest_mismatch (bytes do not hash to the expected digest) | Integrity | 8 | store, matdb | mining 505→8; bundle case → 607 |
-| 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest; also forl-clock (E-WK0-03) | mining 506→5 |
+| 506 | input_missing_or_unreadable | Inputs | **5** | store, ingest; also forl-clock (E-WK0-03) and forl-lab (E-M1-17) | mining 506→5 |
 | 507 | *retired* (phase_lock_violation); never reissued | — | — | — | FE-04, DR-23 |
 | 508, 509 | licence_taint, derived_redistribution_prohibited | Rights | **7** | forl-src; 509 also forl-assay (E-M1-07) | `FREF-REF-305/-306` |
 | 510 | lookahead_violation; subcases `observation`, `assay`, `rule_edition`, `gym_read`, `registration` (cutoff equality, late or already released under INV-RET-06; also a study field, such as a KILL-RET-LEDGER segment table or a §64.5 threshold, committed at or after the admitted time of the first registration or data it governs, P1 G12-I11) | Evidence | **3** | forl-observe; forl-claim (`registration`, M0, through forl-ingest's `forecast_ledger`); forl-calib (`registration` for a late segment table, at readout, M2); forl-ingest (`vintage_not_observed`, M0); forl-world (`observation`, M1; E-WK0-03) | `FREF-REF-108`, `FORL-OBS-301`; aliases 708, 811 |

@@ -775,6 +775,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "forl-lab"
+version = "0.0.0"
+dependencies = [
+ "forl-basis",
+ "forl-claim",
+ "forl-qty",
+ "forl-registry",
+ "forl-stream",
+ "forl-types",
+]
+
+[[package]]
 name = "forl-ledger"
 version = "0.0.0"
 dependencies = [

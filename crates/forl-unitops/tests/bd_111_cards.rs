@@ -13,7 +13,7 @@ const SHIFT: &str = "card:smr:l1:shift-beds-at-equilibrium@1.0.0";
 #[test]
 fn the_registry_and_this_crate_know_the_same_kinds_and_services() {
     let kinds: Vec<_> = UnitKind::ALL.iter().map(|kind| kind.as_str()).collect();
-    assert_eq!(kinds, UNIT_KINDS);
+    assert_eq!(kinds.join(" "), UNIT_KINDS);
     let names = [
         HtService::ALL.iter().map(|one| one.as_str()).collect(),
         LubeService::ALL.iter().map(|one| one.as_str()).collect(),
@@ -23,7 +23,7 @@ fn the_registry_and_this_crate_know_the_same_kinds_and_services() {
             .collect::<Vec<_>>(),
     ];
     for ((kind, known), names) in UNIT_SERVICES.iter().zip(names) {
-        assert_eq!(names, *known, "{kind}");
+        assert_eq!(names.join(" "), *known, "{kind}");
     }
 }
 

@@ -261,6 +261,16 @@ fn one_tenant(own: Option<TenantId>, parents: &[Parent]) -> Result<Option<Tenant
     Ok(found)
 }
 
+/// An estimate is no measurement, whoever says so.
+fn agrees(value: &impl ClaimPayload, kind: ClaimKind) -> Result<(), ClaimError> {
+    if value.fits(kind) {
+        return Ok(());
+    }
+    Err(refused(
+        "the value was made in another way than a claim of this kind says",
+    ))
+}
+
 /// What holds for every claim, built here or sent: LN-1, LN-2 and LN-5.
 fn check_lanes(
     world: &SubjectWorld,
@@ -297,6 +307,7 @@ impl<T: ClaimPayload> Claim<T> {
             return Err(refused("only an exact value closes a ledger"));
         }
         let mut entry = enter(origin, &says.subject, vouch)?;
+        agrees(&says.value, entry.kind)?;
         // NL-6: what is computed with a refused value is refused.
         let refusal = with_evidence(&entry.parents).find_map(|p| p.refusal.clone());
         if let Some(refusal) = refusal {
@@ -400,6 +411,7 @@ impl<T: ClaimPayload> Claim<T> {
         }
         wire.id.0.verify(CLAIM_DOMAIN, &wire.body)?;
         let body: ClaimBody<T> = ClaimBody::decode(&wire.body)?;
+        agrees(&body.value, body.kind)?;
         check_lanes(
             &body.subject_world,
             body.lanes,

@@ -17,6 +17,9 @@ Universal epistemic envelope (`Claim<T>`, `ClaimBody<T>`, `ClaimWire`, derived `
 - `filtration`: `InfoKey`, `History`, `InfoFiltrationId`, `partition`. A history's decision key at an instant covers only what was released by then. A later correction, a scenario label or a private run id cannot change it.
 - `entry`: `Statement<T>`, `Vouch`, `Nobody`, `Claim::from_origin`, `Claim::to_wire`, `Claim::from_wire`, `Claim::parent`.
 - `forecast`: `Commitment<T>`, `ScoringContract`, `ForecastRegistration<T>`, `TimeReceipt`, `Decimal` (BD-049).
+- `method` (BD-354; §14.10, §20.13): `TestMethodId` (a `MethodStandard` and its `EditionId`), `MethodObservableKey`, `MethodObservable`. The number of a result comes out only under its full key
+  (`MethodObservable::under`), outside the method there is a reason instead of one, and `ClaimPayload::fits` keeps an estimate out of an observation and a measurement out of a forecast (208), when a claim is
+  made and when one is decoded. forl-lab makes these values, and forl-contract can name them without it.
 - `no_launder`: `EdgeKind` (the seven edges of §7.3), `Parent`, `FixedSlots`, `CalibrationScore` (NL-8).
 
 ## Invariants
@@ -63,6 +66,7 @@ families = [
   { name = "claim_core", paths = ["src/claim.rs", "src/entry.rs", "src/evidence.rs", "src/state.rs", "src/value.rs", "src/wire.rs"] },
   { name = "guards", paths = ["src/no_launder.rs", "src/transfer.rs"] },
   { name = "forecast", paths = ["src/forecast.rs"] },
+  { name = "methods", paths = ["src/method.rs"], forbid_imports = ["guards", "forecast", "information"] },
   { name = "information", paths = ["src/filtration.rs"], forbid_imports = ["claim_core", "guards"] },
 ]
 ```

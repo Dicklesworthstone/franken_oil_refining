@@ -1,0 +1,22 @@
+[package]
+name = "forl-lab"
+description = "FORL Gantry: what a named test method would report for a sample, as a claim that says it is an estimate"
+version.workspace = true
+edition.workspace = true
+license-file.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+forl-claim.workspace = true
+forl-qty.workspace = true
+forl-stream.workspace = true
+forl-types.workspace = true
+
+[dev-dependencies]
+# Test-only: a sample's components, and the table of methods, which a composition root hands over.
+forl-basis.workspace = true
+forl-registry.workspace = true
+
+[lints]
+workspace = true

@@ -12,7 +12,7 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
 - `RegistrySchema`: one per registry (`NAME`, `SCHEMA_VERSION`, `PHASE`, `OWNER`, `parse(&[u8])`, `count`). The
   schemas live in `schemas`: aliases, archive_snapshots, atomic_weights (M0; schema owner BD-056), calendars and priority (M0; schema owner BD-060), close_policy, crates, decision_classes and
   human_acts (M0; schema owner BD-079), deps_allowlist, gates and gate_runs (BD-086), goals (RC-14), human_budget, loc_budget, milestones,
-  open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035), oracles (M0; schema owner BD-093), tenants, unit_cards (M1; schema owner BD-111) and units (M0; schema owner BD-043). `SCHEMAS` lists them; adding
+  open_data_02_rows, owner_rulings, premise_attribution, refusals, sources (schema owner BD-035), oracles (M0; schema owner BD-093), tenants, test_methods (M1; schema owner BD-354), unit_cards (M1; schema owner BD-111) and units (M0; schema owner BD-043). `SCHEMAS` lists them; adding
   a registry means adding it there, which puts it under the fuzz test and the CI lint.
 - `hydrate::<S>(installed, bytes)` parses only when `S::PHASE` is installed; otherwise `NotInstalled`, without reading
   the bytes (no placeholder rows, no empty set).
@@ -62,6 +62,9 @@ rows. BD-032 compiles the owner-ruling lint that BD-001's Day-1 checker anticipa
   element that a stream counts comes from the edition: an element without a weight is `atomic_weights/unpinned`, and other numbers for the two
   pinned ones are `atomic_weights/lc-1`. A weight is a whole number of pg/µmol (`atomic_weights/exact`). The invented refinery weighs with
   the same table, except for its hydrogen: it takes the edition's 1.008.
+- `test_methods` (BD-354; §14.10, §20.13) holds an edition of each test method that forl-claim names, with what it reports (`test_methods/standard`) and for
+  which samples it is: what they need, what they may not hold, and from where to where something may lie (`test_methods/limits`). Two editions are two
+  rows, and a standard without one is refused (`test_methods/edition`). A row's digest binds all that it says.
 - `unit_cards` (BD-111; §16.2.6, §14.13) says what model stands behind a unit of one of the 25 kinds (`unit_cards/kind`), and for a
   hydrotreater, a lube step and a header also what it works on (`unit_cards/service`). A row names the zero of its heats and the published
   cases that the model rests on, or what it assumes (`unit_cards/unsourced`). A vector that only a planner reads names the deeper card by which the

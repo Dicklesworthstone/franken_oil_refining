@@ -81,27 +81,18 @@ fn element(mut o: Obj<'_>) -> R<AtomicWeightRow> {
         .iter()
         .find(|&&(of, name, _)| i64::from(of) == z && name == symbol);
     let Some(&(z, symbol, pin)) = known else {
-        return Err(o.invariant(
-            "atomic_weights/element",
-            "z",
-            format!("{z} is not {symbol}, or no stream counts it"),
-        ));
+        let said = format!("{z} is not {symbol}, or no stream counts it");
+        return Err(o.invariant("atomic_weights/element", "z", said));
     };
     let weight = o.str("weight")?;
     let Some(pg_per_umol) = exact(&weight) else {
-        return Err(o.invariant(
-            "atomic_weights/exact",
-            "weight",
-            "grams per mole with one to six decimals",
-        ));
+        let said = "grams per mole with one to six decimals";
+        return Err(o.invariant("atomic_weights/exact", "weight", said));
     };
     let pinned_by_lc1 = o.pick("from", &[("edition", false), ("LC-1", true)])?;
     if pinned_by_lc1 != pin.is_some() || pin.is_some_and(|pin| pin != pg_per_umol) {
-        return Err(o.invariant(
-            "atomic_weights/lc-1",
-            "weight",
-            "LC-1 pins hydrogen at 1.00794 and sulfur at 32.06, and nothing else",
-        ));
+        let said = "LC-1 pins hydrogen at 1.00794 and sulfur at 32.06, and nothing else";
+        return Err(o.invariant("atomic_weights/lc-1", "weight", said));
     }
     o.finish()?;
     Ok(AtomicWeightRow {
@@ -134,27 +125,19 @@ impl RegistrySchema for AtomicWeightTable {
         for o in root.tables("element")? {
             let row = element(o)?;
             if elements.iter().any(|e| e.z == row.z) {
-                let said = "it is twice there";
-                return Err(invariant(
-                    NAME,
-                    "atomic_weights/element",
-                    row.symbol,
-                    "z",
-                    said,
-                ));
+                let (rule, said) = ("atomic_weights/element", "it is twice there");
+                return Err(invariant(NAME, rule, row.symbol, "z", said));
             }
             elements.push(row);
         }
         root.finish()?;
         for (z, symbol, _) in ELEMENTS {
             if !elements.iter().any(|e| e.z == z) {
-                return Err(invariant(
-                    NAME,
+                let (rule, said) = (
                     "atomic_weights/unpinned",
-                    symbol,
-                    "-",
                     format!("element {z} has no weight"),
-                ));
+                );
+                return Err(invariant(NAME, rule, symbol, "-", said));
             }
         }
         elements.sort_by_key(|e| e.z);

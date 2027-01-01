@@ -89,6 +89,27 @@
    "registry": null
   },
   {
+   "case": "lab_to_e_and_v_planted",
+   "dir": "planted/lab_to_e_and_v_planted",
+   "exit": 8,
+   "findings": [
+    {
+     "crate": "forl-lab",
+     "edge_to": "forl-observe",
+     "lint": "L-1",
+     "subcase": "layer_upward"
+    },
+    {
+     "crate": "forl-lab",
+     "edge_to": "forl-matdb",
+     "lint": "L-1",
+     "subcase": "layer_upward"
+    }
+   ],
+   "kind": "planted",
+   "registry": null
+  },
+  {
    "case": "dev_edge_allowed_honest",
    "dir": "honest/dev_edge_allowed_honest",
    "exit": 0,

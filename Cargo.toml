@@ -24,6 +24,7 @@ members = [
     "crates/forl-emissions",
     "crates/forl-flowsheet",
     "crates/forl-gym-contract",
+    "crates/forl-lab",
     "crates/forl-ledger",
     "crates/forl-observe",
     "crates/forl-truth",
@@ -66,6 +67,7 @@ asupersync = { version = "=0.7.0", default-features = false }
 forl-qty = { path = "crates/forl-qty" }
 forl-claim = { path = "crates/forl-claim" }
 forl-gym-contract = { path = "crates/forl-gym-contract" }
+forl-lab = { path = "crates/forl-lab" }
 forl-ledger = { path = "crates/forl-ledger" }
 forl-observe = { path = "crates/forl-observe" }
 forl-truth = { path = "crates/forl-truth" }

@@ -168,6 +168,7 @@ fixture_tests!(
     m0_to_m1_without_feature_planted,
     m0_to_m1_with_feature_honest,
     contract_to_lab_planted,
+    lab_to_e_and_v_planted,
     confinement_planted,
     confinement_honest,
     fs_qty_confinement_planted,

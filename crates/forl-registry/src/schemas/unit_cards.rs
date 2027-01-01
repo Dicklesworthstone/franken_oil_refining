@@ -21,59 +21,17 @@ pub struct UnitCardTable;
 
 const NAME: &str = "unit_cards";
 
-/// Plan §16.2.1. The enum is forl-unitops', whose test holds the two together.
-pub const UNIT_KINDS: [&str; 25] = [
-    "cdu",
-    "vdu",
-    "desalter",
-    "gasplant",
-    "fcc",
-    "hcu",
-    "ht",
-    "reformer",
-    "isom",
-    "alky",
-    "poly",
-    "coker",
-    "visb",
-    "sda",
-    "smr",
-    "psa",
-    "sru",
-    "tgtu",
-    "amine",
-    "sws",
-    "lube",
-    "asphaltblow",
-    "tank",
-    "header",
-    "flare",
-];
+/// Plan §16.2.1, with a space between them. The enum is forl-unitops', whose test holds the two together.
+pub const UNIT_KINDS: &str = "cdu vdu desalter gasplant fcc hcu ht reformer isom alky poly coker visb sda smr psa sru tgtu amine sws \
+     lube asphaltblow tank header flare";
 
-/// What the units of three kinds can work on.
-pub const UNIT_SERVICES: [(&str, &[&str]); 3] = [
-    (
-        "ht",
-        &["naphtha", "fcc-gasoline", "kero", "diesel", "vgo", "resid"],
-    ),
-    (
-        "lube",
-        &["extraction", "solvent-dewax", "hydro-dewax", "hydrofinish"],
-    ),
+/// What the units of three kinds can work on, with a space between them.
+pub const UNIT_SERVICES: [(&str, &str); 3] = [
+    ("ht", "naphtha fcc-gasoline kero diesel vgo resid"),
+    ("lube", "extraction solvent-dewax hydro-dewax hydrofinish"),
     (
         "header",
-        &[
-            "h2",
-            "fuel-gas",
-            "steam-hp",
-            "steam-mp",
-            "steam-lp",
-            "bfw",
-            "condensate",
-            "cooling-water",
-            "power",
-            "wastewater",
-        ],
+        "h2 fuel-gas steam-hp steam-mp steam-lp bfw condensate cooling-water power wastewater",
     ),
 ];
 
@@ -167,13 +125,8 @@ impl UnitCardRow {
             return Ok(());
         }
         let said = format!("the balance of its reactions is blake3:{worked_out}");
-        Err(invariant(
-            NAME,
-            "unit_cards/proof",
-            self.id.as_str(),
-            "proof",
-            said,
-        ))
+        let id = self.id.as_str();
+        Err(invariant(NAME, "unit_cards/proof", id, "proof", said))
     }
 }
 
@@ -240,7 +193,7 @@ fn card(mut o: Obj<'_>) -> R<UnitCardRow> {
         return o.fail(ErrorKind::BadId, "id", format!("{text:?} is no card's id"));
     };
     let named = text.split(':').nth(1).unwrap_or_default();
-    let Some(&kind) = UNIT_KINDS.iter().find(|kind| **kind == named) else {
+    let Some(kind) = UNIT_KINDS.split(' ').find(|kind| *kind == named) else {
         let said = format!("{named:?} is none of the 25 kinds of unit");
         return Err(o.invariant("unit_cards/kind", "id", said));
     };
@@ -248,17 +201,14 @@ fn card(mut o: Obj<'_>) -> R<UnitCardRow> {
     let known = UNIT_SERVICES.iter().find(|(of, _)| *of == kind);
     let service = match (&service, known) {
         (None, None) => None,
-        (Some(said), Some((_, known))) if known.contains(&said.as_str()) => {
-            known.iter().copied().find(|one| one == said)
-        }
-        _ => {
-            let said = match known {
-                Some((_, known)) => format!("one of {known:?}"),
-                None => format!("a {kind} has none"),
-            };
-            return Err(o.invariant("unit_cards/service", "service", said));
-        }
+        (Some(said), Some((_, known))) => known.split(' ').find(|one| one == said),
+        _ => None,
     };
+    if service.is_none() && (o.has("service") || known.is_some()) {
+        let said = known.map_or("no service", |(_, known)| known);
+        let said = format!("a {kind} has {said}");
+        return Err(o.invariant("unit_cards/service", "service", said));
+    }
     let model = o.text("model")?;
     let energy_ref = o.text("energy_ref")?;
     let rests_on = o.strs("rests_on")?;
@@ -309,11 +259,7 @@ fn card(mut o: Obj<'_>) -> R<UnitCardRow> {
             return Err(bad(&o, "species", said.into()));
         }
     }
-    let proof = if o.has("proof") {
-        Some(o.digest("proof")?)
-    } else {
-        None
-    };
+    let proof = o.opt("proof", Obj::digest)?;
     if proof.is_some() == reactions.is_empty() {
         let said = "reactions and the digest of their balance stand together";
         return Err(o.invariant("unit_cards/proof", "proof", said));
@@ -349,14 +295,8 @@ impl RegistrySchema for UnitCardTable {
         for o in root.tables("card")? {
             let row = card(o)?;
             if cards.iter().any(|one| one.id == row.id) {
-                let id = row.id.as_str();
-                return Err(invariant(
-                    NAME,
-                    "unit_cards/id",
-                    id,
-                    "id",
-                    "it is twice there",
-                ));
+                let (id, said) = (row.id.as_str(), "it is twice there");
+                return Err(invariant(NAME, "unit_cards/id", id, "id", said));
             }
             cards.push(row);
         }

@@ -67,11 +67,8 @@ fn ratio(o: &mut Obj<'_>, name: &str) -> R<(i64, i64)> {
             return Ok((num, den));
         }
     }
-    Err(o.invariant(
-        "units/ratio",
-        name,
-        "it must be a positive [numerator, denominator] in lowest terms",
-    ))
+    let said = "it must be a positive [numerator, denominator] in lowest terms";
+    Err(o.invariant("units/ratio", name, said))
 }
 
 fn dimension(mut o: Obj<'_>) -> R<DimensionRow> {
@@ -84,11 +81,8 @@ fn dimension(mut o: Obj<'_>) -> R<DimensionRow> {
         name,
     };
     if row.exponents.len() != 6 {
-        return o.fail(
-            ErrorKind::BadValue,
-            "exponents",
-            "one power each of m, kg, s, K, A and mol",
-        );
+        let said = "one power each of m, kg, s, K, A and mol";
+        return o.fail(ErrorKind::BadValue, "exponents", said);
     }
     o.finish()?;
     Ok(row)
@@ -102,11 +96,7 @@ fn unit(mut o: Obj<'_>) -> R<MeasureUnitRow> {
         held_as: o.text("held_as")?,
         counted: o.bool("counted")?,
         scale: ratio(&mut o, "scale")?,
-        offset: if o.has("offset") {
-            Some(ratio(&mut o, "offset")?)
-        } else {
-            None
-        },
+        offset: o.opt("offset", ratio)?,
         example: o.text("example")?,
         id,
     };
@@ -145,13 +135,9 @@ impl RegistrySchema for Units {
                 return Err(twice(row.id.as_str()));
             }
             if !dimensions.iter().any(|d| d.name == row.dimension) {
-                return Err(invariant(
-                    NAME,
-                    "units/dimension",
-                    row.id.as_str(),
-                    "dimension",
-                    format!("no dimension is named {:?}", row.dimension),
-                ));
+                let (rule, id) = ("units/dimension", row.id.as_str());
+                let said = format!("no dimension is named {:?}", row.dimension);
+                return Err(invariant(NAME, rule, id, "dimension", said));
             }
             units.push(row);
         }
@@ -161,13 +147,8 @@ impl RegistrySchema for Units {
                 u.id == d.base && u.dimension == d.name && u.scale == (1, 1) && u.offset.is_none()
             };
             if !units.iter().any(is_base) {
-                return Err(invariant(
-                    NAME,
-                    "units/dimension",
-                    &d.name,
-                    "base",
-                    format!("{} is no unit of it with the scale 1", d.base),
-                ));
+                let said = format!("{} is no unit of it with the scale 1", d.base);
+                return Err(invariant(NAME, "units/dimension", &d.name, "base", said));
             }
         }
         Ok(UnitsRows {

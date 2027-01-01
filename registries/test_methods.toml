@@ -1,0 +1,66 @@
+# The test methods that FORL knows (plan §14.10, §20.13; BD-354). A specification names a method with its edition and a quantity,
+# and no number by another one meets it. Two editions are two rows.
+#
+# - standard, quantity, unit: what reports what. The four pairs are fixed in forl-claim.
+# - edition: which one FORL goes by is the owner's to say (OPEN-OWN-04). Until then it is "fixture", so that nobody takes a number of
+#   FORL's for one by an edition that somebody chose.
+# - domain: for which samples the method is, in our own words.
+# - needs, excludes: what a sample says of itself. air_saturated; biodiesel, cetane_improver.
+# - limits: from where to where something may lie, both ends included. The unit stands in the name. One side may be open.
+#   Whoever works such a method out has to say where its sample lies on each of them.
+# - precision_ref: where it stands how far two results lie apart. The tables themselves are ASTM's: whoever has a licence brings
+#   them along (OPEN-OWN-04).
+# - source: the public page that the row was read from, the edition that it was of, and the day.
+#
+# Nothing here is the text of a standard.
+schema_version = 1
+
+[[method]]
+standard = "ASTM D4737 Procedure A"
+edition = "D4737-fixture"
+quantity = "cetane_index"
+unit = "1"
+domain = "Diesel fuels without cetane improver and without biodiesel, among them those from oil sands and shale. An index from density and three temperatures of a distillation, for when no cetane number can be measured. Not for grade No. 2-D S500 of D975, which has Procedure B"
+needs = []
+excludes = ["biodiesel", "cetane_improver"]
+limits = { recovered_90_c = "to 382" }
+precision_ref = "D4737-21, 5.2: between 32.5 and 56.5 it was less than 2 numbers off for 65 % of the fuels"
+rights = "A fact from a public page"
+source = "https://store.astm.org/standards/d4737, of D4737-21, read on 2027-01-01"
+
+[[method]]
+standard = "ASTM D5191"
+edition = "D5191-fixture"
+quantity = "dvpe_kpa"
+unit = "kPa"
+domain = "Gasoline, with or without oxygenates and up to 85 % of ethanol by volume, that boils above 0 °C. The sample holds air. What is measured is the total pressure at 37.8 °C with four volumes of vapour over one of liquid, and the dry equivalent is worked out from it. No crude oil was among the samples of its precision"
+needs = ["air_saturated"]
+excludes = []
+limits = { boils_from_c = "0 to", total_kpa = "7 to 130" }
+precision_ref = "D5191-22, 16"
+rights = "A fact from a public page"
+source = "https://store.astm.org/standards/d5191, of D5191-22, read on 2027-01-01"
+
+[[method]]
+standard = "ASTM D613"
+edition = "D613-fixture"
+quantity = "cetane_number"
+unit = "1"
+domain = "Diesel fuel in the test engine, with or without cetane improver. The scale goes from 0 to 100, and most tests lie between 30 and 85"
+needs = []
+excludes = []
+limits = { cetane_number = "0 to 100" }
+rights = "A fact from a public page"
+source = "https://store.astm.org/standards/d613, of D613-26, read on 2027-01-01"
+
+[[method]]
+standard = "ASTM D6890"
+edition = "D6890-fixture"
+quantity = "derived_cetane_number"
+unit = "1"
+domain = "Diesel fuel, also from oil sands, with biodiesel or with cetane improver. Ignition delays from 2.64 to 6.90 ms, which are numbers from 75.1 down to 31.5"
+needs = []
+excludes = []
+limits = { derived_cetane_number = "31.5 to 75.1" }
+rights = "A fact from a public page"
+source = "https://store.astm.org/standards/d6890, of D6890-25, read on 2027-01-01"

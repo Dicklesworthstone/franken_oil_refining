@@ -1,7 +1,7 @@
 //! What the value of a claim can be (§7.2), and the exact integers among them (INV-RET-14; BD-046).
 
 use crate::claim::ClaimId;
-use crate::evidence::ClaimError;
+use crate::evidence::{ClaimError, ClaimKind};
 use forl_types::{C1Float, DecodeError, DecodeErrorKind, Decoder, Digest32, Encoder, Refusal};
 
 mod sealed {
@@ -89,6 +89,11 @@ pub trait ClaimPayload: Clone + Eq {
     /// An exact integer, which only a ledger can hold.
     fn is_exact(&self) -> bool {
         false
+    }
+
+    /// May a claim of this kind say this? A value that tells itself whether somebody measured it has to agree with its claim.
+    fn fits(&self, _kind: ClaimKind) -> bool {
+        true
     }
 }
 
@@ -386,5 +391,14 @@ impl<T: ClaimPayload> ClaimPayload for Representation<T> {
 
     fn is_exact(&self) -> bool {
         matches!(self, Self::Exact(_))
+    }
+
+    fn fits(&self, kind: ClaimKind) -> bool {
+        match self {
+            Self::Quantiles(points) => points.iter().all(|(_, value)| value.fits(kind)),
+            Self::Interval { lo, hi, .. } => lo.fits(kind) && hi.fits(kind),
+            Self::Projected { value, .. } => value.fits(kind),
+            _ => true,
+        }
     }
 }

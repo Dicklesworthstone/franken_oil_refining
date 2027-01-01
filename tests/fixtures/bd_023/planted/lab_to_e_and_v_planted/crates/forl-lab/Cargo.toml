@@ -1,0 +1,12 @@
+[package]
+name = "forl-lab"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+forl-matdb = { path = "../forl-matdb" }
+forl-observe = { path = "../forl-observe" }
