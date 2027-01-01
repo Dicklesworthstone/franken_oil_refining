@@ -638,8 +638,7 @@ fn a_nonconserving_closing_hydrogen_row_is_refused_at_card_admission() {
         error,
         AttributedReactionError::NonConserving {
             reaction: 0,
-            atomic_number: 1,
-            residual: 2,
+            residual: [(1, 2)].into(),
         }
     );
     assert_eq!(error.refusal_code(), Some(102));

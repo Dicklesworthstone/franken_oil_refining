@@ -16,6 +16,23 @@ pub struct ReactionColumn {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct ReactionExtent(pub i64);
 
+/// The elements that one turnover of a reaction makes or loses, by atomic number, and how many atoms of each. Every other
+/// element balances.
+pub type Residual = Box<[(u8, i128)]>;
+
+/// A·N for one reaction, over all that takes part in it: molecules with their formulas, and the atoms of a cut, a lump or a
+/// holdup one by one. Every reaction card is judged by this and by nothing that the card says of itself.
+pub(crate) fn residual<'a>(parts: impl IntoIterator<Item = (&'a [(u8, u16)], i32)>) -> Residual {
+    let mut made = [0i128; 119];
+    for (atoms, coefficient) in parts {
+        for &(z, count) in atoms {
+            // Each term takes 48 bits, and there are at most 2^39 coordinates.
+            made[usize::from(z)] += i128::from(count) * i128::from(coefficient);
+        }
+    }
+    (0..).zip(made).filter(|(_, atoms)| *atoms != 0).collect()
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ReactionError {
     InvalidLayout,
@@ -28,8 +45,7 @@ pub enum ReactionError {
     /// Refusal 102, reaction_matrix_not_conserving.
     NonConserving {
         reaction: u32,
-        atomic_number: u8,
-        residual: i128,
+        residual: Residual,
     },
     LayoutBinding(LayoutError),
     LayoutRequired,
@@ -128,20 +144,11 @@ impl StoichMatrix {
             {
                 return Err(ReactionError::InvalidReaction(reaction.index));
             }
-            let mut residual = [0i128; 119];
-            for (formula, &coefficient) in species.iter().zip(&reaction.coefficients) {
-                for &(z, count) in &formula.atoms {
-                    // Each atomic number occurs at most once per species, with
-                    // at most 2^32 distinct ComponentIx. This sum fits i128.
-                    residual[usize::from(z)] += i128::from(count) * i128::from(coefficient);
-                }
-            }
-            if let Some(z) = residual.iter().position(|&v| v != 0) {
-                return Err(ReactionError::NonConserving {
-                    reaction: reaction.index,
-                    atomic_number: z as u8,
-                    residual: residual[z],
-                });
+            let atoms = species.iter().map(|formula| &formula.atoms[..]);
+            let residual = residual(atoms.zip(reaction.coefficients.iter().copied()));
+            if !residual.is_empty() {
+                let reaction = reaction.index;
+                return Err(ReactionError::NonConserving { reaction, residual });
             }
         }
         Ok(Self {

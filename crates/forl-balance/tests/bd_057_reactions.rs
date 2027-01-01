@@ -99,8 +99,7 @@ fn bad_formula_or_unbalanced_card_is_refused_on_load() {
         failure,
         ReactionError::NonConserving {
             reaction: 1,
-            atomic_number: 1,
-            residual: -2
+            residual: [(1, -2)].into()
         }
     );
     assert_eq!(failure.subcase(), Some("reaction_matrix_not_conserving"));
@@ -220,7 +219,7 @@ fn combustion_and_reforming_have_the_same_atoms_on_both_sides() {
     }
 }
 
-/// C4H4S + 4 H2 = C4H10 + H2S. Without the sulfide two hydrogens and a sulfur are gone. The refusal names the reaction and the first element that is off.
+/// C4H4S + 4 H2 = C4H10 + H2S. Without the sulfide two hydrogens and a sulfur are gone. The refusal names the reaction and every element that is off.
 #[test]
 fn a_desulfurization_card_without_its_sulfide_is_refused_on_load() {
     let species = vec![
@@ -234,17 +233,17 @@ fn a_desulfurization_card_without_its_sulfide_is_refused_on_load() {
     };
     assert!(load(species.clone(), &[-1, -4, 1, 1]).is_ok());
     // Hydrogen: 10 - 4 - 8 = -2 here, and 2 x 2 - 4 - 2 = -2 for the reforming card with two H2.
-    for planted in [
-        load(species, &[-1, -4, 1, 0]),
-        load(smr(), &[-1, -1, 1, 0, 2]),
+    let sulfide: &[(u8, i128)] = &[(1, -2), (16, -1)];
+    for (planted, residual) in [
+        (load(species, &[-1, -4, 1, 0]), sulfide),
+        (load(smr(), &[-1, -1, 1, 0, 2]), &[(1, -2)]),
     ] {
         let failure = planted.unwrap_err();
         assert_eq!(
             failure,
             ReactionError::NonConserving {
                 reaction: 7,
-                atomic_number: 1,
-                residual: -2
+                residual: residual.into()
             }
         );
         assert_eq!(failure.refusal_code(), Some(102));

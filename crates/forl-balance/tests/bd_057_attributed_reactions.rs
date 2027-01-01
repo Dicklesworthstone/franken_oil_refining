@@ -70,13 +70,12 @@ fn preparation_checks_actual_layout_formulas_and_rejects_ambiguous_coordinates()
         )
     };
     let error = prepare(f.coordinates(), vec![-1, 1, 2, -1].into()).unwrap_err();
-    assert!(matches!(
-        error,
-        AttributedReactionError::NonConserving {
-            atomic_number: 1,
-            ..
-        }
-    ));
+    // Two hydrogens go in with H2, two come out with H2S, and the cut is given two more.
+    let expected = AttributedReactionError::NonConserving {
+        reaction: 7,
+        residual: [(1, 2)].into(),
+    };
+    assert_eq!(error, expected);
     assert_eq!(error.refusal_code(), Some(102));
     assert_eq!(error.subcase(), Some("reaction_matrix_not_conserving"));
     let duplicate = vec![

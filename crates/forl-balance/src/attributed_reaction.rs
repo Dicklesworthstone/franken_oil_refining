@@ -5,6 +5,7 @@
 //! fictitious elemental molecules. Card preparation checks A·N = 0, application
 //! uses coupled integer µmol extents, and replay checks every actual C0 account.
 use crate::closure::StepMaterials;
+use crate::reaction::{Residual, residual};
 use crate::{ReactionColumn, ReactionExtent};
 use forl_basis::{ComponentIx, ComponentKind, ComponentLayout, LayoutError};
 use forl_stream::{BULK_ELEMENTS, InventoryError, MaterialAmount, StreamInventory, TraceAccount};
@@ -33,8 +34,7 @@ pub enum AttributedReactionError {
     InvalidReaction(u32),
     NonConserving {
         reaction: u32,
-        atomic_number: u8,
-        residual: i128,
+        residual: Residual,
     },
     LayoutMismatch,
     ExtentMismatch,
@@ -189,21 +189,11 @@ impl AttributedReactionCard {
             {
                 return Err(InvalidReaction(reaction.index));
             }
-            let mut atoms = [0i128; 119];
-            for (formula, &coefficient) in formulas.iter().zip(&reaction.coefficients) {
-                for &(z, count) in formula.iter() {
-                    let contribution = i128::from(count) * i128::from(coefficient);
-                    atoms[usize::from(z)] = atoms[usize::from(z)]
-                        .checked_add(contribution)
-                        .ok_or(Overflow)?;
-                }
-            }
-            if let Some(z) = atoms.iter().position(|&n| n != 0) {
-                return Err(NonConserving {
-                    reaction: reaction.index,
-                    atomic_number: z as u8,
-                    residual: atoms[z],
-                });
+            let atoms = formulas.iter().map(|formula| &formula[..]);
+            let residual = residual(atoms.zip(reaction.coefficients.iter().copied()));
+            if !residual.is_empty() {
+                let reaction = reaction.index;
+                return Err(NonConserving { reaction, residual });
             }
         }
         let mut record = Encoder::new();

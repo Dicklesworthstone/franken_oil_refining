@@ -308,8 +308,7 @@ fn section_14_5_liveness_planted_defects_fail() {
         err,
         ReactionError::NonConserving {
             reaction: 0,
-            atomic_number: 1,
-            residual: -2,
+            residual: [(1, -2)].into(),
         }
     );
 }
