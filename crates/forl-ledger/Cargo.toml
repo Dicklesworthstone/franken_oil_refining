@@ -10,5 +10,13 @@ repository.workspace = true
 [dependencies]
 forl-tankage.workspace = true
 
+# The farm that `bd_125` keeps both ledgers of.
+[dev-dependencies]
+forl-balance = { path = "../forl-balance" }
+forl-claim.workspace = true
+forl-qty.workspace = true
+forl-stream.workspace = true
+forl-types.workspace = true
+
 [lints]
 workspace = true

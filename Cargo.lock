@@ -791,7 +791,12 @@ dependencies = [
 name = "forl-ledger"
 version = "0.0.0"
 dependencies = [
+ "forl-balance",
+ "forl-claim",
+ "forl-qty",
+ "forl-stream",
  "forl-tankage",
+ "forl-types",
 ]
 
 [[package]]

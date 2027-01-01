@@ -1,7 +1,20 @@
 //! BD-125, first slice: a month of movements in the books, sent twice, taken back and played again.
 
+/// The farm of BD-123.2's tests, with its papers and its random days.
+#[allow(dead_code, reason = "the tests of forl-tankage use another part of it")]
+#[path = "../../forl-tankage/tests/support/moves.rs"]
+mod moves;
+#[path = "../../forl-tankage/tests/support/mod.rs"]
+mod support;
+#[allow(dead_code, reason = "the tests of forl-qty use another part of it")]
+#[path = "../../forl-qty/tests/support/mod.rs"]
+mod volumes;
+
 use forl_ledger::{Account, Balance, Cause, FG_PER_TON, Journal, LedgerError, Movement, Posted};
-use forl_tankage::{SimTimeNs, TankId, UnitId};
+use forl_tankage::{
+    CustodyMovementEvent, InternalMoveKind, LedgerMovementEvent, MovementId, MovementLedger,
+    NodeRef, SimTimeNs, TankFarm, TankId, UnitId, matched,
+};
 
 const TON: u128 = FG_PER_TON as u128;
 const DAY: i64 = 86_400_000_000_000;
@@ -435,4 +448,160 @@ fn ten_thousand_small_sales_do_not_pile_up_their_rounding() {
     let worth = books.balance(&Account::Stock(tank(1))).minor;
     assert_eq!(worth, (left * 48_000).div_euclid(FG_PER_TON));
     assert_eq!(books.earned(), worth - 1_000 * 48_000);
+}
+
+/// Minor units for a ton in the farm's four tanks: crude, rundown, blend and product.
+const STANDARD: [i64; 4] = [48_000, 61_003, 69_999, 71_000];
+
+/// The farm's books, opened with what its tanks hold.
+fn farm_books(farm: &TankFarm<'_>) -> Journal {
+    let tanks = farm.tanks().iter().zip(STANDARD);
+    Journal::open(tanks.map(|((id, tank), price)| (id.clone(), price, tank.mass_fg()))).unwrap()
+}
+
+/// Every cargo and every load has the price that its ticket was sold at, here one for a femtogram so that a farm of a few milligrams has any money.
+fn price(event: &CustodyMovementEvent, mass_fg: u128) -> Option<i128> {
+    let ticket = event.custody.ticket.as_str().len() as i128;
+    Some(mass_fg as i128 * 7 + ticket)
+}
+
+/// What the oil that crossed the border brought in, less what it cost, from the farm's ledger alone.
+fn cash(moves: &MovementLedger) -> i128 {
+    let each = moves.entries().iter().map(|entry| match entry.event() {
+        LedgerMovementEvent::Custody(event) => {
+            let paid = price(event, entry.movement().mass_fg).unwrap();
+            if entry.movement().to.is_border() {
+                paid
+            } else {
+                -paid
+            }
+        }
+        LedgerMovementEvent::Internal(_) => 0,
+    });
+    each.sum()
+}
+
+/// A dozen random runs of the farm. The books hold what its tanks hold, to the femtogram, and the cash is that of the tickets. Nobody wrote a booked movement.
+#[test]
+fn the_books_follow_the_farms_own_ledger() {
+    let f = support::Fixture::new();
+    for run in 0..12 {
+        let mut random = moves::Random(run);
+        let (mut farm, mut ledger) = (moves::farm(&f), moves::ledger());
+        let mut books = farm_books(&farm);
+        let mut journaled = 0;
+        for hour in 1..=120 {
+            moves::one_move(&f, &mut random, (&mut farm, &mut ledger), hour);
+            if hour % 24 == 0 {
+                journaled += books.follow(&ledger, price).unwrap();
+                // The same day again changes nothing.
+                let before = books.clone();
+                assert_eq!(books.follow(&ledger, price), Ok(0));
+                assert_eq!(books, before);
+                for (id, tank) in farm.tanks() {
+                    let booked = books.balance(&Account::Stock(id.clone()));
+                    assert_eq!(booked.mass_fg, signed(tank.mass_fg()), "{id}");
+                }
+                assert_eq!(books.balance(&Account::Cash).minor, cash(&ledger));
+            }
+        }
+        assert_eq!(journaled as usize, ledger.entries().len());
+        // Each stands there at the hour of its movement.
+        for (entry, (_, booked)) in ledger.entries().iter().zip(books.entries()) {
+            assert_eq!(booked.at, entry.movement().at);
+        }
+        assert!(journaled > 60, "{journaled}");
+        let all = books.balances().map(|(_, balance)| balance);
+        let sum = all.fold((0, 0), |sum, b| (sum.0 + b.mass_fg, sum.1 + b.minor));
+        assert_eq!(sum, (0, 0));
+    }
+}
+
+/// A day with one move of each kind: what each is in the books, and that only oil that crossed the border has a price.
+#[test]
+fn each_kind_of_event_has_its_entry() {
+    let f = support::Fixture::new();
+    let (_, ledger) = moves::day(&f);
+    let of = |n: usize| {
+        let entry = &ledger.entries()[n];
+        let paid = matches!(entry.event(), LedgerMovementEvent::Custody(_)).then_some(9);
+        (Movement::of(entry, paid), entry.movement().mass_fg)
+    };
+    let unit = || UnitId::parse("fixture/CDU-1").unwrap();
+    let tank = support::tank;
+    let (cargo, mass_fg) = of(0);
+    let bought = Movement::Receipt {
+        tank: tank(1),
+        mass_fg,
+        paid: 9,
+    };
+    assert_eq!(cargo, Ok(bought));
+    let (charge, mass_fg) = of(1);
+    let (tank_, unit_) = (tank(1), unit());
+    let charged = Movement::Charge {
+        tank: tank_,
+        unit: unit_,
+        mass_fg,
+    };
+    assert_eq!(charge, Ok(charged));
+    let (rundown, mass_fg) = of(2);
+    let run = Movement::Rundown {
+        unit: unit(),
+        tank: tank(2),
+        mass_fg,
+    };
+    assert_eq!(rundown, Ok(run));
+    // A transfer and the two draws of a blend.
+    for (n, from, to) in [(3, 2, 4), (4, 2, 3), (5, 4, 3)] {
+        let (moved, mass_fg) = of(n);
+        let (from, to) = (tank(from), tank(to));
+        assert_eq!(moved, Ok(Movement::Transfer { from, to, mass_fg }));
+    }
+    let (load, mass_fg) = of(6);
+    let sold = Movement::Lifting {
+        tank: tank(3),
+        mass_fg,
+        paid: 9,
+    };
+    assert_eq!(load, Ok(sold));
+
+    let no_price = |id: &str| Err(LedgerError::Price(MovementId::parse(id).unwrap()));
+    assert_eq!(Movement::of(&ledger.entries()[0], None), no_price("m/1"));
+    assert_eq!(Movement::of(&ledger.entries()[1], Some(9)), no_price("m/2"));
+}
+
+/// If one entry cannot be booked, none is.
+#[test]
+fn a_ledger_is_booked_whole_or_not_at_all() {
+    let f = support::Fixture::new();
+    let (_, ledger) = moves::day(&f);
+    let mut books = farm_books(&moves::farm(&f));
+    let before = books.clone();
+    // The last load has no price.
+    let some = |event: &CustodyMovementEvent, _| (event.movement.as_str() != "m/7").then_some(5);
+    let last = MovementId::parse("m/7").unwrap();
+    assert_eq!(books.follow(&ledger, some), Err(LedgerError::Price(last)));
+    assert_eq!(books, before);
+    assert_eq!(books.follow(&ledger, price), Ok(7));
+    // Another price for what is booked already is another movement under its number.
+    let dearer = |event: &CustodyMovementEvent, mass_fg| Some(price(event, mass_fg)? + 1);
+    let booked = books.clone();
+    assert_eq!(books.follow(&ledger, dearer), Err(LedgerError::Taken(1)));
+    assert_eq!(books, booked);
+
+    // Oil that goes from the line to a unit passes no tank.
+    let cargo = &ledger.entries()[0];
+    let (mut past, event) = (cargo.movement().clone(), cargo.event().clone());
+    let unit = UnitId::parse("fixture/CDU-1").unwrap();
+    past.to = NodeRef::UnitPort { unit, port: 0 };
+    let past = matched(vec![past], vec![event]).unwrap();
+    let id = MovementId::parse("m/1").unwrap();
+    assert_eq!(
+        Movement::of(&past[0], Some(5)),
+        Err(LedgerError::NoTank(id))
+    );
+    assert!(matches!(
+        ledger.entries()[4].event(),
+        LedgerMovementEvent::Internal(event) if event.kind == InternalMoveKind::BlendDraw
+    ));
 }

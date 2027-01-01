@@ -10,6 +10,9 @@ refinery's month (`forl-arena`, `src/month/ledger.rs`).
 - **Nobody writes legs.** A `Movement` says what moved: a receipt, a charge to a unit, a rundown, a transfer, a lifting or a payment without oil. The journal makes the legs, so
   mass and money add up to nothing in every entry and in all accounts together.
 - **A tank is worth its mass at its standard price, rounded down once.** That holds after every entry. Ten thousand small sales leave the same cent as one large one.
+- **It can follow the farm's own ledger.** `follow` journals each entry of a `forl_tankage::MovementLedger` once, under its place there, and the farm's events are the only
+  way in which the two meet. Only oil that crossed the border has a price, and the caller says which. Called again, it journals only what is new. If one entry cannot be
+  booked, none is.
 - **What differs from the standard has a cause:** buying, making, selling, regrading or spending. `earned` is what all of them come to, and that is what cash and tanks have
   gained since the books were opened.
 - **Nothing is taken out.** `reverse` journals the opposite of an entry, once, and both stay. When every entry is taken back, in whatever order the tanks allow, every account stands where it
@@ -20,7 +23,8 @@ refinery's month (`forl-arena`, `src/month/ledger.rs`).
 
 ## What it does not do yet
 
-- No tickets and no title. In the plan a receipt or a lifting needs a custody ticket that a person has released (`HA-CUSTODY-TICKET`), and oil can belong to somebody else.
+- No title: oil can belong to somebody else, and these books do not know it. The custody ticket and the act that released it (`HA-CUSTODY-TICKET`) stand in the farm's ledger.
+- No account for oil that goes past the tanks, such as crude that a unit takes straight from a line. It is refused.
 - One currency, and it is not named. No barrels at 60 °F beside the tons.
 - Tanks at standard prices only: no LIFO layers and no write-down to the market (M3).
 - It keeps no file. No journal may freeze its format before the owner has ruled on it (ADR-017).

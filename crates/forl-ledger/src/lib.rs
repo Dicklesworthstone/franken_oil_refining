@@ -4,10 +4,14 @@
 //! Nobody writes legs by hand. A [`Movement`] says what moved, and the journal makes its legs, so that mass and money add up to nothing in every entry.
 //! A tank is worth its mass at its standard price, rounded down once: after any number of entries the books hold exactly that, and no rounding piles up.
 //! What a movement is worth beyond or below the standard goes to a [`Cause`].
+//!
+//! The tank farm keeps a ledger of its own, of what moved (`forl_tankage::MovementLedger`). Both meet only in its events, one for each movement (INV-OWN-10):
+//! [`Journal::follow`] books them all, each once.
 #![forbid(unsafe_code)]
 
 use forl_tankage::{
-    Digest32, DigestEncoder, Fields, History, HistoryEntry, SimTimeNs, TankId, UnitId,
+    CustodyMovementEvent, Digest32, DigestEncoder, Entry as Moved, Fields, History, HistoryEntry,
+    LedgerMovementEvent, MovementId, MovementLedger, NodeRef, SimTimeNs, TankId, UnitId,
 };
 use std::collections::BTreeMap;
 
@@ -83,6 +87,45 @@ pub enum Movement {
     Expense { paid: i128 },
 }
 
+impl Movement {
+    /// What an entry of the farm's ledger is in the books. Oil that crossed the border of the site was bought or sold, and `paid` is what was paid for it. Oil
+    /// that stayed inside has no price of its own: the books value it at the standard prices of its tanks.
+    pub fn of(moved: &Moved, paid: Option<i128>) -> Result<Self, LedgerError> {
+        let movement = moved.movement();
+        let mass_fg = movement.mass_fg;
+        let crossed = matches!(moved.event(), LedgerMovementEvent::Custody(_));
+        let paid = match paid {
+            Some(_) if !crossed => return Err(LedgerError::Price(movement.id.clone())),
+            None if crossed => return Err(LedgerError::Price(movement.id.clone())),
+            paid => paid.unwrap_or(0),
+        };
+        Ok(match (movement.from.clone(), movement.to.clone()) {
+            (NodeRef::Tank(from), NodeRef::Tank(to)) => Self::Transfer { from, to, mass_fg },
+            (NodeRef::Tank(tank), NodeRef::UnitPort { unit, .. }) => Self::Charge {
+                tank,
+                unit,
+                mass_fg,
+            },
+            (NodeRef::UnitPort { unit, .. }, NodeRef::Tank(tank)) => Self::Rundown {
+                unit,
+                tank,
+                mass_fg,
+            },
+            (_, NodeRef::Tank(tank)) => Self::Receipt {
+                tank,
+                mass_fg,
+                paid,
+            },
+            (NodeRef::Tank(tank), _) => Self::Lifting {
+                tank,
+                mass_fg,
+                paid,
+            },
+            _ => return Err(LedgerError::NoTank(movement.id.clone())),
+        })
+    }
+}
+
 /// One side of an entry. Debits are positive in both columns.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Leg {
@@ -122,6 +165,10 @@ pub enum LedgerError {
     /// Nothing stands under this number, or it was taken back already, or it takes something back itself.
     NotToReverse(u64),
     SameTank(TankId),
+    /// Oil crossed the border without a price, or it stayed inside and has one.
+    Price(MovementId),
+    /// Oil went past the tanks, from the border to a unit for example. The books have no account for it yet.
+    NoTank(MovementId),
     Overflow,
 }
 
@@ -137,6 +184,12 @@ impl std::fmt::Display for LedgerError {
             Self::Taken(number) => write!(f, "another movement is number {number}"),
             Self::NotToReverse(number) => write!(f, "number {number} cannot be taken back"),
             Self::SameTank(tank) => write!(f, "{tank} cannot fill itself"),
+            Self::Price(id) => write!(
+                f,
+                "movement {} has no price, or must not have one",
+                id.as_str()
+            ),
+            Self::NoTank(id) => write!(f, "movement {} went past the tanks", id.as_str()),
             Self::Overflow => write!(f, "a sum is too large"),
         }
     }
@@ -311,6 +364,29 @@ impl Journal {
             legs,
         };
         self.enter(number, entry)
+    }
+
+    /// Journal all that the farm's ledger holds, each movement under its place there, counted from one. What stands in the books already is not journaled
+    /// again, so this may be called at every closing. `paid` says what was paid for so much oil that crossed the border. Gives the number of new entries. If one
+    /// is refused, none is journaled. Payments without oil beside these take their numbers from the other end, `u64::MAX` and down.
+    pub fn follow(
+        &mut self,
+        moves: &MovementLedger,
+        paid: impl Fn(&CustodyMovementEvent, u128) -> Option<i128>,
+    ) -> Result<u64, LedgerError> {
+        let mut books = self.clone();
+        let mut new = 0;
+        for (number, moved) in (1..).zip(moves.entries()) {
+            let movement = moved.movement();
+            let paid = match moved.event() {
+                LedgerMovementEvent::Custody(event) => paid(event, movement.mass_fg),
+                LedgerMovementEvent::Internal(_) => None,
+            };
+            let posted = books.post(number, movement.at, Movement::of(moved, paid)?)?;
+            new += u64::from(posted == Posted::Now);
+        }
+        *self = books;
+        Ok(new)
     }
 
     /// Take an entry back with one of the opposite sign. Both stay in the books.
